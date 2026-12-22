@@ -48,7 +48,7 @@ public:
 
     CExoArrayList<unsigned long> m_lstMembers;
     int m_nIndex;
-    int m_nParentID;
+    int m_nParentFactionId;
     int m_nLastFactionMember;
     CExoString m_sName;
     BOOL m_bGlobal;

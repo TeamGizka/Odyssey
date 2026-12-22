@@ -497,7 +497,7 @@ public:
 
     CSWGuiLabel m_lblActionQueueBackground;
     CSWGuiLabel m_lblCmbtmodemsg;
-    CSWGuiLabel m_cToolTipBackground;
+    CSWGuiLabel m_cCombatMessageBackground;
     CSWGuiLabel m_cToolTip;
     BOOL m_bToolTipShown;
 
@@ -506,8 +506,8 @@ public:
     unsigned long m_nCombatMessage;
 
     CSWGuiMainInterfaceAction m_aPersonalActions[7];
-    CSWGuiLabel m_cActionText;
-    CSWGuiLabel m_cActionTextBack;
+    CSWGuiLabel m_cActionDescription;
+    CSWGuiLabel m_cActionDescriptionBackground;
     int m_nActionTextBottom;
     unsigned char m_nInterfaceOffset;
     CSWGuiControlFlags m_cActionDescriptionState;
@@ -569,8 +569,8 @@ public:
     float m_fCombatMessageTime;
     unsigned long m_nCombatMessage;
     CSWGuiMainInterfaceAction m_aPersonalActions[NUM_PERSONAL_MENUS];
-    CSWGuiLabel m_cActionText;
-    CSWGuiLabel m_cActionTextBack;
+    CSWGuiLabel m_cActionDescription;
+    CSWGuiLabel m_cActionDescriptionBackground;
     CSWGuiLabel m_lblActiondescbg2;
     CSWGuiLabel m_lblSolomode;
     BOOL m_bActionBarFadeEnabled;

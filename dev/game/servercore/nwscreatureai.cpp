@@ -101,16 +101,16 @@ int CSWSCreature::AIActionFlagMine(CSWSObjectActionNode* pAction)
     if (!GetIsInUseRange(oidTarget, 0.0f, FALSE))
     {
         GetUseRange(oidTarget, vPosition, fRange, FALSE);
-        AddActionToFront(ACTION_FLAG_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_FLAG_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             m_oidArea, OBJECT_INVALID, TRUE, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             vOrientation, 0, 0, 0);
         return ACTION_COMPLETE;
@@ -127,16 +127,16 @@ int CSWSCreature::AIActionFlagMine(CSWSObjectActionNode* pAction)
         BOOL bLooping = TRUE;
         float fSpeed = 1.0f;
         float fDuration = 4.5f;
-        AddActionToFront(ACTION_FLAG_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_FLAG_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
             ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
             ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bLooping,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
@@ -228,15 +228,15 @@ int CSWSCreature::AIActionExamineMine(CSWSObjectActionNode* pAction)
     if (!GetIsInUseRange(oidTarget, 0.0f, FALSE))
     {
         GetUseRange(oidTarget, vTarget, fRange, FALSE);
-        AddActionToFront(ACTION_EXAMINE_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_EXAMINE_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vTarget, m_oidArea,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget, m_oidArea,
             OBJECT_INVALID, TRUE, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             Vector(), 0, 0, 0);
     }
@@ -254,16 +254,16 @@ int CSWSCreature::AIActionExamineMine(CSWSObjectActionNode* pAction)
             BOOL bLooping = TRUE;
             float fSpeed = 1.0f;
             float fDuration = 4.5f;
-            AddActionToFront(ACTION_EXAMINE_MINE, pAction->m_nGroupId,
+            AddActionToFront(ACTION_EXAMINE_MINE, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+            AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
                 ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
                 ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bLooping,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
@@ -915,16 +915,16 @@ int CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pActio
         Vector vDestination = pArea->ComputeAwayVector(
             m_vPosition, vAway, *(float*)&nDistance, m_pPathfindInformation);
         unsigned long oidArea = pArea->GetId();
-        AddActionToFront(ACTION_CHECK_MOVE_AWAY_FROM_LOCATION, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_AWAY_FROM_LOCATION, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &vAway.m_fX, ACTION_PARAM_FLOAT, &vAway.m_fY,
             ACTION_PARAM_FLOAT, &vAway.m_fZ, ACTION_PARAM_INTEGER, &bRun,
             ACTION_PARAM_FLOAT, &nDistance, ACTION_PARAM_INTEGER, &bOption,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vDestination,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination,
             oidArea, OBJECT_INVALID, bRun, 0.0f, 0.0f,
             0, 0, 0, 0, 1, 0, vOrientation, 0, 0, 0);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
     }
     return ACTION_COMPLETE;
 }
@@ -968,10 +968,10 @@ int CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pActio
             unsigned long oidArea = m_pPathfindInformation->m_nStartArea;
             m_pPathfindInformation->m_fStartX = fX - 5.0f;
             m_pPathfindInformation->m_bAreaLegStarted = TRUE;
-            AddMoveToPointActionToFront(pAction->m_nGroupId, Vector(fX, fY, fZ),
+            AddMoveToPointActionToFront(pAction->m_nGroupActionId, Vector(fX, fY, fZ),
                 oidArea, OBJECT_INVALID, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0,
                 Vector(), 0, 0, 0);
-            AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+            AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
         }
     }
     else
@@ -979,7 +979,7 @@ int CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pActio
         m_pPathfindInformation->ResetInterAreaSearchData();
     }
     float fWait = 0.75f;
-    AddActionToFront(ACTION_WAIT, pAction->m_nGroupId,
+    AddActionToFront(ACTION_WAIT, pAction->m_nGroupActionId,
         ACTION_PARAM_FLOAT, &fWait, 0, NULL, 0, NULL, 0, NULL,
         0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
         0, NULL, 0, NULL, 0, NULL);
@@ -1017,15 +1017,15 @@ int CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAction)
     if (pArea != GetArea() || !GetIsInUseRange(oidTarget, 0.0f, 0))
     {
         unsigned long oidArea = pArea->GetId();
-        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             oidArea, oidTarget, bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             vOrientation, 0, 0, 0);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
     }
     SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID, 0);
     return ACTION_COMPLETE;
@@ -1074,17 +1074,17 @@ int CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction)
     if (bDifferentArea || !bInRange)
     {
         unsigned long oidArea = pArea->GetId();
-        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
             ACTION_PARAM_FLOAT, &fRange, ACTION_PARAM_FLOAT, &fRadius,
             ACTION_PARAM_INTEGER, &bCheckRange, ACTION_PARAM_INTEGER, &bUseRange,
             ACTION_PARAM_INTEGER, &bStopAtUseRange, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             oidArea, oidTarget, bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 1,
             vOrientation, 0, 0, bStopAtUseRange);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
     }
     return ACTION_COMPLETE;
 }
@@ -1117,17 +1117,17 @@ int CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction)
         vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY +
             vDelta.m_fZ * vDelta.m_fZ >= (fRange * 2.0f) * (fRange * 2.0f))
     {
-        AddActionToFront(ACTION_CHECK_MOVE_TO_POINT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_TO_POINT, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY,
             ACTION_PARAM_FLOAT, &fZ, ACTION_PARAM_OBJECT, &oidArea,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, (void*)bRun,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
         Vector vPosition(fX, fY, fZ);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             oidArea, oidTarget, bRun, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0,
             vOrientation, 0, 0, 0);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
     }
     return ACTION_COMPLETE;
 }
@@ -1161,7 +1161,7 @@ int CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction)
             (fRange + NWSCREATURE_POINT_RADIUS_TOLERANCE) *
             (fRange + NWSCREATURE_POINT_RADIUS_TOLERANCE))
     {
-        AddActionToFront(ACTION_CHECK_MOVE_TO_POINT_RADIUS, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_TO_POINT_RADIUS, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY,
             ACTION_PARAM_FLOAT, &fZ, ACTION_PARAM_OBJECT, &oidArea,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
@@ -1169,10 +1169,10 @@ int CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction)
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
         Vector vPosition(fX, fY, fZ);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             oidArea, oidTarget, bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             vOrientation, 0, 0, bStopAtUseRange);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
     }
     return ACTION_COMPLETE;
 }
@@ -1424,7 +1424,7 @@ int CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pAction)
             CExoLinkedListNode* pPos = pActions->GetHeadPos();
             while (pQueuedAction != NULL && !bCancelled)
             {
-                if (pQueuedAction->m_nActionType ==
+                if (pQueuedAction->m_nActionId ==
                         CSWSObject::ACTION_CHECK_MOVE_AWAY_FROM_OBJECT)
                 {
                     unsigned long oidQueued = (unsigned long)pQueuedAction->m_pParameter[0];
@@ -1432,7 +1432,7 @@ int CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pAction)
                         return CSWSObject::ACTION_FAILED;
                     if (oidQueued == oidFleeFrom)
                     {
-                        CancelAction(0, pQueuedAction->m_nGroupId);
+                        CancelAction(0, pQueuedAction->m_nGroupActionId);
                         bCancelled = TRUE;
                     }
                     else
@@ -1459,7 +1459,7 @@ int CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pAction)
             m_vPosition, vFleeFrom, fMoveAwayRange, m_pPathfindInformation);
         unsigned long oidArea = pArea->m_nId;
         CSWSObject::AddActionToFront(
-            CSWSObject::ACTION_CHECK_MOVE_AWAY_FROM_OBJECT, pAction->m_nGroupId,
+            CSWSObject::ACTION_CHECK_MOVE_AWAY_FROM_OBJECT, pAction->m_nGroupActionId,
             CSWSObject::ACTION_PARAM_OBJECT, &oidFleeFrom,
             CSWSObject::ACTION_PARAM_INTEGER, &bRun,
             CSWSObject::ACTION_PARAM_FLOAT, &fMoveAwayRange,
@@ -1468,10 +1468,10 @@ int CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pAction)
             0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
         AddMoveToPointActionToFront(
-            pAction->m_nGroupId, vDestination, oidArea, OBJECT_INVALID, bRun,
+            pAction->m_nGroupActionId, vDestination, oidArea, OBJECT_INVALID, bRun,
             0.0f, 0.0f, FALSE, 0, FALSE, FALSE, TRUE, FALSE,
             vOrientation, 0, 0, FALSE);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
     }
     return CSWSObject::ACTION_COMPLETE;
 }
@@ -1550,34 +1550,34 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
 
     if (!bInRange)
     {
-        AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidTarget,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY, ACTION_PARAM_FLOAT, &fZ,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         if (pTarget == NULL)
         {
-            AddActionToFront(ACTION_CHANGE_FACING_POINT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_POINT, pAction->m_nGroupActionId,
                 ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY, ACTION_PARAM_FLOAT, &fZ,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         }
         else
         {
-            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         }
         if (pTarget == NULL)
         {
             Vector vOrientation;
-            AddMoveToPointActionToFront(pAction->m_nGroupId, vMoveTo, GetAreaId(),
+            AddMoveToPointActionToFront(pAction->m_nGroupActionId, vMoveTo, GetAreaId(),
                 OBJECT_INVALID, TRUE, 1.0f, 0.0f, FALSE, 0, FALSE, FALSE, FALSE, FALSE,
                 vOrientation, 0, 0, FALSE);
         }
         else
         {
             Vector vOrientation;
-            AddMoveToPointActionToFront(pAction->m_nGroupId, vMoveTo, GetAreaId(),
+            AddMoveToPointActionToFront(pAction->m_nGroupActionId, vMoveTo, GetAreaId(),
                 oidTarget, TRUE, fRange, 0.0f, FALSE, 0, FALSE, FALSE, FALSE, FALSE,
                 vOrientation, 0, 0, FALSE);
         }
@@ -1587,11 +1587,11 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
 
     if (!m_bUnlockObjectFacingSet)
     {
-        AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidTarget,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY, ACTION_PARAM_FLOAT, &fZ,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         m_bUnlockObjectFacingSet = TRUE;
@@ -1605,11 +1605,11 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
         BOOL bWait = TRUE;
         float fSpeed = 1.0f;
         float fDuration = 2.0f;
-        AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidTarget,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY, ACTION_PARAM_FLOAT, &fZ,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
             ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
             ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bWait,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
@@ -1648,7 +1648,7 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
     int nSetDC;
     g_pRules->Get2DArrays()->GetTraps()->GetINTEntry(nTrapType, "SetDC", &nSetDC);
     int nDifficultyModifier = 0;
-    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficulty)
+    switch (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
     {
     case SET_MINE_DIFFICULTY_EASY:
         nDifficultyModifier = -SET_MINE_DIFFICULTY_DC_MODIFIER;
@@ -1712,7 +1712,7 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
                 pTrigger->m_bPartyInteract = FALSE;
                 int nTrapName = 0;
                 g_pRules->Get2DArrays()->GetTraps()->GetINTEntry(nTrapType, "TrapName", &nTrapName);
-                pTrigger->m_lsName.m_dwStringRef = nTrapName;
+                pTrigger->m_lsLocalizedName.m_dwStringRef = nTrapName;
                 unsigned long oidTrigger = pTrigger->GetId();
                 CSWSArea* pTriggerArea = GetArea();
                 pTriggerArea->m_lstTrapObjectIds.Add(oidTrigger);
@@ -1767,7 +1767,7 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
                 pTrigger->m_bPartyInteract = FALSE;
                 int nTrapName = 0;
                 g_pRules->Get2DArrays()->GetTraps()->GetINTEntry(nTrapType, "TrapName", &nTrapName);
-                pTrigger->m_lsName.m_dwStringRef = nTrapName;
+                pTrigger->m_lsLocalizedName.m_dwStringRef = nTrapName;
                 unsigned long oidTrigger = pTrigger->GetId();
                 CSWSArea* pTriggerArea = GetArea();
                 pTriggerArea->m_lstTrapObjectIds.Add(oidTrigger);
@@ -1810,7 +1810,7 @@ int CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
             pTrigger->m_nOwnerDemolitionsSkill = nOwnerSkill;
             int nTrapName = 0;
             g_pRules->Get2DArrays()->GetTraps()->GetINTEntry(nTrapType, "TrapName", &nTrapName);
-            pTrigger->m_lsName.m_dwStringRef = nTrapName;
+            pTrigger->m_lsLocalizedName.m_dwStringRef = nTrapName;
             CSWSArea* pGeometryArea = GetArea();
             pTrigger->CreateNewGeometry(2.0f, vTarget, pGeometryArea);
             pTrigger->AddToArea(GetArea(), m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ, TRUE);
@@ -2131,9 +2131,9 @@ BOOL CSWSCreature::AcquireItem(CSWSItem** ppItem, unsigned long oidCaller,
     }
     else if (pContainer != NULL &&
              g_pRules->m_pBaseItems->GetBaseItem((*ppItem)->GetBaseItemType())
-                 ->m_bIsContainer &&
+                 ->m_bContainer &&
              g_pRules->m_pBaseItems->GetBaseItem(pContainer->GetBaseItemType())
-                 ->m_bIsContainer)
+                 ->m_bContainer)
     {
         return FALSE;
     }
@@ -2179,12 +2179,12 @@ int CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
 
     if (m_nAILevel > CServerAIMaster::AI_LEVEL_EMPTY_AREA_CREATURE)
     {
-        AddActionToFront(ACTION_RANDOM_WALK, pAction->m_nGroupId,
+        AddActionToFront(ACTION_RANDOM_WALK, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY,
             ACTION_PARAM_FLOAT, &fZ, ACTION_PARAM_OBJECT, &oidArea,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_WAIT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_WAIT, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fWait, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL);
@@ -2224,7 +2224,7 @@ int CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
             fRadius = m_pPathfindInformation->m_fPersonalSpace;
             fWidth = m_pPathfindInformation->m_fHeight;
         }
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vDestination,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination,
             oidArea, OBJECT_INVALID, 0, 0.0f, 0.0f,
             0, 0, 0, 0, 1, 0, Vector(), 0, 0, 0);
         return ACTION_COMPLETE;
@@ -2232,12 +2232,12 @@ int CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
     else
     {
         fWait = NWSCREATURE_RANDOM_WALK_IDLE_WAIT;
-        AddActionToFront(ACTION_RANDOM_WALK, pAction->m_nGroupId,
+        AddActionToFront(ACTION_RANDOM_WALK, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fX, ACTION_PARAM_FLOAT, &fY,
             ACTION_PARAM_FLOAT, &fZ, ACTION_PARAM_OBJECT, &oidArea,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_WAIT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_WAIT, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fWait, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL);
@@ -2623,11 +2623,11 @@ int CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
             BOOL bRun;
             if (vDelta * vDelta >= 4.0f)
                 bRun = TRUE;
-            AddActionToFront(ACTION_PICK_UP_ITEM, pAction->m_nGroupId,
+            AddActionToFront(ACTION_PICK_UP_ITEM, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidRepository,
                 ACTION_PARAM_INTEGER, &bDisplayFeedback, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidItem, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL);
@@ -2638,7 +2638,7 @@ int CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
                 vDestination = vSafePosition;
             else
                 vDestination = pItem->m_vPosition;
-            AddMoveToPointActionToFront(pAction->m_nGroupId, vDestination,
+            AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination,
                 m_oidArea, OBJECT_INVALID, bRun, 0.0f, 0.0f,
                 0, 0, 0, 0, 0, 0, Vector(0.0f, 0.0f, 0.0f), 0, 0, 0);
             return ACTION_COMPLETE;
@@ -2651,16 +2651,16 @@ int CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
             float fDuration = 1.5f;
             int nAnimation = vDestination.m_fZ > 1.0f ?
                 CREATURE_ANIMATION_LOOPING_GET_MID : CREATURE_ANIMATION_LOOPING_GET_LOW;
-            AddActionToFront(ACTION_PICK_UP_ITEM, pAction->m_nGroupId,
+            AddActionToFront(ACTION_PICK_UP_ITEM, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidRepository,
                 ACTION_PARAM_INTEGER, &bDisplayFeedback, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+            AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
                 ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
                 ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bLoop,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
                 ACTION_PARAM_OBJECT, &oidItem, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL);
@@ -3286,7 +3286,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
     CSWSObjectActionNode* pAction = GetAction(ACTION_FOLLOW_LEADER);
     unsigned long nGroupId = ACTION_GROUP_NEW;
     if (pAction != NULL)
-        nGroupId = pAction->m_nGroupId;
+        nGroupId = pAction->m_nGroupActionId;
 
     if (GetArea()->TestSafeLocationPoint(vOffsetPosition, m_pPathfindInformation))
     {
@@ -3545,15 +3545,15 @@ int CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
         bCheckRange = TRUE;
         bApproach = FALSE;
         AsSWSCreature()->GetUseRange(oidTarget, vTarget, fRange, FALSE);
-        AddActionToFront(ACTION_HEAL, pAction->m_nGroupId, ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_INTEGER, &nHealOption, ACTION_PARAM_INTEGER, &bApproach, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId, ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+        AddActionToFront(ACTION_HEAL, pAction->m_nGroupActionId, ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_INTEGER, &nHealOption, ACTION_PARAM_INTEGER, &bApproach, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId, ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
             ACTION_PARAM_FLOAT, &fRange, ACTION_PARAM_FLOAT, &fRange,
             ACTION_PARAM_INTEGER, &bCheckRange, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vTarget, m_oidArea,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget, m_oidArea,
             oidTarget, bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             Vector(), 0, 0, 0);
         return ACTION_COMPLETE;
@@ -3568,12 +3568,12 @@ int CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
         int nAnimation = CREATURE_ANIMATION_SPELLCAST_1;
         float fSpeed = 1.0f;
         float fDuration = 2.0f;
-        AddActionToFront(ACTION_HEAL, pAction->m_nGroupId,
+        AddActionToFront(ACTION_HEAL, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_OBJECT, &oidItem,
             ACTION_PARAM_INTEGER, &nHealOption, ACTION_PARAM_INTEGER, &bApproach,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
             ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
             ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bLoop,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
@@ -4754,11 +4754,11 @@ int CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAction)
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
         if (m_bInParty)
             fWait = NWSCREATURE_FORCE_FOLLOW_PARTY_WAIT;
-        AddActionToFront(ACTION_WAIT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_WAIT, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &fWait, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             oidArea, oidTarget, bRun, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0,
             vOffset, 0, 0, 0);
         return ACTION_COMPLETE;
@@ -4777,11 +4777,11 @@ int CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAction)
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
             if (m_bInParty)
                 fWait = NWSCREATURE_FORCE_FOLLOW_PARTY_WAIT;
-            AddActionToFront(ACTION_WAIT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_WAIT, pAction->m_nGroupActionId,
                 ACTION_PARAM_FLOAT, &fWait, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL);
-            AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+            AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
                 oidArea, oidTarget, bRun, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0,
                 vOffset, 0, 0, 0);
             return ACTION_COMPLETE;
@@ -4935,19 +4935,19 @@ int CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
         BOOL bRun;
         if (fDistanceSquared >= NWSCREATURE_DROP_ITEM_RUN_DISTANCE_SQUARED)
             bRun = TRUE;
-        AddActionToFront(ACTION_DROP_ITEM, pAction->m_nGroupId,
+        AddActionToFront(ACTION_DROP_ITEM, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_FLOAT, &fX,
             ACTION_PARAM_FLOAT, &fY, ACTION_PARAM_FLOAT, &fZ,
             ACTION_PARAM_INTEGER, &bGold, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_POINT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_POINT, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &vPosition.m_fX, ACTION_PARAM_FLOAT, &vPosition.m_fY,
             ACTION_PARAM_FLOAT, &vPosition.m_fZ, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
         vDifference = normalize(m_vPosition - vPosition);
         vPosition = vPosition + vDifference * 1.0f;
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition, m_oidArea,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition, m_oidArea,
             OBJECT_INVALID, bRun, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0,
             Vector(0.0f, 0.0f, 0.0f), 0, 0, 0);
         return ACTION_COMPLETE;
@@ -4960,17 +4960,17 @@ int CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
         float fDuration = 1.5f;
         int nAnimation = vPosition.m_fZ > 1.0f ?
             CREATURE_ANIMATION_LOOPING_GET_MID : CREATURE_ANIMATION_LOOPING_GET_LOW;
-        AddActionToFront(ACTION_DROP_ITEM, pAction->m_nGroupId,
+        AddActionToFront(ACTION_DROP_ITEM, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_FLOAT, &fX,
             ACTION_PARAM_FLOAT, &fY, ACTION_PARAM_FLOAT, &fZ,
             ACTION_PARAM_INTEGER, &bGold, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
             ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
             ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bWait,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_POINT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_POINT, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &vPosition.m_fX, ACTION_PARAM_FLOAT, &vPosition.m_fY,
             ACTION_PARAM_FLOAT, &vPosition.m_fZ, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
@@ -5325,19 +5325,19 @@ int CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
             SendFeedbackMessage(FEEDBACK_CANNOT_MOVE, NULL);
             return ACTION_FAILED;
         }
-        AddActionToFront(ACTION_COUNTER_SPELL, pAction->m_nGroupId,
+        AddActionToFront(ACTION_COUNTER_SPELL, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_MOVE_TO_OBJECT_RADIUS, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_INTEGER, &bRun,
             ACTION_PARAM_FLOAT, &fRange, ACTION_PARAM_FLOAT, &fRange,
             ACTION_PARAM_INTEGER, &bCheckRange, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vTarget, pArea->GetId(),
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget, pArea->GetId(),
             oidTarget, bRun, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             Vector(), 0, 0, 0);
-        AddPathfindingWaitActionToFront(pAction->m_nGroupId);
+        AddPathfindingWaitActionToFront(pAction->m_nGroupActionId);
         return ACTION_COMPLETE;
     }
     return ACTION_IN_PROGRESS;
@@ -5451,7 +5451,7 @@ BOOL CSWSCreature::CheckItemAlignmentRestrictions(CSWSItem* pItem)
         if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
         {
-            if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+            if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                 CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_ALIGNMENT_GROUP)
             {
                 switch (pItem->GetPassiveProperty(i)->m_nSubtype)
@@ -5543,7 +5543,7 @@ BOOL CSWSCreature::CheckItemRaceRestrictions(CSWSItem* pItem, BOOL bEnforceRace)
         if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
         {
-            if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+            if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                 CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_RACIAL_TYPE)
             {
                 unsigned short nRaceRestriction =
@@ -5561,7 +5561,7 @@ BOOL CSWSCreature::CheckItemRaceRestrictions(CSWSItem* pItem, BOOL bEnforceRace)
         if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
         {
-            if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+            if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                 CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_SUBRACE)
             {
                 unsigned short nSubraceRestriction =
@@ -5599,7 +5599,7 @@ BOOL CSWSCreature::CheckItemFeatRestrictions(CSWSItem* pItem)
         if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
         {
-            if (pItem->GetPassiveProperty(i)->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_FEAT)
+            if (pItem->GetPassiveProperty(i)->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_FEAT)
             {
                 unsigned short nFeat = pItem->GetPassiveProperty(i)->m_nSubtype;
                 if (m_pStats->GetFeatRemainingUses(nFeat) <= 0)
@@ -5626,7 +5626,7 @@ BOOL CSWSCreature::CheckItemGenderRestrictions(CSWSItem* pItem)
         if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
         {
-            if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+            if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                 CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_GENDER)
             {
                 int nGender = pItem->GetPassiveProperty(i)->m_nSubtype;
@@ -5661,7 +5661,7 @@ BOOL CSWSCreature::CheckItemPCRestrictions(CSWSItem* pItem)
             if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
                 (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
             {
-                if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+                if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                     CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_PC)
                 {
                     nRestrictions++;
@@ -5709,7 +5709,7 @@ BOOL CSWSCreature::CheckItemAttributeRestrictions(CSWSItem* pItem)
             if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
                 (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
             {
-                if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+                if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                     CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_ATTRIBUTE)
                 {
                     int nAbility = pItem->GetPassiveProperty(i)->m_nSubtype;
@@ -5878,7 +5878,7 @@ BOOL CSWSCreature::CheckItemClassRestrictions(CSWSItem* pItem)
         if (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
             (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType)))
         {
-            if (pItem->GetPassiveProperty(i)->m_nPropertyType ==
+            if (pItem->GetPassiveProperty(i)->m_nPropertyName ==
                 CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_CLASS)
             {
                 pProperty = pItem->GetPassiveProperty(i);
@@ -6614,7 +6614,7 @@ BOOL CSWSCreature::HasAction(unsigned long nAction)
         {
             CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
 
-            if (pAction->m_nActionType == nAction)
+            if (pAction->m_nActionId == nAction)
             {
                 return TRUE;
             }
@@ -6634,7 +6634,7 @@ CSWSObjectActionNode* CSWSCreature::GetAction(unsigned long nAction)
         {
             CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
 
-            if (pAction->m_nActionType == nAction)
+            if (pAction->m_nActionId == nAction)
             {
                 return pAction;
             }
@@ -6782,16 +6782,16 @@ int CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
     {
         GetUseRange(oidTarget, vPosition, fRange, FALSE);
         fRange += NWSCREATURE_MINE_USE_RANGE_MARGIN;
-        AddActionToFront(ACTION_RECOVER_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_RECOVER_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
         Vector vOrientation;
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition,
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition,
             m_oidArea, OBJECT_INVALID, TRUE, fRange, 0.0f, 0, 0, 0, 0, 0, 0,
             vOrientation, 0, 0, 0);
         return ACTION_COMPLETE;
@@ -6808,16 +6808,16 @@ int CSWSCreature::AIActionRecoverMine(CSWSObjectActionNode* pAction)
         BOOL bLooping = TRUE;
         float fSpeed = 1.0f;
         float fDuration = NWSCREATURE_MINE_ACTION_DURATION;
-        AddActionToFront(ACTION_RECOVER_MINE, pAction->m_nGroupId,
+        AddActionToFront(ACTION_RECOVER_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+        AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
             ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
             ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bLooping,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
@@ -6996,15 +6996,15 @@ int CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
         {
             GetUseRange(oidTarget, vPosition, fRange, FALSE);
             fRange += 0.25f;
-            AddActionToFront(ACTION_DISARM_MINE, pAction->m_nGroupId,
+            AddActionToFront(ACTION_DISARM_MINE, pAction->m_nGroupActionId,
                              ACTION_PARAM_OBJECT, &oidTarget,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
                              ACTION_PARAM_OBJECT, &oidTarget,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddMoveToPointActionToFront(pAction->m_nGroupId, vPosition, m_oidArea,
+            AddMoveToPointActionToFront(pAction->m_nGroupActionId, vPosition, m_oidArea,
                 OBJECT_INVALID, TRUE, fRange, 0.0f, FALSE, 0, FALSE, FALSE, FALSE,
                 FALSE, Vector(), 0, 0, FALSE);
             return ACTION_COMPLETE;
@@ -7022,16 +7022,16 @@ int CSWSCreature::AIActionDisarmMine(CSWSObjectActionNode* pAction)
             BOOL bLoop = TRUE;
             float fSpeed = 1.0f;
             float fDuration = 4.5f;
-            AddActionToFront(ACTION_DISARM_MINE, pAction->m_nGroupId,
+            AddActionToFront(ACTION_DISARM_MINE, pAction->m_nGroupActionId,
                              ACTION_PARAM_OBJECT, &oidTarget,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupId,
+            AddActionToFront(ACTION_PLAY_ANIMATION, pAction->m_nGroupActionId,
                 ACTION_PARAM_INTEGER, &nAnimation, ACTION_PARAM_FLOAT, &fSpeed,
                 ACTION_PARAM_FLOAT, &fDuration, ACTION_PARAM_INTEGER, &bLoop,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL);
-            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupId,
+            AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
                              ACTION_PARAM_OBJECT, &oidTarget,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
@@ -7416,13 +7416,13 @@ int CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
                 UpdateSubareasOnJumpPosition(vSafePosition, pArea->GetId(), 1);
             else
             {
-                AddActionToFront(ACTION_AREA_WAIT, pAction->m_nGroupId,
+                AddActionToFront(ACTION_AREA_WAIT, pAction->m_nGroupActionId,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL);
             }
         }
-        AddActionToFront(ACTION_CHECK_INTER_AREA_PATHFINDING, pAction->m_nGroupId,
+        AddActionToFront(ACTION_CHECK_INTER_AREA_PATHFINDING, pAction->m_nGroupActionId,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL);
@@ -7506,13 +7506,13 @@ int CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
                         UpdateSubareasOnJumpPosition(vSafePosition, pArea->GetId(), 1);
                     else
                     {
-                        AddActionToFront(ACTION_AREA_WAIT, pAction->m_nGroupId,
+                        AddActionToFront(ACTION_AREA_WAIT, pAction->m_nGroupActionId,
                             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
                     }
                 }
                 SetOrientation(normalize(Vector(fOrientationX, fOrientationY, 0.0f)));
-                AddActionToFront(ACTION_CHECK_INTER_AREA_PATHFINDING, pAction->m_nGroupId,
+                AddActionToFront(ACTION_CHECK_INTER_AREA_PATHFINDING, pAction->m_nGroupActionId,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
                 m_bJumped = TRUE;
@@ -7596,7 +7596,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             m_nAnimationState = 1;
             ForceMoveToPoint(&forcedAction);
             CSWSObjectActionNode* pAction = m_lstActions.RemoveHead();
-            if (pAction->m_nActionType == ACTION_MOVE_TO_POINT)
+            if (pAction->m_nActionId == ACTION_MOVE_TO_POINT)
             {
                 m_pCurrentActionNode = NULL;
                 delete pAction;
@@ -7868,7 +7868,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         if (m_lstActions.GetHeadPos() != NULL)
         {
             CSWSObjectActionNode* pAction = m_lstActions.RemoveHead();
-            if (pAction->m_nActionType == ACTION_MOVE_TO_POINT)
+            if (pAction->m_nActionId == ACTION_MOVE_TO_POINT)
             {
                 m_pCurrentActionNode = NULL;
                 delete pAction;
@@ -8148,7 +8148,7 @@ int CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
             double fDirection = atan2(m_vOrientation.m_fY, m_vOrientation.m_fX) * 57.29577951308232;
             if (fDirection < 0.0)
                 fDirection += 360.0;
-            AddDriveAction(pAction->m_nGroupId, m_vPosition,
+            AddDriveAction(pAction->m_nGroupActionId, m_vPosition,
                 (unsigned short)(10 * (int)fDirection),
                 nDriveMode, nFlags, nRepeat - 1);
         }
@@ -8270,7 +8270,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
     {
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->AddWorldTimes( nDay, nTime, 0, (unsigned long)(fTimeout * 1000.0f), &nForceDay, &nForceTime);
-        AddMoveToPointActionToFront(pAction->m_nGroupId, vDestination, oidArea, oidTarget, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch, bUsePoint, vOrientation, nForceDay, nForceTime, bStopAtUseRange);
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, oidTarget, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch, bUsePoint, vOrientation, nForceDay, nForceTime, bStopAtUseRange);
         CPathfindInformation* pPathfind = m_pPathfindInformation;
         pPathfind->m_bTimeout = FALSE;
         pPathfind->m_nTimeoutDay = 0;
@@ -8292,7 +8292,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
             {
                 pObject->AsSWSTrigger()->CalculateNearestPoint(m_vPosition, &vNearest);
                 vDestination = vNearest + normalize(m_vPosition - vNearest) * NWSCREATURE_MOVE_TRIGGER_OFFSET;
-                AddMoveToPointActionToFront(pAction->m_nGroupId, vDestination, oidArea, OBJECT_INVALID, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch, bUsePoint, vOrientation, nForceDay, nForceTime, 0);
+                AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, OBJECT_INVALID, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch, bUsePoint, vOrientation, nForceDay, nForceTime, 0);
                 return ACTION_COMPLETE;
             }
             if (GetIsInUseRange(oidTarget, 0.0f, 0))
@@ -8319,7 +8319,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
                 if (oidArea != pTarget->m_oidDisappearTarget || vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY +
                         vDelta.m_fZ * vDelta.m_fZ > NWSCREATURE_MOVE_DISAPPEAR_TOLERANCE_SQUARED)
                 {
-                    AddMoveToPointActionToFront(pAction->m_nGroupId, vTarget,
+                    AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget,
                         pTarget->m_oidDisappearTarget, oidTarget, bRun, fRange,
                         0.0f, bUsePath, nMovementRate, nMovementOption,
                         bClientMoving, bPartialPathSearch, bUsePoint, vOrientation,
@@ -8356,7 +8356,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
                         vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY +
                         vDelta.m_fZ * vDelta.m_fZ)
                     {
-                        AddMoveToPointActionToFront(pAction->m_nGroupId, vTarget,
+                        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget,
                             oidTargetArea, oidTarget, bRun, fRange, 0.0f, bUsePath,
                             nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch,
                             bUsePoint, vOrientation, nForceDay, nForceTime, 0);
@@ -8426,7 +8426,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
                 if (fRange != fUseRange || magnitude(vUsePosition - vDestination) >
                     NWSCREATURE_MOVE_USE_POINT_TOLERANCE)
                 {
-                    AddMoveToPointActionToFront(pAction->m_nGroupId, vUsePosition,
+                    AddMoveToPointActionToFront(pAction->m_nGroupActionId, vUsePosition,
                         oidArea, oidTarget, bRun, fUseRange, 0.0f, bUsePath,
                         nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch,
                         1, vOrientation, nForceDay, nForceTime, 0);
@@ -8448,7 +8448,7 @@ int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x00
                 if (fRange != fUseRange || magnitude(vUsePosition - vDestination) >
                     NWSCREATURE_MOVE_USE_POINT_TOLERANCE)
                 {
-                    AddMoveToPointActionToFront(pAction->m_nGroupId, vUsePosition,
+                    AddMoveToPointActionToFront(pAction->m_nGroupActionId, vUsePosition,
                         oidArea, oidTarget, bRun, fUseRange, 0.0f, bUsePath,
                         nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch,
                         1, vOrientation, nForceDay, nForceTime, 0);

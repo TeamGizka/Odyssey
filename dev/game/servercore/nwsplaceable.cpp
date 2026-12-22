@@ -923,7 +923,7 @@ BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, unsigned long oidPossessor,
         else if (pPossessor->m_nObjectType == SW_OBJECT_TYPE_ITEM)
         {
             int nBaseItem = pPossessor->AsSWSItem()->m_nBaseItem;
-            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bIsContainer == TRUE)
+            if (g_pRules->m_pBaseItems->GetBaseItem(nBaseItem)->m_bContainer == TRUE)
             {
                 CSWSItem* pContainer = pPossessor->AsSWSItem();
                 pContainer->m_pRepository->RemoveItem(*ppItem);
@@ -947,7 +947,7 @@ unsigned char CSWSPlaceable::GetDetectDC()
 {
     unsigned char nDC = m_nTrapDetectDC;
     int nModifier = 0;
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty)
+    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
     {
         case 0:
             nModifier = -5;
@@ -968,7 +968,7 @@ unsigned char CSWSPlaceable::GetDisarmDC()
 {
     unsigned char nDC = m_nDisarmDC;
     int nModifier = 0;
-    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty)
+    switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
     {
         case 0:
             nModifier = -5;
@@ -992,7 +992,7 @@ unsigned char CSWSPlaceable::GetOpenLockDC()
     if (m_nOpenLockDiff == 4)
     {
         char nFixedModifier;
-        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty)
+        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
         {
             case 0:
                 nFixedModifier = -5;
@@ -1031,7 +1031,7 @@ unsigned char CSWSPlaceable::GetOpenLockDC()
                 nPercent = 30;
                 break;
         }
-        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty)
+        switch (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel)
         {
             case 0:
                 nModifier = -5;

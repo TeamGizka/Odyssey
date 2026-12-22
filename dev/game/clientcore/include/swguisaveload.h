@@ -252,10 +252,10 @@ class CSWGuiSaveNamePanel : public CSWGuiPanel
 {
 public:
     CSWGuiSaveLoad* m_pSaveLoad;
-    CSWGuiButton m_btnSave;
+    CSWGuiButton m_btnOk;
     CSWGuiButton m_btnCancel;
     CSWGuiSaveGameEditBox m_edtSaveName;
-    CSWGuiLabel m_lblSaveName;
+    CSWGuiLabel m_lblTitle;
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
     void SetTextAndPointer(CSWGuiSaveLoad* pSaveLoad, const CExoString& sText);

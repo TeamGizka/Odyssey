@@ -3142,7 +3142,7 @@ Gob* Scene::SpawnRoom(char* sName, const Vector& vPosition,
             if (!pTriMesh->AsPartAnimMesh())
             {
                 ComputePartBBox(pTriMesh);
-                if (!pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bBackground)
+                if (!pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bIsBackgroundGeometry)
                 {
                     pRoom->m_vMaximum = VectorMax(pRoom->m_vMaximum, pTriMesh->m_vMaximum);
                     pRoom->m_vMinimum = VectorMin(pRoom->m_vMinimum, pTriMesh->m_vMinimum);

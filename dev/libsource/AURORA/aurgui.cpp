@@ -51,13 +51,13 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
         unsigned char* pChar = (unsigned char*)m_sString;
 
         short nBreakWidth = (short)((pInfo->m_lstLowerRight[*pChar].m_fX -
-            pInfo->m_lstUpperLeft[*pChar].m_fX) * m_fScale *
+            pInfo->m_lstUpperLeft[*pChar].m_fX) * m_fFontScale *
             pInfo->m_fTextureWidth * 100.0f);
         int nLineWidth = nBreakWidth;
         short nWrapWidth = nWidth == -1 ? m_nWidth : nWidth;
         short nMinWidth = (short)((pInfo->m_lstLowerRight['o'].m_fX +
             pInfo->m_fSpacingR - pInfo->m_lstUpperLeft['o'].m_fX) *
-            m_fScale * pInfo->m_fTextureWidth * 100.0f);
+            m_fFontScale * pInfo->m_fTextureWidth * 100.0f);
 
         if (strlen((char*)pLineStart) == 1 && nWrapWidth < nMinWidth)
             return;
@@ -98,7 +98,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 nChar = *pChar;
                 nLineWidth += (int)(((pInfo->m_lstLowerRight[nChar].m_fX -
                     pInfo->m_lstUpperLeft[nChar].m_fX) * pInfo->m_fTextureWidth +
-                    pInfo->m_fSpacingR) * m_fScale * 100.0f + 0.25f);
+                    pInfo->m_fSpacingR) * m_fFontScale * 100.0f + 0.25f);
                 if (*pChar == ' ')
                 {
                     pBreak = pChar;
@@ -113,7 +113,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     nBreakWidth = nLineWidth - (int)(
                         ((pInfo->m_lstLowerRight[*pChar].m_fX -
                         pInfo->m_lstUpperLeft[*pChar].m_fX) * pInfo->m_fTextureWidth +
-                        pInfo->m_fSpacingR) * m_fScale * 100.0f);
+                        pInfo->m_fSpacingR) * m_fFontScale * 100.0f);
                     --pChar;
                     if (pChar == (unsigned char*)m_sString)
                     {
@@ -124,10 +124,10 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     nBreakWidth += (int)(
                         ((pInfo->m_lstLowerRight['-'].m_fX -
                         pInfo->m_lstUpperLeft['-'].m_fX) * pInfo->m_fTextureWidth +
-                        pInfo->m_fSpacingR) * m_fScale * 100.0f) - (int)(
+                        pInfo->m_fSpacingR) * m_fFontScale * 100.0f) - (int)(
                         ((pInfo->m_lstLowerRight[*pChar].m_fX -
                         pInfo->m_lstUpperLeft[*pChar].m_fX) * pInfo->m_fTextureWidth +
-                        pInfo->m_fSpacingR) * m_fScale * 100.0f);
+                        pInfo->m_fSpacingR) * m_fFontScale * 100.0f);
                     m_lstLineLength.Add(pLineStart - pChar);
                     m_lstLineWidth.Add(nBreakWidth);
                 }
@@ -138,7 +138,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                         m_lstLineLength.Add(pBreak - pLineStart);
                         nBreakWidth += (int)(((pInfo->m_lstLowerRight[' '].m_fX -
                             pInfo->m_lstUpperLeft[' '].m_fX) * pInfo->m_fTextureWidth +
-                            pInfo->m_fSpacingR) * m_fScale * -100.0f);
+                            pInfo->m_fSpacingR) * m_fFontScale * -100.0f);
                     }
                     else
                     {
@@ -158,7 +158,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
             pLineStart = pChar;
             nChar = *pChar;
             nLineWidth = (int)((pInfo->m_lstLowerRight[nChar].m_fX -
-                pInfo->m_lstUpperLeft[nChar].m_fX) * m_fScale *
+                pInfo->m_lstUpperLeft[nChar].m_fX) * m_fFontScale *
                 pInfo->m_fTextureWidth * 100.0f);
         }
     }
@@ -184,15 +184,15 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     CAurFontInfo* pInfo = AsTexture(m_pFont)->GetFontInfo();
     float fTextureWidth = pInfo->m_fTextureWidth;
 #ifdef _XBOX
-    float fTextScale = fTextureWidth * m_fScale * 100.0f;
+    float fTextScale = fTextureWidth * m_fFontScale * 100.0f;
     float fScaleX = fTextScale /
         CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_WIDTH];
     float fScaleY = fTextScale /
         CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
 #else
-    float fScaleX = fTextureWidth * m_fScale * 100.0f /
+    float fScaleX = fTextureWidth * m_fFontScale * 100.0f /
         CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    float fScaleY = fTextureWidth * m_fScale * 100.0f /
+    float fScaleY = fTextureWidth * m_fFontScale * 100.0f /
         CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
 #endif
     int nLine = 0;
@@ -208,7 +208,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     if (nAlignment == ALIGNMENT_VCENTER)
 #endif
     {
-        fLineHeight = pInfo->m_fHeight * m_fScale * 100.0f;
+        fLineHeight = pInfo->m_fHeight * m_fFontScale * 100.0f;
 #ifdef _XBOX
         float fViewportHeight = (float)CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
         float fOffset = (m_nHeight - m_lstLineLength.m_nCount * fLineHeight) /
@@ -241,7 +241,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     else if (nAlignment == ALIGNMENT_BOTTOM)
 #endif
     {
-        fLineHeight = pInfo->m_fHeight * m_fScale * 100.0f;
+        fLineHeight = pInfo->m_fHeight * m_fFontScale * 100.0f;
         float fTextHeight = m_lstLineLength.m_nCount * fLineHeight;
         while (fTextHeight > m_nHeight)
         {
@@ -265,7 +265,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
 #ifdef _XBOX
         while (m_lstLineLength[nLine] == 0)
         {
-            fTop += (pInfo->m_fLineSpacing * m_fScale * 100.0f /
+            fTop += (pInfo->m_fSpacingB * m_fFontScale * 100.0f /
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] +
                 pInfo->m_lstUpperLeft[*pChar].m_fY -
                 pInfo->m_lstLowerRight[*pChar].m_fY) * fScaleY;
@@ -274,7 +274,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         while (m_lstLineLength[nLine] == 0)
         {
             nChar = *pChar;
-            fTop += (pInfo->m_fLineSpacing * m_fScale * 100.0f /
+            fTop += (pInfo->m_fSpacingB * m_fFontScale * 100.0f /
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] +
                 pInfo->m_lstUpperLeft[nChar].m_fY -
                 pInfo->m_lstLowerRight[nChar].m_fY) * fScaleY;
@@ -286,7 +286,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         if (nLine == m_lstLineLength.m_nCount)
             break;
 
-        float fSpacing = pInfo->m_fLineSpacing * m_fScale * 100.0f /
+        float fSpacing = pInfo->m_fSpacingB * m_fFontScale * 100.0f /
             CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT];
 #ifdef _XBOX
         if ((fSpacing + pInfo->m_lstUpperLeft[*pChar].m_fY -
@@ -340,11 +340,11 @@ void CAurGUIStringInternal::Draw(float fAlpha)
                 nWidth -= (int)(((pInfo->m_lstLowerRight[nChar].m_fX -
                     pInfo->m_lstUpperLeft[nChar].m_fX) * pInfo->m_fTextureWidth +
 #endif
-                    pInfo->m_fSpacingR) * m_fScale * -100.0f);
+                    pInfo->m_fSpacingR) * m_fFontScale * -100.0f);
                 ++pText;
             }
             m_lstLineWidth.Add((short)(nWidth -
-                (int)(pInfo->m_fSpacingR * m_fScale * 100.0f)));
+                (int)(pInfo->m_fSpacingR * m_fFontScale * 100.0f)));
         }
 #ifdef _XBOX
         unsigned char nAlignment = m_nAlignmentBits & ALIGNMENT_HORIZONTAL;
@@ -388,7 +388,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             fRight = (pInfo->m_lstLowerRight[*pChar].m_fX -
                 pInfo->m_lstUpperLeft[*pChar].m_fX) * fScaleX + fLeft;
             fTopVertex = 1.0f - fTop;
-            fBottomVertex = 1.0f - (pInfo->m_fHeight * m_fScale * 100.0f /
+            fBottomVertex = 1.0f - (pInfo->m_fHeight * m_fFontScale * 100.0f /
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] + fTop);
             if (*pChar < ' ')
                 AurGUIColor(nWhite);
@@ -406,7 +406,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pInfo->m_lstLowerRight[*pChar].m_fX - 0.0001f,
                          pInfo->m_lstUpperLeft[*pChar].m_fY - 0.0001f);
             GLRender::SetVertexData4f(Aurora::STREAM_POSITION, fRight, fTopVertex, 0.0f, 1.0f);
-            fLeft += (pInfo->m_fSpacingR * m_fScale * 100.0f /
+            fLeft += (pInfo->m_fSpacingR * m_fFontScale * 100.0f /
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_WIDTH] +
                 pInfo->m_lstLowerRight[*pChar].m_fX - pInfo->m_lstUpperLeft[*pChar].m_fX) * fScaleX;
             ++pChar;
@@ -418,7 +418,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             fRight = ((pInfo->m_lstLowerRight['-'].m_fX -
                 pInfo->m_lstUpperLeft['-'].m_fX) * fScaleX + fLeft);
             fTopVertex = 1.0f - fTop;
-            fBottomVertex = 1.0f - (pInfo->m_fHeight * m_fScale * 100.0f /
+            fBottomVertex = 1.0f - (pInfo->m_fHeight * m_fFontScale * 100.0f /
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] + fTop);
             AurGUIColor(nColor);
             GLRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pInfo->m_lstUpperLeft['-'].m_fX - 0.0001f,
@@ -434,7 +434,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
                          pInfo->m_lstUpperLeft['-'].m_fY - 0.0001f);
             GLRender::SetVertexData4f(Aurora::STREAM_POSITION, fRight, fTopVertex, 0.0f, 1.0f);
         }
-        fTop += (pInfo->m_fLineSpacing * m_fScale * 100.0f /
+        fTop += (pInfo->m_fSpacingB * m_fFontScale * 100.0f /
             CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport][VIEWPORT_HEIGHT] +
             pInfo->m_lstUpperLeft[*pChar].m_fY - pInfo->m_lstLowerRight[*pChar].m_fY) * fScaleY;
         if (fTop > 1.0f)
@@ -457,7 +457,7 @@ int CAurGUIStringInternal::GetIdealPixelHeight(int nWidth)
             CAurFontInfo* pInfo = AsTexture(m_pFont)->GetFontInfo();
 
             float fLineHeight =
-                (pInfo->m_fLineSpacing + pInfo->m_fHeight) * m_fScale * 100.0f;
+                (pInfo->m_fSpacingB + pInfo->m_fHeight) * m_fFontScale * 100.0f;
 
             return (int)(fLineHeight * m_lstLineLength.m_nCount + 0.5f);
         }
@@ -472,7 +472,7 @@ int CAurGUIStringInternal::GetIdealPixelHeight(int nWidth)
 
         CAurFontInfo* pInfo = AsTexture(m_pFont)->GetFontInfo();
 
-        float fLineHeight = (pInfo->m_fLineSpacing + pInfo->m_fHeight) * m_fScale * 100.0f;
+        float fLineHeight = (pInfo->m_fSpacingB + pInfo->m_fHeight) * m_fFontScale * 100.0f;
         nHeight = (int)(fLineHeight * nLines + 0.5f);
     }
     else
@@ -487,7 +487,7 @@ int CAurGUIStringInternal::GetIdealPixelHeight(int nWidth)
 
         CAurFontInfo* pInfo = AsTexture(m_pFont)->GetFontInfo();
 
-        int nLineHeight = (int)((int)((pInfo->m_fLineSpacing + pInfo->m_fHeight) * 100.0f + 0.5f) * m_fScale + 0.5f);
+        int nLineHeight = (int)((int)((pInfo->m_fSpacingB + pInfo->m_fHeight) * 100.0f + 0.5f) * m_fFontScale + 0.5f);
         nHeight = nLines * nLineHeight;
     }
 
@@ -1455,7 +1455,7 @@ CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont,
     m_nHeight = 0;
     m_nCursorIndex = -1;
     m_nAlignmentBits = 9;
-    m_fScale = fScale;
+    m_fFontScale = fScale;
 }
 // PC 0x00470E10 GOG 0x00470F50 Xbox 0x00315180
 inline void CAurGUIStringInternal::GetPositionBoundingRect(int& nX, int& nY)

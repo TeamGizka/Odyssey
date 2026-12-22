@@ -156,7 +156,7 @@ public:
         ACTIVATE_ITEM_RECHARGE_5_MINUTES = 18
     };
 
-    unsigned short m_nPropertyType;
+    unsigned short m_nPropertyName;
     unsigned short GetPropertyType();
     unsigned short m_nSubtype;
     unsigned short GetSubtype();

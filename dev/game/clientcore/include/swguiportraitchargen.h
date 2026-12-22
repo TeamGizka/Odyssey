@@ -38,7 +38,7 @@ public:
     void GetPortraitsList(int nGender);
 
     CSWCCreature* m_pCreature;
-    CSWGuiPanel* m_pParent;
+    CSWGuiPanel* m_pParentPanel;
     CSWGuiLabel m_lblTitle;
     CSWGuiLabel m_lblSubTitle;
 #ifdef _XBOX

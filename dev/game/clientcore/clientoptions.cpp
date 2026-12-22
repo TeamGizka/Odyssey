@@ -107,7 +107,7 @@ int CClientOptions::SaveOptions()
     sValue.Format("%d", m_bAutoLevelUpNPCs);
     cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                        "Auto Level Up NPCs");
-    sValue.Format("%d", m_nDifficulty);
+    sValue.Format("%d", m_nDifficultyLevel);
     cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                        "Difficulty Level");
     sValue.Format("%d", m_nMouseSensitivity);
@@ -402,7 +402,7 @@ void CClientOptions::SetDefaultGameplayOptions()
     m_bReverseMinigameYAxis = 0;
     m_bReverseIngame = 0;
     m_bCombatMovement = 1;
-    m_nDifficulty = 1;
+    m_nDifficultyLevel = 1;
     m_nCurSithLord = 0;
     m_bGameCompleted = 0;
     m_nPCGender = 0;
@@ -835,7 +835,7 @@ int CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                           "Difficulty Level"))
     {
-        m_nDifficulty = sValue.AsINT();
+        m_nDifficultyLevel = sValue.AsINT();
     }
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                           "Auto Level Up NPCs"))
@@ -1192,7 +1192,7 @@ void CClientOptions::SetDefaults()  // Xbox 0x0005F8F0
     m_bStatusSummary = 1;
     m_bAutopauseEndOfCombatRound = 0;
     m_bAutopauseEnemySighted = 1;
-    m_nDifficulty = 1;
+    m_nDifficultyLevel = 1;
     m_nCheatFlags = 0;
     m_nDebugFlags = 0;
     SetDefaultVideoOptions();
@@ -1204,9 +1204,9 @@ void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x
     int bSuccess;
 
     unsigned char nDefault;
-    unsigned char nDifficulty = m_nDifficulty;
-    m_nDifficulty = pGFF->ReadFieldBYTE(pStruct, "Difficulty", bSuccess,
-                                        nDifficulty);
+    unsigned char nDifficulty = m_nDifficultyLevel;
+    m_nDifficultyLevel = pGFF->ReadFieldBYTE(pStruct, "Difficulty", bSuccess,
+                                             nDifficulty);
     m_bAutoLevelUpNPCs =
         pGFF->ReadFieldBYTE(pStruct, "AutoLevel", bSuccess, m_bAutoLevelUpNPCs);
     m_bMouseLook =
@@ -1283,7 +1283,7 @@ void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x
 
 void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x0005E400
 {
-    pGFF->WriteFieldBYTE(pStruct, m_nDifficulty, "Difficulty");
+    pGFF->WriteFieldBYTE(pStruct, m_nDifficultyLevel, "Difficulty");
     pGFF->WriteFieldBYTE(pStruct, m_bAutoLevelUpNPCs, "AutoLevel");
     pGFF->WriteFieldBYTE(pStruct, m_bMouseLook, "AutoCentre");
     pGFF->WriteFieldBYTE(pStruct, m_bAutoSave, "AutoSave");
@@ -1377,7 +1377,7 @@ void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x00
 
 void CClientOptions::GetOptionsData(KOTOR_LAUNCH_OPTIONS_DATA* pData)  // Xbox 0x0005ED60
 {
-    pData->m_nDifficultyOption = m_nDifficulty;
+    pData->m_nDifficultyOption = m_nDifficultyLevel;
     pData->m_bAutoLevelNPCs = m_bAutoLevelUpNPCs;
     pData->m_bAutoCentre = m_bMouseLook;
     pData->m_bAutoSave = m_bAutoSave;
@@ -1415,7 +1415,7 @@ void CClientOptions::GetOptionsData(KOTOR_LAUNCH_OPTIONS_DATA* pData)  // Xbox 0
 
 void CClientOptions::SetOptionsData(const KOTOR_LAUNCH_OPTIONS_DATA* pData)  // Xbox 0x0005EF30
 {
-    m_nDifficulty = pData->m_nDifficultyOption;
+    m_nDifficultyLevel = pData->m_nDifficultyOption;
     m_bAutoLevelUpNPCs = pData->m_bAutoLevelNPCs;
     m_bMouseLook = pData->m_bAutoCentre;
     m_bAutoSave = pData->m_bAutoSave;

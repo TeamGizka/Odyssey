@@ -444,7 +444,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
 
     CExoLinkedListNode* pAction = m_pBaseCreature->m_lstActions.GetHeadPos();
     if (pAction != NULL && bNotify &&
-        m_pBaseCreature->m_lstActions.GetAtPos(pAction)->m_nActionType == CSWSObject::ACTION_MOVE_TO_POINT)
+        m_pBaseCreature->m_lstActions.GetAtPos(pAction)->m_nActionId == CSWSObject::ACTION_MOVE_TO_POINT)
     {
         bRunEndRoundScript = FALSE;
     }
@@ -493,7 +493,7 @@ void CSWSCombatRound::IncrementTimer(int nAmount)
         m_bSpellCastRound != FALSE)
     {
         if (m_pBaseCreature->m_lstActions.GetHead() == NULL ||
-            m_pBaseCreature->m_lstActions.GetHead()->m_nActionType != 15)
+            m_pBaseCreature->m_lstActions.GetHead()->m_nActionId != 15)
         {
             EndCombatRound(1);
         }

@@ -181,7 +181,7 @@ public:
     CResRef m_resDefaultIcon;
     CResRef m_resDefaultModel;
     BOOL m_bCanRotateIcon;
-    BOOL m_bIsContainer;
+    BOOL m_bContainer;
     int m_nGenderSpecific;
     unsigned char m_nInvSoundType;
     unsigned short* m_pRequiredFeats;
@@ -230,7 +230,7 @@ public:
     void SetPartEnvMap(int value) { m_nPartEnvMap = value; }
     void SetDefaultModelResRef(const CResRef& value) { m_resDefaultModel = value; }
     void SetDefaultIconResRef(const CResRef& value) { m_resDefaultIcon = value; }
-    void SetIsContainer(int value) { m_bIsContainer = value; }
+    void SetIsContainer(int value) { m_bContainer = value; }
     void SetWeaponWield(char value) { m_nWeaponWield = value; }
     unsigned char GetWeaponWield() { return m_nWeaponWield; }
     void SetWeaponType(unsigned char value) { m_nWeaponType = value; }

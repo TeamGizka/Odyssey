@@ -437,7 +437,7 @@ public:
     CSWGuiLabel m_lblRanalog;
     CSWGuiLabel m_lblCredits;
     CSWGuiLabel m_lblCreditsValue;
-    CSWGuiListBox m_lbxStoreItems;
+    CSWGuiListBox m_lbxShopItems;
 #ifndef _XBOX
     CSWGuiListBox m_lbxInventoryItems;
 #endif
@@ -571,7 +571,7 @@ public:
     CSWGuiLabel m_lblRanalog;
     CSWGuiLabel m_lblCredits;
     CSWGuiLabel m_lblCreditsValue;
-    CSWGuiListBox m_lbxStoreItems;
+    CSWGuiListBox m_lbxShopItems;
     CSWGuiListBox m_lbxInventoryItems;
     CSWGuiListBox m_lbxDescription;
     int m_nItemCount;

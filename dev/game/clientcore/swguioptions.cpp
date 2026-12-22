@@ -2274,14 +2274,14 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
     StartLoadFromLayout("optresolution_p");
     InitControl(m_lblResolution, "LBL_RESOLUTION", 1);
     InitControl(m_lbResolutions, "LB_RESOLUTIONS", 1);
-    InitControl(m_btnAccept, "BTN_OK", 1);
-    InitControl(m_btnBack, "BTN_CANCEL", 1);
+    InitControl(m_btnOk, "BTN_OK", 1);
+    InitControl(m_btnCancel, "BTN_CANCEL", 1);
     StopLoadFromLayout();
-    CSWGuiButton* pOk = &m_btnAccept;
+    CSWGuiButton* pOk = &m_btnOk;
     pOk->AddEvent(
         GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsResolution::OnResolutionChosen);
     pOk->m_bFocusable = 0;
-    CSWGuiButton* pCancel = &m_btnBack;
+    CSWGuiButton* pCancel = &m_btnCancel;
     pCancel->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     pCancel->m_bFocusable = 0;
     CSWGuiListBox* pList = &m_lbResolutions;

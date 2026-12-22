@@ -270,8 +270,8 @@ public:
 
     CSWGuiLabel m_lblResolution;
     CSWGuiListBox m_lbResolutions;
-    CSWGuiButton m_btnAccept;
-    CSWGuiButton m_btnBack;
+    CSWGuiButton m_btnOk;
+    CSWGuiButton m_btnCancel;
     BOOL m_bResolutionChanged;
 };
 

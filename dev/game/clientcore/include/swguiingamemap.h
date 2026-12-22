@@ -143,8 +143,8 @@ public:
     CSWGuiLabel m_lblPadIcon;
     CSWGuiLabel m_lblPadText;
 #else
-    CSWGuiButton m_btnNext;
-    CSWGuiButton m_btnPrev;
+    CSWGuiButton m_btnAccept;
+    CSWGuiButton m_btnBack;
 #endif
     CSWGui3DSceneView m_cPlanetView;
     CSWGui3DSceneView m_cPlanetBackView;

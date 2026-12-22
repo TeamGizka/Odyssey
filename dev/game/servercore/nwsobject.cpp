@@ -2062,12 +2062,12 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
 
     while (pAction != NULL)
     {
-        if (pAction->m_nGroupId == nGroupId)
+        if (pAction->m_nGroupActionId == nGroupId)
         {
             bFound = TRUE;
-            if (GetAcceptableAction(pAction->m_nActionType) == 1)
+            if (GetAcceptableAction(pAction->m_nActionId) == 1)
             {
-                nActionType = pAction->m_nActionType;
+                nActionType = pAction->m_nActionId;
                 *ppNode = pAction;
             }
         }
@@ -2092,7 +2092,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 
     CExoLinkedListNode* pPos = pNode;
     CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
-    unsigned short nGroupId = pAction->m_nGroupId;
+    unsigned short nGroupId = pAction->m_nGroupActionId;
 
     if (nIndex == 0)
     {
@@ -2101,9 +2101,9 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 
     while (1)
     {
-        if (pAction->m_nGroupId != nGroupId)
+        if (pAction->m_nGroupActionId != nGroupId)
         {
-            nGroupId = pAction->m_nGroupId;
+            nGroupId = pAction->m_nGroupActionId;
             nGroup++;
         }
         if (nGroup == nIndex)
@@ -2133,7 +2133,7 @@ CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x0
 
     while (pPos != NULL)
     {
-        if (pAction->m_nActionType == nNodeId)
+        if (pAction->m_nActionId == nNodeId)
         {
             return pAction;
         }
@@ -2154,13 +2154,13 @@ int CSWSObject::GetNumActionGroups()
     CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pNode);
 #endif
     int nGroups = pAction != NULL;
-    unsigned short nGroupId = pAction->m_nGroupId;
+    unsigned short nGroupId = pAction->m_nGroupActionId;
 
     while (pPos != NULL)
     {
-        if (pAction->m_nGroupId != nGroupId)
+        if (pAction->m_nGroupActionId != nGroupId)
         {
-            nGroupId = pAction->m_nGroupId;
+            nGroupId = pAction->m_nGroupActionId;
             nGroups++;
         }
         pAction = m_lstActions.GetNext(pPos);
@@ -2180,7 +2180,7 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004F62E0 GOG 0x00
         while (pPos != NULL)
         {
             pNode = pPos;
-            if (pAction->m_nGroupId == nGroupId)
+            if (pAction->m_nGroupActionId == nGroupId)
             {
                 CSWSObjectActionNode* pRemove = pAction;
                 pAction = m_lstActions.GetNext(pPos);
@@ -2206,7 +2206,7 @@ void CSWSObject::SetGroupInterruptable(unsigned short nGroupId,  // PC 0x004F638
 
     while (pAction != NULL)
     {
-        if (pAction->m_nGroupId == nGroupId)
+        if (pAction->m_nGroupActionId == nGroupId)
         {
             pAction->m_bInterruptable = bInterruptable;
         }
@@ -2237,8 +2237,8 @@ void CSWSObject::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
         CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
         CResStruct ActionStruct;
         pRes->AddListElement(&ActionStruct, &ActionList, 0);
-        pRes->WriteFieldDWORD(&ActionStruct, pAction->m_nActionType, "ActionId");
-        pRes->WriteFieldWORD(&ActionStruct, pAction->m_nGroupId, "GroupActionId");
+        pRes->WriteFieldDWORD(&ActionStruct, pAction->m_nActionId, "ActionId");
+        pRes->WriteFieldWORD(&ActionStruct, pAction->m_nGroupActionId, "GroupActionId");
         pRes->WriteFieldWORD(&ActionStruct, pAction->m_nNumParams, "NumParams");
         if (pAction->m_nNumParams > 0)
         {
@@ -2328,7 +2328,7 @@ void CSWSObject::AddActionToFront(
 
     unsigned short nNewGroupId;
 
-    pNode->m_nActionType = nActionType;
+    pNode->m_nActionId = nActionType;
     nNewGroupId = nGroupId;
     pNode->m_bInterruptable = TRUE;
     if (nGroupId == ACTION_GROUP_NEW)
@@ -2340,15 +2340,15 @@ void CSWSObject::AddActionToFront(
             m_nNextGroupId = 0;
         }
         m_nLastGroupId = nNewGroupId;
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     else if (nGroupId == ACTION_GROUP_LAST)
     {
-        pNode->m_nGroupId = m_nLastGroupId;
+        pNode->m_nGroupActionId = m_nLastGroupId;
     }
     else
     {
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     if (nParamType1 != 0)
     {
@@ -3964,12 +3964,12 @@ void CSWSObject::TimeStampCameraAnimation()
 // PC 0x004F5F80 GOG 0x00505770 Xbox 0x001A43B0
 BOOL CSWSObject::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
 {
-    if (pNode->m_nActionType == 24)
+    if (pNode->m_nActionId == 24)
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalDialogState(0);
         return TRUE;
     }
-    if (pNode->m_nActionType == 32)
+    if (pNode->m_nActionId == 32)
     {
         m_nDialogPending = 0;
     }
@@ -4148,7 +4148,7 @@ void CSWSObject::AddAction(
 
     unsigned short nNewGroupId;
 
-    pNode->m_nActionType = nActionType;
+    pNode->m_nActionId = nActionType;
     nNewGroupId = nGroupId;
     pNode->m_bInterruptable = TRUE;
     if (nGroupId == ACTION_GROUP_NEW)
@@ -4160,15 +4160,15 @@ void CSWSObject::AddAction(
             m_nNextGroupId = 0;
         }
         m_nLastGroupId = nNewGroupId;
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     else if (nGroupId == ACTION_GROUP_LAST)
     {
-        pNode->m_nGroupId = m_nLastGroupId;
+        pNode->m_nGroupActionId = m_nLastGroupId;
     }
     else
     {
-        pNode->m_nGroupId = nNewGroupId;
+        pNode->m_nGroupActionId = nNewGroupId;
     }
     if (nParamType1 != 0)
     {
@@ -4265,12 +4265,12 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // Xbox 
 
     while (pAction != NULL)
     {
-        if (pAction->m_nGroupId == nGroupId)
+        if (pAction->m_nGroupActionId == nGroupId)
         {
             bFound = TRUE;
-            if (GetAcceptableAction(pAction->m_nActionType) == 1)
+            if (GetAcceptableAction(pAction->m_nActionId) == 1)
             {
-                nActionType = pAction->m_nActionType;
+                nActionType = pAction->m_nActionId;
                 *ppNode = pAction;
             }
         }
@@ -4294,7 +4294,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)  // Xbox 0x0
 
     CExoLinkedListNode* pPos = m_lstActions.GetHeadPos();
     CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
-    unsigned short nGroupId = pAction->m_nGroupId;
+    unsigned short nGroupId = pAction->m_nGroupActionId;
 
     if (nIndex == 0)
     {
@@ -4303,9 +4303,9 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)  // Xbox 0x0
 
     while (1)
     {
-        if (pAction->m_nGroupId != nGroupId)
+        if (pAction->m_nGroupActionId != nGroupId)
         {
-            nGroupId = pAction->m_nGroupId;
+            nGroupId = pAction->m_nGroupActionId;
             nGroup++;
         }
         if (nGroup == nIndex)
@@ -4333,7 +4333,7 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)  // Xbox 0x001A4660
         while (pPos != NULL)
         {
             pNode = pPos;
-            if (pAction->m_nGroupId == nGroupId)
+            if (pAction->m_nGroupActionId == nGroupId)
             {
                 CSWSObjectActionNode* pRemove = pAction;
                 pAction = m_lstActions.GetNext(pPos);

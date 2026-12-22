@@ -271,7 +271,7 @@ public:
     Vector m_vColor;
     List<int> m_lstLineWidth;
     List<int> m_lstLineLength;
-    float m_fScale;
+    float m_fFontScale;
     short m_nCursorIndex;
     unsigned char m_nAlignmentBits : 8;
 

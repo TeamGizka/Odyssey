@@ -539,8 +539,8 @@ public:
     int m_nPathPointDFSExpansions;
     int m_nPathPointPathCapacity;
     CExoString* m_psRoomAudio;
-    int* m_pnRoomAudio;
-    float* m_pfRoomAudio;
+    int* m_pnEnvAudio;
+    float* m_pfAmbientScale;
     int m_nRoomAudioCount;
     int m_nRoomAudioEntryCount;
     int* m_pnRoomForceRating;

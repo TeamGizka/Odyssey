@@ -489,7 +489,7 @@ void CSWGuiInGameSkillEntry::SetSkill(unsigned long nSkill,
     }
 
     CSWGuiBorderParams* pParams = &m_cSelection.m_cParams;
-    pParams->m_nFillMode = 1;
+    pParams->m_nFillStyle = 1;
     pParams->SetFillImage(cIcon, 0);
     m_cText.m_cParams.SetStrRef(nStrRef);
 }

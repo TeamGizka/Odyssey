@@ -298,7 +298,7 @@ public:
     int m_bSteerCentering;
     unsigned char m_bUseInertia;
     unsigned char m_bDoBumping;
-    CResRef m_cAmbientSoundResRef;
+    CResRef m_cMusicResRef;
     CSWCRoom* m_pCurrentRoom;
     int m_nPhysicsMode;
     Vector m_vPosition;
@@ -690,9 +690,9 @@ public:
     float m_fAPS;
     Vector m_vTunnelPos;
     Vector m_vTunnelNeg;
-    Vector m_vTunnelWrap;
+    Vector m_vTunnelInfinite;
     Vector m_vOrigin;
-    Vector m_vTarget;
+    Vector m_vTargetOffset;
     Gob* m_pCameraHook;
     unsigned char m_bCameraHookAttached;
 

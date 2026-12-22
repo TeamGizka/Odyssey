@@ -1171,7 +1171,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
             vValue = pPlayer->m_vOrigin;
             break;
         case 717:
-            vValue = pPlayer->m_vTunnelWrap;
+            vValue = pPlayer->m_vTunnelInfinite;
             break;
         }
     }
@@ -1239,7 +1239,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerVectorInfo(
         case 656:
             pPlayer->SetOrigin(vValue);
         case 718:
-            pPlayer->m_vTunnelWrap = vValue;
+            pPlayer->m_vTunnelInfinite = vValue;
             break;
         }
     }

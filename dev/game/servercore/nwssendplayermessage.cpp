@@ -125,7 +125,7 @@ void CSWSMessage::AddActiveItemPropertiesToMessage(CSWSItem* pItem,
     for (i = 0; i < nActiveProperties; i++)
     {
         pActiveProperty = pItem->GetActiveProperty(i);
-        WriteWORD(pActiveProperty->m_nPropertyType, 16);
+        WriteWORD(pActiveProperty->m_nPropertyName, 16);
         pActiveProperty = pItem->GetActiveProperty(i);
         WriteWORD(pActiveProperty->m_nSubtype, 16);
         pActiveProperty = pItem->GetActiveProperty(i);
@@ -4144,7 +4144,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_ItemData(
         for (i = 0; i < nActiveProperties; i++)
         {
             pProperty = pItem->GetActiveProperty(i);
-            unsigned short nPropertyType = pProperty->m_nPropertyType;
+            unsigned short nPropertyType = pProperty->m_nPropertyName;
             WriteWORD(nPropertyType, 16);
             unsigned short nSubtype = pProperty->m_nSubtype;
             WriteWORD(nSubtype, 16);
@@ -6602,7 +6602,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Item(CSWSPlayer* pPlayer,
         pPassiveProperty = pItem->GetPassiveProperty(i);
         if (pPassiveProperty != NULL)
         {
-            WriteWORD(pPassiveProperty->m_nPropertyType, 16);
+            WriteWORD(pPassiveProperty->m_nPropertyName, 16);
         }
     }
     if (GetWriteMessage(&pMessage, &nMessageSize) == 0)

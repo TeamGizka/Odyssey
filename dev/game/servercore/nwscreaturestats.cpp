@@ -2484,7 +2484,7 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
             for (int i = 0; i < pWeapon->m_nPassiveProperties; ++i)
             {
                 CSWItemProperty* pProperty = pWeapon->GetPassiveProperty(i);
-                if (pProperty != NULL && pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_MASSIVE_CRITICALS)
+                if (pProperty != NULL && pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_MASSIVE_CRITICALS)
                 {
                     int nCriticalDice;
                     int nCriticalDie;
@@ -4514,7 +4514,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                 for (nProperty = 0; nProperty < pItem->GetActiveProperties(); ++nProperty)
                 {
                     pProperty = pItem->GetActiveProperty(nProperty);
-                    nType = pProperty->m_nPropertyType;
+                    nType = pProperty->m_nPropertyName;
                     if (nType == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
                     {
                         bUseable = pItem->GetActiveProperty(nProperty)->m_bUseable;
@@ -4580,7 +4580,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                 for (nProperty = 0; nProperty < pItem->GetActiveProperties(); ++nProperty)
                 {
                     pProperty = pItem->GetActiveProperty(nProperty);
-                    nType = pProperty->m_nPropertyType;
+                    nType = pProperty->m_nPropertyName;
                     if (nType == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
                     {
                         bUseable = pItem->GetActiveProperty(nProperty)->m_bUseable;
@@ -8575,7 +8575,7 @@ BOOL CSWSCreatureStats::GetItemDetailsForPower(int nPower,
 // Dead code: not in the PC executable
 static BOOL IsActivatePowerProperty(CSWSItem* pItem, int nProperty, int nPower, BOOL bAllowCharges)
 {
-    if (pItem->GetActiveProperty(nProperty)->m_nPropertyType ==
+    if (pItem->GetActiveProperty(nProperty)->m_nPropertyName ==
             CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM &&
         ((unsigned char)pItem->GetActiveProperty(nProperty)->m_bUseable != FALSE ||
          (bAllowCharges && pItem->m_nCharges > 0)))

@@ -399,7 +399,7 @@ CSWGuiBorderParams::CSWGuiBorderParams(const CResRef& cCorner,
     m_cEdgeImage = cEdge;
     m_cFillImage = cFill;
     m_nBorderDim = nBorderDim;
-    m_nFillMode = nFillMode;
+    m_nFillStyle = nFillMode;
     m_fHilightAlpha = fAlpha;
     m_bPulsing = 0;
     m_vColor = vColor;
@@ -417,7 +417,7 @@ CSWGuiBorderParams& CSWGuiBorderParams::operator=(const CSWGuiBorderParams& cPar
     m_cCornerImage = cParams.m_cCornerImage;
     m_cEdgeImage = cParams.m_cEdgeImage;
     m_cFillImage = cParams.m_cFillImage;
-    m_nFillMode = cParams.m_nFillMode;
+    m_nFillStyle = cParams.m_nFillStyle;
     float fRotation = cParams.m_fRotation;
     m_fRotation = fRotation;
     m_nBorderDim = cParams.GetBorderDim();
@@ -557,8 +557,8 @@ void CSWGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
                                 bSuccess, ""));
         BorderSetFillImage(&cParams, pGFF->ReadFieldCResRef(&cBorder, "FILL",
                                 bSuccess, ""));
-        cParams.m_nFillMode = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
-                                                 bSuccess, 0);
+        cParams.m_nFillStyle = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
+                                                  bSuccess, 0);
         cParams.m_nBorderDim = pGFF->ReadFieldINT(&cBorder, "DIMENSION",
                                                   bSuccess, 0);
         m_cParams.m_nInnerOffset = pGFF->ReadFieldINT(&cBorder, "INNEROFFSET",
@@ -823,7 +823,7 @@ void CSWGuiBorder::Draw(float fElapsed)
         int nWidth = m_cExtent.m_nWidth - nRightWidth - nCornerWidth;
         int nLeft = nCornerWidth + m_cExtent.m_nLeft;
         int nTop = m_cExtent.m_nTop + nCornerHeight;
-        switch (m_cParams.m_nFillMode)
+        switch (m_cParams.m_nFillStyle)
         {
         case SWGUI_BORDER_FILL_MODE_TILE:
             FillTile(nHeight, nWidth, nLeft, nTop, fFillAlpha, m_cParams.m_vColor);

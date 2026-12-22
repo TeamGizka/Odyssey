@@ -111,8 +111,8 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
                                "OffHandCritRng");
     pCombatGFF->WriteFieldBYTE(&cCombatStruct, m_nOffHandCriticalMultiplier,
                                "OffHandCritMult");
-    pCombatGFF->WriteFieldDWORD(&cCombatStruct, m_nLeftEquipment, "LeftEquip");
-    pCombatGFF->WriteFieldDWORD(&cCombatStruct, m_nRightEquipment,
+    pCombatGFF->WriteFieldDWORD(&cCombatStruct, m_oidLeftEquipped, "LeftEquip");
+    pCombatGFF->WriteFieldDWORD(&cCombatStruct, m_oidRightEquipped,
                                 "RightEquip");
     pCombatGFF->WriteFieldCExoString(&cCombatStruct, m_sLeftString,
                                      "LeftString");
@@ -181,8 +181,8 @@ int CCombatInformation::operator==(CCombatInformation& cInfo)
         m_nOnHandCriticalMultiplier != cInfo.m_nOnHandCriticalMultiplier ||
         m_nOffHandCriticalRange != cInfo.m_nOffHandCriticalRange ||
         m_nOffHandCriticalMultiplier != cInfo.m_nOffHandCriticalMultiplier ||
-        m_nLeftEquipment != cInfo.m_nLeftEquipment ||
-        m_nRightEquipment != cInfo.m_nRightEquipment ||
+        m_oidLeftEquipped != cInfo.m_oidLeftEquipped ||
+        m_oidRightEquipped != cInfo.m_oidRightEquipped ||
         m_lstAttacks.num != cInfo.m_lstAttacks.num ||
         m_lstDamage.num != cInfo.m_lstDamage.num)
     {
@@ -225,8 +225,8 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
         m_nOnHandCriticalMultiplier != cInfo.m_nOnHandCriticalMultiplier ||
         m_nOffHandCriticalRange != cInfo.m_nOffHandCriticalRange ||
         m_nOffHandCriticalMultiplier != cInfo.m_nOffHandCriticalMultiplier ||
-        m_nLeftEquipment != cInfo.m_nLeftEquipment ||
-        m_nRightEquipment != cInfo.m_nRightEquipment ||
+        m_oidLeftEquipped != cInfo.m_oidLeftEquipped ||
+        m_oidRightEquipped != cInfo.m_oidRightEquipped ||
         m_lstAttacks.num != cInfo.m_lstAttacks.num ||
         m_lstDamage.num != cInfo.m_lstDamage.num)
     {
@@ -1045,8 +1045,8 @@ CCombatInformation::CCombatInformation()
     m_nOnHandCriticalMultiplier = 2;
     m_nOffHandCriticalRange = 0;
     m_nOffHandCriticalMultiplier = 2;
-    m_nRightEquipment = OBJECT_INVALID;
-    m_nLeftEquipment = OBJECT_INVALID;
+    m_oidRightEquipped = OBJECT_INVALID;
+    m_oidLeftEquipped = OBJECT_INVALID;
     m_sLeftString = "";
     m_sRightString = "";
     m_nDamageDice = 0;
@@ -1099,10 +1099,10 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
     m_nOffHandCriticalMultiplier =
         pGFF->ReadFieldBYTE(&cCombatStruct, "OffHandCritMult", bSuccess,
                             GetOffHandCriticalMultiplier());
-    m_nLeftEquipment = pGFF->ReadFieldDWORD(&cCombatStruct, "LeftEquip",
-                                            bSuccess, GetLeftEquipment());
-    m_nRightEquipment = pGFF->ReadFieldDWORD(&cCombatStruct, "RightEquip",
-                                             bSuccess, GetRightEquipment());
+    m_oidLeftEquipped = pGFF->ReadFieldDWORD(&cCombatStruct, "LeftEquip",
+                                             bSuccess, GetLeftEquipment());
+    m_oidRightEquipped = pGFF->ReadFieldDWORD(&cCombatStruct, "RightEquip",
+                                              bSuccess, GetRightEquipment());
     m_sLeftString =
         pGFF->ReadFieldCExoString(&cCombatStruct, "LeftString", bSuccess, "");
     m_sRightString =
@@ -1175,8 +1175,8 @@ CCombatInformation& CCombatInformation::operator=(CCombatInformation& cInfo)
     m_nOnHandCriticalMultiplier = cInfo.m_nOnHandCriticalMultiplier;
     m_nOffHandCriticalRange = cInfo.m_nOffHandCriticalRange;
     m_nOffHandCriticalMultiplier = cInfo.m_nOffHandCriticalMultiplier;
-    m_nLeftEquipment = cInfo.m_nLeftEquipment;
-    m_nRightEquipment = cInfo.m_nRightEquipment;
+    m_oidLeftEquipped = cInfo.m_oidLeftEquipped;
+    m_oidRightEquipped = cInfo.m_oidRightEquipped;
 
     CExoArrayList<CCombatInformationNode*>* pAttackList = &m_lstAttacks;
 

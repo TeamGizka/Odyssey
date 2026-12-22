@@ -362,7 +362,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 #endif
     CSWGuiListBox* pMessages = &m_lbMessages;
     InitControl(*pMessages, "LB_MESSAGES", 1);
-    InitControl(m_lblTitle, "LBL_MESSAGES", 1);
+    InitControl(m_lblMessages, "LBL_MESSAGES", 1);
     InitControl(m_lbDialog, "LB_DIALOG", 1);
     InitControl(m_lbCombat, "LB_COMBAT", 1);
     InitControl(m_lbEffectsGood, "LB_EFFECTS_GOOD", 1);
@@ -374,7 +374,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     InitControl(m_lblExit, "LBL_EXIT", 1);
     InitControl(m_lblY, "LBL_Y", 1);
 #else
-    InitControl(m_btnBack, "BTN_EXIT", 1);
+    InitControl(m_btnExit, "BTN_EXIT", 1);
 #endif
     InitControl(m_alblBar[0], "LBL_BAR1", 1);
     InitControl(m_alblBar[1], "LBL_BAR2", 1);
@@ -434,7 +434,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 #ifdef _XBOX
     SetActiveControl(pMessages, 0);
 #else
-    CSWGuiButton* pExit = &m_btnBack;
+    CSWGuiButton* pExit = &m_btnExit;
     pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     pExit->m_bFocusable = 0;

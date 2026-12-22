@@ -241,7 +241,7 @@ int CSWTrackFollower::GetLastObstacleHit()
 // PC 0x006C1D60 GOG 0x006C1B40 Xbox 0x000A5E50
 void CSWMiniPlayer::KeepInTunnel(Vector& vPosition)
 {
-    if (m_vTunnelWrap.m_fX != 0.0f)
+    if (m_vTunnelInfinite.m_fX != 0.0f)
     {
         if (m_pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_CAMERA_HOOK)
         {
@@ -264,7 +264,7 @@ void CSWMiniPlayer::KeepInTunnel(Vector& vPosition)
         vPosition.m_fX = m_vTunnelNeg.m_fX + m_vOrigin.m_fX;
     }
 
-    if (m_vTunnelWrap.m_fY != 0.0f)
+    if (m_vTunnelInfinite.m_fY != 0.0f)
     {
         if (m_pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_CAMERA_HOOK)
         {
@@ -287,7 +287,7 @@ void CSWMiniPlayer::KeepInTunnel(Vector& vPosition)
         vPosition.m_fY = m_vTunnelNeg.m_fY + m_vOrigin.m_fY;
     }
 
-    if (m_vTunnelWrap.m_fZ != 0.0f)
+    if (m_vTunnelInfinite.m_fZ != 0.0f)
     {
         if (m_pMiniGame->m_nAttachType == CSWMiniGame::ATTACH_CAMERA_HOOK)
         {
@@ -1751,13 +1751,13 @@ int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
         pGFF->ReadFieldFLOAT(pStruct, "TunnelXNeg", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "TunnelYNeg", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "TunnelZNeg", bSuccess, 0.0f));
-    m_vTunnelWrap = pGFF->ReadFieldVector(pStruct, "TunnelInfinite", bSuccess,
-                                          Vector(0.0f, 0.0f, 0.0f));
+    m_vTunnelInfinite = pGFF->ReadFieldVector(pStruct, "TunnelInfinite", bSuccess,
+                                              Vector(0.0f, 0.0f, 0.0f));
     SetOrigin(Vector(
         pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_X", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_Y", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_Z", bSuccess, 0.0f)));
-    m_vTarget = Vector(
+    m_vTargetOffset = Vector(
         pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_X", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Y", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Z", bSuccess, 0.0f));

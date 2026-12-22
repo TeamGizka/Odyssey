@@ -2132,7 +2132,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputAbortDriveControl(CSWSPlayer* pPlayer
             if (pActionList != NULL)
             {
                 CSWSObjectActionNode* pAction = pActionList->GetHead();
-                if (pAction != NULL && pAction->m_nActionType == 51)
+                if (pAction != NULL && pAction->m_nActionId == 51)
                 {
                     pAction->m_pParameter[5] = NULL;
                 }

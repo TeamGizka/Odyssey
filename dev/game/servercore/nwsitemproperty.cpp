@@ -49,8 +49,8 @@ int CSWSItemPropertyHandler::OnItemPropertyApplied(CSWSItem* pItem,
 {
     ITEM_PROPERTY_APPLY pfnApply;
 
-    if (pProperty->m_nPropertyType < 70 &&
-        (pfnApply = m_pApplyItemProperty[pProperty->m_nPropertyType]) != NULL)
+    if (pProperty->m_nPropertyName < 70 &&
+        (pfnApply = m_pApplyItemProperty[pProperty->m_nPropertyName]) != NULL)
     {
         return (this->*pfnApply)(pItem, pProperty, pCreature, nIndex, bLoading);
     }
@@ -65,8 +65,8 @@ int CSWSItemPropertyHandler::OnItemPropertyRemoved(CSWSItem* pItem,
 {
     ITEM_PROPERTY_REMOVE pfnRemove;
 
-    if (pProperty->m_nPropertyType < 70 &&
-        (pfnRemove = m_pRemoveItemProperty[pProperty->m_nPropertyType]) != NULL)
+    if (pProperty->m_nPropertyName < 70 &&
+        (pfnRemove = m_pRemoveItemProperty[pProperty->m_nPropertyName]) != NULL)
     {
         return (this->*pfnRemove)(pItem, pProperty, pCreature, nIndex);
     }
@@ -157,7 +157,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     }
     pAttackEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
             g_pRules->m_nNumRaces);
-    if (pProperty->m_nPropertyType ==
+    if (pProperty->m_nPropertyName ==
         CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
     {
         unsigned short nSubtype = pProperty->m_nSubtype;
@@ -178,7 +178,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
                                CSWSCreatureStats::ALIGNMENT_EVIL);
         }
     }
-    else if (pProperty->m_nPropertyType ==
+    else if (pProperty->m_nPropertyName ==
              CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP)
     {
         pAttackEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
@@ -239,7 +239,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
             pItem->GetDamageFlags());
     pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP,
             g_pRules->m_nNumRaces);
-    if (pProperty->m_nPropertyType ==
+    if (pProperty->m_nPropertyName ==
         CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
     {
         unsigned short nSubtype = pProperty->m_nSubtype;
@@ -261,7 +261,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
         }
         nBaseItem = pItem->m_nBaseItem;
     }
-    else if (pProperty->m_nPropertyType ==
+    else if (pProperty->m_nPropertyName ==
              CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP)
     {
         pDamageEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP,
@@ -488,7 +488,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
         }
         pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
                             g_pRules->m_nNumRaces);
-        if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
+        if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
         {
             unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -511,7 +511,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
                     CSWSCreatureStats::ALIGNMENT_EVIL);
             }
         }
-        else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_RACIAL_GROUP)
+        else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_RACIAL_GROUP)
         {
             int nRacialGroup = pProperty->m_nSubtype;
 
@@ -726,7 +726,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_BONUS, nAmount);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, CSWSEffectListHandler::DAMAGE_FLAG_PHYSICAL);
         pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
-        if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP)
+        if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP)
         {
             int nSubtype = pProperty->m_nSubtype;
 
@@ -735,11 +735,11 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
                 pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_ALIGNMENT_GROUP2, nSubtype);
             }
         }
-        else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE)
+        else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE)
         {
             pEffect->SetInteger(5, pProperty->m_nSubtype);
         }
-        else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP)
+        else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP)
         {
             pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
@@ -1471,7 +1471,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
         pEffect->SetInteger(0, nAmount);
         pEffect->SetInteger(1, REGENERATION_INTERVAL);
-        pEffect->SetInteger(4, pProperty->m_nPropertyType);
+        pEffect->SetInteger(4, pProperty->m_nPropertyName);
         ((CSWSObject*)pCreature)->ApplyEffect(pEffect, bLoading, 0);
     }
     else
@@ -1710,8 +1710,8 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                 i++;
                 continue;
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS ||
-                pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS ||
+                pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
             {
                 if (pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP) !=
                     g_pRules->GetNumRaces())
@@ -1720,7 +1720,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                     continue;
                 }
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -1752,7 +1752,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                     }
                 }
             }
-            else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP)
+            else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -1838,8 +1838,8 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                 i++;
                 continue;
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS ||
-                pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS ||
+                pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
             {
                 if (pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP) !=
                     g_pRules->GetNumRaces())
@@ -1848,7 +1848,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                     continue;
                 }
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -1880,7 +1880,7 @@ int CSWSItemPropertyHandler::RemoveEnhancementBonus(CSWSItem* pItem,
                     }
                 }
             }
-            else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP)
+            else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -2100,7 +2100,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             pEffect->SetCreator(oidItem);
         }
         pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_BONUS, nAmount);
-        if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS)
+        if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS)
         {
             unsigned short nDamageType = pProperty->m_nSubtype;
 
@@ -2138,7 +2138,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_UNARMED);
         }
         pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
-        if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
+        if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
         {
             unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -2155,7 +2155,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
                 pEffect->SetInteger(4, 3);
             }
         }
-        else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
+        else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
         {
             pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
@@ -2190,7 +2190,7 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
     int nDamageType;
     int i;
 
-    if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS)
+    if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS)
     {
         nDamageType = pProperty->m_nSubtype;
     }
@@ -2276,8 +2276,8 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
                 i++;
                 continue;
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS ||
-                pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS ||
+                pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
             {
                 nNumRaces = g_pRules->m_nNumRaces;
                 if (pEffect->GetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP) !=
@@ -2287,7 +2287,7 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
                     continue;
                 }
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -2319,7 +2319,7 @@ int CSWSItemPropertyHandler::RemoveDamageBonus(CSWSItem* pItem,
                     }
                 }
             }
-            else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
+            else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -2425,8 +2425,8 @@ int CSWSItemPropertyHandler::RemoveAttackBonus(CSWSItem* pItem,
                     continue;
                 }
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS ||
-                pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS ||
+                pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
             {
                 nNumRaces = g_pRules->m_nNumRaces;
                 if (pEffect->GetInteger(CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP) !=
@@ -2436,7 +2436,7 @@ int CSWSItemPropertyHandler::RemoveAttackBonus(CSWSItem* pItem,
                     continue;
                 }
             }
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -2468,7 +2468,7 @@ int CSWSItemPropertyHandler::RemoveAttackBonus(CSWSItem* pItem,
                     }
                 }
             }
-            else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_RACIAL_GROUP)
+            else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_RACIAL_GROUP)
             {
                 unsigned short nSubtype = pProperty->m_nSubtype;
 
@@ -2717,7 +2717,7 @@ int CSWSItemPropertyHandler::RemoveACBonus(CSWSItem* pItem,
             pEffect->GetInteger(0) == nACEnchantType &&
             pEffect->GetInteger(1) == nAmount)
         {
-            if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP)
+            if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP)
             {
                 int nAlignmentGroup = pProperty->m_nSubtype;
                 if (nAlignmentGroup > 0 && nAlignmentGroup <= 3)
@@ -2730,7 +2730,7 @@ int CSWSItemPropertyHandler::RemoveACBonus(CSWSItem* pItem,
                     }
                 }
             }
-            else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP)
+            else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP)
             {
                 nSubtype = pProperty->m_nSubtype;
                 if (pEffect->GetInteger(2) != nSubtype)
@@ -2739,7 +2739,7 @@ int CSWSItemPropertyHandler::RemoveACBonus(CSWSItem* pItem,
                     continue;
                 }
             }
-            else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE)
+            else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE)
             {
                 nSubtype = pProperty->m_nSubtype;
                 if (pEffect->GetInteger(5) != nSubtype)

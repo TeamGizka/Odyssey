@@ -407,7 +407,7 @@ CAurObject* CSWMGTargettingGunBank::AddGun(CAurObject* pObject, CAurPart* pPart)
     pBehavior->m_resFireSound = m_resFireSound;
     if (m_pTarget->AsPlayer() != 0)
     {
-        pBehavior->m_vTarget = m_pTarget->AsPlayer()->m_vTarget;
+        pBehavior->m_vTarget = m_pTarget->AsPlayer()->m_vTargetOffset;
     }
     pGun->SetBehavior(reinterpret_cast<CAurBehavior*>(pBehavior));
     pGun->RegisterCallBack(FireGunCallback, "*", this, 9999.0f, 0);

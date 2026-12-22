@@ -175,7 +175,7 @@ public:
     unsigned char m_nGoreLevel;
     unsigned char m_nAmbientSoundOptions;
     unsigned char m_nAntiAliasingMode;
-    unsigned char m_nDifficulty;
+    unsigned char m_nDifficultyLevel;
     unsigned char m_nBrightness;
     float m_fGammaMin;
     float m_fGammaMax;
@@ -206,7 +206,7 @@ public:
     unsigned int m_bPlaySounds : 1;
     unsigned int m_bHighQualityPersistentVFX : 1;
     unsigned int m_nDisplayBits : 24;
-    unsigned char m_nDifficulty;
+    unsigned char m_nDifficultyLevel;
     unsigned int m_bAutoLevelUpNPCs : 1;
     unsigned int m_bMouseLook : 1;
     unsigned int m_bAutoSave : 1;

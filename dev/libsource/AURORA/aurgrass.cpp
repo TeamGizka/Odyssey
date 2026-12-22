@@ -152,10 +152,10 @@ void CAurTriangleBin::RenderGrassPolys(int nGrassInfo, const Vector& vPosition,
         fNear = 1000000.0f;
         fFar = 10000000.0f;
     }
-    if (m_fDistance < fNear)
+    if (m_fMinDistanceSquared < fNear)
         fAlpha = 1.0f;
-    else if (m_fDistance < fFar)
-        fAlpha = 1.0f - (m_fDistance - fNear) / (fFar - fNear);
+    else if (m_fMinDistanceSquared < fFar)
+        fAlpha = 1.0f - (m_fMinDistanceSquared - fNear) / (fFar - fNear);
     if (fAlpha == 0.0f)
         return;
 
@@ -169,7 +169,7 @@ void CAurTriangleBin::RenderGrassPolys(int nGrassInfo, const Vector& vPosition,
                            g_GrassInfo[nGrassInfo].m_vEmissive.m_fZ, fAlpha};
     SetMaterialParameter(FACING_FRONT, MATERIAL_EMISSION, afEmissive);
     int nVertices = m_nTriangles * 4;
-    if (newgrass && m_fDistance < m_fNearRadiusSquared)
+    if (newgrass && m_fMinDistanceSquared < m_fNearRadiusSquared)
     {
         UpdateGrassForWind(pWindManager);
         void* pPool = GLRender::LockPool(GetVertexPool(), 0, 0, 1);
@@ -245,7 +245,7 @@ void CAurTriangleBin::RenderGrassPolys(int nGrassInfo, const Vector& vPosition,
                            g_GrassInfo[nGrassInfo].m_vEmissive.m_fY,
                            g_GrassInfo[nGrassInfo].m_vEmissive.m_fZ, fAlpha};
     SetMaterialParameter(FACING_FRONT, MATERIAL_EMISSION, afEmissive);
-    if (newgrass && m_fDistance < m_fNearRadiusSquared)
+    if (newgrass && m_fMinDistanceSquared < m_fNearRadiusSquared)
     {
         m_pCurrentVertices = m_pVertices;
         UpdateGrassForWind(pWindManager);
@@ -648,7 +648,7 @@ void CAurTriangleBin::DestroyGrassPolys()
 // PC 0x00664830 GOG 0x006645E0 Xbox 0x002E94D0
 void CAurTriangleBin::SetMinDistanceSquared(float fDistanceSquared)
 {
-    m_fDistance = fDistanceSquared;
+    m_fMinDistanceSquared = fDistanceSquared;
 }
 // PC 0x004D52A0 GOG 0x004D53E0 Xbox 0x002EB6E0
 void CAurTriangleBin::SortTriangles()

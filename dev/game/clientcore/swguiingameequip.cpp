@@ -2598,7 +2598,7 @@ void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, BOOL bEquipped,
     }
     SetExtent(m_cExtent);
     CSWGuiBorderParams* pParams = &m_cCountBorder.m_cParams;
-    pParams->m_nFillMode = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 #ifndef _XBOX
@@ -3519,7 +3519,7 @@ void CSWGuiStoreItemEntry::SetItem(unsigned long oidItem, BOOL bUpdate, int nCha
         cIcon = "inone";
     }
     CSWGuiBorderParams* pParams = &m_cCountBorder.m_cParams;
-    pParams->m_nFillMode = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 #ifndef _XBOX

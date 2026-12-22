@@ -4552,7 +4552,7 @@ void PartTriMesh::Draw(bool bRenderChildren)  // PC 0x00493A30 GOG 0x00493B00 Xb
             break;
         case RENDER_NOISEMAPPED:
             RenderNoiseMapped(m_pVertexPrimitive->AsVertexPrimitiveFlat(),
-                              pNode->m_nDirtTexture - 1, pNode->m_nDirtCoordSpace);
+                              pNode->m_nDirtTexture - 1, pNode->m_nDirtWorldSpace);
             break;
         case RENDER_FLAT:
             if (g_ForceSight)

@@ -521,7 +521,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
         if ((nFlags & 0x4) && pRes->m_pResource != NULL)
         {
-            if (pRes->m_nDemandCount == 0 && (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE))
+            if (pRes->m_nDemands == 0 && (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE))
             {
                 pPos = m_lstReleased.GetHeadPos();
                 pCurrent = m_lstReleased.GetHead();
@@ -539,7 +539,7 @@ void* CExoResMan::Demand(CRes* pRes)
                 }
             }
 
-            pRes->m_nDemandCount++;
+            pRes->m_nDemands++;
             return pRes->m_pResource;
         }
 
@@ -557,7 +557,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
             if (ServiceCurrentAsyncRes())
             {
-                pRes->m_nDemandCount++;
+                pRes->m_nDemands++;
                 return pRes->m_pResource;
             }
         }
@@ -597,7 +597,7 @@ void* CExoResMan::Demand(CRes* pRes)
                     pCurrent = m_lstRequests.GetNext(pPos);
                 }
 
-                pRes->m_nDemandCount++;
+                pRes->m_nDemands++;
                 return pRes->m_pResource;
             }
         }
@@ -610,7 +610,7 @@ void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
 {
     if (pRes != NULL)
     {
-        if (pRes->m_nDemandCount > 0)
+        if (pRes->m_nDemands > 0)
         {
             pRes->m_nFlags |= 0x100;
         }
@@ -697,17 +697,17 @@ int CExoResMan::Release(CRes* pRes)
         pTable->m_pPackedFiles[0]->DeleteRefCount();
     }
 
-    if (pRes->m_nDemandCount > 1)
+    if (pRes->m_nDemands > 1)
     {
-        return pRes->m_nDemandCount--;
+        return pRes->m_nDemands--;
     }
 
-    if (pRes->m_nDemandCount == 0)
+    if (pRes->m_nDemands == 0)
     {
         return -1;
     }
 
-    pRes->m_nDemandCount = 0;
+    pRes->m_nDemands = 0;
 
     unsigned long nFlags = pRes->m_nFlags;
 
@@ -1492,7 +1492,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
 
         pRes->m_nRefCount = 0;
 
-        if (pRes->m_nDemandCount > 0)
+        if (pRes->m_nDemands > 0)
         {
             return 0;
         }
@@ -1563,7 +1563,7 @@ void CExoResMan::SuspendServicing()
 // PC 0x0040A050 GOG 0x0040A020 Xbox 0x00156210
 CRes::~CRes()
 {
-    if (m_nDemandCount > 0)
+    if (m_nDemands > 0)
     {
         m_nFlags |= 0x100;
     }
@@ -1667,7 +1667,7 @@ BOOL CExoResMan::FreeChunk()
         {
             pRes = m_lstReleased.GetNext(pPos);
         }
-        else if (pRes->m_nDemandCount > 0)
+        else if (pRes->m_nDemands > 0)
         {
             pRes->m_nFlags &= ~RES_STATUS_DEMANDED_IN_OLD_TABLE;
 
@@ -2591,7 +2591,7 @@ BOOL CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
 // PC 0x00406560 GOG 0x00406530 Xbox 0x00151C30
 CRes::CRes()
 {
-    m_nDemandCount = 0;
+    m_nDemands = 0;
     m_nResId = 0xFFFFFFFF;
     m_nRequestCount = 0;
     m_nSize = 0;
@@ -2610,7 +2610,7 @@ void* CRes::GetData()
 // PC 0x004065C0 GOG 0x00406590 Xbox 0x00151C60
 int CRes::GetDemands()
 {
-    return m_nDemandCount;
+    return m_nDemands;
 }
 
 // Dead code: not in the PC executable

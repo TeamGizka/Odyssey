@@ -78,25 +78,25 @@ void CGameEffect::SetFloat(int nIndex, float fValue)
 unsigned long CGameEffect::GetObjectID(int nIndex)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
-    return m_oidObject[nIndex];
+    return m_oidParamObjectID[nIndex];
 }
 // PC 0x00540D50 GOG 0x00540E70 Xbox 0x0020E4F0
 void CGameEffect::SetObjectID(int nIndex, unsigned long oidValue)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
-    m_oidObject[nIndex] = oidValue;
+    m_oidParamObjectID[nIndex] = oidValue;
 }
 // PC 0x00540D60 GOG 0x00540E80 Xbox 0x0020E520
 CExoString CGameEffect::GetString(int nIndex)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 6);
-    return m_sString[nIndex];
+    return m_sParamString[nIndex];
 }
 // PC 0x00540D90 GOG 0x00540EB0 Xbox 0x0020E550
 void CGameEffect::SetString(int nIndex, const CExoString& sValue)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 6);
-    m_sString[nIndex] = sValue;
+    m_sParamString[nIndex] = sValue;
 }
 // PC 0x00540DB0 GOG 0x00540ED0 Xbox 0x0020E580
 void CGameEffect::SetExpiryTime(unsigned long nDay, unsigned long nTime)
@@ -181,9 +181,9 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
 #ifdef _XBOX
         int nIndex = i;
         EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
-        result = pRes->WriteFieldDWORD(&element, m_oidObject[nIndex], "Value");
+        result = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[nIndex], "Value");
 #else
-        result = pRes->WriteFieldDWORD(&element, m_oidObject[i], "Value");
+        result = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[i], "Value");
 #endif
     }
 
@@ -518,12 +518,12 @@ CGameEffect::CGameEffect(BOOL bDynamic)
 
     for (int nString = 0; nString < 6; nString++)
     {
-        m_sString[nString] = "";
+        m_sParamString[nString] = "";
     }
 
     for (int nObject = 0; nObject < 4; nObject++)
     {
-        m_oidObject[nObject] = OBJECT_INVALID;
+        m_oidParamObjectID[nObject] = OBJECT_INVALID;
     }
 }
 // PC 0x00541610 GOG 0x00541730 Xbox 0x0020EDD0
@@ -548,12 +548,12 @@ CGameEffect::CGameEffect(CGameEffect* pEffect)
 
     for (int nString = 0; nString < 6; nString++)
     {
-        m_sString[nString] = "";
+        m_sParamString[nString] = "";
     }
 
     for (int nObject = 0; nObject < 4; nObject++)
     {
-        m_oidObject[nObject] = OBJECT_INVALID;
+        m_oidParamObjectID[nObject] = OBJECT_INVALID;
     }
 
     m_nID = pEffect->m_nID;
@@ -610,14 +610,14 @@ void CGameEffect::CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers)
             m_fFloat[1] = pEffect->m_fFloat[1];
             m_fFloat[2] = pEffect->m_fFloat[2];
             m_fFloat[3] = pEffect->m_fFloat[3];
-            m_oidObject[0] = pEffect->m_oidObject[0];
-            m_oidObject[1] = pEffect->m_oidObject[1];
-            m_oidObject[2] = pEffect->m_oidObject[2];
-            m_oidObject[3] = pEffect->m_oidObject[3];
+            m_oidParamObjectID[0] = pEffect->m_oidParamObjectID[0];
+            m_oidParamObjectID[1] = pEffect->m_oidParamObjectID[1];
+            m_oidParamObjectID[2] = pEffect->m_oidParamObjectID[2];
+            m_oidParamObjectID[3] = pEffect->m_oidParamObjectID[3];
 
             for (int j = 0; j < 6; j++)
             {
-                m_sString[j] = pEffect->m_sString[j];
+                m_sParamString[j] = pEffect->m_sParamString[j];
             }
         }
     }
@@ -663,14 +663,14 @@ CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
     m_fFloat[1] = cEffect.m_fFloat[1];
     m_fFloat[2] = cEffect.m_fFloat[2];
     m_fFloat[3] = cEffect.m_fFloat[3];
-    m_oidObject[0] = cEffect.m_oidObject[0];
-    m_oidObject[1] = cEffect.m_oidObject[1];
-    m_oidObject[2] = cEffect.m_oidObject[2];
-    m_oidObject[3] = cEffect.m_oidObject[3];
+    m_oidParamObjectID[0] = cEffect.m_oidParamObjectID[0];
+    m_oidParamObjectID[1] = cEffect.m_oidParamObjectID[1];
+    m_oidParamObjectID[2] = cEffect.m_oidParamObjectID[2];
+    m_oidParamObjectID[3] = cEffect.m_oidParamObjectID[3];
 
     for (int j = 0; j < 6; j++)
     {
-        m_sString[j] = cEffect.m_sString[j];
+        m_sParamString[j] = cEffect.m_sParamString[j];
     }
 
     return *this;
@@ -708,7 +708,7 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
 
     for (i = 0; i < 4; i++)
     {
-        if (m_oidObject[i] != cEffect.m_oidObject[i])
+        if (m_oidParamObjectID[i] != cEffect.m_oidParamObjectID[i])
         {
             return 0;
         }
@@ -716,7 +716,7 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
 
     for (i = 0; i < 6; i++)
     {
-        if (m_sString[i] != cEffect.m_sString[i])
+        if (m_sParamString[i] != cEffect.m_sParamString[i])
         {
             return 0;
         }
@@ -918,7 +918,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     if (pRes->GetList(&list, pStruct, "StringList") == 1)
     {
         unsigned int k = 0;
-        CExoString* pString = m_sString;
+        CExoString* pString = m_sParamString;
         for (; k < 6; k++, pString++)
         {
             pRes->GetListElement(&element, &list, k);
@@ -938,7 +938,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     if (pRes->GetList(&list, pStruct, "ObjectList") == 1)
     {
         unsigned int m = 0;
-        unsigned long* pObject = m_oidObject;
+        unsigned long* pObject = m_oidParamObjectID;
         for (; m < 4; m++, pObject++)
         {
             pRes->GetListElement(&element, &list, m);

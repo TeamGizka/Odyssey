@@ -94,10 +94,10 @@ public:
     // PC 0x00580E10 GOG 0x00580E90 Xbox 0x002268C0
     virtual CResRef GetDialogResref()
     {
-        return m_crConversation;
+        return m_crDialogResRef;
     }
 
-    void SetDialogResref(CResRef cResRef) { m_crConversation = cResRef; }
+    void SetDialogResref(CResRef cResRef) { m_crDialogResRef = cResRef; }
     // PC 0x00580E40 GOG 0x00580EC0 Xbox 0x002268F0
     virtual CExoLocString* GetFirstName()
     {
@@ -109,7 +109,7 @@ public:
     CExoString m_asScripts[NUM_SCRIPTS];
     char m_nAppearanceType;
     unsigned char m_nGenericType;
-    CResRef m_crConversation;
+    CResRef m_crDialogResRef;
     float m_fBearing;
     int m_nFactionId;
     unsigned char m_nFortSave;
@@ -161,7 +161,7 @@ public:
 
     Vector m_avOutline[4];
     int m_nOutlineVertices;
-    char m_IsLinked;
+    char m_nLinkedToFlags;
     CExoString m_sLinkedTo;
     CExoString m_sLinkedToModule;
     unsigned long m_oidLinkedObject;

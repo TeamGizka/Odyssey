@@ -80,7 +80,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSav
     m_oidRespawningPlayer = CGameObjectArray::INVALIDOBJID;
     m_n214 = 0;
     m_bIsNWMFile = FALSE;
-    m_sSaveName = "";
+    m_sNWMResName = "";
     m_bIsSaveGame = FALSE;
     AddModuleResources(m_sModuleName);
     m_nPlayerPathfindRule = 2;
@@ -95,7 +95,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSav
     m_nMonth = 1;
     m_nDay = 1;
     m_nCurrentHour = 0;
-    m_nTime2 = 0;
+    m_nTimeIntoTransition = 0;
     m_nTimeDawnDusk = 0;
     m_bModuleResReleased = TRUE;
     m_pERFFile = NULL;
@@ -1232,12 +1232,12 @@ BOOL CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_bIsSaveGame, "Mod_IsSaveGame");
     pRes->WriteFieldBYTE(pStruct, m_bIsNWMFile, "Mod_IsNWMFile");
     if (m_bIsNWMFile)
-        pRes->WriteFieldCExoString(pStruct, m_sSaveName, "Mod_NWMResName");
+        pRes->WriteFieldCExoString(pStruct, m_sNWMResName, "Mod_NWMResName");
     pRes->WriteFieldCExoString(pStruct, m_cHak.GetResRefStr(), "Mod_Hak");
     pRes->WriteFieldDWORD64(pStruct, CGameEffect::m_nNextID, "Mod_Effect_NxtId");
-    unsigned long oidNext0 = pObjectArray->m_nPrevObjectId[0];
+    unsigned long oidNext0 = pObjectArray->m_nNextCharArrayID[0];
     pRes->WriteFieldDWORD(pStruct, oidNext0, "Mod_NextCharId0");
-    unsigned long oidNext1 = pObjectArray->m_nPrevObjectId[1];
+    unsigned long oidNext1 = pObjectArray->m_nNextCharArrayID[1];
     pRes->WriteFieldDWORD(pStruct, oidNext1, "Mod_NextCharId1");
     unsigned long oidNext2 = pObjectArray->m_nNextObjectId[0];
     pRes->WriteFieldDWORD(pStruct, oidNext2, "Mod_NextObjId0");
@@ -1268,7 +1268,7 @@ BOOL CSWSModule::SaveModuleIFOStart(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_nMonth, "Mod_StartMonth");
     pRes->WriteFieldBYTE(pStruct, m_nDay, "Mod_StartDay");
     pRes->WriteFieldBYTE(pStruct, m_nCurrentHour, "Mod_StartHour");
-    pRes->WriteFieldDWORD(pStruct, m_nTime2, "Mod_Transition");
+    pRes->WriteFieldDWORD(pStruct, m_nTimeIntoTransition, "Mod_Transition");
     pRes->WriteFieldWORD(pStruct, nMinute, "Mod_StartMinute");
     pRes->WriteFieldWORD(pStruct, nSecond, "Mod_StartSecond");
     pRes->WriteFieldWORD(pStruct, nMillisecond, "Mod_StartMiliSec");
@@ -1603,7 +1603,7 @@ int CSWSModule::GetPrimaryPlayerIndex()
             NWPlayerListItem_st* pPlayer =
                 (NWPlayerListItem_st*)m_lstPlayers.GetAtPos(pNode);
 
-            if (pPlayer->m_nPlayerType == 1)
+            if (pPlayer->m_bIsPrimaryPlayer == 1)
             {
                 nPrimaryPlayerIndex = nIndex;
                 break;
@@ -1791,9 +1791,9 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
     }
 
     if (m_nTimeDawnDusk == TIME_DAWN || m_nTimeDawnDusk == TIME_DUSK)
-        m_nTime2 += nDeltaTime;
+        m_nTimeIntoTransition += nDeltaTime;
     else
-        m_nTime2 = 0;
+        m_nTimeIntoTransition = 0;
 
     nUpdateMask = 0;
     if (m_nTimeDawnDusk != nPeriod)
@@ -1836,7 +1836,7 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
                 pExoApp->GetSWSMessage()->
                     SendServerToPlayerModuleUpdate_Time(pPlayer, nUpdateMask,
                         nYear, nMonth, nDayOfMonth, nHour, m_nTimeDawnDusk,
-                        m_nTime2);
+                        m_nTimeIntoTransition);
             }
             pPlayerList->GetNext(pNode);
         }
@@ -2234,8 +2234,8 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
     m_bIsNWMFile = m_pRes->ReadFieldBYTE(&cModuleStruct, "Mod_IsNWMFile",
         bSuccess, (unsigned char)m_bIsNWMFile);
     if (m_bIsNWMFile == TRUE)
-        m_sSaveName = m_pRes->ReadFieldCExoString(&cModuleStruct,
-            "Mod_NWMResName", bSuccess, m_sSaveName);
+        m_sNWMResName = m_pRes->ReadFieldCExoString(&cModuleStruct,
+            "Mod_NWMResName", bSuccess, m_sNWMResName);
     m_nResourceCount = g_pExoResMan->GetTableCount(m_pRes, m_bIsNWMFile == FALSE);
     m_pRes->ReadFieldVOID(&cModuleStruct, m_pModuleInfo->m_aModuleID,
         sizeof(m_pModuleInfo->m_aModuleID), "Mod_ID", bSuccess, NULL);
@@ -2285,7 +2285,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
             "Mod_StartDay", bSuccess, CWorldTimer::DEFAULT_DAY);
         m_nStartHour = m_pRes->ReadFieldBYTE(&cModuleStruct,
             "Mod_StartHour", bSuccess, CWorldTimer::DEFAULT_HOUR);
-        m_nTime2 = m_pRes->ReadFieldDWORD(&cModuleStruct,
+        m_nTimeIntoTransition = m_pRes->ReadFieldDWORD(&cModuleStruct,
             "Mod_Transition", bSuccess, 0);
         nMinute = m_pRes->ReadFieldWORD(&cModuleStruct,
             "Mod_StartMinute", bSuccess, 0);
@@ -2438,9 +2438,9 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
         {
             CGameEffect::m_nNextID = m_pRes->ReadFieldDWORD64(&cModuleStruct,
                 "Mod_Effect_NxtId", bSuccess, 0);
-            pObjectArray->m_nPrevObjectId[0] = m_pRes->ReadFieldDWORD(
+            pObjectArray->m_nNextCharArrayID[0] = m_pRes->ReadFieldDWORD(
                 &cModuleStruct, "Mod_NextCharId0", bSuccess, 0);
-            pObjectArray->m_nPrevObjectId[1] = m_pRes->ReadFieldDWORD(
+            pObjectArray->m_nNextCharArrayID[1] = m_pRes->ReadFieldDWORD(
                 &cModuleStruct, "Mod_NextCharId1", bSuccess, 0);
             pObjectArray->m_nNextObjectId[0] = m_pRes->ReadFieldDWORD(
                 &cModuleStruct, "Mod_NextObjId0", bSuccess, 0);
@@ -2462,7 +2462,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
                     &cElement, "Mod_FirstName", bSuccess, CExoLocString());
                 pPlayer->m_lsLastName = m_pRes->ReadFieldCExoLocString(
                     &cElement, "Mod_LastName", bSuccess, CExoLocString());
-                pPlayer->m_nPlayerType = m_pRes->ReadFieldBYTE(
+                pPlayer->m_bIsPrimaryPlayer = m_pRes->ReadFieldBYTE(
                     &cElement, "Mod_IsPrimaryPlr", bSuccess, 0);
                 m_lstPlayers.AddTail(pPlayer);
             }
@@ -2597,7 +2597,7 @@ int CSWSModule::GetTime(unsigned long* pnYear, unsigned long* pnMonth,
     *pnDay = m_nDay;
     *pnTimeOfDay = m_nCurrentHour;
     *pnDawnDusk = m_nTimeDawnDusk;
-    nTimeOfDay2 = m_nTime2;
+    nTimeOfDay2 = m_nTimeIntoTransition;
     *pnTimeOfDay2 = nTimeOfDay2;
     return nTimeOfDay2;
 }

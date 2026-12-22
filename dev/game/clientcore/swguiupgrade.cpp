@@ -73,7 +73,7 @@ void CSWGuiCreateMedicalItem::OnControlXButton(CSWGuiControl* pControl)
 {
     m_bAlternateList = !m_bAlternateList;
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-    if (m_lbxStoreItems.m_bEnabled)
+    if (m_lbxShopItems.m_bEnabled)
         ShowSellGUI();
     else
         ShowBuyGUI();
@@ -296,7 +296,7 @@ void CSWGuiCreateMedicalItem::ShowBuyGUI()
     CSWGuiListBox* pActiveList;
 
     m_bBuyMode = TRUE;
-    pActiveList = &m_lbxStoreItems;
+    pActiveList = &m_lbxShopItems;
     m_lbxInventoryItems.SetEnabledFlag(0);
     pActiveList->m_bEnabled = 1;
     m_lblRelatedSkill.SetEnabledFlag(1);
@@ -1430,7 +1430,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
         if (pItem != 0)
         {
-            if (m_lbxStoreItems.m_bEnabled)
+            if (m_lbxShopItems.m_bEnabled)
             {
                 m_lblCostValue.m_cText.m_cParams.SetText(
                     CExoString(GetItemBuyValue(pItem)));
@@ -1465,7 +1465,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 m_lblCostValue.m_cText.m_cParams.SetText(CExoString(nValue));
             }
 
-            if (m_lbxStoreItems.m_bEnabled && pRepository != 0)
+            if (m_lbxShopItems.m_bEnabled && pRepository != 0)
             {
                 int nCount = pRepository->GetMatchingItemCount(pItem);
                 int nEquipped = 0;
@@ -1507,7 +1507,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 g_pSWTlkTable->ParseStr(sDescription, (CGameObject*)pPlayerCharacter, 0, 1);
             }
 
-            if (m_lbxStoreItems.m_bEnabled)
+            if (m_lbxShopItems.m_bEnabled)
             {
                 int nRow = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_nUpgradeRow;
                 int nSkill = -1;
@@ -1655,7 +1655,7 @@ void CSWGuiCreateItem::ShowSellGUI()
 {
 #ifdef _XBOX
     m_bBuyMode = FALSE;
-    m_lbxStoreItems.SetEnabledFlag(0);
+    m_lbxShopItems.SetEnabledFlag(0);
     m_lblRelatedSkill.SetEnabledFlag(0);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
     m_lbxDescriptionInv.SetEnabledFlag(1);
@@ -1679,7 +1679,7 @@ void CSWGuiCreateItem::ShowSellGUI()
     m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
     pActiveList->m_bEnabled = 1;
-    m_lbxStoreItems.SetEnabledFlag(0);
+    m_lbxShopItems.SetEnabledFlag(0);
     m_lblRelatedSkill.SetEnabledFlag(0);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
     m_lbxDescriptionInv.SetEnabledFlag(1);
@@ -1712,7 +1712,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     m_nPreviousSelectedItem = 0;
 
     StartLoadFromLayout("component_x");
-    InitControl(m_lbxStoreItems, "LB_SHOPITEMS", 1);
+    InitControl(m_lbxShopItems, "LB_SHOPITEMS", 1);
     InitControl(m_lblCredits, "LBL_CREDITS", 1);
     InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
     InitControl(m_lblA, "LBL_A", 1);
@@ -1764,7 +1764,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
-    CSWGuiListBox* pStoreItems = &m_lbxStoreItems;
+    CSWGuiListBox* pStoreItems = &m_lbxShopItems;
     pStoreItems->m_bShowScrollBar = 1;
     SetActiveControl(pStoreItems, 0);
 
@@ -1799,7 +1799,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     m_nItemCount = 0;
 
     StartLoadFromLayout("component_p");
-    InitControl(m_lbxStoreItems, "LB_SHOPITEMS", 1);
+    InitControl(m_lbxShopItems, "LB_SHOPITEMS", 1);
     InitControl(m_lbxInventoryItems, "LB_INVITEMS", 1);
     InitControl(m_lblCredits, "LBL_CREDITS", 1);
     InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
@@ -1836,7 +1836,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     InitControl(m_lblRanalog, "LBL_RANALOG", 1);
     StopLoadFromLayout();
 
-    CSWGuiListBox* pStoreItems = &m_lbxStoreItems;
+    CSWGuiListBox* pStoreItems = &m_lbxShopItems;
     pStoreItems->SetSelectOnLeftClick(1);
     CSWGuiListBox* pInventoryItems = &m_lbxInventoryItems;
     pInventoryItems->SetSelectOnLeftClick(1);
@@ -2170,7 +2170,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != 0)
         {
-            if (m_lbxStoreItems.m_bEnabled)
+            if (m_lbxShopItems.m_bEnabled)
             {
                 m_lblCostValue.m_cText.m_cParams.SetText(
                     CExoString(GetItemBuyValue(pItem)));
@@ -2203,7 +2203,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                 m_lblCostValue.m_cText.m_cParams.SetText(CExoString(nValue));
             }
 
-            if (m_lbxStoreItems.m_bEnabled && pRepository != 0)
+            if (m_lbxShopItems.m_bEnabled && pRepository != 0)
             {
                 int nCount = pRepository->GetMatchingItemCount(pItem);
                 int nEquipped = 0;
@@ -2235,7 +2235,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
             }
 
             CExoString sDescription = pItem->GetPropertyDescription();
-            if (m_lbxStoreItems.m_bEnabled)
+            if (m_lbxShopItems.m_bEnabled)
             {
                 int nSkill = -1;
                 int nBaseSkill = -1;
@@ -2479,7 +2479,7 @@ void CSWGuiCreateMedicalItem::ShowSellGUI()
     m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
     pActiveList->m_bEnabled = 1;
-    m_lbxStoreItems.m_bEnabled = 0;
+    m_lbxShopItems.m_bEnabled = 0;
     m_lblCost.m_cText.m_cParams.SetStrRef(115432);
     m_lblRelatedSkill.SetEnabledFlag(0);
     m_lbxDescription.SetEnabledFlag(0);
@@ -2589,7 +2589,7 @@ void CSWGuiCreateItem::OnControlXButton(CSWGuiControl* pControl)
 {
     m_bAlternateList = !m_bAlternateList;
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-    if (m_lbxStoreItems.m_bEnabled)
+    if (m_lbxShopItems.m_bEnabled)
         ShowSellGUI();
     else
         ShowBuyGUI();
@@ -2915,7 +2915,7 @@ void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, BOOL bShowItemSuffix,
         cIcon = "inone_blue";
     }
     CSWGuiBorderParams* pParams = &m_cIcon.m_cParams;
-    pParams->m_nFillMode = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 // PC 0x0072E550 GOG 0x0072E260 Xbox 0x00115AF0
@@ -3122,16 +3122,16 @@ void CSWGuiCreateItem::PopulateStoreItemListBox()
         }
     }
 
-    m_lbxStoreItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxStoreItems.m_bEnabled != 0)
+    m_lbxShopItems.AddControls(lControls, 0, 1, 0);
+    if (m_lbxShopItems.m_bEnabled != 0)
     {
         if (lControls.num > 0)
         {
-            m_lbxStoreItems.SetSelectedControl(0, 0);
+            m_lbxShopItems.SetSelectedControl(0, 0);
         }
         else
         {
-            m_lbxStoreItems.SetSelectedControl(-1, 0);
+            m_lbxShopItems.SetSelectedControl(-1, 0);
             m_lblCostValue.m_cText.m_cParams.SetText("");
             m_lblStockValue.m_cText.m_cParams.SetText("");
             m_lblDescription.m_cText.m_cParams.SetText("");
@@ -3457,7 +3457,7 @@ void CSWGuiCreateItem::OnAcceptPicked(CSWGuiControl* pControl)
 {
     if (m_bBuyMode != FALSE)
     {
-        CSWGuiControl* pSelected = m_lbxStoreItems.GetSelectedControl();
+        CSWGuiControl* pSelected = m_lbxShopItems.GetSelectedControl();
         if (pSelected != 0)
             OnControlStoreAButton(pSelected);
     }
@@ -4301,9 +4301,9 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
         pEntry->m_nClickSound = CSWGuiControl::GUISOUND_NONE;
         if (!bInventory)
         {
-            CSWGuiButton* pProto = m_lbxStoreItems.m_pProtoItem->AsButton();
-            int nWidth = m_lbxStoreItems.m_cItemExtent.m_nWidth -
-                         2 * m_lbxStoreItems.m_nPadding;
+            CSWGuiButton* pProto = m_lbxShopItems.m_pProtoItem->AsButton();
+            int nWidth = m_lbxShopItems.m_cItemExtent.m_nWidth -
+                         2 * m_lbxShopItems.m_nPadding;
             pEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
             pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
@@ -4328,9 +4328,9 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
         }
         else
         {
-            CSWGuiButton* pProto = m_lbxStoreItems.m_pProtoItem->AsButton();
-            int nWidth = m_lbxStoreItems.m_cItemExtent.m_nWidth -
-                         2 * m_lbxStoreItems.m_nPadding;
+            CSWGuiButton* pProto = m_lbxShopItems.m_pProtoItem->AsButton();
+            int nWidth = m_lbxShopItems.m_cItemExtent.m_nWidth -
+                         2 * m_lbxShopItems.m_nPadding;
             pNewEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
             pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
@@ -4618,7 +4618,7 @@ void CSWGuiCreateItem::ShowBuyGUI()
     CSWGuiListBox* pActiveList;
 
     m_bBuyMode = TRUE;
-    pActiveList = &m_lbxStoreItems;
+    pActiveList = &m_lbxShopItems;
     pActiveList->m_bEnabled = 1;
     m_lblRelatedSkill.SetEnabledFlag(1);
     m_lblRelatedSkill.m_cText.m_cParams.SetText("");
@@ -4643,7 +4643,7 @@ void CSWGuiCreateItem::ShowBuyGUI()
     CSWGuiListBox* pActiveList;
 
     m_bBuyMode = TRUE;
-    pActiveList = &m_lbxStoreItems;
+    pActiveList = &m_lbxShopItems;
     CSWGuiListBox* pInactiveList = &m_lbxInventoryItems;
     pInactiveList->m_bEnabled = 0;
     pActiveList->m_bEnabled = 1;
@@ -4677,7 +4677,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     m_nItemCount = 0;
 
     StartLoadFromLayout("chemical_x");
-    InitControl(m_lbxStoreItems, "LB_SHOPITEMS", 1);
+    InitControl(m_lbxShopItems, "LB_SHOPITEMS", 1);
     InitControl(m_lbxInventoryItems, "LB_INVITEMS", 1);
     InitControl(m_lblCredits, "LBL_CREDITS", 1);
     InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
@@ -4713,11 +4713,11 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
-    CSWGuiListBox* pStoreItems = &m_lbxStoreItems;
+    CSWGuiListBox* pStoreItems = &m_lbxShopItems;
     CSWGuiListBox* pInventoryItems = &m_lbxInventoryItems;
     pStoreItems->m_bShowScrollBar = 1;
     pInventoryItems->m_bShowScrollBar = 1;
-    SetActiveControl(&m_lbxStoreItems, 0);
+    SetActiveControl(&m_lbxShopItems, 0);
     pInventoryItems->m_bEnabled = 0;
 
     m_nPendingAction = 0;
@@ -4752,7 +4752,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     m_nItemCount = 0;
 
     StartLoadFromLayout("chemical_p");
-    InitControl(m_lbxStoreItems, "LB_SHOPITEMS", 1);
+    InitControl(m_lbxShopItems, "LB_SHOPITEMS", 1);
     InitControl(m_lbxInventoryItems, "LB_INVITEMS", 1);
     InitControl(m_lblCredits, "LBL_CREDITS", 1);
     InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
@@ -4786,13 +4786,13 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
-    CSWGuiListBox* pStoreItems = &m_lbxStoreItems;
+    CSWGuiListBox* pStoreItems = &m_lbxShopItems;
     CSWGuiListBox* pInventoryItems = &m_lbxInventoryItems;
     pStoreItems->m_bShowScrollBar = 1;
     pInventoryItems->m_bShowScrollBar = 1;
     pStoreItems->SetSelectOnLeftClick(1);
     pInventoryItems->SetSelectOnLeftClick(1);
-    SetActiveControl(&m_lbxStoreItems, 0);
+    SetActiveControl(&m_lbxShopItems, 0);
     pInventoryItems->m_bEnabled = 0;
 
     m_nPendingAction = 0;
@@ -4852,7 +4852,7 @@ void CSWGuiCreateMedicalItem::OnAcceptPicked(CSWGuiControl* pControl)
 {
     if (m_bBuyMode != FALSE)
     {
-        CSWGuiControl* pSelected = m_lbxStoreItems.GetSelectedControl();
+        CSWGuiControl* pSelected = m_lbxShopItems.GetSelectedControl();
         if (pSelected != 0)
             OnControlStoreAButton(pSelected);
     }
@@ -4874,7 +4874,7 @@ void CSWGuiCreateItem::DeleteItemEntries()
 #else
     m_lbxInventoryItems.ClearItems();
 #endif
-    m_lbxStoreItems.ClearItems();
+    m_lbxShopItems.ClearItems();
     for (int i = 0; i < lStoreEntries.num; i++)
     {
         delete lStoreEntries[i];
@@ -5270,10 +5270,10 @@ void CSWGuiCreateItem::BuyItem(CSWSItem* pItem)
         pNewItem = new CSWSItem(OBJECT_INVALID);
         pNewItem->CopyItem(pItem);
         pCreature->AcquireItem(&pNewItem, m_pStore->GetId(), OBJECT_INVALID, 1);
-        int nSelectedItem = m_lbxStoreItems.m_nSelectedItem;
-        if (nSelectedItem >= m_lbxStoreItems.m_lItems.num)
-            nSelectedItem = m_lbxStoreItems.m_lItems.num - 1;
-        m_lbxStoreItems.SetSelectedControl(nSelectedItem, 0);
+        int nSelectedItem = m_lbxShopItems.m_nSelectedItem;
+        if (nSelectedItem >= m_lbxShopItems.m_lItems.num)
+            nSelectedItem = m_lbxShopItems.m_lItems.num - 1;
+        m_lbxShopItems.SetSelectedControl(nSelectedItem, 0);
         m_lblCreditsValue.m_cText.m_cParams.SetText(CExoString(m_nComponents));
     }
 }
@@ -5438,10 +5438,10 @@ void CSWGuiCreateMedicalItem::BuyItem(CSWSItem* pItem)
         pNewItem = new CSWSItem(OBJECT_INVALID);
         pNewItem->CopyItem(pItem);
         pCreature->AcquireItem(&pNewItem, m_pStore->GetId(), OBJECT_INVALID, 1);
-        int nSelectedItem = m_lbxStoreItems.m_nSelectedItem;
-        if (nSelectedItem >= m_lbxStoreItems.m_lItems.num)
-            nSelectedItem = m_lbxStoreItems.m_lItems.num - 1;
-        m_lbxStoreItems.SetSelectedControl(nSelectedItem, 0);
+        int nSelectedItem = m_lbxShopItems.m_nSelectedItem;
+        if (nSelectedItem >= m_lbxShopItems.m_lItems.num)
+            nSelectedItem = m_lbxShopItems.m_lItems.num - 1;
+        m_lbxShopItems.SetSelectedControl(nSelectedItem, 0);
         m_lblCreditsValue.m_cText.m_cParams.SetText(CExoString(m_nChemicals));
     }
 }
@@ -5463,16 +5463,16 @@ void CSWGuiCreateMedicalItem::PopulateStoreItemListBox()
         }
     }
 
-    m_lbxStoreItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxStoreItems.m_bEnabled != 0)
+    m_lbxShopItems.AddControls(lControls, 0, 1, 0);
+    if (m_lbxShopItems.m_bEnabled != 0)
     {
         if (lControls.num > 0)
         {
-            m_lbxStoreItems.SetSelectedControl(0, 0);
+            m_lbxShopItems.SetSelectedControl(0, 0);
         }
         else
         {
-            m_lbxStoreItems.SetSelectedControl(-1, 0);
+            m_lbxShopItems.SetSelectedControl(-1, 0);
             m_lblCostValue.m_cText.m_cParams.SetText("");
             m_lblStockValue.m_cText.m_cParams.SetText("");
             m_lblDescription.m_cText.m_cParams.SetText("");
@@ -5502,7 +5502,7 @@ void CSWGuiCreateMedicalItem::DeleteItemEntries()
     CExoArrayList<CSWGuiStoreItemEntry*>& lStoreEntries = m_lStoreEntries;
     CExoArrayList<CSWGuiStoreItemEntry*>& lInventoryEntries = m_lInventoryEntries;
     m_lbxInventoryItems.ClearItems();
-    m_lbxStoreItems.ClearItems();
+    m_lbxShopItems.ClearItems();
     for (int i = 0; i < lStoreEntries.num; i++)
     {
         delete lStoreEntries[i];
@@ -5523,7 +5523,7 @@ void CSWGuiCreateMedicalItem::SetDescription(const CExoString& sDescription)
     int nHeight;
     CSWGuiControl* pLabel;
 
-    if (m_lbxStoreItems.m_bEnabled)
+    if (m_lbxShopItems.m_bEnabled)
         pListBox = &m_lbxDescription;
     else
         pListBox = &m_lbxDescriptionInv;
@@ -5582,9 +5582,9 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
         }
         else
         {
-            CSWGuiButton* pProto = m_lbxStoreItems.m_pProtoItem->AsButton();
-            int nWidth = m_lbxStoreItems.m_cItemExtent.m_nWidth -
-                         2 * m_lbxStoreItems.m_nPadding;
+            CSWGuiButton* pProto = m_lbxShopItems.m_pProtoItem->AsButton();
+            int nWidth = m_lbxShopItems.m_cItemExtent.m_nWidth -
+                         2 * m_lbxShopItems.m_nPadding;
             pNewEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
             pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,

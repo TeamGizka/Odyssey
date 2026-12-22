@@ -66,8 +66,8 @@ public:
     int m_nNumIntegers;
     int* m_pIntegers;
     float m_fFloat[4];
-    CExoString m_sString[6];
-    unsigned long m_oidObject[4];
+    CExoString m_sParamString[6];
+    unsigned long m_oidParamObjectID[4];
     BOOL m_bSkipOnLoad;
 
     enum

@@ -778,7 +778,7 @@ void AddPartToMeshBuckets(PartTriMesh* pTriMesh)
         pDanglyMesh->Animate(DeltaT);
     }
 
-    if (pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bBackground)
+    if (pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_bIsBackgroundGeometry)
     {
         g_listBackgroundBucket.Add(pTriMesh);
     }

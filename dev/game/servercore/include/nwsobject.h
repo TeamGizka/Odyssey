@@ -265,10 +265,10 @@ public:
         UNEQUIP_FLAGS_PARAMETER = 1
     };
 
-    int m_nActionType;
+    int m_nActionId;
     int m_anParamType[MAX_ACTION_PARAMETERS];
     void* m_pParameter[MAX_ACTION_PARAMETERS];
-    unsigned short m_nGroupId;
+    unsigned short m_nGroupActionId;
     unsigned short m_nNumParams;
     BOOL m_bInterruptable;
 };

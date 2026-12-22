@@ -301,7 +301,7 @@ int CSWCItem::GetActivePropertySpellID(int nIndex)
     {
         return -1;
     }
-    if (m_pActiveProperties[nIndex].m_nPropertyType != CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
+    if (m_pActiveProperties[nIndex].m_nPropertyName != CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
     {
         return -1;
     }
@@ -520,7 +520,7 @@ void CSWCItem::SetItemPropertyUsesLeft(int nIndex, unsigned short nUsesLeft)
             for (i = 0; i < 8; i++)
             {
                 CSWItemProperty* pProperty = GetActiveProperty(i);
-                if (pProperty != NULL && pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM &&
+                if (pProperty != NULL && pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM &&
                     m_anItemPropertyUsesLeft[i] > 0)
                 {
                     m_nActivePropertyIndex = i;

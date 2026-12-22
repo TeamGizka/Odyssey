@@ -2905,18 +2905,18 @@ CSWGuiSaveNamePanel::CSWGuiSaveNamePanel(CSWGuiManager* pManager)
 {
     m_pSaveLoad = NULL;
     StartLoadFromLayout("savename_p");
-    InitControl(m_btnSave, "BTN_OK", 1);
+    InitControl(m_btnOk, "BTN_OK", 1);
     InitControl(m_btnCancel, "BTN_CANCEL", 1);
     InitControl(m_edtSaveName, "EDITBOX", 1);
-    InitControl(m_lblSaveName, "LBL_TITLE", 1);
-    CSWGuiButton* pSaveButton = &m_btnSave;
+    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    CSWGuiButton* pSaveButton = &m_btnOk;
     CSWGuiButton* pCancelButton = &m_btnCancel;
 
     pSaveButton->m_bFocusable = 0;
     pCancelButton->m_bFocusable = 0;
     StopLoadFromLayout();
     CenterPanel();
-    m_btnSave.AddEvent(39, this,
+    m_btnOk.AddEvent(39, this,
                         (CSWGuiHandler)&CSWGuiSaveNamePanel::HandleOkButton);
     m_btnCancel.AddEvent(
         39, this, (CSWGuiHandler)&CSWGuiSaveNamePanel::HandleCancelButton);

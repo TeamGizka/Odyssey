@@ -288,7 +288,7 @@ public:
 
     CGameObjectArrayNode** m_pArray;
     unsigned long m_nNextObjectId[2];
-    unsigned long m_nPrevObjectId[2];
+    unsigned long m_nNextCharArrayID[2];
     BOOL m_bExternal;
 };
 

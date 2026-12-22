@@ -36,7 +36,7 @@ void CSWGuiPortraitCharGen::OnPanelAdded()
 void CSWGuiPortraitCharGen::SetParentPanel(CSWGuiPanel* pParent,
                                            int nParentType)
 {
-    m_pParent = pParent;
+    m_pParentPanel = pParent;
     m_nParentType = nParentType;
 }
 // PC 0x0076AB10 GOG 0x0076A930 Xbox 0x00145330
@@ -57,11 +57,11 @@ void CSWGuiPortraitCharGen::OnSelectDisplayButton()
     m_nExitState = EXITSTATE_DELETE;
     if (m_nParentType == 1)
     {
-        ((CSWGuiQuickPanel*)m_pParent)->PortraitCreationCompleted();
+        ((CSWGuiQuickPanel*)m_pParentPanel)->PortraitCreationCompleted();
     }
     else if (m_nParentType == 2)
     {
-        ((CSWGuiCustomPanel*)m_pParent)->PortraitCreationCompleted();
+        ((CSWGuiCustomPanel*)m_pParentPanel)->PortraitCreationCompleted();
     }
 }
 // PC 0x0076ABC0 GOG 0x0076A9E0 Xbox 0x001453E0
@@ -173,7 +173,7 @@ void CSWGuiPortraitCharGen::Draw(float fTimeStep)
 // PC 0x0076B030 GOG 0x0076AE50 Xbox 0x00145870
 void CSWGuiPortraitCharGen::HandleCancelButton()
 {
-    if (m_pParent != 0)
+    if (m_pParentPanel != 0)
     {
         int nIndex = m_lstPortraits.IndexOf(m_nOriginalPortrait);
         m_nPortraitIndex = nIndex;
@@ -183,11 +183,11 @@ void CSWGuiPortraitCharGen::HandleCancelButton()
         m_nExitState = EXITSTATE_DELETE;
         if (m_nParentType == 1)
         {
-            ((CSWGuiQuickPanel*)m_pParent)->CancelledByChild();
+            ((CSWGuiQuickPanel*)m_pParentPanel)->CancelledByChild();
         }
         else if (m_nParentType == 2)
         {
-            ((CSWGuiCustomPanel*)m_pParent)->CancelledByChild();
+            ((CSWGuiCustomPanel*)m_pParentPanel)->CancelledByChild();
         }
     }
 }

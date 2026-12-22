@@ -111,7 +111,7 @@ public:
     CSWGuiListBox m_lbCombat;
     CSWGuiListBox m_lbEffectsGood;
     CSWGuiListBox m_lbEffectsBad;
-    CSWGuiLabel m_lblTitle;
+    CSWGuiLabel m_lblMessages;
     CSWGuiLabelHilight* m_pMessageLabels;
     CSWGuiLabelHilight* m_pDialogLabels;
     CSWGuiLabelHilight* m_pCombatLabels;
@@ -121,7 +121,7 @@ public:
     CSWGuiLabel m_lblStart;
     CSWGuiLabel m_lblExit;
 #else
-    CSWGuiButton m_btnBack;
+    CSWGuiButton m_btnExit;
 #endif
     CSWGuiLabel m_alblBar[6];
 #ifdef _XBOX

@@ -993,8 +993,8 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
     InitControl(m_lblPadIcon, "LBL_PADICON", 1);
     InitControl(m_lblPadText, "LBL_PADTEXT", 1);
 #else
-    InitControl(m_btnNext, "BTN_ACCEPT", 1);
-    InitControl(m_btnPrev, "BTN_BACK", 1);
+    InitControl(m_btnAccept, "BTN_ACCEPT", 1);
+    InitControl(m_btnBack, "BTN_BACK", 1);
 #endif
     for (int i = 0; i < PLANET_COUNT; i++)
     {
@@ -1020,12 +1020,12 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
     }
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnPrev.SetFocusable(0);
-    m_btnPrev.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnBack.SetFocusable(0);
+    m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnNext.SetFocusable(0);
-    m_btnNext.AddEvent(CSWGuiControl::EVENT_SELECT, this,
-                       (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
+    m_btnAccept.SetFocusable(0);
+    m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+                         (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
 
     CAurCamera* pCamera = m_cPlanetView.m_cScene.m_pCamera;

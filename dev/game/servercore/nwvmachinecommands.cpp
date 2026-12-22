@@ -8216,7 +8216,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGameDifficulty(int nCommand,
                                                                 int nArgs)
 {
     return g_pVirtualMachine->StackPushInteger(
-               g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty) != 0
+               g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel) != 0
                ? 0 : -2000;
 }
 // PC 0x005BB530 GOG 0x005BB5A0 Xbox 0x0023A870
@@ -9298,7 +9298,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemACValue(int nCommand,
             {
                 CSWItemProperty* pProperty = pItem->GetPassiveProperty(nProperty);
                 if (pProperty != NULL &&
-                    pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
+                    pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
                 {
                     nArmorClass += pProperty->m_nCostValue;
                 }
@@ -9338,7 +9338,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemHasItemProperty(int nCommand
             if (pProperty != NULL &&
                 (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
                  ((1 << pProperty->m_nUpgradeType) & pItem->m_nUpgrades) != 0) &&
-                pProperty->m_nPropertyType == nProperty)
+                pProperty->m_nPropertyName == nProperty)
             {
                 bHasProperty = TRUE;
                 goto Exit;
@@ -9347,7 +9347,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemHasItemProperty(int nCommand
         for (nIndex = 0; nIndex < pItem->m_nPassiveProperties; ++nIndex)
         {
             CSWItemProperty* pProperty = pItem->GetPassiveProperty(nIndex);
-            if (pProperty != NULL && pProperty->m_nPropertyType == nProperty)
+            if (pProperty != NULL && pProperty->m_nPropertyName == nProperty)
             {
                 bHasProperty = TRUE;
                 break;
@@ -12710,7 +12710,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGiveItem(int nCommand, int nArgs)
         {
             if (g_pRules->m_pBaseItems
                     ->GetBaseItem(pGiveTo->AsSWSItem()->GetBaseItemType())
-                    ->m_bIsContainer != FALSE)
+                    ->m_bContainer != FALSE)
             {
                 unsigned long oidPossessor = pItem->m_oidPossessor;
                 pGiveTo->AsSWSItem()->AcquireItem(&pItem, oidPossessor, 0);
@@ -16955,7 +16955,7 @@ int CSWVirtualMachineCommands::ExecuteCommandTakeGoldFromCreature(int nCommand,
                             CSWSItem* pContainer = pCaller->AsSWSItem();
                             if (pContainer != NULL && g_pRules->m_pBaseItems
                                     ->GetBaseItem(pContainer->GetBaseItemType())
-                                    ->m_bIsContainer)
+                                    ->m_bContainer)
                             {
                                 CItemRepository* pRepository = pContainer->m_pRepository;
                                 if (pRepository != NULL)
@@ -19087,7 +19087,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDifficultyMultiplier(  // PC 0x0
 {
     float fMultiplier = 1.0f;
     int nDifficulty =
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficulty;
+        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDifficultyLevel;
 
     {
         CExoString sColumn("MULTIPLIER");
@@ -21146,13 +21146,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCurrentAction(int nCommand,
             CExoLinkedListNode* pPosition = pActions->GetHeadPos();
             if (pAction != NULL)
             {
-                unsigned short nGroupId = pAction->m_nGroupId;
-                while (pAction != NULL && pAction->m_nGroupId == nGroupId)
+                unsigned short nGroupId = pAction->m_nGroupActionId;
+                while (pAction != NULL && pAction->m_nGroupActionId == nGroupId)
                 {
-                    if (pObject->GetAcceptableAction(pAction->m_nActionType) != 0)
+                    if (pObject->GetAcceptableAction(pAction->m_nActionId) != 0)
                     {
                         nAction = (unsigned short)pObject->GetAQActionIDByID(
-                            (unsigned short)pAction->m_nActionType, 0);
+                            (unsigned short)pAction->m_nActionId, 0);
                     }
                     pAction = pActions->GetNext(pPosition);
                 }
@@ -21654,7 +21654,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
                 {
                     CSWBaseItem* pBaseItem = g_pRules->GetBaseItemArray()->
                         GetBaseItem(pItem->GetBaseItemType());
-                    if (pBaseItem != NULL && pBaseItem->m_bIsContainer)
+                    if (pBaseItem != NULL && pBaseItem->m_bContainer)
                     {
                         if (pGameObject->AsSWSCreature() != NULL)
                         {
@@ -23016,7 +23016,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSpawnMine(int nCommand, int nArgs)
     }
     int nTrapName = 0;
     pTraps->GetINTEntry(nMineType, "TrapName", &nTrapName);
-    pTrigger->m_lsName.m_dwStringRef = nTrapName;
+    pTrigger->m_lsLocalizedName.m_dwStringRef = nTrapName;
     CSWSArea* pArea = g_pAppManager->GetServerExoApp()->GetModule()->GetArea();
 #ifdef _XBOX
     EXOXBOXASSERT(pArea);

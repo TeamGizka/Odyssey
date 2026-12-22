@@ -936,7 +936,7 @@ int CSWSCreature::ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
         while (pPos != NULL)
         {
             CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPos);
-            if (pAction != NULL && pAction->m_nActionType == ACTION_EQUIP_ITEM)
+            if (pAction != NULL && pAction->m_nActionId == ACTION_EQUIP_ITEM)
             {
                 unsigned long oidQueuedItem;
                 unsigned long nQueuedSlot;
@@ -1076,7 +1076,7 @@ int CSWSCreature::ReplaceUnequipItemActions(CSWSItem* pItem,
         while (pPosition != NULL)
         {
             CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
-            if (pAction != NULL && pAction->m_nActionType == ACTION_UNEQUIP_ITEM &&
+            if (pAction != NULL && pAction->m_nActionId == ACTION_UNEQUIP_ITEM &&
                 (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::UNEQUIP_ITEM_PARAMETER] == oidItem)
             {
                 bReplaced = TRUE;
@@ -3433,7 +3433,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
     CSWSPlayer* pPlayer = pInternal->GetClientObjectByObjectId(m_nId);
     if (pPlayer != NULL && pMessage != NULL)
     {
-        if (pNode->m_nActionType == ACTION_EQUIP_ITEM)
+        if (pNode->m_nActionId == ACTION_EQUIP_ITEM)
         {
             unsigned long oidItem;
             memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
@@ -3442,20 +3442,20 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
             pMessage->SendServerToPlayerInventory_EquipCancel(pPlayer->m_nPlayerId,
                 oidItem, nSlot);
         }
-        else if (pNode->m_nActionType == ACTION_PICK_UP_ITEM)
+        else if (pNode->m_nActionId == ACTION_PICK_UP_ITEM)
         {
             unsigned long oidItem;
             memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
             pMessage->SendServerToPlayerInventory_PickupCancel(pPlayer->m_nPlayerId,
                 oidItem);
         }
-        else if (pNode->m_nActionType == ACTION_DROP_ITEM)
+        else if (pNode->m_nActionId == ACTION_DROP_ITEM)
         {
             unsigned long oidItem;
             memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
             pMessage->SendServerToPlayerInventory_DropCancel(pPlayer->m_nPlayerId, oidItem);
         }
-        else if (pNode->m_nActionType == ACTION_UNEQUIP_ITEM)
+        else if (pNode->m_nActionId == ACTION_UNEQUIP_ITEM)
         {
             unsigned long oidItem;
             memcpy(&oidItem, &pNode->m_pParameter[0], sizeof(oidItem));
@@ -3463,24 +3463,24 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
                 oidItem);
         }
     }
-    if (pNode->m_nActionType == ACTION_REST)
+    if (pNode->m_nActionId == ACTION_REST)
     {
         CancelRest(REST_CANCEL_ACTION);
     }
-    else if (pNode->m_nActionType == ACTION_PHYSICAL_ATTACKS)
+    else if (pNode->m_nActionId == ACTION_PHYSICAL_ATTACKS)
     {
         m_oidAttackTarget = OBJECT_INVALID;
         m_oidAttemptedAttackTarget = OBJECT_INVALID;
         SetAnimation(ANIMATION_IDLE);
         ProcessPendingCombatActions();
     }
-    else if (pNode->m_nActionType == ACTION_MOVE_TO_POINT)
+    else if (pNode->m_nActionId == ACTION_MOVE_TO_POINT)
     {
         m_pPathfindInformation->m_oidPathfindTargetCreature = OBJECT_INVALID;
         m_pPathfindInformation->m_oidUseTarget = OBJECT_INVALID;
         m_nAnimationState = ANIMATION_STATE_WALK;
     }
-    else if (pNode->m_nActionType == ACTION_CAST_SPELL)
+    else if (pNode->m_nActionId == ACTION_CAST_SPELL)
     {
         m_oidAttemptedSpellTarget = OBJECT_INVALID;
         m_oidSpellTarget = OBJECT_INVALID;
@@ -3489,7 +3489,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
         SetAnimation(ANIMATION_IDLE);
         ProcessPendingCombatActions();
     }
-    else if (pNode->m_nActionType == ACTION_ITEM_CAST_SPELL)
+    else if (pNode->m_nActionId == ACTION_ITEM_CAST_SPELL)
     {
         m_oidAttemptedSpellTarget = OBJECT_INVALID;
         m_oidSpellTarget = OBJECT_INVALID;
@@ -3498,82 +3498,82 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
         m_bItemCastStarted = FALSE;
         ProcessPendingCombatActions();
     }
-    else if (pNode->m_nActionType == ACTION_COUNTER_SPELL)
+    else if (pNode->m_nActionId == ACTION_COUNTER_SPELL)
     {
         SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
     }
-    else if (pNode->m_nActionType == ACTION_DROP_ITEM)
+    else if (pNode->m_nActionId == ACTION_DROP_ITEM)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bDropAnimationPlayed = FALSE;
     }
-    else if (pNode->m_nActionType == ACTION_PICK_UP_ITEM)
+    else if (pNode->m_nActionId == ACTION_PICK_UP_ITEM)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bPickupAnimationPlayed = FALSE;
     }
-    else if (pNode->m_nActionType == ACTION_SET_MINE ||
-             pNode->m_nActionType == ACTION_DISARM_MINE ||
-             pNode->m_nActionType == ACTION_RECOVER_MINE ||
-             pNode->m_nActionType == ACTION_EXAMINE_MINE ||
-             pNode->m_nActionType == ACTION_FLAG_MINE)
+    else if (pNode->m_nActionId == ACTION_SET_MINE ||
+             pNode->m_nActionId == ACTION_DISARM_MINE ||
+             pNode->m_nActionId == ACTION_RECOVER_MINE ||
+             pNode->m_nActionId == ACTION_EXAMINE_MINE ||
+             pNode->m_nActionId == ACTION_FLAG_MINE)
     {
         SetAnimation(ANIMATION_IDLE);
         StopGuiTimingBar();
         m_bMineActionStarted = FALSE;
         m_bUnlockObjectFacingSet = FALSE;
     }
-    else if (pNode->m_nActionType == ACTION_PICK_POCKET)
+    else if (pNode->m_nActionId == ACTION_PICK_POCKET)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bPickPocketAnimationPlayed = FALSE;
         m_bPickPocketTransferStarted = FALSE;
     }
-    else if (pNode->m_nActionType == ACTION_HEAL)
+    else if (pNode->m_nActionId == ACTION_HEAL)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bHealAnimationPlayed = FALSE;
     }
-    else if (pNode->m_nActionType == ACTION_UNLOCK_OBJECT)
+    else if (pNode->m_nActionId == ACTION_UNLOCK_OBJECT)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bUnlockObjectAnimationPlayed = FALSE;
         StopGuiTimingBar();
     }
-    else if (pNode->m_nActionType == ACTION_DOOR_SABER)
+    else if (pNode->m_nActionId == ACTION_DOOR_SABER)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bDoorSaberAnimationPlayed = FALSE;
         StopGuiTimingBar();
     }
-    else if (pNode->m_nActionType == ACTION_SWITCH_WEAPONS)
+    else if (pNode->m_nActionId == ACTION_SWITCH_WEAPONS)
     {
         SetAnimation(ANIMATION_IDLE);
     }
-    else if (pNode->m_nActionType == ACTION_STANCE_TOTAL_DEFENSE)
+    else if (pNode->m_nActionId == ACTION_STANCE_TOTAL_DEFENSE)
     {
         m_nCurrentStance = 0xFF;
         SetAnimation(ANIMATION_COMBAT_READY);
         ProcessPendingCombatActions();
     }
-    else if (pNode->m_nActionType == ACTION_STANCE_MEDITATIVE)
+    else if (pNode->m_nActionId == ACTION_STANCE_MEDITATIVE)
     {
         m_nCurrentStance = 0xFF;
         RecomputeAmbientAnimationState();
         SetAnimation(ANIMATION_IDLE);
     }
-    else if (pNode->m_nActionType == ACTION_LOCK_OBJECT)
+    else if (pNode->m_nActionId == ACTION_LOCK_OBJECT)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bLockActionStarted = FALSE;
         StopGuiTimingBar();
     }
-    else if (pNode->m_nActionType == ACTION_OPEN_DOOR)
+    else if (pNode->m_nActionId == ACTION_OPEN_DOOR)
     {
         SetAnimation(ANIMATION_IDLE);
         m_bOpenDoorStarted = FALSE;
     }
-    else if (pNode->m_nActionType == ACTION_FOLLOW_LEADER)
+    else if (pNode->m_nActionId == ACTION_FOLLOW_LEADER)
     {
         if (m_bInParty != FALSE)
         {
@@ -3587,21 +3587,21 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
             }
         }
     }
-    else if (pNode->m_nActionType == ACTION_FOLLOW_OWNER)
+    else if (pNode->m_nActionId == ACTION_FOLLOW_OWNER)
     {
         m_pPathfindInformation->m_oidPathfindTargetCreature = OBJECT_INVALID;
         m_pPathfindInformation->m_oidUseTarget = OBJECT_INVALID;
         m_nAnimationState = ANIMATION_STATE_WALK;
     }
-    else if (pNode->m_nActionType == ACTION_DIALOG_OBJECT)
+    else if (pNode->m_nActionId == ACTION_DIALOG_OBJECT)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalDialogState(0);
     }
-    else if (pNode->m_nActionType == ACTION_RESUME_DIALOG)
+    else if (pNode->m_nActionId == ACTION_RESUME_DIALOG)
     {
         m_nDialogPending = 0;
     }
-    else if (pNode->m_nActionType == ACTION_USE_OBJECT)
+    else if (pNode->m_nActionId == ACTION_USE_OBJECT)
     {
         unsigned long oidPlaceable = (unsigned long)pNode->m_pParameter[0];
         CSWSPlaceable* pPlaceable = g_pAppManager->m_pServerExoApp->GetPlaceableByGameObjectID(oidPlaceable);
@@ -3613,7 +3613,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
             pPlaceable->m_fSyncHeight = 1.0f;
         }
     }
-    if (pMessage != NULL && pNode->m_nActionType == ACTION_MOVE_TO_POINT && bRemove != FALSE)
+    if (pMessage != NULL && pNode->m_nActionId == ACTION_MOVE_TO_POINT && bRemove != FALSE)
         SetAnimation(ANIMATION_IDLE);
     if (GetLockOrientationToObject() != CGameObjectArray::INVALIDOBJID)
     {
@@ -4505,11 +4505,11 @@ void CSWSCreature::ComputeAIState()
     {
         pAction = m_lstActions.GetAtPos(pPos);
         oidTarget = OBJECT_INVALID;
-        if (pAction->m_nActionType == 12)
+        if (pAction->m_nActionId == 12)
         {
             oidTarget = (unsigned long)pAction->m_pParameter[0];
         }
-        ComputeAIStateOnAction(pAction->m_nActionType, oidTarget);
+        ComputeAIStateOnAction(pAction->m_nActionId, oidTarget);
         m_lstActions.GetNext(pPos);
     }
     if (m_nCurrentAction != -1)
@@ -6467,7 +6467,7 @@ BOOL CSWSCreature::CancelAction(unsigned short nActionId,
     BOOL bCancelled = FALSE;
     while (pAction != NULL)
     {
-        if (pAction->m_nGroupId == nGroupId)
+        if (pAction->m_nGroupActionId == nGroupId)
         {
             CExoLinkedListNode* pRemovePos = pPos;
             pAction = pActions->GetNext(pPos);
@@ -6498,8 +6498,8 @@ BOOL CSWSCreature::ForceMoveToPoint(CSWSForcedAction* pForcedAction)
     pAction->m_bInterruptable = TRUE;
     if (pForcedAction->m_oidTargetObject == OBJECT_INVALID)
     {
-        pAction->m_nActionType = ACTION_JUMP_TO_POINT;
-        pAction->m_nGroupId = pForcedAction->m_nGroupId;
+        pAction->m_nActionId = ACTION_JUMP_TO_POINT;
+        pAction->m_nGroupActionId = pForcedAction->m_nGroupId;
         oidTarget = pForcedAction->m_oidTargetArea;
         AddActionNodeParameter(pAction, 0, ACTION_PARAM_FLOAT,
                               (Vector*)&pForcedAction->GetTargetLocation());
@@ -6516,8 +6516,8 @@ BOOL CSWSCreature::ForceMoveToPoint(CSWSForcedAction* pForcedAction)
     }
     else
     {
-        pAction->m_nActionType = ACTION_JUMP_TO_OBJECT;
-        pAction->m_nGroupId = pForcedAction->m_nGroupId;
+        pAction->m_nActionId = ACTION_JUMP_TO_OBJECT;
+        pAction->m_nGroupActionId = pForcedAction->m_nGroupId;
         oidTarget = pForcedAction->m_oidTargetObject;
         AddActionNodeParameter(pAction, 0, ACTION_PARAM_OBJECT, &oidTarget);
         AddActionNodeParameter(pAction, 1, ACTION_PARAM_INTEGER,
@@ -7675,7 +7675,7 @@ int CSWSCreature::UseItem(unsigned long oidItem, unsigned char nItemProperty,
     {
         if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType))) &&
-            pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
+            pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
         {
             if ((unsigned char)pProperty->m_bUseable)
             {
@@ -7696,10 +7696,10 @@ int CSWSCreature::UseItem(unsigned long oidItem, unsigned char nItemProperty,
                     FALSE);
             }
         }
-        else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE)
+        else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE)
             nResult = UseSkill(CSWRules::SKILL_SECURITY, 0, oidTarget, vTarget,
                                oidArea, oidItem, nItemProperty);
-        else if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_TRAP)
+        else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_TRAP)
             nResult = AddMineActions(pItem->GetId(), ACTION_SET_MINE,
                                      oidTarget, vTarget, oidArea);
     }
@@ -8349,7 +8349,7 @@ void CSWSCreature::DoDamage(int nDamage, BOOL bSuppressFeedback)
 #ifdef _XBOX
         float fMultiplier;
 #endif
-        int nDifficulty = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficulty;
+        int nDifficulty = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;
         BOOL bFound;
         {
             CExoString sColumn("MULTIPLIER");
@@ -8460,7 +8460,7 @@ BOOL CSWSCreature::EquipMostEffectiveArmor()
             CSWItemProperty* pProperty = pItem->GetPassiveProperty(nProperty);
             if (pProperty != NULL &&
                 pItem->GetIsUpgradeActive(pProperty->m_nUpgradeType) &&
-                pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
+                pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
                 nBestAC += pProperty->m_nCostValue;
         }
     }
@@ -8482,7 +8482,7 @@ BOOL CSWSCreature::EquipMostEffectiveArmor()
                         CSWItemProperty* pProperty = pItem->GetPassiveProperty(nProperty);
                         if (pProperty != NULL &&
                             pItem->GetIsUpgradeActive(pProperty->m_nUpgradeType) &&
-                            pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
+                            pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
                             nAC += pProperty->m_nCostValue;
                     }
                     if (nAC > nBestAC)
@@ -8781,7 +8781,7 @@ BOOL CSWSCreature::TransferGold(unsigned long oidTarget,
                 else if (pTarget->AsSWSItem() != NULL)
                 {
                     if (g_pRules->m_pBaseItems->GetBaseItem(
-                            pTarget->AsSWSItem()->GetBaseItemType())->m_bIsContainer)
+                            pTarget->AsSWSItem()->GetBaseItemType())->m_bContainer)
                     {
                         AddGiveItemActions(pGold->GetId(), oidTarget, -1, FALSE);
                         return TRUE;
@@ -10879,7 +10879,7 @@ BOOL CSWSCreature::GetUseRange(unsigned long oidObject, Vector& vPosition,
                 CExoLinkedListNode* pPos = pActions->GetHeadPos();
                 while (pAction != NULL)
                 {
-                    if ((unsigned short)pAction->m_nActionType == ACTION_DOOR_SABER)
+                    if ((unsigned short)pAction->m_nActionId == ACTION_DOOR_SABER)
                     {
                         bDoorSaber = TRUE;
                         break;
@@ -10947,11 +10947,11 @@ void CSWSCreature::ClearHostileActionsVersus(CSWSCreature* pCreature)
                 CSWSObjectActionNode* pNode = pActions->GetAtPos(pPosition);
                 if (pNode != NULL)
                 {
-                    unsigned short nGroupId = pNode->m_nGroupId;
+                    unsigned short nGroupId = pNode->m_nGroupActionId;
                     if (GetActionByGroupId(nGroupId, &pAction) != ACTION_TYPE_INVALID &&
                         pAction != NULL)
                     {
-                        if (pAction->m_nActionType == ACTION_PHYSICAL_ATTACKS)
+                        if (pAction->m_nActionId == ACTION_PHYSICAL_ATTACKS)
                         {
                             if (pCreature == NULL ||
                                 (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::PHYSICAL_ATTACK_TARGET_PARAMETER] == pCreature->GetId())
@@ -10960,7 +10960,7 @@ void CSWSCreature::ClearHostileActionsVersus(CSWSCreature* pCreature)
                                 nGroup = 0;
                             }
                         }
-                        else if (pAction->m_nActionType == ACTION_CAST_SPELL)
+                        else if (pAction->m_nActionId == ACTION_CAST_SPELL)
                         {
                             if (pCreature == NULL ||
                                 (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::SPELL_TARGET_PARAMETER] == pCreature->GetId())
@@ -10969,7 +10969,7 @@ void CSWSCreature::ClearHostileActionsVersus(CSWSCreature* pCreature)
                                 nGroup = 0;
                             }
                         }
-                        else if (pAction->m_nActionType == ACTION_ITEM_CAST_SPELL)
+                        else if (pAction->m_nActionId == ACTION_ITEM_CAST_SPELL)
                         {
                             if (pCreature == NULL ||
                                 (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_TARGET_PARAMETER] == pCreature->GetId())
@@ -11015,10 +11015,10 @@ BOOL CSWSCreature::GetIsCreatureBumpable(CSWSCreature* pCreature)
             bBumpable = pCreature->m_bInParty;
             CSWSObjectActionNode* pAction = pActions->GetHead();
             if (pAction != NULL &&
-                (pAction->m_nActionType == ACTION_PHYSICAL_ATTACKS ||
-                 pAction->m_nActionType == ACTION_COMBAT ||
-                 pAction->m_nActionType == ACTION_CAST_SPELL ||
-                 pAction->m_nActionType == ACTION_ITEM_CAST_SPELL))
+                (pAction->m_nActionId == ACTION_PHYSICAL_ATTACKS ||
+                 pAction->m_nActionId == ACTION_COMBAT ||
+                 pAction->m_nActionId == ACTION_CAST_SPELL ||
+                 pAction->m_nActionId == ACTION_ITEM_CAST_SPELL))
                 bBumpable = FALSE;
         }
         else if (pPlayer != this && pPlayer != pCreature)
@@ -11085,7 +11085,7 @@ BOOL CSWSCreature::BumpFriends(CSWSCreature* pCreature, const Vector& vStart,
                 CExoLinkedListNode* pPos = pActions->GetHeadPos();
                 while (pAction != NULL)
                 {
-                    int nActionType = (unsigned short)pAction->m_nActionType;
+                    int nActionType = (unsigned short)pAction->m_nActionId;
                     if (nActionType == ACTION_MOVE_TO_POINT ||
                         nActionType == ACTION_CHECK_MOVE_TO_OBJECT_RADIUS)
                     {
@@ -11314,7 +11314,7 @@ void CSWSCreature::UpdateActionQueue()
                     goto ClearRemaining;
                 if (pNode != NULL)
                 {
-                    nType = GetActionByGroupId(pNode->m_nGroupId, &pNode);
+                    nType = GetActionByGroupId(pNode->m_nGroupActionId, &pNode);
                     if (nType != ACTION_TYPE_INVALID)
                         break;
                     nSkipped++;
@@ -11454,7 +11454,7 @@ void CSWSCreature::UpdateActionQueue()
                 m_aActionQueue[nCount].m_oidTarget = (unsigned long)pNode->m_pParameter[0];
                 break;
             }
-            m_aActionQueue[nCount].m_nActionId = pNode->m_nGroupId;
+            m_aActionQueue[nCount].m_nActionId = pNode->m_nGroupActionId;
             m_aActionQueue[nCount].m_nGroupActionId = GetAQActionIDByID(nType, 0);
         }
 ClearRemaining:
@@ -11549,7 +11549,7 @@ int CSWSCreature::RemoveAction(unsigned long nAction)
     while (pPosition != NULL)
     {
         CSWSObjectActionNode* pAction = m_lstActions.GetAtPos(pPosition);
-        if (pAction->m_nActionType == nAction && ClearAction(pAction, 1) == 1)
+        if (pAction->m_nActionId == nAction && ClearAction(pAction, 1) == 1)
         {
             m_lstActions.Remove(pPosition);
             delete pAction;
@@ -11575,7 +11575,7 @@ BOOL CSWSCreature::GetCurrentlyFollowingLeader()
     {
         pAction = m_lstActions.GetAtPos(m_lstActions.GetHeadPos());
 #endif
-        if (pAction != NULL && pAction->m_nActionType == 61)
+        if (pAction != NULL && pAction->m_nActionId == 61)
         {
             return TRUE;
         }
@@ -13061,7 +13061,7 @@ void CSWSCreature::InstantUseItem(unsigned long oidItem)
     for (nProperty = 0; nProperty < pItem->m_nActiveProperties; nProperty++)
     {
         pProperty = pItem->GetActiveProperty(nProperty);
-        if (pProperty->m_nPropertyType == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
+        if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
         {
             Vector vTarget;
             unsigned short nSpell = pProperty->m_nSubtype;

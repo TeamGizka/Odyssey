@@ -6,7 +6,7 @@ CResTPC::CResTPC()
     m_bLoaded = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
-    m_nRemainingSize = 0;
+    m_nTXISize = 0;
     m_pData = 0;
     m_pHeader = 0;
     m_pTXI = 0;
@@ -35,7 +35,7 @@ int CResTPC::GetTPCAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
         *pnMipMapCount = m_pHeader->m_nMipMapCount;
         *pnCompressedSize = m_nCompressedSize;
         *pnUncompressedSize = m_nUncompressedSize;
-        *pnRemainingSize = m_nRemainingSize;
+        *pnRemainingSize = m_nTXISize;
         if (m_pHeader->m_bEncodingGray)
         {
             *pnFormat = 1;
@@ -90,7 +90,7 @@ int CResTPC::GetTPCSize()
 // PC 0x00786860 GOG 0x00786630 Xbox 0x0033A710
 int CResTPC::GetTPCTXISize()
 {
-    return m_nRemainingSize;
+    return m_nTXISize;
 }
 
 // Dead code: not in the PC executable
@@ -111,7 +111,7 @@ BOOL CResTPC::OnResourceFreed()
     m_bLoaded = FALSE;
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
-    m_nRemainingSize = 0;
+    m_nTXISize = 0;
     m_pData = 0;
     m_pHeader = 0;
     m_pTXI = 0;
@@ -195,7 +195,7 @@ BOOL CResTPC::OnResourceServiced()
 #endif
         nDataSize = m_nUncompressedSize;
         m_pTXI = m_pData + nDataSize;
-        m_nRemainingSize = m_nSize - nDataSize - sizeof(TPCHeader);
+        m_nTXISize = m_nSize - nDataSize - sizeof(TPCHeader);
     }
     else
     {
@@ -239,7 +239,7 @@ BOOL CResTPC::OnResourceServiced()
         }
 #endif
         m_pTXI = m_pData + nDataSize;
-        m_nRemainingSize = m_nSize - nDataSize - sizeof(TPCHeader);
+        m_nTXISize = m_nSize - nDataSize - sizeof(TPCHeader);
     }
 
     m_bLoaded = TRUE;

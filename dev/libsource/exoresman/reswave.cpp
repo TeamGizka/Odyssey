@@ -8,7 +8,7 @@ CResWave::CResWave()
     m_bLoaded = FALSE;
     m_bCompressed = FALSE;
     m_bModifiedWav = FALSE;
-    m_nDataSize = 0;
+    m_nWaveSize = 0;
 #ifndef _XBOX
     m_nUnknown38 = 0;
 #endif
@@ -21,7 +21,7 @@ CResWave::~CResWave()
 // Dead code: not in the PC executable
 unsigned long CResWave::GetWaveSize()
 {
-    return m_nDataSize;
+    return m_nWaveSize;
 }
 
 // Dead code: not in the PC executable
@@ -49,7 +49,7 @@ BOOL CResWave::OnResourceFreed()  // Xbox 0x00339DC0
     m_bLoaded = FALSE;
     m_bCompressed = FALSE;
     m_bModifiedWav = FALSE;
-    m_nDataSize = 0;
+    m_nWaveSize = 0;
     return TRUE;
 }
 
@@ -75,7 +75,7 @@ BOOL CResWave::OnResourceFreed()  // PC 0x0062B4F0 GOG 0x0062B3C0
     m_bLoaded = FALSE;
     m_bCompressed = FALSE;
     m_bModifiedWav = FALSE;
-    m_nDataSize = 0;
+    m_nWaveSize = 0;
     m_nUnknown38 = 0;
     return TRUE;
 }
@@ -93,7 +93,7 @@ BOOL CResWave::OnResourceServiced()
             {
                 if (AIL_decompress_ASI((char*) m_pResource + sizeof(CBMUFileHeader),
                                        GetSize() - sizeof(CBMUFileHeader), ".mp3", &pOutput,
-                                       &m_nDataSize, 0) != 0)
+                                       &m_nWaveSize, 0) != 0)
                 {
         
                     m_bCompressed = TRUE;
@@ -114,7 +114,7 @@ BOOL CResWave::OnResourceServiced()
             {
                 if (SoundInfo.format == WAVE_FORMAT_IMA_ADPCM)
                 {
-                    if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nDataSize) == 0)
+                    if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nWaveSize) == 0)
                     {
                         return FALSE;
                     }
@@ -143,7 +143,7 @@ BOOL CResWave::OnResourceServiced()
         {
             if (SoundInfo.format == WAVE_FORMAT_IMA_ADPCM)
             {
-                if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nDataSize) == 0)
+                if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nWaveSize) == 0)
                 {
                     return FALSE;
                 }
@@ -161,7 +161,7 @@ BOOL CResWave::OnResourceServiced()
         {
             if (AIL_decompress_ASI((char*) m_pResource + sizeof(CBMUFileHeader),
                                    GetSize() - sizeof(CBMUFileHeader), ".mp3", &pOutput,
-                                   &m_nDataSize, 0) != 0)
+                                   &m_nWaveSize, 0) != 0)
             {
                 m_bCompressed = TRUE;
                 g_pExoResMan->FreeResourceData(this);
@@ -178,7 +178,7 @@ BOOL CResWave::OnResourceServiced()
             {
                 if (SoundInfo.format == WAVE_FORMAT_IMA_ADPCM)
                 {
-                    if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nDataSize) == 0)
+                    if (AIL_decompress_ADPCM(&SoundInfo, &pOutput, &m_nWaveSize) == 0)
                     {
                         return FALSE;
                     }

@@ -57,7 +57,7 @@ public:
     CSWGuiLabel m_lblX;
     CSWGuiLabel m_lblDescription;
     CSWGuiLabel m_lblCost;
-    CSWGuiLabel m_lblItemValue;
+    CSWGuiLabel m_lblCostValue;
     CSWGuiLabel m_lblStock;
     CSWGuiLabel m_lblStockValue;
 #ifdef _XBOX
@@ -73,7 +73,7 @@ public:
     CSWGuiLabel m_lblCreditsValue;
     CSWGuiLabel m_lblBuySell;
 #ifndef _XBOX
-    CSWGuiListBox m_lbxStoreItems;
+    CSWGuiListBox m_lbxShopItems;
     CSWGuiListBox m_lbxInventoryItems;
 #endif
     CSWGuiListBox m_lbxDescription;
