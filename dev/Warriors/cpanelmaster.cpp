@@ -216,6 +216,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     CExoString sFileName;
     CExoString sText;
     int bSuccess;
+    int nPercent;
     if (CCampaign::CopyToInProgress(pButton->m_sSaveName, TRUE))
     {
         ShowError(STRREF_MASTER_DAMAGED);
@@ -277,7 +278,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
             nAlignment = ALIGNMENT_EVIL;
         }
         float fEvil = (ALIGNMENT_NEUTRAL - nAlignment) * ALIGNMENT_PER_EVIL_POINT;
-        int nPercent = (int)(100.0f * fEvil + 0.5f);
+        nPercent = (int)(100.0f * fEvil + 0.5f);
         STR_RES cAlignment;
         g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, 0, FALSE, TRUE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
@@ -290,7 +291,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
             nAlignment = ALIGNMENT_GOOD;
         }
         float fGood = (nAlignment - ALIGNMENT_NEUTRAL) * ALIGNMENT_PER_GOOD_POINT;
-        int nPercent = (int)(100.0f * fGood + 0.5f);
+        nPercent = (int)(100.0f * fGood + 0.5f);
         STR_RES cAlignment;
         g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, 0, FALSE, TRUE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);

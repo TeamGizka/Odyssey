@@ -1973,9 +1973,8 @@ void CMGObjManager::ResolveCollisions()
             {
                 if (m_aPowerUps[nObject].IsAlive())
                 {
-                    CMGPlayerShip* pShip = &g_pMiniGame->m_pPlayerShips[nPlayer];
 
-                    if (pShip->InRange(&m_aPowerUps[nObject]) && g_pMiniGame->CollidePlayer(&m_aPowerUps[nObject], nPlayer))
+                    if (g_pMiniGame->m_pPlayerShips[nPlayer].InRange(&m_aPowerUps[nObject]) && g_pMiniGame->CollidePlayer(&m_aPowerUps[nObject], nPlayer))
                     {
                         g_pMiniGame->m_pPlayerShips[nPlayer].PowerUp(m_aPowerUps[nObject].m_nType);
                         m_aPowerUps[nObject].TakeDamage(MG_DESTROY_DAMAGE);
