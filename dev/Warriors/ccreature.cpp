@@ -3957,23 +3957,24 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
         }
     }
 
-    if (CEffectLodManager::AllowDustpuffs() && CEffectLodManager::AllowDustpuffs())
+    if (!CEffectLodManager::AllowDustpuffs() || !CEffectLodManager::AllowDustpuffs())
     {
-        CResRef cEffect;
-        Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() - vPosition;
-        if (!(vCamera * vCamera > DUSTPUFF_RANGE_SQUARED) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+        return;
+    }
+    CResRef cEffect;
+    Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() - vPosition;
+    if (!(vCamera * vCamera > DUSTPUFF_RANGE_SQUARED) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+    {
+        cEffect = pRoom->m_pWalkMesh->GetTriangleFootstepVisualEffect(nTriangle);
+        if (cEffect.IsValid())
         {
-            cEffect = pRoom->m_pWalkMesh->GetTriangleFootstepVisualEffect(nTriangle);
-            if (cEffect.IsValid())
+            vPosition = GetFootPosition(eFootstep);
+            float fWater = pRoom->m_pWalkMesh->GetWaterPlaneHeight(nTriangle);
+            if (fWater != -1.0f)
             {
-                vPosition = GetFootPosition(eFootstep);
-                float fWater = pRoom->m_pWalkMesh->GetWaterPlaneHeight(nTriangle);
-                if (fWater != -1.0f)
-                {
-                    vPosition.m_fZ = fWater + 0.01f;
-                }
-                CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.m_vOrientation);
+                vPosition.m_fZ = fWater + 0.01f;
             }
+            CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.m_vOrientation);
         }
     }
 }
@@ -4401,7 +4402,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 }
 
 
-//
 //
 //
 //
