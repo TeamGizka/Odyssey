@@ -2231,18 +2231,18 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
 
                 if (!bWasDying && pCreature->GetIsPCDying())
                 {
-                    if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_3 &&
-                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_4 &&
-                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_14)
+                    if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_BACK &&
+                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_FRONT &&
+                        pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_PRONE)
                     {
                         if (rand() % 2)
                         {
-                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_3);
+                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_BACK);
                             pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         }
                         else
                         {
-                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_4);
+                            pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_FRONT);
                             pCreature->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
                         }
                     }
@@ -4746,18 +4746,18 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
             CExoString* psDeathScript =
                 &pCreature->m_sScripts[CSWSCreature::SCRIPT_DEATH];
             g_pVirtualMachine->RunScript(psDeathScript, oidScriptObject, 1);
-            if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_3 &&
-                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_4 &&
-                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_14)
+            if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_BACK &&
+                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_FRONT &&
+                pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_PRONE)
             {
                 if (rand() % 2)
                 {
-                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_3);
+                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_BACK);
                     pCreature->SetAnimation(CSWSObject::ANIMATION_IDLE);
                 }
                 else
                 {
-                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_4);
+                    pCreature->SetAmbientAnimationState(CSWSCreature::AMBIENT_STATE_DEAD_FRONT);
                     pCreature->SetAnimation(CSWSObject::ANIMATION_IDLE);
                 }
             }

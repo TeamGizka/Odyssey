@@ -614,35 +614,35 @@ void CSWSCreature::ClearActivities(int nActivity)
     {
         SetActivity(ACTIVITY_BIT_7, FALSE, 0);
     }
-    if ((nActivity & ACTIVITY_BIT_8) && (m_nActivity & ACTIVITY_BIT_8) &&
-        (m_nActivitiesLocked & ACTIVITY_BIT_8) != ACTIVITY_BIT_8)
+    if ((nActivity & ACTIVITY_POWER_ATTACK) && (m_nActivity & ACTIVITY_POWER_ATTACK) &&
+        (m_nActivitiesLocked & ACTIVITY_POWER_ATTACK) != ACTIVITY_POWER_ATTACK)
     {
-        SetActivity(ACTIVITY_BIT_8, FALSE, 0);
+        SetActivity(ACTIVITY_POWER_ATTACK, FALSE, 0);
     }
-    if ((nActivity & ACTIVITY_BIT_9) && (m_nActivity & ACTIVITY_BIT_9) &&
-        (m_nActivitiesLocked & ACTIVITY_BIT_9) != ACTIVITY_BIT_9)
+    if ((nActivity & ACTIVITY_IMPROVED_POWER_ATTACK) && (m_nActivity & ACTIVITY_IMPROVED_POWER_ATTACK) &&
+        (m_nActivitiesLocked & ACTIVITY_IMPROVED_POWER_ATTACK) != ACTIVITY_IMPROVED_POWER_ATTACK)
     {
-        SetActivity(ACTIVITY_BIT_9, FALSE, 0);
+        SetActivity(ACTIVITY_IMPROVED_POWER_ATTACK, FALSE, 0);
     }
-    if ((nActivity & ACTIVITY_BIT_10) && (m_nActivity & ACTIVITY_BIT_10) &&
-        (m_nActivitiesLocked & ACTIVITY_BIT_10) != ACTIVITY_BIT_10)
+    if ((nActivity & ACTIVITY_PARRY) && (m_nActivity & ACTIVITY_PARRY) &&
+        (m_nActivitiesLocked & ACTIVITY_PARRY) != ACTIVITY_PARRY)
     {
-        SetActivity(ACTIVITY_BIT_10, FALSE, 0);
+        SetActivity(ACTIVITY_PARRY, FALSE, 0);
     }
-    if ((nActivity & ACTIVITY_BIT_11) && (m_nActivity & ACTIVITY_BIT_11) &&
-        (m_nActivitiesLocked & ACTIVITY_BIT_11) != ACTIVITY_BIT_11)
+    if ((nActivity & ACTIVITY_COUNTERSPELL) && (m_nActivity & ACTIVITY_COUNTERSPELL) &&
+        (m_nActivitiesLocked & ACTIVITY_COUNTERSPELL) != ACTIVITY_COUNTERSPELL)
     {
-        SetActivity(ACTIVITY_BIT_11, FALSE, 0);
+        SetActivity(ACTIVITY_COUNTERSPELL, FALSE, 0);
     }
-    if ((nActivity & ACTIVITY_BIT_12) && (m_nActivity & ACTIVITY_BIT_12) &&
-        !(m_nActivitiesLocked & ACTIVITY_BIT_12))
+    if ((nActivity & ACTIVITY_FLURRY_OF_BLOWS) && (m_nActivity & ACTIVITY_FLURRY_OF_BLOWS) &&
+        !(m_nActivitiesLocked & ACTIVITY_FLURRY_OF_BLOWS))
     {
-        SetActivity(ACTIVITY_BIT_12, FALSE, 0);
+        SetActivity(ACTIVITY_FLURRY_OF_BLOWS, FALSE, 0);
     }
-    if ((nActivity & ACTIVITY_BIT_13) && (m_nActivity & ACTIVITY_BIT_13) &&
-        !(m_nActivitiesLocked & ACTIVITY_BIT_13))
+    if ((nActivity & ACTIVITY_RAPID_SHOT) && (m_nActivity & ACTIVITY_RAPID_SHOT) &&
+        !(m_nActivitiesLocked & ACTIVITY_RAPID_SHOT))
     {
-        SetActivity(ACTIVITY_BIT_13, FALSE, 0);
+        SetActivity(ACTIVITY_RAPID_SHOT, FALSE, 0);
     }
 }
 // PC 0x004EB3A0  Xbox 0x0016E960
@@ -1294,19 +1294,19 @@ void CSWSCreature::SetAnimation(int nRequestedAnimation)
     {
         switch (m_nAmbientAnimationState)
         {
-        case AMBIENT_STATE_2: nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE_DRUNK; break;
-        case AMBIENT_STATE_5: nAnimation = CREATURE_ANIMATION_FIREFORGET_CHOKE; break;
-        case AMBIENT_STATE_9: nAnimation = CREATURE_ANIMATION_AMBIENT_9; break;
+        case AMBIENT_STATE_STUN: nAnimation = CREATURE_ANIMATION_LOOPING_PAUSE_DRUNK; break;
+        case AMBIENT_STATE_CHOKE: nAnimation = CREATURE_ANIMATION_FIREFORGET_CHOKE; break;
+        case AMBIENT_STATE_FORCE_PUSH: nAnimation = CREATURE_ANIMATION_FORCE_PUSH; break;
         case AMBIENT_STATE_10: nAnimation = CREATURE_ANIMATION_AMBIENT_10; break;
-        case AMBIENT_STATE_13: nAnimation = CREATURE_ANIMATION_AMBIENT_13; break;
-        case AMBIENT_STATE_4: nAnimation = CREATURE_ANIMATION_LOOPING_DEAD; break;
-        case AMBIENT_STATE_3: nAnimation = CREATURE_ANIMATION_DEAD1; break;
-        case AMBIENT_STATE_14: nAnimation = CREATURE_ANIMATION_LOOPING_DEAD_PRONE; break;
-        case AMBIENT_STATE_6: nAnimation = CREATURE_ANIMATION_WHIRLWIND; break;
-        case AMBIENT_STATE_7: nAnimation = CREATURE_ANIMATION_LOOPING_HORROR; break;
-        case AMBIENT_STATE_8: nAnimation = CREATURE_ANIMATION_LOOPING_DEACTIVATE; break;
-        case AMBIENT_STATE_11: nAnimation = CREATURE_ANIMATION_LOOPING_SLEEP; break;
-        case AMBIENT_STATE_12: nAnimation = CREATURE_ANIMATION_PARALYZED; break;
+        case AMBIENT_STATE_FORCE_JUMP_TARGET: nAnimation = CREATURE_ANIMATION_FORCE_JUMP_TARGET; break;
+        case AMBIENT_STATE_DEAD_FRONT: nAnimation = CREATURE_ANIMATION_LOOPING_DEAD; break;
+        case AMBIENT_STATE_DEAD_BACK: nAnimation = CREATURE_ANIMATION_DEAD1; break;
+        case AMBIENT_STATE_DEAD_PRONE: nAnimation = CREATURE_ANIMATION_LOOPING_DEAD_PRONE; break;
+        case AMBIENT_STATE_WHIRLWIND: nAnimation = CREATURE_ANIMATION_WHIRLWIND; break;
+        case AMBIENT_STATE_HORRIFIED: nAnimation = CREATURE_ANIMATION_LOOPING_HORROR; break;
+        case AMBIENT_STATE_DROID_STUN: nAnimation = CREATURE_ANIMATION_LOOPING_DEACTIVATE; break;
+        case AMBIENT_STATE_SLEEP: nAnimation = CREATURE_ANIMATION_LOOPING_SLEEP; break;
+        case AMBIENT_STATE_HOLD: nAnimation = CREATURE_ANIMATION_PARALYZED; break;
         default:
             nAnimation = int(m_bCombatState != FALSE) + CREATURE_ANIMATION_LOOPING_PAUSE;
             break;
@@ -5647,33 +5647,33 @@ void CSWSCreature::RecomputeAmbientAnimationState()
 {
     if (GetDead() || GetIsPCDying() || GetDeadTemp())
     {
-        if (m_nAmbientAnimationState != AMBIENT_STATE_4 &&
-            m_nAmbientAnimationState != AMBIENT_STATE_3 &&
-            m_nAmbientAnimationState != AMBIENT_STATE_14)
+        if (m_nAmbientAnimationState != AMBIENT_STATE_DEAD_FRONT &&
+            m_nAmbientAnimationState != AMBIENT_STATE_DEAD_BACK &&
+            m_nAmbientAnimationState != AMBIENT_STATE_DEAD_PRONE)
         {
-            SetAmbientAnimationState(AMBIENT_STATE_4);
+            SetAmbientAnimationState(AMBIENT_STATE_DEAD_FRONT);
         }
     }
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_SLEEP)
-        SetAmbientAnimationState(AMBIENT_STATE_11);
+        SetAmbientAnimationState(AMBIENT_STATE_SLEEP);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_STUN)
-        SetAmbientAnimationState(AMBIENT_STATE_2);
+        SetAmbientAnimationState(AMBIENT_STATE_STUN);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_CHOKE)
-        SetAmbientAnimationState(AMBIENT_STATE_5);
+        SetAmbientAnimationState(AMBIENT_STATE_CHOKE);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_FORCE_PUSH)
-        SetAmbientAnimationState(AMBIENT_STATE_9);
+        SetAmbientAnimationState(AMBIENT_STATE_FORCE_PUSH);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_VARIANT_12)
         SetAmbientAnimationState(AMBIENT_STATE_10);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_FORCE_JUMP_TARGET)
-        SetAmbientAnimationState(AMBIENT_STATE_13);
+        SetAmbientAnimationState(AMBIENT_STATE_FORCE_JUMP_TARGET);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_WHIRLWIND)
-        SetAmbientAnimationState(AMBIENT_STATE_6);
+        SetAmbientAnimationState(AMBIENT_STATE_WHIRLWIND);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_HORRIFIED)
-        SetAmbientAnimationState(AMBIENT_STATE_7);
+        SetAmbientAnimationState(AMBIENT_STATE_HORRIFIED);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_DROID_STUN)
-        SetAmbientAnimationState(AMBIENT_STATE_8);
+        SetAmbientAnimationState(AMBIENT_STATE_DROID_STUN);
     else if (m_bDebilitated == CSWSEffectListHandler::STATE_HOLD)
-        SetAmbientAnimationState(AMBIENT_STATE_12);
+        SetAmbientAnimationState(AMBIENT_STATE_HOLD);
     else
         SetAmbientAnimationState(AMBIENT_STATE_NORMAL);
 
@@ -5994,12 +5994,12 @@ BOOL CSWSCreature::LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId)
 
     unsigned char nAmbientState =
         pRes->ReadFieldBYTE(pStruct, "AmbientAnimState", bSuccess, 0);
-    if (nAmbientState == AMBIENT_STATE_4 ||
-        nAmbientState == AMBIENT_STATE_3)
+    if (nAmbientState == AMBIENT_STATE_DEAD_FRONT ||
+        nAmbientState == AMBIENT_STATE_DEAD_BACK)
     {
         if (m_nAnimation == 0x279b || m_nAnimation == 0x2785 ||
             m_nAnimation == 0x28a0)
-            nAmbientState = AMBIENT_STATE_14;
+            nAmbientState = AMBIENT_STATE_DEAD_PRONE;
     }
     m_nAmbientAnimationState = nAmbientState;
 

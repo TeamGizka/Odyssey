@@ -1815,13 +1815,13 @@ void CSWCCreature::SetDesiredOrientationForLock()
 BOOL CSWCCreature::TestAIStateActionGroup(int nGroup)
 {
     if (nGroup == 0 &&
-        (m_nReadyAnimationState == READY_ANIMATION_STATE_2 ||
+        (m_nReadyAnimationState == READY_ANIMATION_STATE_ATTACK ||
          m_nReadyAnimationState == READY_ANIMATION_STATE_3))
         return TRUE;
     if (nGroup == 1 &&
         (m_nReadyAnimationState == 0 || m_nReadyAnimationState == 1))
         return TRUE;
-    if (nGroup == 3 && m_nReadyAnimationState == READY_ANIMATION_STATE_14)
+    if (nGroup == 3 && m_nReadyAnimationState == READY_ANIMATION_STATE_CAST_SPELL)
         return TRUE;
     if (nGroup == 2 &&
         (m_nReadyAnimationState == 10 || m_nReadyAnimationState == 11 ||
@@ -5987,7 +5987,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
         BOOL bUsable;
         if (pItem->m_bPlotObject)
         {
-            if ((nMask & USABLE_ITEM_ACTION_MASK_2) &&
+            if ((nMask & USABLE_ITEM_ACTION_MASK_MINES) &&
                 pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MINE)
             {
                 bUsable = pItem->GetPropertyByType(&pProperty,
@@ -6010,11 +6010,11 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
                     case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_13:
                     case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_20:
                         if (!pCreature->m_pInventory->GetItemInInventory(pItem) ||
-                            !(nMask & USABLE_ITEM_ACTION_MASK_4))
+                            !(nMask & USABLE_ITEM_ACTION_MASK_OTHER))
                             return 0;
                         break;
                     default:
-                        if (!(nMask & USABLE_ITEM_ACTION_MASK_4))
+                        if (!(nMask & USABLE_ITEM_ACTION_MASK_OTHER))
                             return 0;
                         break;
                     }
@@ -6029,7 +6029,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
         {
             if (nRestrictMode)
                 return 0;
-            if ((nMask & USABLE_ITEM_ACTION_MASK_1) &&
+            if ((nMask & USABLE_ITEM_ACTION_MASK_MEDICAL) &&
                 (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
                  pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_SQUAD_MEDPAC ||
                  pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC))
@@ -6040,7 +6040,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
             }
             else
             {
-                unsigned char nOtherItems = nMask & USABLE_ITEM_ACTION_MASK_4;
+                unsigned char nOtherItems = nMask & USABLE_ITEM_ACTION_MASK_OTHER;
                 if (nOtherItems &&
                     pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_STIMULANT)
                 {
@@ -6048,7 +6048,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
                              CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0) ||
                            (unsigned char)pProperty->m_bUseable;
                 }
-                else if ((nMask & USABLE_ITEM_ACTION_MASK_2) &&
+                else if ((nMask & USABLE_ITEM_ACTION_MASK_MINES) &&
                     pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MINE)
                 {
                     bUsable = pItem->GetPropertyByType(&pProperty,
@@ -7043,14 +7043,14 @@ void CSWCCreature::GetPersonalActions(
     case PERSONAL_ACTION_FORCE_POWERS:
         GetSelfForcePowers(lstActions);
         return;
-    case PERSONAL_ACTION_USABLE_ITEMS_1:
-        GetUsableItems(lstActions, USABLE_ITEM_ACTION_MASK_1);
+    case PERSONAL_ACTION_MEDICAL_ITEMS:
+        GetUsableItems(lstActions, USABLE_ITEM_ACTION_MASK_MEDICAL);
         return;
-    case PERSONAL_ACTION_USABLE_ITEMS_3:
-        GetUsableItems(lstActions, USABLE_ITEM_ACTION_MASK_2);
+    case PERSONAL_ACTION_MINES:
+        GetUsableItems(lstActions, USABLE_ITEM_ACTION_MASK_MINES);
         return;
-    case PERSONAL_ACTION_USABLE_ITEMS_2:
-        GetUsableItems(lstActions, USABLE_ITEM_ACTION_MASK_4);
+    case PERSONAL_ACTION_USABLE_ITEMS:
+        GetUsableItems(lstActions, USABLE_ITEM_ACTION_MASK_OTHER);
         return;
     }
 }
@@ -7366,18 +7366,18 @@ void CSWCCreature::AnimationUpdate()
         AnimateFireAndForget();
 
         if (m_nCurrentAnimation == CREATURE_ANIMATION_COMBAT_READY &&
-            m_nReadyAnimationState != READY_ANIMATION_STATE_2 &&
+            m_nReadyAnimationState != READY_ANIMATION_STATE_ATTACK &&
             m_nReadyAnimationState != READY_ANIMATION_STATE_3 &&
-            m_nReadyAnimationState != READY_ANIMATION_STATE_14 &&
+            m_nReadyAnimationState != READY_ANIMATION_STATE_CAST_SPELL &&
             m_nCombatState != COMBAT_STATE_ACTIVE)
         {
             SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE, 0, 0);
         }
 
         if (AnimationPause(m_nCurrentAnimation) &&
-            (m_nReadyAnimationState == READY_ANIMATION_STATE_2 ||
+            (m_nReadyAnimationState == READY_ANIMATION_STATE_ATTACK ||
              m_nReadyAnimationState == READY_ANIMATION_STATE_3 ||
-             m_nReadyAnimationState == READY_ANIMATION_STATE_14))
+             m_nReadyAnimationState == READY_ANIMATION_STATE_CAST_SPELL))
         {
             SetAnimation(CREATURE_ANIMATION_COMBAT_READY, 0, 0);
         }

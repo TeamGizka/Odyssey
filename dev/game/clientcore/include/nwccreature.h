@@ -277,15 +277,15 @@ public:
     enum PersonalActionMenu
     {
         PERSONAL_ACTION_FORCE_POWERS = 0,
-        PERSONAL_ACTION_USABLE_ITEMS_1 = 1,
-        PERSONAL_ACTION_USABLE_ITEMS_2 = 2,
-        PERSONAL_ACTION_USABLE_ITEMS_3 = 3
+        PERSONAL_ACTION_MEDICAL_ITEMS = 1,
+        PERSONAL_ACTION_USABLE_ITEMS = 2,
+        PERSONAL_ACTION_MINES = 3
     };
     enum UsableItemActionMask
     {
-        USABLE_ITEM_ACTION_MASK_1 = 1,
-        USABLE_ITEM_ACTION_MASK_2 = 2,
-        USABLE_ITEM_ACTION_MASK_4 = 4
+        USABLE_ITEM_ACTION_MASK_MEDICAL = 1,
+        USABLE_ITEM_ACTION_MASK_MINES = 2,
+        USABLE_ITEM_ACTION_MASK_OTHER = 4
     };
     void GetPersonalActions(int nMenu, CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void GetSelfForcePowers(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
@@ -687,9 +687,9 @@ public:
 
     enum ReadyAnimationState
     {
-        READY_ANIMATION_STATE_2 = 2,
+        READY_ANIMATION_STATE_ATTACK = 2,
         READY_ANIMATION_STATE_3 = 3,
-        READY_ANIMATION_STATE_14 = 14
+        READY_ANIMATION_STATE_CAST_SPELL = 14
     };
     unsigned char m_nReadyAnimationState;
 
