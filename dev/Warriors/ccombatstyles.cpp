@@ -2243,7 +2243,7 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
 int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, int bInterruptible)
 {
     int nCutsceneMove = pPerformer->m_nCutsceneMove;
-    CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(nCutsceneMove);
+    CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(nCutsceneMove);
     if (pCutsceneMove == NULL)
     {
         return FALSE;
@@ -2280,7 +2280,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
         return FALSE;
     }
-    if (pTarget == NULL || pTarget->GetDead())
+    if (pTarget == NULL || pTarget->GetIsStunnedOrKnockedDown())
     {
         pPerformer->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
     }
@@ -2309,18 +2309,18 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         float fMaxRange = pPerformer->m_pCombatAI->GetMoveMaxRange(nAnimation, nStyle);
         if (fDistance > fMaxRange)
         {
-            fDistance -= fMaxRange;
-            if (fDistance >= 0.1f)
+            float fMoveDistance = fDistance - fMaxRange;
+            if (fMoveDistance >= 0.1f)
             {
                 int nSpeed = 1;
-                if (fDistance > 1.0f)
+                if (fMoveDistance > 1.0f)
                 {
-                    nSpeed = 3;
                     pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE, -1, 2.0f);
+                    nSpeed = 3;
                 }
                 pPerformer->m_pCombatAI->m_nCombatSpeed = nSpeed;
                 pPerformer->m_bCombatAITargetted = TRUE;
-                pPerformer->m_pCombatAI->MoveCloser(fDistance);
+                pPerformer->m_pCombatAI->MoveCloser(fMoveDistance);
                 pCutsceneMove->m_bWaiting = TRUE;
                 pCutsceneMove->m_bInterruptible = FALSE;
             }
@@ -2345,7 +2345,11 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         pMoves->GetINTEntry(nNextMove, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
     }
 
-    BOOL bCombo = nNumMoves > 0;
+    BOOL bCombo = FALSE;
+    if (nNumMoves > 0)
+    {
+        bCombo = TRUE;
+    }
     CCombatAnimationElement cElement;
     for (; nNumMoves >= 0; nNumMoves--)
     {

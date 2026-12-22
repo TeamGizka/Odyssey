@@ -1925,7 +1925,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                         nNewValue = m_nDragStartValue;
                     }
                 }
-                if (nValue != nNewValue)
+                if (m_nCurValue != nNewValue)
                 {
                     SetCurValue(nNewValue);
                 }
