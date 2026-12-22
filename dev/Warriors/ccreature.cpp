@@ -11101,7 +11101,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                     pCombos->GetINTEntry(nCombo, "ScreenShake", &nShake);
                     if (nShake > 0)
                     {
-                        AsCPlayerCreature()->VisualEffect_Create(nShake, TRUE, EFFECT_LOD_NEVER, 0, 0, 0xFFFFFFFF, "root", "root", Vector(0.0f, 0.0f, 0.0f));
+                        AsCPlayerCreature()->VisualEffect_Create(nShake, TRUE, EFFECT_LOD_NEVER, 0, 0, 0xFFFFFFFF, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
                     }
                     if (m_pCombatAI->ThrowCoin(0.25f))
                     {

@@ -3940,6 +3940,9 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                 bChanged = TRUE;
             }
         }
+        else
+        {
+        }
     }
 
     if (bChanged && m_nSelectSound != -1 && m_pParent &&
@@ -3987,9 +3990,6 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
     }
     CGuiControl::HandleInputEvent(nEvent, nParam);
 }
-//
-//
-//
 //
 //
 //
