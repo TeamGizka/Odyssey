@@ -904,7 +904,8 @@ int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
     }
 
     double afFirst[4];
-    afFirst[0] = (double)fSideStartX * fSideDeltaY;
+    double fFactor = fSideStartX;
+    afFirst[0] = fFactor * fSideDeltaY;
     afFirst[1] = (double)-fSideStartY * fSideDeltaX;
     afFirst[2] = (double)-fStartX * fSideDeltaY;
     afFirst[3] = (double)fSideDeltaX * fStartY;
