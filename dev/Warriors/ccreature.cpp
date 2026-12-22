@@ -3987,12 +3987,17 @@ BOOL CCreature::IsInvulnerable(int bCheckMinimumHealth)
     if (m_pTriggerList->IsInCombatAreaCutsceneMode(TRUE) ||
         m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_INVULNERABLE) ||
         GetBit(GAMEOBJECT_BIT_PLOT) ||
-        (bCheckMinimumHealth && m_nMinimumHealth >= GetHealth()) ||
-        ((AsCPlayerCreature() || (GetIsSelectedHenchman() && GetHealth() > 0)) &&
-         g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager &&
-         g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager->m_bInvulnerable))
+        (bCheckMinimumHealth && m_nMinimumHealth >= GetHealth()))
     {
         bInvulnerable = TRUE;
+    }
+    else if (AsCPlayerCreature() || (GetIsSelectedHenchman() && GetHealth() > 0))
+    {
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager->m_bInvulnerable)
+        {
+            bInvulnerable = TRUE;
+        }
+        return bInvulnerable;
     }
 
     return bInvulnerable;
@@ -4403,11 +4408,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 }
 
 
-//
-//
-//
-//
-//
 //
 //
 //
