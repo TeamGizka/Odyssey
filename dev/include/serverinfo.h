@@ -3,8 +3,6 @@
 
 #include "exobase.h"
 
-extern const char* g_aszServerOptionText[];
-
 struct SServerOption
 {
     enum { OPTION_UNDEFINED = 0, OPTION_BOOLEAN = 1, OPTION_INTEGER = 2 };

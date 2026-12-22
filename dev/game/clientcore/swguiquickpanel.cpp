@@ -238,7 +238,7 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
     return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
 }
 
-// Dead code: not in the PC executable
+// PC 0x00761150 GOG 0x007604C0
 CExoString CSWGuiQuickPanel::GetCurrentName()
 {
     return m_pMainCharGen->m_sName;

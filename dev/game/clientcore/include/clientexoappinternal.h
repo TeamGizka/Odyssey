@@ -659,7 +659,7 @@ public:
 
     void ShowObject(CSWCObject* pObject, BOOL bLookAt, BOOL bMoveCamera,
                    BOOL bUserAction);
-    CSWCObject* SelectNearestObject(BOOL bReverse, unsigned char nFilter);
+    CSWCObject* SelectNearestObject(BOOL bNext, unsigned char nFilter);
     void ResetDriveAcceleration();
     void ResetDrivingTimers(float fTime);
     void DrivePlayer(unsigned char nDirection);

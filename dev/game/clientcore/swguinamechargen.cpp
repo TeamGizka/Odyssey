@@ -191,7 +191,7 @@ void CSWGuiNameChargen::OnPanelAdded()
     CSWGuiPanel::OnPanelAdded();
     if (m_nParentType == 1)
     {
-        sName = ((CSWGuiCustomPanel*)m_pParent)->GetCurrentName();
+        sName = ((CSWGuiQuickPanel*)m_pParent)->GetCurrentName();
     }
     else if (m_nParentType == 2)
     {
