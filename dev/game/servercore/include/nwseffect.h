@@ -64,8 +64,8 @@ public:
     CGameEffect* m_pLinkLeft;
     CGameEffect* m_pLinkRight;
     int m_nNumIntegers;
-    int* m_pIntegers;
-    float m_fFloat[4];
+    int* m_nParamInteger;
+    float m_nParamFloat[4];
     CExoString m_sParamString[6];
     unsigned long m_oidParamObjectID[4];
     BOOL m_bSkipOnLoad;

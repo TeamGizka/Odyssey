@@ -262,16 +262,16 @@ CSWRules::CSWRules()
 {
     m_pSpellArray = 0;
     m_nNumFeats = 0;
-    m_pFeats = 0;
+    m_lstFeats = 0;
     m_pFeatIndices = 0;
     m_pBaseItemArray = 0;
     memset(m_anExperience, 0, sizeof(m_anExperience));
     m_nNumClasses = 0;
-    m_pClasses = 0;
+    m_lstClasses = 0;
     m_nNumRaces = 0;
-    m_pRaces = 0;
+    m_lstRaces = 0;
     m_nNumSkills = 0;
-    m_pSkills = 0;
+    m_lstSkills = 0;
     m_pMasterFeatStrRefs = 0;
     m_pMasterFeatDescriptionStrRefs = 0;
     m_pMasterFeatIcons = 0;
@@ -367,7 +367,7 @@ void CSWRules::LoadClassInfo()
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumClasses = nNumRows;
-    m_pClasses = new CSWClass[m_nNumClasses];
+    m_lstClasses = new CSWClass[m_nNumClasses];
 
     for (int i = 0; i < m_nNumClasses; i++)
     {
@@ -379,83 +379,83 @@ void CSWRules::LoadClassInfo()
         BOOL bFound;
 
         p2DA->GetINTEntry(i, "Name", &nStrRef);
-        m_pClasses[i].SetNameStrRef(nStrRef);
+        m_lstClasses[i].SetNameStrRef(nStrRef);
         p2DA->GetINTEntry(i, "SkillPointBase", &nSkillPointBase);
-        m_pClasses[i].SetSkillPointBase(nSkillPointBase);
+        m_lstClasses[i].SetSkillPointBase(nSkillPointBase);
         p2DA->GetINTEntry(i, "Lower", &nStrRef);
-        m_pClasses[i].SetNameLowerStrRef(nStrRef);
+        m_lstClasses[i].SetNameLowerStrRef(nStrRef);
         p2DA->GetINTEntry(i, "Plural", &nStrRef);
-        m_pClasses[i].SetNamePluralStrRef(nStrRef);
+        m_lstClasses[i].SetNamePluralStrRef(nStrRef);
         p2DA->GetINTEntry(i, "Description", &nStrRef);
-        m_pClasses[i].SetDescriptionStrRef(nStrRef);
+        m_lstClasses[i].SetDescriptionStrRef(nStrRef);
         p2DA->GetCExoStringEntry(i, "Icon", &sValue);
-        m_pClasses[i].SetIcon(sValue);
+        m_lstClasses[i].SetIcon(sValue);
         p2DA->GetINTEntry(i, "HitDie", &nDie);
-        m_pClasses[i].SetHitDie(nDie);
+        m_lstClasses[i].SetHitDie(nDie);
         p2DA->GetINTEntry(i, "ForceDie", &nDie);
-        m_pClasses[i].SetForceDie(nDie);
+        m_lstClasses[i].SetForceDie(nDie);
 
         bFound = p2DA->GetCExoStringEntry(i, "AttackBonusTable", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadAttackBonusTable(sValue);
+            m_lstClasses[i].LoadAttackBonusTable(sValue);
         }
         bFound = p2DA->GetCExoStringEntry(i, "FeatsTable", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadFeatsTable(sValue, this);
+            m_lstClasses[i].LoadFeatsTable(sValue, this);
         }
         bFound = p2DA->GetCExoStringEntry(i, "SavingThrowTable", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadSavingThrowTable(sValue);
+            m_lstClasses[i].LoadSavingThrowTable(sValue);
         }
         bFound = p2DA->GetCExoStringEntry(i, "SkillsTable", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadSkillsTable(sValue);
+            m_lstClasses[i].LoadSkillsTable(sValue);
         }
         bFound = p2DA->GetCExoStringEntry(i, "SpellGainTable", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadSpellGainTable(sValue);
+            m_lstClasses[i].LoadSpellGainTable(sValue);
         }
         bFound = p2DA->GetCExoStringEntry(i, "SpellKnownTable", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadSpellKnownTable(sValue);
+            m_lstClasses[i].LoadSpellKnownTable(sValue);
         }
         bFound = p2DA->GetCExoStringEntry(i, "FeatGain", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadFeatGain(sValue);
+            m_lstClasses[i].LoadFeatGain(sValue);
         }
         bFound = p2DA->GetCExoStringEntry(i, "ArmorClassColumn", &sValue);
         if (bFound)
         {
-            m_pClasses[i].LoadArmorClassTable(sValue);
+            m_lstClasses[i].LoadArmorClassTable(sValue);
         }
-        m_pClasses[i].LoadSpellsTable();
+        m_lstClasses[i].LoadSpellsTable();
 
         bFound = p2DA->GetINTEntry(i, "PlayerClass", &nValue);
         if (bFound)
         {
-            m_pClasses[i].SetPlayerClass(nValue != 0);
+            m_lstClasses[i].SetPlayerClass(nValue != 0);
         }
         bFound = p2DA->GetINTEntry(i, "SpellCaster", &nValue);
         if (bFound)
         {
-            m_pClasses[i].SetSpellCaster(nValue != 0);
+            m_lstClasses[i].SetSpellCaster(nValue != 0);
         }
         bFound = p2DA->GetINTEntry(i, "AlignRestrict", &nValue);
         if (bFound)
         {
-            m_pClasses[i].SetAlignRestrict(nValue);
+            m_lstClasses[i].SetAlignRestrict(nValue);
         }
         bFound = p2DA->GetINTEntry(i, "AlignRstrctType", &nValue);
         if (bFound)
         {
-            m_pClasses[i].SetAlignRestrictType(nValue);
+            m_lstClasses[i].SetAlignRestrictType(nValue);
         }
 
         bFound = p2DA->GetCExoStringEntry(i, "PrimaryAbil", &sValue);
@@ -463,49 +463,49 @@ void CSWRules::LoadClassInfo()
         {
             if (sValue == "STR")
             {
-                m_pClasses[i].SetPrimaryAbility(ABILITY_STRENGTH);
+                m_lstClasses[i].SetPrimaryAbility(ABILITY_STRENGTH);
             }
             else if (sValue == "DEX")
             {
-                m_pClasses[i].SetPrimaryAbility(ABILITY_DEXTERITY);
+                m_lstClasses[i].SetPrimaryAbility(ABILITY_DEXTERITY);
             }
             else if (sValue == "CON")
             {
-                m_pClasses[i].SetPrimaryAbility(ABILITY_CONSTITUTION);
+                m_lstClasses[i].SetPrimaryAbility(ABILITY_CONSTITUTION);
             }
             else if (sValue == "INT")
             {
-                m_pClasses[i].SetPrimaryAbility(ABILITY_INTELLIGENCE);
+                m_lstClasses[i].SetPrimaryAbility(ABILITY_INTELLIGENCE);
             }
             else if (sValue == "WIS")
             {
-                m_pClasses[i].SetPrimaryAbility(ABILITY_WISDOM);
+                m_lstClasses[i].SetPrimaryAbility(ABILITY_WISDOM);
             }
             else if (sValue == "CHA")
             {
-                m_pClasses[i].SetPrimaryAbility(ABILITY_CHARISMA);
+                m_lstClasses[i].SetPrimaryAbility(ABILITY_CHARISMA);
             }
         }
 
         p2DA->GetINTEntry(i, "Str", &nValue);
-        m_pClasses[i].SetStrength(nValue);
+        m_lstClasses[i].SetStrength(nValue);
         p2DA->GetINTEntry(i, "Dex", &nValue);
-        m_pClasses[i].SetDexterity(nValue);
+        m_lstClasses[i].SetDexterity(nValue);
         p2DA->GetINTEntry(i, "Con", &nValue);
-        m_pClasses[i].SetConstitution(nValue);
+        m_lstClasses[i].SetConstitution(nValue);
         p2DA->GetINTEntry(i, "Int", &nValue);
-        m_pClasses[i].SetIntelligence(nValue);
+        m_lstClasses[i].SetIntelligence(nValue);
         p2DA->GetINTEntry(i, "Wis", &nValue);
-        m_pClasses[i].SetWisdom(nValue);
+        m_lstClasses[i].SetWisdom(nValue);
         p2DA->GetINTEntry(i, "Cha", &nValue);
-        m_pClasses[i].SetCharisma(nValue);
+        m_lstClasses[i].SetCharisma(nValue);
 
         CExoString sColumn;
         for (int nLevel = 1; nLevel <= 20; nLevel++)
         {
             sColumn.Format("EffCRLvl%02d", nLevel);
             p2DA->GetINTEntry(i, sColumn.CStr(), &nValue);
-            m_pClasses[i].SetEffectiveCRLevel(nLevel, nValue);
+            m_lstClasses[i].SetEffectiveCRLevel(nLevel, nValue);
         }
     }
 
@@ -519,7 +519,7 @@ void CSWRules::LoadRaceInfo()
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumRaces = nNumRows;
-    m_pRaces = new CSWRace[m_nNumRaces];
+    m_lstRaces = new CSWRace[m_nNumRaces];
 
     for (int i = 0; i < m_nNumRaces; i++)
     {
@@ -529,55 +529,55 @@ void CSWRules::LoadRaceInfo()
         BOOL bFound;
 
         p2DA->GetINTEntry(i, "Name", &nStrRef);
-        m_pRaces[i].SetNameStrRef(nStrRef);
+        m_lstRaces[i].SetNameStrRef(nStrRef);
         p2DA->GetINTEntry(i, "ConverName", &nStrRef);
-        m_pRaces[i].SetConverNameStrRef(nStrRef);
+        m_lstRaces[i].SetConverNameStrRef(nStrRef);
         p2DA->GetINTEntry(i, "ConverNameLower", &nStrRef);
-        m_pRaces[i].SetConverNameLowerStrRef(nStrRef);
+        m_lstRaces[i].SetConverNameLowerStrRef(nStrRef);
         p2DA->GetINTEntry(i, "NamePlural", &nStrRef);
-        m_pRaces[i].SetNamePluralStrRef(nStrRef);
+        m_lstRaces[i].SetNamePluralStrRef(nStrRef);
         p2DA->GetINTEntry(i, "Description", &nStrRef);
-        m_pRaces[i].SetDescriptionStrRef(nStrRef);
+        m_lstRaces[i].SetDescriptionStrRef(nStrRef);
         bFound = p2DA->GetINTEntry(i, "Biography", &nStrRef);
         if (bFound)
         {
-            m_pRaces[i].SetBiographyStrRef(nStrRef);
+            m_lstRaces[i].SetBiographyStrRef(nStrRef);
         }
 
         bFound = p2DA->GetINTEntry(i, "Favored", &nValue);
         if (bFound)
         {
-            m_pRaces[i].SetFavoredClass(nValue);
+            m_lstRaces[i].SetFavoredClass(nValue);
         }
         bFound = p2DA->GetINTEntry(i, "PlayerRace", &nValue);
         if (bFound)
         {
-            m_pRaces[i].SetPlayerRace(nValue != 0);
+            m_lstRaces[i].SetPlayerRace(nValue != 0);
         }
 
         p2DA->GetINTEntry(i, "STRAdjust", &nValue);
-        m_pRaces[i].SetStrengthAdjust(nValue);
+        m_lstRaces[i].SetStrengthAdjust(nValue);
         p2DA->GetINTEntry(i, "DEXAdjust", &nValue);
-        m_pRaces[i].SetDexterityAdjust(nValue);
+        m_lstRaces[i].SetDexterityAdjust(nValue);
         p2DA->GetINTEntry(i, "INTAdjust", &nValue);
-        m_pRaces[i].SetIntelligenceAdjust(nValue);
+        m_lstRaces[i].SetIntelligenceAdjust(nValue);
         p2DA->GetINTEntry(i, "CHAAdjust", &nValue);
-        m_pRaces[i].SetCharismaAdjust(nValue);
+        m_lstRaces[i].SetCharismaAdjust(nValue);
         p2DA->GetINTEntry(i, "WISAdjust", &nValue);
-        m_pRaces[i].SetWisdomAdjust(nValue);
+        m_lstRaces[i].SetWisdomAdjust(nValue);
         p2DA->GetINTEntry(i, "CONAdjust", &nValue);
-        m_pRaces[i].SetConstitutionAdjust(nValue);
+        m_lstRaces[i].SetConstitutionAdjust(nValue);
         p2DA->GetINTEntry(i, "Endurance", &nValue);
-        m_pRaces[i].SetEnduranceAdjust(nValue);
+        m_lstRaces[i].SetEnduranceAdjust(nValue);
         p2DA->GetINTEntry(i, "Age", &nValue);
-        m_pRaces[i].SetAge(nValue);
+        m_lstRaces[i].SetAge(nValue);
         p2DA->GetINTEntry(i, "Appearance", &nValue);
-        m_pRaces[i].SetAppearance(nValue);
+        m_lstRaces[i].SetAppearance(nValue);
 
         bFound = p2DA->GetCExoStringEntry(i, "FeatsTable", &sFeatsTable);
         if (bFound)
         {
-            m_pRaces[i].LoadFeatsTable(sFeatsTable);
+            m_lstRaces[i].LoadFeatsTable(sFeatsTable);
         }
     }
 
@@ -602,30 +602,30 @@ CSWRules::~CSWRules()
         delete m_pSpellArray;
         m_pSpellArray = 0;
     }
-    if (m_pFeats != 0)
+    if (m_lstFeats != 0)
     {
-        delete[] m_pFeats;
-        m_pFeats = 0;
+        delete[] m_lstFeats;
+        m_lstFeats = 0;
     }
     if (m_pFeatIndices != 0)
     {
         delete[] m_pFeatIndices;
         m_pFeatIndices = 0;
     }
-    if (m_pClasses != 0)
+    if (m_lstClasses != 0)
     {
-        delete[] m_pClasses;
-        m_pClasses = 0;
+        delete[] m_lstClasses;
+        m_lstClasses = 0;
     }
-    if (m_pRaces != 0)
+    if (m_lstRaces != 0)
     {
-        delete[] m_pRaces;
-        m_pRaces = 0;
+        delete[] m_lstRaces;
+        m_lstRaces = 0;
     }
-    if (m_pSkills != 0)
+    if (m_lstSkills != 0)
     {
-        delete[] m_pSkills;
-        m_pSkills = 0;
+        delete[] m_lstSkills;
+        m_lstSkills = 0;
     }
     if (m_pMasterFeatStrRefs != 0)
     {
@@ -651,7 +651,7 @@ void CSWRules::LoadSkillInfo()
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumSkills = nNumRows;
-    m_pSkills = new CSWSkill[m_nNumSkills];
+    m_lstSkills = new CSWSkill[m_nNumSkills];
 
     for (int i = 0; i < m_nNumSkills; i++)
     {
@@ -659,53 +659,53 @@ void CSWRules::LoadSkillInfo()
         int nValue;
 
         p2DA->GetINTEntry(i, "Name", &nValue);
-        m_pSkills[i].SetNameStrRef(nValue);
+        m_lstSkills[i].SetNameStrRef(nValue);
         p2DA->GetINTEntry(i, "Description", &nValue);
-        m_pSkills[i].SetDescriptionStrRef(nValue);
+        m_lstSkills[i].SetDescriptionStrRef(nValue);
         p2DA->GetCExoStringEntry(i, "Icon", &sValue);
-        m_pSkills[i].SetIcon(sValue);
+        m_lstSkills[i].SetIcon(sValue);
         p2DA->GetINTEntry(i, "Untrained", &nValue);
-        m_pSkills[i].SetUntrained(nValue);
+        m_lstSkills[i].SetUntrained(nValue);
         p2DA->GetCExoStringEntry(i, "KeyAbility", &sValue);
-        m_pSkills[i].SetKeyAbility(ABILITY_STRENGTH);
+        m_lstSkills[i].SetKeyAbility(ABILITY_STRENGTH);
         if (sValue == "STR")
         {
-            m_pSkills[i].SetKeyAbility(ABILITY_STRENGTH);
+            m_lstSkills[i].SetKeyAbility(ABILITY_STRENGTH);
         }
         else if (sValue == "DEX")
         {
-            m_pSkills[i].SetKeyAbility(ABILITY_DEXTERITY);
+            m_lstSkills[i].SetKeyAbility(ABILITY_DEXTERITY);
         }
         else if (sValue == "CON")
         {
-            m_pSkills[i].SetKeyAbility(ABILITY_CONSTITUTION);
+            m_lstSkills[i].SetKeyAbility(ABILITY_CONSTITUTION);
         }
         else if (sValue == "INT")
         {
-            m_pSkills[i].SetKeyAbility(ABILITY_INTELLIGENCE);
+            m_lstSkills[i].SetKeyAbility(ABILITY_INTELLIGENCE);
         }
         else if (sValue == "WIS")
         {
-            m_pSkills[i].SetKeyAbility(ABILITY_WISDOM);
+            m_lstSkills[i].SetKeyAbility(ABILITY_WISDOM);
         }
         else if (sValue == "CHA")
         {
-            m_pSkills[i].SetKeyAbility(ABILITY_CHARISMA);
+            m_lstSkills[i].SetKeyAbility(ABILITY_CHARISMA);
         }
         p2DA->GetINTEntry(i, "ArmorCheckPenalty", &nValue);
-        m_pSkills[i].SetArmorCheckPenalty(nValue);
+        m_lstSkills[i].SetArmorCheckPenalty(nValue);
         p2DA->GetINTEntry(i, "AllClassesCanUse", &nValue);
-        m_pSkills[i].SetAllClassesCanUse(nValue);
+        m_lstSkills[i].SetAllClassesCanUse(nValue);
         p2DA->GetINTEntry(i, "Category", &nValue);
-        m_pSkills[i].SetCategory(nValue);
+        m_lstSkills[i].SetCategory(nValue);
         p2DA->GetINTEntry(i, "MaxCR", &nValue);
-        m_pSkills[i].SetMaxCR(nValue);
+        m_lstSkills[i].SetMaxCR(nValue);
         p2DA->GetINTEntry(i, "HostileSkill", &nValue);
-        m_pSkills[i].SetHostileSkill(nValue);
+        m_lstSkills[i].SetHostileSkill(nValue);
         p2DA->GetINTEntry(i, "NPCCanUse", &nValue);
-        m_pSkills[i].SetNPCCanUse(nValue);
+        m_lstSkills[i].SetNPCCanUse(nValue);
         p2DA->GetINTEntry(i, "DroidCanUse", &nValue);
-        m_pSkills[i].SetDroidCanUse(nValue);
+        m_lstSkills[i].SetDroidCanUse(nValue);
     }
 
     delete p2DA;
@@ -756,7 +756,7 @@ CSWFeat* CSWRules::GetFeat(unsigned short nFeat)
 {
     if (nFeat < m_nNumFeats)
     {
-        CSWFeat* pFeat = &m_pFeats[nFeat];
+        CSWFeat* pFeat = &m_lstFeats[nFeat];
         if (pFeat->m_bAvailable)
         {
             return pFeat;
@@ -821,7 +821,7 @@ void CSWRules::LoadFeatInfo()
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumFeats = nNumRows;
-    m_pFeats = new CSWFeat[m_nNumFeats];
+    m_lstFeats = new CSWFeat[m_nNumFeats];
     m_pFeatIndices = new unsigned short[m_nNumFeats];
     m_nNumFeatEntries = 0;
 
@@ -842,40 +842,40 @@ void CSWRules::LoadFeatInfo()
             m_pFeatIndices[m_nNumFeatEntries] = i;
             m_nNumFeatEntries++;
 
-            m_pFeats[i].SetNameStrRef(nStrRef);
+            m_lstFeats[i].SetNameStrRef(nStrRef);
             p2DA->GetINTEntry(i, "Description", &nStrRef);
-            m_pFeats[i].SetDescriptionStrRef(nStrRef);
+            m_lstFeats[i].SetDescriptionStrRef(nStrRef);
 
             if (p2DA->GetCExoStringEntry(i, "Icon", &sIcon))
             {
                 CResRef cIcon((char*)sIcon.CStr());
-                m_pFeats[i].SetIcon(cIcon);
+                m_lstFeats[i].SetIcon(cIcon);
             }
 
             p2DA->GetINTEntry(i, "Category", &nValue);
-            m_pFeats[i].SetCategory(nValue);
+            m_lstFeats[i].SetCategory(nValue);
             p2DA->GetINTEntry(i, "MaxCR", &nValue);
-            m_pFeats[i].SetMaxCR(nValue);
+            m_lstFeats[i].SetMaxCR(nValue);
             p2DA->GetINTEntry(i, "MinAttackBonus", &nValue);
-            m_pFeats[i].SetMinAttackBonus(nValue);
+            m_lstFeats[i].SetMinAttackBonus(nValue);
             p2DA->GetINTEntry(i, "MinCharLevel", &nValue);
-            m_pFeats[i].SetMinCharLevel(nValue);
+            m_lstFeats[i].SetMinCharLevel(nValue);
             p2DA->GetINTEntry(i, "MinSTR", &nValue);
-            m_pFeats[i].SetMinStrength(nValue);
+            m_lstFeats[i].SetMinStrength(nValue);
             p2DA->GetINTEntry(i, "MinDEX", &nValue);
-            m_pFeats[i].SetMinDexterity(nValue);
+            m_lstFeats[i].SetMinDexterity(nValue);
             p2DA->GetINTEntry(i, "MinINT", &nValue);
-            m_pFeats[i].SetMinIntelligence(nValue);
+            m_lstFeats[i].SetMinIntelligence(nValue);
             p2DA->GetINTEntry(i, "MinWIS", &nValue);
-            m_pFeats[i].SetMinWisdom(nValue);
+            m_lstFeats[i].SetMinWisdom(nValue);
 
             if (p2DA->GetINTEntry(i, "PrereqFeat1", &nValue))
             {
-                m_pFeats[i].SetPrereqFeat1(nValue);
+                m_lstFeats[i].SetPrereqFeat1(nValue);
             }
             if (p2DA->GetINTEntry(i, "PrereqFeat2", &nValue))
             {
-                m_pFeats[i].SetPrereqFeat2(nValue);
+                m_lstFeats[i].SetPrereqFeat2(nValue);
             }
 
             CExoString sOrReqFeat;
@@ -885,54 +885,54 @@ void CSWRules::LoadFeatInfo()
                 sOrReqFeat = sOrReqFeat + nOrReq;
                 if (p2DA->GetINTEntry(i, sOrReqFeat, &nValue))
                 {
-                    m_pFeats[i].SetOrPrereqFeat(nOrReq, nValue);
+                    m_lstFeats[i].SetOrPrereqFeat(nOrReq, nValue);
                 }
             }
 
             if (p2DA->GetINTEntry(i, "REQSKILL", &nValue))
             {
-                m_pFeats[i].SetRequiredSkill(nValue);
+                m_lstFeats[i].SetRequiredSkill(nValue);
             }
             if (p2DA->GetINTEntry(i, "SUCCESSOR", &nValue))
             {
-                m_pFeats[i].SetSuccessor(nValue);
+                m_lstFeats[i].SetSuccessor(nValue);
             }
 
             p2DA->GetINTEntry(i, "GainMultiple", &nValue);
-            m_pFeats[i].SetGainMultiple(nValue == 1);
+            m_lstFeats[i].SetGainMultiple(nValue == 1);
 
             p2DA->GetINTEntry(i, "MinSpellLvl", &nValue);
-            m_pFeats[i].SetMinSpellLevel(0);
+            m_lstFeats[i].SetMinSpellLevel(0);
             p2DA->GetINTEntry(i, "AllClassesCanUse", &nValue);
-            m_pFeats[i].SetAllClassesCanUse(nValue);
+            m_lstFeats[i].SetAllClassesCanUse(nValue);
 
             if (p2DA->GetINTEntry(i, "SpellId", &nValue))
             {
-                m_pFeats[i].SetSpellId(nValue);
+                m_lstFeats[i].SetSpellId(nValue);
             }
             if (p2DA->GetINTEntry(i, "UsesPerDay", &nValue))
             {
-                m_pFeats[i].SetUsesPerDay(nValue);
+                m_lstFeats[i].SetUsesPerDay(nValue);
             }
             if (p2DA->GetINTEntry(i, "MASTERFEAT", &nValue))
             {
-                m_pFeats[i].SetMasterFeat(nValue);
+                m_lstFeats[i].SetMasterFeat(nValue);
             }
             else
             {
-                m_pFeats[i].SetMasterFeat(CSWFeat::MASTER_FEAT_NONE);
+                m_lstFeats[i].SetMasterFeat(CSWFeat::MASTER_FEAT_NONE);
             }
             if (p2DA->GetINTEntry(i, "TargetSelf", &nValue))
             {
-                m_pFeats[i].SetTargetSelf(nValue);
+                m_lstFeats[i].SetTargetSelf(nValue);
             }
 
             p2DA->GetINTEntry(i, "HostileFeat", &nValue);
-            m_pFeats[i].SetHostileFeat(nValue);
+            m_lstFeats[i].SetHostileFeat(nValue);
         }
         else
         {
-            m_pFeats[i].SetAvailable(0);
+            m_lstFeats[i].SetAvailable(0);
         }
     }
 
@@ -1077,9 +1077,9 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
         pGFF->ReadFieldBYTE(&cCombatStruct, "OffHandCritMult", bSuccess,
                             GetOffHandCriticalMultiplier());
     m_oidLeftEquipped = pGFF->ReadFieldDWORD(&cCombatStruct, "LeftEquip",
-                                             bSuccess, GetLeftEquipment());
+                                             bSuccess, GetLeftEquipped());
     m_oidRightEquipped = pGFF->ReadFieldDWORD(&cCombatStruct, "RightEquip",
-                                              bSuccess, GetRightEquipment());
+                                              bSuccess, GetRightEquipped());
     m_sLeftString =
         pGFF->ReadFieldCExoString(&cCombatStruct, "LeftString", bSuccess, "");
     m_sRightString =

@@ -46,7 +46,7 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
 
     if (m_nDataLayoutFieldWasted > 0)
     {
-        unsigned long nNewSize = m_pHeader->m_nFieldIndicesCount -
+        unsigned long nNewSize = m_pHeader->m_nDataLayoutFieldCount -
                                  m_nDataLayoutFieldWasted;
         if (nNewSize != 0)
         {
@@ -57,8 +57,8 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
                 if (m_pStruct[i].m_nFieldCount > 1)
                 {
                     unsigned long nOffset = m_pStruct[i].m_nDataOrDataOffset;
-                    if (nOffset < m_pHeader->m_nFieldIndicesCount &&
-                        m_pHeader->m_nFieldIndicesCount - nOffset >=
+                    if (nOffset < m_pHeader->m_nDataLayoutFieldCount &&
+                        m_pHeader->m_nDataLayoutFieldCount - nOffset >=
                             4 * m_pStruct[i].m_nFieldCount)
                     {
                         memcpy(pNew + nNewOffset, m_pDataLayoutField + nOffset,
@@ -75,18 +75,18 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
             }
             delete m_pDataLayoutField;
             m_pDataLayoutField = pNew;
-            m_pHeader->m_nFieldIndicesCount = nNewOffset;
+            m_pHeader->m_nDataLayoutFieldCount = nNewOffset;
         }
         else
         {
-            m_pHeader->m_nFieldIndicesCount = 0;
+            m_pHeader->m_nDataLayoutFieldCount = 0;
         }
         m_nDataLayoutFieldWasted = 0;
     }
 
     if (m_nDataLayoutListWasted > 0)
     {
-        unsigned long nNewSize = m_pHeader->m_nListIndicesCount -
+        unsigned long nNewSize = m_pHeader->m_nDataLayoutListCount -
                                  m_nDataLayoutListWasted;
         if (nNewSize != 0)
         {
@@ -97,12 +97,12 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
                 if (m_pField[i].m_nType == GFF_FIELD_TYPE_LIST)
                 {
                     unsigned long nOffset = m_pField[i].m_nDataOrDataOffset;
-                    if (nOffset < m_pHeader->m_nListIndicesCount &&
-                        m_pHeader->m_nListIndicesCount - nOffset >= 4)
+                    if (nOffset < m_pHeader->m_nDataLayoutListCount &&
+                        m_pHeader->m_nDataLayoutListCount - nOffset >= 4)
                     {
                         unsigned long nListSize =
                             4 * *(unsigned long*)(m_pDataLayoutList + nOffset);
-                        if (m_pHeader->m_nListIndicesCount - nOffset >=
+                        if (m_pHeader->m_nDataLayoutListCount - nOffset >=
                             nListSize + 4)
                         {
                             memcpy(pNew + nNewOffset, m_pDataLayoutList + nOffset,
@@ -117,11 +117,11 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
             }
             delete m_pDataLayoutList;
             m_pDataLayoutList = pNew;
-            m_pHeader->m_nListIndicesCount = nNewOffset;
+            m_pHeader->m_nDataLayoutListCount = nNewOffset;
         }
         else
         {
-            m_pHeader->m_nListIndicesCount = 0;
+            m_pHeader->m_nDataLayoutListCount = 0;
         }
         m_nDataLayoutListWasted = 0;
     }
@@ -151,17 +151,17 @@ CResGFF::CResGFF()
     m_nStructAllocInc = STRUCT_STARTSIZE;
     m_nFieldAllocInc = FIELD_STARTSIZE;
     m_nLabelAllocInc = LABEL_STARTSIZE;
-    m_nFieldDataAllocInc = DATAFIELD_STARTSIZE;
-    m_nFieldIndicesAllocInc = DATALAYOUTFIELD_STARTSIZE;
-    m_nListIndicesAllocInc = DATALAYOUTLIST_STARTSIZE;
+    m_nDataFieldAllocInc = DATAFIELD_STARTSIZE;
+    m_nDataLayoutFieldAllocInc = DATALAYOUTFIELD_STARTSIZE;
+    m_nDataLayoutListAllocInc = DATALAYOUTLIST_STARTSIZE;
     memset(m_szFileType, 0, 4);
 }
 // PC 0x00410630  Xbox 0x00146000
 CResGFF::CResGFF(unsigned short nResType, char* szFileType,
                  const CResRef& cResRef)
 {
-    m_nFieldIndicesAllocInc = DATALAYOUTFIELD_STARTSIZE;
-    m_nListIndicesAllocInc = DATALAYOUTLIST_STARTSIZE;
+    m_nDataLayoutFieldAllocInc = DATALAYOUTFIELD_STARTSIZE;
+    m_nDataLayoutListAllocInc = DATALAYOUTLIST_STARTSIZE;
     m_pHeader = NULL;
     m_pStruct = NULL;
     m_nStructAllocated = 0;
@@ -180,7 +180,7 @@ CResGFF::CResGFF(unsigned short nResType, char* szFileType,
     m_nStructAllocInc = STRUCT_STARTSIZE;
     m_nFieldAllocInc = FIELD_STARTSIZE;
     m_nLabelAllocInc = LABEL_STARTSIZE;
-    m_nFieldDataAllocInc = DATAFIELD_STARTSIZE;
+    m_nDataFieldAllocInc = DATAFIELD_STARTSIZE;
     m_cFlags = 0;
     m_bLoaded = FALSE;
     m_bResourceLoaded = FALSE;
@@ -235,7 +235,7 @@ BOOL CResGFF::OnResourceServiced()
         m_pHeader = NULL;
         return FALSE;
     }
-    if (m_pHeader->m_nVersion != ((unsigned char)VERSION[0] |
+    if (m_pHeader->m_nFileVersion != ((unsigned char)VERSION[0] |
              ((unsigned char)VERSION[1] << 8) |
              ((unsigned char)VERSION[2] << 16) |
              ((unsigned char)VERSION[3] << 24)))
@@ -256,17 +256,17 @@ BOOL CResGFF::OnResourceServiced()
     {
         m_pLabel = (CResGFFLabel*)(pData + m_pHeader->m_nLabelOffset);
     }
-    if (m_pHeader->m_nFieldDataCount != 0)
+    if (m_pHeader->m_nDataFieldCount != 0)
     {
-        m_pDataField = pData + m_pHeader->m_nFieldDataOffset;
+        m_pDataField = pData + m_pHeader->m_nDataFieldOffset;
     }
-    if (m_pHeader->m_nFieldIndicesCount != 0)
+    if (m_pHeader->m_nDataLayoutFieldCount != 0)
     {
-        m_pDataLayoutField = pData + m_pHeader->m_nFieldIndicesOffset;
+        m_pDataLayoutField = pData + m_pHeader->m_nDataLayoutFieldOffset;
     }
-    if (m_pHeader->m_nListIndicesCount != 0)
+    if (m_pHeader->m_nDataLayoutListCount != 0)
     {
-        m_pDataLayoutList = pData + m_pHeader->m_nListIndicesOffset;
+        m_pDataLayoutList = pData + m_pHeader->m_nDataLayoutListOffset;
     }
 
     m_bResourceLoaded = TRUE;
@@ -336,7 +336,7 @@ inline CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned long nIn
                         pStruct->m_nDataOrDataOffset + 4 * nIndex;
                     unsigned char* pIndices = m_pDataLayoutField;
                     if (pIndices != NULL &&
-                        nOffset + 4 <= m_pHeader->m_nFieldIndicesCount)
+                        nOffset + 4 <= m_pHeader->m_nDataLayoutFieldCount)
                     {
                         unsigned long* pEntry =
                             (unsigned long*)(pIndices + nOffset);
@@ -390,7 +390,7 @@ CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned long nIndex)
                 {
                     if (m_pDataLayoutField != NULL &&
                         pStruct->m_nDataOrDataOffset + 4 * nIndex + 4 <=
-                            m_pHeader->m_nFieldIndicesCount)
+                            m_pHeader->m_nDataLayoutFieldCount)
                     {
                         unsigned long* pEntry =
                             (unsigned long*)(m_pDataLayoutField + 4 * nIndex +
@@ -417,7 +417,7 @@ unsigned char* CResGFF::GetDataField(CResGFFField* pField,
     }
 
     unsigned long nOffset = pField->m_nDataOrDataOffset;
-    unsigned long nCount = m_pHeader->m_nFieldDataCount;
+    unsigned long nCount = m_pHeader->m_nDataFieldCount;
     if (nOffset < nCount)
     {
         nSize = nCount - nOffset;
@@ -439,7 +439,7 @@ unsigned char* CResGFF::GetDataLayoutList(CResGFFField* pField,
     }
 
     unsigned long nOffset = pField->m_nDataOrDataOffset;
-    unsigned long nCount = m_pHeader->m_nListIndicesCount;
+    unsigned long nCount = m_pHeader->m_nDataLayoutListCount;
     if (nOffset < nCount)
     {
         nSize = nCount - nOffset;
@@ -454,44 +454,44 @@ int CResGFF::InitializeForWriting()
     pHeader->m_nStructOffset = 0;
     pHeader->m_nFieldOffset = 0;
     pHeader->m_nLabelOffset = 0;
-    pHeader->m_nFieldDataOffset = 0;
-    pHeader->m_nFieldIndicesOffset = 0;
-    pHeader->m_nListIndicesOffset = 0;
+    pHeader->m_nDataFieldOffset = 0;
+    pHeader->m_nDataLayoutFieldOffset = 0;
+    pHeader->m_nDataLayoutListOffset = 0;
 
     if (m_pHeader != NULL)
     {
         pHeader->m_nFileType = m_pHeader->m_nFileType;
-        pHeader->m_nVersion = m_pHeader->m_nVersion;
+        pHeader->m_nFileVersion = m_pHeader->m_nFileVersion;
         pHeader->m_nStructCount = m_pHeader->m_nStructCount;
         m_nStructAllocated = m_nStructAllocInc + m_pHeader->m_nStructCount;
         pHeader->m_nFieldCount = m_pHeader->m_nFieldCount;
         m_nFieldAllocated = m_nFieldAllocInc + m_pHeader->m_nFieldCount;
         pHeader->m_nLabelCount = m_pHeader->m_nLabelCount;
         m_nLabelAllocated = m_nLabelAllocInc + m_pHeader->m_nLabelCount;
-        pHeader->m_nFieldDataCount = m_pHeader->m_nFieldDataCount;
-        m_nDataFieldAllocated = m_nFieldDataAllocInc + m_pHeader->m_nFieldDataCount;
-        pHeader->m_nFieldIndicesCount = m_pHeader->m_nFieldIndicesCount;
+        pHeader->m_nDataFieldCount = m_pHeader->m_nDataFieldCount;
+        m_nDataFieldAllocated = m_nDataFieldAllocInc + m_pHeader->m_nDataFieldCount;
+        pHeader->m_nDataLayoutFieldCount = m_pHeader->m_nDataLayoutFieldCount;
         m_nDataLayoutFieldAllocated =
-            m_nFieldIndicesAllocInc + m_pHeader->m_nFieldIndicesCount;
-        pHeader->m_nListIndicesCount = m_pHeader->m_nListIndicesCount;
+            m_nDataLayoutFieldAllocInc + m_pHeader->m_nDataLayoutFieldCount;
+        pHeader->m_nDataLayoutListCount = m_pHeader->m_nDataLayoutListCount;
         m_nDataLayoutListAllocated =
-            m_nListIndicesAllocInc + m_pHeader->m_nListIndicesCount;
+            m_nDataLayoutListAllocInc + m_pHeader->m_nDataLayoutListCount;
     }
     else
     {
         pHeader->m_nFileType = 0;
-        pHeader->m_nVersion = 0;
+        pHeader->m_nFileVersion = 0;
         pHeader->m_nStructCount = 0;
         m_nStructAllocated = STRUCT_STARTSIZE;
         pHeader->m_nFieldCount = 0;
         m_nFieldAllocated = FIELD_STARTSIZE;
         pHeader->m_nLabelCount = 0;
         m_nLabelAllocated = LABEL_STARTSIZE;
-        pHeader->m_nFieldDataCount = 0;
+        pHeader->m_nDataFieldCount = 0;
         m_nDataFieldAllocated = DATAFIELD_STARTSIZE;
-        pHeader->m_nFieldIndicesCount = 0;
+        pHeader->m_nDataLayoutFieldCount = 0;
         m_nDataLayoutFieldAllocated = DATALAYOUTFIELD_STARTSIZE;
-        pHeader->m_nListIndicesCount = 0;
+        pHeader->m_nDataLayoutListCount = 0;
         m_nDataLayoutListAllocated = DATALAYOUTLIST_STARTSIZE;
     }
 
@@ -516,19 +516,19 @@ int CResGFF::InitializeForWriting()
     unsigned char* pFieldData = new unsigned char[m_nDataFieldAllocated];
     if (m_pDataField != NULL)
     {
-        memcpy(pFieldData, m_pDataField, m_pHeader->m_nFieldDataCount);
+        memcpy(pFieldData, m_pDataField, m_pHeader->m_nDataFieldCount);
     }
 
     unsigned char* pFieldIndices = new unsigned char[m_nDataLayoutFieldAllocated];
     if (m_pDataLayoutField != NULL)
     {
-        memcpy(pFieldIndices, m_pDataLayoutField, m_pHeader->m_nFieldIndicesCount);
+        memcpy(pFieldIndices, m_pDataLayoutField, m_pHeader->m_nDataLayoutFieldCount);
     }
 
     unsigned char* pListIndices = new unsigned char[m_nDataLayoutListAllocated];
     if (m_pDataLayoutList != NULL)
     {
-        memcpy(pListIndices, m_pDataLayoutList, m_pHeader->m_nListIndicesCount);
+        memcpy(pListIndices, m_pDataLayoutList, m_pHeader->m_nDataLayoutListCount);
     }
 
     if (m_bResourceLoaded)
@@ -626,7 +626,7 @@ unsigned char* CResGFF::AddDataField(unsigned long nOldOffset,
 {
     if (m_pHeader != NULL && m_pDataField != NULL)
     {
-        unsigned long nOffset = m_pHeader->m_nFieldDataCount;
+        unsigned long nOffset = m_pHeader->m_nDataFieldCount;
         if (nOffset == nOldOffset + nOldSize)
         {
             nOffset = nOldOffset;
@@ -635,10 +635,10 @@ unsigned char* CResGFF::AddDataField(unsigned long nOldOffset,
         unsigned long nEnd = nSize + nOffset;
         if (nEnd >= m_nDataFieldAllocated)
         {
-            m_nDataFieldAllocated = m_nFieldDataAllocInc + nOffset + nSize;
-            m_nFieldDataAllocInc = 2 * m_nFieldDataAllocInc;
+            m_nDataFieldAllocated = m_nDataFieldAllocInc + nOffset + nSize;
+            m_nDataFieldAllocInc = 2 * m_nDataFieldAllocInc;
             unsigned char* pNew = new unsigned char[m_nDataFieldAllocated];
-            memcpy(pNew, m_pDataField, m_pHeader->m_nFieldDataCount);
+            memcpy(pNew, m_pDataField, m_pHeader->m_nDataFieldCount);
             delete m_pDataField;
             m_pDataField = pNew;
         }
@@ -648,7 +648,7 @@ unsigned char* CResGFF::AddDataField(unsigned long nOldOffset,
             memcpy(m_pDataField + nOffset, m_pDataField + nOldOffset,
                    nOldSize);
         }
-        m_pHeader->m_nFieldDataCount = nEnd;
+        m_pHeader->m_nDataFieldCount = nEnd;
         return m_pDataField + nOffset;
     }
     return NULL;
@@ -660,7 +660,7 @@ unsigned char* CResGFF::AddDataLayoutField(unsigned long nOldOffset,
 {
     if (m_pHeader != NULL && m_pDataLayoutField != NULL)
     {
-        unsigned long nOffset = m_pHeader->m_nFieldIndicesCount;
+        unsigned long nOffset = m_pHeader->m_nDataLayoutFieldCount;
         if (nOffset == nOldOffset + nOldSize)
         {
             nOffset = nOldOffset;
@@ -669,10 +669,10 @@ unsigned char* CResGFF::AddDataLayoutField(unsigned long nOldOffset,
         unsigned long nEnd = nSize + nOffset;
         if (nEnd >= m_nDataLayoutFieldAllocated)
         {
-            m_nDataLayoutFieldAllocated = m_nFieldIndicesAllocInc + nOffset + nSize;
-            m_nFieldIndicesAllocInc = 2 * m_nFieldIndicesAllocInc;
+            m_nDataLayoutFieldAllocated = m_nDataLayoutFieldAllocInc + nOffset + nSize;
+            m_nDataLayoutFieldAllocInc = 2 * m_nDataLayoutFieldAllocInc;
             unsigned char* pNew = new unsigned char[m_nDataLayoutFieldAllocated];
-            memcpy(pNew, m_pDataLayoutField, m_pHeader->m_nFieldIndicesCount);
+            memcpy(pNew, m_pDataLayoutField, m_pHeader->m_nDataLayoutFieldCount);
             delete m_pDataLayoutField;
             m_pDataLayoutField = pNew;
         }
@@ -683,7 +683,7 @@ unsigned char* CResGFF::AddDataLayoutField(unsigned long nOldOffset,
                    nOldSize);
             m_nDataLayoutFieldWasted += nOldSize;
         }
-        m_pHeader->m_nFieldIndicesCount = nEnd;
+        m_pHeader->m_nDataLayoutFieldCount = nEnd;
         return m_pDataLayoutField + nOffset;
     }
     return NULL;
@@ -695,7 +695,7 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
 {
     if (m_pHeader != NULL && m_pDataLayoutList != NULL)
     {
-        unsigned long nOffset = m_pHeader->m_nListIndicesCount;
+        unsigned long nOffset = m_pHeader->m_nDataLayoutListCount;
         if (nOffset == nOldOffset + nOldSize)
         {
             nOffset = nOldOffset;
@@ -704,10 +704,10 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
         unsigned long nEnd = nSize + nOffset;
         if (nEnd >= m_nDataLayoutListAllocated)
         {
-            m_nDataLayoutListAllocated = m_nListIndicesAllocInc + nOffset + nSize;
-            m_nListIndicesAllocInc = 2 * m_nListIndicesAllocInc;
+            m_nDataLayoutListAllocated = m_nDataLayoutListAllocInc + nOffset + nSize;
+            m_nDataLayoutListAllocInc = 2 * m_nDataLayoutListAllocInc;
             unsigned char* pNew = new unsigned char[m_nDataLayoutListAllocated];
-            memcpy(pNew, m_pDataLayoutList, m_pHeader->m_nListIndicesCount);
+            memcpy(pNew, m_pDataLayoutList, m_pHeader->m_nDataLayoutListCount);
             delete m_pDataLayoutList;
             m_pDataLayoutList = pNew;
         }
@@ -718,7 +718,7 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned long nOldOffset,
                    nOldSize);
             m_nDataLayoutListWasted += nOldSize;
         }
-        m_pHeader->m_nListIndicesCount = nEnd;
+        m_pHeader->m_nDataLayoutListCount = nEnd;
         return m_pDataLayoutList + nOffset;
     }
     return NULL;
@@ -749,7 +749,7 @@ BOOL CResGFF::GetFileData(char* szFileName)
     fclose(pFile);
 
     m_pHeader = (CResGFFHeader*)pData;
-    if (m_pHeader->m_nVersion != ((unsigned char)VERSION[0] |
+    if (m_pHeader->m_nFileVersion != ((unsigned char)VERSION[0] |
              ((unsigned char)VERSION[1] << 8) |
              ((unsigned char)VERSION[2] << 16) |
              ((unsigned char)VERSION[3] << 24)))
@@ -771,17 +771,17 @@ BOOL CResGFF::GetFileData(char* szFileName)
     {
         m_pLabel = (CResGFFLabel*)(pData + m_pHeader->m_nLabelOffset);
     }
-    if (m_pHeader->m_nFieldDataCount != 0)
+    if (m_pHeader->m_nDataFieldCount != 0)
     {
-        m_pDataField = pData + m_pHeader->m_nFieldDataOffset;
+        m_pDataField = pData + m_pHeader->m_nDataFieldOffset;
     }
-    if (m_pHeader->m_nFieldIndicesCount != 0)
+    if (m_pHeader->m_nDataLayoutFieldCount != 0)
     {
-        m_pDataLayoutField = pData + m_pHeader->m_nFieldIndicesOffset;
+        m_pDataLayoutField = pData + m_pHeader->m_nDataLayoutFieldOffset;
     }
-    if (m_pHeader->m_nListIndicesCount != 0)
+    if (m_pHeader->m_nDataLayoutListCount != 0)
     {
-        m_pDataLayoutList = pData + m_pHeader->m_nListIndicesOffset;
+        m_pDataLayoutList = pData + m_pHeader->m_nDataLayoutListOffset;
     }
 
     m_bResourceLoaded = TRUE;
@@ -837,7 +837,7 @@ BOOL CResGFF::CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType,
             (unsigned char)sFileType[0] | ((unsigned char)sFileType[1] << 8) |
             ((unsigned char)sFileType[2] << 16) |
             ((unsigned char)sFileType[3] << 24);
-        m_pHeader->m_nVersion = (unsigned char)sGFFVersion[0] |
+        m_pHeader->m_nFileVersion = (unsigned char)sGFFVersion[0] |
                                 ((unsigned char)sGFFVersion[1] << 8) |
                                 ((unsigned char)sGFFVersion[2] << 16) |
                                 ((unsigned char)sGFFVersion[3] << 24);
@@ -865,12 +865,12 @@ BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
     nSize = 12 * m_pHeader->m_nFieldCount + nSize;
     m_pHeader->m_nLabelOffset = nSize;
     nSize = 16 * m_pHeader->m_nLabelCount + nSize;
-    m_pHeader->m_nFieldDataOffset = nSize;
-    nSize = m_pHeader->m_nFieldDataCount + nSize;
-    m_pHeader->m_nFieldIndicesOffset = nSize;
-    nSize = m_pHeader->m_nFieldIndicesCount + nSize;
-    m_pHeader->m_nListIndicesOffset = nSize;
-    nSize += m_pHeader->m_nListIndicesCount;
+    m_pHeader->m_nDataFieldOffset = nSize;
+    nSize = m_pHeader->m_nDataFieldCount + nSize;
+    m_pHeader->m_nDataLayoutFieldOffset = nSize;
+    nSize = m_pHeader->m_nDataLayoutFieldCount + nSize;
+    m_pHeader->m_nDataLayoutListOffset = nSize;
+    nSize += m_pHeader->m_nDataLayoutListCount;
 
     if (file.Write(m_pHeader, sizeof(CResGFFHeader), 1) !=
         sizeof(CResGFFHeader))
@@ -896,20 +896,20 @@ BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
         return FALSE;
     }
 
-    unsigned long nFieldDataBytes = m_pHeader->m_nFieldDataCount;
+    unsigned long nFieldDataBytes = m_pHeader->m_nDataFieldCount;
     if (file.Write(m_pDataField, nFieldDataBytes, 1) != nFieldDataBytes)
     {
         return FALSE;
     }
 
-    unsigned long nFieldIndicesBytes = m_pHeader->m_nFieldIndicesCount;
+    unsigned long nFieldIndicesBytes = m_pHeader->m_nDataLayoutFieldCount;
     if (file.Write(m_pDataLayoutField, nFieldIndicesBytes, 1) !=
         nFieldIndicesBytes)
     {
         return FALSE;
     }
 
-    unsigned long nListIndicesBytes = m_pHeader->m_nListIndicesCount;
+    unsigned long nListIndicesBytes = m_pHeader->m_nDataLayoutListCount;
     return file.Write(m_pDataLayoutList, nListIndicesBytes, 1) ==
            nListIndicesBytes;
 }
@@ -920,10 +920,10 @@ unsigned long CResGFF::GetTotalSize()
     {
         return 0;
     }
-    return m_pHeader->m_nFieldIndicesCount + m_pHeader->m_nListIndicesCount +
+    return m_pHeader->m_nDataLayoutFieldCount + m_pHeader->m_nDataLayoutListCount +
            16 * m_pHeader->m_nLabelCount +
            12 * (m_pHeader->m_nStructCount + m_pHeader->m_nFieldCount) +
-           m_pHeader->m_nFieldDataCount + sizeof(CResGFFHeader);
+           m_pHeader->m_nDataFieldCount + sizeof(CResGFFHeader);
 }
 // PC 0x00411570  Xbox 0x00146F50
 CResGFF::~CResGFF()
@@ -2320,7 +2320,7 @@ unsigned char* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& 
     }
 
     unsigned long nOffset = pField->m_nDataOrDataOffset;
-    unsigned long nCount = m_pHeader->m_nFieldIndicesCount;
+    unsigned long nCount = m_pHeader->m_nDataLayoutFieldCount;
     if (nOffset < nCount)
     {
         nSize = nCount - nOffset;
@@ -2351,7 +2351,7 @@ void CResGFF::GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion)
     if (psFileVersion != NULL && psFileType != NULL && m_pHeader != NULL)
     {
         psFileType->Format("%.4s", &m_pHeader->m_nFileType);
-        psFileVersion->Format("%.4s", &m_pHeader->m_nVersion);
+        psFileVersion->Format("%.4s", &m_pHeader->m_nFileVersion);
     }
 }
 // Dead code: not in the PC executable

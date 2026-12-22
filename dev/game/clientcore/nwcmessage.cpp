@@ -29,7 +29,7 @@ unsigned long CSWCMessage::ReadOBJECTIDClient()
 {
     unsigned long oidObject = (m_nReadIndex + sizeof(unsigned long) > m_nReadBufferSize)
         ? 0
-        : CSWCMessageObjectID(m_pReadBuffer + m_nReadIndex).GetObjectID();
+        : CSWCMessageObjectID(m_pnReadBuffer + m_nReadIndex).GetObjectID();
     ByteSwap(&oidObject);
     m_nReadIndex += sizeof(unsigned long);
     return oidObject;
@@ -39,7 +39,7 @@ void CSWCMessage::WriteOBJECTIDClient(unsigned long oidObject)
 {
     if (m_nWriteIndex + sizeof(oidObject) > m_nWriteBufferSize)
         ExtendWriteBuffer(sizeof(oidObject));
-    *(unsigned long*)(m_pWriteBuffer + m_nWriteIndex) = oidObject;
+    *(unsigned long*)(m_pnWriteBuffer + m_nWriteIndex) = oidObject;
     m_nWriteIndex += sizeof(oidObject);
     m_nTotalBytesWritten += sizeof(oidObject);
 }

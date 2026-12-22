@@ -209,102 +209,102 @@ public:
 
     T* GetPrev(CExoLinkedListNode*& pPosition);
 
-    CExoLinkedListInternal* m_pInternal;
+    CExoLinkedListInternal* m_pcExoLinkedListInternal;
 };
 
 template <class T> inline CExoLinkedList<T>::CExoLinkedList()
 {
-    m_pInternal = new CExoLinkedListInternal;
+    m_pcExoLinkedListInternal = new CExoLinkedListInternal;
 }
 // PC 0x005D86C0  Xbox 0x00139530
 template <class T> inline CExoLinkedList<T>::~CExoLinkedList()
 {
-    delete m_pInternal;
+    delete m_pcExoLinkedListInternal;
 }
 // PC 0x005D6CB0
 template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::AddHead(T* pData)
 {
-    return m_pInternal->AddHead(pData);
+    return m_pcExoLinkedListInternal->AddHead(pData);
 }
 
 template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::AddTail(T* pData)
 {
-    return m_pInternal->AddTail(pData);
+    return m_pcExoLinkedListInternal->AddTail(pData);
 }
 
 template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::AddAfter(T* pData, CExoLinkedListNode* pPosition)
 {
-    return m_pInternal->AddAfter(pData, pPosition);
+    return m_pcExoLinkedListInternal->AddAfter(pData, pPosition);
 }
 
 template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::AddBefore(T* pData, CExoLinkedListNode* pPosition)
 {
-    return m_pInternal->AddBefore(pData, pPosition);
+    return m_pcExoLinkedListInternal->AddBefore(pData, pPosition);
 }
 // PC 0x005D6CC0
 template <class T> inline int CExoLinkedList<T>::Contains(T* pData)
 {
-    return m_pInternal->Contains(pData);
+    return m_pcExoLinkedListInternal->Contains(pData);
 }
 // PC 0x005D6CD0
 template <class T> inline T* CExoLinkedList<T>::GetHead()
 {
-    return (T*)m_pInternal->GetHead();
+    return (T*)m_pcExoLinkedListInternal->GetHead();
 }
 // PC 0x005D6CE0  Xbox 0x00014568
 template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::GetHeadPos()
 {
-    return m_pInternal->m_pHead;
+    return m_pcExoLinkedListInternal->m_pHead;
 }
 
 template <class T> inline T* CExoLinkedList<T>::GetTail()
 {
-    return (T*)m_pInternal->GetTail();
+    return (T*)m_pcExoLinkedListInternal->GetTail();
 }
 
 template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::GetTailPos()
 {
-    return m_pInternal->m_pTail;
+    return m_pcExoLinkedListInternal->m_pTail;
 }
 // PC 0x005D6CF0
 template <class T> inline T* CExoLinkedList<T>::Remove(CExoLinkedListNode* pPosition)
 {
-    return (T*)m_pInternal->Remove(pPosition);
+    return (T*)m_pcExoLinkedListInternal->Remove(pPosition);
 }
 
 template <class T> inline T* CExoLinkedList<T>::RemoveHead()
 {
-    return (T*)m_pInternal->RemoveHead();
+    return (T*)m_pcExoLinkedListInternal->RemoveHead();
 }
 
 template <class T> inline T* CExoLinkedList<T>::RemoveTail()
 {
-    return (T*)m_pInternal->RemoveTail();
+    return (T*)m_pcExoLinkedListInternal->RemoveTail();
 }
 // PC 0x005D6D00
 template <class T> inline unsigned long CExoLinkedList<T>::Count()
 {
-    return m_pInternal->m_nCount;
+    return m_pcExoLinkedListInternal->m_nCount;
 }
 
 template <class T> inline int CExoLinkedList<T>::IsEmpty()
 {
-    return m_pInternal->m_pHead == NULL;
+    return m_pcExoLinkedListInternal->m_pHead == NULL;
 }
 // PC 0x005D6D10
 template <class T> inline T* CExoLinkedList<T>::GetAtPos(CExoLinkedListNode* pPosition)
 {
-    return (T*)m_pInternal->GetAtPos(pPosition);
+    return (T*)m_pcExoLinkedListInternal->GetAtPos(pPosition);
 }
 // PC 0x005D6D20
 template <class T> inline T* CExoLinkedList<T>::GetNext(CExoLinkedListNode*& pPosition)
 {
-    return (T*)m_pInternal->GetNext(pPosition);
+    return (T*)m_pcExoLinkedListInternal->GetNext(pPosition);
 }
 
 template <class T> inline T* CExoLinkedList<T>::GetPrev(CExoLinkedListNode*& pPosition)
 {
-    return (T*)m_pInternal->GetPrev(pPosition);
+    return (T*)m_pcExoLinkedListInternal->GetPrev(pPosition);
 }
 
 
@@ -498,7 +498,7 @@ public:
     void SignalEvent();
     void SignalEvent(unsigned long nEvent);
 
-    CExoRandInternal* m_pInternal;
+    CExoRandInternal* m_pcExoRandInternal;
 };
 
 
@@ -515,7 +515,7 @@ public:
     unsigned long GetLowResolutionTimer();
     unsigned __int64 GetHighResolutionTimer();
 
-    CExoTimersInternal* m_pInternal;
+    CExoTimersInternal* m_pcExoTimersInternal;
 };
 
 
@@ -1045,7 +1045,7 @@ public:
     int Initialize(void* pParam);
 #endif
 
-    CExoMoviePlayerInternal* m_pInternal;
+    CExoMoviePlayerInternal* m_pcExoMoviePlayerInternal;
 };
 
 
@@ -1079,7 +1079,7 @@ public:
     void SetResRef(const CResRef& cResRef, BOOL bRequest);
     BOOL GetLooping();
 
-    CExoSoundSourceInternal* m_pInternal;
+    CExoSoundSourceInternal* m_pcExoSoundSourceInternal;
 };
 
 

@@ -509,7 +509,7 @@ public:
 
 
 
-    int m_b3D;
+    BOOL m_b3D;
 #ifdef _XBOX
     BOOL m_bStreaming;
 #else
@@ -651,7 +651,7 @@ public:
     int m_nPausePosition;
     BOOL m_bReverbChanged;
     BOOL m_bReverbEnabled;
-    int m_b3D;
+    BOOL m_b3D;
     BOOL m_bPaused;
     BOOL m_bEndOfFile;
     BOOL m_bFinished;
@@ -770,7 +770,7 @@ public:
     unsigned short m_nResourceType;
     BOOL m_bLooping;
     unsigned char m_nPriorityGroup;
-    int m_b3D;
+    BOOL m_b3D;
     BOOL m_bReservedStream;
     int m_nVolume;
     Vector m_vPosition;
@@ -842,7 +842,7 @@ public:
     unsigned char m_nPriorityVolume;
     char m_aUnmapped51[3];
     float m_fVolume;
-    int m_b3D;
+    BOOL m_b3D;
     Vector m_vPosition;
     BOOL m_bReverbEnabled;
     BOOL m_bReverbChanged;

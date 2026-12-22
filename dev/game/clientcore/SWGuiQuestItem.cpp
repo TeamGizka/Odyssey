@@ -122,7 +122,7 @@ CSWGuiQuestItem::~CSWGuiQuestItem()
     m_lbxItems.ClearItems();
     m_lbxDescription.ClearItems();
 
-    while (m_lstItemEntries.m_pInternal->m_pHead != 0)
+    while (m_lstItemEntries.m_pcExoLinkedListInternal->m_pHead != 0)
     {
         delete m_lstItemEntries.RemoveHead();
     }

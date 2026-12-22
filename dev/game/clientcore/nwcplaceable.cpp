@@ -736,7 +736,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
             lstActions[nAction].m_oidTarget = GetId();
 #endif
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
-            lstActions[nAction].m_resIcon = g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
+            lstActions[nAction].m_resIcon = g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
         break;
     }
@@ -921,7 +921,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::ActionMenuSecurity;
             lstActions[nAction].m_oidTarget = (unsigned long)this;
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
-            lstActions[nAction].m_resIcon = g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
+            lstActions[nAction].m_resIcon = g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
         break;
     case XBOX_TARGET_ACTION_MENU_USE_ITEMS:

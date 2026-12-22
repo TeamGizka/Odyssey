@@ -395,7 +395,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
 #endif
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
             lstActions[nAction].m_resIcon =
-                g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
+                g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
         break;
     }
@@ -672,7 +672,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,
             lstActions[nAction].m_oidTarget = (unsigned long)this;
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
             lstActions[nAction].m_resIcon =
-                g_pRules->m_pSkills[CSWRules::SKILL_SECURITY].m_sIcon;
+                g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
         break;
     case XBOX_TARGET_ACTION_MENU_USE_ITEMS:

@@ -22,7 +22,7 @@ public:
     unsigned char m_bUnknown0F;
     unsigned long m_oidHeadItem;
 
-    unsigned long m_bUseBodyVariation;
+    BOOL m_bUseBodyVariation;
     unsigned short m_nAppearance;
     unsigned char m_nHead;
     unsigned char m_nGender;
@@ -37,7 +37,7 @@ public:
     float m_fPersonalSpace;
     float m_fDefaultHeight;
     short m_nAlignment;
-    unsigned long m_bUseBackupHead;
+    BOOL m_bUseBackupHead;
     unsigned char m_nHeadOverride;
 
     BOOL m_bGroundTilt;
@@ -86,18 +86,18 @@ public:
     BOOL CreateBodyAppearance(CCAppearanceInfo* pAppearance);
 
     CSWCCreature* m_pCreature;
-    unsigned long m_bHeadDirty;
-    unsigned long m_bTailDirty;
-    unsigned long m_bWingDirty;
-    unsigned long m_bBodyDirty;
-    unsigned long m_bAlignmentDirty;
-    unsigned long m_bTextureDirty;
+    BOOL m_bHeadDirty;
+    BOOL m_bTailDirty;
+    BOOL m_bWingDirty;
+    BOOL m_bBodyDirty;
+    BOOL m_bAlignmentDirty;
+    BOOL m_bTextureDirty;
 
     float m_fDriveAcceleration;
     float m_fDriveMaxSpeed;
     float m_fDriveAnimWalk;
     float m_fDriveAnimRun;
-    unsigned long m_bForceAnimate;
+    BOOL m_bForceAnimate;
 };
 
 #endif

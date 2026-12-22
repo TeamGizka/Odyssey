@@ -49,7 +49,7 @@ public:
     short m_n44;
     char m_aReserved46[2];
     long m_nExperience;
-    long m_bUseMonkAttackTables;
+    BOOL m_bUseMonkAttackTables;
     unsigned char m_nBaseAttackBonus;
     char m_aReserved51[1];
     short m_nArmorClass;

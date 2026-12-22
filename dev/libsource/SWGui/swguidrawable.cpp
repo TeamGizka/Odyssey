@@ -395,7 +395,7 @@ CSWGuiBorder::CSWGuiBorder()
 // PC 0x00415000  Xbox 0x00300FB0
 CSWGuiBorderParams::CSWGuiBorderParams(const CResRef& cCorner,
                                        const CResRef& cEdge,
-                                       const CResRef& cFill, int nFillMode,
+                                       const CResRef& cFill, int nFillStyle,
                                        int nBorderDim, float fAlpha,
                                        const Vector& vColor, int nInnerOffset)
 {
@@ -403,7 +403,7 @@ CSWGuiBorderParams::CSWGuiBorderParams(const CResRef& cCorner,
     m_cEdgeImage = cEdge;
     m_cFillImage = cFill;
     m_nBorderDim = nBorderDim;
-    m_nFillStyle = nFillMode;
+    m_nFillStyle = nFillStyle;
     m_fHilightAlpha = fAlpha;
     m_bPulsing = 0;
     m_vColor = vColor;
@@ -823,13 +823,13 @@ void CSWGuiBorder::Draw(float fElapsed)
         int nTop = m_cExtent.m_nTop + nCornerHeight;
         switch (m_cParams.m_nFillStyle)
         {
-        case SWGUI_BORDER_FILL_MODE_TILE:
+        case SWGUI_BORDER_FILL_STYLE_TILE:
             FillTile(nHeight, nWidth, nLeft, nTop, fFillAlpha, m_cParams.m_vColor);
             break;
-        case SWGUI_BORDER_FILL_MODE_CENTER:
+        case SWGUI_BORDER_FILL_STYLE_CENTER:
             FillCenter(nHeight, nWidth, nLeft, nTop, fFillAlpha, m_cParams.m_vColor);
             break;
-        case CSWGuiBorderParams::FILL_MODE_BACKGROUND:
+        case CSWGuiBorderParams::FILL_STYLE_BACKGROUND:
             {
                 float fRotation = m_cParams.m_fRotation;
                 m_pFillImage->Draw(nLeft, nTop, nWidth, nHeight, 0,

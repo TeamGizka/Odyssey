@@ -1059,7 +1059,7 @@ void CSWCCreature::SaveCharGenCreature()
         pGFF->WriteFieldWORD(&featStruct, nFeatId, "Feat");
     }
 
-    CSWRace* pRace = &g_pRules->m_pRaces[GetStats()->m_nRace];
+    CSWRace* pRace = &g_pRules->m_lstRaces[GetStats()->m_nRace];
     pGFF->WriteFieldBYTE(&topStruct, GetStats()->GetSTRStat() - pRace->GetStrengthAdjust(), "Str");
     pGFF->WriteFieldBYTE(&topStruct, GetStats()->GetDEXStat() - pRace->GetDexterityAdjust(), "Dex");
     pGFF->WriteFieldBYTE(&topStruct, GetStats()->GetCONStat() - pRace->GetConstitutionAdjust(), "Con");
@@ -1082,7 +1082,7 @@ void CSWCCreature::SaveCharGenCreature()
     pGFF->AddList(&levelList, &topStruct, "LvlStatList");
     pGFF->AddListElement(&levelStruct, &levelList, 0);
     {
-        unsigned char nHitDie = g_pRules->m_pClasses[GetStats()->GetClass(0)].m_nHitDie;
+        unsigned char nHitDie = g_pRules->m_lstClasses[GetStats()->GetClass(0)].m_nHitDie;
         pGFF->WriteFieldBYTE(&levelStruct, nHitDie, "LvlStatHitDie");
     }
     pGFF->WriteFieldBYTE(&levelStruct, GetStats()->GetClass(0), "LvlStatClass");
@@ -1579,7 +1579,7 @@ CSWCCreature::CSWCCreature()
         m_apAttachedModels[k] = NULL;
     m_pMonkVisual = NULL;
     m_bMonkEyesLoaded = 0;
-    m_nMonkVisualTimer = 0;
+    m_bMonkEyes01Loaded = 0;
     m_nReputationToPlayer = HOSTILE_STATE_HOSTILE;
     m_nEncumbranceState = 0;
     m_nFootstepDelay = 200000;
@@ -1844,7 +1844,7 @@ void CSWCCreature::LoadMonkVisuals()
 
     unsigned char nAlignment = m_pStats->GetSimpleAlignmentGoodEvil();
     if ((nAlignment == ALIGNMENT_SIMPLE_EVIL && !m_bMonkEyesLoaded) ||
-        (nAlignment != ALIGNMENT_SIMPLE_EVIL && !m_nMonkVisualTimer))
+        (nAlignment != ALIGNMENT_SIMPLE_EVIL && !m_bMonkEyes01Loaded))
     {
         if (m_pMonkVisual != NULL)
         {
@@ -1856,7 +1856,7 @@ void CSWCCreature::LoadMonkVisuals()
         m_pMonkVisual = (Gob*)NewCAurObject(bEvil ? "vfx_monkeyes" : "vfx_monkeyes01",
                                       "monkeyes", NULL, NULL);
         m_bMonkEyesLoaded = bEvil;
-        m_nMonkVisualTimer = !bEvil;
+        m_bMonkEyes01Loaded = !bEvil;
         if (m_pMonkVisual != NULL)
         {
             m_pMonkVisual->AttachToObject(
@@ -1874,7 +1874,7 @@ void CSWCCreature::UnloadMonkVisuals()
         delete m_pMonkVisual;
         m_pMonkVisual = NULL;
         m_bMonkEyesLoaded = 0;
-        m_nMonkVisualTimer = 0;
+        m_bMonkEyes01Loaded = 0;
     }
 }
 // Dead code: not in the PC executable
@@ -1995,7 +1995,7 @@ void CSWCCreature::HandleConjuringCreature()
         {
             CResRef cSound;
             cSound = "";
-            if (g_pRules->m_pRaces[m_pStats->m_nRace].m_bPlayerRace != FALSE)
+            if (g_pRules->m_lstRaces[m_pStats->m_nRace].m_bPlayerRace != FALSE)
             {
                 if (m_pAppearance->m_nGender == CCAppearanceInfo::GENDER_FEMALE)
                     cSound = pSpell->m_resConjureSoundFemale;
@@ -8018,7 +8018,7 @@ void CSWCCreature::GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>&
                 lstActions[nEntry].m_oidTarget = (unsigned long)this;
                 lstActions[nEntry].m_nAction = XBOX_ACTION_STEALTH;
                 lstActions[nEntry].m_resIcon =
-                    g_pRules->m_pSkills[CSWSkill::SKILL_STEALTH].m_sIcon;
+                    g_pRules->m_lstSkills[CSWSkill::SKILL_STEALTH].m_sIcon;
             }
         }
     }

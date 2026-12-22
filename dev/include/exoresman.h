@@ -1113,7 +1113,7 @@ public:
                        unsigned long nId, BOOL bFlag);
     void RebuildTable();
 
-    unsigned long m_bLoaded;
+    BOOL m_bLoaded;
     BOOL m_bDestroying;
 
 

@@ -751,10 +751,10 @@ BOOL CSWSEncounter::SaveEncounter(CResGFF* pRes, CResStruct* pStruct)
         }
     }
     pRes->WriteFieldINT(pTopStruct, m_nNumberSpawned, "NumberSpawned");
-    pRes->WriteFieldDWORD(pTopStruct, m_nHeartbeatDay, "HeartbeatDay");
-    pRes->WriteFieldDWORD(pTopStruct, m_nHeartbeatTime, "HeartbeatTime");
-    pRes->WriteFieldDWORD(pTopStruct, m_nLastSpawnDay, "LastSpawnDay");
-    pRes->WriteFieldDWORD(pTopStruct, m_nLastSpawnTime, "LastSpawnTime");
+    pRes->WriteFieldDWORD(pTopStruct, m_nLastHeartbeatScriptCalendarDay, "HeartbeatDay");
+    pRes->WriteFieldDWORD(pTopStruct, m_nLastHeartbeatScriptTimeOfDay, "HeartbeatTime");
+    pRes->WriteFieldDWORD(pTopStruct, m_nLastCreatureKilledCalendarDay, "LastSpawnDay");
+    pRes->WriteFieldDWORD(pTopStruct, m_nLastCreatureKilledTimeOfDay, "LastSpawnTime");
     pRes->WriteFieldBYTE(pTopStruct, m_bStarted, "Started");
     pRes->WriteFieldBYTE(pTopStruct, m_bExhausted, "Exhausted");
     pRes->WriteFieldINT(pTopStruct, m_nCurrentSpawns, "CurrentSpawns");
@@ -1031,10 +1031,10 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
         LoadEncounterSpawnPoints(pRes, lstSpawnPoints);
     }
     m_nNumberSpawned = pRes->ReadFieldINT(pStruct, "NumberSpawned", bSuccess, m_nNumberSpawned);
-    m_nHeartbeatDay = pRes->ReadFieldDWORD(pStruct, "HeartbeatDay", bSuccess, m_nHeartbeatDay);
-    m_nHeartbeatTime = pRes->ReadFieldDWORD(pStruct, "HeartbeatTime", bSuccess, m_nHeartbeatTime);
-    m_nLastSpawnDay = pRes->ReadFieldDWORD(pStruct, "LastSpawnDay", bSuccess, m_nLastSpawnDay);
-    m_nLastSpawnTime = pRes->ReadFieldDWORD(pStruct, "LastSpawnTime", bSuccess, m_nLastSpawnTime);
+    m_nLastHeartbeatScriptCalendarDay = pRes->ReadFieldDWORD(pStruct, "HeartbeatDay", bSuccess, m_nLastHeartbeatScriptCalendarDay);
+    m_nLastHeartbeatScriptTimeOfDay = pRes->ReadFieldDWORD(pStruct, "HeartbeatTime", bSuccess, m_nLastHeartbeatScriptTimeOfDay);
+    m_nLastCreatureKilledCalendarDay = pRes->ReadFieldDWORD(pStruct, "LastSpawnDay", bSuccess, m_nLastCreatureKilledCalendarDay);
+    m_nLastCreatureKilledTimeOfDay = pRes->ReadFieldDWORD(pStruct, "LastSpawnTime", bSuccess, m_nLastCreatureKilledTimeOfDay);
     m_oidLastEntered = pRes->ReadFieldDWORD(pStruct, "LastEntered", bSuccess, m_oidLastEntered);
     m_oidLastLeft = pRes->ReadFieldDWORD(pStruct, "LastLeft", bSuccess, m_oidLastLeft);
     m_bStarted = pRes->ReadFieldBYTE(pStruct, "Started", bSuccess, m_bStarted);
@@ -1138,13 +1138,13 @@ CSWSEncounter::CSWSEncounter(unsigned long oidEncounter)
     unsigned long nCalendarDay, nTimeOfDay;
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     pServer->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    m_nLastUpdateDay = nCalendarDay;
-    m_nLastUpdateTime = nTimeOfDay;
+    m_nLastUpdateCalendarDay = nCalendarDay;
+    m_nLastUpdateTimeOfDay = nTimeOfDay;
 
-    m_nLastSpawnDay = 0;
-    m_nLastSpawnTime = 0;
-    m_nHeartbeatTime = 0;
-    m_nHeartbeatDay = 0;
+    m_nLastCreatureKilledCalendarDay = 0;
+    m_nLastCreatureKilledTimeOfDay = 0;
+    m_nLastHeartbeatScriptTimeOfDay = 0;
+    m_nLastHeartbeatScriptCalendarDay = 0;
     m_nNumEncounterListEntries = 0;
     m_pEncounterList = NULL;
     m_nAreaListMaxSize = 16;
@@ -1405,34 +1405,34 @@ void CSWSEncounter::AIUpdate()
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetWorldTimer()->SubtractWorldTimes(
-            nNowDay, nNowTime, m_nLastUpdateDay, m_nLastUpdateTime,
+            nNowDay, nNowTime, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay,
             &nDiffDay, &nDiffTime);
     }
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetWorldTimer()->SubtractWorldTimes(
-            nNowDay, nNowTime, m_nHeartbeatDay, m_nHeartbeatTime,
+            nNowDay, nNowTime, m_nLastHeartbeatScriptCalendarDay, m_nLastHeartbeatScriptTimeOfDay,
             &nHeartbeatDay, &nHeartbeatTime);
     }
-    m_nLastUpdateDay = nNowDay;
-    m_nLastUpdateTime = nNowTime;
+    m_nLastUpdateCalendarDay = nNowDay;
+    m_nLastUpdateTimeOfDay = nNowTime;
     m_nElapsedTime = nDiffTime;
 
     if (m_nSpawnOption == SPAWN_OPTION_CONTINUOUS && m_bReset == TRUE &&
-        m_nLastSpawnDay != 0 && m_nLastSpawnTime != 0)
+        m_nLastCreatureKilledCalendarDay != 0 && m_nLastCreatureKilledTimeOfDay != 0)
     {
         unsigned long nResetDay, nResetTime;
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         pServer->GetWorldTimer()->SubtractWorldTimes(
-            nNowDay, nNowTime, m_nLastSpawnDay, m_nLastSpawnTime,
+            nNowDay, nNowTime, m_nLastCreatureKilledCalendarDay, m_nLastCreatureKilledTimeOfDay,
             &nResetDay, &nResetTime);
         if (nResetTime >= m_nResetTime * 1000 || nResetDay >= 1)
         {
             if (m_nCurrentSpawns < m_nRespawns || m_nRespawns == RESPAWNS_UNLIMITED)
             {
                 m_nCurrentSpawns++;
-                m_nLastSpawnDay = 0;
-                m_nLastSpawnTime = 0;
+                m_nLastCreatureKilledCalendarDay = 0;
+                m_nLastCreatureKilledTimeOfDay = 0;
                 m_bActive = 1;
                 SpawnIfAppropriate(OBJECT_INVALID, -1.0f);
                 m_fSpawnPool = 0.0f;
@@ -1444,7 +1444,7 @@ void CSWSEncounter::AIUpdate()
     {
         if (nHeartbeatTime >= HEARTBEAT_INTERVAL)
         {
-            if (m_nHeartbeatTime != 0)
+            if (m_nLastHeartbeatScriptTimeOfDay != 0)
             {
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT;
@@ -1453,8 +1453,8 @@ void CSWSEncounter::AIUpdate()
                     0, 0, GetId(), GetId(),
                     CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             }
-            m_nHeartbeatTime = nNowTime;
-            m_nHeartbeatDay = nNowDay;
+            m_nLastHeartbeatScriptTimeOfDay = nNowTime;
+            m_nLastHeartbeatScriptCalendarDay = nNowDay;
         }
         RunActions(nNowDay, nNowTime, nTimer);
     }
@@ -1549,8 +1549,8 @@ void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
             if (m_bReset == TRUE)
             {
                 pExoApp = g_pAppManager->m_pServerExoApp;
-                pExoApp->GetWorldTimer()->GetWorldTime(&m_nLastSpawnDay,
-                                                       &m_nLastSpawnTime);
+                pExoApp->GetWorldTimer()->GetWorldTime(&m_nLastCreatureKilledCalendarDay,
+                                                       &m_nLastCreatureKilledTimeOfDay);
             }
             for (nIndex = 0; nIndex < m_nNumEncounterListEntries; nIndex++)
             {

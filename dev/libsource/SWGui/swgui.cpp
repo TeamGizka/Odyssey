@@ -982,7 +982,7 @@ void CSWGuiManager::DrawPCBG(float fElapsed)  // PC 0x0040AE80
 
             m_pPCBackground->m_cBorder.m_cParams.SetFillImage(cFill, 0);
             CSWGuiBorderParams& cParams = m_pPCBackground->m_cBorder.m_cParams;
-            cParams.m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+            cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
         }
         m_pPCBackground->Draw(fElapsed);
         AurGUICloseViewport();

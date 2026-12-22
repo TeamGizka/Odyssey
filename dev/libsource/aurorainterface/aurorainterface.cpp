@@ -506,9 +506,9 @@ CAuroraInterface::~CAuroraInterface()
     AURORAINTERFACE_TRACE();
     CAuroraModel* pModel;
 
-    while (m_lstRequestedModel.m_pInternal->m_pHead != NULL)
+    while (m_lstRequestedModel.m_pcExoLinkedListInternal->m_pHead != NULL)
     {
-        pModel = (CAuroraModel*)m_lstRequestedModel.m_pInternal->RemoveHead();
+        pModel = (CAuroraModel*)m_lstRequestedModel.m_pcExoLinkedListInternal->RemoveHead();
         if (pModel != NULL)
         {
             pModel->Unload();
@@ -773,11 +773,11 @@ void CAuroraInterface::RequestModel(char* szName)
         {
             if (pPosition != NULL)
             {
-                m_lstRequestedModel.m_pInternal->AddBefore(pModel, pPosition);
+                m_lstRequestedModel.m_pcExoLinkedListInternal->AddBefore(pModel, pPosition);
             }
             else
             {
-                m_lstRequestedModel.m_pInternal->AddTail(pModel);
+                m_lstRequestedModel.m_pcExoLinkedListInternal->AddTail(pModel);
             }
         }
     }

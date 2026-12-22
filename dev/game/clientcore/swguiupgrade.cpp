@@ -643,7 +643,7 @@ void CSWUpgradeItemEntry::SetItem(unsigned long oidItem, BOOL bShowItemSuffix,
         cIcon = "inone";
     }
     CSWGuiBorderParams* pParams = &m_cIcon.m_cParams;
-    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 // PC 0x006C4450  Xbox 0x000FC4F0

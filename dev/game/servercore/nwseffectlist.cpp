@@ -716,22 +716,22 @@ int CSWSEffectListHandler::OnApplyACIncrease(CSWSObject* pObject,
                         pCreature->m_pStats->m_nACNaturalMod = nBonus;
                     break;
                 case AC_ARMOUR_ENCHANTMENT_BONUS:
-                    if (pCreature->m_pStats->m_nACArmorBonus > 0)
+                    if (pCreature->m_pStats->m_nACArmorMod > 0)
                         pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_AC_ARMOUR_BONUS_ACTIVE, NULL);
-                    if (nBonus > pCreature->m_pStats->m_nACArmorBonus)
-                        pCreature->m_pStats->m_nACArmorBonus = nBonus;
+                    if (nBonus > pCreature->m_pStats->m_nACArmorMod)
+                        pCreature->m_pStats->m_nACArmorMod = nBonus;
                     break;
                 case AC_SHIELD_ENCHANTMENT_BONUS:
-                    if (pCreature->m_pStats->m_nACShieldBonus > 0)
+                    if (pCreature->m_pStats->m_nACShieldMod > 0)
                         pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_AC_SHIELD_BONUS_ACTIVE, NULL);
-                    if (nBonus > pCreature->m_pStats->m_nACShieldBonus)
-                        pCreature->m_pStats->m_nACShieldBonus = nBonus;
+                    if (nBonus > pCreature->m_pStats->m_nACShieldMod)
+                        pCreature->m_pStats->m_nACShieldMod = nBonus;
                     break;
                 case AC_DEFLECTION_BONUS:
-                    if (pCreature->m_pStats->m_nACDeflectionBonus > 0)
+                    if (pCreature->m_pStats->m_nACDeflectionMod > 0)
                         pCreature->SendFeedbackMessage(CSWSCreature::FEEDBACK_AC_DEFLECTION_BONUS_ACTIVE, NULL);
-                    if (nBonus > pCreature->m_pStats->m_nACDeflectionBonus)
-                        pCreature->m_pStats->m_nACDeflectionBonus = nBonus;
+                    if (nBonus > pCreature->m_pStats->m_nACDeflectionMod)
+                        pCreature->m_pStats->m_nACDeflectionMod = nBonus;
                     break;
                 }
             }
@@ -1509,8 +1509,8 @@ int CSWSEffectListHandler::OnApplySetStateInternal(CSWSObject* pObject,
     if (pCreature != NULL && pEffect != NULL)
     {
         nState = pEffect->GetInteger(0);
-        pCreature->m_nLastHeartbeatDay = 0;
-        pCreature->m_nLastHeartbeatTime = 1;
+        pCreature->m_nLastHeartbeatScriptCalendarDay = 0;
+        pCreature->m_nLastHeartbeatScriptTimeOfDay = 1;
         bActionsCleared = FALSE;
         if (nState != STATE_FORCE_PUSH)
         {
@@ -3235,7 +3235,7 @@ int CSWSEffectListHandler::OnApplyRacialType(CSWSObject* pObject,
     {
         return 1;
     }
-    return &g_pRules->m_pRaces[(unsigned short)pEffect->GetInteger(0)] == NULL;
+    return &g_pRules->m_lstRaces[(unsigned short)pEffect->GetInteger(0)] == NULL;
 }
 // PC 0x004DCD00  Xbox 0x001FA730
 int CSWSEffectListHandler::OnApplySeeInvisible(CSWSObject* pObject,
@@ -5143,13 +5143,13 @@ int CSWSEffectListHandler::OnRemoveACIncrease(CSWSObject* pObject,
                         pCreature->m_pStats->m_nACNaturalMod = nMaximum;
                         break;
                     case AC_DEFLECTION_BONUS:
-                        pCreature->m_pStats->m_nACDeflectionBonus = nMaximum;
+                        pCreature->m_pStats->m_nACDeflectionMod = nMaximum;
                         break;
                     case AC_ARMOUR_ENCHANTMENT_BONUS:
-                        pCreature->m_pStats->m_nACArmorBonus = nMaximum;
+                        pCreature->m_pStats->m_nACArmorMod = nMaximum;
                         break;
                     case AC_SHIELD_ENCHANTMENT_BONUS:
-                        pCreature->m_pStats->m_nACShieldBonus = nMaximum;
+                        pCreature->m_pStats->m_nACShieldMod = nMaximum;
                         break;
                     }
                 }

@@ -165,7 +165,7 @@ public:
     BOOL m_bIsAllowedToSave;
     BOOL m_bModuleCharacterLoaded;
     int m_nModulePlayerIndex;
-    int m_bPlayModuleListingCharacters;
+    BOOL m_bPlayModuleListingCharacters;
     CSWSPlayerJournalGUI* m_pJournalGUI;
     CSWSPlayerCharSheetGUI* m_pCharSheetGUI;
     CSWSPlayerInventoryGUI* m_pInventoryGUI;

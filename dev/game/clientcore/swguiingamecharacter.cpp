@@ -464,7 +464,7 @@ void CSWGuiInGameCharacter::SetStats()
     if (pStats->GetNumClasses() == 1)
     {
         unsigned char nFirstClass = pStats->GetClass(0);
-        unsigned long nFirstClassNameStrRef = g_pRules->m_pClasses[nFirstClass].m_nNameStrRef;
+        unsigned long nFirstClassNameStrRef = g_pRules->m_lstClasses[nFirstClass].m_nNameStrRef;
         m_lblClass1.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(
                 nFirstClassNameStrRef));
@@ -476,12 +476,12 @@ void CSWGuiInGameCharacter::SetStats()
     else
     {
         unsigned char nSecondClass = pStats->GetClass(1);
-        unsigned long nSecondClassNameStrRef = g_pRules->m_pClasses[nSecondClass].m_nNameStrRef;
+        unsigned long nSecondClassNameStrRef = g_pRules->m_lstClasses[nSecondClass].m_nNameStrRef;
         m_lblClass1.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(
                 nSecondClassNameStrRef));
         unsigned char nFirstClass = pStats->GetClass(0);
-        unsigned long nFirstClassNameStrRef = g_pRules->m_pClasses[nFirstClass].m_nNameStrRef;
+        unsigned long nFirstClassNameStrRef = g_pRules->m_lstClasses[nFirstClass].m_nNameStrRef;
         m_lblClass2.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(
                 nFirstClassNameStrRef));

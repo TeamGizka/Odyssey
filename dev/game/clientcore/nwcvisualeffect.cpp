@@ -501,9 +501,9 @@ void CSWCVisualEffect::UnloadCachedVFX()
 {
     CAurObject* pCachedObject;
 
-    while (m_lstCachedVFX.m_pInternal->m_pHead != NULL)
+    while (m_lstCachedVFX.m_pcExoLinkedListInternal->m_pHead != NULL)
     {
-        pCachedObject = (CAurObject*)m_lstCachedVFX.m_pInternal->RemoveHead();
+        pCachedObject = (CAurObject*)m_lstCachedVFX.m_pcExoLinkedListInternal->RemoveHead();
         delete pCachedObject;
     }
 }

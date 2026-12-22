@@ -146,10 +146,10 @@ public:
     int m_nMaxCreatures;
     CExoArrayList<CEncounterListEntry*> m_lstSpawnList;
     int m_nNumberSpawned;
-    unsigned long m_nHeartbeatDay;
-    unsigned long m_nHeartbeatTime;
-    unsigned long m_nLastSpawnDay;
-    unsigned long m_nLastSpawnTime;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
+    unsigned long m_nLastCreatureKilledCalendarDay;
+    unsigned long m_nLastCreatureKilledTimeOfDay;
     BOOL m_bStarted;
     BOOL m_bExhausted;
     int m_nAreaListMaxSize;

@@ -193,7 +193,7 @@ void CSWGuiQuickPanel::DoQuickStats()
 {
     unsigned char nIndex = m_pCreature->GetStats()->GetNumClasses() - 1;
     int nClass = m_pCreature->GetStats()->GetClass(nIndex);
-    CSWClass* pClass = &g_pRules->m_pClasses[nClass];
+    CSWClass* pClass = &g_pRules->m_lstClasses[nClass];
     m_pCreature->GetStats()->SetSTRBase(pClass->GetStrength());
     m_pCreature->GetStats()->SetDEXBase(pClass->GetDexterity(), 1);
     m_pCreature->GetStats()->SetCONBase(pClass->GetConstitution());

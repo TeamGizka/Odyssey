@@ -84,8 +84,8 @@ public:
     int m_nSpellLevel;
 
     CExoString m_asScripts[4];
-    unsigned long m_nLastHeartbeatDay;
-    unsigned long m_nLastHeartbeatTime;
+    unsigned long m_nLastHeartbeatScriptCalendarDay;
+    unsigned long m_nLastHeartbeatScriptTimeOfDay;
     unsigned long m_nDuration;
     unsigned char m_nDurationType;
     char m_aUnmapped28D[3];

@@ -493,7 +493,7 @@ BOOL CSWClass::IsSkillUseable(unsigned short nSkill)
     {
         return FALSE;
     }
-    CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
+    CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill != 0)
     {
         if (pSkill->m_bAllClassesCanUse)

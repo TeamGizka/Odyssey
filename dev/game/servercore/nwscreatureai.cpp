@@ -7246,7 +7246,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     BOOL bTimeout = (nFlags >> MOVE_TIMEOUT_SHIFT) & 1;
     int nMovementOption = (nFlags >> MOVE_MOVEMENT_OPTION_SHIFT) & MOVE_MOVEMENT_OPTION_INPUT_MASK;
     BOOL bClientMoving = (nFlags >> MOVE_CLIENT_SHIFT) & MOVE_CLIENT_INPUT_MASK;
-    BOOL bPartialPathSearch = (nFlags >> MOVE_PARTIAL_PATH_SHIFT) & 1;
+    BOOL bStraightLine = (nFlags >> MOVE_STRAIGHT_LINE_SHIFT) & 1;
     BOOL bUsePoint = (nFlags >> MOVE_USE_POINT_SHIFT) & MOVE_USE_POINT_INPUT_MASK;
     BOOL bStopAtUseRange = (nFlags >> MOVE_STOP_AT_USE_RANGE_SHIFT) & MOVE_STOP_AT_USE_RANGE_INPUT_MASK;
     m_pPathfindInformation->m_bStopAtUseRange = bStopAtUseRange;
@@ -7310,7 +7310,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     {
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->AddWorldTimes( nDay, nTime, 0, (unsigned long)(fTimeout * 1000.0f), &nForceDay, &nForceTime);
-        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, oidTarget, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch, bUsePoint, vOrientation, nForceDay, nForceTime, bStopAtUseRange);
+        AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, oidTarget, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bStraightLine, bUsePoint, vOrientation, nForceDay, nForceTime, bStopAtUseRange);
         CPathfindInformation* pPathfind = m_pPathfindInformation;
         pPathfind->m_bTimeout = FALSE;
         pPathfind->m_nTimeoutDay = 0;
@@ -7332,7 +7332,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
             {
                 pObject->AsSWSTrigger()->CalculateNearestPoint(m_vPosition, &vNearest);
                 vDestination = vNearest + normalize(m_vPosition - vNearest) * NWSCREATURE_MOVE_TRIGGER_OFFSET;
-                AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, OBJECT_INVALID, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch, bUsePoint, vOrientation, nForceDay, nForceTime, 0);
+                AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, OBJECT_INVALID, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bStraightLine, bUsePoint, vOrientation, nForceDay, nForceTime, 0);
                 AIACTIONMOVETOPOINT_RETURN(ACTION_COMPLETE);
             }
             if (GetIsInUseRange(oidTarget, 0.0f, 0))
@@ -7362,7 +7362,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
                     AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget,
                         pTarget->m_oidDesiredArea, oidTarget, bRun, fRange,
                         0.0f, bUsePath, nMovementRate, nMovementOption,
-                        bClientMoving, bPartialPathSearch, bUsePoint, vOrientation,
+                        bClientMoving, bStraightLine, bUsePoint, vOrientation,
                         nForceDay, nForceTime, 0);
                     AIACTIONMOVETOPOINT_RETURN(ACTION_COMPLETE);
                 }
@@ -7398,7 +7398,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
                     {
                         AddMoveToPointActionToFront(pAction->m_nGroupActionId, vTarget,
                             oidTargetArea, oidTarget, bRun, fRange, 0.0f, bUsePath,
-                            nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch,
+                            nMovementRate, nMovementOption, bClientMoving, bStraightLine,
                             bUsePoint, vOrientation, nForceDay, nForceTime, 0);
                         AIACTIONMOVETOPOINT_RETURN(ACTION_COMPLETE);
                     }
@@ -7468,7 +7468,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
                 {
                     AddMoveToPointActionToFront(pAction->m_nGroupActionId, vUsePosition,
                         oidArea, oidTarget, bRun, fUseRange, 0.0f, bUsePath,
-                        nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch,
+                        nMovementRate, nMovementOption, bClientMoving, bStraightLine,
                         1, vOrientation, nForceDay, nForceTime, 0);
                     m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
                     AIACTIONMOVETOPOINT_RETURN(ACTION_COMPLETE);
@@ -7490,7 +7490,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
                 {
                     AddMoveToPointActionToFront(pAction->m_nGroupActionId, vUsePosition,
                         oidArea, oidTarget, bRun, fUseRange, 0.0f, bUsePath,
-                        nMovementRate, nMovementOption, bClientMoving, bPartialPathSearch,
+                        nMovementRate, nMovementOption, bClientMoving, bStraightLine,
                         1, vOrientation, nForceDay, nForceTime, 0);
                     m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
                     AIACTIONMOVETOPOINT_RETURN(ACTION_COMPLETE);
@@ -7566,7 +7566,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     int nResult;
     if (m_pPathfindInformation->m_bFullComplete == FALSE)
     {
-        m_pPathfindInformation->m_bWalkStraightLineOnly = bPartialPathSearch;
+        m_pPathfindInformation->m_bWalkStraightLineOnly = bStraightLine;
         m_pPathfindInformation->m_nBumpCount = 0;
         Vector vDelta = vDestination - m_vPosition;
         if (m_oidAttemptedAttackTarget != OBJECT_INVALID &&

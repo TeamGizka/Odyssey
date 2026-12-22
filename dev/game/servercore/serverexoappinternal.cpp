@@ -1950,7 +1950,7 @@ BOOL CServerExoAppInternal::RunModule()
 // PC 0x004B6CB0  Xbox 0x0021CF80
 void CServerExoAppInternal::AddCharListRequest(unsigned long nPlayerId)
 {
-    m_lstCharListRequests.AddUnique(nPlayerId);
+    m_nCharListRequests.AddUnique(nPlayerId);
 }
 // PC 0x004B6CC0  Xbox 0x0021D1C0
 void CServerExoAppInternal::UpdateSubareasOnMoveTo(unsigned long oidObject,
@@ -3705,16 +3705,16 @@ BOOL CServerExoAppInternal::MainLoop()
                         CNetLayer::PLAYERID_ALL_PLAYERS);
                     m_pSWSMessage->SendServerToServerAdminServerStatus(
                         CNetLayer::PLAYERID_ALL_SERVERADMINS);
-                    if (m_lstCharListRequests.num != 0)
+                    if (m_nCharListRequests.num != 0)
                     {
-                        for (int nRequest = 0; nRequest < m_lstCharListRequests.num; ++nRequest)
+                        for (int nRequest = 0; nRequest < m_nCharListRequests.num; ++nRequest)
                         {
                             CSWSPlayer* pPlayer = GetClientObjectByPlayerId(
-                                m_lstCharListRequests[nRequest], 0);
+                                m_nCharListRequests[nRequest], 0);
                             if (pPlayer != NULL)
                                 m_pSWSMessage->SendServerToPlayerCharList(pPlayer);
                         }
-                        m_lstCharListRequests.SetSize(0);
+                        m_nCharListRequests.SetSize(0);
                     }
                 }
             }

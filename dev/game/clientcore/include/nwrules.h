@@ -83,8 +83,8 @@ public:
     void SetOffHandCriticalMultiplier(unsigned char nValue) { m_nOffHandCriticalMultiplier = nValue; }
     void SetOffHandCriticalRange(unsigned char nValue) { m_nOffHandCriticalRange = nValue; }
     void SetOffHandWeaponEquipped(unsigned long nValue) { m_nOffHandWeaponEquipped = nValue; }
-    void SetLeftEquipment(unsigned long nValue) { m_oidLeftEquipped = nValue; }
-    void SetRightEquipment(unsigned long nValue) { m_oidRightEquipped = nValue; }
+    void SetLeftEquipped(unsigned long nValue) { m_oidLeftEquipped = nValue; }
+    void SetRightEquipped(unsigned long nValue) { m_oidRightEquipped = nValue; }
     void SetDamageDice(unsigned char nValue) { m_nDamageDice = nValue; }
     void SetDamageDie(unsigned char nValue) { m_nDamageDie = nValue; }
 
@@ -163,12 +163,12 @@ public:
         return m_nOffHandCriticalMultiplier;
     }
 
-    unsigned long GetLeftEquipment()
+    unsigned long GetLeftEquipped()
     {
         return m_oidLeftEquipped;
     }
 
-    unsigned long GetRightEquipment()
+    unsigned long GetRightEquipped()
     {
         return m_oidRightEquipped;
     }
@@ -298,7 +298,7 @@ public:
     CSWBaseItemArray* m_pBaseItemArray;
     int m_anExperience[EXPERIENCE_TABLE_LAST_INDEX + 1];
     CSWSpellArray* m_pSpellArray;
-    CSWFeat* m_pFeats;
+    CSWFeat* m_lstFeats;
     unsigned long* m_pMasterFeatStrRefs;
     unsigned long* m_pMasterFeatDescriptionStrRefs;
     CResRef* m_pMasterFeatIcons;
@@ -309,9 +309,9 @@ public:
     unsigned char m_nNumClasses;
     unsigned char m_nNumRaces;
     unsigned char m_nNumSkills;
-    CSWClass* m_pClasses;
-    CSWRace* m_pRaces;
-    CSWSkill* m_pSkills;
+    CSWClass* m_lstClasses;
+    CSWRace* m_lstRaces;
+    CSWSkill* m_lstSkills;
     CTwoDimArrays* m_p2DArrays;
     unsigned char m_aDifficultyOptions[32];
 };

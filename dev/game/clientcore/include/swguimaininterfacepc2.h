@@ -443,7 +443,7 @@ public:
     CSWGuiMainInterfaceAction m_aPersonalActions[6];
     CSWGuiLabel m_cActionDescription;
     CSWGuiLabel m_cActionDescriptionBackground;
-    int m_nActionTextBottom;
+    int m_nActionDescriptionBottom;
     unsigned char m_nInterfaceOffset;
     char gap_A459[3];
     CSWGuiControlFlags m_cActionDescriptionState;
@@ -504,11 +504,11 @@ public:
     unsigned char m_aSelectedMenu[5];
     unsigned char m_nSelectedAction;
     unsigned char m_nTargetType;
-    unsigned char m_nActionTextMargin;
+    unsigned char m_nActionDescriptionMargin;
     unsigned char m_nInterfaceOffset;
     CSWGuiControlFlags m_cActionDescriptionState;
     int m_nQueuedAction;
-    CSWGuiExtent m_cActionTextBackExtent;
+    CSWGuiExtent m_cActionDescriptionBackgroundExtent;
     CSWGuiMainInterfaceStatus m_aEffects[9];
 #endif
     void SetActionDescription(CExoString const&);

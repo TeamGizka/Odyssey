@@ -191,7 +191,7 @@ void CSWGuiLevelUpCharGen::AbilitiesChanged()
         nConMod = pServerStats->m_nCharismaModifier;
         int nChaDiff = pStats->CalcStatModifier(nStat) - nConMod;
 
-        char nHitDie = g_pRules->m_pClasses[nClass].m_nHitDie;
+        char nHitDie = g_pRules->m_lstClasses[nClass].m_nHitDie;
         pStats = pCreature->GetStats();
         nStat = pStats->m_nConstitution;
         char nHitPoints = nHitDie + pStats->CalcStatModifier(nStat) +
@@ -209,7 +209,7 @@ void CSWGuiLevelUpCharGen::AbilitiesChanged()
 
         if (CSWClass::IsJedi((int)nClass))
         {
-            char nForceDie = g_pRules->m_pClasses[nClass].m_nForceDie;
+            char nForceDie = g_pRules->m_lstClasses[nClass].m_nForceDie;
             pStats = pCreature->GetStats();
             unsigned char nWisdom = pStats->m_nWisdom;
             unsigned char nCharisma = pStats->m_nCharisma;

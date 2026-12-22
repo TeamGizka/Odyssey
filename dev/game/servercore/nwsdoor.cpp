@@ -210,10 +210,10 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x005890D0  Xbox 0x0020B9F0
 BOOL CSWSDoor::GetIsLinked()
 {
-    char nIsLinked;
-    nIsLinked = m_nLinkedToFlags;
-    return (nIsLinked == DOOR_LINK_DOOR) ||
-           (nIsLinked == DOOR_LINK_WAYPOINT);
+    char nLinkedToFlags;
+    nLinkedToFlags = m_nLinkedToFlags;
+    return (nLinkedToFlags == DOOR_LINK_DOOR) ||
+           (nLinkedToFlags == DOOR_LINK_WAYPOINT);
 }
 // PC 0x005890F0  Xbox 0x0020BA10
 BOOL CSWSDoor::NoNonWalkPolysInDoor(const Vector& vStart, const Vector& vEnd,

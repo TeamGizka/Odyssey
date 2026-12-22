@@ -1466,7 +1466,7 @@ BOOL CSWCObject::RefreshVisualEffects(BOOL bFlag)
 void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
     unsigned char nEffectClass, CSWCVisualEffectOnObject* pEffect)
 {
-    unsigned char nEffectType = 255;
+    unsigned char nPriority = 255;
     CSWCVisualEffectOnObject* pHighestPriority = NULL;
     CSWCVisualEffectOnObject* pCurrent = m_lstVisualEffects.GetHead();
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetHeadPos();
@@ -1489,9 +1489,9 @@ void CSWCObject::ActivateHardCodedVisualWithHighestPriority(
                         pCurrent->DetachVisualEffect();
                 }
             }
-            else if (pCurrent->m_nPriority <= nEffectType)
+            else if (pCurrent->m_nPriority <= nPriority)
             {
-                nEffectType = pCurrent->m_nPriority;
+                nPriority = pCurrent->m_nPriority;
                 pHighestPriority = pCurrent;
             }
         }
@@ -1688,8 +1688,8 @@ float CSWCObject::GetVisualEffectAlpha()
 {
     CExoLinkedListNode* pPosition = m_lstVisualEffects.GetTailPos();
 
-    const unsigned char nNoEffectType = 255;
-    unsigned char nEffectType = nNoEffectType;
+    const unsigned char nNoPriority = 255;
+    unsigned char nPriority = nNoPriority;
     float fAlpha = -1.0f;
     CSWCVisualEffectOnObject* pEffect = m_lstVisualEffects.GetTail();
 
@@ -1699,10 +1699,10 @@ float CSWCObject::GetVisualEffectAlpha()
                 CSWCVisualEffectOnObject::HARDCODED_EFFECT_ALPHA &&
             pEffect->m_bVisualEffectDone == FALSE &&
             pEffect->m_bLightSourceApplied != FALSE &&
-            pEffect->m_nPriority < nEffectType)
+            pEffect->m_nPriority < nPriority)
         {
             fAlpha = pEffect->m_fAlpha;
-            nEffectType = pEffect->m_nPriority;
+            nPriority = pEffect->m_nPriority;
         }
         pEffect = m_lstVisualEffects.GetPrev(pPosition);
     }

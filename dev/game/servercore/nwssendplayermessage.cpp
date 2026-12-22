@@ -1384,7 +1384,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             CExoArrayList<unsigned char> lstActions;
             int i;
             int j;
-            CSWActionNode* pNode = pCreature->m_aActionQueue;
+            CSWActionNode* pNode = pCreature->m_pActionQueue;
             for (i = 0; i < 10; i++)
             {
                 CSWActionNode* pAction = &pPlayerLastUpdate->m_aActions[i];
@@ -1410,7 +1410,7 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
             }
             for (i = 0; i < 10; i++)
             {
-                CSWActionNode* pAction = &pCreature->m_aActionQueue[i];
+                CSWActionNode* pAction = &pCreature->m_pActionQueue[i];
                 if (pAction->m_nActionId != 0xFFFF)
                 {
                     BOOL bFound = FALSE;
@@ -1460,14 +1460,14 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 }
                 else if (lstChanges[i] == PLAYER_ACTION_SPELL)
                 {
-                    CSWActionNode* pAction = &pCreature->m_aActionQueue[nAction];
+                    CSWActionNode* pAction = &pCreature->m_pActionQueue[nAction];
                     WriteWORD(pAction->m_nActionType, 16);
                     WriteWORD(pAction->m_nActionId, 16);
                     WriteOBJECTIDServer(pAction->m_oidTarget);
                 }
                 else if (lstChanges[i] == PLAYER_ACTION_ADD)
                 {
-                    CSWActionNode* pAction = &pCreature->m_aActionQueue[nAction];
+                    CSWActionNode* pAction = &pCreature->m_pActionQueue[nAction];
                     WriteWORD(pAction->m_nGroupActionId, 16);
                     WriteWORD(pAction->m_nActionId, 16);
                     if (pAction->m_nGroupActionId != ::ACTION_MOVETOPOINT &&
@@ -3400,7 +3400,7 @@ void CSWSMessage::UpdateLastUpdateActionQueue(
     CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
     int i;
-    CSWActionNode* pNode = pCreature->m_aActionQueue;
+    CSWActionNode* pNode = pCreature->m_pActionQueue;
 
     for (i = 0; i < 10; i++)
     {
@@ -3424,7 +3424,7 @@ BOOL CSWSMessage::ComputeLastUpdate_ActionQueue(
     CSWSPlayerLastUpdateObject* pLastUpdateObject)
 {
     int i;
-    CSWActionNode* pNode = pCreature->m_aActionQueue;
+    CSWActionNode* pNode = pCreature->m_pActionQueue;
 
     for (i = 0; i < 10; i++)
     {
@@ -4708,12 +4708,12 @@ void CSWSMessage::WriteGameObjUpdate_WorkRemaining(CSWSObject* pObject,
 // PC 0x00567C20  Xbox 0x0022ADF0
 void CSWSMessage::AddTriggerGeometryToMessage(CSWSTrigger* pTrigger)
 {
-    WriteBYTE(pTrigger->GetGeometryPointCount(), 8);
-    for (int i = 0; i < pTrigger->GetGeometryPointCount(); i++)
+    WriteBYTE(pTrigger->GetNumVertices(), 8);
+    for (int i = 0; i < pTrigger->GetNumVertices(); i++)
     {
-        WriteFLOAT(pTrigger->GetGeometry()[i].m_fX, 1.0f, 32);
-        WriteFLOAT(pTrigger->GetGeometry()[i].m_fY, 1.0f, 32);
-        WriteFLOAT(pTrigger->GetGeometry()[i].m_fZ, 1.0f, 32);
+        WriteFLOAT(pTrigger->GetVertices()[i].m_fX, 1.0f, 32);
+        WriteFLOAT(pTrigger->GetVertices()[i].m_fY, 1.0f, 32);
+        WriteFLOAT(pTrigger->GetVertices()[i].m_fZ, 1.0f, 32);
     }
 }
 // PC 0x00567CB0  Xbox 0x0022AE80
@@ -7342,8 +7342,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     BOOL bAnimation = nUpdateMask & OBJECT_UPDATE_ANIMATION;
     if (nUpdateMask & OBJECT_UPDATE_ANIMATION)
     {
-        float fSyncHeight = pObject->m_fAnimSpeed;
-        WriteFLOAT(fSyncHeight, 1.0f, 32);
+        float fAnimSpeed = pObject->m_fAnimSpeed;
+        WriteFLOAT(fAnimSpeed, 1.0f, 32);
     }
     if (bAnimation)
     {

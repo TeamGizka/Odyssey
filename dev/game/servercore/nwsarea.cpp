@@ -1633,7 +1633,7 @@ int CSWSArea::LoadGIT(BOOL bLoadingGame)
     pRes->GetTopLevelStruct(&cTopLevelStruct);
     if (bLoadingGame != FALSE)
     {
-        m_lScriptVars.LoadVarTable(pRes, &cTopLevelStruct);
+        m_ScriptVars.LoadVarTable(pRes, &cTopLevelStruct);
         m_lVarTable.LoadVarTable(pRes, &cTopLevelStruct);
         m_nCurrentWeather = pRes->ReadFieldBYTE(
             &cTopLevelStruct, "CurrentWeather", bFieldRead, 0);
@@ -1971,7 +1971,7 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     pObject = pPlayer->GetGameObject();
     if (pObject != NULL && (pCreature = pObject->AsSWSCreature()) != NULL)
     {
-        pVars = &pCreature->m_lScriptVars;
+        pVars = &pCreature->m_ScriptVars;
         if (pVars != NULL)
         {
             CExoString sTotalMapPins("NW_TOTAL_MAP_PINS");
@@ -2146,7 +2146,7 @@ void CSWSArea::SaveGIT(CERFFile* pERFFile, const CExoString& sName,
         i++;
     }
 
-    m_lScriptVars.SaveVarTable(pRes, pStruct);
+    m_ScriptVars.SaveVarTable(pRes, pStruct);
     m_lVarTable.SaveVarTable(pRes, pStruct);
     pRes->WriteFieldBYTE(pStruct, m_nCurrentWeather, "CurrentWeather");
     pRes->WriteFieldBYTE(pStruct, m_bWeatherStarted, "WeatherStarted");

@@ -4419,7 +4419,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Creature(unsigned long oidObject
     pGui->AppendToMsgBuffer(sMessage, CGuiInGame::MESSAGE_MASK_DEBUG_INFO, 0);
     for (unsigned char nClass = 0; nClass < pStats->GetNumClasses(); nClass++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[pStats->GetClass(nClass)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[pStats->GetClass(nClass)];
         if (pClass != NULL)
         {
             sMessage = "    Class: ";
@@ -4995,7 +4995,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         unsigned short nOverlayState = ReadWORD(16);
         unsigned char nReadyState = ReadBYTE(8);
         unsigned short nMovementFlags = ReadWORD(16);
-        unsigned char nHostile = ReadBYTE(8);
+        unsigned char nReputationToPlayer = ReadBYTE(8);
         unsigned char nStealth = ReadBYTE(8);
         BOOL bSuppressAnimation = ReadBOOL();
         BOOL bCombatState = ReadBOOL();
@@ -5070,7 +5070,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             pCreature->m_nWeaponOverlayState = nOverlayState;
             pCreature->m_nReadyAnimationState = nReadyState;
             pCreature->m_nMovementFlags = nMovementFlags;
-            pCreature->m_nReputationToPlayer = nHostile;
+            pCreature->m_nReputationToPlayer = nReputationToPlayer;
             pCreature->m_oidCombatTarget = oidTarget;
             pCreature->SetCombatState(bCombatState);
             if (bCombatState && pCreature->m_bInParty &&

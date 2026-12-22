@@ -4,18 +4,18 @@
 // PC 0x0070C170  Xbox 0x00303DB0
 CExoMoviePlayer::CExoMoviePlayer()
 {
-    m_pInternal = new CExoMoviePlayerInternal();
+    m_pcExoMoviePlayerInternal = new CExoMoviePlayerInternal();
 }
 
 #ifdef _XBOX
 int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x0063E7C0  Xbox 0x00303E20
 {
-    return m_pInternal->Initialize(pParam);
+    return m_pcExoMoviePlayerInternal->Initialize(pParam);
 }
 // Xbox 0x00303E30
 void CExoMoviePlayer::CancelMovie()
 {
-    m_pInternal->CancelMovie();
+    m_pcExoMoviePlayerInternal->CancelMovie();
 }
 #else
 int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x0063E7C0  Xbox 0x00303E20
@@ -25,74 +25,74 @@ int CExoMoviePlayer::Initialize(void* pParam)  // PC 0x0063E7C0  Xbox 0x00303E20
 // PC 0x0070C1E0
 int CExoMoviePlayer::CancelMovie(int nResult, BOOL bForce)
 {
-    return m_pInternal->CancelMovie(nResult, bForce);
+    return m_pcExoMoviePlayerInternal->CancelMovie(nResult, bForce);
 }
 #endif
 // PC 0x0070C1F0  Xbox 0x00303E40
 int CExoMoviePlayer::IsMoviePlaying()
 {
-    return m_pInternal->IsMoviePlaying();
+    return m_pcExoMoviePlayerInternal->IsMoviePlaying();
 }
 
 #ifdef _XBOX
 int CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,  // Xbox 0x00303E50
                                      int nMode)
 {
-    return m_pInternal->PlayMoviesAsync(lstMovies, nMode);
+    return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode);
 }
 // PC 0x0070C210  Xbox 0x00303E60
 void CExoMoviePlayer::ShowFadePanel()
 {
-    m_pInternal->ShowFadePanel();
+    m_pcExoMoviePlayerInternal->ShowFadePanel();
 }
 // Xbox 0x00303E70
 void CExoMoviePlayer::HideFadePanel(BOOL bWait)
 {
-    m_pInternal->HideFadePanel(bWait);
+    m_pcExoMoviePlayerInternal->HideFadePanel(bWait);
 }
 // Xbox 0x00303E80
 void CExoMoviePlayer::SetFadeMsg(unsigned long nStrRef)
 {
-    m_pInternal->SetFadeMsg(nStrRef);
+    m_pcExoMoviePlayerInternal->SetFadeMsg(nStrRef);
 }
 #else
 int CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,  // PC 0x0070C200
                                      int nMode,
                                      const CExoArrayList<int>* lstSkippable)
 {
-    return m_pInternal->PlayMoviesAsync(lstMovies, nMode, lstSkippable);
+    return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode, lstSkippable);
 }
 // PC 0x0070C210  Xbox 0x00303E60
 void CExoMoviePlayer::ShowFadePanel()
 {
-    m_pInternal->ShowFadePanel();
+    m_pcExoMoviePlayerInternal->ShowFadePanel();
 }
 // PC 0x0070C220
 void CExoMoviePlayer::HideFadePanel()
 {
-    m_pInternal->HideFadePanel();
+    m_pcExoMoviePlayerInternal->HideFadePanel();
 }
 // PC 0x0070C230
 int CExoMoviePlayer::GetNumberOfMoviesToPlay()
 {
-    if (m_pInternal != 0)
+    if (m_pcExoMoviePlayerInternal != 0)
     {
-        return m_pInternal->GetNumberOfMoviesToPlay();
+        return m_pcExoMoviePlayerInternal->GetNumberOfMoviesToPlay();
     }
     return 0;
 }
 // PC 0x0070C240
 int CExoMoviePlayer::RestartMoviesAsync()
 {
-    return m_pInternal->RestartMoviesAsync();
+    return m_pcExoMoviePlayerInternal->RestartMoviesAsync();
 }
 #endif
 // PC 0x0070C250  Xbox 0x00303E90
 CExoMoviePlayer::~CExoMoviePlayer()
 {
-    if (m_pInternal != 0)
+    if (m_pcExoMoviePlayerInternal != 0)
     {
-        delete m_pInternal;
-        m_pInternal = 0;
+        delete m_pcExoMoviePlayerInternal;
+        m_pcExoMoviePlayerInternal = 0;
     }
 }

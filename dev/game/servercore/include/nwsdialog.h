@@ -238,7 +238,7 @@ public:
     CSWSDialogStuntModel* m_pStunts;
     CResRef m_cCameraModel;
     BOOL m_bEndPending;
-    CExoLinkedList<CSWSDialogPlayer> m_lstPlayers;
+    CExoLinkedList<CSWSDialogPlayer> m_lPlayers;
 
     BOOL m_bRepliesSent;
     BOOL m_bEndOfDialog;

@@ -805,10 +805,10 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
     InitControl(m_aInfo[INFO_REP_UNITS].m_lblValue, "LBL_REP_UNITS_VAL", 1);
     StopLoadFromLayout();
 
-    CSWSkill* pSkill = &g_pRules->m_pSkills[CSWRules::SKILL_COMPUTER_USE];
+    CSWSkill* pSkill = &g_pRules->m_lstSkills[CSWRules::SKILL_COMPUTER_USE];
     m_aInfo[INFO_COMP_SKILL].m_lblName.m_cText.m_cParams.SetStrRef(pSkill->GetNameStrRef());
     m_aInfo[INFO_COMP_SKILL].m_lblIcon.m_cBorder.m_cParams.SetFillImage(pSkill->m_sIcon, 0);
-    pSkill = &g_pRules->m_pSkills[CSWRules::SKILL_REPAIR];
+    pSkill = &g_pRules->m_lstSkills[CSWRules::SKILL_REPAIR];
     m_aInfo[INFO_REP_SKILL].m_lblName.m_cText.m_cParams.SetStrRef(pSkill->GetNameStrRef());
     m_aInfo[INFO_REP_SKILL].m_lblIcon.m_cBorder.m_cParams.SetFillImage(pSkill->m_sIcon, 0);
 

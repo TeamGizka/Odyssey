@@ -138,7 +138,7 @@ unsigned char CSWCCreatureStats::GetCasterLevel(unsigned char nClass)
     {
         return 0;
     }
-    if (g_pRules->m_pClasses[GetClass(nClass)].m_bSpellCaster)
+    if (g_pRules->m_lstClasses[GetClass(nClass)].m_bSpellCaster)
     {
         return GetClassLevel(nClass);
     }
@@ -149,7 +149,7 @@ CExoString CSWCCreatureStats::GetRaceString()
 {
     if (m_sSubRace == CExoString(""))
     {
-        return g_pRules->m_pRaces[m_nRace].GetNameText();
+        return g_pRules->m_lstRaces[m_nRace].GetNameText();
     }
 
     return m_sSubRace;
@@ -216,11 +216,11 @@ BOOL CSWCCreatureStats::GetCanUseSkill(unsigned short nSkill)
         return FALSE;
     }
 
-    if (g_pRules->m_pSkills[nSkill].m_bUntrained)
+    if (g_pRules->m_lstSkills[nSkill].m_bUntrained)
     {
         for (unsigned char i = 0; i < m_nClassCount; i++)
         {
-            if (g_pRules->m_pClasses[GetClass(i)].IsSkillUseable(nSkill))
+            if (g_pRules->m_lstClasses[GetClass(i)].IsSkillUseable(nSkill))
             {
                 return TRUE;
             }
@@ -235,13 +235,13 @@ void CSWCLevelUpStats::SetINTBase(unsigned char nValue)
 {
     m_aAbilities[3] = nValue;
     m_nIntelligence =
-        nValue + g_pRules->m_pRaces[m_nRace].m_nIntelligenceAdjust;
+        nValue + g_pRules->m_lstRaces[m_nRace].m_nIntelligenceAdjust;
 }
 // PC 0x006478D0  Xbox 0x000AA1E0
 void CSWCLevelUpStats::SetCHABase(unsigned char nValue)
 {
     m_aAbilities[5] = nValue;
-    m_nCharisma = nValue + g_pRules->m_pRaces[m_nRace].m_nCharismaAdjust;
+    m_nCharisma = nValue + g_pRules->m_lstRaces[m_nRace].m_nCharismaAdjust;
 }
 // PC 0x00647900  Xbox 0x000AA210
 int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
@@ -251,7 +251,7 @@ int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
     BOOL bClassSkill = FALSE;
     int nCost = 0;
 
-    CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
+    CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
     {
         return 0;
@@ -264,7 +264,7 @@ int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
 
     for (int i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL && pClass->IsSkillUseable(nSkill))
         {
             bUseable = TRUE;
@@ -294,7 +294,7 @@ int CSWCLevelUpStats::GetBaseAttackBonus()
     for (unsigned char i = 0; i < m_nClassCount; i++)
     {
         nBonus +=
-            g_pRules->m_pClasses[GetClass(i)].GetAttackBonus(GetClassLevel(i));
+            g_pRules->m_lstClasses[GetClass(i)].GetAttackBonus(GetClassLevel(i));
     }
     return nBonus;
 }
@@ -386,7 +386,7 @@ int CSWCCreatureStats::CalculateNumAttacks()
     for (int i = 0; i < m_nClassCount; i++)
     {
         nBonus +=
-            (unsigned char)g_pRules->m_pClasses[GetClass((unsigned char)i)]
+            (unsigned char)g_pRules->m_lstClasses[GetClass((unsigned char)i)]
                 .GetAttackBonus(GetClassLevel((unsigned char)i));
     }
     int nAttacks = (nBonus + 4) / 5;
@@ -560,7 +560,7 @@ int CSWCCreatureStats::GetBaseAttackBonus()
     unsigned char nBonus = 0;
     for (unsigned char i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL)
         {
             nBonus += pClass->GetAttackBonus(GetClassLevel(i));
@@ -706,7 +706,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
             g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
             sResult = sResult + " " + strRes.m_sString + " ";
         }
-        g_pTlkTable->Fetch(g_pRules->m_pRaces[pNode->m_nVersusRace].m_nNamePluralStrRef,
+        g_pTlkTable->Fetch(g_pRules->m_lstRaces[pNode->m_nVersusRace].m_nNamePluralStrRef,
                            strRes, CTlkTable::GENDER_MALE);
         sResult = sResult + strRes.m_sString;
     }
@@ -935,7 +935,7 @@ CExoString CSWCCreatureStats::GetClassesString(char cSeparator)
 
     for (int i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL)
         {
             sClasses = sClasses + szSeparator + pClass->GetNameText() +
@@ -1155,7 +1155,7 @@ void CSWCCreatureStats_ClassInfo::AddKnownSpell(unsigned char nLevel,
 // PC 0x00648830  Xbox 0x000AB2B0
 char CSWCCreatureStats::GetSkillModifier(unsigned short nSkill)
 {
-    switch (g_pRules->m_pSkills[nSkill].m_nKeyAbility)
+    switch (g_pRules->m_lstSkills[nSkill].m_nKeyAbility)
     {
     case CSWSkill::KEY_ABILITY_STRENGTH:
         return GetSTRMod();
@@ -1189,11 +1189,11 @@ void CSWCLevelUpStats::SetCONBase(unsigned char nValue)
 {
     m_aAbilities[2] = nValue;
     m_nConstitution =
-        nValue + g_pRules->m_pRaces[m_nRace].m_nConstitutionAdjust;
+        nValue + g_pRules->m_lstRaces[m_nRace].m_nConstitutionAdjust;
     if (GetLevel() == 1 && m_nExperience == 0)
     {
         unsigned char nIndex = m_nClassCount - 1;
-        if (&g_pRules->m_pClasses[GetClass(nIndex)] != NULL)
+        if (&g_pRules->m_lstClasses[GetClass(nIndex)] != NULL)
         {
             short nBase = m_nHitPointsBase;
             short nHitPoints = nBase + (char)GetCONMod();
@@ -1211,7 +1211,7 @@ void CSWCLevelUpStats::SetCONBase(unsigned char nValue)
 void CSWCLevelUpStats::SetWISBase(unsigned char nValue)
 {
     m_aAbilities[4] = nValue;
-    m_nWisdom = nValue + g_pRules->m_pRaces[m_nRace].m_nWisdomAdjust;
+    m_nWisdom = nValue + g_pRules->m_lstRaces[m_nRace].m_nWisdomAdjust;
     SetWillSavingThrow();
 }
 // PC 0x006488E0  Xbox 0x000AB360
@@ -1220,7 +1220,7 @@ void CSWCLevelUpStats::SetSkillRankBase(unsigned short nSkill, char nRank)
     if (nSkill < g_pRules->m_nNumSkills)
     {
         CSWCCreatureStats::SetSkillRankBase(nSkill, nRank);
-        if (!g_pRules->m_pSkills[nSkill].m_bUntrained &&
+        if (!g_pRules->m_lstSkills[nSkill].m_bUntrained &&
             GetSkillRankBase(nSkill) == 0)
         {
             SetSkillRank(nSkill, 0);
@@ -1228,7 +1228,7 @@ void CSWCLevelUpStats::SetSkillRankBase(unsigned short nSkill, char nRank)
         else
         {
             char nModifier;
-            switch (g_pRules->m_pSkills[nSkill].m_nKeyAbility)
+            switch (g_pRules->m_lstSkills[nSkill].m_nKeyAbility)
             {
             case CSWSkill::KEY_ABILITY_STRENGTH:
                 nModifier = GetSTRMod();
@@ -1256,7 +1256,7 @@ void CSWCLevelUpStats::SetSkillRankBase(unsigned short nSkill, char nRank)
 // PC 0x00648A00  Xbox 0x000AB480
 void CSWCLevelUpStats::AddSkillPointsPerLevel()
 {
-    CSWClass* pClass = &g_pRules->m_pClasses[GetClass(m_nClassCount - 1)];
+    CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(m_nClassCount - 1)];
     if (pClass != NULL)
     {
         if (GetLevel() == 1)
@@ -1283,7 +1283,7 @@ void CSWCLevelUpStats::SetFortSavingThrow()
     char nBonus = 0;
     for (unsigned char i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL)
         {
             nBonus += pClass->GetFortSaveBonus(GetClassLevel(i));
@@ -1297,7 +1297,7 @@ void CSWCLevelUpStats::SetWillSavingThrow()
     char nBonus = 0;
     for (unsigned char i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL)
         {
             nBonus += pClass->GetWillSaveBonus(GetClassLevel(i));
@@ -1311,7 +1311,7 @@ void CSWCLevelUpStats::SetReflexSavingThrow()
     char nBonus = 0;
     for (unsigned char i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL)
         {
             nBonus += pClass->GetRefSaveBonus(GetClassLevel(i));
@@ -1324,7 +1324,7 @@ BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 {
     int bUseable = FALSE;
     BOOL bClassSkill = FALSE;
-    CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
+    CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
     {
         return FALSE;
@@ -1337,7 +1337,7 @@ BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 
     for (int i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL && pClass->IsSkillUseable(nSkill))
         {
             bUseable = TRUE;
@@ -1386,7 +1386,7 @@ void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
 {
     int bUseable = FALSE;
     BOOL bClassSkill = FALSE;
-    CSWSkill* pSkill = &g_pRules->m_pSkills[nSkill];
+    CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
     {
         return;
@@ -1399,7 +1399,7 @@ void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
 
     for (int i = 0; i < m_nClassCount; i++)
     {
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(i)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(i)];
         if (pClass != NULL && pClass->IsSkillUseable(nSkill))
         {
             bUseable = TRUE;
@@ -1432,7 +1432,7 @@ void CSWCLevelUpStats::CalcNumberFeats(unsigned char& nGeneral,
     {
         EXOLOG("CSWCLevelUpStats::CalcNumberFeats() level %d\n", GetLevel());
     }
-    CSWClass* pClass = &g_pRules->m_pClasses[GetClassLeveledUpIn()];
+    CSWClass* pClass = &g_pRules->m_lstClasses[GetClassLeveledUpIn()];
     unsigned char nLevel = GetClassLevel(m_nClassCount - 1);
 
     nGeneral = nLevel - 1 < 20 ? pClass->m_aFeatGain[nLevel - 1] : 0;
@@ -1447,7 +1447,7 @@ unsigned char CSWCLevelUpStats::ComputeNumberKnownSpellsLeft()
     }
     unsigned char nIndex = m_nClassCount - 1;
     unsigned char nClass = GetClass(nIndex);
-    CSWClass* pClass = &g_pRules->m_pClasses[nClass];
+    CSWClass* pClass = &g_pRules->m_lstClasses[nClass];
     if (pClass == NULL)
     {
         return 0;
@@ -1478,7 +1478,7 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, int& bNormal,
     if (g_pRules->GetFeat(nFeat) != NULL)
     {
         unsigned char nIndex = m_nClassCount - 1;
-        CSWClass* pClass = &g_pRules->m_pClasses[GetClass(nIndex)];
+        CSWClass* pClass = &g_pRules->m_lstClasses[GetClass(nIndex)];
         if (pClass != NULL)
         {
             if (pClass->IsNormalFeat(nFeat) != 0)
@@ -1495,7 +1495,7 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, int& bNormal,
 // PC 0x006491A0  Xbox 0x000ABC20
 void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, BOOL bAllSkills)
 {
-    CSWClass* pClass = &g_pRules->m_pClasses[(unsigned char)nClass];
+    CSWClass* pClass = &g_pRules->m_lstClasses[(unsigned char)nClass];
     int nSkillPoints = m_nSkillPoints;
     int nNumSkills = g_pRules->m_nNumSkills;
 
@@ -1506,7 +1506,7 @@ void CSWCLevelUpStats::AddDefaultPackageSkills(int nClass, BOOL bAllSkills)
         {
             if (!bAllSkills)
             {
-                CSWSkill* pSkill = &g_pRules->m_pSkills[(unsigned short)nSkill];
+                CSWSkill* pSkill = &g_pRules->m_lstSkills[(unsigned short)nSkill];
                 if (!pSkill->m_bNPCCanUse)
                 {
                     continue;
@@ -1564,7 +1564,7 @@ void CSWCCreatureStats_ClassInfo::RemoveKnownSpell(unsigned char nLevel,
 void CSWCLevelUpStats::SetSTRBase(unsigned char nValue)
 {
     m_aAbilities[0] = nValue;
-    m_nStrength = nValue + g_pRules->m_pRaces[m_nRace].m_nStrengthAdjust;
+    m_nStrength = nValue + g_pRules->m_lstRaces[m_nRace].m_nStrengthAdjust;
     InitializeCombatInformation();
 }
 // PC 0x0064A100  Xbox 0x000ACAA0
@@ -1574,7 +1574,7 @@ void CSWCLevelUpStats::SetDEXBase(unsigned char nValue, BOOL bUpdate)
                                             (int)floor(m_nDexterity * 0.5) - 5);
     unsigned short nRace = m_nRace;
     m_aAbilities[1] = nValue;
-    m_nDexterity = nValue + g_pRules->m_pRaces[nRace].m_nDexterityAdjust;
+    m_nDexterity = nValue + g_pRules->m_lstRaces[nRace].m_nDexterityAdjust;
     SetReflexSavingThrow();
     if (bUpdate != FALSE)
     {
@@ -1599,7 +1599,7 @@ void CSWCLevelUpStats::SetClass(unsigned char nIndex, unsigned char nClass)
         SetFortSavingThrow();
         if (m_nHitPointsBase == 0)
         {
-            short nHitDie = g_pRules->m_pClasses[nClass].m_nHitDie;
+            short nHitDie = g_pRules->m_lstClasses[nClass].m_nHitDie;
             m_nHitPointsBase = nHitDie;
             short nHitPoints = nHitDie + CalcStatModifier(m_nConstitution);
             if (nHitPoints < 1)
@@ -1634,7 +1634,7 @@ BOOL CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
         return FALSE;
     }
 
-    CSWClass* pLeveledClass = &g_pRules->m_pClasses[GetClassLeveledUpIn()];
+    CSWClass* pLeveledClass = &g_pRules->m_lstClasses[GetClassLeveledUpIn()];
     unsigned char nGrantedLevel = pLeveledClass->GetLevelFeatGranted(nFeat);
     if (nGrantedLevel != CSWClass::FEAT_GRANTED_LEVEL_INVALID &&
         nGrantedLevel > GetLevel())
@@ -1653,7 +1653,7 @@ BOOL CSWCLevelUpStats::FeatRequirementsMet(unsigned short nFeat,
                 break;
             }
             unsigned char nClass = GetClass(i);
-            CSWClass* pClass = &g_pRules->m_pClasses[nClass];
+            CSWClass* pClass = &g_pRules->m_lstClasses[nClass];
             if (pClass->m_bSpellCaster)
             {
                 unsigned char nCharisma = m_aAbilities[ABILITY_CHARISMA];
@@ -1906,7 +1906,7 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList)
     {
         EXOLOG("CSWCLevelUpStats::AddGrantedFeats() attack modifier %d\n", CalculateAttackModifier());
     }
-    CSWRace* pRace = &g_pRules->m_pRaces[m_nRace];
+    CSWRace* pRace = &g_pRules->m_lstRaces[m_nRace];
     for (int i = 0; i < g_pRules->m_nNumFeats; i++)
     {
         if (g_pRules->GetFeat(i) != NULL)
@@ -1923,7 +1923,7 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList)
             else
             {
                 CSWClass* pClass =
-                    &g_pRules->m_pClasses[GetClassLeveledUpIn()];
+                    &g_pRules->m_lstClasses[GetClassLeveledUpIn()];
                 unsigned char nGrantedLevel;
                 if (pClass != NULL &&
                     pClass->IsGrantedFeat(i, nGrantedLevel) &&
@@ -2003,7 +2003,7 @@ unsigned char CSWCLevelUpStats::AddDefaultPackageSpells(
     unsigned char nClass = GetClassLeveledUpIn();
     int nChosen = 0;
     int nNumSpells = g_pRules->m_pSpellArray->GetNumSpells();
-    CSWClass* pClass = &g_pRules->m_pClasses[nClass];
+    CSWClass* pClass = &g_pRules->m_lstClasses[nClass];
     int i = 1;
 
     if (pClass->m_bSpellCaster)
@@ -2132,7 +2132,7 @@ void CSWCCreatureStats::UpdateAbilityModifiedSkillRanks()
 {
     for (unsigned short i = 0; i < g_pRules->m_nNumSkills; i++)
     {
-        if (!g_pRules->m_pSkills[i].m_bUntrained &&
+        if (!g_pRules->m_lstSkills[i].m_bUntrained &&
             GetSkillRankBase(i) == 0)
         {
             SetSkillRank(i, 0);
@@ -2148,7 +2148,7 @@ unsigned char CSWCCreatureStats::CalculateUnarmedDamageDice()
 {
     int nSizeCategory;
     g_pRules->m_p2DArrays->m_pAppearance->GetINTEntry(
-        g_pRules->m_pRaces[m_nRace].m_nAppearance,
+        g_pRules->m_lstRaces[m_nRace].m_nAppearance,
         CTwoDimArrays::COL2DA_APPEARANCETABLE_SIZECATEGORY, &nSizeCategory);
     return 0;
 }
@@ -2157,7 +2157,7 @@ unsigned char CSWCCreatureStats::CalculateUnarmedDamageDie()
 {
     int nSizeCategory;
     g_pRules->m_p2DArrays->m_pAppearance->GetINTEntry(
-        g_pRules->m_pRaces[m_nRace].m_nAppearance,
+        g_pRules->m_lstRaces[m_nRace].m_nAppearance,
         CTwoDimArrays::COL2DA_APPEARANCETABLE_SIZECATEGORY, &nSizeCategory);
     return 0;
 }
@@ -2183,7 +2183,7 @@ unsigned char CSWCLevelUpStats::AddDefaultPackageFeats(
     }
 
     unsigned char nFeatsLeft = nBonus + nNormal;
-    CSWClass* pClass = &g_pRules->m_pClasses[(unsigned char)nClass];
+    CSWClass* pClass = &g_pRules->m_lstClasses[(unsigned char)nClass];
 
     for (int i = 1, nNumFeats = g_pRules->m_nNumFeats;
          nFeatsLeft > 0 && i <= nNumFeats; i++)

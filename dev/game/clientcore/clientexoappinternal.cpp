@@ -1238,7 +1238,7 @@ void CClientExoAppInternal::StopServices()  // PC 0x00604130  Xbox 0x00034000
         delete m_pClientAIMaster;
         m_pClientAIMaster = NULL;
     }
-    while (m_lstPlayerList.m_pInternal->m_pHead != NULL)
+    while (m_lstPlayerList.m_pcExoLinkedListInternal->m_pHead != NULL)
     {
         CSWCPlayer* pPlayer = m_lstPlayerList.RemoveHead();
         if (pPlayer != NULL)
@@ -1572,7 +1572,7 @@ void CClientExoAppInternal::RemoveObjectFromHitcheckIgnoreList(
     {
         if (pOid != NULL && *pOid == oidObject)
         {
-            m_lstHitcheckIgnoreList.m_pInternal->Remove(pNode);
+            m_lstHitcheckIgnoreList.m_pcExoLinkedListInternal->Remove(pNode);
             delete pOid;
             return;
         }
@@ -1780,9 +1780,9 @@ int CClientExoAppInternal::Uninitialize()
     m_bModuleServicesActive = FALSE;
 
     CQueuedAnim* pAnimation;
-    while (m_lstPlayerAnimations.m_pInternal->m_pHead != NULL)
+    while (m_lstPlayerAnimations.m_pcExoLinkedListInternal->m_pHead != NULL)
     {
-        pAnimation = (CQueuedAnim*)m_lstPlayerAnimations.m_pInternal->RemoveHead();
+        pAnimation = (CQueuedAnim*)m_lstPlayerAnimations.m_pcExoLinkedListInternal->RemoveHead();
         if (pAnimation != NULL)
         {
             delete pAnimation;
@@ -10886,7 +10886,7 @@ void CClientExoAppInternal::StopServices()
         delete m_pClientAIMaster;
         m_pClientAIMaster = NULL;
     }
-    while (m_lstPlayerList.m_pInternal->m_pHead != NULL)
+    while (m_lstPlayerList.m_pcExoLinkedListInternal->m_pHead != NULL)
     {
         CSWCPlayer* pPlayer = m_lstPlayerList.RemoveHead();
         if (pPlayer != NULL)

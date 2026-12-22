@@ -132,7 +132,7 @@ void CSWBaseItemArray::Load()
         pTable->GetCExoStringEntry(nItem, "DefaultIcon", &sValue);
         m_pBaseItems[nItem].SetDefaultIcon(CResRef(sValue));
         pTable->GetINTEntry(nItem, "Container", &nValue);
-        m_pBaseItems[nItem].SetIsContainer(nValue);
+        m_pBaseItems[nItem].SetContainer(nValue);
         pTable->GetINTEntry(nItem, "WeaponWield", &nValue);
         m_pBaseItems[nItem].SetWeaponWield((char)nValue);
         pTable->GetINTEntry(nItem, "WeaponType", &nValue);

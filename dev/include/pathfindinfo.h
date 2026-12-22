@@ -158,7 +158,7 @@ public:
         }
     }
 
-    int m_bClientMoving;
+    BOOL m_bClientMoving;
     float m_fPersonalSpace;
     float m_fCreaturePersonalSpace;
 
@@ -167,7 +167,7 @@ public:
     float m_fHeight;
     float m_fHitDistance;
     BOOL m_bUnsmoothedPath;
-    int m_bInterTileOnly;
+    BOOL m_bInterTileOnly;
     BOOL m_bGenerateClosestPointPath;
     int m_nMovementRate;
     unsigned long m_oidSelf;

@@ -67,35 +67,35 @@ int CSWArea::AddStaticObject(unsigned long nId, const Vector& vOrientation,
                              const Vector& vPosition, int nVertices,
                              Vector* pVertices, int nTriangles, int* pTriangles)
 {
-    if (m_nStaticObjectAlloc == m_nStaticObjectCount)
+    if (m_nStaticObjects == m_nStaticObjectsFilled)
     {
         GrowStaticObjectArray();
     }
     int nVertexStart;
     int nTriangleStart;
-    if (m_nStaticObjectCount == 0)
+    if (m_nStaticObjectsFilled == 0)
     {
         nVertexStart = 0;
         nTriangleStart = 0;
     }
     else
     {
-        nVertexStart = m_nStaticObjectVertexCount;
-        nTriangleStart = m_nStaticTriangleCount;
+        nVertexStart = m_nStaticObjectVertices;
+        nTriangleStart = m_nStaticObjectTriangles;
     }
-    if (nVertexStart + nVertices >= m_nStaticVertexAlloc)
+    if (nVertexStart + nVertices >= m_nStaticObjectVertexArraySize)
     {
         GrowStaticObjectVertices(nVertices);
     }
-    if ((nTriangleStart + nTriangles) * 3 >= m_nStaticTriangleAlloc)
+    if ((nTriangleStart + nTriangles) * 3 >= m_nStaticObjectTriangleArraySize)
     {
         GrowStaticObjectTriangles(nTriangles);
     }
-    m_pnStaticObjectsVertexStart[m_nStaticObjectCount] = nVertexStart;
-    m_pnStaticObjectsVertexCount[m_nStaticObjectCount] = nVertices;
-    m_pnStaticObjectsTriangleStart[m_nStaticObjectCount] = nTriangleStart;
-    m_pnStaticObjectsTriangleCount[m_nStaticObjectCount] = nTriangles;
-    m_poidStaticObjectsObjectIds[m_nStaticObjectCount++] = nId;
+    m_pnStaticObjectsVertexStart[m_nStaticObjectsFilled] = nVertexStart;
+    m_pnStaticObjectsVertexCount[m_nStaticObjectsFilled] = nVertices;
+    m_pnStaticObjectsTriangleStart[m_nStaticObjectsFilled] = nTriangleStart;
+    m_pnStaticObjectsTriangleCount[m_nStaticObjectsFilled] = nTriangles;
+    m_poidStaticObjectsObjectIds[m_nStaticObjectsFilled++] = nId;
     int i;
     for (i = 0; i < nVertices; i++)
     {
@@ -109,27 +109,27 @@ int CSWArea::AddStaticObject(unsigned long nId, const Vector& vOrientation,
     {
         m_pnStaticObjectTriangles[nTriangleStart * 3 + i] = nVertexStart + pTriangles[i];
     }
-    m_nStaticTriangleCount += nTriangles;
-    m_nStaticObjectVertexCount += nVertices;
-    return m_nStaticObjectCount - 1;
+    m_nStaticObjectTriangles += nTriangles;
+    m_nStaticObjectVertices += nVertices;
+    return m_nStaticObjectsFilled - 1;
 }
 // Dead code: not in the PC executable
 void CSWArea::GrowStaticObjectArray()
 {
-    if (m_nStaticObjectAlloc == 0)
+    if (m_nStaticObjects == 0)
     {
-        m_nStaticObjectAlloc = 16;
+        m_nStaticObjects = 16;
     }
     else
     {
-        m_nStaticObjectAlloc *= 2;
+        m_nStaticObjects *= 2;
     }
-    int* pTriangleStarts = new int[m_nStaticObjectAlloc];
-    int* pTriangleCounts = new int[m_nStaticObjectAlloc];
-    int* pVertexStarts = new int[m_nStaticObjectAlloc];
-    int* pVertexCounts = new int[m_nStaticObjectAlloc];
-    unsigned long* pIds = new unsigned long[m_nStaticObjectAlloc];
-    for (int i = 0; i < m_nStaticObjectCount; i++)
+    int* pTriangleStarts = new int[m_nStaticObjects];
+    int* pTriangleCounts = new int[m_nStaticObjects];
+    int* pVertexStarts = new int[m_nStaticObjects];
+    int* pVertexCounts = new int[m_nStaticObjects];
+    unsigned long* pIds = new unsigned long[m_nStaticObjects];
+    for (int i = 0; i < m_nStaticObjectsFilled; i++)
     {
         pTriangleStarts[i] = m_pnStaticObjectsTriangleStart[i];
         pTriangleCounts[i] = m_pnStaticObjectsTriangleCount[i];
@@ -151,62 +151,62 @@ void CSWArea::GrowStaticObjectArray()
 // Dead code: not in the PC executable
 void CSWArea::GrowStaticObjectVertices(int nAdditional)
 {
-    int nNewAlloc = m_nStaticVertexAlloc;
+    int nNewAlloc = m_nStaticObjectVertexArraySize;
     if (nNewAlloc == 0)
     {
         nNewAlloc = 16;
     }
-    while (nNewAlloc <= m_nStaticObjectVertexCount + nAdditional)
+    while (nNewAlloc <= m_nStaticObjectVertices + nAdditional)
     {
         nNewAlloc *= 2;
     }
     Vector* pVertices = new Vector[nNewAlloc];
-    for (int i = 0; i < m_nStaticObjectVertexCount; i++)
+    for (int i = 0; i < m_nStaticObjectVertices; i++)
     {
         pVertices[i] = m_pvStaticObjectVertices[i];
     }
     delete[] m_pvStaticObjectVertices;
-    m_nStaticVertexAlloc = nNewAlloc;
+    m_nStaticObjectVertexArraySize = nNewAlloc;
     m_pvStaticObjectVertices = pVertices;
 }
 // Dead code: not in the PC executable
 void CSWArea::GrowStaticObjectTriangles(int nAdditional)
 {
-    int nNewAlloc = m_nStaticTriangleAlloc;
+    int nNewAlloc = m_nStaticObjectTriangleArraySize;
     if (nNewAlloc == 0)
     {
         nNewAlloc = 48;
     }
-    while (nNewAlloc <= (m_nStaticTriangleCount + nAdditional) * 3)
+    while (nNewAlloc <= (m_nStaticObjectTriangles + nAdditional) * 3)
     {
         nNewAlloc *= 2;
     }
     int* pTriangles = new int[nNewAlloc];
-    for (int i = 0; i < m_nStaticTriangleCount * 3; i++)
+    for (int i = 0; i < m_nStaticObjectTriangles * 3; i++)
     {
         pTriangles[i] = m_pnStaticObjectTriangles[i];
     }
     delete[] m_pnStaticObjectTriangles;
-    m_nStaticTriangleAlloc = nNewAlloc;
+    m_nStaticObjectTriangleArraySize = nNewAlloc;
     m_pnStaticObjectTriangles = pTriangles;
 }
 // PC 0x0058F800  Xbox 0x000BF5B0
 int CSWArea::InitializeStaticObjects()
 {
-    m_nStaticObjectVertexCount = 0;
+    m_nStaticObjectVertices = 0;
     m_pnStaticObjectTriangles = 0;
-    m_nStaticTriangleCount = 0;
+    m_nStaticObjectTriangles = 0;
     m_pvStaticObjectVertices = 0;
-    m_nStaticObjectAlloc = 0;
-    m_nStaticObjectCount = 0;
+    m_nStaticObjects = 0;
+    m_nStaticObjectsFilled = 0;
     m_pnStaticObjectsTriangleStart = 0;
     m_pnStaticObjectsTriangleCount = 0;
     m_pnStaticObjectsVertexStart = 0;
     m_pnStaticObjectsVertexCount = 0;
     m_poidStaticObjectsObjectIds = 0;
-    m_nStaticVertexAlloc = 0;
-    m_nStaticTriangleAlloc = 0;
-    m_nBoundingBoxAlloc = 0;
+    m_nStaticObjectVertexArraySize = 0;
+    m_nStaticObjectTriangleArraySize = 0;
+    m_nStaticBoundingBoxes = 0;
     m_nStaticBoundingBoxesFilled = 0;
     m_pvStaticBoundingBoxes = 0;
     m_poidStaticBBObjectIds = 0;
@@ -336,7 +336,7 @@ int CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
 // Dead code: not in the PC executable
 void CSWArea::RemoveStaticObject(int nIndex)
 {
-    if (nIndex == -1 || nIndex >= m_nStaticObjectCount)
+    if (nIndex == -1 || nIndex >= m_nStaticObjectsFilled)
     {
         return;
     }
@@ -350,17 +350,17 @@ void CSWArea::RemoveStaticObject(int nIndex)
     m_pnStaticObjectsTriangleCount[nIndex] = 0;
     m_poidStaticObjectsObjectIds[nIndex] = AREA_INVALID_OBJECT_ID;
     int i;
-    for (i = nVertexStart + nVertices; i < m_nStaticObjectVertexCount; i++)
+    for (i = nVertexStart + nVertices; i < m_nStaticObjectVertices; i++)
     {
         m_pvStaticObjectVertices[i - nVertices] = m_pvStaticObjectVertices[i];
     }
-    for (i = (nTriangleStart + nTriangles) * 3; i < m_nStaticTriangleCount * 3; i++)
+    for (i = (nTriangleStart + nTriangles) * 3; i < m_nStaticObjectTriangles * 3; i++)
     {
         m_pnStaticObjectTriangles[i - nTriangles * 3] = m_pnStaticObjectTriangles[i] - nVertices;
     }
-    m_nStaticTriangleCount -= nTriangles;
-    m_nStaticObjectVertexCount -= nVertices;
-    for (i = nIndex + 1; i < m_nStaticObjectCount; i++)
+    m_nStaticObjectTriangles -= nTriangles;
+    m_nStaticObjectVertices -= nVertices;
+    for (i = nIndex + 1; i < m_nStaticObjectsFilled; i++)
     {
         m_pnStaticObjectsVertexStart[i] -= nVertices;
         m_pnStaticObjectsTriangleStart[i] -= nTriangles;
@@ -395,10 +395,10 @@ BOOL CSWArea::SetWind(unsigned char nWind)
 int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
                                   const Vector& vMax)
 {
-    EXOXBOXASSERT(m_nStaticBoundingBoxesFilled <= m_nBoundingBoxAlloc);
-    if (m_nStaticBoundingBoxesFilled == m_nBoundingBoxAlloc)
+    EXOXBOXASSERT(m_nStaticBoundingBoxesFilled <= m_nStaticBoundingBoxes);
+    if (m_nStaticBoundingBoxesFilled == m_nStaticBoundingBoxes)
     {
-        int nNewAlloc = m_nBoundingBoxAlloc * 2;
+        int nNewAlloc = m_nStaticBoundingBoxes * 2;
         if (nNewAlloc <= 8)
         {
             nNewAlloc = 8;
@@ -417,7 +417,7 @@ int CSWArea::AddStaticBoundingBox(unsigned long nId, const Vector& vMin,
                    m_nStaticBoundingBoxesFilled * sizeof(unsigned long));
             delete m_poidStaticBBObjectIds;
         }
-        m_nBoundingBoxAlloc = nNewAlloc;
+        m_nStaticBoundingBoxes = nNewAlloc;
         m_pvStaticBoundingBoxes = pBoxes;
         m_poidStaticBBObjectIds = pIds;
     }

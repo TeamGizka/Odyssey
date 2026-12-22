@@ -31,10 +31,10 @@ CGameEffect::~CGameEffect()
         m_pLinkRight = NULL;
     }
 
-    if (m_pIntegers != NULL)
+    if (m_nParamInteger != NULL)
     {
-        delete m_pIntegers;
-        m_pIntegers = NULL;
+        delete m_nParamInteger;
+        m_nParamInteger = NULL;
     }
 }
 // PC 0x00503630  Xbox 0x001F4820
@@ -42,37 +42,37 @@ void CGameEffect::SetNumIntegers(int nNumIntegers)
 {
     m_nNumIntegers = nNumIntegers;
 
-    if (m_pIntegers != NULL)
+    if (m_nParamInteger != NULL)
     {
-        delete m_pIntegers;
-        m_pIntegers = NULL;
+        delete m_nParamInteger;
+        m_nParamInteger = NULL;
     }
 
-    m_pIntegers = new int[m_nNumIntegers];
-    memset(m_pIntegers, 0, m_nNumIntegers * 4);
+    m_nParamInteger = new int[m_nNumIntegers];
+    memset(m_nParamInteger, 0, m_nNumIntegers * 4);
 }
 // PC 0x00503690  Xbox 0x001F4880
 int CGameEffect::GetInteger(int nIndex)
 {
-    return m_pIntegers[nIndex];
+    return m_nParamInteger[nIndex];
 }
 // PC 0x005036A0  Xbox 0x001F4890
 void CGameEffect::SetInteger(int nIndex, int nValue)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < m_nNumIntegers);
-    m_pIntegers[nIndex] = nValue;
+    m_nParamInteger[nIndex] = nValue;
 }
 // PC 0x005036C0  Xbox 0x001F48D0
 float CGameEffect::GetFloat(int nIndex)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
-    return m_fFloat[nIndex];
+    return m_nParamFloat[nIndex];
 }
 // PC 0x005036D0  Xbox 0x001F48F0
 void CGameEffect::SetFloat(int nIndex, float fValue)
 {
     EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
-    m_fFloat[nIndex] = fValue;
+    m_nParamFloat[nIndex] = fValue;
 }
 // PC 0x005036E0  Xbox 0x001F4920
 unsigned long CGameEffect::GetObjectID(int nIndex)
@@ -146,7 +146,7 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < m_nNumIntegers; i++)
         {
             pRes->AddListElement(&element, &list, 3);
-            int nValue = m_pIntegers[i];
+            int nValue = m_nParamInteger[i];
             pRes->WriteFieldINT(&element, nValue, "Value");
         }
     }
@@ -159,7 +159,7 @@ int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldFLOAT(&element, GetFloat(nFloat), "Value");
     }
 #else
-    float* pFloat = m_fFloat;
+    float* pFloat = m_nParamFloat;
     for (int nFloat = 4; nFloat != 0; nFloat--)
     {
         pRes->AddListElement(&element, &list, 4);
@@ -265,7 +265,7 @@ int CGameEffect::GetEffectTypeScriptConstant()
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SETSTATE)
     {
-        switch (m_pIntegers[0])
+        switch (m_nParamInteger[0])
         {
         case 1:
             nResult = 24;
@@ -498,12 +498,12 @@ CGameEffect::CGameEffect(BOOL bDynamic)
     m_pLinkRight = NULL;
     m_nCasterLevel = -1;
     m_nSpellId = -1;
-    m_pIntegers = NULL;
+    m_nParamInteger = NULL;
     m_nNumIntegers = 8;
-    m_pIntegers = new int[m_nNumIntegers];
-    memset(m_pIntegers, 0, m_nNumIntegers * 4);
+    m_nParamInteger = new int[m_nNumIntegers];
+    memset(m_nParamInteger, 0, m_nNumIntegers * 4);
 
-    memset(m_fFloat, 0, sizeof(m_fFloat));
+    memset(m_nParamFloat, 0, sizeof(m_nParamFloat));
 
     for (int nString = 0; nString < 6; nString++)
     {
@@ -528,12 +528,12 @@ CGameEffect::CGameEffect(CGameEffect* pEffect)
     m_oidCreator = OBJECT_INVALID;
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
-    m_pIntegers = NULL;
+    m_nParamInteger = NULL;
     m_nSpellId = -1;
     m_nCasterLevel = 0;
     SetNumIntegers(pEffect->m_nNumIntegers);
 
-    memset(m_fFloat, 0, sizeof(m_fFloat));
+    memset(m_nParamFloat, 0, sizeof(m_nParamFloat));
 
     for (int nString = 0; nString < 6; nString++)
     {
@@ -592,13 +592,13 @@ void CGameEffect::CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers)
         {
             for (int i = 0; i < m_nNumIntegers; i++)
             {
-                m_pIntegers[i] = pEffect->m_pIntegers[i];
+                m_nParamInteger[i] = pEffect->m_nParamInteger[i];
             }
 
-            m_fFloat[0] = pEffect->m_fFloat[0];
-            m_fFloat[1] = pEffect->m_fFloat[1];
-            m_fFloat[2] = pEffect->m_fFloat[2];
-            m_fFloat[3] = pEffect->m_fFloat[3];
+            m_nParamFloat[0] = pEffect->m_nParamFloat[0];
+            m_nParamFloat[1] = pEffect->m_nParamFloat[1];
+            m_nParamFloat[2] = pEffect->m_nParamFloat[2];
+            m_nParamFloat[3] = pEffect->m_nParamFloat[3];
             m_oidParamObjectID[0] = pEffect->m_oidParamObjectID[0];
             m_oidParamObjectID[1] = pEffect->m_oidParamObjectID[1];
             m_oidParamObjectID[2] = pEffect->m_oidParamObjectID[2];
@@ -644,13 +644,13 @@ CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
 
     for (int i = 0; i < m_nNumIntegers; i++)
     {
-        m_pIntegers[i] = cEffect.m_pIntegers[i];
+        m_nParamInteger[i] = cEffect.m_nParamInteger[i];
     }
 
-    m_fFloat[0] = cEffect.m_fFloat[0];
-    m_fFloat[1] = cEffect.m_fFloat[1];
-    m_fFloat[2] = cEffect.m_fFloat[2];
-    m_fFloat[3] = cEffect.m_fFloat[3];
+    m_nParamFloat[0] = cEffect.m_nParamFloat[0];
+    m_nParamFloat[1] = cEffect.m_nParamFloat[1];
+    m_nParamFloat[2] = cEffect.m_nParamFloat[2];
+    m_nParamFloat[3] = cEffect.m_nParamFloat[3];
     m_oidParamObjectID[0] = cEffect.m_oidParamObjectID[0];
     m_oidParamObjectID[1] = cEffect.m_oidParamObjectID[1];
     m_oidParamObjectID[2] = cEffect.m_oidParamObjectID[2];
@@ -679,7 +679,7 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
 
     for (i = 0; i < m_nNumIntegers; i++)
     {
-        if (m_pIntegers[i] != cEffect.m_pIntegers[i])
+        if (m_nParamInteger[i] != cEffect.m_nParamInteger[i])
         {
             return 0;
         }
@@ -687,7 +687,7 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
 
     for (i = 0; i < 4; i++)
     {
-        if (m_fFloat[i] != cEffect.m_fFloat[i])
+        if (m_nParamFloat[i] != cEffect.m_nParamFloat[i])
         {
             return 0;
         }
@@ -829,7 +829,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                         SetInteger(nElement,
                             pRes->ReadFieldINT(&element, "Value", bSuccess, 0));
 #else
-                        m_pIntegers[nElement] =
+                        m_nParamInteger[nElement] =
                             pRes->ReadFieldINT(&element, "Value", bSuccess, 0);
 #endif
                         nElement++;
@@ -841,7 +841,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
 #ifdef _XBOX
                     SetInteger(nElement, 0);
 #else
-                    m_pIntegers[nElement] = 0;
+                    m_nParamInteger[nElement] = 0;
 #endif
                     nIndex++;
                 }
@@ -854,7 +854,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                         SetInteger(nElement,
                             pRes->ReadFieldINT(&element, "Value", bSuccess, 0));
 #else
-                        m_pIntegers[nElement] =
+                        m_nParamInteger[nElement] =
                             pRes->ReadFieldINT(&element, "Value", bSuccess, 0);
 #endif
                         nElement++;
@@ -877,7 +877,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                 SetInteger(i,
                     pRes->ReadFieldINT(&element, "Value", bSuccess, 0));
 #else
-                m_pIntegers[i] =
+                m_nParamInteger[i] =
                     pRes->ReadFieldINT(&element, "Value", bSuccess, 0);
 #endif
             }
@@ -887,7 +887,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     if (pRes->GetList(&list, pStruct, "FloatList") == 1)
     {
         unsigned int j = 0;
-        float* pFloat = m_fFloat;
+        float* pFloat = m_nParamFloat;
         for (; j < 4; j++, pFloat++)
         {
             pRes->GetListElement(&element, &list, j);

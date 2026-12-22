@@ -6229,7 +6229,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBattleTrack(int nCommand,
     pArea = pServerExoApp->GetAreaByGameObjectID(oidArea);
     if (pArea != NULL)
     {
-        nTrack = pArea->m_pAmbientSound->m_nBattleMusicTrack;
+        nTrack = pArea->m_pAmbientSound->m_nBattleTrack;
     }
     return g_pVirtualMachine->StackPushInteger(nTrack) != 0 ? 0 : -2000;
 }
@@ -9006,7 +9006,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsRacialTypePlayable(int nComman
             nRace = g_pRules->m_nNumRaces;
         }
     }
-    if (g_pRules->m_pRaces[(unsigned short)nRace].m_bPlayerRace != FALSE)
+    if (g_pRules->m_lstRaces[(unsigned short)nRace].m_bPlayerRace != FALSE)
     {
         bPlayable = true;
     }
@@ -10352,19 +10352,19 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMatchedStringsCount(
 int CSWVirtualMachineCommands::ExecuteCommandGetMatchedStringsNum(int nCommand,
                                                                    int nArgs)
 {
-    int nMatchedStringsNum;
+    int nMatchedPos;
     CServerExoApp* pServerExoApp;
     CSWSObject* pObject;
 
-    nMatchedStringsNum = 0;
+    nMatchedPos = 0;
     pServerExoApp = g_pAppManager->m_pServerExoApp;
     if (pServerExoApp->GetObjectArray()->GetGameObject(
             m_oidObject, (CGameObject**)&pObject) == CGameObjectArray::SUCCESS &&
         pObject != NULL)
     {
-    nMatchedStringsNum = pObject->m_nMatchedPos;
+    nMatchedPos = pObject->m_nMatchedPos;
     }
-    return g_pVirtualMachine->StackPushInteger(nMatchedStringsNum) != 0 ? 0 :
+    return g_pVirtualMachine->StackPushInteger(nMatchedPos) != 0 ? 0 :
                                                                         -2000;
 }
 // PC 0x0053BD80  Xbox 0x00260E40
@@ -19657,7 +19657,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetJournalQuestEntryPicture(
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oObject);
         if (pCreature != NULL)
         {
-            CSWSScriptVarTable* pVariables = &pCreature->m_lScriptVars;
+            CSWSScriptVarTable* pVariables = &pCreature->m_ScriptVars;
             if (pVariables != NULL)
                 pVariables->SetInt(sVariable, nPictureIndex, 0);
             if (bAllPartyMembers)
@@ -19675,7 +19675,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetJournalQuestEntryPicture(
                                 ->GetCreatureByGameObjectID(pMembers[i]);
                             if (pMember != NULL && pMember != pCreature)
                             {
-                                CSWSScriptVarTable* pVariables = &pMember->m_lScriptVars;
+                                CSWSScriptVarTable* pVariables = &pMember->m_ScriptVars;
                                 if (pVariables != NULL)
                                     pVariables->SetInt(sVariable, nPictureIndex, 0);
                             }
@@ -19700,7 +19700,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetJournalQuestEntryPicture(
                 CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
                 if (pCreature != NULL)
                 {
-                    CSWSScriptVarTable* pVariables = &pCreature->m_lScriptVars;
+                    CSWSScriptVarTable* pVariables = &pCreature->m_ScriptVars;
                     if (pVariables != NULL)
                         pVariables->SetInt(sVariable, nPictureIndex, 0);
                 }

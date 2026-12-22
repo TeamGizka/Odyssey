@@ -48,7 +48,7 @@ inline CSWSDialogReply::CSWSDialogReply()
 // PC 0x004CC4B0  Xbox 0x00188010
 inline unsigned long CSWSDialog::GetCurrentPlayerId()
 {
-    if (m_lstPlayers.GetHeadPos() != NULL)
+    if (m_lPlayers.GetHeadPos() != NULL)
     {
         return m_oidLastObject;
     }
@@ -114,13 +114,13 @@ void CSWSDialog::Cleanup()
     }
 
     ClearDialogOwnerInObject(m_oidDialogOwner);
-    if (m_lstPlayers.IsEmpty())
+    if (m_lPlayers.IsEmpty())
     {
         ClearDialogOwnerInObject(m_oidLastObject);
     }
-    while (!m_lstPlayers.IsEmpty())
+    while (!m_lPlayers.IsEmpty())
     {
-        CSWSDialogPlayer* pPlayer = m_lstPlayers.RemoveHead();
+        CSWSDialogPlayer* pPlayer = m_lPlayers.RemoveHead();
         g_pAppManager->m_pClientExoApp->GetInGameGui()->CloseDialog();
         ClearDialogOwnerInObject(pPlayer->m_oidPlayer);
         delete pPlayer;
@@ -624,25 +624,25 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
 // PC 0x0059FB60  Xbox 0x001885B0
 BOOL CSWSDialog::RemovePlayer(unsigned long oidPlayer)
 {
-    CExoLinkedListNode* pPosition = m_lstPlayers.GetHeadPos();
+    CExoLinkedListNode* pPosition = m_lPlayers.GetHeadPos();
     BOOL bFirstPlayer = TRUE;
-    CSWSDialogPlayer* pPlayer = m_lstPlayers.GetHead();
+    CSWSDialogPlayer* pPlayer = m_lPlayers.GetHead();
 
     while (pPlayer != NULL)
     {
         if (pPlayer->m_oidPlayer == oidPlayer)
         {
-            if (m_lstPlayers.Count() == 1 ||
+            if (m_lPlayers.Count() == 1 ||
                 (m_bMultiPCDialogViewOnly != FALSE && bFirstPlayer != FALSE))
             {
                 return FALSE;
             }
 
-            m_lstPlayers.Remove(pPosition);
+            m_lPlayers.Remove(pPosition);
             if (pPlayer->m_oidPlayer == m_oidLastObject)
             {
                 delete pPlayer;
-                CSWSDialogPlayer* pNewPlayer = m_lstPlayers.GetHead();
+                CSWSDialogPlayer* pNewPlayer = m_lPlayers.GetHead();
                 if (pNewPlayer != NULL)
                 {
                     m_oidLastObject = pNewPlayer->m_oidPlayer;
@@ -656,9 +656,9 @@ BOOL CSWSDialog::RemovePlayer(unsigned long oidPlayer)
             return TRUE;
         }
         bFirstPlayer = FALSE;
-        pPlayer = (CSWSDialogPlayer*)m_lstPlayers.GetNext(pPosition);
+        pPlayer = (CSWSDialogPlayer*)m_lPlayers.GetNext(pPosition);
     }
-    return m_lstPlayers.GetHeadPos() != NULL;
+    return m_lPlayers.GetHeadPos() != NULL;
 }
 // PC 0x0059FC30  Xbox 0x00188680
 CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeaker)
@@ -752,7 +752,7 @@ float CSWSDialog::SetDialogDelay(CSWSObject* pObject, CExoLocString& lsText,
     CExoString sText;
     float fDelay = 0.0f;
 
-    if (m_lstPlayers.IsEmpty() && bSound != FALSE)
+    if (m_lPlayers.IsEmpty() && bSound != FALSE)
     {
         CSWSMessage::GetLocStringServerTime((unsigned long)-1, lsText, sText,
                                             fDelay, m_nCurrentPlayerGender);
@@ -793,7 +793,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
         if (m_pStunts[i].m_sParticipant == "PLAYER")
         {
             pObjectIds[i] = pClient->ServerToClientObjectId(
-                m_lstPlayers.GetHeadPos() != NULL ? m_oidLastObject
+                m_lPlayers.GetHeadPos() != NULL ? m_oidLastObject
                                                   : OBJECT_INVALID);
         }
         else if (m_pStunts[i].m_sParticipant == "OWNER" ||
@@ -876,8 +876,8 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         return TRUE;
     }
 
-    CExoLinkedListNode* pPosition = m_lstPlayers.GetHeadPos();
-    CSWSDialogPlayer* pPlayer = m_lstPlayers.GetHead();
+    CExoLinkedListNode* pPosition = m_lPlayers.GetHeadPos();
+    CSWSDialogPlayer* pPlayer = m_lPlayers.GetHead();
     while (pPlayer != NULL)
     {
         if (pPlayer->m_nPlayerId == nPlayerId)
@@ -905,9 +905,9 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
             m_nCurrentPlayerGender = pPlayer->m_nGender;
             break;
         }
-        pPlayer = m_lstPlayers.GetNext(pPosition);
+        pPlayer = m_lPlayers.GetNext(pPosition);
     }
-    if (m_lstPlayers.GetHeadPos() != NULL && pPlayer == NULL)
+    if (m_lPlayers.GetHeadPos() != NULL && pPlayer == NULL)
     {
         return TRUE;
     }
@@ -923,10 +923,10 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
     }
     m_nSelectedReply = nReply;
     unsigned long nReplyIndex = m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex;
-    if (m_lstPlayers.GetHeadPos() != NULL)
+    if (m_lPlayers.GetHeadPos() != NULL)
     {
-        pPosition = m_lstPlayers.GetHeadPos();
-        pPlayer = m_lstPlayers.GetHead();
+        pPosition = m_lPlayers.GetHeadPos();
+        pPlayer = m_lPlayers.GetHead();
         while (pPlayer != NULL)
         {
             if (pPlayer->m_nPlayerId != nPlayerId)
@@ -953,10 +953,10 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
                             m_pReplies[nReplyIndex].m_nQuestEntry, pPlayer->m_nPlayerId);
             GiveDialogPlotXP(m_pReplies[nReplyIndex].m_nPlotIndex,
                              m_pReplies[nReplyIndex].m_fPlotXPPercentage);
-            pPlayer = m_lstPlayers.GetNext(pPosition);
+            pPlayer = m_lPlayers.GetNext(pPosition);
         }
     }
-    if (m_lstPlayers.GetHeadPos() != NULL)
+    if (m_lPlayers.GetHeadPos() != NULL)
     {
         m_oidLastReplySpeaker = m_oidLastObject;
     }
@@ -1300,9 +1300,9 @@ unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
         {
             BarkOneLine(m_pStartingEntries[nStart].m_nIndex);
             RunScript(pOwner, m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_cScript);
-            while (!m_lstPlayers.IsEmpty())
+            while (!m_lPlayers.IsEmpty())
             {
-                delete m_lstPlayers.RemoveHead();
+                delete m_lPlayers.RemoveHead();
             }
             return DIALOG_INDEX_INVALID;
         }
@@ -1313,9 +1313,9 @@ unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
             BarkOneLine(m_pStartingEntries[nStart].m_nIndex);
             RunScript(pOwner, m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_cScript);
             RunScript(pOwner, m_pReplies[m_pEntries[m_pStartingEntries[nStart].m_nIndex].m_pReplies[0].m_nIndex].m_cScript);
-            while (!m_lstPlayers.IsEmpty())
+            while (!m_lPlayers.IsEmpty())
             {
-                delete m_lstPlayers.RemoveHead();
+                delete m_lPlayers.RemoveHead();
             }
             return DIALOG_INDEX_INVALID;
         }
@@ -1839,8 +1839,8 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
     CSWSDialogReply* pReplies = new CSWSDialogReply[nReplies];
     pReplies[0].m_lsText.m_dwStringRef = -1;
     pReplies[0].m_nReplyIndex = DIALOG_INDEX_INVALID;
-    CExoLinkedListNode* pPosition = m_lstPlayers.GetHeadPos();
-    CSWSDialogPlayer* pPlayer = m_lstPlayers.GetHead();
+    CExoLinkedListNode* pPosition = m_lPlayers.GetHeadPos();
+    CSWSDialogPlayer* pPlayer = m_lPlayers.GetHead();
     do
     {
         unsigned long oidOldPlayer;
@@ -1850,7 +1850,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 pPlayer->m_nPlayerId != nPlayerId)
             {
                 bFirstPlayer = FALSE;
-                pPlayer = m_lstPlayers.GetNext(pPosition);
+                pPlayer = m_lPlayers.GetNext(pPosition);
                 continue;
             }
             oidOldPlayer = m_oidLastObject;
@@ -1932,7 +1932,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                 }
             }
             bFirstPlayer = FALSE;
-            pPlayer = m_lstPlayers.GetNext(pPosition);
+            pPlayer = m_lPlayers.GetNext(pPosition);
         }
         else
         {
@@ -2092,7 +2092,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, unsigned long oidP
             unsigned long oidAnimation;
             if (pReplies[i].m_pAnimations[j].m_sParticipant == "PLAYER")
             {
-                if (m_lstPlayers.GetHeadPos() != NULL)
+                if (m_lPlayers.GetHeadPos() != NULL)
                     oidAnimation = m_oidLastObject;
                 else
                     oidAnimation = OBJECT_INVALID;
@@ -2377,10 +2377,10 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     {
         m_bRepliesSent = FALSE;
     }
-    if (m_lstPlayers.GetHeadPos() != NULL)
+    if (m_lPlayers.GetHeadPos() != NULL)
     {
-        pPosition = m_lstPlayers.GetHeadPos();
-        CSWSDialogPlayer* pPlayer = m_lstPlayers.GetHead();
+        pPosition = m_lPlayers.GetHeadPos();
+        CSWSDialogPlayer* pPlayer = m_lPlayers.GetHead();
         while (pPlayer != NULL)
         {
             SendDialogEntryNode(pPlayer->m_nPlayerId, pOwner->GetId(),
@@ -2390,16 +2390,16 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
                 return TRUE;
             AddJournalEntry(m_pEntries[nEntry].m_sQuest,
                 m_pEntries[nEntry].m_nQuestEntry, pPlayer->m_nPlayerId);
-            pPlayer = m_lstPlayers.GetNext(pPosition);
+            pPlayer = m_lPlayers.GetNext(pPosition);
         }
-        pPlayerIds = new unsigned long[m_lstPlayers.Count()];
-        pPosition = m_lstPlayers.GetHeadPos();
-        pPlayer = m_lstPlayers.GetHead();
+        pPlayerIds = new unsigned long[m_lPlayers.Count()];
+        pPosition = m_lPlayers.GetHeadPos();
+        pPlayer = m_lPlayers.GetHead();
         unsigned long* pId = pPlayerIds;
         while (pPlayer != NULL)
         {
             *pId++ = pPlayer->m_nPlayerId;
-            pPlayer = m_lstPlayers.GetNext(pPosition);
+            pPlayer = m_lPlayers.GetNext(pPosition);
         }
     }
     GiveDialogPlotXP(m_pEntries[nEntry].m_nPlotIndex,
@@ -2472,7 +2472,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     }
     if (pPlayerIds != NULL)
         delete[] pPlayerIds;
-    if (m_lstPlayers.GetHeadPos() != NULL)
+    if (m_lPlayers.GetHeadPos() != NULL)
         m_oidLastEntrySpeaker = pSpeaker->GetId();
     if (bSound || (m_pEntries[nEntry].m_nWaitFlags & CSWSDialogBase::WAIT_EXPLICIT_DELAY))
     {

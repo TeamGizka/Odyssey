@@ -492,7 +492,7 @@ void CSWGuiInGameItemEntry::SetItem(unsigned long oidItem, BOOL bEquipped,
         cIcon = "inone";
     }
     CSWGuiBorderParams* pParams = &m_cCountBorder.m_cParams;
-    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 // PC 0x006B6DC0  Xbox 0x000EBC80
@@ -1091,7 +1091,7 @@ void CSWGuiStoreItemEntry::SetItem(unsigned long oidItem, BOOL bUpdate)  // PC 0
         cIcon = "inone";
     }
     CSWGuiBorderParams* pParams = &m_cCountBorder.m_cParams;
-    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_MODE_BACKGROUND;
+    pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     pParams->SetFillImage(cIcon, 0);
 }
 #ifndef _XBOX

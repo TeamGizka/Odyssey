@@ -11,12 +11,12 @@ public:
         m_nMusicDayTrack = 2;
         m_nMusicNightTrack = 3;
         m_bBattlePlaying = FALSE;
-        m_nBattleMusicTrack = 1;
+        m_nBattleTrack = 1;
         m_bSoundPlaying = TRUE;
-        m_nAmbientDayTrack = 1;
-        m_nAmbientNightTrack = 2;
-        m_nAmbientDayVolume = 0;
-        m_nAmbientNightVolume = 0;
+        m_nSoundDayTrack = 1;
+        m_nSoundNightTrack = 2;
+        m_nDayVolume = 0;
+        m_nNightVolume = 0;
     }
     // PC 0x00504860
     ~CSWAmbientSound() {}
@@ -36,12 +36,12 @@ public:
     int m_nMusicDayTrack;
     int m_nMusicNightTrack;
     BOOL m_bBattlePlaying;
-    int m_nBattleMusicTrack;
+    int m_nBattleTrack;
     BOOL m_bSoundPlaying;
-    int m_nAmbientDayTrack;
-    int m_nAmbientNightTrack;
-    unsigned char m_nAmbientDayVolume;
-    unsigned char m_nAmbientNightVolume;
+    int m_nSoundDayTrack;
+    int m_nSoundNightTrack;
+    unsigned char m_nDayVolume;
+    unsigned char m_nNightVolume;
 
 };
 

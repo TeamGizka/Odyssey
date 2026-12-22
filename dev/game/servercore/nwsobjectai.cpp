@@ -1473,8 +1473,8 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     pServer->GetWorldTimer()->GetWorldTime(&nCurrentDay, &nCurrentTime);
     if (bFirstUpdate == TRUE)
     {
-        m_nAnimationStartDay = nCurrentDay;
-        m_nAnimationStartTime = nCurrentTime;
+        m_nLastAnimationCalendarDay = nCurrentDay;
+        m_nLastAnimationTimeOfDay = nCurrentTime;
         pNode->m_pParameter[3] = (void*)0;
         pServer = g_pAppManager->GetServerExoApp();
         if (GetId() == pServer->GetPlayerCreatureId())
@@ -1512,7 +1512,7 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     }
     pServer = g_pAppManager->GetServerExoApp();
     pServer->GetWorldTimer()->SubtractWorldTimes(
-        nCurrentDay, nCurrentTime, m_nAnimationStartDay, m_nAnimationStartTime,
+        nCurrentDay, nCurrentTime, m_nLastAnimationCalendarDay, m_nLastAnimationTimeOfDay,
         &nElapsedDay, &nElapsedTime);
 
     BOOL bDone = FALSE;
@@ -2755,8 +2755,8 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                 pAIMaster->m_nLastEvent[CServerAIMaster::LAST_EVENT_ACTION] = m_nCurrentAction;
             }
             m_nCurrentAction = ACTION_TYPE_INVALID;
-            m_nLastUpdateDay = nDay;
-            m_nLastUpdateTime = nTime;
+            m_nLastUpdateCalendarDay = nDay;
+            m_nLastUpdateTimeOfDay = nTime;
             if (nResult == ACTION_IN_DELAY)
                 m_lQueuedActions.AddTail(pNode);
             else if (nResult == ACTION_IN_PROGRESS)

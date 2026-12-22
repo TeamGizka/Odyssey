@@ -292,7 +292,7 @@ public:
     int m_nMouseAxisX;
     int m_nMouseAxisY;
     float m_fSteerValue;
-    int m_bSteerCentering;
+    BOOL m_bSteerCentering;
     unsigned char m_bUseInertia;
     unsigned char m_bDoBumping;
     CResRef m_cMusicResRef;
@@ -443,7 +443,7 @@ public:
 
     int m_nVolume;
     int m_nFrequency;
-    int m_bFrequencyIsRandom;
+    BOOL m_bFrequencyIsRandom;
 };
 
 class SWMGFollowerModel
