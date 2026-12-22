@@ -67,19 +67,6 @@ public:
     Vector m_vPosition;                     // +4
 };
 
-static inline BOOL IsAngleBefore(float fAngle, float fCurrentAngle)
-{
-    if (fCurrentAngle < PI && fAngle > PI)
-    {
-        return TRUE;
-    }
-    if (fCurrentAngle > PI && fAngle < PI)
-    {
-        return FALSE;
-    }
-    return fAngle < fCurrentAngle ? TRUE : FALSE;
-}
-
 // PC 0x004336C0
 void CCombat::Update()
 {
@@ -155,11 +142,25 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
             int nOrder = 0;
             if (fAngle == fCurrentAngle && fBestAngle != fCurrentAngle)
             {
-                nOrder = bBehind ? -1 : 1;
+                if (bBehind)
+                {
+                    nOrder = -1;
+                }
+                else
+                {
+                    nOrder = 1;
+                }
             }
             else if (fAngle != fCurrentAngle && fBestAngle == fCurrentAngle)
             {
-                nOrder = bBestBehind ? 1 : -1;
+                if (bBestBehind)
+                {
+                    nOrder = 1;
+                }
+                else
+                {
+                    nOrder = -1;
+                }
             }
             else if (fAngle != fBestAngle)
             {
@@ -192,12 +193,38 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                     }
                     else
                     {
-                        nOrder = IsAngleBefore(fBestAngle, fCurrentAngle) ? -1 : 1;
+                        BOOL bBefore;
+                        if (fCurrentAngle < PI && fBestAngle > PI)
+                        {
+                            bBefore = TRUE;
+                        }
+                        else if (fCurrentAngle > PI && fBestAngle < PI)
+                        {
+                            bBefore = FALSE;
+                        }
+                        else
+                        {
+                            bBefore = fBestAngle < fCurrentAngle ? TRUE : FALSE;
+                        }
+                        nOrder = bBefore ? -1 : 1;
                     }
                 }
                 else if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
                 {
-                    nOrder = IsAngleBefore(fAngle, fCurrentAngle) ? 1 : -1;
+                    BOOL bBefore;
+                    if (fCurrentAngle < PI && fAngle > PI)
+                    {
+                        bBefore = TRUE;
+                    }
+                    else if (fCurrentAngle > PI && fAngle < PI)
+                    {
+                        bBefore = FALSE;
+                    }
+                    else
+                    {
+                        bBefore = fAngle < fCurrentAngle ? TRUE : FALSE;
+                    }
+                    nOrder = bBefore ? 1 : -1;
                 }
                 else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle >= PI))
                 {
@@ -475,33 +502,6 @@ void CCombat::CombatCameraUpdate()
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -630,20 +630,17 @@ void WaterTextureController::Control()
         return;
     }
     m_nLastUpdate = texcurrentframe;
-    if (lowqualityblur == 0)
+    if (m_nUpdateCount % 2 == 0)
     {
-        if (m_nUpdateCount % 2 == 0)
-        {
-            m_nUpdateCount = 0;
-        }
-        else
-        {
-            ++m_nUpdateCount;
-            return;
-        }
+        m_nUpdateCount = 0;
+    }
+    else
+    {
+        ++m_nUpdateCount;
+        return;
     }
     m_nWaveType = (m_nWaveType + 1) % 3;
-    if (m_nWaveType == 0 || lowqualityblur == 0)
+    if (lowqualityblur == 0 || m_nWaveType == 0)
     {
         float fTime = min(DeltaT, WATER_MAX_DELTA_T) * m_fDistortSpeed * externalspeed * WATER_SPEED;
         int nWidth = m_nWaterWidth;
