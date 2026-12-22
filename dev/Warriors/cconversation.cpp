@@ -1289,9 +1289,9 @@ void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CEx
     CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
     pEntry->m_lbEntry.m_bEnabled = FALSE;
     pEntry->ResizePanel(0.0f);
-    const CExoString& sEntry = g_pAppBase->GetGuiManager()->GetConversationEntry()->GetEntryText();
-    g_pAppBase->GetGuiManager()->GetConversationReply()->SetEntry(sEntry, m_oidConversationOwner);
+    g_pAppBase->GetGuiManager()->GetConversationReply()->SetEntry(g_pAppBase->GetGuiManager()->GetConversationEntry()->GetEntryText(), m_oidConversationOwner);
 }
+//
 
 //
 //

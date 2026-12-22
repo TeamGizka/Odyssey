@@ -2461,7 +2461,8 @@ void CManagerWarriors::SaveGameScene()
     CAurScene* pScene = pArea != NULL ? pArea->GetScene() : NULL;
     if (pScene != NULL && pArea != NULL)
     {
-        CRoom* pRoom = pArea->GetRoom(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition, NULL, NULL);
+        CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        CRoom* pRoom = pArea->GetRoom(pPlayerCreature->m_cPositional.m_vPosition, NULL, NULL);
         if (pRoom != NULL)
         {
             if (m_pSavedRoom == NULL)
@@ -2481,7 +2482,6 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
-//
 //
 //
 //

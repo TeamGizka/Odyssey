@@ -616,19 +616,24 @@ CExoString CVirtualMachineDebuggerInstance::GenerateTypeValueFromStackLocation(i
     char cType = pTypeString->CStr()[0];
     if (cType == 'i')
     {
-        sValue.Format("%d", m_pVMachine->m_cStack.m_pValues[nStackLocation].m_nInteger);
+        CVirtualMachine* pVMachine = m_pVMachine;
+        sValue.Format("%d", pVMachine->m_cStack.m_pValues[nStackLocation].m_nInteger);
     }
     else if (cType == 'f')
     {
-        sValue.Format("%f", m_pVMachine->m_cStack.m_pValues[nStackLocation].m_fFloat);
+        CVirtualMachine* pVMachine = m_pVMachine;
+        float& fValue = pVMachine->m_cStack.m_pValues[nStackLocation].m_fFloat;
+        sValue.Format("%f", fValue);
     }
     else if (cType == 'o')
     {
-        sValue.Format("%08x", m_pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject);
+        CVirtualMachine* pVMachine = m_pVMachine;
+        sValue.Format("%08x", pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject);
     }
     else if (cType == 's')
     {
-        sValue.Format("%c%s%c", '"', m_pVMachine->m_cStack.m_pValues[nStackLocation].m_pString->CStr(), '"');
+        CVirtualMachine* pVMachine = m_pVMachine;
+        sValue.Format("%c%s%c", '"', pVMachine->m_cStack.m_pValues[nStackLocation].m_pString->CStr(), '"');
     }
     return sValue;
 }

@@ -3018,7 +3018,7 @@ void CPathEngine::SmoothPath(CPathInfo* pPathInfo)
 // PC 0x00477A00
 BOOL CPathEngine::IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathInfo)
 {
-    unsigned char nCost = m_pGrid->GetCost(pFrom->m_nCell);
+    unsigned char nCost = m_pGrid->IsBlocked(pFrom->m_nCell) ? PATH_COST_BLOCKED : m_pGrid->m_pCosts[pFrom->m_nCell];
     unsigned char nToCost = m_pGrid->GetCost(pTo->m_nCell);
     if (nToCost != nCost)
     {

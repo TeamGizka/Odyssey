@@ -537,7 +537,7 @@ void CPanelModelView::SetOffsetOfModel()
             for (nRow = 0; nRow < nRows; nRow++)
             {
                 pOffsets->GetCExoStringEntry(nRow, MODELOFFSETS_COLUMN_MODEL, &sRowModel);
-                if (sModel.CompareNoCase(sRowModel))
+                if (sRowModel.CompareNoCase(sModel))
                 {
                     float fOffset = 0.0f;
                     pOffsets->GetFLOATEntry(nRow, m_sRoom, &fOffset);
