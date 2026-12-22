@@ -709,18 +709,18 @@ int CCameraCombat::PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo)
                 nHit = COMBAT_CAMERA_HIT_PLACEABLE;
             }
         }
-        if (SetPlaceableTransparency())
+        if (!SetPlaceableTransparency() && nHit == COMBAT_CAMERA_HIT_PLACEABLE)
+        {
+            nHit = pArea->NoPlaceablesOnLine(m_vReserved108, vPosition, m_fReserved128, pHitInfo, TRUE, CObjectId::INVALID_OID) ? COMBAT_CAMERA_HIT_NONE : COMBAT_CAMERA_HIT_PLACEABLE;
+        }
+        else
         {
             nHit = COMBAT_CAMERA_HIT_NONE;
         }
-        if (nHit == COMBAT_CAMERA_HIT_PLACEABLE)
-        {
-            return pArea->NoPlaceablesOnLine(m_vReserved108, vPosition, m_fReserved128, pHitInfo, TRUE, CObjectId::INVALID_OID) ? COMBAT_CAMERA_HIT_NONE : COMBAT_CAMERA_HIT_PLACEABLE;
-        }
-        return COMBAT_CAMERA_HIT_NONE;
     }
     return nHit;
 }
+//
 // PC 0x00414D40
 int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pHitInfo)
 {

@@ -10680,10 +10680,9 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
 BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
 {
     int nIndex;
-    CExoArrayList<CStyleDescriptor*>& lStyles = m_lStyles;
-    for (nIndex = 0; nIndex < lStyles.num; nIndex++)
+    for (nIndex = 0; nIndex < m_lStyles.GetSize(); nIndex++)
     {
-        if (lStyles[nIndex]->m_nStyle == nStyle)
+        if (m_lStyles[nIndex]->m_nStyle == nStyle)
         {
             break;
         }
@@ -10692,7 +10691,7 @@ BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
     if (AsCPlayerCreature() && g_pAppBase->GetGuiManager()->GetCombatStyleSelector())
     {
         CObjectStorage* pStorage = g_pAppBase->GetCampaign();
-        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->m_oidSelf.GetIndex();
+        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
         int nCreature = 0;
         g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetToStyleId(m_lStyles[nIndex]->m_nStyle, TRUE);
         CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, 0);
@@ -10716,6 +10715,7 @@ BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
     m_pCombatAI->Initialize(GetId());
     return FALSE;
 }
+//
 
 // PC 0x004BDAC0
 void CCreature::SetCurrentStyleLevel(unsigned char nLevel)

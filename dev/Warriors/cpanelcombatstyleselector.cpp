@@ -206,7 +206,8 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
     int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyleId);
     if (nIndex >= 0)
     {
-        m_lblStyleName.m_cText.SetStrRef(pPlayer->m_lStyles[nIndex]->m_nNameStrRef);
+        CStyleDescriptor* pStyle = pPlayer->m_lStyles[nIndex];
+        m_lblStyleName.m_cText.SetStrRef(pStyle->m_nNameStrRef);
     }
     CGuiExtent cExtent = m_lblStyleName.m_cExtent;
     int nBottom = cExtent.m_nHeight + cExtent.m_nTop;

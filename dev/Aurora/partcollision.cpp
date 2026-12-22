@@ -101,16 +101,16 @@ void PartCollisionSphere::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, fl
 // PC 0x005E1850
 bool PartCollisionSphere::CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const
 {
-    Vector vCenter(0.0f, 0.0f, 0.0f);
     Vector vClosest(0.0f, 0.0f, 0.0f);
+    Vector vCenter(0.0f, 0.0f, 0.0f);
     float fRadius = bCharacter ? GetRadius() : GetClothRadius();
     vCenter = GetCenter();
     if (DistPointSeg(vCenter, vStart, vEnd, &vClosest) <= fRadius * fRadius)
     {
         Vector vDirection = vClosest - vCenter;
         vDirection = normalize(vDirection);
-        vClosest = (vDirection * fRadius) * COLLISION_PUSH_OUT_SCALE;
-        vPushOut = vClosest + vCenter;
+        vDirection = (vDirection * fRadius) * COLLISION_PUSH_OUT_SCALE;
+        vPushOut = vDirection + vCenter;
         return true;
     }
     return false;

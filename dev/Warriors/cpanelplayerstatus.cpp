@@ -64,8 +64,7 @@ CPanelPlayerStatus::CPanelPlayerStatus(CManagerWarriors* pManager)
     InitControl(m_lblMoneyTextB, "lMoneyTextB", TRUE);
     {
         CGuiExtent cExtent = m_lblMoneyText.m_cExtent;
-        cExtent.m_nLeft = PLAYER_STATUS_ICON_SIZE;
-        cExtent.m_nHeight = PLAYER_STATUS_ICON_SIZE;
+        cExtent = CGuiExtent(PLAYER_STATUS_ICON_SIZE, cExtent.m_nTop, cExtent.m_nWidth, PLAYER_STATUS_ICON_SIZE);
         m_lblMoneyText.SetExtent(cExtent);
         cExtent.m_nLeft += 2;
         cExtent.m_nTop += 2;
