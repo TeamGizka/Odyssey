@@ -374,7 +374,7 @@ class CItemRepository
 public:
     CItemRepository(unsigned long oidOwner, BOOL bPartyInventory);
     ~CItemRepository();
-    void ClearNewItems(CExoArrayList<unsigned long>* pNewItems);
+    void ClearNewItems(CExoArrayList<unsigned long>& lstNewItems);
     int ClearItems();
     CSWSItem* ItemListGetItem(int nIndex);
     unsigned long ItemListGetItemObjectID(int nIndex);

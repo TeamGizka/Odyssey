@@ -3224,7 +3224,7 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)
     SetTextureStageFlag(3, 0);
 }
 // PC 0x00434240  Xbox 0x00288CC0
-void GLRender::RenderOverlayOverbrightenATI(unsigned long nTexture)
+void GLRender::RenderOverlayOverbrightenATI(unsigned int nTexture)
 {
     SetBlendFunc(BLEND_ONE, BLEND_ZERO);
     g_pD3DDevice->SetTexture(0, (D3DBaseTexture*)nTexture);
@@ -3261,7 +3261,7 @@ void GLRender::RenderOverlayOverbrightenATI(unsigned long nTexture)
     SetActiveTexture(0);
 }
 // PC 0x00434890  Xbox 0x00288E80
-void GLRender::RenderSaturationAdjustment(unsigned long nTexture)
+void GLRender::RenderSaturationAdjustment(unsigned int nTexture)
 {
     SetBlendFunc(BLEND_ONE, BLEND_ZERO);
     g_pD3DDevice->SetTexture(0, (D3DBaseTexture*)nTexture);
@@ -4234,7 +4234,7 @@ void GLRender::MakeLookUpTexture(float fGamma)
     }
 }
 // PC 0x00451D70  Xbox 0x0028B900
-void GLRender::DrawFromVerts(int nMode, List<Vector>& lstVertices)
+void GLRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vector>& lstVertices)
 {
     static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
     static unsigned long nPool;
@@ -4254,7 +4254,7 @@ void GLRender::DrawFromVerts(int nMode, List<Vector>& lstVertices)
 
     RenderVertexVC* pVertices;
     int i;
-    if (nMode != Aurora::PRIMITIVE_LINE_LOOP)
+    if (nPrimitive != Aurora::PRIMITIVE_LINE_LOOP)
     {
         if (nPoolVertices < lstVertices.m_nCount)
         {
@@ -4303,22 +4303,22 @@ void GLRender::DrawFromVerts(int nMode, List<Vector>& lstVertices)
     static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VC);
     g_pD3DDevice->SetVertexShader(nShader);
 
-    if (nMode == Aurora::PRIMITIVE_TRIANGLE_STRIP)
+    if (nPrimitive == Aurora::PRIMITIVE_TRIANGLE_STRIP)
     {
         g_pD3DDevice->DrawVertices(D3DPT_TRIANGLESTRIP, 0, lstVertices.m_nCount);
     }
-    else if (nMode == Aurora::PRIMITIVE_QUADS)
+    else if (nPrimitive == Aurora::PRIMITIVE_QUADS)
     {
         for (i = 0; i < lstVertices.m_nCount; i += 4)
         {
             g_pD3DDevice->DrawVertices(D3DPT_TRIANGLEFAN, 0, 4);
         }
     }
-    else if (nMode == Aurora::PRIMITIVE_POLYGON)
+    else if (nPrimitive == Aurora::PRIMITIVE_POLYGON)
     {
         g_pD3DDevice->DrawVertices(D3DPT_TRIANGLEFAN, 0, lstVertices.m_nCount);
     }
-    else if (nMode == Aurora::PRIMITIVE_LINE_LOOP)
+    else if (nPrimitive == Aurora::PRIMITIVE_LINE_LOOP)
     {
         g_pD3DDevice->DrawVertices(D3DPT_LINESTRIP, 0, lstVertices.m_nCount + 1);
     }
@@ -4350,7 +4350,7 @@ void GLRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nPrimitive, unsigned
 
 int g_nStreamBufferIndex = -1;
 // PC 0x00425520  Xbox 0x0028BE40
-void GLRender::SetInterleavedBuffer(unsigned long nStride, int nFlags, unsigned long nPool,
+void GLRender::SetInterleavedBuffer(unsigned int nStride, int nFlags, unsigned long nPool,
                                     int nVertexCount, MdlNodeTriMesh* pMesh, unsigned long nOffset)
 {
     if (g_nStreamBufferIndex >= g_lstShaderSources.m_nCount - 1)
@@ -4364,8 +4364,8 @@ void GLRender::SetInterleavedBuffer(unsigned long nStride, int nFlags, unsigned 
     g_pD3DDevice->SetStreamSource(0, pBuffer, nStride);
 }
 // PC 0x00425AB0  Xbox 0x0028BEC0
-void GLRender::DrawElements(Aurora::AuroraPrimitiveTypes nPrimitive, unsigned long nCount,
-                            unsigned long nOffset, unsigned long nPool)
+void GLRender::DrawElements(Aurora::AuroraPrimitiveTypes nPrimitive, unsigned int nCount,
+                            unsigned int nOffset, unsigned long nPool)
 {
     static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
 
@@ -4953,7 +4953,7 @@ void GLRender::AddSquareToRender(unsigned long nPool)
     }
 }
 // PC 0x00426000  Xbox 0x0028D1E0
-void GLRender::RenderSquares(unsigned int nPool)
+void GLRender::RenderSquares(unsigned long nPool)
 {
     static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
     D3DDevice_SetStreamSource(0, (D3DVertexBuffer*)pPoolManager->GetPool(nPool), 16);
@@ -5096,7 +5096,7 @@ static unsigned long g_adwHeatDistortionDeclaration[] =
     D3DVSD_END()
 };
 // PC 0x004331D0  Xbox 0x0028D6E0
-void GLRender::RenderForceDistortion(unsigned long nTexture)
+void GLRender::RenderForceDistortion(unsigned int nTexture)
 {
     float fParameter[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
     g_pD3DDevice->SetVertexShaderConstant(DISTORTION_ENV_PARAMETER, fParameter, 1);

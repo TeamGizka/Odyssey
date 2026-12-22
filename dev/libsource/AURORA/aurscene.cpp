@@ -3068,9 +3068,9 @@ int Scene::Animate(float fTimeStep)
 }
 
 #ifndef _XBOX
-void GLRender::DrawFromVerts(int nMode, List<Vector>& lstVertices)  // PC 0x00451D70  Xbox 0x0028B900
+void GLRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vector>& lstVertices)  // PC 0x00451D70  Xbox 0x0028B900
 {
-    glBegin(primTypeTranslationTable[nMode]);
+    glBegin(primTypeTranslationTable[nPrimitive]);
     for (int i = 0; i < lstVertices.m_nCount; i++)
     {
         glVertex3fv((GLfloat*)&lstVertices.m_pList[i]);

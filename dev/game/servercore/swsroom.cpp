@@ -117,7 +117,7 @@ int CSWSRoom::WeldRoom(CSWSRoom& other, float fTolerance)
     }
     Vector vOtherPosition = other.m_vPosition;
     return m_pWalkMesh->WeldEdgeVertices(other.m_pWalkMesh, fTolerance,
-                                         &m_vPosition, &vOtherPosition);
+                                         m_vPosition, vOtherPosition);
 }
 // PC 0x00579730  Xbox 0x001E0F20
 void CSWSRoom::ComputeMeshNormals()

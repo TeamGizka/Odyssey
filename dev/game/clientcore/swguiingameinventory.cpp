@@ -793,7 +793,7 @@ void CSWGuiInGameInventory::OnPanelRemoved()
     m_aItemEntries.num = 0;
     g_pAppManager->m_pServerExoApp->GetPartyTable()
         ->GetPartyItems()
-        ->ClearNewItems(&m_aNewItems);
+        ->ClearNewItems(m_aNewItems);
 }
 // PC 0x006B44D0
 void CSWGuiInGameInventory::CreateItemEntry(
@@ -1160,7 +1160,7 @@ void CSWGuiInGameInventory::OnPanelRemoved()
     m_lItems.RemoveAll();
     g_pAppManager->m_pServerExoApp->GetPartyTable()
         ->GetPartyItems()
-        ->ClearNewItems(&m_aNewItems);
+        ->ClearNewItems(m_aNewItems);
 }
 // PC 0x006B3ED0  Xbox 0x000E9080
 void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)

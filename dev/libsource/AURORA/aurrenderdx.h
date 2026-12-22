@@ -127,7 +127,7 @@ public:
     static void InitExtensions();
     static int InitializeAntiAliasing();
     static void Shutdown(int bReleaseRenderer);
-    static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
+    static void DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vector>& lstVertices);
     static void DrawTriangles(List<MaxFace>& lFaces, RenderVertexV* pVertices,
                               RenderVertexC* pColors);
     static void RenderObjectsVTQuadUP(RenderVertexVT* pVertices, int nVertices);
@@ -193,7 +193,7 @@ public:
     static void SetActiveTexture(unsigned long nStage);
     static void SetTextureCoordGenerationState(
         Aurora::AuroraTexCoordMappingModes nMode);
-    static int SetCurrentStageTID(unsigned long nStage, unsigned int nTID);
+    static int SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
     static bool cm_bVSync;
     static bool m_bSpeedBlurEnabled;
     static bool m_bSaturationEnabled;
@@ -277,22 +277,22 @@ public:
                                 unsigned long nTexture, float fSourceSize);
     static void InitAttenuationTexture();
 
-    static void RenderOverlayFilmNoise(unsigned long nTexture, bool bScanLines);
+    static void RenderOverlayFilmNoise(unsigned int nTexture, bool bScanLines);
 
-    static void RenderOverlayFilmNoiseATI(unsigned long nTexture, bool bScanLines);
+    static void RenderOverlayFilmNoiseATI(unsigned int nTexture, bool bScanLines);
 
     static unsigned int cm_nFilmNoiseShaderATI;
-    static void RenderOverlayOverbrighten(unsigned long nTexture);
+    static void RenderOverlayOverbrighten(unsigned int nTexture);
 
-    static void RenderForceDistortion(unsigned long nTexture);
+    static void RenderForceDistortion(unsigned int nTexture);
 
-    static void RenderForceDistortionATI(unsigned long nTexture);
+    static void RenderForceDistortionATI(unsigned int nTexture);
 
     static unsigned int cm_nForceDistortionShaderATI;
 
     enum { DISTORTION_ENV_PARAMETER = 15 };
 
-    static void RenderOverlayOverbrightenATI(unsigned long nTexture);
+    static void RenderOverlayOverbrightenATI(unsigned int nTexture);
     static unsigned int cm_nOverbrightenRed;
     static unsigned int cm_nOverbrightenGreen;
     static unsigned int cm_nOverbrightenBlue;
@@ -322,18 +322,18 @@ public:
 
         FRAMEBUFFER_SHADER_FORCE_DISTORTION = 0x64
     };
-    static void FrameBufferModificationPixelShadersATI(unsigned long nMode,
-                                                       unsigned long nTexture0,
-                                                       unsigned long nTexture1,
-                                                       unsigned long nTexture2,
-                                                       unsigned long nTexture3);
-    static void RenderFrameToTextureATI(unsigned long nTexture);
+    static void FrameBufferModificationPixelShadersATI(unsigned int nMode,
+                                                       unsigned int nTexture0,
+                                                       unsigned int nTexture1,
+                                                       unsigned int nTexture2,
+                                                       unsigned int nTexture3);
+    static void RenderFrameToTextureATI(unsigned int nTexture);
 
-    static void RenderFrameToTexture(unsigned long nTexture);
+    static void RenderFrameToTexture(unsigned int nTexture);
 
-    static void RenderAccumulationBlur(unsigned long nTexture);
+    static void RenderAccumulationBlur(unsigned int nTexture);
 
-    static void RenderAccumulationBlurATI(unsigned long nTexture);
+    static void RenderAccumulationBlurATI(unsigned int nTexture);
 
     static unsigned int cm_nAccumulationBlurShaderATI;
     static void FrameBufferModificationsATI2(unsigned long nFlags);
@@ -344,7 +344,7 @@ public:
 
     static void RenderOverlayConvolution(D3DTexture* pTexture);
 
-    static void RenderOverlayConvolutionATI(unsigned long nTexture);
+    static void RenderOverlayConvolutionATI(unsigned int nTexture);
 
     static void BloomFilter(HDC hDC, HGLRC hContext, float fWidth,
                             float fHeight, PBUFFERARB* pBuffer,
@@ -359,12 +359,12 @@ public:
     static void BloomFilterFromTexture(HDC hDC, HGLRC hContext, float fWidth,
                                        float fHeight, unsigned int nTexture,
                                        float fSourceWidth, float fSourceHeight);
-    static void RenderSaturationAdjustment(unsigned long nTexture);
+    static void RenderSaturationAdjustment(unsigned int nTexture);
 
     static void RenderBrightnessAdjustment(unsigned long nTexture);
     static bool cm_bPBuffersAllocated;
     static bool cm_bSetUpFrameBuffer;
-    static void RenderSaturationAdjustmentATI(unsigned long nTexture);
+    static void RenderSaturationAdjustmentATI(unsigned int nTexture);
     static unsigned int cm_nTargetTexture;
 
     static void InitializeFrameBufferModifications();
@@ -410,10 +410,10 @@ public:
     static int GetAvailableTextureMemory();
 
     static int SetSpecularMode(int bSeparateSpecular);
-    static void SetVertexBuffer(unsigned long nStride, unsigned long nOffset,
+    static void SetVertexBuffer(unsigned int nStride, unsigned int nOffset,
                                 unsigned long nPool, int nUsage);
 
-    static void SetInterleavedBuffer(unsigned long nStride, int nFlags,
+    static void SetInterleavedBuffer(unsigned int nStride, int nFlags,
                                     unsigned long nPool, int nVertexCount,
                                     MdlNodeTriMesh* pMesh, unsigned long nOffset);
 
@@ -425,26 +425,26 @@ public:
         VERTEX_ATTRIBUTE_TANGENT_BASIS1 = 13,
         VERTEX_ATTRIBUTE_TANGENT_BASIS2 = 14
     };
-    static void SetColorBuffer(unsigned long nStride, unsigned long nOffset,
+    static void SetColorBuffer(unsigned int nStride, unsigned int nOffset,
                                unsigned long nPool, int nUsage);
     static void SetNormalBuffer(unsigned int nStride, unsigned int nOffset,
-                                unsigned int nPool, int nUsage);
-    static void SetTexCoordBuffer(unsigned long nStride, unsigned long nOffset,
+                                unsigned long nPool, int nUsage);
+    static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset,
                                   unsigned long nPool, int nUsage);
 
-    static void SetLightmapTexCoordToStage0(unsigned long nStride, int nFlags,
+    static void SetLightmapTexCoordToStage0(unsigned int nStride, int nFlags,
                                             unsigned long nPool,
                                             int nVertexCount,
                                             MdlNodeTriMesh* pMesh,
                                             unsigned long nOffset);
-    static void SetDecalTexCoordToStage0(unsigned long nStride, int nFlags,
+    static void SetDecalTexCoordToStage0(unsigned int nStride, int nFlags,
                                          unsigned long nPool, int nVertexCount,
                                          MdlNodeTriMesh* pMesh,
                                          unsigned long nOffset);
     static void DrawElements(Aurora::AuroraPrimitiveTypes nPrimitive,
-                             unsigned long nCount, unsigned long nOffset,
+                             unsigned int nCount, unsigned int nOffset,
                              unsigned long nPool);
-    static void RenderSquares(unsigned int nPool);
+    static void RenderSquares(unsigned long nPool);
     static void RenderDrawableSquares();
 
     static void RenderBox(const Vector& vMinimum, const Vector& vMaximum, const Vector& vColor);
@@ -1316,27 +1316,27 @@ inline void GLRender::SetBumpLightColor(Vector& vColor)
     g_pD3DDevice->SetPixelShaderConstant(1, Homogenize(vColor, 1.0f), 1);
 }
 // PC 0x00425900
-inline void GLRender::SetVertexBuffer(unsigned long nStride, unsigned long nOffset, unsigned long nPool,
+inline void GLRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool,
                                       int nUsage)
 {
     ValidatePool(nPool);
     g_pD3DDevice->SetStreamSource(0, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 // PC 0x004259E0
-inline void GLRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nUsage)
+inline void GLRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nUsage)
 {
     ValidatePool(nPool);
     g_pD3DDevice->SetStreamSource(1, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 // PC 0x00425970
-inline void GLRender::SetColorBuffer(unsigned long nStride, unsigned long nOffset, unsigned long nPool,
+inline void GLRender::SetColorBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool,
                                      int nUsage)
 {
     ValidatePool(nPool);
     g_pD3DDevice->SetStreamSource(2, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 // PC 0x00425A40
-inline void GLRender::SetTexCoordBuffer(unsigned long nStride, unsigned long nOffset, unsigned long nPool,
+inline void GLRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool,
                                         int nUsage)
 {
     ValidatePool(nPool);

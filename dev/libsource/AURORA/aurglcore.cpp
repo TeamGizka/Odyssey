@@ -1276,7 +1276,7 @@ inline void SetStencilFunc(unsigned int nFunc, int nRef, unsigned int nMask)
     glStencilFunc(nFunc, nRef, nMask);
 }
 // PC 0x00425280
-void GLRender::SetLightmapTexCoordToStage0(unsigned long nStride, int nFlags,
+void GLRender::SetLightmapTexCoordToStage0(unsigned int nStride, int nFlags,
                                          unsigned long nPool, int nVertexCount,
                                          MdlNodeTriMesh* pMesh,
                                          unsigned long nOffset)
@@ -1306,7 +1306,7 @@ void GLRender::SetLightmapTexCoordToStage0(unsigned long nStride, int nFlags,
     }
 }
 // PC 0x004253D0
-void GLRender::SetDecalTexCoordToStage0(unsigned long nStride, int nFlags,
+void GLRender::SetDecalTexCoordToStage0(unsigned int nStride, int nFlags,
                                       unsigned long nPool, int nVertexCount,
                                       MdlNodeTriMesh* pMesh,
                                       unsigned long nOffset)
@@ -1336,7 +1336,7 @@ void GLRender::SetDecalTexCoordToStage0(unsigned long nStride, int nFlags,
     }
 }
 // PC 0x00425520  Xbox 0x0028BE40
-void GLRender::SetInterleavedBuffer(unsigned long nStride, int nFlags,
+void GLRender::SetInterleavedBuffer(unsigned int nStride, int nFlags,
                                    unsigned long nPool, int nVertexCount,
                                    MdlNodeTriMesh* pMesh, unsigned long nOffset)
 {
@@ -1465,7 +1465,7 @@ void GLRender::SetInterleavedBuffer(unsigned long nStride, int nFlags,
     }
 }
 // PC 0x00425900
-void GLRender::SetVertexBuffer(unsigned long nStride, unsigned long nOffset,
+void GLRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset,
                                unsigned long nPool, int nUsage)
 {
     if (AurVertexBufferObjectARBAvailable())
@@ -1482,7 +1482,7 @@ void GLRender::SetVertexBuffer(unsigned long nStride, unsigned long nOffset,
     }
 }
 // PC 0x00425970
-void GLRender::SetColorBuffer(unsigned long nStride, unsigned long nOffset,
+void GLRender::SetColorBuffer(unsigned int nStride, unsigned int nOffset,
                               unsigned long nPool, int nUsage)
 {
     if (AurVertexBufferObjectARBAvailable())
@@ -1500,7 +1500,7 @@ void GLRender::SetColorBuffer(unsigned long nStride, unsigned long nOffset,
 }
 // PC 0x004259E0
 void GLRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset,
-                               unsigned int nPool, int nUsage)
+                               unsigned long nPool, int nUsage)
 {
     if (AurVertexBufferObjectARBAvailable())
     {
@@ -1515,7 +1515,7 @@ void GLRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset,
     }
 }
 // PC 0x00425A40
-void GLRender::SetTexCoordBuffer(unsigned long nStride, unsigned long nOffset,
+void GLRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset,
                                  unsigned long nPool, int nUsage)
 {
     if (AurVertexBufferObjectARBAvailable())
@@ -1538,7 +1538,7 @@ inline void DrawPrimitive(unsigned int nMode, int nFirst, int nCount)
 }
 // PC 0x00425AB0  Xbox 0x0028BEC0
 void GLRender::DrawElements(Aurora::AuroraPrimitiveTypes nPrimitive,
-                            unsigned long nCount, unsigned long nOffset,
+                            unsigned int nCount, unsigned int nOffset,
                             unsigned long nPool)
 {
     int nIndexPool = manRef->GetIndexPool(nPool);
@@ -1727,7 +1727,7 @@ void GLRender::MakeNormalizationCubeMap(int nSize)
     delete[] pPixels;
 }
 // PC 0x00426000  Xbox 0x0028D1E0
-void GLRender::RenderSquares(unsigned int nPool)
+void GLRender::RenderSquares(unsigned long nPool)
 {
     int nVBOAvailable = AurVertexBufferObjectARBAvailable();
     RequestPoolManager* pPoolManager = manRef;
@@ -1927,7 +1927,7 @@ void GLRender::InitAttenuationTexture()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, cm_nAnisotropy);
 }
 // PC 0x00426550
-int GLRender::SetCurrentStageTID(unsigned long nStage, unsigned int nTID)
+int GLRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)
 {
     GLRender::cm_nGLCurrentTID[nStage] = nTID;
     return nTID;
@@ -2874,9 +2874,9 @@ void GLRender::InitializeFrameBufferModifications()
     }
 }
 // PC 0x004293F0
-void GLRender::FrameBufferModificationPixelShadersATI(unsigned long nMode,
-    unsigned long nTexture0, unsigned long nTexture1,
-    unsigned long nTexture2, unsigned long nTexture3)
+void GLRender::FrameBufferModificationPixelShadersATI(unsigned int nMode,
+    unsigned int nTexture0, unsigned int nTexture1,
+    unsigned int nTexture2, unsigned int nTexture3)
 {
     switch (nMode)
     {
@@ -3877,7 +3877,7 @@ void GLRender::BloomFilterFromTexture(HDC hDC, HGLRC hContext, float fWidth,
     glFlush();
 }
 // PC 0x0042C6E0
-void GLRender::RenderOverlayConvolutionATI(unsigned long nTexture)
+void GLRender::RenderOverlayConvolutionATI(unsigned int nTexture)
 {
     if (!renderregular)
     {
@@ -3976,7 +3976,7 @@ void GLRender::RenderOverlayConvolutionATI(unsigned long nTexture)
     FrameBufferModificationPixelShadersATI(FRAMEBUFFER_SHADER_DISABLE, 0, 0, 0, 0);
 }
 // PC 0x0042CC60
-void GLRender::RenderOverlayConvolution(unsigned long nTexture)
+void GLRender::RenderOverlayConvolution(unsigned int nTexture)
 {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     glEnable(enableTranslationTable[ENABLE_BLEND]);
@@ -6980,7 +6980,7 @@ void GLRender::RenderDrawableSquares()
     glEnable(GL_LIGHTING);
 }
 // PC 0x00432780
-void GLRender::RenderOverlayFilmNoiseATI(unsigned long nTexture, bool bScanLines)
+void GLRender::RenderOverlayFilmNoiseATI(unsigned int nTexture, bool bScanLines)
 {
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
@@ -7043,7 +7043,7 @@ void GLRender::RenderOverlayFilmNoiseATI(unsigned long nTexture, bool bScanLines
     glPopMatrix();
 }
 // PC 0x00432AD0
-void GLRender::RenderOverlayFilmNoise(unsigned long nTexture, bool bScanLines)
+void GLRender::RenderOverlayFilmNoise(unsigned int nTexture, bool bScanLines)
 {
     glBlendFunc(GL_ONE, GL_ZERO);
     glActiveTextureARB(GL_TEXTURE0_ARB);
@@ -7092,7 +7092,7 @@ void GLRender::RenderOverlayFilmNoise(unsigned long nTexture, bool bScanLines)
     glFlush();
 }
 // PC 0x00432D70
-void GLRender::RenderForceDistortionATI(unsigned long nTexture)
+void GLRender::RenderForceDistortionATI(unsigned int nTexture)
 {
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
@@ -7174,7 +7174,7 @@ void GLRender::RenderForceDistortionATI(unsigned long nTexture)
     glPopMatrix();
 }
 // PC 0x004331D0  Xbox 0x0028D6E0
-void GLRender::RenderForceDistortion(unsigned long nTexture)
+void GLRender::RenderForceDistortion(unsigned int nTexture)
 {
     glEnable(GL_VERTEX_PROGRAM_ARB);
     glProgramEnvParameter4fARB(GL_VERTEX_PROGRAM_ARB, DISTORTION_ENV_PARAMETER,
@@ -7249,7 +7249,7 @@ void GLRender::RenderForceDistortion(unsigned long nTexture)
     glFlush();
 }
 // PC 0x00433580
-void GLRender::RenderFrameToTextureATI(unsigned long nTexture)
+void GLRender::RenderFrameToTextureATI(unsigned int nTexture)
 {
     HDC hOldDC = m_hDC;
     HGLRC hOldContext = m_hGLRC;
@@ -7289,7 +7289,7 @@ void GLRender::RenderFrameToTextureATI(unsigned long nTexture)
     glDrawBuffer(GL_BACK);
 }
 // PC 0x004337A0
-void GLRender::RenderFrameToTexture(unsigned long nTexture)
+void GLRender::RenderFrameToTexture(unsigned int nTexture)
 {
     wglMakeCurrent(cm_hAccumulationHDC, cm_hAccumulationHGLRC);
     glMatrixMode(GL_PROJECTION);
@@ -7322,7 +7322,7 @@ void GLRender::RenderFrameToTexture(unsigned long nTexture)
     wglMakeCurrent(m_hDC, m_hGLRC);
 }
 // PC 0x00433970
-void GLRender::RenderAccumulationBlurATI(unsigned long nTexture)
+void GLRender::RenderAccumulationBlurATI(unsigned int nTexture)
 {
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
@@ -7393,7 +7393,7 @@ void GLRender::RenderAccumulationBlurATI(unsigned long nTexture)
     glFlush();
 }
 // PC 0x00433DA0
-void GLRender::RenderAccumulationBlur(unsigned long nTexture)
+void GLRender::RenderAccumulationBlur(unsigned int nTexture)
 {
     glDisable(GL_DEPTH_TEST);
     glBlendFunc(GL_ONE, GL_ZERO);
@@ -7448,7 +7448,7 @@ void GLRender::RenderAccumulationBlur(unsigned long nTexture)
     glActiveTextureARB(GL_TEXTURE0_ARB);
 }
 // PC 0x004340F0
-void GLRender::RenderOverlayOverbrighten(unsigned long nTexture)
+void GLRender::RenderOverlayOverbrighten(unsigned int nTexture)
 {
     glBlendFunc(GL_ONE, GL_ZERO);
     FrameBufferModificationPixelShaders(FRAMEBUFFER_SHADER_OVERBRIGHTEN,
@@ -7472,7 +7472,7 @@ void GLRender::RenderOverlayOverbrighten(unsigned long nTexture)
     glDisable(GL_TEXTURE_RECTANGLE_NV);
 }
 // PC 0x00434240  Xbox 0x00288CC0
-void GLRender::RenderOverlayOverbrightenATI(unsigned long nTexture)
+void GLRender::RenderOverlayOverbrightenATI(unsigned int nTexture)
 {
     glBlendFunc(GL_ONE, GL_ZERO);
     FrameBufferModificationPixelShadersATI(FRAMEBUFFER_SHADER_OVERBRIGHTEN,
@@ -7498,7 +7498,7 @@ void GLRender::RenderOverlayOverbrightenATI(unsigned long nTexture)
     glDisable(GL_TEXTURE_2D);
 }
 // PC 0x004343D0
-void GLRender::RenderSaturationAdjustmentATI(unsigned long nTexture)
+void GLRender::RenderSaturationAdjustmentATI(unsigned int nTexture)
 {
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
@@ -7573,7 +7573,7 @@ void GLRender::RenderSaturationAdjustmentATI(unsigned long nTexture)
     glPopMatrix();
 }
 // PC 0x00434890  Xbox 0x00288E80
-void GLRender::RenderSaturationAdjustment(unsigned long nTexture)
+void GLRender::RenderSaturationAdjustment(unsigned int nTexture)
 {
     glBlendFunc(GL_ONE, GL_ZERO);
     glDisable(GL_BLEND);

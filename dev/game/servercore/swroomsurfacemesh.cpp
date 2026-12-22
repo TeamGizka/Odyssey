@@ -354,8 +354,8 @@ BOOL CSWRoomSurfaceMesh::SetEdgeVertex(int nEdge, Vector& vVertex)
 }
 // PC 0x00580D50  Xbox 0x001E1C20
 int CSWRoomSurfaceMesh::WeldEdgeVertices(CSWRoomSurfaceMesh* pOther,
-                                         float fTolerance, Vector* pvPosition,
-                                         Vector* pvOtherPosition)
+                                         float fTolerance, const Vector& vPosition,
+                                         const Vector& vOtherPosition)
 {
     if (m_bBinary != FALSE)
     {
