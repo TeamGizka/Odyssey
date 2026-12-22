@@ -19,7 +19,16 @@ CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)
     InitControl(m_lblText, "LabelText", TRUE);
     InitControl(m_lblDescription, "LabelDescription", TRUE);
     StopLoadFromLayout();
-    m_lblText.m_cText.m_cParams.SetStrRef(E3 ? 0x1C90A : 0x1C0B4);
+    unsigned int nStrRef;
+    if (E3)
+    {
+        nStrRef = 0x1C90A;
+    }
+    else
+    {
+        nStrRef = 0x1C0B4;
+    }
+    m_lblText.m_cText.m_cParams.SetStrRef(nStrRef);
 }
 
 // PC 0x0054F600
