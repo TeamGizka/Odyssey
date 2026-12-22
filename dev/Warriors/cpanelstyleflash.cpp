@@ -39,29 +39,30 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
     Vector vDirection = vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
     if (vLook * vDirection >= 0.0f)
     {
+        CAurScene* pScene = NULL;
         CAnimBase* pAnimBase = pPlayer->GetAnimBase();
         if (pAnimBase != NULL)
         {
             Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
             if (pModel != NULL)
             {
-                CAurScene* pScene = pModel->GetScene();
-                if (pScene != NULL)
-                {
-                    CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
-                    if (!pScene->HitCheck(g_pAppBase->GetCampaign()->m_pCamera->GetPosition(), vPosition, NULL, &cHitInfo))
-                    {
-                        bVisible = TRUE;
-                    }
-                }
+                pScene = pModel->GetScene();
+            }
+        }
+        if (pScene != NULL)
+        {
+            CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
+            int nHit = pScene->HitCheck(g_pAppBase->GetCampaign()->m_pCamera->GetPosition(), vPosition, NULL, &cHitInfo);
+            if (!nHit)
+            {
+                bVisible = TRUE;
             }
         }
     }
 
     if (bVisible)
     {
-        CCampaign* pCampaign = g_pAppBase->GetCampaign();
-        vPosition = pCampaign->m_pCamera->MapToScreen(vPosition, TRUE);
+        vPosition = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, TRUE);
         vPosition.m_fX *= GUI_SCREEN_WIDTH;
         vPosition.m_fY *= GUI_SCREEN_HEIGHT;
         CGuiExtent cTarget;
@@ -72,7 +73,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
         m_cEventScheduler.AddEventMove(cExtent, cTarget, STYLE_FLASH_MOVE_TIME, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_cEventScheduler.AddEventFade(0.5f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_cEventScheduler.AddEventFade(0.5f, 0.1f, 0.05f, 0.3f, 0.2f, GUI_EVENT_TYPE_APPEND);
-        m_fAlpha = 0.5f;
+        m_fDeleteTimer = 0.5f;
         SetBackground(cIcon);
     }
     else
