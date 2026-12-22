@@ -3634,8 +3634,19 @@ void CCombatAI::HandleReflexiveTargetCombat()
     {
         StopBlocking();
     }
-    else if ((m_pCreature->m_pAppearance->m_bCanSkipBlock && (m_pTarget->GetStatus(STATUS_EVASION) || m_pTarget->GetStatus(STATUS_STYLE_SWITCHING))) ||
-             (m_pCreature->m_pAppearance->m_bCanSkipBlock && m_pCreature->m_nCombatModeState > 45 && ThrowCoin(0.05f)))
+    else if (m_pCreature->m_pAppearance->m_bCanSkipBlock && (m_pTarget->GetStatus(STATUS_EVASION) || m_pTarget->GetStatus(STATUS_STYLE_SWITCHING)))
+    {
+        StopBlocking();
+        if (ThrowCoin(0.5f))
+        {
+            DoEvasion(COMBATAI_EVADE_LEFT);
+        }
+        else
+        {
+            DoEvasion(COMBATAI_EVADE_RIGHT);
+        }
+    }
+    else if (m_pCreature->m_pAppearance->m_bCanSkipBlock && m_pCreature->m_nCombatModeState > 45 && ThrowCoin(0.05f))
     {
         StopBlocking();
         if (ThrowCoin(0.5f))

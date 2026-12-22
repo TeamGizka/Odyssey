@@ -257,6 +257,11 @@ long OggTellPart(void* pDataSource)
     return SetFilePointer(pSource->m_hFile, 0, NULL, FILE_CURRENT) - pSource->m_nStart;
 }
 
+int OggClosePart(void* pDataSource)
+{
+    return 0;
+}
+
 // PC 0x006705C0
 size_t OggRead(void* pData, size_t nSize, size_t nCount, void* pDataSource)
 {
@@ -299,7 +304,9 @@ static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int
     ov_callbacks cCallbacks;
 
     cSource.m_hFile = CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
-    if (cSource.m_hFile == INVALID_HANDLE_VALUE || cSource.m_hFile == NULL)
+    if (cSource.m_hFile == INVALID_HANDLE_VALUE)
+        return NULL;
+    if (cSource.m_hFile == NULL)
         return NULL;
     cSource.m_nPosition = 0;
     if (s_nOggStart != 0)
@@ -308,8 +315,8 @@ static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int
         cSource.m_nEnd = s_nOggEnd;
         cSource.m_nReserved12 = s_nOggReserved;
         cCallbacks.read_func = OggReadPart;
+        cCallbacks.close_func = OggClosePart;
         cCallbacks.seek_func = OggSeekPart;
-        cCallbacks.close_func = OggClose;
         cCallbacks.tell_func = OggTellPart;
         cSource.m_nPosition = SetFilePointer(cSource.m_hFile, s_nOggStart, NULL, FILE_BEGIN);
         s_nOggStart = 0;
@@ -403,13 +410,6 @@ static HSample* GetStreamingOrStaticHSample(unsigned long nSound, int* pnIndex, 
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
