@@ -4203,16 +4203,16 @@ int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
     {
         if (!pTable->m_bAutoRemove || (nReferences = pTable->m_pExoPackedFile[0]->m_nRefCount) <= 0)
         {
-            return RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE) ? 0 : -1;
+            if (RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE))
+            {
+                return 0;
+            }
+            return -1;
         }
     }
     return nReferences;
 }
 
-//
-//
-//
-//
 //
 //
 // PC 0x00655F10

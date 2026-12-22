@@ -120,18 +120,17 @@ public:
 class CRingOutInfo
 {
 public:
-    CRingOutInfo(CCreature* pCreature) : m_oidSource(CObjectId::INVALID_OID)
+    CRingOutInfo(CCreature* pCreature)
+        : m_pCreature(pCreature),
+          m_oidSource(CObjectId::INVALID_OID),
+          m_nRow(0),
+          m_fDuration(0.0f),
+          m_nAnimation(-1),
+          m_nCameraBehavior(0),
+          m_nVisualEffect(0),
+          m_nSteps(0),
+          m_vPosition(0.0f, 0.0f, 0.0f)
     {
-        m_pCreature = pCreature;
-        m_nRow = 0;
-        m_fDuration = 0.0f;
-        m_nAnimation = -1;
-        m_nCameraBehavior = 0;
-        m_nVisualEffect = 0;
-        m_nSteps = 0;
-        m_vPosition.m_fX = 0.0f;
-        m_vPosition.m_fY = 0.0f;
-        m_vPosition.m_fZ = 0.0f;
     }
 
     void ControlRingOut();
