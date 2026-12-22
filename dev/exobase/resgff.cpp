@@ -2873,7 +2873,9 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
 
     unsigned int nSize = 4;
     unsigned int dwStringRef = lsValue.m_dwStringRef;
-    if (dwStringRef == 0xFFFFFFFF) { sString = lsValue.m_sString;
+    if (dwStringRef == 0xFFFFFFFF)
+    {
+        sString = lsValue.m_sString;
         nLength = sString.GetLength();
         nSize = nLength + 8;
     }
@@ -3004,8 +3006,6 @@ int CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
     return WriteGFFData(file, (unsigned int&)nResType);
 }
 
-//
-//
 //
 //
 //
