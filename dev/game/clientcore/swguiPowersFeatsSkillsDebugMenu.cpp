@@ -126,9 +126,9 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateSkillsSubMenu()
     CSWGuiListBox* pList = &m_lbOptions;
     pList->AddControls(aControls, 1, 0, 0);
     pList->m_bLooping = 1;
-    SetActiveControl(pList, 0);
+    SetActiveControl(pList, FALSE);
     m_nMenu = MENU_SKILLS;
-    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), 0);
+    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), FALSE);
 }
 // PC 0x006CEF00  Xbox 0x000F60A0
 void CSWGuiPowersFeatsSkillsDebugMenu::OnPowerPicked(CSWGuiControl* pControl)
@@ -200,9 +200,9 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreatePowersSubMenu()
     CSWGuiListBox* pList = &m_lbOptions;
     pList->AddControls(aControls, 1, 0, 0);
     pList->m_bLooping = 1;
-    SetActiveControl(pList, 0);
+    SetActiveControl(pList, FALSE);
     m_nMenu = MENU_POWERS;
-    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), 0);
+    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), FALSE);
 }
 // PC 0x006CF220  Xbox 0x000F64A0
 void CSWGuiPowersFeatsSkillsDebugMenu::CreateFeatsSubMenu()
@@ -229,9 +229,9 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateFeatsSubMenu()
     CSWGuiListBox* pList = &m_lbOptions;
     pList->AddControls(aControls, 1, 0, 0);
     pList->m_bLooping = 1;
-    SetActiveControl(pList, 0);
+    SetActiveControl(pList, FALSE);
     m_nMenu = MENU_FEATS;
-    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), 0);
+    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), FALSE);
 }
 // PC 0x006CF3D0  Xbox 0x000F67F0
 void CSWGuiPowersFeatsSkillsDebugMenu::OnAddPowerPicked(CSWGuiControl* pControl)
@@ -276,9 +276,9 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateMainPowersFeatsSkillsMenu()
     }
     pList->AddControls(aControls, 1, 0, 0);
     pList->m_bLooping = 1;
-    SetActiveControl(pList, 0);
+    SetActiveControl(pList, FALSE);
     m_nMenu = MENU_MAIN;
-    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), 0);
+    m_lbOptions.SetActiveControl(m_lbOptions.GetControl(m_nSelected), FALSE);
 }
 // PC 0x006CF5A0  Xbox 0x000F69E0
 CSWGuiPowersFeatsSkillsDebugMenu::CSWGuiPowersFeatsSkillsDebugMenu(
@@ -286,8 +286,8 @@ CSWGuiPowersFeatsSkillsDebugMenu::CSWGuiPowersFeatsSkillsDebugMenu(
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("debug");
-    InitControl(m_lbOptions, "LB_OPTIONS", 1);
-    InitControl(m_lblBuild, "LBL_BUILD", 1);
+    InitControl(m_lbOptions, "LB_OPTIONS", TRUE);
+    InitControl(m_lblBuild, "LBL_BUILD", TRUE);
     StopLoadFromLayout();
 
     CExoString sBuild = CExoString("Build: ") + g_sBuildNumber;

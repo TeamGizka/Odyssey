@@ -4825,7 +4825,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
                         if (pEncounter != NULL)
                         {
                             pEncounter->RemoveFromActiveCreatureCount(
-                                pCreature->GetStats()->GetChallengeRating(), 0);
+                                pCreature->GetStats()->GetChallengeRating(), FALSE);
                             pCreature->m_bAlreadyRemovedFromEncounter = TRUE;
                         }
                     }

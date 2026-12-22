@@ -575,14 +575,14 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     if (0.0f == m_fTurn && !bToggle)
     {
         Vector vTurn(0.0f, m_fTurnAcceleration, 0.0f);
-        fTurn = m_integrator.Update(vTurn, fTimeStep, 1, 0, 0, 0).m_vRate.m_fY;
+        fTurn = m_integrator.Update(vTurn, fTimeStep, TRUE, FALSE, FALSE, FALSE).m_vRate.m_fY;
         bTurnPositive = fTurn > 0.0f;
         bTurnNegative = fTurn < 0.0f;
     }
     else
     {
         Vector vTurn(0.0f, fTurn / fMouseSenSetting, 0.0f);
-        m_integrator.Update(vTurn, fTimeStep, 1, 0, 0, 0);
+        m_integrator.Update(vTurn, fTimeStep, TRUE, FALSE, FALSE, FALSE);
         m_fTurnAcceleration = 0.0f;
     }
     if (bTurnNegative)
@@ -797,7 +797,7 @@ int CSWCameraFreeLook::Control(float fTimeStep)
         {
             m_fPitch += m_integrator
                             .Update(Vector(0.0f, m_fTiltAcceleration, 0.0f),
-                                    fTimeStep, 1, 0, 0, 0)
+                                    fTimeStep, TRUE, FALSE, FALSE, FALSE)
                             .m_vRate.m_fY;
             m_fTiltAcceleration = 0;
         }

@@ -30,7 +30,7 @@ CSWGuiBarkBubble::CSWGuiBarkBubble(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lblBarkText, "LBL_BARKTEXT", 1);
+    InitControl(m_lblBarkText, "LBL_BARKTEXT", TRUE);
     StopLoadFromLayout();
 
     m_cInitialExtent = m_cExtent;
@@ -125,7 +125,7 @@ void CSWGuiBarkBubble::Pause()
         {
             m_pSoundSource->Pause();
         }
-        SetModal(0);
+        SetModal(FALSE);
     }
 }
 // PC 0x006A9C10  Xbox 0x000D5FB0
@@ -139,9 +139,9 @@ void CSWGuiBarkBubble::Resume()
             m_pSoundSource->Resume();
         }
 #ifdef _XBOX
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, 1);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, TRUE);
 #else
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, SWGUI_PANEL_MODE_OVERLAY, 1);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, SWGUI_PANEL_MODE_OVERLAY, TRUE);
 #endif
     }
 }
@@ -159,7 +159,7 @@ void CSWGuiBarkBubble::StopBark(BOOL bStopSound)
         }
     }
     m_fTimeLeft = 0.0f;
-    SetModal(0);
+    SetModal(FALSE);
 }
 // PC 0x006A9CE0  Xbox 0x000D6080
 void CSWGuiBarkBubble::Draw(float fElapsed)
@@ -218,7 +218,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
         }
         else
         {
-            SetModal(0);
+            SetModal(FALSE);
         }
     }
 #ifdef _XBOX
@@ -238,7 +238,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
         }
         else
         {
-            SetModal(0);
+            SetModal(FALSE);
         }
     }
     else
@@ -249,7 +249,7 @@ void CSWGuiBarkBubble::Draw(float fElapsed)
             delete m_pSoundSource;
             m_pSoundSource = NULL;
         }
-        SetModal(0);
+        SetModal(FALSE);
     }
 
     if (g_pAppManager->GetClientExoApp()->GetCombatMode())

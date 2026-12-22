@@ -143,7 +143,7 @@ void CSWGuiInGameAutoPause::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     int bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
@@ -165,7 +165,7 @@ void CSWGuiInGameAutoPause::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbxDetails.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbxDetails.SetSelectedControl(&m_lblDescription, 0);
+    m_lbxDetails.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
 // PC 0x006E7690  Xbox 0x00120900
@@ -179,19 +179,19 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
 {
 #ifdef _XBOX
     StartLoadFromLayout("optautopause");
-    InitControl(m_aCheckboxes[0], "CB_ENDROUND", 1);
-    InitControl(m_aCheckboxes[1], "CB_ENEMYSIGHTED", 1);
-    InitControl(m_aCheckboxes[2], "CB_PARTYKILLED", 1);
-    InitControl(m_aCheckboxes[3], "CB_HORIZMENU", 1);
-    InitControl(m_aCheckboxes[4], "CB_VERTMENU", 1);
-    InitControl(m_aCheckboxes[5], "CB_TRIGGERS", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
-    InitControl(m_lbxDetails, "LB_DETAILS", 1);
+    InitControl(m_aCheckboxes[0], "CB_ENDROUND", TRUE);
+    InitControl(m_aCheckboxes[1], "CB_ENEMYSIGHTED", TRUE);
+    InitControl(m_aCheckboxes[2], "CB_PARTYKILLED", TRUE);
+    InitControl(m_aCheckboxes[3], "CB_HORIZMENU", TRUE);
+    InitControl(m_aCheckboxes[4], "CB_VERTMENU", TRUE);
+    InitControl(m_aCheckboxes[5], "CB_TRIGGERS", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lbxDetails, "LB_DETAILS", TRUE);
     m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     CSWGuiOptionsCheckbox* pCheckbox = m_aCheckboxes;
     for (int nSlot = 6; nSlot != 0; nSlot--)
@@ -210,24 +210,24 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDetails.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     SetupOptions();
-    SetActiveControl(&m_aCheckboxes[0], 0);
+    SetActiveControl(&m_aCheckboxes[0], FALSE);
 #else
     {
         CResRef cLayout("optautopause");
         StartLoadFromLayout(cLayout);
     }
-    InitControl(m_aCheckboxes[0], "CB_ENDROUND", 1);
-    InitControl(m_aCheckboxes[1], "CB_ENEMYSIGHTED", 1);
-    InitControl(m_aCheckboxes[2], "CB_MINESIGHTED", 1);
-    InitControl(m_aCheckboxes[3], "CB_PARTYKILLED", 1);
-    InitControl(m_aCheckboxes[4], "CB_ACTIONMENU", 1);
-    InitControl(m_aCheckboxes[5], "CB_TRIGGERS", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxDetails, "LB_DETAILS", 1);
-    InitControl(m_btnDefault, "BTN_DEFAULT", 1);
+    InitControl(m_aCheckboxes[0], "CB_ENDROUND", TRUE);
+    InitControl(m_aCheckboxes[1], "CB_ENEMYSIGHTED", TRUE);
+    InitControl(m_aCheckboxes[2], "CB_MINESIGHTED", TRUE);
+    InitControl(m_aCheckboxes[3], "CB_PARTYKILLED", TRUE);
+    InitControl(m_aCheckboxes[4], "CB_ACTIONMENU", TRUE);
+    InitControl(m_aCheckboxes[5], "CB_TRIGGERS", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxDetails, "LB_DETAILS", TRUE);
+    InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     CSWGuiButton* pBack = &m_btnBack;
-    InitControl(*pBack, "BTN_BACK", 1);
+    InitControl(*pBack, "BTN_BACK", TRUE);
     CSWGuiOptionsCheckbox* pCheckbox = m_aCheckboxes;
     for (int nSlot = 6; nSlot != 0; nSlot--)
     {
@@ -252,6 +252,6 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     SetupOptions();
     pBack->m_bFocusable = 0;
     pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    SetActiveControl(&m_aCheckboxes[0], 0);
+    SetActiveControl(&m_aCheckboxes[0], FALSE);
 #endif
 }

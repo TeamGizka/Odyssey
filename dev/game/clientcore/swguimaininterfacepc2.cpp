@@ -314,12 +314,12 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
     {
         if (cIcon.IsValid())
         {
-            m_aActionIcons[nIcon].m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+            m_aActionIcons[nIcon].m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
         }
         else
         {
             m_aActionIcons[nIcon].m_cBorder.m_cParams.SetFillImage(cDefaultIcon,
-                                                                   0);
+                                                                   FALSE);
         }
 
         if (bEnabled || nIcon != 0)
@@ -333,7 +333,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
 
         CSWGuiLabel* pIcon = &m_aActionIcons[nIcon];
         nIcon++;
-        pIcon->SetVisible(1);
+        pIcon->SetVisible(TRUE);
     }
 }
 
@@ -353,9 +353,9 @@ void CSWGuiMainInterface::OnDefaultActionFocus(CSWGuiControl* pControl)  // PC 0
 #ifndef _XBOX
 void CSWGuiMainInterface::DisplayToolTipMessage()  // PC 0x006856E0
 {
-    m_lblCmbtmodemsg.SetVisible(0);
-    m_cToolTip.SetVisible(1);
-    m_cCombatMessageBackground.SetVisible(1);
+    m_lblCmbtmodemsg.SetVisible(FALSE);
+    m_cToolTip.SetVisible(TRUE);
+    m_cCombatMessageBackground.SetVisible(TRUE);
     m_bToolTipShown = TRUE;
 }
 #endif
@@ -363,10 +363,10 @@ void CSWGuiMainInterface::DisplayToolTipMessage()  // PC 0x006856E0
 #ifndef _XBOX
 void CSWGuiMainInterface::RemoveToolTipMessage()  // PC 0x00685710
 {
-    m_cToolTip.SetVisible(0);
+    m_cToolTip.SetVisible(FALSE);
     if (m_cActionDescriptionState.m_bEnabled != 0)
     {
-        m_lblCmbtmodemsg.SetVisible(1);
+        m_lblCmbtmodemsg.SetVisible(TRUE);
     }
     m_cCombatMessageBackground.SetVisible(m_lblCmbtmodemsg.m_bVisible);
     m_bToolTipShown = FALSE;
@@ -404,10 +404,10 @@ inline void CSWGuiMainInterfaceChar::SetHealth(int nCurHealth, int nMaxHealth, B
     m_aBars[0].SetCurValue(nCurHealth);
 
 #ifdef _XBOX
-    m_aBars[0].m_cFill.m_cParams.SetFillImage(bAlive != 0 ? "lbl_healthp" : "lbl_health", 0);
+    m_aBars[0].m_cFill.m_cParams.SetFillImage(bAlive != 0 ? "lbl_healthp" : "lbl_health", FALSE);
 #else
     CResRef cFill(bAlive != 0 ? "greenfill" : "redfill");
-    m_aBars[0].m_cFill.m_cParams.SetFillImage(cFill, 0);
+    m_aBars[0].m_cFill.m_cParams.SetFillImage(cFill, FALSE);
 #endif
 
 #ifndef _XBOX
@@ -432,7 +432,7 @@ void CSWGuiMainInterfaceAction::StopSlide()  // Xbox 0x000D6A80
     m_fSlideTimer = 0.0f;
     m_lblIcon.m_cBorder.m_cParams = m_lblIconB.m_cBorder.m_cParams;
     m_lblIcon.SetExtent(m_cIconExtent);
-    m_lblIcon.SetVisible(1);
+    m_lblIcon.SetVisible(TRUE);
 }
 // PC 0x00685870  Xbox 0x000D6AC0
 void CSWGuiMainInterfaceAction::Draw(float fElapsed)
@@ -445,9 +445,9 @@ void CSWGuiMainInterfaceAction::Draw(float fElapsed)
                                 CSWGuiDrawable::NO_COLOURING, false, 1.0f) != 0)
         {
             m_lblIconB.Draw(fElapsed);
-            m_lblIcon.SetVisible(1);
+            m_lblIcon.SetVisible(TRUE);
             m_lblIcon.Draw(fElapsed);
-            m_lblIcon.SetVisible(0);
+            m_lblIcon.SetVisible(FALSE);
             AurGUICloseViewport();
         }
         AurGUIStopLayer();
@@ -576,20 +576,20 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon, BOOL bEnabled,  //
             {
                 StopSlide();
             }
-            m_lblIconB.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+            m_lblIconB.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
             CSWGuiExtent cExtent = m_cIconExtent;
             cExtent.m_nLeft = 0;
             cExtent.m_nTop = nSlide == 1 ? cExtent.m_nHeight : -cExtent.m_nHeight;
             m_lblIconB.SetExtent(cExtent);
             cExtent.m_nTop += cExtent.m_nHeight;
             m_lblIcon.SetExtent(cExtent);
-            m_lblIcon.SetVisible(0);
+            m_lblIcon.SetVisible(FALSE);
             m_fSlideTimer = 0.1f;
         }
         else
         {
             StopSlide();
-            m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+            m_lblIcon.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
         }
         m_nFadeSteps = 0;
     }
@@ -606,8 +606,8 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon,  // PC 0x00685960
 {
     if (cIcon != m_btnIcon.m_cBorder.m_cParams.m_cFillImage)
     {
-        m_btnIcon.m_cBorder.m_cParams.SetFillImage(cIcon, 0);
-        m_btnIcon.m_cHilite.m_cParams.SetFillImage(cIcon, 0);
+        m_btnIcon.m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
+        m_btnIcon.m_cHilite.m_cParams.SetFillImage(cIcon, FALSE);
         m_nFadeSteps = 0;
     }
 
@@ -628,12 +628,12 @@ void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x00
         if (bPoisoned)
         {
             CResRef cBar("POISON_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         else
         {
             CResRef cBar("FRIEND_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         sScroll = "lbl_miscroll_f";
     }
@@ -642,12 +642,12 @@ void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x00
         if (bPoisoned)
         {
             CResRef cBar("POISON_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         else
         {
             CResRef cBar("ENEMY_BAR");
-            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, 0);
+            m_cHealthBar.m_cFill.m_cParams.SetFillImage(cBar, FALSE);
         }
         sScroll = "lbl_miscroll_h";
     }
@@ -656,7 +656,7 @@ void CSWGuiTargetActionMenu::SetFriend(BOOL bFriend, BOOL bPoisoned)  // PC 0x00
     {
         CResRef cScroll(sScroll);
         m_aActions[nAction].m_btnAction.m_cBorder.m_cParams.SetFillImage(
-            cScroll, 0);
+            cScroll, FALSE);
     }
 }
 // Dead code: not in the PC executable
@@ -1179,9 +1179,9 @@ void CSWGuiMainInterfaceStatus::Initialize(CSWGuiMainInterface* pInterface,
         break;
     }
 
-    pInterface->InitControl(m_cLabel, sLabelName, 1);
-    m_cLabel.SetVisible(0);
-    m_cLabel.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
+    pInterface->InitControl(m_cLabel, sLabelName, TRUE);
+    m_cLabel.SetVisible(FALSE);
+    m_cLabel.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
 }
 // PC 0x00686A20  Xbox 0x000D75D0
 void CSWGuiMainInterfaceStatus::Update(float fElapsed)
@@ -1201,7 +1201,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         {
             m_bWasEnabled = m_cLabel.m_bVisible;
             m_bPaused = 1;
-            m_cLabel.SetVisible(0);
+            m_cLabel.SetVisible(FALSE);
         }
     }
 #endif
@@ -1228,7 +1228,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         m_fDisplayTime -= fElapsed;
         if (m_fDisplayTime <= 0.0f)
         {
-            m_cLabel.SetVisible(0);
+            m_cLabel.SetVisible(FALSE);
         }
     }
 }
@@ -1253,7 +1253,7 @@ void CSWGuiMainInterfaceAction::Show(BOOL bActive, BOOL bEmpty, BOOL bArrow)  //
     }
     m_lbhBorder.SetExtent(bActive ? m_cBorderExtent : m_cBorderBExtent);
     m_lbhBorder.m_cBorder.m_cParams.SetFillImage(
-        bEmpty ? "lbl_mibox03" : "lbl_mibox01", 0);
+        bEmpty ? "lbl_mibox03" : "lbl_mibox01", FALSE);
     m_lbhArrow.SetVisible(bArrow);
     if (bArrow)
     {
@@ -1480,31 +1480,31 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
 {
     CExoString sControl;
     sControl.Format("LBL_CHAR%d", nCharacter);
-    pMainInterface->InitControl(m_aLabels[LABEL_CHAR], sControl, 1);
+    pMainInterface->InitControl(m_aLabels[LABEL_CHAR], sControl, TRUE);
     sControl.Format("PB_VIT%d", nCharacter);
-    pMainInterface->InitControl(m_aBars[BAR_VIT], sControl, 1);
+    pMainInterface->InitControl(m_aBars[BAR_VIT], sControl, TRUE);
     sControl.Format("PB_FORCE%d", nCharacter);
-    pMainInterface->InitControl(m_aBars[BAR_FORCE], sControl, 1);
+    pMainInterface->InitControl(m_aBars[BAR_FORCE], sControl, TRUE);
     sControl.Format("LBL_LEVELUP%d", nCharacter);
-    pMainInterface->InitControl(m_aLabels[LABEL_LEVELUP], sControl, 1);
+    pMainInterface->InitControl(m_aLabels[LABEL_LEVELUP], sControl, TRUE);
     sControl.Format("LBL_LVLUPBG%d", nCharacter);
-    pMainInterface->InitControl(m_aLabels[LABEL_LVLUPBG], sControl, 1);
+    pMainInterface->InitControl(m_aLabels[LABEL_LVLUPBG], sControl, TRUE);
     sControl.Format("LBL_BACK%d", nCharacter);
-    pMainInterface->InitControl(m_aLabels[LABEL_BACK], sControl, 1);
+    pMainInterface->InitControl(m_aLabels[LABEL_BACK], sControl, TRUE);
     sControl.Format("LBL_DEBILATATED%d", nCharacter);
-    pMainInterface->InitControl(m_aLabels[LABEL_DEBILATATED], sControl, 1);
+    pMainInterface->InitControl(m_aLabels[LABEL_DEBILATATED], sControl, TRUE);
     sControl.Format("LBL_DISABLED%d", nCharacter);
-    pMainInterface->InitControl(m_aLabels[LABEL_DISABLED], sControl, 1);
+    pMainInterface->InitControl(m_aLabels[LABEL_DISABLED], sControl, TRUE);
     sControl.Format("LBL_CMBTEFCTINC%d", nCharacter);
-    pMainInterface->InitControl(m_cBuffLabel, sControl, 0);
+    pMainInterface->InitControl(m_cBuffLabel, sControl, FALSE);
     sControl.Format("LBL_CMBTEFCTRED%d", nCharacter);
-    pMainInterface->InitControl(m_cDebuffLabel, sControl, 0);
+    pMainInterface->InitControl(m_cDebuffLabel, sControl, FALSE);
 #ifndef _XBOX
     sControl.Format("BTN_CHAR%d", nCharacter);
-    pMainInterface->InitControl(m_cCharButton, sControl, 1);
+    pMainInterface->InitControl(m_cCharButton, sControl, TRUE);
 #endif
 
-    m_aLabels[LABEL_LEVELUP].m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
+    m_aLabels[LABEL_LEVELUP].m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
     CSWGuiExtent cPortrait = m_aLabels[LABEL_CHAR].m_cExtent;
     CSWGuiExtent cExtent = m_cBuffLabel.m_cExtent;
     cExtent.m_nLeft -= cPortrait.m_nLeft;
@@ -1519,7 +1519,7 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
     m_nStartY = cExtent.m_nTop;
 #ifndef _XBOX
     m_cCharButton.m_nIndex = nCharacter;
-    m_cCharButton.SetFocusable(0);
+    m_cCharButton.SetFocusable(FALSE);
     m_cCharButton.AddEvent(GUIEVENT_ACTIVATE, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::OnCharacterClicked);
     m_cCharButton.AddEvent(GUIEVENT_RIGHT_CLICK, pMainInterface,
@@ -1879,12 +1879,12 @@ void CSWGuiMainInterface::PopulateMenus()  // PC 0x00689D80  Xbox 0x000DA5C0
         }
     }
 
-    SetActiveControl(NULL, 0);
+    SetActiveControl(NULL, FALSE);
     m_cActionDescription.m_cText.m_cParams.SetText("");
     if (m_aSelectedMenu[m_nTargetType] != 0xff)
     {
         SetActiveControl(
-            &m_aPersonalActions[m_aSelectedMenu[m_nTargetType]].m_lbhBorder, 0);
+            &m_aPersonalActions[m_aSelectedMenu[m_nTargetType]].m_lbhBorder, FALSE);
     }
 }
 #else
@@ -2447,12 +2447,12 @@ void CSWGuiMainInterface::InitializeMap()
         CSWGuiBorderParams* pBorder;
 #ifdef _XBOX
         pBorder = &m_lblMap.m_cBorder.m_cParams;
-        pBorder->SetFillImage(CResRef(sMap), 0);
+        pBorder->SetFillImage(CResRef(sMap), FALSE);
 #else
         {
             CResRef cMap(sMap);
             pBorder = &m_lblMap.m_cBorder.m_cParams;
-            pBorder->SetFillImage(cMap, 0);
+            pBorder->SetFillImage(cMap, FALSE);
         }
 #endif
         pBorder->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_MAP;
@@ -2573,7 +2573,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
     }
 
     while (nIcon < ACTION_QUEUE_ICON_COUNT)
-        m_aActionIcons[nIcon++].SetVisible(0);
+        m_aActionIcons[nIcon++].SetVisible(FALSE);
 }
 // PC 0x00688060  Xbox 0x000D9630
 void CSWGuiMainInterface::RemoveFloatyText(CSWGuiFloatyText* pFloatyText)
@@ -2785,7 +2785,7 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // PC 0x0068A310  Xbo
             cExtent.m_nWidth = nSize;
             m_lblReticle.SetExtent(cExtent);
             m_lblReticle.m_cBorder.m_cParams.m_fRotation = fRotation;
-            m_lblReticle.m_cBorder.m_cParams.SetFillImage(cReticle, 0);
+            m_lblReticle.m_cBorder.m_cParams.SetFillImage(cReticle, FALSE);
         }
     }
     m_lblReticle.SetVisible(nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE);
@@ -2819,27 +2819,27 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     for (nIndex = 0; nIndex < 4; nIndex++)
     {
         sControl.Format("LBL_QUEUE%d", nIndex);
-        InitControl(m_aActionIcons[nIndex], sControl, 1);
+        InitControl(m_aActionIcons[nIndex], sControl, TRUE);
     }
     for (nIndex = 0; nIndex < GUI_STATUS_COUNT; nIndex++)
         m_aEffects[nIndex].Initialize(this, nIndex);
 
-    InitControl(m_lblBg1, "LBL_BG1", 1);
-    InitControl(m_lblBg2, "LBL_BG2", 1);
-    InitControl(m_lblHighlight, "LBL_HIGHLIGHT", 1);
-    InitControl(m_cActionDescription, "LBL_ACTIONDESC", 1);
-    InitControl(m_cActionDescriptionBackground, "LBL_ACTIONDESCBG", 1);
-    InitControl(m_lblActiondescbg2, "LBL_ACTIONDESCBG2", 1);
-    InitControl(m_lblSolomode, "LBL_SOLOMODE", 1);
-    m_cActionDescription.SetVisible(0);
-    m_cActionDescriptionBackground.SetVisible(0);
-    InitControl(m_lblName, "LBL_NAME", 1);
-    InitControl(m_lblIndicate, "LBL_INDICATE", 1);
-    InitControl(m_pbHealth, "PB_HEALTH", 1);
-    InitControl(m_lblMapborder, "LBL_MAPBORDER", 1);
-    InitControl(m_lblArrow, "LBL_ARROW", 0);
-    InitControl(m_lblMap, "LBL_MAP", 0);
-    InitControl(lblMapview, "LBL_MAPVIEW", 0);
+    InitControl(m_lblBg1, "LBL_BG1", TRUE);
+    InitControl(m_lblBg2, "LBL_BG2", TRUE);
+    InitControl(m_lblHighlight, "LBL_HIGHLIGHT", TRUE);
+    InitControl(m_cActionDescription, "LBL_ACTIONDESC", TRUE);
+    InitControl(m_cActionDescriptionBackground, "LBL_ACTIONDESCBG", TRUE);
+    InitControl(m_lblActiondescbg2, "LBL_ACTIONDESCBG2", TRUE);
+    InitControl(m_lblSolomode, "LBL_SOLOMODE", TRUE);
+    m_cActionDescription.SetVisible(FALSE);
+    m_cActionDescriptionBackground.SetVisible(FALSE);
+    InitControl(m_lblName, "LBL_NAME", TRUE);
+    InitControl(m_lblIndicate, "LBL_INDICATE", TRUE);
+    InitControl(m_pbHealth, "PB_HEALTH", TRUE);
+    InitControl(m_lblMapborder, "LBL_MAPBORDER", TRUE);
+    InitControl(m_lblArrow, "LBL_ARROW", FALSE);
+    InitControl(m_lblMap, "LBL_MAP", FALSE);
+    InitControl(lblMapview, "LBL_MAPVIEW", FALSE);
     StopLoadFromLayout();
 
     int nSafeX, nSafeY;
@@ -2871,15 +2871,15 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
                                             m_pManager->m_nWidth - 2 * nSafeX,
                                             m_nInterfaceOffset));
 
-    m_lblActionQueueBackground.m_cBorder.m_cParams.SetFillImage("dialog2", 0);
-    m_lblActionQueueBackground.m_cBorder.m_cParams.SetCornerImage("confirm1", 0);
-    m_lblActionQueueBackground.m_cBorder.m_cParams.SetEdgeImage("confirm2", 0);
+    m_lblActionQueueBackground.m_cBorder.m_cParams.SetFillImage("dialog2", FALSE);
+    m_lblActionQueueBackground.m_cBorder.m_cParams.SetCornerImage("confirm1", FALSE);
+    m_lblActionQueueBackground.m_cBorder.m_cParams.SetEdgeImage("confirm2", FALSE);
     m_nInterfaceOffset +=
         m_lblActionQueueBackground.m_cBorder.m_cParams.GetBorderDim();
     m_lblActionQueueBackground.SetExtent(
         CSWGuiExtent(-10, -10, m_pManager->m_nWidth + 20,
                      m_nInterfaceOffset + nSafeY));
-    m_lblActionQueueBackground.SetVisible(0);
+    m_lblActionQueueBackground.SetVisible(FALSE);
     m_nInterfaceOffset -= 8;
     AddControl(&m_lblActionQueueBackground);
     AddControl(&m_lblCmbtmodemsg);
@@ -2978,7 +2978,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     for (nIndex = 0; nIndex < 4; nIndex++)
     {
         sControl.Format("LBL_QUEUE%d", nIndex);
-        InitControl(m_aActionIcons[nIndex], sControl, 1);
+        InitControl(m_aActionIcons[nIndex], sControl, TRUE);
     }
     for (nIndex = 0; nIndex < GUI_STATUS_COUNT; nIndex++)
         m_aEffects[nIndex].Initialize(this, nIndex);
@@ -2986,44 +2986,44 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     for (nIndex = 0; nIndex < 3; nIndex++)
     {
         sControl.Format("LBL_MOULDING%d", nIndex + 1);
-        InitControl(m_aMoulding[nIndex], sControl, 1);
+        InitControl(m_aMoulding[nIndex], sControl, TRUE);
     }
     for (nIndex = 0; nIndex < 3; nIndex++)
     {
         sControl.Format("LBL_COMBATBG%d", nIndex + 1);
-        InitControl(m_aCombatbg[nIndex], sControl, 1);
+        InitControl(m_aCombatbg[nIndex], sControl, TRUE);
     }
 
-    InitControl(m_btnClearone, "BTN_CLEARONE", 1);
-    InitControl(m_btnClearone2, "BTN_CLEARONE2", 1);
-    InitControl(m_btnClearall, "BTN_CLEARALL", 1);
-    InitControl(m_cActionDescription, "LBL_ACTIONDESC", 1);
-    InitControl(m_cActionDescriptionBackground, "LBL_ACTIONDESCBG", 1);
-    InitControl(m_lblMapborder, "LBL_MAPBORDER", 1);
-    InitControl(m_lblArrow, "LBL_ARROW", 0);
-    InitControl(m_lblMap, "LBL_MAP", 0);
-    InitControl(lblMapview, "LBL_MAPVIEW", 0);
-    InitControl(m_btnMinimap, "BTN_MINIMAP", 1);
-    InitControl(m_lblCmbtmodemsg, "LBL_CMBTMODEMSG", 1);
+    InitControl(m_btnClearone, "BTN_CLEARONE", TRUE);
+    InitControl(m_btnClearone2, "BTN_CLEARONE2", TRUE);
+    InitControl(m_btnClearall, "BTN_CLEARALL", TRUE);
+    InitControl(m_cActionDescription, "LBL_ACTIONDESC", TRUE);
+    InitControl(m_cActionDescriptionBackground, "LBL_ACTIONDESCBG", TRUE);
+    InitControl(m_lblMapborder, "LBL_MAPBORDER", TRUE);
+    InitControl(m_lblArrow, "LBL_ARROW", FALSE);
+    InitControl(m_lblMap, "LBL_MAP", FALSE);
+    InitControl(lblMapview, "LBL_MAPVIEW", FALSE);
+    InitControl(m_btnMinimap, "BTN_MINIMAP", TRUE);
+    InitControl(m_lblCmbtmodemsg, "LBL_CMBTMODEMSG", TRUE);
     m_cToolTip.Initialize(m_lblCmbtmodemsg.m_cExtent, &m_lblCmbtmodemsg, 1.0f);
-    InitControl(m_cCombatMessageBackground, "LBL_CMBTMSGBG", 1);
-    m_lblCmbtmodemsg.SetVisible(0);
-    m_cCombatMessageBackground.SetVisible(0);
-    m_cToolTip.SetVisible(0);
+    InitControl(m_cCombatMessageBackground, "LBL_CMBTMSGBG", TRUE);
+    m_lblCmbtmodemsg.SetVisible(FALSE);
+    m_cCombatMessageBackground.SetVisible(FALSE);
+    m_cToolTip.SetVisible(FALSE);
     m_cToolTip.m_cText.m_cParams.SetText(g_pTlkTable->GetSimpleString(STRREF_HOTKEY_HELP));
-    InitControl(m_btnEqu, "BTN_EQU", 1);
-    InitControl(m_btnInv, "BTN_INV", 1);
-    InitControl(m_btnChar, "BTN_CHAR", 1);
-    InitControl(m_btnAbi, "BTN_ABI", 1);
-    InitControl(m_btnMsg, "BTN_MSG", 1);
-    InitControl(m_btnJou, "BTN_JOU", 1);
-    InitControl(m_btnMap, "BTN_MAP", 1);
-    InitControl(m_btnOpt, "BTN_OPT", 1);
-    InitControl(m_lblMenubg, "LBL_MENUBG", 1);
-    InitControl(m_lblArrowMargin, "LBL_ARROW_MARGIN", 1);
-    InitControl(m_tbPause, "TB_PAUSE", 1);
-    InitControl(m_tbSolo, "TB_SOLO", 1);
-    InitControl(m_tbStealth, "TB_STEALTH", 1);
+    InitControl(m_btnEqu, "BTN_EQU", TRUE);
+    InitControl(m_btnInv, "BTN_INV", TRUE);
+    InitControl(m_btnChar, "BTN_CHAR", TRUE);
+    InitControl(m_btnAbi, "BTN_ABI", TRUE);
+    InitControl(m_btnMsg, "BTN_MSG", TRUE);
+    InitControl(m_btnJou, "BTN_JOU", TRUE);
+    InitControl(m_btnMap, "BTN_MAP", TRUE);
+    InitControl(m_btnOpt, "BTN_OPT", TRUE);
+    InitControl(m_lblMenubg, "LBL_MENUBG", TRUE);
+    InitControl(m_lblArrowMargin, "LBL_ARROW_MARGIN", TRUE);
+    InitControl(m_tbPause, "TB_PAUSE", TRUE);
+    InitControl(m_tbSolo, "TB_SOLO", TRUE);
+    InitControl(m_tbStealth, "TB_STEALTH", TRUE);
     StopLoadFromLayout();
 
     {
@@ -3066,7 +3066,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
 #ifndef _XBOX
     pLabel->m_bIgnoreMouse = 1;
 #endif
-    m_lblStickyReticle.SetVisible(0);
+    m_lblStickyReticle.SetVisible(FALSE);
     AddControl(pLabel);
     m_oidStickyTarget = OBJECT_INVALID;
     m_nTargetId = OBJECT_INVALID;
@@ -3089,29 +3089,29 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     m_btnMap.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
     m_btnOpt.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
     m_btnMinimap.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnEqu.SetFocusable(0);
-    m_btnInv.SetFocusable(0);
-    m_btnChar.SetFocusable(0);
-    m_btnAbi.SetFocusable(0);
-    m_btnJou.SetFocusable(0);
-    m_btnMsg.SetFocusable(0);
-    m_btnMap.SetFocusable(0);
-    m_btnOpt.SetFocusable(0);
-    m_btnMinimap.SetFocusable(0);
+    m_btnEqu.SetFocusable(FALSE);
+    m_btnInv.SetFocusable(FALSE);
+    m_btnChar.SetFocusable(FALSE);
+    m_btnAbi.SetFocusable(FALSE);
+    m_btnJou.SetFocusable(FALSE);
+    m_btnMsg.SetFocusable(FALSE);
+    m_btnMap.SetFocusable(FALSE);
+    m_btnOpt.SetFocusable(FALSE);
+    m_btnMinimap.SetFocusable(FALSE);
     m_btnClearone.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearOneButtonPressed);
     m_btnClearone2.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearOneButtonPressed);
     m_btnClearall.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearAllButtonPressed);
-    m_btnClearone.SetFocusable(0);
-    m_btnClearone2.SetFocusable(0);
-    m_btnClearall.SetFocusable(0);
-    m_lblArrowMargin.SetVisible(0);
-    m_lblArrowMargin.SetFocusable(0);
+    m_btnClearone.SetFocusable(FALSE);
+    m_btnClearone2.SetFocusable(FALSE);
+    m_btnClearall.SetFocusable(FALSE);
+    m_lblArrowMargin.SetVisible(FALSE);
+    m_lblArrowMargin.SetFocusable(FALSE);
     m_tbPause.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnPauseButtonPressed);
     m_tbSolo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnSoloButtonPressed);
     m_tbStealth.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnStealthButtonPressed);
-    m_tbPause.SetFocusable(0);
-    m_tbSolo.SetFocusable(0);
-    m_tbStealth.SetFocusable(0);
+    m_tbPause.SetFocusable(FALSE);
+    m_tbSolo.SetFocusable(FALSE);
+    m_tbStealth.SetFocusable(FALSE);
     m_pBlackDot = NewCAurGUIImage("blackdot");
     m_nDefaultAction = 0;
     m_lblCmbtmodemsg.m_cText.m_cParams.SetText("");
@@ -3287,13 +3287,13 @@ void CSWGuiMainInterface::DrawMap(float fElapsed)
             }
             AurGUIStopLayer();
 #ifndef _XBOX
-            m_btnMinimap.SetVisible(1);
+            m_btnMinimap.SetVisible(TRUE);
             return;
 #endif
         }
     }
 #ifndef _XBOX
-    m_btnMinimap.SetVisible(0);
+    m_btnMinimap.SetVisible(FALSE);
 #endif
 }
 
@@ -3618,22 +3618,22 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
     CSWGuiLabel cLabel;
 
     sControl.Format("LBL_ICON%d", nAction);
-    pMainInterface->InitControl(m_lblIcon, sControl, 1);
+    pMainInterface->InitControl(m_lblIcon, sControl, TRUE);
     m_cIconExtent = m_lblIcon.m_cExtent;
     sControl.Format("LBH_BORDER%d", nAction);
-    pMainInterface->InitControl(m_lbhBorder, sControl, 1);
+    pMainInterface->InitControl(m_lbhBorder, sControl, TRUE);
     m_cBorderExtent = m_lbhBorder.m_cExtent;
     sControl.Format("LBH_ARROW%d", nAction);
-    pMainInterface->InitControl(m_lbhArrow, sControl, 1);
+    pMainInterface->InitControl(m_lbhArrow, sControl, TRUE);
     m_cArrowExtent = m_lbhArrow.m_cExtent;
     sControl.Format("LBL_ICON%dB", nAction);
-    pMainInterface->InitControl(cLabel, sControl, 0);
+    pMainInterface->InitControl(cLabel, sControl, FALSE);
     m_cIconBExtent = cLabel.m_cExtent;
     sControl.Format("LBH_BORDER%dB", nAction);
-    pMainInterface->InitControl(cLabel, sControl, 0);
+    pMainInterface->InitControl(cLabel, sControl, FALSE);
     m_cBorderBExtent = cLabel.m_cExtent;
     sControl.Format("LBH_ARROW%dB", nAction);
-    pMainInterface->InitControl(cLabel, sControl, 0);
+    pMainInterface->InitControl(cLabel, sControl, FALSE);
     m_cArrowBExtent = cLabel.m_cExtent;
     m_lbhBorder.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::UpdateActionDescription);
@@ -3691,7 +3691,7 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
         pFocus = (PFNGUIEVENT)&CSWGuiMainInterface::OnDefaultActionFocus;
     }
 
-    m_btnIcon.SetFocusable(0);
+    m_btnIcon.SetFocusable(FALSE);
     m_btnIcon.AddEvent(GUIEVENT_ACTIVATE, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::OnDefaultActionLeft);
     m_btnIcon.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
@@ -3699,20 +3699,20 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
     m_btnIcon.AddEvent(GUIEVENT_MOUSE_WHEEL_DOWN, pMainInterface, pDown);
     m_btnIcon.m_nIndex = nAction;
 
-    m_btnAction.SetFocusable(0);
+    m_btnAction.SetFocusable(FALSE);
     m_btnAction.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
     m_btnAction.AddEvent(GUIEVENT_MOUSE_WHEEL_UP, pMainInterface, pUp);
     m_btnAction.AddEvent(GUIEVENT_MOUSE_WHEEL_DOWN, pMainInterface, pDown);
     m_btnAction.m_nIndex = nAction;
 
-    m_btnUp.SetFocusable(0);
+    m_btnUp.SetFocusable(FALSE);
     m_btnUp.AddEvent(GUIEVENT_ACTIVATE, pMainInterface, pUp);
     m_btnUp.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
     m_btnUp.AddEvent(GUIEVENT_MOUSE_WHEEL_UP, pMainInterface, pUp);
     m_btnUp.AddEvent(GUIEVENT_MOUSE_WHEEL_DOWN, pMainInterface, pDown);
     m_btnUp.m_nIndex = nAction;
 
-    m_btnDown.SetFocusable(0);
+    m_btnDown.SetFocusable(FALSE);
     m_btnDown.AddEvent(GUIEVENT_ACTIVATE, pMainInterface, pDown);
     m_btnDown.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
     m_btnDown.AddEvent(GUIEVENT_MOUSE_WHEEL_UP, pMainInterface, pUp);
@@ -4131,17 +4131,17 @@ void CSWGuiMainInterface::UpdateStickyTarget()  // PC 0x006889C0
         cExtent.m_nWidth = nSize;
         if (bShow)
         {
-            m_lblStickyReticle.SetVisible(1);
+            m_lblStickyReticle.SetVisible(TRUE);
             m_lblStickyReticle.SetExtent(cExtent);
             CResRef cReticle(bFriendly ? "friendlyreticle" : "hostilereticle");
-            m_lblStickyReticle.m_cBorder.m_cParams.SetFillImage(cReticle, 0);
+            m_lblStickyReticle.m_cBorder.m_cParams.SetFillImage(cReticle, FALSE);
             m_lblStickyReticle.m_cBorder.m_cParams.m_fHilightAlpha = 0.5f;
         }
         else
-            m_lblStickyReticle.SetVisible(0);
+            m_lblStickyReticle.SetVisible(FALSE);
     }
     else
-        m_lblStickyReticle.SetVisible(0);
+        m_lblStickyReticle.SetVisible(FALSE);
 }
 #endif
 
@@ -4333,10 +4333,10 @@ void CSWGuiTargetActionMenu::Initialize(CSWGuiMainInterface* pMainInterface)  //
         m_aActions[nMenu].Initialize(pMainInterface, nMenu, TRUE);
     }
 
-    pMainInterface->InitControl(m_cNameLabel, "LBL_NAME", 0);
-    pMainInterface->InitControl(m_cNameBackground, "LBL_NAMEBG", 0);
-    pMainInterface->InitControl(m_cHealthBackground, "LBL_HEALTHBG", 0);
-    pMainInterface->InitControl(m_cHealthBar, "PB_HEALTH", 0);
+    pMainInterface->InitControl(m_cNameLabel, "LBL_NAME", FALSE);
+    pMainInterface->InitControl(m_cNameBackground, "LBL_NAMEBG", FALSE);
+    pMainInterface->InitControl(m_cHealthBackground, "LBL_HEALTHBG", FALSE);
+    pMainInterface->InitControl(m_cHealthBar, "PB_HEALTH", FALSE);
 
     CSWGuiExtent& cNameExtent = m_cNameLabel.m_cExtent;
     m_cExtent.m_nWidth = cNameExtent.m_nWidth;
@@ -4525,18 +4525,18 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)
         if (bFriendly)
         {
             if (nPoisonState)
-                m_pbHealth.m_cFill.m_cParams.SetFillImage("POISON_BAR", 0);
+                m_pbHealth.m_cFill.m_cParams.SetFillImage("POISON_BAR", FALSE);
             else
-                m_pbHealth.m_cFill.m_cParams.SetFillImage("FRIEND_BAR", 0);
-            m_lblIndicate.m_cBorder.m_cParams.SetFillImage("lbl_miindic01f", 0);
+                m_pbHealth.m_cFill.m_cParams.SetFillImage("FRIEND_BAR", FALSE);
+            m_lblIndicate.m_cBorder.m_cParams.SetFillImage("lbl_miindic01f", FALSE);
         }
         else
         {
             if (nPoisonState)
-                m_pbHealth.m_cFill.m_cParams.SetFillImage("POISON_BAR", 0);
+                m_pbHealth.m_cFill.m_cParams.SetFillImage("POISON_BAR", FALSE);
             else
-                m_pbHealth.m_cFill.m_cParams.SetFillImage("ENEMY_BAR", 0);
-            m_lblIndicate.m_cBorder.m_cParams.SetFillImage("lbl_miindic01e", 0);
+                m_pbHealth.m_cFill.m_cParams.SetFillImage("ENEMY_BAR", FALSE);
+            m_lblIndicate.m_cBorder.m_cParams.SetFillImage("lbl_miindic01e", FALSE);
         }
 
         if (nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE)
@@ -4612,7 +4612,7 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)
             cExtent.m_nWidth = nSize;
             m_lblReticle.SetExtent(cExtent);
             m_lblReticle.m_cBorder.m_cParams.m_fRotation = fRotation;
-            m_lblReticle.m_cBorder.m_cParams.SetFillImage(cReticle, 0);
+            m_lblReticle.m_cBorder.m_cParams.SetFillImage(cReticle, FALSE);
         }
     }
     m_lblReticle.SetVisible(nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE);

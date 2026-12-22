@@ -243,7 +243,7 @@ int CSWPlayerControlCamRelative::Control(float fTimeStep)
             {
                 float fTurn = m_integrator.Update(
                     Vector(0.0f, pPlayer->m_fFreeLookTurn, 0.0f),
-                    fTime, 1, 0, 0, 0).m_vRate.m_fY;
+                    fTime, TRUE, FALSE, FALSE, FALSE).m_vRate.m_fY;
                 pPlayer->m_fFreeLookTurn = 0.0f;
                 Quaternion qOrientation = pointto(pPlayer->m_vOrientation);
                 qOrientation = YawPitchRoll(Yaw(qOrientation) + fTurn,

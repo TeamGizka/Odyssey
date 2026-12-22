@@ -54,7 +54,7 @@ void CSWGuiStore::SetDescription(CExoString const& sDescription)
     m_lblDescription.SetExtent(cExtent);
     pLabel = &m_lblDescription;
     pListBox->AddControls(&pLabel, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     m_lblRanalog.SetVisible(pListBox->m_nContentHeight + pListBox->m_nPadding >
             pListBox->m_cItemExtent.m_nHeight &&
         pListBox->m_lItems.num > 0 && !pListBox->m_bHideScrollIcon);
@@ -154,7 +154,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                 pMessageBox->SetCallback(this,
                     (CSWGuiHandler)&CSWGuiStore::SellItemCallback, pControl);
                 g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-                    pMessageBox, 1, 1);
+                    pMessageBox, 1, TRUE);
             }
             else
                 SellItem(pItem);
@@ -209,7 +209,7 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
                     pMessageBox->SetCallback(this,
                         (CSWGuiHandler)&CSWGuiStore::BuyItemCallback, pControl);
                     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-                        pMessageBox, 1, 1);
+                        pMessageBox, 1, TRUE);
                 }
                 else
                     BuyItem(pItem);
@@ -246,7 +246,7 @@ void CSWGuiStore::BuyItem(CSWSItem* pItem)
 #ifndef _XBOX
         m_lbxShopItems.SetTopVisible(nTopVisibleItem);
 #endif
-        m_lbxShopItems.SetSelectedControl(nSelectedItem, 0);
+        m_lbxShopItems.SetSelectedControl(nSelectedItem, FALSE);
         m_lblCreditsValue.m_cText.m_cParams.SetText(CExoString(m_nGold));
     }
 }
@@ -328,7 +328,7 @@ void CSWGuiStore::SellItem(CSWSItem* pItem)
 #ifndef _XBOX
             m_lbxInventoryItems.SetTopVisible(nTopVisibleItem);
 #endif
-            m_lbxInventoryItems.SetSelectedControl(nSelectedItem, 0);
+            m_lbxInventoryItems.SetSelectedControl(nSelectedItem, FALSE);
             m_lblCreditsValue.m_cText.m_cParams.SetText(CExoString(m_nGold));
         }
     }
@@ -402,11 +402,11 @@ void CSWGuiStore::PopulateInventoryItemListBox()
     {
         if (lControls.num > 0)
         {
-            m_lbxInventoryItems.SetSelectedControl(0, 0);
+            m_lbxInventoryItems.SetSelectedControl(0, FALSE);
         }
         else
         {
-            m_lbxInventoryItems.SetSelectedControl(-1, 0);
+            m_lbxInventoryItems.SetSelectedControl(-1, FALSE);
             m_lblCostValue.m_cText.m_cParams.SetText("");
             m_lblStockValue.m_cText.m_cParams.SetText("");
             m_lblDescription.m_cText.m_cParams.SetText("");
@@ -441,8 +441,8 @@ void CSWGuiStore::ShowSellGUI()
     CSWGuiListBox* pActiveList;
 
     pActiveList = &m_lbxInventoryItems;
-    pActiveList->SetVisible(1);
-    m_lbxShopItems.SetVisible(0);
+    pActiveList->SetVisible(TRUE);
+    m_lbxShopItems.SetVisible(FALSE);
     m_lblAccept.m_cText.m_cParams.SetStrRef(32130);
 #ifndef _XBOX
     m_btnAccept.m_cText.m_cParams.SetStrRef(32130);
@@ -457,7 +457,7 @@ void CSWGuiStore::ShowSellGUI()
     m_btnExamine.m_cText.m_cParams.SetStrRef(41937);
 #endif
     m_lblCost.m_cText.m_cParams.SetStrRef(41945);
-    SetActiveControl(pActiveList, 0);
+    SetActiveControl(pActiveList, FALSE);
     PopulateInventoryItemListBox();
 }
 // PC 0x006C1C00  Xbox 0x000F1850
@@ -467,31 +467,31 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     m_nPreviousGold = 0;
 
     StartLoadFromLayout("store");
-    InitControl(m_lblBuySell, "LBL_BUYSELL", 1);
-    InitControl(m_lbxShopItems, "LB_SHOPITEMS", 1);
-    InitControl(m_lbxInventoryItems, "LB_INVITEMS", 1);
-    InitControl(m_lblCredits, "LBL_CREDITS", 1);
-    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
+    InitControl(m_lblBuySell, "LBL_BUYSELL", TRUE);
+    InitControl(m_lbxShopItems, "LB_SHOPITEMS", TRUE);
+    InitControl(m_lbxInventoryItems, "LB_INVITEMS", TRUE);
+    InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
+    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblAccept, "LBL_Accept", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblCancel, "LBL_Cancel", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblExamine, "LBL_Examine", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblAccept, "LBL_Accept", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblCancel, "LBL_Cancel", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblExamine, "LBL_Examine", TRUE);
 #endif
-    InitControl(m_lbxDescription, "LB_DESCRIPTION", 1);
+    InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
     m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_lblCost, "LBL_COST", 1);
-    InitControl(m_lblCostValue, "LBL_COST_VALUE", 1);
-    InitControl(m_lblStock, "LBL_STOCK", 1);
-    InitControl(m_lblStockValue, "LBL_STOCK_VALUE", 1);
+    InitControl(m_lblCost, "LBL_COST", TRUE);
+    InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
+    InitControl(m_lblStock, "LBL_STOCK", TRUE);
+    InitControl(m_lblStockValue, "LBL_STOCK_VALUE", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
 #else
-    InitControl(m_btnCancel, "BTN_Cancel", 1);
-    InitControl(m_btnExamine, "BTN_Examine", 1);
-    InitControl(m_btnAccept, "BTN_Accept", 1);
+    InitControl(m_btnCancel, "BTN_Cancel", TRUE);
+    InitControl(m_btnExamine, "BTN_Examine", TRUE);
+    InitControl(m_btnAccept, "BTN_Accept", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -502,8 +502,8 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     pStoreItems->m_bShowScrollBar = 1;
     CSWGuiListBox* pInventoryItems = &m_lbxInventoryItems;
     pInventoryItems->m_bShowScrollBar = 1;
-    SetActiveControl(pStoreItems, 0);
-    pInventoryItems->SetVisible(0);
+    SetActiveControl(pStoreItems, FALSE);
+    pInventoryItems->SetVisible(FALSE);
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -520,8 +520,8 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
                        (CSWGuiHandler)&CSWGuiStore::OnControlXButton);
     m_btnAccept.m_bFocusable = 0;
 
-    pInventoryItems->SetSelectOnLeftClick(1);
-    pStoreItems->SetSelectOnLeftClick(1);
+    pInventoryItems->SetSelectOnLeftClick(TRUE);
+    pStoreItems->SetSelectOnLeftClick(TRUE);
 #endif
 #ifndef _XBOX
     m_nBackground = 1;
@@ -640,11 +640,11 @@ void CSWGuiStore::PopulateStoreItemListBox()
     {
         if (lControls.num > 0)
         {
-            m_lbxShopItems.SetSelectedControl(0, 0);
+            m_lbxShopItems.SetSelectedControl(0, FALSE);
         }
         else
         {
-            m_lbxShopItems.SetSelectedControl(-1, 0);
+            m_lbxShopItems.SetSelectedControl(-1, FALSE);
             m_lblCostValue.m_cText.m_cParams.SetText("");
             m_lblStockValue.m_cText.m_cParams.SetText("");
             m_lblDescription.m_cText.m_cParams.SetText("");
@@ -698,7 +698,7 @@ int CSWGuiStore::CreateItemEntry(int& nEntries,
                         (CSWGuiHandler)&CSWGuiStore::OnControlEntered);
     }
     pEntry->SetItem(oidItem, 0);
-    pEntry->SetActive(0);
+    pEntry->SetActive(FALSE);
     lControls.Add(pEntry);
     nEntries++;
     return 0;
@@ -709,13 +709,13 @@ void CSWGuiStore::ShowBuyGUI()
     CSWGuiListBox* pActiveList;
 
 #ifdef _XBOX
-    m_lbxInventoryItems.SetVisible(0);
+    m_lbxInventoryItems.SetVisible(FALSE);
     pActiveList = &m_lbxShopItems;
-    pActiveList->SetVisible(1);
+    pActiveList->SetVisible(TRUE);
 #else
     pActiveList = &m_lbxShopItems;
-    m_lbxInventoryItems.SetVisible(0);
-    pActiveList->SetVisible(1);
+    m_lbxInventoryItems.SetVisible(FALSE);
+    pActiveList->SetVisible(TRUE);
 #endif
     m_lblAccept.m_cText.m_cParams.SetStrRef(32132);
 #ifndef _XBOX
@@ -731,7 +731,7 @@ void CSWGuiStore::ShowBuyGUI()
     m_btnExamine.m_cText.m_cParams.SetStrRef(41938);
 #endif
     m_lblCost.m_cText.m_cParams.SetStrRef(41943);
-    SetActiveControl(pActiveList, 0);
+    SetActiveControl(pActiveList, FALSE);
     PopulateStoreItemListBox();
 }
 
@@ -784,26 +784,26 @@ void CSWGuiStore::InitializeStoreType()
         switch (pStore->m_nBuySellFlag)
         {
         case CSWSStore::BuySellFlagBuy:
-            m_lblX.SetVisible(0);
-            m_lblExamine.SetVisible(0);
+            m_lblX.SetVisible(FALSE);
+            m_lblExamine.SetVisible(FALSE);
 #ifndef _XBOX
-            m_btnExamine.SetVisible(0);
+            m_btnExamine.SetVisible(FALSE);
 #endif
             ShowBuyGUI();
             return;
         case CSWSStore::BuySellFlagSell:
-            m_lblX.SetVisible(0);
-            m_lblExamine.SetVisible(0);
+            m_lblX.SetVisible(FALSE);
+            m_lblExamine.SetVisible(FALSE);
 #ifndef _XBOX
-            m_btnExamine.SetVisible(0);
+            m_btnExamine.SetVisible(FALSE);
 #endif
             ShowSellGUI();
             return;
         case CSWSStore::BuySellFlagBoth:
-            m_lblX.SetVisible(1);
-            m_lblExamine.SetVisible(1);
+            m_lblX.SetVisible(TRUE);
+            m_lblExamine.SetVisible(TRUE);
 #ifndef _XBOX
-            m_btnExamine.SetVisible(1);
+            m_btnExamine.SetVisible(TRUE);
 #endif
             ShowBuyGUI();
             return;

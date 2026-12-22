@@ -100,8 +100,8 @@ void CSWGuiDialog::SetReplyInactive(CSWGuiControl* pControl)
 void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
 {
     SWGUIDIALOG_TRACE();
-    m_lbReplies.SetVisible(0);
-    m_lblMessage.SetVisible(0);
+    m_lbReplies.SetVisible(FALSE);
+    m_lblMessage.SetVisible(FALSE);
     m_sMessage = sMessage;
     if (m_bDialogEnded &&
         (g_pAppManager->GetClientExoApp()->GetInGameGui())
@@ -128,7 +128,7 @@ void CSWGuiDialog::ShowDialogMessage()
         m_lblMessage.m_cText.m_cParams.SetText(m_sMessage);
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nDialogScrollWait = 0;
     }
-    m_lblMessage.SetVisible(1);
+    m_lblMessage.SetVisible(TRUE);
 }
 // PC 0x006A7110  Xbox 0x000D3730
 BOOL CSWGuiDialog::SelectReply(int nReply)
@@ -147,8 +147,8 @@ BOOL CSWGuiDialog::SelectReply(int nReply)
 void CSWGuiDialog::Reset()
 {
     SWGUIDIALOG_TRACE();
-    m_lbReplies.SetVisible(0);
-    m_lblMessage.SetVisible(0);
+    m_lbReplies.SetVisible(FALSE);
+    m_lblMessage.SetVisible(FALSE);
     m_nSelectedReply = -1;
     m_nReplyCount = 0;
     m_sMessage = "";
@@ -581,9 +581,9 @@ CSWGuiDialogCinematic::CSWGuiDialogCinematic(CSWGuiManager* pManager)
 {
     m_vReplyColor = CGuiInGame::COLOR_BLUE;
     StartLoadFromLayout("dialog");
-    InitControl(m_lbReplies, "LB_REPLIES", 1);
+    InitControl(m_lbReplies, "LB_REPLIES", TRUE);
     CSWGuiListBox& cReplies = m_lbReplies;
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
     StopLoadFromLayout();
 
     int nMarginX, nMarginY;
@@ -760,7 +760,7 @@ void CSWGuiDialogCinematic::SetReplies(int nCount, CExoString* pReplies,
     }
     if (bShowReplies && !m_pManager->PanelExists(m_pTop))
     {
-        m_pManager->AddPanel(m_pTop, 0, 1);
+        m_pManager->AddPanel(m_pTop, 0, TRUE);
     }
 }
 // PC 0x006A8EB0  Xbox 0x000D54E0
@@ -777,40 +777,40 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
     }
 
     StartLoadFromLayout("computer");
-    InitControl(m_lbMessage, "LB_MESSAGE", 1);
-    InitControl(m_lbReplies, "LB_REPLIES", 1);
+    InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
+    InitControl(m_lbReplies, "LB_REPLIES", TRUE);
     CSWGuiListBox& cReplies = m_lbReplies;
 #ifdef _XBOX
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
 #endif
-    InitControl(m_lblObscure, "LBL_OBSCURE", 1);
+    InitControl(m_lblObscure, "LBL_OBSCURE", TRUE);
     for (int i = 0; i < 4; i++)
     {
         sControl.Format("LBL_STATIC%d", i + 1);
-        InitControl(m_lblStatic[i], sControl, 1);
+        InitControl(m_lblStatic[i], sControl, TRUE);
         m_lblStatic[i].m_cBorder.m_cParams.m_fHilightAlpha = 0.4f;
     }
 
-    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblName, "LBL_COMP_SKILL", 1);
-    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblIcon, "LBL_COMP_SKILL_ICON", 1);
-    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblValue, "LBL_COMP_SKILL_VAL", 1);
-    InitControl(m_aInfo[INFO_REP_SKILL].m_lblName, "LBL_REP_SKILL", 1);
-    InitControl(m_aInfo[INFO_REP_SKILL].m_lblIcon, "LBL_REP_SKILL_ICON", 1);
-    InitControl(m_aInfo[INFO_REP_SKILL].m_lblValue, "LBL_REP_SKILL_VAL", 1);
-    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblName, "LBL_COMP_SPIKES", 1);
-    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblIcon, "LBL_COMP_SPIKES_ICON", 1);
-    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblValue, "LBL_COMP_SPIKES_VAL", 1);
-    InitControl(m_aInfo[INFO_REP_UNITS].m_lblName, "LBL_REP_UNITS", 1);
-    InitControl(m_aInfo[INFO_REP_UNITS].m_lblIcon, "LBL_REP_UNITS_ICON", 1);
-    InitControl(m_aInfo[INFO_REP_UNITS].m_lblValue, "LBL_REP_UNITS_VAL", 1);
+    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblName, "LBL_COMP_SKILL", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblIcon, "LBL_COMP_SKILL_ICON", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SKILL].m_lblValue, "LBL_COMP_SKILL_VAL", TRUE);
+    InitControl(m_aInfo[INFO_REP_SKILL].m_lblName, "LBL_REP_SKILL", TRUE);
+    InitControl(m_aInfo[INFO_REP_SKILL].m_lblIcon, "LBL_REP_SKILL_ICON", TRUE);
+    InitControl(m_aInfo[INFO_REP_SKILL].m_lblValue, "LBL_REP_SKILL_VAL", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblName, "LBL_COMP_SPIKES", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblIcon, "LBL_COMP_SPIKES_ICON", TRUE);
+    InitControl(m_aInfo[INFO_COMP_SPIKES].m_lblValue, "LBL_COMP_SPIKES_VAL", TRUE);
+    InitControl(m_aInfo[INFO_REP_UNITS].m_lblName, "LBL_REP_UNITS", TRUE);
+    InitControl(m_aInfo[INFO_REP_UNITS].m_lblIcon, "LBL_REP_UNITS_ICON", TRUE);
+    InitControl(m_aInfo[INFO_REP_UNITS].m_lblValue, "LBL_REP_UNITS_VAL", TRUE);
     StopLoadFromLayout();
 
     CSWSkill* pSkill = &g_pRules->m_lstSkills[CSWRules::SKILL_COMPUTER_USE];
     m_aInfo[INFO_COMP_SKILL].m_lblName.m_cText.m_cParams.SetStrRef(pSkill->GetNameStrRef());
-    m_aInfo[INFO_COMP_SKILL].m_lblIcon.m_cBorder.m_cParams.SetFillImage(pSkill->m_sIcon, 0);
+    m_aInfo[INFO_COMP_SKILL].m_lblIcon.m_cBorder.m_cParams.SetFillImage(pSkill->m_sIcon, FALSE);
     pSkill = &g_pRules->m_lstSkills[CSWRules::SKILL_REPAIR];
     m_aInfo[INFO_REP_SKILL].m_lblName.m_cText.m_cParams.SetStrRef(pSkill->GetNameStrRef());
-    m_aInfo[INFO_REP_SKILL].m_lblIcon.m_cBorder.m_cParams.SetFillImage(pSkill->m_sIcon, 0);
+    m_aInfo[INFO_REP_SKILL].m_lblIcon.m_cBorder.m_cParams.SetFillImage(pSkill->m_sIcon, FALSE);
 
     {
         CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbReplies.m_pProtoItem;
@@ -929,7 +929,7 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
                              bShowReplies);
     if (bShowReplies)
     {
-        m_lblMessage.SetVisible(1);
+        m_lblMessage.SetVisible(TRUE);
     }
     UpdateSkills();
 }
@@ -957,7 +957,7 @@ void CSWGuiDialogComputer::SetDialogMessage(const CExoString& sMessage)
         m_lblMessage.SetExtent(cExtent);
         CSWGuiControl* pMessage = &m_lblMessage;
         m_lbMessage.AddControls(&pMessage, 1, 0, 0, 0);
-        m_lbMessage.SetSelectedControl(&m_lblMessage, 0);
+        m_lbMessage.SetSelectedControl(&m_lblMessage, FALSE);
     }
 }
 // PC 0x006A95F0  Xbox 0x000D5B60
@@ -967,8 +967,8 @@ CSWGuiDialogComputerCamera::CSWGuiDialogComputerCamera(CSWGuiManager* pManager)
     m_pTop = NULL;
 #ifdef _XBOX
     StartLoadFromLayout("computercamera");
-    InitControl(m_lblCameraTitle, "LBL_A", 1);
-    InitControl(m_lblReturn, "LBL_RETURN", 1);
+    InitControl(m_lblCameraTitle, "LBL_A", TRUE);
+    InitControl(m_lblReturn, "LBL_RETURN", TRUE);
     StopLoadFromLayout();
 #else
     {
@@ -981,7 +981,7 @@ CSWGuiDialogComputerCamera::CSWGuiDialogComputerCamera(CSWGuiManager* pManager)
     cExtent.m_nWidth = g_nScreenWidth;
     CSWGuiPanel::SetExtent(cExtent);
 
-    InitControl(m_lblReturn, "LBL_RETURN", 1);
+    InitControl(m_lblReturn, "LBL_RETURN", TRUE);
     cExtent = m_lblReturn.m_cExtent;
     cExtent.m_nLeft = (g_nScreenWidth - cExtent.m_nWidth) / 2;
     cExtent.m_nTop = g_nScreenHeight - 75;
@@ -1062,10 +1062,10 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
     if (bShowReplies)
     {
         m_lbReplies.AddControls(lReplies, 0, 0, 1);
-        m_lbReplies.SetVisible(1);
-        SetActiveControl(&m_lbReplies, 0);
+        m_lbReplies.SetVisible(TRUE);
+        SetActiveControl(&m_lbReplies, FALSE);
         m_nSelectedReply = 0;
-        m_lbReplies.SetSelectedControl(0, 0);
+        m_lbReplies.SetSelectedControl(0, FALSE);
 #ifndef _XBOX
         short nBottom = m_lbReplies.m_nBottomVisibleItem;
         int nNum = m_lbReplies.m_lItems.num;

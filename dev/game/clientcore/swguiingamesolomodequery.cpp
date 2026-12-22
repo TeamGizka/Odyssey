@@ -45,7 +45,7 @@ void CSWGuiInGameSoloModeQuery::Draw(float fElapsed)
         (pServerCreature != NULL &&
          (pServerCreature->GetDead() || pServerCreature->GetDeadTemp() != 0)))
     {
-        SetModal(0);
+        SetModal(FALSE);
     }
 
     return CSWGuiPanel::Draw(fElapsed);

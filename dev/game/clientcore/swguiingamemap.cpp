@@ -50,7 +50,7 @@ void CSWGuiInGameGalaxyMap::OnPanelRemoved()
 #endif
     for (int i = 16; i != 0; i--)
     {
-        pButton->SetActive(0);
+        pButton->SetActive(FALSE);
         pButton++;
     }
     m_nSelectedPlanet = -1;
@@ -174,7 +174,7 @@ void CSWGuiInGameMap::OnXButton(CSWGuiControl* pControl)
         pMessageBox->SetMessage(m_nMessageStrRef);
         pMessageBox->SetCallback(NULL, 0, NULL);
     }
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 // PC 0x00693650  Xbox 0x000DF550
 void CSWGuiInGameMap::OnPanelAdded()
@@ -194,13 +194,13 @@ void CSWGuiInGameMap::OnPanelAdded()
     if (pServer->GetModule()->GetAreaMap()->m_nExploredSize > 0)
     {
         CResRef cMapImage(sMapImage);
-        m_imgMap.m_cParams.SetImage(cMapImage, 0);
+        m_imgMap.m_cParams.SetImage(cMapImage, FALSE);
         nMapMode = 1;
     }
     else
     {
         CResRef cMapImage("lbl_mapm28aa");
-        m_imgMap.m_cParams.SetImage(cMapImage, 0);
+        m_imgMap.m_cParams.SetImage(cMapImage, FALSE);
         nMapMode = 0;
     }
     m_imgMap.m_cParams.SetDrawStyle(SWGUI_IMAGE_DRAW_STYLE_NORMAL);
@@ -477,7 +477,7 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(m_nMessageStrRef);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             break;
         case GUIEVENT_CANCEL:
@@ -871,7 +871,7 @@ void CSWGuiMapHider::Draw(float fElapsed)
                                     CGuiInGame::COLOR_BLUE;
                                 m_aControls[nButton]->m_cHilite.m_cParams.m_vColor =
                                     CGuiInGame::COLOR_YELLOW;
-                                m_aControls[nButton]->SetFocusable(0);
+                                m_aControls[nButton]->SetFocusable(FALSE);
 #ifndef _XBOX
                                 m_aControls[nButton]->AddEvent(
                                     CSWGuiControl::EVENT_SELECT, m_pOwner,
@@ -950,18 +950,18 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
 
     m_nSelectedPlanet = -1;
     StartLoadFromLayout("galaxymap");
-    InitControl(m_lblDesc, "LBL_DESC", 1);
-    InitControl(m_lblPlanetName, "LBL_PLANETNAME", 1);
-    InitControl(m_cPlanetBackView, "3D_PlanetModel", 1);
-    InitControl(m_cPlanetView, "3D_PlanetDisplay", 1);
+    InitControl(m_lblDesc, "LBL_DESC", TRUE);
+    InitControl(m_lblPlanetName, "LBL_PLANETNAME", TRUE);
+    InitControl(m_cPlanetBackView, "3D_PlanetModel", TRUE);
+    InitControl(m_cPlanetView, "3D_PlanetDisplay", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblAccept, "LBL_ACCEPT", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblAccept, "LBL_ACCEPT", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
 #else
-    InitControl(m_btnAccept, "BTN_ACCEPT", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
+    InitControl(m_btnAccept, "BTN_ACCEPT", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
     for (int i = 0; i < PLANET_COUNT; i++)
     {
@@ -975,9 +975,9 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
         }
         if (bFound)
         {
-            InitControl(m_aPlanetButtons[i], sTag, 1);
+            InitControl(m_aPlanetButtons[i], sTag, TRUE);
 #ifndef _XBOX
-            m_aPlanetButtons[i].SetFocusable(0);
+            m_aPlanetButtons[i].SetFocusable(FALSE);
             m_aPlanetButtons[i].AddEvent(
                 CSWGuiControl::EVENT_SELECT, this,
                 (CSWGuiHandler)&CSWGuiInGameGalaxyMap::OnPlanetClicked);
@@ -987,10 +987,10 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
     }
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnAccept.SetFocusable(0);
+    m_btnAccept.SetFocusable(FALSE);
     m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
@@ -1041,9 +1041,9 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
             C2DA* pPlanetary = p2DArrays->m_pJournal;
             pPlanetary->GetINTEntry(i, sColumn, &nDescription);
         }
-        m_aPlanetButtons[i].m_cBorder.m_cParams.SetFillImage(sIcon, 0);
-        m_aPlanetButtons[i].m_cHilite.m_cParams.SetFillImage(sIcon, 0);
-        m_aPlanetButtons[i].SetActive(0);
+        m_aPlanetButtons[i].m_cBorder.m_cParams.SetFillImage(sIcon, FALSE);
+        m_aPlanetButtons[i].m_cHilite.m_cParams.SetFillImage(sIcon, FALSE);
+        m_aPlanetButtons[i].SetActive(FALSE);
         m_aPlanets[i].m_nNameStrRef = nName;
         m_aPlanets[i].m_nDescStrRef = nDescription;
         m_aPlanets[i].m_resModel = sModel;
@@ -1074,7 +1074,7 @@ void CSWGuiInGameGalaxyMap::OnPanelAdded()
     int nSelected = pPartyTable->m_nSelectedPlanet;
     if (nSelected != -1)
     {
-        m_aPlanetButtons[nSelected].SetActive(1);
+        m_aPlanetButtons[nSelected].SetActive(TRUE);
     }
     DisplayPlanet(pPartyTable->m_nSelectedPlanet, TRUE);
     for (int i = 0; i < 16; i++)
@@ -1095,7 +1095,7 @@ void CSWGuiInGameGalaxyMap::NextPlanet()
     {
         return;
     }
-    m_aPlanetButtons[nSelected].SetActive(0);
+    m_aPlanetButtons[nSelected].SetActive(FALSE);
     int nPlanet = pPartyTable->m_nSelectedPlanet + 1;
     while (nPlanet != pPartyTable->m_nSelectedPlanet)
     {
@@ -1111,7 +1111,7 @@ void CSWGuiInGameGalaxyMap::NextPlanet()
         }
         nPlanet++;
     }
-    m_aPlanetButtons[pPartyTable->m_nSelectedPlanet].SetActive(1);
+    m_aPlanetButtons[pPartyTable->m_nSelectedPlanet].SetActive(TRUE);
     DisplayPlanet(pPartyTable->m_nSelectedPlanet, TRUE);
 }
 // PC 0x00695980  Xbox 0x000E1010
@@ -1171,7 +1171,7 @@ void CSWGuiInGameGalaxyMap::PrevPlanet()
     {
         return;
     }
-    m_aPlanetButtons[nSelected].SetActive(0);
+    m_aPlanetButtons[nSelected].SetActive(FALSE);
     int nPlanet = pPartyTable->m_nSelectedPlanet - 1;
     while (nPlanet != pPartyTable->m_nSelectedPlanet)
     {
@@ -1187,7 +1187,7 @@ void CSWGuiInGameGalaxyMap::PrevPlanet()
         }
         nPlanet--;
     }
-    m_aPlanetButtons[pPartyTable->m_nSelectedPlanet].SetActive(1);
+    m_aPlanetButtons[pPartyTable->m_nSelectedPlanet].SetActive(TRUE);
     DisplayPlanet(pPartyTable->m_nSelectedPlanet, TRUE);
 }
 // PC 0x00694D50  Xbox 0x000E02A0
@@ -1195,19 +1195,19 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("map");
-    InitControl(m_lblMap, "LBL_Map", 0);
-    InitControl(m_lblMapNote, "LBL_MapNote", 1);
-    InitControl(m_lblArea, "LBL_Area", 1);
+    InitControl(m_lblMap, "LBL_Map", FALSE);
+    InitControl(m_lblMapNote, "LBL_MapNote", TRUE);
+    InitControl(m_lblArea, "LBL_Area", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblPrtySlct, "LBL_PRTYSLCT", 1);
-    InitControl(m_lblReturn, "LBL_RETURN", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblUp, "LBL_UP", 1);
-    InitControl(m_lblDown, "LBL_DOWN", 1);
-    InitControl(m_lblCompass, "LBL_COMPASS", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblPrtySlct, "LBL_PRTYSLCT", TRUE);
+    InitControl(m_lblReturn, "LBL_RETURN", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblUp, "LBL_UP", TRUE);
+    InitControl(m_lblDown, "LBL_DOWN", TRUE);
+    InitControl(m_lblCompass, "LBL_COMPASS", TRUE);
     StopLoadFromLayout();
 
     m_imgMap.SetExtent(CSWGuiExtent(0, 0, 512, 256));
@@ -1216,37 +1216,37 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     m_bReturnButton = 1;
     m_nMessageStrRef = 0;
 #else
-    InitControl(m_lblCompass, "LBL_COMPASS", 1);
-    InitControl(m_btnReturn, "BTN_RETURN", 1);
-    InitControl(m_btnPrtySlct, "BTN_PRTYSLCT", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btnUp, "BTN_UP", 1);
-    InitControl(m_btnDown, "BTN_DOWN", 1);
+    InitControl(m_lblCompass, "LBL_COMPASS", TRUE);
+    InitControl(m_btnReturn, "BTN_RETURN", TRUE);
+    InitControl(m_btnPrtySlct, "BTN_PRTYSLCT", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btnUp, "BTN_UP", TRUE);
+    InitControl(m_btnDown, "BTN_DOWN", TRUE);
     StopLoadFromLayout();
 
     m_imgMap.SetExtent(CSWGuiExtent(0, 0, 512, 256));
     CSWGuiMapHider* pHider = &m_cMapHider;
     pHider->SetExtent(CSWGuiExtent(0, 0, 440, 256));
     AddControl(pHider);
-    pHider->SetVisible(0);
+    pHider->SetVisible(FALSE);
     m_bPartySelection = 1;
     m_bReturnButton = 1;
     m_nMessageStrRef = 0;
 
     CSWGuiButton* pReturn = &m_btnReturn;
-    pReturn->SetFocusable(0);
+    pReturn->SetFocusable(FALSE);
     pReturn->AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
-    m_btnPrtySlct.SetFocusable(0);
+    m_btnPrtySlct.SetFocusable(FALSE);
     m_btnPrtySlct.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
-    m_btnExit.SetFocusable(0);
+    m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnUp.SetFocusable(0);
+    m_btnUp.SetFocusable(FALSE);
     m_btnUp.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiInGameMap::OnUpArrowPressed);
-    m_btnDown.SetFocusable(0);
+    m_btnDown.SetFocusable(FALSE);
     m_btnDown.AddEvent(GUIEVENT_ACTIVATE, this,
                            (CSWGuiHandler)&CSWGuiInGameMap::OnDownArrowPressed);
 #endif
@@ -1267,7 +1267,7 @@ void CSWGuiInGameGalaxyMap::DisplayPlanet(int nPlanet, BOOL bZoom)
 
         unsigned long nModels = m_cPlanetBackView.m_cScene.m_lModels.num;
         if (nModels > 0)
-            m_cPlanetBackView.m_cScene.RemoveModel(0, 1);
+            m_cPlanetBackView.m_cScene.RemoveModel(0, TRUE);
         if (m_aPlanets[nPlanet].m_resModel.IsValid())
         {
             CExoString sModel;
@@ -1310,7 +1310,7 @@ void CSWGuiInGameGalaxyMap::OnPlanetClicked(CSWGuiControl* pControl)  // PC 0x00
         }
         if (pPartyTable->m_nSelectedPlanet != -1)
         {
-            m_aPlanetButtons[pPartyTable->m_nSelectedPlanet].SetActive(0);
+            m_aPlanetButtons[pPartyTable->m_nSelectedPlanet].SetActive(FALSE);
         }
         pPartyTable->SetSelectedPlanet(pControl->m_nIndex);
         DisplayPlanet(pPartyTable->m_nSelectedPlanet, TRUE);
@@ -1324,7 +1324,7 @@ void CSWGuiInGameGalaxyMap::Draw(float fElapsed)
         g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nSelectedPlanet;
     if (nSelected != -1)
     {
-        m_aPlanetButtons[nSelected].SetActive(1);
+        m_aPlanetButtons[nSelected].SetActive(TRUE);
     }
     return CSWGuiPanel::Draw(fElapsed);
 }

@@ -72,7 +72,7 @@ void CSWGuiQuickOrCustomPanel::SetDescription(unsigned long nStrRef)
     m_cDescription.SetExtent(extent);
     pLabel = &m_cDescription;
     pList->AddControls(&pLabel, 1, 0, 0, 0);
-    pList->SetSelectedControl(&m_cDescription, 0);
+    pList->SetSelectedControl(&m_cDescription, FALSE);
     m_cRightAnalog.SetShown(pList->m_nContentHeight + pList->m_nPadding >
                                 pList->m_cItemExtent.m_nHeight &&
                             pList->m_lItems.num > 0 &&
@@ -85,15 +85,15 @@ CSWGuiQuickOrCustomPanel::CSWGuiQuickOrCustomPanel(CSWGuiManager* pManager,
 {
     m_pCreature = pCreature;
     StartLoadFromLayout("QORCPNL");
-    InitControl(m_cQuickButton, "QUICK_CHAR_BTN", 1);
-    InitControl(m_cCustomButton, "CUST_CHAR_BTN", 1);
-    InitControl(m_cDescriptionList, "LB_DESC", 1);
+    InitControl(m_cQuickButton, "QUICK_CHAR_BTN", TRUE);
+    InitControl(m_cCustomButton, "CUST_CHAR_BTN", TRUE);
+    InitControl(m_cDescriptionList, "LB_DESC", TRUE);
     m_cDescriptionList.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_cDecoration, "LBL_DECORATION", 1);
-    InitControl(m_cRightAnalog, "LBL_RANALOG", 1);
-    InitControl(m_cBackground, "LBL_RBG", 1);
+    InitControl(m_cDecoration, "LBL_DECORATION", TRUE);
+    InitControl(m_cRightAnalog, "LBL_RANALOG", TRUE);
+    InitControl(m_cBackground, "LBL_RBG", TRUE);
 #ifndef _XBOX
-    InitControl(m_cBackButton, "BTN_BACK", 1);
+    InitControl(m_cBackButton, "BTN_BACK", TRUE);
 #endif
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_cDescriptionList.m_pProtoItem;
@@ -120,19 +120,19 @@ CSWGuiQuickOrCustomPanel::CSWGuiQuickOrCustomPanel(CSWGuiManager* pManager,
     m_cQuickButton.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     m_cQuickButton.m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
 #endif
-    m_cQuickButton.m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    m_cQuickButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #ifdef _XBOX
     m_cCustomButton.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     m_cCustomButton.m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
 #endif
-    m_cCustomButton.m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    m_cCustomButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_cBackButton;
     pBack->m_bFocusable = 0;
     pBack->AddEvent(GUIEVENT_ACTIVATE, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
 #endif
-    SetActiveControl(&m_cQuickButton, 0);
+    SetActiveControl(&m_cQuickButton, FALSE);
     m_bCenterHorizontal = 1;
     m_bCenterVertical = 1;
 }

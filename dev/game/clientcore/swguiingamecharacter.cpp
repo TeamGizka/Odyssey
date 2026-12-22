@@ -39,75 +39,75 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     m_nSelectedNPC = CHARACTER_INDEX_PLAYER;
 #endif
     StartLoadFromLayout("character");
-    InitControl(m_lblName, "LBL_NAME", 1);
-    InitControl(m_lblClass, "LBL_CLASS", 1);
-    InitControl(m_lblClass1, "LBL_CLASS1", 1);
-    InitControl(m_lblClass2, "LBL_CLASS2", 1);
-    InitControl(m_lblLevel, "LBL_LEVEL", 1);
-    InitControl(m_lblLevel1, "LBL_LEVEL1", 1);
-    InitControl(m_lblLevel2, "LBL_LEVEL2", 1);
-    InitControl(m_lblFortitude, "LBL_FORTITUDE", 1);
-    InitControl(m_lblReflex, "LBL_REFLEX", 1);
-    InitControl(m_lblWill, "LBL_WILL", 1);
-    InitControl(m_lblFortitudeStat, "LBL_FORTITUDE_STAT", 1);
-    InitControl(m_lblReflexStat, "LBL_REFLEX_STAT", 1);
-    InitControl(m_lblWillStat, "LBL_WILL_STAT", 1);
-    InitControl(m_lblExperience, "LBL_EXPERIENCE", 1);
-    InitControl(m_lblExperienceStat, "LBL_EXPERIENCE_STAT", 1);
-    InitControl(m_lblNextLevel, "LBL_NEXT_LEVEL", 1);
-    InitControl(m_lblNeededXP, "LBL_NEEDED_XP", 1);
-    InitControl(m_lblDefenseStat, "LBL_DEFENSE_STAT", 1);
-    InitControl(m_lblForceStat, "LBL_FORCE_STAT", 1);
-    InitControl(m_lblVitalityStat, "LBL_VITALITY_STAT", 1);
-    InitControl(m_lblDefense, "LBL_DEFENSE", 1);
-    InitControl(m_lblForce, "LBL_FORCE", 1);
-    InitControl(m_lblVitality, "LBL_VITALITY", 1);
-    InitControl(m_lblStr, "LBL_STR", 1);
-    InitControl(m_lblStrength, "LBL_STRENGTH", 1);
-    InitControl(m_lblStrMod, "LBL_STR_MOD", 1);
-    InitControl(m_lblWis, "LBL_WIS", 1);
-    InitControl(m_lblWisdom, "LBL_WISDOM", 1);
-    InitControl(m_lblWisMod, "LBL_WIS_MOD", 1);
-    InitControl(m_lblCha, "LBL_CHA", 1);
-    InitControl(m_lblCharisma, "LBL_CHARISMA", 1);
-    InitControl(m_lblChaMod, "LBL_CHA_MOD", 1);
-    InitControl(m_lblInt, "LBL_INT", 1);
-    InitControl(m_lblIntelligence, "LBL_INTELLIGENCE", 1);
-    InitControl(m_lblIntMod, "LBL_INT_MOD", 1);
-    InitControl(m_lblCon, "LBL_CON", 1);
-    InitControl(m_lblConstitution, "LBL_CONSTITUTION", 1);
-    InitControl(m_lblConMod, "LBL_CON_MOD", 1);
-    InitControl(m_lblDex, "LBL_DEX", 1);
-    InitControl(m_lblDexterity, "LBL_DEXTERITY", 1);
-    InitControl(m_lblDexMod, "LBL_DEX_MOD", 1);
+    InitControl(m_lblName, "LBL_NAME", TRUE);
+    InitControl(m_lblClass, "LBL_CLASS", TRUE);
+    InitControl(m_lblClass1, "LBL_CLASS1", TRUE);
+    InitControl(m_lblClass2, "LBL_CLASS2", TRUE);
+    InitControl(m_lblLevel, "LBL_LEVEL", TRUE);
+    InitControl(m_lblLevel1, "LBL_LEVEL1", TRUE);
+    InitControl(m_lblLevel2, "LBL_LEVEL2", TRUE);
+    InitControl(m_lblFortitude, "LBL_FORTITUDE", TRUE);
+    InitControl(m_lblReflex, "LBL_REFLEX", TRUE);
+    InitControl(m_lblWill, "LBL_WILL", TRUE);
+    InitControl(m_lblFortitudeStat, "LBL_FORTITUDE_STAT", TRUE);
+    InitControl(m_lblReflexStat, "LBL_REFLEX_STAT", TRUE);
+    InitControl(m_lblWillStat, "LBL_WILL_STAT", TRUE);
+    InitControl(m_lblExperience, "LBL_EXPERIENCE", TRUE);
+    InitControl(m_lblExperienceStat, "LBL_EXPERIENCE_STAT", TRUE);
+    InitControl(m_lblNextLevel, "LBL_NEXT_LEVEL", TRUE);
+    InitControl(m_lblNeededXP, "LBL_NEEDED_XP", TRUE);
+    InitControl(m_lblDefenseStat, "LBL_DEFENSE_STAT", TRUE);
+    InitControl(m_lblForceStat, "LBL_FORCE_STAT", TRUE);
+    InitControl(m_lblVitalityStat, "LBL_VITALITY_STAT", TRUE);
+    InitControl(m_lblDefense, "LBL_DEFENSE", TRUE);
+    InitControl(m_lblForce, "LBL_FORCE", TRUE);
+    InitControl(m_lblVitality, "LBL_VITALITY", TRUE);
+    InitControl(m_lblStr, "LBL_STR", TRUE);
+    InitControl(m_lblStrength, "LBL_STRENGTH", TRUE);
+    InitControl(m_lblStrMod, "LBL_STR_MOD", TRUE);
+    InitControl(m_lblWis, "LBL_WIS", TRUE);
+    InitControl(m_lblWisdom, "LBL_WISDOM", TRUE);
+    InitControl(m_lblWisMod, "LBL_WIS_MOD", TRUE);
+    InitControl(m_lblCha, "LBL_CHA", TRUE);
+    InitControl(m_lblCharisma, "LBL_CHARISMA", TRUE);
+    InitControl(m_lblChaMod, "LBL_CHA_MOD", TRUE);
+    InitControl(m_lblInt, "LBL_INT", TRUE);
+    InitControl(m_lblIntelligence, "LBL_INTELLIGENCE", TRUE);
+    InitControl(m_lblIntMod, "LBL_INT_MOD", TRUE);
+    InitControl(m_lblCon, "LBL_CON", TRUE);
+    InitControl(m_lblConstitution, "LBL_CONSTITUTION", TRUE);
+    InitControl(m_lblConMod, "LBL_CON_MOD", TRUE);
+    InitControl(m_lblDex, "LBL_DEX", TRUE);
+    InitControl(m_lblDexterity, "LBL_DEXTERITY", TRUE);
+    InitControl(m_lblDexMod, "LBL_DEX_MOD", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblXScripts, "LBL_X_SCRIPTS", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblALevelUp, "LBL_A_LEVEL_UP", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblAuto, "LBL_AUTO", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_viewCharacter, "LBL_3DCHAR", 1);
-    InitControl(m_lblBevel, "LBL_BEVEL", 1);
-    InitControl(m_lblBevel2, "LBL_BEVEL2", 1);
-    InitControl(m_sldAlign, "SLD_ALIGN", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblBlack, "LBL_BLACK", 1);
-    InitControl(m_lblChangeChar, "LBL_CHANGECHAR", 1);
-    InitControl(m_lblAdorn, "LBL_ADORN", 1);
-    InitControl(m_lblMore, "LBL_MORE", 1);
-    InitControl(m_lblLight, "LBL_LIGHT", 1);
-    InitControl(m_lblDark, "LBL_DARK", 1);
+    InitControl(m_lblXScripts, "LBL_X_SCRIPTS", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblALevelUp, "LBL_A_LEVEL_UP", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblAuto, "LBL_AUTO", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_viewCharacter, "LBL_3DCHAR", TRUE);
+    InitControl(m_lblBevel, "LBL_BEVEL", TRUE);
+    InitControl(m_lblBevel2, "LBL_BEVEL2", TRUE);
+    InitControl(m_sldAlign, "SLD_ALIGN", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblBlack, "LBL_BLACK", TRUE);
+    InitControl(m_lblChangeChar, "LBL_CHANGECHAR", TRUE);
+    InitControl(m_lblAdorn, "LBL_ADORN", TRUE);
+    InitControl(m_lblMore, "LBL_MORE", TRUE);
+    InitControl(m_lblLight, "LBL_LIGHT", TRUE);
+    InitControl(m_lblDark, "LBL_DARK", TRUE);
     CExoString sName;
     for (int nGood = 0; nGood < EFFECT_ICON_CAPACITY; nGood++)
     {
         sName.Format("LBL_GOOD%d", nGood + 1);
-        InitControl(m_lblGood[nGood], sName, 1);
-        m_lblGood[nGood].SetShown(0);
+        InitControl(m_lblGood[nGood], sName, TRUE);
+        m_lblGood[nGood].SetShown(FALSE);
     }
     StopLoadFromLayout();
-    m_lblMore.SetShown(0);
+    m_lblMore.SetShown(FALSE);
     CAurCamera* pCamera = m_viewCharacter.m_cScene.GetCamera();
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     if (g_bDo3DGUIs)
@@ -130,42 +130,42 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     pText = &m_lblAuto.m_cText.m_cParams;
     pText->m_bPulsing = 1;
 #else
-    InitControl(m_viewCharacter, "LBL_3DCHAR", 1);
-    InitControl(m_lblBevel, "LBL_BEVEL", 1);
-    InitControl(m_lblBevel2, "LBL_BEVEL2", 1);
-    InitControl(m_sldAlign, "SLD_ALIGN", 1);
-    InitControl(m_lblAdorn, "LBL_ADORN", 1);
-    InitControl(m_lblMore, "LBL_MORE", 1);
-    InitControl(m_lblLight, "LBL_LIGHT", 1);
-    InitControl(m_lblDark, "LBL_DARK", 1);
-    InitControl(m_btnAuto, "BTN_AUTO", 1);
-    InitControl(m_btnLevelUp, "BTN_LEVELUP", 1);
-    InitControl(m_btnChange1, "BTN_CHANGE1", 1);
-    InitControl(m_btnChange2, "BTN_CHANGE2", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btnScripts, "BTN_SCRIPTS", 1);
-    InitControl(m_btn3DChar, "BTN_3DCHAR", 1);
-    InitControl(m_btnCharLeft, "BTN_CHARLEFT", 1);
-    InitControl(m_btnCharRight, "BTN_CHARRIGHT", 1);
+    InitControl(m_viewCharacter, "LBL_3DCHAR", TRUE);
+    InitControl(m_lblBevel, "LBL_BEVEL", TRUE);
+    InitControl(m_lblBevel2, "LBL_BEVEL2", TRUE);
+    InitControl(m_sldAlign, "SLD_ALIGN", TRUE);
+    InitControl(m_lblAdorn, "LBL_ADORN", TRUE);
+    InitControl(m_lblMore, "LBL_MORE", TRUE);
+    InitControl(m_lblLight, "LBL_LIGHT", TRUE);
+    InitControl(m_lblDark, "LBL_DARK", TRUE);
+    InitControl(m_btnAuto, "BTN_AUTO", TRUE);
+    InitControl(m_btnLevelUp, "BTN_LEVELUP", TRUE);
+    InitControl(m_btnChange1, "BTN_CHANGE1", TRUE);
+    InitControl(m_btnChange2, "BTN_CHANGE2", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btnScripts, "BTN_SCRIPTS", TRUE);
+    InitControl(m_btn3DChar, "BTN_3DCHAR", TRUE);
+    InitControl(m_btnCharLeft, "BTN_CHARLEFT", TRUE);
+    InitControl(m_btnCharRight, "BTN_CHARRIGHT", TRUE);
     CExoString sName;
     for (int nGood = 0; nGood < EFFECT_ICON_CAPACITY; nGood++)
     {
         sName.Format("LBL_GOOD%d", nGood + 1);
-        InitControl(m_lblGood[nGood], sName, 1);
-        m_lblGood[nGood].SetShown(0);
+        InitControl(m_lblGood[nGood], sName, TRUE);
+        m_lblGood[nGood].SetShown(FALSE);
     }
     StopLoadFromLayout();
-    m_btnCharLeft.SetFocusable(0);
+    m_btnCharLeft.SetFocusable(FALSE);
     m_btnCharLeft.AddEvent(
         GUIEVENT_ACTIVATE, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnSwitchLeft));
-    m_btnCharRight.SetFocusable(0);
+    m_btnCharRight.SetFocusable(FALSE);
     m_btnCharRight.AddEvent(
         GUIEVENT_ACTIVATE, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnSwitchRight));
     m_btnCharRight.m_cBorder.m_cParams.m_fRotation = 180.0f;
     m_btnCharRight.m_cHilite.m_cParams.m_fRotation = 180.0f;
-    m_lblMore.SetShown(0);
+    m_lblMore.SetShown(FALSE);
     CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     m_btn3DChar.AddEvent(CSWGuiSpeedButton::EVENT_REPEAT_LEFT, this,
@@ -195,31 +195,31 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     pText->m_bPulsing = 1;
     pText = &m_btnAuto.m_cText.m_cParams;
     pText->m_bPulsing = 1;
-    m_btnAuto.SetFocusable(0);
+    m_btnAuto.SetFocusable(FALSE);
     m_btnAuto.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnYButtonPressed));
-    m_btnLevelUp.SetFocusable(0);
+    m_btnLevelUp.SetFocusable(FALSE);
     m_btnLevelUp.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnAButtonPressed));
-    m_btnChange1.SetFocusable(0);
+    m_btnChange1.SetFocusable(FALSE);
     m_btnChange1.AddEvent(
         GUIEVENT_ACTIVATE, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnChangeCharacter));
-    m_btnChange2.SetFocusable(0);
+    m_btnChange2.SetFocusable(FALSE);
     m_btnChange2.AddEvent(
         GUIEVENT_ACTIVATE, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnChangeCharacter));
-    m_btnExit.SetFocusable(0);
+    m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnBButtonPressed));
-    m_btnScripts.SetFocusable(0);
+    m_btnScripts.SetFocusable(FALSE);
     m_btnScripts.AddEvent(
         GUIEVENT_ACTIVATE, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnXButtonPressed));
-    m_sldAlign.SetFocusable(0);
+    m_sldAlign.SetFocusable(FALSE);
     m_btnChange1.SetToolTip(STRREF_CHANGE_CHARACTER, EVENT_NEXT_CHARACTER);
 #ifndef _XBOX
     m_btnChange2.m_nToolTipStrRef = STRREF_CHANGE_CHARACTER;
@@ -276,7 +276,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                                 ->ClientToServerObjectId(oidLeader);
                 m_pScriptSelect->SetCreatureID(oidLeader);
                 m_pManager->AddPanel(m_pScriptSelect,
-                                     CSWGuiManager::PANEL_MODE_MODAL, 1);
+                                     CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             }
             else
             {
@@ -343,7 +343,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                                 ->ClientToServerObjectId(oidLeader);
                 m_pScriptSelect->SetCreatureID(oidLeader);
                 m_pManager->AddPanel(m_pScriptSelect,
-                                     CSWGuiManager::PANEL_MODE_MODAL, 1);
+                                     CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             }
             break;
         }
@@ -507,15 +507,15 @@ void CSWGuiInGameCharacter::SetStats()
         nForcePoints += pStats->m_nForcePointBonus;
         sHitPoints.Format("%d/%d", nForcePoints, nMaxForcePoints);
         m_lblForceStat.m_cText.m_cParams.SetText(sHitPoints);
-        m_lblForce.SetVisible(1);
-        m_lblForceStat.SetVisible(1);
+        m_lblForce.SetVisible(TRUE);
+        m_lblForceStat.SetVisible(TRUE);
         SetLabelBonusPenaltyColour(m_lblForceStat,
                                    pStats->m_nForcePointBonus);
     }
     else
     {
-        m_lblForce.SetVisible(0);
-        m_lblForceStat.SetVisible(0);
+        m_lblForce.SetVisible(FALSE);
+        m_lblForceStat.SetVisible(FALSE);
     }
     int nBase = pServerStats->m_nStrengthBase;
     int nStat = pServerStats->GetSTRStat();
@@ -616,8 +616,8 @@ void CSWGuiInGameCharacter::SetStats()
             }
             const CResRef& sIcon =
                 pServerCreature->m_lstEffectIcons[nIcon]->m_sIconResRef;
-            m_lblGood[nIcon].m_cBorder.m_cParams.SetFillImage(sIcon, 0);
-            m_lblGood[nIcon].SetShown(1);
+            m_lblGood[nIcon].m_cBorder.m_cParams.SetFillImage(sIcon, FALSE);
+            m_lblGood[nIcon].SetShown(TRUE);
             nIcon++;
         } while (nIcon < pServerCreature->GetEffectIconCount());
     }
@@ -628,7 +628,7 @@ void CSWGuiInGameCharacter::SetStats()
         {
             break;
         }
-        m_lblGood[nIcon].SetShown(0);
+        m_lblGood[nIcon].SetShown(FALSE);
         nIcon++;
     }
     if (m_pShownCreature != pCreature ||
@@ -681,7 +681,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
-        m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         return TRUE;
     }
 #ifndef _XBOX
@@ -724,7 +724,7 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     pMessageBox->SetCallback(
         this, static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::DoAutoLevelup),
         NULL);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 // PC 0x006AEAC0  Xbox 0x000E5160
 void CSWGuiBlackenedLabel::Draw(float fElapsed)
@@ -860,12 +860,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange2.m_nIndex = nNPC;
                             bSecond = TRUE;
@@ -875,12 +875,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange1.m_nIndex = nNPC;
                             bFirst = TRUE;
@@ -897,13 +897,13 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                              ->GetPortrait(1);
-                    m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                    m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 {
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                              ->GetPortrait(1);
-                    m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                    m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 m_btnChange1.m_nIndex = CHARACTER_INDEX_PLAYER;
                 bFirst = TRUE;
@@ -914,13 +914,13 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                              ->GetPortrait(1);
-                    m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                    m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 {
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                              ->GetPortrait(1);
-                    m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                    m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 m_btnChange2.m_nIndex = CHARACTER_INDEX_PLAYER;
                 bSecond = TRUE;
@@ -953,12 +953,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                                 {
                                     CResRef* pPortrait = &pCreature->GetPortrait(1);
                                     m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                        *pPortrait, 0);
+                                        *pPortrait, FALSE);
                                 }
                                 {
                                     CResRef* pPortrait = &pCreature->GetPortrait(1);
                                     m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                        *pPortrait, 0);
+                                        *pPortrait, FALSE);
                                 }
                                 m_btnChange2.m_nIndex = nLow;
                                 bSecond = TRUE;
@@ -968,12 +968,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                                 {
                                     CResRef* pPortrait = &pCreature->GetPortrait(1);
                                     m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                        *pPortrait, 0);
+                                        *pPortrait, FALSE);
                                 }
                                 {
                                     CResRef* pPortrait = &pCreature->GetPortrait(1);
                                     m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                        *pPortrait, 0);
+                                        *pPortrait, FALSE);
                                 }
                                 m_btnChange1.m_nIndex = nLow;
                                 bFirst = TRUE;
@@ -997,39 +997,39 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         if (pParty->m_nCharacters > 1)
         {
-            m_btnChange1.SetVisible(1);
+            m_btnChange1.SetVisible(TRUE);
             {
                 CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
             {
                 CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
         }
         else
         {
-            m_btnChange1.SetVisible(0);
+            m_btnChange1.SetVisible(FALSE);
         }
         if (pParty->m_nCharacters > 2)
         {
-            m_btnChange2.SetVisible(1);
+            m_btnChange2.SetVisible(TRUE);
             {
                 CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
             {
                 CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
         }
         else
         {
-            m_btnChange2.SetVisible(0);
+            m_btnChange2.SetVisible(FALSE);
         }
     }
 }
@@ -1101,9 +1101,9 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
         if (nFirst != CHARACTER_INDEX_NONE)
         {
             m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                m_btnChange1.m_cBorder.m_cParams.m_cFillImage, 0);
+                m_btnChange1.m_cBorder.m_cParams.m_cFillImage, FALSE);
             m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                m_btnChange1.m_cHilite.m_cParams.m_cFillImage, 0);
+                m_btnChange1.m_cHilite.m_cParams.m_cFillImage, FALSE);
             m_btnChange2.m_nIndex = m_btnChange1.m_nIndex;
             int nNPC = nFirst - 1;
             while (nNPC >= 0 && !bFound)
@@ -1125,12 +1125,12 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange1.m_nIndex = nNPC;
                             bFound = TRUE;
@@ -1166,12 +1166,12 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     m_btnChange1.m_nIndex = nHigh;
                                     bFound = TRUE;
@@ -1185,12 +1185,12 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(1);
                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(1);
                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     m_btnChange1.m_nIndex = CHARACTER_INDEX_PLAYER;
                 }
@@ -1208,9 +1208,9 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
         if (nSecond != CHARACTER_INDEX_NONE)
         {
             m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                m_btnChange2.m_cBorder.m_cParams.m_cFillImage, 0);
+                m_btnChange2.m_cBorder.m_cParams.m_cFillImage, FALSE);
             m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                m_btnChange2.m_cHilite.m_cParams.m_cFillImage, 0);
+                m_btnChange2.m_cHilite.m_cParams.m_cFillImage, FALSE);
             m_btnChange1.m_nIndex = m_btnChange2.m_nIndex;
             int nNPC = nSecond + 1;
             while (nNPC < CSWPartyTable::MAX_NPCS && !bFound)
@@ -1232,12 +1232,12 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange2.m_nIndex = nNPC;
                             bFound = TRUE;
@@ -1253,12 +1253,12 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(1);
                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(1);
                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     m_btnChange2.m_nIndex = CHARACTER_INDEX_PLAYER;
                 }
@@ -1286,12 +1286,12 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     m_btnChange2.m_nIndex = nLow;
                                     bFound = TRUE;

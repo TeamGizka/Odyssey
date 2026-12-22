@@ -39,21 +39,21 @@ CSWGuiSkillFlow::CSWGuiSkillFlow()
     for (i = 0; i < 3; i++)
     {
 #ifdef _XBOX
-        m_aSkills[i].m_cBorder.m_cParams.SetCornerImage("border2d", 0);
-        m_aSkills[i].m_cBorder.m_cParams.SetEdgeImage("border1d", 0);
+        m_aSkills[i].m_cBorder.m_cParams.SetCornerImage("border2d", FALSE);
+        m_aSkills[i].m_cBorder.m_cParams.SetEdgeImage("border1d", FALSE);
 #else
         CResRef cCorner("border2d");
-        m_aSkills[i].m_cBorder.m_cParams.SetCornerImage(cCorner, 0);
+        m_aSkills[i].m_cBorder.m_cParams.SetCornerImage(cCorner, FALSE);
         CResRef cEdge("border1d");
-        m_aSkills[i].m_cBorder.m_cParams.SetEdgeImage(cEdge, 0);
+        m_aSkills[i].m_cBorder.m_cParams.SetEdgeImage(cEdge, FALSE);
 #endif
         m_aSkills[i].m_cLeftImage.m_cParams.SetDrawStyle(1);
         m_aSkills[i].m_cLeftImage.m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
 #ifdef _XBOX
-        m_aSkills[i].m_cRightImage.m_cParams.SetImage("lbl_indent", 0);
+        m_aSkills[i].m_cRightImage.m_cParams.SetImage("lbl_indent", FALSE);
 #else
         CResRef cIndent("lbl_indent");
-        m_aSkills[i].m_cRightImage.m_cParams.SetImage(cIndent, 0);
+        m_aSkills[i].m_cRightImage.m_cParams.SetImage(cIndent, FALSE);
 #endif
     }
     for (i = 0; i < 2; i++)
@@ -61,10 +61,10 @@ CSWGuiSkillFlow::CSWGuiSkillFlow()
         m_aArrows[i].m_cParams.SetDrawStyle(1);
         m_aArrows[i].m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
 #ifdef _XBOX
-        m_aArrows[i].m_cParams.SetImage("lbl_skarr", 0);
+        m_aArrows[i].m_cParams.SetImage("lbl_skarr", FALSE);
 #else
         CResRef cArrow("lbl_skarr");
-        m_aArrows[i].m_cParams.SetImage(cArrow, 0);
+        m_aArrows[i].m_cParams.SetImage(cArrow, FALSE);
 #endif
     }
     for (i = 0; i < 3; i++)
@@ -447,20 +447,20 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
         StartLoadFromLayout(resLayout);
     }
 #endif
-    InitControl(m_lbSkills, "LB_SKILLS", 1);
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
+    InitControl(m_lbSkills, "LB_SKILLS", TRUE);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblOk, "LBL_OK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblOk, "LBL_OK", TRUE);
 #else
-    InitControl(m_btnOk, "BTN_OK", 1);
+    InitControl(m_btnOk, "BTN_OK", TRUE);
 #endif
     StopLoadFromLayout();
 
-    m_lbSkills.SetScrollOnly(1);
+    m_lbSkills.SetScrollOnly(TRUE);
     m_lbSkills.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #ifndef _XBOX
-    m_lbSkills.SetEnabled(0);
+    m_lbSkills.SetEnabled(FALSE);
 #endif
     CSWGuiLabelHilight* pProto = m_lbSkills.m_pProtoItem->AsLabelHilight();
     int nWidth = m_lbSkills.GetItemWidth();
@@ -470,7 +470,7 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
                                      pProto->m_cHilite, nWidth);
     }
 #ifndef _XBOX
-    m_btnOk.SetFocusable(0);
+    m_btnOk.SetFocusable(FALSE);
     m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this,
                      (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
@@ -530,9 +530,9 @@ void CSWGuiSkillFlow::SetSkillStatus(unsigned char nSkill, unsigned char nStatus
         break;
     }
     if (m_aSkills[nSkill].m_bSelected)
-        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     else
-        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(0, 0, 0);
+        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
 }
 // PC 0x006CD1C0
 unsigned int CSWGuiSkillFlow::SkillHitCheckMouse(int nX, int nY)
@@ -618,7 +618,7 @@ void CSWGuiSkillInfoBox::SetSkillList(const CExoArrayList<unsigned long>& lSkill
         lControls.Add(&m_aSkillEntries[i]);
     }
     m_lbSkills.AddControls(lControls, 0, 0, 0);
-    SetActiveControl(&m_lbSkills, 0);
+    SetActiveControl(&m_lbSkills, FALSE);
 }
 // PC 0x006CE0F0  Xbox 0x000F05C0
 void CSWGuiSkillFlowChart::CreatePowerChart(CSWSCreatureStats* pStats,
@@ -909,7 +909,7 @@ void CSWGuiSkillInfoBox::HandleInputEvent(int nEvent, int nState)
         case 45:
         case 46:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            SetModal(0);
+            SetModal(FALSE);
             break;
         }
     }

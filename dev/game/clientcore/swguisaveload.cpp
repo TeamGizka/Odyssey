@@ -45,7 +45,7 @@ void CSWGuiSaveLoad::VerifyLoadGame(CSWGuiControl* pControl)
                 pMessageBox->SetCallback(
                     this, (CSWGuiEventHandler)&CSWGuiSaveLoad::LoadGame,
                     pSelected);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
         }
     }
@@ -153,41 +153,41 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("saveload");
-    InitControl(m_lblPanelName, "LBL_PANELNAME", 1);
-    InitControl(m_lblScreenshot, "LBL_SCREENSHOT", 1);
+    InitControl(m_lblPanelName, "LBL_PANELNAME", TRUE);
+    InitControl(m_lblScreenshot, "LBL_SCREENSHOT", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblSaveload, "LBL_SAVELOAD", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblDelete, "LBL_DELETE", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblSaveload, "LBL_SAVELOAD", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblDelete, "LBL_DELETE", TRUE);
 #endif
-    InitControl(m_lblPlanetName, "LBL_PLANETNAME", 1);
-    InitControl(m_lblAreaName, "LBL_AREANAME", 1);
-    InitControl(m_aPartyMemberLabels[0], "LBL_PM1", 1);
-    InitControl(m_aPartyMemberLabels[1], "LBL_PM2", 1);
-    InitControl(m_aPartyMemberLabels[2], "LBL_PM3", 1);
-    InitControl(m_lbSaveGames, "LB_GAMES", 1);
+    InitControl(m_lblPlanetName, "LBL_PLANETNAME", TRUE);
+    InitControl(m_lblAreaName, "LBL_AREANAME", TRUE);
+    InitControl(m_aPartyMemberLabels[0], "LBL_PM1", TRUE);
+    InitControl(m_aPartyMemberLabels[1], "LBL_PM2", TRUE);
+    InitControl(m_aPartyMemberLabels[2], "LBL_PM3", TRUE);
+    InitControl(m_lbSaveGames, "LB_GAMES", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblFreeblocks, "LBL_FREEBLOCKS", 1);
-    InitControl(m_lblFreeblocksAmt, "LBL_FREEBLOCKS_AMT", 1);
+    InitControl(m_lblFreeblocks, "LBL_FREEBLOCKS", TRUE);
+    InitControl(m_lblFreeblocksAmt, "LBL_FREEBLOCKS_AMT", TRUE);
 #else
-    InitControl(m_btnSaveLoad, "BTN_SAVELOAD", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnDelete, "BTN_DELETE", 1);
+    InitControl(m_btnSaveLoad, "BTN_SAVELOAD", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnDelete, "BTN_DELETE", TRUE);
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
     m_sResourceDirectory = "";
-    m_lbSaveGames.SetSelectOnLeftClick(1);
-    m_btnSaveLoad.SetFocusable(0);
+    m_lbSaveGames.SetSelectOnLeftClick(TRUE);
+    m_btnSaveLoad.SetFocusable(FALSE);
     m_btnSaveLoad.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnDelete.SetFocusable(0);
+    m_btnDelete.SetFocusable(FALSE);
     m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this,
@@ -206,7 +206,7 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     CSWGuiButton* pProto = m_lbSaveGames.m_pProtoItem->AsButton();
     pProto->m_cBorder.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
     pProto->m_cHilite.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #ifdef _XBOX
 
     g_pExoBase->m_pcExoAliasList->Add("SAVES", "U:\\");
@@ -239,7 +239,7 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     }
     PopulateGameList();
     g_pExoResMan->AddResourceDirectory("TEMP:");
-    SetActiveControl(&m_lbSaveGames, 0);
+    SetActiveControl(&m_lbSaveGames, FALSE);
 }
 // PC 0x006C8250  Xbox 0x0010EF80
 CExoString CSWGuiSaveLoadEntry::GetGameDirectory()
@@ -513,7 +513,7 @@ void CSWGuiSaveLoad::WriteGame(const CExoString& sSaveName)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetMessage(sMessage);
-            GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             return;
         }
         pEntry->m_nSaveGame = nSaveGame;
@@ -555,7 +555,7 @@ void CSWGuiSaveLoad::DeleteGame(CSWGuiControl* pControl)
         pMessageBox->SetMessage(1592);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiSaveLoad::RemoveGame, pControl);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #ifndef _XBOX
@@ -581,9 +581,9 @@ void CSWGuiSaveLoad::RemoveGame(CSWGuiControl* pControl)  // PC 0x006C8900  Xbox
             {
                 nLastIndex = nIndex;
             }
-            m_lbSaveGames.SetSelectedControl(nLastIndex, 0);
-            SetActiveControl(NULL, 0);
-            SetActiveControl(&m_lbSaveGames, 0);
+            m_lbSaveGames.SetSelectedControl(nLastIndex, FALSE);
+            SetActiveControl(NULL, FALSE);
+            SetActiveControl(&m_lbSaveGames, FALSE);
         }
     }
 }
@@ -596,7 +596,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
         if (pEntry->m_bDataLoaded && !pEntry->m_bBadSave)
         {
 #ifndef _XBOX
-            m_btnDelete.SetEnabled(1);
+            m_btnDelete.SetEnabled(TRUE);
 #endif
             int nSeparator = pEntry->m_sAreaName.Find("-", 0);
             if (nSeparator == -1)
@@ -616,13 +616,13 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             {
                 CResRef* pPortrait = &pEntry->GetPortrait(nPortrait);
                 m_aPartyMemberLabels[nPortrait].m_cBorder.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
             if (!pEntry->m_bRebootAutoSave && !pEntry->m_bPCAutoSave)
             {
                 {
                     CResRef cEmpty("");
-                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cEmpty, 0);
+                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cEmpty, FALSE);
                 }
                 if (!m_sResourceDirectory.IsEmpty())
                 {
@@ -632,13 +632,13 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                 g_pExoResMan->AddResourceDirectory(m_sResourceDirectory);
                 {
                     CResRef cScreenshot("screen");
-                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, 0);
+                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, FALSE);
                 }
             }
             else
             {
                 CResRef cScreenshot(pEntry->m_sScreenshot);
-                m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, 0);
+                m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, FALSE);
             }
             m_lblScreenshot.m_cText.m_cParams.SetText("");
             if (pEntry->m_bCheatUsed)
@@ -656,13 +656,13 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             {
                 CResRef* pPortrait = &CResRef();
                 m_aPartyMemberLabels[nPortrait].m_cBorder.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
             CResRef* pScreenshot = &CResRef();
-            m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(*pScreenshot, 0);
+            m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(*pScreenshot, FALSE);
             m_lblScreenshot.m_cText.m_cParams.SetStrRef(STRREF_NEW_SLOT);
 #ifndef _XBOX
-            m_btnDelete.SetEnabled(0);
+            m_btnDelete.SetEnabled(FALSE);
 #endif
         }
 #ifdef _XBOX
@@ -864,7 +864,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)  // PC 0x006CB0E0  Xbox 0
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetMessage(sMessage);
             CSWGuiManager* pManager = m_pManager;
-            pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             return;
         }
         CSWPartyTable::ResetCurrentSessionStartTime();
@@ -1002,7 +1002,7 @@ void CSWGuiSaveLoad::PromptForSaveName(CSWGuiControl* pControl)  // PC 0x006CB82
         }
         CSWGuiSaveNamePanel* pPanel = new CSWGuiSaveNamePanel(m_pManager);
         pPanel->SetTextAndPointer(this, sSaveName);
-        g_pGuiMan->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        g_pGuiMan->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 // PC 0x006CB940  Xbox 0x00115B10
@@ -1075,7 +1075,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x006CBB60
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(sMessage);
                     pMessageBox->SetCallback(this, NULL, NULL);
-                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
                 else
                 {
@@ -1086,7 +1086,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x006CBB60
                     pMessageBox->SetCallback(
                         this, (CSWGuiEventHandler)&CSWGuiSaveLoad::PromptForSaveName,
                         pEntry);
-                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
             }
             else
@@ -1110,7 +1110,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x006CBB60
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(sMessage);
                     pMessageBox->SetCallback(this, NULL, NULL);
-                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
                 else
                 {
@@ -1186,15 +1186,15 @@ CSWGuiSaveNamePanel::CSWGuiSaveNamePanel(CSWGuiManager* pManager)
     }
     m_pSaveLoad = NULL;
     StartLoadFromLayout("savename");
-    InitControl(m_btnOk, "BTN_OK", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
-    InitControl(m_edtSaveName, "EDITBOX", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    InitControl(m_btnOk, "BTN_OK", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
+    InitControl(m_edtSaveName, "EDITBOX", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     CSWGuiButton* pSaveButton = &m_btnOk;
     CSWGuiButton* pCancelButton = &m_btnCancel;
 
-    pSaveButton->SetFocusable(0);
-    pCancelButton->SetFocusable(0);
+    pSaveButton->SetFocusable(FALSE);
+    pCancelButton->SetFocusable(FALSE);
     StopLoadFromLayout();
     CenterPanel();
     m_btnOk.AddEvent(39, this,
@@ -1292,7 +1292,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x006CC160  Xbox 0x00115D50
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_NO_SAVED_GAMES);
-        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
     m_lbSaveGames.AddControls(lControls, 1, 0, 0);
@@ -1347,7 +1347,7 @@ void CSWGuiSaveLoad::OnSaveErrorDone(CSWGuiControl* pControl)
     int nSelected = m_lbSaveGames.m_nSelectedItem;
     PopulateGameList();
     int nLast = m_lbSaveGames.m_lItems.num - 1;
-    m_lbSaveGames.SetSelectedControl(nSelected < nLast ? nSelected : nLast, 0);
+    m_lbSaveGames.SetSelectedControl(nSelected < nLast ? nSelected : nLast, FALSE);
 }
 // Xbox 0x001118E0
 void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)
@@ -1357,7 +1357,7 @@ void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)
     pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetMessage(nStrRef);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-        pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     pMessageBox->SetCallback(
         this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
     g_pExoInput->SetActive(TRUE);
@@ -1404,7 +1404,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetMessage(sMessage);
             CSWGuiManager* pManager = m_pManager;
-            pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             return;
         }
         CSWPartyTable::ResetCurrentSessionStartTime();
@@ -1609,10 +1609,10 @@ void CSWGuiSaveLoad::RemoveGame(CSWGuiControl* pControl)
         int nIndex = m_lbSaveGames.m_nSelectedItem;
         PopulateGameList();
         int nLastIndex = m_lbSaveGames.m_lItems.num - 1;
-        m_lbSaveGames.SetSelectedControl(nIndex < nLastIndex ? nIndex : nLastIndex, 0);
+        m_lbSaveGames.SetSelectedControl(nIndex < nLastIndex ? nIndex : nLastIndex, FALSE);
         UpdateFreeBlocks();
-        SetActiveControl(NULL, 0);
-        SetActiveControl(&m_lbSaveGames, 0);
+        SetActiveControl(NULL, FALSE);
+        SetActiveControl(&m_lbSaveGames, FALSE);
     }
 }
 
@@ -1653,7 +1653,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(sMessage);
                 pMessageBox->SetCallback(this, NULL, NULL);
-                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             else
             {
@@ -1663,7 +1663,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)
                 pMessageBox->SetMessage(STRREF_CONFIRM_OVERWRITE);
                 pMessageBox->SetCallback(
                     this, (CSWGuiEventHandler)&CSWGuiSaveLoad::SaveGameToSlot, pEntry);
-                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
         }
         else
@@ -1683,7 +1683,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(sMessage);
                 pMessageBox->SetCallback(this, NULL, NULL);
-                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             else
             {
@@ -1702,7 +1702,7 @@ void CSWGuiSaveLoad::OnCorruptGameSelected(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(XBOX_STRREF_SAVE_CORRUPT);
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
         g_pExoInput->SetActive(TRUE);
@@ -1755,13 +1755,13 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             {
                 CResRef* pPortrait = &pEntry->GetPortrait(nPortrait);
                 m_aPartyMemberLabels[nPortrait].m_cBorder.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
             if (pEntry->m_bMissingLiveContent)
             {
                 {
                     CResRef cEmpty("");
-                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cEmpty, 0);
+                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cEmpty, FALSE);
                 }
                 CExoString sMessage;
                 sMessage = g_pTlkTable->GetSimpleString(XBOX_STRREF_MISSING_LIVE_CONTENT);
@@ -1774,13 +1774,13 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                 if (pEntry->m_bRebootAutoSave)
                 {
                     CResRef cScreenshot(pEntry->m_sScreenshot);
-                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, 0);
+                    m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, FALSE);
                 }
                 else
                 {
                     {
                         CResRef cEmpty("");
-                        m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cEmpty, 0);
+                        m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cEmpty, FALSE);
                     }
                     if (!m_sResourceDirectory.IsEmpty())
                     {
@@ -1790,7 +1790,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                     g_pExoResMan->AddResourceDirectory(m_sResourceDirectory);
                     {
                         CResRef cScreenshot("screen");
-                        m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, 0);
+                        m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(cScreenshot, FALSE);
                     }
                 }
                 m_lblScreenshot.m_cText.m_cParams.SetText("");
@@ -1804,10 +1804,10 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             {
                 CResRef* pPortrait = &CResRef();
                 m_aPartyMemberLabels[nPortrait].m_cBorder.m_cParams.SetFillImage(
-                    *pPortrait, 0);
+                    *pPortrait, FALSE);
             }
             CResRef* pScreenshot = &CResRef();
-            m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(*pScreenshot, 0);
+            m_lblScreenshot.m_cBorder.m_cParams.SetFillImage(*pScreenshot, FALSE);
             if (pEntry->m_bBadSave)
             {
                 m_lblScreenshot.m_cText.m_cParams.SetStrRef(XBOX_STRREF_DAMAGED_SAVE_LABEL);
@@ -1938,7 +1938,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetMessage(sMessage);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             return;
         }
         pEntry->m_nSaveGame = nSaveGame;
@@ -2024,7 +2024,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
         g_pTlkTable->ParseStr(sMessage);
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(sMessage);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 
@@ -2387,7 +2387,7 @@ void CSWGuiSaveLoad::PopulateGameList()
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_NO_SAVED_GAMES);
-        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
     m_lbSaveGames.AddControls(lControls, 1, 0, 0);

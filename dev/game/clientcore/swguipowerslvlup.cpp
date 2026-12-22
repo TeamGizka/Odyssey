@@ -30,36 +30,36 @@ CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
     }
 #endif
 
-    InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
-    InitControl(m_lblSubTitle, "SUB_TITLE_LBL", 1);
-    InitControl(m_lblRemainingBox, "REMAINING_BOX_LBL", 1);
-    InitControl(m_lblRemainingSelections, "REMAINING_SELECTIONS_LBL", 1);
-    InitControl(m_lblSelectionsRemaining, "SELECTIONS_REMAINING_LBL", 1);
+    InitControl(m_lblTitle, "MAIN_TITLE_LBL", TRUE);
+    InitControl(m_lblSubTitle, "SUB_TITLE_LBL", TRUE);
+    InitControl(m_lblRemainingBox, "REMAINING_BOX_LBL", TRUE);
+    InitControl(m_lblRemainingSelections, "REMAINING_SELECTIONS_LBL", TRUE);
+    InitControl(m_lblSelectionsRemaining, "SELECTIONS_REMAINING_LBL", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblRecommended, "RECOMMENDED_LBL", 1);
-    InitControl(m_lblAccept, "ACCEPT_LBL", 1);
+    InitControl(m_lblRecommended, "RECOMMENDED_LBL", TRUE);
+    InitControl(m_lblAccept, "ACCEPT_LBL", TRUE);
 #endif
-    InitControl(m_lblDescriptionHeader, "DESC_LBL", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_lblDescriptionHeader, "DESC_LBL", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #ifdef _XBOX
-    InitControl(m_lblBack, "BACK_LBL", 1);
-    InitControl(m_lblSelect, "SELECT_LBL", 1);
+    InitControl(m_lblBack, "BACK_LBL", TRUE);
+    InitControl(m_lblSelect, "SELECT_LBL", TRUE);
 #endif
-    InitControl(m_lbPowers, "LB_POWERS", 1);
+    InitControl(m_lbPowers, "LB_POWERS", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
 #endif
-    InitControl(m_lblPower, "LBL_POWER", 1);
+    InitControl(m_lblPower, "LBL_POWER", TRUE);
 #ifndef _XBOX
-    InitControl(m_btnRecommended, "RECOMMENDED_BTN", 1);
-    InitControl(m_btnSelect, "SELECT_BTN", 1);
-    InitControl(m_btnAccept, "ACCEPT_BTN", 1);
-    InitControl(m_btnBack, "BACK_BTN", 1);
+    InitControl(m_btnRecommended, "RECOMMENDED_BTN", TRUE);
+    InitControl(m_btnSelect, "SELECT_BTN", TRUE);
+    InitControl(m_btnAccept, "ACCEPT_BTN", TRUE);
+    InitControl(m_btnBack, "BACK_BTN", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -80,20 +80,20 @@ CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
         (CSWGuiHandler)&CSWGuiPowersLevelUp::OnPowerSelectionChanged);
     m_lbPowers.AddEvent(505, this,
                         (CSWGuiHandler)&CSWGuiPowersLevelUp::OnDoubleClick);
-    m_lbPowers.SetSelectOnLeftClick(1);
-    m_btnRecommended.SetFocusable(0);
+    m_lbPowers.SetSelectOnLeftClick(TRUE);
+    m_btnRecommended.SetFocusable(FALSE);
     m_btnRecommended.AddEvent(39, this,
                               (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
-    m_btnSelect.SetFocusable(0);
+    m_btnSelect.SetFocusable(FALSE);
     m_btnSelect.AddEvent(39, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
-    m_btnAccept.SetFocusable(0);
+    m_btnAccept.SetFocusable(FALSE);
     m_btnAccept.AddEvent(39, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
-    SetActiveControl(&m_lbPowers, 0);
+    SetActiveControl(&m_lbPowers, FALSE);
 }
 // PC 0x006F0EE0  Xbox 0x00129380
 CSWGuiPowersLevelUp::~CSWGuiPowersLevelUp()
@@ -116,7 +116,7 @@ void CSWGuiPowersLevelUp::HandleCancelButton()
     if (m_pParentPanel != NULL)
     {
         m_pManager->PopModalPanel();
-        m_pParentPanel->SetVisible(1);
+        m_pParentPanel->SetVisible(TRUE);
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         m_pParentPanel->CancelledByChild();
@@ -136,7 +136,7 @@ void CSWGuiPowersLevelUp::OnAcceptButton()
 #else
         pMessageBox->SetMessage(48210);
 #endif
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
     else
     {
@@ -147,7 +147,7 @@ void CSWGuiPowersLevelUp::OnAcceptButton()
             m_pCreature->m_pStats->AddKnownSpell(nClass, m_lChosen.element[i]);
         }
         m_pManager->PopModalPanel();
-        m_pParentPanel->SetVisible(1);
+        m_pParentPanel->SetVisible(TRUE);
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         m_pParentPanel->PowersSelectionCompleted();
@@ -299,7 +299,7 @@ void CSWGuiPowersLevelUp::BuildButtons()
     }
     m_cChart.SetSelectedSkill(m_nSelectedPower);
     unsigned char nRow = m_cChart.m_nSelectedRow;
-    m_lbPowers.SetSelectedControl(nRow, 0);
+    m_lbPowers.SetSelectedControl(nRow, FALSE);
     OnEnterPower(m_nSelectedPower);
     CExoString sRemaining(m_nPowersRemaining);
     m_lblRemainingSelections.m_cText.m_cParams.SetText(sRemaining);
@@ -507,7 +507,7 @@ void CSWGuiPowersLevelUp::OnRecommendButton()
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
     pInfoBox->SetSkillList(lRecommended, CSWGuiInGameSkillEntry::ABILITY_POWER);
     pInfoBox->SetMessage(0xA511);
-    m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     BuildButtons();
 }
 // PC 0x006F28C0  Xbox 0x0012A9B0
@@ -601,7 +601,7 @@ void CSWGuiPowersLevelUp::OnPowerPicked(unsigned long nPower)
     pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetCallback(NULL, NULL, NULL);
     pMessageBox->SetMessage(nMessage);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 // PC 0x006ABA50  Xbox 0x000E2D90
 inline int CSWGuiSkillFlowChart::GetSelected()
@@ -684,7 +684,7 @@ void CSWGuiPowersLevelUp::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(m_lbDescription.IsOversized());
 #endif

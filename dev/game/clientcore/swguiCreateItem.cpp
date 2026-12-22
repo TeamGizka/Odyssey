@@ -130,8 +130,8 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
     int i;
 
     StartLoadFromLayout("debug");
-    InitControl(m_lbOptions, "LB_OPTIONS", 1);
-    InitControl(m_lblBuild, "LBL_BUILD", 1);
+    InitControl(m_lbOptions, "LB_OPTIONS", TRUE);
+    InitControl(m_lblBuild, "LBL_BUILD", TRUE);
     StopLoadFromLayout();
 
     CExoString sBuildText = CExoString("Build: ") + g_sBuildNumber;
@@ -180,7 +180,7 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
     CSWGuiListBox* pListBox = &m_lbOptions;
     pListBox->AddControls(aControls, 1, 0, 0);
     pListBox->m_bLooping = 1;
-    SetActiveControl(pListBox, 0);
+    SetActiveControl(pListBox, FALSE);
     CenterPanel();
 }
 

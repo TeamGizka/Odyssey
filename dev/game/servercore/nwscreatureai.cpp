@@ -1170,7 +1170,7 @@ unsigned long CSWSCreature::AIActionEncounterCreatureDestroySelf()
     CSWSEncounter* pEncounter = g_pAppManager->GetServerExoApp()->GetEncounterByGameObjectID(m_oidEncounter);
     if (pEncounter != NULL)
     {
-        pEncounter->RemoveFromActiveCreatureCount(m_pStats->GetChallengeRating(), 1);
+        pEncounter->RemoveFromActiveCreatureCount(m_pStats->GetChallengeRating(), TRUE);
         m_bAlreadyRemovedFromEncounter = TRUE;
     }
 

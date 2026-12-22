@@ -275,7 +275,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams = &m_cHilite.m_cParams;
     *pParams = cHilite.m_cParams;
     pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
-    pParams->SetPulsingAlpha(1, 1, 0);
+    pParams->SetPulsingAlpha(TRUE, 1, 0);
     pParams = &m_cIconBorder.m_cParams;
     {
 #ifndef _XBOX
@@ -293,7 +293,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
         *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
 #endif
         pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
-        pParams->SetPulsingAlpha(1, 0, 1);
+        pParams->SetPulsingAlpha(TRUE, 0, 1);
     }
     SetExtent(CSWGuiExtent(0, 0, nWidth, ENTRY_HEIGHT));
 }
@@ -349,23 +349,23 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_aTypeButtons[0], "BTN_LIGHTSABER", 1);
-    InitControl(m_aTypeButtons[1], "BTN_RANGED", 1);
-    InitControl(m_aTypeButtons[2], "BTN_MELEE", 1);
-    InitControl(m_aTypeButtons[3], "BTN_ARMOR", 1);
-    InitControl(m_aTypeLabels[0], "LBL_LSABER", 1);
-    InitControl(m_aTypeLabels[1], "LBL_RANGED", 1);
-    InitControl(m_aTypeLabels[2], "LBL_MELEE", 1);
-    InitControl(m_aTypeLabels[3], "LBL_ARMOR", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_aTypeButtons[0], "BTN_LIGHTSABER", TRUE);
+    InitControl(m_aTypeButtons[1], "BTN_RANGED", TRUE);
+    InitControl(m_aTypeButtons[2], "BTN_MELEE", TRUE);
+    InitControl(m_aTypeButtons[3], "BTN_ARMOR", TRUE);
+    InitControl(m_aTypeLabels[0], "LBL_LSABER", TRUE);
+    InitControl(m_aTypeLabels[1], "LBL_RANGED", TRUE);
+    InitControl(m_aTypeLabels[2], "LBL_MELEE", TRUE);
+    InitControl(m_aTypeLabels[3], "LBL_ARMOR", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblUpgradeitems, "LBL_UPGRADEITEMS", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblUpgradeitems, "LBL_UPGRADEITEMS", TRUE);
 #else
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnUpgradeitems, "BTN_UPGRADEITEMS", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnUpgradeitems, "BTN_UPGRADEITEMS", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -383,14 +383,14 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager)
         m_aTypeButtons[i].m_nIndex = i;
         m_aTypeButtons[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_aTypeButtons[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-        m_aTypeButtons[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
-        m_aTypeLabels[i].SetVisible(0);
+        m_aTypeButtons[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        m_aTypeLabels[i].SetVisible(FALSE);
     }
 #ifndef _XBOX
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnUpgradeitems.SetFocusable(0);
+    m_btnUpgradeitems.SetFocusable(FALSE);
     m_btnUpgradeitems.AddEvent(GUIEVENT_ACTIVATE, this,
                               (CSWGuiHandler)&CSWGuiUpgradeSelection::OnTypeSelected);
     m_pSelectedType = NULL;
@@ -409,19 +409,19 @@ CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbItems, "LB_ITEMS", 1);
-    InitControl(m_lbDescription, "LB_DESCRIPTION", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbItems, "LB_ITEMS", TRUE);
+    InitControl(m_lbDescription, "LB_DESCRIPTION", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblUpgradeitem, "LBL_UPGRADEITEM", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblUpgradeitem, "LBL_UPGRADEITEM", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
 #else
-    InitControl(m_btnUpgradeitem, "BTN_UPGRADEITEM", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
+    InitControl(m_btnUpgradeitem, "BTN_UPGRADEITEM", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
@@ -432,16 +432,16 @@ CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
     m_pUpgradePanel = new CSWGuiUpgrade(pManager);
     m_pUpgradePanel->m_pItemSelect = this;
 #ifndef _XBOX
-    m_btnUpgradeitem.SetFocusable(0);
+    m_btnUpgradeitem.SetFocusable(FALSE);
     m_btnUpgradeitem.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_lbItems.SetSelectOnLeftClick(1);
+    m_lbItems.SetSelectOnLeftClick(TRUE);
 #endif
     m_nUpgradeType = 0;
     m_pPresetItem = NULL;
 #ifndef _XBOX
-    SetActiveControl(&m_lbItems, 0);
+    SetActiveControl(&m_lbItems, FALSE);
 #endif
 }
 // PC 0x006C5B90  Xbox 0x000FDDF0
@@ -548,7 +548,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
     }
     if (m_pPresetItem != NULL)
     {
-        SetModal(0);
+        SetModal(FALSE);
         m_pManager->PopModalPanel();
         m_pSelectionPanel->AutoUpgradeDone();
         m_pPresetItem = NULL;
@@ -570,8 +570,8 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
                 break;
             }
         }
-        m_lbItems.SetSelectedControl(-1, 0);
-        m_lbItems.SetSelectedControl(m_pUpgradeItem, 0);
+        m_lbItems.SetSelectedControl(-1, FALSE);
+        m_lbItems.SetSelectedControl(m_pUpgradeItem, FALSE);
     }
 }
 // PC 0x006C3EA0  Xbox 0x000FBF30
@@ -604,20 +604,20 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
             {
                 if (nCount >= 100)
                 {
-                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_7", 0);
-                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_7", 0);
+                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_7", FALSE);
+                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_7", FALSE);
                 }
                 else
                 {
-                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_6", 0);
-                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_6", 0);
+                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_6", FALSE);
+                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_6", FALSE);
                 }
                 sCount.Format("%d", nCount);
             }
             else
             {
-                m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-                m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+                m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+                m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
             }
             m_cCountText.m_cParams = CSWGuiTextParams(sCount, "fnt_d16x16",
                 CGuiInGame::COLOR_BLUE, CSWGuiTextParams::ALIGNMENT_ITEM_COUNT, 1.0f);
@@ -625,8 +625,8 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
         }
         else
         {
-            m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-            m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+            m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+            m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
             m_cText.m_cParams.SetText(g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRREF_NONE));
             m_cCountText.m_cParams = CSWGuiTextParams(CExoString(), "fnt_d16x16",
                 CGuiInGame::COLOR_BLUE, CSWGuiTextParams::ALIGNMENT_ITEM_COUNT, 1.0f);
@@ -635,8 +635,8 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
     }
     else
     {
-        m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-        m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+        m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+        m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
         m_cText.m_cParams.SetText(g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRREF_NONE));
         m_cCountText.m_cParams = CSWGuiTextParams(CExoString(), "fnt_d16x16",
             CGuiInGame::COLOR_BLUE, CSWGuiTextParams::ALIGNMENT_ITEM_COUNT, 1.0f);
@@ -644,7 +644,7 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
     }
     CSWGuiBorderParams* pParams = &m_cIcon.m_cParams;
     pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
-    pParams->SetFillImage(cIcon, 0);
+    pParams->SetFillImage(cIcon, FALSE);
 }
 // PC 0x006C4450  Xbox 0x000FC4F0
 CSWGuiUpgradeSelection::~CSWGuiUpgradeSelection()
@@ -670,7 +670,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
             int nType = pItem->GetUpgradableType(pTable);
             m_pItemSelect->m_nUpgradeType = nType;
             m_pItemSelect->m_pPresetItem = pItem;
-            m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             goto Exit;
         }
     }
@@ -720,18 +720,18 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
             {
                 m_aTypeButtons[nType].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
 #ifndef _XBOX
-                m_aTypeButtons[nType].SetEnabled(1);
+                m_aTypeButtons[nType].SetEnabled(TRUE);
 #endif
             }
             else
             {
                 m_aTypeButtons[nType].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
 #ifndef _XBOX
-                m_aTypeButtons[nType].SetEnabled(0);
+                m_aTypeButtons[nType].SetEnabled(FALSE);
 #endif
             }
         }
-        SetActiveControl(&m_aTypeButtons[0], 0);
+        SetActiveControl(&m_aTypeButtons[0], FALSE);
     }
 Exit:
     delete pTable;
@@ -798,7 +798,7 @@ void CSWGuiUpgradeSelection::OnTypeSelected(CSWGuiControl* pControl)
             if (m_anUpgradable[nType] != 0)
             {
                 m_pItemSelect->m_nUpgradeType = nType + 1;
-                m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, 1);
+                m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             }
         }
     }
@@ -910,7 +910,7 @@ void CSWGuiUpgradeItemSelect::SetDescription(const CExoString& sDescription)
     m_lblDescription.SetExtent(cExtent);
     pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(pListBox->IsOversized());
 #endif
@@ -925,7 +925,7 @@ void CSWGuiUpgradeItemSelect::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_CANCEL:
         case GUIEVENT_CANCEL_ALTERNATE:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            SetModal(0);
+            SetModal(FALSE);
             m_pManager->PopModalPanel();
             break;
 
@@ -1014,7 +1014,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
         }
         m_pUpgradePanel->m_nItemListMode = m_nUpgradeType;
         m_pUpgradePanel->m_pSelectedItem = pItem;
-        m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006C4960  Xbox 0x000FDA70
@@ -1048,97 +1048,97 @@ void CSWGuiUpgrade::ShowItems(BOOL bShow)  // PC 0x006C2F80  Xbox 0x000FAA20
 
     if (bShow)
     {
-        m_3dModel.SetShown(0);
-        m_3dModelLs.SetShown(0);
-        m_cSlotName.SetShown(0);
-        m_cLightsaberSlotName.SetShown(0);
-        m_cUpgradeCount.SetShown(0);
-        m_cUpgrades.SetShown(0);
-        m_cProperty.SetShown(0);
-        m_cAssemble.SetShown(0);
+        m_3dModel.SetShown(FALSE);
+        m_3dModelLs.SetShown(FALSE);
+        m_cSlotName.SetShown(FALSE);
+        m_cLightsaberSlotName.SetShown(FALSE);
+        m_cUpgradeCount.SetShown(FALSE);
+        m_cUpgrades.SetShown(FALSE);
+        m_cProperty.SetShown(FALSE);
+        m_cAssemble.SetShown(FALSE);
         for (int i = 0; i < 4; i++)
         {
-            m_aUpgradeButtons4[i].SetShown(0);
-            m_aUpgradeLabels4[i].SetShown(0);
+            m_aUpgradeButtons4[i].SetShown(FALSE);
+            m_aUpgradeLabels4[i].SetShown(FALSE);
             if (i < 3)
             {
-                m_aUpgradeButtons3[i].SetShown(0);
-                m_aUpgradeLabels3[i].SetShown(0);
+                m_aUpgradeButtons3[i].SetShown(FALSE);
+                m_aUpgradeLabels3[i].SetShown(FALSE);
             }
         }
-        m_lbItems.SetShown(1);
+        m_lbItems.SetShown(TRUE);
         return;
     }
 
     if (m_nItemListMode == ITEMLIST_LIGHTSABER)
     {
-        m_3dModel.SetShown(0);
-        m_cSlotName.SetShown(0);
-        m_cUpgradeCount.SetShown(0);
-        m_cUpgrades.SetShown(0);
-        m_cProperty.SetShown(0);
-        m_cDescriptionBackground.SetShown(0);
-        m_lbDesc.SetShown(0);
-        m_3dModelLs.SetShown(1);
-        m_cLightsaberSlotName.SetShown(1);
-        m_cAssemble.SetShown(1);
-        m_cLightsaberDescriptionBackground.SetShown(1);
-        m_lbDescLs.SetShown(1);
+        m_3dModel.SetShown(FALSE);
+        m_cSlotName.SetShown(FALSE);
+        m_cUpgradeCount.SetShown(FALSE);
+        m_cUpgrades.SetShown(FALSE);
+        m_cProperty.SetShown(FALSE);
+        m_cDescriptionBackground.SetShown(FALSE);
+        m_lbDesc.SetShown(FALSE);
+        m_3dModelLs.SetShown(TRUE);
+        m_cLightsaberSlotName.SetShown(TRUE);
+        m_cAssemble.SetShown(TRUE);
+        m_cLightsaberDescriptionBackground.SetShown(TRUE);
+        m_lbDescLs.SetShown(TRUE);
         for (int i = 0; i < 4; i++)
         {
-            m_aUpgradeButtons4[i].SetShown(0);
-            m_aUpgradeLabels4[i].SetShown(0);
+            m_aUpgradeButtons4[i].SetShown(FALSE);
+            m_aUpgradeLabels4[i].SetShown(FALSE);
             if (i < 3)
             {
-                m_aUpgradeButtons3[i].SetShown(1);
-                m_aUpgradeLabels3[i].SetShown(1);
+                m_aUpgradeButtons3[i].SetShown(TRUE);
+                m_aUpgradeLabels3[i].SetShown(TRUE);
             }
         }
-        SetActiveControl(&m_aUpgradeButtons3[0], 0);
+        SetActiveControl(&m_aUpgradeButtons3[0], FALSE);
     }
     else
     {
         BOOL bShowThreeSlots = FALSE;
-        m_3dModel.SetShown(1);
-        m_cSlotName.SetShown(1);
-        m_cUpgradeCount.SetShown(1);
-        m_cUpgrades.SetShown(1);
-        m_cProperty.SetShown(1);
-        m_cAssemble.SetShown(1);
-        m_cDescriptionBackground.SetShown(1);
-        m_lbDesc.SetShown(1);
-        m_3dModelLs.SetShown(0);
-        m_cLightsaberSlotName.SetShown(0);
-        m_cLightsaberDescriptionBackground.SetShown(0);
-        m_lbDescLs.SetShown(0);
+        m_3dModel.SetShown(TRUE);
+        m_cSlotName.SetShown(TRUE);
+        m_cUpgradeCount.SetShown(TRUE);
+        m_cUpgrades.SetShown(TRUE);
+        m_cProperty.SetShown(TRUE);
+        m_cAssemble.SetShown(TRUE);
+        m_cDescriptionBackground.SetShown(TRUE);
+        m_lbDesc.SetShown(TRUE);
+        m_3dModelLs.SetShown(FALSE);
+        m_cLightsaberSlotName.SetShown(FALSE);
+        m_cLightsaberDescriptionBackground.SetShown(FALSE);
+        m_lbDescLs.SetShown(FALSE);
         switch (m_nItemListMode)
         {
         case ITEMLIST_BLASTER:
             for (int i = 0; i < 4; i++)
             {
-                m_aUpgradeButtons4[i].SetShown(1);
-                m_aUpgradeLabels4[i].SetShown(1);
+                m_aUpgradeButtons4[i].SetShown(TRUE);
+                m_aUpgradeLabels4[i].SetShown(TRUE);
             }
-            SetActiveControl(&m_aUpgradeButtons4[0], 0);
+            SetActiveControl(&m_aUpgradeButtons4[0], FALSE);
             break;
         case ITEMLIST_ARMOR:
-            m_aUpgradeButtons4[0].SetShown(0);
-            m_aUpgradeLabels4[0].SetShown(0);
-            m_aUpgradeButtons4[1].SetShown(1);
-            m_aUpgradeLabels4[1].SetShown(1);
-            m_aUpgradeButtons4[2].SetShown(1);
-            m_aUpgradeLabels4[2].SetShown(1);
-            m_aUpgradeButtons4[3].SetShown(0);
-            m_aUpgradeLabels4[3].SetShown(0);
-            SetActiveControl(&m_aUpgradeButtons4[1], 0);
+            m_aUpgradeButtons4[0].SetShown(FALSE);
+            m_aUpgradeLabels4[0].SetShown(FALSE);
+            m_aUpgradeButtons4[1].SetShown(TRUE);
+            m_aUpgradeLabels4[1].SetShown(TRUE);
+            m_aUpgradeButtons4[2].SetShown(TRUE);
+            m_aUpgradeLabels4[2].SetShown(TRUE);
+            m_aUpgradeButtons4[3].SetShown(FALSE);
+            m_aUpgradeLabels4[3].SetShown(FALSE);
+            SetActiveControl(&m_aUpgradeButtons4[1], FALSE);
             break;
         case ITEMLIST_MELEE:
             for (int i = 0; i < 4; i++)
             {
-                m_aUpgradeButtons4[i].SetShown(0);
-                m_aUpgradeLabels4[i].SetShown(0);
+                m_aUpgradeButtons4[i].SetShown(FALSE);
+                m_aUpgradeLabels4[i].SetShown(FALSE);
             }
-            SetActiveControl(&m_aUpgradeButtons4[0], 0);
+            SetActiveControl(&m_aUpgradeButtons4[0], FALSE);
             bShowThreeSlots = TRUE;
             break;
         }
@@ -1148,7 +1148,7 @@ void CSWGuiUpgrade::ShowItems(BOOL bShow)  // PC 0x006C2F80  Xbox 0x000FAA20
             m_aUpgradeLabels3[i].SetShown(bShowThreeSlots);
         }
     }
-    m_lbItems.SetShown(0);
+    m_lbItems.SetShown(FALSE);
 }
 #endif
 CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x000FEC30
@@ -1168,35 +1168,35 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_cTitle, "LBL_TITLE", 1);
-    InitControl(m_lbItems, "LB_ITEMS", 1);
-    InitControl(m_lbDesc, "LB_DESC", 1);
+    InitControl(m_cTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbItems, "LB_ITEMS", TRUE);
+    InitControl(m_lbDesc, "LB_DESC", TRUE);
     m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_lbDescLs, "LB_DESC_LS", 1);
+    InitControl(m_lbDescLs, "LB_DESC_LS", TRUE);
 
     m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_cDescriptionBackground, "LBL_DESCBG", 1);
-    InitControl(m_cLightsaberDescriptionBackground, "LBL_DESCBG_LS", 1);
-    InitControl(m_3dModel, "3D_MODEL", 1);
-    InitControl(m_3dModelLs, "3D_MODEL_LS", 1);
-    InitControl(m_cSlotName, "LBL_SLOTNAME", 1);
-    InitControl(m_cLightsaberSlotName, "LBL_LSSLOTNAME", 1);
-    InitControl(m_cUpgrades, "LBL_UPGRADES", 1);
-    InitControl(m_cUpgradeCount, "LBL_UPGRADE_COUNT", 1);
+    InitControl(m_cDescriptionBackground, "LBL_DESCBG", TRUE);
+    InitControl(m_cLightsaberDescriptionBackground, "LBL_DESCBG_LS", TRUE);
+    InitControl(m_3dModel, "3D_MODEL", TRUE);
+    InitControl(m_3dModelLs, "3D_MODEL_LS", TRUE);
+    InitControl(m_cSlotName, "LBL_SLOTNAME", TRUE);
+    InitControl(m_cLightsaberSlotName, "LBL_LSSLOTNAME", TRUE);
+    InitControl(m_cUpgrades, "LBL_UPGRADES", TRUE);
+    InitControl(m_cUpgradeCount, "LBL_UPGRADE_COUNT", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblAAction, "LBL_A_ACTION", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblAAction, "LBL_A_ACTION", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
 #endif
-    InitControl(m_cProperty, "LBL_PROPERTY", 1);
+    InitControl(m_cProperty, "LBL_PROPERTY", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
-    InitControl(m_lblRanalogLs, "LBL_RANALOG_LS", 1);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lblRanalogLs, "LBL_RANALOG_LS", TRUE);
 #endif
-    InitControl(m_cAssemble, "BTN_ASSEMBLE", 1);
+    InitControl(m_cAssemble, "BTN_ASSEMBLE", TRUE);
 #ifndef _XBOX
-    InitControl(m_btnBack, "BTN_BACK", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
     m_cAssemble.m_nClickSound = CSWGuiManager::GUISOUND_ASSEMBLE;
     m_cAssemble.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiUpgrade::OnAssemble);
@@ -1206,18 +1206,18 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
                         (CSWGuiHandler)&CSWGuiUpgrade::OnEnterAssemble);
     m_cAssemble.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     m_cAssemble.m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    m_cAssemble.m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    m_cAssemble.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #else
-    m_cAssemble.SetFocusable(0);
+    m_cAssemble.SetFocusable(FALSE);
 #endif
     for (int i = 0; i < 4; i++)
     {
         if (i < 3)
         {
             sControl.Format("LBL_UPGRADE3%d", i + 1);
-            InitControl(m_aUpgradeLabels3[i], sControl, 1);
+            InitControl(m_aUpgradeLabels3[i], sControl, TRUE);
             sControl.Format("BTN_UPGRADE3%d", i + 1);
-            InitControl(m_aUpgradeButtons3[i], sControl, 1);
+            InitControl(m_aUpgradeButtons3[i], sControl, TRUE);
             m_aUpgradeButtons3[i].AddEvent(GUIEVENT_ACTIVATE, this,
                                           (CSWGuiHandler)&CSWGuiUpgrade::OnSlotSelected);
             m_aUpgradeButtons3[i].AddEvent(GUIEVENT_ACCEPT, this,
@@ -1225,12 +1225,12 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
             m_aUpgradeButtons3[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                           (CSWGuiHandler)&CSWGuiUpgrade::OnEnterSlot);
             m_aUpgradeButtons3[i].m_nIndex = i;
-            m_aUpgradeButtons3[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+            m_aUpgradeButtons3[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
         }
         sControl.Format("LBL_UPGRADE4%d", i + 1);
-        InitControl(m_aUpgradeLabels4[i], sControl, 1);
+        InitControl(m_aUpgradeLabels4[i], sControl, TRUE);
         sControl.Format("BTN_UPGRADE4%d", i + 1);
-        InitControl(m_aUpgradeButtons4[i], sControl, 1);
+        InitControl(m_aUpgradeButtons4[i], sControl, TRUE);
         m_aUpgradeButtons4[i].AddEvent(GUIEVENT_ACTIVATE, this,
                                       (CSWGuiHandler)&CSWGuiUpgrade::OnSlotSelected);
         m_aUpgradeButtons4[i].AddEvent(GUIEVENT_ACCEPT, this,
@@ -1238,7 +1238,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
         m_aUpgradeButtons4[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                       (CSWGuiHandler)&CSWGuiUpgrade::OnEnterSlot);
         m_aUpgradeButtons4[i].m_nIndex = i;
-        m_aUpgradeButtons4[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+        m_aUpgradeButtons4[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
     }
     StopLoadFromLayout();
     m_cSlotName.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
@@ -1255,7 +1255,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     m_nItemListMode = 0;
     m_pSelectedItem = NULL;
     m_pSelectedItemCopy = NULL;
@@ -1272,7 +1272,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
         pScene->AddModel("upgitem_light", -1);
     }
 #ifndef _XBOX
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
 }
@@ -1319,7 +1319,7 @@ void CSWGuiUpgrade::CloseItems()
     ShowItems(FALSE);
     pControl = m_pItemListControl;
     m_bItemListShown = 0;
-    SetActiveControl(pControl, 0);
+    SetActiveControl(pControl, FALSE);
     UpdateItems();
     OnEnterSlot(m_pActiveControl);
 }
@@ -1328,7 +1328,7 @@ void CSWGuiUpgrade::OnPanelAdded()
 {
     if (m_pSelectedItem == NULL)
     {
-        SetModal(0);
+        SetModal(FALSE);
         return;
     }
 
@@ -1357,7 +1357,7 @@ void CSWGuiUpgrade::OnPanelAdded()
             sColumn = "LongMdlVar";
             break;
         default:
-            SetModal(0);
+            SetModal(FALSE);
             return;
         }
         for (int i = 0; i < m_pCrystalTable->GetNumRows(); i++)
@@ -1387,7 +1387,7 @@ void CSWGuiUpgrade::OnPanelAdded()
         }
         if (m_apItemEntries[UPGRADE_SLOT_COLOR_CRYSTAL] == NULL)
         {
-            SetModal(0);
+            SetModal(FALSE);
             return;
         }
 #ifdef _XBOX
@@ -1411,7 +1411,7 @@ void CSWGuiUpgrade::OnPanelAdded()
         pLabels = m_aUpgradeLabels4;
         break;
     default:
-        SetModal(0);
+        SetModal(FALSE);
         return;
     }
     ShowItems(FALSE);
@@ -1467,7 +1467,7 @@ void CSWGuiUpgrade::OnPanelAdded()
     Update3DView();
     UpdateItems();
 #ifdef _XBOX
-    SetActiveControl(&m_cAssemble, 0);
+    SetActiveControl(&m_cAssemble, FALSE);
 #else
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -1620,13 +1620,13 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
             }
             m_pUpgradePanel->m_nItemListMode = m_nUpgradeType;
             m_pUpgradePanel->m_pSelectedItem = m_pPresetItem;
-            m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
         else
         {
             BuildUpgradeList();
-            m_lbItems.SetSelectedControl(0, 0);
-            SetActiveControl(&m_lbItems, 0);
+            m_lbItems.SetSelectedControl(0, FALSE);
+            SetActiveControl(&m_lbItems, FALSE);
 #ifndef _XBOX
             CSWGuiPanel::OnPanelAdded();
 #endif
@@ -1634,7 +1634,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
     }
     else
     {
-        SetModal(0);
+        SetModal(FALSE);
     }
 }
 // PC 0x006C6500  Xbox 0x000FE360
@@ -1699,7 +1699,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
 #endif
             m_lbItems.AddControls(aControls, 1, 0, 0);
             ShowItems(TRUE);
-            SetActiveControl(&m_lbItems, 0);
+            SetActiveControl(&m_lbItems, FALSE);
 #ifdef _XBOX
             m_pItemListControl = pControl;
 #endif
@@ -1749,7 +1749,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     pMessageBox->SetCallback(this, (CSWGuiHandler)&CSWGuiUpgrade::VerifyUpgrade,
                                              (CSWGuiControl*)pItem);
                     pMessageBox->SetMessage(STRREF_UPGRADE_PREVENTS_REEQUIP);
-                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                     return;
                 }
                 InsertUpgrade(pItem, nSlot);
@@ -1835,7 +1835,7 @@ void CSWGuiUpgrade::SetDescription(const CExoString& sDescription)
     m_cDescription.SetExtent(cExtent);
     pControl = &m_cDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_cDescription, 0);
+    pListBox->SetSelectedControl(&m_cDescription, FALSE);
 #ifdef _XBOX
     pRanalog->SetVisible(pListBox->IsOversized());
 #endif
@@ -1922,7 +1922,7 @@ void CSWGuiUpgrade::Update3DView()
         if (m_nItemListMode == ITEMLIST_LIGHTSABER)
             pView = &m_3dModelLs;
         CSWGuiScene* pScene = &pView->m_cScene;
-        pScene->RemoveModel(1, 1);
+        pScene->RemoveModel(1, TRUE);
 
         CExoString sModel;
         CExoString sTexture;
@@ -2031,7 +2031,7 @@ void CSWGuiUpgrade::UpdateItems()
         {
             cIcon = SLOT_INFO[m_nItemListMode - 1][i].pszIcon;
         }
-        pLabels[i].m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+        pLabels[i].m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
     }
     SetDescription(m_pSelectedItem->GetPropertyDescription());
 }
@@ -2110,102 +2110,102 @@ void CSWGuiUpgrade::ShowItems(BOOL bShow)
 {
     if (bShow)
     {
-        m_3dModel.SetShown(0);
-        m_3dModelLs.SetShown(0);
-        m_cSlotName.SetShown(0);
-        m_cLightsaberSlotName.SetShown(0);
-        m_cUpgradeCount.SetShown(0);
-        m_cUpgrades.SetShown(0);
-        m_cProperty.SetShown(0);
-        m_cAssemble.SetShown(0);
+        m_3dModel.SetShown(FALSE);
+        m_3dModelLs.SetShown(FALSE);
+        m_cSlotName.SetShown(FALSE);
+        m_cLightsaberSlotName.SetShown(FALSE);
+        m_cUpgradeCount.SetShown(FALSE);
+        m_cUpgrades.SetShown(FALSE);
+        m_cProperty.SetShown(FALSE);
+        m_cAssemble.SetShown(FALSE);
         for (int i = 0; i < 4; i++)
         {
-            m_aUpgradeButtons4[i].SetShown(0);
-            m_aUpgradeLabels4[i].SetShown(0);
+            m_aUpgradeButtons4[i].SetShown(FALSE);
+            m_aUpgradeLabels4[i].SetShown(FALSE);
             if (i < 3)
             {
-                m_aUpgradeButtons3[i].SetShown(0);
-                m_aUpgradeLabels3[i].SetShown(0);
+                m_aUpgradeButtons3[i].SetShown(FALSE);
+                m_aUpgradeLabels3[i].SetShown(FALSE);
             }
         }
-        m_lbItems.SetShown(1);
+        m_lbItems.SetShown(TRUE);
         return;
     }
 
     if (m_nItemListMode == ITEMLIST_LIGHTSABER)
     {
-        m_3dModel.SetShown(0);
-        m_cSlotName.SetShown(0);
-        m_cUpgradeCount.SetShown(0);
-        m_cUpgrades.SetShown(0);
-        m_cProperty.SetShown(0);
-        m_cDescriptionBackground.SetShown(0);
-        m_lbDesc.SetShown(0);
-        m_lblRanalog.SetShown(0);
-        m_3dModelLs.SetShown(1);
-        m_cLightsaberSlotName.SetShown(1);
-        m_cAssemble.SetShown(1);
-        m_cLightsaberDescriptionBackground.SetShown(1);
-        m_lbDescLs.SetShown(1);
-        m_lblRanalogLs.SetShown(1);
+        m_3dModel.SetShown(FALSE);
+        m_cSlotName.SetShown(FALSE);
+        m_cUpgradeCount.SetShown(FALSE);
+        m_cUpgrades.SetShown(FALSE);
+        m_cProperty.SetShown(FALSE);
+        m_cDescriptionBackground.SetShown(FALSE);
+        m_lbDesc.SetShown(FALSE);
+        m_lblRanalog.SetShown(FALSE);
+        m_3dModelLs.SetShown(TRUE);
+        m_cLightsaberSlotName.SetShown(TRUE);
+        m_cAssemble.SetShown(TRUE);
+        m_cLightsaberDescriptionBackground.SetShown(TRUE);
+        m_lbDescLs.SetShown(TRUE);
+        m_lblRanalogLs.SetShown(TRUE);
         m_cAssemble.SetMoveToControl(0, &m_aUpgradeButtons3[1]);
         m_cAssemble.SetMoveToControl(2, &m_aUpgradeButtons3[1]);
         for (int i = 0; i < 4; i++)
         {
-            m_aUpgradeButtons4[i].SetShown(0);
-            m_aUpgradeLabels4[i].SetShown(0);
+            m_aUpgradeButtons4[i].SetShown(FALSE);
+            m_aUpgradeLabels4[i].SetShown(FALSE);
             if (i < 3)
             {
-                m_aUpgradeButtons3[i].SetShown(1);
-                m_aUpgradeLabels3[i].SetShown(1);
+                m_aUpgradeButtons3[i].SetShown(TRUE);
+                m_aUpgradeLabels3[i].SetShown(TRUE);
             }
         }
     }
     else
     {
         BOOL bShowThreeSlots = FALSE;
-        m_3dModel.SetShown(1);
-        m_cSlotName.SetShown(1);
-        m_cUpgradeCount.SetShown(1);
-        m_cUpgrades.SetShown(1);
-        m_cProperty.SetShown(1);
-        m_cAssemble.SetShown(1);
-        m_cDescriptionBackground.SetShown(1);
-        m_lbDesc.SetShown(1);
-        m_lblRanalog.SetShown(1);
-        m_3dModelLs.SetShown(0);
-        m_cLightsaberSlotName.SetShown(0);
-        m_cLightsaberDescriptionBackground.SetShown(0);
-        m_lbDescLs.SetShown(0);
-        m_lblRanalogLs.SetShown(0);
+        m_3dModel.SetShown(TRUE);
+        m_cSlotName.SetShown(TRUE);
+        m_cUpgradeCount.SetShown(TRUE);
+        m_cUpgrades.SetShown(TRUE);
+        m_cProperty.SetShown(TRUE);
+        m_cAssemble.SetShown(TRUE);
+        m_cDescriptionBackground.SetShown(TRUE);
+        m_lbDesc.SetShown(TRUE);
+        m_lblRanalog.SetShown(TRUE);
+        m_3dModelLs.SetShown(FALSE);
+        m_cLightsaberSlotName.SetShown(FALSE);
+        m_cLightsaberDescriptionBackground.SetShown(FALSE);
+        m_lbDescLs.SetShown(FALSE);
+        m_lblRanalogLs.SetShown(FALSE);
         switch (m_nItemListMode)
         {
         case ITEMLIST_BLASTER:
             for (int i = 0; i < 4; i++)
             {
-                m_aUpgradeButtons4[i].SetShown(1);
-                m_aUpgradeLabels4[i].SetShown(1);
+                m_aUpgradeButtons4[i].SetShown(TRUE);
+                m_aUpgradeLabels4[i].SetShown(TRUE);
             }
             m_cAssemble.SetMoveToControl(0, &m_aUpgradeButtons4[1]);
             m_cAssemble.SetMoveToControl(2, &m_aUpgradeButtons4[1]);
             break;
         case ITEMLIST_ARMOR:
-            m_aUpgradeButtons4[0].SetShown(0);
-            m_aUpgradeLabels4[0].SetShown(0);
-            m_aUpgradeButtons4[1].SetShown(1);
-            m_aUpgradeLabels4[1].SetShown(1);
-            m_aUpgradeButtons4[2].SetShown(1);
-            m_aUpgradeLabels4[2].SetShown(1);
-            m_aUpgradeButtons4[3].SetShown(0);
-            m_aUpgradeLabels4[3].SetShown(0);
+            m_aUpgradeButtons4[0].SetShown(FALSE);
+            m_aUpgradeLabels4[0].SetShown(FALSE);
+            m_aUpgradeButtons4[1].SetShown(TRUE);
+            m_aUpgradeLabels4[1].SetShown(TRUE);
+            m_aUpgradeButtons4[2].SetShown(TRUE);
+            m_aUpgradeLabels4[2].SetShown(TRUE);
+            m_aUpgradeButtons4[3].SetShown(FALSE);
+            m_aUpgradeLabels4[3].SetShown(FALSE);
             m_cAssemble.SetMoveToControl(0, &m_aUpgradeButtons4[1]);
             m_cAssemble.SetMoveToControl(2, &m_aUpgradeButtons4[1]);
             break;
         case ITEMLIST_MELEE:
             for (int i = 0; i < 4; i++)
             {
-                m_aUpgradeButtons4[i].SetShown(0);
-                m_aUpgradeLabels4[i].SetShown(0);
+                m_aUpgradeButtons4[i].SetShown(FALSE);
+                m_aUpgradeLabels4[i].SetShown(FALSE);
             }
             m_cAssemble.SetMoveToControl(0, &m_aUpgradeButtons3[1]);
             m_cAssemble.SetMoveToControl(2, &m_aUpgradeButtons3[1]);
@@ -2218,6 +2218,6 @@ void CSWGuiUpgrade::ShowItems(BOOL bShow)
             m_aUpgradeLabels3[i].SetShown(bShowThreeSlots);
         }
     }
-    m_lbItems.SetShown(0);
+    m_lbItems.SetShown(FALSE);
 }
 #endif

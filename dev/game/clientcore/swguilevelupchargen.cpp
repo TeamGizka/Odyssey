@@ -24,10 +24,10 @@ void CSWGuiLevelUpCharGen::OnPanelAdded()
 {
 #ifdef _XBOX
     m_pLevelUpPanel->SetCanCancel(m_nInputClass != 0);
-    m_pManager->AddPanel(m_pLevelUpPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(m_pLevelUpPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 #else
     m_pLevelUpPanel->SetCanCancel(FALSE);
-    m_pManager->AddPanel(m_pLevelUpPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(m_pLevelUpPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     CSWGuiPanel::OnPanelAdded();
 #endif
 }
@@ -46,42 +46,42 @@ CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
     LevelUpCreature();
     DetermineClass();
     StartLoadFromLayout("MAINCG");
-    InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
-    InitControl(m_lblName, "LBL_NAME", 1);
-    InitControl(m_lblClass, "LBL_CLASS", 1);
-    InitControl(m_lblLevel, "LBL_LEVEL", 1);
-    InitControl(m_lblLevelValue, "LBL_LEVEL_VAL", 1);
-    InitControl(m_lblStrength, "STR_LBL", 1);
-    InitControl(m_lblDexterity, "DEX_LBL", 1);
-    InitControl(m_lblConstitution, "CON_LBL", 1);
-    InitControl(m_lblIntelligence, "INT_LBL", 1);
-    InitControl(m_lblWisdom, "WIS_LBL", 1);
-    InitControl(m_lblCharisma, "CHA_LBL", 1);
-    InitControl(m_lblStrengthAbility, "STR_AB_LBL", 1);
-    InitControl(m_lblDexterityAbility, "DEX_AB_LBL", 1);
-    InitControl(m_lblConstitutionAbility, "CON_AB_LBL", 1);
-    InitControl(m_lblIntelligenceAbility, "INT_AB_LBL", 1);
-    InitControl(m_lblWisdomAbility, "WIS_AB_LBL", 1);
-    InitControl(m_lblCharismaAbility, "CHA_AB_LBL", 1);
-    InitControl(m_lblVitality, "LBL_VIT", 1);
-    InitControl(m_lblDefense, "LBL_DEF", 1);
-    InitControl(m_lblNewWill, "NEW_WILL_LBL", 1);
-    InitControl(m_lblNewReflex, "NEW_REFL_LBL", 1);
-    InitControl(m_lblNewFortitude, "NEW_FORT_LBL", 1);
-    InitControl(m_lblBevelLeft, "LBL_BEVEL_L", 1);
-    InitControl(m_lblBevelMiddle, "LBL_BEVEL_M", 1);
-    InitControl(m_lblBevelRight, "LBL_BEVEL_R", 1);
-    InitControl(m_lblFortitude, "LBL_FORTITUDE", 1);
-    InitControl(m_lblReflex, "LBL_REFLEX", 1);
-    InitControl(m_lblWill, "LBL_WILL", 1);
+    InitControl(m_lblTitle, "MAIN_TITLE_LBL", TRUE);
+    InitControl(m_lblName, "LBL_NAME", TRUE);
+    InitControl(m_lblClass, "LBL_CLASS", TRUE);
+    InitControl(m_lblLevel, "LBL_LEVEL", TRUE);
+    InitControl(m_lblLevelValue, "LBL_LEVEL_VAL", TRUE);
+    InitControl(m_lblStrength, "STR_LBL", TRUE);
+    InitControl(m_lblDexterity, "DEX_LBL", TRUE);
+    InitControl(m_lblConstitution, "CON_LBL", TRUE);
+    InitControl(m_lblIntelligence, "INT_LBL", TRUE);
+    InitControl(m_lblWisdom, "WIS_LBL", TRUE);
+    InitControl(m_lblCharisma, "CHA_LBL", TRUE);
+    InitControl(m_lblStrengthAbility, "STR_AB_LBL", TRUE);
+    InitControl(m_lblDexterityAbility, "DEX_AB_LBL", TRUE);
+    InitControl(m_lblConstitutionAbility, "CON_AB_LBL", TRUE);
+    InitControl(m_lblIntelligenceAbility, "INT_AB_LBL", TRUE);
+    InitControl(m_lblWisdomAbility, "WIS_AB_LBL", TRUE);
+    InitControl(m_lblCharismaAbility, "CHA_AB_LBL", TRUE);
+    InitControl(m_lblVitality, "LBL_VIT", TRUE);
+    InitControl(m_lblDefense, "LBL_DEF", TRUE);
+    InitControl(m_lblNewWill, "NEW_WILL_LBL", TRUE);
+    InitControl(m_lblNewReflex, "NEW_REFL_LBL", TRUE);
+    InitControl(m_lblNewFortitude, "NEW_FORT_LBL", TRUE);
+    InitControl(m_lblBevelLeft, "LBL_BEVEL_L", TRUE);
+    InitControl(m_lblBevelMiddle, "LBL_BEVEL_M", TRUE);
+    InitControl(m_lblBevelRight, "LBL_BEVEL_R", TRUE);
+    InitControl(m_lblFortitude, "LBL_FORTITUDE", TRUE);
+    InitControl(m_lblReflex, "LBL_REFLEX", TRUE);
+    InitControl(m_lblWill, "LBL_WILL", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblAccept, "LBL_ACCEPT", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblAccept, "LBL_ACCEPT", TRUE);
 #endif
-    InitControl(m_viewModel, "MODEL_LBL", 1);
-    InitControl(m_lblPortrait, "PORTRAIT_LBL", 1);
+    InitControl(m_viewModel, "MODEL_LBL", TRUE);
+    InitControl(m_lblPortrait, "PORTRAIT_LBL", TRUE);
     StopLoadFromLayout();
     m_lblTitle.m_cText.m_cParams.SetStrRef(1071);
     m_pLevelUpPanel = new CSWGuiLevelUpPanel(m_pManager, m_nCreatureId);
@@ -90,7 +90,7 @@ CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
     AbilitiesChanged();
     {
         CResRef* pPortrait = &pOriginal->GetPortrait(1);
-        m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+        m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
     }
     CAurScene* pScene = m_viewModel.m_cScene.m_pScene;
     CAurCamera* pCamera = m_viewModel.m_cScene.m_pCamera;

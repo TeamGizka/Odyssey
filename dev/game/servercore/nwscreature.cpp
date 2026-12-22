@@ -3376,7 +3376,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 CSWSEncounter* pEncounter = g_pAppManager->GetServerExoApp()->GetEncounterByGameObjectID(m_oidEncounter);
                 if (pEncounter != NULL)
                 {
-                    pEncounter->RemoveFromActiveCreatureCount(m_pStats->GetChallengeRating(), 0);
+                    pEncounter->RemoveFromActiveCreatureCount(m_pStats->GetChallengeRating(), FALSE);
                     m_bAlreadyRemovedFromEncounter = TRUE;
                 }
             }
@@ -8957,7 +8957,7 @@ BOOL CSWSCreature::AddUseTalentOnObjectActions(
             return TRUE;
         case CScriptTalent::TALENT_TYPE_SKILL:
             UseSkill(nTalentId, 0, oidTarget, vTarget, oidArea,
-                     OBJECT_INVALID, 0);
+                     OBJECT_INVALID, FALSE);
             return TRUE;
     }
     return TRUE;

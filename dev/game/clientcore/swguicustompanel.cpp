@@ -33,12 +33,12 @@ void CSWGuiCustomPanel::SetState(int nState)
 #ifndef _XBOX
     if (nState == CUSTOM_PANEL_STATE_PORTRAIT)
     {
-        m_btnBack.SetEnabled(0);
+        m_btnBack.SetEnabled(FALSE);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
     }
     else
     {
-        m_btnBack.SetEnabled(1);
+        m_btnBack.SetEnabled(TRUE);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
     }
 #endif
@@ -47,10 +47,10 @@ void CSWGuiCustomPanel::SetState(int nState)
     {
         if (i == m_nState)
         {
-            m_aHilights[i].SetActive(1);
+            m_aHilights[i].SetActive(TRUE);
 #ifndef _XBOX
-            m_aNumbers[i].SetEnabled(1);
-            m_aSteps[i].SetEnabled(1);
+            m_aNumbers[i].SetEnabled(TRUE);
+            m_aSteps[i].SetEnabled(TRUE);
 #endif
             m_aNumbers[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
             m_aSteps[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
@@ -61,7 +61,7 @@ void CSWGuiCustomPanel::SetState(int nState)
         }
         else
         {
-            m_aHilights[i].SetActive(0);
+            m_aHilights[i].SetActive(FALSE);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
             pParams->m_bPulsing = 0;
             pParams = &m_aSteps[i].m_cText.m_cParams;
@@ -72,8 +72,8 @@ void CSWGuiCustomPanel::SetState(int nState)
                 m_aNumbers[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
                 m_aSteps[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
 #else
-                m_aNumbers[i].SetEnabled(0);
-                m_aSteps[i].SetEnabled(0);
+                m_aNumbers[i].SetEnabled(FALSE);
+                m_aSteps[i].SetEnabled(FALSE);
 #endif
             }
             else
@@ -82,13 +82,13 @@ void CSWGuiCustomPanel::SetState(int nState)
                 m_aNumbers[i].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
                 m_aSteps[i].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
 #else
-                m_aNumbers[i].SetEnabled(0);
-                m_aSteps[i].SetEnabled(0);
+                m_aNumbers[i].SetEnabled(FALSE);
+                m_aSteps[i].SetEnabled(FALSE);
 #endif
             }
         }
     }
-    SetActiveControl(&m_aSteps[m_nState], 0);
+    SetActiveControl(&m_aSteps[m_nState], FALSE);
 }
 // PC 0x006EF120  Xbox 0x00127770
 void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
@@ -114,7 +114,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
                 (m_pCreature->GetAnimationBase()->GetModel(254))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
             }
-            m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -146,7 +146,7 @@ void CSWGuiCustomPanel::OnSelectNameButton(CSWGuiControl* pControl)
             pNew = new CSWGuiNameChargen(m_pManager, m_pCreature);
             pPanel = pNew;
             pPanel->SetParentPanel(this, 2);
-            m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -164,7 +164,7 @@ void CSWGuiCustomPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
         {
             pNew = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, FALSE, FALSE);
             pNew->m_pParentPanel = this;
-            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -182,7 +182,7 @@ void CSWGuiCustomPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
         {
             pNew = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
-            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -200,7 +200,7 @@ void CSWGuiCustomPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
         {
             pNew = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
-            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -342,7 +342,7 @@ void CSWGuiCustomPanel::OnCancelPressed(CSWGuiControl* pControl)
         pMessageBox->SetMessage(48541);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiCustomPanel::ConfirmCancel, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
     else
     {
@@ -359,24 +359,24 @@ CSWGuiCustomPanel::CSWGuiCustomPanel(CSWGuiManager* pManager,
     m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     m_pCreature = pCreature;
     StartLoadFromLayout("CUSTPNL");
-    InitControl(m_lblBackground, "LBL_BG", 1);
+    InitControl(m_lblBackground, "LBL_BG", TRUE);
 
     for (int i = 0; i < 6; i++)
     {
         sName.Format("LBL_%d", i + 1);
-        InitControl(m_aHilights[i], sName, 1);
-        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+        InitControl(m_aHilights[i], sName, TRUE);
+        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
         sName.Format("BTN_STEPNAME%d", i + 1);
-        InitControl(m_aSteps[i], sName, 1);
+        InitControl(m_aSteps[i], sName, TRUE);
         sName.Format("LBL_NUM%d", i + 1);
-        InitControl(m_aNumbers[i], sName, 1);
+        InitControl(m_aNumbers[i], sName, TRUE);
     }
 
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_btnBack;
-    InitControl(*pBack, "BTN_BACK", 1);
+    InitControl(*pBack, "BTN_BACK", TRUE);
     CSWGuiButton* pCancel = &m_btnCancel;
-    InitControl(*pCancel, "BTN_CANCEL", 1);
+    InitControl(*pCancel, "BTN_CANCEL", TRUE);
 #endif
     StopLoadFromLayout();
 

@@ -50,17 +50,17 @@ void CSWGuiMainMenu::LoadFromLayout(CSWGuiManager* pManager)  // PC 0x0067ACE0
 #ifndef _XBOX
     m_bPositioned = 1;
 #endif
-    InitControl(m_lbModules, "LB_MODULES", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btnWarp, "BTN_WARP", 1);
-    InitControl(m_view3D, "LBL_3DVIEW", 1);
-    InitControl(m_btnNewGame, "BTN_NEWGAME", 1);
-    InitControl(m_btnLoadGame, "BTN_LOADGAME", 1);
-    InitControl(m_btnMovies, "BTN_MOVIES", 1);
-    InitControl(m_btnOptions, "BTN_OPTIONS", 1);
-    InitControl(m_lblNewContent, "LBL_NEWCONTENT", 1);
-    InitControl(m_alblBackdrop[0], "LBL_GAMELOGO", 1);
-    InitControl(m_alblBackdrop[1], "LBL_MENUBG", 1);
+    InitControl(m_lbModules, "LB_MODULES", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btnWarp, "BTN_WARP", TRUE);
+    InitControl(m_view3D, "LBL_3DVIEW", TRUE);
+    InitControl(m_btnNewGame, "BTN_NEWGAME", TRUE);
+    InitControl(m_btnLoadGame, "BTN_LOADGAME", TRUE);
+    InitControl(m_btnMovies, "BTN_MOVIES", TRUE);
+    InitControl(m_btnOptions, "BTN_OPTIONS", TRUE);
+    InitControl(m_lblNewContent, "LBL_NEWCONTENT", TRUE);
+    InitControl(m_alblBackdrop[0], "LBL_GAMELOGO", TRUE);
+    InitControl(m_alblBackdrop[1], "LBL_MENUBG", TRUE);
     StopLoadFromLayout();
 }
 #endif
@@ -108,7 +108,7 @@ void CSWGuiMainMenu::OnNewGamePicked(CSWGuiControl* pControl)
                 g_pExoResMan->RemoveResourceDirectory("MODULES:");
                 CSWGuiClassSelection* pSelection =
                     new CSWGuiClassSelection(m_pManager, sModule);
-                m_pManager->AddPanel(pSelection, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                m_pManager->AddPanel(pSelection, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
                 m_bDeferredRemoval = 0;
                 m_nExitState = EXITSTATE_DELETE;
@@ -136,7 +136,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
 #endif
             {
                 CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), FALSE, TRUE);
-                GetManager()->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                GetManager()->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
                 if (pSaveLoad->m_nExitState != EXITSTATE_DELETE)
                 {
                     m_bDeferredRemoval = 0;
@@ -182,7 +182,7 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
                     pMovies = NULL;
                 }
 #endif
-                m_pManager->AddPanel(pMovies, CSWGuiManager::PANEL_MODE_MODAL, 1);
+                m_pManager->AddPanel(pMovies, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             }
         }
 #ifndef _XBOX
@@ -223,7 +223,7 @@ void CSWGuiMainMenu::OnOptionsPicked(CSWGuiControl* pControl)
                 {
                     pOptions = NULL;
                 }
-                m_pManager->AddPanel(pOptions, CSWGuiManager::PANEL_MODE_MODAL, 1);
+                m_pManager->AddPanel(pOptions, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             }
         }
 #ifndef _XBOX
@@ -242,22 +242,22 @@ void CSWGuiMainMenu::HandleInputEvent(int nEvent, int nState)
         case 46:
             if (m_nMenuState == 2)
             {
-                m_lbModules.SetVisible(0);
-                m_view3D.SetVisible(1);
-                m_btnLoadGame.SetVisible(1);
-                m_btnMovies.SetVisible(1);
-                m_btnNewGame.SetVisible(1);
-                m_btnOptions.SetVisible(1);
+                m_lbModules.SetVisible(FALSE);
+                m_view3D.SetVisible(TRUE);
+                m_btnLoadGame.SetVisible(TRUE);
+                m_btnMovies.SetVisible(TRUE);
+                m_btnNewGame.SetVisible(TRUE);
+                m_btnOptions.SetVisible(TRUE);
 #ifdef _XBOX
-                m_lblWarp.SetVisible(1);
-                m_lblY.SetVisible(1);
+                m_lblWarp.SetVisible(TRUE);
+                m_lblY.SetVisible(TRUE);
 #else
-                m_btnExit.SetVisible(1);
-                m_btnWarp.SetVisible(1);
+                m_btnExit.SetVisible(TRUE);
+                m_btnWarp.SetVisible(TRUE);
 #endif
-                m_alblBackdrop[0].SetVisible(1);
-                m_alblBackdrop[1].SetVisible(1);
-                SetActiveControl(&m_btnNewGame, 0);
+                m_alblBackdrop[0].SetVisible(TRUE);
+                m_alblBackdrop[1].SetVisible(TRUE);
+                SetActiveControl(&m_btnNewGame, FALSE);
                 m_nMenuState = 1;
             }
             break;
@@ -402,7 +402,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
         pMessageBox->SetMessage(sMessage);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiMainMenu::LaunchDashboard, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
     else
     {
@@ -576,23 +576,23 @@ void CSWGuiMainMenu::OnLoadGamePicked()
             {
                 PopulateModules();
             }
-            m_lbModules.SetVisible(1);
-            m_view3D.SetVisible(0);
-            m_btnLoadGame.SetVisible(0);
-            m_btnMovies.SetVisible(0);
-            m_btnNewGame.SetVisible(0);
-            m_btnOptions.SetVisible(0);
+            m_lbModules.SetVisible(TRUE);
+            m_view3D.SetVisible(FALSE);
+            m_btnLoadGame.SetVisible(FALSE);
+            m_btnMovies.SetVisible(FALSE);
+            m_btnNewGame.SetVisible(FALSE);
+            m_btnOptions.SetVisible(FALSE);
 #ifdef _XBOX
-            m_lblWarp.SetVisible(0);
-            m_lblY.SetVisible(0);
+            m_lblWarp.SetVisible(FALSE);
+            m_lblY.SetVisible(FALSE);
 #else
-            m_btnExit.SetVisible(0);
-            m_btnWarp.SetVisible(0);
+            m_btnExit.SetVisible(FALSE);
+            m_btnWarp.SetVisible(FALSE);
 #endif
-            m_alblBackdrop[0].SetVisible(0);
-            m_alblBackdrop[1].SetVisible(0);
-            SetActiveControl(&m_lbModules, 0);
-            m_lbModules.SetActiveControl(m_lbModules.GetControl(0), 0);
+            m_alblBackdrop[0].SetVisible(FALSE);
+            m_alblBackdrop[1].SetVisible(FALSE);
+            SetActiveControl(&m_lbModules, FALSE);
+            m_lbModules.SetActiveControl(m_lbModules.GetControl(0), FALSE);
             m_nMenuState = 2;
         }
 #ifndef _XBOX
@@ -629,26 +629,26 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
     g_pExoResMan->m_bMainMenuImageLoaded = 0;
 #ifdef _XBOX
     StartLoadFromLayout("mainmenu");
-    InitControl(m_lbModules, "LB_MODULES", 1);
-    InitControl(m_view3D, "LBL_3DVIEW", 1);
-    InitControl(m_btnNewGame, "BTN_NEWGAME", 1);
-    InitControl(m_btnLoadGame, "BTN_LOADGAME", 1);
-    InitControl(m_btnMovies, "BTN_MOVIES", 1);
-    InitControl(m_btnOptions, "BTN_OPTIONS", 1);
-    InitControl(m_lblNewContent, "LBL_NEWCONTENT", 1);
-    InitControl(m_lblWarp, "LBL_WARP", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_alblBackdrop[0], "LBL_GAMELOGO", 1);
-    InitControl(m_alblBackdrop[1], "LBL_MENUBG", 1);
+    InitControl(m_lbModules, "LB_MODULES", TRUE);
+    InitControl(m_view3D, "LBL_3DVIEW", TRUE);
+    InitControl(m_btnNewGame, "BTN_NEWGAME", TRUE);
+    InitControl(m_btnLoadGame, "BTN_LOADGAME", TRUE);
+    InitControl(m_btnMovies, "BTN_MOVIES", TRUE);
+    InitControl(m_btnOptions, "BTN_OPTIONS", TRUE);
+    InitControl(m_lblNewContent, "LBL_NEWCONTENT", TRUE);
+    InitControl(m_lblWarp, "LBL_WARP", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_alblBackdrop[0], "LBL_GAMELOGO", TRUE);
+    InitControl(m_alblBackdrop[1], "LBL_MENUBG", TRUE);
     StopLoadFromLayout();
-    m_lblY.SetVisible(0);
-    m_lblWarp.SetVisible(0);
+    m_lblY.SetVisible(FALSE);
+    m_lblWarp.SetVisible(FALSE);
 #else
     LoadFromLayout(pManager);
-    m_btnWarp.SetVisible(0);
+    m_btnWarp.SetVisible(FALSE);
 #endif
-    m_lblNewContent.SetVisible(0);
-    m_lbModules.SetVisible(0);
+    m_lblNewContent.SetVisible(FALSE);
+    m_lbModules.SetVisible(FALSE);
     m_btnNewGame.AddEvent(39, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnNewGamePicked);
     m_btnLoadGame.AddEvent(39, this,
@@ -716,7 +716,7 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
             pCamera->SetViewAngle(22.726f);
         }
     }
-    SetActiveControl(&m_btnNewGame, 0);
+    SetActiveControl(&m_btnNewGame, FALSE);
     m_nMenuState = 1;
 #ifndef _XBOX
     g_pExoResMan->RemoveFile("HD0:GAMEINPROGRESS", 0x56);
@@ -767,7 +767,7 @@ void CSWGuiMainMenu::ShowErrorMessage()
     pMessageBox->SetMessage(pMessage->m_sMessage);
     pMessageBox->SetCallback(
         this, (CSWGuiHandler)&CSWGuiMainMenu::OnErrorMessageDone, NULL);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 // Xbox 0x000A1820
 void CSWGuiMainMenu::AddErrorMessage(const CErrorMessageData& cMessage)

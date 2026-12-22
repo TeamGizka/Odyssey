@@ -34,10 +34,10 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_pbProgress, "PB_PROGRESS", 1);
-    InitControl(m_lblHint, "LBL_HINT", 1);
-    InitControl(m_lblLogo, "LBL_LOGO", 1);
-    InitControl(m_lblLoading, "LBL_LOADING", 1);
+    InitControl(m_pbProgress, "PB_PROGRESS", TRUE);
+    InitControl(m_lblHint, "LBL_HINT", TRUE);
+    InitControl(m_lblLogo, "LBL_LOGO", TRUE);
+    InitControl(m_lblLoading, "LBL_LOADING", TRUE);
     StopLoadFromLayout();
 
     m_pbProgress.SetCurValue(0);
@@ -53,7 +53,7 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
     {
         CResRef cBackground(sBackground);
         CSWGuiBorderParams& cParams = m_lblBackground.m_cBorder.m_cParams;
-        cParams.SetFillImage(cBackground, 0);
+        cParams.SetFillImage(cBackground, FALSE);
         cParams.m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
     }
 #endif

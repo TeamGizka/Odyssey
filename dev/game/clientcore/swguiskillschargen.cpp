@@ -30,138 +30,138 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     unsigned char nClass = m_pCreature->m_pStats->GetClass(
         m_pCreature->m_pStats->GetNumClasses() - 1);
     StartLoadFromLayout("SKCHRGEN");
-    InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
+    InitControl(m_lblTitle, "MAIN_TITLE_LBL", TRUE);
     if (bLevelUp)
     {
 
         m_lblTitle.m_cText.m_cParams.SetStrRef(STRREF_LEVEL_UP);
     }
-    InitControl(m_lblSubTitle, "SUB_TITLE_LBL", 1);
-    InitControl(m_lblRemainingBox, "REMAINING_BOX_LBL", 1);
-    InitControl(m_lblRemainingSelections, "REMAINING_SELECTIONS_LBL", 1);
-    InitControl(m_lblSelectionsRemaining, "SELECTIONS_REMAINING_LBL", 1);
-    InitControl(m_lblDescriptionHeader, "DESC_LBL", 1);
-    InitControl(m_lblCost, "COST_LBL", 1);
-    InitControl(m_lblCostPoints, "COST_POINTS_LBL", 1);
-    InitControl(m_lblClassSkill, "CLASSSKL_LBL", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_lblSubTitle, "SUB_TITLE_LBL", TRUE);
+    InitControl(m_lblRemainingBox, "REMAINING_BOX_LBL", TRUE);
+    InitControl(m_lblRemainingSelections, "REMAINING_SELECTIONS_LBL", TRUE);
+    InitControl(m_lblSelectionsRemaining, "SELECTIONS_REMAINING_LBL", TRUE);
+    InitControl(m_lblDescriptionHeader, "DESC_LBL", TRUE);
+    InitControl(m_lblCost, "COST_LBL", TRUE);
+    InitControl(m_lblCostPoints, "COST_POINTS_LBL", TRUE);
+    InitControl(m_lblClassSkill, "CLASSSKL_LBL", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblY, "LBL_Y", 1);
-    InitControl(m_lblAccept, "LBL_ACCEPT", 1);
-    InitControl(m_lblRecommended, "LBL_RECOMMENDED", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblY, "LBL_Y", TRUE);
+    InitControl(m_lblAccept, "LBL_ACCEPT", TRUE);
+    InitControl(m_lblRecommended, "LBL_RECOMMENDED", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
 #else
-    InitControl(m_btnAccept, "BTN_ACCEPT", 1);
-    InitControl(m_btnRecommended, "BTN_RECOMMENDED", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
+    InitControl(m_btnAccept, "BTN_ACCEPT", TRUE);
+    InitControl(m_btnRecommended, "BTN_RECOMMENDED", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[0], "COMPUTER_USE_LBL", 1);
-    InitControl(m_lblMinus[0], "COMPUTER_USE_MINUS_LBL", 1);
-    InitControl(m_btnPoints[0], "COMPUTER_USE_POINTS_BTN", 1);
-    InitControl(m_lblPlus[0], "COMPUTER_USE_PLUS_LBL", 1);
+    InitControl(m_lblSkill[0], "COMPUTER_USE_LBL", TRUE);
+    InitControl(m_lblMinus[0], "COMPUTER_USE_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[0], "COMPUTER_USE_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[0], "COMPUTER_USE_PLUS_LBL", TRUE);
     m_sDescription[0] = g_pRules->m_lstSkills[0].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[0], "COMPUTER_USE_POINTS_BTN", 1);
-    InitControl(m_lblSkill[0], "COMPUTER_USE_LBL", 1);
+    InitControl(m_btnPoints[0], "COMPUTER_USE_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[0], "COMPUTER_USE_LBL", TRUE);
     m_sDescription[0] = g_pRules->m_lstSkills[0].GetDescriptionText();
-    InitControl(m_btnMinus[0], "COM_MINUS_BTN", 1);
-    InitControl(m_btnPlus[0], "COM_PLUS_BTN", 1);
+    InitControl(m_btnMinus[0], "COM_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[0], "COM_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[1], "DEMOLITIONS_LBL", 1);
-    InitControl(m_lblMinus[1], "DEMOLITIONS_MINUS_LBL", 1);
-    InitControl(m_btnPoints[1], "DEMOLITIONS_POINTS_BTN", 1);
-    InitControl(m_lblPlus[1], "DEMOLITIONS_PLUS_LBL", 1);
+    InitControl(m_lblSkill[1], "DEMOLITIONS_LBL", TRUE);
+    InitControl(m_lblMinus[1], "DEMOLITIONS_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[1], "DEMOLITIONS_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[1], "DEMOLITIONS_PLUS_LBL", TRUE);
     m_sDescription[1] = g_pRules->m_lstSkills[1].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[1], "DEMOLITIONS_POINTS_BTN", 1);
-    InitControl(m_lblSkill[1], "DEMOLITIONS_LBL", 1);
+    InitControl(m_btnPoints[1], "DEMOLITIONS_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[1], "DEMOLITIONS_LBL", TRUE);
     m_sDescription[1] = g_pRules->m_lstSkills[1].GetDescriptionText();
-    InitControl(m_btnMinus[1], "DEM_MINUS_BTN", 1);
-    InitControl(m_btnPlus[1], "DEM_PLUS_BTN", 1);
+    InitControl(m_btnMinus[1], "DEM_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[1], "DEM_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[2], "STEALTH_LBL", 1);
-    InitControl(m_lblMinus[2], "STEALTH_MINUS_LBL", 1);
-    InitControl(m_btnPoints[2], "STEALTH_POINTS_BTN", 1);
-    InitControl(m_lblPlus[2], "STEALTH_PLUS_LBL", 1);
+    InitControl(m_lblSkill[2], "STEALTH_LBL", TRUE);
+    InitControl(m_lblMinus[2], "STEALTH_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[2], "STEALTH_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[2], "STEALTH_PLUS_LBL", TRUE);
     m_sDescription[2] = g_pRules->m_lstSkills[2].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[2], "STEALTH_POINTS_BTN", 1);
-    InitControl(m_lblSkill[2], "STEALTH_LBL", 1);
+    InitControl(m_btnPoints[2], "STEALTH_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[2], "STEALTH_LBL", TRUE);
     m_sDescription[2] = g_pRules->m_lstSkills[2].GetDescriptionText();
-    InitControl(m_btnMinus[2], "STE_MINUS_BTN", 1);
-    InitControl(m_btnPlus[2], "STE_PLUS_BTN", 1);
+    InitControl(m_btnMinus[2], "STE_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[2], "STE_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[4], "PERSUADE_LBL", 1);
-    InitControl(m_lblMinus[4], "PERSUADE_MINUS_LBL", 1);
-    InitControl(m_btnPoints[4], "PERSUADE_POINTS_BTN", 1);
-    InitControl(m_lblPlus[4], "PERSUADE_PLUS_LBL", 1);
+    InitControl(m_lblSkill[4], "PERSUADE_LBL", TRUE);
+    InitControl(m_lblMinus[4], "PERSUADE_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[4], "PERSUADE_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[4], "PERSUADE_PLUS_LBL", TRUE);
     m_sDescription[4] = g_pRules->m_lstSkills[4].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[4], "PERSUADE_POINTS_BTN", 1);
-    InitControl(m_lblSkill[4], "PERSUADE_LBL", 1);
+    InitControl(m_btnPoints[4], "PERSUADE_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[4], "PERSUADE_LBL", TRUE);
     m_sDescription[4] = g_pRules->m_lstSkills[4].GetDescriptionText();
-    InitControl(m_btnMinus[4], "PER_MINUS_BTN", 1);
-    InitControl(m_btnPlus[4], "PER_PLUS_BTN", 1);
+    InitControl(m_btnMinus[4], "PER_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[4], "PER_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[5], "REPAIR_LBL", 1);
-    InitControl(m_lblMinus[5], "REPAIR_MINUS_LBL", 1);
-    InitControl(m_btnPoints[5], "REPAIR_POINTS_BTN", 1);
-    InitControl(m_lblPlus[5], "REPAIR_PLUS_LBL", 1);
+    InitControl(m_lblSkill[5], "REPAIR_LBL", TRUE);
+    InitControl(m_lblMinus[5], "REPAIR_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[5], "REPAIR_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[5], "REPAIR_PLUS_LBL", TRUE);
     m_sDescription[5] = g_pRules->m_lstSkills[5].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[5], "REPAIR_POINTS_BTN", 1);
-    InitControl(m_lblSkill[5], "REPAIR_LBL", 1);
+    InitControl(m_btnPoints[5], "REPAIR_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[5], "REPAIR_LBL", TRUE);
     m_sDescription[5] = g_pRules->m_lstSkills[5].GetDescriptionText();
-    InitControl(m_btnMinus[5], "REP_MINUS_BTN", 1);
-    InitControl(m_btnPlus[5], "REP_PLUS_BTN", 1);
+    InitControl(m_btnMinus[5], "REP_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[5], "REP_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[6], "SECURITY_LBL", 1);
-    InitControl(m_lblMinus[6], "SECURITY_MINUS_LBL", 1);
-    InitControl(m_btnPoints[6], "SECURITY_POINTS_BTN", 1);
-    InitControl(m_lblPlus[6], "SECURITY_PLUS_LBL", 1);
+    InitControl(m_lblSkill[6], "SECURITY_LBL", TRUE);
+    InitControl(m_lblMinus[6], "SECURITY_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[6], "SECURITY_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[6], "SECURITY_PLUS_LBL", TRUE);
     m_sDescription[6] = g_pRules->m_lstSkills[6].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[6], "SECURITY_POINTS_BTN", 1);
-    InitControl(m_lblSkill[6], "SECURITY_LBL", 1);
+    InitControl(m_btnPoints[6], "SECURITY_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[6], "SECURITY_LBL", TRUE);
     m_sDescription[6] = g_pRules->m_lstSkills[6].GetDescriptionText();
-    InitControl(m_btnMinus[6], "SEC_MINUS_BTN", 1);
-    InitControl(m_btnPlus[6], "SEC_PLUS_BTN", 1);
+    InitControl(m_btnMinus[6], "SEC_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[6], "SEC_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[3], "AWARENESS_LBL", 1);
-    InitControl(m_lblMinus[3], "AWARENESS_MINUS_LBL", 1);
-    InitControl(m_btnPoints[3], "AWARENESS_POINTS_BTN", 1);
-    InitControl(m_lblPlus[3], "AWARENESS_PLUS_LBL", 1);
+    InitControl(m_lblSkill[3], "AWARENESS_LBL", TRUE);
+    InitControl(m_lblMinus[3], "AWARENESS_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[3], "AWARENESS_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[3], "AWARENESS_PLUS_LBL", TRUE);
     m_sDescription[3] = g_pRules->m_lstSkills[3].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[3], "AWARENESS_POINTS_BTN", 1);
-    InitControl(m_lblSkill[3], "AWARENESS_LBL", 1);
+    InitControl(m_btnPoints[3], "AWARENESS_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[3], "AWARENESS_LBL", TRUE);
     m_sDescription[3] = g_pRules->m_lstSkills[3].GetDescriptionText();
-    InitControl(m_btnMinus[3], "AWA_MINUS_BTN", 1);
-    InitControl(m_btnPlus[3], "AWA_PLUS_BTN", 1);
+    InitControl(m_btnMinus[3], "AWA_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[3], "AWA_PLUS_BTN", TRUE);
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSkill[7], "TREAT_INJURY_LBL", 1);
-    InitControl(m_lblMinus[7], "TREAT_INJURY_MINUS_LBL", 1);
-    InitControl(m_btnPoints[7], "TREAT_INJURY_POINTS_BTN", 1);
-    InitControl(m_lblPlus[7], "TREAT_INJURY_PLUS_LBL", 1);
+    InitControl(m_lblSkill[7], "TREAT_INJURY_LBL", TRUE);
+    InitControl(m_lblMinus[7], "TREAT_INJURY_MINUS_LBL", TRUE);
+    InitControl(m_btnPoints[7], "TREAT_INJURY_POINTS_BTN", TRUE);
+    InitControl(m_lblPlus[7], "TREAT_INJURY_PLUS_LBL", TRUE);
     m_sDescription[7] = g_pRules->m_lstSkills[7].GetDescriptionText();
 #else
-    InitControl(m_btnPoints[7], "TREAT_INJURY_POINTS_BTN", 1);
-    InitControl(m_lblSkill[7], "TREAT_INJURY_LBL", 1);
+    InitControl(m_btnPoints[7], "TREAT_INJURY_POINTS_BTN", TRUE);
+    InitControl(m_lblSkill[7], "TREAT_INJURY_LBL", TRUE);
     m_sDescription[7] = g_pRules->m_lstSkills[7].GetDescriptionText();
-    InitControl(m_btnMinus[7], "TRE_MINUS_BTN", 1);
-    InitControl(m_btnPlus[7], "TRE_PLUS_BTN", 1);
+    InitControl(m_btnMinus[7], "TRE_MINUS_BTN", TRUE);
+    InitControl(m_btnPlus[7], "TRE_PLUS_BTN", TRUE);
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
@@ -191,7 +191,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
             m_btnPoints[i].m_cText.m_cParams.SetText(sRank);
         }
 #ifdef _XBOX
-        m_lblMinus[i].SetVisible(0);
+        m_lblMinus[i].SetVisible(FALSE);
         m_lblMinus[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
 #endif
         int nMaxRank = m_pCreature->GetStats()->GetLevel() + CSWCLevelUpStats::SKILL_RANK_LEVEL_BONUS;
@@ -202,7 +202,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
 #ifdef _XBOX
         if (m_pCreature->GetStats()->GetSkillRank(i) == nMaxRank)
         {
-            m_lblPlus[i].SetVisible(0);
+            m_lblPlus[i].SetVisible(FALSE);
         }
         m_lblPlus[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
 #else
@@ -215,8 +215,8 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
             m_btnMinus[i].SetVisible(m_pCreature->GetStats()->GetSkillRank(i) != 0);
         }
         m_btnPlus[i].SetVisible(m_pCreature->GetStats()->GetSkillRank(i) != nMaxRank);
-        m_btnMinus[i].SetFocusable(0);
-        m_btnPlus[i].SetFocusable(0);
+        m_btnMinus[i].SetFocusable(FALSE);
+        m_btnPlus[i].SetFocusable(FALSE);
         m_btnMinus[i].AddEvent(GUIEVENT_ACTIVATE, this,
             (CSWGuiHandler)&CSWGuiSkillsCharGen::OnMinusButtonPushed);
         m_btnPlus[i].AddEvent(GUIEVENT_ACTIVATE, this,
@@ -231,28 +231,28 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
                 m_lblSkill[i].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
                 m_btnPoints[i].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
 #ifdef _XBOX
-                m_lblPlus[i].SetVisible(0);
+                m_lblPlus[i].SetVisible(FALSE);
 #else
-                m_btnPlus[i].SetVisible(0);
+                m_btnPlus[i].SetVisible(FALSE);
 #endif
             }
         }
     }
 #ifndef _XBOX
-    m_btnAccept.SetFocusable(0);
+    m_btnAccept.SetFocusable(FALSE);
     m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this,
         (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
-    m_btnRecommended.SetFocusable(0);
+    m_btnRecommended.SetFocusable(FALSE);
     m_btnRecommended.AddEvent(GUIEVENT_ACTIVATE, this,
         (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     m_pCreature->GetStats()->AddSkillPointsPerLevel();
     m_nStartPoints = m_nPointsRemaining = m_pCreature->GetStats()->GetSkillPoints();
     m_lblRemainingSelections.m_cText.m_cParams.SetText(m_nPointsRemaining);
-    SetActiveControl(&m_btnPoints[m_nSelected], 0);
+    SetActiveControl(&m_btnPoints[m_nSelected], FALSE);
 }
 // PC 0x006F47E0  Xbox 0x0012CBB0
 CSWGuiSkillsCharGen::~CSWGuiSkillsCharGen()
@@ -288,7 +288,7 @@ void CSWGuiSkillsCharGen::HandleCancelButton()
             m_pCreature->m_pStats->m_nSkillPoints = 0;
         }
         m_pManager->PopModalPanel();
-        m_pParentPanel->SetVisible(1);
+        m_pParentPanel->SetVisible(TRUE);
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         if (m_bLevelUp != 0)
@@ -339,20 +339,20 @@ void CSWGuiSkillsCharGen::OnMinusButton()
 #else
     CSWGuiControl* pPlusButton = &m_btnPlus[m_nSelected];
 #endif
-    pPlusButton->SetVisible(1);
+    pPlusButton->SetVisible(TRUE);
     pStats = m_pCreature->m_pStats;
     if (pStats->GetSkillRank((unsigned short)m_nSelected) ==
         m_aStartRank[m_nSelected])
     {
 #ifdef _XBOX
         CSWGuiControl* pMinusButton = &m_lblMinus[m_nSelected];
-        pMinusButton->SetVisible(0);
+        pMinusButton->SetVisible(FALSE);
     }
     HilightArrow(&m_lblMinus[m_nSelected]);
 #else
         CSWGuiControl* pMinusButton = &m_btnMinus[m_nSelected];
-        pMinusButton->SetVisible(0);
-        m_btnMinus[m_nSelected].SetActive(0);
+        pMinusButton->SetVisible(FALSE);
+        m_btnMinus[m_nSelected].SetActive(FALSE);
     }
 #endif
 }
@@ -382,7 +382,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(nWarning);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
 
@@ -434,7 +434,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(sMessage);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
 
@@ -447,20 +447,20 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     m_lblRemainingSelections.m_cText.m_cParams.SetText(sRemaining);
     OnEnterPointsButton(&m_btnPoints[m_nSelected]);
 #ifdef _XBOX
-    m_lblMinus[m_nSelected].SetVisible(1);
+    m_lblMinus[m_nSelected].SetVisible(TRUE);
     if (m_pCreature->GetStats()->GetSkillRank((unsigned short)m_nSelected) ==
         nMaxRank)
     {
-        m_lblPlus[m_nSelected].SetVisible(0);
+        m_lblPlus[m_nSelected].SetVisible(FALSE);
     }
     HilightArrow(&m_lblPlus[m_nSelected]);
 #else
-    m_btnMinus[m_nSelected].SetVisible(1);
+    m_btnMinus[m_nSelected].SetVisible(TRUE);
     if (m_pCreature->GetStats()->GetSkillRank((unsigned short)m_nSelected) ==
         nMaxRank)
     {
-        m_btnPlus[m_nSelected].SetVisible(0);
-        m_btnPlus[m_nSelected].SetActive(0);
+        m_btnPlus[m_nSelected].SetVisible(FALSE);
+        m_btnPlus[m_nSelected].SetActive(FALSE);
     }
 #endif
 }
@@ -475,7 +475,7 @@ void CSWGuiSkillsCharGen::OnAcceptButton()
         pMessageBox->SetMessage(41815);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSkillsCharGen::ConfirmAccept, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
     CompletePanel();
@@ -681,9 +681,9 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
                 m_btnPoints[i].m_cText.m_cParams.SetColor(
                     CGuiInGame::DISABLED_TEXT);
 #ifdef _XBOX
-                m_lblPlus[i].SetVisible(0);
+                m_lblPlus[i].SetVisible(FALSE);
 #else
-                m_btnPlus[i].SetVisible(0);
+                m_btnPlus[i].SetVisible(FALSE);
 #endif
             }
         }
@@ -719,7 +719,7 @@ void CSWGuiSkillsCharGen::SetDescription(const CExoString& sDescription)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
+    m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(m_lbDescription.IsOversized());
 #endif
@@ -744,7 +744,7 @@ BOOL CSWGuiSkillsCharGen::IsClassSkill(unsigned short nSkill)
 void CSWGuiSkillsCharGen::CompletePanel()
 {
     m_pManager->PopModalPanel();
-    m_pParentPanel->SetVisible(1);
+    m_pParentPanel->SetVisible(TRUE);
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
     if (m_bLevelUp != 0)

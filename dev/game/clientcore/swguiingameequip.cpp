@@ -71,9 +71,9 @@ void CSWGuiInGameEquip::OnSwitchRight(CSWGuiControl* pControl)
         if (nFirst != CHARACTER_UNSET)
         {
             m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                m_btnChange1.m_cBorder.m_cParams.m_cFillImage, 0);
+                m_btnChange1.m_cBorder.m_cParams.m_cFillImage, FALSE);
             m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                m_btnChange1.m_cHilite.m_cParams.m_cFillImage, 0);
+                m_btnChange1.m_cHilite.m_cParams.m_cFillImage, FALSE);
             m_btnChange2.m_nIndex = m_btnChange1.m_nIndex;
             int nNPC = nFirst - 1;
             while (nNPC >= 0 && !bFound)
@@ -95,12 +95,12 @@ void CSWGuiInGameEquip::OnSwitchRight(CSWGuiControl* pControl)
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange1.m_nIndex = nNPC;
                             bFound = TRUE;
@@ -136,12 +136,12 @@ void CSWGuiInGameEquip::OnSwitchRight(CSWGuiControl* pControl)
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     m_btnChange1.m_nIndex = nHigh;
                                     bFound = TRUE;
@@ -155,12 +155,12 @@ void CSWGuiInGameEquip::OnSwitchRight(CSWGuiControl* pControl)
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(1);
                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(1);
                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     m_btnChange1.m_nIndex = CHARACTER_PLAYER;
                 }
@@ -178,9 +178,9 @@ void CSWGuiInGameEquip::OnSwitchLeft(CSWGuiControl* pControl)
         if (nSecond != CHARACTER_UNSET)
         {
             m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                m_btnChange2.m_cBorder.m_cParams.m_cFillImage, 0);
+                m_btnChange2.m_cBorder.m_cParams.m_cFillImage, FALSE);
             m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                m_btnChange2.m_cHilite.m_cParams.m_cFillImage, 0);
+                m_btnChange2.m_cHilite.m_cParams.m_cFillImage, FALSE);
             m_btnChange1.m_nIndex = m_btnChange2.m_nIndex;
             int nNPC = nSecond + 1;
             while (nNPC < CSWPartyTable::MAX_NPCS && !bFound)
@@ -202,12 +202,12 @@ void CSWGuiInGameEquip::OnSwitchLeft(CSWGuiControl* pControl)
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange2.m_nIndex = nNPC;
                             bFound = TRUE;
@@ -223,12 +223,12 @@ void CSWGuiInGameEquip::OnSwitchLeft(CSWGuiControl* pControl)
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(1);
                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(1);
                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     m_btnChange2.m_nIndex = CHARACTER_PLAYER;
                 }
@@ -256,12 +256,12 @@ void CSWGuiInGameEquip::OnSwitchLeft(CSWGuiControl* pControl)
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait = &pCreature->GetPortrait(1);
                                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                            *pPortrait, 0);
+                                            *pPortrait, FALSE);
                                     }
                                     m_btnChange2.m_nIndex = nLow;
                                     bFound = TRUE;
@@ -447,21 +447,21 @@ void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
             {
                 if (nCount >= 100)
                 {
-                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_7", 0);
-                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_7", 0);
+                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_7", FALSE);
+                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_7", FALSE);
                     sCount.Format("%d", nCount);
                 }
                 else
                 {
-                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_6", 0);
-                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_6", 0);
+                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_6", FALSE);
+                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_6", FALSE);
                     sCount.Format("%d", nCount);
                 }
             }
             else
             {
-                m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-                m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+                m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+                m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
             }
             m_cCountText.m_cParams = CSWGuiTextParams(
                 sCount, "fnt_d16x16", CGuiInGame::COLOR_BLUE,
@@ -470,8 +470,8 @@ void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
         }
         else
         {
-            m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-            m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+            m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+            m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
             m_cText.m_cParams.SetText(g_pAppManager->GetClientExoApp()->GetGUIString(
                 CClientExoApp::GUI_STRREF_NONE));
             m_cCountText.m_cParams = CSWGuiTextParams(
@@ -482,8 +482,8 @@ void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
     }
     else
     {
-        m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-        m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+        m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+        m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
         m_cText.m_cParams.SetText(g_pAppManager->GetClientExoApp()->GetGUIString(
             CClientExoApp::GUI_STRREF_NONE));
         m_cCountText.m_cParams = CSWGuiTextParams(
@@ -493,47 +493,47 @@ void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
     }
     CSWGuiBorderParams* pParams = &m_cCountBorder.m_cParams;
     pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
-    pParams->SetFillImage(cIcon, 0);
+    pParams->SetFillImage(cIcon, FALSE);
 }
 // PC 0x006B6DC0  Xbox 0x000EBC80
 CSWGuiContainer::CSWGuiContainer(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("container");
-    InitControl(m_lblMessage, "LBL_MESSAGE", 1);
-    InitControl(m_lblButton, "LBL_BUTTON", 1);
-    InitControl(m_lblOk, "LBL_OK", 1);
-    InitControl(m_lbItems, "LB_ITEMS", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblX, "LBL_X", 1);
+    InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
+    InitControl(m_lblButton, "LBL_BUTTON", TRUE);
+    InitControl(m_lblOk, "LBL_OK", TRUE);
+    InitControl(m_lbItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblGiveitems, "LBL_GIVEITEMS", 1);
-    InitControl(m_lblCancel, "LBL_CANCEL", 1);
+    InitControl(m_lblGiveitems, "LBL_GIVEITEMS", TRUE);
+    InitControl(m_lblCancel, "LBL_CANCEL", TRUE);
     StopLoadFromLayout();
 
     m_nGiveModeFlags |= GIVE_MODE_ACTIVE;
-    m_lbItems.SetScrollOnly(1);
+    m_lbItems.SetScrollOnly(TRUE);
     m_lbItems.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 #else
-    InitControl(m_lblCancel, "LBL_CANCEL", 1);
-    InitControl(m_btnOk, "BTN_OK", 1);
-    InitControl(m_btnGiveitems, "BTN_GIVEITEMS", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
+    InitControl(m_lblCancel, "LBL_CANCEL", TRUE);
+    InitControl(m_btnOk, "BTN_OK", TRUE);
+    InitControl(m_btnGiveitems, "BTN_GIVEITEMS", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
     StopLoadFromLayout();
 
     m_nGiveModeFlags = (m_nGiveModeFlags & ~(GIVE_MODE_SETUP | GIVE_MODE_CLEAR)) |
                        GIVE_MODE_ACTIVE;
-    m_lbItems.SetScrollOnly(1);
-    m_lbItems.SetEnabled(0);
+    m_lbItems.SetScrollOnly(TRUE);
+    m_lbItems.SetEnabled(FALSE);
     m_lbItems.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
 
-    m_btnOk.SetFocusable(0);
+    m_btnOk.SetFocusable(FALSE);
     m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this,
                     (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
-    m_btnGiveitems.SetFocusable(0);
+    m_btnGiveitems.SetFocusable(FALSE);
     m_btnGiveitems.AddEvent(GUIEVENT_ACTIVATE, this,
                            (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
-    m_btnCancel.SetFocusable(0);
+    m_btnCancel.SetFocusable(FALSE);
     m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
@@ -705,7 +705,7 @@ void CSWGuiStoreItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams = &CSWGuiButton::m_cHilite.m_cParams;
     *pParams = cHilite.m_cParams;
     pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
-    pParams->SetPulsingAlpha(1, 1, 0);
+    pParams->SetPulsingAlpha(TRUE, 1, 0);
     pParams = &m_cIconBorder.m_cParams;
     {
 #ifndef _XBOX
@@ -723,7 +723,7 @@ void CSWGuiStoreItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
         *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
 #endif
         pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
-        pParams->SetPulsingAlpha(1, 0, 1);
+        pParams->SetPulsingAlpha(TRUE, 0, 1);
     }
     {
         CSWGuiExtent cExtent;
@@ -774,18 +774,18 @@ void CSWGuiContainer::SetContainer(OBJECT_ID oidContainer, int nType)
         g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_GET_ITEMS));
     m_lblGiveitems.m_cText.m_cParams.SetText(sGive);
     m_nGiveModeFlags |= GIVE_MODE_ACTIVE;
-    m_lbItems.SetScrollOnly(1);
+    m_lbItems.SetScrollOnly(TRUE);
 #else
     m_lblMessage.m_cText.m_cParams.SetStrRef(nStrRef);
     m_lblOk.m_cText.m_cParams.SetStrRef(STRREF_GET_ITEMS);
     m_btnOk.m_cText.m_cParams.SetStrRef(STRREF_GET_ITEMS);
     m_btnGiveitems.m_cText.m_cParams.SetText(sGive);
     m_nGiveModeFlags |= GIVE_MODE_ACTIVE;
-    m_lbItems.SetScrollOnly(1);
-    m_lbItems.SetEnabled(0);
+    m_lbItems.SetScrollOnly(TRUE);
+    m_lbItems.SetEnabled(FALSE);
 #endif
-    SetActiveControl(NULL, 0);
-    SetActiveControl(&m_lbItems, 0);
+    SetActiveControl(NULL, FALSE);
+    SetActiveControl(&m_lbItems, FALSE);
 }
 
 #ifdef _XBOX
@@ -835,18 +835,18 @@ void CSWGuiContainer::SetupGiveMode(BOOL bRestoreSelection)  // PC 0x006B8410
         g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_XBOX_GIVE_ITEM_LABEL));
     m_lblGiveitems.m_cText.m_cParams.SetText(sGive);
     m_nGiveModeFlags &= ~GIVE_MODE_ACTIVE;
-    m_lbItems.SetScrollOnly(0);
+    m_lbItems.SetScrollOnly(FALSE);
     m_lbItems.AddControls(*(CExoArrayList<CSWGuiControl*>*)&lItems, 1, 0, 0);
-    SetActiveControl(NULL, 0);
-    SetActiveControl(&m_lbItems, 0);
+    SetActiveControl(NULL, FALSE);
+    SetActiveControl(&m_lbItems, FALSE);
 #else
     m_lblMessage.m_cText.m_cParams.SetStrRef(STRREF_ITEMS_TO_GIVE);
     m_lblOk.m_cText.m_cParams.SetStrRef(STRREF_GIVE_ITEM);
     m_btnOk.m_cText.m_cParams.SetStrRef(STRREF_GIVE_ITEM);
     m_btnGiveitems.m_cText.m_cParams.SetText(sGive);
     m_nGiveModeFlags &= ~GIVE_MODE_ACTIVE;
-    m_lbItems.SetScrollOnly(0);
-    m_lbItems.SetEnabled(1);
+    m_lbItems.SetScrollOnly(FALSE);
+    m_lbItems.SetEnabled(TRUE);
 
     int nSelected = 0;
     if (bRestoreSelection && lItems.num > 0)
@@ -854,11 +854,11 @@ void CSWGuiContainer::SetupGiveMode(BOOL bRestoreSelection)  // PC 0x006B8410
         nSelected = min(m_lbItems.m_nSelectedItem, lItems.num - 1);
     }
     m_lbItems.AddControls(*(CExoArrayList<CSWGuiControl*>*)&lItems, 1, 0, 0);
-    SetActiveControl(NULL, 0);
-    SetActiveControl(&m_lbItems, 0);
+    SetActiveControl(NULL, FALSE);
+    SetActiveControl(&m_lbItems, FALSE);
     if (lItems.num > 0)
     {
-        m_lbItems.SetSelectedControl(nSelected, 0);
+        m_lbItems.SetSelectedControl(nSelected, FALSE);
     }
 #endif
 }
@@ -899,42 +899,42 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x006BA980 
     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
     {
         InitControl(m_aSlotButtons[nSlot],
-                    sButtonPrefix + SLOT_INFO[nSlot].sButton, 1);
+                    sButtonPrefix + SLOT_INFO[nSlot].sButton, TRUE);
         InitControl(m_aSlotLabels[nSlot],
-                    sLabelPrefix + SLOT_INFO[nSlot].sButton, 1);
+                    sLabelPrefix + SLOT_INFO[nSlot].sButton, TRUE);
         m_aSlotButtons[nSlot].AddEvent(GUIEVENT_ACTIVATE, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnSelectSlot);
         m_aSlotButtons[nSlot].AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnEnterSlot);
         m_aSlotButtons[nSlot].m_nIndex = nSlot;
-        m_aSlotButtons[nSlot].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+        m_aSlotButtons[nSlot].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
         m_aoidEquippedItems[nSlot] = OBJECT_INVALID;
     }
-    InitControl(m_lblAtkl, "LBL_ATKL", 1);
-    InitControl(m_lblTohitl, "LBL_TOHITL", 1);
-    InitControl(m_lblAtkr, "LBL_ATKR", 1);
-    InitControl(m_lblTohitr, "LBL_TOHITR", 1);
-    InitControl(m_lblDef, "LBL_DEF", 1);
-    InitControl(m_lblVitality, "LBL_VITALITY", 1);
-    InitControl(m_lbItems, "LB_ITEMS", 1);
-    InitControl(m_lbDesc, "LB_DESC", 1);
-    InitControl(m_lblPortrait, "LBL_PORTRAIT", 1);
-    InitControl(m_lblAttackInfo, "LBL_ATTACK_INFO", 1);
-    InitControl(m_lblDefInfo, "LBL_DEF_INFO", 1);
-    InitControl(m_lblTxtbar, "LBL_TXTBAR", 1);
-    InitControl(m_lblPortBord, "LBL_PORT_BORD", 1);
-    InitControl(m_lblTohit, "LBL_TOHIT", 1);
-    InitControl(m_lblDamage, "LBL_DAMAGE", 1);
-    InitControl(m_lblSlotname, "LBL_SLOTNAME", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblSelecttitle, "LBL_SELECTTITLE", 1);
-    InitControl(m_btnEquip, "BTN_EQUIP", 1);
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnChange1, "BTN_CHANGE1", 1);
-    InitControl(m_btnChange2, "BTN_CHANGE2", 1);
-    InitControl(m_btnCharleft, "BTN_CHARLEFT", 1);
-    InitControl(m_btnCharright, "BTN_CHARRIGHT", 1);
-    InitControl(m_lblCantequip, "LBL_CANTEQUIP", 1);
+    InitControl(m_lblAtkl, "LBL_ATKL", TRUE);
+    InitControl(m_lblTohitl, "LBL_TOHITL", TRUE);
+    InitControl(m_lblAtkr, "LBL_ATKR", TRUE);
+    InitControl(m_lblTohitr, "LBL_TOHITR", TRUE);
+    InitControl(m_lblDef, "LBL_DEF", TRUE);
+    InitControl(m_lblVitality, "LBL_VITALITY", TRUE);
+    InitControl(m_lbItems, "LB_ITEMS", TRUE);
+    InitControl(m_lbDesc, "LB_DESC", TRUE);
+    InitControl(m_lblPortrait, "LBL_PORTRAIT", TRUE);
+    InitControl(m_lblAttackInfo, "LBL_ATTACK_INFO", TRUE);
+    InitControl(m_lblDefInfo, "LBL_DEF_INFO", TRUE);
+    InitControl(m_lblTxtbar, "LBL_TXTBAR", TRUE);
+    InitControl(m_lblPortBord, "LBL_PORT_BORD", TRUE);
+    InitControl(m_lblTohit, "LBL_TOHIT", TRUE);
+    InitControl(m_lblDamage, "LBL_DAMAGE", TRUE);
+    InitControl(m_lblSlotname, "LBL_SLOTNAME", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblSelecttitle, "LBL_SELECTTITLE", TRUE);
+    InitControl(m_btnEquip, "BTN_EQUIP", TRUE);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnChange1, "BTN_CHANGE1", TRUE);
+    InitControl(m_btnChange2, "BTN_CHANGE2", TRUE);
+    InitControl(m_btnCharleft, "BTN_CHARLEFT", TRUE);
+    InitControl(m_btnCharright, "BTN_CHARRIGHT", TRUE);
+    InitControl(m_lblCantequip, "LBL_CANTEQUIP", TRUE);
     StopLoadFromLayout();
     m_lblAtkl.m_cText.m_cParams.SetText("");
     m_lblAtkr.m_cText.m_cParams.SetText("");
@@ -944,36 +944,36 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x006BA980 
     m_cDescriptionText.Initialize(m_lbDesc.m_pProtoItem->m_cExtent,
                                   (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
     ShowDescription(FALSE);
-    m_btnEquip.SetFocusable(0);
+    m_btnEquip.SetFocusable(FALSE);
     m_btnEquip.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiInGameEquip::OnOKPressed);
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnChange1.SetFocusable(0);
+    m_btnChange1.SetFocusable(FALSE);
     m_btnChange1.AddEvent(GUIEVENT_ACTIVATE, this,
                         (CSWGuiHandler)&CSWGuiInGameEquip::OnChangeCharacter);
-    m_btnChange2.SetFocusable(0);
+    m_btnChange2.SetFocusable(FALSE);
     m_btnChange2.AddEvent(GUIEVENT_ACTIVATE, this,
                         (CSWGuiHandler)&CSWGuiInGameEquip::OnChangeCharacter);
-    m_btnEquip.SetShown(0);
+    m_btnEquip.SetShown(FALSE);
     m_btnChange1.SetToolTip(CSWGuiInGameCharacter::STRREF_CHANGE_CHARACTER,
                           GUIEVENT_NEXT_CHARACTER);
 #ifndef _XBOX
     m_btnChange2.m_nToolTipStrRef = CSWGuiInGameCharacter::STRREF_CHANGE_CHARACTER;
 #endif
-    m_btnCharleft.SetFocusable(0);
+    m_btnCharleft.SetFocusable(FALSE);
     m_btnCharleft.AddEvent(GUIEVENT_ACTIVATE, this,
                           (CSWGuiHandler)&CSWGuiInGameEquip::OnSwitchRight);
-    m_btnCharright.SetFocusable(0);
+    m_btnCharright.SetFocusable(FALSE);
     m_btnCharright.AddEvent(GUIEVENT_ACTIVATE, this,
                            (CSWGuiHandler)&CSWGuiInGameEquip::OnSwitchLeft);
     m_btnCharright.m_cBorder.m_cParams.m_fRotation = 180.0f;
     m_btnCharright.m_cHilite.m_cParams.m_fRotation = 180.0f;
-    m_lbItems.SetEnabled(0);
-    m_lblCantequip.SetShown(0);
+    m_lbItems.SetEnabled(FALSE);
+    m_lblCantequip.SetShown(FALSE);
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], 0);
+    pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], FALSE);
     m_nPendingSlot = 0;
     m_oidPendingItem = OBJECT_INVALID;
     m_oidDescribed = 0;
@@ -1056,20 +1056,20 @@ void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate)  // PC 0x006
             {
                 if (nCount >= 100)
                 {
-                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_7", 0);
-                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_7", 0);
+                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_7", FALSE);
+                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_7", FALSE);
                 }
                 else
                 {
-                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_6", 0);
-                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_6", 0);
+                    m_cIconBorder.m_cParams.SetFillImage("lbl_hex_6", FALSE);
+                    m_cIconHilite.m_cParams.SetFillImage("lbl_hex_6", FALSE);
                 }
                 sCount.Format("%d", nCount);
             }
             else
             {
-                m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", 0);
-                m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", 0);
+                m_cIconBorder.m_cParams.SetFillImage("lbl_hex_3", FALSE);
+                m_cIconHilite.m_cParams.SetFillImage("lbl_hex_3", FALSE);
             }
             m_cCountText.m_cParams = CSWGuiTextParams(
                 sCount, "fnt_d16x16", CGuiInGame::COLOR_BLUE,
@@ -1092,7 +1092,7 @@ void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate)  // PC 0x006
     }
     CSWGuiBorderParams* pParams = &m_cCountBorder.m_cParams;
     pParams->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_BACKGROUND;
-    pParams->SetFillImage(cIcon, 0);
+    pParams->SetFillImage(cIcon, FALSE);
 }
 #ifndef _XBOX
 void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)  // PC 0x006B7590  Xbox 0x000EB920
@@ -1105,13 +1105,13 @@ void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)  // PC 0x006B7590 
             for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
             {
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(
-                    GetIcon(nSlot), 0);
+                    GetIcon(nSlot), FALSE);
             }
         }
         else
         {
             CResRef cPortrait("");
-            m_lblPortrait.m_cBorder.m_cParams.SetFillImage(cPortrait, 0);
+            m_lblPortrait.m_cBorder.m_cParams.SetFillImage(cPortrait, FALSE);
         }
     }
 
@@ -1119,7 +1119,7 @@ void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)  // PC 0x006B7590 
     {
         CResRef* pPortrait = &m_pCreature->GetPortrait(1);
         m_lblPortrait.m_cBorder.m_cParams.SetFillImage(
-            *pPortrait, 0);
+            *pPortrait, FALSE);
     }
 }
 #endif
@@ -1153,7 +1153,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)  // PC 0x
 
     CSWGuiControl* pControl = &m_cDescriptionText;
     m_lbDesc.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDesc.SetSelectedControl(&m_cDescriptionText, 0);
+    m_lbDesc.SetSelectedControl(&m_cDescriptionText, FALSE);
 }
 // PC 0x006B5760
 BOOL CSWGuiInGameEquip::EquipItem(OBJECT_ID oidItem, int nSlot,
@@ -1316,7 +1316,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             pMessage->SetAllowCancel(FALSE);
             pMessage->SetCallback(NULL, 0, NULL);
             pMessage->SetMessage(STRREF_ENVIRO_SUIT_RESTRICTION);
-            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         if (m_nSelectedSlot == INVENTORY_SLOT_ARMOUR &&
@@ -1332,7 +1332,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             CSWGuiManager* pManager = m_pManager;
             if (nStrRef == 0 && pManager == NULL)
                 return;
-            pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         if (m_nSelectedSlot == INVENTORY_SLOT_LEFTHAND &&
@@ -1350,7 +1350,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
                 pMessage->SetAllowCancel(FALSE);
                 pMessage->SetCallback(NULL, 0, NULL);
                 pMessage->SetMessage(STRREF_TWO_HANDED_RESTRICTION);
-                m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+                m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 return;
             }
         }
@@ -1361,15 +1361,15 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             pMessage->SetAllowCancel(FALSE);
             pMessage->SetCallback(NULL, 0, NULL);
             pMessage->SetMessage(STRREF_NO_EQUIPPABLE_ITEMS);
-            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         m_pDescribedControl = pControl;
         ShowDescription(TRUE);
-        SetActiveControl(&m_lbItems, 0);
+        SetActiveControl(&m_lbItems, FALSE);
         if (m_aoidEquippedItems[(int)pControl->GetUserData()] != OBJECT_INVALID)
         {
-            m_lbItems.SetSelectedControl(1, 0);
+            m_lbItems.SetSelectedControl(1, FALSE);
         }
         m_bDescriptionShown = 1;
         m_lblSelecttitle.m_cText.m_cParams.SetText(
@@ -1377,7 +1377,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
                 STRREF_SELECT_ITEM_TO_EQUIP));
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
             11, OBJECT_INVALID, OBJECT_INVALID, 0);
-        m_lbItems.SetEnabled(1);
+        m_lbItems.SetEnabled(TRUE);
     }
 }
 // PC 0x006B7680  Xbox 0x000EA240
@@ -1387,19 +1387,19 @@ void CSWGuiInGameEquip::ShowDescription(BOOL bShow)
     UpdatePortraits(!bShow);
     if (bShow)
     {
-        m_lbDesc.SetShown(1);
+        m_lbDesc.SetShown(TRUE);
         m_btnBack.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(1581));
         for (int i = 0; i < NUM_EQUIPMENT_SLOTS; i++)
         {
-            m_aSlotButtons[i].SetShown(0);
-            m_aSlotLabels[i].SetShown(0);
+            m_aSlotButtons[i].SetShown(FALSE);
+            m_aSlotLabels[i].SetShown(FALSE);
         }
-        m_lblTxtbar.SetShown(0);
-        m_lblPortBord.SetShown(0);
-        m_lblPortrait.SetShown(0);
-        m_lblSlotname.SetShown(0);
-        m_btnEquip.SetShown(1);
+        m_lblTxtbar.SetShown(FALSE);
+        m_lblPortBord.SetShown(FALSE);
+        m_lblPortrait.SetShown(FALSE);
+        m_lblSlotname.SetShown(FALSE);
+        m_btnEquip.SetShown(TRUE);
         for (int i = 0; i < m_lbItems.m_lItems.num; i++)
         {
             m_lbItems.GetControl(i)->AsButton()->m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
@@ -1407,19 +1407,19 @@ void CSWGuiInGameEquip::ShowDescription(BOOL bShow)
     }
     else
     {
-        m_lbDesc.SetShown(0);
+        m_lbDesc.SetShown(FALSE);
         m_btnBack.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(1582));
         for (int i = 0; i < NUM_EQUIPMENT_SLOTS; i++)
         {
-            m_aSlotButtons[i].SetShown(1);
-            m_aSlotLabels[i].SetShown(1);
+            m_aSlotButtons[i].SetShown(TRUE);
+            m_aSlotLabels[i].SetShown(TRUE);
         }
-        m_lblTxtbar.SetShown(1);
-        m_lblPortBord.SetShown(1);
-        m_lblPortrait.SetShown(1);
-        m_lblSlotname.SetShown(1);
-        m_btnEquip.SetShown(0);
+        m_lblTxtbar.SetShown(TRUE);
+        m_lblPortBord.SetShown(TRUE);
+        m_lblPortrait.SetShown(TRUE);
+        m_lblSlotname.SetShown(TRUE);
+        m_btnEquip.SetShown(FALSE);
         for (int i = 0; i < m_lbItems.m_lItems.num; i++)
         {
             m_lbItems.GetControl(i)->AsButton()->m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
@@ -1431,10 +1431,10 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
 {
     if (!bShow)
     {
-        m_btnChange1.SetShown(0);
-        m_btnChange2.SetShown(0);
-        m_btnCharleft.SetShown(0);
-        m_btnCharright.SetShown(0);
+        m_btnChange1.SetShown(FALSE);
+        m_btnChange2.SetShown(FALSE);
+        m_btnCharleft.SetShown(FALSE);
+        m_btnCharright.SetShown(FALSE);
         return;
     }
 
@@ -1463,18 +1463,18 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
                     if (bFound1)
                     {
                         CResRef* pPortrait = &pCreature->GetPortrait(1);
-                        m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                        m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                         pPortrait = &pCreature->GetPortrait(1);
-                        m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                        m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                         m_btnChange2.m_nIndex = nCharacter;
                         bFound2 = TRUE;
                     }
                     else
                     {
                         CResRef* pPortrait = &pCreature->GetPortrait(1);
-                        m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                        m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                         pPortrait = &pCreature->GetPortrait(1);
-                        m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                        m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                         m_btnChange1.m_nIndex = nCharacter;
                         bFound1 = TRUE;
                     }
@@ -1486,18 +1486,18 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
             if (!bFound1)
             {
                 CResRef* pPortrait = &g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetPortrait(1);
-                m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                 pPortrait = &g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetPortrait(1);
-                m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                 m_btnChange1.m_nIndex = CHARACTER_PLAYER;
                 bFound1 = TRUE;
             }
             else
             {
                 CResRef* pPortrait = &g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetPortrait(1);
-                m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                 pPortrait = &g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetPortrait(1);
-                m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                 m_btnChange2.m_nIndex = CHARACTER_PLAYER;
                 bFound2 = TRUE;
             }
@@ -1520,18 +1520,18 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
                         if (bFound1)
                         {
                             CResRef* pPortrait = &pCreature->GetPortrait(1);
-                            m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                            m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                             pPortrait = &pCreature->GetPortrait(1);
-                            m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                            m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                             m_btnChange2.m_nIndex = nCharacter;
                             bFound2 = TRUE;
                         }
                         else
                         {
                             CResRef* pPortrait = &pCreature->GetPortrait(1);
-                            m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+                            m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                             pPortrait = &pCreature->GetPortrait(1);
-                            m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+                            m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                             m_btnChange1.m_nIndex = nCharacter;
                             bFound1 = TRUE;
                         }
@@ -1549,27 +1549,27 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
         CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         if (pParty->GetNumCharacters() > 1)
         {
-            m_btnChange1.SetShown(1);
+            m_btnChange1.SetShown(TRUE);
             CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
-            m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
             pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
-            m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
         else
         {
-            m_btnChange1.SetShown(0);
+            m_btnChange1.SetShown(FALSE);
         }
         if (pParty->GetNumCharacters() > 2)
         {
-            m_btnChange2.SetShown(1);
+            m_btnChange2.SetShown(TRUE);
             CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
-            m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
             pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
-            m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
         else
         {
-            m_btnChange2.SetShown(0);
+            m_btnChange2.SetShown(FALSE);
         }
     }
 }
@@ -1580,7 +1580,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
     {
         if (!m_lbDesc.m_bVisible)
         {
-            pControl->SetActive(0);
+            pControl->SetActive(FALSE);
             return;
         }
 
@@ -1756,7 +1756,7 @@ void CSWGuiInGameEquip::SetActiveSlot(int nSlot)
 {
     if (nSlot > 0 && nSlot < NUM_EQUIPMENT_SLOTS)
     {
-        SetActiveControl(&m_aSlotButtons[nSlot], 0);
+        SetActiveControl(&m_aSlotButtons[nSlot], FALSE);
     }
 }
 // PC 0x006B7E30  Xbox 0x000ECF70
@@ -1764,11 +1764,11 @@ void CSWGuiInGameEquip::CloseDescription()
 {
     ShowDescription(FALSE);
     m_bDescriptionShown = 0;
-    SetActiveControl(m_pDescribedControl, 0);
+    SetActiveControl(m_pDescribedControl, FALSE);
     OnEnterSlot(m_pActiveControl);
 
     m_lblSelecttitle.m_cText.m_cParams.SetText("");
-    m_lbItems.SetEnabled(0);
+    m_lbItems.SetEnabled(FALSE);
 }
 // PC 0x006B9470  Xbox 0x000EC1F0
 void CSWGuiInGameEquip::OnEnterSlot(CSWGuiControl* pControl)
@@ -2026,7 +2026,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x006B9970  Xbox 0x000EC730
     OBJECT_ID oidItem;
 
     m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(
-        GetIcon(LEFTHAND_ITEM_INDEX), 0);
+        GetIcon(LEFTHAND_ITEM_INDEX), FALSE);
     m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
 
     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
@@ -2092,7 +2092,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x006B9970  Xbox 0x000EC730
                         (pItem->GetBaseItem()->m_nWeaponSize == CSWBaseItem::WEAPON_SIZE_TWO_HANDED ||
                          pItem->GetBaseItem()->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON))
                     {
-                        m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
+                        m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(resIcon, FALSE);
                         m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.m_fHilightAlpha = 0.25f;
                     }
                     pDamage->m_cText.m_cParams.SetText(sDamage);
@@ -2118,7 +2118,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x006B9970  Xbox 0x000EC730
                 break;
             }
             if (!bDouble || nSlot == RIGHTHAND_ITEM_INDEX)
-                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
+                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, FALSE);
             bChanged = TRUE;
         }
         else
@@ -2169,7 +2169,7 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x006B9970  Xbox 0x000EC730
                     m_lblTohitr.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
                     break;
                 }
-                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(GetIcon(nSlot), 0);
+                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(GetIcon(nSlot), FALSE);
                 bChanged = TRUE;
             }
         }
@@ -2400,7 +2400,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 {
                     if (SLOT_INFO[nSlot].nSlot == m_nSelectedSlot)
                     {
-                        SetActiveControl(&m_aSlotButtons[nSlot], 0);
+                        SetActiveControl(&m_aSlotButtons[nSlot], FALSE);
                         break;
                     }
                 }
@@ -2487,7 +2487,7 @@ void CSWGuiInGameEquip::OnChangeCharacter(CSWGuiControl* pControl)
         {
             if (SLOT_INFO[nSlot].nSlot == m_nSelectedSlot)
             {
-                SetActiveControl(&m_aSlotButtons[nSlot], 0);
+                SetActiveControl(&m_aSlotButtons[nSlot], FALSE);
                 break;
             }
         }
@@ -2540,52 +2540,52 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
     {
         InitControl(m_aSlotButtons[nSlot],
-                    sButtonPrefix + SLOT_INFO[nSlot].sButton, 1);
+                    sButtonPrefix + SLOT_INFO[nSlot].sButton, TRUE);
         InitControl(m_aSlotLabels[nSlot],
-                    sLabelPrefix + SLOT_INFO[nSlot].sButton, 1);
+                    sLabelPrefix + SLOT_INFO[nSlot].sButton, TRUE);
         m_aSlotButtons[nSlot].AddEvent(GUIEVENT_ACTIVATE, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnSelectSlot);
         m_aSlotButtons[nSlot].AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnEnterSlot);
         m_aSlotButtons[nSlot].m_nIndex = nSlot;
-        m_aSlotButtons[nSlot].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+        m_aSlotButtons[nSlot].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
         m_aoidEquippedItems[nSlot] = OBJECT_INVALID;
     }
     sLabelPrefix = "LBL_DESCBORDER";
     for (int nBorder = 0; nBorder < NUM_DESC_BORDERS; nBorder++)
     {
-        InitControl(m_aDescBorders[nBorder], sLabelPrefix + CExoString(nBorder + 1), 1);
+        InitControl(m_aDescBorders[nBorder], sLabelPrefix + CExoString(nBorder + 1), TRUE);
     }
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
-    InitControl(m_lblAtkl, "LBL_ATKL", 1);
-    InitControl(m_lblTohitl, "LBL_TOHITL", 1);
-    InitControl(m_lblAtkr, "LBL_ATKR", 1);
-    InitControl(m_lblTohitr, "LBL_TOHITR", 1);
-    InitControl(m_lblDef, "LBL_DEF", 1);
-    InitControl(m_lblVitality, "LBL_VITALITY", 1);
-    InitControl(m_lbDesc, "LB_DESC", 1);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lblAtkl, "LBL_ATKL", TRUE);
+    InitControl(m_lblTohitl, "LBL_TOHITL", TRUE);
+    InitControl(m_lblAtkr, "LBL_ATKR", TRUE);
+    InitControl(m_lblTohitr, "LBL_TOHITR", TRUE);
+    InitControl(m_lblDef, "LBL_DEF", TRUE);
+    InitControl(m_lblVitality, "LBL_VITALITY", TRUE);
+    InitControl(m_lbDesc, "LB_DESC", TRUE);
     m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_lblPortrait, "LBL_PORTRAIT", 1);
-    InitControl(m_lblAttackInfo, "LBL_ATTACK_INFO", 1);
-    InitControl(m_lblDefInfo, "LBL_DEF_INFO", 1);
-    InitControl(m_lblTxtbar, "LBL_TXTBAR", 1);
-    InitControl(m_lblPortBord, "LBL_PORT_BORD", 1);
-    InitControl(m_lblTohit, "LBL_TOHIT", 1);
-    InitControl(m_lblDamage, "LBL_DAMAGE", 1);
-    InitControl(m_lblSlotname, "LBL_SLOTNAME", 1);
-    InitControl(m_lblEquip, "LBL_EQUIP", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblSelecttitle, "LBL_SELECTTITLE", 1);
-    InitControl(m_lblBlack, "LBL_BLACK", 1);
-    InitControl(m_lblDownarrow, "LBL_DOWNARROW", 1);
-    InitControl(m_lblUparrow, "LBL_UPARROW", 1);
+    InitControl(m_lblPortrait, "LBL_PORTRAIT", TRUE);
+    InitControl(m_lblAttackInfo, "LBL_ATTACK_INFO", TRUE);
+    InitControl(m_lblDefInfo, "LBL_DEF_INFO", TRUE);
+    InitControl(m_lblTxtbar, "LBL_TXTBAR", TRUE);
+    InitControl(m_lblPortBord, "LBL_PORT_BORD", TRUE);
+    InitControl(m_lblTohit, "LBL_TOHIT", TRUE);
+    InitControl(m_lblDamage, "LBL_DAMAGE", TRUE);
+    InitControl(m_lblSlotname, "LBL_SLOTNAME", TRUE);
+    InitControl(m_lblEquip, "LBL_EQUIP", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblSelecttitle, "LBL_SELECTTITLE", TRUE);
+    InitControl(m_lblBlack, "LBL_BLACK", TRUE);
+    InitControl(m_lblDownarrow, "LBL_DOWNARROW", TRUE);
+    InitControl(m_lblUparrow, "LBL_UPARROW", TRUE);
     for (int nRow = 0; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        InitControl(btnItem, CExoString("BTN_ITEM") + CExoString(nRow + 1), 0);
+        InitControl(btnItem, CExoString("BTN_ITEM") + CExoString(nRow + 1), FALSE);
         m_aItemRows[nRow].Initialize(btnItem.m_cText, btnItem.m_cBorder,
                                      btnItem.m_cHilite,
                                      btnItem.m_cExtent.m_nWidth, TRUE);
@@ -2617,7 +2617,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
                                   (CSWGuiLabel*)m_lbDesc.m_pProtoItem);
     ShowDescription(FALSE);
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], 0);
+    pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], FALSE);
 }
 // PC 0x006B8840  Xbox 0x000EBF30
 CSWGuiInGameEquip::~CSWGuiInGameEquip()
@@ -2663,12 +2663,12 @@ void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)
             for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
             {
                 m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(
-                    GetIcon(nSlot), 0);
+                    GetIcon(nSlot), FALSE);
             }
         }
         else
         {
-            m_lblPortrait.m_cBorder.m_cParams.SetFillImage("", 0);
+            m_lblPortrait.m_cBorder.m_cParams.SetFillImage("", FALSE);
         }
     }
 
@@ -2676,7 +2676,7 @@ void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)
     {
         CResRef* pPortrait = &m_pCreature->GetPortrait(1);
         m_lblPortrait.m_cBorder.m_cParams.SetFillImage(
-            *pPortrait, 0);
+            *pPortrait, FALSE);
     }
 }
 // PC 0x006B56B0  Xbox 0x000EA140
@@ -2699,7 +2699,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)
 
     CSWGuiControl* pControl = &m_cDescriptionText;
     m_lbDesc.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbDesc.SetSelectedControl(&m_cDescriptionText, 0);
+    m_lbDesc.SetSelectedControl(&m_cDescriptionText, FALSE);
     m_lblRanalog.SetShown(m_lbDesc.IsOversized());
 }
 // PC 0x006B7680  Xbox 0x000EA240
@@ -2707,67 +2707,67 @@ void CSWGuiInGameEquip::ShowDescription(BOOL bShow)
 {
     if (bShow)
     {
-        m_lbDesc.SetShown(1);
-        m_lblB.SetShown(1);
-        m_lblStart.SetShown(0);
+        m_lbDesc.SetShown(TRUE);
+        m_lblB.SetShown(TRUE);
+        m_lblStart.SetShown(FALSE);
         m_lblBack.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(219));
         for (int i = 0; i < NUM_EQUIPMENT_SLOTS; i++)
         {
-            m_aSlotButtons[i].SetShown(0);
-            m_aSlotLabels[i].SetShown(0);
+            m_aSlotButtons[i].SetShown(FALSE);
+            m_aSlotLabels[i].SetShown(FALSE);
         }
         for (int nBorder = 0; nBorder < NUM_DESC_BORDERS; nBorder++)
         {
-            m_aDescBorders[nBorder].SetShown(1);
+            m_aDescBorders[nBorder].SetShown(TRUE);
         }
-        m_lblAtkl.SetShown(0);
-        m_lblAtkr.SetShown(0);
-        m_lblDef.SetShown(0);
-        m_lblTohitl.SetShown(0);
-        m_lblTohitr.SetShown(0);
-        m_lblVitality.SetShown(0);
-        m_lblAttackInfo.SetShown(0);
-        m_lblDefInfo.SetShown(0);
-        m_lblTxtbar.SetShown(0);
-        m_lblPortBord.SetShown(0);
-        m_lblPortrait.SetShown(0);
-        m_lblTohit.SetShown(0);
-        m_lblDamage.SetShown(0);
-        m_lblSlotname.SetShown(0);
-        m_lblBlack.SetShown(0);
+        m_lblAtkl.SetShown(FALSE);
+        m_lblAtkr.SetShown(FALSE);
+        m_lblDef.SetShown(FALSE);
+        m_lblTohitl.SetShown(FALSE);
+        m_lblTohitr.SetShown(FALSE);
+        m_lblVitality.SetShown(FALSE);
+        m_lblAttackInfo.SetShown(FALSE);
+        m_lblDefInfo.SetShown(FALSE);
+        m_lblTxtbar.SetShown(FALSE);
+        m_lblPortBord.SetShown(FALSE);
+        m_lblPortrait.SetShown(FALSE);
+        m_lblTohit.SetShown(FALSE);
+        m_lblDamage.SetShown(FALSE);
+        m_lblSlotname.SetShown(FALSE);
+        m_lblBlack.SetShown(FALSE);
     }
     else
     {
-        m_lbDesc.SetShown(0);
-        m_lblB.SetShown(0);
-        m_lblRanalog.SetShown(0);
-        m_lblStart.SetShown(1);
+        m_lbDesc.SetShown(FALSE);
+        m_lblB.SetShown(FALSE);
+        m_lblRanalog.SetShown(FALSE);
+        m_lblStart.SetShown(TRUE);
         m_lblBack.m_cText.m_cParams.SetText(
             g_pAppManager->GetClientExoApp()->GetGUIString(36846));
         for (int i = 0; i < NUM_EQUIPMENT_SLOTS; i++)
         {
-            m_aSlotButtons[i].SetShown(1);
-            m_aSlotLabels[i].SetShown(1);
+            m_aSlotButtons[i].SetShown(TRUE);
+            m_aSlotLabels[i].SetShown(TRUE);
         }
         for (int nBorder = 0; nBorder < NUM_DESC_BORDERS; nBorder++)
         {
-            m_aDescBorders[nBorder].SetShown(0);
+            m_aDescBorders[nBorder].SetShown(FALSE);
         }
-        m_lblAtkl.SetShown(1);
-        m_lblAtkr.SetShown(1);
-        m_lblDef.SetShown(1);
-        m_lblTohitl.SetShown(1);
-        m_lblTohitr.SetShown(1);
-        m_lblVitality.SetShown(1);
-        m_lblAttackInfo.SetShown(1);
-        m_lblDefInfo.SetShown(1);
-        m_lblTxtbar.SetShown(1);
-        m_lblPortBord.SetShown(1);
-        m_lblPortrait.SetShown(1);
-        m_lblTohit.SetShown(1);
-        m_lblDamage.SetShown(1);
-        m_lblSlotname.SetShown(1);
+        m_lblAtkl.SetShown(TRUE);
+        m_lblAtkr.SetShown(TRUE);
+        m_lblDef.SetShown(TRUE);
+        m_lblTohitl.SetShown(TRUE);
+        m_lblTohitr.SetShown(TRUE);
+        m_lblVitality.SetShown(TRUE);
+        m_lblAttackInfo.SetShown(TRUE);
+        m_lblDefInfo.SetShown(TRUE);
+        m_lblTxtbar.SetShown(TRUE);
+        m_lblPortBord.SetShown(TRUE);
+        m_lblPortrait.SetShown(TRUE);
+        m_lblTohit.SetShown(TRUE);
+        m_lblDamage.SetShown(TRUE);
+        m_lblSlotname.SetShown(TRUE);
         m_lblBlack.SetShown(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
     }
 }
@@ -2814,7 +2814,7 @@ void CSWGuiInGameEquip::CloseDescription()
 {
     ShowDescription(FALSE);
     m_bDescriptionShown = 0;
-    SetActiveControl(m_pDescribedControl, 0);
+    SetActiveControl(m_pDescribedControl, FALSE);
     OnEnterSlot(m_pActiveControl);
 
     m_lblSelecttitle.m_cText.m_cParams.SetText("");
@@ -2831,7 +2831,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             pMessage->SetAllowCancel(FALSE);
             pMessage->SetCallback(NULL, 0, NULL);
             pMessage->SetMessage(STRREF_ENVIRO_SUIT_RESTRICTION);
-            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         if (m_nSelectedSlot == INVENTORY_SLOT_ARMOUR &&
@@ -2847,7 +2847,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             CSWGuiManager* pManager = m_pManager;
             if (nStrRef == 0 && pManager == NULL)
                 return;
-            pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         if (m_nSelectedSlot == INVENTORY_SLOT_LEFTHAND &&
@@ -2865,7 +2865,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
                 pMessage->SetAllowCancel(FALSE);
                 pMessage->SetCallback(NULL, 0, NULL);
                 pMessage->SetMessage(STRREF_TWO_HANDED_RESTRICTION);
-                m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+                m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 return;
             }
         }
@@ -2876,7 +2876,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             pMessage->SetAllowCancel(FALSE);
             pMessage->SetCallback(NULL, 0, NULL);
             pMessage->SetMessage(STRREF_NO_EQUIPPABLE_ITEMS);
-            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         m_pDescribedControl = pControl;
@@ -2991,20 +2991,20 @@ void CSWGuiInGameEquip::SetItemRows(int nTopItem, int nSelectedItem)
         m_aItemRows[nRow].SetItem(m_lItems[nTopItem + nRow].m_oidItem,
                                   m_lItems[nTopItem + nRow].m_bEquipped, 0);
         m_aItemRows[nRow].SetCanUse(m_lItems[nTopItem + nRow].m_nCanUse);
-        m_aItemRows[nRow].SetShown(1);
+        m_aItemRows[nRow].SetShown(TRUE);
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        m_aItemRows[nRow].SetShown(0);
+        m_aItemRows[nRow].SetShown(FALSE);
     }
     m_lblUparrow.SetShown(m_nTopItem != 0);
     m_lblDownarrow.SetShown(m_nTopItem + nRows < m_lItems.num);
     if (m_bDescriptionShown && nSelectedItem != -1)
     {
-        SetActiveControl(NULL, 0);
+        SetActiveControl(NULL, FALSE);
         if (m_lItems.num != 0)
         {
-            SetActiveControl(&m_aItemRows[nSelectedItem - nTopItem], 1);
+            SetActiveControl(&m_aItemRows[nSelectedItem - nTopItem], TRUE);
         }
     }
 }
@@ -3070,7 +3070,7 @@ void CSWGuiInGameEquip::UpdateInventory()
     OBJECT_ID oidItem;
 
     m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(
-        GetIcon(LEFTHAND_ITEM_INDEX), 0);
+        GetIcon(LEFTHAND_ITEM_INDEX), FALSE);
     m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
 
     for (int nSlot = 0; nSlot < NUM_EQUIPMENT_SLOTS; nSlot++)
@@ -3136,7 +3136,7 @@ void CSWGuiInGameEquip::UpdateInventory()
                         (pItem->GetBaseItem()->m_nWeaponSize == CSWBaseItem::WEAPON_SIZE_TWO_HANDED ||
                          pItem->GetBaseItem()->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON))
                     {
-                        m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
+                        m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.SetFillImage(resIcon, FALSE);
                         m_aSlotLabels[LEFTHAND_ITEM_INDEX].m_cBorder.m_cParams.m_fHilightAlpha = 0.25f;
                     }
                     pDamage->m_cText.m_cParams.SetText(sDamage);
@@ -3162,7 +3162,7 @@ void CSWGuiInGameEquip::UpdateInventory()
                 break;
             }
             if (!bDouble || nSlot == RIGHTHAND_ITEM_INDEX)
-                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, 0);
+                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(resIcon, FALSE);
             bChanged = TRUE;
         }
         else
@@ -3213,7 +3213,7 @@ void CSWGuiInGameEquip::UpdateInventory()
                     m_lblTohitr.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
                     break;
                 }
-                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(GetIcon(nSlot), 0);
+                m_aSlotLabels[nSlot].m_cBorder.m_cParams.SetFillImage(GetIcon(nSlot), FALSE);
                 bChanged = TRUE;
             }
         }
@@ -3465,7 +3465,7 @@ void CSWGuiInGameEquip::OnOKPressed(CSWGuiControl* pControl)
             pMessage->SetMessage(nCanUse == CSWGuiInGameItemEntry::CANNOT_USE ? STRREF_ITEM_PREREQUISITES
                                                                                 : STRREF_INCOMPATIBLE_WEAPON);
             pMessage->SetCallback(NULL, 0, NULL);
-            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, 1);
+            m_pManager->AddPanel(pMessage, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             break;
         }
         }

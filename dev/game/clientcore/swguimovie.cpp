@@ -70,15 +70,15 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x006DD910 
     : CSWGuiPanel(pManager)
 {
     StartLoadFromLayout("titlemovie");
-    InitControl(m_lbxMovies, "LB_MOVIES", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
+    InitControl(m_lbxMovies, "LB_MOVIES", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblPlayMovie, "LBL_PLAYMOVIE", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblPlayMovie, "LBL_PLAYMOVIE", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
 #else
-    InitControl(m_btnBack, "BTN_BACK", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -87,7 +87,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x006DD910 
     {
         pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-        pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
 
 #ifndef _XBOX
@@ -97,7 +97,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x006DD910 
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     PopulateMovies();
-    SetActiveControl(&m_lbxMovies, 0);
+    SetActiveControl(&m_lbxMovies, FALSE);
 }
 // PC 0x006DCFE0  Xbox 0x00116E30
 CSWGuiTitleMovies::~CSWGuiTitleMovies()

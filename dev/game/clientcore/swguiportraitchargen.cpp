@@ -92,7 +92,7 @@ void CSWGuiPortraitCharGen::UpdatePortraitButton()
         }
     }
     CResRef* pPortrait = &m_pCreature->GetPortrait(0);
-    m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+    m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
     if (g_bDo3DGUIs)
     {
         m_pCreature->AttachToScene(m_viewHead.m_cScene.m_pScene);
@@ -115,7 +115,7 @@ void CSWGuiPortraitCharGen::Draw(float fTimeStep)
         m_lstTimedControls.element[i].m_fTimeLeft -= fTimeStep;
         if (m_lstTimedControls.element[i].m_fTimeLeft <= 0.0f)
         {
-            m_lstTimedControls.element[i].m_pControl->SetActive(0);
+            m_lstTimedControls.element[i].m_pControl->SetActive(FALSE);
             m_lstTimedControls.DelIndex(i);
         }
     }
@@ -317,31 +317,31 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
 {
     m_pCreature = pCreature;
     StartLoadFromLayout("PORTCUST");
-    InitControl(m_lblTitle, "MAIN_TITLE_LBL", 1);
-    InitControl(m_lblSubTitle, "SUB_TITLE_LBL", 1);
+    InitControl(m_lblTitle, "MAIN_TITLE_LBL", TRUE);
+    InitControl(m_lblSubTitle, "SUB_TITLE_LBL", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblAccept, "LBL_ACCEPT", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
+    InitControl(m_lblAccept, "LBL_ACCEPT", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
 #endif
-    InitControl(m_lblPortrait, "LBL_PORTRAIT", 1);
-    InitControl(m_viewHead, "LBL_HEAD", 1);
+    InitControl(m_lblPortrait, "LBL_PORTRAIT", TRUE);
+    InitControl(m_viewHead, "LBL_HEAD", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
 #endif
-    InitControl(m_lblBevel[0], "LBL_BEVEL_L", 1);
-    InitControl(m_lblBevel[1], "LBL_BEVEL_M", 1);
-    InitControl(m_lblBevel[2], "LBL_BEVEL_R", 1);
-    InitControl(m_lblBevel[3], "LBL_BEVEL_T", 1);
-    InitControl(m_lblBevel[4], "LBL_BEVEL_B", 1);
+    InitControl(m_lblBevel[0], "LBL_BEVEL_L", TRUE);
+    InitControl(m_lblBevel[1], "LBL_BEVEL_M", TRUE);
+    InitControl(m_lblBevel[2], "LBL_BEVEL_R", TRUE);
+    InitControl(m_lblBevel[3], "LBL_BEVEL_T", TRUE);
+    InitControl(m_lblBevel[4], "LBL_BEVEL_B", TRUE);
 #ifdef _XBOX
-    InitControl(m_lblhArrL, "LBLH_ARRL", 1);
-    InitControl(m_lblhArrR, "LBLH_ARRR", 1);
+    InitControl(m_lblhArrL, "LBLH_ARRL", TRUE);
+    InitControl(m_lblhArrR, "LBLH_ARRR", TRUE);
 #else
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnAccept, "BTN_ACCEPT", 1);
-    InitControl(m_btnLeft, "BTN_ARRL", 1);
-    InitControl(m_btnRight, "BTN_ARRR", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnAccept, "BTN_ACCEPT", TRUE);
+    InitControl(m_btnLeft, "BTN_ARRL", TRUE);
+    InitControl(m_btnRight, "BTN_ARRR", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -406,6 +406,6 @@ void CSWGuiPortraitCharGen::ShowTimedControl(CSWGuiControl* pControl)  // Xbox 0
     m_lstTimedControls.SetSize(nCount + 1);
     m_lstTimedControls[nCount].m_pControl = pControl;
     m_lstTimedControls[nCount].m_fTimeLeft = 0.25f;
-    pControl->SetActive(1);
+    pControl->SetActive(TRUE);
 }
 #endif

@@ -104,7 +104,7 @@ bool CAurInternal::GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
 // PC 0x0044D8D0  Xbox 0x002A1CD0
 void CAurInternal::RestoreDesktopDisplayMode()
 {
-    ResetGammaRamp(1.0f, 1);
+    ResetGammaRamp(1.0f, TRUE);
 #ifndef _XBOX
     if (m_bDisplayModeChanged == 0)
     {
@@ -116,7 +116,7 @@ void CAurInternal::RestoreDesktopDisplayMode()
 // PC 0x0044D900  Xbox 0x002A1CE0
 void CAurInternal::RestoreAuroraDisplayMode()
 {
-    ResetGammaRamp(m_fGamma, 1);
+    ResetGammaRamp(m_fGamma, TRUE);
 #ifndef _XBOX
     if (m_bDisplayModeChanged != 0)
     {
@@ -935,7 +935,7 @@ int CAurInternalGL::ShutDown(int bReleaseRenderer, int bDestroyWindow)
 #endif
     if (bReleaseRenderer != 0)
     {
-        ResetGammaRamp(1.0f, 0);
+        ResetGammaRamp(1.0f, FALSE);
     }
 #ifndef _XBOX
     int nResult = (int)g_hRenderWnd;

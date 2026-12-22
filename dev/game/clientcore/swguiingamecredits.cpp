@@ -40,7 +40,7 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager)  // Xbox 0x001
 {
     int nName;
     StartLoadFromLayout("credits");
-    InitControl(m_lbxCredits, "LB_CREDITS", 1);
+    InitControl(m_lbxCredits, "LB_CREDITS", TRUE);
     StopLoadFromLayout();
 
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbxCredits.m_pProtoItem;
@@ -82,7 +82,7 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager,  // PC 0x0068F
         CResRef cLayout("credits");
         StartLoadFromLayout(cLayout);
     }
-    InitControl(m_lbxCredits, "LB_CREDITS", 1);
+    InitControl(m_lbxCredits, "LB_CREDITS", TRUE);
     StopLoadFromLayout();
 
     CClientExoAppInternal* pClientExoAppInternal = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal;
@@ -312,7 +312,7 @@ void CSWGuiInGameCredits::SetText(unsigned long nStrRef, BOOL bLastText)
     }
     CSWGuiControl* pControl = &m_lblCredit;
     m_lbxCredits.AddControls(&pControl, 1, 0, 0, 0);
-    m_lbxCredits.SetSelectedControl(&m_lblCredit, 0);
+    m_lbxCredits.SetSelectedControl(&m_lblCredit, FALSE);
     cExtent = m_lbxCredits.m_cExtent;
     m_lbxCredits.m_fScrollStep = (float)cExtent.m_nHeight;
 }

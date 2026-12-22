@@ -40,12 +40,12 @@ void CSWGuiQuickPanel::SetState(int nState)
 #ifndef _XBOX
     if (nState == 0)
     {
-        m_btnBack.SetEnabled(0);
+        m_btnBack.SetEnabled(FALSE);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
     }
     else
     {
-        m_btnBack.SetEnabled(1);
+        m_btnBack.SetEnabled(TRUE);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
     }
 #endif
@@ -53,10 +53,10 @@ void CSWGuiQuickPanel::SetState(int nState)
     {
         if (i == m_nState)
         {
-            m_lblHilight[i].SetActive(1);
+            m_lblHilight[i].SetActive(TRUE);
 #ifndef _XBOX
-            m_lblNumber[i].SetEnabled(1);
-            m_btnStep[i].SetEnabled(1);
+            m_lblNumber[i].SetEnabled(TRUE);
+            m_btnStep[i].SetEnabled(TRUE);
 #endif
             m_lblNumber[i].m_cText.m_cParams.SetColor(
                 CGuiInGame::COLOR_YELLOW);
@@ -68,7 +68,7 @@ void CSWGuiQuickPanel::SetState(int nState)
         }
         else
         {
-            m_lblHilight[i].SetActive(0);
+            m_lblHilight[i].SetActive(FALSE);
             CSWGuiTextParams* pParams = &m_lblNumber[i].m_cText.m_cParams;
             pParams->m_bPulsing = 0;
             pParams = &m_btnStep[i].m_cText.m_cParams;
@@ -79,8 +79,8 @@ void CSWGuiQuickPanel::SetState(int nState)
                 m_lblNumber[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
                 m_btnStep[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
 #else
-                m_lblNumber[i].SetEnabled(0);
-                m_btnStep[i].SetEnabled(0);
+                m_lblNumber[i].SetEnabled(FALSE);
+                m_btnStep[i].SetEnabled(FALSE);
 #endif
             }
             else
@@ -89,13 +89,13 @@ void CSWGuiQuickPanel::SetState(int nState)
                 m_lblNumber[i].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
                 m_btnStep[i].m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
 #else
-                m_lblNumber[i].SetEnabled(0);
-                m_btnStep[i].SetEnabled(0);
+                m_lblNumber[i].SetEnabled(FALSE);
+                m_btnStep[i].SetEnabled(FALSE);
 #endif
             }
         }
     }
-    SetActiveControl(&m_btnStep[m_nState], 0);
+    SetActiveControl(&m_btnStep[m_nState], FALSE);
 }
 // PC 0x006EFD60  Xbox 0x001280B0
 void CSWGuiQuickPanel::OnSelectPlayButton(CSWGuiControl* pControl)
@@ -127,7 +127,7 @@ void CSWGuiQuickPanel::OnSelectNameButton(CSWGuiControl* pControl)
             pNew = new CSWGuiNameChargen(m_pManager, m_pCreature);
             pPanel = pNew;
             pPanel->SetParentPanel(this, 1);
-            m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -155,7 +155,7 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
                 (m_pCreature->GetAnimationBase()->GetModel(254))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
             }
-            m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         }
     }
 }
@@ -283,7 +283,7 @@ void CSWGuiQuickPanel::OnCancelPressed(CSWGuiControl* pControl)
         pMessageBox->SetMessage(48541);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiQuickPanel::ConfirmCancel, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
     else
     {
@@ -299,22 +299,22 @@ CSWGuiQuickPanel::CSWGuiQuickPanel(CSWGuiManager* pManager,
 
     m_pCreature = pCreature;
     StartLoadFromLayout("QUICKPNL");
-    InitControl(m_lblDecoration, "LBL_DECORATION", 1);
+    InitControl(m_lblDecoration, "LBL_DECORATION", TRUE);
     for (int i = 0; i < 3; i++)
     {
         sName.Format("LBL_%d", i + 1);
-        InitControl(m_lblHilight[i], sName, 1);
-        m_lblHilight[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+        InitControl(m_lblHilight[i], sName, TRUE);
+        m_lblHilight[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
         sName.Format("BTN_STEPNAME%d", i + 1);
-        InitControl(m_btnStep[i], sName, 1);
+        InitControl(m_btnStep[i], sName, TRUE);
         sName.Format("LBL_NUM%d", i + 1);
-        InitControl(m_lblNumber[i], sName, 1);
+        InitControl(m_lblNumber[i], sName, TRUE);
     }
 #ifndef _XBOX
     CSWGuiButton* pBackButton = &m_btnBack;
-    InitControl(*pBackButton, "BTN_BACK", 1);
+    InitControl(*pBackButton, "BTN_BACK", TRUE);
     CSWGuiButton* pCancelButton = &m_btnCancel;
-    InitControl(*pCancelButton, "BTN_CANCEL", 1);
+    InitControl(*pCancelButton, "BTN_CANCEL", TRUE);
 #endif
     StopLoadFromLayout();
 

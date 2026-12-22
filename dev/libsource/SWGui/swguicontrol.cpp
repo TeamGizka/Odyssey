@@ -285,7 +285,7 @@ void CSWGuiListBox::SetActive(int bActive)
     {
         if (m_nSelectedItem == -1 && !m_bScrollOnly)
         {
-            SetSelectedControl(0, 0);
+            SetSelectedControl(0, FALSE);
         }
         else
         {
@@ -327,7 +327,7 @@ void CSWGuiListBox::HandleMouseMove()  // PC 0x0041C400
         {
             if (m_nSelectedItem != nIndex)
             {
-                SetSelectedControl(nIndex, 1);
+                SetSelectedControl(nIndex, TRUE);
             }
         }
     }
@@ -401,7 +401,7 @@ void CSWGuiListBox::HandleLMouseDown()
             {
                 if (m_nSelectedItem != nItem)
                 {
-                    SetSelectedControl(nItem, 1);
+                    SetSelectedControl(nItem, TRUE);
                 }
             }
             else
@@ -599,7 +599,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041CE20  
                 }
                 else if (m_lItems.num != 0)
                 {
-                    SetSelectedControl(0, 0);
+                    SetSelectedControl(0, FALSE);
                     bChanged = 1;
                 }
             }
@@ -611,12 +611,12 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041CE20  
             }
             else if (m_nSelectedItem > 0)
             {
-                SetSelectedControl(m_nSelectedItem - 1, 1);
+                SetSelectedControl(m_nSelectedItem - 1, TRUE);
                 bChanged = 1;
             }
             else if (m_bLooping)
             {
-                SetSelectedControl(m_lItems.num - 1, 1);
+                SetSelectedControl(m_lItems.num - 1, TRUE);
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
@@ -636,7 +636,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041CE20  
                 }
                 else if (m_lItems.num != 0)
                 {
-                    SetSelectedControl(0, 1);
+                    SetSelectedControl(0, TRUE);
                     bChanged = 1;
                 }
             }
@@ -648,12 +648,12 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041CE20  
             }
             else if (m_nSelectedItem < m_lItems.num - 1)
             {
-                SetSelectedControl(m_nSelectedItem + 1, 1);
+                SetSelectedControl(m_nSelectedItem + 1, TRUE);
                 bChanged = 1;
             }
             else if (m_bLooping)
             {
-                SetSelectedControl(0, 1);
+                SetSelectedControl(0, TRUE);
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
@@ -876,7 +876,7 @@ void CSWGuiListBox::SetExtent(const CSWGuiExtent& cExtent)
     cBorderExtent.m_nWidth -= nScrollBarWidth;
     m_cBorder.SetExtent(cBorderExtent);
     m_cItemExtent = m_cBorder.GetInnerExtent();
-    SetScrollBarExtent(nScrollBarWidth, 0);
+    SetScrollBarExtent(nScrollBarWidth, FALSE);
     m_bOrganizePending = true;
     OrganizeControls();
 }
@@ -1392,7 +1392,7 @@ void CSWGuiEditbox::HandleFocusChange(int bFocus)
 #ifndef _XBOX
         g_pGuiMan->m_pKeyFocus = this;
 #endif
-        m_cText.SetCaretVisible(1);
+        m_cText.SetCaretVisible(TRUE);
     }
     else
     {
@@ -1400,7 +1400,7 @@ void CSWGuiEditbox::HandleFocusChange(int bFocus)
 #ifndef _XBOX
         g_pGuiMan->m_pKeyFocus = NULL;
 #endif
-        m_cText.SetCaretVisible(0);
+        m_cText.SetCaretVisible(FALSE);
     }
     CSWGuiControl::HandleFocusChange(bFocus);
 }
@@ -1613,9 +1613,9 @@ void CSWGuiScrollBar::Initialize(const CSWGuiExtent& cExtent,
     m_cBorder.Initialize(m_cExtent, cBorder);
     Vector vColor(1.0f, 1.0f, 1.0f);
     CSWGuiImageParams cParams(CResRef(), 0, 0, 0.0f, 18, 1.0f, vColor);
-    cParams.SetImage(sArrow, 0);
+    cParams.SetImage(sArrow, FALSE);
     m_cArrow.Initialize(m_cExtent, cParams);
-    cParams.SetImage(sThumb, 0);
+    cParams.SetImage(sThumb, FALSE);
     m_cThumb.Initialize(m_cExtent, cParams);
     return SetExtent(m_cExtent);
 }
@@ -1661,7 +1661,7 @@ void CSWGuiListBox::SetScrollBarOnLeft(int bLeft)
         return;
     }
     m_bScrollBarOnLeft = bLeft;
-    SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, 1);
+    SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
 }
 // PC 0x004182B0  Xbox 0x002FD730
 int CSWGuiListBox::GetScrollRange()
@@ -1835,7 +1835,7 @@ void CSWGuiRadioButton::HandleLMouseDown()
     if (m_bEnabled)
     {
         HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
-        HandleFocusChange(1);
+        HandleFocusChange(TRUE);
         g_pGuiMan->CaptureMouse(this, CSWGuiManager::MOUSECAPTURE_LEFT);
     }
 #endif
@@ -1967,7 +1967,7 @@ void CSWGuiNavigable::HandleInputEvent(int nEvent, int nState)  // PC 0x0041A9D0
             }
             if (m_pOwner != NULL && pNext != this)
             {
-                m_pOwner->SetActiveControl(pNext, 1);
+                m_pOwner->SetActiveControl(pNext, TRUE);
             }
             break;
         }
@@ -2048,13 +2048,13 @@ void CSWGuiControl::HandleInputEvent(int nEvent, int nState)
         switch (nEvent)
         {
         case 0:
-            SetActive(1);
+            SetActive(TRUE);
             break;
 
         case 1:
             if (m_bActive)
             {
-                SetActive(0);
+                SetActive(FALSE);
             }
             break;
         }
@@ -2578,7 +2578,7 @@ void CSWGuiControl::HandleFocusChange(int bFocus)
             {
                 g_pGuiMan->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             }
-            pPanel->SetActiveControl(this, 0);
+            pPanel->SetActiveControl(this, FALSE);
         }
     }
 }
@@ -2773,7 +2773,7 @@ void CSWGuiButton::SetEnabled(int bEnabled)
     else
     {
         m_cText.m_cParams.SetColor(CSWGuiManager::DISABLED_TEXT);
-        SetActive(0);
+        SetActive(FALSE);
     }
 }
 // PC 0x00418DF0
@@ -3358,7 +3358,7 @@ void CSWGuiNavigable::HandleInputEvent(int nEvent, int nState)
         }
         if (pNext != NULL && m_pOwner != NULL)
         {
-            m_pOwner->SetActiveControl(pNext, 1);
+            m_pOwner->SetActiveControl(pNext, TRUE);
         }
     }
     return CSWGuiControl::HandleInputEvent(nEvent, nState);
@@ -3702,7 +3702,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
                 }
                 else if (m_lItems.num != 0)
                 {
-                    SetSelectedControl(0, 1);
+                    SetSelectedControl(0, TRUE);
                     bChanged = 1;
                 }
             }
@@ -3714,12 +3714,12 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
             }
             else if (m_nSelectedItem < m_lItems.num - 1)
             {
-                SetSelectedControl(m_nSelectedItem + 1, 1);
+                SetSelectedControl(m_nSelectedItem + 1, TRUE);
                 bChanged = 1;
             }
             else if (m_bLooping)
             {
-                SetSelectedControl(0, 1);
+                SetSelectedControl(0, TRUE);
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
@@ -3739,7 +3739,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
                 }
                 else if (m_lItems.num != 0)
                 {
-                    SetSelectedControl(0, 0);
+                    SetSelectedControl(0, FALSE);
                     bChanged = 1;
                 }
             }
@@ -3751,12 +3751,12 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
             }
             else if (m_nSelectedItem > 0)
             {
-                SetSelectedControl(m_nSelectedItem - 1, 1);
+                SetSelectedControl(m_nSelectedItem - 1, TRUE);
                 bChanged = 1;
             }
             else if (m_bLooping)
             {
-                SetSelectedControl(m_lItems.num - 1, 1);
+                SetSelectedControl(m_lItems.num - 1, TRUE);
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);

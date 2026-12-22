@@ -49,7 +49,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
                     pMessageBox->SetCallback(NULL, 0, NULL);
-                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
                 else
                 {
@@ -75,7 +75,7 @@ void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)  // PC 0x006B26E0
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42485);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 // PC 0x006B2740  Xbox 0x000E8310
@@ -88,7 +88,7 @@ void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42486);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #ifndef _XBOX
@@ -101,7 +101,7 @@ void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)  // PC 0x0
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(49145);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #endif
@@ -114,7 +114,7 @@ void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)  // PC 0x006B280
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42499);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 #ifndef _XBOX
@@ -127,7 +127,7 @@ void CSWGuiInGameInventory::SquadFullHealth(CSWGuiControl* pControl)  // PC 0x00
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(48494);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 
@@ -160,7 +160,7 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
     if (pCreature != NULL)
     {
         CResRef* pPortrait = &pCreature->GetPortrait(1);
-        m_lblPort.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+        m_lblPort.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         {
             CExoString sDefense(pCreature->GetStats()->GetArmorClass(0));
             m_lblDef.m_cText.m_cParams.SetText(sDefense);
@@ -274,11 +274,11 @@ void CSWGuiInGameInventory::UpdatePortraits()
         m_btnChange1.m_bVisible = 1;
         {
             CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
-            m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
         {
             CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
-            m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
     }
     else
@@ -291,11 +291,11 @@ void CSWGuiInGameInventory::UpdatePortraits()
         m_btnChange2.m_bVisible = 1;
         {
             CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
-            m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
         {
             CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
-            m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, 0);
+            m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
     }
     else
@@ -374,9 +374,9 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
         if (nFirst != -2)
         {
             m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                m_btnChange1.m_cBorder.m_cParams.m_cFillImage, 0);
+                m_btnChange1.m_cBorder.m_cParams.m_cFillImage, FALSE);
             m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                m_btnChange1.m_cHilite.m_cParams.m_cFillImage, 0);
+                m_btnChange1.m_cHilite.m_cParams.m_cFillImage, FALSE);
             m_btnChange2.m_nIndex = m_btnChange1.m_nIndex;
             int nNPC = nFirst - 1;
             while (nNPC >= 0 && !bFound)
@@ -398,12 +398,12 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange1.m_nIndex = nNPC;
                             bFound = TRUE;
@@ -440,13 +440,13 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                                         CResRef* pPortrait =
                                             &pCreature->GetPortrait(1);
                                         m_btnChange1.m_cBorder.m_cParams
-                                            .SetFillImage(*pPortrait, 0);
+                                            .SetFillImage(*pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait =
                                             &pCreature->GetPortrait(1);
                                         m_btnChange1.m_cHilite.m_cParams
-                                            .SetFillImage(*pPortrait, 0);
+                                            .SetFillImage(*pPortrait, FALSE);
                                     }
                                     m_btnChange1.m_nIndex = nHigh;
                                     bFound = TRUE;
@@ -462,14 +462,14 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                                  ->GetPortrait(1);
                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait =
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                                  ->GetPortrait(1);
                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     m_btnChange1.m_nIndex = -1;
                 }
@@ -487,9 +487,9 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
         if (nSecond != -2)
         {
             m_btnChange1.m_cBorder.m_cParams.SetFillImage(
-                m_btnChange2.m_cBorder.m_cParams.m_cFillImage, 0);
+                m_btnChange2.m_cBorder.m_cParams.m_cFillImage, FALSE);
             m_btnChange1.m_cHilite.m_cParams.SetFillImage(
-                m_btnChange2.m_cHilite.m_cParams.m_cFillImage, 0);
+                m_btnChange2.m_cHilite.m_cParams.m_cFillImage, FALSE);
             m_btnChange1.m_nIndex = m_btnChange2.m_nIndex;
             int nNPC = nSecond + 1;
             while (nNPC < 9 && !bFound)
@@ -511,12 +511,12 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             {
                                 CResRef* pPortrait = &pCreature->GetPortrait(1);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                                    *pPortrait, 0);
+                                    *pPortrait, FALSE);
                             }
                             m_btnChange2.m_nIndex = nNPC;
                             bFound = TRUE;
@@ -534,14 +534,14 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                                  ->GetPortrait(1);
                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait =
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
                                  ->GetPortrait(1);
                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
-                            *pPortrait, 0);
+                            *pPortrait, FALSE);
                     }
                     m_btnChange2.m_nIndex = -1;
                 }
@@ -570,13 +570,13 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                                         CResRef* pPortrait =
                                             &pCreature->GetPortrait(1);
                                         m_btnChange2.m_cBorder.m_cParams
-                                            .SetFillImage(*pPortrait, 0);
+                                            .SetFillImage(*pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait =
                                             &pCreature->GetPortrait(1);
                                         m_btnChange2.m_cHilite.m_cParams
-                                            .SetFillImage(*pPortrait, 0);
+                                            .SetFillImage(*pPortrait, FALSE);
                                     }
                                     m_btnChange2.m_nIndex = nLow;
                                     bFound = TRUE;
@@ -598,27 +598,27 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     m_oidSelectedItem = OBJECT_INVALID;
     m_nCharacter = -1;
     StartLoadFromLayout("inventory");
-    InitControl(m_lbxDescription, "LB_DESCRIPTION", 1);
-    InitControl(m_lbxItems, "LB_ITEMS", 1);
-    InitControl(m_lblInv, "LBL_INV", 1);
-    InitControl(m_lblCredits, "LBL_CREDITS", 1);
-    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
-    InitControl(m_lblVit, "LBL_VIT", 1);
-    InitControl(m_lblDef, "LBL_DEF", 1);
-    InitControl(m_lblBgStats, "LBL_BGSTATS", 1);
-    InitControl(m_lblBgPort, "LBL_BGPORT", 1);
-    InitControl(m_lblPort, "LBL_PORT", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
-    InitControl(m_btnUseItem, "BTN_USEITEM", 1);
-    InitControl(m_btnQuestItems, "BTN_QUESTITEMS", 1);
-    InitControl(m_btnChange1, "BTN_CHANGE1", 1);
-    InitControl(m_btnChange2, "BTN_CHANGE2", 1);
+    InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
+    InitControl(m_lbxItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblInv, "LBL_INV", TRUE);
+    InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
+    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
+    InitControl(m_lblVit, "LBL_VIT", TRUE);
+    InitControl(m_lblDef, "LBL_DEF", TRUE);
+    InitControl(m_lblBgStats, "LBL_BGSTATS", TRUE);
+    InitControl(m_lblBgPort, "LBL_BGPORT", TRUE);
+    InitControl(m_lblPort, "LBL_PORT", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
+    InitControl(m_btnUseItem, "BTN_USEITEM", TRUE);
+    InitControl(m_btnQuestItems, "BTN_QUESTITEMS", TRUE);
+    InitControl(m_btnChange1, "BTN_CHANGE1", TRUE);
+    InitControl(m_btnChange2, "BTN_CHANGE2", TRUE);
     StopLoadFromLayout();
 
-    m_btnSwitchRight.SetFocusable(0);
+    m_btnSwitchRight.SetFocusable(FALSE);
     m_btnSwitchRight.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                               (CSWGuiHandler)&CSWGuiInGameInventory::OnSwitchRight);
-    m_btnSwitchLeft.SetFocusable(0);
+    m_btnSwitchLeft.SetFocusable(FALSE);
     m_btnSwitchLeft.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                              (CSWGuiHandler)&CSWGuiInGameInventory::OnSwitchLeft);
     m_btnSwitchLeft.m_cBorder.m_cParams.m_fRotation = 180.0f;
@@ -629,7 +629,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
                               1.0f);
     CSWGuiListBox* pItems = &m_lbxItems;
     pItems->m_bShowScrollBar = 1;
-    SetActiveControl(pItems, 0);
+    SetActiveControl(pItems, FALSE);
 
     int nNextFilter =
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter + 1;
@@ -647,19 +647,19 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter]);
     m_lblInv.m_cText.m_cParams.SetText(sText);
 
-    m_btnExit.SetFocusable(0);
+    m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnUseItem.SetFocusable(0);
+    m_btnUseItem.SetFocusable(FALSE);
     m_btnUseItem.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
-    m_btnQuestItems.SetFocusable(0);
+    m_btnQuestItems.SetFocusable(FALSE);
     m_btnQuestItems.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                              (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
-    m_btnChange1.SetFocusable(0);
+    m_btnChange1.SetFocusable(FALSE);
     m_btnChange1.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (CSWGuiHandler)&CSWGuiInGameInventory::OnChangeCharacter);
-    m_btnChange2.SetFocusable(0);
+    m_btnChange2.SetFocusable(FALSE);
     m_btnChange2.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                           (CSWGuiHandler)&CSWGuiInGameInventory::OnChangeCharacter);
 
@@ -703,7 +703,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         m_lblDescription.SetExtent(cExtent);
         CSWGuiControl* pDescription = &m_lblDescription;
         m_lbxDescription.AddControls(&pDescription, 1, 0, 0, 0);
-        m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+        m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
     }
 }
 // PC 0x006B3ED0  Xbox 0x000E9080
@@ -897,7 +897,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
         }
     }
     pItemEntry->SetItem(pItem->GetId(), bEquipped, pItem->m_bNewItem);
-    pItemEntry->SetActive(0);
+    pItemEntry->SetActive(FALSE);
     lControls.Add(pItemEntry);
     nItem++;
 }
@@ -972,19 +972,19 @@ void CSWGuiInGameInventory::PopulateItemListBox()
         if (m_bRestoreSelection)
         {
             m_lbxItems.SetTopVisible(m_nSavedTopItem);
-            m_lbxItems.SetSelectedControl(min((int)m_nSavedSelected, lControls.num - 1), 0);
+            m_lbxItems.SetSelectedControl(min((int)m_nSavedSelected, lControls.num - 1), FALSE);
             m_bRestoreSelection = 0;
         }
         else
         {
-            m_lbxItems.SetSelectedControl(nSelectedItem == -1 ? 0 : nSelectedItem, 0);
+            m_lbxItems.SetSelectedControl(nSelectedItem == -1 ? 0 : nSelectedItem, FALSE);
         }
     }
     else
     {
         m_btnUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
         m_btnUseItem.m_cBorder.m_cParams.m_vColor = CGuiInGame::DISABLED_ICON_COLOR;
-        m_lbxItems.SetSelectedControl(-1, 0);
+        m_lbxItems.SetSelectedControl(-1, FALSE);
         CExoString sEmpty("");
         m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
     }
@@ -1028,7 +1028,7 @@ void CSWGuiInGameInventory::OnPanelAdded()
     m_btnChange2.m_nIndex = -2;
     UpdatePortraits();
     PopulateItemListBox();
-    m_btnExit.HandleMouseOver(0);
+    m_btnExit.HandleMouseOver(FALSE);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -1071,28 +1071,28 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     m_bUpdateItems = 0;
     m_oidSelectedItem = OBJECT_INVALID;
     StartLoadFromLayout("inventory");
-    InitControl(m_lbxDescription, "LB_DESCRIPTION", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblX, "LBL_X", 1);
-    InitControl(m_lblInv, "LBL_INV", 1);
-    InitControl(m_lblUseItem, "LBL_USEITEM", 1);
-    InitControl(m_lblFilter, "LBL_FILTER", 1);
-    InitControl(m_lblCredits, "LBL_CREDITS", 1);
-    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", 1);
-    InitControl(m_lblVit, "LBL_VIT", 1);
-    InitControl(m_lblDef, "LBL_DEF", 1);
-    InitControl(m_lblBgStats, "LBL_BGSTATS", 1);
-    InitControl(m_lblBgPort, "LBL_BGPORT", 1);
-    InitControl(m_lblPort, "LBL_PORT", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblBlack, "LBL_BLACK", 1);
-    InitControl(m_lblRanalog, "LBL_RANALOG", 1);
-    InitControl(m_lblDownarrow, "LBL_DOWNARROW", 1);
-    InitControl(m_lblUparrow, "LBL_UPARROW", 1);
+    InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblX, "LBL_X", TRUE);
+    InitControl(m_lblInv, "LBL_INV", TRUE);
+    InitControl(m_lblUseItem, "LBL_USEITEM", TRUE);
+    InitControl(m_lblFilter, "LBL_FILTER", TRUE);
+    InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
+    InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
+    InitControl(m_lblVit, "LBL_VIT", TRUE);
+    InitControl(m_lblDef, "LBL_DEF", TRUE);
+    InitControl(m_lblBgStats, "LBL_BGSTATS", TRUE);
+    InitControl(m_lblBgPort, "LBL_BGPORT", TRUE);
+    InitControl(m_lblPort, "LBL_PORT", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblBlack, "LBL_BLACK", TRUE);
+    InitControl(m_lblRanalog, "LBL_RANALOG", TRUE);
+    InitControl(m_lblDownarrow, "LBL_DOWNARROW", TRUE);
+    InitControl(m_lblUparrow, "LBL_UPARROW", TRUE);
     for (int nRow = 0; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        InitControl(btnItem, CExoString("BTN_ITEM") + CExoString(nRow + 1), 0);
+        InitControl(btnItem, CExoString("BTN_ITEM") + CExoString(nRow + 1), FALSE);
         m_aItemRows[nRow].Initialize(btnItem.m_cText, btnItem.m_cBorder,
                                      btnItem.m_cHilite,
                                      btnItem.m_cExtent.m_nWidth, TRUE);
@@ -1149,7 +1149,7 @@ void CSWGuiInGameInventory::Draw(float fElapsed)
 void CSWGuiInGameInventory::OnPanelAdded()
 {
     m_lblBlack.SetShown(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
-    m_lblRanalog.SetShown(0);
+    m_lblRanalog.SetShown(FALSE);
     PopulateItemListBox();
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(20, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
@@ -1227,18 +1227,18 @@ void CSWGuiInGameInventory::SetItemRows(int nTopItem, int nSelectedItem)
         m_aItemRows[nRow].AddEvent(GUIEVENT_ACTIVATE, this,
                                    m_lItems[nTopItem + nRow].m_pfnSelect);
         m_aItemRows[nRow].m_nIndex = m_lItems[nTopItem + nRow].m_bUsable;
-        m_aItemRows[nRow].SetShown(1);
+        m_aItemRows[nRow].SetShown(TRUE);
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        m_aItemRows[nRow].SetShown(0);
+        m_aItemRows[nRow].SetShown(FALSE);
     }
     m_lblUparrow.SetShown(m_nTopItem != 0);
     m_lblDownarrow.SetShown(m_nTopItem + nRows < m_lItems.num);
-    SetActiveControl(NULL, 0);
+    SetActiveControl(NULL, FALSE);
     if (m_lItems.num != 0)
     {
-        SetActiveControl(&m_aItemRows[nSelectedItem - nTopItem], 1);
+        SetActiveControl(&m_aItemRows[nSelectedItem - nTopItem], TRUE);
     }
 }
 // Xbox 0x000E8020
@@ -1350,7 +1350,7 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
     if (pCreature != NULL)
     {
         CResRef* pPortrait = &pCreature->GetPortrait(1);
-        m_lblPort.m_cBorder.m_cParams.SetFillImage(*pPortrait, 0);
+        m_lblPort.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         {
             CExoString sDefense(pCreature->GetStats()->GetArmorClass(0));
             m_lblDef.m_cText.m_cParams.SetText(sDefense);
@@ -1476,7 +1476,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         }
         CSWGuiControl* pDescription = &m_lblDescription;
         m_lbxDescription.AddControls(&pDescription, 1, 0, 0, 0);
-        m_lbxDescription.SetSelectedControl(&m_lblDescription, 0);
+        m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
         m_lblRanalog.SetShown(m_lbxDescription.IsOversized());
     }
 }
@@ -1501,7 +1501,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
             }
             else
             {
@@ -1526,7 +1526,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
                     if (m_lItems.num == 0)
                     {
                         m_lblUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-                        SetActiveControl(NULL, 0);
+                        SetActiveControl(NULL, FALSE);
                         m_lblDescription.m_cText.m_cParams.SetText("");
                     }
                 }
@@ -1598,7 +1598,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     if (m_lItems.num == 0)
     {
         m_lblUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        SetActiveControl(NULL, 0);
+        SetActiveControl(NULL, FALSE);
         CExoString sEmpty("");
         m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
     }

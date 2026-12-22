@@ -96,7 +96,7 @@ Vector CSWBehaviorCameraCombat::CalculateDesiredLocation(  // PC 0x006D14E0  Xbo
     {
         fTurn = m_Acceleration
                     .Update(Vector(0.0f, m_fTurnAcceleration, 0.0f),
-                            fTimeStep, 1, 0, 0, 0)
+                            fTimeStep, TRUE, FALSE, FALSE, FALSE)
                     .m_vRate.m_fY;
     }
     else

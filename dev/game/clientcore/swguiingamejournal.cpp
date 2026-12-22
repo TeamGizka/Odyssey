@@ -75,27 +75,27 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     }
 #endif
 #ifdef _XBOX
-    InitControl(m_lblSwapText, "LBL_SWAPTEXT", 1);
-    InitControl(m_lblSwapButton, "LBL_SWAPBUTTON", 1);
-    InitControl(m_lblQuestItems, "LBL_QUESTITEMS", 1);
-    InitControl(m_lblXButton, "LBL_XBUTTON", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblImage, "LBLA_IMAGE", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxItems, "LB_ITEMS", 1);
-    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", 1);
-    InitControl(m_lblSort, "LBL_SORT", 1);
-    InitControl(m_lblSortButton, "LBL_SORTBUTTON", 1);
-    InitControl(m_lblRAnalog, "LBL_RANALOG", 1);
+    InitControl(m_lblSwapText, "LBL_SWAPTEXT", TRUE);
+    InitControl(m_lblSwapButton, "LBL_SWAPBUTTON", TRUE);
+    InitControl(m_lblQuestItems, "LBL_QUESTITEMS", TRUE);
+    InitControl(m_lblXButton, "LBL_XBUTTON", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblImage, "LBLA_IMAGE", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", TRUE);
+    InitControl(m_lblSort, "LBL_SORT", TRUE);
+    InitControl(m_lblSortButton, "LBL_SORTBUTTON", TRUE);
+    InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
 #else
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbxItems, "LB_ITEMS", 1);
-    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", 1);
-    InitControl(m_btnQuestItems, "BTN_QUESTITEMS", 1);
-    InitControl(m_btnSwapText, "BTN_SWAPTEXT", 1);
-    InitControl(m_btnSort, "BTN_SORT", 1);
-    InitControl(m_btnExit, "BTN_EXIT", 1);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbxItems, "LB_ITEMS", TRUE);
+    InitControl(m_lblItemDescription, "LBL_ITEM_DESCRIPTION", TRUE);
+    InitControl(m_btnQuestItems, "BTN_QUESTITEMS", TRUE);
+    InitControl(m_btnSwapText, "BTN_SWAPTEXT", TRUE);
+    InitControl(m_btnSort, "BTN_SORT", TRUE);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -104,32 +104,32 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbxItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 
     CSWGuiListBox* pItems = &m_lbxItems;
     pItems->m_bShowScrollBar = 1;
 
 #ifndef _XBOX
     CSWGuiButton* pQuestItems = &m_btnQuestItems;
-    pQuestItems->SetFocusable(0);
+    pQuestItems->SetFocusable(FALSE);
     pQuestItems->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     CSWGuiButton* pSwapText = &m_btnSwapText;
-    pSwapText->SetFocusable(0);
+    pSwapText->SetFocusable(FALSE);
     pSwapText->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     CSWGuiButton* pSort = &m_btnSort;
-    pSort->SetFocusable(0);
+    pSort->SetFocusable(FALSE);
     pSort->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                    (CSWGuiHandler)&CSWGuiPanel::OnBlackButtonPressed);
     CSWGuiButton* pExit = &m_btnExit;
-    pExit->SetFocusable(0);
+    pExit->SetFocusable(FALSE);
     pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
                    (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 
-    pItems->SetSelectOnLeftClick(1);
+    pItems->SetSelectOnLeftClick(TRUE);
 #endif
-    SetActiveControl(pItems, 0);
+    SetActiveControl(pItems, FALSE);
 
     int nNextSort = g_nJournalSortType + 1;
     if (nNextSort >= 4)
@@ -249,7 +249,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
     pDescription->SetExtent(extent);
     CSWGuiControl* pLabel = pDescription;
     m_lblItemDescription.AddControls(&pLabel, 1, 0, 0, 0);
-    m_lblItemDescription.SetSelectedControl(pDescription, 0);
+    m_lblItemDescription.SetSelectedControl(pDescription, FALSE);
 #ifdef _XBOX
     m_lblRAnalog.SetVisible(m_lblItemDescription.IsOversized());
 #endif
@@ -291,15 +291,15 @@ void CSWGuiInGameJournal::PopulateItemListBox()
     m_lbxItems.AddControls(aControls, 1, 1, 0);
     if (m_pLastSelectedItem != NULL)
     {
-        m_pLastSelectedItem->SetActive(0);
+        m_pLastSelectedItem->SetActive(FALSE);
     }
     if (aControls.num > 0)
     {
-        m_lbxItems.SetSelectedControl(0, 0);
+        m_lbxItems.SetSelectedControl(0, FALSE);
     }
     else
     {
-        m_lbxItems.SetSelectedControl(-1, 0);
+        m_lbxItems.SetSelectedControl(-1, FALSE);
         m_lblDescription.m_cText.m_cParams.SetText("");
         OnControlEntered(NULL);
     }
@@ -447,7 +447,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         break;
         case 41:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            m_pManager->AddPanel(m_pQuestItemPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+            m_pManager->AddPanel(m_pQuestItemPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
             break;
         case 40:
         case 45:
@@ -519,7 +519,7 @@ void CSWGuiInGameJournal::OnPanelAdded()
     m_lblTitle.m_cText.m_cParams.SetText(sSort);
     PopulateItemListBox();
 #ifndef _XBOX
-    m_btnExit.HandleMouseOver(0);
+    m_btnExit.HandleMouseOver(FALSE);
 #endif
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();

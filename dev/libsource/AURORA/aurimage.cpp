@@ -866,7 +866,7 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     fwrite(&header, 0x12, 1, pFile);
 #ifdef _XBOX
 
-    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, 0);
+    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, FALSE);
     ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
     ImageDup(pBuffer, nWidth, nHeight, nBPP);
     nSize = nWidth * nHeight * nBPP;

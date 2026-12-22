@@ -2480,7 +2480,7 @@ void CClientExoAppInternal::QueryExitProgram()  // PC 0x005F6960
     pMessageBox->SetAllowCancel(TRUE);
     pMessageBox->SetMessage(0xA56C);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-        pMessageBox, 1, 1);
+        pMessageBox, 1, TRUE);
     pMessageBox->SetCallback(
         pMessageBox, (CSWGuiHandler)&CClientExoAppInternal::HandleExitGameButton, NULL);
     g_pExoInput->SetActive(TRUE);
@@ -3823,7 +3823,7 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x005FCA30
     m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                             CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
     if (m_bMainMenuTransition == TRUE)
     {
@@ -3860,7 +3860,7 @@ void CClientExoAppInternal::DisplayStartScreen()
     if (!bSkipped)
     {
         m_pSWGuiManager->AddPanel(m_pStartupPanel,
-                                  CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                                  CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
         SetInputClass(INPUT_CLASS_GUI, TRUE);
         StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
     }
@@ -5582,7 +5582,7 @@ void CClientExoAppInternal::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSa
                 Vector vBlack(0.0f, 0.0f, 0.0f);
                 m_pGuiInGame->StartGlobalFade(0, 0.0f, 0.0f, vBlack);
             }
-            m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
 
         SetInputActive(FALSE, FALSE);
@@ -7304,7 +7304,7 @@ void CClientExoAppInternal::StartPazaakGame(int nSideDeck, const CExoString& sEn
     CSWGuiPazaakStart* pPanel = new CSWGuiPazaakStart(m_pSWGuiManager, nWager, nSideDeck,
                                                    bTutorial, oidOpponent);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
-    m_pSWGuiManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+    m_pSWGuiManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_START);
 }
 // PC 0x005F3950  Xbox 0x00021BC0
@@ -7817,7 +7817,7 @@ int CClientExoAppInternal::LoadOptions()
     pGFF->GetTopLevelStruct(&cStruct);
     g_pAppManager->GetClientExoApp()->GetClientOptions()->LoadFromGFF(pGFF, &cStruct);
     g_pAurora->ResetGammaRamp(
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), 0);
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), FALSE);
     if (pGFF != NULL)
     {
         delete pGFF;
@@ -7846,7 +7846,7 @@ int CClientExoAppInternal::LoadOptions()
     pClientExoApp = g_pAppManager->GetClientExoApp();
 
     g_pAurora->ResetGammaRamp(
-        pClientExoApp->GetClientOptions()->GetGammaSetting(), 0);
+        pClientExoApp->GetClientOptions()->GetGammaSetting(), FALSE);
 
     return 1;
 }
@@ -8204,11 +8204,11 @@ void CClientExoAppInternal::StartCreditSequence(const Vector& vColor,  // PC 0x0
             {
                 if (m_bEvilEndingHackInProgress)
                 {
-                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
                 }
                 else
                 {
-                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, 1);
+                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
                 }
             }
             pCredits->m_vColor = vColor;
@@ -9052,7 +9052,7 @@ void CClientExoAppInternal::StartServices(int bPlayLoadMusic,
     if (bPlayLoadMusic)
     {
         g_pAurora->ResetGammaRamp(
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), 0);
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetGammaSetting(), FALSE);
     }
     else
     {
@@ -9071,7 +9071,7 @@ void CClientExoAppInternal::StartServices(int bPlayLoadMusic,
         if (g_pExoResMan->Exists("LEGALDX", RESTYPE_RIM, (unsigned long*)NULL))
             g_pExoResMan->AddResourceImageFile("RIMSXBOX:LEGALDX");
         m_pLegalScreen = new CSWGuiLegalScreen(m_pSWGuiManager, nLegalDisplayMinimum);
-        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, 1);
+        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, TRUE);
         ((CSWGuiLegalScreen*)m_pLegalScreen)->SetImage("leclogo");
     }
     InitializeMoviePlayer();
@@ -10235,7 +10235,7 @@ void CClientExoAppInternal::DisplayMainMenu(int bScanContent)
     m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
     SetInputClass(INPUT_CLASS_GUI);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             CSWGuiManager::PANEL_MODE_FOREGROUND, 1);
+                             CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     if (bScanContent)
     {
         MountDownloadedContent(FALSE, bScanContent);

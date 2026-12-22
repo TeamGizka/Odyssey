@@ -723,7 +723,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionLockActions(int nCommand,
         if (nCommand == 483)
         {
             pObject->AsSWSObject()->AddUnlockObjectAction(oidTarget,
-                                                              OBJECT_INVALID, 0);
+                                                              OBJECT_INVALID, FALSE);
             return 0;
         }
         if (nCommand == 484)
@@ -1094,7 +1094,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionUseSkill(int nCommand,
     {
         pGameObject->AsSWSCreature()->UseSkill(nSkill, nSubSkill, oidTarget,
             Vector(0.0f, 0.0f, 0.0f),
-            pGameObject->AsSWSCreature()->GetArea()->GetId(), oidItemUsed, 0);
+            pGameObject->AsSWSCreature()->GetArea()->GetId(), oidItemUsed, FALSE);
     }
     return 0;
 }

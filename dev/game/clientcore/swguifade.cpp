@@ -148,7 +148,7 @@ CSWGuiFade::CSWGuiFade(CSWGuiManager* pManager)
         StartLoadFromLayout(cLayout);
     }
 #endif
-    InitControl(m_lblMessage, "LBL_MSG", 1);
+    InitControl(m_lblMessage, "LBL_MSG", TRUE);
     StopLoadFromLayout();
     m_cExtent.m_nTop = 0;
     m_cExtent.m_nLeft = 0;

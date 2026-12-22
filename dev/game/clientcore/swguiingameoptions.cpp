@@ -11,7 +11,7 @@
 // PC 0x006AAAD0
 void CSWGuiInGameOptions::OnPanelRemoved()
 {
-    SetActiveControl(NULL, 0);
+    SetActiveControl(NULL, FALSE);
 #ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
 #endif
@@ -25,7 +25,7 @@ void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
         CSWGuiSaveLoad* pPanel = new CSWGuiSaveLoad(GetManager(), FALSE, FALSE);
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006AAB80  Xbox 0x000DD900
@@ -37,7 +37,7 @@ void CSWGuiInGameOptions::OnSaveGame(CSWGuiControl* pControl)
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
         CSWGuiSaveLoad* pPanel = new CSWGuiSaveLoad(GetManager(), TRUE, FALSE);
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006AAC10  Xbox 0x000DD990
@@ -47,7 +47,7 @@ void CSWGuiInGameOptions::OnGameplay(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiInGameGameplay* pPanel = new CSWGuiInGameGameplay(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006AAC90  Xbox 0x000DDA10
@@ -57,7 +57,7 @@ void CSWGuiInGameOptions::OnFeedback(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiOptionsFeedback* pPanel = new CSWGuiOptionsFeedback(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006AAD10  Xbox 0x000DDA90
@@ -67,7 +67,7 @@ void CSWGuiInGameOptions::OnAutopause(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiInGameAutoPause* pPanel = new CSWGuiInGameAutoPause(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 
@@ -78,7 +78,7 @@ void CSWGuiInGameOptions::OnGraphics(CSWGuiControl* pControl)  // PC 0x006AAD90
     if (bSelected != FALSE)
     {
         CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 #endif
@@ -89,7 +89,7 @@ void CSWGuiInGameOptions::OnSound(CSWGuiControl* pControl)
     if (bSelected != FALSE)
     {
         CSWGuiOptionsSound* pPanel = new CSWGuiOptionsSound(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006AAE90  Xbox 0x000DDB90
@@ -157,7 +157,7 @@ void CSWGuiInGameOptions::SetDescription(unsigned long nStrRef)
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
-    pListBox->SetSelectedControl(&m_lblDescription, 0);
+    pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
@@ -187,13 +187,13 @@ void CSWGuiInGameOptions::OnPanelAdded()
         }
         if (nSlot >= 0 && nSlot < 8)
         {
-            SetActiveControl(&m_aOptions[nSlot], 0);
+            SetActiveControl(&m_aOptions[nSlot], FALSE);
         }
     }
 #endif
     if (GetActiveControl() == NULL)
     {
-        SetActiveControl(&m_aOptions[0], 0);
+        SetActiveControl(&m_aOptions[0], FALSE);
     }
 }
 // PC 0x006AB1B0  Xbox 0x000DDD90
@@ -208,7 +208,7 @@ void CSWGuiInGameOptions::OnQuit(CSWGuiControl* pControl)
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiInGameOptions::ReallyQuit, NULL);
         pMessageBox->SetMessage(42348);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     }
 }
 // PC 0x006AB220  Xbox 0x000DDE00
@@ -291,7 +291,7 @@ void CSWGuiInGameOptions::SetActiveButton(int nOption)
 {
     if (nOption >= 0 && nOption < 8)
     {
-        SetActiveControl(&m_aOptions[nOption], 0);
+        SetActiveControl(&m_aOptions[nOption], FALSE);
     }
 }
 // PC 0x006AB2F0  Xbox 0x000DDEC0
@@ -300,20 +300,20 @@ CSWGuiInGameOptions::CSWGuiInGameOptions(CSWGuiManager* pManager)
 {
     StartLoadFromLayout("optionsingame");
 #ifdef _XBOX
-    InitControl(m_aOptions[0], "BTN_LOADGAME", 1);
-    InitControl(m_aOptions[1], "BTN_SAVEGAME", 1);
-    InitControl(m_aOptions[2], "BTN_GAMEPLAY", 1);
-    InitControl(m_aOptions[3], "BTN_FEEDBACK", 1);
-    InitControl(m_aOptions[4], "BTN_AUTOPAUSE", 1);
-    InitControl(m_aOptions[5], "BTN_GRAPHICSSOUND", 1);
-    InitControl(m_aOptions[6], "BTN_QUIT", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblSelect, "LBL_SELECT", 1);
-    InitControl(m_lblStart, "LBL_START", 1);
-    InitControl(m_lblExit, "LBL_EXIT", 1);
-    InitControl(m_lblScrollIcon, "LBL_RANALOG", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_aOptions[0], "BTN_LOADGAME", TRUE);
+    InitControl(m_aOptions[1], "BTN_SAVEGAME", TRUE);
+    InitControl(m_aOptions[2], "BTN_GAMEPLAY", TRUE);
+    InitControl(m_aOptions[3], "BTN_FEEDBACK", TRUE);
+    InitControl(m_aOptions[4], "BTN_AUTOPAUSE", TRUE);
+    InitControl(m_aOptions[5], "BTN_GRAPHICSSOUND", TRUE);
+    InitControl(m_aOptions[6], "BTN_QUIT", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblSelect, "LBL_SELECT", TRUE);
+    InitControl(m_lblStart, "LBL_START", TRUE);
+    InitControl(m_lblExit, "LBL_EXIT", TRUE);
+    InitControl(m_lblScrollIcon, "LBL_RANALOG", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
@@ -338,23 +338,23 @@ CSWGuiInGameOptions::CSWGuiInGameOptions(CSWGuiManager* pManager)
             0, this, (CSWGuiHandler)&CSWGuiInGameOptions::OnEnterSlot);
         m_aOptions[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_aOptions[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-        m_aOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_aOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_aOptions[0], 0);
+    pPanel->SetActiveControl(&m_aOptions[0], FALSE);
 #else
-    InitControl(m_aOptions[0], "BTN_LOADGAME", 1);
-    InitControl(m_aOptions[1], "BTN_SAVEGAME", 1);
-    InitControl(m_aOptions[2], "BTN_GAMEPLAY", 1);
-    InitControl(m_aOptions[3], "BTN_FEEDBACK", 1);
-    InitControl(m_aOptions[4], "BTN_AUTOPAUSE", 1);
-    InitControl(m_aOptions[5], "BTN_GRAPHICS", 1);
-    InitControl(m_aOptions[6], "BTN_SOUND", 1);
-    InitControl(m_aOptions[7], "BTN_QUIT", 1);
-    InitControl(m_lblTitle, "LBL_TITLE", 1);
-    InitControl(m_lbDescription, "LB_DESC", 1);
+    InitControl(m_aOptions[0], "BTN_LOADGAME", TRUE);
+    InitControl(m_aOptions[1], "BTN_SAVEGAME", TRUE);
+    InitControl(m_aOptions[2], "BTN_GAMEPLAY", TRUE);
+    InitControl(m_aOptions[3], "BTN_FEEDBACK", TRUE);
+    InitControl(m_aOptions[4], "BTN_AUTOPAUSE", TRUE);
+    InitControl(m_aOptions[5], "BTN_GRAPHICS", TRUE);
+    InitControl(m_aOptions[6], "BTN_SOUND", TRUE);
+    InitControl(m_aOptions[7], "BTN_QUIT", TRUE);
+    InitControl(m_lblTitle, "LBL_TITLE", TRUE);
+    InitControl(m_lbDescription, "LB_DESC", TRUE);
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
-    InitControl(m_btnExit, "BTN_EXIT", 1);
+    InitControl(m_btnExit, "BTN_EXIT", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -380,12 +380,12 @@ CSWGuiInGameOptions::CSWGuiInGameOptions(CSWGuiManager* pManager)
     {
         m_aOptions[i].AddEvent(
             0, this, (CSWGuiHandler)&CSWGuiInGameOptions::OnEnterSlot);
-        m_aOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        m_aOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
     }
     CSWGuiButton* pExit = &m_btnExit;
     pExit->m_bFocusable = 0;
     pExit->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiPanel* pPanel = this;
-    pPanel->SetActiveControl(&m_aOptions[0], 0);
+    pPanel->SetActiveControl(&m_aOptions[0], FALSE);
 #endif
 }

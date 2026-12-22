@@ -111,23 +111,23 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
 #ifdef _XBOX
         sControl.Format("3D_MODEL%d", i + 1);
         CSWGui3DSceneView* pView = &pCharacter->m_viewModel;
-        InitControl(*pView, sControl, 1);
+        InitControl(*pView, sControl, TRUE);
         sControl.Format("BTN_SEL%d", i + 1);
         CSWGuiButton* pButton = &pCharacter->m_btnSelect;
-        InitControl(*pButton, sControl, 1);
+        InitControl(*pButton, sControl, TRUE);
 #else
         sControl.Format("BTN_SEL%d", i + 1);
         CSWGuiButton* pButton = &pCharacter->m_btnSelect;
-        InitControl(*pButton, sControl, 1);
+        InitControl(*pButton, sControl, TRUE);
         sControl.Format("3D_MODEL%d", i + 1);
         CSWGui3DSceneView* pView = &pCharacter->m_viewModel;
-        InitControl(*pView, sControl, 1);
+        InitControl(*pView, sControl, TRUE);
 #endif
         pButton->m_cBorder.m_cParams.m_vColor =
             CGuiInGame::COLOR_BLUE;
         pButton->m_cHilite.m_cParams.m_vColor =
             CGuiInGame::COLOR_YELLOW;
-        pButton->m_cHilite.m_cParams.SetPulsingAlpha(1, 1, 0);
+        pButton->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
         pButton->AddEvent(
             GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiClassSelection::OnEnterButton);
@@ -226,25 +226,25 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     }
 
 #ifdef _XBOX
-    InitControl(m_lblA, "LBL_A", 1);
-    InitControl(m_lblB, "LBL_B", 1);
-    InitControl(m_lblAccept, "LBL_ACCEPT", 1);
-    InitControl(m_lblBack, "LBL_BACK", 1);
+    InitControl(m_lblA, "LBL_A", TRUE);
+    InitControl(m_lblB, "LBL_B", TRUE);
+    InitControl(m_lblAccept, "LBL_ACCEPT", TRUE);
+    InitControl(m_lblBack, "LBL_BACK", TRUE);
 #endif
-    InitControl(m_lblInstruction, "LBL_INSTRUCTION", 1);
-    InitControl(m_lblCharGen, "LBL_CHAR_GEN", 1);
-    InitControl(m_lblDescription, "LBL_DESC", 1);
-    InitControl(m_lblClass, "LBL_CLASS", 1);
+    InitControl(m_lblInstruction, "LBL_INSTRUCTION", TRUE);
+    InitControl(m_lblCharGen, "LBL_CHAR_GEN", TRUE);
+    InitControl(m_lblDescription, "LBL_DESC", TRUE);
+    InitControl(m_lblClass, "LBL_CLASS", TRUE);
 #ifndef _XBOX
-    InitControl(m_btnBack, "BTN_BACK", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
-    SetActiveControl(&m_aCharacters[0].m_btnSelect, 0);
+    SetActiveControl(&m_aCharacters[0].m_btnSelect, FALSE);
     m_sModule = sModule;
 #ifdef _XBOX
     float fProgress = (float)(nProgress + 1) / LOAD_STEPS;
@@ -329,7 +329,7 @@ void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
         m_pSelectedCreature = m_aCharacters[i].m_pCreature;
         CSWGuiMainCharGen* pCharGen =
             new CSWGuiMainCharGen(m_pManager, m_pSelectedCreature, this);
-        m_pManager->AddPanel(pCharGen, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pCharGen, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 
 }

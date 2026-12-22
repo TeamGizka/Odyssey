@@ -184,14 +184,14 @@ CSWGuiInGameOptKeyMappings::CSWGuiInGameOptKeyMappings(CSWGuiManager* pManager)
     m_pCaptureButton = NULL;
 
     StartLoadFromLayout("OPTKeyMapping");
-    InitControl(m_lblTitle, "LBL_Title", 1);
-    InitControl(m_btnDefault, "BTN_Default", 1);
-    InitControl(m_btnAccept, "BTN_Accept", 1);
-    InitControl(m_btnCancel, "BTN_Cancel", 1);
-    InitControl(m_btnFilterMove, "BTN_Filter_Move", 1);
-    InitControl(m_btnFilterGame, "BTN_Filter_Game", 1);
-    InitControl(m_btnFilterMini, "BTN_Filter_Mini", 1);
-    InitControl(m_lstEvents, "LST_EventList", 1);
+    InitControl(m_lblTitle, "LBL_Title", TRUE);
+    InitControl(m_btnDefault, "BTN_Default", TRUE);
+    InitControl(m_btnAccept, "BTN_Accept", TRUE);
+    InitControl(m_btnCancel, "BTN_Cancel", TRUE);
+    InitControl(m_btnFilterMove, "BTN_Filter_Move", TRUE);
+    InitControl(m_btnFilterGame, "BTN_Filter_Game", TRUE);
+    InitControl(m_btnFilterMini, "BTN_Filter_Mini", TRUE);
+    InitControl(m_lstEvents, "LST_EventList", TRUE);
     StopLoadFromLayout();
 
     m_btnFilterMove.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
@@ -209,19 +209,19 @@ CSWGuiInGameOptKeyMappings::CSWGuiInGameOptKeyMappings(CSWGuiManager* pManager)
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnFilterMove);
     m_btnFilterMove.AddEvent(CSWGuiControl::EVENT_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::FixFilterColors);
-    m_btnFilterMove.SetFocusable(0);
+    m_btnFilterMove.SetFocusable(FALSE);
     m_btnFilterGame.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnFilterGame);
     m_btnFilterGame.AddEvent(CSWGuiControl::EVENT_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::FixFilterColors);
-    m_btnFilterGame.SetFocusable(0);
+    m_btnFilterGame.SetFocusable(FALSE);
     m_btnFilterMini.AddEvent(CSWGuiControl::EVENT_SELECT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnFilterMini);
     m_btnFilterMini.AddEvent(CSWGuiControl::EVENT_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::FixFilterColors);
-    m_btnFilterMini.SetFocusable(0);
+    m_btnFilterMini.SetFocusable(FALSE);
 
-    SetActiveControl(&m_lstEvents, 0);
+    SetActiveControl(&m_lstEvents, FALSE);
 }
 // PC 0x006EE040
 void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
@@ -444,7 +444,7 @@ void CSWGuiInGameOptKeyMappings::SetCaptureEvent(CSWGuiKeyMapButton* pButton)
         {
             m_pCaptureButton->SetEditing(FALSE);
         }
-        m_lstEvents.SetSelectOnLeftClick(0);
+        m_lstEvents.SetSelectOnLeftClick(FALSE);
         SetCaptureKeyboardKeys(FALSE);
     }
 
@@ -452,7 +452,7 @@ void CSWGuiInGameOptKeyMappings::SetCaptureEvent(CSWGuiKeyMapButton* pButton)
     {
         m_pCaptureButton = pButton;
         pButton->SetEditing(TRUE);
-        m_lstEvents.SetSelectOnLeftClick(1);
+        m_lstEvents.SetSelectOnLeftClick(TRUE);
         SetCaptureKeyboardKeys(TRUE);
     }
 }

@@ -102,10 +102,10 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
             if (i == m_nState)
             {
 #ifndef _XBOX
-                m_aNumbers[i].SetEnabled(1);
-                m_aSteps[i].SetEnabled(1);
+                m_aNumbers[i].SetEnabled(TRUE);
+                m_aSteps[i].SetEnabled(TRUE);
 #endif
-                m_aHilights[i].SetActive(1);
+                m_aHilights[i].SetActive(TRUE);
                 m_aNumbers[i].m_cText.m_cParams.SetColor(
                     CGuiInGame::COLOR_YELLOW);
                 m_aSteps[i].m_cText.m_cParams.SetColor(
@@ -117,7 +117,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
             }
             else
             {
-                m_aHilights[i].SetActive(0);
+                m_aHilights[i].SetActive(FALSE);
                 CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
                 pParams->m_bPulsing = 0;
                 pParams = &m_aSteps[i].m_cText.m_cParams;
@@ -137,18 +137,18 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
                     m_aSteps[i].m_cText.m_cParams.SetColor(
                         CGuiInGame::DISABLED_TEXT);
 #else
-                    m_aNumbers[i].SetEnabled(0);
-                    m_aSteps[i].SetEnabled(0);
+                    m_aNumbers[i].SetEnabled(FALSE);
+                    m_aSteps[i].SetEnabled(FALSE);
                 }
                 else
                 {
-                    m_aNumbers[i].SetEnabled(0);
-                    m_aSteps[i].SetEnabled(0);
+                    m_aNumbers[i].SetEnabled(FALSE);
+                    m_aSteps[i].SetEnabled(FALSE);
 #endif
                 }
             }
         }
-        SetActiveControl(&m_aSteps[m_nState], 0);
+        SetActiveControl(&m_aSteps[m_nState], FALSE);
     }
 
 #ifdef _XBOX
@@ -182,7 +182,7 @@ void CSWGuiLevelUpPanel::OnSelectPowersButton(CSWGuiControl* pControl)
         pPanel =
             new CSWGuiPowersLevelUp(m_pManager, m_pCreature->GetObjectId());
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006EE3D0  Xbox 0x00126CE0
@@ -201,7 +201,7 @@ void CSWGuiLevelUpPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
         pPanel = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, TRUE,
                                         nGeneralFeats == 0);
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006EE480  Xbox 0x00126D90
@@ -214,7 +214,7 @@ void CSWGuiLevelUpPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
     {
         pPanel = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, TRUE);
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006EE500  Xbox 0x00126E10
@@ -227,7 +227,7 @@ void CSWGuiLevelUpPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
     {
         pPanel = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, TRUE);
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
     }
 }
 // PC 0x006EE580  Xbox 0x00126E90
@@ -235,31 +235,31 @@ void CSWGuiLevelUpPanel::CancelledByChild()
 {
     m_nState--;
     ChangeState(FALSE);
-    m_pParent->SetVisible(1);
+    m_pParent->SetVisible(TRUE);
 }
 // PC 0x006EE5B0  Xbox 0x00126EC0
 void CSWGuiLevelUpPanel::AbilitySelectionCompleted()
 {
-    m_pParent->SetVisible(1);
+    m_pParent->SetVisible(TRUE);
     m_pParent->AbilitiesChanged();
     ChangeState(FALSE);
 }
 // PC 0x006EE5D0
 void CSWGuiLevelUpPanel::FeatSelectionCompleted()
 {
-    m_pParent->SetVisible(1);
+    m_pParent->SetVisible(TRUE);
     ChangeState(FALSE);
 }
 // PC 0x006EE5D0
 void CSWGuiLevelUpPanel::SkillSelectionCompleted()
 {
-    m_pParent->SetVisible(1);
+    m_pParent->SetVisible(TRUE);
     ChangeState(FALSE);
 }
 // PC 0x006EE5D0  Xbox 0x00126EE0
 void CSWGuiLevelUpPanel::PowersSelectionCompleted()
 {
-    m_pParent->SetVisible(1);
+    m_pParent->SetVisible(TRUE);
     ChangeState(FALSE);
 }
 // Dead code: not in the PC executable
@@ -322,9 +322,9 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
 #else
     if (!m_bCanCancel)
     {
-        m_btnBack.SetEnabled(0);
+        m_btnBack.SetEnabled(FALSE);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        m_btnCancel.SetVisible(0);
+        m_btnCancel.SetVisible(FALSE);
     }
     CSWGuiPanel::OnPanelAdded();
 #endif
@@ -381,20 +381,20 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     nNumber = 0;
 
     StartLoadFromLayout("LEVELUPPNL");
-    InitControl(m_lblBackground, "LBL_BG", 1);
+    InitControl(m_lblBackground, "LBL_BG", TRUE);
     for (int i = 0; i < 5; i++)
     {
         sName.Format("LBL_%d", i + 1);
-        InitControl(m_aHilights[i], sName, 1);
-        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(1, 0, 1);
+        InitControl(m_aHilights[i], sName, TRUE);
+        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
         sName.Format("BTN_STEPNAME%d", i + 1);
-        InitControl(m_aSteps[i], sName, 1);
+        InitControl(m_aSteps[i], sName, TRUE);
         sName.Format("LBL_NUM%d", i + 1);
-        InitControl(m_aNumbers[i], sName, 1);
+        InitControl(m_aNumbers[i], sName, TRUE);
     }
 #ifndef _XBOX
-    InitControl(m_btnBack, "BTN_BACK", 1);
-    InitControl(m_btnCancel, "BTN_CANCEL", 1);
+    InitControl(m_btnBack, "BTN_BACK", TRUE);
+    InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
 #endif
     StopLoadFromLayout();
 
@@ -412,9 +412,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[0].SetVisible(0);
-        m_aHilights[0].SetVisible(0);
-        m_aNumbers[0].SetVisible(0);
+        m_aSteps[0].SetVisible(FALSE);
+        m_aHilights[0].SetVisible(FALSE);
+        m_aNumbers[0].SetVisible(FALSE);
         m_anStateUsed[0] = 0;
     }
 
@@ -433,9 +433,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[1].SetVisible(0);
-        m_aHilights[1].SetVisible(0);
-        m_aNumbers[1].SetVisible(0);
+        m_aSteps[1].SetVisible(FALSE);
+        m_aHilights[1].SetVisible(FALSE);
+        m_aNumbers[1].SetVisible(FALSE);
         m_anStateUsed[1] = 0;
     }
 
@@ -454,9 +454,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[2].SetVisible(0);
-        m_aHilights[2].SetVisible(0);
-        m_aNumbers[2].SetVisible(0);
+        m_aSteps[2].SetVisible(FALSE);
+        m_aHilights[2].SetVisible(FALSE);
+        m_aNumbers[2].SetVisible(FALSE);
         m_anStateUsed[2] = 0;
 
         CExoArrayList<unsigned long> lstGrantedFeats;
@@ -467,7 +467,7 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
             pInfoBox->SetSkillList(lstGrantedFeats, CSWGuiInGameSkillEntry::ABILITY_FEAT);
             pInfoBox->SetMessage(0xA512);
-            m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, 1);
+            m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
     }
 
@@ -484,9 +484,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[3].SetVisible(0);
-        m_aHilights[3].SetVisible(0);
-        m_aNumbers[3].SetVisible(0);
+        m_aSteps[3].SetVisible(FALSE);
+        m_aHilights[3].SetVisible(FALSE);
+        m_aNumbers[3].SetVisible(FALSE);
         m_anStateUsed[3] = 0;
     }
 
@@ -501,10 +501,10 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     m_bCenterHorizontal = 1;
     m_bCenterVertical = 1;
 #ifndef _XBOX
-    m_btnBack.SetFocusable(0);
+    m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(39, this,
                        (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
-    m_btnCancel.SetFocusable(0);
+    m_btnCancel.SetFocusable(FALSE);
     m_btnCancel.AddEvent(39, this,
                          (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnCancelPressed);
 #endif

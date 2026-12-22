@@ -123,7 +123,7 @@ public:
                       const CResRef& resIcon)
     {
         m_aSkills[nIndex].m_nSkill = nSkill;
-        m_aSkills[nIndex].m_cLeftImage.m_cParams.SetImage(resIcon, 0);
+        m_aSkills[nIndex].m_cLeftImage.m_cParams.SetImage(resIcon, FALSE);
     }
 
     CSWGuiFlowSkillStruct m_aSkills[3];
