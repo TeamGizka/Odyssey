@@ -372,7 +372,6 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
     float fDistance1;
     float fDistance2;
     bool bSameObject;
-
     if (pEmitter1->m_pAurObject && pEmitter1->m_pAurObject == pEmitter2->m_pAurObject)
     {
         bSameObject = true;
@@ -402,7 +401,6 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
             return nDistance1 > nDistance2 ? -1 : 1;
         }
     }
-
     if (pEmitter1->m_pAurObject && !pEmitter2->m_pAurObject)
     {
         return 1;
@@ -458,12 +456,15 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         float fDifference = fDistance1 - fDistance2;
         if (fabs(fDifference) >= 0.01f)
         {
-            return fDifference > 0.0f ? -1 : 1;
+            if (fDifference > 0.0f)
+            {
+                return -1;
+            }
+            return 1;
         }
         return pEmitter1 > pEmitter2 ? -1 : 1;
     }
 }
-//
 // PC 0x005E69E0
 SingleEmitterContainer::SingleEmitterContainer(PartEmitter* pEmitter)
 {
@@ -1804,8 +1805,7 @@ int Scene::SaveVisibility(char* sPath, char* sName)
                 m_lstRooms[i]->m_lstVisibleRooms.m_nCount);
         for (int j = 0; j < m_lstRooms[i]->m_lstVisibleRooms.m_nCount; j++)
         {
-            fprintf(pFile, "  %s\n",
-                    m_lstRooms[i]->m_lstVisibleRooms[j]->m_sName);
+            fprintf(pFile, "  %s\n", m_lstRooms[i]->m_lstVisibleRooms[j]->m_sName);
         }
     }
 
