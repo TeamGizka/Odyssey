@@ -6597,20 +6597,34 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
     }
     int nCrustEffect = 0;
     int nShortStat = STYLE_SWITCH_STAT_NONE;
-    if (GetStat(STAT_CHI) < GetRequirementForStyle(nStyle, STAT_CHI, &nCrustEffect) && !GetStatus(STATUS_TRANSFORMED))
+    int nRequired = GetRequirementForStyle(nStyle, STAT_CHI, &nCrustEffect);
+    if (GetStat(STAT_CHI) < nRequired && !GetStatus(STATUS_TRANSFORMED))
     {
         bAfford = FALSE;
         nShortStat = STAT_CHI;
     }
-    else if (GetStat(STAT_FOCUS) < GetRequirementForStyle(nStyle, STAT_FOCUS, &nCrustEffect))
+    else
     {
-        bAfford = FALSE;
-        nShortStat = STAT_FOCUS;
+        nRequired = GetRequirementForStyle(nStyle, STAT_FOCUS, &nCrustEffect);
+        if (GetStat(STAT_FOCUS) < nRequired)
+        {
+            bAfford = FALSE;
+            nShortStat = STAT_FOCUS;
+        }
+        else
+        {
+            nRequired = GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect);
+            if (GetStat(STAT_HEALTH) < nRequired)
+            {
+                bAfford = FALSE;
+                nShortStat = STAT_HEALTH;
+            }
+        }
     }
-    else if (GetStat(STAT_HEALTH) < GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect))
+    if (PLAYER_STAT_DEBUG)
     {
-        bAfford = FALSE;
-        nShortStat = STAT_HEALTH;
+        // [INFERRED] disabled line: the image keeps nShortStat in memory, so its address reached a call that was compiled out
+        GetRequirementForStyle(nStyle, nShortStat, &nShortStat);
     }
     if (bFeedback && !bAfford)
     {
@@ -6751,20 +6765,6 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
     return bOverride;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
