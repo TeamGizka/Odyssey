@@ -50,7 +50,7 @@ char* vodebug(char* szArgs)
 static inline C2DA* GetEmotionTable();
 static inline C2DA* GetAlienVOTable();
 // PC 0x005E6960 GOG 0x005E6990 Xbox 0x0019C3D0
-inline CSWSDialogLinkEntry::CSWSDialogLinkEntry()
+inline CSWSDialogLinkReply::CSWSDialogLinkReply()
     : m_bDisplayInactive(0)
 {
 }
@@ -85,12 +85,12 @@ inline CSWSDialogBase::CSWSDialogBase()
 {
 }
 // PC 0x005E57C0 GOG 0x005E57F0
-CSWSDialogActiveEntry::CSWSDialogActiveEntry()
+CSWSDialogLinkEntry::CSWSDialogLinkEntry()
     : m_nIndex(0)
 {
 }
 // PC 0x005E5820 GOG 0x005E5850
-CSWSDialogActiveEntry::~CSWSDialogActiveEntry()
+CSWSDialogLinkEntry::~CSWSDialogLinkEntry()
 {
 }
 // PC 0x005E5870 GOG 0x005E58A0
@@ -269,7 +269,7 @@ void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
     }
 }
 // PC 0x005E5B60 GOG 0x005E5B90 Xbox 0x0019B8E0
-void CSWSDialog::LoadDialogLinkedNode(CSWSDialogActiveEntry& link, CResGFF* pGFF,
+void CSWSDialog::LoadDialogLinkedNode(CSWSDialogLinkEntry& link, CResGFF* pGFF,
                                       CResStruct& resStruct, int& bSuccess,
                                       unsigned long nReplies)
 {
@@ -419,7 +419,7 @@ BOOL CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
         {
             bActive = bActive2;
         }
-        else if (m_pStartingEntries[nStart].m_nLogic == CSWSDialogActiveEntry::LOGIC_AND)
+        else if (m_pStartingEntries[nStart].m_nLogic == CSWSDialogLinkEntry::LOGIC_AND)
         {
             bActive = bActive1 && bActive2;
         }
@@ -1312,7 +1312,7 @@ BOOL CSWSDialog::HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
         {
             bActive = bActive1;
         }
-        else if (m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nLogic == CSWSDialogActiveEntry::LOGIC_AND)
+        else if (m_pReplies[nReplyIndex].m_pEntries[nNextEntry].m_nLogic == CSWSDialogLinkEntry::LOGIC_AND)
         {
             bActive = bActive1 && bActive2;
         }
@@ -1524,7 +1524,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
         {
             if (m_pEntries[nNode].m_nReplies)
             {
-                m_pEntries[nNode].m_pReplies = new CSWSDialogLinkEntry[m_pEntries[nNode].m_nReplies];
+                m_pEntries[nNode].m_pReplies = new CSWSDialogLinkReply[m_pEntries[nNode].m_nReplies];
             }
             for (nLink = 0; bSuccess && nLink < (unsigned long)m_pEntries[nNode].m_nReplies; ++nLink)
             {
@@ -1552,7 +1552,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
             m_pReplies[nNode].m_nEntries = pGFF->GetListCount(&resLinks);
             if (m_pReplies[nNode].m_nEntries)
             {
-                m_pReplies[nNode].m_pEntries = new CSWSDialogActiveEntry[m_pReplies[nNode].m_nEntries];
+                m_pReplies[nNode].m_pEntries = new CSWSDialogLinkEntry[m_pReplies[nNode].m_nEntries];
             }
             for (nLink = 0; bSuccess && nLink < (unsigned long)m_pReplies[nNode].m_nEntries; ++nLink)
             {
@@ -1578,7 +1578,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     }
     else
     {
-        m_pStartingEntries = new CSWSDialogActiveEntry[m_nStartingEntries];
+        m_pStartingEntries = new CSWSDialogLinkEntry[m_nStartingEntries];
     }
     for (nNode = 0; bSuccess && nNode < (unsigned long)m_nStartingEntries; ++nNode)
     {
@@ -1687,7 +1687,7 @@ int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
         {
             bActive = bActive1;
         }
-        else if (m_pStartingEntries[nStart].m_nLogic == CSWSDialogActiveEntry::LOGIC_AND)
+        else if (m_pStartingEntries[nStart].m_nLogic == CSWSDialogLinkEntry::LOGIC_AND)
         {
             bActive = bActive1 && bActive2;
         }
@@ -2395,7 +2395,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
             {
                 bActive = bActive2;
             }
-            else if (m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nLogic == CSWSDialogActiveEntry::LOGIC_AND)
+            else if (m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nLogic == CSWSDialogLinkEntry::LOGIC_AND)
             {
                 bActive = bActive1 && bActive2;
             }
@@ -3128,10 +3128,4 @@ static inline C2DA* GetEmotionTable()
 static inline C2DA* GetAlienVOTable()
 {
     return g_pRules->Get2DArrays()->m_pAlienVO;
-}
-
-// Dead code: not in the PC executable
-inline CSWSDialogLinkReply::CSWSDialogLinkReply()
-{
-    m_bDisplayInactive = FALSE;
 }

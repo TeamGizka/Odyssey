@@ -32,11 +32,11 @@ public:
     unsigned short m_nAnimation;
 };
 
-class CSWSDialogActiveEntry
+class CSWSDialogLinkEntry
 {
 public:
-    CSWSDialogActiveEntry();
-    ~CSWSDialogActiveEntry();
+    CSWSDialogLinkEntry();
+    ~CSWSDialogLinkEntry();
 
     enum { LOGIC_AND = 0, LOGIC_OR = 1 };
 
@@ -60,20 +60,18 @@ public:
     CExoString m_sParamStrB;
 };
 
-class CSWSDialogLinkEntry : public CSWSDialogActiveEntry
+class CSWSDialogLinkReply : public CSWSDialogLinkEntry
 {
 public:
-    CSWSDialogLinkEntry();
+    CSWSDialogLinkReply();
 
     enum { LINK_INDEX_NONE = 0 };
 
     BOOL m_bDisplayInactive;
 };
 
-class CSWSDialogLinkReply : public CSWSDialogLinkEntry
+class CSWSDialogStartingEntry : public CSWSDialogLinkEntry
 {
-public:
-    CSWSDialogLinkReply();
 };
 
 class CSWSDialogBase
@@ -238,7 +236,7 @@ public:
                        int& bSuccess);
     void LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
                           CResStruct& resStruct, int& bSuccess);
-    void LoadDialogLinkedNode(CSWSDialogActiveEntry& link, CResGFF* pGFF,
+    void LoadDialogLinkedNode(CSWSDialogLinkEntry& link, CResGFF* pGFF,
                               CResStruct& resStruct, int& bSuccess,
                               unsigned long nReplies);
     BOOL LoadDialog(CResGFF* pGFF, BOOL bLoadReplies);
@@ -273,7 +271,7 @@ public:
     int m_nReplies;
     CSWSDialogReply* m_pReplies;
     int m_nStartingEntries;
-    CSWSDialogActiveEntry* m_pStartingEntries;
+    CSWSDialogLinkEntry* m_pStartingEntries;
     CResRef m_cEndConversationScript;
     CResRef m_cEndConversationAbortedScript;
     BOOL m_bSkippable;
@@ -333,7 +331,7 @@ public:
     CSWSDialogEntry();
 
     int m_nReplies;
-    CSWSDialogLinkEntry* m_pReplies;
+    CSWSDialogLinkReply* m_pReplies;
 };
 
 class CSWSDialogReply : public CSWSDialogNode
@@ -342,7 +340,7 @@ public:
     CSWSDialogReply();
 
     int m_nEntries;
-    CSWSDialogActiveEntry* m_pEntries;
+    CSWSDialogLinkEntry* m_pEntries;
     int m_nReplyIndex;
 };
 
