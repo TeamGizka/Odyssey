@@ -3118,6 +3118,10 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
 //
 //
 //
+//
+//
+//
+//
 // PC 0x004B1FC0
 void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
@@ -3132,32 +3136,28 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
             cData.SetNull();
         }
     }
-    if (nEventId != CAIMaster::EVENT_SIGNAL_EVENT)
+    if (nEventId == CAIMaster::EVENT_SIGNAL_EVENT)
     {
-        cData.Free();
-        return;
-    }
-
-    CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
-    EXOASSERTMSG(pEvent, "CArea::EventHandler processing an event without a CScriptEvent when one was expected.");
-    if (pEvent->m_nType == SCRIPTEVENT_TYPE_USERDEFINED)
-    {
-        CGameObject_AI* pAI = GetCGameObject_AI();
-        pAI->m_nUserDefinedEventNumber = pEvent->GetInteger(0);
-        CResRef* pScript = GetScript(SCRIPT_AREA_ON_USER_DEFINED);
-        if (pScript)
+        CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
+        EXOASSERTMSG(pEvent, "CArea::EventHandler processing an event without a CScriptEvent when one was expected.");
+        if (pEvent->m_nType == SCRIPTEVENT_TYPE_USERDEFINED)
         {
-            pScript->CopyToString(sScript);
-            pVirtualMachine->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+            int nEventNumber = pEvent->GetInteger(0);
+            GetCGameObject_AI()->m_nUserDefinedEventNumber = nEventNumber;
+            CResRef* pScript = GetScript(SCRIPT_AREA_ON_USER_DEFINED);
+            if (pScript)
+            {
+                pScript->CopyToString(sScript);
+                pVirtualMachine->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+            }
+            delete pEvent;
+            return;
         }
         delete pEvent;
     }
-    else
-    {
-        delete pEvent;
-        cData.Free();
-    }
+    cData.Free();
 }
+//
 // PC 0x004ADF80
 void CArea::EnableHalfShadowsAllCreatures()
 {
