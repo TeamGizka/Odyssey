@@ -768,7 +768,7 @@ public:
     enum { SPELL_RESISTANCE_RESISTED = 1 };
     unsigned long AIActionSpeak(CSWSObjectActionNode* pNode);
     BOOL AddDoCommandAction(void* pScriptSituation);
-    int AIActionBarkString(CSWSObjectActionNode* pNode);
+    unsigned long AIActionBarkString(CSWSObjectActionNode* pNode);
     unsigned long AIActionPlaySound(CSWSObjectActionNode* pNode);
     unsigned long AIActionDoCommand(CSWSObjectActionNode* pNode);
     unsigned long AIActionSetCommandable(CSWSObjectActionNode* pNode);
@@ -1400,21 +1400,21 @@ public:
 
     unsigned long AIActionCastSpell(CSWSObjectActionNode* pNode);
     unsigned long AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pNode);
-    int AIActionCombat(CSWSObjectActionNode* pNode);
-    int AIActionDisarmMine(CSWSObjectActionNode* pNode);
+    unsigned long AIActionCombat(CSWSObjectActionNode* pNode);
+    unsigned long AIActionDisarmMine(CSWSObjectActionNode* pNode);
     unsigned long AIActionDrive(CSWSObjectActionNode* pNode);
     unsigned long DriveUpdateLocation(BOOL bRun);
     unsigned long AIActionDropItem(CSWSObjectActionNode* pNode);
-    int AIActionExamineMine(CSWSObjectActionNode* pNode);
-    int AIActionFlagMine(CSWSObjectActionNode* pNode);
+    unsigned long AIActionExamineMine(CSWSObjectActionNode* pNode);
+    unsigned long AIActionFlagMine(CSWSObjectActionNode* pNode);
     unsigned long AIActionHeal(CSWSObjectActionNode* pNode);
     unsigned long AIActionItemCastSpell(CSWSObjectActionNode* pNode);
     unsigned long AIActionMoveToPoint(CSWSObjectActionNode* pNode);
-    int AIActionPhysicalAttacks(CSWSObjectActionNode* pNode);
+    unsigned long AIActionPhysicalAttacks(CSWSObjectActionNode* pNode);
     unsigned long AIActionPickPocket(CSWSObjectActionNode* pNode);
     unsigned long AIActionPickUpItem(CSWSObjectActionNode* pNode);
-    int AIActionRecoverMine(CSWSObjectActionNode* pNode);
-    int AIActionSetMine(CSWSObjectActionNode* pNode);
+    unsigned long AIActionRecoverMine(CSWSObjectActionNode* pNode);
+    unsigned long AIActionSetMine(CSWSObjectActionNode* pNode);
     unsigned long AIActionTaunt(CSWSObjectActionNode* pNode);
     void BroadcastAttackOfOpportunity(unsigned long oidTarget);
     void BroadcastAttackDataToParty(CSWCCMessageData* pData,
@@ -1746,8 +1746,8 @@ public:
     unsigned long AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction);
     unsigned long AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction);
     unsigned long AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pAction);
-    int AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction);
-    int AIActionPartyFollowLeader(CSWSObjectActionNode* pAction);
+    unsigned long AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction);
+    unsigned long AIActionPartyFollowLeader(CSWSObjectActionNode* pAction);
 
 
     enum { ENCOUNTER_CREATURE_DESTROY_DELAY = 5000 };
@@ -1817,7 +1817,7 @@ public:
                                         BOOL bCheckRestrictions, BOOL bFeedback);
     unsigned char CanEquipWeapon(CSWSItem* pItem, unsigned long* pnSlot,
                                  BOOL bCheckRestrictions, BOOL bFeedback);
-    int AIActionSurrenderToEnemies(CSWSObjectActionNode* pAction);
+    unsigned long AIActionSurrenderToEnemies(CSWSObjectActionNode* pAction);
     void SurrenderToEnemies(BOOL bKeepOwnEffects);
     void PossessCreature(unsigned long oidCreature);
     void UnpossessCreature();

@@ -1386,7 +1386,7 @@ unsigned char CSWSObject::GetAIStateReputation(unsigned long oidObject)  // PC 0
     return 0;
 }
 // PC 0x0057CE00  Xbox 0x001E8670
-int CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
+unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
 {
     unsigned long nStrRef = (unsigned long)pNode->m_pParameter[0];
     STR_RES cResult;

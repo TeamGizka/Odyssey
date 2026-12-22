@@ -4085,8 +4085,8 @@ AurSetAntiAliasingMode
 ?LoadArea@CSWSArea@@QAEHH@Z
 ?SetTargetPosition@CPathfindInformation@@QAEXABVVector@@@Z
 ?Reset@CAvoidCreature@@QAEXXZ
-?AIActionFlagMine@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
-?AIActionExamineMine@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionFlagMine@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
+?AIActionExamineMine@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?SetDetectMode@CSWSCreature@@QAEXE@Z
 ?SetStealthMode@CSWSCreature@@QAEXEH@Z
 ?SetCombatMode@CSWSCreature@@QAEXEH@Z
@@ -4099,7 +4099,7 @@ AurSetAntiAliasingMode
 ?AIActionCheckMoveToObjectRadius@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionCheckMoveToPoint@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionCheckMoveToPointRadius@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
-?AIActionCheckMoveToFollowRadius@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionCheckMoveToFollowRadius@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionEncounterCreatureDestroySelf@CSWSCreature@@QAEKXZ
 ?CanEquipWeapon@CSWSCreature@@QAEEPAVCSWSItem@@PAKHH@Z
 ?CheckProficiencies@CSWSCreature@@QAEHPAVCSWSItem@@K@Z
@@ -4107,7 +4107,7 @@ AurSetAntiAliasingMode
 ?AIActionEquipItem@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionAreaWait@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?TerminateClientSidePath@CSWSCreature@@QAEXH@Z
-?AIActionPartyFollowLeader@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionPartyFollowLeader@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?ComputeTotalWalkDistance@CSWSCreature@@QAEMXZ
 ?WalkUpdateLocation_QuickWalk_FollowLeader_Offset@CSWSCreature@@QAEHPAVCSWPartyMemberData@@PAVCSWPartyFollowDataArray@@AAMH@Z
 ?WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Path@CSWSCreature@@QAEHPAVCSWPartyMemberData@@PAVCSWPartyFollowDataArray@@AAMH@Z
@@ -4167,15 +4167,15 @@ AurSetAntiAliasingMode
 ?GetAction@CSWSCreature@@QAEPAVCSWSObjectActionNode@@K@Z
 ?SurrenderToEnemies@CSWSCreature@@QAEXH@Z
 ?GetUserActionsPending@CSWSCreature@@QAEHXZ
-?AIActionRecoverMine@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
-?AIActionDisarmMine@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
-?AIActionSetMine@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionRecoverMine@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
+?AIActionDisarmMine@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
+?AIActionSetMine@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?CanEquipItem@CSWSCreature@@QAEEPAVCSWSItem@@PAKHHH@Z
 ?WalkUpdateLocation_QuickWalk_FollowLeader_FindPath@CSWSCreature@@QAEHPAVCSWPartyMemberData@@PAVCSWPartyFollowDataArray@@AAMH@Z
 ?SetVisibilityList@CSWSCreature@@QAEXPAV?$CExoArrayList@PAVCSWVisibilityNode@@@@@Z
 ?UpdateVisibleList@CSWSCreature@@QAEXE@Z
 ?AddToVisibleList@CSWSCreature@@QAEXKHHEH@Z
-?AIActionSurrenderToEnemies@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionSurrenderToEnemies@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?CanUseItem@CSWSCreature@@QAEHPAVCSWSItem@@H@Z
 ?AddToInvitationsOffered@CSWSCreature@@QAEXK@Z
 ?AddToInvitationsIgnored@CSWSCreature@@QAEXK@Z
@@ -5301,7 +5301,7 @@ AurSetAntiAliasingMode
 ?AddDoCommandAction@CSWSObject@@QAEHPAX@Z
 ?GetReputation@CSWSObject@@QAEHKH@Z
 ?GetAIStateReputation@CSWSObject@@QAEEK@Z
-?AIActionBarkString@CSWSObject@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionBarkString@CSWSObject@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionPlaySound@CSWSObject@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionPlayAnimation@CSWSObject@@QAEKPAVCSWSObjectActionNode@@@Z
 ?AIActionOpenDoor@CSWSObject@@QAEKPAVCSWSObjectActionNode@@@Z
@@ -5886,7 +5886,7 @@ AurSetAntiAliasingMode
 ?HandlePathfindError@CPathfindInformation@@QAEXHPAD@Z
 ?SendAttackSummaryFeedback@CSWSCreature@@QAEXK@Z
 ?SetAttackSummaryFeedbackEffectData@CSWSCreature@@QAEXHK@Z
-?AIActionCombat@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionCombat@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ?CreateNewAttackActions@CSWSCreature@@QAEXHHK@Z
 ?ResolveRangedAnimations@CSWSCreature@@QAEXPAVCSWSObject@@HH@Z
 ?ResolveRangedHit@CSWSCreature@@QAEXPAVCSWSObject@@@Z
@@ -5926,7 +5926,7 @@ AurSetAntiAliasingMode
 ?ResolveRangedAttack@CSWSCreature@@QAEXPAVCSWSObject@@HHHHHH@Z
 ?ResolveMeleeAttack@CSWSCreature@@QAEXPAVCSWSObject@@HHHHHH@Z
 ?ResolveAttack@CSWSCreature@@QAEXKHHHHHH@Z
-?AIActionPhysicalAttacks@CSWSCreature@@QAEHPAVCSWSObjectActionNode@@@Z
+?AIActionPhysicalAttacks@CSWSCreature@@QAEKPAVCSWSObjectActionNode@@@Z
 ??0CSWClass@@QAE@XZ
 ??1CSWClass@@QAE@XZ
 ?GetAttackBonus@CSWClass@@QAEEE@Z
