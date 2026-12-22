@@ -2354,8 +2354,10 @@ BOOL CExoSound::Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosit
 // PC 0x0066F490
 BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CExoString& sVoiceOver)
 {
-    unsigned int nResult = 0;
     CExoString sName;
+    unsigned int nResult = 0;
+    int nCue;
+    _PCSoundCue* pPCCue;
     if (sVoiceOver.IsEmpty())
     {
         return FALSE;
@@ -2380,12 +2382,15 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
         {
             sName = pVOSoundBank->m_pSoundBank->m_sName + sVoiceOver;
             sName = sName.LowerCase();
-            int nCue = -1;
+            nCue = -1;
             if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == 1)
             {
-                for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
+                CSoundBankData* pData = pSoundBank->GetData();
+                for (int i = 0; i < pData->m_lCues.num; i++)
                 {
-                    if (!_stricmp((sName + "f").CStr(), pSoundBank->GetData()->m_lCues[i]->m_pCueData->m_sName.CStr()))
+                    _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                    CExoString sFemale("f");
+                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), (sName + sFemale).CStr()))
                     {
                         nCue = i;
                         break;
@@ -2394,9 +2399,11 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
             }
             if (nCue == -1)
             {
-                for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
+                CSoundBankData* pData = pSoundBank->GetData();
+                for (int i = 0; i < pData->m_lCues.num; i++)
                 {
-                    if (!_stricmp(pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), sName.CStr()))
+                    _PCSoundCue* pSoundCue = pData->m_lCues[i];
+                    if (!_stricmp(pSoundCue->m_pCueData->m_sName.CStr(), sName.CStr()))
                     {
                         nCue = i;
                         break;
@@ -2411,7 +2418,7 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
                 pCue->m_nCue = nCue;
                 pCue->m_nVariation = -1;
                 pCue->LoadLip(FALSE);
-                _PCSoundCue* pPCCue = NULL;
+                pPCCue = NULL;
                 if (!(pSoundBank->PlayCue(NULL, nCue, &pPCCue, FALSE, m_bSlowMode, nResult)))
                 {
                     SOUNDAPI_LoadSoundFlags(0);
@@ -2526,13 +2533,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
