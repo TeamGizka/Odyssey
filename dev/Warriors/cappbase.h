@@ -54,7 +54,7 @@ public:
     const char* GetLastWorldMapDestination();
     void SetLastWorldMapDestination(CExoString sDestination);
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
-    void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
+    void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCompleteScript);
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
     BOOL IsJadeMasterSave(const CExoString& sSaveName);
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);

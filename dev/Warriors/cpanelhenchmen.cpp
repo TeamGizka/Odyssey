@@ -125,6 +125,7 @@ void CPanelHenchmen::UpdateSelectedLabel()
 // PC 0x00552A60
 void CPanelHenchmen::SetDescription(int nHenchman)
 {
+    CGuiLabel* pLabel;
     m_lbDesc.ClearItems();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
@@ -134,7 +135,7 @@ void CPanelHenchmen::SetDescription(int nHenchman)
             nHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
         }
         CGuiLabel* pProto = m_lbDesc.m_pProtoItem->AsLabel();
-        CGuiLabel* pLabel = new CGuiLabel;
+        pLabel = new CGuiLabel;
         pLabel->Initialize(pProto->m_cExtent, pProto);
         if (pPlayer->GetHenchmanState(nHenchman, 0) == 0)
         {
@@ -149,7 +150,8 @@ void CPanelHenchmen::SetDescription(int nHenchman)
         }
         else
         {
-            pLabel->m_cText.SetStrRef(pPlayer->GetHenchmanDecription(nHenchman));
+            CGuiText* pText = &pLabel->m_cText;
+            pText->SetStrRef(pPlayer->GetHenchmanDecription(nHenchman));
         }
         CGuiExtent cExtent = pLabel->m_cExtent;
         cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);

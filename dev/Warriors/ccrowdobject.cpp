@@ -2229,7 +2229,8 @@ void CCrowdObject::SpawnAndKill()
 void CCrowdObject::UpdateVehicles(bool bThink)
 {
     CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    m_vPlayerPosition = pPlayerCreature->m_cPositional.GetPosition();
+    Vector vPosition = pPlayerCreature->m_cPositional.GetPosition();
+    m_vPlayerPosition = vPosition;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->m_nCurrentHenchman);
 

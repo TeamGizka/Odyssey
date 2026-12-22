@@ -854,13 +854,14 @@ void CAppBase::UpdateGamePaused()
 }
 
 // PC 0x0040E6C0
-void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie)
+void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCompleteScript)
 {
     if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
     {
-        CResRef cSecondMovie(sSecondMovie);
-        GetGuiManager()->GetLoadingScreen()->m_lMovies.Add(cSecondMovie);
+        CResRef cCompleteScript(sCompleteScript);
         CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
+        pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
+        pLoadingScreen = GetGuiManager()->GetLoadingScreen();
         CResRef cMovie(sMovie);
         pLoadingScreen->m_lMovies.Add(cMovie);
     }
@@ -874,9 +875,10 @@ void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSe
             g_bBeginScene = FALSE;
         }
         GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        CResRef cSecondMovie(sSecondMovie);
-        GetGuiManager()->GetLoadingScreen()->m_lMovies.Add(cSecondMovie);
+        CResRef cCompleteScript(sCompleteScript);
         CPanelLoadingScreen* pLoadingScreen = GetGuiManager()->GetLoadingScreen();
+        pLoadingScreen->m_lCompleteScripts.Add(cCompleteScript);
+        pLoadingScreen = GetGuiManager()->GetLoadingScreen();
         CResRef cMovie(sMovie);
         pLoadingScreen->m_lMovies.Add(cMovie);
         UpdateScreen(FALSE, TRUE);
@@ -919,8 +921,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
-//
 //
 //
 //
