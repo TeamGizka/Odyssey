@@ -86,6 +86,9 @@ void CKnockbackInfo::ResolveOrientation(int nDirection)
         m_nDirection = KNOCKBACK_DIRECTION_RIGHT;
         break;
     case KNOCKBACK_DIRECTION_BACK:
+        m_vDirection = -vOrientation;
+        m_nDirection = KNOCKBACK_DIRECTION_BACK;
+        break;
     default:
         m_vDirection = -vOrientation;
         m_nDirection = KNOCKBACK_DIRECTION_BACK;

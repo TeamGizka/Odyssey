@@ -16,7 +16,7 @@
 const int CGrid::DISPLAY_GRID = 0;
 
 // PC 0x00475C90
-static BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector& vLineStart, const Vector& vLineEnd)
+BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector& vLineStart, const Vector& vLineEnd)
 {
     Vector vLine(vLineEnd.m_fX - vLineStart.m_fX, vLineEnd.m_fY - vLineStart.m_fY, 0.0f);
     Vector vToPoint1(vPoint1.m_fX - vLineStart.m_fX, vPoint1.m_fY - vLineStart.m_fY, 0.0f);
