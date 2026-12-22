@@ -278,11 +278,8 @@ void COleReader::Initialize()
     fseek(m_pFile, 0, SEEK_END);
     m_nFileLength = ftell(m_pFile);
     fseek(m_pFile, 0, SEEK_SET);
-    if (fread(m_aHeader, 1, OLE_SECTOR_SIZE, m_pFile) != OLE_SECTOR_SIZE)
-    {
-        return;
-    }
-    if (strncmp((char*)m_aHeader, s_aOleSignature, 8) != 0)
+    BOOL bHeaderOk = fread(m_aHeader, 1, OLE_SECTOR_SIZE, m_pFile) == OLE_SECTOR_SIZE && strncmp((char*)m_aHeader, s_aOleSignature, 8) == 0;
+    if (!bHeaderOk)
     {
         return;
     }
@@ -311,8 +308,8 @@ void COleReader::Initialize()
     }
 
     m_nSBDNumber = 0;
-    int nSBDMaxLength = 10;
     int nSBDCurrent = 0;
+    int nSBDMaxLength = 10;
     long nSBDStart = GetLong(0x3C);
     if (nSBDStart > 0)
     {
