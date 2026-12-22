@@ -1659,7 +1659,7 @@ int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
     return bShrunk;
 }
 // Dead code: not in the PC executable
-int CSWSArea::PlotPath(CPathfindInformation* pPathfind,
+unsigned long CSWSArea::PlotPath(CPathfindInformation* pPathfind,
                        unsigned __int64 nFlags)
 {
     return 0;

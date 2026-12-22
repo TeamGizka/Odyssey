@@ -229,7 +229,7 @@ void CWorldTimer::ResetTimer(CWorldTimer* pTimer)
     m_nSnapshotScale = 100;
 }
 // PC 0x004ADF50  Xbox 0x00276E40
-int CWorldTimer::AddWorldTimes(unsigned long nDay1, unsigned long nTime1,
+unsigned long CWorldTimer::AddWorldTimes(unsigned long nDay1, unsigned long nTime1,
                                unsigned long nDay2, unsigned long nTime2,
                                unsigned long* pnDay, unsigned long* pnTime)
 {
@@ -520,7 +520,7 @@ void CWorldTimer::SetWorldTime(unsigned long nYear, unsigned long nMonth,
     SetWorldTime(nCalendarDay, nTimeOfDay, bUpdateSnapshot);
 }
 // PC 0x004AE460  Xbox 0x00277360
-int CWorldTimer::SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1,
+unsigned long CWorldTimer::SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1,
                                     unsigned long nDay2, unsigned long nTime2,
                                     unsigned long* pnDay, unsigned long* pnTime)
 {

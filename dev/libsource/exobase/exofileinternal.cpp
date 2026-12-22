@@ -149,7 +149,7 @@ unsigned long CExoFileInternal::GetOffset()
     return 0;
 }
 // PC 0x005EB990  Xbox 0x00138970
-unsigned long CExoFileInternal::GetSize()
+int CExoFileInternal::GetSize()
 {
     if (m_pFile != NULL)
     {
@@ -163,7 +163,7 @@ unsigned long CExoFileInternal::GetSize()
             return nSize;
         }
     }
-    return (unsigned long)-1;
+    return -1;
 }
 // PC 0x005EB9F0  Xbox 0x001389D0
 unsigned long CExoFileInternal::Read(CExoString* text, unsigned long count)

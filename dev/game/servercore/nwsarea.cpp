@@ -2313,7 +2313,7 @@ int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
     return bFailed;
 }
 #endif
-int CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x005064D0  Xbox 0x001CB390
+unsigned long CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x005064D0  Xbox 0x001CB390
 {
     Vector vRaisedStart = vStart;
     Vector vRaisedEnd = vEnd;

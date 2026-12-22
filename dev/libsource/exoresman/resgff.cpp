@@ -39,7 +39,7 @@ void CResGFF::Pack(unsigned char nFlag, unsigned long nSize)
     }
 
     if (100 * (m_nFieldIndicesLost + m_nListIndicesLost) /
-            (unsigned long)GetTotalSize() <= nFlag)
+            GetTotalSize() <= nFlag)
     {
         return;
     }
@@ -556,7 +556,7 @@ int CResGFF::InitializeForWriting()
     return (int)pStructs;
 }
 // PC 0x00410D60  Xbox 0x00146740
-int CResGFF::AddStruct(unsigned long nStructType)
+unsigned long CResGFF::AddStruct(unsigned long nStructType)
 {
     if (m_pHeader != NULL && m_pStructs != NULL)
     {
@@ -581,7 +581,7 @@ int CResGFF::AddStruct(unsigned long nStructType)
     return -1;
 }
 // PC 0x00410E20  Xbox 0x00146800
-int CResGFF::AddLabel(char* szLabel)
+unsigned long CResGFF::AddLabel(char* szLabel)
 {
     if (m_pHeader == NULL || m_pLabels == NULL)
     {
@@ -790,7 +790,7 @@ BOOL CResGFF::GetFileData(char* szFileName)
     return TRUE;
 }
 // PC 0x004111C0  Xbox 0x00146BA0
-int CResGFF::GetElementType(CResStruct* pStructure)
+unsigned long CResGFF::GetElementType(CResStruct* pStructure)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
     if (pStruct == NULL)
@@ -800,7 +800,7 @@ int CResGFF::GetElementType(CResStruct* pStructure)
     return pStruct->m_nType;
 }
 // PC 0x00411200  Xbox 0x00146BE0
-int CResGFF::GetFieldCount(CResStruct* pStructure)
+unsigned long CResGFF::GetFieldCount(CResStruct* pStructure)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
     if (pStruct == NULL)
@@ -914,7 +914,7 @@ BOOL CResGFF::WriteGFFData(CExoFile& file, unsigned long& nSize)
            nListIndicesBytes;
 }
 // PC 0x00411540  Xbox 0x00146F20
-int CResGFF::GetTotalSize()
+unsigned long CResGFF::GetTotalSize()
 {
     if (m_pHeader == NULL)
     {
@@ -1064,7 +1064,7 @@ CResGFFField* CResGFF::AddField(CResStruct* pStructure, char* szLabel,
     return &m_pFields[nField];
 }
 // PC 0x00411880  Xbox 0x00147270
-int CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
+unsigned long CResGFF::GetFieldType(CResStruct* pStructure, char* szLabel,
                           unsigned long nIndex)
 {
     unsigned long nField;
@@ -2294,7 +2294,7 @@ unsigned __int64 CResGFF::ByteSwap64(unsigned __int64 nValue)
     return nValue;
 }
 // Dead code: not in the PC executable
-char* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
+CResGFFLabel* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
 {
     CResGFFField* pField = GetField(pStructure, nIndex);
     if (pField == NULL || m_pLabels == NULL)
@@ -2305,10 +2305,10 @@ char* CResGFF::GetLabel(CResStruct* pStructure, unsigned long nIndex)
     {
         return NULL;
     }
-    return (char*)m_pLabels[pField->m_nLabelIndex].m_anName;
+    return &m_pLabels[pField->m_nLabelIndex];
 }
 // Dead code: not in the PC executable
-void* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
+unsigned char* CResGFF::GetDataLayoutField(CResGFFField* pField, unsigned long& nSize)
 {
     if (pField == NULL)
     {

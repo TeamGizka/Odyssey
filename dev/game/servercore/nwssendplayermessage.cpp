@@ -239,7 +239,7 @@ BOOL CSWSMessage::ComputeLastUpdate_GuiKnownSpells(CSWSCreature* pCreature,
                  nOld++)
             {
                 unsigned long nSpell = pLastUpdate->GetKnownSpell(nClass, nLevel, nOld);
-                if (nSpell == (unsigned long)pStats->GetKnownSpell(nClass, nLevel, nCurrent[nLevel]))
+                if (nSpell == pStats->GetKnownSpell(nClass, nLevel, nCurrent[nLevel]))
                     nCurrent[nLevel]++;
                 else
                     pLastUpdate->m_aSpellsRemoved[nClass].Add(nSpell);
@@ -3561,7 +3561,7 @@ void CSWSMessage::WriteGameObjUpdate_WriteInventorySlotAdd(
     AddActiveItemPropertiesToMessage(pItem, pCreature);
 }
 // PC 0x00567780  Xbox 0x0022A7C0
-int CSWSMessage::SelectCategoryForGameObject(CGameObject* pGameObject,
+unsigned long CSWSMessage::SelectCategoryForGameObject(CGameObject* pGameObject,
     CSWSObject* pPlayerObject)
 {
     int nCategory = GAME_OBJECT_CATEGORY_NONE;
@@ -8171,7 +8171,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
     bMessageFull = FALSE;
     DeleteLastUpdateObjectsInOtherAreas(pPlayer);
     g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
-    if ((unsigned long)PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
+    if (PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
     {
         nStage = GAME_OBJECT_STAGE_PLAYER;
         if (pArea != NULL && pPlayerObject != NULL)
@@ -8179,14 +8179,14 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
             ComputeGameObjectUpdateForObject(pPlayer, pPlayerObject, pObjectArray,
                 pPlayerObject->GetId());
         }
-        if ((unsigned long)PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
+        if (PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
         {
             nStage = GAME_OBJECT_STAGE_MAJOR_GUI;
             if (pArea != NULL && pPlayerObject != NULL)
             {
                 WriteGameObjUpdate_MajorGUIPanels(pPlayer);
             }
-            if ((unsigned long)PeekAtWriteMessageSize() >= GAME_OBJECT_UPDATE_SIZE_LIMIT)
+            if (PeekAtWriteMessageSize() >= GAME_OBJECT_UPDATE_SIZE_LIMIT)
             {
                 bMessageFull = TRUE;
             }
@@ -8211,7 +8211,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
         {
             nStage = GAME_OBJECT_STAGE_MINOR_GUI;
             WriteGameObjUpdate_MinorGUIPanels(pPlayer);
-            if ((unsigned long)PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
+            if (PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
             {
                 nStage = GAME_OBJECT_STAGE_RESERVED_CATEGORY;
                 if (ComputeGameObjectUpdateForCategory(GAME_OBJECT_CATEGORY_RESERVED_3,
@@ -8225,7 +8225,7 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer,
                     {
                         nStage = GAME_OBJECT_STAGE_PARTY_AI;
                         WriteGameObjUpdate_PartyAIState(pPlayer);
-                        if ((unsigned long)PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
+                        if (PeekAtWriteMessageSize() < GAME_OBJECT_UPDATE_SIZE_LIMIT)
                         {
                             nStage = GAME_OBJECT_STAGE_TRIGGERS;
                             if (ComputeGameObjectUpdateForCategory(GAME_OBJECT_CATEGORY_TRIGGER,

@@ -518,7 +518,7 @@ void CClientExoApp::RestartMoviesIfNecessary()  // PC 0x005ED980
 }
 #endif
 // PC 0x005ED990  Xbox 0x0001B7F0
-int CClientExoApp::GetApplicationId()
+unsigned long CClientExoApp::GetApplicationId()
 {
     return g_pAppManager->m_nAppId;
 }

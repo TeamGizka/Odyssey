@@ -2378,7 +2378,7 @@ void* CRes::GetData()
     return m_pResource;
 }
 // PC 0x00644760  Xbox 0x0001C8A0
-unsigned long CRes::GetSize()
+int CRes::GetSize()
 {
     return m_nSize;
 }

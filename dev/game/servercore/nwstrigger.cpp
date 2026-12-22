@@ -208,7 +208,7 @@ void CSWSTrigger::SetCreator(unsigned long oidCreator)
     }
 }
 // PC 0x0058C830  Xbox 0x00202BA0
-int CSWSTrigger::GetTargetArea()
+unsigned long CSWSTrigger::GetTargetArea()
 {
     if (m_nTriggerType != 0)
     {

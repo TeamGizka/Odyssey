@@ -818,7 +818,7 @@ BOOL CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
     return TRUE;
 }
 // PC 0x00584EC0  Xbox 0x00207740
-int CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
+unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
 {
     Vector vTarget;
     if (GetDead() == 1)
@@ -1047,7 +1047,7 @@ void CSWSPlaceable::CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer)
     }
 }
 // PC 0x00587710  Xbox 0x00209FD0
-int CSWSPlaceable::GetItemCount(BOOL bDropableOnly)
+unsigned long CSWSPlaceable::GetItemCount(BOOL bDropableOnly)
 {
     if (m_bHasInventory == FALSE)
         return 0;
@@ -1460,7 +1460,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, unsigned long oidCaller
     return;
 }
 // PC 0x00588690  Xbox 0x0020AFE0
-int CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
+unsigned long CSWSPlaceable::AcquireItemsFromObject(unsigned long oidSource,
                                         BOOL bDropableOnly)
 {
     CSWSCreature* pCreature =

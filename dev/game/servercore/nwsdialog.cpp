@@ -1284,7 +1284,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     return bSuccess;
 }
 // PC 0x005A3640  Xbox 0x0018C1F0
-int CSWSDialog::GetStartEntry(CSWSObject* pOwner)
+unsigned long CSWSDialog::GetStartEntry(CSWSObject* pOwner)
 {
     unsigned long nStart;
     for (nStart = 0; nStart < (unsigned long)m_nStartingEntries; ++nStart)

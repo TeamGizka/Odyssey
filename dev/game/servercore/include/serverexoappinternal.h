@@ -213,7 +213,7 @@ public:
     void StopServices();
     BOOL ExportAllPlayers();
     BOOL StorePlayerCharacters();
-    int ValidateCreateServerCharacter(CSWSPlayer* pPlayer, void* pData, unsigned long nSize);
+    unsigned long ValidateCreateServerCharacter(CSWSPlayer* pPlayer, void* pData, unsigned long nSize);
     int StoreCurrentModule();
     void UpdateClientGameObjects(BOOL bForce);
     void MarkUpdateClientsForObject(unsigned long oidObject);
@@ -245,12 +245,12 @@ public:
     CExoLinkedList<unsigned long>* GetActiveExclusionList();
     BOOL IsOnActiveExclusionList(unsigned long oidObject);
     BOOL IsOnExclusionList(unsigned long oidObject);
-    int ResolvePlayerByFirstName(const CExoString& sFirstName);
+    unsigned long ResolvePlayerByFirstName(const CExoString& sFirstName);
     unsigned long GetPlayerIDByGameObjectID(unsigned long oidObject);
     int GetDifficultyOption(int nOption);
     void AddCharListRequest(unsigned long nPlayerId);
-    int GetFirstPCObject();
-    int GetNextPCObject();
+    unsigned long GetFirstPCObject();
+    unsigned long GetNextPCObject();
     unsigned long ClientToServerObjectId(unsigned long oidClient);
 #ifdef _XBOX
     int DebugValidatePath(unsigned long oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);

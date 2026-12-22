@@ -274,7 +274,7 @@ public:
     BOOL SmoothPointsOnPathRestartable();
     int TestLineWalkable(float fStartX, float fStartY, float fEndX, float fEndY, float fZ);
     int PlotGridPath(CPathfindInformation* pPathfind, unsigned __int64 nFlags);
-    int PlotPath(CPathfindInformation* pPathfind, unsigned __int64 nFlags);
+    unsigned long PlotPath(CPathfindInformation* pPathfind, unsigned __int64 nFlags);
     int RemoveInterTileExit(int nTileX, int nTileY, int nExitX, int nExitY);
     BOOL PlotSoundPath(CPathfindInformation* pPathfind);
     int PlotPathPointPath(CPathfindInformation* pPathfind,
@@ -353,7 +353,7 @@ public:
     BOOL PositionWalkable(Vector vPosition);
 
     int TestPathPoint(float fPersonalSpace, BOOL bVerbose);
-    int GetDoorCrossed(const Vector& vStart, const Vector& vEnd);
+    unsigned long GetDoorCrossed(const Vector& vStart, const Vector& vEnd);
     void InitializeRoomAudioParams(int nRoomCount);
     CSWCArea* GetClientArea();
     int AttachmentFromClientArea(CSWCArea* pArea);

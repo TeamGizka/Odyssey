@@ -11,7 +11,7 @@
 #include "swguiabilitieschargen.h"
 #include "nwsparty.h"
 // PC 0x005BE780  Xbox 0x00227800
-int CSWSFaction::GetMemberList(unsigned long** ppMembers)
+unsigned long CSWSFaction::GetMemberList(unsigned long** ppMembers)
 {
     *ppMembers = m_lstMembers.element;
     return m_lstMembers.num;

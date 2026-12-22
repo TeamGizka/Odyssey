@@ -1951,7 +1951,7 @@ char CSWSCreatureStats::GetBaseFortSavingThrow()
     return nBonus;
 }
 // PC 0x005AA2F0  Xbox 0x001A2D00
-unsigned char CSWSCreatureStats::GetBaseWillSavingThrow()
+char CSWSCreatureStats::GetBaseWillSavingThrow()
 {
     unsigned char nBonus = 0;
     for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
@@ -1978,7 +1978,7 @@ unsigned char CSWSCreatureStats::GetBaseWillSavingThrow()
     return nBonus;
 }
 // PC 0x005AA430  Xbox 0x001A2E40
-unsigned char CSWSCreatureStats::GetBaseReflexSavingThrow()
+char CSWSCreatureStats::GetBaseReflexSavingThrow()
 {
     char nBonus = 0;
     for (int nClassIndex = 0; nClassIndex < m_nClassCount; ++nClassIndex)
@@ -2797,7 +2797,7 @@ void CSWSCreatureStats::DecrementFeatRemainingUses(unsigned short nFeat)
     }
 }
 
-inline int CSWSCreatureStats_ClassInfo::GetKnownSpell(unsigned char nLevel,
+inline unsigned long CSWSCreatureStats_ClassInfo::GetKnownSpell(unsigned char nLevel,
                                                       unsigned char nIndex)
 {
     int nSpell;
@@ -2862,7 +2862,7 @@ void CSWSCreatureStats_ClassInfo::ResetSpellsPerDayLeft(unsigned char nSpellLeve
 {
 }
 // PC 0x005A6750  Xbox 0x0019F2A0
-int CSWSCreatureStats::GetKnownSpell(unsigned char nClass,
+unsigned long CSWSCreatureStats::GetKnownSpell(unsigned char nClass,
                                      unsigned char nSpellLevel,
                                      unsigned char nSpellIndex)
 {
@@ -3589,7 +3589,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomKnownPower(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, int nClassIndex, int nExclusion, int nExcludedPower)
 {
-    int nSpell = 0;
+    unsigned long nSpell = 0;
     CSWSpell* pSpell = NULL;
     BOOL bAdjust = FALSE;
     short nAlignment = 0;
@@ -5801,7 +5801,7 @@ BOOL CSWSCreatureStats::GetWeaponFinesse(CSWSItem* pItem)
     return FALSE;
 }
 // PC 0x005A5550  Xbox 0x0019DF80
-bool CSWSCreatureStats::GetSpellUsesLeft(
+unsigned char CSWSCreatureStats::GetSpellUsesLeft(
     unsigned long nSpell, unsigned char nMultiClass,
     unsigned char nSpellLevel, unsigned char nSpellIndex)
 {

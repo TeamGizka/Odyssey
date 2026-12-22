@@ -262,7 +262,7 @@ public:
     void GetResRef(CResRef& cResRef, unsigned short& nType);
     BOOL ReadRaw(int nSize, char* pBuffer);
     int Release();
-    unsigned long GetSize();
+    int GetSize();
     void* GetData();
     int Request();
     void SetID(unsigned long nResId);
@@ -1091,7 +1091,7 @@ public:
     CExoKeyTable();
     ~CExoKeyTable();
     int GetEntryCount(BOOL bCountAll);
-    unsigned long GetTableIndex(unsigned long& nIndex, const CResRef& resRef,
+    int GetTableIndex(unsigned long& nIndex, const CResRef& resRef,
                                 unsigned short nType);
     unsigned long Hash(const CResRef& resRef, unsigned short nType);
     CKeyTableEntry* AllocateTable(unsigned long nSize);

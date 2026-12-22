@@ -149,7 +149,7 @@ public:
     void ShowServerMem();
     virtual CConnectionLib* GetConnectionLib();
     virtual CExoLocString* GetModuleDescription();
-    virtual int GetApplicationId();
+    virtual unsigned long GetApplicationId();
 
     CSWCModule* GetModule();
     CSWCMessage* GetSWCMessage();

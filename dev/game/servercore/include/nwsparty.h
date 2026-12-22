@@ -15,7 +15,7 @@ public:
 
     void Initialise();
     CFactionManager* GetFactionManager();
-    int GetMemberList(unsigned long** ppMembers);
+    unsigned long GetMemberList(unsigned long** ppMembers);
     int GetMemberCount() { return m_lstMembers.num; }
     BOOL GetCreatureInParty(unsigned long oidCreature);
     BOOL InviteMember(unsigned long oidCreature, unsigned long oidInvitedBy);

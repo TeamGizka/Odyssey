@@ -123,7 +123,7 @@ public:
     BOOL AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
                              const Vector& vTarget, unsigned long oidTarget,
                              BOOL bFake, unsigned char nProjectilePathType);
-    int AIActionCastSpell(CSWSObjectActionNode* pNode);
+    unsigned long AIActionCastSpell(CSWSObjectActionNode* pNode);
     void SetLightIsOn(BOOL bLightIsOn);
     BOOL GetLightIsOn();
     unsigned char GetBodyBagAppearance();
@@ -132,7 +132,7 @@ public:
                        const float& fHeight, CWalkHitInfo* pWalkHitInfo);
     void SetOrientation(const Quaternion& qOrientation);
     void OnEndDialog(CSWSObject* pObject);
-    int GetItemCount(BOOL bDropableOnly);
+    unsigned long GetItemCount(BOOL bDropableOnly);
     BOOL LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadState);
     BOOL LoadBodyBag(unsigned char nAppearance);
     BOOL SavePlaceable(CResGFF* pRes, CResStruct* pStruct);
@@ -141,7 +141,7 @@ public:
     void CloseInventory(unsigned long oidCloser, BOOL bUpdatePlayer);
     void ClosePlaceableForAllPlayers();
     BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadState);
-    int AcquireItemsFromObject(unsigned long oidSource, BOOL bDropableOnly);
+    unsigned long AcquireItemsFromObject(unsigned long oidSource, BOOL bDropableOnly);
     void DropItemsIntoArea();
 
     CExoLocString m_lsLocName;

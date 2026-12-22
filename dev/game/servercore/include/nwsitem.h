@@ -392,7 +392,7 @@ public:
     unsigned long m_nUnknown09 : 31;
     CExoArrayList<unsigned long> m_lstItems;
     int FindItemWithBaseItemType(unsigned char nItemType, int nIndex);
-    int FindItemWithTag(const CExoString& sTag);
+    unsigned long FindItemWithTag(const CExoString& sTag);
 };
 
 #endif

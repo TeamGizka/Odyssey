@@ -152,7 +152,7 @@ BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
     return TRUE;
 }
 // PC 0x00560E60  Xbox 0x001BF9D0
-int CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature)
+unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreature)
 {
     CResGFF* pRes = new CResGFF(RESTYPE_BIC, "BIC ", cResRef);
     if (!pRes->m_bLoaded)
@@ -264,7 +264,7 @@ BOOL CSWSPlayer::PermittedToDisplayCharacterSheet(unsigned long oidCreature)
     return pPlayerCreature->m_nId == pCreature->m_nId;
 }
 // PC 0x00561260  Xbox 0x001BFDD0
-int CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPlayer* pPlayer)
+unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPlayer* pPlayer)
 {
     int nUpdate = 0;
     BOOL bOtherCreature = FALSE;
@@ -594,7 +594,7 @@ void CSWSPlayer::SetGameObject(CSWSObject* pObject)
     }
 }
 // PC 0x00561D70  Xbox 0x001C09C0
-int CSWSPlayer::LoadLocalCharacter()
+unsigned long CSWSPlayer::LoadLocalCharacter()
 {
     CSWSObject* pCreature =
         (CSWSObject*)new CSWSCreature(OBJECT_INVALID, 1);

@@ -21,7 +21,7 @@ public:
     virtual void ShutDownToMainMenu() = 0;
     virtual CConnectionLib* GetConnectionLib() = 0;
     virtual CExoLocString* GetModuleDescription() = 0;
-    virtual int GetApplicationId() = 0;
+    virtual unsigned long GetApplicationId() = 0;
     virtual void SetApplicationIdsMatch(BOOL bMatch) = 0;
 };
 

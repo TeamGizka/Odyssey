@@ -109,7 +109,7 @@ public:
     void ClearCustomTokens();
     void SetCustomToken(int nToken, const CExoString& sValue);
     void ParseStr(CExoString& sText);
-    int GetLanguageVersion();
+    unsigned long GetLanguageVersion();
     BOOL ExoIsDBCSLeadByte(unsigned char c);
     char* RemapFontName(char* sFontName);
     // PC 0x005B5E90

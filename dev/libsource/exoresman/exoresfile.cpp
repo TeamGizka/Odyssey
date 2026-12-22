@@ -228,7 +228,7 @@ void CExoKeyTable::DestroyTable()
     }
 }
 // PC 0x0040D490  Xbox 0x0014B900
-unsigned long CExoKeyTable::GetTableIndex(unsigned long& nIndex,
+int CExoKeyTable::GetTableIndex(unsigned long& nIndex,
                                           const CResRef& resRef,
                                           unsigned short nType)
 {

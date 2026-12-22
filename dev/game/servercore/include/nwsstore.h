@@ -28,9 +28,9 @@ public:
     virtual ~CSWSStore();
 
     virtual void AIUpdate();
-    unsigned long CalculateItemBuyPrice(CSWSItem* pItem,
+    int CalculateItemBuyPrice(CSWSItem* pItem,
                                         unsigned long oidCreature);
-    unsigned long CalculateItemSellPrice(CSWSItem* pItem,
+    int CalculateItemSellPrice(CSWSItem* pItem,
                                          unsigned long oidCreature);
     // PC 0x00641DB0
     virtual CSWSStore* AsSWSStore()

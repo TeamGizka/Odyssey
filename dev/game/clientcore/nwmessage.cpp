@@ -22,9 +22,9 @@ CExoString CSWCCMessageData::GetString(int nIndex)
     return "";
 }
 // PC 0x00405040
-int CSWMessage::PeekAtWriteMessageSize()
+unsigned long CSWMessage::PeekAtWriteMessageSize()
 {
-    return (int)this->m_nWriteIndex;
+    return this->m_nWriteIndex;
 }
 // PC 0x004D76B0
 void CSWCCMessageData::SetInteger(int nIndex, int nValue)

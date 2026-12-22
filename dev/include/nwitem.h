@@ -213,7 +213,7 @@ public:
     CSWBaseItem();
     ~CSWBaseItem();
     CResRef GetIconResRef(short nVariation, char cPrefix);
-    short GetRequiredFeat(unsigned char nIndex);
+    unsigned short GetRequiredFeat(unsigned char nIndex);
 
     int GetRequiredFeatCount();
     CResRef GetModelResRef(short nVariation, char cPrefix);

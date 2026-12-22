@@ -162,14 +162,14 @@ public:
     BOOL AIUpdate();
     void ClearAreaVisitedFlags();
     BOOL ComputeInterAreaPath(CPathfindInformation* pPathfind);
-    int GenerateInterAreaDFSSuccessors(int nArea,
+    unsigned long GenerateInterAreaDFSSuccessors(int nArea,
                                        CPathfindInformation* pPathfind,
                                        unsigned long** ppSuccessors);
     BOOL InterAreaDFS(int nArea, int nDepth, CPathfindInformation* pPathfind);
-    int PlotInterAreaPath(CPathfindInformation* pPathfind,
+    unsigned long PlotInterAreaPath(CPathfindInformation* pPathfind,
                           unsigned long nFlags);
-    int PlotPathInArea(CPathfindInformation* pPathfind, unsigned long nFlags);
-    int PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags);
+    unsigned long PlotPathInArea(CPathfindInformation* pPathfind, unsigned long nFlags);
+    unsigned long PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags);
     void SetIntraAreaGoal(CPathfindInformation* pPathfind);
     int DoUpdate();
     void UpdateTime(unsigned long nDay, unsigned long nTime,
@@ -184,10 +184,10 @@ public:
     unsigned long FindObjectByTagTypeOrdinal(const CExoString& sTag,
                                              int nObjectType,
                                              unsigned long nNth);
-    int GetPrimaryPlayerIndex();
-    int GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer);
+    unsigned long GetPrimaryPlayerIndex();
+    unsigned long GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer);
     CSWSArea* GetArea();
-    int GetWorldJournalIndexUnique();
+    unsigned long GetWorldJournalIndexUnique();
     void AddWorldJournalEntry(int nIndex, const CExoString& sText,
                               const CExoString& sTag,
                               unsigned long nCalendarDay,
@@ -217,8 +217,8 @@ public:
                                const CExoString& sPath);
     BOOL SaveModuleInProgress();
 
-    int LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad);
-    int LoadModuleFinish();
+    unsigned long LoadModuleInProgress(int nAreasLoaded, int nAreasToLoad);
+    unsigned long LoadModuleFinish();
     void PostProcess();
     int LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime);
     void AddModuleResources(const CExoString& sModuleName);

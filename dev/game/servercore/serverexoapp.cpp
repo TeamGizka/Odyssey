@@ -321,7 +321,7 @@ BOOL CServerExoApp::IsOnActiveExclusionList(unsigned long oidObject)
     return m_pcExoAppInternal->IsOnActiveExclusionList(oidObject);
 }
 // PC 0x004AE9E0  Xbox 0x0015E840
-int CServerExoApp::ResolvePlayerByFirstName(const CExoString& sFirstName)
+unsigned long CServerExoApp::ResolvePlayerByFirstName(const CExoString& sFirstName)
 {
     return m_pcExoAppInternal->ResolvePlayerByFirstName(sFirstName);
 }
@@ -341,12 +341,12 @@ BOOL CServerExoApp::IsOnExclusionList(unsigned long oidObject)
     return m_pcExoAppInternal->IsOnExclusionList(oidObject);
 }
 // PC 0x004AEA10  Xbox 0x0015E870
-int CServerExoApp::GetFirstPCObject()
+unsigned long CServerExoApp::GetFirstPCObject()
 {
     return m_pcExoAppInternal->GetFirstPCObject();
 }
 // PC 0x004AEA20  Xbox 0x0015E880
-int CServerExoApp::GetNextPCObject()
+unsigned long CServerExoApp::GetNextPCObject()
 {
     return m_pcExoAppInternal->GetNextPCObject();
 }
@@ -852,7 +852,7 @@ void CServerExoApp::Uninitialize()
     m_pcExoAppInternal->Uninitialize();
 }
 // PC 0x005ED990
-int CServerExoApp::GetApplicationId()
+unsigned long CServerExoApp::GetApplicationId()
 {
     return g_pAppManager->m_nAppId;
 }

@@ -482,7 +482,7 @@ void CSWSCreature::SetCombatMode(unsigned char nMode, BOOL bUpdate)
     }
 }
 // PC 0x0050F170  Xbox 0x001AC970
-int CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
 {
     Vector vTarget;
     unsigned long oidItem = (unsigned long)pAction->m_pParameter[0];
@@ -797,7 +797,7 @@ int CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x0050FB60  Xbox 0x001AD2D0
-int CSWSCreature::AIActionChangeFacingObject(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionChangeFacingObject(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
     {
@@ -826,7 +826,7 @@ int CSWSCreature::AIActionChangeFacingObject(CSWSObjectActionNode* pAction)
     return CSWSObject::ACTION_COMPLETE;
 }
 // PC 0x0050FC90  Xbox 0x001AD400
-int CSWSCreature::AIActionChangeFacingPoint(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionChangeFacingPoint(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
     {
@@ -850,7 +850,7 @@ int CSWSCreature::AIActionChangeFacingPoint(CSWSObjectActionNode* pAction)
     return CSWSObject::ACTION_COMPLETE;
 }
 // PC 0x0050FD50  Xbox 0x001AD4D0
-int CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
@@ -883,7 +883,7 @@ int CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pActio
     return ACTION_COMPLETE;
 }
 // PC 0x0050FF20  Xbox 0x001AD6B0
-int CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
@@ -940,7 +940,7 @@ int CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pActio
     return ACTION_COMPLETE;
 }
 // PC 0x005101A0  Xbox 0x001AD930
-int CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
@@ -984,7 +984,7 @@ int CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x005103B0  Xbox 0x001ADB40
-int CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
@@ -1040,7 +1040,7 @@ int CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x00510670  Xbox 0x001ADE00
-int CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1 ||
         !(m_nAIStateFlags & AI_STATE_CAN_MOVE))
@@ -1079,7 +1079,7 @@ int CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x005108A0  Xbox 0x001AE040
-int CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;
@@ -1160,7 +1160,7 @@ int CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x00510C20  Xbox 0x001AE3F0
-int CSWSCreature::AIActionEncounterCreatureDestroySelf()
+unsigned long CSWSCreature::AIActionEncounterCreatureDestroySelf()
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
     {
@@ -1254,7 +1254,7 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
     return 0;
 }
 // PC 0x005155B0  Xbox 0x001B3320
-int CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode* pAction)
 {
 
     if (GetDead() == TRUE || CSWSObject::GetIsPCDying() == TRUE ||
@@ -1828,7 +1828,7 @@ BOOL CSWSCreature::AcquireItem(CSWSItem** ppItem, unsigned long oidCaller,
     return bResult;
 }
 // PC 0x00515AC0  Xbox 0x001B3850
-int CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
 {
     float fWait = NWSCREATURE_RANDOM_WALK_WAIT;
     float fX = *(float*)&pAction->m_pParameter[0];
@@ -2288,7 +2288,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
     return bAtEnd;
 }
 // PC 0x00517410  Xbox 0x001B52C0
-int CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
 {
     Vector vDestination;
     Vector vSafePosition;
@@ -3173,7 +3173,7 @@ CSWVisibilityNode* CSWSCreature::GetVisibleListElement(unsigned long oidObject)
     return NULL;
 }
 // PC 0x00517A60  Xbox 0x001B5980
-int CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
 {
     if ((GetDead() == TRUE && GetIsPCDying() == TRUE) || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
@@ -3410,7 +3410,7 @@ BOOL CSWSCreature::RemoveItem(CSWSItem* pItem, BOOL bMerge, BOOL bDisplayFeedbac
     return TRUE;
 }
 // PC 0x00510FD0  Xbox 0x001AE7A0
-int CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
 {
     ActivityManager(ACTIVITY_ACTION_OBJECT_INTERACTION);
     if (pAction->m_nNumParams < 3)
@@ -3438,7 +3438,7 @@ int CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
     return ACTION_FAILED;
 }
 // PC 0x00511080  Xbox 0x001AE850
-int CSWSCreature::AIActionAreaWait(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionAreaWait(CSWSObjectActionNode*)
 {
     if (m_nAreaWaitState == 0)
     {
@@ -4270,7 +4270,7 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
     return bCanWalk;
 }
 // PC 0x005132E0  Xbox 0x001B0E20
-int CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAction)
 {
     if (GetDead() || GetIsPCDying() || GetDeadTemp())
         return ACTION_FAILED;
@@ -4351,7 +4351,7 @@ int CSWSCreature::AIActionForceFollowObject(CSWSObjectActionNode* pAction)
     return ACTION_IN_PROGRESS;
 }
 // PC 0x005136B0  Xbox 0x001B1190
-int CSWSCreature::AIActionCheckForceFollowObject(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCheckForceFollowObject(CSWSObjectActionNode* pAction)
 {
     Vector vPosition = m_vPosition;
     unsigned long oidTarget = (unsigned long)pAction->m_pParameter[0];
@@ -4380,7 +4380,7 @@ int CSWSCreature::AIActionCheckForceFollowObject(CSWSObjectActionNode* pAction)
     return ACTION_COMPLETE;
 }
 // PC 0x005137C0  Xbox 0x001B12D0
-int CSWSCreature::AIActionOrientCamera(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionOrientCamera(CSWSObjectActionNode* pAction)
 {
     int nX;
     int nY;
@@ -4412,7 +4412,7 @@ int CSWSCreature::AIActionOrientCamera(CSWSObjectActionNode* pAction)
     return CSWSObject::ACTION_COMPLETE;
 }
 // PC 0x00513830  Xbox 0x001B1340
-int CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
 {
     CItemRepository* pRepository = NULL;
     Vector vPosition;
@@ -4590,7 +4590,7 @@ unsigned char CSWSCreature::CanUnEquipWeapon(CSWSItem* pItem)
     return 1;
 }
 // PC 0x00513EC0  Xbox 0x001B1A20
-int CSWSCreature::AIActionUnequipItem(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionUnequipItem(CSWSObjectActionNode* pAction)
 {
     unsigned long oidItem;
     unsigned long oidTarget;
@@ -4624,7 +4624,7 @@ int CSWSCreature::AIActionUnequipItem(CSWSObjectActionNode* pAction)
     return CSWSObject::ACTION_FAILED;
 }
 // PC 0x00513F60  Xbox 0x001B1AC0
-int CSWSCreature::AIActionWaitForEndOfRound(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionWaitForEndOfRound(CSWSObjectActionNode*)
 {
     if (((CSWSObject*)this)->GetDead() == 1 ||
         ((CSWSObject*)this)->GetIsPCDying() == 1 ||
@@ -4725,27 +4725,27 @@ void CSWSCreature::AdjustReputation(int nFaction, int nAdjustment)
 
 extern BOOL g_bRunSubAreaScripts;
 // PC 0x005140D0  Xbox 0x001B1C60
-int CSWSCreature::AIActionPickPocket(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionPickPocket(CSWSObjectActionNode*)
 {
     return CSWSObject::ACTION_FAILED;
 }
 // PC 0x005140D0
-int CSWSCreature::AIActionAnimalEmpathy(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionAnimalEmpathy(CSWSObjectActionNode*)
 {
     return CSWSObject::ACTION_FAILED;
 }
 // PC 0x005140D0
-int CSWSCreature::AIActionTaunt(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionTaunt(CSWSObjectActionNode*)
 {
     return CSWSObject::ACTION_FAILED;
 }
 // PC 0x005140E0  Xbox 0x001B1C70
-int CSWSCreature::AIActionRest(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionRest(CSWSObjectActionNode*)
 {
     return CSWSObject::ACTION_COMPLETE;
 }
 // PC 0x005140F0  Xbox 0x001B1C80
-int CSWSCreature::AIActionAppear(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionAppear(CSWSObjectActionNode*)
 {
     CServerExoApp* pServerApp;
     unsigned long nDay;
@@ -4773,7 +4773,7 @@ int CSWSCreature::AIActionAppear(CSWSObjectActionNode*)
     return CSWSObject::ACTION_COMPLETE;
 }
 // PC 0x005141B0  Xbox 0x001B1D40
-int CSWSCreature::AIActionDisappear(CSWSObjectActionNode*)
+unsigned long CSWSCreature::AIActionDisappear(CSWSObjectActionNode*)
 {
     CServerExoApp* pServerApp;
     unsigned long nDay;
@@ -4801,7 +4801,7 @@ int CSWSCreature::AIActionDisappear(CSWSObjectActionNode*)
     return CSWSObject::ACTION_COMPLETE;
 }
 // PC 0x00514270  Xbox 0x001B1E00
-int CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
 {
     unsigned long oidTarget;
     float fRange;
@@ -5332,7 +5332,7 @@ CAvoidCreature::CAvoidCreature()
     Reset();
 }
 // PC 0x00514AF0  Xbox 0x001B27D0
-int CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
 {
     Vector vTarget;
     CExoString sSpell;
@@ -6242,7 +6242,7 @@ void CSWSCreature::AddToInvitationsOffered(unsigned long oidCreature)
     m_pInvitationsOffered->Add(invitation);
 }
 // PC 0x0051CD20  Xbox 0x001BB230
-int CSWSCreature::DriveUpdateLocation(BOOL bRun)
+unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
 {
     if (m_nElapsedTime == 0)
         return ACTION_IN_PROGRESS;
@@ -6348,7 +6348,7 @@ void CSWSCreature::AddToInvitationsIgnored(unsigned long oidCreature)
     m_pInvitationsIgnored->Add(invitation);
 }
 // PC 0x0051D110  Xbox 0x001BB6A0
-int CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1 ||
         m_pPathfindInformation == NULL)
@@ -6461,7 +6461,7 @@ int CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
     return ACTION_FAILED;
 }
 // PC 0x0051D600  Xbox 0x001BBC90
-int CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
 {
     if (GetDead() != 1 && GetIsPCDying() != 1 && GetDeadTemp() != 1 &&
         m_pPathfindInformation != NULL)
@@ -6880,7 +6880,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     return ACTION_IN_PROGRESS;
 }
 // PC 0x0051E6A0  Xbox 0x001BCE00
-int CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
+unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
@@ -7160,7 +7160,7 @@ static __int64 QueryTimer();
 #else
 #define AIACTIONMOVETOPOINT_RETURN(nValue) return nValue
 #endif
-int CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x0051F4F0  Xbox 0x001BDDE0
+unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x0051F4F0  Xbox 0x001BDDE0
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1)
         return ACTION_FAILED;

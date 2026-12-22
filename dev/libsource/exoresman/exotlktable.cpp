@@ -522,7 +522,7 @@ TokenDone:
     }
 }
 // PC 0x0041E0F0  Xbox 0x00143A20
-int CTlkTable::GetLanguageVersion()
+unsigned long CTlkTable::GetLanguageVersion()
 {
     CTlkFile* pFile = m_aFiles[0];
 

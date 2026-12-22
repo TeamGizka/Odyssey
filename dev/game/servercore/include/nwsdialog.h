@@ -182,7 +182,7 @@ public:
     unsigned long GetCurrentPlayerId();
     unsigned long GetDialogModel(int nStunt, int& bNonDependant);
 
-    int GetStartEntry(CSWSObject* pOwner);
+    unsigned long GetStartEntry(CSWSObject* pOwner);
     CSWSObject* GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeaker);
     void BarkOneLine(int nEntry);
     BOOL CheckScript(CSWSObject* pObject, const CResRef& cScript);

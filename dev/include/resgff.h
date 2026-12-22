@@ -126,8 +126,8 @@ public:
                                      unsigned long& nSize);
 
     int InitializeForWriting();
-    int AddStruct(unsigned long nStructType);
-    int AddLabel(char* szLabel);
+    unsigned long AddStruct(unsigned long nStructType);
+    unsigned long AddLabel(char* szLabel);
     unsigned char* AddDataField(unsigned long nOldOffset,
                                 unsigned long nOldSize, unsigned long nSize);
     unsigned char* AddDataLayoutField(unsigned long nOldOffset,
@@ -137,18 +137,18 @@ public:
                                      unsigned long nOldSize,
                                      unsigned long nSize);
     BOOL GetFileData(char* szFileName);
-    int GetElementType(CResStruct* pStructure);
-    int GetFieldCount(CResStruct* pStructure);
+    unsigned long GetElementType(CResStruct* pStructure);
+    unsigned long GetFieldCount(CResStruct* pStructure);
     BOOL GetTopLevelStruct(CResStruct* pStructure);
     BOOL CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType,
                        const CExoString& sVersion);
     BOOL WriteGFFData(CExoFile& file, unsigned long& nSize);
     BOOL WriteGFFFile(char* szFileName);
-    int GetTotalSize();
+    unsigned long GetTotalSize();
     unsigned long GetFieldByLabel(CResStruct* pStructure, char* szLabel);
     CResGFFField* AddField(CResStruct* pStructure, char* szLabel,
                            unsigned long nFieldType);
-    int GetFieldType(CResStruct* pStructure, char* szLabel,
+    unsigned long GetFieldType(CResStruct* pStructure, char* szLabel,
                      unsigned long nIndex);
     unsigned long GetFieldSize(CResStruct* pStructure, char* szLabel,
                                unsigned long nIndex);
@@ -225,8 +225,8 @@ public:
     BOOL WriteGFFFile(const CExoString& sFileName, unsigned short nResType);
     unsigned long ByteSwap(unsigned long nValue);
     unsigned __int64 ByteSwap64(unsigned __int64 nValue);
-    char* GetLabel(CResStruct* pStructure, unsigned long nIndex);
-    void* GetDataLayoutField(CResGFFField* pField, unsigned long& nSize);
+    CResGFFLabel* GetLabel(CResStruct* pStructure, unsigned long nIndex);
+    unsigned char* GetDataLayoutField(CResGFFField* pField, unsigned long& nSize);
     unsigned long GetFieldCount(CResGFFStruct* pStruct);
     BOOL IsDataInPlace(unsigned long nType);
     void GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion);
