@@ -587,9 +587,9 @@ BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
         {
             if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->m_nCombatState)
             {
-                return FALSE;
+                bShowFloaties = FALSE;
             }
-            if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
+            else if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
             {
                 bShowFloaties = TRUE;
             }
@@ -598,7 +598,6 @@ BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
         {
             bShowFloaties = TRUE;
         }
-        return bShowFloaties;
     }
     return bShowFloaties;
 }
