@@ -257,26 +257,27 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                 const int* pnSource = (const int*)(pXbVertices + nVertex * nXbStride + anXbOffset[nComponent]);
                 float* pfDest = (float*)(g_modelVertexDataPtr[nStream][nUsage] + nVertex * anStride[nStream] +
                                          anPcOffset[nComponent]);
-                switch (nComponent)
+                if (nComponent == VERT_COMPONENT_NORMAL)
                 {
-                case VERT_COMPONENT_NORMAL:
                     pfDest[0] = (float)((pnSource[0] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
                     pfDest[1] = (float)((pnSource[0] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
                     pfDest[2] = (float)(pnSource[0] >> 22) * VERT_NORMAL_Z_SCALE;
-                    break;
-                case VERT_COMPONENT_TANGENT_BASIS:
+                }
+                else if (nComponent == VERT_COMPONENT_TANGENT_BASIS)
+                {
                     if (g_bUseVertexOpts)
                     {
                         short* pnDest = (short*)pfDest;
                         for (int j = 0; j < 3; j++)
                         {
                             int nPacked = pnSource[j];
-                            float fX = (float)((nPacked << 21) >> 21) * VERT_NORMAL_XY_SCALE;
-                            float fY = (float)((nPacked << 10) >> 21) * VERT_NORMAL_XY_SCALE;
-                            float fZ = (float)(nPacked >> 22) * VERT_NORMAL_Z_SCALE;
-                            pnDest[0] = (short)(fX * 32767.0f);
-                            pnDest[1] = (short)(fY * 32767.0f);
-                            *(unsigned int*)&pnDest[2] = (unsigned short)(fZ * 32767.0f);
+                            Vector vNormal((float)((nPacked << 21) >> 21) * VERT_NORMAL_XY_SCALE,
+                                           (float)((nPacked << 10) >> 21) * VERT_NORMAL_XY_SCALE,
+                                           (float)(nPacked >> 22) * VERT_NORMAL_Z_SCALE);
+                            pnDest[0] = (short)(vNormal.m_fX * 32767.0f);
+                            pnDest[1] = (short)(vNormal.m_fY * 32767.0f);
+                            pnDest[2] = (short)(vNormal.m_fZ * 32767.0f);
+                            pnDest[3] = 0;
                             pnDest += 4;
                         }
                     }
@@ -292,12 +293,13 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                         pfDest[7] = (float)((pnSource[2] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
                         pfDest[8] = (float)(pnSource[2] >> 22) * VERT_NORMAL_Z_SCALE;
                     }
-                    break;
-                case VERT_COMPONENT_BONE_WEIGHTS:
-                    pXbWeights = pXbVertices + nVertex * nXbStride + anXbOffset[VERT_COMPONENT_BONE_WEIGHTS];
+                }
+                else if (nComponent == VERT_COMPONENT_BONE_WEIGHTS)
+                {
+                    pXbWeights = (const unsigned char*)pnSource;
                     pPcWeights = (unsigned char*)pfDest;
-                    break;
-                case VERT_COMPONENT_BONE_INDICES:
+                }
+                else if (nComponent == VERT_COMPONENT_BONE_INDICES)
                 {
                     unsigned __int64 nPacked = copyBoneData((const short*)pnSource, (const float*)pXbWeights,
                                                             (short*)pfDest, (float*)pPcWeights, bDynamicSkin);
@@ -307,11 +309,10 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                                              nVertex * anStride[MODEL_STREAM_1] +
                                              anPcOffset[VERT_COMPONENT_PACKED_BONES]) = nPacked;
                     }
-                    break;
                 }
-                default:
+                else
+                {
                     memcpy(pfDest, pnSource, xbVertComponentSize[nComponent]);
-                    break;
                 }
             }
         }
