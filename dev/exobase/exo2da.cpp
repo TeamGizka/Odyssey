@@ -235,7 +235,6 @@ BOOL C2DA::AllocateMutableData()
 void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
 {
     Destruct();
-
     int nNumRows = pProducer->GetNumRows();
     int nNumColumns = pProducer->GetNumColumns();
     CExoString sEntry;
@@ -243,6 +242,7 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
     int nEntrySize = 0;
     int nRow;
     int nColumn;
+    unsigned int nLength;
 
     for (nRow = 0; nRow < nNumRows; nRow++)
     {
@@ -291,7 +291,7 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
         for (nRow = 0; nRow < nNumRows; nRow++)
         {
             pProducer->GetRowLabel(nRow, &sEntry);
-            unsigned int nLength = sEntry.GetLength();
+            nLength = sEntry.GetLength();
             memcpy(pLabels + nOffset, sEntry.CStr(), nLength);
             pLabels[nOffset + nLength] = 0;
             m_pRowLabelStrings[nRow] = pLabels + nOffset;
@@ -301,7 +301,7 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
         for (nColumn = 0; nColumn < nNumColumns; nColumn++)
         {
             pProducer->GetColumnLabel(nColumn, &sEntry);
-            unsigned int nLength = sEntry.GetLength();
+            nLength = sEntry.GetLength();
             memcpy(pLabels + nOffset, sEntry.CStr(), nLength);
             pLabels[nOffset + nLength] = 0;
             m_pColumnLabelStrings[nColumn] = pLabels + nOffset;
@@ -326,7 +326,7 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
             for (nColumn = 0; nColumn < nNumColumns; nColumn++)
             {
                 pProducer->GetCExoStringEntry(nRow, nColumn, &sEntry);
-                unsigned int nLength = sEntry.GetLength();
+                nLength = sEntry.GetLength();
                 memcpy(m_pEntryData + nEntryOffset, sEntry.CStr(), nLength);
                 m_pEntryData[nEntryOffset + nLength] = 0;
                 m_pEntryOffsets[nRow * nNumColumns + nColumn] = nEntryOffset;
