@@ -1629,11 +1629,10 @@ void PartCloth::CalculateNormals()
 
     for (nIndex = 0; nIndex < pNode->m_nVertexCount; ++nIndex)
     {
-        List<int>& lFaces = pNode->m_lVertexFaces[nIndex];
         Vector vNormal = Vector(0.0f, 0.0f, 0.0f);
-        for (int nFace = 0; nFace < lFaces.m_nCount; ++nFace)
+        for (int nFace = 0; nFace < pNode->m_lVertexFaces[nIndex].m_nCount; ++nFace)
         {
-            vNormal += pNode->m_lFaces[lFaces[nFace]].m_vNormal;
+            vNormal += pNode->m_lFaces[pNode->m_lVertexFaces[nIndex][nFace]].m_vNormal;
         }
         vNormal = normalize(vNormal);
         m_pNormals[nIndex] = vNormal;
