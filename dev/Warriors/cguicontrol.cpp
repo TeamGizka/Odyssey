@@ -1112,10 +1112,7 @@ void CGuiSlider::Initialize(const CGuiExtent& cExtent,
     m_cExtent = cExtent;
     m_cBorder.Initialize(m_cExtent, cBorder);
     m_cHilite.Initialize(m_cExtent, cHilite);
-    m_cThumb.Initialize(m_cExtent,
-                        CGuiImageParams(cThumb, FALSE, 0, 0.0f,
-                                        CGuiImageParams::ALIGNMENT_DEFAULT,
-                                        1.0f, Vector(1.0f, 1.0f, 1.0f)));
+    m_cThumb.Initialize(m_cExtent, cThumb);
     SetExtent(m_cExtent);
 }
 // PC 0x0051F3F0
@@ -1394,6 +1391,9 @@ void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
     }
     CGuiNavigable::HandleInputEvent(nEvent, nParam);
 }
+//
+//
+//
 //
 //
 //

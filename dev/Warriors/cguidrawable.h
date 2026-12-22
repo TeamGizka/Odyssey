@@ -145,9 +145,9 @@ public:
         ALIGNMENT_VERTICAL = 0x38
     };
 
-    CGuiImageParams(const CResRef& cImage, int bTiled, int nDrawStyle,
-                    float fRotation, int nAlignment, float fAlpha,
-                    const Vector& vColor);
+    CGuiImageParams(const CResRef& cImage, int bTiled = FALSE, int nDrawStyle = 0,
+                    float fRotation = 0.0f, int nAlignment = ALIGNMENT_DEFAULT, float fAlpha = 1.0f,
+                    const Vector& vColor = Vector(1.0f, 1.0f, 1.0f));
     CGuiImageParams& operator=(const CGuiImageParams& cParams);
     void SetImage(const CResRef& cImage, int bForceReload);
     // PC 0x00513D10
