@@ -358,7 +358,7 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
     {
         if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())
         {
-            if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.m_oidLastTarget == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId()) &&
+            if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.HasLockedPlayer()) &&
                 !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
             {
                 float fDistance = fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition);
