@@ -4122,13 +4122,15 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
     Dx9State::SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
     float fOffset = 0.0f;
+    float fX;
+    float fY;
     m_irVT.Begin(Aurora::PRIMITIVE_QUADS);
     for (int i = 0; i < 4; i++)
     {
         float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + fOffset;
         float fV = (i == 0 || i == 3 ? 0.0f : 1.0f) + fOffset;
-        float fX = i == 0 || i == 1 ? -1.0f : 1.0f;
-        float fY = i == 0 || i == 3 ? 1.0f : -1.0f;
+        fX = i == 0 || i == 1 ? -1.0f : 1.0f;
+        fY = i == 0 || i == 3 ? 1.0f : -1.0f;
         m_irVT.SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
         m_irVT.SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
     }
@@ -4154,8 +4156,8 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     {
         float fU = (i == 0 || i == 1 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
         float fV = (i == 0 || i == 3 ? 0.0f : 1.0f) + DEPTH_OF_FIELD_TEXEL_OFFSET;
-        float fX = i == 0 || i == 1 ? -1.0f : 1.0f;
-        float fY = i == 0 || i == 3 ? 1.0f : -1.0f;
+        fX = i == 0 || i == 1 ? -1.0f : 1.0f;
+        fY = i == 0 || i == 3 ? 1.0f : -1.0f;
         m_pImmRender->SetVertexDataDW(Aurora::STREAM_COLOR, DEPTH_OF_FIELD_COLOR);
         m_pImmRender->SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
         m_pImmRender->SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, 0.0f, 1.0f);
@@ -4165,10 +4167,10 @@ void D3DRender::RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pVi
     cm_lpd3dDevice->SetTexture(0, NULL);
     cm_lpd3dDevice->SetTexture(1, NULL);
     cm_lpd3dDevice->SetPixelShader(NULL);
-    pLowResSurface->Release();
     pFrameSurface->Release();
     pRenderTarget->Release();
     pDepthSurface->Release();
+    pLowResSurface->Release();
 }
 // PC 0x005CDFC0
 void D3DRender::RenderFrameToTexture(IDirect3DTexture9* pSource, IDirect3DTexture9* pTarget)
@@ -4339,8 +4341,6 @@ void D3DRender::FrameBufferModifications(unsigned long nFlags)
     SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
     PopCurrentMatrix();
 }
-//
-//
 //
 //
 //
