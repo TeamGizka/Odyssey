@@ -1279,9 +1279,10 @@ int CEffectListHandler::OnApplyEffectTransformation(CGameObject* pObject, CGameE
             pCreature->ApplyEffect(pDelayedEffect, FALSE, FALSE);
             pEffect->m_bScripted = TRUE;
             pCreature->m_pTriggerList->TimeStopAllCombatAreas(TRUE);
+            nResult = STORE_EFFECT;
         }
     }
-    return STORE_EFFECT;
+    return nResult;
 }
 
 // PC 0x00507B60
@@ -1389,7 +1390,6 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
     return nResult;
 }
 
-//
 //
 //
 //
