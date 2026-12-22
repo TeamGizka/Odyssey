@@ -309,9 +309,9 @@ void CSWGuiSkillsCharGen::OnExitPointsButton(CSWGuiControl* pControl)
     CSWGuiTextParams* pButtonParams;
 
     pLabelParams = &m_lblSkill[pControl->m_nIndex].m_cText.m_cParams;
-    pLabelParams->m_bHilightText = 0;
+    pLabelParams->m_bPulsing = 0;
     pButtonParams = &m_btnPoints[pControl->m_nIndex].m_cText.m_cParams;
-    pButtonParams->m_bHilightText = 0;
+    pButtonParams->m_bPulsing = 0;
 }
 // PC 0x006F6370  Xbox 0x0012E630
 void CSWGuiSkillsCharGen::OnMinusButton()
@@ -586,9 +586,9 @@ void CSWGuiSkillsCharGen::OnEnterPointsButton(CSWGuiControl* pControl)
     m_lblCostPoints.m_cText.m_cParams.SetText(sCost);
     SetDescription(m_sDescription[m_nSelected]);
     CSWGuiTextParams* pLabelParams = &m_lblSkill[m_nSelected].m_cText.m_cParams;
-    pLabelParams->m_bHilightText = 1;
+    pLabelParams->m_bPulsing = 1;
     CSWGuiTextParams* pButtonParams = &m_btnPoints[m_nSelected].m_cText.m_cParams;
-    pButtonParams->m_bHilightText = 1;
+    pButtonParams->m_bPulsing = 1;
 }
 // PC 0x006F4DC0  Xbox 0x0012CFA0
 void CSWGuiSkillsCharGen::ConfirmAccept(CSWGuiControl* pControl)

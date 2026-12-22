@@ -261,13 +261,13 @@ void CSWMiniPlayer::KeepInTunnel(Vector& vPosition)
             }
         }
     }
-    else if (m_vTunnelMinimum.m_fX + m_vOrigin.m_fX < vPosition.m_fX)
+    else if (m_vTunnelPos.m_fX + m_vOrigin.m_fX < vPosition.m_fX)
     {
-        vPosition.m_fX = m_vTunnelMinimum.m_fX + m_vOrigin.m_fX;
+        vPosition.m_fX = m_vTunnelPos.m_fX + m_vOrigin.m_fX;
     }
-    else if (m_vTunnelMaximum.m_fX + m_vOrigin.m_fX > vPosition.m_fX)
+    else if (m_vTunnelNeg.m_fX + m_vOrigin.m_fX > vPosition.m_fX)
     {
-        vPosition.m_fX = m_vTunnelMaximum.m_fX + m_vOrigin.m_fX;
+        vPosition.m_fX = m_vTunnelNeg.m_fX + m_vOrigin.m_fX;
     }
 
     if (m_vTunnelWrap.m_fY != 0.0f)
@@ -284,13 +284,13 @@ void CSWMiniPlayer::KeepInTunnel(Vector& vPosition)
             }
         }
     }
-    else if (m_vTunnelMinimum.m_fY + m_vOrigin.m_fY < vPosition.m_fY)
+    else if (m_vTunnelPos.m_fY + m_vOrigin.m_fY < vPosition.m_fY)
     {
-        vPosition.m_fY = m_vTunnelMinimum.m_fY + m_vOrigin.m_fY;
+        vPosition.m_fY = m_vTunnelPos.m_fY + m_vOrigin.m_fY;
     }
-    else if (m_vTunnelMaximum.m_fY + m_vOrigin.m_fY > vPosition.m_fY)
+    else if (m_vTunnelNeg.m_fY + m_vOrigin.m_fY > vPosition.m_fY)
     {
-        vPosition.m_fY = m_vTunnelMaximum.m_fY + m_vOrigin.m_fY;
+        vPosition.m_fY = m_vTunnelNeg.m_fY + m_vOrigin.m_fY;
     }
 
     if (m_vTunnelWrap.m_fZ != 0.0f)
@@ -307,13 +307,13 @@ void CSWMiniPlayer::KeepInTunnel(Vector& vPosition)
             }
         }
     }
-    else if (m_vTunnelMinimum.m_fZ + m_vOrigin.m_fZ < vPosition.m_fZ)
+    else if (m_vTunnelPos.m_fZ + m_vOrigin.m_fZ < vPosition.m_fZ)
     {
-        vPosition.m_fZ = m_vTunnelMinimum.m_fZ + m_vOrigin.m_fZ;
+        vPosition.m_fZ = m_vTunnelPos.m_fZ + m_vOrigin.m_fZ;
     }
-    else if (m_vTunnelMaximum.m_fZ + m_vOrigin.m_fZ > vPosition.m_fZ)
+    else if (m_vTunnelNeg.m_fZ + m_vOrigin.m_fZ > vPosition.m_fZ)
     {
-        vPosition.m_fZ = m_vTunnelMaximum.m_fZ + m_vOrigin.m_fZ;
+        vPosition.m_fZ = m_vTunnelNeg.m_fZ + m_vOrigin.m_fZ;
     }
 }
 // PC 0x0066CCF0  Xbox 0x000A6330
@@ -1967,11 +1967,11 @@ int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
         }
     }
 
-    m_vTunnelMinimum = Vector(
+    m_vTunnelPos = Vector(
         pGFF->ReadFieldFLOAT(pStruct, "TunnelXPos", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "TunnelYPos", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "TunnelZPos", bSuccess, 0.0f));
-    m_vTunnelMaximum = Vector(
+    m_vTunnelNeg = Vector(
         pGFF->ReadFieldFLOAT(pStruct, "TunnelXNeg", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "TunnelYNeg", bSuccess, 0.0f),
         pGFF->ReadFieldFLOAT(pStruct, "TunnelZNeg", bSuccess, 0.0f));

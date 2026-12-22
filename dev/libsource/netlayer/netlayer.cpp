@@ -27,7 +27,7 @@ BOOL CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
 {
     unsigned long nNewWritePos;
     unsigned long nWritePos;
-    CNetLayer* pPeer = m_pPeer;
+    CNetLayer* pPeer = m_pDestNetLayer;
     if (pPeer == 0)
     {
         return FALSE;
@@ -63,9 +63,9 @@ BOOL CNetLayer::SendMessageToPlayer(unsigned long nPlayerId,
             (nSize >= 8) ? pData[7] : 0);
         EXOXBOXASSERT(0);
     }
-    memcpy(&m_pPeer->m_aBuffer[nWritePos], &nSize, 4);
-    memcpy(&m_pPeer->m_aBuffer[nWritePos + 4], pData, nSize);
-    m_pPeer->m_nWritePos = nNewWritePos;
+    memcpy(&m_pDestNetLayer->m_aBuffer[nWritePos], &nSize, 4);
+    memcpy(&m_pDestNetLayer->m_aBuffer[nWritePos + 4], pData, nSize);
+    m_pDestNetLayer->m_nWritePos = nNewWritePos;
     return TRUE;
 }
 // PC 0x005D4FB0  Xbox 0x00157290
@@ -329,7 +329,7 @@ CNetLayer::~CNetLayer()
 // PC 0x005D54A0  Xbox 0x00157780
 CNetLayer::CNetLayer()
 {
-    m_pPeer = 0;
+    m_pDestNetLayer = 0;
     m_bInitialized = FALSE;
 }
 // PC 0x005D5550  Xbox 0x00157830
@@ -341,8 +341,8 @@ BOOL CNetLayer::Initialize(CBaseExoApp* pExoApp)
     }
     else
     {
-        m_pPeer = g_pcTmpNetLayer;
-        g_pcTmpNetLayer->m_pPeer = this;
+        m_pDestNetLayer = g_pcTmpNetLayer;
+        g_pcTmpNetLayer->m_pDestNetLayer = this;
     }
     m_nReadPos = 0;
     m_nWritePos = 0;
@@ -377,13 +377,13 @@ BOOL CNetLayer::ShutDown()
     {
         m_bServerMode = FALSE;
     }
-    if (m_pPeer != 0)
+    if (m_pDestNetLayer != 0)
     {
-        m_pPeer->m_pPeer = 0;
+        m_pDestNetLayer->m_pDestNetLayer = 0;
     }
     if (g_pcTmpNetLayer == this)
     {
-        g_pcTmpNetLayer = m_pPeer;
+        g_pcTmpNetLayer = m_pDestNetLayer;
     }
     m_bInitialized = FALSE;
     return TRUE;
@@ -391,7 +391,7 @@ BOOL CNetLayer::ShutDown()
 // Dead code: not in the PC executable
 void CNetLayer::SetDestNetLayer(CNetLayer* pNetLayer)
 {
-    m_pPeer = pNetLayer;
+    m_pDestNetLayer = pNetLayer;
 }
 // PC 0x005D57D0  Xbox 0x00157AB0
 void CNetLayer::ProcessReceivedFrames(BOOL bProcess)

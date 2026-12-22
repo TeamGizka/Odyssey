@@ -522,7 +522,7 @@ public:
     int m_nGlobalDialogState;
     unsigned char m_aUnknownB8[0xC0 - 0xB8];
     BOOL m_bAnimatedCut;
-    int m_nDialogCameraType;
+    int m_bOldHitCheck;
     int m_nDialogReply;
     int m_nDialogReplyCount;
     BOOL m_bDialogReplySelected;

@@ -77,7 +77,7 @@ public:
     float m_fLength;
     Vector* m_pShapeVertices;
     unsigned long m_oidCreator;
-    unsigned long m_oidTarget;
+    unsigned long m_oidLinkedToObj;
     unsigned long m_oidLastEntered;
     unsigned long m_oidLastLeft;
     int m_nSpellSaveDC;

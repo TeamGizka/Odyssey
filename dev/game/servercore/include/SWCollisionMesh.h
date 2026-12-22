@@ -75,11 +75,11 @@ public:
     virtual void TransformToWorld(const Vector& vPosition);
     virtual void GetResourceForBinaryWalkMesh(CResRef& cResRef)  // PC 0x00582180  Xbox 0x00168C30
     {
-        cResRef = m_cResRef;
+        cResRef = m_cModelName;
     }
     virtual void GetResourceForTextWalkMesh(CResRef& cResRef)  // PC 0x00582180
     {
-        cResRef = m_cResRef;
+        cResRef = m_cModelName;
     }
     // PC 0x00406490
     virtual int GetWalkCheckMaterialMask()
@@ -136,7 +136,7 @@ public:
 
     int m_nType;
     int m_nMeshType;
-    CResRef m_cResRef;
+    CResRef m_cModelName;
     CRes* m_pRes;
     Vector m_vWorldPosition;
     Vector m_vPosition;

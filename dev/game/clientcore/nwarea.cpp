@@ -45,7 +45,7 @@ CSWArea::CSWArea()
     m_pStaticVertices = 0;
     m_pBoundingBoxes = 0;
     m_pBoundingBoxIds = 0;
-    m_nTurnRateRow = 0;
+    m_nCameraStyle = 0;
     m_bDayNightCycle = TRUE;
     m_nShadowOpacity = 50;
 }

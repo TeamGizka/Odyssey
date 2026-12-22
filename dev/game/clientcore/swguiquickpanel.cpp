@@ -62,17 +62,17 @@ void CSWGuiQuickPanel::SetState(int nState)
                 CGuiInGame::COLOR_YELLOW);
             m_btnStep[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
             CSWGuiTextParams* pParams = &m_lblNumber[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
             pParams = &m_btnStep[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
         }
         else
         {
             m_lblHilight[i].SetActive(0);
             CSWGuiTextParams* pParams = &m_lblNumber[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             pParams = &m_btnStep[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             if (i < m_nState)
             {
 #ifdef _XBOX
@@ -169,7 +169,7 @@ void CSWGuiQuickPanel::CancelledByChild()
     m_btnStep[m_nState].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
     CSWGuiButton* pButton = &m_btnStep[m_nState];
     CSWGuiTextParams* pParams = &pButton->m_cText.m_cParams;
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
 }
 // PC 0x006EFF60  Xbox 0x00128250
 void CSWGuiQuickPanel::PortraitCreationCompleted()

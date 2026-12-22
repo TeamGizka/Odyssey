@@ -2,7 +2,7 @@
 // PC 0x00710E10  Xbox 0x002FB060
 CResMDX::CResMDX()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nMDXSize = 0;
     m_pMDXData = 0;
     m_bAllocPrefix = TRUE;
@@ -24,12 +24,12 @@ unsigned long CResMDX::GetMDXSize()
 // Dead code: not in the PC executable
 BOOL CResMDX::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x00710E60
 BOOL CResMDX::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nMDXSize = 0;
     m_pMDXData = 0;
     return TRUE;

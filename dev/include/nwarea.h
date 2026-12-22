@@ -134,7 +134,7 @@ public:
     unsigned long m_nDynAmbientColor;
     BOOL m_bNoRest;
     unsigned char m_nShadowOpacity;
-    int m_nTurnRateRow;
+    int m_nCameraStyle;
     CResRef m_cDefaultEnvMap;
 
     unsigned long m_nGrassAmbient;

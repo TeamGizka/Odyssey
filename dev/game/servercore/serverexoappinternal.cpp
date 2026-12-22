@@ -4602,8 +4602,8 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     const Vector& vEnd)
 {
     CWalkHitInfo cHitInfo;
-    int nResult = pArea->TestDirectLine(vStart, vEnd, pPathfind->m_fStepScale,
-                                        pPathfind->m_fHalfStep, 1, &cHitInfo);
+    int nResult = pArea->TestDirectLine(vStart, vEnd, pPathfind->m_fPersonalSpace,
+                                        pPathfind->m_fHeight, 1, &cHitInfo);
     if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
     {
         return 1;
@@ -5554,8 +5554,8 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
 {
     int bValid = FALSE;
     CWalkHitInfo cHitInfo;
-    float fStepScale = pPathfind->m_fStepScale;
-    float fHalfStep = pPathfind->m_fHalfStep;
+    float fStepScale = pPathfind->m_fPersonalSpace;
+    float fHalfStep = pPathfind->m_fHeight;
     int nResult = pArea->TestDirectLine(vStart, vEnd, fStepScale,
                                         fHalfStep, 1, &cHitInfo);
     if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)

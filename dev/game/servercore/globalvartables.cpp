@@ -44,7 +44,7 @@ int CSWGlobalVariableTable::AddIdentifier(const CExoString& sIdentifier,
 
     nIdentifier = Hash(sIdentifier);
 
-    if (m_aIdentifiers[nIdentifier].m_szIdentifier[0] != 0)
+    if (m_aIdentifiers[nIdentifier].m_szName[0] != 0)
     {
         nNextIdentifier = (nIdentifier + 1) % 1775;
         ++m_nCollisions;
@@ -54,7 +54,7 @@ int CSWGlobalVariableTable::AddIdentifier(const CExoString& sIdentifier,
         {
             do
             {
-                if (m_aIdentifiers[nNextIdentifier].m_szIdentifier[0] == 0)
+                if (m_aIdentifiers[nNextIdentifier].m_szName[0] == 0)
                 {
                     break;
                 }
@@ -83,7 +83,7 @@ int CSWGlobalVariableTable::AddIdentifier(const CExoString& sIdentifier,
         }
     }
 
-    strcpy(m_aIdentifiers[nIdentifier].m_szIdentifier, sIdentifier.CStr());
+    strcpy(m_aIdentifiers[nIdentifier].m_szName, sIdentifier.CStr());
     pIdentifier = &m_aIdentifiers[nIdentifier];
     pIdentifier->m_nType = nType;
     pIdentifier->m_nIndex = nIndex;
@@ -147,19 +147,19 @@ int CSWGlobalVariableTable::FindIdentifierIndex(const CExoString& sIdentifier)
 {
     int nIdentifier = Hash(sIdentifier);
 
-    if (m_aIdentifiers[nIdentifier].m_szIdentifier[0] != 0 &&
-        sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szIdentifier) ==
+    if (m_aIdentifiers[nIdentifier].m_szName[0] != 0 &&
+        sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szName) ==
             0)
     {
         for (int i = (nIdentifier + 1) % 1775; nIdentifier != i;
              i = (i + 1) % 1775)
         {
-            if (m_aIdentifiers[i].m_szIdentifier[0] == 0)
+            if (m_aIdentifiers[i].m_szName[0] == 0)
             {
                 break;
             }
 
-            if (sIdentifier.CompareNoCase(m_aIdentifiers[i].m_szIdentifier) !=
+            if (sIdentifier.CompareNoCase(m_aIdentifiers[i].m_szName) !=
                 0)
             {
                 break;
@@ -168,7 +168,7 @@ int CSWGlobalVariableTable::FindIdentifierIndex(const CExoString& sIdentifier)
         nIdentifier = i;
     }
 
-    if (sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szIdentifier) ==
+    if (sIdentifier.CompareNoCase(m_aIdentifiers[nIdentifier].m_szName) ==
         0)
     {
         return -1;
@@ -455,7 +455,7 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
 
     for (int i = 0; i < 1775; ++i)
     {
-        if (m_aIdentifiers[i].m_szIdentifier[0] != 0)
+        if (m_aIdentifiers[i].m_szName[0] != 0)
         {
             switch (m_aIdentifiers[i].m_nType)
             {
@@ -499,7 +499,7 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
             {
                 pRes->AddListElement(&sEntry, pCatalogue, 0);
                 pRes->WriteFieldCExoString(&sEntry,
-                                          m_aIdentifiers[i].m_szIdentifier,
+                                          m_aIdentifiers[i].m_szName,
                                           "Name");
             }
         }
@@ -564,7 +564,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
 
     for (int i = 0; i < 1775; ++i)
     {
-        if (m_aIdentifiers[i].m_szIdentifier[0] != 0)
+        if (m_aIdentifiers[i].m_szName[0] != 0)
         {
             switch (m_aIdentifiers[i].m_nType)
             {

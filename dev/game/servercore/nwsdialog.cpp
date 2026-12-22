@@ -1139,7 +1139,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     BOOL bAnimatedCut = pGFF->ReadFieldBYTE(&resTop, "AnimatedCut", bFieldSuccess, 0);
     BOOL bOldHitCheck = pGFF->ReadFieldBYTE(&resTop, "OldHitCheck", bFieldSuccess, 0);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut = bAnimatedCut;
-    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nDialogCameraType = bOldHitCheck;
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bOldHitCheck = bOldHitCheck;
     if (nConversationType == 2)
     {
         m_bSuppressBark = TRUE;

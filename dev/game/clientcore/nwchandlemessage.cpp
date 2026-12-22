@@ -5803,7 +5803,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
     }
     CAurScene* pScene = pArea->m_pScene;
     pDoor->AttachToScene(pScene);
-    pDoor->m_sDescription = sDescription;
+    pDoor->m_sName = sDescription;
     if (nAnimation == DOOR_ANIMATION_CLOSED)
     {
         pDoor->SetState(CSWCDoor::DOOR_STATE_CLOSED);

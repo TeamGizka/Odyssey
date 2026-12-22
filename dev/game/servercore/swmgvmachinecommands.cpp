@@ -1234,10 +1234,10 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
             vValue = pPlayer->m_vOffset;
             break;
         case 646:
-            vValue = pPlayer->m_vTunnelMinimum;
+            vValue = pPlayer->m_vTunnelPos;
             break;
         case 653:
-            vValue = pPlayer->m_vTunnelMaximum;
+            vValue = pPlayer->m_vTunnelNeg;
             break;
         case 655:
             vValue = pPlayer->m_vOrigin;
@@ -1303,10 +1303,10 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerVectorInfo(
             pPlayer->SetOffset(vValue);
             break;
         case 652:
-            pPlayer->m_vTunnelMinimum = vValue;
+            pPlayer->m_vTunnelPos = vValue;
             break;
         case 654:
-            pPlayer->m_vTunnelMaximum = vValue;
+            pPlayer->m_vTunnelNeg = vValue;
             break;
         case 656:
             pPlayer->SetOrigin(vValue);

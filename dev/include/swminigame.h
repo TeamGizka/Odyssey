@@ -285,7 +285,7 @@ public:
     float m_fNearClip;
     float m_fFarClip;
     float m_fViewAngle;
-    float m_fAxisScale;
+    float m_fMovementPerSec;
     int m_nBumpPlane;
     int m_nDOF;
     int m_nAttachType;
@@ -676,8 +676,8 @@ public:
     float m_fMinimumSpeed;
     float m_fMaximumSpeed;
     float m_fAPS;
-    Vector m_vTunnelMinimum;
-    Vector m_vTunnelMaximum;
+    Vector m_vTunnelPos;
+    Vector m_vTunnelNeg;
     Vector m_vTunnelWrap;
     Vector m_vOrigin;
     Vector m_vTarget;

@@ -279,7 +279,7 @@ void CSWGuiMainInterfaceChar::DrawEffects(float fElapsed, BOOL bLarge)
 // PC 0x00685540  Xbox 0x000F2AE0
 void CSWGuiButtonToggle::SetToggled(BOOL bToggled)
 {
-    m_bToggled = bToggled;
+    m_bIsSelected = bToggled;
 }
 
 #ifndef _XBOX
@@ -1620,10 +1620,10 @@ void CSWGuiMainInterface::Update(float fElapsed)
 #else
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     m_tbSolo.m_bEnabled = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nNumMembers > 0;
-    m_tbSolo.m_bToggled = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
+    m_tbSolo.m_bIsSelected = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
     m_tbStealth.m_bEnabled = pPlayer != NULL ? pPlayer->IsStealthCapable() : 0;
-    m_tbStealth.m_bToggled = pPlayer != NULL ? pPlayer->m_nStealthState : 0;
-    m_tbPause.m_bToggled = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
+    m_tbStealth.m_bIsSelected = pPlayer != NULL ? pPlayer->m_nStealthState : 0;
+    m_tbPause.m_bIsSelected = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
 
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     BOOL bShowMenus = pOptions != NULL ? !pOptions->m_bHideInGameGUI : 1;
@@ -2095,7 +2095,7 @@ void CSWGuiMainInterface::GetActionIcon(
     case CSWSObject::ACTION_ITEM_CAST_SPELL:
         {
             unsigned long oidItem =
-                (unsigned long)pAction->m_apParam[CSWSObjectActionNode::ITEM_SPELL_ITEM_PARAMETER];
+                (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::ITEM_SPELL_ITEM_PARAMETER];
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             if (pItem != NULL)
             {
@@ -2106,7 +2106,7 @@ void CSWGuiMainInterface::GetActionIcon(
         break;
     case CSWSObject::ACTION_CAST_SPELL:
         {
-            int nSpellId = (int)pAction->m_apParam[CSWSObjectActionNode::SPELL_ID_PARAMETER];
+            int nSpellId = (int)pAction->m_pParameter[CSWSObjectActionNode::SPELL_ID_PARAMETER];
             cIcon = g_pRules->m_pSpellArray->GetSpell(nSpellId)->m_resIcon;
             cDefaultIcon = "i_powerm";
         }

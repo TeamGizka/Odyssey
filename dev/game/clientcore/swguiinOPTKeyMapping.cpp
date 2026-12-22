@@ -79,7 +79,7 @@ CSWGuiControl* CSWGuiKeyMapButton::HitCheckMouse(int nX, int nY)
 // PC 0x006EC3B0
 void CSWGuiInGameOptKeyMappings::SetCaptureKeyboardKeys(BOOL bCapture)
 {
-    m_bCapturing = bCapture;
+    m_bCaptureKeyboardMode = bCapture;
     g_pExoInput->SetCaptureKeyboardKeys(bCapture);
 }
 // PC 0x006ED930
@@ -177,7 +177,7 @@ int CSWGuiKeyMapButton::UpdateEvent(unsigned long nKey)
 // PC 0x006EDC90
 CSWGuiInGameOptKeyMappings::CSWGuiInGameOptKeyMappings(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager),
-      m_bCapturing(0)
+      m_bCaptureKeyboardMode(0)
 {
     g_pExoInput->SetCaptureKeyboardKeys(0);
     m_nFilter = FILTER_MOVE;
@@ -227,7 +227,7 @@ CSWGuiInGameOptKeyMappings::CSWGuiInGameOptKeyMappings(CSWGuiManager* pManager)
 void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
 {
     (void)fElapsed;
-    if (m_bCapturing == TRUE)
+    if (m_bCaptureKeyboardMode == TRUE)
     {
         int nKey = g_pExoInput->GetLastCapturedKeyboardKey();
         if (nKey != 0 && m_pCaptureButton != 0)
@@ -275,7 +275,7 @@ void CSWGuiInGameOptKeyMappings::HandleInputEvent(int nEvent, int nState)
 {
     if (nState != 0 && (nEvent == 40 || nEvent == 46))
     {
-        m_bCapturing = FALSE;
+        m_bCaptureKeyboardMode = FALSE;
         g_pExoInput->SetCaptureKeyboardKeys(0);
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         m_pManager->PopModalPanel();
@@ -407,7 +407,7 @@ void CSWGuiInGameOptKeyMappings::OnAcceptClick(CSWGuiControl* pControl)
             pOption->PostChangeToEvent();
         }
     }
-    m_bCapturing = FALSE;
+    m_bCaptureKeyboardMode = FALSE;
     g_pExoInput->SetCaptureKeyboardKeys(0);
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
     m_pManager->PopModalPanel();

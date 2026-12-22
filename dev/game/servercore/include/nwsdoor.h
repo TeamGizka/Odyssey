@@ -138,7 +138,7 @@ public:
     BOOL m_bTrapDisarmable;
     BOOL m_bTrapDetectable;
     BOOL m_bTrapOneShot;
-    BOOL m_bAnimatable;
+    BOOL m_bVisibleModel;
     int m_nLastUpdateSeconds;
     int m_nLastUpdateMilliseconds;
     unsigned long m_oidLastLockedBy;

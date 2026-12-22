@@ -537,7 +537,7 @@ public:
     List<MaxFace> m_lFaces;
 
     Vector m_vMinimum;
-    Vector m_vMaximum;
+    Vector m_vBMax;
 
     float m_fSphereRadius;
     Vector m_vSphereCenter;
@@ -553,7 +553,7 @@ public:
 
     List<unsigned int*> m_lstIndexArrays;
 
-    List<unsigned int> m_lstTriangleIndices;
+    List<unsigned int> m_lstLeftoverFaces;
 
     List<int> m_lstIndexCounts;
     List<unsigned long> m_lstIndexOffsets;

@@ -6,18 +6,18 @@
 // PC 0x005E94A0  Xbox 0x00135C60
 void CExoStringList::Introduce(CExoString* pString, int nPosition)
 {
-    int nNewSize = m_nAllocated;
+    int nNewSize = m_nSize;
     int i;
 
     if (m_nCount >= nNewSize)
     {
         nNewSize += 5;
     }
-    if (nNewSize > m_nAllocated)
+    if (nNewSize > m_nSize)
     {
         CExoString** pNewStrings =
             (CExoString**)calloc(nNewSize, sizeof(CExoString*));
-        for (i = 0; i < m_nAllocated; i++)
+        for (i = 0; i < m_nSize; i++)
         {
             pNewStrings[i] = m_pStrings[i];
         }
@@ -29,7 +29,7 @@ void CExoStringList::Introduce(CExoString* pString, int nPosition)
         m_pStrings[i] = m_pStrings[i - 1];
     }
     m_pStrings[nPosition] = pString;
-    m_nAllocated = nNewSize;
+    m_nSize = nNewSize;
     m_nCount++;
 }
 // PC 0x005E9530
@@ -38,8 +38,8 @@ CExoStringList::CExoStringList()
     m_pStrings = 0;
     m_nCount = 0;
     m_nDuplicateMode = 0;
-    m_nSortMode = 0;
-    m_nAllocated = 0;
+    m_nSorted = 0;
+    m_nSize = 0;
 }
 // PC 0x005E9550  Xbox 0x00135CF0
 CExoStringList::CExoStringList(int nSortMode, int nDuplicateMode, int nSize)
@@ -47,8 +47,8 @@ CExoStringList::CExoStringList(int nSortMode, int nDuplicateMode, int nSize)
     m_pStrings = (CExoString**)calloc(nSize, sizeof(CExoString*));
     m_nCount = 0;
     m_nDuplicateMode = nDuplicateMode;
-    m_nSortMode = nSortMode;
-    m_nAllocated = nSize;
+    m_nSorted = nSortMode;
+    m_nSize = nSize;
 }
 // PC 0x005E9860  Xbox 0x00135FC0
 CExoStringList::~CExoStringList()
@@ -68,7 +68,7 @@ CExoStringList::~CExoStringList()
 // PC 0x005E9590  Xbox 0x00135D30
 void CExoStringList::Clear()
 {
-    for (int i = 0; i < m_nAllocated; i++)
+    for (int i = 0; i < m_nSize; i++)
     {
         if (m_pStrings[i])
         {
@@ -91,7 +91,7 @@ CExoString* CExoStringList::operator[](int nIndex)
 // Dead code: not in the PC executable
 void CExoStringList::Insert(CExoString* pString, int nPosition)
 {
-    if (m_nSortMode == 0)
+    if (m_nSorted == 0)
     {
 #ifndef _XBOX
         MessageBox(NULL,
@@ -108,7 +108,7 @@ void CExoStringList::Add(CExoString* pString)
     int nCount = m_nCount;
     BOOL bAdd = TRUE;
 
-    if (m_nSortMode == 0)
+    if (m_nSorted == 0)
     {
         AddSorted(pString);
         return;
@@ -144,7 +144,7 @@ void CExoStringList::Delete(CExoString* pString)
 {
     int nCount = m_nCount;
     CExoString** pNewStrings =
-        (CExoString**)calloc(m_nAllocated, sizeof(CExoString*));
+        (CExoString**)calloc(m_nSize, sizeof(CExoString*));
     int i;
 
     if (pNewStrings)
@@ -163,7 +163,7 @@ void CExoStringList::Delete(CExoString* pString)
         }
 
         int j = 0;
-        for (i = 0; i < m_nAllocated; i++)
+        for (i = 0; i < m_nSize; i++)
         {
             if (m_pStrings[i])
             {
@@ -287,7 +287,7 @@ CExoStringList* CExoStringList::Merge(CExoStringList* pList, int nSortMode,
                                       int nDuplicateMode)
 {
     CExoStringList* pNewList =
-        new CExoStringList(nSortMode, nDuplicateMode, m_nAllocated);
+        new CExoStringList(nSortMode, nDuplicateMode, m_nSize);
     int i;
 
     for (i = 0; i < m_nCount; i++)
@@ -337,11 +337,11 @@ CExoStringList& CExoStringList::operator=(CExoStringList& list)
         free(m_pStrings);
 
         m_nCount = list.m_nCount;
-        m_nAllocated = list.m_nAllocated;
-        m_nSortMode = list.m_nSortMode;
+        m_nSize = list.m_nSize;
+        m_nSorted = list.m_nSorted;
         m_nDuplicateMode = list.m_nDuplicateMode;
 
-        m_pStrings = (CExoString**)calloc(m_nAllocated, sizeof(CExoString*));
+        m_pStrings = (CExoString**)calloc(m_nSize, sizeof(CExoString*));
         for (i = 0; i < m_nCount; i++)
         {
             m_pStrings[i] = new CExoString(list.m_pStrings[i]->CStr());
@@ -363,10 +363,10 @@ int CExoStringList::GetDuplicate()
 // Dead code: not in the PC executable
 int CExoStringList::GetSorted()
 {
-    return m_nSortMode;
+    return m_nSorted;
 }
 // Dead code: not in the PC executable
 int CExoStringList::GetSize()
 {
-    return m_nAllocated;
+    return m_nSize;
 }

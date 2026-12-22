@@ -69,9 +69,9 @@ public:
     void OnMapNoteClicked(CSWGuiControl* pControl);
 #endif
 
-    CSWGuiLabel m_lblMapNote;
+    CSWGuiLabel m_lblMap;
     CSWGuiLabel m_lblArea;
-    CSWGuiLabel m_lblTitle;
+    CSWGuiLabel m_lblMapNote;
 #ifdef _XBOX
     CSWGuiLabel m_lblA;
     CSWGuiLabel m_lblX;
@@ -84,11 +84,11 @@ public:
     CSWGuiLabel m_lblNoteTitle;
 #else
     CSWGuiLabel m_lblNoteTitle;
+    CSWGuiButton m_btnReturn;
+    CSWGuiButton m_btnPrtySlct;
+    CSWGuiButton m_btnExit;
     CSWGuiButton m_btnUp;
     CSWGuiButton m_btnDown;
-    CSWGuiButton m_btnBack;
-    CSWGuiButton m_btnExit;
-    CSWGuiButton m_btnReturn;
 #endif
     CSWGuiMapHider m_cMapHider;
     CSWGuiImage m_imgMap;
@@ -126,16 +126,16 @@ public:
 
 #ifdef _XBOX
     CSWGuiLabelHilight m_aPlanetButtons[PLANET_COUNT];
-    CSWGuiLabel m_lblPlanetDesc;
     CSWGuiLabel m_lblPlanetName;
+    CSWGuiLabel m_lblDesc;
     CSWGuiLabel m_lblA;
     CSWGuiLabel m_lblB;
     CSWGuiLabel m_lblAccept;
     CSWGuiLabel m_lblBack;
 #else
     CSWGuiButton m_aPlanetButtons[PLANET_COUNT];
-    CSWGuiLabel m_lblPlanetDesc;
     CSWGuiLabel m_lblPlanetName;
+    CSWGuiLabel m_lblDesc;
     CSWGuiButton m_btnNext;
     CSWGuiButton m_btnPrev;
 #endif

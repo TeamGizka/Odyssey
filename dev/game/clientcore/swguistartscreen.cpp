@@ -59,7 +59,7 @@ CSWGuiStartScreen::CSWGuiStartScreen(CSWGuiManager* pManager)
     StopLoadFromLayout();
 
     CSWGuiTextParams* pParams = &m_lblStartText.m_cText.m_cParams;
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
     m_fIdleTime = 0.0f;
     m_bResetIdleTime = 1;
     g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(0);

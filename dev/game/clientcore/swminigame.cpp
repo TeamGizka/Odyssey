@@ -39,7 +39,7 @@ inline void SwminigameContainerAllocates(CExoArrayList<unsigned long>* pIds,
 // PC 0x00670A10
 inline void CSWMiniGame::AxisVelocity(const Vector& vAxis, float fScale)
 {
-    Vector vVelocity = m_fAxisScale * vAxis;
+    Vector vVelocity = m_fMovementPerSec * vAxis;
     m_NextState.m_vRate = m_CurrentState.m_vRate + vVelocity * fScale;
 }
 // PC 0x00670A90
@@ -47,7 +47,7 @@ inline Vector CSWMiniGame::GetAcceleration(CSWMGPhysicsState& state,
                                            const Vector& vTarget)
 {
     return m_fLateralAccel * vTarget -
-           (m_fLateralAccel / m_fAxisScale) * state.m_vValue;
+           (m_fLateralAccel / m_fMovementPerSec) * state.m_vValue;
 }
 // PC 0x00670B10  Xbox 0x000BBBA0
 inline int CSWMiniEnemy::TargetType()
@@ -197,7 +197,7 @@ void CSWMiniGame::UpdateAxis(Vector& vAxis, float fScale)
 void CSWMiniGame::UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep)
 {
     int nAxisX = m_nMouseAxisX;
-    float fScale = fTimeStep * m_fAxisScale;
+    float fScale = fTimeStep * m_fMovementPerSec;
     fDeltaX = fDeltaX * fScale;
     float fDeltaYScaled = fScale * fDeltaY;
     if (nAxisX < 0)
@@ -664,7 +664,7 @@ int CSWMiniGame::SetDOF(int nDOF)
 // Dead code: not in the PC executable
 void CSWMiniGame::SetMovementPerSecond(float fMovementPerSecond)
 {
-    m_fAxisScale = fMovementPerSecond;
+    m_fMovementPerSec = fMovementPerSecond;
 }
 // Dead code: not in the PC executable
 int CSWMiniGame::SetType(int nType)
@@ -833,7 +833,7 @@ int CSWMiniGame::Load()
         fDefaultSpeed = 90.0f;
     else
         fDefaultSpeed = 0.0f;
-    m_fAxisScale = m_pRes->ReadFieldFLOAT(&structMiniGame, "MovementPerSec",
+    m_fMovementPerSec = m_pRes->ReadFieldFLOAT(&structMiniGame, "MovementPerSec",
                                          bSuccess, fDefaultSpeed);
     m_fLateralAccel = m_pRes->ReadFieldFLOAT(&structMiniGame, "LateralAccel",
                                             bSuccess, 60.0f);

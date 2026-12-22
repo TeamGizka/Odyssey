@@ -2,7 +2,7 @@
 // PC 0x00710DB0  Xbox 0x002FAFE0
 CResTXI::CResTXI()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nTXISize = 0;
     m_pTXIData = 0;
     m_bAllocPrefix = TRUE;
@@ -24,12 +24,12 @@ unsigned long CResTXI::GetTXISize()
 // Dead code: not in the PC executable
 BOOL CResTXI::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 // PC 0x00710E60
 BOOL CResTXI::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nTXISize = 0;
     m_pTXIData = 0;
     return TRUE;
@@ -41,12 +41,12 @@ BOOL CResTXI::OnResourceServiced()
     {
         return FALSE;
     }
-    if (m_bServiced != FALSE)
+    if (m_bLoaded != FALSE)
     {
         return TRUE;
     }
     m_nTXISize = m_nSize;
     m_pTXIData = (unsigned char*)m_pResource;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

@@ -36,7 +36,7 @@ void CSWGuiInGameGameplay::HandleInputEvent(int nEvent, int nState)
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetToggled(
-                    !pToggle->m_bToggled);
+                    !pToggle->m_bIsSelected);
             }
             break;
 #ifndef _XBOX
@@ -235,7 +235,7 @@ void CSWGuiInGameGameplay::OnEnterDiff(CSWGuiControl* pControl)
 {
     CSWGuiTextParams* pText = &m_btnDifficulty.m_cText.m_cParams;
     pText->SetColor(CGuiInGame::COLOR_YELLOW);
-    pText->m_bHilightText = 1;
+    pText->m_bPulsing = 1;
     SetDifficultyText();
     SetDescription(0xA519);
 #ifdef _XBOX
@@ -247,7 +247,7 @@ void CSWGuiInGameGameplay::OnExitDiff(CSWGuiControl* pControl)
 {
     CSWGuiTextParams* pText = &m_btnDifficulty.m_cText.m_cParams;
     pText->SetColor(CGuiInGame::COLOR_BLUE);
-    pText->m_bHilightText = 0;
+    pText->m_bPulsing = 0;
 #ifdef _XBOX
     m_lblSelect.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
 #endif
@@ -265,19 +265,19 @@ void CSWGuiInGameGameplay::SetUpOptions()
         SetDifficultyText();
         bValue = pOptions->m_bAutoLevelUpNPCs;
         pToggle = m_cbAutoLevelUp.AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         bValue = (pOptions->m_bMouseLook != 0);
         pToggle = m_cbInvertCam.AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         bValue = (pOptions->m_bAutoSave != 0);
         pToggle = m_cbAutoSave.AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         bValue = (pOptions->m_bReverseMinigameYAxis != 0);
         pToggle = m_cbReverse.AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
         bValue = (pOptions->m_bCombatMovement != 0);
         pToggle = m_cbCombatMovement.AsButtonToggle();
-        pToggle->m_bToggled = bValue;
+        pToggle->m_bIsSelected = bValue;
     }
 }
 // PC 0x006E68A0  Xbox 0x0011F9D0
@@ -420,23 +420,23 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     unsigned BOOL bAutoLevelUp =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoLevelUpNPCs;
     CSWGuiButtonToggle* pToggle1 = m_cbAutoLevelUp.AsButtonToggle();
-    pToggle1->m_bToggled = bAutoLevelUp;
+    pToggle1->m_bIsSelected = bAutoLevelUp;
     unsigned BOOL bAutoCenter =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook;
     CSWGuiButtonToggle* pToggle2 = m_cbInvertCam.AsButtonToggle();
-    pToggle2->m_bToggled = bAutoCenter;
+    pToggle2->m_bIsSelected = bAutoCenter;
     unsigned BOOL bAutoSave =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoSave;
     CSWGuiButtonToggle* pToggle3 = m_cbAutoSave.AsButtonToggle();
-    pToggle3->m_bToggled = bAutoSave;
+    pToggle3->m_bIsSelected = bAutoSave;
     unsigned BOOL bReverse =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bReverseMinigameYAxis;
     CSWGuiButtonToggle* pToggle4 = m_cbReverse.AsButtonToggle();
-    pToggle4->m_bToggled = bReverse;
+    pToggle4->m_bIsSelected = bReverse;
     unsigned BOOL bCombatMovement =
         g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bCombatMovement;
     CSWGuiButtonToggle* pToggle5 = m_cbCombatMovement.AsButtonToggle();
-    pToggle5->m_bToggled = bCombatMovement;
+    pToggle5->m_bIsSelected = bCombatMovement;
 #else
     StartLoadFromLayout("optgameplay");
     InitControl(m_btnDifficulty, "BTN_DIFFICULTY", 1);

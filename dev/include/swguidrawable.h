@@ -104,7 +104,7 @@ public:
     Vector m_vOriginalColor;
 #endif
     unsigned long m_nAlignment : 6;
-    unsigned long m_bHilightText : 1;
+    unsigned long m_bPulsing : 1;
     unsigned long m_nTextFlagsUnused : 25;
 #ifndef _XBOX
     char m_szBaseFont[20];

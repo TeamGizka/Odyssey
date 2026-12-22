@@ -280,8 +280,8 @@ void CSWSMessage::ComputeLastUpdate_StoreUpdateSpellLikeAbility(
         pLastAbilities->SetSize(nCount);
     for (int nIndex = 0; nIndex < nCount; ++nIndex)
     {
-        pLastAbilities->element[nIndex].m_nReady =
-            pAbilities->element[nIndex].m_nReady;
+        pLastAbilities->element[nIndex].m_nSpellFlags =
+            pAbilities->element[nIndex].m_nSpellFlags;
         pLastAbilities->element[nIndex].m_nLevel =
             pAbilities->element[nIndex].m_nLevel;
         pLastAbilities->element[nIndex].m_nSpell =
@@ -1153,7 +1153,7 @@ void CSWSMessage::TestPlayerUpdateDifferences(CSWSPlayer* pPlayer,
 void CSWSMessage::AddAreaOfEffectObjectToMessage(CSWSAreaOfEffectObject* pObject)
 {
     WriteINT(pObject->m_nAreaEffectId, 32);
-    WriteOBJECTIDServer(pObject->m_oidTarget);
+    WriteOBJECTIDServer(pObject->m_oidLinkedToObj);
 }
 // PC 0x00572DC0  Xbox 0x00236150
 void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
@@ -1994,8 +1994,8 @@ int CSWSMessage::ComputeLastUpdate_CompareSpellLikeAbility(
     for (int nIndex = 0; nIndex < pAbilities->num; nIndex++)
     {
         if (nIndex >= nLastCount ||
-            (*pAbilities)[nIndex].m_nReady !=
-                (*pLastAbilities)[nIndex].m_nReady ||
+            (*pAbilities)[nIndex].m_nSpellFlags !=
+                (*pLastAbilities)[nIndex].m_nSpellFlags ||
             (*pAbilities)[nIndex].m_nLevel !=
                 (*pLastAbilities)[nIndex].m_nLevel ||
             (*pAbilities)[nIndex].m_nSpell !=
@@ -2033,7 +2033,7 @@ void CSWSMessage::ComputeLastUpdate_WriteSpellLikeAbility(
         {
             WriteBYTE(SPELL_LIKE_ABILITY_UPDATE, 8);
             WriteWORD(nIndex, 16);
-            WriteBOOL(pAbilities->element[nIndex].m_nReady);
+            WriteBOOL(pAbilities->element[nIndex].m_nSpellFlags);
             WriteBYTE(pAbilities->element[nIndex].m_nLevel, 8);
             WriteWORD(pAbilities->element[nIndex].m_nSpell, 16);
         }
@@ -2041,14 +2041,14 @@ void CSWSMessage::ComputeLastUpdate_WriteSpellLikeAbility(
         {
 
             CSWSStats_SpellLikeAbility* pLast = &pLastAbilities->element[nIndex];
-            if (pAbilities->element[nIndex].m_nReady != pLast->m_nReady ||
+            if (pAbilities->element[nIndex].m_nSpellFlags != pLast->m_nSpellFlags ||
                 pAbilities->element[nIndex].m_nLevel != pLast->m_nLevel ||
                 pAbilities->element[nIndex].m_nSpell !=
                     pLastAbilities->element[nIndex].m_nSpell)
             {
                 WriteBYTE(SPELL_LIKE_ABILITY_UPDATE, 8);
                 WriteWORD(nIndex, 16);
-                WriteBOOL(pAbilities->element[nIndex].m_nReady);
+                WriteBOOL(pAbilities->element[nIndex].m_nSpellFlags);
                 WriteBYTE(pAbilities->element[nIndex].m_nLevel, 8);
                 WriteWORD(pAbilities->element[nIndex].m_nSpell, 16);
             }
@@ -6411,7 +6411,7 @@ BOOL CSWSMessage::SendServerToPlayerCharacterDownloadReply(CSWSPlayer* pPlayer)
         CSWSCreature* pCreature = pPlayer->GetGameObject()->AsSWSCreature();
         if (pCreature != NULL)
         {
-            if (pCreature->m_bRestorePlotOnDownload)
+            if (pCreature->m_nInTransit)
             {
                 pCreature->m_bPlotObject = FALSE;
                 bRestorePlot = TRUE;

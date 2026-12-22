@@ -107,7 +107,7 @@ public:
     CSWGuiButton m_btnFilterMini;
     CSWGuiListBox m_lstEvents;
     int m_nFilter;
-    BOOL m_bCapturing;
+    BOOL m_bCaptureKeyboardMode;
     CSWGuiKeyMapButton* m_pCaptureButton;
 };
 

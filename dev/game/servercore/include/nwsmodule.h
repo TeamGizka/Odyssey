@@ -304,7 +304,7 @@ public:
     unsigned long m_nYear;
     unsigned long m_nMonth;
     unsigned long m_nDay;
-    unsigned long m_nTime;
+    unsigned long m_nCurrentHour;
     unsigned long m_nTime2;
     unsigned char m_nTimeDawnDusk;
     char m_aUnmapped1BD[3];

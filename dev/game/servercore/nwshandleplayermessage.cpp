@@ -361,8 +361,8 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         unsigned long oidArea = pArea->GetId();
         BOOL bRun = TRUE;
         CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
-        float fStepScale = pPathfind->m_fStepScale;
-        pPathfind->m_fStepScale = 0.1f;
+        float fStepScale = pPathfind->m_fPersonalSpace;
+        pPathfind->m_fPersonalSpace = 0.1f;
         pPathfind->ComputeStepTolerance();
         if (pArea->ComputeSafeLocation(pCreature->m_vPosition, 10.0f,
                 pCreature->GetPathfindInformation(), 1, &vPosition))
@@ -384,7 +384,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             }
         }
         pPathfind = pCreature->GetPathfindInformation();
-        pPathfind->m_fStepScale = fStepScale;
+        pPathfind->m_fPersonalSpace = fStepScale;
         pPathfind->ComputeStepTolerance();
         return FALSE;
     }
@@ -906,7 +906,7 @@ BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // 
                 nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_PERSPACE, &fZ))
         {
             CPathfindInformation* pInfo = pCreature->m_pPathfindInformation;
-            pInfo->m_fStepScale = fZ;
+            pInfo->m_fPersonalSpace = fZ;
             pInfo->ComputeStepTolerance();
         }
         return TRUE;
@@ -1150,7 +1150,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputDriveControl(CSWSPlayer* pPlayer)
     {
         return TRUE;
     }
-    if (pCreature->m_bRestorePlotOnDownload != FALSE)
+    if (pCreature->m_nInTransit != FALSE)
     {
         return FALSE;
     }
@@ -1208,7 +1208,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
 
     if (pPlayer->GetGameObject()->AsSWSCreature() != NULL)
     {
-        if (pPlayer->GetGameObject()->AsSWSCreature()->m_bRestorePlotOnDownload)
+        if (pPlayer->GetGameObject()->AsSWSCreature()->m_nInTransit)
         {
             return FALSE;
         }
@@ -2052,7 +2052,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputAbortDriveControl(CSWSPlayer* pPlayer
                 CSWSObjectActionNode* pAction = pActionList->GetHead();
                 if (pAction != NULL && pAction->m_nActionType == 51)
                 {
-                    pAction->m_apParam[5] = NULL;
+                    pAction->m_pParameter[5] = NULL;
                 }
             }
         }
@@ -2073,7 +2073,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         if (pCreature != NULL)
         {
             pStats = pCreature->m_pStats;
-            if (pCreature->m_bRestorePlotOnDownload)
+            if (pCreature->m_nInTransit)
                 pCreature = NULL;
         }
     }
@@ -2565,7 +2565,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         return FALSE;
     }
     case 24:
-        if (pCreature && !pCreature->m_bRestorePlotOnDownload && pCreature->GetArea() &&
+        if (pCreature && !pCreature->m_nInTransit && pCreature->GetArea() &&
             g_pAppManager->m_pServerExoApp->GetServerInfo()->m_bPauseAndPlay)
             g_pAppManager->m_pServerExoApp->TogglePauseState(2);
         return FALSE;
@@ -2573,7 +2573,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
     {
         BOOL bPause = ReadBOOL();
         if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) &&
-            (!pCreature || !pCreature->m_bRestorePlotOnDownload))
+            (!pCreature || !pCreature->m_nInTransit))
             g_pAppManager->m_pServerExoApp->SetPauseState(CServerExoAppInternal::PAUSE_STATE_COMBAT, bPause);
         return FALSE;
     }
@@ -2603,7 +2603,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                     bDeadTemp = pControlled->AsSWSCreature()->GetDeadTemp();
                 if (pControlled->m_bCommandable && pControlled->GetIsPCDying() != 1 &&
                     pControlled->GetDead() != 1 && bDeadTemp != TRUE &&
-                    (!pCreature || !pCreature->m_bRestorePlotOnDownload))
+                    (!pCreature || !pCreature->m_nInTransit))
                     pControlled->SetOrientation(vOrientation);
             }
         }
@@ -2616,7 +2616,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             return FALSE;
         CExoArrayList<CGameEffect*>* pEffects = NULL;
         CSWSCreature* pTarget = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
-        if (pTarget && !pTarget->m_bRestorePlotOnDownload)
+        if (pTarget && !pTarget->m_nInTransit)
             pEffects = &pTarget->m_lstEffects;
         if (pEffects != NULL)
         {

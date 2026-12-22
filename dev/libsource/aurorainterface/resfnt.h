@@ -31,9 +31,9 @@ public:
     unsigned long m_nDataSize;
     unsigned long m_nRLESize;
     unsigned char* m_pColorMap;
-    unsigned char* m_pFNTData;
+    unsigned char* m_pTGAData;
     TGAHeader* m_pHeader;
-    unsigned long* m_pFontInfo;
+    unsigned long* m_pFNTData;
     unsigned char* m_pImageEnd;
 };
 

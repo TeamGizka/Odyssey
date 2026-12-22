@@ -86,7 +86,7 @@ public:
     {
         m_nStackPointer = 0;
         m_nBasePointer = 0;
-        m_nAllocated = 0;
+        m_nTotalSize = 0;
         m_pTypes = 0;
         m_pValues = 0;
     }
@@ -95,7 +95,7 @@ public:
 
     int m_nStackPointer;
     int m_nBasePointer;
-    int m_nAllocated;
+    int m_nTotalSize;
     char* m_pTypes;
     CVirtualMachineStackValue* m_pValues;
     CVirtualMachineInternal* m_pVirtualMachine;
@@ -151,7 +151,7 @@ public:
     int m_nCodeSize;
     CExoString m_sName;
     BOOL m_bLoaded;
-    unsigned long m_nObjectId;
+    unsigned long m_nCRC;
 };
 
 #define VM_MAX_SCRIPTS 8

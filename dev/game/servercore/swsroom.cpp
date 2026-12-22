@@ -54,7 +54,7 @@ int CSWSRoom::LoadWalkMesh(int nType)
     {
         return 0;
     }
-    m_pWalkMesh->m_cResRef = m_cResRef;
+    m_pWalkMesh->m_cModelName = m_cResRef;
     return m_pWalkMesh->LoadMesh(nType);
 }
 // PC 0x00579560  Xbox 0x001E0D30

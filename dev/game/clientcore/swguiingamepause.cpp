@@ -169,8 +169,8 @@ CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
     CExoString sPress(pPressParams->m_sText);
     g_pTlkTable->ParseStr(sPress);
     pPressParams->SetText(sPress);
-    m_lblPauseReason.m_cText.m_cParams.m_bHilightText = 1;
-    pPressParams->m_bHilightText = 1;
+    m_lblPauseReason.m_cText.m_cParams.m_bPulsing = 1;
+    pPressParams->m_bPulsing = 1;
 #ifndef _XBOX
     m_btnUnpause.SetFocusable(0);
     m_btnUnpause.AddEvent(39, this,

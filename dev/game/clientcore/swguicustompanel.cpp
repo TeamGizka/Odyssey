@@ -55,17 +55,17 @@ void CSWGuiCustomPanel::SetState(int nState)
             m_aNumbers[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
             m_aSteps[i].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
             pParams = &m_aSteps[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 1;
+            pParams->m_bPulsing = 1;
         }
         else
         {
             m_aHilights[i].SetActive(0);
             CSWGuiTextParams* pParams = &m_aNumbers[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             pParams = &m_aSteps[i].m_cText.m_cParams;
-            pParams->m_bHilightText = 0;
+            pParams->m_bPulsing = 0;
             if (i < m_nState)
             {
 #ifdef _XBOX
@@ -210,7 +210,7 @@ void CSWGuiCustomPanel::CancelledByChild()
     m_aSteps[m_nState].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
     CSWGuiButton* pButton = &m_aSteps[m_nState];
     CSWGuiTextParams* pParams = &pButton->m_cText.m_cParams;
-    pParams->m_bHilightText = 1;
+    pParams->m_bPulsing = 1;
 }
 // PC 0x006EF4C0  Xbox 0x00127A80
 void CSWGuiCustomPanel::PortraitCreationCompleted()

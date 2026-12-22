@@ -173,7 +173,7 @@ void CSWGuiButton::Draw(float fElapsed)
 // PC 0x00417B10  Xbox 0x002FD080
 void CSWGuiButtonToggle::Draw(float fElapsed)
 {
-    if (m_bToggled)
+    if (m_bIsSelected)
     {
         if (m_bActive)
         {
@@ -537,7 +537,7 @@ void CSWGuiButton::Load(CResGFF* pGFF, CResStruct& cStruct)
 // PC 0x0041CA30  Xbox 0x003003E0
 CSWGuiButtonToggle::CSWGuiButtonToggle()
 {
-    m_bToggled = 0;
+    m_bIsSelected = 0;
     m_nToggleEvent = EVENT_SELECT;
     m_nClickSound = 3;
 }
@@ -548,7 +548,7 @@ void CSWGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 
     m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
     m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
-    m_bToggled = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
+    m_bIsSelected = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
     CSWGuiButton::Load(pGFF, cStruct);
 }
 // PC 0x0041CC30  Xbox 0x002FDEE0
@@ -2259,7 +2259,7 @@ void CSWGuiButtonToggle::HandleInputEvent(int nEvent, int nState)
 {
     if (nState && nEvent == m_nToggleEvent)
     {
-        m_bToggled = m_bToggled == 0;
+        m_bIsSelected = m_bIsSelected == 0;
     }
     return CSWGuiButton::HandleInputEvent(nEvent, nState);
 }
@@ -2788,12 +2788,12 @@ void CSWGuiButton::SetActive(int bActive)
     CSWGuiTextParams* pText = &m_cText.m_cParams;
     if (bActive)
     {
-        pText->m_bHilightText = 1;
+        pText->m_bPulsing = 1;
         pText->SetColor(CSWGuiManager::COLOR_YELLOW);
     }
     else
     {
-        pText->m_bHilightText = 0;
+        pText->m_bPulsing = 0;
         pText->RestoreDefaultColor();
     }
 }

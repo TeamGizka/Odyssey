@@ -7111,8 +7111,8 @@ int CSWSEffectListHandler::OnApplyForcePush(CSWSObject* pObject,
             if (!bIgnoreObstructions)
             {
                 CWalkHitInfo hitInfo;
-                float fRadius = pCreature->m_pPathfindInformation->m_fStepScale;
-                float fWidth = pCreature->m_pPathfindInformation->m_fHalfStep;
+                float fRadius = pCreature->m_pPathfindInformation->m_fPersonalSpace;
+                float fWidth = pCreature->m_pPathfindInformation->m_fHeight;
                 int nResult = g_pAppManager->GetServerExoApp()->TestDirectLine(
                     pCreature->GetId(), pCreature->GetArea()->GetResRef(),
                     pCreature->m_vPosition, vDestination, fRadius, fWidth,

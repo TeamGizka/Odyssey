@@ -80,7 +80,7 @@ public:
     CExoArrayList<CExoString*> m_lstMatches;
     BOOL m_bCaseSensitive;
     CSWSExpressionList* m_pList;
-    CExoString m_sPattern;
+    CExoString m_sParsedString;
 };
 
 #endif

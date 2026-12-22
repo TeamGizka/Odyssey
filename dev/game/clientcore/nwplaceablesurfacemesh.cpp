@@ -201,7 +201,7 @@ BOOL CSWPlaceableSurfaceMesh::LoadMeshText(unsigned char* pData,
     delete[] pLine;
     if (bFoundTriMesh == FALSE)
     {
-        m_cResRef.GetResRef();
+        m_cModelName.GetResRef();
     }
     return TRUE;
 }

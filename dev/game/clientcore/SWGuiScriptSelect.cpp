@@ -155,12 +155,12 @@ void CSWGuiScriptSelect::SetCreatureID(unsigned long oidCreature)
             {
                 m_lbxScripts.SetSelectedControl(i, 0);
                 pToggle = m_lbxScripts.GetControl(i)->AsButtonToggle();
-                pToggle->m_bToggled = 1;
+                pToggle->m_bIsSelected = 1;
             }
             else
             {
                 pToggle = m_lbxScripts.GetControl(i)->AsButtonToggle();
-                pToggle->m_bToggled = 0;
+                pToggle->m_bIsSelected = 0;
             }
         }
     }

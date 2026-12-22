@@ -253,7 +253,7 @@ public:
     unsigned long Get2DASize();
     BOOL IsLoaded();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_n2DASize;
     void* m_p2DAData;
     unsigned long m_p2DAHeader;
@@ -284,8 +284,8 @@ public:
     int Get4PCSize();
     BOOL IsLoaded();
 
-    BOOL m_bServiced;
-    int m_nReserved;
+    BOOL m_bLoaded;
+    int m_n4PCSize;
     unsigned char* m_pData;
     unsigned long* m_pHeader;
 };
@@ -313,7 +313,7 @@ public:
     BOOL IsLoaded();
 
     BOOL m_bServiced;
-    int m_nReserved;
+    int m_nDDSSize;
     unsigned char* m_pData;
     unsigned long* m_pHeader;
 };
@@ -329,7 +329,7 @@ public:
     BOOL IsLoaded();
     virtual BOOL OnResourceServiced();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nLIPSize;
     char* m_pLIPData;
 };
@@ -382,7 +382,7 @@ public:
 class CResLYT : public CRes
 {
 public:
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nLYTSize;
     unsigned char* m_pLYTData;
     virtual BOOL OnResourceFreed();
@@ -405,7 +405,7 @@ public:
     BOOL IsLoaded();
     virtual BOOL OnResourceServiced();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nMDXSize;
     unsigned char* m_pMDXData;
 };
@@ -439,7 +439,7 @@ private:
 
     BOOL m_bDecoded;
     BOOL m_bCompressed;
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nPLTSize;
     unsigned long m_nDataSize;
     unsigned char* m_pPLTData;
@@ -507,8 +507,8 @@ public:
 
     BOOL m_bDataOwned;
     BOOL m_bColorMapped;
-    BOOL m_bRLE;
-    BOOL m_bServiced;
+    BOOL m_bCompressed;
+    BOOL m_bLoaded;
     unsigned long m_nDataSize;
     unsigned long m_nRLESize;
     unsigned char* m_pColorMap;
@@ -569,13 +569,13 @@ public:
     BOOL IsLoaded();
 
     BOOL m_bCompressed;
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     int m_nUncompressedSize;
     int m_nCompressedSize;
     int m_nRemainingSize;
     unsigned char* m_pData;
     TPCHeader* m_pHeader;
-    unsigned char* m_pEnd;
+    unsigned char* m_pTXI;
 };
 
 class CResTXI : public CRes
@@ -591,7 +591,7 @@ public:
 
 
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nTXISize;
     unsigned char* m_pTXIData;
 };
@@ -601,7 +601,7 @@ class CResVIS : public CRes
 public:
 
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nVISSize;
     unsigned char* m_pVISData;
     CResVIS();
@@ -656,14 +656,14 @@ public:
 
 #ifdef _XBOX
 
-    BOOL m_bDataOwned;
-    BOOL m_bServiced;
-    BOOL m_bLegacyHeader;
+    BOOL m_bCompressed;
+    BOOL m_bLoaded;
+    BOOL m_bModifiedWav;
     unsigned long m_nDataSize;
 #else
-    BOOL m_bDataOwned;
-    BOOL m_bLegacyHeader;
-    BOOL m_bServiced;
+    BOOL m_bCompressed;
+    BOOL m_bModifiedWav;
+    BOOL m_bLoaded;
     unsigned long m_nDataSize;
     int m_nUnknown38;
 #endif
@@ -699,7 +699,7 @@ public:
     unsigned long GetNCSSize();
     BOOL IsLoaded();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nNCSSize;
     unsigned char* m_pNCSData;
 };
@@ -721,7 +721,7 @@ public:
     unsigned long GetDWKSize();
     BOOL IsLoaded();
 
-    BOOL m_bServiced;
+    BOOL m_bLoaded;
     unsigned long m_nDWKSize;
     unsigned char* m_pDWKData;
 };
@@ -881,7 +881,7 @@ class CLIP : public CResHelper<CResLIP, RESTYPE_LIP>
 public:
     unsigned char m_aUnmapped[4];
     BOOL m_bLipLoaded;
-    int m_nEntryCount;
+    int m_nNumVisemes;
     float m_AnimLength;
     char* m_pLipData;
 

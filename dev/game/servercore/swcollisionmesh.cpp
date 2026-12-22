@@ -1230,7 +1230,7 @@ int ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
     {
         CSWDoorSurfaceMesh* pMesh = new CSWDoorSurfaceMesh;
         pMesh->SetDoorType(nState);
-        pMesh->m_cResRef = cDoor;
+        pMesh->m_cModelName = cDoor;
         int nLoaded = pMesh->LoadMesh(1);
         if (nLoaded <= 0)
         {
@@ -1274,7 +1274,7 @@ int ConvertPlaceableWalkMesh(const CResRef& cPlaceable, const CExoString& sDirec
         sPath = sPath + "\\";
     }
     CSWPlaceableSurfaceMesh* pMesh = new CSWPlaceableSurfaceMesh;
-    pMesh->m_cResRef = cPlaceable;
+    pMesh->m_cModelName = cPlaceable;
     if (pMesh->LoadMesh(1) <= 0)
     {
         return -1;

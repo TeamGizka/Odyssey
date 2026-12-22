@@ -754,7 +754,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_lsName = m_pRes->ReadFieldCExoLocString(pStruct, "Name", bFieldRead, CExoLocString());
     SetTag(m_pRes->ReadFieldCExoString(pStruct, "Tag", bFieldRead, ""));
     m_nFlags = m_pRes->ReadFieldDWORD(pStruct, "Flags", bFieldRead, 0);
-    m_nTurnRateRow = m_pRes->ReadFieldINT(pStruct, "CameraStyle", bFieldRead, 0);
+    m_nCameraStyle = m_pRes->ReadFieldINT(pStruct, "CameraStyle", bFieldRead, 0);
     m_cDefaultEnvMap = m_pRes->ReadFieldCResRef(pStruct, "DefaultEnvMap", bFieldRead, "");
     m_bHeaderLoaded = TRUE;
     if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nFollowState == 1)
@@ -1836,7 +1836,7 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     pMessage->WriteINT(nAreaId, 32);
     pMessage->WriteINT(nFlags, 32);
     pMessage->WriteDWORD(m_nFlags, 32);
-    pMessage->WriteINT(m_nTurnRateRow, 32);
+    pMessage->WriteINT(m_nCameraStyle, 32);
     pMessage->WriteCResRef(m_cDefaultEnvMap, 16);
     pMessage->WriteBYTE(m_bMiniGame, 8);
     pMessage->WriteDWORD(m_nMoonAmbientColor, 32);

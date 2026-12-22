@@ -182,7 +182,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
         sPattern = sPattern.LowerCase();
     }
 
-    if (m_sPattern == sPattern)
+    if (m_sParsedString == sPattern)
     {
         return 1;
     }
@@ -341,7 +341,7 @@ int CSWSExpression::ParseString(CExoString sPattern)
     }
 
     m_pList = lstLists[0];
-    m_sPattern = sPattern;
+    m_sParsedString = sPattern;
     return 0;
 }
 // PC 0x0059E170  Xbox 0x00245FE0
