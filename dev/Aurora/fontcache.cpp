@@ -568,15 +568,16 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
         CharInfo* pNewInfo = &m_mapChars.find(cPair)->second;
         pNode->m_pData = pNewInfo;
         pNewInfo->m_pListNode = pNode;
-        pNode->m_pPrev = NULL;
         if (m_lstCache.m_pHead == NULL)
         {
+            pNode->m_pPrev = NULL;
             pNode->m_pNext = NULL;
             m_lstCache.m_pHead = pNode;
             m_lstCache.m_pTail = pNode;
         }
         else
         {
+            pNode->m_pPrev = NULL;
             pNode->m_pNext = m_lstCache.m_pHead;
             m_lstCache.m_pHead->m_pPrev = pNode;
             m_lstCache.m_pHead = pNode;

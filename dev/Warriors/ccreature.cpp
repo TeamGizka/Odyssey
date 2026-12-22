@@ -10649,32 +10649,32 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
         }
         return FALSE;
     }
-    if (nIndex == m_lStyles.num)
+    if (nIndex != m_lStyles.num)
     {
-        return FALSE;
-    }
-    if (m_nCombatState)
-    {
-        CCombatAnimationElement cElement;
-        cElement.m_nType = COMBAT_ANIMATION_TYPE_STYLE_SWITCH;
-        cElement.m_nAnimation = 2;
-        cElement.m_nStyle = m_lStyles[nIndex]->m_nStyle;
-        cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
-        cElement.m_nReserved4 = nIndex;
-        m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
-    }
-    else
-    {
-        if (m_lStyles[nIndex]->m_nDuration > 0)
+        if (m_nCombatState)
         {
-            m_lStyles[nIndex]->Invalidate();
-            return FALSE;
+            CCombatAnimationElement cElement;
+            cElement.m_nType = COMBAT_ANIMATION_TYPE_STYLE_SWITCH;
+            cElement.m_nAnimation = 2;
+            cElement.m_nStyle = m_lStyles[nIndex]->m_nStyle;
+            cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
+            cElement.m_nReserved4 = nIndex;
+            m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
         }
-        m_nPreviousStyle = m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
-        m_nCurrentStyleIndex = nIndex;
+        else
+        {
+            if (m_lStyles[nIndex]->m_nDuration > 0)
+            {
+                m_lStyles[nIndex]->Invalidate();
+                return FALSE;
+            }
+            m_nPreviousStyle = m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
+            m_nCurrentStyleIndex = nIndex;
+        }
+        m_bForceStyleSwitch = bForce;
+        return TRUE;
     }
-    m_bForceStyleSwitch = bForce;
-    return TRUE;
+    return FALSE;
 }
 
 // PC 0x004BD720
