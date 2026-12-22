@@ -241,19 +241,20 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, int bAdvance, int bKeepF
         if (bPastFollowUps)
         {
             nLastType = m_aQueue[nIndex].m_nType;
-        }
-        else
-        {
-            if (m_aQueue[nIndex].m_bFollowUp)
+            if (m_aQueue[nIndex].m_nType != nType &&
+                (!bKeepTransitions || nLastType != COMBAT_ANIM_TYPE_TRANSITION))
             {
-                continue;
+                m_aQueue[nIndex].SetRemoved(TRUE);
             }
-            bPastFollowUps = TRUE;
         }
-        if (m_aQueue[nIndex].m_nType != nType &&
-            (!bKeepTransitions || nLastType != COMBAT_ANIM_TYPE_TRANSITION))
+        else if (!m_aQueue[nIndex].m_bFollowUp)
         {
-            m_aQueue[nIndex].SetRemoved(TRUE);
+            bPastFollowUps = TRUE;
+            if (m_aQueue[nIndex].m_nType != nType &&
+                (!bKeepTransitions || nLastType != COMBAT_ANIM_TYPE_TRANSITION))
+            {
+                m_aQueue[nIndex].SetRemoved(TRUE);
+            }
         }
     }
 
