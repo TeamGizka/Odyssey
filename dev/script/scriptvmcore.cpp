@@ -715,10 +715,9 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
     if (pStack->m_nBasePointer < nBaseSize)
         nBaseSize = pStack->m_nBasePointer;
 
-    nAllocated = nStackSize + nBaseSize;
-    if (nAllocated != 0)
+    if (nStackSize + nBaseSize != 0)
     {
-        nAllocated += VM_STACK_ALLOCATION_INCREMENT;
+        nAllocated = nStackSize + nBaseSize + VM_STACK_ALLOCATION_INCREMENT;
         m_pTypes = new char[nAllocated];
         m_pValues = new CVirtualMachineStackValue[nAllocated];
         m_nAllocated = nAllocated;
@@ -780,6 +779,7 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
         }
     }
 }
+//
 //
 //
 // PC 0x00695470

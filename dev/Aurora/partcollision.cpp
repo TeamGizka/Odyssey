@@ -308,7 +308,7 @@ Vector PartCollisionCapsule::NormalAtPoint(const Vector& vPoint) const
         }
         else
         {
-            vOffset = vOffset - vAxis * fProjection;
+            vOffset = vOffset - vAxis * (vAxis * vOffset);
         }
     }
     fLength = magnitude(vOffset);
