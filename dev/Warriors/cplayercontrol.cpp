@@ -146,6 +146,8 @@ void CPlayerControlCamRelative::SetPlayer(CObjectId oidPlayer)
 
 // PC 0x004633B0
 CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer, CAurCamera* pCamera)
+    : m_cState(Vector(), Vector()),
+      m_cLastState(Vector(), Vector())
 {
     Clean();
     m_pCamera = pCamera;
@@ -170,8 +172,6 @@ void CPlayerControl::SetEnabled(int bEnabled)
     m_bEnabled = bEnabled;
 }
 
-//
-//
 //
 //
 //

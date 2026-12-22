@@ -2025,11 +2025,11 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
 // PC 0x004D3E10
 int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
 {
-    float fY = *(float*)&pNode->m_apParam[1];
-    float fX = *(float*)&pNode->m_apParam[0];
-    float fZ = *(float*)&pNode->m_apParam[2];
-    CObjectId oidArea = (unsigned long)pNode->m_apParam[3];
     float fDelay = 3.0f;
+    float fX = *(float*)&pNode->m_apParam[0];
+    float fY = *(float*)&pNode->m_apParam[1];
+    float fZ = *(float*)&pNode->m_apParam[2];
+    unsigned long oidArea = (unsigned long)pNode->m_apParam[3];
     int nRange = (int)pNode->m_apParam[4];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidArea);
     if (!pObject || !pObject->AsCArea())
@@ -2041,9 +2041,9 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
     {
         GetCGameObject_AI()->ClearAllActions();
     }
-    int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
     if (GetCGameObject_AI()->m_nAILevel > -1)
     {
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         AddActionToFront(ACTION_RANDOMWALK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fX, ACTION_PARAMETER_TYPE_FLOAT, &fY, ACTION_PARAMETER_TYPE_FLOAT, &fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
         Vector vPosition(fX, fY, 0.0f);
@@ -2074,6 +2074,7 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
     }
     else
     {
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
         fDelay = 15.0f;
         AddActionToFront(ACTION_RANDOMWALK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fX, ACTION_PARAMETER_TYPE_FLOAT, &fY, ACTION_PARAMETER_TYPE_FLOAT, &fZ, ACTION_PARAMETER_TYPE_DWORD, &oidArea, ACTION_PARAMETER_TYPE_INT, &nRange);
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
