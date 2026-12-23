@@ -616,7 +616,8 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         }
         if (!bPlayerNear)
         {
-            for (int nArea = 0; nArea < m_pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+            CExoArrayList<CObjectId>& lTriggers = m_pCreature->m_pTriggerList->m_lTriggers;
+            for (int nArea = 0; nArea < lTriggers.num; nArea++)
             {
                 CTrigger* pArea = m_pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
                 if (pArea)
