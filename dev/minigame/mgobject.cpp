@@ -62,6 +62,8 @@ CMGObject::~CMGObject()
 // PC 0x00686340
 int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam, CMGElement eElement)
 {
+    int nResult;
+
     if (m_pModel != NULL)
     {
         delete m_pModel;
@@ -87,7 +89,7 @@ int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDama
         Vector vMinimum;
         Vector vMaximum;
         m_pModel->GetLooseBoundingBox(vMinimum, vMaximum);
-        m_fRadius = magnitude(vMaximum - vMinimum) * 0.5f;
+        m_fRadius = (magnitude(vMaximum - vMinimum) * 0.5f);
 
         m_cResRef = sModel;
         m_nMaxDamage = nMaxDamage;
@@ -104,13 +106,16 @@ int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDama
 
         m_cSoundCue.Stop(TRUE);
         m_eElement = eElement;
-        return 1;
+        nResult = 1;
     }
-
-    delete m_pCdTree;
-    m_pCdTree = NULL;
-    m_cResRef = "";
-    return 0;
+    else
+    {
+        delete m_pCdTree;
+        m_pCdTree = NULL;
+        m_cResRef = "";
+        nResult = 0;
+    }
+    return nResult;
 }
 
 // PC 0x00685D20
@@ -254,11 +259,6 @@ CMGProjectile* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int 
     return pResult;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
