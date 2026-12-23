@@ -324,7 +324,7 @@ Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTim
     }
     Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
     Vector vForce;
-    vForce = vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
+    vForce += vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
     vForce += pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass);
     if (pWindManager != 0)
     {
