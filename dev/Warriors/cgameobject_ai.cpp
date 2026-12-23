@@ -3071,10 +3071,11 @@ CResRef CGameObject_AI::GetConversationResref()
 // PC 0x004D9BA0
 void CGameObject_AI::ActivateAI()
 {
-    g_pAppBase->GetAIMaster()->AddObject(m_pParent, m_nAILevel);
+    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
+    pAIMaster->AddObject(GetParent(), GetAILevel());
     CScriptEvent* pScriptEvent = new CScriptEvent();
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ACTIVATED;
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, m_pParent->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, OBJECT_INVALID, GetParent()->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 // PC 0x004DEBA0
 void CGameObject_AI::DeactivateAI()
@@ -3178,7 +3179,6 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
-//
 //
 //
 //
