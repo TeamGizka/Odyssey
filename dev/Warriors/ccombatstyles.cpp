@@ -105,26 +105,25 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
 {
     unsigned int nStyle = pCreature->GetCurrentStyle();
     pCreature->GetCurrentStyleLevel();
-
     if (m_cStyleTree.GetStyleStorage(nStyle) == NULL)
     {
         return MOVE_NONE;
     }
     for (int nMove = m_cStyleTree.GetStyleStorage(nStyle)->GetNumMoves() - 1; nMove >= 0; nMove--)
     {
-        CStyleAdvanceInfo* pAdvanceInfo = &pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
         unsigned int nMoveInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
-        unsigned long nMoveFlag = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
         int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
+        unsigned long nMoveFlag = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
+        CStyleAdvanceInfo* pAdvanceInfo = &pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
         unsigned long nMovesLearned = pAdvanceInfo->m_nMovesLearned;
-        if ((nPrevious == nPreviousMove || nPrevious == MOVE_ANY || nPrevious == MOVE_NONE) && (nInput & nMoveInput) == nMoveInput && (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag))
+        BOOL bValid = (nPrevious == nPreviousMove || nPrevious == MOVE_ANY || nPrevious == MOVE_NONE) && (nInput & nMoveInput) == nMoveInput && (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag);
+        if (bValid)
         {
             *pnAnimation = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
             if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
             {
                 *pnAnimation += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
             }
-
             int nChiCost;
             int nHealthCost;
             int nDrunkCost;
@@ -146,7 +145,8 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
             }
             if (*pnAnimation >= 0)
             {
-                if ((nHealthCost > 0 && (int)pCreature->m_fHealth < nHealthCost) || (nChiCost > 0 && (int)pCreature->m_fChi <= 0) || (nDrunkCost > 0 && (int)pCreature->m_fDrunk < nDrunkCost))
+                BOOL bFailed = (nHealthCost > 0 && (int)pCreature->m_fHealth < nHealthCost) || (nChiCost > 0 && (int)pCreature->m_fChi <= 0) || (nDrunkCost > 0 && (int)pCreature->m_fDrunk < nDrunkCost);
+                if (bFailed)
                 {
                     if (nChiCost > 0 && (int)pCreature->m_fChi <= 0)
                     {
