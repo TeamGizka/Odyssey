@@ -465,33 +465,33 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
 
     if (nIndex == CONVERSATION_INDEX_OWNER)
     {
-        oidObject = m_oidOwnerForCamera;
-        if (oidObject == OBJECT_INVALID)
+        if (m_oidOwnerForCamera == OBJECT_INVALID)
         {
             if (pOwner->IsActive())
                 return pOwner;
+
             EXOWARNING(FALSE, "Owner of conversation is not active and can not be speaker/listener");
             return NULL;
-
-
         }
+
+        oidObject = m_oidOwnerForCamera;
     }
     else if (nIndex == CONVERSATION_INDEX_PLAYER)
     {
         // The player the conversation is with: there is none in a
         // conversation that is only overheard.
-        oidObject = m_oidCurrentPlayer;
-        if (oidObject == OBJECT_INVALID)
+        if (m_oidCurrentPlayer == OBJECT_INVALID)
         {
             return NULL;
         }
+
+        oidObject = m_oidCurrentPlayer;
     }
     else
     {
         // A participant named by its tag in the conversation file: the
         // object is looked up once, the nearest of that tag to the owner
         // or to the owner of the camera.
-
         if ((unsigned long)nIndex >= m_nTags || nIndex < 0)
         {
             EXOWARNING(FALSE, "File format error: Tag index of speaker/listener is out of range");
@@ -499,49 +499,52 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
         }
 
         oidObject = m_pTags[nIndex].m_oidObject;
-        } if (oidObject == OBJECT_INVALID)
+    }
+
+    if (oidObject == OBJECT_INVALID)
+    {
+        // Not looked up yet: search the objects with the tag for the
+        // one nearest to the owner, or to the owner of the camera when
+        // the conversation has one.
+        float fNearest = FLT_MAX;
+        unsigned long oidNearest = OBJECT_INVALID;
+        unsigned long nNth = 0;
+        Vector vPosition = pOwner->GetPosition();
+
+        if (m_oidOwnerForCamera != OBJECT_INVALID)
         {
-            float fNearest = FLT_MAX;
-            unsigned long oidNearest = OBJECT_INVALID;
-            unsigned long nNth = 0;
-            Vector vPosition = pOwner->GetPosition();
-
-            if (m_oidOwnerForCamera != OBJECT_INVALID)
+            // The conversation is seen from the owner of the camera.
+            CGameObject* pCameraOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera);
+            if (pCameraOwner)
             {
-
-                CGameObject* pCameraOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera);
-                if (pCameraOwner)
-                    vPosition = pCameraOwner->GetPosition();
-
+                vPosition = pCameraOwner->GetPosition();
             }
-
-            unsigned long oidFound;
-            do
-            {
-                oidFound = g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++, 0);
-                CGameObject* pFound = g_pAppBase->GetCampaign()->GetGameObject(oidFound);
-                if (pFound)
-                {
-
-                    float fDistance = fastmag(pFound->GetPosition() - vPosition);
-                    if (fDistance < fNearest)
-                    {
-                        fNearest = fDistance;
-                        oidNearest = oidFound;
-                    }
-                }
-            } while (oidFound != OBJECT_INVALID);
-
-            oidObject = oidNearest;
-            m_pTags[nIndex].m_oidObject = oidNearest;
         }
 
+        // The lookup returns OBJECT_INVALID behind the last object that
+        // has the tag.
+        unsigned long oidFound;
+        do
+        {
+            oidFound = g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++, 0);
+            CGameObject* pFound = g_pAppBase->GetCampaign()->GetGameObject(oidFound);
+            if (pFound)
+            {
+                float fDistance = fastmag(pFound->GetPosition() - vPosition);
+                if (fDistance < fNearest)
+                {
+                    fNearest = fDistance;
+                    oidNearest = oidFound;
+                }
+            }
+        } while (oidFound != OBJECT_INVALID);
+
+        // Kept for the next line that names this participant.
+        oidObject = oidNearest;
+        m_pTags[nIndex].m_oidObject = oidNearest;
+    }
+
     // The object found takes part in this conversation.
-    //
-    //
-    //
-    //
-    //
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (!pObject)
     {
@@ -550,12 +553,10 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
 
     // The object must not be in another conversation: an owner that is
     // not in its own conversation any more does not hold it.
-    //
-    //
-    //
-    //
     if (pObject->GetConversationOwner() != OBJECT_INVALID && pObject->GetConversationOwner() != m_oidConversationOwner)
     {
+        // The other conversation still holds the object while its owner
+        // is in it.
         CGameObject* pOtherOwner = g_pAppBase->GetCampaign()->GetGameObject(pObject->GetConversationOwner());
         if (pOtherOwner && pOtherOwner->GetConversationOwner() == pObject->GetConversationOwner())
         {
@@ -573,7 +574,6 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
     return pObject;
 }
 
-//
 // PC 0x0044E610
 BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber)
 {
