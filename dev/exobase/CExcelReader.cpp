@@ -458,7 +458,9 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
     case EXCEL_RECORD_MULBLANK:
         if ((unsigned int)nSize >= 4)
         {
-            AllocateSpace(GetShort(0), GetShort(nSize - 2));
+            nRow = GetShort(0);
+            nColumn = GetShort(nSize - 2);
+            AllocateSpace(nRow, nColumn);
         }
         break;
 
