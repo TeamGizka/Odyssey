@@ -16400,19 +16400,17 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
         CTransformation* pTransformation = m_cTransformations.GetCurrentTransformation()->AsCTransformation();
         if (pTransformation)
         {
-            nResult = pTransformation->m_nTransformation;
-            if (!m_cStatusList.HasStatus(STATUS_TRANSFORMING) &&
-                !(m_cStatusList.HasStatus(STATUS_TRANSFORMING) && m_cStatusList.HasStatus(STATUS_TRANSFORMING, 2)))
+            nTransformation = pTransformation->m_nTransformation;
+            if (!m_cStatusList.HasStatus(STATUS_TRANSFORMING))
             {
-                m_cStatusList.AddStatus(STATUS_TRANSFORMING, -1, 2, FALSE);
-                m_pCombatAI->m_bStatusChanged = TRUE;
+                SetStatus(STATUS_TRANSFORMING, TRUE, 2, 2.0f);
             }
         }
     }
 
     if (nTransformation > 0 && !m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
     {
-        return nTransformation;
+        nResult = nTransformation;
     }
     return nResult;
 }
