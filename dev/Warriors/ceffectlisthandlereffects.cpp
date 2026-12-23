@@ -2125,7 +2125,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
         CCreature* pOwner = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
         if (pOwner)
         {
-            int nStyle = pOwner->GetStyleIndex(pEffect->m_nSpellId);
+            int nStyle = pOwner->GetStyleIndex(pEffect->GetSpellId());
             if (nStyle >= 0)
             {
                 CStyleDescriptor* pStyle = pOwner->m_lStyles[nStyle];
@@ -2215,10 +2215,17 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                             {
                                 CGameEffect* pNew = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
                                 pNew->SetCreator(pCreature->m_oidSelf);
-                                pNew->m_nEffectiveDamage = pEffect->m_nEffectiveDamage;
                                 pNew->m_nSubType = EFFECT_SUBTYPE_MAGICAL | (pNew->m_nSubType & ~CGameEffect::SUBTYPE_MASK);
-                                pNew->SetUnblockable(pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL);
-                                pNew->m_nSpellId = pEffect->m_nSpellId;
+                                pNew->m_nEffectiveDamage = pEffect->m_nEffectiveDamage;
+                                if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+                                {
+                                    pNew->SetUnblockable(TRUE);
+                                }
+                                else
+                                {
+                                    pNew->SetUnblockable(FALSE);
+                                }
+                                pNew->m_nSpellId = pEffect->GetSpellId();
                                 if (pEffect->IsTemporaryDuration())
                                 {
                                     pNew->m_fDuration = pEffect->GetDuration() + fDurationMod;
@@ -2875,13 +2882,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
