@@ -1493,15 +1493,15 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fGreen = light.m_vShadowColor.m_fY;
         float fBlue = light.m_vShadowColor.m_fZ;
         *(Vector*)pVertices[0].position = vPosition - vDirection * fHalfWidth + vAcross * 0.75f;
-        DWORD nRed = (unsigned char)(fRed * 255.0f);
-        DWORD nGreen = (unsigned char)(fGreen * 255.0f);
-        DWORD nBlue = (unsigned char)(fBlue * 255.0f);
-        DWORD nEdgeColor = nBlue | ((nGreen | (nRed << 8)) << 8);
+        DWORD nEdgeColor = (int)(fBlue * 255.0f) |
+                           (((int)(fGreen * 255.0f) |
+                             ((int)(fRed * 255.0f) << 8)) << 8);
         pVertices[0].color = nEdgeColor;
         *(Vector*)pVertices[1].position = *(Vector*)pVertices[0].position + vDirection * (fFadeStart + fHalfWidth);
         pVertices[1].color = nEdgeColor;
         *(Vector*)pVertices[2].position = *(Vector*)pVertices[0].position - vAcross * 0.25f;
-        DWORD nCoreColor = nBlue | ((nGreen | ((nRed | ((int)((fAlpha - (fGap - fHalfWidth) * fFadePerMeter) * 255.0f) << 8)) << 8)) << 8);
+        DWORD nCoreColor = (int)(fBlue * 255.0f) | (((int)(fGreen * 255.0f) |
+                           (((int)(fRed * 255.0f) | ((int)((fAlpha - (fGap - fHalfWidth) * fFadePerMeter) * 255.0f) << 8)) << 8)) << 8);
         pVertices[2].color = nCoreColor;
         *(Vector*)pVertices[3].position = *(Vector*)pVertices[1].position - vAcross * 0.25f;
         pVertices[3].color = nCoreColor;
