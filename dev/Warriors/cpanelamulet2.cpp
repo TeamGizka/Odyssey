@@ -296,15 +296,10 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     InitControl(m_lblGemDsc, "LabelGemDsc", TRUE);
     InitControl(m_lblTotalText, "lTotalText", TRUE);
     InitControl(m_lblUsedText, "lUsedText", TRUE);
-    BOOL bNoGems;
-    if (!m_pAmulet->GetState() && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num == 0)
+    BOOL bNoGems = !m_pAmulet->GetState() && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num == 0;
+    if (bNoGems)
     {
-        bNoGems = TRUE;
         InitControl(m_lblNoAmulet, "LabelNoAmulet", TRUE);
-    }
-    else
-    {
-        bNoGems = FALSE;
     }
     m_nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
     m_pGemSlots = new CFlashingGem[m_nNumSlots];
@@ -361,7 +356,8 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_lblSelect.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num + m_pAmulet->GetMaxNumOpenSlots();
+    int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num;
+    nNumGems += m_pAmulet->GetMaxNumOpenSlots();
     if (nNumGems <= 0)
     {
         SetIgnoreMouse(m_btnSelect, TRUE);
@@ -379,6 +375,10 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     SetTotalGemsText();
     SetUsedSlotsText();
 }
+//
+//
+//
+//
 
 // PC 0x00534570
 void CPanelAmulet2::SetActiveButton(int nButton)
