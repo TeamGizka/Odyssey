@@ -430,8 +430,8 @@ public:
     CExoString** m_pStrings;
     int m_nCount;
     int m_nDuplicateMode;
-    int m_nSortMode;
-    int m_nAllocated;
+    int m_nSorted;
+    int m_nSize;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -2155,7 +2155,7 @@ public:
     static const int MAX_LOG_FILES;
 
     CExoString m_sLogDirectory;
-    int m_bLogFilesOpen;
+    int m_bFilesOpen;
     int m_bEnabled;
     CExoArrayList<CExoFile*> m_aLogFiles;
 };
@@ -2196,9 +2196,9 @@ public:
     CExoAliasList* m_pExoAliasList;
     CTlkTable* m_pTlkTable;
     void* m_pReserved;
-    int m_nResourceTypeCount;
+    int m_nResTypes;
     unsigned short* m_pResourceTypes;
-    CExoString* m_pResourceExtensions;
+    CExoString* m_psResTypeNames;
     unsigned long m_nRandomSeed;
 
 private:

@@ -119,8 +119,8 @@ void CWorldTimer::SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOf
         SetSnapshotTime(1.0f);
     }
     unsigned __int64 nMilliseconds = GetSnapshotTime() / MICROSECONDS_IN_MILLISECOND;
-    m_nCalendarDayOffset = nCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
-    m_nTimeOfDayOffset = nTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
+    m_nCalendarDayAdjustment = nCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
+    m_nTimeOfDayAdjustment = nTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
 }
 
 // PC 0x004A5880
@@ -129,8 +129,8 @@ void CWorldTimer::GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, u
 {
     unsigned __int64 nMilliseconds = nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
     unsigned __int64 nMsPerDay = m_nMillisecondsPerDay;
-    *pCalendarDay = nMilliseconds / nMsPerDay + m_nCalendarDayOffset;
-    *pTimeOfDay = nMilliseconds % nMsPerDay + m_nTimeOfDayOffset;
+    *pCalendarDay = nMilliseconds / nMsPerDay + m_nCalendarDayAdjustment;
+    *pTimeOfDay = nMilliseconds % nMsPerDay + m_nTimeOfDayAdjustment;
     if (*pTimeOfDay > 0xFFFFFFFF - m_nMillisecondsPerDay)
     {
         --*pCalendarDay;
@@ -192,8 +192,8 @@ void CWorldTimer::UnpauseWorldTimer()
     if (m_bPaused == TRUE)
     {
         unsigned __int64 nMilliseconds = m_nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
-        m_nCalendarDayOffset = m_nPausedCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
-        m_nTimeOfDayOffset = m_nPausedTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
+        m_nCalendarDayAdjustment = m_nPausedCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
+        m_nTimeOfDayAdjustment = m_nPausedTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
         m_nLastTimer = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         m_bPaused = FALSE;
     }

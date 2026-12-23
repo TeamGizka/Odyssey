@@ -72,5 +72,5 @@ CExoDebug::CExoDebug()
         m_aLogFiles.Add(NULL);
     }
 
-    m_bLogFilesOpen = FALSE;
+    m_bFilesOpen = FALSE;
 }

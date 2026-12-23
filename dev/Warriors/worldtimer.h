@@ -78,8 +78,8 @@ public:
     int m_bPaused;                              // +32
     unsigned long m_nPausedCalendarDay;         // +36
     unsigned long m_nPausedTimeOfDay;           // +40
-    unsigned long m_nCalendarDayOffset;         // +44
-    unsigned long m_nTimeOfDayOffset;           // +48
+    unsigned long m_nCalendarDayAdjustment;         // +44
+    unsigned long m_nTimeOfDayAdjustment;           // +48
     unsigned char m_nMinutesPerHour;            // +52
     unsigned long m_nMillisecondsPerDay;        // +56
     unsigned long m_nSecondsPerDay;             // +60

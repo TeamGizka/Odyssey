@@ -26,11 +26,11 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
 {
     char* pTypes;
 
-    if (m_nStackPointer == m_nAllocated)
+    if (m_nStackPointer == m_nTotalSize)
     {
-        m_nAllocated += 256;
-        CVirtualMachineStackValue* pValues = new CVirtualMachineStackValue[m_nAllocated];
-        pTypes = new char[m_nAllocated];
+        m_nTotalSize += VM_STACK_ALLOCATION_INCREMENT;
+        CVirtualMachineStackValue* pValues = new CVirtualMachineStackValue[m_nTotalSize];
+        pTypes = new char[m_nTotalSize];
         if (m_nStackPointer != 0)
         {
             memcpy(pValues, m_pValues,
@@ -168,11 +168,11 @@ int CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
     {
         pGFF->WriteFieldINT(pStruct, m_nStackPointer, "StackPointer");
     }
-    if (m_nAllocated != 0)
+    if (m_nTotalSize != 0)
     {
-        pGFF->WriteFieldINT(pStruct, m_nAllocated, "TotalSize");
+        pGFF->WriteFieldINT(pStruct, m_nTotalSize, "TotalSize");
     }
-    if (m_nAllocated > 0)
+    if (m_nTotalSize > 0)
     {
         pGFF->AddList(&cStackList, pStruct, "Stack");
         for (int nLocation = 0; nLocation < m_nStackPointer; nLocation++)
@@ -238,11 +238,11 @@ int CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
 
     m_nBasePointer = pGFF->ReadFieldINT(pStruct, "BasePointer", bSuccess, 0);
     m_nStackPointer = pGFF->ReadFieldINT(pStruct, "StackPointer", bSuccess, 0);
-    m_nAllocated = pGFF->ReadFieldINT(pStruct, "TotalSize", bSuccess, 0);
-    if (m_nAllocated > 0)
+    m_nTotalSize = pGFF->ReadFieldINT(pStruct, "TotalSize", bSuccess, 0);
+    if (m_nTotalSize > 0)
     {
-        m_pTypes = new char[m_nAllocated];
-        m_pValues = new CVirtualMachineStackValue[m_nAllocated];
+        m_pTypes = new char[m_nTotalSize];
+        m_pValues = new CVirtualMachineStackValue[m_nTotalSize];
         pGFF->GetList(&cStackList, pStruct, "Stack");
         for (int nLocation = 0; nLocation < m_nStackPointer; nLocation++)
         {
@@ -311,7 +311,7 @@ void CVirtualMachineStack::ClearStack()
 
     m_nBasePointer = 0;
     m_nStackPointer = 0;
-    m_nAllocated = 0;
+    m_nTotalSize = 0;
     if (m_pTypes != NULL)
     {
         delete[] m_pTypes;
@@ -688,7 +688,7 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
     ClearStack();
     m_pTypes = NULL;
     m_pValues = NULL;
-    m_nAllocated = 0;
+    m_nTotalSize = 0;
     m_nBasePointer = 0;
     m_nStackPointer = 0;
 
@@ -716,10 +716,10 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
 
     if (nStackSize + nBaseSize != 0)
     {
-        int nAllocated = nStackSize + nBaseSize + VM_STACK_ALLOCATION_INCREMENT;
+        int nAllocated = nStackSize + nBaseSize + VM_STACK_COPY_INCREMENT;
         m_pTypes = new char[nAllocated];
         m_pValues = new CVirtualMachineStackValue[nAllocated];
-        m_nAllocated = nAllocated;
+        m_nTotalSize = nAllocated;
         m_nStackPointer = nStackSize + nBaseSize;
         m_nBasePointer = nBaseSize;
         memcpy(m_pTypes + nBaseSize,
@@ -3742,7 +3742,7 @@ BOOL CVirtualMachine::RunScriptSituation(
 
     m_cStack.ClearStack();
     m_cStack.m_nStackPointer = pScript->m_pStack->m_nStackPointer;
-    m_cStack.m_nAllocated = pScript->m_pStack->m_nAllocated;
+    m_cStack.m_nTotalSize = pScript->m_pStack->m_nTotalSize;
     m_cStack.m_pVirtualMachine = this;
     m_cStack.CopyFromStack(pScript->m_pStack, 0, 0);
     if (pScript->m_pStack != NULL)

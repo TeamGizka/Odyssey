@@ -13,7 +13,8 @@ class CVirtualMachineDebuggerInstance;
 class CScriptCompilerInternal;
 
 #define VM_STACK_MAX_COPY_ENTRIES 65536
-#define VM_STACK_ALLOCATION_INCREMENT 16
+#define VM_STACK_COPY_INCREMENT 16
+#define VM_STACK_ALLOCATION_INCREMENT 256
 
 enum VirtualMachineStackType
 {
@@ -96,7 +97,7 @@ public:
     {
         m_nStackPointer = 0;
         m_nBasePointer = 0;
-        m_nAllocated = 0;
+        m_nTotalSize = 0;
         m_pTypes = 0;
         m_pValues = 0;
     }
@@ -105,7 +106,7 @@ public:
 
     int m_nStackPointer;
     int m_nBasePointer;
-    int m_nAllocated;
+    int m_nTotalSize;
     char* m_pTypes;
     CVirtualMachineStackValue* m_pValues;
     CVirtualMachine* m_pVirtualMachine;
