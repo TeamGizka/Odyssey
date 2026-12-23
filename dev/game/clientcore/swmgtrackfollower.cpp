@@ -812,29 +812,29 @@ void CSWTrackFollower::Hit()
     }
 }
 // PC 0x0066D4E0  Xbox 0x000A6B90
-int CSWTrackFollower::DoBulletHitCheck(CAurObject* pBullet)
+BOOL CSWTrackFollower::DoBulletHitCheck(CAurObject* pBullet)
 {
     CSWMGBehaviorBullet* pBehavior =
         (CSWMGBehaviorBullet*)pBullet->GetBehavior(AUR_BEHAVIOR_BULLET);
     if (pBehavior != NULL && pBehavior->m_pFollower == this)
     {
-        return 0;
+        return FALSE;
     }
 
     int nModels = m_lstModels.num;
     if (nModels <= 0)
     {
-        return 0;
+        return FALSE;
     }
     for (int i = 0; i < nModels; i++)
     {
         if (m_pMiniGame->HitCheckBullet(pBullet, m_lstModels[i].m_pModel,
                                         this))
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0066D550  Xbox 0x000A6C00
 void CSWTrackFollower::PlayAnimation(char* szAnimation, float fSpeed, int nFlags)
@@ -1838,7 +1838,7 @@ void OnAnimKeyEvent(CAurObject* pObject, char* sEvent, void* pUserData)
     }
 }
 // PC 0x0066FFF0  Xbox 0x000A96B0
-int CSWTrackFollower::Load(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CSWTrackFollower::Load(CResGFF* pGFF, CResStruct* pStruct)
 {
     if (SWMGTRACKFOLLOWER_DEBUG)
     {
@@ -1881,7 +1881,7 @@ int CSWTrackFollower::Load(CResGFF* pGFF, CResStruct* pStruct)
         LoadSounds(pGFF, pStruct, structChild);
     }
     OnCreate();
-    return 1;
+    return TRUE;
 }
 // PC 0x006701C0  Xbox 0x000A98A0
 void CSWTrackFollower::Go()
@@ -1924,13 +1924,13 @@ void CSWTrackFollower::Go()
     }
 }
 // PC 0x006702F0  Xbox 0x000A99D0
-int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
     if (!CSWTrackFollower::Load(pGFF, pStruct))
     {
-        return 0;
+        return FALSE;
     }
 
     float fMinimumSpeed = pGFF->ReadFieldFLOAT(pStruct, "Minimum_Speed",
@@ -1982,20 +1982,20 @@ int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
         pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_X", bSuccess),
         pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Y", bSuccess),
         pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Z", bSuccess));
-    return 1;
+    return TRUE;
 }
 // PC 0x006705F0  Xbox 0x000A9CE0
-int CSWMiniEnemy::Load(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CSWMiniEnemy::Load(CResGFF* pGFF, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
     if (!CSWTrackFollower::Load(pGFF, pStruct))
     {
-        return 0;
+        return FALSE;
     }
 
     m_bTrigger = pGFF->ReadFieldBYTE(pStruct, "Trigger", bSuccess);
-    return 1;
+    return TRUE;
 }
 // PC 0x00670640  Xbox 0x000A9D30
 CSWMGObstacle::CSWMGObstacle(CSWMiniGame* pMiniGame, CAurObject* pModel)

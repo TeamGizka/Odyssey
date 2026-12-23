@@ -26,7 +26,7 @@ BOOL g_bEnableLiveContentIgnore = FALSE;
 BOOL g_bProcessModuleMemUsage = FALSE;
 char* g_szProcessModuleMemName = NULL;
 // PC 0x0060A300
-int GetCheatsTurnedOn()
+BOOL GetCheatsTurnedOn()
 {
     int nCheats = 0;
     CExoIni cIni;
@@ -34,7 +34,7 @@ int GetCheatsTurnedOn()
 
     if (g_pAppManager->m_pServerExoApp == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     BOOL bRead;

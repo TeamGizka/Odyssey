@@ -230,7 +230,7 @@ public:
     int GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
                                   int nX, int nY, int nZ,
                                   CSWSAreaGridSuccessors** ppSuccessors);
-    int ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoint);
+    BOOL ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoint);
     int PathPointDFSGenerateSuccessors(float fDistance, int nDepth,
                                        unsigned long nPathPoint,
                                        CSWSPathPointSuccessors** ppSuccessors);
@@ -419,7 +419,7 @@ public:
     void AwardStealthXP(OBJECT_ID oidObject);
     int EnforceNoPCHeadCloning(int nHead);
     unsigned char GetNumMinesSetByPlayerParty();
-    int GetPlayerCanSetMines();
+    BOOL GetPlayerCanSetMines();
     BOOL AIUpdate();
     void IncrementPlayersInArea();
     void DecrementPlayersInArea();
@@ -448,7 +448,7 @@ public:
 
     enum { TRANSITION_FADE_DELAY = 500 };
     BOOL RemoveObjectFromArea(OBJECT_ID oidObject);
-    int LoadGIT(BOOL bLoadingGame);
+    BOOL LoadGIT(BOOL bLoadingGame);
     void SaveArea(CERFFile* pERFFile, const CExoString& sName);
     void SaveGIT(CERFFile* pERFFile, const CExoString& sName,
                 CExoArrayList<OBJECT_ID>& lstPlayers);

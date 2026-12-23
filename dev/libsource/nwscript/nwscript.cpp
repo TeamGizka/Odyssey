@@ -100,7 +100,7 @@ BOOL CVirtualMachine::StackPushObject(OBJECT_ID nValue)
     return m_pVirtualMachineInternal->StackPushObject(nValue);
 }
 // PC 0x005D10E0  Xbox 0x00157CE0
-int CVirtualMachine::StackPopCommand(void** ppCommand)
+BOOL CVirtualMachine::StackPopCommand(void** ppCommand)
 {
     return m_pVirtualMachineInternal->StackPopCommand((CVirtualMachineScript**)ppCommand);
 }

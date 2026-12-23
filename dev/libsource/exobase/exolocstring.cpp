@@ -101,12 +101,12 @@ CExoLocString::~CExoLocString()
     }
 }
 // PC 0x005EA020  Xbox 0x00135430
-int CExoLocString::operator==(const CExoLocString& lsString) const
+BOOL CExoLocString::operator==(const CExoLocString& lsString) const
 {
     return Compare(lsString);
 }
 // PC 0x005EA030  Xbox 0x00135440
-int CExoLocString::operator!=(const CExoLocString& lsString) const
+BOOL CExoLocString::operator!=(const CExoLocString& lsString) const
 {
     return Compare(lsString) == 0;
 }

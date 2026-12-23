@@ -183,7 +183,7 @@ public:
     void UpdateDescriptionListBox(BOOL bShow);
     void SetDescription(unsigned long nStrRef);
     void SetDescription(const CExoString& sText);
-    int DisplayPowers();
+    BOOL DisplayPowers();
 #ifndef _XBOX
     void UpdatePortraits();
     void OnSwitchLeft(CSWGuiControl* pControl);
@@ -521,7 +521,7 @@ public:
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 
-    int CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature, int nSlot);
+    BOOL CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature, int nSlot);
     void PopulateItemListBox();
     void SetNextFilter();
     void UpdatePlayerStats();

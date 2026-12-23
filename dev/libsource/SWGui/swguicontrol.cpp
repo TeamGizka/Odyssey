@@ -1370,7 +1370,7 @@ void CSWGuiListBox::ReSetFont()
     }
 }
 // PC 0x0041A800
-int CSWGuiListBox::DisplayToolTip()
+BOOL CSWGuiListBox::DisplayToolTip()
 {
 #ifndef _XBOX
     CSWGuiControl* pControl = HitCheckMouseLocal(NULL);
@@ -1381,7 +1381,7 @@ int CSWGuiListBox::DisplayToolTip()
         return pControl->DisplayToolTip();
     }
 #endif
-    return 0;
+    return FALSE;
 }
 // PC 0x0041A820
 void CSWGuiEditbox::HandleFocusChange(BOOL bFocus)
@@ -1508,7 +1508,7 @@ void CSWGuiProgressBar::SetStartFromLeft(BOOL bDrawMode)
     }
 }
 // PC 0x00418010  Xbox 0x002FD530
-int CSWGuiScrollBar::GetTopArrowOn()
+BOOL CSWGuiScrollBar::GetTopArrowOn()
 {
     if (m_nVisibleValue < m_nMaxValue)
     {
@@ -1518,13 +1518,13 @@ int CSWGuiScrollBar::GetTopArrowOn()
         if (m_nCurValue >= 1)
 #endif
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00418030  Xbox 0x002FD550
-int CSWGuiScrollBar::GetBottomArrowOn()
+BOOL CSWGuiScrollBar::GetBottomArrowOn()
 {
     int nLast = m_nMaxValue;
 #ifdef _XBOX
@@ -2625,16 +2625,16 @@ int CSWGuiControl::GetIsSelectable()
 }
 
 #ifndef _XBOX
-int CSWGuiControl::GetIsChild(CSWGuiControl* pControl)  // PC 0x00418A20
+BOOL CSWGuiControl::GetIsChild(CSWGuiControl* pControl)  // PC 0x00418A20
 {
     for (int i = 0; i < m_lChildren.num; i++)
     {
         if (m_lChildren.element[i] == pControl)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
@@ -2663,7 +2663,7 @@ CSWGuiControl* CSWGuiControl::GetSelectableParent()
 }
 #endif
 // PC 0x00418A90
-int CSWGuiControl::DisplayToolTip()
+BOOL CSWGuiControl::DisplayToolTip()
 {
     int nKeyNameStrRef;
 #ifndef _XBOX
@@ -2673,7 +2673,7 @@ int CSWGuiControl::DisplayToolTip()
         {
             return m_pParent->DisplayToolTip();
         }
-        return 0;
+        return FALSE;
     }
 #endif
 
@@ -2715,7 +2715,7 @@ int CSWGuiControl::DisplayToolTip()
 #ifndef _XBOX
     m_bToolTipShown = 1;
 #endif
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX

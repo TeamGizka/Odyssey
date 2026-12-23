@@ -2638,7 +2638,7 @@ void CGuiInGame::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x0062B100
 }
 // Dead code: not in the PC executable
 // Xbox 0x00055A30
-int CGuiInGame::IsPauseGUIVisible()
+BOOL CGuiInGame::IsPauseGUIVisible()
 {
     return m_pGuiManager->PanelExists(m_pPausePanel);
 }
@@ -2797,15 +2797,15 @@ void CGuiInGame::ResetInterfaceFont()
     }
 }
 // PC 0x0062B4D0
-int CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
+BOOL CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
 {
     if (m_pGuiManager == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pGuiManager->PanelExists(m_apScreenPanels[0]) != 0)
     {
-        return 1;
+        return TRUE;
     }
     return !bAny && m_pGuiManager->PanelExists(m_apScreenPanels[1]) != 0;
 }
@@ -6048,7 +6048,7 @@ void CGuiInGame::UpdateStatus(unsigned char nMessage, int nValue)
     }
 }
 // PC 0x0062EF70  Xbox 0x0005A4A0
-int CGuiInGame::GetPendingStatusSummary()
+BOOL CGuiInGame::GetPendingStatusSummary()
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6629,7 +6629,7 @@ void CGuiInGame::UpdateDialogLipSync()
     }
 }
 // PC 0x0062FAD0  Xbox 0x0005B260
-int CGuiInGame::GetFadeOverridePanelVisible()
+BOOL CGuiInGame::GetFadeOverridePanelVisible()
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6643,7 +6643,7 @@ int CGuiInGame::GetFadeOverridePanelVisible()
             (m_pInGameMenu != NULL && m_pGuiManager->PanelExists(m_pInGameMenu) && m_pInGameMenu->m_bVisible) ||
             g_pAppManager->GetClientExoApp()->GetPazaakIsRunning();
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0062FB90
 void CGuiInGame::FadeAndStopDialogAmbientTrack()
@@ -6715,7 +6715,7 @@ BOOL CGuiInGame::UnpackQuickSaveGame(unsigned long nSaveGame,
     return FALSE;
 }
 // PC 0x0062FBE0
-int CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
+BOOL CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
                                             const CExoString& sSaveName)
 {
     CExoString sSavePath;
@@ -6744,7 +6744,7 @@ int CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
         sFileName, "FUTUREGAME:", (void*)-1, LoadScreenUpdate, 0,
         g_pAppManager->GetClientExoApp()->GetLoadStep(0));
     delete pERF;
-    return 1;
+    return TRUE;
 }
 #ifndef _XBOX
 int CGuiInGame::GetCurrentEquipScreenNPC()  // PC 0x0062FEA0
@@ -7328,7 +7328,7 @@ OBJECT_ID CGuiInGame::GetAreaTransitionObject()
 
 #ifdef _XBOX
 // PC 0x0062DED0  Xbox 0x000554E0
-int CGuiInGame::IsGlobalFadeObscuring()
+BOOL CGuiInGame::IsGlobalFadeObscuring()
 {
     GUIINGAME_TRACE();
     return m_pGlobalFade->IsObscuring();

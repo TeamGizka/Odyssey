@@ -35,7 +35,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAurPostString(int nCommand,
     return 0;
 }
 // PC 0x005CB440
-int CSWTrackFollower::GetIsInvulnerable()
+BOOL CSWTrackFollower::GetIsInvulnerable()
 {
     return m_fInvincibilityRemaining > 0.0f;
 }

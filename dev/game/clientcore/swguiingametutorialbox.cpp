@@ -38,7 +38,7 @@ int CSWGuiTutorialBox::SetTutorialInstigator(OBJECT_ID oidInstigator,
     return nActionParam;
 }
 // PC 0x006AA1A0  Xbox 0x000DCE20
-int CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
+BOOL CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
 {
     SWGUIINGAMETUTORIALBOX_TRACE();
     bool bMissing;

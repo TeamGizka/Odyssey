@@ -27,7 +27,7 @@ public:
     void SetNPCFactionReputation(int nFaction1, int nFaction2, int nReputation);
     int GetNPCFactionReputation(int nFaction1, int nFaction2);
     BOOL LoadFactions(BOOL bAppend);
-    int LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList);
+    BOOL LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList);
     BOOL SaveFactions(CResGFF* pRes, CResList* pList);
     BOOL SaveReputations(CResGFF* pRes, CResList* pList);
     BOOL LoadReputations();

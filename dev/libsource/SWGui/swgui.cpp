@@ -746,7 +746,7 @@ int CSWGuiManager::GetPosInModalStack(CSWGuiPanel* pPanel)
     return -1;
 }
 // PC 0x0040BD70  Xbox 0x002FC120
-int CSWGuiManager::PanelExists(CSWGuiPanel* pPanel)
+BOOL CSWGuiManager::PanelExists(CSWGuiPanel* pPanel)
 {
     return GetPosInPanelList(pPanel) != -1;
 }
@@ -1301,15 +1301,15 @@ void CSWGuiManager::RestoreOldMousePosition()  // PC 0x0040C7D0
 }
 #endif
 // PC 0x0040C830  Xbox 0x002FC1F0
-int CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)
+BOOL CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)
 {
     if (pPanel == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (GetPosInPanelList(pPanel) == -1)
     {
-        return 0;
+        return FALSE;
     }
     int nModalPos = GetPosInModalStack(pPanel);
 
@@ -1329,7 +1329,7 @@ int CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)
 
     if (nPos == -1)
     {
-        return 0;
+        return FALSE;
     }
     m_lPanels.DelIndex(nPos);
     if (pPanel->m_bModal)
@@ -1352,7 +1352,7 @@ int CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)
 #ifndef _XBOX
     m_pMouseCapture = NULL;
 #endif
-    return 1;
+    return TRUE;
 }
 
 #ifndef _XBOX

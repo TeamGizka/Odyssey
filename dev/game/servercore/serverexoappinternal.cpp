@@ -446,7 +446,7 @@ unsigned long CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* p
     return pPlayer->SaveServerCharacter();
 }
 // PC 0x004B2E70  Xbox 0x00216BC0
-int CServerExoAppInternal::StoreCurrentModule()
+BOOL CServerExoAppInternal::StoreCurrentModule()
 {
     CSWSModule* pModule;
     int nColon;
@@ -476,7 +476,7 @@ int CServerExoAppInternal::StoreCurrentModule()
             pModule->SaveModuleFinish(sPath, sModuleName);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004B3000  Xbox 0x00216D50
 BOOL CServerExoAppInternal::ExportAllPlayers()
@@ -2915,7 +2915,7 @@ void CServerExoAppInternal::ReprocessExclusionListActions(unsigned char nPauseTy
 }
 // PC 0x004B95B0  Xbox 0x0021EB30
 #ifdef _XBOX
-int CServerExoAppInternal::LoadModule(CExoString sModule, CSWSPlayer* pPlayer)
+BOOL CServerExoAppInternal::LoadModule(CExoString sModule, CSWSPlayer* pPlayer)
 #else
 BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                                      CSWSPlayer* pPlayer)
@@ -4249,24 +4249,24 @@ BOOL CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
         ->AcquireItem(&pItem, OBJECT_INVALID, OBJECT_INVALID, TRUE);
 }
 // PC 0x004B20E0  Xbox 0x00215BC0
-int CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
+BOOL CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
 {
     C2DA* p2DA = new C2DA("modulesave", FALSE);
     int nIncludeInSave;
 
     if (p2DA == NULL)
     {
-        return 1;
+        return TRUE;
     }
     if (!p2DA->Load2DArray())
     {
         delete p2DA;
-        return 1;
+        return TRUE;
     }
     if (!p2DA->GetINTEntry(sModule, "IncludeInSave", &nIncludeInSave))
     {
         delete p2DA;
-        return 1;
+        return TRUE;
     }
     delete p2DA;
     return nIncludeInSave != 0;
@@ -4639,8 +4639,8 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
     return bValid;
 }
 // Dead code: not in the PC executable
-int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
-                                                   const Vector& vPoint)
+BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
+                                                    const Vector& vPoint)
 {
     BOOL bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
     BOOL bWalkable = pArea->PositionWalkable(vPoint) != 0;
@@ -4789,7 +4789,7 @@ void KOTOR_LAUNCH_OPTIONS_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
     }
 }
 // Xbox 0x00216330
-int KOTOR_LAUNCH_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
+BOOL KOTOR_LAUNCH_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
 {
     CResStruct stSub;
 
@@ -5473,7 +5473,7 @@ static char* warpforward(char* szValue)
 }
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
 // Xbox 0x00219B40
-int CServerExoAppInternal::TestSafeLocation(
+BOOL CServerExoAppInternal::TestSafeLocation(
     OBJECT_ID oidObject, Vector vPosition)
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
@@ -5483,20 +5483,20 @@ int CServerExoAppInternal::TestSafeLocation(
     if (pObjectArray->GetGameObject(oidObject, &pObject) !=
         CGameObjectArray::SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
     if (pObject == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (pObject->m_nObjectType != CGameObject::OBJECT_TYPE_CREATURE)
     {
-        return 0;
+        return FALSE;
     }
     pCreature = pObject->AsSWSCreature();
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
     OBJECT_ID oidArea = pCreature->m_oidArea;
@@ -5543,8 +5543,8 @@ Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)
     return Vector(0.0f, 0.0f, 1.0f);
 }
 // Xbox 0x0021CF90
-int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
-                                             BOOL bTempWayPoints)
+BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
+                                              BOOL bTempWayPoints)
 {
     BOOL bValid = TRUE;
 
@@ -5554,17 +5554,17 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
             GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
         if (pCreature == NULL)
         {
-            return 0;
+            return FALSE;
         }
         CSWSArea* pArea = pCreature->GetArea();
         if (pArea == NULL)
         {
-            return 0;
+            return FALSE;
         }
         CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
         if (pPathfind == NULL)
         {
-            return 0;
+            return FALSE;
         }
 
         int nCount;
@@ -5581,7 +5581,7 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
         }
         if (nCount == 0 || pfPoints == NULL)
         {
-            return 1;
+            return TRUE;
         }
 
         Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
@@ -5603,8 +5603,8 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
     return bValid;
 }
 // Xbox 0x00215B70
-int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
-                                                   Vector vPoint)
+BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
+                                                    Vector vPoint)
 {
     BOOL bValid = TRUE;
 
@@ -5619,7 +5619,7 @@ int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
     return bValid;
 }
 // Xbox 0x002197D0
-int CServerExoAppInternal::DebugValidatePath_Segment(
+BOOL CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart,
     Vector vEnd)
 {
@@ -5631,17 +5631,17 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
                                         fHalfStep, 1, &cHitInfo);
     if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
     {
-        return 1;
+        return TRUE;
     }
     if (nResult != CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
-        return 0;
+        return FALSE;
     }
 
     CGameObject* pObject = GetGameObject(cHitInfo.m_oidBlocker);
     if (pObject == NULL)
     {
-        return 1;
+        return TRUE;
     }
     if (pObject->AsSWSDoor() != NULL)
     {
@@ -5655,7 +5655,7 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
         pObject->AsSWSPlaceable()->GetId() ==
             pPathfind->m_oidMovingTo)
     {
-        return 1;
+        return TRUE;
     }
     if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {

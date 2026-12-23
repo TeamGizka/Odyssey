@@ -188,7 +188,7 @@ BOOL CSWCVisualEffectOnObject::LoadSpellVisual(unsigned short nVisualEffect)
     return m_pEffectModel != NULL;
 }
 // PC 0x006A0860
-int CSWCVisualEffectOnObject::LoadModelAttachment(unsigned short nVisualEffect)
+BOOL CSWCVisualEffectOnObject::LoadModelAttachment(unsigned short nVisualEffect)
 {
     nVisualEffect -= VFX_MODEL_ATTACHMENT_BEGIN;
     switch (nVisualEffect)

@@ -139,7 +139,7 @@ public:
     BOOL IsLeftSideActive();
     BOOL IsRightSideActive();
     BOOL IsAvailCardActive();
-    int ClearSideDeck();
+    BOOL ClearSideDeck();
     void ShowDisabledButtons();
     void OnAvailCardEntered(CSWGuiControl* pControl); void OnChosenCardEntered(CSWGuiControl* pControl);
 #ifndef _XBOX
@@ -235,7 +235,7 @@ public:
 #ifdef _XBOX
     void OnHandCardEntered(CSWGuiControl* pControl);
 #endif
-    int DoGameSequence();
+    BOOL DoGameSequence();
 
     CSWGuiLabel m_lblPlayerName;
     CSWGuiLabel m_lblNpcName;

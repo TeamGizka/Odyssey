@@ -914,7 +914,7 @@ CExoString CServerExoApp::GetLastConversation()
     return m_pcExoAppInternal->GetLastConversation();
 }
 // Xbox 0x0015E9C0
-int CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
+BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
 {
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
@@ -932,7 +932,7 @@ Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)
     return m_pcExoAppInternal->GetNormalOfPoint(vPosition);
 }
 // Xbox 0x0015E8A0
-int CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
+BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
 }
@@ -954,14 +954,14 @@ BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints
 #endif
 
 // Dead code: not in the PC executable
-int CServerExoApp::DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint)
+BOOL CServerExoApp::DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint)
 {
     return m_pcExoAppInternal->DebugValidatePath_Point(pArea, vPoint);
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind,
-                                             const Vector& vStart, const Vector& vEnd)
+BOOL CServerExoApp::DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind,
+                                              const Vector& vStart, const Vector& vEnd)
 {
     return m_pcExoAppInternal->DebugValidatePath_Segment(pArea, pPathfind, vStart, vEnd);
 }

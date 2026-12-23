@@ -2066,7 +2066,7 @@ void CSWGuiPazaakGame::OnPanelAdded()
 #endif
 }
 // PC 0x00680030  Xbox 0x0009CDA0
-int CSWGuiPazaakGame::DoGameSequence()
+BOOL CSWGuiPazaakGame::DoGameSequence()
 {
     int nResult = 0;
     switch (m_nState)
@@ -2409,19 +2409,19 @@ void CSWGuiPazaakGame::StartNewGame()
 #endif
 }
 // PC 0x0067D480
-int CSWGuiPazaakStart::ClearSideDeck()
+BOOL CSWGuiPazaakStart::ClearSideDeck()
 {
     int nIndex = m_pActiveControl->m_nID;
     if (nIndex >= 0 && nIndex < 10)
     {
         return m_pActiveControl == &m_cChosen[nIndex];
     }
-    return 0;
+    return FALSE;
 }
 
 inline CSWPazaak* CSWGuiPazaakGame::GetPazaak() { return m_pPazaak; }
 
-static inline int PazaakCardsDiffer(CPazaakCard cShown, CPazaakCard cCard)
+static inline BOOL PazaakCardsDiffer(CPazaakCard cShown, CPazaakCard cCard)
 {
     return cShown.m_nType != cCard.m_nType || cShown.m_bFlipped != cCard.m_bFlipped;
 }

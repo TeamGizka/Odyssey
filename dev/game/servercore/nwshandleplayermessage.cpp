@@ -53,10 +53,10 @@ CSWSMessage::~CSWSMessage()
 {
 }
 // Dead code: not in the PC executable
-int CSWSMessage::HandlePlayerToServerServerChatMessage(CSWSPlayer* pPlayer,
-                                                       unsigned char nMinor)
+BOOL CSWSMessage::HandlePlayerToServerServerChatMessage(CSWSPlayer* pPlayer,
+                                                        unsigned char nMinor)
 {
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
 void ResetPlayerInventoryLastUpdate(CSWSPlayer* pPlayer)
@@ -3283,9 +3283,9 @@ BOOL CSWSMessage::HandlePlayerToServerJournalMessage(CSWSPlayer* pPlayer,
     return TRUE;
 }
 // PC 0x00527B20  Xbox 0x0024FD80
-int CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
-                                             unsigned char* pMessage,
-                                             unsigned long nSize)
+BOOL CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
+                                              unsigned char* pMessage,
+                                              unsigned long nSize)
 {
     CExoString sMessageType;
     unsigned char nMessageId = pMessage[0];
@@ -3296,18 +3296,18 @@ int CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
     SetReadMessage(pMessage + 3, nSize - 3);
     if (MessageReadOverflow(1))
     {
-        return 0;
+        return FALSE;
     }
     if (nMessageId != 112)
     {
-        return 0;
+        return FALSE;
     }
     CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     CSWSPlayer* pPlayer =
         pServerExoApp->GetClientObjectByPlayerId(nPlayerId, 1);
     if (pPlayer == NULL)
     {
-        return 1;
+        return TRUE;
     }
     sMessageType.Format("unknown Major (0x%.2X)", nMajor);
     switch (nMajor)

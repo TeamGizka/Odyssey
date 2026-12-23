@@ -59,9 +59,9 @@ void CClientExoApp::ChangeCharacter(int, BOOL)
 {
 }
 
-int CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL, BOOL, unsigned char)
+BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL, BOOL, unsigned char)
 {
-    return 0;
+    return FALSE;
 }
 
 void CClientExoApp::ClearEnemySighted()
@@ -95,9 +95,9 @@ BOOL CClientExoApp::GetAutoPaused()
     return FALSE;
 }
 
-int CClientExoApp::GetCanSendDialog(OBJECT_ID, OBJECT_ID, CSWSDialog*)
+BOOL CClientExoApp::GetCanSendDialog(OBJECT_ID, OBJECT_ID, CSWSDialog*)
 {
-    return 0;
+    return FALSE;
 }
 
 int CClientExoApp::GetClientLanguage()
@@ -208,9 +208,9 @@ CSWCModule* CClientExoApp::GetModule()
     return NULL;
 }
 
-int CClientExoApp::GetModuleResourceLoaded(unsigned char)
+BOOL CClientExoApp::GetModuleResourceLoaded(unsigned char)
 {
-    return 0;
+    return FALSE;
 }
 
 CExoArrayList<CExoString>* CClientExoApp::GetMoveToModuleMovies()
@@ -402,9 +402,9 @@ void CClientExoApp::ShowLoadScreen(BOOL, BOOL, BOOL)
 {
 }
 
-int CClientExoApp::ShowTutorialWindow(unsigned char, OBJECT_ID, OBJECT_ID, unsigned long)
+BOOL CClientExoApp::ShowTutorialWindow(unsigned char, OBJECT_ID, OBJECT_ID, unsigned long)
 {
-    return 0;
+    return FALSE;
 }
 
 void CClientExoApp::StartCreditSequence(Vector const&, CExoString const&)
@@ -502,9 +502,9 @@ int CGuiInGame::GetMessageBufferSize()
     return 0;
 }
 
-int CGuiInGame::GetPartyAccessPanelUp(BOOL)
+BOOL CGuiInGame::GetPartyAccessPanelUp(BOOL)
 {
-    return 0;
+    return FALSE;
 }
 
 CPlaceableCamera* CGuiInGame::GetPlaceableCamera(int)
@@ -715,9 +715,9 @@ void CSWCCreature::HideEquippedItems(CResRef const&, CResRef const&)
 {
 }
 
-int CSWCCreature::LookAt(OBJECT_ID, float)
+BOOL CSWCCreature::LookAt(OBJECT_ID, float)
 {
-    return 0;
+    return FALSE;
 }
 
 void CSWCCreature::PlaySoundSetSound(unsigned short, BOOL)

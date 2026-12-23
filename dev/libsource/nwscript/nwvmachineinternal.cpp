@@ -653,7 +653,7 @@ BOOL CVirtualMachineInternal::StackPopFloat(float* pfValue)
     return TRUE;
 }
 // PC 0x005D2560  Xbox 0x00159110
-int CVirtualMachineInternal::StackPopVector(Vector* pvValue)
+BOOL CVirtualMachineInternal::StackPopVector(Vector* pvValue)
 {
     float fValue;
     int nResult;
@@ -662,13 +662,13 @@ int CVirtualMachineInternal::StackPopVector(Vector* pvValue)
     nStackPointer = m_cStack.m_nStackPointer;
     if (nStackPointer <= 0)
     {
-        return 0;
+        return FALSE;
     }
 
     nStackPointer--;
     if (m_cStack.m_pTypes[nStackPointer] != VM_STACK_FLOAT)
     {
-        return 0;
+        return FALSE;
     }
 
     fValue = m_cStack.m_pValues[nStackPointer].m_fFloat;
@@ -761,7 +761,7 @@ BOOL CVirtualMachineInternal::StackPopObject(OBJECT_ID* pnValue)
     return TRUE;
 }
 #ifndef _XBOX
-int CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x00159460
+BOOL CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x00159460
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     BOOL bSuccess;
@@ -801,7 +801,7 @@ int CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x0015
     (*ppScript)->m_pStack = new CVirtualMachineStack;
     (*ppScript)->m_pStack->m_pVirtualMachine = this;
     (*ppScript)->m_pStack->LoadStack(pGFF, &cStackStruct);
-    return 1;
+    return TRUE;
 }
 #endif
 inline CVirtualMachineStack::~CVirtualMachineStack()  // PC 0x005D28E0  Xbox 0x00159620
@@ -1569,7 +1569,7 @@ int CVirtualMachineInternal::RunScriptFile(int nStartInstructionPtr)
     return nReturn;
 }
 #ifndef _XBOX
-int CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand)  // PC 0x005D4380  Xbox 0x0015B120
+BOOL CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand)  // PC 0x005D4380  Xbox 0x0015B120
 {
     *ppCommand = new CVirtualMachineScript();
     if (!m_aScripts[m_nCurrentScript].m_bLoaded)
@@ -1596,7 +1596,7 @@ int CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand) 
     (*ppCommand)->m_pStack->CopyFromStack(&m_cStack, m_nSavedStackPointer,
                                           m_nSavedStackSize);
     (*ppCommand)->m_sName = m_aScripts[m_nCurrentScript].m_sName;
-    return 1;
+    return TRUE;
 }
 #endif
 BOOL CVirtualMachineInternal::RunScript(CExoString* psScript,  // PC 0x005D45D0  Xbox 0x0015B290
@@ -1710,7 +1710,7 @@ BOOL CVirtualMachineInternal::RunScript(CExoString* psScript,  // PC 0x005D45D0 
     return FALSE;
 }
 #ifndef _XBOX
-int CVirtualMachineInternal::SaveScriptSituation(  // PC 0x005D47A0  Xbox 0x0015B490
+BOOL CVirtualMachineInternal::SaveScriptSituation(  // PC 0x005D47A0  Xbox 0x0015B490
     CVirtualMachineScript* pScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cStack;
@@ -1748,7 +1748,7 @@ int CVirtualMachineInternal::SaveScriptSituation(  // PC 0x005D47A0  Xbox 0x0015
     pGFF->WriteFieldINT(pStruct, pScript->m_nStackSize, "StackSize");
     pGFF->AddStructToStruct(&cStack, pStruct, "Stack", 0);
     pScript->m_pStack->SaveStack(pGFF, &cStack);
-    return 1;
+    return TRUE;
 }
 #endif
 BOOL CVirtualMachineInternal::DeleteScript(CVirtualMachineScript* pScript)  // PC 0x005D44F0  Xbox 0x0015B250
@@ -1976,7 +1976,7 @@ int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)
 }
 
 // PC 0x005D26F0  Xbox 0x00159460
-int CVirtualMachineInternal::LoadScriptSituation(
+BOOL CVirtualMachineInternal::LoadScriptSituation(
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     BOOL bSuccess;
@@ -2000,11 +2000,11 @@ int CVirtualMachineInternal::LoadScriptSituation(
     (*ppScript)->m_pStack = new CVirtualMachineStack;
     (*ppScript)->m_pStack->m_pVirtualMachine = this;
     (*ppScript)->m_pStack->LoadStack(pGFF, &cStackStruct);
-    return 1;
+    return TRUE;
 }
 
 // PC 0x005D4380  Xbox 0x0015B120
-int CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand)
+BOOL CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand)
 {
     *ppCommand = new CVirtualMachineScript();
     if (!m_aScripts[m_nCurrentScript].m_bLoaded)
@@ -2028,11 +2028,11 @@ int CVirtualMachineInternal::StackPopCommand(CVirtualMachineScript** ppCommand)
     (*ppCommand)->m_pStack->CopyFromStack(&m_cStack, m_nSavedStackPointer,
                                           m_nSavedStackSize);
     (*ppCommand)->m_sName = m_aScripts[m_nCurrentScript].m_sName;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x005D47A0  Xbox 0x0015B490
-int CVirtualMachineInternal::SaveScriptSituation(
+BOOL CVirtualMachineInternal::SaveScriptSituation(
     CVirtualMachineScript* pScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cStack;
@@ -2070,7 +2070,7 @@ int CVirtualMachineInternal::SaveScriptSituation(
     pGFF->WriteFieldINT(pStruct, pScript->m_nStackSize, "StackSize");
     pGFF->AddStructToStruct(&cStack, pStruct, "Stack", 0);
     pScript->m_pStack->SaveStack(pGFF, &cStack);
-    return 1;
+    return TRUE;
 }
 
 

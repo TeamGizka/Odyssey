@@ -202,11 +202,11 @@ public:
     void InitializePsuedoRandomCameraAngles(CResGFF* pResGFF);
     int AssignPseudoRandomCameraAngle();
     int SendDialogModels(CSWSObject* pOwner, unsigned long nPlayerId);
-    int SendDialogEntryNode(unsigned long nPlayerId, OBJECT_ID oidTarget,
-                            OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
-                            OBJECT_ID oidCamera, unsigned char nGender,
-                            CSWSObject* pOwner, CSWSDialogEntry& entry,
-                            unsigned long& nResult);
+    BOOL SendDialogEntryNode(unsigned long nPlayerId, OBJECT_ID oidTarget,
+                             OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+                             OBJECT_ID oidCamera, unsigned char nGender,
+                             CSWSObject* pOwner, CSWSDialogEntry& entry,
+                             unsigned long& nResult);
     CExoString GetExoStringFromLocString(CExoLocString& locString,
                                          unsigned char nGender);
     BOOL SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlayer,

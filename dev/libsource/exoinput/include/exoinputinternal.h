@@ -38,9 +38,9 @@ public:
         return FALSE;
     }
     // PC 0x0063E7F0
-    virtual int Is2Button()
+    virtual BOOL Is2Button()
     {
-        return 0;
+        return FALSE;
     }
 
     int m_nValue;
@@ -74,9 +74,9 @@ class CExoInputeventDesc2ButtonAxis : public CExoInputEventDescDetailed
 public:
     CExoInputeventDesc2ButtonAxis();
     // PC 0x0063E7A0
-    virtual int Is2Button()
+    virtual BOOL Is2Button()
     {
-        return 1;
+        return TRUE;
     }
 
     unsigned long m_nControl2;
@@ -153,7 +153,7 @@ public:
 
     BOOL CreateNewEvent(unsigned long nEvent, int nType, int nClass,
                         unsigned long nControl, unsigned long nControl2);
-    int AddEvent(unsigned long nEvent, unsigned long nInputClass);
+    BOOL AddEvent(unsigned long nEvent, unsigned long nInputClass);
     BOOL ScaleEvent(unsigned long nEvent, float fScale, float fExponent);
     BOOL SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
                             unsigned long nRate);
@@ -184,11 +184,11 @@ public:
     int GetPortBinding();
     int SetAutoCalInfo(unsigned long nFlags);
     int SetPortBinding(unsigned long nBinding);
-    int GetCheatCombo(unsigned char nCombo);
+    BOOL GetCheatCombo(unsigned char nCombo);
     int GetDebugOption();
 #endif
-    int SetRumble(int nJoystick, float fLeft, float fRight, unsigned long nDuration);
-    int GetMainDeviceLost();
+    BOOL SetRumble(int nJoystick, float fLeft, float fRight, unsigned long nDuration);
+    BOOL GetMainDeviceLost();
     void PauseRumble();
     void UnpauseRumble();
 

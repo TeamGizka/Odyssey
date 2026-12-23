@@ -162,7 +162,7 @@ BOOL CCombatInformation::SaveData(CResGFF* pGFF, CResStruct* pStruct)
     return TRUE;
 }
 // Dead code: not in the PC executable
-int CCombatInformation::operator==(CCombatInformation& cInfo)
+BOOL CCombatInformation::operator==(CCombatInformation& cInfo)
 {
     if (m_nNumAttacks != cInfo.m_nNumAttacks ||
         m_nOnHandAttackMod != cInfo.m_nOnHandAttackMod ||
@@ -184,7 +184,7 @@ int CCombatInformation::operator==(CCombatInformation& cInfo)
         m_pAttackList.num != cInfo.m_pAttackList.num ||
         m_pDamageList.num != cInfo.m_pDamageList.num)
     {
-        return 0;
+        return FALSE;
     }
 
     for (int i = 0; i < m_pAttackList.num; i++)
@@ -193,7 +193,7 @@ int CCombatInformation::operator==(CCombatInformation& cInfo)
         CCombatInformationNode* pOther = cInfo.m_pAttackList[i];
         if (*pNode != *pOther)
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -203,14 +203,14 @@ int CCombatInformation::operator==(CCombatInformation& cInfo)
         CCombatInformationNode* pOther = cInfo.m_pDamageList[i];
         if (*pNode != *pOther)
         {
-            return 0;
+            return FALSE;
         }
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x005512D0  Xbox 0x000A2540
-int CCombatInformation::operator!=(CCombatInformation& cInfo)
+BOOL CCombatInformation::operator!=(CCombatInformation& cInfo)
 {
     if (m_nNumAttacks != cInfo.m_nNumAttacks ||
         m_nOnHandAttackMod != cInfo.m_nOnHandAttackMod ||
@@ -232,7 +232,7 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
         m_pAttackList.num != cInfo.m_pAttackList.num ||
         m_pDamageList.num != cInfo.m_pDamageList.num)
     {
-        return 1;
+        return TRUE;
     }
 
     for (int i = 0; i < m_pAttackList.num; i++)
@@ -241,7 +241,7 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
         CCombatInformationNode* pOther = cInfo.m_pAttackList[i];
         if (*pNode != *pOther)
         {
-            return 1;
+            return TRUE;
         }
     }
 
@@ -251,11 +251,11 @@ int CCombatInformation::operator!=(CCombatInformation& cInfo)
         CCombatInformationNode* pOther = cInfo.m_pDamageList[i];
         if (*pNode != *pOther)
         {
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00552C50  Xbox 0x000A5900
 CSWRules::CSWRules()
@@ -342,7 +342,7 @@ CSWRules::CSWRules()
     LoadDifficultyInfo();
 }
 // Dead code: not in the PC executable
-int CCombatInformationNode::operator==(CCombatInformationNode& cNode)
+BOOL CCombatInformationNode::operator==(CCombatInformationNode& cNode)
 {
     return m_nModifier == cNode.m_nModifier &&
            m_nModifierType == cNode.m_nModifierType &&
@@ -351,7 +351,7 @@ int CCombatInformationNode::operator==(CCombatInformationNode& cNode)
            m_nVersusRace == cNode.m_nVersusRace;
 }
 // PC 0x0054F280  Xbox 0x000A1EB0
-int CCombatInformationNode::operator!=(CCombatInformationNode& cNode)
+BOOL CCombatInformationNode::operator!=(CCombatInformationNode& cNode)
 {
     return m_nModifier != cNode.m_nModifier ||
            m_nModifierType != cNode.m_nModifierType ||

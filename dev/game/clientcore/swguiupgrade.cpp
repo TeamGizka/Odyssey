@@ -881,7 +881,7 @@ void CSWGuiUpgradeItemSelect::OnControlEntered(CSWGuiControl* pControl)
 
 #ifdef _XBOX
 // PC 0x0041A290  Xbox 0x0004CEC0
-inline int CSWGuiListBox::IsOversized()
+inline BOOL CSWGuiListBox::IsOversized()
 {
     return m_nContentHeight + m_nPadding > m_cItemExtent.m_nHeight &&
            m_lItems.num > 0 && !m_bHideScrollIcon;

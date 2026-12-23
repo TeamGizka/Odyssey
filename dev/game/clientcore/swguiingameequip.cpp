@@ -295,7 +295,7 @@ CSWSItem* CSWGuiInGameEquip::CopyItem(OBJECT_ID oidItem)
     return pCopy;
 }
 // PC 0x006B66A0
-int CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
+BOOL CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
 {
     CServerExoApp* pServer = GetServerExoApp();
     OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
@@ -308,7 +308,7 @@ int CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
         return pObject->AsSWSItem() != NULL;
     }
 
-    return 0;
+    return FALSE;
 }
 #endif
 void CSWGuiInGameItemEntry::Draw(float fElapsed)  // PC 0x006B4D40  Xbox 0x000EA020
@@ -2521,7 +2521,7 @@ static inline CServerExoApp* GetServerExoApp()
 #ifdef _XBOX
 #include "exoinput.h"
 // PC 0x0041A290  Xbox 0x0004CEC0
-inline int CSWGuiListBox::IsOversized()
+inline BOOL CSWGuiListBox::IsOversized()
 {
     return m_nContentHeight + m_nPadding > m_cItemExtent.m_nHeight &&
            m_lItems.num > 0 && !m_bHideScrollIcon;

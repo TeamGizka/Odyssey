@@ -3648,7 +3648,7 @@ void CSWSObject::SetLastHostileActor(OBJECT_ID oidActor, BOOL bForce)
     }
 }
 // PC 0x004CC1C0  Xbox 0x001C3A60
-int CSWSObject::AnimationWalking(unsigned short nAnimation)
+BOOL CSWSObject::AnimationWalking(unsigned short nAnimation)
 {
     return nAnimation == 10002 || nAnimation == 10093 || nAnimation == 10133;
 }

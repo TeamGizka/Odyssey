@@ -47,7 +47,7 @@ int RenderAi = 0;
 
 int OverrideReputation = CSWSObject::REPUTATION_NO_OVERRIDE;
 // PC 0x0057A240  Xbox 0x001E58D0
-int CSWSObject::GetAcceptableAction(unsigned long nActionType)
+BOOL CSWSObject::GetAcceptableAction(unsigned long nActionType)
 {
     int nResult;
 

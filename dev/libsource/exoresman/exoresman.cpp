@@ -62,12 +62,12 @@ CResRef::CResRef(unsigned char* pResRef)
     *this = pResRef;
 }
 // PC 0x00406DC0  Xbox 0x0013F640
-int CResRef::operator!=(const CResRef& other) const
+BOOL CResRef::operator!=(const CResRef& other) const
 {
     return !(*this == other);
 }
 // PC 0x00406DE0  Xbox 0x0013F660
-int CResRef::operator!=(const CExoString& sString) const
+BOOL CResRef::operator!=(const CExoString& sString) const
 {
     if (EXORESMAN_DEBUG)
     {
@@ -2231,43 +2231,43 @@ unsigned char CResRef::GetLength() const
     return nLength;
 }
 // PC 0x00406060  Xbox 0x0013DF60
-int CResRef::operator!=(char* pString) const
+BOOL CResRef::operator!=(char* pString) const
 {
     for (unsigned int i = 0; i < 16; ++i)
     {
         int nChar = tolower((signed char)pString[i]);
         if (nChar != tolower(m_resRef[i]))
         {
-            return 1;
+            return TRUE;
         }
         if (!nChar)
         {
             break;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004060B0  Xbox 0x0013DFB0
-int CResRef::operator==(const CResRef& other) const
+BOOL CResRef::operator==(const CResRef& other) const
 {
     return memcmp(other.m_resRef, m_resRef, 16) == 0;
 }
 // PC 0x004060D0  Xbox 0x0013DFD0
-int CResRef::operator==(char* pString) const
+BOOL CResRef::operator==(char* pString) const
 {
     for (unsigned int i = 0; i < 16; ++i)
     {
         int nChar = tolower((signed char)pString[i]);
         if (nChar != tolower(m_resRef[i]))
         {
-            return 0;
+            return FALSE;
         }
         if (!nChar)
         {
             break;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x00406120  Xbox 0x0013E020
 CResRef CResRef::operator=(const CResRef& other)
@@ -2723,10 +2723,10 @@ void CExoResMan::ReportMissingFile(const CExoString& sFileName,
 
 #define SIGNATURE_BUFFER_SIZE 0x10000
 // Xbox 0x0013ED90
-int CExoResMan::CreateSignatureFile(const CExoString& sFileName,
-                                    unsigned short nType, unsigned long nSize,
-                                    unsigned char* pSignature,
-                                    unsigned long nFlags)
+BOOL CExoResMan::CreateSignatureFile(const CExoString& sFileName,
+                                     unsigned short nType, unsigned long nSize,
+                                     unsigned char* pSignature,
+                                     unsigned long nFlags)
 {
     unsigned long nTotalRead = 0;
     memset(pSignature, 0, SIGNATURE_SIZE);
@@ -2784,8 +2784,8 @@ int CExoResMan::CreateSignatureFile(const CExoString& sFileName,
     return bResult;
 }
 // Xbox 0x0013EF30
-int CExoResMan::VerifySignatureFile(const CExoString& sFileName,
-                                    const unsigned char* pSignature)
+BOOL CExoResMan::VerifySignatureFile(const CExoString& sFileName,
+                                     const unsigned char* pSignature)
 {
     unsigned char aSignature[SIGNATURE_SIZE];
 
@@ -2796,7 +2796,7 @@ int CExoResMan::VerifySignatureFile(const CExoString& sFileName,
         if (pFile->GetSize() != SIGNATURE_SIZE)
         {
             delete pFile;
-            return 0;
+            return FALSE;
         }
         if (pFile->Read(aSignature, SIGNATURE_SIZE, 1) == SIGNATURE_SIZE)
         {
@@ -2804,9 +2804,9 @@ int CExoResMan::VerifySignatureFile(const CExoString& sFileName,
             return strncmp((char*)aSignature, (char*)pSignature, SIGNATURE_SIZE) == 0;
         }
         delete pFile;
-        return 0;
+        return FALSE;
     }
-    return 0;
+    return FALSE;
 }
 // Xbox 0x0013F080
 void CExoResMan::WriteSignatureFile(const CExoString& sFileName,
@@ -2912,11 +2912,11 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,
 #endif
 
 #ifndef _XBOX
-int CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // PC 0x00406C60  Xbox 0x00141220
-                                    unsigned short nType, unsigned long nSize,
-                                    unsigned long nFlags)
+BOOL CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // PC 0x00406C60  Xbox 0x00141220
+                                     unsigned short nType, unsigned long nSize,
+                                     unsigned long nFlags)
 {
-    return 1;
+    return TRUE;
 }
 #endif
 // Dead code: not in the PC executable
@@ -3405,9 +3405,9 @@ BOOL CRes::Request()
 #ifdef _XBOX
 #include "exotlktable.h"
 // Xbox 0x00141100
-int CExoResMan::VerifySignatureFile(const CExoString& sFileName,
-                                    unsigned short nType, unsigned long nSize,
-                                    unsigned long nFlags)
+BOOL CExoResMan::VerifySignatureFile(const CExoString& sFileName,
+                                     unsigned short nType, unsigned long nSize,
+                                     unsigned long nFlags)
 {
     unsigned char aSignature[SIGNATURE_SIZE];
     unsigned char aStored[SIGNATURE_SIZE];
@@ -3430,9 +3430,9 @@ int CExoResMan::VerifySignatureFile(const CExoString& sFileName,
     return bResult;
 }
 // PC 0x00406C60  Xbox 0x00141220
-int CExoResMan::CreateSignatureFile(const CExoString& sFileName,
-                                    unsigned short nType, unsigned long nSize,
-                                    unsigned long nFlags)
+BOOL CExoResMan::CreateSignatureFile(const CExoString& sFileName,
+                                     unsigned short nType, unsigned long nSize,
+                                     unsigned long nFlags)
 {
     unsigned char aSignature[SIGNATURE_SIZE];
     BOOL bResult = FALSE;

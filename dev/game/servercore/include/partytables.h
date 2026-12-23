@@ -56,7 +56,7 @@ public:
     BOOL AddMember(int nNPC, OBJECT_ID oidMember);
     void TransferInventory(CSWSCreature* pCreature);
     BOOL AddNPC(int nNPC, CSWSCreature* pCreature);
-    int AddNPC(int nNPC, const CExoString& sTemplate);
+    BOOL AddNPC(int nNPC, const CExoString& sTemplate);
     OBJECT_ID GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
     void DistributeExperience(int nExperience, BOOL bFeedback);
     int SpawnNPC(int nNPC, BOOL bUseSpawnPoint, const Vector& vPosition,

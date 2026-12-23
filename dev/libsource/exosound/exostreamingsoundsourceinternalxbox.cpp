@@ -412,18 +412,18 @@ BOOL CExoStreamingSoundSourceInternal::IsPlaying()
     return m_pStream->m_bPlaying;
 }
 // PC 0x0063E7F0  Xbox 0x00155D80
-int CExoStreamingSoundSourceInternal::GetPlayFailed()
+BOOL CExoStreamingSoundSourceInternal::GetPlayFailed()
 {
     return m_pStream->m_bPlayFailed;
 }
 // Xbox 0x00155D90
-int CExoStreamingSoundSourceInternal::GetHasStartedStreaming()
+BOOL CExoStreamingSoundSourceInternal::GetHasStartedStreaming()
 {
     if (m_pStream != NULL)
     {
         return m_pStream->m_bHasStartedStreaming;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x005DBBE0  Xbox 0x00155DA0
 CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(CExoSoundInternal* pSoundInternal)
@@ -683,11 +683,11 @@ void CExoStreamingSoundSourceInternal::SetReverbEnabled(BOOL bEnabled)
     }
 }
 // PC 0x005DC4D0  Xbox 0x001569E0
-int CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
+BOOL CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
 {
     if (!m_b3D)
     {
-        return 1;
+        return TRUE;
     }
     Vector vPosition = m_vPosition;
     Vector* pListenerPosition = &m_pSoundInternal->m_vListenerPosition;

@@ -244,7 +244,7 @@ BOOL CExoStreamingSoundSource::IsPlaying()
     }
 }
 // PC 0x005D5B00  Xbox 0x00152A10
-int CExoStreamingSoundSource::GetPlayFailed()
+BOOL CExoStreamingSoundSource::GetPlayFailed()
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -255,7 +255,7 @@ int CExoStreamingSoundSource::GetPlayFailed()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x005D5B10  Xbox 0x00152A20
@@ -1173,18 +1173,18 @@ BOOL CExoSound::GetLostFocusPaused()  // PC 0x005D64E0
 #endif
 
 #ifdef _XBOX
-int CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0063E7A0  Xbox 0x00152B00
+BOOL CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0063E7A0  Xbox 0x00152B00
 {
     if (m_pcExoStreamingSoundSourceInternal != NULL)
     {
         return m_pcExoStreamingSoundSourceInternal->GetHasStartedStreaming();
     }
-    return 1;
+    return TRUE;
 }
 #else
-int CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0063E7A0  Xbox 0x00152B00
+BOOL CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0063E7A0  Xbox 0x00152B00
 {
-    return 1;
+    return TRUE;
 }
 #endif
 

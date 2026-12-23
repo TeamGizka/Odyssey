@@ -51,7 +51,7 @@ public:
         STRREF_XP_NEEDED = 48459
     };
     void UpdateToolTipText();
-    SWGUI_PCVIRTUAL int DisplayToolTip();
+    SWGUI_PCVIRTUAL BOOL DisplayToolTip();
     virtual void Draw(float);
     void SetCharPointer(CSWGuiMainInterfaceChar* pCharacter);
 };

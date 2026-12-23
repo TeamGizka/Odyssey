@@ -1537,9 +1537,9 @@ unsigned short CSWCCreatureStats::GetBonusFeat(unsigned short nFeat)
 }
 
 // Dead code: not in the PC executable
-int CSWCCreatureStats::SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel)
+BOOL CSWCCreatureStats::SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel)
 {
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00649520  Xbox 0x000ABF90

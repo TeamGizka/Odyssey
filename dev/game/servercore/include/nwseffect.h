@@ -28,7 +28,7 @@ public:
     void SetString(int nIndex, const CExoString& sValue);
     void SetExpiryTime(unsigned long nDay, unsigned long nTime);
     void GetExpiryTime(unsigned long* pnDay, unsigned long* pnTime);
-    int SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void SetCreator(OBJECT_ID oidCreator);
     int GetEffectTypeScriptConstant();
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
@@ -36,8 +36,8 @@ public:
     void UpdateLinked();
     void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);
     CGameEffect& operator=(const CGameEffect& cEffect);
-    int operator==(const CGameEffect& cEffect) const;
-    int operator!=(const CGameEffect& cEffect) const;
+    BOOL operator==(const CGameEffect& cEffect) const;
+    BOOL operator!=(const CGameEffect& cEffect) const;
 
     unsigned short GetEffectType() { return m_nType; }
 

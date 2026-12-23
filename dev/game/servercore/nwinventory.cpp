@@ -95,7 +95,7 @@ OBJECT_ID* CSWInventory::GetSlotPointer(unsigned long nSlot)
     }
 }
 // PC 0x005A4BA0  Xbox 0x001F46D0
-int CSWInventory::RemoveItem(CSWSItem* pItem)
+BOOL CSWInventory::RemoveItem(CSWSItem* pItem)
 {
     OBJECT_ID oidItem = OBJECT_INVALID;
 
@@ -109,11 +109,11 @@ int CSWInventory::RemoveItem(CSWSItem* pItem)
         if (m_oidSlot[i] == oidItem)
         {
             m_oidSlot[i] = OBJECT_INVALID;
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x005A4BE0  Xbox 0x001F4710
 void CSWInventory::PutItemInSlot(unsigned long nSlot, CSWSItem* pItem)

@@ -164,7 +164,7 @@ public:
                      BOOL bAllMaterials);
     BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
 #ifdef _XBOX
-    int TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #else
     BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
     BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
@@ -208,8 +208,8 @@ public:
     BOOL IsInjured(OBJECT_ID oidObject);
     CSWGlobalVariableTable* GetGlobalVariableTable();
     void DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature, const Vector& vPosition);
-    int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint);
-    int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
+    BOOL DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint);
+    BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
     BOOL ChangePlayerGameObject(OBJECT_ID oidObject);
     void SetCreatureFollowing(OBJECT_ID oidCreature, OBJECT_ID oidTarget,
                               BOOL bRun, const Vector& vDestination);

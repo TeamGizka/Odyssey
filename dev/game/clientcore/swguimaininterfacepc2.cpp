@@ -1076,11 +1076,11 @@ void CSWGuiTargetActionMenu::SelectPrevAction(int nMenu)  // PC 0x00686680
 #endif
 
 #ifndef _XBOX
-int CSWGuiCharButton::DisplayToolTip()  // PC 0x00686750
+BOOL CSWGuiCharButton::DisplayToolTip()  // PC 0x00686750
 {
     if (m_bVisible == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     UpdateToolTipText();
@@ -1090,7 +1090,7 @@ int CSWGuiCharButton::DisplayToolTip()  // PC 0x00686750
 #ifndef _XBOX
     m_bToolTipShown = 1;
 #endif
-    return 1;
+    return TRUE;
 }
 #endif
 

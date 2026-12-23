@@ -153,7 +153,7 @@ void GetCreatureRadius(CAurObject* pObject, char* sEvent, void* pData);
 class CSWCCreature : public CSWCObject
 {
 public:
-    int LookAt(OBJECT_ID oidTarget, float fTime);
+    BOOL LookAt(OBJECT_ID oidTarget, float fTime);
     CSWCCreature();
     virtual ~CSWCCreature();
     int GetPauseReadyAnimation();
@@ -225,7 +225,7 @@ public:
 
     enum { PORTRAIT_INVALID = 0xffff };
     virtual void RemoveShadowBlob();
-    virtual int LipSync(const CResRef& cLip);
+    virtual BOOL LipSync(const CResRef& cLip);
     virtual void ClientServerSyncHandler_Position(const Vector& vPosition,
                                                   int nFlags, float fTime);
     virtual CAurObject* GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate);
@@ -353,7 +353,7 @@ public:
     void SwitchMode(int nMode);
     BOOL Moving();
     float GetDriveAcceleration();
-    int IsDriveAnimationBlocked();
+    BOOL IsDriveAnimationBlocked();
     static const int MODE_DEFAULT;
     static const int MODE_SWDRIVE;
     static const int MODE_SWCOMBAT;
@@ -444,7 +444,7 @@ public:
     int UpdateMeleeAttackData(unsigned short nAnimation, int nAttackType, BOOL bInCombat,
                               int nWieldClass);
     int UpdateRangedAttackData(int nAttackType, int nWieldClass);
-    int UpdateAttackData(unsigned short* pAnimation, CSWCCombatAttackData* pAttackData);
+    BOOL UpdateAttackData(unsigned short* pAnimation, CSWCCombatAttackData* pAttackData);
     unsigned short ResolveReactionAnimation(unsigned short nAnimation, unsigned short nReaction,
                                  int nWieldClass);
     void ResolveSpecialAttackVisuals(int nAttackType, int nWieldClass, BOOL bRanged);
@@ -558,8 +558,8 @@ public:
     void StopSpecialAttacks(unsigned char nType);
 
     void UpdateVisibleWeapons(unsigned long nSlot, CSWCItem* pItem, BOOL bInstant);
-    int RequestAppearance(CCAppearanceInfo* pCAppearanceInfo,
-                          unsigned char nParts);
+    BOOL RequestAppearance(CCAppearanceInfo* pCAppearanceInfo,
+                           unsigned char nParts);
     BOOL ClientSideWalkCommand(Vector& vTarget, unsigned char nType, unsigned char nFlags);
     int GetRelativeWeaponSize(CSWCItem* pItem);
     virtual void SetPortraitId(unsigned short nPortraitId);
@@ -805,7 +805,7 @@ public:
 #endif
 #ifdef _XBOX
 
-    int IsLeaderUsableItem(CSWSItem* pItem, int nSlot);
+    BOOL IsLeaderUsableItem(CSWSItem* pItem, int nSlot);
 
     void CreateUsableItemEntry(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                                CSWSItem* pItem, BOOL bEquipped);

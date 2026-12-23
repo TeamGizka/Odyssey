@@ -197,9 +197,9 @@ public:
     CSWCObject* GetGameObject(OBJECT_ID oidObject);
     OBJECT_ID ServerToClientObjectId(OBJECT_ID oidServer);
     void DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature, Vector vPosition);
-    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
-    int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint);
-    int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
+    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
+    BOOL DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint);
+    BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
     void BarkString(OBJECT_ID oidObject, const CExoString& sText,
                    const CResRef& cSound, BOOL bForceVisible);
     void StopSoundPlayingInDialog();
@@ -209,7 +209,7 @@ public:
     int GetHitCheckMaterialMask();
     CClientOptions* GetClientOptions();
     int GetInputClass();
-    int GetInFreeLook();
+    BOOL GetInFreeLook();
     CExoString GetDisplayCharacterForKey(int nKey);
     int GetPazaakResults(int* pnResult, int* pnWager);
     void SetEndGamePending(BOOL bPending, float fDelay, BOOL bShowDeathMessage);
@@ -246,8 +246,8 @@ public:
     BOOL GetCharacterChangeInProgress();
 
     enum { TUTORIAL_MAP = 13 };
-    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
-                           OBJECT_ID oidTarget, unsigned long nActionParam);
+    BOOL ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                            OBJECT_ID oidTarget, unsigned long nActionParam);
     int SaveOptions();
 #ifdef _XBOX
 
@@ -273,7 +273,7 @@ public:
     void SetLoadMusic(const CExoString& sMusic);
     void SetLoadScreenByModuleName(const CExoString& sModule);
     void ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving);
-    int GetLoadScreenVisible();
+    BOOL GetLoadScreenVisible();
     void HandleInputEvent(int nEvent, int nState);
     int GetNextLoadScreenHintSTRREF(const CExoString& sModule,
                                     unsigned char nHintType);
@@ -283,10 +283,10 @@ public:
     void HideMouse(int nFlags);
     int GetLastTarget();
     CAurCamera* GetModuleCamera();
-    int ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
-                                               unsigned char nPartyMembers);
+    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
+                                                unsigned char nPartyMembers);
 #ifdef _XBOX
-    int ChangeCharacterToNextLivingPartyMember(int nA, int nB);
+    BOOL ChangeCharacterToNextLivingPartyMember(int nA, int nB);
 #endif
 #ifdef _XBOX
 
@@ -339,7 +339,7 @@ public:
                             const CExoString& sString);
     unsigned char* GetCharacterFileBuffer();
     unsigned long GetCharacterFileSize();
-    int GetCharacterFileSubDir();
+    BOOL GetCharacterFileSubDir();
     void ResetCharacterFile();
     int GetCaptureEventPlayBack();
 
@@ -473,12 +473,12 @@ public:
     CExoArrayList<CExoString>* GetMoveToModuleMovies();
     void IndicateObject(CSWCObject* pObject, int nFlags);
     CSWCObject* SelectNearestObject(BOOL bNext);
-    int ReattachCreatureToScene(OBJECT_ID oidObject);
+    BOOL ReattachCreatureToScene(OBJECT_ID oidObject);
     void ResetDriveAcceleration();
     void EnableInput();
     BOOL DismissInGameGUI();
     void ChangeCharacter(int nCharacter, BOOL bPlaySound);
-    int GetControlledCharacterDead();
+    BOOL GetControlledCharacterDead();
     BOOL SetGameOver(BOOL bGameOver);
     void RunDeathSequence();
     int GetGameOver();
@@ -486,8 +486,8 @@ public:
     void SetLastPartyMemberTempKilled(OBJECT_ID oidObject);
     void HurryDeathSequence();
     void SetCanSendDialog(BOOL bCanSend);
-    int GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
-                         CSWSDialog* pDialog);
+    BOOL GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+                          CSWSDialog* pDialog);
     void SetDialogSent(BOOL bSent);
     BOOL GetDialogSent();
     void SetDialogModelsSent(BOOL bSent);
@@ -537,9 +537,9 @@ public:
 
     enum { MODULE_RESOURCE_VOICE = 8 };
     void ResetModuleResourcesLoaded();
-    int GetModuleResourceLoaded(unsigned char nMask);
-    int GetTargetChanging();
-    int GetTogglePauseAtEndOfFrame();
+    BOOL GetModuleResourceLoaded(unsigned char nMask);
+    BOOL GetTargetChanging();
+    BOOL GetTogglePauseAtEndOfFrame();
     void BusyWaitMuteSound();
 #ifdef _XBOX
     void SetMissingFilePending(BOOL bPending);
@@ -557,7 +557,7 @@ public:
     int PlayMovieQueue(int nFlags);
     int GetSoundPausedByCombat();
     void SetSoundPausedByCombat(int nPaused);
-    int DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
+    BOOL DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
     void HandleExitGameButton();
     void RemoveMoveToModuleMovies();
     CClientExoAppInternal* GetExoAppInternal()

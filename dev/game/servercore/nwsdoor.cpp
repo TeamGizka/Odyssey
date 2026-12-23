@@ -874,7 +874,7 @@ void CSWSDoor::SetOrientation(Quaternion qOrientation)
 int nRenderDoorBBox = 0;
 
 #ifndef _XBOX
-int CSWSDoor::InDoor(Vector vPoint)  // PC 0x005897D0  Xbox 0x0020C0E0
+BOOL CSWSDoor::InDoor(Vector vPoint)  // PC 0x005897D0  Xbox 0x0020C0E0
 {
     int nCrossings;
     int nVertex;
@@ -1051,7 +1051,7 @@ BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 
     return bSuccess;
 }
 // PC 0x0058B3D0  Xbox 0x0020DD90
-int CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
+BOOL CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
 {
     int result;
     CResStruct topStruct;
@@ -1060,7 +1060,7 @@ int CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
     if (!pRes->m_bLoaded)
     {
         delete pRes;
-        return 0;
+        return FALSE;
     }
     pRes->GetTopLevelStruct(&topStruct);
     result = LoadDoor(pRes, &topStruct, TRUE);
@@ -1541,7 +1541,7 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
 
 #ifdef _XBOX
 // PC 0x00589C70  Xbox 0x0020C530
-int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)
+BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)
 {
     CGameObject* pGameObject;
     CSWSObject* pOpener;
@@ -1570,7 +1570,7 @@ int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)
     return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, 1);
 }
 // PC 0x005897D0  Xbox 0x0020C0E0
-int CSWSDoor::InDoor(Vector vPoint)
+BOOL CSWSDoor::InDoor(Vector vPoint)
 {
     int nCrossings;
     int nVertex;

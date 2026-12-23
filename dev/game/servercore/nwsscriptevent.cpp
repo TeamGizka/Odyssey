@@ -46,7 +46,7 @@ void CScriptEvent::SetString(int nIndex, const CExoString& sValue)
     m_lstStrings[nIndex] = sValue;
 }
 // PC 0x004D7270  Xbox 0x00221270
-int CScriptEvent::operator==(const CScriptEvent& sev) const
+BOOL CScriptEvent::operator==(const CScriptEvent& sev) const
 {
     int i;
 

@@ -162,18 +162,18 @@ public:
     void CopyToString(CExoString& sString) const;
     BOOL IsValid() const;
     unsigned char GetLength() const;
-    int operator==(const CResRef& other) const;
-    int operator==(char* pString) const;
-    int operator==(const CExoString& sString) const;
-    int operator!();
-    int operator!=(char* pString) const;
+    BOOL operator==(const CResRef& other) const;
+    BOOL operator==(char* pString) const;
+    BOOL operator==(const CExoString& sString) const;
+    BOOL operator!();
+    BOOL operator!=(char* pString) const;
     CResRef operator=(const CResRef& other);
     CResRef operator=(unsigned char* pResRef);
     CResRef operator=(char* pString);
     CResRef operator=(const CExoString& sString);
     CResRef operator+=(const CExoString& sString);
-    int operator!=(const CResRef& other) const;
-    int operator!=(const CExoString& sString) const;
+    BOOL operator!=(const CResRef& other) const;
+    BOOL operator!=(const CExoString& sString) const;
 
     unsigned char m_resRef[16];
 
@@ -1362,17 +1362,17 @@ public:
 #ifdef _XBOX
 
 
-    int CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
-                            unsigned long nSize, unsigned char* pSignature,
-                            unsigned long nFlags);
-    int VerifySignatureFile(const CExoString& sFileName,
-                            const unsigned char* pSignature);
+    BOOL CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
+                             unsigned long nSize, unsigned char* pSignature,
+                             unsigned long nFlags);
+    BOOL VerifySignatureFile(const CExoString& sFileName,
+                             const unsigned char* pSignature);
     void WriteSignatureFile(const CExoString& sFileName,
                             const unsigned char* pSignature);
 
 
-    int VerifySignatureFile(const CExoString& sFileName, unsigned short nType,
-                            unsigned long nSize, unsigned long nFlags);
+    BOOL VerifySignatureFile(const CExoString& sFileName, unsigned short nType,
+                             unsigned long nSize, unsigned long nFlags);
 
 
 
@@ -1382,8 +1382,8 @@ public:
 #endif
 
 
-    int CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
-                            unsigned long nSize, unsigned long nFlags);
+    BOOL CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
+                             unsigned long nSize, unsigned long nFlags);
     void* Demand(CRes* pRes);
     void Dump(CRes* pRes, BOOL bFlag = FALSE);
     void DumpAll();

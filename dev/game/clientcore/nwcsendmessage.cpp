@@ -1915,7 +1915,7 @@ XBOX_DICE_COMMAND(12)
 XBOX_DICE_COMMAND(20)
 XBOX_DICE_COMMAND(100)
 
-int CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
+BOOL CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_COMPUTE_SAFE_LOCATION, NULL, 0);
 }
@@ -2306,8 +2306,8 @@ BOOL CSWCMessage::SendPlayerToServerCreature_Add(OBJECT_ID oidObject, const Vect
 
 // Dead code: not in the PC executable
 // Xbox 0x00051B20
-int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
-                                             const CExoString& sTemplate)
+BOOL CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
+                                              const CExoString& sTemplate)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -2321,7 +2321,7 @@ int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vP
     WriteCExoString(sTemplate);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }

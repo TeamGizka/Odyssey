@@ -20,7 +20,7 @@ void CExoCriticalSectionInternal::LeaveCriticalSection()
     ::LeaveCriticalSection(&m_CriticalSection);
 }
 // Dead code: not in the PC executable
-int GetInstallVersion(CExoString& sVersion)
+BOOL GetInstallVersion(CExoString& sVersion)
 {
-    return 0;
+    return FALSE;
 }

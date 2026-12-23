@@ -148,7 +148,7 @@ public:
     unsigned long GetModuleTrans() { return m_nModuleTrans; }
 #endif
 
-    int SaveToGFF(class CResGFF* pRes, class CResStruct& stStruct);
+    BOOL SaveToGFF(class CResGFF* pRes, class CResStruct& stStruct);
     void LoadFromGFF(class CResGFF* pRes, class CResStruct& stStruct);
 
     unsigned long m_nMagic;

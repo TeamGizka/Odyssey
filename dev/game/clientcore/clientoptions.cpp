@@ -882,7 +882,7 @@ CClientOptions::CClientOptions()  // PC 0x0061DB60  Xbox 0x00060270
     SetDefaultOptions();
 }
 #endif
-int CClientOptions::LoadOptions()  // PC 0x0061DBE0
+BOOL CClientOptions::LoadOptions()  // PC 0x0061DBE0
 {
     SetDefaultOptions();
     CExoIni cIni;
@@ -1134,7 +1134,7 @@ int CClientOptions::LoadOptions()  // PC 0x0061DBE0
     {
         m_bGUIsInScreenShot = sValue.AsINT();
     }
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX
@@ -1444,9 +1444,9 @@ void CClientOptions::SetFastGrass(BOOL bEnabled)
     m_bFastGrass = (bEnabled != FALSE);
 }
 
-int CClientOptions::GetShinyWaterSupported()
+BOOL CClientOptions::GetShinyWaterSupported()
 {
-    return 0;
+    return FALSE;
 }
 #endif
 

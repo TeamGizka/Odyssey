@@ -3638,7 +3638,7 @@ void CSWSItem::PowerItem(BOOL bPower, BOOL bAnimate, BOOL bSilent)
     }
 }
 // PC 0x00555690  Xbox 0x001D5900
-int CSWSItem::IsLightsaber()
+BOOL CSWSItem::IsLightsaber()
 {
     int nBaseItem;
     int nResult;

@@ -74,7 +74,7 @@ public:
     virtual int SaveBinaryMesh(const CExoString& sFileName);
 #ifndef _XBOX
     static int ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory);
-    static int ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory);
+    static BOOL ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory);
     static BOOL ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory);
 #endif
     virtual void TransformToWorld(const Vector& vPosition);

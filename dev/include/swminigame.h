@@ -265,10 +265,10 @@ public:
     int ClearTracks();
     CSWMGObstacle* AddObstacle(const CResRef& cResRef, const Vector& vPosition);
     int ClearObstacles();
-    int Load();
+    BOOL Load();
     void AddBullet(CAurObject* pBullet);
-    int HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
-                       CSWMiniGameObject* pHit);
+    BOOL HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
+                        CSWMiniGameObject* pHit);
     void DoHitCheck();
     void Update(float fTimeStep);
 
@@ -516,7 +516,7 @@ public:
     virtual void Update(float fTime);
 
     virtual ~CSWTrackFollower();
-    virtual int Load(CResGFF* pGFF, CResStruct* pStruct);
+    virtual BOOL Load(CResGFF* pGFF, CResStruct* pStruct);
     virtual int LoadGun(CResGFF* pGFF, CResStruct* pStruct) = 0;
     virtual int AddModel(CAurObject* pModel, unsigned char bAttach);
     virtual int SetLooping(int nLooping) = 0;
@@ -537,7 +537,7 @@ public:
     float SetSphereRadius(float fRadius);
     int SetHitPoints(int nHitPoints);
     float SetInvincibility(float fTime);
-    int GetIsInvulnerable();
+    BOOL GetIsInvulnerable();
     int SetMaxHitPoints(int nHitPoints);
     CExoSoundSource* GetSound(int nSound);
     CResRef GetSoundName(int nSound);
@@ -558,7 +558,7 @@ public:
     CAurObject* GetModel(int nIndex);
     CAurObject* RemoveModel(CAurObject* pModel);
     void UpdateGunBanks();
-    int DoBulletHitCheck(CAurObject* pBullet);
+    BOOL DoBulletHitCheck(CAurObject* pBullet);
     Vector GetPosition();
     int ForceSetTrack(CAurObject* pTrack, int nAttachType);
     int SetTrack(CAurObject* pTrack, int nAttachType);
@@ -651,7 +651,7 @@ public:
     CSWMGGunBank* CreateGunBank(int, CResRef const&, CResRef const&, CSWMGBullet const&,
                       CSWMGTargettingParameters const&, CResRef const&);
     virtual int LoadGun(CResGFF*, CResStruct*);
-    virtual int Load(CResGFF*, CResStruct*);
+    virtual BOOL Load(CResGFF*, CResStruct*);
     virtual int TargetType();
 };
 
@@ -714,7 +714,7 @@ public:
     CSWMGGunBank* CreateGunBank(int, CResRef const&, CResRef const&,
                                 CSWMGBullet const&, CResRef const&);
     virtual int LoadGun(CResGFF*, CResStruct*);
-    virtual int Load(CResGFF*, CResStruct*);
+    virtual BOOL Load(CResGFF*, CResStruct*);
 };
 
 class CAurObject;

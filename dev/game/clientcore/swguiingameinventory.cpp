@@ -1371,13 +1371,13 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
     }
 }
 // PC 0x006B2C90  Xbox 0x000E8750
-int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
-                                       int nSlot)
+BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
+                                        int nSlot)
 {
     BOOL bResult = FALSE;
     if (pItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter)
     {
@@ -1429,7 +1429,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
     return bResult;
 }
 // PC 0x0041A290  Xbox 0x0004CEC0
-inline int CSWGuiListBox::IsOversized()
+inline BOOL CSWGuiListBox::IsOversized()
 {
     return m_nContentHeight + m_nPadding > m_cItemExtent.m_nHeight &&
            m_lItems.num > 0 && !m_bHideScrollIcon;

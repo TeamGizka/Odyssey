@@ -1221,10 +1221,10 @@ char* ConvertRooms(char* szArgs)
 }
 // Xbox 0x001692D0
 #ifdef _XBOX
-int ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
+BOOL ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
 #else
 // Dead code: not in the PC executable
-int CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory)
+BOOL CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory)
 #endif
 {
     CExoString sFile;
@@ -1252,7 +1252,7 @@ int CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirec
         if (!pMesh->SaveBinaryMesh(sFile))
         {
             delete pMesh;
-            return 0;
+            return FALSE;
         }
         delete pMesh;
     }

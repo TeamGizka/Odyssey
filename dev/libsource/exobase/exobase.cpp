@@ -13,9 +13,9 @@ CExoBase::CExoBase()
 }
 
 #ifdef _XBOX
-int CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // Xbox 0x00134890
-                               const CExoString& sPath,
-                               unsigned short nResType, BOOL bDirectories, int nSortMode)
+BOOL CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // Xbox 0x00134890
+                                const CExoString& sPath,
+                                unsigned short nResType, BOOL bDirectories, int nSortMode)
 {
     return m_pcExoBaseInternal->GetDirectoryList(pList, sPath, nResType, bDirectories, nSortMode);
 }

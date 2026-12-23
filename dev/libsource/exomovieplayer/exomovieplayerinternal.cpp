@@ -218,7 +218,7 @@ int CExoMoviePlayerInternal::CancelMovie(int nResult, BOOL bForce)
     return nResult;
 }
 // PC 0x00404C80
-int CExoMoviePlayerInternal::RenderFrame(int nWait)
+BOOL CExoMoviePlayerInternal::RenderFrame(int nWait)
 {
     MSG msg;
     BINKSUMMARY summary;
@@ -259,7 +259,7 @@ int CExoMoviePlayerInternal::RenderFrame(int nWait)
         }
         BinkGetSummary(m_hBink, &summary);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00404DD0
 BOOL CExoMoviePlayerInternal::IsMoviePlaying()

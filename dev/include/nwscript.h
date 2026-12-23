@@ -352,7 +352,7 @@ public:
     BOOL StackPushEngineStructure(int nType, void* pValue);
     BOOL StackPopObject(OBJECT_ID* pnValue);
     BOOL StackPushObject(OBJECT_ID nValue);
-    int StackPopCommand(void** ppCommand);
+    BOOL StackPopCommand(void** ppCommand);
     BOOL SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct);
     BOOL LoadScriptSituation(void** ppScript, CResGFF* pGFF,
                              CResStruct* pStruct);

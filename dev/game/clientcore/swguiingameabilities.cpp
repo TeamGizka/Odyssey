@@ -316,7 +316,7 @@ void CSWGuiInGameAbilities::CreatePowerList()
 
 #ifdef _XBOX
 // PC 0x0041A290  Xbox 0x0004CEC0
-inline int CSWGuiListBox::IsOversized()
+inline BOOL CSWGuiListBox::IsOversized()
 {
     return m_nContentHeight + m_nPadding > m_cItemExtent.m_nHeight &&
            m_lItems.num > 0 && !m_bHideScrollIcon;
@@ -356,7 +356,7 @@ void CSWGuiInGameAbilities::SetDescription(unsigned long nStrRef)
     UpdateDescriptionListBox(strDescription.m_sString.GetLength() > 0);
 }
 // PC 0x006ABE70  Xbox 0x000E2FB0
-int CSWGuiInGameAbilities::DisplayPowers()
+BOOL CSWGuiInGameAbilities::DisplayPowers()
 {
     unsigned char nClass = m_pCreature->m_pStats->GetClass(
         m_pCreature->m_pStats->GetNumClasses() - 1);

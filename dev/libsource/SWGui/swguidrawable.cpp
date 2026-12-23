@@ -347,11 +347,11 @@ CAurObject* CSWGuiScene::GetModel(int nModel)
     return NULL;
 }
 // PC 0x004175C0  Xbox 0x00303110
-int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
+BOOL CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nModel < 0 || nModel >= m_lModels.num)
@@ -368,7 +368,7 @@ int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
         pModel->AttachToScene((Scene*)m_pScene);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00417620  Xbox 0x00303170
 CAurObject* CSWGuiScene::AddModel(const CExoString& sModel, int nFlags)

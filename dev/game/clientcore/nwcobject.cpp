@@ -219,7 +219,7 @@ BOOL CSWCObject::AnimationStationary(unsigned short nAnimation)
     return TRUE;
 }
 // PC 0x0063C1E0  Xbox 0x00096220
-int CSWCObject::AnimationPause(unsigned short nAnimation)
+BOOL CSWCObject::AnimationPause(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -237,10 +237,10 @@ int CSWCObject::AnimationPause(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0063C240  Xbox 0x000962E0
-int CSWCObject::AnimationWalking(unsigned short nAnimation)
+BOOL CSWCObject::AnimationWalking(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -258,10 +258,10 @@ int CSWCObject::AnimationWalking(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0063C2A0  Xbox 0x000963A0
-int CSWCObject::AnimationRunning(unsigned short nAnimation)
+BOOL CSWCObject::AnimationRunning(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -279,7 +279,7 @@ int CSWCObject::AnimationRunning(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0063D820  Xbox 0x00097CE0
 void CSWCObject::AttachToScene(CAurScene* pScene)
@@ -357,7 +357,7 @@ BOOL CSWCObject::AnimationFireAndForget(unsigned short nAnimation)
     return FALSE;
 }
 // PC 0x0063C410  Xbox 0x00096640
-int CSWCObject::AnimationOverlay(unsigned short nAnimation)
+BOOL CSWCObject::AnimationOverlay(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -375,16 +375,16 @@ int CSWCObject::AnimationOverlay(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0063C470  Xbox 0x00096700
-int CSWCObject::AnimationPlayOutOfPlace(unsigned short nAnimation)
+BOOL CSWCObject::AnimationPlayOutOfPlace(unsigned short nAnimation)
 {
     return (nAnimation >= 0x4B0 && nAnimation <= 0x52F) ||
            (nAnimation >= 0x640 && nAnimation <= 0x6BF);
 }
 // PC 0x0063C4A0  Xbox 0x00096730
-int CSWCObject::AnimationDialog(unsigned short nAnimation)
+BOOL CSWCObject::AnimationDialog(unsigned short nAnimation)
 {
     int nResult;
 
@@ -398,7 +398,7 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
             return nResult;
         }
     }
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -908,7 +908,7 @@ void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
     }
 }
 // PC 0x0063C5B0  Xbox 0x00096900
-int CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
+BOOL CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -927,7 +927,7 @@ int CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x0063C610  Xbox 0x000969C0
 BOOL CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,

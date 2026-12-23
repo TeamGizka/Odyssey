@@ -119,8 +119,8 @@ public:
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bRunScripts = TRUE);
     void BuildSpawnList();
     BOOL LoadEncounter(CResGFF* pRes, CResStruct* pStruct);
-    int LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition = FALSE,
-                         Vector* pvPosition = NULL);
+    BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition = FALSE,
+                          Vector* pvPosition = NULL);
     void SpawnIfAppropriate(OBJECT_ID oidObject = OBJECT_INVALID, float fMultiplier = -1.0f);
     void SetActive(BOOL bActive);
     virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,

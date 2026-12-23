@@ -1353,11 +1353,11 @@ BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300 
     return pGFF->WriteGFFFile(sPath.CStr(), RESTYPE_UTC);
 }
 #endif
-int CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x005645F0  Xbox 0x00165D40
+BOOL CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x005645F0  Xbox 0x00165D40
 {
     if (nNPC < 0 || nNPC >= 9 || m_abNPCAvailable[nNPC])
     {
-        return 0;
+        return FALSE;
     }
 
     CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
@@ -1365,7 +1365,7 @@ int CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x005645
     if (!pCreature->LoadFromTemplate(cResRef, FALSE))
     {
         delete (CSWSObject*)pCreature;
-        return 0;
+        return FALSE;
     }
 
     int nResult = AddNPC(nNPC, pCreature);
@@ -1879,11 +1879,11 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)
     return FALSE;
 }
 // PC 0x00564300  Xbox 0x00165A30
-int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)
+BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)
 {
     if (nNPC < 0 || nNPC >= MAX_NPCS || pCreature == NULL || m_abNPCAvailable[nNPC] != 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_abNPCAvailable[nNPC] = 1;

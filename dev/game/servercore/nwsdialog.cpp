@@ -1544,7 +1544,7 @@ void CSWSDialog::ReEquipItemsForDialog()
     }
 }
 // PC 0x005A13D0  Xbox 0x00189F90
-int CSWSDialog::SendDialogEntryNode(
+BOOL CSWSDialog::SendDialogEntryNode(
     unsigned long nPlayerId, OBJECT_ID oidTarget, OBJECT_ID oidSpeaker,
     OBJECT_ID oidListener, OBJECT_ID oidCamera, unsigned char nGender,
     CSWSObject* pOwner, CSWSDialogEntry& entry, unsigned long& nResult)
@@ -1619,7 +1619,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pServerObject == NULL || pServerObject->AsSWSObject() == NULL)
         {
             nResult = DIALOG_RESULT_WAIT;
-            return 1;
+            return TRUE;
         }
         nResult = DIALOG_RESULT_READY;
         OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
@@ -1629,7 +1629,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pClientObject == NULL || pClientObject->AsSWCObject() == NULL)
         {
             nResult = DIALOG_RESULT_WAIT;
-            return 1;
+            return TRUE;
         }
         nResult = DIALOG_RESULT_READY;
     }
@@ -1640,7 +1640,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pServerObject == NULL || pServerObject->AsSWSObject() == NULL)
         {
             nResult = DIALOG_RESULT_WAIT;
-            return 1;
+            return TRUE;
         }
         nResult = DIALOG_RESULT_READY;
         OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
@@ -1650,7 +1650,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pClientObject == NULL || pClientObject->AsSWCObject() == NULL)
         {
             nResult = DIALOG_RESULT_WAIT;
-            return 1;
+            return TRUE;
         }
         nResult = DIALOG_RESULT_READY;
     }
@@ -1661,7 +1661,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pServerObject == NULL || pServerObject->AsSWSObject() == NULL)
         {
             nResult = DIALOG_RESULT_WAIT;
-            return 1;
+            return TRUE;
         }
         nResult = DIALOG_RESULT_READY;
         OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()
@@ -1671,7 +1671,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pClientObject == NULL || pClientObject->AsSWCObject() == NULL)
         {
             nResult = DIALOG_RESULT_WAIT;
-            return 1;
+            return TRUE;
         }
         nResult = DIALOG_RESULT_READY;
     }
@@ -1738,7 +1738,7 @@ int CSWSDialog::SendDialogEntryNode(
         if (pAnimationObjects != NULL) delete[] pAnimationObjects;
         if (pAnimations != NULL) delete[] pAnimations;
         if (pDependant != NULL) delete[] pDependant;
-        return 1;
+        return TRUE;
     }
 
     int nCameraAngle = m_nPseudoRandomCameraAngles[m_nPseudoRandomCameraAngle];
@@ -1798,7 +1798,7 @@ int CSWSDialog::SendDialogEntryNode(
     if (pAnimationObjects != NULL) delete[] pAnimationObjects;
     if (pAnimations != NULL) delete[] pAnimations;
     if (pDependant != NULL) delete[] pDependant;
-    return 1;
+    return TRUE;
 }
 // Dead code: not in the PC executable
 int CSWSDialog::AssignPseudoRandomCameraAngle()

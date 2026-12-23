@@ -99,7 +99,7 @@ public:
     unsigned short m_nPortraitId;
     CResRef m_cPortrait;
     CExoArrayList<NWPlayerCharacterListClass_st> m_ClassList;
-    int operator==(NWPlayerCharacterList_st& other)
+    BOOL operator==(NWPlayerCharacterList_st& other)
     {
         return m_lsFirstName == other.m_lsFirstName &&
                m_lsLastName == other.m_lsLastName;

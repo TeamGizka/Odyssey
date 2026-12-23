@@ -797,7 +797,7 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
     return nSuccessors;
 }
 // PC 0x004BD770  Xbox 0x0018FB20
-int CSWSArea::ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoint)
+BOOL CSWSArea::ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoint)
 {
     if (m_pPathPoints != NULL && m_pSearchInfo != NULL)
     {
@@ -890,7 +890,7 @@ int CSWSArea::ClosestPathPoint(const Vector& vPosition, unsigned long& nPathPoin
     else
     {
         nPathPoint = 0;
-        return 1;
+        return TRUE;
     }
 }
 // PC 0x004BDB00  Xbox 0x0018FF70
