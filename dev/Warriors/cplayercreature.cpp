@@ -2985,7 +2985,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         g_bLeavingCombat = false;
         GetArea()->GetScene()->SetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE, false);
         AurForceLoadedRoomsUpdate();
-        GetArea()->m_pScene->AllowRoomLoading(false);
+        GetArea()->GetScene()->AllowRoomLoading(false);
         g_pAppBase->GetCombatLog()->LogMessage(1, "Player Combat Mode Activated", "", "", "");
         SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
         g_pAppBase->UpdateGlobalSaturationSetting();
@@ -3000,10 +3000,10 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         // a style that cannot be paid for any more is not kept
         int nStyle = GetCurrentStyle();
         int nStyleCost = 0;
-        g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
         if (nStyleCost > 0 && !CanAffordStyleSwitch(nStyle, TRUE))
         {
-            m_nCurrentStyleIndex = GetStyleIndexOfStyleID(m_nPreviousStyle);
+            m_nCurrentStyleIndex = GetStyleIndexOfStyleID(GetPreviousStyle());
         }
         g_pAppBase->GetCampaign()->GetActiveArea()->StopAllRoomAnimations();
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
