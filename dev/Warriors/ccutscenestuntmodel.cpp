@@ -428,22 +428,22 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
 //
 //
 //
-//
-//
 
 // PC 0x004531A0
 int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
 {
+    CCutsceneStuntModel* pStuntModel = NULL;
     int bResult = FALSE;
     if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
     {
         return FALSE;
     }
-    if (FindStuntModelByStuntTag(sPropTag) == NULL)
+    pStuntModel = FindStuntModelByStuntTag(sPropTag);
+    if (pStuntModel == NULL)
     {
         if (cResRef.IsValid())
         {
-            CCutsceneStuntModel* pStuntModel = new CCutsceneStuntModel();
+            pStuntModel = new CCutsceneStuntModel();
             pStuntModel->m_sStuntTag = sPropTag;
             pStuntModel->m_pAnimBase = new CAnimBase();
             if (!pStuntModel->m_pAnimBase->LoadModel(cResRef, ANIMBASE_MODEL_BODY))
