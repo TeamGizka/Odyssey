@@ -1696,8 +1696,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         while (pChar != NULL && *pChar != 0)
         {
             CharPair cPair;
-            cPair.m_wChar = *pChar;
             cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+            cPair.m_wChar = *pChar;
             CharInfo* pInfo = pFontCache->GetChar(cPair);
             if (pInfo == NULL)
             {
@@ -1720,16 +1720,16 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         }
         int nVertices = 0;
         FCStringVertex* pVertices;
+        HRESULT hResult;
         D3DRender::SetQuadIndexBuffer(FCSTRING_MAX_QUADS);
         if (g_lpFontVB == NULL)
         {
-            HRESULT hResult = pDevice->CreateVertexBuffer(FCSTRING_MAX_VERTICES * sizeof(FCStringVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, FCSTRING_FVF, D3DPOOL_DEFAULT, &g_lpFontVB, NULL);
-            if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+            if (RenderSystem::LogError(hResult = pDevice->CreateVertexBuffer(FCSTRING_MAX_VERTICES * sizeof(FCStringVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, FCSTRING_FVF, D3DPOOL_DEFAULT, &g_lpFontVB, NULL), __FILE__, __LINE__))
             {
                 return;
             }
         }
-        if (RenderSystem::LogError(g_lpFontVB->Lock(0, 0, (void**)&pVertices, D3DLOCK_DISCARD), __FILE__, __LINE__))
+        if (RenderSystem::LogError(hResult = g_lpFontVB->Lock(0, 0, (void**)&pVertices, D3DLOCK_DISCARD), __FILE__, __LINE__))
         {
             return;
         }
@@ -1773,14 +1773,10 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             float fRightU = (float)(pInfo->m_nX + pInfo->m_nABCWidthB) / (float)pFontCache->m_nWidth;
             float fTopV = (float)pInfo->m_nY / (float)pFontCache->m_nHeight;
             float fBottomV = (float)(pInfo->m_nY + pFontCache->m_nCellHeight) / (float)pFontCache->m_nHeight;
-            float fTop;
+            float fTop = fCursorY;
             if (pMetaFont->IsEaChar(*pChar) == TRUE)
             {
                 fTop = pMetaFont->m_nFlags * g_ScrYScale * fScale * fScaleY + fCursorY;
-            }
-            else
-            {
-                fTop = fCursorY;
             }
             float fBottom = fTop + pFontCache->m_nCellHeight * g_ScrYScale * fScale * fScaleY;
 
@@ -1789,8 +1785,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             pVertices->m_fU = fLeftU;
             pVertices->m_fV = fTopV;
             pVertices++;
-            pVertices->m_nColor = nColor;
             pVertices->m_vPosition = D3DXVECTOR4(fRight, fTop, 0.0f, 1.0f);
+            pVertices->m_nColor = nColor;
             pVertices->m_fU = fRightU;
             pVertices->m_fV = fTopV;
             pVertices++;
@@ -1913,7 +1909,11 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
     //
     //
     //
-        if (RenderSystem::LogError(pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices >> 1), __FILE__, __LINE__))
+    //
+    //
+    //
+    //
+        if (RenderSystem::LogError(hResult = pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices >> 1), __FILE__, __LINE__))
         {
             DebugBreak();
         }
