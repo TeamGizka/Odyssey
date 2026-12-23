@@ -1313,7 +1313,7 @@ float Roll(Quaternion quaternion)
         Quaternion(zaxis, Yaw(quaternion) * -DEG_TO_RAD) * quaternion;
     quaternion =
         Quaternion(xaxis, Pitch(quaternion) * -DEG_TO_RAD) * quaternion;
-    return (float)atan2(-quaternion.xdir().m_fZ, quaternion.xdir().GetX()) *
+    return (float)atan2(-quaternion.xdir().m_fZ, quaternion.xdir().m_fX) *
            RAD_TO_DEG;
 }
 // PC 0x005C5380
