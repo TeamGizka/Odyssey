@@ -1966,8 +1966,8 @@ void LightningEmitter::UpdateControlPoints()
         return;
 
     int i;
-    Vector vTargetForward;
-    Vector vForward;
+    Vector vTargetForward(0.0f, 0.0f, 0.0f);
+    Vector vForward(0.0f, 0.0f, 0.0f);
     vTargetForward = m_pTarget->GetOrientation().zdir();
     vForward = m_qOrientation.zdir();
     float fDistance = magnitude(m_pTarget->GetPosition() - m_vOrigin);
@@ -2015,14 +2015,14 @@ void LightningEmitter::UpdateControlPoints()
             if (m_fControlPointRadius != 0.0f)
             {
                 float fOffset = 2.0f * (((float)rand() / 32767.0f - 0.5f) * m_fControlPointRadius);
-                float fYaw = 360.0f * ((float)rand() / 32768.0f);
-                float fPitch = 180.0f * ((float)rand() / 32768.0f);
-                m_lstControlPoints.m_pList[i] += YawPitchRoll(fYaw, fPitch, 0.0f).zdir() * fOffset;
+                float fYaw = (float)rand() / 32768.0f;
+                m_lstControlPoints.m_pList[i] += YawPitchRoll(360.0f * fYaw, 180.0f * ((float)rand() / 32768.0f), 0.0f).zdir() * fOffset;
             }
             if (m_fTangentSpread != 0.0f)
             {
-                Quaternion qSwing(Orth(m_lstTangents.m_pList[i]), m_fTangentSpread * 0.017453292f * ((float)rand() / 32768.0f));
-                Quaternion qSpin(m_lstTangents.m_pList[i], m_fTangentSpread * 0.017453292f * ((float)rand() / 32768.0f));
+                Vector vAxis = Orth(m_lstTangents.m_pList[i]);
+                Quaternion qSwing(vAxis, m_fTangentSpread * 0.017453292f * ((float)rand() / 32768.0f));
+                Quaternion qSpin(m_lstTangents[i], m_fTangentSpread * 0.017453292f * ((float)rand() / 32768.0f));
                 m_lstTangents.m_pList[i] = qSpin * qSwing * m_lstTangents.m_pList[i];
             }
         }
