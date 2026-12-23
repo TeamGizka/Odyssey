@@ -121,7 +121,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         unsigned int nButton = 0;
         for (int nOption = 0; nButton < nButtons; nOption++)
         {
-            if (aButtonStrRefOptions[nOption] == 0x67D4 && !g_pAppBase->m_pGuiManager->IsGameSceneSaved() &&
+            if (aButtonStrRefOptions[nOption] == 0x67D4 && !g_pAppBase->GetGuiManager()->IsGameSceneSaved() &&
                 g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
             {
                 continue;
@@ -134,7 +134,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
 
             CGuiButton* pButton = new CGuiButton();
             pButton->Initialize(cExtent, (CGuiButton*)pProto);
-            pButton->m_cText.SetStrRef(aButtonStrRefOptions[nOption]);
+            pButton->m_cText.m_cParams.SetStrRef(aButtonStrRefOptions[nOption]);
             cExtent.m_nHeight = 25;
             pButton->SetExtent(cExtent);
             if (Kiosk)
