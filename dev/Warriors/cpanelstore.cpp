@@ -678,8 +678,7 @@ void CPanelStore::OnInvItemSelect(CGuiControl* pControl, long nParam)
                     nCount++;
                 }
             }
-            CExoString sCount(nCount);
-            m_lblItemAvail.m_cText.m_cParams.SetText(sCount);
+            m_lblItemAvail.m_cText.m_cParams.SetText(nCount);
         }
 
         int nStoreIndex = 0;
@@ -943,6 +942,7 @@ void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
+//
 //
 //
 //
