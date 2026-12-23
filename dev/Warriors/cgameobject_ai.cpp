@@ -2980,24 +2980,27 @@ BOOL CGameObject_AI::AIUpdate()
 // PC 0x004DA2B0
 void CGameObject_AI::UpdateFloatingTextDuration()
 {
-    if (GetFloatingTextCalendarDay() == (unsigned long)-1 && m_nFloatingTextTimeOfDay == (unsigned long)-1 && !m_cVoiceCue.m_bPlaying)
+    if (m_nFloatingTextCalendarDay == (unsigned long)-1 && m_nFloatingTextTimeOfDay == (unsigned long)-1 && !m_cVoiceCue.m_bPlaying)
     {
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
+            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+        }
     }
     else
     {
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
         g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, GetFloatingTextCalendarDay(), m_nFloatingTextTimeOfDay) < 0)
+        if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nFloatingTextCalendarDay, m_nFloatingTextTimeOfDay) >= 0)
         {
-            return;
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
+                ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+            {
+                g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+            }
         }
-    }
-
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
-        ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
     }
 }
 // PC 0x004D9C50
@@ -3175,9 +3178,6 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
-//
-//
-//
 //
 //
 //
