@@ -1462,7 +1462,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     // The object closest to the facing is where the count starts
     float fBest = 10000000.0f;
     int nBest = 0;
-    for (i = 0; i < nTotal; i++)
+    for (i = 0; i != nTotal; i++)
     {
         float fScore = fabsf(aAngles[i].m_fAngle);
         if (aAngles[i].m_fDistance >= SELECTABLE_NEAR_RANGE)
