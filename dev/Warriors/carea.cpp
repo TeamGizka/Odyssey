@@ -3863,7 +3863,11 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
             CExoString sTag("j00h_");
             sTag = sTag + sHenchman;
             CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->GetHenchmanIndex(sTag));
-            if (pFollower != NULL && nState == 2 && pFollower->m_bSelectedHenchman != 2)
+            if (pFollower == NULL)
+            {
+                continue;
+            }
+            if (nState == 2 && pFollower->m_bSelectedHenchman != 2)
             {
                 pFollower->Activate();
                 return TRUE;
