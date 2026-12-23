@@ -422,8 +422,8 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
 // PC 0x0045F7B0
 int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
 {
-    float fRangeSquared = fRange * fRange;
     int nCount = 0;
+    float fRangeSquared = (fRange * fRange);
 
     if (!ppList)
     {
