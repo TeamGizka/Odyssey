@@ -181,7 +181,7 @@ void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, in
         pPerformer = pMove->m_pPerformer;
         if (pPerformer)
         {
-            pPerformer->SetMainCombatTarget(CObjectId::INVALID_OID, TRUE);
+            pPerformer->SetMainCombatTarget(CObjectId::INVALID_ID, TRUE);
         }
         for (int i = nIndex + 1; i < m_lMoves.num; i++)
         {

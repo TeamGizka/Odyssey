@@ -3280,7 +3280,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
         GetParent()->SoundSource_PlaySoundSet(SOUNDSET_HELLO);
     }
     g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
-    if (m_oidOwnerForCamera != CObjectId::INVALID_ID)
+    if (m_oidOwnerForCamera != CObjectId::INVALID_OID.m_nId)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanLocationOnConversation(m_oidOwnerForCamera);
     }
