@@ -793,10 +793,14 @@ int CTargetingSystem::VerifyTarget()
         }
         if (!m_bCombatCookie && !m_nReserved12 && m_nTargetType == TARGET_TYPE_MAIN)
         {
-            if (!pTarget || (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
-                             !(pTarget->AsCPlayerCreature() && pTarget->m_cTargetingSystem.m_nTargetChangeDelay > 0) &&
-                             !(pTarget->AsCPlayerCreature() && !pTarget->AsCPlayerCreature()->m_bTargetLock) &&
-                             !(pTarget->AsCPlayerCreature() && pTarget->GetMainCombatTarget() == CObjectId::INVALID_OID)))
+            if (!pTarget)
+            {
+                goto SelectTarget;
+            }
+            if (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
+                !(pTarget->AsCPlayerCreature() && pTarget->m_cTargetingSystem.m_nTargetChangeDelay > 0) &&
+                !(pTarget->AsCPlayerCreature() && !pTarget->AsCPlayerCreature()->m_bTargetLock) &&
+                !(pTarget->AsCPlayerCreature() && pTarget->GetMainCombatTarget() == CObjectId::INVALID_OID))
             {
                 goto SelectTarget;
             }
@@ -820,7 +824,7 @@ int CTargetingSystem::VerifyTarget()
                     if (pTarget->AsCPlayerCreature())
                     {
                         CCreature* pHenchman = g_pAppBase->GetCampaign()->GetCreature(oidHenchman);
-                        if (pHenchman && m_pCreature->m_oidLastTarget == oidHenchman && pHenchman->GetBackgroundCombatTarget() == m_pCreature->m_oidSelf &&
+                        if (pHenchman && m_pCreature->m_oidLastTarget.GetId() == oidHenchman.GetId() && pHenchman->GetBackgroundCombatTarget() == m_pCreature->m_oidSelf &&
                             m_pCreature->m_pCombatAI->ThrowCoin(TARGET_HENCHMAN_CHANCE))
                         {
                             m_pCreature->SetMainCombatTarget(oidHenchman, FALSE);
