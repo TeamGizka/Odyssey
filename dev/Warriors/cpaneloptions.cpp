@@ -1947,11 +1947,11 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
     m_lblArrowRight.SetHilightFlags(FALSE, TRUE, FALSE);
     m_lblArrowRight.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnRight);
-    m_sldBright.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnScrollVal);
-    m_sldBright.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnLeft);
-    m_sldBright.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnRight);
-    m_sldBright.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnDown);
-    m_sldBright.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnDown);
+    AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnScrollVal);
+    m_lbLabels.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnLeft);
+    m_lbLabels.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnRight);
+    m_lbLabels.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnDown);
+    m_lbLabels.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnDown);
 
     CExoString sScreen("lScreen");
     m_lScreens.SetSize(NUM_VIDEO_SCREENS);
@@ -1972,31 +1972,34 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     lLabels.SetSize(NUM_VIDEO_OPTIONS);
     lToggles.SetSize(NUM_VIDEO_OPTIONS - 1);
 
-    CGuiLabelHilight* pLabel = new CGuiLabelHilight();
-    pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
-    pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[0]);
-    cLabelExtent.m_nHeight = 25;
-    pLabel->SetExtent(cLabelExtent);
-    pLabel->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnSelectButton);
-    pLabel->AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnSelectButton);
-    pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnControlSelect);
-    m_btnAccept.SetMoveToControl(0, pLabel);
-    m_btnAccept.SetMoveToControl(2, pLabel);
-    m_btnCancel.SetMoveToControl(0, pLabel);
-    m_btnCancel.SetMoveToControl(2, pLabel);
-    m_btnDefault.SetMoveToControl(0, pLabel);
-    m_btnDefault.SetMoveToControl(2, pLabel);
-    pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
-    lLabels[0] = pLabel;
-    if ((unsigned int)lToggles.num > 0)
+    for (unsigned int nIndex = 0; nIndex < NUM_VIDEO_OPTIONS; nIndex++)
     {
-        CGuiButtonToggle* pToggle = new CGuiButtonToggle();
-        pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
-        pToggle->m_bIsSelected = FALSE;
-        pToggle->m_cText.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
-        cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
-        pToggle->SetExtent(cToggleExtent);
-        lToggles[0] = pToggle;
+        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
+        pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
+        cLabelExtent.m_nHeight = 25;
+        pLabel->SetExtent(cLabelExtent);
+        pLabel->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnSelectButton);
+        pLabel->AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnSelectButton);
+        pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnControlSelect);
+        m_btnAccept.SetMoveToControl(0, pLabel);
+        m_btnAccept.SetMoveToControl(2, pLabel);
+        m_btnCancel.SetMoveToControl(0, pLabel);
+        m_btnCancel.SetMoveToControl(2, pLabel);
+        m_btnDefault.SetMoveToControl(0, pLabel);
+        m_btnDefault.SetMoveToControl(2, pLabel);
+        pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+        lLabels[nIndex] = pLabel;
+        if (nIndex < (unsigned int)lToggles.num)
+        {
+            CGuiButtonToggle* pToggle = new CGuiButtonToggle();
+            pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
+            pToggle->m_bIsSelected = FALSE;
+            pToggle->m_cText.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+            cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
+            pToggle->SetExtent(cToggleExtent);
+            lToggles[nIndex] = pToggle;
+        }
     }
     m_lbLabels.AddControls(lLabels, TRUE, FALSE, FALSE, TRUE);
     m_lbToggle.AddControls(lToggles, TRUE, FALSE, FALSE, TRUE);
@@ -2033,9 +2036,6 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     InitScreensSetup();
 }
 
-//
-//
-//
 //
 //
 // PC 0x00573780
