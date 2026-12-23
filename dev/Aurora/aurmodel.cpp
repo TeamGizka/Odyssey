@@ -670,7 +670,7 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
     do
     {
         _mm_prefetch((char*)&pPart->m_pParent->m_vPosition, _MM_HINT_T0);
-        if ((pPart->m_pNode->m_nNodeType & MdlNode::MDLNODE_GOB_ID) != MdlNode::MDLNODE_GOB_ID)
+        if (!pPart->m_pNode->AsMdlNodeGob())
         {
             fW = pPart->m_qOrientation.m_fW;
             fX = pPart->m_qOrientation.m_fX;
