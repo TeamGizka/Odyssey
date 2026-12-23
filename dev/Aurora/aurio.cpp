@@ -1201,8 +1201,8 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
                 }
                 D3DRender::RequestPool(0, g_modelVertexDataSize[i][j], anPoolUsage[j], 0,
                                        &pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j]);
-                g_modelVertexDataPtr[i][j] = (unsigned char*)D3DRender::LockPool(
-                    pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j], 0, 0, 0);
+                unsigned long nPool = pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j];
+                g_modelVertexDataPtr[i][j] = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, 0);
             }
         }
     }
@@ -1216,8 +1216,9 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
         {
             if (g_modelVertexDataSize[i][j] > 0)
             {
-                D3DRender::UnlockPool(pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j]);
-                pModel->AddToFreeTokenList(pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j]);
+                int nIndex = i * MODEL_STREAM_USAGES + j;
+                D3DRender::UnlockPool(pModel->m_pnVertexPools[nIndex]);
+                pModel->AddToFreeTokenList(pModel->m_pnVertexPools[nIndex]);
             }
         }
     }
