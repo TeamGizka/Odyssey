@@ -99,9 +99,9 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
     int nBest = -1;
     float fBestDelta = 0.0f;
     float fBestAngle = 0.0f;
-    float fBestDistance = 0.0f;
     Vector vBest(0.0f, 0.0f, 0.0f);
     int bBestBehind = FALSE;
+    float fBestDistance = 0.0f;
     for (int i = 0; i < nNumTargets; i++)
     {
         if (i == nCurrent)
