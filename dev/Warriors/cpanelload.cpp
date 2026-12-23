@@ -823,10 +823,11 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             pRebootInfo->SetSaveName(m_sSaveName);
             pRebootInfo->m_nBuildType = E3;
             pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
-            pRebootInfo->m_bJadeMaster = m_bJadeMaster;
+            bool bJadeMaster = m_bJadeMaster;
+            pRebootInfo->m_bJadeMaster = bJadeMaster;
             pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-            pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-            pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+            pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
+            pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
             ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
