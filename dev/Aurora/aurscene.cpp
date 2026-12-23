@@ -3589,12 +3589,12 @@ void Scene::RenderOceanPlane()
     if (fUpper > 0.0f)
         nLast = m_nOceanGridWidth;
     else
-        nLast = m_nOceanGridWidth - (int)((float)m_nOceanGridWidth * fUpper * -0.63661975f + 0.5f);
+        nLast = m_nOceanGridWidth - (int)(((float)m_nOceanGridWidth * fUpper * -0.63661975f) + 0.5f);
     int nFirst;
     if (fLower < -1.5707964f)
         nFirst = 0;
     else
-        nFirst = m_nOceanGridWidth - (int)((float)m_nOceanGridWidth * fLower * -0.63661975f + 0.5f);
+        nFirst = m_nOceanGridWidth - (int)(((float)m_nOceanGridWidth * fLower * -0.63661975f) + 0.5f);
     int nRowVertices = 2 * m_nOceanGridHeight + 3;
     int nCount = nRowVertices * (nLast - nFirst);
     int nStart = nFirst * nRowVertices;
