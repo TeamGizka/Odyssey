@@ -60,8 +60,10 @@ public:
     float m_fReserved60;                    // +60, not named yet
     float m_fCombatSlowSpeed;               // +64
     float m_fWalkSpeed;                     // +68
+    float GetWalkSpeed() { return m_fWalkSpeed; }
     float m_fInjuredSpeed;                  // +72
     float m_fCombatRunSpeed;                // +76
+    float GetCombatRunSpeed() { return m_fCombatRunSpeed; }
     int m_nSpinRate;                        // +80, degrees a second
     int m_nSkeletonType;                    // +84, SKELETON_TYPE_
     unsigned long m_nAnimModFlags;          // +88

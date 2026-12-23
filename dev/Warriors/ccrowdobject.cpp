@@ -643,13 +643,13 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     Vector vAcceleration = GetSteer() / MASS;
     m_vVelocity += vAcceleration;
 
-    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->m_fWalkSpeed * g_pAppBase->GetElapsed() && !m_bNearPlayer)
+    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed() && !m_bNearPlayer)
     {
-        m_vVelocity = normalize(GetVelocity()) * m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fElapsed;
+        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetWalkSpeed() * g_pAppBase->m_fElapsed;
     }
     else if (m_pAppearance && m_bNearPlayer)
     {
-        m_vVelocity = m_pAppearance->m_fCombatRunSpeed * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
+        m_vVelocity = m_pAppearance->GetCombatRunSpeed() * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
     }
 
     CWalkHitInfo cHitInfo;
@@ -662,7 +662,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
         if (nCell != (unsigned long)-1)
         {
             CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
-            unsigned char nCost = pArea->m_cGrid.m_pCosts[nCell];
+            int nCost = pArea->m_cGrid.m_pCosts[nCell];
             if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
             {
                 bBlocked = FALSE;
