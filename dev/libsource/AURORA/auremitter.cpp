@@ -2096,10 +2096,10 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
 }
 
 #ifdef _XBOX
-bool MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }
+unsigned char MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }
 #else
 // Dead code: not in the PC executable
-bool MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
+unsigned char MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
 #endif
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
 inline void LightningEmitter::SetTargetDirection(Vector v) { m_vTargetDirection = v; }
@@ -4041,19 +4041,19 @@ unsigned char MdlNodeEmitter::IsRandomOrder()
     return bRandomOrder;
 }
 
-bool MdlNodeEmitter::IsInheriting()
+unsigned char MdlNodeEmitter::IsInheriting()
 {
     unsigned char bInheriting = m_EmitterFlags.m_bInheriting;
     return bInheriting;
 }
 
-bool MdlNodeEmitter::IsInheritingLocal()
+unsigned char MdlNodeEmitter::IsInheritingLocal()
 {
     unsigned char bInheritingLocal = m_EmitterFlags.m_bInheritingLocal;
     return bInheritingLocal;
 }
 
-bool MdlNodeEmitter::IsInheritingPart()
+unsigned char MdlNodeEmitter::IsInheritingPart()
 {
     unsigned char bInheritingPart = m_EmitterFlags.m_bInheritingPart;
     return bInheritingPart;
