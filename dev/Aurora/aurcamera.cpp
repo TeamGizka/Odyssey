@@ -546,7 +546,7 @@ int Camera::SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
     vNormal = normalize(cross(vOffset, vEnd - vStart));
     Plane planeHit;
     planeHit.m_vNormal = vNormal;
-    planeHit.m_fDistance = (0.0f - vNormal * vStart);
+    planeHit.m_fDistance = 0.0f - vNormal * vStart;
     *pHit = planelineintersection(planeHit.m_vNormal, planeHit.m_fDistance,
                                  m_vPosition,
                                  m_vPosition +
