@@ -3050,10 +3050,15 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
     if (nLayout < 0)
     {
         EXOASSERT(m_nNumActiveLayouts < GUI_SCENE_MAX_ACTIVE_LAYOUTS);
-        int nFree = 0;
-        while (!m_szActiveLayouts[nFree].IsEmpty())
+        int nFree;
+        for (int i = 0; ; )
         {
-            if (++nFree >= GUI_SCENE_MAX_ACTIVE_LAYOUTS)
+            if (m_szActiveLayouts[i].IsEmpty())
+            {
+                nFree = i;
+                break;
+            }
+            if (++i >= GUI_SCENE_MAX_ACTIVE_LAYOUTS)
             {
                 nFree = -1;
                 break;
@@ -3131,11 +3136,6 @@ void CGuiScene::Draw(float fElapsed)
     }
 }
 
-//
-//
-//
-//
-//
 // PC 0x00527D20
 int CGuiScene::LoadLayout(CExoString& sLayout)
 {
