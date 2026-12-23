@@ -1461,58 +1461,59 @@ int CSWSObject::DoDamageResistance(CSWSCreature* pAttacker, int nDamage,
     return nDamage - nResistance > 0 ? nDamage - nResistance : 0;
 }
 
-#ifndef _XBOX
 int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004D13A0  Xbox 0x001C8CA0
 {
-    if (pCaster != NULL && pCaster->AsSWSCreature() != NULL &&
-        m_appliedEffects.num > 0)
+    if (pCaster == NULL || pCaster->AsSWSCreature() == NULL ||
+        m_appliedEffects.num <= 0)
     {
-        int nSpellId = pCaster->m_nLastSpellId;
-        CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
-        if (pSpell != NULL)
-        {
-            BOOL bFromItem = pCaster->AsSWSCreature()->m_bLastItemCastSpell;
-            int nClass = CSWClass::CCLASS_INVALID;
-            if (bFromItem != TRUE)
-            {
-                unsigned char nMultiClass = pCaster->m_nLastSpellCastMultiClass;
-                CSWSCreatureStats* pStats = pCaster->AsSWSCreature()->m_pStats;
-                nClass = pStats->GetClass(nMultiClass);
-            }
-            if (bFromItem != TRUE && nClass != CSWClass::CCLASS_INVALID)
-                pSpell->GetSpellLevel(nClass);
-            if (pSpell->m_nUserType != CSWSpell::USER_TYPE_FORCE_POWER)
-                return SPELL_RESISTANCE_UNRESOLVED;
+        return SPELL_RESISTANCE_UNRESOLVED;
+    }
 
-            int nAbsorbIndex = -1;
-            CSWSCreature* pCreature = AsSWSCreature();
-            CSWSCreatureStats* pStats = pCreature->m_pStats;
-            int i = pStats->m_nSpellLevelAbsorptionPtr;
-            while (i < m_appliedEffects.num)
-            {
-                if (m_appliedEffects[i]->GetEffectType() >
-                    CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
-                    break;
-                i++;
-            }
-            if (nAbsorbIndex != -1 && pStats != NULL)
-                RemoveEffectById(m_appliedEffects[nAbsorbIndex]->m_nID);
-            pStats = AsSWSCreature()->m_pStats;
-            i = pStats->m_nSpellLevelAbsorptionPtr;
-            while (i < m_appliedEffects.num)
-            {
-                if (m_appliedEffects[i]->GetEffectType() >
-                    CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
-                    break;
-                i++;
-            }
-            if (AsSWSCreature() != NULL)
-                pCaster->AsSWSCreature();
+    int nSpellId = pCaster->m_nLastSpellId;
+    CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
+    if (pSpell != NULL)
+    {
+        BOOL bFromItem = pCaster->AsSWSCreature()->m_bLastItemCastSpell;
+        int nClass = CSWClass::CCLASS_INVALID;
+        if (bFromItem != TRUE)
+        {
+            unsigned char nMultiClass = pCaster->m_nLastSpellCastMultiClass;
+            CSWSCreatureStats* pStats = pCaster->AsSWSCreature()->m_pStats;
+            nClass = pStats->GetClass(nMultiClass);
         }
+        if (bFromItem != TRUE && nClass != CSWClass::CCLASS_INVALID)
+            pSpell->GetSpellLevel(nClass);
+        if (pSpell->m_nUserType != CSWSpell::USER_TYPE_FORCE_POWER)
+            return SPELL_RESISTANCE_UNRESOLVED;
+
+        int nAbsorbIndex = -1;
+        CSWSCreature* pCreature = AsSWSCreature();
+        CSWSCreatureStats* pStats = pCreature->m_pStats;
+        int i = pStats->m_nSpellLevelAbsorptionPtr;
+        while (i < m_appliedEffects.num)
+        {
+            if (m_appliedEffects[i]->GetEffectType() >
+                CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
+                break;
+            i++;
+        }
+        if (nAbsorbIndex != -1 && pStats != NULL)
+            RemoveEffectById(m_appliedEffects[nAbsorbIndex]->m_nID);
+        pStats = AsSWSCreature()->m_pStats;
+        i = pStats->m_nSpellLevelAbsorptionPtr;
+        while (i < m_appliedEffects.num)
+        {
+            if (m_appliedEffects[i]->GetEffectType() >
+                CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
+                break;
+            i++;
+        }
+        if (AsSWSCreature() != NULL)
+            pCaster->AsSWSCreature();
     }
     return SPELL_RESISTANCE_UNRESOLVED;
 }
-#endif
+
 void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x004D14F0  Xbox 0x001C8E00
                            BOOL bLoadingModule)
 {
@@ -1918,21 +1919,20 @@ unsigned char CSWSObject::LoadObjectState(CResGFF* pRes, CResStruct* pStruct)
     m_bCommandable = bCommandable;
     return bCommandable;
 }
-#ifndef _XBOX
+
 unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x004CC530  Xbox 0x001C3DC0
                                               CSWSObjectActionNode** ppNode)
 {
     *ppNode = NULL;
-    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     unsigned short nActionType = 0xffff;
 
-    if (pNode == NULL)
+    if (m_lQueuedActions.GetHeadPos() == NULL)
     {
         return 0xffff;
     }
 
-    CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
     BOOL bFound = FALSE;
 
     while (pAction != NULL)
@@ -1954,19 +1954,19 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
     }
     return nActionType;
 }
+
 // PC 0x004CC5C0  Xbox 0x001C3E60
 CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 {
-    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     int nGroup = 0;
 
-    if (pNode == NULL)
+    if (m_lQueuedActions.GetHeadPos() == NULL)
     {
         return NULL;
     }
 
-    CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
     unsigned short nGroupId = pAction->m_nGroupActionId;
 
     if (nIndex == 0)
@@ -1993,7 +1993,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
     }
     return pPos;
 }
-#endif
+
 CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x004CC630  Xbox 0x001C3EE0
 {
 #ifdef _XBOX
@@ -2042,15 +2042,15 @@ int CSWSObject::GetNumActionGroups()
     }
     return nGroups;
 }
-#ifndef _XBOX
+
 void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004CC6F0  Xbox 0x001C3FB0
 {
-    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
+    CExoLinkedListNode* pNode;
 
-    if (pNode != NULL)
+    if (m_lQueuedActions.GetHeadPos() != NULL)
     {
-        CExoLinkedListNode* pPos = pNode;
-        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
+        CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
 
         while (pPos != NULL)
         {
@@ -2072,6 +2072,8 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004CC6F0  Xbox 0x
         }
     }
 }
+
+#ifndef _XBOX
 // Dead code: not in the PC executable
 unsigned short CSWSObject::GetNewGroupID()
 {
@@ -4056,163 +4058,3 @@ BOOL NwsobjectRemoveFromDialog(CSWSObject* pObject, OBJECT_ID oidObject)
 {
     return pObject->RemoveObjectFromDialog(oidObject);
 }
-
-#ifdef _XBOX
-// PC 0x004CC530  Xbox 0x001C3DC0
-unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,
-                                              CSWSObjectActionNode** ppNode)
-{
-    *ppNode = NULL;
-    unsigned short nActionType = 0xffff;
-
-    if (m_lQueuedActions.GetHeadPos() == NULL)
-    {
-        return 0xffff;
-    }
-
-    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-    BOOL bFound = FALSE;
-
-    while (pAction != NULL)
-    {
-        if (pAction->m_nGroupActionId == nGroupId)
-        {
-            bFound = TRUE;
-            if (GetAcceptableAction(pAction->m_nActionId) == TRUE)
-            {
-                nActionType = pAction->m_nActionId;
-                *ppNode = pAction;
-            }
-        }
-        else if (bFound == TRUE)
-        {
-            break;
-        }
-        pAction = m_lQueuedActions.GetNext(pPos);
-    }
-    return nActionType;
-}
-// PC 0x004CC5C0  Xbox 0x001C3E60
-CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
-{
-    int nGroup = 0;
-
-    if (m_lQueuedActions.GetHeadPos() == NULL)
-    {
-        return NULL;
-    }
-
-    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-    unsigned short nGroupId = pAction->m_nGroupActionId;
-
-    if (nIndex == 0)
-    {
-        return pPos;
-    }
-
-    while (1)
-    {
-        if (pAction->m_nGroupActionId != nGroupId)
-        {
-            nGroupId = pAction->m_nGroupActionId;
-            nGroup++;
-        }
-        if (nGroup == nIndex)
-        {
-            break;
-        }
-        pAction = m_lQueuedActions.GetNext(pPos);
-        if (pAction == NULL)
-        {
-            return NULL;
-        }
-    }
-    return pPos;
-}
-// PC 0x004CC6F0  Xbox 0x001C3FB0
-void CSWSObject::RemoveGroup(unsigned short nGroupId)
-{
-    CExoLinkedListNode* pNode;
-
-    if (m_lQueuedActions.GetHeadPos() != NULL)
-    {
-        CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
-        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-
-        while (pPos != NULL)
-        {
-            pNode = pPos;
-            if (pAction->m_nGroupActionId == nGroupId)
-            {
-                CSWSObjectActionNode* pRemove = pAction;
-                pAction = m_lQueuedActions.GetNext(pPos);
-                m_lQueuedActions.Remove(pNode);
-                if (pRemove != NULL)
-                {
-                    delete pRemove;
-                }
-            }
-            else
-            {
-                pAction = m_lQueuedActions.GetNext(pPos);
-            }
-        }
-    }
-}
-// PC 0x004D13A0  Xbox 0x001C8CA0
-int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)
-{
-    if (pCaster == NULL || pCaster->AsSWSCreature() == NULL ||
-        m_appliedEffects.num <= 0)
-    {
-        return SPELL_RESISTANCE_UNRESOLVED;
-    }
-    {
-        int nSpellId = pCaster->m_nLastSpellId;
-        CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
-        if (pSpell != NULL)
-        {
-            BOOL bFromItem = pCaster->AsSWSCreature()->m_bLastItemCastSpell;
-            int nClass = CSWClass::CCLASS_INVALID;
-            if (bFromItem != TRUE)
-            {
-                unsigned char nMultiClass = pCaster->m_nLastSpellCastMultiClass;
-                CSWSCreatureStats* pStats = pCaster->AsSWSCreature()->m_pStats;
-                nClass = pStats->GetClass(nMultiClass);
-            }
-            if (bFromItem != TRUE && nClass != CSWClass::CCLASS_INVALID)
-                pSpell->GetSpellLevel(nClass);
-            if (pSpell->m_nUserType != CSWSpell::USER_TYPE_FORCE_POWER)
-                return SPELL_RESISTANCE_UNRESOLVED;
-
-            int nAbsorbIndex = -1;
-            CSWSCreature* pCreature = AsSWSCreature();
-            CSWSCreatureStats* pStats = pCreature->m_pStats;
-            int i = pStats->m_nSpellLevelAbsorptionPtr;
-            while (i < m_appliedEffects.num)
-            {
-                if (m_appliedEffects[i]->GetEffectType() >
-                    CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
-                    break;
-                i++;
-            }
-            if (nAbsorbIndex != -1 && pStats != NULL)
-                RemoveEffectById(m_appliedEffects[nAbsorbIndex]->m_nID);
-            pStats = AsSWSCreature()->m_pStats;
-            i = pStats->m_nSpellLevelAbsorptionPtr;
-            while (i < m_appliedEffects.num)
-            {
-                if (m_appliedEffects[i]->GetEffectType() >
-                    CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
-                    break;
-                i++;
-            }
-            if (AsSWSCreature() != NULL)
-                pCaster->AsSWSCreature();
-        }
-    }
-    return SPELL_RESISTANCE_UNRESOLVED;
-}
-#endif

@@ -1428,6 +1428,8 @@ void CClientExoAppInternal::StopServices()  // PC 0x00604130  Xbox 0x00034000
     m_nCharacterFileSize = 0;
     m_bCharacterFileSubDir = FALSE;
 }
+#endif
+
 CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId)  // PC 0x005F5C70  Xbox 0x00024820
 {
     CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
@@ -1447,7 +1449,6 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId) 
     return NULL;
 }
 
-#endif
 // Dead code: not in the PC executable
 CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerName(const CExoString& sPlayerName)
 {
@@ -7948,7 +7949,6 @@ BOOL CClientExoAppInternal::ShowTutorialWindow(unsigned char nTutorial,
     return TRUE;
 }
 
-#ifndef _XBOX
 void CClientExoAppInternal::AddDownloadedResources()  // PC 0x005F4180  Xbox 0x00022330
 {
     EXOXBOXASSERT(g_pExoResMan);
@@ -7960,33 +7960,28 @@ void CClientExoAppInternal::AddDownloadedResources()  // PC 0x005F4180  Xbox 0x0
         sAlias.Format("LIVE%d", nPackage);
         if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
         {
-            CResRef cTalkTable(sResourceName);
-            if (g_pExoResMan->Exists(cTalkTable, RESTYPE_TLK))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_TLK))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pTlkTable->AddFile(sAlias, nPackage);
             }
-            CResRef cKeyTable(sResourceName);
-            if (g_pExoResMan->Exists(cKeyTable, 9999))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_KEY))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pExoResMan->AddFixedKeyTableFile(sAlias);
             }
-            CResRef cResourceImage(sResourceName);
-            if (g_pExoResMan->Exists(cResourceImage, RESTYPE_RIM))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM))
             {
                 sAlias.Format("LIVE%d:RIMSXBOX\\live%d", nPackage, nPackage);
                 g_pExoResMan->AddResourceImageFile(sAlias);
             }
-            CResRef cModule(sResourceName);
-            if (g_pExoResMan->Exists(cModule, RESTYPE_MOD))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_MOD))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pExoResMan->AddEncapsulatedResourceFile(sAlias, 2);
             }
             CExoString sDXResourceName = sResourceName + "DX";
-            CResRef cDXResourceImage(sResourceName);
-            if (g_pExoResMan->Exists(cDXResourceImage, RESTYPE_RIM))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM))
             {
                 sAlias.Format("LIVE%d:RIMSXBOX\\live%ddx", nPackage, nPackage);
                 g_pExoResMan->AddResourceImageFile(sAlias);
@@ -7996,6 +7991,8 @@ void CClientExoAppInternal::AddDownloadedResources()  // PC 0x005F4180  Xbox 0x0
         }
     }
 }
+
+#ifndef _XBOX
 // Dead code: not in the PC executable
 BOOL CClientExoAppInternal::AttachPatchFiles(BOOL bAttach)
 {
@@ -10410,49 +10407,6 @@ void CClientExoAppInternal::InitializeSoundOptions()  // PC 0x005F1F70  Xbox 0x0
     if (cIni.ReadIniEntry(s2D3DBias, "d:\\swkotor.ini", "Sound Options", "2D3D Bias"))
         g_pExoSound->Set2D3DBias(s2D3DBias.AsFLOAT());
 }
-// PC 0x005F4180  Xbox 0x00022330
-void CClientExoAppInternal::AddDownloadedResources()
-{
-    EXOXBOXASSERT(g_pExoResMan);
-    CExoString sResourceName;
-    CExoString sAlias;
-    for (int nPackage = 1; nPackage < CTlkTable::NUM_CONTENT_PKGS; nPackage++)
-    {
-        sResourceName.Format("live%d", nPackage);
-        sAlias.Format("LIVE%d", nPackage);
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
-        {
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_TLK))
-            {
-                sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
-                g_pTlkTable->AddFile(sAlias, nPackage);
-            }
-            if (g_pExoResMan->Exists(sResourceName, 9999))
-            {
-                sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
-                g_pExoResMan->AddFixedKeyTableFile(sAlias);
-            }
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM))
-            {
-                sAlias.Format("LIVE%d:RIMSXBOX\\live%d", nPackage, nPackage);
-                g_pExoResMan->AddResourceImageFile(sAlias);
-            }
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_MOD))
-            {
-                sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
-                g_pExoResMan->AddEncapsulatedResourceFile(sAlias, 2);
-            }
-            CExoString sDXResourceName = sResourceName + "DX";
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM))
-            {
-                sAlias.Format("LIVE%d:RIMSXBOX\\live%ddx", nPackage, nPackage);
-                g_pExoResMan->AddResourceImageFile(sAlias);
-            }
-            sAlias.Format("LIVE%d:OVERRIDE\\textures", nPackage);
-            g_pExoResMan->AddEncapsulatedResourceFile(sAlias, 1);
-        }
-    }
-}
 
 #include "LaunchData.h"
 void AurPersistDisplay();
@@ -11342,24 +11296,6 @@ void CClientExoAppInternal::StopServices()
     }
     m_nCharacterFileSize = 0;
     m_bCharacterFileSubDir = FALSE;
-}
-CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId)  // PC 0x005F5C70  Xbox 0x00024820
-{
-    CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
-    void* pData = m_lstPlayerList.GetHead();
-    CSWCPlayer* pPlayer = (CSWCPlayer*)pData;
-
-    while (pPlayer != NULL)
-    {
-        if (pPlayer->m_nPlayerId == nPlayerId)
-        {
-            return pPlayer;
-        }
-
-        pPlayer = m_lstPlayerList.GetNext(pNode);
-    }
-
-    return NULL;
 }
 #endif
 #ifdef _XBOX

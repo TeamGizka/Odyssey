@@ -155,9 +155,8 @@ void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
     m_fHighlightColorBlue = vColor.m_fZ;
     m_fHighlightAlpha = fAlpha;
 }
-#ifdef _XBOX
-// Xbox 0x002C7770
-void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
+
+void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,  // PC 0x0049D9B0  Xbox 0x002C7770
                                       const Vector& vColor,
                                       float fAlpha, bool bColor,
                                       float fBlend, bool bAdditive)
@@ -167,22 +166,7 @@ void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
     pTrigger->m_fHighlightBlend = fBlend;
     pTrigger->m_bAdditiveBlend = bAdditive;
 }
-#else
-PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,  // PC 0x0049D9B0
-                                              const Vector& vColor,
-                                              float fAlpha, bool bColor,
-                                              float fBlend, bool bAdditive)
-{
-    pTrigger->m_fHighlightColorRed = vColor.m_fX;
-    pTrigger->m_fHighlightColorGreen = vColor.m_fY;
-    pTrigger->m_fHighlightColorBlue = vColor.m_fZ;
-    pTrigger->m_fHighlightAlpha = fAlpha;
-    pTrigger->m_bHighlightColor = bColor;
-    pTrigger->m_fHighlightBlend = fBlend;
-    pTrigger->m_bAdditiveBlend = bAdditive;
-    return pTrigger;
-}
-#endif
+
 // PC 0x0049DA00  Xbox 0x002C77B0
 void PartTrigger::DrawVolume()
 {

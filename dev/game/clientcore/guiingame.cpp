@@ -2619,12 +2619,12 @@ void CGuiInGame::SetTutorialWindowHasBeenShown(unsigned char nReason, BOOL bShow
         m_aTutorialWindowsShown[nByte] &= ~(1 << nBit);
     }
 }
-#ifndef _XBOX
-int CGuiInGame::ChangeCharacter()  // PC 0x0062B0F0
+
+void CGuiInGame::ChangeCharacter()  // PC 0x0062B0F0  Xbox 0x00055A20
 {
-    return m_pMainInterface->StartRotation();
+    m_pMainInterface->StartRotation();
 }
-#endif
+
 void CGuiInGame::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x0062B100
 {
 #ifndef _XBOX
@@ -2736,8 +2736,7 @@ void CGuiInGame::UpdateCreatedInGameGUI(int nOldScreen, int nNewScreen)
     }
 }
 
-#ifdef _XBOX
-void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // Xbox 0x00055CA0
+void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // PC 0x0062B410  Xbox 0x00055CA0
 {
     if (bUnpauseable == TRUE)
     {
@@ -2748,22 +2747,8 @@ void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // Xbox 0x00055CA
         m_nGlobalUnpauseableState--;
     }
     EXOXBOXASSERT(m_nGlobalUnpauseableState != -1);
+}
 
-}
-#else
-int CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // PC 0x0062B410
-{
-    if (bUnpauseable == TRUE)
-    {
-        return ++m_nGlobalUnpauseableState;
-    }
-    if (m_nGlobalUnpauseableState > 0)
-    {
-        return --m_nGlobalUnpauseableState;
-    }
-    return m_nGlobalUnpauseableState;
-}
-#endif
 // PC 0x0062B440  Xbox 0x00055CE0
 void CGuiInGame::SetDialogSound(OBJECT_ID nSoundId, const CResRef& cSound)
 {
@@ -7267,14 +7252,6 @@ void CGuiInGame::ClearDialogReplyText()
         AurPostString(sBlank.CStr(), 5, i + 16, 5.0f);
     }
     m_nDialogReplyRow = 16;
-}
-#endif
-
-#ifdef _XBOX
-// Xbox 0x00055A20
-void CGuiInGame::ChangeCharacter()
-{
-    m_pMainInterface->StartRotation();
 }
 #endif
 

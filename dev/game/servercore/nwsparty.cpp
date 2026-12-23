@@ -761,30 +761,27 @@ BOOL CSWSFaction::GetSingletonParty()
     }
     return TRUE;
 }
-#ifndef _XBOX
+
 OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)  // PC 0x005BF6E0  Xbox 0x00228760
 {
-    int i;
     CServerExoApp* pExoApp;
-    CSWSCreature* pCreature;
 
-    if (m_lstMembers.num < 1 || nMember >= m_lstMembers.num)
+    if (m_lstMembers.num >= 1 && nMember < m_lstMembers.num)
     {
-        return OBJECT_INVALID;
-    }
-    for (i = nMember; i < m_lstMembers.num; i++)
-    {
-        pExoApp = g_pAppManager->m_pServerExoApp;
-        pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-        if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
+        for (int i = nMember; i < m_lstMembers.num; i++)
         {
-            m_nLastFactionMember = i + 1;
-            return m_lstMembers[i];
+            pExoApp = g_pAppManager->m_pServerExoApp;
+            CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
+            if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
+            {
+                m_nLastFactionMember = i + 1;
+                return m_lstMembers[i];
+            }
         }
     }
     return OBJECT_INVALID;
 }
-#endif
+
 void CSWSFaction::AddMember(OBJECT_ID oidCreature, BOOL bSilent)  // PC 0x005BFA70  Xbox 0x00228B00
 {
     CSWSMessage* pMessage;
@@ -860,26 +857,3 @@ BOOL CSWSFaction::AttemptRemove(OBJECT_ID oidCreature,
     RemoveMember(oidCreature);
     return TRUE;
 }
-
-#ifdef _XBOX
-// PC 0x005BF6E0  Xbox 0x00228760
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)
-{
-    CServerExoApp* pExoApp;
-
-    if (m_lstMembers.num >= 1 && nMember < m_lstMembers.num)
-    {
-        for (int i = nMember; i < m_lstMembers.num; i++)
-        {
-            pExoApp = g_pAppManager->m_pServerExoApp;
-            CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-            if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
-            {
-                m_nLastFactionMember = i + 1;
-                return m_lstMembers[i];
-            }
-        }
-    }
-    return OBJECT_INVALID;
-}
-#endif

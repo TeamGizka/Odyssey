@@ -439,26 +439,43 @@ BOOL CServerExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
 {
     return m_pcExoAppInternal->CreatureAcquireItem(oidObject, cResRef);
 }
-#ifndef _XBOX
-BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,  // PC 0x004AEB50
+
+// PC 0x004AEB50  Xbox 0x0015E9C0
+#ifdef _XBOX
+BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
+#else
+BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,
                                      const Vector& vPosition)
+#endif
 {
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
-// PC 0x004AEB60
+
+// PC 0x004AEB60  Xbox 0x0015E9F0
+#ifdef _XBOX
+BOOL CServerExoApp::ComputeSafeLocation(Vector vPosition, float fRadius,
+                                        OBJECT_ID oidObject, BOOL bCheckLine,
+                                        Vector* pvSafe)
+#else
 BOOL CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                                         OBJECT_ID oidObject, BOOL bCheckLine,
                                         Vector* pvSafe)
+#endif
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
                                                    oidObject, bCheckLine, pvSafe);
 }
-// PC 0x004AEB70
+
+// PC 0x004AEB70  Xbox 0x0015EA30
+#ifdef _XBOX
+Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)
+#else
 Vector CServerExoApp::GetNormalOfPoint(const Vector& vPosition)
+#endif
 {
     return m_pcExoAppInternal->GetNormalOfPoint(vPosition);
 }
-#endif
+
 void CServerExoApp::ClearLastModuleFound()  // PC 0x004AEB90  Xbox 0x0015EA60
 {
     m_pcExoAppInternal->ClearLastModuleFound();
@@ -932,24 +949,7 @@ CExoString CServerExoApp::GetLastConversation()
 {
     return m_pcExoAppInternal->GetLastConversation();
 }
-// Xbox 0x0015E9C0
-BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
-{
-    return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
-}
-// Xbox 0x0015E9F0
-BOOL CServerExoApp::ComputeSafeLocation(Vector vPosition, float fRadius,
-                                        OBJECT_ID oidObject, BOOL bCheckLine,
-                                        Vector* pvSafe)
-{
-    return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
-                                                   oidObject, bCheckLine, pvSafe);
-}
-// Xbox 0x0015EA30
-Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)
-{
-    return m_pcExoAppInternal->GetNormalOfPoint(vPosition);
-}
+
 // Xbox 0x0015EFA0
 void CServerExoApp::SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2)
 {

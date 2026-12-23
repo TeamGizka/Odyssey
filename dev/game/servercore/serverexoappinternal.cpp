@@ -1398,10 +1398,18 @@ BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
     return GetAreaByGameObjectID(oidArea)
         ->TestSafeLocationPoint(vPosition, pPathfind);
 }
-// PC 0x004B4DF0
+#endif
+
+// PC 0x004B4DF0  Xbox 0x00219BC0
+#ifdef _XBOX
+BOOL CServerExoAppInternal::ComputeSafeLocation(
+    Vector vPosition, float fRadius, OBJECT_ID oidObject,
+    BOOL bCheckLine, Vector* pvSafe)
+#else
 BOOL CServerExoAppInternal::ComputeSafeLocation(
     const Vector& vPosition, float fRadius, OBJECT_ID oidObject,
     BOOL bCheckLine, Vector* pvSafe)
+#endif
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
     CGameObject* pObject = NULL;
@@ -1418,11 +1426,11 @@ BOOL CServerExoAppInternal::ComputeSafeLocation(
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
     return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
         vPosition, fRadius, pPathfind, bCheckLine, pvSafe);
 }
-#endif
+
 void CServerExoAppInternal::UpdateMapData()  // PC 0x004B4E80  Xbox 0x00219C50
 {
     CSWParty* pParty;
@@ -1488,8 +1496,13 @@ void CServerExoAppInternal::ForceRunAreaOnExitScripts()
         m_pPlayerList->GetNext(pNode);
     }
 }
-#ifndef _XBOX
-Vector CServerExoAppInternal::GetNormalOfPoint(const Vector& vPosition)  // PC 0x004B4FF0
+
+// PC 0x004B4FF0  Xbox 0x00219DC0
+#ifdef _XBOX
+Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)
+#else
+Vector CServerExoAppInternal::GetNormalOfPoint(const Vector& vPosition)
+#endif
 {
     CSWSModule* pModule;
     CSWSRoom* pRoom;
@@ -1503,7 +1516,7 @@ Vector CServerExoAppInternal::GetNormalOfPoint(const Vector& vPosition)  // PC 0
     }
     return Vector(0.0f, 0.0f, 1.0f);
 }
-#endif
+
 BOOL CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  // PC 0x004B5050  Xbox 0x00219E30
                                                    C2DA* p2DA)
 {
@@ -5519,45 +5532,6 @@ BOOL CServerExoAppInternal::TestSafeLocation(
     OBJECT_ID oidArea = pCreature->m_oidArea;
     return GetAreaByGameObjectID(oidArea)
         ->TestSafeLocationPoint(vPosition, pPathfind);
-}
-// Xbox 0x00219BC0
-BOOL CServerExoAppInternal::ComputeSafeLocation(
-    Vector vPosition, float fRadius, OBJECT_ID oidObject,
-    BOOL bCheckLine, Vector* pvSafe)
-{
-    CGameObjectArray* pObjectArray = m_pObjectArray;
-    CGameObject* pObject = NULL;
-    CSWSCreature* pCreature = NULL;
-
-    if (pObjectArray->GetGameObject(oidObject, &pObject) ==
-            CGameObjectArray::SUCCESS &&
-        pObject != NULL &&
-        pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
-    {
-        pCreature = ((CSWSObject*)pObject)->AsSWSCreature();
-    }
-    if (pCreature == NULL)
-    {
-        return FALSE;
-    }
-    CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
-    return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
-        vPosition, fRadius, pPathfind, bCheckLine, pvSafe);
-}
-// Xbox 0x00219DC0
-Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)
-{
-    CSWSModule* pModule;
-    CSWSRoom* pRoom;
-    int nFace;
-
-    pModule = GetServerExoApp()->GetModule();
-    pRoom = pModule->GetArea()->GetRoom(vPosition, &nFace);
-    if (pRoom != NULL)
-    {
-        return pRoom->GetNormalOfPoint(nFace);
-    }
-    return Vector(0.0f, 0.0f, 1.0f);
 }
 #endif
 // Dead code: not in the PC executable

@@ -253,11 +253,7 @@ public:
     void ShowBarkBubble(OBJECT_ID oidObject, const CExoString& sText,
                         const CResRef& cSound, BOOL bForceVisible);
     void RePopulateMainInterface();
-#ifdef _XBOX
     void ChangeCharacter();
-#else
-    int ChangeCharacter();
-#endif
     CExoString GetCameraAnimationName(unsigned short nAnimation);
     BOOL IsDialogStuntAnimation(unsigned short nAnimation);
     BOOL IsLoopingDialogStuntAnimation(unsigned short nAnimation);
@@ -378,7 +374,7 @@ public:
     }
     CSWGuiMainInterface* GetMainInterface();
 #ifndef _XBOX
-    int SetGlobalUnpauseableState(BOOL bUnpauseable);
+    void SetGlobalUnpauseableState(BOOL bUnpauseable);
 #endif
     BOOL GetPartyAccessPanelUp(BOOL bAny); int GetCurrentEquipScreenNPC();
     void UpdateStatus(unsigned char nMessage, int nValue); SFeedbackMessage* GetMessageBuffer();

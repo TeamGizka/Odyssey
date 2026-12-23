@@ -605,23 +605,16 @@ void CAurGUIStringInternal::SetSizeBoundingRect(float fWidth, float fHeight)
 CAurGUIImage::CAurGUIImage()
 {
 }
-// PC 0x00459140  Xbox 0x002C8750
-inline CAurGUIImage::~CAurGUIImage()
-{
-}
-// PC 0x00459140  Xbox 0x002C8720
-inline CAurGUIString::~CAurGUIString()
-{
-}
-#else
+#endif
+
 inline CAurGUIImage::~CAurGUIImage()  // PC 0x00459140  Xbox 0x002C8750
 {
 }
+
 // PC 0x00459140  Xbox 0x002C8720
 inline CAurGUIString::~CAurGUIString()
 {
 }
-#endif
 
 #ifdef _XBOX
 // PC 0x00459170  Xbox 0x002C8780

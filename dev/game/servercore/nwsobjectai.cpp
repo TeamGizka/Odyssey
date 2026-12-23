@@ -1273,7 +1273,7 @@ BOOL CSWSObject::AddDoCommandAction(void* pScriptSituation)
               NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
-#ifndef _XBOX
+
 int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  // PC 0x0057CB80  Xbox 0x001E83E0
 {
     if (OverrideReputation != REPUTATION_NO_OVERRIDE)
@@ -1288,76 +1288,78 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)  //
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     int nReputation = REPUTATION_MIN;
     if (pServer->GetObjectArray()->GetGameObject(
-            oidObject, &pObject) == CGameObjectArray::SUCCESS)
+            oidObject, &pObject) != CGameObjectArray::SUCCESS)
     {
-        CFactionManager* pFactionManager =
-            g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
-        if (pFactionManager != NULL)
-        {
-            if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT &&
-                pObject->AsSWSAreaOfEffectObject() != NULL)
-            {
-                oidObject = pObject->AsSWSAreaOfEffectObject()->m_oidCreator;
-            }
+        return REPUTATION_DEFAULT;
+    }
 
-            if (AsSWSAreaOfEffectObject() != NULL)
+    CFactionManager* pFactionManager =
+        g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
+    if (pFactionManager != NULL)
+    {
+        if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT &&
+            pObject->AsSWSAreaOfEffectObject() != NULL)
+        {
+            oidObject = pObject->AsSWSAreaOfEffectObject()->GetCreator();
+        }
+
+        if (AsSWSAreaOfEffectObject() != NULL)
+        {
+            OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->GetCreator();
+            pServer = g_pAppManager->GetServerExoApp();
+            if (pServer->GetObjectArray()->GetGameObject(
+                    oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
             {
-                OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->m_oidCreator;
-                pServer = g_pAppManager->GetServerExoApp();
-                if (pServer->GetObjectArray()->GetGameObject(
-                        oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
-                {
-                    return pCreator->AsSWSObject()->GetReputation(oidObject, bUseOriginalFaction);
-                }
+                return pCreator->AsSWSObject()->GetReputation(oidObject, bUseOriginalFaction);
             }
-            else
+        }
+        else
+        {
+            pServer = g_pAppManager->GetServerExoApp();
+            if (pServer->GetFactionOfObject(
+                    oidObject, &nTargetFaction))
             {
+                OBJECT_ID oidSource = m_nId;
                 pServer = g_pAppManager->GetServerExoApp();
-                if (pServer->GetFactionOfObject(
-                        oidObject, &nTargetFaction))
+                if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
                 {
-                    OBJECT_ID oidSource = m_nId;
-                    pServer = g_pAppManager->GetServerExoApp();
-                    if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
+                    if (oidObject == m_nId)
                     {
-                        if (oidObject == m_nId)
-                        {
-                            return REPUTATION_MAX;
-                        }
-                        if (!pFactionManager->GetIsNPCFaction(nTargetFaction) &&
-                            pFactionManager->GetIsNPCFaction(nSourceFaction) == TRUE)
-                        {
-                            OBJECT_ID oidSelf = m_nId;
-                            return pObject->AsSWSObject()->GetReputation(oidSelf, FALSE);
-                        }
-                        if (AsSWSCreature() != NULL)
-                        {
-                            nReputation = AsSWSCreature()->GetCreatureReputation(
-                                oidObject, nTargetFaction);
-                        }
-                        else if (AsSWSPlaceable() != NULL || AsSWSEncounter() != NULL ||
-                                 AsSWSDoor() != NULL || AsSWSTrigger() != NULL)
-                        {
-                            nReputation = pFactionManager->GetNPCFactionReputation(
-                                nTargetFaction, nSourceFaction);
-                        }
-                        if (nReputation < REPUTATION_MIN)
-                        {
-                            nReputation = REPUTATION_MIN;
-                        }
-                        else if (nReputation > REPUTATION_MAX)
-                        {
-                            nReputation = REPUTATION_MAX;
-                        }
-                        return nReputation;
+                        return REPUTATION_MAX;
                     }
+                    if (!pFactionManager->GetIsNPCFaction(nTargetFaction) &&
+                        pFactionManager->GetIsNPCFaction(nSourceFaction) == TRUE)
+                    {
+                        OBJECT_ID oidSelf = m_nId;
+                        return pObject->AsSWSObject()->GetReputation(oidSelf, FALSE);
+                    }
+                    if (AsSWSCreature() != NULL)
+                    {
+                        nReputation = AsSWSCreature()->GetCreatureReputation(
+                            oidObject, nTargetFaction);
+                    }
+                    else if (AsSWSPlaceable() != NULL || AsSWSEncounter() != NULL ||
+                             AsSWSDoor() != NULL || AsSWSTrigger() != NULL)
+                    {
+                        nReputation = pFactionManager->GetNPCFactionReputation(
+                            nTargetFaction, nSourceFaction);
+                    }
+                    if (nReputation < REPUTATION_MIN)
+                    {
+                        nReputation = REPUTATION_MIN;
+                    }
+                    else if (nReputation > REPUTATION_MAX)
+                    {
+                        nReputation = REPUTATION_MAX;
+                    }
+                    return nReputation;
                 }
             }
         }
     }
     return REPUTATION_DEFAULT;
 }
-#endif
+
 unsigned char CSWSObject::GetAIStateReputation(OBJECT_ID oidObject)  // PC 0x0057CD90  Xbox 0x001E8600
 {
     CServerExoApp* pServer;
@@ -1607,7 +1609,7 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     }
     return ACTION_COMPLETE;
 }
-#ifndef _XBOX
+
 unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0x0057D490  Xbox 0x001E8D20
 {
     BOOL bDeadTemp = FALSE;
@@ -1627,100 +1629,103 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
         CGameObject* pObject;
         Vector vPosition;
         if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
-                oidDoor, &pObject) == CGameObjectArray::SUCCESS)
+                oidDoor, &pObject) != CGameObjectArray::SUCCESS)
         {
-            if (AsSWSCreature() != NULL)
+            m_bOpenDoorAnimationPlayed = FALSE;
+            return ACTION_FAILED;
+        }
+
+        if (AsSWSCreature() != NULL)
+        {
+            CSWSDoor* pDoor = pObject->AsSWSDoor();
+            if (pDoor == NULL)
             {
-                CSWSDoor* pDoor = pObject->AsSWSDoor();
-                if (pDoor == NULL)
+                m_bOpenDoorAnimationPlayed = FALSE;
+                return ACTION_FAILED;
+            }
+            CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
+            float fRange;
+            AsSWSCreature()->GetUseRange(oidDoor, vPosition, fRange, FALSE);
+            if (pDoor->GetAnimation() != DOOR_ANIMATION_CLOSED)
+                return ACTION_COMPLETE;
+
+            if (GetArea() != pObject->AsSWSObject()->GetArea() ||
+                !AsSWSCreature()->GetIsInUseRange(oidDoor))
+            {
+                AsSWSCreature()->AddActionToFront(
+                    ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
+                    ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
+                    0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
+                if (pDoor->m_bPreciseUse && pDoor->m_bLocked)
                 {
+                    float fWait = 0.5f;
+                    AsSWSCreature()->AddActionToFront(
+                        ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAM_FLOAT, &fWait,
+                        0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
+                    AsSWSCreature()->AddActionToFront(
+                        ACTION_CHANGE_FACING_OBJECT, ACTION_GROUP_LAST,
+                        ACTION_PARAM_OBJECT, &oidDoor,
+                        0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
+                }
+                Vector vOrientation;
+                AsSWSCreature()->AddMoveToPointActionToFront(
+                    ACTION_GROUP_LAST, vPosition,
+                    pObject->AsSWSObject()->m_oidArea, OBJECT_INVALID,
+                    bRun, fRange, 0.0f, FALSE, 0, 0, FALSE, FALSE, FALSE, vOrientation, 0, 0, FALSE);
+                m_bOpenDoorAnimationPlayed = TRUE;
+                return ACTION_COMPLETE;
+            }
+            else
+            {
+                if (pDoor->m_bTrapFlag &&
+                    pDoor->GetReputation(GetId(), FALSE) < MIN_FRIENDLY_REPUTATION)
+                {
+                    int nDoorFaction = pDoor->GetFactionId();
+                    if (nDoorFaction != AsSWSCreature()->GetFactionId())
+                    {
+                        CScriptEvent* pEvent = new CScriptEvent;
+                        pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED;
+                        OBJECT_ID oidSelf = m_nId;
+                        GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
+                            0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                        return ACTION_FAILED;
+                    }
+                }
+                if (!AsSWSCreature()->EvaluateLock(pObject->AsSWSObject(), FALSE))
+                {
+                    CScriptEvent* pEvent = new CScriptEvent;
+                    pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN;
+                    OBJECT_ID oidSelf = m_nId;
+                    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
+                        0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     m_bOpenDoorAnimationPlayed = FALSE;
                     return ACTION_FAILED;
                 }
-                CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
-                float fRange;
-                AsSWSCreature()->GetUseRange(oidDoor, vPosition, fRange, FALSE);
-                if (pDoor->m_nAnimation != DOOR_ANIMATION_CLOSED)
-                    return ACTION_COMPLETE;
-
-                if (GetArea() != pObject->AsSWSObject()->GetArea() ||
-                    !AsSWSCreature()->GetIsInUseRange(oidDoor))
+                SetLockOrientationToObject(oidDoor);
+                if (!m_bOpenDoorAnimationPlayed)
                 {
                     AsSWSCreature()->AddActionToFront(
                         ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
                         ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
                         0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                    if (pDoor->m_bPreciseUse && pDoor->m_bLocked)
-                    {
-                        float fWait = 0.5f;
-                        AsSWSCreature()->AddActionToFront(
-                            ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAM_FLOAT, &fWait,
-                            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                        AsSWSCreature()->AddActionToFront(
-                            ACTION_CHANGE_FACING_OBJECT, ACTION_GROUP_LAST,
-                            ACTION_PARAM_OBJECT, &oidDoor,
-                            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                    }
-                    Vector vOrientation;
-                    AsSWSCreature()->AddMoveToPointActionToFront(
-                        ACTION_GROUP_LAST, vPosition,
-                        pObject->AsSWSObject()->m_oidArea, OBJECT_INVALID,
-                        bRun, fRange, 0.0f, FALSE, 0, 0, FALSE, FALSE, FALSE, vOrientation, 0, 0, FALSE);
                     m_bOpenDoorAnimationPlayed = TRUE;
                     return ACTION_COMPLETE;
                 }
-                else
-                {
-                    if (pDoor->m_bTrapFlag &&
-                        pDoor->GetReputation(GetId(), FALSE) < MIN_FRIENDLY_REPUTATION)
-                    {
-                        int nDoorFaction = pDoor->m_nFactionId;
-                        if (nDoorFaction != AsSWSCreature()->GetFactionId())
-                        {
-                            CScriptEvent* pEvent = new CScriptEvent;
-                            pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED;
-                            OBJECT_ID oidSelf = m_nId;
-                            GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                                0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                            return ACTION_FAILED;
-                        }
-                    }
-                    if (!AsSWSCreature()->EvaluateLock(pObject->AsSWSObject(), FALSE))
-                    {
-                        CScriptEvent* pEvent = new CScriptEvent;
-                        pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN;
-                        OBJECT_ID oidSelf = m_nId;
-                        g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                            0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                        m_bOpenDoorAnimationPlayed = FALSE;
-                        return ACTION_FAILED;
-                    }
-                    SetLockOrientationToObject(oidDoor);
-                    if (!m_bOpenDoorAnimationPlayed)
-                    {
-                        AsSWSCreature()->AddActionToFront(
-                            ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
-                            ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
-                            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                        m_bOpenDoorAnimationPlayed = TRUE;
-                        return ACTION_COMPLETE;
-                    }
-                }
             }
-            m_bOpenDoorAnimationPlayed = FALSE;
-            g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT);
-            float fDelay = 0.5f;
-            AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId,
-                ACTION_PARAM_FLOAT, &fDelay,
-                0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            return ACTION_COMPLETE;
         }
+        m_bOpenDoorAnimationPlayed = FALSE;
+        g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
+            0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT);
+        float fDelay = 0.5f;
+        AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId,
+            ACTION_PARAM_FLOAT, &fDelay,
+            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
+        return ACTION_COMPLETE;
     }
     m_bOpenDoorAnimationPlayed = FALSE;
     return ACTION_FAILED;
 }
-#endif
+
 // PC 0x0057D9D0  Xbox 0x001E92B0
 unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
 {
@@ -2839,210 +2844,6 @@ static inline CServerExoApp* GetServerExoApp()
 }
 
 #ifdef _XBOX
-// PC 0x0057CB80  Xbox 0x001E83E0
-int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)
-{
-    if (OverrideReputation != REPUTATION_NO_OVERRIDE)
-    {
-        return OverrideReputation;
-    }
-
-    CGameObject* pObject;
-    CGameObject* pCreator;
-    int nTargetFaction;
-    int nSourceFaction;
-    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-    int nReputation = REPUTATION_MIN;
-    if (pServer->GetObjectArray()->GetGameObject(
-            oidObject, &pObject) != CGameObjectArray::SUCCESS)
-    {
-        return REPUTATION_DEFAULT;
-    }
-    {
-        CFactionManager* pFactionManager =
-            g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
-        if (pFactionManager != NULL)
-        {
-            if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT &&
-                pObject->AsSWSAreaOfEffectObject() != NULL)
-            {
-                oidObject = pObject->AsSWSAreaOfEffectObject()->GetCreator();
-            }
-
-            if (AsSWSAreaOfEffectObject() != NULL)
-            {
-                OBJECT_ID oidCreator = AsSWSAreaOfEffectObject()->GetCreator();
-                pServer = g_pAppManager->GetServerExoApp();
-                if (pServer->GetObjectArray()->GetGameObject(
-                        oidCreator, &pCreator) == CGameObjectArray::SUCCESS)
-                {
-                    return pCreator->AsSWSObject()->GetReputation(oidObject, bUseOriginalFaction);
-                }
-            }
-            else
-            {
-                pServer = g_pAppManager->GetServerExoApp();
-                if (pServer->GetFactionOfObject(
-                        oidObject, &nTargetFaction))
-                {
-                    OBJECT_ID oidSource = m_nId;
-                    pServer = g_pAppManager->GetServerExoApp();
-                    if (pServer->GetFactionOfObject(oidSource, &nSourceFaction))
-                    {
-                        if (oidObject == m_nId)
-                        {
-                            return REPUTATION_MAX;
-                        }
-                        if (!pFactionManager->GetIsNPCFaction(nTargetFaction) &&
-                            pFactionManager->GetIsNPCFaction(nSourceFaction) == TRUE)
-                        {
-                            OBJECT_ID oidSelf = m_nId;
-                            return pObject->AsSWSObject()->GetReputation(oidSelf, FALSE);
-                        }
-                        if (AsSWSCreature() != NULL)
-                        {
-                            nReputation = AsSWSCreature()->GetCreatureReputation(
-                                oidObject, nTargetFaction);
-                        }
-                        else if (AsSWSPlaceable() != NULL || AsSWSEncounter() != NULL ||
-                                 AsSWSDoor() != NULL || AsSWSTrigger() != NULL)
-                        {
-                            nReputation = pFactionManager->GetNPCFactionReputation(
-                                nTargetFaction, nSourceFaction);
-                        }
-                        if (nReputation < REPUTATION_MIN)
-                        {
-                            nReputation = REPUTATION_MIN;
-                        }
-                        else if (nReputation > REPUTATION_MAX)
-                        {
-                            nReputation = REPUTATION_MAX;
-                        }
-                        return nReputation;
-                    }
-                }
-            }
-        }
-    }
-    return REPUTATION_DEFAULT;
-}
-// PC 0x0057D490  Xbox 0x001E8D20
-unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
-{
-    BOOL bDeadTemp = FALSE;
-    if (AsSWSCreature() != NULL)
-        bDeadTemp = AsSWSCreature()->GetDeadTemp();
-
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != TRUE)
-    {
-        if (AsSWSCreature() != NULL)
-            AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
-
-        BOOL bRun = TRUE;
-        OBJECT_ID oidDoor = (unsigned long)pNode->m_pParameter[0];
-        if (pNode->m_nNumParams > 1 && pNode->m_pParameter[1] != NULL)
-            bRun = (int)pNode->m_pParameter[1];
-
-        CGameObject* pObject;
-        Vector vPosition;
-        if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
-                oidDoor, &pObject) != CGameObjectArray::SUCCESS)
-        {
-            m_bOpenDoorAnimationPlayed = FALSE;
-            return ACTION_FAILED;
-        }
-        {
-            if (AsSWSCreature() != NULL)
-            {
-                CSWSDoor* pDoor = pObject->AsSWSDoor();
-                if (pDoor == NULL)
-                {
-                    m_bOpenDoorAnimationPlayed = FALSE;
-                    return ACTION_FAILED;
-                }
-                CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
-                float fRange;
-                AsSWSCreature()->GetUseRange(oidDoor, vPosition, fRange, FALSE);
-                if (pDoor->GetAnimation() != DOOR_ANIMATION_CLOSED)
-                    return ACTION_COMPLETE;
-
-                if (GetArea() != pObject->AsSWSObject()->GetArea() ||
-                    !AsSWSCreature()->GetIsInUseRange(oidDoor))
-                {
-                    AsSWSCreature()->AddActionToFront(
-                        ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
-                        ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
-                        0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                    if (pDoor->m_bPreciseUse && pDoor->m_bLocked)
-                    {
-                        float fWait = 0.5f;
-                        AsSWSCreature()->AddActionToFront(
-                            ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAM_FLOAT, &fWait,
-                            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                        AsSWSCreature()->AddActionToFront(
-                            ACTION_CHANGE_FACING_OBJECT, ACTION_GROUP_LAST,
-                            ACTION_PARAM_OBJECT, &oidDoor,
-                            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                    }
-                    Vector vOrientation;
-                    AsSWSCreature()->AddMoveToPointActionToFront(
-                        ACTION_GROUP_LAST, vPosition,
-                        pObject->AsSWSObject()->m_oidArea, OBJECT_INVALID,
-                        bRun, fRange, 0.0f, FALSE, 0, 0, FALSE, FALSE, FALSE, vOrientation, 0, 0, FALSE);
-                    m_bOpenDoorAnimationPlayed = TRUE;
-                    return ACTION_COMPLETE;
-                }
-                else
-                {
-                    if (pDoor->m_bTrapFlag &&
-                        pDoor->GetReputation(GetId(), FALSE) < MIN_FRIENDLY_REPUTATION)
-                    {
-                        int nDoorFaction = pDoor->GetFactionId();
-                        if (nDoorFaction != AsSWSCreature()->GetFactionId())
-                        {
-                            CScriptEvent* pEvent = new CScriptEvent;
-                            pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED;
-                            OBJECT_ID oidSelf = m_nId;
-                            GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                                0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                            return ACTION_FAILED;
-                        }
-                    }
-                    if (!AsSWSCreature()->EvaluateLock(pObject->AsSWSObject(), FALSE))
-                    {
-                        CScriptEvent* pEvent = new CScriptEvent;
-                        pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN;
-                        OBJECT_ID oidSelf = m_nId;
-                        g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                            0, 0, oidSelf, oidDoor, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
-                        m_bOpenDoorAnimationPlayed = FALSE;
-                        return ACTION_FAILED;
-                    }
-                    SetLockOrientationToObject(oidDoor);
-                    if (!m_bOpenDoorAnimationPlayed)
-                    {
-                        AsSWSCreature()->AddActionToFront(
-                            ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
-                            ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bRun,
-                            0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-                        m_bOpenDoorAnimationPlayed = TRUE;
-                        return ACTION_COMPLETE;
-                    }
-                }
-            }
-            m_bOpenDoorAnimationPlayed = FALSE;
-            g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT);
-            float fDelay = 0.5f;
-            AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId,
-                ACTION_PARAM_FLOAT, &fDelay,
-                0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            return ACTION_COMPLETE;
-        }
-    }
-    m_bOpenDoorAnimationPlayed = FALSE;
-    return ACTION_FAILED;
-}
 // PC 0x0057C870  Xbox 0x001E80B0
 BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                                   int nQuantity, BOOL bAddToQueue)

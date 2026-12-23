@@ -1041,15 +1041,13 @@ BOOL CSWCMessage::SendPlayerToServerArea_AreaLoaded()
 {
     return SendPlayerToServerMessage(MESSAGE_AREA, MESSAGE_AREA_LOADED, NULL, 0);
 }
-#ifndef _XBOX
+
 BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x000512D0
 {
-    CResRef cSound("HEAL_PLAYER");
-
-    g_pExoSound->PlayOneShotSound(cSound, CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
+    g_pExoSound->PlayOneShotSound("HEAL_PLAYER", CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
-#endif
+
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
 {
@@ -2433,15 +2431,6 @@ ConsoleFunc ConFvisualeffect("visualeffect", visualeffect);
 #include "nwsobject.h"
 #include "nwscreaturestats.h"
 #include "exotlktable.h"
-
-#ifdef _XBOX
-// PC 0x00677940  Xbox 0x000512D0
-BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
-{
-    g_pExoSound->PlayOneShotSound("HEAL_PLAYER", CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
-    return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
-}
-#endif
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePhenoType(OBJECT_ID oidCreature,

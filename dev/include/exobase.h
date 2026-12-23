@@ -824,15 +824,9 @@ class CExoBase
 public:
     CExoBase();
     ~CExoBase();
-#ifdef _XBOX
     BOOL GetDirectoryList(CExoArrayList<CExoString>* pList,
                           const CExoString& sPath, unsigned short nResType,
                           BOOL bDirectories, int nSortMode);
-#else
-    void GetDirectoryList(CExoArrayList<CExoString>* pList,
-                          const CExoString& sPath, unsigned short nResType,
-                          BOOL bDirectories, int nSortMode);
-#endif
     int GetDirectorySize(const CExoString& sPath);
     int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted = FALSE);
     const CExoString& GetResourceExtension(RESTYPE resourceType);
@@ -1278,18 +1272,12 @@ public:
 #ifdef _XBOX
 
 
-    void Set3D(BOOL b3D);
-    void SetDistance(float fMinDistance, float fMaxDistance);
     void SetPitchVariance(float fVariance);
     void SetFixedVariance(float fVariance);
-#else
-    CExoStreamingSoundSourceInternal* Set3D(BOOL b3D);
 #endif
+    void Set3D(BOOL b3D);
     BOOL Get3D();
-#ifndef _XBOX
-    CExoStreamingSoundSourceInternal* SetDistance(float fMinDistance,
-                                                  float fMaxDistance);
-#endif
+    void SetDistance(float fMinDistance, float fMaxDistance);
     void SetPosition(const Vector& vPosition);
 
     CExoStreamingSoundSourceInternal* m_pcExoStreamingSoundSourceInternal;

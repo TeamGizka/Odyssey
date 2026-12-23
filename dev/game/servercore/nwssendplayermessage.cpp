@@ -4997,7 +4997,6 @@ BOOL CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
     return bResult;
 }
 
-#ifndef _XBOX
 BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 0x00567EF0  Xbox 0x0022B0E0
 {
     CSWSModule* pModule;
@@ -5011,15 +5010,16 @@ BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 
     {
         CreateWriteMessage(128, RECIPIENT_UNSPECIFIED);
         pModule->PackModuleIntoMessage(nPlayerId);
-        if (GetWriteMessage(&pMessage, &nMessageSize))
+        if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
-                                             nMessageSize);
+            return FALSE;
         }
+        return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
+                                         nMessageSize);
     }
     return FALSE;
 }
-#endif
+
 BOOL CSWSMessage::SendServerToPlayerParty_List(unsigned long nPlayerId,  // PC 0x00567F90  Xbox 0x0022B190
                                                int nCount,
                                                OBJECT_ID* pMembers,
@@ -8464,31 +8464,6 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer)
     return SendServerToPlayerGameObjUpdate(pPlayer, OBJECT_INVALID);
 }
 
-#ifdef _XBOX
-// PC 0x00567EF0  Xbox 0x0022B0E0
-BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)
-{
-    CSWSModule* pModule;
-    unsigned long nMessageSize;
-    unsigned char* pMessage;
-
-    pModule = g_pAppManager->GetServerExoApp()->GetModule();
-    if ((g_pAppManager->GetServerExoApp()->GetServerMode() == 1 ||
-         g_pAppManager->GetServerExoApp()->GetServerMode() == 2) &&
-        pModule != NULL)
-    {
-        CreateWriteMessage(128, RECIPIENT_UNSPECIFIED);
-        pModule->PackModuleIntoMessage(nPlayerId);
-        if (!GetWriteMessage(&pMessage, &nMessageSize))
-        {
-            return FALSE;
-        }
-        return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
-                                         nMessageSize);
-    }
-    return FALSE;
-}
-#endif
 // Dead code: not in the PC executable
 BOOL CSWSMessage::ComputeLastUpdate_GuiMemorizedSpells(CSWSCreature* pCreature,
     CSWSPlayerLastUpdateObject* pLastUpdateObject)

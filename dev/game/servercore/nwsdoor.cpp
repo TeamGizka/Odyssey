@@ -344,7 +344,6 @@ CSWSObject* CSWSDoor::GetLinkedObject()
     return pLinkedObject;
 }
 
-#ifndef _XBOX
 BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x00589C70  Xbox 0x0020C530
 {
     CGameObject* pGameObject;
@@ -357,7 +356,9 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x00589C70  Xbox 0x0020C530
     if (pGameObject != NULL)
     {
         pOpener = pGameObject->AsSWSObject();
-        if ((pOpener->m_vPosition - m_vPosition) * m_vOrientation > 0.0f)
+        Vector vDelta;
+        vDelta = pOpener->m_vPosition - m_vPosition;
+        if (vDelta * m_vOrientation > 0.0f)
         {
             nState = 1;
         }
@@ -371,7 +372,7 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x00589C70  Xbox 0x0020C530
     }
     return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
 }
-#endif
+
 // PC 0x0058A1F0  Xbox 0x0020CBB0
 BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
 {
@@ -1550,35 +1551,6 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
 }
 
 #ifdef _XBOX
-// PC 0x00589C70  Xbox 0x0020C530
-BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)
-{
-    CGameObject* pGameObject;
-    CSWSObject* pOpener;
-    CSWSObject* pLinkedObject;
-    int nState;
-
-    nState = 2;
-    pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOpener);
-    if (pGameObject != NULL)
-    {
-        pOpener = pGameObject->AsSWSObject();
-        Vector vDelta;
-        vDelta = pOpener->m_vPosition - m_vPosition;
-        if (vDelta * m_vOrientation > 0.0f)
-        {
-            nState = 1;
-        }
-    }
-    m_oidLastOpener = oidOpener;
-    SetOpenState(nState, 1);
-    pLinkedObject = GetLinkedObject();
-    if (pLinkedObject != NULL && pLinkedObject->AsSWSDoor() != NULL)
-    {
-        pLinkedObject->AsSWSDoor()->SetOpenState(nState, 1);
-    }
-    return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
-}
 // PC 0x005897D0  Xbox 0x0020C0E0
 BOOL CSWSDoor::InDoor(Vector vPoint)
 {

@@ -845,8 +845,7 @@ BOOL CExoStreamingSoundSource::GetLooping()
     }
 }
 
-#ifdef _XBOX
-void CExoStreamingSoundSource::Set3D(BOOL b3D)  // Xbox 0x00152AC0
+void CExoStreamingSoundSource::Set3D(BOOL b3D)  // PC 0x005D6290  Xbox 0x00152AC0
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -856,19 +855,7 @@ void CExoStreamingSoundSource::Set3D(BOOL b3D)  // Xbox 0x00152AC0
         pInternal->Set3D(b3D);
     }
 }
-#else
-CExoStreamingSoundSourceInternal* CExoStreamingSoundSource::Set3D(BOOL b3D)  // PC 0x005D6290
-{
-    CExoStreamingSoundSourceInternal* pInternal;
 
-    pInternal = m_pcExoStreamingSoundSourceInternal;
-    if (pInternal != NULL)
-    {
-        pInternal->Set3D(b3D);
-    }
-    return pInternal;
-}
-#endif
 // Dead code: not in the PC executable
 BOOL CExoStreamingSoundSource::Get3D()
 {
@@ -882,8 +869,7 @@ BOOL CExoStreamingSoundSource::Get3D()
     return FALSE;
 }
 
-#ifdef _XBOX
-void CExoStreamingSoundSource::SetDistance(float fMinDistance, float fMaxDistance)  // Xbox 0x00152AD0
+void CExoStreamingSoundSource::SetDistance(float fMinDistance, float fMaxDistance)  // PC 0x005D62A0  Xbox 0x00152AD0
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -893,20 +879,7 @@ void CExoStreamingSoundSource::SetDistance(float fMinDistance, float fMaxDistanc
         pInternal->SetDistance(fMinDistance, fMaxDistance);
     }
 }
-#else
-CExoStreamingSoundSourceInternal* CExoStreamingSoundSource::SetDistance(  // PC 0x005D62A0
-    float fMinDistance, float fMaxDistance)
-{
-    CExoStreamingSoundSourceInternal* pInternal;
 
-    pInternal = m_pcExoStreamingSoundSourceInternal;
-    if (pInternal != NULL)
-    {
-        pInternal->SetDistance(fMinDistance, fMaxDistance);
-    }
-    return pInternal;
-}
-#endif
 // PC 0x005D62C0  Xbox 0x00152AE0
 void CExoStreamingSoundSource::SetPosition(const Vector& vPosition)
 {

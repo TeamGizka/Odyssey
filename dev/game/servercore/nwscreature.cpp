@@ -4312,42 +4312,35 @@ float CSWSCreature::GetRunRate()
     fRunRate = fRunRate * fFactor * 1000.0f;
     return max(1000.0f, fRunRate);
 }
-#ifndef _XBOX
+
 float CSWSCreature::GetMovementRateFactor()  // PC 0x004EC370  Xbox 0x0016F960
 {
-    float fMovementRateFactor;
-
-    fMovementRateFactor = m_fMovementRateFactor;
+    float fMovementRateFactor = m_fMovementRateFactor;
     if (fMovementRateFactor < 0.125f)
     {
-        return 0.125f;
+        fMovementRateFactor = 0.125f;
     }
-
-    if (fMovementRateFactor > 1.5f)
+    else if (fMovementRateFactor > 1.5f)
     {
-        return 1.5f;
+        fMovementRateFactor = 1.5f;
     }
-
     return fMovementRateFactor;
 }
+
 // PC 0x004EC3B0  Xbox 0x0016F9A0
 void CSWSCreature::SetMovementRateFactor(float fMovementRateFactor)
 {
     if (fMovementRateFactor < 0.125f)
     {
-        m_fMovementRateFactor = 0.125f;
-        return;
+        fMovementRateFactor = 0.125f;
     }
-
-    if (fMovementRateFactor > 1.5f)
+    else if (fMovementRateFactor > 1.5f)
     {
-        m_fMovementRateFactor = 1.5f;
-        return;
+        fMovementRateFactor = 1.5f;
     }
-
     m_fMovementRateFactor = fMovementRateFactor;
 }
-#endif
+
 void CSWSCreature::BroadcastDamageDataToParty(CSWCCMessageData* pMessageData,  // PC 0x004EC400  Xbox 0x0016FA50
                                             BOOL bHealing)
 {
@@ -11821,25 +11814,6 @@ static inline void TracePartyFollowInfo()
 }
 
 #ifdef _XBOX
-// PC 0x004EC370  Xbox 0x0016F960
-float CSWSCreature::GetMovementRateFactor()
-{
-    float fMovementRateFactor = m_fMovementRateFactor;
-    if (fMovementRateFactor < 0.125f)
-        fMovementRateFactor = 0.125f;
-    else if (fMovementRateFactor > 1.5f)
-        fMovementRateFactor = 1.5f;
-    return fMovementRateFactor;
-}
-// PC 0x004EC3B0  Xbox 0x0016F9A0
-void CSWSCreature::SetMovementRateFactor(float fMovementRateFactor)
-{
-    if (fMovementRateFactor < 0.125f)
-        fMovementRateFactor = 0.125f;
-    else if (fMovementRateFactor > 1.5f)
-        fMovementRateFactor = 1.5f;
-    m_fMovementRateFactor = fMovementRateFactor;
-}
 // PC 0x004EF770  Xbox 0x00173190
 CItemRepository* CSWSCreature::GetItemRepository(BOOL bParty)
 {

@@ -536,32 +536,32 @@ void MdlNode::InternalDestructor()
     countnode--;
 }
 
-#ifndef _XBOX
-inline void MdlNodeTriMesh::InternalDestructor()
+// Xbox 0x00296120
+void MdlNodeTriMesh::InternalDestructor()
 {
     MdlNode::InternalDestructor();
 }
 
-inline void MdlNodeSkin::InternalDestructor()
+// Xbox 0x00296170
+void MdlNodeSkin::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
 
-inline void MdlNodeDanglyMesh::InternalDestructor()
+void MdlNodeDanglyMesh::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
 
-inline void MdlNodeAnimMesh::InternalDestructor()
+void MdlNodeAnimMesh::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
 
-inline void MdlNodeAABB::InternalDestructor()
+void MdlNodeAABB::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
-#endif
 
 // Dead code: not in the PC executable
 void MaxTree::AddToFreeList(MdlNode* pNode)
@@ -5083,28 +5083,6 @@ void MdlNodeLightsaber::InternalDestructor()  // PC 0x0043FD10  Xbox 0x00296130
     m_nBladePool = RequestPoolManager::INVALID_POOL;
     GLRender::DeletePool(m_nGlowPool);
     m_nGlowPool = RequestPoolManager::INVALID_POOL;
-    MdlNodeTriMesh::InternalDestructor();
-}
-// Xbox 0x00296120
-void MdlNodeTriMesh::InternalDestructor()
-{
-    MdlNode::InternalDestructor();
-}
-// Xbox 0x00296170
-void MdlNodeSkin::InternalDestructor()
-{
-    MdlNodeTriMesh::InternalDestructor();
-}
-void MdlNodeDanglyMesh::InternalDestructor()
-{
-    MdlNodeTriMesh::InternalDestructor();
-}
-void MdlNodeAnimMesh::InternalDestructor()
-{
-    MdlNodeTriMesh::InternalDestructor();
-}
-void MdlNodeAABB::InternalDestructor()
-{
     MdlNodeTriMesh::InternalDestructor();
 }
 #endif

@@ -380,12 +380,14 @@ char* ClearLogCounters(char* sBuffer)
 {
     return "NOT ENABLED";
 }
-#ifndef _XBOX
+
 // PC 0x00401430
-const char* DumpLogCounters(char* sBuffer)
+char* DumpLogCounters(char* sBuffer)
 {
     return "NOT ENABLED";
 }
+
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void LogLevelStats()
 {
@@ -2493,10 +2495,6 @@ char* ResMem2(char* sBuffer)
 ConsoleFunc ConFResMem2("ResMem2", ResMem2);
 ConsoleFunc ConFClearLogCounters("ClearLogCounters", ClearLogCounters);
 
-char* DumpLogCounters(char* sBuffer)
-{
-    return "NOT ENABLED";
-}
 ConsoleFunc ConFDumpLogCounters("DumpLogCounters", DumpLogCounters);
 
 ConsoleFunc ConVverts("verts", &verts);

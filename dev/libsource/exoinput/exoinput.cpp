@@ -380,12 +380,11 @@ BOOL CExoInput::GetKeyboardMode()
     return m_pcExoInputInternal->m_bKeyboardMode;
 }
 
-#ifndef _XBOX
 void CExoInput::UpdateJoysticks()  // PC 0x005ED310  Xbox 0x0013A020
 {
     m_pcExoInputInternal->UpdateJoysticks();
 }
-#endif
+
 // Dead code: not in the PC executable
 CExoInput::~CExoInput()
 {
@@ -451,12 +450,6 @@ BOOL CExoInput::GetMainDeviceLost()
     return m_pcExoInputInternal->GetMainDeviceLost();
 }
 
-#ifdef _XBOX
-void CExoInput::UpdateJoysticks()  // PC 0x005ED310  Xbox 0x0013A020
-{
-    m_pcExoInputInternal->UpdateJoysticks();
-}
-#endif
 // PC 0x005DF570  Xbox 0x0013A030
 void CExoInput::PauseRumble()
 {

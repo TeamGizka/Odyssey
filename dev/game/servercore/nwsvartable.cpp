@@ -202,16 +202,16 @@ CScriptLocation CSWSScriptVarTable::GetLocation(const CExoString& sName)
 
     return lLocation;
 }
-#ifndef _XBOX
+
 void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // PC 0x0059A6F0  Xbox 0x00243920
 {
     MatchIndex(sName, SCRIPTVAR_TYPE_INT, TRUE)->m_nValue = nValue;
 
     if (m_pCreature != NULL)
     {
-        if (sName.GetLength() > 10 && m_pCreature->GetJournal() != NULL)
+        if (sName.GetLength() > 10)
         {
-            if (sName.Left(10) == "NW_JOURNAL")
+            if (m_pCreature->GetJournal() != NULL && sName.Left(10) == "NW_JOURNAL")
             {
                 if (sName[11] == 'E')
                 {
@@ -237,12 +237,13 @@ void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoadi
         }
     }
 }
+
 // PC 0x0059A8C0  Xbox 0x00243B10
 void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)
 {
-    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue = fValue;
+    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_nValue = *(int*)&fValue;
 }
-#endif
+
 void CSWSScriptVarTable::SetString(const CExoString& sName, CExoString& sValue)  // PC 0x0059A8E0  Xbox 0x00243B30
 {
     CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_STRING, TRUE);
@@ -385,46 +386,3 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 }
-
-#ifdef _XBOX
-// PC 0x0059A6F0  Xbox 0x00243920
-void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)
-{
-    MatchIndex(sName, SCRIPTVAR_TYPE_INT, TRUE)->m_nValue = nValue;
-
-    if (m_pCreature != NULL)
-    {
-        if (sName.GetLength() > 10)
-        {
-            if (m_pCreature->GetJournal() != NULL && sName.Left(10) == "NW_JOURNAL")
-            {
-                if (sName[11] == 'E')
-                {
-                    m_pCreature->GetJournal()->SetState(
-                        sName.SubString(16, 128), nValue, bLoading);
-                }
-                else if (sName[11] == 'D')
-                {
-                    m_pCreature->GetJournal()->SetDate(sName.SubString(15, 128),
-                                                       nValue, bLoading);
-                }
-                else if (sName[11] == 'T')
-                {
-                    m_pCreature->GetJournal()->SetTime(sName.SubString(15, 128),
-                                                       nValue, bLoading);
-                }
-                else if (sName[11] == 'P')
-                {
-                    m_pCreature->GetJournal()->SetPicture(
-                        sName.SubString(18, 128), nValue, bLoading);
-                }
-            }
-        }
-    }
-}
-// PC 0x0059A8C0  Xbox 0x00243B10
-void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)
-{
-    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_nValue = *(int*)&fValue;
-}
-#endif

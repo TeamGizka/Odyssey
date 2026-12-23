@@ -366,7 +366,6 @@ void CSWGuiInGameCredits::UpdateScrolling(float fElapsed)  // PC 0x0068F630  Xbo
 }
 #endif
 
-#ifdef _XBOX
 void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0x00100470
 {
     const float fFadeInDuration = 3.0f;
@@ -413,50 +412,6 @@ void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0
         }
     }
 }
-#else
-void CSWGuiInGameCredits::UpdateFading(float fElapsed)  // PC 0x0068F790  Xbox 0x00100470
-{
-
-    const float fFadeInDuration = 3.0f;
-    const float fFadeOutDuration = 2.0f;
-    m_fFadeTime += fElapsed;
-    if (m_fFadeTime >= 1.0f)
-    {
-        if (m_bFadeIn)
-        {
-            m_lblCredit.m_cText.m_cParams.m_fAlpha = 1.0f;
-            if (m_fFadeTime >= fFadeInDuration)
-            {
-                m_fFadeTime -= (int)(m_fFadeTime / fFadeInDuration) *
-                    fFadeInDuration;
-                m_bFadeIn = FALSE;
-            }
-        }
-        else
-        {
-            m_lblCredit.m_cText.m_cParams.m_fAlpha = 0.0f;
-            if (m_fFadeTime >= fFadeOutDuration)
-            {
-                m_fFadeTime -= (int)(m_fFadeTime / fFadeOutDuration) *
-                    fFadeOutDuration;
-                m_bFadeIn = TRUE;
-                SetNextText();
-            }
-        }
-    }
-    else
-    {
-        if (m_bFadeIn)
-        {
-            m_lblCredit.m_cText.m_cParams.m_fAlpha = m_fFadeTime;
-        }
-        else
-        {
-            m_lblCredit.m_cText.m_cParams.m_fAlpha = 1.0f - m_fFadeTime;
-        }
-    }
-}
-#endif
 
 #ifdef _XBOX
 void CSWGuiInGameCredits::Draw(float fElapsed)  // PC 0x0068F880  Xbox 0x00100580

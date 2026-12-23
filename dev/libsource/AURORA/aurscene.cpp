@@ -828,12 +828,12 @@ void CAurScene::SetAmbient(Vector vAmbient)
 {
     ((Scene*)this)->m_vAmbient = vAmbient;
 }
-#ifndef _XBOX
-void Scene::SetObjectScale(CAurObject* pObject, float fScale)  // PC 0x0044FCF0
+
+bool Scene::SetObjectScale(CAurObject* pObject, float fScale)  // PC 0x0044FCF0  Xbox 0x002A3500
 {
-    ((Gob*)pObject)->SetObjectScale(fScale, 1);
+    return ((Gob*)pObject)->SetObjectScale(fScale, true);
 }
-#endif
+
 extern List<Scene*> Scenes;
 // PC 0x0044FD10  Xbox 0x002A3520
 bool Scene::SetGeomFadeProperties(int nProperties)
@@ -4564,12 +4564,6 @@ char* hittrigger(char* sArguments)
     return "No hit on a trigger!";
 }
 
-#ifdef _XBOX
-bool Scene::SetObjectScale(CAurObject* pObject, float fScale)  // Xbox 0x002A3500
-{
-    return ((Gob*)pObject)->SetObjectScale(fScale, 1);
-}
-#endif
 extern int texturegettime;
 extern int maxdecodetime;
 extern int maxgltime;
