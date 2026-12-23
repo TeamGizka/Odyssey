@@ -481,7 +481,7 @@ void CXbInput::SetAction(CActionTrigger* pAction, int nPort, int nControl, int n
             break;
         default:
             pAction->m_nState = 0;
-            return;
+            break;
     }
     if (pAction->m_nState != 0 && pAction->m_fValue != 0.0f)
     {
