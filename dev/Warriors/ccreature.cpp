@@ -10794,22 +10794,22 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
     {
         if (pEffect->m_n2DAEffect > 0)
         {
-            if (m_pCombatAI->m_bBossEffects)
+            if (GetCombatAI()->m_bBossEffects)
             {
                 int nBossEffect = 0;
-                C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(pEffect->m_n2DAEffect);
+                C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(pEffect->m_n2DAEffect);
                 if (pTable)
                 {
-                    pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffect", &nBossEffect);
+                    pTable->GetINTEntry(pEffect->GetRowIndex(), "BossEffect", &nBossEffect);
                 }
                 if (nBossEffect > 0)
                 {
                     int nParameter = 0;
-                    pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectParam", &nParameter);
+                    pTable->GetINTEntry(pEffect->GetRowIndex(), "BossEffectParam", &nParameter);
                     float fDuration = 0.0f;
-                    pTable->GetFLOATEntry(pEffect->m_nRowIndex, "BossEffectDuration", &fDuration);
+                    pTable->GetFLOATEntry(pEffect->GetRowIndex(), "BossEffectDuration", &fDuration);
                     int bFeedback = 0;
-                    pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectFeedback", &bFeedback);
+                    pTable->GetINTEntry(pEffect->GetRowIndex(), "BossEffectFeedback", &bFeedback);
                     if (bFeedback && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !GetIsStunnedOrKnockedDown())
                     {
                         int nCrust = CRUST_BOSS_RESIST;
@@ -10822,7 +10822,7 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
                     }
                     CGameEffect* pBossEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nBossEffect, nParameter);
                     pBossEffect->SetCreator(pEffect->GetCreator());
-                    pBossEffect->m_nSpellId = pEffect->m_nSpellId;
+                    pBossEffect->m_nSpellId = pEffect->GetSpellId();
                     pBossEffect->m_fDuration = fDuration;
                     pBossEffect->SetObjectID(1, pEffect->GetObjectID(1));
                     delete pEffect;
@@ -10837,15 +10837,15 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
             if (pEffect->IsTemporaryDuration())
             {
                 int nType = pEffect->m_nType;
-                int nRowIndex = pEffect->m_nRowIndex;
-                BOOL bShortDuration = AsCPlayerCreature() || m_pCombatAI->m_bBossEffects;
+                int nRowIndex = pEffect->GetRowIndex();
+                BOOL bShortDuration = AsCPlayerCreature() || GetCombatAI()->m_bBossEffects;
                 CGameEffect* pExisting = m_cEffects.FindEffect(nType, nRowIndex);
                 if (pExisting && pExisting->m_fDuration > 0.0f)
                 {
                     pExisting->AddToExpiryTime(pEffect->m_fDuration, bShortDuration);
                     int nReserved = 0;
                     BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
-                    BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->m_nSpellId, bUnblockable, pEffect->m_oidCreator.GetId(), nReserved);
+                    BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->GetSpellId(), bUnblockable, pEffect->m_oidCreator.GetId(), nReserved);
                     if (bUnblockable && !bResisted && m_cStatusList.HasStatus(STATUS_BLOCKING))
                     {
                         BreakBlock();
