@@ -1764,11 +1764,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
         }
 
         AddDeadParticle(pParticle);
-        m_lstActive.m_nCount--;
-        for (int j = i; j < m_lstActive.GetSize(); ++j)
-        {
-            m_lstActive[j] = m_lstActive[j + 1];
-        }
+        m_lstActive.DelIndex(i);
     }
 }
 
