@@ -1529,8 +1529,7 @@ void PartCloth::DoCollisions()
                 if (pGob->GetObjectFlags(Gob::GOB_FLAG_HAS_COLLISIONS) && pGob != m_pAurObject)
                 {
                     Vector vCenter = m_pPositions[pNode->m_nCenterVertex];
-                    float fRadius = pGob->m_fReserved1E8 + pNode->m_fSphereRadius;
-                    if ((vCenter - pGob->m_vPosition) * (vCenter - pGob->m_vPosition) < fRadius * fRadius)
+                    if ((vCenter - pGob->m_vPosition) * (vCenter - pGob->m_vPosition) < (pGob->m_fReserved1E8 + pNode->m_fSphereRadius) * (pGob->m_fReserved1E8 + pNode->m_fSphereRadius))
                     {
                         Vector vClosest;
                         for (int nCollision = 0; nCollision < pGob->m_lstCollisions.m_nCount; ++nCollision)
@@ -1582,24 +1581,26 @@ void PartCloth::DoCollisions()
     }
 
     Vector vPushOut;
-    Vector vMinimum;
-    Vector vMaximum;
-    for (int nCollider = 0; nCollider < m_lColliders.m_nCount; ++nCollider)
     {
-        PartCollision* pCollision = m_lColliders[nCollider];
-        pCollision->GetCollisionBox(vMinimum, vMaximum, pCollision->GetClothRadius());
-        for (nVertex = 0; nVertex < pNode->m_nVertexCount; ++nVertex)
+        Vector vMinimum;
+        Vector vMaximum;
+        for (int nCollider = 0; nCollider < m_lColliders.m_nCount; ++nCollider)
         {
-            Vector& vPosition = m_pPositions[nVertex];
-            bool bOutside = vPosition.m_fX < vMinimum.m_fX;
-            bOutside |= vPosition.m_fX > vMaximum.m_fX;
-            bOutside |= vPosition.m_fY < vMinimum.m_fY;
-            bOutside |= vPosition.m_fY > vMaximum.m_fY;
-            bOutside |= vPosition.m_fZ < vMinimum.m_fZ;
-            bOutside |= vPosition.m_fZ > vMaximum.m_fZ;
-            if (!bOutside && pCollision->CollidePoint(vPosition, vPushOut))
+            PartCollision* pCollision = m_lColliders[nCollider];
+            pCollision->GetCollisionBox(vMinimum, vMaximum, pCollision->GetClothRadius());
+            for (nVertex = 0; nVertex < pNode->m_nVertexCount; ++nVertex)
             {
-                vPosition = vPushOut;
+                Vector& vPosition = m_pPositions[nVertex];
+                bool bOutside = vPosition.m_fX < vMinimum.m_fX;
+                bOutside |= vPosition.m_fX > vMaximum.m_fX;
+                bOutside |= vPosition.m_fY < vMinimum.m_fY;
+                bOutside |= vPosition.m_fY > vMaximum.m_fY;
+                bOutside |= vPosition.m_fZ < vMinimum.m_fZ;
+                bOutside |= vPosition.m_fZ > vMaximum.m_fZ;
+                if (!bOutside && pCollision->CollidePoint(vPosition, vPushOut))
+                {
+                    vPosition = vPushOut;
+                }
             }
         }
     }
