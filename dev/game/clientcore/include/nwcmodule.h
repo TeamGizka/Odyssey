@@ -44,6 +44,7 @@ public:
     }
 
     void UnloadModule();
+    BOOL CanUpdate();
     int LoadModule();
     CExoString GetModuleTitle();
     void SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap);
@@ -52,9 +53,12 @@ public:
     void TurnCamera(float fTurn, float fTimeStep);
     void AcclTurnCamera(float fTurn, float fTimeStep);
     void ZoomCamera(float fZoom);
+    void AdjustCameraClipRange(float fNearAdjust, float fFarAdjust);
     void ScrollCamera(Vector vScroll);
     int GetNextCameraPosition(float fTimeStep, Vector* pPosition);
     void SetTimeOfDayState(unsigned char nState, unsigned long nTime);
+    void UpdateCameraModeNormal();
+    void UpdateCameraModeSW(float fTimeStep);
     void UpdateCameraModeChaseCam();
     void UpdateCameraModeBG();
     void UpdateCameraModeEQ(float fTimeStep);
@@ -70,9 +74,12 @@ public:
     int ShakeCamera(unsigned long nDelay, unsigned long nDuration);
     int BumpCamera(unsigned long nDelay);
     void UpdateCameraBumpAndShake(float fTimeDelta);
+    BOOL ReAttachHAKFile();
     CSWMiniGame* GetMiniGame();
     void UpdateCameraFollow(float fTimeDelta);
     BOOL RestoreCamera();
+    int InterpolateDist(float fTarget, float fRate, float fTime);
+    int InterpolateYaw(float fTarget, float fRate, float fTime);
 
     CAurCamera* GetCamera() { return m_pModuleCamera; }
     CSWCArea* GetArea() { return m_pArea; }

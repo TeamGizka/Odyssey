@@ -129,6 +129,13 @@ void CSWCameraOnAStick::SetPosition(Vector vPosition)
 void CSWCModule::UnloadModule()
 {
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCModule::CanUpdate()
+{
+    return m_pArea != NULL && m_pModuleCamera != NULL;
+}
+
 // PC 0x0063F660  Xbox 0x00062690
 int CSWCModule::LoadModule()
 {
@@ -601,6 +608,22 @@ void CSWCModule::ZoomCamera(float fZoom)
         m_bCameraMoved |= bChanged;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCModule::AdjustCameraClipRange(float fNearAdjust, float fFarAdjust)
+{
+    if (m_pArea != NULL && m_pArea->m_pScene != NULL)
+    {
+        float fNear;
+        float fFar;
+        m_pModuleCamera->GetClipDist(fNear, fFar);
+        m_pModuleCamera->SetClipDist(fNear, fFar + fFarAdjust);
+        m_pArea->m_pScene->GetFogRange(fNear, fFar);
+        m_pArea->m_pScene->SetFogRange(fNear, fFar + fFarAdjust);
+        m_bCameraMoved = TRUE;
+    }
+}
+
 // PC 0x00640240  Xbox 0x00063120
 void CSWCModule::ScrollCamera(Vector vScroll)
 {
@@ -703,6 +726,167 @@ void CSWCModule::SetTimeOfDayState(unsigned char nState, unsigned long nTime)
     m_fTimeOfDay = nTime * 0.001f;
     m_fTimeOfDayHours = nHours * 60.0f;
 }
+
+// Dead code: not in the PC executable
+void CSWCModule::UpdateCameraModeNormal()
+{
+    if (m_bCameraModeChanged != FALSE)
+    {
+        CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
+        if (pBehavior != NULL)
+        {
+            CAurBehaviorCameraFollow* pFollow = pBehavior->AsBehaviorCameraFollow();
+            if (pFollow != NULL)
+            {
+                pFollow->m_fMinDistance = 5.0f;
+                pFollow->m_fMaxDistance = 20.0f;
+                pFollow->m_fMinPitch = 1.0f;
+                pFollow->m_fMaxPitch = 50.0f;
+                g_fMinDist = 5.0f;
+                g_fMaxDist = 20.0f;
+                g_fMinPitch = 1.0f;
+                g_fMaxPitch = 50.0f;
+                m_vViewFollowOffset = Vector(0.0f, 0.0f, 1.0f);
+                pFollow->m_vOffset = m_vViewFollowOffset;
+                float fNear;
+                float fFar;
+                m_pModuleCamera->GetClipDist(fNear, fFar);
+                m_pModuleCamera->SetClipDist(fNear, 45.0f);
+                pFollow->m_fDistance = 20.0f;
+                pFollow->m_fPitch = 50.0f;
+                m_bCameraModeChanged = FALSE;
+            }
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCModule::UpdateCameraModeSW(float fTimeStep)
+{
+    CAurScene* pScene = NULL;
+    if (m_pArea != NULL)
+    {
+        pScene = m_pArea->m_pScene;
+    }
+    CSWCCreature* pPlayer =
+        g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    if (pScene != NULL && pPlayer != NULL)
+    {
+        CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
+        CAurBehaviorCameraFollow* pFollow;
+        if (pBehavior != NULL)
+        {
+            pFollow = pBehavior->AsBehaviorCameraFollow();
+        }
+        else
+        {
+            pFollow = NULL;
+        }
+        if (m_bCameraModeChanged != FALSE && pFollow != NULL)
+        {
+            pFollow->m_fMinDistance = 6.5f;
+            pFollow->m_fMaxDistance = 6.5f;
+            pFollow->m_fMinPitch = 1.0f;
+            pFollow->m_fMaxPitch = 62.0f;
+            g_fMinDist = 6.5f;
+            g_fMaxDist = 6.5f;
+            g_fMinPitch = 1.0f;
+            g_fMaxPitch = 62.0f;
+            m_vViewFollowOffset = Vector(0.0f, 0.0f, 1.0f);
+            pFollow->m_vOffset = m_vViewFollowOffset;
+            float fNear;
+            float fFar;
+            m_pModuleCamera->GetClipDist(fNear, fFar);
+            m_pModuleCamera->SetClipDist(fNear, 45.0f);
+            pFollow->m_fDistance = 6.5f;
+            pFollow->m_fPitch = 62.0f;
+            m_bCameraModeChanged = FALSE;
+        }
+        if (pPlayer->GetCurrentAnimation() == 10002 ||
+            pPlayer->GetCurrentAnimation() == 10003 ||
+            pPlayer->GetCurrentAnimation() == 10004 ||
+            pPlayer->GetCurrentAnimation() == 10078 ||
+            pPlayer->GetCurrentAnimation() == 10079 ||
+            pPlayer->GetCurrentAnimation() == 10084 ||
+            pPlayer->GetCurrentAnimation() == 10085 ||
+            pPlayer->GetCurrentAnimation() == 10086 ||
+            pPlayer->GetCurrentAnimation() == 10087)
+        {
+            if (m_bCameraMoved != FALSE)
+            {
+                m_bCameraFollowPaused = TRUE;
+            }
+            else
+            {
+                m_bCameraFollowPaused = FALSE;
+            }
+            if (m_bCameraFollowPaused == FALSE && m_bCameraMoved == FALSE)
+            {
+                Vector vOldDirection = m_vPlayerPosition - m_pModuleCamera->GetPosition();
+                Vector vNewDirection = pPlayer->m_vPosition - m_pModuleCamera->GetPosition();
+                if (vOldDirection * vOldDirection > 0.00001f)
+                {
+                    vOldDirection = normalize(vOldDirection);
+                }
+                else
+                {
+                    vOldDirection = Vector(0.0f, 1.0f, 0.0f);
+                }
+                if (vNewDirection * vNewDirection > 0.00001f)
+                {
+                    vNewDirection = normalize(vNewDirection);
+                }
+                else
+                {
+                    vNewDirection = Vector(1.0f, 0.0f, 0.0f);
+                }
+                float fOldYaw = Yaw(vOldDirection);
+                float fNewYaw = Yaw(vNewDirection);
+                float fDelta = fNewYaw - fOldYaw;
+                while (fDelta < -180.0f)
+                {
+                    fDelta += 360.0f;
+                }
+                while (fDelta > 180.0f)
+                {
+                    fDelta -= 360.0f;
+                }
+                float fTurn = fDelta < 0.0f ? -90.0f : 90.0f;
+                float fRemainingDelta = fNewYaw - (fTimeStep * fTurn + fOldYaw);
+                while (fRemainingDelta < -180.0f)
+                {
+                    fRemainingDelta += 360.0f;
+                }
+                while (fRemainingDelta > 180.0f)
+                {
+                    fRemainingDelta -= 360.0f;
+                }
+                if (fTurn > 0.0001f && fRemainingDelta < 0.0001f ||
+                    fTurn < 0.0001f && fRemainingDelta > 0.0001f)
+                {
+                    fTurn = (fNewYaw - fOldYaw) / fTimeStep;
+                }
+                if (pFollow != NULL)
+                {
+                    pFollow->m_fTurn = fTurn;
+                }
+                m_bCameraMoved = TRUE;
+                m_bCameraFollowTurning = TRUE;
+            }
+            m_vPlayerPosition = pPlayer->m_vPosition;
+        }
+        else
+        {
+            m_vPlayerPosition = pPlayer->m_vPosition;
+            if (m_bCameraMoved != FALSE)
+            {
+                m_bCameraFollowPaused = TRUE;
+                m_bCameraFollowTurning = FALSE;
+            }
+        }
+    }
+}
+
 // PC 0x00640700  Xbox 0x00063690
 void CSWCModule::UpdateCameraModeChaseCam()
 {
@@ -1360,6 +1544,28 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
         }
     }
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCModule::ReAttachHAKFile()
+{
+    if (m_resHak == "")
+    {
+        return TRUE;
+    }
+    CExoString sHak;
+    sHak = "HAK:";
+    sHak = sHak + CExoString((char*)m_resHak.GetResRef(), 16);
+    if (g_pExoResMan->RemoveEncapsulatedResourceFile(sHak))
+    {
+        if (g_pExoResMan->AddEncapsulatedResourceFile(sHak, 2))
+        {
+            return TRUE;
+        }
+        g_pExoResMan->RemoveEncapsulatedResourceFile(sHak);
+    }
+    return FALSE;
+}
+
 // PC 0x00641980  Xbox 0x000648F0
 CSWMiniGame* CSWCModule::GetMiniGame()
 {
@@ -1633,6 +1839,118 @@ BOOL CSWCModule::RestoreCamera()
     EXOXBOXASSERT(0);
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+int CSWCModule::InterpolateDist(float fTarget, float fRate, float fTime)
+{
+    if (m_pModuleCamera == NULL)
+    {
+        return TRUE;
+    }
+    CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
+    if (pBehavior == NULL)
+    {
+        return TRUE;
+    }
+    CAurBehaviorCameraFollow* pFollow = pBehavior->AsBehaviorCameraFollow();
+    if (pFollow == NULL)
+    {
+        return TRUE;
+    }
+    float fCurrent = m_pModuleCamera->GetDist();
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_EQ)
+    {
+        return TRUE;
+    }
+    float fSpeed = 0.0f;
+    if (fTarget > fCurrent)
+    {
+        fSpeed = -fRate;
+    }
+    else if (fTarget < fCurrent)
+    {
+        fSpeed = fRate;
+    }
+    float fNext = m_pModuleCamera->GetDist() * (float)pow(2.0, -fSpeed * fTime * 0.5f);
+    int nResult = TRUE;
+    if ((fCurrent > fTarget && fTarget > fNext) || (fCurrent < fTarget && fTarget < fNext))
+    {
+        pFollow->m_fDistance = fTarget;
+    }
+    else if (fCurrent != fTarget)
+    {
+        pFollow->m_fSpeed = fSpeed;
+        nResult = FALSE;
+    }
+    return nResult;
+}
+
+// Dead code: not in the PC executable
+int CSWCModule::InterpolateYaw(float fTarget, float fRate, float fTime)
+{
+    if (m_pModuleCamera == NULL)
+    {
+        return TRUE;
+    }
+    CAurBehavior* pBehavior = m_pModuleCamera->GetBehavior(-1);
+    if (pBehavior == NULL)
+    {
+        return TRUE;
+    }
+    CAurBehaviorCameraFollow* pFollow = pBehavior->AsBehaviorCameraFollow();
+    if (pFollow == NULL)
+    {
+        return TRUE;
+    }
+    while (fTarget < -180.0f)
+    {
+        fTarget += 360.0f;
+    }
+    while (fTarget > 180.0f)
+    {
+        fTarget -= 360.0f;
+    }
+    float fCurrent = m_pModuleCamera->GetYaw();
+    while (fCurrent < -180.0f)
+    {
+        fCurrent += 360.0f;
+    }
+    while (fCurrent > 180.0f)
+    {
+        fCurrent -= 360.0f;
+    }
+    float fDelta = fTarget - fCurrent;
+    while (fDelta < -180.0f)
+    {
+        fDelta += 360.0f;
+    }
+    while (fDelta > 180.0f)
+    {
+        fDelta -= 360.0f;
+    }
+    float fSpeed = 0.0f;
+    if (fDelta < 0.0f)
+    {
+        fSpeed = -fRate;
+    }
+    else if (fDelta > 0.0f)
+    {
+        fSpeed = fRate;
+    }
+    int nResult = TRUE;
+    float fNext = fCurrent + fSpeed * fTime;
+    if ((fCurrent > fTarget && fTarget > fNext) || (fCurrent < fTarget && fTarget < fNext))
+    {
+        pFollow->m_fYaw = fTarget;
+    }
+    else if (fCurrent != fTarget)
+    {
+        pFollow->m_fTurn = fSpeed;
+        nResult = FALSE;
+    }
+    return nResult;
+}
+
 // PC 0x006422E0  Xbox 0x000652B0
 float CSWCModule::UpdateNormalCameraCollision(float fTimeDelta, float fZoom)
 {

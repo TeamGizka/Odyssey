@@ -297,6 +297,27 @@ void CExoMoviePlayerInternal::HideFadePanel()
     }
     m_critSect.LeaveCriticalSection();
 }
+
+// Dead code: not in the PC executable
+void CExoMoviePlayerInternal::PauseMovie()
+{
+    if (m_hBink != NULL && !m_bPaused)
+    {
+        m_bPaused = TRUE;
+        BinkPause(m_hBink, 1);
+    }
+}
+
+// Dead code: not in the PC executable
+void CExoMoviePlayerInternal::UnpauseMovie()
+{
+    if (m_hBink != NULL && m_bPaused == TRUE)
+    {
+        m_bPaused = FALSE;
+        BinkPause(m_hBink, 0);
+    }
+}
+
 // PC 0x00404F40
 void CExoMoviePlayerInternal::OnWindowPosChanging(WINDOWPOS* pWindowPos)
 {

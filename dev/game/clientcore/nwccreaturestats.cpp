@@ -154,6 +154,83 @@ CExoString CSWCCreatureStats::GetRaceString()
 
     return m_sSubRace;
 }
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats::GetCreatureChallengeRating(CSWCCreature* pCreature)
+{
+    CSWCCreatureStats* pStats = pCreature->GetStats();
+    float fChallengeRating = pStats->m_fChallengeRating;
+    if (fChallengeRating == 0.0f)
+    {
+        fChallengeRating = (float)pStats->GetLevel() + 5.0f;
+    }
+    return GetChallengeRatingbyCR(fChallengeRating);
+}
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats::GetChallengeRatingbyCR(float fChallengeRating)
+{
+    int nLevel = GetLevel();
+    int nRating;
+
+    if (fChallengeRating >= 1.0f)
+    {
+        nRating = (int)fChallengeRating + 5;
+    }
+    else if (fChallengeRating < 0.15f)
+    {
+        nRating = 1;
+    }
+    else if (fChallengeRating >= 0.15f && fChallengeRating < 0.2f)
+    {
+        nRating = 2;
+    }
+    else if (fChallengeRating >= 0.2f && fChallengeRating < 0.3f)
+    {
+        nRating = 3;
+    }
+    else if (fChallengeRating >= 0.3f && fChallengeRating < 0.45f)
+    {
+        nRating = 4;
+    }
+    else
+    {
+        nRating = 5;
+    }
+
+    if (nRating < nLevel)
+    {
+        return 0;
+    }
+    if (nRating < nLevel + 2)
+    {
+        return 1;
+    }
+    if (nRating < nLevel + 4)
+    {
+        return 2;
+    }
+    if (nRating < nLevel + 6)
+    {
+        return 3;
+    }
+    if (nRating < nLevel + 8)
+    {
+        return 4;
+    }
+    if (nRating < nLevel + 10)
+    {
+        return 5;
+    }
+    return 6;
+}
+
+// Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetCreatureChallengeRatingColor(CSWCCreature* pCreature)
+{
+    return "";
+}
+
 // PC 0x00647720  Xbox 0x000AA030
 short CSWCCreatureStats::GetArmorClass(int nType)
 {
@@ -182,6 +259,13 @@ unsigned char CSWCCreatureStats::GetClassLevel(unsigned char nIndex)
     }
     return m_aClassInfo[nIndex].m_nLevel;
 }
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats::GetExpNeededForLevelUp()
+{
+    return g_pRules->GetExperienceForLevel(GetLevel());
+}
+
 // PC 0x00647770  Xbox 0x000AA080
 void CSWCCreatureStats::SetClass(unsigned char nIndex, unsigned char nClass)
 {
@@ -379,6 +463,85 @@ int CSWCCreatureStats::GetNumOffHandAttacks()
     }
     return 0;
 }
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats::GetModifiedAttackValue(int nAttack)
+{
+    if (m_pCombatInformation != NULL)
+    {
+        if (m_bUseMonkAttackTables)
+        {
+            return GetBaseAttackBonus() - 3 * nAttack;
+        }
+        return GetBaseAttackBonus() - 5 * nAttack;
+    }
+    return 0;
+}
+
+// Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetGeneralAttackBonusString(CSWCCreature* pCreature, BOOL bOffHand)
+{
+    CExoString sAttack = "";
+    if (m_pCombatInformation != NULL)
+    {
+        int nBonus = 0;
+        for (int i = 0; i < m_pCombatInformation->m_pAttackList.num; i++)
+        {
+            CCombatInformationNode* pNode = m_pCombatInformation->m_pAttackList[i];
+            if ((pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_MISC ||
+                 pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_UNARMED ||
+                 pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_ONHAND ||
+                 pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_OFFHAND) &&
+                pNode->m_nVersusRace == g_pRules->m_nNumRaces && pNode->m_nVersusGoodEvil == 0)
+            {
+                if ((bOffHand && pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_ONHAND) ||
+                    (!bOffHand && pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_OFFHAND))
+                {
+                    if (pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND) == OBJECT_INVALID ||
+                        pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_UNARMED)
+                    {
+                        nBonus += pNode->m_nModifier;
+                    }
+                }
+            }
+        }
+
+        int nAttacks;
+        if (!bOffHand)
+        {
+            nAttacks = GetNumOnHandAttacks();
+            nBonus += m_pCombatInformation->GetOnHandAttackMod();
+        }
+        else
+        {
+            nAttacks = GetNumOffHandAttacks();
+            nBonus += m_pCombatInformation->GetOffHandAttackMod();
+        }
+        nBonus += GetCombatModeAttackModifier(pCreature);
+
+        for (int nAttack = 0; nAttack < nAttacks; nAttack++)
+        {
+            if (nAttack != 0)
+            {
+                sAttack = sAttack + "/";
+            }
+            if (nBonus + GetModifiedAttackValue(nAttack) < 0)
+            {
+                sAttack = sAttack + "-" + CExoString(abs(nBonus + GetModifiedAttackValue(nAttack)));
+            }
+            else if (nBonus + GetModifiedAttackValue(nAttack) == 0)
+            {
+                sAttack = sAttack + CExoString(nBonus + GetModifiedAttackValue(nAttack));
+            }
+            else
+            {
+                sAttack = sAttack + "+" + CExoString(nBonus + GetModifiedAttackValue(nAttack));
+            }
+        }
+    }
+    return sAttack;
+}
+
 // PC 0x00647AE0  Xbox 0x000AA3F0
 int CSWCCreatureStats::CalculateNumAttacks()
 {
@@ -412,6 +575,36 @@ CExoString CSWCCreatureStats::GetAlignmentInfo()
     sInfo.Format("%s (%d)", strRes.m_sString.CStr(), m_nGoodEvilAlignment);
     return sInfo;
 }
+
+// Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetArcaneSpellFailureInfo()
+{
+    CExoString sInfo = "";
+    if (m_pCombatInformation != NULL)
+    {
+        sInfo.Format("%d%%", m_pCombatInformation->GetArcaneSpellFailure());
+    }
+    return sInfo;
+}
+
+// Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetArmorCheckPenaltyInfo()
+{
+    CExoString sInfo = "";
+    if (m_pCombatInformation != NULL)
+    {
+        if (m_pCombatInformation->GetArmorCheckPenalty() > 0)
+        {
+            sInfo.Format("-%d", m_pCombatInformation->GetArmorCheckPenalty());
+        }
+        else
+        {
+            sInfo.Format("%d", m_pCombatInformation->GetArmorCheckPenalty());
+        }
+    }
+    return sInfo;
+}
+
 // PC 0x00647B80  Xbox 0x000AA520
 void CSWCCreatureStats::SetPortraitId(unsigned short nPortraitId)
 {
@@ -776,6 +969,142 @@ int CSWCCreatureStats::GetCombatModeDamageModifier(CSWCCreature* pCreature)
     }
     return 0;
 }
+
+// Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetDamageBonusString(CSWCCreature* pCreature, int nDamage, BOOL bOffHand)
+{
+    CExoString sResult = "";
+    STR_RES strRes;
+
+    if (m_pCombatInformation == NULL)
+    {
+        return sResult;
+    }
+
+    CCombatInformationNode* pNode = m_pCombatInformation->m_pDamageList[nDamage];
+    if (pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_MISC &&
+        pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_ONHAND &&
+        pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_OFFHAND &&
+        pNode->m_nWeaponWield != CCombatInformationNode::WEAPON_UNARMED)
+    {
+        return sResult;
+    }
+    if (bOffHand)
+    {
+        if (pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_ONHAND)
+        {
+            return "";
+        }
+    }
+    else if (pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_OFFHAND)
+    {
+        return "";
+    }
+    if (pCreature->GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND) != OBJECT_INVALID &&
+        pNode->m_nWeaponWield == CCombatInformationNode::WEAPON_UNARMED)
+    {
+        return "";
+    }
+
+    int nModifier = pNode->m_nModifier + GetCombatModeDamageModifier(pCreature);
+    unsigned char nDamageType = pNode->m_nModifierType;
+    if (nModifier > 5)
+    {
+        int nStrRef;
+        g_pRules->m_p2DArrays->m_pIPRPDamage->GetINTEntry(nModifier, CExoString("GameString"), &nStrRef);
+        g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+        sResult = sResult + "    +" + strRes.m_sString;
+    }
+    else if (nModifier < 0)
+    {
+        sResult = CExoString("    -") + CExoString(-nModifier);
+    }
+    else
+    {
+        sResult = sResult + "    +" + CExoString(nModifier);
+    }
+
+    if (nDamageType <= CCombatInformationNode::DAMAGE_UNKNOWN)
+    {
+        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+    }
+    else
+    {
+        strRes.m_sString = "";
+    }
+    sResult = sResult + " " + strRes.m_sString;
+
+    BOOL bVersus = FALSE;
+    if (pNode->m_nVersusGoodEvil != 0)
+    {
+        g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
+        sResult = sResult + " " + strRes.m_sString + " ";
+        bVersus = TRUE;
+        switch (pNode->m_nVersusGoodEvil)
+        {
+        case 2:
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes, CTlkTable::GENDER_MALE);
+            break;
+        case 3:
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes, CTlkTable::GENDER_MALE);
+            break;
+        case 1:
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes, CTlkTable::GENDER_MALE);
+            break;
+        }
+        sResult = sResult + strRes.m_sString;
+    }
+    if (pNode->m_nVersusRace != g_pRules->m_nNumRaces)
+    {
+        if (bVersus)
+        {
+            sResult = sResult + " ";
+        }
+        else
+        {
+            g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
+            sResult = sResult + " " + strRes.m_sString + " ";
+        }
+        g_pTlkTable->Fetch(g_pRules->m_lstRaces[pNode->m_nVersusRace].m_nNamePluralStrRef,
+                           strRes, CTlkTable::GENDER_MALE);
+        sResult = sResult + strRes.m_sString;
+    }
+    return sResult;
+}
+
+// Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetCriticalHitInfo(BOOL bOffHand)
+{
+    CExoString sInfo = "";
+    STR_RES strRes;
+
+    if (m_pCombatInformation != NULL)
+    {
+        int nRange;
+        int nMultiplier;
+        if (!bOffHand)
+        {
+            nMultiplier = m_pCombatInformation->GetOnHandCriticalMultiplier();
+            nRange = 21 - m_pCombatInformation->GetOnHandCriticalRange();
+        }
+        else
+        {
+            nMultiplier = m_pCombatInformation->GetOffHandCriticalMultiplier();
+            nRange = 21 - m_pCombatInformation->GetOffHandCriticalRange();
+        }
+        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        if (nRange == 20 || nRange == 21)
+        {
+            sInfo.Format(" (%s 20 / x%d)", strRes.m_sString.CStr(), nMultiplier);
+        }
+        else
+        {
+            sInfo.Format(" (%s %d-20 / x%d)", strRes.m_sString.CStr(), nRange, nMultiplier);
+        }
+    }
+    return sInfo;
+}
+
 // PC 0x00648150  Xbox 0x000AABB0
 inline char CSWCCreatureStats::GetSTRMod()
 {
@@ -909,6 +1238,171 @@ unsigned char CSWCCreatureStats::GetLevel()
     }
     return nLevel;
 }
+
+// Dead code: not in the PC executable
+void CSWCCreatureStats::ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct)
+{
+    BOOL bSuccess = TRUE;
+    CExoString sName;
+    CExoLocString lsName;
+
+    lsName = pGFF->ReadFieldCExoLocString(pStruct, "FirstName", bSuccess, CExoLocString());
+    lsName.GetStringLoc(0, &sName, 0);
+    m_sFirstName = sName;
+    lsName = pGFF->ReadFieldCExoLocString(pStruct, "LastName", bSuccess, CExoLocString());
+    lsName.GetStringLoc(0, &sName, 0);
+    m_sLastName = sName;
+    lsName = pGFF->ReadFieldCExoLocString(pStruct, "Description", bSuccess, CExoLocString());
+    lsName.GetStringLoc(0, &sName, 0);
+    m_sDescription = sName;
+    m_nGender = pGFF->ReadFieldBYTE(pStruct, "Gender", bSuccess, m_nGender);
+    m_nRace = pGFF->ReadFieldBYTE(pStruct, "Race", bSuccess, m_nRace);
+    m_sSubRace = pGFF->ReadFieldCExoString(pStruct, "Subrace", bSuccess, m_sSubRace);
+    m_nSubraceIndex = pGFF->ReadFieldBYTE(pStruct, "SubraceIndex", bSuccess, m_nSubraceIndex);
+    m_nStartingPackage = pGFF->ReadFieldBYTE(pStruct, "StartingPackage", bSuccess, m_nStartingPackage);
+    m_nArmorClass = pGFF->ReadFieldSHORT(pStruct, "ArmorClass", bSuccess, m_nArmorClass);
+
+    CResList classList;
+    if (pGFF->GetList(&classList, pStruct, "ClassList") &&
+        (unsigned char)pGFF->GetListCount(&classList) != 0)
+    {
+        m_nClassCount = pGFF->GetListCount(&classList);
+        if (m_nClassCount > 2)
+        {
+            m_nClassCount = 2;
+        }
+        for (unsigned char i = 0; i < m_nClassCount; i++)
+        {
+            CResStruct classStruct;
+            if (pGFF->GetListElement(&classStruct, &classList, i))
+            {
+                int nClass = pGFF->ReadFieldINT(&classStruct, "Class", bSuccess, GetClass(i));
+                if (bSuccess == TRUE && nClass != -1)
+                {
+                    SetClass(i, nClass);
+                }
+                if (GetClass(i) != CLASS_TYPE_INVALID)
+                {
+                    unsigned char nLevel =
+                        pGFF->ReadFieldSHORT(&classStruct, "ClassLevel", bSuccess, GetClassLevel(i));
+                    if (nLevel != 0)
+                    {
+                        SetClassLevel(i, nLevel);
+                    }
+                }
+            }
+        }
+        while (m_nClassCount > 1 && GetClass(m_nClassCount - 1) == CLASS_TYPE_INVALID)
+        {
+            m_nClassCount--;
+        }
+    }
+
+    CSWRace* pRace = &g_pRules->m_lstRaces[m_nRace];
+    m_aAbilities[ABILITY_STRENGTH] =
+        pGFF->ReadFieldBYTE(pStruct, "Str", bSuccess, m_aAbilities[ABILITY_STRENGTH]);
+    m_aAbilities[ABILITY_DEXTERITY] =
+        pGFF->ReadFieldBYTE(pStruct, "Dex", bSuccess, m_aAbilities[ABILITY_DEXTERITY]);
+    m_aAbilities[ABILITY_INTELLIGENCE] =
+        pGFF->ReadFieldBYTE(pStruct, "Int", bSuccess, m_aAbilities[ABILITY_INTELLIGENCE]);
+    m_aAbilities[ABILITY_WISDOM] =
+        pGFF->ReadFieldBYTE(pStruct, "Wis", bSuccess, m_aAbilities[ABILITY_WISDOM]);
+    m_aAbilities[ABILITY_CONSTITUTION] =
+        pGFF->ReadFieldBYTE(pStruct, "Con", bSuccess, m_aAbilities[ABILITY_CONSTITUTION]);
+    m_aAbilities[ABILITY_CHARISMA] =
+        pGFF->ReadFieldBYTE(pStruct, "Cha", bSuccess, m_aAbilities[ABILITY_CHARISMA]);
+    m_nStrength = m_aAbilities[ABILITY_STRENGTH] + pRace->GetStrengthAdjust();
+    m_nDexterity = m_aAbilities[ABILITY_DEXTERITY] + pRace->GetDexterityAdjust();
+    m_nIntelligence = m_aAbilities[ABILITY_INTELLIGENCE] + pRace->GetIntelligenceAdjust();
+    m_nWisdom = m_aAbilities[ABILITY_WISDOM] + pRace->GetWisdomAdjust();
+    m_nConstitution = m_aAbilities[ABILITY_CONSTITUTION] + pRace->GetConstitutionAdjust();
+    m_nCharisma = m_aAbilities[ABILITY_CHARISMA] + pRace->GetCharismaAdjust();
+
+    m_nHitPointsBase = pGFF->ReadFieldSHORT(pStruct, "HitPoints", bSuccess, m_nHitPointsBase);
+    m_nMaxHitPoints = pGFF->ReadFieldSHORT(pStruct, "MaxHitPoints", bSuccess, m_nMaxHitPoints);
+    m_nCurrentHitPoints = pGFF->ReadFieldSHORT(pStruct, "PregameCurrent", bSuccess, 0);
+    m_nExperience = pGFF->ReadFieldDWORD(pStruct, "Experience", bSuccess, m_nExperience);
+
+    unsigned short nPortraitId = pGFF->ReadFieldWORD(pStruct, "PortraitId", bSuccess, 0xFFFF);
+    SetPortraitId(nPortraitId);
+    if (nPortraitId >= 0xFFFE)
+    {
+        CResRef cPortrait =
+            pGFF->ReadFieldCResRef(pStruct, "Portrait", bSuccess, m_cPortrait.GetPortrait(0));
+        CheckCustomPortrait(&cPortrait, m_nGender == CCAppearanceInfo::GENDER_FEMALE);
+        m_cPortrait.CResRef::operator=(cPortrait);
+    }
+
+    unsigned char nGoodEvil = pGFF->ReadFieldBYTE(pStruct, "GoodEvil", bSuccess, m_nGoodEvilAlignment);
+    if (nGoodEvil > GOOD_EVIL_LIGHT_SIDE)
+    {
+        nGoodEvil = GOOD_EVIL_LIGHT_SIDE;
+    }
+    m_nGoodEvilAlignment = nGoodEvil;
+    m_nReflexSave = pGFF->ReadFieldCHAR(pStruct, "RefSaveThrow", bSuccess, m_nReflexSave);
+    m_nWillSave = pGFF->ReadFieldCHAR(pStruct, "WillSaveThrow", bSuccess, m_nWillSave);
+    m_nFortitudeSave = pGFF->ReadFieldCHAR(pStruct, "FortSaveThrow", bSuccess, m_nFortitudeSave);
+
+    CResList skillList;
+    if (pGFF->GetList(&skillList, pStruct, "SkillList"))
+    {
+        unsigned long nSkillCount = pGFF->GetListCount(&skillList);
+        for (unsigned short nSkill = 0; nSkill < nSkillCount; nSkill++)
+        {
+            CResStruct skillStruct;
+            if (pGFF->GetListElement(&skillStruct, &skillList, nSkill))
+            {
+                SetSkillRankBase(nSkill, pGFF->ReadFieldBYTE(&skillStruct, "Rank", bSuccess,
+                                                             GetSkillRankBase(nSkill)));
+            }
+        }
+    }
+    UpdateAbilityModifiedSkillRanks();
+
+    CResList featList;
+    if (pGFF->GetList(&featList, pStruct, "FeatList"))
+    {
+        unsigned long nFeatCount = pGFF->GetListCount(&featList);
+        for (unsigned short nIndex = 0; nIndex < nFeatCount; nIndex++)
+        {
+            CResStruct featStruct;
+            if (pGFF->GetListElement(&featStruct, &featList, nIndex))
+            {
+                unsigned short nFeat = pGFF->ReadFieldWORD(&featStruct, "Feat", bSuccess, 0);
+                if (bSuccess)
+                {
+                    m_lstFeats.AddUnique(nFeat);
+                }
+            }
+        }
+    }
+
+    for (unsigned char nClass = 0; nClass < m_nClassCount; nClass++)
+    {
+        CResStruct classStruct;
+        if (pGFF->GetListElement(&classStruct, &classList, nClass))
+        {
+            CExoString sKnownList;
+            sKnownList.Format("%s%d", "KnownList", 0);
+            CResList knownList;
+            if (pGFF->GetList(&knownList, &classStruct, sKnownList.CStr()))
+            {
+                for (unsigned long nSpell = 0; nSpell < pGFF->GetListCount(&knownList); nSpell++)
+                {
+                    CResStruct spellStruct;
+                    if (pGFF->GetListElement(&spellStruct, &knownList, nSpell))
+                    {
+                        AddKnownSpell(nClass, pGFF->ReadFieldWORD(&spellStruct, "Spell", bSuccess, 0xFFFF));
+                    }
+                }
+            }
+        }
+    }
+
+    InitializeCombatInformation();
+    m_pCombatInformation->LoadData(pGFF, pStruct);
+}
+
 // PC 0x00648470  Xbox 0x000AAED0
 CExoString CSWCCreatureStats::GetClassesString(char cSeparator)
 {
@@ -993,6 +1487,13 @@ unsigned short CSWCCreatureStats::GetBonusFeat(unsigned short nFeat)
     }
     return m_lstBonusFeats.element[nFeat];
 }
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats::SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel)
+{
+    return 0;
+}
+
 // PC 0x00649520  Xbox 0x000ABF90
 void CSWCCreatureStats::ClearKnownSpells()
 {
@@ -1047,6 +1548,32 @@ unsigned char CSWCCreatureStats_ClassInfo::GetSpellsPerDayLeft(unsigned char nLe
     }
     return m_aSpellsPerDayLeft[nLevel];
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCCreatureStats::GetSpellMinAbilityMet(unsigned char nClass, unsigned char nLevel)
+{
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+void CSWCCreatureStats::SetSpellsPerDayLeft(unsigned char nClass, unsigned char nLevel,
+                                            unsigned char nSpells)
+{
+    if (nClass < 2)
+    {
+        m_aClassInfo[nClass].SetSpellsPerDayLeft(nLevel, nSpells);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreatureStats_ClassInfo::SetSpellsPerDayLeft(unsigned char nLevel, unsigned char nSpells)
+{
+    if (nLevel < SPELL_LEVEL_COUNT)
+    {
+        m_aSpellsPerDayLeft[nLevel] = nSpells;
+    }
+}
+
 // PC 0x006495F0  Xbox 0x000AC060
 CSWCCreatureStats_ClassInfo::~CSWCCreatureStats_ClassInfo()
 {

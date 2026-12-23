@@ -12,6 +12,7 @@
 #include "nwscript.h"
 #include "gameobjectarray.h"
 #include "nwsstore.h"
+#include "nwsplayer.h"
 
 #define NWSSTORE_DEBUG 0
 
@@ -211,6 +212,13 @@ BOOL CSWSStore::RemoveItemFromInventory(CSWSItem* pItem)
 {
     return m_pItemRepository->RemoveItem(pItem);
 }
+
+// Dead code: not in the PC executable
+void CSWSStore::AddCustomer(CSWSPlayer* pPlayer)
+{
+    m_oidCustomer = pPlayer->GetGameObject()->GetId();
+}
+
 // Dead code: not in the PC executable
 void CSWSStore::RemoveCustomer(CSWSPlayer* pPlayer)
 {

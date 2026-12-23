@@ -230,6 +230,7 @@ public:
     BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, float* pfAlpha,
                           int* pnFormat);
     unsigned char* GetTextureDataPtr();
+    unsigned long GetTextureDataSize();
     int Load();
     void Unload();
     BOOL ReadTextureHeader(int* pnA, int* pnB, float* pfC, int* pnD);
@@ -473,6 +474,7 @@ public:
     static unsigned char* GetRaster(char*, int*, int*, int*);
     static unsigned char* GetFontRaster(char* sFileName, void** ppFontData,
                                         int* pWidth, int* pHeight, int* pBPP);
+    static void ReleaseFontRaster(void*);
     static void ReleaseLayeredRaster(void*, int, int);
     static void ReleaseRaster(void*, int, int, int, int, int, int, bool);
     static void* GetResource(char*, char*, int*);
@@ -502,6 +504,7 @@ public:
     static unsigned char* Get16BitRaster(char*, int*, int*, float*, int*);
     static int SetTexturePack(unsigned char, CExoString const&);
     static void RequestModel(char*);
+    static int GetVideoModes(CExoArrayList<CExoString>&, CExoArrayList<unsigned long>&, unsigned char);
     static int IsResident(char*);
     CAuroraInterface();
     static CAuroraModel* GetModelResHelper(CExoString const&, int, int*,

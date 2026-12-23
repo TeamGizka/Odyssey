@@ -59,6 +59,7 @@ public:
     BOOL SetAnimationWithoutTrigger(unsigned short nAnimation);
     void SetState(unsigned char nState);
     void ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature);
+    void ToggleLockState();
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,
                                    unsigned short nFlags);
     void MenuActionSecurity(OBJECT_ID oidDoor, CSWCCreature* pCreature);

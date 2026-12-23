@@ -110,6 +110,16 @@ void CExoSoundSource::SetPitchVariance(float fVariance)
         pInternal->SetPitchVariance(fVariance);
     }
 }
+
+// Dead code: not in the PC executable
+float CExoSoundSource::GetPitchVariance()
+{
+    if (m_pcExoSoundSourceInternal != NULL)
+    {
+        return m_pcExoSoundSourceInternal->m_fPitchVariance;
+    }
+    return 0.0f;
+}
 // PC 0x005D59D0  Xbox 0x001528E0
 void CExoSoundSource::SetLooping(BOOL bLooping)
 {
@@ -134,6 +144,16 @@ void CExoSoundSource::SetPosition(const Vector& vPosition, float fRadius)
         vSoundPosition.m_fZ += fRadius;
         pInternal->SetPosition(vSoundPosition);
     }
+}
+
+// Dead code: not in the PC executable
+Vector CExoSoundSource::GetPosition()
+{
+    if (m_pcExoSoundSourceInternal != NULL)
+    {
+        return m_pcExoSoundSourceInternal->m_vPosition;
+    }
+    return Vector(0.0f, 0.0f, 0.0f);
 }
 // PC 0x005D5A20  Xbox 0x00152940
 void CExoSoundSource::Stop()
@@ -568,6 +588,15 @@ void CExoSound::StopAllOneShots()
     }
 }
 
+// Dead code: not in the PC executable
+void CExoSound::SetEnvironment(unsigned char nEnvironment)
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        m_pcExoSoundInternal->SetEnvironment(nEnvironment);
+    }
+}
+
 #ifdef _XBOX
 // Xbox 0x00152D90
 void CExoSound::SetSpeakerType(char nSpeakerType)
@@ -602,8 +631,18 @@ void CExoSound::SetEnvironmentEffectLevel(float fLevel)
         pInternal->SetEnvironmentEffectLevel(fLevel);
     }
 }
-
 #endif
+
+// Dead code: not in the PC executable
+float CExoSound::GetEnvironmentEffectLevel()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->m_fReverbLevel;
+    }
+    return 0.0f;
+}
+
 void CExoSound::SetSoundMode(int nMode)  // PC 0x005D5E80  Xbox 0x00152DC0
 {
     CExoSoundInternal* pInternal;
@@ -666,6 +705,16 @@ CExoSoundSourceInternal* CExoSoundSource::SetDistance(float fMaxDistance,
         pInternal->SetDistance(fMaxDistance, fMinDistance);
     }
     return pInternal;
+}
+
+// Dead code: not in the PC executable
+void CExoSoundSource::GetDistance(float* pfMinDistance, float* pfMaxDistance)
+{
+    if (m_pcExoSoundSourceInternal != NULL)
+    {
+        *pfMinDistance = m_pcExoSoundSourceInternal->m_fMaxVolumeDist;
+        *pfMaxDistance = m_pcExoSoundSourceInternal->m_fMinVolumeDist;
+    }
 }
 // PC 0x005D61C0  Xbox 0x00152EF0
 void CExoSoundSource::SetResRef(const CResRef& cResRef, BOOL bRequest)
@@ -814,6 +863,15 @@ float CExoSound::Get2D3DBias()
     else
     {
         return 0.5f;
+    }
+}
+
+// Dead code: not in the PC executable
+void CExoSound::Test2D3DBias()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        m_pcExoSoundInternal->Test2D3DBias();
     }
 }
 // PC 0x005D63A0

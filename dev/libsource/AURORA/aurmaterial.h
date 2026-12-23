@@ -122,8 +122,11 @@ public:
     void PurgeBadTexture(SafePointer<CAurTexture>& pTexture);
     int BindTexture0();
     int BindTexture1();
+    unsigned int BindBumpyShinyMap();
     unsigned int BindEnvMap();
     unsigned int GetTextureTID();
+    unsigned int GetBumpyShinyMapTID();
+    unsigned int GetEnvMapTID();
     int SetDownSampling(int nMax);
     int BumpMapIsSpecular();
     Vector GetBumpMapSpecularColor();

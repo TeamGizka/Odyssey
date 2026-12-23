@@ -890,6 +890,14 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00620620
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::ResetDrivingTimers(float fTime)
+{
+    unsigned __int64 nTime = m_pPauseTimer->GetSnapshotTime() - (500000 - (int)(fTime * 500000.0));
+    m_nDriveTimeLow = (int)nTime;
+    m_nDriveTimeHigh = (int)(nTime >> 32);
+}
 #endif
 #ifndef _XBOX
 int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00621210

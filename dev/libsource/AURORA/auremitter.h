@@ -258,6 +258,16 @@ public:
     MdlNodeTriMesh* AsMdlNodeTriMesh();
     MdlNodeAABB* AsMdlNodeAABB();
     MdlNodeLightsaber* AsMdlNodeLightsaber();
+    int IsMdlNodeEmitter();
+    int IsMdlNodeAnimMesh();
+    int IsMdlNodeCamera();
+    int IsMdlNodeDanglyMesh();
+    int IsMdlNodeLight();
+    int IsMdlNodeReference();
+    int IsMdlNodeSkin();
+    int IsMdlNodeTriMesh();
+    int IsMdlNodeAABB();
+    int IsMdlNodeTrigger();
 #ifdef _XBOX
     MdlNodeTrigger* AsMdlNodeTrigger();
 #else
@@ -274,9 +284,7 @@ public:
 
     char* TranslateNodeName();
     void PostProcessDispatch();
-#ifdef _XBOX
-    void SortChildrenByTransparency();
-#endif
+    void ReorderChildren();
     void ProcessSkinSeams();
     int CreateSkinNodeList(List<MdlNodeTriMesh*>& lstNodes);
     void InternalPostProcess();
@@ -309,6 +317,7 @@ public:
     bool IsPointToPointSel();
     bool IsInheritingVelocity();
     bool IsRandom();
+    bool IsTinted();
 #ifdef _XBOX
     bool IsSplat();
     unsigned char IsDepthTexture();

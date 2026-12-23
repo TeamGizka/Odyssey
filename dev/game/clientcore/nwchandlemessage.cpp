@@ -10188,6 +10188,13 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundVolume()
     }
     return TRUE;
 }
+
+// Dead code: not in the PC executable
+void CSWCMessage::HandleSaveLoadErrorPanelExit(int nResult)
+{
+    g_pAppManager->GetClientExoApp()->ShutDownToMainMenu();
+}
+
 // PC 0x00654700  Xbox 0x00079F00
 BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
 {

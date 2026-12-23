@@ -145,6 +145,12 @@ void CSWCPlaceable::BashPlaceable(OBJECT_ID oidUser,
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCPlaceable::ToggleLockState()
+{
+}
+
 // PC 0x006826E0  Xbox 0x000B7820
 BOOL CSWCPlaceable::LoadLight()
 {
@@ -333,6 +339,12 @@ BOOL CSWCPlaceable::ApplyShadowBlob()
     }
     return bResult;
 }
+
+// Dead code: not in the PC executable
+void CSWCPlaceable::ShowFeedbackBubbleText()
+{
+}
+
 // PC 0x00646650
 void CSWCPlaceable::UnloadModel(unsigned char nModel)
 {

@@ -617,6 +617,13 @@ int CExoSoundInternal::GetMutable(CExoSoundSourceInternal* pSource)
     return 1;
 }
 
+// Dead code: not in the PC executable
+void CExoSoundInternal::Test2D3DBias()
+{
+    PlayOneShotSound("soundbias_test", CExoSound::PRIORITY_GROUP_GUI, 250, 0, 0.0f, 0.0f);
+    Play3DOneShotSound("soundbias_test", m_vListenerPosition, CExoSound::PRIORITY_GROUP_GUI, 1000, 0, 0.0f, 0.0f);
+}
+
 #ifndef _XBOX
 int CExoSoundInternal::GetMutable(CExoStreamingSoundSourceInternal* pSource)  // PC 0x006054E0
 {
@@ -985,6 +992,36 @@ void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  /
 
     pSource->SetVolume(pSource->GetVolume(), 0, fScale);
     AIL_resume_sample(p2DVoice->m_hSample);
+}
+
+// Dead code: not in the PC executable
+int CExoSoundInternal::GetNumber2DSamplesPlaying()
+{
+    int nPlaying = 0;
+
+    for (int nVoice = 0; nVoice < m_n2DVoices; nVoice++)
+    {
+        if (m_p2DVoices[nVoice].m_pSource != NULL && m_p2DVoices[nVoice].m_pSource->IsPlaying())
+        {
+            nPlaying++;
+        }
+    }
+    return nPlaying;
+}
+
+// Dead code: not in the PC executable
+int CExoSoundInternal::GetNumber3DSamplesPlaying()
+{
+    int nPlaying = 0;
+
+    for (int nVoice = 0; nVoice < m_n3DVoices; nVoice++)
+    {
+        if (m_p3DVoices[nVoice].m_pSource != NULL && m_p3DVoices[nVoice].m_pSource->IsPlaying())
+        {
+            nPlaying++;
+        }
+    }
+    return nPlaying;
 }
 #endif
 // PC 0x005D7550  Xbox 0x0014FBD0

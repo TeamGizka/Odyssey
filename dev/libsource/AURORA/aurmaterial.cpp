@@ -168,6 +168,16 @@ int Material::BindTexture1()
     AsTexture(m_pTexture1)->Bind();
     return AurTextureGetTID(AsTexture(m_pTexture1));
 }
+
+// Dead code: not in the PC executable
+unsigned int Material::BindBumpyShinyMap()
+{
+    PurgeBadTexture(m_pEnvMap);
+
+    AsTexture(m_pEnvMap)->Bind();
+    return AurTextureGetTID(AsTexture(m_pEnvMap));
+}
+
 // PC 0x0047AEB0
 unsigned int Material::BindEnvMap()
 {
@@ -181,6 +191,19 @@ unsigned int Material::GetTextureTID()
 {
     return AurTextureGetTID(AsTexture(m_pTexture0));
 }
+
+// Dead code: not in the PC executable
+unsigned int Material::GetBumpyShinyMapTID()
+{
+    return AurTextureGetTID(AsTexture(m_pEnvMap));
+}
+
+// Dead code: not in the PC executable
+unsigned int Material::GetEnvMapTID()
+{
+    return AurTextureGetTID(AsTexture(m_pEnvMap));
+}
+
 // PC 0x0047AF10  Xbox 0x002D15B0
 int Material::SetDownSampling(int nMax)
 {

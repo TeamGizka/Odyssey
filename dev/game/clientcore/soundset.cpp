@@ -57,6 +57,31 @@ CResRef CSoundSetList::GetSoundSet(unsigned short nSoundSet)
 
     return m_pResRefs[nSoundSet];
 }
+
+// Dead code: not in the PC executable
+unsigned char CSoundSetList::GetGender(unsigned short nSoundSet)
+{
+    if (nSoundSet >= m_nCount)
+    {
+        return 0;
+    }
+    return m_pGenders[nSoundSet];
+}
+
+// Dead code: not in the PC executable
+CExoString CSoundSetList::GetName(unsigned short nSoundSet)
+{
+    if (nSoundSet >= m_nCount)
+    {
+        CExoString sName;
+        return sName;
+    }
+
+    STR_RES strRes;
+    g_pTlkTable->Fetch(m_pStrRefs[nSoundSet], strRes, CTlkTable::GENDER_MALE);
+    return strRes.m_sString;
+}
+
 // PC 0x00678B20  Xbox 0x00092CB0
 CSoundSet::CSoundSet(const CResRef& cResRef)
 {

@@ -27,6 +27,8 @@ public:
     int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode);
     void ShowFadePanel();
     void HideFadePanel(BOOL bWait);
+    void PauseMovie();
+    void UnpauseMovie();
     void SetFadeMsg(unsigned long nStrRef);
 
 private:
@@ -75,6 +77,8 @@ public:
     void OnWindowPosChanged(WINDOWPOS* pWindowPos);
     int GetNumberOfMoviesToPlay();
     BOOL RestartMoviesAsync();
+    void PauseMovie();
+    void UnpauseMovie();
 
     void AddMovie(const CExoString& sMovie) { m_lstMovies.Add(sMovie); }
 

@@ -32,6 +32,7 @@ public:
 
     float m_afValues[4];
     virtual ~CSWAnimBase();
+    int Get(int nValue, float* pfValue);
     CSWAnimBase();
     int Set(int, float);
 };

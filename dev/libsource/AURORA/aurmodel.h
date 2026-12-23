@@ -1569,10 +1569,6 @@ public:
     int InternalParseField(char*);
     void PostProcess();
     void Prune(MdlNode* pNode);
-#ifdef _XBOX
-    void PruneNodes(MdlNode* pNode);
-    void PruneToAnimRoot();
-#endif
 };
 
 Animation* FindAnimation(Model* pModel, char* sName);

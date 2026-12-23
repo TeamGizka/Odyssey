@@ -184,6 +184,7 @@ public:
     virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
                            unsigned char nFlags);
     virtual void UnloadModel();
+    void MoveProjectileToFinalVelocity();
     virtual void UnloadModel(unsigned char nModel);
 
     int SetDesiredPositionTimer(int nTime);

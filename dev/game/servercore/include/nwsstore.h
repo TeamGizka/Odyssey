@@ -50,6 +50,7 @@ public:
     BOOL SellItem(CSWSItem* pItem, CSWSCreature* pCreature);
     void RemoveCustomer(class CSWSPlayer* pPlayer);
     BOOL RemoveItemFromInventory(CSWSItem* pItem);
+    void AddCustomer(CSWSPlayer* pPlayer);
     BOOL AddItemToInventory(CSWSItem** ppItem);
     BOOL LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate);
     BOOL AcquireItem(CSWSItem* pItem);

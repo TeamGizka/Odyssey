@@ -45,6 +45,11 @@ public:
 
     enum { TEXTURE_QUALITY_COUNT = 4 };
     void SetFullScreenEnabled(BOOL bEnabled);
+    void SetShadowDetail(unsigned char nDetail);
+    void SetActionFeedbackMode(unsigned char nMode);
+    void SetHideFadeGeometryMode(unsigned char nMode);
+    void SetNumShadowLights(unsigned char nLights);
+    void SetCreatureWindMode(unsigned char nMode);
     void SetAutoLevelUpNPCs(BOOL bEnabled);
     int SaveOptions();
     int LoadOptions();
@@ -101,8 +106,6 @@ public:
 
     void SetDefaultVideoOptions();
 
-    void SetGeometryFadeMode(unsigned char nMode);
-    void SetNumShadowLights(unsigned char nLights);
     void SetVSyncEnabled(BOOL bEnabled);
     void SetAnisotropicFiltering(BOOL bEnabled);
     void SetShinyWater(BOOL bEnabled);
@@ -110,7 +113,6 @@ public:
     void SetAntiAliasingMode(unsigned char nMode);
     void SetGrassEnabled(BOOL bEnabled);
     void SetFastGrass(BOOL bEnabled);
-    void SetWindMode(unsigned char nMode);
     void SetGoreLevel(unsigned char nLevel) { m_nGoreLevel = nLevel; }
     void SetZoomSpeed(float fSpeed) { m_fCameraDistance = fSpeed; }
     void SetCameraTurnSpeed(float fSpeed) { m_fCameraHeight = fSpeed; }

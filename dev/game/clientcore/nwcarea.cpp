@@ -11,6 +11,7 @@
 #include "math3d.h"
 #include "clientaimaster.h"
 #include "guiingame.h"
+#include "nwcdoor.h"
 #include "nwcmappin.h"
 #include "nwcmodule.h"
 #include "nwcplaceable.h"
@@ -122,6 +123,13 @@ int CSWCArea::TestDirectLine(OBJECT_ID oidObject, const Vector& vStart,
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCArea::TestLineWalkable(CSWCCreature* pCreature, Vector vStart, Vector vEnd, float fRadius)
+{
+    return TRUE;
+}
+
 // PC 0x00604C90  Xbox 0x00034D20
 int CSWCArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect,
                                              Vector vPosition)
@@ -380,6 +388,48 @@ int CSWCArea::ClearLineOfSightOneWay(Vector vStart, Vector vEnd, Vector* pHit)
     return 1;
 }
 
+// Dead code: not in the PC executable
+void CSWCArea::UnhighlightAreaTransitions()
+{
+    for (int i = m_lstRenderTriggerIds.num - 1; i >= 0; i--)
+    {
+        CSWCTrigger* pTrigger =
+            g_pAppManager->GetClientExoApp()->GetTriggerByGameObjectID(m_lstRenderTriggerIds[i]);
+        if (pTrigger != NULL && !pTrigger->m_bTrap && pTrigger->m_bDisplayed)
+        {
+            if (!g_pAppManager->GetClientExoApp()->GetDebugMode())
+            {
+                pTrigger->DisplayTrigger(FALSE);
+            }
+            continue;
+        }
+
+        CSWCDoor* pDoor =
+            g_pAppManager->GetClientExoApp()->GetDoorByGameObjectID(m_lstRenderTriggerIds[i]);
+        if (pDoor != NULL)
+        {
+            pDoor->GetAnimationBase()->SetOverlayAnimation(10269, FALSE);
+            if (pDoor->GetState() == CSWCDoor::DOOR_STATE_CLOSED)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_CLOSED, 0, 0);
+            }
+            else if (pDoor->GetState() == CSWCDoor::DOOR_STATE_OPEN1)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_OPEN1, 0, 0);
+            }
+            else if (pDoor->GetState() == CSWCDoor::DOOR_STATE_OPEN2)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_OPEN2, 0, 0);
+            }
+            else if (pDoor->GetState() == CSWCDoor::DOOR_STATE_DESTROYED)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_DESTROYED, 0, 0);
+            }
+            m_lstRenderTriggerIds.Remove(pDoor->GetId());
+        }
+    }
+}
+
 
 
 
@@ -595,6 +645,38 @@ CSWCMapPin* CSWCArea::GetMapPin(OBJECT_ID nReference, int nType)
     }
     return NULL;
 }
+
+// Dead code: not in the PC executable
+void CSWCArea::RemoveMapPin(OBJECT_ID nReference)
+{
+    int nCount = m_lstMapPins.num;
+    for (int i = 0; i < nCount; i++)
+    {
+        if (m_lstMapPins[i]->m_nReference == nReference &&
+            m_lstMapPins[i]->m_nType == CSWCMapPin::PIN_TYPE_REFERENCE_NUMBER)
+        {
+            CSWCMapPin* pMapPin = m_lstMapPins[i];
+            m_lstMapPins.DelIndex(i);
+            delete pMapPin;
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCArea::AddCAurObjectToHitCheckIgnoreList(CAurObject* pObject)
+{
+    CExoLinkedListNode* pPosition = m_lstHitCheckIgnoreObjects.GetHeadPos();
+    CAurObject* pCurrent = m_lstHitCheckIgnoreObjects.GetHead();
+    while (pPosition != NULL && pCurrent != pObject)
+    {
+        pCurrent = m_lstHitCheckIgnoreObjects.GetNext(pPosition);
+    }
+    if (pCurrent == NULL)
+    {
+        m_lstHitCheckIgnoreObjects.AddTail(pObject);
+    }
+}
+
 // PC 0x00605B10  Xbox 0x00035D60
 void CSWCArea::UpdateSoundObjectsTimeOfDay()
 {
@@ -2167,7 +2249,7 @@ CSWCArea::~CSWCArea()
         m_pServerArea = 0;
     }
 }
-// Dead code: not in the PC executable
+// Dead code: not in the PC executable  Xbox 0x00035520
 void CSWCArea::SetHideFadeGeometryMode(unsigned char nMode)
 {
     if (m_pScene)
@@ -2181,6 +2263,21 @@ void CSWCArea::SetHideFadeGeometryMode(unsigned char nMode)
         }
         m_pScene->SetGeomFadeProperties(nFade);
     }
+}
+
+// Dead code: not in the PC executable
+int CSWCArea::TranslateBitCompressedAddress(int nByte, int nBit, int* pnX, int* pnY)
+{
+    int nAddress = nByte * 8 + nBit;
+    *pnY = nAddress / m_nWidth;
+    *pnX = nAddress - *pnY * m_nWidth;
+    return TRUE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCArea::LoadBorder()
+{
+    return TRUE;
 }
 
 #ifdef _XBOX
@@ -2210,25 +2307,6 @@ char* setweatherdensity(char* sArguments)
     return "Success";
 }
 ConsoleFunc ConFsetweatherdensity("setweatherdensity", setweatherdensity);
-#endif
-
-#ifdef _XBOX
-
-// Xbox 0x00035520
-void CSWCArea::SetGeometryFadeMode(unsigned char nMode)
-{
-    if (m_pScene)
-    {
-        int nFade;
-        switch (nMode)
-        {
-        case 0: nFade = CAurScene::ENABLE_FADE; break;
-        case 1: nFade = CAurScene::DISABLE_FADE; break;
-        case 2: nFade = CAurScene::ALWAYS_FADE; break;
-        }
-        m_pScene->SetGeomFadeProperties(nFade);
-    }
-}
 #endif
 
 #ifdef _XBOX

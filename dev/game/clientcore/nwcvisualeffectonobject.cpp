@@ -205,6 +205,18 @@ int CSWCVisualEffectOnObject::LoadModelAttachment(unsigned short nVisualEffect)
     }
     return m_pEffectModel != NULL;
 }
+
+// Dead code: not in the PC executable
+void CSWCVisualEffectOnObject::RestoreObjectPosition()
+{
+    CSWCObject* pObject = GetTargetCSWCObject();
+    if (pObject != NULL)
+    {
+        pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)
+            ->SetPartLocalPosition("root", Vector(0.0f, 0.0f, 0.0f), Quaternion());
+    }
+}
+
 // PC 0x006A08D0  Xbox 0x000CCDD0
 void CSWCVisualEffectOnObject::UnloadHardCodedVisualEffect()
 {

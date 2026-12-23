@@ -2394,7 +2394,7 @@ void ReadTreeFields(char* sCommand, MaxTree* pTree)
     Model* pModel = pTree->AsModel();
     if (pModel != 0)
     {
-        pModel->m_pRootNode->SortChildrenByTransparency();
+        pModel->m_pRootNode->ReorderChildren();
 
         if ((pModel->m_pBinaryData = FindMdlNode(pTree, sAnimRoot)) == 0)
         {
@@ -2475,7 +2475,7 @@ void newanim(char* sCommand)
 
     pAnimation->m_pBinaryData = (unsigned char*)currentmodel;
     ReadTreeFields(sCommand, pAnimation);
-    pAnimation->PruneToAnimRoot();
+    pAnimation->PostProcess();
     pAnimation->SynchronizeTree(currentmodel);
 }
 #endif

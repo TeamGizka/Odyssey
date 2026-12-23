@@ -134,6 +134,12 @@ void CSWCDoor::ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature)
         pMessage->SendPlayerToServerInput_ChangeDoorState(m_nId, DOOR_ANIMATION_CLOSED);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCDoor::ToggleLockState()
+{
+}
+
 // PC 0x00683E00  Xbox 0x000BFE80
 void CSWCDoor::AddFireAndForgetAnimation(unsigned short nAnimation,
                                          void* pData, unsigned short nFlags)

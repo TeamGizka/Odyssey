@@ -46,6 +46,8 @@ public:
     ~CSoundSetList();
 
     CResRef GetSoundSet(unsigned short nSoundSet);
+    unsigned char GetGender(unsigned short nSoundSet);
+    CExoString GetName(unsigned short nSoundSet);
 
     unsigned short m_nCount;
     CResRef* m_pResRefs;

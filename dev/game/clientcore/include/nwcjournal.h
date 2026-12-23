@@ -44,6 +44,7 @@ public:
     int SortItemsByName(int nFirst, int nSecond);
     int SortItemsByPriority(int nFirst, int nSecond);
     int SortItemsByPlanet(int nFirst, int nSecond);
+    void UpdateEntry(int nIndex, const SJournalEntry& entry);
 
     CExoArrayList<SJournalEntry> m_lstEntries;
     CExoArrayList<int> m_lstOrder;
@@ -70,6 +71,7 @@ public:
     BOOL HasNewEntries();
     void JournalUpdated(BOOL bFromServer, BOOL bActive,
                         const CExoString& sMessage);
+    void CheckForUpdates();
     CSWJournalEntry* GetActiveEntryAt(int nIndex);
     CSWJournalEntry* GetDoneEntryAt(int nIndex);
     void ClearActiveHasChanged();
@@ -82,6 +84,8 @@ public:
         return m_lstActive.m_nSortBy;
     }
     void SetDoneSortBy(int nSortBy);
+    void SetJournalPageOpen();
+    void SetJournalPageClosed();
     void SetActiveSortBy(int nSortBy);
 
     CSWCSortedJournalArrayList m_lstDone;
@@ -102,6 +106,9 @@ public:
     void DeleteEntryStrRef(STRREF nId);
     void DeleteEntry(unsigned long nId);
     void DeleteAllEntries();
+    void SetSortBy(int nSortBy);
+    CWorldJournalEntry* GetEntryAt(int nIndex);
+    int GetNumEntries();
     void AddEntryStrRef(STRREF nName, STRREF nText,
                         unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void AddEntry(unsigned long nId, const CExoString& sText,

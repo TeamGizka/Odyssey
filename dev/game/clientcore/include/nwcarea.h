@@ -97,11 +97,14 @@ public:
     CSWSArea* GetServerArea();
     BOOL GetObjectsAtPositionVisible(const Vector& vPosition);
     CSWCMapPin* GetMapPin(OBJECT_ID nReference, int nType);
+    void RemoveMapPin(OBJECT_ID nReference);
+    void AddCAurObjectToHitCheckIgnoreList(CAurObject* pObject);
     void AddMapPin(CSWCMapPin* pMapPin);
     void AddCorpse(OBJECT_ID oidCorpse);
     int TestDirectLine(OBJECT_ID oidObject, const Vector& vStart,
                        const Vector& vEnd, const float& fDistance, float fWidth,
                        int nFlags, CWalkHitInfo* pWalkHitInfo);
+    BOOL TestLineWalkable(CSWCCreature* pCreature, Vector vStart, Vector vEnd, float fRadius);
     void StartWeather(unsigned char nWeather);
     void StopWeather(unsigned char nWeather);
     void DetachFromServerArea();
@@ -112,6 +115,7 @@ public:
                                        Vector vPosition);
     BOOL GetIsObjectCorpse(OBJECT_ID oidObject);
     int ClearLineOfSightOneWay(Vector vStart, Vector vEnd, Vector* pHit);
+    void UnhighlightAreaTransitions();
     void ChangeTriggerDisplay(BOOL bDisplay);
     void DisplayAllTriggers(BOOL bDisplay);
     CSWCRoom* GetRoom(int nRoom);
@@ -119,6 +123,8 @@ public:
     CSWCRoom* GetRoom(const CExoString& sRoomName);
     int GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials);
     void SetHideFadeGeometryMode(unsigned char nMode);
+    int TranslateBitCompressedAddress(int nByte, int nBit, int* pnX, int* pnY);
+    BOOL LoadBorder();
 
     CResRef m_cAreaResRef;
 
@@ -151,7 +157,6 @@ public:
 #ifdef _XBOX
     CSWCAmbientSound* GetAmbientSound() { return m_pAmbientSound; }
 
-    void SetGeometryFadeMode(unsigned char nMode);
 #endif
     float m_fLightningTimer;
 

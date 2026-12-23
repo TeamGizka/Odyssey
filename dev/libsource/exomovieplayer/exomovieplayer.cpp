@@ -72,6 +72,24 @@ void CExoMoviePlayer::HideFadePanel()
 {
     m_pcExoMoviePlayerInternal->HideFadePanel();
 }
+
+// Dead code: not in the PC executable
+void CExoMoviePlayer::PauseMovie()
+{
+    if (m_pcExoMoviePlayerInternal != NULL)
+    {
+        m_pcExoMoviePlayerInternal->PauseMovie();
+    }
+}
+
+// Dead code: not in the PC executable
+void CExoMoviePlayer::UnpauseMovie()
+{
+    if (m_pcExoMoviePlayerInternal != NULL)
+    {
+        m_pcExoMoviePlayerInternal->UnpauseMovie();
+    }
+}
 // PC 0x0070C230
 int CExoMoviePlayer::GetNumberOfMoviesToPlay()
 {

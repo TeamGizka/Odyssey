@@ -8,6 +8,7 @@
 #include "clientexoapp.h"
 #include "clientoptions.h"
 #include "nwrules.h"
+#include "aurora.h"
 // PC 0x004015A0
 CSWPortrait::~CSWPortrait()
 {
@@ -47,6 +48,17 @@ CResRef CSWPortrait::GetPortrait(unsigned char nSize)
     }
     return cPortrait;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWPortrait::ReplacePortraitTexture(CAurObject* pObject, const CResRef& cResRef)
+{
+    char szTexture[17];
+    cResRef.CopyToString(szTexture);
+    pObject->ReplaceTexture("gui_replace01", szTexture);
+    pObject->SetTextureAttributes("gui_replace01", "portraits");
+    return FALSE;
+}
+
 // PC 0x006790D0  Xbox 0x000932A0
 BOOL CSWPortrait::SetPortraitId(unsigned short nPortraitId)
 {

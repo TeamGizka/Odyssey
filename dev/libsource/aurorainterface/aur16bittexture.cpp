@@ -19,6 +19,17 @@ unsigned char* CAurora16BitTexture::GetTextureDataPtr()
     }
     return NULL;
 }
+
+// Dead code: not in the PC executable
+unsigned long CAurora16BitTexture::GetTextureDataSize()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->Get4PCSize();
+    }
+    return 0;
+}
+
 // PC 0x007107E0  Xbox 0x002FAA10
 int CAurora16BitTexture::Load()
 {

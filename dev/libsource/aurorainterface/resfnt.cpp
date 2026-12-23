@@ -20,6 +20,29 @@ CResFNT::CResFNT()
 CResFNT::~CResFNT()
 {
 }
+
+// Dead code: not in the PC executable
+BOOL CResFNT::CopyFNTData(unsigned char* pFNTData)
+{
+    if (!m_bServiced)
+    {
+        return FALSE;
+    }
+    memcpy(pFNTData, m_pFNTData, m_nAllocSize);
+    return TRUE;
+}
+
+// Dead code: not in the PC executable
+BOOL CResFNT::CopyTGAData(unsigned char* pTGAData)
+{
+    if (!m_bServiced)
+    {
+        return FALSE;
+    }
+    memcpy(pTGAData, m_pTGAData, m_nAllocSize);
+    return TRUE;
+}
+
 // Dead code: not in the PC executable
 unsigned long* CResFNT::GetFNTDataPtr()
 {
@@ -38,11 +61,61 @@ BOOL CResFNT::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsi
     *pnDepth = m_pHeader->nBitsPerPixel;
     return TRUE;
 }
+
+// Dead code: not in the PC executable
+unsigned char* CResFNT::GetTGAColorMapPtr()
+{
+    return m_pColorMap;
+}
+
 // Dead code: not in the PC executable
 unsigned char* CResFNT::GetTGADataPtr()
 {
     return m_pTGAData;
 }
+
+// Dead code: not in the PC executable
+unsigned char* CResFNT::GetFNTHeaderPtr()
+{
+    return m_pImageEnd;
+}
+
+// Dead code: not in the PC executable
+ExoTGAHeader_st* CResFNT::GetTGAHeaderPtr()
+{
+    return m_pHeader;
+}
+
+// Dead code: not in the PC executable
+unsigned long CResFNT::GetFNTSize()
+{
+    return m_nAllocSize;
+}
+
+// Dead code: not in the PC executable
+unsigned long CResFNT::GetTGASize()
+{
+    return m_nDataSize;
+}
+
+// Dead code: not in the PC executable
+BOOL CResFNT::IsColorMapped()
+{
+    return m_bColorMapped;
+}
+
+// Dead code: not in the PC executable
+BOOL CResFNT::IsCompressed()
+{
+    return m_bRLE;
+}
+
+// Dead code: not in the PC executable
+BOOL CResFNT::IsLoaded()
+{
+    return m_bServiced;
+}
+
 // Dead code: not in the PC executable
 BOOL CResFNT::ReadUnmappedRLETGA()
 {

@@ -400,6 +400,23 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
     }
     return 1;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCObject::AnimationDamage(unsigned short nAnimation)
+{
+    int nDamage = 0;
+    if (m_pAnimBase != NULL)
+    {
+        nAnimation = m_pAnimBase->ServerToClientAnimation(nAnimation);
+    }
+    if (g_pRules->m_p2DArrays->m_pAnimations->GetINTEntry(
+            nAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_DAMAGE, &nDamage))
+    {
+        return nDamage != 0;
+    }
+    return FALSE;
+}
+
 // PC 0x0063C4F0  Xbox 0x00096780
 BOOL CSWCObject::AnimationParry(unsigned short nAnimation)
 {
@@ -421,6 +438,23 @@ BOOL CSWCObject::AnimationParry(unsigned short nAnimation)
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCObject::AnimationDodge(unsigned short nAnimation)
+{
+    int nDodge = 0;
+    if (m_pAnimBase != NULL)
+    {
+        nAnimation = m_pAnimBase->ServerToClientAnimation(nAnimation);
+    }
+    if (g_pRules->m_p2DArrays->m_pAnimations->GetINTEntry(
+            nAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_DODGE, &nDodge))
+    {
+        return nDodge != 0;
+    }
+    return FALSE;
+}
+
 // PC 0x0063C550  Xbox 0x00096840
 BOOL CSWCObject::AnimationAttack(unsigned short nAnimation)
 {
@@ -1095,6 +1129,17 @@ BOOL CSWCObject::SetAlpha(float fAlpha, unsigned char nModel)
     }
     return m_pAnimBase->SetAlpha(fAlpha, nModel);
 }
+
+// Dead code: not in the PC executable
+float CSWCObject::GetAlpha()
+{
+    if (m_pAnimBase == NULL)
+    {
+        return 0.0f;
+    }
+    return m_pAnimBase->m_fAlpha;
+}
+
 // PC 0x0063CB70  Xbox 0x00096F40
 BOOL CSWCObject::SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap)
 {
@@ -1274,6 +1319,12 @@ void CSWCObject::SetDesiredFadeState(unsigned char nState, BOOL bFade,
 void CSWCObject::SetPopUpBubbleText(const CExoString&, BOOL, float, float)
 {
 }
+
+// Dead code: not in the PC executable
+void CSWCObject::ShowPopUpBubble(const Vector& vPosition)
+{
+}
+
 // PC 0x0063CFD0  Xbox 0x000973B0
 void CSWCObject::SetPortrait(const CResRef& cPortrait)
 {

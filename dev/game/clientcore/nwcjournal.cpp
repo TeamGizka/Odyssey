@@ -128,6 +128,23 @@ int CSWCSortedJournalArrayList::SortItemsByPlanet(int nFirst, int nSecond)
     }
     return SortItemsByDate(nFirst, nSecond);
 }
+
+// Dead code: not in the PC executable
+void CSWCSortedJournalArrayList::UpdateEntry(int nIndex, const SJournalEntry& entry)
+{
+    m_lstEntries[nIndex].m_lsName = entry.m_lsName;
+    m_lstEntries[nIndex].m_lsText = entry.m_lsText;
+    m_lstEntries[nIndex].m_nDate = entry.m_nDate;
+    m_lstEntries[nIndex].m_nTime = entry.m_nTime;
+    m_lstEntries[nIndex].m_nState = entry.m_nState;
+    m_lstEntries[nIndex].m_nPriority = entry.m_nPriority;
+    m_lstEntries[nIndex].m_nPicture = entry.m_nPicture;
+    m_lstEntries[nIndex].m_bCompleted = entry.m_bCompleted;
+    m_lstEntries[nIndex].m_nPlotIndex = entry.m_nPlotIndex;
+    m_lstEntries[nIndex].m_nPlanetID = entry.m_nPlanetID;
+    m_lstEntries[nIndex].m_nXP = entry.m_nXP;
+}
+
 // PC 0x006760F0  Xbox 0x00090E00
 void CSWCJournal::Remove(const CExoString& sTag)
 {
@@ -389,6 +406,27 @@ void CSWCJournal::SetDoneSortBy(int nSortBy)
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCJournal::SetJournalPageOpen()
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerJournalMessage_QuestScreenOpen();
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCJournal::SetJournalPageClosed()
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerJournalMessage_QuestScreenClosed();
+    }
+}
+
 // PC 0x00676C20  Xbox 0x00091B40
 void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
                                  const CExoString& sMessage)
@@ -422,6 +460,21 @@ void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
         g_bOverrideJournalSortType = TRUE;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCJournal::CheckForUpdates()
+{
+    if (g_pAppManager->GetClientExoApp()->GetLoadBarState())
+    {
+        return;
+    }
+    for (int i = 0; i < m_lstPendingUpdates.num; i++)
+    {
+        JournalUpdated(TRUE, m_lstPendingUpdates[i].m_bActive, m_lstPendingUpdates[i].m_sTag);
+    }
+    m_lstPendingUpdates.SetSize(0);
+}
+
 // PC 0x00676DA0  Xbox 0x00091D90
 CSWCWorldJournal::CSWCWorldJournal() : m_lstEntries(0), m_lstOrder(0)
 {
@@ -492,6 +545,34 @@ void CSWCWorldJournal::DeleteAllEntries()
     m_lstOrder.SetSize(0);
     m_bChanged = 1;
 }
+
+// Dead code: not in the PC executable
+void CSWCWorldJournal::SetSortBy(int nSortBy)
+{
+    if (nSortBy >= 0 && nSortBy <= 1)
+    {
+        m_nSortBy = nSortBy;
+        SortList();
+        m_bChanged = TRUE;
+    }
+}
+
+// Dead code: not in the PC executable
+CWorldJournalEntry* CSWCWorldJournal::GetEntryAt(int nIndex)
+{
+    if (nIndex < 0 || nIndex >= m_lstOrder.num)
+    {
+        return NULL;
+    }
+    return &m_lstEntries[m_lstOrder[nIndex]];
+}
+
+// Dead code: not in the PC executable
+int CSWCWorldJournal::GetNumEntries()
+{
+    return m_lstEntries.num;
+}
+
 // Dead code: not in the PC executable
 CSWCSortedJournalArrayList::CSWCSortedJournalArrayList()
     : m_lstEntries(0), m_lstOrder(0)

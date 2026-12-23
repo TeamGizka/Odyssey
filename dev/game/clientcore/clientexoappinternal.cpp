@@ -491,6 +491,52 @@ BOOL CClientExoAppInternal::SendLoadGameRequest(unsigned long nPlayerId,
 
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::SendCharacterResponse(BOOL bAccept)
+{
+    if (m_pSWCMessage != NULL)
+    {
+        return m_pSWCMessage->SendPlayerToServerLogin_CharacterResponse(bAccept);
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::PlayerListChange(unsigned long nPlayerId, int nAdded, int nRemoved)
+{
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::OnCDChange()
+{
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::OnExit()
+{
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::OnGainFocus()
+{
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::OnLostFocus()
+{
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::OnPlayModulePanelExit(int nResult)
+{
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::OnVideoChange()
+{
+}
+
 // PC 0x005EEAD0  Xbox 0x0001CC90
 void CClientExoAppInternal::ServerModeChange(unsigned char nServerMode)
 {
@@ -984,6 +1030,12 @@ void CClientExoAppInternal::StopMovie()  // PC 0x004015A0
 void CClientExoAppInternal::EndLoadBar()
 {
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::HandleLoadBarExit(int nResult)
+{
+}
+
 // PC 0x005F56B0  Xbox 0x00024030
 BOOL CClientExoAppInternal::IsOnExclusionList(OBJECT_ID oidObject)
 {
@@ -1385,6 +1437,25 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId) 
 
     return NULL;
 }
+
+// Dead code: not in the PC executable
+CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerName(const CExoString& sPlayerName)
+{
+    CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
+    CSWCPlayer* pPlayer = m_lstPlayerList.GetHead();
+
+    while (pPlayer != NULL)
+    {
+        if (pPlayer->m_sPlayerName == sPlayerName)
+        {
+            return pPlayer;
+        }
+
+        pPlayer = m_lstPlayerList.GetNext(pNode);
+    }
+
+    return NULL;
+}
 #endif
 CSWCPlayer* CClientExoAppInternal::GetPlayerByGameObjectID(OBJECT_ID oidObject)  // PC 0x005F5CB0  Xbox 0x00024860
 {
@@ -1726,6 +1797,24 @@ void CClientExoAppInternal::SetPauseState(unsigned char nPauseState, BOOL bPause
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::ReprocessExclusionList()
+{
+    CExoLinkedListNode* pNode = m_pPauseExclusionList->GetHeadPos();
+    while (pNode != NULL)
+    {
+        OBJECT_ID oidObject = (OBJECT_ID)m_pPauseExclusionList->GetAtPos(pNode);
+        unsigned long nDay;
+        unsigned long nTime;
+        GetActiveTimer(oidObject)->GetWorldTime(&nDay, &nTime);
+        CGameObject* pObject;
+        m_pGameObjectArray->GetGameObject(oidObject, &pObject);
+        pObject->ResetUpdateTimes(nDay, nTime);
+        m_pPauseExclusionList->GetNext(pNode);
+    }
+}
+
 // Dead code: not in the PC executable
 void CClientExoAppInternal::CleanUpModuleServices()
 {
@@ -2084,6 +2173,12 @@ void CClientExoAppInternal::RestartMoviesIfNecessary()  // PC 0x005F9780
         m_pMoviePlayer->HideFadePanel();
     }
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::ReloadDynamicEventDescriptions()
+{
+    SetEventDescriptions();
+}
 #endif
 // PC 0x005F97E0  Xbox 0x00026EF0
 void CClientExoAppInternal::AddCreatureModelDirectlyToIgnoreList(
@@ -2395,6 +2490,24 @@ CGameObject* CClientExoAppInternal::GetGameObject(OBJECT_ID oidObject)
 
     return NULL;
 }
+
+// Dead code: not in the PC executable
+CSWCStore* CClientExoAppInternal::GetStoreByGameObjectID(OBJECT_ID nId)
+{
+    CGameObject* pObject = NULL;
+
+    if (m_pGameObjectArray->GetGameObject(nId, &pObject) == CGameObjectArray::SUCCESS &&
+        pObject != NULL)
+    {
+        if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_STORE)
+        {
+            return pObject->AsSWCStore();
+        }
+        return NULL;
+    }
+    return NULL;
+}
+
 // PC 0x005F1130  Xbox 0x0001DC80
 CSWCItem* CClientExoAppInternal::GetItemByGameObjectID(OBJECT_ID nId)
 {
@@ -3589,7 +3702,7 @@ CClientExoAppInternal::CClientExoAppInternal()
     m_pSWCMessage = NULL;
     m_pQuestJournal = NULL;
     m_pWorldJournal = NULL;
-    m_nCharGenPanel = 0;
+    m_pCharGenPanel = NULL;
     m_bSuppressLoadBar = FALSE;
     m_bLoadBarState = FALSE;
     m_pSWGuiManager = NULL;
@@ -3870,6 +3983,12 @@ void CClientExoAppInternal::DisplayStartScreen()
     }
 }
 #endif
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::HandleCDKeyPanelExit(int nResult)
+{
+}
+
 // PC 0x00602C10  Xbox 0x00031540
 inline CSWCJournal::~CSWCJournal()
 {
@@ -3948,6 +4067,25 @@ void CClientExoAppInternal::ShowServerMem()
         m_pSWCMessage->SendPlayerToServerCheat_ShowServerMem();
     }
 }
+
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::IsHostingServer()
+{
+    return TRUE;
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::AddQueuedAnim(const CExoString& sAnimation, unsigned short nAnimation,
+                                          float fDuration, BOOL bLooping)
+{
+    CQueuedAnim* pAnim = new CQueuedAnim;
+    pAnim->sAnimation = sAnimation;
+    pAnim->nAnimation = nAnimation;
+    pAnim->bLooping = bLooping;
+    pAnim->fDuration = fDuration;
+    m_lstPlayerAnimations.AddTail(pAnim);
+}
+
 // PC 0x005FCC90  Xbox 0x0002B1F0
 void CClientExoAppInternal::AddObjectModelDirectlyToIgnoreList(
     OBJECT_ID oidObject, List<CAurObject*>* pIgnoreList)
@@ -5877,6 +6015,11 @@ int CClientExoAppInternal::PlayMovieQueue(int nFlags)  // PC 0x00602D40
 
     return nResult;
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::HandleIntroDelete()
+{
+}
 #endif
 // PC 0x00602AF0
 int CClientExoAppInternal::PlayMoviesInExoArrayList(
@@ -6167,6 +6310,24 @@ CSWCCreature* CClientExoAppInternal::GetCreatureByGameObjectID(
         return pObject->AsSWCCreature();
     return NULL;
 }
+
+// Dead code: not in the PC executable
+CSWCModule* CClientExoAppInternal::GetModuleByGameObjectID(OBJECT_ID nId)
+{
+    CGameObject* pObject = NULL;
+
+    if (m_pGameObjectArray->GetGameObject(nId, &pObject) == CGameObjectArray::SUCCESS &&
+        pObject != NULL)
+    {
+        if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_MODULE)
+        {
+            return pObject->AsSWCModule();
+        }
+        return NULL;
+    }
+    return NULL;
+}
+
 // PC 0x005F11D0  Xbox 0x0001DD20
 CSWCArea* CClientExoAppInternal::GetAreaByGameObjectID(OBJECT_ID nId)
 {
@@ -6337,6 +6498,56 @@ int CClientExoAppInternal::SetDebugMode(int nDebugMode)
     return nDebugMode;
 }
 
+// Dead code: not in the PC executable
+int CClientExoAppInternal::GetDebugMode()
+{
+    return m_nDebugMode;
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::SetViewTriggers(BOOL bViewTriggers)
+{
+    m_bViewTriggers = bViewTriggers;
+}
+
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::GetViewTriggers()
+{
+    return m_bViewTriggers;
+}
+
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth,
+                                             unsigned long* pnHeight, unsigned char* pnBitsPerPixel,
+                                             unsigned long* pnRefreshRate)
+{
+    DEVMODE cDevMode;
+    memset(&cDevMode, 0, sizeof(cDevMode));
+    cDevMode.dmSize = sizeof(cDevMode);
+    if (!EnumDisplaySettings(NULL, nVideoMode, &cDevMode))
+    {
+        return FALSE;
+    }
+
+    if (pnWidth != NULL)
+    {
+        *pnWidth = cDevMode.dmPelsWidth;
+    }
+    if (pnHeight != NULL)
+    {
+        *pnHeight = cDevMode.dmPelsHeight;
+    }
+    if (pnBitsPerPixel != NULL)
+    {
+        *pnBitsPerPixel = cDevMode.dmBitsPerPel;
+    }
+    if (pnRefreshRate != NULL)
+    {
+        *pnRefreshRate = cDevMode.dmDisplayFrequency;
+    }
+    return TRUE;
+}
+
 #ifndef _XBOX
 int CClientExoAppInternal::SetTexturePack(unsigned char nTexturePack, BOOL bApplyNow)  // PC 0x005F14A0  Xbox 0x0001E000
 {
@@ -6496,6 +6707,24 @@ void CClientExoAppInternal::SetCharacterFile(unsigned long nDataSize,
     m_nCharacterFileSize = nDataSize;
     m_bCharacterFileSubDir = bSubDir;
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::PauseMovie()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->PauseMovie();
+    }
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::UnpauseMovie()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->UnpauseMovie();
+    }
+}
 // PC 0x005F1B20
 void CClientExoAppInternal::FadeAndStopStreamingSoundSource(
     CExoStreamingSoundSource* pSource, unsigned long nFadeTime)
@@ -6528,6 +6757,30 @@ void CClientExoAppInternal::StopLoadMusic()
         delete m_pLoadMusic;
         m_pLoadMusic = NULL;
     }
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::RenderTilePathNodes(BOOL bRender)
+{
+}
+
+// Dead code: not in the PC executable
+CSWCPlayer* CClientExoAppInternal::GetPlayerByCreatureName(const CExoString& sCreatureName)
+{
+    CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
+    CSWCPlayer* pPlayer = m_lstPlayerList.GetHead();
+
+    while (pNode != NULL)
+    {
+        if (pPlayer != NULL && pPlayer->m_sPrimaryPCName == sCreatureName)
+        {
+            return pPlayer;
+        }
+
+        pPlayer = m_lstPlayerList.GetNext(pNode);
+    }
+
+    return NULL;
 }
 
 #ifndef _XBOX
@@ -6894,6 +7147,13 @@ BOOL CClientExoAppInternal::GetPausedByCombat()
 
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::AdmitNetworkAddress(unsigned long nProtocol, const CExoString& sAddress)
+{
+    return TRUE;
+}
+
 // PC 0x005F2E10  Xbox 0x000211E0
 void CClientExoAppInternal::SetPausedByCombat(BOOL bPaused,
                                             unsigned char nPauseType,
@@ -7944,6 +8204,12 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
 void CClientExoAppInternal::DisplayOptionsLoadError()
 {
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::DestroyMainMenuPanel()
+{
+}
+
 // PC 0x005F7B20  Xbox 0x00025E00
 void CClientExoAppInternal::UpdateLoadingScreenHint()
 {
@@ -9592,18 +9858,18 @@ void CClientExoAppInternal::InitializeClientOptions()
         int nValue = sValue.AsINT();
         if (nValue >= 0 && nValue <= 2)
         {
-            m_pClientOptions->SetGeometryFadeMode(nValue);
+            m_pClientOptions->SetHideFadeGeometryMode(nValue);
         }
         else
         {
-            m_pClientOptions->SetGeometryFadeMode(0);
+            m_pClientOptions->SetHideFadeGeometryMode(0);
             sValue.Format("%d", 0);
             cIni.WriteIniEntry(sValue, "d:\\swplayer.ini", "Game Options", "Hide SecondStoryTiles");
         }
     }
     else
     {
-        m_pClientOptions->SetGeometryFadeMode(0);
+        m_pClientOptions->SetHideFadeGeometryMode(0);
         sValue.Format("%d", 0);
         cIni.WriteIniEntry(sValue, "d:\\swplayer.ini", "Game Options", "Hide SecondStoryTiles");
     }
@@ -9736,11 +10002,11 @@ void CClientExoAppInternal::InitializeClientOptions()
             cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "CreatureWindSetting");
             break;
         }
-        m_pClientOptions->SetWindMode(nWind);
+        m_pClientOptions->SetCreatureWindMode(nWind);
     }
     else
     {
-        m_pClientOptions->SetWindMode(CClientOptions::WIND_PLAYER);
+        m_pClientOptions->SetCreatureWindMode(CClientOptions::WIND_PLAYER);
         sValue.Format("%d", CClientOptions::WIND_PLAYER);
         cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "CreatureWindSetting");
     }

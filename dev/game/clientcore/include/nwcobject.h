@@ -353,6 +353,7 @@ public:
     void KillPopUpBubble();
     void SetPopUpBubbleText(const CExoString& sText, BOOL bShow,
                             float fScale, float fDuration);
+    void ShowPopUpBubble(const Vector& vPosition);
     void SetPopUpBubblePortrait(const CResRef& cPortrait);
     void SetPopUpBubbleDefaultText(const CExoString& sText);
     void SetPopUpBubbleDefaultCreatureID(OBJECT_ID oidCreature);
@@ -374,7 +375,9 @@ public:
     BOOL AnimationFireAndForget(unsigned short nAnimation);
     int AnimationOverlay(unsigned short nAnimation);
     int AnimationDialog(unsigned short nAnimation);
+    BOOL AnimationDamage(unsigned short nAnimation);
     BOOL AnimationParry(unsigned short nAnimation);
+    BOOL AnimationDodge(unsigned short nAnimation);
     BOOL AnimationAttack(unsigned short nAnimation);
     int AnimationHideEquippedItems(unsigned short nAnimation);
     BOOL AbortFireForgetAnimation(BOOL bAbort);
@@ -383,6 +386,7 @@ public:
     void DetachFromServerObject();
     BOOL SetLoopingAnimation(unsigned short nAnimation);
     BOOL SetAlpha(float fAlpha, unsigned char nFlags);
+    float GetAlpha();
     BOOL ReplaceTexture(unsigned char nModel, const CResRef& cOld,
                         const CResRef& cNew, BOOL bRemember);
     BOOL ReplaceTexture(const CResRef& cOld, const CResRef& cNew, BOOL bRemember);

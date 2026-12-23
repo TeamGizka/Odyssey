@@ -18,6 +18,7 @@
 #define CLIENT_DEATH_SEQUENCE_DURATION 4.0f
 #define CLIENT_DEATH_SEQUENCE_MIN_SPEED 0.2f
 
+class CCharacterGenerationPanel;
 class CExoImeUI;
 class CExoLinkedListInternal;
 class CExoMoviePlayer;
@@ -333,6 +334,7 @@ public:
     };
 
     CGameObject* GetGameObject(OBJECT_ID oidObject);
+    CSWCStore* GetStoreByGameObjectID(OBJECT_ID nId);
 
     void DisableInput();
     void EnableInput();
@@ -368,7 +370,12 @@ public:
                          BOOL bForceUpdate);
 
     void GetDefaultActions();
+    void ResetDrivingTimers(float fTime);
     int SetDebugMode(int nDebugMode);
+    int GetDebugMode();
+    void SetViewTriggers(BOOL bViewTriggers);
+    BOOL GetViewTriggers();
+    BOOL GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBitsPerPixel, unsigned long* pnRefreshRate);
     int ServerToClientObjectId(OBJECT_ID oidServerObject);
 
     void BeginIntro();
@@ -382,6 +389,8 @@ public:
                             const CExoString& sMessage);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
                          BOOL bSubDir);
+    void PauseMovie();
+    void UnpauseMovie();
     void DisplayMainMenu(BOOL bScanContent);
 #ifdef _XBOX
     void DisplayStartScreen();
@@ -402,6 +411,7 @@ public:
     CSWCPlayer* GetPlayerByGameObjectID(OBJECT_ID oidObject);
     CSWCItem* GetItemByGameObjectID(OBJECT_ID nId);
     CSWCCreature* GetCreatureByGameObjectID(OBJECT_ID nId);
+    CSWCModule* GetModuleByGameObjectID(OBJECT_ID nId);
     CSWCArea* GetAreaByGameObjectID(OBJECT_ID oidObject);
     CSWCTrigger* GetTriggerByGameObjectID(OBJECT_ID oidObject);
     CSWCProjectile* GetProjectileByGameObjectID(OBJECT_ID oidObject);
@@ -425,7 +435,16 @@ public:
     BOOL SendLoadGameRequest(unsigned long nPlayerId,
                              const CExoString& sSaveName,
                              const CExoString& sSaveDir);
+    BOOL SendCharacterResponse(BOOL bAccept);
+    void PlayerListChange(unsigned long nPlayerId, int nAdded, int nRemoved);
+    void OnCDChange();
+    void OnExit();
+    void OnGainFocus();
+    void OnLostFocus();
+    void OnPlayModulePanelExit(int nResult);
+    void OnVideoChange();
     CSWCPlayer* GetPlayerByPlayerID(unsigned long nPlayerId);
+    CSWCPlayer* GetPlayerByPlayerName(const CExoString& sPlayerName);
     void AttachPlayerGameObjectToArea();
     BOOL InitializeInGameGUI();
 
@@ -509,6 +528,8 @@ public:
     };
     void ShutDownToMainMenu();
     void ShowServerMem();
+    BOOL IsHostingServer();
+    void AddQueuedAnim(const CExoString& sAnimation, unsigned short nAnimation, float fDuration, BOOL bLooping);
     void ShutDownLoadGameLoadBar();
     BOOL SetVideoMode(unsigned long nVideoMode);
     BOOL SetVideoMode(unsigned long nVideoMode, unsigned char nModeSelection);
@@ -517,12 +538,16 @@ public:
     void LoadItemDropSoundList();
     CResRef GetItemDropSound(unsigned char nType);
     void EndLoadBar();
+    void HandleLoadBarExit(int nResult);
     void RestartMoviesIfNecessary();
+    void ReloadDynamicEventDescriptions();
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
 
     enum { MENU_MUSIC_VOLUME = 127, MENU_MUSIC_PRIORITY_GROUP = 2 };
     void StopMenuMusic();
     void StopLoadMusic();
+    void RenderTilePathNodes(BOOL bRender);
+    CSWCPlayer* GetPlayerByCreatureName(const CExoString& sCreatureName);
     void StartLoadMusic();
     unsigned char GetActivePauseState();
     void QueryExitProgram();
@@ -570,6 +595,7 @@ public:
     void StopSoundPlayingInDialog();
     BOOL IsSoundPlayingInDialog();
     BOOL GetPausedByCombat();
+    BOOL AdmitNetworkAddress(unsigned long nProtocol, const CExoString& sAddress);
     void SetPausedByCombat(BOOL bPaused, unsigned char nPauseType, BOOL bForce);
     void ChangeCharacter(int nCharacter, BOOL bPlaySound);
     BOOL SetGameOver(BOOL bGameOver);
@@ -601,6 +627,8 @@ public:
 #endif
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
     void DisplayOptionsLoadError();
+    void DestroyMainMenuPanel();
+    void HandleCDKeyPanelExit(int nResult);
     void UpdateLoadingScreenHint();
     void SetLastTarget(OBJECT_ID oidObject, BOOL bChanged);
     void SetRunScript(const CExoString& sScript);
@@ -664,6 +692,7 @@ public:
     CExoString GetLoadMusicByModuleName(const CExoString& sModule);
     void SetPauseState(unsigned char nPauseState, BOOL bPause,
                       CExoLinkedList<OBJECT_ID>* pExclusionList);
+    void ReprocessExclusionList();
     void ClearPauseExclusionList();
 
     enum { LOAD_SCREEN_HINT_INTERVAL = 10000 };
@@ -687,6 +716,7 @@ public:
     void SetEvilEndingHackInProgress(BOOL bInProgress);
     BOOL AddMovieToMovieQueue(const CExoString& sMovie, int nFlags);
     int PlayMovieQueue(int nFlags);
+    void HandleIntroDelete();
     BOOL IsValidResolution(unsigned long nWidth, unsigned long nHeight);
     CExoString GetDisplayCharacterForKey(int nKey);
     int DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
@@ -719,7 +749,7 @@ public:
     int m_nPageInternet;
     unsigned char m_nServerListPanel[4];
     int m_nSplashPanel;
-    int m_nCharGenPanel;
+    CCharacterGenerationPanel* m_pCharGenPanel;
 
     struct CPazaakData
     {
@@ -1030,6 +1060,10 @@ public:
     BOOL SendSysAdminToServerMessage(const CExoString& sMessage);
     BOOL HandleServerToSysAdminMessage(unsigned char* pData,
                                        unsigned long nSize);
+    BOOL SendSysAdminToServerBootPlayer(unsigned long nPlayerId);
+    BOOL SendSysAdminToServerBanPlayer(unsigned long nPlayerId);
+    BOOL SendSysAdminToServerChangeSAPassword(const CExoString& sPassword);
+    BOOL SendSysAdminToServerChangeGMPassword(const CExoString& sPassword);
 };
 
 #endif

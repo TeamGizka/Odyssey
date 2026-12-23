@@ -5797,39 +5797,6 @@ int GLRender::BuildShadowArray(const Vector& vLight, const float& fRadius,
     UnlockPool(nPool);
     return nUsed;
 }
-// Xbox 0x0028F8B0
-int __cdecl CompareTransparencyHint(const void* pFirst, const void* pSecond)
-{
-    MdlNodeTriMesh* pFirstMesh = (*(MdlNode**)pFirst)->AsMdlNodeTriMesh();
-    MdlNodeTriMesh* pSecondMesh = (*(MdlNode**)pSecond)->AsMdlNodeTriMesh();
-    if (pFirstMesh == 0)
-    {
-        return pSecondMesh ? -1 : 0;
-    }
-    if (pSecondMesh == 0)
-    {
-        return 1;
-    }
-    int nSecond = pSecondMesh->m_nTransparencyHint;
-    int nFirst = pFirstMesh->m_nTransparencyHint;
-    if (nFirst == nSecond)
-    {
-        return 0;
-    }
-    if (nFirst == 0)
-    {
-        return 1;
-    }
-    if (nSecond == 0)
-    {
-        return -1;
-    }
-    if (nFirst > nSecond)
-    {
-        return 1;
-    }
-    return -1;
-}
 // Xbox 0x0028F910
 int __fastcall FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
 {

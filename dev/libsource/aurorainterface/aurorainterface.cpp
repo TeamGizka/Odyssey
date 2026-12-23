@@ -2,6 +2,7 @@
 
 #include "exobase.h"
 #include "exoresman.h"
+#include "aurfonttexture.h"
 
 #include <windows.h>
 #include <stdio.h>
@@ -602,6 +603,40 @@ int CAuroraInterface::GetHighestPriorityTextureFormat(
     }
     return 0;
 }
+
+// Dead code: not in the PC executable
+unsigned char* CAuroraInterface::GetFontRaster(char* sFileName, void** ppFontData, int* pWidth,
+                                               int* pHeight, int* pBPP)
+{
+    CAuroraFontTexture* pTexture = GetFontTextureInternal(sFileName);
+    if (pTexture == NULL)
+    {
+        return NULL;
+    }
+    unsigned long nWidth;
+    unsigned long nHeight;
+    unsigned char nBitsPerPixel;
+    *ppFontData = pTexture->GetFontDataPtr();
+    pTexture->GetFontTextureAttrib(&nWidth, &nHeight, &nBitsPerPixel);
+    *pWidth = nWidth;
+    *pHeight = nHeight;
+    *pBPP = nBitsPerPixel >> 3;
+    return pTexture->GetFontTextureDataPtr();
+}
+
+// Dead code: not in the PC executable
+void CAuroraInterface::ReleaseFontRaster(void* pRaster)
+{
+    unsigned long nGlyphs = *(unsigned long*)pRaster;
+    SFontTextureDataTrailer* pTrailer =
+        (SFontTextureDataTrailer*)((unsigned char*)pRaster + FNT_FONT_INFO_OFFSET +
+                                   FNT_GLYPH_SIZE * nGlyphs);
+    if (pTrailer->nType == RESTYPE_FNT)
+    {
+        ReleaseFontTextureInternal(pTrailer->pOwner);
+    }
+}
+
 // PC 0x0070D380  Xbox 0x002F76F0
 unsigned char* CAuroraInterface::GetCompressedRaster(char* szName, int* pnWidth,
                                           int* pnHeight, int* pnBpp,
@@ -775,6 +810,48 @@ void CAuroraInterface::RequestModel(char* szName)
             }
         }
     }
+}
+
+// Dead code: not in the PC executable
+int CAuroraInterface::GetVideoModes(CExoArrayList<CExoString>& lstNames,
+                                    CExoArrayList<unsigned long>& lstModes,
+                                    unsigned char nBitsPerPixel)
+{
+    CExoString sMode;
+    DEVMODEA mode;
+    int nModes = 0;
+    DWORD nMode = 0;
+
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    while (EnumDisplaySettingsA(NULL, nMode, &mode))
+    {
+        if (mode.dmPelsWidth >= VIDEO_MIN_WIDTH &&
+            mode.dmPelsHeight >= VIDEO_MIN_HEIGHT &&
+            (mode.dmDisplayFrequency >= VIDEO_MIN_REFRESH_RATE ||
+             mode.dmDisplayFrequency == VIDEO_REFRESH_DEFAULT ||
+             mode.dmDisplayFrequency == VIDEO_REFRESH_DEFAULT_ALTERNATE) &&
+            (nBitsPerPixel != 0 ? mode.dmBitsPerPel == nBitsPerPixel
+                                : mode.dmBitsPerPel >= VIDEO_MIN_BITS_PER_PIXEL))
+        {
+            if (mode.dmDisplayFrequency != VIDEO_REFRESH_DEFAULT)
+            {
+                sMode.Format("%ix%i %ihz", mode.dmPelsWidth, mode.dmPelsHeight,
+                             mode.dmDisplayFrequency);
+            }
+            else
+            {
+                sMode.Format("%ix%i", mode.dmPelsWidth, mode.dmPelsHeight);
+            }
+            lstNames.Add(sMode);
+            lstModes.Add(nMode);
+            nModes++;
+        }
+        memset(&mode, 0, sizeof(mode));
+        mode.dmSize = sizeof(mode);
+        nMode++;
+    }
+    return nModes;
 }
 
 namespace RenderInterface

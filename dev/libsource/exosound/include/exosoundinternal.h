@@ -361,6 +361,7 @@ public:
     void MuteSound();
     void UnMuteSound();
     int GetMutable(CExoSoundSourceInternal*);
+    void Test2D3DBias();
 #ifdef _XBOX
     int GetMutable(CExoXboxStream*);
 #else
@@ -379,6 +380,8 @@ public:
     BOOL GetClosestRecentSound(Vector const&, Vector&, unsigned long&, float&);
     void PlaySourceOn3DVoice(CExoSoundSourceInternal*, C3DVoice*);
     void PlaySourceOn2DVoice(CExoSoundSourceInternal*, C2DVoice*);
+    int GetNumber2DSamplesPlaying();
+    int GetNumber3DSamplesPlaying();
     int PlayOneShotSound(CResRef const&, unsigned char, unsigned long,
                          unsigned char, float, float);
     int Play3DOneShotSound(CResRef const&, Vector, unsigned char, unsigned long,

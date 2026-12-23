@@ -44,6 +44,7 @@ public:
     virtual void UnloadModel(unsigned char nModel);
     virtual BOOL SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
     virtual BOOL ApplyShadowBlob();
+    void ShowFeedbackBubbleText();
     virtual BOOL IsHostile();
     virtual unsigned char GetReticlePoint(Vector& vPoint);
     virtual float GetCanSeeHeight();
@@ -52,6 +53,7 @@ public:
                                   unsigned short nFlags);
     void UsePlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature);
     void BashPlaceable(OBJECT_ID oidUser, CSWCCreature* pCreature);
+    void ToggleLockState();
     BOOL LoadLight();
     void UnloadLight();
     void ActionMenuSecurity(OBJECT_ID oidUser, CSWCCreature* pCreature);

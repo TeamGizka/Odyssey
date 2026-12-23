@@ -64,6 +64,8 @@ public:
     CAurObject* GetCameraFollowPart();
     int GetFollowingBody();
     int GetArmourClass();
+    void GetPartVariations(unsigned char* pnVariations, unsigned char nPart);
+    BOOL HeadExists(CCAppearanceInfo* pAppearance);
     float GetHeadHeightOffset();
     float GetCameraOffset();
     float GetRunLooksAwfulRate();

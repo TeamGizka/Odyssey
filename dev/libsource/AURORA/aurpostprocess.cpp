@@ -1531,17 +1531,16 @@ void AurPostProcessArrayListDefiners()
     void (List<NewController>::*pfnAllocate)(int) = &List<NewController>::allocate;
 }
 
-#ifdef _XBOX
-
 MdlNode* findnode(MdlNode* pNode, char* sName);
-// Xbox 0x00290F80
-void Animation::PruneNodes(MdlNode* pNode)
+
+// Dead code: not in the PC executable  Xbox 0x00290F80
+void Animation::Prune(MdlNode* pNode)
 {
     countanimnodes++;
     for (int i = pNode->m_lChildren.m_nCount; i != 0; )
     {
         i--;
-        PruneNodes(pNode->m_lChildren[i]);
+        Prune(pNode->m_lChildren[i]);
     }
     if (pNode != m_pRootNode && pNode->m_lChildren.m_nCount == 0 && pNode->m_lstControllers.m_nCount == 0)
     {
@@ -1550,8 +1549,9 @@ void Animation::PruneNodes(MdlNode* pNode)
         countprunedanimnodes++;
     }
 }
-// Xbox 0x00291000
-void Animation::PruneToAnimRoot()
+
+// Dead code: not in the PC executable  Xbox 0x00291000
+void Animation::PostProcess()
 {
     if (strcmp(m_sAnimRoot, "") != 0 && stricmp(m_sAnimRoot, "NULL") != 0)
     {
@@ -1575,19 +1575,49 @@ void Animation::PruneToAnimRoot()
                 pNode = pParent;
             }
             if (pruneanimations)
-                PruneNodes(m_pRootNode);
+                Prune(m_pRootNode);
             if (m_fLength < 0.0f)
                 m_fLength = 0.0f;
         }
     }
 }
-#endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable  Xbox 0x0028F8B0
+int __cdecl SiblingOrderCmp(const void* pFirst, const void* pSecond)
+{
+    MdlNodeTriMesh* pFirstMesh = (*(MdlNode**)pFirst)->AsMdlNodeTriMesh();
+    MdlNodeTriMesh* pSecondMesh = (*(MdlNode**)pSecond)->AsMdlNodeTriMesh();
+    if (pFirstMesh == NULL)
+    {
+        return pSecondMesh ? -1 : 0;
+    }
+    if (pSecondMesh == NULL)
+    {
+        return 1;
+    }
+    int nSecond = pSecondMesh->m_nTransparencyHint;
+    int nFirst = pFirstMesh->m_nTransparencyHint;
+    if (nFirst == nSecond)
+    {
+        return 0;
+    }
+    if (nFirst == 0)
+    {
+        return 1;
+    }
+    if (nSecond == 0)
+    {
+        return -1;
+    }
+    if (nFirst > nSecond)
+    {
+        return 1;
+    }
+    return -1;
+}
 
-int __cdecl CompareTransparencyHint(const void* pFirst, const void* pSecond);
-// Xbox 0x0028FD10
-void MdlNode::SortChildrenByTransparency()
+// Dead code: not in the PC executable  Xbox 0x0028FD10
+void MdlNode::ReorderChildren()
 {
     int i;
 
@@ -1595,13 +1625,12 @@ void MdlNode::SortChildrenByTransparency()
     {
         if (m_lChildren[i]->AsMdlNodeTriMesh() && m_lChildren[i]->AsMdlNodeTriMesh()->m_nTransparencyHint > 0)
         {
-            qsort(m_lChildren.m_pList, m_lChildren.m_nCount, sizeof(MdlNode*), CompareTransparencyHint);
+            qsort(m_lChildren.m_pList, m_lChildren.m_nCount, sizeof(MdlNode*), SiblingOrderCmp);
             break;
         }
     }
     for (i = 0; i < m_lChildren.m_nCount; i++)
     {
-        m_lChildren[i]->SortChildrenByTransparency();
+        m_lChildren[i]->ReorderChildren();
     }
 }
-#endif

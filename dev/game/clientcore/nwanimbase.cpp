@@ -34,3 +34,24 @@ int CSWAnimBase::Set(int nValue, float fValue)
             return 0;
     }
 }
+
+// Dead code: not in the PC executable
+int CSWAnimBase::Get(int nValue, float* pfValue)
+{
+    switch (nValue)
+    {
+    case VALUE_FIRST:
+        *pfValue = m_afValues[VALUE_FIRST];
+        return 1;
+    case VALUE_SECOND:
+        *pfValue = m_afValues[VALUE_SECOND];
+        return 1;
+    case VALUE_THIRD:
+        *pfValue = m_afValues[VALUE_THIRD];
+        return 1;
+    case VALUE_FOURTH:
+        *pfValue = m_afValues[VALUE_FOURTH];
+        return 1;
+    }
+    return 0;
+}

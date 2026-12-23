@@ -5075,3 +5075,10 @@ int PartEmitter::GetNextParticleFrame(int nFrame)
     }
     return -1;
 }
+
+// Dead code: not in the PC executable
+bool MdlNodeEmitter::IsTinted()
+{
+    unsigned char bTinted = m_EmitterFlags.m_bTinted;
+    return bTinted;
+}

@@ -167,6 +167,35 @@ CSWCCreature* CSWCItem::GetEquippedBy()
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return pClientExoApp->GetCreatureByGameObjectID(nEquippedBy);
 }
+
+// Dead code: not in the PC executable
+void CSWCItem::ToggleContainerState(BOOL bOpen)
+{
+    g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_UseObject(m_nId);
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCItem::BuildUseSubmenu()
+{
+    if (m_nNumActiveProperties > 1)
+    {
+        int nActivateItems = 0;
+        for (int i = 0; i < m_nNumActiveProperties; i++)
+        {
+            if (m_pActiveProperties[i].m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
+            {
+                nActivateItems++;
+            }
+        }
+
+        if (nActivateItems > 1)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 // PC 0x00646650  Xbox 0x0009F6A0
 void CSWCItem::UnloadModel(unsigned char nModel)
 {
@@ -194,6 +223,53 @@ CSWItemProperty* CSWCItem::GetActiveProperty(int nIndex)
     }
     return m_pActiveProperties + nIndex;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCItem::GetActivePropertyByTypeExists(unsigned short nPropertyName, unsigned short nSubtype)
+{
+    for (int i = 0; i < m_nNumActiveProperties; i++)
+    {
+        if (m_pActiveProperties[i].m_nPropertyName == nPropertyName &&
+            (nSubtype == 0 || m_pActiveProperties[i].m_nSubtype == nSubtype))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+CSWItemProperty* CSWCItem::GetActivePropertyByType(unsigned short nPropertyName, unsigned short nSubtype)
+{
+    for (int i = 0; i < m_nNumActiveProperties; i++)
+    {
+        if (m_pActiveProperties[i].m_nPropertyName == nPropertyName)
+        {
+            if (nSubtype == 0)
+            {
+                return &m_pActiveProperties[i];
+            }
+            if (m_pActiveProperties[i].m_nSubtype == nSubtype)
+            {
+                return &m_pActiveProperties[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+// Dead code: not in the PC executable
+void CSWCItem::ExamineItem()
+{
+    g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_Examine(m_nId);
+}
+
+// Dead code: not in the PC executable
+void CSWCItem::PlayPickupSound()
+{
+    g_pExoSound->PlayOneShotSound("it_pickup", CExoSound::SOUND_TYPE_GUI, 0, 0, 0.0f, 0.0f);
+}
+
 // PC 0x006466D0  Xbox 0x0009F730
 void CSWCItem::PlayDropSound()
 {
@@ -529,6 +605,20 @@ CSWCItem::~CSWCItem()
     }
     m_pPowerSound = NULL;
 }
+
+// Dead code: not in the PC executable
+CSWCItem* CSWCItem::GetItemByID(OBJECT_ID oidItem)
+{
+    CGameObject* pGameObject;
+    if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->GetGameObject(oidItem, &pGameObject) ==
+            CGameObjectArray::SUCCESS &&
+        pGameObject != NULL)
+    {
+        return pGameObject->AsSWCItem();
+    }
+    return NULL;
+}
+
 // Dead code: not in the PC executable
 void CSWCItem::UnloadVisualEffect()
 {
@@ -614,6 +704,12 @@ void CSWCItem::SetPosition(const Vector& vPosition)
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCItem::ShowFeedbackBubbleText()
+{
+}
+
 // PC 0x00647130  Xbox 0x000A0200
 void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
                          BOOL bSilent)

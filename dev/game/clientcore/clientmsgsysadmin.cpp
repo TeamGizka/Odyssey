@@ -339,3 +339,39 @@ BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
     }
     return bResult;
 }
+
+// Dead code: not in the PC executable
+BOOL CClientMsgSysAdmin::SendSysAdminToServerBootPlayer(unsigned long nPlayerId)
+{
+    CExoString sMessage;
+    sMessage.Format("%s.%s. %08i", CMessageServerAdmin_Control,
+                    CMessageServerAdmin_Control_Boot, nPlayerId);
+    return SendSysAdminToServerMessage(sMessage);
+}
+
+// Dead code: not in the PC executable
+BOOL CClientMsgSysAdmin::SendSysAdminToServerBanPlayer(unsigned long nPlayerId)
+{
+    CExoString sMessage;
+    sMessage.Format("%s.%s. %08i", CMessageServerAdmin_Control,
+                    CMessageServerAdmin_Control_Ban, nPlayerId);
+    return SendSysAdminToServerMessage(sMessage);
+}
+
+// Dead code: not in the PC executable
+BOOL CClientMsgSysAdmin::SendSysAdminToServerChangeSAPassword(const CExoString& sPassword)
+{
+    CExoString sMessage;
+    sMessage.Format("%s.%s. %s", CMessageServerAdmin_Control,
+                    CMessageServerAdmin_Control_ChangeSAPassword, sPassword.CStr());
+    return SendSysAdminToServerMessage(sMessage);
+}
+
+// Dead code: not in the PC executable
+BOOL CClientMsgSysAdmin::SendSysAdminToServerChangeGMPassword(const CExoString& sPassword)
+{
+    CExoString sMessage;
+    sMessage.Format("%s.%s. %s", CMessageServerAdmin_Control,
+                    CMessageServerAdmin_Control_ChangeGMPassword, sPassword.CStr());
+    return SendSysAdminToServerMessage(sMessage);
+}

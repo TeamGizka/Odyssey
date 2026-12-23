@@ -27,7 +27,11 @@ public:
     unsigned long* GetFontDataPtr();
     BOOL GetFontTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
                          unsigned char* pnDepth);
+    BOOL CopyFontData(unsigned char* pData);
+    BOOL CopyFontTextureData(unsigned char* pData);
     unsigned char* GetFontTextureDataPtr();
+    unsigned long GetFontDataSize();
+    unsigned long GetFontTextureDataSize();
     unsigned char* GetPtrToResHelperInfo();
     BOOL Load();
     void Unload();

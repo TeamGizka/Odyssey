@@ -146,6 +146,36 @@ inline BOOL CSWCCreature::IsHostileUsableItem(CSWSItem* pItem)
 CSWCCombatAttackData::~CSWCCombatAttackData()
 {
 }
+
+// Dead code: not in the PC executable
+void CSWCCombatAttackData::ClearAttackData()
+{
+    m_bHit = 0;
+    m_nAttackState = 0;
+    m_oidCreature = OBJECT_INVALID;
+    m_oidAttackObject = OBJECT_INVALID;
+    m_nAttackRoll = 0;
+    m_nDamage = 0;
+    m_nAttackResult = 0;
+    m_nAttackFlags = 0;
+    m_nTargetObjectId = 0;
+    m_nDamageType = 0;
+    m_nDamageAmount = 0;
+    m_nCriticalMultiplier = 0;
+    m_vImpactPosition = Vector();
+    m_nAttackIndex = -1;
+    m_nWeaponIndex = 0;
+    m_nAttackSequence = 0;
+    m_nImpactVisual = 0;
+    m_nImpactX = 0;
+    m_nImpactY = 0;
+    if (m_pNextAttack != NULL)
+    {
+        delete m_pNextAttack;
+        m_pNextAttack = NULL;
+    }
+}
+
 // PC 0x00646650
 void CSWCCreature::UnloadModel(unsigned char nModel)
 {
@@ -154,6 +184,36 @@ void CSWCCreature::UnloadModel(unsigned char nModel)
         m_pAnimBase->UnloadModel(nModel);
     }
 }
+
+// Dead code: not in the PC executable
+Vector CSWCCreature::GetRandomPoint(float fRadius)
+{
+    Vector vPoint;
+    if (fRadius <= 0.0f)
+    {
+        fRadius = (float)(rand() % 5);
+    }
+
+    int nDirection = rand() % 4;
+    Vector vOrientation = m_vOrientation;
+    switch (nDirection)
+    {
+    case 0:
+        vPoint = fRadius * normalize(Vector(-vOrientation.m_fY, vOrientation.m_fX, 0.0f)) + m_vPosition;
+        break;
+    case 1:
+        vPoint = fRadius * normalize(Vector(vOrientation.m_fY, -vOrientation.m_fX, 0.0f)) + m_vPosition;
+        break;
+    case 2:
+        vPoint = fRadius * vOrientation + m_vPosition;
+        break;
+    case 3:
+        vPoint = m_vPosition - fRadius * vOrientation;
+        break;
+    }
+    return vPoint;
+}
+
 // PC 0x004015A0
 void CSWCCreature::UpdateMonkVisuals()
 {
@@ -1830,6 +1890,13 @@ BOOL CSWCCreature::TestAIStateActionGroup(int nGroup)
         return TRUE;
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCCreature::CanUseMonkVisuals(BOOL bCheckWeapon)
+{
+    return FALSE;
+}
+
 // Dead code: not in the PC executable
 void CSWCCreature::LoadMonkVisuals()
 {
@@ -1916,6 +1983,38 @@ void CSWCCreature::LoadSpecialAttacks(unsigned char nType)
     m_apAttachedModels[nType]->AttachToObject(
         GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE), sHook, 0);
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::PlaySpecialAttacks(unsigned char nAttack)
+{
+    switch (nAttack)
+    {
+    case 0:
+    case 1:
+        if (m_apAttachedModels[0] != NULL)
+        {
+            m_apAttachedModels[0]->PlayAnimation("impact", 1.0f, 1, 0.0f);
+        }
+        if (m_apAttachedModels[1] != NULL)
+        {
+            m_apAttachedModels[1]->PlayAnimation("impact", 1.0f, 1, 0.0f);
+        }
+        break;
+    case 2:
+        if (m_apAttachedModels[2] != NULL)
+        {
+            m_apAttachedModels[2]->PlayAnimation("impact", 1.0f, 1, 0.0f);
+        }
+        break;
+    case 3:
+        if (m_apAttachedModels[3] != NULL)
+        {
+            m_apAttachedModels[3]->PlayAnimation("impact", 1.0f, 1, 0.0f);
+        }
+        break;
+    }
+}
+
 // Dead code: not in the PC executable
 void CSWCCreature::StopSpecialAttacks(unsigned char nType)
 {
@@ -2358,6 +2457,211 @@ int CSWCCreature::RequestAppearance(CCAppearanceInfo* pAppearance,
     memcpy(m_aRequestedAppearance, pAppearance, sizeof(CCAppearanceInfo));
     return 1;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCCreature::ClientSideWalkCommand(Vector& vTarget, unsigned char nType, unsigned char nFlags)
+{
+    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+    CSWCArea* pArea = pModule->GetArea();
+    if (GetCurrentAnimation() == CREATURE_ANIMATION_LOOPING_DEAD ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_DEAD1 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_DIE ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_DIE1 ||
+        GetCurrentAnimation() == 374 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_LOOPING_DEAD_PRONE ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_1 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_2 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_3 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_4 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_THROW_SABER_LOOP ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_6 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_7 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_8 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_9 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_10 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_11 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_FIREFORGET_INJECT ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_STEALTH_TRANSITION ||
+        GetCurrentAnimation() == 10071 ||
+        pModule == NULL || !m_bCommandable || pModule->GetArea() == NULL)
+    {
+        return FALSE;
+    }
+
+    float fPersonalSpace = m_pAppearance->m_fPersonalSpace;
+    float fHeight = m_pAppearance->GetHeight();
+    Vector vFinal(0.0f, 0.0f, 0.0f);
+    BOOL bFound = FALSE;
+    float fSpeed = 1.0f;
+    if (pArea->TestDirectLine(GetId(), m_vDesiredPosition, vTarget, fPersonalSpace, fHeight, 1, NULL) == 1)
+    {
+        vFinal = vTarget;
+    }
+    else
+    {
+        if (nFlags != 1 && nFlags != 2)
+        {
+            return FALSE;
+        }
+
+        Vector vDirection = vTarget - m_vPosition;
+        vDirection.m_fZ = 0.0f;
+        if (vDirection * vDirection == 0.0f)
+        {
+            vDirection = Vector(1.0f, 0.0f, 0.0f);
+        }
+        if (nFlags == 1 && !AnimationStationary(GetCurrentAnimation()) &&
+            m_vMoveOrientation * normalize(vDirection) < 0.5f)
+        {
+            return FALSE;
+        }
+
+        float fFraction = 0.5f;
+        for (float fStep = 0.25f; fStep > 0.005f; fStep *= 0.5f)
+        {
+            Vector vTest = m_vDesiredPosition + fFraction * (vTarget - m_vDesiredPosition);
+            if (pArea->TestDirectLine(GetId(), m_vDesiredPosition, vTest, fPersonalSpace, fHeight, 1, NULL) == 1)
+            {
+                vFinal = vTest;
+                fFraction += fStep;
+                bFound = TRUE;
+            }
+            else
+            {
+                fFraction -= fStep;
+            }
+        }
+        if (bFound)
+        {
+            g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->ResetDrivingTimers(fFraction);
+        }
+        else if (nFlags == 2)
+        {
+            Vector vStart = m_vDesiredPosition;
+            Vector vForward = normalize(vTarget - vStart);
+            float fDistance = magnitude(vTarget - vStart);
+            Vector vRight = normalize(Vector(vForward.m_fY, -vForward.m_fX, 0.0f));
+            Vector vLeft = normalize(-1.0f * vRight);
+            Vector vLeftOpen = vForward;
+            Vector vRightOpen = vForward;
+            BOOL bLeft = TRUE;
+            BOOL bRight = TRUE;
+            BOOL bLeftHit = FALSE;
+            BOOL bRightHit = FALSE;
+            for (int i = 0; i < 15 && (bLeft || bRight); i++)
+            {
+                Vector vLeftTest = normalize(vLeft + vLeftOpen);
+                Vector vRightTest = normalize(vRight + vRightOpen);
+                if (bLeft)
+                {
+                    bLeftHit = pArea->TestDirectLine(GetId(), vStart, m_vPosition + fDistance * vLeftTest,
+                                                     fPersonalSpace, fHeight, 1, NULL);
+                }
+                if (bRight)
+                {
+                    bRightHit = pArea->TestDirectLine(GetId(), vStart, m_vPosition + fDistance * vRightTest,
+                                                      fPersonalSpace, fHeight, 1, NULL);
+                }
+                if (bLeft)
+                {
+                    if (bLeftHit)
+                    {
+                        vLeft = vLeftTest;
+                    }
+                    else
+                    {
+                        bLeft = !bRightHit;
+                        vLeftOpen = vLeftTest;
+                    }
+                }
+                if (bRight)
+                {
+                    if (bRightHit)
+                    {
+                        vRight = vRightTest;
+                    }
+                    else
+                    {
+                        bRight = !bLeftHit;
+                        vRightOpen = vRightTest;
+                    }
+                }
+            }
+
+            Vector vBest(0.0f, 0.0f, 0.0f);
+            if (bLeft == bRight)
+            {
+                if (vLeft * vForward > vRight * vForward)
+                {
+                    vBest = vLeft;
+                }
+                else
+                {
+                    vBest = vRight;
+                }
+            }
+            else if (bLeft)
+            {
+                vBest = vLeft;
+            }
+            else if (bRight)
+            {
+                vBest = vRight;
+            }
+            fSpeed = vBest * vForward;
+            if (fSpeed <= 0.25f)
+            {
+                fSpeed = 0.25f;
+            }
+            vFinal = m_vPosition + (fDistance * fSpeed) * vBest;
+            if (pArea->TestDirectLine(GetId(), vStart, vFinal, fPersonalSpace, fHeight, 1, NULL) != 1)
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            return FALSE;
+        }
+    }
+
+    if (nFlags == 2)
+    {
+        m_bCustomSpeed = TRUE;
+        m_fCustomSpeed = fSpeed;
+    }
+    else
+    {
+        m_bCustomSpeed = FALSE;
+        if (nType == 1 && !m_bMovementSpeedLimited)
+        {
+            SetAnimation(CREATURE_ANIMATION_RUN, 0, 0);
+        }
+        else
+        {
+            SetAnimation(CREATURE_ANIMATION_WALK, 0, 0);
+        }
+    }
+
+    Vector* pWayPoints = new Vector[2];
+    pWayPoints[0] = m_vDesiredPosition;
+    pWayPoints[1] = vFinal;
+    SetWayPoints(2, pWayPoints);
+    m_nSpeedRampMode = 0;
+    delete[] pWayPoints;
+    vTarget = vFinal;
+    return TRUE;
+}
+
+// Dead code: not in the PC executable
+int CSWCCreature::GetRelativeWeaponSize(CSWCItem* pItem)
+{
+    int nSize;
+    g_pRules->m_p2DArrays->m_pAppearance->GetINTEntry(
+        m_pAppearance->m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_SIZECATEGORY, &nSize);
+    return g_pRules->m_pBaseItemArray->GetBaseItem(pItem->m_nBaseItem)->m_nWeaponSize - nSize;
+}
+
 // PC 0x0060C980  Xbox 0x0003C9B0
 void CSWCCreature::UpdateRelativePerception(CSWVisibilityNode* pNode)
 {
@@ -2488,6 +2792,12 @@ void CSWCCreature::SetEquippedItemID(unsigned long nSlot, OBJECT_ID oidItem)
         break;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::HandleItemProperties(CSWCItem* pItem, unsigned long nSlot)
+{
+}
+
 // PC 0x0060CD50  Xbox 0x0003CD80
 void CSWCCreature::SetLastInstant(unsigned long nSlot, int nLastInstant)
 {
@@ -3591,6 +3901,12 @@ void CSWCCreature::ShowEquippedHeadItem()
         m_bEquippedHeadItemHidden = FALSE;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::HideEquippedItemsForCasting(const CResRef& cResRight, const CResRef& cResLeft)
+{
+}
+
 // PC 0x0060E250  Xbox 0x0003E3A0
 float CSWCCreature::GetHeadTurnHorizontal()
 {
@@ -4080,6 +4396,12 @@ CAurObject* CSWCCreature::GetModel(unsigned char nModel, BOOL bForceAppearanceUp
 
     return m_pAnimBase->GetModel(nModel);
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::ShowFeedbackBubbleText()
+{
+}
+
 // PC 0x00617A20  Xbox 0x000481D0
 void CSWCCreature::CreateNewSpellLikeAbilityList()
 {
@@ -4095,6 +4417,27 @@ void CSWCCreature::DeleteSpellLikeAbilityList()
         m_pSpellLikeAbilityList = NULL;
     }
 }
+
+// Dead code: not in the PC executable
+unsigned char CSWCCreature::GetSpellLikeAbilityUsesLeft(unsigned long nSpell, unsigned char nCasterLevel)
+{
+    if (m_pSpellLikeAbilityList == NULL)
+    {
+        return 0;
+    }
+    unsigned char nUses = 0;
+    for (int i = 0; i < m_pSpellLikeAbilityList->num; i++)
+    {
+        if ((*m_pSpellLikeAbilityList)[i].m_nSpell == nSpell &&
+            (*m_pSpellLikeAbilityList)[i].m_nCasterLevel == nCasterLevel &&
+            (*m_pSpellLikeAbilityList)[i].m_bReady)
+        {
+            nUses++;
+        }
+    }
+    return nUses;
+}
+
 int SceneHitCheck(CAurScene* pScene, Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
 // PC 0x00617AD0  Xbox 0x00048280
 BOOL CSWCCreature::CanSee(CSWCObject* pObject)
@@ -5058,6 +5401,20 @@ void CSWCCreature::UpdatePopUpBubble()
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformFeat(int nFeat, OBJECT_ID oidTarget)
+{
+    if (oidTarget != OBJECT_INVALID)
+    {
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL)
+        {
+            pMessage->SendPlayerToServerInput_UseFeat(nFeat, nFeat >> 16, oidTarget);
+        }
+    }
+}
+
 // PC 0x0060EE00  Xbox 0x0003F020
 void CSWCCreature::PerformSkill(unsigned char nSkill, unsigned char nUseType,
                                 OBJECT_ID oidTarget)
@@ -5072,6 +5429,20 @@ void CSWCCreature::PerformSkill(unsigned char nSkill, unsigned char nUseType,
 
             pMessage->SendPlayerToServerInput_UseSkill(nSkill, nUseType,
                                                        oidTarget, vTarget);
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformEmote(int nEmote)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerInput_PlayAnimation(GetId(), m_vPosition, CCREATURE_EMOTE_ANIMATION[nEmote]);
+        if (CCREATURE_EMOTE_SOUNDID[nEmote] != EMOTE_SOUND_INVALID)
+        {
+            pMessage->SendPlayerToServerQuickChat(CCREATURE_EMOTE_SOUNDID[nEmote]);
         }
     }
 }
@@ -5101,6 +5472,121 @@ void CSWCCreature::PerformGiveItem(OBJECT_ID oidItem,
                                                    nStack);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformEquipItem(OBJECT_ID oidItem, unsigned long nSlot)
+{
+    if (m_bDisguised)
+    {
+        g_pAppManager->GetClientExoApp()->AddFeedbackMessage(CSWSCreature::FEEDBACK_ITEM_NO_USES, NULL, "");
+        return;
+    }
+
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem == NULL)
+    {
+        return;
+    }
+
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage == NULL)
+    {
+        return;
+    }
+
+    pItem->m_bAttached = TRUE;
+    if (pItem->m_pArea != NULL)
+    {
+        pItem->m_nAttachSlot = nSlot;
+    }
+    if (pItem->m_nAttachSlot == -1)
+    {
+        pMessage->SendPlayerToServerInventory_Equip(oidItem, nSlot);
+    }
+    else
+    {
+        pMessage->SendPlayerToServerInventory_Pickup(oidItem, OBJECT_INVALID);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformUnEquipItem(OBJECT_ID oidItem)
+{
+    if (m_bDisguised)
+    {
+        g_pAppManager->GetClientExoApp()->AddFeedbackMessage(CSWSCreature::FEEDBACK_ITEM_NO_USES, NULL, "");
+        return;
+    }
+
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL)
+    {
+        pItem->m_bAttached = TRUE;
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL)
+        {
+            pMessage->SendPlayerToServerInventory_Unequip(oidItem, OBJECT_INVALID);
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformToggleEquip(OBJECT_ID oidItem, OBJECT_ID oidSecondaryItem)
+{
+    if (m_bDisguised)
+    {
+        g_pAppManager->GetClientExoApp()->AddFeedbackMessage(CSWSCreature::FEEDBACK_ITEM_NO_USES, NULL, "");
+        return;
+    }
+
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL)
+    {
+        pItem->m_bAttached = TRUE;
+        CSWCItem* pSecondaryItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidSecondaryItem);
+        if (pSecondaryItem != NULL)
+        {
+            pSecondaryItem->m_bAttached = TRUE;
+        }
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL)
+        {
+            pMessage->SendPlayerToServerInventory_EquipToggle(oidItem, oidSecondaryItem);
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformPickupItem(OBJECT_ID oidItem)
+{
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL)
+    {
+        pItem->m_bAttached = TRUE;
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL)
+        {
+            pMessage->SendPlayerToServerInventory_Pickup(oidItem, OBJECT_INVALID);
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformDropItem(OBJECT_ID oidItem)
+{
+    Vector vPosition = m_vPosition;
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL)
+    {
+        pItem->m_bAttached = TRUE;
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL)
+        {
+            pMessage->SendPlayerToServerInventory_Drop(oidItem, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+        }
+    }
+}
+
 // PC 0x0060EEE0  Xbox 0x0003F0F0
 void CSWCCreature::PerformAttack(OBJECT_ID oidTarget)
 {
@@ -5111,6 +5597,37 @@ void CSWCCreature::PerformAttack(OBJECT_ID oidTarget)
         pMessage->SendPlayerToServerInput_Attack(oidTarget, 0);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformToggleMode(int nMode, OBJECT_ID oidTarget)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerInput_ToggleMode(nMode, oidTarget);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformDialog(OBJECT_ID oidTarget)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerInput_Dialog(oidTarget);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformExamine(OBJECT_ID oidTarget)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerInput_Examine(oidTarget);
+    }
+}
+
 // PC 0x0060EF10  Xbox 0x0003F120
 void CSWCCreature::PerformCastSpell(unsigned long nSpell,
                                     OBJECT_ID oidTarget,
@@ -5126,6 +5643,51 @@ void CSWCCreature::PerformCastSpell(unsigned long nSpell,
                                                     nDomainLevel, nMetaMagic,
                                                     bCheat, vTarget, oidTarget);
     }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformCastSpellLikeAbility(unsigned long nSpell, unsigned char nCasterLevel,
+                                               OBJECT_ID oidTarget, const Vector& vTarget)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerInput_CastSpellLikeAbility(nSpell, nCasterLevel, vTarget, oidTarget);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PerformQuickChat(int nQuickChat)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerQuickChat(nQuickChat);
+    }
+}
+
+// Dead code: not in the PC executable
+unsigned char CSWCCreature::CanDualWield(CSWCItem* pItem)
+{
+    CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->m_nBaseItem);
+    if (pBaseItem == NULL)
+    {
+        return FALSE;
+    }
+    if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_TORCH)
+    {
+        return TRUE;
+    }
+    if (pBaseItem->m_nWeaponType == 0)
+    {
+        return FALSE;
+    }
+    int nRelativeSize = GetRelativeWeaponSize(pItem);
+    if (pBaseItem->m_nRangedWeapon > 0)
+    {
+        return 2;
+    }
+    return nRelativeSize >= -2 && nRelativeSize <= 0;
 }
 
 // PC 0x0060EF50  Xbox 0x0003F160

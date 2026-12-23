@@ -38,6 +38,7 @@ public:
     BOOL AddObject(CSWCObject* pObject);
     BOOL RemoveObject(CSWCObject* pObject);
     int UpdateState();
+    BOOL NoCreaturesOnLine(float fStartX, float fStartY, float fEndX, float fEndY, OBJECT_ID oidIgnore, float fRadius);
 
     CClientExoAppInternal* m_pExoAppInternal;
     CClientAIList m_lstObjects;
