@@ -11,6 +11,7 @@
 #include "nwreentrantserver.h"
 #include "appmanager.h"
 #include "swmain.h"
+#include "swgui.h"
 
 #include "aurtexman.h"
 #include "aurinternal.h"
@@ -58,12 +59,16 @@ void CAppManager::DoSaveGameScreenShot(const CExoString& sName)  // PC 0x0040108
 {
     AurSaveGameSnapshot(sName.CStr(), 256, true, true);
 }
+#endif
 // Dead code: not in the PC executable
 void CAppManager::TakeScreenShot(const CExoString& sName)
 {
-    AurSaveGameSnapshot(sName.CStr(), (short)m_pClientExoApp->m_pcExoAppInternal->m_nScreenShot, false, true);
-}
+#ifdef _XBOX
+    AurSaveGameSnapshot(sName.CStr(), m_pClientExoApp->GetSWGuiManager()->m_nWidth, false);
+#else
+    AurSaveGameSnapshot(sName.CStr(), m_pClientExoApp->GetSWGuiManager()->m_nWidth, false, true);
 #endif
+}
 void CAppManager::AllocLargeTempBuffer()  // PC 0x004010A0  Xbox 0x00011250
 {
     if (m_pLargeTempBuffer == NULL)
@@ -246,7 +251,7 @@ void CAppManager::CreateServer(int nServices)
     m_pServerExoApp->Initialize();
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x000115E0
 const char* SetResolution(char* sCommand)
 {
@@ -280,40 +285,6 @@ const char* SetResolution(char* sCommand)
     sprintf(sBuffer, "Setting %d x %d windowed...", nWidth, nHeight);
     return sBuffer;
 }
-#else
-// Dead code: not in the PC executable
-const char* SetResolution(char* sBuffer)
-{
-    int nWidth = 0;
-    int nHeight = 0;
-
-    sscanf(sBuffer, "%d%d", &nWidth, &nHeight);
-    if (nWidth == 0 || nHeight == 0)
-    {
-        sprintf(sBuffer,
-                "Screen resolution is %d x %d.  Usage:  SetResolution nWidth nHeight",
-                g_nScreenWidth, g_nScreenHeight);
-        return sBuffer;
-    }
-
-    g_nScreenWidth = nWidth;
-    g_nScreenHeight = nHeight;
-    if (g_pAurora->FullScreen())
-    {
-        unsigned long nRefreshRate = g_nDesiredFullScreenRefreshRate;
-        g_nReInitializing = 2;
-        g_pAurora->GetValidMode((unsigned long*)&nWidth, (unsigned long*)&nHeight,
-                                &g_nBitsPerPixel, &nRefreshRate, true);
-        sprintf(sBuffer, "Setting %d x %d, %d bpp, %d refresh...", nWidth, nHeight,
-                g_nBitsPerPixel, nRefreshRate);
-        return sBuffer;
-    }
-
-    g_nReInitializing = 1;
-    sprintf(sBuffer, "Setting %d x %d windowed...", nWidth, nHeight);
-    return sBuffer;
-}
-#endif
 
 #ifdef _XBOX
 // Xbox 0x000110B0
@@ -358,10 +329,5 @@ unsigned char CAppManager::GetCodeWord()
 void CAppManager::DoSaveGameScreenShot(const CExoString& sName)
 {
     AurSaveGameSnapshot(sName.CStr(), 256, false);
-}
-
-void CAppManager::TakeScreenShot(const CExoString& sName)
-{
-    AurSaveGameSnapshot(sName.CStr(), (short)m_pClientExoApp->m_pcExoAppInternal->m_nScreenShot, false);
 }
 #endif

@@ -950,11 +950,6 @@ Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)
 {
     return m_pcExoAppInternal->GetNormalOfPoint(vPosition);
 }
-// Xbox 0x0015E8A0
-BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
-{
-    return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
-}
 // Xbox 0x0015EFA0
 void CServerExoApp::SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2)
 {
@@ -964,13 +959,12 @@ void CServerExoApp::SetHintTimers(unsigned long nHintTimer1, unsigned long nHint
 }
 #endif
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
+// Xbox 0x0015E8A0
 BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
 }
-#endif
 
 // Dead code: not in the PC executable
 BOOL CServerExoApp::DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint)

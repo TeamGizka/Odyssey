@@ -3963,17 +3963,20 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x005FCA30
     m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
 }
 #endif
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0002AEF0
 void CClientExoAppInternal::DisplayStartScreen()
 {
+#ifdef _XBOX
     BOOL bSkipped = FALSE;
 
+#endif
     if (m_pStartupPanel == NULL)
     {
         m_pStartupPanel = new CSWGuiStartScreen(m_pSWGuiManager);
     }
 
+#ifdef _XBOX
     if (m_pLegalScreen != NULL)
     {
         ((CSWGuiLegalScreen*)m_pLegalScreen)->SetImage("");
@@ -3999,22 +4002,13 @@ void CClientExoAppInternal::DisplayStartScreen()
     {
         DisplayMainMenu(TRUE);
     }
-}
 #else
-// Dead code: not in the PC executable
-void CClientExoAppInternal::DisplayStartScreen()
-{
-    if (m_pStartupPanel == NULL)
-    {
-        m_pStartupPanel = new CSWGuiStartScreen(m_pSWGuiManager);
-    }
-
     m_pSWGuiManager->AddPanel(m_pStartupPanel,
                               CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
-}
 #endif
+}
 
 // Dead code: not in the PC executable
 void CClientExoAppInternal::HandleCDKeyPanelExit(int nResult)

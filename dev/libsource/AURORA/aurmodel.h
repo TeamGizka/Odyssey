@@ -1595,7 +1595,6 @@ public:
     MaxTree* RetreiveAsync(void* pRequest);
     bool Write(MaxTree* pTree, char* sFileName);
     bool Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile);
-    bool WriteSync(MaxTree* pTree, char* sFileName);
 
     List<void*> m_lDispatchEntries;
 };

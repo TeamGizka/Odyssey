@@ -4574,86 +4574,104 @@ void CServerExoAppInternal::InitializeNetLayer()
 {
     m_pNetLayer->Initialize(g_pAppManager->GetServerExoApp());
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 // Xbox 0x0021CF90
 BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
                                               BOOL bTempWayPoints)
 {
-    if (EnablePathValidation == 0)
-    {
-        return TRUE;
-    }
+    BOOL bValid = TRUE;
 
-    CSWSCreature* pCreature =
-        g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
-    if (pCreature == NULL)
+    if (EnablePathValidation != 0)
     {
-        return FALSE;
-    }
-    CSWSArea* pArea = pCreature->GetArea();
-    if (pArea == NULL)
-    {
-        return FALSE;
-    }
-    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
-    if (pPathfind == NULL)
-    {
-        return FALSE;
-    }
+        CSWSCreature* pCreature =
+            GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
+        if (pCreature == NULL)
+        {
+            return FALSE;
+        }
+        CSWSArea* pArea = pCreature->GetArea();
+        if (pArea == NULL)
+        {
+            return FALSE;
+        }
+        CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
+        if (pPathfind == NULL)
+        {
+            return FALSE;
+        }
 
-    int nCount;
-    float* pfPoints;
-    if (!bTempWayPoints)
-    {
-        nCount = pPathfind->m_nWayPointCount;
-        pfPoints = pPathfind->m_pWayPoints;
-    }
-    else
-    {
-        nCount = pPathfind->m_nWayPointTempCount;
-        pfPoints = pPathfind->m_pWayPointsTemp;
-    }
-    if (nCount == 0 || pfPoints == NULL)
-    {
-        return TRUE;
-    }
+        int nCount;
+        float* pfPoints;
+        if (bTempWayPoints)
+        {
+            nCount = pPathfind->m_nWayPointTempCount;
+            pfPoints = pPathfind->m_pWayPointsTemp;
+        }
+        else
+        {
+            nCount = pPathfind->m_nWayPointCount;
+            pfPoints = pPathfind->m_pWayPoints;
+        }
+        if (nCount == 0 || pfPoints == NULL)
+        {
+            return TRUE;
+        }
 
-    Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
-    vPoint.m_fZ = pArea->ComputeHeight(vPoint, TRUE, NULL);
-    pArea->m_pSearchInfo = pPathfind;
-    BOOL bValid = DebugValidatePath_Point(pArea, vPoint);
-    Vector vLast = vPoint;
-
-    for (int nPoint = 2; nPoint < nCount; nPoint += 2)
-    {
-        vPoint = Vector(pfPoints[nPoint], pfPoints[nPoint + 1], 0.0f);
+        Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
         vPoint.m_fZ = pArea->ComputeHeight(vPoint, TRUE, NULL);
-        BOOL bPointValid = DebugValidatePath_Point(pArea, vPoint);
-        BOOL bSegmentValid =
-            DebugValidatePath_Segment(pArea, pPathfind, vLast, vPoint);
-        bValid = bValid & bSegmentValid & bPointValid;
-        vLast = vPoint;
+        pArea->m_pSearchInfo = pPathfind;
+        bValid &= DebugValidatePath_Point(pArea, vPoint);
+        Vector vLast = vPoint;
+
+        for (int nPoint = 2; nPoint < nCount; nPoint += 2)
+        {
+            vPoint = Vector(pfPoints[nPoint], pfPoints[nPoint + 1], 0.0f);
+            vPoint.m_fZ = pArea->ComputeHeight(vPoint, TRUE, NULL);
+            bValid &= DebugValidatePath_Point(pArea, vPoint);
+            bValid &= DebugValidatePath_Segment(pArea, pPathfind, vLast, vPoint);
+            vLast = vPoint;
+        }
+        pArea->m_pSearchInfo = pPathfind;
     }
-    pArea->m_pSearchInfo = pPathfind;
     return bValid;
 }
 // Dead code: not in the PC executable
+// Xbox 0x00215B70
 BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
+#ifdef _XBOX
+                                                    Vector vPoint)
+#else
                                                     const Vector& vPoint)
+#endif
 {
-    BOOL bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
-    BOOL bWalkable = pArea->PositionWalkable(vPoint) != FALSE;
-    return bInRoom & bWalkable;
+    BOOL bValid = TRUE;
+
+    if (pArea->GetRoom(vPoint, NULL) == NULL)
+    {
+        bValid = FALSE;
+    }
+    if (!pArea->PositionWalkable(vPoint))
+    {
+        bValid = FALSE;
+    }
+    return bValid;
 }
 // Dead code: not in the PC executable
+// Xbox 0x002197D0
 BOOL CServerExoAppInternal::DebugValidatePath_Segment(
-    CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart,
-    const Vector& vEnd)
+    CSWSArea* pArea, CPathfindInformation* pPathfind,
+#ifdef _XBOX
+    Vector vStart, Vector vEnd)
+#else
+    const Vector& vStart, const Vector& vEnd)
+#endif
 {
+    BOOL bValid = FALSE;
     CWalkHitInfo cHitInfo;
-    int nResult = pArea->TestDirectLine(vStart, vEnd, pPathfind->m_fPersonalSpace,
-                                        pPathfind->m_fHeight, 1, &cHitInfo);
+    float fStepScale = pPathfind->m_fPersonalSpace;
+    float fHalfStep = pPathfind->m_fHeight;
+    int nResult = pArea->TestDirectLine(vStart, vEnd, fStepScale,
+                                        fHalfStep, 1, &cHitInfo);
     if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
     {
         return TRUE;
@@ -4663,14 +4681,11 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
         return FALSE;
     }
 
-    CGameObject* pObject = NULL;
-    if (m_pObjectArray->GetGameObject(cHitInfo.m_oidBlocker, &pObject) !=
-            CGameObjectArray::SUCCESS ||
-        pObject == NULL)
+    CGameObject* pObject = GetGameObject(cHitInfo.m_oidBlocker);
+    if (pObject == NULL)
     {
         return TRUE;
     }
-    BOOL bValid = FALSE;
     if (pObject->AsSWSDoor() != NULL)
     {
         if (!pObject->AsSWSDoor()->m_bStatic)
@@ -4680,7 +4695,7 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
         }
     }
     if (pObject->AsSWSPlaceable() != NULL &&
-        pObject->AsSWSPlaceable()->m_nId ==
+        pObject->AsSWSPlaceable()->GetId() ==
             pPathfind->m_oidMovingTo)
     {
         return TRUE;
@@ -4691,7 +4706,6 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
     }
     return bValid;
 }
-#endif
 // Dead code: not in the PC executable
 void CServerExoAppInternal::RunDeathSequence()
 {
@@ -5544,127 +5558,6 @@ Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)
         return pRoom->GetNormalOfPoint(nFace);
     }
     return Vector(0.0f, 0.0f, 1.0f);
-}
-// Xbox 0x0021CF90
-BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
-                                              BOOL bTempWayPoints)
-{
-    BOOL bValid = TRUE;
-
-    if (EnablePathValidation != 0)
-    {
-        CSWSCreature* pCreature =
-            GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
-        if (pCreature == NULL)
-        {
-            return FALSE;
-        }
-        CSWSArea* pArea = pCreature->GetArea();
-        if (pArea == NULL)
-        {
-            return FALSE;
-        }
-        CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
-        if (pPathfind == NULL)
-        {
-            return FALSE;
-        }
-
-        int nCount;
-        float* pfPoints;
-        if (bTempWayPoints)
-        {
-            nCount = pPathfind->m_nWayPointTempCount;
-            pfPoints = pPathfind->m_pWayPointsTemp;
-        }
-        else
-        {
-            nCount = pPathfind->m_nWayPointCount;
-            pfPoints = pPathfind->m_pWayPoints;
-        }
-        if (nCount == 0 || pfPoints == NULL)
-        {
-            return TRUE;
-        }
-
-        Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
-        vPoint.m_fZ = pArea->ComputeHeight(vPoint, TRUE, NULL);
-        pArea->m_pSearchInfo = pPathfind;
-        bValid &= DebugValidatePath_Point(pArea, vPoint);
-        Vector vLast = vPoint;
-
-        for (int nPoint = 2; nPoint < nCount; nPoint += 2)
-        {
-            vPoint = Vector(pfPoints[nPoint], pfPoints[nPoint + 1], 0.0f);
-            vPoint.m_fZ = pArea->ComputeHeight(vPoint, TRUE, NULL);
-            bValid &= DebugValidatePath_Point(pArea, vPoint);
-            bValid &= DebugValidatePath_Segment(pArea, pPathfind, vLast, vPoint);
-            vLast = vPoint;
-        }
-        pArea->m_pSearchInfo = pPathfind;
-    }
-    return bValid;
-}
-// Xbox 0x00215B70
-BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
-                                                    Vector vPoint)
-{
-    BOOL bValid = TRUE;
-
-    if (pArea->GetRoom(vPoint, NULL) == NULL)
-    {
-        bValid = FALSE;
-    }
-    if (!pArea->PositionWalkable(vPoint))
-    {
-        bValid = FALSE;
-    }
-    return bValid;
-}
-// Xbox 0x002197D0
-BOOL CServerExoAppInternal::DebugValidatePath_Segment(
-    CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart,
-    Vector vEnd)
-{
-    BOOL bValid = FALSE;
-    CWalkHitInfo cHitInfo;
-    float fStepScale = pPathfind->m_fPersonalSpace;
-    float fHalfStep = pPathfind->m_fHeight;
-    int nResult = pArea->TestDirectLine(vStart, vEnd, fStepScale,
-                                        fHalfStep, 1, &cHitInfo);
-    if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
-    {
-        return TRUE;
-    }
-    if (nResult != CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
-    {
-        return FALSE;
-    }
-
-    CGameObject* pObject = GetGameObject(cHitInfo.m_oidBlocker);
-    if (pObject == NULL)
-    {
-        return TRUE;
-    }
-    if (pObject->AsSWSDoor() != NULL)
-    {
-        if (!pObject->AsSWSDoor()->m_bStatic)
-        {
-            nResult = CSWSArea::DIRECT_LINE_CLEAR;
-            bValid = TRUE;
-        }
-    }
-    if (pObject->AsSWSPlaceable() != NULL &&
-        pObject->AsSWSPlaceable()->GetId() ==
-            pPathfind->m_oidMovingTo)
-    {
-        return TRUE;
-    }
-    if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
-    {
-        bValid = TRUE;
-    }
-    return bValid;
 }
 #endif
 // Dead code: not in the PC executable

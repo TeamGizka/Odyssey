@@ -110,6 +110,16 @@ Vector CGuiInGame::COLOR_BLACK;
 
 extern BOOL bDisableLetterbox;
 // Dead code: not in the PC executable
+// Xbox 0x00055DE0
+const char* creditsinprogress(char* sCommand)
+{
+#ifdef _XBOX
+    return g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress ? "True" : "False";
+#else
+    return g_pAppManager->GetClientExoApp()->GetCreditSequenceInProgress() ? "True" : "False";
+#endif
+}
+// Dead code: not in the PC executable
 // Xbox 0x00055E10
 const char* HideGUI(char* sCommand)
 {
@@ -130,31 +140,17 @@ const char* HideGUI(char* sCommand)
     }
     return "";
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
-const char* ShowGUI(char* sCommand)  // Xbox 0x00055E60
+// Xbox 0x00055E60
+const char* ShowGUI(char* sCommand)
 {
     if (*sCommand == 0)
     {
         return "need to specify the GUI to create";
     }
-    if (g_pDynamicGUI != NULL)
-    {
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->RemovePanel(
-            g_pDynamicGUI);
-#ifdef _XBOX
-        g_pAppManager->GetClientExoApp()->SetInputClass(0);
-#else
-        g_pAppManager->GetClientExoApp()->SetInputClass(0, TRUE);
-#endif
-        if (g_pDynamicGUI != NULL)
-        {
-            delete g_pDynamicGUI;
-        }
-        g_pDynamicGUI = NULL;
-    }
+    HideGUI("");
     g_pDynamicGUI = new CSWGuiDynamic(
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager(), CResRef(sCommand));
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager(), sCommand);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
         g_pDynamicGUI, 0, TRUE);
 #ifdef _XBOX
@@ -164,7 +160,6 @@ const char* ShowGUI(char* sCommand)  // Xbox 0x00055E60
 #endif
     return "";
 }
-#endif
 // PC 0x0062FED0  Xbox 0x0005B3D0
 CGuiInGame::CGuiInGame()
 {
@@ -7450,33 +7445,6 @@ BOOL CGuiInGame::HandleDialogSound(OBJECT_ID oidSpeaker, const CResRef& cSound)
     }
     m_oidDialogSoundObject = pClientObject->GetId();
     return TRUE;
-}
-// Xbox 0x00055E60
-const char* ShowGUI(char* sCommand)
-{
-    if (*sCommand == 0)
-    {
-        return "need to specify the GUI to create";
-    }
-    HideGUI("");
-    g_pDynamicGUI = new CSWGuiDynamic(
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager(), sCommand);
-    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-        g_pDynamicGUI, 0, TRUE);
-    g_pAppManager->GetClientExoApp()->SetInputClass(2);
-    return "";
-}
-// Xbox 0x00055DE0
-const char* creditsinprogress(char* sCommand)
-{
-    return g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress ? "True" : "False";
-}
-#endif
-#ifndef _XBOX
-// Dead code: not in the PC executable
-const char* creditsinprogress(char* sCommand)
-{
-    return g_pAppManager->GetClientExoApp()->GetCreditSequenceInProgress() ? "True" : "False";
 }
 #endif
 

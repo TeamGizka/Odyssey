@@ -4222,18 +4222,8 @@ char* modifytrigger(char* sArguments)
     AurPartTriggerSetColor(parttrigger, pfColor);
     return "OK, set the trigger's color";
 }
-#ifdef _XBOX
-// Xbox 0x002A74A0
-char* deletetrigger(char* sArguments)
-{
-    if (!parttrigger)
-        return "Trigger does not exist";
-    AurPartTriggerDelete(Scenes.m_pList[0], parttrigger);
-    parttrigger = 0;
-    return "OK, deleted the trigger from the scene";
-}
-#else
 // Dead code: not in the PC executable
+// Xbox 0x002A74A0
 char* deletetrigger(char* sArguments)
 {
     if (!parttrigger)
@@ -4242,7 +4232,6 @@ char* deletetrigger(char* sArguments)
     parttrigger = 0;
     return "OK, deleted the trigger from the scene";
 }
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x002A7880
 char* setonlygob(char* sArguments)

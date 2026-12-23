@@ -20,89 +20,6 @@ char cheatreturnvalue[256];
 static BOOL s_bPlayAnimByIndex = TRUE;
 CExoString g_returnCode;
 
-#ifndef _XBOX
-// Dead code: not in the PC executable
-char* dm_setrace(char* szArgs)  // Xbox 0x00050A00
-{
-    unsigned short nRace;
-    if (stricmp(szArgs, "human") == 0)
-    {
-        nRace = 6;
-    }
-    else if (stricmp(szArgs, "halforc") == 0)
-    {
-        nRace = 5;
-    }
-    else if (stricmp(szArgs, "elf") == 0)
-    {
-        nRace = 1;
-    }
-    else if (stricmp(szArgs, "halfling") == 0)
-    {
-        nRace = 3;
-    }
-    else if (stricmp(szArgs, "dwarf") == 0)
-    {
-        nRace = 0;
-    }
-    else if (stricmp(szArgs, "gnome") == 0)
-    {
-        nRace = 2;
-    }
-    else
-    {
-        nRace = atoi(szArgs);
-    }
-
-    CExoString sLabel;
-    g_pRules->m_p2DArrays->m_pAppearance->GetCExoStringEntry(nRace, CExoString("LABEL"),
-                                                             &sLabel);
-    char* szResult = "Failure";
-    if (sLabel.GetLength() >= 1)
-    {
-        CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
-        if (pCreature != NULL)
-        {
-            pCreature->GetStats()->m_nRace = nRace;
-            szResult = "Success";
-        }
-    }
-    return szResult;
-}
-#endif
-#ifndef _XBOX
-// Dead code: not in the PC executable
-char* setvideomode(char* szArgs)
-{
-    int nWidth = 800;
-    int nHeight = 600;
-    int nBitsPerPixel = 32;
-    int nRefreshRate = 60;
-    sscanf(szArgs, "%i %i %i %i", &nWidth, &nHeight, &nBitsPerPixel, &nRefreshRate);
-
-    DEVMODE cDevMode;
-    memset(&cDevMode, 0, sizeof(cDevMode));
-    cDevMode.dmSize = sizeof(cDevMode);
-    for (unsigned long nMode = 0; EnumDisplaySettings(NULL, nMode, &cDevMode); nMode++)
-    {
-        if (cDevMode.dmPelsWidth == (unsigned long)nWidth &&
-            cDevMode.dmPelsHeight == (unsigned long)nHeight &&
-            cDevMode.dmBitsPerPel == (unsigned long)nBitsPerPixel &&
-            cDevMode.dmDisplayFrequency == (unsigned long)nRefreshRate &&
-            (g_pAppManager->m_pClientExoApp->GetAllowHighMonitorFrequency() ||
-             (float)cDevMode.dmDisplayFrequency <=
-                 (float)CClientExoAppInternal::VIDEO_MAX_STANDARD_REFRESH_RATE))
-        {
-            g_pAppManager->m_pClientExoApp->SetVideoMode(nMode);
-            return "Success";
-        }
-        memset(&cDevMode, 0, sizeof(cDevMode));
-        cDevMode.dmSize = sizeof(cDevMode);
-    }
-    return "Failure";
-}
-#endif
-
 int equal(const Vector& vA, const Vector& vB);
 // PC 0x00677410  Xbox 0x00050490
 BOOL CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
@@ -384,6 +301,24 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceGender(OBJECT_ID oidCreatur
         return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, GAME_OBJECT_UPDATE_RECORDS, pBuffer, nSize);
+}
+
+// Dead code: not in the PC executable
+// Xbox 0x000506A0
+BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace)
+{
+    unsigned char* pBuffer;
+    unsigned long nSize;
+
+    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED);
+    WriteCHAR('R');
+    WriteOBJECTIDClient(oidCreature);
+    WriteWORD(nRace);
+    if (!GetWriteMessage(&pBuffer, &nSize))
+    {
+        return FALSE;
+    }
+    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
 // PC 0x00677630  Xbox 0x00050710
@@ -1004,6 +939,103 @@ BOOL CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
     }
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_GIVE_ITEM, pBuffer, nSize);
 }
+
+// Dead code: not in the PC executable
+// Xbox 0x00050A00
+char* dm_setrace(char* szArgs)
+{
+    unsigned short nRace;
+    if (stricmp(szArgs, "human") == 0)
+    {
+        nRace = 6;
+    }
+    else if (stricmp(szArgs, "halforc") == 0)
+    {
+        nRace = 5;
+    }
+    else if (stricmp(szArgs, "elf") == 0)
+    {
+        nRace = 1;
+    }
+    else if (stricmp(szArgs, "halfling") == 0)
+    {
+        nRace = 3;
+    }
+    else if (stricmp(szArgs, "dwarf") == 0)
+    {
+        nRace = 0;
+    }
+    else if (stricmp(szArgs, "gnome") == 0)
+    {
+        nRace = 2;
+    }
+    else if (stricmp(szArgs, "halfelf") == 0)
+    {
+        nRace = 4;
+    }
+    else
+    {
+        nRace = (unsigned short)atoi(szArgs);
+    }
+
+    CExoString sLabel;
+#ifdef _XBOX
+    g_pRules->Get2DArrays()->GetAppearance()->GetCExoStringEntry(nRace, "LABEL", &sLabel);
+#else
+    g_pRules->m_p2DArrays->m_pAppearance->GetCExoStringEntry(nRace, "LABEL", &sLabel);
+#endif
+    if (sLabel.GetLength() < 1)
+    {
+        return "Failure";
+    }
+#ifdef _XBOX
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (!pMessage->SendPlayerToServerUpdate_AppearanceRace(pCreature->GetId(), nRace))
+#else
+    CSWCCreature* pCreature = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+    CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
+    if (!pMessage->SendPlayerToServerUpdate_AppearanceRace(pCreature->m_nId, nRace))
+#endif
+    {
+        return "Failure";
+    }
+    return "Success";
+}
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+char* setvideomode(char* szArgs)
+{
+    int nWidth = 800;
+    int nHeight = 600;
+    int nBitsPerPixel = 32;
+    int nRefreshRate = 60;
+    sscanf(szArgs, "%i %i %i %i", &nWidth, &nHeight, &nBitsPerPixel, &nRefreshRate);
+
+    DEVMODE cDevMode;
+    memset(&cDevMode, 0, sizeof(cDevMode));
+    cDevMode.dmSize = sizeof(cDevMode);
+    for (unsigned long nMode = 0; EnumDisplaySettings(NULL, nMode, &cDevMode); nMode++)
+    {
+        if (cDevMode.dmPelsWidth == (unsigned long)nWidth &&
+            cDevMode.dmPelsHeight == (unsigned long)nHeight &&
+            cDevMode.dmBitsPerPel == (unsigned long)nBitsPerPixel &&
+            cDevMode.dmDisplayFrequency == (unsigned long)nRefreshRate &&
+            (g_pAppManager->m_pClientExoApp->GetAllowHighMonitorFrequency() ||
+             (float)cDevMode.dmDisplayFrequency <=
+                 (float)CClientExoAppInternal::VIDEO_MAX_STANDARD_REFRESH_RATE))
+        {
+            g_pAppManager->m_pClientExoApp->SetVideoMode(nMode);
+            return "Success";
+        }
+        memset(&cDevMode, 0, sizeof(cDevMode));
+        cDevMode.dmSize = sizeof(cDevMode);
+    }
+    return "Failure";
+}
+#endif
+
 // PC 0x006778F0  Xbox 0x00051230
 BOOL CSWCMessage::SendPlayerToServerArea_AreaLoaded()
 {
@@ -2410,23 +2442,6 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
 #endif
-// Dead code: not in the PC executable
-// Xbox 0x000506A0
-BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace)
-{
-    unsigned char* pBuffer;
-    unsigned long nSize;
-
-    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED);
-    WriteCHAR('R');
-    WriteOBJECTIDClient(oidCreature);
-    WriteWORD(nRace);
-    if (!GetWriteMessage(&pBuffer, &nSize))
-    {
-        return FALSE;
-    }
-    return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
-}
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePhenoType(OBJECT_ID oidCreature,
@@ -2550,59 +2565,6 @@ BOOL CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& v
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
-#ifdef _XBOX
-// Xbox 0x00050A00
-char* dm_setrace(char* szArgs)
-{
-    unsigned short nRace;
-    if (stricmp(szArgs, "human") == 0)
-    {
-        nRace = 6;
-    }
-    else if (stricmp(szArgs, "halforc") == 0)
-    {
-        nRace = 5;
-    }
-    else if (stricmp(szArgs, "elf") == 0)
-    {
-        nRace = 1;
-    }
-    else if (stricmp(szArgs, "halfling") == 0)
-    {
-        nRace = 3;
-    }
-    else if (stricmp(szArgs, "dwarf") == 0)
-    {
-        nRace = 0;
-    }
-    else if (stricmp(szArgs, "gnome") == 0)
-    {
-        nRace = 2;
-    }
-    else if (stricmp(szArgs, "halfelf") == 0)
-    {
-        nRace = 4;
-    }
-    else
-    {
-        nRace = (unsigned short)atoi(szArgs);
-    }
-
-    CExoString sLabel;
-    g_pRules->Get2DArrays()->GetAppearance()->GetCExoStringEntry(nRace, "LABEL", &sLabel);
-    if (sLabel.GetLength() < 1)
-    {
-        return "Failure";
-    }
-    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
-    if (!pMessage->SendPlayerToServerUpdate_AppearanceRace(pCreature->GetId(), nRace))
-    {
-        return "Failure";
-    }
-    return "Success";
-}
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x00050BC0
 char* dm_gettime(char* szArgs)

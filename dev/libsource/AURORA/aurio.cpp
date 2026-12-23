@@ -793,21 +793,6 @@ MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile)
     return input.Read(pModelFile, pVertexFile);
 }
 
-static const int WRITE_PATH_LENGTH = 256;
-
-#ifndef _XBOX
-// Dead code: not in the PC executable
-bool IODispatcher::Write(MaxTree* pTree, char* sFileName)
-{
-    char sPath[WRITE_PATH_LENGTH];
-
-    sprintf(sPath, sFileName ? "d:\\override\\%s" : "d:\\override\\%s.mdl",
-            sFileName ? sFileName : pTree->m_sName);
-    fclose(fopen(sPath, "wb"));
-    return false;
-}
-#endif
-
 namespace
 {
 
@@ -1532,8 +1517,6 @@ void Input::InputBinary::ResetTriMeshLite(MdlNodeTriMesh* pNode, unsigned char* 
 
 }
 
-#ifdef _XBOX
-
 namespace
 {
 class Output
@@ -1552,19 +1535,19 @@ public:
     int m_nVertexDataSize;
 };
 
-char sOutputPath[WRITE_PATH_LENGTH];
-
 bool Output::Write(MaxTree* pTree, char* sFileName)
 {
+    static char sPath[64];
+
     if (sFileName)
     {
-        sprintf(sOutputPath, "d:\override\%s", sFileName);
+        sprintf(sPath, "d:\\override\\%s", sFileName);
     }
     else
     {
-        sprintf(sOutputPath, "d:\override\%s.mdl", pTree->m_sName);
+        sprintf(sPath, "d:\\override\\%s.mdl", pTree->m_sName);
     }
-    fclose(fopen(sOutputPath, "wb"));
+    fclose(fopen(sPath, "wb"));
     return false;
 }
 
@@ -1576,11 +1559,11 @@ Output::~Output()
     }
 }
 }
+// Dead code: not in the PC executable
 // Xbox 0x002F17E0
-bool IODispatcher::WriteSync(MaxTree* pTree, char* sFileName)
+bool IODispatcher::Write(MaxTree* pTree, char* sFileName)
 {
     Output output;
 
     return output.Write(pTree, sFileName);
 }
-#endif

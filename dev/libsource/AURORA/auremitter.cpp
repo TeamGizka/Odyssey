@@ -2057,11 +2057,13 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
     }
 }
 
-#ifdef _XBOX
-unsigned char MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }  // Xbox 0x002E17A0
-#else
-inline unsigned char MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
-#endif
+// Dead code: not in the PC executable
+// Xbox 0x002E17A0
+unsigned char MdlNodeEmitter::IsBouncing()
+{
+    unsigned char bBouncing = m_EmitterFlags.m_bBouncing;
+    return bBouncing;
+}
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
 inline void LightningEmitter::SetTargetDirection(Vector v) { m_vTargetDirection = v; }
 // PC 0x00494DA0  Xbox 0x002E94C0

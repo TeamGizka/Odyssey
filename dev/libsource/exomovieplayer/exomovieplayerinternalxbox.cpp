@@ -10,7 +10,7 @@
 #include "exomovieplayerinternal.h"
 #include "swmain.h"
 
-extern BOOL g_bMovieNotification;
+extern BOOL g_bEnableMovieNotification;
 
 unsigned char ExoSoundMillibelsToVolume(long nMillibels, long nMinVolume);
 long ExoSoundVolumeToMillibels(unsigned char nVolume, long nMinVolume);
@@ -39,7 +39,7 @@ BOOL CExoMoviePlayerInternal::StartMovie(const CExoString& sMovie)
 // Xbox 0x00303F20
 void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
 {
-    if (m_pFadePanel != NULL && g_bMovieNotification)
+    if (m_pFadePanel != NULL && g_bEnableMovieNotification)
     {
         m_pFadePanel->SetMsg(nStrRef);
         if (nStrRef != 0)

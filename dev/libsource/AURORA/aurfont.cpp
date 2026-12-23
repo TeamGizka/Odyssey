@@ -246,28 +246,36 @@ void AurPrintString(char* szString, int nColumn, int nRow)
     }
 }
 #endif
-#ifndef _XBOX
 // Dead code: not in the PC executable
 // Xbox 0x0029F8C0
 int SetConsoleFont(char* szFontName)
 {
+#ifndef _XBOX
     if (initialized == 0)
     {
         AurInitFont();
     }
+#endif
     g_bUseTexturedFont = true;
     if (g_pStringObj == NULL)
     {
+#ifdef _XBOX
+        g_pStringObj = new StringGob(1);
+#else
         g_pStringObj = NewCAurString(1);
+#endif
     }
+#ifdef _XBOX
+    g_nFontNum = g_pStringObj->SetFont(szFontName);
+#else
     g_nFontNum = g_pStringObj->LoadFont(szFontName);
+#endif
     if ((int)g_nFontNum >= CAurFont::s_LoadedFontList.m_nCount)
     {
         g_bUseTexturedFont = false;
     }
     return g_nFontNum;
 }
-#endif
 void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
 {
     float fElapsedRatio;
@@ -574,22 +582,5 @@ void SetConsoleFontColor(char* szColors)  // Xbox 0x0029F980
 PostedString::~PostedString()  // Xbox 0x0029FAC0
 {
     posts.Remove(this);
-}
-#endif
-
-#ifdef _XBOX
-int SetConsoleFont(char* szFontName)  // Xbox 0x0029F8C0
-{
-    g_bUseTexturedFont = true;
-    if (g_pStringObj == NULL)
-    {
-        g_pStringObj = new StringGob(1);
-    }
-    g_nFontNum = g_pStringObj->SetFont(szFontName);
-    if ((int)g_nFontNum >= CAurFont::s_LoadedFontList.m_nCount)
-    {
-        g_bUseTexturedFont = false;
-    }
-    return g_nFontNum;
 }
 #endif

@@ -768,35 +768,18 @@ BOOL lockcamera(char* szValue)
     return bLockcamera;
 }
 
-#ifdef _XBOX
-
-BOOL g_bMovieNotification;
-BOOL g_bLiveContentIgnore;
-// Xbox 0x0003ADA0
-void ToggleMovieNotification()
-{
-    g_bMovieNotification = !g_bMovieNotification;
-}
-// Xbox 0x0003ADC0
-void ToggleLiveContentIgnore()
-{
-    g_bLiveContentIgnore = !g_bLiveContentIgnore;
-}
-#endif
-
-#ifndef _XBOX
 // Dead code: not in the PC executable
+// Xbox 0x0003ADA0
 void ToggleMovieNotification()
 {
     g_bEnableMovieNotification = !g_bEnableMovieNotification;
 }
-
 // Dead code: not in the PC executable
+// Xbox 0x0003ADC0
 void ToggleLiveContentIgnore()
 {
     g_bEnableLiveContentIgnore = !g_bEnableLiveContentIgnore;
 }
-#endif
 
 ConsoleFunc ConFheal("heal", heal);
 ConsoleFunc ConFsetcomputeruse("setcomputeruse", setcomputeruse);

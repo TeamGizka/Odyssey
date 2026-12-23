@@ -11483,7 +11483,6 @@ BOOL CSWSCreature::GetHasSpike(unsigned char nSpikeType)
     }
     return FALSE;
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 // Xbox 0x00185820
 void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
@@ -11492,14 +11491,14 @@ void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActi
     CItemRepository* pRepository = GetItemRepository(TRUE);
     CExoString sName;
     int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
+    int nAction = lstActions.num;
 
     if (pRepository == NULL)
     {
         return;
     }
 
-    int nAction = lstActions.num;
-    for (int i = 0; i < pRepository->GetNumItems(); i++)
+    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL &&
@@ -11509,21 +11508,7 @@ void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActi
         }
 
         CSWItemProperty* pProperty;
-        if (nSpikeType == 0)
-        {
-            if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
-                pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
-                pProperty != NULL)
-            {
-                lstActions.SetSize(nAction + 1);
-                pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
-                lstActions[nAction].m_sName = sName;
-                lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
-                lstActions[nAction].m_resIcon = pItem->GetIcon();
-                nAction++;
-            }
-        }
-        else if (nSpikeType == 1)
+        if (nSpikeType == 1)
         {
             if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE) &&
                 pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE) &&
@@ -11531,6 +11516,12 @@ void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActi
             {
                 lstActions.SetSize(nAction + 1);
                 pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
+#ifdef _XBOX
+                if (pItem->m_nStackSize > 1)
+                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nStackSize);
+                else if (pItem->m_nCharges > 1)
+                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nCharges);
+#endif
                 lstActions[nAction].m_sName = sName;
                 lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
                 lstActions[nAction].m_resIcon = pItem->GetIcon();
@@ -11545,9 +11536,22 @@ void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActi
                 nAction++;
             }
         }
+        else if (nSpikeType == 0)
+        {
+            if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
+                pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
+                pProperty != NULL)
+            {
+                lstActions.SetSize(nAction + 1);
+                pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
+                lstActions[nAction].m_sName = sName;
+                lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
+                lstActions[nAction].m_resIcon = pItem->GetIcon();
+                nAction++;
+            }
+        }
     }
 }
-#endif
 void CSWSCreature::ReceiveExperience(int nExperience)  // PC 0x004EF930  Xbox 0x001732E0
 {
     int nPercentXP = 100;
@@ -11871,64 +11875,3 @@ void CSWSCreature::AddSpellWithPrerequisites(unsigned long nSpell)
         m_pStats->AddKnownSpell(m_pStats->m_nNumMultiClasses - 1, nSpell);
     }
 }
-
-#ifdef _XBOX
-// Xbox 0x00185820
-void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
-                                   unsigned char nSpikeType)
-{
-    CItemRepository* pRepository = GetItemRepository(TRUE);
-    CExoString sName;
-    int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
-    int nAction = lstActions.num;
-
-    if (pRepository == NULL)
-    {
-        return;
-    }
-
-    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
-    {
-        CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != NULL &&
-            pItem->GetBaseItem()->m_nItemType != CSWBaseItem::ITEM_TYPE_SPIKE)
-        {
-            continue;
-        }
-
-        CSWItemProperty* pProperty;
-        if (nSpikeType == 1)
-        {
-            if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE) &&
-                pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE) &&
-                pProperty != NULL)
-            {
-                lstActions.SetSize(nAction + 1);
-                pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
-                if (pItem->m_nStackSize > 1)
-                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nStackSize);
-                else if (pItem->m_nCharges > 1)
-                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nCharges);
-                lstActions[nAction].m_sName = sName;
-                lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
-                lstActions[nAction].m_resIcon = pItem->GetIcon();
-                nAction++;
-            }
-        }
-        else if (nSpikeType == 0)
-        {
-            if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
-                pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
-                pProperty != NULL)
-            {
-                lstActions.SetSize(nAction + 1);
-                pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
-                lstActions[nAction].m_sName = sName;
-                lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
-                lstActions[nAction].m_resIcon = pItem->GetIcon();
-                nAction++;
-            }
-        }
-    }
-}
-#endif
