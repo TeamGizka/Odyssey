@@ -291,8 +291,6 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
 //
 //
 //
-//
-//
 
 
 //
@@ -304,6 +302,8 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
     m_pMoves = NULL;
     m_nNumMoves = 0;
     C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+    int nValue;
+    float fValue;
     int bUseExcel = FALSE;
     pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
     CExoString sValue;
@@ -351,11 +351,10 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szName);
         m_nNumMoves = 1;
         m_pMoves = new CAnimMoveStorage[1];
+        return;
     }
     else
     {
-        int nValue;
-        float fValue;
         m_nNumMoves = cTable.GetNumRows();
         m_pMoves = new CAnimMoveStorage[m_nNumMoves];
         for (int i = 0; i < m_nNumMoves; i++)
@@ -516,7 +515,8 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
             m_pMoves[i].SetIgnoreTimeFactor(nValue);
             cTable.GetINTEntry(i, 39, &nValue);
             m_pMoves[i].SetCameraBehavior(nValue);
-            if (!cTable.GetINTEntry(i, 40, &nValue))
+            BOOL bFound = cTable.GetINTEntry(i, 40, &nValue);
+            if (!bFound)
             {
                 nValue = 0;
             }
