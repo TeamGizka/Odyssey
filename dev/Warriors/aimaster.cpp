@@ -64,13 +64,13 @@ CGameObject* CAIList::GetNextObject()
         return NULL;
     }
 
-    m_nCurrent++;
-    if (m_nCurrent >= num)
+    m_nPosition++;
+    if (m_nPosition >= num)
     {
-        m_nCurrent = 0;
+        m_nPosition = 0;
     }
 
-    CObjectId oidObject = (*this)[m_nCurrent];
+    CObjectId oidObject = (*this)[m_nPosition];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject && pObject->GetIsObjectValid() == TRUE)
     {

@@ -142,14 +142,14 @@ class CAIList : public CExoArrayList<CObjectId>
 public:
     CAIList()
     {
-        m_nCurrent = 0;
+        m_nPosition = 0;
     }
 
     BOOL RemoveObject(const CObjectId& oidObject);
     BOOL AddObject(const CObjectId& oidObject);
     CGameObject* GetNextObject();
 
-    int m_nCurrent;
+    int m_nPosition;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

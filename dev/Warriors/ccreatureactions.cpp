@@ -334,7 +334,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
                 CExoLinkedListNode* pPos = pActionQueue->GetHeadPos();
                 while (pAction && !bCancelled)
                 {
-                    if (pAction->m_nActionType == ACTION_CHECKMOVEAWAYFROMOBJECT)
+                    if (pAction->m_nActionId == ACTION_CHECKMOVEAWAYFROMOBJECT)
                     {
                         if ((unsigned long)pAction->m_apParam[0] == oidObject)
                         {

@@ -8031,7 +8031,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCurrentAction(int nCommandId, int 
                 unsigned short nGroupId = pAction->m_nGroupId;
                 while (pAction != NULL && pAction->m_nGroupId == nGroupId)
                 {
-                    nAction = pAction->m_nActionType;
+                    nAction = pAction->m_nActionId;
                     pAction = (CAIActionNode*)pActions->GetNext(pPosition);
                 }
             }

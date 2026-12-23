@@ -229,7 +229,7 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
         }
 
         CAIActionNode cNode;
-        cNode.m_nActionType = pRes->ReadFieldDWORD(&cAction, "Id", bSuccess, 0);
+        cNode.m_nActionId = pRes->ReadFieldDWORD(&cAction, "Id", bSuccess, 0);
         cNode.m_nGroupId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
         cNode.m_nNumParams = pRes->ReadFieldWORD(&cAction, "Num Parameters", bSuccess, 0);
         cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cAction, "Inturruptable", bSuccess, 0);
@@ -278,7 +278,7 @@ void CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                 }
             }
 
-            AddAction(cNode.m_nActionType, cNode.m_nGroupId,
+            AddAction(cNode.m_nActionId, cNode.m_nGroupId,
                 cNode.m_anParamType[0], cNode.m_apParam[0], cNode.m_anParamType[1], cNode.m_apParam[1],
                 cNode.m_anParamType[2], cNode.m_apParam[2], cNode.m_anParamType[3], cNode.m_apParam[3],
                 cNode.m_anParamType[4], cNode.m_apParam[4], cNode.m_anParamType[5], cNode.m_apParam[5],
@@ -328,7 +328,7 @@ void CGameObject_AI::AddAction(
     CAIActionNode* pNode = new CAIActionNode;
     unsigned short nNewGroupId;
 
-    pNode->m_nActionType = nActionType;
+    pNode->m_nActionId = nActionType;
     nNewGroupId = nGroupId;
     pNode->m_bInterruptable = TRUE;
     if (nGroupId == ACTION_GROUP_NEW)
@@ -419,7 +419,7 @@ void CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
     {
         CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetAtPos(pPos);
         pRes->AddListElement(&cAction, &lActions, 0);
-        unsigned int nActionType = pNode->m_nActionType;
+        unsigned int nActionType = pNode->m_nActionId;
         if (nActionType != 0)
         {
             pRes->WriteFieldDWORD(&cAction, nActionType, "Id");
@@ -608,7 +608,7 @@ void CGameObject_AI::AddActionToFront(
     CAIActionNode* pNode = new CAIActionNode;
     unsigned short nNewGroupId;
 
-    pNode->m_nActionType = nActionType;
+    pNode->m_nActionId = nActionType;
     nNewGroupId = nGroupId;
     pNode->m_bInterruptable = TRUE;
     if (nGroupId == ACTION_GROUP_NEW)
@@ -690,7 +690,7 @@ int CGameObject_AI::GetCurrentActionId()
     int nActionId = 0;
     if (m_lActionQueue.GetHeadPos() != NULL)
     {
-        nActionId = ((CAIActionNode*)m_lActionQueue.GetHead())->m_nActionType;
+        nActionId = ((CAIActionNode*)m_lActionQueue.GetHead())->m_nActionId;
     }
     return nActionId;
 }
@@ -868,7 +868,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
                 m_nStartActionTimeOfDay = nTimeOfDay;
             }
             m_pCurrentActionNode = pNode;
-            nAction = pNode->m_nActionType;
+            nAction = pNode->m_nActionId;
             nResult = CGameObject::ACTION_FAILED;
             pNode->m_bInterruptable = FALSE;
 
@@ -2473,7 +2473,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         {
             bDone = TRUE;
             CAIActionNode* pQueued = (CAIActionNode*)m_lActionQueue.RemoveHead();
-            if (pQueued != NULL && pQueued->m_nActionType == ACTION_PLAYANIMATION)
+            if (pQueued != NULL && pQueued->m_nActionId == ACTION_PLAYANIMATION)
             {
                 int nQueuedAnimation = (int)pQueued->m_apParam[0];
                 void* pQueuedSpeed = pQueued->m_apParam[1];
@@ -2817,7 +2817,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
     {
         return FALSE;
     }
-    switch (pNode->m_nActionType)
+    switch (pNode->m_nActionId)
     {
     case ACTION_DRIVE:
         if (m_pParent->AsCPlayerCreature())

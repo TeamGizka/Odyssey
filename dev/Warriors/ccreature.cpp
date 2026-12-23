@@ -636,7 +636,7 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
     pNode->m_bInterruptable = TRUE;
     if (pAction->m_oidTargetObject == (unsigned long)-1)
     {
-        pNode->m_nActionType = ACTION_JUMPTOPOINT;
+        pNode->m_nActionId = ACTION_JUMPTOPOINT;
         pNode->m_nGroupId = pAction->m_nGroupId;
         oidTarget = pAction->m_oidTargetArea;
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_FLOAT, &(&pAction->GetTargetLocation())->m_fX);
@@ -649,7 +649,7 @@ BOOL CCreature::ForceMoveToPoint(CForcedAction* pAction)
     }
     else
     {
-        pNode->m_nActionType = ACTION_JUMPTOOBJECT;
+        pNode->m_nActionId = ACTION_JUMPTOOBJECT;
         pNode->m_nGroupId = pAction->m_nGroupId;
         oidTarget = pAction->m_oidTargetObject;
         GetCGameObject_AI()->AddActionNodeParameter(pNode, 0, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
