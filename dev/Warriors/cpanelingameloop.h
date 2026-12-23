@@ -73,9 +73,11 @@ public:
 
     void CheckJournalTab()
     {
-        if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+        if (pManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
         {
-            m_btnJournalPulse.m_bEnabled = ((CPanelPlayerStatus*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
+            pManager = m_pManager->AsWarriorsManager();
+            m_btnJournalPulse.m_bEnabled = ((CPanelPlayerStatus*)pManager->GetPanel(PANEL_PLAYER_STATUS))->IsStatusActive(PLAYER_STATUS_JOURNAL_UPDATED);
         }
     }
     void SetExitScript(CExoString sExitScript)

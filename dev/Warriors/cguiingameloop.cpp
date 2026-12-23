@@ -135,12 +135,11 @@ void CPanelInGameLoop::CreatePanel()
 
     for (int nTab = 0; nTab < INGAMELOOP_NUM_TABS; nTab++)
     {
-        CInGameLoopTab* pTab = &g_TabButtons[nTab];
-        pTab->m_pLabel = new CGuiLabelHilight;
-        InitControl(*pTab->m_pLabel, pTab->m_sTag, TRUE);
-        pTab->m_pLabel->m_cBorder.m_cParams.SetFillImage(pTab->m_sImage);
-        pTab->m_pLabel->m_cHilite.m_cParams.SetFillImage(pTab->m_sImageHilite);
-        pTab->m_pLabel->m_bMouseClicks = FALSE;
+        g_TabButtons[nTab].m_pLabel = new CGuiLabelHilight;
+        InitControl(*g_TabButtons[nTab].m_pLabel, g_TabButtons[nTab].m_sTag, TRUE);
+        g_TabButtons[nTab].m_pLabel->m_cBorder.m_cParams.SetFillImage(g_TabButtons[nTab].m_sImage);
+        g_TabButtons[nTab].m_pLabel->m_cHilite.m_cParams.SetFillImage(g_TabButtons[nTab].m_sImageHilite);
+        g_TabButtons[nTab].m_pLabel->m_bMouseClicks = FALSE;
 
         sprintf(szButton, "ButtonColl%i", nTab + 1);
         InitControl(m_abtnTabs[nTab], szButton, TRUE);
@@ -180,6 +179,7 @@ void CPanelInGameLoop::CreatePanel()
     CheckJournalTab();
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
 }
+//
 
 // PC 0x0052D2A0
 void CPanelInGameLoop::Update(float fElapsed)
