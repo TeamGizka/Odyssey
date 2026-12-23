@@ -3849,7 +3849,6 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
                      List<MdlNode*>& lstNonShadowedNodes, TightList<Gob*>& lstShadowedGobs,
                      List<MdlNode*>& lstShadowedNodes)
 {
-    bool bHasWalkMesh = false;
     Vector vMinimum(1000000.0f, 1000000.0f, 1000000.0f);
     Vector vMaximum(-1000000.0f, -1000000.0f, -1000000.0f);
     List<Part*> lstParts;
@@ -3950,6 +3949,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
     pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
     pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
     Quaternion qWorld;
+    bool bHasWalkMesh = false;
     PartAABB* pWalkMesh = 0;
     for (int nPart = 0; nPart < lstParts.GetSize(); nPart++)
     {
