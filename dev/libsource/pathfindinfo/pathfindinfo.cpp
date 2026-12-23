@@ -9,7 +9,6 @@
 
 int nPlotPathAroundCreatureCount = 0;
 
-int nPlotPathAroundCreatureFailCount = 0;
 float fPlotAroundCreatureAditionalSpace = 0.2f;
 
 BOOL bRenderHexTest;

@@ -5,7 +5,7 @@
 
 #define NWVMACHINEINTERNAL_DEBUG 0
 
-
+BOOL bEnableScriptTiming = FALSE;
 
 
 #define VM_CODE_INTEGER(p) ((((p)[0] << 24) & 0xff000000) + (((p)[1] << 16) & 0x00ff0000) + \

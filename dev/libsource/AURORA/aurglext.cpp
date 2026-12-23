@@ -237,8 +237,8 @@ extern "C"
     AurWglGetExtensionsStringProc wglGetExtensionsStringARB;
     AurWglSwapIntervalProc wglSwapIntervalEXT;
 
-    PROC glUnusedExtension59;
-    PROC glUnusedExtension132;
+    void(WINAPI* glFlushPixelDataRangeNV)(unsigned int);
+    void(WINAPI* glPixelDataRangeNV)(unsigned int, int, const void*);
     PROC glUnusedExtension62;
 }
 

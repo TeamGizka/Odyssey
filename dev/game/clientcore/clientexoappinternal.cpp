@@ -104,13 +104,13 @@ enum
 FILE* eventDumpFile = NULL;
 BOOL g_bLoggedIn = FALSE;
 
-BOOL g_bStartFullScreen = FALSE;
+int enabletilefade = 0;
 BOOL g_bEnableScreenCapture = TRUE;
 BOOL g_bUseJoystick = TRUE;
 static int printanimqueue = 1;
 
-int g_nAnimQueueSize = 3;
-float g_fAnimQueueTime = 3.0f;
+int printanimqueueoffset = 3;
+float printanimqueuestringlife = 3.0f;
 BOOL g_bFirst = TRUE;
 static float g_fMicPosFromCam = 0.75f;
 int g_nSetMovieFrameRate = 0;
@@ -126,7 +126,7 @@ BOOL g_bShowIndicator = TRUE;
 int CameraHorzAxisFlip = 0;
 OBJECT_ID LockRenderDev = 0;
 
-int g_nClientUnused2 = 0;
+BOOL g_bAcceptCorruptDownloads = FALSE;
 
 int g_nConnectType = CNetLayer::CONNECTTYPE_PLAYER;
 
@@ -9212,7 +9212,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x0064EF30 GOG 0x0064EDE0
                                 sText.Format("Playing next anim in queue: %s", pAnimation->sAnimation.CStr());
                             else
                                 sText.Format("Playing next anim in queue: %s", sAnimation.CStr());
-                            AurPostString(sText.CStr(), 0, g_nAnimQueueSize + a++ % 5, g_fAnimQueueTime);
+                            AurPostString(sText.CStr(), 0, printanimqueueoffset + a++ % 5, printanimqueuestringlife);
                         }
                         if (pAnimation->sAnimation.GetLength() > 0)
                         {
@@ -10434,7 +10434,6 @@ void CClientExoAppInternal::InitializeClientOptions()  // Xbox 0x0001D0D0
 #define CONTENT_SIGNATURE_SIZE 20
 #define XBOX_SCAN_CONTENT_DIRECTORIES 1
 #define STRREF_CHECKING_CONTENT 47939
-BOOL g_bAcceptCorruptDownloads = FALSE;
 #ifdef _DEBUG
 ConsoleFunc ConVg_bAcceptCorruptDownloads("g_bAcceptCorruptDownloads", &g_bAcceptCorruptDownloads);
 #endif
@@ -11162,7 +11161,7 @@ BOOL CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
                                 sMessage.Format("Playing next anim in queue: %s", pAnimation->sAnimation.CStr());
                             else
                                 sMessage.Format("Playing next anim in queue: %s", sAnimation.CStr());
-                            AurPostString(sMessage.CStr(), 0, a++ % 5 + g_nAnimQueueSize, g_fAnimQueueTime);
+                            AurPostString(sMessage.CStr(), 0, a++ % 5 + printanimqueueoffset, printanimqueuestringlife);
                         }
                         if (pAnimation->sAnimation.GetLength() > 0)
                         {

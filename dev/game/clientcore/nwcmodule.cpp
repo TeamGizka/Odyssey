@@ -35,7 +35,8 @@ const int CCameraSettings::CAMERA_FREE_LOOK = 1;
 
 BOOL lockcamera(char* szValue);
 
-char modulereturnvalue[260];
+char modulereturnvalue[256];
+float camerafollowmovedist = 0.0f;
 int useclearlineofsight = 0;
 float g_fMinDist = 5.0f;
 float g_fMaxDist = 20.0f;
@@ -2536,15 +2537,14 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
 #include <stdlib.h>
 #include <string.h>
 
-static char g_szViewResult[256];
 
 char* viewmindist(char* szArgs)
 {
     char szCommand[256];
     if (strlen(szArgs) < 1)
     {
-        sprintf(g_szViewResult, "%f", g_fMinDist);
-        return g_szViewResult;
+        sprintf(modulereturnvalue, "%f", g_fMinDist);
+        return modulereturnvalue;
     }
     sprintf(szCommand, "mindist %s", szArgs);
     if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
@@ -2564,8 +2564,8 @@ char* viewmaxdist(char* szArgs)
     char szCommand[256];
     if (strlen(szArgs) < 1)
     {
-        sprintf(g_szViewResult, "%f", g_fMaxDist);
-        return g_szViewResult;
+        sprintf(modulereturnvalue, "%f", g_fMaxDist);
+        return modulereturnvalue;
     }
     sprintf(szCommand, "maxdist %s", szArgs);
     if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
@@ -2585,8 +2585,8 @@ char* viewminpitch(char* szArgs)
     char szCommand[256];
     if (strlen(szArgs) < 1)
     {
-        sprintf(g_szViewResult, "%f", g_fMinPitch);
-        return g_szViewResult;
+        sprintf(modulereturnvalue, "%f", g_fMinPitch);
+        return modulereturnvalue;
     }
     sprintf(szCommand, "minpitch %s", szArgs);
     if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
@@ -2606,8 +2606,8 @@ char* viewmaxpitch(char* szArgs)
     char szCommand[256];
     if (strlen(szArgs) < 1)
     {
-        sprintf(g_szViewResult, "%f", g_fMaxPitch);
-        return g_szViewResult;
+        sprintf(modulereturnvalue, "%f", g_fMaxPitch);
+        return modulereturnvalue;
     }
     sprintf(szCommand, "maxpitch %s", szArgs);
     if (g_pAppManager != NULL && g_pAppManager->GetClientExoApp() != NULL &&
