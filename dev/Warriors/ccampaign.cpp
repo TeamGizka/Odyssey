@@ -526,8 +526,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
             }
         }
 
-        CTutorial cTutorial;
-        cTutorial.Load(pGFF, &cCampaignStruct);
+        CTutorial().Load(pGFF, &cCampaignStruct);
         m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         if (pGFF->ReadFieldINT(&cCampaignStruct, "CombatState", bSuccess, 0))
         {
@@ -1061,6 +1060,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
+//
 //
 //
 //
