@@ -153,6 +153,7 @@ public:
     virtual void Deactivate(int bKeepActive);
     virtual float GetPersonalSpace();
 
+    int GetAppearanceType();
     void LoadAppearance();
     void UnloadAppearance();
     void SetRandomSpawnPoint();

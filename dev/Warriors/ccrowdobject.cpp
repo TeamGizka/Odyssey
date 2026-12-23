@@ -1629,6 +1629,7 @@ void CCrowdObject::Init()
 //
 //
 //
+inline int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }  // name inferred: no symbol in the Android or Mac builds
 // PC 0x004D7A60
 void CCrowdObject::LoadAppearance()
 {
@@ -1637,8 +1638,7 @@ void CCrowdObject::LoadAppearance()
 
     C2DA* pCrowdList = new C2DA("CrowdList", FALSE);
     pCrowdList->Load2DArray();
-    CResCrowdObject* pResCrowd = (CResCrowdObject*)m_pStaticCResObject;
-    pCrowdList->GetCExoStringEntry(pResCrowd->m_nAppearance, "CrowdAttrib", &sAttributes);
+    pCrowdList->GetCExoStringEntry(GetAppearanceType(), "CrowdAttrib", &sAttributes);
     pCrowdList->Unload2DArray();
     delete pCrowdList;
 
