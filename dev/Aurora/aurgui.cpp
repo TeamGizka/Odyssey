@@ -1231,7 +1231,6 @@ CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont, Vector 
 // PC 0x005DCD10
 void CAurGUIStringInternal::WrapStrings(int nWidth)
 {
-    int nBreak = 0;
     if (m_nPositionX != 0 || m_nWidth != 0)
     {
         wchar_t* pChar = m_sString;
@@ -1245,6 +1244,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
                 int nLastBreak = 0;
                 int nIndex = 0;
+                int nBreak = 0;
                 float fLineWidth = 0.0f;
                 float fWordWidth = 0.0f;
                 float fMaxWidth = 0.0f;
