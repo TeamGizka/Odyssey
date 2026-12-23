@@ -1948,13 +1948,11 @@ void CArea::PreLoadVOBanks()
         delete pGFF;
         return;
     }
-
     if (!pGFF->GetTopLevelStruct(&cTopLevel))
     {
         delete pGFF;
         return;
     }
-
     // The banks of the henchmen, wherever the player is
     CExoString sBank;
     if (!pGFF->GetList(&cList, &cTopLevel, "HenchMen"))
@@ -1978,26 +1976,28 @@ void CArea::PreLoadVOBanks()
         }
     }
     LOADING_SCREEN_STEP();
-
     // The banks of this area
     CExoString sArea(m_sTag);
     sArea = sArea.LowerCase();
-    if (pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
-            { for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
+    if (!pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
+    {
+        delete pGFF;
+        return;
+    }
+    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
     {
         if (!pGFF->GetListElement(&cElement, &cList, nEntry))
         {
             delete pGFF;
             return;
         }
-        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        sArea = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
         if (bSuccess)
         {
-            g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
+            g_pExoSound->AcquireVOSoundBank(sArea, &pVOSoundBank);
         }
     }
-}
-delete pGFF;
+    delete pGFF;
 }
 // PC 0x004AE210
 void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
