@@ -2370,10 +2370,10 @@ void CCrowdObject::Deactivate(int bKeepActive)
 void CCrowdObject::AssignVehicleActivityLevels()
 {
     unsigned char nCounts[NUM_ACTIVITY_LEVELS];
-    bool bHaveSecond = false;
     double fSecond = 0.0;
     memset(nCounts, 0, sizeof(nCounts));
 
+    bool bHaveSecond = false;
     for (int i = 0; i < m_nVehicles; i++)
     {
         double fLevel;
