@@ -927,7 +927,7 @@ void CSWTrackFollower::OnDeath(BOOL bScript)
     int nGunBanks = m_lstGunBanks.num;
     for (int j = 0; j < nGunBanks; j++)
     {
-        m_lstGunBanks.element[j]->Die();
+        m_lstGunBanks[j]->Die();
     }
     if (m_lstModels.num == 0)
     {
@@ -980,7 +980,7 @@ int CSWTrackFollower::AttachGuns(CAurObject* pObject)
         }
         else if (nBank < m_lstGunBanks.num)
         {
-            m_lstGunBanks.element[nBank]->AddGun(pObject, parts[i]);
+            m_lstGunBanks[nBank]->AddGun(pObject, parts[i]);
             nAttached++;
         }
         else
@@ -1016,7 +1016,7 @@ void CSWTrackFollower::OnHitObstacle(BOOL bScript)
     nModels = m_lstModels.num;
     for (i = 0; i < nModels; i++)
     {
-        m_lstModels.element[i].m_pModel->SetBehavior(NULL);
+        m_lstModels[i].m_pModel->SetBehavior(NULL);
     }
     if (!m_bDying)
     {
@@ -1817,7 +1817,7 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
                 if (pEnemy->m_bTrigger || m_pMiniGame->m_bDoBumping)
                 {
                     if (pEnemy->m_lstModels.num <= 0 ||
-                        pEnemy->m_lstModels.element[0].m_pModel == NULL)
+                        pEnemy->m_lstModels[0].m_pModel == NULL)
                     {
                         break;
                     }
@@ -1885,7 +1885,7 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
             m_vOffset = vPush;
             for (int j = 0; j < nModels - 1; j++)
             {
-                m_lstModels.element[j].m_pModel->SetPosition(vNewPosition);
+                m_lstModels[j].m_pModel->SetPosition(vNewPosition);
             }
             if (m_fInvincibilityRemaining <= 0.0f)
             {

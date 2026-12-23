@@ -200,7 +200,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             pExoApp->GetObjectArray()->GetGameObject(oidCaller, &pObject);
             if (pObject != NULL && pObject->AsSWSCreature() != NULL)
             {
-                g_pAppManager->m_pServerExoApp->GetObjectArray()->Delete(
+                g_pAppManager->GetServerExoApp()->GetObjectArray()->Delete(
                     oidCaller);
             }
             break;
@@ -344,7 +344,7 @@ void CSWSModule::ClearAreaCache()
 // PC 0x005041D0 GOG 0x004FC2B0 Xbox 0x001B31E0
 void CSWSModule::PackModuleIntoMessage(unsigned long nPlayerId)
 {
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     {
         CExoString sModuleName(strchr(m_sModuleResourceName.CStr(), ':') + 1);
@@ -501,14 +501,14 @@ unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                     if ((unsigned long)pArea->m_nPathPointCount > 0)
                     {
                         if (RenderAi)
-                            g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
+                            g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                                 pPathfind->m_oidSelf);
                         nResult = pArea->PlotPathPointPath(pPathfind, nFlags);
                     }
                     else
                     {
                         if (RenderAi)
-                            g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
+                            g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                                 pPathfind->m_oidSelf);
                         nResult = pArea->PlotGridPath(pPathfind, nFlags);
                     }
@@ -525,7 +525,7 @@ unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
                     OBJECT_ID oidCreature = pPathfind->m_oidSelf;
                     if (pArea == NULL && oidCreature != 0)
                         return CSWSObject::ACTION_FAILED;
-                    g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
+                    g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                         oidCreature);
                 }
                 if (pPathfind->m_nPlotAttempts > PATH_MAX_ATTEMPTS &&

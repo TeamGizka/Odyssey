@@ -1736,13 +1736,13 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
         BOOL bBest = FALSE;
         if (pTarget->GetStats()->GetIsPC())
         {
-            if (pTarget->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI, FALSE) && pTarget->GetStats()->GetGoodEvilAlignment() <= 40)
+            if (pTarget->GetStats()->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI, FALSE) && pTarget->GetStats()->GetGoodEvilAlignment() <= 40)
             {
                 nCrushSpell = CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI;
                 nCrushPenalty = -2;
                 bBest = TRUE;
             }
-            else if (pTarget->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_III, FALSE) && pTarget->GetStats()->GetGoodEvilAlignment() <= 40)
+            else if (pTarget->GetStats()->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_III, FALSE) && pTarget->GetStats()->GetGoodEvilAlignment() <= 40)
             {
                 nCrushSpell = CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_III;
                 nCrushPenalty = -1;
@@ -1767,14 +1767,14 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
                 {
                     continue;
                 }
-                if (pNPC->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI, FALSE) &&
+                if (pNPC->GetStats()->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI, FALSE) &&
                     pNPC->GetStats()->GetGoodEvilAlignment() <= 40)
                 {
                     nCrushSpell = CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_VI;
                     nCrushPenalty = -2;
                     break;
                 }
-                if (pNPC->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_III, FALSE) &&
+                if (pNPC->GetStats()->HasSpell(0, CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_III, FALSE) &&
                     pNPC->GetStats()->GetGoodEvilAlignment() <= 40)
                 {
                     nCrushSpell = CSWSpell::FORCE_POWER_CRUSH_OPPOSITION_III;
@@ -1832,14 +1832,14 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
                 {
                     continue;
                 }
-                if (pNPC->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_VI, FALSE) &&
+                if (pNPC->GetStats()->HasSpell(0, CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_VI, FALSE) &&
                     pNPC->GetStats()->GetGoodEvilAlignment() >= 60)
                 {
                     nInspireSpell = CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_VI;
                     nInspireBonus = 2;
                     break;
                 }
-                if (pNPC->m_pStats->HasSpell(0, CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_III, FALSE) &&
+                if (pNPC->GetStats()->HasSpell(0, CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_III, FALSE) &&
                     pNPC->GetStats()->GetGoodEvilAlignment() >= 60)
                 {
                     nInspireSpell = CSWSpell::FORCE_POWER_INSPIRE_FOLLOWERS_III;

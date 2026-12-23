@@ -2317,14 +2317,14 @@ void CSWGuiUpgrade::Update3DView()
         switch (pBaseItem->m_nItemType)
         {
         case CSWBaseItem::ITEM_TYPE_BLASTER_RIFLE:
-            if (m_pSelectedItem->m_nBaseItem == BASE_ITEM_BLASTER_CARBINE)
+            if (m_pSelectedItem->GetBaseItemType() == BASE_ITEM_BLASTER_CARBINE)
             {
                 sCameraHook = sCameraHook + "a";
                 sRotateHook = sRotateHook + "a";
             }
             break;
         case CSWBaseItem::ITEM_TYPE_STUN_BATON:
-            if (m_pSelectedItem->m_nBaseItem == BASE_ITEM_STUN_BATON)
+            if (m_pSelectedItem->GetBaseItemType() == BASE_ITEM_STUN_BATON)
             {
                 sCameraHook = sCameraHook + "a";
                 sRotateHook = sRotateHook + "a";
@@ -2340,7 +2340,7 @@ void CSWGuiUpgrade::Update3DView()
 
         CAurCamera* pCamera = pView->m_cScene.m_pCamera;
         CAurObject* pRoom = pScene->GetModel(0);
-        if (pRoom->GetPart((char*)sCameraHook.CStr()) == NULL)
+        if (pRoom->GetPart(sCameraHook.CStr()) == NULL)
             sCameraHook = "camerahook";
         pCamera->AttachToObject(pScene->GetModel(0), sCameraHook.CStr(), Gob::ATTACH_NORMAL);
         pCamera->SetViewAngle(22.726f);
@@ -2348,10 +2348,10 @@ void CSWGuiUpgrade::Update3DView()
         if (pModel != NULL)
         {
             if (!sTexture.IsEmpty())
-                pModel->ReplaceTexture("", (char*)sTexture.CStr());
-            if (pRoom->GetPart((char*)sRotateHook.CStr()) != NULL)
+                pModel->ReplaceTexture("", sTexture.CStr());
+            if (pRoom->GetPart(sRotateHook.CStr()) != NULL)
             {
-                pModel->AttachToObject(pRoom, (char*)sRotateHook.CStr(), Gob::ATTACH_NORMAL);
+                pModel->AttachToObject(pRoom, sRotateHook.CStr(), Gob::ATTACH_NORMAL);
                 pRoom->PlayAnimation("rotate", 1.0f, 0, 0);
             }
             if (m_pSelectedItem->GetBaseItem()->m_bPoweredItem)

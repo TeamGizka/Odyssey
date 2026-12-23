@@ -60,7 +60,7 @@ CSWSItem::CSWSItem(OBJECT_ID oidItem)
 {
     m_pItemRepository = NULL;
     m_bInventoryOpen = 0;
-    g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddObject(
+    g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(
         this, CServerAIMaster::AI_LEVEL_ITEM);
 
     m_nAnimation = ANIMATION_COMBAT_READY;
@@ -481,7 +481,7 @@ BOOL CSWSItem::CompareItem(CSWSItem* pItem)
         m_nActiveProperties != pItem->m_nActiveProperties ||
         m_nPassiveProperties != pItem->m_nPassiveProperties ||
         m_bPlotObject != pItem->m_bPlotObject ||
-        m_nCharges != pItem->m_nCharges || m_nBaseItem != pItem->m_nBaseItem ||
+        m_nCharges != pItem->m_nCharges || m_nBaseItem != pItem->GetBaseItemType() ||
         m_bStolen != pItem->m_bStolen ||
         m_nModelVariation != pItem->m_nModelVariation ||
         m_nBodyVariation != pItem->m_nBodyVariation ||
@@ -1555,7 +1555,7 @@ int CItemRepository::FindItemWithBaseItemType(unsigned char nItemType, int nInde
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
         oidItem = m_lstItems[nItem];
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
         if (pItem != NULL)
         {
@@ -1594,7 +1594,7 @@ OBJECT_ID CItemRepository::FindItemWithTag(const CExoString& sTag)
 
     for (nItem = 0; nItem < m_lstItems.num; nItem++)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         CSWSItem* pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[nItem]);
         if (pItem != NULL)
         {
@@ -1626,7 +1626,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
 
     for (int i = 0; i < m_lstItems.num; i++)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pRepositoryItem =
             pServerExoApp->GetItemByGameObjectID(m_lstItems[i]);
         if (pItem == pRepositoryItem)
@@ -1636,7 +1636,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
 
         if (bCheckContainers && pRepositoryItem != NULL)
         {
-            int nBaseItem = pRepositoryItem->m_nBaseItem;
+            int nBaseItem = pRepositoryItem->GetBaseItemType();
             CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
             if (pBaseItem != NULL && pBaseItem->m_bContainer)
             {
@@ -1683,7 +1683,7 @@ void CItemRepository::ClearNewItems(CExoArrayList<OBJECT_ID>& lstNewItems)
 
     for (int i = lstNewItems.num - 1; i >= 0; i--)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pItem = pServerExoApp->GetItemByGameObjectID(lstNewItems.element[i]);
         if (pItem != NULL)
         {
@@ -1703,7 +1703,7 @@ int CItemRepository::GetMatchingItemCount(CSWSItem* pItem)
     {
         OBJECT_ID oidItem = m_lstItems[nIndex];
         pMatch = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
-        if (pMatch != NULL && pMatch->m_nBaseItem == pItem->m_nBaseItem &&
+        if (pMatch != NULL && pMatch->GetBaseItemType() == pItem->GetBaseItemType() &&
             pMatch->m_nModelVariation == pItem->m_nModelVariation &&
             pItem->CompareItem(pMatch))
         {
@@ -1736,7 +1736,7 @@ CSWSItem* CItemRepository::ItemListGetItem(int nIndex)
         return NULL;
     }
 
-    pServerExoApp = g_pAppManager->m_pServerExoApp;
+    pServerExoApp = g_pAppManager->GetServerExoApp();
     pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[nIndex]);
     return pItem;
 }
@@ -1781,7 +1781,7 @@ int CItemRepository::SetParentId(OBJECT_ID oidParent)
     nItems = m_lstItems.num;
     for (i = 0; i < nItems; i++)
     {
-        pServerExoApp = g_pAppManager->m_pServerExoApp;
+        pServerExoApp = g_pAppManager->GetServerExoApp();
         pItem = pServerExoApp->GetItemByGameObjectID(m_lstItems[i]);
         if (pItem != NULL)
         {
@@ -3426,7 +3426,7 @@ void CSWSItem::AIUpdate()
         unsigned long nElapsedTime;
 
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pServer->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
         }
         for (int nProperty = 0; nProperty < m_nActiveProperties; nProperty++)
@@ -3445,7 +3445,7 @@ void CSWSItem::AIUpdate()
                 {
                     unsigned long nLastUseTime = pItemProperty->m_nLastUseTime;
                     unsigned long nLastUseDay = pItemProperty->m_nLastUseDay;
-                    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+                    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
                     pServer->GetWorldTimer()->SubtractWorldTimes(
                         nCalendarDay, nTimeOfDay, nLastUseDay,
                         nLastUseTime, &nElapsedDay, &nElapsedTime);
@@ -3902,7 +3902,7 @@ void CSWSItem::CloseItemForAllPlayers()
     CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
     if (pBaseItem != NULL && pBaseItem->m_bContainer)
     {
-        pPlayerList = g_pAppManager->m_pServerExoApp->GetPlayerList();
+        pPlayerList = g_pAppManager->GetServerExoApp()->GetPlayerList();
         for (pPosition = pPlayerList->GetHeadPos(); pPosition != NULL;
              pPlayerList->GetNext(pPosition))
         {
@@ -3925,7 +3925,7 @@ BOOL CSWSItem::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
                            BOOL bDisplayFeedback)
 {
     CGameObjectArray* pObjectArray =
-        g_pAppManager->m_pServerExoApp->GetObjectArray();
+        g_pAppManager->GetServerExoApp()->GetObjectArray();
     CSWSItem* pContainer = NULL;
     BOOL bResult;
 

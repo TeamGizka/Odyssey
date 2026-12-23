@@ -3383,7 +3383,7 @@ void CSWSObject::SetDialogDelay(float fDelay)
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &m_nDialogStartDay, &m_nDialogStartTime);
 
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     pServerExoApp->GetWorldTimer()->AddWorldTimes(
         m_nDialogStartDay, m_nDialogStartTime, 0,
         (unsigned __int64)(CWorldTimer::MILLISECONDS_IN_SECOND * fDelay),
@@ -3490,7 +3490,7 @@ BOOL CSWSObject::StopDialog()
 
     if (m_oidDialogOwner != m_nId)
     {
-        CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
 
         if (pServerExoApp->GetObjectArray()->GetGameObject(
                 m_oidDialogOwner, (CGameObject**)&pOwner) ==

@@ -213,15 +213,11 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
     {
         for (unsigned long n = 0; n < nVertexCount; n++)
         {
-            pCoords[n].m_fX = pNormals[n].m_fX;
-            pCoords[n].m_fY = pNormals[n].m_fY;
-            pCoords[n].m_fZ = pNormals[n].m_fZ;
+            pCoords[n] = pNormals[n];
             pNormals[n].m_fX = 0.0f;
             pNormals[n].m_fY = 0.0f;
             pNormals[n].m_fZ = 1.0f;
-            pCoords[n].m_fX = pNormals[n].m_fX;
-            pCoords[n].m_fY = pNormals[n].m_fY;
-            pCoords[n].m_fZ = pNormals[n].m_fZ;
+            pCoords[n] = pNormals[n];
             pNormals[n].m_fX = 0.0f;
             pNormals[n].m_fY = 0.0f;
             pNormals[n].m_fZ = 1.0f;
