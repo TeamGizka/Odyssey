@@ -195,7 +195,7 @@ public:
     CExoArrayList<OBJECT_ID> m_lstTrapDetectedBy;
     BOOL m_bTrapFlag;
     BOOL m_bTrapFlagged;
-    int GetTrapFlagged() { return m_bTrapFlagged; }  // Xbox 0x001FB640
+    BOOL GetTrapFlagged() { return m_bTrapFlagged; }  // Xbox 0x001FB640
     int m_nFaction;
     BOOL m_bLocked;
     BOOL GetLocked() { return m_bLocked; }

@@ -745,7 +745,7 @@ void dancedancemalak()  // PC 0x00657510 GOG 0x006573C0 Xbox 0x001A2B40
 #endif
 }
 // PC 0x00657540 GOG 0x006573F0 Xbox 0x00036D00
-int lockcamera(char* szValue)
+BOOL lockcamera(char* szValue)
 {
     static BOOL bLockcamera = TRUE;
     CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();

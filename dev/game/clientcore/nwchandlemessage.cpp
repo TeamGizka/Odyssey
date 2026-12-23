@@ -6503,7 +6503,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_WorkRemaining()
     return TRUE;
 }
 // PC 0x006A29E0 GOG 0x006A27C0 Xbox 0x00072810
-int CSWCMessage::HandleServerToPlayerGuiInventory(unsigned char nMinor)
+BOOL CSWCMessage::HandleServerToPlayerGuiInventory(unsigned char nMinor)
 {
     int bSuccess = TRUE;
 
@@ -7747,9 +7747,9 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
     return FALSE;
 }
 // PC 0x006A4BD0 GOG 0x006A49B0 Xbox 0x00074860
-int CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
-                                                unsigned long nStrRef,
-                                                CExoString& sResult)
+BOOL CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
+                                                 unsigned long nStrRef,
+                                                 CExoString& sResult)
 {
     int bSuccess = FALSE;
     CExoString sText;
@@ -7767,7 +7767,7 @@ int CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
     return bSuccess;
 }
 // PC 0x006A4CD0 GOG 0x006A4AB0 Xbox 0x00074930
-int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
+BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
 {
 
     int bResult = FALSE;
@@ -10871,7 +10871,7 @@ BOOL CSWCMessage::HandleServerToPlayerGameObjectUpdate(unsigned char nMinor)
 }
 
 // PC 0x006C09C0 GOG 0x006C07A0 Xbox 0x0008C0E0
-int CSWCMessage::HandleServerToPlayerMessage(unsigned char* pMessage,
+BOOL CSWCMessage::HandleServerToPlayerMessage(unsigned char* pMessage,
                                             unsigned long nSize)
 {
 

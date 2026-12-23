@@ -568,7 +568,7 @@ int CExoMoviePlayerInternal::GetNumberOfMoviesToPlay()
     return m_lstMovies.num;
 }
 // PC 0x00404E70 GOG 0x00404E70
-int CExoMoviePlayerInternal::RestartMoviesAsync()
+BOOL CExoMoviePlayerInternal::RestartMoviesAsync()
 {
     SetThreadPriority(m_hWorkerThread, THREAD_PRIORITY_NORMAL);
     SetThreadPriority(m_hWorkerThread, THREAD_PRIORITY_NORMAL);
@@ -670,7 +670,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
     ExitThread(0);
 }
 // PC 0x00405F10 GOG 0x00405EE0
-int CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,
+BOOL CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,
                                         int nMode,
                                         const CExoArrayList<int>* pSkippable)
 {

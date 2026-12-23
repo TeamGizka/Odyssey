@@ -113,14 +113,14 @@ CLYT::~CLYT()
     m_pDoorHookIds = 0;
 }
 // PC 0x00629E00 GOG 0x00629CD0 Xbox 0x0015C310
-int CLYT::LoadLayout(const CResRef& cResRef)
+BOOL CLYT::LoadLayout(const CResRef& cResRef)
 {
     CExoString sLayout;
     cResRef.CopyToString(sLayout);
     return LoadLayout(sLayout);
 }
 // PC 0x006295C0 GOG 0x00629490 Xbox 0x0015BA90
-int CLYT::LoadLayout(const CExoString& sLayout)
+BOOL CLYT::LoadLayout(const CExoString& sLayout)
 {
     char* pBuffer;
     char* pLine;

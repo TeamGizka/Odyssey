@@ -2384,7 +2384,7 @@ void CSWGuiStoreItemEntry::Draw(float fElapsed)
 #ifndef _XBOX
 void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
                                        CSWGuiBorder& cHilite, int nWidth,
-                                       int bPulsing)
+                                       BOOL bPulsing)
 #else
 // Xbox 0x000FBD30
 void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
@@ -2481,8 +2481,8 @@ void CSWGuiInGameEquip::OnPanelAdded()
 #endif
 // PC 0x00714AB0 GOG 0x007147A0
 #ifndef _XBOX
-void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, int bEquipped,
-                                   int bUnavailable)
+void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
+                                   BOOL bUnavailable)
 #else
 // Xbox 0x000FBF50
 void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,

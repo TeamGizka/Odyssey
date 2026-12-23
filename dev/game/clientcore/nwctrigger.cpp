@@ -149,7 +149,7 @@ void CSWCTrigger::UpdateTriggerColor(int nMode)
     AurPartTriggerSetHighlight(m_pPartTrigger, true, fFade, true);
 }
 // PC 0x006EA930 GOG 0x006EA7A0 Xbox 0x000B79A0
-void CSWCTrigger::DisplayTrigger(int bDisplay)
+void CSWCTrigger::DisplayTrigger(BOOL bDisplay)
 {
     if (bDisplay != m_bDisplayed)
     {

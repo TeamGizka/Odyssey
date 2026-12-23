@@ -612,9 +612,9 @@ public:
     int GetAnimation() { return m_nAnimation; }  // Xbox 0x002C2770
 
     BOOL GetPlotObject() { return m_bPlotObject; }
-    int GetMin1HP() { return m_bMin1HP; }
-    int GetNotBlastable() { return m_bNotBlastable; }  // Xbox 0x00306660
-    int GetPartyInteract() { return m_bPartyInteract; }
+    BOOL GetMin1HP() { return m_bMin1HP; }
+    BOOL GetNotBlastable() { return m_bNotBlastable; }  // Xbox 0x00306660
+    BOOL GetPartyInteract() { return m_bPartyInteract; }
 
 
 
@@ -680,10 +680,10 @@ public:
     BOOL StopDialog();
     BOOL RunDialogOneLiner(const CExoString& sDialogResRef,
                            OBJECT_ID oidTokenTarget);
-    int IsSoundPlayingInDialog();
+    BOOL IsSoundPlayingInDialog();
     void StopSoundPlayingInDialog();
-    int IsStuntAnimationPlayingInDialog();
-    int IsFadingInDialog();
+    BOOL IsStuntAnimationPlayingInDialog();
+    BOOL IsFadingInDialog();
     void SetDialogOwner(OBJECT_ID oidOwner);
     BOOL RemoveObjectFromDialog(OBJECT_ID oidObject);
     void PlaySoundSet(class CSWSPlayer* pPlayer, unsigned char nVoiceChat);
@@ -697,7 +697,7 @@ public:
     void ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bLoadingModule);
     BOOL AddUseObjectAction(OBJECT_ID oidObject);
     BOOL AddUnlockObjectAction(OBJECT_ID oidObject, OBJECT_ID oidKey,
-                               int bInstant);
+                               int nActivePropertyIndex);
     BOOL AddLockObjectAction(OBJECT_ID oidObject);
     BOOL AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                             int nQuantity, BOOL bAddToQueue);
@@ -719,7 +719,7 @@ public:
     BOOL UpdateDialog();
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
     void LoadVarTable(CResGFF* pRes, CResStruct* pStruct);
-    int SaveObjectState(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveObjectState(CResGFF* pRes, CResStruct* pStruct);
     unsigned char LoadObjectState(CResGFF* pRes, CResStruct* pStruct);
     void LoadEffectList(CResGFF* pRes, CResStruct* pStruct);
     void SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
@@ -1405,7 +1405,7 @@ public:
         COMBAT_STATE_NOTIFY = 1,
         COMBAT_STATE_EQUIPMENT = 2
     };
-    void SetCombatState(BOOL bCombatState, unsigned char bFeedback,
+    void SetCombatState(BOOL bCombatState, unsigned char nItemUseState,
                         BOOL bCombatStateHeld = FALSE);
     void ClearHostileActionsVersus(CSWSCreature* pCreature);
     BOOL AddDisappearActions(BOOL bRemoveFromArea);
@@ -1476,28 +1476,28 @@ public:
                                     CExoArrayList<OBJECT_ID>* pIntersectList);
     int WalkUpdateLocation_QuickWalk_FollowLeader_TeleportForward(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_OffsetWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_PathWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_ToOffsetWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_ToPathWaitDest(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Path(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     int WalkUpdateLocation_QuickWalk_FollowLeader_WaitingForPath(
         CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-        float& fDistance, BOOL bRun);
+        float& fDistance, int nMemberIndex);
     unsigned char CanUnEquipWeapon(CSWSItem* pItem);
     unsigned char CanUnEquipWeapon2(CSWSItem* pItem);
     void SetLockOrientationToObject(OBJECT_ID oidTarget, BOOL bForce);
@@ -1546,7 +1546,7 @@ public:
     BOOL ResolveDefensiveEffects(CSWSObject* pTarget, BOOL bTouchAttack);
     BOOL IsProjectileParryable(CSWSObject* pTarget, BOOL bCheckWeapon,
                              BOOL bCheckShield, int& nForceShield,
-                             int& bCanReflect, int nWeaponHand);
+                             BOOL& bCanReflect, int nWeaponHand);
 
 
     CPathfindInformation* GetPathfindInformation() { return m_pPathfindInformation; }
@@ -1573,7 +1573,7 @@ public:
     unsigned long GetDamageFlags();
     BOOL ReplyToInvitation(int nReply, OBJECT_ID oidInviter);
     BOOL CancelAction(unsigned short nGroupId, unsigned short nActionId);
-    int RemoveAction(unsigned long nAction);
+    BOOL RemoveAction(unsigned long nAction);
     void DumpToLog();
     int CalculateDamagePower(CSWSObject* pObject);
     BOOL AddMoveToPointAction(unsigned short nGroupId, const Vector& vPosition,
@@ -1694,14 +1694,14 @@ public:
     BOOL IsLightsaberEquipped();
     BOOL IsWieldingLightsaber();
     int ConvertGrenadeSpellID(int nSpellID);
-    int ResolveMoveToForceJump(CSWSObject* pTarget, unsigned short& nFeat);
+    BOOL ResolveMoveToForceJump(CSWSObject* pTarget, unsigned short& nFeat);
     BOOL HasTargetBeenDetected(OBJECT_ID oidTarget, BOOL bCheckHidden);
     void InitializeNewAttackTarget(OBJECT_ID oidTarget,
                                    CSWSObjectActionNode* pAction);
     int GetWeaponImpactHits(int nWeapon);
     int GetWeaponImpactTime(int nWeapon, int nImpact);
     int GetRelativeWeaponSize(CSWSItem* pItem);
-    int ResolveProjectileMissImpact(const Vector& vImpact, int nDelay);
+    BOOL ResolveProjectileMissImpact(const Vector& vImpact, int nDelay);
     CExoString GetWeaponDischargeRow(int nWeapon);
     int GetWeaponDischargeShots(int nWeapon);
     int GetWeaponHitShots(int nWeapon);
@@ -1736,7 +1736,7 @@ public:
     unsigned long CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFast);
     void ResolveRangedHit(CSWSObject* pTarget);
 
-    void ResolveRangedSpecialAttack(CSWSObject* pTarget, int bUseAttackResult);
+    void ResolveRangedSpecialAttack(CSWSObject* pTarget, int nAttack);
     void ResolveRangedAnimations(CSWSObject* pTarget, int nAnimationLength,
                                  BOOL bForceReaction);
     void ResolveSafeProjectile(int nAttack, int nProjectileType,
@@ -1762,7 +1762,7 @@ public:
     int GetClientRangedAnimation(int nAttackType, int nOption1, int nOption2);
     void ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                                    CSWSObject* pTarget, int nImpactTime,
-                                   int& bStateApplied);
+                                   BOOL& bStateApplied);
     void ResolveDamage(CSWSObject* pTarget, BOOL bUseDamage, int nDamage);
     void ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
                                 CSWSObject* pTarget, int nAnimationLength,
@@ -2137,7 +2137,7 @@ public:
 
     BOOL m_bCasterLevelOverride;
     int m_nCasterLevelOverride;
-    int GetCasterLevelOverrideEnabled();
+    BOOL GetCasterLevelOverrideEnabled();
     BOOL m_bItemCastSpellBroadcastAOO;
     BOOL m_bPickPocketAnimationPlayed;
     BOOL m_bPickPocketTransferStarted;
@@ -2626,12 +2626,12 @@ public:
 
 
 
-    int GetInParty() { return m_bInParty; }
+    BOOL GetInParty() { return m_bInParty; }
     int GetForm() { return m_nCurrentForm; }
     void SetInParty(BOOL bInParty, BOOL bUpdateAI);
     BOOL LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId);
     BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadFromTemplate);
-    int ResolveInitiative();
+    BOOL ResolveInitiative();
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bLoadingGame,
                    BOOL bUpdateSubAreas);
     void ReceiveExperience(int nExperience);
@@ -2665,7 +2665,7 @@ public:
                              BOOL bSkipInventoryCheck = FALSE);
 #endif
     void ProcessPendingCombatActions();
-    int ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
+    BOOL ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
                                BOOL bInstant, int nEquipFlags);
     BOOL AddUnequipActions(CSWSItem* pItem, OBJECT_ID oidRepository, BOOL bFront,
                            BOOL bInstant, int nFlags, BOOL bInstantSwitch = FALSE,
@@ -2724,7 +2724,7 @@ public:
     void SetAmbientAnimationState(unsigned char nState);
     BOOL GetInvisible(CSWSObject* pObject);
     void MergeItem(CSWSItem* pItem, CSWSItem* pMergeItem);
-    int ValidNearestObjectType(CGameObject* pObject, int& bHostile);
+    BOOL ValidNearestObjectType(CGameObject* pObject, BOOL& bHostile);
     void DoDamage(int nDamage, BOOL bSuppressFeedback);
     void BroadcastSpellCast(unsigned long nSpell, int nCastResult,
                             unsigned char nClass, unsigned short nFeat,
@@ -2737,7 +2737,7 @@ public:
     BOOL UseSkill(unsigned char nSkill, unsigned char nSubSkill,
                   OBJECT_ID oidTarget, const Vector& vTarget,
                   OBJECT_ID oidArea, OBJECT_ID oidItemUsed,
-                  int bInstant);
+                  int nActivePropertyIndex);
     int CalculateSpellSaveDC(int nSpellId);
     unsigned char GetDetectMode();
     unsigned char GetStealthMode();
@@ -2761,9 +2761,9 @@ public:
                         int nItemProperty);
     int GetPauseReadyAnimation();
     void UpdateCombatRoundTimer();
-    int ResetCombatAnimations(int nElapsedTime);
-    int ReplaceUnequipItemActions(CSWSItem* pItem, OBJECT_ID oidTargetRepository,
-                                  BOOL bUseActionQueue, int nFlags);
+    BOOL ResetCombatAnimations(int nElapsedTime);
+    BOOL ReplaceUnequipItemActions(CSWSItem* pItem, OBJECT_ID oidTargetRepository,
+                                   BOOL bUseActionQueue, int nFlags);
     void BroadcastDamageDataToParty(CSWCCMessageData* pMessageData, BOOL bHealing);
 
     enum DamageBroadcastRangeLimit { DAMAGE_BROADCAST_RANGE_SQUARED = 900 };
@@ -2873,8 +2873,8 @@ public:
                             BOOL bInvisible);
     void UpdatePureGoodEvilPowers();
 
-    int ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
-                                 int nWeaponHand);
+    BOOL ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
+                                  int nWeaponHand);
     void ResolveRangedAttack(CSWSObject* pTarget, int nAttacks, int nAnimation, BOOL bUseAttackResult,
                              int nAttackResult, int nAttackRollResult, int nDamage);
     void ResolveAttack(OBJECT_ID oidTarget, int nAttacks, int nAnimation, BOOL bUseAttackResult,

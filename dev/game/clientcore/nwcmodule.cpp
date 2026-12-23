@@ -33,7 +33,7 @@
 const int CCameraSettings::CAMERA_ON_STICK = 0;
 const int CCameraSettings::CAMERA_FREE_LOOK = 1;
 
-int lockcamera(char* szValue);
+BOOL lockcamera(char* szValue);
 
 char modulereturnvalue[260];
 int useclearlineofsight = 0;
@@ -131,7 +131,7 @@ void CSWCModule::UnloadModule()
 }
 
 // Dead code: not in the PC executable
-int CSWCModule::CanUpdate()
+BOOL CSWCModule::CanUpdate()
 {
     if (m_pArea != NULL && m_pModuleCamera != NULL)
     {

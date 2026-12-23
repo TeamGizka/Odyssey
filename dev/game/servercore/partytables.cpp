@@ -1228,7 +1228,7 @@ CExoString CSWPartyTable::GetPupFilename(int nPUP)
     return sFilename;
 }
 // PC 0x00579B80 GOG 0x00579C00 Xbox 0x00177270
-int CSWPartyTable::GetIsNPCAvailable(int nNPC)
+BOOL CSWPartyTable::GetIsNPCAvailable(int nNPC)
 {
     if (nNPC >= 0 && nNPC < 12)
     {
@@ -1237,7 +1237,7 @@ int CSWPartyTable::GetIsNPCAvailable(int nNPC)
     return 0;
 }
 // PC 0x00579BA0 GOG 0x00579C20 Xbox 0x00177290
-int CSWPartyTable::GetIsPUPAvailable(int nPUP)
+BOOL CSWPartyTable::GetIsPUPAvailable(int nPUP)
 {
     if (nPUP >= 0 && nPUP < 3)
     {
@@ -1600,7 +1600,7 @@ int CSWPartyTable::SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable)
     return nPlanet;
 }
 // PC 0x0057A190 GOG 0x0057A210 Xbox 0x00177850
-int CSWPartyTable::GetPlanetSelectable(unsigned long nPlanet)
+BOOL CSWPartyTable::GetPlanetSelectable(unsigned long nPlanet)
 {
     if (nPlanet < 16)
     {
@@ -1618,7 +1618,7 @@ int CSWPartyTable::SetPlanetAvailable(unsigned long nPlanet, BOOL bAvailable)
     return nPlanet;
 }
 // PC 0x0057A1D0 GOG 0x0057A250 Xbox 0x00177890
-int CSWPartyTable::GetPlanetAvailable(unsigned long nPlanet)
+BOOL CSWPartyTable::GetPlanetAvailable(unsigned long nPlanet)
 {
     if (nPlanet < 16)
     {
@@ -2027,7 +2027,7 @@ BOOL CSWPartyTable::AddPuppet(int nPUP, OBJECT_ID oidPuppet)
     }
     return FALSE;
 }
-int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 GOG 0x0057B2E0 Xbox 0x00178610
+BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 GOG 0x0057B2E0 Xbox 0x00178610
 {
 #ifdef _XBOX
     if (nNPC < 0 || nNPC >= MAX_NPCS || pCreature == NULL || m_abNPCAvailable[nNPC] != 0)
@@ -2109,7 +2109,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 G
     return bResult;
 }
 // PC 0x0057B560 GOG 0x0057B5E0 Xbox 0x001788B0
-int CSWPartyTable::AddPUP(int nPUP, CSWSCreature* pCreature)
+BOOL CSWPartyTable::AddPUP(int nPUP, CSWSCreature* pCreature)
 {
     if (nPUP < 0 || nPUP >= 3)
     {

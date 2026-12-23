@@ -277,7 +277,7 @@ void CExoKeyTable::DestroyTable()
     }
 }
 // PC 0x0040DDC0 GOG 0x0040DD70 Xbox 0x0015DE40
-int CExoKeyTable::GetTableIndex(unsigned long& nIndex,
+BOOL CExoKeyTable::GetTableIndex(unsigned long& nIndex,
                                           const CResRef& resRef,
                                           RESTYPE nType)
 {
@@ -1187,7 +1187,7 @@ void CExoEncapsulatedFile::AddRefCount()
 extern int g_nContiguousResourceMemory;
 #endif
 // PC 0x0040F050 GOG 0x0040F000 Xbox 0x0015EDF0
-int CExoResourceImageFile::CloseFile()
+BOOL CExoResourceImageFile::CloseFile()
 {
     if (m_bLoaded)
     {
@@ -1243,7 +1243,7 @@ CExoResourceImageFileHeader* CExoResourceImageFile::GetHeader()
     return (CExoResourceImageFileHeader*)m_pImageFile;
 }
 // PC 0x0040F0A0 GOG 0x0040F050 Xbox 0x0015EEC0
-int CExoResourceImageFile::Initialize()
+BOOL CExoResourceImageFile::Initialize()
 {
     m_pFile = NULL;
     m_nResourceType = 0;
@@ -2357,7 +2357,7 @@ void CExoResourceImageFile::DeleteAsyncRefCount()
 {
 }
 // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
-int CExoResourceImageFile::OpenAsyncFile()
+BOOL CExoResourceImageFile::OpenAsyncFile()
 {
     return 1;
 }

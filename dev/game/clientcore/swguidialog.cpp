@@ -288,7 +288,7 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
     }
 }
 // PC 0x0070D850 GOG 0x0070D810
-int CSWGuiDialog::HandleSelectReply(CSWGuiControl* pControl)
+BOOL CSWGuiDialog::HandleSelectReply(CSWGuiControl* pControl)
 {
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
     return SelectReply(m_lbReplies.m_nSelectedItem);
@@ -680,7 +680,7 @@ CSWGuiDialogTop::CSWGuiDialogTop(CSWGuiManager* pManager,
 #endif
 }
 // PC 0x0070DE50 GOG 0x0070E2A0 Xbox 0x000E8130
-int CSWGuiDialogCinematic::SelectReply(int nReply)
+BOOL CSWGuiDialogCinematic::SelectReply(int nReply)
 {
     if (CSWGuiDialog::SelectReply(nReply))
     {

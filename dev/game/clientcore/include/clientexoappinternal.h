@@ -388,7 +388,7 @@ public:
     void PerformLButtonUpAction();
 #endif
     void PerformRButtonDownAction();
-    int PerformRButtonUpAction();
+    BOOL PerformRButtonUpAction();
     void PerformMButtonDownAction();
     void PerformMButtonUpAction();
     void PerformZMouseMoveAction(int nZ);
@@ -489,7 +489,7 @@ public:
     CSWCPlayer* GetPlayerByPlayerName(const CExoString& sPlayerName);
     CSWCPlayer* GetPlayerByCreatureName(const CExoString& sCreatureName);
     void AttachPlayerGameObjectToArea();
-    int InitializeInGameGUI();
+    BOOL InitializeInGameGUI();
 
     void InitializeClientOptions();
 #ifdef _XBOX
@@ -532,9 +532,9 @@ public:
     int GetLoadBarProgress();
     void DoPassiveSelection(float fElapsed);
     int Uninitialize();
-    int ReadVideoModeSettings(unsigned long* pnWidth, unsigned long* pnHeight,
-                              unsigned char* pnBitsPerPixel,
-                              unsigned long* pnRefreshRate);
+    BOOL ReadVideoModeSettings(unsigned long* pnWidth, unsigned long* pnHeight,
+                               unsigned char* pnBitsPerPixel,
+                               unsigned long* pnRefreshRate);
     unsigned long GetNearestVideoMode(unsigned long nWidth, unsigned long nHeight,
                                       unsigned char nBitsPerPixel, unsigned long nRefreshRate);
     unsigned long GetVideoMode(unsigned long nWidth, unsigned long nHeight, unsigned char nBitsPerPixel, unsigned long nRefreshRate);
@@ -547,9 +547,9 @@ public:
     void AddDownloadedResources();
     BOOL AttachPatchFiles(BOOL bAttach);
 #ifndef _XBOX
-    int StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
-                      const CExoString& sLoadMusic, const CExoString& sLoadScreen,
-                      unsigned long nPlayerId);
+    BOOL StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
+                       const CExoString& sLoadMusic, const CExoString& sLoadScreen,
+                       unsigned long nPlayerId);
 #else
     void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
 #endif
@@ -592,9 +592,9 @@ public:
     void LoadItemDropSoundList();
     int GetItemDropSound(unsigned char nType);
     void EndLoadBar();
-    void HandleLoadBarExit(int bExit);
-    void HandleCDKeyPanelExit(int bExit);
-    void OnPlayModulePanelExit(int bExit);
+    void HandleLoadBarExit(BOOL bExit);
+    void HandleCDKeyPanelExit(BOOL bExit);
+    void OnPlayModulePanelExit(BOOL bExit);
     void SendCharacterResponse(int nResponse);
     void RenderTilePathNodes(BOOL bRender);
     void RestartMoviesIfNecessary();
@@ -610,7 +610,7 @@ public:
     void OnExit();
     void SetInputActive(BOOL bActive, BOOL bClearEvents);
     void TurnOffKeyboardModal();
-    int IsPlayerCreature(CSWCCreature* pCreature);
+    BOOL IsPlayerCreature(CSWCCreature* pCreature);
     void ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving);
 #ifdef _XBOX
     void HideLoadScreen(BOOL bFade, BOOL bStopLoadMusic);
@@ -645,14 +645,14 @@ public:
     void UpdateMoviePlayer();
     void ShutDownMoviePlayer();
     void UnloadSuperModelSet();
-    int IsMoviePlaying();
+    BOOL IsMoviePlaying();
     BOOL AddMovieToExoArrayList(const CExoString& sMovie,
                                 CExoArrayList<CExoString>& lstMovies);
     int PlayMoviesInExoArrayList(CExoArrayList<CExoString>& lstMovies,
                                  int& nResult, int nWait, int nMode,
                                  CExoArrayList<int>* lstSkippable,
                                  int nSoundModeFlags);
-    int AddMoveToModuleMovie(const CExoString& sMovie);
+    BOOL AddMoveToModuleMovie(const CExoString& sMovie);
     int StartMovie(const CResRef& cMovie);
     void ClearMovies();
     void IndicateObject(CSWCObject* pObject, int nFlags);
@@ -667,11 +667,11 @@ public:
     void BarkString(OBJECT_ID oidObject, const CExoString& sText,
                    const CResRef& cSound, BOOL bForceVisible);
     void StopSoundPlayingInDialog();
-    int IsSoundPlayingInDialog();
-    int GetPausedByCombat();
+    BOOL IsSoundPlayingInDialog();
+    BOOL GetPausedByCombat();
     void SetPausedByCombat(BOOL bPaused, unsigned char nPauseType, BOOL bForce);
     void ChangeCharacter(int nCharacter, BOOL bPlaySound);
-    int SetGameOver(BOOL bGameOver);
+    BOOL SetGameOver(BOOL bGameOver);
     void SetGameSpeed(float fSpeed);
     void RunDeathSequence();
     void UpdateDeathSequence();
@@ -795,7 +795,7 @@ public:
     void EnableMouseAtEndOfLoadModuleMovie();
     void SetEvilEndingHackInProgress(BOOL bInProgress);
     void DoScreenShot();
-    int AddMovieToMovieQueue(const CExoString& sMovie, int nFlags);
+    BOOL AddMovieToMovieQueue(const CExoString& sMovie, int nFlags);
     int PlayMovieQueue(int nFlags);
     BOOL IsValidResolution(unsigned long nWidth, unsigned long nHeight);
     CExoString GetDisplayCharacterForKey(int nKey);

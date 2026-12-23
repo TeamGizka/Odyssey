@@ -96,7 +96,7 @@ void CSWGuiInGameAbilities::SetDescription(const CExoString& sText)  // Xbox 0x0
     UpdateDescriptionListBox(sText.GetLength() > 0);
 }
 
-int CSWGuiInGameAbilities::DisplayPowers()  // Xbox 0x000F3250
+BOOL CSWGuiInGameAbilities::DisplayPowers()  // Xbox 0x000F3250
 {
     unsigned char nClass = m_pCreature->m_pStats->GetClass(
         m_pCreature->m_pStats->GetNumClasses() - 1);

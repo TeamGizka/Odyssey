@@ -16,7 +16,7 @@ public:
     void SetRoomEnvAudioProps(int nCount, CExoString* pasEnvAudio,
                              int* panEnvAudio, float* pafEnvAudioVolume);
     void SetNoWalkMesh(BOOL bNoWalkMesh);
-    int GetNoWalkMesh();
+    BOOL GetNoWalkMesh();
     CResRef GetResRef() { return m_cResRef; }  // Xbox 0x001A8640
 
     Vector m_vPosition;

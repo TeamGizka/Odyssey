@@ -1730,7 +1730,7 @@ void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
 }
 // PC 0x0056EE80 GOG 0x0056EFB0 Xbox 0x0027D780
 void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
-                                                  int bAddToPool)
+                                                  BOOL bAddToPool)
 {
 
     if (m_nNumberSpawned != 0)

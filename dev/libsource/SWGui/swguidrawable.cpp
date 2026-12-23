@@ -38,7 +38,7 @@ void CSWGuiDrawable::UpdatePulsing(float fElapsed)
 }
 
 // PC 0x00414300 GOG 0x004142B0 Xbox 0x00337650
-void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, int bForceReload)
+void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cCornerImage || bForceReload != 0)
     {
@@ -61,7 +61,7 @@ void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00414390 GOG 0x00414340 Xbox 0x003376E0
-void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, int bForceReload)
+void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cEdgeImage || bForceReload != 0)
     {
@@ -84,7 +84,7 @@ void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00414420 GOG 0x004143D0 Xbox 0x00337770
-void CSWGuiBorderParams::SetFillImage(const CResRef& cImage, int bForceReload)
+void CSWGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cFillImage || bForceReload != 0)
     {
@@ -134,15 +134,15 @@ int CSWGuiBorderParams::GetBorderDim() const
     return nBorderDim;
 }
 // PC 0x00414520 GOG 0x004144D0 Xbox 0x00337830
-void CSWGuiBorderParams::SetPulsingAlpha(int bPulsing, int bLowAlpha,
-                                         int bHighAlpha)
+void CSWGuiBorderParams::SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha,
+                                         BOOL bHighAlpha)
 {
     m_bPulsing = bPulsing;
     m_bLowAlpha = bLowAlpha;
     m_bHighAlpha = bHighAlpha;
 }
 // PC 0x00414550 GOG 0x00414500 Xbox 0x00338400
-CSWGuiImageParams::CSWGuiImageParams(const CResRef& cImage, int bTiled,
+CSWGuiImageParams::CSWGuiImageParams(const CResRef& cImage, BOOL bTiled,
                                    int nFlipStyle, float fRotation,
                                    int nAlignment, float fAlpha,
                                    const Vector& vColor)
@@ -317,7 +317,7 @@ CSWGuiScene::~CSWGuiScene()
 #endif
 }
 // PC 0x00415FA0 GOG 0x00415F50 Xbox 0x00338FA0
-int CSWGuiScene::RemoveModel(int nModel, int bDestroy)
+int CSWGuiScene::RemoveModel(int nModel, BOOL bDestroy)
 {
     CAurObject* pModel;
 
@@ -334,7 +334,7 @@ int CSWGuiScene::RemoveModel(int nModel, int bDestroy)
     return 1;
 }
 // PC 0x00416DD0 GOG 0x00416E00
-int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, int bAttach)
+int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
@@ -874,7 +874,7 @@ void CSWGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
     }
 }
 // PC 0x00415150 GOG 0x00415100 Xbox 0x003384A0
-void CSWGuiImageParams::SetImage(const CResRef& cImage, int bForceReload)
+void CSWGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cImage || bForceReload != 0)
     {
@@ -1418,7 +1418,7 @@ void CSWGuiEditText::SetText(const CExoString& sText)
     }
 }
 // PC 0x00415DC0 GOG 0x00415D70
-void CSWGuiEditText::SetCaretVisible(int bVisible)
+void CSWGuiEditText::SetCaretVisible(BOOL bVisible)
 {
     m_bCaretVisible = bVisible;
     if (bVisible)

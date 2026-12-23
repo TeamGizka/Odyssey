@@ -269,7 +269,7 @@ public:
     BOOL HasSpell(unsigned char nClass, unsigned long nSpell);
     BOOL HasFeat(unsigned short nFeat);
     BOOL FeatAcquired(unsigned short nFeat);
-    int HasClassSkillFeat(unsigned short nSkill);
+    BOOL HasClassSkillFeat(unsigned short nSkill);
     void ClearFeats();
     void InitializeCombatInformation();
     unsigned char CalculateUnarmedDamageDice();

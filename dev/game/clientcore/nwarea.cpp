@@ -217,9 +217,9 @@ int CSWArea::InitializeStaticObjects()
     return 0;
 }
 // PC 0x005A16D0 GOG 0x005A1740 Xbox 0x000BE530
-int CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
-                                   float fX3, float fY3, float fX4, float fY4,
-                                   float* pfX, float* pfY)
+BOOL CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
+                                    float fX3, float fY3, float fX4, float fY4,
+                                    float* pfX, float* pfY)
 {
 
     double fLength1 = sqrt((fY2 - fY1) * (fY2 - fY1) + (fX2 - fX1) * (fX2 - fX1));

@@ -77,7 +77,7 @@ public:
     int CancelMovie(int nResult, BOOL bForce);
     BOOL IsMoviePlaying();
     BOOL StartMovie(const CExoString& sMovie);
-    int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode,
+    BOOL PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode,
                     const CExoArrayList<int>* lstSkippable);
     void ShowFadePanel();
     void HideFadePanel();
@@ -85,7 +85,7 @@ public:
     void WindowsPosChanging(WINDOWPOS* pWindowPos);
     void WindowsPosChanged(WINDOWPOS* pWindowPos);
     int GetNumberOfMoviesToPlay();
-    int RestartMoviesAsync();
+    BOOL RestartMoviesAsync();
     void PauseMovie();
     void UnpauseMovie();
 

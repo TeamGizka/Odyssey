@@ -21,7 +21,7 @@ public:
     unsigned long Read(void* data, unsigned long size, unsigned long count);
     unsigned long Read(CExoString* text, unsigned long count);
     void ReadAsync(void* data, unsigned long size, unsigned long count);
-    int ReadAsyncComplete();
+    BOOL ReadAsyncComplete();
 #ifdef _XBOX
     unsigned long ReadAsyncBytesRead();
 #endif

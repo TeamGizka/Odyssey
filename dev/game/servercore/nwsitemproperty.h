@@ -34,7 +34,7 @@ class CSWSItemPropertyHandler : public CItemPropertyApplierRemover
 public:
     typedef int (CSWSItemPropertyHandler::*ITEM_PROPERTY_APPLY)(
         CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
-        unsigned long nIndex, int bLoading);
+        unsigned long nIndex, BOOL bLoading);
     typedef int (CSWSItemPropertyHandler::*ITEM_PROPERTY_REMOVE)(
         CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
         unsigned long nIndex);

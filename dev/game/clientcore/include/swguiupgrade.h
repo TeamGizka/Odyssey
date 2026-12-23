@@ -224,7 +224,7 @@ public:
     CSWGuiControl* m_pItemListControl;
     int m_nItemListSelection;
 
-    void ShowItems(int);
+    void ShowItems(BOOL);
     virtual void OnPanelRemoved();
     void UpdateItems();
     void OnEnterSlot(CSWGuiControl*);
@@ -292,7 +292,7 @@ public:
     void OnUpgradableSelected(CSWGuiControl*);
     inline OBJECT_ID GetUpgradeItemId();
     inline unsigned long GetUpgradeItemProperty();
-    int GetUpgradeItemEquipped();
+    BOOL GetUpgradeItemEquipped();
     ~CSWGuiUpgradeItemSelect();
     void OnControlEntered(CSWGuiControl*);
     void BuildItemList(CSWSCreature*, CExoArrayList<CSWGuiControl*>&, C2DA*);
@@ -464,7 +464,7 @@ public:
     void SetCreateTable(CExoString sTable);
 
     void PopulateStore();
-    int CheckBreakdownFilter(CSWSItem*, CSWSCreature*, int);
+    BOOL CheckBreakdownFilter(CSWSItem*, CSWSCreature*, int);
 #ifdef _XBOX
     void CloseCreateItem();
 #else
@@ -494,7 +494,7 @@ public:
     ~CSWGuiCreateItem();
     virtual void OnPanelRemoved();
     int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
-                        int, CExoString);
+                        BOOL, CExoString);
     void PopulateStoreItemListBox();
     void ShowBuyGUI();
     void SetItemList();
@@ -606,7 +606,7 @@ public:
     ~CSWGuiCreateMedicalItem();
     virtual void OnPanelRemoved();
     int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
-                        int, CExoString);
+                        BOOL, CExoString);
     void PopulateStoreItemListBox();
     void ShowBuyGUI();
     void SetItemList();
@@ -653,7 +653,7 @@ public:
     virtual void SetExtent(CSWGuiExtent const&);
     virtual void Draw(float);
     CSWUpgradeItemEntry();
-    void SetItem(OBJECT_ID, int, OBJECT_ID, unsigned long);
+    void SetItem(OBJECT_ID, BOOL, OBJECT_ID, unsigned long);
 };
 
 #endif

@@ -145,7 +145,7 @@ int CExoSoundInternal::GetNumber3DSamplesPlaying()
 }
 #endif
 // PC 0x00622290 GOG 0x00622260
-inline int CExoSoundSourceInternal::GetPlayWhenFree()
+inline BOOL CExoSoundSourceInternal::GetPlayWhenFree()
 {
     return m_bPlayWhenFree;
 }

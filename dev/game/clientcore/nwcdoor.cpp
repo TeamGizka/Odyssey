@@ -109,7 +109,7 @@ void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
     m_bAreaTransition = bAreaTransition;
 }
 // PC 0x006DB670 GOG 0x006DB290 Xbox 0x0009D380
-int CSWCDoor::SetAnimationWithoutTrigger(unsigned short nAnimation)
+BOOL CSWCDoor::SetAnimationWithoutTrigger(unsigned short nAnimation)
 {
     m_nCurrentAnimation = nAnimation;
     if (AnimationLooping(nAnimation))

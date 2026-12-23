@@ -227,7 +227,7 @@ inline BOOL CSWCSoundObject::GetLooping()
     return FALSE;
 }
 // PC 0x0069DFA0 GOG 0x0069DD80 Xbox 0x000B90C0
-void CSWCSoundObject::SetIsActive(int bActive)
+void CSWCSoundObject::SetIsActive(BOOL bActive)
 {
     if (m_bPlaying != bActive)
     {

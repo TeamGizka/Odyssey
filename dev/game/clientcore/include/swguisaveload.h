@@ -327,7 +327,7 @@ public:
         memset(&m_cStatusSummary, 0, sizeof(m_cStatusSummary));
         return 0;
     }
-    int SaveToGFF(CResGFF* pRes, CResStruct& stStruct);
+    BOOL SaveToGFF(CResGFF* pRes, CResStruct& stStruct);
     void LoadFromGFF(CResGFF* pGFF, CResStruct& cStruct);
 };
 

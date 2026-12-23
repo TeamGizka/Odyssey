@@ -240,11 +240,11 @@ public:
     BOOL GetCanHeadFollowInDialog(OBJECT_ID oidObject);
     void ClearDialogAnimationData();
     void ClearLastDialogAnimationData();
-    int CloseDialog();
+    BOOL CloseDialog();
 #ifdef _XBOX
     void ClearDialogReplyText(); void SetGlobalUnpauseableState(BOOL bUnpauseable); void PostDialogConversationText(const CExoString& sConversation); void PostDialogSoundText(const CExoString& sSound);
 #endif
-    int GetMiniMapVisible();
+    BOOL GetMiniMapVisible();
     BOOL IsOnDialogNonDependantList(const CExoString& sName);
     void AddToDialogNonDependantList(const CExoString& sName);
     void ClearDialogNonDependantList();
@@ -252,10 +252,10 @@ public:
     void HidePowersFeatsSkillsDebugMenu();
     BOOL Initialize();
     void InitializeGlobal();
-    int InitializeShotCamera();
+    BOOL InitializeShotCamera();
     Vector GetDialogCameraPosition(BOOL bLookAhead);
     OBJECT_ID GetDialogCamera();
-    int GetHoldWorldFadeInForDialog()
+    BOOL GetHoldWorldFadeInForDialog()
     {
         return m_bHoldWorldFadeInForDialog;
     }
@@ -269,7 +269,7 @@ public:
     void SetTutorialWindowHasBeenShown(unsigned char nReason, BOOL bShown);
     BOOL ShowTutorialWindow(unsigned char nReason, OBJECT_ID oidInstigator,
                             OBJECT_ID oidTarget, unsigned long nActionParam);
-    int SetTutorialReason(unsigned char nReason);
+    BOOL SetTutorialReason(unsigned char nReason);
     void SetMainInterfaceTarget(OBJECT_ID oidTarget, int nFlags);
     void StartGlobalFade(int nFade, float fFadeStart, float fFadeLength, const Vector& vColor);
     void ShowBarkBubble(OBJECT_ID oidObject, const CExoString& sText,
@@ -285,7 +285,7 @@ public:
     BOOL IsLoopingDialogStuntAnimation(unsigned short nAnimation);
     BOOL IsFireForgetDialogStuntAnimation(unsigned short nAnimation);
     BOOL IsFireForgetDialogAnimation(unsigned short nAnimation);
-    int IsLoopingDialogAnimation(unsigned short nAnimation);
+    BOOL IsLoopingDialogAnimation(unsigned short nAnimation);
     BOOL IsOverlayDialogAnimation(unsigned short nAnimation);
     void SetDeferredFOVCallForAnimatedCutscenes(float fFieldOfView);
     BOOL GetBarkBubbleVisible(int& nTop);
@@ -331,7 +331,7 @@ public:
 #endif
     void ShowContainerGui(OBJECT_ID oidContainer, int nGuiType);
     void ShowExamineBox(unsigned long nStrRef, int nReturnInputClass);
-    int SetLevelUpMode(int bMode);
+    BOOL SetLevelUpMode(BOOL bMode);
     int InitializeStuntModelData(unsigned long nModels);
     BOOL LoadStuntModelsForDialog();
     void UnloadStuntModelsForDialog();
@@ -378,7 +378,7 @@ public:
     int StoreLastDialogAnimationData();
     int ResetDialogAnimations();
     void ResetTalkAnimations();
-    int InitializeDialogAnimationData(unsigned long nAnimations);
+    BOOL InitializeDialogAnimationData(unsigned long nAnimations);
     void HideContainerGui();
     void HideGalaxyMapGui();
     void ShowItemCreateMenu();
@@ -389,7 +389,7 @@ public:
     void SetPaused(BOOL bPaused, unsigned char nReason);
     void SetJournalDone(BOOL bDone);
 
-    int GetJournalDone()
+    BOOL GetJournalDone()
     {
         return m_bJournalDone;
     }
@@ -443,7 +443,7 @@ public:
     CExoString DialogNodeSpanningTextParse(const CExoString& sText);
     void StopGlobalFade();
     BOOL IsGlobalFading();
-    int IsGlobalFadeObscuring();
+    BOOL IsGlobalFadeObscuring();
     BOOL IsCameraDialog();
     void ShowDialogMessage();
     void ShowDialogReplies(unsigned long nStartIndex, unsigned long nReplyContext);
@@ -464,7 +464,7 @@ public:
 #endif
     void HideAreaTransition();
     Vector GetAreaTranstionPosition();
-    int SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected);
+    BOOL SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected);
     BOOL InitializePlaceableCameras(int nCameras);
     void SetPlaceableCamera(int nCamera, int nCameraID,
                             const Vector& vPosition,
@@ -477,8 +477,8 @@ public:
     void SetDialogAnimations();
 
     void HandleDialogSelection(int nReply, BOOL bSelected);
-    void HandleDialogClose(int bClose);
-    void HandleInventoryClose(int bClose);
+    void HandleDialogClose(BOOL bClose);
+    void HandleInventoryClose(BOOL bClose);
     void UpdateDialogLipSync();
     void FadeAndStopDialogAmbientTrack();
     void LoadAmbientTrackForDialog(const CResRef& cAmbientTrack);
@@ -752,7 +752,7 @@ public:
     int m_nBarkY;
     CSWGuiBarkBubble(CSWGuiManager*);
     virtual ~CSWGuiBarkBubble();
-    void SetBark(OBJECT_ID, CExoString const&, CResRef const&, int);
+    void SetBark(OBJECT_ID, CExoString const&, CResRef const&, BOOL);
     void Pause();
     void Resume();
     void StopBark(BOOL);

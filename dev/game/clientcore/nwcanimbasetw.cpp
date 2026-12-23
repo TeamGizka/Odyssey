@@ -475,9 +475,9 @@ BOOL CSWCAnimBaseTW::RestoreEnvMap()
     return CSWCAnimBase::RestoreEnvMap();
 }
 // PC 0x006F7130 GOG 0x006F6D20 Xbox 0x000C5D70
-int CSWCAnimBaseTW::SetAnimationInternal(CAurObject* pObject,
-                                         unsigned short nAnimation,
-                                         float fSpeed, int nFlags, float fBlend)
+BOOL CSWCAnimBaseTW::SetAnimationInternal(CAurObject* pObject,
+                                          unsigned short nAnimation,
+                                          float fSpeed, int nFlags, float fBlend)
 {
     if (fSpeed == 0.0f)
     {

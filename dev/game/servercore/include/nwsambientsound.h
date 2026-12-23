@@ -27,7 +27,7 @@ public:
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     void CacheSound(int nTrack, BOOL bMusic);
-    int Save(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     void PackIntoMessage(CSWSMessage* pMessage);
     void SetAmbientDayVolume(int nVolume);
     void SetAmbientNightVolume(int nVolume);

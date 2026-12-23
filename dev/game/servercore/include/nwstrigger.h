@@ -74,7 +74,7 @@ public:
         return m_lsTransitionDestination;
     }
 
-    int GetTrapFlag() { return m_bTrap; }
+    BOOL GetTrapFlag() { return m_bTrap; }
     int GetDetectDC();
     int GetDisarmDC();
     OBJECT_ID GetCreator() { return m_oidCreator; }
@@ -91,7 +91,7 @@ public:
     BOOL InTrigger(Vector const&);
     void LoadTriggerGeometry(CResGFF*, CResList&);
     void CreateNewGeometry(float, Vector const&, CSWSArea*);
-    BOOL GetCanFireMineOnObject(OBJECT_ID, int);
+    BOOL GetCanFireMineOnObject(OBJECT_ID, BOOL);
     CSWCTrigger* GetClientTrigger();
     void OnEnterMine(BOOL);
     void SetCreator(OBJECT_ID);
@@ -188,7 +188,7 @@ public:
     {
         m_bAutoRemoveKey = nAutoRemoveKey;
     }
-    int GetAutoRemoveKey()
+    BOOL GetAutoRemoveKey()
     {
         return m_bAutoRemoveKey;
     }

@@ -68,7 +68,7 @@ void AurReleaseFrameTexture();
 #define SERVEREXOAPPINTERNAL_DEBUG 0
 
 // PC 0x004E9EF0 GOG 0x004EAC50 Xbox 0x00176AF0
-inline int CStatusSummary::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
+inline BOOL CStatusSummary::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
 {
     pRes->WriteFieldBYTE(&stStruct, m_bDisplaySPending, "DISPLAYSPENDING");
     pRes->WriteFieldBYTE(&stStruct, m_bItemReceived, "ITEMRECEIVED");
@@ -106,7 +106,7 @@ inline CExoString CSWPartyTable::GetPCName()
 template <> inline int CExoArrayList<unsigned long>::Contains(unsigned long value) const;
 #endif
 // PC 0x004EC420 GOG 0x004EAF10
-inline int KOTOR_AUTOSAVE_PARAMS::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
+inline BOOL KOTOR_AUTOSAVE_PARAMS::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
 {
     CResStruct stStatusSummary;
 
@@ -1871,7 +1871,7 @@ void CServerExoAppInternal::UpDatePlayerPosition(
     }
 }
 // PC 0x004EB160 GOG 0x004EA370 Xbox 0x00256D70
-int CServerExoAppInternal::IsInjured(OBJECT_ID oidObject)
+BOOL CServerExoAppInternal::IsInjured(OBJECT_ID oidObject)
 {
     CSWSCreature* pCreature = GetCreatureByGameObjectID(oidObject);
 
@@ -2001,8 +2001,8 @@ void CServerExoAppInternal::SkipPastDialog(OBJECT_ID oidObject)
     }
 }
 // PC 0x004EB460 GOG 0x004ED550 Xbox 0x002573E0
-int CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
-                                               const CResRef& cResRef)
+BOOL CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
+                                                const CResRef& cResRef)
 {
     CGameObject* pObject = NULL;
     CSWSItem* pItem;
@@ -2020,7 +2020,7 @@ int CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
         ->AsSWSCreature()
         ->AcquireItem(&pItem, OBJECT_INVALID, OBJECT_INVALID, 1);
 }
-int CServerExoAppInternal::TestSafeLocation(  // PC 0x004EB560 GOG 0x004ED650 Xbox 0x00257490
+BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004EB560 GOG 0x004ED650 Xbox 0x00257490
     OBJECT_ID oidObject, const Vector& vPosition)
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
@@ -2141,7 +2141,7 @@ int CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
     delete p2DA;
     return nIncludeInSave != 0;
 }
-int CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  // PC 0x004EB8D0 GOG 0x004ED940 Xbox 0x00257780
+BOOL CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  // PC 0x004EB8D0 GOG 0x004ED940 Xbox 0x00257780
                                                    C2DA* p2DA)
 {
     CExoString sAutoSaveOnEnter;
@@ -2177,9 +2177,9 @@ int CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  
     return bAutoSave;
 }
 // PC 0x004EBA20 GOG 0x004EA750 Xbox 0x00253ED0
-int CServerExoAppInternal::ShrinkLineByCreatures(const Vector& vStart,
-                                                 const Vector& vEnd,
-                                                 Vector& vResult)
+BOOL CServerExoAppInternal::ShrinkLineByCreatures(const Vector& vStart,
+                                                  const Vector& vEnd,
+                                                  Vector& vResult)
 {
     EXOXBOXASSERT(GetModule());
     EXOXBOXASSERT(GetModule()->GetArea());
@@ -2195,7 +2195,7 @@ unsigned __int64 CServerExoAppInternal::GetSystemTimeAsDWORD64()  // Xbox 0x0025
 }
 
 #ifndef _XBOX
-static inline int SavePCAutosaveParams(CResGFF* pRes, CResStruct& stStruct)
+static inline BOOL SavePCAutosaveParams(CResGFF* pRes, CResStruct& stStruct)
 {
     KOTOR_AUTOSAVE_PARAMS cParams;
     return cParams.SaveToGFF(pRes, stStruct);
@@ -2260,7 +2260,7 @@ void CServerExoAppInternal::DoModuleEnterSaveCleanup(const CExoString& sModule,
     }
 }
 // PC 0x004EBD80 GOG 0x004EDA90 Xbox 0x00258A40
-int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
+BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
 {
     if (sModule.GetLength() < 1)
     {
@@ -2411,8 +2411,8 @@ void CServerExoAppInternal::InitializeNetLayer()
 #ifndef _XBOX
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
-                                             BOOL bTempWayPoints)
+BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
+                                              BOOL bTempWayPoints)
 {
     if (EnablePathValidation == 0)
     {
@@ -2483,7 +2483,7 @@ int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::DebugValidatePath_Segment(
+BOOL CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart,
     const Vector& vEnd)
 {
@@ -4970,7 +4970,7 @@ BOOL CServerExoAppInternal::SendEnteringStartNewModuleMessage()
     return TRUE;
 }
 // PC 0x004F3820 GOG 0x004F3360
-int CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
+BOOL CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
 {
     if (GetModule() != NULL && !GetModule()->GetModuleName().IsEmpty())
     {

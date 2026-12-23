@@ -146,13 +146,13 @@ public:
     void Update(float);
 #endif
 #ifndef _XBOX
-    void SetIcon(CResRef const&, CExoString const&, int, unsigned char);
+    void SetIcon(CResRef const&, CExoString const&, BOOL, unsigned char);
 #else
     void SetIcon(CResRef const& cIcon, BOOL bEnabled, BOOL bHidden, unsigned char nSlide);
 #endif
     CSWGuiMainInterfaceAction();
 #ifndef _XBOX
-    void Show(int, int);
+    void Show(BOOL, BOOL);
 #else
     void Show(BOOL bActive, BOOL bEmpty, BOOL bArrow, BOOL bHidden);
 #endif
@@ -204,8 +204,8 @@ public:
     void PositionMenu(CSWCCreature*, CSWCObject*);
     void SelectNextAction(int nMenu);
     void SelectPrevAction(int nMenu);
-    void PopulateMenus(CSWCCreature*, int, CSWCObject*);
-    void DoTargetAction(int, int);
+    void PopulateMenus(CSWCCreature*, BOOL, CSWCObject*);
+    void DoTargetAction(int, BOOL);
     ~CSWGuiTargetActionMenu();
     CSWGuiTargetActionMenu();
     void Initialize(CSWGuiMainInterface* pMainInterface);
@@ -325,7 +325,7 @@ public:
 #ifdef _XBOX
     void Show(int, unsigned char, unsigned char, unsigned char, int);
 #else
-    void Show(int, unsigned char, unsigned char, unsigned char);
+    void Show(BOOL, unsigned char, unsigned char, unsigned char);
 #endif
     void Initialize(CSWGuiMainInterface*, int);
     CSWGuiMainInterfaceChar();
@@ -607,7 +607,7 @@ public:
 #endif
     void SetActionDescription(CExoString const&);
     int SetTarget(OBJECT_ID, int);
-    void ShowActionIcon(int&, CResRef const&, CResRef const&, int, int);
+    void ShowActionIcon(int&, CResRef const&, CResRef const&, BOOL, BOOL);
     void OnDefaultActionFocus(CSWGuiControl*);
     void DisplayToolTipMessage();
     void RemoveToolTipMessage();
@@ -626,7 +626,7 @@ public:
     void GetActionIcon(CSWSCombatRound*, CSWSObjectActionNode*,
                       CSWSCombatRoundAction*, int&, CResRef&, CResRef&);
     void ShiftControl(CSWGuiControl& cControl, int nOffset);
-    void ShowActionQueue(int);
+    void ShowActionQueue(BOOL);
     void SetCombatMessage(unsigned long nMessage);
     void UpdatePortraits();
     void InitializeMap();
@@ -687,8 +687,8 @@ public:
     void UpdateActionQueue();
     void UpdateIndicator(float);
     void DrawMap(float);
-    void DoTargetAction(int, int);
-    void DoPersonalAction(int, int);
+    void DoTargetAction(int, BOOL);
+    void DoPersonalAction(int, BOOL);
     void OnActionUpArrowPressed(CSWGuiControl*);
     void OnActionDownArrowPressed(CSWGuiControl*); void OnClearOneButtonPressed(CSWGuiControl*); void OnClearAllButtonPressed(CSWGuiControl*);
 #ifndef _XBOX

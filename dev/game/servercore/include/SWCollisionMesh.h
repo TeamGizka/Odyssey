@@ -99,7 +99,7 @@ public:
     }
 
     virtual int LoadMeshBinary(CResBWM* pMesh);
-    virtual int LoadMeshText(unsigned char* pData, unsigned long nDataSize);
+    virtual BOOL LoadMeshText(unsigned char* pData, unsigned long nDataSize);
 
     int LoadMesh(int nType);
     BOOL LoadMeshString(unsigned char** ppData, unsigned long* pnDataSize,
@@ -119,8 +119,8 @@ public:
     Vector NormalWorldToLocal(const Vector& vPosition);
     void ComputeMeshNormals();
     BOOL GetMeshBoundingBox(Vector& vMin, Vector& vMax);
-    int GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird,
-                       Vector& vFourth);
+    BOOL GetMeshOutline(Vector& vFirst, Vector& vSecond, Vector& vThird,
+                        Vector& vFourth);
     void GetTriangleVertices(int nTriangle, int* pnFirst, int* pnSecond,
                              int* pnThird);
     void GetVertex(int nVertex, float* pfX, float* pfY, float* pfZ);

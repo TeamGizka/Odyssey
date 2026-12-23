@@ -136,7 +136,7 @@ public:
                                    BOOL bLowest);
     int FindPotentialDoubleTotal(CPazaakPlayer& cPlayer, int nCard);
     int FindPotentialFlipTotal(CPazaakPlayer& cPlayer, int nCard);
-    int FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard, int& bFlipped,
+    int FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard, BOOL& bFlipped,
                                  BOOL bLowest);
     EAIState PlayAITurn(CPazaakPlayer& cSelf, CPazaakPlayer& cOpponent,
                         EAIState eState);

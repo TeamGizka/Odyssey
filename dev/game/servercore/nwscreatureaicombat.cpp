@@ -714,8 +714,8 @@ BOOL CSWSCreature::ResolveDefensiveEffects(CSWSObject* pTarget, BOOL bRangedAtta
 }
 
 // PC 0x00608220 GOG 0x00608200 Xbox 0x00209730
-int CSWSCreature::ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
-                                           int nWeaponHand)
+BOOL CSWSCreature::ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
+                                            int nWeaponHand)
 {
     int nShield = 0;
     BOOL bCanReflect;
@@ -1566,9 +1566,9 @@ enum
 };
 // PC 0x006099E0 GOG 0x006099C0 Xbox 0x0020AC60
 void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
-                                            int bUseAttackResult)
+                                            int nAttack)
 {
-    if (pTarget != NULL && bUseAttackResult == FALSE)
+    if (pTarget != NULL && nAttack == FALSE)
     {
         int nCurrentAttack = m_pcCombatRound->m_nCurrentAttack;
         CSWSCombatAttackData* pAttack = m_pcCombatRound->GetAttack(nCurrentAttack);
@@ -1780,7 +1780,7 @@ enum
 // PC 0x0060A060 GOG 0x0060A040 Xbox 0x0020B290
 void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                                            CSWSObject* pTarget, int nImpactTime,
-                                           int& bStateApplied)
+                                           BOOL& bStateApplied)
 {
     int nIndex;
     bStateApplied = 0;
@@ -3613,7 +3613,7 @@ Vector CSWSCreature::ResolveProjectileMissLocation(CSWSObject* pTarget)
     return vHit;
 }
 // PC 0x00603960 GOG 0x00603940 Xbox 0x00205220
-int CSWSCreature::ResolveProjectileMissImpact(const Vector& vImpact, int nDelay)
+BOOL CSWSCreature::ResolveProjectileMissImpact(const Vector& vImpact, int nDelay)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -4198,7 +4198,7 @@ int CSWSCreature::CalculateMaxElementalDamage(CSWSObject* pObject, BOOL)
 // PC 0x00606620 GOG 0x00606600 Xbox 0x00207CD0
 BOOL CSWSCreature::IsProjectileParryable(CSWSObject* pTarget, BOOL bRangedAttack,
                                        BOOL bCheckShield, int& nShield,
-                                       int& bCanReflect, int nWeaponHand)
+                                       BOOL& bCanReflect, int nWeaponHand)
 {
     int bResult = FALSE;
     bCanReflect = 1;
@@ -4281,7 +4281,7 @@ BOOL CSWSCreature::IsProjectileParryable(CSWSObject* pTarget, BOOL bRangedAttack
     return bResult;
 }
 // PC 0x00606970 GOG 0x00606950 Xbox 0x00208020
-int CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
+BOOL CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
                                        unsigned short& nFeat)
 {
     int bResult = FALSE;

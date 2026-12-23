@@ -42,7 +42,7 @@ public:
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
 
-    int RemoveItem(CSWSItem* pItem);
+    BOOL RemoveItem(CSWSItem* pItem);
     BOOL GetItemInInventory(OBJECT_ID oidItem);
     BOOL SaveStore(CResGFF* pRes, CResStruct* pStruct);
     int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bRunScripts);

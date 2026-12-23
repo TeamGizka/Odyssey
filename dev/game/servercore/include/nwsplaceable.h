@@ -137,9 +137,9 @@ public:
     void SetLightIsOn(BOOL bLightIsOn);
     BOOL GetLightIsOn();
     int GetBodyBagAppearance();
-    int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
-                       const float& fDistance, const float& fWidth,
-                       const float& fHeight, CWalkHitInfo* pWalkHitInfo);
+    BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
+                        const float& fDistance, const float& fWidth,
+                        const float& fHeight, CWalkHitInfo* pWalkHitInfo);
     void SetOrientation(const Quaternion& qOrientation);
     void OnEndDialog(CSWSObject* pObject);
     unsigned long GetItemCount(BOOL bDropableOnly);

@@ -68,7 +68,7 @@ int CSWSStore::CalculateItemSellPrice(CSWSItem* pItem,
     return nCost;
 }
 // PC 0x00570BD0 GOG 0x00570D00 Xbox 0x0025DC10
-int CSWSStore::RemoveItem(CSWSItem* pItem)
+BOOL CSWSStore::RemoveItem(CSWSItem* pItem)
 {
     return m_pItemRepository->RemoveItem(pItem);
 }

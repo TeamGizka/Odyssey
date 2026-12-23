@@ -252,7 +252,7 @@ public:
 #ifdef _XBOX
     int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
 #else
-    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
+    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
 #endif
     int GetPlayerCreatureId();
     void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
@@ -260,12 +260,12 @@ public:
     void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
                                 const Vector& vTo);
     BOOL IsActionsPending(OBJECT_ID oidObject);
-    int CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
-    int TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
     void ClearLastModuleFound();
     void ClearAreaCache();
-    int ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
-                              Vector& vResult);
+    BOOL ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
+                               Vector& vResult);
     unsigned __int64 GetSystemTimeAsDWORD64();
     void SetMoveToWorldTime(unsigned long nCalendarDay, unsigned char nHour,
                            unsigned char nMinute, unsigned char nSecond,
@@ -275,11 +275,11 @@ public:
                             unsigned char& nMinute, unsigned char& nSecond,
                             unsigned short& nMillisecond, unsigned short& nYear,
                             unsigned short& nMonth);
-    int GetModulePreviouslyVisited(const CExoString& sModule);
+    BOOL GetModulePreviouslyVisited(const CExoString& sModule);
     void DoModuleEnterSaveCleanup(const CExoString& sModule, C2DA* p2DA);
     BOOL HasEnoughDiskSpaceForSaveGame();
     int IncludeModuleInSave(const CExoString& sModule);
-    int ExecuteLoadModule(const CExoString& sModule);
+    BOOL ExecuteLoadModule(const CExoString& sModule);
     BOOL StartNewModule(const CExoString& sModule);
 #ifdef _XBOX
     void DoPCAutosave(const CExoString& sModule, class KOTOR_LAUNCH_DATA& cLaunchData, C2DA* p2DA);
@@ -287,9 +287,9 @@ public:
 #else
     void DoPCAutosave(const CExoString& sModule, C2DA* p2DA);
 #endif
-    int IsInjured(OBJECT_ID oidObject);
+    BOOL IsInjured(OBJECT_ID oidObject);
     BOOL UpdateAutoSaveTimer();
-    int AutoSaveOnEnteringModule(const CExoString& sModule, C2DA* p2DA);
+    BOOL AutoSaveOnEnteringModule(const CExoString& sModule, C2DA* p2DA);
     BOOL UpdateLogHeartbeatTimer(unsigned __int64 nTime);
     int StartShutdownTimer(unsigned __int64 nTime, unsigned __int64 nDelay);
     BOOL UpdateShutdownTimer(unsigned __int64 nTime);
@@ -424,7 +424,7 @@ public:
     int m_nInfluenceLost;
     int m_nMaxForcePointsGain;
     int m_nMaxForcePointsLost;
-    int SaveToGFF(CResGFF* pRes, CResStruct& stStruct);
+    BOOL SaveToGFF(CResGFF* pRes, CResStruct& stStruct);
     int LoadFromGFF(CResGFF* pGFF, CResStruct& cStruct);
 };
 

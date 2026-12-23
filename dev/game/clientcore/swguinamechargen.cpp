@@ -208,9 +208,9 @@ void CSWGuiNameChargen::OnPanelAdded()
 }
 #endif
 // PC 0x0076C580 GOG 0x0076C3A0 Xbox 0x00146B70
-void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiNameChargen::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed)
+    if (nState != 0)
     {
         switch (nEvent)
         {
@@ -237,7 +237,7 @@ void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
 #endif
         }
     }
-    return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 
 // PC 0x0076BF00 GOG 0x0076BCD0 Xbox 0x00146840

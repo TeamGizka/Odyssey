@@ -171,7 +171,7 @@ public:
     void SetTag(const CExoString& sTag);
     CExoString GetAlignmentString();
     int EffectId2Effect2DAId(int nEffectId, int nEffectInteger);
-    int GetEffectLinkImmunity(CGameEffect* pEffect);
+    BOOL GetEffectLinkImmunity(CGameEffect* pEffect);
     unsigned long CalculateExpNeededForNextLevel();
     void AddClass(unsigned char nClass, unsigned char nLevel);
     BOOL GetUseMonkAttackTables(BOOL bForceUnarmed);
@@ -262,7 +262,7 @@ public:
     unsigned char GetSpellGainWithBonus(unsigned char nMultiClass,
                                        unsigned char nSpellLevel);
     BOOL HasFeat(unsigned short nFeat);
-    int HasClassSkillFeat(unsigned short nSkill);
+    BOOL HasClassSkillFeat(unsigned short nSkill);
     unsigned char GetCasterLevel(unsigned char nMultiClass);
     BOOL FeatAcquired(unsigned short nFeat, CExoArrayList<unsigned short>* pList);
     BOOL FeatRequirementsMet(unsigned short nFeat, CExoArrayList<unsigned short>* pList,
@@ -434,7 +434,7 @@ public:
     unsigned char GetPhenotype();
     unsigned char GetAppearanceHead();
     unsigned char GetDuplicatingHead();
-    int GetUseBackupHead();
+    BOOL GetUseBackupHead();
     unsigned char GetTail();
     unsigned char GetWings();
     unsigned char GetSkinColor();
@@ -465,38 +465,38 @@ public:
                                  int& nItemProperty, unsigned char& nCasterLevel,
                                  int nExclusion, int nExcludedTalentType,
                                  int nExcludedTalent);
-    int GetCreatureTalentRandomSpecialAbility(int nFilter, int nSelection,
+    BOOL GetCreatureTalentRandomSpecialAbility(int nFilter, int nSelection,
+                                               int& nTalentType, int& nTalent,
+                                               unsigned char& nClass,
+                                               unsigned char& nCasterLevel,
+                                               int nExclusion, int nExcludedPower);
+    BOOL GetCreatureTalentRandomPowerFromItem(int nFilter, int nSelection,
                                               int& nTalentType, int& nTalent,
                                               unsigned char& nClass,
-                                              unsigned char& nCasterLevel,
+                                              OBJECT_ID& oidItem,
+                                              int& nItemProperty,
                                               int nExclusion, int nExcludedPower);
-    int GetCreatureTalentRandomPowerFromItem(int nFilter, int nSelection,
-                                             int& nTalentType, int& nTalent,
-                                             unsigned char& nClass,
-                                             OBJECT_ID& oidItem,
-                                             int& nItemProperty,
-                                             int nExclusion, int nExcludedPower);
     BOOL GetCreatureTalentRandomFeat(int nFilter, int nSelection,
                                      int& nTalentType, int& nTalent,
                                      unsigned char& nClass, int nExclusion,
                                      int nExcludedFeat);
     BOOL GetSpellMinAbilityMet(unsigned char nMultiClass, unsigned char nSpellLevel);
-    int GetCreatureTalentRandomPower(int nFilter, int nSelection,
+    BOOL GetCreatureTalentRandomPower(int nFilter, int nSelection,
                                     int& nTalentType, int& nTalent,
                                     unsigned char& nClass, int nExclusion,
                                     int nExcludedPower);
-    int GetCreatureTalentRandomKnownPower(int nFilter, int nSelection,
+    BOOL GetCreatureTalentRandomKnownPower(int nFilter, int nSelection,
                                          int& nTalentType, int& nTalent,
                                          unsigned char& nClass, int nClassIndex,
                                          int nExclusion, int nExcludedPower);
-    int CheckForCategoryMatch(int nPowerSuitability, int nFilter);
+    BOOL CheckForCategoryMatch(int nPowerSuitability, int nFilter);
     BOOL CheckPowerSuitability(int nTalent, CSWSpell* pSpell,
                                int nPowerSuitability, int nSelection,
                                int nMultiClass, int nSpellIndex, int nClassIndex,
                                int nInvalidTalent);
     BOOL CanChooseSpell(unsigned long nSpell, unsigned char nMultiClass,
                         CExoArrayList<unsigned long>* pSpellList, BOOL bNextLevel);
-    int CheckInclusionMatch(int nType, int nRow, int nExclusion);
+    BOOL CheckInclusionMatch(int nType, int nRow, int nExclusion);
 
     CExoArrayList<unsigned short> m_lstFeats;
     CExoArrayList<CFeatUseListEntry*> m_lstFeatUses;

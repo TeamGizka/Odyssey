@@ -415,7 +415,7 @@ public:
     CExoString GetSaveCreatureFilename(const CExoString& sFirstName,
                                       const CExoString& sLastName);
     BOOL CanSee(CSWCObject* pObject);
-    int IsInjured();
+    BOOL IsInjured();
     int GetFreeLookVideoEffect();
     float GetCameraOffset();
     void SetAlignmentGoodEvil(short nAlignment);
@@ -440,7 +440,7 @@ public:
     void FollowAnimationUpdate();
 
     void DriveAnimationUpdate();
-    int IsLeaderUsableItem(CSWSItem* pItem, int nSlot, unsigned char nMask);
+    BOOL IsLeaderUsableItem(CSWSItem* pItem, int nSlot, unsigned char nMask);
     void SwitchMode(int nMode);
     float GetDriveAcceleration();
     int IsDriveAnimationBlocked();
@@ -527,7 +527,7 @@ public:
     int ResolveAttackIndex(unsigned short nAnimation, int nMode,
                            int nPreviousIndex);
     BOOL IsCreature();
-    int InCreatureCombat(CSWCObject* pTarget);
+    BOOL InCreatureCombat(CSWCObject* pTarget);
     int UpdateMeleeAttackData(unsigned short nAnimation, int nAttackType, BOOL bInCombat,
                               int nWieldClass);
     int UpdateRangedAttackData(int nAttackType, int nWieldClass);
@@ -601,7 +601,7 @@ public:
         CREATURE_TYPE_UNLIMITED_WIELD = 1,
         CREATURE_TYPE_LIMITED_WIELD = 2
     };
-    void SetCreatureType(unsigned char bFlag);
+    void SetCreatureType(unsigned char nType);
 
     void UpdateWeaponClass();
 
@@ -637,7 +637,7 @@ public:
     void UpdateVisibleWeapons(unsigned long nSlot, CSWCItem* pItem, BOOL bInstant,
                               BOOL bSuppressDraw);
     int RequestAppearance(CCAppearanceInfo* pCAppearanceInfo,
-                          unsigned char bFlag);
+                          unsigned char nParts);
     virtual void SetPortraitId(unsigned short nPortraitId);
     CSWCAnimBase* SetSpecialWalkAnimation(unsigned char nSpecialWalkAnimation);
     CSWCAnimBase* SetRunLooksAwful(BOOL bRunLooksAwful);
@@ -657,7 +657,7 @@ public:
     BOOL ClearQuededAnimationCallback();
     int BarkString(OBJECT_ID oidObject, CExoString const& sString,
                    CResRef const& cResRef, BOOL bForceVisible);
-    int StopLipSync();
+    BOOL StopLipSync();
     int BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
                    const CResRef& cSound, BOOL bForceVisible);
 

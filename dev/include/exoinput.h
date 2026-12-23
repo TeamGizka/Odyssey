@@ -54,8 +54,8 @@ public:
     CExoArrayList<CExoInputEvent> GetEvents(int& nEvents, int nEventClass);
     void SetCaptureKeyboardKeys(BOOL bCapture);
 
-    int CreateNewEvent(unsigned long nEvent, int nType, int nClass,
-                       unsigned long nControl, unsigned long nControl2);
+    BOOL CreateNewEvent(unsigned long nEvent, int nType, int nClass,
+                        unsigned long nControl, unsigned long nControl2);
 
     enum EventType
     {
@@ -73,9 +73,9 @@ public:
 
     enum { INPUT_CONTROL_INDEX_MASK = 0xFF };
     void AddEvent(unsigned long nEvent, unsigned long nInputClass);
-    int ScaleEvent(unsigned long nEvent, float fScale, float fExponent);
-    int SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
-                           unsigned long nRate);
+    BOOL ScaleEvent(unsigned long nEvent, float fScale, float fExponent);
+    BOOL SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
+                            unsigned long nRate);
     void ClearEventRepeat(unsigned long nEvent);
     void CoolDownEvent(unsigned long nEvent, unsigned long nCoolDown);
     BOOL GetKeyboardMode();
@@ -90,9 +90,9 @@ public:
     void ClearAllInputEventDescriptions();
     void GetMouseDelta(float* pfX, float* pfY);
     void UpdateMouseDelta(float fElapsed);
-    int IsModalKeyDown_Shift();
-    int IsModalKeyDown_Ctrl();
-    int IsModalKeyDown_Alt();
+    BOOL IsModalKeyDown_Shift();
+    BOOL IsModalKeyDown_Ctrl();
+    BOOL IsModalKeyDown_Alt();
     int GetLastCapturedKeyboardKey();
 #ifdef _XBOX
 

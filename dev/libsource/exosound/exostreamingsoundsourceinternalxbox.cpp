@@ -515,7 +515,7 @@ void CExoStreamingSoundSourceInternal::SetLooping(BOOL bLooping)  // Xbox 0x0016
     GetSoundInternal()->m_pStreamManager->QueueCommand(cCommand);
 }
 
-void CExoStreamingSoundSourceInternal::Set3D(int b3D)  // Xbox 0x00168E70
+void CExoStreamingSoundSourceInternal::Set3D(BOOL b3D)  // Xbox 0x00168E70
 {
     int bStopped = m_pStream->m_bStopped;
     BOOL bPlaying = m_pStream->m_bPlaying;

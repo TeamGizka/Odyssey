@@ -749,7 +749,7 @@ void CExoSoundSourceInternal::SetPosition(const Vector& vPosition)  // PC 0x0062
 }
 #endif
 // PC 0x00627260 GOG 0x00627200 Xbox 0x001681A0
-void CExoSoundSourceInternal::Set3D(int b3D)
+void CExoSoundSourceInternal::Set3D(BOOL b3D)
 {
     if (EXOSOUNDSOURCEINTERNAL_DEBUG)
     {

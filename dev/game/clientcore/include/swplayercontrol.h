@@ -78,7 +78,7 @@ public:
     {
     }
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
-    virtual int GetPlayerWalking()
+    virtual BOOL GetPlayerWalking()
     {
         return 0;
     }
@@ -163,7 +163,7 @@ public:
     {
         m_bPlayerWalking = bWalking;
     }
-    virtual int GetPlayerWalking()  // PC 0x00406600 GOG 0x004065D0 Xbox 0x0015DF20
+    virtual BOOL GetPlayerWalking()  // PC 0x00406600 GOG 0x004065D0 Xbox 0x0015DF20
     {
         return m_bPlayerWalking;
     }

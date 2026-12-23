@@ -283,8 +283,8 @@ CExoMoviePlayerInternal::~CExoMoviePlayerInternal()
     }
 }
 // Xbox 0x0033AE50
-int CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,
-                                             int nMode)
+BOOL CExoMoviePlayerInternal::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,
+                                              int nMode)
 {
     m_lstMovies = lstMovies;
     m_nPlaybackMode = nMode;

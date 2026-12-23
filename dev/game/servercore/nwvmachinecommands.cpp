@@ -99,7 +99,7 @@ void CSWVirtualMachineCommands::ReportError(CExoString&, int)
 
 inline unsigned char CSWSpell::GetInnateLevel() { return m_nInnateLevel; }
 inline unsigned char CSWSpell::GetUserType() { return m_nUserType; }
-inline int CSWSCreature::GetCasterLevelOverrideEnabled() { return m_bCasterLevelOverride; }
+inline BOOL CSWSCreature::GetCasterLevelOverrideEnabled() { return m_bCasterLevelOverride; }
 
 // PC 0x005AD8C0 GOG 0x005AD930 Xbox 0x0022E6F0
 inline void CServerAIMaster::AppendToScriptsRun(const CExoString& sScript)

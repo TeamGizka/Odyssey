@@ -68,7 +68,7 @@ public:
     float SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView,
                             OBJECT_ID oidTarget);
     BOOL IsCameraAnimated();
-    int CanUpdate();
+    BOOL CanUpdate();
     void SetDialogCamera(int nDialogType);
     BOOL SetFreeLookCamera(OBJECT_ID oidTarget);
     int SetCombatCamera();

@@ -498,8 +498,8 @@ void CSWCAreaOfEffectObject::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x00746FA0 GOG 0x00746E40 Xbox 0x00124DC0
-int CSWCAreaOfEffectObject::SetAnimation(unsigned short nAnimation,
-                                         unsigned char nInstance)
+BOOL CSWCAreaOfEffectObject::SetAnimation(unsigned short nAnimation,
+                                          unsigned char nInstance)
 {
     if (m_pAnimBase == NULL)
     {
@@ -615,7 +615,7 @@ void CSWCAreaOfEffectObject::SetMoveTimer(unsigned long nTime,
     }
 }
 // PC 0x00747340 GOG 0x007471E0 Xbox 0x00125120
-int CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
+BOOL CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
                                      const CResRef& cEnvMap)
 {
     CExoString sEnvMap;

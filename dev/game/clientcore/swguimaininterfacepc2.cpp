@@ -633,7 +633,7 @@ void CSWGuiMainInterfaceChar::Show(BOOL bShow, unsigned char nState,
     }
 #else
 // PC 0x006DD720 GOG 0x006DE940
-void CSWGuiMainInterfaceChar::Show(int bShow, unsigned char nState,
+void CSWGuiMainInterfaceChar::Show(BOOL bShow, unsigned char nState,
                                    unsigned char nBuffCount,
                                    unsigned char nDebuffCount)
 {
@@ -694,7 +694,7 @@ void CSWGuiMainInterfaceChar::Adjust(float fElapsed)
 #endif
 }
 // PC 0x006DD9B0 GOG 0x006DD1D0 Xbox 0x000D77C0
-void CSWGuiMainInterfaceChar::DrawStack(float fElapsed, int bLarge, int bBuff)
+void CSWGuiMainInterfaceChar::DrawStack(float fElapsed, BOOL bLarge, BOOL bBuff)
 {
     CSWGuiExtent cViewport = m_aLabels[LABEL_CHAR].m_cExtent;
     AurGUIStartLayer();
@@ -1085,7 +1085,7 @@ void CSWGuiMainInterface::GetActionIcon(
 // PC 0x006DE410 GOG 0x006DD4B0 Xbox 0x000D84E0
 void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
                                          const CResRef& cDefaultIcon,
-                                         int bEnabled, int bForce)
+                                         BOOL bEnabled, BOOL bForce)
 {
     if (bForce != FALSE || cIcon != "")
     {
@@ -1749,7 +1749,7 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
 }
 
 // Dead code: not in the PC executable
-int CSWGuiFloatyText::IncrementPosition()
+BOOL CSWGuiFloatyText::IncrementPosition()
 {
     if (++m_bActive <= SWGUI_FLOATY_TEXT_MAX_LINES)
     {
@@ -1787,7 +1787,7 @@ CSWGuiMainInterfaceAction::CSWGuiMainInterfaceAction()  // PC 0x006DF630 GOG 0x0
 
 #ifdef _XBOX
 // Xbox 0x000D9270
-void CSWGuiMainInterfaceAction::Show(int bActive, int bEmpty, int bArrow, int bHidden)
+void CSWGuiMainInterfaceAction::Show(BOOL bActive, BOOL bEmpty, BOOL bArrow, BOOL bHidden)
 {
     if (m_fSlideTimer > 0.0f)
     {
@@ -1815,7 +1815,7 @@ void CSWGuiMainInterfaceAction::Show(int bActive, int bEmpty, int bArrow, int bH
     }
 }
 #else
-void CSWGuiMainInterfaceAction::Show(int bEmpty, int bEnabled)  // PC 0x006DF6B0 GOG 0x006E17D0
+void CSWGuiMainInterfaceAction::Show(BOOL bEmpty, BOOL bEnabled)  // PC 0x006DF6B0 GOG 0x006E17D0
 {
     float fBorderAlpha;
     float fHiliteAlpha;
@@ -2258,7 +2258,7 @@ void CSWGuiTargetActionMenu::SelectPrevAction(int nMenu)  // PC 0x006E0640 GOG 0
 #endif
 
 #ifndef _XBOX
-void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, int bFromHotKey)  // PC 0x006E0710 GOG 0x006E1B60
+void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, BOOL bFromHotKey)  // PC 0x006E0710 GOG 0x006E1B60
 {
     if (m_pMainInterface != NULL)
     {
@@ -2401,7 +2401,7 @@ void CSWGuiCharButton::Draw(float fElapsed)  // PC 0x006E0A00 GOG 0x006DE8E0
 }
 #endif
 
-void CSWGuiMainInterfaceChar::DrawEffects(float fElapsed, int bLarge)  // Xbox 0x000D95A0
+void CSWGuiMainInterfaceChar::DrawEffects(float fElapsed, BOOL bLarge)  // Xbox 0x000D95A0
 {
     if (m_aLabels[LABEL_CHAR].m_bVisible)
     {
@@ -2702,7 +2702,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
         m_aActionIcons[nIcon++].SetVisible(0);
 }
 // PC 0x006E1220 GOG 0x006DF6B0 Xbox 0x000DA360
-void CSWGuiMainInterface::ShowActionQueue(int bShow)
+void CSWGuiMainInterface::ShowActionQueue(BOOL bShow)
 {
     if (bShow == m_cActionDescriptionState.m_bEnabled)
     {
@@ -3284,7 +3284,7 @@ void CSWGuiMainInterface::RemoveFloatyText(CSWGuiFloatyText* pFloatyText)
 }
 
 #ifndef _XBOX
-void CSWGuiMainInterface::DoTargetAction(int nAction, int bFromHotKey)  // PC 0x006E2670 GOG 0x006E3370
+void CSWGuiMainInterface::DoTargetAction(int nAction, BOOL bFromHotKey)  // PC 0x006E2670 GOG 0x006E3370
 {
     if (nAction >= 0 && nAction < 3)
     {
@@ -3298,7 +3298,7 @@ void CSWGuiMainInterface::DoTargetAction(int nAction, int bFromHotKey)  // PC 0x
 #endif
 
 #ifndef _XBOX
-void CSWGuiMainInterface::DoPersonalAction(int nMenu, int bFromHotKey)  // PC 0x006E26B0 GOG 0x006E33B0
+void CSWGuiMainInterface::DoPersonalAction(int nMenu, BOOL bFromHotKey)  // PC 0x006E26B0 GOG 0x006E33B0
 {
     if (nMenu >= 0 && nMenu < 7)
     {
@@ -3712,7 +3712,7 @@ void CSWGuiMainInterface::OnCancelPartyItemSelect(CSWGuiControl* pControl)
 }
 
 void CSWGuiTargetActionMenu::PopulateMenus(CSWCCreature* pCreature,  // PC 0x006E2FA0 GOG 0x006E1960
-                                         int bDisabled, CSWCObject* pTarget)
+                                         BOOL bDisabled, CSWCObject* pTarget)
 {
     m_nTargetType = pCreature->GetTargetInterfaceTargetType(pTarget);
     for (int nMenu = 0; nMenu < 3; nMenu++)
@@ -3842,7 +3842,7 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
 
 #ifdef _XBOX
 // Xbox 0x000D98C0
-void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
+void CSWGuiMainInterface::PopulateMenus(BOOL bForce)  // Xbox 0x000D98C0
 {
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
@@ -4044,7 +4044,7 @@ void CSWGuiMainInterface::PopulateMenus(int bForce)  // Xbox 0x000D98C0
     }
 }
 #else
-void CSWGuiMainInterface::PopulateMenus(int bForce)  // PC 0x006E3530 GOG 0x006E21A0
+void CSWGuiMainInterface::PopulateMenus(BOOL bForce)  // PC 0x006E3530 GOG 0x006E21A0
 {
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
@@ -4710,7 +4710,7 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
 }
 #else
 void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface,  // PC 0x006E3B70 GOG 0x006E46D0
-                                          int nAction, int bTarget)
+                                          int nAction, BOOL bTarget)
 {
 
     CExoString sControl;
@@ -5555,7 +5555,7 @@ void CSWGuiMainInterface::DrawActionDescription(float fElapsed)  // Xbox 0x000D8
 }
 
 // Xbox 0x000DB960
-void CSWGuiMainInterface::OnCombatXButton(int nEvent, int bKeepSelection)
+void CSWGuiMainInterface::OnCombatXButton(int nEvent, BOOL bKeepSelection)
 {
     if (m_aSelectedMenu[m_nTargetType] != 0xff)
     {

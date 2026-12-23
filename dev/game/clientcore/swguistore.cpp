@@ -342,7 +342,7 @@ int CSWGuiStore::GetItemSellValue(CSWSItem* pItem)
     return nMarkup * pItem->GetCost() / 100u;
 }
 // PC 0x00720FD0 GOG 0x00720CE0 Xbox 0x00104250
-int CSWGuiStore::CheckFilter(CSWSItem* pItem)
+BOOL CSWGuiStore::CheckFilter(CSWSItem* pItem)
 {
     if (pItem == NULL)
     {

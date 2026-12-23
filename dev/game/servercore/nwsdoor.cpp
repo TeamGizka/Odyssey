@@ -42,8 +42,8 @@
 
 extern int nRenderDoorBBox;
 // PC 0x0057F290 GOG 0x0057F310 Xbox 0x00224D30
-int CSWSDoor::GetMeshOutline(Vector vPosition, Vector vOrientation, Vector& vFirst,
-                             Vector& vSecond, Vector& vThird, Vector& vFourth)
+BOOL CSWSDoor::GetMeshOutline(Vector vPosition, Vector vOrientation, Vector& vFirst,
+                              Vector& vSecond, Vector& vThird, Vector& vFourth)
 {
     m_apCollisionMesh[CSWDoorSurfaceMesh::DOOR_STATE_CLOSED]->m_vWorldPosition =
         vPosition;
@@ -343,7 +343,7 @@ CSWSObject* CSWSDoor::GetLinkedObject()
 }
 
 #ifndef _XBOX
-int CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
+BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
 {
     CGameObject* pGameObject;
     CSWSObject* pOpener;
@@ -1716,7 +1716,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     }
 }
 // PC 0x00583850 GOG 0x005838D0 Xbox 0x00228E70
-int CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
+BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
                               BOOL bLoadTemplate)
 {
     int bSuccess;

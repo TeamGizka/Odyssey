@@ -207,9 +207,9 @@ void CSWGuiQuickPanel::ConfirmCancel(CSWGuiControl* pControl)
     }
 }
 // PC 0x007611E0 GOG 0x00761280 Xbox 0x0013BDE0
-void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed)
+    if (nState != 0)
     {
         switch (nEvent)
         {
@@ -235,7 +235,7 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
             break;
         }
     }
-    return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 
 // PC 0x00761150 GOG 0x007604C0

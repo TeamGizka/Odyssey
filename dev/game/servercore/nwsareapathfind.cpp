@@ -1175,7 +1175,7 @@ Vector CSWSArea::ComputeAwayVector(const Vector& vPosition, const Vector& vAway,
 }
 
 // PC 0x004FEFF0 GOG 0x004F70D0 Xbox 0x001AD840
-int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
+BOOL CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
                                float fX3, float fY3, float fRadius, float fWidth,
                                float* pfX1, float* pfY1, float* pfX2, float* pfY2)
 {
@@ -1742,7 +1742,7 @@ BOOL CSWSArea::InSubAreas(const Vector& vPosition,
     return bInSubArea;
 }
 // PC 0x005006B0 GOG 0x004F8790 Xbox 0x001AF0F0
-int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
+BOOL CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
                                   Vector& vResult)
 {
     CExoArrayList<CSWSCreature*> lstCreatures;
@@ -2022,7 +2022,7 @@ int CSWSArea::SmoothCornerOptimize(int nPoints, float* pfPoints,
 // PC 0x005011E0 GOG 0x004F92C0 Xbox 0x001AFC20
 void CSWSArea::SmoothSelectNodes(int nPoints, float* pfPoints,
                                  int* pnResultCount, float** ppfResult,
-                                 int bSubdivide, int bSelect)
+                                 BOOL bSubdivide, BOOL bSelect)
 {
     float fRadius = m_pSearchInfo->m_fPersonalSpace;
     float fHeight = m_pSearchInfo->m_fHeight;
@@ -2279,7 +2279,7 @@ BOOL CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
     return FALSE;
 }
 // PC 0x00501990 GOG 0x004F9A70 Xbox 0x001B04F0
-int CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
+BOOL CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
                           int nX, int nY, int nZ)
 {
     int* pPath = m_pSearchInfo->m_pGridDFSPath;
@@ -2336,7 +2336,7 @@ int CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
     }
 }
 // PC 0x00501B90 GOG 0x004F9C70 Xbox 0x001B06F0
-int CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
+BOOL CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
                                unsigned long nPoint, unsigned long nGoal)
 {
     if (RenderDFS && bInitnRenderDEFLines &&

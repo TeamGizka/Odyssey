@@ -179,8 +179,8 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
 {
 }
 // PC 0x00738FD0 GOG 0x00738D30
-int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
-                                       int nSlot)
+BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
+                                        int nSlot)
 {
     int bResult = FALSE;
     if (pItem == NULL)

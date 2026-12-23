@@ -29,7 +29,7 @@ int CExoMoviePlayer::CancelMovie(int nResult, BOOL bForce)
 }
 #endif
 // PC 0x0077F970 GOG 0x0077F790 Xbox 0x0033A690
-int CExoMoviePlayer::IsMoviePlaying()
+BOOL CExoMoviePlayer::IsMoviePlaying()
 {
     return m_pcExoMoviePlayerInternal->IsMoviePlaying();
 }
@@ -56,9 +56,9 @@ void CExoMoviePlayer::SetFadeMsg(unsigned long nStrRef)  // Xbox 0x0033A6D0
     m_pcExoMoviePlayerInternal->SetFadeMsg(nStrRef);
 }
 #else
-int CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,  // PC 0x0077F980 GOG 0x0077F7A0
-                                     int nMode,
-                                     const CExoArrayList<int>* lstSkippable)
+BOOL CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,  // PC 0x0077F980 GOG 0x0077F7A0
+                                      int nMode,
+                                      const CExoArrayList<int>* lstSkippable)
 {
     return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode, lstSkippable);
 }
@@ -82,7 +82,7 @@ int CExoMoviePlayer::GetNumberOfMoviesToPlay()
     return 0;
 }
 // PC 0x0077F9C0 GOG 0x0077F7E0
-int CExoMoviePlayer::RestartMoviesAsync()
+BOOL CExoMoviePlayer::RestartMoviesAsync()
 {
     return m_pcExoMoviePlayerInternal->RestartMoviesAsync();
 }

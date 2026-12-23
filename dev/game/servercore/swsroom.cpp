@@ -24,8 +24,8 @@ int CSWSRoom::LoadWalkMesh(int nType)
     return m_pWalkMesh->LoadMesh(nType);
 }
 // PC 0x0055B0E0 GOG 0x0055B300 Xbox 0x001F9160
-int CSWSRoom::CheckAABBWalkable(const Vector& vMin, const Vector& vMax,
-                                CSWRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CSWSRoom::CheckAABBWalkable(const Vector& vMin, const Vector& vMax,
+                                 CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
     int bResult = FALSE;
     CSWRoomSurfaceMesh* pMesh = m_pWalkMesh;
@@ -38,8 +38,8 @@ int CSWSRoom::CheckAABBWalkable(const Vector& vMin, const Vector& vMax,
     return bResult;
 }
 // PC 0x0055B1A0 GOG 0x0055B3C0 Xbox 0x001F9240
-int CSWSRoom::CheckAABBAll(Vector vMin, Vector vMax,
-                           CSWRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CSWSRoom::CheckAABBAll(Vector vMin, Vector vMax,
+                            CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
     int bResult = FALSE;
     if (m_pWalkMesh->CheckAABBAll(vMin, vMax, hitInfo))
@@ -49,19 +49,19 @@ int CSWSRoom::CheckAABBAll(Vector vMin, Vector vMax,
     return bResult;
 }
 // PC 0x0055B200 GOG 0x0055B420
-int CSWSRoom::ClippedLineSegmentWalkable(const Vector& vStart,
-                                         const Vector& vEnd,
-                                         Vector& vClippedStart,
-                                         Vector& vClippedEnd, float& fStartT,
-                                         float& fEndT, int& nFace)
+BOOL CSWSRoom::ClippedLineSegmentWalkable(const Vector& vStart,
+                                          const Vector& vEnd,
+                                          Vector& vClippedStart,
+                                          Vector& vClippedEnd, float& fStartT,
+                                          float& fEndT, int& nFace)
 {
     return m_pWalkMesh->ClippedLineSegmentWalkable(
         vStart, vEnd, vClippedStart, vClippedEnd, fStartT, fEndT, nFace);
 }
 // PC 0x0055B210 GOG 0x0055B430 Xbox 0x001F92B0
-int CSWSRoom::NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
-                                   const float& fMinHeight, const float& fMaxHeight,
-                                   const float& fRadius, CWalkHitInfo* pHitInfo)
+BOOL CSWSRoom::NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
+                                    const float& fMinHeight, const float& fMaxHeight,
+                                    const float& fRadius, CWalkHitInfo* pHitInfo)
 {
     CSWCollisionMesh* pMesh = m_pWalkMesh;
     return pMesh->NoNonWalkPolys(vStart, vEnd, fMinHeight, fMaxHeight, fRadius, pHitInfo);

@@ -434,7 +434,7 @@ void CGuiInGame::AppendToCombatBuffer(const CExoString& sMessage,
     }
 }
 // PC 0x0067CCF0 GOG 0x0067CAD0 Xbox 0x00052450
-int CGuiInGame::SetLevelUpMode(int bMode)
+BOOL CGuiInGame::SetLevelUpMode(BOOL bMode)
 {
     if (m_LevelUpMode != bMode)
     {
@@ -2131,7 +2131,7 @@ CExoString CGuiInGame::GetCameraAnimationName(unsigned short nAnimation)
     return sName;
 }
 // PC 0x0067F060 GOG 0x0067EE40 Xbox 0x00056320
-int CGuiInGame::InitializeShotCamera()
+BOOL CGuiInGame::InitializeShotCamera()
 {
     if (!m_bShotCameraInitialized)
     {
@@ -2303,14 +2303,14 @@ int CGuiInGame::GetMessageBufferSize()
 }
 
 // Dead code: not in the PC executable
-void CGuiInGame::HandleDialogClose(int bClose)
+void CGuiInGame::HandleDialogClose(BOOL bClose)
 {
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->RemovePanel(m_pDialog);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->RemovePanel(m_pComputerScreen);
 }
 
 // Dead code: not in the PC executable
-void CGuiInGame::HandleInventoryClose(int bClose)
+void CGuiInGame::HandleInventoryClose(BOOL bClose)
 {
 }
 // PC 0x0067F5A0 GOG 0x0067F380 Xbox 0x00056AE0
@@ -2988,7 +2988,7 @@ BOOL CGuiInGame::IsGlobalFading()
 {
     return m_pGlobalFade != NULL && !m_pGlobalFade->IsFadeDone();
 }
-int CGuiInGame::IsGlobalFadeObscuring()  // PC 0x00680630 GOG 0x00680410 Xbox 0x000581B0
+BOOL CGuiInGame::IsGlobalFadeObscuring()  // PC 0x00680630 GOG 0x00680410 Xbox 0x000581B0
 {
     return m_pGlobalFade->m_fAlpha > 0.001f;
 }
@@ -3472,7 +3472,7 @@ void CGuiInGame::StopBarkBubble(BOOL bFade)  // Xbox 0x00054980
     }
 }
 // PC 0x00680C90 GOG 0x00680A70 Xbox 0x00054990
-int CGuiInGame::SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected)
+BOOL CGuiInGame::SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected)
 {
     m_nDialogReply = nReply;
     m_nDialogReplyCount = nReplyCount;
@@ -4109,7 +4109,7 @@ BOOL CGuiInGame::CanPlayDialogAnimations(OBJECT_ID oidObject)
     return TRUE;
 }
 // PC 0x00681F10 GOG 0x00681CF0 Xbox 0x00054CA0
-int CGuiInGame::SetTutorialReason(unsigned char nReason)
+BOOL CGuiInGame::SetTutorialReason(unsigned char nReason)
 {
     if (m_pTutorialBox == NULL)
     {
@@ -4329,7 +4329,7 @@ void CGuiInGame::ShowDialogMessage()
     }
 }
 // PC 0x006823A0 GOG 0x00682180 Xbox 0x00059E60
-int CGuiInGame::GetMiniMapVisible()
+BOOL CGuiInGame::GetMiniMapVisible()
 {
     if (!g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMiniMap)
     {
@@ -5491,7 +5491,7 @@ void CGuiInGame::SwitchToSWInGameGui(int nMenu)
     }
 }
 // PC 0x006843E0 GOG 0x006841C0 Xbox 0x000578E0
-int CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
 {
     if (nAnimation >= SERVER_ANIMATION_FIRST &&
         nAnimation < g_pRules->m_p2DArrays->m_pDialogAnimations->GetNumRows() +
@@ -6132,7 +6132,7 @@ BOOL CGuiInGame::Initialize()
     return m_bItemCreateMenuAvailable;
 }
 // PC 0x00686840 GOG 0x006865B0 Xbox 0x0005A820
-int CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
+BOOL CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
 {
     int bResult = FALSE;
 
@@ -6414,7 +6414,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
     m_bDialogSoundQueried = FALSE;
 }
 // PC 0x006878E0 GOG 0x00687650 Xbox 0x0005D270
-int CGuiInGame::CloseDialog()
+BOOL CGuiInGame::CloseDialog()
 {
     if (m_bItemCreateMenuAvailable)
     {

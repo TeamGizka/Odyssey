@@ -961,7 +961,7 @@ CExoString CSWCCreatureStats::GetClassesString(char cSeparator)
     return sClasses;
 }
 // PC 0x006FC6B0 GOG 0x006FC2A0 Xbox 0x000CB210
-int CSWCCreatureStats::HasClassSkillFeat(unsigned short nSkill)
+BOOL CSWCCreatureStats::HasClassSkillFeat(unsigned short nSkill)
 {
     unsigned short nFeat = 0xFFFF;
     switch (nSkill)

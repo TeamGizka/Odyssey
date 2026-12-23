@@ -64,7 +64,7 @@ public:
     void ChangePitchVariation(float fVariation);
     void ChangeFixedVariance(float fVariance);
     void ChangePosition(const Vector& vPosition);
-    void SetIsActive(int bActive);
+    void SetIsActive(BOOL bActive);
     void SetPositional(BOOL bPositional)
     {
         if (!m_bStreaming && m_pSoundSource != NULL)

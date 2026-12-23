@@ -69,7 +69,7 @@ public:
 
     BOOL m_bFullUpdate;
 
-    int GetFullUpdate() { return m_bFullUpdate; }
+    BOOL GetFullUpdate() { return m_bFullUpdate; }
     CExoArrayList<CSWSPlayerJournalQuestUpdates> m_lstQuestUpdates;
     BOOL m_bUpdateRequired;
 };
@@ -180,7 +180,7 @@ public:
 
 public:
 
-    int GetFloatyEffects()
+    BOOL GetFloatyEffects()
     {
         return m_bFloatyEffects;
     }

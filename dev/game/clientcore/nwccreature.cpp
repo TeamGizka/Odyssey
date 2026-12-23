@@ -3473,7 +3473,7 @@ BOOL CSWCCreature::IsCreature()
     return bCreature;
 }
 // PC 0x00659660 GOG 0x00659510 Xbox 0x00038EE0
-int CSWCCreature::InCreatureCombat(CSWCObject* pTarget)
+BOOL CSWCCreature::InCreatureCombat(CSWCObject* pTarget)
 {
     int bInCombat = FALSE;
     if (pTarget != NULL)
@@ -6332,7 +6332,7 @@ int CSWCCreature::BarkString(OBJECT_ID oidObject, const CExoString& sText,
     return BarkBubble(oidObject, sText, cSound, bForceVisible);
 }
 // PC 0x00661C40 GOG 0x00661A50 Xbox 0x00040E40
-int CSWCCreature::IsInjured()
+BOOL CSWCCreature::IsInjured()
 {
     return GetServerCreature()->IsInjured();
 }
@@ -6947,7 +6947,7 @@ int CSWCCreature::LipSync(const CResRef& cLip)
 }
 
 // PC 0x0065B710 GOG 0x0065B5C0 Xbox 0x0003B0A0
-int CSWCCreature::StopLipSync()
+BOOL CSWCCreature::StopLipSync()
 {
     return m_pAnimBase->SetAnimationVisemes(NULL, NULL, 0, 0.0f);
 }
@@ -6961,7 +6961,7 @@ int CSWCCreature::BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
     return 1;
 }
 #ifndef _XBOX
-int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663950 GOG 0x00663760
+BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663950 GOG 0x00663760
                                     unsigned char nMask)
 {
     if (pItem != NULL)

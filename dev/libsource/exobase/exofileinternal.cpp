@@ -220,7 +220,7 @@ void CExoFileInternal::ReadAsync(void* data, unsigned long size,
     g_AsyncFileThread.Read(data, size, count, m_pFileHandle);
 }
 // PC 0x00637550 GOG 0x00637450
-int CExoFileInternal::ReadAsyncComplete()
+BOOL CExoFileInternal::ReadAsyncComplete()
 {
     return g_AsyncFileThread.m_bComplete;
 }

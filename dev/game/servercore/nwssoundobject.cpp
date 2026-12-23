@@ -431,7 +431,7 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     return bSuccess;
 }
 // PC 0x00570A20 GOG 0x00570B50 Xbox 0x00282510
-int CSWSSoundObject::LoadFromTemplate(const CResRef& resTemplate)
+BOOL CSWSSoundObject::LoadFromTemplate(const CResRef& resTemplate)
 {
     CResGFF* pTemplate;
     CResStruct stTop;

@@ -302,7 +302,7 @@ void HandleLoadError(unsigned long nError)  // PC 0x004015A0 GOG 0x004015A0
 #endif
 
 #ifndef _XBOX
-int StoreMouseTrailsState()  // PC 0x004015B0 GOG 0x004015B0
+BOOL StoreMouseTrailsState()  // PC 0x004015B0 GOG 0x004015B0
 {
     int nMouseTrails = 0;
     BOOL bResult =
@@ -336,7 +336,7 @@ UINT RestoreMouseTrailsState()  // PC 0x004015F0 GOG 0x004015F0
 #endif
 
 #ifndef _XBOX
-int StoreScreenSaverState()  // PC 0x00401610 GOG 0x00401610
+BOOL StoreScreenSaverState()  // PC 0x00401610 GOG 0x00401610
 {
     int bScreenSaverActive = FALSE;
     BOOL bResult = SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0,

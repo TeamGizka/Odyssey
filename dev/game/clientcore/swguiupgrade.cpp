@@ -55,7 +55,7 @@ void CSWGuiCreateItem::SetCreateTable(CExoString sTable)
     m_sCreateTable = sTable;
 }
 // PC 0x00723C70 GOG 0x00723980 Xbox 0x0010CD10
-inline int CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()
+inline BOOL CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()
 {
     if (m_pUpgradeItem != NULL)
     {
@@ -3156,8 +3156,8 @@ void CSWGuiCreateItem::PopulateStore()
     }
 }
 // PC 0x00726010 GOG 0x00725D20 Xbox 0x0010E8E0
-int CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
-                                           CSWSCreature* pCreature, int nSlot)
+BOOL CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
+                                            CSWSCreature* pCreature, int nSlot)
 {
     int bResult = FALSE;
 
@@ -3966,7 +3966,7 @@ void CSWGuiCreateItem::OnPanelRemoved()
 }
 
 // PC 0x007263D0 GOG 0x007260E0 Xbox 0x0010C8E0
-void CSWGuiSwoopUpgrade::ShowItems(int bShow)
+void CSWGuiSwoopUpgrade::ShowItems(BOOL bShow)
 {
     if (bShow)
     {
@@ -4283,7 +4283,7 @@ void CSWGuiSwoopUpgrade::OnAssemble(CSWGuiControl* pControl)
 // PC 0x0072F2B0 GOG 0x0072EFC0 Xbox 0x00117670
 int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                                       CExoArrayList<CSWGuiControl*>& lControls,
-                                      OBJECT_ID oidItem, int bInventory,
+                                      OBJECT_ID oidItem, BOOL bInventory,
                                       CExoString sTemplate)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =
@@ -5550,7 +5550,7 @@ void CSWGuiCreateMedicalItem::SetDescription(const CExoString& sDescription)
 // PC 0x0072FBA0 GOG 0x0072F8B0 Xbox 0x00118090
 int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                                       CExoArrayList<CSWGuiControl*>& lControls,
-                                      OBJECT_ID oidItem, int bInventory,
+                                      OBJECT_ID oidItem, BOOL bInventory,
                                       CExoString sTemplate)
 {
     CExoArrayList<CSWGuiStoreItemEntry*>* pEntries =

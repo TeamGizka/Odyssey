@@ -365,7 +365,7 @@ public:
     void SetDesiredEnvironment(int nEnvironment);
     void SetDesiredAmbientScale(float fScale);
     int GetSoundMode();
-    int GetLostFocusPaused();
+    BOOL GetLostFocusPaused();
     unsigned char GetNumPriorityGroups() { return m_nNumPriorityGroups; }
     CPriorityGroup* GetPriorityGroup(unsigned char nGroup);
     float GetMusicVolume(BOOL bTemporary);
@@ -466,7 +466,7 @@ public:
     void EnableEnvironmentEffects(BOOL bEnabled);
     LPDIRECTSOUND GetDirectSound();
 #else
-    BOOL Initialize(unsigned char, unsigned char, int, int);
+    BOOL Initialize(unsigned char, unsigned char, int, BOOL);
     int GetLatency();
     int GetCPUUsage();
     int GetNumber2DSamplesPlaying();
@@ -507,7 +507,7 @@ public:
     void ShutDownSource(bool bForce = false);
     void Stop();
     void SetPosition(Vector const&);
-    void Set3D(int);
+    void Set3D(BOOL);
     void SetOneShotDelay(unsigned long);
     void StoreRestartSoundPosition();
     void CalculatePitchVarianceFrequency();
@@ -522,7 +522,7 @@ public:
 
 
 
-    int GetPlayWhenFree();
+    BOOL GetPlayWhenFree();
 
     BOOL GetLooping();
     void SetDistance(float fMaxDistance, float fMinDistance);
@@ -530,7 +530,7 @@ public:
     unsigned long GetDelayStart();
     unsigned char GetVolume();
     // PC 0x007846A0 GOG 0x00784450
-    int GetRetryPlay() { return m_bRetryPlay; }
+    BOOL GetRetryPlay() { return m_bRetryPlay; }
 
 
 
@@ -638,7 +638,7 @@ public:
     HRESULT ReadPacket(DWORD nPacket);
     HRESULT SubmitPacket(DWORD nPacket);
     void SetLooping(BOOL bLooping);
-    void Set3D(int b3D);
+    void Set3D(BOOL b3D);
     BOOL CreateStream(XBOXADPCMWAVEFORMAT* pFormat, BOOL bWMA);
     HRESULT Process();
     BOOL IsPlaying();
@@ -816,7 +816,7 @@ public:
     int Get3D();
     int GetLooping();
     CResRef GetFilePlaying();
-    void Set3D(int b3D);
+    void Set3D(BOOL b3D);
     void SetDistance(float fMaxVolumeDist, float fMinVolumeDist);
     void SetPosition(const Vector& vPosition);
     CResRef& GetResRef();
@@ -887,10 +887,10 @@ public:
 
 
     unsigned char GetPriorityGroup();
-    int Get3D();
-    int GetLooping();
+    BOOL Get3D();
+    BOOL GetLooping();
     CResRef GetFilePlaying();
-    void Set3D(int b3D);
+    void Set3D(BOOL b3D);
     void SetDistance(float fMinDistance, float fMaxDistance);
     void SetPosition(Vector vPosition);
     CResRef& GetResRef();
@@ -914,7 +914,7 @@ public:
     void Update3DStream();
     void DoObstructionWork();
     void SetVolume(unsigned char, int, float);
-    BOOL Play(CResRef const&, unsigned short, int, int, int);
+    BOOL Play(CResRef const&, unsigned short, BOOL, BOOL, BOOL);
     void SetPriorityGroup(unsigned char);
     void Resume();
 };

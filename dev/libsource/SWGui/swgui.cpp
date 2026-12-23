@@ -231,7 +231,7 @@ CSWGuiManager::CSWGuiManager()
 #endif
 }
 // PC 0x0040BFD0 GOG 0x0040BF90 Xbox 0x00332820
-void CSWGuiManager::AddPanel(CSWGuiPanel* pPanel, int nFlags, int bPlaySound)
+void CSWGuiManager::AddPanel(CSWGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
 {
     if (pPanel != NULL)
     {
@@ -323,7 +323,7 @@ void CSWGuiManager::PlayGuiSound(char nSound)
 }
 
 #ifndef _XBOX
-int CSWGuiManager::HandleLMouseUp()  // PC 0x0040A3C0 GOG 0x0040A390
+BOOL CSWGuiManager::HandleLMouseUp()  // PC 0x0040A3C0 GOG 0x0040A390
 {
     int bHandled = 0;
 
@@ -345,7 +345,7 @@ int CSWGuiManager::HandleLMouseUp()  // PC 0x0040A3C0 GOG 0x0040A390
 #endif
 
 #ifndef _XBOX
-int CSWGuiManager::HandleRMouseUp()  // PC 0x0040A3F0 GOG 0x0040A3C0
+BOOL CSWGuiManager::HandleRMouseUp()  // PC 0x0040A3F0 GOG 0x0040A3C0
 {
     int bHandled = 0;
 
@@ -412,8 +412,8 @@ void CSWGuiManager::HideSoftwareMouse()
 }
 
 #ifndef _XBOX
-void CSWGuiManager::SetSoftwareMouseCursor(int nCursor, int bCentered,  // PC 0x0040A4C0 GOG 0x0040A490
-                                           int bForce)
+void CSWGuiManager::SetSoftwareMouseCursor(int nCursor, BOOL bCentered,  // PC 0x0040A4C0 GOG 0x0040A490
+                                           BOOL bForce)
 {
     m_nMouseCursor = nCursor;
     if (bForce != 0)
@@ -551,7 +551,7 @@ void CSWGuiPanel::CenterPanel()
 #endif
 }
 // PC 0x0040A7F0 GOG 0x0040A7C0 Xbox 0x00331F80
-void CSWGuiPanel::SetActiveControl(CSWGuiControl* pControl, int bPlaySound)
+void CSWGuiPanel::SetActiveControl(CSWGuiControl* pControl, BOOL bPlaySound)
 {
     if (m_pActiveControl != pControl)
     {
@@ -571,7 +571,7 @@ void CSWGuiPanel::SetActiveControl(CSWGuiControl* pControl, int bPlaySound)
     }
 }
 // PC 0x0040A840 GOG 0x0040A810 Xbox 0x003320C0
-void CSWGuiPanel::StartLoadFromLayout(const CResRef& cLayout, int bScalePosition, int bScaleSize)
+void CSWGuiPanel::StartLoadFromLayout(const CResRef& cLayout, BOOL bScalePosition, BOOL bScaleSize)
 {
     if (!m_bLoadingLayout)
     {
@@ -815,7 +815,7 @@ int CSWGuiManager::GetPosInPanelList(CSWGuiPanel* pPanel)
 }
 // PC 0x0040ADF0 GOG 0x0040ADC0
 int CSWGuiManager::HitCheckMouse(int nX, int nY, CSWGuiPanel** ppPanel,
-                                 CSWGuiControl** ppControl, int bModalOnly)
+                                 CSWGuiControl** ppControl, BOOL bModalOnly)
 {
     int nModalCount = m_lModalPanels.num;
 
@@ -997,7 +997,7 @@ int CSWGuiManager::LoadGuiSounds()
     return 1;
 }
 // PC 0x0040B1D0 GOG 0x0040B1A0 Xbox 0x00332570
-int CSWGuiManager::IsOnTop(CSWGuiPanel* pPanel)
+BOOL CSWGuiManager::IsOnTop(CSWGuiPanel* pPanel)
 {
     int nIndex = m_lModalPanels.num - 1;
 
@@ -1725,7 +1725,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
 #endif
 
 #ifndef _XBOX
-int CSWGuiManager::HandleLMouseDown(int bDown)  // PC 0x0040CE40 GOG 0x0040CE00
+int CSWGuiManager::HandleLMouseDown(BOOL bDown)  // PC 0x0040CE40 GOG 0x0040CE00
 {
     m_bLeftMouseDown = bDown;
     if (m_bToolTipShown)
@@ -1882,7 +1882,7 @@ void CSWGuiManager::ResetToolTipTimer()  // PC 0x0040B6D0 GOG 0x0040B6A0
 #endif
 
 #ifndef _XBOX
-void CSWGuiManager::SetTemporarilyDisableToolTip(int bDisable)  // PC 0x0040B700 GOG 0x0040B6D0
+void CSWGuiManager::SetTemporarilyDisableToolTip(BOOL bDisable)  // PC 0x0040B700 GOG 0x0040B6D0
 {
     if (bDisable != 0)
     {
@@ -2122,7 +2122,7 @@ void CSWGuiPanel::StopLoadFromLayout()
 }
 // PC 0x0040BB80 GOG 0x0040BB40 Xbox 0x003326C0
 void CSWGuiPanel::InitControl(CSWGuiControl& cControl, const CExoString& sName,
-                              int bRequired, int bScale)
+                              BOOL bRequired, BOOL bScale)
 {
     cControl.Load(this, m_pLayout, m_lLayoutControls, sName);
 #ifndef _XBOX
@@ -2171,7 +2171,7 @@ void CSWGuiPanel::AddControl(CSWGuiControl* pControl)
     }
 }
 // PC 0x0040BD30 GOG 0x0040BCF0 Xbox 0x003327B0
-void CSWGuiPanel::SetVisible(int bVisible)
+void CSWGuiPanel::SetVisible(BOOL bVisible)
 {
     m_bVisible = bVisible;
     if (m_pManager != NULL)

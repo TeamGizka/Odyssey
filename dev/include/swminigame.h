@@ -558,7 +558,7 @@ public:
     CResRef GetSoundName(int nSound);
     int GetSoundVolume(int nSound);
     void SetSoundFrequency(int nSound, int nFrequency);
-    int GetSoundFrequencyIsRandom(int nSound);
+    BOOL GetSoundFrequencyIsRandom(int nSound);
     void SetSoundFrequencyIsRandom(int nSound, BOOL bRandom);
     int GetSoundFrequency(int nSound);
     void SetSoundVolume(int nSound, int nVolume);
@@ -575,8 +575,8 @@ public:
     void UpdateGunBanks();
     int DoBulletHitCheck(CAurObject* pBullet);
     Vector GetPosition();
-    int ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation);
-    int SetTrack(CAurObject* pTrack, BOOL bPlayAnimation);
+    int ForceSetTrack(CAurObject* pTrack, int nAttachType);
+    int SetTrack(CAurObject* pTrack, int nAttachType);
     void Stop();
     void Hit();
     void AdjustHitPoints(int nHitPoints);
@@ -759,7 +759,7 @@ public:
 
     virtual CAurObject* AddGun(CAurObject* pObject, CAurPart* pPart);
     virtual void Die();
-    virtual int IsTargetting()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
+    virtual BOOL IsTargetting()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
         return 0;
     }
@@ -796,7 +796,7 @@ public:
 
     virtual CAurObject* AddGun(CAurObject* pObject, CAurPart* pPart);
     virtual void Die();
-    virtual int IsTargetting()  // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
+    virtual BOOL IsTargetting()  // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
     {
         return 1;
     }

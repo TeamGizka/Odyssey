@@ -61,7 +61,7 @@ public:
                ((CSWCObject*)this)->GetCurrentAnimation() == DOOR_ANIMATION_OPEN2;
     }
     void SetIsAreaTransition(BOOL bAreaTransition);
-    int SetAnimationWithoutTrigger(unsigned short nAnimation);
+    BOOL SetAnimationWithoutTrigger(unsigned short nAnimation);
     void SetState(unsigned char nState);
     void ToggleDoorState(OBJECT_ID oidDoor, CSWCCreature* pCreature);
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,

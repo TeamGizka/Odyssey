@@ -131,7 +131,7 @@ BOOL CSWSArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
     return TRUE;
 }
 // PC 0x004E2100 GOG 0x004E2220 Xbox 0x001E5110
-int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
+BOOL CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
 {
     int nIndex = m_aGameObjects.IndexOf(pObject->GetId());
     int nObjects = m_aGameObjects.num;
@@ -1104,7 +1104,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x004E24F0 GOG 0x004E2610 Xbox 0x001E5500
-int CSWSArea::LoadRoomInfo(CResStruct* pStruct)
+BOOL CSWSArea::LoadRoomInfo(CResStruct* pStruct)
 {
     m_nWidth = g_nBSPWidth;
     m_nHeight = g_nBSPHeight;
@@ -1627,7 +1627,7 @@ BOOL CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
     return TRUE;
 }
 // PC 0x004E0DC0 GOG 0x004E0EE0 Xbox 0x001E4160
-int CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cStruct;
     BOOL bFieldRead;
@@ -1696,7 +1696,7 @@ BOOL CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x004E10B0 GOG 0x004E11D0 Xbox 0x001E4450
-int CSWSArea::SaveProperties(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSArea::SaveProperties(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->AddStructToStruct((CResStruct*)&pStruct, pStruct, "AreaProperties",
                             0x64);
@@ -2480,7 +2480,7 @@ BOOL CSWSArea::PositionWalkable(Vector vPosition)
 #ifndef _XBOX
 
 // Dead code: not in the PC executable
-int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
+BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
     int bFailed = FALSE;
 
@@ -3090,7 +3090,7 @@ void CSWSArea::BudgeCreatures(const Vector& vCentre, const Vector& vMin,
     }
 }
 // PC 0x004E3530 GOG 0x004E3650 Xbox 0x001E65B0
-int CSWSArea::LoadPathPoints(CResStruct* pStruct)
+BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
 {
     if (NWSAREA_DEBUG)
     {
@@ -3163,17 +3163,17 @@ int CSWSArea::LoadPathPoints(CResStruct* pStruct)
     return bSuccess;
 }
 // PC 0x004E3800 GOG 0x004E3920 Xbox 0x001E6860
-int CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
-                             float fDistance, float fWidth, float fHeight,
-                             OBJECT_ID oidObject,
-                             CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
+BOOL CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
+                              float fDistance, float fWidth, float fHeight,
+                              OBJECT_ID oidObject,
+                              CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
     return NoNonWalkPolysDetailed(vStart, vEnd, fDistance, fWidth, fHeight,
                                   oidObject, (OBJECT_ID&)bCheckDoors, FALSE, NULL, FALSE, pWalkHitInfo,
                                   bCheckDoors);
 }
 // PC 0x004E1680 GOG 0x004E17A0 Xbox 0x001E4A10
-int CSWSArea::NoNonWalkPolysDetailed(
+BOOL CSWSArea::NoNonWalkPolysDetailed(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList,
@@ -3688,7 +3688,7 @@ void CSWSArea::ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
     delete pEffect;
 }
 // PC 0x004E7F80 GOG 0x004E8050 Xbox 0x001EA9C0
-int CSWSArea::NoNonWalkPolysInDoors(
+BOOL CSWSArea::NoNonWalkPolysInDoors(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     CExoArrayList<CGameObject*>* pExcludeList, BOOL bWalking,

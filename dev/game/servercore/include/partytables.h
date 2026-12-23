@@ -29,9 +29,9 @@ public:
     CItemRepository* GetPartyItems();
     CSWSJournal* GetPartyJournal();
     void ClearInventory();
-    int GetIsNPCAvailable(int nNPC);
+    BOOL GetIsNPCAvailable(int nNPC);
     CExoString GetPupFilename(int nPUP);
-    int GetIsPUPAvailable(int nPUP);
+    BOOL GetIsPUPAvailable(int nPUP);
     void SetDisableMap(BOOL bDisable) { m_bDisableMap = bDisable; }
     void SetDisableRegen(BOOL bDisable) { m_bDisableRegen = bDisable; }
     int GetInfluence(int nNPC);
@@ -54,7 +54,7 @@ public:
     void SavePuppet(int nPUP, BOOL bClearActions);
     void SavePuppetByObject(int nPUP, OBJECT_ID oidPuppet);
     BOOL AddPuppet(int nPUP, OBJECT_ID oidPuppet);
-    int AddPUP(int nPUP, CSWSCreature* pCreature);
+    BOOL AddPUP(int nPUP, CSWSCreature* pCreature);
     int AddPUP(int nPUP, const CExoString& sTemplate);
     OBJECT_ID GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect);
     int SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition,
@@ -88,9 +88,9 @@ public:
     int SetReturnStrref(int nReturnFlag, unsigned long nStrref,
                         unsigned long nTitleStrref);
     int SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable);
-    int GetPlanetSelectable(unsigned long nPlanet);
+    BOOL GetPlanetSelectable(unsigned long nPlanet);
     int SetPlanetAvailable(unsigned long nPlanet, BOOL bAvailable);
-    int GetPlanetAvailable(unsigned long nPlanet);
+    BOOL GetPlanetAvailable(unsigned long nPlanet);
     int SetSelectedPlanet(int nPlanet);
     int GetSelectedPlanet() { return m_nSelectedPlanet; }
     void AutoLevelUpNPCs();
@@ -98,7 +98,7 @@ public:
     BOOL RemoveMember(int nNPC);
     BOOL AddMember(int nNPC, OBJECT_ID oidMember);
     void TransferInventory(CSWSCreature* pCreature);
-    int AddNPC(int nNPC, CSWSCreature* pCreature);
+    BOOL AddNPC(int nNPC, CSWSCreature* pCreature);
     int AddNPC(int nNPC, const CExoString& sTemplate);
     OBJECT_ID GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
     void DistributeExperience(int nExperience, BOOL bFeedback);

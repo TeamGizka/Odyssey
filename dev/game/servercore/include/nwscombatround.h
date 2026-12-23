@@ -450,7 +450,7 @@ public:
 
     int GetOffHandTaken() { return m_nOffHandTaken; }
     int CalculateOnHandAttacks(unsigned short nFeat);
-    int CalculateOffHandAttacks();
+    BOOL CalculateOffHandAttacks();
     void InitializeNumberOfAttacks(unsigned short nFeat)
     {
         CalculateOnHandAttacks(nFeat);
@@ -464,9 +464,9 @@ public:
     CSWSCombatAttackData* GetAttack(int nAttack);
     unsigned char GetCurrentAttack() { return m_nCurrentAttack; }
     void SetCurrentAttack(unsigned char nCurrentAttack);
-    int ResolveChoreographedState(OBJECT_ID oidTarget);
-    int ResolveEngagedState(OBJECT_ID oidTarget);
-    int ResolveMasterState(OBJECT_ID oidTarget, int& bMaster);
+    BOOL ResolveChoreographedState(OBJECT_ID oidTarget);
+    BOOL ResolveEngagedState(OBJECT_ID oidTarget);
+    BOOL ResolveMasterState(OBJECT_ID oidTarget, BOOL& bMaster);
     unsigned short GetSpecialAttack(int nAttack);
     BOOL HasCreatureWeapons();
     BOOL GetCombatStepRequired(OBJECT_ID oidTarget);
@@ -485,7 +485,7 @@ public:
     CSWSCombatRoundAction* GetAction();
     void AddAction(CSWSCombatRoundAction* pAction, int nPosition);
     void RemoveAllActions();
-    int RemoveLastAction();
+    BOOL RemoveLastAction();
     void ClearAllAttacks();
     void SetDeflectArrow(BOOL bDeflectArrow);
     void SignalCombatRoundStarted();
@@ -539,8 +539,8 @@ public:
 
     int GetTimer() { return m_nTimer; }
     int GetRoundLength() { return m_nRoundLength; }
-    int GetEngaged() { return m_bEngaged; }
-    int GetMasterState() { return m_bMaster; }
+    BOOL GetEngaged() { return m_bEngaged; }
+    BOOL GetMasterState() { return m_bMaster; }
     int GetNumActionsTaken() { return m_nNumActionsTaken; }
     void IncrementNumActionsTaken(int nActions) { m_nNumActionsTaken += nActions; }
     OBJECT_ID GetMasterID() { return m_oidMaster; }

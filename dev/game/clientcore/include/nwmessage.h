@@ -950,10 +950,10 @@ public:
                                         const CExoString& sMessage);
     BOOL SendServerToPlayerJournalAddQuest(
         CSWSPlayer* pPlayer, const CExoString& sQuestTag, int nState,
-        unsigned long nDate, unsigned short nTime, BOOL bPicture,
-        unsigned long nNameStrRef, unsigned long nTextStrRef,
-        CExoLocString& lsName, CExoLocString& lsText, int nPriority,
-        int nPercentComplete, BOOL bComplete);
+        unsigned long nPriority, unsigned short nPictureIndex, BOOL bCompleteQuest,
+        unsigned long nCalendarDay, unsigned long nTimeOfDay,
+        CExoLocString& lsName, CExoLocString& lsText, int nPlotIndex,
+        int nPlanetID, int nXP);
     BOOL SendServerToPlayerJournalRemoveQuest(CSWSPlayer* pPlayer,
                                               const CExoString& sQuestTag);
 
@@ -1043,9 +1043,9 @@ public:
                                          unsigned char nMinor);
     BOOL SendServerToPlayerGUICharacterSheet_NotPermitted(
         unsigned long nPlayerId, OBJECT_ID oidCreature);
-    int SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
-                                        CSWSArea* pArea, CSWSItem* pItem,
-                                        Vector vPosition);
+    BOOL SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
+                                         CSWSArea* pArea, CSWSItem* pItem,
+                                         Vector vPosition);
     void AssignCreatureLists(CExoArrayList<OBJECT_ID>* pSource,
                              CExoArrayList<OBJECT_ID>* pDestination);
     BOOL CompareCreatureLists(CExoArrayList<OBJECT_ID>* pFirst,
@@ -1122,10 +1122,10 @@ public:
                                                     OBJECT_ID oidObject);
     BOOL SendServerToPlayerExamineGui_DoorData(CSWSPlayer* pPlayer,
                                                OBJECT_ID oidObject);
-    int SendServerToPlayerExamineGui_MineData(CSWSPlayer* pPlayer,
-                                              OBJECT_ID oidObject,
-                                              CSWSCreature* pCreature,
-                                              BOOL bRecoverable);
+    BOOL SendServerToPlayerExamineGui_MineData(CSWSPlayer* pPlayer,
+                                               OBJECT_ID oidObject,
+                                               CSWSCreature* pCreature,
+                                               BOOL bRecoverable);
     BOOL SendServerToPlayerGameObjUpdate_ObjControl(unsigned long nPlayerId,
                                                     OBJECT_ID oidObject);
     BOOL SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
@@ -1430,9 +1430,9 @@ public:
     BOOL SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
                                           OBJECT_ID oidObject,
                                           unsigned char nVolume);
-    int SendServerToPlayerGuiContainerObject_Open(CSWSPlayer* pPlayer,
-                                                  OBJECT_ID oidObject,
-                                                  BOOL bOpen);
+    BOOL SendServerToPlayerGuiContainerObject_Open(CSWSPlayer* pPlayer,
+                                                   OBJECT_ID oidObject,
+                                                   BOOL bOpen);
     BOOL SendServerToPlayerJournalAddWorld(CSWSPlayer* pPlayer, int nIndex,
                                            const CExoString& sText,
                                            const CExoString& sTag,
@@ -1478,8 +1478,8 @@ public:
                                         unsigned char nWeather, BOOL bEnabled,
                                         unsigned char nChanceRain);
     BOOL SendServerToPlayerPopUpGUIPanel(OBJECT_ID oidPC, int nGUIPanel,
-                                         int bRespawnButtonEnabled,
-                                         int bWaitForHelpButtonEnabled,
+                                         BOOL bRespawnButtonEnabled,
+                                         BOOL bWaitForHelpButtonEnabled,
                                          int nHelpStringReference,
                                          const CExoString& sHelpString);
     BOOL HasValidString(CExoLocString& lsString, unsigned char nGender);
@@ -1503,7 +1503,7 @@ public:
     BOOL SendServerToPlayerCombatRoundStarted(CSWSPlayer* pPlayer);
     BOOL SendServerToPlayerDialogClose(unsigned long nPlayerId);
     BOOL SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_ID oidTarget, OBJECT_ID oidSpeaker, OBJECT_ID oidListener, OBJECT_ID oidCamera, unsigned char nGender, CExoLocString& sText, unsigned long nAnimations, OBJECT_ID* pAnimationObjects, unsigned short* pAnimations, unsigned long nCameraAngle, int nCameraId, float fCameraHeight, float fTargetHeight, unsigned long nWaitFlags, unsigned short nCameraAnimation, float fFieldOfView, unsigned char nFadeType, Vector vFadeColor, float fFadeDelay, float fFadeLength);
-    int SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels, OBJECT_ID* pObjectIds, CResRef* pModels, const CResRef& cCameraModel);
+    BOOL SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels, OBJECT_ID* pObjectIds, CResRef* pModels, const CResRef& cCameraModel);
     BOOL SendServerToPlayerDialogReplies(unsigned long nPlayerId, OBJECT_ID oidSpeaker, unsigned char nComputerType, CExoLocString* psText, unsigned long* pnReplyIndex, OBJECT_ID* poidListener, unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight, float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation, float* pfFieldOfView, unsigned char* pnFadeType, Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength, unsigned long nEntries, unsigned long nReplies, unsigned long nReplyContext, unsigned long* pnAnimations, OBJECT_ID** ppnAnimationIDs, unsigned short** ppnAnimationFlags, BOOL bEndOfDialog);
     BOOL SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply, unsigned long nEntry, CExoLocString& sText, OBJECT_ID oidTokenTarget, unsigned char nFlags, BOOL bSelected);
     BOOL SendServerToPlayerInventory_ConfirmDrop(unsigned long nPlayerId, OBJECT_ID oidTarget);
@@ -1619,14 +1619,14 @@ public:
 
     enum { LOGIN_PLAYER_CAPACITY = 2 };
     ~CSWCMessage();
-    int HandleServerToPlayerGuiInventory(unsigned char nMinor);
+    BOOL HandleServerToPlayerGuiInventory(unsigned char nMinor);
     int HandleServerToPlayerGuiContainerObjectMessage(unsigned char nMinor);
     BOOL HandleServerToPlayerJournalMessage_AddWorldStrref();
     BOOL HandleServerToPlayerJournalMessage_DeleteWorldAll();
     BOOL HandleServerToPlayerModule_EndStartNewModule();
     BOOL HandleServerToPlayerSafeProjectile(unsigned char nMinor);
     BOOL HandleServerToPlayerSafeProjectileSpell();
-    int HandleServerToPlayerSafeProjectileProjectile();
+    BOOL HandleServerToPlayerSafeProjectileProjectile();
     OBJECT_ID ReadOBJECTIDClient();
 
     void WriteOBJECTIDClient(OBJECT_ID oidObject);
@@ -1734,8 +1734,8 @@ public:
     BOOL HandleServerToPlayerUpdate_PlayerInfo();
     BOOL HandleServerToPlayerUpdate_WorkRemaining();
     BOOL HandleServerToPlayerSetCustomToken(unsigned char nMinor);
-    int GetSingleCustomTokenStringPart(int nToken, unsigned long nStrRef,
-                                       CExoString& sResult);
+    BOOL GetSingleCustomTokenStringPart(int nToken, unsigned long nStrRef,
+                                        CExoString& sResult);
     int HandleServerToPlayerCamera(unsigned char);
     int HandleServerToPlayerArea(unsigned char);
     int HandleServerToPlayerUpdateVisualEffects(CSWCObject*);
@@ -1761,7 +1761,7 @@ public:
     int HandleServerToPlayerPlayerList(unsigned char);
     BOOL HandleServerToPlayerDebugInfo(unsigned char);
     int HandleServerToPlayerModule(unsigned char);
-    int HandleServerToPlayerMessage(unsigned char*, unsigned long);
+    BOOL HandleServerToPlayerMessage(unsigned char*, unsigned long);
     BOOL SendPlayerToServerMessage(unsigned char nMajor, unsigned char nMinor,
                                    unsigned char* pData, unsigned long nSize);
     BOOL SendPlayerToServerJournalMessage_QuestScreenOpen();
@@ -1784,8 +1784,8 @@ public:
                                            const CExoString& sPath);
     BOOL SendPlayerToServerParty_Action(OBJECT_ID oidTarget, int nAction);
     BOOL SendPlayerToServerStatus_RequestStatus();
-    int SendPlayerToServerGuiContainer_Close(OBJECT_ID oidContainer,
-                                             BOOL bTakeAll);
+    BOOL SendPlayerToServerGuiContainer_Close(OBJECT_ID oidContainer,
+                                              BOOL bTakeAll);
     BOOL SendPlayerToServerInput_CastSpell(unsigned long nSpell,
                                            unsigned char nMultiClass,
                                            unsigned char nDomainLevel,
@@ -1793,9 +1793,9 @@ public:
                                            const Vector& vTarget,
                                            OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInput_TogglePauseRequest();
-    int SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
-                                         OBJECT_ID oidTarget,
-                                         OBJECT_ID oidOwner, int nStack);
+    BOOL SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
+                                          OBJECT_ID oidTarget,
+                                          OBJECT_ID oidOwner, int nStack);
     BOOL SendPlayerToServerArea_AreaLoaded();
     BOOL SendPlayerToServerCheat_Resurrect();
     BOOL SendPlayerToServerCheat_Invulnerability();
@@ -1814,8 +1814,8 @@ public:
     BOOL SendPlayerToServerInput_UseObject(OBJECT_ID oidObject);
     BOOL SendPlayerToServerInput_ChangeDoorState(OBJECT_ID oidDoor, unsigned short nState);
     BOOL SendPlayerToServerInput_UnlockObject(OBJECT_ID oidObject, OBJECT_ID oidKey);
-    int SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature, int nWeaponSet);
-    int SendPlayerToServerInput_DoorSaber(OBJECT_ID oidDoor);
+    BOOL SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature, int nWeaponSet);
+    BOOL SendPlayerToServerInput_DoorSaber(OBJECT_ID oidDoor);
     BOOL SendPlayerToServerInput_Dialog(OBJECT_ID oidObject);
     BOOL SendPlayerToServerInventory_Equip(OBJECT_ID oidItem, unsigned long nSlot);
 #ifdef _XBOX
@@ -1835,15 +1835,15 @@ public:
     BOOL SendPlayerToServerCheat_PlayerPathfindRule(unsigned char nRule);
     BOOL SendPlayerToServerCheat_RunScript(const CExoString& sScript);
     BOOL SendPlayerToServerCheat_SummonNasty(OBJECT_ID oidArea, unsigned char nCount, const CResRef& cResRef);
-    BOOL SendPlayerToServerCheat_ToggleCombatDebugging(int bEnable);
-    BOOL SendPlayerToServerCheat_ToggleMovementSpeedDebugging(int bEnable);
+    BOOL SendPlayerToServerCheat_ToggleCombatDebugging(BOOL bEnable);
+    BOOL SendPlayerToServerCheat_ToggleMovementSpeedDebugging(BOOL bEnable);
     BOOL SendPlayerToServerChat_Party(const CExoString& sMessage);
     BOOL SendPlayerToServerChat_Shout(const CExoString& sMessage);
     BOOL SendPlayerToServerChat_Talk(const CExoString& sMessage);
     BOOL SendPlayerToServerChat_Tell(unsigned long nPlayerId, const CExoString& sMessage);
     BOOL SendPlayerToServerChat_TellName(const CExoString& sName, const CExoString& sMessage);
     BOOL SendPlayerToServerChat_Whisper(const CExoString& sMessage);
-    BOOL SendPlayerToServerCheat_DebugMode(int bDebugMode);
+    BOOL SendPlayerToServerCheat_DebugMode(BOOL bDebugMode);
     BOOL SendPlayerToServerCheat_ComputeSafeLocation();
     BOOL SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget, unsigned short nVisualEffect,
                                                   float fDuration, OBJECT_ID oidSource,
@@ -1880,10 +1880,10 @@ public:
     BOOL SendPlayerToServerGuiQuickbar_SetButton_Item(unsigned char nA, OBJECT_ID oidObject, int nB, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerGuiQuickbar_SetButton_Spell(unsigned char nA, unsigned char nB, OBJECT_ID oidObject, unsigned char nC, unsigned char nD);
     BOOL SendPlayerToServerGuiQuickbar_SetButton_SpellLikeAbility(unsigned char nA, OBJECT_ID oidObject, unsigned char nB);
-    BOOL SendPlayerToServerInput_AlwaysRun(int bAlwaysRun);
+    BOOL SendPlayerToServerInput_AlwaysRun(BOOL bAlwaysRun);
     BOOL SendPlayerToServerInput_AssociateCommand(OBJECT_ID oidObject, int nCommand);
     BOOL SendPlayerToServerInput_CancelAction(unsigned short nGroupId, unsigned short nActionId);
-    int SendPlayerToServerInput_CancelDisguise(OBJECT_ID oidObject);
+    BOOL SendPlayerToServerInput_CancelDisguise(OBJECT_ID oidObject);
     BOOL SendPlayerToServerInput_CancelGuiTimingEvent();
     BOOL SendPlayerToServerInput_CastSpellLikeAbility(OBJECT_ID oidObject, unsigned char nA, const Vector& vPosition, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInput_DriveControl(const Vector& vPosition, unsigned short nDirection, unsigned char nDriveMode, unsigned char nFlags);
@@ -1894,14 +1894,14 @@ public:
     BOOL SendPlayerToServerInput_MergeItem(OBJECT_ID oidObject, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInput_PlayAnimation(OBJECT_ID oidObject, const Vector& vPosition, unsigned short nAnimation);
     BOOL SendPlayerToServerInput_Rest();
-    BOOL SendPlayerToServerInput_SetPauseRequest(int bPause);
+    BOOL SendPlayerToServerInput_SetPauseRequest(BOOL bPause);
     BOOL SendPlayerToServerInput_SplitItem(OBJECT_ID oidItem, int nCount);
-    int SendPlayerToServerInput_Stance(char nStance, OBJECT_ID oidObject);
+    BOOL SendPlayerToServerInput_Stance(char nStance, OBJECT_ID oidObject);
     BOOL SendPlayerToServerInput_StopDragMode();
     BOOL SendPlayerToServerInput_ToggleMode(unsigned char nMode, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInput_TurnOnSpot(const Vector& vPosition);
     BOOL SendPlayerToServerInput_UseFeat(unsigned short nFeat, unsigned short nAction, OBJECT_ID oidTarget);
-    BOOL SendPlayerToServerInput_WalkToWayPoint(OBJECT_ID oidArea, float fPositionX, float fPositionY, float fPositionZ, unsigned char nMovementRate, int bRun, int bUsePath, unsigned char nClientMoving, OBJECT_ID oidTarget);
+    BOOL SendPlayerToServerInput_WalkToWayPoint(OBJECT_ID oidArea, float fPositionX, float fPositionY, float fPositionZ, unsigned char nMovementRate, BOOL bRun, BOOL bUsePath, unsigned char nClientMoving, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInventory_Drop(OBJECT_ID oidItem, float fPositionX, float fPositionY, float fPositionZ);
     BOOL SendPlayerToServerInventory_EquipToggle(OBJECT_ID oidObject, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInventory_LearnScroll(OBJECT_ID oidObject);
@@ -1909,8 +1909,8 @@ public:
     BOOL SendPlayerToServerInventory_Use(OBJECT_ID oidObject);
     BOOL SendPlayerToServerJournalMessage_QuestScreenClosed();
     BOOL SendPlayerToServerJournalMessage_RequestAdd(const CExoString& sString, const CExoString& sStringB);
-    BOOL SendPlayerToServerJournalMessage_RequestDelete(int nIndex, int bStrRef);
-    BOOL SendPlayerToServerLogin_CharacterResponse(int bSuccess);
+    BOOL SendPlayerToServerJournalMessage_RequestDelete(int nIndex, BOOL bStrRef);
+    BOOL SendPlayerToServerLogin_CharacterResponse(BOOL bSuccess);
     BOOL SendPlayerToServerLogin_LoginServerCharacter(const CResRef& cResRef, int nA, int nB);
     BOOL SendPlayerToServerMapPinAdded(const Vector& vPosition, const CExoString& sString);
     BOOL SendPlayerToServerMapPinChanged(const Vector& vPosition, const CExoString& sNote, int nMapPin);
@@ -1919,7 +1919,7 @@ public:
     BOOL SendPlayerToServerPlayModuleCharacterList_Start();
     BOOL SendPlayerToServerPlayModuleCharacterList_Stop();
     BOOL SendPlayerToServerQuickChat(unsigned short nQuickChat);
-    BOOL SendPlayerToServerShutDownServer(int bSave);
+    BOOL SendPlayerToServerShutDownServer(BOOL bSave);
     BOOL SendPlayerToServerSpellMemorize(unsigned char nA, OBJECT_ID oidObject, unsigned char nB, unsigned char nC, unsigned char nD);
     BOOL SendPlayerToServerSpellUnMemorize(unsigned char nA, unsigned char nB, unsigned char nC);
     BOOL SendPlayerToServerStore_Close();

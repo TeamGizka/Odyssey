@@ -347,7 +347,7 @@ ConsoleFunc ConFConvertRooms("ConvertRooms", ConvertRooms);
 
 BOOL bDumpData = FALSE;
 // PC 0x00557560 GOG 0x005573D0 Xbox 0x0017C2E0
-int CSWCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
+BOOL CSWCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 {
     m_bBinary = FALSE;
     return 1;
@@ -535,8 +535,8 @@ BOOL CSWCollisionMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
     return bFirst;
 }
 // PC 0x00557E50 GOG 0x00557D00 Xbox 0x0017D080
-int CSWCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond,
-                                     Vector& vThird, Vector& vFourth)
+BOOL CSWCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond,
+                                      Vector& vThird, Vector& vFourth)
 {
     if (m_pVertices == NULL)
     {

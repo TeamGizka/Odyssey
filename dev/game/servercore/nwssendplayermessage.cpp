@@ -4179,7 +4179,7 @@ BOOL CSWSMessage::SendServerToPlayerExamineGui_PlaceableData(
                                      nMessageSize);
 }
 // PC 0x00594050 GOG 0x005940C0 Xbox 0x0026F0F0
-int CSWSMessage::SendServerToPlayerExamineGui_MineData(
+BOOL CSWSMessage::SendServerToPlayerExamineGui_MineData(
     CSWSPlayer* pPlayer, OBJECT_ID oidObject, CSWSCreature* pCreature,
     BOOL bRecoverable)
 {
@@ -4467,9 +4467,9 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, u
 }
 
 // Dead code: not in the PC executable
-int CSWSMessage::SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels,
-                                                OBJECT_ID* pObjectIds, CResRef* pModels,
-                                                const CResRef& cCameraModel)
+BOOL CSWSMessage::SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels,
+                                                 OBJECT_ID* pObjectIds, CResRef* pModels,
+                                                 const CResRef& cCameraModel)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage = NULL;
@@ -6180,7 +6180,7 @@ BOOL CSWSMessage::SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_VOICE_CHAT, MESSAGE_VOICE_CHAT_PLAY, pMessage, nMessageSize);
 }
 // PC 0x0058ECD0 GOG 0x0058ED50 Xbox 0x00269FB0
-int CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
+BOOL CSWSMessage::SendServerToPlayerGuiContainerObject_Open(
     CSWSPlayer* pPlayer, OBJECT_ID oidObject, BOOL bOpen)
 {
     unsigned long nPlayerId;
@@ -6236,9 +6236,9 @@ BOOL CSWSMessage::SendServerPlayerItemUpdate_DestroyItem(CSWSPlayer* pPlayer,
 // PC 0x0058EDB0 GOG 0x0058EE30 Xbox 0x0026A090
 BOOL CSWSMessage::SendServerToPlayerJournalAddQuest(
     CSWSPlayer* pPlayer, const CExoString& sQuestTag, int nState,
-    unsigned long nDate, unsigned short nTime, BOOL bPicture,
-    unsigned long nNameStrRef, unsigned long nTextStrRef, CExoLocString& lsName,
-    CExoLocString& lsText, int nPriority, int nPercentComplete, BOOL bComplete)
+    unsigned long nPriority, unsigned short nPictureIndex, BOOL bCompleteQuest,
+    unsigned long nCalendarDay, unsigned long nTimeOfDay, CExoLocString& lsName,
+    CExoLocString& lsText, int nPlotIndex, int nPlanetID, int nXP)
 {
     unsigned long nPlayerId;
     unsigned char* pMessage;
@@ -6247,16 +6247,16 @@ BOOL CSWSMessage::SendServerToPlayerJournalAddQuest(
     CreateWriteMessage(nMessageSize, RECIPIENT_UNSPECIFIED, 1);
     WriteCExoLocStringServer(lsName, 0);
     WriteCExoLocStringServer(lsText, 0);
-    WriteDWORD(nNameStrRef, 32);
-    WriteDWORD(nTextStrRef, 32);
+    WriteDWORD(nCalendarDay, 32);
+    WriteDWORD(nTimeOfDay, 32);
     WriteCExoString(sQuestTag, 32);
     WriteINT(nState, 32);
-    WriteDWORD(nDate, 32);
-    WriteWORD(nTime, 16);
-    WriteBOOL(bPicture);
-    WriteINT(nPriority, 32);
-    WriteINT(nPercentComplete, 32);
-    WriteINT(bComplete, 32);
+    WriteDWORD(nPriority, 32);
+    WriteWORD(nPictureIndex, 16);
+    WriteBOOL(bCompleteQuest);
+    WriteINT(nPlotIndex, 32);
+    WriteINT(nPlanetID, 32);
+    WriteINT(nXP, 32);
     if (!GetWriteMessage(&pMessage, &nMessageSize))
     {
         return FALSE;
@@ -6645,7 +6645,7 @@ BOOL CSWSMessage::SendServerToPlayerDebugInfo_Area(CSWSPlayer* pPlayer,
 }
 // PC 0x0058F890 GOG 0x0058F910 Xbox 0x0026AB90
 BOOL CSWSMessage::SendServerToPlayerPopUpGUIPanel(OBJECT_ID oidPC,
-    int nGUIPanel, int bRespawnButtonEnabled, int bWaitForHelpButtonEnabled,
+    int nGUIPanel, BOOL bRespawnButtonEnabled, BOOL bWaitForHelpButtonEnabled,
     int nHelpStringReference, const CExoString& sHelpString)
 {
     unsigned long nMessageSize;
@@ -7060,10 +7060,10 @@ BOOL CSWSMessage::SendServerToPlayerGUICharacterSheet_NotPermitted(
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_GUI_CHARACTER_SHEET, MESSAGE_GUI_CHARACTER_SHEET_NOT_PERMITTED, pMessage, nMessageSize);
 }
 // PC 0x00590480 GOG 0x00590500 Xbox 0x0026B6F0
-int CSWSMessage::SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
-                                                 CSWSArea* pArea,
-                                                 CSWSItem* pItem,
-                                                 Vector vPosition)
+BOOL CSWSMessage::SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
+                                                  CSWSArea* pArea,
+                                                  CSWSItem* pItem,
+                                                  Vector vPosition)
 {
     unsigned long nMessageSize;
     unsigned char* pMessage;

@@ -52,7 +52,7 @@ public:
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,
                                    unsigned short nFlags);
     void UpdateTriggerColor(int nMode);
-    void DisplayTrigger(int bDisplay);
+    void DisplayTrigger(BOOL bDisplay);
     void SetCursor(unsigned char nTrigger);
     void UpdatePosition();
     unsigned char GetCenter(Vector& vCenter);

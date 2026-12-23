@@ -879,7 +879,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
     m_bChanged = TRUE;
 }
 
-int CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer(CSWGuiControl* pControl)  // PC 0x0074E750 GOG 0x0074D530
+BOOL CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer(CSWGuiControl* pControl)  // PC 0x0074E750 GOG 0x0074D530
 {
     int bFrameBuffer = (m_bFrameBuffer == FALSE);
     m_bChanged = TRUE;
@@ -993,7 +993,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnSoftShadows(CSWGuiControl* pControl)
     }
 }
 // PC 0x0074E870 GOG 0x0074D550
-int CSWGuiOptionsGraphicsAdvanced::OnVSync(CSWGuiControl* pControl)
+BOOL CSWGuiOptionsGraphicsAdvanced::OnVSync(CSWGuiControl* pControl)
 {
     int bVSync = (m_bVSync == 0);
     m_bVSync = bVSync;

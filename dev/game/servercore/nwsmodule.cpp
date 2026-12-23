@@ -1017,7 +1017,7 @@ BOOL CSWSModule::AIUpdate()
     return FALSE;
 }
 // PC 0x00507F50 GOG 0x00500000 Xbox 0x001B6940
-int CSWSModule::DoUpdate()
+BOOL CSWSModule::DoUpdate()
 {
 
     if (m_bAIUpdate)

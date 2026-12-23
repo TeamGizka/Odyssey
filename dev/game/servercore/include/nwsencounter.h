@@ -127,7 +127,7 @@ public:
     virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,
                               unsigned long nTimeOfDay);
-    void RemoveFromActiveCreatureCount(float fChallengeRating, int bAddToPool);
+    void RemoveFromActiveCreatureCount(float fChallengeRating, BOOL bAddToPool);
     virtual CExoLocString& GetFirstName()  // Xbox 0x0027D230
     {
         return m_lsFirstName;

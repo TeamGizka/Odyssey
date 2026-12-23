@@ -247,7 +247,7 @@ public:
     static const int EFFECT_SETSTATE_INTERNAL;
 
     typedef int (CSWSEffectListHandler::*EffectAppliedHandler)(
-        CSWSObject* pObject, CGameEffect* pEffect, int bLoadingModule);
+        CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
     typedef int (CSWSEffectListHandler::*EffectRemovedHandler)(
         CSWSObject* pObject, CGameEffect* pEffect);
 

@@ -1344,7 +1344,7 @@ void CSWSCombatRound::RemoveAllActions()
     }
 }
 // PC 0x00528B30 GOG 0x00528BB0 Xbox 0x0022BCD0
-int CSWSCombatRound::RemoveLastAction()
+BOOL CSWSCombatRound::RemoveLastAction()
 {
     int bRemoved = FALSE;
 
@@ -2241,7 +2241,7 @@ BOOL CSWSCombatRound::GetExtraAttack()
     return FALSE;
 }
 // PC 0x00527CD0 GOG 0x00527D30 Xbox 0x0022AE90
-int CSWSCombatRound::CalculateOffHandAttacks()
+BOOL CSWSCombatRound::CalculateOffHandAttacks()
 {
     BOOL bOffHand = FALSE;
 
@@ -2318,7 +2318,7 @@ void CSWSCombatRound::SetCurrentAttack(unsigned char nCurrentAttack)
     m_nCurrentAttack = nCurrentAttack;
 }
 // PC 0x00527DD0 GOG 0x00527E30 Xbox 0x0022AFB0
-int CSWSCombatRound::ResolveChoreographedState(OBJECT_ID oidTarget)
+BOOL CSWSCombatRound::ResolveChoreographedState(OBJECT_ID oidTarget)
 {
     BOOL bResult = FALSE;
     CSWItem* pItem =
@@ -2369,7 +2369,7 @@ int CSWSCombatRound::ResolveChoreographedState(OBJECT_ID oidTarget)
     return bResult;
 }
 // PC 0x00527F20 GOG 0x00527F80 Xbox 0x0022B100
-int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
+BOOL CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
 {
     BOOL bResult = FALSE;
 
@@ -2437,7 +2437,7 @@ int CSWSCombatRound::ResolveEngagedState(OBJECT_ID oidTarget)
     return bResult;
 }
 // PC 0x00528050 GOG 0x005280B0 Xbox 0x0022B230
-int CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, int& bMaster)
+BOOL CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, BOOL& bMaster)
 {
     BOOL bResult = FALSE;
 

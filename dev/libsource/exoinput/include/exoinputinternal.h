@@ -173,9 +173,9 @@ public:
 #ifndef _XBOX
     void GetMouseDelta(float* pfX, float* pfY);
     void UpdateMouseDelta(float fElapsed);
-    int IsModalKeyDown_Shift();
-    int IsModalKeyDown_Ctrl();
-    int IsModalKeyDown_Alt();
+    BOOL IsModalKeyDown_Shift();
+    BOOL IsModalKeyDown_Ctrl();
+    BOOL IsModalKeyDown_Alt();
     int GetLastCapturedKeyboardKey();
 #else
 

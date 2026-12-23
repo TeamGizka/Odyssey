@@ -98,7 +98,7 @@ void CSWSObject::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
     m_lVarTable.SaveVarTable(pRes, pStruct);
 }
 // PC 0x004F8A10 GOG 0x00508200 Xbox 0x001A6C60
-int CSWSObject::SaveObjectState(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSObject::SaveObjectState(CResGFF* pRes, CResStruct* pStruct)
 {
     SaveEffectList(pRes, pStruct);
     SaveVarTable(pRes, pStruct);
@@ -841,7 +841,7 @@ BOOL CSWSObject::AddCloseDoorAction(OBJECT_ID oidDoor, BOOL bSuccess)
 }
 // PC 0x004F9940 GOG 0x00509130 Xbox 0x001A7B90
 BOOL CSWSObject::AddUnlockObjectAction(OBJECT_ID oidObject,
-                                       OBJECT_ID oidKey, int bInstant)
+                                       OBJECT_ID oidKey, int nActivePropertyIndex)
 {
     if (AsSWSCreature() != NULL)
     {
@@ -859,7 +859,7 @@ BOOL CSWSObject::AddUnlockObjectAction(OBJECT_ID oidObject,
         return FALSE;
     }
 
-    AddAction(0x26, 0xffff, ACTION_PARAM_OBJECT, &oidObject, ACTION_PARAM_OBJECT, &oidKey, ACTION_PARAM_INTEGER, &bInstant, 0, NULL, 0, NULL,
+    AddAction(0x26, 0xffff, ACTION_PARAM_OBJECT, &oidObject, ACTION_PARAM_OBJECT, &oidKey, ACTION_PARAM_INTEGER, &nActivePropertyIndex, 0, NULL, 0, NULL,
               0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -2599,19 +2599,19 @@ void CSWSObject::RemoveLoopingVisualEffect(unsigned short nVisualEffectId)
 }
 
 // Dead code: not in the PC executable
-int CSWSObject::IsSoundPlayingInDialog()
+BOOL CSWSObject::IsSoundPlayingInDialog()
 {
     return g_pAppManager->GetClientExoApp()->IsSoundPlayingInDialog();
 }
 
 // Dead code: not in the PC executable
-int CSWSObject::IsStuntAnimationPlayingInDialog()
+BOOL CSWSObject::IsStuntAnimationPlayingInDialog()
 {
     return g_pAppManager->GetClientExoApp()->GetInGameGui()->IsAnimationPlayingInDialog();
 }
 
 // Dead code: not in the PC executable
-int CSWSObject::IsFadingInDialog()
+BOOL CSWSObject::IsFadingInDialog()
 {
     return g_pAppManager->GetClientExoApp()->GetInGameGui()->IsFadingInDialog();
 }
@@ -4238,7 +4238,7 @@ void CSWSObject::AddAction(
 }
 
 // Dead code: not in the PC executable
-int RemoveFromObjectDialog(CSWSObject* pObject, OBJECT_ID oidObject)
+BOOL RemoveFromObjectDialog(CSWSObject* pObject, OBJECT_ID oidObject)
 {
     return pObject->RemoveObjectFromDialog(oidObject);
 }

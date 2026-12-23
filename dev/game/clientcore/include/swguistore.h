@@ -122,7 +122,7 @@ public:
     void SelectPreviousItem();
     void OnNextFilter();
 #endif
-    int CheckFilter(CSWSItem* pItem);
+    BOOL CheckFilter(CSWSItem* pItem);
     void UpdateFilters();
     void OnFilterPressed(CSWGuiControl* pControl);
     virtual void Draw(float fElapsed);
@@ -138,7 +138,7 @@ public:
     void SellItem(CSWSItem*);
     void SellItemCallback(CSWGuiControl*);
     int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
-                        int, int nCharacter);
+                        BOOL, int nCharacter);
     void OnControlInvAButton(CSWGuiControl*);
     void OnControlStoreAButton(CSWGuiControl*);
     void DeleteItemEntries();

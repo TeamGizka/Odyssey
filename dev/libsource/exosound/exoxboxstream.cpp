@@ -205,7 +205,7 @@ void CExoXboxStream::SetLooping(BOOL bLooping)  // Xbox 0x00166F00
     m_bLooping = bLooping;
 }
 
-void CExoXboxStream::Set3D(int b3D)  // Xbox 0x00166F10
+void CExoXboxStream::Set3D(BOOL b3D)  // Xbox 0x00166F10
 {
     m_b3D = b3D;
 }

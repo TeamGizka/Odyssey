@@ -103,9 +103,9 @@ public:
     CSWGuiButton m_btnNextNpc;
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
-    BOOL EquipItem(OBJECT_ID, int, int);
+    BOOL EquipItem(OBJECT_ID, int, BOOL);
     BOOL EquipItem(CSWSItem*, int, BOOL);
-    void UnequipItem(OBJECT_ID, int);
+    void UnequipItem(OBJECT_ID, BOOL);
     void ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef);
     void UpdatePortraits(BOOL bShow);
 
@@ -215,7 +215,7 @@ public:
     }
 #ifndef _XBOX
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int,
-                            int);
+                            BOOL);
 #else
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int, BOOL,
                             const Vector& vBorderColor, const Vector& vHilightColor);
@@ -232,7 +232,7 @@ public:
     unsigned char GetCanUse() { return m_nCanUse; }
     void SetCanUse(unsigned char);
     enum { STRREF_EQUIPPED = 32346 };
-    void SetItem(OBJECT_ID, int, int);
+    void SetItem(OBJECT_ID, BOOL, BOOL);
     void UpdateItem();
     CSWGuiInGameItemEntry();
 };
@@ -264,7 +264,7 @@ public:
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int);
     enum { CHARACTER_NONE = -1 };
     CSWGuiStoreItemEntry();
-    void SetItem(OBJECT_ID, int, int nCharacter = CHARACTER_NONE);
+    void SetItem(OBJECT_ID, BOOL, int nCharacter = CHARACTER_NONE);
     void SetColors(Vector, Vector, Vector, Vector);
 };
 

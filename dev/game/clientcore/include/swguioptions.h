@@ -354,9 +354,9 @@ public:
     void OnEnterSlot(CSWGuiControl* pControl);
     void OnDefault(CSWGuiControl* pControl);
     void OnDiscardChanges(CSWGuiControl* pControl);
-    int OnFrameBuffer(CSWGuiControl* pControl);
+    BOOL OnFrameBuffer(CSWGuiControl* pControl);
     void OnSoftShadows(CSWGuiControl* pControl);
-    int OnVSync(CSWGuiControl* pControl);
+    BOOL OnVSync(CSWGuiControl* pControl);
     void OnTexQualLeft(CSWGuiControl* pControl);
     void OnTexQualRight(CSWGuiControl* pControl);
     void OnAntiAliasLeft(CSWGuiControl* pControl);

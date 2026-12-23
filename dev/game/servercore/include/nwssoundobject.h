@@ -32,7 +32,7 @@ public:
     void ChangePosition(Vector vPosition);
     CExoArrayList<OBJECT_ID> GetPeopleInSoundRange();
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
-    int LoadFromTemplate(const CResRef& resTemplate);
+    BOOL LoadFromTemplate(const CResRef& resTemplate);
     void ChangePitchVariation(float fVariation);
     void ChangeFixedVariance(float fVariance);
 
@@ -103,11 +103,11 @@ public:
     {
         m_bRandomPosition = nRandomPosition;
     }
-    int GetPositional()
+    BOOL GetPositional()
     {
         return m_bPositional;
     }
-    int GetLooping()
+    BOOL GetLooping()
     {
         return m_bLooping;
     }
@@ -139,11 +139,11 @@ public:
     {
         return m_fMaxDistance;
     }
-    int GetContinuous()
+    BOOL GetContinuous()
     {
         return m_bContinuous;
     }
-    int GetRandomPosition()
+    BOOL GetRandomPosition()
     {
         return m_bRandomPosition;
     }

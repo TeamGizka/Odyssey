@@ -23,12 +23,12 @@ CSWCAnimBaseWield::CSWCAnimBaseWield()
     m_pTorchSound = NULL;
 }
 // PC 0x006F46C0 GOG 0x006F4460 Xbox 0x000C3360
-int CSWCAnimBase::AddAnimationFlag(int nFlag)
+BOOL CSWCAnimBase::AddAnimationFlag(int nFlag)
 {
     return AddAnimationFlagInternal(m_pModel, nFlag);
 }
 // PC 0x006F46E0 GOG 0x006F4480 Xbox 0x000C3380
-int CSWCAnimBase::RemoveAnimationFlag(int nFlag)
+BOOL CSWCAnimBase::RemoveAnimationFlag(int nFlag)
 {
     return RemoveAnimationFlagInternal(m_pModel, nFlag);
 }
@@ -63,10 +63,10 @@ void CSWCAnimBaseWield::SetWieldLimited(BOOL bLimited)
 }
 
 // PC 0x006F4800 GOG 0x006F44A0 Xbox 0x000C33A0
-int CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
-                                            unsigned short nAnimation,
-                                            float fSpeed, int nFlags,
-                                            float fBlend)
+BOOL CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
+                                             unsigned short nAnimation,
+                                             float fSpeed, int nFlags,
+                                             float fBlend)
 {
     if (fSpeed == 0.0f)
     {

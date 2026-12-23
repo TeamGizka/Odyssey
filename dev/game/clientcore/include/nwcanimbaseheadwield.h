@@ -31,17 +31,17 @@ public:
                                 BOOL bRemember, unsigned long nOffset);
     virtual BOOL RestoreTexture();
     virtual BOOL RestoreTexture(unsigned char nModel);
-    virtual int EnableBumpedOutShell(const CResRef& sShell, float fScale);
-    virtual int DisableBumpedOutShell();
-    virtual int SetMotionBlur(BOOL bBlur);
+    virtual BOOL EnableBumpedOutShell(const CResRef& sShell, float fScale);
+    virtual BOOL DisableBumpedOutShell();
+    virtual BOOL SetMotionBlur(BOOL bBlur);
     virtual BOOL SetOverlayAnimation(unsigned short nAnimation, BOOL bLoop);
     virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed,
                               int nFlags, float fTime);
     virtual BOOL SetAnimationOnSubObject(unsigned char nModel,
                                          unsigned short nAnimation,
                                          float fSpeed, int nFlags, float fTime);
-    virtual int SetAnimationVisemes(float* pfWeights, float* pfTimes,
-                                    int nCount, float fLength);
+    virtual BOOL SetAnimationVisemes(float* pfWeights, float* pfTimes,
+                                     int nCount, float fLength);
     virtual void SetAlwaysRender(BOOL bAlwaysRender);
     virtual void SetInCutscene(BOOL bInCutscene);
     virtual void UnloadModel(unsigned char nModel);
@@ -57,14 +57,14 @@ public:
     virtual BOOL RestoreEnvMap();
     virtual void TurnOnShadows();
     virtual void TurnOffShadows();
-    virtual void UpdateSound(int nEvent);
-    virtual int AddAnimationFlag(int nFlag);
-    virtual int RemoveAnimationFlag(int nFlag);
+    virtual void UpdateSound(BOOL bPlaying);
+    virtual BOOL AddAnimationFlag(int nFlag);
+    virtual BOOL RemoveAnimationFlag(int nFlag);
     virtual void EnableDistortion();
     virtual void DisableDistortion();
-    virtual int SetAnimationInternal(CAurObject* pObject,
-                                     unsigned short nAnimation, float fSpeed,
-                                     int nFlags, float fTime);
+    virtual BOOL SetAnimationInternal(CAurObject* pObject,
+                                      unsigned short nAnimation, float fSpeed,
+                                      int nFlags, float fTime);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject,
                                                 unsigned char nModel,
                                                 unsigned short nAnimation,
@@ -72,7 +72,7 @@ public:
                                                 float fTime);
     virtual void HideHeadItem();
     virtual void ShowHeadItem();
-    virtual int GetBoundingRect(CSWGuiExtent& extent);
+    virtual BOOL GetBoundingRect(CSWGuiExtent& extent);
     virtual void SetHeadItem(OBJECT_ID nItem);
 };
 

@@ -128,12 +128,12 @@ public:
     }
     float ComputeHeight(Vector vPosition, BOOL bWalkable);
     float ComputeHeight(int nFace, Vector vPosition);
-    int CheckAABBWalkable(Vector vMin, Vector vMax,
-                          CSWRoomSurfaceMeshHitInfo& hitInfo);
-    int CheckAABBAll(Vector vMin, Vector vMax,
-                     CSWRoomSurfaceMeshHitInfo& hitInfo);
-    int CheckAABBLineOfSight(Vector vStart, Vector vEnd,
-                             CSWRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBWalkable(Vector vMin, Vector vMax,
+                           CSWRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBAll(Vector vMin, Vector vMax,
+                      CSWRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBLineOfSight(Vector vStart, Vector vEnd,
+                              CSWRoomSurfaceMeshHitInfo& hitInfo);
     BOOL ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd,
                                     Vector& vClippedStart, Vector& vClippedEnd,
                                     float& fMinHeight, float& fMaxHeight,

@@ -63,7 +63,7 @@ void CSWGuiPartySelectionButton::SetSelected(BOOL bSelected)
 }
 
 // Dead code: not in the PC executable
-int CSWGuiPartySelectionButton::GetSelected()
+BOOL CSWGuiPartySelectionButton::GetSelected()
 {
     return m_bPartySelected;
 }
@@ -741,9 +741,9 @@ inline CSWGuiPartySelectionData::~CSWGuiPartySelectionData()
 {
 }
 // PC 0x0071F730 GOG 0x0071FD30 Xbox 0x000F21E0
-void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed)
+    if (nState != 0)
     {
         switch (nEvent)
         {
@@ -788,7 +788,7 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
 #endif
         }
     }
-    CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x0071F820 GOG 0x0071FE20
 #ifdef _XBOX

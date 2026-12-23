@@ -52,7 +52,7 @@ inline void CSWRoom::SetNoWalkMesh(BOOL bNoWalkMesh)
     m_bNoWalkMesh = bNoWalkMesh;
 }
 
-inline int CSWRoom::GetNoWalkMesh()
+inline BOOL CSWRoom::GetNoWalkMesh()
 {
     return m_bNoWalkMesh;
 }

@@ -152,12 +152,12 @@ public:
     BOOL m_bInSafetyRange;
     OBJECT_ID GetFollowObject() { return m_oidFollowObject; }
     float GetMaxSpeed() { return m_fMaxSpeed; }
-    int GetStickToPosition() { return m_bStickToPosition; }
+    BOOL GetStickToPosition() { return m_bStickToPosition; }
     unsigned long GetResult() { return m_nResult; }
     unsigned long GetTimeElapsed() { return m_nTimeElapsed; }
-    int GetInSafetyRange() { return m_bInSafetyRange; }
-    int Save(CResGFF*, CResStruct*);
-    int Load(CResGFF*, CResStruct*);
+    BOOL GetInSafetyRange() { return m_bInSafetyRange; }
+    BOOL Save(CResGFF*, CResStruct*);
+    BOOL Load(CResGFF*, CResStruct*);
     CSWSCreaturePartyFollowInfo() throw();
     void Clear();
 };

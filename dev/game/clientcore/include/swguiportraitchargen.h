@@ -20,7 +20,7 @@ class CSWGuiPortraitCharGen : public CSWGuiPanel
 public:
     CSWGuiPortraitCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature);
     virtual void Draw(float fTimeStep);
-    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
+    virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
 
     void SetParentPanel(CSWGuiPanel* pParent, int nParentType);

@@ -189,7 +189,7 @@ int CSWPazaak::FindPotentialDoubleTotal(CPazaakPlayer& cPlayer, int nCard)
 }
 // PC 0x00755080 GOG 0x00754E90 Xbox 0x001280F0
 int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
-                                        int& bFlipped, BOOL bLowest)
+                                        BOOL& bFlipped, BOOL bLowest)
 {
     int nTotal = cPlayer.GetTotal();
     int nNew;
