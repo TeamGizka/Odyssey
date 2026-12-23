@@ -172,8 +172,8 @@ void CMGEnemy::FirePrimary()
             }
             else
             {
-                float fTime = fClosest / pProjectile->m_fSpeed;
-                vTarget.m_fY += fTime * g_pMiniGame->m_fScrollSpeed;
+                float fTime = (fClosest / pProjectile->m_fSpeed);
+                vTarget.m_fY += (fTime * g_pMiniGame->m_fScrollSpeed);
                 vDirection = vTarget - vPosition;
                 float fDistance = magnitude(vDirection);
                 if (fDistance >= 0.000001f)
@@ -244,8 +244,8 @@ void CMGEnemy::FireSecondary()
             }
             else
             {
-                float fTime = fClosest / pProjectile->m_fSpeed;
-                vTarget.m_fY += fTime * g_pMiniGame->m_fScrollSpeed;
+                float fTime = (fClosest / pProjectile->m_fSpeed);
+                vTarget.m_fY += (fTime * g_pMiniGame->m_fScrollSpeed);
                 Vector vDirection = vTarget - vPosition;
                 float fDistance = magnitude(vDirection);
                 if (fDistance >= 0.000001f)
