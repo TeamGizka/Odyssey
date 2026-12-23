@@ -554,8 +554,8 @@ void CExoSound::PartialShutdown()
     ActivateSoundBank("VFX", TRUE);
     ActivateWaveBank("MUSICBANK", TRUE);
     ActivateSoundBank("MUSICBANK", TRUE);
-    ActivateUpdateThread();
     SetEnvironment(0);
+    ActivateUpdateThread();
 }
 
 // PC 0x00439080
