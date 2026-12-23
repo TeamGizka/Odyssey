@@ -496,20 +496,23 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
         Vector vSide = cross(vEdge, vPoint - pVertices[i]);
         bHit = vSide * vNormal >= 0.0f;
     }
-    if (nShortEdges >= nVertices - 2)
+    if (nShortEdges < nVertices - 2)
+    {
+        if (bHit)
+        {
+            if (pNormal)
+            {
+                *pNormal = vNormal;
+            }
+            if (pHit)
+            {
+                *pHit = vPoint;
+            }
+        }
+    }
+    else
     {
         bHit = false;
-    }
-    else if (bHit)
-    {
-        if (pNormal)
-        {
-            *pNormal = vNormal;
-        }
-        if (pHit)
-        {
-            *pHit = vPoint;
-        }
     }
     return bHit;
 }
