@@ -415,8 +415,8 @@ int CAppBase::HandlePotentialRebootLoadScreen()
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(2);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->m_nScreenIndex);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->m_nMovieIndex, FALSE);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
                 UpdateScreen(FALSE, TRUE);
                 break;
             case REBOOT_TYPE_END_GAME:
@@ -424,8 +424,8 @@ int CAppBase::HandlePotentialRebootLoadScreen()
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(2);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->m_nScreenIndex);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->m_nMovieIndex, FALSE);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
                 UpdateScreen(FALSE, TRUE);
                 break;
             case REBOOT_TYPE_MINIGAME:
@@ -433,8 +433,8 @@ int CAppBase::HandlePotentialRebootLoadScreen()
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(9);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->m_nScreenIndex);
-                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->m_nMovieIndex, FALSE);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->GetScreenIndex());
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->GetMovieIndex(), FALSE);
                 UpdateScreen(FALSE, TRUE);
                 break;
         }
