@@ -340,9 +340,10 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         break;
     }
     StopLoadFromLayout();
-    m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CGuiLabel*)m_lbDescription.m_pProtoItem);
-    m_lbDescription.m_fAutoScrollDelay = m_lbDescription.m_fAutoScrollRepeat = 0.01f;
-    m_lbDescription.m_fAutoScrollSpeed = m_lbDescription.m_fAutoScrollStartSpeed = 0.0f;
+    CGuiListBox& lbDescription = m_lbDescription;
+    m_lblDescription.Initialize(lbDescription.m_pProtoItem->m_cExtent, (CGuiLabel*)lbDescription.m_pProtoItem);
+    lbDescription.m_fAutoScrollDelay = lbDescription.m_fAutoScrollRepeat = 0.01f;
+    lbDescription.m_fAutoScrollSpeed = lbDescription.m_fAutoScrollStartSpeed = 0.0f;
     Refresh(FALSE);
     if (Kiosk == 1)
     {
@@ -375,7 +376,6 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     SetTotalGemsText();
     SetUsedSlotsText();
 }
-//
 //
 //
 //

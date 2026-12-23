@@ -343,7 +343,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
             }
             else if (pControl->AsSlider())
             {
-                UpdateAnimations(&pControl->AsSlider()->m_cBorder, fTime);
+                CGuiSlider* pSlider = pControl->AsSlider();
+                UpdateAnimations(&pSlider->m_cBorder, fTime);
                 UpdateAlpha(&pControl->AsSlider()->m_cBorder, fTime);
                 UpdateRotate(&pControl->AsSlider()->m_cBorder, fTime);
                 if (pControl->AsSlider()->m_cBorder.m_cParams.m_fHilightAlpha <= 0.0f)
@@ -357,7 +358,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
             }
             else if (pControl->AsProgressBar())
             {
-                UpdateAnimations(&pControl->AsProgressBar()->m_cBorder, fTime);
+                CGuiProgressBar* pProgressBar = pControl->AsProgressBar();
+                UpdateAnimations(&pProgressBar->m_cBorder, fTime);
                 UpdateAlpha(&pControl->AsProgressBar()->m_cBorder, fTime);
                 UpdateRotate(&pControl->AsProgressBar()->m_cBorder, fTime);
                 if (pControl->AsProgressBar()->m_cBorder.m_cParams.m_fHilightAlpha <= 0.0f)
@@ -374,7 +376,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
             }
             else if (pControl->AsScrollBar())
             {
-                UpdateAnimations(&pControl->AsScrollBar()->m_cBorder, fTime);
+                CGuiScrollBar* pScrollBar = pControl->AsScrollBar();
+                UpdateAnimations(&pScrollBar->m_cBorder, fTime);
                 UpdateAlpha(&pControl->AsScrollBar()->m_cBorder, fTime);
                 UpdateRotate(&pControl->AsScrollBar()->m_cBorder, fTime);
                 if (pControl->AsScrollBar()->m_cBorder.m_cParams.m_fHilightAlpha <= 0.0f)
@@ -388,7 +391,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
             }
             else if (pControl->AsListBox())
             {
-                UpdateAnimations(&pControl->AsListBox()->m_cBorder, fTime);
+                CGuiListBox* pListBox = pControl->AsListBox();
+                UpdateAnimations(&pListBox->m_cBorder, fTime);
                 UpdateAlpha(&pControl->AsListBox()->m_cBorder, fTime);
                 UpdateRotate(&pControl->AsListBox()->m_cBorder, fTime);
                 if (pControl->AsListBox()->m_cBorder.m_cParams.m_fHilightAlpha <= 0.0f)
@@ -406,7 +410,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                     CGuiControl* pItem = pControl->AsListBox()->GetControl(nItem);
                     if (pItem->AsButton())
                     {
-                        UpdateAnimations(&pItem->AsButton()->m_cBorder, fTime);
+                        CGuiButton* pButton = pItem->AsButton();
+                        UpdateAnimations(&pButton->m_cBorder, fTime);
                         UpdateAlpha(&pItem->AsButton()->m_cBorder, fTime);
                         UpdateRotate(&pItem->AsButton()->m_cBorder, fTime);
                         UpdateAnimations(&pItem->AsButton()->m_cText, fTime);
@@ -415,7 +420,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                     }
                     else if (pItem->AsLabel())
                     {
-                        UpdateAnimations(&pItem->AsLabel()->m_cBorder, fTime);
+                        CGuiLabel* pLabel = pItem->AsLabel();
+                        UpdateAnimations(&pLabel->m_cBorder, fTime);
                         UpdateAlpha(&pItem->AsLabel()->m_cBorder, fTime);
                         UpdateRotate(&pItem->AsLabel()->m_cBorder, fTime);
                         UpdateAnimations(&pItem->AsLabel()->m_cText, fTime);
@@ -423,7 +429,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                         UpdateRotate(&pItem->AsLabel()->m_cText, fTime);
                         if (nItem == nSelected && pItem->AsLabelHilight())
                         {
-                            UpdateAnimations(&pItem->AsLabelHilight()->m_cHilite, fTime);
+                            CGuiLabelHilight* pLabelHilight = pItem->AsLabelHilight();
+                            UpdateAnimations(&pLabelHilight->m_cHilite, fTime);
                             UpdateAlpha(&pItem->AsLabelHilight()->m_cHilite, fTime);
                             UpdateRotate(&pItem->AsLabelHilight()->m_cHilite, fTime);
                             UpdateAnimations(&pItem->AsLabelHilight()->m_cHilite, fTime);
@@ -435,7 +442,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
             }
             else if (pControl->AsTreeView())
             {
-                UpdateAnimations(&pControl->AsTreeView()->m_cBorder, fTime);
+                CGuiTreeView* pTreeView = pControl->AsTreeView();
+                UpdateAnimations(&pTreeView->m_cBorder, fTime);
                 UpdateAlpha(&pControl->AsTreeView()->m_cBorder, fTime);
                 UpdateRotate(&pControl->AsTreeView()->m_cBorder, fTime);
                 if (pControl->AsTreeView()->m_cBorder.m_cParams.m_fHilightAlpha <= 0.0f)
@@ -451,15 +459,7 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
     }
     CleanLists(GUI_EVENT_LIST_ALL, fTime);
 }
-
 ///
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

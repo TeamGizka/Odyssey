@@ -1959,7 +1959,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
         {
             CExoString sModel;
             CResRef cModel;
-            g_pRules->Get2DArrays()->GetSkeletonTable()->GetCExoStringEntry(pCreature->GetAppearance()->m_nSkeletonRow, sNode, &sModel);
+            g_pRules->Get2DArrays()->GetSkeletonTable()->GetCExoStringEntry(pCreature->GetAppearance()->GetSkeletonRow(), sNode, &sModel);
             cModel = sModel;
             if (cModel.IsValid())
             {

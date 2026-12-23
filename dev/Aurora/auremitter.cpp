@@ -1400,8 +1400,10 @@ void LightningEmitter::UpdateEndControlPoints()
         Vector vJitter(vRandom.m_fX * m_fTargetSize, vRandom.m_fY * m_fTargetSize, vRandom.m_fZ * m_fTargetSize);
         particle.SetRandomPosition(m_fXSize, m_fYSize);
         m_lstControlPoints[0] = particle.m_vPosition;
-        m_lstControlPoints[m_lstControlPoints.m_nCount - 1] = vJitter + m_pTarget->GetPosition();
-        m_lstTangents[0] = m_fTangentLength * m_qOrientation.zdir();
+        List<Vector>& lstControlPoints = m_lstControlPoints;
+        lstControlPoints[lstControlPoints.m_nCount - 1] = vJitter + m_pTarget->GetPosition();
+        Quaternion& qOrientation = m_qOrientation;
+        m_lstTangents[0] = m_fTangentLength * qOrientation.zdir();
         m_lstTangents[m_lstTangents.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
     }
 }
@@ -1988,8 +1990,8 @@ void LightningEmitter::UpdateControlPoints()
 
     // The points between the ends lie on the curve that leaves the emitter and enters the target
     Vector& vFirst = m_lstControlPoints.m_pList[0];
-    Vector& vLast = m_lstControlPoints.m_pList[m_lstControlPoints.m_nCount - 1];
     Vector vTangent(0.0f, 0.0f, 0.0f);
+    Vector& vLast = m_lstControlPoints.m_pList[m_lstControlPoints.m_nCount - 1];
     int nLast = nControlPoints - 1;
     for (i = 1; i < nLast; i++)
     {
@@ -2502,27 +2504,28 @@ void PartEmitter::RenderStandard()
             RenderVertexVTC* pVertices = &pBuffer[4 * i];
             for (int j = 0; j < 4; j++)
                 pVertices[j].color = nColor;
-            pVertices->position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX - vYAxis.m_fX;
-            pVertices->position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY - vYAxis.m_fY;
-            pVertices->position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ - vYAxis.m_fZ;
+            Vector& vPosition = pParticle->m_vPosition;
+            pVertices->position[0] = vPosition.m_fX - vXAxis.m_fX - vYAxis.m_fX;
+            pVertices->position[1] = vPosition.m_fY - vXAxis.m_fY - vYAxis.m_fY;
+            pVertices->position[2] = vPosition.m_fZ - vXAxis.m_fZ - vYAxis.m_fZ;
             pVertices->u = (float)nColumn * fUScale;
             pVertices->v = 1.0f - (float)(nRow + 1) * fVScale;
             RenderVertexVTC* pVertex = pVertices + 1;
-            pVertex->position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX - vYAxis.m_fX;
-            pVertex->position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY - vYAxis.m_fY;
-            pVertex->position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ - vYAxis.m_fZ;
+            pVertex->position[0] = vPosition.m_fX + vXAxis.m_fX - vYAxis.m_fX;
+            pVertex->position[1] = vPosition.m_fY + vXAxis.m_fY - vYAxis.m_fY;
+            pVertex->position[2] = vPosition.m_fZ + vXAxis.m_fZ - vYAxis.m_fZ;
             pVertex->u = (float)(nColumn + 1) * fUScale;
             pVertex->v = 1.0f - (float)(nRow + 1) * fVScale;
             pVertex++;
-            pVertex->position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX + vYAxis.m_fX;
-            pVertex->position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY + vYAxis.m_fY;
-            pVertex->position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ + vYAxis.m_fZ;
+            pVertex->position[0] = vPosition.m_fX + vXAxis.m_fX + vYAxis.m_fX;
+            pVertex->position[1] = vPosition.m_fY + vXAxis.m_fY + vYAxis.m_fY;
+            pVertex->position[2] = vPosition.m_fZ + vXAxis.m_fZ + vYAxis.m_fZ;
             pVertex->u = (float)(nColumn + 1) * fUScale;
             pVertex->v = 1.0f - (float)nRow * fVScale;
             pVertex++;
-            pVertex->position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX + vYAxis.m_fX;
-            pVertex->position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY + vYAxis.m_fY;
-            pVertex->position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ + vYAxis.m_fZ;
+            pVertex->position[0] = vPosition.m_fX - vXAxis.m_fX + vYAxis.m_fX;
+            pVertex->position[1] = vPosition.m_fY - vXAxis.m_fY + vYAxis.m_fY;
+            pVertex->position[2] = vPosition.m_fZ - vXAxis.m_fZ + vYAxis.m_fZ;
             pVertex->u = (float)nColumn * fUScale;
             pVertex->v = 1.0f - (float)nRow * fVScale;
         }

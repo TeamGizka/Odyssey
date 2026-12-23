@@ -380,12 +380,12 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         AddControl(&m_plblScores[i]);
         if (bFade)
         {
-            m_plblIcons[i].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
-            m_plblIcons[i].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
+            m_plblIcons[i].AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
+            m_plblIcons[i].AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
             m_plblNames[i].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
             m_plblNames[i].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
             m_plblScores[i].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
-            m_plblScores[i].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
+            m_plblScores[i].AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
         }
         if (nMove == SCORE_MOVE_NONE)
         {

@@ -672,8 +672,8 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
 
     }
 
-    float fGridX = fX - m_fOriginX;
     float fGridY = (fY - m_fOriginY) / m_fCellSize - 0.5;
+    float fGridX = fX - m_fOriginX;
     int nRow;
     if (fGridY < 0.0f)
     {
@@ -744,10 +744,10 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
         return nCell;
     }
 
-    if (CellContainsPoint(nCell, fX, fY))
-    {
-        return nCell;
-    }
+    if (!(CellContainsPoint(nCell, fX, fY))) {
+
+
+
     for (int nDirection = 0; nDirection < 6; nDirection++)
     {
         if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
@@ -755,7 +755,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
             return GetNeighbourOfCell(nCell, nDirection);
         }
     }
-    return nCell;
+    return nCell; } return nCell;
 }
 
 //

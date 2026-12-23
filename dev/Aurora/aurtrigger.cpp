@@ -288,7 +288,8 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
             vEnd.m_fZ = TRIGGER_PROJECT_BOTTOM;
             hitInfo.ClearOutput();
             Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);
-            if (pScene->HitCheck(vStart, vEnd, &pVertices[i], &hitInfo) ||
+            int nHit = pScene->HitCheck(vStart, vEnd, &pVertices[i], &hitInfo);
+            if (nHit ||
                 pScene->HitCheck(vStart + vOffset, vEnd + vOffset, &pVertices[i], &hitInfo))
             {
                 pVertices[i].m_fZ += TRIGGER_PROJECT_OFFSET;
@@ -296,7 +297,6 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
         }
         pTrigger->m_lstVertices.Add(pVertices[i]);
     }
-
     pTrigger->m_vMaximum = Vector(-TRIGGER_BOUNDS_LIMIT, -TRIGGER_BOUNDS_LIMIT,
                                  -TRIGGER_BOUNDS_LIMIT);
     pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,

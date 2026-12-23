@@ -124,8 +124,8 @@ bool AurGrassMaterialInUse(int nMaterial)
 // PC 0x00611660
 void CAurTriangleBin::CreateArrays()
 {
-    int nTextureStride = m_nVertexSize - sizeof(Vector);
     int nVertices = m_nTriangles * 3 * 2;
+    int nTextureStride = m_nVertexSize - sizeof(Vector);
     int nTextureSize = nVertices * nTextureStride;
     D3DRender::RequestPool(Aurora::POOL_VERTEX, nVertices * sizeof(Vector), 66, 0,
                            &m_nVertexPool);
@@ -137,22 +137,23 @@ void CAurTriangleBin::CreateArrays()
     {
         delete[] m_pVertices;
         m_pVertices = 0;
-        D3DRender::DeletePool(m_nVertexPool);
+        D3DRender::DeletePool(GetVertexPool());
         m_nVertexPool = (unsigned long)-1;
-        D3DRender::DeletePool(m_nTexturePool);
+        unsigned long nTexturePool = m_nTexturePool;
+        D3DRender::DeletePool(nTexturePool);
         m_nTexturePool = (unsigned long)-1;
         return;
     }
 
-    int nTriangles = m_lstTriangles.m_nCount;
-    unsigned char* pTexture = (unsigned char*)D3DRender::LockPool(m_nTexturePool, 0, 0, D3DLOCK_DISCARD);
-    Vector vPosition;
+    unsigned char* pTexture = (unsigned char*)D3DRender::LockPool(GetTexturePool(), 0, 0, D3DLOCK_DISCARD);
     Vector vClumpCenter;
     Vector vNormal;
-    Vector avTriangle[3];
-    Vector vTangent;
-    MdlNodeAABB* pNode = (MdlNodeAABB*)m_pAABB->m_pNode;
     Vector vLightMap;
+    Vector avTriangle[3];
+    Vector vPosition;
+    Vector vTangent;
+    PartAABB* pAABB = m_pAABB;
+    MdlNodeAABB* pNode = (MdlNodeAABB*)pAABB->m_pNode;
     Vector vBitangent;
     Vector vCorner0(-AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 0.0f);
     Vector vCorner1(AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 0.0f);
@@ -161,15 +162,14 @@ void CAurTriangleBin::CreateArrays()
     Vector vBarycentric;
     Quaternion qOrientation;
     int nVertex = 0;
-    for (int nTriangle = 0; nTriangle < nTriangles; nTriangle++)
+    for (int nTriangle = 0; nTriangle < m_lstTriangles.m_nCount; nTriangle++)
     {
-        CAurTriangleListElem& elem = m_lstTriangles[nTriangle];
-        int nBlades = elem.m_nBlades;
+        int nBlades = m_lstTriangles[nTriangle].m_nBlades;
         if (nBlades == 0)
         {
             continue;
         }
-        int nMaterial = elem.m_pFace->m_nSurfaceType;
+        int nMaterial = m_lstTriangles[nTriangle].m_pFace->m_nSurfaceType;
         if (nMaterial >= g_GrassInfo.m_nCount)
         {
             static bool bWarningShownOnce = false;
@@ -185,17 +185,17 @@ void CAurTriangleBin::CreateArrays()
         }
         CAurGrassInfo& info = g_GrassInfo[nMaterial];
         bool bClumped = info.m_fDensity < info.m_fClumpDensity;
-        int nClumpSize = info.m_nClumpSize;
+
         float fClumpRadius = info.m_fClumpRadius;
-        avTriangle[0].m_fX = elem.m_afVertices[0];
-        avTriangle[0].m_fY = elem.m_afVertices[1];
-        avTriangle[0].m_fZ = elem.m_afVertices[2];
-        avTriangle[1].m_fX = elem.m_afVertices[3];
-        avTriangle[1].m_fY = elem.m_afVertices[4];
-        avTriangle[1].m_fZ = elem.m_afVertices[5];
-        avTriangle[2].m_fX = elem.m_afVertices[6];
-        avTriangle[2].m_fY = elem.m_afVertices[7];
-        avTriangle[2].m_fZ = elem.m_afVertices[8];
+        avTriangle[0].m_fX = m_lstTriangles[nTriangle].m_afVertices[0];
+        avTriangle[0].m_fY = m_lstTriangles[nTriangle].m_afVertices[1];
+        avTriangle[0].m_fZ = m_lstTriangles[nTriangle].m_afVertices[2];
+        avTriangle[1].m_fX = m_lstTriangles[nTriangle].m_afVertices[3];
+        avTriangle[1].m_fY = m_lstTriangles[nTriangle].m_afVertices[4];
+        avTriangle[1].m_fZ = m_lstTriangles[nTriangle].m_afVertices[5];
+        avTriangle[2].m_fX = m_lstTriangles[nTriangle].m_afVertices[6];
+        avTriangle[2].m_fY = m_lstTriangles[nTriangle].m_afVertices[7];
+        avTriangle[2].m_fZ = m_lstTriangles[nTriangle].m_afVertices[8];
         if (bClumped)
         {
             vNormal = cross(avTriangle[1] - avTriangle[0], avTriangle[2] - avTriangle[0]);
@@ -214,13 +214,13 @@ void CAurTriangleBin::CreateArrays()
         {
             if (bClumped)
             {
-                bNewClump = nBlade % nClumpSize == 0 && (nBlade + nClumpSize / 2 <= nBlades || nBlade == 0);
+                bNewClump = nBlade % info.m_nClumpSize == 0 && (nBlade + info.m_nClumpSize / 2 <= nBlades || nBlade == 0);
             }
             if (bNewClump)
             {
                 vBarycentric = Vector(rand() * (1.0f / 32768.0f), rand() * (1.0f / 32768.0f),
                                       rand() * (1.0f / 32768.0f) + 0.000001f);
-                vBarycentric /= vBarycentric.m_fX + vBarycentric.m_fY + vBarycentric.m_fZ;
+                vBarycentric /= vBarycentric.GetX() + vBarycentric.m_fY + vBarycentric.m_fZ;
                 vPosition = avTriangle[0] * vBarycentric.m_fX + avTriangle[1] * vBarycentric.m_fY +
                             avTriangle[2] * vBarycentric.m_fZ;
                 vClumpCenter = vPosition;
@@ -308,8 +308,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV;
             if (m_nFlags & MULTI_TEXTURE)
             {
-                pCoordinates[3] = vLightMap.m_fY;
                 pCoordinates[2] = vLightMap.m_fX;
+                pCoordinates[3] = vLightMap.m_fY;
             }
             else if (m_nFlags & FOUR_COMPONENTS)
             {
@@ -347,12 +347,12 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
         }
     }
-    D3DRender::UnlockPool(m_nTexturePool);
+    unsigned long nTexturePool = m_nTexturePool;
+    D3DRender::UnlockPool(nTexturePool);
     m_nFlags |= GRASS_POLYS_BUILT;
     memcpy(D3DRender::LockPool(m_nVertexPool, 0, 0, D3DLOCK_DISCARD), m_pVertices, m_nTriangles * 6 * sizeof(Vector));
     D3DRender::UnlockPool(m_nVertexPool);
 }
-
 // PC 0x00612B00
 void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
 {
@@ -413,7 +413,7 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
                 m_pVertices[i * 6 + 4].m_fY = m_pVertices[i * 6 + 2].m_fY;
             }
         }
-        void* pVertices = D3DRender::LockPool(m_nVertexPool, 0, 0, D3DLOCK_DISCARD);
+        void* pVertices = D3DRender::LockPool(GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
         memcpy(pVertices, m_pVertices, m_nTriangles * 6 * sizeof(Vector));
         D3DRender::UnlockPool(m_nVertexPool);
     }

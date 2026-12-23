@@ -1792,7 +1792,8 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
             {
                 if (GetNextToken(&pTableStart, &nLineSize, szToken, &nSkipped))
                 {
-                    if (strcmp(szToken, "****") == 0)
+                    int nCompare = strcmp(szToken, "****");
+                    if (nCompare == 0)
                     {
                         m_pArrayData[nRow * m_nNumColumns + nEntry] = "";
                     }
@@ -1803,7 +1804,6 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
                 }
                 else
                 {
-                    //
                     //
                     //
                     //

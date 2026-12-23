@@ -392,7 +392,7 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         Vector vOffset1 = vPosition1 - CurrentCamera->m_vPosition;
         Vector vOffset2 = vPosition2 - CurrentCamera->m_vPosition;
         Vector vForward = -CurrentCamera->m_qOrientation.zdir();
-        fDistance1 = (float)fabs(vForward * vOffset1);
+        fDistance1 = (float)fabs((double)(vForward * vOffset1));
         fDistance2 = (float)fabs(vForward * vOffset2);
         int nDistance1 = (int)(fDistance1 * 0.5f);
         int nDistance2 = (int)(fDistance2 * 0.5f);
@@ -1424,8 +1424,8 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     }
     else
     {
-        float fHeight = light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ;
-        float fSquare = fRadius * fRadius - fHeight * fHeight;
+
+        float fSquare = fRadius * fRadius - (light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ) * (light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
         if (fSquare < 0.0f)
             fSquare = 0.0f;
         fRadius = sqrtf(fSquare);
@@ -1470,11 +1470,11 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         vSize = vMaximum - vMinimum;
         float fGobHeight = pGob->m_vBoundingBoxMaximum.m_fZ - pGob->m_vBoundingBoxMinimum.m_fZ;
         Vector vPosition = pGob->m_vPosition;
-        float fWidth = sqrtf(vSize.m_fX * vSize.m_fX + vSize.m_fY * vSize.m_fY);
+        float fWidth = sqrtf((double)(vSize.m_fX * vSize.m_fX + vSize.m_fY * vSize.m_fY));
         float fX = vPosition.m_fX - light.m_vWorldPosition.m_fX;
         float fY = vPosition.m_fY - light.m_vWorldPosition.m_fY;
         float fLightHeight = -(vPosition.m_fZ - light.m_vWorldPosition.m_fZ);
-        float fDistance = sqrtf(fX * fX + fY * fY);
+        float fDistance = sqrtf((double)(fX * fX + fY * fY));
         float fInverse = 1.0f / fDistance;
         Vector vDirection(fInverse * fX, fInverse * fY, 0.0f);
         Vector vAcross(vDirection.m_fY, -vDirection.m_fX, 0.0f);
@@ -3720,7 +3720,8 @@ void Scene::RenderLensFlares()
             hitInfo.m_bReservedA9 = true;
             hitInfo.m_bVisibleObjectsOnly = true;
             hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_GRASS, true);
-            if (HitCheck(CurrentCamera->m_vPosition, pLight->m_vWorldPosition, &vImpact, &hitInfo))
+            int nHit = HitCheck(CurrentCamera->m_vPosition, pLight->m_vWorldPosition, &vImpact, &hitInfo);
+            if (nHit)
             {
                 if (g_bRimLightFadeEnabled)
                     pLight->m_nReserved8C = __max(pLight->m_nReserved8C - DeltaT * LENS_FLARE_FADE_SPEED, 0.0f);
@@ -3758,7 +3759,6 @@ void Scene::RenderLensFlares()
             D3DRender::EnablePixelShaders(33, true, NULL, NULL, NULL, NULL);
             bRenderStateSet = true;
         }
-
         Vector vDirection = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
         float fDistance = magnitude(vDirection);
         vDirection = vDirection / fDistance;

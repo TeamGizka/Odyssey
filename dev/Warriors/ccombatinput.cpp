@@ -464,15 +464,15 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     m_nButtons = MOVE_INPUT_ATTACK;
                     *(float*)&m_nMoveX = pTrigger[nAction].m_nLastValue * INPUT_AXIS_SCALE;
-                    m_pCombat->m_pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
+                    CCombat* pCombat = m_pCombat;
+                    CCombatStyles* pCombatStyles = pCombat->m_pCombatStyles; pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE;
                         if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            float fYaw = fCameraYaw - Yaw(pPlayerCreature->GetOrientation());
-                            Quaternion qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->GetOrientation())), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);
@@ -512,8 +512,8 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            float fYaw = fCameraYaw - Yaw(pPlayerCreature->GetOrientation());
-                            Quaternion qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
+
+                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->GetOrientation())), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);
@@ -568,13 +568,13 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         if (g_pAppBase->GetFocusCreature() != pFocusPlayer->m_oidSelf)
                         {
                             // leaving the focus of somebody else costs focus
-                            int nChange = min((int)(pFocusPlayer->m_cFocus.m_fStatMax * FOCUS_LEAVE_COST), 0);
+
                             if (pFocusPlayer->m_cFocus.m_fStatCur > 0.0f)
                             {
                                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
                                 pEffect->SetCreator(g_pAppBase->GetFocusCreature());
                                 pEffect->SetSubType(CGameEffect::SUBTYPE_SUPERNATURAL);
-                                pEffect->SetInteger(0, nChange);
+                                pEffect->SetInteger(0, (min((int)(pFocusPlayer->m_cFocus.m_fStatMax * FOCUS_LEAVE_COST), 0)));
                                 pEffect->SetUnblockable(TRUE);
                                 pFocusPlayer->ApplyEffect(pEffect, 0, 0);
                             }

@@ -1359,8 +1359,8 @@ int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
                         const Vector& vDirection, float fRadius,
                         const Vector& vMinimum, const Vector& vMaximum)
 {
-    Vector vCenter = (vMinimum + vMaximum) / 2.0f;
-    return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter,
+
+    return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, ((vMinimum + vMaximum) / 2.0f),
                                   (fastmag(vMaximum - vMinimum) * 0.5f)) != 0;
 }
 // PC 0x005C5670

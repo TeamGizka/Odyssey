@@ -1685,7 +1685,8 @@ int CCombatAI::DoAttack(int nMove)
     {
         return FALSE;
     }
-    m_lReserved312.num = 0;
+    CExoArrayList<int>& lReserved312 = m_lReserved312;
+    lReserved312.num = 0;
     int nTry = 0;
     int nRange = 0;
     int nStyle = m_pCreature->GetCurrentStyle();
@@ -1715,15 +1716,15 @@ int CCombatAI::DoAttack(int nMove)
     {
         if (m_nForcedState)
         {
-            m_lReserved312.Add(nFavoredMove);
+            lReserved312.Add(nFavoredMove);
         }
         else if (nMove > 0)
         {
-            m_lReserved312.Add(nFavoredMove);
+            lReserved312.Add(nFavoredMove);
         }
         else if (nFavoredMove != -1)
         {
-            m_lReserved312.Add(nFavoredMove);
+            lReserved312.Add(nFavoredMove);
         }
         else
         {
@@ -1765,7 +1766,6 @@ int CCombatAI::DoAttack(int nMove)
                     nMoves = 0;
                 }
             } while (nMoves == 0 && nRangeTries > 0);
-
             int nDistanceTries = 4;
             float fTolerance = 1.0f;
             BOOL bOutOfRange;
@@ -1830,18 +1830,18 @@ int CCombatAI::DoAttack(int nMove)
                         float fMinRange = GetMoveMinRange(nAnimation, nStyle);
                         if (m_fTargetDistance >= fMinRange - fTolerance && fMaxRange + fTolerance >= m_fTargetDistance)
                         {
-                            m_lReserved312.Add(nAttack);
+                            lReserved312.Add(nAttack);
                             continue;
                         }
                         bOutOfRange = TRUE;
                     }
                     if (nDistanceTries == 1)
                     {
-                        m_lReserved312.Add(nAttack);
+                        lReserved312.Add(nAttack);
                     }
                 }
                 nDistanceTries--;
-                if (m_lReserved312.num > 0 || !bOutOfRange)
+                if (lReserved312.num > 0 || !bOutOfRange)
                 {
                     break;
                 }
@@ -1850,9 +1850,9 @@ int CCombatAI::DoAttack(int nMove)
         }
 
         nSelected = -1;
-        if (m_lReserved312.num)
+        if (lReserved312.num)
         {
-            nSelected = m_lReserved312[g_pExoBase->Random() % m_lReserved312.num];
+            nSelected = lReserved312[g_pExoBase->Random() % lReserved312.num];
             if (nSelected >= 0)
             {
                 int nRepeat = 1;

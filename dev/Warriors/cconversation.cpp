@@ -1056,7 +1056,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
         return FALSE;
     }
 
-    int nConversationNumber = m_nConversationNumber;
+
     unsigned long nReplies = 1;
     for (unsigned long i = 0; i < m_pEntries[m_nCurrentEntry].m_nReplies; i++)
     {
@@ -1066,7 +1066,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
             pReplyIndices[nReplies++] = i;
         }
     }
-    m_nConversationNumber = nConversationNumber;
+    m_nConversationNumber = m_nConversationNumber;
 
     BOOL bNoReplies = (nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty()));
 

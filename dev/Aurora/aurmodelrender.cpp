@@ -318,8 +318,8 @@ void RenderLightMapped(PartTriMesh* pPart)
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
-    D3DRender::SetActiveTexture(1);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    D3DRender::SetActiveTexture(1);
     D3DRender::SetActiveTexture(0);
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
@@ -340,12 +340,12 @@ void RenderFabric(PartTriMesh* pPart)
     {
         pMaterial = pNode->m_pNodeMaterial;
     }
-    if (pMaterial == 0 || pMaterial->m_pTexture0->IsNull() || pMaterial->m_pTexture1->IsNull() || pMaterial->m_pTexture2->IsNull())
+    CAurTexture* pTexture1 = pMaterial->m_pTexture1;
+    if (pMaterial == 0 || pMaterial->m_pTexture0->IsNull() || pTexture1->IsNull() || pMaterial->m_pTexture2->IsNull())
     {
         RenderBase(pPart);
         return;
     }
-
     if (pSkin != 0 && !RenderSystem::r_settings.m_bSoftwareSkinning)
     {
         VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FABRIC];
@@ -2242,8 +2242,8 @@ void PartTriMesh::Draw(bool bRenderChildren)
             D3DRender::SetDepthMask(TRUE);
             D3DRender::SetStencilMask(255);
             D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
-            enablerimlighting = nRimLighting;
             D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
+            enablerimlighting = nRimLighting;
             break;
         }
         case 19:

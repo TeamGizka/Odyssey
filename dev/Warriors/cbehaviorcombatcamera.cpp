@@ -480,14 +480,14 @@ void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float
     vDirection = vTarget - vPosition;
     vDirection.Normalize();
     float fBlend = 1.0f - (float)pow(0.5f, fTimeStep * 100.0f);
-    CAurScene* pScene = m_pObject->GetScene();
+
     if (pPlayer)
     {
-        pScene->SetSceneFocus(m_pMoveCamera->GetCameraHookPosition(pPlayer, FALSE));
+        m_pObject->GetScene()->SetSceneFocus(m_pMoveCamera->GetCameraHookPosition(pPlayer, FALSE));
     }
     else
     {
-        pScene->SetSceneFocus(m_pMoveCamera->GetCameraHookPosition(m_pTarget1, FALSE));
+        m_pObject->GetScene()->SetSceneFocus(m_pMoveCamera->GetCameraHookPosition(m_pTarget1, FALSE));
         vDirection = pPlayer->m_cPositional.m_vOrientation;
     }
     Quaternion qLook = CAurCamera::GetLookAtOrientation(vDirection, zaxis);

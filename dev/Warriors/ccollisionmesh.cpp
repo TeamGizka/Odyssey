@@ -2577,7 +2577,8 @@ void CCollisionMesh::CreateNewMaterialIDs()
     for (int nFace = 0; nFace < GetNumTriangles(); nFace++)
     {
         int nSurface;
-        if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
+        CAurRoom* pAurRoom = m_pAurRoom;
+        if (m_pAurRoom && pAurRoom->m_pWalkMesh && pAurRoom->m_pWalkMesh->m_pNode)
         {
             nSurface = GetWalkMeshNode()->m_lFaces.m_pList[nFace].m_nSurfaceType;
         }
@@ -2585,7 +2586,6 @@ void CCollisionMesh::CreateNewMaterialIDs()
         {
             nSurface = GetTriangleMaterial(nFace);
         }
-
         int nWalk;
         int nDrivable;
         int nLineOfSight;

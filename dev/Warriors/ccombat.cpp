@@ -307,42 +307,42 @@ BOOL CCombat::CheckSelectNewTarget()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    if (!pPlayer->m_bTargetLock)
+    if (pPlayer->m_bTargetLock)
     {
-        return FALSE;
-    }
-    if (pPlayer->m_cTargetingSystem.GetMainCombatTarget() == CObjectId::INVALID_OID)
-    {
-        return TRUE;
-    }
-    if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
-    {
-        return TRUE;
-    }
-    if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
-    {
-        return TRUE;
-    }
-    if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable())
-    {
-        CCreature* pTarget = pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCCreature();
-        if (pTarget->GetIsStunnedOrKnockedDown())
+        if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID)
         {
-            if (!pPlayer->GetIsStunnedOrKnockedDown())
+            return TRUE;
+        }
+        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
+        {
+            return TRUE;
+        }
+        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+        {
+            return TRUE;
+        }
+        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable())
+        {
+            CCreature* pTarget = pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCCreature();
+            if (pTarget->GetIsStunnedOrKnockedDown())
             {
-                pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
+                if (!pPlayer->GetIsStunnedOrKnockedDown())
+                {
+                    pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
+                }
+                return TRUE;
             }
-            return TRUE;
+            if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->m_nFaction == STANDARD_FACTION_NEUTRAL)
+            {
+                return TRUE;
+            }
         }
-        if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->m_nFaction == STANDARD_FACTION_NEUTRAL)
+        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable() &&
+            pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable()->m_nState == ARTPLACEABLE_STATE_DESTROYED)
         {
             return TRUE;
         }
-    }
-    if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable() &&
-        pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable()->m_nState == ARTPLACEABLE_STATE_DESTROYED)
-    {
-        return TRUE;
+        return FALSE;
     }
     return FALSE;
 }

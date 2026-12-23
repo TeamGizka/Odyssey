@@ -1045,47 +1045,49 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
                 lCreatures.Add(nIndex);
         }
     }
-    m_bFlipped = m_lAreas[m_nPlayerArea]->m_bFlipped;
+    CWorldMapAreaStorage* pPlayerArea = m_lAreas[m_nPlayerArea];
+    m_bFlipped = pPlayerArea->m_bFlipped;
     m_nNumWaypointNotes = lWaypoints.num;
-    m_lMapNotes.SetSize(lWaypoints.num + lCreatures.num);
+    CExoArrayList<CGuiLabel>& lMapNotes = m_lMapNotes;
+    lMapNotes.SetSize(lWaypoints.num + lCreatures.num);
     unsigned int nNote;
     for (nNote = 0; nNote < (unsigned int)lWaypoints.num; nNote++)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
         if (pObject->AsCWaypoint()->m_bMapNoteDisplay)
         {
-            m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-            m_lMapNotes[nNote].m_nUserData = lWaypoints[nNote];
-            CGuiExtent cExtent = m_lblMapNote.m_cExtent;
+            CGuiLabel& lblMapNote = m_lblMapNote;
+            lMapNotes[nNote].Initialize(lblMapNote.m_cExtent, &lblMapNote);
+            lMapNotes[nNote].m_nUserData = lWaypoints[nNote];
+            CGuiExtent cExtent = lblMapNote.m_cExtent;
             cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fX;
             cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fY;
             cExtent = ConvertAreaToScreen(cExtent);
-            m_lMapNotes[nNote].SetExtent(cExtent);
+            lMapNotes[nNote].SetExtent(cExtent);
             CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
             if (cIcon.GetLength() <= 0)
                 cIcon = "ui_mp_reg";
-            m_lMapNotes[nNote].m_cBorder.m_cParams.SetFillImage(cIcon, 0);
-            AddControl(&m_lMapNotes[nNote]);
+            lMapNotes[nNote].m_cBorder.m_cParams.SetFillImage(cIcon, 0);
+            AddControl(&lMapNotes[nNote]);
         }
     }
     for (nNote = 0; nNote < (unsigned int)lCreatures.num; nNote++)
     {
         int nLabel = lWaypoints.num + nNote;
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
-        m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-        m_lMapNotes[nLabel].m_nUserData = lCreatures[nNote];
+        lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
+        lMapNotes[nLabel].m_nUserData = lCreatures[nNote];
         CGuiExtent cExtent = m_lblMapNote.m_cExtent;
         cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fX;
         cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
         cExtent = ConvertAreaToScreen(cExtent);
-        m_lMapNotes[nLabel].SetExtent(cExtent);
-        m_lMapNotes[nLabel].m_cBorder.m_cParams.SetFillImage("ui_mp_plot");
-        AddControl(&m_lMapNotes[nLabel]);
+        lMapNotes[nLabel].SetExtent(cExtent);
+        lMapNotes[nLabel].m_cBorder.m_cParams.SetFillImage("ui_mp_plot");
+        AddControl(&lMapNotes[nLabel]);
     }
-    for (unsigned int nLabel = 0; nLabel < m_lMapNotes.num; nLabel++)
-        m_lMapNotes[nLabel].m_bEnabled = FALSE;
+    for (unsigned int nLabel = 0; nLabel < lMapNotes.num; nLabel++)
+        lMapNotes[nLabel].m_bEnabled = FALSE;
 }
-
 // PC 0x0058E0E0
 void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
 {
@@ -1670,8 +1672,6 @@ void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nPar
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
-//
-//
 //
 //
 //

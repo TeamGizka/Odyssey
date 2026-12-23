@@ -356,7 +356,7 @@ void RenderSkinnedVP(PartSkin* pPart)
     Part* pRoot = pPart;
     if (pPart->m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
     {
-        while (pRoot->m_pParent != 0)
+        while (pRoot->GetParent() != 0)
         {
             pRoot = pRoot->GetParent();
         }
@@ -378,13 +378,13 @@ void RenderSkinnedVP(PartSkin* pPart)
 
     for (int i = 0; i < pNode->m_nBoneMap; i++)
     {
-        int nBone = pNode->m_pnBoneMap[i];
-        if (nBone != -1)
+
+        if (pNode->m_pnBoneMap[i] != -1)
         {
             Vector vBone = vTranslation + qRotation * (tbones[i] + qbones[i] * pNode->m_lstTBoneRefInv[i]);
-            Quaternion qBone = qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i]);
-            Matrix mBone = qBone.getmatrix();
-            int nConstant = VertexProgram::GetStartingConstantForBone(nBone);
+
+            Matrix mBone = (qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
+            int nConstant = VertexProgram::GetStartingConstantForBone(pNode->m_pnBoneMap[i]);
             g_vbones[nConstant] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX);
             g_vbones[++nConstant] = _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY);
             g_vbones[++nConstant] = _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ);

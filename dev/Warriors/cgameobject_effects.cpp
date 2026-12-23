@@ -142,8 +142,8 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 
     pEffect->m_bSkipOnLoad = m_nApplyDepth != 0 || !pEffect->m_bExpose;
 
-    BOOL bResisted = FALSE;
     BOOL bCanResist = FALSE;
+    BOOL bResisted = FALSE;
     if (GetParent()->GetId() != pEffect->m_oidCreator)
     {
         if ((pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted)
@@ -157,7 +157,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
     {
         if (bResisted)
         {
-            if (nResisted || GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING) || pEffect->m_nType == EFFECT_TYPE_KNOCKBACK)
+            if (nResisted || GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING) || pEffect->GetType() == EFFECT_TYPE_KNOCKBACK)
             {
                 bShowResist = FALSE;
             }

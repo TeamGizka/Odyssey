@@ -1549,7 +1549,8 @@ void PartCloth::DoCollisions()
                                 {
                                     Vector vStart;
                                     Vector vEnd;
-                                    vStart = pCollision->AsPartCollisionCapsule()->m_vCenter;
+                                    PartCollisionCapsule* pPartCollisionCapsule = pCollision->AsPartCollisionCapsule();
+                                    vStart = pPartCollisionCapsule->m_vCenter;
                                     vEnd = *pCollision->AsPartCollisionCapsule()->GetEnd2();
                                     float fDistance = DistPointSeg(vCenter, vStart, vEnd, &vClosest);
                                     bInRange = fDistance < (pCollision->GetClothRadius() + pNode->m_fSphereRadius) * (pCollision->GetClothRadius() + pNode->m_fSphereRadius);
@@ -1579,7 +1580,6 @@ void PartCloth::DoCollisions()
             }
         }
     }
-
     Vector vPushOut;
     {
         Vector vMinimum;
@@ -1605,16 +1605,16 @@ void PartCloth::DoCollisions()
         }
     }
 
-    for (int nIndex = 0; nIndex < m_lHardConstraints.m_nCount; ++nIndex)
+    List<HardConstraint>& lHardConstraints = m_lHardConstraints;
+    for (int nIndex = 0; nIndex < lHardConstraints.m_nCount; ++nIndex)
     {
-        HardConstraint& cConstraint = m_lHardConstraints[nIndex];
+        HardConstraint& cConstraint = lHardConstraints[nIndex];
         Vector vPosition;
         Quaternion qOrientation;
         cConstraint.m_pPart->GetWorld(vPosition, qOrientation);
         m_pPositions[cConstraint.m_nVertex] = qOrientation * cConstraint.m_vPosition + vPosition;
     }
 }
-
 
 // PC 0x00605D20
 void PartCloth::CalculateNormals()
@@ -4681,11 +4681,11 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
         }
         if (bAnimateEvents)
         {
-            AnimateEvents(this, pRun->m_pAnimation, pRun->m_fPreviousTime, pRun->m_fTime, nEventFlags);
+            float fPreviousTime = pRun->m_fPreviousTime;
+            AnimateEvents(this, pRun->m_pAnimation, fPreviousTime, pRun->m_fTime, nEventFlags);
         }
     }
 }
-
 // PC 0x005FF880
 Quaternion Interpolate(const Quaternion& qFirst, const Quaternion& qSecond, float fPosition)
 {

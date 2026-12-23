@@ -319,12 +319,12 @@ CRoom::CRoom()
     m_fWindUpdate = 2.0f;
     m_fWindGustMax = 2.0f;
     m_fPixelFlareThresholdAlpha = 2.0f;
-    m_vPixelFlareThreshold.m_fX = 0.92f;
-    m_vPixelFlareThreshold.m_fZ = 0.85f;
-    m_vPixelFlareThreshold.m_fY = 0.85f;
+    Vector& vPixelFlareThreshold = m_vPixelFlareThreshold;
+    vPixelFlareThreshold.m_fX = 0.92f;
+    vPixelFlareThreshold.m_fZ = 0.85f;
+    vPixelFlareThreshold.m_fY = 0.85f;
     m_fFadeTime = 0.0f;
     m_pEnvironmentModel = NULL;
-
     m_pWalkMeshRoom = NULL;
     m_vBoundingBoxMin.m_fX = 1000000.0f;
     m_vBoundingBoxMin.m_fY = 1000000.0f;

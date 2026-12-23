@@ -776,7 +776,8 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nEffectParam);
                 if (pEffect->m_nSubType & CGameEffect::DURATION_MASK)
                 {
-                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(pAttacker->m_nCutsceneMove)->m_fEffectDuration / (g_pAppBase->m_fFrameTime * 1000.0f);
+                    int nCutsceneMove = pAttacker->m_nCutsceneMove;
+                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(nCutsceneMove)->m_fEffectDuration / (g_pAppBase->m_fFrameTime * 1000.0f);
                 }
                 pEffect->m_bScripted = TRUE;
             }
@@ -806,7 +807,6 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
             pEffect->SetObjectID(1, pAttacker->GetId());
             pTarget->ApplyEffect(pEffect, FALSE, FALSE);
         }
-
         if (!pAttacker->ResolveHarmonicCombos(pTarget->GetId(), nAnimation, nStyle))
         {
             if (!bCutscene)
