@@ -1276,9 +1276,9 @@ void MdlNode::ProcessSkinSeams()
         Vector vNormal;
         Vector vDifference;
         List<MdlNodeTriMesh*> lstStumpNodes;
-        Model* pStumpModel = 0;
         Vector vStumpPosition;
         Quaternion qStumpOrientation;
+        Model* pStumpModel = 0;
         MdlNode* pStumpNode = 0;
         MdlNode* pAttachNode = 0;
         bool bStumpNode = false;
@@ -1436,16 +1436,20 @@ void MdlNode::ProcessSkinSeams()
 
                 if (pStumpModel != 0 && (pStumpNode != 0 || pAttachNode != 0))
                 {
-                    bExternal = ProcessExternalSkinSeams(lstStumpNodes, vStumpPosition, qStumpOrientation, vPosition,
-                                                         vNormal, bStumpNode);
-                    if (bExternal)
+                    if (ProcessExternalSkinSeams(lstStumpNodes, vStumpPosition, qStumpOrientation, vPosition, vNormal,
+                                                 bStumpNode))
                     {
+                        bExternal = true;
                         MdlNodeTriMesh* pMesh = lstNodes[nNode];
                         if (pMesh->m_nVertexFormat & VERTEX_FORMAT_ALPHA)
                         {
                             lstAlphas.Add((float*)(pBuffer + pMesh->m_nAlphaOffset + pMesh->m_nVertexOffset +
                                                    nVertex * pMesh->m_nVertexStride));
                         }
+                    }
+                    else
+                    {
+                        bExternal = false;
                     }
                 }
                 if (!bExternal)
@@ -1460,15 +1464,17 @@ void MdlNode::ProcessSkinSeams()
                 int i;
                 for (i = 0; i < lstNormals.m_nCount; i++)
                 {
-                    if (bExternal)
-                    {
-                        vLocalNormal = -lstOrientations[nNode] * vNormal;
-                    }
-                    else
+                    if (!bExternal)
                     {
                         vLocalNormal = -lstOrientations[lstNormalNodes[i]] * vNormal;
                     }
-                    lstNormals[i]->normal = vLocalNormal;
+                    else
+                    {
+                        vLocalNormal = -lstOrientations[nNode] * vNormal;
+                    }
+                    lstNormals[i]->normal.m_fX = vLocalNormal.m_fX;
+                    lstNormals[i]->normal.m_fY = vLocalNormal.m_fY;
+                    lstNormals[i]->normal.m_fZ = vLocalNormal.m_fZ;
                 }
                 for (i = 0; i < lstAlphas.m_nCount; i++)
                 {
