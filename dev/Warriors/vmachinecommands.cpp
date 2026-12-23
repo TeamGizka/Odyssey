@@ -11725,7 +11725,16 @@ int CVirtualMachineCommands::ExecuteCommandGetLockInfo(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
-    if (nCommandId == COMMAND_GET_LOCK_KEY_REQUIRED || nCommandId == COMMAND_GET_LOCK_KEY_ITEM)
+    if (nCommandId == COMMAND_GET_LOCK_KEY_REQUIRED)
+    {
+        nResult = FALSE;
+        if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
+        {
+            CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+            nResult = pPlaceable->m_nKeyItemId;
+        }
+    }
+    else if (nCommandId == COMMAND_GET_LOCK_KEY_ITEM)
     {
         nResult = FALSE;
         if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
@@ -11859,15 +11868,6 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxHealth(int nCommandId, int nPar
     return pVirtualMachine->StackPushInteger(nMaxHealth) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
