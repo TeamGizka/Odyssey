@@ -843,16 +843,17 @@ void CPanelMenu::LoadRoom()
     {
         for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)
         {
-            if (pScene->ActivateCameraParms(pScene->m_pRooms ? &pScene->m_pRooms[nRoom] : NULL))
+            if (pScene->ActivateCameraParms(pScene->m_pRooms == NULL ? NULL : &pScene->m_pRooms[nRoom]))
             {
-                m_pRoom = pScene->m_pRooms ? &pScene->m_pRooms[nRoom] : NULL;
+                m_pRoom = pScene->m_pRooms == NULL ? NULL : &pScene->m_pRooms[nRoom];
                 return;
             }
         }
         Vector vCameraPosition(-28.169f, -29.261f, -15.276f);
         pScene->PointCameraAtPosition(Vector(-15.505f, -28.676f, 13.18f), 0.0f, &vCameraPosition);
+        CAurCamera* pCamera = pScene->m_pCamera;
         CAurScene* pAurScene = pScene->m_pScene;
-        pAurScene->SetSceneFocus(pScene->m_pCamera->GetPosition());
+        pAurScene->SetSceneFocus(pCamera->GetPosition());
     }
 }
 
@@ -877,7 +878,6 @@ void CPanelMenu::InitMenuItems()
     }
 }
 
-//
 //
 //
 //
