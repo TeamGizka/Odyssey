@@ -32,11 +32,7 @@ public:
     // PC 0x00436740
     int GetMoveAnimation(int nMove, unsigned int nStyle)
     {
-        if (m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
-        }
-        return 0;
+        return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation : 0;
     }
 
     // PC 0x004B5FB0
