@@ -562,7 +562,9 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
 
     if (fNormalDotVelocity == 0.0f)
     {
-        if (fabs(fSignedDistance) >= fRadius)
+        float fDistance = fSignedDistance;
+        unsigned long nDistance = *(unsigned long*)&fDistance & 0x7FFFFFFF;
+        if (*(float*)&nDistance >= fRadius)
         {
             return 0;
         }
@@ -951,8 +953,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
-//
-//
 //
 //
 //
