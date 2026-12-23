@@ -176,6 +176,15 @@ void CPanelPlayerStatus::AddStandardStatus(ePlayerStatus nStatus, float fDuratio
     cScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.2f, 3.0f, GUI_EVENT_TYPE_APPEND);
 }
 
+// no PC address: expanded in its callers (Android x86 0x0061BD50)
+void CPanelPlayerStatus::SetMoneyTextExtent(CGuiExtent cExtent)
+{
+    m_lblMoneyText.SetExtent(cExtent);
+    cExtent.m_nLeft += 2;
+    cExtent.m_nTop += 2;
+    m_lblMoneyTextB.SetExtent(cExtent);
+}
+
 // PC 0x0057F570
 void CPanelPlayerStatus::PositionMoneyText()
 {
@@ -191,15 +200,8 @@ void CPanelPlayerStatus::PositionMoneyText()
     pText->m_bEnabled = TRUE;
     pTextB->m_bEnabled = TRUE;
     CGuiExtent cText = m_lblMoneyText.m_cExtent;
-    int nTop = cExtent.m_nTop + (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
-    cExtent.m_nHeight = cText.m_nHeight;
-    cExtent.m_nTop = nTop;
-    cExtent.m_nLeft = cText.m_nLeft;
-    cExtent.m_nWidth = cText.m_nWidth;
-    pText->SetExtent(cExtent);
-    cExtent.m_nLeft += 2;
-    cExtent.m_nTop += 2;
-    pTextB->SetExtent(cExtent);
+    cText.m_nTop = cExtent.m_nTop + (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
+    SetMoneyTextExtent(cText);
 }
 
 // PC 0x0057F630
@@ -209,11 +211,8 @@ void CPanelPlayerStatus::InitMoneyText(int nAmount)
     m_lblMoneyTextB.m_cText.m_cParams.SetText(CExoString(nAmount));
     int nWidth = m_lblMoneyText.m_cText.GetIdealWidth(1);
     CGuiExtent cText = m_lblMoneyText.m_cExtent;
-    CGuiExtent cExtent(cText.m_nLeft, cText.m_nTop, nWidth, cText.m_nHeight);
-    m_lblMoneyText.SetExtent(cExtent);
-    cExtent.m_nLeft += 2;
-    cExtent.m_nTop += 2;
-    m_lblMoneyTextB.SetExtent(cExtent);
+    cText.m_nWidth = nWidth;
+    SetMoneyTextExtent(cText);
     BringControlToFront(&m_lblMoneyTextB);
     BringControlToFront(&m_lblMoneyText);
     CGuiExtent cPanelExtent = m_cExtent;

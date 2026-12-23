@@ -64,6 +64,7 @@ public:
     int GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent);
     void AddFarRightStatus(ePlayerStatus nStatus);
     void AddStandardStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szIcon, int nAmount);
+    void SetMoneyTextExtent(CGuiExtent cExtent);
     void PositionMoneyText();
     void InitMoneyText(int nAmount);
     void RepositionLabels(int nFrom);
