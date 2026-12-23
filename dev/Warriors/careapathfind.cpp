@@ -596,8 +596,6 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         cCreatureInfo = *pHitInfo;
         cTriggerInfo = *pHitInfo;
     }
-    BOOL bNoCreatures = FALSE;
-    BOOL bNoRoom = FALSE;
     BOOL bNoTriggers = FALSE;
     cPlaceableInfo.m_oidBlocker = 0xFFFFFFFF;
     cCreatureInfo.m_oidBlocker = 0xFFFFFFFF;
@@ -608,6 +606,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     vFrom = vStart;
     vTo = vEnd;
     BOOL bNoPlaceables = fWidth >= 0.0f && NoPlaceablesOnLine(vFrom, vTo, fWidth, &cPlaceableInfo, FALSE, oidIgnore);
+    BOOL bNoCreatures = FALSE;
     if (oidIgnore != CObjectId::INVALID_OID)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidIgnore);
@@ -643,6 +642,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     }
     fMinHeight = min(cStartHit.m_vHitPosition.m_fZ, cEndHit.m_vHitPosition.m_fZ) - AREA_LINE_ROOM_MARGIN;
     fMaxHeight = max(cStartHit.m_vHitPosition.m_fZ, cEndHit.m_vHitPosition.m_fZ) + fHeight + AREA_LINE_ROOM_MARGIN;
+    BOOL bNoRoom = FALSE;
     while (pRoom)
     {
         if (pHitInfo)
