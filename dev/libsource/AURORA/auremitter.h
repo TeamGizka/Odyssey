@@ -292,9 +292,6 @@ public:
 
     char* TranslateNodeName();
     void PostProcessDispatch();
-#ifdef _XBOX
-    void SortChildrenByTransparency();
-#endif
     void ProcessSkinSeams();
     void ReorderChildren();
     int CreateSkinNodeList(List<MdlNodeTriMesh*>& lstNodes);

@@ -11779,6 +11779,11 @@ char* MarkLog(char* szArgs)
     g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
     return "Log has been duly noted!";
 }
+// Dead code: not in the PC executable
+void rendertilepathnodes(char* szArgs)
+{
+    g_pAppManager->GetClientExoApp()->RenderTilePathNodes(atoi(szArgs) != 0);
+}
 ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
 
 #include "nwsmodule.h"

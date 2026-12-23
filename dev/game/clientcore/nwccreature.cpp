@@ -419,6 +419,17 @@ void HitGroundEvent(CAurObject* pObject, char* sEvent, void* pData)
             sSound.CStr(), pCreature->m_vPosition, 0.0f, 0, 0, 0, 0.0f, 0.0f);
     }
 }
+// Dead code: not in the PC executable
+CSWCCreature* GetCreature(OBJECT_ID oidCreature)
+{
+    CGameObject* pGameObject = NULL;
+    if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->GetGameObject(oidCreature, &pGameObject) ==
+        CGameObjectArray::SUCCESS)
+    {
+        return pGameObject->AsSWCCreature();
+    }
+    return NULL;
+}
 // PC 0x00657910 GOG 0x006577C0 Xbox 0x000371A0
 CSWCCombatAttackData::CSWCCombatAttackData()
 {

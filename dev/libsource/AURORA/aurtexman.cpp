@@ -3020,6 +3020,11 @@ int AurTextureResetAll()
     }
     return RefreshTextures.m_nCount;
 }
+// Dead code: not in the PC executable
+int AurTextureGetMem()
+{
+    return maxtexmem;
+}
 #ifdef _XBOX  // PC 0x00423500 GOG 0x004235B0
 int AurTextureSetMem(int nMem)  // Xbox 0x002991E0
 #else
@@ -4471,7 +4476,7 @@ void CAurTextureBasic::ReduceToLevel()  // Xbox 0x002960A0
             if (nLevels != 0)
             {
                 nFactor = 2 << (nLevels - 1);
-                m_pImage = ImageDownSampleBy(m_nWidth, m_nHeight, pImage, nFactor);
+                m_pImage = ImageDownSampleToRequiredSize(m_nWidth, m_nHeight, pImage, nFactor);
                 AurTextureFreeImage(pImage, m_nWidth, m_nHeight, m_nBPP, m_nCompressedSize, m_nDataSize, m_nTxiSize,
                                     &m_bRasterAllocated, m_bProcessed, false);
             }
@@ -4647,4 +4652,76 @@ const char* setpalettes(char* sCommand)
     return "Palettes are set";
 }
 
+#endif
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+int AurSetPalette(int nPalette, char* sName)
+{
+    int nRows = (nPalette + 1) * 256;
+    if (nRows > paletteheight)
+    {
+        unsigned char* pOld = paletteimage;
+        int nOldHeight = paletteheight;
+        paletteheight = nRows;
+        paletteimage = new unsigned char[palettewidth * nRows * palettebpp];
+        if (pOld != NULL)
+        {
+            ImageCopy(paletteimage, pOld, palettewidth, nOldHeight, palettebpp);
+            delete[] pOld;
+        }
+    }
+    int nWidth;
+    int nHeight;
+    int nBPP;
+    int nCompressedSize;
+    int nDataSize;
+    int nTxiSize;
+    Aurora::AuroraTextureFormats nFormat;
+    float fAlpha;
+    bool bProcessed;
+    short nNumMipMaps;
+    unsigned char* pImage = AurGetImageWrapper(sName, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize,
+                                               &nFormat, &fAlpha, &bProcessed, &nNumMipMaps, FALSE);
+    if (pImage == NULL)
+    {
+        return -1;
+    }
+    ImageFlipY(pImage, nWidth, nHeight, nBPP);
+    ImageCopy(paletteimage + nPalette * 0x40000, pImage, nWidth, nHeight, nBPP);
+    bool bAllocated = true;
+    if (AurReleaseRaster == NULL)
+    {
+        bAllocated = false;
+    }
+    int nBytesPerBlock = 8;
+    int nFaces = 1;
+    if (nBPP == 4)
+    {
+        nBytesPerBlock = 16;
+    }
+    int nLevelWidth = nWidth;
+    int nLevelHeight = nHeight;
+    if (nLevelHeight / nLevelWidth == 6)
+    {
+        nFaces = 6;
+        nLevelHeight /= 6;
+    }
+    int nSize = nCompressedSize;
+    if (nSize != 0)
+    {
+        for (int i = 0; i < nNumMipMaps - 1; i++)
+        {
+            nLevelHeight >>= 1;
+            nLevelWidth >>= 1;
+            nSize += ((nLevelWidth + 3) / 4) * ((nLevelHeight + 3) / 4) * nBytesPerBlock;
+        }
+        if (nFaces == 6)
+        {
+            nSize *= 6;
+        }
+    }
+    AurTextureFreeImage(pImage, nWidth, nHeight, nBPP, nSize, nDataSize, nTxiSize, &bAllocated, bProcessed, false);
+    return nPalette;
+}
 #endif

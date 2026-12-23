@@ -485,8 +485,8 @@ char* trace(char* szCommand)
 }
 #endif
 
-#ifdef _XBOX
-void AurSetStringColor(char* szColors)
+// Dead code: not in the PC executable
+void SetConsoleFontColor(char* szColors)
 {
     g_cDefCol = CStringColor(1.0f, 1.0f, 1.0f, 1.0f);
     g_cDefCol2 = CStringColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -497,7 +497,6 @@ void AurSetStringColor(char* szColors)
         g_cDefCol2 = g_cDefCol;
     }
 }
-#endif
 
 #ifdef _XBOX
 PostedString::~PostedString()

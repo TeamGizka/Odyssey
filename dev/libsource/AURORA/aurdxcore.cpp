@@ -7576,7 +7576,7 @@ int GLRender::BuildShadowArray(const Vector& vLight, const float& fRadius,  // X
     return nUsed;
 }
 
-int __cdecl CompareTransparencyHint(const void* pFirst, const void* pSecond)
+int __cdecl SiblingOrderCmp(const void* pFirst, const void* pSecond)
 {
     MdlNodeTriMesh* pFirstMesh = (*(MdlNode**)pFirst)->AsMdlNodeTriMesh();
     MdlNodeTriMesh* pSecondMesh = (*(MdlNode**)pSecond)->AsMdlNodeTriMesh();

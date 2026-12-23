@@ -291,6 +291,45 @@ int lookupsize = 0;
 
 int AurATIFrameBufferModificationsAvailable();
 int AurATIFragmentShaderAvailable();
+// Dead code: not in the PC executable
+int AurCompiledVertexArraysAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = (EXT_COMPILED_VERTEX_ARRAY_BIT & existingextensions) ==
+                    EXT_COMPILED_VERTEX_ARRAY_BIT;
+    }
+
+    return returnval;
+}
+// Dead code: not in the PC executable
+int AurPBufferAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = (WGL_ARB_RENDER_TO_TEXTURE_BIT & existingextensions) ==
+                    WGL_ARB_RENDER_TO_TEXTURE_BIT;
+    }
+
+    return returnval;
+}
+// Dead code: not in the PC executable
+int AurTruformAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = (ATIX_PN_TRIANGLES_BIT & existingextensions) ==
+                    ATIX_PN_TRIANGLES_BIT;
+    }
+
+    return returnval;
+}
 // PC 0x00475310 GOG 0x004754A0
 int AurATIFragmentShaderAvailable()
 {
@@ -383,6 +422,11 @@ int AurBumpyShinyAvailable()
     }
 
     return returnval;
+}
+// Dead code: not in the PC executable
+int AurSwapControlAvailable()
+{
+    return (EXT_SWAP_CONTROL_BIT & existingextensions) == EXT_SWAP_CONTROL_BIT;
 }
 // PC 0x004754C0 GOG 0x00475650
 int AurMultiTextureAvailable()
@@ -554,6 +598,21 @@ int AurAnisotropicFilterAvailable()
 
     return returnval;
 }
+// Dead code: not in the PC executable
+int AurRangeFenceAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        unsigned int nBits =
+            NV_FENCE_BIT | NV_VERTEX_ARRAY_RANGE_BIT | NV_VERTEX_ARRAY_RANGE2_BIT;
+
+        returnval = (nBits & existingextensions) == nBits;
+    }
+
+    return returnval;
+}
 // PC 0x004756C0 GOG 0x00475850
 int AurSGIMipmapAvailable()
 {
@@ -620,6 +679,18 @@ int AurTwoSidedStencilAvailable()
     if (returnval == -1)
     {
         returnval = (GL_STENCIL_TWO_SIDED_BIT & existingextensions) != 0;
+    }
+
+    return returnval;
+}
+// Dead code: not in the PC executable
+int AurBufferRegionAvailable()
+{
+    static int returnval = -1;
+
+    if (returnval == -1)
+    {
+        returnval = (WGL_ARB_BUFFER_REGION_BIT & existingextensions) != 0;
     }
 
     return returnval;

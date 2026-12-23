@@ -279,6 +279,18 @@ void AurDisableForceSight()
 {
     g_ForceSight = false;
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void AurSetImageSpaceSoftShadowState(bool bEnabled)
+{
+    GLRender::cm_bSetUpImageSpaceShadows = bEnabled;
+}
+// Dead code: not in the PC executable
+void AurFrameBufferSetUpState(bool bEnabled)
+{
+    GLRender::cm_bSetUpFrameBuffer = bEnabled;
+}
+#endif
 // PC 0x00463030 GOG 0x00463140
 void AurDisableVertexBufferObjects()
 {
@@ -480,6 +492,18 @@ void AurDisableScanNoise()
 {
     GLRender::m_bScanNoiseEnabled = false;
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void AurEnableFilmNoise()
+{
+    GLRender::m_bFilmNoiseEnabled = true;
+}
+// Dead code: not in the PC executable
+void AurDisableFilmNoise()
+{
+    GLRender::m_bFilmNoiseEnabled = false;
+}
+#endif
 // PC 0x00463220 GOG 0x00463330 Xbox 0x002CF7D0
 void AurEnableClairvoyance(bool bLetterbox)
 {

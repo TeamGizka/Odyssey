@@ -1,5 +1,6 @@
 #include "aurora.h"
 #include <aurlist.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -131,6 +132,8 @@ void CalcFPSDeltaT()
 class Binding;
 class TimeTrigger;
 
+char* FuncInterp(char* sLine);
+
 List<Binding*> bindings;
 List<TimeTrigger*> timetriggers;
 
@@ -148,8 +151,6 @@ char* keysdown()
 #endif
     return sKeys;
 }
-#ifdef _XBOX
-
 class Binding
 {
 public:
@@ -166,11 +167,15 @@ class TimeTrigger
 {
 public:
     TimeTrigger(float fTime, char* sCommand);
+#ifndef _XBOX
+    ~TimeTrigger();
+#endif
 
     float m_fTime;
     char m_sCommand[256];
 };
 
+// Dead code: not in the PC executable
 Binding* FindBinding(char cKey)
 {
     for (int i = 0; i < bindings.m_nCount; i++)
@@ -181,6 +186,7 @@ Binding* FindBinding(char cKey)
     return 0;
 }
 
+// Dead code: not in the PC executable
 Binding::Binding()
 {
     m_cKey = 0;
@@ -190,11 +196,13 @@ Binding::Binding()
     m_bDown = 0;
 }
 
+// Dead code: not in the PC executable
 Binding::~Binding()
 {
     bindings.Remove(this);
 }
 
+// Dead code: not in the PC executable
 TimeTrigger::TimeTrigger(float fTime, char* sCommand)
 {
     m_fTime = fTime;
@@ -207,7 +215,25 @@ TimeTrigger::TimeTrigger(float fTime, char* sCommand)
     }
     timetriggers.Insert(this, i);
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+TimeTrigger::~TimeTrigger()
+{
+    timetriggers.Remove(this);
+}
 
+// Dead code: not in the PC executable
+void DoTimeTriggers()
+{
+    while (timetriggers.m_nCount && GlobalTime > timetriggers[0]->m_fTime)
+    {
+        FuncInterp(timetriggers[0]->m_sCommand);
+        delete timetriggers[0];
+    }
+}
+#endif
+
+// Dead code: not in the PC executable
 char* at(char* sArguments)
 {
     static char sResult[256];
@@ -255,6 +281,7 @@ char* at(char* sArguments)
     return "only time triggers supported at this time";
 }
 
+#ifdef _XBOX
 char* bind(char* sArguments)
 {
     static char sResult[256];

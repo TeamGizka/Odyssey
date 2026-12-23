@@ -56,13 +56,13 @@ void ClearNodeControllers(MdlNode* pNode)
 MdlNode* findnode(MdlNode* pNode, char* sName);
 extern int pruneanimations;
 
-void Animation::PruneNodes(MdlNode* pNode)
+void Animation::Prune(MdlNode* pNode)
 {
     countanimnodes++;
     for (int i = pNode->m_lChildren.m_nCount; i != 0; )
     {
         i--;
-        PruneNodes(pNode->m_lChildren[i]);
+        Prune(pNode->m_lChildren[i]);
     }
     if (pNode != m_pRootNode && pNode->m_lChildren.m_nCount == 0 && pNode->m_lstControllers.m_nCount == 0)
     {
@@ -72,7 +72,7 @@ void Animation::PruneNodes(MdlNode* pNode)
     }
 }
 
-void Animation::PruneToAnimRoot()
+void Animation::PostProcess()
 {
     if (strcmp(m_sAnimRoot, "") != 0 && stricmp(m_sAnimRoot, "NULL") != 0)
     {
@@ -96,7 +96,7 @@ void Animation::PruneToAnimRoot()
                 pNode = pParent;
             }
             if (pruneanimations)
-                PruneNodes(m_pRootNode);
+                Prune(m_pRootNode);
             if (m_fLength < 0.0f)
                 m_fLength = 0.0f;
         }
@@ -106,9 +106,9 @@ void Animation::PruneToAnimRoot()
 
 #ifdef _XBOX
 
-int __cdecl CompareTransparencyHint(const void* pFirst, const void* pSecond);
+int __cdecl SiblingOrderCmp(const void* pFirst, const void* pSecond);
 
-void MdlNode::SortChildrenByTransparency()
+void MdlNode::ReorderChildren()
 {
     int i;
 
@@ -116,13 +116,13 @@ void MdlNode::SortChildrenByTransparency()
     {
         if (m_lChildren[i]->AsMdlNodeTriMesh() && m_lChildren[i]->AsMdlNodeTriMesh()->m_nTransparencyHint > 0)
         {
-            qsort(m_lChildren.m_pList, m_lChildren.m_nCount, sizeof(MdlNode*), CompareTransparencyHint);
+            qsort(m_lChildren.m_pList, m_lChildren.m_nCount, sizeof(MdlNode*), SiblingOrderCmp);
             break;
         }
     }
     for (i = 0; i < m_lChildren.m_nCount; i++)
     {
-        m_lChildren[i]->SortChildrenByTransparency();
+        m_lChildren[i]->ReorderChildren();
     }
 }
 #endif

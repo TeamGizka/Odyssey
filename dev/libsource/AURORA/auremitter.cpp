@@ -4108,8 +4108,7 @@ unsigned char MdlNodeEmitter::IsDepthTexture()
 }
 #endif
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 char* aurstartlog(char* sArguments)
 {
     pAurLogFile = fopen("AurLogFile.txt", "w");
@@ -4117,7 +4116,6 @@ char* aurstartlog(char* sArguments)
         return "success";
     return "failed";
 }
-#endif
 
 #ifdef _XBOX
 void PartEmitter::RenderLinked()  // Xbox 0x002F9330

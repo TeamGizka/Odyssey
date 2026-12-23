@@ -273,6 +273,18 @@ int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes)
 
     return 0;
 }
+// Dead code: not in the PC executable
+int TwoDBoxAbovePlane(const Vector& vMinimum, const Vector& vMaximum, const Plane& plane)
+{
+    float fMinX = vMinimum.m_fX * plane.m_vNormal.m_fX;
+    float fMinY = vMinimum.m_fY * plane.m_vNormal.m_fY;
+    float fMaxX = vMaximum.m_fX * plane.m_vNormal.m_fX;
+    float fMaxY = vMaximum.m_fY * plane.m_vNormal.m_fY;
+    return fMinX + fMinY + plane.m_fDistance > 0.0f &&
+           fMaxX + fMaxY + plane.m_fDistance > 0.0f &&
+           fMinX + fMaxY + plane.m_fDistance > 0.0f &&
+           fMaxX + fMinY + plane.m_fDistance > 0.0f;
+}
 // PC 0x00480AC0 GOG 0x00480C40 Xbox 0x00300BD0
 int PartOutside(PartProjection* pProjection, List<Plane>& lstPlanes)
 {
@@ -750,6 +762,17 @@ void AurProcessActiveBins()
             pBin->DestroyGrassPolys();
         }
     }
+}
+
+// Dead code: not in the PC executable
+bool CameraMoved(Scene* pScene)
+{
+    if (magnitude(CurrentCamera->m_vPosition - Scene::m_vLastCameraPosition) > cameraepsilon)
+    {
+        Scene::m_vLastCameraPosition = CurrentCamera->m_vPosition;
+        return true;
+    }
+    return false;
 }
 // PC 0x004823B0 GOG 0x00482530 Xbox 0x00302670
 void ClearSceneRooms(Scene* pScene)
@@ -1993,4 +2016,10 @@ void SceneBSPAddTileData(Scene* pScene, TileData* pTileData, Vector vPosition)
         Part* pPart = pNodeData->m_pTileData->m_lstParts.m_pList[i];
         SceneBSPAddPart(pScene, pPart, pPart->m_pMdlNode->m_pModel->AsModel());
     }
+}
+
+// Dead code: not in the PC executable
+void InitNodeData(BSPNode* pNode, void*)
+{
+    pNode->m_pData = new nodedata;
 }

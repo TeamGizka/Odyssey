@@ -516,6 +516,11 @@ int ImageReadHeader(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP)
     return 1;
 #endif
 }
+// Dead code: not in the PC executable
+void ImageFree(void* pImage, int, int, int)
+{
+    delete[] (unsigned char*)pImage;
+}
 // PC 0x00474240 GOG 0x004743D0 Xbox 0x00316130
 unsigned char* ImageReadPLT(char* sFileName, int* pnWidth, int* pnHeight,
                             int* pnReserved)
@@ -914,6 +919,28 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     operator delete(pBuffer);
     fclose(pFile);
 }
+// Dead code: not in the PC executable
+void ImageWrite16bit(FILE* pFile, unsigned char* pImage, int nWidth, int nHeight,
+                     float fScale, int nFormat)
+{
+    fwrite(&nWidth, sizeof(int), 1, pFile);
+    fwrite(&nHeight, sizeof(int), 1, pFile);
+    fwrite(&fScale, sizeof(float), 1, pFile);
+    fwrite(&nFormat, sizeof(int), 1, pFile);
+    fwrite(pImage, 1, nWidth * nHeight * 2, pFile);
+}
+// Dead code: not in the PC executable
+void ImageWrite16bit(char* sFileName, unsigned char* pImage, int nWidth, int nHeight,
+                     float fScale, int nFormat)
+{
+    FILE* pFile = fopen(sFileName, "wb");
+    fwrite(&nWidth, sizeof(int), 1, pFile);
+    fwrite(&nHeight, sizeof(int), 1, pFile);
+    fwrite(&fScale, sizeof(float), 1, pFile);
+    fwrite(&nFormat, sizeof(int), 1, pFile);
+    fwrite(pImage, 1, nWidth * nHeight * 2, pFile);
+    fclose(pFile);
+}
 // PC 0x00475140 GOG 0x004752D0 Xbox 0x00316CA0
 unsigned char* ImageReadS3TC(FILE* pFile, int* pnWidth, int* pnHeight,
                              int* pnFormat, int* pnSize, float* pfScale)
@@ -1007,7 +1034,9 @@ void ImageCopy(unsigned char* pDest, unsigned char* pSource, int nWidth, int nHe
     memcpy(pDest, pSource, nWidth * nHeight * nBPP);
 }
 
-unsigned char* ImageDownSampleBy(int nWidth, int nHeight, unsigned char* pImage, int nFactor)  // Xbox 0x00315520
+#endif
+// Dead code: not in the PC executable
+unsigned char* ImageDownSampleToRequiredSize(int nWidth, int nHeight, unsigned char* pImage, int nFactor)  // Xbox 0x00315520
 {
     int nNewWidth = nWidth / nFactor;
     g_nImagesDownSampled++;
@@ -1044,7 +1073,7 @@ unsigned char* ImageDownSampleBy(int nWidth, int nHeight, unsigned char* pImage,
     }
     return pDest;
 }
-
+// Dead code: not in the PC executable
 unsigned char* ImageDownSample(int nWidth, int nHeight, int nBPP, unsigned char* pImage)  // Xbox 0x003156C0
 {
     g_nImagesDownSampled++;
@@ -1098,6 +1127,7 @@ unsigned char* ImageDownSample(int nWidth, int nHeight, int nBPP, unsigned char*
     }
     return pDest;
 }
+#ifdef _XBOX
 
 unsigned char* ImageSkipS3TCLevels(int nWidth, int nHeight, int nBPP, unsigned char* pImage, int nLevels)  // Xbox 0x00315940
 {
@@ -1130,3 +1160,23 @@ unsigned char* ImageSkipS3TCLevels(int nWidth, int nHeight, int nBPP, unsigned c
 }
 
 #endif
+
+// Dead code: not in the PC executable
+unsigned char* ImageCrop(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
+                         int nX, int nY, int nCropWidth, int nCropHeight)
+{
+    unsigned char* pCrop = new unsigned char[nCropWidth * nCropHeight * nBPP];
+
+    for (int y = 0; y < nCropHeight; y++)
+    {
+        for (int x = 0; x < nCropWidth; x++)
+        {
+            for (int i = 0; i < nBPP; i++)
+            {
+                pCrop[(y * nCropWidth + x) * nBPP + i] =
+                    pImage[((nY + y) * nWidth + nX + x) * nBPP + i];
+            }
+        }
+    }
+    return pCrop;
+}

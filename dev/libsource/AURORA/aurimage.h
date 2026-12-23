@@ -38,11 +38,11 @@ struct TGAOutHeader
 
 extern int g_nImagesDecoded;
 extern int shortcircuitdecode;
-#ifdef _XBOX
 extern int g_nImagesDownSampled;
+#ifdef _XBOX
 
 void ImageCopy(unsigned char* pDest, unsigned char* pSource, int nWidth, int nHeight, int nBPP);
-unsigned char* ImageDownSampleBy(int nWidth, int nHeight, unsigned char* pImage, int nFactor);
+unsigned char* ImageDownSampleToRequiredSize(int nWidth, int nHeight, unsigned char* pImage, int nFactor);
 unsigned char* ImageDownSample(int nWidth, int nHeight, int nBPP, unsigned char* pImage);
 unsigned char* ImageSkipS3TCLevels(int nWidth, int nHeight, int nBPP, unsigned char* pImage, int nLevels);
 #endif

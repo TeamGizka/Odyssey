@@ -566,6 +566,19 @@ OBJECT_ID CServerExoApp::ClientToServerObjectId(OBJECT_ID oidClient)
 {
     return m_pcExoAppInternal->ClientToServerObjectId(oidClient);
 }
+// Dead code: not in the PC executable
+int CServerExoApp::GetCreatureMovedByPowerOrFeat(OBJECT_ID oidCreature, Vector& vPosition)
+{
+    OBJECT_ID oidServer = m_pcExoAppInternal->ClientToServerObjectId(oidCreature);
+    CSWSCreature* pCreature = m_pcExoAppInternal->GetGameObject(oidServer)->AsSWSCreature();
+    if (pCreature != NULL && pCreature->m_bMovedByPowerOrFeat)
+    {
+        vPosition = pCreature->m_vPosition;
+        pCreature->m_bMovedByPowerOrFeat = FALSE;
+        return TRUE;
+    }
+    return FALSE;
+}
 // PC 0x004DC390 GOG 0x004DC770 Xbox 0x00171CE0
 CSWPartyTable* CServerExoApp::GetPartyTable()
 {

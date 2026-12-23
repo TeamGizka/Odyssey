@@ -466,8 +466,10 @@ Model* BinarySearchModel(char* sName, int nFirst, int nLast)
 
 int countnewcontrollers = 0;
 
+#ifndef _XBOX
 int uselastsupermodelname = 0;
 char* lastsupermodelname = 0;
+#endif
 // PC 0x0047AA70 GOG 0x0047ABF0
 template <> void Parse<char*>(char* sText, List<char*>& lstValues)
 {
@@ -2340,8 +2342,8 @@ void Parse(char* sText, unsigned int& nValue)
 
 #ifdef _XBOX
 
-int bRecordSuperModel = 0;
-char* sSuperModelRecord = 0;
+int uselastsupermodelname = 0;
+char* lastsupermodelname = 0;
 
 #endif
 
@@ -2372,7 +2374,7 @@ void ImportMaxTree(char* sCommand, MaxTree* pTree)
     Model* pModel = pTree->AsModel();
     if (pModel != 0)
     {
-        pModel->m_pRootNode->SortChildrenByTransparency();
+        pModel->m_pRootNode->ReorderChildren();
 
         if ((pModel->m_pBinaryData = FindMdlNode(pTree, sAnimRoot)) == 0)
         {
@@ -2410,16 +2412,15 @@ void ignorefog(char* sCommand)
         currentmodel->m_bModelOptionEnabled = 0;
     }
 }
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 const char* setsupermodel(char* sCommand)
 {
     char sSuperModel[64];
     char sName[64];
 
-    if (sSuperModelRecord == 0 && bRecordSuperModel)
+    if (lastsupermodelname == 0 && uselastsupermodelname)
     {
-        sSuperModelRecord = new char[64];
+        lastsupermodelname = new char[64];
     }
     sscanf(sCommand, "%s%s", sName, sSuperModel);
     if (currentmodel->m_pSuperModel)
@@ -2433,9 +2434,9 @@ const char* setsupermodel(char* sCommand)
         pSuperModel = 0;
     }
     currentmodel->m_pSuperModel = pSuperModel;
-    if (sSuperModelRecord)
+    if (lastsupermodelname)
     {
-        strcpy(sSuperModelRecord, sSuperModel);
+        strcpy(lastsupermodelname, sSuperModel);
     }
     if (currentmodel->m_pSuperModel)
     {
@@ -2443,6 +2444,7 @@ const char* setsupermodel(char* sCommand)
     }
     return "done";
 }
+#ifdef _XBOX
 
 void newanim(char* sCommand)
 {
@@ -2455,7 +2457,7 @@ void newanim(char* sCommand)
 
     pAnimation->m_pBinaryData = (unsigned char*)currentmodel;
     ImportMaxTree(sCommand, pAnimation);
-    pAnimation->PruneToAnimRoot();
+    pAnimation->PostProcess();
     pAnimation->SynchronizeTree(currentmodel);
 }
 #endif

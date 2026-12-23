@@ -8670,6 +8670,8 @@ static char* Draw_Line(char* szArgs)
     return " ";
 }
 
+#endif
+// Dead code: not in the PC executable
 static char* TestLocationIsSafe(char* szArgs)
 {
     float fX = 0.0f;
@@ -8690,7 +8692,7 @@ static char* TestLocationIsSafe(char* szArgs)
         sprintf(sRet, "Invalid Location");
     return sRet;
 }
-
+// Dead code: not in the PC executable
 static char* LocateNearestPathPoint(char* szArgs)
 {
     float fX = 0.0f;
@@ -8717,6 +8719,7 @@ static char* LocateNearestPathPoint(char* szArgs)
     sprintf(sRet, "Invalid Location");
     return sRet;
 }
+#if defined(_XBOX) && defined(_DEBUG)
 
 static char* ValidateCreaturePath(char* szArgs)
 {

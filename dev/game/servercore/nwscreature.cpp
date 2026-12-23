@@ -185,6 +185,40 @@ BOOL CSWSCreature::GetUseMonkAbilities()
 {
     return FALSE;
 }
+// Dead code: not in the PC executable
+BOOL CSWSCreature::GetIsAlignmentRestricted(unsigned char nClass, unsigned char nAlignment)
+{
+    if (nClass >= m_pStats->m_nNumMultiClasses)
+    {
+        return 255;
+    }
+    CSWClass* pClass = &g_pRules->m_lstClasses[m_pStats->GetClass(nClass)];
+    if (pClass != NULL)
+    {
+        switch (nAlignment)
+        {
+        case CSWSCreatureStats::ALIGNMENT_NEUTRAL:
+            if (pClass->m_nAlignRestrict & 0x01)
+            {
+                return TRUE;
+            }
+            break;
+        case CSWSCreatureStats::ALIGNMENT_GOOD:
+            if (pClass->m_nAlignRestrict & 0x08)
+            {
+                return TRUE;
+            }
+            break;
+        case CSWSCreatureStats::ALIGNMENT_EVIL:
+            if (pClass->m_nAlignRestrict & 0x10)
+            {
+                return TRUE;
+            }
+            break;
+        }
+    }
+    return FALSE;
+}
 // PC 0x006955A0 GOG 0x00695350 Xbox 0x0031ADD0
 BOOL CSWSCreature::UseLoreOnItem(OBJECT_ID oidItem)
 {

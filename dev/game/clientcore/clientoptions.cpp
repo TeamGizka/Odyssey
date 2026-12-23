@@ -57,6 +57,20 @@ void CClientOptions::ToggleCameraMode()
         SetCameraMode(CAMERA_MODE_EQ);
     }
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void CClientOptions::SetAlwaysRun(BOOL bAlwaysRun)
+{
+    if (m_bAlwaysRun != bAlwaysRun)
+    {
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL && pMessage->SendPlayerToServerInput_AlwaysRun(bAlwaysRun))
+        {
+            m_bAlwaysRun = bAlwaysRun;
+        }
+    }
+}
+#endif
 // PC 0x0066A6E0 GOG 0x0066A480 Xbox 0x0005E350
 void CClientOptions::SetFullScreenEnabled(BOOL bEnabled)
 {

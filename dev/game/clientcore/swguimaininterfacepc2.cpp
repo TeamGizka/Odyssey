@@ -41,6 +41,24 @@ static inline void TraceMainInterface();
 void CSWGuiMainInterface::QueueActiveAction()
 {
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+int CSWGuiMainInterface::GetActiveActionIdx(int nMenu)
+{
+    int nSelected = m_aSelectedPersonalActions[nMenu];
+    if (nSelected != CSWGuiInterfaceAction::INVALID_ACTION)
+    {
+        for (int nAction = 0; nAction < m_aPersonalActionLists[nMenu].num; nAction++)
+        {
+            if (m_aPersonalActionLists[nMenu][nAction].m_nAction == nSelected)
+            {
+                return nAction;
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef _XBOX
 // Dead code: not in the PC executable

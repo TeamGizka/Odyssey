@@ -22,6 +22,30 @@ Part* MdlNodeTrigger::InternalCreateInstance(Gob* pGob)
 {
     return 0;
 }
+
+// Dead code: not in the PC executable
+void MdlNodeTriggerParseField(void* pNode, char* szField)
+{
+    ((MdlNodeTrigger*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeTriggerControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeTrigger*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeTriggerConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeTrigger*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeTriggerCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeTrigger*)pNode)->InternalCreateInstance(pGob);
+}
 // PC 0x004CA9A0 GOG 0x004CAAB0 Xbox 0x00310D90
 MdlNodeTrigger::MdlNodeTrigger(char* sName)
     : MdlNode(sName)
@@ -56,6 +80,11 @@ void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger,
 void AurPartTriggerReleaseMemory(PartTrigger* pTrigger)
 {
     delete pTrigger;
+}
+// Dead code: not in the PC executable
+void AurPartTriggerGlobalAlpha(float fAlpha)
+{
+    parttriggeralpha = fAlpha;
 }
 // PC 0x004CAA00 GOG 0x004CAB10 Xbox 0x00310DF0
 int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,

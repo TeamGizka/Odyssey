@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include <GL/gl.h>
+#include <GL/glu.h>
 #else
 #include "platform.h"
 #endif
@@ -160,6 +161,7 @@ extern int enablefocusshadowing;
 extern float maxshadowdist;
 extern float shadowlength;
 
+Gob* FindGob(char* sName);
 // PC 0x0056FB90 GOG 0x0056FCC0 Xbox 0x00281710
 void Scene::InitBSP(int, int, int, bool, float)
 {
@@ -1510,6 +1512,35 @@ CAurRoom::~CAurRoom()
         delete m_lstAnimatedObjects[i];
     }
 }
+// Dead code: not in the PC executable
+char* CAurRoomGetName(CAurRoom* pRoom)
+{
+    return pRoom->m_sName;
+}
+// Dead code: not in the PC executable
+void CAurRoomGetBBox(CAurRoom* pRoom, Vector* pMinimum, Vector* pMaximum)
+{
+    *pMinimum = pRoom->m_vMinimum;
+    *pMaximum = pRoom->m_vMaximum;
+}
+// Dead code: not in the PC executable
+void CAurRoomDisableFog(CAurRoom* pRoom)
+{
+    nodedata* pNodeData = pRoom->m_pData;
+    for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
+    {
+        pNodeData->m_lstTriMeshes[i]->m_bFog = 0;
+    }
+}
+// Dead code: not in the PC executable
+void CAurRoomEnableFog(CAurRoom* pRoom)
+{
+    nodedata* pNodeData = pRoom->m_pData;
+    for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
+    {
+        pNodeData->m_lstTriMeshes[i]->m_bFog = 1;
+    }
+}
 // PC 0x00466C20 GOG 0x00466D30 Xbox 0x002C63D0
 CAurRoom* Scene::FindRoom(char* sName)
 {
@@ -1778,6 +1809,30 @@ Scene* FindScene(char* sName)
     }
 
     return 0;
+}
+// Dead code: not in the PC executable
+const char* usevisibilitygraph(char* sCommand)
+{
+    int nEnable;
+    sscanf(sCommand, "%d", &nEnable);
+    Scene* pScene = FindScene("mainscene");
+    if (pScene == NULL)
+    {
+        pScene = FindScene("scene");
+    }
+    if (pScene == NULL)
+    {
+        return "Could not find scene";
+    }
+    if (nEnable == 1)
+    {
+        pScene->EnableVisibilityGraph();
+    }
+    else if (nEnable == 0)
+    {
+        pScene->DisableVisibilityGraph();
+    }
+    return "Ok.";
 }
 // PC 0x00463F50 GOG 0x00464060 Xbox 0x002C3390
 int Scene::GetObjectA(char* sName)
@@ -4133,6 +4188,16 @@ char* deletetrigger(char* sArguments)
     parttrigger = 0;
     return "OK, deleted the trigger from the scene";
 }
+#else
+// Dead code: not in the PC executable
+char* deletetrigger(char* sArguments)
+{
+    if (!parttrigger)
+        return "Trigger does not exist";
+    AurPartTriggerDelete(Scenes.m_pList[0], parttrigger, false);
+    parttrigger = 0;
+    return "OK, deleted the trigger from the scene";
+}
 
 #endif
 // Dead code: not in the PC executable
@@ -4454,15 +4519,13 @@ bool Scene::SetObjectScale(CAurObject* pObject, float fScale)  // Xbox 0x002C2BC
     return ((Gob*)pObject)->SetObjectScale(fScale, 1);
 }
 #endif
-#ifdef _XBOX
-
 extern int texturegettime;
 extern int maxdecodetime;
 extern int maxgltime;
 extern int maxtexloadtime;
 extern int maxtextime;
 extern float maxdeltat;
-
+// Dead code: not in the PC executable
 char* dogantest(char* sArguments)
 {
     maxappendtime = 0;
@@ -4476,6 +4539,7 @@ char* dogantest(char* sArguments)
     maxdeltat = 0;
     return "done.";
 }
+#ifdef _XBOX
 
 char* setscale(char* sArguments)
 {
@@ -4519,15 +4583,14 @@ char* addtrigger(char* sArguments)
     return "OK, added the trigger to the scene";
 }
 
-#ifdef _XBOX
-
 extern float ViewAngle;
 extern float clipnear;
 extern float clipfar;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
 
-void AurReshape(int nWidth, int nHeight)
+// Dead code: not in the PC executable
+void Reshape(int nWidth, int nHeight)
 {
     g_nScreenWidth = nWidth;
     g_nScreenHeight = nHeight;
@@ -4537,22 +4600,31 @@ void AurReshape(int nWidth, int nHeight)
         nHeight = 1;
     if (nWidth == 1 || nHeight == 1)
         return;
+#ifdef _XBOX
     GLRender::ResetViewPort(0, 0, nWidth, nHeight);
     GLRender::cm_dwCurrentTransformState = 0;
     GLRender::LoadMatrixIdentity();
     GLRender::SetPerspectiveTransform(ViewAngle, (double)nWidth / nHeight, clipnear, clipfar);
     GLRender::cm_dwCurrentTransformState = 2;
     GLRender::LoadMatrixIdentity();
+#else
+    glViewport(0, 0, nWidth, nHeight);
+    glMatrixMode(transformTranslationTable[0]);
+    glLoadIdentity();
+    gluPerspective(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
+    glMatrixMode(transformTranslationTable[2]);
+    glLoadIdentity();
+#endif
 }
 
+// Dead code: not in the PC executable
 char* reshape(char* sArguments)
 {
     static char sResult[256];
-    AurReshape(g_nScreenWidth, g_nScreenHeight);
+    Reshape(g_nScreenWidth, g_nScreenHeight);
     sprintf(sResult, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight, ViewAngle, clipnear, clipfar);
     return sResult;
 }
-#endif
 
 // Dead code: not in the PC executable
 void Scene::ListSpecialParts(Part* pPart)
@@ -4563,4 +4635,46 @@ void Scene::ListSpecialParts(Part* pPart)
 // Dead code: not in the PC executable
 void Scene::ListSpringPartsR(Part* pPart)
 {
+}
+
+// Dead code: not in the PC executable
+void SetShadows(Part* pPart, int bShadow)
+{
+    PartLight* pLight = pPart->AsPartLight();
+    if (pLight != NULL)
+    {
+        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pMdlNode;
+        if (pNode->m_bAffectDynamic || pNode->m_nDynamicType)
+        {
+            pLight->m_bShadow = bShadow;
+        }
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        SetShadows(pPart->m_lstChildren[i], bShadow);
+    }
+}
+
+// Dead code: not in the PC executable
+const char* SetShadowing(char* sName, int bShadow)
+{
+    Gob* pGob = FindGob(sName);
+    if (pGob == NULL)
+    {
+        return "no gob by that name";
+    }
+    if (!pGob->m_bHasDynamicLights)
+    {
+        return "no dynamic lights on that gob - nothing done";
+    }
+    SetShadows(pGob->m_pRootPart, bShadow);
+    return "success";
+}
+
+// Dead code: not in the PC executable
+Vector CubePoint(Vector& vMinimum, Vector& vMaximum, int nCorner)
+{
+    return Vector(nCorner % 2 ? vMaximum.m_fX : vMinimum.m_fX,
+                  (nCorner / 2) % 2 ? vMaximum.m_fY : vMinimum.m_fY,
+                  nCorner / 4 ? vMaximum.m_fZ : vMinimum.m_fZ);
 }

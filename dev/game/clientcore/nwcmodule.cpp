@@ -2530,7 +2530,7 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     return FALSE;
 }
 
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "aurconsole.h"
 #include <stdio.h>
@@ -2538,6 +2538,7 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
 #include <string.h>
 
 
+// Dead code: not in the PC executable
 char* viewmindist(char* szArgs)
 {
     char szCommand[256];
@@ -2557,8 +2558,11 @@ char* viewmindist(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewmindist("viewmindist", viewmindist);
+#endif
 
+// Dead code: not in the PC executable
 char* viewmaxdist(char* szArgs)
 {
     char szCommand[256];
@@ -2578,8 +2582,11 @@ char* viewmaxdist(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewmaxdist("viewmaxdist", viewmaxdist);
+#endif
 
+// Dead code: not in the PC executable
 char* viewminpitch(char* szArgs)
 {
     char szCommand[256];
@@ -2599,8 +2606,11 @@ char* viewminpitch(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewminpitch("viewminpitch", viewminpitch);
+#endif
 
+// Dead code: not in the PC executable
 char* viewmaxpitch(char* szArgs)
 {
     char szCommand[256];
@@ -2620,8 +2630,12 @@ char* viewmaxpitch(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewmaxpitch("viewmaxpitch", viewmaxpitch);
+#endif
+#endif
 
+#if defined(_XBOX) && defined(_DEBUG)
 char* viewfollowoffset(char* szArgs)
 {
     Vector vOffset(0.0f, 0.0f, 0.0f);
