@@ -400,8 +400,11 @@ Vector PartCollisionLozenge::GetCenter() const
 void PartCollisionLozenge::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const
 {
     Vector vVertex = m_Parallelogram.GetVertex(0);
-    Vector vLow = vVertex;
-    Vector vHigh = vVertex;
+    Vector vLow;
+    Vector vHigh;
+    vLow.m_fX = vHigh.m_fX = vVertex.m_fX;
+    vLow.m_fY = vHigh.m_fY = vVertex.m_fY;
+    vLow.m_fZ = vHigh.m_fZ = vVertex.m_fZ;
     for (int i = 1; i < 4; i++)
     {
         vVertex = m_Parallelogram.GetVertex(i);
