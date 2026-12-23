@@ -501,10 +501,8 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     InitControl(m_lblLegend, "Llegend", TRUE);
     InitControl(m_lblHen, "Lhen", TRUE);
     InitControl(m_lbDesc, "lbDesc", TRUE);
-    m_lbDesc.m_fAutoScrollRepeat = 0.01f;
-    m_lbDesc.m_fAutoScrollDelay = 0.01f;
-    m_lbDesc.m_fAutoScrollStartSpeed = 1000.0f;
-    m_lbDesc.m_fAutoScrollSpeed = 1000.0f;
+    m_lbDesc.SetAutoScroll(0.01f, 0.01f);
+    m_lbDesc.SetAutoScrollSpeed(1000.0f, 1000.0f);
     AddEvent(GUIEVENT_SCROLL_TEXT_UP, this, (PFNGUIEVENT)&CPanelHenchmen::OnRightUp);
     AddEvent(GUIEVENT_SCROLL_TEXT_DOWN, this, (PFNGUIEVENT)&CPanelHenchmen::OnRightDown);
     m_lblSelect.SetMouseEnabled(FALSE);
@@ -542,14 +540,15 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     SetupPortraits();
     if (nCurrentHenchman == HENCHMAN_WILD_FLOWER && pPlayer != NULL)
     {
-        nCurrentHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
+        int nSubtype = pPlayer->GetCurrentHenchmanSubtype();
+        nCurrentHenchman = nSubtype ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
     }
     pHenchmen->GetINTEntry(nCurrentHenchman, "GUIIndex", &nIndex);
     if (nIndex >= 0)
     {
         SetActiveControl(&m_btnHenchman[nIndex], FALSE);
+        SetDescription(nCurrentHenchman);
     }
-    SetDescription(nCurrentHenchman);
     UpdateSelectedLabel();
     if (pPlayer->m_bLevelUpDisabled)
     {

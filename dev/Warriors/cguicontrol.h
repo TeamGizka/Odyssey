@@ -809,6 +809,11 @@ public:
         m_fAutoScrollRepeat = fRepeat;
         m_fAutoScrollDelay = fDelay;
     }
+    void SetAutoScrollSpeed(float fSpeed, float fStartSpeed)  // name inferred: the speed twin of SetAutoScroll; the PC CPanelHenchmen ctor stores both speeds through the list box address, no Mac/Android symbol
+    {
+        m_fAutoScrollStartSpeed = fStartSpeed;
+        m_fAutoScrollSpeed = fSpeed;
+    }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
     int m_bMouseScrolling;
     int m_bMouseSelecting;
@@ -919,11 +924,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
 //
 //
 //
