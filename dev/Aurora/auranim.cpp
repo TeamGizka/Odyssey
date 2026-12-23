@@ -344,9 +344,11 @@ void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrien
     {
         vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
         vAxis.Normalize();
-        if (vAxis * vDirection < fConstraintAngle)
+        float fCosine = vAxis * vDirection;
+        if (fCosine < fConstraintAngle)
         {
-            Quaternion qRotation(cross(vAxis, vDirection), acos(fConstraintAngle));
+            Vector vPerpendicular = cross(vAxis, vDirection);
+            Quaternion qRotation(vPerpendicular, acos(fConstraintAngle));
             vDirection = qRotation * vAxis;
         }
     }
