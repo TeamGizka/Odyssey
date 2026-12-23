@@ -293,7 +293,6 @@ BOOL CStyleStorage::GetMoveExists(int nMove)
 //
 //
 //
-//
 
 
 // PC 0x0046DFB0
@@ -305,6 +304,7 @@ CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSou
     m_pMoves = NULL;
     m_pAnimStorage = new CStyleAnimStorage(nStyle, bUseDefault);
     C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+    int nValue;
     int bUseExcel = FALSE;
     pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
     CExoString sValue;
@@ -352,10 +352,10 @@ CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSou
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szName);
         m_nNumMoves = 1;
         m_pMoves = new CMoveStorage[1];
+        return;
     }
     else
     {
-        int nValue;
         m_nNumMoves = cTable.GetNumRows();
         m_pMoves = new CMoveStorage[GetNumMoves()];
         for (int i = 0; i < GetNumMoves(); i++)
@@ -392,7 +392,8 @@ CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSou
             m_pMoves[i].SetReserved32(nValue);
             cTable.GetINTEntry(i, 11, &nValue);
             m_pMoves[i].SetDrunkCost(nValue);
-            if (cTable.GetINTEntry(i, 12, &nValue) && nValue != -1)
+            BOOL bFound = cTable.GetINTEntry(i, 12, &nValue);
+            if (bFound && nValue != -1)
             {
                 m_pMoves[i].SetReserved40(nValue);
             }
