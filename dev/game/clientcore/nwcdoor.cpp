@@ -632,6 +632,8 @@ void CSWCDoor::AIUpdate()
 #ifdef _XBOX
 
 enum { XBOX_TARGET_ACTION_MENU_USE_ITEMS = 5 };
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x000C0500
 void CSWCDoor::GetUseItems(CSWCCreature* pCreature,
                            CExoArrayList<CSWGuiInterfaceAction>& lstActions)
@@ -650,6 +652,7 @@ void CSWCDoor::GetUseItems(CSWCCreature* pCreature,
         }
     }
 }
+#ifdef _XBOX
 // PC 0x00684410  Xbox 0x000C05C0
 void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                               CExoArrayList<CSWGuiInterfaceAction>& lstActions)

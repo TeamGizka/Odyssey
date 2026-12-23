@@ -58,8 +58,6 @@ public:
     void AddMovingObject(Gob* pGob);
 
     void AddMovingEmitter(PartEmitter* pEmitter);
-#ifdef _XBOX
-
     void ClearMovingObjects();
     void ClearMovingLights();
     void ClearMovingEmitters();
@@ -67,7 +65,6 @@ public:
     List<PartLight*>& GetMovingLights();
     List<PartEmitter*>& GetMovingEmitters();
     void AddMovingLight(PartLight* pLight);
-#endif
     ~nodedata();
 
     nodedata();

@@ -394,9 +394,7 @@ public:
     void UnpauseMovie();
     void DisplayMainMenu(BOOL bScanContent);
     void DisplayStartScreen();
-#ifdef _XBOX
     void ShutDownLegalScreen();
-#endif
     void UnloadModule();
     void CleanUpModuleServices();
     CSWCModule* CreateModule();

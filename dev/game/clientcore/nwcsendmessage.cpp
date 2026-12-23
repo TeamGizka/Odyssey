@@ -12,6 +12,7 @@
 #include "nwccreaturestats.h"
 #include "nwccreature.h"
 #include "nwcitem.h"
+#include "nwcarea.h"
 #include "clientexoappinternal.h"
 
 char cheatreturnvalue[256];
@@ -1917,7 +1918,64 @@ XBOX_DICE_COMMAND(10)
 XBOX_DICE_COMMAND(12)
 XBOX_DICE_COMMAND(20)
 XBOX_DICE_COMMAND(100)
-
+#else
+// Dead code: not in the PC executable
+char* RollDice(char* szArgs, int nSides)
+{
+    int nDice = atoi(szArgs);
+    if (nDice < 1)
+    {
+        nDice = 1;
+    }
+    int nRoll = g_pRules->RollDice((unsigned char)nDice, (unsigned char)nSides);
+    sprintf(cheatreturnvalue, "Roll Dice %dd%d: %d", nDice, nSides, nRoll);
+    return cheatreturnvalue;
+}
+// Dead code: not in the PC executable
+char* d2(char* szArgs)
+{
+    return RollDice(szArgs, 2);
+}
+// Dead code: not in the PC executable
+char* d3(char* szArgs)
+{
+    return RollDice(szArgs, 3);
+}
+// Dead code: not in the PC executable
+char* d4(char* szArgs)
+{
+    return RollDice(szArgs, 4);
+}
+// Dead code: not in the PC executable
+char* d6(char* szArgs)
+{
+    return RollDice(szArgs, 6);
+}
+// Dead code: not in the PC executable
+char* d8(char* szArgs)
+{
+    return RollDice(szArgs, 8);
+}
+// Dead code: not in the PC executable
+char* d10(char* szArgs)
+{
+    return RollDice(szArgs, 10);
+}
+// Dead code: not in the PC executable
+char* d12(char* szArgs)
+{
+    return RollDice(szArgs, 12);
+}
+// Dead code: not in the PC executable
+char* d20(char* szArgs)
+{
+    return RollDice(szArgs, 20);
+}
+// Dead code: not in the PC executable
+char* d100(char* szArgs)
+{
+    return RollDice(szArgs, 100);
+}
 #endif
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
@@ -2138,6 +2196,165 @@ char* DebugMode(char* szArgs)
 }
 #ifdef _XBOX
 ConsoleFunc ConFDebugMode("DebugMode", DebugMode);
+#endif
+// Dead code: not in the PC executable
+char* playerpathfindrule(char* szArgs)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage == NULL)
+    {
+        sprintf(cheatreturnvalue, "Failure");
+        return cheatreturnvalue;
+    }
+    pMessage->SendPlayerToServerCheat_PlayerPathfindRule(atoi(szArgs));
+    sprintf(cheatreturnvalue, "Success");
+    return cheatreturnvalue;
+}
+// Dead code: not in the PC executable
+char* showeffects(char* szArgs)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    pMessage->SendPlayerToServerCheat_ToggleFloatyEffects();
+    sprintf(cheatreturnvalue, "Success");
+    return cheatreturnvalue;
+}
+// Dead code: not in the PC executable
+char* spawnnasty(char* szArgs)
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    if (pCreature == NULL || pMessage == NULL || pCreature->GetArea() == NULL)
+    {
+        sprintf(cheatreturnvalue, "Failure");
+        return cheatreturnvalue;
+    }
+    char sResRef[256];
+    int nCount = 6;
+    strcpy(sResRef, "dagger");
+    char* pSpace = strchr(szArgs, ' ');
+    if (pSpace != NULL)
+    {
+        *pSpace = '\0';
+        nCount = atoi(szArgs);
+        char* sName = pSpace + 1;
+        pSpace = strchr(sName, ' ');
+        if (pSpace != NULL)
+        {
+            *pSpace = '\0';
+        }
+        strcpy(sResRef, sName);
+    }
+    pMessage->SendPlayerToServerCheat_SummonNasty(pCreature->GetArea()->m_nId, nCount, CResRef(sResRef));
+    sprintf(cheatreturnvalue, "Success");
+    return cheatreturnvalue;
+}
+// Dead code: not in the PC executable
+char* setphenotype(char* szArgs)
+{
+    unsigned char nPhenoType;
+    if (stricmp(szArgs, "normal") == 0)
+    {
+        nPhenoType = 0;
+    }
+    else if (stricmp(szArgs, "skinny") == 0)
+    {
+        nPhenoType = 1;
+    }
+    else if (stricmp(szArgs, "fat") == 0)
+    {
+        nPhenoType = 2;
+    }
+    else
+    {
+        return "Failure";
+    }
+    OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_nId;
+    if (g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerUpdate_AppearancePhenoType(oidCreature, nPhenoType))
+    {
+        return "Success";
+    }
+    return "Failure";
+}
+// Dead code: not in the PC executable
+char* setgender(char* szArgs)
+{
+    unsigned char nGender;
+    if (stricmp(szArgs, "male") == 0)
+    {
+        nGender = 0;
+    }
+    else if (stricmp(szArgs, "female") == 0)
+    {
+        nGender = 1;
+    }
+    else
+    {
+        return "Failure";
+    }
+    OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_nId;
+    if (g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerUpdate_AppearanceGender(oidCreature, nGender))
+    {
+        return "Success";
+    }
+    return "Failure";
+}
+// Dead code: not in the PC executable
+char* setpltcolor(char* szArgs)
+{
+    char* pSpace = strchr(szArgs, ' ');
+    if (pSpace == NULL)
+    {
+        return "Failure";
+    }
+    *pSpace = '\0';
+    unsigned char nColor = atoi(pSpace + 1);
+    unsigned char nLayer;
+    if (stricmp(szArgs, "skin") == 0)
+    {
+        nLayer = 0;
+    }
+    else if (stricmp(szArgs, "hair") == 0)
+    {
+        nLayer = 1;
+    }
+    else if (stricmp(szArgs, "tattoo1") == 0)
+    {
+        nLayer = 8;
+    }
+    else if (stricmp(szArgs, "tattoo2") == 0)
+    {
+        nLayer = 9;
+    }
+    else
+    {
+        return "Failure";
+    }
+    OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_nId;
+    if (g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerUpdate_AppearancePLTColor(oidCreature, nLayer, nColor))
+    {
+        return "Success";
+    }
+    return "Failure";
+}
+// Dead code: not in the PC executable
+char* setheadvariation(char* szArgs)
+{
+    unsigned char nHead = atoi(szArgs);
+    OBJECT_ID oidCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_nId;
+    if (g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerUpdate_AppearanceHeadVariation(oidCreature, nHead))
+    {
+        return "Success";
+    }
+    return "Failure";
+}
+#ifndef _XBOX
+// Dead code: not in the PC executable
+char* setalwaysrun(char* szArgs)
+{
+    BOOL bAlwaysRun = atoi(szArgs);
+    g_pAppManager->GetClientExoApp()->GetClientOptions()->SetAlwaysRun(bAlwaysRun);
+    return "Success";
+}
 #endif
 
 // Dead code: not in the PC executable

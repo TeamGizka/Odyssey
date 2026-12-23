@@ -407,10 +407,7 @@ public:
     float GetFinalFadeAlpha();
     BOOL FadeObject();
     void SetObjectVisibilityOnSetArea(CSWCArea* pArea);
-#ifdef _XBOX
-
     void MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature);
-#endif
 };
 
 #endif

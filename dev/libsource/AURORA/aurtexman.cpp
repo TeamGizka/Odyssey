@@ -3194,6 +3194,11 @@ int AurTextureResetAll()
     return RefreshTextures.m_nCount;
 }
 // Dead code: not in the PC executable
+int AurTextureGetMem()
+{
+    return maxtexmem;
+}
+// Dead code: not in the PC executable
 void SwapTex(void* pFirst, void* pSecond)
 {
     CAurTextureBasic* pTemp = *(CAurTextureBasic**)pFirst;
@@ -4626,7 +4631,7 @@ void CAurTextureBasic::ReduceToLevel()
             if (nLevels != 0)
             {
                 nFactor = 2 << (nLevels - 1);
-                m_pImage = ImageDownSampleBy(m_nWidth, m_nHeight, pImage, nFactor);
+                m_pImage = ImageDownSampleToRequiredSize(m_nWidth, m_nHeight, pImage, nFactor);
                 AurTextureFreeImage(pImage, m_nWidth, m_nHeight, m_nBPP, m_nCompressedSize, m_nDataSize, m_nTxiSize,
                                     &m_bRasterAllocated, m_bProcessed, false);
             }
@@ -4662,12 +4667,13 @@ void CAurTextureBasic::ReduceToLevel()
 
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0027E3E0
 void CAurTextureBasic::CalculateHashID()
 {
     m_nOrder = AurTextureCalculateHashID(m_sFileName, m_nSchemeSize, m_pScheme);
 }
+#ifdef _XBOX
 // Xbox 0x002828C0
 void CAurTexture::SetReferencedTexture(CAurTexture* pTexture)
 {

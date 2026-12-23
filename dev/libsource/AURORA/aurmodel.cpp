@@ -535,6 +535,34 @@ void MdlNode::InternalDestructor()
         m_lChildren[--i]->DestructorDispatch();
     countnode--;
 }
+
+#ifndef _XBOX
+inline void MdlNodeTriMesh::InternalDestructor()
+{
+    MdlNode::InternalDestructor();
+}
+
+inline void MdlNodeSkin::InternalDestructor()
+{
+    MdlNodeTriMesh::InternalDestructor();
+}
+
+inline void MdlNodeDanglyMesh::InternalDestructor()
+{
+    MdlNodeTriMesh::InternalDestructor();
+}
+
+inline void MdlNodeAnimMesh::InternalDestructor()
+{
+    MdlNodeTriMesh::InternalDestructor();
+}
+
+inline void MdlNodeAABB::InternalDestructor()
+{
+    MdlNodeTriMesh::InternalDestructor();
+}
+#endif
+
 // Dead code: not in the PC executable
 void MaxTree::AddToFreeList(MdlNode* pNode)
 {
@@ -1070,6 +1098,36 @@ Part* MdlNode::InternalCreateInstance(Gob*)
 }
 
 // Dead code: not in the PC executable
+void MdlNodeDestructor(void* pNode)
+{
+    ((MdlNode*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeParseField(void* pNode, char* szField)
+{
+    ((MdlNode*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodePostProcess(void* pNode)
+{
+    ((MdlNode*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNode*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNode*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
 Part* MdlNodeCreateInstance(void* pNode, Gob* pGob)
 {
     return ((MdlNode*)pNode)->InternalCreateInstance(pGob);
@@ -1124,9 +1182,57 @@ Part* MdlNodeDanglyMesh::InternalCreateInstance(Gob*)
 }
 
 // Dead code: not in the PC executable
+void MdlNodeAnimMeshDestructor(void* pNode)
+{
+    ((MdlNodeAnimMesh*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeAnimMeshParseField(void* pNode, char* szField)
+{
+    ((MdlNodeAnimMesh*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeAnimMeshPostProcess(void* pNode)
+{
+    ((MdlNodeAnimMesh*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeAnimMeshControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeAnimMesh*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeAnimMeshConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeAnimMesh*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
 Part* MdlNodeAnimMeshCreateInstance(void* pNode, Gob* pGob)
 {
     return ((MdlNodeAnimMesh*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeCameraParseField(void* pNode, char* szField)
+{
+    ((MdlNodeCamera*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeCameraControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeCamera*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeCameraConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeCamera*)pNode)->InternalConJoin();
 }
 
 // Dead code: not in the PC executable
@@ -1136,9 +1242,57 @@ Part* MdlNodeCameraCreateInstance(void* pNode, Gob* pGob)
 }
 
 // Dead code: not in the PC executable
+void MdlNodeSkinDestructor(void* pNode)
+{
+    ((MdlNodeSkin*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeSkinParseField(void* pNode, char* szField)
+{
+    ((MdlNodeSkin*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeSkinPostProcess(void* pNode)
+{
+    ((MdlNodeSkin*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeSkinConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeSkin*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
 Part* MdlNodeSkinCreateInstance(void* pNode, Gob* pGob)
 {
     return ((MdlNodeSkin*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeEmitterParseField(void* pNode, char* szField)
+{
+    ((MdlNodeEmitter*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeEmitterPostProcess(void* pNode)
+{
+    ((MdlNodeEmitter*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeEmitterControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeEmitter*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeEmitterConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeEmitter*)pNode)->InternalConJoin();
 }
 
 // Dead code: not in the PC executable
@@ -1148,9 +1302,57 @@ Part* MdlNodeEmitterCreateInstance(void* pNode, Gob* pGob)
 }
 
 // Dead code: not in the PC executable
+void MdlNodeLightDestructor(void* pNode)
+{
+    ((MdlNodeLight*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeLightParseField(void* pNode, char* szField)
+{
+    ((MdlNodeLight*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeLightPostProcess(void* pNode)
+{
+    ((MdlNodeLight*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeLightControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeLight*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeLightConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeLight*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
 Part* MdlNodeLightCreateInstance(void* pNode, Gob* pGob)
 {
     return ((MdlNodeLight*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeReferenceParseField(void* pNode, char* szField)
+{
+    ((MdlNodeReference*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeReferenceControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeReference*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeReferenceConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeReference*)pNode)->InternalConJoin();
 }
 
 // Dead code: not in the PC executable
@@ -1160,9 +1362,45 @@ Part* MdlNodeReferenceCreateInstance(void* pNode, Gob* pGob)
 }
 
 // Dead code: not in the PC executable
+void MdlNodeLightsaberDestructor(void* pNode)
+{
+    ((MdlNodeLightsaber*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeLightsaberParseField(void* pNode, char* szField)
+{
+    ((MdlNodeLightsaber*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeLightsaberPostProcess(void* pNode)
+{
+    ((MdlNodeLightsaber*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
 Part* MdlNodeLightsaberCreateInstance(void* pNode, Gob* pGob)
 {
     return ((MdlNodeLightsaber*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeDanglyMeshDestructor(void* pNode)
+{
+    ((MdlNodeDanglyMesh*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeDanglyMeshParseField(void* pNode, char* szField)
+{
+    ((MdlNodeDanglyMesh*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeDanglyMeshPostProcess(void* pNode)
+{
+    ((MdlNodeDanglyMesh*)pNode)->InternalPostProcess();
 }
 
 // Dead code: not in the PC executable
@@ -1172,9 +1410,51 @@ Part* MdlNodeDanglyMeshCreateInstance(void* pNode, Gob* pGob)
 }
 
 // Dead code: not in the PC executable
+void MdlNodeTriMeshDestructor(void* pNode)
+{
+    ((MdlNodeTriMesh*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeTriMeshParseField(void* pNode, char* szField)
+{
+    ((MdlNodeTriMesh*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeTriMeshPostProcess(void* pNode)
+{
+    ((MdlNodeTriMesh*)pNode)->InternalPostProcess();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeTriMeshControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeTriMesh*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeTriMeshConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeTriMesh*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
 Part* MdlNodeTriMeshCreateInstance(void* pNode, Gob* pGob)
 {
     return ((MdlNodeTriMesh*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeAABBDestructor(void* pNode)
+{
+    ((MdlNodeAABB*)pNode)->InternalDestructor();
+}
+
+// Dead code: not in the PC executable
+void MdlNodeAABBParseField(void* pNode, char* szField)
+{
+    ((MdlNodeAABB*)pNode)->InternalParseField(szField);
 }
 
 // Dead code: not in the PC executable
@@ -4339,6 +4619,25 @@ const char* enablebumpout(char* sCommand)
     return "success";
 }
 // Dead code: not in the PC executable
+const char* disablebumpout(char* sCommand)
+{
+    static char sResult[128];
+    char sName[64];
+
+    if (sscanf(sCommand, "%s", sName) != 1)
+    {
+        return "Incorrect parameters  Usage: disablebumpout gobName";
+    }
+    Gob* pGob = FindGob(sName);
+    if (pGob == 0)
+    {
+        sprintf(sResult, "Object '%s' not found.", sName);
+        return sResult;
+    }
+    pGob->DisableRenderBumpedOut();
+    return "success";
+}
+// Dead code: not in the PC executable
 // Xbox 0x00296F40
 const char* getmaximumlightradius(char* sCommand)
 {
@@ -4792,17 +5091,14 @@ void MdlNodeSkin::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
-
 void MdlNodeDanglyMesh::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
-
 void MdlNodeAnimMesh::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
 }
-
 void MdlNodeAABB::InternalDestructor()
 {
     MdlNodeTriMesh::InternalDestructor();
@@ -4884,4 +5180,14 @@ int Gob::ShouldWeCheckVisibilityHACK()
         }
     }
     return 1;
+}
+// Dead code: not in the PC executable
+void GobRenderLast(CAurObject* pObject)
+{
+    Gob* pGob = (Gob*)pObject;
+    if (pGob->m_pScene != NULL)
+    {
+        pGob->m_pScene->ChildRemove(pGob);
+        pGob->m_pScene->ChildAdd(pGob);
+    }
 }

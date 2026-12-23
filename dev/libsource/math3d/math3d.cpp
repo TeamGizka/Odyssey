@@ -586,6 +586,37 @@ void MakeMatrix4x4(float* pMatrix, const Vector& vTranslation,
     pMatrix[14] = vTranslation.m_fZ;
     pMatrix[15] = 1.0f;
 }
+// Dead code: not in the PC executable
+void MakeMatrix4x4Transpose(float* pMatrix, const Vector& vTranslation,
+                            const Quaternion& qRotation)
+{
+    float fXX = qRotation.m_fX * qRotation.m_fX;
+    float fXY = qRotation.m_fX * qRotation.m_fY;
+    float fXZ = qRotation.m_fX * qRotation.m_fZ;
+    float fXW = qRotation.m_fX * qRotation.m_fW;
+    float fYY = qRotation.m_fY * qRotation.m_fY;
+    float fYZ = qRotation.m_fY * qRotation.m_fZ;
+    float fYW = qRotation.m_fY * qRotation.m_fW;
+    float fZZ = qRotation.m_fZ * qRotation.m_fZ;
+    float fZW = qRotation.m_fZ * qRotation.m_fW;
+
+    pMatrix[0] = -(1.0f - 2.0f * (fYY + fZZ));
+    pMatrix[1] = -2.0f * (fXY + fZW);
+    pMatrix[2] = -2.0f * (fXZ - fYW);
+    pMatrix[3] = 0.0f;
+    pMatrix[4] = 2.0f * (fXY - fZW);
+    pMatrix[5] = 1.0f - 2.0f * (fXX + fZZ);
+    pMatrix[6] = 2.0f * (fYZ + fXW);
+    pMatrix[7] = 0.0f;
+    pMatrix[8] = 2.0f * (fXZ + fYW);
+    pMatrix[9] = 2.0f * (fYZ - fXW);
+    pMatrix[10] = 1.0f - 2.0f * (fXX + fYY);
+    pMatrix[11] = 0.0f;
+    pMatrix[12] = vTranslation.m_fX;
+    pMatrix[13] = vTranslation.m_fY;
+    pMatrix[14] = vTranslation.m_fZ;
+    pMatrix[15] = 1.0f;
+}
 // PC 0x004AAAB0  Xbox 0x00278A00
 float* Homogenize(const Vector& vector, const float& fW)
 {

@@ -2516,13 +2516,12 @@ void CSWCModule::Update(float fTimeDelta)
     }
 }
 
-#ifdef _XBOX
-
 #include "aurconsole.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+// Dead code: not in the PC executable
 // Xbox 0x000620E0
 char* viewmindist(char* szArgs)
 {
@@ -2543,7 +2542,10 @@ char* viewmindist(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewmindist("viewmindist", viewmindist);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x000621F0
 char* viewmaxdist(char* szArgs)
 {
@@ -2564,7 +2566,10 @@ char* viewmaxdist(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewmaxdist("viewmaxdist", viewmaxdist);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00062300
 char* viewminpitch(char* szArgs)
 {
@@ -2585,7 +2590,10 @@ char* viewminpitch(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewminpitch("viewminpitch", viewminpitch);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00062410
 char* viewmaxpitch(char* szArgs)
 {
@@ -2606,7 +2614,10 @@ char* viewmaxpitch(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFviewmaxpitch("viewmaxpitch", viewmaxpitch);
+#endif
+#ifdef _XBOX
 // Xbox 0x00062520
 char* viewfollowoffset(char* szArgs)
 {

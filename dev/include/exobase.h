@@ -411,9 +411,7 @@ public:
     unsigned long Read(CExoString& text, unsigned long count);
     void ReadAsync(void* data, unsigned long size, unsigned long count);
     BOOL ReadAsyncComplete();
-#ifdef _XBOX
     unsigned long ReadAsyncBytesRead();
-#endif
     unsigned long Write(const void* data, unsigned long size,
                         unsigned long count);
     unsigned long Write(const char* text);
@@ -544,10 +542,7 @@ public:
     CExoAliasList();
     ~CExoAliasList();
     void Add(const CExoString& sAlias, const CExoString& sPath);
-#ifdef _XBOX
-
     void ChangePath(const CExoString& sAlias, const CExoString& sPath);
-#endif
     void Clear();
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength = 0) const;
@@ -1163,8 +1158,8 @@ public:
     void SetRollOffFactor(float fFactor);
     void SetSpeakerType(char nSpeakerType);
     void EnableEnvironmentEffects(BOOL bEnabled);
-    void SetEnvironmentEffectLevel(float fLevel);
 #endif
+    void SetEnvironmentEffectLevel(float fLevel);
     ~CExoSound();
     void Test2D3DBias();
     void SetEnvironment(unsigned char nEnvironment);

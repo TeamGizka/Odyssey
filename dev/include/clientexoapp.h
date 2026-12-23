@@ -249,9 +249,8 @@ public:
     BOOL ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
                             OBJECT_ID oidTarget, unsigned long nActionParam);
     int SaveOptions();
-#ifdef _XBOX
-
     int LoadOptions();
+#ifdef _XBOX
     void SetMinGlobalRim(BOOL bMinGlobalRim);
 #endif
     int SetTexturePack(unsigned char nTexturePack);
@@ -378,9 +377,9 @@ public:
 #ifdef _XBOX
 
     void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
+#endif
     void DisplayStartScreen();
     void ShutDownLegalScreen();
-#endif
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
     void StopMenuMusic();
     void StopLoadMusic();

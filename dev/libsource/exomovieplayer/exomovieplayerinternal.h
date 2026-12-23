@@ -85,10 +85,9 @@ public:
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
 
+public:
     BOOL RenderFrame(int nWait);
     void StopMovie();
-
-public:
     BOOL m_bExitRequested;
     HANDLE m_hWakeEvent;
     CExoArrayList<CExoString> m_lstMovies;

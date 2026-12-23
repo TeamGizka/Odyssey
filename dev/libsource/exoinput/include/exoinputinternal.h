@@ -179,7 +179,9 @@ public:
     int GetLastCapturedKeyboardKey();
 #else
 
+#endif
     void SetEventNonRepeatable(unsigned long nEvent);
+#ifdef _XBOX
     int GetAutoCalInfo();
     int GetPortBinding();
     int SetAutoCalInfo(unsigned long nFlags);

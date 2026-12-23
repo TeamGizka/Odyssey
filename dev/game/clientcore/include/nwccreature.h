@@ -812,10 +812,8 @@ public:
     void GetUsableItems(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
 #endif
     void GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
-#ifdef _XBOX
     void GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget);
-#endif
 };
 
 #endif

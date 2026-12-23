@@ -101,10 +101,7 @@ public:
     CExoString m_sModel;
     BOOL m_bStatic;
     CExoString m_sTransitionDestination;
-#ifdef _XBOX
-
     void GetUseItems(CSWCCreature* pCreature, CExoArrayList<CSWGuiInterfaceAction>& lstActions);
-#endif
 };
 
 #endif

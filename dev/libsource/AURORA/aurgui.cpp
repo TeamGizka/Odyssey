@@ -816,6 +816,12 @@ void AurGUICloseViewport()
         }
     }
 }
+// Dead code: not in the PC executable
+void AurGUIGetScreenSize(int& nWidth, int& nHeight)
+{
+    nWidth = CAurGUIDraw::cm_nViewportStack[0][VIEWPORT_WIDTH];
+    nHeight = CAurGUIDraw::cm_nViewportStack[0][VIEWPORT_HEIGHT];
+}
 // PC 0x00459610  Xbox 0x002C8CC0
 int CAurGUIStringInternal::GetFontPixelHeight()
 {

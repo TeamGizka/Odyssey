@@ -22,6 +22,30 @@ Part* MdlNodeTrigger::InternalCreateInstance(Gob* pGob)
 {
     return 0;
 }
+
+// Dead code: not in the PC executable
+void MdlNodeTriggerParseField(void* pNode, char* szField)
+{
+    ((MdlNodeTrigger*)pNode)->InternalParseField(szField);
+}
+
+// Dead code: not in the PC executable
+void MdlNodeTriggerControl(void* pNode, Part* pPart, float fTime, float fPreviousTime, float fLength)
+{
+    ((MdlNodeTrigger*)pNode)->InternalControl(pPart, fTime, fPreviousTime, fLength);
+}
+
+// Dead code: not in the PC executable
+MdlNode* MdlNodeTriggerConJoinTwinMysLexia(void* pNode)
+{
+    return ((MdlNodeTrigger*)pNode)->InternalConJoin();
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeTriggerCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeTrigger*)pNode)->InternalCreateInstance(pGob);
+}
 // PC 0x0049D7B0  Xbox 0x002C7560
 MdlNodeTrigger::MdlNodeTrigger(char* sName)
     : MdlNode(sName)
@@ -62,6 +86,11 @@ void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger,
 void AurPartTriggerReleaseMemory(PartTrigger* pTrigger)
 {
     delete pTrigger;
+}
+// Dead code: not in the PC executable
+void AurPartTriggerGlobalAlpha(float fAlpha)
+{
+    parttriggeralpha = fAlpha;
 }
 // PC 0x0049D810  Xbox 0x002C7600
 int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
@@ -117,7 +146,7 @@ PartTrigger::~PartTrigger()
     Scene::RemoveFromSceneManager(this);
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002C75D0
 void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
 {
@@ -126,6 +155,7 @@ void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
     m_fHighlightColorBlue = vColor.m_fZ;
     m_fHighlightAlpha = fAlpha;
 }
+#ifdef _XBOX
 // Xbox 0x002C7770
 void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
                                       const Vector& vColor,

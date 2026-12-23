@@ -1907,6 +1907,83 @@ void RenderFlatDecal(VertexPrimitiveFlat* pPrimitive)
     GLRender_EnableClientState(CLIENT_STATE_COLOR);
 }
 
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void RenderBumpyShiny(VertexPrimitiveFlat* pPrimitive)
+{
+    if (currentscene == 0)
+    {
+        RenderFlat(pPrimitive);
+        return;
+    }
+
+    PartTriMesh* pPart = pPrimitive->m_pPart->AsPartTriMesh();
+    static VertexProgram* standardvp =
+        new VertexProgram(usearbvertexprograms ? szStandardVPARB
+                                               : cStandardVP,
+                          cStandardVPDeclaration);
+    glPushAttrib(GL_COLOR_BUFFER_BIT | GL_ENABLE_BIT | GL_LIGHTING_BIT);
+    GLRender_Enable(ENABLE_BLEND);
+    GLRender_SetBlendFunc(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
+    GLRender_Disable(ENABLE_ALPHA_TEST);
+    GLRender_SetBlendFunc(BLEND_ONE, BLEND_ZERO);
+    GLRender_EnableClientState(CLIENT_STATE_TANGENT_BASIS0);
+    GLRender_EnableClientState(CLIENT_STATE_TANGENT_BASIS1);
+    GLRender_EnableClientState(CLIENT_STATE_TANGENT_BASIS2);
+    GLRender_DisableClientState(CLIENT_STATE_NORMAL);
+    static VertexProgram* bumpyshinyvp =
+        new VertexProgram(cBumpyShinyVP, cBumpyShinyRegularVPDeclaration);
+    AurSetVertexProgramParameter4f(VertexProgram::PARAM_BUMPY_SHINY_PASS,
+        1.0f, 1.0f, 1.0f, 1.0f);
+    bumpyshinyvp->Enable(pPart, false);
+    GLRender_Enable(ENABLE_VERTEX_PROGRAM);
+    GLRender_EnablePixelShaders(MODEL_SHADER_BUMPY_SHINY,
+        pPart->m_pMaterial->m_pBumpMap.m_pObject, 0, 0,
+        pPart->m_pMaterial->m_pEnvMap.m_pObject);
+    GLRender_EnablePixelShaders(MODEL_SHADER_BUMPY_SHINY_ENABLE, 0, 0, 0, 0);
+    RenderFlat(pPrimitive);
+    GLRender_EnablePixelShaders(MODEL_SHADER_DISABLE, 0, 0, 0, 0);
+    GLRender_EnablePixelShaders(MODEL_SHADER_BUMPY_SHINY_DISABLE, 0, 0, 0, 0);
+    GLRender_EnablePixelShaders(MODEL_SHADER_BUMP_RESET, 0, 0, 0, 0);
+    GLRender_Disable(ENABLE_VERTEX_PROGRAM);
+    GLRender_DisableClientState(CLIENT_STATE_TANGENT_BASIS0);
+    GLRender_DisableClientState(CLIENT_STATE_TANGENT_BASIS1);
+    GLRender_DisableClientState(CLIENT_STATE_TANGENT_BASIS2);
+    GLRender_EnableClientState(CLIENT_STATE_NORMAL);
+    glPopAttrib();
+    if (enabledecal)
+    {
+        pPart->m_pMaterial->BindTexture0();
+        GLRender_Enable(ENABLE_BLEND);
+        GLRender_SetBlendFunc(enableold ? BLEND_SRC_ALPHA : BLEND_ONE,
+            BLEND_ONE_MINUS_SRC_ALPHA);
+        standardvp->Enable(pPart, true);
+        GLRender_Enable(ENABLE_VERTEX_PROGRAM);
+        AurSetVertexProgramParameter4f(VertexProgram::PARAM_BUMPY_SHINY_PASS,
+            0.0f, 1.0f, 0.0f, shinyalpha);
+        RenderFlat(pPrimitive);
+        if (usearbvertexprograms)
+        {
+            glBindProgramARB(GL_VERTEX_PROGRAM_ARB, 0);
+        }
+        GLRender_Disable(ENABLE_VERTEX_PROGRAM);
+    }
+    glBlendFunc(GL_ZERO, GL_SRC_COLOR);
+    standardvp->Enable(pPart, true);
+    GLRender_Enable(ENABLE_VERTEX_PROGRAM);
+    if (enablerender)
+    {
+        GLRender_DisableClientState(CLIENT_STATE_TEXTURE_COORD);
+        GLRender_Disable(ENABLE_TEXTURE_2D);
+        RenderFlat(pPrimitive);
+        GLRender_Enable(ENABLE_TEXTURE_2D);
+        GLRender_EnableClientState(CLIENT_STATE_TEXTURE_COORD);
+    }
+    GLRender_Disable(ENABLE_VERTEX_PROGRAM);
+    GLRender_Enable(ENABLE_ALPHA_TEST);
+}
+#endif
+
 void RenderEMBM(VertexPrimitiveFlat* pPrimitive)
 {
     if (!enablerenderembm)
@@ -3586,6 +3663,118 @@ void RenderNormalMapped(VertexPrimitiveFlat* pPrimitive)  // PC 0x00477050
             glEnable(GL_TEXTURE_2D);
         }
     }
+}
+
+extern unsigned long* cPhongEMBMVPDeclaration;
+extern unsigned long* cPhongEMBMLightVPDeclaration;
+extern unsigned long* cPhongBumpSpecVPDeclaration;
+extern unsigned long* cPhongBumpDiffuseVPDeclaration;
+extern unsigned long* cPhongBumpOnePassVPDeclaration;
+extern unsigned long* cPhongEnvVPDeclaration;
+extern unsigned long* cPhongLightVPDeclaration;
+extern unsigned long* cPhongFlatVPDeclaration;
+
+enum PhongParameter
+{
+    PARAM_PHONG_LIGHT_POSITION = 12,
+    PARAM_PHONG_CONSTANTS = 13,
+    PARAM_PHONG_RADIUS = 14,
+    PARAM_PHONG_SCALE = 15
+};
+
+// Dead code: not in the PC executable
+void RenderPhong(VertexPrimitiveFlat* pPrimitive, AuroraRenderPaths nPath)
+{
+    if (dophong == 0)
+    {
+        return;
+    }
+    if (currentscene == 0)
+    {
+        RenderFlat(pPrimitive);
+        return;
+    }
+
+    static VertexProgram* phongembmvp = new VertexProgram(cPhongVP, cPhongEMBMVPDeclaration);
+    static VertexProgram* phongembmlightvp = new VertexProgram(cPhongVP, cPhongEMBMLightVPDeclaration);
+    static VertexProgram* phongbumpspecvp = new VertexProgram(cPhongVP, cPhongBumpSpecVPDeclaration);
+    static VertexProgram* phongbumpdiffusevp = new VertexProgram(cPhongVP, cPhongBumpDiffuseVPDeclaration);
+    static VertexProgram* phongbumponepassvp = new VertexProgram(cPhongVP, cPhongBumpOnePassVPDeclaration);
+    static VertexProgram* phongenvvp = new VertexProgram(cPhongVP, cPhongEnvVPDeclaration);
+    static VertexProgram* phonglightvp = new VertexProgram(cPhongVP, cPhongLightVPDeclaration);
+    static VertexProgram* phongflatvp = new VertexProgram(cPhongVP, cPhongFlatVPDeclaration);
+
+    Part* pPart = pPrimitive->m_pPart;
+    if (pPart->m_pAurObject)
+    {
+        GLRender_SetBlendFunc(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
+        return;
+    }
+
+    switch (nPath)
+    {
+    case PHONG_EMBM:
+        phongembmvp->Enable(pPart, false);
+        break;
+    case PHONG_EMBM_LIGHT:
+        phongembmlightvp->Enable(pPart, false);
+        break;
+    case PHONG_BUMP_SPEC:
+        phongbumpspecvp->Enable(pPart, false);
+        break;
+    case PHONG_BUMP_DIFFUSE:
+        phongbumpdiffusevp->Enable(pPart, false);
+        break;
+    case PHONG_BUMP_ONE_PASS:
+        phongbumponepassvp->Enable(pPart, false);
+        break;
+    case PHONG_ENV:
+        phongenvvp->Enable(pPart, false);
+        break;
+    case PHONG_LIGHT:
+        phonglightvp->Enable(pPart, false);
+        break;
+    case PHONG_FLAT:
+        phongflatvp->Enable(pPart, false);
+        break;
+    default:
+        return;
+    }
+
+    List<PartLight*> lstLights;
+    lstLights = *currentscene->m_pLightManager->GetPhongLights();
+    GLRender_Enable(ENABLE_BLEND);
+    GLRender_Disable(ENABLE_ALPHA_TEST);
+    GLRender_SetBlendFunc(BLEND_ONE, BLEND_ONE);
+    Quaternion qOrientation;
+    Vector vPosition;
+    pPart->GetWorld(vPosition, qOrientation);
+    GLRender_Enable(ENABLE_VERTEX_PROGRAM);
+    GLRender_EnablePixelShaders(MODEL_SHADER_ATTENUATED_NORMAL, 0,
+        currentscene->m_pNormalizationCubeMap.m_pObject,
+        currentscene->m_pNormalizationCubeMap.m_pObject,
+        pPart->m_pMaterial->m_pTexture0.m_pObject);
+    for (int nLight = 0; nLight < lstLights.m_nCount; nLight++)
+    {
+        Vector vLight = lstLights[nLight]->m_vWorldPosition;
+        vLight = -qOrientation * (vLight - vPosition);
+        AurSetVertexProgramParameter4f(PARAM_PHONG_LIGHT_POSITION,
+            vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
+        AurSetVertexProgramParameter4f(PARAM_PHONG_CONSTANTS,
+            0.0f, 1.0f, 2.0f, -1.0f);
+        AurSetVertexProgramParameter4f(PARAM_PHONG_RADIUS,
+            1.0f, lstLights[nLight]->m_fRadius, 4.5f, 0.0f);
+        AurSetVertexProgramParameter4f(PARAM_PHONG_SCALE,
+            0.125f, 0.5f, 0.0f, 1.0f);
+        if (phongrender)
+        {
+            RenderFlat(pPrimitive);
+        }
+    }
+    GLRender_Disable(ENABLE_VERTEX_PROGRAM);
+    GLRender_EnablePixelShaders(MODEL_SHADER_DISABLE, 0, 0, 0, 0);
+    GLRender_Enable(ENABLE_ALPHA_TEST);
+    GLRender_SetBlendFunc(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
 }
 #endif
 

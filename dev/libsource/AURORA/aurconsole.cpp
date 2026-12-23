@@ -1402,3 +1402,16 @@ ConsoleFunc ConFtestlogbase2("testlogbase2", testlogbase2);
 #ifdef _XBOX
 char g_sObjectFuncName[256];
 #endif
+
+// Dead code: not in the PC executable
+void DeleteFunc(char* sName)
+{
+    for (int i = 0; i < ConsoleFuncs_num; i++)
+    {
+        if (strcmp(ConsoleFuncs[i]->m_sName, sName) == 0)
+        {
+            delete ConsoleFuncs[i];
+            return;
+        }
+    }
+}

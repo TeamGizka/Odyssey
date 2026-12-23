@@ -4064,12 +4064,15 @@ unsigned char MdlNodeEmitter::IsInheritingPart()
     unsigned char bInheritingPart = m_EmitterFlags.m_bInheritingPart;
     return bInheritingPart;
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002E1800
 bool MdlNodeEmitter::IsSplat()
 {
     unsigned char bSplat = m_EmitterFlags.m_bSplat;
     return bSplat;
 }
+#ifdef _XBOX
 // Xbox 0x002E1820
 unsigned char MdlNodeEmitter::IsDepthTexture()
 {
@@ -4083,7 +4086,7 @@ unsigned char MdlNodeEmitter::UsesDepthTexture()
     return false;
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002E1E00
 char* aurstartlog(char* sArguments)
 {
@@ -4092,7 +4095,6 @@ char* aurstartlog(char* sArguments)
         return "success";
     return "failed";
 }
-#endif
 
 #ifdef _XBOX
 void PartEmitter::RenderLinked()  // PC 0x00495B20  Xbox 0x002EA390

@@ -194,10 +194,7 @@ public:
     virtual int SaveVisibility(char* sLayout, char* sVisibility);
     int QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom);
     virtual int LoadVisibility(char* sName);
-#ifdef _XBOX
-
     void ClearVisibility();
-#endif
 
     virtual void RenderGobFirst(CAurObject* pObject);
     virtual void RenderGobLast(CAurObject* pObject);

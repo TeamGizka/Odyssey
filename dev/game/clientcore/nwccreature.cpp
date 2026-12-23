@@ -386,6 +386,17 @@ void HitGroundEvent(CAurObject* pObject, char* sEvent, void* pData)
             sSound.CStr(), pCreature->m_vPosition, 0.0f, 0, 0, 0, 0.0f, 0.0f);
     }
 }
+// Dead code: not in the PC executable
+CSWCCreature* GetCreature(OBJECT_ID oidCreature)
+{
+    CGameObject* pGameObject = NULL;
+    if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->GetGameObject(oidCreature, &pGameObject) ==
+        CGameObjectArray::SUCCESS)
+    {
+        return pGameObject->AsSWCCreature();
+    }
+    return NULL;
+}
 // PC 0x0060B630  Xbox 0x0003B470
 CSWCCombatAttackData::CSWCCombatAttackData()
 {
@@ -8505,7 +8516,7 @@ enum
     XBOX_ACTION_STEALTH = 1021
 };
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0003FE40
 void CSWCCreature::ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget)
 {
@@ -8534,6 +8545,7 @@ void CSWCCreature::ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget)
         }
     }
 }
+// Dead code: not in the PC executable
 // Xbox 0x00049C90
 void CSWCCreature::GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
@@ -8574,6 +8586,7 @@ void CSWCCreature::GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions)
         }
     }
 }
+#ifdef _XBOX
 // Xbox 0x00049F70
 void CSWCCreature::CreateUsableItemEntry(
     CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWSItem* pItem, BOOL bEquipped)

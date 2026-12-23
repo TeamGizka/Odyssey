@@ -507,6 +507,8 @@ public:
     void SetActionDescription(CExoString const&);
     int SetTarget(OBJECT_ID, int);
     void ShowActionIcon(int&, CResRef const&, CResRef const&, BOOL, BOOL);
+    BOOL CombatEffectivenessIncreased(CSWSCreature* pCreature);
+    BOOL CombatEffectivenessReduced(CSWSCreature* pCreature);
     void OnDefaultActionFocus(CSWGuiControl*);
     void DisplayToolTipMessage();
     void RemoveToolTipMessage();
@@ -550,6 +552,9 @@ public:
     void OnStealthButtonPressed(CSWGuiControl*);
     void OnCharacterClicked(CSWGuiControl*);
     void OnCharacterRightClicked(CSWGuiControl*);
+#ifndef _XBOX
+    void Quicksave(CSWGuiControl* pControl);
+#endif
     void ClearOneAction();
     void ClearAllActions();
     void QueueActiveAction();

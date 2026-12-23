@@ -714,6 +714,18 @@ int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
     }
     return (int)pModel;
 }
+
+// Dead code: not in the PC executable
+int CSWTrackFollower::ClearModels()
+{
+    int nModels = m_lstModels.num;
+    for (int i = 0; i < nModels; i++)
+    {
+        m_lstModels.element[i].m_pModel->AttachToObject(NULL, NULL, 0);
+    }
+    m_lstModels.RemoveAll();
+    return nModels;
+}
 // PC 0x0066E280  Xbox 0x000A7970
 int CSWTrackFollower::SetTrack(CAurObject* pTrack, int nAttachType)
 {
@@ -797,6 +809,28 @@ void CSWTrackFollower::Stop()
         if (m_apSoundSources[0] != NULL)
         {
             m_apSoundSources[0]->Stop();
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWTrackFollower::Resume()
+{
+    if (!m_bTrackPlaying)
+    {
+        m_bTrackPlaying = 1;
+        if (m_pTrack != NULL)
+        {
+            int nAnimationFlags;
+            if (m_nNumLoops == 1)
+            {
+                nAnimationFlags = 17;
+            }
+            else
+            {
+                nAnimationFlags = 20;
+            }
+            m_pTrack->PlayAnimation("track", m_fTrackSpeed / 100.0f, nAnimationFlags, 0.0f);
         }
     }
 }

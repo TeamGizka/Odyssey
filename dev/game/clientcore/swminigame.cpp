@@ -399,6 +399,62 @@ void CSWMiniGame::Go()
 #endif
     }
 }
+
+// Dead code: not in the PC executable
+void CSWMiniGame::Stop()
+{
+    CSWMiniGameObjectArray* pArray =
+        g_pAppManager->GetClientExoApp()->GetMGOArray();
+    if (m_pPlayer != NULL)
+    {
+        m_pPlayer->Stop();
+    }
+    for (int i = m_lstEnemyIds.num - 1; i >= 0; i--)
+    {
+        CSWTrackFollower* pEnemy = (CSWTrackFollower*)pArray->GetMiniGameObject(
+            m_lstEnemyIds[i], SWMG_OBJECT_ENEMY);
+        if (pEnemy != NULL)
+        {
+            pEnemy->Stop();
+        }
+        else
+        {
+            m_lstEnemyIds.DelIndex(i);
+        }
+    }
+    if (m_pImpactSound != NULL)
+    {
+        m_pImpactSound->Pause();
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWMiniGame::Resume()
+{
+    CSWMiniGameObjectArray* pArray =
+        g_pAppManager->GetClientExoApp()->GetMGOArray();
+    if (m_pPlayer != NULL)
+    {
+        m_pPlayer->Resume();
+    }
+    for (int i = m_lstEnemyIds.num - 1; i >= 0; i--)
+    {
+        CSWTrackFollower* pEnemy = (CSWTrackFollower*)pArray->GetMiniGameObject(
+            m_lstEnemyIds[i], SWMG_OBJECT_ENEMY);
+        if (pEnemy != NULL)
+        {
+            pEnemy->Resume();
+        }
+        else
+        {
+            m_lstEnemyIds.DelIndex(i);
+        }
+    }
+    if (m_pImpactSound != NULL)
+    {
+        m_pImpactSound->Resume();
+    }
+}
 // PC 0x00671570  Xbox 0x000BD0A0
 int CSWMiniGame::GetEnemy(int nIndex)
 {
@@ -993,6 +1049,22 @@ void CSWMiniGame::AddBullet(CAurObject* pBullet)
 {
     m_lstBullets.Add(new SafePointer<CAurObject>(pBullet));
 }
+
+// Dead code: not in the PC executable
+void CSWMiniGame::UpdateBulletParent(CSWTrackFollower* pFollower)
+{
+    int nBullets = m_lstBullets.num;
+    for (int i = 0; i < nBullets; i++)
+    {
+        CAurObject* pBullet = *m_lstBullets.element[i];
+        CSWMGBehaviorBullet* pBehavior =
+            (CSWMGBehaviorBullet*)pBullet->GetBehavior(AUR_BEHAVIOR_BULLET);
+        if (pBehavior != NULL && pBehavior->m_pFollower == pFollower)
+        {
+            pBehavior->m_pFollower = NULL;
+        }
+    }
+}
 // PC 0x00673080
 SWMGExplodeBullet::SWMGExplodeBullet()
 {
@@ -1248,11 +1320,23 @@ static inline void TraceMiniGame()
 {
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x000BCA30
 void CSWMiniGame::UpdateJoystick(float fX, float fZ, float fTimeStep)
 {
     Vector vAxis(fX, 0.0f, fZ);
     UpdateAxis(vAxis, fTimeStep);
 }
-#endif
+
+// Dead code: not in the PC executable
+void CSWMiniGame::RemoveBullet(CAurObject* pBullet)
+{
+    for (int i = m_lstBullets.num - 1; i >= 0; i--)
+    {
+        if (*m_lstBullets.element[i] == pBullet)
+        {
+            delete m_lstBullets.element[i];
+            m_lstBullets.DelIndex(i);
+        }
+    }
+}

@@ -679,6 +679,7 @@ public:
     BOOL IsFadingInDialog();
     void SetDialogOwner(OBJECT_ID oidOwner);
     BOOL RemoveObjectFromDialog(OBJECT_ID oidObject);
+    BOOL IsCameraAnimationPlayingInDialog();
     void PlaySoundSet(class CSWSPlayer* pPlayer, unsigned char nVoiceChat);
     void SetDirtyFlag(unsigned long nFlag);
     void SetCurrentHitPoints(int nHitPoints);

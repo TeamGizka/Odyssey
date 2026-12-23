@@ -1367,6 +1367,16 @@ void AurSetHeadLightProperties(Vector vDiffuse, Vector vAmbient)
     headlightambient = vAmbient;
 }
 // Dead code: not in the PC executable
+void AurSetMaxLights(int nMaxLights)
+{
+    LightManager::m_nMaxLights = nMaxLights;
+}
+// Dead code: not in the PC executable
+void AurSetNumShadowLights(int nMaxShadowLights)
+{
+    LightManager::m_nMaxShadowLights = nMaxShadowLights;
+}
+// Dead code: not in the PC executable
 // Xbox 0x002F2940
 char* enableheadlight(char* sArguments)
 {

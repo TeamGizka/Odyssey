@@ -98,9 +98,9 @@ public:
     BOOL IsModalKeyDown_Ctrl();
     BOOL IsModalKeyDown_Alt();
     int GetLastCapturedKeyboardKey();
+    void SetEventNonRepeatable(unsigned long nEvent);
 #ifdef _XBOX
 
-    void SetEventNonRepeatable(unsigned long nEvent);
     int GetAutoCalInfo();
     int GetPortBinding();
     int SetAutoCalInfo(unsigned long nFlags);

@@ -231,11 +231,11 @@ public:
     void AxisAcceleration(const Vector& vAxis, float fScale);
     void UpdateAxis(Vector& vAxis, float fScale);
     void UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep);
-#ifdef _XBOX
     void UpdateJoystick(float fX, float fZ, float fTimeStep);
-#endif
     void Control(float fTimeStep);
     void Go();
+    void Stop();
+    void Resume();
     int GetEnemy(int nIndex);
     CSWMiniEnemy* RemoveEnemy(CSWMiniEnemy* pEnemy);
     SWMGTrackInfo* GetProtoTrack(int nIndex);
@@ -267,6 +267,8 @@ public:
     int ClearObstacles();
     BOOL Load();
     void AddBullet(CAurObject* pBullet);
+    void RemoveBullet(CAurObject* pBullet);
+    void UpdateBulletParent(CSWTrackFollower* pFollower);
     BOOL HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
                         CSWMiniGameObject* pHit);
     void DoHitCheck();
@@ -518,6 +520,7 @@ public:
     virtual BOOL Load(CResGFF* pGFF, CResStruct* pStruct);
     virtual int LoadGun(CResGFF* pGFF, CResStruct* pStruct) = 0;
     virtual int AddModel(CAurObject* pModel, unsigned char bAttach);
+    int ClearModels();
     virtual int SetLooping(int nLooping) = 0;
     virtual int TargetType() = 0;
 
@@ -562,6 +565,7 @@ public:
     int ForceSetTrack(CAurObject* pTrack, int nAttachType);
     int SetTrack(CAurObject* pTrack, int nAttachType);
     void Stop();
+    void Resume();
     void Hit();
     void AdjustHitPoints(int nHitPoints);
     void OnHitObstacle(BOOL bScript);

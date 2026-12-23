@@ -2666,6 +2666,12 @@ BOOL CSWSObject::RemoveObjectFromDialog(OBJECT_ID oidObject)
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWSObject::IsCameraAnimationPlayingInDialog()
+{
+    return g_pAppManager->GetClientExoApp()->GetInGameGui()->IsCameraAnimationPlayingInDialog();
+}
 // PC 0x004CD6C0  Xbox 0x001C4F50
 CSWSExpression* CSWSObject::GetListenExpressionObj(int nId)
 {

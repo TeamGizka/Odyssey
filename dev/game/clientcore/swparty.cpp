@@ -809,6 +809,13 @@ CSWPartyFollowDataArray::CSWPartyFollowDataArray()
 
     Reset(vPosition, 0.0f);
 }
+
+// Dead code: not in the PC executable
+void CSWPartyFollowDataArray::SetPathData(int nIndex, const Vector& vPosition, float fFacing)
+{
+    m_aPathData[nIndex].m_vPosition = vPosition;
+    m_aPathData[nIndex].m_fFacing = fFacing;
+}
 // PC 0x00635AF0  Xbox 0x0006D9C0
 void CSWPartyFollowDataArray::SmoothFollowPath()
 {

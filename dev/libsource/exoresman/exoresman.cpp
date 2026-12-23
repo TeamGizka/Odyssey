@@ -3647,3 +3647,24 @@ void CExoResMan::AsyncLoad()
 }
 #endif
 
+// Dead code: not in the PC executable
+const char* RIMStartTracking(char* szFileName)
+{
+    g_fpNRL = fopen(szFileName, "w");
+    if (g_fpNRL == NULL)
+    {
+        return "could not open file";
+    }
+    return "tracking begun";
+}
+
+// Dead code: not in the PC executable
+const char* RIMStopTracking(char* szArgs)
+{
+    if (g_fpNRL == NULL)
+    {
+        return "wasn't tracking";
+    }
+    fclose(g_fpNRL);
+    return "tracking stopped";
+}

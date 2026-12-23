@@ -275,7 +275,9 @@ public:
 
     void ReduceToLevel();
     void ClampMissingImageSize();
+#endif
     void CalculateHashID();
+#ifdef _XBOX
     int CanReduceLevel();
     void RaiseLevel(int nLevels);
 #endif

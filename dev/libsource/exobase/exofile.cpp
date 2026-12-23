@@ -23,13 +23,12 @@ void CExoAliasList::Delete(const CExoString& sAlias)
     m_pcExoAliasListInternal->Delete(sAlias);
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00134A10
 void CExoAliasList::ChangePath(const CExoString& sAlias, const CExoString& sPath)
 {
     m_pcExoAliasListInternal->ChangePath(sAlias, sPath);
 }
-#endif
 // PC 0x005E6890  Xbox 0x00134A20
 const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias,
                                               int nLength) const
@@ -194,10 +193,9 @@ inline BOOL CExoFileInternal::Eof()
     return m_pFileHandle ? feof(m_pFileHandle) : FALSE;
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00134B30
 unsigned long CExoFile::ReadAsyncBytesRead()
 {
     return m_pcExoFileInternal->ReadAsyncBytesRead();
 }
-#endif

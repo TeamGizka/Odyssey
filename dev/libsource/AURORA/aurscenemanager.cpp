@@ -210,38 +210,42 @@ char* GetToken(char** psLine)
 int checkprimitive = 1;
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002B8E10
 void nodedata::ClearMovingObjects()
 {
     m_lstMovingObjects.m_nCount = 0;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B8E20
 void nodedata::ClearMovingLights()
 {
     m_lstMovingLights.m_nCount = 0;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B8E30
 void nodedata::ClearMovingEmitters()
 {
     m_lstMovingEmitters.m_nCount = 0;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B8E40
 List<Gob*>& nodedata::GetMovingObjects()
 {
     return m_lstMovingObjects;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B8E50
 List<PartLight*>& nodedata::GetMovingLights()
 {
     return m_lstMovingLights;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B8E60
 List<PartEmitter*>& nodedata::GetMovingEmitters()
 {
     return m_lstMovingEmitters;
 }
-#endif
 // PC 0x0046A8C0  Xbox 0x002B91A0
 int GobOutside(Gob* pGob, List<Plane>& lstPlanes)
 {
@@ -602,6 +606,11 @@ static int NodeHasAABB(BSPNode* pNode, void* pData)
     }
     return pNode->m_pData->m_pAABB == pData;
 }
+// Dead code: not in the PC executable
+void InitNodeData(BSPNode* pNode, void*)
+{
+    pNode->m_pData = new nodedata;
+}
 // PC 0x0046A680  Xbox 0x002B8F40
 TileData* SceneBSPGetTileData(Scene* pScene, const Vector& vPosition)
 {
@@ -683,6 +692,17 @@ void AurProcessActiveBins()
         }
     }
 }
+
+// Dead code: not in the PC executable
+bool CameraMoved(Scene* pScene)
+{
+    if (magnitude(CurrentCamera->m_vPosition - Scene::m_vLastCameraPosition) > cameraepsilon)
+    {
+        Scene::m_vLastCameraPosition = CurrentCamera->m_vPosition;
+        return true;
+    }
+    return false;
+}
 // PC 0x0046BC40  Xbox 0x002BA4A0
 void ClearSceneRooms(Scene* pScene)
 {
@@ -716,13 +736,12 @@ void nodedata::AddMovingObject(Gob* pGob)
     m_lstMovingObjects.Add(pGob);
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002BA570
 void nodedata::AddMovingLight(PartLight* pLight)
 {
     m_lstMovingLights.Add(pLight);
 }
-#endif
 // PC 0x0046BDB0  Xbox 0x002BA580
 void nodedata::AddMovingEmitter(PartEmitter* pEmitter)
 {
@@ -1987,4 +2006,17 @@ char* setfadetoalways(char* sArguments)
     FindScene("mainscene");
     Scene::geomFadeEnabled = CAurScene::ALWAYS_FADE;
     return "SUCCESS";
+}
+
+// Dead code: not in the PC executable
+int TwoDBoxAbovePlane(const Vector& vMinimum, const Vector& vMaximum, const Plane& plane)
+{
+    float fMinX = vMinimum.m_fX * plane.m_vNormal.m_fX;
+    float fMinY = vMinimum.m_fY * plane.m_vNormal.m_fY;
+    float fMaxX = vMaximum.m_fX * plane.m_vNormal.m_fX;
+    float fMaxY = vMaximum.m_fY * plane.m_vNormal.m_fY;
+    return fMinX + fMinY + plane.m_fDistance > 0.0f &&
+           fMaxX + fMaxY + plane.m_fDistance > 0.0f &&
+           fMinX + fMaxY + plane.m_fDistance > 0.0f &&
+           fMaxX + fMinY + plane.m_fDistance > 0.0f;
 }

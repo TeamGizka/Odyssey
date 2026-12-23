@@ -727,6 +727,18 @@ class VertexPrimitiveSkinned;
 class MdlNodeSkin;
 class Matrix;
 #ifndef _XBOX
+enum AuroraRenderPaths
+{
+    PHONG_EMBM = 0,
+    PHONG_EMBM_LIGHT = 1,
+    PHONG_BUMP_SPEC = 2,
+    PHONG_BUMP_DIFFUSE = 3,
+    PHONG_BUMP_ONE_PASS = 4,
+    PHONG_ENV = 5,
+    PHONG_LIGHT = 6,
+    PHONG_FLAT = 7
+};
+
 class GLRender
 {
 
@@ -735,6 +747,7 @@ class GLRender
     friend class CAurTriangleBin;
     friend void EndImposterRender(unsigned long nRecord);
     friend void RenderBumpMapped(VertexPrimitiveFlat* pPrimitive);
+    friend void RenderBumpyShiny(VertexPrimitiveFlat* pPrimitive);
     friend void RenderDiffuseBumpMappedPass(VertexPrimitiveFlat* pPrimitive);
     friend void RenderEMBM(VertexPrimitiveFlat* pPrimitive);
     friend void RenderEMLM(VertexPrimitiveFlat* pPrimitive);
@@ -745,6 +758,7 @@ class GLRender
     friend void RenderLightMappedBumpSpecular(VertexPrimitiveFlat* pPrimitive);
     friend void RenderNV1xEMLM(VertexPrimitiveFlat* pPrimitive);
     friend void RenderNormalMapped(VertexPrimitiveFlat* pPrimitive);
+    friend void RenderPhong(VertexPrimitiveFlat* pPrimitive, AuroraRenderPaths nPath);
     friend void RenderSpecularBumpMappedPass(VertexPrimitiveFlat* pPrimitive);
     friend void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,
                                       List<Matrix>& rbones,
@@ -909,6 +923,9 @@ public:
     static void UnlockPool(unsigned long nPool);
     static void DeletePool(unsigned long nPool);
     static void ResizePool(unsigned long nPool, unsigned long nSize);
+    static int GetPoolSize(unsigned long nPool);
+    static void RefreshTemporary(unsigned long nPool, unsigned long nUsage);
+    static unsigned long GetVertexArraysInfoRef(void* pInfo);
     static void SetCombinerConstant0(Vector& vColor, float fAlpha);
     static void SetCombinerConstant1(Vector& vColor, float fAlpha);
     static void SetFragmentShaderConstant0(Vector& vColor, float fAlpha);
@@ -1101,6 +1118,18 @@ public:
                              unsigned int nCount, unsigned int nOffset,
                              unsigned long nPool);
     static void RenderSquares(unsigned long nPool);
+    static void RenderObjectsVCQuads(unsigned long nPool, int nFirst, int nVertices);
+    static void RenderObjectsVTN(Aurora::AuroraPrimitiveTypes nPrimitive,
+                                 unsigned long nPool, int nVertices);
+    static void RenderObjectsV(Aurora::AuroraPrimitiveTypes nPrimitive,
+                               unsigned int nCount, unsigned int nOffset,
+                               unsigned long nPool);
+    static void RenderObjectsVNTCQuad(unsigned long nVertexPool, unsigned long nNormalPool,
+                                      unsigned long nTexCoordPool, unsigned long nColorPool,
+                                      int nVertices);
+    static void DrawElementStreamQuads(Aurora::AuroraPrimitiveTypes nPrimitive,
+                                       unsigned int nCount, unsigned int nFirst, bool);
+    static void DrawElementsInShadow(int nCount, unsigned long nPool, int);
     static void RenderDrawableSquares();
 
     static void RenderBox(Vector& vMinimum, Vector& vMaximum);
@@ -1116,6 +1145,7 @@ public:
     static void DrawLightmappedGrass(void* pVertices, int nVertexStride,
                                      void* pIndices, int nStride, int nFirst,
                                      int nQuads);
+    static void SetupGrassBuffers(unsigned int nPool, int nOffset);
 
     static void RenderPausePlane();
     static List<unsigned long> cm_listSquaresToRender;

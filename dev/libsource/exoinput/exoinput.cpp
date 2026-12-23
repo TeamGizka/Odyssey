@@ -312,12 +312,6 @@ BOOL CExoInput::SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
     return m_pcExoInputInternal->SetEventRepeatable(nEvent, nDelay, nRate);
 }
 
-#ifdef _XBOX
-void CExoInput::SetEventNonRepeatable(unsigned long nEvent)  // Xbox 0x00139F00
-{
-    m_pcExoInputInternal->SetEventNonRepeatable(nEvent);
-}
-#endif
 // PC 0x005DF4A0  Xbox 0x00139F10
 void CExoInput::ClearEventRepeat(unsigned long nEvent)
 {
@@ -616,3 +610,9 @@ int CExoInput::GetLastSetMouseDownState()
     return m_pcExoInputInternal->m_nLastSetMouseDownState;
 }
 #endif
+
+// Dead code: not in the PC executable
+void CExoInput::SetEventNonRepeatable(unsigned long nEvent)  // Xbox 0x00139F00
+{
+    m_pcExoInputInternal->SetEventNonRepeatable(nEvent);
+}

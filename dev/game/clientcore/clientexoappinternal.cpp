@@ -301,7 +301,7 @@ CAurCamera* CClientExoAppInternal::GetModuleCamera()
     return NULL;
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0001C840
 void CClientExoAppInternal::ShutDownLegalScreen()
 {
@@ -316,7 +316,6 @@ void CClientExoAppInternal::ShutDownLegalScreen()
         m_pLegalScreen = NULL;
     }
 }
-#endif
 // PC 0x005EE700  Xbox 0x0001C8C0
 int CClientExoAppInternal::HandleMessage(unsigned long nPlayerId,
                                          unsigned char* pMessage,
@@ -11480,6 +11479,11 @@ ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
 #include "nwsmodule.h"
 #include "nwsarea.h"
 #endif
+// Dead code: not in the PC executable
+void rendertilepathnodes(char* szArgs)
+{
+    g_pAppManager->GetClientExoApp()->RenderTilePathNodes(atoi(szArgs) != 0);
+}
 
 // Dead code: not in the PC executable
 // Xbox 0x000232D0

@@ -3496,7 +3496,7 @@ void CExoSoundInternal::AddReleasing3DVoice(C3DVoice* pVoice)
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00151C40
 void CExoSoundInternal::SetEnvironmentEffectLevel(float fLevel)
 {
@@ -3507,6 +3507,7 @@ void CExoSoundInternal::SetEnvironmentEffectLevel(float fLevel)
     m_fReverbLevel = fLevel;
     ApplyNewVolume(FALSE);
 }
+#ifdef _XBOX
 
 // PC 0x005D8560  Xbox 0x00151DB0
 void CExoSoundInternal::SetSoundMode(int nMode)

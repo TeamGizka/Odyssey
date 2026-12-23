@@ -472,8 +472,10 @@ Model* BinarySearchModel(char* sName, int nFirst, int nLast)
 
 int countnewcontrollers = 0;
 
+#ifndef _XBOX
 int uselastsupermodelname = 0;
 char* lastsupermodelname = 0;
+#endif
 // PC 0x00464880  Xbox 0x002C1E60
 template <> void Parse<char*>(char* sText, List<char*>& lstValues)
 {
@@ -2366,8 +2368,8 @@ void Parse(char* sText, unsigned int& nValue)  // Xbox 0x002C0620
 
 #ifdef _XBOX
 
-int bRecordSuperModel = 0;
-char* sSuperModelRecord = 0;
+int uselastsupermodelname = 0;
+char* lastsupermodelname = 0;
 #endif
 
 // Dead code: not in the PC executable
@@ -2439,16 +2441,16 @@ void ignorefog(char* sCommand)
         currentmodel->m_bModelOptionEnabled = 0;
     }
 }
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002C1650
 const char* setsupermodel(char* sCommand)
 {
     char sSuperModel[64];
     char sName[64];
 
-    if (sSuperModelRecord == 0 && bRecordSuperModel)
+    if (lastsupermodelname == 0 && uselastsupermodelname)
     {
-        sSuperModelRecord = new char[64];
+        lastsupermodelname = new char[64];
     }
     sscanf(sCommand, "%s%s", sName, sSuperModel);
     if (currentmodel->m_pSuperModel)
@@ -2462,9 +2464,9 @@ const char* setsupermodel(char* sCommand)
         pSuperModel = 0;
     }
     currentmodel->m_pSuperModel = pSuperModel;
-    if (sSuperModelRecord)
+    if (lastsupermodelname)
     {
-        strcpy(sSuperModelRecord, sSuperModel);
+        strcpy(lastsupermodelname, sSuperModel);
     }
     if (currentmodel->m_pSuperModel)
     {
@@ -2472,7 +2474,6 @@ const char* setsupermodel(char* sCommand)
     }
     return "done";
 }
-#endif
 
 // Dead code: not in the PC executable
 // Xbox 0x002C5A90

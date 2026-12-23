@@ -2245,7 +2245,7 @@ float CSWCObject::GetStickyMouseThreshhold()  // PC 0x0063D780
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00098A30
 void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
@@ -2256,4 +2256,3 @@ void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCr
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_UnlockObject(m_nId, oidItem & ~OBJECT_LISTTYPE_MASK);
 }
-#endif

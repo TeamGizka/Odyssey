@@ -782,11 +782,14 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
 enum { XBOX_TARGET_ACTION_MENU_USE_ITEMS = 5 };
 
 enum { XBOX_ITEM_TARGETING_PLACEABLE = 2 };
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x000B7F50
 void CSWCPlaceable::MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
     pCreature->PerformUseItem(oidItem & ~OBJECT_LISTTYPE_MASK, 0, m_nId, m_vPosition);
 }
+#ifdef _XBOX
 // Xbox 0x000B89E0
 void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,
                                 CExoArrayList<CSWGuiInterfaceAction>& lstActions)

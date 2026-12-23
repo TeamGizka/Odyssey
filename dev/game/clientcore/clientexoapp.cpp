@@ -127,12 +127,11 @@ void CClientExoApp::DisplayMainMenu(BOOL bScanContent)
     m_pcExoAppInternal->DisplayMainMenu(bScanContent);
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 void CClientExoApp::DisplayStartScreen()  // Xbox 0x0001B310
 {
     m_pcExoAppInternal->DisplayStartScreen();
 }
-#endif
 
 // Dead code: not in the PC executable
 void CClientExoApp::DestroyMainMenuPanel()
@@ -677,12 +676,11 @@ void CClientExoApp::SetContainerOpened(OBJECT_ID oidContainer)
     m_pcExoAppInternal->m_oidContainerOpened = oidContainer;
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 void CClientExoApp::ShutDownLegalScreen()  // Xbox 0x0001B730
 {
     m_pcExoAppInternal->ShutDownLegalScreen();
 }
-#endif
 
 // Dead code: not in the PC executable
 OBJECT_ID CClientExoApp::GetContainerOpened()
@@ -1574,12 +1572,11 @@ int CClientExoApp::SaveOptions()
     return m_pcExoAppInternal->SaveOptions();
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 int CClientExoApp::LoadOptions()  // Xbox 0x0001BE10
 {
     return m_pcExoAppInternal->LoadOptions();
 }
-#endif
 // PC 0x005EDF80
 BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                            unsigned char nPartyMembers)

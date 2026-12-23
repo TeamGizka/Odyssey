@@ -784,6 +784,20 @@ void ToggleLiveContentIgnore()
 }
 #endif
 
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void ToggleMovieNotification()
+{
+    g_bEnableMovieNotification = !g_bEnableMovieNotification;
+}
+
+// Dead code: not in the PC executable
+void ToggleLiveContentIgnore()
+{
+    g_bEnableLiveContentIgnore = !g_bEnableLiveContentIgnore;
+}
+#endif
+
 ConsoleFunc ConFheal("heal", heal);
 ConsoleFunc ConFsetcomputeruse("setcomputeruse", setcomputeruse);
 ConsoleFunc ConFsetdemolitions("setdemolitions", setdemolitions);

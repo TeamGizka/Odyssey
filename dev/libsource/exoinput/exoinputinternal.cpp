@@ -1962,7 +1962,7 @@ CExoInputInternal::CExoInputInternal()
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0013A4C0
 void CExoInputInternal::SetEventNonRepeatable(unsigned long nEvent)
 {
@@ -1984,4 +1984,3 @@ void CExoInputInternal::SetEventNonRepeatable(unsigned long nEvent)
         }
     }
 }
-#endif

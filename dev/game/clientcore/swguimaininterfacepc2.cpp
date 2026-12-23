@@ -17,6 +17,8 @@
 #include "nwsobject.h"
 #include "nwscombatround.h"
 #include "nwsitem.h"
+#include "nwseffect.h"
+#include "nwseffectlist.h"
 #include "guiingame.h"
 #include "serverexoapp.h"
 #include "nwsmodule.h"
@@ -335,6 +337,60 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
         nIcon++;
         pIcon->SetVisible(TRUE);
     }
+}
+
+// Dead code: not in the PC executable
+BOOL CSWGuiMainInterface::CombatEffectivenessIncreased(CSWSCreature* pCreature)
+{
+    if (pCreature->GetStats()->GetTotalCHABonus() > 0 ||
+        pCreature->GetStats()->GetTotalCONBonus() > 0 ||
+        pCreature->GetStats()->GetTotalDEXBonus() > 0 ||
+        pCreature->GetStats()->GetTotalINTBonus() > 0 ||
+        pCreature->GetStats()->GetTotalSTRBonus() > 0 ||
+        pCreature->GetStats()->GetTotalWISBonus() > 0)
+    {
+        return TRUE;
+    }
+    if (pCreature->GetStats()->m_nSavingThrowBonusPtr != 0)
+    {
+        return TRUE;
+    }
+    int nEffect = pCreature->GetStats()->m_nAttackBonusPtr;
+    if (nEffect < pCreature->m_appliedEffects.num)
+    {
+        unsigned short nType = pCreature->m_appliedEffects[nEffect]->GetEffectType();
+        if (nType <= CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE)
+        {
+            return nType == CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE ||
+                   nType == CSWSEffectListHandler::EFFECT_ATTACK_INCREASE;
+        }
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWGuiMainInterface::CombatEffectivenessReduced(CSWSCreature* pCreature)
+{
+    if (pCreature->GetStats()->GetTotalCHABonus() < 0 ||
+        pCreature->GetStats()->GetTotalCONBonus() < 0 ||
+        pCreature->GetStats()->GetTotalDEXBonus() < 0 ||
+        pCreature->GetStats()->GetTotalINTBonus() < 0 ||
+        pCreature->GetStats()->GetTotalSTRBonus() < 0 ||
+        pCreature->GetStats()->GetTotalWISBonus() < 0)
+    {
+        return TRUE;
+    }
+    int nEffect = pCreature->GetStats()->m_nAttackBonusPtr;
+    if (nEffect < pCreature->m_appliedEffects.num)
+    {
+        unsigned short nType = pCreature->m_appliedEffects[nEffect]->GetEffectType();
+        if (nType <= CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE)
+        {
+            return nType == CSWSEffectListHandler::EFFECT_ATTACK_DECREASE ||
+                   nType == CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE;
+        }
+    }
+    return FALSE;
 }
 
 #ifndef _XBOX
@@ -1232,6 +1288,14 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         }
     }
 }
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void CSWGuiMainInterface::Quicksave(CSWGuiControl* pControl)
+{
+    g_pAppManager->GetClientExoApp()->SendSaveGameRequest(0, "QUICKSAVE", "QUICKSAVE");
+}
+#endif
 // PC 0x00686AA0  Xbox 0x000DA5B0
 CSWGuiMainInterfaceStatus::CSWGuiMainInterfaceStatus()
 {

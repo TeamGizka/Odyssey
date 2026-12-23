@@ -664,6 +664,8 @@ void CExoSound::EnableEnvironmentEffects(BOOL bEnabled)
         pInternal->EnableEnvironmentEffects(bEnabled);
     }
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00152DB0
 void CExoSound::SetEnvironmentEffectLevel(float fLevel)
 {
@@ -675,7 +677,6 @@ void CExoSound::SetEnvironmentEffectLevel(float fLevel)
         pInternal->SetEnvironmentEffectLevel(fLevel);
     }
 }
-#endif
 
 // Dead code: not in the PC executable
 float CExoSound::GetEnvironmentEffectLevel()

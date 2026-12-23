@@ -685,6 +685,11 @@ void GLRender::ResizePool(unsigned long nPool, unsigned long nSize)
 {
     manRef->ResizePool(nPool, nSize);
 }
+// Dead code: not in the PC executable
+int GLRender::GetPoolSize(unsigned long nPool)
+{
+    return manRef->GetPoolSize(nPool);
+}
 // PC 0x00423F90  Xbox 0x00285A90
 void GLRender::CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps,
                                  int nIndex)
@@ -6581,6 +6586,105 @@ void GLRender::RenderObjectsVTQuad(unsigned long nPool, int nVertices)
         glEnd();
     }
 }
+// Dead code: not in the PC executable
+void GLRender::RenderObjectsVCQuads(unsigned long nPool, int nFirst, int nVertices)
+{
+    int nVBOAvailable = AurVertexBufferObjectARBAvailable();
+    int nBuffer = manRef->GetPool(nPool);
+    if (nVBOAvailable != 0)
+    {
+        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_COLOR_ARRAY);
+        glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+        glDisableClientState(GL_NORMAL_ARRAY);
+        glBindBufferARB(GL_ARRAY_BUFFER_ARB, nBuffer);
+        glTexCoordPointer(2, GL_FLOAT, sizeof(RenderVertexVC), (const GLvoid*)12);
+        glVertexPointer(3, GL_FLOAT, sizeof(RenderVertexVC), 0);
+        glDrawArrays(GL_QUADS, 0, nVertices);
+        glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+        glDisableClientState(GL_COLOR_ARRAY);
+    }
+    else
+    {
+        glBegin(GL_QUADS);
+        RenderVertexVC* pVertices = (RenderVertexVC*)nBuffer + nFirst;
+        for (int i = 0; i < nVertices; i++)
+        {
+            glColor4ubv(pVertices[i].color);
+            glVertex3fv(pVertices[i].position);
+        }
+        glEnd();
+    }
+}
+// Dead code: not in the PC executable
+void GLRender::RenderObjectsVTN(Aurora::AuroraPrimitiveTypes nPrimitive,
+                                unsigned long nPool, int nVertices)
+{
+    int nVBOAvailable = AurVertexBufferObjectARBAvailable();
+    int nBuffer = manRef->GetPool(nPool);
+    if (nVBOAvailable != 0)
+    {
+        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+        glEnableClientState(GL_NORMAL_ARRAY);
+        glBindBufferARB(GL_ARRAY_BUFFER_ARB, nBuffer);
+        glTexCoordPointer(2, GL_FLOAT, 32, (const GLvoid*)24);
+        glNormalPointer(GL_FLOAT, 32, (const GLvoid*)12);
+        glVertexPointer(3, GL_FLOAT, 32, 0);
+        glDrawArrays(GL_QUADS, 0, nVertices);
+        glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+    }
+    else
+    {
+        glBegin(primTypeTranslationTable[nPrimitive]);
+        float* pVertex = (float*)nBuffer;
+        for (int i = 0; i < nVertices; i++)
+        {
+            glTexCoord2f(pVertex[6], pVertex[7]);
+            glNormal3f(pVertex[3], pVertex[4], pVertex[5]);
+            glVertex3fv(pVertex);
+            pVertex += 8;
+        }
+        glEnd();
+    }
+}
+// Dead code: not in the PC executable
+void GLRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nPrimitive,
+                              unsigned int nCount, unsigned int nOffset,
+                              unsigned long nPool)
+{
+    int nIndexPool = manRef->GetIndexPool(nPool);
+    glDrawElements(primTypeTranslationTable[nPrimitive], nCount,
+                   GL_UNSIGNED_SHORT,
+                   (const GLvoid*)(nIndexPool + 2 * nOffset));
+}
+// Dead code: not in the PC executable
+void GLRender::RenderObjectsVNTCQuad(unsigned long nVertexPool, unsigned long nNormalPool,
+                                     unsigned long nTexCoordPool, unsigned long nColorPool,
+                                     int nVertices)
+{
+    SetVertexBuffer(12, 0, nVertexPool, 0);
+    SetNormalBuffer(12, 0, nNormalPool, 0);
+    SetTexCoordBuffer(8, 0, nTexCoordPool, 0);
+    SetColorBuffer(4, 0, nColorPool, 0);
+    glDrawArrays(GL_QUADS, 0, nVertices);
+}
+// Dead code: not in the PC executable
+void GLRender::DrawElementStreamQuads(Aurora::AuroraPrimitiveTypes nPrimitive,
+                                      unsigned int nCount, unsigned int nFirst, bool)
+{
+    glDrawArrays(primTypeTranslationTable[nPrimitive], nFirst, nCount);
+}
+// Dead code: not in the PC executable
+void GLRender::DrawElementsInShadow(int nCount, unsigned long nPool, int)
+{
+    int nIndexPool = manRef->GetIndexPool(nPool);
+    if (usearbvertexprograms)
+    {
+        glProgramEnvParameter4fARB(GL_VERTEX_PROGRAM_ARB, 15, 1.0f, 0.0f, 0.0f, 100000.0f);
+    }
+    glDrawElements(GL_TRIANGLES, 4 * nCount, GL_UNSIGNED_SHORT, (const GLvoid*)nIndexPool);
+}
 // PC 0x00431BB0
 void GLRender::RenderObjectsVTC(Aurora::AuroraPrimitiveTypes nPrimitive,
                                 unsigned long nPool, int nVertices)
@@ -7747,3 +7851,40 @@ Vector GLRender::m_vSaturationMultiplier(1.0f, 1.0f, 1.0f);
 List<unsigned long> GLRender::cm_listSquaresToRender;
 
 ImposterManager manRefImposter;
+
+// Dead code: not in the PC executable
+void GLRender::RefreshTemporary(unsigned long nPool, unsigned long nUsage)
+{
+    manRef->RefreshPool(nPool, nUsage);
+}
+
+// Dead code: not in the PC executable
+unsigned long GLRender::GetVertexArraysInfoRef(void* pInfo)
+{
+    unsigned long nPool;
+    RequestPool(Aurora::POOL_VERTEX, 8, 2, 0, &nPool);
+    void** ppInfo = (void**)LockPool(nPool, 0, 0, 1);
+    ppInfo[0] = pInfo;
+    ppInfo[1] = NULL;
+    UnlockPool(nPool);
+    return nPool;
+}
+
+// Dead code: not in the PC executable
+void GLRender::SetupGrassBuffers(unsigned int nPool, int nOffset)
+{
+    int nVBOAvailable = AurVertexBufferObjectARBAvailable();
+    int nBuffer = manRef->GetPool(nPool);
+    if (nVBOAvailable != 0)
+    {
+        glBindBufferARB(GL_ARRAY_BUFFER_ARB, nBuffer);
+        nBuffer = 0;
+    }
+    glVertexPointer(3, GL_FLOAT, 12, (const GLvoid*)nBuffer);
+    float* pData = (float*)nBuffer + nOffset;
+    glNormalPointer(GL_FLOAT, 28, pData);
+    glTexCoordPointer(2, GL_FLOAT, 28, pData + 12);
+    ActivateTextureStage(1);
+    glTexCoordPointer(2, GL_FLOAT, 28, pData + 20);
+    ActivateTextureStage(0);
+}

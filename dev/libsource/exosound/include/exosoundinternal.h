@@ -443,7 +443,9 @@ public:
     void AddReleasing3DVoice(C3DVoice* pVoice);
 
 
+#endif
     void SetEnvironmentEffectLevel(float fLevel);
+#ifdef _XBOX
     void SetRollOffFactor(float fFactor);
     void SetSpeakerType(char nSpeakerType);
     void EnableEnvironmentEffects(BOOL bEnabled);

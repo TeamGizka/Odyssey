@@ -276,6 +276,18 @@ char* testsetpausecolor(char* sArguments)
 #endif
     return "SUCCESS";
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void AurSetImageSpaceSoftShadowState(bool bEnabled)
+{
+    GLRender::cm_bSetUpImageSpaceShadows = bEnabled;
+}
+// Dead code: not in the PC executable
+void AurFrameBufferSetUpState(bool bEnabled)
+{
+    GLRender::cm_bSetUpFrameBuffer = bEnabled;
+}
+#endif
 // PC 0x0044EF60
 void AurDisableVertexBufferObjects()
 {
@@ -468,6 +480,18 @@ void AurDisableScanNoise()
 {
     GLRender::m_bScanNoiseEnabled = false;
 }
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void AurEnableFilmNoise()
+{
+    GLRender::m_bFilmNoiseEnabled = true;
+}
+// Dead code: not in the PC executable
+void AurDisableFilmNoise()
+{
+    GLRender::m_bFilmNoiseEnabled = false;
+}
+#endif
 // PC 0x0044F100  Xbox 0x002A2880
 void AurSetSaturationParams(Vector vColor, float fSaturation)
 {

@@ -139,6 +139,7 @@ public:
     BOOL GetPointBackFromStart(float fDistance, Vector& vPosition,
                                int& nPositionIndex, int nPathIndex);
     CSWPartyFollowDataArray();
+    void SetPathData(int nIndex, const Vector& vPosition, float fFacing);
 
     void SmoothFollowPath();
     int FindClosestPartyMemeber_Target();

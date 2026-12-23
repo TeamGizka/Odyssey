@@ -88,9 +88,9 @@ public:
     int m_nHilightTime;
     CExoString m_sModel;
     CAurObject* m_pLight;
+    void MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature);
 #ifdef _XBOX
 
-    void MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void GetUseItems(CSWCCreature* pCreature, CExoArrayList<CSWGuiInterfaceAction>& lstActions);
 #endif
 };
