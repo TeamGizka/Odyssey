@@ -12579,18 +12579,15 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
 //
 //
 //
-//
-//
-//
 // PC 0x004863B0
 int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int nParameters)
 {
-    BOOL bInShape = FALSE;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     Vector vTarget;
     Vector vOrigin;
     Vector vObject;
     Vector vProjection;
+    BOOL bInShape = FALSE;
     CScriptLocation* pLocation = NULL;
     int nShape;
     float fSize;
@@ -12605,146 +12602,149 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
         pVirtualMachine->StackPopVector(&vOrigin))
     {
         CGameObject* pAreaObject = g_pAppBase->GetCampaign()->GetGameObject(pLocation->m_oidArea);
-        if (pAreaObject != NULL && pAreaObject->AsCArea() != NULL)
+        if (pAreaObject == NULL || pAreaObject->AsCArea() == NULL)
         {
-            CArea* pArea = pAreaObject->AsCArea();
-            vTarget = pLocation->m_vPosition;
             delete pLocation;
-            if (nShape == SHAPE_SPELLCONE)
-            {
-                CGameObject* pCaster = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-                if (pCaster != NULL)
-                {
-                    vOrigin = pCaster->GetPosition();
-                }
-            }
-            if (nShape == SHAPE_SPELLCYLINDER)
-            {
-                Vector vCorners[4];
-                Vector vDirection;
-                vDirection = normalize(vTarget - vOrigin);
-                if (vDirection * vDirection <= SHAPE_DIRECTION_EPSILON_SQUARED)
-                {
-                    EXOWARNING(FALSE, "CVirtualMachineCommands::ExecuteCommandGetObjectInShape(): Start and end point of cylinder are the same...");
-                    vDirection = Vector(0.0f, 1.0f, 0.0f);
-                }
-                vTarget = vOrigin + vDirection * fSize;
-                float fX = vDirection.m_fX;
-                vDirection.m_fX = -vDirection.m_fY;
-                vDirection.m_fY = fX;
-                vDirection = vDirection * SHAPE_CYLINDER_RADIUS;
-                vCorners[0] = vOrigin + vDirection;
-                vCorners[1] = vOrigin - vDirection;
-                vCorners[2] = vTarget + vDirection;
-                vCorners[3] = vTarget - vDirection;
-                float fMinX = vCorners[0].m_fX;
-                float fMaxX = vCorners[0].m_fX;
-                for (int nCorner = 1; nCorner < 4; nCorner++)
-                {
-                    if (vCorners[nCorner].m_fX < fMinX)
-                    {
-                        fMinX = vCorners[nCorner].m_fX;
-                    }
-                    if (vCorners[nCorner].m_fX > fMaxX)
-                    {
-                        fMaxX = vCorners[nCorner].m_fX;
-                    }
-                }
-            }
-            unsigned long& nIterator = m_nObjectIterator;
-            CGameObject* pObject;
-            if (nCommandId == COMMAND_GET_FIRST_OBJECT_IN_SHAPE)
-            {
-                pObject = pArea->GetFirstObject(nObjectFilter, nIterator);
-            }
-            else
-            {
-                pObject = pArea->GetNextObject(nObjectFilter, nIterator);
-            }
-            float fSizeSquared = fSize * fSize;
-            while (pObject != NULL)
-            {
-                if (pObject->IsActive())
-                {
-                    vObject = pObject->GetPosition();
-                    switch (nShape)
-                    {
-                    case SHAPE_SPELLCYLINDER:
-                        if (magnitude(vObject - vOrigin) <= fSize && normalize(vTarget - vOrigin) * normalize(vObject - vOrigin) >= 0.0f)
-                        {
-                            vProjection = lineproject(vOrigin, vTarget, vObject);
-                            if (magnitude(vObject - vProjection) <= SHAPE_CYLINDER_RADIUS)
-                            {
-                                bInShape = TRUE;
-                            }
-                        }
-                        break;
-                    case SHAPE_CONE:
-                        vProjection = lineproject(vOrigin, vTarget, vObject);
-                        if (normalize(vTarget - vOrigin) * normalize(vObject - vOrigin) > 0.0f)
-                        {
-                            float fDistance = magnitude(vObject - vProjection);
-                            float fRatio = fSize / magnitude(vTarget - vOrigin);
-                            if (magnitude(vProjection) * fRatio >= fDistance)
-                            {
-                                bInShape = TRUE;
-                            }
-                        }
-                        break;
-                    case SHAPE_CUBE:
-                        if (vTarget.m_fX + fSize >= vObject.m_fX &&
-                            vTarget.m_fX - fSize <= vObject.m_fX &&
-                            vTarget.m_fY + fSize >= vObject.m_fY &&
-                            vTarget.m_fY - fSize <= vObject.m_fY &&
-                            vTarget.m_fZ + fSize >= vObject.m_fZ &&
-                            vTarget.m_fZ - fSize <= vObject.m_fZ)
-                        {
-                            bInShape = TRUE;
-                        }
-                        break;
-                    case SHAPE_SPELLCONE:
-                        if (normalize(vTarget - vOrigin) * normalize(vObject - vOrigin) >= SHAPE_SPELLCONE_COSINE &&
-                            magnitude(lineproject(vOrigin, vTarget, vObject) - vOrigin) <= fSize)
-                        {
-                            bInShape = TRUE;
-                        }
-                        break;
-                    default:
-                        {
-                            Vector vDistance;
-                            vDistance = vObject - vTarget;
-                            if (vDistance * vDistance <= fSizeSquared)
-                            {
-                                bInShape = TRUE;
-                            }
-                        }
-                        break;
-                    }
-                    if (bInShape)
-                    {
-                        if (!bLineOfSight || pArea->ClearLineOfSight(vOrigin, vObject, NULL))
-                        {
-                            return pVirtualMachine->StackPushObject(pObject->m_oidSelf.m_nId) ? 0 : VM_ERROR_STACK_PUSH;
-                        }
-                    }
-                }
-                pObject = pArea->GetNextObject(nObjectFilter, nIterator);
-            }
             return pVirtualMachine->StackPushObject(OBJECT_INVALID) ? 0 : VM_ERROR_STACK_PUSH;
         }
-        if (pLocation != NULL)
+        CArea* pArea = pAreaObject->AsCArea();
+        vTarget = pLocation->m_vPosition;
+        delete pLocation;
+        if (nShape == SHAPE_SPELLCONE)
         {
-            delete pLocation;
+            CGameObject* pCaster = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+            if (pCaster != NULL)
+            {
+                vOrigin = pCaster->GetPosition();
+            }
+        }
+        if (nShape == SHAPE_SPELLCYLINDER)
+        {
+            Vector vCorners[4];
+            Vector vDirection;
+            vDirection = normalize(vTarget - vOrigin);
+            if (vDirection * vDirection <= SHAPE_DIRECTION_EPSILON_SQUARED)
+            {
+                EXOWARNING(FALSE, "CVirtualMachineCommands::ExecuteCommandGetObjectInShape(): Start and end point of cylinder are the same...");
+                vDirection = Vector(0.0f, 1.0f, 0.0f);
+            }
+            vTarget = vOrigin + vDirection * fSize;
+            float fX = vDirection.m_fX;
+            vDirection.m_fX = -vDirection.m_fY;
+            vDirection.m_fY = fX;
+            vDirection = vDirection * SHAPE_CYLINDER_RADIUS;
+            vCorners[0] = vOrigin + vDirection;
+            vCorners[1] = vOrigin - vDirection;
+            vCorners[2] = vTarget + vDirection;
+            vCorners[3] = vTarget - vDirection;
+            float fMinX = vCorners[0].m_fX;
+            float fMaxX = vCorners[0].m_fX;
+            for (int nCorner = 1; nCorner < 4; nCorner++)
+            {
+                if (vCorners[nCorner].m_fX < fMinX)
+                {
+                    fMinX = vCorners[nCorner].m_fX;
+                }
+                if (vCorners[nCorner].m_fX > fMaxX)
+                {
+                    fMaxX = vCorners[nCorner].m_fX;
+                }
+            }
+        }
+        unsigned long& nIterator = m_nObjectIterator;
+        CGameObject* pObject;
+        if (nCommandId == COMMAND_GET_FIRST_OBJECT_IN_SHAPE)
+        {
+            pObject = pArea->GetFirstObject(nObjectFilter, nIterator);
+        }
+        else
+        {
+            pObject = pArea->GetNextObject(nObjectFilter, nIterator);
+        }
+        float fSizeSquared = fSize * fSize;
+        while (pObject != NULL)
+        {
+            if (pObject->IsActive())
+            {
+                vObject = pObject->GetPosition();
+                switch (nShape)
+                {
+                case SHAPE_SPELLCYLINDER:
+                    if (magnitude(vObject - vOrigin) <= fSize && normalize(vTarget - vOrigin) * normalize(vObject - vOrigin) >= 0.0f)
+                    {
+                        vProjection = lineproject(vOrigin, vTarget, vObject);
+                        if (magnitude(vObject - vProjection) <= SHAPE_CYLINDER_RADIUS)
+                        {
+                            bInShape = TRUE;
+                        }
+                    }
+                    break;
+                case SHAPE_CONE:
+                    vProjection = lineproject(vOrigin, vTarget, vObject);
+                    if (normalize(vTarget - vOrigin) * normalize(vObject - vOrigin) > 0.0f)
+                    {
+                        if (magnitude(vObject - vProjection) <= magnitude(vProjection) * (fSize / magnitude(vTarget - vOrigin)))
+                        {
+                            bInShape = TRUE;
+                        }
+                    }
+                    break;
+                case SHAPE_CUBE:
+                    if (vTarget.m_fX + fSize >= vObject.m_fX &&
+                        vTarget.m_fX - fSize <= vObject.m_fX &&
+                        vTarget.m_fY + fSize >= vObject.m_fY &&
+                        vTarget.m_fY - fSize <= vObject.m_fY &&
+                        vTarget.m_fZ + fSize >= vObject.m_fZ &&
+                        vTarget.m_fZ - fSize <= vObject.m_fZ)
+                    {
+                        bInShape = TRUE;
+                    }
+                    break;
+                case SHAPE_SPELLCONE:
+                    if (normalize(vTarget - vOrigin) * normalize(vObject - vOrigin) >= SHAPE_SPELLCONE_COSINE &&
+                        magnitude(lineproject(vOrigin, vTarget, vObject) - vOrigin) <= fSize)
+                    {
+                        bInShape = TRUE;
+                    }
+                    break;
+                default:
+                    {
+                        Vector vDistance;
+                        vDistance = vObject - vTarget;
+                        if (vDistance * vDistance <= fSizeSquared)
+                        {
+                            bInShape = TRUE;
+                        }
+                    }
+                    break;
+                }
+                if (bInShape)
+                {
+                    if (!bLineOfSight || pArea->ClearLineOfSight(vOrigin, vObject, NULL))
+                    {
+                        unsigned int oidObject = pObject->m_oidSelf.m_nId;
+                        return pVirtualMachine->StackPushObject(oidObject) ? 0 : VM_ERROR_STACK_PUSH;
+                    }
+                }
+            }
+            pObject = pArea->GetNextObject(nObjectFilter, nIterator);
         }
         return pVirtualMachine->StackPushObject(OBJECT_INVALID) ? 0 : VM_ERROR_STACK_PUSH;
     }
-    if (pLocation != NULL)
-    {
-        delete pLocation;
-    }
+    delete pLocation;
     return VM_ERROR_STACK_POP;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00486E20
 int CVirtualMachineCommands::ExecuteCommandGetObjectScript(int nCommandId, int nParameters)
 {
