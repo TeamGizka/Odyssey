@@ -658,22 +658,22 @@ Normal* downSampleNormalMap(Normal* pNormalMap, int nWidth, int nHeight,
         for (x = 0; x < nWidth; x += 2)
         {
             fM00 = fDecodeMagnitude * pNormalMap[y * nWidth + x].mag;
-            fM01 = fDecodeMagnitude * pNormalMap[y * nWidth + (x + 1) % nHeight].mag;
-            fM10 = fDecodeMagnitude * pNormalMap[((y + 1) % nWidth) * nWidth + x].mag;
-            fM11 = fDecodeMagnitude * pNormalMap[((y + 1) % nWidth) * nWidth + (x + 1) % nHeight].mag;
+            fM01 = fDecodeMagnitude * pNormalMap[y * nWidth + (x + 1) % nWidth].mag;
+            fM10 = fDecodeMagnitude * pNormalMap[((y + 1) % nHeight) * nWidth + x].mag;
+            fM11 = fDecodeMagnitude * pNormalMap[((y + 1) % nHeight) * nWidth + (x + 1) % nWidth].mag;
 
             fNX = fM00 * (fDecodeComponent * pNormalMap[y * nWidth + x].nx - 1.0f);
-            fNX += fM01 * (fDecodeComponent * pNormalMap[y * nWidth + (x + 1) % nHeight].nx - 1.0f);
-            fNX += fM10 * (fDecodeComponent * pNormalMap[((y + 1) % nWidth) * nWidth + x].nx - 1.0f);
-            fNX += fM11 * (fDecodeComponent * pNormalMap[((y + 1) % nWidth) * nWidth + (x + 1) % nHeight].nx - 1.0f);
+            fNX += fM01 * (fDecodeComponent * pNormalMap[y * nWidth + (x + 1) % nWidth].nx - 1.0f);
+            fNX += fM10 * (fDecodeComponent * pNormalMap[((y + 1) % nHeight) * nWidth + x].nx - 1.0f);
+            fNX += fM11 * (fDecodeComponent * pNormalMap[((y + 1) % nHeight) * nWidth + (x + 1) % nWidth].nx - 1.0f);
             fNY = fM00 * (fDecodeComponent * pNormalMap[y * nWidth + x].ny - 1.0f);
-            fNY += fM01 * (fDecodeComponent * pNormalMap[y * nWidth + (x + 1) % nHeight].ny - 1.0f);
-            fNY += fM10 * (fDecodeComponent * pNormalMap[((y + 1) % nWidth) * nWidth + x].ny - 1.0f);
-            fNY += fM11 * (fDecodeComponent * pNormalMap[((y + 1) % nWidth) * nWidth + (x + 1) % nHeight].ny - 1.0f);
+            fNY += fM01 * (fDecodeComponent * pNormalMap[y * nWidth + (x + 1) % nWidth].ny - 1.0f);
+            fNY += fM10 * (fDecodeComponent * pNormalMap[((y + 1) % nHeight) * nWidth + x].ny - 1.0f);
+            fNY += fM11 * (fDecodeComponent * pNormalMap[((y + 1) % nHeight) * nWidth + (x + 1) % nWidth].ny - 1.0f);
             fNZ = fM00 * (fDecodeComponent * pNormalMap[y * nWidth + x].nz - 1.0f);
-            fNZ += fM01 * (fDecodeComponent * pNormalMap[y * nWidth + (x + 1) % nHeight].nz - 1.0f);
-            fNZ += fM10 * (fDecodeComponent * pNormalMap[((y + 1) % nWidth) * nWidth + x].nz - 1.0f);
-            fNZ += fM11 * (fDecodeComponent * pNormalMap[((y + 1) % nWidth) * nWidth + (x + 1) % nHeight].nz - 1.0f);
+            fNZ += fM01 * (fDecodeComponent * pNormalMap[y * nWidth + (x + 1) % nWidth].nz - 1.0f);
+            fNZ += fM10 * (fDecodeComponent * pNormalMap[((y + 1) % nHeight) * nWidth + x].nz - 1.0f);
+            fNZ += fM11 * (fDecodeComponent * pNormalMap[((y + 1) % nHeight) * nWidth + (x + 1) % nWidth].nz - 1.0f);
 
             if (nDestWidth == 1 || nDestHeight == 1)
             {
