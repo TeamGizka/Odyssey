@@ -80,7 +80,7 @@ BOOL CSWSCreature::IsDebilitated(BOOL bCheckMeditation)
     if ((m_nState > 0 &&
          m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
          m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
-        GetDeadTemp() != 0)
+        GetDeadTemp())
     {
         bDebilitated = TRUE;
     }
@@ -3459,7 +3459,7 @@ void CSWSCreature::ResolveRangedAnimations(CSWSObject* pTarget,
             if ((pCreature->m_nState > 0 &&
                  pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
                  pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
-                pCreature->GetDeadTemp() != 0)
+                pCreature->GetDeadTemp())
             {
                 bDebilitated = TRUE;
             }
@@ -3483,7 +3483,7 @@ void CSWSCreature::ResolveRangedAnimations(CSWSObject* pTarget,
             if ((pCreature->m_nState > 0 &&
                  pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
                  pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
-                pCreature->GetDeadTemp() != 0)
+                pCreature->GetDeadTemp())
             {
                 bTargetDebilitated = TRUE;
             }
@@ -3945,7 +3945,7 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     if ((pCreature->m_nState > 0 &&
          pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
          pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
-        pCreature->GetDeadTemp() != 0)
+        pCreature->GetDeadTemp())
     {
         bDebilitated = TRUE;
     }
@@ -3959,7 +3959,7 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     if ((pCreature->m_nState > 0 &&
          pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
          pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
-        pCreature->GetDeadTemp() != 0)
+        pCreature->GetDeadTemp())
     {
         bTargetDebilitated = TRUE;
     }
@@ -4425,14 +4425,14 @@ BOOL CSWSCreature::IsLightsaberEquipped()
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     if (pItem != NULL)
     {
-        if (pItem->IsLightsaber() != 0)
+        if (pItem->IsLightsaber())
         {
             bLightsaberEquipped = TRUE;
         }
     }
 
     pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-    if (pItem != NULL && pItem->IsLightsaber() != 0)
+    if (pItem != NULL && pItem->IsLightsaber())
     {
         return TRUE;
     }

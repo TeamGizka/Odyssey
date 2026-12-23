@@ -610,7 +610,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
                     ->HideSWInGameGui())
 #else
-                    ->HideSWInGameGui(FALSE) != 0)
+                    ->HideSWInGameGui(FALSE))
 #endif
             {
 #ifdef _XBOX
@@ -1084,7 +1084,7 @@ void CSWGuiInGameInventory::CreateItemEntry(CSWCCreature* pCreature, CSWSItem* p
     pEntry->m_oidItem = pItem->GetId();
     pEntry->m_bNewItem = pItem->m_bNewItem;
     pEntry->m_bEquipped = bEquipped;
-    if (pCreature->IsLeaderUsableItem(pItem, bSquadItem) != 0)
+    if (pCreature->IsLeaderUsableItem(pItem, bSquadItem))
     {
         CSWBaseItem* pBaseItem = pItem->GetBaseItem();
         int nItemType = pBaseItem->m_nItemType;
@@ -1230,7 +1230,7 @@ BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature
     case 5:
         if (pCreature->GetClientCreature() != NULL)
         {
-            if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot) != 0 &&
+            if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot) &&
                 pCreature->CanUseItem(pItem, FALSE))
             {
                 bResult = TRUE;
@@ -1480,7 +1480,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
                 nInventorySlot == INVENTORY_SLOT_NECK ||
                 nInventorySlot == INVENTORY_SLOT_ARMS;
             if (pItem != NULL && !pItem->m_bDeleting &&
-                CheckFilter(pItem, pServerCreature, bSquadItem) != 0)
+                CheckFilter(pItem, pServerCreature, bSquadItem))
             {
                 CreateItemEntry(pCreature, pItem, &cEntry, bSquadItem, TRUE);
                 pItem->m_sLocalizedName.GetString(
@@ -1511,7 +1511,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && !pItem->m_bDeleting &&
-            CheckFilter(pItem, pServerCreature, 0) != 0)
+            CheckFilter(pItem, pServerCreature, 0))
         {
             CreateItemEntry(pCreature, pItem, &cEntry, FALSE, FALSE);
             m_lItems.Add(cEntry);

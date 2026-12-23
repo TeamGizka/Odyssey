@@ -6942,7 +6942,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem**
         {
             g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         }
-        if (bInventory == 0)
+        if (!bInventory)
         {
             if (pItem->m_oidVisibleOwner == OBJECT_INVALID)
             {
@@ -6986,7 +6986,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem**
             HandleServerToPlayerActiveItemProperties(oidItem);
             return TRUE;
         }
-        else if (bInventory == 1)
+        else if (bInventory == TRUE)
         {
             pItem->SetArea(NULL);
             *ppItem = pItem;
@@ -7006,7 +7006,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem**
         return FALSE;
     }
     pItem->SetId(oidItem);
-    if (bInventory == 1)
+    if (bInventory == TRUE)
     {
         pItem->AttachToScene(NULL);
         pItem->SetArea(NULL);
@@ -8702,7 +8702,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorldStrref()
     unsigned long nDay = ReadDWORD();
     unsigned long nType = ReadDWORD();
     pJournal->AddEntryStrRef(nStrRef, nTime, nDay, nType);
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006A6EA0 GOG 0x006A6C80 Xbox 0x00076930
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
@@ -8716,7 +8716,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
     }
     unsigned long nId = ReadINT();
     pJournal->DeleteEntry(nId);
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006A6EF0 GOG 0x006A6CD0 Xbox 0x00076980
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
@@ -8730,7 +8730,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
     }
     unsigned long nStrRef = ReadDWORD();
     pJournal->DeleteEntryStrRef(nStrRef);
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006BE840 GOG 0x006BE620 Xbox 0x0008A050
 int CSWCMessage::HandleServerToPlayerModule(unsigned char nMinor)
@@ -9802,7 +9802,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldAll()
     }
     ReadBYTE(8);
     pJournal->DeleteAllEntries();
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006A6F90 GOG 0x006A6D70 Xbox 0x00076A20
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_FullQuestUpdate()
@@ -10158,7 +10158,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinEnabled()
     {
         pMapPin->m_bEnabled = bEnabled;
     }
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006A7970 GOG 0x006A7750 Xbox 0x00077300
 BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()

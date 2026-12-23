@@ -613,7 +613,7 @@ BOOL CERFFile::Read(const CExoString& sFileName)
 BOOL CERFFile::Create(CExoString& sFileName)
 {
     m_pOutFile = new CExoFile(sFileName, RESTYPE_SAV, "wb");
-    return m_pOutFile->FileOpened() != 0;
+    return m_pOutFile->FileOpened() != FALSE;
 }
 // PC 0x0062A0C0 GOG 0x00629F90 Xbox 0x0015C900
 BOOL CERFFile::WriteHeader()

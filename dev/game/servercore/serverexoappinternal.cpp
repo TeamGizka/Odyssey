@@ -413,7 +413,7 @@ BOOL CServerExoAppInternal::CopyModuleToCurrentGame(
 {
     BOOL bResult = CopyFile(sSource.CStr(), sDestination.CStr(), FALSE);
 
-    if (bResult == 0)
+    if (!bResult)
     {
         GetLastError();
         return FALSE;
@@ -663,7 +663,7 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004EC6E0 GOG 
     sDirectory.Format("SAVES:%06d - %s", nSlot, sName.CStr());
 
     BOOL bResult = g_pExoResMan->GetFreeDiskSpace("SAVES:", &nFreeBytes);
-    if (bResult == 1)
+    if (bResult == TRUE)
     {
         unsigned long nSaveGameSize = m_nEstimatedSaveSize;
         if (nSaveGameSize >
@@ -739,7 +739,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
         CExoString sVersion("V2.0");
         CExoString sFileType("IFO ");
 
-        bFailed = cGFF.CreateGFFFile(&stTop, sFileType, sVersion) == 0;
+        bFailed = cGFF.CreateGFFFile(&stTop, sFileType, sVersion) == FALSE;
     }
     if (bFailed)
     {
@@ -899,7 +899,7 @@ BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSucce
     if (pPlayer->GetGameObject() != NULL)
     {
         if (pPlayer->GetGameObject()->AsSWSCreature()->GetDead() == TRUE ||
-            pPlayer->GetGameObject()->AsSWSCreature()->GetDeadTemp() == 1)
+            pPlayer->GetGameObject()->AsSWSCreature()->GetDeadTemp() == TRUE)
         {
             pDeathEvent = new CScriptEvent;
             pDeathEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH;
@@ -2477,7 +2477,7 @@ BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
                                                     const Vector& vPoint)
 {
     BOOL bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
-    BOOL bWalkable = pArea->PositionWalkable(vPoint) != 0;
+    BOOL bWalkable = pArea->PositionWalkable(vPoint) != FALSE;
     return bInRoom & bWalkable;
 }
 
@@ -2689,7 +2689,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
     }
     CExoString sDirectory;
     sDirectory.Format("SAVES:%06d - %s", CSWGuiSaveLoadEntry::SAVE_SLOT_QUICK, "AUTOSAVE");
-    if (g_pExoResMan->CreateDirectory2(sDirectory) == 0)
+    if (!g_pExoResMan->CreateDirectory2(sDirectory))
     {
         g_pExoResMan->CleanDirectory(sDirectory, FALSE, FALSE);
     }
@@ -2719,7 +2719,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
         bMissingImage = pLoadscreens->GetCExoStringEntry(
-            sModule, sColumn, &sBMPResRef) == 0;
+            sModule, sColumn, &sBMPResRef) == FALSE;
     }
     if (bMissingImage)
     {
@@ -3138,14 +3138,14 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL);
     g_pExoResMan->CreateDirectory2("SAVES:");
     sDirectory.Format("SAVES:%06d - %s", nSlot, sName.CStr());
-    if (g_pExoResMan->CreateDirectory2(sDirectory) == 0 &&
+    if (!g_pExoResMan->CreateDirectory2(sDirectory) &&
         !g_pExoResMan->CleanDirectory(sDirectory, FALSE, FALSE))
     {
         return FALSE;
     }
 
     BOOL bResult = g_pExoResMan->GetFreeDiskSpace(sDirectory, &nFreeBytes);
-    if (bResult == 1)
+    if (bResult == TRUE)
     {
         if (m_nEstimatedSaveSize > nFreeBytes)
         {
@@ -4768,7 +4768,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
         }
 
         BOOL bDiskResult = g_pExoResMan->GetFreeDiskSpace("CURRENTGAME:", &nFreeBytes);
-        if (bDiskResult == 1)
+        if (bDiskResult == TRUE)
         {
             CExoFile* pFile = new CExoFile(sResourceName, nModuleType, "rb");
             unsigned __int64 nFileSize = pFile->GetSize();
@@ -5127,7 +5127,7 @@ BOOL CServerExoAppInternal::MainLoop()
                 m_bDoingStartNewModule = FALSE;
                 return FALSE;
             }
-            if (g_pExoResMan->CreateDirectory2("REBOOTDATA:") == 0)
+            if (!g_pExoResMan->CreateDirectory2("REBOOTDATA:"))
             {
                 g_pExoResMan->CleanDirectory("REBOOTDATA:", FALSE, FALSE);
             }
@@ -5553,7 +5553,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
         bMissingImage = pLoadscreens->GetCExoStringEntry(
-            sModule, sColumn, &sBMPResRef) == 0;
+            sModule, sColumn, &sBMPResRef) == FALSE;
     }
     if (bMissingImage)
     {

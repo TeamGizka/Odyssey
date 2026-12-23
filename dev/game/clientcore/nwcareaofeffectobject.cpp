@@ -1084,7 +1084,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
             bMissing = pTable->GetCExoStringEntry(m_nAreaEffectId, sColumn,
-                                                 &sSoundImpact) == 0;
+                                                 &sSoundImpact) == FALSE;
         }
         if (bMissing)
         {
@@ -1095,7 +1095,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* pTable = p2DArrays->m_pVisualEffectsPersistent;
             bMissing = pTable->GetCExoStringEntry(m_nAreaEffectId, sColumn,
-                                                 &sSoundDuration) == 0;
+                                                 &sSoundDuration) == FALSE;
         }
         if (bMissing)
         {

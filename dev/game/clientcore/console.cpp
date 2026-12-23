@@ -65,7 +65,7 @@ BOOL GetCheatsTurnedOn()
 // PC 0x006566F0 GOG 0x006565A0 Xbox 0x001A2B40
 void heal()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         g_pAppManager->m_pClientExoApp->GetSWCMessage()
             ->SendPlayerToServerCheat_Resurrect();
@@ -76,7 +76,7 @@ void CheatSetSkill(int nSkill, char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -144,7 +144,7 @@ void CheatSetAbility(int nAbility, char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -201,7 +201,7 @@ void setdexterity(char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -233,7 +233,7 @@ void setconstitution(char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -265,7 +265,7 @@ void setintelligence(char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -297,7 +297,7 @@ void setwisdom(char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -329,7 +329,7 @@ void setcharisma(char* szValue)
 {
     int nValue = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nValue);
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
@@ -361,7 +361,7 @@ void addexp(char* szValue)
 {
     int nExperience = 0;
 
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nExperience);
         if (nExperience > 0)
@@ -378,7 +378,7 @@ void addexp(char* szValue)
 // PC 0x00656C70 GOG 0x00656B20 Xbox 0x001A2B40
 void turbo()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         int nFlags =
             g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nCheatFlags;
@@ -390,7 +390,7 @@ void turbo()
 // PC 0x00656CB0 GOG 0x00656B60 Xbox 0x001A2B40
 void invulnerability()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         g_pAppManager->m_pClientExoApp->GetSWCMessage()
             ->SendPlayerToServerCheat_Invulnerability();
@@ -399,7 +399,7 @@ void invulnerability()
 // PC 0x00656CD0 GOG 0x00656B80 Xbox 0x001A2B40
 void restartminigame()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         if (g_pAppManager->m_pClientExoApp->GetModule()->m_pArea->m_pMiniGame !=
             NULL)
@@ -412,7 +412,7 @@ void restartminigame()
 // PC 0x00656D10 GOG 0x00656BC0 Xbox 0x001A2B40
 void bright()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         if (g_pAppManager != NULL)
         {
@@ -435,7 +435,7 @@ void bright()
 // PC 0x00656D50 GOG 0x00656C00 Xbox 0x001A2B40
 void addlightside(int nAmount)
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
         {
@@ -453,7 +453,7 @@ void addlightside(int nAmount)
 // PC 0x00656DC0 GOG 0x00656C70 Xbox 0x001A2B40
 void adddarkside(int nAmount)
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         if (g_pAppManager->m_pServerExoApp->GetPartyTable() != NULL)
         {
@@ -471,7 +471,7 @@ void adddarkside(int nAmount)
 // PC 0x00656E40 GOG 0x00656CF0 Xbox 0x001A2B40
 void revealmap()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         g_bShowFogOfWar = g_bShowFogOfWar == FALSE;
     }
@@ -482,7 +482,7 @@ void givecredits(char* szValue)
     int nCredits = 0;
 
     sscanf(szValue, "%d", &nCredits);
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         if (nCredits > 0)
         {
@@ -504,7 +504,7 @@ void givecredits(char* szValue)
 // PC 0x00656EE0 GOG 0x00656D90 Xbox 0x00036CE0
 void giveitem(char* szValue)
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         char szResRef[256];
         char* pszSpace = strchr(szValue, ' ');
@@ -530,7 +530,7 @@ void givemed(char* szValue)
     int nCount = 0;
 
 #if !defined(_XBOX) || defined(_DEBUG)
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
         if (nCount == 0 || nCount > 99)
@@ -554,7 +554,7 @@ void giverepair(char* szValue)
     int nCount = 0;
 
 #if !defined(_XBOX) || defined(_DEBUG)
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
         if (nCount == 0 || nCount > 99)
@@ -578,7 +578,7 @@ void givecomspikes(char* szValue)
     int nCount = 0;
 
 #if !defined(_XBOX) || defined(_DEBUG)
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
         if (nCount == 0 || nCount > 99)
@@ -602,7 +602,7 @@ void givesecspikes(char* szValue)
     int nCount = 0;
 
 #if !defined(_XBOX) || defined(_DEBUG)
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
         if (nCount == 0 || nCount > 99)
@@ -624,7 +624,7 @@ void givesecspikes(char* szValue)
 void givesitharmour()
 {
 #if !defined(_XBOX) || defined(_DEBUG)
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         CResRef cResRef("ptar_sitharmor");
         CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
@@ -636,7 +636,7 @@ void givesitharmour()
 // PC 0x006571E0 GOG 0x00657090 Xbox 0x00036CE0
 void warp(char* szValue)
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         char szModule[256];
         char* pszSpace = strchr(szValue, ' ');
@@ -662,7 +662,7 @@ void warp(char* szValue)
 // PC 0x006572B0 GOG 0x00657160 Xbox 0x001A2B40
 void infiniteuses()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         int nFlags =
             g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nDebugFlags;
@@ -674,7 +674,7 @@ void infiniteuses()
 // PC 0x006572F0 GOG 0x006571A0 Xbox 0x001A2B40
 void whereami()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(
@@ -699,7 +699,7 @@ void whereami()
 // PC 0x00657420 GOG 0x006572D0 Xbox 0x001A2B40
 void addlevel()
 {
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         BOOL bJedi = FALSE;
         CSWSPlayer* pPlayer =
@@ -738,7 +738,7 @@ void addlevel()
 void dancedancemalak()  // PC 0x00657510 GOG 0x006573C0 Xbox 0x001A2B40
 {
 #ifndef _XBOX
-    if (GetCheatsTurnedOn() != 0)
+    if (GetCheatsTurnedOn())
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_bDanceDanceMalak = TRUE;
     }
@@ -948,7 +948,7 @@ int keyboardmode(char* szArgs)
             break;
         }
     }
-    return g_pExoInput->GetKeyboardMode() != 0;
+    return g_pExoInput->GetKeyboardMode() != FALSE;
 }
 
 #endif

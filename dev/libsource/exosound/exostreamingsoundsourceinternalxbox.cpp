@@ -219,7 +219,7 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
     }
     case CExoXboxStreamCommand::COMMAND_DELETE:
     {
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             RemoveStream(pStream);
             pStream->m_bPlaying = FALSE;
@@ -236,7 +236,7 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
         break;
     }
     case CExoXboxStreamCommand::COMMAND_SET_LOOPING:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             if (fParam1 == 1.0f)
             {
@@ -249,7 +249,7 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_3D:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             if (fParam1 == 1.0f)
             {
@@ -262,7 +262,7 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_VOLUME:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             unsigned char nVolume = (unsigned char)fParam1;
             BOOL bFade = FALSE;
@@ -274,26 +274,26 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
         }
         break;
     case CExoXboxStreamCommand::COMMAND_STOP:
-        if (m_lstStreams.Contains(pStream) != 0 && pStream->IsPlaying())
+        if (m_lstStreams.Contains(pStream) && pStream->IsPlaying())
         {
             RemoveStream(pStream);
             pStream->Stop(FALSE);
         }
         break;
     case CExoXboxStreamCommand::COMMAND_PAUSE:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->Pause();
         }
         break;
     case CExoXboxStreamCommand::COMMAND_RESUME:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->Resume();
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_POSITION:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             Vector vPosition;
             vPosition.m_fX = fParam1;
@@ -303,31 +303,31 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
         }
         break;
     case CExoXboxStreamCommand::COMMAND_FADE_AND_STOP:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->FadeAndStop((unsigned long)fParam1);
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_OBSTRUCTION:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->SetObstruction(fParam1);
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_PRIORITY_GROUP:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->SetPriorityGroup((unsigned char)fParam1);
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_PITCH_VARIANCE:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->SetPitchVariance(fParam1);
         }
         break;
     case CExoXboxStreamCommand::COMMAND_SET_FIXED_VARIANCE:
-        if (m_lstStreams.Contains(pStream) != 0)
+        if (m_lstStreams.Contains(pStream))
         {
             pStream->SetFixedVariance(fParam1);
         }
@@ -557,7 +557,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, BOOL bFa
 {
     BOOL bPlaying = m_pStream->m_bPlaying;
 
-    if (bFade == 0)
+    if (!bFade)
     {
         m_nVolume = nVolume;
     }
@@ -571,7 +571,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, BOOL bFa
     cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_SET_VOLUME;
     cCommand.m_pStream = m_pStream;
     cCommand.m_fParam1 = (float)nVolume;
-    if (bFade != 0)
+    if (bFade)
     {
         cCommand.m_fParam2 = 1.0f;
     }

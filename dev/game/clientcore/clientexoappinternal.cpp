@@ -3714,7 +3714,7 @@ unsigned char CClientExoAppInternal::CanFlourish()
         CSWSCreature* pServerCreature = pCreature->GetServerCreature();
 
         if (pServerCreature != NULL && !pServerCreature->GetDead() &&
-            pServerCreature->GetDeadTemp() == 0)
+            !pServerCreature->GetDeadTemp())
         {
             if (pServerCreature->GetArea()->GetPlayerRestrictMode() != 0)
             {
@@ -7595,7 +7595,7 @@ void CClientExoAppInternal::SetLoadScreenByModuleName(const CExoString& sModule)
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
         bMissingImage = pLoadscreens->GetCExoStringEntry(
-            sModule, sColumn, &sBMPResRef) == 0;
+            sModule, sColumn, &sBMPResRef) == FALSE;
     }
     if (bMissingImage)
     {
@@ -7644,7 +7644,7 @@ CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sMo
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
         bMissingMusic = pLoadscreens->GetCExoStringEntry(
-            sModule, sColumn, &sMusicResRef) == 0;
+            sModule, sColumn, &sMusicResRef) == FALSE;
     }
     if (bMissingMusic)
     {
@@ -8169,7 +8169,7 @@ void CClientExoAppInternal::PlayerFlourishWeapons()
     CSWSCreature* pServerCreature = GetPlayerCreature()->GetServerCreature();
 
     if (pServerCreature != NULL && !pServerCreature->GetDead() &&
-        pServerCreature->GetDeadTemp() == 0)
+        !pServerCreature->GetDeadTemp())
     {
         if (pServerCreature->GetArea()->GetPlayerRestrictMode() != 0)
         {
@@ -8310,7 +8310,7 @@ int CClientExoAppInternal::LoadOptions(BOOL bSetAntiAliasing)
 {
     CClientExoApp* pClientExoApp;
 
-    if (m_pClientOptions->LoadOptions(bSetAntiAliasing) == 0)
+    if (!m_pClientOptions->LoadOptions(bSetAntiAliasing))
     {
         m_pClientOptions->SetDefaultOptions();
     }
@@ -8356,7 +8356,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
             if (pPlayerServerCreature != NULL)
             {
                 if (!pPlayerServerCreature->GetDead() &&
-                    pPlayerServerCreature->GetDeadTemp() == 0)
+                    !pPlayerServerCreature->GetDeadTemp())
                 {
                     bFoundLiving = TRUE;
                 }
@@ -8565,7 +8565,7 @@ int CClientExoAppInternal::GetNextLoadScreenHintSTRREF(
                 else
                 {
                     unsigned char bNoHint =
-                        pStoryHints->GetINTEntry(m_anStoryHint[nArea], "StoryHint", &nHint) == 0;
+                        pStoryHints->GetINTEntry(m_anStoryHint[nArea], "StoryHint", &nHint) == FALSE;
                     nStrRef = bNoHint ? 0 : nHint;
                     m_anStoryHint[nArea]++;
                     break;
@@ -9420,7 +9420,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(  // Xbox 0x0
                     oidPCObject);
             if (pPlayerServerCreature != NULL &&
                 !pPlayerServerCreature->GetDead() &&
-                pPlayerServerCreature->GetDeadTemp() == 0)
+                !pPlayerServerCreature->GetDeadTemp())
             {
                 bFoundLiving = TRUE;
             }
@@ -9440,7 +9440,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(  // Xbox 0x0
                     g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                         oidServer);
                 if (!pServerCreature->GetDead() &&
-                    pServerCreature->GetDeadTemp() == 0 &&
+                    !pServerCreature->GetDeadTemp() &&
                     (!bFoundLiving ||
                      pServerCreature->GetId() == pPlayer->m_oidPCObject))
                 {
@@ -9626,7 +9626,7 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,  // Xbox 0x0002DB
         g_pAppManager->GetClientExoApp()->LoadOptions();
     }
     BOOL bMissing = m_bMissingFilePending;
-    if (bMissing == 1)
+    if (bMissing == TRUE)
         g_pExoResMan->ReportMissingFile("", 0xffff, TRUE);
     m_pSWGuiManager = new CSWGuiManager;
     m_pSWGuiManager->SetSize(g_nScreenWidth, g_nScreenHeight);

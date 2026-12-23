@@ -870,7 +870,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     int i;
     CResList cList;
     CResStruct cElement;
-    if (m_pRes->GetList(&cList, pStruct, "Expansion_List") == 1)
+    if (m_pRes->GetList(&cList, pStruct, "Expansion_List") == TRUE)
     {
         int nExpansions = m_pRes->GetListCount(&cList);
         for (i = 0; i < nExpansions; i++)
@@ -1329,7 +1329,7 @@ BOOL CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
                             &cStruct, "TemplateResRef", bSuccess, cDefault);
 
                         if (!bSuccess ||
-                            pEncounter->LoadFromTemplate(cResRef) == 0)
+                            !pEncounter->LoadFromTemplate(cResRef))
                         {
                             delete pEncounter;
                             continue;

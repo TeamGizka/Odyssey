@@ -1700,28 +1700,28 @@ BOOL CTwoDimArrays::Load2DArrays()
         return FALSE;
     if (!Load2DArrays_Placeables())
         return FALSE;
-    if (Load2DArrays_AreaTransition() == 0)
+    if (!Load2DArrays_AreaTransition())
         return FALSE;
-    if (Load2DArrays_IPRPMelee() == 0)
+    if (!Load2DArrays_IPRPMelee())
         return FALSE;
-    if (Load2DArrays_ItemPropDef() == 0)
+    if (!Load2DArrays_ItemPropDef())
         return FALSE;
-    if (Load2DArrays_Portrait() == 0)
+    if (!Load2DArrays_Portrait())
         return FALSE;
-    if (Load2DArrays_IPRPDamage() == 0)
+    if (!Load2DArrays_IPRPDamage())
         return FALSE;
-    if (Load2DArrays_Traps() == 0)
+    if (!Load2DArrays_Traps())
         return FALSE;
-    if (Load2DArrays_LightColor() == 0)
+    if (!Load2DArrays_LightColor())
         return FALSE;
 
     if (g_nClientServerMode != CLIENT_SERVER_MODE_SERVER)
     {
-        if (Load2DArrays_Cursor() == 0)
+        if (!Load2DArrays_Cursor())
             return FALSE;
-        if (Load2DArrays_AmbientMusic() == 0)
+        if (!Load2DArrays_AmbientMusic())
             return FALSE;
-        if (Load2DArrays_AmbientSound() == 0)
+        if (!Load2DArrays_AmbientSound())
             return FALSE;
         if (!Load2DArrays_FootstepSounds())
             return FALSE;
@@ -1729,23 +1729,23 @@ BOOL CTwoDimArrays::Load2DArrays()
             return FALSE;
         if (!Load2DArrays_WeaponSounds())
             return FALSE;
-        if (Load2DArrays_AmmunitionTypes() == 0)
+        if (!Load2DArrays_AmmunitionTypes())
             return FALSE;
 #ifndef _XBOX
-        if (Load2DArrays_Keymap() == 0)
+        if (!Load2DArrays_Keymap())
             return FALSE;
-        if (Load2DArrays_BindableKey() == 0)
+        if (!Load2DArrays_BindableKey())
             return FALSE;
 #endif
         if (!Load2DArrays_PlaceableSounds())
             return FALSE;
-        if (Load2DArrays_CameraStyle() == 0)
+        if (!Load2DArrays_CameraStyle())
             return FALSE;
-        if (Load2DArrays_Tutorial() == 0)
+        if (!Load2DArrays_Tutorial())
             return FALSE;
-        if (Load2DArrays_DifficultyOptions() == 0)
+        if (!Load2DArrays_DifficultyOptions())
             return FALSE;
-        if (Load2DArrays_Gamma() == 0)
+        if (!Load2DArrays_Gamma())
             return FALSE;
         if (!Load2DArrays_AIScripts())
             return FALSE;
@@ -1753,83 +1753,83 @@ BOOL CTwoDimArrays::Load2DArrays()
 
     if (g_nClientServerMode != CLIENT_SERVER_MODE_CLIENT)
     {
-        if (Load2DArrays_StateScripts() == 0)
+        if (!Load2DArrays_StateScripts())
             return FALSE;
-        if (Load2DArrays_Poison() == 0)
+        if (!Load2DArrays_Poison())
             return FALSE;
-        if (Load2DArrays_Disease() == 0)
+        if (!Load2DArrays_Disease())
             return FALSE;
-        if (Load2DArrays_RepAdjustments() == 0)
+        if (!Load2DArrays_RepAdjustments())
             return FALSE;
-        if (Load2DArrays_FractionalCR() == 0)
+        if (!Load2DArrays_FractionalCR())
             return FALSE;
-        if (Load2DArrays_EncounterDifficulty() == 0)
+        if (!Load2DArrays_EncounterDifficulty())
             return FALSE;
-        if (Load2DArrays_ExcitedDuration() == 0)
+        if (!Load2DArrays_ExcitedDuration())
             return FALSE;
         if (!Load2DArrays_Regeneration())
             return FALSE;
-        if (Load2DArrays_XpBase() == 0)
+        if (!Load2DArrays_XpBase())
             return FALSE;
-        if (Load2DArrays_IPRPMonsterDamage() == 0)
+        if (!Load2DArrays_IPRPMonsterDamage())
             return FALSE;
-        if (Load2DArrays_IPRPBonusCost() == 0)
+        if (!Load2DArrays_IPRPBonusCost())
             return FALSE;
-        if (Load2DArrays_IPRPSRCost() == 0)
+        if (!Load2DArrays_IPRPSRCost())
             return FALSE;
-        if (Load2DArrays_IPRPNeg5Cost() == 0)
+        if (!Load2DArrays_IPRPNeg5Cost())
             return FALSE;
-        if (Load2DArrays_Ranges() == 0)
+        if (!Load2DArrays_Ranges())
             return FALSE;
-        if (Load2DArrays_OnHit() == 0)
+        if (!Load2DArrays_OnHit())
             return FALSE;
-        if (Load2DArrays_OnHitDuration() == 0)
+        if (!Load2DArrays_OnHitDuration())
             return FALSE;
-        if (Load2DArrays_DamageHitVisual() == 0)
+        if (!Load2DArrays_DamageHitVisual())
             return FALSE;
         if (!Load2DArrays_Animations())
             return FALSE;
-        if (Load2DArrays_BodyBag() == 0)
+        if (!Load2DArrays_BodyBag())
             return FALSE;
         if (!Load2DArrays_ForceAdjust())
             return FALSE;
-        if (Load2DArrays_GameEffects() == 0)
+        if (!Load2DArrays_GameEffects())
             return FALSE;
-        if (Load2DArrays_Repute() == 0)
+        if (!Load2DArrays_Repute())
             return FALSE;
-        if (Load2DArrays_WeaponDischarge() == 0)
+        if (!Load2DArrays_WeaponDischarge())
             return FALSE;
-        if (Load2DArrays_DroidDischarge() == 0)
+        if (!Load2DArrays_DroidDischarge())
             return FALSE;
-        if (Load2DArrays_PlotXP() == 0)
+        if (!Load2DArrays_PlotXP())
             return FALSE;
-        if (Load2DArrays_CombatAnimations() == 0)
+        if (!Load2DArrays_CombatAnimations())
             return FALSE;
         if (!Load2DArrays_DialogAnimations())
             return FALSE;
-        if (Load2DArrays_NPC() == 0)
+        if (!Load2DArrays_NPC())
             return FALSE;
-        if (Load2DArrays_Spells() == 0)
+        if (!Load2DArrays_Spells())
             return FALSE;
-        if (Load2DArrays_Feat() == 0)
+        if (!Load2DArrays_Feat())
             return FALSE;
-        if (Load2DArrays_Formations() == 0)
+        if (!Load2DArrays_Formations())
             return FALSE;
-        if (Load2DArrays_GrenadeSound() == 0)
+        if (!Load2DArrays_GrenadeSound())
             return FALSE;
-        if (Load2DArrays_Planetary() == 0)
+        if (!Load2DArrays_Planetary())
             return FALSE;
-        if (Load2DArrays_FeedBackText() == 0)
+        if (!Load2DArrays_FeedBackText())
             return FALSE;
-        if (Load2DArrays_ForceShields() == 0)
+        if (!Load2DArrays_ForceShields())
             return FALSE;
-        if (Load2DArrays_Heads() == 0)
+        if (!Load2DArrays_Heads())
             return FALSE;
-        if (Load2DArrays_ItemValues() == 0)
+        if (!Load2DArrays_ItemValues())
             return FALSE;
-        if (Load2DArrays_VideoEffects() == 0)
+        if (!Load2DArrays_VideoEffects())
             return FALSE;
-        if (Load2DArrays_Movies() == 0)
+        if (!Load2DArrays_Movies())
             return FALSE;
         if (!Load2DArrays_EffectIcon())
             return FALSE;

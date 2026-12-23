@@ -3742,7 +3742,7 @@ BOOL CExoResMan::VerifySignatureFile(const CExoString& sFileName,  // Xbox 0x001
     if (pFile != NULL)
     {
         if (pFile->FileOpened() &&
-            CreateSignatureFile(sFileName, nType, nSize, aSignature, nFlags) == 1)
+            CreateSignatureFile(sFileName, nType, nSize, aSignature, nFlags) == TRUE)
         {
             pFile->Read(aStored, SIGNATURE_SIZE, 1);
             if (memcmp(aSignature, aStored, SIGNATURE_SIZE) == 0)
@@ -3762,7 +3762,7 @@ BOOL CExoResMan::CreateSignatureFile(const CExoString& sFileName,  // Xbox 0x001
     unsigned char aSignature[SIGNATURE_SIZE];
     BOOL bResult = FALSE;
 
-    if (CreateSignatureFile(sFileName, nType, nSize, aSignature, nFlags) == 1)
+    if (CreateSignatureFile(sFileName, nType, nSize, aSignature, nFlags) == TRUE)
     {
         CExoFile* pFile = new CExoFile(sFileName, RESTYPE_SIG, "wb");
         if (pFile->Write(aSignature, SIGNATURE_SIZE, 1) == SIGNATURE_SIZE)

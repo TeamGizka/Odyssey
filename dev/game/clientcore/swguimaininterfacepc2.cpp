@@ -1089,7 +1089,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
 {
     if (bForce || cIcon != "")
     {
-        if (cIcon.IsValid() != 0)
+        if (cIcon.IsValid())
         {
             m_aActionIcons[nIcon].m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
         }
@@ -1509,8 +1509,8 @@ void CSWGuiMainInterface::ClearOneAction()  // PC 0x006DEE60 GOG 0x006E0C80
 {
     if (m_btnClearone.m_bVisible != 0)
     {
-        if (g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                32, OBJECT_INVALID, OBJECT_INVALID, 0) == 0)
+        if (!g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
+                32, OBJECT_INVALID, OBJECT_INVALID, 0))
         {
             OnCombatYButton();
         }
@@ -3504,7 +3504,7 @@ void CSWGuiMainInterface::OnCharacterClicked(CSWGuiControl* pControl)  // PC 0x0
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(
                     nIndex);
             if (pCreature != NULL && pCreature->GetServerCreature() != NULL &&
-                pCreature->GetServerCreature()->GetDeadTemp() == 0)
+                !pCreature->GetServerCreature()->GetDeadTemp())
             {
                 g_pAppManager->GetClientExoApp()->ChangeCharacter(nIndex, TRUE);
             }

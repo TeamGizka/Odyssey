@@ -2970,7 +2970,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
     char szSubDir[32];
     unsigned long i;
     if (g_pAppManager->GetClientExoApp()->GetModuleResourceLoaded(
-            CClientExoApp::MODULE_RESOURCE_VOICE) == 1)
+            CClientExoApp::MODULE_RESOURCE_VOICE) == TRUE)
     {
         if (!g_bDisableSound)
         {

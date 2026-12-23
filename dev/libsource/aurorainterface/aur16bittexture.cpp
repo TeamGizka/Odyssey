@@ -61,7 +61,7 @@ BOOL CAurora16BitTexture::ReadTextureHeader(int* pnA, int* pnB, float* pfC,
     {
         return FALSE;
     }
-    if (m_pRes->ReadRaw(16, (char*)&textureHeader) == 0)
+    if (!m_pRes->ReadRaw(16, (char*)&textureHeader))
     {
         return FALSE;
     }

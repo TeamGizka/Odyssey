@@ -544,13 +544,13 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
         fVolumeScale = fScale;
     }
     nScaledVolume = (int)(nVolume * fVolumeScale);
-    if (bFade == 0)
+    if (!bFade)
     {
         m_nVolume = nVolume;
     }
     if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
-        if (m_pSoundInternal->GetMutable(this) == 0 && bFade == 0)
+        if (!m_pSoundInternal->GetMutable(this) && !bFade)
         {
             fVolume = m_pSoundInternal->GetSliderVolume(nSliderType, TRUE);
             bTemporary =
@@ -672,7 +672,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
             }
             m_pSoundInternal->InterruptPlayingStream(m_nPriorityGroup);
         }
-        if (m_bLooping && GetWithinRangeOfListener() == 0)
+        if (m_bLooping && !GetWithinRangeOfListener())
         {
             Stop(TRUE);
             m_pSoundInternal->AddToNonPlayingStreamingLoopingList(this);

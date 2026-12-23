@@ -2710,7 +2710,7 @@ void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006D6D0
                 bChanged = AddChosenCard(nIndex, -1);
             }
         }
-        if (bChanged != 0)
+        if (bChanged)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         }
@@ -3019,7 +3019,7 @@ void CSWGuiPazaakGame::Draw(float fElapsed)
     }
     else
     {
-        while (m_pManager->IsOnTop(this) && DoGameSequence() != 0)
+        while (m_pManager->IsOnTop(this) && DoGameSequence())
         {
         }
     }
@@ -3116,7 +3116,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                     bChanged = AddChosenCard(nIndex);
                 }
             }
-            if (bChanged != 0)
+            if (bChanged)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             }

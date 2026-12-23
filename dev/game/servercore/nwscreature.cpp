@@ -443,7 +443,7 @@ BOOL CSWSCreature::AddDriveAction(unsigned short nGroupId,
 
     bForcedWalk = m_bForcedWalk;
     bInterruptable = TRUE;
-    if (bForcedWalk != 0)
+    if (bForcedWalk)
     {
         nFlags &= 0xFFFDu;
     }
@@ -1008,7 +1008,7 @@ BOOL CSWSCreature::AddEquipItemActions(CSWSItem* pItem,
     }
 #ifdef _XBOX
     if (ReplaceEquipItemActions(pItem, nInventorySlot, bIgnoreCombatRound,
-                                nEquipFlags) != 0)
+                                nEquipFlags))
 #else
     if (!bSkipReplace &&
         ReplaceEquipItemActions(pItem, nInventorySlot, bIgnoreCombatRound,
@@ -2820,14 +2820,14 @@ BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
             }
             CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()
                 ->GetCreatureByGameObjectID(oidTarget);
-            if (pTarget != NULL && (pTarget->GetPlayerCharacter() == 1 ||
+            if (pTarget != NULL && (pTarget->GetPlayerCharacter() == TRUE ||
                 g_pAppManager->GetServerExoApp()->GetPartyTable()
                     ->GetIsLeader(pTarget->GetId()) == TRUE))
                 pTarget->m_oidGoingToBeAttackedBy = GetId();
             BroadcastCombatStateToParty(GetId());
             if (pTarget != NULL)
                 ResolveInitiative();
-            if (!m_bCombatState && GetPlayerCharacter() == 1)
+            if (!m_bCombatState && GetPlayerCharacter() == TRUE)
             {
                 if (rand() % 4 < 3)
                     BroadcastBattleCry();
@@ -2971,7 +2971,7 @@ void CSWSCreature::AIUpdate()
         m_nAttackMovementTimer -= m_nElapsedTime;
     }
 
-    if (!GetDead() && GetDeadTemp() == 0 && m_bInParty)
+    if (!GetDead() && !GetDeadTemp() && m_bInParty)
     {
         HandleHPRegeneration();
         HandleFPRegeneration();
@@ -3754,7 +3754,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     }
     else if (nEventId == CServerAIMaster::EVENT_PLAY_ANIMATION)
     {
-        if (pEventData != NULL && !GetDead() && !GetIsPCDying() && GetDeadTemp() == 0)
+        if (pEventData != NULL && !GetDead() && !GetIsPCDying() && !GetDeadTemp())
             SetAnimation((int)pEventData);
         return;
     }
@@ -3869,7 +3869,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             }
             BroadcastCombatStateToParty(oidCaller);
             ResolveInitiative();
-            if (!GetDead() && GetDeadTemp() == 0)
+            if (!GetDead() && !GetDeadTemp())
             {
                 g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ATTACKED], GetId(), TRUE);
                 RemoveMindTrickEffects();
@@ -3922,7 +3922,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
         {
-            if (GetPlayerCharacter() == 1)
+            if (GetPlayerCharacter() == TRUE)
                 EXOLOG("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!",
                        GetId(), m_sTag.CStr());
             if (!m_bDestroyable)
@@ -3932,7 +3932,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             if (m_bInParty)
                 EXOLOG("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's in the party!",
                        GetId(), m_sTag.CStr());
-            if (GetPlayerCharacter() != 0 || !m_bDestroyable || m_bInParty)
+            if (GetPlayerCharacter() || !m_bDestroyable || m_bInParty)
                 return;
             if (GetDead())
             {
@@ -4102,7 +4102,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     m_bLastSpellCastAtMeHarmful = pEvent->GetInteger(1);
                     if (m_bLastSpellCastAtMeHarmful == TRUE)
                         SetLastHostileActor(m_oidLastSpellCaster);
-                    if (!GetDead() && GetDeadTemp() == 0)
+                    if (!GetDead() && !GetDeadTemp())
                         g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_SPELL_AT], GetId(), TRUE);
                     OBJECT_ID oidCaster = m_oidLastSpellCaster;
                     CSWSCreature* pCaster = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
@@ -5204,7 +5204,7 @@ float CSWSCreature::GetRunRate()
 BOOL CSWSCreature::IsWieldingLightsaber()
 {
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
-    if (pItem != NULL && pItem->IsLightsaber() != 0)
+    if (pItem != NULL && pItem->IsLightsaber())
     {
         return TRUE;
     }
@@ -6212,7 +6212,7 @@ BOOL CSWSCreature::RequestSell(OBJECT_ID oidItem, OBJECT_ID oidStore)
         SendFeedbackMessage(FEEDBACK_CANNOT_SELL_PLOT_ITEM, NULL);
         return FALSE;
     }
-    if (GetItemRepository(TRUE)->GetItemInRepository(pItem) != 0)
+    if (GetItemRepository(TRUE)->GetItemInRepository(pItem))
     {
         return TRUE;
     }
@@ -6226,7 +6226,7 @@ BOOL CSWSCreature::RequestSell(OBJECT_ID oidItem, OBJECT_ID oidStore)
     {
         return FALSE;
     }
-    return GetItemRepository(TRUE)->GetItemInRepository(pContainer) != 0;
+    return GetItemRepository(TRUE)->GetItemInRepository(pContainer) != FALSE;
 }
 // PC 0x0050E110 GOG 0x0050E170 Xbox 0x00183760
 void CSWSCreature::UpdatePersonalSpace()
@@ -7154,11 +7154,11 @@ BOOL CSWSCreature::LoadCreature(CResGFF* pRes, CResStruct* pStruct, BOOL bIsSave
         pRes->ReadFieldBYTE(pStruct, "CreatnScrptFird", bSuccess);
     if (bSuccess == TRUE)
         m_bCreationScriptFired = bCreationScriptFired;
-    else if (bIsSaveGame == 1)
+    else if (bIsSaveGame == TRUE)
         m_bCreationScriptFired = TRUE;
 
     ReadScriptsFromGff(pRes, pStruct);
-    BOOL bLoadInventory = bIsSaveGame == 0;
+    BOOL bLoadInventory = bIsSaveGame == FALSE;
     ReadItemsFromGff(pRes, pStruct, TRUE, bLoadInventory, FALSE);
     m_pStats->ReadSpellsFromGff(pRes, pStruct);
 
@@ -8229,7 +8229,7 @@ void CSWSCreature::SetExcitedState(unsigned char nState)
         CTwoDimArrays* pArrays = g_pRules->m_p2DArrays;
         EXOXBOXASSERT(pArrays->m_pExcitedDuration);
         C2DA* pTable = pArrays->m_pExcitedDuration;
-        bFailed = pTable->GetINTEntry(nState, sColumn, &nDuration) == 0;
+        bFailed = pTable->GetINTEntry(nState, sColumn, &nDuration) == FALSE;
     }
     if (bFailed)
         return;
@@ -8411,7 +8411,7 @@ void CSWSCreature::DoDamage(int nDamage, BOOL bSuppressFeedback)
 
     if (g_pAppManager->GetServerExoApp()->GetDifficultyOption(
             CSWRules::DIFFICULTY_PC_MINIMUM_HP) == 1 &&
-        GetPlayerCharacter() == 1 && GetCurrentHitPoints(TRUE) - nDamageAmount < 1)
+        GetPlayerCharacter() == TRUE && GetCurrentHitPoints(TRUE) - nDamageAmount < 1)
     {
         nDamageAmount = GetCurrentHitPoints(TRUE) - 1;
         if (nDamageAmount < 0)

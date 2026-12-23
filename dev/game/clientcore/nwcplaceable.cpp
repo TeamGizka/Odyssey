@@ -252,9 +252,9 @@ void CSWCPlaceable::BashPlaceable(OBJECT_ID oidUser,
         OBJECT_ID oidTarget = m_nId;
         OBJECT_ID oidCreature = pCreature->GetId();
         CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-        if (pClientExoApp->ShowTutorialWindow(
+        if (!pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
-                                              0) == 0)
+                                               0))
         {
             pCreature->PerformAttack(m_nId);
         }
@@ -507,7 +507,7 @@ void CSWCPlaceable::MenuActionSetPlaceableMine(OBJECT_ID oidItem, CSWCCreature* 
         return;
     }
     oidItem &= ~OBJECT_LISTTYPE_MASK;
-    if (g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_SET_MINE, GetId(), oidItem, 0) == 0)
+    if (!g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_SET_MINE, GetId(), oidItem, 0))
     {
         pCreature->PerformUseItem(oidItem, 0, GetId(), m_vPosition);
     }

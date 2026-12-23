@@ -542,7 +542,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                             Vector vLast =
                                 pCreature->m_vPosition - *pvLastPosition;
                             if (vLast * vLast > m_fRadius * m_fRadius &&
-                                bInSubArea == 0)
+                                !bInSubArea)
                             {
 
                                 pCreature->m_aInSubAreas.AddUnique(m_nId);
@@ -593,7 +593,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                     bInside = FALSE;
                 }
 
-                if (bInside && bInSubArea == 0)
+                if (bInside && !bInSubArea)
                 {
                     pCreature->m_aInSubAreas.AddUnique(GetId());
                     CScriptEvent* pEvent = new CScriptEvent;
@@ -607,7 +607,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                                           pEvent);
                 }
 
-                if (!bInside && bInSubArea != 0)
+                if (!bInside && bInSubArea)
                 {
                     pCreature->m_aInSubAreas.Remove(m_nId);
                     CScriptEvent* pEvent = new CScriptEvent;

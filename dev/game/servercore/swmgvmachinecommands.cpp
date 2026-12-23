@@ -196,7 +196,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
 }
 // PC 0x00617BA0 GOG 0x00617C70 Xbox 0x002832B0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
@@ -219,7 +219,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
             nObjectId = pShooter->m_nObjectId;
         }
     }
-    return g_pVirtualMachine->StackPushObject(nObjectId) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(nObjectId) ? 0 : -2000;
 }
 // PC 0x00617C00 GOG 0x00617CD0 Xbox 0x00283310
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_AdjustFollowerHitPoints(
@@ -333,7 +333,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastObjectHit(int nCommand,
             break;
         }
     }
-    return g_pVirtualMachine->StackPushObject(nObjectId) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(nObjectId) ? 0 : -2000;
 }
 // PC 0x00617DF0 GOG 0x00617EC0 Xbox 0x00283500
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
@@ -418,7 +418,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x00617FD0 GOG 0x006180A0 Xbox 0x00283690
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastHPChange(int nCommand,
@@ -436,7 +436,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastHPChange(int nCommand,
     {
         nChange = pFollower->m_nDamage;
     }
-    return g_pVirtualMachine->StackPushInteger(nChange) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nChange) ? 0 : -2000;
 }
 // PC 0x00618020 GOG 0x006180F0 Xbox 0x002836E0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_RemoveAnimation(int nCommand,
@@ -487,7 +487,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetCameraClipping(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fClip) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fClip) ? 0 : -2000;
 }
 // PC 0x00618170 GOG 0x00618240 Xbox 0x002837E0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetCameraClipping(
@@ -532,7 +532,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayer(int nCommand,
             oidPlayer = pPlayer->m_nObjectId;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidPlayer) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPlayer) ? 0 : -2000;
 }
 // PC 0x00618220 GOG 0x00618340 Xbox 0x002838E0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
@@ -567,7 +567,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
             nObjectId = pObject->m_nObjectId;
         }
     }
-    return g_pVirtualMachine->StackPushObject(nObjectId) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(nObjectId) ? 0 : -2000;
 }
 // PC 0x006182C0 GOG 0x006184D0 Xbox 0x00283A70
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_StartInvulnerability(
@@ -619,7 +619,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerFloatInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
 }
 // PC 0x00619870 GOG 0x006185C0 Xbox 0x00283B60
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
@@ -647,7 +647,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
             vPosition = ((CAurObject*)pObstacle->m_pModel)->GetPosition();
         }
     }
-    return g_pVirtualMachine->StackPushVector(vPosition) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushVector(vPosition) ? 0 : -2000;
 }
 // PC 0x006183B0 GOG 0x006186B0 Xbox 0x00283C40
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerIntInfo(
@@ -805,7 +805,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankIntInfo(
                 }
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
     }
 }
 // PC 0x006186C0 GOG 0x006189C0 Xbox 0x00283F00
@@ -852,7 +852,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankFloatInfo(
                 }
             }
         }
-        return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
     }
 }
 // PC 0x00618780 GOG 0x00618A80 Xbox 0x00283FC0
@@ -902,7 +902,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTargettingGunBankFloatInfo(
                 }
             }
         }
-        return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
     }
 }
 // PC 0x00618870 GOG 0x00618B70 Xbox 0x002840B0
@@ -1144,7 +1144,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerFloatInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
 }
 // PC 0x00618DA0 GOG 0x006190A0 Xbox 0x00284570
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
@@ -1175,7 +1175,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushVector(vValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushVector(vValue) ? 0 : -2000;
 }
 // PC 0x00618EF0 GOG 0x006191F0 Xbox 0x002846B0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerFloatInfo(
@@ -1284,7 +1284,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSoundProperty(int nCommand,
                 break;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
     }
 }
 // PC 0x006191E0 GOG 0x006194E0 Xbox 0x00284980
@@ -1357,7 +1357,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLateralAccelPerSec(
 
     pApp = g_pAppManager->GetClientExoApp();
     fAccel = pApp->GetMiniGame()->m_fLateralAccel;
-    return g_pVirtualMachine->StackPushFloat(fAccel) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fAccel) ? 0 : -2000;
 }
 // PC 0x00619380 GOG 0x00619680 Xbox 0x00284B30
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSwoopUpgrade(int nCommand, int nArgs)
@@ -1370,7 +1370,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSwoopUpgrade(int nCommand, 
         int nIndex = nSlot;
         nUpgrade = g_pAppManager->GetClientExoApp()->GetMiniGame()->m_anSwoopUpgrades[nIndex];
     }
-    return g_pVirtualMachine->StackPushInteger(nUpgrade) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nUpgrade) ? 0 : -2000;
 }
 // PC 0x006193D0 GOG 0x006196D0 Xbox 0x00284B80
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTrackPosition(int nCommand, int nArgs)
@@ -1384,7 +1384,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTrackPosition(int nCommand,
         CSWTrackFollower* pFollower = pObject->AsFollower();
         vPosition = pFollower->m_pTrack->GetPosition();
     }
-    return g_pVirtualMachine->StackPushVector(vPosition) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushVector(vPosition) ? 0 : -2000;
 }
 // PC 0x00619480 GOG 0x00619780 Xbox 0x00284C20
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerPosition(int nCommand, int nArgs)
@@ -1489,7 +1489,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameCounts(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nCount) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nCount) ? 0 : -2000;
 }
 // PC 0x00619780 GOG 0x006183E0 Xbox 0x00283980
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
@@ -1529,7 +1529,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
 }
 // PC 0x00619960 GOG 0x00619940 Xbox 0x00284E40
 void CSWVirtualMachineCommands::InitializeSWMGCommands()

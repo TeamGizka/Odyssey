@@ -117,7 +117,7 @@ void CSWGuiQuickPanel::OnSelectNameButton(CSWGuiControl* pControl)
     {
         BOOL bSelected = pControl->m_bSelected;
         pPanel = NULL;
-        if (bSelected != 0)
+        if (bSelected)
         {
             pNew = new CSWGuiNameChargen(m_pManager, m_pCreature);
             pPanel = pNew;
@@ -135,7 +135,7 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
     {
 #ifdef _XBOX
         BOOL bSelected = pControl->m_bSelected;
-        if (bSelected != 0)
+        if (bSelected)
 #else
         if (pControl->m_bSelected)
 #endif

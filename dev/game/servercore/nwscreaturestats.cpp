@@ -2228,12 +2228,12 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
     BOOL bNPCToPC = FALSE;
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
-        if (GetIsPC() == TRUE && pTarget->AsSWSCreature()->GetPlayerCharacter() == 0)
+        if (GetIsPC() == TRUE && !pTarget->AsSWSCreature()->GetPlayerCharacter())
         {
             bPCToNPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(CSWRules::DIFFICULTY_PC_DAMAGE);
         }
-        else if (!GetIsPC() && pTarget->AsSWSCreature()->GetPlayerCharacter() == 1)
+        else if (!GetIsPC() && pTarget->AsSWSCreature()->GetPlayerCharacter() == TRUE)
         {
             bNPCToPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(CSWRules::DIFFICULTY_NPC_DAMAGE);
@@ -3900,7 +3900,7 @@ BOOL CSWSCreatureStats::HasFeat(unsigned short nFeat)
             break;
         }
     }
-    if (bResult == 0)
+    if (!bResult)
     {
         CExoArrayList<unsigned short>* pBonusFeats = &m_lstBonusFeats;
         for (int j = 0; j < pBonusFeats->num; j++)
@@ -4104,7 +4104,7 @@ BOOL CSWSCreatureStats::GetCreatureHasTalent(int nTalentType, int nTalent)
               CSWSCreature::AI_STATE_CAN_USE_HANDS) &&
          m_pCreature->GetDead()) ||
         m_pCreature->GetIsPCDying() ||
-        m_pCreature->GetDeadTemp() != 0)
+        m_pCreature->GetDeadTemp())
     {
         if (nTalentType == CScriptTalent::TALENT_TYPE_SPELL)
         {
@@ -7135,7 +7135,7 @@ int CSWSCreatureStats::GetUnarmedDamageRoll(CSWSObject* pTarget)
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
         if (GetIsPC() == TRUE &&
-            pTarget->AsSWSCreature()->GetPlayerCharacter() == FALSE)
+            !pTarget->AsSWSCreature()->GetPlayerCharacter())
         {
             bPCToNPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(
@@ -8157,7 +8157,7 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
 #else
             C2DA* pTable = g_pRules->Get2DArrays()->m_pFeat;
 #endif
-            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != 0;
+            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
         {
@@ -8176,7 +8176,7 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
 #else
             C2DA* pTable = g_pRules->Get2DArrays()->m_pSpells;
 #endif
-            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != 0;
+            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
         {

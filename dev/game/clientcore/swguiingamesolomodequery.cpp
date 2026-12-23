@@ -37,7 +37,7 @@ void CSWGuiInGameSoloModeQuery::Draw(float fElapsed)
         (pServerArea != NULL && pServerArea->m_bTransitionPending) ||
         g_pAppManager->m_pClientExoApp->GetAreaNotReadyToDisplay() != 0 ||
         (pServerCreature != NULL &&
-         (pServerCreature->GetDead() || pServerCreature->GetDeadTemp() != 0)))
+         (pServerCreature->GetDead() || pServerCreature->GetDeadTemp())))
     {
         SetToBeRemoved(FALSE);
     }

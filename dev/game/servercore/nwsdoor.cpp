@@ -1726,7 +1726,7 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     {
         CResRef cTemplate = pRes->ReadFieldCResRef(
             pStruct, "TemplateResRef", bSuccess);
-        if (!bSuccess || LoadFromTemplate(cTemplate) == 0)
+        if (!bSuccess || !LoadFromTemplate(cTemplate))
         {
             return FALSE;
         }

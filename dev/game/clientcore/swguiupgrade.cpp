@@ -2522,7 +2522,7 @@ inline CSWGuiSwoopUpgrade* CopySwoopUpgrade(CSWGuiSwoopUpgrade* pPanel)
 void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         int nSlot = pControl->m_nIndex;
         unsigned long nStrRef = SLOT_INFO[m_nItemListMode - 1][nSlot].nStrRef;
@@ -2822,7 +2822,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
 void CSWGuiSwoopUpgrade::OnControlEntered(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -4445,7 +4445,7 @@ CSWGuiUpgradeSelection::~CSWGuiUpgradeSelection()
 void CSWGuiUpgradeSelection::OnItemEntered(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -4546,7 +4546,7 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
 void CSWGuiUpgradeItemSelect::OnControlEntered(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -5127,7 +5127,7 @@ CSWGuiCreateMedicalItem::~CSWGuiCreateMedicalItem()
 void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)

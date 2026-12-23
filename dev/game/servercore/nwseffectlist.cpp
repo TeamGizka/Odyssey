@@ -622,7 +622,7 @@ int CSWSEffectListHandler::OnApplyAbilityIncrease(CSWSObject* pObject,
         if (!bLoadingModule &&
             ((pCreature)->GetDead() ||
              (pCreature)->GetIsPCDying() ||
-             pCreature->GetDeadTemp() != 0))
+             pCreature->GetDeadTemp()))
         {
             return 1;
         }
@@ -674,7 +674,7 @@ int CSWSEffectListHandler::OnApplyAbilityDecrease(CSWSObject* pObject,
         if (!bLoadingModule &&
             ((pCreature)->GetDead() ||
              (pCreature)->GetIsPCDying() ||
-             pCreature->GetDeadTemp() != 0))
+             pCreature->GetDeadTemp()))
         {
             return 1;
         }
@@ -1227,7 +1227,7 @@ int CSWSEffectListHandler::OnRemoveTemporaryHitpoints(CSWSObject* pObject,
             pCreature->AutoCloseGUIPanels(FALSE);
         }
         else if ((!bWasDead && pCreature->GetDead() == TRUE) ||
-                 (!bWasDeadTemp && pCreature->GetDeadTemp() == 1))
+                 (!bWasDeadTemp && pCreature->GetDeadTemp() == TRUE))
         {
             CGameEffect* pDeathEffect = new CGameEffect;
             pDeathEffect->m_nType = EFFECT_DEATH;
@@ -1439,7 +1439,7 @@ int CSWSEffectListHandler::OnApplyKnockdown(CSWSObject* pObject,
         {
             return 1;
         }
-        if (!pCreature->GetDead() && pCreature->GetDeadTemp() == 0)
+        if (!pCreature->GetDead() && !pCreature->GetDeadTemp())
         {
             pCreature->m_pcCombatRound->SetRoundPaused(TRUE, oidCreator);
             pCreature->m_pcCombatRound->SetPauseTimer(0, TRUE);
@@ -1501,7 +1501,7 @@ int CSWSEffectListHandler::OnRemoveKnockdown(CSWSObject* pObject,
 
     if (!(pCreature->GetDead() ||
           pCreature->GetIsPCDying() ||
-          pCreature->GetDeadTemp() != 0))
+          pCreature->GetDeadTemp()))
     {
         pCreature->SetAnimation(CSWSObject::ANIMATION_COMBAT_READY);
         pObject->m_bCommandable = TRUE;
@@ -2745,7 +2745,7 @@ int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
         return 0;
     }
     if (pCreature->m_bPlotObject || pCreature->GetDead() ||
-        pCreature->GetDeadTemp() != 0)
+        pCreature->GetDeadTemp())
     {
         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
             0, 0, pEffect->GetCreator(), pCreature->GetId(),
@@ -3286,7 +3286,7 @@ int CSWSEffectListHandler::OnApplySkillDecrease(CSWSObject* pObject,
     CSWSCreature* pCreator =
         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreator);
     pStats = pObject->AsSWSCreature()->m_pStats;
-    return pStats->GetEffectImmunity(IMMUNITY_TYPE_SKILL_DECREASE, pCreator) != 0;
+    return pStats->GetEffectImmunity(IMMUNITY_TYPE_SKILL_DECREASE, pCreator) != FALSE;
 }
 // PC 0x00530010 GOG 0x00531D70 Xbox 0x00213960
 int CSWSEffectListHandler::OnApplyHitPointChangeWhenDying(CSWSObject* pObject,

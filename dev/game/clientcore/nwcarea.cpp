@@ -2239,7 +2239,7 @@ BOOL CSWCArea::AddPlaceableObjectStatic(OBJECT_ID oidPlaceable,
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* pPlaceables = p2DArrays->m_pPlaceables;
                 bMissing = pPlaceables->GetCExoStringEntry(
-                    nAppearance, sColumn, &sModel) == 0;
+                    nAppearance, sColumn, &sModel) == FALSE;
             }
             if (bMissing)
             {

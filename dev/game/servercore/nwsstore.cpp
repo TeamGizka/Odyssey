@@ -81,7 +81,7 @@ BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
 
     return pItem != NULL &&
-           m_pItemRepository->GetItemInRepository(pItem) != 0;
+           m_pItemRepository->GetItemInRepository(pItem);
 }
 // PC 0x00570C20 GOG 0x00570D50 Xbox 0x0025DD10
 CSWSStore::~CSWSStore()

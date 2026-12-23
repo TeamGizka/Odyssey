@@ -880,7 +880,7 @@ void DeactivateRenderWindow(BOOL bMovie)  // PC 0x00401DB0 GOG 0x00401DB0
         {
             BOOL bPauseState = g_pAppManager->m_pServerExoApp->GetPauseState(2);
             g_pAppManager->m_bServerWasPaused = bPauseState;
-            if (bPauseState == 0)
+            if (!bPauseState)
                 g_pAppManager->m_pServerExoApp->SetPauseState(2, TRUE);
         }
         g_pAppManager->GetClientExoApp()->SetInputActive(FALSE, FALSE);
@@ -1077,7 +1077,7 @@ BOOL HandleWMCharMessage(unsigned short nChar)  // PC 0x00402270 GOG 0x00402270
             else
             {
                 g_bConsoleKeyboardCaptured =
-                    (g_pExoInput->GetKeyboardMode() == 0);
+                    (g_pExoInput->GetKeyboardMode() == FALSE);
                 g_pExoInput->KeyboardModeOn();
                 g_pExoInput->ClearEvents();
                 g_pAppManager->GetClientExoApp()->TurnOffKeyboardModal();
@@ -1285,8 +1285,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
                         }
                     }
                     else if (!g_bActivationDueToAnyMovie &&
-                             g_pAppManager->GetClientExoApp()->IsMoviePlaying() ==
-                                 0 &&
+                             !g_pAppManager->GetClientExoApp()->IsMoviePlaying() &&
                              GetTickCount() - g_nWindowDeactivationTickCount > 100)
                     {
                         g_pAppManager->GetClientExoApp()
@@ -2336,7 +2335,7 @@ BOOL HandleWMCharMessage(unsigned short nChar)  // Xbox 0x000123C0
         else
         {
             g_bConsoleKeyboardCaptured =
-                (g_pExoInput->GetKeyboardMode() == 0);
+                (g_pExoInput->GetKeyboardMode() == FALSE);
             g_pExoInput->KeyboardModeOn();
             g_pAppManager->GetClientExoApp()->TurnOffKeyboardModal();
             g_cConsole.m_bActive = TRUE;

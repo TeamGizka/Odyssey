@@ -2065,7 +2065,7 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
         if (pAction->m_nGroupActionId == nGroupId)
         {
             bFound = TRUE;
-            if (GetAcceptableAction(pAction->m_nActionId) == 1)
+            if (GetAcceptableAction(pAction->m_nActionId) == TRUE)
             {
                 nActionType = pAction->m_nActionId;
                 *ppNode = pAction;
@@ -2621,8 +2621,8 @@ BOOL CSWSObject::IsDialogDelay()
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
 
-    if (g_pAppManager->GetClientExoApp()->GetCanSendDialog(
-            GetId(), m_pDialog->GetCurrentPlayerId(), m_pDialog) == 0)
+    if (!g_pAppManager->GetClientExoApp()->GetCanSendDialog(
+            GetId(), m_pDialog->GetCurrentPlayerId(), m_pDialog))
     {
         return TRUE;
     }
@@ -3827,7 +3827,7 @@ void CSWSObject::SetLastHostileActor(OBJECT_ID oidActor, BOOL bForce)
 
         if (pCreature != NULL &&
             (pCreature)->GetDead() != TRUE &&
-            pCreature->GetDeadTemp() != 1)
+            pCreature->GetDeadTemp() != TRUE)
         {
             if (AsSWSCreature() != NULL && GetArea() != NULL)
             {
@@ -4265,7 +4265,7 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // Xbox 
         if (pAction->m_nGroupActionId == nGroupId)
         {
             bFound = TRUE;
-            if (GetAcceptableAction(pAction->m_nActionId) == 1)
+            if (GetAcceptableAction(pAction->m_nActionId) == TRUE)
             {
                 nActionType = pAction->m_nActionId;
                 *ppNode = pAction;

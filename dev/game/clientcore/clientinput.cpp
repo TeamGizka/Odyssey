@@ -2245,7 +2245,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
 #endif
             if (pCharacter != NULL)
             {
-                if (pCharacter->IsDriveAnimationBlocked() == 1)
+                if (pCharacter->IsDriveAnimationBlocked() == TRUE)
                 {
                     if (pCharacter->m_bCombatMode && !GetClientOptions()->m_bCombatMovement)
                     {
@@ -2550,7 +2550,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             if (m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED &&
                 GetPlayerCreature()->GetServerCreature() != NULL &&
                 (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lQueuedActions.GetHeadPos() == NULL &&
-                g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
+                !g_pAppManager->GetClientExoApp()->GetPausedByCombat())
             {
                 g_bShowIndicator = FALSE;
                 if (g_nHSMode != 1)
@@ -2863,7 +2863,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
             }
             if (pCharacter != NULL)
             {
-                if (pCharacter->IsDriveAnimationBlocked() == 1)
+                if (pCharacter->IsDriveAnimationBlocked() == TRUE)
                 {
                     if (pCharacter->m_bCombatMode && !GetClientOptions()->m_bCombatMovement)
                     {

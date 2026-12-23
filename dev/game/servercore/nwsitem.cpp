@@ -871,7 +871,7 @@ void CSWSItem::GetPropertyStrings(unsigned short nPropertyType,
     {
         CExoString sColumn("Name");
         C2DA* pTable = g_pRules->Get2DArrays()->m_pItemPropDef;
-        bFailed = pTable->GetINTEntry(nPropertyType, sColumn, &nName) == 0;
+        bFailed = pTable->GetINTEntry(nPropertyType, sColumn, &nName) == FALSE;
     }
     if (bFailed)
         return;
@@ -1642,7 +1642,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
             {
                 pSubRepository = pRepositoryItem->m_pItemRepository;
                 if (pSubRepository != NULL &&
-                    pSubRepository->GetItemInRepository(pItem, bCheckContainers) != 0)
+                    pSubRepository->GetItemInRepository(pItem, bCheckContainers))
                 {
                     return TRUE;
                 }
@@ -4165,7 +4165,7 @@ void CSWSItem::AddProperty(unsigned short nPropertyType, unsigned short nSubtype
         {
             CExoString sColumn("Name");
             C2DA* pTable = g_pRules->Get2DArrays()->m_pItemPropDef;
-            bFailed = pTable->GetINTEntry(nPropertyType, sColumn, &nName) == 0;
+            bFailed = pTable->GetINTEntry(nPropertyType, sColumn, &nName) == FALSE;
         }
         if (bFailed)
             return;
@@ -4502,7 +4502,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 else if (pPossessor->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
                 {
                     CSWSItem* pItem = pPossessor->AsSWSItem();
-                    if (pItem->m_pItemRepository->GetItemInRepository(this) == 1)
+                    if (pItem->m_pItemRepository->GetItemInRepository(this) == TRUE)
                         pItem->m_pItemRepository->RemoveItem(this);
                     SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
                 }
@@ -4510,7 +4510,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 {
                     CSWSPlaceable* pPlaceable = pPossessor->AsSWSPlaceable();
                     if (pPlaceable->m_bHasInventory == TRUE &&
-                        pPlaceable->m_pcItemRepository->GetItemInRepository(this) == 1)
+                        pPlaceable->m_pcItemRepository->GetItemInRepository(this) == TRUE)
                         pPlaceable->m_pcItemRepository->RemoveItem(this);
                     SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
                 }

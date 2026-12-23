@@ -347,7 +347,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionDoCommand(int nCommand,
     CSWSObject* pObject;
 
     nTemp = NULL;
-    if (g_pVirtualMachine->StackPopCommand(&nTemp) == 0)
+    if (!g_pVirtualMachine->StackPopCommand(&nTemp))
     {
         return -2001;
     }
@@ -852,7 +852,7 @@ int CSWVirtualMachineCommands::ExecuteCommandActionPauseConversation(
             }
             if (!(pGameObject->AsSWSObject()->GetDead() == TRUE ||
                   pGameObject->AsSWSObject()->GetIsPCDying() == TRUE ||
-                  bDeadTemp == 1))
+                  bDeadTemp == TRUE))
             {
                 pGameObject->AsSWSObject()->m_bDialogPaused = TRUE;
                 if (pGameObject->AsSWSCreature() != NULL)
@@ -1225,7 +1225,7 @@ int CSWVirtualMachineCommands::ExecuteCommandCreatureFlourishWeapon(int nCommand
                 {
                     return 0;
                 }
-                if (!pCreature->GetDead() && pCreature->GetDeadTemp() == 0)
+                if (!pCreature->GetDead() && !pCreature->GetDeadTemp())
                 {
                     switch (pClientCreature->GetAnimationBase()->m_nWieldClass)
                     {
@@ -1424,7 +1424,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAddAvailableNPCByObject(
         pCreature = pServerExoApp->GetCreatureByGameObjectID(
             oidCreature);
         bAdded = pServerExoApp->GetPartyTable()->AddNPC(nNPC, pCreature);
-        return g_pVirtualMachine->StackPushInteger(bAdded) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bAdded) ? 0 : -2000;
     }
 }
 // PC 0x005AFB70 GOG 0x005AFBE0 Xbox 0x002307B0
@@ -1539,7 +1539,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAddPartyMember(int nCommand,
                 pCreature->SetInParty(TRUE, TRUE);
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bAdded) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bAdded) ? 0 : -2000;
     }
 }
 // PC 0x005AFE50 GOG 0x005AFEC0 Xbox 0x00230A40
@@ -2000,7 +2000,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommand,
         return ERROR_STACK_POP;
     }
     pAction = NULL;
-    if (g_pVirtualMachine->StackPopCommand(&pAction) == 0)
+    if (!g_pVirtualMachine->StackPopCommand(&pAction))
     {
         return ERROR_STACK_POP;
     }
@@ -2751,7 +2751,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommand,
     {
         return ERROR_STACK_POP;
     }
-    if (g_pVirtualMachine->StackPopCommand(&pAction) == 0)
+    if (!g_pVirtualMachine->StackPopCommand(&pAction))
     {
         return ERROR_STACK_POP;
     }
@@ -2924,7 +2924,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDistanceConversions(int nCommand,
         break;
     }
 
-    return g_pVirtualMachine->StackPushFloat(fMeters) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fMeters) ? 0 : -2000;
 }
 // PC 0x005B21E0 GOG 0x005B2250 Xbox 0x00232CB0
 int CSWVirtualMachineCommands::ExecuteCommandDoDoorAction(int nCommand, int nArgs)
@@ -4839,7 +4839,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillDecrease(int nCommand,
         {
             pEffect->SetCreator(m_oidObject);
         }
-        return g_pVirtualMachine->StackPushEngineStructure(0, pEffect) != 0
+        return g_pVirtualMachine->StackPushEngineStructure(0, pEffect)
                    ? 0
                    : -2000;
     }
@@ -4888,7 +4888,7 @@ int CSWVirtualMachineCommands::ExecuteCommandEffectSkillIncrease(int nCommand,
         {
             pEffect->SetCreator(m_oidObject);
         }
-        return g_pVirtualMachine->StackPushEngineStructure(0, pEffect) != 0
+        return g_pVirtualMachine->StackPushEngineStructure(0, pEffect)
                    ? 0
                    : -2000;
     }
@@ -6014,7 +6014,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAbilityModifier(
                 break;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nModifier) != 0
+        return g_pVirtualMachine->StackPushInteger(nModifier)
             ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -6057,7 +6057,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAC(int nCommand, int nArgs)
                 break;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nArmorClass) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushInteger(nArmorClass) ? 0 : ERROR_STACK_PUSH;
     }
 }
 // PC 0x005B8D50 GOG 0x005B8DC0 Xbox 0x00238090
@@ -6090,7 +6090,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAlignment(int nCommand, int nArg
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nAlignment) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nAlignment) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005B8E00 GOG 0x005B8E70 Xbox 0x00238140
 int CSWVirtualMachineCommands::ExecuteCommandGetAOEObjectCreator(int nCommand,
@@ -6116,7 +6116,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAOEObjectCreator(int nCommand,
             oidCreator = pGameObject->AsSWSAreaOfEffectObject()->m_oidCreator;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidCreator) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidCreator) ? 0 : -2000;
 }
 // PC 0x005B8E90 GOG 0x005B8F00 Xbox 0x002381D0
 int CSWVirtualMachineCommands::ExecuteCommandGetAppearanceType(int nCommand,
@@ -6138,7 +6138,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAppearanceType(int nCommand,
     {
         nAppearance = pCreature->m_pStats->m_nAppearance;
     }
-    return g_pVirtualMachine->StackPushInteger(nAppearance) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nAppearance) ? 0 : -2000;
 }
 // PC 0x005B8F00 GOG 0x005B8F70 Xbox 0x00238240
 int CSWVirtualMachineCommands::ExecuteCommandGetArea(int nCommand, int nArgs)
@@ -6192,7 +6192,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAreaUnescapable(int nCommand,
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidResult);
     pArea = pCreature->GetArea();
     bResult = pArea->m_bUnescapable;
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005B9060 GOG 0x005B90D0 Xbox 0x00238360
 int CSWVirtualMachineCommands::ExecuteCommandGetAttackTarget(int nCommand,
@@ -6214,7 +6214,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttackTarget(int nCommand,
     {
         oidTarget = pCreature->m_oidAttackTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) ? 0 : -2000;
 }
 // PC 0x005B90C0 GOG 0x005B9130 Xbox 0x002383C0
 int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedAttackTarget(
@@ -6231,7 +6231,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedAttackTarget(
     {
         oidTarget = pCreature->m_oidAttemptedAttackTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) ? 0 : -2000;
 }
 // PC 0x005B9110 GOG 0x005B9180 Xbox 0x00238410
 int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedSpellTarget(
@@ -6248,7 +6248,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedSpellTarget(
     {
         oidTarget = pCreature->m_oidAttemptedSpellTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) ? 0 : -2000;
 }
 // PC 0x005B9160 GOG 0x005B91D0 Xbox 0x00238460
 int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedMovementTarget(
@@ -6265,7 +6265,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttemptedMovementTarget(
     {
         oidResult = pCreature->m_oidAttemptedMovementTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005B91B0 GOG 0x005B9220 Xbox 0x002384B0
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellTarget(int nCommand,
@@ -6287,7 +6287,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellTarget(int nCommand,
     {
         oidResult = pCreature->m_oidSpellTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005B9210 GOG 0x005B9280 Xbox 0x00238510
 int CSWVirtualMachineCommands::ExecuteCommandGetBaseItemType(int nCommand,
@@ -6309,7 +6309,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBaseItemType(int nCommand,
     {
         nBaseItem = pItem->GetBaseItemType();
     }
-    return g_pVirtualMachine->StackPushInteger(nBaseItem) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nBaseItem) ? 0 : -2000;
 }
 // PC 0x005B9270 GOG 0x005B92E0 Xbox 0x00238570
 int CSWVirtualMachineCommands::ExecuteCommandGetBattleTrack(int nCommand,
@@ -6331,7 +6331,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBattleTrack(int nCommand,
     {
         nTrack = pArea->m_pAmbientSound->m_nBattleTrack;
     }
-    return g_pVirtualMachine->StackPushInteger(nTrack) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nTrack) ? 0 : -2000;
 }
 // PC 0x005B92E0 GOG 0x005B9350 Xbox 0x002385E0
 int CSWVirtualMachineCommands::ExecuteCommandGetBlockingDoor(int nCommand,
@@ -6348,7 +6348,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBlockingDoor(int nCommand,
     {
         oidDoor = pCreature->m_oidBlockingDoor;
     }
-    return g_pVirtualMachine->StackPushObject(oidDoor) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidDoor) ? 0 : -2000;
 }
 // PC 0x005B9330 GOG 0x005B93A0 Xbox 0x00238630
 int CSWVirtualMachineCommands::ExecuteCommandGetCasterLevel(int nCommand,
@@ -6438,7 +6438,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCasterLevel(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nCasterLevel) != 0
+    return g_pVirtualMachine->StackPushInteger(nCasterLevel)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005B94C0 GOG 0x005B9530 Xbox 0x002387C0
@@ -6466,7 +6466,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetChallengeRating(int nCommand,
             fChallengeRating = pStats->m_fChallengeRating;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fChallengeRating) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fChallengeRating) ? 0 : -2000;
 }
 // PC 0x005B9540 GOG 0x005B95B0 Xbox 0x00238840
 int CSWVirtualMachineCommands::ExecuteCommandGetClassInformation(int nCommand,
@@ -6551,7 +6551,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCommandable(int nCommand,
     {
         bCommandable = ((CSWSObject*)nArgs)->m_bCommandable;
     }
-    return g_pVirtualMachine->StackPushInteger(bCommandable) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bCommandable) ? 0 : -2000;
 }
 // PC 0x005B9720 GOG 0x005B9790 Xbox 0x00238A20
 int CSWVirtualMachineCommands::ExecuteCommandGetCreatureHasTalent(int nCommand,
@@ -6609,7 +6609,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCreatureSize(int nCommand,
     {
         nSize = pCreature->m_nCreatureSize;
     }
-    return g_pVirtualMachine->StackPushInteger(nSize) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nSize) ? 0 : -2000;
 }
 // PC 0x005B9840 GOG 0x005B98B0 Xbox 0x00238B40
 int CSWVirtualMachineCommands::ExecuteCommandGetCreatureTalent(int nCommand,
@@ -6741,7 +6741,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDamageDealtByType(int nCommand,
             nResult = pSWSObject->GetLastDamageAmountByFlags(nDamageType);
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005B9B60 GOG 0x005B9BD0 Xbox 0x00238E20
 int CSWVirtualMachineCommands::ExecuteCommandGetDayTrack(int nCommand,
@@ -6763,7 +6763,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDayTrack(int nCommand,
     {
         nTrack = pArea->m_pAmbientSound->m_nMusicDayTrack;
     }
-    return g_pVirtualMachine->StackPushInteger(nTrack) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nTrack) ? 0 : -2000;
 }
 // PC 0x005B9BD0 GOG 0x005B9C40 Xbox 0x00238E90
 int CSWVirtualMachineCommands::ExecuteCommandGetDistanceBetween(int nCommand, int nArgs)
@@ -6788,7 +6788,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDistanceBetween(int nCommand, in
             fDistance = magnitude(((CSWSObject*)pObjectA)->m_vPosition -
                                   ((CSWSObject*)pObjectB)->m_vPosition);
         }
-        return g_pVirtualMachine->StackPushFloat(fDistance) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushFloat(fDistance) ? 0 : ERROR_STACK_PUSH;
     }
     else
     {
@@ -6821,7 +6821,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDistanceBetween2D(int nCommand, 
                                vPositionA.m_fY - vPositionB.m_fY, 0.0f);
             fDistance = magnitude(vDifference);
         }
-        return g_pVirtualMachine->StackPushFloat(fDistance) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushFloat(fDistance) ? 0 : ERROR_STACK_PUSH;
     }
     else
     {
@@ -6973,7 +6973,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDistanceToObject(int nCommand, i
             }
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fDistance) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushFloat(fDistance) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BA1C0 GOG 0x005BA230 Xbox 0x002394E0
 int CSWVirtualMachineCommands::ExecuteCommandGetDistanceToObject2D(int nCommand, int nArgs)
@@ -7013,7 +7013,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDistanceToObject2D(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fDistance) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushFloat(fDistance) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BA300 GOG 0x005BA370 Xbox 0x00239630
 int CSWVirtualMachineCommands::ExecuteCommandGetEffectCreator(int nCommand,
@@ -7170,7 +7170,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetEmotions(int nCommand, int nArgs
                 }
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : ERROR_STACK_PUSH;
     }
 }
 // PC 0x005BA690 GOG 0x005BA700 Xbox 0x002399C0
@@ -7210,7 +7210,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetEncounterData(int nCommand,
             nResult = pEncounter->m_nCurrentSpawns;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0
+    return g_pVirtualMachine->StackPushInteger(nResult)
                ? 0
                : ERROR_STACK_PUSH;
 }
@@ -7281,7 +7281,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetEnteringObject(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidEntering) != 0 ?
+    return g_pVirtualMachine->StackPushObject(oidEntering) ?
         0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BA840 GOG 0x005BA8B0 Xbox 0x00239B70
@@ -7313,7 +7313,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFacing(int nCommand, int nArgs)
             fFacing += 360.0f;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fFacing) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushFloat(fFacing) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BA950 GOG 0x005BA9C0 Xbox 0x00239C80
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageGoodEvilAlignment(
@@ -7368,7 +7368,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageGoodEvilAlignment(
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BA9F0 GOG 0x005BAA60 Xbox 0x00239D20
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageLevel(
@@ -7423,7 +7423,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageLevel(
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BAA90 GOG 0x005BAB00 Xbox 0x00239DC0
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageReputation(
@@ -7542,7 +7542,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageXP(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BABE0 GOG 0x005BAC50 Xbox 0x00239F20
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionBestAC(int nCommand,
@@ -7699,7 +7699,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionGold(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BAE00 GOG 0x005BAE70 Xbox 0x0023A140
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionLeastDamagedMember(
@@ -7790,7 +7790,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionLeader(int nCommand,
         pFaction = pCreature2->GetFaction();
         oidResult = pFaction->GetLeader();
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005BAF50 GOG 0x005BAFC0 Xbox 0x0023A290
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionMember(int nCommand,
@@ -7842,7 +7842,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMember(int nCommand,
                 }
             }
         }
-        return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : ERROR_STACK_PUSH;
     }
 }
 // PC 0x005BB060 GOG 0x005BB0D0 Xbox 0x0023A3A0
@@ -7963,7 +7963,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostFrequentClass(
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BB1D0 GOG 0x005BB240 Xbox 0x0023A510
 int CSWVirtualMachineCommands::ExecuteCommandGetFactionStrongestMember(
@@ -8206,7 +8206,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFortitudeSavingThrow(int nComman
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nSavingThrow) != 0
+    return g_pVirtualMachine->StackPushInteger(nSavingThrow)
                ? 0
                : ERROR_STACK_PUSH;
 }
@@ -8216,7 +8216,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGameDifficulty(int nCommand,
                                                                 int nArgs)
 {
     return g_pVirtualMachine->StackPushInteger(
-               g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel) != 0
+               g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel)
                ? 0 : -2000;
 }
 // PC 0x005BB530 GOG 0x005BB5A0 Xbox 0x0023A870
@@ -8323,7 +8323,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGoingToBeAttackedBy(
     {
         oidAttacker = pCreature->m_oidGoingToBeAttackedBy;
     }
-    return g_pVirtualMachine->StackPushObject(oidAttacker) != 0 ? 0 : -2001;
+    return g_pVirtualMachine->StackPushObject(oidAttacker) ? 0 : -2001;
 }
 // PC 0x005BB890 GOG 0x005BB900 Xbox 0x0023AAE0
 int CSWVirtualMachineCommands::ExecuteCommandGetGold(int nCommand, int nArgs)
@@ -8369,7 +8369,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGold(int nCommand, int nArgs)
         }
     }
 
-    return g_pVirtualMachine->StackPushInteger(nGold) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nGold) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BB940 GOG 0x005BB9B0 Xbox 0x0023AB90
 int CSWVirtualMachineCommands::ExecuteCommandGetGoldPieceValue(int nCommand,
@@ -8395,7 +8395,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGoldPieceValue(int nCommand,
         pItem = pObject->AsSWSItem();
         nResult = pItem->GetCost();
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BB9D0 GOG 0x005BBA40 Xbox 0x0023AC20
 int CSWVirtualMachineCommands::ExecuteCommandGetChemical(int nCommand, int nArgs)
@@ -8426,7 +8426,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetChemical(int nCommand, int nArgs
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nChemicals) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nChemicals) ? 0 : -2000;
 }
 // PC 0x005BBA80 GOG 0x005BBAF0 Xbox 0x0023ACD0
 int CSWVirtualMachineCommands::ExecuteCommandGetChemicalPieceValue(int nCommand, int nArgs)
@@ -8445,7 +8445,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetChemicalPieceValue(int nCommand,
     {
         nValue = (unsigned int)pGameObject->AsSWSItem()->GetCost() / 20;
     }
-    return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
 }
 // PC 0x005BBB20 GOG 0x005BBB90 Xbox 0x0023AD70
 int CSWVirtualMachineCommands::ExecuteCommandGetHasFeat(int nCommand, int nArgs)
@@ -8483,7 +8483,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasFeat(int nCommand, int nArgs)
                 bHasFeat = pCreature->GetStats()->HasFeat(nFeat);
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bHasFeat) != 0
+        return g_pVirtualMachine->StackPushInteger(bHasFeat)
                    ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -8517,7 +8517,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasFeatEffect(int nCommand,
         {
             bResult = pObject->GetHasFeatEffectApplied(nFeat);
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
     }
 }
 // PC 0x005BBC90 GOG 0x005BBD00 Xbox 0x0023AEE0
@@ -8551,7 +8551,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasInventory(int nCommand, int n
             bHasInventory = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bHasInventory) != 0
+    return g_pVirtualMachine->StackPushInteger(bHasInventory)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BBD40 GOG 0x005BBDB0 Xbox 0x0023AF90
@@ -8587,7 +8587,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasSkill(int nCommand, int nArgs
                 bHasSkill = TRUE;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bHasSkill) != 0
+        return g_pVirtualMachine->StackPushInteger(bHasSkill)
             ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -8623,7 +8623,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasSpell(int nCommand, int nArgs
                 bResult = pCreature->GetStats()->HasSpell(0, nSpell, FALSE);
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0
+        return g_pVirtualMachine->StackPushInteger(bResult)
                    ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -8657,7 +8657,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHasSpellEffect(int nCommand,
         {
             bResult = pObject->HasSpellEffectApplied(nSpell);
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
     }
 }
 // PC 0x005BBF40 GOG 0x005BBFB0 Xbox 0x0023B190
@@ -8686,7 +8686,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHitDice(int nCommand, int nArgs)
             nHitDice = pStats->GetLevel();
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nHitDice) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nHitDice) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BBFE0 GOG 0x005BC050 Xbox 0x0023B230
 int CSWVirtualMachineCommands::ExecuteCommandGetHitpoints(int nCommand,
@@ -8730,7 +8730,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHitpoints(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nHitPoints) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nHitPoints) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BC0C0 GOG 0x005BC130 Xbox 0x0023B310
 int CSWVirtualMachineCommands::ExecuteCommandGetCurrentForcePoints(int nCommand,
@@ -8753,7 +8753,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCurrentForcePoints(int nCommand,
         nResult = (__int16)(pCreature->m_pStats->m_nCurrentForcePoints +
                             pCreature->m_pStats->m_nTemporaryForcePoints);
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BC130 GOG 0x005BC1A0 Xbox 0x0023B380
 int CSWVirtualMachineCommands::ExecuteCommandGetMaxForcePoints(int nCommand,
@@ -8776,7 +8776,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMaxForcePoints(int nCommand,
     {
         nResult = (__int16)pCreature->GetMaxForcePoints();
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BC190 GOG 0x005BC200 Xbox 0x0023B3E0
 int CSWVirtualMachineCommands::ExecuteCommandGetIdentified(int nCommand,
@@ -8798,7 +8798,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIdentified(int nCommand,
     {
         nResult = 1;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BC1F0 GOG 0x005BC260 Xbox 0x0023B440
 int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbItem(
@@ -8820,7 +8820,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbItem(
             oidItem = pSWSObject->m_oidInventoryDisturbItem;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidItem) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidItem) ? 0 : -2000;
 }
 // PC 0x005BC240 GOG 0x005BC2B0 Xbox 0x0023B490
 int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbType(
@@ -8842,7 +8842,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInventoryDisturbType(
             nDisturbType = pSWSObject->m_nInventoryDisturbType;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nDisturbType) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nDisturbType) ? 0 : -2000;
 }
 // PC 0x005BC290 GOG 0x005BC300 Xbox 0x0023B4E0
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDawn(int nCommand, int nArgs)
@@ -8861,7 +8861,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDawn(int nCommand, int nArgs)
             bResult = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005BC2D0 GOG 0x005BC340 Xbox 0x0023B520
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDay(int nCommand, int nArgs)
@@ -8880,7 +8880,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDay(int nCommand, int nArgs)
             bResult = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005BC310 GOG 0x005BC380 Xbox 0x0023B560
 int CSWVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nCommand, int nArgs)
@@ -8978,7 +8978,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nComman
                 break;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : ERROR_STACK_PUSH;
     }
 }
 // PC 0x005BC5E0 GOG 0x005BC650 Xbox 0x0023B830
@@ -8998,7 +8998,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDusk(int nCommand, int nArgs)
             bResult = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005BC620 GOG 0x005BC690 Xbox 0x0023B870
 int CSWVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(
@@ -9019,7 +9019,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsEncounterCreature(
     {
         bEncounterCreature = TRUE;
     }
-    return g_pVirtualMachine->StackPushInteger(bEncounterCreature) != 0
+    return g_pVirtualMachine->StackPushInteger(bEncounterCreature)
                ? 0
                : -2000;
 }
@@ -9105,7 +9105,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsInCombat(int nCommand,
                 bInCombat = FALSE;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bInCombat) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bInCombat) ? 0 : -2000;
     }
 }
 // PC 0x005BC830 GOG 0x005BC8A0 Xbox 0x0023BA80
@@ -9125,7 +9125,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsNight(int nCommand, int nArgs)
             bResult = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005BC870 GOG 0x005BC8E0 Xbox 0x0023BAC0
 int CSWVirtualMachineCommands::ExecuteCommandGetIsOpen(int nCommand, int nArgs)
@@ -9152,7 +9152,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsOpen(int nCommand, int nArgs)
             bIsOpen = pGameObject->AsSWSPlaceable()->m_nAnimation == 10075;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bIsOpen) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(bIsOpen) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BC920 GOG 0x005BC990 Xbox 0x0023BB70
 int CSWVirtualMachineCommands::ExecuteCommandGetIsRacialTypePlayable(int nCommand,
@@ -9186,7 +9186,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsRacialTypePlayable(int nComman
     {
         bPlayable = true;
     }
-    return g_pVirtualMachine->StackPushInteger(bPlayable) != 0
+    return g_pVirtualMachine->StackPushInteger(bPlayable)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BC9F0 GOG 0x005BCA60 Xbox 0x0023BC40
@@ -9207,7 +9207,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsTalentValid(int nCommand,
     }
     delete pTalent;
     pTalent = NULL;
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BCA60 GOG 0x005BCAD0 Xbox 0x0023BCB0
 int CSWVirtualMachineCommands::ExecuteCommandGetIsMined(int nCommand, int nArgs)
@@ -9239,7 +9239,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsMined(int nCommand, int nArgs)
             bIsMined = pGameObject->AsSWSDoor()->m_bTrapFlag;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bIsMined) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(bIsMined) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BCB00 GOG 0x005BCB70 Xbox 0x0023BD50
 int CSWVirtualMachineCommands::ExecuteCommandGetIsWeaponEffective(int nCommand,
@@ -9269,7 +9269,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsWeaponEffective(int nCommand,
         {
             bResult = pCreature->GetIsWeaponEffective(oidVersus, nOffHand);
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
     }
 }
 // PC 0x005BCB90 GOG 0x005BCC00 Xbox 0x0023BDE0
@@ -9301,7 +9301,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemACValue(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nAC) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nAC) ? 0 : -2000;
 }
 // PC 0x005BCC30 GOG 0x005BCCA0 Xbox 0x0023BE80
 int CSWVirtualMachineCommands::ExecuteCommandGetItemHasItemProperty(int nCommand,
@@ -9508,7 +9508,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemPossessor(int nCommand,
     {
         oidPossessor = pPossessor->AsSWSItem()->m_oidPossessor;
     }
-    return g_pVirtualMachine->StackPushObject(oidPossessor) != 0
+    return g_pVirtualMachine->StackPushObject(oidPossessor)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BD0E0 GOG 0x005BD150 Xbox 0x0023C220
@@ -9571,7 +9571,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttacker(int nCommand,
     {
         oidAttacker = pObject->AsSWSObject()->m_oidLastAttacker;
     }
-    return g_pVirtualMachine->StackPushObject(oidAttacker) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidAttacker) ? 0 : -2000;
 }
 // PC 0x005BD360 GOG 0x005BD3D0 Xbox 0x0023C440
 int CSWVirtualMachineCommands::ExecuteCommandGetLastHostileTarget(int nCommand,
@@ -9594,7 +9594,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastHostileTarget(int nCommand,
     {
         oidResult = pCreature->m_oidLastHostileTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005BD3D0 GOG 0x005BD440 Xbox 0x0023C4B0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackAction(int nCommand,
@@ -9617,7 +9617,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackAction(int nCommand,
     {
         nResult = pCreature->m_nLastAttackAction;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BD440 GOG 0x005BD4B0 Xbox 0x0023C520
 int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackMode(int nCommand,
@@ -9664,7 +9664,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackMode(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nAttackMode) != 0
+    return g_pVirtualMachine->StackPushInteger(nAttackMode)
         ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BD530 GOG 0x005BD5A0 Xbox 0x0023C610
@@ -9688,7 +9688,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackResult(int nCommand,
     {
         nResult = pCreature->m_nLastAttackResult;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BD5A0 GOG 0x005BD610 Xbox 0x0023C680
 int CSWVirtualMachineCommands::ExecuteCommandGetWasForcePowerSuccessful(
@@ -9711,7 +9711,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetWasForcePowerSuccessful(
     {
         bResult = pCreature->m_nLastForcePowerSuccessful;
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005BD610 GOG 0x005BD680 Xbox 0x0023C6F0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackType(int nCommand,
@@ -9749,7 +9749,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastAttackType(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nAttackType) != 0
+    return g_pVirtualMachine->StackPushInteger(nAttackType)
         ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BD6C0 GOG 0x005BD730 Xbox 0x0023C7A0
@@ -9774,7 +9774,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastClosedBy(int nCommand,
             oidClosedBy = pObject->AsSWSDoor()->m_oidLastCloser;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidClosedBy) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidClosedBy) ? 0 : -2000;
 }
 // PC 0x005BD730 GOG 0x005BD7A0 Xbox 0x0023C810
 int CSWVirtualMachineCommands::ExecuteCommandGetLastCombatFeatUsed(int nCommand,
@@ -9797,7 +9797,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastCombatFeatUsed(int nCommand,
     {
         nFeat = pCreature->m_nLastCombatFeatUsed;
     }
-    return g_pVirtualMachine->StackPushInteger(nFeat) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nFeat) ? 0 : -2000;
 }
 // PC 0x005BD7A0 GOG 0x005BD810 Xbox 0x0023C880
 int CSWVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommand,
@@ -9819,7 +9819,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastDamager(int nCommand,
             oidDamager = pSWSObject->m_oidLastDamager;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidDamager) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidDamager) ? 0 : -2000;
 }
 // PC 0x005BD800 GOG 0x005BD870 Xbox 0x0023C8E0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommand,
@@ -9852,7 +9852,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastDisarmed(int nCommand,
             oidDisarmer = pObject->AsSWSDoor()->m_oidLastDisarmedBy;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidDisarmer) != 0
+    return g_pVirtualMachine->StackPushObject(oidDisarmer)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BD8A0 GOG 0x005BD910 Xbox 0x0023C980
@@ -9882,7 +9882,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastDisturbed(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidDisturber) != 0
+    return g_pVirtualMachine->StackPushObject(oidDisturber)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BD920 GOG 0x005BD990 Xbox 0x0023CA00
@@ -9906,7 +9906,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastForcePowerUsed(int nCommand,
     {
         nPower = pCreature->m_nLastForcePowerUsed;
     }
-    return g_pVirtualMachine->StackPushInteger(nPower) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nPower) ? 0 : -2000;
 }
 // PC 0x005BD990 GOG 0x005BDA00 Xbox 0x0023CA70
 int CSWVirtualMachineCommands::ExecuteCommandGetLastHostileActor(int nCommand,
@@ -9963,7 +9963,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastHostileActor(int nCommand,
                     if (pCreature == NULL ||
                         pCreature->GetDead() == TRUE ||
                         pCreature->GetIsPCDying() == TRUE ||
-                        pCreature->GetDeadTemp() != 0)
+                        pCreature->GetDeadTemp())
                     {
                         pObject->SetLastHostileActor(OBJECT_INVALID, TRUE);
                         oidResult = OBJECT_INVALID;
@@ -9977,7 +9977,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastHostileActor(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BDAC0 GOG 0x005BDB30 Xbox 0x0023CBA0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommand,
@@ -9999,7 +9999,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastKiller(int nCommand,
             oidKiller = pSWSObject->m_oidLastKiller;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidKiller) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidKiller) ? 0 : -2000;
 }
 // PC 0x005BDB20 GOG 0x005BDB90 Xbox 0x0023CC00
 int CSWVirtualMachineCommands::ExecuteCommandGetLastLocked(int nCommand,
@@ -10027,7 +10027,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastLocked(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidLocker) != 0
+    return g_pVirtualMachine->StackPushObject(oidLocker)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BDBA0 GOG 0x005BDC10 Xbox 0x0023CC80
@@ -10052,7 +10052,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastOpenedBy(int nCommand,
             oidOpener = pObject->AsSWSDoor()->m_oidLastOpener;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidOpener) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidOpener) ? 0 : -2000;
 }
 // PC 0x005BDC10 GOG 0x005BDC80 Xbox 0x0023CCF0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastPazaakResult(int nCommand,
@@ -10062,7 +10062,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastPazaakResult(int nCommand,
     int nWager = 0;
 
     g_pAppManager->GetClientExoApp()->GetPazaakResults(&nResult, &nWager);
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BDC60 GOG 0x005BDCD0 Xbox 0x0023CD40
 int CSWVirtualMachineCommands::ExecuteCommandGetLastPerceived(int nCommand,
@@ -10081,7 +10081,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastPerceived(int nCommand,
         oidPerceived =
             pObject->AsSWSCreature()->m_oidLastPerception;
     }
-    return g_pVirtualMachine->StackPushObject(oidPerceived) != 0 ? 0
+    return g_pVirtualMachine->StackPushObject(oidPerceived) ? 0
                                                                      : -2000;
 }
 // PC 0x005BDCD0 GOG 0x005BDD40 Xbox 0x0023CDB0
@@ -10136,7 +10136,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastPerception(int nCommand,
             bResult = pGameObject->AsSWSCreature()->m_bLastPerceptionVanished;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0
                                                            : ERROR_STACK_PUSH;
 }
 // PC 0x005BDE40 GOG 0x005BDEB0 Xbox 0x0023CF20
@@ -10156,7 +10156,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastSpeaker(int nCommand,
         oidSpeaker =
             pObject->AsSWSCreature()->m_oidLastSpeaker;
     }
-    return g_pVirtualMachine->StackPushObject(oidSpeaker) != 0 ? 0
+    return g_pVirtualMachine->StackPushObject(oidSpeaker) ? 0
                                                                     : -2000;
 }
 // PC 0x005BDEB0 GOG 0x005BDF20 Xbox 0x0023CF90
@@ -10179,7 +10179,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastMineDetected(int nCommand,
     {
         oidMine = pCreature->m_oidLastMineDetected;
     }
-    return g_pVirtualMachine->StackPushObject(oidMine) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidMine) ? 0 : -2000;
 }
 // PC 0x005BDF10 GOG 0x005BDF80 Xbox 0x0023CFF0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastUnlocked(int nCommand,
@@ -10207,7 +10207,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastUnlocked(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidUnlocker) != 0
+    return g_pVirtualMachine->StackPushObject(oidUnlocker)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BDF90 GOG 0x005BE000 Xbox 0x0023D070
@@ -10229,7 +10229,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastUsedBy(int nCommand,
     {
         oidLastUser = pObject->AsSWSDoor()->m_oidLastOpener;
     }
-    return g_pVirtualMachine->StackPushObject(oidLastUser) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidLastUser) ? 0 : -2000;
 }
 // PC 0x005BE000 GOG 0x005BE070 Xbox 0x0023D0E0
 int CSWVirtualMachineCommands::ExecuteCommandGetLastWeaponUsed(int nCommand,
@@ -10251,7 +10251,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastWeaponUsed(int nCommand,
     {
         oidWeapon = pCreature->m_oidLastWeaponAttackedWith;
     }
-    return g_pVirtualMachine->StackPushObject(oidWeapon) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidWeapon) ? 0 : -2000;
 }
 // PC 0x005BE060 GOG 0x005BE0D0 Xbox 0x0023D140
 int CSWVirtualMachineCommands::ExecuteCommandGetLeavingObject(int nCommand,
@@ -10308,7 +10308,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLeavingObject(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidLeaving) != 0 ?
+    return g_pVirtualMachine->StackPushObject(oidLeaving) ?
         0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BE150 GOG 0x005BE1C0 Xbox 0x0023D230
@@ -10320,7 +10320,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLoadFromSaveGame(int nCommand,
 
     pServerExoApp = g_pAppManager->GetServerExoApp();
     bResult = pServerExoApp->GetLoadFromSaveGame();
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005BE180 GOG 0x005BE1F0 Xbox 0x0023D260
 int CSWVirtualMachineCommands::ExecuteCommandGetLocalValue(int nCommand,
@@ -10371,7 +10371,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLocalValue(int nCommand,
                 }
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0
+        return g_pVirtualMachine->StackPushInteger(nResult)
                    ? 0 : ERROR_STACK_PUSH;
     }
 }
@@ -10426,7 +10426,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLocked(int nCommand, int nArgs)
             bLocked = pObject->AsSWSPlaceable()->m_bLocked;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bLocked) != 0
+    return g_pVirtualMachine->StackPushInteger(bLocked)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BE430 GOG 0x005BE4A0 Xbox 0x0023D4D0
@@ -10532,7 +10532,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMatchedStringsCount(
     {
         nResult = pObject->m_aExpressionStrings.num;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BE740 GOG 0x005BE7B0 Xbox 0x0023D770
 int CSWVirtualMachineCommands::ExecuteCommandGetMatchedStringsNum(int nCommand,
@@ -10550,7 +10550,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMatchedStringsNum(int nCommand,
     {
     nMatchedPos = pObject->m_nMatchedPos;
     }
-    return g_pVirtualMachine->StackPushInteger(nMatchedPos) != 0 ? 0 :
+    return g_pVirtualMachine->StackPushInteger(nMatchedPos) ? 0 :
                                                                         -2000;
 }
 // PC 0x005BE7A0 GOG 0x005BE810 Xbox 0x0023D7D0
@@ -10573,7 +10573,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMetaMagicFeat(int nCommand,
             nMetaType = pSWSObject->m_nLastSpellCastMetaType;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nMetaType) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nMetaType) ? 0 : -2000;
 }
 // PC 0x005BE800 GOG 0x005BE870 Xbox 0x0023D830
 int CSWVirtualMachineCommands::ExecuteCommandGetModule(int nCommand, int nArgs)
@@ -10595,7 +10595,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetModule(int nCommand, int nArgs)
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidModule) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidModule) ? 0 : -2000;
 }
 // PC 0x005BE840 GOG 0x005BE8B0 Xbox 0x0023D870
 int CSWVirtualMachineCommands::ExecuteCommandGetModuleItemStuff(int nCommand,
@@ -10624,7 +10624,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetModuleItemStuff(int nCommand,
             break;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005BE8D0 GOG 0x005BE940 Xbox 0x0023D900
 int CSWVirtualMachineCommands::ExecuteCommandGetModuleName(int nCommand, int nArgs)
@@ -10680,7 +10680,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMovementRate(int nCommand,
             nMovementRate = pStats->m_nMovementRate;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nMovementRate) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nMovementRate) ? 0 : -2000;
 }
 // PC 0x005BEA70 GOG 0x005BEAE0 Xbox 0x0023DA60
 int CSWVirtualMachineCommands::ExecuteCommandGetName(int nCommand, int nArgs)
@@ -10733,7 +10733,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNightTrack(int nCommand,
     {
         nTrack = pArea->m_pAmbientSound->m_nMusicNightTrack;
     }
-    return g_pVirtualMachine->StackPushInteger(nTrack) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nTrack) ? 0 : -2000;
 }
 // PC 0x005BEC10 GOG 0x005BEC80 Xbox 0x0023DBB0
 int CSWVirtualMachineCommands::ExecuteCommandGetNumStackedItems(int nCommand,
@@ -10758,7 +10758,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNumStackedItems(int nCommand,
     {
         nStackSize = -1;
     }
-    return g_pVirtualMachine->StackPushInteger(nStackSize) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nStackSize) ? 0 : -2000;
 }
 // PC 0x005BEC70 GOG 0x005BECE0 Xbox 0x0023DC10
 int CSWVirtualMachineCommands::ExecuteCommandGetObjectByTag(int nCommand,
@@ -10955,7 +10955,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectType(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005BF110 GOG 0x005BF180 Xbox 0x0023E030
 int CSWVirtualMachineCommands::ExecuteCommandGetObjectValid(int nCommand,
@@ -10977,7 +10977,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectValid(int nCommand,
     {
         bValid = TRUE;
     }
-    return g_pVirtualMachine->StackPushInteger(bValid) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bValid) ? 0 : -2000;
 }
 // PC 0x005BF170 GOG 0x005BF1E0 Xbox 0x0023E090
 int CSWVirtualMachineCommands::ExecuteCommandGetObjectVisibility(int nCommand,
@@ -11055,7 +11055,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetOwnerDemolitionsSkill(int nComma
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nSkill) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nSkill) ? 0 : -2000;
 }
 // PC 0x005BF320 GOG 0x005BF390 Xbox 0x0023E240
 int CSWVirtualMachineCommands::ExecuteCommandGetLastForfeitViolation(int nCommand, int nArgs)
@@ -11063,10 +11063,10 @@ int CSWVirtualMachineCommands::ExecuteCommandGetLastForfeitViolation(int nComman
     CSWPartyTable* pPartyTable = g_pAppManager->GetServerExoApp()->GetPartyTable();
     if (pPartyTable == NULL)
     {
-        return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(0) ? 0 : -2000;
     }
     int nViolation = pPartyTable->m_nForfeitViolation;
-    return g_pVirtualMachine->StackPushInteger(nViolation) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nViolation) ? 0 : -2000;
 }
 // PC 0x005BF360 GOG 0x005BF3D0 Xbox 0x0023E280
 int CSWVirtualMachineCommands::ExecuteCommandAdjustCreatureAttributes(int nCommand, int nArgs)
@@ -11212,7 +11212,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectPersonalSpace(int nCommand
     {
         fPersonalSpace = pGameObject->AsSWSCreature()->GetPathfindInformation()->m_fCreaturePersonalSpace;
     }
-    return g_pVirtualMachine->StackPushFloat(fPersonalSpace) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fPersonalSpace) ? 0 : -2000;
 }
 // PC 0x005BF6F0 GOG 0x005BF760 Xbox 0x0023E640
 int CSWVirtualMachineCommands::ExecuteCommandInfluence(int nCommand, int nArgs)
@@ -11345,7 +11345,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPartyMemberByIndex(int nCommand,
         oidResult = g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
             pCharacter->m_nId);
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005BF970 GOG 0x005BF9E0 Xbox 0x0023E8D0
 int CSWVirtualMachineCommands::ExecuteCommandGetPartyMemberCount(int nCommand,
@@ -11354,7 +11354,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPartyMemberCount(int nCommand,
     int nPartyMembers;
 
     nPartyMembers = g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters;
-    return g_pVirtualMachine->StackPushInteger(nPartyMembers) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nPartyMembers) ? 0 : -2000;
 }
 // PC 0x005BF9A0 GOG 0x005BFA10 Xbox 0x0023E900
 int CSWVirtualMachineCommands::ExecuteCommandGetPC(int nCommand, int nArgs)
@@ -11372,7 +11372,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPC(int nCommand, int nArgs)
     {
         oidPC = g_pAppManager->GetServerExoApp()->GetPartyTable()->GetNextPC();
     }
-    return g_pVirtualMachine->StackPushObject(oidPC) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPC) ? 0 : -2000;
 }
 // PC 0x005BFA20 GOG 0x005BFA90 Xbox 0x0023E980
 int CSWVirtualMachineCommands::ExecuteCommandGetPCLevellingUp(int nCommand,
@@ -11387,7 +11387,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPCLevellingUp(int nCommand,
     {
         oidPC = pModule->m_oidLevelingPlayer;
     }
-    return g_pVirtualMachine->StackPushObject(oidPC) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPC) ? 0 : -2000;
 }
 // PC 0x005BFA60 GOG 0x005BFAD0 Xbox 0x0023E9C0
 int CSWVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination(
@@ -11410,7 +11410,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPlaceableIllumination(
     {
         bIlluminated = pPlaceable->GetLightIsOn();
     }
-    return g_pVirtualMachine->StackPushInteger(bIlluminated) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bIlluminated) ? 0 : -2000;
 }
 // PC 0x005BFAC0 GOG 0x005BFB30 Xbox 0x0023EA20
 int CSWVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommand,
@@ -11434,7 +11434,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPlotFlag(int nCommand,
             bPlot = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bPlot) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bPlot) ? 0 : -2000;
 }
 // PC 0x005BFB40 GOG 0x005BFBB0 Xbox 0x0023EAA0
 int CSWVirtualMachineCommands::ExecuteCommandGetPosition(int nCommand, int nArgs)
@@ -11456,7 +11456,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPosition(int nCommand, int nArgs
     {
         vPosition = ((CSWSObject*)pObject)->m_vPosition;
     }
-    return g_pVirtualMachine->StackPushVector(vPosition) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushVector(vPosition) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BFC00 GOG 0x005BFC70 Xbox 0x0023EB60
 int CSWVirtualMachineCommands::ExecuteCommandGetRacialType(int nCommand,
@@ -11485,7 +11485,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRacialType(int nCommand,
             nRace = 0;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nRace) != 0
+    return g_pVirtualMachine->StackPushInteger(nRace)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005BFC90 GOG 0x005BFD00 Xbox 0x0023EBF0
@@ -11619,7 +11619,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetReflexSavingThrow(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nSavingThrow) != 0
+    return g_pVirtualMachine->StackPushInteger(nSavingThrow)
                ? 0
                : ERROR_STACK_PUSH;
 }
@@ -11652,7 +11652,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetReputation(int nCommand,
             nResult = (pObject->AsSWSObject())
                           ->GetReputation(oidSource, FALSE);
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
     }
 }
 // PC 0x005BFFF0 GOG 0x005C0060 Xbox 0x0023EF10
@@ -11684,14 +11684,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRestrictMode(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nRestrict) != 0
+    return g_pVirtualMachine->StackPushInteger(nRestrict)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C00A0 GOG 0x005C0110 Xbox 0x0023EFC0
 int CSWVirtualMachineCommands::ExecuteCommandGetRunScriptVar(int nCommand,
                                                              int nArgs)
 {
-    return g_pVirtualMachine->StackPushInteger(g_nRunScriptVar) != 0 ? 0
+    return g_pVirtualMachine->StackPushInteger(g_nRunScriptVar) ? 0
                                                                      : -2000;
 }
 // PC 0x005C00D0 GOG 0x005C0140 Xbox 0x0023EFF0
@@ -11829,7 +11829,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellCasterItem(int nCommand,
     {
         oidItem = pObject->AsSWSCreature()->m_oidLastSpellCastItem;
     }
-    return g_pVirtualMachine->StackPushObject(oidItem) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidItem) ? 0 : -2000;
 }
 // PC 0x005C0340 GOG 0x005C03B0 Xbox 0x0023F260
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellForcePointCost(int nCommand, int nArgs)
@@ -11847,7 +11847,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellForcePointCost(int nCommand
             nCost = pObject->m_nLastSpellForcePointCost;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nCost) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nCost) ? 0 : -2000;
 }
 // PC 0x005C03C0 GOG 0x005C0430 Xbox 0x0023F2E0
 int CSWVirtualMachineCommands::ExecuteCommandGrantAbility(int nCommand, int nArgs)
@@ -11893,7 +11893,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellFormMask(int nCommand, int 
     {
         nMask = pSpell->m_nFormMask;
     }
-    return g_pVirtualMachine->StackPushInteger(nMask) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nMask) ? 0 : -2000;
 }
 // PC 0x005C04D0 GOG 0x005C0540 Xbox 0x0023F3F0
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellBaseForcePointCost(int nCommand, int nArgs)
@@ -11910,7 +11910,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellBaseForcePointCost(int nCom
     {
         nCost = pSpell->m_nForcePoints;
     }
-    return g_pVirtualMachine->StackPushInteger(nCost) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nCost) ? 0 : -2000;
 }
 // PC 0x005C0540 GOG 0x005C05B0 Xbox 0x0023F460
 int CSWVirtualMachineCommands::ExecuteCommandGetSpellId(int nCommand,
@@ -11927,7 +11927,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellId(int nCommand,
     {
         nSpellId = pObject->AsSWSCreature()->m_nLastSpellId;
     }
-    return g_pVirtualMachine->StackPushInteger(nSpellId) != 0
+    return g_pVirtualMachine->StackPushInteger(nSpellId)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C05B0 GOG 0x005C0620 Xbox 0x0023F4D0
@@ -11970,7 +11970,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellSaveDC(int nCommand,
             nSaveDC = pCreature->CalculateSpellSaveDC(nSpellId);
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nSaveDC) != 0
+    return g_pVirtualMachine->StackPushInteger(nSaveDC)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C0690 GOG 0x005C0700 Xbox 0x0023F5B0
@@ -12028,7 +12028,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSpellTargetObject(
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidTarget) != 0
+    return g_pVirtualMachine->StackPushObject(oidTarget)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C0830 GOG 0x005C08A0 Xbox 0x0023F710
@@ -12050,7 +12050,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetStat(int nCommand, int nArgs)
     {
         nStat = pCreature->m_pStats->m_nGender;
     }
-    return g_pVirtualMachine->StackPushInteger(nStat) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nStat) ? 0 : -2000;
 }
 // PC 0x005C08A0 GOG 0x005C0910 Xbox 0x0023F780
 int CSWVirtualMachineCommands::ExecuteCommandGetStrByStrRef(int nCommand,
@@ -12275,7 +12275,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTimeHour(int nCommand,
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pWorldTimer = pServerExoApp->GetWorldTimer();
     nResult = pWorldTimer->GetWorldTimeHour();
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C1300 GOG 0x005C1370 Xbox 0x0023FE50
 int CSWVirtualMachineCommands::ExecuteCommandGetTimeMillisecond(int nCommand,
@@ -12288,7 +12288,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTimeMillisecond(int nCommand,
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pWorldTimer = pServerExoApp->GetWorldTimer();
     nResult = pWorldTimer->GetWorldTimeMillisecond();
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C1340 GOG 0x005C13B0 Xbox 0x0023FE90
 int CSWVirtualMachineCommands::ExecuteCommandGetTimeMinute(int nCommand,
@@ -12301,7 +12301,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTimeMinute(int nCommand,
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pWorldTimer = pServerExoApp->GetWorldTimer();
     nResult = pWorldTimer->GetWorldTimeMinute();
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C1380 GOG 0x005C13F0 Xbox 0x0023FED0
 int CSWVirtualMachineCommands::ExecuteCommandGetTimeSecond(int nCommand,
@@ -12314,7 +12314,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTimeSecond(int nCommand,
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pWorldTimer = pServerExoApp->GetWorldTimer();
     nResult = pWorldTimer->GetWorldTimeSecond();
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C13C0 GOG 0x005C1430 Xbox 0x0023FF10
 int CSWVirtualMachineCommands::ExecuteCommandGetTotalDamageDealt(int nCommand,
@@ -12343,7 +12343,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTotalDamageDealt(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C1450 GOG 0x005C14C0 Xbox 0x0023FFA0
 int CSWVirtualMachineCommands::ExecuteCommandGetUserActionsPending(int nCommand,
@@ -12364,7 +12364,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetUserActionsPending(int nCommand,
         pCreature = pGameObject->AsSWSCreature();
         bResult = pCreature->GetUserActionsPending();
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C14C0 GOG 0x005C1530 Xbox 0x00240010
 int CSWVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber(
@@ -12396,7 +12396,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nEventNumber) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nEventNumber) ? 0 : -2000;
 }
 // PC 0x005C1550 GOG 0x005C15C0 Xbox 0x002400A0
 int CSWVirtualMachineCommands::ExecuteCommandGetWaypointByTag(int nCommand,
@@ -12471,7 +12471,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetWaypointByTrigger(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidWaypoint) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushObject(oidWaypoint) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C1760 GOG 0x005C17D0 Xbox 0x00240250
 int CSWVirtualMachineCommands::ExecuteCommandGetWeaponRanged(int nCommand,
@@ -12496,7 +12496,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetWeaponRanged(int nCommand,
         bRanged = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)
                       ->m_nRangedWeapon > 0;
     }
-    return g_pVirtualMachine->StackPushInteger(bRanged) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bRanged) ? 0 : -2000;
 }
 // PC 0x005C17E0 GOG 0x005C1850 Xbox 0x002402D0
 int CSWVirtualMachineCommands::ExecuteCommandGetWillSavingThrow(int nCommand,
@@ -12545,7 +12545,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetWillSavingThrow(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nSavingThrow) != 0
+    return g_pVirtualMachine->StackPushInteger(nSavingThrow)
                ? 0
                : ERROR_STACK_PUSH;
 }
@@ -12575,7 +12575,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetXP(int nCommand, int nArgs)
             nXP = pCreature->m_pStats->m_nExperience;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nXP) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nXP) ? 0 : -2000;
 }
 // PC 0x005C1930 GOG 0x005C19A0 Xbox 0x00240420
 int CSWVirtualMachineCommands::ExecuteCommandGiveGoldToCreature(int nCommand,
@@ -12758,7 +12758,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIntToFloat(int nCommand, int nArgs)
     }
 
     fValue = (float)nValue;
-    return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
 }
 // PC 0x005C1D90 GOG 0x005C1E00 Xbox 0x00240810
 int CSWVirtualMachineCommands::ExecuteCommandIntToHexString(int nCommand, int nArgs)
@@ -12835,7 +12835,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsAIState(int nCommand,
             bValue = ((CSWSObject*)pObject)->GetDead();
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bValue) != 0
+    return g_pVirtualMachine->StackPushInteger(bValue)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C2000 GOG 0x005C2070 Xbox 0x002409D0
@@ -12868,7 +12868,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsAvailableNPC(int nCommand,
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C20A0 GOG 0x005C2110 Xbox 0x00240A70
 int CSWVirtualMachineCommands::ExecuteCommandIsEffectValid(int nCommand, int nArgs)
@@ -12940,7 +12940,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsInConversation(
         bInConversation = FALSE;
     }
 
-    return g_pVirtualMachine->StackPushInteger(bInConversation) != 0
+    return g_pVirtualMachine->StackPushInteger(bInConversation)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C2210 GOG 0x005C2280 Xbox 0x00240BE0
@@ -12954,7 +12954,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsConversationActive(
     pClientExoApp = g_pAppManager->GetClientExoApp();
     pGuiInGame = pClientExoApp->GetInGameGui();
     nResult = pGuiInGame->m_nGlobalDialogState;
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C2240 GOG 0x005C22B0 Xbox 0x00240C10
 int CSWVirtualMachineCommands::ExecuteCommandGetCreatureMovmentType(
@@ -12976,7 +12976,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCreatureMovmentType(
     {
         nRate = pCreature->m_pStats->m_nMovementRate;
     }
-    return g_pVirtualMachine->StackPushInteger(nRate) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nRate) ? 0 : -2000;
 }
 // PC 0x005C22B0 GOG 0x005C2320 Xbox 0x00240C80
 int CSWVirtualMachineCommands::ExecuteCommandGetLastConversation(int nCommand,
@@ -13014,7 +13014,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsListening(int nCommand,
     {
         bListening = pObject->m_bListening;
     }
-    return g_pVirtualMachine->StackPushInteger(bListening) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bListening) ? 0 : -2000;
 }
 // PC 0x005C23A0 GOG 0x005C2410 Xbox 0x00240D40
 int CSWVirtualMachineCommands::ExecuteCommandIsNPCPartyMember(int nCommand,
@@ -13034,7 +13034,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsNPCPartyMember(int nCommand,
     {
         bIsMember = TRUE;
     }
-    return g_pVirtualMachine->StackPushInteger(bIsMember) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bIsMember) ? 0 : -2000;
 }
 // PC 0x005C2420 GOG 0x005C2490 Xbox 0x00240DC0
 int CSWVirtualMachineCommands::ExecuteCommandIsObjectPartyMember(int nCommand,
@@ -13056,7 +13056,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsObjectPartyMember(int nCommand,
     {
         bResult = pCreature->m_bInParty;
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C2480 GOG 0x005C24F0 Xbox 0x00240E20
 int CSWVirtualMachineCommands::ExecuteCommandIsPC(int nCommand, int nArgs)
@@ -13074,7 +13074,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsPC(int nCommand, int nArgs)
     {
         bResult = pCreature->GetStats()->GetIsPC();
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C24F0 GOG 0x005C2560 Xbox 0x00240E90
 int CSWVirtualMachineCommands::ExecuteCommandIsStealthed(int nCommand, int nArgs)
@@ -13091,7 +13091,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsStealthed(int nCommand, int nArgs
     {
         bStealthed = pCreature->GetActivity(1);
     }
-    return g_pVirtualMachine->StackPushInteger(bStealthed) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bStealthed) ? 0 : -2000;
 }
 // PC 0x005C2560 GOG 0x005C25D0 Xbox 0x00240F00
 int CSWVirtualMachineCommands::ExecuteCommandIsMeditating(int nCommand, int nArgs)
@@ -13111,7 +13111,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsMeditating(int nCommand, int nArg
             bMeditating = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bMeditating) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bMeditating) ? 0 : -2000;
 }
 // PC 0x005C25D0 GOG 0x005C2640 Xbox 0x00240F70
 int CSWVirtualMachineCommands::ExecuteCommandIsInTotalDefense(int nCommand, int nArgs)
@@ -13131,7 +13131,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsInTotalDefense(int nCommand, int 
             bTotalDefense = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bTotalDefense) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bTotalDefense) ? 0 : -2000;
 }
 // PC 0x005C2640 GOG 0x005C26B0 Xbox 0x00240FE0
 int CSWVirtualMachineCommands::ExecuteCommandIsFormActive(int nCommand, int nArgs)
@@ -13156,7 +13156,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsFormActive(int nCommand, int nArg
         {
             bActive = TRUE;
         }
-        return g_pVirtualMachine->StackPushInteger(bActive) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bActive) ? 0 : -2000;
     }
 }
 // PC 0x005C26E0 GOG 0x005C2750 Xbox 0x00241080
@@ -14406,7 +14406,7 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayRumblePattern(int nCommand,
     }
     pClientExoApp = g_pAppManager->GetClientExoApp();
     bResult = pClientExoApp->PlayRumblePattern(nPattern);
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C4930 GOG 0x005C49A0 Xbox 0x00243010
 int CSWVirtualMachineCommands::ExecuteCommandPlaySound(int nCommand, int nArgs)
@@ -14777,7 +14777,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRandom(int nCommand, int nArgs)
         }
     }
 
-    return g_pVirtualMachine->StackPushInteger(nRandom) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nRandom) ? 0 : -2000;
 }
 // PC 0x005C52A0 GOG 0x005C5310 Xbox 0x002437E0
 int CSWVirtualMachineCommands::ExecuteCommandRandomName(int nCommand, int nArgs)
@@ -14810,7 +14810,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRemoveAvailableNPC(int nCommand,
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
     bRemoved = pServerExoApp->GetPartyTable()->RemoveNPC(nNPC);
-    return g_pVirtualMachine->StackPushInteger(bRemoved) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bRemoved) ? 0 : -2000;
 }
 // PC 0x005C5410 GOG 0x005C5480 Xbox 0x002438F0
 int CSWVirtualMachineCommands::ExecuteCommandRemoveFromParty(int nCommand,
@@ -14879,7 +14879,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRemovePartyMember(int nCommand,
     pPartyTable = pServerExoApp->GetPartyTable();
     oidNPC = pPartyTable->GetNPCObject(nNPC, FALSE, TRUE);
     bResult = pPartyTable->RemoveMember(nNPC);
-    if (bResult != 0)
+    if (bResult)
     {
         pClientExoApp = g_pAppManager->GetClientExoApp();
         pClientCreature = pClientExoApp->GetCreatureByGameObjectID(
@@ -14894,7 +14894,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRemovePartyMember(int nCommand,
             pServerCreature->SetInParty(FALSE, TRUE);
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C55F0 GOG 0x005C5660 Xbox 0x00243A90
 int CSWVirtualMachineCommands::ExecuteCommandResistSpell(int nCommand,
@@ -14916,7 +14916,7 @@ int CSWVirtualMachineCommands::ExecuteCommandResistSpell(int nCommand,
     CSWSPlayer* pPlayer;
 
     BOOL bStackPopObject = g_pVirtualMachine->StackPopObject(&oidCaster);
-    if (bStackPopObject == 0)
+    if (!bStackPopObject)
     {
         return ERROR_STACK_POP;
     }
@@ -15120,7 +15120,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRollDice(int nCommand, int nArgs)
     }
 
     int nResult = g_pRules->RollDice(nNumDice, nDie);
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C5AD0 GOG 0x005C5B40 Xbox 0x00243F20
 int CSWVirtualMachineCommands::ExecuteCommandSaveNPCState(int nCommand,
@@ -16169,7 +16169,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetXP(int nCommand, int nArgs)
 int CSWVirtualMachineCommands::ExecuteCommandShipBuild(int nCommand, int nArgs)
 {
     bShipBuild = TRUE;
-    return g_pVirtualMachine->StackPushInteger(1) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(1) ? 0 : -2000;
 }
 // PC 0x005C7240 GOG 0x005C72B0 Xbox 0x002454B0
 int CSWVirtualMachineCommands::ExecuteCommandShowLevelUpGUI(int nCommand,
@@ -16178,7 +16178,7 @@ int CSWVirtualMachineCommands::ExecuteCommandShowLevelUpGUI(int nCommand,
     BOOL bResult;
 
     bResult = g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowLevelUpGUI(TRUE);
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C7280 GOG 0x005C72F0 Xbox 0x002454F0
 int CSWVirtualMachineCommands::ExecuteCommandShowPartySelection(int nCommand,
@@ -16316,7 +16316,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSoundObjectGetFixedVariance(
     {
         fFixedVariance = pSoundObject->m_fFixedVariance;
     }
-    return g_pVirtualMachine->StackPushFloat(fFixedVariance) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fFixedVariance) ? 0 : -2000;
 }
 // PC 0x005C7630 GOG 0x005C76A0 Xbox 0x00245820
 int CSWVirtualMachineCommands::ExecuteCommandSoundObjectGetPitchVariation(
@@ -16337,7 +16337,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSoundObjectGetPitchVariation(
     {
         fPitchVariation = pSoundObject->m_fPitchVariation;
     }
-    return g_pVirtualMachine->StackPushFloat(fPitchVariation) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fPitchVariation) ? 0 : -2000;
 }
 // PC 0x005C76A0 GOG 0x005C7710 Xbox 0x00245890
 int CSWVirtualMachineCommands::ExecuteCommandSoundObjectGetVolume(int nCommand,
@@ -16362,7 +16362,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSoundObjectGetVolume(int nCommand,
     {
         nResult = oidSound;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C7700 GOG 0x005C7770 Xbox 0x002458F0
 int CSWVirtualMachineCommands::ExecuteCommandSoundObjectPlay(int nCommand,
@@ -16776,7 +16776,7 @@ int CSWVirtualMachineCommands::ExecuteCommandStopRumblePattern(int nCommand,
     }
     pClientExoApp = g_pAppManager->GetClientExoApp();
     nResult = pClientExoApp->StopRumblePattern(nPattern);
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C8230 GOG 0x005C82A0 Xbox 0x002462B0
 int CSWVirtualMachineCommands::ExecuteCommandStringConversions(int nCommand,
@@ -16856,7 +16856,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSwitchPlayerCreature(int nCommand,
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
     bSwitched = pServerExoApp->GetPartyTable()->SwitchPlayerCharacter(nNPC);
-    return g_pVirtualMachine->StackPushInteger(bSwitched) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bSwitched) ? 0 : -2000;
 }
 // PC 0x005C8490 GOG 0x005C8500 Xbox 0x00246490
 int CSWVirtualMachineCommands::ExecuteCommandSetForfeitConditions(int nCommand, int nArgs)
@@ -17088,7 +17088,7 @@ int CSWVirtualMachineCommands::ExecuteCommandTimeConversions(int nCommand,
         break;
     }
 
-    return g_pVirtualMachine->StackPushFloat(fSeconds) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushFloat(fSeconds) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C8A80 GOG 0x005C8AF0 Xbox 0x002469F0
 int CSWVirtualMachineCommands::ExecuteCommandTestString(int nCommand, int nArgs)
@@ -17165,7 +17165,7 @@ int CSWVirtualMachineCommands::ExecuteCommandVector(int nCommand, int nArgs)
     {
         return ERROR_STACK_POP;
     }
-    return g_pVirtualMachine->StackPushVector(vVector) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushVector(vVector) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C8D60 GOG 0x005C8DD0 Xbox 0x00246C60
 int CSWVirtualMachineCommands::ExecuteCommandVectorConversions(int nCommand,
@@ -17223,7 +17223,7 @@ int CSWVirtualMachineCommands::ExecuteCommandVectorMagnitude(int nCommand,
         return -2001;
     }
     fMagnitude = magnitude(vVector);
-    return g_pVirtualMachine->StackPushFloat(fMagnitude) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fMagnitude) ? 0 : -2000;
 }
 // PC 0x005C8F30 GOG 0x005C8FA0 Xbox 0x00246E20
 int CSWVirtualMachineCommands::ExecuteCommandVectorNormalize(int nCommand,
@@ -17240,7 +17240,7 @@ int CSWVirtualMachineCommands::ExecuteCommandVectorNormalize(int nCommand,
     {
         vResult = normalize(vVector);
     }
-    return g_pVirtualMachine->StackPushVector(vResult) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushVector(vResult) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C9010 GOG 0x005C9080 Xbox 0x00246EF0
 int CSWVirtualMachineCommands::ExecuteCommandVersusEffect(int nCommand, int nArgs)
@@ -17561,7 +17561,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPartyAIStyle(int nCommand,
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pSWPartyTable = pServerExoApp->GetPartyTable();
     nResult = pSWPartyTable->m_nAIState;
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005C9570 GOG 0x005C95E0 Xbox 0x00247450
 int CSWVirtualMachineCommands::ExecuteCommandGetNPCAIStyle(int nCommand,
@@ -17583,7 +17583,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNPCAIStyle(int nCommand,
     {
         nAIStyle = pGameObject->AsSWSCreature()->m_pStats->m_nAIState;
     }
-    return g_pVirtualMachine->StackPushInteger(nAIStyle) != 0
+    return g_pVirtualMachine->StackPushInteger(nAIStyle)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C9610 GOG 0x005C9680 Xbox 0x002474F0
@@ -17627,7 +17627,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetPartyLeader(int nCommand,
                 if (pServerCreature->m_bInParty == TRUE &&
                     pServerCreature->m_bPlayerCharacter == TRUE &&
                     (pServerCreature->GetDead() == TRUE ||
-                     pServerCreature->GetDeadTemp() == 1))
+                     pServerCreature->GetDeadTemp() == TRUE))
                 {
                     CGameEffect* pEffect = new CGameEffect;
                     pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
@@ -17657,7 +17657,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetPartyLeader(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C97F0 GOG 0x005C9860 Xbox 0x002476C0
 int CSWVirtualMachineCommands::ExecuteCommandSetPartyAIStyle(int nCommand,
@@ -17739,11 +17739,11 @@ int CSWVirtualMachineCommands::ExecuteCommandGetStandardFaction(int nCommand,
     pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
     if (pServerExoAppInternal == NULL)
     {
-        return g_pVirtualMachine->StackPushInteger(nFaction) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushInteger(nFaction) ? 0 : ERROR_STACK_PUSH;
     }
     if (pServerExoAppInternal->m_pFactionManager == NULL)
     {
-        return g_pVirtualMachine->StackPushInteger(nFaction) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushInteger(nFaction) ? 0 : ERROR_STACK_PUSH;
     }
     pServerExoApp->GetFactionOfObject(oidObject, &nFaction);
     if (nFaction < STANDARD_FACTION_HOSTILE_1 &&
@@ -17751,7 +17751,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetStandardFaction(int nCommand,
     {
         nFaction = INVALID_STANDARD_FACTION;
     }
-    return g_pVirtualMachine->StackPushInteger(nFaction) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nFaction) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C99C0 GOG 0x005C9A30 Xbox 0x00247880
 int CSWVirtualMachineCommands::ExecuteCommandGivePlotXP(int nCommand, int nArgs)
@@ -17790,7 +17790,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMinOneHP(int nCommand,
     {
         bResult = pGameObject->AsSWSObject()->m_bMin1HP;
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C9B30 GOG 0x005C9BA0 Xbox 0x00247990
 int CSWVirtualMachineCommands::ExecuteCommandSetMinOneHP(int nCommand,
@@ -17923,7 +17923,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAttacker(int nCommand, int nArgs
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidAttacker) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushObject(oidAttacker) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005C9DE0 GOG 0x005C9E50 Xbox 0x00247C60
 int CSWVirtualMachineCommands::ExecuteCommandSetFormation(int nCommand,
@@ -17985,7 +17985,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDebilitated(int nCommand,
     {
         bResult = pCreature->IsDebilitated(FALSE);
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005C9EF0 GOG 0x005C9F60 Xbox 0x00247D70
 int CSWVirtualMachineCommands::ExecuteCommandChangeByFaction(int nCommand,
@@ -18074,7 +18074,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSubScreenID(int nCommand,
     {
         nResult = pGuiInGame->m_nLastGuiPanel + 1;
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005CA0C0 GOG 0x005CA130 Xbox 0x00247F40
 int CSWVirtualMachineCommands::ExecuteCommandCancelCombat(int nCommand,
@@ -18141,7 +18141,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemStackSize(int nCommand,
     {
         nStackSize = pItem->m_nStackSize;
     }
-    return g_pVirtualMachine->StackPushInteger(nStackSize) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nStackSize) ? 0 : -2000;
 }
 // PC 0x005CA1E0 GOG 0x005CA250 Xbox 0x00248060
 int CSWVirtualMachineCommands::ExecuteCommandShowGalaxyMapGui(int nCommand,
@@ -18194,7 +18194,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapPlanetAvailable(
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
     bResult = pServerExoApp->GetPartyTable()->GetPlanetAvailable(nPlanet);
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005CA2E0 GOG 0x005CA350 Xbox 0x00248160
 int CSWVirtualMachineCommands::ExecuteCommandSetGalaxyMapPlanetSelectable(
@@ -18232,7 +18232,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapPlanetSelectable(
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
     bResult = pServerExoApp->GetPartyTable()->GetPlanetSelectable(nPlanet);
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 
 // PC 0x005CA3A0 GOG 0x005CA410 Xbox 0x00248220
@@ -18246,7 +18246,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapSelectedPlanet(
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pSWPartyTable = pServerExoApp->GetPartyTable();
     nResult = pSWPartyTable->m_nSelectedPlanet;
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005CA3D0 GOG 0x005CA440 Xbox 0x00248250
 int CSWVirtualMachineCommands::ExecuteCommandSetItemNonEquippable(int nCommand,
@@ -18282,7 +18282,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetButtonMashCheck(int nCommand,
 
     pServerExoApp = g_pAppManager->GetServerExoApp();
     bResult = pServerExoApp->GetButtonMashCheck();
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005CA470 GOG 0x005CA4E0 Xbox 0x002482F0
 int CSWVirtualMachineCommands::ExecuteCommandSetButtonMashCheck(int nCommand,
@@ -18335,7 +18335,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSoloMode(int nCommand,
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pSWPartyTable = pServerExoApp->GetPartyTable();
     bResult = pSWPartyTable->m_bSoloMode;
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005CA550 GOG 0x005CA5C0 Xbox 0x002483D0
 int CSWVirtualMachineCommands::ExecuteCommandGetMaxStealthXP(int nCommand,
@@ -18359,7 +18359,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetMaxStealthXP(int nCommand,
             nResult = pArea->m_nStealthXPMax;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005CA5A0 GOG 0x005CA610 Xbox 0x00248420
 int CSWVirtualMachineCommands::ExecuteCommandSetMaxStealthXP(int nCommand,
@@ -18410,7 +18410,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCurrentStealthXP(int nCommand,
             nResult = pArea->m_nStealthXPCurrent;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005CA650 GOG 0x005CA6C0 Xbox 0x002484D0
 int CSWVirtualMachineCommands::ExecuteCommandSetCurrentStealthXP(int nCommand,
@@ -18486,7 +18486,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetStealthXPEnabled(int nCommand,
             bResult = pArea->m_bStealthXPEnabled;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005CA760 GOG 0x005CA7D0 Xbox 0x002485E0
 int CSWVirtualMachineCommands::ExecuteCommandSetStealthXPEnabled(int nCommand,
@@ -18537,7 +18537,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetSubRace(int nCommand, int nArgs)
     {
         nSubRace = oidCreature;
     }
-    return g_pVirtualMachine->StackPushInteger(nSubRace) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nSubRace) ? 0 : -2000;
 }
 // PC 0x005CA830 GOG 0x005CA8A0 Xbox 0x002486B0
 int CSWVirtualMachineCommands::ExecuteCommandGetBlockingCreature(int nCommand,
@@ -18559,7 +18559,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBlockingCreature(int nCommand,
     {
         oidResult = pCreature->GetPathfindInformation()->m_oidBlockingCreature;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005CA8A0 GOG 0x005CA910 Xbox 0x00248720
 int CSWVirtualMachineCommands::ExecuteCommandGetFoundEnemyCreature(int nCommand,
@@ -18581,7 +18581,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFoundEnemyCreature(int nCommand,
     {
         oidResult = pCreature->GetPathfindInformation()->m_oidFoundEnemyCreature;
     }
-    return g_pVirtualMachine->StackPushObject(oidResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidResult) ? 0 : -2000;
 }
 // PC 0x005CA910 GOG 0x005CA980 Xbox 0x00248790
 int CSWVirtualMachineCommands::ExecuteCommandGetStealthXPDecrement(int nCommand,
@@ -18605,7 +18605,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetStealthXPDecrement(int nCommand,
             nResult = pArea->m_nStealthXPLoss;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005CA960 GOG 0x005CA9D0 Xbox 0x002487E0
 int CSWVirtualMachineCommands::ExecuteCommandSetStealthXPDecrement(int nCommand,
@@ -18977,7 +18977,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsCreditSequenceInProgress(  // PC 
     BOOL bInProgress;
 
     bInProgress = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress;
-    return g_pVirtualMachine->StackPushInteger(bInProgress) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bInProgress) ? 0 : -2000;
 }
 // PC 0x005CB190 GOG 0x005CB200
 int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(
@@ -19019,7 +19019,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsCreditSequenceInProgress(  // Xbo
     BOOL bInProgress;
 
     bInProgress = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress;
-    return g_pVirtualMachine->StackPushInteger(bInProgress) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bInProgress) ? 0 : -2000;
 }
 
 int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(  // Xbox 0x00248FC0
@@ -19096,7 +19096,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetDifficultyMultiplier(  // PC 0x0
         C2DA* pDifficultyOptions = pArrays->m_pDifficultyOptions;
         pDifficultyOptions->GetFLOATEntry(nDifficulty, sColumn, &fMultiplier);
     }
-    return g_pVirtualMachine->StackPushFloat(fMultiplier) != 0
+    return g_pVirtualMachine->StackPushFloat(fMultiplier)
                ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005CB350 GOG 0x005CB3C0 Xbox 0x00249120
@@ -19345,7 +19345,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsPoisoned(int nCommand,
             nResult = pObject->AsSWSCreature()->m_nPoisonState;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : -2000;
 }
 // PC 0x005CBAA0 GOG 0x005CBB10 Xbox 0x00249770
 int CSWVirtualMachineCommands::ExecuteCommandSetSoloMode(int nCommand,
@@ -19456,9 +19456,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCheatCode(int nCommand,
         return -2000;
     }
 #ifdef _XBOX
-    return g_pVirtualMachine->StackPushInteger(g_pExoInput->GetCheatCombo(nCode)) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(g_pExoInput->GetCheatCombo(nCode)) ? 0 : -2000;
 #else
-    return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(0) ? 0 : -2000;
 #endif
 }
 // PC 0x005CBC90 GOG 0x005CBD00 Xbox 0x00249960
@@ -19582,7 +19582,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetScriptParameter(int nCommand, in
     {
         nValue = g_pVirtualMachine->m_nScriptParameters[nIndex - 1];
     }
-    return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
 }
 // PC 0x005CBFE0 GOG 0x005CC050 Xbox 0x00249C60
 int CSWVirtualMachineCommands::ExecuteCommandGetScriptStringParameter(int nCommand, int nArgs)
@@ -19694,7 +19694,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRacialSubType(int nCommand, int 
             nSubType = -1;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nSubType) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nSubType) ? 0 : -2000;
 }
 // PC 0x005CC2B0 GOG 0x005CC320 Xbox 0x00249EF0
 int CSWVirtualMachineCommands::ExecuteCommandSetBonusForcePoints(int nCommand, int nArgs)
@@ -19784,7 +19784,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetBonusForcePoints(int nCommand, i
     {
         nBonus = pCreature->m_nBonusForcePoints;
     }
-    return g_pVirtualMachine->StackPushInteger(nBonus) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nBonus) ? 0 : -2000;
 }
 // PC 0x005CC490 GOG 0x005CC500 Xbox 0x0024A0D0
 int CSWVirtualMachineCommands::ExecuteCommandIsMoviePlaying(int nCommand,
@@ -19795,7 +19795,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsMoviePlaying(int nCommand,
 
     pClientExoApp = g_pAppManager->GetClientExoApp();
     bResult = pClientExoApp->IsMoviePlaying();
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005CC4C0 GOG 0x005CC530 Xbox 0x0024A100
 int CSWVirtualMachineCommands::ExecuteCommandQueueMovie(int nCommand, int nArgs)
@@ -19902,7 +19902,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetHealTarget(int nCommand, int nAr
     {
         oidTarget = pCreature->m_oidHealTarget;
     }
-    return g_pVirtualMachine->StackPushObject(oidTarget) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidTarget) ? 0 : -2000;
 }
 // PC 0x005CC6D0 GOG 0x005CC740 Xbox 0x0024A2F0
 int CSWVirtualMachineCommands::ExecuteCommandGetRandomDestination(int nCommand, int nArgs)
@@ -19926,7 +19926,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRandomDestination(int nCommand, 
         CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
         if (pCreature == NULL || (pArea = pCreature->GetArea()) == NULL)
         {
-            return g_pVirtualMachine->StackPushVector(vStart) != 0 ? 0 : -2000;
+            return g_pVirtualMachine->StackPushVector(vStart) ? 0 : -2000;
         }
         vStart = pCreature->m_vPosition;
         Vector vDestination(vStart.m_fX, vStart.m_fY, 0.0f);
@@ -19971,7 +19971,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetRandomDestination(int nCommand, 
                 break;
             }
         }
-        return g_pVirtualMachine->StackPushVector(vDestination) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushVector(vDestination) ? 0 : -2000;
     }
 }
 // PC 0x005CCB10 GOG 0x005CCB80 Xbox 0x0024A7A0
@@ -20007,7 +20007,7 @@ int CSWVirtualMachineCommands::ExecuteCommandHasLineOfSight(int nCommand, int nA
         }
         if (m_nCommandContext == 0)
         {
-            return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -2000;
+            return g_pVirtualMachine->StackPushInteger(0) ? 0 : -2000;
         }
         if (!g_pVirtualMachine->StackPopObject(&oidSource))
         {
@@ -20021,7 +20021,7 @@ int CSWVirtualMachineCommands::ExecuteCommandHasLineOfSight(int nCommand, int nA
         if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(m_oidObject, &pGameObject) !=
             CGameObjectArray::SUCCESS)
         {
-            return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -2000;
+            return g_pVirtualMachine->StackPushInteger(0) ? 0 : -2000;
         }
         CSWSArea* pArea = NULL;
         if (pGameObject->AsSWSArea() != NULL)
@@ -20050,7 +20050,7 @@ int CSWVirtualMachineCommands::ExecuteCommandHasLineOfSight(int nCommand, int nA
         OBJECT_ID oidHit = OBJECT_INVALID;
         Vector vHit(0.0f, 0.0f, 0.0f);
         return g_pVirtualMachine->StackPushInteger(
-                   pArea->ClearLineOfSight(vSource, vTarget, &vHit, &oidHit, oidSource, oidTarget, FALSE, FALSE)) != 0
+                   pArea->ClearLineOfSight(vSource, vTarget, &vHit, &oidHit, oidSource, oidTarget, FALSE, FALSE))
                    ? 0
                    : -2000;
     }
@@ -20106,7 +20106,7 @@ int CSWVirtualMachineCommands::ExecuteCommandIsRunning(int nCommand, int nArgs)
             bRunning = pClientCreature->m_bDriveRunning;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bRunning) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bRunning) ? 0 : -2000;
 }
 // PC 0x005CCEB0 GOG 0x005CCF20 Xbox 0x0024AB00
 int CSWVirtualMachineCommands::ExecuteCommandAddAvailablePUPByTemplate(int nCommand, int nArgs)
@@ -20147,7 +20147,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAddAvailablePUPByObject(int nComman
             return -2001;
         }
         return g_pVirtualMachine->StackPushInteger(pServerExoApp->GetPartyTable()->AddPUP(
-                   nPUP, pServerExoApp->GetCreatureByGameObjectID(oidPuppet))) != 0
+                   nPUP, pServerExoApp->GetCreatureByGameObjectID(oidPuppet)))
                    ? 0
                    : -2000;
     }
@@ -20169,7 +20169,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAssignPUP(int nCommand, int nArgs)
             return -2001;
         }
         return g_pVirtualMachine->StackPushInteger(
-                   g_pAppManager->GetServerExoApp()->GetPartyTable()->AssignPUP(nPUP, nNPC)) != 0
+                   g_pAppManager->GetServerExoApp()->GetPartyTable()->AssignPUP(nPUP, nNPC))
                    ? 0
                    : -2000;
     }
@@ -20229,7 +20229,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAddPartyPuppet(int nCommand, int nA
                 pCreature->SetIsPuppet(TRUE);
             }
         }
-        return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
     }
 }
 // PC 0x005CD220 GOG 0x005CD290 Xbox 0x0024AE20
@@ -20248,7 +20248,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPUPOwner(int nCommand, int nArgs
     {
         oidOwner = pOwner->GetId();
     }
-    return g_pVirtualMachine->StackPushObject(oidOwner) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidOwner) ? 0 : -2000;
 }
 // PC 0x005CD2A0 GOG 0x005CD310 Xbox 0x0024AEA0
 int CSWVirtualMachineCommands::ExecuteCommandGetIsPuppet(int nCommand, int nArgs)
@@ -20265,7 +20265,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsPuppet(int nCommand, int nArgs
     {
         bPuppet = pCreature->m_bIsPuppet;
     }
-    return g_pVirtualMachine->StackPushInteger(bPuppet) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bPuppet) ? 0 : -2000;
 }
 // PC 0x005CD300 GOG 0x005CD370 Xbox 0x0024AF00
 int CSWVirtualMachineCommands::ExecuteCommandActionFollowOwner(int nCommand, int nArgs)
@@ -20303,7 +20303,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsPartyLeader(int nCommand, int 
             bLeader = TRUE;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bLeader) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bLeader) ? 0 : -2000;
 }
 // PC 0x005CD430 GOG 0x005CD4A0 Xbox 0x0024B030
 int CSWVirtualMachineCommands::ExecuteCommandGetPCSpeaker(int nCommand,
@@ -20315,7 +20315,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetPCSpeaker(int nCommand,
     {
         oidPCSpeaker = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(pCharacter->GetId());
     }
-    return g_pVirtualMachine->StackPushObject(oidPCSpeaker) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPCSpeaker) ? 0 : -2000;
 }
 // PC 0x005CD490 GOG 0x005CD500 Xbox 0x0024B090
 int CSWVirtualMachineCommands::ExecuteCommandRemoveNPCFromPartyToBase(int nCommand, int nArgs)
@@ -20344,15 +20344,15 @@ int CSWVirtualMachineCommands::ExecuteCommandRemoveNPCFromPartyToBase(int nComma
             pCreature->SetInParty(FALSE, TRUE);
         }
     }
-    return g_pVirtualMachine->StackPushInteger(pPartyTable->KillNPCObject(nNPC, TRUE)) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(pPartyTable->KillNPCObject(nNPC, TRUE)) ? 0 : -2000;
 }
 // PC 0x005CD560 GOG 0x005CD5D0 Xbox 0x0024B160
 int CSWVirtualMachineCommands::ExecuteCommandGetIsXBox(int nCommand, int nArgs)
 {
 #ifdef _XBOX
-    return g_pVirtualMachine->StackPushInteger(1) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(1) ? 0 : -2000;
 #else
-    return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(0) ? 0 : -2000;
 #endif
 }
 // PC 0x005CD580 GOG 0x005CD5F0 Xbox 0x0024B180
@@ -20596,7 +20596,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsPlayerMadeCharacter(int nComma
     {
         bPlayerMade = pGameObject->AsSWSCreature()->m_bPlayerCreated;
     }
-    return g_pVirtualMachine->StackPushInteger(bPlayerMade) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bPlayerMade) ? 0 : -2000;
 }
 // PC 0x005CDDA0 GOG 0x005CDE10 Xbox 0x0024B870
 int CSWVirtualMachineCommands::ExecuteCommandRebuildPartyTable(int nCommand, int nArgs)
@@ -21120,7 +21120,7 @@ int CSWVirtualMachineCommands::ExecuteCommandDoTouchAttack(int nCommand, int nAr
                     pPlayer->GetPlayerId(), CSWSMessage::CC_MESSAGE_TOUCH_ATTACK, pMessageData, NULL);
             delete pMessageData;
         }
-        return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : ERROR_STACK_PUSH;
+        return g_pVirtualMachine->StackPushInteger(nResult) ? 0 : ERROR_STACK_PUSH;
     }
 }
 // PC 0x005CEFB0 GOG 0x005CF020 Xbox 0x0024C960
@@ -21149,7 +21149,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCurrentAction(int nCommand,
                 unsigned short nGroupId = pAction->m_nGroupActionId;
                 while (pAction != NULL && pAction->m_nGroupActionId == nGroupId)
                 {
-                    if (pObject->GetAcceptableAction(pAction->m_nActionId) != 0)
+                    if (pObject->GetAcceptableAction(pAction->m_nActionId))
                     {
                         nAction = pObject->GetAQActionIDByID(
                             (unsigned short)pAction->m_nActionId, FALSE);
@@ -21163,7 +21163,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCurrentAction(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nAction) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushInteger(nAction) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005CF0B0 GOG 0x005CF120 Xbox 0x0024CA60
 int CSWVirtualMachineCommands::ExecuteCommandGetEffect(int nCommand, int nArgs)
@@ -21283,14 +21283,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                 if (nCommand == COMMAND_GET_FIRST_IN_PERSISTENT_OBJECT)
                 {
                     if (!pArea->GetFirstObjectIndiceByX(&nIndex, fMinX))
-                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                 }
                 else
                 {
                     if (nPersistentZone == PERSISTENT_ZONE_ACTIVE)
                         nIndex = pEncounter->m_nActivateObjectArrayIndex + 1;
                     if (nIndex == pArea->m_aGameObjects.num)
-                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                 }
                 bool bFound = false;
                 Vector vPosition;
@@ -21329,7 +21329,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                             bFound = true;
                             vPosition = ((CSWSObject*)pObject)->m_vPosition;
                             if (vPosition.m_fX > fMaxX)
-                                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                             if (nPersistentZone == PERSISTENT_ZONE_ACTIVE)
                             {
                                 if (pEncounter->GetInActivateArea(vPosition))
@@ -21352,7 +21352,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
         else if (pGameObject->AsSWSAreaOfEffectObject() != NULL)
         {
             if (nPersistentZone != PERSISTENT_ZONE_ACTIVE)
-                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
             CSWSAreaOfEffectObject* pAreaOfEffect = pGameObject->AsSWSAreaOfEffectObject();
             CSWSAreaOfEffectObject* pAreaObject = pGameObject->AsSWSAreaOfEffectObject();
             CSWSArea* pArea = pAreaObject->GetArea();
@@ -21363,13 +21363,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                 if (nCommand == COMMAND_GET_FIRST_IN_PERSISTENT_OBJECT)
                 {
                     if (!pArea->GetFirstObjectIndiceByX(&nIndex, fMinX))
-                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                 }
                 else
                 {
                     nIndex = pAreaOfEffect->m_nObjectIterator;
                     if (nIndex == pArea->m_aGameObjects.num)
-                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                 }
                 bool bFound = false;
                 CGameObject* pObject;
@@ -21408,7 +21408,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                             if (vPosition.m_fX > fMaxX)
                             {
                                 pAreaOfEffect->m_nObjectIterator = 0;
-                                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                             }
                             if (pObject->AsSWSCreature() != NULL)
                                 pObject->AsSWSCreature()->GetDeadTemp();
@@ -21432,7 +21432,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
         else if (pGameObject->AsSWSTrigger() != NULL)
         {
             if (nPersistentZone != PERSISTENT_ZONE_ACTIVE)
-                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
             CSWSTrigger* pTrigger = pGameObject->AsSWSTrigger();
             CSWSArea* pArea = pTrigger->GetArea();
             if (pArea != NULL)
@@ -21449,13 +21449,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                 if (nCommand == COMMAND_GET_FIRST_IN_PERSISTENT_OBJECT)
                 {
                     if (!pArea->GetFirstObjectIndiceByX(&nIndex, fMinX))
-                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                 }
                 else
                 {
                     nIndex = pTrigger->m_nObjectIterator;
                     if (nIndex == pArea->m_aGameObjects.num)
-                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                        return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                 }
                 bool bFound = false;
                 Vector vPosition;
@@ -21495,7 +21495,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
                             if (vPosition.m_fX > fMaxX)
                             {
                                 pTrigger->m_nObjectIterator = 0;
-                                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                                return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
                             }
                             if (pTrigger->InTrigger(vPosition) &&
                                 !pObject->AsSWSObject()->GetDead() &&
@@ -21672,7 +21672,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemInInventory(int nCommand,
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidItem) != 0 ? 0 : ERROR_STACK_PUSH;
+    return g_pVirtualMachine->StackPushObject(oidItem) ? 0 : ERROR_STACK_PUSH;
 }
 // PC 0x005CFE60 GOG 0x005CFED0 Xbox 0x0024D890
 int CSWVirtualMachineCommands::ExecuteCommandGetJournalEntry(
@@ -21851,7 +21851,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommand,
             pLocation = NULL;
         }
         return g_pVirtualMachine->StackPushObject(
-                   CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                   CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
     }
 
     vTarget = pLocation->m_vPosition;
@@ -21915,14 +21915,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommand,
     {
         if (!pArea->GetFirstObjectIndiceByX(&nIndex, fMinX))
             return g_pVirtualMachine->StackPushObject(
-                       CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                       CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
     }
     else
     {
         nIndex = pArea->m_nObjectIterator + 1;
         if (nIndex == pArea->m_aGameObjects.num)
             return g_pVirtualMachine->StackPushObject(
-                       CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                       CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
     }
     float fSizeSquared = fSize * fSize;
     for (; nIndex < pArea->m_aGameObjects.num; nIndex++)
@@ -21935,7 +21935,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommand,
             vObject = ((CSWSObject*)pGameObject)->m_vPosition;
         if (vObject.m_fX > fMaxX)
             return g_pVirtualMachine->StackPushObject(
-                       CGameObjectArray::INVALIDOBJID) != 0 ? 0 : ERROR_STACK_PUSH;
+                       CGameObjectArray::INVALIDOBJID) ? 0 : ERROR_STACK_PUSH;
         if (((nObjectFilter & OBJECT_TYPE_CREATURE) &&
              pGameObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE) ||
             ((nObjectFilter & OBJECT_TYPE_ITEM) &&
@@ -22019,12 +22019,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommand,
             if (bInShape)
             {
                 pArea->m_nObjectIterator = nIndex;
-                return g_pVirtualMachine->StackPushObject(pGameObject->GetId()) != 0 ?
+                return g_pVirtualMachine->StackPushObject(pGameObject->GetId()) ?
                        0 : ERROR_STACK_PUSH;
             }
         }
     }
-    return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) != 0 ?
+    return g_pVirtualMachine->StackPushObject(CGameObjectArray::INVALIDOBJID) ?
            0 : ERROR_STACK_PUSH;
 }
 // PC 0x005D0D80 GOG 0x005D0DF0 Xbox 0x0024E960
@@ -22372,7 +22372,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCombatActionPending(int nCommand
             }
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bPending) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bPending) ? 0 : -2000;
 }
 // PC 0x005D1840 GOG 0x005D18B0 Xbox 0x0024F270
 int CSWVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommand,
@@ -22627,7 +22627,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNearestObject(int nCommand,
                                 }
                                 if (pCreature->GetDead() == TRUE ||
                                     pCreature->GetIsPCDying() == TRUE ||
-                                    pCreature->GetDeadTemp() == 1)
+                                    pCreature->GetDeadTemp() == TRUE)
                                     bMatch = FALSE;
                             }
                         }

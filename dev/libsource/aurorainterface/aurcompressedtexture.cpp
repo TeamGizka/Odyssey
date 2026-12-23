@@ -72,7 +72,7 @@ int CAuroraCompressedTexture::ReadTextureHeader(int* pnWidth, int* pnHeight,
     {
         return 0;
     }
-    if (m_pRes->ReadRaw(sizeof(header), (char*)&header) == 0)
+    if (!m_pRes->ReadRaw(sizeof(header), (char*)&header))
     {
         return 0;
     }

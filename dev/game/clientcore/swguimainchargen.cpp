@@ -21,7 +21,7 @@
 void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x0075B210 GOG 0x0075B100 Xbox 0x00137230
 {
     m_pManager->PopModalPanel();
-    if (m_pManager->PanelExists(m_pCustom) != 0)
+    if (m_pManager->PanelExists(m_pCustom))
     {
         CSWGuiPanel* pPanel = m_pCustom;
         pPanel->m_bDeferredRemoval = 0;
@@ -32,7 +32,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x0075B210 GOG 0x0075B100 Xbox 
         delete m_pCustom;
         m_pCustom = NULL;
     }
-    if (m_pManager->PanelExists(m_pQuickOrCustom) != 0)
+    if (m_pManager->PanelExists(m_pQuickOrCustom))
     {
         CSWGuiPanel* pPanel = m_pQuickOrCustom;
         pPanel->m_bDeferredRemoval = 0;
@@ -43,7 +43,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x0075B210 GOG 0x0075B100 Xbox 
         delete m_pQuickOrCustom;
         m_pQuickOrCustom = NULL;
     }
-    if (m_pManager->PanelExists(m_pQuick) != 0)
+    if (m_pManager->PanelExists(m_pQuick))
     {
         CSWGuiPanel* pPanel = m_pQuick;
         pPanel->m_bDeferredRemoval = 0;

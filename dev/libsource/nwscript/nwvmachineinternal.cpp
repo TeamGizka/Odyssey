@@ -701,11 +701,11 @@ BOOL CVirtualMachineInternal::StackPopVector(Vector* pvValue)
     m_cStack.SetStackPointer(nStackPointer);
     pvValue->m_fZ = fValue;
     bResult = StackPopFloat(&fValue);
-    if (bResult == 1)
+    if (bResult == TRUE)
     {
         pvValue->m_fY = fValue;
         bResult = StackPopFloat(&fValue);
-        if (bResult == 1)
+        if (bResult == TRUE)
         {
             pvValue->m_fX = fValue;
         }

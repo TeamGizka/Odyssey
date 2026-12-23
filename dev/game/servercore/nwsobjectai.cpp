@@ -292,7 +292,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
             CSWCCreature* pCharacter =
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nCharacter);
             if (pCharacter != NULL && pCharacter->GetServerCreature() != NULL &&
-                pCharacter->GetServerCreature()->GetDeadTemp() == 0)
+                !pCharacter->GetServerCreature()->GetDeadTemp())
                 goto FoundCharacter;
         }
         SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID);
@@ -305,7 +305,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
             CSWCCreature* pCharacter =
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nCharacter);
             if (pCharacter != NULL && pCharacter->GetServerCreature() != NULL &&
-                pCharacter->GetServerCreature()->GetDeadTemp() == 0)
+                !pCharacter->GetServerCreature()->GetDeadTemp())
                 break;
             if (++nCharacter >= nCharacters)
             {
@@ -613,7 +613,7 @@ unsigned long CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
         bDeadTemp = pCreature->GetDeadTemp();
     }
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == TRUE)
     {
         SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID);
         return ACTION_FAILED;
@@ -635,7 +635,7 @@ unsigned long CSWSObject::AIActionResumeDialog(CSWSObjectActionNode* pNode)
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == TRUE)
     {
         SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID);
         return ACTION_FAILED;
@@ -700,7 +700,7 @@ unsigned long CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
     }
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == TRUE)
     {
         return ACTION_FAILED;
     }
@@ -719,7 +719,7 @@ unsigned long CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
     }
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp != 0)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp)
     {
         return ACTION_FAILED;
     }
@@ -914,7 +914,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != TRUE)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -975,7 +975,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != TRUE)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -1610,7 +1610,7 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == TRUE)
     {
         return ACTION_FAILED;
     }
@@ -1769,7 +1769,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != TRUE)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -1885,7 +1885,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != TRUE)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -2427,7 +2427,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == TRUE)
         return ACTION_FAILED;
 
     if (AsSWSCreature() != NULL && AsSWSCreature()->GetInParty() &&
@@ -2445,7 +2445,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
     if (pObject->AsSWSCreature() != NULL)
         bTargetDeadTemp = pObject->AsSWSCreature()->GetDeadTemp();
     if (pObject->GetDead() == TRUE || pObject->GetIsPCDying() == TRUE ||
-        bTargetDeadTemp == 1)
+        bTargetDeadTemp == TRUE)
         return ACTION_FAILED;
 
     if (pObject->GetArea() != NULL && AsSWSCreature() != NULL)
@@ -3269,7 +3269,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // Xbox
     if (AsSWSCreature() != NULL)
         bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != TRUE)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);

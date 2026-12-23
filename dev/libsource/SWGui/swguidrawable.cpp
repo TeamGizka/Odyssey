@@ -372,7 +372,7 @@ CAurObject* CSWGuiScene::AddModel(const CExoString& sModel, int nFlags)
     CAurObject* pModel;
 
     pModel = NewCAurObject(sModel.CStr(), "", NULL, NULL);
-    if (AddModel(pModel, nFlags, TRUE) != 0)
+    if (AddModel(pModel, nFlags, TRUE))
     {
         return pModel;
     }
