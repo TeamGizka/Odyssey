@@ -1955,18 +1955,19 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
             }
         }
         InputEventPassThrough(nEvent, nValue);
-
         int nModal = m_lModalStack.GetSize();
-        while (nModal > 0)
+        BOOL bHandled = FALSE;
+        while (!bHandled && nModal > 0)
         {
             nModal--;
             CGuiPanel* pPanel = m_lModalStack[nModal];
             if (pPanel->m_bDrawControls || pPanel->GetVisible())
             {
                 pPanel->HandleInputEvent(nEvent, nValue);
-                goto Handled;
+                bHandled = TRUE;
             }
         }
+        if (!bHandled)
         {
             // the panels are copied: one may be removed by the event
             CExoArrayList<CGuiPanel*> lPanels;
@@ -1982,15 +1983,14 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
                 if (m_lPanels.IndexOf(lPanels[nPanel]) != -1)
                 {
                     CGuiPanel* pPanel = lPanels[nPanel];
-                    if (pPanel->m_bDrawControls || pPanel->GetVisible())
+                    BOOL bVisible = pPanel->m_bDrawControls || pPanel->GetVisible();
+                    if (bVisible)
                     {
                         pPanel->HandleInputEvent(nEvent, nValue);
                     }
                 }
             }
         }
-
-Handled:
         for (int nPanel = m_lPanels.GetSize() - 1; nPanel >= 0; nPanel--)
         {
             if (nPanel >= m_lPanels.GetSize())
