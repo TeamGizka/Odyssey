@@ -827,7 +827,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
     CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
     CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
-    Gob* pModel = m_pCreature->m_pAnimBase->GetModel(MODEL_ALL_PARTS);
+    Gob* pModel = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS);
 
     if (!m_nReserved844)
     {
@@ -856,7 +856,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
                 g_pAppBase->GetCombat()->AddStuntModel(nStyle);
                 pModel->LoadAddInAnimations(sStuntModel.CStr(), 9);
             }
-            Gob* pWeapon = m_pCreature->m_pAnimBase->GetModel(MODEL_WEAPON);
+            Gob* pWeapon = m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON);
             if (pWeapon && !pWeapon->IsAddInAnimationLoaded(sStuntModel.CStr()))
             {
                 g_pAppBase->GetCombat()->AddStuntModel(nStyle);
@@ -907,12 +907,8 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
         else
         {
             CTransformation* pTransformation = new CTransformation;
-            int nOldStyle;
-            if (nPreviousStyle != -1)
-            {
-                nOldStyle = nPreviousStyle;
-            }
-            else
+            int nOldStyle = nPreviousStyle;
+            if (nOldStyle == -1)
             {
                 nOldStyle = m_pCreature->m_nPreviousStyle;
             }
@@ -929,12 +925,12 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
             }
             if (m_pCreature->AsCPlayerCreature())
             {
+                int nCreatureAppearance = m_pCreature->m_nPreviousAppearance;
                 RenderSystem::Log("FinishStyleSwitchAnimations: Setting Previous Appearance to: %i (or %i) (C->Apprnce:%i %i) PS:%i s:%i\n",
-                    nPreviousAppearance, m_pCreature->m_nPreviousAppearance, m_pCreature->GetAppearanceType(), m_pCreature->m_nPreviousAppearance, nOldStyle, nStyle);
+                    nPreviousAppearance, nCreatureAppearance, m_pCreature->GetAppearanceType(), nCreatureAppearance, nOldStyle, nStyle);
                 int nTransformation = -1;
                 int nOldTransformation = -1;
-                C2DA* pStyleSuperListTable = g_pRules->Get2DArrays()->GetStyleSuperListTable();
-                pStyleSuperListTable->GetINTEntry(nStyle, "Transformation", &nTransformation);
+                g_pRules->Get2DArrays()->GetStyleSuperListTable()->GetINTEntry(nStyle, "Transformation", &nTransformation);
                 g_pRules->Get2DArrays()->GetStyleSuperListTable()->GetINTEntry(nOldStyle, "Transformation", &nOldTransformation);
                 if (nTransformation != -1)
                 {
