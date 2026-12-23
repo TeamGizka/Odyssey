@@ -619,8 +619,12 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
         if (pControl == &m_btnSave)
         {
             pControl = m_lbGames.GetSelectedControl();
+            if (pControl == NULL)
+            {
+                return;
+            }
         }
-        if (pControl != NULL && pControl->AsButton() != NULL)
+        if (pControl->AsButton() != NULL)
         {
             if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
             {
@@ -671,7 +675,8 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
             if (nFreeBytes.QuadPart < SAVE_FREE_BYTES)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString((SAVE_FREE_BYTES_WANTED - nFreeBytes.LowPart)));
+                int nNeeded = SAVE_FREE_BYTES_WANTED - nFreeBytes.LowPart;
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pPanel->SetTextLabel(STRREF_DISK_FULL);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnNoConfirmation);
