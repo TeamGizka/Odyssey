@@ -241,8 +241,9 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
             g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState, 0);
             CGameOptions* pGameOptions = g_pAppBase->m_pGameOptions;
+            int* pnWeapons = pGameOptions->m_anMGUnlocked;
             int nWeapons = 0;
-            while (nWeapons < GAMEOPTIONS_NUM_MG_WEAPON_SLOTS && pGameOptions->m_anMGUnlocked[nWeapons] != -1)
+            while (nWeapons < GAMEOPTIONS_NUM_MG_WEAPON_SLOTS && pnWeapons[nWeapons] != -1)
             {
                 nWeapons++;
             }
@@ -255,7 +256,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
             }
             else
             {
-                g_pAppBase->GetCampaign()->ActivateMiniGame(nMissionGroup, sNone, sNone, false, -1, true, pGameOptions->m_anMGUnlocked[0], pGameOptions->m_anMGUnlocked[1], pGameOptions->m_anMGUnlocked[2]);
+                g_pAppBase->GetCampaign()->ActivateMiniGame(nMissionGroup, sNone, sNone, false, -1, true, pnWeapons[0], pnWeapons[1], pnWeapons[2]);
             }
         }
         else
@@ -318,7 +319,6 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 //
 //
 //
