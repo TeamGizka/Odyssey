@@ -634,37 +634,38 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     for (i = 0; i < m_nVertexCount; i++)
     {
         unsigned char* pVertex = pVertices + i * m_nVertexStride;
+        SkinVertexWeight& weight = m_lstSkinWeights[i];
         for (int k = 0; k < 4; k++)
         {
-            float fWeight = m_lstSkinWeights[i].m_afWeights[k];
+            float fWeight = weight.m_afWeights[k];
             int nBone = -1;
             if (fWeight != 0.0f)
             {
-                int nNode = m_lstSkinWeights[i].m_anBoneIndices[k];
+                int nNode = weight.m_anBoneIndices[k];
                 nBone = m_pnBoneMap[nNode];
                 if (nBone == -1)
                 {
                     m_pnBoneMap[nNode] = nBones;
                     nBone = nBones++;
-                    if (nBone < VertexProgram::GetMaxNumBonesPerSkin())
-                    {
-                        m_anBoneRemap[nBone] = nNode;
-                    }
-                    else
+                    if (nBone >= VertexProgram::GetMaxNumBonesPerSkin())
                     {
                         nBone = 0;
                     }
+                    else
+                    {
+                        m_anBoneRemap[nBone] = nNode;
+                    }
                 }
             }
-            if (nBone != -1)
-            {
-                ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(nBone);
-                ((float*)(pVertex + m_nSkinWeightOffset))[k] = fWeight;
-            }
-            else
+            if (nBone == -1)
             {
                 ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(0);
                 ((float*)(pVertex + m_nSkinWeightOffset))[k] = 0.0f;
+            }
+            else
+            {
+                ((unsigned short*)(pVertex + m_nBoneIndexOffset))[k] = VertexProgram::GetStartingConstantForBone(nBone);
+                ((float*)(pVertex + m_nSkinWeightOffset))[k] = fWeight;
             }
         }
     }
