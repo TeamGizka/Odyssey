@@ -29,10 +29,10 @@ void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, uns
     m_nStyle = nStyle;
     m_nType = nType;
     m_nLevel = 1;
-    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
-    cAdvanceInfo.Clear();
+    memset(&m_cAdvanceInfo, 0, sizeof(CStyleAdvanceInfo));
     CStyleLevelInfo& cLevelInfo = m_cLevelInfo;
     cLevelInfo.Clear();
+    CStyleAdvanceInfo& cAdvanceInfo = m_cAdvanceInfo;
     cAdvanceInfo.Clear();
     m_fHealthMod = 1.0f;
     m_fChiMod = 1.0f;
