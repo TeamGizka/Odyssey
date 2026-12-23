@@ -2418,6 +2418,7 @@ void PartEmitter::RenderStandard()
     Vector vColor(0.0f, 0.0f, 0.0f);
     Vector vXAxis(0.0f, 0.0f, 0.0f);
     bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
+    float fFrameAlpha = 0.0f;
     for (int nPass = 0; nPass < nPasses; nPass++)
     {
         float fPassAlpha;
@@ -2451,7 +2452,6 @@ void PartEmitter::RenderStandard()
             vYAxis.m_fY *= fHalfY;
             vYAxis.m_fZ *= fHalfY;
             int nFrame;
-            float fFrameAlpha;
             int nRow;
             int nColumn;
             if (nPass == 0)
@@ -2463,27 +2463,25 @@ void PartEmitter::RenderStandard()
             }
             else
             {
-                float fElapsed;
                 switch (nPass)
                 {
                     case 2:
                         nFrame = GetPreviousParticleFrame(pParticle->m_nFrame);
-                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        fFrameAlpha = (1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime) * fPassAlpha;
                         break;
                     case 3:
                         nFrame = GetNextParticleFrame(GetNextParticleFrame(pParticle->m_nFrame));
-                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        fFrameAlpha = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime * fPassAlpha;
                         break;
                     case 4:
                         nFrame = GetPreviousParticleFrame(GetPreviousParticleFrame(pParticle->m_nFrame));
-                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        fFrameAlpha = (1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime) * fPassAlpha;
                         break;
                     default:
                         nFrame = GetNextParticleFrame(pParticle->m_nFrame);
-                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        fFrameAlpha = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime * fPassAlpha;
                         break;
                 }
-                fFrameAlpha = fElapsed * fPassAlpha;
                 if (nFrame >= 0)
                 {
                     nRow = nFrame / nXGrid;
@@ -2496,7 +2494,7 @@ void PartEmitter::RenderStandard()
                     fFrameAlpha = 0.0f;
                 }
             }
-            DWORD nColor = PackColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fObjectAlpha * fFrameAlpha * fAlpha);
+            DWORD nColor = PackColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fFrameAlpha * fAlpha * fObjectAlpha);
             RenderVertexVTC* pVertices = &pBuffer[4 * i];
             for (int j = 0; j < 4; j++)
                 pVertices[j].color = nColor;
