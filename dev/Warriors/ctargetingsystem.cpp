@@ -414,7 +414,9 @@ BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecon
     if (pFirst && pSecond && pFirst->m_pTriggerList->GetCombatAreaCount(TRUE) > 0 && pSecond->m_pTriggerList->GetCombatAreaCount(TRUE) > 0)
     {
         CExoArrayList<CObjectId> lDifference;
-        pFirst->m_pTriggerList->m_lTriggers.Difference(pSecond->m_pTriggerList->m_lTriggers, lDifference);
+        CTriggerList* pFirstList = pFirst->m_pTriggerList;
+        CTriggerList* pSecondList = pSecond->m_pTriggerList;
+        pFirstList->m_lTriggers.Difference(pSecondList->m_lTriggers, lDifference);
         for (int i = 0; i < lDifference.num; i++)
         {
             CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(lDifference[i]);
