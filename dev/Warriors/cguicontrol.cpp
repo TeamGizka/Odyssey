@@ -3547,7 +3547,7 @@ void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
 {
     if (m_nSelectedItem == (short)nIndex &&
         (nIndex < 0 ||
-         (!m_lItems[nIndex]->m_bSelectable && m_lItems[nIndex]->m_bActive)))
+         (!m_lItems[nIndex]->m_bSelectable && m_lItems[nIndex]->GetActive())))
     {
         return;
     }
@@ -3566,7 +3566,7 @@ void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
         if (bPlaySound)
         {
             ((CGuiPanel*)m_pParent)->m_pManager->PlayGuiSound(
-                m_lItems[m_nSelectedItem]->m_nFocusSound);
+                m_lItems[m_nSelectedItem]->GetFocusSound());
             OrganizeControls();
             return;
         }

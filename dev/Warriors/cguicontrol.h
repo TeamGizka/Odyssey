@@ -273,8 +273,8 @@ public:
     void AddEventFade(float fFrom, float fTo, float fStep, float fDuration, float fDelay, GuiEventType nType) { m_cEventScheduler.AddEventFade(fFrom, fTo, fStep, fDuration, fDelay, nType); }
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
-
-
+    int GetActive() { return m_bActive; } // name inferred: getter of SetActive
+    char GetFocusSound() { return m_nFocusSound; } // name inferred
 
     CGuiObject* m_pParent;
     CExoArrayList<CGuiControlEvent> m_lEvents;
