@@ -2968,7 +2968,7 @@ BOOL CGameObject_AI::AIUpdate()
                 sScript = GetHeartbeatScriptName();
                 if (!sScript.IsEmpty())
                 {
-                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetParent()->m_oidSelf.m_nId, 1);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetParent()->m_oidSelf.GetId(), 1);
                 }
             }
             pWorldTimer->AddWorldTimes(0, AI_HEARTBEAT_INTERVAL * (nElapsed / AI_HEARTBEAT_INTERVAL), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
