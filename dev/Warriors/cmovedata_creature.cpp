@@ -747,9 +747,13 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
             if (bTurnInPlace)
             {
                 unsigned short nAnimation;
-                Vector vMovement = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition;
-                float fWalkSpeed = m_pCreature->m_pAppearance->m_fWalkSpeed;
-                if (fastmag(vMovement) > fWalkSpeed)
+                bool bRunning;
+                {
+                    Vector vMovement = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition;
+                    float fWalkSpeed = m_pCreature->m_pAppearance->m_fWalkSpeed;
+                    bRunning = fastmag(vMovement) > fWalkSpeed;
+                }
+                if (bRunning)
                 {
                     nAnimation = ANIMATION_RUN_TURN;
                 }
