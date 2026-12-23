@@ -645,7 +645,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed() && !m_bNearPlayer)
     {
-        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetWalkSpeed() * g_pAppBase->m_fElapsed;
+        m_vVelocity = normalize(m_vVelocity) * m_pAppearance->GetWalkSpeed() * g_pAppBase->GetElapsed();
     }
     else if (m_pAppearance && m_bNearPlayer)
     {
