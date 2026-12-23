@@ -2648,8 +2648,8 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
                 else
                 {
                     vIn = vIn + vPoint;
-                    vEndControl = vIn;
                     vOut = vOut + vPoint;
+                    vEndControl = vIn;
                     if (i > 0)
                     {
                         pTrack->AddCurve(vLastPoint, vStartControl, vEndControl, vPoint);
