@@ -14,8 +14,7 @@ set(sources
   res2da.cpp
   reslip.cpp
   reslyt.cpp
-  reswave.cpp
-  exoresfileinfo.cpp)
+  reswave.cpp)
 kotor_library(exoresman ${sources})
 
 target_compile_options(exoresman PRIVATE /YX)

@@ -21,6 +21,8 @@
 #include <string.h>
 
 float g_fFPS = 1.0f;
+BOOL g_bDontClearChatPrompt = FALSE;
+BOOL g_bEnableMovieNotification = FALSE;
 BOOL g_bEnableLiveContentIgnore = FALSE;
 
 BOOL g_bProcessModuleMemUsage = FALSE;

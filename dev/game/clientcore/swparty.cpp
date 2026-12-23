@@ -19,7 +19,7 @@
 #include "nwsplayer.h"
 #include "swguimaininterfacepc2.h"
 
-int g_nPartyUnused = 0;
+int BBB = 0;
 
 int FollowMode = -1;
 BOOL g_bEnablePartySmoothing = TRUE;

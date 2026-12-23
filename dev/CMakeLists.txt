@@ -15,6 +15,7 @@ target_include_directories(kotor_includes INTERFACE
   "${KOTOR_DEV}/game/servercore/include"
   "${KOTOR_DEV}/libsource/exobase/include"
   "${KOTOR_DEV}/libsource/exoinput/include"
+  "${KOTOR_DEV}/libsource/exomemman/include"
   "${KOTOR_DEV}/libsource/exoresman/include"
   "${KOTOR_DEV}/libsource/exosound/include"
   "${KOTOR_DEV}/libsource/nwscript/include"
@@ -29,6 +30,7 @@ endif()
 add_subdirectory(libsource/exobase)
 add_subdirectory(libsource/exoresman)
 add_subdirectory(libsource/exoinput)
+add_subdirectory(libsource/exomemman)
 add_subdirectory(libsource/exosound)
 add_subdirectory(libsource/exomovieplayer)
 add_subdirectory(libsource/math3d)

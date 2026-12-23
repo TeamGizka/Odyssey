@@ -555,9 +555,9 @@ unsigned long CTlkTable::GetLanguageVersion()
     }
 }
 
-long ExoResFileInfo(const char* szFileName);
+int SetComment(const char* szComment);
 // Dead code: not in the PC executable
 long ExoLogResFileInfo(const CExoString& sFileName)
 {
-    return ExoResFileInfo(sFileName.CStr());
+    return SetComment(sFileName.CStr());
 }

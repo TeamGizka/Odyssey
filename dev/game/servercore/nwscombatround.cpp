@@ -22,6 +22,7 @@
 
 static inline void TraceSubAttack();
 
+BOOL g_bPauseCombatEndOfRound = FALSE;
 int g_nCombatStretch = 0;
 // PC 0x004015A0
 CSWSCombatRoundAction::~CSWSCombatRoundAction()

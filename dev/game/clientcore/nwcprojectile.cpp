@@ -27,7 +27,7 @@
 #include "twodimarray.h"
 #include "twodimarrays.h"
 
-int g_nProjectileUnused = 0;
+int RenderGrenades = 0;
 
 const int CSWCProjectile::NUM_IMPACT_SOUNDS = 2;
 const int CSWCProjectile::NUM_SHOT_SOUNDS = 2;

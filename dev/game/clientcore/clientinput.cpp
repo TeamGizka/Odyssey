@@ -43,8 +43,8 @@
 
 #define CLIENTINPUT_DEBUG 0
 
-int g_nInputUnused1 = 0;
-int g_nInputUnused2 = 0;
+int showmousehit = 0;
+int enablegroundring = 0;
 int g_nHSMode = 0;
 CAurObject* g_pGroundRing = NULL;
 

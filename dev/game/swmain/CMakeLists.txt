@@ -13,7 +13,7 @@ if(KOTOR_PLATFORM STREQUAL "xbox")
   set_target_properties(swmain PROPERTIES OUTPUT_NAME default)
   target_link_options(swmain PRIVATE /NODEFAULTLIB)
   target_link_libraries(swmain PRIVATE
-    exomovieplayer exoresman SWGui AURORA math3d worldtimer servercore pathfindinfo nwscript netlayer exosound
+    exomovieplayer exoresman exomemman SWGui AURORA math3d worldtimer servercore pathfindinfo nwscript netlayer exosound
     exoinput exobase clientcore aurorainterface namegen NvTriStrip xapilib.lib d3d8.lib d3dx8.lib xboxkrnl.lib
     libcmt.lib libcpmt.lib oldnames.lib xmv.lib xgraphics.lib dsound.lib)
   return()
@@ -51,7 +51,7 @@ kotor_archive(exoresman
     exoresman/twodimarray.cpp
     SWGui/swguidrawable.cpp
     SWGui/swguicontrol.cpp
-    exoresman/exoresfileinfo.cpp
+    exomemman/exomemman.cpp
     SWGui/swguidynamic.cpp
     exoresman/res2da.cpp
     exoresman/exotlktable.cpp

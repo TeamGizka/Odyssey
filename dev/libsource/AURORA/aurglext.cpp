@@ -232,12 +232,12 @@ extern "C"
     AurWglGetExtensionsStringProc wglGetExtensionsStringARB;
     AurWglSwapIntervalProc wglSwapIntervalEXT;
 
-    HDC(WINAPI* wglGetCurrentReadDCARB)(void);
-    PROC glUnusedExtension132;
+    void(WINAPI* glFlushPixelDataRangeNV)(unsigned int);
+    void(WINAPI* glPixelDataRangeNV)(unsigned int, int, const void*);
     PROC glUnusedExtension62;
 }
 
-int g_nGLExtUnused1 = 0;
+int hasRequiredBumpMapExts = 0;
 
 int existingextensions = 0;
 

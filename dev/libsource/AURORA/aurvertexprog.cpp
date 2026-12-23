@@ -153,13 +153,13 @@ int VertexProgramManager::ResetVertexPrograms()  // PC 0x004A2470
 // PC 0x004A24D0  Xbox 0x002F2710
 void VertexProgram::Enable(Part* pPart, bool bEnableLights)
 {
-    static char* sLastProgram;
-    static bool bLastEnableLights;
+    static char* lastProg;
+    static bool wasLit;
 
 #ifdef _XBOX
-    if (sLastProgram == m_sProgram &&
+    if (lastProg == m_sProgram &&
         !LightManager::cm_bLightManagerUpdated &&
-        bLastEnableLights == bEnableLights)
+        wasLit == bEnableLights)
     {
         GLRender::BindVertexProgram(m_nGLProgram);
         return;
@@ -167,17 +167,17 @@ void VertexProgram::Enable(Part* pPart, bool bEnableLights)
 #else
     unsigned int nProgram;
 
-    if (sLastProgram == m_sProgram &&
+    if (lastProg == m_sProgram &&
         !LightManager::cm_bLightManagerUpdated &&
-        bLastEnableLights == bEnableLights && AurNonRadeon8500Validate())
+        wasLit == bEnableLights && AurNonRadeon8500Validate())
     {
         BindVertexProgram(m_nGLProgram);
         return;
     }
 #endif
 
-    sLastProgram = m_sProgram;
-    bLastEnableLights = bEnableLights;
+    lastProg = m_sProgram;
+    wasLit = bEnableLights;
     LightManager::cm_bLightManagerUpdated = 0;
 
     if (pPart && bEnableLights)

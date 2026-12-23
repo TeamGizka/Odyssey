@@ -23,7 +23,7 @@
 #include <string.h>
 #include "nwsspellimpact.h"
 
-int nPathfindUnused1 = 0;
+int bTEST = 0;
 int DumpRoomBBox = 0;
 int RenderTest = 0;
 int SmoothTime = 10000;
@@ -34,7 +34,6 @@ int nRenderDEFLines[CSWSArea::PATH_POINT_DFS_RENDER_LINES];
 int nRenderDFSCount = 0;
 
 int nPathfindUnused2 = 0;
-int nPathfindUnused3 = 0;
 // PC 0x006054E0
 BOOL CSWSArea::PlotSoundPath(CPathfindInformation* pPathfindInformation)
 {
