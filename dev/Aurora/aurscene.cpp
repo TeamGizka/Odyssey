@@ -3760,7 +3760,8 @@ void Scene::RenderLensFlares()
             float fPosition = pNode->m_lstFlarePositions.m_pList[j];
             Vector vPosition;
             vPosition = vDirection * fPosition;
-            Vector vColor = (pNode->m_lstFlareColorShifts.m_pList[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
+            Vector vColor;
+            vColor = (pNode->m_lstFlareColorShifts.m_pList[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
                             (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
             if (vColor.m_fX < 0.0f)
                 vColor.m_fX = 0.0f;
