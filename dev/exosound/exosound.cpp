@@ -6497,10 +6497,14 @@ void CExoSound::RemoveFromMutedLoopingList(CSoundSource* pSource)
 // PC 0x0066CA20
 void CExoSound::Stop2DCue(CSoundCue* pCue, int bImmediate)
 {
-    if (pCue != NULL && pCue->m_pSoundBank != NULL && pCue->m_bPlaying && m_l2DSoundCues[pCue->m_nSourceIndex] == pCue)
+    if (pCue != NULL && pCue->m_pSoundBank != NULL && pCue->m_bPlaying)
     {
-        _PCSoundCue* pPCCue = pCue->m_pCue;
-        pCue->m_pSoundBank->StopCue(pPCCue);
+        unsigned int nIndex = pCue->m_nSourceIndex;
+        if (m_l2DSoundCues[nIndex] != pCue)
+        {
+            return;
+        }
+        pCue->m_pSoundBank->StopCue(pCue->m_pCue);
         pCue->m_bPlaying = FALSE;
         if (bImmediate)
         {
