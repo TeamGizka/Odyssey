@@ -729,6 +729,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
                 {
                     m_lCompleteScripts.DelIndex(0);
                 }
+                return;
             }
         }
         else
