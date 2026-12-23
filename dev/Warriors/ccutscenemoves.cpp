@@ -287,10 +287,10 @@ void CCutsceneMoveSystem::SelectNextMove()
         {
             break;
         }
-        lPerformers.Add(pMove->m_pPerformer->m_oidSelf);
+        lPerformers.AddUnique(pMove->m_pPerformer->m_oidSelf);
         if (pTarget)
         {
-            lTargets.Add(pTarget->m_oidSelf);
+            lTargets.AddUnique(pTarget->m_oidSelf);
         }
         else
         {
