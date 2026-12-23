@@ -1606,15 +1606,6 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004E62B0
 void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
@@ -1704,15 +1695,19 @@ void CPlayerCreature::DoPassiveSelection()
                     vToHenchman.FastNormalize();
                     if (vToHenchman * m_cPositional.m_vOrientation < PASSIVE_SELECTION_HENCHMAN_FACING)
                     {
-                        oidSelection = CObjectId::INVALID_ID;
+                        oidSelection = CObjectId::INVALID_OID;
                     }
                 }
             }
         }
-        CGameObject* pNewSelected = NULL;
+        CGameObject* pNewSelected;
         if (oidSelection != CObjectId::INVALID_OID)
         {
             pNewSelected = g_pAppBase->GetCampaign()->GetGameObject(oidSelection);
+        }
+        else
+        {
+            pNewSelected = NULL;
         }
         if (pSelected && pSelected != pNewSelected)
         {
@@ -1740,9 +1735,14 @@ void CPlayerCreature::DoPassiveSelection()
             m_nSelectionNth = 0;
             ClearPassiveSelection(TRUE);
         }
+        m_bSelectionCycled = FALSE;
+        m_bSelectHostile = FALSE;
     }
-    m_bSelectionCycled = FALSE;
-    m_bSelectHostile = FALSE;
+    else
+    {
+        m_bSelectionCycled = FALSE;
+        m_bSelectHostile = FALSE;
+    }
 }
 
 // PC 0x004E7DB0
