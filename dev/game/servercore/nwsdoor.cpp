@@ -21,6 +21,7 @@
 #include "nwsobject.h"
 #include "nwsdoor.h"
 #include "nwcanimbase.h"
+#include "nwcdoor.h"
 #include "gameobjectarray.h"
 #include "nwmessage.h"
 #include "nwscombatround.h"
@@ -942,6 +943,15 @@ BOOL CSWSDoor::InDoor(Vector vPoint)  // PC 0x005897D0  Xbox 0x0020C0E0
         }
     }
     return nCrossings % 2 == 1;
+}
+
+// Dead code: not in the PC executable
+CSWCDoor* CSWSDoor::GetClientDoor()
+{
+    if (GetClientObject() != NULL)
+        return GetClientObject()->AsSWCDoor();
+
+    return NULL;
 }
 #endif
 BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 0x00589980  Xbox 0x0020C240

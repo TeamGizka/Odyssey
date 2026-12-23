@@ -2625,6 +2625,8 @@ char* viewfollowoffset(char* szArgs)
     return "Failure";
 }
 ConsoleFunc ConFviewfollowoffset("viewfollowoffset", viewfollowoffset);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00062630
 char* setcameramode(char* szArgs)
 {
@@ -2638,5 +2640,6 @@ char* setcameramode(char* szArgs)
     }
     return "Failure";
 }
+#ifdef _XBOX
 ConsoleFunc ConFsetcameramode("setcameramode", setcameramode);
 #endif

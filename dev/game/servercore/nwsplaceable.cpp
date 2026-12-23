@@ -968,6 +968,25 @@ void CSWSPlaceable::OnEndDialog(CSWSObject* pObject)
                                  TRUE);
     m_nComputerUseBonus = 0;
 }
+
+// Dead code: not in the PC executable
+void CSWSPlaceable::ApplyComputerSpikeBonus(OBJECT_ID oidItem)
+{
+    int nBonus = 0;
+    CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL
+        && pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_SPIKE
+        && pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE))
+    {
+        CSWItemProperty* pProperty;
+        pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE);
+        if (pProperty != NULL)
+        {
+            nBonus = pProperty->m_nCostValue;
+        }
+    }
+    m_nComputerUseBonus = nBonus;
+}
 // PC 0x00585490  Xbox 0x00207DA0
 CSWCPlaceable* CSWSPlaceable::GetClientPlaceable()
 {

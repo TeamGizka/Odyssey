@@ -4013,8 +4013,8 @@ void Gob::RenderBoundingBox()
     GLRender_Enable(ENABLE_CULL_FACE);
 }
 
-#ifdef _XBOX
 Gob* FindGob(char* sName);
+// Dead code: not in the PC executable
 // Xbox 0x002AD420
 char* setspecularexponent(char* sArguments)
 {
@@ -4026,6 +4026,7 @@ char* setspecularexponent(char* sArguments)
     bmspecularexponent = nExponent;
     return "Okey dokey.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002AD4D0
 char* turnoffshadows(char* sArguments)
 {
@@ -4046,6 +4047,7 @@ char* turnoffshadows(char* sArguments)
     pGob->TurnOffShadows();
     return "Success, shadowing turned off for specified gob.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002AD540
 char* turnonshadows(char* sArguments)
 {
@@ -4066,6 +4068,7 @@ char* turnonshadows(char* sArguments)
     pGob->TurnOnShadows();
     return "Success, shadowing turned on for specified gob.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002AD790
 char* setpersonalradius(char* sArguments)
 {
@@ -4081,6 +4084,7 @@ char* setpersonalradius(char* sArguments)
     pGob->m_fPersonalSpaceRadius = fRadius;
     return "done";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002AD7F0
 char* setcreatureradius(char* sArguments)
 {
@@ -4096,6 +4100,7 @@ char* setcreatureradius(char* sArguments)
     pGob->m_fCreatureRadius = fRadius;
     return "done";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002AD850
 char* setpath(char* sArguments)
 {
@@ -4111,6 +4116,7 @@ char* setpath(char* sArguments)
     pGob->m_PathInfo.m_pfCoordinates = testpath;
     return "done";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B27A0
 static void SetPartAlpha(Part* pPart, float fAlpha)
 {
@@ -4123,6 +4129,7 @@ static void SetPartAlpha(Part* pPart, float fAlpha)
         SetPartAlpha(pPart->m_lstChildren[i], fAlpha);
     }
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B27F0
 char* setalpha(char* sArguments)
 {
@@ -4138,6 +4145,7 @@ char* setalpha(char* sArguments)
     SetPartAlpha(pGob->m_pRootPart, fAlpha);
     return "done";
 }
+#ifdef _XBOX
 // Xbox 0x002B5C80
 char* setenvironmentmap(char* sArguments)
 {

@@ -132,6 +132,7 @@ public:
                         const float& fHeight, CWalkHitInfo* pWalkHitInfo);
     void SetOrientation(const Quaternion& qOrientation);
     void OnEndDialog(CSWSObject* pObject);
+    void ApplyComputerSpikeBonus(OBJECT_ID oidItem);
     unsigned long GetItemCount(BOOL bDropableOnly = TRUE);
     BOOL LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadState);
     BOOL LoadBodyBag(unsigned char nAppearance);

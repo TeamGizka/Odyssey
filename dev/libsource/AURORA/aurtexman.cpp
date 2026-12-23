@@ -4062,6 +4062,16 @@ CAurTexture::CAurTexture()
     m_pReferenced = NULL;
     m_bEnvironmentMapped = 0;
 }
+
+// Dead code: not in the PC executable
+void CAurTexture::SetAlphaMean(float fAlphaMean)
+{
+    CAurTextureBasic* pTexture = GetReferencedTexture()->AsCAurTextureBasic();
+    if (pTexture != NULL && this != CAurTextureBasic::m_pNullTexture.m_pObject)
+    {
+        pTexture->m_fAlphaMean = fAlphaMean;
+    }
+}
 // PC 0x00423150  Xbox 0x00282D50
 CAurTextureBasic::CAurTextureBasic(char* sName, char* sExtra)
 {
@@ -4493,11 +4503,14 @@ const char* snapshot(char* sCommand)
     AurSnapshot(sName);
     return "Attempted to save file";
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00281EE0
 const char* settexturemem(char* sCommand)
 {
     return AurTextureSetMem(atoi(sCommand)) ? "Success" : "Failure";
 }
+#ifdef _XBOX
 // Xbox 0x00282970
 const char* refreshalltextures(char* sCommand)
 {

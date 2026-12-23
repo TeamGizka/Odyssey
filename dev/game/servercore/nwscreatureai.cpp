@@ -7677,6 +7677,8 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
 #ifdef _XBOX
 #include <stdio.h>
 #include "aurconsole.h"
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x001B68C0
 static char* Draw_Marker(char* szArgs)
 {
@@ -7689,6 +7691,7 @@ static char* Draw_Marker(char* szArgs)
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(), vMarker, 1);
     return " ";
 }
+// Dead code: not in the PC executable
 // Xbox 0x001B6960
 static char* Draw_Line(char* szArgs)
 {
@@ -7705,6 +7708,7 @@ static char* Draw_Line(char* szArgs)
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(), vLine[1], 1);
     return " ";
 }
+// Dead code: not in the PC executable
 // Xbox 0x001B6A70
 static char* TestLocationIsSafe(char* szArgs)
 {
@@ -7726,6 +7730,7 @@ static char* TestLocationIsSafe(char* szArgs)
         sprintf(sRet, "Invalid Location");
     return sRet;
 }
+// Dead code: not in the PC executable
 // Xbox 0x001B6B90
 static char* LocateNearestPathPoint(char* szArgs)
 {
@@ -7753,6 +7758,7 @@ static char* LocateNearestPathPoint(char* szArgs)
     sprintf(sRet, "Invalid Location");
     return sRet;
 }
+// Dead code: not in the PC executable
 // Xbox 0x001B25C0
 static char* ValidateCreaturePath(char* szArgs)
 {
@@ -7767,6 +7773,7 @@ static char* ValidateCreaturePath(char* szArgs)
     }
     return "usage: LocateNearestPathPoint ObjectId";
 }
+#ifdef _XBOX
 
 ConsoleFunc ConVRenderParallelograms("RenderParallelograms", &RenderParallelograms);
 ConsoleFunc ConFDraw_Marker("Draw_Marker", Draw_Marker);

@@ -3946,9 +3946,8 @@ void AurFlushPostedStrings()
 }
 #endif
 
-#ifdef _XBOX
-
 extern List<Gob*> gobs;
+// Dead code: not in the PC executable
 // Xbox 0x002A2D70
 char* enableforceanimatins(char* sArguments)
 {
@@ -3958,6 +3957,7 @@ char* enableforceanimatins(char* sArguments)
     pGob->EnableForceAnimations();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A2DA0
 char* disableforceanimatins(char* sArguments)
 {
@@ -3967,18 +3967,21 @@ char* disableforceanimatins(char* sArguments)
     pGob->DisableForceAnimations();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A2E30
 char* enablesaturation(char* sArguments)
 {
     AurEnableSaturation();
     return "SUCCESS";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A2E40
 char* disablesaturation(char* sArguments)
 {
     AurDisableSaturation();
     return "SUCCESS";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A3370
 char* highlighttrigger(char* sArguments)
 {
@@ -3993,6 +3996,7 @@ char* highlighttrigger(char* sArguments)
     AurPartTriggerSetHighlight(parttrigger, bHighlight != 0, fHeight, bAffectDynamic != 0);
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A3410
 char* highlightparams(char* sArguments)
 {
@@ -4008,6 +4012,7 @@ char* highlightparams(char* sArguments)
     AurPartTriggerSetHighlightParams(parttrigger, vColor, fAlpha, bPulse != 0, fFrequency, false);
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A34B0
 char* getgobpos(char* sArguments)
 {
@@ -4018,6 +4023,7 @@ char* getgobpos(char* sArguments)
     sprintf(sResult, "x %f y %f z %f", pGob->m_vPosition.m_fX, pGob->m_vPosition.m_fY, pGob->m_vPosition.m_fZ);
     return sResult;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A42A0
 char* enabletransparentcharacters(char* sArguments)
 {
@@ -4033,6 +4039,7 @@ char* enabletransparentcharacters(char* sArguments)
     rendertransparentcharacters = 1;
     return "Done.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A4360
 char* disabletransparentcharacters(char* sArguments)
 {
@@ -4046,6 +4053,7 @@ char* disabletransparentcharacters(char* sArguments)
     rendertransparentcharacters = 0;
     return "Done.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A43F0
 char* disableanimations(char* sArguments)
 {
@@ -4059,6 +4067,7 @@ char* disableanimations(char* sArguments)
     pScene->DisableAnimations();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A4430
 char* enableanimations(char* sArguments)
 {
@@ -4072,6 +4081,7 @@ char* enableanimations(char* sArguments)
     pScene->EnableAnimations();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A6800
 char* setcurrentroom(char* sArguments)
 {
@@ -4083,6 +4093,7 @@ char* setcurrentroom(char* sArguments)
     pScene->SetCurrentRoom(pScene->GetRoom(nRoom));
     return "Done.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A6890
 char* visibilityload(char* sArguments)
 {
@@ -4092,6 +4103,7 @@ char* visibilityload(char* sArguments)
         return "ok";
     return "nope";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A68D0
 char* visibilitysave(char* sArguments)
 {
@@ -4101,6 +4113,7 @@ char* visibilitysave(char* sArguments)
         return "ok";
     return "nope";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A6D40
 char* replacetilereferences(char* sArguments)
 {
@@ -4113,6 +4126,7 @@ char* replacetilereferences(char* sArguments)
         return "Failure";
     return "Success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A6F50
 char* finishscenegeometry(char* sArguments)
 {
@@ -4126,6 +4140,7 @@ char* finishscenegeometry(char* sArguments)
     pScene->FinishSceneGeometry();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A7120
 char* spawnrooms(char* sArguments)
 {
@@ -4136,6 +4151,7 @@ char* spawnrooms(char* sArguments)
         return "Could not open layout file...";
     return "Success, attempted to spawn the rooms";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A73F0
 void lightstaticmesh()
 {
@@ -4143,6 +4159,7 @@ void lightstaticmesh()
         Scenes.m_pList[i]->ComputeStaticLighting();
     staticshadowbucket.m_nCount = 0;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A7430
 char* modifytrigger(char* sArguments)
 {
@@ -4154,6 +4171,7 @@ char* modifytrigger(char* sArguments)
     AurPartTriggerSetColor(parttrigger, pfColor);
     return "OK, set the trigger's color";
 }
+#ifdef _XBOX
 // Xbox 0x002A74A0
 char* deletetrigger(char* sArguments)
 {
@@ -4163,6 +4181,8 @@ char* deletetrigger(char* sArguments)
     parttrigger = 0;
     return "OK, deleted the trigger from the scene";
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002A7880
 char* setonlygob(char* sArguments)
 {
@@ -4177,9 +4197,9 @@ char* setonlygob(char* sArguments)
     pScene->SetBlindLights(pGob);
     return "success";
 }
-
 void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged);
 char* bload(char* sArguments);
+// Dead code: not in the PC executable
 // Xbox 0x002A2960
 char* setfogofwar(char* sArguments)
 {
@@ -4191,6 +4211,7 @@ char* setfogofwar(char* sArguments)
     AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
     return "FOGGED";
 }
+#ifdef _XBOX
 // Xbox 0x002A5FC0
 void SetPartLightShadowing(Part* pPart, int bShadow)
 {
@@ -4225,6 +4246,8 @@ char* disableshadowing(char* sArguments)
 {
     return SetGobLightShadowing(sArguments, FALSE);
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002A6E00
 char* initscenebsp(char* sArguments)
 {
@@ -4238,6 +4261,7 @@ char* initscenebsp(char* sArguments)
     Scenes.m_pList[0]->InitBSP(nWidth, nHeight, nBorderSize, bHasBins != 0, 10.0f);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A6E90
 char* spawntile(char* sArguments)
 {
@@ -4257,6 +4281,7 @@ char* spawntile(char* sArguments)
     pScene->SpawnTile(sName, vPosition, nRotation, bMeshesOnly);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A6F90
 char* spawnbinarytile(char* sArguments)
 {
@@ -4279,6 +4304,7 @@ char* spawnbinarytile(char* sArguments)
     pScene->SpawnTile(sName, vPosition, nRotation, bMeshesOnly);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A7080
 char* spawnbordertile(char* sArguments)
 {
@@ -4292,6 +4318,7 @@ char* spawnbordertile(char* sArguments)
     Scenes.m_pList[0]->SpawnTile(sName, vPosition, nRotation, TRUE);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A7180
 char* deletetile(char* sArguments)
 {
@@ -4312,6 +4339,7 @@ char* deletetile(char* sArguments)
     pScene->DeleteTile(vPosition);
     return "OK, deleted any information at the given tile location";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A7220
 char* settilelights(char* sArguments)
 {
@@ -4336,6 +4364,7 @@ char* settilelights(char* sArguments)
     pScene->SetTileLights(vPosition, vMainLight, vSecondaryLight);
     return "OK, set tile lighting";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A7300
 char* settileflames(char* sArguments)
 {
@@ -4364,6 +4393,7 @@ char* settileflames(char* sArguments)
     pScene->SetTileFlames(vPosition, pFlame1, pFlame2);
     return "OK, set tile lighting";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A74D0
 char* setglobalwind(char* sArguments)
 {
@@ -4383,6 +4413,7 @@ char* setglobalwind(char* sArguments)
     }
     return "eh? Couldn't find scene...";
 }
+#ifdef _XBOX
 // Xbox 0x002A7580
 char* setglobalwindvariation(char* sArguments)
 {
@@ -4403,6 +4434,8 @@ char* setglobalwindvariation(char* sArguments)
     }
     return "eh? Need 1 or 2 floats as input...";
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002A7710
 char* setpointwind(char* sArguments)
 {
@@ -4424,6 +4457,7 @@ char* setpointwind(char* sArguments)
     }
     return "eh? Couldn't find scene...";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A77D0
 char* setgeomfade(char* sArguments)
 {
@@ -4438,6 +4472,7 @@ char* setgeomfade(char* sArguments)
         return "NULL";
     return "SUCCESS";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A8600
 char* visibilityset(char* sArguments)
 {
@@ -4456,6 +4491,7 @@ char* visibilityset(char* sArguments)
         return "ok set visibility";
     return "ok, cleared visibility";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002ABEE0
 char* hittrigger(char* sArguments)
 {
@@ -4471,7 +4507,6 @@ char* hittrigger(char* sArguments)
     }
     return "No hit on a trigger!";
 }
-#endif
 
 #ifdef _XBOX
 bool Scene::SetObjectScale(CAurObject* pObject, float fScale)  // Xbox 0x002A3500

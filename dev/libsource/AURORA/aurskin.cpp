@@ -2130,7 +2130,7 @@ void PartSkin::Draw(bool bRenderLast)
 #endif
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002DC720
 char* usebumpdiffuseonly(char* sArguments)
 {
@@ -2138,6 +2138,7 @@ char* usebumpdiffuseonly(char* sArguments)
     usebumpspecular = 0;
     return "Displaying only diffuse highlights on bumpmapped objects.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002DC740
 char* usebumpspecularonly(char* sArguments)
 {
@@ -2145,6 +2146,7 @@ char* usebumpspecularonly(char* sArguments)
     usebumpspecular = 1;
     return "Displaying only specular highlights on bumpmapped objects.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002DC760
 char* usebumpspecularanddiffuse(char* sArguments)
 {
@@ -2152,4 +2154,3 @@ char* usebumpspecularanddiffuse(char* sArguments)
     usebumpspecular = 1;
     return "Displaying both specular and diffuse highlights on bumpmapped objects.";
 }
-#endif

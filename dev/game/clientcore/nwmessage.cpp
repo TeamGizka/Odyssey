@@ -446,6 +446,18 @@ void CSWMessage::WriteFLOAT(float fValue, float fDefault, int nBits)
     m_nWriteIndex += 4;
     m_nTotalBytesWritten += 4;
 }
+// Dead code: not in the PC executable
+void CSWMessage::WriteFLOAT(float fValue, float fLowerRange, float fUpperRange, int nBits)
+{
+    if (m_nWriteIndex + 4 > m_nWriteBufferSize)
+    {
+        ExtendWriteBuffer(4);
+    }
+
+    *(float*)(m_pnWriteBuffer + m_nWriteIndex) = fValue;
+    m_nWriteIndex += 4;
+    m_nTotalBytesWritten += 4;
+}
 // PC 0x004D6960  Xbox 0x00095650
 void CSWMessage::WriteCExoString(const CExoString& sValue, int nBits)
 {
@@ -850,6 +862,24 @@ unsigned long CSWMessage::ReadDWORD(int nBits)
 }
 // PC 0x004D67B0  Xbox 0x00095400
 float CSWMessage::ReadFLOAT(float fDefault, int nBits)
+{
+    float fValue;
+
+    if (m_nReadIndex + 4 > m_nReadBufferSize)
+    {
+        fValue = 0.0f;
+    }
+    else
+    {
+        fValue = *(float*)(m_pnReadBuffer + m_nReadIndex);
+    }
+
+    m_nReadIndex += 4;
+
+    return fValue;
+}
+// Dead code: not in the PC executable
+float CSWMessage::ReadFLOAT(float fLowerRange, float fUpperRange, int nBits)
 {
     float fValue;
 

@@ -449,6 +449,8 @@ public:
 #endif
 #ifndef _XBOX
     void RestoreOldMousePosition();
+    void StoreMouseForMouseTeleportingToButtons();
+    void RestoreMouseForMouseTeleportingToButtons();
 #endif
     void HandleInputEvent(int nEvent, int nState);
     void Draw(float fElapsed);

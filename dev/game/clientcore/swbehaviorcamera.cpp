@@ -654,6 +654,12 @@ Quaternion CSWCameraOnAStick::Control_SetCameraOrientation(float fTimeStep)
     return YawPitchRoll(Yaw(normalize(vDirection)) + m_fShakeYaw,
                         m_fDesiredPitch - fDelta + m_fShakePitch, 0.0f);
 }
+
+// Dead code: not in the PC executable
+void CSWCameraOnAStick::SetCombatCamera(CAurObject* pTarget)
+{
+    m_pCombatTarget = pTarget;
+}
 // PC 0x006398F0  Xbox 0x000AFFA0
 Vector CSWCameraOnAStick::Control_ComputeNewCameraPosition(
     Vector vDesiredPosition, Vector vPosition, Vector vTargetPosition,
@@ -811,6 +817,32 @@ int CSWCameraFreeLook::Control(float fTimeStep)
                          m_fPitch + 90.0f + m_fPitchOffset, 0.0f));
     }
     return 1;
+}
+
+// Dead code: not in the PC executable
+void CSWCameraFreeLook::ChangeTarget(CAurObject* pTarget, BOOL bSnap)
+{
+    if (pTarget != m_pTarget.m_pObject)
+    {
+        RemoveDependency(m_pTarget.m_pObject);
+        AddDependency(pTarget);
+    }
+    m_pTarget = pTarget;
+
+    if (bSnap)
+    {
+        m_pObject->SetPosition(m_pTarget.m_pObject->GetPosition());
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCameraFreeLook::SaveCameraSettings(CCameraSettings& settings)
+{
+    settings.m_bValid = TRUE;
+    settings.m_nCameraType = CCameraSettings::CAMERA_FREE_LOOK;
+    settings.m_pCamera = m_pCamera;
+    settings.m_pTarget = m_pTarget;
+    settings.m_nMode = m_nMode;
 }
 // PC 0x00639FC0  Xbox 0x000B0620
 CSWCameraOnAStick::CSWCameraOnAStick(CAurObject* pObject, CAurObject* pTarget)

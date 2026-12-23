@@ -5431,6 +5431,8 @@ ConsoleFunc ConVOverrideRenderValidatePath("OverrideRenderValidatePath", &Overri
 ConsoleFunc ConVfFloorHeight("fFloorHeight", &fFloorHeight);
 ConsoleFunc ConVfRoofHeight("fRoofHeight", &fRoofHeight);
 ConsoleFunc ConVEnablePathValidation("EnablePathValidation", &EnablePathValidation);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00219FA0
 static char* warpforward(char* szValue)
 {
@@ -5471,6 +5473,7 @@ static char* warpforward(char* szValue)
     }
     return "Failure!";
 }
+#ifdef _XBOX
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
 // Xbox 0x00219B40
 BOOL CServerExoAppInternal::TestSafeLocation(

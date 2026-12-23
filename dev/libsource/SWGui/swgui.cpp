@@ -1353,6 +1353,22 @@ void CSWGuiManager::RestoreOldMousePosition()  // PC 0x0040C7D0
         HandleMouseMove(m_nMouseX, m_nMouseY);
     }
 }
+// Dead code: not in the PC executable
+void CSWGuiManager::StoreMouseForMouseTeleportingToButtons()
+{
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseTeleporting)
+    {
+        StoreCurrentMousePosition();
+    }
+}
+// Dead code: not in the PC executable
+void CSWGuiManager::RestoreMouseForMouseTeleportingToButtons()
+{
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseTeleporting)
+    {
+        RestoreOldMousePosition();
+    }
+}
 #endif
 // PC 0x0040C830  Xbox 0x002FC1F0
 BOOL CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)

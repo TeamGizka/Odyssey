@@ -6,6 +6,19 @@ void CSWCreatureStatsUpdate::SetCombatInformation(CCombatInformation* pInfo)
 {
     *m_pCombatInformation = *pInfo;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCreatureStatsUpdate::HasFeat(unsigned short nFeat)
+{
+    for (int i = 0; i < m_lstFeats.num; i++)
+    {
+        if (m_lstFeats[i] == nFeat)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 // PC 0x005CAF10  Xbox 0x00244540
 CSWCreatureStatsUpdate::CSWCreatureStatsUpdate()
 {

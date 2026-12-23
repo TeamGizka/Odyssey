@@ -5909,6 +5909,7 @@ void CGuiInGame::HideAreaTransition()
         }
     }
 }
+
 // PC 0x0062EBE0  Xbox 0x0005A0E0
 BOOL CGuiInGame::GetBarkBubbleVisible(int& nTop)
 {
@@ -7282,7 +7283,7 @@ void CGuiInGame::ChangeCharacter()
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0005DD30
 void CGuiInGame::ShowAreaTransition(OBJECT_ID oidArea,
                                          const Vector& vPosition)
@@ -7315,6 +7316,7 @@ void CGuiInGame::ShowAreaTransition(OBJECT_ID oidArea,
     else
         HideAreaTransition();
 }
+#ifdef _XBOX
 // Xbox 0x0005A120
 OBJECT_ID CGuiInGame::GetAreaTransitionObject()
 {

@@ -1484,12 +1484,17 @@ CClientOptions::CClientOptions()
 
 #include "aurconsole.h"
 #include <stdlib.h>
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x0005F730
 void UnlockMovie(char* szArgs)
 {
     g_sUnlockedMovie = szArgs;
 }
+#ifdef _XBOX
 ConsoleFunc ConFUnlockMovie("UnlockMovie", UnlockMovie);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x0005F910
 int setnumshadowlights(char* szArgs)
 {
@@ -1504,7 +1509,10 @@ int setnumshadowlights(char* szArgs)
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nNumShadowLights;
 }
+#ifdef _XBOX
 ConsoleFunc ConFsetnumshadowlights("setnumshadowlights", setnumshadowlights);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x000601D0
 char* showallmovies(char* szArgs)
 {
@@ -1515,7 +1523,10 @@ char* showallmovies(char* szArgs)
     }
     return "Success";
 }
+#ifdef _XBOX
 ConsoleFunc ConFshowallmovies("showallmovies", showallmovies);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00060200
 int setcreaturewindmode(char* szArgs)
 {
@@ -1529,5 +1540,6 @@ int setcreaturewindmode(char* szArgs)
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCreatureWindMode;
 }
+#ifdef _XBOX
 ConsoleFunc ConFsetcreaturewindmode("setcreaturewindmode", setcreaturewindmode);
 #endif

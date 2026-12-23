@@ -385,6 +385,7 @@ public:
     void SetFeedbackInfo(const CExoString& sFeedback);
     void GetFeedbackInfo(CExoString& sFeedback, unsigned long& nTime);
     void DetachFromServerObject();
+    Vector GetCutsceneDummyPosition();
     BOOL SetLoopingAnimation(unsigned short nAnimation);
     BOOL SetAlpha(float fAlpha, unsigned char nFlags);
     float GetAlpha();

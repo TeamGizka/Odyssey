@@ -1965,8 +1965,8 @@ static void AddVisibleTriMeshes(nodedata* pNodeData, List<Plane>& planes)
 }
 #endif
 
-#ifdef _XBOX
 Scene* FindScene(char* sName);
+// Dead code: not in the PC executable
 // Xbox 0x002B8ED0
 char* setbsphere(char* sArguments)
 {
@@ -1980,6 +1980,7 @@ char* setbsphere(char* sArguments)
     pModel->m_fRadius = (float)atof(sToken);
     return "1";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002B8F70
 char* setfadetoalways(char* sArguments)
 {
@@ -1987,4 +1988,3 @@ char* setfadetoalways(char* sArguments)
     Scene::geomFadeEnabled = CAurScene::ALWAYS_FADE;
     return "SUCCESS";
 }
-#endif

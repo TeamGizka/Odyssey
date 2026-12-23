@@ -4244,29 +4244,34 @@ bool Gob::IsVisibilityTested()
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00295220
 const char* lasthitpart(char* sCommand)
 {
     return hitpartname ? hitpartname : "NULL";
 }
+#ifdef _XBOX
 // Xbox 0x002953B0
 const char* spewpltnames(char* sCommand)
 {
     spewpltfp = fopen("D:\\override\\filenamesofplts", "wb");
     return "SPEWING";
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002953D0
 const char* quitspewing(char* sCommand)
 {
     fclose(spewpltfp);
     return "CLOSESD";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002958F0
 const char* lastspawned(char* sCommand)
 {
     return lastspawnedobject;
 }
+// Dead code: not in the PC executable
 // Xbox 0x00296740
 const char* gobdisablefog(char* sCommand)
 {
@@ -4278,6 +4283,7 @@ const char* gobdisablefog(char* sCommand)
     pGob->DisableFog();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00296770
 const char* gobenablefog(char* sCommand)
 {
@@ -4289,6 +4295,7 @@ const char* gobenablefog(char* sCommand)
     pGob->EnableFog();
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00296830
 const char* removeaddin(char* sCommand)
 {
@@ -4308,6 +4315,7 @@ const char* removeaddin(char* sCommand)
     pGob->PlayAnimation("ca1slashl", 1.0f, 0, 0);
     return "Removed add-in anims";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00296EA0
 const char* enablebumpout(char* sCommand)
 {
@@ -4330,6 +4338,7 @@ const char* enablebumpout(char* sCommand)
     pGob->EnableRenderBumpedOut(sTexture, fDistance);
     return "success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00296F40
 const char* getmaximumlightradius(char* sCommand)
 {
@@ -4348,6 +4357,7 @@ const char* getmaximumlightradius(char* sCommand)
     sprintf(sResult, "Maximum light radius for %s is %.2f", sName, pGob->GetMaximumLightRadius());
     return sResult;
 }
+// Dead code: not in the PC executable
 // Xbox 0x00297340
 const char* setcolorshifting(char* sCommand)
 {
@@ -4377,6 +4387,7 @@ const char* setcolorshifting(char* sCommand)
     pGob->SetColorShifting(Vector(fRed, fGreen, fBlue), fAlpha, bPropagate);
     return "Success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00298DB0
 const char* rt(char* sCommand)
 {
@@ -4393,6 +4404,7 @@ const char* rt(char* sCommand)
     pGob->ReplaceTexture(sNewTexture, sOldTexture);
     return "Replaced the texture";
 }
+#ifdef _XBOX
 // Xbox 0x00298EC0
 const char* setgobshit(char* sCommand)
 {
@@ -4444,6 +4456,8 @@ const char* exposeparts(char* sCommand)
     exportparts(pGob, pGob->m_pRootPart);
     return "OK";
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00299990
 const char* behaviormessage(char* sCommand)
 {
@@ -4465,6 +4479,7 @@ const char* behaviormessage(char* sCommand)
     pGob->BehaviorMessage(sMessage);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00299A10
 const char* attach(char* sCommand)
 {
@@ -4510,6 +4525,7 @@ const char* attach(char* sCommand)
     }
     return "success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00299B60
 const char* setgobscheme(char* sCommand)
 {
@@ -4533,6 +4549,7 @@ const char* setgobscheme(char* sCommand)
     }
     return pGob->ReplaceTexture(sPalette, sTexture, 256, anColors, 0) ? "Success" : "Failure";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00299C20
 const char* setprimarygob(char* sCommand)
 {
@@ -4551,6 +4568,7 @@ const char* setprimarygob(char* sCommand)
     pGob->SetLightPriority(nPriority);
     return "Success, set the primary gob";
 }
+// Dead code: not in the PC executable
 // Xbox 0x00299C90
 const char* setbboxongob(char* sCommand)
 {
@@ -4578,6 +4596,7 @@ const char* setbboxongob(char* sCommand)
     }
     return "Success.";
 }
+// Dead code: not in the PC executable
 // Xbox 0x0029A070
 const char* message(char* sCommand)
 {
@@ -4600,6 +4619,7 @@ const char* message(char* sCommand)
     pGob->m_pBehavior->Message(sMessage);
     return "OK";
 }
+#ifdef _XBOX
 // Xbox 0x0029A140
 const char* purgemodels(char* sCommand)
 {
@@ -4623,8 +4643,8 @@ const char* purgemodels(char* sCommand)
 }
 #endif
 
-#ifdef _XBOX
 char* bload(char* sArguments);
+// Dead code: not in the PC executable
 // Xbox 0x0029D920
 const char* spawnbload(char* sCommand)
 {
@@ -4643,6 +4663,7 @@ const char* spawnbload(char* sCommand)
     FuncInterp("attach [lastspawned] scene");
     return pObject ? "success" : "failure";
 }
+#ifdef _XBOX
 // Xbox 0x0029F670
 const char* controlpart(char* sCommand)
 {

@@ -610,6 +610,16 @@ int CSWCAnimBase::SetMaxMotionBlurLength(float fLength)
 {
     return m_pModel != NULL;
 }
+
+// Dead code: not in the PC executable
+Vector CSWCAnimBase::GetCutsceneDummyPosition()
+{
+    if (m_pModel != NULL)
+    {
+        return m_pModel->GetCutsceneDummyPosition();
+    }
+    return Vector(0.0f, 0.0f, 0.0f);
+}
 // PC 0x0069DE50  Xbox 0x000C9C60
 void CSWCAnimBase::EnableDistortion()
 {

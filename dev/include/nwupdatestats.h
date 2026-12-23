@@ -16,6 +16,7 @@ public:
     ~CSWCreatureStatsUpdate();
 
     void SetCombatInformation(CCombatInformation* pInfo);
+    BOOL HasFeat(unsigned short nFeat);
     void ClearEffectIcons();
 
     CExoArrayList<unsigned short> m_lstFeats;

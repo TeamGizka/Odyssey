@@ -442,11 +442,13 @@ public:
     unsigned long ReadDWORD(int nBits = 32);
     int ReadINT(int nBits = 32);
     float ReadFLOAT(float fDefault = 1.0f, int nBits = 32);
+    float ReadFLOAT(float fLowerRange, float fUpperRange, int nBits);
     CExoString ReadCExoString(int nBits = 32);
     void CreateWriteMessage(unsigned long nMsgLen = 128, unsigned long nRecipient = 0xFFFFFFFF,
                             BOOL bHighPriority = TRUE);
     void WriteBOOL(BOOL bValue);
     void WriteFLOAT(float fValue, float fDefault = 1.0f, int nBits = 32);
+    void WriteFLOAT(float fValue, float fLowerRange, float fUpperRange, int nBits);
     void WriteCExoString(const CExoString& sValue, int nBits = 32);
     Vector ReadVector();
     void WriteVector(const Vector& vValue);
@@ -1898,20 +1900,14 @@ public:
     int HandleServerToPlayerPlayModuleCharacterList(unsigned char nMinor);
     BOOL SendPlayerToServerCheat_ShowServerMem();
     BOOL SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oidKiller);
-#ifdef _XBOX
-
     BOOL SendPlayerToServerCheat_DebugMode(BOOL bDebugMode);
     BOOL SendPlayerToServerCheat_ComputeSafeLocation();
-#endif
     BOOL SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget, unsigned short nVisualEffect,
                                                   float fDuration, OBJECT_ID oidSource,
                                                   unsigned char nType);
-#ifdef _XBOX
-
     BOOL SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace);
     BOOL SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vPosition, const CResRef& cResRef,
                                     unsigned char nA, unsigned char nB, unsigned char nC);
-#endif
     BOOL SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition, const CExoString& sTemplate);
 };
 

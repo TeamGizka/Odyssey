@@ -1359,25 +1359,28 @@ void LightManager::DebugPrintLightInfo(int nMaxLights, Vector vPosition)
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002F2900
 void AurSetHeadLightProperties(Vector vDiffuse, Vector vAmbient)
 {
     headlightdiffuse = vDiffuse;
     headlightambient = vAmbient;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002F2940
 char* enableheadlight(char* sArguments)
 {
     AurEnableHeadLight();
     return "Success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002F2950
 char* disableheadlight(char* sArguments)
 {
     AurDisableHeadLight();
     return "Success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002F2960
 char* setheadlightproperties(char* sArguments)
 {
@@ -1392,6 +1395,7 @@ char* setheadlightproperties(char* sArguments)
     AurSetHeadLightProperties(vDiffuse, vAmbient);
     return "Success";
 }
+#ifdef _XBOX
 // Xbox 0x002F3770
 void LightManager::SetMaxLights(int nMaxLights)
 {

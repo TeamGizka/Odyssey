@@ -658,8 +658,8 @@ CAurCamera* NewCAurCamera(char* sName)
     return new Camera(sName);
 }
 
-#ifdef _XBOX
 Gob* FindGob(char* sName);
+// Dead code: not in the PC executable
 // Xbox 0x002BC7B0
 char* beginviewangleanim(char* sArguments)
 {
@@ -672,6 +672,7 @@ char* beginviewangleanim(char* sArguments)
     pCamera->BeginViewAngleAnimation(fAngle, fLength, nInterpType);
     return "success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002BC820
 char* endviewangleanim(char* sArguments)
 {
@@ -679,4 +680,3 @@ char* endviewangleanim(char* sArguments)
     pCamera->EndViewAngleAnimation(true);
     return "success";
 }
-#endif

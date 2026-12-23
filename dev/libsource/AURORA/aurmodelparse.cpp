@@ -2407,7 +2407,7 @@ void ImportMaxTree(char* sCommand, MaxTree* pTree)
     }
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002C1260
 void beginmodelgeom(char* sCommand)
 {
@@ -2418,6 +2418,7 @@ void beginmodelgeom(char* sCommand)
     ImportMaxTree(sCommand, currentmodel);
     currentmodel->SynchronizeTree(currentmodel->m_pSuperModel);
 }
+// Dead code: not in the PC executable
 // Xbox 0x002C13E0
 void secondaryclassification(char* sType)
 {
@@ -2426,6 +2427,7 @@ void secondaryclassification(char* sType)
         currentmodel->m_Classification.m_bNoQuaternionCompression = 1;
     }
 }
+// Dead code: not in the PC executable
 // Xbox 0x002C1400
 void ignorefog(char* sCommand)
 {
@@ -2437,6 +2439,7 @@ void ignorefog(char* sCommand)
         currentmodel->m_bModelOptionEnabled = 0;
     }
 }
+#ifdef _XBOX
 // Xbox 0x002C1650
 const char* setsupermodel(char* sCommand)
 {

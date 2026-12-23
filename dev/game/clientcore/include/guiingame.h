@@ -427,7 +427,6 @@ public:
     void EndDialogCamera();
 #ifdef _XBOX
 
-    void ShowAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     OBJECT_ID GetAreaTransitionObject();
 
 #else
@@ -435,6 +434,7 @@ public:
     void UpdateAreaTransitionGUI();
 #endif
     void HideAreaTransition();
+    void ShowAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     Vector GetAreaTranstionPosition();
     BOOL SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected);
     BOOL InitializePlaceableCameras(int nCameras);

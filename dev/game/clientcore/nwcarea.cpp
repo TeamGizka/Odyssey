@@ -2285,6 +2285,8 @@ BOOL CSWCArea::LoadBorder()
 
 
 
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00034B60
 char* setweatherdensity(char* sArguments)
 {
@@ -2306,6 +2308,7 @@ char* setweatherdensity(char* sArguments)
     }
     return "Success";
 }
+#ifdef _XBOX
 ConsoleFunc ConFsetweatherdensity("setweatherdensity", setweatherdensity);
 #endif
 
@@ -2314,28 +2317,36 @@ ConsoleFunc ConFsetweatherdensity("setweatherdensity", setweatherdensity);
 
 #include "aurconsole.h"
 
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00034BE0
 char* sethighlightamplitude(char* szArgs)
 {
     return "Success";
 }
+// Dead code: not in the PC executable
 char* sethighlightfrequency(char* szArgs)
 {
     return "Success";
 }
+// Dead code: not in the PC executable
 char* sethighlightsize(char* szArgs)
 {
     return "Success";
 }
+// Dead code: not in the PC executable
 char* sethighlightintensity(char* szArgs)
 {
     return "Success";
 }
+#ifdef _XBOX
 ConsoleFunc ConFsethighlightamplitude("sethighlightamplitude", sethighlightamplitude);
 ConsoleFunc ConFsethighlightfrequency("sethighlightfrequency", sethighlightfrequency);
 ConsoleFunc ConFsethighlightsize("sethighlightsize", sethighlightsize);
 ConsoleFunc ConFsethighlightintensity("sethighlightintensity", sethighlightintensity);
 
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x000379E0
 char* daytonight(char* szArgs)
 {
@@ -2350,8 +2361,11 @@ char* daytonight(char* szArgs)
     g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDay = 0.0f;
     return "Success";
 }
+#ifdef _XBOX
 ConsoleFunc ConFdaytonight("daytonight", daytonight);
 
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x00037A80
 char* nighttoday(char* szArgs)
 {
@@ -2366,5 +2380,6 @@ char* nighttoday(char* szArgs)
     g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDay = 0.0f;
     return "Success";
 }
+#ifdef _XBOX
 ConsoleFunc ConFnighttoday("nighttoday", nighttoday);
 #endif

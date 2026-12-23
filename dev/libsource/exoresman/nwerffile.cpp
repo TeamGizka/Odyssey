@@ -659,6 +659,15 @@ BOOL CERFFile::ReadData(const CExoString& sFileName)
     return TRUE;
 }
 
+// Dead code: not in the PC executable
+BOOL CERFRes::ReadData(CExoFile& file)
+{
+    m_pData = new unsigned char[m_nSize];
+    file.Seek(m_nOffset, 0);
+    file.Read(m_pData, m_nSize, 1);
+    return TRUE;
+}
+
 // PC 0x005DCFC0  Xbox 0x00149EB0
 BOOL CERFFile::Create(CExoString& sFileName)
 {

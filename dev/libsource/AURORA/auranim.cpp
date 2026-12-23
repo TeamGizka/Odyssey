@@ -2153,9 +2153,8 @@ static inline void TraceAnimation()
 {
 }
 
-#ifdef _XBOX
-
 Gob* FindGob(char* sName);
+// Dead code: not in the PC executable
 // Xbox 0x002D7310
 const char* beginlookatanimate(char* sCommand)
 {
@@ -2181,6 +2180,7 @@ const char* beginlookatanimate(char* sCommand)
     pLooking->BeginLookAtAnimate(pLookAt, sLookAtPart, sLookingPart, 60.0f, 45.0f, 0.25f, 10.0f);
     return "success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D73D0
 const char* endlookatanimate(char* sCommand)
 {
@@ -2192,16 +2192,19 @@ const char* endlookatanimate(char* sCommand)
     pGob->EndLookAtAnimate();
     return "success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D7400
 int animqueue(char* sCommand)
 {
     return Gob::ANIMATION_FLAG_QUEUE;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D7410
 int animremove(char* sCommand)
 {
     return Gob::ANIMATION_FLAG_STOP;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D7980
 const char* addflag(char* sCommand)
 {
@@ -2220,6 +2223,7 @@ const char* addflag(char* sCommand)
     pGob->AddAnimationFlag(nFlag);
     return "Success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D79E0
 const char* play(char* sCommand)
 {
@@ -2247,6 +2251,7 @@ const char* play(char* sCommand)
     }
     return "success";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D7AA0
 const char* getanim(char* sCommand)
 {
@@ -2272,6 +2277,7 @@ const char* getanim(char* sCommand)
     sprintf(sResult, "animation found: time=%.2f, length=%.2f", fTime, fLength);
     return sResult;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002D9FE0
 const char* animadvance(char* sCommand)
 {
@@ -2317,7 +2323,6 @@ const char* animadvance(char* sCommand)
     sprintf(sResult, "%s %s %f", sName, pRun->m_pAnimation->m_sName, pRun->m_fTime);
     return sResult;
 }
-#endif
 
 #ifdef _XBOX
 void AnimateHierarchy(Part* pPart, MdlNode* pNode, float fTime, float fPreviousTime, float fWeight, bool bBlend);

@@ -122,6 +122,7 @@ class CAurTexture : public SafePointerList<CAurTexture>
 {
 public:
     CAurTexture();
+    void SetAlphaMean(float fAlphaMean);
     virtual ~CAurTexture();
     virtual CAurTextureBasic* AsCAurTextureBasic()  // PC 0x0063E7F0
     {

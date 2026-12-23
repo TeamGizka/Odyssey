@@ -161,6 +161,7 @@ public:
     void Control_CheckAndUpdateCameraStyle();
     void Control_SetCameraInintalState();
     Quaternion Control_SetCameraOrientation(float fTimeStep);
+    void SetCombatCamera(CAurObject* pTarget);
     Quaternion Control_UpdateCameraDesiredOrientation(Quaternion qOrientation,
                                                        float fTimeStep);
     Vector Control_ComputeNewCameraPosition(Vector vDesiredPosition,
@@ -236,6 +237,8 @@ public:
     virtual ~CSWCameraFreeLook();
     CSWCameraFreeLook(CCameraSettings& settings);
     virtual int Control(float fTimeStep);
+    void ChangeTarget(CAurObject* pTarget, BOOL bSnap);
+    void SaveCameraSettings(CCameraSettings& settings);
     virtual void Message(char* sMessage);
     virtual int GetType()  // PC 0x0063A6B0  Xbox 0x000B0E10
     {

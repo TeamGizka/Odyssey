@@ -59,6 +59,7 @@ public:
     void UnloadLight();
     void ActionMenuSecurity(OBJECT_ID oidUser, CSWCCreature* pCreature);
     void ActionMenuExamine(OBJECT_ID oidUser, CSWCCreature* pCreature);
+    void MenuActionUseComputerSpike(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void ActionMenuGiveItem(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);

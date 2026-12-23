@@ -24,6 +24,8 @@ public:
     enum { MOUSE_MODE_SOFTWARE = 1 };
     CExoInput();
     virtual ~CExoInput();
+    int GetNumberJoysticks();
+    BOOL IsJoystickActive();
 
     virtual void Configure();
     void UpdateJoysticks();
@@ -57,6 +59,7 @@ public:
 
     BOOL CreateNewEvent(unsigned long nEvent, int nType, int nClass,
                         unsigned long nControl, unsigned long nControl2);
+    void CreateNewEventInClass(unsigned long nEvent, int nType, unsigned long nInputClass, int nClass, unsigned long nControl, unsigned long nControl2);
 
     enum EventType
     {

@@ -56,10 +56,24 @@ extern "C" CAppManager* g_pAppManager;
 
 
 
+#define OBJECT_LOOKUP_TABLE_SIZE 16
+
 class CObjectLookupTable
 {
 public:
-    char* m_pTable;
+    CObjectLookupTable();
+
+    unsigned long AddID(OBJECT_ID nID);
+    OBJECT_ID GetIDFromIndex(unsigned long nIndex);
+    unsigned long GetIndexFromID(OBJECT_ID nID);
+    void Touch(unsigned long nIndex);
+    void GetUpdate(void* pData, unsigned long* pSize);
+    void Update(void* pData, unsigned long nSize);
+
+    OBJECT_ID* m_pTable;
+    unsigned long m_nFirst;
+    unsigned long m_nNext;
+    unsigned long m_nReserved;
 };
 
 class CObjectTableManager

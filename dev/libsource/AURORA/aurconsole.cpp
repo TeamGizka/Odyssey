@@ -1065,16 +1065,20 @@ template <> void funcholder<Quaternion*>::PreEngage(char* sArguments)
 
     sprintf(returnvalue, "%f %f %f", fYaw, fPitch, Roll(*m_pFunction));
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002A05D0
 void HistoryOn()
 {
     g_bKeepHistory = true;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A05E0
 void HistoryOff()
 {
     g_bKeepHistory = false;
 }
+// Dead code: not in the PC executable
 // Xbox 0x002A0690
 int DeleteFuncWithPrefix(char* sPrefix)
 {
@@ -1092,6 +1096,7 @@ int DeleteFuncWithPrefix(char* sPrefix)
 
     return nDeleted;
 }
+#ifdef _XBOX
 // Xbox 0x002A0700
 char* echo(char* sArguments)
 {
@@ -1233,6 +1238,8 @@ char* outputmodel(char* sArguments)
 
     return "SUCCESS";
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002A0B70
 char* bload(char* sArguments)
 {
@@ -1245,6 +1252,7 @@ char* bload(char* sArguments)
 
     return "SUCCESS";
 }
+#ifdef _XBOX
 
 const char* spawn(char* sArguments);
 // Xbox 0x002A0B90

@@ -11450,6 +11450,8 @@ void soundrolloff(char* szArgs)
 }
 ConsoleFunc ConFsoundrolloff("soundrolloff", soundrolloff);
 ConsoleFunc ConFSetFramesPerSecond("SetFramesPerSecond", SetFramesPerSecond);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x0001C6B0
 char* SetMovieFrameRate(char* szArgs)
 {
@@ -11462,7 +11464,10 @@ char* SetMovieFrameRate(char* szArgs)
     g_nSetMovieFrameRate = 0;
     return "Frame rate returned to normal.";
 }
+#ifdef _XBOX
 ConsoleFunc ConFSetMovieFrameRate("SetMovieFrameRate", SetMovieFrameRate);
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x0001C6E0
 char* MarkLog(char* szArgs)
 {
@@ -11470,6 +11475,7 @@ char* MarkLog(char* szArgs)
     g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
     return "Log has been duly noted!";
 }
+#ifdef _XBOX
 ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
 
 #include "nwsmodule.h"

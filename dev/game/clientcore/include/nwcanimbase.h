@@ -137,6 +137,7 @@ public:
     virtual BOOL DisableBumpedOutShell();
     virtual BOOL SetMotionBlur(BOOL bBlur);
     virtual int SetMaxMotionBlurLength(float fLength);
+    Vector GetCutsceneDummyPosition();
     virtual float GetAnimationLength(unsigned short nAnimation);
     virtual float GetAnimationTime(unsigned short nAnimation);
     virtual CExoString GetAnimationName(unsigned short nAnimation);

@@ -713,13 +713,15 @@ CSWMGBehaviorFire::~CSWMGBehaviorFire()
 {
 }
 
-#ifdef _XBOX
 Gob* FindGob(char* sName);
 Scene* FindScene(char* sName);
+#ifdef _XBOX
 // Xbox 0x002C0230
 CAurBehaviorNavigate::~CAurBehaviorNavigate()
 {
 }
+#endif
+// Dead code: not in the PC executable
 // Xbox 0x002BEBD0
 const char* nullscene(char* sCommand)
 {
@@ -731,6 +733,7 @@ const char* nullscene(char* sCommand)
     pGob->SetScene(0);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002BEC00
 const char* setscene(char* sCommand)
 {
@@ -754,6 +757,7 @@ const char* setscene(char* sCommand)
     pGob->SetScene(pScene);
     return "OK";
 }
+// Dead code: not in the PC executable
 // Xbox 0x002C03D0
 const char* navigate(char* sCommand)
 {
@@ -767,4 +771,3 @@ const char* navigate(char* sCommand)
     pGob->SetScene(pScene);
     return "OK";
 }
-#endif

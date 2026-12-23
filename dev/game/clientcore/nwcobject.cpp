@@ -2148,6 +2148,16 @@ void CSWCObject::DetachFromServerObject()
 {
     m_pServerObject = NULL;
 }
+
+// Dead code: not in the PC executable
+Vector CSWCObject::GetCutsceneDummyPosition()
+{
+    if (m_pAnimBase != NULL)
+    {
+        return m_pAnimBase->GetCutsceneDummyPosition();
+    }
+    return Vector(0.0f, 0.0f, 0.0f);
+}
 // PC 0x0063D540  Xbox 0x000979B0
 void CSWCObject::EnableDistortion()
 {

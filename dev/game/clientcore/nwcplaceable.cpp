@@ -963,6 +963,20 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,
 #endif
 
 // Dead code: not in the PC executable
+void CSWCPlaceable::MenuActionUseComputerSpike(OBJECT_ID oidItem, CSWCCreature* pCreature)
+{
+    if (GetServerObject() != NULL)
+    {
+        CSWSPlaceable* pPlaceable = GetServerObject()->AsSWSPlaceable();
+        if (pPlaceable != NULL)
+        {
+            pPlaceable->ApplyComputerSpikeBonus(oidItem);
+        }
+    }
+    UsePlaceable(oidItem, pCreature);
+}
+
+// Dead code: not in the PC executable
 void CSWCPlaceable::ActionMenuGiveItem(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
     pCreature->PerformGiveItem(oidItem, m_nId, 1);

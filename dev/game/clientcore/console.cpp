@@ -830,7 +830,7 @@ ConsoleFunc ConFToggleLiveContentIgnore("ToggleLiveContentIgnore", ToggleLiveCon
 
 extern BOOL g_bEnableScreenCapture;
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0003A8A0
 char* fps(char* szArgs)
 {
@@ -868,7 +868,6 @@ char* fps(char* szArgs)
             1.0f / fAverageFrameTime, fFrameTime);
     return szFPS;
 }
-#endif
 
 // Dead code: not in the PC executable
 // Xbox 0x0003AA00
@@ -909,7 +908,7 @@ char* MacroPlay(char* szArgs)
     return "Playing Macro...";
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x0003AC80
 int keyboardmode(char* szArgs)
 {
@@ -927,6 +926,7 @@ int keyboardmode(char* szArgs)
     }
     return g_pExoInput->GetKeyboardMode() != FALSE;
 }
+#ifdef _XBOX
 // Xbox 0x0003ACD0
 char* PlayMovie(char* szArgs)
 {

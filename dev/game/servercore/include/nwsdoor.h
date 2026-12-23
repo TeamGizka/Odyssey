@@ -175,6 +175,7 @@ public:
     void MoveToNextOpenState();
     void SetOrientation(Quaternion);
     BOOL InDoor(Vector);
+    CSWCDoor* GetClientDoor();
     BOOL GetMeshBoundingBox(Vector, Vector, Vector&, Vector&);
     BOOL OpenDoor(OBJECT_ID);
     void PostProcess();

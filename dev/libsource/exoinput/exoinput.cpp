@@ -1,5 +1,6 @@
 #include "exoinput.h"
 #include "exoinputinternal.h"
+#include "exorawinputinternal.h"
 #include "swmain.h"
 
 #define EXOINPUT_DEBUG 0
@@ -283,6 +284,17 @@ BOOL CExoInput::CreateNewEvent(unsigned long nEvent, int nType, int nClass,
     return m_pcExoInputInternal->CreateNewEvent(nEvent, nType, nClass, nControl,
                                                 nControl2);
 }
+
+// Dead code: not in the PC executable
+void CExoInput::CreateNewEventInClass(unsigned long nEvent, int nType,
+                                      unsigned long nInputClass, int nClass,
+                                      unsigned long nControl,
+                                      unsigned long nControl2)
+{
+    m_pcExoInputInternal->CreateNewEvent(nEvent, nType, nClass, nControl,
+                                         nControl2);
+    m_pcExoInputInternal->AddEvent(nEvent, nInputClass);
+}
 // PC 0x005DF470  Xbox 0x00139ED0
 void CExoInput::AddEvent(unsigned long nEvent, unsigned long nInputClass)
 {
@@ -388,6 +400,18 @@ CExoInput::~CExoInput()
         delete m_pcExoInputInternal;
         m_pcExoInputInternal = NULL;
     }
+}
+
+// Dead code: not in the PC executable
+int CExoInput::GetNumberJoysticks()
+{
+    return (unsigned char)m_pcExoInputInternal->m_pRawInput->m_nJoysticks;
+}
+
+// Dead code: not in the PC executable
+BOOL CExoInput::IsJoystickActive()
+{
+    return m_pcExoInputInternal->m_pRawInput->m_nJoysticks > 0;
 }
 // PC 0x005DF540  Xbox 0x00139FA0
 void CExoInput::SetActive(BOOL bActive)
