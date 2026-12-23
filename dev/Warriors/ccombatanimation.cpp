@@ -622,7 +622,7 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
 // PC 0x004409A0
 void CCombatAnimation::PlayDeadAnimation()
 {
-    m_cAdvAnimQueue.RemoveElement(m_cAdvAnimQueue.m_nHead);
+    m_cAdvAnimQueue.RemoveHead();
     m_cAdvAnimQueue.RemoveElement(COMBAT_ANIM_QUEUE_SIZE);
     m_pCreature->ToggleWeaponStreak(FALSE);
     if (m_pCreature->GetStatus(STATUS_DEAD_FRONT))
@@ -712,7 +712,7 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, int bTransitio
         PlayDeadAnimation();
         return;
     }
-    m_cAdvAnimQueue.RemoveElement(m_cAdvAnimQueue.m_nHead);
+    m_cAdvAnimQueue.RemoveHead();
     m_cAdvAnimQueue.RemoveElement(COMBAT_ANIM_QUEUE_SIZE);
     if (m_pCreature->AsCPlayerCreature())
     {

@@ -119,6 +119,7 @@ public:
     void RecalculateEndOfQueue();
     BOOL ResynchAnimQueue();
 
+    void RemoveHead() { RemoveElement(m_nHead); }
     int GetHeadAnimation() { return m_aQueue[m_nHead].m_nAnimation; }
     int GetHeadMove() { return m_aQueue[m_nHead].m_nReserved4; }
     int GetHeadStyle() { return m_aQueue[m_nHead].m_nStyle; }
