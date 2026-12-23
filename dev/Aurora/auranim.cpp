@@ -1523,7 +1523,7 @@ void PartCloth::DoCollisions()
     {
         for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; ++nList)
         {
-            for (int nObject = 0; nObject < currentscene->m_alstObjects[nList].m_nCount; ++nObject)
+            for (int nObject = 0; nObject < currentscene->m_alstObjects[nList].GetSize(); ++nObject)
             {
                 Gob* pGob = currentscene->m_alstObjects[nList][nObject];
                 if (pGob->GetObjectFlags(Gob::GOB_FLAG_HAS_COLLISIONS) && pGob != m_pAurObject)
@@ -1532,7 +1532,7 @@ void PartCloth::DoCollisions()
                     if ((vCenter - pGob->m_vPosition) * (vCenter - pGob->m_vPosition) < (pGob->m_fReserved1E8 + pNode->m_fSphereRadius) * (pGob->m_fReserved1E8 + pNode->m_fSphereRadius))
                     {
                         Vector vClosest;
-                        for (int nCollision = 0; nCollision < pGob->m_lstCollisions.m_nCount; ++nCollision)
+                        for (int nCollision = 0; nCollision < pGob->m_lstCollisions.GetSize(); ++nCollision)
                         {
                             PartCollision* pCollision = pGob->m_lstCollisions[nCollision];
                             if (pCollision->m_pNode->AsMdlNodeCollision()->m_bCollideWithRoomsOnly)
@@ -1584,7 +1584,7 @@ void PartCloth::DoCollisions()
     {
         Vector vMinimum;
         Vector vMaximum;
-        for (int nCollider = 0; nCollider < m_lColliders.m_nCount; ++nCollider)
+        for (int nCollider = 0; nCollider < m_lColliders.GetSize(); ++nCollider)
         {
             PartCollision* pCollision = m_lColliders[nCollider];
             pCollision->GetCollisionBox(vMinimum, vMaximum, pCollision->GetClothRadius());
@@ -1606,7 +1606,7 @@ void PartCloth::DoCollisions()
     }
 
     List<HardConstraint>& lHardConstraints = m_lHardConstraints;
-    for (int nIndex = 0; nIndex < lHardConstraints.m_nCount; ++nIndex)
+    for (int nIndex = 0; nIndex < lHardConstraints.GetSize(); ++nIndex)
     {
         HardConstraint& cConstraint = lHardConstraints[nIndex];
         Vector vPosition;
