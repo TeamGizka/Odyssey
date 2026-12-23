@@ -211,7 +211,7 @@ void CExoInputInternal::PauseRumble()
 #ifdef _XBOX
     m_pRawInput->PauseRumble();
 #else
-    m_pRawInput->m_nLastKey = 1;
+    m_pRawInput->m_bRumblePaused = TRUE;
 #endif
 }
 // PC 0x005DFFF0  Xbox 0x0013A1D0
@@ -220,7 +220,7 @@ void CExoInputInternal::UnpauseRumble()
 #ifdef _XBOX
     m_pRawInput->UnpauseRumble();
 #else
-    m_pRawInput->m_nLastKey = 0;
+    m_pRawInput->m_bRumblePaused = FALSE;
 #endif
 }
 // PC 0x005E0480  Xbox 0x0013A360

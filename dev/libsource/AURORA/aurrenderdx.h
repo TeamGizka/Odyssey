@@ -3,29 +3,22 @@
 
 extern LPDIRECT3DDEVICE8 g_pD3DDevice;
 
-extern int g_nMatrixMode;
 extern int g_nMatrixStackDepth;
-extern LPD3DXMATRIXSTACK g_pProjectionMatrixStack;
-extern LPD3DXMATRIXSTACK g_pViewMatrixStack;
-extern LPD3DXMATRIXSTACK g_pWorldMatrixStack;
-extern LPD3DXMATRIXSTACK g_pTextureMatrixStack;
 
 struct XGBuffer;
-struct DXVertexProgram
+struct AuroraShaderObject
 {
-    DXVertexProgram();
-    ~DXVertexProgram();
+    AuroraShaderObject();
+    ~AuroraShaderObject();
     XGBuffer* m_pConstants;
     XGBuffer* m_pCompiledShader;
     XGBuffer* m_pErrors;
     DWORD m_hShader;
 };
-extern List<DXVertexProgram*> g_listVertexPrograms;
-extern int g_bVertexProgramBound;
 
-struct DXTextureState
+struct TextureInfo
 {
-    DXTextureState()  // Xbox 0x0027F890
+    TextureInfo()  // Xbox 0x0027F890
     {
         m_nComponents = 0;
         m_nType = 0;
@@ -45,11 +38,6 @@ struct DXTextureState
     int m_nMinFilter;
     int m_nMipFilter;
 };
-extern int g_nCurrentTexture;
-extern List<D3DBaseTexture*> g_listTextures;
-extern List<DXTextureState*> g_listTextureStates;
-extern DXTextureState* g_pCurrentTextureState;
-extern D3DBaseTexture* g_pCurrentTexture;
 extern DWORD g_hGrassVertexShader;
 extern int g_bConvolutionSetUp;
 extern DWORD g_hConvolutionVertexShader;
@@ -61,9 +49,9 @@ extern int totalvertexpool4k;
 extern int totalindexpool;
 extern int totalindexpool4;
 
-unsigned long TranslatePoolUsage(unsigned long nUsage);
-unsigned long TranslatePoolFormat(unsigned long nFormat);
-unsigned long TranslatePoolLockFlags(unsigned long nFlags);
+unsigned long D3DUsageConvert(unsigned long nUsage);
+unsigned long D3DFormatConvert(unsigned long nFormat);
+unsigned long D3DLockModeConvert(unsigned long nFlags);
 
 extern const unsigned int streamTranslationTable[];
 
@@ -144,10 +132,10 @@ public:
     static void InitializeATIFragmentShaders();
     static void EnableFragmentShaders(int nShader, CAurTexture* pTexture0,
         CAurTexture* pTexture1, CAurTexture* pTexture2, CAurTexture* pTexture3);
-    static void DrawElementsInShadow(unsigned int nProgram,
-                                     unsigned long nLength,
-                                     const char* sProgram,
-                                     unsigned long* pnProgram);
+    static void LoadProgramNV(unsigned int nProgram,
+                              unsigned long nLength,
+                              const char* sProgram,
+                              unsigned long* pnProgram);
 
     static void DrawAxisAlignedFrame(const Vector& vMinimum,
                                      const Vector& vMaximum,
@@ -158,7 +146,7 @@ public:
 
         if (fAngle != 0.0f)
         {
-            int nMode = g_nMatrixMode;
+            int nMode = cm_dwCurrentTransformState;
             SetMatrixMode(3);
             PushCurrentMatrix();
             LoadMatrixIdentity();
@@ -170,7 +158,7 @@ public:
     {
         if (fAngle != 0.0f)
         {
-            int nMode = g_nMatrixMode;
+            int nMode = cm_dwCurrentTransformState;
             SetMatrixMode(3);
             PopCurrentMatrix();
             SetMatrixMode(nMode);
@@ -234,7 +222,7 @@ public:
     static unsigned long AddVertexPool(D3DVertexBuffer* pBuffer, unsigned long nSize);
     static unsigned long AddIndexPool(D3DIndexBuffer* pBuffer, unsigned long nSize);
     static D3DResource* GetPool(unsigned long nPool);
-    static void ReleasePools();
+    static void ShutdownPool();
 
     enum { SHADOW_CONSTANT_LIGHT_CLIP = 14, SHADOW_CONSTANT_LIGHT_VIEW = 16 };
     static void SetShadowLightConstants();
@@ -361,7 +349,6 @@ public:
                                        float fSourceWidth, float fSourceHeight);
     static void RenderSaturationAdjustment(unsigned int nTexture);
 
-    static void RenderBrightnessAdjustment(unsigned long nTexture);
     static bool cm_bPBuffersAllocated;
     static bool cm_bSetUpFrameBuffer;
     static void RenderSaturationAdjustmentATI(unsigned int nTexture);
@@ -527,7 +514,6 @@ public:
     static void Disable(Aurora::AuroraEnableEnums nCap);
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
 
-    static void SetTextureStageFlag(unsigned long nStage, int nValue);
 
     static D3DBaseTexture* cm_pCurrentTexture[4];
 
@@ -548,7 +534,7 @@ public:
 
     static void BindVertexProgram(int nProgram);
 
-    static void TrackMatrix();
+    static void SetUpMatrixConstantsForShaders();
 
     static void CopyTextureToTextureMemory(void* pImage, D3DLOCKED_RECT* pLock, int nWidth, int nHeight, int nFormat);
 
@@ -563,7 +549,7 @@ public:
 
     static void SetMatrixMode(int nMode)
     {
-        g_nMatrixMode = nMode;
+        cm_dwCurrentTransformState = nMode;
     }
 
     static void PushCurrentMatrix();
@@ -616,18 +602,18 @@ public:
         D3DDevice_SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
     }
 
-    static void GenPrograms(int nCount, unsigned int* pnPrograms);
+    static void GenProgramsNV(int nCount, unsigned int* pnPrograms);
 
-    static void ValidatePool(unsigned long nPool);
+    static void RestoreVertexBuffer(unsigned long nPool);
 
-    static void BackUpLights();
-    static void RestoreLights();
-    static void RenderToTexture(int nUnused, D3DTexture* pTarget, D3DBaseTexture* pSource, int nWidth,
-                                int nHeight, int nTargetWidth, int nTargetHeight);
-    static void CopyFrameBufferTexture(D3DBaseTexture* pSource, D3DTexture* pTarget);
+    static void BackUpGraphics();
+    static void RestoreGraphics();
+    static void RenderOverlayHelper(int nUnused, D3DTexture* pTarget, D3DBaseTexture* pSource, int nWidth,
+                                    int nHeight, int nTargetWidth, int nTargetHeight);
+    static void RenderFrameToTexture(D3DBaseTexture* pSource, D3DTexture* pTarget);
 
     static void ResetViewPort(int nX, int nY, int nWidth, int nHeight);
-    static void RemoveAllSquaresToRender();
+    static void RemoveAllDrawableSquares();
 
     static void DrawTriangles(int nFaces, List<MaxFace>& lFaces, unsigned long nVertexPool, int nVertexStride,
                               int nPositionOffset, short nVertexCount, unsigned long nColorPool,
@@ -637,6 +623,31 @@ public:
                                 unsigned long nPool, int nOffset, int nStride);
 
     static D3DTexture* cm_pAttenuationTexture;
+    static D3DTexture* cm_pBrightenRedTexture;
+    static D3DTexture* cm_pBrightenGreenTexture;
+    static D3DTexture* cm_pBrightenBlueTexture;
+    static int cm_nAliasingMode;
+    static List<AuroraShaderObject*> cm_listShaderObjects;
+    static D3DVIEWPORT8 cm_D3DViewPort;
+    static LPD3DXMATRIXSTACK cm_pProjectionStack;
+    static LPD3DXMATRIXSTACK cm_pViewStack;
+    static LPD3DXMATRIXSTACK cm_pWorldStack;
+    static LPD3DXMATRIXSTACK cm_pTextureStack;
+    static List<D3DVIEWPORT8> cm_listViewPortStack;
+    static List<D3DBaseTexture*> cm_listTextureList;
+    static List<TextureInfo*> cm_listTextureInfo;
+    static D3DBaseTexture* cm_pCurrentProcessingTexture;
+    static TextureInfo* cm_pCurrentProcessingTextureInfo;
+    static int cm_nCurrentProcessingTextureIndex;
+    static int cm_dwCurrentTransformState;
+    static int cm_eStencilFailState;
+    static int cm_eStencilZFailState;
+    static int cm_eStencilPassState;
+    static int cm_dwClearStencil;
+    static D3DCOLOR cm_pfClearColor;
+    static bool cm_bEnabledVertexProgram;
+    static int cm_bProgramLoaded;
+    static D3DTexture* cm_FrameBufTargetTexture;
 
     static void RenderOverlayConvolutionPyramid(D3DTexture* pTexture);
     static void RenderAccumulationBlur(D3DTexture* pFrame, D3DTexture* pAccumulation);
@@ -652,7 +663,7 @@ public:
     static DWORD CreateClientStateVertexShader();
 
     static DWORD GetVertexShader(int bSeparateStreams);
-    static unsigned int GetCurrentStageTID();
+    static unsigned int GetCurrentTID();
     static void SetForceDistortionTexture(CAurTexture* pTexture);
     static void ReleaseFrameTexture();
     static void SetFrameBufferMode(int nMode);
@@ -691,7 +702,6 @@ extern unsigned short g_nClientState;
 extern int g_bCustomVertexShader;
 extern float g_fBrightness;
 extern float aquadraticterm;
-extern D3DTexture* g_pFrameTexture;
 extern bool g_bFrameTextureReleased;
 extern int g_bFrameBufferModeChanged;
 extern int g_bFrameBufferChanged;
@@ -701,11 +711,11 @@ extern DWORD g_hGrassVertexShader;
 
 int GetPrimitiveCount(int nPrimitive, int nVertices);
 
-class DXBox
+class LocalDXBox
 {
 public:
-    DXBox(D3DDevice* pDevice);
-    ~DXBox()
+    LocalDXBox(D3DDevice* pDevice);
+    ~LocalDXBox()
     {
         m_pVertexBuffer->Release();
     }
@@ -753,16 +763,14 @@ enum DXPixelShader
     PIXEL_SHADER_WHITE = 27
 };
 extern unsigned long g_ahPixelShader[];
-extern int g_nFrameBufferMode;
 extern bool g_bRendererShutDown;
-extern int g_nLightBackUpDepth;
+extern int g_nGraphicsBackUpDepth;
 extern List<D3DLIGHT8> g_lstLightBackUp;
 extern List<unsigned long> g_lstVisibilityTests;
 extern int g_nStreamBufferIndex;
 extern __int64 g_nRenderStartTime;
 extern List<unsigned long> g_lstLights;
 extern int g_bInitializeLights;
-extern D3DVIEWPORT8 g_ViewPort;
 extern float g_fFrameBufferTime;
 
 extern int visualizeregular;
@@ -774,7 +782,6 @@ extern LPDIRECT3D8 g_pD3D;
 
 #define AUR_ENABLE_SPECIAL 0x7fffffff
 
-extern bool g_bVertexProgramEnabled;
 extern int g_nTexturingDisabled;
 extern int g_nCurrentBlendSource;
 extern int g_nCurrentBlendDestination;
@@ -786,7 +793,7 @@ inline void GLRender::Enable(Aurora::AuroraEnableEnums nCap)
     {
         if (nCap == Aurora::ENABLE_VERTEX_PROGRAM)
         {
-            g_bVertexProgramEnabled = true;
+            cm_bEnabledVertexProgram = true;
         }
         else if (nCap == Aurora::ENABLE_TEXTURE_2D)
         {
@@ -794,7 +801,7 @@ inline void GLRender::Enable(Aurora::AuroraEnableEnums nCap)
             for (int i = 0; i < 4; i++)
             {
                 g_pD3DDevice->SetTexture(i, cm_pCurrentTexture[i]);
-                SetTextureStageFlag(i, 0);
+                SetCurrentStageTID(i, 0);
             }
         }
         else if (nCap == Aurora::ENABLE_CULL_FACE)
@@ -815,12 +822,12 @@ inline void GLRender::Disable(Aurora::AuroraEnableEnums nCap)
     {
         if (nCap == Aurora::ENABLE_VERTEX_PROGRAM)
         {
-            g_bVertexProgramEnabled = false;
+            cm_bEnabledVertexProgram = false;
         }
         else if (nCap == Aurora::ENABLE_TEXTURE_2D)
         {
             g_pD3DDevice->SetTexture(cm_uiCurrentStage, NULL);
-            SetTextureStageFlag(cm_uiCurrentStage, 0);
+            SetCurrentStageTID(cm_uiCurrentStage, 0);
             cm_pCurrentTexture[cm_uiCurrentStage] = NULL;
         }
         else if (nCap == Aurora::ENABLE_CULL_FACE)
@@ -909,8 +916,6 @@ inline void GLRender::SetLightModel(const float* pfColor)
                                                (int)(pfColor[1] * 255.0f), (int)(pfColor[2] * 255.0f)));
 }
 
-extern D3DCOLOR g_nClearColor;
-extern int g_nClearStencil;
 
 extern D3DMATERIAL8 g_Material;
 extern int g_bMaterialDirty;
@@ -919,7 +924,7 @@ extern int g_nColorMaterialMode;
 
 inline void GLRender::ClearStencilValue(int nStencil)
 {
-    g_nClearStencil = nStencil;
+    cm_dwClearStencil = nStencil;
 }
 
 inline void GLRender::EnableColorMaterial()
@@ -1090,14 +1095,13 @@ inline void GLRender::Clear(unsigned long nFlags)
                         ((nFlags & 1) ? D3DCLEAR_TARGET : 0) |
                         ((nFlags & 2) ? D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL : 0) |
                         ((nFlags & 4) ? D3DCLEAR_STENCIL : 0),
-                        g_nClearColor, 1.0f, g_nClearStencil);
+                        cm_pfClearColor, 1.0f, cm_dwClearStencil);
 }
 
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
 extern float g_fViewPortScaleX;
 extern float g_fViewPortScaleY;
-extern List<D3DVIEWPORT8> g_lstViewPorts;
 // PC 0x00459170  Xbox 0x002BDC10
 inline void GLRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
 {
@@ -1127,8 +1131,8 @@ inline void GLRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         int nOffsetY = 0;
         if (nX != 0 || nY != 0)
         {
-            nOffsetY = g_lstViewPorts[g_lstViewPorts.m_nCount - 1].Y;
-            nOffsetX = g_lstViewPorts[g_lstViewPorts.m_nCount - 1].X;
+            nOffsetY = cm_listViewPortStack[cm_listViewPortStack.m_nCount - 1].Y;
+            nOffsetX = cm_listViewPortStack[cm_listViewPortStack.m_nCount - 1].X;
         }
         int nVisibleHeight;
         if (nOffsetY + nY + nHeight > g_nScreenHeight)
@@ -1155,12 +1159,12 @@ inline void GLRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         if (nX == 0 && nY == 0)
         {
 
-            g_lstViewPorts.SetSize(nX);
-            g_lstViewPorts.Add(viewport);
+            cm_listViewPortStack.SetSize(nX);
+            cm_listViewPortStack.Add(viewport);
         }
         else
         {
-            g_lstViewPorts.Add(viewport);
+            cm_listViewPortStack.Add(viewport);
         }
         g_pD3DDevice->SetViewport(&viewport);
     }
@@ -1180,36 +1184,36 @@ inline void GLRender::GetViewPort(int* pViewport)
 // Xbox 0x00012150
 inline void GLRender::LoadMatrixIdentity()
 {
-    switch (g_nMatrixMode)
+    switch (cm_dwCurrentTransformState)
     {
     case 2:
-        g_pWorldMatrixStack->LoadIdentity();
+        cm_pWorldStack->LoadIdentity();
         break;
     case 1:
-        g_pViewMatrixStack->LoadIdentity();
+        cm_pViewStack->LoadIdentity();
         if (g_fViewPortScaleX != 1.0f || g_fViewPortScaleY != 1.0f)
         {
             D3DXMATRIX mScale;
             D3DXMatrixScaling(&mScale, g_fViewPortScaleX, g_fViewPortScaleY, 1.0f);
-            g_pViewMatrixStack->MultMatrixLocal(&mScale);
+            cm_pViewStack->MultMatrixLocal(&mScale);
         }
         break;
     case 3:
-        g_pTextureMatrixStack->LoadIdentity();
+        cm_pTextureStack->LoadIdentity();
         break;
     case 0:
-        g_pProjectionMatrixStack->LoadIdentity();
+        cm_pProjectionStack->LoadIdentity();
         break;
     }
 }
 // Xbox 0x000128E0
 inline void GLRender::LoadViewIdentity()
 {
-    g_nMatrixMode = 1;
+    cm_dwCurrentTransformState = 1;
     LoadMatrixIdentity();
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
 }
 // PC 0x0045F8B0
 inline int AurCubeMapAvailable()
@@ -1237,37 +1241,37 @@ inline __int64 AurGetHighResolutionTime()  // Xbox 0x00012270
 // Xbox 0x00011E30
 inline void GLRender::SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
 {
-    g_nClearColor = D3DCOLOR_ARGB((int)(fAlpha * 255.0f), (int)(fRed * 255.0f), (int)(fGreen * 255.0f),
-                                  (int)(fBlue * 255.0f));
+    cm_pfClearColor = D3DCOLOR_ARGB((int)(fAlpha * 255.0f), (int)(fRed * 255.0f), (int)(fGreen * 255.0f),
+                                    (int)(fBlue * 255.0f));
 }
 
 inline void GLRender::ApplyMatrix(int nMode)
 {
-    g_nMatrixMode = nMode;
+    cm_dwCurrentTransformState = nMode;
     switch (nMode)
     {
     case 1:
-        g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
+        g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
         break;
     case 2:
-        g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
+        g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
         break;
     case 3:
         if (cm_pCurrentTexture[0])
         {
-            g_pD3DDevice->SetTransform(D3DTS_TEXTURE0, g_pTextureMatrixStack->GetTop());
+            g_pD3DDevice->SetTransform(D3DTS_TEXTURE0, cm_pTextureStack->GetTop());
         }
         if (cm_pCurrentTexture[1])
         {
-            g_pD3DDevice->SetTransform(D3DTS_TEXTURE1, g_pTextureMatrixStack->GetTop());
+            g_pD3DDevice->SetTransform(D3DTS_TEXTURE1, cm_pTextureStack->GetTop());
         }
         if (cm_pCurrentTexture[2])
         {
-            g_pD3DDevice->SetTransform(D3DTS_TEXTURE2, g_pTextureMatrixStack->GetTop());
+            g_pD3DDevice->SetTransform(D3DTS_TEXTURE2, cm_pTextureStack->GetTop());
         }
         if (cm_pCurrentTexture[3])
         {
-            g_pD3DDevice->SetTransform(D3DTS_TEXTURE3, g_pTextureMatrixStack->GetTop());
+            g_pD3DDevice->SetTransform(D3DTS_TEXTURE3, cm_pTextureStack->GetTop());
         }
         break;
     }
@@ -1275,7 +1279,7 @@ inline void GLRender::ApplyMatrix(int nMode)
 // Xbox 0x002AD8C0
 inline void GLRender::BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType)
 {
-    int nMode = g_nMatrixMode;
+    int nMode = cm_dwCurrentTransformState;
     ApplyMatrix(1);
     ApplyMatrix(2);
     SetMatrixMode(nMode);
@@ -1319,27 +1323,27 @@ inline void GLRender::SetBumpLightColor(Vector& vColor)
 inline void GLRender::SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool,
                                       int nUsage)
 {
-    ValidatePool(nPool);
+    RestoreVertexBuffer(nPool);
     g_pD3DDevice->SetStreamSource(0, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 // PC 0x004259E0
 inline void GLRender::SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool, int nUsage)
 {
-    ValidatePool(nPool);
+    RestoreVertexBuffer(nPool);
     g_pD3DDevice->SetStreamSource(1, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 // PC 0x00425970
 inline void GLRender::SetColorBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool,
                                      int nUsage)
 {
-    ValidatePool(nPool);
+    RestoreVertexBuffer(nPool);
     g_pD3DDevice->SetStreamSource(2, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 // PC 0x00425A40
 inline void GLRender::SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned long nPool,
                                         int nUsage)
 {
-    ValidatePool(nPool);
+    RestoreVertexBuffer(nPool);
     g_pD3DDevice->SetStreamSource(cm_uiCurrentStage + 3, (D3DVertexBuffer*)GetPool(nPool), nStride);
 }
 

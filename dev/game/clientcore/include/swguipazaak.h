@@ -331,7 +331,7 @@ public:
 #endif
     CSWGuiLabel m_lblBg; int m_nWager; int m_nMaxWager;
 #ifdef _XBOX
-    struct CFlashLabel { CSWGuiLabel* pLabel; float fTimer; }; CExoArrayList<CFlashLabel> m_lFlashLabels; void FlashLabel(CSWGuiLabel* pLabel);
+    struct CFlashLabel { CSWGuiLabel* pLabel; float fTimer; }; CExoArrayList<CFlashLabel> m_lFlashLabels; void FlashArrow(CSWGuiLabel* pLabel);
 #else
     CExoArrayList<int> m_lFlashLabels;
 #endif

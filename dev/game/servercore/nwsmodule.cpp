@@ -90,7 +90,7 @@ CSWSModule::CSWSModule(const CExoString& sModuleName, BOOL bRequest, BOOL bIsSav
     m_nDay = 1;
     m_nCurrentHour = 0;
     m_nTimeIntoTransition = 0;
-    m_nTimeDawnDusk = 0;
+    m_nTimeOfDayState = 0;
     m_bModuleLoadFinished = TRUE;
     m_pOutFile = NULL;
     m_pERFStruct = NULL;
@@ -683,7 +683,7 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
 
         pGFF->WriteFieldCExoString(pStruct, pPlayer->GetPlayerName(),
                                   "Mod_CommntyName");
-        BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
+        BOOL bIsPrimaryPlayer = pPlayer->m_bIsPrimaryPlayer;
         pGFF->WriteFieldBYTE(pStruct, bIsPrimaryPlayer,
                              "Mod_IsPrimaryPlr");
         OBJECT_ID oidPlayer = pCreature->GetId();
@@ -1443,7 +1443,7 @@ BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                                      GFF_STRUCT_PLAYER);
                 pRes->WriteFieldCExoString(&cPlayerStruct,
                     pPlayer->GetPlayerName(), "Mod_CommntyName");
-                BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
+                BOOL bIsPrimaryPlayer = pPlayer->m_bIsPrimaryPlayer;
                 pRes->WriteFieldBYTE(&cPlayerStruct,
                     bIsPrimaryPlayer, "Mod_IsPrimaryPlr");
                 pRes->WriteFieldCExoLocString(&cPlayerStruct,
@@ -1508,7 +1508,7 @@ BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                 CSWSCreature* pCreature = (CSWSCreature*)pPlayer->GetGameObject();
                 pRes->AddListElement(&cPlayerStruct, &cPlayerList, GFF_STRUCT_PLAYER);
                 pRes->WriteFieldCExoString(&cPlayerStruct, sPlayerName, "Mod_CommntyName");
-                BOOL bIsPrimaryPlayer = pPlayer->m_bIsAllowedToSave;
+                BOOL bIsPrimaryPlayer = pPlayer->m_bIsPrimaryPlayer;
                 pRes->WriteFieldBYTE(&cPlayerStruct,
                     bIsPrimaryPlayer, "Mod_IsPrimaryPlr");
                 pRes->WriteFieldCExoLocString(&cPlayerStruct,
@@ -1764,16 +1764,16 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
             nPeriod = TIME_NIGHT;
     }
 
-    if (m_nTimeDawnDusk == TIME_DAWN || m_nTimeDawnDusk == TIME_DUSK)
+    if (m_nTimeOfDayState == TIME_DAWN || m_nTimeOfDayState == TIME_DUSK)
         m_nTimeIntoTransition += nDeltaTime;
     else
         m_nTimeIntoTransition = 0;
 
     nUpdateMask = 0;
-    if (m_nTimeDawnDusk != nPeriod)
+    if (m_nTimeOfDayState != nPeriod)
     {
         nUpdateMask |= TIME_UPDATE_PERIOD;
-        m_nTimeDawnDusk = nPeriod;
+        m_nTimeOfDayState = nPeriod;
     }
     if (m_nCurrentHour != nHour)
     {
@@ -1809,7 +1809,7 @@ void CSWSModule::UpdateTime(unsigned long nDay, unsigned long nTime,
                 pExoApp = g_pAppManager->GetServerExoApp();
                 pExoApp->GetSWSMessage()->
                     SendServerToPlayerModuleUpdate_Time(pPlayer, nUpdateMask,
-                        nYear, nMonth, nDayOfMonth, nHour, m_nTimeDawnDusk,
+                        nYear, nMonth, nDayOfMonth, nHour, m_nTimeOfDayState,
                         m_nTimeIntoTransition);
             }
             pPlayerList->GetNext(pNode);
@@ -2287,24 +2287,24 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
     if (m_nDawnHour == m_nDuskHour)
-        m_nTimeDawnDusk = TIME_DAY;
+        m_nTimeOfDayState = TIME_DAY;
     else if (m_nCurrentHour == m_nDawnHour)
-        m_nTimeDawnDusk = TIME_DAWN;
+        m_nTimeOfDayState = TIME_DAWN;
     else if (m_nCurrentHour == m_nDuskHour)
-        m_nTimeDawnDusk = TIME_DUSK;
+        m_nTimeOfDayState = TIME_DUSK;
     else if (m_nDawnHour < m_nDuskHour)
     {
         if (m_nCurrentHour < m_nDawnHour || m_nCurrentHour > m_nDuskHour)
-            m_nTimeDawnDusk = TIME_NIGHT;
+            m_nTimeOfDayState = TIME_NIGHT;
         else
-            m_nTimeDawnDusk = TIME_DAY;
+            m_nTimeOfDayState = TIME_DAY;
     }
     else
     {
         if (m_nCurrentHour >= m_nDuskHour && m_nCurrentHour <= m_nDawnHour)
-            m_nTimeDawnDusk = TIME_NIGHT;
+            m_nTimeOfDayState = TIME_NIGHT;
         else
-            m_nTimeDawnDusk = TIME_DAY;
+            m_nTimeOfDayState = TIME_DAY;
     }
     m_nXPScale = m_pRes->ReadFieldBYTE(&cModuleStruct,
         "Mod_XPScale", bSuccess, 10);
@@ -2537,14 +2537,14 @@ void CSWSModule::TimeStopSanityCheck()
 // PC 0x004C4100  Xbox 0x00197130
 int CSWSModule::GetTime(unsigned long* pnYear, unsigned long* pnMonth,
                         unsigned long* pnDay, unsigned long* pnTimeOfDay,
-                        unsigned char* pnDawnDusk, unsigned long* pnTimeOfDay2)
+                        unsigned char* pnTimeOfDayState, unsigned long* pnTimeOfDay2)
 {
 
     *pnYear = m_nYear;
     *pnMonth = m_nMonth;
     *pnDay = m_nDay;
     *pnTimeOfDay = m_nCurrentHour;
-    *pnDawnDusk = m_nTimeDawnDusk;
+    *pnTimeOfDayState = m_nTimeOfDayState;
     int nTimeOfDay2 = m_nTimeIntoTransition;
     *pnTimeOfDay2 = nTimeOfDay2;
     return nTimeOfDay2;

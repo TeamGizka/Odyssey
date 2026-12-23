@@ -618,14 +618,8 @@ void CClientExoApp::SetCaptureEventPlayBack(const CExoString& sFileName)
 {
     m_pcExoAppInternal->SetCaptureEventPlayBack(sFileName);
 }
-
-// Dead code: not in the PC executable
-void CClientExoApp::SetCaptureEventPlayBackRate(int nRate)
-{
-    m_pcExoAppInternal->SetCaptureEventPlayBackRate(nRate);
-}
 // PC 0x005ED840  Xbox 0x0001B6F0
-void CClientExoApp::SetCaptureEventPlayBack(int nRate)
+void CClientExoApp::SetCaptureEventPlayBackRate(int nRate)
 {
     m_pcExoAppInternal->SetCaptureEventPlayBackRate(nRate);
 }

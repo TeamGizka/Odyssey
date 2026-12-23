@@ -89,10 +89,10 @@ void AurVertexProgramMakeCurrent()
 }
 
 #ifndef _XBOX
-void GLRender::DrawElementsInShadow(unsigned int nProgram,  // PC 0x004A23C0  Xbox 0x00286800
-                                    unsigned long nLength,
-                                    const char* sProgram,
-                                    unsigned long* pnProgram)
+void GLRender::LoadProgramNV(unsigned int nProgram,  // PC 0x004A23C0  Xbox 0x00286800
+                             unsigned long nLength,
+                             const char* sProgram,
+                             unsigned long* pnProgram)
 {
     if (usearbvertexprograms != 0)
     {
@@ -225,11 +225,11 @@ void VertexProgram::Enable(Part* pPart, bool bEnableLights)
 #ifdef _XBOX
             if (!m_nGLProgram)
             {
-                GLRender::GenPrograms(1, &m_nGLProgram);
+                GLRender::GenProgramsNV(1, &m_nGLProgram);
             }
             unsigned long nLength = strlen(m_sVertexProgram);
-            GLRender::DrawElementsInShadow(m_nGLProgram, nLength,
-                                           m_sVertexProgram, m_pProgram);
+            GLRender::LoadProgramNV(m_nGLProgram, nLength,
+                                    m_sVertexProgram, m_pProgram);
             m_bLoaded = 1;
             return;
 
@@ -256,9 +256,9 @@ void VertexProgram::Enable(Part* pPart, bool bEnableLights)
                 glBindProgramNV(GL_VERTEX_PROGRAM_NV, nProgram);
             }
 
-            GLRender::DrawElementsInShadow(m_nGLProgram,
-                                           strlen(m_sVertexProgram),
-                                           m_sVertexProgram, m_pProgram);
+            GLRender::LoadProgramNV(m_nGLProgram,
+                                    strlen(m_sVertexProgram),
+                                    m_sVertexProgram, m_pProgram);
             if (usearbvertexprograms)
                 AurGetVertexProgramARBError(m_sVertexProgram);
             if (pPart && bEnableLights && currentscene)

@@ -1342,7 +1342,7 @@ void CSWGuiSaveLoad::UpdateFreeBlocks()
     }
 }
 // Xbox 0x00116720
-void CSWGuiSaveLoad::OnSaveErrorDone(CSWGuiControl* pControl)
+void CSWGuiSaveLoad::ReloadGamesList(CSWGuiControl* pControl)
 {
     int nSelected = m_lbSaveGames.m_nSelectedItem;
     PopulateGameList();
@@ -1359,7 +1359,7 @@ void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
         pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     pMessageBox->SetCallback(
-        this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
+        this, (CSWGuiHandler)&CSWGuiSaveLoad::ReloadGamesList, NULL);
     g_pExoInput->SetActive(TRUE);
     g_pAppManager->GetClientExoApp()->EnableInput();
     g_pAppManager->GetClientExoApp()->SetInputClass(2);
@@ -1693,7 +1693,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)
     }
 }
 // Xbox 0x0010FAB0
-void CSWGuiSaveLoad::OnCorruptGameSelected(CSWGuiControl* pControl)
+void CSWGuiSaveLoad::CorruptGame(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
@@ -1704,7 +1704,7 @@ void CSWGuiSaveLoad::OnCorruptGameSelected(CSWGuiControl* pControl)
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
             pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         pMessageBox->SetCallback(
-            this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
+            this, (CSWGuiHandler)&CSWGuiSaveLoad::ReloadGamesList, NULL);
         g_pExoInput->SetActive(TRUE);
         g_pAppManager->GetClientExoApp()->EnableInput();
         g_pAppManager->GetClientExoApp()->SetInputClass(2);
@@ -1730,8 +1730,8 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                 pEntry->m_bDataLoaded = 1;
                 pEntry->m_bBadSave = 1;
                 pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
-                    (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
-                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+                    (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
+                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
                 g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
             }
         }
@@ -1850,7 +1850,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     {
         m_bDataLoaded = 1;
         m_bBadSave = 1;
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
         g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         g_pExoResMan->RemoveResourceDirectory(sDirectory);
         return;
@@ -2062,7 +2062,7 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,
     pERF->Read(sFileName, aHeaderSignature);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_HEADER", aHeaderSignature))
     {
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
         g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         delete pERF;
         return FALSE;
@@ -2079,21 +2079,21 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,
     XCalculateSignatureEnd(hSignature, &cDataSignature);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_DATA", (unsigned char*)&cDataSignature))
     {
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
         g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         return FALSE;
     }
     g_pExoResMan->CreateSignatureFile(sSavePath + "\\" + "GLOBALVARS", 0, 0, aGlobalsSignature, 0);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_VARS", aGlobalsSignature))
     {
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
         g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         return FALSE;
     }
     g_pExoResMan->CreateSignatureFile(sSavePath + "\\" + "PARTYTABLE", 0, 0, aPartySignature, 0);
     if (!g_pExoResMan->VerifySignatureFile(sSavePath + "\\" + "SAVE_PARTY", aPartySignature))
     {
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
         g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
         return FALSE;
     }
@@ -2107,7 +2107,7 @@ BOOL CSWGuiSaveLoad::CopyGameToFutureGame(unsigned long nSaveGame,
     cCorruptFile.Flush();                                                                             \
     g_pAppManager->m_pReentrantServerStats->StartStallEvent(1);                                       \
     g_pAppManager->m_pReentrantServerStats->m_nError = 4;                                         \
-    g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);          \
+    g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);          \
     g_pExoBase->m_pcExoDebug->FlushScriptLogFile()
 // Xbox 0x001123F0
 BOOL CSWGuiSaveLoad::LoadPCAutoSave()
@@ -2309,7 +2309,7 @@ void CSWGuiSaveLoad::PopulateGameList()
                 pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
                     m_bSaveMode ? (CSWGuiEventHandler)&CSWGuiSaveLoad::HandleSaveButton
                     : !pEntry->m_bBadSave ? (CSWGuiEventHandler)&CSWGuiSaveLoad::VerifyLoadGame
-                    : (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
+                    : (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
                 pEntry->AddEvent(GUIEVENT_DELETE, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::DeleteGame);
                 pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
@@ -2337,7 +2337,7 @@ void CSWGuiSaveLoad::PopulateGameList()
             pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
             pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
-                (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
+                (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
             int nIndex = 0;
             while (lControls.num > 0 && nIndex < lControls.num &&
                    strcmp(((CSWGuiSaveLoadEntry*)lControls[nIndex])->GetGameDirectory().CStr(),

@@ -244,7 +244,7 @@ public:
 #ifndef _XBOX
     BOOL m_bToolTipDirty;
 #else
-    void SetDestination(int nPosition, int nCount, CSWGuiManager* pManager);
+    void SetupGoto(int nPosition, int nCount, CSWGuiManager* pManager);
 #endif
     void Adjust(float);
     void DrawStack(float fElapsed, BOOL bLarge, BOOL bBuff);

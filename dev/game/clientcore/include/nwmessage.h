@@ -1586,7 +1586,7 @@ public:
 
     enum LoginSelector
     {
-        LOGIN_ACCEPTED = 5,
+        LOGIN_CONFIRM = 5,
         LOGIN_ACKNOWLEDGED = 6,
         LOGIN_CHARACTER_QUERY = 10,
         LOGIN_NEED_CHARACTER = 16,

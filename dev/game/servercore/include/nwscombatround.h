@@ -439,7 +439,7 @@ public:
     CSWSCombatRound(CSWSCreature* pCreature);
     ~CSWSCombatRound();
 
-    void SetSpellCastRound(int nSpellId, int nRound);
+    void SetSpellCastRound(int nSpellId, BOOL bFake);
     void SetRoundPaused(BOOL bPaused, OBJECT_ID oidPauser = OBJECT_INVALID);
     void SetPauseTimer(int nTime, BOOL bInfinite = FALSE);
     BOOL CheckActionLength(OBJECT_ID oidAction, int nLength);
@@ -483,7 +483,7 @@ public:
     void ClearAllAttacks();
     void SetDeflectArrow(BOOL bDeflectArrow);
     void SignalCombatRoundStarted();
-    void StartCombatRoundCast(int nSpellId, int nRound, OBJECT_ID oidTarget,
+    void StartCombatRoundCast(int nSpellId, BOOL bFake, OBJECT_ID oidTarget,
                               BOOL bEngaged, BOOL bMaster);
     void AddSpellAction();
     void AddCutsceneAttackAction(OBJECT_ID oidTarget, int nAnimation, int nAttackResult,
@@ -543,7 +543,7 @@ public:
     unsigned short m_nAttackId;
     BOOL m_bRoundStarted;
     BOOL m_bSpellCastRound;
-    int m_nSpellCastRound;
+    BOOL m_bFakeSpell;
     BOOL m_bUseAttackResult;
     int m_nTimer;
     BOOL m_bTargetDebilitated;

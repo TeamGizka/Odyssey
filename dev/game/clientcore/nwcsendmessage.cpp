@@ -2385,7 +2385,7 @@ char* dm_gettime(char* szArgs)
 
     if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
-        unsigned char nMinutesPerHour = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeOfDayHour;
+        unsigned char nMinutesPerHour = g_pAppManager->GetClientExoApp()->GetModule()->m_nMinutesPerHour;
         int nYear = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeYear;
         int nMonth = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeMonth;
         int nDay = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeDay;
@@ -2454,11 +2454,7 @@ char* giveforcepowers(char* szArgs)
         unsigned long nSpell = sValue.AsINT();
         if (!pCreature->m_pStats->HasSpell(0, nSpell, TRUE))
         {
-#ifdef _XBOX
-            pCreature->AddPrerequisiteSpells(nSpell);
-#else
             pCreature->AddSpellWithPrerequisites(nSpell);
-#endif
         }
     }
     if (bFound)

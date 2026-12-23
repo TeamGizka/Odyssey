@@ -101,11 +101,11 @@ LRESULT CALLBACK MovieMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,
             g_pMoviePlayer->CancelMovie(0, FALSE);
         return 0;
     case WM_MOVIE_WINDOWPOS_CHANGING:
-        g_pMoviePlayer->OnWindowPosChanging((WINDOWPOS*)lParam);
+        g_pMoviePlayer->WindowsPosChanging((WINDOWPOS*)lParam);
         delete (WINDOWPOS*)lParam;
         return 0;
     case WM_MOVIE_WINDOWPOS_CHANGED:
-        g_pMoviePlayer->OnWindowPosChanged((WINDOWPOS*)lParam);
+        g_pMoviePlayer->WindowsPosChanged((WINDOWPOS*)lParam);
         delete (WINDOWPOS*)lParam;
         return 0;
     }
@@ -267,7 +267,7 @@ BOOL CExoMoviePlayerInternal::IsMoviePlaying()
     return m_bMoviePlaying;
 }
 // PC 0x00404DE0  Xbox 0x00303F60
-void CExoMoviePlayerInternal::FinishMovie()
+void CExoMoviePlayerInternal::StopMovie()
 {
     ShutDown();
     m_bMoviePlaying = FALSE;
@@ -319,7 +319,7 @@ void CExoMoviePlayerInternal::UnpauseMovie()
 }
 
 // PC 0x00404F40
-void CExoMoviePlayerInternal::OnWindowPosChanging(WINDOWPOS* pWindowPos)
+void CExoMoviePlayerInternal::WindowsPosChanging(WINDOWPOS* pWindowPos)
 {
     if (m_hBinkBuffer != NULL)
     {
@@ -331,7 +331,7 @@ void CExoMoviePlayerInternal::OnWindowPosChanging(WINDOWPOS* pWindowPos)
     }
 }
 // PC 0x00404F80
-void CExoMoviePlayerInternal::OnWindowPosChanged(WINDOWPOS*)
+void CExoMoviePlayerInternal::WindowsPosChanged(WINDOWPOS*)
 {
     if (m_hBinkBuffer != NULL)
         BinkBufferSetOffset(m_hBinkBuffer, m_nVideoOffsetX, m_nVideoOffsetY);
@@ -562,7 +562,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
                     Sleep(5);
                     if (!self->m_bDeactivated)
                         self->m_lstMovies[i] = "";
-                    self->FinishMovie();
+                    self->StopMovie();
                 }
                 if (self->m_bSkippable)
                 {

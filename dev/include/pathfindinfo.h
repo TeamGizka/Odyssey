@@ -230,24 +230,24 @@ public:
     Vector m_vWayPointOrigin;
     Vector m_vWayPointDirection;
     int m_nGridSideDistance;
-    int m_nGridDistance;
+    int m_nGridSearchTargetStepDistance;
     int m_nGridUpDistance;
-    Vector m_vGridOrigin;
-    Vector m_vGridSide;
-    Vector m_vGridStep;
-    Vector m_vGridUp;
+    Vector m_vGridSearchZeroLocation;
+    Vector m_vGridSearchStepX;
+    Vector m_vGridSearchStepY;
+    Vector m_vGridSearchStepZ;
 
-    int* m_pGridDFSPath;
-    int m_nGridDFSDepth;
+    int* m_pnGridStepsArray;
+    int m_nGridStepsTaken;
     float m_fField_164;
     int m_nGridTransTableDepth;
     int* m_pGridTransTable;
     Vector m_vGridStart;
     Vector m_vGridEnd;
 
-    int m_nGridDFSBestPathLength;
-    int* m_pGridDFSBestPath;
-    int m_nGridDFSBestDistance;
+    int m_nPathToClosestPointSize;
+    int* m_pnPathToClosestPointArray;
+    int m_nPathToClosestPointDistance;
     BOOL m_bUsePlotGridPath;
     BOOL m_bWalkStraightLineOnly;
 

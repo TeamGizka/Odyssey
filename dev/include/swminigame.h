@@ -232,7 +232,7 @@ public:
     void UpdateAxis(Vector& vAxis, float fScale);
     void UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep);
 #ifdef _XBOX
-    void UpdateAxis(float fX, float fZ, float fTimeStep);
+    void UpdateJoystick(float fX, float fZ, float fTimeStep);
 #endif
     void Control(float fTimeStep);
     void Go();
@@ -397,7 +397,6 @@ public:
     unsigned long GetNextID();
 
     enum { MAX_OBJECTS = 255, INVALID_OBJECT_ID = 255 };
-    unsigned long FindNextEmptyIndex();
 
     unsigned long m_nCurrentObject;
     CSWMiniGameObject* m_apObjects[MAX_OBJECTS];

@@ -30,7 +30,7 @@ public:
     void HandleLeftButton();
     void HandleRightButton();
 #ifdef _XBOX
-    void ShowTimedControl(CSWGuiControl* pControl);
+    void FlashArrow(CSWGuiControl* pControl);
 #else
     void OnLeftArrowPressed(CSWGuiControl* pControl);
     void OnRightArrowPressed(CSWGuiControl* pControl);

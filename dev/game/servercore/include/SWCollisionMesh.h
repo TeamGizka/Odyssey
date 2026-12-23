@@ -72,11 +72,9 @@ public:
     }
 
     virtual int SaveBinaryMesh(const CExoString& sFileName);
-#ifndef _XBOX
     static int ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory);
     static BOOL ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory);
     static BOOL ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory);
-#endif
     virtual void TransformToWorld(const Vector& vPosition);
     virtual void GetResourceForBinaryWalkMesh(CResRef& cResRef)  // PC 0x00582180  Xbox 0x00168C30
     {

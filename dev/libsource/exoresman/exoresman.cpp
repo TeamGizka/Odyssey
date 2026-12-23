@@ -523,7 +523,7 @@ CExoStringList* CExoResMan::GetResOfType(RESTYPE nType, CRes* pRes)
     CExoKeyTable* pTable = GetTable(pRes);
     CExoStringList* pList = NULL;
 
-    if (pTable != NULL && !pTable->m_bDestroying)
+    if (pTable != NULL && !pTable->m_bExcludeFromSearches)
     {
         pList = pTable->GetKeysOfType(nType);
     }
@@ -1344,7 +1344,7 @@ BOOL CExoResMan::GetKeyEntryFromTable(CExoLinkedList<CExoKeyTable>& lstTables,
     while (pPos != NULL)
     {
         if ((nId == 0 || pTable->m_nPriority == nId) && pTable != NULL &&
-            !pTable->m_bDestroying)
+            !pTable->m_bExcludeFromSearches)
         {
             pEntry = pTable->FindKey(cResRef, nType);
 
@@ -1414,7 +1414,7 @@ CExoStringList* CExoResMan::GetResOfTypeFromTable(
 
         while (pPos != NULL)
         {
-            if (pTable != NULL && !pTable->m_bDestroying)
+            if (pTable != NULL && !pTable->m_bExcludeFromSearches)
             {
                 if (pList != NULL)
                 {
@@ -2946,7 +2946,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         CExoKeyTable* pTable = m_lstResourceImages.GetAtPos(pPos);
         while (pPos != NULL)
         {
-            if (pTable != NULL && !pTable->m_bDestroying)
+            if (pTable != NULL && !pTable->m_bExcludeFromSearches)
             {
                 *pnImageSize += pTable->m_pExoPackedFile[0]->m_nFileSize;
                 for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
@@ -2994,7 +2994,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         CExoKeyTable* pTable = m_lstDirectories.GetAtPos(pPos);
         while (pPos != NULL)
         {
-            if (pTable != NULL && !pTable->m_bDestroying)
+            if (pTable != NULL && !pTable->m_bExcludeFromSearches)
             {
                 for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {
@@ -3071,7 +3071,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         CExoKeyTable* pTable = m_lstEncapsulated.GetAtPos(pPos);
         while (pPos != NULL)
         {
-            if (pTable != NULL && !pTable->m_bDestroying)
+            if (pTable != NULL && !pTable->m_bExcludeFromSearches)
             {
                 for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {
@@ -3151,7 +3151,7 @@ int CExoResMan::GetResourcesInMemory(int* pnResources, int* pnKeys,
         CExoKeyTable* pTable = m_lstKeyTables.GetAtPos(pPos);
         while (pPos != NULL)
         {
-            if (pTable != NULL && !pTable->m_bDestroying)
+            if (pTable != NULL && !pTable->m_bExcludeFromSearches)
             {
                 for (unsigned long i = 0; i < pTable->m_nTableEntries; i++)
                 {

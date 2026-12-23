@@ -427,7 +427,7 @@ public:
     void EndDialogCamera();
 #ifdef _XBOX
 
-    void UpdateAreaTransitionGUI(OBJECT_ID oidArea, const Vector& vPosition);
+    void ShowAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     OBJECT_ID GetAreaTransitionObject();
 
 #else

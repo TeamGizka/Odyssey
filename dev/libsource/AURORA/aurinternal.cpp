@@ -302,7 +302,7 @@ int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
     if (g_pD3DDevice != NULL)
     {
         bHadDevice = 1;
-        GLRender::BackUpLights();
+        GLRender::BackUpGraphics();
     }
     if (FAILED(pD3D->CreateDevice(0, D3DDEVTYPE_HAL, NULL, D3DCREATE_HARDWARE_VERTEXPROCESSING, &g_d3dpp,
                                   &m_pD3DDevice)))
@@ -313,7 +313,7 @@ int CAurInternalGL::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
     g_pD3DDevice = m_pD3DDevice;
     if (bHadDevice)
     {
-        GLRender::RestoreLights();
+        GLRender::RestoreGraphics();
     }
     g_pD3DDevice->SetRenderState(D3DRS_CULLMODE, cullTranslationTable[CULL_COUNTERCLOCKWISE]);
     GLRender::ResetViewPort(0, 0, nWidth, nHeight);

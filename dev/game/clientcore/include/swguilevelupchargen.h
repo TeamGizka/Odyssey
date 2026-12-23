@@ -38,7 +38,7 @@ public:
     void HandleCancelButton();
     void CancelLevelUp();
 #ifdef _XBOX
-    void SetBackPromptEnabled(BOOL bEnabled);
+    void DisplayBackLabel(BOOL bEnabled);
 #endif
 
     CSWCCreature* m_pCreature;

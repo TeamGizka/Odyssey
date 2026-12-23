@@ -345,7 +345,6 @@ public:
 
     void SetCaptureEventPlayBack(const CExoString& sFileName);
     void SetCaptureEventPlayBackRate(int nRate);
-    void SetCaptureEventPlayBack(int nRate);
     BOOL IsClientImeUI();
     CExoImeUI* GetImeUI();
     void CancelMovie();
@@ -444,6 +443,9 @@ public:
     BOOL InitializeInGameGUI();
     void ServerModeChange(unsigned char nServerMode);
     short GetServerMode();
+#ifdef _XBOX
+    int WalkPlayerToPoint(float fX, float fY, float fZ, BOOL bRun, OBJECT_ID oidTarget);
+#endif
     void AddObjectToHitcheckIgnoreList(OBJECT_ID oidObject);
     void AddObjectModelDirectlyToIgnoreList(OBJECT_ID oidObject,
                                            List<CAurObject*>* pIgnoreList);

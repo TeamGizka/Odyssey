@@ -15,15 +15,15 @@ public:
     ~PointSourceWind();
 
 #ifdef _XBOX
-    PointSourceWind(Vector vPosition, float fParameter0, float fParameter1,
-                    float fParameter2);
+    PointSourceWind(Vector vPosition, float fRadius, float fDuration,
+                    float fStrength);
 #else
-    PointSourceWind(Vector vPosition, float fParameter0, float fParameter1,  // Xbox 0x002F5C50
-                    float fParameter2)
+    PointSourceWind(Vector vPosition, float fRadius, float fDuration,  // Xbox 0x002F5C50
+                    float fStrength)
         : m_vPosition(vPosition),
-          m_fParameter0(fParameter0),
-          m_fTimeRemaining(fParameter1),
-          m_fParameter2(fParameter2)
+          m_fRadius(fRadius),
+          m_fTimeRemaining(fDuration),
+          m_fStrength(fStrength)
     {
     }
 #endif
@@ -32,9 +32,9 @@ private:
     friend class WindManager;
 
     Vector m_vPosition;
-    float m_fParameter0;
+    float m_fRadius;
     float m_fTimeRemaining;
-    float m_fParameter2;
+    float m_fStrength;
 };
 
 class WindManager : public SafePointerList<WindManager>
@@ -53,8 +53,8 @@ public:
     Vector GetGlobalWind(Vector vPosition, float fScale);
     void RegisterWindyEmitter(PartEmitter* pEmitter);
     void DeregisterWindyEmitter(PartEmitter* pEmitter);
-    void AddPointSourceWind(Vector vPosition, float fParameter0,
-                           float fParameter1, float fParameter2);
+    void AddPointSourceWind(Vector vPosition, float fRadius,
+                           float fDuration, float fStrength);
     Vector pointSourceWindVector(Vector vPosition);
     Vector GetGlobalPointWind(const Vector& vPosition, float fTime);
 

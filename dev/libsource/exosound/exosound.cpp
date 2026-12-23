@@ -260,15 +260,15 @@ BOOL CExoStreamingSoundSource::GetPlayFailed()
 }
 // PC 0x005D5B10  Xbox 0x00152A20
 BOOL CExoStreamingSoundSource::Play(CResRef const& pResRef,
-                                    unsigned short nResourceType, BOOL bLooping,
-                                    BOOL b3D, BOOL bReverb)
+                                    unsigned short nResourceType, BOOL bVoice,
+                                    BOOL bMusic, BOOL bCached)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
     pInternal = m_pcExoStreamingSoundSourceInternal;
     if (pInternal != NULL)
     {
-        return pInternal->Play(pResRef, nResourceType, bLooping, b3D, bReverb);
+        return pInternal->Play(pResRef, nResourceType, bVoice, bMusic, bCached);
     }
     else
     {
@@ -702,7 +702,7 @@ int CExoSound::GetDisplayOcclusionInfo()
 {
     if (m_pcExoSoundInternal != NULL)
     {
-        return m_pcExoSoundInternal->m_nOcclusionState;
+        return m_pcExoSoundInternal->m_bDisplayOcclusionInfo;
     }
     return 0;
 }
@@ -712,7 +712,7 @@ void CExoSound::SetDisplayOcclusionInfo(int nDisplay)
 {
     if (m_pcExoSoundInternal != NULL)
     {
-        m_pcExoSoundInternal->m_nOcclusionState = nDisplay;
+        m_pcExoSoundInternal->m_bDisplayOcclusionInfo = nDisplay;
     }
 }
 

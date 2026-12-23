@@ -4684,7 +4684,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
 // PC 0x0056FDE0  Xbox 0x00233050
 BOOL CSWSMessage::SendServerToPlayerLogin_Confirm(unsigned long nPlayerId)
 {
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_ACCEPTED, NULL, 0);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_CONFIRM, NULL, 0);
 }
 // PC 0x00567BA0  Xbox 0x0022AD70
 void CSWSMessage::WriteGameObjUpdate_WorkRemaining(CSWSObject* pObject,
@@ -7602,8 +7602,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     WriteBOOL(pCreature->m_bDriveMode);
                     if (pCreature->m_bDriveMode)
                     {
-                    float fPathTime = (float)(pCreature->m_fClientPathTime * 1.0f);
-                    WriteFLOAT(fPathTime);
+                    float fMoveFactor = (float)(pCreature->m_fDriveModeMoveFactor * 1.0f);
+                    WriteFLOAT(fMoveFactor);
                 }
                 }
                 nPoints += nFirst;

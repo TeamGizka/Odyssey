@@ -49,7 +49,7 @@ void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
     }
 }
 // PC 0x00404DE0  Xbox 0x00303F60
-void CExoMoviePlayerInternal::FinishMovie()
+void CExoMoviePlayerInternal::StopMovie()
 {
     m_critSect.EnterCriticalSection();
     if (m_pDecoder != NULL)
@@ -174,7 +174,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
                 }
             }
         }
-        self->FinishMovie();
+        self->StopMovie();
         WaitForSingleObject(self->m_hWakeEvent, INFINITE);
     }
     ExitThread(0);

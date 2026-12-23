@@ -839,7 +839,7 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     {
         CExoString sLowQuality;
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
-                ->m_bHighQualityPersistentVFX == 0)
+                ->m_bVisualEffectsHigh == 0)
         {
             BOOL bEntryFound;
             {
@@ -879,7 +879,7 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     {
         CExoString sLowQuality;
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
-                ->m_bHighQualityPersistentVFX == 0)
+                ->m_bVisualEffectsHigh == 0)
         {
             BOOL bEntryFound;
             {
@@ -963,7 +963,7 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     {
         CExoString sLowQuality;
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
-                ->m_bHighQualityPersistentVFX == 0)
+                ->m_bVisualEffectsHigh == 0)
         {
             BOOL bEntryFound;
             {

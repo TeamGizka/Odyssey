@@ -12,7 +12,7 @@ void CObjectTableManager::ClearAll()
 {
     for (unsigned long i = 0; i < m_nTables; i++)
     {
-        CObjectTable* pTable = m_apTables[i];
+        CObjectLookupTable* pTable = m_apTables[i];
 
         if (pTable)
         {
@@ -45,7 +45,7 @@ BOOL CObjectTableManager::RemovePlayer(unsigned long nPlayerId)
         return FALSE;
     }
 
-    CObjectTable* pTable = m_apTables[nPlayerId];
+    CObjectLookupTable* pTable = m_apTables[nPlayerId];
 
     if (pTable == NULL)
     {

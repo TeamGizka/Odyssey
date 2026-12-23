@@ -74,22 +74,8 @@ CSWMiniGameObject* CSWMiniGameObjectArray::GetMiniGameObjectByName(const CExoStr
     }
     return NULL;
 }
-// Dead code: not in the PC executable
-inline unsigned long CSWMiniGameObjectArray::GetNextID()
-{
-    unsigned long nStart = m_nCurrentObject;
-    while (m_apObjects[m_nCurrentObject] != NULL)
-    {
-        m_nCurrentObject++;
-        if (m_nCurrentObject == MAX_OBJECTS)
-            m_nCurrentObject = 0;
-        if (m_nCurrentObject == nStart)
-            return INVALID_OBJECT_ID;
-    }
-    return m_nCurrentObject;
-}
 // PC 0x0066C060  Xbox 0x000B2CC0
-inline unsigned long CSWMiniGameObjectArray::FindNextEmptyIndex()
+inline unsigned long CSWMiniGameObjectArray::GetNextID()
 {
     unsigned long nStart = m_nCurrentObject;
     while (m_apObjects[m_nCurrentObject] != NULL)
@@ -246,7 +232,7 @@ CSWMiniGameObject::CSWMiniGameObject(unsigned long nType)
 {
     CSWMiniGameObjectArray* pArray =
         g_pAppManager->m_pClientExoApp->GetMGOArray();
-    m_nObjectId = pArray->FindNextEmptyIndex();
+    m_nObjectId = pArray->GetNextID();
     g_pAppManager->m_pClientExoApp->GetMGOArray()->m_apObjects[m_nObjectId] = this;
     m_nType = nType;
     m_bCreated = 0;

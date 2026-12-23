@@ -1250,7 +1250,7 @@ static inline void TraceMiniGame()
 
 #ifdef _XBOX
 // Xbox 0x000BCA30
-void CSWMiniGame::UpdateAxis(float fX, float fZ, float fTimeStep)
+void CSWMiniGame::UpdateJoystick(float fX, float fZ, float fTimeStep)
 {
     Vector vAxis(fX, 0.0f, fZ);
     UpdateAxis(vAxis, fTimeStep);

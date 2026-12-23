@@ -132,7 +132,7 @@ CSWSCombatRound::CSWSCombatRound(CSWSCreature* pCreature)
     m_nRoundCount = 0;
     m_bRoundStarted = FALSE;
     m_bSpellCastRound = FALSE;
-    m_nSpellCastRound = 0;
+    m_bFakeSpell = FALSE;
     m_bRoundPaused = FALSE;
     m_bUseAttackResult = FALSE;
     m_oidRoundPausedBy = OBJECT_INVALID;
@@ -279,7 +279,7 @@ void CSWSCombatRound::StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged,
     m_nPauseTimer = 0;
     m_oidRoundPausedBy = OBJECT_INVALID;
     m_bSpellCastRound = FALSE;
-    m_nSpellCastRound = 0;
+    m_bFakeSpell = FALSE;
     m_bUseAttackResult = bUseAttackResult;
     m_nRoundLength = 3000;
 
@@ -463,7 +463,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
         bRunEndRoundScript = FALSE;
     }
 
-    if (bNotify && bRunEndRoundScript && m_nSpellCastRound == 0 &&
+    if (bNotify && bRunEndRoundScript && m_bFakeSpell == FALSE &&
         !m_bUseAttackResult && !bPlayerCharacter &&
         !m_pBaseCreature->GetDead() && !m_pBaseCreature->GetDeadTemp())
     {
@@ -1387,14 +1387,14 @@ void CSWSCombatRound::SignalCombatRoundStarted()
     }
 }
 // Dead code: not in the PC executable
-void CSWSCombatRound::StartCombatRoundCast(int nSpellId, int nRound, OBJECT_ID oidTarget,
+void CSWSCombatRound::StartCombatRoundCast(int nSpellId, BOOL bFake, OBJECT_ID oidTarget,
                                            BOOL bEngaged, BOOL bMaster)
 {
     if (!m_bRoundStarted)
     {
         m_bRoundStarted = TRUE;
         m_bSpellCastRound = TRUE;
-        m_nSpellCastRound = nRound;
+        m_bFakeSpell = bFake;
         m_nTimer = 0;
         m_nRoundLength = 3000;
         m_bEngaged = bEngaged;
@@ -2065,9 +2065,9 @@ void CSWSCombatAttackData::ResolveSubAttackToAttack(
     m_EffectBreakdown = subAttack.m_EffectBreakdown;
 }
 // PC 0x004D28B0  Xbox 0x00210570
-void CSWSCombatRound::SetSpellCastRound(int nSpellId, int nRound)
+void CSWSCombatRound::SetSpellCastRound(int nSpellId, BOOL bFake)
 {
-    m_nSpellCastRound = nRound;
+    m_bFakeSpell = bFake;
     m_bSpellCastRound = TRUE;
     m_pBaseCreature->m_nAttackAction = 4;
     m_pBaseCreature->m_nCombatSpellId = nSpellId;

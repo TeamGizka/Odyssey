@@ -3540,7 +3540,7 @@ BOOL CSWSArea::NoNonWalkPolysInDoors(
     return TRUE;
 }
 // PC 0x0050DFD0  Xbox 0x001D3040
-BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame)
+BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bRunScripts)
 {
     NwsareaSync4();
     CGameObjectArray* pObjectArray =
@@ -3578,7 +3578,7 @@ BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame)
         {
             IncrementPlayersInArea();
         }
-        if (bLoadingGame == TRUE)
+        if (bRunScripts == TRUE)
         {
             CScriptEvent* pEvent = new CScriptEvent;
             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
@@ -3673,7 +3673,7 @@ BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
             Vector vDirection = normalize(vEnd - vStart);
             if (nResult != DIRECT_LINE_CLEAR && nResult != DIRECT_LINE_BLOCKED_CREATURE)
             {
-                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
                 g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
                 AurPostString("Invalid Path Point conections found, details in error log.", 0, 13, 100.0f);
                 bFailed = TRUE;

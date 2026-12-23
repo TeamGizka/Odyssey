@@ -50,8 +50,8 @@ public:
 #ifdef _XBOX
     void UpdateFreeBlocks();
     void ShowSaveError(unsigned long nStrRef);
-    void OnSaveErrorDone(CSWGuiControl* pControl);
-    void OnCorruptGameSelected(CSWGuiControl* pControl);
+    void ReloadGamesList(CSWGuiControl* pControl);
+    void CorruptGame(CSWGuiControl* pControl);
     BOOL LoadPCAutoSave();
     void SaveGameToSlot(CSWGuiControl* pControl);
 #endif

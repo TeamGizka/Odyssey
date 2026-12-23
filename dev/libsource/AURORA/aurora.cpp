@@ -370,7 +370,7 @@ void AurRemoveDrawableSquare(unsigned long nSquare)
 // Xbox 0x002A2770
 void AurRemoveAllDrawableSquares()
 {
-    GLRender::RemoveAllSquaresToRender();
+    GLRender::RemoveAllDrawableSquares();
 }
 #endif
 // Dead code: not in the PC executable

@@ -1405,7 +1405,7 @@ void CSWSEncounter::AIUpdate()
     }
     m_nLastUpdateCalendarDay = nNowDay;
     m_nLastUpdateTimeOfDay = nNowTime;
-    m_nElapsedTime = nDiffTime;
+    m_nAIUpdateDifference = nDiffTime;
 
     if (m_nSpawnOption == SPAWN_OPTION_CONTINUOUS && m_bReset == TRUE &&
         m_nLastCreatureKilledCalendarDay != 0 && m_nLastCreatureKilledTimeOfDay != 0)

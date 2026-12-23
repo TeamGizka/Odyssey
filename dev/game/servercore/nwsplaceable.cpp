@@ -1318,7 +1318,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             m_nMatchedPos = pScriptEvent->GetInteger(1);
             m_sLastListenText = pScriptEvent->GetString(0);
             g_pAppManager->GetServerExoApp()->SetLastConversation(pScriptEvent->GetString(0));
-            m_nConversationType = pScriptEvent->GetInteger(2);
+            m_bPrivateConversation = pScriptEvent->GetInteger(2);
             g_pAppManager->GetServerExoApp()->SetActionConversation(TRUE);
             g_pAppManager->GetServerExoApp()->SetIgnoreConversationStartRange(pScriptEvent->GetInteger(3));
             ClearMatchedExpressionStrings();

@@ -34,7 +34,7 @@ public:
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
     void RenderFrame(int nWait);
-    void FinishMovie();
+    void StopMovie();
 
 public:
 
@@ -73,8 +73,8 @@ public:
     void ShowFadePanel();
     void HideFadePanel();
 
-    void OnWindowPosChanging(WINDOWPOS* pWindowPos);
-    void OnWindowPosChanged(WINDOWPOS* pWindowPos);
+    void WindowsPosChanging(WINDOWPOS* pWindowPos);
+    void WindowsPosChanged(WINDOWPOS* pWindowPos);
     int GetNumberOfMoviesToPlay();
     BOOL RestartMoviesAsync();
     void PauseMovie();
@@ -86,7 +86,7 @@ private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
 
     BOOL RenderFrame(int nWait);
-    void FinishMovie();
+    void StopMovie();
 
 public:
     BOOL m_bExitRequested;

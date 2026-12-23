@@ -210,7 +210,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     m_nMaxCachedObstructionFrameTime = 0;
     m_nOcclusionTime = 0;
     m_nObstructionQueries = 0;
-    m_nOcclusionState = 0;
+    m_bDisplayOcclusionInfo = 0;
     m_nOcclusionList = OCCLUSION_LIST_PLAYING;
     m_nOcclusionTimeBudget = OCCLUSION_TIME_BUDGET;
     g_bSoundPaused = FALSE;
@@ -2792,7 +2792,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x005D86E0  Xbox 0x00150C60
     m_nMaxCachedObstructionFrameTime = 0;
     m_nOcclusionTime = 0;
     m_nObstructionQueries = 0;
-    m_nOcclusionState = 0;
+    m_bDisplayOcclusionInfo = 0;
     m_nOcclusionList = OCCLUSION_LIST_PLAYING;
     m_nOcclusionTimeBudget = OCCLUSION_TIME_BUDGET;
     g_bSoundPaused = FALSE;
@@ -4158,8 +4158,8 @@ void CExoSoundInternal::OcclusionRender(unsigned long nFrameTime)
     {
         m_nMaxOcclusionTime = nOcclusionTime;
     }
-    int nOcclusionState = m_nOcclusionState;
-    if (nOcclusionState)
+    int bDisplayOcclusionInfo = m_bDisplayOcclusionInfo;
+    if (bDisplayOcclusionInfo)
     {
         CExoString sStats;
         sStats.Format("Time Play (Frame/Max): %d/%d ms", nOcclusionTime, m_nMaxOcclusionTime);
@@ -4346,7 +4346,7 @@ Exit:
     {
         nSources = 1;
     }
-    if (m_nOcclusionState)
+    if (m_bDisplayOcclusionInfo)
     {
         CExoString sStats;
         sStats.Format("Missed Occlusion Checks (Current/Max): %d/%d", m_nOcclusionIdleFrames,

@@ -272,9 +272,9 @@ CSWRules::CSWRules()
     m_lstRaces = NULL;
     m_nNumSkills = 0;
     m_lstSkills = NULL;
-    m_pMasterFeatStrRefs = NULL;
-    m_pMasterFeatDescriptionStrRefs = NULL;
-    m_pMasterFeatIcons = NULL;
+    m_lstMasterFeats = NULL;
+    m_lstMasterFeatDescriptions = NULL;
+    m_lstMasterFeatIcons = NULL;
 
     C2DA* pRanges = new C2DA(RULES_RANGES_TABLE, FALSE);
     pRanges->Load2DArray();
@@ -627,20 +627,20 @@ CSWRules::~CSWRules()
         delete[] m_lstSkills;
         m_lstSkills = 0;
     }
-    if (m_pMasterFeatStrRefs != 0)
+    if (m_lstMasterFeats != 0)
     {
-        delete[] m_pMasterFeatStrRefs;
-        m_pMasterFeatStrRefs = 0;
+        delete[] m_lstMasterFeats;
+        m_lstMasterFeats = 0;
     }
-    if (m_pMasterFeatDescriptionStrRefs != 0)
+    if (m_lstMasterFeatDescriptions != 0)
     {
-        delete[] m_pMasterFeatDescriptionStrRefs;
-        m_pMasterFeatDescriptionStrRefs = 0;
+        delete[] m_lstMasterFeatDescriptions;
+        m_lstMasterFeatDescriptions = 0;
     }
-    if (m_pMasterFeatIcons != 0)
+    if (m_lstMasterFeatIcons != 0)
     {
-        delete[] m_pMasterFeatIcons;
-        m_pMasterFeatIcons = 0;
+        delete[] m_lstMasterFeatIcons;
+        m_lstMasterFeatIcons = 0;
     }
 }
 // PC 0x00550590  Xbox 0x000A47E0
@@ -764,20 +764,20 @@ CSWFeat* CSWRules::GetFeat(unsigned short nFeat)
 CExoString CSWRules::GetMasterFeatNameText(char nMasterFeat)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_pMasterFeatStrRefs[nMasterFeat], strRes);
+    g_pTlkTable->Fetch(m_lstMasterFeats[nMasterFeat], strRes);
     return strRes.m_sString;
 }
 // Dead code: not in the PC executable
 CExoString CSWRules::GetMasterFeatDescriptionText(char nMasterFeat)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_pMasterFeatDescriptionStrRefs[nMasterFeat], strRes);
+    g_pTlkTable->Fetch(m_lstMasterFeatDescriptions[nMasterFeat], strRes);
     return strRes.m_sString;
 }
 // Dead code: not in the PC executable
 CResRef CSWRules::GetMasterFeatIcon(char nMasterFeat)
 {
-    return m_pMasterFeatIcons[nMasterFeat];
+    return m_lstMasterFeatIcons[nMasterFeat];
 }
 // PC 0x00550C30  Xbox 0x000A1F90
 int CSWRules::GetDifficultyOption(int nOption, int nDifficulty)
@@ -939,20 +939,20 @@ void CSWRules::LoadFeatInfo()
 
     nNumRows = p2DA->m_nNumRows;
     m_nNumMasterFeats = nNumRows;
-    m_pMasterFeatStrRefs = new unsigned long[m_nNumMasterFeats];
-    m_pMasterFeatDescriptionStrRefs = new unsigned long[m_nNumMasterFeats];
-    m_pMasterFeatIcons = new CResRef[m_nNumMasterFeats];
+    m_lstMasterFeats = new unsigned long[m_nNumMasterFeats];
+    m_lstMasterFeatDescriptions = new unsigned long[m_nNumMasterFeats];
+    m_lstMasterFeatIcons = new CResRef[m_nNumMasterFeats];
 
     int nStrRef;
     CExoString sIcon;
     for (int j = 0; j < m_nNumMasterFeats; j++)
     {
         p2DA->GetINTEntry(j, "STRREF", &nStrRef);
-        m_pMasterFeatStrRefs[j] = nStrRef;
+        m_lstMasterFeats[j] = nStrRef;
         p2DA->GetINTEntry(j, "DESCRIPTION", &nStrRef);
-        m_pMasterFeatDescriptionStrRefs[j] = nStrRef;
+        m_lstMasterFeatDescriptions[j] = nStrRef;
         p2DA->GetCExoStringEntry(j, "ICON", &sIcon);
-        m_pMasterFeatIcons[j] = sIcon.CStr();
+        m_lstMasterFeatIcons[j] = sIcon.CStr();
     }
 
     delete p2DA;

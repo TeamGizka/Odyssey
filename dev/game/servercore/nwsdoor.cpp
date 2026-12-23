@@ -1336,7 +1336,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 m_nMatchedPos = pEvent->GetInteger(1);
                 m_sLastListenText = pEvent->GetString(0);
                 g_pAppManager->GetServerExoApp()->SetLastConversation(pEvent->GetString(0));
-                m_nConversationType = pEvent->GetInteger(2);
+                m_bPrivateConversation = pEvent->GetInteger(2);
                 g_pAppManager->GetServerExoApp()->SetActionConversation(TRUE);
                 g_pAppManager->GetServerExoApp()->SetIgnoreConversationStartRange(pEvent->GetInteger(3));
                 ClearMatchedExpressionStrings();

@@ -139,11 +139,11 @@ WinMain@16
 ?GetMDLDataPtr@CResMDL@@QAEPAEXZ
 ?Get2DADataPtr@CRes2DA@@QAEPAEXZ
 ?GetTXIDataPtr@CResTXI@@QAEPAEXZ
-?FinishMovie@CExoMoviePlayerInternal@@AAEXXZ
+?StopMovie@CExoMoviePlayerInternal@@AAEXXZ
 ?ShowFadePanel@CExoMoviePlayerInternal@@QAEXXZ
 ?HideFadePanel@CExoMoviePlayerInternal@@QAEXXZ
-?OnWindowPosChanging@CExoMoviePlayerInternal@@QAEXPAUtagWINDOWPOS@@@Z
-?OnWindowPosChanged@CExoMoviePlayerInternal@@QAEXPAUtagWINDOWPOS@@@Z
+?WindowsPosChanging@CExoMoviePlayerInternal@@QAEXPAUtagWINDOWPOS@@@Z
+?WindowsPosChanged@CExoMoviePlayerInternal@@QAEXPAUtagWINDOWPOS@@@Z
 ?GetNumberOfMoviesToPlay@CExoMoviePlayerInternal@@QAEHXZ
 ?PeekAtWriteMessageSize@CSWMessage@@QAEKXZ
 ?RestartMoviesAsync@CExoMoviePlayerInternal@@QAEHXZ
@@ -7144,7 +7144,7 @@ AurSetAntiAliasingMode
 ?Uninitialize@CClientExoApp@@QAEHXZ
 ?SetCaptureEvents@CClientExoApp@@QAEXABVCExoString@@@Z
 ?SetCaptureEventPlayBack@CClientExoApp@@QAEXABVCExoString@@@Z
-?SetCaptureEventPlayBack@CClientExoApp@@QAEXH@Z
+?SetCaptureEventPlayBackRate@CClientExoApp@@QAEXH@Z
 ?SetDebugMode@CClientExoApp@@QAEHH@Z
 ?StartServices@CClientExoApp@@QAEHHABVCExoString@@00K@Z
 ?SetEventDescriptions@CClientExoApp@@QAEXXZ
@@ -8890,7 +8890,7 @@ AurSetAntiAliasingMode
 ??0CSWMiniGameObjectArray@@QAE@XZ
 ?GetMiniGameObject@CSWMiniGameObjectArray@@QAEPAXKE@Z
 ?GetMiniGameObjectByName@CSWMiniGameObjectArray@@QAEPAVCSWMiniGameObject@@ABVCExoString@@@Z
-?FindNextEmptyIndex@CSWMiniGameObjectArray@@QAEKXZ
+?GetNextID@CSWMiniGameObjectArray@@QAEKXZ
 ?Update@CSWMiniGameObject@@UAEXM@Z
 ?GetLastBulletHitShooter@CSWMiniGameObject@@QAEPAXXZ
 ?GetLastFollowerHit@CSWMiniGameObject@@QAEPAXXZ

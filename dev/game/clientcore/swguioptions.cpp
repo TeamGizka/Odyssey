@@ -487,19 +487,11 @@ void CSWGuiOptionsFeedback::OnFloaty(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-#ifdef _XBOX
-        BOOL bFloaty = (g_pAppManager->GetClientExoApp()->GetClientOptions()
-                           ->m_bShowFloaty == 0);
-        CClientOptions* pOptions =
-            g_pAppManager->GetClientExoApp()->GetClientOptions();
-        pOptions->m_bShowFloaty = bFloaty;
-#else
         BOOL bFloaty = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                            ->m_bFloatingNumbers == 0);
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
         pOptions->m_bFloatingNumbers = bFloaty;
-#endif
     }
 }
 // PC 0x006DE6F0  Xbox 0x00117EA0
@@ -560,10 +552,10 @@ void CSWGuiOptionsFeedback::SetUpOptions()
         BOOL bMiniMap = pOptions->m_bMiniMap;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
         pToggle3->m_bIsSelected = bMiniMap;
-        BOOL bFloaty = pOptions->m_bShowFloaty;
+        BOOL bFloaty = pOptions->m_bFloatingNumbers;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
         pToggle5->m_bIsSelected = bFloaty;
-        BOOL bRumble = pOptions->m_bFloatingNumbers;
+        BOOL bRumble = pOptions->m_bRumble;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
         pToggle4->m_bIsSelected = bRumble;
         BOOL bSummary = pOptions->m_bStatusSummary;
@@ -1324,7 +1316,7 @@ void CSWGuiOptionsSound::OnDefault(CSWGuiControl* pControl)
         CSWGuiControl* pSlider = &m_sldGamma;
         if (pControl == pSlider)
         {
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaultVideoOptions();
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaultGamma();
             pSlider->AsSlider()->SetCurValue(
                 g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness);
             g_pAurora->ResetGammaRamp(
@@ -1648,10 +1640,10 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
         BOOL bMiniMap = pOptions->m_bMiniMap;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
         pToggle3->m_bIsSelected = bMiniMap;
-        BOOL bFloaty = pOptions->m_bShowFloaty;
+        BOOL bFloaty = pOptions->m_bFloatingNumbers;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
         pToggle5->m_bIsSelected = bFloaty;
-        BOOL bRumble = pOptions->m_bFloatingNumbers;
+        BOOL bRumble = pOptions->m_bRumble;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
         pToggle4->m_bIsSelected = bRumble;
         BOOL bSummary = pOptions->m_bStatusSummary;
@@ -3032,10 +3024,10 @@ void CSWGuiOptionsFeedback::OnRumble(CSWGuiControl* pControl)
     if (pControl->m_bSelected != 0)
     {
         BOOL bRumble = (g_pAppManager->GetClientExoApp()->GetClientOptions()
-                           ->m_bFloatingNumbers == 0);
+                           ->m_bRumble == 0);
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
-        pOptions->m_bFloatingNumbers = bRumble;
+        pOptions->m_bRumble = bRumble;
     }
 }
 // Xbox 0x001180A0

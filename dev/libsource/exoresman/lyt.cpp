@@ -78,8 +78,8 @@ CLYT::CLYT()
     m_pObstacleNames = NULL;
     m_pObstaclePositions = NULL;
     m_nDoorHookCount = 0;
+    m_pDoorHookRoomNames = NULL;
     m_pDoorHookNames = NULL;
-    m_pDoorHookTargets = NULL;
     m_pDoorHookPositions = NULL;
     m_pDoorHookOrientations = NULL;
     m_pDoorHookIds = NULL;
@@ -100,10 +100,10 @@ CLYT::~CLYT()
     m_pObstacleNames = 0;
     delete[] m_pObstaclePositions;
     m_pObstaclePositions = 0;
+    delete[] m_pDoorHookRoomNames;
+    m_pDoorHookRoomNames = 0;
     delete[] m_pDoorHookNames;
     m_pDoorHookNames = 0;
-    delete[] m_pDoorHookTargets;
-    m_pDoorHookTargets = 0;
     delete[] m_pDoorHookPositions;
     m_pDoorHookPositions = 0;
     delete[] m_pDoorHookOrientations;
@@ -234,18 +234,18 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
     pCurrent += strlen(pLine) + 2;
     if (m_nDoorHookCount > 0)
     {
+        char szDoorHookRoomName[20];
         char szDoorHookName[20];
-        char szDoorHookTarget[20];
+        m_pDoorHookRoomNames = new CExoString[m_nDoorHookCount];
         m_pDoorHookNames = new CExoString[m_nDoorHookCount];
-        m_pDoorHookTargets = new CExoString[m_nDoorHookCount];
         m_pDoorHookPositions = new Vector[m_nDoorHookCount];
         m_pDoorHookOrientations = new Quaternion[m_nDoorHookCount];
         m_pDoorHookIds = new int[m_nDoorHookCount];
         for (i = 0; i < m_nDoorHookCount; i++)
         {
             sscanf(pCurrent, "%[^\r\n]", pLine);
-            sscanf(pLine, "%s%s%d%f%f%f%f%f%f%f", szDoorHookName,
-                   szDoorHookTarget, &m_pDoorHookIds[i],
+            sscanf(pLine, "%s%s%d%f%f%f%f%f%f%f", szDoorHookRoomName,
+                   szDoorHookName, &m_pDoorHookIds[i],
                    &m_pDoorHookPositions[i].m_fX,
                    &m_pDoorHookPositions[i].m_fY,
                    &m_pDoorHookPositions[i].m_fZ,
@@ -253,8 +253,8 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
                    &m_pDoorHookOrientations[i].m_fX,
                    &m_pDoorHookOrientations[i].m_fY,
                    &m_pDoorHookOrientations[i].m_fZ);
+            m_pDoorHookRoomNames[i] = szDoorHookRoomName;
             m_pDoorHookNames[i] = szDoorHookName;
-            m_pDoorHookTargets[i] = szDoorHookTarget;
             pCurrent += strlen(pLine) + 2;
         }
     }

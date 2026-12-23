@@ -134,7 +134,7 @@ void CSWSCreature::InitializeNewAttackTarget(OBJECT_ID oidTarget,
     m_oidCurrentActionTarget = oidTarget;
     m_oidAttemptedAttackTarget = oidTarget;
     m_pcCombatRound->UpdateAttackTargetForAllActions(oidTarget);
-    m_bNewAttackTarget = TRUE;
+    m_bPassiveAttackBehaviour = TRUE;
 }
 // PC 0x005B49C0  Xbox 0x001EBEF0
 void CSWSCreature::ResolveSafeProjectile(int nAttack, int nProjectileType,
@@ -2236,7 +2236,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
             BOOL bTooClose = FALSE;
             if (fDesiredRange * fDesiredRange - NWSCREATURE_ATTACK_RANGE_TOLERANCE_SQUARED > fDistanceSquared)
                 bTooClose = TRUE;
-            if (m_bNewAttackTarget)
+            if (m_bPassiveAttackBehaviour)
             {
                 CancelAllCombatModes(1);
                 return ACTION_FAILED;

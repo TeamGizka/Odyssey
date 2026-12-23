@@ -542,7 +542,7 @@ static inline void TraceLevelUpCharGen()
 }
 
 #ifdef _XBOX
-void CSWGuiLevelUpCharGen::SetBackPromptEnabled(BOOL bEnabled)  // Xbox 0x00122350
+void CSWGuiLevelUpCharGen::DisplayBackLabel(BOOL bEnabled)  // Xbox 0x00122350
 {
     m_lblBack.SetVisible(bEnabled);
     m_lblB.SetVisible(bEnabled);

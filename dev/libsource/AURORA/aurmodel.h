@@ -244,7 +244,7 @@ public:
     virtual bool SetObjectScale(float fScale, bool bBaseScale);
     virtual void EnableRenderGobBBox(Vector const& vBoundingBox);
     virtual void DisableRenderGobBBox();
-    virtual void SetWind(bool bWind, float fWindY, float fWindX, float fWindZ);
+    virtual void SetWind(bool bWind, float fStrength, float fRadius, float fDuration);
     virtual void EnableForceAnimations();
     virtual void DisableForceAnimations();
     virtual void DisableFog();
@@ -440,9 +440,9 @@ public:
     bool m_bMotionBlurred;
     bool m_bWind;
     char m_bReserved157;
-    float m_fWindX;
-    float m_fWindY;
-    float m_fWindZ;
+    float m_fWindRadius;
+    float m_fWindStrength;
+    float m_fWindDuration;
 
     char m_bSingleTexture;
 

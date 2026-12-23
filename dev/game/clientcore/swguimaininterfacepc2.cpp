@@ -5015,7 +5015,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
 
 #ifdef _XBOX
 // Xbox 0x000D70B0
-void CSWGuiMainInterfaceChar::SetDestination(int nPosition, int nCount, CSWGuiManager* pManager)
+void CSWGuiMainInterfaceChar::SetupGoto(int nPosition, int nCount, CSWGuiManager* pManager)
 {
     switch (nPosition)
     {
@@ -5053,8 +5053,8 @@ void CSWGuiMainInterface::StartRotation()
     {
         m_fPortraitTransitionTime = 0.25f;
         for (int nPortrait = 0; nPortrait < 3; nPortrait++)
-            m_aCharacters[nPortrait].SetDestination(nPortrait, nCount, m_pManager);
-        m_cTransitionCharacter.SetDestination(3, nCount, m_pManager);
+            m_aCharacters[nPortrait].SetupGoto(nPortrait, nCount, m_pManager);
+        m_cTransitionCharacter.SetupGoto(3, nCount, m_pManager);
     }
 }
 // Xbox 0x002FE230

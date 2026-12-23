@@ -2555,12 +2555,12 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
     return bHit ? this : 0;
 }
 // PC 0x0043EDD0  Xbox 0x00295070
-void Gob::SetWind(bool bWind, float fWindY, float fWindX, float fWindZ)
+void Gob::SetWind(bool bWind, float fStrength, float fRadius, float fDuration)
 {
     m_bWind = bWind;
-    m_fWindY = fWindY;
-    m_fWindX = fWindX;
-    m_fWindZ = fWindZ;
+    m_fWindStrength = fStrength;
+    m_fWindRadius = fRadius;
+    m_fWindDuration = fDuration;
 }
 // PC 0x0043EE00  Xbox 0x002950B0
 void Gob::EnableRenderGobBBox(Vector const& vBoundingBox)
@@ -3541,9 +3541,9 @@ Gob::Gob(char* sName)
     m_bHasTransparency = 0;
     m_bIgnoreHitCheck = false;
     m_bWind = false;
-    m_fWindX = 0.0f;
-    m_fWindY = 0.0f;
-    m_fWindZ = 0.0f;
+    m_fWindRadius = 0.0f;
+    m_fWindStrength = 0.0f;
+    m_fWindDuration = 0.0f;
     m_vBoundingBoxMinimum = Vector(0.0f, 0.0f, 0.0f);
     m_vBoundingBoxMaximum = Vector(1.0f, 1.0f, 1.0f);
     m_fMinimumBoundingSphereRadius = 1.0f;
@@ -4414,7 +4414,7 @@ const char* setgobshit(char* sCommand)
     return "Shitty McShit";
 }
 // Xbox 0x002991F0
-void ExposeParts(Gob* pGob, Part* pPart)
+void exportparts(Gob* pGob, Part* pPart)
 {
     char sName[256];
 
@@ -4430,7 +4430,7 @@ void ExposeParts(Gob* pGob, Part* pPart)
     new ConsoleFunc(sName, &pPart->m_nInstanceState);
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
-        ExposeParts(pGob, pPart->m_lstChildren[i]);
+        exportparts(pGob, pPart->m_lstChildren[i]);
     }
 }
 // Xbox 0x00299360
@@ -4441,7 +4441,7 @@ const char* exposeparts(char* sCommand)
     {
         return "no gob of that name";
     }
-    ExposeParts(pGob, pGob->m_pRootPart);
+    exportparts(pGob, pGob->m_pRootPart);
     return "OK";
 }
 // Xbox 0x00299990

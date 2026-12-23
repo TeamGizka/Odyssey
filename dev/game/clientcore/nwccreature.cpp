@@ -1636,7 +1636,7 @@ CSWCCreature::CSWCCreature()
     for (int i = 0; i < EQUIPPED_ITEM_COUNT; i++)
     {
         m_aoidEquippedItems[i] = CGameObjectArray::INVALIDOBJID;
-        m_anLastInstant[i] = 0;
+        m_abLastInstant[i] = FALSE;
     }
 
     unsigned long nDay;
@@ -2526,7 +2526,7 @@ BOOL CSWCCreature::ClientSideWalkCommand(Vector& vTarget, unsigned char nType, u
         GetCurrentAnimation() == CREATURE_ANIMATION_DEAD1 ||
         GetCurrentAnimation() == CREATURE_ANIMATION_DIE ||
         GetCurrentAnimation() == CREATURE_ANIMATION_DIE1 ||
-        GetCurrentAnimation() == 374 ||
+        GetCurrentAnimation() == CREATURE_ANIMATION_DIE3 ||
         GetCurrentAnimation() == CREATURE_ANIMATION_LOOPING_DEAD_PRONE ||
         GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_1 ||
         GetCurrentAnimation() == CREATURE_ANIMATION_SPELLCAST_2 ||
@@ -2858,94 +2858,94 @@ void CSWCCreature::HandleItemProperties(CSWCItem* pItem, unsigned long nSlot)
 }
 
 // PC 0x0060CD50  Xbox 0x0003CD80
-void CSWCCreature::SetLastInstant(unsigned long nSlot, int nLastInstant)
+void CSWCCreature::SetLastInstant(unsigned long nSlot, BOOL bLastInstant)
 {
     switch (nSlot)
     {
     case 1:
-        m_anLastInstant[0] = nLastInstant;
+        m_abLastInstant[0] = bLastInstant;
         break;
     case 2:
-        m_anLastInstant[1] = nLastInstant;
+        m_abLastInstant[1] = bLastInstant;
         break;
     case 4:
-        m_anLastInstant[2] = nLastInstant;
+        m_abLastInstant[2] = bLastInstant;
         break;
     case 8:
-        m_anLastInstant[3] = nLastInstant;
+        m_abLastInstant[3] = bLastInstant;
         break;
     case 16:
-        m_anLastInstant[4] = nLastInstant;
+        m_abLastInstant[4] = bLastInstant;
         break;
     case 32:
-        m_anLastInstant[5] = nLastInstant;
+        m_abLastInstant[5] = bLastInstant;
         break;
     case 64:
-        m_anLastInstant[6] = nLastInstant;
+        m_abLastInstant[6] = bLastInstant;
         break;
     case 128:
-        m_anLastInstant[7] = nLastInstant;
+        m_abLastInstant[7] = bLastInstant;
         break;
     case 256:
-        m_anLastInstant[8] = nLastInstant;
+        m_abLastInstant[8] = bLastInstant;
         break;
     case 512:
-        m_anLastInstant[9] = nLastInstant;
+        m_abLastInstant[9] = bLastInstant;
         break;
     case 1024:
-        m_anLastInstant[10] = nLastInstant;
+        m_abLastInstant[10] = bLastInstant;
         break;
     case 16384:
-        m_anLastInstant[11] = nLastInstant;
+        m_abLastInstant[11] = bLastInstant;
         break;
     case 32768:
-        m_anLastInstant[12] = nLastInstant;
+        m_abLastInstant[12] = bLastInstant;
         break;
     case 65536:
-        m_anLastInstant[13] = nLastInstant;
+        m_abLastInstant[13] = bLastInstant;
         break;
     case 131072:
-        m_anLastInstant[14] = nLastInstant;
+        m_abLastInstant[14] = bLastInstant;
         break;
     }
 }
 // PC 0x0060CED0  Xbox 0x0003CF00
-int CSWCCreature::GetLastInstant(unsigned long nSlot)
+BOOL CSWCCreature::GetLastInstant(unsigned long nSlot)
 {
     switch (nSlot)
     {
     case 1:
-        return m_anLastInstant[0];
+        return m_abLastInstant[0];
     case 2:
-        return m_anLastInstant[1];
+        return m_abLastInstant[1];
     case 4:
-        return m_anLastInstant[2];
+        return m_abLastInstant[2];
     case 8:
-        return m_anLastInstant[3];
+        return m_abLastInstant[3];
     case 16:
-        return m_anLastInstant[4];
+        return m_abLastInstant[4];
     case 32:
-        return m_anLastInstant[5];
+        return m_abLastInstant[5];
     case 64:
-        return m_anLastInstant[6];
+        return m_abLastInstant[6];
     case 128:
-        return m_anLastInstant[7];
+        return m_abLastInstant[7];
     case 256:
-        return m_anLastInstant[8];
+        return m_abLastInstant[8];
     case 512:
-        return m_anLastInstant[9];
+        return m_abLastInstant[9];
     case 1024:
-        return m_anLastInstant[10];
+        return m_abLastInstant[10];
     case 16384:
-        return m_anLastInstant[11];
+        return m_abLastInstant[11];
     case 32768:
-        return m_anLastInstant[12];
+        return m_abLastInstant[12];
     case 65536:
-        return m_anLastInstant[13];
+        return m_abLastInstant[13];
     case 131072:
-        return m_anLastInstant[14];
+        return m_abLastInstant[14];
     default:
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x0060D020  Xbox 0x0003D050
@@ -8313,9 +8313,9 @@ void CSWCCreature::AIUpdate()
 
     UpdateFloatyText();
     if ((m_nFadeState == FADE_STATE_VISIBLE &&
-         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nWindMode ==
+         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCreatureWindMode ==
              CClientOptions::WIND_ALL) ||
-        (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nWindMode ==
+        (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCreatureWindMode ==
              CClientOptions::WIND_PLAYER &&
          g_pAppManager->GetClientExoApp()->GetPlayerCreatureId() == GetId()))
         SetWind(TRUE, creaturewindintensity);

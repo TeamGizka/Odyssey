@@ -2801,7 +2801,7 @@ void CSWGuiWagerPopup::Draw(float fElapsed)
     CSWGuiPanel::Draw(fElapsed);
 }
 // Xbox 0x0009B700
-void CSWGuiWagerPopup::FlashLabel(CSWGuiLabel* pLabel)
+void CSWGuiWagerPopup::FlashArrow(CSWGuiLabel* pLabel)
 {
     int nCount = m_lFlashLabels.num;
     for (int i = 0; i < nCount; i++)
@@ -2856,7 +2856,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
                 m_nWager--;
                 UpdateWagerText();
-                FlashLabel(&m_lblLess);
+                FlashArrow(&m_lblLess);
             }
             break;
         case 48:
@@ -2870,7 +2870,7 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
                 m_nWager++;
                 UpdateWagerText();
-                FlashLabel(&m_lblMore);
+                FlashArrow(&m_lblMore);
             }
             break;
         }

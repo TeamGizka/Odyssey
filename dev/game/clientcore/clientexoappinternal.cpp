@@ -8111,7 +8111,7 @@ int CClientExoAppInternal::LoadOptions()
     g_pExoResMan->AddResourceDirectory("OPTIONS:");
     if (!g_pExoResMan->Exists("opt", 0))
     {
-        m_pClientOptions->SetDefaults();
+        m_pClientOptions->SetDefaultOptions();
         SaveOptions();
         g_pExoResMan->RemoveResourceDirectory("OPTIONS:");
         return 1;
@@ -8122,7 +8122,7 @@ int CClientExoAppInternal::LoadOptions()
     {
 
         m_bMainMenuTransition = TRUE;
-        m_pClientOptions->SetDefaults();
+        m_pClientOptions->SetDefaultOptions();
         SaveOptions();
         g_pExoResMan->RemoveResourceDirectory("OPTIONS:");
         return 0;
@@ -8494,7 +8494,7 @@ void CClientExoAppInternal::SetToolTipInstantMode(BOOL bInstant)  // PC 0x005F4B
         else
         {
             double fToolTipDelay =
-                g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fGuiScale;
+                g_pAppManager->GetClientExoApp()->GetClientOptions()->m_fToolTipDelay;
 
             g_pGuiMan->m_fToolTipDelay = fToolTipDelay;
 
@@ -9387,7 +9387,7 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
     }
     else
     {
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaults();
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaultOptions();
         g_pAppManager->GetClientExoApp()->LoadOptions();
     }
     BOOL bMissing = m_bMissingFilePending;
@@ -9944,18 +9944,18 @@ void CClientExoAppInternal::InitializeClientOptions()
         int nValue = sValue.AsINT();
         if (nValue >= 0 && nValue <= 4)
         {
-            m_pClientOptions->SetAntiAliasingMode(nValue);
+            m_pClientOptions->SetAntiAlias(nValue);
         }
         else
         {
-            m_pClientOptions->SetAntiAliasingMode(0);
+            m_pClientOptions->SetAntiAlias(0);
             sValue.Format("%d", 0);
             cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "AntiAliasing Mode");
         }
     }
     else
     {
-        m_pClientOptions->SetAntiAliasingMode(0);
+        m_pClientOptions->SetAntiAlias(0);
         sValue.Format("%d", 0);
         cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "AntiAliasing Mode");
     }
@@ -9972,23 +9972,23 @@ void CClientExoAppInternal::InitializeClientOptions()
         cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "Enable VSync");
     }
 
-    if (m_pClientOptions->GetShinyWaterSupported())
+    if (m_pClientOptions->GetShinyWaterAvailable())
     {
         if (cIni.ReadIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "ShinyWater"))
         {
             CClientOptions* pClientOptions = m_pClientOptions;
-            pClientOptions->SetShinyWater(sValue.AsINT() != 0);
+            pClientOptions->SetEnableShinyWater(sValue.AsINT() != 0);
         }
         else
         {
-            m_pClientOptions->SetShinyWater(FALSE);
+            m_pClientOptions->SetEnableShinyWater(FALSE);
             sValue.Format("%d", 0);
             cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "ShinyWater");
         }
     }
     else
     {
-        m_pClientOptions->SetShinyWater(FALSE);
+        m_pClientOptions->SetEnableShinyWater(FALSE);
         sValue.Format("%d", 0);
         cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "ShinyWater");
     }
@@ -10096,11 +10096,11 @@ void CClientExoAppInternal::InitializeClientOptions()
     if (cIni.ReadIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "EnableGrass"))
     {
         CClientOptions* pClientOptions = m_pClientOptions;
-        pClientOptions->SetGrassEnabled(sValue.AsINT() != 0);
+        pClientOptions->SetEnableGrass(sValue.AsINT() != 0);
     }
     else
     {
-        m_pClientOptions->SetGrassEnabled(TRUE);
+        m_pClientOptions->SetEnableGrass(TRUE);
         sValue.Format("%d", 1);
         cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "EnableGrass");
     }
@@ -10108,11 +10108,11 @@ void CClientExoAppInternal::InitializeClientOptions()
     if (cIni.ReadIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "EnableFastGrass"))
     {
         CClientOptions* pClientOptions = m_pClientOptions;
-        pClientOptions->SetFastGrass(sValue.AsINT() != 0);
+        pClientOptions->SetEnableFastGrass(sValue.AsINT() != 0);
     }
     else
     {
-        m_pClientOptions->SetFastGrass(TRUE);
+        m_pClientOptions->SetEnableFastGrass(TRUE);
         sValue.Format("%d", 1);
         cIni.WriteIniEntry(sValue, "d:\\swkotor.ini", "Video Options", "EnableFastGrass");
     }
@@ -10537,7 +10537,7 @@ void CClientExoAppInternal::AddCorruptContentMessage()
     EXOXBOXASSERT(m_pMainMenu != NULL);
     CSWGuiMainMenu::CErrorMessageData cMessage;
     cMessage.m_sMessage = g_pTlkTable->GetSimpleString(STRREF_XBOX_MAIN_MENU_MESSAGE);
-    m_pMainMenu->AddErrorMessage(cMessage);
+    m_pMainMenu->DisplayErrorMessage(cMessage);
 }
 // PC 0x005FCA30  Xbox 0x0002ABE0
 void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)
@@ -10591,7 +10591,7 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)
             g_pTlkTable->SetCustomToken(0, sCorruptContent);
             cMessage.m_sMessage = g_pTlkTable->GetSimpleString(STRREF_XBOX_CORRUPT_CONTENT);
             g_pTlkTable->ParseStr(cMessage.m_sMessage);
-            m_pMainMenu->AddErrorMessage(cMessage);
+            m_pMainMenu->DisplayErrorMessage(cMessage);
         }
     }
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
@@ -11129,7 +11129,7 @@ void CClientExoAppInternal::UpdateRumble(float fDeltaTime)
     float fLeftMagnitude = 0.0f;
     float fRightMagnitude = 0.0f;
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
-    if (fDeltaTime > 0.0f && pOptions != NULL && pOptions->m_bFloatingNumbers &&
+    if (fDeltaTime > 0.0f && pOptions != NULL && pOptions->m_bRumble &&
         !m_nAreaNotReadyToDisplay &&
         !m_pGuiInGame->IsGlobalFadeObscuring() &&
         !m_pGuiInGame->IsGlobalFading() && !GetLoadScreenVisible())
@@ -11466,7 +11466,7 @@ ConsoleFunc ConFSetMovieFrameRate("SetMovieFrameRate", SetMovieFrameRate);
 // Xbox 0x0001C6E0
 char* MarkLog(char* szArgs)
 {
-    g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+    g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
     g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
     return "Log has been duly noted!";
 }

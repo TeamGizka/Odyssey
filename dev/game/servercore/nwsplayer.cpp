@@ -92,16 +92,16 @@ void CSWSPlayerContainerGUI::SetOpen(CSWSPlayer* pPlayer, OBJECT_ID oidContainer
 // PC 0x00560CC0  Xbox 0x001BF830
 BOOL CSWSPlayer::GetIsAllowedToSave()
 {
-    return m_bIsAllowedToSave != FALSE;
+    return m_bIsPrimaryPlayer != FALSE;
 }
 // PC 0x00560CD0  Xbox 0x001BF840
-void CSWSPlayer::SetAreaTransitionBMP(int nState, const CExoString& sBMP)
+void CSWSPlayer::SetAreaTransitionBMP(int nAreaTransitionBMP, const CExoString& sBMP)
 {
-    if (nState == 1)
+    if (nAreaTransitionBMP == 1)
     {
-        m_sAreaTransitionBMP = sBMP;
+        m_sAreaTransitionName = sBMP;
     }
-    m_nAreaTransitionState = nState;
+    m_nAreaTransitionBMP = nAreaTransitionBMP;
 }
 // PC 0x00560D00  Xbox 0x001BF870
 BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
@@ -900,7 +900,7 @@ CSWSPlayer::CSWSPlayer(unsigned long nPlayerId)
     : CSWSClient(nPlayerId)
 {
     m_bFloatyEffects = FALSE;
-    m_nAreaLoadState = 0;
+    m_nLoginState = 0;
     m_oidNWSObject = CGameObjectArray::INVALIDOBJID;
     m_anLastGameObjectUpdateTime[0] = 0;
     m_anLastGameObjectUpdateTime[1] = 0;
@@ -908,12 +908,12 @@ CSWSPlayer::CSWSPlayer(unsigned long nPlayerId)
     m_pActiveObjectsLastUpdate = new CExoLinkedList<CLastUpdateObject>;
     m_pPartyObjectsLastUpdate = new CExoLinkedList<CLastUpdatePartyObject>;
     m_pCharSheetGUI = new CSWSPlayerCharSheetGUI;
-    m_nAreaTransitionState = -1;
-    m_sAreaTransitionBMP = "";
+    m_nAreaTransitionBMP = -1;
+    m_sAreaTransitionName = "";
     m_pJournalGUI = new CSWSPlayerJournalGUI;
     m_pInventoryGUI = new CSWSPlayerInventoryGUI;
     m_pContainerGUI = new CSWSPlayerContainerGUI;
-    m_bIsAllowedToSave = TRUE;
+    m_bIsPrimaryPlayer = TRUE;
     m_bModuleCharacterLoaded = FALSE;
     m_nModulePlayerIndex = -1;
     m_bAlwaysRun = TRUE;

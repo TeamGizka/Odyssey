@@ -80,7 +80,7 @@ public:
     {
     }
 #ifdef _XBOX
-    void OnDoneEnter(CSWGuiControl* pControl);
+    void OnEnterDone(CSWGuiControl* pControl);
 #endif
 
     int m_nInputClass;

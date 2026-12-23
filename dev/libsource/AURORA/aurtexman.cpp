@@ -1777,17 +1777,17 @@ inline void GLRender::DeleteTextures(unsigned int nCount, const unsigned int* pn
 {
     for (unsigned int i = 0; i < nCount; i++)
     {
-        D3DBaseTexture* pTexture = g_listTextures.m_pList[pnTextures[i]];
-        g_listTextures.m_pList[pnTextures[i]] = NULL;
+        D3DBaseTexture* pTexture = cm_listTextureList.m_pList[pnTextures[i]];
+        cm_listTextureList.m_pList[pnTextures[i]] = NULL;
         if (pTexture != NULL)
         {
-            if (g_pCurrentTexture == pTexture)
+            if (cm_pCurrentProcessingTexture == pTexture)
             {
-                g_pCurrentTexture = NULL;
-                g_nCurrentTexture = 0;
-                g_pCurrentTextureState = NULL;
+                cm_pCurrentProcessingTexture = NULL;
+                cm_nCurrentProcessingTextureIndex = 0;
+                cm_pCurrentProcessingTextureInfo = NULL;
             }
-            int nType = g_listTextureStates.m_pList[pnTextures[i]]->m_nType;
+            int nType = cm_listTextureInfo.m_pList[pnTextures[i]]->m_nType;
             if (nType == 1)
             {
                 g_pD3DDevice->SetTexture(0, NULL);
@@ -1801,10 +1801,10 @@ inline void GLRender::DeleteTextures(unsigned int nCount, const unsigned int* pn
                 pTexture->Release();
             }
         }
-        if (g_listTextureStates.m_pList[pnTextures[i]] != NULL)
+        if (cm_listTextureInfo.m_pList[pnTextures[i]] != NULL)
         {
-            delete g_listTextureStates.m_pList[pnTextures[i]];
-            g_listTextureStates.m_pList[pnTextures[i]] = NULL;
+            delete cm_listTextureInfo.m_pList[pnTextures[i]];
+            cm_listTextureInfo.m_pList[pnTextures[i]] = NULL;
         }
     }
 }
@@ -1844,19 +1844,19 @@ inline void GLRender::GenTextures(unsigned int nCount, unsigned int* pnTextures)
     for (unsigned int i = 0; i < nCount; i++)
     {
         int nTexture;
-        for (nTexture = 1; nTexture < g_listTextureStates.m_nCount; nTexture++)
+        for (nTexture = 1; nTexture < cm_listTextureInfo.m_nCount; nTexture++)
         {
-            if (g_listTextureStates.m_pList[nTexture] == NULL)
+            if (cm_listTextureInfo.m_pList[nTexture] == NULL)
             {
                 pnTextures[i] = nTexture;
-                g_listTextureStates.m_pList[nTexture] = new DXTextureState;
+                cm_listTextureInfo.m_pList[nTexture] = new TextureInfo;
                 break;
             }
         }
-        if (nTexture == g_listTextureStates.m_nCount)
+        if (nTexture == cm_listTextureInfo.m_nCount)
         {
-            g_listTextureStates.Add(new DXTextureState);
-            g_listTextures.Add(NULL);
+            cm_listTextureInfo.Add(new TextureInfo);
+            cm_listTextureList.Add(NULL);
             pnTextures[i] = nTexture;
         }
     }
@@ -1866,33 +1866,33 @@ inline void GLRender::BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned lo
 {
     if (nTexture == 0)
     {
-        g_pCurrentTextureState = NULL;
-        g_pCurrentTexture = NULL;
-        g_nCurrentTexture = 0;
+        cm_pCurrentProcessingTextureInfo = NULL;
+        cm_pCurrentProcessingTexture = NULL;
+        cm_nCurrentProcessingTextureIndex = 0;
         cm_pCurrentTexture[cm_uiCurrentStage] = NULL;
         g_pD3DDevice->SetTexture(cm_uiCurrentStage, NULL);
-        SetTextureStageFlag(cm_uiCurrentStage, 0);
+        SetCurrentStageTID(cm_uiCurrentStage, 0);
         return;
     }
-    g_nCurrentTexture = nTexture;
-    D3DBaseTexture* pTexture = g_listTextures.m_pList[nTexture];
+    cm_nCurrentProcessingTextureIndex = nTexture;
+    D3DBaseTexture* pTexture = cm_listTextureList.m_pList[nTexture];
     if (pTexture == NULL)
     {
-        g_pCurrentTexture = NULL;
-        g_pCurrentTextureState = g_listTextureStates.m_pList[nTexture];
-        g_nCurrentTexture = nTexture;
+        cm_pCurrentProcessingTexture = NULL;
+        cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[nTexture];
+        cm_nCurrentProcessingTextureIndex = nTexture;
         return;
     }
     pTexture->GetType();
     cm_pCurrentTexture[cm_uiCurrentStage] = pTexture;
-    g_pCurrentTexture = pTexture;
-    g_pCurrentTextureState = g_listTextureStates.m_pList[nTexture];
-    int bCubeMap = g_pCurrentTextureState->m_nWrapR != 0;
-    SetTextureParameteri(bCubeMap, 0, g_pCurrentTextureState->m_nWrapS);
-    SetTextureParameteri(bCubeMap, 1, g_pCurrentTextureState->m_nWrapT);
-    SetTextureParameteri(bCubeMap, 3, g_pCurrentTextureState->m_nMipFilter);
-    SetTextureParameteri(bCubeMap, 2, g_pCurrentTextureState->m_nMinFilter);
-    if (g_pCurrentTextureState->m_nMagFilter == 4)
+    cm_pCurrentProcessingTexture = pTexture;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[nTexture];
+    int bCubeMap = cm_pCurrentProcessingTextureInfo->m_nWrapR != 0;
+    SetTextureParameteri(bCubeMap, 0, cm_pCurrentProcessingTextureInfo->m_nWrapS);
+    SetTextureParameteri(bCubeMap, 1, cm_pCurrentProcessingTextureInfo->m_nWrapT);
+    SetTextureParameteri(bCubeMap, 3, cm_pCurrentProcessingTextureInfo->m_nMipFilter);
+    SetTextureParameteri(bCubeMap, 2, cm_pCurrentProcessingTextureInfo->m_nMinFilter);
+    if (cm_pCurrentProcessingTextureInfo->m_nMagFilter == 4)
     {
         g_pD3DDevice->SetTextureStageState(cm_uiCurrentStage, D3DTSS_MIPFILTER, D3DTEXF_POINT);
     }
@@ -1901,8 +1901,8 @@ inline void GLRender::BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned lo
         g_pD3DDevice->SetTextureStageState(cm_uiCurrentStage, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     }
     g_pD3DDevice->SetTexture(cm_uiCurrentStage, pTexture);
-    SetTextureStageFlag(cm_uiCurrentStage, 0);
-    if (g_pCurrentTextureState->m_nWrapR != 0)
+    SetCurrentStageTID(cm_uiCurrentStage, 0);
+    if (cm_pCurrentProcessingTextureInfo->m_nWrapR != 0)
     {
         g_pD3DDevice->SetTextureStageState(cm_uiCurrentStage, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
         g_pD3DDevice->SetTextureStageState(cm_uiCurrentStage, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
@@ -2578,7 +2578,7 @@ void CAurTexture::Bind()
         nCurrentTID = AurTextureGetTID(pBasic);
 #ifdef _XBOX
 
-        if (nCurrentTID != GLRender::GetCurrentStageTID())
+        if (nCurrentTID != GLRender::GetCurrentTID())
         {
             AurTextureBindTID(nCurrentTID, pBasic->IsCubeMap());
             TextureController* pController = AurTextureGetController(pBasic);
@@ -4505,7 +4505,7 @@ const char* refreshalltextures(char* sCommand)
     return "refreshed textures";
 }
 // Xbox 0x00282980
-const char* texturemessage(char* sCommand)
+const char* texmessage(char* sCommand)
 {
     char sName[64];
     int nRead;

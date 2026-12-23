@@ -812,7 +812,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
             {
                 pCreature->EquipToInventorySlot(INVENTORY_SLOT_RIGHTHAND, pRightItem);
             }
-            pCreature->SetLastInstant(INVENTORY_SLOT_RIGHTHAND, 0);
+            pCreature->SetLastInstant(INVENTORY_SLOT_RIGHTHAND, FALSE);
         }
         else
         {
@@ -6420,10 +6420,10 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
     case INVENTORY_UNEQUIP:
     case INVENTORY_UNEQUIP_CANCEL:
         {
-            BOOL bSuppressDraw;
+            BOOL bInstant;
             if (nMinor == INVENTORY_UNEQUIP)
             {
-                bSuppressDraw = ReadBOOL();
+                bInstant = ReadBOOL();
             }
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
             {
@@ -6434,7 +6434,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                 CSWCItem* pItem = pObject->AsSWCItem();
                 if (pItem != NULL)
                 {
-                    if (nMinor != INVENTORY_UNEQUIP_CANCEL && !bSuppressDraw)
+                    if (nMinor != INVENTORY_UNEQUIP_CANCEL && !bInstant)
                     {
                         pItem->PlayDropSound();
                     }
@@ -6444,7 +6444,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
                     {
                         if (pItem->m_nEquipSlot != INVENTORY_SLOT_HEAD)
                         {
-                            g_pAppManager->GetClientExoApp()->GetPlayerCreature()->SetLastInstant(pItem->m_nEquipSlot, bSuppressDraw);
+                            g_pAppManager->GetClientExoApp()->GetPlayerCreature()->SetLastInstant(pItem->m_nEquipSlot, bInstant);
                             g_pAppManager->m_pClientExoApp->GetPlayerCreature()->EquipToInventorySlot(pItem->m_nEquipSlot, NULL);
                         }
                         if (pItem->m_nEquipSlot != INVENTORY_SLOT_INVALID)
@@ -6794,7 +6794,7 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
 
     switch (nMinor)
     {
-    case LOGIN_ACCEPTED:
+    case LOGIN_CONFIRM:
         if (MessageReadUnderflow(1))
             return 0;
         g_bLoggedIn = TRUE;
@@ -10340,7 +10340,7 @@ BOOL CSWCMessage::HandleServerToPlayerGuiTimingEvent_Info()
     {
         return FALSE;
     }
-    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bPlayMovies)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bTimedEventDisplay)
     {
         CGuiInGame* pGui =
             g_pAppManager->GetClientExoApp()->GetInGameGui();

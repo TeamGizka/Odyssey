@@ -1748,7 +1748,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                 {
                     AsSWSCreature()->StopGuiTimingBar();
                     AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                    AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                    AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                 }
                 return ACTION_FAILED;
             }
@@ -1780,9 +1780,9 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         FALSE, 0, 0, FALSE, FALSE, FALSE, vOrientation, 0, 0, FALSE);
                     return ACTION_COMPLETE;
                 }
-                if (!AsSWSCreature()->m_bUnlockObjectFacingSet)
+                if (!AsSWSCreature()->m_bFacingAndAnimationDone)
                 {
-                    AsSWSCreature()->m_bUnlockObjectFacingSet = TRUE;
+                    AsSWSCreature()->m_bFacingAndAnimationDone = TRUE;
                     AsSWSCreature()->GetUseRange(oidTarget, vPosition, fRange, FALSE);
                     AddActionToFront(ACTION_UNLOCK_OBJECT, pNode->m_nGroupActionId,
                         ACTION_PARAM_OBJECT, &oidTarget, ACTION_PARAM_OBJECT, &oidItem,
@@ -1841,7 +1841,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                             0, 0, GetId(), oidTarget, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                        AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                        AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                         return ACTION_FAILED;
                     }
                 }
@@ -1857,7 +1857,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                     GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                         0, 0, GetId(), oidTarget, CServerAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                    AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                    AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                     return ACTION_FAILED;
                 }
             }
@@ -1874,7 +1874,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                 }
                 AsSWSCreature()->StopGuiTimingBar();
                 AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                 return ACTION_COMPLETE;
             }
             if (AsSWSCreature() == NULL || AsSWSCreature()->GetIsInUseRange(oidTarget))
@@ -1888,7 +1888,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_OBJECT_ALREADY_UNLOCKED, NULL);
                         AsSWSCreature()->StopGuiTimingBar();
                         AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                        AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                        AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                     }
                     return ACTION_FAILED;
                 }
@@ -1903,7 +1903,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_OBJECT_KEY_REQUIRED, NULL);
                         AsSWSCreature()->StopGuiTimingBar();
                         AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                        AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                        AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                     }
                     if (AsSWSCreature() != NULL)
                     {
@@ -1938,7 +1938,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_OBJECT_ALREADY_UNLOCKED, NULL);
                         AsSWSCreature()->StopGuiTimingBar();
                         AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                        AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                        AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                     }
                     return ACTION_FAILED;
                 }
@@ -1953,7 +1953,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         AsSWSCreature()->SendFeedbackMessage(CSWSCreature::FEEDBACK_OBJECT_KEY_REQUIRED, NULL);
                         AsSWSCreature()->StopGuiTimingBar();
                         AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                        AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                        AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
                     }
                     if (AsSWSCreature() != NULL)
                     {
@@ -2087,7 +2087,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
             {
                 AsSWSCreature()->StopGuiTimingBar();
                 AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-                AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+                AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
             }
             return ACTION_COMPLETE;
         }
@@ -2096,7 +2096,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
     {
         AsSWSCreature()->StopGuiTimingBar();
         AsSWSCreature()->m_bUnlockObjectAnimationPlayed = FALSE;
-        AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
+        AsSWSCreature()->m_bFacingAndAnimationDone = FALSE;
     }
     return ACTION_FAILED;
 }

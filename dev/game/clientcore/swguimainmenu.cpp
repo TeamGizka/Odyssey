@@ -345,7 +345,7 @@ void CSWGuiMainMenu::ClearListBox()
 
 #ifdef _XBOX
 
-static BOOL s_bSaveSpaceChecked = 0;
+static BOOL s_bSaveSpaceChecked = FALSE;
 // PC 0x0067B6C0  Xbox 0x000A1880
 inline void CSWGuiMainMenu::OnPanelAdded()
 {
@@ -355,7 +355,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()
     if (!s_bSaveSpaceChecked && nFreeUnits < 3202)
     {
         int nNeededUnits = abs((int)nFreeUnits - 3202);
-        s_bSaveSpaceChecked = 1;
+        s_bSaveSpaceChecked = TRUE;
         CErrorMessageData cMessage;
         {
             CExoString sNeeded(nNeededUnits);
@@ -367,7 +367,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()
         cMessage.m_bAllowCancel = TRUE;
         cMessage.m_pCallbackObject = this;
         cMessage.m_pfnCallback = (CSWGuiHandler)&CSWGuiMainMenu::LaunchDashboard;
-        AddErrorMessage(cMessage);
+        DisplayErrorMessage(cMessage);
     }
 }
 #else
@@ -379,8 +379,8 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
     __int64 nNeededUnits = 3200;
     CExoString sAutoSave;
     sAutoSave.Format("SAVES:%06d - %s", 1, "AUTOSAVE");
-    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == FALSE;
-    if (!bCreated)
+    BOOL bExists = g_pExoResMan->CreateDirectory2(sAutoSave) == FALSE;
+    if (!bExists)
     {
         nNeededUnits = 4800;
         g_pExoResMan->NukeDirectory(sAutoSave, TRUE, TRUE);
@@ -740,7 +740,7 @@ static inline void TraceMainMenu()
 
 #ifdef _XBOX
 // Xbox 0x000A0F40
-void CSWGuiMainMenu::OnErrorMessageDone(CSWGuiControl* pControl)
+void CSWGuiMainMenu::HandleErrorMessageExit(CSWGuiControl* pControl)
 {
     if (m_lstErrorMessages[0].m_pfnCallback != NULL)
     {
@@ -749,11 +749,11 @@ void CSWGuiMainMenu::OnErrorMessageDone(CSWGuiControl* pControl)
     m_lstErrorMessages.DelIndex(0);
     if (m_lstErrorMessages.num != 0)
     {
-        ShowErrorMessage();
+        DisplayCurrentErrorMessage();
     }
 }
 // Xbox 0x000A0F80
-void CSWGuiMainMenu::ShowErrorMessage()
+void CSWGuiMainMenu::DisplayCurrentErrorMessage()
 {
     EXOXBOXASSERT(m_lstErrorMessages.num != 0);
     CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
@@ -766,16 +766,16 @@ void CSWGuiMainMenu::ShowErrorMessage()
     }
     pMessageBox->SetMessage(pMessage->m_sMessage);
     pMessageBox->SetCallback(
-        this, (CSWGuiHandler)&CSWGuiMainMenu::OnErrorMessageDone, NULL);
+        this, (CSWGuiHandler)&CSWGuiMainMenu::HandleErrorMessageExit, NULL);
     m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
 }
 // Xbox 0x000A1820
-void CSWGuiMainMenu::AddErrorMessage(const CErrorMessageData& cMessage)
+void CSWGuiMainMenu::DisplayErrorMessage(const CErrorMessageData& cMessage)
 {
     m_lstErrorMessages.Add(cMessage);
     if (m_lstErrorMessages.num == 1)
     {
-        ShowErrorMessage();
+        DisplayCurrentErrorMessage();
     }
 }
 #endif

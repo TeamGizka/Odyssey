@@ -827,10 +827,10 @@ public:
     static void InitializeATIFragmentShaders();
     static void EnableFragmentShaders(int nShader, CAurTexture* pTexture0,
         CAurTexture* pTexture1, CAurTexture* pTexture2, CAurTexture* pTexture3);
-    static void DrawElementsInShadow(unsigned int nProgram,
-                                     unsigned long nLength,
-                                     const char* sProgram,
-                                     unsigned long* pnProgram);
+    static void LoadProgramNV(unsigned int nProgram,
+                              unsigned long nLength,
+                              const char* sProgram,
+                              unsigned long* pnProgram);
 
     static void DrawAxisAlignedFrame(const Vector& vMinimum,
                                      const Vector& vMaximum,
@@ -1434,7 +1434,7 @@ public:
     unsigned char* m_pIndexPoolState;
     RequestPoolManager();
     ~RequestPoolManager();
-    static RequestPoolManager* GetInstance();
+    static RequestPoolManager* GetRef();
     unsigned long RequestVertexPool(unsigned long nSize, unsigned long nUsage, unsigned long nFVF,
                                     unsigned long* pnPool, D3DDevice* pDevice);
     unsigned long RequestIndexPool(unsigned long nSize, unsigned long nUsage, D3DFORMAT nFormat,
@@ -1447,7 +1447,7 @@ public:
     D3DResource* GetPool(unsigned long nPool);
     void DeletePool(unsigned long nPool);
     void ResizePool(unsigned long nPool, unsigned long nSize, D3DDevice* pDevice);
-    void ReleasePools();
+    void ShutdownPool();
 #else
     List<unsigned long> m_lstFreePools;
     List<int> m_lstPoolLocks;

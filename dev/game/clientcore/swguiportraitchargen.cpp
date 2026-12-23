@@ -202,7 +202,7 @@ void CSWGuiPortraitCharGen::HandleLeftButton()
     }
     UpdatePortraitButton();
 #ifdef _XBOX
-    ShowTimedControl(&m_lblhArrL);
+    FlashArrow(&m_lblhArrL);
 #endif
 }
 // PC 0x006F8FC0  Xbox 0x00131560
@@ -217,7 +217,7 @@ void CSWGuiPortraitCharGen::HandleRightButton()
     }
     UpdatePortraitButton();
 #ifdef _XBOX
-    ShowTimedControl(&m_lblhArrR);
+    FlashArrow(&m_lblhArrR);
 #endif
 }
 // PC 0x006F8FF0  Xbox 0x001320B0
@@ -391,7 +391,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
 }
 
 #ifdef _XBOX
-void CSWGuiPortraitCharGen::ShowTimedControl(CSWGuiControl* pControl)  // Xbox 0x00131490
+void CSWGuiPortraitCharGen::FlashArrow(CSWGuiControl* pControl)  // Xbox 0x00131490
 {
     int nCount = m_lstTimedControls.num;
 

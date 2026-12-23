@@ -234,7 +234,7 @@ public:
     unsigned long m_nOcclusionTimeBudget;
     unsigned long m_nOcclusionTime;
     unsigned long m_nObstructionQueries;
-    int m_nOcclusionState;
+    int m_bDisplayOcclusionInfo;
 
     unsigned char m_aXboxUnmappedD4[0x200];
 
@@ -299,7 +299,7 @@ public:
     unsigned long m_nOcclusionTime;
     unsigned long m_nObstructionQueries;
 
-    int m_nOcclusionState;
+    int m_bDisplayOcclusionInfo;
 
     CExoString m_s3DProviderName;
     CExoStringList m_lst3DProviderNames;

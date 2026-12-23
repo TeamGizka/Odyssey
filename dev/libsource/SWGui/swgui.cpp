@@ -144,7 +144,7 @@ CSWGuiManager::CSWGuiManager()
     if (g_pAppManager->m_pClientExoApp->GetClientOptions() != NULL)
     {
         double fToolTipDelay =
-            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_fGuiScale;
+            g_pAppManager->m_pClientExoApp->GetClientOptions()->m_fToolTipDelay;
         m_fToolTipDelay = fToolTipDelay;
     }
 #endif

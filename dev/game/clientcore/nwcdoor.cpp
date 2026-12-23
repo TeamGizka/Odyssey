@@ -540,7 +540,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x00684660  Xbox 0x000C0890
         if (pGui->GetAreaTransitionObject() == OBJECT_INVALID ||
             vPrevious * vPrevious < vDelta * vDelta)
         {
-            pGui->UpdateAreaTransitionGUI(m_nId, m_vPosition);
+            pGui->ShowAreaTransition(m_nId, m_vPosition);
         }
 #else
         if (pGui->m_oidAreaTransition == OBJECT_INVALID ||
@@ -562,7 +562,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x00684660  Xbox 0x000C0890
             if (pGui->GetAreaTransitionObject() == OBJECT_INVALID ||
                 vPrevious * vPrevious > fDistanceSquared)
             {
-                pGui->UpdateAreaTransitionGUI(m_nId, m_vPosition);
+                pGui->ShowAreaTransition(m_nId, m_vPosition);
             }
 #else
             if (pGui->m_oidAreaTransition == OBJECT_INVALID ||

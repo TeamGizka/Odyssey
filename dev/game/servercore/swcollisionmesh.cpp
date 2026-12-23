@@ -1176,12 +1176,8 @@ int CSWCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
 #include "nwdoorsurfacemesh.h"
 #include "aurconsole.h"
 // Xbox 0x00168780
-#ifdef _XBOX
-BOOL ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
-#else
 // Dead code: not in the PC executable
 BOOL CSWCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
-#endif
 {
     CExoString sLayout;
     CExoString sPath;
@@ -1229,23 +1225,15 @@ char* ConvertRooms(char* szArgs)
     int nSpace = sArgs.Find(' ');
     sLayout = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
-#ifdef _XBOX
-    if (ConvertRoomWalkMeshes(CResRef(sLayout), sArgs) == TRUE)
-#else
     if (CSWCollisionMesh::ConvertRooms(CResRef(sLayout), sArgs) == TRUE)
-#endif
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 // Xbox 0x001692D0
-#ifdef _XBOX
-BOOL ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
-#else
 // Dead code: not in the PC executable
 BOOL CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory)
-#endif
 {
     CExoString sFile;
     CExoString sDoor;
@@ -1287,23 +1275,15 @@ char* ConvertDoor(char* szArgs)
     int nSpace = sArgs.Find(' ');
     sDoor = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
-#ifdef _XBOX
-    if (ConvertDoorWalkMeshes(CResRef(sDoor), sArgs) == TRUE)
-#else
     if (CSWCollisionMesh::ConvertDoor(CResRef(sDoor), sArgs) == TRUE)
-#endif
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 // Xbox 0x00169660
-#ifdef _XBOX
-int ConvertPlaceableWalkMesh(const CResRef& cPlaceable, const CExoString& sDirectory)
-#else
 // Dead code: not in the PC executable
 int CSWCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory)
-#endif
 {
     CExoString sFile;
     CExoString sPlaceable;
@@ -1338,11 +1318,7 @@ char* ConvertPlaceable(char* szArgs)
     int nSpace = sArgs.Find(' ');
     sPlaceable = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
-#ifdef _XBOX
-    if (ConvertPlaceableWalkMesh(CResRef(sPlaceable), sArgs) == 1)
-#else
     if (CSWCollisionMesh::ConvertPlaceable(CResRef(sPlaceable), sArgs) == 1)
-#endif
     {
         return "SUSSESS";
     }

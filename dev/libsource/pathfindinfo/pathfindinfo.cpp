@@ -482,13 +482,13 @@ void CPathfindInformation::ResetGridSearchData()
     m_vGridEnd = vGridEnd;
     m_fField_164 = 700.0f;
     m_nGridTransTableDepth = 0;
-    m_nGridDFSBestPathLength = 0;
-    if (m_pGridDFSBestPath != NULL)
+    m_nPathToClosestPointSize = 0;
+    if (m_pnPathToClosestPointArray != NULL)
     {
-        delete m_pGridDFSBestPath;
+        delete m_pnPathToClosestPointArray;
     }
-    m_pGridDFSBestPath = NULL;
-    m_nGridDFSBestDistance = 700;
+    m_pnPathToClosestPointArray = NULL;
+    m_nPathToClosestPointDistance = 700;
     m_fPathPointDFSBestDistance = 100000.0f;
 }
 // PC 0x005CF060  Xbox 0x0015C0E0
@@ -896,7 +896,7 @@ int CAvoidCreature::PlotPathAroundCreature(CSWSCreature* pCreature,
 // PC 0x005D0CE0  Xbox 0x0015E220
 CPathfindInformation::CPathfindInformation()
 {
-    m_pGridDFSBestPath = NULL;
+    m_pnPathToClosestPointArray = NULL;
     m_oidIgnoreCreature = OBJECT_INVALID;
     Initialize();
     return;
@@ -1028,15 +1028,15 @@ void CPathfindInformation::Initialize()
     m_pGridTransTable = NULL;
     m_vGridStart = Vector();
     m_vGridEnd = Vector();
-    m_nGridDFSBestPathLength = 0;
-    if (m_pGridDFSBestPath != NULL)
+    m_nPathToClosestPointSize = 0;
+    if (m_pnPathToClosestPointArray != NULL)
     {
-        delete m_pGridDFSBestPath;
+        delete m_pnPathToClosestPointArray;
     }
     m_nStartPathPoint = -1;
     m_nEndPathPoint = -1;
-    m_pGridDFSBestPath = NULL;
-    m_nGridDFSBestDistance = 700;
+    m_pnPathToClosestPointArray = NULL;
+    m_nPathToClosestPointDistance = 700;
     m_fPathPointDFSBestDistance = 100000.0f;
     m_oidIgnoreDoor = OBJECT_INVALID;
     m_pPathPointDFSPath = NULL;

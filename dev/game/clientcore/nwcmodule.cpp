@@ -73,7 +73,7 @@ CSWCModule::CSWCModule()
     m_nTimeYear = CWorldTimer::DEFAULT_YEAR;
     m_nTimeMonth = 1;
     m_nTimeDay = 1;
-    m_nTimeOfDayHour = 5;
+    m_nMinutesPerHour = 5;
     m_nTimeHour = 0;
     m_nTimeOfDayState = TIME_DEFAULT;
     m_fTimeOfDay = 0.0f;
@@ -161,11 +161,11 @@ int CSWCModule::LoadModule()
 
         m_sModuleName = pMessage->ReadCExoString();
         m_sModuleTitle = pMessage->ReadCExoLocStringClient(CResRef(), NULL);
-        m_nTimeOfDayHour = pMessage->ReadBYTE(8);
+        m_nMinutesPerHour = pMessage->ReadBYTE(8);
         m_resHak = pMessage->ReadCResRef();
         m_resStartMovie = pMessage->ReadCResRef();
         g_pAppManager->GetClientExoApp()->GetWorldTimer()->SetMinutesPerHour(
-            m_nTimeOfDayHour);
+            m_nMinutesPerHour);
 
         if (m_resHak != "")
         {
@@ -689,7 +689,7 @@ void CSWCModule::SetTimeOfDayState(unsigned char nState, unsigned long nTime)
 {
     CSWCArea* pArea;
     CSWCArea* pCurrentArea;
-    int nHours;
+    int nMinutesPerHour;
 
     pArea = m_pArea;
     if (pArea != NULL)
@@ -722,9 +722,9 @@ void CSWCModule::SetTimeOfDayState(unsigned char nState, unsigned long nTime)
             m_pArea->m_pAmbientSound->UpdateTimeOfDay();
         }
     }
-    nHours = m_nTimeOfDayHour;
+    nMinutesPerHour = m_nMinutesPerHour;
     m_fTimeOfDay = nTime * 0.001f;
-    m_fTimeOfDayHours = nHours * 60.0f;
+    m_fTimeOfDayHours = nMinutesPerHour * 60.0f;
 }
 
 // Dead code: not in the PC executable
@@ -1299,7 +1299,7 @@ BOOL CSWCModule::IsCameraAnimated()
     return FALSE;
 }
 // PC 0x006412F0  Xbox 0x00064270
-void CSWCModule::SetDialogCamera(int nDialogType)
+void CSWCModule::SetDialogCamera(BOOL bOldHitCheck)
 {
     unsigned char nCameraMode;
     CSWCameraOnAStick* pOnAStick;
@@ -1317,7 +1317,7 @@ void CSWCModule::SetDialogCamera(int nDialogType)
         }
     }
     pDialog = new CSWBehaviorCameraDialog(m_pModuleCamera->AsCAurObject(),
-                                          nDialogType);
+                                          bOldHitCheck);
     g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(CClientOptions::CAMERA_MODE_DIALOG);
     m_pModuleCamera->SetBehavior(pDialog);
 }
@@ -1467,7 +1467,7 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
         pCombat != NULL)
     {
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
-                ->m_bVideoOption == 0)
+                ->m_bCameraShake == 0)
         {
             if (m_nCameraBumpTime > 0)
             {

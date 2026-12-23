@@ -573,7 +573,7 @@ void ProcessCommandLine(int argc, char** argv)
             if (i < argc)
                 nRate = atoi(argv[i]);
             CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-            pClientExoApp->SetCaptureEventPlayBack(nRate);
+            pClientExoApp->SetCaptureEventPlayBackRate(nRate);
         }
         else if (strncmp(argv[i], "-epm", 4) == 0)
         {
@@ -2667,10 +2667,10 @@ void ReInitAurora(unsigned long nWidth, unsigned long nHeight,
     if (g_pAurora != NULL)
     {
         float fClearColor[4];
-        fClearColor[0] = (float)(g_nClearColor & 0xFF) / 255.0f;
-        fClearColor[1] = (float)((unsigned char*)&g_nClearColor)[1] / 255.0f;
-        fClearColor[2] = (float)((unsigned char*)&g_nClearColor)[2] / 255.0f;
-        fClearColor[3] = (float)((unsigned char*)&g_nClearColor)[3] / 255.0f;
+        fClearColor[0] = (float)(GLRender::cm_pfClearColor & 0xFF) / 255.0f;
+        fClearColor[1] = (float)((unsigned char*)&GLRender::cm_pfClearColor)[1] / 255.0f;
+        fClearColor[2] = (float)((unsigned char*)&GLRender::cm_pfClearColor)[2] / 255.0f;
+        fClearColor[3] = (float)((unsigned char*)&GLRender::cm_pfClearColor)[3] / 255.0f;
 
         g_pAurora->ShutDown(FALSE);
         g_pAurora->Initialize(g_hWnd, g_hWnd, nWidth, nHeight, nBitsPerPixel,
@@ -2745,7 +2745,7 @@ int main()
 
     if (bNoLaunchData == 0)
     {
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaults();
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaultOptions();
         if (cParams.m_bOptionsDataValid == TRUE)
             g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->SetOptionsData(&cParams.m_cOptionsData);
@@ -3006,7 +3006,7 @@ int main()
 void HandleLoadError(unsigned long nError)
 {
     CSWGuiMessageBox* pBox = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
-    pBox->ShowLoadError(nError);
+    pBox->DisplayLoadError(nError);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pBox, 1, TRUE);
     g_pExoInput->SetActive(TRUE);
     g_pAppManager->GetClientExoApp()->EnableInput();

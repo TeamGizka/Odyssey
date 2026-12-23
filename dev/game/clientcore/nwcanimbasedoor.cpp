@@ -145,7 +145,7 @@ unsigned short CSWCAnimBaseDoor::ServerToClientAnimation(
     case 10216:
         nClientAnimation = 328;
         break;
-    case 10269:
+    case DOOR_ANIMATION_TRANS:
         nClientAnimation = 344;
         break;
     case DOOR_ANIMATION_BUSTED:

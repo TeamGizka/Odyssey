@@ -408,7 +408,7 @@ void CSWCArea::UnhighlightAreaTransitions()
             g_pAppManager->GetClientExoApp()->GetDoorByGameObjectID(m_lstRenderTriggerIds[i]);
         if (pDoor != NULL)
         {
-            pDoor->GetAnimationBase()->SetOverlayAnimation(10269, FALSE);
+            pDoor->GetAnimationBase()->SetOverlayAnimation(DOOR_ANIMATION_TRANS, FALSE);
             if (pDoor->GetState() == CSWCDoor::DOOR_STATE_CLOSED)
             {
                 pDoor->SetAnimation(DOOR_ANIMATION_CLOSED, 0, 0);

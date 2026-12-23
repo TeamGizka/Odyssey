@@ -174,7 +174,7 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnDone);
 #ifdef _XBOX
     m_btnDone.AddEvent(CSWGuiControl::EVENT_ENTER, this,
-        (CSWGuiEventHandler)&CSWGuiPartySelection::OnDoneEnter);
+        (CSWGuiEventHandler)&CSWGuiPartySelection::OnEnterDone);
 #else
     m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
@@ -760,7 +760,7 @@ void CSWGuiPartySelection::SetAddRemoveLabel(BOOL bAdd)  // PC 0x006BECC0
 #endif
 
 #ifdef _XBOX
-void CSWGuiPartySelection::OnDoneEnter(CSWGuiControl* pControl)  // Xbox 0x000F2B40
+void CSWGuiPartySelection::OnEnterDone(CSWGuiControl* pControl)  // Xbox 0x000F2B40
 {
     m_lbl3D.SetShown(FALSE);
     m_lblNPCName.SetShown(FALSE);

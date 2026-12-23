@@ -56,7 +56,7 @@ extern "C" CAppManager* g_pAppManager;
 
 
 
-class CObjectTable
+class CObjectLookupTable
 {
 public:
     char* m_pTable;
@@ -76,7 +76,7 @@ public:
     OBJECT_ID GetIDFromIndex(unsigned long nIndex, unsigned long nPlayerId);
     unsigned long GetIndexFromID(OBJECT_ID nID, unsigned long nPlayerId);
 
-    CObjectTable* m_apTables[96];
+    CObjectLookupTable* m_apTables[96];
     unsigned long m_nTables;
 };
 

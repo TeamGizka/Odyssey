@@ -2379,7 +2379,7 @@ void newmodel(char* sName)
 
 // Dead code: not in the PC executable
 // Xbox 0x002C1190
-void ReadTreeFields(char* sCommand, MaxTree* pTree)
+void ImportMaxTree(char* sCommand, MaxTree* pTree)
 {
     char sAnimRoot[64];
 
@@ -2415,7 +2415,7 @@ void beginmodelgeom(char* sCommand)
     {
         currentmodel->m_nNodeCount = currentmodel->m_pSuperModel->m_nNodeCount + 1;
     }
-    ReadTreeFields(sCommand, currentmodel);
+    ImportMaxTree(sCommand, currentmodel);
     currentmodel->SynchronizeTree(currentmodel->m_pSuperModel);
 }
 // Xbox 0x002C13E0
@@ -2483,7 +2483,7 @@ void newanim(char* sCommand)
     currentmodel->m_lAnimations.Add(pAnimation);
 
     pAnimation->m_pBinaryData = (unsigned char*)currentmodel;
-    ReadTreeFields(sCommand, pAnimation);
+    ImportMaxTree(sCommand, pAnimation);
     pAnimation->PostProcess();
     pAnimation->SynchronizeTree(currentmodel);
 }

@@ -42,9 +42,9 @@ PointSourceWind::PointSourceWind()
     vPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vPosition = vPosition;
 
-    m_fParameter0 = 0.0f;
+    m_fRadius = 0.0f;
     m_fTimeRemaining = 0.0f;
-    m_fParameter2 = 0.0f;
+    m_fStrength = 0.0f;
 }
 // PC 0x004015A0
 PointSourceWind::~PointSourceWind()
@@ -242,11 +242,11 @@ Vector WindManager::pointSourceWindVector(Vector vPosition)
             }
         }
 
-        if (fDistance < m_lstPointSourceWinds[i].m_fParameter0)
+        if (fDistance < m_lstPointSourceWinds[i].m_fRadius)
         {
-            vResult += ((m_lstPointSourceWinds[i].m_fParameter0 - fDistance) /
-                        m_lstPointSourceWinds[i].m_fParameter0 *
-                        m_lstPointSourceWinds[i].m_fParameter2) *
+            vResult += ((m_lstPointSourceWinds[i].m_fRadius - fDistance) /
+                        m_lstPointSourceWinds[i].m_fRadius *
+                        m_lstPointSourceWinds[i].m_fStrength) *
                        normalize(vOffset);
         }
     }
@@ -303,13 +303,13 @@ void WindManager::DeregisterWindyEmitter(PartEmitter* pEmitter)
     }
 }
 // PC 0x004A6510  Xbox 0x002F6A40
-void WindManager::AddPointSourceWind(Vector vPosition, float fParameter0,
-                                    float fParameter1, float fParameter2)
+void WindManager::AddPointSourceWind(Vector vPosition, float fRadius,
+                                    float fDuration, float fStrength)
 {
 #ifdef _XBOX
-    m_lstPointSourceWinds.Add(PointSourceWind(vPosition, fParameter0, fParameter1, fParameter2));
+    m_lstPointSourceWinds.Add(PointSourceWind(vPosition, fRadius, fDuration, fStrength));
 #else
-    PointSourceWind wind(vPosition, fParameter0, fParameter1, fParameter2);
+    PointSourceWind wind(vPosition, fRadius, fDuration, fStrength);
     m_lstPointSourceWinds.Add(wind);
 #endif
 }
@@ -334,12 +334,12 @@ WindManager::~WindManager()
 }
 
 #ifdef _XBOX
-PointSourceWind::PointSourceWind(Vector vPosition, float fParameter0, float fParameter1,  // Xbox 0x002F5C50
-                                 float fParameter2)
+PointSourceWind::PointSourceWind(Vector vPosition, float fRadius, float fDuration,  // Xbox 0x002F5C50
+                                 float fStrength)
 {
     m_vPosition = vPosition;
-    m_fParameter0 = fParameter0;
-    m_fTimeRemaining = fParameter1;
-    m_fParameter2 = fParameter2;
+    m_fRadius = fRadius;
+    m_fTimeRemaining = fDuration;
+    m_fStrength = fStrength;
 }
 #endif

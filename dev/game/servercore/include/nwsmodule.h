@@ -207,7 +207,7 @@ public:
     void ClearAreaCache();
     int GetTime(unsigned long* pnYear, unsigned long* pnMonth,
                 unsigned long* pnDay, unsigned long* pnTimeOfDay,
-                unsigned char* pnDawnDusk, unsigned long* pnTimeOfDay2);
+                unsigned char* pnTimeOfDayState, unsigned long* pnTimeOfDay2);
     CExoString GetModuleResourceName();
 
     CExoString& GetModuleName() { return m_sModuleResourceName; }
@@ -305,7 +305,7 @@ public:
     unsigned long m_nDay;
     unsigned long m_nCurrentHour;
     unsigned long m_nTimeIntoTransition;
-    unsigned char m_nTimeDawnDusk;
+    unsigned char m_nTimeOfDayState;
     unsigned long m_nLastUpdateCalendarDay;
     unsigned long m_nLastUpdateTimeOfDay;
 

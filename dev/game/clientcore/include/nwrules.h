@@ -297,9 +297,9 @@ public:
     int m_anExperience[EXPERIENCE_TABLE_LAST_INDEX + 1];
     CSWSpellArray* m_pSpellArray;
     CSWFeat* m_lstFeats;
-    unsigned long* m_pMasterFeatStrRefs;
-    unsigned long* m_pMasterFeatDescriptionStrRefs;
-    CResRef* m_pMasterFeatIcons;
+    unsigned long* m_lstMasterFeats;
+    unsigned long* m_lstMasterFeatDescriptions;
+    CResRef* m_lstMasterFeatIcons;
     unsigned short* m_pFeatIndices;
     unsigned short m_nNumFeats;
     unsigned short m_nNumFeatEntries;

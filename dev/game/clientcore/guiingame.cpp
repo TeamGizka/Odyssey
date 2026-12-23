@@ -3997,8 +3997,8 @@ BOOL CGuiInGame::InitializeShotCamera()
         CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule != NULL)
         {
-            int nDialogCameraType = m_bOldHitCheck;
-            pModule->SetDialogCamera(nDialogCameraType);
+            BOOL bOldHitCheck = m_bOldHitCheck;
+            pModule->SetDialogCamera(bOldHitCheck);
         }
         m_bShotCameraInitialized = TRUE;
     }
@@ -7284,7 +7284,7 @@ void CGuiInGame::ChangeCharacter()
 
 #ifdef _XBOX
 // Xbox 0x0005DD30
-void CGuiInGame::UpdateAreaTransitionGUI(OBJECT_ID oidArea,
+void CGuiInGame::ShowAreaTransition(OBJECT_ID oidArea,
                                          const Vector& vPosition)
 {
     CSWCModule* pModule;

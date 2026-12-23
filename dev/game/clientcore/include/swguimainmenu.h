@@ -53,10 +53,10 @@ public:
     void ClearListBox();
     void DeleteModuleList();
 #ifdef _XBOX
-    void AddErrorMessage(const CErrorMessageData& cMessage);
+    void DisplayErrorMessage(const CErrorMessageData& cMessage);
 
-    void ShowErrorMessage();
-    void OnErrorMessageDone(CSWGuiControl* pControl);
+    void DisplayCurrentErrorMessage();
+    void HandleErrorMessageExit(CSWGuiControl* pControl);
 #endif
     void OnModulePicked(CSWGuiControl* pControl);
     void PopulateModules();

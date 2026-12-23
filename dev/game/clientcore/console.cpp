@@ -904,7 +904,7 @@ char* MacroPlay(char* szArgs)
         return "Ignoring that one...";
     }
     g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(*szArgs ? szArgs : "inputmacro.default");
-    g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(5);
+    g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBackRate(5);
     g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }
@@ -976,7 +976,7 @@ char* Binarize2DA(char* szArgs)
             }
             else
             {
-                sprintf(szFile, "logs\%s.2da", (*pList)[i]->CStr());
+                sprintf(szFile, "logs\\%s.2da", (*pList)[i]->CStr());
                 if (c2DA.SaveBinary2da(szFile))
                 {
                     nBinarized++;
