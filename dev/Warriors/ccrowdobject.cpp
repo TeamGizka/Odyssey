@@ -719,7 +719,7 @@ void CCrowdObject::Init()
 {
     CGameObject::Init();
     m_nPoints = 0;
-    for (int i = 0; i < CROWD_MAX_POINTS; i++)
+    for (int i = 0; i != CROWD_MAX_POINTS; i++)
     {
         m_vPolygon[i] = Vector(0.0f, 0.0f, 0.0f);
     }
@@ -731,7 +731,7 @@ void CCrowdObject::Init()
     m_nVehicles = 0;
     m_nThinkInterval = CROWD_THINK_INTERVAL;
     m_nLastThinkUpdate = g_nCurrentUpdate;
-    m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_ACTIVE);
+    ClearBit(GAMEOBJECT_BIT_ACTIVE);
     m_nSelectedVehicle = -1;
     m_nFrameCount = 0;
     m_fPersonalSpace = 0.1f;
