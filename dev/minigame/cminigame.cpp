@@ -70,6 +70,8 @@ static float s_fFadeTime = 0.0f;
 static float s_fEndDelay = 0.0f;
 
 #define MG_LOADING_SCREEN               ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+#define MG_RANDOM_RANGE(fMinimum, fMaximum) \
+    (((fMinimum) * 1000.0f + rand() % (int)(((fMaximum) - (fMinimum)) * 1000.0f)) / 1000.0f)
 
 // PC 0x006831F0
 CMiniGame::CMiniGame()
@@ -327,8 +329,6 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
     }
 }
 
-//
-//
 //
 //
 //
@@ -978,23 +978,9 @@ void CMiniGame::Update()
     {
         m_fShakeTime -= fDeltaTime;
 
-        float fMinimum;
-
-        fMinimum = m_fShakeStrength * -0.5f;
-
-        float fZ = (rand() % (int)((m_fShakeStrength * 0.5f - fMinimum) * 1000.0f) + fMinimum * 1000.0f) * 0.001f;
-
-        fMinimum = m_fShakeStrength * -0.5f;
-
-        float fY = (rand() % (int)((m_fShakeStrength * 0.5f - fMinimum) * 1000.0f) + fMinimum * 1000.0f) * 0.001f;
-
-        fMinimum = m_fShakeStrength * -0.5f;
-
-        float fX = (rand() % (int)((m_fShakeStrength * 0.5f - fMinimum) * 1000.0f) + fMinimum * 1000.0f) * 0.001f;
-
-        float fFade = (m_fShakeTime / m_fShakeDuration);
-
-        m_vShakeOffset = Vector(fX * fFade, fY * fFade, fZ * fFade);
+        m_vShakeOffset = Vector(MG_RANDOM_RANGE(m_fShakeStrength * -0.5f, m_fShakeStrength * 0.5f),
+                                MG_RANDOM_RANGE(m_fShakeStrength * -0.5f, m_fShakeStrength * 0.5f),
+                                MG_RANDOM_RANGE(m_fShakeStrength * -0.5f, m_fShakeStrength * 0.5f)) * (m_fShakeTime / m_fShakeDuration);
     }
     else
     {
@@ -1171,6 +1157,20 @@ void CMiniGame::SetCameraShake(float fDuration, float fStrength)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
