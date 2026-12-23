@@ -517,14 +517,18 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
     float fHalfTexelU = 0.5f / GetImageWidth();
     float fHalfTexelV = 0.5f / GetImageHeight();
 
-    pVertices[pnCorners[0]].u = 0.0f;
-    pVertices[pnCorners[0]].v = fTilesY;
-    pVertices[pnCorners[1]].u = 0.0f;
-    pVertices[pnCorners[1]].v = 0.0f;
-    pVertices[pnCorners[2]].u = fTilesX;
-    pVertices[pnCorners[2]].v = 0.0f;
-    pVertices[pnCorners[3]].u = fTilesX;
-    pVertices[pnCorners[3]].v = fTilesY;
+    RenderVertexVT* pVertex = &pVertices[pnCorners[0]];
+    pVertex->u = 0.0f;
+    pVertex->v = fTilesY;
+    pVertex = &pVertices[pnCorners[1]];
+    pVertex->u = 0.0f;
+    pVertex->v = 0.0f;
+    pVertex = &pVertices[pnCorners[2]];
+    pVertex->u = fTilesX;
+    pVertex->v = 0.0f;
+    pVertex = &pVertices[pnCorners[3]];
+    pVertex->u = fTilesX;
+    pVertex->v = fTilesY;
 
     if (!bSplitHalves)
     {
