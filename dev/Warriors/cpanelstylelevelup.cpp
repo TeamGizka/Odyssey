@@ -1504,8 +1504,8 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nPoints = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints - m_nPointsAvailable;
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA, nPoints);
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA, pPlayer->m_cStyleMapping.m_nCombatStylePoints - m_nPointsAvailable);
         g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints = m_nPointsAvailable;
         if (m_pLevelUp2DA != NULL)
         {
