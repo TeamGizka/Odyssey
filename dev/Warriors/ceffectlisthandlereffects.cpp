@@ -738,7 +738,8 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
                     }
                     else
                     {
-                        pEffect->m_nManagedFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_POISON, nFloaty);
+                        unsigned int nFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_POISON, nFloaty);
+                        pEffect->m_nManagedFloatyID = nFloatyID;
                     }
                 }
                 nResult = STORE_EFFECT;
@@ -894,7 +895,6 @@ int CEffectListHandler::OnApplyEffectDecapitation(CGameObject* pObject, CGameEff
     }
     return nResult;
 }
-
 
 
 
