@@ -37,6 +37,10 @@ public:
     {
         return m_sHook;
     }
+    CGameObject* GetGameObject()
+    {
+        return m_pObject;
+    }
     unsigned __int64 GetEndTime()
     {
         return m_nEndTime;
