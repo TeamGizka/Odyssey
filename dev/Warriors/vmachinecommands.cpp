@@ -9307,15 +9307,14 @@ int CVirtualMachineCommands::ExecuteCommandGetInObject(int nCommandId, int nPara
         if (pTrigger != NULL)
         {
             CArea* pArea = pTrigger->GetArea();
-            unsigned long& nIterator = m_nObjectIterator;
             CGameObject* pObject;
             if (nCommandId == COMMAND_GET_FIRST_IN_OBJECT)
             {
-                pObject = pArea->GetFirstObject(nObjectFilter, nIterator);
+                pObject = pArea->GetFirstObject(nObjectFilter, m_nObjectIterator);
             }
             else
             {
-                pObject = pArea->GetNextObject(nObjectFilter, nIterator);
+                pObject = pArea->GetNextObject(nObjectFilter, m_nObjectIterator);
             }
             while (pObject != NULL)
             {
@@ -9325,12 +9324,13 @@ int CVirtualMachineCommands::ExecuteCommandGetInObject(int nCommandId, int nPara
                     oidResult = pObject->m_oidSelf.m_nId;
                     break;
                 }
-                pObject = pArea->GetNextObject(nObjectFilter, nIterator);
+                pObject = pArea->GetNextObject(nObjectFilter, m_nObjectIterator);
             }
         }
         return pVirtualMachine->StackPushObject(oidResult) ? 0 : VM_ERROR_STACK_PUSH;
     }
 }
+//
 
 // PC 0x00484FD0
 int CVirtualMachineCommands::ExecuteCommandGetLastConversation(int nCommandId, int nParameters)
