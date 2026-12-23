@@ -655,15 +655,16 @@ bool Camera::SetupRenderTransforms()
         m_lstViewVolume[VIEW_PLANE_BOTTOM] = Plane(Vector(0.0f, 1.0f, 0.0f), -m_fViewPlaneScale);
     }
 
-    D3DRender::SetViewTransform(m_vPosition, m_qOrientation);
+    const Vector& vPosition = m_vPosition;
+    D3DRender::SetViewTransform(vPosition, m_qOrientation);
 
     for (int nPlane = 0; nPlane < VIEW_PLANE_COUNT; ++nPlane)
     {
         m_lstViewVolume[nPlane].m_vNormal = m_qOrientation * m_lstViewVolume[nPlane].m_vNormal;
         m_lstViewVolume[nPlane].m_fDistance = m_lstViewVolume[nPlane].m_fDistance -
-                                              m_lstViewVolume[nPlane].m_vNormal.m_fZ * m_vPosition.m_fZ -
-                                              m_lstViewVolume[nPlane].m_vNormal.m_fY * m_vPosition.m_fY -
-                                              m_lstViewVolume[nPlane].m_vNormal.m_fX * m_vPosition.m_fX;
+                                              m_lstViewVolume[nPlane].m_vNormal.m_fZ * vPosition.m_fZ -
+                                              m_lstViewVolume[nPlane].m_vNormal.m_fY * vPosition.m_fY -
+                                              m_lstViewVolume[nPlane].m_vNormal.m_fX * vPosition.m_fX;
     }
 
     m_bViewVolumeSet = true;
