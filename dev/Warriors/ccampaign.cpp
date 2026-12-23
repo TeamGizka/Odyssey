@@ -1801,10 +1801,11 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     CExoString sInProgress;
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
     sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, 0xFFFF, FALSE);
-    CExoString sImage = sDirectory + "\\SaveImage.tga";
+    CExoString sImage = sDirectory + CExoString("\\SaveImage.tga");
     AurSaveGameSnapshot(sImage.CStr(), 512, true);
 
     unsigned int nFiles = 0;
+    unsigned int nSize;
     CExoString sSearch;
     CExoString sFileName;
     SAVE_LOADING_SCREEN_STEP(bPresent);
@@ -1834,8 +1835,13 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
                 continue;
             }
             sFileName.Format("SCRATCH:%s\\%s", CAMPAIGN_INPROGRESS, cFindData.cFileName);
-            unsigned int nSize = strlen(cFindData.cFileName) + 1;
-            if (cFile.Write(&nSize, 4, 1) != 4 || cFile.Write(cFindData.cFileName, nSize, 1) != nSize)
+            nSize = strlen(cFindData.cFileName) + 1;
+            if (cFile.Write(&nSize, 4, 1) != 4)
+            {
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            if (cFile.Write(cFindData.cFileName, nSize, 1) != nSize)
             {
                 g_pExoSound->DeactivateUpdateThread();
                 return FALSE;
@@ -1843,7 +1849,13 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
             CExoFile cInFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
-            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4)
+            if (cInFile.Read(pData, nSize, 1) != nSize)
+            {
+                delete[] pData;
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            if (cFile.Write(&nSize, 4, 1) != 4)
             {
                 delete[] pData;
                 g_pExoSound->DeactivateUpdateThread();
@@ -1873,7 +1885,8 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         return FALSE;
     }
 
-    g_pAppBase->GetGameOptions()->m_nShellChapter = m_nReserved416;
+    int nChapter = m_nReserved416;
+    g_pAppBase->GetGameOptions()->m_nShellChapter = nChapter;
     g_pAppBase->GetGameOptions()->SaveToDisk();
     SetMostRecentSavegame(sSaveName.CStr());
     return TRUE;
@@ -2733,19 +2746,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
