@@ -93,7 +93,7 @@ public:
     void ClearKeyboardBuffer();
     void ClearMouseBuffer();
     void ClearJoystickBuffer(int nJoystick);
-    int GetMainDeviceLost();
+    BOOL GetMainDeviceLost();
 
     BOOL m_bInitialized;
     BOOL m_bActive;
@@ -188,7 +188,7 @@ public:
     void ClearKeyboardBuffer();
     void ClearMouseBuffer();
     void ClearJoystickBuffer(int nJoystick);
-    int GetMainDeviceLost();
+    BOOL GetMainDeviceLost();
 
     int GetAutoCalInfo();
     int GetPortBinding();
@@ -203,9 +203,9 @@ public:
     void ShutDownDirectInput();
     void SetBindEvent(int nPort, int nControl, int nValue, int nSequence,
                       int nTimeStamp);
-    int GetBindEvent(int& nControl, int& nValue, int& nSequence,
-                     int& nTimeStamp);
-    int GetCheatCombo(unsigned char nCombo);
+    BOOL GetBindEvent(int& nControl, int& nValue, int& nSequence,
+                      int& nTimeStamp);
+    BOOL GetCheatCombo(unsigned char nCombo);
     int GetDebugOption();
 
     BOOL m_bInitialized;

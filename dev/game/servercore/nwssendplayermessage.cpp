@@ -3817,7 +3817,7 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
     return pObjects;
 }
 // PC 0x005934E0 GOG 0x00593550 Xbox 0x0026E5F0
-int CSWSMessage::SendServerToPlayerSafeProjectileProjectile(
+BOOL CSWSMessage::SendServerToPlayerSafeProjectileProjectile(
     CSWSPlayer* pPlayer, OBJECT_ID oidSource, OBJECT_ID oidTarget,
     Vector vStart, Vector vEnd, unsigned long nProjectileType,
     unsigned char nProjectileFlags, int nDelay, unsigned char nSpellType,
@@ -3848,7 +3848,7 @@ int CSWSMessage::SendServerToPlayerSafeProjectileProjectile(
     return nResult;
 }
 // PC 0x005935D0 GOG 0x00593640 Xbox 0x0026E6E0
-int CSWSMessage::SendServerToPlayerSafeProjectileSpell(
+BOOL CSWSMessage::SendServerToPlayerSafeProjectileSpell(
     CSWSPlayer* pPlayer, OBJECT_ID oidSource, OBJECT_ID oidTarget,
     Vector vStart, Vector vEnd, unsigned long nProjectileType,
     unsigned char nSpellType, unsigned long nSpellId, unsigned char nPathType,

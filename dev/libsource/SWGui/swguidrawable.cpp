@@ -334,11 +334,11 @@ int CSWGuiScene::RemoveModel(int nModel, BOOL bDestroy)
     return 1;
 }
 // PC 0x00416DD0 GOG 0x00416E00
-int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
+BOOL CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (nModel < 0 || nModel >= m_lModels.num)
@@ -355,7 +355,7 @@ int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
         pModel->AttachToScene((Scene*)m_pScene);
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00415FE0 GOG 0x00415F90 Xbox 0x00338FE0
 CAurObject* CSWGuiScene::GetModel(int nModel)

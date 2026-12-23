@@ -1833,8 +1833,8 @@ BOOL CSWSEncounter::LoadEncounter(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x0056F240 GOG 0x0056F370 Xbox 0x0027DAE0
-int CSWSEncounter::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
-                                    Vector* pvPosition)
+BOOL CSWSEncounter::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
+                                     Vector* pvPosition)
 {
     CResGFF* pRes = new CResGFF(RESTYPE_UTE, "UTE ", cResRef);
 
@@ -1846,7 +1846,7 @@ int CSWSEncounter::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
         cResRef.CopyToString(sResRef);
         sMessage.Format("Encounter template %s doesn't exist.\n",
                         sResRef.CStr());
-        return 0;
+        return FALSE;
     }
 
     CResStruct stTop;
@@ -1861,5 +1861,5 @@ int CSWSEncounter::LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
     }
     ReadEncounterScriptsFromGff(pRes, &stTop);
     delete pRes;
-    return 1;
+    return TRUE;
 }

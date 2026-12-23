@@ -223,9 +223,9 @@ public:
     virtual int BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
                            const CResRef& cSound, BOOL bForceVisible);
     // PC 0x006955A0 GOG 0x00695350 Xbox 0x0031ADD0
-    virtual int LipSync(const CResRef& cLip)
+    virtual BOOL LipSync(const CResRef& cLip)
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x006955B0 GOG 0x00695360 Xbox 0x000940D0
     virtual void ClientServerSyncHandler_Position(const Vector& vPosition,
@@ -367,17 +367,17 @@ public:
     BOOL RestoreTexture();
     BOOL RestoreTexture(unsigned char nModel);
     BOOL AnimationStationary(unsigned short nAnimation);
-    int AnimationPause(unsigned short nAnimation);
-    int AnimationWalking(unsigned short nAnimation);
-    int AnimationRunning(unsigned short nAnimation);
+    BOOL AnimationPause(unsigned short nAnimation);
+    BOOL AnimationWalking(unsigned short nAnimation);
+    BOOL AnimationRunning(unsigned short nAnimation);
     BOOL AnimationLooping(unsigned short nAnimation);
-    int AnimationPlayOutOfPlace(unsigned short nAnimation);
+    BOOL AnimationPlayOutOfPlace(unsigned short nAnimation);
     BOOL AnimationFireAndForget(unsigned short nAnimation);
-    int AnimationOverlay(unsigned short nAnimation);
-    int AnimationDialog(unsigned short nAnimation);
+    BOOL AnimationOverlay(unsigned short nAnimation);
+    BOOL AnimationDialog(unsigned short nAnimation);
     BOOL AnimationParry(unsigned short nAnimation);
     BOOL AnimationAttack(unsigned short nAnimation);
-    int AnimationHideEquippedItems(unsigned short nAnimation);
+    BOOL AnimationHideEquippedItems(unsigned short nAnimation);
     BOOL AbortFireForgetAnimation(BOOL bAbort);
     void SetFeedbackInfo(const CExoString& sFeedback);
     void GetFeedbackInfo(CExoString& sFeedback, unsigned long& nTime);

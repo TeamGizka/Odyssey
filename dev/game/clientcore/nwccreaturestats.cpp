@@ -1500,9 +1500,9 @@ unsigned short CSWCCreatureStats::GetFeat(unsigned short nIndex)
 }
 
 // Dead code: not in the PC executable
-int CSWCCreatureStats::SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel)
+BOOL CSWCCreatureStats::SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel)
 {
-    return 0;
+    return FALSE;
 }
 
 // PC 0x006FD6B0 GOG 0x006FD2A0 Xbox 0x000CC230

@@ -27,13 +27,13 @@ void CExoInputInternal::Configure()
 {
 }
 // PC 0x00401590 GOG 0x00401590 Xbox 0x0014DC50
-int CExoInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,
+BOOL CExoInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,
                                unsigned long nDuration)
 {
 #ifdef _XBOX
     return m_pRawInput->SetRumble(nJoystick, fLeft, fRight, nDuration);
 #else
-    return 0;
+    return FALSE;
 #endif
 }
 
@@ -180,7 +180,7 @@ void CExoInputInternal::SetActive(BOOL bActive)
     }
 }
 // PC 0x0062C2E0 GOG 0x0062C1D0 Xbox 0x0014DCA0
-int CExoInputInternal::GetMainDeviceLost()
+BOOL CExoInputInternal::GetMainDeviceLost()
 {
     return m_pRawInput->GetMainDeviceLost();
 }
@@ -785,7 +785,7 @@ BOOL CExoInputInternal::CreateNewEvent(unsigned long nEvent, int nType,
     return FALSE;
 }
 // PC 0x0062D260 GOG 0x0062D150 Xbox 0x0014E7A0
-int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
+BOOL CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
 {
 #ifdef _XBOX
     if (nInputClass < 6)
@@ -793,16 +793,16 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
         CExoInputEventDesc* pDesc = m_lstEvents[nEvent];
         if (pDesc == NULL)
         {
-            return 0;
+            return FALSE;
         }
         if (IsEventInClass(nEvent, nInputClass))
         {
-            return 0;
+            return FALSE;
         }
         if (pDesc->m_nControl != 0x6D &&
             IsControlUsed(pDesc->m_nControl, pDesc->m_nClass, nInputClass) != NULL)
         {
-            return 0;
+            return FALSE;
         }
         if (pDesc->Is2Button())
         {
@@ -811,7 +811,7 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
             if (nControl2 != 0x6D &&
                 IsControlUsed(nControl2, pDesc->m_nClass, nInputClass) != NULL)
             {
-                return 0;
+                return FALSE;
             }
         }
 
@@ -827,9 +827,9 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
             m_aClasses[nInputClass].m_lstMembers[(int)nEvent / 32] |=
                 1 << ((int)nEvent % 32);
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 #else
     if (nInputClass < 6)
     {
@@ -847,7 +847,7 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
                     IsControlUsed(nControl2, pDesc->m_nClass, nInputClass) !=
                         NULL)
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
 
@@ -864,10 +864,10 @@ int CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass)
                     .m_lstMembers.element[(int)nEvent / 32] |=
                     1 << ((int)nEvent % 32);
             }
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 #endif
 }
 // PC 0x0062D370 GOG 0x0062D260 Xbox 0x0014E8A0
@@ -1824,11 +1824,11 @@ void CExoInputInternal::UpdateJoysticks()  // Xbox 0x0014DCB0
     m_pRawInput->UpdateJoysticks();
 }
 
-int CExoInputInternal::GetCheatCombo(unsigned char nCombo)  // Xbox 0x0014DCE0
+BOOL CExoInputInternal::GetCheatCombo(unsigned char nCombo)  // Xbox 0x0014DCE0
 {
     if (nCombo > 1)
     {
-        return 0;
+        return FALSE;
     }
     return (m_nCheatCombos & (1 << nCombo)) != 0;
 }

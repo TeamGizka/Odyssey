@@ -1516,7 +1516,7 @@ void CServerAIMaster::AdjustTargetAndWitnessReputations(
 }
 
 // Dead code: not in the PC executable
-int IsCreatureDeadTemp(CSWSCreature* pCreature)
+BOOL IsCreatureDeadTemp(CSWSCreature* pCreature)
 {
     return pCreature->GetDeadTemp();
 }

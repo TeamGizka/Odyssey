@@ -388,7 +388,7 @@ public:
     BOOL GetItemInInventory(CSWSItem* pItem);
     unsigned long GetSlotFromItem(CSWSItem* pItem);
     OBJECT_ID* GetSlotPointer(unsigned long nSlot);
-    int RemoveItem(CSWSItem* pItem);
+    BOOL RemoveItem(CSWSItem* pItem);
     void PutItemInSlot(unsigned long nSlot, CSWSItem* pItem);
     CSWSItem* GetItemInSlot(unsigned long nSlot);
 

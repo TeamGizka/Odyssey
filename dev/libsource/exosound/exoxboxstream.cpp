@@ -93,7 +93,7 @@ DWORD CExoXboxStream::GetPacketSize(XBOXADPCMWAVEFORMAT* pFormat, BOOL bWMA)  //
     return (nSize - 1 + nAlignment) / nAlignment * nAlignment;
 }
 
-int CExoXboxStream::GetPendingPackets(DWORD* pnPending)  // Xbox 0x00166CB0
+BOOL CExoXboxStream::GetPendingPackets(DWORD* pnPending)  // Xbox 0x00166CB0
 {
     DWORD nPending = 0;
     BOOL bFree = FALSE;

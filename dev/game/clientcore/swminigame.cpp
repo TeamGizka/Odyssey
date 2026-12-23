@@ -854,7 +854,7 @@ CSWMGObstacle* CSWMiniGame::AddObstacle(const CResRef& cResRef,
     return pObstacle;
 }
 // PC 0x006C71D0 GOG 0x006C6ED0 Xbox 0x000BC8B0
-int CSWMiniGame::Load()
+BOOL CSWMiniGame::Load()
 {
     CResRef cResRef;
     CExoArrayList<CResRef> lstModels;
@@ -868,7 +868,7 @@ int CSWMiniGame::Load()
     BOOL bSuccess;
 
     if (m_pRes->Demand() == NULL)
-        return 0;
+        return FALSE;
     m_pRes->GetTopLevelStruct(&structTop);
     m_pRes->GetStructFromStruct(&structMiniGame, &structTop, "MiniGame");
     int nType = m_pRes->ReadFieldDWORD(&structMiniGame, "Type", bSuccess);
@@ -907,10 +907,10 @@ int CSWMiniGame::Load()
         m_pCam->SetViewAngle(fViewAngle);
     bSuccess = m_pRes->GetStructFromStruct(&structTop, &structMiniGame, "Player");
     if (!bSuccess)
-        return 0;
+        return FALSE;
     bSuccess = m_pRes->GetList(&list, &structTop, "Models");
     if (!bSuccess)
-        return 0;
+        return FALSE;
     int nCount = m_pRes->GetListCount(&list);
     for (int i = 0; i < nCount; i++)
     {
@@ -923,17 +923,17 @@ int CSWMiniGame::Load()
         }
     }
     if (lstModels.num == 0)
-        return 0;
+        return FALSE;
     cResRef = m_pRes->ReadFieldCResRef(&structTop, "Track", bSuccess);
     if (!cResRef.IsValid())
-        return 0;
+        return FALSE;
     CSWMiniPlayer* pPlayer;
     if (m_nAttachType == ATTACH_CAMERA_HOOK)
     {
         CResRef cCamera;
         cCamera = m_pRes->ReadFieldCResRef(&structTop, "Camera", bSuccess);
         if (!cCamera.IsValid())
-            return 0;
+            return FALSE;
         BOOL bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess);
         pPlayer = SetPlayer(lstModels, lstRotating, cResRef, cCamera, bCameraRotate);
     }
@@ -942,7 +942,7 @@ int CSWMiniGame::Load()
     lstModels.SetSize(0);
     lstRotating.SetSize(0);
     if (pPlayer == NULL)
-        return 0;
+        return FALSE;
     pPlayer->Load(m_pRes, &structTop);
 
     bSuccess = m_pRes->GetStructFromStruct(&structTop, &structMiniGame, "Mouse");
@@ -1020,7 +1020,7 @@ int CSWMiniGame::Load()
         }
     }
     m_pRes->Release();
-    return 1;
+    return TRUE;
 }
 // PC 0x006C7CB0 GOG 0x006C79B0 Xbox 0x000BD390
 CSWMiniGame::~CSWMiniGame()
@@ -1260,17 +1260,17 @@ void CSWMiniGame::DoHitCheck()
     }
 }
 // PC 0x006C7E70 GOG 0x006C7B70 Xbox 0x000BD4B0
-int CSWMiniGame::HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
+BOOL CSWMiniGame::HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
                                CSWMiniGameObject* pHit)
 {
     CSWMGBehaviorBullet* pBehavior =
         (CSWMGBehaviorBullet*)pBullet->GetBehavior(AUR_BEHAVIOR_BULLET);
     if (pBehavior == NULL)
-        return 0;
+        return FALSE;
 
     CAurPart* pPart = pTarget->GetPart("root");
     if (pPart == NULL)
-        return 0;
+        return FALSE;
 
     if (pTarget->HitCheckPart(pPart, pBullet->GetPreviousPosition(),
                               pBullet->GetPosition(), NULL, &DefaultHitInfo))
@@ -1317,9 +1317,9 @@ int CSWMiniGame::HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
         {
             delete pBullet;
         }
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006C8AD0 GOG 0x006C87D0 Xbox 0x000BE130
 void CSWMiniGame::Update(float fTimeStep)

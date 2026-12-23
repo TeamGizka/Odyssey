@@ -22,7 +22,7 @@ int CSWBehaviorAttachSound::Control(float fTimeStep)
     return nResult;
 }
 // PC 0x006EA5B0 GOG 0x006EA270 Xbox 0x000B56E0
-int CSWBehaviorAttachSound::PlaySoundA()
+BOOL CSWBehaviorAttachSound::PlaySoundA()
 {
     int nResult = m_pSoundSource->IsPlaying();
     if (nResult == 0)

@@ -27,8 +27,8 @@ public:
 
     virtual void Configure();
     void UpdateJoysticks();
-    int SetRumble(int nJoystick, float fLeft, float fRight, unsigned long nDuration);
-    int GetMainDeviceLost();
+    BOOL SetRumble(int nJoystick, float fLeft, float fRight, unsigned long nDuration);
+    BOOL GetMainDeviceLost();
     void PauseRumble();
     void UnpauseRumble();
     CExoString GetDisplayCharacterForKey(int nKey);
@@ -101,7 +101,7 @@ public:
     int GetPortBinding();
     int SetAutoCalInfo(unsigned long nFlags);
     int SetPortBinding(unsigned long nBinding);
-    int GetCheatCombo(unsigned char nCombo);
+    BOOL GetCheatCombo(unsigned char nCombo);
     int GetDebugOption();
     void StartAttemptedBind();
 #endif

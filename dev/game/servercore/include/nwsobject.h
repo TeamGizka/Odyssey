@@ -649,9 +649,9 @@ public:
                                 unsigned long nIndex, unsigned long nType,
                                 void* pData);
     BOOL AnimationStationary(unsigned short nAnimation);
-    int AnimationWalking(unsigned short nAnimation);
-    int AnimationPause(unsigned short nAnimation);
-    int AnimationRunning(unsigned short nAnimation);
+    BOOL AnimationWalking(unsigned short nAnimation);
+    BOOL AnimationPause(unsigned short nAnimation);
+    BOOL AnimationRunning(unsigned short nAnimation);
     void SetDamageImmunity(unsigned short nFlags, char nValue);
 
     enum { LAST_DAMAGE_TYPE_COUNT = 15 };
@@ -766,7 +766,7 @@ public:
     void RemoveEffectByCreator(OBJECT_ID oidCreator);
     void RemoveEffectByType(unsigned long nSpellId, int nType, int nInteger);
 
-    int GetAcceptableAction(unsigned long nActionType);
+    BOOL GetAcceptableAction(unsigned long nActionType);
     unsigned short GetAQActionIDByID(unsigned short nActionType, BOOL bSpecialAction);
 
 
@@ -1629,7 +1629,7 @@ public:
                                        OBJECT_ID oidItem, int nItemProperty,
                                        unsigned char nSpellOption11,
                                        unsigned char nSpellOption2);
-    int UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
+    BOOL UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
                  unsigned char nItemOption, OBJECT_ID oidTarget,
                  const Vector& vTarget, OBJECT_ID oidArea, BOOL bItemOption = TRUE);
     void RestoreItemProperties();
@@ -1677,7 +1677,7 @@ public:
                      float& fRange, BOOL bIgnorePreciseUse, BOOL bDoorSaberRange = FALSE);
     BOOL GetIsInUseRange(OBJECT_ID oidObject, float fRange, BOOL bCheckTransparentDoors,
                          BOOL bDoorSaber = FALSE);
-    int AddCounterSpellActions(OBJECT_ID oidTarget);
+    BOOL AddCounterSpellActions(OBJECT_ID oidTarget);
     unsigned long AIActionCounterSpell(CSWSObjectActionNode* pAction);
 
     void BroadcastCombatStateToParty(OBJECT_ID oidTarget);
@@ -1852,13 +1852,13 @@ public:
     OBJECT_ID GetAttemptedAttackTarget() { return m_oidAttemptedAttackTarget; }
     void SetAttemptedAttackTarget(OBJECT_ID oidTarget);
     OBJECT_ID GetAttemptedSpellTarget() { return m_oidAttemptedSpellTarget; }  // Xbox 0x00150C50
-    int GetDeadTemp()  // Xbox 0x0001B460
+    BOOL GetDeadTemp()  // Xbox 0x0001B460
     {
         if (m_bInParty)
         {
             return GetCurrentHitPoints() <= 0;
         }
-        return 0;
+        return FALSE;
     }
     BOOL ApplyPoisonDamage(int nPoison, CGameEffect* pEffect, BOOL bLoadingModule, float fDamage);
     BOOL ApplyDiseasePayload(CGameEffect* pEffect, unsigned long nDay,
@@ -2758,7 +2758,7 @@ public:
     unsigned char GetStealthMode();
     void BroadcastSavingThrowData(CSWCCMessageData* pMessageData);
     BOOL GetCurrentlyFollowingLeader();
-    int RangeWeaponEquipped();
+    BOOL RangeWeaponEquipped();
     void StartGuiTimingBar(unsigned long nTime, unsigned char nType);
     void StopGuiTimingBar();
     enum { REST_CANCEL_ACTION = 20 };

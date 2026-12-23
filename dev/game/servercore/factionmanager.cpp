@@ -235,7 +235,7 @@ BOOL CFactionManager::LoadFactions(BOOL bAppend)
     return TRUE;
 }
 // PC 0x005ACEC0 GOG 0x005ACF30 Xbox 0x00265080
-int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
+BOOL CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
 {
     CResStruct stFaction;
     CExoString sName;

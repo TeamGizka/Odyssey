@@ -309,7 +309,7 @@ public:
 
     int RemoveModel(int nModel, BOOL bDestroy);
     CAurObject* GetModel(int nModel);
-    int AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
+    BOOL AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
     CAurObject* AddModel(const CExoString& sModel, int nFlags);
 
     CAurCamera* GetCamera();

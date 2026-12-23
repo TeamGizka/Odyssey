@@ -232,7 +232,7 @@ public:
     BOOL GetCanClick();
     void AddFloatyText(OBJECT_ID oidObject, const CExoString& sText,
                       const Vector& vColor, float fDuration);
-    int CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
+    BOOL CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
                                     const CExoString& sSaveName);
     BOOL UnpackQuickSaveGame(unsigned long nSaveGame,
                            const CExoString& sSaveName);
@@ -289,7 +289,7 @@ public:
     BOOL IsOverlayDialogAnimation(unsigned short nAnimation);
     void SetDeferredFOVCallForAnimatedCutscenes(float fFieldOfView);
     BOOL GetBarkBubbleVisible(int& nTop);
-    int GetFadeOverridePanelVisible();
+    BOOL GetFadeOverridePanelVisible();
     void ShowPartySelection(const CExoString& sExitScript, BOOL bFromScript,
                             int nForceNPC1, int nForceNPC2, BOOL bAllowCancel);
     void MarkNoClickEvent(unsigned long nMilliseconds);
@@ -297,7 +297,7 @@ public:
     BOOL CanPlayDialogAnimations(OBJECT_ID oidObject);
     void GetStatusSummary(CStatusSummary& cSummary);
     void SetStatusSummary(const CStatusSummary& cSummary);
-    int GetPendingStatusSummary();
+    BOOL GetPendingStatusSummary();
     void ShowStatusSummary();
     BOOL HideSWInGameGui(BOOL bHide);
 #ifdef _XBOX
@@ -383,7 +383,7 @@ public:
     void HideGalaxyMapGui();
     void ShowItemCreateMenu();
     void SetupPauseGuiExtent(CSWGuiExtent* pExtent);
-    int IsPauseGUIVisible();
+    BOOL IsPauseGUIVisible();
 
     enum { PAUSE_REASON_ACTION_SELECTED = 10 };
     void SetPaused(BOOL bPaused, unsigned char nReason);
@@ -406,7 +406,7 @@ public:
 #ifndef _XBOX
     void SetGlobalUnpauseableState(BOOL bUnpauseable);
 #endif
-    int GetPartyAccessPanelUp(BOOL bAny); int GetCurrentEquipScreenNPC();
+    BOOL GetPartyAccessPanelUp(BOOL bAny); int GetCurrentEquipScreenNPC();
     BOOL GetGlobalFadeActive();
     void UpdateStatus(unsigned char nMessage, int nValue); SFeedbackMessage* GetMessageBuffer();
     int GetMessageBufferSize();

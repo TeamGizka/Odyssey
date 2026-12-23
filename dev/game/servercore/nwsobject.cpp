@@ -3847,18 +3847,18 @@ void CSWSObject::SetLastHostileActor(OBJECT_ID oidActor, BOOL bForce)
 }
 
 // Dead code: not in the PC executable
-int CSWSObject::AnimationPause(unsigned short nAnimation)
+BOOL CSWSObject::AnimationPause(unsigned short nAnimation)
 {
     return nAnimation == 10000 || nAnimation == 10092;
 }
 // PC 0x004F5DB0 GOG 0x005055A0 Xbox 0x001A4180
-int CSWSObject::AnimationWalking(unsigned short nAnimation)
+BOOL CSWSObject::AnimationWalking(unsigned short nAnimation)
 {
     return nAnimation == 10002 || nAnimation == 10093 || nAnimation == 10133;
 }
 
 // Dead code: not in the PC executable
-int CSWSObject::AnimationRunning(unsigned short nAnimation)
+BOOL CSWSObject::AnimationRunning(unsigned short nAnimation)
 {
     return nAnimation == 10004 || nAnimation == 10094;
 }

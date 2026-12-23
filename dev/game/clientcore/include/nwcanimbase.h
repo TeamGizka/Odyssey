@@ -58,7 +58,7 @@ public:
     CSWBehaviorAttachSound(CAurObject* pObject, CAurObject* pParent,
                            CAurPart* pPart, const CResRef& cResRef);
     virtual int Control(float fTimeStep);
-    int PlaySoundA();
+    BOOL PlaySoundA();
     virtual ~CSWBehaviorAttachSound();
 
     CResRef m_resSound;

@@ -224,7 +224,7 @@ public:
 
     CExoLinkedListNode* AddBefore(T* pData, CExoLinkedListNode* pPosition);
 
-    int Contains(T* pData);
+    BOOL Contains(T* pData);
 
     T* GetHead();
 
@@ -477,8 +477,8 @@ public:
     ~CExoLocString();
 
     CExoLocString& operator=(const CExoLocString& lsString);
-    int operator==(const CExoLocString& lsString) const;
-    int operator!=(const CExoLocString& lsString) const;
+    BOOL operator==(const CExoLocString& lsString) const;
+    BOOL operator!=(const CExoLocString& lsString) const;
     int Compare(const CExoLocString& lsString) const;
     void ClearLocString();
     BOOL GetString(unsigned long nIndex, int* pnID, CExoString* psString,
@@ -873,9 +873,9 @@ public:
     CExoBase();
     ~CExoBase();
 #ifdef _XBOX
-    int GetDirectoryList(CExoArrayList<CExoString>* pList,
-                         const CExoString& sPath, unsigned short nResType,
-                         BOOL bDirectories, int nSortMode);
+    BOOL GetDirectoryList(CExoArrayList<CExoString>* pList,
+                          const CExoString& sPath, unsigned short nResType,
+                          BOOL bDirectories, int nSortMode);
 #else
     void GetDirectoryList(CExoArrayList<CExoString>* pList,
                           const CExoString& sPath, unsigned short nResType,
@@ -1089,7 +1089,7 @@ public:
 
 #ifdef _XBOX
     void CancelMovie();
-    int IsMoviePlaying();
+    BOOL IsMoviePlaying();
     int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode);
     void ShowFadePanel();
     void HideFadePanel(BOOL bWait);
@@ -1314,8 +1314,8 @@ public:
 
     BOOL IsPlaying();
     BOOL IsDone();
-    int GetHasStartedStreaming();
-    int GetPlayFailed();
+    BOOL GetHasStartedStreaming();
+    BOOL GetPlayFailed();
     BOOL GetLooping();
     BOOL Play(const CResRef& cResRef, unsigned short nResourceType, BOOL bLooping,
               BOOL b3D, BOOL bReverb);
@@ -1332,7 +1332,7 @@ public:
     void SetReverbEnabled(BOOL bEnabled);
     CResRef GetFilePlaying();
 #ifdef _XBOX
-    int GetStreamingMusicForMovie();
+    BOOL GetStreamingMusicForMovie();
 
 
     void Set3D(BOOL b3D);

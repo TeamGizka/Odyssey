@@ -52,7 +52,7 @@ public:
     void SetCreatureWindMode(unsigned char nMode);
     void SetAutoLevelUpNPCs(BOOL bEnabled);
     int SaveOptions();
-    int LoadOptions(BOOL bSetAntiAliasing);
+    BOOL LoadOptions(BOOL bSetAntiAliasing);
     void ApplySoundOptions();
     void SetMovieShown(const CExoString& sMovie, BOOL bShown);
     int GetMovieShown(const CResRef& sMovie);
@@ -116,7 +116,7 @@ public:
     void SetCameraTurnSpeed(float fSpeed) { m_fCameraHeight = fSpeed; }
     void SetVisualEffectsHigh(BOOL bEnabled) { m_bHighQualityPersistentVFX = bEnabled; }
     void SetScreenEdgeCameraTurn(BOOL bEnabled) { m_bPlaySounds = bEnabled; }
-    int GetShinyWaterSupported();
+    BOOL GetShinyWaterSupported();
 #endif
 
 #ifdef _XBOX

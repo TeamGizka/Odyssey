@@ -59,10 +59,10 @@ public:
     BOOL CreateHead(unsigned char nType, CCAppearanceInfo* pAppearance);
     char GetGenderChar();
     unsigned char GetAnimType(const CExoString& sModelType);
-    int RequestSimple(CCAppearanceInfo* pAppearance);
-    int RequestHeadAppearance(CCAppearanceInfo* pAppearance);
-    int RequestTailAppearance(CCAppearanceInfo* pAppearance);
-    int RequestWingAppearance(CCAppearanceInfo* pAppearance);
+    BOOL RequestSimple(CCAppearanceInfo* pAppearance);
+    BOOL RequestHeadAppearance(CCAppearanceInfo* pAppearance);
+    BOOL RequestTailAppearance(CCAppearanceInfo* pAppearance);
+    BOOL RequestWingAppearance(CCAppearanceInfo* pAppearance);
     float GetHeight();
     CAurObject* GetCameraFollowPart();
     int GetFollowingBody();
@@ -80,7 +80,7 @@ public:
     BOOL CreateTail(unsigned char nType, CCAppearanceInfo* pAppearance);
     BOOL CreateWingAppearance(CCAppearanceInfo* pAppearance);
     BOOL CreateWing(unsigned char nType, CCAppearanceInfo* pAppearance);
-    int RequestBType(CCAppearanceInfo* pAppearance);
+    BOOL RequestBType(CCAppearanceInfo* pAppearance);
     BOOL CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance);
     void SetAppearanceAlignment(short nAlignment);
     BOOL CreateSimple(unsigned char nType, CCAppearanceInfo* pAppearance);

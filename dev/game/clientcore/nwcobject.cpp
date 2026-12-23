@@ -218,7 +218,7 @@ BOOL CSWCObject::AnimationStationary(unsigned short nAnimation)
     return TRUE;
 }
 // PC 0x00692EE0 GOG 0x00692C50 Xbox 0x00091AC0
-int CSWCObject::AnimationPause(unsigned short nAnimation)
+BOOL CSWCObject::AnimationPause(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -236,10 +236,10 @@ int CSWCObject::AnimationPause(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00692F50 GOG 0x00692CC0 Xbox 0x00091B30
-int CSWCObject::AnimationWalking(unsigned short nAnimation)
+BOOL CSWCObject::AnimationWalking(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -257,10 +257,10 @@ int CSWCObject::AnimationWalking(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00692FC0 GOG 0x00692D30 Xbox 0x00091BA0
-int CSWCObject::AnimationRunning(unsigned short nAnimation)
+BOOL CSWCObject::AnimationRunning(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -278,7 +278,7 @@ int CSWCObject::AnimationRunning(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006945B0 GOG 0x00694350
 static inline void TraceAttachToScene();
@@ -357,7 +357,7 @@ BOOL CSWCObject::AnimationFireAndForget(unsigned short nAnimation)
     return FALSE;
 }
 // PC 0x00693140 GOG 0x00692EB0 Xbox 0x00091D30
-int CSWCObject::AnimationOverlay(unsigned short nAnimation)
+BOOL CSWCObject::AnimationOverlay(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -375,16 +375,16 @@ int CSWCObject::AnimationOverlay(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006931B0 GOG 0x00692F20 Xbox 0x00091DA0
-int CSWCObject::AnimationPlayOutOfPlace(unsigned short nAnimation)
+BOOL CSWCObject::AnimationPlayOutOfPlace(unsigned short nAnimation)
 {
     return (nAnimation >= 0x4B0 && nAnimation <= 0x52F) ||
            (nAnimation >= 0x640 && nAnimation <= 0x6BF);
 }
 // PC 0x006931E0 GOG 0x00692F50 Xbox 0x00091DD0
-int CSWCObject::AnimationDialog(unsigned short nAnimation)
+BOOL CSWCObject::AnimationDialog(unsigned short nAnimation)
 {
     int nResult;
 
@@ -398,7 +398,7 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
             return nResult;
         }
     }
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -916,7 +916,7 @@ void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
     }
 }
 // PC 0x00693310 GOG 0x00693080 Xbox 0x00091F00
-int CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
+BOOL CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
 {
     int nValue = 0;
     unsigned short nClient;
@@ -935,7 +935,7 @@ int CSWCObject::AnimationHideEquippedItems(unsigned short nAnimation)
     {
         return nValue != 0;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00693380 GOG 0x006930F0 Xbox 0x00091F70
 BOOL CSWCObject::GetTopFireForgetAnimation(unsigned short* pnAnimation,

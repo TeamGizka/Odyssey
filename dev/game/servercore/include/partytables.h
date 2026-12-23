@@ -55,7 +55,7 @@ public:
     void SavePuppetByObject(int nPUP, OBJECT_ID oidPuppet);
     BOOL AddPuppet(int nPUP, OBJECT_ID oidPuppet);
     BOOL AddPUP(int nPUP, CSWSCreature* pCreature);
-    int AddPUP(int nPUP, const CExoString& sTemplate);
+    BOOL AddPUP(int nPUP, const CExoString& sTemplate);
     OBJECT_ID GetPUPObject(int nPUP, BOOL bLoad, BOOL bResurrect);
     int SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition,
                  const Vector& vOrientation, BOOL bResurrect);
@@ -99,7 +99,7 @@ public:
     BOOL AddMember(int nNPC, OBJECT_ID oidMember);
     void TransferInventory(CSWSCreature* pCreature);
     BOOL AddNPC(int nNPC, CSWSCreature* pCreature);
-    int AddNPC(int nNPC, const CExoString& sTemplate);
+    BOOL AddNPC(int nNPC, const CExoString& sTemplate);
     OBJECT_ID GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
     void DistributeExperience(int nExperience, BOOL bFeedback);
     int SpawnNPC(int nNPC, BOOL bUseSpawnPoint, const Vector& vPosition,

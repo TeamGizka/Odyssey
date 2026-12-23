@@ -2367,11 +2367,11 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, BOOL bFromHotKey)  // PC 
 #endif
 
 #ifndef _XBOX
-int CSWGuiCharButton::DisplayToolTip()  // PC 0x006E09C0 GOG 0x006DE8A0
+BOOL CSWGuiCharButton::DisplayToolTip()  // PC 0x006E09C0 GOG 0x006DE8A0
 {
     if (m_bVisible == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     UpdateToolTipText();
@@ -2381,7 +2381,7 @@ int CSWGuiCharButton::DisplayToolTip()  // PC 0x006E09C0 GOG 0x006DE8A0
 #ifndef _XBOX
     m_bToolTipShown = 1;
 #endif
-    return 1;
+    return TRUE;
 }
 #endif
 

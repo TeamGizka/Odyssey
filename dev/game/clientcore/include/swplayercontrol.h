@@ -116,7 +116,7 @@ public:
     }
 
 #ifdef _XBOX
-    int GetEnabled()
+    BOOL GetEnabled()
     {
         return m_bEnabled;
     }

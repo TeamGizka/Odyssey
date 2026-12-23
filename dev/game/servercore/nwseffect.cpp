@@ -111,7 +111,7 @@ void CGameEffect::GetExpiryTime(unsigned long* pnDay, unsigned long* pnTime)
     *pnTime = m_nExpireTime;
 }
 // PC 0x00540DF0 GOG 0x00540F10 Xbox 0x0020E5C0
-int CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
+BOOL CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList list;
     CResStruct element;
@@ -677,7 +677,7 @@ CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
 }
 
 // Dead code: not in the PC executable
-int CGameEffect::operator==(const CGameEffect& cEffect) const
+BOOL CGameEffect::operator==(const CGameEffect& cEffect) const
 {
     int i;
 
@@ -687,14 +687,14 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
         m_nSpellId != cEffect.m_nSpellId ||
         m_nNumIntegers != cEffect.m_nNumIntegers)
     {
-        return 0;
+        return FALSE;
     }
 
     for (i = 0; i < m_nNumIntegers; i++)
     {
         if (m_nParamInteger[i] != cEffect.m_nParamInteger[i])
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -702,7 +702,7 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
     {
         if (m_nParamFloat[i] != cEffect.m_nParamFloat[i])
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -710,7 +710,7 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
     {
         if (m_oidParamObjectID[i] != cEffect.m_oidParamObjectID[i])
         {
-            return 0;
+            return FALSE;
         }
     }
 
@@ -718,15 +718,15 @@ int CGameEffect::operator==(const CGameEffect& cEffect) const
     {
         if (m_sParamString[i] != cEffect.m_sParamString[i])
         {
-            return 0;
+            return FALSE;
         }
     }
 
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
-int CGameEffect::operator!=(const CGameEffect& cEffect) const
+BOOL CGameEffect::operator!=(const CGameEffect& cEffect) const
 {
     return !(*this == cEffect);
 }

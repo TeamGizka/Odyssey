@@ -246,7 +246,7 @@ public:
 #ifdef _XBOX
     void HandleInputEvent(int nEvent, int nValue);
 #else
-    int HandleInputEvent(int nEvent, int nValue);
+    BOOL HandleInputEvent(int nEvent, int nValue);
 #endif
 
     enum InputActionEvent
@@ -472,7 +472,7 @@ public:
     CSWCSoundObject* GetSoundObjectByGameObjectID(OBJECT_ID oidObject);
     CSWCModule* GetModuleByGameObjectID(OBJECT_ID oidObject);
     BOOL GetPauseState(unsigned char nPauseType);
-    int GetControlledCharacterDead();
+    BOOL GetControlledCharacterDead();
     CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
     void AddToPauseExclusionList(OBJECT_ID oidObject);
     void ReprocessExclusionList();
@@ -495,7 +495,7 @@ public:
 
     void InitializeClientOptions();
 #ifdef _XBOX
-    int AddPatchFiles(BOOL bRemoveFirst);
+    BOOL AddPatchFiles(BOOL bRemoveFirst);
 #endif
     void InitializeSoundOptions();
     void ServerModeChange(unsigned char nServerMode);
@@ -619,7 +619,7 @@ public:
 #else
     void HideLoadScreen(BOOL bFade, BOOL bStopLoadMusic, BOOL bUpdateScreen);
 #endif
-    int GetLoadScreenVisible();
+    BOOL GetLoadScreenVisible();
     CExoString& SetPlayerCharacterName(const CExoString& sName);
     CExoString& GetPlayerCharacterName();
     int GetAreaNotReadyToDisplay() { return m_nAreaNotReadyToDisplay; }
@@ -684,8 +684,8 @@ public:
     void SetCaptureEventPlayBack(const CExoString& sFileName);
     void ReadPlayBackInputEvents();
     void HurryDeathSequence();
-    int GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
-                         CSWSDialog* pDialog);
+    BOOL GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+                          CSWSDialog* pDialog);
     int GetClientRangedAnimation(OBJECT_ID oidAttacker, int nAttackType, BOOL bOverride, int nOverrideAnimation);
     int GetClientMeleeAnimation(OBJECT_ID oidAttacker, OBJECT_ID oidTarget,
                                 unsigned short nAnimation, int nAttack, BOOL bOverride, int nOverrideAnimation);
@@ -742,8 +742,8 @@ public:
     void EnableVideoEffect(int nEffect);
     void DisableVideoEffect();
     void DelayNextEnemyAutoPause();
-    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
-                           OBJECT_ID oidTarget, unsigned long nActionParam);
+    BOOL ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                            OBJECT_ID oidTarget, unsigned long nActionParam);
     int ClearCachedCreatures(CSWCCreature* pCreature);
     void LookUpAndPerformRumbleWithCutOff(int nEntry, unsigned char nTable,
                                           const Vector& vPosition);
@@ -754,10 +754,10 @@ public:
     int LoadOptions(BOOL bSetAntiAliasing);
 #endif
     void DoQuickSave();
-    int ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
-                                               unsigned char nPartyMembers);
+    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
+                                                unsigned char nPartyMembers);
 #ifdef _XBOX
-    int ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
+    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
 #endif
     void HideMovieFadePanel();
     void PauseAllSoundsForMovieLostFocus();
@@ -801,7 +801,7 @@ public:
     int PlayMovieQueue(int nFlags);
     BOOL IsValidResolution(unsigned long nWidth, unsigned long nHeight);
     CExoString GetDisplayCharacterForKey(int nKey);
-    int DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
+    BOOL DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
     void UpdateHostileHilite(float fElapsedTime);
 
     CSWMiniGameObjectArray* m_pMiniGameObjectArray;

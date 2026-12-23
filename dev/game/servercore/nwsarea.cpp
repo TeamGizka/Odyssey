@@ -1802,20 +1802,20 @@ BOOL CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
     return TRUE;
 }
 // PC 0x004E9370 GOG 0x004E9440 Xbox 0x001EBB50
-int CSWSArea::LoadGIT(BOOL bLoadingGame)
+BOOL CSWSArea::LoadGIT(BOOL bLoadingGame)
 {
     CResStruct cTopLevelStruct;
     BOOL bFieldRead;
 
     if (!g_pExoResMan->Exists(m_cResRef, RESTYPE_GIT))
-        return 0;
+        return FALSE;
 
     CResGFF* pRes = new CResGFF(RESTYPE_GIT, "GIT ", m_cResRef);
     if (!pRes->m_bLoaded)
     {
         delete pRes;
         m_pRes->Release();
-        return 0;
+        return FALSE;
     }
 
     pRes->GetTopLevelStruct(&cTopLevelStruct);
@@ -1851,7 +1851,7 @@ int CSWSArea::LoadGIT(BOOL bLoadingGame)
     LoadMaps(pRes, &cTopLevelStruct);
     LoadPlaceableCameras(pRes, &cTopLevelStruct);
     delete pRes;
-    return 1;
+    return TRUE;
 }
 // PC 0x004E5850 GOG 0x004E5920 Xbox 0x001E8600
 BOOL CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
@@ -3503,7 +3503,7 @@ unsigned char CSWSArea::GetNumMinesSetByPlayerParty()
     return nMines;
 }
 // PC 0x004E3B00 GOG 0x004E3C20 Xbox 0x001E6B20
-int CSWSArea::GetPlayerCanSetMines()
+BOOL CSWSArea::GetPlayerCanSetMines()
 {
     return GetNumMinesSetByPlayerParty() < 15;
 }

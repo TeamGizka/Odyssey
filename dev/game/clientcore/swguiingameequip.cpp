@@ -2041,7 +2041,7 @@ void CSWGuiInGameEquip::UpdatePortraits(BOOL bShow)
 }
 
 // PC 0x00714620 GOG 0x00714310
-int CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
+BOOL CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
 {
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     OBJECT_ID oidServer = pServer->ClientToServerObjectId(oidItem);
@@ -2054,7 +2054,7 @@ int CSWGuiInGameEquip::ItemExists(OBJECT_ID oidItem)
         return pObject->AsSWSItem() != NULL;
     }
 
-    return 0;
+    return FALSE;
 }
 #endif
 // PC 0x00714670 GOG 0x00714360 Xbox 0x000FBB90

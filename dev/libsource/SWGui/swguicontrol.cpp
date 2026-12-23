@@ -1362,7 +1362,7 @@ void CSWGuiListBox::ReSetFont()
     }
 }
 // PC 0x0041A030 GOG 0x0041A020
-int CSWGuiListBox::DisplayToolTip()
+BOOL CSWGuiListBox::DisplayToolTip()
 {
 #ifndef _XBOX
     CSWGuiControl* pControl = HitCheckMouseLocal(NULL);
@@ -1373,7 +1373,7 @@ int CSWGuiListBox::DisplayToolTip()
         return pControl->DisplayToolTip();
     }
 #endif
-    return 0;
+    return FALSE;
 }
 // PC 0x0041A050 GOG 0x0041A040
 void CSWGuiEditbox::HandleFocusChange(BOOL bFocus)
@@ -1513,7 +1513,7 @@ void CSWGuiProgressBarReveal::Draw(float fElapsed)
 }
 #endif
 // PC 0x00417890 GOG 0x004178C0
-int CSWGuiScrollBar::GetTopArrowOn()
+BOOL CSWGuiScrollBar::GetTopArrowOn()
 {
     if (m_nVisibleValue < m_nMaxValue)
     {
@@ -1523,13 +1523,13 @@ int CSWGuiScrollBar::GetTopArrowOn()
         if (m_nCurValue >= 1)
 #endif
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004178B0 GOG 0x004178E0
-int CSWGuiScrollBar::GetBottomArrowOn()
+BOOL CSWGuiScrollBar::GetBottomArrowOn()
 {
     int nLast = m_nMaxValue;
 #ifdef _XBOX
@@ -2672,16 +2672,16 @@ int CSWGuiControl::GetIsSelectable()
 }
 
 #ifndef _XBOX
-int CSWGuiControl::GetIsChild(CSWGuiControl* pControl)  // PC 0x004181D0 GOG 0x00418200
+BOOL CSWGuiControl::GetIsChild(CSWGuiControl* pControl)  // PC 0x004181D0 GOG 0x00418200
 {
     for (int i = 0; i < m_lChildren.num; i++)
     {
         if (m_lChildren.element[i] == pControl)
         {
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
@@ -2710,7 +2710,7 @@ CSWGuiControl* CSWGuiControl::GetSelectableParent()
 }
 #endif
 // PC 0x00418240 GOG 0x00418270
-int CSWGuiControl::DisplayToolTip()
+BOOL CSWGuiControl::DisplayToolTip()
 {
     int nKeyNameStrRef;
 #ifndef _XBOX
@@ -2720,7 +2720,7 @@ int CSWGuiControl::DisplayToolTip()
         {
             return m_pParent->DisplayToolTip();
         }
-        return 0;
+        return FALSE;
     }
 #endif
 
@@ -2762,7 +2762,7 @@ int CSWGuiControl::DisplayToolTip()
 #ifndef _XBOX
     m_bToolTipShown = 1;
 #endif
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX

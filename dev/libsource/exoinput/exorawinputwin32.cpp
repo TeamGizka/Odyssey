@@ -25,9 +25,9 @@ CExoDeviceBuffer::~CExoDeviceBuffer()
     }
 }
 // PC 0x004065A0 GOG 0x00406570
-int CExoRawInputInternal::GetMainDeviceLost()
+BOOL CExoRawInputInternal::GetMainDeviceLost()
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x0062F2E0 GOG 0x0062F1D0
 void CExoRawInputInternal::ClearKeyboardBuffer()

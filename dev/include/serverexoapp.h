@@ -161,14 +161,14 @@ public:
     BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind,
                                    const Vector& vStart, const Vector& vEnd);
 #ifdef _XBOX
-    int TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #else
     BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
 #endif
     int MoveCreatureToPosition(OBJECT_ID oidCreature, const Vector& vPosition, OBJECT_ID oidArea);
     int DebugValidatePosition(OBJECT_ID oidCreature, OBJECT_ID oidArea, const Vector& vPosition);
     void ClearLastModuleFound();
-    int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint);
+    BOOL DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint);
     int GetCreatureMovedByPowerOrFeat(OBJECT_ID oidCreature, Vector& vPosition);
     BOOL GetExportAllCharactersPending();
     BOOL HasEnoughDiskSpaceForSaveGame();

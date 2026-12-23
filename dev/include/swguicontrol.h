@@ -238,7 +238,7 @@ public:
     {
     }
 
-    SWGUI_PCVIRTUAL int DisplayToolTip();
+    SWGUI_PCVIRTUAL BOOL DisplayToolTip();
     // PC 0x006049D0 GOG 0x006049B0
     SWGUI_PCVIRTUAL void DrawDragDrop(int nX, int nY)
     {
@@ -252,7 +252,7 @@ public:
               const CExoString& sName);
     CSWGuiControl* GetSelectableParent();
     void AddChildControl(CSWGuiControl* pChild);
-    int GetIsChild(CSWGuiControl* pControl);
+    BOOL GetIsChild(CSWGuiControl* pControl);
 
 
     void SetVisible(BOOL bVisible)
@@ -590,8 +590,8 @@ public:
     virtual void Initialize(const CSWGuiExtent& cExtent,
                             CSWGuiScrollBar* pProto);
 
-    int GetTopArrowOn();
-    int GetBottomArrowOn();
+    BOOL GetTopArrowOn();
+    BOOL GetBottomArrowOn();
     int GetMaxValue();
     int GetVisibleValue();
     void SetMaxValue(int nMaxValue, bool bExtendedRange);
@@ -653,7 +653,7 @@ public:
 
     SWGUI_PCVIRTUAL int GetIsSelectable();
     SWGUI_PCVIRTUAL void ReSetFont();
-    SWGUI_PCVIRTUAL int DisplayToolTip();
+    SWGUI_PCVIRTUAL BOOL DisplayToolTip();
     virtual void Initialize(const CSWGuiExtent& cExtent,
                             const CSWGuiBorderParams& cBorder, int nPadding);
     virtual void Initialize(const CSWGuiExtent& cExtent, CSWGuiListBox* pProto);

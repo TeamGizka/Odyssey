@@ -22,7 +22,7 @@ public:
     int SetTutorialInstigator(OBJECT_ID oidInstigator,
                               OBJECT_ID oidTarget,
                               unsigned long nActionParam);
-    int TutorialReasonIsValid(unsigned char nReason);
+    BOOL TutorialReasonIsValid(unsigned char nReason);
     void MessageBoxUnpause(CSWGuiControl* pControl);
     void PerformCombatFeat(CSWGuiControl* pControl);
     void PerformForcePower(CSWGuiControl* pControl);

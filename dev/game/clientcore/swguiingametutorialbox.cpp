@@ -50,7 +50,7 @@ void CSWGuiTutorialBox::SetMessage(unsigned long nStrRef)
     CSWGuiMessageBox::SetMessage(sMessage);
 }
 // PC 0x00734B20 GOG 0x00734900 Xbox 0x000EA760
-int CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
+BOOL CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
 {
     bool bMissing;
     {

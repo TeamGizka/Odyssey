@@ -103,7 +103,7 @@ inline CExoString CSWPartyTable::GetPCName()
 #include "serverexoapp.h"
 #include "swguisaveload.h"
 #ifdef _XBOX
-template <> inline int CExoArrayList<unsigned long>::Contains(unsigned long value) const;
+template <> inline BOOL CExoArrayList<unsigned long>::Contains(unsigned long value) const;
 #endif
 // PC 0x004EC420 GOG 0x004EAF10
 inline BOOL KOTOR_AUTOSAVE_PARAMS::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
@@ -839,7 +839,7 @@ unsigned long CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* p
     return pPlayer->SaveServerCharacter();
 }
 // PC 0x004ECD70 GOG 0x004EB4A0 Xbox 0x00254C40
-int CServerExoAppInternal::StoreCurrentModule()
+BOOL CServerExoAppInternal::StoreCurrentModule()
 {
     CSWSModule* pModule;
     int nColon;
@@ -869,7 +869,7 @@ int CServerExoAppInternal::StoreCurrentModule()
             pModule->SaveModuleFinish(sPath, sModuleName);
         }
     }
-    return 1;
+    return TRUE;
 }
 
 // PC 0x004ECF10 GOG 0x004EE570 Xbox 0x002593D0
@@ -2119,24 +2119,24 @@ Vector CServerExoAppInternal::GetNormalOfPoint(const Vector& vPosition)  // PC 0
     return Vector(0.0f, 0.0f, 1.0f);
 }
 // PC 0x004EB7B0 GOG 0x004EA630 Xbox 0x00253E10
-int CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
+BOOL CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
 {
     C2DA* p2DA = new C2DA("modulesave", FALSE);
     int nIncludeInSave;
 
     if (p2DA == NULL)
     {
-        return 1;
+        return TRUE;
     }
     if (!p2DA->Load2DArray())
     {
         delete p2DA;
-        return 1;
+        return TRUE;
     }
     if (!p2DA->GetINTEntry(sModule, "IncludeInSave", &nIncludeInSave))
     {
         delete p2DA;
-        return 1;
+        return TRUE;
     }
     delete p2DA;
     return nIncludeInSave != 0;
@@ -2473,8 +2473,8 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
 }
 
 // Dead code: not in the PC executable
-int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
-                                                   const Vector& vPoint)
+BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
+                                                    const Vector& vPoint)
 {
     BOOL bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
     BOOL bWalkable = pArea->PositionWalkable(vPoint) != 0;
@@ -2590,7 +2590,7 @@ void KOTOR_LAUNCH_OPTIONS_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)  
     }
 }
 
-int KOTOR_LAUNCH_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbox 0x00254420
+BOOL KOTOR_LAUNCH_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbox 0x00254420
 {
     CResStruct stSub;
 
@@ -3256,7 +3256,7 @@ static char* warpforward(char* szValue)
 }
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
 
-int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
+BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
                                              BOOL bTempWayPoints)
 {
     BOOL bValid = TRUE;
@@ -3267,17 +3267,17 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
             GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
         if (pCreature == NULL)
         {
-            return 0;
+            return FALSE;
         }
         CSWSArea* pArea = pCreature->GetArea();
         if (pArea == NULL)
         {
-            return 0;
+            return FALSE;
         }
         CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
         if (pPathfind == NULL)
         {
-            return 0;
+            return FALSE;
         }
 
         int nCount;
@@ -3294,7 +3294,7 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
         }
         if (nCount == 0 || pfPoints == NULL)
         {
-            return 1;
+            return TRUE;
         }
 
         Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
@@ -3318,8 +3318,8 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
 
 #endif
 #ifdef _XBOX
-int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
-                                                   Vector vPoint)
+BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
+                                                    Vector vPoint)
 {
     BOOL bValid = TRUE;
 
@@ -3334,7 +3334,7 @@ int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
     return bValid;
 }
 
-int CServerExoAppInternal::DebugValidatePath_Segment(
+BOOL CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart,
     Vector vEnd)
 {
@@ -3346,17 +3346,17 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
                                         fHalfStep, 1, &cHitInfo);
     if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
     {
-        return 1;
+        return TRUE;
     }
     if (nResult != CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
-        return 0;
+        return FALSE;
     }
 
     CGameObject* pObject = GetGameObject(cHitInfo.m_oidBlocker);
     if (pObject == NULL)
     {
-        return 1;
+        return TRUE;
     }
     if (pObject->AsSWSDoor() != NULL)
     {
@@ -3370,7 +3370,7 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
         pObject->AsSWSPlaceable()->GetId() ==
             pPathfind->m_oidMovingTo)
     {
-        return 1;
+        return TRUE;
     }
     if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
@@ -5487,7 +5487,7 @@ BOOL CServerExoAppInternal::MainLoop()
     UpdateLogHeartbeatTimer(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer());
     return FALSE;
 }
-template <> inline int CExoArrayList<unsigned long>::Contains(unsigned long value) const  // Xbox 0x002B3910
+template <> inline BOOL CExoArrayList<unsigned long>::Contains(unsigned long value) const  // Xbox 0x002B3910
 {
     int nCount = 0;
     for (int i = 0; i < num; i++)

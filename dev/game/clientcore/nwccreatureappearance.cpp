@@ -55,14 +55,14 @@ CSWCCreatureAppearance::~CSWCCreatureAppearance()
 {
 }
 // PC 0x00651540 GOG 0x006513F0 Xbox 0x001500F0
-int CSWCCreatureAppearance::RequestTailAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::RequestTailAppearance(CCAppearanceInfo* pAppearance)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x00651540 GOG 0x006513F0 Xbox 0x001500F0
-int CSWCCreatureAppearance::RequestWingAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::RequestWingAppearance(CCAppearanceInfo* pAppearance)
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x006F04C0 GOG 0x006F00B0 Xbox 0x000BF6A0
 BOOL CSWCCreatureAppearance::CreateHead(unsigned char nType, CCAppearanceInfo* pAppearance)
@@ -431,7 +431,7 @@ BOOL CSWCCreatureAppearance::CreateWing(unsigned char nType, CCAppearanceInfo* p
     return TRUE;
 }
 // PC 0x006F1E50 GOG 0x006F1A40 Xbox 0x000C0C00
-int CSWCCreatureAppearance::RequestBType(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::RequestBType(CCAppearanceInfo* pAppearance)
 {
     CResRef cModel;
 
@@ -440,7 +440,7 @@ int CSWCCreatureAppearance::RequestBType(CCAppearanceInfo* pAppearance)
     CResRef cTexture("");
 
     m_pCreature->RequestModel(cModel, cTexture, 3);
-    return 1;
+    return TRUE;
 }
 // PC 0x006F1EB0 GOG 0x006F1AA0 Xbox 0x000C0C70
 BOOL CSWCCreatureAppearance::CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance)
@@ -1009,7 +1009,7 @@ unsigned char CSWCCreatureAppearance::GetAnimType(const CExoString& sModelType)
     }
 }
 // PC 0x006F0FE0 GOG 0x006F0BD0 Xbox 0x000BFFE0
-int CSWCCreatureAppearance::RequestSimple(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::RequestSimple(CCAppearanceInfo* pAppearance)
 {
     CExoString sResRef;
     CExoString sModelType;
@@ -1043,10 +1043,10 @@ int CSWCCreatureAppearance::RequestSimple(CCAppearanceInfo* pAppearance)
         m_pCreature->RequestModel(cModel, cTexture, nAnimType);
     }
 #endif
-    return 1;
+    return TRUE;
 }
 // PC 0x006F1130 GOG 0x006F0D20 Xbox 0x000C00E0
-int CSWCCreatureAppearance::RequestHeadAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::RequestHeadAppearance(CCAppearanceInfo* pAppearance)
 {
 
     CExoString sModel;
@@ -1066,7 +1066,7 @@ int CSWCCreatureAppearance::RequestHeadAppearance(CCAppearanceInfo* pAppearance)
         if (pAppearance->m_nHead == 0 &&
             pAppearance->m_oidHeadItem == CGameObjectArray::INVALIDOBJID)
         {
-            return 1;
+            return TRUE;
         }
         if (pAppearance->m_oidHeadItem == CGameObjectArray::INVALIDOBJID)
         {
@@ -1108,7 +1108,7 @@ int CSWCCreatureAppearance::RequestHeadAppearance(CCAppearanceInfo* pAppearance)
             m_pCreature->RequestModel(sModel, sTexture, nAnimType);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006F1580 GOG 0x006F1170 Xbox 0x000C0450
 float CSWCCreatureAppearance::GetHeight()

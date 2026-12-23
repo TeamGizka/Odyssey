@@ -1188,13 +1188,13 @@ void CSWGuiInGameInventory::SetNextFilter(BOOL bPrevious)
 }
 
 // Xbox 0x000F9210
-int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
-                                       int nSlot)
+BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
+                                        int nSlot)
 {
     BOOL bResult = FALSE;
     if (pItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter)
     {

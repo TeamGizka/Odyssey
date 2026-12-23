@@ -569,7 +569,7 @@ BOOL CERFFile::AddString(CERFString* pString)
 // PC 0x00629E90 GOG 0x00629D60
 #ifdef _XBOX
 
-int CERFFile::Read(const CExoString& sFileName, void* pSignature)  // Xbox 0x0015C710
+BOOL CERFFile::Read(const CExoString& sFileName, void* pSignature)  // Xbox 0x0015C710
 #else
 BOOL CERFFile::Read(const CExoString& sFileName)
 #endif

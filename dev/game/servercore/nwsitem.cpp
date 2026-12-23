@@ -1134,7 +1134,7 @@ BOOL CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
     return FALSE;
 }
 // PC 0x0055DFC0 GOG 0x0055E0E0 Xbox 0x001EE2F0
-int CSWSItem::IsLightsaber()
+BOOL CSWSItem::IsLightsaber()
 {
     int nBaseItem;
     int nResult;

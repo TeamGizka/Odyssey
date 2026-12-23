@@ -522,7 +522,7 @@ CSWGlobalVariableTable* CServerExoApp::GetGlobalVariableTable()
 }
 
 // Dead code: not in the PC executable
-int CServerExoApp::DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint)
+BOOL CServerExoApp::DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint)
 {
     return m_pcExoAppInternal->DebugValidatePath_Point(pArea, vPoint);
 }
@@ -960,7 +960,7 @@ CExoString CServerExoApp::GetLastConversation()  // Xbox 0x00171E80
 
 #endif
 #if defined(_XBOX) && defined(_DEBUG)
-int CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
+BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
 }

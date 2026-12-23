@@ -941,7 +941,7 @@ void CClientExoAppInternal::ResetDrivingTimers(float fTime)
     m_nDriveTimeHigh = (int)(nTime >> 32);
 }
 #ifndef _XBOX
-int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006717B0 GOG 0x00671550
+BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006717B0 GOG 0x00671550
 {
     int nResult = 0;
     switch (nEvent)

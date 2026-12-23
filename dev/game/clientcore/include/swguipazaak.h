@@ -290,7 +290,7 @@ public:
 #ifdef _XBOX
     void OnHandCardEntered(CSWGuiControl* pControl);
 #endif
-    int DoGameSequence();
+    BOOL DoGameSequence();
 
     CSWGuiLabel m_lblPlayerName;
     CSWGuiLabel m_lblNpcName;

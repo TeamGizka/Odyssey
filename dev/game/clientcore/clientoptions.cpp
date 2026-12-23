@@ -887,7 +887,7 @@ CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
     SetDefaultOptions();
 }
 #endif
-int CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0066D6D0
+BOOL CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0066D6D0
 {
     SetDefaultOptions();
     CExoIni cIni;
@@ -1181,7 +1181,7 @@ int CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0
     {
         m_bEnableScreenShot = sValue.AsINT();
     }
-    return 1;
+    return TRUE;
 }
 #endif
 
@@ -1593,9 +1593,9 @@ void CClientOptions::SetFastGrass(BOOL bEnabled)  // Xbox 0x0005EC70
     m_bFastGrass = (bEnabled != FALSE);
 }
 
-int CClientOptions::GetShinyWaterSupported()  // Xbox 0x00316120
+BOOL CClientOptions::GetShinyWaterSupported()  // Xbox 0x00316120
 {
-    return 0;
+    return FALSE;
 }
 #endif
 

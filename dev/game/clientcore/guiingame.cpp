@@ -4056,7 +4056,7 @@ void CGuiInGame::UpdateStatus(unsigned char nMessage, int nValue)
     }
 }
 // PC 0x00681DB0 GOG 0x00681B90 Xbox 0x000594E0
-int CGuiInGame::GetPendingStatusSummary()
+BOOL CGuiInGame::GetPendingStatusSummary()
 {
     return m_pStatusSummary != NULL &&
            (m_pStatusSummary->m_cStatusSummary.m_bDisplaySPending ||
@@ -4318,7 +4318,7 @@ void CGuiInGame::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x00682330 GO
 }
 
 // Dead code: not in the PC executable
-int CGuiInGame::IsPauseGUIVisible()  // Xbox 0x00054D60
+BOOL CGuiInGame::IsPauseGUIVisible()  // Xbox 0x00054D60
 {
     return m_pGuiManager->PanelExists(m_pPausePanel);
 }
@@ -4520,7 +4520,7 @@ void CGuiInGame::SetDeferredFOVCallForAnimatedCutscenes(float fFieldOfView)
     m_fDeferredFieldOfView = fFieldOfView;
 }
 // PC 0x006828C0 GOG 0x006826A0 Xbox 0x0005A0D0
-int CGuiInGame::GetFadeOverridePanelVisible()
+BOOL CGuiInGame::GetFadeOverridePanelVisible()
 {
     if (m_bItemCreateMenuAvailable && m_pGuiManager != NULL)
     {
@@ -4530,7 +4530,7 @@ int CGuiInGame::GetFadeOverridePanelVisible()
             (m_pInGameMenu != NULL && m_pGuiManager->PanelExists(m_pInGameMenu) && m_pInGameMenu->m_bVisible) ||
             g_pAppManager->GetClientExoApp()->GetPazaakIsRunning();
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00682980 GOG 0x00682760
 void CGuiInGame::FadeAndStopDialogAmbientTrack()
@@ -4682,15 +4682,15 @@ template <> inline CExoLinkedList<CExoString>::CExoLinkedList()
     m_pcExoLinkedListInternal = new CExoLinkedListInternal;
 }
 // Dead code: not in the PC executable
-int CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
+BOOL CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
 {
     if (m_pGuiManager == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pGuiManager->PanelExists(m_apScreenPanels[0]) != 0)
     {
-        return 1;
+        return TRUE;
     }
     return !bAny && m_pGuiManager->PanelExists(m_apScreenPanels[1]) != 0;
 }
@@ -7440,7 +7440,7 @@ BOOL CGuiInGame::HandleDialogReplies(
 }
 
 // PC 0x00684F40 GOG 0x00684CE0
-int CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
+BOOL CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
                                             const CExoString& sSaveName)
 {
     CExoString sSavePath;
@@ -7469,7 +7469,7 @@ int CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
         sFileName, "FUTUREGAME:", (void*)-1, LoadScreenUpdate, 0,
         g_pAppManager->GetClientExoApp()->GetLoadStep(0));
     delete pERF;
-    return 1;
+    return TRUE;
 }
 
 #ifdef _XBOX

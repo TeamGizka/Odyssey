@@ -513,7 +513,7 @@ void CSWSCreature::ResetUpdateTimes(unsigned long nDay, unsigned long nTime)
     m_nLastUpdateTimeOfDay = nTime;
 }
 // PC 0x0050C060 GOG 0x0050C0C0 Xbox 0x001816A0
-int CSWSCreature::RangeWeaponEquipped()
+BOOL CSWSCreature::RangeWeaponEquipped()
 {
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
 
@@ -525,7 +525,7 @@ int CSWSCreature::RangeWeaponEquipped()
         return bRanged > 0;
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00519980 GOG 0x005199E0 Xbox 0x0018E510
 CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
@@ -7644,10 +7644,10 @@ BOOL CSWSCreature::UseSkill(unsigned char nSkill, unsigned char nSubSkill,
     return TRUE;
 }
 // PC 0x0051DEA0 GOG 0x0051DF00 Xbox 0x00192BC0
-int CSWSCreature::UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
-                          unsigned char nItemOption, OBJECT_ID oidTarget,
-                          const Vector& vTarget, OBJECT_ID oidArea,
-                          BOOL bItemOption)
+BOOL CSWSCreature::UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
+                           unsigned char nItemOption, OBJECT_ID oidTarget,
+                           const Vector& vTarget, OBJECT_ID oidArea,
+                           BOOL bItemOption)
 {
     BOOL bTargetLocation = FALSE;
     CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
@@ -8169,22 +8169,22 @@ BOOL CSWSCreature::AddTauntActions(OBJECT_ID oidTarget)
     return FALSE;
 }
 // PC 0x00514D50 GOG 0x00514DB0 Xbox 0x00189E80
-int CSWSCreature::AddCounterSpellActions(OBJECT_ID oidTarget)
+BOOL CSWSCreature::AddCounterSpellActions(OBJECT_ID oidTarget)
 {
     Vector vTarget;
     if (oidTarget == OBJECT_INVALID)
-        return 0;
+        return FALSE;
 
     CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()
         ->GetCreatureByGameObjectID(oidTarget);
     if (pTarget == NULL)
-        return 0;
+        return FALSE;
     if (GetArea() == NULL)
-        return 0;
+        return FALSE;
     if (oidTarget == GetId())
-        return 0;
+        return FALSE;
     if (pTarget->GetArea() == NULL)
-        return 0;
+        return FALSE;
     {
         CSWSArea* pArea = pTarget->GetArea();
         if (pArea == NULL)
@@ -8196,7 +8196,7 @@ int CSWSCreature::AddCounterSpellActions(OBJECT_ID oidTarget)
         BOOL bRun = TRUE;
         BOOL bCheckRange = TRUE;
         if (!(m_nAIState & AI_STATE_CAN_MOVE))
-            return 0;
+            return FALSE;
         {
             AddActionToFront(ACTION_COUNTER_SPELL, ACTION_GROUP_NEW,
                 ACTION_PARAM_OBJECT, &oidTarget,
@@ -8213,10 +8213,10 @@ int CSWSCreature::AddCounterSpellActions(OBJECT_ID oidTarget)
                 OBJECT_INVALID, bRun, fRange, 0.0f, FALSE, 0, 0, FALSE, FALSE, FALSE,
                 Vector(), 0, 0, FALSE);
             m_oidCounterSpellTarget = oidTarget;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00514F30 GOG 0x00514F90 Xbox 0x0018A060
 void CSWSCreature::SetExcitedState(unsigned char nState)

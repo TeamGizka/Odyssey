@@ -200,7 +200,7 @@ public:
     BOOL StackPushInteger(int nValue);
     BOOL StackPopFloat(float* pfValue);
     BOOL StackPushFloat(float fValue);
-    int StackPopVector(Vector* pvValue);
+    BOOL StackPopVector(Vector* pvValue);
     BOOL StackPushVector(Vector vValue);
     BOOL StackPopString(CExoString* psValue);
     BOOL StackPushString(const CExoString& sValue);
@@ -208,11 +208,11 @@ public:
     BOOL StackPushEngineStructure(int nType, void* pValue);
     BOOL StackPopObject(OBJECT_ID* pnValue);
     BOOL StackPushObject(OBJECT_ID nValue);
-    int StackPopCommand(CVirtualMachineScript** ppCommand);
-    int SaveScriptSituation(CVirtualMachineScript* pScript, CResGFF* pGFF,
-                            CResStruct* pStruct);
-    int LoadScriptSituation(CVirtualMachineScript** ppScript, CResGFF* pGFF,
-                            CResStruct* pStruct);
+    BOOL StackPopCommand(CVirtualMachineScript** ppCommand);
+    BOOL SaveScriptSituation(CVirtualMachineScript* pScript, CResGFF* pGFF,
+                             CResStruct* pStruct);
+    BOOL LoadScriptSituation(CVirtualMachineScript** ppScript, CResGFF* pGFF,
+                             CResStruct* pStruct);
     void DeleteScriptSituation(CVirtualMachineScript* pScript);
     int ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSize);
     int RunScriptFile(int nStartInstructionPtr);

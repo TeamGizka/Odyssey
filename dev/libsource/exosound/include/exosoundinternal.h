@@ -379,12 +379,12 @@ public:
     void SetDialogVolume(float, BOOL);
     void MuteSound();
     void UnMuteSound();
-    int GetMutable(CExoSoundSourceInternal*);
+    BOOL GetMutable(CExoSoundSourceInternal*);
     void Test2D3DBias();
 #ifdef _XBOX
-    int GetMutable(CExoXboxStream*);
+    BOOL GetMutable(CExoXboxStream*);
 #else
-    int GetMutable(CExoStreamingSoundSourceInternal*);
+    BOOL GetMutable(CExoStreamingSoundSourceInternal*);
 #endif
     int GetSliderType(CExoSoundSourceInternal*);
 #ifdef _XBOX
@@ -635,7 +635,7 @@ public:
     int OpenWaveFile(XBOXADPCMWAVEFORMAT* pFormat, BOOL bCached);
     int OpenWMAFile(XBOXADPCMWAVEFORMAT* pFormat);
     DWORD GetPacketSize(XBOXADPCMWAVEFORMAT* pFormat, BOOL bWMA);
-    int GetPendingPackets(DWORD* pnPending);
+    BOOL GetPendingPackets(DWORD* pnPending);
     HRESULT ReadPacket(DWORD nPacket);
     HRESULT SubmitPacket(DWORD nPacket);
     void SetLooping(BOOL bLooping);
@@ -814,8 +814,8 @@ public:
     BOOL m_bStreamingMusicForMovie;
 
     unsigned char GetPriorityGroup();
-    int Get3D();
-    int GetLooping();
+    BOOL Get3D();
+    BOOL GetLooping();
     CResRef GetFilePlaying();
     void Set3D(BOOL b3D);
     void SetDistance(float fMaxVolumeDist, float fMinVolumeDist);
@@ -826,15 +826,15 @@ public:
     unsigned char GetVolume(); CExoSoundInternal* GetSoundInternal() { return m_pSoundInternal; }
     CExoStreamingSoundSourceInternal(CExoSoundInternal* pSoundInternal, BOOL bReservedStream);
     ~CExoStreamingSoundSourceInternal();
-    int GetPlayFailed();
+    BOOL GetPlayFailed();
     BOOL IsPlaying();
-    int GetHasStartedStreaming();
+    BOOL GetHasStartedStreaming();
     BOOL IsDone();
     void SetLooping(BOOL);
     void Stop(BOOL bCloseStream = FALSE);
     void Pause();
     void FadeAndStop(unsigned long);
-    int GetWithinRangeOfListener();
+    BOOL GetWithinRangeOfListener();
     void DoObstructionWork();
     void SetVolume(unsigned char, int, float);
     BOOL Play(CResRef const&, unsigned short, int, int, int);
@@ -903,7 +903,7 @@ public:
                                      BOOL bReservedStream);
     ~CExoStreamingSoundSourceInternal();
     void InitializeSource();
-    int GetPlayFailed();
+    BOOL GetPlayFailed();
     BOOL IsPlaying();
     BOOL IsDone();
     void SetLooping(BOOL);
@@ -911,7 +911,7 @@ public:
     void Stop(BOOL bCloseStream = FALSE);
     void Pause();
     void FadeAndStop(unsigned long);
-    int GetWithinRangeOfListener();
+    BOOL GetWithinRangeOfListener();
     void Update3DStream();
     void DoObstructionWork();
     void SetVolume(unsigned char, int, float);
@@ -935,12 +935,12 @@ template void CResHelper<CResWave, RESTYPE_WAV>::SetResRef(const CResRef&, int);
 #ifdef _XBOX
 
 
-inline int CExoStreamingSoundSourceInternal::GetLooping()
+inline BOOL CExoStreamingSoundSourceInternal::GetLooping()
 {
     return m_bLooping;
 }
 
-inline int CExoStreamingSoundSourceInternal::Get3D() { return m_b3D; }
+inline BOOL CExoStreamingSoundSourceInternal::Get3D() { return m_b3D; }
 
 inline BOOL CExoSoundSourceInternal::GetLooping() { return m_bLooping; }
 

@@ -56,7 +56,7 @@ int CExoRawInputInternal::GetMouseBuffer(CExoDeviceBuffer& buffer)  // Xbox 0x00
     return 1;
 }
 
-int CExoRawInputInternal::GetMainDeviceLost()  // Xbox 0x0015C390
+BOOL CExoRawInputInternal::GetMainDeviceLost()  // Xbox 0x0015C390
 {
     return m_bMainDeviceLost;
 }
@@ -821,11 +821,11 @@ void CExoRawInputInternal::UnpauseRumble()  // Xbox 0x00150B50
     }
 }
 
-int CExoRawInputInternal::GetCheatCombo(unsigned char nCombo)  // Xbox 0x00150C20
+BOOL CExoRawInputInternal::GetCheatCombo(unsigned char nCombo)  // Xbox 0x00150C20
 {
     if (nCombo > 1)
     {
-        return 0;
+        return FALSE;
     }
     return (m_nCheatCombo & (1 << nCombo)) != 0;
 }

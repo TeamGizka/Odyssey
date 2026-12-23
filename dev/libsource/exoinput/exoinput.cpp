@@ -386,8 +386,8 @@ void CExoInput::SetActive(BOOL bActive)
     m_pcExoInputInternal->SetActive(bActive);
 }
 // PC 0x0062B850 GOG 0x0062B750 Xbox 0x0014DAA0
-int CExoInput::SetRumble(int nJoystick, float fLeft, float fRight,
-                         unsigned long nDuration)
+BOOL CExoInput::SetRumble(int nJoystick, float fLeft, float fRight,
+                          unsigned long nDuration)
 {
     return m_pcExoInputInternal->SetRumble(nJoystick, fLeft, fRight, nDuration);
 }
@@ -414,7 +414,7 @@ int CExoInput::SetPortBinding(unsigned long nBinding)  // Xbox 0x0014DAE0
 }
 #endif
 // PC 0x0062B860 GOG 0x0062B760 Xbox 0x0014DB00
-int CExoInput::GetMainDeviceLost()
+BOOL CExoInput::GetMainDeviceLost()
 {
     return m_pcExoInputInternal->GetMainDeviceLost();
 }
@@ -442,7 +442,7 @@ void CExoInput::UnpauseRumble()
 }
 
 #ifdef _XBOX
-int CExoInput::GetCheatCombo(unsigned char nCombo)  // Xbox 0x0014DB40
+BOOL CExoInput::GetCheatCombo(unsigned char nCombo)  // Xbox 0x0014DB40
 {
     return m_pcExoInputInternal->GetCheatCombo(nCombo);
 }

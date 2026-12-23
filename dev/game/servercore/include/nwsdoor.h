@@ -187,12 +187,12 @@ public:
     void SetOpenState(unsigned char, BOOL);
     void MoveToNextOpenState();
     void SetOrientation(Quaternion);
-    int InDoor(Vector);
+    BOOL InDoor(Vector);
     BOOL GetMeshBoundingBox(Vector, Vector, Vector&, Vector&);
     BOOL OpenDoor(OBJECT_ID);
     void PostProcess();
     BOOL LoadDoor(CResGFF*, CResStruct*, BOOL);
-    int LoadFromTemplate(CResRef const&);
+    BOOL LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
     void AddToArea(CSWSArea*, float, float, float, BOOL bRunScripts = TRUE);
     BOOL LoadDoorExternal(CResGFF*, CResStruct*, BOOL);

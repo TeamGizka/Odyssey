@@ -2032,7 +2032,7 @@ BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x0057B260 
 #ifdef _XBOX
     if (nNPC < 0 || nNPC >= MAX_NPCS || pCreature == NULL || m_abNPCAvailable[nNPC] != 0)
     {
-        return 0;
+        return FALSE;
     }
 #else
     if (nNPC < 0 || nNPC >= MAX_NPCS)
@@ -2139,11 +2139,11 @@ BOOL CSWPartyTable::AddPUP(int nPUP, CSWSCreature* pCreature)
     delete pGFF;
     return bResult;
 }
-int CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x0057B760 GOG 0x0057B7E0 Xbox 0x00178A50
+BOOL CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x0057B760 GOG 0x0057B7E0 Xbox 0x00178A50
 {
     if (nNPC < 0 || nNPC >= 12 || m_abNPCAvailable[nNPC])
     {
-        return 0;
+        return FALSE;
     }
 
     CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
@@ -2151,7 +2151,7 @@ int CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x0057B7
     if (!pCreature->LoadFromTemplate(cResRef, FALSE))
     {
         delete (CSWSObject*)pCreature;
-        return 0;
+        return FALSE;
     }
 
     int nResult = AddNPC(nNPC, pCreature);
@@ -2159,11 +2159,11 @@ int CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x0057B7
     return nResult;
 }
 // PC 0x0057B840 GOG 0x0057B8C0 Xbox 0x00178B00
-int CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
+BOOL CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
 {
     if (nPUP < 0 || nPUP >= 3 || m_abPuppetAvailable[nPUP])
     {
-        return 0;
+        return FALSE;
     }
 
     CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
@@ -2171,7 +2171,7 @@ int CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
     if (!pCreature->LoadFromTemplate(cResRef, FALSE))
     {
         delete (CSWSObject*)pCreature;
-        return 0;
+        return FALSE;
     }
 
     int nResult = AddPUP(nPUP, pCreature);

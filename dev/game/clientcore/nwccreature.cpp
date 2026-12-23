@@ -2650,8 +2650,8 @@ void CSWCCreature::UnloadModel()
     }
 }
 // PC 0x00658C30 GOG 0x00658AE0 Xbox 0x000384E0
-int CSWCCreature::RequestAppearance(CCAppearanceInfo* pAppearance,
-                                    unsigned char nParts)
+BOOL CSWCCreature::RequestAppearance(CCAppearanceInfo* pAppearance,
+                                     unsigned char nParts)
 {
     if (nParts & APPEARANCE_PART_BODY)
         m_pAppearance->RequestBodyAppearance(pAppearance);
@@ -2662,7 +2662,7 @@ int CSWCCreature::RequestAppearance(CCAppearanceInfo* pAppearance,
     if (nParts & APPEARANCE_PART_WING)
         m_pAppearance->RequestWingAppearance(pAppearance);
     memcpy(m_aRequestedAppearance, pAppearance, sizeof(CCAppearanceInfo));
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -3308,7 +3308,7 @@ void CSWCCreature::EquipToInventorySlot(unsigned long nSlot, CSWCItem* pItem, BO
         pItem->SetArea(NULL);
 }
 // PC 0x00664BC0 GOG 0x00664960 Xbox 0x00043E10
-int CSWCCreature::UpdateAttackData(unsigned short* pAnimation,
+BOOL CSWCCreature::UpdateAttackData(unsigned short* pAnimation,
                                   CSWCCombatAttackData* pAttackData)
 {
     CSWCObject* pGameObject = g_pAppManager->GetClientExoApp()->GetGameObject(
@@ -3317,7 +3317,7 @@ int CSWCCreature::UpdateAttackData(unsigned short* pAnimation,
     {
         *pAnimation = ATTACK_ANIMATION_INVALID;
         pAttackData->m_nDamageAmount = ATTACK_ANIMATION_INVALID;
-        return 0;
+        return FALSE;
     }
 
     unsigned char nWieldClass = GetAnimationBase()->m_nWieldClass;
@@ -3360,7 +3360,7 @@ int CSWCCreature::UpdateAttackData(unsigned short* pAnimation,
         nWieldClass, pAttackData->m_nImpactVisual);
     *pAnimation = nAnimation;
     pAttackData->m_nDamageAmount = nReaction;
-    return 1;
+    return TRUE;
 }
 // PC 0x00660A50 GOG 0x00660860 Xbox 0x0003FD70
 int CSWCCreature::UpdateMeleeAttackData(unsigned short nAnimation,
@@ -5775,18 +5775,18 @@ void HitEvent(CAurObject* pObject, char* sEvent, void* pData)
     }
 }
 // PC 0x006617C0 GOG 0x006615D0 Xbox 0x00040A10
-int CSWCCreature::LookAt(OBJECT_ID oidTarget, float fTime)
+BOOL CSWCCreature::LookAt(OBJECT_ID oidTarget, float fTime)
 {
     CExoString sTargetPart;
     CExoString sHeadBone;
     if (m_bCombatReady || m_oidLookAtTarget == oidTarget ||
         m_bPlayedOutOfPlace || GetAppearance() == NULL)
-        return 0;
+        return FALSE;
 
     CAurObject* pHead = GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, FALSE);
     CAurObject* pBody = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, FALSE);
     if (pHead == NULL && pBody == NULL)
-        return 0;
+        return FALSE;
 
     BOOL bHeadTrack;
     unsigned short nAppearance = m_pAppearance->m_nAppearance;
@@ -5802,18 +5802,18 @@ int CSWCCreature::LookAt(OBJECT_ID oidTarget, float fTime)
             pHead->EndLookAtAnimate();
         if (pBody != NULL)
             pBody->EndLookAtAnimate();
-        return 0;
+        return FALSE;
     }
 
     CSWCObject* pTarget = g_pAppManager->GetClientExoApp()->GetGameObject(oidTarget);
     if (pTarget == NULL)
-        return 0;
+        return FALSE;
     pTarget = pTarget->AsSWCObject();
     if (pTarget == NULL || pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, FALSE) == NULL)
-        return 0;
+        return FALSE;
     Vector vDistance = pTarget->m_vPosition - m_vPosition;
     if (vDistance * vDistance > fTime * fTime)
-        return 0;
+        return FALSE;
 
     if (g_sHeadTurnBone != "")
         sHeadBone = g_sHeadTurnBone;
@@ -5841,7 +5841,7 @@ int CSWCCreature::LookAt(OBJECT_ID oidTarget, float fTime)
     if (pBody != NULL)
         pBody->BeginLookAtAnimate(pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE),
             sTargetPart.CStr(), sHeadBone.CStr(), fHorizontal, fVertical, 0.25f, fTime);
-    return 1;
+    return TRUE;
 }
 // PC 0x0065A600 GOG 0x0065A4B0 Xbox 0x00039D30
 float CSWCCreature::GetHeadTurnVertical()
@@ -6681,7 +6681,7 @@ void CSWCCreature::SetSWAnimationSpeed(float fSpeed, float fTargetSpeed)
     m_fSWAnimationSpeed = fSpeed;
 }
 // PC 0x0065B440 GOG 0x0065B2F0 Xbox 0x0003AB60
-int CSWCCreature::IsDriveAnimationBlocked()
+BOOL CSWCCreature::IsDriveAnimationBlocked()
 {
     int nEngagedState = m_nEngagedState;
     OBJECT_ID oidServer =
@@ -6693,7 +6693,7 @@ int CSWCCreature::IsDriveAnimationBlocked()
     }
     if (AnimationDialog(m_nCurrentAnimation))
     {
-        return 1;
+        return TRUE;
     }
     return nEngagedState;
 }
@@ -7343,7 +7343,7 @@ void CSWCCreature::ActionMenuSwapImplantEnd(unsigned long nAction, CSWCCreature*
     ActionSwapImplant(ACTION_SWAP_IMPLANT_END);
 }
 // PC 0x00663610 GOG 0x00663420 Xbox 0x00042830
-int CSWCCreature::LipSync(const CResRef& cLip)
+BOOL CSWCCreature::LipSync(const CResRef& cLip)
 {
     if (!bLipDelayLoaded)
     {
@@ -7413,7 +7413,7 @@ int CSWCCreature::LipSync(const CResRef& cLip)
         }
         delete pLip;
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x0065B710 GOG 0x0065B5C0 Xbox 0x0003B0A0
@@ -9638,7 +9638,7 @@ BOOL CSWCCreature::LoadModel(const CResRef& cModel, unsigned char nModel,
 
 #ifdef _XBOX
 
-int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x00042B40
+BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x00042B40
 {
     if (pItem != NULL)
     {
@@ -9653,7 +9653,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
         {
             if (!pItem->GetPropertyByType(&pProperty,
                                           CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
-                return 0;
+                return FALSE;
             pBaseItem = pItem->GetBaseItem();
             if (pBaseItem != NULL)
             {
@@ -9663,7 +9663,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
                 case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_13:
                 case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_20:
                     if (!pCreature->m_pInventory->GetItemInInventory(pItem))
-                        return 0;
+                        return FALSE;
                     break;
                 }
             }
@@ -9674,7 +9674,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
         else
         {
             if (nRestrictMode)
-                return 0;
+                return FALSE;
             if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_STIMULANT ||
                 pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
                 pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_SQUAD_MEDPAC ||
@@ -9683,7 +9683,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
                 if (pItem->GetPropertyByType(&pProperty,
                         CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) &&
                     !(unsigned char)pProperty->m_bUseable)
-                    return 0;
+                    return FALSE;
                 if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC)
                     return g_pAppManager->GetClientExoApp()->GetSWParty()->PartyHasRace(
                         CSWRace::CRACE_DROID) != 0;
@@ -9693,7 +9693,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
             if (!pItem->GetPropertyByType(&pProperty,
                                           CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) ||
                 !(unsigned char)pProperty->m_bUseable)
-                return 0;
+                return FALSE;
             pBaseItem = pItem->GetBaseItem();
             if (pBaseItem != NULL)
             {
@@ -9703,7 +9703,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
                 case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_13:
                 case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_20:
                     if (!pCreature->m_pInventory->GetItemInInventory(pItem))
-                        return 0;
+                        return FALSE;
                     break;
                 }
             }
@@ -9713,7 +9713,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
         }
         }
     }
-    return 0;
+    return FALSE;
 }
 #include "nwsplayer.h"
 

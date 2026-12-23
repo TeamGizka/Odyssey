@@ -211,7 +211,7 @@ public:
     BOOL ExportAllPlayers();
     BOOL StorePlayerCharacters();
     unsigned long ValidateCreateServerCharacter(CSWSPlayer* pPlayer, void* pData, unsigned long nSize);
-    int StoreCurrentModule();
+    BOOL StoreCurrentModule();
     void UpdateClientGameObjects(BOOL bForce);
     void MarkUpdateClientsForObject(OBJECT_ID oidObject);
     void UpdateClientGameObjectsForPlayer(CSWSPlayer* pPlayer, BOOL bForce,
@@ -250,9 +250,9 @@ public:
     OBJECT_ID GetNextPCObject();
     OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
 #ifdef _XBOX
-    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
+    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); BOOL DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
 #else
-    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
+    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); BOOL DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
 #endif
     int GetPlayerCreatureId();
     void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
@@ -278,7 +278,7 @@ public:
     BOOL GetModulePreviouslyVisited(const CExoString& sModule);
     void DoModuleEnterSaveCleanup(const CExoString& sModule, C2DA* p2DA);
     BOOL HasEnoughDiskSpaceForSaveGame();
-    int IncludeModuleInSave(const CExoString& sModule);
+    BOOL IncludeModuleInSave(const CExoString& sModule);
     BOOL ExecuteLoadModule(const CExoString& sModule);
     BOOL StartNewModule(const CExoString& sModule);
 #ifdef _XBOX

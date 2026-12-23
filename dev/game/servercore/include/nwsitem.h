@@ -264,7 +264,7 @@ public:
     CSWItemProperty* GetPassiveProperty(int nIndex);
     int GetWeight();
     void PowerItem(BOOL bPower, BOOL bAnimate, BOOL bSilent);
-    int IsLightsaber();
+    BOOL IsLightsaber();
     CSWSItem* SplitItem(int nCount);
     BOOL CopyItem(CSWSItem* pItem);
     BOOL CompareItem(CSWSItem* pItem);

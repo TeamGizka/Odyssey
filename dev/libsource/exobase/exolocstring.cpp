@@ -101,12 +101,12 @@ CExoLocString::~CExoLocString()
     }
 }
 // PC 0x006318E0 GOG 0x006317D0
-int CExoLocString::operator==(const CExoLocString& lsString) const
+BOOL CExoLocString::operator==(const CExoLocString& lsString) const
 {
     return Compare(lsString);
 }
 // PC 0x006318F0 GOG 0x006317E0
-int CExoLocString::operator!=(const CExoLocString& lsString) const
+BOOL CExoLocString::operator!=(const CExoLocString& lsString) const
 {
     return Compare(lsString) == 0;
 }

@@ -63,7 +63,7 @@ inline void CSWGuiPazaakGame::CancelHandAction()
 
 inline CSWPazaak* CSWGuiPazaakGame::GetPazaak() { return m_pPazaak; }
 
-static inline int PazaakCardsDiffer(CPazaakCard cShown, CPazaakCard cCard)
+static inline BOOL PazaakCardsDiffer(CPazaakCard cShown, CPazaakCard cCard)
 {
     return cShown.m_nType != cCard.m_nType || cShown.m_bFlipped != cCard.m_bFlipped ||
            cShown.m_nValue != cCard.m_nValue;
@@ -2736,7 +2736,7 @@ void CSWGuiPazaakGame::OnPanelAdded()
 #endif
 }
 // PC 0x006D6E50 GOG 0x006D6A80 Xbox 0x000989B0
-int CSWGuiPazaakGame::DoGameSequence()
+BOOL CSWGuiPazaakGame::DoGameSequence()
 {
     int nResult = 0;
     switch (m_nState)

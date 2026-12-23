@@ -214,7 +214,7 @@ BOOL CExoStreamingSoundSource::IsDone()
     }
 }
 // PC 0x00621750 GOG 0x00621720
-int CExoStreamingSoundSource::GetPlayFailed()
+BOOL CExoStreamingSoundSource::GetPlayFailed()
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -225,7 +225,7 @@ int CExoStreamingSoundSource::GetPlayFailed()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x00621760 GOG 0x00621730 Xbox 0x001658C0
@@ -855,14 +855,14 @@ void CExoStreamingSoundSource::SetStreamingMusicForMovie(
     }
 }
 #ifdef _XBOX
-int CExoStreamingSoundSource::GetStreamingMusicForMovie()  // Xbox 0x00165DD0
+BOOL CExoStreamingSoundSource::GetStreamingMusicForMovie()  // Xbox 0x00165DD0
 {
     CExoStreamingSoundSourceInternal* pInternal = m_pcExoStreamingSoundSourceInternal;
     if (pInternal != NULL)
     {
         return pInternal->m_bStreamingMusicForMovie;
     }
-    return 0;
+    return FALSE;
 }
 #endif
 // PC 0x00621F60 GOG 0x00621F30 Xbox 0x00165DE0
@@ -1079,18 +1079,18 @@ BOOL CExoSound::GetLostFocusPaused()  // PC 0x00622150 GOG 0x00622120
 #endif
 
 #ifdef _XBOX
-int CExoStreamingSoundSource::GetHasStartedStreaming()  // Xbox 0x001659A0
+BOOL CExoStreamingSoundSource::GetHasStartedStreaming()  // Xbox 0x001659A0
 {
     if (m_pcExoStreamingSoundSourceInternal != NULL)
     {
         return m_pcExoStreamingSoundSourceInternal->GetHasStartedStreaming();
     }
-    return 1;
+    return TRUE;
 }
 #else
-int CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0065D0F0 GOG 0x0065CF00
+BOOL CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0065D0F0 GOG 0x0065CF00
 {
-    return 1;
+    return TRUE;
 }
 #endif
 

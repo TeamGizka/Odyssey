@@ -36,7 +36,7 @@ float CScriptEvent::GetFloat(int nIndex)
     }
 }
 // PC 0x00540090 GOG 0x0052C9B0
-int CScriptEvent::operator==(const CScriptEvent& sev) const
+BOOL CScriptEvent::operator==(const CScriptEvent& sev) const
 {
     int i;
 
@@ -96,7 +96,7 @@ int CScriptEvent::operator==(const CScriptEvent& sev) const
 }
 
 // Dead code: not in the PC executable
-int CScriptEvent::operator!=(const CScriptEvent& sev) const
+BOOL CScriptEvent::operator!=(const CScriptEvent& sev) const
 {
     return !(*this == sev);
 }

@@ -55,7 +55,7 @@ public:
     };
     void SetCharPointer(CSWGuiMainInterfaceChar* pCharacter);
     void UpdateToolTipText();
-    SWGUI_PCVIRTUAL int DisplayToolTip();
+    SWGUI_PCVIRTUAL BOOL DisplayToolTip();
     virtual void Draw(float);
 };
 #endif

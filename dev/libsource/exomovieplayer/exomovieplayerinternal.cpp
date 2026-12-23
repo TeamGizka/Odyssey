@@ -390,7 +390,7 @@ int CExoMoviePlayerInternal::CancelMovie(int nResult, BOOL bForce)
     return nResult;
 }
 // PC 0x004056E0 GOG 0x004056E0
-int CExoMoviePlayerInternal::RenderFrame(int nWait)
+BOOL CExoMoviePlayerInternal::RenderFrame(int nWait)
 {
     MSG msg;
     BINKSUMMARY summary;
@@ -439,7 +439,7 @@ int CExoMoviePlayerInternal::RenderFrame(int nWait)
         }
         BinkGetSummary(m_hBink, &summary);
     }
-    return 0;
+    return FALSE;
 }
 // Dead code: not in the PC executable
 void CExoMoviePlayerInternal::ShowFrame(int nX, int nY, int nWidth, int nHeight)

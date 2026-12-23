@@ -94,7 +94,7 @@ public:
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
 
-    int RenderFrame(int nWait);
+    BOOL RenderFrame(int nWait);
     void ShowFrame(int nX, int nY, int nWidth, int nHeight);
     void FinishMovie();
 

@@ -982,12 +982,12 @@ public:
     BOOL SendServerToPlayerSoundObject_ChangePosition(CSWSPlayer* pPlayer,
                                                       OBJECT_ID oidSound,
                                                       Vector vPosition);
-    int SendServerToPlayerSafeProjectileProjectile(
+    BOOL SendServerToPlayerSafeProjectileProjectile(
         CSWSPlayer* pPlayer, OBJECT_ID oidSource, OBJECT_ID oidTarget,
         Vector vStart, Vector vEnd, unsigned long nProjectileType,
         unsigned char nProjectileFlags, int nDelay, unsigned char nSpellType,
         unsigned char nSpellLevel, int nSpellId);
-    int SendServerToPlayerSafeProjectileSpell(
+    BOOL SendServerToPlayerSafeProjectileSpell(
         CSWSPlayer* pPlayer, OBJECT_ID oidSource, OBJECT_ID oidTarget,
         Vector vStart, Vector vEnd, unsigned long nProjectileType,
         unsigned char nSpellType, unsigned long nSpellId,
@@ -1004,9 +1004,9 @@ public:
                                             unsigned char nMinor);
     BOOL HandlePlayerToServerPlayerDeath(CSWSPlayer* pPlayer,
                                          unsigned char nMinor);
-    int HandlePlayerToServerMessage(unsigned long nPlayerId,
-                                    unsigned char* pMessage,
-                                    unsigned long nSize);
+    BOOL HandlePlayerToServerMessage(unsigned long nPlayerId,
+                                     unsigned char* pMessage,
+                                     unsigned long nSize);
     BOOL HandleServerAdminToServerMessage(unsigned long nPlayerId,
                                           unsigned char* pMessage,
                                           unsigned long nSize);
@@ -1497,7 +1497,7 @@ public:
     BOOL ComputeLastUpdate_GuiNumberMemorizedSpells(CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pPlayerLastUpdateObject);
     BOOL ComputeRepositoryUpdateRequired(CSWSPlayer* pPlayer, CExoLinkedListNode* pRepositoryNode, CExoLinkedListNode* pLastUpdateNode);
     BOOL HandlePlayerToServerGroupInputWalkToWaypoint(CSWSPlayer* pPlayer, CSWSCreature* pCreature, OBJECT_ID oidArea, float fPositionX, float fPositionY, float fPositionZ, unsigned char nMovementRate, BOOL bRun, BOOL bUsePath, OBJECT_ID oidTarget);
-    int HandlePlayerToServerServerChatMessage(CSWSPlayer* pPlayer, unsigned char nMinor);
+    BOOL HandlePlayerToServerServerChatMessage(CSWSPlayer* pPlayer, unsigned char nMinor);
     BOOL ParseGetBool(unsigned char* pString, unsigned long nLength, BOOL& bValue);
     BOOL SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int nStatus);
     BOOL SendServerToPlayerCheatPonyRide(unsigned long nPlayerId, OBJECT_ID oidObject);
@@ -1852,7 +1852,7 @@ public:
     BOOL SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace);
     BOOL SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vPosition, const CResRef& cResRef,
                                     unsigned char nA, unsigned char nB, unsigned char nC);
-    int SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition, const CExoString& sTemplate);
+    BOOL SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition, const CExoString& sTemplate);
     int HandleInventoryFindSourceAndUnghost(CSWCItem* pItem);
     int HandleInventoryUnghostSourceItem(CSWCItem* pItem);
     void HandleSaveLoadErrorPanelExit(int nResult);

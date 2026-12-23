@@ -36,8 +36,8 @@ public:
         DAMAGE_UNKNOWN = 14
     };
     CCombatInformationNode();
-    int operator==(CCombatInformationNode& cNode);
-    int operator!=(CCombatInformationNode& cNode);
+    BOOL operator==(CCombatInformationNode& cNode);
+    BOOL operator!=(CCombatInformationNode& cNode);
 
     CCombatInformationNode& operator=(const CCombatInformationNode& cNode)
     {
@@ -67,8 +67,8 @@ public:
 
     BOOL SaveData(CResGFF* pGFF, CResStruct* pStruct);
     BOOL LoadData(CResGFF* pGFF, CResStruct* pStruct);
-    int operator==(CCombatInformation& cInfo);
-    int operator!=(CCombatInformation& cInfo);
+    BOOL operator==(CCombatInformation& cInfo);
+    BOOL operator!=(CCombatInformation& cInfo);
     CCombatInformation& operator=(CCombatInformation& cInfo);
 
     void SetNumAttacks(unsigned char nValue) { m_nNumAttacks = nValue; }

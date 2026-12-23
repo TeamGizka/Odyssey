@@ -653,9 +653,9 @@ void CExoSoundInternal::UnMuteSound()  // PC 0x006226D0 GOG 0x006226A0
 #endif
 
 // PC 0x00651540 GOG 0x006513F0
-int CExoSoundInternal::GetMutable(CExoSoundSourceInternal* pSource)
+BOOL CExoSoundInternal::GetMutable(CExoSoundSourceInternal* pSource)
 {
-    return 1;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -666,9 +666,9 @@ void CExoSoundInternal::Test2D3DBias()
 }
 
 #ifndef _XBOX
-int CExoSoundInternal::GetMutable(CExoStreamingSoundSourceInternal* pSource)  // PC 0x00651540 GOG 0x006513F0
+BOOL CExoSoundInternal::GetMutable(CExoStreamingSoundSourceInternal* pSource)  // PC 0x00651540 GOG 0x006513F0
 {
-    return 1;
+    return TRUE;
 }
 #endif
 // PC 0x00622710 GOG 0x006226E0 Xbox 0x00163250
@@ -2905,9 +2905,9 @@ inline void CExoSoundInternal::UnMuteSound()
 #endif
 
 #ifdef _XBOX
-int CExoSoundInternal::GetMutable(CExoXboxStream* pSource)  // Xbox 0x001500F0
+BOOL CExoSoundInternal::GetMutable(CExoXboxStream* pSource)  // Xbox 0x001500F0
 {
-    return 1;
+    return TRUE;
 }
 #endif
 

@@ -127,7 +127,7 @@ public:
     };
 
     CSWSItem* CopyItem(OBJECT_ID);
-    int ItemExists(OBJECT_ID);
+    BOOL ItemExists(OBJECT_ID);
 
     int MapGlobalSlotToGuiSlot(int nSlot);
     void SetCharacter(CSWCCreature*);

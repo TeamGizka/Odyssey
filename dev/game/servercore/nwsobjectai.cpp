@@ -63,7 +63,7 @@ void CSWSCreature::SetPreDialogOrientation(Vector vOrientation)
     m_vPreDialogOrientation = vOrientation;
 }
 // PC 0x005DAD20 GOG 0x005DAD90 Xbox 0x001FDB70
-int CSWSObject::GetAcceptableAction(unsigned long nActionType)
+BOOL CSWSObject::GetAcceptableAction(unsigned long nActionType)
 {
     int nResult;
 

@@ -107,7 +107,7 @@ unsigned long CClientExoApp::GetCharacterFileSize()
 }
 
 // Dead code: not in the PC executable
-int CClientExoApp::GetCharacterFileSubDir()
+BOOL CClientExoApp::GetCharacterFileSubDir()
 {
     return m_pcExoAppInternal->m_bCharacterFileSubDir;
 }
@@ -1016,7 +1016,7 @@ void CClientExoApp::HideLoadScreen(BOOL bFade, BOOL bStopLoadMusic,
 }
 
 // Dead code: not in the PC executable
-int CClientExoApp::GetLoadScreenVisible()
+BOOL CClientExoApp::GetLoadScreenVisible()
 {
     return m_pcExoAppInternal->GetLoadScreenVisible();
 }
@@ -1096,7 +1096,7 @@ void CClientExoApp::IndicateObject(CSWCObject* pObject, int nFlags)
     m_pcExoAppInternal->IndicateObject(pObject, nFlags);
 }
 // PC 0x00638DE0 GOG 0x00638CE0 Xbox 0x0001A930
-int CClientExoApp::ReattachCreatureToScene(OBJECT_ID oidObject)
+BOOL CClientExoApp::ReattachCreatureToScene(OBJECT_ID oidObject)
 {
     return oidObject != m_pcExoAppInternal->m_oidReattachedCreature;
 }
@@ -1153,7 +1153,7 @@ void CClientExoApp::ChangeCharacter(int nCharacter, BOOL bPlaySound)
 }
 
 // Dead code: not in the PC executable
-int CClientExoApp::GetControlledCharacterDead()
+BOOL CClientExoApp::GetControlledCharacterDead()
 {
     return m_pcExoAppInternal->GetControlledCharacterDead();
 }
@@ -1195,8 +1195,8 @@ void CClientExoApp::SetCanSendDialog(BOOL bCanSend)
     m_pcExoAppInternal->SetCanSendDialog(bCanSend);
 }
 // PC 0x00638EF0 GOG 0x00638DF0 Xbox 0x0001AA40
-int CClientExoApp::GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
-                                    CSWSDialog* pDialog)
+BOOL CClientExoApp::GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
+                                     CSWSDialog* pDialog)
 {
     return m_pcExoAppInternal->GetCanSendDialog(oidSpeaker, oidListener, pDialog);
 }
@@ -1428,8 +1428,8 @@ void CClientExoApp::DelayNextEnemyAutoPause()
     m_pcExoAppInternal->DelayNextEnemyAutoPause();
 }
 // PC 0x006391A0 GOG 0x006390A0 Xbox 0x0001ACE0
-int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
-                                      OBJECT_ID oidTarget, unsigned long nActionParam)
+BOOL CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                                       OBJECT_ID oidTarget, unsigned long nActionParam)
 {
     return m_pcExoAppInternal->ShowTutorialWindow(nTutorial, oidInstigator, oidTarget, nActionParam);
 }
@@ -1470,8 +1470,8 @@ int CClientExoApp::LoadOptions(BOOL bSetAntiAliasing)
 }
 #endif
 // PC 0x00639240 GOG 0x00639140 Xbox 0x0001AD80
-int CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
-                                                          unsigned char nPartyMembers)
+BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
+                                                           unsigned char nPartyMembers)
 {
     return m_pcExoAppInternal->ChangeCharacterToNextLivingPartyMember(bCheckDead, bPlaySound,
                                                                       nPartyMembers);
@@ -1589,19 +1589,19 @@ void CClientExoApp::ResetModuleResourcesLoaded()
     m_pcExoAppInternal->m_nModuleResourcesLoaded = 0;
 }
 // PC 0x006393A0 GOG 0x006392A0 Xbox 0x0001AF50
-int CClientExoApp::GetModuleResourceLoaded(unsigned char nMask)
+BOOL CClientExoApp::GetModuleResourceLoaded(unsigned char nMask)
 {
     unsigned char nLoaded =
         m_pcExoAppInternal->m_nModuleResourcesLoaded & nMask;
     return nLoaded > 0;
 }
 // PC 0x006393C0 GOG 0x006392C0 Xbox 0x0001AF70
-int CClientExoApp::GetTargetChanging()
+BOOL CClientExoApp::GetTargetChanging()
 {
     return m_pcExoAppInternal->m_fTargetChanging > 0.0f;
 }
 // PC 0x006393E0 GOG 0x006392E0 Xbox 0x0001AF90
-int CClientExoApp::GetTogglePauseAtEndOfFrame()
+BOOL CClientExoApp::GetTogglePauseAtEndOfFrame()
 {
     return m_pcExoAppInternal->m_PauseFlags.m_Bits.m_bTogglePauseAtEndOfFrame !=
            0;
@@ -1722,24 +1722,24 @@ void CClientExoApp::ResumeStreamMusicForMovie()
 #ifdef _XBOX
 
 #include "swplayercontrol.h"
-int CClientExoApp::GetInFreeLook()  // Xbox 0x0001AD10
+BOOL CClientExoApp::GetInFreeLook()  // Xbox 0x0001AD10
 {
     CClientExoAppInternal* pInternal = m_pcExoAppInternal;
     if (pInternal->m_pPlayerControl != NULL &&
         (pInternal->m_pPlayerControl->GetLeftRight() != 0.0f ||
          pInternal->m_pPlayerControl->GetUpDown() != 0.0f))
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 #else
-int CClientExoApp::GetInFreeLook()  // PC 0x00639520 GOG 0x00639420
+BOOL CClientExoApp::GetInFreeLook()  // PC 0x00639520 GOG 0x00639420
 {
     if (m_pcExoAppInternal->GetModule() == NULL ||
         m_pcExoAppInternal->GetModule()->m_pModuleCamera == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CSWCModule* pModule = m_pcExoAppInternal->GetModule();
     return pModule->m_pModuleCamera->GetBehavior(
@@ -1809,7 +1809,7 @@ void CClientExoApp::SetSuperModelSet(unsigned char nSuperModelSet)
 }
 #endif
 // Dead code: not in the PC executable
-int CClientExoApp::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
+BOOL CClientExoApp::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->DontUseThisSetPlayerCreature(oidObject);
 }
@@ -1841,7 +1841,7 @@ void CClientExoApp::RemoveMoveToModuleMovies()
 }
 
 #ifdef _XBOX
-int CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound)  // Xbox 0x0001AD80
+BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound)  // Xbox 0x0001AD80
 {
     return m_pcExoAppInternal->ChangeCharacterToNextLivingPartyMember(bCheckDead, bPlaySound);
 }

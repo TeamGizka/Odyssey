@@ -6007,7 +6007,7 @@ void CClientExoAppInternal::HideLoadScreen(BOOL bFade, BOOL bStopLoadMusic,
 
 #ifdef _XBOX
 
-int CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)  // Xbox 0x00024CC0
+BOOL CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)  // Xbox 0x00024CC0
 {
     if (sMovie != "")
     {
@@ -6015,7 +6015,7 @@ int CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)  // Xb
         if (nAlias != -1)
         {
             m_aMoveToModuleMovies.AddUnique(sMovie);
-            return 1;
+            return TRUE;
         }
 
         CExoString sFileName;
@@ -6062,10 +6062,10 @@ int CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)  // Xb
             sFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(sFileName, RESTYPE_BIK);
             m_aMoveToModuleMovies.AddUnique(sFileName);
             m_pClientOptions->SetMovieShown(sMovie, TRUE);
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 #else
 BOOL CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)  // PC 0x0064E7C0 GOG 0x0064E670
@@ -7075,14 +7075,14 @@ int CClientExoAppInternal::ServerToClientObjectId(OBJECT_ID oidServerObject)
     return OBJECT_INVALID;
 }
 // PC 0x0063DE60 GOG 0x0063DD60 Xbox 0x0001F2D0
-int CClientExoAppInternal::GetLoadScreenVisible()
+BOOL CClientExoAppInternal::GetLoadScreenVisible()
 {
     if (m_pGuiLoadScreen != NULL && m_pSWGuiManager != NULL)
     {
         return m_pSWGuiManager->PanelExists(m_pGuiLoadScreen);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0063DE80 GOG 0x0063DD80 Xbox 0x0001F2F0
 CExoString& CClientExoAppInternal::SetPlayerCharacterName(
@@ -7309,7 +7309,7 @@ void CClientExoAppInternal::SetPausedByCombat(BOOL bPaused,
     }
 }
 // PC 0x0063E2B0 GOG 0x0063E120 Xbox 0x0001F610
-int CClientExoAppInternal::GetControlledCharacterDead()
+BOOL CClientExoAppInternal::GetControlledCharacterDead()
 {
     CSWCCreature* pCharacter =
         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
@@ -7321,7 +7321,7 @@ int CClientExoAppInternal::GetControlledCharacterDead()
         return pServerCreature->GetDeadTemp();
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0063E300 GOG 0x0063E170 Xbox 0x0001F660
 BOOL CClientExoAppInternal::SetGameOver(BOOL bGameOver)
@@ -7413,7 +7413,7 @@ void CClientExoAppInternal::SetCanSendDialog(BOOL bCanSend)
               1000);
 }
 // PC 0x0063E510 GOG 0x0063E380 Xbox 0x0001F870
-int CClientExoAppInternal::GetCanSendDialog(
+BOOL CClientExoAppInternal::GetCanSendDialog(
     OBJECT_ID oidSpeaker, OBJECT_ID oidListener, CSWSDialog* pDialog)
 {
     CGameObject* pObject =
@@ -7435,20 +7435,20 @@ int CClientExoAppInternal::GetCanSendDialog(
 #else
     if (GetPausedByCombat() || m_AutoPauseFlags.m_Bits.m_bAutoPaused)
 #endif
-        return 0;
+        return FALSE;
     if (m_bDialogSent)
-        return 1;
+        return TRUE;
     if (!m_bCanSendDialog)
-        return 0;
+        return FALSE;
     if (!m_nCanSendDialogTime)
-        return 0;
+        return FALSE;
 
     CWorldTimer* pPauseTimer = g_pAppManager->GetClientExoApp()
         ->m_pcExoAppInternal->m_pPauseTimer;
     unsigned long nTime = (unsigned long)((__int64)
         pPauseTimer->GetSnapshotTime() / WORLD_TIMER_SNAPSHOT_TICKS_PER_MILLISECOND);
     if (nTime - m_nCanSendDialogTime <= CLIENT_DIALOG_SEND_WAIT_INTERVAL)
-        return 0;
+        return FALSE;
     m_nCanSendDialogTime = nTime - CLIENT_DIALOG_SEND_RETRY_BACKDATE;
 
     if (oidSpeaker != OBJECT_INVALID)
@@ -7458,7 +7458,7 @@ int CClientExoAppInternal::GetCanSendDialog(
         CSWCObject* pClientObject =
             g_pAppManager->GetClientExoApp()->GetGameObject(oidClient);
         if (pClientObject == NULL || pClientObject->AsSWCObject() == NULL)
-            return 0;
+            return FALSE;
     }
     if (oidListener != OBJECT_INVALID)
     {
@@ -7467,7 +7467,7 @@ int CClientExoAppInternal::GetCanSendDialog(
         CSWCObject* pClientObject =
             g_pAppManager->GetClientExoApp()->GetGameObject(oidClient);
         if (pClientObject == NULL || pClientObject->AsSWCObject() == NULL)
-            return 0;
+            return FALSE;
     }
 
     if (!m_bDialogModelsSent)
@@ -7481,7 +7481,7 @@ int CClientExoAppInternal::GetCanSendDialog(
                 CSWCObject* pClientObject =
                     g_pAppManager->GetClientExoApp()->GetGameObject(oidModel);
                 if (pClientObject == NULL || pClientObject->AsSWCObject() == NULL)
-                    return 0;
+                    return FALSE;
             }
         }
         OBJECT_ID oidPlayer =
@@ -7492,14 +7492,14 @@ int CClientExoAppInternal::GetCanSendDialog(
         CGameObject* pOwner =
             g_pAppManager->GetServerExoApp()->GetGameObject(oidOwner);
         if (pOwner == NULL || pOwner->AsSWSObject() == NULL)
-            return 0;
+            return FALSE;
         CSWSObject* pDialogOwner = pOwner->AsSWSObject();
         pDialog->SendDialogModels(pDialogOwner, pPlayer->GetPlayerId());
         if (!m_bDialogModelsSent)
-            return 0;
+            return FALSE;
     }
     m_bDialogSent = TRUE;
-    return 1;
+    return TRUE;
 }
 // PC 0x0063E7B0 GOG 0x0063E620 Xbox 0x0001FB10
 int CClientExoAppInternal::GetClientMeleeAnimation(
@@ -8078,18 +8078,18 @@ void CClientExoAppInternal::DelayNextEnemyAutoPause()
     }
 }
 // PC 0x0063F650 GOG 0x0063F4B0 Xbox 0x000208E0
-int CClientExoAppInternal::ShowTutorialWindow(unsigned char nTutorial,
-                                              OBJECT_ID oidInstigator,
-                                              OBJECT_ID oidTarget, unsigned long nActionParam)
+BOOL CClientExoAppInternal::ShowTutorialWindow(unsigned char nTutorial,
+                                               OBJECT_ID oidInstigator,
+                                               OBJECT_ID oidTarget, unsigned long nActionParam)
 {
     if (!m_pGuiInGame->TutorialReasonWillShowWindow((unsigned char)nTutorial))
     {
-        return 0;
+        return FALSE;
     }
 
     if (!m_pGuiInGame->SetTutorialReason((unsigned char)nTutorial))
     {
-        return 0;
+        return FALSE;
     }
 
     m_oidTutorialInstigator = oidInstigator;
@@ -8097,7 +8097,7 @@ int CClientExoAppInternal::ShowTutorialWindow(unsigned char nTutorial,
     m_nTutorialActionParam = nActionParam;
     m_nTutorialReason = (unsigned char)nTutorial;
 
-    return 1;
+    return TRUE;
 }
 
 #ifndef _XBOX
@@ -8324,17 +8324,17 @@ int CClientExoAppInternal::LoadOptions(BOOL bSetAntiAliasing)
 }
 #endif
 // PC 0x00643450 GOG 0x00643300 Xbox 0x000212E0
-int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
+BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
     BOOL bCheckDead, BOOL bPlaySound, unsigned char nPartyMembers)
 {
     if (nPartyMembers == 0)
     {
-        return 1;
+        return TRUE;
     }
 
     if (g_pAppManager->GetServerExoApp() == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     OBJECT_ID oidPlayerCreature =
@@ -8397,21 +8397,21 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
                 {
                     PlayCharacterSelectSound(pCharacter);
                 }
-                return 1;
+                return TRUE;
             }
-            return 0;
+            return FALSE;
         }
         if (nTries == 0)
         {
-            return 0;
+            return FALSE;
         }
         OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
         int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()
                          ->GetIndex(oidPCObject);
         ChangeCharacter(nIndex, FALSE);
-        return 0;
+        return FALSE;
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -8883,7 +8883,7 @@ void CClientExoAppInternal::UnloadSuperModelSet()
 }
 
 // Dead code: not in the PC executable
-int CClientExoAppInternal::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
+BOOL CClientExoAppInternal::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
 {
     OBJECT_ID oidNormalized;
 
@@ -8903,9 +8903,9 @@ int CClientExoAppInternal::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)
         m_oidCachedCreature = oidObject;
         m_nPlayerCreatureId = oidObject;
         m_pCachedCreature = pCreature;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // Dead code: not in the PC executable
@@ -9391,7 +9391,7 @@ const char* testmovie(char* sCommand)
 
 #ifdef _XBOX
 
-int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(  // Xbox 0x000212E0
+BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(  // Xbox 0x000212E0
     BOOL bCheckDead, BOOL bPlaySound)
 {
     OBJECT_ID oidPlayerCreature =
@@ -9444,12 +9444,12 @@ int CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(  // Xbox 0x00
                     (!bFoundLiving ||
                      pServerCreature->GetId() == pPlayer->m_oidPCObject))
                 {
-                    return 1;
+                    return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
 #endif
 
@@ -10022,7 +10022,7 @@ int CClientExoAppInternal::SetTexturePack(unsigned char nTexturePack, BOOL bAppl
     return 1;
 }
 
-int CClientExoAppInternal::AddPatchFiles(BOOL bRemoveFirst)  // Xbox 0x0001CED0
+BOOL CClientExoAppInternal::AddPatchFiles(BOOL bRemoveFirst)  // Xbox 0x0001CED0
 {
     CExoIni cIni;
     CExoString sValue;
@@ -10861,7 +10861,7 @@ inline CSWGuiTutorialBox* GetTutorialBox(CGuiInGame* pGui)
 }
 
 #define XBOX_END_GAME_INPUT_LOCK_MS 500
-int CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
+BOOL CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
 {
     if (m_bMissingFilePending == TRUE || g_bMissingFileDeferred)
     {

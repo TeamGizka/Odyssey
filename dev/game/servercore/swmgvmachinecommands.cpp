@@ -10,7 +10,7 @@
 #include "nwsobject.h"
 #include "nwscreaturestats.h"
 // PC 0x006176B0 GOG 0x00617760 Xbox 0x000A5910
-int CSWTrackFollower::GetIsInvulnerable()
+BOOL CSWTrackFollower::GetIsInvulnerable()
 {
     return m_fInvincibilityRemaining > 0.0f;
 }

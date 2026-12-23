@@ -17,9 +17,9 @@ void CExoStreamingSoundSourceInternal::DoObstructionWork()
 {
 }
 // PC 0x004065A0 GOG 0x00406570
-int CExoStreamingSoundSourceInternal::GetPlayFailed()
+BOOL CExoStreamingSoundSourceInternal::GetPlayFailed()
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x00627BC0 GOG 0x00627B60
 int CExoStreamingSoundSourceInternal::SetReverbEnabled(BOOL bEnabled)
@@ -439,11 +439,11 @@ void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nDuration)
     }
 }
 // PC 0x00628700 GOG 0x006285A0
-int CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
+BOOL CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
 {
     if (!m_b3D)
     {
-        return 1;
+        return TRUE;
     }
     Vector vPosition = m_vPosition;
     Vector* pListenerPosition = &m_pSoundInternal->m_vListenerPosition;

@@ -2268,8 +2268,8 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vP
 
 #if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
-int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
-                                             const CExoString& sTemplate)
+BOOL CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
+                                              const CExoString& sTemplate)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -2283,7 +2283,7 @@ int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vP
     WriteCExoString(sTemplate);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }

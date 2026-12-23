@@ -293,9 +293,9 @@ public:
     void PlayGuiSound(char nSound);
     CSWGuiPanel* PopModalPanel();
     void AddPanel(CSWGuiPanel* pPanel, int nFlags, BOOL bPlaySound);
-    int PanelExists(CSWGuiPanel* pPanel);
+    BOOL PanelExists(CSWGuiPanel* pPanel);
     BOOL IsOnTop(CSWGuiPanel* pPanel);
-    int RemovePanel(CSWGuiPanel* pPanel);
+    BOOL RemovePanel(CSWGuiPanel* pPanel);
 #ifndef _XBOX
     void ReleaseMouse(CSWGuiObject* pObject);
 #endif

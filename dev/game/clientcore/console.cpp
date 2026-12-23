@@ -28,10 +28,10 @@ BOOL g_bEnableLiveContentIgnore = FALSE;
 BOOL g_bProcessModuleMemUsage = FALSE;
 char* g_szProcessModuleMemName = NULL;
 // PC 0x00656580 GOG 0x00656430
-int GetCheatsTurnedOn()
+BOOL GetCheatsTurnedOn()
 {
 #if defined(_XBOX) && !defined(_DEBUG)
-    return 0;
+    return FALSE;
 #endif
     int nCheats = 0;
     CExoIni cIni;
@@ -39,7 +39,7 @@ int GetCheatsTurnedOn()
 
     if (g_pAppManager->m_pServerExoApp == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     BOOL bRead;

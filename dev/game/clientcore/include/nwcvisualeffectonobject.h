@@ -290,7 +290,7 @@ public:
     BOOL LoadAlpha(unsigned short);
     BOOL LoadBeam(unsigned short);
     BOOL LoadSpellVisual(unsigned short);
-    int LoadModelAttachment(unsigned short);
+    BOOL LoadModelAttachment(unsigned short);
     void RestoreObjectPosition();
     void UnloadHardCodedVisualEffect();
     unsigned char GetHardCodedEffectClass();
