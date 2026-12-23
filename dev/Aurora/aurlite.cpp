@@ -63,7 +63,7 @@ int WindowActive = 1;
 char* g_pWindowTitle;
 int BindingActivated;
 HWND aurlitehwnd;
-CAurInternal* g_pLiteAurora;
+static CAurInternal* g_pLiteAurora;
 float GlobalTime;
 int MouseXold;
 int MouseYold;
