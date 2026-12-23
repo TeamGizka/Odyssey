@@ -66,12 +66,13 @@ int ScoreListCompareDown(const void* pFirst, const void* pSecond)
 // PC 0x00581380
 BOOL CScoreList::Load(const CResRef& cResRef, int bAscending)
 {
-    CExoString sFileName;
     m_bAscending = bAscending;
     CResStruct cTop;
     CResGFF* pGFF = new CResGFF;
+    CExoString sFileName;
     sFileName.Format("SCRATCH:\\%s.gff", cResRef.GetResRefStr());
-    if (pGFF->GetFileData(sFileName.CStr()))
+    int nResult = pGFF->GetFileData(sFileName.CStr());
+    if (nResult)
     {
         delete pGFF;
         pGFF = new CResGFF(RESTYPE_GFF, "GFF ", cResRef);
