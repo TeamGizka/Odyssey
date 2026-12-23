@@ -1280,7 +1280,6 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     memcpy(pModelData, pData, m_nModelDataSize);
     AurResFreeDataBytes(pModelResource, pData);
 
-    unsigned char* pVertexData = 0;
     if (m_nVertexDataSize + m_nPushBufferDataSize > 0 && pVertexResource == 0)
     {
         char sError[512];
@@ -1303,6 +1302,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     {
         pData = 0;
     }
+    unsigned char* pVertexData = 0;
     if (m_nVertexDataSize + m_nPushBufferDataSize != 0)
     {
         pVertexData = new unsigned char[m_nVertexDataSize + m_nPushBufferDataSize + m_nExtraDataSize];
