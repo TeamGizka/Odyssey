@@ -2220,40 +2220,40 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
         CopyTextureToTextureMemory(pSubImage, &lock, nWidth, nHeight, nFormat);
         pSurface->UnlockRect();
         pSurface->Release();
-        if (bBumpMap)
-        {
-            int nLevel = 1;
-            int nMipWidth = nWidth / 2;
-            int nMipHeight = nHeight / 2;
-            Normal* pNormals = (Normal*)new unsigned char[nWidth * nHeight * 4];
-            memcpy(pNormals, pSubImage, nWidth * nHeight * 4);
-            int nSourceWidth = nWidth;
-            int nSourceHeight = nHeight;
-            while ((nLevels == 0 || nLevel < nLevels) && (nMipWidth > 0 || nMipHeight > 0))
-            {
-                if (nMipWidth < 1)
-                    nMipWidth = 1;
-                if (nMipHeight < 1)
-                    nMipHeight = 1;
-                Normal* pMipNormals = downSampleNormalMap(pNormals, nSourceWidth, nSourceHeight, nMipWidth, nMipHeight);
-                IDirect3DSurface9* pMipSurface;
-                D3DLOCKED_RECT mipLock;
-                pD3DTexture->GetSurfaceLevel(nLevel, &pMipSurface);
-                pMipSurface->LockRect(&mipLock, NULL, 0);
-                CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
-                pMipSurface->UnlockRect();
-                pMipSurface->Release();
-                nLevel++;
-                nSourceWidth = nMipWidth;
-                nMipWidth /= 2;
-                pNormals = pMipNormals;
-                nSourceHeight = nMipHeight;
-                nMipHeight /= 2;
-            }
-            delete[] pNormals;
-        }
     }
-    if (!bBumpMap)
+    if (bBumpMap)
+    {
+        int nLevel = 1;
+        int nMipWidth = nWidth / 2;
+        int nMipHeight = nHeight / 2;
+        Normal* pNormals = (Normal*)new unsigned char[nWidth * nHeight * 4];
+        memcpy(pNormals, pSubImage, nWidth * nHeight * 4);
+        int nSourceWidth = nWidth;
+        int nSourceHeight = nHeight;
+        while ((nLevels == 0 || nLevel < nLevels) && (nMipWidth > 0 || nMipHeight > 0))
+        {
+            if (nMipWidth < 1)
+                nMipWidth = 1;
+            if (nMipHeight < 1)
+                nMipHeight = 1;
+            Normal* pMipNormals = downSampleNormalMap(pNormals, nSourceWidth, nSourceHeight, nMipWidth, nMipHeight);
+            IDirect3DSurface9* pMipSurface;
+            D3DLOCKED_RECT mipLock;
+            pD3DTexture->GetSurfaceLevel(nLevel, &pMipSurface);
+            pMipSurface->LockRect(&mipLock, NULL, 0);
+            CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
+            pMipSurface->UnlockRect();
+            pMipSurface->Release();
+            nLevel++;
+            nSourceWidth = nMipWidth;
+            nMipWidth /= 2;
+            pNormals = pMipNormals;
+            nSourceHeight = nMipHeight;
+            nMipHeight /= 2;
+        }
+        delete[] pNormals;
+    }
+    else
         D3DXFilterTexture(pD3DTexture, NULL, 0, D3DX_FILTER_BOX);
 
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
