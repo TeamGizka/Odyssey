@@ -938,6 +938,13 @@ void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 // PC 0x005241C0
 void CGuiButton::HandleInputEvent(int nEvent, long nParam)
 {
@@ -964,25 +971,22 @@ void CGuiButton::HandleInputEvent(int nEvent, long nParam)
                 if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) &&
                         m_pParent)
                 {
+                    CGuiManager* pManager = NULL;
                     if (m_pParent->AsCGuiPanel())
                     {
-                        CGuiPanel* pPanel = m_pParent->AsCGuiPanel();
-                        if (pPanel->GetManager())
-                        {
-                            pPanel->GetManager()->PlayGuiSound(m_nClickSound);
-                        }
+                        pManager = m_pParent->AsCGuiPanel()->GetManager();
                     }
                     else if (m_pParent->AsCGuiListBox())
                     {
-                        CGuiPanel* pPanel = m_pParent->AsCGuiListBox()->GetParent()->AsCGuiPanel();
-                        if (pPanel->GetManager())
-                        {
-                            pPanel->GetManager()->PlayGuiSound(m_nClickSound);
-                        }
+                        pManager = m_pParent->AsCGuiListBox()->GetParent()->AsCGuiPanel()->GetManager();
                     }
                     else
                     {
                         EXOASSERTMSG(FALSE, "CGuiButton::HandleInputEvent - Afoot is a bad thing");
+                    }
+                    if (pManager)
+                    {
+                        pManager->PlayGuiSound(m_nClickSound);
                     }
                 }
                 break;
@@ -990,10 +994,6 @@ void CGuiButton::HandleInputEvent(int nEvent, long nParam)
     }
     CGuiNavigable::HandleInputEvent(nEvent, nParam);
 }
-//
-//
-//
-//
 //
 // PC 0x005242D0
 CGuiButtonToggle::CGuiButtonToggle()
