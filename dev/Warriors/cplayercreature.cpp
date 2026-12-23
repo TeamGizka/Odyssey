@@ -6595,38 +6595,43 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
     {
         return FALSE;
     }
-    int nCrustEffect = 0;
-    int nShortStat = STYLE_SWITCH_STAT_NONE;
-    int nRequired = GetRequirementForStyle(nStyle, STAT_CHI, &nCrustEffect);
+    struct
+    {
+        int nCrustEffect;
+        int nShortStat;
+    } cCost;
+    cCost.nCrustEffect = 0;
+    cCost.nShortStat = STYLE_SWITCH_STAT_NONE;
+    int nRequired = GetRequirementForStyle(nStyle, STAT_CHI, &cCost.nCrustEffect);
     if (GetStat(STAT_CHI) < nRequired && !GetStatus(STATUS_TRANSFORMED))
     {
         bAfford = FALSE;
-        nShortStat = STAT_CHI;
+        cCost.nShortStat = STAT_CHI;
     }
     else
     {
-        nRequired = GetRequirementForStyle(nStyle, STAT_FOCUS, &nCrustEffect);
+        nRequired = GetRequirementForStyle(nStyle, STAT_FOCUS, &cCost.nCrustEffect);
         if (GetStat(STAT_FOCUS) < nRequired)
         {
             bAfford = FALSE;
-            nShortStat = STAT_FOCUS;
+            cCost.nShortStat = STAT_FOCUS;
         }
         else
         {
-            nRequired = GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect);
+            nRequired = GetRequirementForStyle(nStyle, STAT_HEALTH, &cCost.nCrustEffect);
             if (GetStat(STAT_HEALTH) < nRequired)
             {
                 bAfford = FALSE;
-                nShortStat = STAT_HEALTH;
+                cCost.nShortStat = STAT_HEALTH;
             }
         }
     }
     if (bFeedback && !bAfford)
     {
-        CCrustEffect::Create(nCrustEffect, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+        CCrustEffect::Create(cCost.nCrustEffect, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
         if (AsCPlayerCreature())
         {
-            switch (nShortStat)
+            switch (cCost.nShortStat)
             {
             case STAT_FOCUS:
                 CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_NO_FOCUS, TLK_STRREF_NOT_ENOUGH_FOCUS);
@@ -6760,11 +6765,6 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
     return bOverride;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
