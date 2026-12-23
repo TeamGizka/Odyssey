@@ -813,14 +813,16 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
     int nRow = -1;
     int nModifier;
     int nTargetModifier = 0;
+    int bContinue = TRUE;
     C2DA* p2DA = new C2DA();
     CExoString sTable("CombatAIProb");
     p2DA->SetResRef(sTable, FALSE);
     p2DA->Load2DArray();
     m_lModifiers.SetSize(PROBABILITY_MODIFIER_STATES);
-    while (nState <= PROBABILITY_MODIFIER_STATES - 1)
+    while (bContinue)
     {
-        sLabel = CExoString(nState * PROBABILITY_MODIFIER_STATE_ROWS + nIndex + PROBABILITY_MODIFIER_STATE_ROWS);
+        int nLabel = (nState + 1) * PROBABILITY_MODIFIER_STATE_ROWS + nIndex;
+        sLabel = CExoString(nLabel);
         nRow++;
         if (p2DA->GetINTEntry(sLabel, 1, &nModifier))
         {
@@ -839,6 +841,10 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
         {
             nState++;
             nIndex = 0;
+            if (nState > PROBABILITY_MODIFIER_STATES - 1)
+            {
+                bContinue = FALSE;
+            }
         }
     }
     delete p2DA;
