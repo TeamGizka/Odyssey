@@ -762,7 +762,6 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
 void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
 {
     MdlNode::InternalPostProcess(nPass, pRoot);
-    int bTangentSpace = 0;
     if (nPass == 0)
     {
         if (m_nVertexCount <= 0)
@@ -778,6 +777,7 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
             BuildIndexArrays();
             CalculatePlaneValues();
 
+            int bTangentSpace = 0;
             VertexData* pVertex = m_pPostProcess->m_lstVertices[0];
             m_nVertexFormat |= VERTEX_FORMAT_POSITION | VERTEX_FORMAT_NORMAL;
             m_nPositionOffset = 0;
