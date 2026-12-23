@@ -148,8 +148,7 @@ Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject
             {
                 vTarget2.m_fZ += CREATURE_HEAD_HEIGHT;
             }
-            float fDistance = magnitude(vTarget2 - vTarget);
-            vPosition = fDistance * normalize(vTarget2 - vTarget) * 0.5f + vTarget;
+            vPosition = normalize(vTarget2 - vTarget) * magnitude(vTarget2 - vTarget) * 0.5f + vTarget;
         }
         else if (pTarget->GetCGameObject_Positional())
         {
