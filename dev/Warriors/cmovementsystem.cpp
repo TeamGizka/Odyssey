@@ -391,7 +391,8 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
     else
     {
         vPosition = FindClosestPosition(cMoveData, vNewPosition, bReached);
-        vNewVelocity = (vPosition - cMoveData.GetPosition()) / cMoveData.m_fTime;
+        float fTime = cMoveData.m_fTime;
+        vNewVelocity = (vPosition - cMoveData.GetPosition()) / fTime;
     }
     cMoveData.ApplyNewValuesToObject(vPosition, vOrientation, vNewVelocity);
     if (cMoveData.IsCMoveDataCreature() && cCreatureData.m_pCreature && cCreatureData.m_pCreature->AsCPlayerCreature())
