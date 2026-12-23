@@ -45,6 +45,7 @@ public:
 
     C2DA* m_p2DAs;
     CExoArrayList<C2DA*> m_lTables;
+    BOOL GetUseExcel() { return m_bUseExcel; }
     BOOL m_bUseExcel;
 };
 

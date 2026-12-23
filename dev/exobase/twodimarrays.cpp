@@ -55,7 +55,7 @@ BOOL CTwoDimArrays::Load2DArrays()
             {
                 int nUseExcel = 0;
                 m_p2DAs->GetINTEntry(i, "UseExcel", &nUseExcel);
-                if (m_bUseExcel && nUseExcel > 0)
+                if (GetUseExcel() && nUseExcel > 0)
                 {
                     CExoString sWorkbook;
                     CExoString sWorksheet;
