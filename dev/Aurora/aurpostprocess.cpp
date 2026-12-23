@@ -1999,8 +1999,9 @@ void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
                 nFirst -= 1;
             }
             Vector vNormal;
-            Vector* pFirst = m_pVertexPositions + nFirst;
-            vNormal = NormalOf(pFirst[0], pFirst[2], pFirst[1]);
+            int nSecond = nFirst + 1;
+            int nThird = nFirst + 2;
+            vNormal = NormalOf(m_pVertexPositions[nFirst], m_pVertexPositions[nThird], m_pVertexPositions[nSecond]);
             m_pVertexNormals[nVertex].m_fX = vNormal.m_fX;
             m_pVertexNormals[nVertex].m_fY = vNormal.m_fY;
             m_pVertexNormals[nVertex].m_fZ = vNormal.m_fZ;
