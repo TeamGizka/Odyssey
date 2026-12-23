@@ -765,6 +765,11 @@ void CCampaign::DeactivateCurrentArea()
     }
 }
 
+inline unsigned long GetStringRef(const CExoLocString& lsValue)
+{
+    return lsValue.m_dwStringRef;
+}
+
 // PC 0x0042D2E0
 void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
 {
@@ -778,30 +783,31 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
     int nEntry = 0;
     if (lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF)
     {
-        while (nEntry < m_aConversationHistory.num && !bFound)
+        while (nEntry < m_aConversationHistory.GetSize() && !bFound)
         {
             CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
-            bFound = pHistory->m_lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            bFound = GetStringRef(pHistory->m_lsSpeaker) == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
             nEntry++;
         }
     }
-    if (!bFound)
+    if (bFound)
     {
-        if (m_aConversationHistory.num >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
-        {
-            m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
-            m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
-            m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
-            m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
-        }
-        else
-        {
-            CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
-            pEntry->m_lsSpeaker = lsSpeaker;
-            pEntry->m_lsText = lsText;
-            pEntry->m_cSoundBank = cSoundBank;
-            m_aConversationHistory.Add(pEntry);
-        }
+        return;
+    }
+    if (m_aConversationHistory.GetSize() >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
+    {
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
+        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+    }
+    else
+    {
+        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+        pEntry->m_lsSpeaker = lsSpeaker;
+        pEntry->m_lsText = lsText;
+        pEntry->m_cSoundBank = cSoundBank;
+        m_aConversationHistory.Add(pEntry);
     }
 }
 
@@ -1060,12 +1066,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
