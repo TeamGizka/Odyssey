@@ -1236,23 +1236,23 @@ int CGuiSlider::GetValueFromPosition(int nPosition)
 
     if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
     {
-        int nOffset = nPosition - cExtent.m_nTop;
-        if (nOffset > 0 && cThumb.m_nHeight < cExtent.m_nHeight)
+        nPosition -= cExtent.m_nTop;
+        if (nPosition > 0 && cThumb.m_nHeight < cExtent.m_nHeight)
         {
-            if (nOffset < cExtent.m_nHeight - cThumb.m_nHeight)
+            if (nPosition < cExtent.m_nHeight - cThumb.m_nHeight)
             {
-                return nOffset * m_nMaxValue / (cExtent.m_nHeight - cThumb.m_nHeight);
+                return nPosition * m_nMaxValue / (cExtent.m_nHeight - cThumb.m_nHeight);
             }
             return m_nMaxValue;
         }
         return 0;
     }
-    int nOffset = nPosition - cExtent.m_nLeft;
-    if (nOffset > 0 && cThumb.m_nWidth < cExtent.m_nWidth)
+    nPosition -= cExtent.m_nLeft;
+    if (nPosition > 0 && cThumb.m_nWidth < cExtent.m_nWidth)
     {
-        if (nOffset < cExtent.m_nWidth - cThumb.m_nWidth)
+        if (nPosition < cExtent.m_nWidth - cThumb.m_nWidth)
         {
-            return nOffset * m_nMaxValue / (cExtent.m_nWidth - cThumb.m_nWidth);
+            return nPosition * m_nMaxValue / (cExtent.m_nWidth - cThumb.m_nWidth);
         }
         return m_nMaxValue;
     }
