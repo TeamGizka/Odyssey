@@ -781,8 +781,8 @@ void CSWGuiTargetActionMenu::UpdateNameLabel(CSWCObject* pTarget)  // PC 0x00685
                     }
                 }
             }
-            m_cHealthBar.SetMaxValue(pServerObject->GetMaxHitPoints(TRUE));
-            m_cHealthBar.SetCurValue(pServerObject->GetCurrentHitPoints(FALSE));
+            m_cHealthBar.SetMaxValue(pServerObject->GetMaxHitPoints());
+            m_cHealthBar.SetCurValue(pServerObject->GetCurrentHitPoints());
         }
     }
     SetNameLabel(sName);
@@ -2310,8 +2310,8 @@ void CSWGuiMainInterface::UpdatePortraits()
 #endif
             m_aCharacters[nPortrait].SetPortrait(pCreature->GetPortrait(TRUE));
             int nPoisonState = pServer->m_nPoisonState;
-            m_aCharacters[nPortrait].SetHealth(pServer->GetCurrentHitPoints(FALSE),
-                                 pServer->GetMaxHitPoints(TRUE), nPoisonState);
+            m_aCharacters[nPortrait].SetHealth(pServer->GetCurrentHitPoints(),
+                                 pServer->GetMaxHitPoints(), nPoisonState);
 #ifdef _XBOX
             short nCurForce = pServer->GetStats()->GetCurrentForcePoints();
             m_aCharacters[nPortrait].SetForce(nCurForce, pServer->GetMaxForcePoints());
@@ -2321,7 +2321,7 @@ void CSWGuiMainInterface::UpdatePortraits()
             m_aCharacters[nPortrait].SetForce(pStats->GetCurrentForcePoints(), nMaxForce);
 #endif
 #ifndef _XBOX
-            m_aCharacters[nPortrait].SetLevel(pServer->GetStats()->GetLevel(FALSE));
+            m_aCharacters[nPortrait].SetLevel(pServer->GetStats()->GetLevel());
             m_aCharacters[nPortrait].SetXPNeeded((int)(pServer->GetStats()->GetExpNeededForLevelUp() -
                                        pServer->GetStats()->GetExperience()) > 0 ?
                                   pServer->GetStats()->GetExpNeededForLevelUp() -
@@ -2400,12 +2400,12 @@ void CSWGuiMainInterface::UpdatePortraits()
 #endif
                 m_cTransitionCharacter.SetPortrait(pCreature->GetPortrait(TRUE));
 #ifdef _XBOX
-                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(FALSE),
-                    pServer->GetMaxHitPoints(TRUE), pServer->m_nPoisonState);
+                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(),
+                    pServer->GetMaxHitPoints(), pServer->m_nPoisonState);
 #else
                 int nTransitionPoisonState = pServer->m_nPoisonState;
-                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(FALSE),
-                    pServer->GetMaxHitPoints(TRUE), nTransitionPoisonState);
+                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(),
+                    pServer->GetMaxHitPoints(), nTransitionPoisonState);
 #endif
 #ifdef _XBOX
                 short nTransitionForce = pServer->GetStats()->GetCurrentForcePoints();
@@ -2416,7 +2416,7 @@ void CSWGuiMainInterface::UpdatePortraits()
                 m_cTransitionCharacter.SetForce(pTransitionStats->GetCurrentForcePoints(), nTransitionMaxForce);
 #endif
 #ifndef _XBOX
-                m_cTransitionCharacter.SetLevel(pServer->GetStats()->GetLevel(FALSE));
+                m_cTransitionCharacter.SetLevel(pServer->GetStats()->GetLevel());
                 m_cTransitionCharacter.SetXPNeeded((int)(pServer->GetStats()->GetExpNeededForLevelUp() -
                     pServer->GetStats()->GetExperience()) > 0 ?
                     pServer->GetStats()->GetExpNeededForLevelUp() - pServer->GetStats()->GetExperience() : 0);
@@ -4518,8 +4518,8 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)
                 sName = pTarget->GetName();
             m_lblName.m_cText.m_cParams.SetText(sName);
             m_lblName.m_cText.m_cParams.m_fAlpha = fAlpha;
-            m_pbHealth.SetMaxValue(pServerObject->GetMaxHitPoints(TRUE));
-            m_pbHealth.SetCurValue(pServerObject->GetCurrentHitPoints(FALSE));
+            m_pbHealth.SetMaxValue(pServerObject->GetMaxHitPoints());
+            m_pbHealth.SetCurValue(pServerObject->GetCurrentHitPoints());
         }
 
         if (bFriendly)

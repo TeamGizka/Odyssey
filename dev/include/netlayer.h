@@ -12,7 +12,7 @@ public:
     CBaseExoApp() {}
 
     virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
-                                  BOOL bGuaranteed) = 0;
+                                  BOOL bGuaranteed = FALSE) = 0;
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pData,
                               unsigned long nSize, BOOL bNonWindow) = 0;
     virtual float GetFPS() = 0;
@@ -93,7 +93,7 @@ public:
     BOOL UpdateStatusLoop(unsigned long nMessage);
     BOOL NonWindowMessages(unsigned long nPlayerId, unsigned char* pData,
                            unsigned long nSize);
-    void ProcessReceivedFrames(BOOL bProcess);
+    void ProcessReceivedFrames(BOOL bProcess = TRUE);
 
     BOOL UpdateStatus();
     void SetUpPlayBackConnection();

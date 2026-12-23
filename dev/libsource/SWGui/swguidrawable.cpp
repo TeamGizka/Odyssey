@@ -553,22 +553,22 @@ void CSWGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
         BOOL bSuccess;
 
         m_cParams.SetCornerImage(pGFF->ReadFieldCResRef(&cBorder, "CORNER",
-                                  bSuccess, ""));
+                                  bSuccess));
         CSWGuiBorderParams& cParams = m_cParams;
         cParams.SetEdgeImage(pGFF->ReadFieldCResRef(&cBorder, "EDGE",
-                                bSuccess, ""));
+                                bSuccess));
         cParams.SetFillImage(pGFF->ReadFieldCResRef(&cBorder, "FILL",
-                                bSuccess, ""));
+                                bSuccess));
         cParams.m_nFillStyle = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
-                                                  bSuccess, 0);
+                                                  bSuccess);
         cParams.m_nBorderDim = pGFF->ReadFieldINT(&cBorder, "DIMENSION",
-                                                  bSuccess, 0);
+                                                  bSuccess);
         m_cParams.m_nInnerOffset = pGFF->ReadFieldINT(&cBorder, "INNEROFFSET",
-                                                    bSuccess, 0);
+                                                    bSuccess);
         m_cParams.m_vColor = pGFF->ReadFieldVector(&cBorder, "COLOR", bSuccess,
                                                  Vector(1.0f, 1.0f, 1.0f));
         unsigned char nPulsing = pGFF->ReadFieldBYTE(&cBorder, "PULSING",
-                                                    bSuccess, 0);
+                                                    bSuccess);
         cParams.SetPulsingAlpha(nPulsing > 0, nPulsing & 1,
                                   (nPulsing >> 1) & 1);
     }
@@ -968,19 +968,18 @@ void CSWGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
     if (pGFF->GetStructFromStruct(&cImage, &cStruct, sName.CStr()))
     {
         BOOL bSuccess;
-        m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
-                                                ""));
+        m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess));
         CSWGuiImageParams& cParams = m_cParams;
         cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
-                                                bSuccess, 0));
+                                                bSuccess));
         cParams.m_nFlipStyle = pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
-                                                  bSuccess, 0);
+                                                  bSuccess);
         cParams.SetAlignment(pGFF->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
                                                 CSWGuiImageParams::ALIGNMENT_DEFAULT));
-        float fRotation = pGFF->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess, 0.0f);
+        float fRotation = pGFF->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess);
         if (!bSuccess)
         {
-            switch (pGFF->ReadFieldINT(&cImage, "ROTATESTYLE", bSuccess, 0))
+            switch (pGFF->ReadFieldINT(&cImage, "ROTATESTYLE", bSuccess))
             {
             case 0:
                 fRotation = 0.0f;
@@ -1215,7 +1214,7 @@ void CSWGuiTextParams::SetStrRef(unsigned long nStrRef)
     {
         STR_RES strRes;
 
-        g_pTlkTable->Fetch(m_nStrRef, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(m_nStrRef, strRes);
         m_sText = strRes.m_sString;
         if (m_pText != NULL && m_pText->m_pString != NULL)
         {
@@ -1312,10 +1311,10 @@ void CSWGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
 #endif
         CSWGuiTextParams& cParams = m_cParams;
         cParams.SetDefaultColor(pGFF->ReadFieldVector(&cText, "COLOR", bSuccess, Vector(1.0f, 1.0f, 1.0f)));
-        cParams.SetText(pGFF->ReadFieldCExoString(&cText, "TEXT", bSuccess, ""));
+        cParams.SetText(pGFF->ReadFieldCExoString(&cText, "TEXT", bSuccess));
         cParams.SetStrRef(pGFF->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
         cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess, SWGUI_TEXT_ALIGNMENT_DEFAULT));
-        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
+        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess);
         cParams.m_bPulsing = bPulsing;
         if (m_pString != NULL)
         {

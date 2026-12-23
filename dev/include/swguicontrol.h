@@ -21,7 +21,6 @@ class CSWGuiSkillFlow;
 class CSWGuiSlider;
 class CSWGuiProgressBar;
 class CSWGuiScrollBar;
-class CSWGuiCheckBox;
 class CSWGuiEditbox;
 class CSWGuiRadioButton;
 class CSWGuiSkillFlow;
@@ -106,8 +105,6 @@ public:
     void SetExtent(CSWGuiExtent* pExtent);
 
     CSWGuiExtent m_cExtent;
-    void OnYButtonEvent(CSWGuiControl* pControl);
-    void OnBlackButtonEvent(CSWGuiControl* pControl);
 };
 
 struct CSWGuiControlEvent
@@ -243,12 +240,6 @@ public:
               const CExoString& sName);
     void Load(CSWGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
-    void Initialize(CSWGuiExtent* pExtent, CSWGuiControl* pParent,
-                    float fScale);
-    void Initialize(const CSWGuiExtent& cExtent, CSWGuiControl* pParent,
-                    float fScale);
-    CSWGuiButtonToggle* GetButtonToggle();
-    CSWGuiSlider* GetSlider();
     CSWGuiControl* GetSelectableParent();
     void AddChildControl(CSWGuiControl* pChild);
     int GetIsChild(CSWGuiControl* pControl);
@@ -382,7 +373,6 @@ public:
     }
 #endif
     using CSWGuiObject::SetExtent;
-    using CSWGuiControl::Initialize;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
@@ -453,7 +443,6 @@ class CSWGuiButton : public CSWGuiNavigable
 {
 public:
     using CSWGuiObject::SetExtent;
-    using CSWGuiControl::Initialize;
 
 #ifndef _XBOX
     virtual ~CSWGuiButton()  // PC 0x00419DA0  Xbox 0x0009C520
@@ -548,7 +537,6 @@ public:
     }
 #endif
     using CSWGuiObject::SetExtent;
-    using CSWGuiControl::Initialize;
     using CSWGuiControl::Load;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -677,7 +665,6 @@ public:
     }
 #endif
 
-    int GetSelectedIndex();
     void ClearItems();
     void AddControls(CExoArrayList<CSWGuiControl*>& aControls, BOOL bOwnsItems,
                      BOOL bRestoreExtents, BOOL bHideScrollIcon);
@@ -773,7 +760,6 @@ public:
     }
 #endif
     using CSWGuiObject::SetExtent;
-    using CSWGuiControl::Initialize;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     SWGUI_PCVIRTUAL int HandleMouseCapturedMovement(int nX, int nY);
     SWGUI_PCVIRTUAL void HandleLMouseDown();
@@ -817,7 +803,6 @@ public:
     }
 #endif
     using CSWGuiObject::SetExtent;
-    using CSWGuiControl::Initialize;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);

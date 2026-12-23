@@ -21,7 +21,7 @@ public:
 
     virtual void InitializeEffects() = 0;
     virtual int OnEffectApplied(CSWSObject* pObject, CGameEffect* pEffect,
-                                BOOL bLoadingModule) = 0;
+                                BOOL bLoadingModule = FALSE) = 0;
     virtual int OnEffectRemoved(CSWSObject* pObject, CGameEffect* pEffect) = 0;
 };
 
@@ -137,7 +137,7 @@ public:
 
     enum HealSelector { HEAL_FORCE_POINTS = 54 };
     int OnApplyHeal(CSWSObject* pObject, CGameEffect* pEffect,
-                    BOOL bLoadingModule);
+                    BOOL bLoadingModule = FALSE);
 
     enum PureEvilBonus
     {
@@ -222,98 +222,98 @@ public:
 
     virtual void InitializeEffects();
     virtual int OnEffectApplied(CSWSObject* pObject, CGameEffect* pEffect,
-                                BOOL bLoadingModule);
+                                BOOL bLoadingModule = FALSE);
     virtual int OnEffectRemoved(CSWSObject* pObject, CGameEffect* pEffect);
 
     int OnRemoveAssuredHit(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveAssuredDeflection(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyAbilityIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                               BOOL bLoadingModule);
+                               BOOL bLoadingModule = FALSE);
     int OnApplyAbilityDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                               BOOL bLoadingModule);
+                               BOOL bLoadingModule = FALSE);
     int OnApplyCurse(CSWSObject* pObject, CGameEffect* pEffect,
-                     BOOL bLoadingModule);
+                     BOOL bLoadingModule = FALSE);
     int OnRemoveAbilityIncrease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveAbilityDecrease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveSummonCreature(CSWSObject* pObject, CGameEffect* pEffect);
     BOOL OnApplySummonParty(CSWSObject* pObject, CGameEffect* pEffect,
                             BOOL bLoadingModule);
     int OnApplySavingThrowIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                                   BOOL bLoadingModule);
+                                   BOOL bLoadingModule = FALSE);
     int OnApplyAttackIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplyDamageIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplySavingThrowDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                                   BOOL bLoadingModule);
+                                   BOOL bLoadingModule = FALSE);
     int OnApplyAttackDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplyDamageDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplyMovementSpeedIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                                     BOOL bLoadingModule);
+                                     BOOL bLoadingModule = FALSE);
     int OnApplyMovementSpeedDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                                     BOOL bLoadingModule);
+                                     BOOL bLoadingModule = FALSE);
     int OnApplyTemporaryHitpoints(CSWSObject* pObject, CGameEffect* pEffect,
-                                  BOOL bLoadingModule);
+                                  BOOL bLoadingModule = FALSE);
     int OnApplyEntangled(CSWSObject* pObject, CGameEffect* pEffect,
-                         BOOL bLoadingModule);
+                         BOOL bLoadingModule = FALSE);
     int OnApplyDeaf(CSWSObject* pObject, CGameEffect* pEffect,
-                    BOOL bLoadingModule);
+                    BOOL bLoadingModule = FALSE);
     int OnApplyDisarm(CSWSObject* pObject, CGameEffect* pEffect,
-                      BOOL bLoadingModule);
+                      BOOL bLoadingModule = FALSE);
     int OnRemoveTemporaryHitpoints(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveEntangled(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveKnockdown(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveSetAIState(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplySetAIState(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
     int OnApplyEnemyAttackBonus(CSWSObject* pObject, CGameEffect* pEffect,
-                                BOOL bLoadingModule);
+                                BOOL bLoadingModule = FALSE);
     int OnApplyModifyNumAttacks(CSWSObject* pObject, CGameEffect* pEffect,
-                                BOOL bLoadingModule);
+                                BOOL bLoadingModule = FALSE);
     int OnRemoveModifyNumAttacks(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveVisualEffect(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyLink(CSWSObject* pObject, CGameEffect* pEffect,
-                    BOOL bLoadingModule);
+                    BOOL bLoadingModule = FALSE);
     int OnApplyTimestop(CSWSObject* pObject, CGameEffect* pEffect,
-                        BOOL bLoadingModule);
+                        BOOL bLoadingModule = FALSE);
     int OnRemoveTimestop(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyMissChance(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
 
     int OnRemovePoison(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveDisease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyHasteOrSlow(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
     int OnRemoveHasteInternal(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveHasteOrSlow(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveSlowInternal(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplySetState(CSWSObject* pObject, CGameEffect* pEffect,
-                         BOOL bLoadingModule);
+                         BOOL bLoadingModule = FALSE);
     int OnRemoveSetState(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplySetStateInternal(CSWSObject* pObject, CGameEffect* pEffect,
-                                BOOL bLoadingModule);
+                                BOOL bLoadingModule = FALSE);
     int OnRemoveSetStateInternal(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveSilence(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveTaunt(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyLimitMovementSpeed(CSWSObject* pObject, CGameEffect* pEffect,
-                                  BOOL bLoadingModule);
+                                  BOOL bLoadingModule = FALSE);
     int OnApplySpecialWalkAnimation(CSWSObject* pObject, CGameEffect* pEffect,
-                                    BOOL bLoadingModule);
+                                    BOOL bLoadingModule = FALSE);
     int OnApplyHitPointChangeWhenDying(CSWSObject* pObject, CGameEffect* pEffect,
-                                      BOOL bLoadingModule);
+                                      BOOL bLoadingModule = FALSE);
     int OnApplySeeInvisible(CSWSObject* pObject, CGameEffect* pEffect,
-                            BOOL bLoadingModule);
+                            BOOL bLoadingModule = FALSE);
     int OnApplyDisappearAppear(CSWSObject* pObject, CGameEffect* pEffect,
-                               BOOL bLoadingModule);
+                               BOOL bLoadingModule = FALSE);
     int OnRemoveDisappearAppear(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyDisappear(CSWSObject* pObject, CGameEffect* pEffect,
-                         BOOL bLoadingModule);
+                         BOOL bLoadingModule = FALSE);
     int OnApplyAppear(CSWSObject* pObject, CGameEffect* pEffect,
-                      BOOL bLoadingModule);
+                      BOOL bLoadingModule = FALSE);
     int OnApplyTurnResistance(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplyTemporaryForce(CSWSObject* pObject, CGameEffect* pEffect,
                               BOOL bLoadingModule);
     int OnRemoveTemporaryForce(CSWSObject* pObject, CGameEffect* pEffect);
@@ -321,7 +321,7 @@ public:
                         BOOL bLoadingModule);
     int OnRemoveBodyFuel(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyEffectImmunity(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplyLightsaberThrow(CSWSObject* pObject, CGameEffect* pEffect,
                                BOOL bLoadingModule);
 
@@ -334,12 +334,12 @@ public:
     int OnRemoveLightsaberThrow(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveSavingThrowIncrease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplySkillIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                             BOOL bLoadingModule);
+                             BOOL bLoadingModule = FALSE);
     int OnApplySkillDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                             BOOL bLoadingModule);
+                             BOOL bLoadingModule = FALSE);
     int OnRemoveEnemyAttackBonus(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyArcaneSpellFailure(CSWSObject* pObject, CGameEffect* pEffect,
-                                  BOOL bLoadingModule);
+                                  BOOL bLoadingModule = FALSE);
     int OnRemoveArcaneSpellFailure(CSWSObject* pObject, CGameEffect* pEffect);
     BOOL OnApplyForceResistanceIncrease(CSWSObject* pObject,
                                         CGameEffect* pEffect,
@@ -352,9 +352,9 @@ public:
     int OnRemoveMovementSpeedIncrease(CSWSObject* pObject,
                                       CGameEffect* pEffect);
     int OnApplyDamageImmunityIncrease(CSWSObject* pObject, CGameEffect* pEffect,
-                                      BOOL bLoadingModule);
+                                      BOOL bLoadingModule = FALSE);
     int OnApplyDamageImmunityDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                                      BOOL bLoadingModule);
+                                      BOOL bLoadingModule = FALSE);
     int OnRemoveDamageImmunityIncrease(CSWSObject* pObject,
                                        CGameEffect* pEffect);
     int OnRemoveDamageImmunityDecrease(CSWSObject* pObject,
@@ -374,46 +374,46 @@ public:
         NEGATIVE_LEVEL_HITPOINTS = 5
     };
     int OnApplyNegativeLevel(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnRemoveNegativeLevel(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveSeeInvisible(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyUltraVision(CSWSObject* pObject, CGameEffect* pEffect,
-                           BOOL bLoadingModule);
+                           BOOL bLoadingModule = FALSE);
     int OnRemoveTrueSeeing(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyTrueSeeing(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
     int OnRemoveBlindness(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyAssuredHit(CSWSObject* pObject, CGameEffect* pEffect,
                           BOOL bLoadingModule);
     int OnApplyAssuredDeflection(CSWSObject* pObject, CGameEffect* pEffect,
                                  BOOL bLoadingModule);
     int OnApplyRacialType(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
     int OnRemoveForceResistanceDecrease(CSWSObject* pObject,
                                         CGameEffect* pEffect);
     int OnRemoveForceResistanceIncrease(CSWSObject* pObject,
                                         CGameEffect* pEffect);
     int OnApplyACDecrease(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
     int OnRemoveACIncrease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveACDecrease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyRegenerate(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
     int OnApplyForceFizzle(CSWSObject* pObject, CGameEffect* pEffect,
                            BOOL bLoadingModule);
     int OnApplyForceShield(CSWSObject* pObject, CGameEffect* pEffect,
                            BOOL bLoadingModule);
     int OnApplyResurrection(CSWSObject* pObject, CGameEffect* pEffect,
-                            BOOL bLoadingModule);
+                            BOOL bLoadingModule = FALSE);
     int OnRemoveHitPointChangeWhenDying(CSWSObject* pObject,
                                        CGameEffect* pEffect);
     int OnApplyWounding(CSWSObject* pObject, CGameEffect* pEffect,
-                        BOOL bLoadingModule);
+                        BOOL bLoadingModule = FALSE);
     int OnRemoveWounding(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyLight(CSWSObject* pObject, CGameEffect* pEffect,
-                     BOOL bLoadingModule);
+                     BOOL bLoadingModule = FALSE);
     int OnApplyDarkness(CSWSObject* pObject, CGameEffect* pEffect,
-                        BOOL bLoadingModule);
+                        BOOL bLoadingModule = FALSE);
     int OnApplyForceResisted(CSWSObject* pObject, CGameEffect* pEffect,
                              BOOL bLoadingModule);
     int OnRemoveEffectImmunity(CSWSObject* pObject, CGameEffect* pEffect);
@@ -423,65 +423,65 @@ public:
     int OnApplyForcePush(CSWSObject* pObject, CGameEffect* pEffect,
                          BOOL bLoadingModule);
     int OnApplyVampiricRegeneration(CSWSObject* pObject, CGameEffect* pEffect,
-                                    BOOL bLoadingModule);
+                                    BOOL bLoadingModule = FALSE);
     int OnApplyHasteInternal(CSWSObject* pObject, CGameEffect* pEffect,
-                             BOOL bLoadingModule);
+                             BOOL bLoadingModule = FALSE);
     int OnApplyBeam(CSWSObject* pObject, CGameEffect* pEffect,
-                    BOOL bLoadingModule);
+                    BOOL bLoadingModule = FALSE);
     int OnApplySlowInternal(CSWSObject* pObject, CGameEffect* pEffect,
-                            BOOL bLoadingModule);
+                            BOOL bLoadingModule = FALSE);
     BOOL OnApplyDisguise(CSWSObject* pObject, CGameEffect* pEffect,
                          BOOL bLoadingModule);
     int OnApplyVision(CSWSObject* pObject, CGameEffect* pEffect,
-                      BOOL bLoadingModule);
+                      BOOL bLoadingModule = FALSE);
     int OnRemoveAreaOfEffect(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplyAreaOfEffect(CSWSObject* pObject, CGameEffect* pEffect,
-                            BOOL bLoadingModule);
+                            BOOL bLoadingModule = FALSE);
     int OnApplyDispelAllMagic(CSWSObject* pObject, CGameEffect* pEffect,
-                             BOOL bLoadingModule);
+                             BOOL bLoadingModule = FALSE);
     int OnApplyDispelBestMagic(CSWSObject* pObject, CGameEffect* pEffect,
-                              BOOL bLoadingModule);
+                              BOOL bLoadingModule = FALSE);
     int OnApplyBonusFeat(CSWSObject* pObject, CGameEffect* pEffect,
-                         BOOL bLoadingModule);
+                         BOOL bLoadingModule = FALSE);
     int OnApplyInvisibility(CSWSObject* pObject, CGameEffect* pGameEffect,
-                            BOOL bLoadingModule);
+                            BOOL bLoadingModule = FALSE);
     int OnRemoveInvisibility(CSWSObject* pObject, CGameEffect* pEffect);
     int OnApplySanctuary(CSWSObject* pObject, CGameEffect* pEffect,
-                         BOOL bLoadingModule);
+                         BOOL bLoadingModule = FALSE);
     int OnRemoveSanctuary(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveBonusFeat(CSWSObject* pObject, CGameEffect* pGameEffect);
     int OnApplyEffectIcon(CSWSObject* pObject, CGameEffect* pEffect,
-                          BOOL bLoadingModule);
+                          BOOL bLoadingModule = FALSE);
 
 
 
 
-    int OnApplyACIncrease(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyACIncrease(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
     int OnApplyBlasterDeflectionDecrease(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
     int OnApplyBlasterDeflectionIncrease(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyBlindness(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyBonusSpellOfLevel(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyBlindness(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyBonusSpellOfLevel(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
     int OnApplyChoke(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyConcealment(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyDamage(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyDamageReduction(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyDamageResistance(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyDamageShield(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyDeath(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyDisease(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyConcealment(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyDamage(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyDamageReduction(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyDamageResistance(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyDamageShield(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyDeath(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyDisease(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
     int OnApplyDroidStun(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
     int OnApplyForceJump(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
     int OnApplyForceJumpDelayed(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
     int OnApplyHorrified(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyKnockdown(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyPoison(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplyKnockdown(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyPoison(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
     int OnApplyPsychicStatic(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplySilence(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplySpellImmunity(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplySpellLevelAbsorption(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplySummonCreature(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyTaunt(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
-    int OnApplyVisualEffect(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
+    int OnApplySilence(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplySpellImmunity(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplySpellLevelAbsorption(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplySummonCreature(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyTaunt(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
+    int OnApplyVisualEffect(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule = FALSE);
     int OnApplyWhirlWind(CSWSObject* pObject, CGameEffect* pEffect, BOOL bLoadingModule);
     int OnRemoveAttackDecrease(CSWSObject* pObject, CGameEffect* pEffect);
     int OnRemoveAttackIncrease(CSWSObject* pObject, CGameEffect* pEffect);

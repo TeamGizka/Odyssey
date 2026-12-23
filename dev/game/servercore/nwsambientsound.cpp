@@ -73,12 +73,12 @@ void CSWSAmbientSound::PackIntoMessage(CSWSMessage* pMessage)
     pMessage->WriteBOOL(m_bMusicPlaying);
     pMessage->WriteBOOL(m_bBattlePlaying);
     pMessage->WriteBOOL(m_bSoundPlaying);
-    pMessage->WriteINT(m_nMusicDelay, 32);
-    pMessage->WriteINT(m_nMusicDayTrack, 32);
-    pMessage->WriteINT(m_nMusicNightTrack, 32);
-    pMessage->WriteINT(m_nBattleTrack, 32);
-    pMessage->WriteINT(m_nSoundDayTrack, 32);
-    pMessage->WriteINT(m_nSoundNightTrack, 32);
+    pMessage->WriteINT(m_nMusicDelay);
+    pMessage->WriteINT(m_nMusicDayTrack);
+    pMessage->WriteINT(m_nMusicNightTrack);
+    pMessage->WriteINT(m_nBattleTrack);
+    pMessage->WriteINT(m_nSoundDayTrack);
+    pMessage->WriteINT(m_nSoundNightTrack);
     pMessage->WriteBYTE(m_nDayVolume, 8);
     pMessage->WriteBYTE(m_nNightVolume, 8);
 }

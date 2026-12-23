@@ -125,35 +125,35 @@ void CSWSSoundObject::PackIntoMessage(CSWSMessage* pMessage)
     pMessage->WriteBYTE(m_nVolumeVariation, 8);
     pMessage->WriteBYTE(m_nTimes, 8);
     fValue = m_fPitchVariation;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     fValue = m_fFixedVariance;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
-    pMessage->WriteDWORD(m_nHours, 32);
+    pMessage->WriteFLOAT(fValue);
+    pMessage->WriteDWORD(m_nHours);
     pMessage->WriteBYTE(m_nGeneratedType, 8);
-    pMessage->WriteDWORD(m_nInterval, 32);
-    pMessage->WriteDWORD(m_nIntervalVariation, 32);
+    pMessage->WriteDWORD(m_nInterval);
+    pMessage->WriteDWORD(m_nIntervalVariation);
     fValue = m_fMinDistance;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     fValue = m_fMaxDistance;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     pMessage->WriteBOOL(m_bContinuous);
     pMessage->WriteBOOL(m_bRandomOrder);
     pMessage->WriteBOOL(m_bRandomPosition);
     fValue = m_fRandomRangeX;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     fValue = m_fRandomRangeY;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     fValue = vPosition.m_fX;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     fValue = vPosition.m_fY;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     fValue = vPosition.m_fZ;
-    pMessage->WriteFLOAT(fValue, 1.0f, 32);
+    pMessage->WriteFLOAT(fValue);
     unsigned short nSounds = m_lstSounds.num;
-    pMessage->WriteWORD(nSounds, 16);
+    pMessage->WriteWORD(nSounds);
     for (unsigned short nSound = 0; nSound < nSounds; nSound++)
     {
-        pMessage->WriteCResRef(m_lstSounds.element[nSound], 16);
+        pMessage->WriteCResRef(m_lstSounds.element[nSound]);
     }
 }
 // PC 0x004015A0
@@ -399,9 +399,9 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     fRandomRangeYOld = pRes->ReadFieldFLOAT(pStruct, "RandomRangeY", bSuccess,
                                             fRandomRangeYOld);
     m_fRandomRangeY = fRandomRangeYOld;
-    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition", bSuccess, 0.0f);
-    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition", bSuccess, 0.0f);
-    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition", bSuccess, 0.0f);
+    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition", bSuccess);
+    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition", bSuccess);
+    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition", bSuccess);
     SetPosition(vPosition, TRUE, TRUE, FALSE);
     if (pRes->GetList(&lstSounds, pStruct, "Sounds"))
     {

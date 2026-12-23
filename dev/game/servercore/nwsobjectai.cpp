@@ -349,7 +349,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                 else
                 {
                     nDialogType = 0;
-                    if (!AsSWSCreature()->GetIsInUseRange(oidTarget, 1.0f, FALSE))
+                    if (!AsSWSCreature()->GetIsInUseRange(oidTarget, 1.0f))
                     {
                         OBJECT_ID oidArea = pGameObject->AsSWSObject()->m_oidArea;
                         Vector vPosition;
@@ -443,11 +443,11 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                     oidOriginalLeader = pServerLeader->GetId();
                     if (pOriginalPlayer->GetDeadTemp())
                     {
-                        CGameEffect* pEffect = new CGameEffect(TRUE);
+                        CGameEffect* pEffect = new CGameEffect;
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
-                        pOriginalPlayer->ApplyEffect(pEffect, FALSE, FALSE);
+                        pOriginalPlayer->ApplyEffect(pEffect);
                         pOriginalPlayer->m_bRaiseable = TRUE;
                     }
                     pOriginalPlayer->AddActionToFront(ACTION_DIALOG_OBJECT, pNode->m_nGroupActionId,
@@ -629,7 +629,7 @@ unsigned long CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
     }
 
-    g_pVirtualMachine->RunScriptSituation(pNode->m_pParameter[0], m_nId, TRUE);
+    g_pVirtualMachine->RunScriptSituation(pNode->m_pParameter[0], m_nId);
     pNode->m_pParameter[0] = NULL;
     return ACTION_COMPLETE;
 }
@@ -682,7 +682,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
 
     if (AsSWSCreature() != NULL &&
-        !AsSWSCreature()->GetIsInUseRange(oidTarget, 0.0f, FALSE))
+        !AsSWSCreature()->GetIsInUseRange(oidTarget))
     {
         Vector vPosition;
         float fRange;
@@ -723,7 +723,7 @@ unsigned long CSWSObject::AIActionGiveItem(CSWSObjectActionNode* pNode)
         if (AsSWSCreature() != NULL)
         {
             int nGold = pItem->m_nStackSize;
-            AsSWSCreature()->RemoveGold(nGold, TRUE);
+            AsSWSCreature()->RemoveGold(nGold);
         }
     }
     else if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_PAZAAK_CARD &&
@@ -850,7 +850,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
                 CSWSArea* pArea = ((CSWSObject*)pObject)->GetArea();
                 AsSWSCreature()->GetUseRange(oidDoor, vPosition, fRange, FALSE);
                 if (GetArea() != pObject->AsSWSObject()->GetArea() ||
-                    !AsSWSCreature()->GetIsInUseRange(oidDoor, 0.0f, FALSE))
+                    !AsSWSCreature()->GetIsInUseRange(oidDoor))
                 {
                     AsSWSCreature()->AddActionToFront(
                         ACTION_CLOSE_DOOR, ACTION_GROUP_NEW,
@@ -868,7 +868,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
             SetLockOrientationToObject(oidDoor);
             pServer = g_pAppManager->GetServerExoApp();
             pServer->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_CLOSE_OBJECT, NULL);
+                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_CLOSE_OBJECT);
             fDelay = 0.5f;
             AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId,
                              ACTION_PARAM_FLOAT, &fDelay,
@@ -909,7 +909,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
         {
             Vector vPosition;
             float fRange;
-            if (!AsSWSCreature()->GetIsInUseRange(oidObject, 0.0f, FALSE))
+            if (!AsSWSCreature()->GetIsInUseRange(oidObject))
             {
                 AsSWSCreature()->GetUseRange(oidObject, vPosition, fRange, FALSE);
                 AddActionToFront(ACTION_LOCK_OBJECT, pNode->m_nGroupActionId,
@@ -970,7 +970,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
         }
 
         if (AsSWSCreature() == NULL ||
-            AsSWSCreature()->GetIsInUseRange(oidObject, 0.0f, FALSE))
+            AsSWSCreature()->GetIsInUseRange(oidObject))
         {
             if (pObject->AsSWSDoor() != NULL)
             {
@@ -1071,7 +1071,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
                     nRoll = 20;
                     bTake20 = TRUE;
                 }
-                nSkillRank = AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_SECURITY, NULL, FALSE);
+                nSkillRank = AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_SECURITY, NULL);
                 if (pObject->AsSWSDoor() != NULL)
                 {
                     if (pObject->AsSWSDoor()->m_nCloseLockDC < 1)
@@ -1101,7 +1101,7 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
             if (bSuccess)
             {
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                    0, 0, GetId(), oidObject, CServerAIMaster::EVENT_LOCK_OBJECT, NULL);
+                    0, 0, GetId(), oidObject, CServerAIMaster::EVENT_LOCK_OBJECT);
                 CScriptEvent* pEvent = new CScriptEvent;
                 pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_LOCKED;
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
@@ -1394,7 +1394,7 @@ unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
     OBJECT_ID oidClientObject;
     OBJECT_ID oidServerObject;
 
-    g_pTlkTable->Fetch(nStrRef, cResult, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nStrRef, cResult);
     CResRef resSound(cResult.m_resSound);
     CExoString sBarkString(cResult.m_sString);
     oidServerObject = m_nId;
@@ -1644,7 +1644,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
                     return ACTION_COMPLETE;
 
                 if (GetArea() != pObject->AsSWSObject()->GetArea() ||
-                    !AsSWSCreature()->GetIsInUseRange(oidDoor, 0.0f, FALSE))
+                    !AsSWSCreature()->GetIsInUseRange(oidDoor))
                 {
                     AsSWSCreature()->AddActionToFront(
                         ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
@@ -1709,7 +1709,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
             }
             m_bOpenDoorAnimationPlayed = FALSE;
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT, NULL);
+                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT);
             float fDelay = 0.5f;
             AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId,
                 ACTION_PARAM_FLOAT, &fDelay,
@@ -1757,7 +1757,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
             {
                 Vector vPosition;
                 float fRange;
-                if (!AsSWSCreature()->GetIsInUseRange(oidTarget, 0.0f, FALSE))
+                if (!AsSWSCreature()->GetIsInUseRange(oidTarget))
                 {
                     AsSWSCreature()->GetUseRange(oidTarget, vPosition, fRange, FALSE);
                     AddActionToFront(ACTION_UNLOCK_OBJECT, pNode->m_nGroupActionId,
@@ -1877,7 +1877,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                 AsSWSCreature()->m_bUnlockObjectFacingSet = FALSE;
                 return ACTION_COMPLETE;
             }
-            if (AsSWSCreature() == NULL || AsSWSCreature()->GetIsInUseRange(oidTarget, 0.0f, FALSE))
+            if (AsSWSCreature() == NULL || AsSWSCreature()->GetIsInUseRange(oidTarget))
             {
             if (pDoor != NULL)
             {
@@ -1992,7 +1992,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                     nRoll = 20;
                     bTake20 = TRUE;
                 }
-                nSkill = AsSWSCreature()->GetStats()->GetSkillRank(CSWRules::SKILL_SECURITY, NULL, FALSE);
+                nSkill = AsSWSCreature()->GetStats()->GetSkillRank(CSWRules::SKILL_SECURITY, NULL);
                 int nBonus = 0;
                 pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
                 if (pItem != NULL)
@@ -2038,7 +2038,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
             if (bSuccess)
             {
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                    0, 0, GetId(), oidTarget, CServerAIMaster::EVENT_UNLOCK_OBJECT, NULL);
+                    0, 0, GetId(), oidTarget, CServerAIMaster::EVENT_UNLOCK_OBJECT);
                 if (AsSWSCreature() != NULL)
                     AsSWSCreature()->BroadcastVoiceChat(CSWSCreature::VOICE_CHAT_PICK_LOCK_SUCCESS);
             }
@@ -2078,7 +2078,7 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
                         if (pPlayer != NULL)
                             g_pAppManager->GetServerExoApp()->GetSWSMessage()->SendServerPlayerItemUpdate_DestroyItem(pPlayer, pItem->GetId());
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                            0, 0, GetId(), pItem->GetId(), CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                            0, 0, GetId(), pItem->GetId(), CServerAIMaster::EVENT_DESTROY_OBJECT);
                     }
                 }
             }
@@ -2133,7 +2133,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
         CSWSCreature* pCreature = AsSWSCreature();
         pCreature->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
         pCreature->SetActivity(CSWSCreature::ACTIVITY_INDEX_USE_OBJECT, FALSE, 0);
-        if (!pCreature->GetIsInUseRange(oidObject, 0.0f, FALSE))
+        if (!pCreature->GetIsInUseRange(oidObject))
         {
             Vector vPosition;
             float fRange;
@@ -2375,7 +2375,7 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
                     pItem->OpenInventory(GetId());
                     return ACTION_COMPLETE;
                 }
-                pItem->CloseInventory(GetId(), TRUE);
+                pItem->CloseInventory(GetId());
             }
         }
     }
@@ -2797,7 +2797,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
     if (m_lQueuedActions.Count() > ACTION_QUEUE_WARNING_LIMIT)
     {
         ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_OVERFLOW, m_lQueuedActions.Count(),
-                       ACTION_QUEUE_WARNING_LIMIT, FALSE);
+                       ACTION_QUEUE_WARNING_LIMIT);
         if (m_lQueuedActions.Count() > ACTION_QUEUE_CLEAR_LIMIT)
         {
             ReportOverflow(CSWSCreature::FEEDBACK_ACTION_LIST_ERASED, m_lQueuedActions.Count(),
@@ -2823,7 +2823,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
     }
     if (m_appliedEffects.num > EFFECT_WARNING_LIMIT)
     {
-        ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_OVERFLOW, m_appliedEffects.num, EFFECT_WARNING_LIMIT, FALSE);
+        ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_OVERFLOW, m_appliedEffects.num, EFFECT_WARNING_LIMIT);
         if (m_appliedEffects.num > EFFECT_REMOVE_LIMIT)
         {
             ReportOverflow(CSWSCreature::FEEDBACK_EFFECT_LIST_ERASED, m_appliedEffects.num, EFFECT_REMOVE_LIMIT, TRUE);
@@ -2967,7 +2967,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
                     return ACTION_COMPLETE;
 
                 if (GetArea() != pObject->AsSWSObject()->GetArea() ||
-                    !AsSWSCreature()->GetIsInUseRange(oidDoor, 0.0f, FALSE))
+                    !AsSWSCreature()->GetIsInUseRange(oidDoor))
                 {
                     AsSWSCreature()->AddActionToFront(
                         ACTION_OPEN_DOOR, ACTION_GROUP_NEW,
@@ -3032,7 +3032,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
             }
             m_bOpenDoorAnimationPlayed = FALSE;
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT, NULL);
+                0, 0, m_nId, oidDoor, CServerAIMaster::EVENT_OPEN_OBJECT);
             float fDelay = 0.5f;
             AddActionToFront(ACTION_WAIT, pNode->m_nGroupActionId,
                 ACTION_PARAM_FLOAT, &fDelay,

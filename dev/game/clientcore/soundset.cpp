@@ -22,7 +22,7 @@ BOOL CSoundSet::GetStrres(unsigned short nSound, STR_RES& strRes)
                                 4 * nSound - 4);
     if (nStrRef != 0xFFFFFFFF)
     {
-        g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(nStrRef, strRes);
         return TRUE;
     }
     return FALSE;
@@ -78,7 +78,7 @@ CExoString CSoundSetList::GetName(unsigned short nSoundSet)
     }
 
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_pStrRefs[nSoundSet], strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_pStrRefs[nSoundSet], strRes);
     return strRes.m_sString;
 }
 

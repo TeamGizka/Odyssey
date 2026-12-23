@@ -291,7 +291,7 @@ void CSWGuiInGameCredits::SetText(unsigned long nStrRef, BOOL bLastText)
     else
     {
         STR_RES strRes; CExoString sText; CExoString sPadding;
-        g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(nStrRef, strRes);
         int nPaddingLines = (int)((float)m_lblCredit.m_cExtent.m_nHeight /
             ((float)m_lblCredit.m_cText.GetFontHeight() * m_cExtent.m_nHeight / 480.0f)) + 1;
         sPadding = "";

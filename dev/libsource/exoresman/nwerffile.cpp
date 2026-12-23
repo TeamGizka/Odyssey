@@ -426,10 +426,10 @@ BOOL CERFFile::WriteResource(const CExoString& sFileName, void* hSignature)
         CExoFile* pIn;
         pIn = new CExoFile(sFileName, RESTYPE_INVALID, "rb");
 
-        int nColon = sFileName.Find(":", 0);
+        int nColon = sFileName.Find(":");
         CExoString sName =
             sFileName.Right(sFileName.GetLength() - nColon - 1);
-        int nDot = sName.Find(".", 0);
+        int nDot = sName.Find(".");
         CExoString sExtension = sName.Right(sName.GetLength() - nDot - 1);
         sName = sName.Left(nDot);
 
@@ -505,9 +505,9 @@ BOOL CERFFile::AddResource(CExoString& sFileName)
 
     if (pFile->FileOpened())
     {
-        int nColon = sFileName.Find(":", 0);
+        int nColon = sFileName.Find(":");
         sName = sFileName.Right(sFileName.GetLength() - nColon - 1);
-        int nDot = sName.Find(".", 0);
+        int nDot = sName.Find(".");
         sExtension = sName.Right(sName.GetLength() - nDot - 1);
         sName = sName.Left(nDot);
 
@@ -956,7 +956,7 @@ BOOL CERFFile::WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,
     {
         unsigned long nOffset = m_pOutFile->GetOffset();
         CResGFF* pGFF = (CResGFF*)pRes;
-        pGFF->Pack(0, 0);
+        pGFF->Pack();
         pGFF->GetTotalSize();
 #ifdef _XBOX
         if (hSignature != INVALID_HANDLE_VALUE)

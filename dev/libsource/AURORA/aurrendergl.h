@@ -1584,7 +1584,6 @@ public:
     void FindNumberOfAllowedLights();
     void Enable(Part* pPart, bool bEnableLights);
 
-    void Load(char* sProgram, unsigned int* pnProgram);
 
 #ifndef _XBOX
     unsigned char m_aUnmapped0[4];

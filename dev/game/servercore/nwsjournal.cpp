@@ -150,7 +150,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
             bCategoryMissing = FALSE;
 
             if ((lsString = pGFF->ReadFieldCExoLocString(
-                     &cCategory, "Name", bSuccess, CExoLocString())) !=
+                     &cCategory, "Name", bSuccess)) !=
                 m_lstEntries[nEntry].m_lsName)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_NAME;
@@ -158,7 +158,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
             }
 
             unsigned long nPriority =
-                pGFF->ReadFieldDWORD(&cCategory, "Priority", bSuccess, 0);
+                pGFF->ReadFieldDWORD(&cCategory, "Priority", bSuccess);
             if (nPriority != m_lstEntries[nEntry].m_nPriority)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PRIORITY;
@@ -172,7 +172,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
             }
 
             unsigned short nPicture =
-                pGFF->ReadFieldWORD(&cCategory, "Picture", bSuccess, 0);
+                pGFF->ReadFieldWORD(&cCategory, "Picture", bSuccess);
             if (nPicture != m_lstEntries[nEntry].m_nPicture)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PICTURE;
@@ -180,7 +180,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
             }
 
             int nPlotIndex =
-                pGFF->ReadFieldINT(&cCategory, "PlotIndex", bSuccess, 0);
+                pGFF->ReadFieldINT(&cCategory, "PlotIndex", bSuccess);
             if (nPlotIndex != m_lstEntries[nEntry].m_nPlotIndex)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PLOTINDEX;
@@ -188,7 +188,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
             }
 
             int nPlanetID =
-                pGFF->ReadFieldINT(&cCategory, "PlanetID", bSuccess, 0);
+                pGFF->ReadFieldINT(&cCategory, "PlanetID", bSuccess);
             if (nPlanetID != m_lstEntries[nEntry].m_nPlanetID)
             {
                 nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_PLANETID;
@@ -200,10 +200,10 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
             for (int nEntryIndex = 0; nEntryIndex < nEntries; nEntryIndex++)
             {
                 pGFF->GetListElement(&cEntry, &cEntryList, nEntryIndex);
-                if (pGFF->ReadFieldDWORD(&cEntry, "ID", bSuccess, 0) == nState)
+                if (pGFF->ReadFieldDWORD(&cEntry, "ID", bSuccess) == nState)
                 {
                     if ((lsString = pGFF->ReadFieldCExoLocString(
-                             &cEntry, "Text", bSuccess, CExoLocString())) !=
+                             &cEntry, "Text", bSuccess)) !=
                         m_lstEntries[nEntry].m_lsText)
                     {
                         nFlags |= CSWSPlayerJournalQuestUpdates::QUEST_TEXT;
@@ -211,7 +211,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                     }
 
                     float fXPPercentage = pGFF->ReadFieldFLOAT(
-                        &cEntry, "XP_Percentage", bSuccess, 0.0f);
+                        &cEntry, "XP_Percentage", bSuccess);
                     if (bSuccess)
                     {
                         int nPlotXP = 0;
@@ -237,7 +237,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                     }
 
                     int nEnd =
-                        pGFF->ReadFieldWORD(&cEntry, "End", bSuccess, 0);
+                        pGFF->ReadFieldWORD(&cEntry, "End", bSuccess);
                     if (nEnd != m_lstEntries[nEntry].m_bCompleted)
                     {
                         m_lstEntries[nEntry].m_bCompleted = nEnd;

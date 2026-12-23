@@ -126,7 +126,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
         bAllowMissingObject = TRUE;
         OBJECT_ID oidTokenObject = ReadOBJECTIDClient();
         sMessage = ReadCExoLocStringClient(cLip, &fDuration);
-        cVoice = ReadCResRef(16);
+        cVoice = ReadCResRef();
         if (!cVoice.IsValid())
             cVoice = cLip;
         OBJECT_ID oidSoundObject = ReadOBJECTIDClient();
@@ -138,7 +138,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
                 pObject->m_bVocalizationFlag)
                 pObject->m_pVocalization->Stop();
         }
-        BOOL bSuppressEmpty = ReadINT(32);
+        BOOL bSuppressEmpty = ReadINT();
         if (sMessage == "" && bSuppressEmpty == TRUE)
             return 1;
         pGameObject = pClientApp->GetGameObject(oidTokenObject);
@@ -153,14 +153,14 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
             nMinor == CHAT_STRREF_WHISPER || nMinor == CHAT_SERVER_STRREF)
         {
             STR_RES strMessage;
-            unsigned long nStrRef = ReadDWORD(32);
+            unsigned long nStrRef = ReadDWORD();
             if (nStrRef != -1 &&
-                g_pTlkTable->Fetch(nStrRef, strMessage, CTlkTable::GENDER_MALE))
+                g_pTlkTable->Fetch(nStrRef, strMessage))
                 sMessage = strMessage.m_sString;
             sMessage == "";
         }
         else
-            sMessage = ReadCExoString(32);
+            sMessage = ReadCExoString();
         sBubbleMessage = sMessage;
     }
 
@@ -168,9 +168,9 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
     if (nMinor == CHAT_SHOUT || nMinor == CHAT_TELL || nMinor == CHAT_PARTY)
     {
         bAllowMissingObject = TRUE;
-        ReadFLOAT(1.0f, 32);
-        ReadFLOAT(1.0f, 32);
-        ReadFLOAT(1.0f, 32);
+        ReadFLOAT();
+        ReadFLOAT();
+        ReadFLOAT();
         sPrefix = ReadCExoLocStringClient(CResRef(), NULL);
         sPrefix = sPrefix + " " + ReadCExoLocStringClient(CResRef(), NULL);
     }
@@ -202,7 +202,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
         {
             STR_RES strUnknownSpeaker;
 
-            g_pTlkTable->Fetch(1360, strUnknownSpeaker, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(1360, strUnknownSpeaker);
             sPrefix = strUnknownSpeaker.m_sString;
         }
     }
@@ -226,18 +226,18 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
         break;
     case CHAT_SHOUT:
     case CHAT_STRREF_SHOUT:
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
         sPrefix = sPrefix + ": " + strRes.m_sString.CStr();
         nMessageMask = CGuiInGame::MESSAGE_MASK_CHAT_SHOUT;
         break;
     case CHAT_WHISPER:
     case CHAT_STRREF_WHISPER:
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
         sPrefix = sPrefix + ": " + strRes.m_sString.CStr();
         nMessageMask = CGuiInGame::MESSAGE_MASK_CHAT_WHISPER;
         break;
     case CHAT_TELL:
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
         sPrefix = sPrefix + ": " + strRes.m_sString.CStr();
         nMessageMask = CGuiInGame::MESSAGE_MASK_CHAT_TELL;
         break;
@@ -245,7 +245,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
     case CHAT_SERVER_STRREF:
         return 1;
     case CHAT_PARTY:
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
         sPrefix = sPrefix + ": " + strRes.m_sString.CStr();
         nMessageMask = CGuiInGame::MESSAGE_MASK_CHAT_PARTY;
         break;
@@ -275,7 +275,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
             if (pObject->m_pVocalization != NULL)
             {
                 pObject->m_pVocalization->Set3D(FALSE);
-                pObject->m_pVocalization->SetPosition(pObject->m_vPosition, 0.0f);
+                pObject->m_pVocalization->SetPosition(pObject->m_vPosition);
                 if (pCreature != NULL &&
                     g_pAppManager->GetClientExoApp()->GetPlayerCreature() == pCreature)
                     pObject->m_pVocalization->SetPriorityGroup(
@@ -386,7 +386,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
     CExoString sFirstName;
     CExoString sLastName;
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    unsigned short nUpdateMask = ReadWORD(16);
+    unsigned short nUpdateMask = ReadWORD();
 
     if (MessageReadOverflow(1))
     {
@@ -431,7 +431,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
     unsigned char nPartMask = 0;
     if (nUpdateMask & 0x1)
     {
-        unsigned short nAppearance = ReadWORD(16);
+        unsigned short nAppearance = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -500,7 +500,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
     }
     if (nUpdateMask & 0x2000)
     {
-        pCreature->SetSoundSet(ReadWORD(16));
+        pCreature->SetSoundSet(ReadWORD());
     }
 
     CSWCCreatureAppearance* pAppearance = pCreature->GetAppearance();
@@ -543,9 +543,9 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         }
         for (unsigned char nItem = 0; nItem < nItems; nItem++)
         {
-            unsigned char nAction = ReadCHAR(8);
+            unsigned char nAction = ReadCHAR();
             oidObject = ReadOBJECTIDClient();
-            unsigned long nSlot = ReadDWORD(32);
+            unsigned long nSlot = ReadDWORD();
             if (nSlot == INVENTORY_SLOT_RIGHTHAND)
             {
                 bRightLastInstant = ReadBOOL();
@@ -1009,7 +1009,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     case CC_MESSAGE_OBJECT_TEXT:
     {
         OBJECT_ID oidObject = ReadOBJECTIDClient();
-        unsigned long nString = ReadDWORD(32);
+        unsigned long nString = ReadDWORD();
         if (MessageReadOverflow(1))
             return 0;
         CExoString sText = g_pAppManager->GetClientExoApp()->GetGUIString(nString);
@@ -1403,7 +1403,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         if (bDetails)
         {
             CExoString sDetails;
-            sDetails = ReadCExoString(32);
+            sDetails = ReadCExoString();
             if (MessageReadOverflow(1))
                 return 0;
             g_pAppManager->GetClientExoApp()->GetInGameGui()->AppendToMsgBuffer(sDetails, 0x80, 0);
@@ -1423,7 +1423,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
         if (MessageReadOverflow(1))
             return 0;
-        int nModifier = ReadCHAR(8);
+        int nModifier = ReadCHAR();
         unsigned char nRoll = ReadBYTE(5);
         unsigned char nResult = ReadBYTE(4);
         unsigned char nAttackMode = ReadBYTE(3);
@@ -1539,7 +1539,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         if (bAttackDebugText)
         {
             CExoString sAttackDebugText;
-            sAttackDebugText = ReadCExoString(32);
+            sAttackDebugText = ReadCExoString();
             if (MessageReadOverflow(1))
                 return 0;
         }
@@ -1556,10 +1556,10 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sThreatRoll;
         OBJECT_ID oidAttacker = ReadOBJECTIDClient();
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
-        int nModifier = ReadCHAR(8);
+        int nModifier = ReadCHAR();
         unsigned char nRoll = ReadBYTE(5);
         unsigned char nResult = ReadBYTE(4);
-        unsigned short nFeat = ReadWORD(16);
+        unsigned short nFeat = ReadWORD();
         unsigned char nAttackMode = ReadBYTE(3);
         BOOL bOffHand = ReadBOOL();
         BOOL bSneakAttack = ReadBOOL();
@@ -1675,7 +1675,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         if (bAttackDebugText)
         {
             CExoString sAttackDebugText;
-            sAttackDebugText = ReadCExoString(32);
+            sAttackDebugText = ReadCExoString();
             if (MessageReadOverflow(1))
                 return 0;
         }
@@ -1749,8 +1749,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         unsigned char nSave = ReadBYTE(8);
         ReadBYTE(8);
         unsigned char nRoll = ReadBYTE(5);
-        char nModifier = ReadCHAR(8);
-        char nBase = ReadCHAR(8);
+        char nModifier = ReadCHAR();
+        char nBase = ReadCHAR();
         unsigned char nDifficulty = ReadBYTE(7);
         OBJECT_ID oidObject = ReadOBJECTIDClient();
         if (MessageReadOverflow(1))
@@ -1808,7 +1808,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         STR_RES cObject;
         OBJECT_ID oidKiller = ReadOBJECTIDClient();
         OBJECT_ID oidObject = ReadOBJECTIDClient();
-        int nExperience = ReadINT(32);
+        int nExperience = ReadINT();
         if (MessageReadOverflow(1))
             return 0;
         if (g_pAppManager->GetClientExoApp()->GetObjectName(oidObject, sObject))
@@ -1837,14 +1837,14 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sSpell;
         OBJECT_ID oidCaster = ReadOBJECTIDClient();
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
-        int nSpell = ReadINT(32);
+        int nSpell = ReadINT();
         BOOL bCustomName = ReadBOOL();
         CExoString sCustomName;
         if (bCustomName)
             sCustomName = ReadCExoLocStringClient(CResRef(), NULL);
-        int nBaseCost = ReadINT(32);
-        int nCost = ReadINT(32);
-        ReadINT(32);
+        int nBaseCost = ReadINT();
+        int nCost = ReadINT();
+        ReadINT();
         if (MessageReadOverflow(1))
             return 1;
         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
@@ -1905,13 +1905,13 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sResult;
         OBJECT_ID oidObject = ReadOBJECTIDClient();
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
-        unsigned long nSkillString = ReadDWORD(32);
+        unsigned long nSkillString = ReadDWORD();
         int nRoll = ReadBYTE(5);
-        int nModifier = ReadCHAR(8);
+        int nModifier = ReadCHAR();
         int nDifficulty = ReadBYTE(7);
         ReadBOOL();
         int nResult = ReadBYTE(8);
-        unsigned long nReason = ReadDWORD(32);
+        unsigned long nReason = ReadDWORD();
         if (MessageReadOverflow(1))
             return 0;
         sSkill = g_pAppManager->GetClientExoApp()->GetGUIString(nSkillString);
@@ -2018,7 +2018,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sUnknownAttacker;
         OBJECT_ID oidAttacker = ReadOBJECTIDClient();
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
-        int nModifier = ReadCHAR(8);
+        int nModifier = ReadCHAR();
         int nRoll = ReadBYTE(5);
         int nResult = ReadBYTE(4);
         BOOL bRanged = ReadBOOL();
@@ -2102,7 +2102,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sSign;
         OBJECT_ID oidObject = ReadOBJECTIDClient();
         int nRoll = ReadBYTE(5);
-        int nModifier = ReadCHAR(8);
+        int nModifier = ReadCHAR();
         if (MessageReadOverflow(1))
             return 0;
         int nTotal = nModifier + nRoll;
@@ -2131,14 +2131,14 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_FEEDBACK:
     {
-        int nFeedback = ReadWORD(16);
+        int nFeedback = ReadWORD();
         if (MessageReadOverflow(1))
             return 0;
         switch (nFeedback)
         {
         case CSWSCreature::FEEDBACK_SKILL_COOLDOWN:
         {
-            int nSeconds = ReadINT(32);
+            int nSeconds = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2195,7 +2195,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_OBJECT_COUNT:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nCount = ReadINT(32);
+            int nCount = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2206,8 +2206,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_COUNTER_PAIR:
         {
-            int nValue0 = ReadINT(32);
-            int nValue1 = ReadINT(32);
+            int nValue0 = ReadINT();
+            int nValue1 = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2220,8 +2220,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             STR_RES cImmunityString;
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nDamage = ReadINT(32);
-            int nDamageFlags = ReadINT(32);
+            int nDamage = ReadINT();
+            int nDamageFlags = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2234,7 +2234,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_DAMAGE_RESISTED:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nAbsorbed = ReadINT(32);
+            int nAbsorbed = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2246,8 +2246,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_DAMAGE_RESISTANCE_REMAINING:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nAbsorbed = ReadINT(32);
-            int nRemaining = ReadINT(32);
+            int nAbsorbed = ReadINT();
+            int nRemaining = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2260,7 +2260,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_DAMAGE_REDUCTION:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nAbsorbed = ReadINT(32);
+            int nAbsorbed = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2272,8 +2272,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_DAMAGE_REDUCTION_REMAINING:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nAbsorbed = ReadINT(32);
-            int nRemaining = ReadINT(32);
+            int nAbsorbed = ReadINT();
+            int nRemaining = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2286,7 +2286,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_SPELL_IMMUNITY:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nSpellId = ReadINT(32);
+            int nSpellId = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2298,7 +2298,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_OBJECT_COUNTER:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nCount = ReadINT(32);
+            int nCount = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2310,8 +2310,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_OBJECT_COUNTER_REMAINING:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nCount = ReadINT(32);
-            int nRemaining = ReadINT(32);
+            int nCount = ReadINT();
+            int nRemaining = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2324,9 +2324,9 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_ATTRIBUTE_REDUCED:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nAbility = ReadINT(32);
-            int nAmount = ReadINT(32);
-            float fDuration = ReadFLOAT(1.0f, 32);
+            int nAbility = ReadINT();
+            int nAmount = ReadINT();
+            float fDuration = ReadFLOAT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2340,7 +2340,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_FLOATY_DATA:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nStrRefToDisplay = ReadINT(32);
+            int nStrRefToDisplay = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2353,7 +2353,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             CExoString sStringToDisplay;
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            sStringToDisplay = ReadCExoString(32);
+            sStringToDisplay = ReadCExoString();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2365,7 +2365,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_CUSTOM_STRING:
         {
             CExoString szMessage;
-            szMessage = ReadCExoString(32);
+            szMessage = ReadCExoString();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2375,7 +2375,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_EXPERIENCE_POINTS_RECEIVED:
         {
-            int nExperience = ReadINT(32);
+            int nExperience = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2388,9 +2388,9 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
             CExoString sReport;
             CExoString sTag;
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            sReport = ReadCExoString(32);
-            sTag = ReadCExoString(32);
-            int nReason = ReadINT(32);
+            sReport = ReadCExoString();
+            sTag = ReadCExoString();
+            int nReason = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2406,9 +2406,9 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             CExoString sTag;
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            sTag = ReadCExoString(32);
-            int nCount = ReadINT(32);
-            int nLimit = ReadINT(32);
+            sTag = ReadCExoString();
+            int nCount = ReadINT();
+            int nLimit = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2424,9 +2424,9 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             CExoString sTag;
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            sTag = ReadCExoString(32);
-            int nCount = ReadINT(32);
-            int nLimit = ReadINT(32);
+            sTag = ReadCExoString();
+            int nCount = ReadINT();
+            int nLimit = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2442,12 +2442,12 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
             CExoString sTag;
             CExoString sScripts;
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            sTag = ReadCExoString(32);
-            int nCount = ReadINT(32);
-            int nLimit = ReadINT(32);
-            sScripts = ReadCExoString(32);
-            int nAction = ReadINT(32);
-            int nFlags = ReadINT(32);
+            sTag = ReadCExoString();
+            int nCount = ReadINT();
+            int nLimit = ReadINT();
+            sScripts = ReadCExoString();
+            int nAction = ReadINT();
+            int nFlags = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2463,8 +2463,8 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_ALIGNMENT_SHIFT:
         {
-            int nAlignment = ReadINT(32);
-            int nShift = ReadINT(32);
+            int nAlignment = ReadINT();
+            int nShift = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2476,7 +2476,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_GOLD_ADDED:
         case CSWSCreature::FEEDBACK_GOLD_REMOVED:
         {
-            int nAmount = ReadINT(32);
+            int nAmount = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2529,7 +2529,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_HEALED:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nHeal = ReadINT(32);
+            int nHeal = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2541,7 +2541,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_FORCE_POINTS_REGAINED:
         {
             OBJECT_ID oidObject = ReadOBJECTIDClient();
-            int nForcePoints = ReadINT(32);
+            int nForcePoints = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2553,7 +2553,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         case CSWSCreature::FEEDBACK_EXPERIENCE_POINTS_GAINED:
         case CSWSCreature::FEEDBACK_EXPERIENCE_POINTS_LOST:
         {
-            int nExperience = ReadINT(32);
+            int nExperience = ReadINT();
             if (MessageReadOverflow(1))
                 return 0;
             CSWCCMessageData* pMessage = new CSWCCMessageData;
@@ -2573,7 +2573,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         }
         case CSWSCreature::FEEDBACK_FORCE_POWER_NAME:
         {
-            int nSpellId = ReadINT(32);
+            int nSpellId = ReadINT();
             CSWCCMessageData* pMessage = new CSWCCMessageData;
             pMessage->SetInteger(0, nSpellId);
             g_pAppManager->GetClientExoApp()->AddFeedbackMessage(nFeedback, pMessage, "");
@@ -2631,16 +2631,16 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         short nStealthModifier = 0;
         short nStealthBonus = 0;
         short nStealthRoll = 0;
-        nDetectionRoll = ReadSHORT(16);
-        nStealthRoll = ReadSHORT(16);
-        nDetectionModifier = ReadSHORT(16);
-        nStealthModifier = ReadSHORT(16);
-        nDetectionBonus1 = ReadSHORT(16);
-        nStealthBonus = ReadSHORT(16);
-        nDetectionBonus2 = ReadSHORT(16);
-        nDetectionBonus3 = ReadSHORT(16);
-        nDetectionBonus4 = ReadSHORT(16);
-        nDetectionBonus5 = ReadSHORT(16);
+        nDetectionRoll = ReadSHORT();
+        nStealthRoll = ReadSHORT();
+        nDetectionModifier = ReadSHORT();
+        nStealthModifier = ReadSHORT();
+        nDetectionBonus1 = ReadSHORT();
+        nStealthBonus = ReadSHORT();
+        nDetectionBonus2 = ReadSHORT();
+        nDetectionBonus3 = ReadSHORT();
+        nDetectionBonus4 = ReadSHORT();
+        nDetectionBonus5 = ReadSHORT();
         if (MessageReadOverflow(1))
             return 0;
         CExoString sObserverText;
@@ -2709,9 +2709,9 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sMine;
         OBJECT_ID oidCreature = ReadOBJECTIDClient();
         OBJECT_ID oidMine = ReadOBJECTIDClient();
-        short nRoll = ReadSHORT(16);
-        short nModifier = ReadSHORT(16);
-        short nDifficulty = ReadSHORT(16);
+        short nRoll = ReadSHORT();
+        short nModifier = ReadSHORT();
+        short nDifficulty = ReadSHORT();
         if (MessageReadOverflow(1))
             return 0;
 
@@ -2735,10 +2735,10 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_FORCE_POINTS_SPENT:
     {
-        CExoString sForcePowerName = ReadCExoString(32);
-        int nBaseCost = ReadINT(32);
-        int nCost = ReadINT(32);
-        ReadINT(32);
+        CExoString sForcePowerName = ReadCExoString();
+        int nBaseCost = ReadINT();
+        int nCost = ReadINT();
+        ReadINT();
         int nModifier = nCost - nBaseCost;
         if (nCost)
         {
@@ -2758,15 +2758,15 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         CExoString sAttack;
         OBJECT_ID oidAttacker = ReadOBJECTIDClient();
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
-        int nResult = ReadINT(32);
-        unsigned short nFeat = ReadWORD(16);
-        int nRoll = ReadINT(32);
-        int nModifier = ReadINT(32);
-        int nDamage = ReadINT(32);
-        BOOL bCritical = ReadINT(32);
-        BOOL bSneak = ReadINT(32);
-        BOOL bSpecial = ReadINT(32);
-        int nEffect = ReadINT(32);
+        int nResult = ReadINT();
+        unsigned short nFeat = ReadWORD();
+        int nRoll = ReadINT();
+        int nModifier = ReadINT();
+        int nDamage = ReadINT();
+        BOOL bCritical = ReadINT();
+        BOOL bSneak = ReadINT();
+        BOOL bSpecial = ReadINT();
+        int nEffect = ReadINT();
         BOOL bEffectResult = ReadBOOL();
         BOOL bAutomaticHit = ReadBOOL();
         BOOL bAutomaticMiss = ReadBOOL();
@@ -2857,27 +2857,27 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     case CC_MESSAGE_ATTACK_BREAKDOWN:
     {
         CExoString sHand;
-        int nAttack = ReadINT(32);
-        int nBase = ReadINT(32);
-        ReadINT(32);
-        int nAbility = ReadINT(32);
-        int nAlternateAbility = ReadINT(32);
-        int nFeat = ReadINT(32);
-        int nFeatBonus = ReadINT(32);
-        BOOL bOffHand = ReadINT(32);
-        int nModifier1 = ReadINT(32);
-        int nModifier2 = ReadINT(32);
-        ReadINT(32);
-        int nFeatBonus2 = ReadINT(32);
-        int nFeat2 = ReadINT(32);
-        int nModifier3 = ReadINT(32);
-        int nModifier4 = ReadINT(32);
-        int nModifier5 = ReadINT(32);
-        int nModifier6 = ReadINT(32);
-        int nRoll = ReadINT(32);
-        int nModifier7 = ReadINT(32);
-        BOOL bAutomaticHit = ReadINT(32);
-        BOOL bAutomaticMiss = ReadINT(32);
+        int nAttack = ReadINT();
+        int nBase = ReadINT();
+        ReadINT();
+        int nAbility = ReadINT();
+        int nAlternateAbility = ReadINT();
+        int nFeat = ReadINT();
+        int nFeatBonus = ReadINT();
+        BOOL bOffHand = ReadINT();
+        int nModifier1 = ReadINT();
+        int nModifier2 = ReadINT();
+        ReadINT();
+        int nFeatBonus2 = ReadINT();
+        int nFeat2 = ReadINT();
+        int nModifier3 = ReadINT();
+        int nModifier4 = ReadINT();
+        int nModifier5 = ReadINT();
+        int nModifier6 = ReadINT();
+        int nRoll = ReadINT();
+        int nModifier7 = ReadINT();
+        BOOL bAutomaticHit = ReadINT();
+        BOOL bAutomaticMiss = ReadINT();
         int nHandString = (bOffHand != FALSE) + 42314;
         sHand = g_pSWTlkTable->Fetch(nHandString, NULL, 0, 0);
         g_pTlkTable->SetCustomToken(0, sHand);
@@ -2964,13 +2964,13 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_THREAT_BREAKDOWN:
     {
-        int nRoll = ReadINT(32);
-        int nModifier = ReadINT(32);
-        BOOL bDisplay = ReadINT(32);
-        int nThreat = ReadINT(32);
-        int nCritical = ReadINT(32);
-        ReadINT(32);
-        BOOL bSuccess = ReadINT(32);
+        int nRoll = ReadINT();
+        int nModifier = ReadINT();
+        BOOL bDisplay = ReadINT();
+        int nThreat = ReadINT();
+        int nCritical = ReadINT();
+        ReadINT();
+        BOOL bSuccess = ReadINT();
         if (bDisplay)
         {
             g_pTlkTable->SetCustomToken(0, CExoString(nRoll));
@@ -2987,15 +2987,15 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     }
     case CC_MESSAGE_DEFENSE_BREAKDOWN:
     {
-        int nDefense = ReadINT(32);
-        int nBase = ReadINT(32);
-        int nModifier1 = ReadINT(32);
-        ReadINT(32);
-        int nModifier2 = ReadINT(32);
-        int nModifier3 = ReadINT(32);
-        int nModifier4 = ReadINT(32);
-        int nModifier5 = ReadINT(32);
-        int nModifier6 = ReadINT(32);
+        int nDefense = ReadINT();
+        int nBase = ReadINT();
+        int nModifier1 = ReadINT();
+        ReadINT();
+        int nModifier2 = ReadINT();
+        int nModifier3 = ReadINT();
+        int nModifier4 = ReadINT();
+        int nModifier5 = ReadINT();
+        int nModifier6 = ReadINT();
         if (!nDefense)
             break;
         g_pTlkTable->SetCustomToken(0, nDefense);
@@ -3048,27 +3048,27 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
         {
             if (i == 0 || i == 1 || i == 2)
             {
-                int nPhysical = ReadINT(32);
+                int nPhysical = ReadINT();
                 if (nPhysical > 0)
                     anDamage[2] += nPhysical;
             }
             else
-                anDamage[i] = ReadINT(32);
+                anDamage[i] = ReadINT();
         }
-        int nTotal = ReadINT(32);
-        ReadINT(32);
-        int nModifier1 = ReadINT(32);
-        ReadINT(32);
-        int nModifier2 = ReadINT(32);
-        ReadINT(32);
-        int nModifier3 = ReadINT(32);
-        int nModifier4 = ReadINT(32);
-        int nModifier5 = ReadINT(32);
-        int nReduction1 = ReadINT(32);
-        int nReduction2 = ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
+        int nTotal = ReadINT();
+        ReadINT();
+        int nModifier1 = ReadINT();
+        ReadINT();
+        int nModifier2 = ReadINT();
+        ReadINT();
+        int nModifier3 = ReadINT();
+        int nModifier4 = ReadINT();
+        int nModifier5 = ReadINT();
+        int nReduction1 = ReadINT();
+        int nReduction2 = ReadINT();
+        ReadINT();
+        ReadINT();
+        ReadINT();
         for (i = 0; i < 14; i++)
         {
             unsigned long nString;
@@ -3169,15 +3169,15 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     case CC_MESSAGE_EFFECT_APPLICATION_BREAKDOWN:
     {
         OBJECT_ID oidObject = ReadOBJECTIDClient();
-        ReadINT(32);
-        int nEffect = ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
-        ReadINT(32);
-        int nResult = ReadINT(32);
+        ReadINT();
+        int nEffect = ReadINT();
+        ReadINT();
+        ReadINT();
+        ReadINT();
+        ReadINT();
+        ReadINT();
+        ReadINT();
+        int nResult = ReadINT();
         if (nResult == -1 || nResult == 1)
             break;
         CExoString sPrefix;
@@ -3223,15 +3223,15 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
     case CC_MESSAGE_DEFLECT_BREAKDOWN:
     {
         OBJECT_ID oidObject = ReadOBJECTIDClient();
-        ReadINT(32);
-        int nDifficulty = ReadINT(32);
-        int nRoll = ReadINT(32);
-        int nBase = ReadINT(32);
-        int nFeatBonus = ReadINT(32);
-        int nFeat = ReadINT(32);
-        int nModifier1 = ReadINT(32);
-        int nModifier2 = ReadINT(32);
-        int nModifier3 = ReadINT(32);
+        ReadINT();
+        int nDifficulty = ReadINT();
+        int nRoll = ReadINT();
+        int nBase = ReadINT();
+        int nFeatBonus = ReadINT();
+        int nFeat = ReadINT();
+        int nModifier1 = ReadINT();
+        int nModifier2 = ReadINT();
+        int nModifier3 = ReadINT();
         if (nRoll)
         {
             CExoString sDetails;
@@ -3269,7 +3269,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
             sObjectName = g_pAppManager->GetClientExoApp()->GetGUIString(0);
             g_pTlkTable->SetCustomToken(0, sObjectName);
         }
-        int nPoison = ReadINT(32);
+        int nPoison = ReadINT();
         g_pTlkTable->SetCustomToken(1, g_pTlkTable->GetSimpleString(nPoison));
         sMessage = g_pSWTlkTable->Fetch(47873, NULL, 0, 0);
         g_pAppManager->GetClientExoApp()->GetInGameGui()->AppendToMsgBuffer(sMessage, 0x80, 0);
@@ -3371,21 +3371,21 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddQuest()
     }
     entry.m_lsName.AddString(
         g_pAppManager->GetClientExoApp()->GetClientLanguage(),
-        ReadCExoLocStringClient(CResRef(), NULL), 0);
+        ReadCExoLocStringClient(CResRef(), NULL));
     entry.m_lsText.AddString(
         g_pAppManager->GetClientExoApp()->GetClientLanguage(),
-        ReadCExoLocStringClient(CResRef(), NULL), 0);
-    entry.m_nDate = ReadDWORD(32);
-    entry.m_nTime = ReadDWORD(32);
-    entry.m_sPlotID = ReadCExoString(32);
-    entry.m_nState = ReadINT(32);
-    entry.m_nPriority = ReadDWORD(32);
-    entry.m_nPicture = ReadWORD(16);
+        ReadCExoLocStringClient(CResRef(), NULL));
+    entry.m_nDate = ReadDWORD();
+    entry.m_nTime = ReadDWORD();
+    entry.m_sPlotID = ReadCExoString();
+    entry.m_nState = ReadINT();
+    entry.m_nPriority = ReadDWORD();
+    entry.m_nPicture = ReadWORD();
     entry.m_bCompleted = ReadBOOL();
     entry.m_bNew = 1;
-    entry.m_nPlotIndex = ReadINT(32);
-    entry.m_nPlanetID = ReadINT(32);
-    entry.m_nXP = ReadINT(32);
+    entry.m_nPlotIndex = ReadINT();
+    entry.m_nPlanetID = ReadINT();
+    entry.m_nXP = ReadINT();
     pJournal->Add(entry, CSWSPlayerJournalQuestUpdates::QUEST_NEW);
     if (MessageReadUnderflow(1))
     {
@@ -3409,12 +3409,12 @@ CSWCItem* CSWCMessage::CreateItem(unsigned long nBaseItem,
     }
     CResRef cResRef;
     cResRef = pBaseItem->GetIconResRef(nVariation, cPrefix);
-    if (!g_pExoResMan->Exists(cResRef, RESTYPE_TGA, (unsigned long*)NULL) &&
-        !g_pExoResMan->Exists(cResRef, RESTYPE_TPC, (unsigned long*)NULL))
+    if (!g_pExoResMan->Exists(cResRef, RESTYPE_TGA) &&
+        !g_pExoResMan->Exists(cResRef, RESTYPE_TPC))
     {
         cResRef = CResRef(pBaseItem->m_resDefaultIcon);
-        if (!g_pExoResMan->Exists(cResRef, RESTYPE_TGA, (unsigned long*)NULL) ||
-            !g_pExoResMan->Exists(cResRef, RESTYPE_TPC, (unsigned long*)NULL))
+        if (!g_pExoResMan->Exists(cResRef, RESTYPE_TGA) ||
+            !g_pExoResMan->Exists(cResRef, RESTYPE_TPC))
         {
             CExoString sMessage;
             CExoString sIcon;
@@ -3429,10 +3429,10 @@ CSWCItem* CSWCMessage::CreateItem(unsigned long nBaseItem,
     pItem->m_nModelVariation = nVariation;
     pItem->m_nBodyVariation = cPrefix;
     cResRef = pBaseItem->GetModelResRef(nVariation, cPrefix);
-    if (!g_pExoResMan->Exists(cResRef, RESTYPE_MDL, (unsigned long*)NULL))
+    if (!g_pExoResMan->Exists(cResRef, RESTYPE_MDL))
     {
         cResRef = CResRef(pBaseItem->m_resDefaultModel);
-        if (!g_pExoResMan->Exists(cResRef, RESTYPE_MDL, (unsigned long*)NULL))
+        if (!g_pExoResMan->Exists(cResRef, RESTYPE_MDL))
         {
             CExoString sMessage;
             CExoString sModel;
@@ -3508,15 +3508,15 @@ int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
         nMinor = nFlags & 1;
         if (nMinor != 0)
         {
-            fYaw = ReadFLOAT(1.0f, 32);
+            fYaw = ReadFLOAT();
         }
         if (nFlags & 2)
         {
-            fDist = ReadFLOAT(1.0f, 32);
+            fDist = ReadFLOAT();
         }
         if (nFlags & 4)
         {
-            fPitch = ReadFLOAT(1.0f, 32);
+            fPitch = ReadFLOAT();
         }
         if (nFlags & 8)
         {
@@ -3589,11 +3589,11 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
     }
     case AREA_MESSAGE_VISUAL_EFFECT:
     {
-        unsigned short nEffect = ReadWORD(16);
+        unsigned short nEffect = ReadWORD();
         Vector vPosition;
-        vPosition.m_fX = ReadFLOAT(1.0f, 32);
-        vPosition.m_fY = ReadFLOAT(1.0f, 32);
-        vPosition.m_fZ = ReadFLOAT(1.0f, 32);
+        vPosition.m_fX = ReadFLOAT();
+        vPosition.m_fY = ReadFLOAT();
+        vPosition.m_fZ = ReadFLOAT();
         CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule)
         {
@@ -3623,7 +3623,7 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
         CExoString sCustomImage;
         unsigned char nImage = ReadBYTE(8);
         if (nImage == AREA_LOADSCREEN_CUSTOM)
-            sCustomImage = ReadCExoString(32);
+            sCustomImage = ReadCExoString();
         CGuiAreaLoadscreen* pLoadScreen;
         {
             CExoString sImage;
@@ -3656,10 +3656,10 @@ int CSWCMessage::HandleServerToPlayerArea(unsigned char nMinor)
         g_pAppManager->GetClientExoApp()->EmptyHitcheckIgnoreList();
         UpdateScreen(0.05f, FALSE, FALSE);
         pArea->UnloadArea();
-        float fX = ReadFLOAT(1.0f, 32);
-        float fY = ReadFLOAT(1.0f, 32);
-        float fZ = ReadFLOAT(1.0f, 32);
-        float fYaw = ReadFLOAT(1.0f, 32);
+        float fX = ReadFLOAT();
+        float fY = ReadFLOAT();
+        float fZ = ReadFLOAT();
+        float fYaw = ReadFLOAT();
         ReadBOOL();
         if (MessageReadOverflow(1))
         {
@@ -3705,8 +3705,8 @@ BOOL CSWCMessage::HandleServerToPlayerSetCustomToken(unsigned char nMinor)
     }
     if (nMinor == CSWSMessage::CUSTOM_TOKEN_SINGLE)
     {
-        nToken = ReadINT(32);
-        sToken = ReadCExoString(32);
+        nToken = ReadINT();
+        sToken = ReadCExoString();
         g_pTlkTable->SetCustomToken(nToken, sToken);
     }
     else
@@ -3715,11 +3715,11 @@ BOOL CSWCMessage::HandleServerToPlayerSetCustomToken(unsigned char nMinor)
         {
             return FALSE;
         }
-        nCount = ReadDWORD(32);
+        nCount = ReadDWORD();
         for (i = 0; i < nCount; i++)
         {
-            nToken = ReadINT(32);
-            sToken = ReadCExoString(32);
+            nToken = ReadINT();
+            sToken = ReadCExoString();
             g_pTlkTable->SetCustomToken(nToken, sToken);
         }
     }
@@ -3739,13 +3739,13 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Add()
     BOOL bExisting = FALSE;
     OBJECT_ID oidCreature = ReadOBJECTIDClient();
     unsigned char bInParty = ReadBYTE(8);
-    float fX = ReadFLOAT(1.0f, 32);
-    float fY = ReadFLOAT(1.0f, 32);
-    float fZ = ReadFLOAT(1.0f, 32);
-    vOrientation.m_fX = ReadFLOAT(1.0f, 32);
-    vOrientation.m_fY = ReadFLOAT(1.0f, 32);
-    vOrientation.m_fZ = ReadFLOAT(1.0f, 32);
-    unsigned short nServerUpdateValue = ReadWORD(16);
+    float fX = ReadFLOAT();
+    float fY = ReadFLOAT();
+    float fZ = ReadFLOAT();
+    vOrientation.m_fX = ReadFLOAT();
+    vOrientation.m_fY = ReadFLOAT();
+    vOrientation.m_fZ = ReadFLOAT();
+    unsigned short nServerUpdateValue = ReadWORD();
 
     if (MessageReadOverflow(1))
     {
@@ -3825,24 +3825,24 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
     float fDuration = 0.0f;
     OBJECT_ID oidDummy;
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    unsigned short nEffect = ReadWORD(16);
+    unsigned short nEffect = ReadWORD();
     if (MessageReadOverflow(1))
         return FALSE;
 
-    vPosition.m_fX = ReadFLOAT(1.0f, 32);
-    vPosition.m_fY = ReadFLOAT(1.0f, 32);
-    vPosition.m_fZ = ReadFLOAT(1.0f, 32);
+    vPosition.m_fX = ReadFLOAT();
+    vPosition.m_fY = ReadFLOAT();
+    vPosition.m_fZ = ReadFLOAT();
     if (CLoopingVisualEffect::GetIsBeam(nEffect))
     {
         OBJECT_ID oidSource = ReadOBJECTIDClient();
         OBJECT_ID oidTarget = ReadOBJECTIDClient();
         unsigned char nSourceNode = ReadBYTE(8);
         unsigned char nTargetNode = ReadBYTE(8);
-        vSourcePosition.m_fX = ReadFLOAT(1.0f, 32);
-        vSourcePosition.m_fY = ReadFLOAT(1.0f, 32);
-        vSourcePosition.m_fZ = ReadFLOAT(1.0f, 32);
+        vSourcePosition.m_fX = ReadFLOAT();
+        vSourcePosition.m_fY = ReadFLOAT();
+        vSourcePosition.m_fZ = ReadFLOAT();
         if (oidObject == OBJECT_INVALID)
-            fDuration = ReadFLOAT(1.0f, 32);
+            fDuration = ReadFLOAT();
         if (MessageReadOverflow(1))
             return FALSE;
 
@@ -4057,7 +4057,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Delete()
     OBJECT_ID oidCreature = ReadOBJECTIDClient();
     BOOL bInstant = ReadBOOL();
     BOOL bHidden = ReadBOOL();
-    unsigned long nFadeDuration = ReadDWORD(32);
+    unsigned long nFadeDuration = ReadDWORD();
     BOOL bDead = ReadBOOL();
 
     if (MessageReadOverflow(1))
@@ -4134,7 +4134,7 @@ int CSWCMessage::HandleServerToPlayerExportReply()
 
     sFirstName = ReadCExoLocStringClient(CResRef(), NULL);
     sLastName = ReadCExoLocStringClient(CResRef(), NULL);
-    unsigned long nSize = ReadDWORD(32);
+    unsigned long nSize = ReadDWORD();
     void* pData = ReadVOIDPtr(nSize);
 
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -4213,27 +4213,27 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Creature(OBJECT_ID oidObject)
     CExoString sAreaTag;
     char szBuffer[64];
 
-    sTag = ReadCExoString(32);
-    sFaction = ReadCExoString(32);
-    cConversation = ReadCResRef(16);
-    short nCurrentHP = ReadSHORT(16);
-    short nMaxHP = ReadSHORT(16);
-    short nArmorClass = ReadSHORT(16);
-    int nAILevel = ReadINT(32);
-    float fChallengeRating = ReadFLOAT(1.0f, 32);
-    sAreaTag = ReadCExoString(32);
-    unsigned long nEquipmentMask = ReadDWORD(32);
+    sTag = ReadCExoString();
+    sFaction = ReadCExoString();
+    cConversation = ReadCResRef();
+    short nCurrentHP = ReadSHORT();
+    short nMaxHP = ReadSHORT();
+    short nArmorClass = ReadSHORT();
+    int nAILevel = ReadINT();
+    float fChallengeRating = ReadFLOAT();
+    sAreaTag = ReadCExoString();
+    unsigned long nEquipmentMask = ReadDWORD();
     int nEquippedItems = 0;
     unsigned long i;
     for (i = 0; i < CSWInventory::TOTAL_SLOT_COUNT; i++)
     {
         if (nEquipmentMask & (1 << i))
         {
-            asEquippedItems[i] = ReadCExoString(32);
+            asEquippedItems[i] = ReadCExoString();
             nEquippedItems++;
         }
     }
-    unsigned long nRepositoryItems = ReadDWORD(32);
+    unsigned long nRepositoryItems = ReadDWORD();
     CExoString* psRepositoryItems = NULL;
     if (nRepositoryItems > 0)
     {
@@ -4242,7 +4242,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Creature(OBJECT_ID oidObject)
             return FALSE;
     }
     for (i = 0; i < nRepositoryItems; i++)
-        psRepositoryItems[i] = ReadCExoString(32);
+        psRepositoryItems[i] = ReadCExoString();
     if (MessageReadOverflow(1))
         return FALSE;
 
@@ -4591,9 +4591,9 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     BOOL bPosition = nUpdateMask & CREATURE_UPDATE_POSITION;
     if (bPosition)
     {
-        vPosition.m_fX = ReadFLOAT(1.0f, 32);
-        vPosition.m_fY = ReadFLOAT(1.0f, 32);
-        vPosition.m_fZ = ReadFLOAT(1.0f, 32);
+        vPosition.m_fX = ReadFLOAT();
+        vPosition.m_fY = ReadFLOAT();
+        vPosition.m_fZ = ReadFLOAT();
     }
     else if (pCreature != NULL)
         vPosition = pCreature->m_vPosition;
@@ -4601,9 +4601,9 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     BOOL bOrientation = nUpdateMask & CREATURE_UPDATE_ORIENTATION;
     if (bOrientation)
     {
-        vOrientation.m_fX = ReadFLOAT(1.0f, 32);
-        vOrientation.m_fY = ReadFLOAT(1.0f, 32);
-        vOrientation.m_fZ = ReadFLOAT(1.0f, 32);
+        vOrientation.m_fX = ReadFLOAT();
+        vOrientation.m_fY = ReadFLOAT();
+        vOrientation.m_fZ = ReadFLOAT();
         if (ReadBYTE(8))
             oidLockTarget = ReadOBJECTIDClient();
         else
@@ -4620,14 +4620,14 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     {
         CExoString sPrefix;
         CExoString sPortrait;
-        unsigned short nPortrait = ReadWORD(16);
+        unsigned short nPortrait = ReadWORD();
         if (MessageReadOverflow(1))
             return FALSE;
         if (pCreature != NULL)
             pCreature->SetPortraitId(nPortrait);
         if (nPortrait >= PORTRAIT_ID_FIRST_RESERVED)
         {
-            cPortrait = ReadCResRef(16);
+            cPortrait = ReadCResRef();
             if (MessageReadOverflow(1))
                 return FALSE;
             if (pCreature != NULL)
@@ -4657,7 +4657,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     BOOL bAnimation = nUpdateMask & CREATURE_UPDATE_ANIMATION;
     if (bAnimation)
     {
-        float fAnimationSpeed = ReadFLOAT(1.0f, 32);
+        float fAnimationSpeed = ReadFLOAT();
         if (MessageReadOverflow(1))
             return FALSE;
         if (pCreature != NULL)
@@ -4666,18 +4666,18 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     BOOL bSetAnimation = TRUE;
     if (bAnimation)
     {
-        nAnimation = ReadWORD(16);
+        nAnimation = ReadWORD();
         if (nAnimation == 10009 || nAnimation == CREATURE_ANIMATION_MELEE_SEQUENCE)
         {
             nAttackCount = ReadBYTE(2);
             for (int i = 0; i < nAttackCount; i++)
             {
                 aoidAttackObjects[i] = ReadOBJECTIDClient();
-                anAttackDamageAmount[i] = ReadWORD(16);
-                anAttackCriticalMultiplier[i] = ReadWORD(16);
-                anAttackRoll[i] = ReadWORD(16);
+                anAttackDamageAmount[i] = ReadWORD();
+                anAttackCriticalMultiplier[i] = ReadWORD();
+                anAttackRoll[i] = ReadWORD();
                 anAttackType[i] = ReadBYTE(4);
-                anAttackFlags[i] = ReadWORD(16);
+                anAttackFlags[i] = ReadWORD();
                 anAttackDamage[i] = ReadWORD(9);
                 abAttackVisual[i] = ReadBOOL();
                 abAttackImpact[i] = ReadBOOL();
@@ -4696,7 +4696,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP ||
             nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
         {
-            nSpell = ReadDWORD(32);
+            nSpell = ReadDWORD();
             OBJECT_ID oidConjuringTarget = ReadOBJECTIDClient();
             if (MessageReadOverflow(1))
                 return FALSE;
@@ -4719,12 +4719,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             else if (nSpellTargetType == 2)
             {
                 oidSpellTarget = OBJECT_INVALID;
-                float fX = ReadFLOAT(1.0f, 32);
-                float fY = ReadFLOAT(1.0f, 32);
-                float fZ = ReadFLOAT(1.0f, 32);
+                float fX = ReadFLOAT();
+                float fY = ReadFLOAT();
+                float fZ = ReadFLOAT();
                 vTargetPosition = Vector(fX, fY, fZ);
             }
-            nSpellFlags = ReadDWORD(32);
+            nSpellFlags = ReadDWORD();
             if (MessageReadOverflow(1))
                 return FALSE;
         }
@@ -4882,12 +4882,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         {
             if (bAnimation)
             {
-                nWayPointCount = ReadWORD(16);
+                nWayPointCount = ReadWORD();
                 if (nWayPointCount > 0)
                 {
                     bCustomSpeed = ReadBOOL();
                     if (bCustomSpeed)
-                        fSpeed = ReadFLOAT(1.0f, 32);
+                        fSpeed = ReadFLOAT();
                 }
             }
             else
@@ -4905,12 +4905,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         {
             if (bAnimation)
             {
-                nWayPointCount = ReadWORD(16);
+                nWayPointCount = ReadWORD();
                 if (nWayPointCount > 0)
                 {
                     bCustomSpeed = ReadBOOL();
                     if (bCustomSpeed)
-                        fSpeed = ReadFLOAT(1.0f, 32);
+                        fSpeed = ReadFLOAT();
                 }
             }
             if ((!bCustomSpeed && !pCreature->m_bCustomSpeed) ||
@@ -4936,9 +4936,9 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                     return FALSE;
                 for (int i = 0; i < nReceivedWayPointCount; i++)
                 {
-                    pWayPoints[i].m_fX = ReadFLOAT(1.0f, 32);
-                    pWayPoints[i].m_fY = ReadFLOAT(1.0f, 32);
-                    pWayPoints[i].m_fZ = ReadFLOAT(1.0f, 32);
+                    pWayPoints[i].m_fX = ReadFLOAT();
+                    pWayPoints[i].m_fY = ReadFLOAT();
+                    pWayPoints[i].m_fZ = ReadFLOAT();
                     if (MessageReadOverflow(1))
                         return FALSE;
                 }
@@ -4998,12 +4998,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     {
         if (bAnimation)
         {
-            nWayPointCount = ReadWORD(16);
+            nWayPointCount = ReadWORD();
             if (nWayPointCount > 0)
             {
                 bCustomSpeed = ReadBOOL();
                 if (bCustomSpeed)
-                    fSpeed = ReadFLOAT(1.0f, 32);
+                    fSpeed = ReadFLOAT();
                 if (pCreature != NULL)
                 {
                     pCreature->m_bCustomSpeed = bCustomSpeed || pCreature->m_bCustomSpeed;
@@ -5014,17 +5014,17 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
         if ((nUpdateMask & CREATURE_UPDATE_ANIMATION) && nWayPointCount > 0)
             for (int i = nWayPointCount; i > 0; i--)
             {
-                ReadFLOAT(1.0f, 32);
-                ReadFLOAT(1.0f, 32);
-                ReadFLOAT(1.0f, 32);
+                ReadFLOAT();
+                ReadFLOAT();
+                ReadFLOAT();
             }
     }
 
     if (nUpdateMask & CREATURE_UPDATE_COMBAT_STATE)
     {
-        unsigned short nOverlayState = ReadWORD(16);
+        unsigned short nOverlayState = ReadWORD();
         unsigned char nReadyState = ReadBYTE(8);
-        unsigned short nMovementFlags = ReadWORD(16);
+        unsigned short nMovementFlags = ReadWORD();
         unsigned char nReputationToPlayer = ReadBYTE(8);
         unsigned char nStealth = ReadBYTE(8);
         BOOL bSuppressAnimation = ReadBOOL();
@@ -5115,8 +5115,8 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     }
     if (nUpdateMask & CREATURE_UPDATE_SPEED)
     {
-        float fWalkSpeed = ReadFLOAT(1.0f, 32);
-        float fDriveSpeed = ReadFLOAT(1.0f, 32);
+        float fWalkSpeed = ReadFLOAT();
+        float fDriveSpeed = ReadFLOAT();
         if (MessageReadOverflow(1))
             return FALSE;
         if (pCreature != NULL)
@@ -5145,10 +5145,10 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     }
     if (nUpdateMask & CREATURE_UPDATE_HIT_POINTS)
     {
-        short nCurrent = ReadSHORT(16);
-        short nBase = ReadSHORT(16);
-        short nBonus = ReadSHORT(16);
-        short nMax = ReadSHORT(16);
+        short nCurrent = ReadSHORT();
+        short nBase = ReadSHORT();
+        short nBonus = ReadSHORT();
+        short nMax = ReadSHORT();
         if (MessageReadOverflow(1))
             return FALSE;
         if (pCreature != NULL)
@@ -5161,10 +5161,10 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     }
     if (nUpdateMask & CREATURE_UPDATE_FORCE_POINTS)
     {
-        short nCurrent = ReadSHORT(16);
-        short nBase = ReadSHORT(16);
-        short nBonus = ReadSHORT(16);
-        short nMax = ReadSHORT(16);
+        short nCurrent = ReadSHORT();
+        short nBase = ReadSHORT();
+        short nBonus = ReadSHORT();
+        short nMax = ReadSHORT();
         if (MessageReadOverflow(1))
             return FALSE;
         CSWCCreature* pUpdatedCreature = g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidObject);
@@ -5455,11 +5455,11 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     if (nUpdateMask & CREATURE_UPDATE_CLASSES)
     {
         CExoString sSubRace;
-        unsigned short nRace = ReadWORD(16);
-        sSubRace = ReadCExoString(32);
+        unsigned short nRace = ReadWORD();
+        sSubRace = ReadCExoString();
         unsigned char nSubraceIndex = ReadBYTE(8);
         unsigned char nGender = ReadBYTE(8);
-        short nAlignment = ReadSHORT(16);
+        short nAlignment = ReadSHORT();
         BOOL bDeadSelectable = ReadBOOL();
         unsigned char nClasses = ReadBYTE(8);
         if (MessageReadOverflow(1))
@@ -5526,7 +5526,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
     }
     CSWCCreature* pCreature = pObject->AsSWCCreature();
     CSWCCreatureStats* pStats = pCreature->GetStats();
-    unsigned long nUpdateMask = ReadDWORD(32);
+    unsigned long nUpdateMask = ReadDWORD();
     if (MessageReadOverflow(1))
         return FALSE;
 
@@ -5538,19 +5538,19 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         unsigned char nIntelligence = ReadBYTE(8);
         unsigned char nWisdom = ReadBYTE(8);
         unsigned char nCharisma = ReadBYTE(8);
-        unsigned char nStrengthBase = ReadCHAR(8);
-        unsigned char nDexterityBase = ReadCHAR(8);
-        unsigned char nConstitutionBase = ReadCHAR(8);
-        unsigned char nIntelligenceBase = ReadCHAR(8);
-        unsigned char nWisdomBase = ReadCHAR(8);
-        unsigned char nCharismaBase = ReadCHAR(8);
-        unsigned char nStrengthBonus = ReadCHAR(8);
-        unsigned char nDexterityBonus = ReadCHAR(8);
-        unsigned char nConstitutionBonus = ReadCHAR(8);
-        unsigned char nIntelligenceBonus = ReadCHAR(8);
-        unsigned char nWisdomBonus = ReadCHAR(8);
-        unsigned char nCharismaBonus = ReadCHAR(8);
-        unsigned char nMaxDexterityBonus = ReadCHAR(8);
+        unsigned char nStrengthBase = ReadCHAR();
+        unsigned char nDexterityBase = ReadCHAR();
+        unsigned char nConstitutionBase = ReadCHAR();
+        unsigned char nIntelligenceBase = ReadCHAR();
+        unsigned char nWisdomBase = ReadCHAR();
+        unsigned char nCharismaBase = ReadCHAR();
+        unsigned char nStrengthBonus = ReadCHAR();
+        unsigned char nDexterityBonus = ReadCHAR();
+        unsigned char nConstitutionBonus = ReadCHAR();
+        unsigned char nIntelligenceBonus = ReadCHAR();
+        unsigned char nWisdomBonus = ReadCHAR();
+        unsigned char nCharismaBonus = ReadCHAR();
+        unsigned char nMaxDexterityBonus = ReadCHAR();
         if (MessageReadOverflow(1))
             return FALSE;
         pStats->m_nStrength = nStrength;
@@ -5575,28 +5575,28 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
     }
     if (nUpdateMask & CHARACTER_SHEET_FORTITUDE)
     {
-        char nFortitude = ReadCHAR(8);
+        char nFortitude = ReadCHAR();
         if (MessageReadOverflow(1))
             return FALSE;
         pStats->m_nFortitudeSave = nFortitude;
     }
     if (nUpdateMask & CHARACTER_SHEET_WILL)
     {
-        char nWill = ReadCHAR(8);
+        char nWill = ReadCHAR();
         if (MessageReadOverflow(1))
             return FALSE;
         pStats->m_nWillSave = nWill;
     }
     if (nUpdateMask & CHARACTER_SHEET_REFLEX)
     {
-        char nReflex = ReadCHAR(8);
+        char nReflex = ReadCHAR();
         if (MessageReadOverflow(1))
             return FALSE;
         pStats->m_nReflexSave = nReflex;
     }
     if (nUpdateMask & CHARACTER_SHEET_EXPERIENCE)
     {
-        unsigned long nExperience = ReadDWORD(32);
+        unsigned long nExperience = ReadDWORD();
         if (MessageReadOverflow(1))
             return FALSE;
         pStats->m_nExperience = nExperience;
@@ -5614,9 +5614,9 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
     {
         CCombatInformation* pInfo = new CCombatInformation;
         unsigned char nNumAttacks = ReadBYTE(3);
-        int nOnHandAttackMod = ReadCHAR(8);
-        int nOnHandDamageMod = ReadCHAR(8);
-        unsigned char nForceResistance = ReadCHAR(8);
+        int nOnHandAttackMod = ReadCHAR();
+        int nOnHandDamageMod = ReadCHAR();
+        unsigned char nForceResistance = ReadCHAR();
         ReadBYTE(7);
         unsigned char nArmorCheckPenalty = ReadBYTE(5);
         unsigned char nUnarmedDamageDice = ReadBYTE(5);
@@ -5640,8 +5640,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         pInfo->m_bOffHandWeaponEquipped = bOffHandWeaponEquipped;
         if (bOffHandWeaponEquipped == TRUE)
         {
-            int nOffHandAttackMod = ReadCHAR(8);
-            int nOffHandDamageMod = ReadCHAR(8);
+            int nOffHandAttackMod = ReadCHAR();
+            int nOffHandDamageMod = ReadCHAR();
             nCriticalRange = ReadBYTE(4);
             nCriticalMultiplier = ReadBYTE(3);
             if (MessageReadOverflow(1))
@@ -5658,7 +5658,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         int nNode;
         for (nNode = 0; nNode < nNodes; nNode++)
         {
-            nModifier = ReadCHAR(8);
+            nModifier = ReadCHAR();
             nWeaponWield = ReadBYTE(3);
             nVersusRace = ReadBOOL() == TRUE ? ReadBYTE(8) : g_pRules->m_nNumRaces;
             nVersusGoodEvil = ReadBOOL() == TRUE ? ReadBYTE(3) : 0;
@@ -5674,7 +5674,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         nNodes = ReadBYTE(8);
         for (nNode = 0; nNode < nNodes; nNode++)
         {
-            nModifier = ReadCHAR(8);
+            nModifier = ReadCHAR();
             nModifierType = ReadBYTE(4);
             nWeaponWield = ReadBYTE(3);
             nVersusRace = ReadBOOL() == TRUE ? ReadBYTE(8) : g_pRules->m_nNumRaces;
@@ -5692,7 +5692,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         pStats->SetCombatInformation(pInfo);
     }
     if (nUpdateMask & CHARACTER_SHEET_DEFENSE)
-        pStats->m_nArmorClass = ReadSHORT(16);
+        pStats->m_nArmorClass = ReadSHORT();
     if (nUpdateMask & CHARACTER_SHEET_SKILLS)
     {
         unsigned long nSkillMask = ReadDWORD(g_pRules->m_nNumSkills);
@@ -5702,7 +5702,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         {
             if (nSkillMask & (1 << nSkill))
             {
-                char nRank = ReadCHAR(8);
+                char nRank = ReadCHAR();
                 unsigned short bCanUse = ReadBOOL();
                 if (MessageReadOverflow(1))
                     return FALSE;
@@ -5714,22 +5714,22 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
     if (nUpdateMask & CHARACTER_SHEET_FEATS)
     {
         pStats->ClearFeats();
-        unsigned short nFeats = ReadWORD(16);
+        unsigned short nFeats = ReadWORD();
         if (MessageReadOverflow(1))
             return FALSE;
         for (unsigned short nFeatIndex = 0; nFeatIndex < nFeats; nFeatIndex++)
         {
-            unsigned short nFeat = ReadWORD(16);
+            unsigned short nFeat = ReadWORD();
             if (MessageReadOverflow(1))
                 return FALSE;
             pStats->m_lstFeats.AddUnique(nFeat);
         }
-        unsigned short nBonusFeats = ReadWORD(16);
+        unsigned short nBonusFeats = ReadWORD();
         if (MessageReadOverflow(1))
             return FALSE;
         for (unsigned short nBonusIndex = 0; nBonusIndex < nBonusFeats; nBonusIndex++)
         {
-            unsigned short nFeat = ReadWORD(16);
+            unsigned short nFeat = ReadWORD();
             if (MessageReadOverflow(1))
                 return FALSE;
             pStats->m_lstBonusFeats.AddUnique(nFeat);
@@ -5780,7 +5780,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
     }
     sDescription = ReadCExoLocStringClient(CResRef(), NULL);
     ReadBOOL();
-    unsigned short nAnimation = ReadWORD(16);
+    unsigned short nAnimation = ReadWORD();
     BOOL bLockable = ReadBOOL();
     BOOL bNoVisibleModel = ReadBOOL();
     BOOL bLocked = ReadBOOL();
@@ -5950,7 +5950,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
     CExoString sName = ReadCExoLocStringClient(CResRef(), NULL);
     BOOL bTrapDetected = ReadBOOL();
     unsigned char nAppearance = ReadBYTE(8);
-    unsigned short nAnimation = ReadWORD(16);
+    unsigned short nAnimation = ReadWORD();
     BOOL bPlot = ReadBOOL();
     BOOL bUseable = ReadBOOL();
     BOOL bTrapDisarmable = ReadBOOL();
@@ -6094,7 +6094,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Delete()
     OBJECT_ID oidPlaceable = ReadOBJECTIDClient();
     BOOL bInstant = ReadBOOL();
     BOOL bImmediate = ReadBOOL();
-    unsigned long nFadeTime = ReadDWORD(32);
+    unsigned long nFadeTime = ReadDWORD();
 
     if (MessageReadOverflow(1))
     {
@@ -6167,7 +6167,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Update(
 // PC 0x0064DBC0  Xbox 0x000732B0
 int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
 {
-    unsigned short nCount = ReadWORD(16);
+    unsigned short nCount = ReadWORD();
     OBJECT_ID oidCreator;
     unsigned char nBeamFlag;
     unsigned short nRemaining = nCount;
@@ -6179,7 +6179,7 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
     for (; nRemaining > 0; nRemaining--)
     {
         unsigned char nUpdate = ReadBYTE(8);
-        unsigned short nEffect = ReadWORD(16);
+        unsigned short nEffect = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return 0;
@@ -6337,7 +6337,7 @@ int CSWCMessage::HandleServerToPlayerInventory(unsigned char nMinor)
     case INVENTORY_EQUIP:
     case INVENTORY_EQUIP_CANCEL:
         {
-            unsigned long nSlot = ReadDWORD(32);
+            unsigned long nSlot = ReadDWORD();
             BOOL bInstant;
             if (nMinor == INVENTORY_EQUIP)
             {
@@ -6488,7 +6488,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
         pItem->GetBaseItem()->m_nItemType >= CSWBaseItem::ITEM_TYPE_ARMOR_FIRST &&
         pItem->GetBaseItem()->m_nItemType <= CSWBaseItem::ITEM_TYPE_ARMOR_LAST)
     {
-        short nArmorClass = ReadSHORT(16);
+        short nArmorClass = ReadSHORT();
         if (MessageReadOverflow(1))
         {
             return 0;
@@ -6497,8 +6497,8 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
     }
     sName = ReadCExoLocStringClient(CResRef(), NULL);
     BOOL bIdentified = ReadBOOL();
-    unsigned long nCost = ReadDWORD(32);
-    unsigned long nStackSize = ReadDWORD(32);
+    unsigned long nCost = ReadDWORD();
+    unsigned long nStackSize = ReadDWORD();
     BOOL bCanUse = ReadBOOL();
     BOOL bStolen = ReadBOOL();
     unsigned char nNumProperties = ReadBYTE(8);
@@ -6514,9 +6514,9 @@ int CSWCMessage::HandleServerToPlayerActiveItemProperties(OBJECT_ID oidItem)
         }
         for (int i = 0; i < nNumProperties; i++)
         {
-            unsigned short nPropertyType = ReadWORD(16);
-            unsigned short nSubtype = ReadWORD(16);
-            unsigned short nCostValue = ReadWORD(16);
+            unsigned short nPropertyType = ReadWORD();
+            unsigned short nSubtype = ReadWORD();
+            unsigned short nCostValue = ReadWORD();
             unsigned char nParam1 = ReadBYTE(8);
             if (MessageReadOverflow(1))
             {
@@ -6583,7 +6583,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemAppearance(
     unsigned long* pnBaseItem, unsigned char* pnModelVariation,
     unsigned char* pnBodyVariation, unsigned char* pnTextureVariation)
 {
-    *pnBaseItem = ReadDWORD(32);
+    *pnBaseItem = ReadDWORD();
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -6808,10 +6808,10 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
             unsigned char nPlayers = ReadBYTE(8);
             for (unsigned char i = 0; i < nPlayers; i++)
             {
-                anPlayerIds[i] = ReadINT(32);
+                anPlayerIds[i] = ReadINT();
                 acPlayerTypes[i] = ReadBYTE(8);
             }
-            unsigned long nPlayerId = ReadDWORD(32);
+            unsigned long nPlayerId = ReadDWORD();
             return 1;
         }
     case LOGIN_NEED_CHARACTER:
@@ -6819,7 +6819,7 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
         return 1;
     case LOGIN_CHARACTER_FAIL:
         {
-            unsigned long nCharacterId = ReadDWORD(32);
+            unsigned long nCharacterId = ReadDWORD();
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
                 return 0;
             return 1;
@@ -6838,7 +6838,7 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
     {
     case LOAD_BAR_START_STALL_EVENT:
         {
-            unsigned long nEvent = ReadDWORD(32);
+            unsigned long nEvent = ReadDWORD();
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
                 return 0;
             BOOL bSuppressLoadBar = g_pAppManager->GetClientExoApp()
@@ -6864,8 +6864,8 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
         }
     case LOAD_BAR_UPDATE_STALL_EVENT:
         {
-            unsigned long nProgress = ReadDWORD(32);
-            unsigned long nTotal = ReadDWORD(32);
+            unsigned long nProgress = ReadDWORD();
+            unsigned long nTotal = ReadDWORD();
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
                 return 0;
             if (g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
@@ -6880,7 +6880,7 @@ int CSWCMessage::HandleServerToPlayerLoadBar(unsigned char nMinor)
         }
     case LOAD_BAR_END_STALL_EVENT:
         {
-            unsigned long nEvent = ReadDWORD(32);
+            unsigned long nEvent = ReadDWORD();
             unsigned long bShutDown = ReadDWORD(3);
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
                 return 0;
@@ -6949,9 +6949,9 @@ BOOL CSWCMessage::HandleServerToPlayerSoundObject_ChangePosition()
     Vector vPosition;
     OBJECT_ID oidObject = ReadOBJECTIDClient();
 
-    vPosition.m_fX = ReadFLOAT(1.0f, 32);
-    vPosition.m_fY = ReadFLOAT(1.0f, 32);
-    vPosition.m_fZ = ReadFLOAT(1.0f, 32);
+    vPosition.m_fX = ReadFLOAT();
+    vPosition.m_fY = ReadFLOAT();
+    vPosition.m_fZ = ReadFLOAT();
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
         CSWCSoundObject* pSoundObject =
@@ -6981,7 +6981,7 @@ int CSWCMessage::HandleServerToPlayerParty(unsigned char nMinor)
         {
             CGameObjectArray* pObjectArray = g_pAppManager->GetClientExoApp()
                 ->m_pcExoAppInternal->m_pGameObjectArray;
-            int nCount = ReadINT(32);
+            int nCount = ReadINT();
             for (; nCount > 0; nCount--)
             {
                 OBJECT_ID oidObject = ReadOBJECTIDClient();
@@ -6994,7 +6994,7 @@ int CSWCMessage::HandleServerToPlayerParty(unsigned char nMinor)
         break;
     case MESSAGE_PARTY_LIST_REMOVE:
         {
-            int nCount = ReadINT(32);
+            int nCount = ReadINT();
             for (; nCount > 0; nCount--)
                 ReadOBJECTIDClient();
         }
@@ -7093,7 +7093,7 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
         bHostile = ReadBOOL();
         nTrapType = ReadBYTE(8);
     }
-    float fHighlightFade = ReadFLOAT(1.0f, 32);
+    float fHighlightFade = ReadFLOAT();
     sTag = ReadCExoLocStringClient(CResRef(), NULL);
     unsigned char nVertices = ReadBYTE(8);
     if (MessageReadOverflow(1))
@@ -7156,9 +7156,9 @@ BOOL CSWCMessage::HandleServerToPlayerTriggerUpdate_Add()
     }
     for (int i = 0; i < nVertices; i++)
     {
-        vVertex.m_fX = ReadFLOAT(1.0f, 32);
-        vVertex.m_fY = ReadFLOAT(1.0f, 32);
-        vVertex.m_fZ = ReadFLOAT(1.0f, 32) + 0.05f;
+        vVertex.m_fX = ReadFLOAT();
+        vVertex.m_fY = ReadFLOAT();
+        vVertex.m_fZ = ReadFLOAT() + 0.05f;
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -7260,7 +7260,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiQuickbarItemUseCount()
         ReadBYTE(8);
         OBJECT_ID oidItem = ReadOBJECTIDClient();
         unsigned char nProperty = ReadBYTE(8);
-        unsigned short nUses = ReadWORD(16);
+        unsigned short nUses = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -7285,7 +7285,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiQuickbarItemUseCount()
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  Xbox 0x000753B0
 {
 
-    unsigned char nMode = ReadCHAR(8);
+    unsigned char nMode = ReadCHAR();
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -7308,7 +7308,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  X
 
     if (nMode == GUI_INVENTORY_RECORD_ADD)
     {
-        unsigned long nSlot = ReadDWORD(32);
+        unsigned long nSlot = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             if (bChangedPlayer)
@@ -7337,7 +7337,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  X
     }
     else if (nMode == GUI_INVENTORY_RECORD_DELETE)
     {
-        ReadDWORD(32);
+        ReadDWORD();
         if (MessageReadOverflow(1))
         {
             if (bChangedPlayer)
@@ -7355,7 +7355,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  X
 #endif
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x0064FDF0  Xbox 0x00075480
 {
-    unsigned char nMode = ReadCHAR(8);
+    unsigned char nMode = ReadCHAR();
     OBJECT_ID oidItem;
     int nStackSize;
     int nCost;
@@ -7378,8 +7378,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x
     if (nMode == 85)
     {
         oidItem = ReadOBJECTIDClient();
-        nStackSize = ReadDWORD(32);
-        nCost = ReadDWORD(32);
+        nStackSize = ReadDWORD();
+        nCost = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -7407,7 +7407,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x
 // PC 0x0064FEF0  Xbox 0x00075580
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
 {
-    unsigned char nMode = ReadCHAR(8);
+    unsigned char nMode = ReadCHAR();
     unsigned char nSlot;
     unsigned char nContainerType;
     OBJECT_ID oidItem;
@@ -7440,8 +7440,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
     else if (nMode == 'U')
     {
         oidItem = ReadOBJECTIDClient();
-        int nStackSize = ReadDWORD(32);
-        int nCost = ReadDWORD(32);
+        int nStackSize = ReadDWORD();
+        int nCost = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -7513,12 +7513,12 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
     OBJECT_ID oidTarget = ReadOBJECTIDClient();
     Vector vStart = ReadVector();
     Vector vEnd = ReadVector();
-    unsigned long nTime = ReadINT(32);
+    unsigned long nTime = ReadINT();
     unsigned char nAttackResult = ReadBYTE(8);
-    unsigned long nWeaponHand = ReadINT(32);
+    unsigned long nWeaponHand = ReadINT();
     unsigned char nAmmunitionType = ReadBYTE(8);
     unsigned char nVariation = ReadBYTE(8);
-    unsigned long nSourceDuration = ReadINT(32);
+    unsigned long nSourceDuration = ReadINT();
 
     CSWCCreature* pCreature =
         g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(oidSource);
@@ -7740,16 +7740,16 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
     }
     OBJECT_ID oidSource = ReadOBJECTIDClient();
     OBJECT_ID oidTarget = ReadOBJECTIDClient();
-    vStart.m_fX = ReadFLOAT(1.0f, 32);
-    vStart.m_fY = ReadFLOAT(1.0f, 32);
-    vStart.m_fZ = ReadFLOAT(1.0f, 32);
-    vEnd.m_fX = ReadFLOAT(1.0f, 32);
-    vEnd.m_fY = ReadFLOAT(1.0f, 32);
-    vEnd.m_fZ = ReadFLOAT(1.0f, 32);
-    unsigned long nProjectileTime = ReadDWORD(32);
+    vStart.m_fX = ReadFLOAT();
+    vStart.m_fY = ReadFLOAT();
+    vStart.m_fZ = ReadFLOAT();
+    vEnd.m_fX = ReadFLOAT();
+    vEnd.m_fY = ReadFLOAT();
+    vEnd.m_fZ = ReadFLOAT();
+    unsigned long nProjectileTime = ReadDWORD();
     unsigned char nSpellType = ReadBYTE(8);
-    ReadDWORD(32);
-    ReadINT(32);
+    ReadDWORD();
+    ReadINT();
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -7758,11 +7758,11 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileSpell()
     unsigned long nPathType;
     if (nSpellType == CSWSObject::SPELL_PROJECTILE_TYPE_NORMAL)
     {
-        nSpellId = ReadDWORD(32);
+        nSpellId = ReadDWORD();
     }
     else if (nSpellType == CSWSObject::SPELL_PROJECTILE_TYPE_CUSTOM_PATH)
     {
-        nSpellId = ReadDWORD(32);
+        nSpellId = ReadDWORD();
         nPathType = ReadBYTE(8);
     }
     else
@@ -8022,7 +8022,7 @@ int CSWCMessage::HandleServerToPlayerActiveItemPropertyUpdate(
 BOOL CSWCMessage::HandleServerToPlayerAreaOfEffectUpdate_Add()
 {
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    unsigned long nAreaEffectId = ReadINT(32);
+    unsigned long nAreaEffectId = ReadINT();
     OBJECT_ID oidCreator = ReadOBJECTIDClient();
     CSWCAreaOfEffectObject* pAreaOfEffect;
     CSWCArea* pArea;
@@ -8089,7 +8089,7 @@ int CSWCMessage::HandleServerToPlayerGuiContainerObjectMessage(
     unsigned char nMinor)
 {
     OBJECT_ID oidContainer = ReadOBJECTIDClient();
-    int nGuiType = ReadINT(32);
+    int nGuiType = ReadINT();
 
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
     {
@@ -8120,31 +8120,31 @@ BOOL CSWCMessage::HandleServerToPlayerGenericObjectUpdate_Update(
     pGameObject = pApp->GetGameObject(oidObject);
     if (nUpdateMask & GENERIC_OBJECT_UPDATE_POSITION)
     {
-        vPosition.m_fX = ReadFLOAT(1.0f, 32);
-        vPosition.m_fY = ReadFLOAT(1.0f, 32);
-        vPosition.m_fZ = ReadFLOAT(1.0f, 32);
+        vPosition.m_fX = ReadFLOAT();
+        vPosition.m_fY = ReadFLOAT();
+        vPosition.m_fZ = ReadFLOAT();
     }
     if (nUpdateMask & GENERIC_OBJECT_UPDATE_ORIENTATION)
     {
-        vOrientation.m_fX = ReadFLOAT(1.0f, 32);
-        vOrientation.m_fY = ReadFLOAT(1.0f, 32);
-        vOrientation.m_fZ = ReadFLOAT(1.0f, 32);
+        vOrientation.m_fX = ReadFLOAT();
+        vOrientation.m_fY = ReadFLOAT();
+        vOrientation.m_fZ = ReadFLOAT();
     }
     if (nUpdateMask & GENERIC_OBJECT_UPDATE_PORTRAIT)
     {
-        nPortraitId = ReadWORD(16);
+        nPortraitId = ReadWORD();
         if (nPortraitId >= PORTRAIT_ID_FIRST_RESERVED)
         {
-            cPortrait = ReadCResRef(16);
+            cPortrait = ReadCResRef();
         }
     }
     if (nUpdateMask & GENERIC_OBJECT_UPDATE_ANIMATION)
     {
-        fAnimationSpeed = ReadFLOAT(1.0f, 32);
+        fAnimationSpeed = ReadFLOAT();
     }
     if (nUpdateMask & GENERIC_OBJECT_UPDATE_ANIMATION)
     {
-        nAnimation = ReadWORD(16);
+        nAnimation = ReadWORD();
     }
     if (MessageReadOverflow(1))
     {
@@ -8323,7 +8323,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_RemoveQuest()
     {
         return FALSE;
     }
-    sTag = ReadCExoString(32);
+    sTag = ReadCExoString();
     pJournal->Remove(sTag);
     if (MessageReadUnderflow(1))
     {
@@ -8341,8 +8341,8 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_SetQuestPicture()
     {
         return FALSE;
     }
-    sTag = ReadCExoString(32);
-    int nPicture = ReadINT(32);
+    sTag = ReadCExoString();
+    int nPicture = ReadINT();
     pJournal->SetJournalPicture(sTag, nPicture);
     if (MessageReadUnderflow(1))
     {
@@ -8362,11 +8362,11 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorld()
     {
         return FALSE;
     }
-    unsigned long nId = ReadINT(32);
-    sName = ReadCExoString(32);
-    sText = ReadCExoString(32);
-    unsigned long nTime = ReadDWORD(32);
-    unsigned long nDay = ReadDWORD(32);
+    unsigned long nId = ReadINT();
+    sName = ReadCExoString();
+    sText = ReadCExoString();
+    unsigned long nTime = ReadDWORD();
+    unsigned long nDay = ReadDWORD();
     pJournal->AddEntry(nId, sName, sText, nTime, nDay);
     if (MessageReadUnderflow(1))
     {
@@ -8384,10 +8384,10 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorldStrref()
     {
         return FALSE;
     }
-    unsigned long nStrRef = ReadDWORD(32);
-    unsigned long nTime = ReadDWORD(32);
-    unsigned long nDay = ReadDWORD(32);
-    unsigned long nType = ReadDWORD(32);
+    unsigned long nStrRef = ReadDWORD();
+    unsigned long nTime = ReadDWORD();
+    unsigned long nDay = ReadDWORD();
+    unsigned long nType = ReadDWORD();
     pJournal->AddEntryStrRef(nStrRef, nTime, nDay, nType);
     return MessageReadUnderflow(1) == 0;
 }
@@ -8401,7 +8401,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
     {
         return FALSE;
     }
-    unsigned long nId = ReadINT(32);
+    unsigned long nId = ReadINT();
     pJournal->DeleteEntry(nId);
     return MessageReadUnderflow(1) == 0;
 }
@@ -8415,7 +8415,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
     {
         return FALSE;
     }
-    unsigned long nStrRef = ReadDWORD(32);
+    unsigned long nStrRef = ReadDWORD();
     pJournal->DeleteEntryStrRef(nStrRef);
     return MessageReadUnderflow(1) == 0;
 }
@@ -8492,7 +8492,7 @@ int CSWCMessage::HandleServerToPlayerPlayerList(unsigned char nMinor)
         break;
     case PLAYER_LIST_DELETE:
         {
-            unsigned long nPlayerId = ReadDWORD(32);
+            unsigned long nPlayerId = ReadDWORD();
             if (MessageReadOverflow(1) || MessageReadUnderflow(1))
                 return 0;
 
@@ -8520,9 +8520,9 @@ int CSWCMessage::HandleServerToPlayerPlayerList(unsigned char nMinor)
     unsigned short nIndex = 0;
     for (; nIndex < nPlayers; nIndex++)
     {
-        unsigned long nPlayerId = ReadDWORD(32);
+        unsigned long nPlayerId = ReadDWORD();
         OBJECT_ID oidControlledObject = ReadOBJECTIDClient();
-        sPlayerName = ReadCExoString(32);
+        sPlayerName = ReadCExoString();
         BOOL bPrimaryPC = ReadBOOL();
         OBJECT_ID oidPrimaryPC;
         unsigned short nPortraitId;
@@ -8533,9 +8533,9 @@ int CSWCMessage::HandleServerToPlayerPlayerList(unsigned char nMinor)
             sLastName = ReadCExoLocStringClient(CResRef(), NULL);
             if (!sLastName.IsEmpty())
                 sFirstName = sFirstName + " " + sLastName;
-            nPortraitId = ReadWORD(16);
+            nPortraitId = ReadWORD();
             if (nPortraitId >= PORTRAIT_ID_FIRST_RESERVED)
-                cPortrait = ReadCResRef(16);
+                cPortrait = ReadCResRef();
         }
 
         BOOL bNewPlayer = FALSE;
@@ -8584,7 +8584,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
 {
 
     OBJECT_ID oidCreature = ReadOBJECTIDClient();
-    unsigned long nUpdateMask = ReadDWORD(32);
+    unsigned long nUpdateMask = ReadDWORD();
 
     if (MessageReadOverflow(1))
     {
@@ -8613,11 +8613,11 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
 
     if (nUpdateMask & 0x1)
     {
-        short nDefense = ReadSHORT(16);
-        unsigned long nGold = ReadDWORD(32);
-        int nEncumbranceState = ReadINT(32);
+        short nDefense = ReadSHORT();
+        unsigned long nGold = ReadDWORD();
+        int nEncumbranceState = ReadINT();
         BOOL bLevelUp = ReadBOOL();
-        unsigned long nExperience = ReadDWORD(32);
+        unsigned long nExperience = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -8637,7 +8637,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         }
         if (bLevelUp == TRUE)
         {
-            unsigned short nSkillPoints = ReadWORD(16);
+            unsigned short nSkillPoints = ReadWORD();
             if (MessageReadOverflow(1))
             {
                 return FALSE;
@@ -8649,7 +8649,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             for (unsigned short nSkill = 0; nSkill < g_pRules->m_nNumSkills;
                  nSkill++)
             {
-                char nRank = ReadCHAR(8);
+                char nRank = ReadCHAR();
                 if (MessageReadOverflow(1))
                 {
                     return FALSE;
@@ -8675,7 +8675,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
 
     if (nUpdateMask & 0x2)
     {
-        unsigned short nSkillFlags = ReadWORD(16);
+        unsigned short nSkillFlags = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -8693,7 +8693,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
 
     if (nUpdateMask & 0x8)
     {
-        unsigned short nFlags = ReadWORD(16);
+        unsigned short nFlags = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -8861,7 +8861,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         for (unsigned char i = 0; i < nCount; i++)
         {
             ReadBYTE(8);
-            ReadWORD(16);
+            ReadWORD();
             if (MessageReadOverflow(1))
             {
                 return FALSE;
@@ -8877,19 +8877,19 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
     {
         for (unsigned char nClass = 0; nClass < 2; nClass++)
         {
-            unsigned short nRemoved = ReadWORD(16);
+            unsigned short nRemoved = ReadWORD();
             for (; nRemoved != 0; nRemoved--)
             {
-                unsigned long nSpell = ReadDWORD(32);
+                unsigned long nSpell = ReadDWORD();
                 if (pCreature != NULL)
                 {
                     pStats->RemoveKnownSpell(nClass, nSpell);
                 }
             }
-            unsigned short nAdded = ReadWORD(16);
+            unsigned short nAdded = ReadWORD();
             for (; nAdded != 0; nAdded--)
             {
-                unsigned long nSpell = ReadDWORD(32);
+                unsigned long nSpell = ReadDWORD();
                 if (pCreature != NULL)
                 {
                     pStats->AddKnownSpell(nClass, nSpell);
@@ -8906,7 +8906,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
     {
         for (unsigned char nClass = 0; nClass < 2; nClass++)
         {
-            unsigned short nLevels = ReadWORD(16);
+            unsigned short nLevels = ReadWORD();
             for (; nLevels != 0; nLevels--)
             {
                 ReadBYTE(8);
@@ -8916,10 +8916,10 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                     return FALSE;
                 }
             }
-            unsigned short nMemorized = ReadWORD(16);
+            unsigned short nMemorized = ReadWORD();
             for (; nMemorized != 0; nMemorized--)
             {
-                ReadDWORD(32);
+                ReadDWORD();
                 ReadBYTE(8);
                 ReadBYTE(8);
                 ReadBOOL();
@@ -8943,7 +8943,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         for (unsigned char i = 0; i < nCount; i++)
         {
             ReadBYTE(8);
-            unsigned short nMask = ReadWORD(16);
+            unsigned short nMask = ReadWORD();
             if (MessageReadOverflow(1))
             {
                 return FALSE;
@@ -8964,15 +8964,15 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
 
     if (nUpdateMask & 0x4)
     {
-        unsigned short nFeats = ReadWORD(16);
+        unsigned short nFeats = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
         }
         for (int i = 0; i < nFeats; i++)
         {
-            unsigned char nType = ReadCHAR(8);
-            unsigned short nFeat = ReadWORD(16);
+            unsigned char nType = ReadCHAR();
+            unsigned short nFeat = ReadWORD();
             if (MessageReadOverflow(1))
             {
                 return FALSE;
@@ -9006,14 +9006,14 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                 }
             }
         }
-        nFeats = ReadWORD(16);
+        nFeats = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
         }
         for (int j = 0; j < nFeats; j++)
         {
-            unsigned short nFeat = ReadWORD(16);
+            unsigned short nFeat = ReadWORD();
             unsigned char nUses = ReadBYTE(8);
             if (MessageReadOverflow(1))
             {
@@ -9035,11 +9035,11 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         }
         for (int i = 0; i < nEffects; i++)
         {
-            unsigned char nType = ReadCHAR(8);
+            unsigned char nType = ReadCHAR();
             if (nType == 'D')
             {
-                ReadWORD(16);
-                ReadWORD(16);
+                ReadWORD();
+                ReadWORD();
                 if (MessageReadOverflow(1))
                 {
                     return FALSE;
@@ -9047,8 +9047,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             }
             else if (nType == 'S')
             {
-                ReadWORD(16);
-                ReadWORD(16);
+                ReadWORD();
+                ReadWORD();
                 ReadOBJECTIDClient();
                 if (MessageReadOverflow(1))
                 {
@@ -9058,8 +9058,8 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             else if (nType == 'A')
             {
 
-                unsigned short nAction = ReadWORD(16);
-                ReadWORD(16);
+                unsigned short nAction = ReadWORD();
+                ReadWORD();
                 if (nAction != ACTION_MOVETOPOINT && nAction != ACTION_DROPITEM)
                 {
                     ReadOBJECTIDClient();
@@ -9069,23 +9069,23 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                     nAction == ACTION_ITEMCASTSPELL ||
                     nAction == ACTION_DROPITEM || nAction == ACTION_SETTRAP)
                 {
-                    ReadFLOAT(1.0f, 32);
-                    ReadFLOAT(1.0f, 32);
-                    ReadFLOAT(1.0f, 32);
+                    ReadFLOAT();
+                    ReadFLOAT();
+                    ReadFLOAT();
                 }
                 if (nAction == ACTION_CASTSPELL)
                 {
-                    g_pRules->m_pSpellArray->GetSpell(ReadDWORD(32));
+                    g_pRules->m_pSpellArray->GetSpell(ReadDWORD());
                 }
                 else if (nAction == ACTION_ITEMCASTSPELL)
                 {
-                    g_pRules->m_pSpellArray->GetSpell(ReadDWORD(32));
+                    g_pRules->m_pSpellArray->GetSpell(ReadDWORD());
                 }
             }
             else if (nType == 'U')
             {
-                ReadWORD(16);
-                ReadWORD(16);
+                ReadWORD();
+                ReadWORD();
                 ReadOBJECTIDClient();
             }
         }
@@ -9098,7 +9098,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             return FALSE;
         }
         CExoArrayList<CSWVisibilityNode*>* pVisibility = &pCreature->m_lstVisibilityList;
-        int nCount = ReadDWORD(32);
+        int nCount = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -9126,7 +9126,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             }
         }
 
-        nCount = ReadDWORD(32);
+        nCount = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -9208,9 +9208,9 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             unsigned char nINT = ReadBYTE(8);
             unsigned char nWIS = ReadBYTE(8);
             unsigned char nCHA = ReadBYTE(8);
-            char nWillSave = ReadCHAR(8);
-            char nReflexSave = ReadCHAR(8);
-            char nFortitudeSave = ReadCHAR(8);
+            char nWillSave = ReadCHAR();
+            char nReflexSave = ReadCHAR();
+            char nFortitudeSave = ReadCHAR();
             if (MessageReadOverflow(1))
             {
                 return FALSE;
@@ -9241,38 +9241,38 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         for (int nSkill = 0; nSkill < g_pRules->m_nNumSkills; nSkill++)
         {
             pCreature->GetStats()->CSWCCreatureStats::SetSkillRankBase(
-                nSkill, ReadCHAR(8));
-            pCreature->GetStats()->SetSkillRank(nSkill, ReadCHAR(8));
+                nSkill, ReadCHAR());
+            pCreature->GetStats()->SetSkillRank(nSkill, ReadCHAR());
         }
     }
 
     if (nUpdateMask & 0x10000)
     {
-        if (ReadWORD(16) >= PORTRAIT_ID_FIRST_RESERVED)
+        if (ReadWORD() >= PORTRAIT_ID_FIRST_RESERVED)
         {
-            pCreature->SetPortrait(ReadCResRef(16));
+            pCreature->SetPortrait(ReadCResRef());
         }
     }
 
     if (nUpdateMask & 0x200)
     {
-        pCreature->GetStats()->m_nHitPointsBase = ReadSHORT(16);
-        pCreature->GetStats()->m_nCurrentHitPoints = ReadSHORT(16);
-        pCreature->GetStats()->m_nHitPointBonus = ReadSHORT(16);
-        pCreature->GetStats()->m_nMaxHitPoints = ReadSHORT(16);
+        pCreature->GetStats()->m_nHitPointsBase = ReadSHORT();
+        pCreature->GetStats()->m_nCurrentHitPoints = ReadSHORT();
+        pCreature->GetStats()->m_nHitPointBonus = ReadSHORT();
+        pCreature->GetStats()->m_nMaxHitPoints = ReadSHORT();
     }
 
     if (nUpdateMask & 0x20000)
     {
-        pCreature->GetStats()->m_nForcePointsBase = ReadSHORT(16);
-        pCreature->GetStats()->m_nCurrentForcePoints = ReadSHORT(16);
-        pCreature->GetStats()->m_nForcePointBonus = ReadSHORT(16);
-        pCreature->GetStats()->m_nMaxForcePoints = ReadSHORT(16);
+        pCreature->GetStats()->m_nForcePointsBase = ReadSHORT();
+        pCreature->GetStats()->m_nCurrentForcePoints = ReadSHORT();
+        pCreature->GetStats()->m_nForcePointBonus = ReadSHORT();
+        pCreature->GetStats()->m_nMaxForcePoints = ReadSHORT();
     }
 
     if (nUpdateMask & 0x4000)
     {
-        unsigned short nCount = ReadWORD(16);
+        unsigned short nCount = ReadWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -9290,7 +9290,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
                 {
                     pCreature->CreateNewSpellLikeAbilityList();
                 }
-                unsigned short nSize = ReadWORD(16);
+                unsigned short nSize = ReadWORD();
                 if (MessageReadOverflow(1))
                 {
                     return FALSE;
@@ -9299,10 +9299,10 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             }
             else if (nType == 'U')
             {
-                unsigned short nIndex = ReadWORD(16);
+                unsigned short nIndex = ReadWORD();
                 BOOL bReady = ReadBOOL();
                 unsigned char nCasterLevel = ReadBYTE(8);
-                unsigned short nSpell = ReadWORD(16);
+                unsigned short nSpell = ReadWORD();
                 if (MessageReadOverflow(1))
                 {
                     return FALSE;
@@ -9358,7 +9358,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_Update()
     }
     unsigned char nObjectType = ReadBYTE(8);
     OBJECT_ID oidObject = ReadOBJECTIDClient();
-    unsigned long nUpdateMask = ReadDWORD(32);
+    unsigned long nUpdateMask = ReadDWORD();
 
     if (MessageReadOverflow(1))
     {
@@ -9462,50 +9462,50 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_FullQuestUpdate()
         {
             pJournal->ClearAll();
         }
-        int nEntries = ReadINT(32);
+        int nEntries = ReadINT();
         for (; nEntries > 0; nEntries--)
         {
-            unsigned short nFlags = ReadWORD(16);
-            entry.m_sPlotID = ReadCExoString(32);
+            unsigned short nFlags = ReadWORD();
+            entry.m_sPlotID = ReadCExoString();
             if (!(nFlags & CSWSPlayerJournalQuestUpdates::QUEST_REMOVED))
             {
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NAME))
                     entry.m_lsName.AddString(
                         g_pAppManager->GetClientExoApp()->GetClientLanguage(),
-                        ReadCExoLocStringClient(CResRef(), NULL), 0);
+                        ReadCExoLocStringClient(CResRef(), NULL));
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_TEXT))
                     entry.m_lsText.AddString(
                         g_pAppManager->GetClientExoApp()->GetClientLanguage(),
-                        ReadCExoLocStringClient(CResRef(), NULL), 0);
+                        ReadCExoLocStringClient(CResRef(), NULL));
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_DATE))
-                    entry.m_nDate = ReadDWORD(32);
+                    entry.m_nDate = ReadDWORD();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_TIME))
-                    entry.m_nTime = ReadDWORD(32);
+                    entry.m_nTime = ReadDWORD();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_STATE))
-                    entry.m_nState = ReadINT(32);
+                    entry.m_nState = ReadINT();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_PRIORITY))
-                    entry.m_nPriority = ReadDWORD(32);
+                    entry.m_nPriority = ReadDWORD();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_PICTURE))
-                    entry.m_nPicture = ReadWORD(16);
+                    entry.m_nPicture = ReadWORD();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_COMPLETED))
                     entry.m_bCompleted = ReadBOOL();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_PLOTINDEX))
-                    entry.m_nPlotIndex = ReadINT(32);
+                    entry.m_nPlotIndex = ReadINT();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_PLANETID))
-                    entry.m_nPlanetID = ReadINT(32);
+                    entry.m_nPlanetID = ReadINT();
                 if (bFullUpdate || (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_NEW) ||
                     (nFlags & CSWSPlayerJournalQuestUpdates::QUEST_XP))
-                    entry.m_nXP = ReadINT(32);
+                    entry.m_nXP = ReadINT();
                 if (!(nFlags & CSWSPlayerJournalQuestUpdates::QUEST_QUIET))
                     entry.m_bNew = 1;
                 else
@@ -9617,7 +9617,7 @@ BOOL CSWCMessage::HandleServerToPlayerModuleUpdate_Time()
         nTimeOfDayState = ReadBYTE(8);
         if (nTimeOfDayState == 3 || nTimeOfDayState == 4)
         {
-            nTimeOfDayTime = ReadDWORD(32);
+            nTimeOfDayTime = ReadDWORD();
         }
         else
         {
@@ -9642,7 +9642,7 @@ BOOL CSWCMessage::HandleServerToPlayerModuleUpdate_Time()
     bYear = nFlags & 0x10;
     if (bYear != 0)
     {
-        nYear = ReadDWORD(32);
+        nYear = ReadDWORD();
     }
     if (MessageReadOverflow(1))
     {
@@ -9691,7 +9691,7 @@ BOOL CSWCMessage::HandleServerToPlayerSaveGameStatus()
 // PC 0x00652AD0  Xbox 0x000782F0
 BOOL CSWCMessage::HandleServerToPlayerEndGame()
 {
-    CExoString sMessage = ReadCExoString(32);
+    CExoString sMessage = ReadCExoString();
 
     return TRUE;
 }
@@ -9722,14 +9722,14 @@ BOOL CSWCMessage::HandleServerToPlayerGuiQuickbar_SetButton(unsigned char nButto
         {
         case QUICKBAR_ACTION_COMPOSITE:
             ReadBYTE(8);
-            ReadDWORD(32);
+            ReadDWORD();
             ReadBYTE(8);
             ReadBYTE(8);
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
         case QUICKBAR_ACTION_DWORD_BYTE:
-            ReadDWORD(32);
+            ReadDWORD();
             ReadBYTE(8);
             if (MessageReadOverflow(1))
                 return FALSE;
@@ -9738,39 +9738,39 @@ BOOL CSWCMessage::HandleServerToPlayerGuiQuickbar_SetButton(unsigned char nButto
             {
                 CExoString sCommand;
                 CExoString sLabel;
-                sCommand = ReadCExoString(32);
-                sLabel = ReadCExoString(32);
+                sCommand = ReadCExoString();
+                sLabel = ReadCExoString();
                 if (MessageReadOverflow(1))
                     return FALSE;
             }
             break;
         case QUICKBAR_ACTION_INTEGER_3:
-            ReadINT(32);
+            ReadINT();
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
         case QUICKBAR_ACTION_INTEGER_4:
-            ReadINT(32);
+            ReadINT();
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
         case QUICKBAR_ACTION_INTEGER_8:
-            ReadINT(32);
+            ReadINT();
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
         case QUICKBAR_ACTION_INTEGER_10:
-            ReadINT(32);
+            ReadINT();
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
         case QUICKBAR_ACTION_INTEGER_37:
-            ReadINT(32);
+            ReadINT();
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
         case QUICKBAR_ACTION_INTEGER_42:
-            ReadINT(32);
+            ReadINT();
             if (MessageReadOverflow(1))
                 return FALSE;
             break;
@@ -9807,11 +9807,11 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()
     if (MessageReadOverflow(1))
         return FALSE;
 
-    vPosition.m_fX = ReadFLOAT(1.0f, 32);
-    vPosition.m_fY = ReadFLOAT(1.0f, 32);
-    vPosition.m_fZ = ReadFLOAT(1.0f, 32);
-    sText = ReadCExoString(32);
-    OBJECT_ID nReference = ReadDWORD(32);
+    vPosition.m_fX = ReadFLOAT();
+    vPosition.m_fY = ReadFLOAT();
+    vPosition.m_fZ = ReadFLOAT();
+    sText = ReadCExoString();
+    OBJECT_ID nReference = ReadDWORD();
     if (MessageReadUnderflow(1))
         return FALSE;
 
@@ -9835,8 +9835,8 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(OBJECT_ID oidItem)
     CExoString sMessage;
     CExoString sTag;
 
-    sTag = ReadCExoString(32);
-    int nPassiveProperties = ReadINT(32);
+    sTag = ReadCExoString();
+    int nPassiveProperties = ReadINT();
     unsigned short* pnPassiveProperties = NULL;
     if (nPassiveProperties > 0)
     {
@@ -9845,7 +9845,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(OBJECT_ID oidItem)
             return FALSE;
     }
     for (int i = 0; i < nPassiveProperties; i++)
-        pnPassiveProperties[i] = ReadWORD(16);
+        pnPassiveProperties[i] = ReadWORD();
 
     if (MessageReadOverflow(1))
         return FALSE;
@@ -9901,7 +9901,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(OBJECT_ID oidItem)
                 unsigned short nPropertyType = pProperty->m_nPropertyName;
                 pItemProps->GetINTEntry(nPropertyType, sColumn, &nStringRef);
             }
-            g_pTlkTable->Fetch(nStringRef, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(nStringRef, strRes);
             sMessage = "    ";
             sMessage = sMessage + strRes.m_sString;
             pGui->AppendToMsgBuffer(sMessage, CGuiInGame::MESSAGE_MASK_DEBUG_INFO, 0);
@@ -9916,7 +9916,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Item(OBJECT_ID oidItem)
     for (int nPassive = 0; nPassive < nPassiveProperties; nPassive++)
     {
         pItemProps->GetINTEntry(pnPassiveProperties[nPassive], "STRINGREF", &nStringRef);
-        g_pTlkTable->Fetch(nStringRef, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(nStringRef, strRes);
         sMessage = "    ";
         sMessage = sMessage + strRes.m_sString;
         pGui->AppendToMsgBuffer(sMessage, CGuiInGame::MESSAGE_MASK_DEBUG_INFO, 0);
@@ -9941,14 +9941,14 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Placeable(OBJECT_ID oidObject)
     CExoString sFaction;
 
     sName = ReadCExoLocStringClient(CResRef(), NULL);
-    sTag = ReadCExoString(32);
+    sTag = ReadCExoString();
     unsigned char nHardness = ReadBYTE(8);
-    short nHitPoints = ReadSHORT(16);
+    short nHitPoints = ReadSHORT();
     unsigned char nFortitudeSave = ReadBYTE(8);
     unsigned char nReflexSave = ReadBYTE(8);
     unsigned char nWillSave = ReadBYTE(8);
-    cTemplate = ReadCResRef(16);
-    sFaction = ReadCExoString(32);
+    cTemplate = ReadCResRef();
+    sFaction = ReadCExoString();
 
     if (MessageReadOverflow(1))
     {
@@ -10029,7 +10029,7 @@ int CSWCMessage::HandleServerToPlayerPopUpGUIPanel(unsigned char nMinor)
     switch (nMinor)
     {
     case POP_UP_GUI_CUSTOM:
-        ReadCExoString(32);
+        ReadCExoString();
         return 1;
     case MESSAGE_POP_UP_GUI_DESTROY_DEATH_GUI:
         g_pAppManager->GetClientExoApp()->GetInGameGui()
@@ -10043,8 +10043,8 @@ int CSWCMessage::HandleServerToPlayerPopUpGUIPanel(unsigned char nMinor)
         {
             ReadBOOL();
             ReadBOOL();
-            ReadINT(32);
-            sText = ReadCExoString(32);
+            ReadINT();
+            sText = ReadCExoString();
             if (!MessageReadOverflow(1) && !MessageReadUnderflow(1))
             {
                 return 1;
@@ -10080,7 +10080,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicSetDelay()
     {
         return FALSE;
     }
-    int nDelay = ReadINT(32);
+    int nDelay = ReadINT();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10098,7 +10098,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicChangeTrack()
         return FALSE;
     }
     BOOL bDay = ReadBOOL();
-    int nTrack = ReadINT(32);
+    int nTrack = ReadINT();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10140,7 +10140,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicChange()
     {
         return FALSE;
     }
-    int nTrack = ReadINT(32);
+    int nTrack = ReadINT();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10175,7 +10175,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopChange()
         return FALSE;
     }
     BOOL bDay = ReadBOOL();
-    int nTrack = ReadINT(32);
+    int nTrack = ReadINT();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10202,7 +10202,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundVolume()
         return FALSE;
     }
     BOOL bDay = ReadBOOL();
-    int nVolume = ReadINT(32);
+    int nVolume = ReadINT();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10246,7 +10246,7 @@ BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
     case CHARACTER_DOWNLOAD_REPLY:
         sFirstName = ReadCExoLocStringClient(CResRef(), NULL);
         sLastName = ReadCExoLocStringClient(CResRef(), NULL);
-        nDataSize = ReadDWORD(32);
+        nDataSize = ReadDWORD();
         pCharacterData = (unsigned char*)ReadVOIDPtr(nDataSize);
         g_pAppManager->GetClientExoApp()->SetCharacterFile(
             nDataSize, pCharacterData, FALSE);
@@ -10256,7 +10256,7 @@ BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
         }
         break;
     case CHARACTER_DOWNLOAD_FILE:
-        sCharacterFile = ReadCExoString(32);
+        sCharacterFile = ReadCExoString();
         bSubDir = ReadBOOL();
         pClientExoApp = g_pAppManager->GetClientExoApp();
         pClientExoApp->SetCharacterFile(
@@ -10321,7 +10321,7 @@ BOOL CSWCMessage::HandlePlayerToServerShutDownServer(unsigned char nMinor)
         return FALSE;
     }
 
-    ReadDWORD(32);
+    ReadDWORD();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10333,7 +10333,7 @@ BOOL CSWCMessage::HandleServerToPlayerGuiTimingEvent_Info()
 {
     if (ReadBOOL())
     {
-        ReadDWORD(32);
+        ReadDWORD();
         ReadBYTE(8);
     }
     if (MessageReadOverflow(1))
@@ -10551,7 +10551,7 @@ BOOL CSWCMessage::HandleServerToPlayerMessage(unsigned char* pMessage,
     BOOL bResult = FALSE;
 
     SetReadMessage(pMessage + MESSAGE_HEADER_SIZE, nSize - MESSAGE_HEADER_SIZE,
-                   RECIPIENT_UNSPECIFIED, TRUE);
+                   RECIPIENT_UNSPECIFIED);
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -10775,7 +10775,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()
 
     if (nMode == GUI_INVENTORY_RECORD_ADD)
     {
-        unsigned long nSlot = ReadDWORD(32);
+        unsigned long nSlot = ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;
@@ -10798,7 +10798,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()
     }
     else if (nMode == GUI_INVENTORY_RECORD_DELETE)
     {
-        ReadDWORD(32);
+        ReadDWORD();
         if (MessageReadOverflow(1))
         {
             return FALSE;

@@ -566,11 +566,11 @@ CExoString CSWCCreatureStats::GetAlignmentInfo()
     STR_RES strRes;
 
     if (m_nGoodEvilAlignment <= 40)
-        g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes);
     else if (m_nGoodEvilAlignment < 60)
-        g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes);
     else
-        g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes);
 
     sInfo.Format("%s (%d)", strRes.m_sString.CStr(), m_nGoodEvilAlignment);
     return sInfo;
@@ -632,7 +632,7 @@ BOOL CSWCCreatureStats::CheckCustomPortrait(CResRef* pResRef, BOOL bFemale)
     CSWPortrait cPortrait;
 
     cPortrait.CResRef::operator=(*pResRef);
-    if (g_pExoResMan->Exists(cPortrait.GetPortrait(3), RESTYPE_TGA, (unsigned long*)0))
+    if (g_pExoResMan->Exists(cPortrait.GetPortrait(3), RESTYPE_TGA))
     {
         return TRUE;
     }
@@ -919,19 +919,19 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
     BOOL bVersus = FALSE;
     if (pNode->m_nVersusGoodEvil != 0)
     {
-        g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes);
         sResult = sResult + " " + strRes.m_sString + " ";
         bVersus = TRUE;
         switch (pNode->m_nVersusGoodEvil)
         {
         case 2:
-            g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes);
             break;
         case 3:
-            g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes);
             break;
         case 1:
-            g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes);
             break;
         }
         sResult = sResult + strRes.m_sString;
@@ -944,11 +944,11 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
         }
         else
         {
-            g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes);
             sResult = sResult + " " + strRes.m_sString + " ";
         }
         g_pTlkTable->Fetch(g_pRules->m_lstRaces[pNode->m_nVersusRace].m_nNamePluralStrRef,
-                           strRes, CTlkTable::GENDER_MALE);
+                           strRes);
         sResult = sResult + strRes.m_sString;
     }
     return sResult;
@@ -1060,7 +1060,7 @@ CExoString CSWCCreatureStats::GetDamageBonusString(CSWCCreature* pCreature, int 
     {
         int nStrRef;
         g_pRules->m_p2DArrays->m_pIPRPDamage->GetINTEntry(nModifier, CExoString("GameString"), &nStrRef);
-        g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(nStrRef, strRes);
         sResult = sResult + "    +" + strRes.m_sString;
     }
     else if (nModifier < 0)
@@ -1074,7 +1074,7 @@ CExoString CSWCCreatureStats::GetDamageBonusString(CSWCCreature* pCreature, int 
 
     if (nDamageType <= CCombatInformationNode::DAMAGE_UNKNOWN)
     {
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
     }
     else
     {
@@ -1085,19 +1085,19 @@ CExoString CSWCCreatureStats::GetDamageBonusString(CSWCCreature* pCreature, int 
     BOOL bVersus = FALSE;
     if (pNode->m_nVersusGoodEvil != 0)
     {
-        g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes);
         sResult = sResult + " " + strRes.m_sString + " ";
         bVersus = TRUE;
         switch (pNode->m_nVersusGoodEvil)
         {
         case 2:
-            g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_LIGHT, strRes);
             break;
         case 3:
-            g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_DARK, strRes);
             break;
         case 1:
-            g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, strRes);
             break;
         }
         sResult = sResult + strRes.m_sString;
@@ -1110,11 +1110,11 @@ CExoString CSWCCreatureStats::GetDamageBonusString(CSWCCreature* pCreature, int 
         }
         else
         {
-            g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(STRREF_ATTACK_BONUS_VERSUS, strRes);
             sResult = sResult + " " + strRes.m_sString + " ";
         }
         g_pTlkTable->Fetch(g_pRules->m_lstRaces[pNode->m_nVersusRace].m_nNamePluralStrRef,
-                           strRes, CTlkTable::GENDER_MALE);
+                           strRes);
         sResult = sResult + strRes.m_sString;
     }
     return sResult;
@@ -1140,7 +1140,7 @@ CExoString CSWCCreatureStats::GetCriticalHitInfo(BOOL bOffHand)
             nMultiplier = m_pCombatInformation->GetOffHandCriticalMultiplier();
             nRange = 21 - m_pCombatInformation->GetOffHandCriticalRange();
         }
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
         if (nRange == 20 || nRange == 21)
         {
             sInfo.Format(" (%s 20 / x%d)", strRes.m_sString.CStr(), nMultiplier);
@@ -1294,13 +1294,13 @@ void CSWCCreatureStats::ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct)
     CExoString sName;
     CExoLocString lsName;
 
-    lsName = pGFF->ReadFieldCExoLocString(pStruct, "FirstName", bSuccess, CExoLocString());
+    lsName = pGFF->ReadFieldCExoLocString(pStruct, "FirstName", bSuccess);
     lsName.GetStringLoc(0, &sName, 0);
     m_sFirstName = sName;
-    lsName = pGFF->ReadFieldCExoLocString(pStruct, "LastName", bSuccess, CExoLocString());
+    lsName = pGFF->ReadFieldCExoLocString(pStruct, "LastName", bSuccess);
     lsName.GetStringLoc(0, &sName, 0);
     m_sLastName = sName;
-    lsName = pGFF->ReadFieldCExoLocString(pStruct, "Description", bSuccess, CExoLocString());
+    lsName = pGFF->ReadFieldCExoLocString(pStruct, "Description", bSuccess);
     lsName.GetStringLoc(0, &sName, 0);
     m_sDescription = sName;
     m_nGender = pGFF->ReadFieldBYTE(pStruct, "Gender", bSuccess, m_nGender);
@@ -1368,7 +1368,7 @@ void CSWCCreatureStats::ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct)
 
     m_nHitPointsBase = pGFF->ReadFieldSHORT(pStruct, "HitPoints", bSuccess, m_nHitPointsBase);
     m_nMaxHitPoints = pGFF->ReadFieldSHORT(pStruct, "MaxHitPoints", bSuccess, m_nMaxHitPoints);
-    m_nCurrentHitPoints = pGFF->ReadFieldSHORT(pStruct, "PregameCurrent", bSuccess, 0);
+    m_nCurrentHitPoints = pGFF->ReadFieldSHORT(pStruct, "PregameCurrent", bSuccess);
     m_nExperience = pGFF->ReadFieldDWORD(pStruct, "Experience", bSuccess, m_nExperience);
 
     unsigned short nPortraitId = pGFF->ReadFieldWORD(pStruct, "PortraitId", bSuccess, 0xFFFF);
@@ -1416,7 +1416,7 @@ void CSWCCreatureStats::ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct)
             CResStruct featStruct;
             if (pGFF->GetListElement(&featStruct, &featList, nIndex))
             {
-                unsigned short nFeat = pGFF->ReadFieldWORD(&featStruct, "Feat", bSuccess, 0);
+                unsigned short nFeat = pGFF->ReadFieldWORD(&featStruct, "Feat", bSuccess);
                 if (bSuccess)
                 {
                     m_lstFeats.AddUnique(nFeat);
@@ -1663,7 +1663,7 @@ CExoString CSWCCreatureStats::GetAlignmentString(int nAlignment)
         break;
     }
 
-    g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x006487D0  Xbox 0x000AB250

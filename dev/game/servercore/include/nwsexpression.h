@@ -74,7 +74,7 @@ public:
     void ClearAlternate(CSWSExpressionNode* pNode);
     void ClearGraph();
     int ParseString(CExoString sPattern);
-    BOOL TestString(const CExoString& sString, BOOL bCapture);
+    BOOL TestString(const CExoString& sString, BOOL bCapture = TRUE);
 
     int m_nId;
     CExoArrayList<CExoString*> m_aStored;

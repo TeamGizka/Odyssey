@@ -69,7 +69,6 @@ public:
 
     float GetX() const { return m_fX; }
 
-    float GetZ() const;
     float m_fX;
     float m_fY;
     float m_fZ;

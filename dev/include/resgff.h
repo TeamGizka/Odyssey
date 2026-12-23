@@ -149,9 +149,9 @@ public:
     CResGFFField* AddField(CResStruct* pStructure, char* szLabel,
                            unsigned long nFieldType);
     unsigned long GetFieldType(CResStruct* pStructure, char* szLabel,
-                     unsigned long nIndex);
+                     unsigned long nIndex = 0xFFFFFFFF);
     unsigned long GetFieldSize(CResStruct* pStructure, char* szLabel,
-                               unsigned long nIndex);
+                               unsigned long nIndex = 0xFFFFFFFF);
 
     BOOL GetList(CResList* pList, CResStruct* pStructure, char* szLabel);
     unsigned long GetListCount(CResList* pList);
@@ -166,35 +166,35 @@ public:
                         unsigned long nStructType);
 
     unsigned char ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
-                                BOOL& bSuccess, unsigned char nDefault);
+                                BOOL& bSuccess, unsigned char nDefault = 0);
     char ReadFieldCHAR(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
-                       char nDefault);
+                       char nDefault = 0);
     unsigned short ReadFieldWORD(CResStruct* pStructure, char* szLabel,
-                                 BOOL& bSuccess, unsigned short nDefault);
+                                 BOOL& bSuccess, unsigned short nDefault = 0);
     short ReadFieldSHORT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
-                         short nDefault);
+                         short nDefault = 0);
     unsigned long ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
-                                 BOOL& bSuccess, unsigned long nDefault);
+                                 BOOL& bSuccess, unsigned long nDefault = 0);
     int ReadFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
-                     int nDefault);
+                     int nDefault = 0);
     float ReadFieldFLOAT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
-                         float fDefault);
+                         float fDefault = 0.0f);
     unsigned __int64 ReadFieldDWORD64(CResStruct* pStructure, char* szLabel,
-                                      BOOL& bSuccess, unsigned __int64 nDefault);
+                                      BOOL& bSuccess, unsigned __int64 nDefault = 0);
     CResRef ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
-                             BOOL& bSuccess, const CResRef& cDefault);
+                             BOOL& bSuccess, const CResRef& cDefault = "");
     CExoString ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
-                                   BOOL& bSuccess, const CExoString& sDefault);
+                                   BOOL& bSuccess, const CExoString& sDefault = "");
     CExoLocString ReadFieldCExoLocString(CResStruct* pStructure, char* szLabel,
                                          BOOL& bSuccess,
-                                         const CExoLocString& lsDefault);
+                                         const CExoLocString& lsDefault = CExoLocString());
     Quaternion ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
                                    BOOL& bSuccess, const Quaternion& qDefault);
     Vector ReadFieldVector(CResStruct* pStructure, char* szLabel,
                            BOOL& bSuccess, const Vector& vDefault);
     void* ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
                         unsigned long nSize, char* szLabel, BOOL& bSuccess,
-                        void* pDefault);
+                        void* pDefault = NULL);
 
     BOOL WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue,
                         char* szLabel);
@@ -221,7 +221,7 @@ public:
     BOOL WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
                           char* szLabel);
 
-    void Pack(unsigned char nFlag, unsigned long nSize);
+    void Pack(unsigned char nFlag = 0, unsigned long nSize = 0);
     BOOL WriteGFFFile(const CExoString& sFileName, RESTYPE nResType);
     unsigned long ByteSwap(unsigned long nValue);
     unsigned __int64 ByteSwap64(unsigned __int64 nValue);
@@ -233,9 +233,9 @@ public:
     void SetFileType(char* szFileType);
     char* GetFieldLabel(CResStruct* pStructure, unsigned long nIndex);
     char* GetFieldStringID(CResStruct* pStructure, unsigned long nIndex);
-    __int64 ReadFieldINT64(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, __int64 nDefault);
+    __int64 ReadFieldINT64(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, __int64 nDefault = 0);
     int SetFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, int nValue);
-    double ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, double fDefault);
+    double ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, double fDefault = 0.0);
     BOOL WriteFieldINT64(CResStruct* pStructure, __int64 nValue, char* szLabel);
     BOOL WriteFieldDOUBLE(CResStruct* pStructure, double fValue, char* szLabel);
 

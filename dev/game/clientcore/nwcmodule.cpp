@@ -159,11 +159,11 @@ int CSWCModule::LoadModule()
         g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCameraMode(
             CClientOptions::CAMERA_MODE_ON_A_STICK);
 
-        m_sModuleName = pMessage->ReadCExoString(32);
+        m_sModuleName = pMessage->ReadCExoString();
         m_sModuleTitle = pMessage->ReadCExoLocStringClient(CResRef(), NULL);
         m_nTimeOfDayHour = pMessage->ReadBYTE(8);
-        m_resHak = pMessage->ReadCResRef(16);
-        m_resStartMovie = pMessage->ReadCResRef(16);
+        m_resHak = pMessage->ReadCResRef();
+        m_resStartMovie = pMessage->ReadCResRef();
         g_pAppManager->GetClientExoApp()->GetWorldTimer()->SetMinutesPerHour(
             m_nTimeOfDayHour);
 

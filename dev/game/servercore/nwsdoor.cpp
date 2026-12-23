@@ -108,7 +108,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, m_nWillSave, "Will");
     pRes->WriteFieldBYTE(pStruct, m_nReflexSave, "Ref");
     pRes->WriteFieldSHORT(pStruct, m_nMaxHitPoints, "HP");
-    pRes->WriteFieldSHORT(pStruct, GetCurrentHitPoints(FALSE), "CurrentHP");
+    pRes->WriteFieldSHORT(pStruct, GetCurrentHitPoints(), "CurrentHP");
     pRes->WriteFieldBYTE(pStruct, m_bPlotObject, "Plot");
     pRes->WriteFieldBYTE(pStruct, m_bMin1HP, "Min1HP");
     pRes->WriteFieldCExoString(pStruct, m_sKeyName, "KeyName");
@@ -331,7 +331,7 @@ CSWSObject* CSWSDoor::GetLinkedObject()
         {
             pServerApp = g_pAppManager->GetServerExoApp();
             m_oidLinkedObject = pServerApp->GetModule()
-                ->FindObjectByTagOrdinal(m_sLinkedTo, 0UL);
+                ->FindObjectByTagOrdinal(m_sLinkedTo);
             pServerApp = g_pAppManager->GetServerExoApp();
             CGameObject* pGameObject = pServerApp->GetGameObject(m_oidLinkedObject);
             if (pGameObject != NULL)
@@ -427,7 +427,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         m_nMaxHitPoints = pRes->ReadFieldSHORT(pStruct, "HP", bSuccess, nDefault);
     }
     int nHitPoints = pRes->ReadFieldSHORT(pStruct, "CurrentHP", bSuccess,
-                                          GetCurrentHitPoints(FALSE));
+                                          GetCurrentHitPoints());
     if (bLoadTemplate && nHitPoints > CSWSObject::GetMaxHitPoints(FALSE))
         SetCurrentHitPoints(CSWSObject::GetMaxHitPoints(FALSE));
     else
@@ -440,7 +440,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
             nDefault = m_bPlotObject;
             bPlot = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, nDefault);
         }
-        BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
+        BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess);
         m_bPlotObject = bStatic ? TRUE : bPlot;
         m_bStatic = bStatic;
     }
@@ -466,13 +466,13 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         m_nSecretDoorDC = pRes->ReadFieldBYTE(pStruct, "SecretDoorDC", bSuccess, nDefault);
     }
     SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, m_sTag));
-    SetDialogResref(pRes->ReadFieldCResRef(pStruct, "Conversation", bSuccess, ""));
+    SetDialogResref(pRes->ReadFieldCResRef(pStruct, "Conversation", bSuccess));
     unsigned short nPortraitId = pRes->ReadFieldWORD(pStruct, "PortraitId", bSuccess,
                                                     PORTRAIT_ID_RESERVED_FFFF);
     if (nPortraitId >= PORTRAIT_ID_FIRST_RESERVED)
     {
         CResRef cPortrait;
-        cPortrait = pRes->ReadFieldCResRef(pStruct, "Portrait", bSuccess, "");
+        cPortrait = pRes->ReadFieldCResRef(pStruct, "Portrait", bSuccess);
         if (*cPortrait.GetResRef())
             SetPortrait(cPortrait);
         else
@@ -485,9 +485,9 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         else
             SetPortraitId(PORTRAIT_ID_DEFAULT_DOOR);
     }
-    m_nHardness = pRes->ReadFieldBYTE(pStruct, "Hardness", bSuccess, 0);
-    m_locName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess, CExoLocString());
-    m_locDescription = pRes->ReadFieldCExoLocString(pStruct, "Description", bSuccess, CExoLocString());
+    m_nHardness = pRes->ReadFieldBYTE(pStruct, "Hardness", bSuccess);
+    m_locName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess);
+    m_locDescription = pRes->ReadFieldCExoLocString(pStruct, "Description", bSuccess);
     {
         CResRef cScript(m_asScripts[SCRIPT_ON_CLOSED]);
         CExoString sScript(pRes->ReadFieldCResRef(
@@ -628,14 +628,14 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         int nDefault = m_bLockable;
         m_bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, nDefault);
     }
-    m_nLinkedToFlags = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess, 0);
-    m_sLinkedTo = pRes->ReadFieldCExoString(pStruct, "LinkedTo", bSuccess, "");
+    m_nLinkedToFlags = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess);
+    m_sLinkedTo = pRes->ReadFieldCExoString(pStruct, "LinkedTo", bSuccess);
     m_locTransitionDestination = pRes->ReadFieldCExoLocString(pStruct, "TransitionDestination", bSuccess, m_locTransitionDestination);
     CResRef cModule;
-    cModule = pRes->ReadFieldCResRef(pStruct, "LinkedToModule", bSuccess, "");
+    cModule = pRes->ReadFieldCResRef(pStruct, "LinkedToModule", bSuccess);
     if (bSuccess == TRUE)
         m_sLinkedToModule = cModule.GetResRefStr();
-    m_nLoadScreenId = pRes->ReadFieldWORD(pStruct, "LoadScreenID", bSuccess, 0);
+    m_nLoadScreenId = pRes->ReadFieldWORD(pStruct, "LoadScreenID", bSuccess);
     CExoString sModel;
     if (m_nAppearanceType)
     {
@@ -695,14 +695,14 @@ void CSWSDoor::PostProcess()
     if (m_nHardness > 0)
     {
         m_bApplyingPostProcessEffects = TRUE;
-        CGameEffect* pEffect = new CGameEffect(TRUE);
+        CGameEffect* pEffect = new CGameEffect;
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
         pEffect->m_bExposed = FALSE;
         pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
         pEffect->SetInteger(1, m_nHardness);
-        ApplyEffect(pEffect, FALSE, FALSE);
+        ApplyEffect(pEffect);
         m_bApplyingPostProcessEffects = FALSE;
     }
 
@@ -1210,7 +1210,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
 
             pAttacker = (CSWSCreature*)oidCaller;
         m_oidLastAttacker = oidCaller;
-        SetLastHostileActor(oidCaller, FALSE);
+        SetLastHostileActor(oidCaller);
         if (pAttacker != NULL)
         {
             pAttacker->BroadcastCombatStateToParty(OBJECT_INVALID);
@@ -1275,7 +1275,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             }
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED:
             m_oidLastDamager = oidCaller;
-            SetLastHostileActor(oidCaller, FALSE);
+            SetLastHostileActor(oidCaller);
             g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DAMAGED], m_nId, 1);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
@@ -1363,7 +1363,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 m_bLastSpellCastAtMeHarmful = pEvent->GetInteger(1);
                 if (m_bLastSpellCastAtMeHarmful)
                 {
-                    SetLastHostileActor(m_oidLastSpellCaster, FALSE);
+                    SetLastHostileActor(m_oidLastSpellCaster);
                     OBJECT_ID oidCaster = m_oidLastSpellCaster;
                     CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
                     if (pCreature != NULL)
@@ -1459,7 +1459,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_TIMED_EVENT)
     {
         if (pEventData != NULL)
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId);
     }
     else if (nEventId == CServerAIMaster::EVENT_OPEN_OBJECT)
         OpenDoor(oidCaller);
@@ -1475,7 +1475,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_APPLY_EFFECT)
     {
         if (pEventData != NULL)
-            ApplyEffect((CGameEffect*)pEventData, FALSE, FALSE);
+            ApplyEffect((CGameEffect*)pEventData);
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
@@ -1509,7 +1509,7 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     if (bLoadTemplate)
     {
         CResRef cTemplate = pRes->ReadFieldCResRef(
-            pStruct, "TemplateResRef", bLoadTemplate, "");
+            pStruct, "TemplateResRef", bLoadTemplate);
         if (!bLoadTemplate || LoadFromTemplate(cTemplate) == 0)
         {
             return FALSE;
@@ -1518,12 +1518,12 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
             pStruct, "TransitionDestination", bLoadTemplate,
             m_locTransitionDestination);
         m_sLinkedTo = pRes->ReadFieldCExoString(
-            pStruct, "LinkedTo", bLoadTemplate, "");
+            pStruct, "LinkedTo", bLoadTemplate);
         m_nLinkedToFlags = pRes->ReadFieldBYTE(
-            pStruct, "LinkedToFlags", bLoadTemplate, 0);
+            pStruct, "LinkedToFlags", bLoadTemplate);
         CExoString sModule;
         CResRef cModule = pRes->ReadFieldCResRef(
-            pStruct, "LinkedToModule", bLoadTemplate, "");
+            pStruct, "LinkedToModule", bLoadTemplate);
         cModule.CopyToString(sModule);
         m_sLinkedToModule = sModule;
     }

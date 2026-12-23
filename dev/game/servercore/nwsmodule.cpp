@@ -116,7 +116,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, GetId(), TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, GetId());
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_SIGNAL_EVENT)
@@ -347,12 +347,12 @@ void CSWSModule::PackModuleIntoMessage(unsigned long nPlayerId)
     {
         CExoString sModuleName(strchr(m_sModuleResourceName.CStr(), ':') + 1);
 
-        pMessage->WriteCExoString(sModuleName, 32);
+        pMessage->WriteCExoString(sModuleName);
     }
-    pMessage->WriteCExoLocStringServer(m_lsName, 0);
+    pMessage->WriteCExoLocStringServer(m_lsName);
     pMessage->WriteBYTE(m_nMinutesPerHour, 8);
-    pMessage->WriteCResRef(m_cHak, 16);
-    pMessage->WriteCResRef(m_cStartMovie, 16);
+    pMessage->WriteCResRef(m_cHak);
+    pMessage->WriteCResRef(m_cStartMovie);
 }
 // PC 0x004C3260  Xbox 0x001961C0
 unsigned long CSWSModule::PlotPathInArea(CPathfindInformation* pPathfind,
@@ -865,7 +865,7 @@ unsigned long CSWSModule::LoadModuleInProgress(int nAreasLoaded, int nAreasToLoa
     }
     g_pAppManager->m_pReentrantServerStats->m_nProgress = nAreasLoaded + 1;
     g_pAppManager->GetServerExoApp()->GetSWSMessage()
-        ->SendServerToPlayerLoadBar_UpdateStallEvent(nAreasLoaded + 1, -1);
+        ->SendServerToPlayerLoadBar_UpdateStallEvent(nAreasLoaded + 1);
     return 0;
 }
 // PC 0x004C5880  Xbox 0x00198840
@@ -879,7 +879,7 @@ unsigned long CSWSModule::LoadModuleFinish()
     pStats->m_nProgress = nProgress;
     CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
     pExoApp->GetSWSMessage()->SendServerToPlayerLoadBar_UpdateStallEvent(
-        nProgress, -1);
+        nProgress);
     PostProcess();
 
     CScriptEvent* pEvent = new CScriptEvent;
@@ -1023,8 +1023,7 @@ BOOL CSWSModule::DoUpdate()
 // PC 0x004C6E00  Xbox 0x00199C60
 OBJECT_ID CSWSModule::GetWaypoint(const CExoString& sTag)
 {
-    return FindObjectByTagTypeOrdinal(sTag, CGameObject::OBJECT_TYPE_WAYPOINT,
-                                      0);
+    return FindObjectByTagTypeOrdinal(sTag, CGameObject::OBJECT_TYPE_WAYPOINT);
 }
 // PC 0x004C6E20  Xbox 0x00199C80
 unsigned long CSWSModule::PlotInterAreaPath(CPathfindInformation* pPathfind,
@@ -1518,7 +1517,7 @@ BOOL CSWSModule::SavePlayers(CResGFF* pRes, CResStruct* pStruct,
                     pCreature->GetStats()->m_lsLastName, "Mod_LastName");
                 pRes->WriteFieldDWORD(&cPlayerStruct, pCreature->GetId(), "ObjectId");
                 pCreature->SaveCreature(pRes, &cPlayerStruct);
-                pCreature->RemoveFromArea(FALSE);
+                pCreature->RemoveFromArea();
                 delete pPlayer;
             }
         }
@@ -2088,21 +2087,18 @@ BOOL CSWSModule::LoadLimboCreatures(CResGFF* pRes, CResStruct* pStruct,
                         }
 
                         pRes->ReadFieldFLOAT(&cCreatureStruct, "XPosition",
-                                             bSuccess, 0.0f);
+                                             bSuccess);
                         pRes->ReadFieldFLOAT(&cCreatureStruct, "YPosition",
-                                             bSuccess, 0.0f);
+                                             bSuccess);
                         pRes->ReadFieldFLOAT(&cCreatureStruct, "ZPosition",
-                                             bSuccess, 0.0f);
+                                             bSuccess);
                         Vector vOrientation(
                             pRes->ReadFieldFLOAT(&cCreatureStruct,
-                                                 "XOrientation", bSuccess,
-                                                 0.0f),
+                                                 "XOrientation", bSuccess),
                             pRes->ReadFieldFLOAT(&cCreatureStruct,
-                                                 "YOrientation", bSuccess,
-                                                 0.0f),
+                                                 "YOrientation", bSuccess),
                             pRes->ReadFieldFLOAT(&cCreatureStruct,
-                                                 "ZOrientation", bSuccess,
-                                                 0.0f));
+                                                 "ZOrientation", bSuccess));
                         pCreature->CSWSObject::SetOrientation(vOrientation);
                         AddObjectToLimbo(pCreature->GetId());
                     }
@@ -2201,11 +2197,11 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
             "Mod_NWMResName", bSuccess, m_sNWMResName);
     m_nResourceCount = g_pExoResMan->GetTableCount(m_pRes, m_bIsNWMFile == FALSE);
     m_pRes->ReadFieldVOID(&cModuleStruct, m_pModuleInfo->m_aModuleID,
-        sizeof(m_pModuleInfo->m_aModuleID), "Mod_ID", bSuccess, NULL);
+        sizeof(m_pModuleInfo->m_aModuleID), "Mod_ID", bSuccess);
     m_pModuleInfo->m_nCreatorID = m_pRes->ReadFieldINT(&cModuleStruct,
-        "Mod_Creator_ID", bSuccess, 0);
+        "Mod_Creator_ID", bSuccess);
     m_pModuleInfo->m_nVersion = m_pRes->ReadFieldDWORD(&cModuleStruct,
-        "Mod_Version", bSuccess, 0);
+        "Mod_Version", bSuccess);
 #ifdef _XBOX
 
     g_pAppManager->GetServerExoApp()->GetServerInfo()->m_sModuleList = sModule;
@@ -2213,36 +2209,36 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
     g_pAppManager->GetServerExoApp()->GetServerInfo()->SetModuleName(sModule);
 #endif
     m_lsName = m_pRes->ReadFieldCExoLocString(&cModuleStruct,
-        "Mod_Name", bSuccess, CExoLocString());
+        "Mod_Name", bSuccess);
     m_sDescription = m_pRes->ReadFieldCExoLocString(&cModuleStruct,
-        "Mod_Description", bSuccess, CExoLocString());
+        "Mod_Description", bSuccess);
     m_cStartMovie = m_pRes->ReadFieldCResRef(&cModuleStruct,
-        "Mod_StartMovie", bSuccess, "");
+        "Mod_StartMovie", bSuccess);
     SetTag(m_pRes->ReadFieldCExoString(&cModuleStruct,
-        "Mod_Tag", bSuccess, ""));
+        "Mod_Tag", bSuccess));
     m_pEntryInfo->m_cEntryArea = m_pRes->ReadFieldCResRef(&cModuleStruct,
-        "Mod_Entry_Area", bSuccess, "");
+        "Mod_Entry_Area", bSuccess);
     m_pEntryInfo->m_fEntryX = m_pRes->ReadFieldFLOAT(&cModuleStruct,
-        "Mod_Entry_X", bSuccess, 0.0f);
+        "Mod_Entry_X", bSuccess);
     m_pEntryInfo->m_fEntryY = m_pRes->ReadFieldFLOAT(&cModuleStruct,
-        "Mod_Entry_Y", bSuccess, 0.0f);
+        "Mod_Entry_Y", bSuccess);
     m_pEntryInfo->m_fEntryZ = m_pRes->ReadFieldFLOAT(&cModuleStruct,
-        "Mod_Entry_Z", bSuccess, 0.0f);
+        "Mod_Entry_Z", bSuccess);
     m_pEntryInfo->m_fEntryDirX = m_pRes->ReadFieldFLOAT(&cModuleStruct,
-        "Mod_Entry_Dir_X", bSuccess, 0.0f);
+        "Mod_Entry_Dir_X", bSuccess);
     m_pEntryInfo->m_fEntryDirY = m_pRes->ReadFieldFLOAT(&cModuleStruct,
-        "Mod_Entry_Dir_Y", bSuccess, 0.0f);
+        "Mod_Entry_Dir_Y", bSuccess);
     if (!bSuccess)
     {
         m_pEntryInfo->m_fEntryDirX = 1.0f;
         m_pEntryInfo->m_fEntryDirY = 0.0f;
     }
     m_nMinutesPerHour = m_pRes->ReadFieldBYTE(&cModuleStruct,
-        "Mod_MinPerHour", bSuccess, 0);
+        "Mod_MinPerHour", bSuccess);
     m_nDawnHour = m_pRes->ReadFieldBYTE(&cModuleStruct,
-        "Mod_DawnHour", bSuccess, 0);
+        "Mod_DawnHour", bSuccess);
     m_nDuskHour = m_pRes->ReadFieldBYTE(&cModuleStruct,
-        "Mod_DuskHour", bSuccess, 0);
+        "Mod_DuskHour", bSuccess);
     if (bLoadModuleTime)
     {
         m_nYear = m_pRes->ReadFieldDWORD(&cModuleStruct,
@@ -2254,17 +2250,17 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
         m_nStartHour = m_pRes->ReadFieldBYTE(&cModuleStruct,
             "Mod_StartHour", bSuccess, CWorldTimer::DEFAULT_HOUR);
         m_nTimeIntoTransition = m_pRes->ReadFieldDWORD(&cModuleStruct,
-            "Mod_Transition", bSuccess, 0);
+            "Mod_Transition", bSuccess);
         nMinute = m_pRes->ReadFieldWORD(&cModuleStruct,
-            "Mod_StartMinute", bSuccess, 0);
+            "Mod_StartMinute", bSuccess);
         nSecond = m_pRes->ReadFieldWORD(&cModuleStruct,
-            "Mod_StartSecond", bSuccess, 0);
+            "Mod_StartSecond", bSuccess);
         nMillisecond = m_pRes->ReadFieldWORD(&cModuleStruct,
-            "Mod_StartMiliSec", bSuccess, 0);
+            "Mod_StartMiliSec", bSuccess);
         nPauseTime = m_pRes->ReadFieldDWORD(&cModuleStruct,
-            "Mod_PauseTime", bSuccess, 0);
+            "Mod_PauseTime", bSuccess);
         nPauseDay = m_pRes->ReadFieldDWORD(&cModuleStruct,
-            "Mod_PauseDay", bSuccess, 0);
+            "Mod_PauseDay", bSuccess);
     }
     else
     {
@@ -2324,9 +2320,9 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
             return LOAD_MODULE_OUT_OF_MEMORY;
         }
         pExpansion->m_lsExpansionName = m_pRes->ReadFieldCExoLocString(
-            &cElement, "Expansion_Name", bSuccess, CExoLocString());
+            &cElement, "Expansion_Name", bSuccess);
         pExpansion->m_nExpansionID = m_pRes->ReadFieldINT(
-            &cElement, "Expansion_ID", bSuccess, 0);
+            &cElement, "Expansion_ID", bSuccess);
         m_lstModuleExpansion.AddTail(pExpansion);
     }
     m_pRes->GetList(&cList, &cModuleStruct, "Mod_CutSceneList");
@@ -2341,63 +2337,48 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
             return LOAD_MODULE_OUT_OF_MEMORY;
         }
         pCutScene->m_cCutSceneName = m_pRes->ReadFieldCResRef(
-            &cElement, "CutScene_Name", bSuccess, "");
+            &cElement, "CutScene_Name", bSuccess);
         pCutScene->m_nCutSceneID = m_pRes->ReadFieldDWORD(
-            &cElement, "CutScene_ID", bSuccess, 0);
+            &cElement, "CutScene_ID", bSuccess);
         m_lstModuleCutScene.AddTail(pCutScene);
     }
     CExoString sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnHeartbeat", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnHeartbeat", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_HEARTBEAT] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnUsrDefined", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnUsrDefined", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_USER_DEFINED] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnClientEntr", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnClientEntr", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_CLIENT_ENTER] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnClientLeav", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnClientLeav", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_CLIENT_LEAVE] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnActvtItem", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnActvtItem", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ACTIVATE_ITEM] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnAcquirItem", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnAcquirItem", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ACQUIRE_ITEM] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnUnAqreItem", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnUnAqreItem", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_UNACQUIRE_ITEM] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnModLoad", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnModLoad", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_MODULE_LOAD] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnModStart", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnModStart", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_MODULE_START] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrDeath", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrDeath", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_PLAYER_DEATH] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrDying", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrDying", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_PLAYER_DYING] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnSpawnBtnDn", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnSpawnBtnDn", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_SPAWN_BUTTON_DOWN] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrRest", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrRest", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_PLAYER_REST] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrLvlUp", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnPlrLvlUp", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_PLAYER_LEVEL_UP] = sScript;
-    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnEquipItem", bSuccess,
-        "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(&cModuleStruct, "Mod_OnEquipItem", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_EQUIP_ITEM] = sScript;
     m_pRes->GetList(&cList, &cModuleStruct, "Mod_Area_list");
     nListCount = m_pRes->GetListCount(&cList);
     EXOXBOXASSERT(nListCount == 1);
     m_pRes->GetListElement(&cElement, &cList, 0);
     m_cAreaResRef = m_pRes->ReadFieldCResRef(&cElement, "Area_Name",
-        bSuccess, "");
+        bSuccess);
     if (m_bIsSaveGame)
     {
         m_oidArea = m_pRes->ReadFieldDWORD(&cElement, "ObjectId",
@@ -2405,15 +2386,15 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
         if (m_bIsSaveGame)
         {
             CGameEffect::m_nNextID = m_pRes->ReadFieldDWORD64(&cModuleStruct,
-                "Mod_Effect_NxtId", bSuccess, 0);
+                "Mod_Effect_NxtId", bSuccess);
             pObjectArray->m_nNextCharArrayID[0] = m_pRes->ReadFieldDWORD(
-                &cModuleStruct, "Mod_NextCharId0", bSuccess, 0);
+                &cModuleStruct, "Mod_NextCharId0", bSuccess);
             pObjectArray->m_nNextCharArrayID[1] = m_pRes->ReadFieldDWORD(
-                &cModuleStruct, "Mod_NextCharId1", bSuccess, 0);
+                &cModuleStruct, "Mod_NextCharId1", bSuccess);
             pObjectArray->m_nNextObjectId[0] = m_pRes->ReadFieldDWORD(
-                &cModuleStruct, "Mod_NextObjId0", bSuccess, 0);
+                &cModuleStruct, "Mod_NextObjId0", bSuccess);
             pObjectArray->m_nNextObjectId[1] = m_pRes->ReadFieldDWORD(
-                &cModuleStruct, "Mod_NextObjId1", bSuccess, 0);
+                &cModuleStruct, "Mod_NextObjId1", bSuccess);
             m_pRes->GetList(&cList, &cModuleStruct, "Mod_PlayerList");
             for (unsigned long k = 0; k < m_pRes->GetListCount(&cList); k++)
             {
@@ -2425,13 +2406,13 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
                 }
                 m_pRes->GetListElement(&cElement, &cList, k);
                 pPlayer->m_sPlayerName = m_pRes->ReadFieldCExoString(
-                    &cElement, "Mod_CommntyName", bSuccess, "");
+                    &cElement, "Mod_CommntyName", bSuccess);
                 pPlayer->m_lsFirstName = m_pRes->ReadFieldCExoLocString(
-                    &cElement, "Mod_FirstName", bSuccess, CExoLocString());
+                    &cElement, "Mod_FirstName", bSuccess);
                 pPlayer->m_lsLastName = m_pRes->ReadFieldCExoLocString(
-                    &cElement, "Mod_LastName", bSuccess, CExoLocString());
+                    &cElement, "Mod_LastName", bSuccess);
                 pPlayer->m_bIsPrimaryPlayer = m_pRes->ReadFieldBYTE(
-                    &cElement, "Mod_IsPrimaryPlr", bSuccess, 0);
+                    &cElement, "Mod_IsPrimaryPlr", bSuccess);
                 m_lstPlayers.AddTail(pPlayer);
             }
             m_pRes->GetList(&cList, &cModuleStruct, "Mod_Tokens");
@@ -2439,9 +2420,9 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
             {
                 m_pRes->GetListElement(&cElement, &cList, n);
                 unsigned long nToken = m_pRes->ReadFieldDWORD(
-                    &cElement, "Mod_TokensNumber", bSuccess, 0);
+                    &cElement, "Mod_TokensNumber", bSuccess);
                 sTokenValue = m_pRes->ReadFieldCExoString(
-                    &cElement, "Mod_TokensValue", bSuccess, "");
+                    &cElement, "Mod_TokensValue", bSuccess);
                 g_pTlkTable->SetCustomToken(nToken, sTokenValue);
             }
             m_ScriptVarTable.LoadVarTable(m_pRes, &cModuleStruct);
@@ -2511,7 +2492,7 @@ BOOL CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
     if (!m_bIsNWMFile)
     {
         CExoString sExtension = "ARE ";
-        SaveStatic(m_pOutFile, sExtension, 2012, TRUE);
+        SaveStatic(m_pOutFile, sExtension, 2012);
     }
     SaveModuleIFOFinish(m_pResIFO, m_pERFStruct, m_pOutFile, sPath,
                         *m_apPlayers);
@@ -2595,7 +2576,7 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(nProgress, TRUE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
 
-    int nColon = sModuleName.Find(':', 0);
+    int nColon = sModuleName.Find(':');
     if (nColon == -1)
     {
         sResourceName = sResourceName + sModuleName;
@@ -2610,10 +2591,10 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
     {
         CResRef cModuleResRef(sResourceName);
 #ifdef _XBOX
-        if (g_pExoResMan->Exists(cModuleResRef, RESTYPE_SAV, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists(cModuleResRef, RESTYPE_SAV))
 #else
         CExoResMan* pResMan = g_pExoResMan;
-        if (pResMan->Exists(cModuleResRef, RESTYPE_SAV, (unsigned long*)NULL))
+        if (pResMan->Exists(cModuleResRef, RESTYPE_SAV))
 #endif
         {
             m_bIsSaveGame = TRUE;
@@ -2673,7 +2654,7 @@ void CSWSModule::RemoveModuleResources(const CExoString& sModuleName)
     g_pExoResMan->RemoveEncapsulatedResourceFile(sModuleName);
 
     CExoString sResourceName;
-    int nColon = sModuleName.Find(':', 0);
+    int nColon = sModuleName.Find(':');
     if (nColon == -1)
     {
         sResourceName = sModuleName;
@@ -2694,14 +2675,13 @@ void CSWSModule::RemoveModuleResources(const CExoString& sModuleName)
     g_pExoResMan->RemoveResourceDirectory("CURRENTGAME:");
 
     g_pExoResMan->AddResourceDirectory("MODULES:");
-    if (g_pExoResMan->Exists(sResourceName, RESTYPE_MOD,
-                            (unsigned long*)NULL))
+    if (g_pExoResMan->Exists(sResourceName, RESTYPE_MOD))
     {
         g_pExoResMan->RemoveEncapsulatedResourceFile(
             CExoString("MODULES:") + sResourceName);
     }
     else if (g_pExoResMan->Exists(sResourceName + CExoString("_s"),
-                                 RESTYPE_RIM, (unsigned long*)NULL))
+                                 RESTYPE_RIM))
     {
         if (nDownloadedPackage == 0)
         {
@@ -2720,7 +2700,7 @@ void CSWSModule::RemoveModuleResources(const CExoString& sModuleName)
 #ifdef _XBOX
 
     if (g_pExoResMan->Exists(sResourceName + CExoString("_a"),
-                            RESTYPE_RIM, (unsigned long*)NULL))
+                            RESTYPE_RIM))
     {
         if (nDownloadedPackage == 0)
         {
@@ -2735,7 +2715,7 @@ void CSWSModule::RemoveModuleResources(const CExoString& sModuleName)
         }
     }
     if (g_pExoResMan->Exists(sResourceName + CExoString("_adx"),
-                            RESTYPE_RIM, (unsigned long*)NULL))
+                            RESTYPE_RIM))
     {
         if (nDownloadedPackage == 0)
         {
@@ -2757,13 +2737,13 @@ void CSWSModule::RemoveModuleResources(const CExoString& sModuleName)
     g_pExoResMan->RemoveEncapsulatedResourceFile("LIPS:localization");
 
     if (g_pExoResMan->Exists(sResourceName + CExoString("_a"),
-                            RESTYPE_RIM, (unsigned long*)NULL))
+                            RESTYPE_RIM))
     {
         g_pExoResMan->RemoveResourceImageFile(
             CExoString("RIMS:") + sResourceName + CExoString("_a"));
     }
     if (g_pExoResMan->Exists(sResourceName + CExoString("_adx"),
-                            RESTYPE_RIM, (unsigned long*)NULL))
+                            RESTYPE_RIM))
     {
         g_pExoResMan->RemoveResourceImageFile(
             CExoString("RIMS:") + sResourceName + CExoString("_adx"));
@@ -2781,8 +2761,8 @@ CExoString CSWSModule::GetModuleResourceName()
 
     sResourceName = m_sModuleResourceName;
 
-    for (nColon = sResourceName.Find(':', 0); nColon != -1;
-         nColon = sResourceName.Find(':', 0))
+    for (nColon = sResourceName.Find(':'); nColon != -1;
+         nColon = sResourceName.Find(':'))
     {
         sResourceName =
             sResourceName.Right(sResourceName.GetLength() - nColon - 1);

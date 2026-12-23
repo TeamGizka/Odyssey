@@ -439,13 +439,13 @@ void CSWGuiNavigable::Load(CResGFF* pGFF, CResStruct& cStruct)
     if (pGFF->GetStructFromStruct(&cMoveTo, &cStruct, "MOVETO"))
     {
         m_apMoveToControl[1] =
-            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "LEFT", bSuccess, 0);
+            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "LEFT", bSuccess);
         m_apMoveToControl[3] =
-            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "RIGHT", bSuccess, 0);
+            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "RIGHT", bSuccess);
         m_apMoveToControl[0] =
-            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "UP", bSuccess, 0);
+            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "UP", bSuccess);
         m_apMoveToControl[2] =
-            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "DOWN", bSuccess, 0);
+            (CSWGuiControl*)pGFF->ReadFieldINT(&cMoveTo, "DOWN", bSuccess);
     }
     CSWGuiControl::Load(pGFF, cStruct);
 }
@@ -507,8 +507,8 @@ void CSWGuiProgressBar::Load(CResGFF* pGFF, CResStruct& cStruct)
     BOOL bSuccess;
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cFill.Load(pGFF, cStruct, "PROGRESS");
-    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess, 0));
-    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess, 0));
+    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
+    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
     SetStartFromLeft(pGFF->ReadFieldBYTE(&cStruct, "STARTFROMLEFT", bSuccess, 1));
     CSWGuiControl::Load(pGFF, cStruct);
 }
@@ -520,10 +520,10 @@ void CSWGuiScrollBar::Load(CResGFF* pGFF, CResStruct& cStruct)
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cArrow.Load(pGFF, cStruct, "DIR");
     m_cThumb.Load(pGFF, cStruct, "THUMB");
-    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess, 0), 0);
-    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess, 0));
-    SetVisibleValue(pGFF->ReadFieldINT(&cStruct, "VISIBLEVALUE", bSuccess, 0));
-    m_bDrawMode = pGFF->ReadFieldBYTE(&cStruct, "DRAWMODE", bSuccess, 0);
+    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess), 0);
+    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
+    SetVisibleValue(pGFF->ReadFieldINT(&cStruct, "VISIBLEVALUE", bSuccess));
+    m_bDrawMode = pGFF->ReadFieldBYTE(&cStruct, "DRAWMODE", bSuccess);
     CSWGuiControl::Load(pGFF, cStruct);
 }
 // PC 0x0041C930  Xbox 0x002FDAA0
@@ -548,7 +548,7 @@ void CSWGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 
     m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
     m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
-    m_bIsSelected = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
+    m_bIsSelected = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess);
     CSWGuiButton::Load(pGFF, cStruct);
 }
 // PC 0x0041CC30  Xbox 0x002FDEE0
@@ -559,8 +559,8 @@ void CSWGuiSlider::Load(CResGFF* pGFF, CResStruct& cStruct)
     m_cTrack.Load(pGFF, cStruct, "BORDER");
     m_cThumb.Load(pGFF, cStruct, "HILIGHT");
     m_cImage.Load(pGFF, cStruct, "THUMB");
-    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess, 0));
-    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess, 0));
+    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess));
+    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess));
     CSWGuiNavigable::Load(pGFF, cStruct);
 }
 // PC 0x0041CD60  Xbox 0x00300480
@@ -2112,7 +2112,7 @@ void CSWGuiControl::Load(CSWGuiObject* pParent, CResGFF* pGFF,
     for (int i = 0; i < nCount; i++)
     {
         pGFF->GetListElement(&cStruct, &lControls, i);
-        sTag = pGFF->ReadFieldCExoString(&cStruct, "TAG", bSuccess, "");
+        sTag = pGFF->ReadFieldCExoString(&cStruct, "TAG", bSuccess);
         if (sTag == sName)
         {
             Load(pGFF, cStruct);
@@ -2478,7 +2478,7 @@ void CSWGuiListBox::LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct)  // PC 0x0
 
     if (pGFF->GetStructFromStruct(&cProtoItem, &cStruct, "PROTOITEM"))
     {
-        m_nCONTROLTYPE = pGFF->ReadFieldINT(&cProtoItem, "CONTROLTYPE", bSuccess, 0);
+        m_nCONTROLTYPE = pGFF->ReadFieldINT(&cProtoItem, "CONTROLTYPE", bSuccess);
         switch (m_nCONTROLTYPE)
         {
         case CONTROL_LABEL:
@@ -2510,9 +2510,9 @@ void CSWGuiListBox::Load(CResGFF* pGFF, CResStruct& cStruct)
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cScrollBar.Load(this, pGFF, cStruct, "SCROLLBAR");
     SetScrollBarOnLeft(pGFF->ReadFieldBYTE(&cStruct, "LEFTSCROLLBAR", bSuccess, 1));
-    SetPadding(pGFF->ReadFieldINT(&cStruct, "PADDING", bSuccess, 0));
+    SetPadding(pGFF->ReadFieldINT(&cStruct, "PADDING", bSuccess));
     m_vColor = pGFF->ReadFieldVector(&cStruct, "COLOR", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-    BOOL bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess, 0);
+    BOOL bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess);
     m_bLooping = bLooping;
     CSWGuiNavigable::Load(pGFF, cStruct);
     LoadProtoItem(pGFF, cStruct);

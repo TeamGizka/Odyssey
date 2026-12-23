@@ -45,10 +45,10 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     UpdateScreen(0.033333335f, FALSE, FALSE);
     {
 #ifdef _XBOX
-        if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM))
 #else
         CResRef cCharGen("CHARGEN");
-        if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM))
 #endif
         {
 #ifdef _XBOX
@@ -63,7 +63,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     UpdateScreen(0.033333335f, FALSE, FALSE);
 #ifdef _XBOX
     {
-        if (g_pExoResMan->Exists("CHARGENDX", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("CHARGENDX", RESTYPE_RIM))
         {
             CExoString sImage("RIMSXBOX:CHARGENDX");
             g_pExoResMan->AddResourceImageFile(sImage);
@@ -271,10 +271,10 @@ CSWGuiClassSelection::~CSWGuiClassSelection()
     }
 
 #ifdef _XBOX
-    if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM))
 #else
     CResRef cCharGen("CHARGEN");
-    if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM))
 #endif
     {
         g_pExoResMan->m_bCharGenImageLoaded = 1;

@@ -309,7 +309,7 @@ BOOL CSWCCreatureAppearance::HeadExists(CCAppearanceInfo* pAppearance)
             m_bHeadDirty = TRUE;
         }
         g_pRules->m_p2DArrays->m_pHeads->GetCExoStringEntry(nHead, CExoString("HEAD"), &sModel);
-        return g_pExoResMan->Exists(CResRef(sModel), RESTYPE_MDL, (unsigned long*)0);
+        return g_pExoResMan->Exists(CResRef(sModel), RESTYPE_MDL);
     }
     sModel = "P";
     g_pRules->m_p2DArrays->m_pGender->GetCExoStringEntry(
@@ -321,7 +321,7 @@ BOOL CSWCCreatureAppearance::HeadExists(CCAppearanceInfo* pAppearance)
     char szNumber[6];
     sprintf(szNumber, "%03u", pAppearance->m_nHead);
     sModel = sModel + CExoString(szNumber);
-    return g_pExoResMan->Exists(CResRef(sModel), RESTYPE_MDL, (unsigned long*)0);
+    return g_pExoResMan->Exists(CResRef(sModel), RESTYPE_MDL);
 }
 
 // PC 0x00697A20  Xbox 0x000C3370
@@ -356,7 +356,7 @@ BOOL CSWCCreatureAppearance::CreateTailAppearance(CCAppearanceInfo* pAppearance)
         pAppearance->m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_MODELTYPE,
         &sModelType);
     GetAnimType(sModelType);
-    if (sModelType.Find('T', 0) == -1)
+    if (sModelType.Find('T') == -1)
     {
         m_nTail = pAppearance->m_nTail;
         m_pCreature->UnloadModel(253);
@@ -381,7 +381,7 @@ BOOL CSWCCreatureAppearance::CreateWingAppearance(CCAppearanceInfo* pAppearance)
         pAppearance->m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_MODELTYPE,
         &sModelType);
     GetAnimType(sModelType);
-    if (sModelType.Find('W', 0) == -1)
+    if (sModelType.Find('W') == -1)
     {
         m_nWing = pAppearance->m_nWing;
         m_pCreature->UnloadModel(252);
@@ -606,10 +606,8 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
 
     if (bHeadTexture)
     {
-        if (g_pExoResMan->Exists(sHeadTexture, RESTYPE_TGA,
-                                 (unsigned long*)0) ||
-            g_pExoResMan->Exists(sHeadTexture, RESTYPE_TPC,
-                                 (unsigned long*)0))
+        if (g_pExoResMan->Exists(sHeadTexture, RESTYPE_TGA) ||
+            g_pExoResMan->Exists(sHeadTexture, RESTYPE_TPC))
         {
             m_pCreature->ReplaceTexture(CSWCAnimBase::MODEL_SLOT_HEAD, "",
                                         sHeadTexture, TRUE);
@@ -626,10 +624,8 @@ void CSWCCreatureAppearance::SetAppearanceAlignment(short nAlignment)
 
         sprintf(sBuffer, "%s01", sBodyTexture.CStr());
         sBodyTexture = sBuffer;
-        if (g_pExoResMan->Exists(sBodyTexture, RESTYPE_TGA,
-                                 (unsigned long*)0) ||
-            g_pExoResMan->Exists(sBodyTexture, RESTYPE_TPC,
-                                 (unsigned long*)0))
+        if (g_pExoResMan->Exists(sBodyTexture, RESTYPE_TGA) ||
+            g_pExoResMan->Exists(sBodyTexture, RESTYPE_TPC))
         {
             m_pCreature->ReplaceTexture(CSWCAnimBase::MODEL_SLOT_MAIN, "",
                                         sBodyTexture, TRUE);
@@ -746,7 +742,7 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
     nType = GetAnimType(sModelType);
     if ((nType == CSWCAnimBase::ANIMATION_TYPE_WIELD ||
          nType == CSWCAnimBase::ANIMATION_TYPE_BTYPE) &&
-        sModelType.Find('L', 0) == -1)
+        sModelType.Find('L') == -1)
     {
         if (m_pCreature->GetAnimationBase() != NULL)
         {
@@ -773,8 +769,8 @@ BOOL CSWCCreatureAppearance::CreateSimple(unsigned char nType,
                 pAppearance->m_nAppearance, sColumn, &sEntry);
         }
         if (bRaceTex &&
-            (g_pExoResMan->Exists(sEntry, RESTYPE_TGA, (unsigned long*)0) ||
-             g_pExoResMan->Exists(sEntry, RESTYPE_TPC, (unsigned long*)0)))
+            (g_pExoResMan->Exists(sEntry, RESTYPE_TGA) ||
+             g_pExoResMan->Exists(sEntry, RESTYPE_TPC)))
         {
             m_pCreature->ReplaceTexture("", sEntry, TRUE);
         }
@@ -791,22 +787,22 @@ unsigned char CSWCCreatureAppearance::GetAnimType(const CExoString& sModelType)
     bool bBType;
     bool bSimple;
 
-    nResult = sModelType.Find('S', 0);
+    nResult = sModelType.Find('S');
     if (nResult != -1)
     {
         return 11;
     }
 
     {
-        bBType = sModelType.Find("B", 0) != -1;
+        bBType = sModelType.Find("B") != -1;
 
         if (bBType)
         {
             return 3;
         }
 
-        nResult = sModelType.Find('F', 0);
-        if (nResult != -1 || (nResult = sModelType.Find('L', 0),
+        nResult = sModelType.Find('F');
+        if (nResult != -1 || (nResult = sModelType.Find('L'),
                               bSimple = nResult == -1, nResult = 11, !bSimple))
         {
             return 2;
@@ -1060,8 +1056,8 @@ void CSWCCreatureAppearance::GetBTypeModelAndTextureResRef(
 
             sTexture.Format("%s%02d", sEntry.CStr(), nTextureVar);
             cTexture = sTexture;
-            if (!g_pExoResMan->Exists(cTexture, RESTYPE_TGA, (unsigned long*)0) &&
-                !g_pExoResMan->Exists(cTexture, RESTYPE_TPC, (unsigned long*)0))
+            if (!g_pExoResMan->Exists(cTexture, RESTYPE_TGA) &&
+                !g_pExoResMan->Exists(cTexture, RESTYPE_TPC))
             {
                 sTexture.Format("%s%02d", sEntry.CStr(), 1);
                 cTexture = sTexture;
@@ -1269,7 +1265,7 @@ BOOL CSWCCreatureAppearance::CreateBodyAppearance(CCAppearanceInfo* pAppearance)
     {
         if ((nAnimType == CSWCAnimBase::ANIMATION_TYPE_WIELD ||
              nAnimType == CSWCAnimBase::ANIMATION_TYPE_BTYPE) &&
-            sModelType.Find("L", 0) == -1)
+            sModelType.Find("L") == -1)
         {
             if (m_pCreature->GetAnimationBase() != NULL)
             {

@@ -65,7 +65,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
         WriteBOOL(FALSE);
-        WriteCExoString(sString, 32);
+        WriteCExoString(sString);
         return;
     }
     if (nPlayerLanguage != 0 && lsString.GetStringLoc(0, &sString, nGender))
@@ -75,7 +75,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
         WriteBOOL(FALSE);
-        WriteCExoString(sString, 32);
+        WriteCExoString(sString);
         return;
     }
     if (nModuleLanguage != nPlayerLanguage && nModuleLanguage != 0 &&
@@ -86,7 +86,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
         WriteBOOL(FALSE);
-        WriteCExoString(sString, 32);
+        WriteCExoString(sString);
         return;
     }
     if (lsString.GetString(0, &nPlayerLanguage, &sString, &nStringGender))
@@ -96,7 +96,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
         WriteBOOL(FALSE);
-        WriteCExoString(sString, 32);
+        WriteCExoString(sString);
         return;
     }
     if ((int)lsString.m_dwStringRef != -1)
@@ -108,7 +108,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
         WriteBOOL(TRUE);
         WriteBYTE(nGender, 8);
         unsigned long nStrRef = lsString.m_dwStringRef;
-        WriteDWORD(nStrRef, 32);
+        WriteDWORD(nStrRef);
     }
     else
     {
@@ -117,7 +117,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
             ExtendWriteBuffer(sString.GetLength());
         }
         WriteBOOL(FALSE);
-        WriteCExoString(sString, 32);
+        WriteCExoString(sString);
     }
 }
 // PC 0x00578870  Xbox 0x00243100

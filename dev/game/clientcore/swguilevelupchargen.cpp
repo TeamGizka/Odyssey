@@ -121,8 +121,8 @@ void CSWGuiLevelUpCharGen::DetermineClass()
 {
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
     m_sClass = pStats->GetClassesString(10);
-    m_sClass = m_sClass.Right(m_sClass.GetLength() - 1 - m_sClass.Find(10, 0));
-    m_sClass = m_sClass.Left(m_sClass.Find(40, 0));
+    m_sClass = m_sClass.Right(m_sClass.GetLength() - 1 - m_sClass.Find(10));
+    m_sClass = m_sClass.Left(m_sClass.Find(40));
 }
 // PC 0x006E7EC0  Xbox 0x00121840
 void CSWGuiLevelUpCharGen::SetNameString(const CExoString& sName)

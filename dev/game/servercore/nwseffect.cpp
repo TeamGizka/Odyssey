@@ -577,13 +577,13 @@ void CGameEffect::CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers)
         if (pEffect->m_pLinkLeft != NULL)
         {
             m_pLinkLeft = new CGameEffect(FALSE);
-            m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft, FALSE);
+            m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft);
         }
 
         if (pEffect->m_pLinkRight != NULL)
         {
             m_pLinkRight = new CGameEffect(FALSE);
-            m_pLinkRight->CopyEffect(pEffect->m_pLinkRight, FALSE);
+            m_pLinkRight->CopyEffect(pEffect->m_pLinkRight);
         }
 
         SetNumIntegers(pEffect->m_nNumIntegers);
@@ -631,13 +631,13 @@ CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
     if (cEffect.m_pLinkLeft != NULL)
     {
         m_pLinkLeft = new CGameEffect(FALSE);
-        m_pLinkLeft->CopyEffect(cEffect.m_pLinkLeft, FALSE);
+        m_pLinkLeft->CopyEffect(cEffect.m_pLinkLeft);
     }
 
     if (cEffect.m_pLinkRight != NULL)
     {
         m_pLinkRight = new CGameEffect(FALSE);
-        m_pLinkRight->CopyEffect(cEffect.m_pLinkRight, FALSE);
+        m_pLinkRight->CopyEffect(cEffect.m_pLinkRight);
     }
 
     SetNumIntegers(cEffect.m_nNumIntegers);
@@ -789,23 +789,23 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     CExoString sValue;
     BOOL bSuccess;
 
-    m_nID = pRes->ReadFieldDWORD64(pStruct, "Id", bSuccess, 0);
-    int nType = pRes->ReadFieldWORD(pStruct, "Type", bSuccess, 0);
+    m_nID = pRes->ReadFieldDWORD64(pStruct, "Id", bSuccess);
+    int nType = pRes->ReadFieldWORD(pStruct, "Type", bSuccess);
     m_nType = nType;
-    m_nSubType = pRes->ReadFieldWORD(pStruct, "SubType", bSuccess, 0);
-    m_fDuration = pRes->ReadFieldFLOAT(pStruct, "Duration", bSuccess, 0.0f);
-    int nSkip = pRes->ReadFieldBYTE(pStruct, "SkipOnLoad", bSuccess, 0);
+    m_nSubType = pRes->ReadFieldWORD(pStruct, "SubType", bSuccess);
+    m_fDuration = pRes->ReadFieldFLOAT(pStruct, "Duration", bSuccess);
+    int nSkip = pRes->ReadFieldBYTE(pStruct, "SkipOnLoad", bSuccess);
     m_bSkipOnLoad = nSkip;
     unsigned long nExpireDay =
-        pRes->ReadFieldDWORD(pStruct, "ExpireDay", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "ExpireDay", bSuccess);
     unsigned long nExpireTime =
-        pRes->ReadFieldDWORD(pStruct, "ExpireTime", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "ExpireTime", bSuccess);
     m_nExpireDay = nExpireDay;
     m_nExpireTime = nExpireTime;
-    SetCreator(pRes->ReadFieldDWORD(pStruct, "CreatorId", bSuccess, 0));
-    m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess, 0);
-    m_bExposed = pRes->ReadFieldINT(pStruct, "IsExposed", bSuccess, 0);
-    SetNumIntegers(pRes->ReadFieldINT(pStruct, "NumIntegers", bSuccess, 0));
+    SetCreator(pRes->ReadFieldDWORD(pStruct, "CreatorId", bSuccess));
+    m_nSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess);
+    m_bExposed = pRes->ReadFieldINT(pStruct, "IsExposed", bSuccess);
+    SetNumIntegers(pRes->ReadFieldINT(pStruct, "NumIntegers", bSuccess));
 
     if ((GetEffectType() == CSWSEffectListHandler::EFFECT_DAMAGE ||
          GetEffectType() == CSWSEffectListHandler::EFFECT_POISON) &&
@@ -827,10 +827,10 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                         pRes->GetListElement(&element, &list, nElement);
 #ifdef _XBOX
                         SetInteger(nElement,
-                            pRes->ReadFieldINT(&element, "Value", bSuccess, 0));
+                            pRes->ReadFieldINT(&element, "Value", bSuccess));
 #else
                         m_nParamInteger[nElement] =
-                            pRes->ReadFieldINT(&element, "Value", bSuccess, 0);
+                            pRes->ReadFieldINT(&element, "Value", bSuccess);
 #endif
                         nElement++;
                         nIndex++;
@@ -852,10 +852,10 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                         pRes->GetListElement(&element, &list, nElement);
 #ifdef _XBOX
                         SetInteger(nElement,
-                            pRes->ReadFieldINT(&element, "Value", bSuccess, 0));
+                            pRes->ReadFieldINT(&element, "Value", bSuccess));
 #else
                         m_nParamInteger[nElement] =
-                            pRes->ReadFieldINT(&element, "Value", bSuccess, 0);
+                            pRes->ReadFieldINT(&element, "Value", bSuccess);
 #endif
                         nElement++;
                         nIndex++;
@@ -875,10 +875,10 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                 pRes->GetListElement(&element, &list, i);
 #ifdef _XBOX
                 SetInteger(i,
-                    pRes->ReadFieldINT(&element, "Value", bSuccess, 0));
+                    pRes->ReadFieldINT(&element, "Value", bSuccess));
 #else
                 m_nParamInteger[i] =
-                    pRes->ReadFieldINT(&element, "Value", bSuccess, 0);
+                    pRes->ReadFieldINT(&element, "Value", bSuccess);
 #endif
             }
         }
@@ -892,9 +892,9 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&element, &list, j);
 #ifdef _XBOX
-            SetFloat(j, pRes->ReadFieldFLOAT(&element, "Value", bSuccess, 0.0f));
+            SetFloat(j, pRes->ReadFieldFLOAT(&element, "Value", bSuccess));
 #else
-            *pFloat = pRes->ReadFieldFLOAT(&element, "Value", bSuccess, 0.0f);
+            *pFloat = pRes->ReadFieldFLOAT(&element, "Value", bSuccess);
 #endif
         }
     }
@@ -927,9 +927,9 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&element, &list, m);
 #ifdef _XBOX
-            SetObjectID(m, pRes->ReadFieldDWORD(&element, "Value", bSuccess, 0));
+            SetObjectID(m, pRes->ReadFieldDWORD(&element, "Value", bSuccess));
 #else
-            *pObject = pRes->ReadFieldDWORD(&element, "Value", bSuccess, 0);
+            *pObject = pRes->ReadFieldDWORD(&element, "Value", bSuccess);
 #endif
         }
     }

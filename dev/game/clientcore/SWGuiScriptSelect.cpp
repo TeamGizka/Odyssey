@@ -212,7 +212,7 @@ void CSWGuiScriptSelect::SetDescription(unsigned long nStrRef)
     TraceScriptSelect();
     STR_RES strRes;
 
-    g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nStrRef, strRes);
     m_lblDescription.m_cText.m_cParams.SetText(strRes.m_sString);
     m_lbxDescription.ClearItems();
     CSWGuiExtent cExtent = m_lblDescription.m_cExtent;

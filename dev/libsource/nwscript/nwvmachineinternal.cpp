@@ -115,9 +115,9 @@ BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
     int nLocation;
     CExoString* pString;
 
-    m_nBasePointer = pGFF->ReadFieldINT(pStruct, "BasePointer", bSuccess, 0);
-    m_nStackPointer = pGFF->ReadFieldINT(pStruct, "StackPointer", bSuccess, 0);
-    m_nTotalSize = pGFF->ReadFieldINT(pStruct, "TotalSize", bSuccess, 0);
+    m_nBasePointer = pGFF->ReadFieldINT(pStruct, "BasePointer", bSuccess);
+    m_nStackPointer = pGFF->ReadFieldINT(pStruct, "StackPointer", bSuccess);
+    m_nTotalSize = pGFF->ReadFieldINT(pStruct, "TotalSize", bSuccess);
     if (m_nTotalSize > 0)
     {
         m_pTypes = new char[m_nTotalSize];
@@ -127,17 +127,17 @@ BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
         {
             pGFF->GetListElement(&cElement, &cStackList, nLocation);
             m_pTypes[nLocation] =
-                pGFF->ReadFieldCHAR(&cElement, "Type", bSuccess, 0);
+                pGFF->ReadFieldCHAR(&cElement, "Type", bSuccess);
             switch (m_pTypes[nLocation])
             {
             case VM_STACK_INTEGER:
                 m_pValues[nLocation].m_nInteger =
-                    pGFF->ReadFieldINT(&cElement, "Value", bSuccess, 0);
+                    pGFF->ReadFieldINT(&cElement, "Value", bSuccess);
                 break;
             case VM_STACK_FLOAT:
                 {
                     float fValue = pGFF->ReadFieldFLOAT(&cElement, "Value",
-                                                        bSuccess, 0.0f);
+                                                        bSuccess);
                     memcpy(&m_pValues[nLocation].m_nInteger, &fValue,
                            sizeof(fValue));
                 }
@@ -145,12 +145,12 @@ BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
             case VM_STACK_STRING:
                 pString = new CExoString();
                 *pString = pGFF->ReadFieldCExoString(&cElement, "Value",
-                                                     bSuccess, "");
+                                                     bSuccess);
                 m_pValues[nLocation].m_pString = pString;
                 break;
             case VM_STACK_OBJECT:
                 m_pValues[nLocation].m_oidObject =
-                    pGFF->ReadFieldDWORD(&cElement, "Value", bSuccess, 0);
+                    pGFF->ReadFieldDWORD(&cElement, "Value", bSuccess);
                 break;
             default:
                 m_pVirtualMachine->m_pCommandImplementer->LoadGameDefinedStructure(
@@ -772,7 +772,7 @@ int CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x0015
 
     *ppScript = new CVirtualMachineScript;
     (*ppScript)->m_nCodeSize =
-        pGFF->ReadFieldINT(pStruct, "CodeSize", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "CodeSize", bSuccess);
     if ((*ppScript)->m_nCodeSize != 0)
     {
         (*ppScript)->m_pCode = new char[(*ppScript)->m_nCodeSize];
@@ -783,9 +783,9 @@ int CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x0015
     }
 
     pGFF->ReadFieldVOID(pStruct, (*ppScript)->m_pCode,
-                       (*ppScript)->m_nCodeSize, "Code", bSuccess, NULL);
+                       (*ppScript)->m_nCodeSize, "Code", bSuccess);
     (*ppScript)->m_nCRC =
-        pGFF->ReadFieldDWORD(pStruct, "CRC", bSuccess, 0);
+        pGFF->ReadFieldDWORD(pStruct, "CRC", bSuccess);
     if (!bSuccess)
     {
         (*ppScript)->m_nCRC = 0;
@@ -793,13 +793,13 @@ int CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x0015
 
     (*ppScript)->m_bLoaded = TRUE;
     (*ppScript)->m_nInstructionPtr =
-        pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess);
     (*ppScript)->m_nSecondaryPtr =
-        pGFF->ReadFieldINT(pStruct, "SecondaryPtr", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "SecondaryPtr", bSuccess);
     (*ppScript)->m_sName =
-        pGFF->ReadFieldCExoString(pStruct, "Name", bSuccess, "");
+        pGFF->ReadFieldCExoString(pStruct, "Name", bSuccess);
     (*ppScript)->m_nStackSize =
-        pGFF->ReadFieldINT(pStruct, "StackSize", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "StackSize", bSuccess);
     pGFF->GetStructFromStruct(&cStackStruct, pStruct, "Stack");
     (*ppScript)->m_pStack = new CVirtualMachineStack;
     (*ppScript)->m_pStack->m_pVirtualMachine = this;
@@ -1989,16 +1989,16 @@ int CVirtualMachineInternal::LoadScriptSituation(
     (*ppScript)->m_nCodeSize = 0;
     (*ppScript)->m_pCode = NULL;
     (*ppScript)->m_nCRC =
-        pGFF->ReadFieldDWORD(pStruct, "CRC", bSuccess, 0);
+        pGFF->ReadFieldDWORD(pStruct, "CRC", bSuccess);
     (*ppScript)->m_bLoaded = TRUE;
     (*ppScript)->m_nInstructionPtr =
-        pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "InstructionPtr", bSuccess);
     (*ppScript)->m_nSecondaryPtr =
-        pGFF->ReadFieldINT(pStruct, "SecondaryPtr", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "SecondaryPtr", bSuccess);
     (*ppScript)->m_sName =
-        pGFF->ReadFieldCExoString(pStruct, "Name", bSuccess, "");
+        pGFF->ReadFieldCExoString(pStruct, "Name", bSuccess);
     (*ppScript)->m_nStackSize =
-        pGFF->ReadFieldINT(pStruct, "StackSize", bSuccess, 0);
+        pGFF->ReadFieldINT(pStruct, "StackSize", bSuccess);
     pGFF->GetStructFromStruct(&cStackStruct, pStruct, "Stack");
     (*ppScript)->m_pStack = new CVirtualMachineStack;
     (*ppScript)->m_pStack->m_pVirtualMachine = this;

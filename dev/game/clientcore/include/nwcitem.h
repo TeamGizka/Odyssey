@@ -65,7 +65,7 @@ public:
     void SpawnVisualEffect(const CExoString& sModel, const CExoString& sHook);
     void SetItemPropertyUsesLeft(int nIndex, unsigned short nUsesLeft);
     CSWSItem* GetServerItem();
-    CExoString GetName(BOOL bFullName);
+    CExoString GetName(BOOL bFullName = TRUE);
     void PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate, BOOL bSilent);
     void ResolveCreaturePoweredAnimations(BOOL bPower);
 

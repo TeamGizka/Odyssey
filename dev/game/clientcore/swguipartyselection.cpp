@@ -453,7 +453,7 @@ void CSWGuiPartySelection::AcceptParty()
             pCreature->SetInParty(TRUE, TRUE);
             pCreature->AIUpdate();
             if (pPlayer->GetVisibleListElement(pCreature->GetId()) == NULL)
-                pPlayer->AddToVisibleList(pCreature->GetId(), TRUE, TRUE, 0, FALSE);
+                pPlayer->AddToVisibleList(pCreature->GetId(), TRUE, TRUE);
             if (pClientCreature != NULL)
                 pClientCreature->SetInParty(TRUE);
             nFormationMember++;
@@ -660,8 +660,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
                 CSWSCreatureStats::DARK_PORTRAIT_ALIGNMENT_THRESHOLD)
             {
                 CExoString sEvilPortrait = sPortrait + "e";
-                if (g_pExoResMan->Exists(sEvilPortrait, RESTYPE_TGA,
-                                       (unsigned long*)0) ||
+                if (g_pExoResMan->Exists(sEvilPortrait, RESTYPE_TGA) ||
 #ifdef _XBOX
                     g_pExoResMan->Exists(sEvilPortrait, RESTYPE_TXB,
 #else
@@ -674,7 +673,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             CExoString sLevel;
             sLevel.Format("%s %d %s",
                 g_pTlkTable->GetSimpleString(STRREF_LEVEL).CStr(),
-                pCreature->GetStats()->GetLevel(FALSE),
+                pCreature->GetStats()->GetLevel(),
                 pCreature->GetStats()->GetClassString(
                     pCreature->GetStats()->GetNumClasses() - 1).CStr());
             m_lblNPCName.m_cText.m_cParams.SetText(

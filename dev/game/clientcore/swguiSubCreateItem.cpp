@@ -205,7 +205,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                 cTemplate = pGFF->ReadFieldCResRef(&cTopLevel, "TemplateResRef",
                                                    bSuccess, cDefault);
 #endif
-                nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess, 0);
+                nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess);
                 if (bSuccess && nItem == nBaseItem)
                 {
                     CExoString sTemplate;

@@ -46,17 +46,17 @@ BOOL CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
         SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, sDefault));
     }
     m_lsLocalizedName = pRes->ReadFieldCExoLocString(
-        pStruct, "LocalizedName", bLocalizedNameSuccess, CExoLocString());
+        pStruct, "LocalizedName", bLocalizedNameSuccess);
 
-    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition", bSuccess, 0.0f);
-    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition", bSuccess, 0.0f);
-    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition", bSuccess, 0.0f);
+    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition", bSuccess);
+    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition", bSuccess);
+    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition", bSuccess);
     vOrientation.m_fX =
-        pRes->ReadFieldFLOAT(pStruct, "XOrientation", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "XOrientation", bSuccess);
     vOrientation.m_fY =
-        pRes->ReadFieldFLOAT(pStruct, "YOrientation", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "YOrientation", bSuccess);
     vOrientation.m_fZ =
-        pRes->ReadFieldFLOAT(pStruct, "ZOrientation", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "ZOrientation", bSuccess);
     if (vOrientation.m_fX * vOrientation.m_fX +
             vOrientation.m_fY * vOrientation.m_fY +
             vOrientation.m_fZ * vOrientation.m_fZ !=
@@ -68,13 +68,12 @@ BOOL CSWSWaypoint::LoadWaypoint(CResGFF* pRes, CResStruct* pStruct)
     SetPosition(vPosition, TRUE, TRUE, FALSE);
     SetOrientation(vOrientation);
 
-    BOOL bHasMapNote = pRes->ReadFieldBYTE(pStruct, "HasMapNote", bSuccess, 0);
+    BOOL bHasMapNote = pRes->ReadFieldBYTE(pStruct, "HasMapNote", bSuccess);
     if (bSuccess && bHasMapNote)
     {
         BOOL bMapNoteEnabled =
-            pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess, 0);
-        lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess,
-                                                 CExoLocString());
+            pRes->ReadFieldBYTE(pStruct, "MapNoteEnabled", bSuccess);
+        lsMapNote = pRes->ReadFieldCExoLocString(pStruct, "MapNote", bSuccess);
         if (bSuccess)
         {
             m_bHasMapNote = bHasMapNote;

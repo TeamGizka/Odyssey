@@ -97,7 +97,7 @@ public:
     CSWSTrigger(OBJECT_ID);
     BOOL LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
-    void AddToArea(CSWSArea*, float, float, float, BOOL);
+    void AddToArea(CSWSArea*, float, float, float, BOOL bRunScripts = TRUE);
 
     CExoLocString m_lsLocalizedName;
     CExoString m_sLinkedTo;

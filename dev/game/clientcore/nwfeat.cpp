@@ -35,13 +35,13 @@ CSWFeat::~CSWFeat()
 CExoString CSWFeat::GetNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x005CD800  Xbox 0x000B64C0
 CExoString CSWFeat::GetDescriptionText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes);
     return strRes.m_sString;
 }

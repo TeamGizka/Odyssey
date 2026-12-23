@@ -1372,7 +1372,7 @@ void CClientExoAppInternal::StopServices()  // PC 0x00604130  Xbox 0x00034000
         g_pExoResMan->RemoveResourceDirectory("HD0:STREAMMUSIC");
         g_pExoResMan->RemoveResourceDirectory("HD0:STREAMWAVES");
         g_pExoResMan->RemoveResourceDirectory("TEMPCLIENT:");
-        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM))
             g_pExoResMan->RemoveResourceImageFile("RIMS:GLOBAL");
         g_pExoResMan->RemoveResourceDirectory("RIMS:");
         if (g_pExoResMan != NULL)
@@ -1987,7 +1987,7 @@ BOOL CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,  // PC 0x005F8550
     g_pExoResMan->AddResourceDirectory("HD0:MOVIES");
     g_pExoResMan->AddResourceDirectory("HD0:STREAMWAVES");
     g_pExoResMan->AddResourceDirectory("HD0:STREAMMUSIC");
-    if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM))
         g_pExoResMan->AddResourceImageFile("RIMS:GLOBAL");
 
     InitializeSoundOptions();
@@ -2459,7 +2459,7 @@ BOOL CClientExoAppInternal::GetObjectName(OBJECT_ID oidObject, CExoString& sName
             g_pRules->Get2DArrays()->m_pPlaceables->GetINTEntry(
                 nAppearance,
                 CTwoDimArrays::COL2DA_PLACEABLES_STRREF, &nStrRef);
-            g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(nStrRef, strRes);
             sName = strRes.m_sString;
         }
         else
@@ -2475,7 +2475,7 @@ BOOL CClientExoAppInternal::GetObjectName(OBJECT_ID oidObject, CExoString& sName
     }
     else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
     {
-        sName = pObject->AsSWCItem()->GetName(TRUE);
+        sName = pObject->AsSWCItem()->GetName();
         return TRUE;
     }
     else if (pObject->m_nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
@@ -2484,7 +2484,7 @@ BOOL CClientExoAppInternal::GetObjectName(OBJECT_ID oidObject, CExoString& sName
         if (sName == "")
         {
             STR_RES strMine;
-            g_pTlkTable->Fetch(CSWCTrigger::STRREF_MINE, strMine, CTlkTable::GENDER_MALE);
+            g_pTlkTable->Fetch(CSWCTrigger::STRREF_MINE, strMine);
             sName = strMine.m_sString;
         }
     }
@@ -2912,14 +2912,14 @@ void CClientExoAppInternal::ShowObject(CSWCObject* pObject, BOOL bLookAt,
                         g_pRules->GetFeat(i) != NULL)
                         g_pRules->GetFeat(i)->GetNameText().CStr();
                 }
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_COMPUTER_USE, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_DEMOLITIONS, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_STEALTH, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_AWARENESS, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_PERSUADE, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_REPAIR, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_SECURITY, NULL, FALSE);
-                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_TREAT_INJURY, NULL, FALSE);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_COMPUTER_USE, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_DEMOLITIONS, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_STEALTH, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_AWARENESS, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_PERSUADE, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_REPAIR, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_SECURITY, NULL);
+                pServer->AsSWSCreature()->GetStats()->GetSkillRank(CSWSkill::SKILL_TREAT_INJURY, NULL);
             }
             if (pServer->AsSWSDoor() != NULL)
                 pServer->AsSWSDoor()->m_nOpenState;
@@ -3624,7 +3624,7 @@ BOOL CClientExoAppInternal::AddMovieToExoArrayList(
 {
     if (sMovie != "")
     {
-        int nAlias = sMovie.Find(":", 0);
+        int nAlias = sMovie.Find(":");
         if (nAlias != -1)
         {
             lstMovies.AddUnique(sMovie);
@@ -3652,7 +3652,7 @@ BOOL CClientExoAppInternal::AddMovieToExoArrayList(
                 }
 
                 sAlias.Format("LIVE%d", nPackage);
-                if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength())
+                if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
                 {
                     sFileName.Format("LIVE%d:movies\\%s", nPackage, sMovie.CStr());
                     pFile = new CExoFile(sFileName, RESTYPE_BIK, "rb");
@@ -5814,7 +5814,7 @@ int CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)
 {
     if (sMovie != "")
     {
-        int nAlias = sMovie.Find(":", 0);
+        int nAlias = sMovie.Find(":");
         if (nAlias != -1)
         {
             m_aMoveToModuleMovies.AddUnique(sMovie);
@@ -5838,7 +5838,7 @@ int CClientExoAppInternal::AddMoveToModuleMovie(const CExoString& sMovie)
                 }
 
                 sAlias.Format("LIVE%d", nPackage);
-                if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength())
+                if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
                 {
                     sFileName.Format("LIVE%d:movies\\%s", nPackage, sMovie.CStr());
                     pFile = new CExoFile(sFileName, RESTYPE_XMV, "rb");
@@ -7513,15 +7513,15 @@ void CClientExoAppInternal::SetLoadScreenByModuleName(const CExoString& sModule)
     {
         sBMPResRef.Format("load_%s", sModule);
         int nResourceExists;
-        nResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA, (unsigned long*)NULL);
+        nResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA);
         if (!nResourceExists)
         {
 #ifdef _XBOX
-            nResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC, (unsigned long*)NULL);
+            nResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC);
 #else
             CResRef cImage(sBMPResRef);
             CExoResMan* pResMan = g_pExoResMan;
-            nResourceExists = pResMan->Exists(cImage, RESTYPE_TPC, (unsigned long*)NULL);
+            nResourceExists = pResMan->Exists(cImage, RESTYPE_TPC);
 #endif
         }
         if (!nResourceExists)
@@ -7563,7 +7563,7 @@ CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sMo
     {
         sMusicResRef.Format("load_%s", sModule);
         int nResourceExists;
-        nResourceExists = g_pExoResMan->Exists(sMusicResRef, RESTYPE_MP3, (unsigned long*)NULL);
+        nResourceExists = g_pExoResMan->Exists(sMusicResRef, RESTYPE_MP3);
         if (!nResourceExists)
         {
             CExoString sColumn("MusicResRef");
@@ -7965,35 +7965,35 @@ void CClientExoAppInternal::AddDownloadedResources()  // PC 0x005F4180  Xbox 0x0
     {
         sResourceName.Format("live%d", nPackage);
         sAlias.Format("LIVE%d", nPackage);
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength())
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
         {
             CResRef cTalkTable(sResourceName);
-            if (g_pExoResMan->Exists(cTalkTable, RESTYPE_TLK, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(cTalkTable, RESTYPE_TLK))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pTlkTable->AddFile(sAlias, nPackage);
             }
             CResRef cKeyTable(sResourceName);
-            if (g_pExoResMan->Exists(cKeyTable, 9999, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(cKeyTable, 9999))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pExoResMan->AddFixedKeyTableFile(sAlias);
             }
             CResRef cResourceImage(sResourceName);
-            if (g_pExoResMan->Exists(cResourceImage, RESTYPE_RIM, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(cResourceImage, RESTYPE_RIM))
             {
                 sAlias.Format("LIVE%d:RIMSXBOX\\live%d", nPackage, nPackage);
                 g_pExoResMan->AddResourceImageFile(sAlias);
             }
             CResRef cModule(sResourceName);
-            if (g_pExoResMan->Exists(cModule, RESTYPE_MOD, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(cModule, RESTYPE_MOD))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pExoResMan->AddEncapsulatedResourceFile(sAlias, 2);
             }
             CExoString sDXResourceName = sResourceName + "DX";
             CResRef cDXResourceImage(sResourceName);
-            if (g_pExoResMan->Exists(cDXResourceImage, RESTYPE_RIM, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(cDXResourceImage, RESTYPE_RIM))
             {
                 sAlias.Format("LIVE%d:RIMSXBOX\\live%ddx", nPackage, nPackage);
                 g_pExoResMan->AddResourceImageFile(sAlias);
@@ -8109,7 +8109,7 @@ int CClientExoAppInternal::LoadOptions()
     CExoString sFile = CExoString("OPTIONS:") + "opt";
 
     g_pExoResMan->AddResourceDirectory("OPTIONS:");
-    if (!g_pExoResMan->Exists("opt", 0, (unsigned long*)NULL))
+    if (!g_pExoResMan->Exists("opt", 0))
     {
         m_pClientOptions->SetDefaults();
         SaveOptions();
@@ -8797,7 +8797,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     {
         if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack())
         {
-            m_pNetLayer->ProcessReceivedFrames(TRUE);
+            m_pNetLayer->ProcessReceivedFrames();
             m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_CLIENT);
         }
         StallServerCode();
@@ -8863,7 +8863,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
         SetGameSpeed(1.0f);
     if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack())
     {
-        m_pNetLayer->ProcessReceivedFrames(TRUE);
+        m_pNetLayer->ProcessReceivedFrames();
         m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_CLIENT);
     }
     if (m_bRunScript)
@@ -9371,9 +9371,9 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
     g_pExoResMan->CacheResource("HD0:DATAXBOX\\scripts", RESTYPE_BIF);
     g_pExoResMan->CacheResource("HD0:DATAXBOX\\gui", RESTYPE_BIF);
     g_pExoResMan->AddResourceDirectory("RIMSXBOX:");
-    if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
         g_pExoResMan->AddResourceImageFile("RIMSXBOX:SUBGLOBAL");
-    if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
         g_pExoResMan->AddResourceImageFile("RIMSXBOX:SUBGLOBALDX");
     g_pAuroraInterface = new CAuroraInterface;
     g_pExoResMan->AddResourceDirectory("SERVERVAULT:");
@@ -9397,9 +9397,9 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
     XboxSetGuiManagerSize(m_pSWGuiManager, g_nScreenWidth, g_nScreenHeight);
     if (!bPlayLoadMusic)
     {
-        if (g_pExoResMan->Exists("LEGAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("LEGAL", RESTYPE_RIM))
             g_pExoResMan->AddResourceImageFile("RIMSXBOX:LEGAL");
-        if (g_pExoResMan->Exists("LEGALDX", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("LEGALDX", RESTYPE_RIM))
             g_pExoResMan->AddResourceImageFile("RIMSXBOX:LEGALDX");
         m_pLegalScreen = new CSWGuiLegalScreen(m_pSWGuiManager, nLegalDisplayMinimum);
         m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, TRUE);
@@ -9440,12 +9440,12 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
     }
     if (m_bMinGlobalRim == TRUE)
     {
-        if (g_pExoResMan->Exists("MINIGLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("MINIGLOBAL", RESTYPE_RIM))
         {
             sFileName = g_pExoResMan->CacheResource("RIMSXBOX:MINIGLOBAL", RESTYPE_RIM);
             g_pExoResMan->AddResourceImageFile(sFileName);
         }
-        if (g_pExoResMan->Exists("MINIGLOBALDX", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("MINIGLOBALDX", RESTYPE_RIM))
         {
             sFileName = g_pExoResMan->CacheResource("RIMSXBOX:MINIGLOBALDX", RESTYPE_RIM);
             g_pExoResMan->AddResourceImageFile(sFileName);
@@ -9453,14 +9453,14 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
     }
     else
     {
-        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM))
         {
             sFileName = g_pExoResMan->CacheResource("RIMSXBOX:GLOBAL", RESTYPE_RIM);
             g_pExoResMan->AddResourceImageFile(sFileName);
         }
         if (!bPlayLoadMusic)
             ((CSWGuiLegalScreen*)m_pLegalScreen)->SetImage("biowarelogo");
-        if (g_pExoResMan->Exists("GLOBALDX", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("GLOBALDX", RESTYPE_RIM))
         {
             sFileName = g_pExoResMan->CacheResource("RIMSXBOX:GLOBALDX", RESTYPE_RIM);
             g_pExoResMan->AddResourceImageFile(sFileName);
@@ -10428,30 +10428,30 @@ void CClientExoAppInternal::AddDownloadedResources()
     {
         sResourceName.Format("live%d", nPackage);
         sAlias.Format("LIVE%d", nPackage);
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength())
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
         {
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_TLK, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_TLK))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pTlkTable->AddFile(sAlias, nPackage);
             }
-            if (g_pExoResMan->Exists(sResourceName, 9999, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sResourceName, 9999))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pExoResMan->AddFixedKeyTableFile(sAlias);
             }
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM))
             {
                 sAlias.Format("LIVE%d:RIMSXBOX\\live%d", nPackage, nPackage);
                 g_pExoResMan->AddResourceImageFile(sAlias);
             }
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_MOD, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_MOD))
             {
                 sAlias.Format("LIVE%d:live%d", nPackage, nPackage);
                 g_pExoResMan->AddEncapsulatedResourceFile(sAlias, 2);
             }
             CExoString sDXResourceName = sResourceName + "DX";
-            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sResourceName, RESTYPE_RIM))
             {
                 sAlias.Format("LIVE%d:RIMSXBOX\\live%ddx", nPackage, nPackage);
                 g_pExoResMan->AddResourceImageFile(sAlias);
@@ -10727,7 +10727,7 @@ int CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     {
         if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack())
         {
-            m_pNetLayer->ProcessReceivedFrames(TRUE);
+            m_pNetLayer->ProcessReceivedFrames();
             m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_CLIENT);
         }
         StallServerCode();
@@ -10820,7 +10820,7 @@ int CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
         SetGameSpeed(1.0f);
     if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack())
     {
-        m_pNetLayer->ProcessReceivedFrames(TRUE);
+        m_pNetLayer->ProcessReceivedFrames();
         m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_CLIENT);
     }
     if (m_bRunScript)
@@ -11288,13 +11288,13 @@ void CClientExoAppInternal::StopServices()
         g_pExoResMan->RemoveResourceDirectory("HD0:STREAMMUSIC");
         g_pExoResMan->RemoveResourceDirectory("HD0:STREAMWAVES");
         g_pExoResMan->RemoveResourceDirectory("TEMPCLIENT:");
-        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM))
             g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:GLOBAL");
-        if (g_pExoResMan->Exists("GLOBALDX", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("GLOBALDX", RESTYPE_RIM))
             g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:GLOBALDX");
-        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
             g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:SUBGLOBAL");
-        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
             g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:SUBGLOBALDX");
         g_pExoResMan->RemoveResourceDirectory("RIMSXBOX:");
         if (g_pExoResMan != NULL)
@@ -11490,7 +11490,7 @@ char* SpawnChar(char* szArgs)
             g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->ComputeSafeLocation(
                 vPosition, 10.0f, pCreature->GetPathfindInformation(), TRUE, &vPosition);
             pCreature->AddToArea(g_pAppManager->GetServerExoApp()->GetModule()->GetArea(),
-                                 vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, TRUE, TRUE);
+                                 vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, TRUE);
             return "SUCCESS!";
         }
         return "ERROR: Failed to load template.";

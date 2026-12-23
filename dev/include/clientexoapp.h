@@ -82,7 +82,6 @@ enum ClientMouseHideFlags
 #define MOUSE_HIDE_ALL 0xffff
 class CNetLayer;
 class CSWCPlayer;
-class CSWGuiInGame;
 class CSWGuiManager;
 class CSWGuiStore;
 class CPathfindInformation;
@@ -139,13 +138,12 @@ public:
 
     static const unsigned char TUTORIAL_PARTY_SELECTION = 41;
 
-    static const unsigned long TUTORIAL_EQUIPMENT = 11;
 
     CClientExoApp();
     ~CClientExoApp();
 
     virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
-                                  BOOL bGuaranteed);
+                                  BOOL bGuaranteed = FALSE);
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                               unsigned long nSize, BOOL bGuaranteed);
     virtual float GetFPS() { return g_fFPS; }  // PC 0x005EE350  Xbox 0x0001C1A0

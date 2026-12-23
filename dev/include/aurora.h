@@ -542,7 +542,6 @@ public:
     static CAuroraTXI* GetTXI(CExoString const&);
     static CAuroraVisibility* GetVisibility(CExoString const&);
     static CAuroraModelX* GetModelX(CExoString const&);
-    static int ReleaseModelX(CAuroraModelX*);
     static CExoLinkedList<CAuroraModel> m_lstRequestedModel;
     static CExoString m_pCurrentTexturePack[4];
 };

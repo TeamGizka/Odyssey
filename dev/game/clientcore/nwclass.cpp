@@ -514,28 +514,28 @@ BOOL CSWClass::IsSkillUseable(unsigned short nSkill)
 CExoString CSWClass::GetDescriptionText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x005BE0E0  Xbox 0x001031D0
 CExoString CSWClass::GetNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x005BE180  Xbox 0x00103280
 CExoString CSWClass::GetNameLowerText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameLowerStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameLowerStrRef, strRes);
     return strRes.m_sString;
 }
 // Dead code: not in the PC executable
 CExoString CSWClass::GetNamePluralText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNamePluralStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNamePluralStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x005BE220  Xbox 0x00103330

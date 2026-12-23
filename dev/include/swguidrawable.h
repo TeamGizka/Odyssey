@@ -20,7 +20,6 @@ class CSWGuiListBox;
 class CSWGuiSlider;
 class CSWGuiProgressBar;
 class CSWGuiScrollBar;
-class CSWGuiCheckBox;
 class CSWGuiEditbox;
 class CSWGuiPanel;
 class CSWGuiManager;
@@ -247,7 +246,6 @@ public:
     void Initialize(const CSWGuiExtent& cExtent, const CSWGuiTextParams& cParams,
                    float fScale);
 #endif
-    void SetText(const CExoString& sText);
 
     CAurGUIStringInternal* m_pString;
     CSWGuiTextParams m_cParams;

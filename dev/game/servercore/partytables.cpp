@@ -442,16 +442,16 @@ BOOL CSWPartyTable::LoadTableInfo()
         ClearTable();
         pGFF->GetTopLevelStruct(&stTop);
         pGFF->GetList(&lstItems, &stTop, "PT_MEMBERS");
-        m_nGold = pGFF->ReadFieldDWORD(&stTop, "PT_GOLD", bSuccess, 0);
-        m_nXPPool = pGFF->ReadFieldINT(&stTop, "PT_XP_POOL", bSuccess, 0);
+        m_nGold = pGFF->ReadFieldDWORD(&stTop, "PT_GOLD", bSuccess);
+        m_nXPPool = pGFF->ReadFieldINT(&stTop, "PT_XP_POOL", bSuccess);
         bSuccess = TRUE;
         m_nPlayedSeconds =
-            pGFF->ReadFieldDWORD(&stTop, "PT_PLAYEDSECONDS", bSuccess, 0);
+            pGFF->ReadFieldDWORD(&stTop, "PT_PLAYEDSECONDS", bSuccess);
         if (!bSuccess)
         {
             m_nPlayedSeconds =
                 60 *
-                pGFF->ReadFieldDWORD(&stTop, "PT_PLAYEDMINUTES", bSuccess, 0);
+                pGFF->ReadFieldDWORD(&stTop, "PT_PLAYEDMINUTES", bSuccess);
         }
         m_nControlledNPC =
             pGFF->ReadFieldINT(&stTop, "PT_CONTROLLED_NPC", bSuccess, -1);
@@ -463,10 +463,10 @@ BOOL CSWPartyTable::LoadTableInfo()
         }
         m_bSoloMode = bSoloMode;
 #ifndef _XBOX
-        BOOL bCheatUsed = pGFF->ReadFieldBYTE(&stTop, "PT_CHEAT_USED", bSuccess, 0);
+        BOOL bCheatUsed = pGFF->ReadFieldBYTE(&stTop, "PT_CHEAT_USED", bSuccess);
         m_bCheatUsed = bCheatUsed;
 #endif
-        int nNumMembers = pGFF->ReadFieldBYTE(&stTop, "PT_NUM_MEMBERS", bSuccess, 0);
+        int nNumMembers = pGFF->ReadFieldBYTE(&stTop, "PT_NUM_MEMBERS", bSuccess);
         m_nNumMembers = nNumMembers;
         if (m_nNumMembers < 0)
         {
@@ -481,7 +481,7 @@ BOOL CSWPartyTable::LoadTableInfo()
             pGFF->GetListElement(&stEntry, &lstItems, nMember);
             m_anMembers[nMember] =
                 pGFF->ReadFieldINT(&stEntry, "PT_MEMBER_ID", bSuccess, -1);
-            BOOL bLeader = pGFF->ReadFieldBYTE(&stEntry, "PT_IS_LEADER", bSuccess, 0);
+            BOOL bLeader = pGFF->ReadFieldBYTE(&stEntry, "PT_IS_LEADER", bSuccess);
             if (bLeader)
             {
                 m_nLeader = m_anMembers[nMember];
@@ -502,20 +502,20 @@ BOOL CSWPartyTable::LoadTableInfo()
         {
             pGFF->GetListElement(&stEntry, &lstItems, nNPC);
             m_abNPCAvailable[nNPC] =
-                pGFF->ReadFieldBYTE(&stEntry, "PT_NPC_AVAIL", bSuccess, 0);
+                pGFF->ReadFieldBYTE(&stEntry, "PT_NPC_AVAIL", bSuccess);
             m_anNPCSelectability[nNPC] =
-                pGFF->ReadFieldBYTE(&stEntry, "PT_NPC_SELECT", bSuccess, 0);
+                pGFF->ReadFieldBYTE(&stEntry, "PT_NPC_SELECT", bSuccess);
         }
-        m_nAIState = pGFF->ReadFieldINT(&stTop, "PT_AISTATE", bSuccess, 0);
+        m_nAIState = pGFF->ReadFieldINT(&stTop, "PT_AISTATE", bSuccess);
         m_nFollowState =
-            pGFF->ReadFieldINT(&stTop, "PT_FOLLOWSTATE", bSuccess, 0);
+            pGFF->ReadFieldINT(&stTop, "PT_FOLLOWSTATE", bSuccess);
 
         if (pGFF->GetStructFromStruct(&stEntry, &stTop, "GlxyMap"))
         {
             unsigned long nNumPlanets =
-                pGFF->ReadFieldDWORD(&stEntry, "GlxyMapNumPnts", bSuccess, 0);
+                pGFF->ReadFieldDWORD(&stEntry, "GlxyMapNumPnts", bSuccess);
             unsigned long nPlanetMask =
-                pGFF->ReadFieldDWORD(&stEntry, "GlxyMapPlntMsk", bSuccess, 0);
+                pGFF->ReadFieldDWORD(&stEntry, "GlxyMapPlntMsk", bSuccess);
             m_nSelectedPlanet =
                 pGFF->ReadFieldINT(&stEntry, "GlxyMapSelPnt", bSuccess, -1);
             if (nNumPlanets == 16)
@@ -539,14 +539,14 @@ BOOL CSWPartyTable::LoadTableInfo()
         {
             pGFF->GetListElement(&stEntry, &lstItems, nCard);
             m_anPazaakCards[nCard] =
-                pGFF->ReadFieldINT(&stEntry, "PT_PAZAAKCOUNT", bSuccess, 0);
+                pGFF->ReadFieldINT(&stEntry, "PT_PAZAAKCOUNT", bSuccess);
         }
         pGFF->GetList(&lstItems, &stTop, "PT_PAZSIDELIST");
         for (int nSide = 0; nSide < 10; nSide++)
         {
             pGFF->GetListElement(&stEntry, &lstItems, nSide);
             m_anPazaakSideDeck[nSide] =
-                pGFF->ReadFieldINT(&stEntry, "PT_PAZSIDECARD", bSuccess, 0);
+                pGFF->ReadFieldINT(&stEntry, "PT_PAZSIDECARD", bSuccess);
         }
 
         {
@@ -565,11 +565,11 @@ BOOL CSWPartyTable::LoadTableInfo()
              nFeedback++)
         {
             pGFF->GetListElement(&stEntry, &lstItems, nFeedback);
-            sMessage = pGFF->ReadFieldCExoString(&stEntry, "PT_FB_MSG_MSG", bSuccess, "");
+            sMessage = pGFF->ReadFieldCExoString(&stEntry, "PT_FB_MSG_MSG", bSuccess);
             unsigned long nType = pGFF->ReadFieldDWORD(
                 &stEntry, "PT_FB_MSG_TYPE", bSuccess, 0x10000000);
             unsigned char nColor =
-                pGFF->ReadFieldBYTE(&stEntry, "PT_FB_MSG_COLOR", bSuccess, 0);
+                pGFF->ReadFieldBYTE(&stEntry, "PT_FB_MSG_COLOR", bSuccess);
             g_pAppManager->GetClientExoApp()->GetInGameGui()->AppendToMsgBuffer(
                 sMessage, nType, nColor);
         }
@@ -580,8 +580,8 @@ BOOL CSWPartyTable::LoadTableInfo()
              nDialog++)
         {
             pGFF->GetListElement(&stEntry, &lstItems, nDialog);
-            sSpeaker = pGFF->ReadFieldCExoString(&stEntry, "PT_DLG_MSG_SPKR", bSuccess, "");
-            sMessage = pGFF->ReadFieldCExoString(&stEntry, "PT_DLG_MSG_MSG", bSuccess, "");
+            sSpeaker = pGFF->ReadFieldCExoString(&stEntry, "PT_DLG_MSG_SPKR", bSuccess);
+            sMessage = pGFF->ReadFieldCExoString(&stEntry, "PT_DLG_MSG_MSG", bSuccess);
             g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->AppendToDialogBuffer(sMessage, sSpeaker);
         }
@@ -747,13 +747,13 @@ void CSWPartyTable::LoadJournal(CResGFF* pRes, CResStruct* pStruct)
                                                         bSuccess, sDefault);
                 }
                 unsigned long nState =
-                    pRes->ReadFieldINT(&stEntry, "JNL_State", bSuccess, 0);
+                    pRes->ReadFieldINT(&stEntry, "JNL_State", bSuccess);
                 GetPartyJournal()->SetState(sPlotID, nState, TRUE);
                 unsigned long nDate =
-                    pRes->ReadFieldDWORD(&stEntry, "JNL_Date", bSuccess, 0);
+                    pRes->ReadFieldDWORD(&stEntry, "JNL_Date", bSuccess);
                 GetPartyJournal()->SetDate(sPlotID, nDate, TRUE);
                 unsigned long nTime =
-                    pRes->ReadFieldDWORD(&stEntry, "JNL_Time", bSuccess, 0);
+                    pRes->ReadFieldDWORD(&stEntry, "JNL_Time", bSuccess);
                 GetPartyJournal()->SetTime(sPlotID, nTime, TRUE);
             }
         }
@@ -1316,7 +1316,7 @@ BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300 
     int nPoolXP = (int)(nXPPool * fPercent);
 
     int nLevel = 1;
-    if (pCreature->GetStats()->GetLevel(FALSE) >= 1)
+    if (pCreature->GetStats()->GetLevel() >= 1)
     {
         int nNextLevelXP = 1000;
         do
@@ -1324,7 +1324,7 @@ BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300 
             nBaseXP += nNextLevelXP - 1000;
             nLevel++;
             nNextLevelXP += 1000;
-        } while (nLevel <= pCreature->GetStats()->GetLevel(FALSE));
+        } while (nLevel <= pCreature->GetStats()->GetLevel());
     }
     if (nBaseXP <= nPoolXP)
     {
@@ -1340,7 +1340,7 @@ BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300 
         pServerExoApp->GetPlayerCreatureId());
     if (pPlayer != NULL && pPlayer->GetFaction() != NULL)
     {
-        pPlayer->GetFaction()->AddMember(pCreature->GetId(), FALSE);
+        pPlayer->GetFaction()->AddMember(pCreature->GetId());
     }
     pCreature->GetStats()->SetMovementRate(0);
 
@@ -1414,15 +1414,15 @@ OBJECT_ID CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
             }
             RemoveGameInProgress();
 
-            if (bResurrect && pCreature->GetCurrentHitPoints(FALSE) <= 0)
+            if (bResurrect && pCreature->GetCurrentHitPoints() <= 0)
             {
                 pCreature->m_bRaiseable = TRUE;
-                CGameEffect* pEffect = new CGameEffect(TRUE);
+                CGameEffect* pEffect = new CGameEffect;
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                 pEffect->m_nSubType =
                     CGameEffect::DURATION_TYPE_INSTANTANEOUS |
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-                pCreature->ApplyEffect(pEffect, FALSE, FALSE);
+                pCreature->ApplyEffect(pEffect);
             }
             m_aoidNPC[nNPC] = pCreature->GetId();
             return pCreature->GetId();
@@ -1908,7 +1908,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)
     int nPoolXP = (int)(nXPPool * fPercent);
 
     int nLevel = 1;
-    if (pCreature->GetStats()->GetLevel(FALSE) >= 1)
+    if (pCreature->GetStats()->GetLevel() >= 1)
     {
         int nNextLevelXP = 1000;
         do
@@ -1916,7 +1916,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)
             nBaseXP += nNextLevelXP - 1000;
             nLevel++;
             nNextLevelXP += 1000;
-        } while (nLevel <= pCreature->GetStats()->GetLevel(FALSE));
+        } while (nLevel <= pCreature->GetStats()->GetLevel());
     }
     if (nBaseXP <= nPoolXP)
     {
@@ -1932,7 +1932,7 @@ int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)
         pServerExoApp->GetPlayerCreatureId());
     if (pPlayer != NULL && pPlayer->GetFaction() != NULL)
     {
-        pPlayer->GetFaction()->AddMember(pCreature->GetId(), FALSE);
+        pPlayer->GetFaction()->AddMember(pCreature->GetId());
     }
     pCreature->GetStats()->SetMovementRate(0);
 

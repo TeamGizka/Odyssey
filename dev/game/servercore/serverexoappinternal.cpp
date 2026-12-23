@@ -420,12 +420,12 @@ unsigned long CServerExoAppInternal::ValidateCreateServerCharacter(CSWSPlayer* p
     BOOL bValid = FALSE;
 
     pGFF->GetTopLevelStruct(&stTop);
-    if (pGFF->ReadFieldDWORD(&stTop, "Experience", bSuccess, 0) == 0 &&
-        pGFF->ReadFieldBYTE(&stTop, "Invulnerable", bSuccess, 0) == 0 &&
+    if (pGFF->ReadFieldDWORD(&stTop, "Experience", bSuccess) == 0 &&
+        pGFF->ReadFieldBYTE(&stTop, "Invulnerable", bSuccess) == 0 &&
         pGFF->GetList(&lstClasses, &stTop, "ClassList") &&
         pGFF->GetListCount(&lstClasses) == 1 &&
         pGFF->GetListElement(&stClass, &lstClasses, 0) &&
-        pGFF->ReadFieldSHORT(&stClass, "ClassLevel", bSuccess, 0) == 1)
+        pGFF->ReadFieldSHORT(&stClass, "ClassLevel", bSuccess) == 1)
     {
         bValid = TRUE;
     }
@@ -461,7 +461,7 @@ int CServerExoAppInternal::StoreCurrentModule()
             CExoString sPath("GAMEINPROGRESS:");
             CExoString sModuleName(pModule->m_sModuleResourceName);
 
-            nColon = sModuleName.Find(':', 0);
+            nColon = sModuleName.Find(':');
             if (nColon == -1)
             {
                 sModuleName = sPath + sModuleName;
@@ -547,7 +547,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
     CSWParty* pParty;
 
     sModuleName = GetModule()->GetModuleName();
-    int nAliasSeparator = sModuleName.Find(':', 0);
+    int nAliasSeparator = sModuleName.Find(':');
     if (nAliasSeparator != -1)
     {
         sModuleName = sModuleName.Right(sModuleName.GetLength() - nAliasSeparator - 1);
@@ -618,7 +618,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
         pGFF->WriteFieldCExoString(&stSaveInfo,
             g_pAppManager->GetClientExoApp()->GetLiveContentName(nContent),
             sLiveContentLabel.CStr());
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sLiveContentLabel, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sLiveContentLabel).GetLength() > 0)
         {
             nLiveContent |= 1 << (nContent - 1);
         }
@@ -697,7 +697,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
             ->SendServerToPlayerModule_SaveGameStatus(CSWSMessage::SAVEGAME_STATUS_COMPLETE);
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
-            ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_SAVE_GAME, 0);
+            ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_SAVE_GAME);
     }
 }
 #endif
@@ -1555,12 +1555,12 @@ BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule
     if (IncludeModuleInSave(sModule))
     {
         g_pAppManager->GetServerExoApp()->GetPartyTable()->AddGameInProgress();
-        if (g_pExoResMan->Exists(sModule, RESTYPE_RSV, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists(sModule, RESTYPE_RSV))
         {
             nModuleType = RESTYPE_RSV;
             bPreviouslyVisited = TRUE;
         }
-        else if (g_pExoResMan->Exists(sModule, RESTYPE_SAV, (unsigned long*)NULL))
+        else if (g_pExoResMan->Exists(sModule, RESTYPE_SAV))
         {
             nModuleType = RESTYPE_SAV;
             bPreviouslyVisited = TRUE;
@@ -1571,7 +1571,7 @@ BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule
     if (nModuleType == RESTYPE_INVALID)
     {
         g_pExoResMan->AddResourceDirectory("NWMFILES:");
-        if (g_pExoResMan->Exists(sModule, RESTYPE_NWM, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists(sModule, RESTYPE_NWM))
         {
             nModuleType = RESTYPE_NWM;
             bPreviouslyVisited = FALSE;
@@ -1582,12 +1582,12 @@ BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule
     if (nModuleType == RESTYPE_INVALID)
     {
         g_pExoResMan->AddResourceDirectory("MODULES:");
-        if (g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists(sModule, RESTYPE_MOD))
         {
             nModuleType = RESTYPE_MOD;
             bPreviouslyVisited = FALSE;
         }
-        else if (g_pExoResMan->Exists(sModule, RESTYPE_RIM, (unsigned long*)NULL))
+        else if (g_pExoResMan->Exists(sModule, RESTYPE_RIM))
         {
             nModuleType = RESTYPE_RIM;
             bPreviouslyVisited = FALSE;
@@ -1602,18 +1602,17 @@ BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule
              nContentPackage++)
         {
             sDirectory.Format("LIVE%d", nContentPackage);
-            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sDirectory, 0).GetLength())
+            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sDirectory).GetLength())
             {
                 sDirectory = sDirectory + ":MODULES";
                 g_pExoResMan->AddResourceDirectory(sDirectory);
-                if (g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)NULL))
+                if (g_pExoResMan->Exists(sModule, RESTYPE_MOD))
                 {
                     nModuleType = RESTYPE_MOD;
                     bPreviouslyVisited = FALSE;
                 }
                 else if (nModuleType == RESTYPE_INVALID
-                         && g_pExoResMan->Exists(sModule, RESTYPE_RIM,
-                                               (unsigned long*)NULL))
+                         && g_pExoResMan->Exists(sModule, RESTYPE_RIM))
                 {
                     nModuleType = RESTYPE_RIM;
                     bPreviouslyVisited = FALSE;
@@ -1741,7 +1740,7 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004B58A0  Xbo
     pProgressStats->m_nProgressTotal = 0;
     SendStartStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_SAVE_GAME);
 
-    sDirectory = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES", 0);
+    sDirectory = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     if (sDirectory != "")
     {
         CAurCamera* pModuleCamera =
@@ -2019,7 +2018,7 @@ void CServerExoAppInternal::UpdateSubareasOnMoveTo(OBJECT_ID oidObject,
 
                 pArea->IntersectingLineSegment(vFrom, vTo, &lstIntersectList);
                 pCreature->UpdateSubareasOnMoveTo(vFrom, vTo, TRUE,
-                                                  &lstIntersectList, FALSE);
+                                                  &lstIntersectList);
             }
         }
     }
@@ -2126,11 +2125,11 @@ void CServerExoAppInternal::TempDeathUpdate()
                         vPosition, SERVER_TEMP_DEATH_SAFE_RADIUS,
                         pMember->GetId(), 0, &vPosition);
                     pMember->SetPosition(vPosition, TRUE, TRUE, FALSE);
-                    CGameEffect* pEffect = new CGameEffect(TRUE);
+                    CGameEffect* pEffect = new CGameEffect;
                     pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_INSTANTANEOUS |
                         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
-                    pMember->ApplyEffect(pEffect, FALSE, FALSE);
+                    pMember->ApplyEffect(pEffect);
                     pMember->m_bRaiseable = TRUE;
                 }
                 if (!g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode)
@@ -2356,7 +2355,7 @@ BOOL CServerExoAppInternal::UnloadModule()
                 {
                     if (pCreature->GetArea() != NULL)
                     {
-                        pCreature->RemoveFromArea(FALSE);
+                        pCreature->RemoveFromArea();
                     }
                     delete pCreature;
                     pPlayer->SetGameObject(NULL);
@@ -2742,7 +2741,7 @@ void CServerExoAppInternal::PlayerListChange(unsigned long nPlayerId,
                    sTimestamp.CStr());
             if (bShutdown)
             {
-                Shutdown(TRUE, FALSE);
+                Shutdown(TRUE);
             }
         }
         if (m_lstClientDisconnectPending.Contains(nPlayerId))
@@ -2763,7 +2762,7 @@ void CServerExoAppInternal::StopServices()
     g_pExoBase->m_pcExoDebug->GetCurrentTimestamp(sTimestamp);
 
     EXOLOG("[%s] Server Shutting Down\n", sTimestamp.CStr());
-    Shutdown(FALSE, FALSE);
+    Shutdown(FALSE);
 
 #ifdef _XBOX
     if (m_pVirtualMachineCommands != NULL)
@@ -2956,7 +2955,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
         }
 
         sDestinationPath = "CURRENTGAME:";
-        int nSeparator = sModule.Find("\\", 0);
+        int nSeparator = sModule.Find("\\");
         if (nSeparator == -1)
         {
             sDestinationPath = sDestinationPath + sModule;
@@ -2971,7 +2970,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
         if (IncludeModuleInSave(sModule))
         {
             g_pAppManager->GetServerExoApp()->GetPartyTable()->AddGameInProgress();
-            if (g_pExoResMan->Exists(sModule, RESTYPE_RSV, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sModule, RESTYPE_RSV))
             {
                 sSourcePath = "GAMEINPROGRESS:";
                 sSourcePath = sSourcePath + sModule;
@@ -2983,7 +2982,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                 nModuleType = RESTYPE_RSV;
                 SetEstimatedSaveSize(sResourceName, RESTYPE_RSV);
             }
-            else if (g_pExoResMan->Exists(sModule, RESTYPE_SAV, (unsigned long*)NULL))
+            else if (g_pExoResMan->Exists(sModule, RESTYPE_SAV))
             {
                 sSourcePath = "GAMEINPROGRESS:";
                 sSourcePath = sSourcePath + sModule;
@@ -3001,7 +3000,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
         if (nModuleType == RESTYPE_INVALID)
         {
             g_pExoResMan->AddResourceDirectory("NWMFILES:");
-            if (g_pExoResMan->Exists(sModule, RESTYPE_NWM, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sModule, RESTYPE_NWM))
             {
                 sSourcePath = "NWMFILES:";
                 sSourcePath = sSourcePath + sModule;
@@ -3019,7 +3018,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
         if (nModuleType == RESTYPE_INVALID)
         {
             g_pExoResMan->AddResourceDirectory("MODULES:");
-            if (g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)NULL))
+            if (g_pExoResMan->Exists(sModule, RESTYPE_MOD))
             {
                 sSourcePath = "MODULES:";
                 sSourcePath = sSourcePath + sModule;
@@ -3031,7 +3030,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                 nModuleType = RESTYPE_MOD;
                 SetEstimatedSaveSize(sResourceName, RESTYPE_MOD);
             }
-            else if (g_pExoResMan->Exists(sModule, RESTYPE_RIM, (unsigned long*)NULL))
+            else if (g_pExoResMan->Exists(sModule, RESTYPE_RIM))
             {
                 sSourcePath = "MODULES:";
                 sSourcePath = sSourcePath + sModule;
@@ -3053,11 +3052,11 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                  nContentPackage++)
             {
                 sDirectory.Format("LIVE%d", nContentPackage);
-                if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sDirectory, 0).GetLength())
+                if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sDirectory).GetLength())
                 {
                     sDirectory = sDirectory + ":MODULES";
                     g_pExoResMan->AddResourceDirectory(sDirectory);
-                    if (g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)NULL))
+                    if (g_pExoResMan->Exists(sModule, RESTYPE_MOD))
                     {
                         sSourcePath = sDirectory + "\\";
                         sSourcePath = sSourcePath + sModule;
@@ -3070,7 +3069,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                         SetEstimatedSaveSize(sResourceName, RESTYPE_MOD);
                     }
                     else if (nModuleType == RESTYPE_INVALID &&
-                             g_pExoResMan->Exists(sModule, RESTYPE_RIM, (unsigned long*)NULL))
+                             g_pExoResMan->Exists(sModule, RESTYPE_RIM))
                     {
                         sSourcePath = sDirectory + "\\";
                         sSourcePath = sSourcePath + sModule;
@@ -3347,10 +3346,8 @@ BOOL CServerExoAppInternal::StartNewModule(const CExoString& sModule)
 
     g_pExoResMan->AddResourceDirectory("MODULES:");
 
-    if (!g_pExoResMan->Exists(sModule, RESTYPE_MOD,
-                             (unsigned long*)NULL)
-        && !g_pExoResMan->Exists(sModule, RESTYPE_RIM,
-                                (unsigned long*)NULL))
+    if (!g_pExoResMan->Exists(sModule, RESTYPE_MOD)
+        && !g_pExoResMan->Exists(sModule, RESTYPE_RIM))
     {
         g_pExoResMan->RemoveResourceDirectory("MODULES:");
         return FALSE;
@@ -3405,7 +3402,7 @@ BOOL CServerExoAppInternal::MainLoop()
         if (GetActivePauseState() != PAUSE_STATE_COMBAT)
             m_pTimestopTimer->SetSnapshotTime();
         m_pPauseTimer->SetSnapshotTime();
-        m_pNetLayer->ProcessReceivedFrames(TRUE);
+        m_pNetLayer->ProcessReceivedFrames();
         m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_SERVER);
         TempDeathUpdate();
         UpdateMapData();
@@ -3478,8 +3475,8 @@ BOOL CServerExoAppInternal::MainLoop()
                     sModule, "BMPResRef", &sLoadScreen))
             {
                 sLoadScreen.Format("load_%s", sModule);
-                if (!g_pExoResMan->Exists(sLoadScreen, RESTYPE_TGA, (unsigned long*)NULL) &&
-                    !g_pExoResMan->Exists(sLoadScreen, RESTYPE_TPC, (unsigned long*)NULL))
+                if (!g_pExoResMan->Exists(sLoadScreen, RESTYPE_TGA) &&
+                    !g_pExoResMan->Exists(sLoadScreen, RESTYPE_TPC))
                 {
                     g_pRules->m_p2DArrays->m_pAreaTransition->GetCExoStringEntry(
                         "DEFAULT", "BMPResRef", &sLoadScreen);
@@ -3728,7 +3725,7 @@ BOOL CServerExoAppInternal::MainLoop()
                     m_nServerMode = SERVER_MODE_LOADING;
                     m_bLoadingModule = FALSE;
                     g_pAppManager->GetServerExoApp()->GetSWSMessage()
-                        ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_LOAD_MODULE, 0);
+                        ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_LOAD_MODULE);
                     m_pSWSMessage->SendServerToPlayerServerStatus_Status(
                         CNetLayer::PLAYERID_ALL_PLAYERS);
                     m_pSWSMessage->SendServerToServerAdminServerStatus(
@@ -3756,7 +3753,7 @@ BOOL CServerExoAppInternal::MainLoop()
     if (UpdateShutdownTimer(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer()))
     {
         if (m_lstClientDisconnectPending.num != 0)
-            Shutdown(FALSE, FALSE);
+            Shutdown(FALSE);
         else
             g_pAppManager->DestroyServer();
     }
@@ -4347,12 +4344,12 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
         int nResourceExists;
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA, (unsigned long*)NULL);
+            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA);
         }
         if (!nResourceExists)
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC, (unsigned long*)NULL);
+            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC);
         }
         if (!nResourceExists)
         {
@@ -4710,14 +4707,14 @@ void CServerExoAppInternal::KillActiveCharacter()
         CSWSCreature* pCreature = pCharacter->GetServerCreature();
         if (pCreature != NULL)
         {
-            CGameEffect* pDeath = new CGameEffect(TRUE);
+            CGameEffect* pDeath = new CGameEffect;
             pDeath->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
             pDeath->m_nSubType =
                 (pDeath->m_nSubType & ~CGameEffect::DURATION_MASK) |
                 CGameEffect::DURATION_TYPE_INSTANTANEOUS;
             pDeath->SetCreator(OBJECT_INVALID);
             pDeath->SetInteger(1, 1);
-            pCreature->ApplyEffect(pDeath, FALSE, FALSE);
+            pCreature->ApplyEffect(pDeath);
         }
     }
 }
@@ -4917,12 +4914,12 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
         int nResourceExists;
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA, (unsigned long*)NULL);
+            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA);
         }
         if (!nResourceExists)
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC, (unsigned long*)NULL);
+            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC);
         }
         if (!nResourceExists)
         {
@@ -4949,7 +4946,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
         sAlias.Format("LIVE%d", nContent);
         pGFF->WriteFieldCExoString(&cRoot, g_pAppManager->GetClientExoApp()->GetLiveContentName(nContent),
                                    sAlias.CStr());
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength() > 0)
         {
             nLiveContent |= 1 << (nContent - 1);
         }
@@ -5055,7 +5052,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
     UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
 
     unsigned long nEndTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
-    CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES", 0);
+    CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     {
         int nFillerSize = (1600 - XGetDisplayBlocks(sSavePath.CStr())) << 14;
         CExoFile cFiller(sDirectory + "Filler", 2057, "wb+");
@@ -5082,7 +5079,7 @@ void CServerExoAppInternal::StallEventSaveGame()
     CSWParty* pParty;
 
     sModuleName = GetModule()->GetModuleName();
-    int nAliasSeparator = sModuleName.Find(':', 0);
+    int nAliasSeparator = sModuleName.Find(':');
     if (nAliasSeparator != -1)
     {
         sModuleName = sModuleName.Right(sModuleName.GetLength() - nAliasSeparator - 1);
@@ -5154,7 +5151,7 @@ void CServerExoAppInternal::StallEventSaveGame()
         pGFF->WriteFieldCExoString(&stSaveInfo,
             g_pAppManager->GetClientExoApp()->GetLiveContentName(nContent),
             sLiveContentLabel.CStr());
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sLiveContentLabel, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sLiveContentLabel).GetLength() > 0)
         {
             nLiveContent |= 1 << (nContent - 1);
         }
@@ -5210,7 +5207,7 @@ void CServerExoAppInternal::StallEventSaveGame()
     g_pExoResMan->WriteSignatureFile(sSaveDirectory + "SAVE_HEADERVAR", aHeaderVarSignature);
     delete pERF;
     unsigned long nEndTime = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
-    CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES", 0);
+    CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     {
         int nFillerSize = (1600 - XGetDisplayBlocks(sSavePath.CStr())) << 14;
         CExoFile cFiller(sDirectory + "\\" + "Filler", 2057, "wb+");
@@ -5255,7 +5252,7 @@ void CServerExoAppInternal::StallEventSaveGame()
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
             ->SendServerToPlayerModule_SaveGameStatus(CSWSMessage::SAVEGAME_STATUS_COMPLETE);
         g_pAppManager->GetServerExoApp()->GetSWSMessage()
-            ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_SAVE_GAME, 0);
+            ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_SAVE_GAME);
     }
 }
 // PC 0x004B58A0  Xbox 0x0021BC40
@@ -5303,7 +5300,7 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,
     pProgressStats->m_nProgressTotal = 0;
     SendStartStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_SAVE_GAME);
 
-    sDirectory = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES", 0);
+    sDirectory = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     if (sDirectory != "")
     {
         CAurCamera* pModuleCamera =

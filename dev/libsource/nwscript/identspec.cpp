@@ -610,7 +610,7 @@ int CScriptCompilerInternal::GenerateIdentifierList()
 int CScriptCompilerInternal::PrintParseIdentifierFileError(int nChar, int nError)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(-nError, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(-nError, strRes);
 
     CExoString sFileName = m_pcIncludeFileStack[0].m_sFileName;
     OutputError(nError, sFileName, m_nLines, strRes.m_sString);

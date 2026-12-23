@@ -12,11 +12,11 @@ static inline void TraceLoadScreenHint();
 void CSWGuiLoadScreen::SetImage(const CResRef& cImage)
 {
 #ifdef _XBOX
-    if (g_pExoResMan->Exists(cImage, RESTYPE_TGA, (unsigned long*)0) ||
-        g_pExoResMan->Exists(cImage, 3006, (unsigned long*)0))
+    if (g_pExoResMan->Exists(cImage, RESTYPE_TGA) ||
+        g_pExoResMan->Exists(cImage, 3006))
 #else
-    if (g_pExoResMan->Exists(cImage, RESTYPE_TGA, (unsigned long*)0) ||
-        g_pExoResMan->Exists(cImage, RESTYPE_TPC, (unsigned long*)0))
+    if (g_pExoResMan->Exists(cImage, RESTYPE_TGA) ||
+        g_pExoResMan->Exists(cImage, RESTYPE_TPC))
 #endif
     {
         SetBackground(cImage);

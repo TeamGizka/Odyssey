@@ -251,7 +251,7 @@ BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature
         {
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot,
                                                                    0xFF) &&
-                pCreature->CanUseItem(pItem, FALSE))
+                pCreature->CanUseItem(pItem))
             {
                 bResult = TRUE;
             }
@@ -1415,7 +1415,7 @@ int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
         {
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem,
                                                                    nSlot) != 0 &&
-                pCreature->CanUseItem(pItem, FALSE))
+                pCreature->CanUseItem(pItem))
             {
                 bResult = TRUE;
             }

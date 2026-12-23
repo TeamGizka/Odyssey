@@ -377,10 +377,6 @@ public:
     static const unsigned long STRREF_SORT = 42566;
     static const unsigned long STRREF_COMPLETED_QUESTS = 32177;
     static const unsigned long STRREF_ACTIVE_QUESTS = 32178;
-    static const unsigned long STRREF_SORT_BY_DATE = 32173;
-    static const unsigned long STRREF_SORT_BY_NAME = 32174;
-    static const unsigned long STRREF_SORT_BY_PRIORITY = 32175;
-    static const unsigned long STRREF_SORT_BY_PLANET = 32176;
 
     static unsigned long s_pnSortLabels[4];
 

@@ -627,7 +627,6 @@ public:
 #ifdef _XBOX
     void SetLoadMusic(const CExoString& sMusic) { m_sLoadMusic = sMusic; }
 #else
-    int SetLoadMusic(const CExoString& sMusic);
 #endif
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
     void DisplayOptionsLoadError();

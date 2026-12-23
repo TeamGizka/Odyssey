@@ -62,11 +62,11 @@ int CSWGuiExtent::Load(CResGFF* pGFF, CResStruct& cStruct)
     nResult = pGFF->GetStructFromStruct(&cExtent, &cStruct, "EXTENT");
     if (nResult != 0)
     {
-        m_nLeft = pGFF->ReadFieldINT(&cExtent, "LEFT", bSuccess, 0);
-        m_nTop = pGFF->ReadFieldINT(&cExtent, "TOP", bSuccess, 0);
-        m_nWidth = pGFF->ReadFieldINT(&cExtent, "WIDTH", bSuccess, 0);
+        m_nLeft = pGFF->ReadFieldINT(&cExtent, "LEFT", bSuccess);
+        m_nTop = pGFF->ReadFieldINT(&cExtent, "TOP", bSuccess);
+        m_nWidth = pGFF->ReadFieldINT(&cExtent, "WIDTH", bSuccess);
         nResult = m_nHeight =
-            pGFF->ReadFieldINT(&cExtent, "HEIGHT", bSuccess, 0);
+            pGFF->ReadFieldINT(&cExtent, "HEIGHT", bSuccess);
     }
     return nResult;
 }

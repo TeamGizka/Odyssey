@@ -3327,7 +3327,7 @@ void CSWCVisualEffectOnObject::Update(unsigned long nTimeElapsed)
     }
     if (m_pSoundSource != NULL)
     {
-        m_pSoundSource->SetPosition(pObject->m_vPosition, 0.0f);
+        m_pSoundSource->SetPosition(pObject->m_vPosition);
     }
     if (m_bFading)
     {

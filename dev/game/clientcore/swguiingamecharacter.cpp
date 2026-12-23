@@ -555,7 +555,7 @@ void CSWGuiInGameCharacter::SetStats()
     if (nStat == nBase)
     {
         SetLabelBonusPenaltyColour(
-            m_lblDexMod, pServerStats->GetDEXMod(TRUE) - pServerStats->GetDEXMod(FALSE));
+            m_lblDexMod, pServerStats->GetDEXMod(TRUE) - pServerStats->GetDEXMod());
     }
     else
     {
@@ -563,7 +563,7 @@ void CSWGuiInGameCharacter::SetStats()
     }
     int nCapped = 0;
     m_lblFortitudeStat.m_cText.m_cParams.SetText(
-        pServerStats->GetFortSavingThrow(FALSE));
+        pServerStats->GetFortSavingThrow());
     SetLabelBonusPenaltyColour(
         m_lblFortitudeStat, pCreature->GetServerCreature()->GetTotalEffectBonus(
                                 CSWSCreature::EFFECT_BONUS_SAVING_THROW, NULL, nCapped, FALSE, FALSE,
@@ -571,7 +571,7 @@ void CSWGuiInGameCharacter::SetStats()
                                 CSWSCreature::EFFECT_BONUS_FILTER_ALL,
                                 CSWSCreature::EFFECT_BONUS_FILTER_ALL, FALSE));
     m_lblReflexStat.m_cText.m_cParams.SetText(
-        pServerStats->GetReflexSavingThrow(FALSE));
+        pServerStats->GetReflexSavingThrow());
     SetLabelBonusPenaltyColour(
         m_lblReflexStat, pCreature->GetServerCreature()->GetTotalEffectBonus(
                              CSWSCreature::EFFECT_BONUS_SAVING_THROW, NULL, nCapped, FALSE, FALSE,
@@ -579,7 +579,7 @@ void CSWGuiInGameCharacter::SetStats()
                              CSWSCreature::EFFECT_BONUS_FILTER_ALL,
                              CSWSCreature::EFFECT_BONUS_FILTER_ALL, FALSE));
     m_lblWillStat.m_cText.m_cParams.SetText(
-        pServerStats->GetWillSavingThrow(FALSE));
+        pServerStats->GetWillSavingThrow());
     SetLabelBonusPenaltyColour(
         m_lblWillStat, pCreature->GetServerCreature()->GetTotalEffectBonus(
                            CSWSCreature::EFFECT_BONUS_SAVING_THROW, NULL, nCapped, FALSE, FALSE,

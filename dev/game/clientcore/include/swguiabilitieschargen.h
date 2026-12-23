@@ -3,7 +3,6 @@
 
 class CCAppearanceInfo;
 class CCombatInformation;
-class CSWSObjectAction;
 class CSWGuiLevelUpPanel;
 class CExoLinkedListInternal;
 class CExoSoundSource;

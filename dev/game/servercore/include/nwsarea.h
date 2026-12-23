@@ -83,8 +83,6 @@ public:
     float m_fDistanceToGoal;
 };
 
-extern int g_nAreaGridWidth;
-extern int g_nAreaGridHeight;
 
 extern int DumpRoomBBox;
 extern int RenderTest;
@@ -204,7 +202,7 @@ public:
 
     virtual ~CSWSArea();
     virtual BOOL GetIsIDInExcludeList(OBJECT_ID oidObject,
-                                      CExoArrayList<CGameObject*>* pExcludeList);
+                                      CExoArrayList<CGameObject*>* pExcludeList = NULL);
     virtual CSWSArea* NWAreaAsSWSArea() { return this; }  // PC 0x00641DB0
     virtual BOOL HandleTransparentDoors(
         const Vector& vStart, const Vector& vEnd, float fDistance, float fWidth,
@@ -290,6 +288,8 @@ public:
     void GridDFSTransTablePut(int nX, int nY, int nScore, int nTieBreak);
     int GridDFSTransTableHash(int nX, int nY);
     void PathPointDFSTransTableInitialize();
+    int PathPointDFSTransTableHash(int nX, int nY);
+    float ComputeZFromLineSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPosition);
     BOOL PathPointDFSTransTableGet(float fX, float fY, float* pfScore,
                                    float* pfTieBreak);
     void PathPointDFSTransTablePut(float fX, float fY, float fScore,
@@ -452,7 +452,7 @@ public:
     void SaveArea(CERFFile* pERFFile, const CExoString& sName);
     void SaveGIT(CERFFile* pERFFile, const CExoString& sName,
                 CExoArrayList<OBJECT_ID>& lstPlayers);
-    BOOL AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame);
+    BOOL AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame = TRUE);
 
     void AddSubArea(CSWSObject* pObject)
     {

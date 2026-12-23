@@ -924,7 +924,7 @@ void AdminSay(CExoString sMessage)
 
     pServer->GetSWSMessage()->SendServerToPlayerChatMessage(
         SWSERVER_CHAT_SERVER_SHOUT, SWSERVER_INVALID_OBJECT_ID, sMessage,
-        CNetLayer::PLAYERID_ALL_CLIENTS, CExoString(""));
+        CNetLayer::PLAYERID_ALL_CLIENTS);
     printf("%s: %s \"%s\"\n", "Server", "Sent message to all clients", sMessage.CStr());
 }
 
@@ -977,7 +977,7 @@ static void SetInstanceAlias(const char* szAlias, int nInstance)
     }
 
     CExoString sAlias(szAlias);
-    CExoString sPath = g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, FALSE);
+    CExoString sPath = g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias);
     CExoString sInstancePath;
 
     if (sPath.GetLength() == 0)

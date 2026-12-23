@@ -134,8 +134,6 @@ public:
     void GetVertex(int nVertex, Vector* pvVertex);
     void GetFaceVertex(int nIndex, int nCorner, Vector& vVertex);
     int RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask);
-    int NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd, float fMinHeight,
-                             float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
     BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,
                         float fMaxHeight, float fRadius, CWalkHitInfo* pHitInfo);
 

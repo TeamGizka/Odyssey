@@ -98,7 +98,7 @@ public:
     OBJECT_ID GetObject(const CExoString& sName);
     CScriptLocation GetLocation(const CExoString& sName);
 
-    void SetInt(const CExoString& sName, int nValue, BOOL bLoading);
+    void SetInt(const CExoString& sName, int nValue, BOOL bLoading = FALSE);
     void SetFloat(const CExoString& sName, float fValue);
     void SetString(const CExoString& sName, CExoString& sValue);
     void SetObject(const CExoString& sName, OBJECT_ID oidValue);

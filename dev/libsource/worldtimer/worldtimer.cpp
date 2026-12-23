@@ -506,7 +506,7 @@ void CWorldTimer::AdvanceToTime(int nHour, int nMinute, int nSecond,
         }
     }
     SetWorldTime(ConvertToCalendarDay(nYear, nMonth, nDay),
-                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond), FALSE);
+                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond));
 }
 // PC 0x004AE3E0  Xbox 0x002772E0
 void CWorldTimer::SetWorldTime(unsigned long nYear, unsigned long nMonth,
@@ -549,7 +549,7 @@ CWorldTimer::CWorldTimer()
     m_nLastTimer = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     m_nPreviousSnapshotTime = m_nSnapshotTime;
     SetWorldTime(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY, DEFAULT_HOUR,
-                 DEFAULT_MINUTE, DEFAULT_SECOND, DEFAULT_MILLISECOND, FALSE);
+                 DEFAULT_MINUTE, DEFAULT_SECOND, DEFAULT_MILLISECOND);
     m_bPaused = FALSE;
 }
 // PC 0x004AE570  Xbox 0x00277470

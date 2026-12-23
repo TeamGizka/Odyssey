@@ -132,12 +132,12 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
             CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
             unsigned int nConfirmationValue;
             if (pCreature != NULL &&
-                pCreature->m_pStats->GetLevel(FALSE) * SELL_CONFIRM_VALUE_PER_LEVEL <=
+                pCreature->m_pStats->GetLevel() * SELL_CONFIRM_VALUE_PER_LEVEL <=
                     SELL_CONFIRM_VALUE_MAX)
             {
                 CSWSCreatureStats* pStats = pCreature->GetStats();
                 nConfirmationValue =
-                    pStats->GetLevel(FALSE) * SELL_CONFIRM_VALUE_PER_LEVEL;
+                    pStats->GetLevel() * SELL_CONFIRM_VALUE_PER_LEVEL;
             }
             else
                 nConfirmationValue = SELL_CONFIRM_VALUE_MAX;
@@ -192,7 +192,7 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
                 {
                     CSWSCreatureStats* pStats = pCreature->m_pStats;
                     nConfirmationValue =
-                        pStats->GetLevel(FALSE) * BUY_CONFIRM_VALUE_PER_LEVEL;
+                        pStats->GetLevel() * BUY_CONFIRM_VALUE_PER_LEVEL;
                 }
                 else
                     nConfirmationValue = BUY_CONFIRM_VALUE_DEFAULT;

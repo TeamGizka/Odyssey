@@ -519,7 +519,7 @@ void CSWSArea::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     if (nEventId == CServerAIMaster::EVENT_TIMED_EVENT)
     {
         if (pEventData != NULL)
-            g_pVirtualMachine->RunScriptSituation(pEventData, GetId(), TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, GetId());
     }
     else if (nEventId == CServerAIMaster::EVENT_SPAWN_BODY_BAG)
     {
@@ -719,10 +719,10 @@ void CSWSArea::DecreaseAILevelPriority()
 BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
 {
     BOOL bFieldRead;
-    m_pVersionInfo->m_nID = m_pRes->ReadFieldINT(pStruct, "ID", bFieldRead, 0);
-    m_pVersionInfo->m_nCreatorID = m_pRes->ReadFieldINT(pStruct, "Creator_ID", bFieldRead, 0);
-    m_pVersionInfo->m_nVersion = m_pRes->ReadFieldDWORD(pStruct, "Version", bFieldRead, 0);
-    m_sComments = m_pRes->ReadFieldCExoString(pStruct, "Comments", bFieldRead, "");
+    m_pVersionInfo->m_nID = m_pRes->ReadFieldINT(pStruct, "ID", bFieldRead);
+    m_pVersionInfo->m_nCreatorID = m_pRes->ReadFieldINT(pStruct, "Creator_ID", bFieldRead);
+    m_pVersionInfo->m_nVersion = m_pRes->ReadFieldDWORD(pStruct, "Version", bFieldRead);
+    m_sComments = m_pRes->ReadFieldCExoString(pStruct, "Comments", bFieldRead);
 
     int i;
     CResList cList;
@@ -740,26 +740,26 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
                 return FALSE;
             }
             pExpansion->m_sExpansionName = m_pRes->ReadFieldCExoLocString(
-                &cElement, "Expansion_Name", bFieldRead, CExoLocString());
-            pExpansion->m_nExpansionID = m_pRes->ReadFieldINT(&cElement, "Expansion_ID", bFieldRead, 0);
+                &cElement, "Expansion_Name", bFieldRead);
+            pExpansion->m_nExpansionID = m_pRes->ReadFieldINT(&cElement, "Expansion_ID", bFieldRead);
             m_lstExpansions.AddTail(pExpansion);
         }
     }
 
     CExoString sScript;
-    m_pRes->ReadFieldCResRef(pStruct, "OnHeartbeat", bFieldRead, "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(pStruct, "OnHeartbeat", bFieldRead).CopyToString(sScript);
     m_sScripts[SCRIPT_ON_HEARTBEAT] = sScript;
-    m_pRes->ReadFieldCResRef(pStruct, "OnUserDefined", bFieldRead, "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(pStruct, "OnUserDefined", bFieldRead).CopyToString(sScript);
     m_sScripts[SCRIPT_ON_USER_DEFINED] = sScript;
-    m_pRes->ReadFieldCResRef(pStruct, "OnEnter", bFieldRead, "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(pStruct, "OnEnter", bFieldRead).CopyToString(sScript);
     m_sScripts[SCRIPT_ON_ENTER] = sScript;
-    m_pRes->ReadFieldCResRef(pStruct, "OnExit", bFieldRead, "").CopyToString(sScript);
+    m_pRes->ReadFieldCResRef(pStruct, "OnExit", bFieldRead).CopyToString(sScript);
     m_sScripts[SCRIPT_ON_EXIT] = sScript;
-    m_lsName = m_pRes->ReadFieldCExoLocString(pStruct, "Name", bFieldRead, CExoLocString());
-    SetTag(m_pRes->ReadFieldCExoString(pStruct, "Tag", bFieldRead, ""));
-    m_nFlags = m_pRes->ReadFieldDWORD(pStruct, "Flags", bFieldRead, 0);
-    m_nCameraStyle = m_pRes->ReadFieldINT(pStruct, "CameraStyle", bFieldRead, 0);
-    m_cDefaultEnvMap = m_pRes->ReadFieldCResRef(pStruct, "DefaultEnvMap", bFieldRead, "");
+    m_lsName = m_pRes->ReadFieldCExoLocString(pStruct, "Name", bFieldRead);
+    SetTag(m_pRes->ReadFieldCExoString(pStruct, "Tag", bFieldRead));
+    m_nFlags = m_pRes->ReadFieldDWORD(pStruct, "Flags", bFieldRead);
+    m_nCameraStyle = m_pRes->ReadFieldINT(pStruct, "CameraStyle", bFieldRead);
+    m_cDefaultEnvMap = m_pRes->ReadFieldCResRef(pStruct, "DefaultEnvMap", bFieldRead);
     m_bHeaderLoaded = TRUE;
     if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nFollowState == 1)
         g_pAppManager->GetServerExoApp()->GetPartyTable()->SetPartyFollowState(0);
@@ -767,11 +767,11 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_bUnescapable = m_pRes->ReadFieldBYTE(pStruct, "Unescapable", bFieldRead, nUnescapableDefault);
     int nRestrictDefault = m_nPlayerRestrictMode;
     SetPlayerRestrictMode(m_pRes->ReadFieldBYTE(pStruct, "RestrictMode", bFieldRead, nRestrictDefault));
-    m_nChanceRain = m_pRes->ReadFieldINT(pStruct, "ChanceRain", bFieldRead, 0);
-    m_nChanceSnow = m_pRes->ReadFieldINT(pStruct, "ChanceSnow", bFieldRead, 0);
-    m_nChanceFog = m_pRes->ReadFieldINT(pStruct, "ChanceFog", bFieldRead, 0);
-    m_nChanceLightning = m_pRes->ReadFieldINT(pStruct, "ChanceLightning", bFieldRead, 0);
-    m_nWind = m_pRes->ReadFieldINT(pStruct, "WindPower", bFieldRead, 0);
+    m_nChanceRain = m_pRes->ReadFieldINT(pStruct, "ChanceRain", bFieldRead);
+    m_nChanceSnow = m_pRes->ReadFieldINT(pStruct, "ChanceSnow", bFieldRead);
+    m_nChanceFog = m_pRes->ReadFieldINT(pStruct, "ChanceFog", bFieldRead);
+    m_nChanceLightning = m_pRes->ReadFieldINT(pStruct, "ChanceLightning", bFieldRead);
+    m_nWind = m_pRes->ReadFieldINT(pStruct, "WindPower", bFieldRead);
     if (m_nFlags & AREA_FLAG_INTERIOR)
     {
         m_nChanceRain = 0;
@@ -780,51 +780,51 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
         m_nWind = 0;
         m_nChanceFog = 0;
     }
-    m_nMoonAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "MoonAmbientColor", bFieldRead, 0);
-    m_nMoonDiffuseColor = m_pRes->ReadFieldDWORD(pStruct, "MoonDiffuseColor", bFieldRead, 0);
-    m_nMoonFogColor = m_pRes->ReadFieldDWORD(pStruct, "MoonFogColor", bFieldRead, 0);
+    m_nMoonAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "MoonAmbientColor", bFieldRead);
+    m_nMoonDiffuseColor = m_pRes->ReadFieldDWORD(pStruct, "MoonDiffuseColor", bFieldRead);
+    m_nMoonFogColor = m_pRes->ReadFieldDWORD(pStruct, "MoonFogColor", bFieldRead);
     m_fMoonFogNear = m_pRes->ReadFieldFLOAT(pStruct, "MoonFogNear", bFieldRead, AREA_DEFAULT_FOG_DISTANCE);
     if (m_fMoonFogNear < 0.0f)
         m_fMoonFogNear = 0.0f;
     m_fMoonFogFar = m_pRes->ReadFieldFLOAT(pStruct, "MoonFogFar", bFieldRead, AREA_DEFAULT_FOG_DISTANCE);
     if (m_fMoonFogFar < 0.0f)
         m_fMoonFogFar = 0.0f;
-    m_bMoonFogOn = m_pRes->ReadFieldBYTE(pStruct, "MoonFogOn", bFieldRead, 0);
-    m_bMoonShadows = m_pRes->ReadFieldBYTE(pStruct, "MoonShadows", bFieldRead, 0);
-    m_nSunAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "SunAmbientColor", bFieldRead, 0);
-    m_nSunDiffuseColor = m_pRes->ReadFieldDWORD(pStruct, "SunDiffuseColor", bFieldRead, 0);
-    m_nSunFogColor = m_pRes->ReadFieldDWORD(pStruct, "SunFogColor", bFieldRead, 0);
+    m_bMoonFogOn = m_pRes->ReadFieldBYTE(pStruct, "MoonFogOn", bFieldRead);
+    m_bMoonShadows = m_pRes->ReadFieldBYTE(pStruct, "MoonShadows", bFieldRead);
+    m_nSunAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "SunAmbientColor", bFieldRead);
+    m_nSunDiffuseColor = m_pRes->ReadFieldDWORD(pStruct, "SunDiffuseColor", bFieldRead);
+    m_nSunFogColor = m_pRes->ReadFieldDWORD(pStruct, "SunFogColor", bFieldRead);
     m_fSunFogNear = m_pRes->ReadFieldFLOAT(pStruct, "SunFogNear", bFieldRead, AREA_DEFAULT_FOG_DISTANCE);
     if (m_fSunFogNear < 0.0f)
         m_fSunFogNear = 0.0f;
     m_fSunFogFar = m_pRes->ReadFieldFLOAT(pStruct, "SunFogFar", bFieldRead, AREA_DEFAULT_FOG_DISTANCE);
     if (m_fSunFogFar < 0.0f)
         m_fSunFogFar = 0.0f;
-    m_bSunFogOn = m_pRes->ReadFieldBYTE(pStruct, "SunFogOn", bFieldRead, 0);
-    m_bSunShadows = m_pRes->ReadFieldBYTE(pStruct, "SunShadows", bFieldRead, 0);
-    m_bDayNightCycle = m_pRes->ReadFieldBYTE(pStruct, "DayNightCycle", bFieldRead, 0);
-    m_bIsNight = m_pRes->ReadFieldBYTE(pStruct, "IsNight", bFieldRead, 0);
-    m_nDynAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "DynAmbientColor", bFieldRead, 0);
+    m_bSunFogOn = m_pRes->ReadFieldBYTE(pStruct, "SunFogOn", bFieldRead);
+    m_bSunShadows = m_pRes->ReadFieldBYTE(pStruct, "SunShadows", bFieldRead);
+    m_bDayNightCycle = m_pRes->ReadFieldBYTE(pStruct, "DayNightCycle", bFieldRead);
+    m_bIsNight = m_pRes->ReadFieldBYTE(pStruct, "IsNight", bFieldRead);
+    m_nDynAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "DynAmbientColor", bFieldRead);
     int nNoRestDefault = m_bNoRest;
     m_bNoRest = m_pRes->ReadFieldBYTE(pStruct, "NoRest", bFieldRead, nNoRestDefault);
     unsigned char nShadowOpacityDefault = m_nShadowOpacity;
     m_nShadowOpacity = m_pRes->ReadFieldBYTE(pStruct, "ShadowOpacity", bFieldRead, nShadowOpacityDefault);
-    m_nLightingScheme = m_pRes->ReadFieldBYTE(pStruct, "LightingScheme", bFieldRead, 0);
-    m_nModSpotCheck = m_pRes->ReadFieldINT(pStruct, "ModSpotCheck", bFieldRead, 0);
-    m_nModListenCheck = m_pRes->ReadFieldINT(pStruct, "ModListenCheck", bFieldRead, 0);
+    m_nLightingScheme = m_pRes->ReadFieldBYTE(pStruct, "LightingScheme", bFieldRead);
+    m_nModSpotCheck = m_pRes->ReadFieldINT(pStruct, "ModSpotCheck", bFieldRead);
+    m_nModListenCheck = m_pRes->ReadFieldINT(pStruct, "ModListenCheck", bFieldRead);
     m_bMiniGame = m_pRes->GetStructFromStruct(&cElement, pStruct, "MiniGame");
-    m_nLoadScreenID = m_pRes->ReadFieldWORD(pStruct, "LoadScreenID", bFieldRead, 0);
-    m_nGrassDiffuse = m_pRes->ReadFieldDWORD(pStruct, "Grass_Diffuse", bFieldRead, 0);
-    m_nGrassAmbient = m_pRes->ReadFieldDWORD(pStruct, "Grass_Ambient", bFieldRead, 0);
-    m_fGrassDensity = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Density", bFieldRead, 0.0f);
-    m_fGrassQuadSize = m_pRes->ReadFieldFLOAT(pStruct, "Grass_QuadSize", bFieldRead, 0.0f);
-    m_cGrassTexName = m_pRes->ReadFieldCResRef(pStruct, "Grass_TexName", bFieldRead, "");
+    m_nLoadScreenID = m_pRes->ReadFieldWORD(pStruct, "LoadScreenID", bFieldRead);
+    m_nGrassDiffuse = m_pRes->ReadFieldDWORD(pStruct, "Grass_Diffuse", bFieldRead);
+    m_nGrassAmbient = m_pRes->ReadFieldDWORD(pStruct, "Grass_Ambient", bFieldRead);
+    m_fGrassDensity = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Density", bFieldRead);
+    m_fGrassQuadSize = m_pRes->ReadFieldFLOAT(pStruct, "Grass_QuadSize", bFieldRead);
+    m_cGrassTexName = m_pRes->ReadFieldCResRef(pStruct, "Grass_TexName", bFieldRead);
     if (!m_cGrassTexName.IsValid())
         m_cGrassTexName = "grass";
-    m_fGrassProbability[GRASS_PROB_LL] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_LL", bFieldRead, 0.0f);
-    m_fGrassProbability[GRASS_PROB_LR] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_LR", bFieldRead, 0.0f);
-    m_fGrassProbability[GRASS_PROB_UL] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_UL", bFieldRead, 0.0f);
-    m_fGrassProbability[GRASS_PROB_UR] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_UR", bFieldRead, 0.0f);
+    m_fGrassProbability[GRASS_PROB_LL] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_LL", bFieldRead);
+    m_fGrassProbability[GRASS_PROB_LR] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_LR", bFieldRead);
+    m_fGrassProbability[GRASS_PROB_UL] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_UL", bFieldRead);
+    m_fGrassProbability[GRASS_PROB_UR] = m_pRes->ReadFieldFLOAT(pStruct, "Grass_Prob_UR", bFieldRead);
     m_fAlphaTest = m_pRes->ReadFieldFLOAT(pStruct, "AlphaTest", bFieldRead, AREA_DEFAULT_ALPHA_TEST);
 
     m_pRes->GetList(&cList, pStruct, "Rooms");
@@ -833,9 +833,9 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     for (i = 0; i < m_nRoomAudioCount; i++)
     {
         m_pRes->GetListElement(&cElement, &cList, i);
-        m_psRoomNames[i] = m_pRes->ReadFieldCExoString(&cElement, "RoomName", bFieldRead, "");
-        m_pnEnvAudio[i] = m_pRes->ReadFieldINT(&cElement, "EnvAudio", bFieldRead, 0);
-        m_pfAmbientScale[i] = m_pRes->ReadFieldFLOAT(&cElement, "AmbientScale", bFieldRead, 0.0f);
+        m_psRoomNames[i] = m_pRes->ReadFieldCExoString(&cElement, "RoomName", bFieldRead);
+        m_pnEnvAudio[i] = m_pRes->ReadFieldINT(&cElement, "EnvAudio", bFieldRead);
+        m_pfAmbientScale[i] = m_pRes->ReadFieldFLOAT(&cElement, "AmbientScale", bFieldRead);
         CResList cPartSounds;
         CResStruct cPart;
         if (m_pRes->GetList(&cPartSounds, &cElement, "PartSounds"))
@@ -846,10 +846,10 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
             {
                 m_pRes->GetListElement(&cPart, &cPartSounds, nPart);
                 m_lstRoomAudioNames.Add(m_psRoomNames[i]);
-                m_lstRoomAudioLooping.Add(m_pRes->ReadFieldBYTE(&cPart, "Looping", bFieldRead, 0));
-                m_lstRoomAudioModelParts.Add(m_pRes->ReadFieldCExoString(&cPart, "ModelPart", bFieldRead, ""));
-                m_lstRoomAudioOmenEvents.Add(m_pRes->ReadFieldCExoString(&cPart, "OmenEvent", bFieldRead, ""));
-                m_lstRoomAudioSounds.Add(m_pRes->ReadFieldCResRef(&cPart, "Sound", bFieldRead, ""));
+                m_lstRoomAudioLooping.Add(m_pRes->ReadFieldBYTE(&cPart, "Looping", bFieldRead));
+                m_lstRoomAudioModelParts.Add(m_pRes->ReadFieldCExoString(&cPart, "ModelPart", bFieldRead));
+                m_lstRoomAudioOmenEvents.Add(m_pRes->ReadFieldCExoString(&cPart, "OmenEvent", bFieldRead));
+                m_lstRoomAudioSounds.Add(m_pRes->ReadFieldCResRef(&cPart, "Sound", bFieldRead));
             }
         }
     }
@@ -859,37 +859,37 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     CExoString sMap;
     cArea.CopyToString(sArea);
     sMap.Format("lbl_map%s", sArea.CStr());
-    if (g_pExoResMan->Exists(sMap, RESTYPE_TGA, (unsigned long*)NULL) ||
-        g_pExoResMan->Exists(sMap, RESTYPE_TPC, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists(sMap, RESTYPE_TGA) ||
+        g_pExoResMan->Exists(sMap, RESTYPE_TPC))
     {
         if (m_pRes->GetStructFromStruct(&cElement, pStruct, "Map"))
         {
-            int nMapResX = m_pRes->ReadFieldINT(&cElement, "MapResX", bFieldRead, 0);
+            int nMapResX = m_pRes->ReadFieldINT(&cElement, "MapResX", bFieldRead);
             if (nMapResX == 0)
                 g_pAppManager->GetServerExoApp()->GetModule()->GetAreaMap()->Initialize(FALSE, 88, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 1);
             else
             {
-                unsigned long nNorthAxis = m_pRes->ReadFieldINT(&cElement, "NorthAxis", bFieldRead, 0);
+                unsigned long nNorthAxis = m_pRes->ReadFieldINT(&cElement, "NorthAxis", bFieldRead);
                 int nMapZoom = m_pRes->ReadFieldINT(&cElement, "MapZoom", bFieldRead, 1);
                 int nMapPt1X, nMapPt1Y, nMapPt2X, nMapPt2Y;
                 if (m_pRes->GetFieldType(&cElement, "MapPt1X", CResGFF::FIELD_INDEX_INVALID) == CResGFF::FIELD_FLOAT)
                 {
-                    nMapPt1X = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt1X", bFieldRead, 0.0f) * CSWSAreaMap::MAP_PIXEL_WIDTH + 0.5f);
-                    nMapPt1Y = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt1Y", bFieldRead, 0.0f) * CSWSAreaMap::MAP_PIXEL_HEIGHT + 0.5f);
-                    nMapPt2X = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt2X", bFieldRead, 0.0f) * CSWSAreaMap::MAP_PIXEL_WIDTH + 0.5f);
-                    nMapPt2Y = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt2Y", bFieldRead, 0.0f) * CSWSAreaMap::MAP_PIXEL_HEIGHT + 0.5f);
+                    nMapPt1X = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt1X", bFieldRead) * CSWSAreaMap::MAP_PIXEL_WIDTH + 0.5f);
+                    nMapPt1Y = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt1Y", bFieldRead) * CSWSAreaMap::MAP_PIXEL_HEIGHT + 0.5f);
+                    nMapPt2X = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt2X", bFieldRead) * CSWSAreaMap::MAP_PIXEL_WIDTH + 0.5f);
+                    nMapPt2Y = (int)floor(m_pRes->ReadFieldFLOAT(&cElement, "MapPt2Y", bFieldRead) * CSWSAreaMap::MAP_PIXEL_HEIGHT + 0.5f);
                 }
                 else
                 {
-                    nMapPt1X = m_pRes->ReadFieldINT(&cElement, "MapPt1X", bFieldRead, 0);
-                    nMapPt1Y = m_pRes->ReadFieldINT(&cElement, "MapPt1Y", bFieldRead, 0);
-                    nMapPt2X = m_pRes->ReadFieldINT(&cElement, "MapPt2X", bFieldRead, 0);
-                    nMapPt2Y = m_pRes->ReadFieldINT(&cElement, "MapPt2Y", bFieldRead, 0);
+                    nMapPt1X = m_pRes->ReadFieldINT(&cElement, "MapPt1X", bFieldRead);
+                    nMapPt1Y = m_pRes->ReadFieldINT(&cElement, "MapPt1Y", bFieldRead);
+                    nMapPt2X = m_pRes->ReadFieldINT(&cElement, "MapPt2X", bFieldRead);
+                    nMapPt2Y = m_pRes->ReadFieldINT(&cElement, "MapPt2Y", bFieldRead);
                 }
-                float fWorldPt1X = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt1X", bFieldRead, 0.0f);
-                float fWorldPt1Y = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt1Y", bFieldRead, 0.0f);
-                float fWorldPt2X = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt2X", bFieldRead, 0.0f);
-                float fWorldPt2Y = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt2Y", bFieldRead, 0.0f);
+                float fWorldPt1X = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt1X", bFieldRead);
+                float fWorldPt1Y = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt1Y", bFieldRead);
+                float fWorldPt2X = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt2X", bFieldRead);
+                float fWorldPt2Y = m_pRes->ReadFieldFLOAT(&cElement, "WorldPt2Y", bFieldRead);
                 g_pAppManager->GetServerExoApp()->GetModule()->GetAreaMap()->Initialize(
                     TRUE, nMapResX, nNorthAxis, fWorldPt1X, fWorldPt1Y, fWorldPt2X,
                     fWorldPt2Y, nMapPt1X, nMapPt1Y, nMapPt2X, nMapPt2Y, nMapZoom);
@@ -1028,11 +1028,11 @@ BOOL CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
             Vector vPosition;
             Vector vSafePosition;
             vPosition.m_fX = pRes->ReadFieldFLOAT(
-                &cStruct, "XPosition", bSuccess, 0.0f);
+                &cStruct, "XPosition", bSuccess);
             vPosition.m_fY = pRes->ReadFieldFLOAT(
-                &cStruct, "YPosition", bSuccess, 0.0f);
+                &cStruct, "YPosition", bSuccess);
             vPosition.m_fZ = pRes->ReadFieldFLOAT(
-                &cStruct, "ZPosition", bSuccess, 0.0f);
+                &cStruct, "ZPosition", bSuccess);
             if (ComputeSafeLocation(vPosition,
                     AREA_CREATURE_LOAD_SAFE_LOCATION_RADIUS,
                     pCreature->GetPathfindInformation(), TRUE, &vSafePosition))
@@ -1041,9 +1041,9 @@ BOOL CSWSArea::LoadCreatures(CResGFF* pRes, CResStruct* pStruct,
             pCreature->AddToArea(this, vPosition.m_fX, vPosition.m_fY,
                                 vPosition.m_fZ, bLoadingGame, FALSE);
             pCreature->SetOrientation(Vector(
-                pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess, 0.0f),
-                pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess, 0.0f),
-                pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess, 0.0f)));
+                pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess),
+                pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess),
+                pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess)));
         }
     }
     return TRUE;
@@ -1096,13 +1096,13 @@ BOOL CSWSArea::LoadItems(CResGFF* pRes, CResStruct* pStruct,
 
                     pItem->AddToArea(
                         this,
-                        pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f),
-                        pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f),
-                        pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f),
+                        pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess),
+                        pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess),
+                        pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess),
                         bLoadingGame == FALSE);
-                    vOrientation.m_fX = pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess, 0.0f);
-                    vOrientation.m_fY = pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess, 0.0f);
-                    vOrientation.m_fZ = pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess, 0.0f);
+                    vOrientation.m_fX = pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess);
+                    vOrientation.m_fY = pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess);
+                    vOrientation.m_fZ = pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess);
                     pItem->SetOrientation(vOrientation);
                 }
             }
@@ -1139,20 +1139,20 @@ BOOL CSWSArea::LoadEncounters(CResGFF* pRes, CResStruct* pStruct,
                             &cStruct, "TemplateResRef", bSuccess, cDefault);
 
                         if (!bSuccess ||
-                            pEncounter->LoadFromTemplate(cResRef, FALSE, NULL) == 0)
+                            pEncounter->LoadFromTemplate(cResRef) == 0)
                         {
                             delete pEncounter;
                             continue;
                         }
 
                         float fX = pRes->ReadFieldFLOAT(&cStruct, "XPosition",
-                                                        bSuccess, 0.0f);
+                                                        bSuccess);
                         float fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition",
-                                                        bSuccess, 0.0f);
+                                                        bSuccess);
                         Vector vPosition(fX, fY,
                                          pRes->ReadFieldFLOAT(&cStruct,
                                                               "ZPosition",
-                                                              bSuccess, 0.0f));
+                                                              bSuccess));
 
                         pEncounter->SetPosition(vPosition, TRUE, TRUE, FALSE);
                         if (pRes->GetList(&cSubList, &cStruct, "Geometry") &&
@@ -1222,12 +1222,9 @@ BOOL CSWSArea::LoadWaypoints(CResGFF* pRes, CResStruct* pStruct,
                     }
                     pWaypoint->AddToArea(
                         this,
-                        pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess,
-                                             0.0f),
-                        pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess,
-                                             0.0f),
-                        pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess,
-                                             0.0f),
+                        pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess),
+                        pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess),
+                        pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess),
                         bLoadingGame == FALSE);
 
                     Vector vPosition = pWaypoint->m_vPosition;
@@ -1269,11 +1266,11 @@ BOOL CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
                     if (bSuccess && pSound->LoadFromTemplate(cTemplate))
                     {
                         pSound->m_nGeneratedType = pRes->ReadFieldDWORD(
-                            &cStruct, "GeneratedType", bSuccess, 0);
-                        float fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f);
-                        float fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f);
+                            &cStruct, "GeneratedType", bSuccess);
+                        float fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess);
+                        float fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess);
                         Vector vPosition(
-                            pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f), fY, fZ);
+                            pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess), fY, fZ);
 
                         pSound->SetPosition(vPosition, TRUE, TRUE, FALSE);
                         pSound->AddToArea(this, bLoadingGame == FALSE);
@@ -1338,11 +1335,11 @@ BOOL CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
             }
 
             float fZ =
-                pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess, 0.0f);
+                pRes->ReadFieldFLOAT(&cStruct, "ZOrientation", bSuccess);
             float fY =
-                pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess, 0.0f);
+                pRes->ReadFieldFLOAT(&cStruct, "YOrientation", bSuccess);
             Vector vOrientation(
-                pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess, 0.0f),
+                pRes->ReadFieldFLOAT(&cStruct, "XOrientation", bSuccess),
                 fY, fZ);
 
             if (vOrientation.m_fX * vOrientation.m_fX + fY * fY + fZ * fZ >
@@ -1361,9 +1358,9 @@ BOOL CSWSArea::LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
             }
             pStore->AddToArea(
                 this,
-                pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f),
-                pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f),
-                pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f),
+                pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess),
+                pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess),
+                pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess),
                 bLoadingGame == FALSE);
         }
     }
@@ -1398,12 +1395,12 @@ BOOL CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
                     }
 
                     float fZ = pRes->ReadFieldFLOAT(&cStruct, "OrientationZ",
-                                                    bSuccess, 0.0f);
+                                                    bSuccess);
                     float fY = pRes->ReadFieldFLOAT(&cStruct, "OrientationY",
-                                                    bSuccess, 0.0f);
+                                                    bSuccess);
                     Vector vOrientation(pRes->ReadFieldFLOAT(&cStruct,
                                                              "OrientationX",
-                                                             bSuccess, 0.0f),
+                                                             bSuccess),
                                         fY, fZ);
 
                     if (vOrientation.m_fX * vOrientation.m_fX + fY * fY +
@@ -1423,12 +1420,9 @@ BOOL CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
                     }
                     pEffect->AddToArea(
                         this,
-                        pRes->ReadFieldFLOAT(&cStruct, "PositionX", bSuccess,
-                                             0.0f),
-                        pRes->ReadFieldFLOAT(&cStruct, "PositionY", bSuccess,
-                                             0.0f),
-                        pRes->ReadFieldFLOAT(&cStruct, "PositionZ", bSuccess,
-                                             0.0f),
+                        pRes->ReadFieldFLOAT(&cStruct, "PositionX", bSuccess),
+                        pRes->ReadFieldFLOAT(&cStruct, "PositionY", bSuccess),
+                        pRes->ReadFieldFLOAT(&cStruct, "PositionZ", bSuccess),
                         bLoadingGame == FALSE);
                 }
             }
@@ -1445,14 +1439,14 @@ BOOL CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
 
     if (pRes->GetStructFromStruct(&cStruct, pStruct, "AreaMap"))
     {
-        int nWidth = pRes->ReadFieldINT(&cStruct, "AreaMapResX", bFieldRead, 0);
-        int nHeight = pRes->ReadFieldINT(&cStruct, "AreaMapResY", bFieldRead, 0);
+        int nWidth = pRes->ReadFieldINT(&cStruct, "AreaMapResX", bFieldRead);
+        int nHeight = pRes->ReadFieldINT(&cStruct, "AreaMapResY", bFieldRead);
         unsigned long nDataSize = pRes->ReadFieldDWORD(
-            &cStruct, "AreaMapDataSize", bFieldRead, 0);
+            &cStruct, "AreaMapDataSize", bFieldRead);
         unsigned long* pData = new unsigned long[nDataSize];
 
         pRes->ReadFieldVOID(&cStruct, pData, nDataSize, "AreaMapData",
-                            bFieldRead, NULL);
+                            bFieldRead);
         if (bFieldRead)
         {
             CSWSModule* pModule =
@@ -1493,11 +1487,11 @@ BOOL CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
         int nCameraId = pRes->ReadFieldINT(&cStruct, "CameraID", bSuccess, -1);
         Vector vPosition = pRes->ReadFieldVector(&cStruct, "Position", bSuccess, vDefault);
         Quaternion qOrientation = pRes->ReadFieldQuaternion(&cStruct, "Orientation", bSuccess, qDefault);
-        float fPitch = pRes->ReadFieldFLOAT(&cStruct, "Pitch", bSuccess, 0.0f);
-        float fHeight = pRes->ReadFieldFLOAT(&cStruct, "Height", bSuccess, 0.0f);
+        float fPitch = pRes->ReadFieldFLOAT(&cStruct, "Pitch", bSuccess);
+        float fHeight = pRes->ReadFieldFLOAT(&cStruct, "Height", bSuccess);
         float fFieldOfView = pRes->ReadFieldFLOAT(
             &cStruct, "FieldOfView", bSuccess, GFF_CAMERA_DEFAULT_FIELD_OF_VIEW);
-        float fMicRange = pRes->ReadFieldFLOAT(&cStruct, "MicRange", bSuccess, 0.0f);
+        float fMicRange = pRes->ReadFieldFLOAT(&cStruct, "MicRange", bSuccess);
 
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         pClient->GetInGameGui()->SetPlaceableCamera(
@@ -1590,7 +1584,7 @@ BOOL CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
             }
 
             float fBearing =
-                pRes->ReadFieldFLOAT(&cStruct, "Bearing", bSuccess, 0.0f);
+                pRes->ReadFieldFLOAT(&cStruct, "Bearing", bSuccess);
             {
                 Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), fBearing);
                 pDoor->m_fBearing = fBearing;
@@ -1602,9 +1596,9 @@ BOOL CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
                 pDoor->LoadObjectState(pRes, &cStruct);
             }
             pDoor->AddToArea(
-                this, pRes->ReadFieldFLOAT(&cStruct, "X", bSuccess, 0.0f),
-                pRes->ReadFieldFLOAT(&cStruct, "Y", bSuccess, 0.0f),
-                pRes->ReadFieldFLOAT(&cStruct, "Z", bSuccess, 0.0f),
+                this, pRes->ReadFieldFLOAT(&cStruct, "X", bSuccess),
+                pRes->ReadFieldFLOAT(&cStruct, "Y", bSuccess),
+                pRes->ReadFieldFLOAT(&cStruct, "Z", bSuccess),
                 bLoadingGame == FALSE);
 
             if (pDoor->m_bTrapFlag)
@@ -1621,7 +1615,7 @@ int CSWSArea::LoadGIT(BOOL bLoadingGame)
     CResStruct cTopLevelStruct;
     BOOL bFieldRead;
 
-    if (!g_pExoResMan->Exists(m_cResRef, RESTYPE_GIT, (unsigned long*)NULL))
+    if (!g_pExoResMan->Exists(m_cResRef, RESTYPE_GIT))
         return 0;
 
     CResGFF* pRes = new CResGFF(RESTYPE_GIT, "GIT ", m_cResRef);
@@ -1638,9 +1632,9 @@ int CSWSArea::LoadGIT(BOOL bLoadingGame)
         m_ScriptVars.LoadVarTable(pRes, &cTopLevelStruct);
         m_lVarTable.LoadVarTable(pRes, &cTopLevelStruct);
         m_nCurrentWeather = pRes->ReadFieldBYTE(
-            &cTopLevelStruct, "CurrentWeather", bFieldRead, 0);
+            &cTopLevelStruct, "CurrentWeather", bFieldRead);
         m_bWeatherStarted = pRes->ReadFieldBYTE(
-            &cTopLevelStruct, "WeatherStarted", bFieldRead, 0);
+            &cTopLevelStruct, "WeatherStarted", bFieldRead);
 
         if (m_nFlags & AREA_FLAG_INTERIOR)
         {
@@ -1650,7 +1644,7 @@ int CSWSArea::LoadGIT(BOOL bLoadingGame)
     }
 
     BOOL bUseTemplates = pRes->ReadFieldBYTE(
-        &cTopLevelStruct, "UseTemplates", bFieldRead, 0);
+        &cTopLevelStruct, "UseTemplates", bFieldRead);
     LoadCreatures(pRes, &cTopLevelStruct, bLoadingGame, bUseTemplates);
     LoadItems(pRes, &cTopLevelStruct, bLoadingGame, bUseTemplates);
     LoadDoors(pRes, &cTopLevelStruct, bLoadingGame, bUseTemplates);
@@ -1717,11 +1711,11 @@ BOOL CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
                 }
                 pTrigger->m_sLinkedToModule = sLinkedToModule;
                 pTrigger->m_nLinkedToFlags = pRes->ReadFieldBYTE(
-                    &cStruct, "LinkedToFlags", bSuccess, 0);
+                    &cStruct, "LinkedToFlags", bSuccess);
 
-                fX = pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f);
-                fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f);
-                fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f);
+                fX = pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess);
+                fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess);
+                fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess);
                 pTrigger->SetPosition(Vector(fX, fY, fZ), TRUE, TRUE, FALSE);
                 CResList cGeometry;
                 if (pRes->GetList(&cGeometry, &cStruct, "Geometry"))
@@ -1734,9 +1728,9 @@ BOOL CSWSArea::LoadTriggers(CResGFF* pRes, CResStruct* pStruct,
                     delete pTrigger;
                     continue;
                 }
-                fX = pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess, 0.0f);
-                fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess, 0.0f);
-                fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess, 0.0f);
+                fX = pRes->ReadFieldFLOAT(&cStruct, "XPosition", bSuccess);
+                fY = pRes->ReadFieldFLOAT(&cStruct, "YPosition", bSuccess);
+                fZ = pRes->ReadFieldFLOAT(&cStruct, "ZPosition", bSuccess);
             }
 
             if (bLoadingGame)
@@ -1790,7 +1784,7 @@ BOOL CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
             }
 
             float fBearing = pRes->ReadFieldFLOAT(
-                &cStruct, "Bearing", bSuccess, 0.0f);
+                &cStruct, "Bearing", bSuccess);
             pPlaceable->m_fBearing = fBearing;
             Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), fBearing);
             pPlaceable->SetOrientation(qOrientation);
@@ -1800,9 +1794,9 @@ BOOL CSWSArea::LoadPlaceables(CResGFF* pRes, CResStruct* pStruct,
 
             pPlaceable->AddToArea(
                 this,
-                Vector(pRes->ReadFieldFLOAT(&cStruct, "X", bSuccess, 0.0f),
-                       pRes->ReadFieldFLOAT(&cStruct, "Y", bSuccess, 0.0f),
-                       pRes->ReadFieldFLOAT(&cStruct, "Z", bSuccess, 0.0f)),
+                Vector(pRes->ReadFieldFLOAT(&cStruct, "X", bSuccess),
+                       pRes->ReadFieldFLOAT(&cStruct, "Y", bSuccess),
+                       pRes->ReadFieldFLOAT(&cStruct, "Z", bSuccess)),
                 bLoadingGame);
 
             if (pPlaceable->m_nTrapFlag != 0)
@@ -1832,32 +1826,32 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
         return FALSE;
 
     pMessage->WriteOBJECTIDServer(m_nId);
-    pMessage->WriteCResRef(m_cResRef, 16);
-    pMessage->WriteCExoLocStringServer(m_lsName, 0);
-    pMessage->WriteINT(nPlayerId, 32);
-    pMessage->WriteINT(nAreaId, 32);
-    pMessage->WriteINT(nFlags, 32);
-    pMessage->WriteDWORD(m_nFlags, 32);
-    pMessage->WriteINT(m_nCameraStyle, 32);
-    pMessage->WriteCResRef(m_cDefaultEnvMap, 16);
+    pMessage->WriteCResRef(m_cResRef);
+    pMessage->WriteCExoLocStringServer(m_lsName);
+    pMessage->WriteINT(nPlayerId);
+    pMessage->WriteINT(nAreaId);
+    pMessage->WriteINT(nFlags);
+    pMessage->WriteDWORD(m_nFlags);
+    pMessage->WriteINT(m_nCameraStyle);
+    pMessage->WriteCResRef(m_cDefaultEnvMap);
     pMessage->WriteBYTE(m_bMiniGame, 8);
-    pMessage->WriteDWORD(m_nMoonAmbientColor, 32);
-    pMessage->WriteDWORD(m_nMoonDiffuseColor, 32);
+    pMessage->WriteDWORD(m_nMoonAmbientColor);
+    pMessage->WriteDWORD(m_nMoonDiffuseColor);
     pMessage->WriteBYTE(m_bMoonFogOn, 8);
-    pMessage->WriteDWORD(m_nMoonFogColor, 32);
-    pMessage->WriteFLOAT(m_fMoonFogNear, 1.0f, 32);
-    pMessage->WriteFLOAT(m_fMoonFogFar, 1.0f, 32);
+    pMessage->WriteDWORD(m_nMoonFogColor);
+    pMessage->WriteFLOAT(m_fMoonFogNear);
+    pMessage->WriteFLOAT(m_fMoonFogFar);
     pMessage->WriteBOOL(m_bMoonShadows);
-    pMessage->WriteDWORD(m_nSunAmbientColor, 32);
-    pMessage->WriteDWORD(m_nSunDiffuseColor, 32);
+    pMessage->WriteDWORD(m_nSunAmbientColor);
+    pMessage->WriteDWORD(m_nSunDiffuseColor);
     pMessage->WriteBYTE(m_bSunFogOn, 8);
-    pMessage->WriteDWORD(m_nSunFogColor, 32);
-    pMessage->WriteFLOAT(m_fSunFogNear, 1.0f, 32);
-    pMessage->WriteFLOAT(m_fSunFogFar, 1.0f, 32);
+    pMessage->WriteDWORD(m_nSunFogColor);
+    pMessage->WriteFLOAT(m_fSunFogNear);
+    pMessage->WriteFLOAT(m_fSunFogFar);
     pMessage->WriteBOOL(m_bSunShadows);
     pMessage->WriteBYTE(m_bDayNightCycle, 8);
     pMessage->WriteBYTE(m_bIsNight, 8);
-    pMessage->WriteDWORD(m_nDynAmbientColor, 32);
+    pMessage->WriteDWORD(m_nDynAmbientColor);
     pMessage->WriteBYTE(m_bNoRest, 8);
     pMessage->WriteBYTE(m_nShadowOpacity, 8);
     m_pAmbientSound->PackIntoMessage(pMessage);
@@ -1871,20 +1865,20 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
     unsigned char nDuskHour =
         g_pAppManager->GetServerExoApp()->GetModule()->m_nDuskHour;
     pMessage->WriteBYTE(nDawnDusk, 8);
-    pMessage->WriteDWORD(nTime, 32);
+    pMessage->WriteDWORD(nTime);
     pMessage->WriteBYTE(nHour, 8);
     pMessage->WriteBYTE(nDay, 8);
     pMessage->WriteBYTE(nMonth, 8);
-    pMessage->WriteDWORD(nYear, 32);
+    pMessage->WriteDWORD(nYear);
     pMessage->WriteBYTE(nDawnHour, 8);
     pMessage->WriteBYTE(nDuskHour, 8);
-    pMessage->WriteCResRef(m_cGrassTexName, 16);
-    pMessage->WriteFLOAT(m_fGrassDensity, 1.0f, 32);
-    pMessage->WriteFLOAT(m_fGrassQuadSize, 1.0f, 32);
-    pMessage->WriteDWORD(m_nGrassDiffuse, 32);
-    pMessage->WriteDWORD(m_nGrassAmbient, 32);
+    pMessage->WriteCResRef(m_cGrassTexName);
+    pMessage->WriteFLOAT(m_fGrassDensity);
+    pMessage->WriteFLOAT(m_fGrassQuadSize);
+    pMessage->WriteDWORD(m_nGrassDiffuse);
+    pMessage->WriteDWORD(m_nGrassAmbient);
     for (i = 0; i < 4; i++)
-        pMessage->WriteFLOAT(m_fGrassProbability[i], 1.0f, 32);
+        pMessage->WriteFLOAT(m_fGrassProbability[i]);
     pMessage->WriteBYTE(m_nChanceLightning, 8);
     pMessage->WriteBYTE(m_nWind, 8);
     if (m_nOverrideWeatherType == WEATHER_AUTOMATIC)
@@ -1897,27 +1891,27 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
         pMessage->WriteBYTE(m_nOverrideWeatherType, 8);
         pMessage->WriteBOOL(TRUE);
     }
-    pMessage->WriteFLOAT(m_fAlphaTest, 1.0f, 32);
-    pMessage->WriteINT(m_nRoomAudioCount, 32);
+    pMessage->WriteFLOAT(m_fAlphaTest);
+    pMessage->WriteINT(m_nRoomAudioCount);
     for (i = 0; i < m_nRoomAudioCount; i++)
     {
-        pMessage->WriteCExoString(m_psRoomNames[i], 32);
-        pMessage->WriteINT(m_pnEnvAudio[i], 32);
-        pMessage->WriteFLOAT(m_pfAmbientScale[i], 1.0f, 32);
+        pMessage->WriteCExoString(m_psRoomNames[i]);
+        pMessage->WriteINT(m_pnEnvAudio[i]);
+        pMessage->WriteFLOAT(m_pfAmbientScale[i]);
     }
-    pMessage->WriteINT(m_nRoomAudioEntryCount, 32);
+    pMessage->WriteINT(m_nRoomAudioEntryCount);
     for (i = 0; i < m_nRoomAudioEntryCount; i++)
     {
-        pMessage->WriteCExoString(m_lstRoomAudioNames[i], 32);
+        pMessage->WriteCExoString(m_lstRoomAudioNames[i]);
         pMessage->WriteBOOL(m_lstRoomAudioLooping[i]);
-        pMessage->WriteCExoString(m_lstRoomAudioModelParts[i], 32);
-        pMessage->WriteCExoString(m_lstRoomAudioOmenEvents[i], 32);
-        pMessage->WriteCResRef(m_lstRoomAudioSounds[i], 16);
+        pMessage->WriteCExoString(m_lstRoomAudioModelParts[i]);
+        pMessage->WriteCExoString(m_lstRoomAudioOmenEvents[i]);
+        pMessage->WriteCResRef(m_lstRoomAudioSounds[i]);
     }
     pMessage->WriteDWORD(g_pAppManager->GetServerExoApp()->GetModule()->
-                             GetAreaMap()->GetOrientation(), 32);
-    pMessage->WriteINT(m_nWidth, 32);
-    pMessage->WriteINT(m_nHeight, 32);
+                             GetAreaMap()->GetOrientation());
+    pMessage->WriteINT(m_nWidth);
+    pMessage->WriteINT(m_nHeight);
 
     Vector vPosition;
     i = 0;
@@ -1940,7 +1934,7 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
                 lstSounds.Add(m_aGameObjects[i]);
         }
     }
-    pMessage->WriteINT(nWaypoints, 32);
+    pMessage->WriteINT(nWaypoints);
 #ifdef _XBOX
     int nWaypointsWritten = 0;
 #endif
@@ -1954,11 +1948,11 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
             {
                 pMessage->WriteOBJECTIDServer(pWaypoint->GetId());
                 vPosition = pWaypoint->m_vPosition;
-                pMessage->WriteFLOAT(vPosition.m_fX, 1.0f, 32);
-                pMessage->WriteFLOAT(vPosition.m_fY, 1.0f, 32);
-                pMessage->WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
+                pMessage->WriteFLOAT(vPosition.m_fX);
+                pMessage->WriteFLOAT(vPosition.m_fY);
+                pMessage->WriteFLOAT(vPosition.m_fZ);
                 pMessage->WriteBOOL(pWaypoint->GetMapNoteEnabled());
-                pMessage->WriteCExoLocStringServer(pWaypoint->m_lsMapNote, 0);
+                pMessage->WriteCExoLocStringServer(pWaypoint->m_lsMapNote);
 #ifdef _XBOX
                 nWaypointsWritten++;
 #endif
@@ -1993,30 +1987,30 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
             }
         }
     }
-    pMessage->WriteINT(lstMapPins.num, 32);
+    pMessage->WriteINT(lstMapPins.num);
     if (lstMapPins.num > 0)
     {
         for (i = 0; i < lstMapPins.num; i++)
         {
-            pMessage->WriteINT(lstMapPins[i], 32);
+            pMessage->WriteINT(lstMapPins[i]);
             sVariable.Format("NW_MAP_PIN_NTRY_%i", lstMapPins[i]);
             sMapNote = pVars->GetString(sVariable);
-            pMessage->WriteCExoString(sMapNote, 32);
+            pMessage->WriteCExoString(sMapNote);
             sVariable.Format("NW_MAP_PIN_XPOS_%i", lstMapPins[i]);
             Vector vMapPinPosition;
             vMapPinPosition.m_fX = pVars->GetFloat(sVariable);
-            pMessage->WriteFLOAT(vMapPinPosition.m_fX, 1.0f, 32);
+            pMessage->WriteFLOAT(vMapPinPosition.m_fX);
             sVariable.Format("NW_MAP_PIN_YPOS_%i", lstMapPins[i]);
             vMapPinPosition.m_fY = pVars->GetFloat(sVariable);
-            pMessage->WriteFLOAT(vMapPinPosition.m_fY, 1.0f, 32);
+            pMessage->WriteFLOAT(vMapPinPosition.m_fY);
             sVariable.Format("NW_MAP_PIN_ZPOS_%i", lstMapPins[i]);
             vMapPinPosition.m_fZ = pVars->GetFloat(sVariable);
-            pMessage->WriteFLOAT(vMapPinPosition.m_fZ, 1.0f, 32);
+            pMessage->WriteFLOAT(vMapPinPosition.m_fZ);
         }
     }
 
     unsigned short nSounds = lstSounds.num;
-    pMessage->WriteWORD(nSounds, 16);
+    pMessage->WriteWORD(nSounds);
     for (unsigned short nSound = 0; nSound < nSounds; nSound++)
     {
         if (pObjectArray->GetGameObject(lstSounds[nSound], &pObject) ==
@@ -2041,7 +2035,7 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
                 nStaticPlaceables++;
         }
     }
-    pMessage->WriteWORD(nLights, 16);
+    pMessage->WriteWORD(nLights);
     for (i = 0; i < m_aGameObjects.num; i++)
     {
         CSWSPlaceable* pPlaceable = g_pAppManager->GetServerExoApp()->
@@ -2052,12 +2046,12 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
             pMessage->WriteOBJECTIDServer(pPlaceable->GetId());
             unsigned char nAppearance = pPlaceable->m_nAppearance;
             pMessage->WriteBYTE(nAppearance, 8);
-            pMessage->WriteFLOAT(vPosition.m_fX, 1.0f, 32);
-            pMessage->WriteFLOAT(vPosition.m_fY, 1.0f, 32);
-            pMessage->WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
+            pMessage->WriteFLOAT(vPosition.m_fX);
+            pMessage->WriteFLOAT(vPosition.m_fY);
+            pMessage->WriteFLOAT(vPosition.m_fZ);
         }
     }
-    pMessage->WriteWORD(nStaticPlaceables, 16);
+    pMessage->WriteWORD(nStaticPlaceables);
     for (i = 0; i < m_aGameObjects.num; i++)
     {
         CSWSPlaceable* pPlaceable = g_pAppManager->GetServerExoApp()->
@@ -2069,12 +2063,12 @@ BOOL CSWSArea::PackAreaIntoMessage(int nPlayerId, int nAreaId, int nFlags,
             pMessage->WriteOBJECTIDServer(pPlaceable->GetId());
             unsigned char nAppearance = pPlaceable->m_nAppearance;
             pMessage->WriteBYTE(nAppearance, 8);
-            pMessage->WriteFLOAT(vPosition.m_fX, 1.0f, 32);
-            pMessage->WriteFLOAT(vPosition.m_fY, 1.0f, 32);
-            pMessage->WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
-            pMessage->WriteFLOAT(vOrientation.m_fX, 1.0f, 32);
-            pMessage->WriteFLOAT(vOrientation.m_fY, 1.0f, 32);
-            pMessage->WriteFLOAT(vOrientation.m_fZ, 1.0f, 32);
+            pMessage->WriteFLOAT(vPosition.m_fX);
+            pMessage->WriteFLOAT(vPosition.m_fY);
+            pMessage->WriteFLOAT(vPosition.m_fZ);
+            pMessage->WriteFLOAT(vOrientation.m_fX);
+            pMessage->WriteFLOAT(vOrientation.m_fY);
+            pMessage->WriteFLOAT(vOrientation.m_fZ);
         }
     }
     return TRUE;
@@ -2859,7 +2853,7 @@ void CSWSArea::BudgeCreatures(const Vector& vCentre, const Vector& vMin,
                             ->GetDoorByGameObjectID(oidObject);
                         if (pDoor != NULL)
                         {
-                            vDestination = pDoor->GetNearestActionPoint(vPosition, FALSE);
+                            vDestination = pDoor->GetNearestActionPoint(vPosition);
                         }
                         else
                         {
@@ -2898,7 +2892,7 @@ BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
     CResStruct cStruct;
     CResList cList;
 
-    if (g_pExoResMan->Exists(m_cResRef, RESTYPE_PTH, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists(m_cResRef, RESTYPE_PTH))
     {
         CResGFF* pRes = new CResGFF(RESTYPE_PTH, "PTH ", m_cResRef);
 
@@ -2924,16 +2918,16 @@ BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
                     pRes->GetElementType(&cStruct) == GFF_STRUCT_PATH_POINT)
                 {
                     m_pPathPoints[i].m_fX = pRes->ReadFieldFLOAT(
-                        &cStruct, "X", bFieldRead, 0.0f);
+                        &cStruct, "X", bFieldRead);
                     bSuccess &= bFieldRead;
                     m_pPathPoints[i].m_fY = pRes->ReadFieldFLOAT(
-                        &cStruct, "Y", bFieldRead, 0.0f);
+                        &cStruct, "Y", bFieldRead);
                     bSuccess &= bFieldRead;
                     m_pPathPoints[i].m_nConnectionCount = pRes->ReadFieldDWORD(
-                        &cStruct, "Conections", bFieldRead, 0);
+                        &cStruct, "Conections", bFieldRead);
                     bSuccess &= bFieldRead;
                     m_pPathPoints[i].m_nFirstConnection = pRes->ReadFieldDWORD(
-                        &cStruct, "First_Conection", bFieldRead, 0);
+                        &cStruct, "First_Conection", bFieldRead);
                     bSuccess &= bFieldRead;
                 }
             }
@@ -2949,7 +2943,7 @@ BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
                     pRes->GetElementType(&cStruct) == GFF_STRUCT_PATH_CONNECTION)
                 {
                     m_pPathConnections[i] = pRes->ReadFieldDWORD(
-                        &cStruct, "Destination", bFieldRead, 0);
+                        &cStruct, "Destination", bFieldRead);
                     bSuccess &= bFieldRead;
                 }
             }
@@ -3414,7 +3408,7 @@ void CSWSArea::ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
         if (pEffect->GetString(2) != "")
             pAreaEffect->m_asScripts[CSWSAreaOfEffectObject::SCRIPT_ON_EXIT] =
                 pEffect->GetString(2);
-        pAreaEffect->AddToArea(this, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, TRUE);
+        pAreaEffect->AddToArea(this, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
     }
     else if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_SUMMON_CREATURE)
     {
@@ -3426,7 +3420,7 @@ void CSWSArea::ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
             pEffect->SetFloat(0, vPosition.m_fX);
             pEffect->SetFloat(1, vPosition.m_fY);
             pEffect->SetFloat(2, vPosition.m_fZ);
-            pCreator->ApplyEffect(pEffect, FALSE, FALSE);
+            pCreator->ApplyEffect(pEffect);
             return;
         }
     }

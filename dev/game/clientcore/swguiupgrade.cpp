@@ -1898,11 +1898,11 @@ void CSWGuiUpgrade::GetArmorModelAndTextureResRef(
     if (bFound)
     {
         sTexture.Format("%s%02d", sTexture.CStr(), nTexture);
-        if (!g_pExoResMan->Exists(sTexture, RESTYPE_TGA, (unsigned long*)0) &&
+        if (!g_pExoResMan->Exists(sTexture, RESTYPE_TGA) &&
 #ifdef _XBOX
-            !g_pExoResMan->Exists(sTexture, 3006, (unsigned long*)0))
+            !g_pExoResMan->Exists(sTexture, 3006))
 #else
-            !g_pExoResMan->Exists(sTexture, RESTYPE_TPC, (unsigned long*)0))
+            !g_pExoResMan->Exists(sTexture, RESTYPE_TPC))
 #endif
         {
             sTexture.Format("%s%02d", sModel.CStr(), 1);

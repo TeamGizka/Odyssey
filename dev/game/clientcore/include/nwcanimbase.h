@@ -88,7 +88,6 @@ public:
 
     static const unsigned char MODEL_SLOT_HEAD = 254;
 
-    static const unsigned char MODEL_SLOT_ITEM_VISUAL_EFFECT = 252;
 
     enum
     {

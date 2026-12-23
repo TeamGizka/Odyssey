@@ -2180,8 +2180,8 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x006B9970  Xbox 0x000EC730
     CExoString sDefense(m_pCreature->GetServerCreature()->GetArmorClass());
     m_lblDef.m_cText.m_cParams.SetText(sDefense);
     CExoString sVitality;
-    sVitality.Format("%d/%d", m_pCreature->GetServerCreature()->GetCurrentHitPoints(FALSE),
-                     m_pCreature->GetServerCreature()->GetMaxHitPoints(TRUE));
+    sVitality.Format("%d/%d", m_pCreature->GetServerCreature()->GetCurrentHitPoints(),
+                     m_pCreature->GetServerCreature()->GetMaxHitPoints());
     m_lblVitality.m_cText.m_cParams.SetText(sVitality);
     if (m_lblVitality.m_cText.GetIdealHeight() > m_lblVitality.m_cText.GetFontHeight())
     {

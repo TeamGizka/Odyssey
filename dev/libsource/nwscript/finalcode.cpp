@@ -186,7 +186,7 @@ void CScriptCompilerInternal::ClearUserDefinedIdentifiers()
 int CScriptCompilerInternal::OutputIdentifierError(const CExoString& sFunctionName, int nError)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(-nError, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(-nError, strRes);
 
     CExoString sFileName = m_pcIncludeFileStack[m_nCompileFileLevel].m_sFileName;
     CExoString sErrorText;
@@ -511,7 +511,7 @@ void CScriptCompilerInternal::PrintBinaryAddress()
 int CScriptCompilerInternal::OutputWalkTreeError(int nError, CScriptParseTreeNode* pNode)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(-nError, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(-nError, strRes);
 
     CExoString sFileName = m_pcIncludeFileStack[m_nCompileFileLevel].m_sFileName;
 

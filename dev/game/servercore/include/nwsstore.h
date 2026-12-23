@@ -45,7 +45,7 @@ public:
     BOOL RemoveItem(CSWSItem* pItem);
     BOOL GetItemInInventory(OBJECT_ID oidItem);
     BOOL SaveStore(CResGFF* pRes, CResStruct* pStruct);
-    int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bRunScripts);
+    int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bRunScripts = TRUE);
     void RemoveFromArea();
     BOOL SellItem(CSWSItem* pItem, CSWSCreature* pCreature);
     void RemoveCustomer(class CSWSPlayer* pPlayer);

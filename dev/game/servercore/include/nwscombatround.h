@@ -337,7 +337,7 @@ public:
     int GetBaseDamage();
     void SetDamage(unsigned short nDamageFlags, int nDamage);
     void AddDamage(unsigned short nDamageFlags, int nDamage, BOOL bAddToBase);
-    int GetTotalDamage(BOOL bIncludeBase);
+    int GetTotalDamage(BOOL bIncludeBase = FALSE);
     unsigned short GetAttackType() { return m_nAttackType; }
     unsigned char GetAttackMode() { return m_nAttackMode; }
     BOOL SaveData(CResGFF* pRes, CResStruct* pStruct);
@@ -432,8 +432,8 @@ public:
     ~CSWSCombatRound();
 
     void SetSpellCastRound(int nSpellId, int nRound);
-    void SetRoundPaused(BOOL bPaused, OBJECT_ID oidPauser);
-    void SetPauseTimer(int nTime, BOOL bInfinite);
+    void SetRoundPaused(BOOL bPaused, OBJECT_ID oidPauser = OBJECT_INVALID);
+    void SetPauseTimer(int nTime, BOOL bInfinite = FALSE);
     BOOL CheckActionLength(OBJECT_ID oidAction, int nLength);
     BOOL CheckActionLengthAtTime(OBJECT_ID oidAction, int nLength,
                                  int nTime);
@@ -463,7 +463,7 @@ public:
     BOOL HasCreatureWeapons();
     unsigned char GetTotalAttacks();
     unsigned short GetSpecialAttackID(int nAttack);
-    void DecrementRoundLength(int nAmount, BOOL bClamp);
+    void DecrementRoundLength(int nAmount, BOOL bClamp = FALSE);
     BOOL GetActionPending();
     BOOL GetAttackActionPending();
     BOOL GetSpellActionPending();
@@ -512,7 +512,7 @@ public:
     void InsertSpecialAttack(unsigned short nAttack, int nIndex);
     void ClearAllSpecialAttacks();
     void AddReaction(int nReactionDelay, int nAnimationTime, int nPosition);
-    CSWSItem* GetCurrentAttackWeapon(int nAttack);
+    CSWSItem* GetCurrentAttackWeapon(int nAttack = 0);
     void StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged, BOOL bMaster,
                           unsigned short nFeat, BOOL bUseAttackResult);
 

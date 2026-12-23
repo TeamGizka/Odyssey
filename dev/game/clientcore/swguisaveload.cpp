@@ -123,14 +123,14 @@ inline void KOTOR_AUTOSAVE_PARAMS::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruc
     m_sMovie6 = pGFF->ReadFieldCExoString(&cStruct, "MOVIE6", bSuccess,
                                          m_sMovie6);
 
-    unsigned long nYear = pGFF->ReadFieldDWORD(&cStruct, "TIME_YEAR", bSuccess, 0);
-    unsigned char nMonth = pGFF->ReadFieldBYTE(&cStruct, "TIME_MONTH", bSuccess, 0);
-    unsigned char nDay = pGFF->ReadFieldBYTE(&cStruct, "TIME_DAY", bSuccess, 0);
-    unsigned char nHour = pGFF->ReadFieldBYTE(&cStruct, "TIME_HOUR", bSuccess, 0);
-    unsigned short nMinute = pGFF->ReadFieldWORD(&cStruct, "TIME_MINUTE", bSuccess, 0);
-    unsigned short nSecond = pGFF->ReadFieldWORD(&cStruct, "TIME_SECOND", bSuccess, 0);
+    unsigned long nYear = pGFF->ReadFieldDWORD(&cStruct, "TIME_YEAR", bSuccess);
+    unsigned char nMonth = pGFF->ReadFieldBYTE(&cStruct, "TIME_MONTH", bSuccess);
+    unsigned char nDay = pGFF->ReadFieldBYTE(&cStruct, "TIME_DAY", bSuccess);
+    unsigned char nHour = pGFF->ReadFieldBYTE(&cStruct, "TIME_HOUR", bSuccess);
+    unsigned short nMinute = pGFF->ReadFieldWORD(&cStruct, "TIME_MINUTE", bSuccess);
+    unsigned short nSecond = pGFF->ReadFieldWORD(&cStruct, "TIME_SECOND", bSuccess);
     unsigned short nMillisecond = pGFF->ReadFieldWORD(&cStruct, "TIME_MILLISECOND",
-                                                     bSuccess, 0);
+                                                     bSuccess);
     m_nTimeYear = nYear;
     m_nTimeMonth = nMonth;
     m_nTimeDay = nDay;
@@ -138,8 +138,8 @@ inline void KOTOR_AUTOSAVE_PARAMS::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruc
     m_nTimeMinute = nMinute;
     m_nTimeSecond = nSecond;
     m_nTimeMillisecond = nMillisecond;
-    m_nTimePauseDay = pGFF->ReadFieldDWORD(&cStruct, "TIME_PAUSEDAY", bSuccess, 0);
-    m_nTimePauseTime = pGFF->ReadFieldDWORD(&cStruct, "TIME_PAUSETIME", bSuccess, 0);
+    m_nTimePauseDay = pGFF->ReadFieldDWORD(&cStruct, "TIME_PAUSEDAY", bSuccess);
+    m_nTimePauseTime = pGFF->ReadFieldDWORD(&cStruct, "TIME_PAUSETIME", bSuccess);
 
     CResStruct cStatusSummary;
     if (pGFF->GetStructFromStruct(&cStatusSummary, &cStruct, "STATUSSUMMARY"))
@@ -598,7 +598,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
 #ifndef _XBOX
             m_btnDelete.SetEnabled(TRUE);
 #endif
-            int nSeparator = pEntry->m_sAreaName.Find("-", 0);
+            int nSeparator = pEntry->m_sAreaName.Find("-");
             if (nSeparator == -1)
             {
                 m_lblPlanetName.m_cText.m_cParams.SetText(pEntry->m_sAreaName);
@@ -705,7 +705,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     CExoString sDirectory;
     CExoString sTemp;
 
-    int nSeparator = sSaveDirectory.Find(" - ", 0);
+    int nSeparator = sSaveDirectory.Find(" - ");
     m_nSaveGame = sSaveDirectory.Left(nSeparator).AsINT();
     m_sGameName = sSaveDirectory.Right(sSaveDirectory.GetLength() - nSeparator - 3);
     sDirectory = CExoString("SAVES:") + sSaveDirectory;
@@ -727,25 +727,25 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     CResStruct cStruct;
     BOOL bSuccess;
     pGFF->GetTopLevelStruct(&cStruct);
-    m_sAreaName = pGFF->ReadFieldCExoString(&cStruct, "AREANAME", bSuccess, "");
-    m_sLastModule = pGFF->ReadFieldCExoString(&cStruct, "LASTMODULE", bSuccess, "");
-    m_nTimePlayed = pGFF->ReadFieldDWORD(&cStruct, "TIMEPLAYED", bSuccess, 0);
+    m_sAreaName = pGFF->ReadFieldCExoString(&cStruct, "AREANAME", bSuccess);
+    m_sLastModule = pGFF->ReadFieldCExoString(&cStruct, "LASTMODULE", bSuccess);
+    m_nTimePlayed = pGFF->ReadFieldDWORD(&cStruct, "TIMEPLAYED", bSuccess);
 #ifndef _XBOX
-    m_sSaveGameName = pGFF->ReadFieldCExoString(&cStruct, "SAVEGAMENAME", bSuccess, "");
+    m_sSaveGameName = pGFF->ReadFieldCExoString(&cStruct, "SAVEGAMENAME", bSuccess);
     if (!bSuccess)
     {
         m_sSaveGameName = CExoString("Old Save Game");
     }
 #endif
-    m_bCheatUsed = pGFF->ReadFieldBYTE(&cStruct, "CHEATUSED", bSuccess, 0);
-    m_bRebootAutoSave = pGFF->ReadFieldBYTE(&cStruct, "REBOOTAUTOSAVE", bSuccess, 0);
-    m_bPCAutoSave = pGFF->ReadFieldBYTE(&cStruct, "PCAUTOSAVE", bSuccess, 0);
-    m_sScreenshot = pGFF->ReadFieldCExoString(&cStruct, "SCREENSHOT", bSuccess, "");
+    m_bCheatUsed = pGFF->ReadFieldBYTE(&cStruct, "CHEATUSED", bSuccess);
+    m_bRebootAutoSave = pGFF->ReadFieldBYTE(&cStruct, "REBOOTAUTOSAVE", bSuccess);
+    m_bPCAutoSave = pGFF->ReadFieldBYTE(&cStruct, "PCAUTOSAVE", bSuccess);
+    m_sScreenshot = pGFF->ReadFieldCExoString(&cStruct, "SCREENSHOT", bSuccess);
     unsigned char nDefault = m_nGameplayHint;
     m_nGameplayHint = pGFF->ReadFieldBYTE(&cStruct, "GAMEPLAYHINT", bSuccess, nDefault);
     nDefault = m_nStoryHint;
     m_nStoryHint = pGFF->ReadFieldBYTE(&cStruct, "STORYHINT", bSuccess, nDefault);
-    unsigned char nLiveContent = pGFF->ReadFieldBYTE(&cStruct, "LIVECONTENT", bSuccess, 0);
+    unsigned char nLiveContent = pGFF->ReadFieldBYTE(&cStruct, "LIVECONTENT", bSuccess);
     if (nLiveContent)
     {
         CExoString sAlias;
@@ -754,7 +754,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
             sAlias.Format("LIVE%d", nContent);
             CExoString sContentName = pGFF->ReadFieldCExoString(
                 &cStruct, sAlias.CStr(), bSuccess, sAlias);
-            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
+            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength() == 0 &&
                 (nLiveContent & (1 << (nContent - 1))))
             {
                 m_bDataLoaded = 1;
@@ -771,7 +771,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     {
         sLabel.Format("%s%d", "PORTRAIT", nPortrait);
         m_aPortraits[nPortrait] = pGFF->ReadFieldCResRef(
-            &cStruct, sLabel.CStr(), bSuccess, "");
+            &cStruct, sLabel.CStr(), bSuccess);
     }
     delete pGFF;
     g_pExoResMan->RemoveResourceDirectory(sDirectory);
@@ -1471,8 +1471,8 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                     CExoString sLoadScreen;
                     sLoadScreen.Format("load_%s", pEntry->m_sLastModule);
                     cLaunchData.SetLoadScreen(sLoadScreen);
-                    if (!g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA, (unsigned long*)NULL) &&
-                        !g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC, (unsigned long*)NULL))
+                    if (!g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA) &&
+                        !g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC))
                     {
                         g_pRules->m_p2DArrays->m_pAreaTransition->GetCExoStringEntry(
                             CExoString("DEFAULT"), CExoString("BMPResRef"), &sLoadScreen);
@@ -1546,8 +1546,8 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                     CExoString sLoadScreen;
                     sLoadScreen.Format("load_%s", pEntry->m_sLastModule);
                     cLaunchData.SetLoadScreen(sLoadScreen);
-                    if (!g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA, (unsigned long*)NULL) &&
-                        !g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC, (unsigned long*)NULL))
+                    if (!g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA) &&
+                        !g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC))
                     {
                         g_pRules->m_p2DArrays->m_pAreaTransition->GetCExoStringEntry(
                             CExoString("DEFAULT"), CExoString("BMPResRef"), &sLoadScreen);
@@ -1737,7 +1737,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
         }
         if (pEntry->m_bDataLoaded && !pEntry->m_bBadSave)
         {
-            int nSeparator = pEntry->m_sAreaName.Find("-", 0);
+            int nSeparator = pEntry->m_sAreaName.Find("-");
             if (nSeparator == -1)
             {
                 m_lblPlanetName.m_cText.m_cParams.SetText(pEntry->m_sAreaName);
@@ -1838,7 +1838,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     CExoString sDirectory;
     CExoString sTemp;
 
-    int nSeparator = sSaveDirectory.Find(" - ", 0);
+    int nSeparator = sSaveDirectory.Find(" - ");
     m_nSaveGame = sSaveDirectory.Left(nSeparator).AsINT();
     m_sGameName = sSaveDirectory.Right(sSaveDirectory.GetLength() - nSeparator - 3);
     sDirectory = CExoString("SAVES:") + sSaveDirectory;
@@ -1872,16 +1872,16 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     CResStruct cStruct;
     BOOL bSuccess;
     pGFF->GetTopLevelStruct(&cStruct);
-    m_sAreaName = pGFF->ReadFieldCExoString(&cStruct, "AREANAME", bSuccess, "");
-    m_sLastModule = pGFF->ReadFieldCExoString(&cStruct, "LASTMODULE", bSuccess, "");
-    m_nTimePlayed = pGFF->ReadFieldDWORD(&cStruct, "TIMEPLAYED", bSuccess, 0);
-    m_bRebootAutoSave = pGFF->ReadFieldBYTE(&cStruct, "REBOOTAUTOSAVE", bSuccess, 0);
-    m_sScreenshot = pGFF->ReadFieldCExoString(&cStruct, "SCREENSHOT", bSuccess, "");
+    m_sAreaName = pGFF->ReadFieldCExoString(&cStruct, "AREANAME", bSuccess);
+    m_sLastModule = pGFF->ReadFieldCExoString(&cStruct, "LASTMODULE", bSuccess);
+    m_nTimePlayed = pGFF->ReadFieldDWORD(&cStruct, "TIMEPLAYED", bSuccess);
+    m_bRebootAutoSave = pGFF->ReadFieldBYTE(&cStruct, "REBOOTAUTOSAVE", bSuccess);
+    m_sScreenshot = pGFF->ReadFieldCExoString(&cStruct, "SCREENSHOT", bSuccess);
     unsigned char nDefault = m_nGameplayHint;
     m_nGameplayHint = pGFF->ReadFieldBYTE(&cStruct, "GAMEPLAYHINT", bSuccess, nDefault);
     nDefault = m_nStoryHint;
     m_nStoryHint = pGFF->ReadFieldBYTE(&cStruct, "STORYHINT", bSuccess, nDefault);
-    unsigned char nLiveContent = pGFF->ReadFieldBYTE(&cStruct, "LIVECONTENT", bSuccess, 0);
+    unsigned char nLiveContent = pGFF->ReadFieldBYTE(&cStruct, "LIVECONTENT", bSuccess);
     if (nLiveContent)
     {
         CExoString sAlias;
@@ -1890,7 +1890,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
             sAlias.Format("LIVE%d", nContent);
             CExoString sContentName = pGFF->ReadFieldCExoString(
                 &cStruct, sAlias.CStr(), bSuccess, sAlias);
-            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() == 0 &&
+            if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength() == 0 &&
                 (nLiveContent & (1 << (nContent - 1))))
             {
                 m_bDataLoaded = 1;
@@ -1907,7 +1907,7 @@ void CSWGuiSaveLoadEntry::LoadData(const CExoString& sSaveDirectory)
     {
         sLabel.Format("%s%d", "PORTRAIT", nPortrait);
         m_aPortraits[nPortrait] = pGFF->ReadFieldCResRef(
-            &cStruct, sLabel.CStr(), bSuccess, "");
+            &cStruct, sLabel.CStr(), bSuccess);
     }
     delete pGFF;
     g_pExoResMan->RemoveResourceDirectory(sDirectory);
@@ -2288,7 +2288,7 @@ void CSWGuiSaveLoad::PopulateGameList()
     {
         memset(szSaveName, 0, sizeof(szSaveName));
         g_pExoBase->WcsToMbs(szSaveName, cFindData.szSaveGameName, 127);
-        CExoString sSavesPath = g_pExoBase->m_pcExoAliasList->GetAliasPath(CExoString("SAVES"), 0);
+        CExoString sSavesPath = g_pExoBase->m_pcExoAliasList->GetAliasPath(CExoString("SAVES"));
         g_pExoBase->m_pcExoAliasList->ChangePath("SAVES", CExoString(cFindData.szSaveGameDirectory));
         lDirectories.RemoveAll(FALSE);
         g_pExoBase->GetDirectoryList(&lDirectories, "SAVES:", RESTYPE_INVALID, TRUE, 1);
@@ -2465,16 +2465,16 @@ void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)
     m_bMinGlobalRim = pRes->ReadFieldBYTE(&stStruct, "MINGLOBALRIM", bSuccess, m_bMinGlobalRim);
     m_bLoadingSave = pRes->ReadFieldBYTE(&stStruct, "LOADINGSAVE", bSuccess, m_bLoadingSave);
     m_bLoadAutoSave = pRes->ReadFieldBYTE(&stStruct, "LOAD_AUTOSAVE", bSuccess, m_bLoadAutoSave);
-    unsigned long nYear = pRes->ReadFieldDWORD(&stStruct, "TIME_YEAR", bSuccess, 0);
-    unsigned char nMonth = pRes->ReadFieldBYTE(&stStruct, "TIME_MONTH", bSuccess, 0);
-    unsigned char nDay = pRes->ReadFieldBYTE(&stStruct, "TIME_DAY", bSuccess, 0);
-    unsigned char nHour = pRes->ReadFieldBYTE(&stStruct, "TIME_HOUR", bSuccess, 0);
-    unsigned short nMinute = pRes->ReadFieldWORD(&stStruct, "TIME_MINUTE", bSuccess, 0);
-    unsigned short nSecond = pRes->ReadFieldWORD(&stStruct, "TIME_SECOND", bSuccess, 0);
-    unsigned short nMillisecond = pRes->ReadFieldWORD(&stStruct, "TIME_MILLISECOND", bSuccess, 0);
+    unsigned long nYear = pRes->ReadFieldDWORD(&stStruct, "TIME_YEAR", bSuccess);
+    unsigned char nMonth = pRes->ReadFieldBYTE(&stStruct, "TIME_MONTH", bSuccess);
+    unsigned char nDay = pRes->ReadFieldBYTE(&stStruct, "TIME_DAY", bSuccess);
+    unsigned char nHour = pRes->ReadFieldBYTE(&stStruct, "TIME_HOUR", bSuccess);
+    unsigned short nMinute = pRes->ReadFieldWORD(&stStruct, "TIME_MINUTE", bSuccess);
+    unsigned short nSecond = pRes->ReadFieldWORD(&stStruct, "TIME_SECOND", bSuccess);
+    unsigned short nMillisecond = pRes->ReadFieldWORD(&stStruct, "TIME_MILLISECOND", bSuccess);
     SetTime(nYear, nMonth, nDay, nHour, nMinute, nSecond, nMillisecond);
-    m_nTimePauseDay = pRes->ReadFieldDWORD(&stStruct, "TIME_PAUSEDAY", bSuccess, 0);
-    m_nTimePauseTime = pRes->ReadFieldDWORD(&stStruct, "TIME_PAUSETIME", bSuccess, 0);
+    m_nTimePauseDay = pRes->ReadFieldDWORD(&stStruct, "TIME_PAUSEDAY", bSuccess);
+    m_nTimePauseTime = pRes->ReadFieldDWORD(&stStruct, "TIME_PAUSETIME", bSuccess);
     if (pRes->GetStructFromStruct(&stSub, &stStruct, "OPTIONSDATA"))
     {
         m_cOptionsData.LoadFromGFF(pRes, stSub);

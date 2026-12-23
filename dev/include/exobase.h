@@ -53,6 +53,10 @@ public:
     BOOL operator>(const CExoString& sString) const;
     BOOL operator<=(const CExoString& sString) const;
     BOOL operator>=(const CExoString& sString) const;
+    BOOL operator<(const char* szString) const;
+    BOOL operator>(const char* szString) const;
+    BOOL operator<=(const char* szString) const;
+    BOOL operator>=(const char* szString) const;
     char operator[](int nIndex) const;
     CExoString operator+(const CExoString& sString) const;
 
@@ -66,14 +70,14 @@ public:
     BOOL CompareNoCase(const char* szString) const;
     BOOL CompareNoCase(const CExoString& sString) const;
     BOOL ComparePrefixNoCase(const CExoString& sString, int nSize) const;
-    BOOL StripNonAlphaNumeric(BOOL bLowerCase, BOOL bAllowEmail,
-                              BOOL bAllowPunctuation);
-    int Find(const CExoString& sString, int nStart) const;
-    int Find(char cChar, int nStart) const;
-    int FindNot(char cChar, int nStart) const;
+    BOOL StripNonAlphaNumeric(BOOL bLowerCase = TRUE, BOOL bAllowEmail = FALSE,
+                              BOOL bAllowPunctuation = FALSE);
+    int Find(const CExoString& sString, int nStart = 0) const;
+    int Find(char cChar, int nStart = 0) const;
+    int FindNot(char cChar, int nStart = 0) const;
     CExoString Left(int nCount) const;
     CExoString Right(int nCount) const;
-    CExoString SubString(int nStart, int nCount) const;
+    CExoString SubString(int nStart, int nCount = -1) const;
     CExoString LowerCase() const;
     CExoString UpperCase() const;
 };
@@ -351,7 +355,7 @@ public:
 
 
 
-    void Assert(int line, char* file, const char* message);
+    void Assert(int line, char* file, const char* message = NULL);
     void CloseLogFiles();
     void FlushErrorFile();
     void FlushLogFile();
@@ -449,7 +453,7 @@ public:
     BOOL GetStringLoc(int nID, CExoString* psString,
                       unsigned char nGender) const;
     float GetSpokenTimeEstimate(int nID, unsigned char nGender) const;
-    BOOL AddString(int nID, const CExoString& sString, unsigned char nGender);
+    BOOL AddString(int nID, const CExoString& sString, unsigned char nGender = 0);
     void RemoveString(int nID, unsigned char nGender);
     void RemoveString(int nID);
 
@@ -546,7 +550,7 @@ public:
 #endif
     void Clear();
     void Delete(const CExoString& sAlias);
-    const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
+    const CExoString& GetAliasPath(const CExoString& sAlias, int nLength = 0) const;
     CExoString ResolveFileName(const CExoString& sAlias,
                                RESTYPE nResType) const;
 
@@ -835,7 +839,7 @@ public:
                           BOOL bDirectories, int nSortMode);
 #endif
     int GetDirectorySize(const CExoString& sPath);
-    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted);
+    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted = FALSE);
     const CExoString& GetResourceExtension(RESTYPE resourceType);
     unsigned short GetResTypeFromExtension(const CExoString& extension);
     void LoadAliases(const CExoString& sFile);
@@ -874,7 +878,7 @@ public:
     ~CExoBaseInternal();
     BOOL GetDirectoryList(CExoArrayList<CExoString>* pList,
                           const CExoString& sDir, unsigned short nResType,
-                          BOOL bDirectories, int nSortMode);
+                          BOOL bDirectories = FALSE, int nSortMode = 1);
     void AddAlias(const CExoString& sFile, const CExoString& sAlias,
                   const CExoString& sDefault, const CExoString& sXboxDefault);
     int GetDirectorySize(const CExoString& sPath);
@@ -889,7 +893,7 @@ public:
     BOOL CheckForCD();
     int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList,
                                   const CExoString& sDir,
-                                  unsigned short nResType, BOOL bSorted);
+                                  unsigned short nResType, BOOL bSorted = TRUE);
 
     int m_nResTypes;
     unsigned short* m_pResourceTypes;
@@ -928,7 +932,7 @@ public:
     void FlushResourceTrackingFile();
     CExoFile* OpenLogFile(const CExoString& path, CExoString name);
     void OpenLogFiles(const CExoString& path);
-    void Assert(int line, char* file, const char* message);
+    void Assert(int line, char* file, const char* message = NULL);
     void InitializeWarningFile();
     void InitializeAssertFile();
     void Warning(int line, char* file, const char* message);
@@ -1032,6 +1036,8 @@ public:
     void PauseMovie();
     void UnpauseMovie();
     void ClearMovies();
+    int RenderFrame(int nWait);
+    void StopMovie();
 
 #ifdef _XBOX
     void CancelMovie();
@@ -1050,6 +1056,7 @@ public:
     void HideFadePanel();
     int GetNumberOfMoviesToPlay();
     BOOL RestartMoviesAsync();
+    void WindowsPosChanged();
     int Initialize(void* pParam);
 #endif
 
@@ -1079,7 +1086,7 @@ public:
     void Set3D(BOOL b3D);
     void SetPriorityGroup(unsigned char nGroup);
     BOOL Get3D();
-    void SetPosition(const Vector& vPosition, float fRadius);
+    void SetPosition(const Vector& vPosition, float fRadius = 0.0f);
     Vector GetPosition();
     void GetDistance(float* pfMinDistance, float* pfMaxDistance);
     float GetPitchVariance();
@@ -1091,7 +1098,7 @@ public:
     void SetPitchVariance(float fVariance);
     CExoSoundSourceInternal* SetDistance(float fMinDistance,
                                          float fMaxDistance);
-    void SetResRef(const CResRef& cResRef, BOOL bRequest);
+    void SetResRef(const CResRef& cResRef, BOOL bRequest = TRUE);
     BOOL GetLooping();
 
     CExoSoundSourceInternal* m_pcExoSoundSourceInternal;
@@ -1169,8 +1176,6 @@ public:
                            float fRadius, unsigned char nGroup,
                            unsigned long nOneShotDelay, unsigned char nVolume, float fFixedVariance,
                            float fPitchVariance);
-    void PlaySound(CResRef& cResRef, unsigned char nType, unsigned long nOneShotDelay,
-                   unsigned char nVolume, float fFixedVariance, float fPitchVariance);
     int GetBestEAXAvailable();
     void SetMusicVolume(float fVolume, BOOL bFade);
     void SetDialogVolume(float fVolume);

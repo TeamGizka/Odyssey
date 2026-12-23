@@ -823,7 +823,7 @@ int CSWMiniGame::Load()
         return 0;
     m_pRes->GetTopLevelStruct(&structTop);
     m_pRes->GetStructFromStruct(&structMiniGame, &structTop, "MiniGame");
-    int nType = m_pRes->ReadFieldDWORD(&structMiniGame, "Type", bSuccess, 0);
+    int nType = m_pRes->ReadFieldDWORD(&structMiniGame, "Type", bSuccess);
     if (nType == ATTACH_PLAYER_MODEL || nType == ATTACH_CAMERA_HOOK)
         m_nAttachType = nType;
     float fDefaultSpeed;
@@ -837,12 +837,12 @@ int CSWMiniGame::Load()
                                          bSuccess, fDefaultSpeed);
     m_fLateralAccel = m_pRes->ReadFieldFLOAT(&structMiniGame, "LateralAccel",
                                             bSuccess, 60.0f);
-    int nBumpPlane = m_pRes->ReadFieldDWORD(&structMiniGame, "Bump_Plane", bSuccess, 0);
+    int nBumpPlane = m_pRes->ReadFieldDWORD(&structMiniGame, "Bump_Plane", bSuccess);
     if (nBumpPlane >= BUMP_NONE && nBumpPlane <= BUMP_Z)
         m_nBumpPlane = nBumpPlane;
-    m_bDoBumping = m_pRes->ReadFieldBYTE(&structMiniGame, "DoBumping", bSuccess, 0);
-    m_bUseInertia = m_pRes->ReadFieldBYTE(&structMiniGame, "UseInertia", bSuccess, 0);
-    int nDOF = m_pRes->ReadFieldDWORD(&structMiniGame, "DOF", bSuccess, 0);
+    m_bDoBumping = m_pRes->ReadFieldBYTE(&structMiniGame, "DoBumping", bSuccess);
+    m_bUseInertia = m_pRes->ReadFieldBYTE(&structMiniGame, "UseInertia", bSuccess);
+    int nDOF = m_pRes->ReadFieldDWORD(&structMiniGame, "DOF", bSuccess);
     if (!(nDOF & ~DOF_VALID_MASK))
         m_nDOF = nDOF;
     {
@@ -867,7 +867,7 @@ int CSWMiniGame::Load()
     for (int i = 0; i < nCount; i++)
     {
         m_pRes->GetListElement(&structModel, &list, i);
-        cResRef = m_pRes->ReadFieldCResRef(&structModel, "Model", bSuccess, "");
+        cResRef = m_pRes->ReadFieldCResRef(&structModel, "Model", bSuccess);
         if (cResRef.IsValid())
         {
             lstModels.Add(cResRef);
@@ -876,17 +876,17 @@ int CSWMiniGame::Load()
     }
     if (lstModels.num == 0)
         return 0;
-    cResRef = m_pRes->ReadFieldCResRef(&structTop, "Track", bSuccess, "");
+    cResRef = m_pRes->ReadFieldCResRef(&structTop, "Track", bSuccess);
     if (!cResRef.IsValid())
         return 0;
     CSWMiniPlayer* pPlayer;
     if (m_nAttachType == ATTACH_CAMERA_HOOK)
     {
         CResRef cCamera;
-        cCamera = m_pRes->ReadFieldCResRef(&structTop, "Camera", bSuccess, "");
+        cCamera = m_pRes->ReadFieldCResRef(&structTop, "Camera", bSuccess);
         if (!cCamera.IsValid())
             return 0;
-        BOOL bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess, 0);
+        BOOL bCameraRotate = m_pRes->ReadFieldBYTE(&structTop, "CameraRotate", bSuccess);
         pPlayer = SetPlayer(lstModels, lstRotating, cResRef, cCamera, bCameraRotate);
     }
     else
@@ -900,11 +900,11 @@ int CSWMiniGame::Load()
     bSuccess = m_pRes->GetStructFromStruct(&structTop, &structMiniGame, "Mouse");
     if (bSuccess)
     {
-        SetMouseAxisX(m_pRes->ReadFieldDWORD(&structTop, "AxisX", bSuccess, 0));
-        SetMouseAxisY(m_pRes->ReadFieldDWORD(&structTop, "AxisY", bSuccess, 0));
-        if (m_pRes->ReadFieldBYTE(&structTop, "FlipAxisX", bSuccess, 0))
+        SetMouseAxisX(m_pRes->ReadFieldDWORD(&structTop, "AxisX", bSuccess));
+        SetMouseAxisY(m_pRes->ReadFieldDWORD(&structTop, "AxisY", bSuccess));
+        if (m_pRes->ReadFieldBYTE(&structTop, "FlipAxisX", bSuccess))
             m_nMouseAxisX = -m_nMouseAxisX;
-        if (m_pRes->ReadFieldBYTE(&structTop, "FlipAxisY", bSuccess, 0))
+        if (m_pRes->ReadFieldBYTE(&structTop, "FlipAxisY", bSuccess))
             m_nMouseAxisY = -m_nMouseAxisY;
     }
     bSuccess = m_pRes->GetList(&list, &structMiniGame, "Enemies");
@@ -923,7 +923,7 @@ int CSWMiniGame::Load()
                     for (int nModel = 0; nModel < nModels; nModel++)
                     {
                         m_pRes->GetListElement(&structModel, &listModels, nModel);
-                        cResRef = m_pRes->ReadFieldCResRef(&structModel, "Model", bSuccess, "");
+                        cResRef = m_pRes->ReadFieldCResRef(&structModel, "Model", bSuccess);
                         if (cResRef.IsValid())
                         {
                             lstModels.Add(cResRef);
@@ -932,7 +932,7 @@ int CSWMiniGame::Load()
                     }
                     if (lstModels.num != 0)
                     {
-                        cResRef = m_pRes->ReadFieldCResRef(&structTop, "Track", bSuccess, "");
+                        cResRef = m_pRes->ReadFieldCResRef(&structTop, "Track", bSuccess);
                         if (!cResRef.IsValid())
                         {
                             lstModels.SetSize(0);
@@ -960,7 +960,7 @@ int CSWMiniGame::Load()
             bSuccess = m_pRes->GetListElement(&structTop, &list, nObstacle);
             if (bSuccess)
             {
-                cResRef = m_pRes->ReadFieldCResRef(&structTop, "Name", bSuccess, "");
+                cResRef = m_pRes->ReadFieldCResRef(&structTop, "Name", bSuccess);
                 if (cResRef.IsValid())
                 {
                     cResRef.CopyToString(sName);

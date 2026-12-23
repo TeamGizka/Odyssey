@@ -2273,7 +2273,7 @@ BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, RESTYPE nResType)
         return FALSE;
     }
 
-    Pack(0, 0);
+    Pack();
     return WriteGFFData(file, (unsigned long&)nResType);
 }
 // Dead code: not in the PC executable

@@ -180,10 +180,10 @@ public:
     BOOL RemoveObjectFromLookupTable(const CExoString& sTag,
                                      OBJECT_ID oidObject);
     OBJECT_ID FindObjectByTagOrdinal(const CExoString& sTag,
-                                     unsigned long nNth);
+                                     unsigned long nNth = 0);
     OBJECT_ID FindObjectByTagTypeOrdinal(const CExoString& sTag,
                                          int nObjectType,
-                                         unsigned long nNth);
+                                         unsigned long nNth = 0);
     unsigned long GetPrimaryPlayerIndex();
     unsigned long GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer);
     CSWSArea* GetArea();
@@ -203,6 +203,7 @@ public:
         m_sTag = sTag.LowerCase();
     }
     OBJECT_ID FindObjectByTagOrdinal(const CExoString& sTag, int nOrdinal);
+    void TestPathPoint(char* szArgs);
     void ClearAreaCache();
     int GetTime(unsigned long* pnYear, unsigned long* pnMonth,
                 unsigned long* pnDay, unsigned long* pnTimeOfDay,
@@ -232,7 +233,7 @@ public:
                              CExoArrayList<OBJECT_ID>& lstPlayers);
 
     BOOL SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
-                    unsigned short nResType, BOOL bIsGFF);
+                    unsigned short nResType, BOOL bIsGFF = TRUE);
     void PackModuleIntoMessage(unsigned long nPlayerId);
     void PackPlayerCharacterListIntoMessage(CSWSPlayer* pPlayer,
         CExoArrayList<NWPlayerCharacterList_st*>& lstCharacters);

@@ -148,15 +148,15 @@ BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
     Vector vPosition;
 
     vOrientation.m_fX =
-        pRes->ReadFieldFLOAT(pStruct, "OrientationX", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "OrientationX", bSuccess);
     vOrientation.m_fY =
-        pRes->ReadFieldFLOAT(pStruct, "OrientationY", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "OrientationY", bSuccess);
     vOrientation.m_fZ =
-        pRes->ReadFieldFLOAT(pStruct, "OrientationZ", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "OrientationZ", bSuccess);
     m_vOrientation = vOrientation;
-    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess, 0.0f);
-    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess, 0.0f);
-    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess, 0.0f);
+    vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess);
+    vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess);
+    vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess);
     m_vPosition = vPosition;
     return TRUE;
 }
@@ -234,14 +234,14 @@ BOOL CScriptTalent::LoadTalent(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
-    m_nID = pRes->ReadFieldINT(pStruct, "ID", bSuccess, 0);
-    m_nType = pRes->ReadFieldINT(pStruct, "Type", bSuccess, 0);
-    m_nMultiClass = pRes->ReadFieldBYTE(pStruct, "MultiClass", bSuccess, 0);
-    m_oidItem = pRes->ReadFieldDWORD(pStruct, "Item", bSuccess, 0);
+    m_nID = pRes->ReadFieldINT(pStruct, "ID", bSuccess);
+    m_nType = pRes->ReadFieldINT(pStruct, "Type", bSuccess);
+    m_nMultiClass = pRes->ReadFieldBYTE(pStruct, "MultiClass", bSuccess);
+    m_oidItem = pRes->ReadFieldDWORD(pStruct, "Item", bSuccess);
     m_nItemPropertyIndex =
-        pRes->ReadFieldINT(pStruct, "ItemPropertyIndex", bSuccess, 0);
-    m_nCasterLevel = pRes->ReadFieldBYTE(pStruct, "CasterLevel", bSuccess, 0);
-    m_nMetaType = pRes->ReadFieldBYTE(pStruct, "MetaType", bSuccess, 0);
+        pRes->ReadFieldINT(pStruct, "ItemPropertyIndex", bSuccess);
+    m_nCasterLevel = pRes->ReadFieldBYTE(pStruct, "CasterLevel", bSuccess);
+    m_nMetaType = pRes->ReadFieldBYTE(pStruct, "MetaType", bSuccess);
     return TRUE;
 }
 // PC 0x004CABB0  Xbox 0x001C2320
@@ -424,13 +424,13 @@ unsigned char CSWSObject::GetDamageLevel()
     if (AsSWSCreature() != NULL)
     {
         fHitPointRatio =
-            (float)(AsSWSCreature())->GetCurrentHitPoints(FALSE) /
-            (float)(AsSWSCreature())->GetMaxHitPoints(TRUE);
+            (float)(AsSWSCreature())->GetCurrentHitPoints() /
+            (float)(AsSWSCreature())->GetMaxHitPoints();
     }
     else
     {
-        fHitPointRatio = (float)GetCurrentHitPoints(FALSE) /
-                        (float)GetMaxHitPoints(TRUE);
+        fHitPointRatio = (float)GetCurrentHitPoints() /
+                        (float)GetMaxHitPoints();
     }
 
     if (fHitPointRatio >= 0.95f)
@@ -481,9 +481,9 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     anParamType[i] = 0;
 
                 BOOL bSuccess;
-                unsigned long nActionId = pRes->ReadFieldDWORD(&ActionStruct, "ActionId", bSuccess, 0);
-                unsigned short nGroupActionId = pRes->ReadFieldWORD(&ActionStruct, "GroupActionId", bSuccess, 0);
-                unsigned short nNumParams = pRes->ReadFieldWORD(&ActionStruct, "NumParams", bSuccess, 0);
+                unsigned long nActionId = pRes->ReadFieldDWORD(&ActionStruct, "ActionId", bSuccess);
+                unsigned short nGroupActionId = pRes->ReadFieldWORD(&ActionStruct, "GroupActionId", bSuccess);
+                unsigned short nNumParams = pRes->ReadFieldWORD(&ActionStruct, "NumParams", bSuccess);
                 if (nNumParams > 0)
                 {
                     CResList ParameterList;
@@ -492,13 +492,13 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     {
                         CResStruct ParameterStruct;
                         pRes->GetListElement(&ParameterStruct, &ParameterList, i);
-                        anParamType[i] = pRes->ReadFieldDWORD(&ParameterStruct, "Type", bSuccess, 0);
+                        anParamType[i] = pRes->ReadFieldDWORD(&ParameterStruct, "Type", bSuccess);
                         switch (anParamType[i])
                         {
                         case ACTION_PARAM_INTEGER:
                         {
                             int* pnValue = new int;
-                            *pnValue = pRes->ReadFieldINT(&ParameterStruct, "Value", bSuccess, 0);
+                            *pnValue = pRes->ReadFieldINT(&ParameterStruct, "Value", bSuccess);
                             apParam[i] = pnValue;
                             anAllocatedType[i] = ACTION_PARAM_INTEGER;
                             break;
@@ -506,7 +506,7 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         case ACTION_PARAM_FLOAT:
                         {
                             float* pfValue = new float;
-                            *pfValue = pRes->ReadFieldFLOAT(&ParameterStruct, "Value", bSuccess, 0.0f);
+                            *pfValue = pRes->ReadFieldFLOAT(&ParameterStruct, "Value", bSuccess);
                             apParam[i] = pfValue;
                             anAllocatedType[i] = ACTION_PARAM_FLOAT;
                             break;
@@ -514,7 +514,7 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         case ACTION_PARAM_STRING:
                         {
                             CExoString* psValue = new CExoString;
-                            *psValue = pRes->ReadFieldCExoString(&ParameterStruct, "Value", bSuccess, "");
+                            *psValue = pRes->ReadFieldCExoString(&ParameterStruct, "Value", bSuccess);
                             apParam[i] = psValue;
                             anAllocatedType[i] = ACTION_PARAM_STRING;
                             break;
@@ -522,7 +522,7 @@ void CSWSObject::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                         case ACTION_PARAM_OBJECT:
                         {
                             unsigned long* pnValue = new unsigned long;
-                            *pnValue = pRes->ReadFieldDWORD(&ParameterStruct, "Value", bSuccess, 0);
+                            *pnValue = pRes->ReadFieldDWORD(&ParameterStruct, "Value", bSuccess);
                             apParam[i] = pnValue;
                             anAllocatedType[i] = ACTION_PARAM_OBJECT;
                             break;
@@ -1072,9 +1072,9 @@ void CSWSObject::LoadListenData(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&cExpressionStruct, &cExpressionList, i);
             int nId = pRes->ReadFieldINT(&cExpressionStruct, "ExpressionId",
-                                         bSuccess, 0);
+                                         bSuccess);
             sPattern = pRes->ReadFieldCExoString(
-                &cExpressionStruct, "ExpressionString", bSuccess, "");
+                &cExpressionStruct, "ExpressionString", bSuccess);
             SetListenExpression(sPattern, nId);
         }
     }
@@ -1748,24 +1748,24 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
                         {
                             CSWSCreature* pCreature = AsSWSCreature();
                             if (pCreature->GetCurrentHitPoints(TRUE) <
-                                AsSWSCreature()->GetMaxHitPoints(TRUE))
+                                AsSWSCreature()->GetMaxHitPoints())
                                 bRegenerate = TRUE;
                         }
                     }
                 }
-                else if (GetCurrentHitPoints(TRUE) < GetMaxHitPoints(TRUE) && !GetDead())
+                else if (GetCurrentHitPoints(TRUE) < GetMaxHitPoints() && !GetDead())
                     bRegenerate = TRUE;
 
                 if (bRegenerate && nElapsedTime > (unsigned long)pEffect->GetInteger(1))
                 {
-                    CGameEffect* pHeal = new CGameEffect(TRUE);
+                    CGameEffect* pHeal = new CGameEffect;
                     pHeal->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
                     pHeal->SetInteger(0, pEffect->GetInteger(0));
                     pHeal->SetInteger(1, pEffect->GetInteger(4));
                     pHeal->m_nSubType = (pHeal->m_nSubType & ~CGameEffect::DURATION_MASK) |
                                         CGameEffect::DURATION_TYPE_INSTANTANEOUS;
                     pHeal->SetCreator(pEffect->m_oidCreator);
-                    ApplyEffect(pHeal, FALSE, FALSE);
+                    ApplyEffect(pHeal);
                     pEffect->SetInteger(2, nDay);
                     pEffect->SetInteger(3, nTime);
                     bRestart = TRUE;
@@ -1851,7 +1851,7 @@ void CSWSObject::ClearSpellEffectsOnOthers()
             {
                 g_pAppManager->m_pServerExoApp->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, m_lstEffectTargets[i],
-                    CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                    CServerAIMaster::EVENT_DESTROY_OBJECT);
             }
             else
             {
@@ -1894,7 +1894,7 @@ void CSWSObject::LoadEffectList(CResGFF* pRes, CResStruct* pStruct)
             }
             else
             {
-                ApplyEffect(pEffect, TRUE, FALSE);
+                ApplyEffect(pEffect, TRUE);
             }
         }
     }
@@ -2680,7 +2680,7 @@ int CSWSObject::TestListenExpression(const CExoString& sString)
     for (int i = 0; i < m_lstExpressions.num; i++)
     {
         CSWSExpression* pExpression = m_lstExpressions[i];
-        if (pExpression != NULL && pExpression->TestString(sString, TRUE))
+        if (pExpression != NULL && pExpression->TestString(sString))
         {
             nResult = m_lstExpressions[i]->m_nId;
             break;
@@ -3075,7 +3075,7 @@ OBJECT_ID CSWSObject::SpawnBodyBag()
         delete pBodyBag;
         return OBJECT_INVALID;
     }
-    pBodyBag->AcquireItemsFromObject(GetId(), TRUE);
+    pBodyBag->AcquireItemsFromObject(GetId());
     pBodyBag->m_bIsBodyBag = TRUE;
     if (pCreature != NULL)
     {
@@ -3414,17 +3414,17 @@ BOOL CSWSObject::GetDead()
     if (AsSWSCreature() != NULL &&
         AsSWSCreature()->m_bPlayerCharacter)
     {
-        return (AsSWSCreature())->GetCurrentHitPoints(FALSE) <=
+        return (AsSWSCreature())->GetCurrentHitPoints() <=
                -10;
     }
     else if (AsSWSCreature() != NULL)
     {
-        return (AsSWSCreature())->GetCurrentHitPoints(FALSE) <=
+        return (AsSWSCreature())->GetCurrentHitPoints() <=
                0;
     }
     else
     {
-        return GetCurrentHitPoints(FALSE) <= 0;
+        return GetCurrentHitPoints() <= 0;
     }
 }
 // PC 0x0063E7F0

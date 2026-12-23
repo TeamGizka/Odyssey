@@ -17,8 +17,8 @@ CSWGuiDynamic::CSWGuiDynamic(CSWGuiManager* pManager, const CResRef& cLayout)
 
         pGFF->GetListElement(&cControl, &m_lLayoutControls, i);
         unsigned long nType =
-            pGFF->ReadFieldDWORD(&cControl, "CONTROLTYPE", bSuccess, 0);
-        sTag = pGFF->ReadFieldCExoString(&cControl, "TAG", bSuccess, "");
+            pGFF->ReadFieldDWORD(&cControl, "CONTROLTYPE", bSuccess);
+        sTag = pGFF->ReadFieldCExoString(&cControl, "TAG", bSuccess);
 
         CSWGuiControl* pControl = NULL;
         switch (nType)

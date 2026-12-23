@@ -203,7 +203,7 @@ void CExoKeyTable::DestroyTable()
                 }
                 else
                 {
-                    m_pEntries[i].m_pRes->Dump(FALSE);
+                    m_pEntries[i].m_pRes->Dump();
                     m_pEntries[i].m_pRes->m_pKeyEntry = NULL;
                     m_pEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
                 }
@@ -221,7 +221,7 @@ void CExoKeyTable::DestroyTable()
                 }
                 else
                 {
-                    pKeyEntry->m_pRes->Dump(FALSE);
+                    pKeyEntry->m_pRes->Dump();
                 }
             }
         }
@@ -933,7 +933,7 @@ BOOL CExoEncapsulatedFile::LoadHeader(unsigned char nType)
 
                 pString += nLength;
 
-                m_lsDescription.AddString(nLanguageId, sString, 0);
+                m_lsDescription.AddString(nLanguageId, sString);
             }
 
             delete[] pDescription;
@@ -1823,7 +1823,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
     pFile->Seek(sHeader.nBifTableOffset, 0);
     pFile->Read(pFileTable, nFileTableSize, 1);
 
-    int nColon = m_sName.Find(':', 0);
+    int nColon = m_sName.Find(':');
 
     if (nColon <= 0)
     {
@@ -1866,7 +1866,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
         pEntries[i].nNameOffset -= sHeader.nBifTableOffset;
         sFileName = (char*)(pFileTable + pEntries[i].nNameOffset);
 
-        int nDot = sFileName.Find('.', 0);
+        int nDot = sFileName.Find('.');
 
         if (nDot < 0)
         {
@@ -2071,7 +2071,7 @@ void CExoKeyTable::RebuildTable()
                         }
                         else
                         {
-                            pOldTable[i].m_pRes->Dump(FALSE);
+                            pOldTable[i].m_pRes->Dump();
                             pOldTable[i].m_pRes->m_pKeyEntry = NULL;
                             pOldTable[i].m_pRes->m_nResId = 0xFFFFFFFF;
                         }
@@ -2089,7 +2089,7 @@ void CExoKeyTable::RebuildTable()
                         }
                         else
                         {
-                            pKeyEntry->m_pRes->Dump(FALSE);
+                            pKeyEntry->m_pRes->Dump();
                         }
                     }
                 }
@@ -2118,7 +2118,7 @@ void CExoKeyTable::RebuildTable()
                         }
                         else
                         {
-                            pRes->Dump(FALSE);
+                            pRes->Dump();
                         }
 
                         m_pEntries[j].m_pRes = pKeyEntry->m_pRes;

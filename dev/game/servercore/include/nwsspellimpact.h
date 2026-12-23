@@ -42,7 +42,7 @@ public:
     }
 
     CSWSAreaOfEffectObject(OBJECT_ID oidObject);
-    void SetShape(unsigned char nShape, float fWidth, float fLength);
+    void SetShape(unsigned char nShape, float fWidth = 0.0f, float fLength = 0.0f);
 
     float GetRadius()
     {
@@ -50,7 +50,7 @@ public:
     }
 
     Vector GetPosition();
-    void SetDuration(unsigned char nDurationType, float fDuration);
+    void SetDuration(unsigned char nDurationType, float fDuration = 0.0f);
     void LoadAreaEffect(int nAreaEffectId);
     BOOL LoadEffect(CResGFF* pRes, CResStruct* pStruct);
     BOOL SaveEffect(CResGFF* pRes, CResStruct* pStruct);
@@ -59,10 +59,10 @@ public:
     BOOL LineSegmentIntersectAreaOfEffect(Vector vStart, Vector vEnd);
     BOOL InAreaOfEffect(Vector vPosition);
     void SetTargetObjID(OBJECT_ID oidTarget);
-    void UpdateSubAreas(Vector* pvLastPosition);
-    void RemoveFromSubAreas(BOOL bNotify);
+    void UpdateSubAreas(Vector* pvLastPosition = NULL);
+    void RemoveFromSubAreas(BOOL bNotify = FALSE);
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                  BOOL bRunScripts);
+                  BOOL bRunScripts = TRUE);
     void RemoveFromArea();
     void JumpToPoint(CSWSArea* pArea, const Vector& vPosition);
 

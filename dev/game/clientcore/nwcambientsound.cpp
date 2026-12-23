@@ -400,13 +400,13 @@ void CSWCAmbientSound::LoadFromMessage(CSWCMessage* pMessage)
     m_bMusicPlaying = pMessage->ReadBOOL();
     m_bBattlePlaying = pMessage->ReadBOOL();
     m_bSoundPlaying = pMessage->ReadBOOL();
-    m_MusicDelay = pMessage->ReadINT(32);
+    m_MusicDelay = pMessage->ReadINT();
     m_MusicDelay = m_MusicDelay > 1 ? m_MusicDelay : 1;
-    m_nMusicDayTrack = pMessage->ReadINT(32);
-    m_nMusicNightTrack = pMessage->ReadINT(32);
-    m_nBattleTrack = pMessage->ReadINT(32);
-    m_nSoundDayTrack = pMessage->ReadINT(32);
-    m_nSoundNightTrack = pMessage->ReadINT(32);
+    m_nMusicDayTrack = pMessage->ReadINT();
+    m_nMusicNightTrack = pMessage->ReadINT();
+    m_nBattleTrack = pMessage->ReadINT();
+    m_nSoundDayTrack = pMessage->ReadINT();
+    m_nSoundNightTrack = pMessage->ReadINT();
     m_nDayVolume = pMessage->ReadBYTE(8);
     m_nNightVolume = pMessage->ReadBYTE(8);
 

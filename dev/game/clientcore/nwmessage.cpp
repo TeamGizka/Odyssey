@@ -336,7 +336,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
     BOOL bSuccess;
     unsigned long i;
 
-    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
+    m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess);
 
     if (pRes->GetList(&lstList, pStruct, "IntList") == TRUE)
     {
@@ -344,7 +344,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&sElement, &lstList, i);
             SetInteger(
-                i, pRes->ReadFieldINT(&sElement, "IntegerValue", bSuccess, 0));
+                i, pRes->ReadFieldINT(&sElement, "IntegerValue", bSuccess));
         }
     }
 
@@ -353,8 +353,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&lstList); i++)
         {
             pRes->GetListElement(&sElement, &lstList, i);
-            SetFloat(i, pRes->ReadFieldFLOAT(&sElement, "FloatValue", bSuccess,
-                                             0.0f));
+            SetFloat(i, pRes->ReadFieldFLOAT(&sElement, "FloatValue", bSuccess));
         }
     }
 
@@ -364,7 +363,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&sElement, &lstList, i);
             SetObjectID(
-                i, pRes->ReadFieldDWORD(&sElement, "ObjectValue", bSuccess, 0));
+                i, pRes->ReadFieldDWORD(&sElement, "ObjectValue", bSuccess));
         }
     }
 
@@ -374,7 +373,7 @@ int CSWCCMessageData::LoadData(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&sElement, &lstList, i);
             SetString(i, pRes->ReadFieldCExoString(&sElement, "StringValue",
-                                                   bSuccess, ""));
+                                                   bSuccess));
         }
     }
 
@@ -422,18 +421,18 @@ Vector CSWMessage::ReadVector()
     NWMESSAGE_TRACE();
     Vector vValue;
 
-    vValue.m_fX = ReadFLOAT(0.0f, 32);
-    vValue.m_fY = ReadFLOAT(0.0f, 32);
-    vValue.m_fZ = ReadFLOAT(0.0f, 32);
+    vValue.m_fX = ReadFLOAT(0.0f);
+    vValue.m_fY = ReadFLOAT(0.0f);
+    vValue.m_fZ = ReadFLOAT(0.0f);
 
     return vValue;
 }
 // PC 0x004D71B0  Xbox 0x00095EB0
 void CSWMessage::WriteVector(const Vector& vValue)
 {
-    WriteFLOAT(vValue.m_fX, 0.0f, 32);
-    WriteFLOAT(vValue.m_fY, 0.0f, 32);
-    WriteFLOAT(vValue.m_fZ, 0.0f, 32);
+    WriteFLOAT(vValue.m_fX, 0.0f);
+    WriteFLOAT(vValue.m_fY, 0.0f);
+    WriteFLOAT(vValue.m_fZ, 0.0f);
 }
 // PC 0x004D6920  Xbox 0x00095610
 void CSWMessage::WriteFLOAT(float fValue, float fDefault, int nBits)
@@ -452,7 +451,7 @@ void CSWMessage::WriteCExoString(const CExoString& sValue, int nBits)
 {
     unsigned long nLength = sValue.GetLength();
 
-    WriteINT(nLength, 32);
+    WriteINT(nLength);
 
     if (m_nWriteIndex + nLength > m_nWriteBufferSize)
     {
@@ -566,13 +565,13 @@ void CSWMessage::WriteUnsigned(unsigned __int64 nValue, int nBits)
     while (nBits >= 32)
     {
         nBits -= 32;
-        WriteDWORD((unsigned long)(nValue >> nBits), 32);
+        WriteDWORD((unsigned long)(nValue >> nBits));
     }
 
     while (nBits >= 16)
     {
         nBits -= 16;
-        WriteWORD((unsigned short)(nValue >> nBits), 16);
+        WriteWORD((unsigned short)(nValue >> nBits));
     }
 
     while (nBits >= 8)
