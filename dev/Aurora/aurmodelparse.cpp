@@ -460,8 +460,8 @@ void CompressQuaternionKey64Bit(List<AurGenericKey>& keys)
 
 static inline float QuaternionAngle(const Quaternion& qDelta)
 {
-    return 2.0f * (float)atan2(sqrt(qDelta.m_fX * qDelta.m_fX + qDelta.m_fY * qDelta.m_fY + qDelta.m_fZ * qDelta.m_fZ),
-                               qDelta.m_fW);
+    return (float)(2.0 * atan2(sqrt(qDelta.m_fX * qDelta.m_fX + qDelta.m_fY * qDelta.m_fY + qDelta.m_fZ * qDelta.m_fZ),
+                                qDelta.m_fW));
 }
 // PC 0x005B7A30
 void CullUnnecessaryKeys(List<AurGenericKey>& keys)
