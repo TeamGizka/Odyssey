@@ -393,8 +393,8 @@ public:
     void PauseMovie();
     void UnpauseMovie();
     void DisplayMainMenu(BOOL bScanContent);
-#ifdef _XBOX
     void DisplayStartScreen();
+#ifdef _XBOX
     void ShutDownLegalScreen();
 #endif
     void UnloadModule();

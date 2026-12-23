@@ -29,6 +29,26 @@ void CExoInputInternal::UpdateJoysticks()
 void CExoInputInternal::Configure()
 {
 }
+
+// Dead code: not in the PC executable
+void CExoInputInternal::DumpEventsToFile(CExoFile* pFile)
+{
+    if (m_lstOutput.num != 0 && m_nOutputEvents != 0)
+    {
+        unsigned long nTimeStamp = g_pExoBase->m_pcExoTimers->GetLowResolutionTimer();
+
+        for (int i = 0; i < m_nOutputEvents; i++)
+        {
+            if (pFile != NULL)
+            {
+                CExoString sLine;
+                sLine.Format("%d %c %d %d\n", nTimeStamp, 'I', m_lstOutput[i].m_pDesc->m_nEvent,
+                             m_lstOutput[i].m_nValue);
+                pFile->Write(sLine);
+            }
+        }
+    }
+}
 // PC 0x00401590  Xbox 0x0013A150
 int CExoInputInternal::SetRumble(int nJoystick, float fLeft, float fRight,
                                unsigned long nDuration)

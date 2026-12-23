@@ -777,6 +777,77 @@ BOOL CSWGlobalVariableTable::ReadTable(const CExoString& sFileName)
     delete pRes;
     return TRUE;
 }
+// Dead code: not in the PC executable
+void CSWGlobalVariableTable::RegressionTest()
+{
+    CScriptLocation aLocations[100];
+    CExoString asStrings[5];
+    CExoString sIdentifier;
+    CScriptLocation lValue;
+    CExoString sValue;
+    BOOL bValue;
+    char cValue;
+    int i;
+
+    ClearIdentifiers();
+
+    for (i = 0; i < 900; i++)
+    {
+        sIdentifier.Format("b%04d", i);
+        AddIdentifierBoolean(sIdentifier);
+        SetValueBoolean(sIdentifier, i & 1);
+    }
+    for (i = 0; i < 500; i++)
+    {
+        sIdentifier.Format("n%04d", i);
+        AddIdentifierNumber(sIdentifier);
+        SetValueNumber(sIdentifier, (char)-i);
+    }
+    for (i = 0; i < 100; i++)
+    {
+        aLocations[i].m_vPosition.m_fX = (float)i;
+        aLocations[i].m_vPosition.m_fY = (float)i;
+        aLocations[i].m_vPosition.m_fZ = (float)i;
+        aLocations[i].m_vOrientation.m_fX = (float)-i;
+        aLocations[i].m_vOrientation.m_fY = (float)-i;
+        aLocations[i].m_vOrientation.m_fZ = (float)-i;
+        sIdentifier.Format("sl%04d", i);
+        AddIdentifierLocation(sIdentifier);
+        SetValueLocation(sIdentifier, aLocations[i]);
+    }
+    for (i = 0; i < 5; i++)
+    {
+        asStrings[i] = CExoString(i);
+        sIdentifier.Format("s%04d", i);
+        AddIdentifierString(sIdentifier);
+        SetValueString(sIdentifier, asStrings[i]);
+    }
+
+    WriteTable("save", TRUE);
+    ReadTable("save");
+
+    for (i = 0; i < 900; i++)
+    {
+        sIdentifier.Format("b%04d", i);
+        GetValueBoolean(sIdentifier, bValue);
+    }
+    for (i = 0; i < 500; i++)
+    {
+        sIdentifier.Format("n%04d", i);
+        GetValueNumber(sIdentifier, cValue);
+    }
+    for (i = 0; i < 100; i++)
+    {
+        sIdentifier.Format("sl%04d", i);
+        GetValueLocation(sIdentifier, lValue);
+    }
+    for (i = 0; i < 5; i++)
+    {
+        sIdentifier.Format("sl%04d", i);
+        GetValueString(sIdentifier, sValue);
+    }
+}
+
 // PC 0x0052AD10  Xbox 0x00164350
 void CSWGlobalVariableTable::Save(const CExoString& sDirectory)
 {

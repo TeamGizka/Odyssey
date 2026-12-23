@@ -1446,10 +1446,11 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     return qResult;
 }
 #endif
-#ifdef _XBOX
 
 #include "aurconsole.h"
 #include "nwccreature.h"
+
+// Dead code: not in the PC executable
 char* DeathCamera(char* szArgs)  // Xbox 0x000B27E0
 {
     if (g_pAppManager->GetClientExoApp() != NULL)
@@ -1468,5 +1469,7 @@ char* DeathCamera(char* szArgs)  // Xbox 0x000B27E0
     }
     return "Success";
 }
+
+#ifdef _XBOX
 ConsoleFunc ConFDeathCamera("DeathCamera", DeathCamera);
 #endif

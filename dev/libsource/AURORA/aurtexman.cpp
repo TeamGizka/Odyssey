@@ -4413,6 +4413,29 @@ CAurTexture* AurTextureGetReference(char* sName, char* sExtra)
     CAurTexture* pTexture = AurTextureGet(sName, NULL, sExtra, NULL, 0);
     return AurTextureGet(NULL, pTexture, NULL, NULL, 0);
 }
+
+// Dead code: not in the PC executable
+CAurTexture* AurTextureGetTextureWrapper(unsigned int nTextureID, bool bMipMap,
+                                         bool bClamp, int nWidth, int nHeight, int nBPP)
+{
+    CAurTexture* pResult = new CAurTexture();
+    char sName[64];
+    sprintf(sName, "%dtexture", nTextureID);
+    CAurTextureBasic* pTexture = new CAurTextureBasic(sName, sName);
+    pTexture->m_pTextureIDs = new unsigned int[1];
+    pTexture->m_pTextureIDs[0] = nTextureID;
+    pTexture->m_nTIDIndex = nTextureID;
+    pTexture->m_nWidth = nWidth;
+    pTexture->m_nHeight = nHeight;
+    pTexture->m_nBPP = nBPP;
+    pTexture->m_bMipMap = bMipMap;
+    pTexture->m_nClamp = bClamp;
+    pTexture->m_nDownsampleMax = 0;
+    pTexture->m_nDownsampleMin = 0;
+    pTexture->m_bInvalid = false;
+    pResult->SetReference(pTexture);
+    return pResult;
+}
 // Dead code: not in the PC executable
 void CAurTextureBasic::CheckAttributes()
 {

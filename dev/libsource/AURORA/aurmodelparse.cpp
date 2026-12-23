@@ -625,7 +625,7 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
 
     return 0;
 }
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002C1080
 MdlNode* FindMdlNode(MaxTree* pTree, char* sName)
 {
@@ -635,7 +635,7 @@ MdlNode* FindMdlNode(MaxTree* pTree, char* sName)
     }
     return FindMdlNode(pTree->m_pRootNode, sName);
 }
-#endif
+
 // PC 0x00464B50  Xbox 0x002C2000
 void CompressQuaternionKey(List<AurGenericKey>& keys)
 {
@@ -2350,7 +2350,7 @@ template <> void List<AurKey<char[32]> >::Insert(AurKey<char[32]> item, int nInd
     m_pList[nIndex] = item;
     if (AURMODELPARSE_DEBUG)
     {
-        AurPrintf("Parse() find mdl node %p\n", FindMdlNode(NULL, NULL));
+        AurPrintf("Parse() find mdl node %p\n", FindMdlNode((MdlNode*)NULL, NULL));
     }
 }
 #endif
@@ -2368,11 +2368,16 @@ void Parse(char* sText, unsigned int& nValue)  // Xbox 0x002C0620
 
 int bRecordSuperModel = 0;
 char* sSuperModelRecord = 0;
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x002C08B0
 void newmodel(char* sName)
 {
     currentmodel = new Model(sName);
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002C1190
 void ReadTreeFields(char* sCommand, MaxTree* pTree)
 {
@@ -2401,6 +2406,8 @@ void ReadTreeFields(char* sCommand, MaxTree* pTree)
         }
     }
 }
+
+#ifdef _XBOX
 // Xbox 0x002C1260
 void beginmodelgeom(char* sCommand)
 {
@@ -2462,6 +2469,9 @@ const char* setsupermodel(char* sCommand)
     }
     return "done";
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x002C5A90
 void newanim(char* sCommand)
 {
@@ -2477,7 +2487,6 @@ void newanim(char* sCommand)
     pAnimation->PostProcess();
     pAnimation->SynchronizeTree(currentmodel);
 }
-#endif
 
 #ifdef _XBOX
 // PC 0x00464110  Xbox 0x002C14B0

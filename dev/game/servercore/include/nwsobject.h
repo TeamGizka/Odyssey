@@ -2994,6 +2994,8 @@ public:
 
 
     void AddPrerequisiteSpells(unsigned long nSpell);
+#else
+    void AddSpellWithPrerequisites(unsigned long nSpell);
 #endif
 };
 

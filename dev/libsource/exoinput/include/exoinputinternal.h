@@ -139,6 +139,7 @@ public:
     void ClearEvents();
     void EndAttemptedBind();
     void UpdateJoysticks();
+    void DumpEventsToFile(CExoFile* pFile);
     void WriteEventToFile(unsigned long nTimeStamp, int nEvent,
                           CExoFile* pFile);
     BOOL GetActive();

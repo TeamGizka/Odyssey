@@ -405,7 +405,7 @@ void CExoAliasListInternal::Add(const CExoString& sAlias,
     }
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00138DC0
 void CExoAliasListInternal::ChangePath(const CExoString& sAlias,
                                    const CExoString& sPath)
@@ -442,7 +442,7 @@ void CExoAliasListInternal::ChangePath(const CExoString& sAlias,
         }
     }
 }
-#endif
+
 // PC 0x005EC0E0  Xbox 0x00138F50
 CExoAliasListInternal::~CExoAliasListInternal()
 {

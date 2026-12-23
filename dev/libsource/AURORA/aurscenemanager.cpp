@@ -1515,6 +1515,42 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
         }
     }
 }
+// Dead code: not in the PC executable
+void LightNodeMeshes(BSPNode* pNode, void* pData)
+{
+    nodedata* pNodeData = pNode->m_pData;
+    List<PartLight*> lstLights;
+    List<PartLight*> lstSceneLights;
+    lstSceneLights = ((Scene*)pData)->m_pLightManager->m_lstStaticLights;
+    List<PartTriMesh*> lstTriMeshes(pNodeData->m_lstTriMeshes);
+    if (pNodeData->m_pAABB != 0)
+    {
+        lstTriMeshes.Add(pNodeData->m_pAABB);
+    }
+    for (int i = 0; i < lstTriMeshes.m_nCount; i++)
+    {
+        PartTriMesh* pPart = lstTriMeshes[i];
+        lstLights.m_nCount = 0;
+        MdlNodeTriMesh* pMesh = pPart->m_pMdlNode->AsMdlNodeTriMesh();
+        Vector vCenter;
+        vCenter = pPart->m_vPosition + pPart->m_qOrientation * pMesh->m_vSphereCenter;
+        for (int j = 0; j < lstSceneLights.m_nCount; j++)
+        {
+            PartLight* pLight = lstSceneLights[j];
+            if (pLight->m_nLightType == PartLight::LIGHTTYPE_STATIC &&
+                !equal(pLight->m_vColor, Vector(0.0f, 0.0f, 0.0f)))
+            {
+                float fDistance = magnitude(pLight->m_vWorldPosition - vCenter);
+                if (fDistance < pLight->m_fRadius + pMesh->m_fSphereRadius)
+                {
+                    lstLights.Add(pLight);
+                }
+            }
+        }
+        LightPartTriMesh(pPart, lstLights, (Scene*)pData);
+    }
+}
+
 // PC 0x0046DB60  Xbox 0x002BB9D0
 void LightNodeTile(BSPNode* pNode, void* pData)
 {

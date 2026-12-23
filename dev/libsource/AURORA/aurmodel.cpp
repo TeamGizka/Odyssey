@@ -1068,6 +1068,12 @@ Part* MdlNode::InternalCreateInstance(Gob*)
 {
     return new Part(this);
 }
+
+// Dead code: not in the PC executable
+Part* MdlNodeCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNode*)pNode)->InternalCreateInstance(pGob);
+}
 // PC 0x00447B90  Xbox 0x0029BAA0
 Part* MdlNodeLight::InternalCreateInstance(Gob* pGob)
 {
@@ -1115,6 +1121,66 @@ Part* MdlNodeAABB::InternalCreateInstance(Gob*)
 Part* MdlNodeDanglyMesh::InternalCreateInstance(Gob*)
 {
     return new PartDanglyMesh(this);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeAnimMeshCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeAnimMesh*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeCameraCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeCamera*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeSkinCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeSkin*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeEmitterCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeEmitter*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeLightCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeLight*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeReferenceCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeReference*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeLightsaberCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeLightsaber*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeDanglyMeshCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeDanglyMesh*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeTriMeshCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeTriMesh*)pNode)->InternalCreateInstance(pGob);
+}
+
+// Dead code: not in the PC executable
+Part* MdlNodeAABBCreateInstance(void* pNode, Gob* pGob)
+{
+    return ((MdlNodeAABB*)pNode)->InternalCreateInstance(pGob);
 }
 // PC 0x00445720  Xbox 0x0029A530
 MdlNodeTriMesh_PostProcess::MdlNodeTriMesh_PostProcess()

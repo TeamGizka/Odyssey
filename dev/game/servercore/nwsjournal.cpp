@@ -588,3 +588,27 @@ void CSWSJournal::Destroy(const CExoString& sName)
         }
     }
 }
+
+// Dead code: not in the PC executable
+int CSWSJournal::CopyEntries(CSWSJournal* pJournal)
+{
+    int nEntries = m_lstEntries.num;
+
+    for (int i = 0; i < pJournal->m_lstEntries.num; i++)
+    {
+        int j;
+        for (j = 0; j < nEntries; j++)
+        {
+            if (m_lstEntries[j].m_sPlotID.CompareNoCase(pJournal->m_lstEntries[i].m_sPlotID))
+            {
+                break;
+            }
+        }
+        if (j == nEntries)
+        {
+            SJournalEntry entry = pJournal->m_lstEntries[i];
+            m_lstEntries.Add(entry);
+        }
+    }
+    return m_lstEntries.num - nEntries;
+}

@@ -46,6 +46,7 @@ public:
     void ClearEvents();
     void EndAttemptedBind();
 
+    void DumpEventsToFile(const CExoString& sFileName);
     void WriteEventToFile(unsigned long nTimeStamp, int nEvent,
                           CExoFile* pFile);
     BOOL GetActive();

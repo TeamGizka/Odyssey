@@ -287,6 +287,35 @@ void CERFFile::ExportFilesFromERF(const CExoString& sFileName,
         return;
     }
 }
+
+// Dead code: not in the PC executable
+void CERFFile::ExportFiles(const CExoString& sDirectory, void* hSignature,
+                           int (*pfnProgress)(int, int, int, int), int nBase,
+                           int nRange)
+{
+    CExoString sPath;
+    CExoLinkedListNode* pKeyPos = m_lstKeyList.GetHeadPos();
+    CExoLinkedListNode* pResPos = m_lstResList.GetHeadPos();
+
+    for (unsigned long i = 0; i < m_nEntryCount; i++)
+    {
+        CERFKey* pKey = m_lstKeyList.GetAtPos(pKeyPos);
+        CERFRes* pRes = m_lstResList.GetAtPos(pResPos);
+        sPath = sDirectory + pKey->m_sName;
+        CExoFile* pOut = new CExoFile(sPath, pKey->m_nType, "wb");
+        pOut->Write(pRes->m_pData, pRes->m_nSize, 1);
+        pOut->Flush();
+
+        if (pfnProgress != NULL)
+        {
+            pfnProgress(i, m_nEntryCount, nBase, nRange);
+        }
+
+        delete pOut;
+        m_lstKeyList.GetNext(pKeyPos);
+        m_lstResList.GetNext(pResPos);
+    }
+}
 // PC 0x005DD970  Xbox 0x0014A670
 inline CERFKey::~CERFKey()
 {
@@ -607,6 +636,29 @@ BOOL CERFFile::Read(const CExoString& sFileName)
 
     return TRUE;
 }
+// Dead code: not in the PC executable
+BOOL CERFFile::ReadData(const CExoString& sFileName)
+{
+    m_sFileName = sFileName;
+    CExoFile file(sFileName, 2057, "rb");
+
+    if (file.FileOpened())
+    {
+        CExoLinkedListNode* pPos = m_lstResList.GetHeadPos();
+
+        while (pPos != NULL)
+        {
+            CERFRes* pRes = m_lstResList.GetAtPos(pPos);
+            pRes->m_pData = new unsigned char[pRes->m_nSize];
+            file.Seek(pRes->m_nOffset, 0);
+            file.Read(pRes->m_pData, pRes->m_nSize, 1);
+            m_lstResList.GetNext(pPos);
+        }
+    }
+
+    return TRUE;
+}
+
 // PC 0x005DCFC0  Xbox 0x00149EB0
 BOOL CERFFile::Create(CExoString& sFileName)
 {

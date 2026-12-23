@@ -19,7 +19,6 @@ public:
         }
         return m_pfTimes[nSample];
     }
-#ifdef _XBOX
 
     void SetNumSamplePoints(int nSamples);
     void SetSamplePoint(int nSample, float fMagnitude, float fTime)
@@ -30,7 +29,6 @@ public:
             m_pfTimes[nSample] = fTime;
         }
     }
-#endif
 };
 
 class CSWRumblePattern
@@ -41,9 +39,7 @@ public:
 
     BOOL GetMagnitudes(float fTime, float& fLeftMagnitude,
                        float& fRightMagnitude);
-#ifdef _XBOX
     void LoadPattern(int nRow, class C2DA* p2DA);
-#endif
 };
 
 #endif

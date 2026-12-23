@@ -1900,15 +1900,17 @@ public:
 
     BOOL SendPlayerToServerCheat_DebugMode(BOOL bDebugMode);
     BOOL SendPlayerToServerCheat_ComputeSafeLocation();
+#endif
     BOOL SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget, unsigned short nVisualEffect,
                                                   float fDuration, OBJECT_ID oidSource,
                                                   unsigned char nType);
+#ifdef _XBOX
 
     BOOL SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace);
     BOOL SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vPosition, const CResRef& cResRef,
                                     unsigned char nA, unsigned char nB, unsigned char nC);
-    int SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition, const CExoString& sTemplate);
 #endif
+    int SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition, const CExoString& sTemplate);
 };
 
 #endif

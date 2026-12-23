@@ -11678,6 +11678,36 @@ void CSWSCreature::AddPrerequisiteSpells(unsigned long nSpell)
         m_pStats->AddKnownSpell(m_pStats->m_nNumMultiClasses - 1, nSpell);
     }
 }
+#else
+
+// Dead code: not in the PC executable
+void CSWSCreature::AddSpellWithPrerequisites(unsigned long nSpell)
+{
+    const int nNoPrerequisiteSpell = -1;
+    CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
+    if (pSpell != NULL)
+    {
+        int* pNext = pSpell->m_aPrerequisites;
+        if (*pNext != nNoPrerequisiteSpell)
+        {
+            int* pPrerequisite = pNext;
+            do
+            {
+                unsigned long nPrerequisite = *pNext;
+                if (!m_pStats->HasSpell(0, nPrerequisite, TRUE))
+                {
+                    AddSpellWithPrerequisites(nPrerequisite);
+                }
+                pNext = ++pPrerequisite;
+            }
+            while (*pNext != nNoPrerequisiteSpell);
+        }
+        m_pStats->AddKnownSpell(m_pStats->m_nNumMultiClasses - 1, nSpell);
+    }
+}
+#endif
+
+#ifdef _XBOX
 // Xbox 0x00185820
 void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                                    unsigned char nSpikeType)

@@ -8495,6 +8495,8 @@ enum
     XBOX_TARGET_MENU_SELF_FORCE_POWERS = 4,
     XBOX_TARGET_MENU_USABLE_ITEMS = 5
 };
+#endif
+
 enum
 {
     XBOX_STRREF_STEALTH = 325,
@@ -8502,6 +8504,8 @@ enum
     XBOX_STRREF_CANNOT_SET_MINE = 47861,
     XBOX_ACTION_STEALTH = 1021
 };
+
+#ifdef _XBOX
 // Xbox 0x0003FE40
 void CSWCCreature::ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget)
 {
@@ -8662,6 +8666,9 @@ void CSWCCreature::GetUsableItems(CExoArrayList<CSWGuiInterfaceAction>& lstActio
         }
     }
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x0004A4A0
 void CSWCCreature::GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
@@ -8699,7 +8706,11 @@ void CSWCCreature::GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>&
                 lstActions[nEntry].m_sName = sName;
                 lstActions[nEntry].m_pfnAction =
                     static_cast<PFNMENUACTION>(&CSWCCreature::PartyMenuStealth);
+#ifdef _XBOX
                 lstActions[nEntry].m_oidTarget = (unsigned long)this;
+#else
+                lstActions[nEntry].m_oidTarget = GetId();
+#endif
                 lstActions[nEntry].m_nAction = XBOX_ACTION_STEALTH;
                 lstActions[nEntry].m_resIcon =
                     g_pRules->m_lstSkills[CSWSkill::SKILL_STEALTH].m_sIcon;
@@ -8707,6 +8718,8 @@ void CSWCCreature::GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>&
         }
     }
 }
+
+#ifdef _XBOX
 // Xbox 0x0004A930
 void CSWCCreature::GetFriendlyInterfaceActions(
     CSWCObject* pTarget, int nType,
@@ -8884,6 +8897,9 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
 }
 
 #include "aurconsole.h"
+#endif
+
+// Dead code: not in the PC executable
 char* overrideheadturnbone(char* szArgs)  // Xbox 0x00044A20
 {
     static CExoString sResult;
@@ -8891,5 +8907,7 @@ char* overrideheadturnbone(char* szArgs)  // Xbox 0x00044A20
     sResult.Format("Overriding head turn bone with '%s'", szArgs);
     return sResult.CStr();
 }
+
+#ifdef _XBOX
 ConsoleFunc ConFoverrideheadturnbone("overrideheadturnbone", overrideheadturnbone);
 #endif

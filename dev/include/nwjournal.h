@@ -115,6 +115,7 @@ public:
     void SetTime(const CExoString& sName, unsigned long nTime, BOOL bLoading);
     void SetPicture(const CExoString& sName, int nPicture, BOOL bLoading);
     void Destroy(const CExoString& sName);
+    int CopyEntries(CSWSJournal* pJournal);
 
     CExoArrayList<SJournalEntry> m_lstEntries;
 };

@@ -351,7 +351,8 @@ kotor_archive(clientcore
     clientcore/nwcprojectile.cpp
     clientcore/nwcareaofeffectobject.cpp
     clientcore/swmgbehavior.cpp
-    clientcore/resssf.cpp)
+    clientcore/resssf.cpp
+    clientcore/swguistartscreen.cpp)
 kotor_archive(clientcore2
   OBJECTS
     clientcore/swguiclassselection.cpp

@@ -77,11 +77,11 @@
 #include "nwspell.h"
 #include "nwfeat.h"
 #include "nwskill.h"
+#include "swguistartscreen.h"
 #ifdef _XBOX
 
 #define VIDEO_DEFAULT_DYNAMIC_LIGHTS 8
 #define OPTIONS_SIGNATURE_SIZE 20
-#include "swguistartscreen.h"
 #include "exoinputinternal.h"
 
 #define RESTYPE_XMV 13
@@ -4000,6 +4000,20 @@ void CClientExoAppInternal::DisplayStartScreen()
     {
         DisplayMainMenu(TRUE);
     }
+}
+#else
+// Dead code: not in the PC executable
+void CClientExoAppInternal::DisplayStartScreen()
+{
+    if (m_pStartupPanel == NULL)
+    {
+        m_pStartupPanel = new CSWGuiStartScreen(m_pSWGuiManager);
+    }
+
+    m_pSWGuiManager->AddPanel(m_pStartupPanel,
+                              CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+    SetInputClass(INPUT_CLASS_GUI, TRUE);
+    StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
 }
 #endif
 
@@ -11460,6 +11474,9 @@ ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
 
 #include "nwsmodule.h"
 #include "nwsarea.h"
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x000232D0
 char* SpawnChar(char* szArgs)
 {
@@ -11480,5 +11497,7 @@ char* SpawnChar(char* szArgs)
     }
     return "ERROR: No player creature present.";
 }
+
+#ifdef _XBOX
 ConsoleFunc ConFSpawnChar("SpawnChar", SpawnChar);
 #endif

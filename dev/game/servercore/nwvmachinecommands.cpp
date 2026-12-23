@@ -21083,10 +21083,12 @@ int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(
     }
     return 0;
 }
+#endif
 #include <stdio.h>
 #include "aurconsole.h"
+// Dead code: not in the PC executable
 // Xbox 0x00262100
-static void runscript(char* szArgs)
+void runscript(char* szArgs)
 {
     CExoString sScript;
     char szScript[20];
@@ -21094,6 +21096,8 @@ static void runscript(char* szArgs)
     sScript = szScript;
     g_pVirtualMachine->RunScript(&sScript, 0, 0);
 }
+
+#ifdef _XBOX
 
 ConsoleFunc ConVbDisableScriptLogging("bDisableScriptLogging", &bDisableScriptLogging);
 ConsoleFunc ConFrunscript("runscript", runscript);

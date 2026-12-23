@@ -1151,13 +1151,17 @@ int CSWCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
     return 1;
 }
 
-#ifdef _XBOX
 #include "nwsarea.h"
 #include "swsroom.h"
 #include "nwdoorsurfacemesh.h"
 #include "aurconsole.h"
 // Xbox 0x00168780
+#ifdef _XBOX
 BOOL ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
+#else
+// Dead code: not in the PC executable
+BOOL CSWCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
+#endif
 {
     CExoString sLayout;
     CExoString sPath;
@@ -1197,21 +1201,31 @@ BOOL ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
     return FALSE;
 }
 // Xbox 0x00168A60
-static char* ConvertRooms(char* szArgs)
+// Dead code: not in the PC executable
+char* ConvertRooms(char* szArgs)
 {
     CExoString sLayout;
     CExoString sArgs(szArgs);
     int nSpace = sArgs.Find(' ', 0);
     sLayout = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
+#ifdef _XBOX
     if (ConvertRoomWalkMeshes(CResRef(sLayout), sArgs) == TRUE)
+#else
+    if (CSWCollisionMesh::ConvertRooms(CResRef(sLayout), sArgs) == TRUE)
+#endif
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 // Xbox 0x001692D0
+#ifdef _XBOX
 int ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
+#else
+// Dead code: not in the PC executable
+int CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory)
+#endif
 {
     CExoString sFile;
     CExoString sDoor;
@@ -1245,21 +1259,31 @@ int ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
     return bResult;
 }
 // Xbox 0x00169520
-static char* ConvertDoor(char* szArgs)
+// Dead code: not in the PC executable
+char* ConvertDoor(char* szArgs)
 {
     CExoString sDoor;
     CExoString sArgs(szArgs);
     int nSpace = sArgs.Find(' ', 0);
     sDoor = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
+#ifdef _XBOX
     if (ConvertDoorWalkMeshes(CResRef(sDoor), sArgs) == 1)
+#else
+    if (CSWCollisionMesh::ConvertDoor(CResRef(sDoor), sArgs) == 1)
+#endif
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 // Xbox 0x00169660
+#ifdef _XBOX
 int ConvertPlaceableWalkMesh(const CResRef& cPlaceable, const CExoString& sDirectory)
+#else
+// Dead code: not in the PC executable
+int CSWCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory)
+#endif
 {
     CExoString sFile;
     CExoString sPlaceable;
@@ -1286,20 +1310,26 @@ int ConvertPlaceableWalkMesh(const CResRef& cPlaceable, const CExoString& sDirec
     return 1;
 }
 // Xbox 0x001698B0
-static char* ConvertPlaceable(char* szArgs)
+// Dead code: not in the PC executable
+char* ConvertPlaceable(char* szArgs)
 {
     CExoString sPlaceable;
     CExoString sArgs(szArgs);
     int nSpace = sArgs.Find(' ', 0);
     sPlaceable = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
+#ifdef _XBOX
     if (ConvertPlaceableWalkMesh(CResRef(sPlaceable), sArgs) == 1)
+#else
+    if (CSWCollisionMesh::ConvertPlaceable(CResRef(sPlaceable), sArgs) == 1)
+#endif
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 
+#ifdef _XBOX
 ConsoleFunc ConVrendercollisionboxes("rendercollisionboxes", &rendercollisionboxes);
 ConsoleFunc ConVWalkTestMaterial("WalkTestMaterial", &WalkTestMaterial);
 ConsoleFunc ConFConvertDoor("ConvertDoor", ConvertDoor);

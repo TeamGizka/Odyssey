@@ -111,6 +111,7 @@ public:
 #else
     BOOL Read(const CExoString& sFileName);
 #endif
+    BOOL ReadData(const CExoString& sFileName);
     BOOL Create(CExoString& sFileName);
     BOOL WriteHeader();
     BOOL Finish();
@@ -129,6 +130,9 @@ public:
                            const CExoString& sDirectory, void* hSignature,
                            int (*pfnProgress)(int, int, int, int), int nBase,
                            int nRange);
+    void ExportFiles(const CExoString& sDirectory, void* hSignature,
+                     int (*pfnProgress)(int, int, int, int), int nBase,
+                     int nRange);
     BOOL SetNumEntries(unsigned long nEntries);
     BOOL WriteResource(const CExoString& sFileName, void* hSignature);
     BOOL WriteResource(char* sResRef, unsigned short nResType, CRes* pRes,

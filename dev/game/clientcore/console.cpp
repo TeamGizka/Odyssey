@@ -824,13 +824,13 @@ ConsoleFunc ConFToggleMovieNotification("ToggleMovieNotification", ToggleMovieNo
 ConsoleFunc ConFToggleLiveContentIgnore("ToggleLiveContentIgnore", ToggleLiveContentIgnore);
 #endif
 
-#ifdef _XBOX
-
 #include "worldtimer.h"
 #include "exoinput.h"
 #include "twodimarray.h"
 
 extern BOOL g_bEnableScreenCapture;
+
+#ifdef _XBOX
 // Xbox 0x0003A8A0
 char* fps(char* szArgs)
 {
@@ -868,6 +868,9 @@ char* fps(char* szArgs)
             1.0f / fAverageFrameTime, fFrameTime);
     return szFPS;
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x0003AA00
 char* MacroRecord(char* szArgs)
 {
@@ -883,12 +886,16 @@ char* MacroRecord(char* szArgs)
     g_pAppManager->GetClientExoApp()->SetCaptureEvents("");
     return "Finished Macro recording";
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x0003AAE0
 char* MacroStop(char* szArgs)
 {
     g_pAppManager->GetClientExoApp()->SetCaptureEvents("");
     return "Finished Macro recording";
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x0003AB50
 char* MacroPlay(char* szArgs)
 {
@@ -901,6 +908,8 @@ char* MacroPlay(char* szArgs)
     g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }
+
+#ifdef _XBOX
 // Xbox 0x0003AC80
 int keyboardmode(char* szArgs)
 {
@@ -933,6 +942,9 @@ char* PlayMovie(char* szArgs)
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     return "Playing movie...";
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x0003ADE0
 char* Binarize2DA(char* szArgs)
 {
@@ -989,6 +1001,8 @@ char* Binarize2DA(char* szArgs)
     }
     return szResult;
 }
+
+#ifdef _XBOX
 
 ConsoleFunc ConFfps("fps", fps);
 ConsoleFunc ConFMacroRecord("MacroRecord", MacroRecord);

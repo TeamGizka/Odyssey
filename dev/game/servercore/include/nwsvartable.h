@@ -172,6 +172,7 @@ public:
     void ClearValues();
     void ReadTableWithCatalogue(CResGFF* pRes, CResStruct& sStruct);
     BOOL ReadTable(const CExoString& sFileName);
+    void RegressionTest();
     void Save(const CExoString& sDirectory);
     BOOL Load();
     void ReadCatalogue(const CResRef& cResRef);

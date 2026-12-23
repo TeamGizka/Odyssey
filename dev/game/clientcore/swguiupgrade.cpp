@@ -2094,17 +2094,21 @@ void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
     }
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 void CSWGuiUpgrade::OnEnterAssemble(CSWGuiControl* pControl)  // Xbox 0x000FBA50
 {
+#ifdef _XBOX
     m_lblAAction.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
     m_lblAAction.m_cText.m_cParams.SetStrRef(42021);
+#endif
     m_cSlotName.m_cText.m_cParams.SetText("");
     m_cLightsaberSlotName.m_cText.m_cParams.SetText("");
     m_cUpgradeCount.m_cText.m_cParams.SetText("");
     m_cProperty.m_cText.m_cParams.SetText("");
     m_cUpgrades.m_cText.m_cParams.SetText("");
 }
+
+#ifdef _XBOX
 // PC 0x006C2F80  Xbox 0x000FAA20
 void CSWGuiUpgrade::ShowItems(BOOL bShow)
 {

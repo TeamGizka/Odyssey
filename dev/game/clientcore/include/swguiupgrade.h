@@ -115,9 +115,7 @@ public:
     void InsertUpgrade(CSWSItem*, int);
     void VerifyUpgrade(CSWGuiControl*);
     void OnAssemble(CSWGuiControl*);
-#ifdef _XBOX
     void OnEnterAssemble(CSWGuiControl*);
-#endif
     void CancelPanel();
     void OnSlotSelected(CSWGuiControl*);
     virtual void HandleInputEvent(int, int);

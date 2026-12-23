@@ -331,6 +331,17 @@ void CExoInput::ClearEvents()
 {
     m_pcExoInputInternal->ClearEvents();
 }
+// Dead code: not in the PC executable
+void CExoInput::DumpEventsToFile(const CExoString& sFileName)
+{
+    CExoFile* pFile = new CExoFile(sFileName, 10, "w+");
+    if (pFile->FileOpened())
+    {
+        m_pcExoInputInternal->DumpEventsToFile(pFile);
+    }
+    delete pFile;
+}
+
 // PC 0x005DF4F0  Xbox 0x00139F50
 void CExoInput::WriteEventToFile(unsigned long nTimeStamp, int nEvent,
                                  CExoFile* pFile)
