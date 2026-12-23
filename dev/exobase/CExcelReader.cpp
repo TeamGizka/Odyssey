@@ -518,10 +518,10 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
     {
         m_pFormulaCell = NULL;
 
+        nColumn = GetShort(2);
         int nLastColumn = GetShort(nSize - 2);
 
         nRow = GetShort(0);
-        nColumn = GetShort(2);
         for (int nOffset = 4; nColumn <= nLastColumn; nOffset += 6)
         {
             AllocateSpace(nRow, nColumn);

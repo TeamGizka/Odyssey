@@ -36,10 +36,7 @@ public:
         return pMemory;
     }
 
-    void Free(void* pMemory)
-    {
-    }
-
+    void Free(void* pMemory);
     void Clear();
     char* Strdup(const char* szString);
     bool AllocatePage(int nSize);
