@@ -2356,7 +2356,9 @@ int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlN
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
     GetQuaternionFromIndexLocation(nKey, pNode, qBlendFrame);
 
-    for (int nIndex = 0; nIndex < nCount / 2; ++nIndex)
+    int nIndex = 0;
+    int nPairs = nCount / 2;
+    for (; nIndex < nPairs; ++nIndex)
     {
         float fTime = pnWeights[2 * nIndex] / 255.0f;
         GetKeyIndexAndAlpha(fTime, pNode, nKey, fAlpha);
@@ -2368,7 +2370,8 @@ int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlN
 
     qTotal = lstQuaternions[0];
     float fTotalWeight = lstWeights[0];
-    for (int i = 1; i < lstQuaternions.m_nCount - 1; ++i)
+    int nQuaternions = lstQuaternions.m_nCount - 1;
+    for (int i = 1; i < nQuaternions; ++i)
     {
         fTotalWeight += lstWeights[i];
         if (lstWeights[i] != 0.0f && fTotalWeight != 0.0f)
