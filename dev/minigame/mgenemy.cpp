@@ -1144,7 +1144,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
         Vector vOffset;
-        vOffset = Vector(0.0f, -m_apBalls[nBall]->m_fDistance, 0.0f);
+        vOffset.m_fY = -m_apBalls[nBall]->m_fDistance;
         Quaternion qAngle(Vector(0.0f, 0.0f, 1.0f), (nBall * m_fBallSpacing + m_fBallAngle) * DEG_TO_RAD);
         m_apBalls[nBall]->m_pModel->SetPosition(GetPosition() + qAngle * vOffset);
     }
@@ -1158,7 +1158,8 @@ void CMGSpiritBoss::Update(float fDeltaTime)
             for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
                 m_apBalls[nBall]->m_bSpinning = false;
-                if (m_apBalls[nBall]->m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && m_apBalls[nBall]->IsAlive())
+                CMGSpiritBossBall* pBall = m_apBalls[nBall];
+                if (pBall->m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && pBall->IsAlive())
                 {
                     Quaternion qAngle(Vector(0.0f, 0.0f, 1.0f), (nBall * m_fBallSpacing + m_fBallAngle + 180.0f) * DEG_TO_RAD);
                     CMGProjectile* pProjectile = FireWeaponAt(MGSPIRITBOSS_BALL_WEAPON, m_apBalls[nBall]);
@@ -1174,9 +1175,10 @@ void CMGSpiritBoss::Update(float fDeltaTime)
             m_bFinished = true;
             for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
-                if (m_apBalls[nBall]->m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && m_apBalls[nBall]->IsAlive())
+                CMGSpiritBossBall* pBall = m_apBalls[nBall];
+                if (pBall->m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && pBall->IsAlive())
                 {
-                    m_apBalls[nBall]->m_pModel->PlayAnimation("preend", 1.0f, 1, 0.0f, -1.0f, NULL);
+                    pBall->m_pModel->PlayAnimation("preend", 1.0f, 1, 0.0f, -1.0f, NULL);
                     m_apBalls[nBall]->FirePrimary();
                 }
             }
