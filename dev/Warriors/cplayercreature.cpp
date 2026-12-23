@@ -1813,7 +1813,7 @@ void CPlayerCreature::Update()
     if (m_pCamTransitionManager)
     {
         m_pCamTransitionManager->UpdateCameraPointers();
-        if (m_nReserved4480 && !m_pCamTransitionManager->m_pOrbitCamera->m_bActive)
+        if (m_nReserved4480 && !m_pCamTransitionManager->GetOrbitCamera()->m_bActive)
         {
             m_pCamTransitionManager->EndTransition();
             m_nReserved4480 = FALSE;
@@ -1823,14 +1823,14 @@ void CPlayerCreature::Update()
     }
     if (GetPlayerControl())
     {
-        CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)GetPlayerControl();
         if (!IsBadlyInjured()) // a badly injured player only walks
         {
             float fSpeed = GetAppearance()->m_fReserved56;
-            pControl->SetMaxSpeed(fSpeed);
+            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed);
         }
         else
         {
+            CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)GetPlayerControl();
             float fCombatRunSpeed = m_pAppearance->m_fCombatRunSpeed;
             float fSpeed = m_pAppearance->m_fReserved56;
             float fBase = m_pAppearance->m_fReserved60;
