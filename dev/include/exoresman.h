@@ -965,6 +965,7 @@ public:
     Vector GetObstaclePosition(int nObstacle);
     BOOL LoadLayout(const CExoString& sLayout);
     BOOL LoadLayout(const CResRef& cResRef);
+    void GetDoorHookName(int nDoorHook, CExoString& sName);
 
     unsigned char m_aUnmapped[4];
     BOOL m_bLayoutLoaded;
