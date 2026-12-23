@@ -777,7 +777,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 if (pEffect->m_nSubType & CGameEffect::DURATION_MASK)
                 {
                     int nCutsceneMove = pAttacker->m_nCutsceneMove;
-                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(nCutsceneMove)->m_fEffectDuration / (g_pAppBase->m_fFrameTime * 1000.0f);
+                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(nCutsceneMove)->m_fEffectDuration / (double)(g_pAppBase->m_fFrameTime * 1000.0f);
                 }
                 pEffect->m_bScripted = TRUE;
             }
