@@ -628,7 +628,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
         m_pnBoneMap[i] = -1;
     }
 
-    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->m_nVertexPool,
+    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->GetVertexPool(),
                                                                    0, 0, D3DLOCK_DISCARD) + m_nVertexOffset;
     int nBones = 0;
     for (i = 0; i < m_nVertexCount; i++)
@@ -669,7 +669,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
         }
     }
     m_lstSkinWeights.SetSize(0);
-    D3DRender::UnlockPool(m_pModel->AsModel()->m_nVertexPool);
+    D3DRender::UnlockPool(m_pModel->AsModel()->GetVertexPool());
 
     if (pAttachRoot != 0)
     {

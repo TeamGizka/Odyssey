@@ -1360,7 +1360,7 @@ void MdlNode::ProcessSkinSeams()
 
         if (lstNodes.m_nCount >= 1)
         {
-            pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->m_nVertexPool, 0, 0,
+            pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool(), 0, 0,
                                                           D3DLOCK_DISCARD);
         }
 
@@ -1460,7 +1460,7 @@ void MdlNode::ProcessSkinSeams()
 
         if (lstNodes.m_nCount >= 1)
         {
-            D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->m_nVertexPool);
+            D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
         }
         if (pStumpModel != 0)
         {
