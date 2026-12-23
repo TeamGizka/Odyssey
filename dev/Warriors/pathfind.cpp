@@ -1889,7 +1889,6 @@ void CPathEngine::ResetCreatureCosts()
 // PC 0x00477B90
 unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
 {
-    CPathNode* pNode = NULL;
     BOOL bTimeLimit = FALSE;
     unsigned char nResult = PATHFIND_FAILED;
     CExoString sDebug;
@@ -1901,6 +1900,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
         bTimeLimit = TRUE;
     }
 
+    CPathNode* pNode = NULL;
     if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
     {
         pPathInfo->m_bPathFound = TRUE;
