@@ -337,7 +337,6 @@ static CCombat* s_pCombat;
 //
 //
 //
-//
 // PC 0x00444EF0
 void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
@@ -364,11 +363,12 @@ void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, i
 // PC 0x00444FF0
 void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
+    CObjectId oidTarget;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidAttacker)->AsCPlayerCreature())
     {
         for (unsigned int i = 0; i < nTargets; i++)
         {
-            CObjectId oidTarget(pTargets[i].m_nId);
+            oidTarget = pTargets[i];
             if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
             {
                 BOOL bAdded = FALSE;
@@ -400,7 +400,7 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
     {
         for (unsigned int i = 0; i < nTargets; i++)
         {
-            CObjectId oidTarget(pTargets[i].m_nId);
+            oidTarget = pTargets[i];
             if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
             {
                 BOOL bFound = FALSE;
