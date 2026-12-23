@@ -1293,15 +1293,6 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0065AC30
 BOOL CTlkTable::OpenFile(const CExoString& sFileName)
 {
@@ -1309,8 +1300,14 @@ BOOL CTlkTable::OpenFile(const CExoString& sFileName)
     {
         m_pTlkFile[1] = NULL;
     }
-    delete m_pTlkFile[1];
-    delete m_pTlkFile[0];
+    if (m_pTlkFile[1] != NULL)
+    {
+        delete m_pTlkFile[1];
+    }
+    if (m_pTlkFile[0] != NULL)
+    {
+        delete m_pTlkFile[0];
+    }
 
     m_pTlkFile[0] = new CTlkFile(sFileName);
     if (!m_pTlkFile[0]->FileOpened())
@@ -1339,7 +1336,10 @@ BOOL CTlkTable::OpenFile(const CExoString& sFileName)
         return FALSE;
     }
 
-    delete[] m_pTokens;
+    if (m_pTokens != NULL)
+    {
+        delete[] m_pTokens;
+    }
 
     int nValue;
     CTlkTableToken token;
