@@ -2040,7 +2040,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
             }
         }
         lstUsed.m_nCount = 0;
-        lstUsed.allocate(0);
+        lstUsed.allocate(lstUsed.m_nCount);
 
         List<int> lstOrder;
         std::list<int> lstRemaining;
@@ -2056,7 +2056,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         {
             lstRemaining.push_back(i);
         }
-        while (lstRemaining.size() != 0)
+        while (lstRemaining.size() > 0)
         {
             std::list<int>::iterator best;
             int nBestMisses = 100;
@@ -2075,7 +2075,13 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
                     lstTrial.m_nCount = lstCache.m_nCount;
                     nMisses = addFaceToSimulatedCache(m_lFaces[nFace], MDL_VERTEX_CACHE_SIZE, CACHE_FIFO, lstTrial);
                 }
-                if (nMisses > 0)
+                if (nMisses == 0)
+                {
+                    addFaceToSimulatedCache(m_lFaces[nFace], MDL_VERTEX_CACHE_SIZE, CACHE_FIFO, lstCache);
+                    lstOrder.Add(nFace);
+                    it = lstRemaining.erase(it);
+                }
+                else
                 {
                     if (nMisses < nBestMisses)
                     {
@@ -2087,12 +2093,6 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
                         }
                     }
                     ++it;
-                }
-                else
-                {
-                    addFaceToSimulatedCache(m_lFaces[nFace], MDL_VERTEX_CACHE_SIZE, CACHE_FIFO, lstCache);
-                    lstOrder.Add(nFace);
-                    it = lstRemaining.erase(it);
                 }
             }
             if (lstRemaining.size() == 0)
