@@ -1192,10 +1192,10 @@ void MdlNodeCloth::InternalCreateProcessedVertices()
     {
         for (i = m_lFaces.m_nCount; i--;)
         {
-            MaxFace& face = m_lFaces[i];
-            if (face.m_anVertexIndices[0] == face.m_anVertexIndices[1] ||
-                face.m_anVertexIndices[0] == face.m_anVertexIndices[2] ||
-                face.m_anVertexIndices[1] == face.m_anVertexIndices[2])
+
+            if (m_lFaces[i].m_anVertexIndices[0] == m_lFaces[i].m_anVertexIndices[1] ||
+                m_lFaces[i].m_anVertexIndices[0] == m_lFaces[i].m_anVertexIndices[2] ||
+                m_lFaces[i].m_anVertexIndices[1] == m_lFaces[i].m_anVertexIndices[2])
             {
                 m_lFaces.DelIndex(i);
             }

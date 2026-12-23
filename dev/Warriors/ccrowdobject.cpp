@@ -1788,16 +1788,16 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     m_vCentre = Vector(0.0f, 0.0f, 0.0f);
-    int nCount = m_nPoints;
+
     for (int i = 0; i < m_nPoints; i++)
     {
         m_vCentre.m_fX += m_vPolygon[i].m_fX;
         m_vCentre.m_fY += m_vPolygon[i].m_fY;
         m_vCentre.m_fZ += m_vPolygon[i].m_fZ;
     }
-    if (nCount > 0)
+    if (m_nPoints > 0)
     {
-        float fScale = 1.0f / nCount;
+        float fScale = 1.0f / m_nPoints;
         m_vCentre.m_fX *= fScale;
         m_vCentre.m_fY *= fScale;
         m_vCentre.m_fZ *= fScale;
