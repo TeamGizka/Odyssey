@@ -350,9 +350,10 @@ int CAurBehaviorAttachNoOrientation::Control(float fTimeStep)
 // PC 0x005DE660
 int CAurBehaviorCameraFollow::Control(float fTimeStep)
 {
-    if (currentscene)
+    Scene* pScene = currentscene;
+    if (pScene)
     {
-        currentscene->IsAnimating();
+        pScene->IsAnimating();
     }
     Quaternion qOrientation;
     if (CAurBehavior::Control(fTimeStep))
@@ -360,7 +361,8 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
         Gob* pTarget = (Gob*)m_pTarget.m_pObject;
         if (!pTarget)
         {
-            ((Gob*)m_pObject)->SetBehavior(0, true);
+            Gob* pGob = (Gob*)m_pObject;
+            pGob->SetBehavior(0, true);
             return 1;
         }
         m_fYaw += fTimeStep * m_fTurn;
