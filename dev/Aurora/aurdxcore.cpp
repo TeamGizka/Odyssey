@@ -5187,9 +5187,7 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
     if (bCompressed)
     {
         // The two smallest levels are below the size of a block.
-        nMaxLevels = nMaxLevels - 2;
-        if (nMaxLevels < 1)
-            nMaxLevels = 1;
+        nMaxLevels = max(1, nMaxLevels - 2);
     }
     int nImageLevels = nLevels;
     if (nImageLevels >= nMaxLevels)
@@ -5198,8 +5196,10 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
     if (bBumpMap && !AurBumpMapAvailable())
         return;
 
-    unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
-    DeleteTextures(1, &nTexture);
+    {
+        unsigned int nTexture = cm_nCurrentProcessingTextureIndex;
+        DeleteTextures(1, &nTexture);
+    }
 
     int nFormat;
     if (bBumpMap)
@@ -5275,15 +5275,13 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
             {
                 nMipFilter = D3DX_FILTER_POINT;
                 char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nMipWidth, nMipHeight, (const char*)pSubImage, false);
-                char* pRow = pUntwiddled;
                 for (int y = 0; y < nMipHeight; y++)
                 {
                     for (int x = 0; x < nMipWidth; x++)
                     {
-                        pBits[0] = pBits[1] = pBits[2] = pBits[3] = pRow[x];
+                        pBits[0] = pBits[1] = pBits[2] = pBits[3] = pUntwiddled[y * nMipWidth + x];
                         pBits += 4;
                     }
-                    pRow += nMipWidth;
                 }
                 delete[] pUntwiddled;
             }
@@ -5322,6 +5320,8 @@ void D3DRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, in
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nComponents = 4;
     InitializeTextureInfo(cm_pCurrentTextureInfo, pTexture, bLinear, Aurora::TEXPARAM_TARGET_2D);
 }
+//
+//
 //
 //
 //
