@@ -2139,9 +2139,10 @@ void MdlNodeTriMesh::BuildIndexArrays()
     unsigned short* pIndices = new unsigned short[nIndices];
     for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
     {
-        pIndices[(unsigned short)(3 * nFace)] = m_lFaces[nFace].m_anVertexIndices[0];
-        pIndices[(unsigned short)(3 * nFace + 1)] = m_lFaces[nFace].m_anVertexIndices[1];
-        pIndices[(unsigned short)(3 * nFace + 2)] = m_lFaces[nFace].m_anVertexIndices[2];
+        for (int nCorner = 0; nCorner < 3; nCorner++)
+        {
+            pIndices[(unsigned short)(3 * nFace + nCorner)] = m_lFaces[nFace].m_anVertexIndices[nCorner];
+        }
     }
     if (g_bTrimeshPerformancePostProcess)
     {
