@@ -860,7 +860,7 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
 
         CRoomSurfaceMesh* pWalkMesh = m_pRooms[nRoom].m_pWalkMesh;
 
-        pWalkMesh->SetTriangleCount(pWalkMesh->GetNumTriangles());
+        pWalkMesh->SetTriangleCount(m_pRooms[nRoom].m_pWalkMesh->GetNumTriangles());
         m_pRooms[nRoom].m_pWalkMesh->CreateNewMaterialIDs();
     }
 
