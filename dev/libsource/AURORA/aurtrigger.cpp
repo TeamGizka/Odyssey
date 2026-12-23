@@ -140,8 +140,7 @@ PartTrigger::~PartTrigger()
     Scene::RemoveFromSceneManager(this);
 }
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
 {
     m_fHighlightColorRed = vColor.m_fX;
@@ -149,6 +148,8 @@ void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
     m_fHighlightColorBlue = vColor.m_fZ;
     m_fHighlightAlpha = fAlpha;
 }
+
+#ifdef _XBOX
 
 void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,  // Xbox 0x00310F40
                                       const Vector& vColor,

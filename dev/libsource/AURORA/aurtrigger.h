@@ -64,9 +64,7 @@ public:
 
     void SetHighlighted(bool bHighlighted, float fOffset, bool bReverse);
     void Decompose(List<int> lstIndices);
-#ifdef _XBOX
     void SetHighlightColor(const Vector& vColor, float fAlpha);
-#endif
 };
 
 extern MdlNodeTrigger global_nodetrigger;

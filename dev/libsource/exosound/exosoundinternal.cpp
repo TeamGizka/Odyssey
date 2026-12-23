@@ -3671,8 +3671,7 @@ void CExoSoundInternal::ForceRelease3DVoice(C3DVoice* pVoice)
 }
 #endif
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 void CExoSoundInternal::SetEnvironmentEffectLevel(float fLevel)  // Xbox 0x001641F0
 {
     if (fLevel != -1.0f)
@@ -3682,6 +3681,8 @@ void CExoSoundInternal::SetEnvironmentEffectLevel(float fLevel)  // Xbox 0x00164
     m_fReverbLevel = fLevel;
     ApplyNewVolume(FALSE);
 }
+
+#ifdef _XBOX
 
 
 void CExoSoundInternal::SetSoundMode(int nMode, BOOL bMovie)  // Xbox 0x00164480

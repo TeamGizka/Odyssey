@@ -20,12 +20,15 @@ inline void CSWCollisionMesh::GetFaceVertex(int nIndex, int nCorner,
         vVertex = m_pVertices[pFaces[nIndex + nCorner]];
 }
 
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
 #include "nwsarea.h"
 #include "swsroom.h"
 #include "nwdoorsurfacemesh.h"
 #include "aurconsole.h"
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 BOOL CSWCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
 {
     CExoString sLayout;
@@ -65,7 +68,10 @@ BOOL CSWCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sD
     delete pLayout;
     return FALSE;
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 static char* ConvertRooms(char* szArgs)
 {
     CExoString sLayout;
@@ -79,6 +85,9 @@ static char* ConvertRooms(char* szArgs)
     }
     return "FAILURE";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 BOOL CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory)
 {

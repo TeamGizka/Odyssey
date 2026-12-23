@@ -1524,15 +1524,6 @@ void CAurRoomGetBBox(CAurRoom* pRoom, Vector* pMinimum, Vector* pMaximum)
     *pMaximum = pRoom->m_vMaximum;
 }
 // Dead code: not in the PC executable
-void CAurRoomDisableFog(CAurRoom* pRoom)
-{
-    nodedata* pNodeData = pRoom->m_pData;
-    for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
-    {
-        pNodeData->m_lstTriMeshes[i]->m_bFog = 0;
-    }
-}
-// Dead code: not in the PC executable
 void CAurRoomEnableFog(CAurRoom* pRoom)
 {
     nodedata* pNodeData = pRoom->m_pData;
@@ -3906,9 +3897,8 @@ CAurScene* NewCAurScene(char* sName)
     return new Scene(sName);
 }
 
-#ifdef _XBOX
-
-void AurDisableRoomFog(CAurRoom* pRoom)
+// Dead code: not in the PC executable
+void CAurRoomDisableFog(CAurRoom* pRoom)
 {
     nodedata* pData = pRoom->m_pData;
     for (int i = 0; i < pData->m_lstTriMeshes.m_nCount; i++)
@@ -3917,6 +3907,7 @@ void AurDisableRoomFog(CAurRoom* pRoom)
     }
 }
 
+// Dead code: not in the PC executable
 char* disablefog(char* sArguments)
 {
     CAurRoom* pRoom = Scenes.m_pList[0]->FindRoom(sArguments);
@@ -3924,9 +3915,11 @@ char* disablefog(char* sArguments)
     {
         return "Cannot find room with that name";
     }
-    AurDisableRoomFog(pRoom);
+    CAurRoomDisableFog(pRoom);
     return "Success.";
 }
+
+#ifdef _XBOX
 
 void Scene::ClearVisibility()
 {
@@ -4228,9 +4221,8 @@ char* setfogofwar(char* sArguments)
     AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
     return "FOGGED";
 }
-#ifdef _XBOX
-
-void SetPartLightShadowing(Part* pPart, int bShadow)
+// Dead code: not in the PC executable
+void SetShadows(Part* pPart, int bShadow)
 {
     PartLight* pLight = pPart->AsPartLight();
     if (pLight)
@@ -4240,31 +4232,33 @@ void SetPartLightShadowing(Part* pPart, int bShadow)
             pLight->m_bShadow = bShadow;
     }
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        SetPartLightShadowing(pPart->m_lstChildren.m_pList[i], bShadow);
+        SetShadows(pPart->m_lstChildren.m_pList[i], bShadow);
 }
 
-char* SetGobLightShadowing(char* sArguments, int bShadow)
+// Dead code: not in the PC executable
+char* SetShadowing(char* sArguments, int bShadow)
 {
     Gob* pGob = FindGob(sArguments);
     if (!pGob)
         return "no gob by that name";
     if (!pGob->m_bHasDynamicLights)
         return "no dynamic lights on that gob - nothing done";
-    SetPartLightShadowing(pGob->m_pRootPart, bShadow);
+    SetShadows(pGob->m_pRootPart, bShadow);
     return "success";
 }
 
+// Dead code: not in the PC executable
 char* enableshadowing(char* sArguments)
 {
-    return SetGobLightShadowing(sArguments, TRUE);
+    return SetShadowing(sArguments, TRUE);
 }
 
+// Dead code: not in the PC executable
 char* disableshadowing(char* sArguments)
 {
-    return SetGobLightShadowing(sArguments, FALSE);
+    return SetShadowing(sArguments, FALSE);
 }
 
-#endif
 // Dead code: not in the PC executable
 char* initscenebsp(char* sArguments)
 {
@@ -4635,40 +4629,6 @@ void Scene::ListSpecialParts(Part* pPart)
 // Dead code: not in the PC executable
 void Scene::ListSpringPartsR(Part* pPart)
 {
-}
-
-// Dead code: not in the PC executable
-void SetShadows(Part* pPart, int bShadow)
-{
-    PartLight* pLight = pPart->AsPartLight();
-    if (pLight != NULL)
-    {
-        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pMdlNode;
-        if (pNode->m_bAffectDynamic || pNode->m_nDynamicType)
-        {
-            pLight->m_bShadow = bShadow;
-        }
-    }
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-    {
-        SetShadows(pPart->m_lstChildren[i], bShadow);
-    }
-}
-
-// Dead code: not in the PC executable
-const char* SetShadowing(char* sName, int bShadow)
-{
-    Gob* pGob = FindGob(sName);
-    if (pGob == NULL)
-    {
-        return "no gob by that name";
-    }
-    if (!pGob->m_bHasDynamicLights)
-    {
-        return "no dynamic lights on that gob - nothing done";
-    }
-    SetShadows(pGob->m_pRootPart, bShadow);
-    return "success";
 }
 
 // Dead code: not in the PC executable

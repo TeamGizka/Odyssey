@@ -2335,6 +2335,10 @@ CSWCArea::~CSWCArea()
 
 
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* setweatherdensity(char* sArguments)
 {
     int nDensity;
@@ -2355,6 +2359,9 @@ char* setweatherdensity(char* sArguments)
     }
     return "Success";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFsetweatherdensity("setweatherdensity", setweatherdensity);
 #endif
 
@@ -2395,28 +2402,51 @@ BOOL CSWCArea::LoadBorder()
 #include "aurconsole.h"
 
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* sethighlightamplitude(char* szArgs)
 {
     return "Success";
 }
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* sethighlightfrequency(char* szArgs)
 {
     return "Success";
 }
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* sethighlightsize(char* szArgs)
 {
     return "Success";
 }
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* sethighlightintensity(char* szArgs)
 {
     return "Success";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFsethighlightamplitude("sethighlightamplitude", sethighlightamplitude);
 ConsoleFunc ConFsethighlightfrequency("sethighlightfrequency", sethighlightfrequency);
 ConsoleFunc ConFsethighlightsize("sethighlightsize", sethighlightsize);
 ConsoleFunc ConFsethighlightintensity("sethighlightintensity", sethighlightintensity);
 
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* daytonight(char* szArgs)
 {
     if (g_pAppManager == NULL || g_pAppManager->GetClientExoApp() == NULL ||
@@ -2430,9 +2460,16 @@ char* daytonight(char* szArgs)
     g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDay = 0.0f;
     return "Success";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFdaytonight("daytonight", daytonight);
 
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* nighttoday(char* szArgs)
 {
     if (g_pAppManager == NULL || g_pAppManager->GetClientExoApp() == NULL ||
@@ -2446,5 +2483,8 @@ char* nighttoday(char* szArgs)
     g_pAppManager->GetClientExoApp()->GetModule()->m_fTimeOfDay = 0.0f;
     return "Success";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFnighttoday("nighttoday", nighttoday);
 #endif

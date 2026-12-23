@@ -1930,14 +1930,17 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Use(OBJECT_ID oidObject)
 #include "aurconsole.h"
 #include "nwrules.h"
 #endif
-#if defined(_XBOX) && defined(_DEBUG)
-
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* NetProfile(char* szArgs)
 {
     if (g_pAppManager->GetClientExoApp()->GetSWCMessage() == NULL)
         sprintf(cheatreturnvalue, "Failure");
     return cheatreturnvalue;
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFNetProfile("NetProfile", NetProfile);
 
 #define XBOX_DICE_COMMAND(nSides)                                                \
@@ -2098,7 +2101,8 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(BOOL bDebugMode)
 }
 #endif
 
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* dm_heal(char* szArgs)
 {
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
@@ -2111,8 +2115,15 @@ char* dm_heal(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFdm_heal("dm_heal", dm_heal);
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* makesafe(char* szArgs)
 {
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
@@ -2125,8 +2136,15 @@ char* makesafe(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFmakesafe("makesafe", makesafe);
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* DebugMode(char* szArgs)
 {
     BOOL bDebugMode = atoi(szArgs);
@@ -2135,6 +2153,9 @@ char* DebugMode(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFDebugMode("DebugMode", DebugMode);
 #endif
 
@@ -2571,6 +2592,10 @@ char* dm_setrace(char* szArgs)
     return "Success";
 }
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* dm_gettime(char* szArgs)
 {
     char szLine[128];
@@ -2617,7 +2642,10 @@ char* dm_gettime(char* szArgs)
     }
     return "Failure";
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* giveforcepowers(char* szArgs)
 {
     CExoIni cIni;
@@ -2652,7 +2680,10 @@ char* giveforcepowers(char* szArgs)
     }
     return cheatreturnvalue;
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* spawnitem(char* szArgs)
 {
     char szResRef[256];
@@ -2719,7 +2750,10 @@ char* spawnitem(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* spawnweapon(char* szArgs)
 {
     char szResRef[256];
@@ -2777,7 +2811,6 @@ char* spawnweapon(char* szArgs)
     }
     return cheatreturnvalue;
 }
-
 #endif
 
 // Dead code: not in the PC executable

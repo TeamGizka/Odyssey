@@ -946,8 +946,8 @@ char* MacroPlay(char* szArgs)
 }
 #endif
 
-#if defined(_XBOX) && defined(_DEBUG)
-
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 int keyboardmode(char* szArgs)
 {
     if (szArgs != NULL)
@@ -964,7 +964,6 @@ int keyboardmode(char* szArgs)
     }
     return g_pExoInput->GetKeyboardMode() != FALSE;
 }
-
 #endif
 
 #if !defined(_XBOX) || defined(_DEBUG)

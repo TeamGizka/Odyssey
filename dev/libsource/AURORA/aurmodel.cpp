@@ -150,6 +150,12 @@ MaxFace::~MaxFace()
 {
     --countmaxfaces;
 }
+// Dead code: not in the PC executable
+CAurObject* VoidToCAurObject(void* pObject)
+{
+    return (CAurObject*)pObject;
+}
+
 // PC 0x0044FDE0 GOG 0x0044FF20 Xbox 0x002B1C50
 void CAurObject::AnimateExternal(float fTimeStep)
 {

@@ -8642,6 +8642,10 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
 #include <stdio.h>
 #include "aurconsole.h"
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 static char* Draw_Marker(char* szArgs)
 {
     float fX = 0.0f;
@@ -8653,7 +8657,10 @@ static char* Draw_Marker(char* szArgs)
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(), vMarker, 1);
     return " ";
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 static char* Draw_Line(char* szArgs)
 {
     float fX1 = 0.0f;
@@ -8669,8 +8676,8 @@ static char* Draw_Line(char* szArgs)
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(), vLine[1], 1);
     return " ";
 }
-
 #endif
+
 // Dead code: not in the PC executable
 static char* TestLocationIsSafe(char* szArgs)
 {
@@ -8719,8 +8726,8 @@ static char* LocateNearestPathPoint(char* szArgs)
     sprintf(sRet, "Invalid Location");
     return sRet;
 }
-#if defined(_XBOX) && defined(_DEBUG)
-
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 static char* ValidateCreaturePath(char* szArgs)
 {
     OBJECT_ID oidCreature = OBJECT_INVALID;
@@ -8734,6 +8741,9 @@ static char* ValidateCreaturePath(char* szArgs)
     }
     return "usage: LocateNearestPathPoint ObjectId";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 ConsoleFunc ConVRenderParallelograms("RenderParallelograms", &RenderParallelograms);
 ConsoleFunc ConFDraw_Marker("Draw_Marker", Draw_Marker);

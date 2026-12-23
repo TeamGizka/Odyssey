@@ -414,10 +414,8 @@ void CExoAliasListInternal::Delete(const CExoString& sAlias)
     }
 }
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 unsigned long CExoFileInternal::ReadAsyncBytesRead()
 {
     return g_AsyncFileThread.m_nBytesRead;
 }
-#endif

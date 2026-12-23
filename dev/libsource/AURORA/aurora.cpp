@@ -385,13 +385,12 @@ void AurRemoveDrawableSquare(unsigned long nSquare)
     }
 }
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 void AurRemoveAllDrawableSquares()
 {
     GLRender::RemoveAllDrawableSquares();
 }
-#endif
+
 // Dead code: not in the PC executable
 char* addsquaretorender(char* sArguments)
 {

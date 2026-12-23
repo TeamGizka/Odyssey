@@ -22,9 +22,7 @@ public:
     unsigned long Read(CExoString* text, unsigned long count);
     void ReadAsync(void* data, unsigned long size, unsigned long count);
     BOOL ReadAsyncComplete();
-#ifdef _XBOX
     unsigned long ReadAsyncBytesRead();
-#endif
     unsigned long Write(const void* data, unsigned long size,
                         unsigned long count);
 

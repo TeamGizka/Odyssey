@@ -463,7 +463,9 @@ public:
     void ForceRelease3DVoice(C3DVoice* pVoice);
 
 
+#endif
     void SetEnvironmentEffectLevel(float fLevel);
+#ifdef _XBOX
     void SetSpeakerType(char nSpeakerType);
     void EnableEnvironmentEffects(BOOL bEnabled);
     LPDIRECTSOUND GetDirectSound();

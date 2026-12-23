@@ -90,6 +90,53 @@ int lightcmp(const void* pFirst, const void* pSecond)
         return 1;
     return pLight2 < pLight1 ? 1 : -1;
 }
+
+// Dead code: not in the PC executable
+int shadowlightcmp(const void* pFirst, const void* pSecond)
+{
+    PartLight* pLight1 = (*(Part* const*)pFirst)->AsPartLight();
+    PartLight* pLight2 = (*(Part* const*)pSecond)->AsPartLight();
+    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pMdlNode;
+    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pMdlNode;
+    if (pLight1->m_bShadow && !pLight2->m_bShadow)
+        return -1;
+    if (!pLight1->m_bShadow && pLight2->m_bShadow)
+        return 1;
+    int nPriority1 = pLight1->m_nPriority ? pLight1->m_nPriority :
+                    pNode1->m_nPriority;
+    int nPriority2 = pLight2->m_nPriority ? pLight2->m_nPriority :
+                    pNode2->m_nPriority;
+    if (equal(pLight1->m_vColor, Vector()))
+        return 1;
+    else if (equal(pLight2->m_vColor, Vector()))
+        return -1;
+    else if (nPriority1 < nPriority2)
+        return -1;
+    else if (nPriority1 > nPriority2)
+        return 1;
+    else if (pLight1->m_nLightType == PartLight::LIGHTTYPE_STATIC &&
+        pLight2->m_nLightType > PartLight::LIGHTTYPE_STATIC)
+        return 1;
+    if (pLight1->m_nLightType == PartLight::LIGHTTYPE_DYNAMIC)
+    {
+        if (pLight2->m_nLightType == PartLight::LIGHTTYPE_STATIC ||
+            pLight2->m_nLightType == PartLight::LIGHTTYPE_SECONDARY)
+            return -1;
+    }
+    else if (pLight1->m_nLightType == PartLight::LIGHTTYPE_SECONDARY)
+    {
+        if (pLight2->m_nLightType == PartLight::LIGHTTYPE_STATIC)
+            return -1;
+    }
+    else if (pLight2->m_nLightType == PartLight::LIGHTTYPE_DYNAMIC)
+        return 1;
+    if (pLight1->m_fPriorityValue < pLight2->m_fPriorityValue)
+        return -1;
+    if (pLight1->m_fPriorityValue > pLight2->m_fPriorityValue)
+        return 1;
+    return pLight2 < pLight1 ? 1 : -1;
+}
+
 // PC 0x004CF180 GOG 0x004CF2C0 Xbox 0x00329920
 void SetLightGL(int nLight, const Vector& vPosition, const Vector& vColor,
                 const float& fRadius, const int& bAmbientOnly)
@@ -1311,16 +1358,6 @@ void AurSetHeadLightProperties(Vector vDiffuse, Vector vAmbient)
     headlightambient = vAmbient;
 }
 // Dead code: not in the PC executable
-void AurSetMaxLights(int nMaxLights)
-{
-    LightManager::m_nMaxLights = nMaxLights;
-}
-// Dead code: not in the PC executable
-void AurSetNumShadowLights(int nMaxShadowLights)
-{
-    LightManager::m_nMaxShadowLights = nMaxShadowLights;
-}
-// Dead code: not in the PC executable
 char* enableheadlight(char* sArguments)
 {
     AurEnableHeadLight();
@@ -1346,18 +1383,19 @@ char* setheadlightproperties(char* sArguments)
     AurSetHeadLightProperties(vDiffuse, vAmbient);
     return "Success";
 }
-#ifdef _XBOX
-
-void LightManager::SetMaxLights(int nMaxLights)
+// Dead code: not in the PC executable
+void AurSetMaxLights(int nMaxLights)
 {
-    m_nMaxLights = nMaxLights;
+    LightManager::m_nMaxLights = nMaxLights;
 }
 
-void LightManager::SetMaxShadowLights(int nMaxShadowLights)
+// Dead code: not in the PC executable
+void AurSetNumShadowLights(int nMaxShadowLights)
 {
-    m_nMaxShadowLights = nMaxShadowLights;
+    LightManager::m_nMaxShadowLights = nMaxShadowLights;
 }
 
+// Dead code: not in the PC executable
 char* numbershadowlights(char* sArguments)
 {
     int nLights;
@@ -1366,10 +1404,11 @@ char* numbershadowlights(char* sArguments)
     {
         return "usage: numbershadowlights x";
     }
-    LightManager::SetMaxShadowLights(nLights);
+    AurSetNumShadowLights(nLights);
     return "Success.";
 }
 
+// Dead code: not in the PC executable
 char* setmaxlights(char* sArguments)
 {
     int nLights;
@@ -1378,10 +1417,10 @@ char* setmaxlights(char* sArguments)
     {
         return "Usage: setmaxlights <maxlights>";
     }
-    LightManager::SetMaxLights(nLights);
+    AurSetMaxLights(nLights);
     return "Success";
 }
-#endif
+
 // PC 0x004CF530 GOG 0x004CF670 Xbox 0x00328AE0
 inline void LightManager::Reset()
 

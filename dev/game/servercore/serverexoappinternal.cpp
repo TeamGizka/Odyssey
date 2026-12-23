@@ -3215,6 +3215,10 @@ ConsoleFunc ConVfFloorHeight("fFloorHeight", &fFloorHeight);
 ConsoleFunc ConVfRoofHeight("fRoofHeight", &fRoofHeight);
 ConsoleFunc ConVEnablePathValidation("EnablePathValidation", &EnablePathValidation);
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 static char* warpforward(char* szValue)
 {
     float fDistance = (float)atof(szValue);
@@ -3254,6 +3258,9 @@ static char* warpforward(char* szValue)
     }
     return "Failure!";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
 
 BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,

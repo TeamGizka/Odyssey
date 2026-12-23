@@ -11760,6 +11760,10 @@ void soundrolloff(char* szArgs)
 ConsoleFunc ConFsoundrolloff("soundrolloff", soundrolloff);
 ConsoleFunc ConFSetFramesPerSecond("SetFramesPerSecond", SetFramesPerSecond);
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* SetMovieFrameRate(char* szArgs)
 {
     int nFrameRate = atoi(szArgs);
@@ -11771,19 +11775,36 @@ char* SetMovieFrameRate(char* szArgs)
     g_nSetMovieFrameRate = 0;
     return "Frame rate returned to normal.";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFSetMovieFrameRate("SetMovieFrameRate", SetMovieFrameRate);
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* MarkLog(char* szArgs)
 {
     g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
     g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
     return "Log has been duly noted!";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
+// Dead code: not in the PC executable
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 void rendertilepathnodes(char* szArgs)
 {
     g_pAppManager->GetClientExoApp()->RenderTilePathNodes(atoi(szArgs) != 0);
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
 
 #include "nwsmodule.h"

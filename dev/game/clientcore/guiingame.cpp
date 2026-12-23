@@ -3142,12 +3142,13 @@ const char* ShowGUI(char* sCommand)
     return "";
 }
 
+#endif
+
+// Dead code: not in the PC executable
 const char* creditsinprogress(char* sCommand)
 {
     return g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress ? "True" : "False";
 }
-
-#endif
 
 // Dead code: not in the PC executable
 const char* showcredits(char* sCommand)

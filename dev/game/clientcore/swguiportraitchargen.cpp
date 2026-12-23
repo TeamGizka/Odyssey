@@ -418,7 +418,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
     m_fBlinkTimer = 0.0f;
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 void CSWGuiPortraitCharGen::FlashArrow(CSWGuiControl* pControl)  // Xbox 0x001458F0
 {
     int nCount = m_lstTimedControls.num;
@@ -436,4 +436,3 @@ void CSWGuiPortraitCharGen::FlashArrow(CSWGuiControl* pControl)  // Xbox 0x00145
     m_lstTimedControls[nCount].m_fTimeLeft = 0.25f;
     pControl->SetActive(TRUE);
 }
-#endif

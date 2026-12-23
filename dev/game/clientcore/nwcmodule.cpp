@@ -2654,6 +2654,10 @@ char* viewfollowoffset(char* szArgs)
 }
 ConsoleFunc ConFviewfollowoffset("viewfollowoffset", viewfollowoffset);
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* setcameramode(char* szArgs)
 {
     int nMode;
@@ -2666,5 +2670,8 @@ char* setcameramode(char* szArgs)
     }
     return "Failure";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFsetcameramode("setcameramode", setcameramode);
 #endif

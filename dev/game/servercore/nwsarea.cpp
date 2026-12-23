@@ -3839,11 +3839,18 @@ static char* TestPathPoints(char* szArgs)
     return "SUSSESS";
 }
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 static char* ClearPathPoints(char* szArgs)
 {
     AurRemoveAllDrawableSquares();
     return "SUSSESS";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 ConsoleFunc ConVg_nBSPWidth("g_nBSPWidth", &g_nBSPWidth);
 ConsoleFunc ConVg_nBSPHeight("g_nBSPHeight", &g_nBSPHeight);

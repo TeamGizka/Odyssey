@@ -4331,8 +4331,7 @@ int currenttextime;
 
 Vector CAurTextureBasic::m_vLowEndEnvMapColor(0.0f, 0.0f, 0.0f);
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 const char* snapshot(char* sCommand)
 {
     char sName[64];
@@ -4346,7 +4345,6 @@ const char* snapshot(char* sCommand)
     return "Attempted to save file";
 }
 
-#endif
 // Dead code: not in the PC executable
 const char* settexturemem(char* sCommand)
 {
@@ -4360,6 +4358,9 @@ const char* refreshalltextures(char* sCommand)
     return "refreshed textures";
 }
 
+#endif
+
+// Dead code: not in the PC executable
 const char* texmessage(char* sCommand)
 {
     char sName[64];
@@ -4376,7 +4377,6 @@ const char* texmessage(char* sCommand)
     AurTextureMessage(pTexture, skipspace(sCommand + nRead));
     return "OK";
 }
-#endif
 
 #ifdef _XBOX
 
@@ -4550,7 +4550,7 @@ void CAurTextureBasic::SetNewDownSampleLevel(int nLevels)
 
 #ifdef _XBOX
 
-int AurAddPalette(int nIndex, char* sName)
+int AurSetPalette(int nIndex, char* sName)
 {
     int nRows = (nIndex + 1) * 256;
     if (nRows > paletteheight)
@@ -4624,6 +4624,12 @@ int AurAddPalette(int nIndex, char* sName)
     return nIndex;
 }
 
+#endif
+
+#ifndef _XBOX
+int AurSetPalette(int nPalette, char* sName);
+#endif
+// Dead code: not in the PC executable
 const char* addpalette(char* sCommand)
 {
     char sName[64];
@@ -4635,24 +4641,23 @@ const char* addpalette(char* sCommand)
     {
         return "no such file";
     }
-    if (AurAddPalette(nIndex, sName) == -1)
+    if (AurSetPalette(nIndex, sName) == -1)
     {
         return "ERROR: something didn't work";
     }
     return "OK";
 }
 
+// Dead code: not in the PC executable
 const char* setpalettes(char* sCommand)
 {
-    AurAddPalette(0, "pal_skin01");
-    AurAddPalette(1, "pal_skin01");
-    AurAddPalette(2, "pal_hair01");
-    AurAddPalette(3, "pal_armor01");
-    AurAddPalette(4, "pal_cloth01");
+    AurSetPalette(0, "pal_skin01");
+    AurSetPalette(1, "pal_skin01");
+    AurSetPalette(2, "pal_hair01");
+    AurSetPalette(3, "pal_armor01");
+    AurSetPalette(4, "pal_cloth01");
     return "Palettes are set";
 }
-
-#endif
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
@@ -4725,3 +4730,32 @@ int AurSetPalette(int nPalette, char* sName)
     return nPalette;
 }
 #endif
+
+// Dead code: not in the PC executable
+void Swap(void* pFirst, void* pSecond, unsigned int nSize)
+{
+    unsigned char* pTemp = new unsigned char[nSize];
+    memcpy(pTemp, pFirst, nSize);
+    memcpy(pFirst, pSecond, nSize);
+    memcpy(pSecond, pTemp, nSize);
+}
+
+// Dead code: not in the PC executable
+void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*pfnCompare)(const void*, const void*))
+{
+    for (int i = 1; i < (int)nCount; i++)
+    {
+        char* pItem = (char*)pBase + (i - 1) * nSize;
+        for (int j = i; j > 0; j--)
+        {
+            if (pfnCompare(pItem + nSize, pItem) >= 0)
+            {
+                break;
+            }
+            int nTemp = *(int*)(pItem + nSize);
+            *(int*)(pItem + nSize) = *(int*)pItem;
+            *(int*)pItem = nTemp;
+            pItem -= nSize;
+        }
+    }
+}
