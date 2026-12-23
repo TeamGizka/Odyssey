@@ -3,7 +3,7 @@
 // PC 0x00697B80
 CResNCS::CResNCS()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nNCSSize = 0;
     m_pNCSData = NULL;
 }
@@ -24,12 +24,12 @@ unsigned int CResNCS::GetNCSSize()
 
 int CResNCS::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 
 int CResNCS::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nNCSSize = 0;
     m_pNCSData = NULL;
     return TRUE;
@@ -45,13 +45,13 @@ int CResNCS::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced)
+    if (m_bLoaded)
     {
         return TRUE;
     }
 
     m_nNCSSize = m_nSize;
     m_pNCSData = pData;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

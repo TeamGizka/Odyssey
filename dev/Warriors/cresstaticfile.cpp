@@ -47,7 +47,7 @@ void* CResStaticFile::Demand()
     {
         if ((m_nResId & 0xC0000000) == 0x40000000)
             (*g_pExoResMan->GetTable(this)->m_pExoPackedFile)->AddRefCount();
-        m_nDemandCount++;
+        m_nDemands++;
     }
     return this;
 }
@@ -55,11 +55,11 @@ void* CResStaticFile::Demand()
 // PC 0x004A71E0
 int CResStaticFile::Release()
 {
-    if (m_nDemandCount > 1)
+    if (m_nDemands > 1)
     {
         if ((m_nResId & 0xC0000000) == 0x40000000)
             (*g_pExoResMan->GetTable(this)->m_pExoPackedFile)->DeleteRefCount();
-        return m_nDemandCount--;
+        return m_nDemands--;
     }
     return CRes::Release();
 }

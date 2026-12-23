@@ -3,7 +3,7 @@
 // PC 0x00664D70
 CResLYT::CResLYT()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nLYTSize = 0;
     m_pLYTData = NULL;
 }
@@ -25,12 +25,12 @@ int CResLYT::GetLYTSize()
 
 int CResLYT::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 
 int CResLYT::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bLoaded = 0;
     m_nLYTSize = 0;
     m_pLYTData = NULL;
     return 1;
@@ -43,13 +43,13 @@ int CResLYT::OnResourceServiced()
         return 0;
     }
 
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return 1;
     }
 
     m_nLYTSize = m_nSize;
     m_pLYTData = (unsigned char*)m_pResource;
-    m_bServiced = 1;
+    m_bLoaded = 1;
     return 1;
 }

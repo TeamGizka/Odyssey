@@ -5,7 +5,7 @@
 // PC 0x0065F7F0
 CLIP::CLIP()
 {
-    m_nEntryCount = 0;
+    m_nNumVisemes = 0;
     m_AnimLength = 0.0f;
     m_pVisemes = NULL;
     m_bLipLoaded = FALSE;
@@ -34,7 +34,7 @@ int CLIP::LoadLip(const CExoString& sLip)
     }
     cParser.LoadRawLipFile(pData, pData + m_pRes->GetSize());
     m_AnimLength = cParser.m_fLength / 1000.0f + 0.3f;
-    m_nEntryCount = cParser.m_nEndFrame - cParser.m_nStartFrame;
+    m_nNumVisemes = cParser.m_nEndFrame - cParser.m_nStartFrame;
     m_pVisemes = cParser.m_pVisemes;
     m_pHeadMoves = cParser.m_pHeadMoves;
     m_bLipLoaded = TRUE;
@@ -54,12 +54,12 @@ void CLIP::UnloadLip()
 
 int CLIP::GetNumVisemes()
 {
-    return m_nEntryCount;
+    return m_nNumVisemes;
 }
 
 unsigned char* CLIP::GetVisemeIndex(unsigned int nIndex)
 {
-    return nIndex < (unsigned int)m_nEntryCount ? &m_pVisemes[nIndex * LIP_FRAME_BYTES] : NULL;
+    return nIndex < (unsigned int)m_nNumVisemes ? &m_pVisemes[nIndex * LIP_FRAME_BYTES] : NULL;
 }
 
 float CLIP::GetAnimLength()
@@ -69,7 +69,7 @@ float CLIP::GetAnimLength()
 
 float* CLIP::GetTimeIndex(unsigned int nIndex)
 {
-    return nIndex < (unsigned int)m_nEntryCount ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
+    return nIndex < (unsigned int)m_nNumVisemes ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
 }
 
 // PC 0x0065F980

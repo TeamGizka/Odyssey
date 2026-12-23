@@ -3,7 +3,7 @@
 // PC 0x0069C550
 CResNSS::CResNSS()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nNSSSize = 0;
     m_pNSSData = NULL;
 }
@@ -25,12 +25,12 @@ unsigned long CResNSS::GetNSSSize()
 
 BOOL CResNSS::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 
 BOOL CResNSS::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nNSSSize = 0;
     m_pNSSData = NULL;
     return TRUE;
@@ -44,13 +44,13 @@ BOOL CResNSS::OnResourceServiced()
         return FALSE;
     }
 
-    if (m_bServiced)
+    if (m_bLoaded)
     {
         return TRUE;
     }
 
     m_nNSSSize = m_nSize;
     m_pNSSData = pData;
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }

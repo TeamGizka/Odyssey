@@ -2,7 +2,7 @@
 // PC 0x0064FBA0
 CResVIS::CResVIS()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nVISSize = 0;
     m_pVISData = NULL;
     m_bAllocPrefix = TRUE;
@@ -21,11 +21,11 @@ unsigned int CResVIS::GetVISSize()
 }
 int CResVIS::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 int CResVIS::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bLoaded = 0;
     m_nVISSize = 0;
     m_pVISData = NULL;
     return 1;
@@ -36,12 +36,12 @@ int CResVIS::OnResourceServiced()
     {
         return 0;
     }
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return 1;
     }
     m_nVISSize = m_nSize;
     m_pVISData = (unsigned char*)m_pResource;
-    m_bServiced = 1;
+    m_bLoaded = 1;
     return 1;
 }

@@ -54,7 +54,7 @@ public:
                             : Vector(0.0f, 0.0f, 0.0f);
     }
 
-    int m_bServiced;                        // +40
+    int m_bLoaded;                        // +40
     unsigned long m_nWOKSize;               // +44
     unsigned char* m_pWOKData;              // +48
     _CWalkMeshHeader* m_pWOKHeader;         // +52

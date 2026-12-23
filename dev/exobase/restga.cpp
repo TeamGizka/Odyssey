@@ -5,8 +5,8 @@ CResTGA::CResTGA()
 {
     m_bDataOwned = FALSE;
     m_bColorMapped = FALSE;
-    m_bRLE = FALSE;
-    m_bServiced = FALSE;
+    m_bCompressed = FALSE;
+    m_bLoaded = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = NULL;
@@ -44,8 +44,8 @@ int CResTGA::OnResourceFreed()
 
     m_bDataOwned = 0;
     m_bColorMapped = 0;
-    m_bRLE = 0;
-    m_bServiced = 0;
+    m_bCompressed = 0;
+    m_bLoaded = 0;
     m_nDataSize = 0;
     m_nRLESize = 0;
     m_pColorMap = NULL;
@@ -112,7 +112,7 @@ int CResTGA::OnResourceServiced()
         return 0;
     }
 
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return 1;
     }
@@ -163,14 +163,14 @@ int CResTGA::OnResourceServiced()
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
         m_bColorMapped = 1;
-        m_bRLE = 1;
+        m_bCompressed = 1;
         bResult = ReadColorMappedRLETGA();
         break;
     case TGA_IMAGE_RLE_TRUE_COLOR:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bRLE = 1;
+        m_bCompressed = 1;
         bResult = ReadUnmappedRLETGA();
         break;
     default:
@@ -185,7 +185,7 @@ int CResTGA::OnResourceServiced()
         OnResourceFreed();
         return 0;
     }
-    m_bServiced = 1;
+    m_bLoaded = 1;
     return 1;
 }
 
@@ -323,7 +323,7 @@ unsigned int CResTGA::GetTGASize()
 
 int CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
-    if (m_bServiced == 0)
+    if (m_bLoaded == 0)
     {
         return 0;
     }
@@ -348,10 +348,10 @@ int CResTGA::IsColorMapped()
 
 int CResTGA::IsCompressed()
 {
-    return m_bRLE;
+    return m_bCompressed;
 }
 
 int CResTGA::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }

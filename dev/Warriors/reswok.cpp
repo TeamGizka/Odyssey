@@ -10,7 +10,7 @@
 // PC 0x00478400
 CResWOK::CResWOK()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
 }
 
 // PC 0x00478420
@@ -21,7 +21,7 @@ CResWOK::~CResWOK()
 // PC 0x00478430
 BOOL CResWOK::OnResourceFreed()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nWOKSize = 0;
     m_pWOKData = NULL;
     m_pWOKHeader = NULL;
@@ -36,7 +36,7 @@ int CResWOK::OnResourceServiced()
     {
         return nResult;
     }
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return TRUE;
     }
@@ -47,7 +47,7 @@ int CResWOK::OnResourceServiced()
     {
         m_pWOKHeader = NULL;
     }
-    m_bServiced = TRUE;
+    m_bLoaded = TRUE;
     return TRUE;
 }
 

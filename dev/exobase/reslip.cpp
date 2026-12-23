@@ -3,7 +3,7 @@
 // PC 0x00664DD0
 CResLIP::CResLIP()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nLIPSize = 0;
     m_pLIPData = NULL;
 }
@@ -37,20 +37,20 @@ int CResLIP::OnResourceServiced()
         return 0;
     }
 
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return 1;
     }
 
     m_nLIPSize = m_nSize;
     m_pLIPData = pData;
-    m_bServiced = 1;
+    m_bLoaded = 1;
     return 1;
 }
 
 int CResLIP::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bLoaded = 0;
     m_nLIPSize = 0;
     m_pLIPData = NULL;
     return 1;

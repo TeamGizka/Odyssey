@@ -731,7 +731,7 @@ CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& cNewResRef, unsigned short n
                     if (pKeyEntry != NULL && pKeyEntry->m_pRes != NULL &&
                         pKeyTable->m_nTableID != m_nTableID)
                     {
-                        if (pKeyEntry->m_pRes->m_nDemandCount > 0)
+                        if (pKeyEntry->m_pRes->m_nDemands > 0)
                         {
                             pKeyEntry->m_pRes->m_nFlags |= 0x100;
                         }
@@ -1830,7 +1830,7 @@ void CExoKeyTable::DestroyTable()
             }
             if (pKeyEntry == NULL)
             {
-                if (m_pEntries[i].m_pRes->m_nDemandCount > 0)
+                if (m_pEntries[i].m_pRes->m_nDemands > 0)
                 {
                     m_pEntries[i].m_pRes->m_nFlags |= 0x200;
                 }
@@ -1849,7 +1849,7 @@ void CExoKeyTable::DestroyTable()
                     m_pEntries[i].m_pRes->m_pKeyEntry = pKeyEntry;
                     m_pEntries[i].m_pRes = NULL;
 
-                    if (pKeyEntry->m_pRes->m_nDemandCount > 0)
+                    if (pKeyEntry->m_pRes->m_nDemands > 0)
                     {
                         pKeyEntry->m_pRes->m_nFlags |= 0x100;
                     }
@@ -2185,7 +2185,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
 
                     if (pKeyEntry == NULL)
                     {
-                        if (pOldEntries[i].m_pRes->m_nDemandCount > 0)
+                        if (pOldEntries[i].m_pRes->m_nDemands > 0)
                         {
                             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
                             pOldEntries[i].m_pRes->m_nFlags |= 0x200;
@@ -2204,7 +2204,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                         pOldEntries[i].m_pRes = NULL;
                         pKeyEntry->m_pRes->m_pKeyEntry = pKeyEntry;
 
-                        if (pKeyEntry->m_pRes->m_nDemandCount > 0)
+                        if (pKeyEntry->m_pRes->m_nDemands > 0)
                         {
                             pKeyEntry->m_pRes->m_nFlags |= 0x100;
                         }
@@ -2228,7 +2228,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                 if (pKeyEntry != NULL && pKeyEntry->m_pRes != NULL &&
                     pKeyTable->m_nTableID < m_nTableID)
                 {
-                    if (pKeyEntry->m_pRes->m_nDemandCount > 0)
+                    if (pKeyEntry->m_pRes->m_nDemands > 0)
                     {
                         pKeyEntry->m_pRes->m_nFlags |= 0x100;
                     }

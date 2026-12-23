@@ -3,7 +3,7 @@
 // PC 0x0065E5C0
 CRes2DA::CRes2DA()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_n2DASize = 0;
     m_p2DAData = NULL;
     m_p2DAHeader = 0;
@@ -18,7 +18,7 @@ CRes2DA::~CRes2DA()
 // PC 0x0065E610
 int CRes2DA::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bLoaded = 0;
     m_n2DASize = 0;
     m_p2DAData = NULL;
     m_p2DAHeader = 0;
@@ -35,7 +35,7 @@ int CRes2DA::OnResourceServiced()
         return 0;
     }
 
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return 1;
     }
@@ -59,7 +59,7 @@ int CRes2DA::OnResourceServiced()
     }
 
     m_p2DAData = pData + 2;
-    m_bServiced = 1;
+    m_bLoaded = 1;
     return 1;
 }
 
@@ -81,5 +81,5 @@ unsigned int CRes2DA::Get2DASize()
 
 int CRes2DA::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }

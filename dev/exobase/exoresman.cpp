@@ -965,7 +965,7 @@ CResRef CResRef::operator+=(const CExoString& sString)
 // PC 0x006554A0
 CRes::CRes()
 {
-    m_nDemandCount = 0;
+    m_nDemands = 0;
     m_nResId = 0xFFFFFFFF;
     m_nRequestCount = 0;
     m_nSize = 0;
@@ -980,7 +980,7 @@ CRes::CRes()
 // PC 0x006554D0
 int CRes::GetDemands()
 {
-    return m_nDemandCount;
+    return m_nDemands;
 }
 
 // PC 0x006554E0
@@ -1067,7 +1067,7 @@ unsigned int CRes::GetSize()
 // PC 0x00657E60
 CRes::~CRes()
 {
-    if (m_nDemandCount > 0)
+    if (m_nDemands > 0)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ExoResMan.cpp CRes::~CRes(): CRes destroyed while still in demand. RESID: %ld\n", m_nResId);
@@ -2103,12 +2103,12 @@ void* CExoResMan::Demand(CRes* pRes)
     {
         if (pRes->m_pResource != NULL)
         {
-            if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemandCount == 0)
+            if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemands == 0)
             {
                 GetTable(pRes)->m_pExoPackedFile[0]->AddRefCount();
             }
 
-            pRes->m_nDemandCount++;
+            pRes->m_nDemands++;
             return pRes->m_pResource;
         }
 
@@ -2160,7 +2160,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
         if (m_pCurrentAsyncRes->m_pResource != NULL)
         {
-            m_pCurrentAsyncRes->m_nDemandCount = m_pCurrentAsyncRes->m_nRequestCount;
+            m_pCurrentAsyncRes->m_nDemands = m_pCurrentAsyncRes->m_nRequestCount;
             m_pCurrentAsyncRes->m_nRequestCount = 0;
 
             int bServiced = m_pCurrentAsyncRes->OnResourceServiced();
@@ -2268,12 +2268,12 @@ void* CExoResMan::Demand(CRes* pRes)
         }
     }
 
-    if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemandCount == 0)
+    if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemands == 0)
     {
         GetTable(pRes)->m_pExoPackedFile[0]->AddRefCount();
     }
 
-    pRes->m_nDemandCount++;
+    pRes->m_nDemands++;
     return pRes->m_pResource;
 }
 
@@ -2282,7 +2282,7 @@ void CExoResMan::Dump(CRes* pRes, int bFlag)
 {
     if (pRes != NULL)
     {
-        if (pRes->m_nDemandCount > 0)
+        if (pRes->m_nDemands > 0)
         {
             pRes->m_nFlags |= 0x100;
         }
@@ -2657,13 +2657,13 @@ int CExoResMan::Free(CRes* pRes, int bFreeData)
         return 0;
     }
 
-    if (pRes->m_nDemandCount > 0)
+    if (pRes->m_nDemands > 0)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResManInternal::Free(): An object is demanding this resource.");
     }
 
-    CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
-    CRes* pCurrent = (CRes*)m_lstReleased.GetHead();
+    CExoLinkedListNode* pPos = m_lstToBeFreed.GetHeadPos();
+    CRes* pCurrent = (CRes*)m_lstToBeFreed.GetHead();
 
     while (pCurrent != NULL)
     {
@@ -2676,7 +2676,7 @@ int CExoResMan::Free(CRes* pRes, int bFreeData)
                 return 0;
             }
 
-            m_lstReleased.Remove(pPos);
+            m_lstToBeFreed.Remove(pPos);
 
             if (bFreeData)
             {
@@ -2688,7 +2688,7 @@ int CExoResMan::Free(CRes* pRes, int bFreeData)
             return 1;
         }
 
-        pCurrent = (CRes*)m_lstReleased.GetNext(pPos);
+        pCurrent = (CRes*)m_lstToBeFreed.GetNext(pPos);
     }
 
     return 0;
@@ -2769,26 +2769,26 @@ int CExoResMan::Free(CRes* pRes, int bFreeData)
 int CExoResMan::FreeChunk()
 {
     unsigned int nFreed = 0;
-    CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
-    CRes* pRes = (CRes*)m_lstReleased.GetHead();
+    CExoLinkedListNode* pPos = m_lstToBeFreed.GetHeadPos();
+    CRes* pRes = (CRes*)m_lstToBeFreed.GetHead();
 
     while (pRes != NULL)
     {
-        if (m_lstReleased.GetHeadPos() == NULL || nFreed >= 0x100000)
+        if (m_lstToBeFreed.GetHeadPos() == NULL || nFreed >= 0x100000)
         {
             break;
         }
 
         if (pRes->m_nFlags & 0x10)
         {
-            pRes = (CRes*)m_lstReleased.GetNext(pPos);
+            pRes = (CRes*)m_lstToBeFreed.GetNext(pPos);
         }
-        else if (pRes->m_nDemandCount > 0)
+        else if (pRes->m_nDemands > 0)
         {
             pRes->m_nFlags &= ~0x100;
             CExoLinkedListNode* pRemove = pPos;
-            pRes = (CRes*)m_lstReleased.GetNext(pPos);
-            m_lstReleased.Remove(pRemove);
+            pRes = (CRes*)m_lstToBeFreed.GetNext(pPos);
+            m_lstToBeFreed.Remove(pRemove);
         }
         else
         {
@@ -2798,8 +2798,8 @@ int CExoResMan::FreeChunk()
             nFreed += m_nAvailableMemory;
             pRes->m_nFlags &= ~0x114;
             CExoLinkedListNode* pRemove = pPos;
-            pRes = (CRes*)m_lstReleased.GetNext(pPos);
-            m_lstReleased.Remove(pRemove);
+            pRes = (CRes*)m_lstToBeFreed.GetNext(pPos);
+            m_lstToBeFreed.Remove(pRemove);
         }
     }
 
@@ -3942,7 +3942,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
     }
 
     pRes->m_nRefCount = 0;
-    if (pRes->m_nDemandCount > 0)
+    if (pRes->m_nDemands > 0)
     {
         //
         //
@@ -4004,12 +4004,12 @@ int CExoResMan::Release(CRes* pRes)
         EXOASSERTMSG(pTable != NULL, "Trying to free a CRes that failed to demand!");
     }
 
-    if (pRes->m_nDemandCount > 1)
+    if (pRes->m_nDemands > 1)
     {
-        return pRes->m_nDemandCount--;
+        return pRes->m_nDemands--;
     }
 
-    if (pRes->m_nDemandCount <= 0)
+    if (pRes->m_nDemands <= 0)
     {
         return -1;
     }
@@ -4019,7 +4019,7 @@ int CExoResMan::Release(CRes* pRes)
         pTable->m_pExoPackedFile[0]->DeleteRefCount();
     }
 
-    pRes->m_nDemandCount = 0;
+    pRes->m_nDemands = 0;
 
     if (pRes->m_nFlags & 0x100)
     {
@@ -4033,7 +4033,7 @@ int CExoResMan::Release(CRes* pRes)
     }
     else
     {
-        m_lstReleased.AddHead(pRes);
+        m_lstToBeFreed.AddHead(pRes);
         pRes->m_nFlags |= 0x100;
         if (pTable != NULL && pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
                 pTable->m_pExoPackedFile[0]->m_nRefCount <= 0)

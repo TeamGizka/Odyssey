@@ -229,7 +229,7 @@ public:
     int Request();
     void SetID(unsigned int nResId);
 
-    unsigned short m_nDemandCount;
+    unsigned short m_nDemands;
     unsigned short m_nRequestCount;
     unsigned int m_nResId;
     unsigned int m_nFlags;
@@ -260,7 +260,7 @@ public:
     unsigned int Get2DASize();
     int IsLoaded();
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_n2DASize;
     void* m_p2DAData;
     unsigned int m_p2DAHeader;
@@ -291,9 +291,9 @@ public:
     unsigned long Get4PCSize();
     int IsLoaded();
 
-    int m_bServiced;
-    int m_nReserved;
-    unsigned char* m_pData;
+    int m_bLoaded;
+    int m_n4PCSize;
+    unsigned char* m_p4PCData;
     unsigned int* m_pHeader;
 };
 
@@ -320,8 +320,8 @@ public:
     int IsLoaded();
 
     int m_bServiced;
-    int m_nReserved;
-    unsigned char* m_pData;
+    int m_nDDSSize;
+    unsigned char* m_pDDSData;
     unsigned int* m_pHeader;
 };
 
@@ -341,11 +341,11 @@ public:
     }
     int IsLoaded()
     {
-        return m_bServiced;
+        return m_bLoaded;
     }
     virtual int OnResourceServiced();
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nLIPSize;
     char* m_pLIPData;
 };
@@ -423,7 +423,7 @@ public:
 class CResLYT : public CRes
 {
 public:
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nLYTSize;
     unsigned char* m_pLYTData;
     virtual int OnResourceFreed();
@@ -446,7 +446,7 @@ public:
     int IsLoaded();
     virtual int OnResourceServiced();
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nMDXSize;
     unsigned char* m_pMDXData;
 };
@@ -480,7 +480,7 @@ private:
 
     int m_bDecoded;
     int m_bCompressed;
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nPLTSize;
     unsigned int m_nDataSize;
     unsigned char* m_pPLTData;
@@ -548,8 +548,8 @@ public:
 
     int m_bDataOwned;
     int m_bColorMapped;
-    int m_bRLE;
-    int m_bServiced;
+    int m_bCompressed;
+    int m_bLoaded;
     unsigned int m_nDataSize;
     unsigned int m_nRLESize;
     unsigned char* m_pColorMap;
@@ -610,13 +610,13 @@ public:
     int IsLoaded();
 
     int m_bCompressed;
-    int m_bServiced;
+    int m_bLoaded;
     int m_nUncompressedSize;
     int m_nCompressedSize;
-    int m_nRemainingSize;
+    int m_nTXISize;
     unsigned char* m_pData;
     TPCHeader* m_pHeader;
-    unsigned char* m_pEnd;
+    unsigned char* m_pTXI;
 };
 
 #pragma pack(push, 1)
@@ -683,7 +683,7 @@ public:
 
 
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nTXISize;
     unsigned char* m_pTXIData;
 };
@@ -693,7 +693,7 @@ class CResVIS : public CRes
 public:
 
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nVISSize;
     unsigned char* m_pVISData;
     CResVIS();
@@ -748,15 +748,15 @@ public:
 
 #ifdef _XBOX
 
-    int m_bDataOwned;
-    int m_bServiced;
-    int m_bLegacyHeader;
-    unsigned int m_nDataSize;
+    int m_bCompressed;
+    int m_bLoaded;
+    int m_bModifiedWav;
+    unsigned int m_nWaveSize;
 #else
-    int m_bDataOwned;
-    int m_bLegacyHeader;
-    int m_bServiced;
-    unsigned int m_nDataSize;
+    int m_bCompressed;
+    int m_bModifiedWav;
+    int m_bLoaded;
+    unsigned int m_nWaveSize;
     int m_nUnknown38;
 #endif
 };
@@ -791,7 +791,7 @@ public:
     unsigned int GetNCSSize();
     int IsLoaded();
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nNCSSize;
     unsigned char* m_pNCSData;
 };
@@ -813,7 +813,7 @@ public:
     unsigned int GetDWKSize();
     int IsLoaded();
 
-    int m_bServiced;
+    int m_bLoaded;
     unsigned int m_nDWKSize;
     unsigned char* m_pDWKData;
 };
@@ -1010,7 +1010,7 @@ public:
 
     char* m_pLipData;
     int m_bLipLoaded;
-    int m_nEntryCount;
+    int m_nNumVisemes;
     float m_AnimLength;
     unsigned char* m_pVisemes;
     float* m_pHeadMoves;
@@ -1607,7 +1607,7 @@ public:
     CExoLinkedList m_lstDirectories;
     CExoLinkedList m_lstEncapsulated;
     CExoLinkedList m_lstResourceImages;
-    CExoLinkedList m_lstReleased;
+    CExoLinkedList m_lstToBeFreed;
     CExoLinkedList m_lstRequests;
     CRes* m_pCurrentAsyncRes;
     CExoFile* m_pCurrentAsyncFile;

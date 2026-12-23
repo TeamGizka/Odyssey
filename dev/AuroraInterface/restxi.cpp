@@ -2,7 +2,7 @@
 // PC 0x0064FCE0
 CResTXI::CResTXI()
 {
-    m_bServiced = FALSE;
+    m_bLoaded = FALSE;
     m_nTXISize = 0;
     m_pTXIData = NULL;
     m_bAllocPrefix = TRUE;
@@ -20,11 +20,11 @@ unsigned int CResTXI::GetTXISize()
 }
 int CResTXI::IsLoaded()
 {
-    return m_bServiced;
+    return m_bLoaded;
 }
 int CResTXI::OnResourceFreed()
 {
-    m_bServiced = 0;
+    m_bLoaded = 0;
     m_nTXISize = 0;
     m_pTXIData = NULL;
     return 1;
@@ -35,12 +35,12 @@ int CResTXI::OnResourceServiced()
     {
         return 0;
     }
-    if (m_bServiced != 0)
+    if (m_bLoaded != 0)
     {
         return 1;
     }
     m_nTXISize = m_nSize;
     m_pTXIData = (unsigned char*)m_pResource;
-    m_bServiced = 1;
+    m_bLoaded = 1;
     return 1;
 }
