@@ -293,9 +293,9 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
     fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
     fY = plane.m_vNormal.m_fY * vPosition.m_fY;
 
-    if (plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ + plane.m_fDistance + fRadius > 0.0f)
+    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fX = -((plane.m_fDistance + fRadius + fY + fZ) / plane.m_vNormal.m_fX);
+        vPosition.m_fX = -(((plane.m_fDistance + fRadius) + fY + fZ) / plane.m_vNormal.m_fX);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
@@ -303,9 +303,9 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
     fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
     fY = plane.m_vNormal.m_fY * vPosition.m_fY;
 
-    if (plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ + plane.m_fDistance + fRadius > 0.0f)
+    if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fX = -((plane.m_fDistance + fRadius + fY + fZ) / plane.m_vNormal.m_fX);
+        vPosition.m_fX = -(((plane.m_fDistance + fRadius) + fY + fZ) / plane.m_vNormal.m_fX);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_TOP);
@@ -313,9 +313,9 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
     fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
     fX = plane.m_vNormal.m_fX * vPosition.m_fX;
 
-    if (fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ + plane.m_fDistance + fRadius > 0.0f)
+    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fY = -((plane.m_fDistance + fRadius + fX + fZ) / plane.m_vNormal.m_fY);
+        vPosition.m_fY = -(((plane.m_fDistance + fRadius) + fX + fZ) / plane.m_vNormal.m_fY);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
@@ -323,9 +323,9 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
     fZ = plane.m_vNormal.m_fZ * vPosition.m_fZ;
     fX = plane.m_vNormal.m_fX * vPosition.m_fX;
 
-    if (fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ + plane.m_fDistance + fRadius > 0.0f)
+    if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fY = -((plane.m_fDistance + fRadius + fX + fZ) / plane.m_vNormal.m_fY);
+        vPosition.m_fY = -(((plane.m_fDistance + fRadius) + fX + fZ) / plane.m_vNormal.m_fY);
     }
 }
 
