@@ -41,19 +41,19 @@ class CResGFFHeader
 {
 public:
     unsigned int m_nFileType;
-    unsigned int m_nVersion;
+    unsigned int m_nFileVersion;
     unsigned int m_nStructOffset;
     unsigned int m_nStructCount;
     unsigned int m_nFieldOffset;
     unsigned int m_nFieldCount;
     unsigned int m_nLabelOffset;
     unsigned int m_nLabelCount;
-    unsigned int m_nFieldDataOffset;
-    unsigned int m_nFieldDataCount;
-    unsigned int m_nFieldIndicesOffset;
-    unsigned int m_nFieldIndicesCount;
-    unsigned int m_nListIndicesOffset;
-    unsigned int m_nListIndicesCount;
+    unsigned int m_nDataFieldOffset;
+    unsigned int m_nDataFieldCount;
+    unsigned int m_nDataLayoutFieldOffset;
+    unsigned int m_nDataLayoutFieldCount;
+    unsigned int m_nDataLayoutListOffset;
+    unsigned int m_nDataLayoutListCount;
 };
 
 class CResGFFStruct
@@ -108,10 +108,10 @@ public:
     void ReleaseResource();
     CResGFFStruct* GetStruct(CResStruct* pStructure)
     {
-        if (pStructure != NULL && m_pHeader != NULL && m_pStructs != NULL &&
+        if (pStructure != NULL && m_pHeader != NULL && m_pStruct != NULL &&
             pStructure->m_nStructIndex < m_pHeader->m_nStructCount)
         {
-            return &m_pStructs[pStructure->m_nStructIndex];
+            return &m_pStruct[pStructure->m_nStructIndex];
         }
         return NULL;
     }
@@ -321,31 +321,31 @@ public:
     unsigned int m_nStructAllocInc;
     unsigned int m_nFieldAllocInc;
     unsigned int m_nLabelAllocInc;
-    unsigned int m_nFieldDataAllocInc;
-    unsigned int m_nFieldIndicesAllocInc;
-    unsigned int m_nListIndicesAllocInc;
+    unsigned int m_nDataFieldAllocInc;
+    unsigned int m_nDataLayoutFieldAllocInc;
+    unsigned int m_nDataLayoutListAllocInc;
     CResGFFHeader* m_pHeader;
-    CResGFFStruct* m_pStructs;
-    unsigned int m_nStructsAlloc;
-    CResGFFField* m_pFields;
-    unsigned int m_nFieldsAlloc;
-    CResGFFLabel* m_pLabels;
-    unsigned int m_nLabelsAlloc;
-    unsigned char* m_pFieldData;
-    unsigned int m_nFieldDataAlloc;
-    unsigned char* m_pFieldIndices;
-    unsigned int m_nFieldIndicesAlloc;
-    unsigned int m_nFieldIndicesLost;
-    unsigned char* m_pListIndices;
-    unsigned int m_nListIndicesAlloc;
-    unsigned int m_nListIndicesLost;
+    CResGFFStruct* m_pStruct;
+    unsigned int m_nStructAllocated;
+    CResGFFField* m_pField;
+    unsigned int m_nFieldAllocated;
+    CResGFFLabel* m_pLabel;
+    unsigned int m_nLabelAllocated;
+    unsigned char* m_pDataField;
+    unsigned int m_nDataFieldAllocated;
+    unsigned char* m_pDataLayoutField;
+    unsigned int m_nDataLayoutFieldAllocated;
+    unsigned int m_nDataLayoutFieldWasted;
+    unsigned char* m_pDataLayoutList;
+    unsigned int m_nDataLayoutListAllocated;
+    unsigned int m_nDataLayoutListWasted;
     unsigned char m_aLabelBuffer[16];
     char m_cFlags;
     char m_szFileType[4];
     unsigned char m_aPad91[3];
     int m_bLoaded;
-    int m_bInResource;
-    int m_bDemanded;
+    int m_bResourceLoaded;
+    int m_bSelfDemanded;
 };
 
 #endif
