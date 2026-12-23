@@ -55,7 +55,9 @@ class CTlkFile : public CExoFile
 public:
     CTlkFile(const CExoString& sFileName);
     BOOL ReadHeader();
-
+    unsigned int GetVersionNum() { return m_header.versionNum; }
+    unsigned int GetStrEntriesOffset() { return m_header.strEntriesOffset; }
+    unsigned int GetFileSize() { return m_nFileSize; }
     static const char* TLK_FILE_VERSION;
     static const unsigned int TLK_FILE_TYPE;
 

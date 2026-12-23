@@ -831,7 +831,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
         EXOWARNING(FALSE, "No talk table loaded for that gender");
         return FALSE;
     }
-    unsigned int nVersion = pTlkFile->m_header.versionNum;
+    unsigned int nVersion = pTlkFile->GetVersionNum();
     if (nVersion != ((unsigned char)CTlkFile::TLK_FILE_VERSION[0] | ((unsigned char)CTlkFile::TLK_FILE_VERSION[1] << 8) | ((unsigned char)CTlkFile::TLK_FILE_VERSION[2] << 16) | ((unsigned char)CTlkFile::TLK_FILE_VERSION[3] << 24)))
     {
         strRes.m_sString = "";
@@ -840,7 +840,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
         return FALSE;
     }
 
-    if (pTlkFile->m_header.strEntriesOffset + strId * sizeof(STR_RES_HEADER) > pTlkFile->m_nFileSize)
+    if (pTlkFile->GetStrEntriesOffset() + strId * sizeof(STR_RES_HEADER) > pTlkFile->GetFileSize())
     {
         if (m_currentGender == GENDER_FEMALE)
         {
@@ -911,7 +911,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
         return TRUE;
     }
 
-    if (!pTlkFile->Seek(pTlkFile->m_header.strEntriesOffset + (unsigned __int64)strId * sizeof(STR_RES_HEADER), FILE_BEGIN))
+    if (!pTlkFile->Seek(pTlkFile->GetStrEntriesOffset() + (unsigned __int64)strId * sizeof(STR_RES_HEADER), FILE_BEGIN))
     {
         if (m_currentGender == GENDER_FEMALE)
         {
@@ -1048,7 +1048,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
     strRes.m_nSound = header.nSound;
     if (header.strSize > 0)
     {
-        if (header.offsetToStr > pTlkFile->m_nFileSize)
+        if (header.offsetToStr > pTlkFile->GetFileSize())
         {
             strRes.m_sString = "";
             strRes.m_nSound = -1;
