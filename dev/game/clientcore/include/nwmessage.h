@@ -1932,11 +1932,11 @@ public:
     BOOL SendPlayerToServerUpdate_AppearancePhenoType(OBJECT_ID oidObject, unsigned char nPhenoType);
     BOOL SendPlayerToServer_RequestCharacterListUpdate(unsigned char nResponse, const CResRef& cResRef);
     BOOL SendPlayerToServer_RequestServerCharacterList();
-    void UpdateModels(CGuiInGame* pGuiInGame);
-    void UpdatePlayerDialog(CGuiInGame* pGuiInGame);
-    void UpdatePlayerReplies(CGuiInGame* pGuiInGame);
-    void UpdatePlayerReplyChosen(CGuiInGame* pGuiInGame);
-    void UpdateStuntAnimations(CGuiInGame* pGuiInGame);
+    BOOL UpdateModels(CGuiInGame* pGuiInGame);
+    BOOL UpdatePlayerDialog(CGuiInGame* pGuiInGame);
+    BOOL UpdatePlayerReplies(CGuiInGame* pGuiInGame);
+    BOOL UpdatePlayerReplyChosen(CGuiInGame* pGuiInGame);
+    BOOL UpdateStuntAnimations(CGuiInGame* pGuiInGame);
 };
 
 #endif

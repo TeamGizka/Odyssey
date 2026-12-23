@@ -599,6 +599,22 @@ BOOL CSWCTrigger::InTrigger(const Vector& vPoint)
     }
     return nIntersections % 2 == 1;
 }
+
+// Dead code: not in the PC executable
+void CSWCTrigger::ReverseOrder()
+{
+    Vector* pvVertices = new Vector[m_nNumVertices];
+    int i;
+    for (i = 0; i < m_nNumVertices; i++)
+    {
+        pvVertices[i] = m_pvVertices[m_nNumVertices - i - 1];
+    }
+    for (i = 0; i < m_nNumVertices; i++)
+    {
+        m_pvVertices[i] = pvVertices[i];
+    }
+    delete[] pvVertices;
+}
 // PC 0x006EB570 GOG 0x006EB230 Xbox 0x000B8520
 void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
                                      CExoArrayList<CSWGuiInterfaceAction>& lstActions)

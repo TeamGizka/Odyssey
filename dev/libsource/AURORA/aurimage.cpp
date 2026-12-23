@@ -992,6 +992,14 @@ unsigned char* ImageReadS3TC(char* sFileName, int* pnWidth, int* pnHeight,
     return pImage;
 }
 
+#ifndef _XBOX
+// Dead code: not in the PC executable
+void ImageCopy(unsigned char* pDest, const unsigned char* pSource, int nWidth, int nHeight, int nBPP)
+{
+    memcpy(pDest, pSource, nWidth * nHeight * nBPP);
+}
+#endif
+
 #ifdef _XBOX
 
 void ImageCopy(unsigned char* pDest, unsigned char* pSource, int nWidth, int nHeight, int nBPP)

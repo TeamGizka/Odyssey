@@ -512,6 +512,12 @@ void CSWCPlaceable::MenuActionSetPlaceableMine(OBJECT_ID oidItem, CSWCCreature* 
         pCreature->PerformUseItem(oidItem, 0, GetId(), m_vPosition);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCPlaceable::ActionMenuGiveItem(OBJECT_ID oidItem, CSWCCreature* pCreature)
+{
+    pCreature->PerformGiveItem(oidItem, m_nId, 1);
+}
 // PC 0x006DA500 GOG 0x006DA0F0 Xbox 0x0009C080
 CSWSPlaceable* CSWCPlaceable::GetServerPlaceable()
 {

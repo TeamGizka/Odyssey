@@ -96,7 +96,7 @@ public:
     void GetPlaceableInterfaceMines(CSWCCreature* pCreature,
                                     CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     int ActionMenuExamine(OBJECT_ID oidTarget, CSWCCreature* pCreature);
-    int ActionMenuGiveItem(OBJECT_ID oidTarget, CSWCCreature* pCreature);
+    void ActionMenuGiveItem(OBJECT_ID oidTarget, CSWCCreature* pCreature);
     int MenuActionUseComputerSpike(OBJECT_ID oidTarget, CSWCCreature* pCreature);
     void SetMineIcon(unsigned char nIcon);
 };
