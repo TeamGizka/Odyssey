@@ -1315,7 +1315,7 @@ void MdlNode::ProcessSkinSeams()
                 while (pNode != 0)
                 {
                     vStumpPosition = pNode->m_qOrientation * vStumpPosition;
-                    vStumpPosition = vStumpPosition + pNode->m_vPosition;
+                    vStumpPosition = pNode->m_vPosition + vStumpPosition;
                     qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
                     pNode = pNode->m_pParentNode;
                 }
@@ -1340,7 +1340,7 @@ void MdlNode::ProcessSkinSeams()
                     while (pNode != 0)
                     {
                         vStumpPosition = pNode->m_qOrientation * vStumpPosition;
-                        vStumpPosition = vStumpPosition + pNode->m_vPosition;
+                        vStumpPosition = pNode->m_vPosition + vStumpPosition;
                         qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
                         pNode = pNode->m_pParentNode;
                     }
@@ -1357,7 +1357,7 @@ void MdlNode::ProcessSkinSeams()
             while (pNode != 0)
             {
                 vTranslation = pNode->m_qOrientation * vTranslation;
-                vTranslation = vTranslation + pNode->m_vPosition;
+                vTranslation = pNode->m_vPosition + vTranslation;
                 qOrientation = pNode->m_qOrientation * qOrientation;
                 pNode = pNode->m_pParentNode;
             }
