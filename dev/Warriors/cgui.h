@@ -208,6 +208,10 @@ public:
         m_bWantsInput = bWantsInput;
         SetVisible(m_bVisible);
     }
+    void SetModal(int bModal)
+    {
+        m_bModal = bModal;
+    }
 
     static const unsigned char m_nDefaultExitState;
 

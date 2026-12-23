@@ -1107,7 +1107,7 @@ void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, int bPlaySound)
     }
     else
     {
-        pPanel->m_bModal = (nFlags & GUI_PANEL_FLAG_MODAL) != 0;
+        pPanel->SetModal((nFlags & GUI_PANEL_FLAG_MODAL) != 0);
         if (pPanel->m_bModal)
         {
             m_nBackgroundPanels++;
