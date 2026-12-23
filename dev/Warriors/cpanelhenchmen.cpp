@@ -390,7 +390,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                 pPanel->HideCancelButton(TRUE);
                 return;
             }
-            int nHenchman = pControl->m_nUserData;
+            int nHenchman = pControl->GetUserData();
             int nSubtype = 0;
             ChangePanelHenchIdToConvolutedGameHenchIdAndSubId(nHenchman, &nHenchman, &nSubtype);
             if ((unsigned char)nHenchman == pPlayer->m_nCurrentHenchman && (unsigned char)nSubtype == pPlayer->GetCurrentHenchmanSubtype())
@@ -430,7 +430,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                         CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0);
                         if (oidWaypoint.IsValid())
                         {
-                            if (g_pAppBase->m_pCampaign->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
+                            if (g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
                             {
                                 pPlayer->SetCurrentlySelectedHenchman(HENCHMAN_NONE, 0, g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), FALSE);
                             }
@@ -439,9 +439,9 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                     g_pAppBase->SetGamePaused(FALSE, FALSE);
                     pPlayer->SetCurrentlySelectedHenchman(nHenchman, nSubtype, CObjectId::INVALID_ID, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), TRUE);
                     g_pAppBase->SetGamePaused(TRUE, FALSE);
-                    SetDescription(pControl->m_nUserData);
+                    SetDescription(pControl->GetUserData());
                     UpdateSelectedLabel();
-                    UpdateCombatModeLabel(pControl->m_nUserData);
+                    UpdateCombatModeLabel(pControl->GetUserData());
                     g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
                 }
                 s_cHenchmanCue.Stop(TRUE);
