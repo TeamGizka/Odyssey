@@ -119,13 +119,13 @@ CAnimationContainer::~CAnimationContainer()
 //
 //
 //
+//
 
 // PC 0x00405430
 void CAnimationContainer::Load()
 {
     int nModified;
     int i;
-    int j;
     int nValue;
     float fValue;
     CExoString sValue;
@@ -281,7 +281,7 @@ void CAnimationContainer::Load()
         float fTotalWeight = 0.0f;
         int nGroup = pLoad[i].m_nTwitchGroup;
         int nFirst = -1;
-        for (j = i; j < m_nNumAnimations; j++)
+        for (int j = i; j < m_nNumAnimations; j++)
         {
             if (pLoad[j].m_nTwitchGroup == nGroup && m_pAnimations[j].m_fTwitchWeight > 0.0f)
             {
@@ -293,7 +293,7 @@ void CAnimationContainer::Load()
             }
         }
         int nLast = -1;
-        for (j = i; j < m_nNumAnimations; j++)
+        for (int j = i; j < m_nNumAnimations; j++)
         {
             if (pLoad[j].m_nTwitchGroup == nGroup)
             {
