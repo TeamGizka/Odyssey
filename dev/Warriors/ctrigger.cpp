@@ -1881,11 +1881,11 @@ int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
 // PC 0x004FB340
 void CTriggerList::TimeStopAllCombatAreas(int bStop)
 {
-    float fFactor = 0.000001f;
-    if (!bStop)
-    {
+    float fFactor;
+    if (bStop)
+        fFactor = 0.000001f;
+    else
         fFactor = 1000000.0f;
-    }
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     int nCreatures = pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE) + pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE);
     for (int i = 0; i < nCreatures; i++)
@@ -1896,8 +1896,8 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
     }
     float fPlayerFactor = fFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fTimeFactor;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
     pPlayer->m_fTimeFactor = fPlayerFactor;
+    pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
     if (bStop)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned int)-1, 2.0f);
