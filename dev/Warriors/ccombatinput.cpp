@@ -590,7 +590,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         g_pAppBase->DeactivateFocusMode(TRUE, TRUE);
                         FireMonitoredButtonEvent(ACTIVE_FOCUS, COMBATINPUT_MOVE_FOCUS_OFF);
                     }
-                    else if (!pFocusPlayer->GetStatus(STATUS_STUNNED))
+                    else if (!pFocusPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                     {
                         g_pAppBase->ActivateFocusMode(pFocusPlayer->m_oidSelf);
                         FireMonitoredButtonEvent(ACTIVE_FOCUS, COMBATINPUT_MOVE_FOCUS_ON);
@@ -661,7 +661,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         }
                         if (pPlayer->GetChi() > 0 && (unsigned int)pPlayer->GetHealth() < (unsigned int)pPlayer->GetHealthBase() && !pPlayer->GetStatus(STATUS_TRANSFORMED))
                         {
-                            if (!pPlayer->GetStatus(STATUS_STUNNED))
+                            if (!pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                             {
                                 pPlayer->SetStatus(STATUS_HEALING, TRUE, -1, 2.0f);
                                 FireMonitoredButtonEvent(ACTIVE_HEAL, COMBATINPUT_MOVE_HEAL_ON);
@@ -873,7 +873,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case COMBATACTION_CHI:
-                if (GetButtonActiveState(ACTIVE_CHI) && !pPlayer->GetStatus(STATUS_STUNNED) && !g_pAppBase->m_bCombatPaused)
+                if (GetButtonActiveState(ACTIVE_CHI) && !pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED) && !g_pAppBase->m_bCombatPaused)
                 {
                     switch (pPlayer->m_nChiMode)
                     {
@@ -943,7 +943,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
             case 10:
                 break;
             default:
-                if (!pPlayer->GetStatus(STATUS_STUNNED))
+                if (!pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED))
                 {
                     AddEvent(nState, nAction);
                 }
