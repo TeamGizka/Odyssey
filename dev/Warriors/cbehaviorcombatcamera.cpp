@@ -1433,13 +1433,12 @@ int CCameraCombat::SetCameraPosition(float fTimeStep)
                 UpdateAngle(COMBAT_CAMERA_ANGLE_EXACT, TRUE, FALSE);
             }
             m_nReserved248 = 0;
-            vPosition = InterpolatePosition(fTimeStep, vPosition, 100.0f, 20.0f);
         }
         else
         {
             m_nReserved248 = 1;
-            vPosition = InterpolatePosition(fTimeStep, vPosition, 100.0f, 20.0f);
         }
+        vPosition = InterpolatePosition(fTimeStep, vPosition, 100.0f, 20.0f);
     }
     else if (!pPlayer->GetStatus(STATUS_NO_COMBAT_WALK))
     {
