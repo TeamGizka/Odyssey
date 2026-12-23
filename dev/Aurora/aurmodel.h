@@ -273,6 +273,7 @@ public:
     char m_sSuperModel[32];
     void* m_pBinaryData;
     unsigned long m_nVertexPool;
+    unsigned long GetVertexPool() { return m_nVertexPool; }
     unsigned long* m_pnVertexPools;
     int m_nVertexDataSize;
     void* m_pVertexResource;

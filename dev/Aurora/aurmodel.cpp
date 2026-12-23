@@ -2100,7 +2100,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         Quaternion qOrientation;
         pPart->GetWorld(vPosition, qOrientation);
         MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
-        int nVertexPool = pNode->m_pModel->AsModel()->m_nVertexPool;
+        int nVertexPool = pNode->m_pModel->AsModel()->GetVertexPool();
         int nBuffer = (int)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
         for (i = 0; i < pNode->m_lFaces.m_nCount; i++)
         {
@@ -2119,7 +2119,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
                 vMaximum = VectorMax(vMaximum, vVertex);
             }
         }
-        D3DRender::UnlockPool(pNode->m_pModel->AsModel()->m_nVertexPool);
+        D3DRender::UnlockPool(pNode->m_pModel->AsModel()->GetVertexPool());
     }
     for (i = 0; i < m_lstChildren.m_nCount; i++)
     {

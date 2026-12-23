@@ -1583,7 +1583,7 @@ void PartTriMesh::DrawNormals()
     nPool = D3DRender::RequestPool(0, nSize, 66, 17, &nPool);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, 0x2000);
     Model* pModel = m_pNode->m_pModel->AsModel();
-    unsigned char* pData = (unsigned char*)D3DRender::LockPool(pModel->m_nVertexPool, 0, 0, 16);
+    unsigned char* pData = (unsigned char*)D3DRender::LockPool(pModel->GetVertexPool(), 0, 0, 16);
     for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
     {
         Vector vPosition =
@@ -1597,7 +1597,7 @@ void PartTriMesh::DrawNormals()
         *(Vector*)pLine[0].position = vPosition;
         *(Vector*)pLine[1].position = vEnd;
     }
-    D3DRender::UnlockPool(m_pNode->m_pModel->AsModel()->m_nVertexPool);
+    D3DRender::UnlockPool(m_pNode->m_pModel->AsModel()->GetVertexPool());
     D3DRender::UnlockPool(nPool);
     D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_LINES, nPool, 2 * pNode->m_nVertexCount);
     D3DRender::DeletePool(nPool);
