@@ -323,7 +323,9 @@ Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTim
         fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
     }
     Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
-    Vector vForce = pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass) + vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
+    Vector vForce;
+    vForce = vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
+    vForce += pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass);
     if (pWindManager != 0)
     {
         vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false);
