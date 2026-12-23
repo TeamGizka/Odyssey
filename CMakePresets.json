@@ -9,8 +9,8 @@
       "toolchainFile": "${sourceDir}/cmake/toolchain-vc71.cmake",
       "environment": {
         "PATH": "$penv{VS2003_ROOT}/Vc7/bin;$penv{VS2003_ROOT}/Common7/IDE;$penv{PATH}",
-        "INCLUDE": "$penv{DXSDK_DIR}/Include;$penv{VS2003_ROOT}/Vc7/include;$penv{VS2003_ROOT}/Vc7/PlatformSDK/Include",
-        "LIB": "$penv{DXSDK_DIR}/Lib/x86;$penv{VS2003_ROOT}/Vc7/lib;$penv{VS2003_ROOT}/Vc7/PlatformSDK/Lib"
+        "INCLUDE": "$penv{DXSDK_DIR}/Include;$penv{VS2003_ROOT}/Vc7/include;$penv{VS2003_ROOT}/Vc7/DbgSdk/Include;$penv{VS2003_ROOT}/Vc7/PlatformSDK/Include",
+        "LIB": "$penv{DXSDK_DIR}/Lib/x86;$penv{VS2003_ROOT}/Vc7/lib;$penv{VS2003_ROOT}/Vc7/DbgSdk/Lib;$penv{VS2003_ROOT}/Vc7/PlatformSDK/Lib"
       },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",

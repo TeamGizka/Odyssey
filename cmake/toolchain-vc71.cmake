@@ -32,7 +32,13 @@ file(TO_CMAKE_PATH "$ENV{DXSDK_DIR}" DXSDK_DIR)
 if(NOT EXISTS "${DXSDK_DIR}/Include/d3dx9.h")
   message(FATAL_ERROR "DXSDK_DIR is '${DXSDK_DIR}', but ${DXSDK_DIR}/Include/d3dx9.h does not exist.")
 endif()
-set(VC71_INCLUDES "${DXSDK_DIR}/Include" "${VC71_ROOT}/include" "${VC71_ROOT}/PlatformSDK/Include")
+# The image's dbghelp.h and dbghelp.lib are those of Debugging Tools for Windows 6.5.3.8 (2005): IMAGEHLP_MODULE64 is
+# 0x688 bytes in LtiDebug_DumpStack and the seven dbghelp.dll import hints equal that library's. The toolchain root holds
+# them in Vc7/DbgSdk, ahead of the Platform SDK of Visual C++ 7.1 (an older dbghelp.h, API version 9).
+if(NOT EXISTS "${VC71_ROOT}/DbgSdk/Include/dbghelp.h")
+  message(FATAL_ERROR "${VC71_ROOT}/DbgSdk/Include/dbghelp.h does not exist (Debugging Tools for Windows 6.5.3.8, sdk/inc).")
+endif()
+set(VC71_INCLUDES "${DXSDK_DIR}/Include" "${VC71_ROOT}/include" "${VC71_ROOT}/DbgSdk/Include" "${VC71_ROOT}/PlatformSDK/Include")
 set(CMAKE_C_STANDARD_INCLUDE_DIRECTORIES   ${VC71_INCLUDES})
 set(CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES ${VC71_INCLUDES})
 set(CMAKE_RC_STANDARD_INCLUDE_DIRECTORIES  ${VC71_INCLUDES})
