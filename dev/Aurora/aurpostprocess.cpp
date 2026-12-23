@@ -485,11 +485,12 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     List<Vector> lstPositions;
     List<Quaternion> lstOrientations;
     unsigned char* pBuffer = 0;
-    Vector vTarget = vPoint;
+    bool bFound = false;
     Vector vVertex;
     Vector vLocalNormal;
+    Vector vDifference;
     int nFound = 0;
-    bool bFound = false;
+    Vector vTarget = vPoint;
 
     int nNode;
     for (nNode = 0; nNode < lstNodes.GetSize(); nNode++)
@@ -500,7 +501,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         while (pNode != 0)
         {
             vTranslation = pNode->m_qOrientation * vTranslation;
-            vTranslation += pNode->m_vPosition;
+            vTranslation = vTranslation + pNode->m_vPosition;
             qRotation = pNode->m_qOrientation * qRotation;
             pNode = pNode->m_pParentNode;
         }
@@ -528,24 +529,30 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     for (nNode = 0; nNode < lstNodes.GetSize(); nNode++)
     {
         float fRadius = magnitude(lstNodes[nNode]->m_vMaximum - lstNodes[nNode]->m_vMinimum) * 0.5f;
-        if (fRadius * 1.5f >= magnitude(lstCenters[nNode] - vTarget))
+        if (!(magnitude(lstCenters[nNode] - vTarget) > fRadius * 1.5f))
         {
             MdlNodeTriMesh* pMesh = lstNodes[nNode];
             Vector vNodeNormal;
             int nMatches = 0;
             for (int nVertex = 0; nVertex < pMesh->m_nVertexCount; nVertex++)
             {
-                vVertex = *(Vector*)(pBuffer + pMesh->m_nVertexOffset + pMesh->m_nPositionOffset +
-                                     nVertex * pMesh->m_nVertexStride);
+                Vector* pPosition = (Vector*)(pBuffer + pMesh->m_nVertexOffset + pMesh->m_nPositionOffset +
+                                              nVertex * pMesh->m_nVertexStride);
+                vVertex.m_fX = pPosition->m_fX;
+                vVertex.m_fY = pPosition->m_fY;
+                vVertex.m_fZ = pPosition->m_fZ;
                 vVertex = lstOrientations[nNode] * vVertex + lstPositions[nNode];
-                Vector vDifference = vVertex - vTarget;
+                vDifference = vVertex - vTarget;
                 if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.m_fX) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
                     (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
                     (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_STUMP_SEAM_TOLERANCE)
                 {
-                    vLocalNormal = *(Vector*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
-                                              lstNodes[nNode]->m_nVertexOffset +
-                                              nVertex * lstNodes[nNode]->m_nVertexStride);
+                    RenderVertexN* pNormal = (RenderVertexN*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
+                                                              lstNodes[nNode]->m_nVertexOffset +
+                                                              nVertex * lstNodes[nNode]->m_nVertexStride);
+                    vLocalNormal.m_fX = pNormal->normal.m_fX;
+                    vLocalNormal.m_fY = pNormal->normal.m_fY;
+                    vLocalNormal.m_fZ = pNormal->normal.m_fZ;
                     nMatches++;
                     vNodeNormal += lstOrientations[nNode] * vLocalNormal;
                 }
