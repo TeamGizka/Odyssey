@@ -1780,7 +1780,8 @@ int CCombatAI::DoAttack(int nMove)
                 {
                     int nAttack = m_lAttackingMoves[nRange][nCandidate];
                     CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
-                    if (nAttack < 0 || nAttack >= pStyleTree->GetStyleStorage(nStyle)->GetNumMoves())
+                    BOOL bValidMove = nAttack >= 0 && nAttack < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves();
+                    if (!bValidMove)
                     {
                         return FALSE;
                     }
@@ -1832,14 +1833,13 @@ int CCombatAI::DoAttack(int nMove)
                         }
                         float fMaxRange = GetMoveMaxRange(nAnimation, nStyle);
                         float fMinRange = GetMoveMinRange(nAnimation, nStyle);
-                        if (m_fTargetDistance >= fMinRange - fTolerance && fMaxRange + fTolerance >= m_fTargetDistance)
+                        if (m_fTargetDistance < fMinRange - fTolerance || m_fTargetDistance > fMaxRange + fTolerance)
                         {
-                            lReserved312.Add(nAttack);
-                            continue;
+                            bAllowed = FALSE;
+                            bOutOfRange = TRUE;
                         }
-                        bOutOfRange = TRUE;
                     }
-                    if (nDistanceTries == 1)
+                    if (nDistanceTries == 1 || bAllowed)
                     {
                         lReserved312.Add(nAttack);
                     }
