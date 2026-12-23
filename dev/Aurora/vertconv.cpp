@@ -255,9 +255,9 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                                          anPcOffset[nComponent]);
                 if (nComponent == VERT_COMPONENT_NORMAL)
                 {
-                    pfDest[0] = (float)((pnSource[0] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
-                    pfDest[1] = (float)((pnSource[0] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
-                    pfDest[2] = (float)(pnSource[0] >> 22) * VERT_NORMAL_Z_SCALE;
+                    pfDest[0] = ((float)((pnSource[0] << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
+                    pfDest[1] = ((float)((pnSource[0] << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
+                    pfDest[2] = ((float)(pnSource[0] >> 22)) * VERT_NORMAL_Z_SCALE;
                 }
                 else if (nComponent == VERT_COMPONENT_TANGENT_BASIS)
                 {
@@ -268,27 +268,26 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                         {
                             int nPacked = pnSource[j];
                             Vector4 vNormal;
-                            vNormal.m_fX = (float)((nPacked << 21) >> 21) * VERT_NORMAL_XY_SCALE;
-                            vNormal.m_fY = (float)((nPacked << 10) >> 21) * VERT_NORMAL_XY_SCALE;
-                            vNormal.m_fZ = (float)(nPacked >> 22) * VERT_NORMAL_Z_SCALE;
-                            pnDest[0] = (short)(vNormal.m_fX * 32767.0f);
-                            pnDest[1] = (short)(vNormal.m_fY * 32767.0f);
-                            pnDest[2] = (short)(vNormal.m_fZ * 32767.0f);
-                            pnDest[3] = 0;
-                            pnDest += 4;
+                            vNormal.m_fX = ((float)((nPacked << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
+                            vNormal.m_fY = ((float)((nPacked << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
+                            vNormal.m_fZ = ((float)(nPacked >> 22)) * VERT_NORMAL_Z_SCALE;
+                            pnDest[j * 4 + 0] = (short)(vNormal.m_fX * 32767.0f);
+                            pnDest[j * 4 + 1] = (short)(vNormal.m_fY * 32767.0f);
+                            pnDest[j * 4 + 2] = (short)(vNormal.m_fZ * 32767.0f);
+                            pnDest[j * 4 + 3] = 0;
                         }
                     }
                     else
                     {
-                        pfDest[0] = (float)((pnSource[0] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
-                        pfDest[1] = (float)((pnSource[0] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
-                        pfDest[2] = (float)(pnSource[0] >> 22) * VERT_NORMAL_Z_SCALE;
-                        pfDest[3] = (float)((pnSource[1] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
-                        pfDest[4] = (float)((pnSource[1] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
-                        pfDest[5] = (float)(pnSource[1] >> 22) * VERT_NORMAL_Z_SCALE;
-                        pfDest[6] = (float)((pnSource[2] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
-                        pfDest[7] = (float)((pnSource[2] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
-                        pfDest[8] = (float)(pnSource[2] >> 22) * VERT_NORMAL_Z_SCALE;
+                        pfDest[0] = ((float)((pnSource[0] << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
+                        pfDest[1] = ((float)((pnSource[0] << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
+                        pfDest[2] = ((float)(pnSource[0] >> 22)) * VERT_NORMAL_Z_SCALE;
+                        pfDest[3] = ((float)((pnSource[1] << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
+                        pfDest[4] = ((float)((pnSource[1] << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
+                        pfDest[5] = ((float)(pnSource[1] >> 22)) * VERT_NORMAL_Z_SCALE;
+                        pfDest[6] = ((float)((pnSource[2] << 21) >> 21)) * VERT_NORMAL_XY_SCALE;
+                        pfDest[7] = ((float)((pnSource[2] << 10) >> 21)) * VERT_NORMAL_XY_SCALE;
+                        pfDest[8] = ((float)(pnSource[2] >> 22)) * VERT_NORMAL_Z_SCALE;
                     }
                 }
                 else if (nComponent == VERT_COMPONENT_BONE_WEIGHTS)
