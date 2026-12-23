@@ -217,13 +217,13 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneSho
     }
     int nPixelFlare = 0;
     int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
-    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "PixelFlare", &nPixelFlare);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, CExoString("PixelFlare"), &nPixelFlare);
     if (nPixelFlare > 0)
     {
         return CreatePixelFlare(nPixelFlare);
     }
     int nAmpEffect = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, CExoString("AmpEffect"), &nAmpEffect);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "AmpEffect", &nAmpEffect);
     if (nAmpEffect > 0)
     {
         return CreateAmpEffect(nAmpEffect);
