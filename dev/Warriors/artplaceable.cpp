@@ -1464,7 +1464,8 @@ int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
                     m_cStateSound.Stop(TRUE);
                 if (m_pPlaceableMesh)
                     m_pPlaceableMesh->SetActiveMesh(m_nState);
-                if (m_nState >= 0 && m_nState < m_nPatches && &m_pPatches[m_nState])
+                CGridPatch* pPatch = (m_nState >= 0 && m_nState < m_nPatches) ? &m_pPatches[m_nState] : NULL;
+                if (pPatch)
                     g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(GetPatch(m_nState));
                 if (bForce)
                     m_bSignalStateChange = true;
@@ -1658,7 +1659,6 @@ void CArtPlaceable::CreateStaticFSM()
     m_pResArtPlaceable->Demand();
 }
 
-//
 //
 // PC 0x004A9C80
 void CArtPlaceable::AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused)
