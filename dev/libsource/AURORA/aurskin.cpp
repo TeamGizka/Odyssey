@@ -141,7 +141,9 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,
             pCoords[n].m_fX = pNormals[n].m_fX;
             pCoords[n].m_fY = pNormals[n].m_fY;
             pCoords[n].m_fZ = pNormals[n].m_fZ;
-            pNormals[n] = Vector(0.0f, 0.0f, 1.0f);
+            pNormals[n].m_fX = 0.0f;
+            pNormals[n].m_fY = 0.0f;
+            pNormals[n].m_fZ = 1.0f;
             pCoords[n].m_fX = pNormals[n].m_fX;
             pCoords[n].m_fY = pNormals[n].m_fY;
             pCoords[n].m_fZ = pNormals[n].m_fZ;

@@ -1438,6 +1438,7 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId) 
     return NULL;
 }
 
+#endif
 // Dead code: not in the PC executable
 CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerName(const CExoString& sPlayerName)
 {
@@ -1456,7 +1457,6 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerName(const CExoString& sPlay
 
     return NULL;
 }
-#endif
 CSWCPlayer* CClientExoAppInternal::GetPlayerByGameObjectID(OBJECT_ID oidObject)  // PC 0x005F5CB0  Xbox 0x00024860
 {
     CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
@@ -2174,12 +2174,12 @@ void CClientExoAppInternal::RestartMoviesIfNecessary()  // PC 0x005F9780
     }
 }
 
+#endif
 // Dead code: not in the PC executable
 void CClientExoAppInternal::ReloadDynamicEventDescriptions()
 {
     SetEventDescriptions();
 }
-#endif
 // PC 0x005F97E0  Xbox 0x00026EF0
 void CClientExoAppInternal::AddCreatureModelDirectlyToIgnoreList(
     OBJECT_ID oidCreature, List<CAurObject*>* pIgnoreList)
@@ -6516,6 +6516,7 @@ BOOL CClientExoAppInternal::GetViewTriggers()
     return m_bViewTriggers;
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 BOOL CClientExoAppInternal::GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth,
                                              unsigned long* pnHeight, unsigned char* pnBitsPerPixel,
@@ -6547,6 +6548,7 @@ BOOL CClientExoAppInternal::GetVideoModeSpec(unsigned long nVideoMode, unsigned 
     }
     return TRUE;
 }
+#endif
 
 #ifndef _XBOX
 int CClientExoAppInternal::SetTexturePack(unsigned char nTexturePack, BOOL bApplyNow)  // PC 0x005F14A0  Xbox 0x0001E000
@@ -6708,6 +6710,7 @@ void CClientExoAppInternal::SetCharacterFile(unsigned long nDataSize,
     m_bCharacterFileSubDir = bSubDir;
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientExoAppInternal::PauseMovie()
 {
@@ -6725,6 +6728,7 @@ void CClientExoAppInternal::UnpauseMovie()
         m_pMoviePlayer->UnpauseMovie();
     }
 }
+#endif
 // PC 0x005F1B20
 void CClientExoAppInternal::FadeAndStopStreamingSoundSource(
     CExoStreamingSoundSource* pSource, unsigned long nFadeTime)
@@ -11015,7 +11019,9 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // PC 0x005F5E10  Xb
     if (pCamera != NULL)
     {
         float fExpansion = pCamera->GetDist() * 2.0f / 150.0f;
-        g_HitCheckBoxExpansion = Vector(fExpansion, fExpansion, fExpansion);
+        g_HitCheckBoxExpansion.m_fX = fExpansion;
+        g_HitCheckBoxExpansion.m_fY = fExpansion;
+        g_HitCheckBoxExpansion.m_fZ = fExpansion;
     }
     Vector vPosition = pCamera->GetPosition();
     Vector vScroll;
@@ -11360,7 +11366,9 @@ void CClientExoAppInternal::UpdateSoundEngine()
 
             g_pExoSound->SetListenerPosition(vPosition);
             vDirection = qOrientation.zdir();
-            vDirection *= - 1.0f;
+            vDirection.m_fX *= -1.0f;
+            vDirection.m_fY *= -1.0f;
+            vDirection.m_fZ *= -1.0f;
             g_pExoSound->SetListenerOrientation(vDirection, qOrientation.ydir());
         }
     }

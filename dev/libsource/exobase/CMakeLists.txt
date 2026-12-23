@@ -19,11 +19,6 @@ set(sources
   exorandinternal.cpp
   exocritsectinternal.cpp
   exotimersinternal.cpp)
-if(KOTOR_PLATFORM STREQUAL "xbox")
-  # Not built for Xbox yet
-  list(REMOVE_ITEM sources
-    exobaseinternal.cpp exostringlist.cpp exorandinternal.cpp exocritsectinternal.cpp)
-endif()
 kotor_library(exobase ${sources})
 
 target_compile_options(exobase PRIVATE /YX)

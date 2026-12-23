@@ -2824,7 +2824,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (m_pCreature->GetArea()->GetServerArea()->GetPlayerRestrictMode())
+        if (m_pCreature->m_pArea->GetServerArea()->GetPlayerRestrictMode())
         {
             CSWGuiMessageBox* pMessage = g_pAppManager->GetClientExoApp()
                 ->GetInGameGui()->m_pMessageBox;
@@ -3019,7 +3019,7 @@ void CSWGuiInGameEquip::SelectNextItem()
         nTop = 0;
         g_pExoInput->ClearEventRepeat(m_pManager->m_nLastInputEvent);
     }
-    else if (nSelected - nTop >= NUM_ITEM_ROWS)
+    else if (nSelected - nTop > NUM_ITEM_ROWS - 1)
     {
         nTop = nSelected - (NUM_ITEM_ROWS - 1);
     }

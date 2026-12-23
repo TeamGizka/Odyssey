@@ -1616,7 +1616,7 @@ void CSWGuiMainInterface::Update(float fElapsed)
     {
         m_cActionDescriptionState.m_bAttackJustQueued = 0;
     }
-    m_lblSolomode.SetVisible(g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode);
+    m_lblSolomode.m_bVisible = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
 #else
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
     m_tbSolo.m_bVisible = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nNumMembers > 0;

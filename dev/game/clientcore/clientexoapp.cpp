@@ -772,6 +772,7 @@ BOOL CClientExoApp::GetDisableIntroMovies()
     return m_pcExoAppInternal->m_bSkipIntro;
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientExoApp::PauseMovie()
 {
@@ -783,6 +784,7 @@ void CClientExoApp::UnpauseMovie()
 {
     m_pcExoAppInternal->UnpauseMovie();
 }
+#endif
 
 // Dead code: not in the PC executable
 void CClientExoApp::SetSendAreaLoadedMessageAfterMovie()

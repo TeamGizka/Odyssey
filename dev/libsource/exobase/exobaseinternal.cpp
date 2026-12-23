@@ -633,11 +633,11 @@ void CExoBaseInternal::LoadAliases(const CExoString& sFile)  // PC 0x005E7A90  X
         AddAlias(sAliasFile, sAlias, sDefault, sXboxDefault);
     }
 }
+#endif
 // Dead code: not in the PC executable
 void CExoBaseInternal::ShutDown()
 {
 }
-#endif
 #ifndef _XBOX
 // Dead code: not in the PC executable
 void CExoBaseInternal::SpawnExternalApplication(const CExoString& sApplication,

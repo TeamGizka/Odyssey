@@ -1229,7 +1229,7 @@ void DoEnvMapTransform(CAurTexture* pTexture, unsigned long nStage)
         GLRender::PushCurrentMatrix();
         if (CurrentCamera != 0)
         {
-            MakeMatrix4x4(m, g_vZero, CurrentCamera->GetOrientation());
+            MakeMatrix4x4(m, g_vZero, CurrentCamera->m_qOrientation);
         }
         else
         {

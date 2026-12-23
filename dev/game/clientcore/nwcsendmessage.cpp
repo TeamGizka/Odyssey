@@ -1001,11 +1001,13 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()  // PC 0x00677940  Xbox 0x
     g_pExoSound->PlayOneShotSound(cSound, CExoSound::PRIORITY_GROUP_POWERED_ITEM, 0, 0, 0.0f, 0.0f);
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
+#endif
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_SHOW_SERVER_MEM, NULL, 0);
 }
+#ifndef _XBOX
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oidKiller)
@@ -2447,7 +2449,7 @@ char* spawnitem(char* szArgs)
         sprintf(cheatreturnvalue, "Failure");
         return cheatreturnvalue;
     }
-    CSWCArea* pArea = pPlayer->GetArea();
+    CSWCArea* pArea = pPlayer->m_pArea;
     if (pArea == NULL)
     {
         sprintf(cheatreturnvalue, "Failure");
@@ -2597,7 +2599,7 @@ char* addpartymember(char* szArgs)
         sprintf(cheatreturnvalue, "Failure - Player creture is NULL");
         return cheatreturnvalue;
     }
-    CSWCArea* pArea = pPlayer->GetArea();
+    CSWCArea* pArea = pPlayer->m_pArea;
     if (pArea == NULL)
     {
         sprintf(cheatreturnvalue, "Failure - Area is NULL");

@@ -135,6 +135,7 @@ void AurFreeFont()
         g_pStringObj = NULL;
     }
 }
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void PrintStringScreenPos(char* szString, float fX, float fY)
 {
@@ -143,6 +144,7 @@ void PrintStringScreenPos(char* szString, float fX, float fY)
         GLRender::PrintStringAtScreenPos(szString, fX, fY);
     }
 }
+#endif
 
 #ifndef _XBOX
 // PC 0x0044CCA0

@@ -108,7 +108,7 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     }
     StopLoadFromLayout();
     m_lblMore.SetShown(FALSE);
-    CAurCamera* pCamera = m_viewCharacter.m_cScene.GetCamera();
+    CAurCamera* pCamera = m_viewCharacter.m_cScene.m_pCamera;
     CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
     if (g_bDo3DGUIs)
     {

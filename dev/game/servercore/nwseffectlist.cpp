@@ -5058,7 +5058,7 @@ int CSWSEffectListHandler::OnRemoveACDecrease(CSWSObject* pObject,
             {
                 if (nType == AC_DODGE_BONUS)
                 {
-                    pCreature->GetStats()->m_nACDodgeNeg -= nPenalty;
+                    pCreature->m_pStats->m_nACDodgeNeg -= nPenalty;
                 }
                 else
                 {

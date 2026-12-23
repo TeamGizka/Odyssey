@@ -6261,8 +6261,8 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
     int nResult = ACTION_IN_PROGRESS;
     Vector vPosition;
     float fRate = bRun ? GetRunRate() : GetWalkRate();
-    if (GetAnimation() == CREATURE_ANIMATION_FOOTSTEP_MOVE_10078 ||
-        GetAnimation() == CREATURE_ANIMATION_FOOTSTEP_MOVE_10079)
+    if (m_nAnimation == CREATURE_ANIMATION_FOOTSTEP_MOVE_10078 ||
+        m_nAnimation == CREATURE_ANIMATION_FOOTSTEP_MOVE_10079)
         fRate = 1600.0f;
     float fPathTime = m_fClientPathTime;
     fRate *= fPathTime;

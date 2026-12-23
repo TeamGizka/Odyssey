@@ -76,11 +76,13 @@ int CExoBase::WcsToMbs(char* sDest, const wchar_t* sSource,
 {
     return m_pcExoBaseInternal->WcsToMbs(sDest, sSource, nLength);
 }
+#ifndef _XBOX
 // Dead code: not in the PC executable
 BOOL CExoBase::CheckForCD()
 {
     return m_pcExoBaseInternal->CheckForCD();
 }
+#endif
 // PC 0x005E66A0  Xbox 0x001348E0
 CExoBase::~CExoBase()
 {

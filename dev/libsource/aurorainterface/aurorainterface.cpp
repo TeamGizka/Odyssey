@@ -812,6 +812,7 @@ void CAuroraInterface::RequestModel(char* szName)
     }
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 int CAuroraInterface::GetVideoModes(CExoArrayList<CExoString>& lstNames,
                                     CExoArrayList<unsigned long>& lstModes,
@@ -853,6 +854,7 @@ int CAuroraInterface::GetVideoModes(CExoArrayList<CExoString>& lstNames,
     }
     return nModes;
 }
+#endif
 
 namespace RenderInterface
 {

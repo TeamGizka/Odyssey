@@ -181,7 +181,11 @@ void CClientOptions::SetCreatureWindMode(unsigned char nMode)
                     if (pGameObject != NULL)
                     {
                         pObject = pGameObject->AsSWCObject();
+#ifdef _XBOX
+                        if (pObject != NULL && pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE &&
+#else
                         if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE &&
+#endif
                             pObject->m_nFadeState == CSWCObject::FADE_STATE_VISIBLE &&
                             oidPlayer != pObject->GetId())
                         {

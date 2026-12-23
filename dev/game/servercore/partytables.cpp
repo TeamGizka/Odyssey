@@ -1825,7 +1825,7 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)
     }
 
     CSWSCreature* pCreature =
-        g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
+        g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
             m_aoidNPC[nNPC]);
     m_aoidNPC[nNPC] = OBJECT_INVALID;
     if (pCreature != NULL)

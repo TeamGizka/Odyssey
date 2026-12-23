@@ -2326,7 +2326,7 @@ OBJECT_ID CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  //
         {
             OBJECT_ID oidDoor = m_poidStaticBBObjectIds[i];
             CSWSDoor* pDoor =
-                g_pAppManager->GetServerExoApp()->GetDoorByGameObjectID(oidDoor);
+                g_pAppManager->m_pServerExoApp->GetDoorByGameObjectID(oidDoor);
 
             if (pDoor != NULL)
             {

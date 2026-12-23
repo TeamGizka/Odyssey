@@ -3347,7 +3347,7 @@ void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0
     {
         if (pStream != NULL)
         {
-            pStream->SetVolume(pStream->GetVolume(), nTemporary, 1.0f);
+            pStream->SetVolume(pStream->m_nVolume, nTemporary, 1.0f);
         }
         pStream = m_lstStreamingList.GetNext(pPosition);
     }

@@ -89,10 +89,12 @@ void CSWGuiSkillFlow::Clear()
 // PC 0x006CCE30  Xbox 0x000EF1F0
 void CSWGuiSkillFlow::SetExtent(const CSWGuiExtent& cExtent)
 {
+#ifndef _XBOX
     if (SWGUISKILLFLOWCHART_DEBUG)
     {
         EXOLOG("CSWGuiSkillFlow::SetExtent() children contains %d\n", m_lChildren.Contains(NULL));
     }
+#endif
     CSWGuiExtent cSkillExtent;
     cSkillExtent.m_nLeft = cExtent.m_nLeft;
     cSkillExtent.m_nTop = cExtent.m_nTop;
@@ -479,10 +481,12 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
 // PC 0x006CCFD0  Xbox 0x000EF390
 void CSWGuiSkillFlow::SetSkillStatus(unsigned char nSkill, unsigned char nStatus)
 {
+#ifndef _XBOX
     if (SWGUISKILLFLOWCHART_DEBUG)
     {
         EXOLOG("CSWGuiSkillFlow::SetSkillStatus() children contains %d\n", m_lChildren.Contains(NULL));
     }
+#endif
     m_aSkills[nSkill].m_nStatus = nStatus;
     m_aSkills[nSkill].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
     m_aSkills[nSkill].m_cLeftImage.m_cParams.m_fAlpha = 1.0f;
@@ -537,10 +541,12 @@ void CSWGuiSkillFlow::SetSkillStatus(unsigned char nSkill, unsigned char nStatus
 // PC 0x006CD1C0
 unsigned int CSWGuiSkillFlow::SkillHitCheckMouse(int nX, int nY)
 {
+#ifndef _XBOX
     if (SWGUISKILLFLOWCHART_DEBUG)
     {
         EXOLOG("CSWGuiSkillFlow::SkillHitCheckMouse() children contains %d\n", m_lChildren.Contains(NULL));
     }
+#endif
     int nHit;
     int i;
     CSWGuiExtent cExtent;

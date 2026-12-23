@@ -5,7 +5,6 @@
 #include "aurlightmanager.h"
 #include "aurconsole.h"
 #include "aurmodel.h"
-#include "aurparse.h"
 
 #define AURMODELPARSE_DEBUG 0
 
@@ -45,7 +44,7 @@ inline void Parse(char* sText, unsigned int& nValue)  // Xbox 0x002C0620
 void Parse(char* sText, Quaternion& qOrientation);
 template <class T> void Parse(char* sText, AurKey<T>& key);
 template <class T> void Parse(char* sText, List<T>& lstValues);
-
+#include "aurparse.h"
 Model* BinarySearchModel(char* sName, int nFirst, int nLast);
 void BinaryInsertModel(Model* pModel, int nFirst, int nLast);
 extern float cullvalueforkeys;

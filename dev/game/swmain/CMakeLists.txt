@@ -2,11 +2,6 @@
 set(sources
   appmanager.cpp
   main.cpp)
-if(KOTOR_PLATFORM STREQUAL "xbox")
-  # Not built for Xbox yet
-  list(REMOVE_ITEM sources
-    main.cpp)
-endif()
 kotor_executable(swmain ${sources})
 
 target_compile_options(swmain PRIVATE /YX)

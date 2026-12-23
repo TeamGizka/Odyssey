@@ -1510,7 +1510,9 @@ void MdlNodeAnimMesh::InternalControl(Part* pPart, float fTime,
             vOld.m_fY = pVertices[i].m_fY;
             vOld.m_fZ = pVertices[i].m_fZ;
             int nIndex = (i * m_nAnimVertFrames + nFrame) * 3;
-            vNew = Vector(pData[nIndex], pData[nIndex + 1], pData[nIndex + 2]);
+            vNew.m_fX = pData[nIndex];
+            vNew.m_fY = pData[nIndex + 1];
+            vNew.m_fZ = pData[nIndex + 2];
             vOld = Interpolate(vOld, vNew, fBlend);
             pVertices[i].m_fX = vOld.m_fX;
             pVertices[i].m_fY = vOld.m_fY;

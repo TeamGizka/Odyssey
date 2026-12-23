@@ -544,25 +544,25 @@ void CSWGuiOptionsFeedback::SetUpOptions()
     if (pOptions != NULL)
     {
 #ifdef _XBOX
-        unsigned BOOL bHide = pOptions->m_bHideUnequippable;
+        BOOL bHide = pOptions->m_bHideUnequippable;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
         pToggle0->m_bIsSelected = bHide;
-        unsigned BOOL bTutorial = pOptions->m_bTutorialPopups;
+        BOOL bTutorial = pOptions->m_bTutorialPopups;
         CSWGuiButtonToggle* pToggle1 = m_aCheckboxes[1].AsButtonToggle();
         pToggle1->m_bIsSelected = bTutorial;
-        unsigned BOOL bSubtitles = pOptions->m_bSubtitles;
+        BOOL bSubtitles = pOptions->m_bSubtitles;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
         pToggle2->m_bIsSelected = bSubtitles;
-        unsigned BOOL bMiniMap = pOptions->m_bMiniMap;
+        BOOL bMiniMap = pOptions->m_bMiniMap;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
         pToggle3->m_bIsSelected = bMiniMap;
-        unsigned BOOL bFloaty = pOptions->m_bShowFloaty;
+        BOOL bFloaty = pOptions->m_bShowFloaty;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
         pToggle5->m_bIsSelected = bFloaty;
-        unsigned BOOL bRumble = pOptions->m_bFloatingNumbers;
+        BOOL bRumble = pOptions->m_bFloatingNumbers;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
         pToggle4->m_bIsSelected = bRumble;
-        unsigned BOOL bSummary = pOptions->m_bStatusSummary;
+        BOOL bSummary = pOptions->m_bStatusSummary;
         CSWGuiButtonToggle* pToggle6 = m_aCheckboxes[6].AsButtonToggle();
         pToggle6->m_bIsSelected = bSummary;
 #else
@@ -1633,25 +1633,25 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
         g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
-        unsigned BOOL bHide = pOptions->m_bHideUnequippable;
+        BOOL bHide = pOptions->m_bHideUnequippable;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
         pToggle0->m_bIsSelected = bHide;
-        unsigned BOOL bTutorial = pOptions->m_bTutorialPopups;
+        BOOL bTutorial = pOptions->m_bTutorialPopups;
         CSWGuiButtonToggle* pToggle1 = m_aCheckboxes[1].AsButtonToggle();
         pToggle1->m_bIsSelected = bTutorial;
-        unsigned BOOL bSubtitles = pOptions->m_bSubtitles;
+        BOOL bSubtitles = pOptions->m_bSubtitles;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
         pToggle2->m_bIsSelected = bSubtitles;
-        unsigned BOOL bMiniMap = pOptions->m_bMiniMap;
+        BOOL bMiniMap = pOptions->m_bMiniMap;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
         pToggle3->m_bIsSelected = bMiniMap;
-        unsigned BOOL bFloaty = pOptions->m_bShowFloaty;
+        BOOL bFloaty = pOptions->m_bShowFloaty;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
         pToggle5->m_bIsSelected = bFloaty;
-        unsigned BOOL bRumble = pOptions->m_bFloatingNumbers;
+        BOOL bRumble = pOptions->m_bFloatingNumbers;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
         pToggle4->m_bIsSelected = bRumble;
-        unsigned BOOL bSummary = pOptions->m_bStatusSummary;
+        BOOL bSummary = pOptions->m_bStatusSummary;
         CSWGuiButtonToggle* pToggle6 = m_aCheckboxes[6].AsButtonToggle();
         pToggle6->m_bIsSelected = bSummary;
     }

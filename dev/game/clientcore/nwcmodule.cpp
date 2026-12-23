@@ -1871,7 +1871,7 @@ int CSWCModule::InterpolateDist(float fTarget, float fRate, float fTime)
     {
         fSpeed = fRate;
     }
-    float fNext = m_pModuleCamera->GetDist() * (float)pow(2.0, -fSpeed * fTime * 0.5f);
+    float fNext = m_pModuleCamera->GetDist() * (float)pow(2.0f, -fSpeed * fTime * 0.5f);
     int nResult = TRUE;
     if ((fCurrent > fTarget && fTarget > fNext) || (fCurrent < fTarget && fTarget < fNext))
     {

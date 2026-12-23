@@ -257,7 +257,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
 // PC 0x00645330  Xbox 0x000E2100
 void CSWGuiInGameJournal::PopulateItemListBox()
 {
-    CSWCJournal* pJournal = g_pAppManager->GetClientExoApp()->GetQuestJournal();
+    CSWCJournal* pJournal = g_pAppManager->m_pClientExoApp->GetQuestJournal();
     CExoString sText;
     int nLanguage = g_pAppManager->m_pClientExoApp->GetClientLanguage();
     CExoArrayList<CSWGuiControl*> aControls;

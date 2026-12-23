@@ -1303,10 +1303,12 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& resRef,
 // PC 0x0040EE80  Xbox 0x0014D3E0
 CExoResFile::CExoResFile()
 {
+#ifndef _XBOX
     if (EXORESFILE_DEBUG)
     {
         EXOLOG("CExoResFile::CExoResFile() files %d\n", CExoArrayList<CExoString>().num);
     }
+#endif
     m_nRefCount = 0;
     Initialize();
 }

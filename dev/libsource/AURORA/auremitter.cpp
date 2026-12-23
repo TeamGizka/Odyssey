@@ -4362,7 +4362,7 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x00490820  Xbox 0x002E4BA0
         vCameraDirection = Vector(0.0f, 0.0f, 0.0f);
     }
     vCameraDirection = CurrentCamera->m_qOrientation.zdir();
-    qCamera = CurrentCamera->GetOrientation();
+    qCamera = CurrentCamera->m_qOrientation;
 
     float fReciprocalLife;
     if (m_nEmitterType == LIGHTNING)
@@ -4624,7 +4624,9 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x00490820  Xbox 0x002E4BA0
     if (EMITTER_MOTIONBLUR_DEBUG)
     {
         qCamera.m_fW = 0.0f;
-        qCamera = Vector(0.0f, 0.0f, 0.0f);
+        qCamera.m_fX = 0.0f;
+        qCamera.m_fY = 0.0f;
+        qCamera.m_fZ = 0.0f;
     }
 }
 #endif

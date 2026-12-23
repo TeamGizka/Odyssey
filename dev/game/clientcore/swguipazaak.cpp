@@ -70,12 +70,14 @@ inline void CSWGuiWagerPopup::HandleButtonWager(CSWGuiControl* pControl)
 {
     HandleInputEvent(45, 1);
 }
+#ifndef _XBOX
 // Dead code: not in the PC executable
 inline void CSWGuiActivatedButton::ActivateLabel(const Vector& vColor)
 {
     m_fFlashTimer = 0.8f;
     m_vFlashColor = vColor;
 }
+#endif
 // PC 0x0067CB70  Xbox 0x0009A080
 void CSWGuiActivatedButton::Draw(float fElapsed)
 {

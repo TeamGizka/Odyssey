@@ -248,7 +248,9 @@ void MdlNode::ProcessSkinSeams()
                 nVertex * lstNodes[nNode]->m_nVertexStride);
             Vector& vVertexPosition = lstPositions[nNode];
 #ifdef _XBOX
-            vPosition = pPosition->position;
+            vPosition.m_fX = pPosition->position.m_fX;
+            vPosition.m_fY = pPosition->position.m_fY;
+            vPosition.m_fZ = pPosition->position.m_fZ;
 #else
             vPosition = pPosition->position;
 #endif
@@ -263,7 +265,9 @@ void MdlNode::ProcessSkinSeams()
 #ifdef _XBOX
 
             long nPackedNormal = *(long*)pNormal;
-            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) / 1023.0f, (float)((nPackedNormal << 10) >> 21) / 1023.0f, (float)(nPackedNormal >> 22) / 511.0f);
+            vLocalNormal.m_fX = (float)((nPackedNormal << 21) >> 21) * (1.0f / 1023.0f);
+            vLocalNormal.m_fY = (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f);
+            vLocalNormal.m_fZ = (float)(nPackedNormal >> 22) * (1.0f / 511.0f);
 #else
             vLocalNormal = pNormal->normal;
 #endif
@@ -283,7 +287,9 @@ void MdlNode::ProcessSkinSeams()
                             lstNodes[nOther]->m_nPositionOffset +
                             nOtherVertex * lstNodes[nOther]->m_nVertexStride);
 #ifdef _XBOX
-                        vOtherPosition = pOtherPosition->position;
+                        vOtherPosition.m_fX = pOtherPosition->position.m_fX;
+                        vOtherPosition.m_fY = pOtherPosition->position.m_fY;
+                        vOtherPosition.m_fZ = pOtherPosition->position.m_fZ;
 #else
                         vOtherPosition = pOtherPosition->position;
 #endif
@@ -306,7 +312,9 @@ void MdlNode::ProcessSkinSeams()
 #ifdef _XBOX
 
                             long nPackedNormal = *(long*)pNormal;
-                            vLocalNormal = Vector((float)((nPackedNormal << 21) >> 21) / 1023.0f, (float)((nPackedNormal << 10) >> 21) / 1023.0f, (float)(nPackedNormal >> 22) / 511.0f);
+                            vLocalNormal.m_fX = (float)((nPackedNormal << 21) >> 21) * (1.0f / 1023.0f);
+                            vLocalNormal.m_fY = (float)((nPackedNormal << 10) >> 21) * (1.0f / 1023.0f);
+                            vLocalNormal.m_fZ = (float)(nPackedNormal >> 22) * (1.0f / 511.0f);
 #else
                             vLocalNormal = pNormal->normal;
 #endif

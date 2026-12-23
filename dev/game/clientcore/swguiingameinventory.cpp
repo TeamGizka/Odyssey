@@ -1252,7 +1252,7 @@ void CSWGuiInGameInventory::SelectNextItem()
         nTop = 0;
         g_pExoInput->ClearEventRepeat(m_pManager->m_nLastInputEvent);
     }
-    else if (nSelected - nTop >= NUM_ITEM_ROWS)
+    else if (nSelected - nTop > NUM_ITEM_ROWS - 1)
     {
         nTop = nSelected - (NUM_ITEM_ROWS - 1);
     }
@@ -1507,7 +1507,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
             {
                 pCreature->m_bLastSpellCast = FALSE;
                 pCreature->InstantUseItem(oidItem);
-                CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
+                CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
                 if (pItem != NULL && !pItem->m_bDeleting)
                 {
                     static_cast<CSWGuiInGameItemEntry*>(pControl)->RefreshItem();

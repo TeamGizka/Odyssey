@@ -18744,7 +18744,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
     if (nArgs > 2 && !g_pVirtualMachine->StackPopInteger(&nPersistentZone))
         return ERROR_STACK_POP;
 
-    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
+    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     if (pServer->GetObjectArray()->GetGameObject(
             oidPersistentObject, &pGameObject) == CGameObjectArray::SUCCESS)
     {

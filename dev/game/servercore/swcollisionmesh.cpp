@@ -1179,7 +1179,7 @@ BOOL ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
             CExoString sRoom;
             pLayout->GetRoomName(nRoom).CopyToString(sRoom);
             sFile.Format("%s%s.WOK", sPath.CStr(), sRoom.CStr());
-            if (!pRooms[nRoom].GetWalkMesh()->SaveBinaryMesh(sFile))
+            if (!pRooms[nRoom].m_pWalkMesh->SaveBinaryMesh(sFile))
             {
                 delete[] pRooms;
                 pLayout->UnloadLayout();
