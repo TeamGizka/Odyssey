@@ -671,7 +671,7 @@ public:
         {
             unsigned char m_bHasUVAnimInfo : 1;
             unsigned char m_bLightMapped : 1;
-            unsigned char m_bBackground : 1;
+            unsigned char m_bIsBackgroundGeometry : 1;
             unsigned char m_bBeaming : 1;
             unsigned char m_bRender : 1;
             char m_bReserved75;

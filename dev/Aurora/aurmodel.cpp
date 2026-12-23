@@ -536,7 +536,7 @@ bool MdlNodeTriMesh::IsLightMapped()
 // PC 0x0059DE80
 bool MdlNodeTriMesh::IsBackgroundGeometry()
 {
-    return m_bBackground;
+    return m_bIsBackgroundGeometry;
 }
 // PC 0x0059DE90
 bool MdlNodeTriMesh::IsBeaming()
@@ -568,9 +568,9 @@ void MdlNodeTriMesh::SetIsLightMapped(bool bSet)
 void MdlNodeTriMesh::SetIsBackgroundGeometry(bool bSet)
 {
     if (bSet)
-        m_bBackground = 1;
+        m_bIsBackgroundGeometry = 1;
     else
-        m_bBackground = 0;
+        m_bIsBackgroundGeometry = 0;
 }
 // PC 0x0059DF10
 void MdlNodeTriMesh::SetIsBeaming(bool bSet)
