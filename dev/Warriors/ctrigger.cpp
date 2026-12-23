@@ -126,7 +126,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
     }
     if (bCombatArea)
     {
-        int bActive = m_pCombatAreaInfo->m_bStartActive ? m_pCombatAreaInfo->m_bStartActive : m_pCombatAreaInfo->m_bActive;
+        int bActive = GetCombatAreaInfo()->m_bStartActive ? GetCombatAreaInfo()->m_bStartActive : GetCombatAreaInfo()->m_bActive;
         if ((unsigned char)bActive)
         {
             pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive");
