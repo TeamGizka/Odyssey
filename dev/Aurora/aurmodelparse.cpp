@@ -610,19 +610,19 @@ void AddGenericControllerSingle(char* sName, char* sText,
 
     float* pFields = (float*)&key;
     for (int i = key.m_nValues - 1; i >= 0; i--)
-        pFields[i + 1] = pFields[i];
+        key.m_afValues[i] = pFields[i];
     key.m_nValues++;
     key.m_fTime = 0.0f;
 
-    switch (key.m_nValues)
+    switch (key.m_nValues - 1)
     {
-    case 2:
+    case 1:
         controller.m_nValueFormat = GenericController::VALUE_TYPE_FLOAT;
         break;
-    case 4:
+    case 3:
         controller.m_nValueFormat = GenericController::VALUE_TYPE_VECTOR;
         break;
-    case 5:
+    case 4:
         {
             List<AurGenericKey> keys;
             keys.Add(key);
