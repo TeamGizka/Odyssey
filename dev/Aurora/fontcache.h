@@ -192,10 +192,10 @@ public:
     }
     CMetaFont(const CMetaFont& cMetaFont)
     {
-        m_nID = cMetaFont.m_nID;
-        m_nFontID = cMetaFont.m_nFontID;
-        m_nEaFontID = cMetaFont.m_nEaFontID;
         m_nFlags = cMetaFont.m_nFlags;
+        m_nEaFontID = cMetaFont.m_nEaFontID;
+        m_nFontID = cMetaFont.m_nFontID;
+        m_nID = cMetaFont.m_nID;
         m_fScale = cMetaFont.m_fScale;
         m_fEaScale = cMetaFont.m_fEaScale;
     }
