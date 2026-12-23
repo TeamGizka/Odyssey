@@ -5509,7 +5509,7 @@ int CEffectListHandler::OnRemoveEffectStealth(CGameObject* pObject, CGameEffect*
                 }
                 if (pCreature->AsCPlayerCreature() != NULL)
                 {
-                    pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_fPlayerAlpha = 1.0f;
+                    pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_fPlayerAlpha = 1.0f;
                 }
             }
             C2DA* pStealth = g_pRules->m_p2DArrays->Get2DA(TWODA_STEALTH);

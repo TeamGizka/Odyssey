@@ -320,8 +320,8 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     if (!pFile->FileOpened())
     {
-        delete pFile;
         m_bLoaded = FALSE;
+        delete pFile;
         return FALSE;
     }
 
@@ -343,7 +343,20 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (cHeader.nFileType != ' DOM' || cHeader.nVersion != '0.1V' || cHeader.nEntryCount <= 0) {
+    if (cHeader.nFileType != ' DOM')
+    {
+        m_bLoaded = FALSE;
+        delete pFile;
+        return FALSE;
+    }
+    if (cHeader.nVersion != '0.1V')
+    {
+        m_bLoaded = FALSE;
+        delete pFile;
+        return FALSE;
+    }
+    if (cHeader.nEntryCount <= 0)
+    {
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
@@ -379,19 +392,6 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     if (nAmountRead != sizeof(CExoEncapsulatedFileKey) * cHeader.nEntryCount && nAmountRead != sizeof(CExoEncapsulatedFileKey))
     {
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
-        //
         //
         //
         //
