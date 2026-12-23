@@ -1267,6 +1267,7 @@ void MdlNode::ProcessSkinSeams()
         Vector vOtherPosition;
         Vector vLocalNormal;
         Vector vNormal;
+        Vector vDifference;
         List<MdlNodeTriMesh*> lstStumpNodes;
         Model* pStumpModel = 0;
         Vector vStumpPosition;
@@ -1274,20 +1275,20 @@ void MdlNode::ProcessSkinSeams()
         MdlNode* pStumpNode = 0;
         MdlNode* pAttachNode = 0;
         bool bStumpNode = false;
-        int bExternal = 0;
+        bool bExternal = false;
 
         if (strlen(g_ModelParsingFlags.m_sSkinStumpModel) != 0)
         {
             strcpy(sModelName, g_ModelParsingFlags.m_sSkinStumpModel);
             pStumpModel = FindModel(sModelName);
-            if (pStumpModel != 0)
+            if (pStumpModel == 0)
             {
-                pStumpModel->AddRef((Gob*)m_pModel);
-                pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
+                sprintf(sBuffer, "WARNING: Skinstump Model %s was not found!\n", g_ModelParsingFlags.m_sSkinStumpModel);
             }
             else
             {
-                sprintf(sBuffer, "WARNING: Skinstump Model %s was not found!\n", g_ModelParsingFlags.m_sSkinStumpModel);
+                pStumpModel->AddRef((Gob*)m_pModel);
+                pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
             }
         }
         MdlNode* pNode;
@@ -1297,7 +1298,12 @@ void MdlNode::ProcessSkinSeams()
             strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpAttachNode);
             pNode = findnode(m_pModel->m_pRootNode, sNodeName);
             pAttachNode = pNode;
-            if (pNode != 0)
+            if (pNode == 0)
+            {
+                sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
+                        g_ModelParsingFlags.m_sSkinStumpAttachNode, m_pModel->m_sName);
+            }
+            else
             {
                 while (pNode != 0)
                 {
@@ -1306,11 +1312,6 @@ void MdlNode::ProcessSkinSeams()
                     qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
                     pNode = pNode->m_pParentNode;
                 }
-            }
-            else
-            {
-                sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
-                        g_ModelParsingFlags.m_sSkinStumpAttachNode, m_pModel->m_sName);
             }
         }
         if (pStumpModel != 0)
@@ -1321,7 +1322,12 @@ void MdlNode::ProcessSkinSeams()
                 strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpNode);
                 pNode = findnode(pStumpModel->m_pRootNode, sNodeName);
                 pStumpNode = pNode;
-                if (pNode != 0)
+                if (pNode == 0)
+                {
+                    sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
+                            g_ModelParsingFlags.m_sSkinStumpNode, m_pModel->m_sName);
+                }
+                else
                 {
                     bStumpNode = true;
                     while (pNode != 0)
@@ -1331,11 +1337,6 @@ void MdlNode::ProcessSkinSeams()
                         qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
                         pNode = pNode->m_pParentNode;
                     }
-                }
-                else
-                {
-                    sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
-                            g_ModelParsingFlags.m_sSkinStumpNode, m_pModel->m_sName);
                 }
             }
         }
@@ -1368,8 +1369,11 @@ void MdlNode::ProcessSkinSeams()
         {
             for (int nVertex = 0; nVertex < lstNodes[nNode]->m_nVertexCount; nVertex++)
             {
-                vPosition = *(Vector*)(pBuffer + lstNodes[nNode]->m_nPositionOffset + lstNodes[nNode]->m_nVertexOffset +
-                                       nVertex * lstNodes[nNode]->m_nVertexStride);
+                Vector* pPosition = (Vector*)(pBuffer + lstNodes[nNode]->m_nPositionOffset + lstNodes[nNode]->m_nVertexOffset +
+                                              nVertex * lstNodes[nNode]->m_nVertexStride);
+                vPosition.m_fX = pPosition->m_fX;
+                vPosition.m_fY = pPosition->m_fY;
+                vPosition.m_fZ = pPosition->m_fZ;
                 vPosition = lstOrientations[nNode] * vPosition + lstPositions[nNode];
                 lstNormals.SetSize(0);
                 lstNormalNodes.SetSize(0);
@@ -1379,7 +1383,9 @@ void MdlNode::ProcessSkinSeams()
                                                           nVertex * lstNodes[nNode]->m_nVertexStride);
                 lstNormals.Add(pNormal);
                 lstNormalNodes.Add(nNode);
-                vLocalNormal = pNormal->normal;
+                vLocalNormal.m_fX = pNormal->normal.m_fX;
+                vLocalNormal.m_fY = pNormal->normal.m_fY;
+                vLocalNormal.m_fZ = pNormal->normal.m_fZ;
                 vNormal = lstOrientations[nNode] * vLocalNormal;
 
                 if (lstNodes.m_nCount > 1)
@@ -1388,15 +1394,19 @@ void MdlNode::ProcessSkinSeams()
                     {
                         if (nNode != nOther)
                         {
-                            if ((magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f) * 1.5f >= magnitude(lstCenters[nOther] - vPosition))
+                            float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
+                            if (!(magnitude(lstCenters[nOther] - vPosition) > fRadius * 1.5f))
                             {
                                 for (int nOtherVertex = 0; nOtherVertex < lstNodes[nOther]->m_nVertexCount; nOtherVertex++)
                                 {
-                                    vOtherPosition = *(Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
-                                                                lstNodes[nOther]->m_nVertexOffset +
-                                                                nOtherVertex * lstNodes[nOther]->m_nVertexStride);
+                                    Vector* pOtherPosition = (Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
+                                                                       lstNodes[nOther]->m_nVertexOffset +
+                                                                       nOtherVertex * lstNodes[nOther]->m_nVertexStride);
+                                    vOtherPosition.m_fX = pOtherPosition->m_fX;
+                                    vOtherPosition.m_fY = pOtherPosition->m_fY;
+                                    vOtherPosition.m_fZ = pOtherPosition->m_fZ;
                                     vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
-                                    Vector vDifference = vOtherPosition - vPosition;
+                                    vDifference = vOtherPosition - vPosition;
                                     if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.m_fX) < MDL_SKIN_SEAM_TOLERANCE &&
                                         (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
                                         (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
@@ -1406,7 +1416,9 @@ void MdlNode::ProcessSkinSeams()
                                                                    nOtherVertex * lstNodes[nOther]->m_nVertexStride);
                                         lstNormals.Add(pNormal);
                                         lstNormalNodes.Add(nOther);
-                                        vLocalNormal = pNormal->normal;
+                                        vLocalNormal.m_fX = pNormal->normal.m_fX;
+                                        vLocalNormal.m_fY = pNormal->normal.m_fY;
+                                        vLocalNormal.m_fZ = pNormal->normal.m_fZ;
                                         vNormal += lstOrientations[nOther] * vLocalNormal;
                                     }
                                 }
