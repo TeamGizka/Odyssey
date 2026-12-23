@@ -1659,8 +1659,10 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
             pData[nOffset++] = 0;
         }
 
-        m_pEntryOffsets = (unsigned short*)(pData + nOffset);
-        m_pEntryData = (char*)(m_pEntryOffsets + m_nNumColumns * m_nNumRows + 1);
+        pData += nOffset;
+        m_pEntryOffsets = (unsigned short*)pData;
+        pData += (m_nNumRows * m_nNumColumns + 1) * sizeof(unsigned short);
+        m_pEntryData = pData;
     }
     else
     {
@@ -1780,8 +1782,6 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
                 //
                 //
                 //
-                //
-                //
                 g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "C2DA::Load2DArray(): No row label.");
             }
 
@@ -1792,8 +1792,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
             {
                 if (GetNextToken(&pTableStart, &nLineSize, szToken, &nSkipped))
                 {
-                    int nCompare = strcmp(szToken, "****");
-                    if (nCompare == 0)
+                    if (strcmp(szToken, "****") == 0)
                     {
                         m_pArrayData[nRow * m_nNumColumns + nEntry] = "";
                     }
@@ -1804,6 +1803,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
                 }
                 else
                 {
+                    //
                     //
                     //
                     //
