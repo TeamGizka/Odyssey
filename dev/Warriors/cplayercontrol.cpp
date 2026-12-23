@@ -1104,7 +1104,7 @@ int CPlayerControlCamRelative::Control(float fTime)
             if (!vOffset.IsZero() && (!m_pPlayer->m_nCombatState || m_pPlayer->m_pCombatAnimation->IsMovementAllowed()))
             {
                 vOffset = qFacing * vOffset;
-                Vector vPosition = m_pPlayer->m_cPositional.m_vPosition + vOffset * m_pPlayer->m_fTimeFactor;
+                Vector vPosition = m_pPlayer->m_cPositional.m_vPosition + vOffset * m_pPlayer->GetTimeFactor();
                 magnitude(m_cState.m_vVelocity);
                 if (bCombatMove)
                 {
@@ -1173,7 +1173,7 @@ int CPlayerControlCamRelative::Control(float fTime)
                         }
                     }
                     vOffset = YawPitchRoll(fSnapped - fAngle, 0.0f, 0.0f) * vOffset;
-                    vPosition = m_pPlayer->m_cPositional.m_vPosition + vOffset * m_pPlayer->m_fTimeFactor;
+                    vPosition = m_pPlayer->m_cPositional.GetPosition() + vOffset * m_pPlayer->GetTimeFactor();
                 }
                 if (m_pPlayer->SetPrecalculatedPosition(vPosition, NULL) != 1)
                 {

@@ -1658,9 +1658,9 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
         unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
         if (pNode->m_nVertexCount > 0)
         {
-            Quaternion& qOrientation = pTriMesh->m_qOrientation;
-            float fAngle = 2.0f * (float)atan2(sqrt(qOrientation.m_fX * qOrientation.m_fX + qOrientation.m_fY * qOrientation.m_fY +
-                                                    qOrientation.m_fZ * qOrientation.m_fZ), qOrientation.m_fW);
+
+            float fAngle = 2.0f * (float)atan2(sqrt(pTriMesh->m_qOrientation.m_fX * pTriMesh->m_qOrientation.m_fX + pTriMesh->m_qOrientation.m_fY * pTriMesh->m_qOrientation.m_fY +
+                                                    pTriMesh->m_qOrientation.m_fZ * pTriMesh->m_qOrientation.m_fZ), pTriMesh->m_qOrientation.m_fW);
             if (fAngle < BOX_ROTATION_THRESHOLD)
             {
                 // A part that is hardly turned gets the turned box of its vertices.
@@ -1674,7 +1674,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 }
                 Vector vNewMinimum(0.0f, 0.0f, 0.0f);
                 Vector vNewMaximum(0.0f, 0.0f, 0.0f);
-                GetRotatedAABB(qOrientation.getmatrix(), vMin, vMax, vNewMinimum, vNewMaximum);
+                GetRotatedAABB(pTriMesh->m_qOrientation.getmatrix(), vMin, vMax, vNewMinimum, vNewMaximum);
                 vMin = vNewMinimum + pTriMesh->m_vPosition;
                 vMax = vNewMaximum + pTriMesh->m_vPosition;
                 vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
@@ -1683,13 +1683,13 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             else
             {
                 vVertex = *(Vector*)(pVertices + nOffset + pNode->m_nPositionOffset);
-                vTransformed = qOrientation * vVertex;
+                vTransformed = pTriMesh->m_qOrientation * vVertex;
                 vMin = vTransformed;
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
                     vVertex = *(Vector*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
-                    vTransformed = qOrientation * vVertex;
+                    vTransformed = pTriMesh->m_qOrientation * vVertex;
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
                 vMin += pTriMesh->m_vPosition;

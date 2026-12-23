@@ -358,7 +358,7 @@ void RenderSkinnedVP(PartSkin* pPart)
     {
         while (pRoot->m_pParent != 0)
         {
-            pRoot = pRoot->m_pParent;
+            pRoot = pRoot->GetParent();
         }
         qbones.m_nCount = 0;
         tbones.m_nCount = 0;

@@ -188,7 +188,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     {
         return;
     }
-
+    int nItem;
     int nChance;
     if (nDifficulty == GAME_DIFFICULTY_EASY)
     {
@@ -249,7 +249,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
             CExoString sClass;
             pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CLASS, &sClass);
             int nItem = 0;
-            g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
             if (nItem > 0 && nPowerups > 0)
             {
                 g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(g_pExoBase->Random() % nPowerups + 1, sClass, &nItem);
@@ -292,7 +292,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                 g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
                 if (nPowerups > 0)
                 {
-                    int nItem;
+
                     g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(g_pExoBase->Random() % nPowerups + 1, sClass, &nItem);
 
                     CGroundPile* pGroundPile = new CGroundPile;

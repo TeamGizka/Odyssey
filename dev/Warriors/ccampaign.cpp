@@ -357,12 +357,12 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
     {
         RenderSystem::Log("--- Loading JadeMaster Campaign.\n");
     }
-
+    CResList cHistoryList;
     CResStruct cTopStruct;
     CResStruct cMiniGameStruct;
     CResStruct cCampaignStruct;
     CResList cMiniGameList;
-    CResList cHistoryList;
+
     CResStruct cHistoryStruct;
     int bSuccess = TRUE;
 

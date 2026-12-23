@@ -2449,9 +2449,9 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
             {
                 if (g_bNoSound != TRUE)
                     delete pSample->m_ppBuffers;
-                pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
+                pSample->m_ppBuffers = NULL;
                 DSoundPrint("\t\tDSERROR! Unable to load Streaming WAV file %s!\r\n", szFile);
                 LeaveCriticalSection(&s_cCriticalSection);
                 s_nLoadSoundDelay = 0;
@@ -2470,9 +2470,9 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
             {
                 if (g_bNoSound != TRUE)
                     delete pSample->m_ppBuffers;
-                pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
+                pSample->m_ppBuffers = NULL;
                 DSoundPrint("SoundAPI: Opening OGG stream failed on file(%s).\r\n", szFile);
                 LeaveCriticalSection(&s_cCriticalSection);
                 s_nLoadSoundDelay = 0;
@@ -2671,7 +2671,8 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                     cCallbacks.seek_func = OggSeekPart;
                     cCallbacks.close_func = OggClose;
                     cCallbacks.tell_func = OggTellPart;
-                    pSource->m_nPosition = SetFilePointer(pSource->m_hFile, pSource->m_nStart, NULL, FILE_BEGIN);
+                    unsigned long nStart = pSource->m_nStart;
+                    pSource->m_nPosition = SetFilePointer(pSource->m_hFile, nStart, NULL, FILE_BEGIN);
                     s_nOggStart = 0;
                     s_nOggEnd = 0;
                     s_nOggReserved = 0;
@@ -2751,8 +2752,8 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
                 unsigned int nPart = (int)(float)cFormat.nAvgBytesPerSec;
                 if (bOgg)
                 {
-                    int nBitStream = 0;
                     unsigned int nRead = 0;
+                    int nBitStream = 0;
                     int nCount;
                     do
                     {
@@ -2811,7 +2812,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         s_nSoundFlags &= ~SOUNDSYSTEM_SOFTWARE_3D;
         nFlags &= ~SOUNDFLAG_STEREO_PAIR;
     }
-
+    IDirectSoundBuffer* pDuplicate;
     DSBUFFERDESC cDesc;
     memset(&cDesc, 0, sizeof(cDesc));
     cDesc.dwSize = sizeof(cDesc);
@@ -2839,7 +2840,6 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         cDesc.dwFlags |= DSBCAPS_CTRLPAN;
         pSample->m_nFlags |= SOUNDFLAG_STATIC;
     }
-
     if (g_bNoSound != TRUE)
     {
         pSample->m_ppDuplicates = NULL;
@@ -3050,7 +3050,7 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
         {
             for (int j = 0; j < pSample->m_nNumDuplicates; j++)
             {
-                IDirectSoundBuffer* pDuplicate;
+
                 HRESULT hResult = s_pDirectSound->DuplicateSoundBuffer(pSample->m_ppBuffers[0], &pDuplicate);
                 if (hResult != DS_OK)
 

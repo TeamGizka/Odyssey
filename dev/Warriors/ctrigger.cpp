@@ -530,8 +530,8 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         {
             CScriptEvent* pDisarm = new CScriptEvent();
             pDisarm->m_nType = SCRIPTEVENT_TYPE_DISARM;
-            pDisarm->SetObjectID(0, m_oidSelf.GetId());
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDisarm);
+            pDisarm->SetObjectID(0, m_oidSelf.GetId());
         }
         return;
     }
@@ -585,7 +585,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             sDialogueScript = "W_G0_Conversat";
         }
         CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-        pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
+        pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
         g_pAppBase->m_pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
         delete pEvent;
         return;

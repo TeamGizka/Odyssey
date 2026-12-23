@@ -2274,7 +2274,8 @@ void CCombatAI::AvoidObstacle()
         }
         else
         {
-            if (m_nMoveState == 0)
+            int nMoveState = m_nMoveState;
+            if (nMoveState == 0)
             {
                 m_nReserved260 = TRUE;
             }
@@ -2292,8 +2293,7 @@ void CCombatAI::AvoidObstacle()
 
 
 
-
-            } while (nMove == m_nMoveState);
+            } while (nMove == nMoveState);
             float fDistance = (float)(rand() % 3);
             if (nMove == COMBATAI_MOVE_CLOSER)
             {

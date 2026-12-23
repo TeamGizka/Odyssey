@@ -395,7 +395,7 @@ void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
             int nScreenIndex = -1;
             if (nScreenSet == 0)
             {
-                nScreenIndex = rand() % pLoading->GetNumRows();
+                nScreenIndex = rand() % pLoading->m_nNumRows;
             }
             else
             {
@@ -714,7 +714,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
             }
             else
             {
-                SetScreenIndex(m_nScreenIndex);
+                SetScreenIndex(GetScreenIndex());
                 m_pbProgress.SetEnabledFlag(TRUE);
                 m_lblShade.SetEnabledFlag(TRUE);
                 m_lblLogo.SetEnabledFlag(TRUE);

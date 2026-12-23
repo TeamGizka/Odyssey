@@ -827,7 +827,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
     CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
     CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
-    Gob* pModel = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS);
+    Gob* pModel = m_pCreature->m_pAnimBase->GetModel(MODEL_ALL_PARTS);
 
     if (!m_nReserved844)
     {

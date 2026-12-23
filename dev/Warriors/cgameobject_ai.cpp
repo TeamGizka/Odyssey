@@ -1249,7 +1249,7 @@ void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
 unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
 {
     CExoString sItem;
-    if (pNode->m_nNumParams < 2)
+    if (pNode->GetNumParams() < 2)
     {
         VM_DEBUG_PRINTF("Give Item failed\n");
         return CGameObject::ACTION_FAILED;
@@ -2469,7 +2469,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     int bDone = FALSE;
     if (fDuration >= ANIMATION_DURATION_LOOPING)
     {
-        while (m_lActionQueue.GetHeadPos() != NULL && !bDone)
+        while (m_lActionQueue.m_pHead != NULL && !bDone)
         {
             bDone = TRUE;
             CAIActionNode* pQueued = (CAIActionNode*)m_lActionQueue.RemoveHead();

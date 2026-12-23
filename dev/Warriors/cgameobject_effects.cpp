@@ -328,7 +328,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
         {
             CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
             pEffect->m_bBeingRemoved = TRUE;
-            if (pAIMaster->OnEffectRemoved(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
+            if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
                 int nIndex;
                 for (nIndex = 0; nIndex < m_lEffects.num; nIndex++)

@@ -615,7 +615,7 @@ void CExoSound::InitMusic(int bMiniGame)
             for (unsigned int j = 0; j < pCueBank->m_nNumTransitions; j++)
             {
                 CSoundTransition* pTransition = &pCueBank->m_pTransitions[j];
-                if (pTransition->m_nFromVariation == -1 && pTransition->m_nToVariation == 0)
+                if (pTransition->m_nFromVariation < 0 && pTransition->m_nToVariation == 0)
                 {
                     bTransition = true;
                     m_pMusicTransition = pTransition;
@@ -1779,18 +1779,18 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         {
             pFade->m_nSteps--;
             float fVolume = 1.0f - 1.0f / pFade->m_nSteps;
-            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE));
+            unsigned long nNotification = pFade->m_nNotification;
+            SOUNDAPI_SetParam(nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE));
         }
         else
         {
             SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE);
+            m_lSoundFades.DelIndex(i);
             SOUNDAPI_Stop(pFade->m_nNotification);
             SOUNDAPI_Unload(pFade->m_nNotification);
-            m_lSoundFades.DelIndex(i);
             nNumFades--;
         }
     }
-
     if (m_bSlowModeStarting || m_bSlowModeEnding)
     {
         unsigned long nCalendarDay;

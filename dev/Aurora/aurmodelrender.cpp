@@ -1851,7 +1851,7 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
                 Quaternion qBone = qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i]);
                 mBone = qBone.getmatrix();
                 int nConstant = VertexProgram::GetStartingConstantForBone(nBone);
-                g_vbones[nConstant] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX);
+                g_vbones[nConstant] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.GetX());
                 g_vbones[++nConstant] = _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY);
                 g_vbones[++nConstant] = _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ);
             }
