@@ -805,11 +805,13 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
             if (!m_bDiskSpaceChecked && nFreeBytes.QuadPart < MENU_MIN_FREE_DISK_SPACE)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString((int)(MENU_FREE_DISK_SPACE_NEEDED - nFreeBytes.LowPart)));
+                int nNeeded = MENU_FREE_DISK_SPACE_NEEDED - nFreeBytes.LowPart;
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
                 CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pConfirmation->SetTextLabel(122686);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                 m_bDiskSpaceChecked = TRUE;
+                return;
             }
             else if (!m_bDiskSpaceChecked && nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 > MENU_MAX_SAVE_FILES)
             {
@@ -819,6 +821,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 pConfirmation->SetTextLabel(104773);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                 m_bDiskSpaceChecked = TRUE;
+                return;
             }
             else if (E3)
             {
@@ -878,9 +881,6 @@ void CPanelMenu::InitMenuItems()
     }
 }
 
-//
-//
-//
 //
 //
 //
