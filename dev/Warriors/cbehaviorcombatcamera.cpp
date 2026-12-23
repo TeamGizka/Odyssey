@@ -114,7 +114,7 @@ float CCameraCombat::FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, in
     float fAngle = m_fAngle;
     if (nMethod == COMBAT_CAMERA_ANGLE_EXACT)
     {
-        fAngle = floor(fabs(acos(fDot) * RAD_TO_DEG));
+        fAngle = floor(fabs(acos(fDot) * (180.0f / PI)));
         if (!bLimit || fAngle < COMBAT_CAMERA_MAX_ANGLE)
         {
             return fAngle;
@@ -123,7 +123,7 @@ float CCameraCombat::FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, in
     }
     else if (nMethod == COMBAT_CAMERA_ANGLE_KEEP)
     {
-        fAngle = floor(fabs(acos(fDot) * RAD_TO_DEG));
+        fAngle = floor(fabs(acos(fDot) * (180.0f / PI)));
         float fCurrent = fabs(m_fAngle);
         if (fAngle >= fCurrent - COMBAT_CAMERA_ANGLE_TOLERANCE && fAngle <= fCurrent + COMBAT_CAMERA_ANGLE_TOLERANCE)
         {

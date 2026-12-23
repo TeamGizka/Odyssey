@@ -52,7 +52,7 @@ extern int WindowActive;
 #define CUTSCENE_RANDOM_SEED            15221
 
 #define DIALOG_SHOT_AXIS_LENGTH         1.4f
-#define DIALOG_SHOT_HALF_ANGLE          0.39269908169872414     // half of 45 degrees
+#define DIALOG_SHOT_HALF_ANGLE          (PI / 8.0f)             // half of 45 degrees
 
 #define MICROSECONDS_PER_SECOND         1000000
 
@@ -1599,7 +1599,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     {
         fPan = -fPan;
     }
-    float fHalfAngle = fAngle * DEG_TO_RAD * 0.5f;
+    float fHalfAngle = (fAngle * DEG_TO_RAD) * 0.5f;
     float fSin = sin(fHalfAngle);
     vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * fSin, vUp.m_fY * fSin, vUp.m_fZ * fSin) * vOffset;
     if (nShotType == 0)

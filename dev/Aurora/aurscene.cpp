@@ -340,7 +340,7 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     DWORD nRed = (unsigned char)(light.m_vShadowColor.m_fX * 255.0f);
     DWORD nGreen = (unsigned char)(light.m_vShadowColor.m_fY * 255.0f);
     DWORD nBlue = (unsigned char)(light.m_vShadowColor.m_fZ * 255.0f);
-    int nAlpha = (int)(fOpacity * STENCIL_SHADOW_OPACITY * 255.0f);
+    int nAlpha = (int)((fOpacity * STENCIL_SHADOW_OPACITY) * 255.0f);
     pVertices[0].color = (((((nAlpha << 8) | nRed) << 8) | nGreen) << 8) | nBlue;
     DWORD nEdgeColor = (((nRed << 8) | nGreen) << 8) | nBlue;
     for (int i = 0; i < STENCIL_SHADOW_VERTICES - 1; i++)

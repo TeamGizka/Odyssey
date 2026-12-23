@@ -48,8 +48,8 @@ extern int WindowActive;
 #define TARGET_CHANGE_DELAY         30
 #define TARGET_RANGE_CLOSE          6.0f
 #define TARGET_RANGE_WIDE           20.0f
-#define TARGET_ANGLE_TOLERANCE      0.01745329f
-
+#define TARGET_ANGLE_TOLERANCE      DEG_TO_RAD
+#define TARGET_ANGLE_LIMIT          (359.0f * DEG_TO_RAD)
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatTargetInfo
 //
@@ -164,9 +164,9 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
             }
             else if (fAngle != fBestAngle)
             {
-                if (TARGET_ANGLE_TOLERANCE < fDelta && fDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
+                if (TARGET_ANGLE_TOLERANCE < fDelta && fDelta < TARGET_ANGLE_LIMIT)
                 {
-                    if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
+                    if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TARGET_ANGLE_LIMIT)
                     {
                         float fDifference = fDelta - fBestDelta;
                         if (fDifference < -TARGET_ANGLE_TOLERANCE || TARGET_ANGLE_TOLERANCE < fDifference)
@@ -209,7 +209,7 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
                         nOrder = bBefore ? -1 : 1;
                     }
                 }
-                else if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
+                else if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TARGET_ANGLE_LIMIT)
                 {
                     BOOL bBefore;
                     if (fCurrentAngle < PI && fAngle > PI)

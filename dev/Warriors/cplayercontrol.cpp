@@ -31,7 +31,7 @@
 #define PLAYER_TURN_SPEED               540.0f
 
 // 60 degrees; within them a run is one towards the combat target
-#define COMBAT_FORWARD_ANGLE            1.047198f
+#define COMBAT_FORWARD_ANGLE            (PI / 3.0f)
 #define INPUT_CLASS_EXPLORE             5
 #define SAME_INPUT_COSINE               0.985f
 #define STAND_STILL_SPEED               0.25
@@ -809,7 +809,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         if (pPlayerCreature && m_bEnabled)
         {
             // the camera input turns the player
-            float fTurn = (pPlayerCreature->m_fPreviousTurnInput + pPlayerCreature->m_fTurnInput) * 0.5f * 0.5f;
+            float fTurn = ((pPlayerCreature->m_fPreviousTurnInput + pPlayerCreature->m_fTurnInput) * 0.5f) * 0.5f;
             if (fTurn < -89.5f)
             {
                 fTurn = -89.5f;

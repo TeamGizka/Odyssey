@@ -121,7 +121,7 @@ int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
             }
             m_pVisemes[nViseme++] = (unsigned char)(fBlink * 255.0f);
             m_pVisemes[nViseme++] = (unsigned char)(fSquint * 255.0f);
-            m_pVisemes[nViseme++] = (unsigned char)((fBrowLeft + fBrowRight) * 0.5f * 255.0f);
+            m_pVisemes[nViseme++] = (unsigned char)(((fBrowLeft + fBrowRight) * 0.5f) * 255.0f);
             m_pHeadMoves[nHead++] = fHeadX;
             m_pHeadMoves[nHead++] = fEyeX;
             m_pHeadMoves[nHead++] = fEyeY;
