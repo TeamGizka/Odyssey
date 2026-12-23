@@ -2230,12 +2230,10 @@ void MultipleSingleEmitterContainer::SortInternal()
 {
     qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), SingleEmitterCompare);
 }
-
 // PC 0x005EBDE0
 unsigned int MultipleSingleEmitterContainer::GetMemoryMarker()
 {
     unsigned int nMarker = 0;
-
     for (int i = 0; i < m_lstEmitters.m_nCount; i++)
     {
         if ((unsigned int)m_lstEmitters[i] > nMarker)
@@ -2257,7 +2255,6 @@ const Vector& GobEmitterContainer::GetPosition() const
     {
         Vector vMinimum;
         Vector vMaximum;
-
         m_pGob->GetLooseBoundingBox(vMinimum, vMaximum);
         ((GobEmitterContainer*)this)->m_vPosition = (vMinimum + vMaximum) / 2.0f;
         ((GobEmitterContainer*)this)->m_bPositionValid = true;
@@ -2277,10 +2274,8 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
         qsort(lstEmitters.m_pList, lstEmitters.m_nCount, sizeof(PartEmitter*), EmitterOrderCmp);
         return;
     }
-
     s_vSortCameraPosition = CurrentCamera->m_vPosition;
     s_vSortCameraDirection = CurrentCamera->GetLookDir();
-
     // The emitters of one object stay together, the others are gathered by position.
     List<GobEmitterContainer*> lstGobEmitters;
     List<SingleEmitterContainer*> lstSingleEmitters;
@@ -2307,7 +2302,6 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
             lstSingleEmitters.Add(new SingleEmitterContainer(pEmitter));
         }
     }
-
     List<Vector> lstPositions;
     lstPositions.SetSize(lstSingleEmitters.m_nCount);
     for (i = 0; i < lstSingleEmitters.m_nCount; i++)
@@ -2323,7 +2317,6 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
         lstMultipleEmitters.m_pList[lstMap.m_pList[i]]->AddEmitter(*lstSingleEmitters.m_pList[i]->GetEmitterList());
         delete lstSingleEmitters.m_pList[i];
     }
-
     List<ISortEmittersContainer*> lstContainers(lstMultipleEmitters.m_nCount + lstGobEmitters.m_nCount);
     for (i = 0; i < lstMultipleEmitters.m_nCount; i++)
         lstContainers.Add(lstMultipleEmitters.m_pList[i]);
@@ -2333,7 +2326,6 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
         qsort(lstContainers.m_pList, lstContainers.m_nCount, sizeof(ISortEmittersContainer*), ISortEmittersContainerCompare);
     for (i = 0; i < lstContainers.m_nCount; i++)
         lstContainers.m_pList[i]->SortInternal();
-
     int nEmitter = 0;
     for (i = 0; i < lstContainers.m_nCount; i++)
     {
@@ -2355,7 +2347,6 @@ void Scene::DoHighlightTriggers(bool bAdditive)
     int nStencilBits = AurGetAvailableStencilBits();
     if (nStencilBits == 0)
         return;
-
     m_fHighlightTime += DeltaT * 6.2831855f;
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
@@ -2384,8 +2375,6 @@ void Scene::DoHighlightTriggers(bool bAdditive)
         lstTriggers.m_pList[i]->DrawVolume();
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
         D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
-
-
         // The whole view is filled where the stencil says that the volume is.
         List<Vector> lstVertices;
         lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal,
@@ -2453,7 +2442,6 @@ void Scene::RenderShadows()
     int nStencilBits = AurGetAvailableStencilBits();
     if (nStencilBits == 0)
         return;
-
     int nStencil = (1 << (nStencilBits - 1)) - 1;
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
@@ -2546,7 +2534,6 @@ void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonSh
     int nNonShadowedLength = strlen(sNonShadowed);
     int nShadowedLength = strlen(sShadowed);
     int nLength = strlen(sModelName);
-
     for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
     {
         char* sName = pNode->m_lChildren[i]->TranslateNodeName();
@@ -2616,7 +2603,6 @@ static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
     pRoom->m_lstCloths.m_nCount = 0;
     pRoom->m_lstBins.m_nCount = 0;
     pRoom->m_pWalkMesh = 0;
-
     for (i = 0; i < pRoom->m_lstNonShadowedGobs.m_nCount; i++)
     {
         delete pRoom->m_lstNonShadowedGobs[i];
@@ -2721,15 +2707,15 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
 //
 //
 //
-//
-//
     static unsigned long renderListToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVC), 66, 0x11, &renderListToken);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
-    Vector vColor = pLight->m_vShadowColor;
+    float fRed = pLight->m_vShadowColor.m_fX;
+    float fGreen = pLight->m_vShadowColor.m_fY;
+    float fBlue = pLight->m_vShadowColor.m_fZ;
     DWORD nColor = (int)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f);
-    nColor = (nColor << 8) | (int)(vColor.m_fX * 255.0f);
-    nColor = (nColor << 8) | (int)(vColor.m_fY * 255.0f);
-    nColor = (nColor << 8) | (int)(vColor.m_fZ * 255.0f);
+    nColor = (nColor << 8) | (int)(fRed * 255.0f);
+    nColor = (nColor << 8) | (int)(fGreen * 255.0f);
+    nColor = (nColor << 8) | (int)(fBlue * 255.0f);
     if (g_bShadowBlurThisFrame)
     {
         // The shadow goes to the frame buffer texture first and is blurred from there.
@@ -2745,17 +2731,17 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     }
     fLeft = -fLeft;
     fBottom = -fBottom;
-    float fPositionX = -fLeft;
-    float fPositionY = -fBottom;
-    pVertices[0].position[0] = fPositionX;
-    pVertices[0].position[1] = fPositionY;
+    pVertices[0].position[0] = -fLeft;
+    pVertices[0].position[1] = -fBottom;
+    //
+    //
     pVertices[0].position[2] = 0.0f;
     pVertices[0].color = nColor;
     pVertices[1].position[0] = fRight;
-    pVertices[1].position[1] = fPositionY;
+    pVertices[1].position[1] = -fBottom;
     pVertices[1].position[2] = 0.0f;
     pVertices[1].color = nColor;
-    pVertices[2].position[0] = fPositionX;
+    pVertices[2].position[0] = -fLeft;
     pVertices[2].position[1] = fTop;
     pVertices[2].position[2] = 0.0f;
     pVertices[2].color = nColor;
@@ -2836,7 +2822,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
         float afWeights[4] = {0.35f, 0.35f, 0.35f, 0.35f};
         D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afWeights, 1);
-        float afColor[4] = {vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f};
+        float afColor[4] = {fRed, fGreen, fBlue, 1.0f};
         D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, afColor, 1);
         D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)3);
         float fTexel = 1.0f / (float)viewport.Width;
@@ -2847,12 +2833,12 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         float fV1 = (fTop + 1.0f) * 0.5f;
         float fX = (float)g_nScreenWidth * 0.5f * (fRight + 1.0f) * fTexel;
         fV1 += fV0;
+        SHADOW_BLUR_VERTEX(0.0f, fV1, -fLeft, -fBottom);
         fU1 += fU0;
-        SHADOW_BLUR_VERTEX(0.0f, fV1, fPositionX, fPositionY);
-        SHADOW_BLUR_VERTEX(fU1, fV1, fX, fPositionY);
-        SHADOW_BLUR_VERTEX(0.0f, fV0, fPositionX, fTop);
-        SHADOW_BLUR_VERTEX(0.0f, fV0, fPositionX, fTop);
-        SHADOW_BLUR_VERTEX(fU1, fV1, fX, fPositionY);
+        SHADOW_BLUR_VERTEX(fU1, fV1, fX, -fBottom);
+        SHADOW_BLUR_VERTEX(0.0f, fV0, -fLeft, fTop);
+        SHADOW_BLUR_VERTEX(0.0f, fV0, -fLeft, fTop);
+        SHADOW_BLUR_VERTEX(fU1, fV1, fX, -fBottom);
         SHADOW_BLUR_VERTEX(fU1, fV0, fX, fTop);
         D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
         D3DRender::EnablePixelShaders(38, false, NULL, NULL, NULL, NULL);
