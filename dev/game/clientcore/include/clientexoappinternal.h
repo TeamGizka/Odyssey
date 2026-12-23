@@ -655,7 +655,7 @@ public:
                                  CExoArrayList<int>* lstSkippable,
                                  int nSoundModeFlags);
     BOOL AddMoveToModuleMovie(const CExoString& sMovie);
-    int StartMovie(const CResRef& cMovie);
+    BOOL StartMovie(const CResRef& cMovie);
     void ClearMovies();
     void IndicateObject(CSWCObject* pObject, int nFlags);
 

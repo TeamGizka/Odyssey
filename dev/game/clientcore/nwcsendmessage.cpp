@@ -1960,6 +1960,10 @@ XBOX_DICE_COMMAND(12)
 XBOX_DICE_COMMAND(20)
 XBOX_DICE_COMMAND(100)
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 int CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_COMPUTE_SAFE_LOCATION, NULL, 0);
@@ -2018,8 +2022,9 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RainOfCows()
     }
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RAIN_OF_COWS, pBuffer, nSize);
 }
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
 
+// Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(BOOL bDebugMode)
 {
     unsigned char* pBuffer;
@@ -2033,7 +2038,9 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(BOOL bDebugMode)
     }
     return SendPlayerToServerMessage(MESSAGE_CHEAT, CHEAT_DEBUG_MODE, pBuffer, nSize);
 }
+#endif
 
+#if defined(_XBOX) && defined(_DEBUG)
 char* dm_heal(char* szArgs)
 {
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
@@ -2224,6 +2231,10 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RESURRECT, NULL, 0);
 }
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace)
 {
     unsigned char* pBuffer;
@@ -2240,6 +2251,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature,
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
+// Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vPosition,
                                              const CResRef& cResRef, unsigned char nA,
                                              unsigned char nB, unsigned char nC)

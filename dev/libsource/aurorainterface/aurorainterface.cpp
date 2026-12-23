@@ -637,6 +637,19 @@ unsigned char* CAuroraInterface::GetFontRaster(char* sFileName, void** ppFontDat
     return pTexture->GetFontTextureDataPtr();
 }
 
+// Dead code: not in the PC executable
+void CAuroraInterface::ReleaseFontRaster(void* pRaster)
+{
+    unsigned long nGlyphs = *(unsigned long*)pRaster;
+    SFontTextureDataTrailer* pTrailer =
+        (SFontTextureDataTrailer*)((unsigned char*)pRaster + FNT_FONT_INFO_OFFSET +
+                                   FNT_GLYPH_SIZE * nGlyphs);
+    if (pTrailer->nType == RESTYPE_FNT)
+    {
+        ReleaseFontTextureInternal(pTrailer->pOwner);
+    }
+}
+
 // PC 0x00780BB0 GOG 0x00780980 Xbox 0x0032E740
 unsigned char* CAuroraInterface::GetCompressedRaster(char* szName, int* pnWidth,
                                           int* pnHeight, int* pnBpp,
@@ -810,6 +823,50 @@ void CAuroraInterface::RequestModel(char* szName)
         }
     }
 }
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+int CAuroraInterface::GetVideoModes(CExoArrayList<CExoString>& lstNames,
+                                    CExoArrayList<unsigned long>& lstModes,
+                                    unsigned char nBitsPerPixel)
+{
+    CExoString sMode;
+    DEVMODEA mode;
+    int nModes = 0;
+    DWORD nMode = 0;
+
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    while (EnumDisplaySettingsA(NULL, nMode, &mode))
+    {
+        if (mode.dmPelsWidth >= VIDEO_MIN_WIDTH &&
+            mode.dmPelsHeight >= VIDEO_MIN_HEIGHT &&
+            (mode.dmDisplayFrequency >= VIDEO_MIN_REFRESH_RATE ||
+             mode.dmDisplayFrequency == VIDEO_REFRESH_DEFAULT ||
+             mode.dmDisplayFrequency == VIDEO_REFRESH_DEFAULT_ALTERNATE) &&
+            (nBitsPerPixel != 0 ? mode.dmBitsPerPel == nBitsPerPixel
+                                : mode.dmBitsPerPel >= VIDEO_MIN_BITS_PER_PIXEL))
+        {
+            if (mode.dmDisplayFrequency != VIDEO_REFRESH_DEFAULT)
+            {
+                sMode.Format("%ix%i %ihz", mode.dmPelsWidth, mode.dmPelsHeight,
+                             mode.dmDisplayFrequency);
+            }
+            else
+            {
+                sMode.Format("%ix%i", mode.dmPelsWidth, mode.dmPelsHeight);
+            }
+            lstNames.Add(sMode);
+            lstModes.Add(nMode);
+            nModes++;
+        }
+        memset(&mode, 0, sizeof(mode));
+        mode.dmSize = sizeof(mode);
+        nMode++;
+    }
+    return nModes;
+}
+#endif
 
 // PC 0x007811B0 GOG 0x00780F80 Xbox 0x0032EB90
 int CAuroraInterface::IsResident(char* szName)

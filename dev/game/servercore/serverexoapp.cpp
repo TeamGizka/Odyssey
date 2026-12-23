@@ -959,7 +959,8 @@ CExoString CServerExoApp::GetLastConversation()  // Xbox 0x00171E80
 }
 
 #endif
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);

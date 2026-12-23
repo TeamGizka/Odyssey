@@ -451,6 +451,17 @@ CExoString CSWCCreatureStats::GetAlignmentInfo()
 }
 
 // Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetForceResistanceInfo()
+{
+    CExoString sInfo("");
+    if (m_pCombatInformation != NULL)
+    {
+        sInfo.Format("%d", m_pCombatInformation->m_nForceResistance);
+    }
+    return sInfo;
+}
+
+// Dead code: not in the PC executable
 CExoString CSWCCreatureStats::GetArcaneSpellFailureInfo()
 {
     CExoString sInfo = "";
@@ -1497,6 +1508,16 @@ unsigned short CSWCCreatureStats::GetFeat(unsigned short nIndex)
         return 0xFFFF;
     }
     return m_lstFeats[nIndex];
+}
+
+// Dead code: not in the PC executable
+unsigned short CSWCCreatureStats::GetBonusFeat(unsigned short nFeat)
+{
+    if (nFeat >= m_lstBonusFeats.num)
+    {
+        return 0xFFFF;
+    }
+    return m_lstBonusFeats.element[nFeat];
 }
 
 // Dead code: not in the PC executable

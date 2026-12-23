@@ -427,6 +427,7 @@ public:
     int PauseAllSounds(BOOL);
 #endif
     int ResumeAllSounds();
+    BOOL RemoveAllSounds();
     void PauseAllButStreamingMusicForMovie();
     void ResumeAllStreamingMusicForMovie();
 #ifdef _XBOX

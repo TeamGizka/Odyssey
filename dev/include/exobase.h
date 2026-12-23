@@ -1228,7 +1228,7 @@ public:
     BOOL GetNonStreamingEnvironmentEffectsEnabled();
     void SetDisplayOcclusionInfo(int nDisplay);
     int GetDisplayOcclusionInfo();
-    int RemoveAllSounds();
+    BOOL RemoveAllSounds();
     void SetEAX(int nEAXMode);
     char GetSpeakerType();
 

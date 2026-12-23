@@ -77,6 +77,7 @@
 #include "nwspell.h"
 #include "nwfeat.h"
 #include "nwskill.h"
+#include "swguistartscreen.h"
 
 #define CLIENTEXOAPPINTERNAL_DEBUG 0
 
@@ -84,7 +85,6 @@
 
 #define VIDEO_DEFAULT_DYNAMIC_LIGHTS 8
 #define OPTIONS_SIGNATURE_SIZE 20
-#include "swguistartscreen.h"
 #include "exoinputinternal.h"
 #include "clientexoappinternalinl.h"
 
@@ -503,6 +503,12 @@ BOOL CClientExoAppInternal::SendCharacterResponse(BOOL bAccept)
         return m_pSWCMessage->SendPlayerToServerLogin_CharacterResponse(bAccept);
     }
     return FALSE;
+}
+
+// Dead code: not in the PC executable
+CSWGuiStore* CClientExoAppInternal::GetStorePanel()
+{
+    return m_pGuiInGame->m_pStorePanel;
 }
 
 // Dead code: not in the PC executable
@@ -2244,6 +2250,40 @@ BOOL CClientExoAppInternal::GetViewTriggers()
 }
 
 #ifndef _XBOX
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth,
+                                             unsigned long* pnHeight, unsigned char* pnBitsPerPixel,
+                                             unsigned long* pnRefreshRate)
+{
+    DEVMODE cDevMode;
+    memset(&cDevMode, 0, sizeof(cDevMode));
+    cDevMode.dmSize = sizeof(cDevMode);
+    if (!EnumDisplaySettings(NULL, nVideoMode, &cDevMode))
+    {
+        return FALSE;
+    }
+
+    if (pnWidth != NULL)
+    {
+        *pnWidth = cDevMode.dmPelsWidth;
+    }
+    if (pnHeight != NULL)
+    {
+        *pnHeight = cDevMode.dmPelsHeight;
+    }
+    if (pnBitsPerPixel != NULL)
+    {
+        *pnBitsPerPixel = cDevMode.dmBitsPerPel;
+    }
+    if (pnRefreshRate != NULL)
+    {
+        *pnRefreshRate = cDevMode.dmDisplayFrequency;
+    }
+    return TRUE;
+}
+#endif
+
+#ifndef _XBOX
 void CClientExoAppInternal::RestartMoviesIfNecessary()  // PC 0x00645490 GOG 0x00645340
 {
     if (m_pMoviePlayer != NULL &&
@@ -2257,6 +2297,15 @@ void CClientExoAppInternal::RestartMoviesIfNecessary()  // PC 0x00645490 GOG 0x0
         ShowMouse(8);
 
         m_pMoviePlayer->HideFadePanel();
+    }
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::ClearMovies()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->ClearMovies();
     }
 }
 
@@ -4117,17 +4166,20 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x00648720
     m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
 }
 #endif
-#ifdef _XBOX
 
+// Dead code: not in the PC executable
 void CClientExoAppInternal::DisplayStartScreen()  // Xbox 0x00028BC0
 {
+#ifdef _XBOX
     int nMovieResult;
 
+#endif
     if (m_pStartupPanel == NULL)
     {
         m_pStartupPanel = new CSWGuiStartScreen(m_pSWGuiManager);
     }
 
+#ifdef _XBOX
     if (m_pLegalScreen != NULL)
     {
         m_pLegalScreen->SetImage("");
@@ -4142,12 +4194,12 @@ void CClientExoAppInternal::DisplayStartScreen()  // Xbox 0x00028BC0
     }
 
     PlayMovie("Trailer", nMovieResult, TRUE, FALSE);
+#endif
     m_pSWGuiManager->AddPanel(m_pStartupPanel,
                               CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
 }
-#endif
 
 // Dead code: not in the PC executable
 void CClientExoAppInternal::HandleCDKeyPanelExit(BOOL bExit)
@@ -7120,6 +7172,20 @@ BOOL CClientExoAppInternal::IsPlayerCreature(CSWCCreature* pCreature)
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return pCreature->m_nId == pClientExoApp->ServerToClientObjectId(oidServer);
 }
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::StartMovie(const CResRef& cMovie)
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        CExoString sMovie;
+        cMovie.CopyToString(sMovie);
+        return m_pMoviePlayer->StartMovie(sMovie);
+    }
+    return FALSE;
+}
+#endif
 // PC 0x0063DF30 GOG 0x0063DE30 Xbox 0x0001F3A0
 int CClientExoAppInternal::SetPlayerCreature(OBJECT_ID oidCreature)
 {

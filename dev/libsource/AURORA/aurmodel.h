@@ -113,8 +113,8 @@ public:
     void Reset();
     void RenderBoundingBox();
     bool CheckEvent(float fTime, bool bForce);
-    void SetAnimationTime(char* sName, float fTime);
-    void SetAnimationPercentage(char* sName, float fPercentage);
+    float SetAnimationTime(char* sName, float fTime);
+    float SetAnimationPercentage(char* sName, float fPercentage);
     int ShouldWeCheckVisibilityHACK();
     static int cm_nLastGobIndex;
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
@@ -602,7 +602,6 @@ public:
     int m_nVisiblePixels;
 #ifdef _XBOX
     bool IsVisibilityTested();
-    void RenderVisibilityBounds();
     bool IsAlternateShadowCaster();
     bool IsEmitterBounds(); bool CheckEventCallBack(float fDelay, bool bRepeat);
 #endif
@@ -1730,7 +1729,7 @@ public:
     static IODispatcher* GetRef();
     MaxTree* ReadSync(char* sFileName);
     MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile);
-    void PreSpawnAsync(char* sFileName);
+    void* PreSpawnAsync(char* sFileName);
     MaxTree* RetreiveAsync(void* pRequest);
     bool Write(MaxTree* pTree, char* sFileName);
     bool Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile);

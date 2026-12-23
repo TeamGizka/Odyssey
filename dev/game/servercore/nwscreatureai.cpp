@@ -3889,6 +3889,33 @@ unsigned long CSWSCreature::AIActionFollowOwner(CSWSObjectActionNode* pNode)
     }
     return CSWSObject::ACTION_FAILED;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWSCreature::PlotPathFromTo(const Vector& vStart, const Vector& vEnd)
+{
+    if (m_pPathfindInformation->m_bNewPoints)
+    {
+        m_pPathfindInformation->m_oidSelf = GetId();
+        m_pPathfindInformation->m_oidMovingTo = OBJECT_INVALID;
+        m_bDriveMode = FALSE;
+        m_pPathfindInformation->SetNewPointEndX(vEnd.m_fX);
+        m_pPathfindInformation->SetNewPointEndY(vEnd.m_fY);
+        m_pPathfindInformation->SetNewPointEndZ(vEnd.m_fZ);
+        m_pPathfindInformation->m_oidNewPointEndArea = GetArea()->GetId();
+        m_pPathfindInformation->SetNewPointStartX(vStart.m_fX);
+        m_pPathfindInformation->SetNewPointStartY(vStart.m_fY);
+        m_pPathfindInformation->SetNewPointStartZ(vStart.m_fZ);
+        m_pPathfindInformation->m_oidNewPointStartArea = GetArea()->GetId();
+        m_pPathfindInformation->m_bFullComplete = FALSE;
+    }
+    else if (m_pPathfindInformation->m_bFullComplete)
+    {
+        return TRUE;
+    }
+
+    m_pPathfindInformation->m_bWalkStraightLineOnly = FALSE;
+    return g_pAppManager->GetServerExoApp()->GetModule()->PlotPath(m_pPathfindInformation, 1000);
+}
 // PC 0x005453D0 GOG 0x005454F0 Xbox 0x001CDD20
 float CSWSCreature::ComputeTotalWalkDistance()
 {
@@ -6620,6 +6647,29 @@ CSWSObjectActionNode* CSWSCreature::GetAction(unsigned long nAction)
         }
     }
     return NULL;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWSCreature::TestLocationAgainstEscapeLocation(int nIndex, float fDistance, const Vector& vLocation)
+{
+    int nMember = 0;
+    if (nIndex == 1)
+    {
+        nMember = 2;
+    }
+    else if (nIndex == 2)
+    {
+        nMember = 1;
+    }
+
+    Vector vFollowDelta = g_pAppManager->GetClientExoApp()->GetSWParty()
+        ->GetMemberData(nMember)->m_vFollowPosition - vLocation;
+    Vector vFormationDelta = g_pAppManager->GetClientExoApp()->GetSWParty()
+        ->GetMemberData(nMember)->m_vFormationPosition - vLocation;
+
+    return nMember != 0 &&
+           vFollowDelta * vFollowDelta > fDistance * fDistance &&
+           vFormationDelta * vFormationDelta > fDistance * fDistance;
 }
 // PC 0x0054DE80 GOG 0x0054DFA0 Xbox 0x001D6FB0
 void CSWSCreature::SurrenderToEnemies(BOOL bKeepOwnEffects)

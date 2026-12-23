@@ -108,7 +108,7 @@ public:
     void RemoveFromRenderList();
     void SpecialDisplayTrigger(BOOL bDisplay);
     void UpdateAreaTransitionDisplay();
-    void CheckWindingOrder();
+    BOOL CheckWindingOrder();
     BOOL InTrigger(const Vector& vPoint);
     void ReverseOrder();
     void SetMineIcon(unsigned char nIcon);

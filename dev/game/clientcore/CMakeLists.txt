@@ -131,11 +131,7 @@ set(sources
   swguistartscreen.cpp
   swguilegalscreen.cpp
   swguimusic.cpp)
-if(KOTOR_PLATFORM STREQUAL "pc")
-  # Xbox only
-  list(REMOVE_ITEM sources
-    swguistartscreen.cpp)
-elseif(KOTOR_PLATFORM STREQUAL "xbox")
+if(KOTOR_PLATFORM STREQUAL "xbox")
   # PC only
   list(REMOVE_ITEM sources
     swguiinOPTKeyMapping.cpp)

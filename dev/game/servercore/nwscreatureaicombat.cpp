@@ -103,6 +103,22 @@ BOOL CSWSCreature::IsInTotalDefense()
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+void CSWSCreature::ResolvePoweredItems(BOOL bPowered)
+{
+    CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
+    if (pItem != NULL)
+    {
+        pItem->PowerItem(bPowered, FALSE, TRUE);
+    }
+
+    pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
+    if (pItem != NULL)
+    {
+        pItem->PowerItem(bPowered, FALSE, TRUE);
+    }
+}
 // PC 0x006033F0 GOG 0x006033D0 Xbox 0x00204BF0
 void CSWSCreature::CancelAllCombatModes(int)
 {
@@ -3986,6 +4002,13 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     {
         pAttack->m_nReactionAnimation = CSWSObject::ANIMATION_COMBAT_READY;
     }
+}
+
+// Dead code: not in the PC executable
+void CSWSCreature::SetCombatPaused(OBJECT_ID oidPauser, int nTime)
+{
+    m_pcCombatRound->SetRoundPaused(TRUE, oidPauser);
+    m_pcCombatRound->SetPauseTimer(nTime);
 }
 // PC 0x00606310 GOG 0x006062F0 Xbox 0x002079F0
 void CSWSCreature::SignalMeleeDamage(OBJECT_ID oidTarget, int nAttacks)

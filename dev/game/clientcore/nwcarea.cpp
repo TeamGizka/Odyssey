@@ -124,6 +124,12 @@ int CSWCArea::TestDirectLine(OBJECT_ID oidObject, const Vector& vStart,
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCArea::TestLineWalkable(CSWCCreature* pCreature, Vector vStart, Vector vEnd, float fRadius)
+{
+    return TRUE;
+}
 // PC 0x00650CC0 GOG 0x00650B70 Xbox 0x00031410
 int CSWCArea::ApplyFireAndForgetVisualEffect(unsigned short nEffect,
                                              Vector vPosition)
@@ -2366,6 +2372,15 @@ void CSWCArea::SetHideFadeGeometryMode(unsigned char nMode)  // Xbox 0x00031B80
         }
         m_pScene->SetGeomFadeProperties(nFade);
     }
+}
+
+// Dead code: not in the PC executable
+int CSWCArea::TranslateBitCompressedAddress(int nByte, int nBit, int* pnX, int* pnY)
+{
+    int nAddress = nByte * 8 + nBit;
+    *pnY = nAddress / m_nWidth;
+    *pnX = nAddress - *pnY * m_nWidth;
+    return TRUE;
 }
 
 // Dead code: not in the PC executable

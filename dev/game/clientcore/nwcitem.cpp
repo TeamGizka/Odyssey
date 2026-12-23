@@ -83,6 +83,19 @@ CSWCItem::~CSWCItem()
 }
 
 // Dead code: not in the PC executable
+CSWCItem* CSWCItem::GetItemByID(OBJECT_ID oidItem)
+{
+    CGameObject* pGameObject;
+    if (g_pAppManager->GetClientExoApp()->GetGameObjectArray()->GetGameObject(oidItem, &pGameObject) ==
+            CGameObjectArray::SUCCESS &&
+        pGameObject != NULL)
+    {
+        return pGameObject->AsSWCItem();
+    }
+    return NULL;
+}
+
+// Dead code: not in the PC executable
 void CSWCItem::UnloadVisualEffect()
 {
     if (m_pAnimBase != NULL)

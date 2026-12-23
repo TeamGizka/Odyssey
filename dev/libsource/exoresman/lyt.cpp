@@ -25,6 +25,36 @@ int CLYT::GetDoorHookCount()
 {
     return m_nDoorHookCount;
 }
+
+// Dead code: not in the PC executable
+void CLYT::GetDoorHookRoomName(int nDoorHook, CExoString& sRoomName)
+{
+    sRoomName = m_pDoorHookNames[nDoorHook];
+}
+
+// Dead code: not in the PC executable
+void CLYT::GetDoorHookName(int nDoorHook, CExoString& sName)
+{
+    sName = m_pDoorHookTargets[nDoorHook];
+}
+
+// Dead code: not in the PC executable
+int CLYT::GetDoorHookUniqueType(int nDoorHook)
+{
+    return m_pDoorHookIds[nDoorHook];
+}
+
+// Dead code: not in the PC executable
+Vector CLYT::GetDoorHookPosition(int nDoorHook)
+{
+    return m_pDoorHookPositions[nDoorHook];
+}
+
+// Dead code: not in the PC executable
+Quaternion CLYT::GetDoorHookOrientation(int nDoorHook)
+{
+    return m_pDoorHookOrientations[nDoorHook];
+}
 // PC 0x0077FA00 GOG 0x00628FE0 Xbox 0x0015C370
 int CLYT::UnloadLayout()
 {

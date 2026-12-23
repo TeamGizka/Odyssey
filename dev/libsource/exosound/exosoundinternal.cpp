@@ -1759,6 +1759,34 @@ int CExoSoundInternal::ResumeAllSounds()
     }
     return 1;
 }
+
+// Dead code: not in the PC executable
+BOOL CExoSoundInternal::RemoveAllSounds()
+{
+    g_bSoundPaused = TRUE;
+
+    while (m_lstStreamingList.GetHeadPos() != NULL)
+    {
+        delete m_lstStreamingList.GetHead();
+    }
+
+    while (m_lstPlayingList.GetHeadPos() != NULL)
+    {
+        CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
+        if (pSource->IsPlaying())
+        {
+            if (!m_lstPendingDeletion.Contains(pSource))
+            {
+                m_lstPendingDeletion.AddHead(pSource);
+            }
+        }
+        else if (!m_lstPendingDeletion.Contains(pSource))
+        {
+            delete pSource;
+        }
+    }
+    return TRUE;
+}
 // PC 0x00624180 GOG 0x00624100 Xbox 0x00164360
 void CExoSoundInternal::PauseAllButStreamingMusicForMovie()
 {

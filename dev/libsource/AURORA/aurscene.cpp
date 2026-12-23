@@ -3438,7 +3438,7 @@ void Scene::DoGobBuckets()
             {
                 g_pD3DDevice->SetTexture(nStage, NULL);
             }
-            pVisibilityGob->RenderVisibilityBounds();
+            pVisibilityGob->RenderBoundingBox();
             g_pD3DDevice->EndVisibilityTest(visibilitytestindex);
             g_lstVisibilityTests.Add(visibilitytestindex);
             pVisibilityGob->m_nVisibilityTest = visibilitytestindex;
@@ -3579,7 +3579,7 @@ void Scene::DoHologramGobBuckets()
             {
                 g_pD3DDevice->SetTexture(nStage, NULL);
             }
-            pVisibilityGob->RenderVisibilityBounds();
+            pVisibilityGob->RenderBoundingBox();
             g_pD3DDevice->EndVisibilityTest(visibilitytestindex);
             g_lstVisibilityTests.Add(visibilitytestindex);
             pVisibilityGob->m_nVisibilityTest = visibilitytestindex;

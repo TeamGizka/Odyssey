@@ -234,7 +234,7 @@ public:
     BOOL IsDataInPlace(unsigned long nType);
     double ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, double fDefault = 0.0);
     __int64 ReadFieldINT64(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, __int64 nDefault = 0);
-    void SetFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, int nValue);
+    int SetFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, int nValue);
     void SetFileType(char* szFileType);
     BOOL WriteFieldDOUBLE(CResStruct* pStructure, double fValue, char* szLabel);
     BOOL WriteFieldINT64(CResStruct* pStructure, __int64 nValue, char* szLabel);

@@ -36,7 +36,9 @@ void CSWGuiStartScreen::Draw(float fElapsed)  // Xbox 0x000B4AD0
         {
             BOOL bSkipped = FALSE;
             m_fIdleTime = 0.0f;
+#ifdef _XBOX
             g_pExoInput->StartAttemptedBind();
+#endif
             g_pAppManager->GetClientExoApp()->PlayMovie("Trailer", bSkipped, TRUE, FALSE, 0);
             m_bResetIdleTime = 1;
         }

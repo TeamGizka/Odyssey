@@ -539,6 +539,23 @@ void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
 }
 
 // Dead code: not in the PC executable
+BOOL CSWCTrigger::CheckWindingOrder()
+{
+    Vector vNormal = normalize(Vector(-(m_pvVertices[1].m_fY - m_pvVertices[0].m_fY),
+                                      m_pvVertices[1].m_fX - m_pvVertices[0].m_fX, 0.0f));
+    Vector vPoint = (m_pvVertices[0] + m_pvVertices[1]) * 0.5f + vNormal * 0.01f;
+    if (!InTrigger(vPoint))
+    {
+        return FALSE;
+    }
+
+    vNormal = normalize(Vector(-(m_pvVertices[2].m_fY - m_pvVertices[1].m_fY),
+                               m_pvVertices[2].m_fX - m_pvVertices[1].m_fX, 0.0f));
+    vPoint = (m_pvVertices[1] + m_pvVertices[2]) * 0.5f + vNormal * 0.01f;
+    return InTrigger(vPoint);
+}
+
+// Dead code: not in the PC executable
 BOOL CSWCTrigger::InTrigger(const Vector& vPoint)
 {
     int nIntersections = 0;

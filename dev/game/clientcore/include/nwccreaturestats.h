@@ -273,7 +273,7 @@ public:
     int GetNumOffHandAttacks();
     int GetModifiedAttackValue(int nAttack);
     CExoString GetGeneralAttackBonusString(CSWCCreature* pCreature, BOOL bOffHand);
-    int GetBonusFeat(unsigned short nFeat);
+    unsigned short GetBonusFeat(unsigned short nFeat);
     BOOL SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel);
     unsigned char GetCasterLevel(unsigned char nClass);
     unsigned char GetFeatRemainingUses(unsigned short nFeat);

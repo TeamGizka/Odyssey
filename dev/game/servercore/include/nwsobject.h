@@ -1289,13 +1289,13 @@ public:
     BOOL GetHasSpike(unsigned char nSpikeType);
     BOOL GetIsAlignmentRestricted(unsigned char nClass, unsigned char nAlignment);
     BOOL IsInLightsaberCombat(CSWSCreature* pCreature, BOOL bCheckTarget);
-    BOOL LoadAttackerList(CResGFF* pRes, CResStruct* pStruct);
+    void LoadAttackerList(CResGFF* pRes, CResStruct* pStruct);
     BOOL PlotPathFromTo(const Vector& vStart, const Vector& vEnd);
     BOOL RemoveChemical(int nAmount, BOOL bFeedback);
     BOOL RemoveComponent(int nAmount, BOOL bFeedback);
     void ResolvePoweredItems(BOOL bPowered);
-    BOOL SaveAttackerList(CResGFF* pRes, CResStruct* pStruct);
-    void SetCombatPaused(OBJECT_ID oidTarget, BOOL bPaused);
+    void SaveAttackerList(CResGFF* pRes, CResStruct* pStruct);
+    void SetCombatPaused(OBJECT_ID oidPauser, int nTime);
     BOOL TestLocationAgainstEscapeLocation(int nIndex, float fDistance, const Vector& vLocation);
 
     static const float MOVE_AWAY_RADIUS;

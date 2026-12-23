@@ -1568,6 +1568,32 @@ int CResGFF::ReadFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
         return nDefault;
     }
 }
+
+// Dead code: not in the PC executable
+int CResGFF::SetFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, int nValue)
+{
+    if (pStructure != NULL && szLabel != NULL)
+    {
+        unsigned long nField = GetFieldByLabel(pStructure, szLabel);
+        CResGFFField* pField = GetField(pStructure, nField);
+        if (pField != NULL && pField->m_nType == 5)
+        {
+            bSuccess = TRUE;
+            pField->m_nDataOrDataOffset = nValue;
+            return pField->m_nDataOrDataOffset;
+        }
+        else
+        {
+            bSuccess = FALSE;
+            return nValue;
+        }
+    }
+    else
+    {
+        bSuccess = FALSE;
+        return nValue;
+    }
+}
 // PC 0x00412E70 GOG 0x00412E20 Xbox 0x0015A3F0
 float CResGFF::ReadFieldFLOAT(CResStruct* pStructure, char* szLabel,
                               BOOL& bSuccess, float fDefault)

@@ -1163,6 +1163,80 @@ void Gob::Reset()
     position_scale_factor = 1.0f;
     AnimateHierarchy(m_pRootPart, m_pRootPart->m_pMdlNode, 0.0f, 0.0f, 1.0f, false);
 }
+
+// Dead code: not in the PC executable
+float Gob::SetAnimationTime(char* sName, float fTime)
+{
+    if (sName == 0 || sName[0] == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    AnimRun* pRun;
+    for (int nRun = m_lOutOfOrderAnimations.m_nCount - 1; nRun >= 0; nRun--)
+    {
+        if (stricmp(m_lOutOfOrderAnimations[nRun]->m_pAnimation->m_sName, sName) == 0)
+        {
+            pRun = m_lOutOfOrderAnimations[nRun];
+            break;
+        }
+    }
+    if (pRun == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    if (fTime < 0.0f)
+    {
+        pRun->m_fTime = 0.0f;
+        return 0.0f;
+    }
+    if (fTime > pRun->m_pAnimation->m_fLength)
+    {
+        pRun->m_fTime = pRun->m_pAnimation->m_fLength;
+        return pRun->m_fTime;
+    }
+    pRun->m_fTime = fTime;
+    return fTime;
+}
+
+// Dead code: not in the PC executable
+float Gob::SetAnimationPercentage(char* sName, float fPercentage)
+{
+    if (sName == 0 || sName[0] == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    AnimRun* pRun;
+    for (int nRun = m_lOutOfOrderAnimations.m_nCount - 1; nRun >= 0; nRun--)
+    {
+        if (stricmp(m_lOutOfOrderAnimations[nRun]->m_pAnimation->m_sName, sName) == 0)
+        {
+            pRun = m_lOutOfOrderAnimations[nRun];
+            break;
+        }
+    }
+    if (pRun == 0)
+    {
+        return ANIMATION_TIME_UNAVAILABLE;
+    }
+
+    if (fPercentage <= 0.0f)
+    {
+        pRun->m_fTime = 0.0f;
+        return 0.0f;
+    }
+    if (fPercentage >= 1.0f)
+    {
+        pRun->m_fTime = pRun->m_pAnimation->m_fLength;
+    }
+    else
+    {
+        pRun->m_fTime = pRun->m_pAnimation->m_fLength * fPercentage;
+    }
+    return pRun->m_fTime;
+}
 // PC 0x004B5C10 GOG 0x004B5D20 Xbox 0x00326160
 OOAnimRun* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
 {
