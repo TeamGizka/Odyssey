@@ -663,7 +663,7 @@ BOOL CERFFile::ReadData(const CExoString& sFileName)
 BOOL CERFFile::Create(CExoString& sFileName)
 {
     m_pOutFile = new CExoFile(sFileName, RESTYPE_SAV, "wb");
-    return m_pOutFile->FileOpened() != 0;
+    return m_pOutFile->FileOpened() != FALSE;
 }
 // PC 0x005DD080  Xbox 0x00149F70
 BOOL CERFFile::WriteHeader()

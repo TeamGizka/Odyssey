@@ -79,7 +79,7 @@ BOOL CSWPortrait::SetPortraitId(unsigned short nPortraitId)
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* p2DA = p2DArrays->m_pPortrait;
             bMissing =
-                p2DA->GetCExoStringEntry(nPortraitId, sColumn, &sResRef) == 0;
+                p2DA->GetCExoStringEntry(nPortraitId, sColumn, &sResRef) == FALSE;
         }
         if (bMissing)
         {
@@ -88,7 +88,7 @@ BOOL CSWPortrait::SetPortraitId(unsigned short nPortraitId)
                 CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
                 C2DA* p2DA = p2DArrays->m_pPortrait;
                 bMissing = p2DA->GetCExoStringEntry(nPortraitId, sColumn,
-                                                    &sResRef) == 0;
+                                                    &sResRef) == FALSE;
             }
             if (bMissing)
             {
@@ -105,7 +105,7 @@ BOOL CSWPortrait::SetPortraitId(unsigned short nPortraitId)
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* p2DA = p2DArrays->m_pPortrait;
             bMissing =
-                p2DA->GetCExoStringEntry(nPortraitId, sColumn, &sResRef) == 0;
+                p2DA->GetCExoStringEntry(nPortraitId, sColumn, &sResRef) == FALSE;
         }
         if (bMissing)
         {

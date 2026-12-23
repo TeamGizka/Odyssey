@@ -1900,7 +1900,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)
                     bChanged = AddChosenCard(nIndex);
                 }
             }
-            if (bChanged != 0)
+            if (bChanged)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             }
@@ -1941,7 +1941,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006816
         int nCode = nEvent;
         if (nEvent == 186)
         {
-            if (ClearSideDeck() != 0)
+            if (ClearSideDeck())
             {
                 nCode = 53;
             }
@@ -1970,7 +1970,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006816
             HandleMoveCard(m_pActiveControl);
             break;
         case 53:
-            if (ClearSideDeck() != 0)
+            if (ClearSideDeck())
             {
                 m_pChosenCards = m_pActiveControl;
             }
@@ -1987,7 +1987,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006816
             {
                 m_pAvailCards = m_pActiveControl;
             }
-            if (ClearSideDeck() != 0)
+            if (ClearSideDeck())
             {
                 break;
             }
@@ -2314,7 +2314,7 @@ void CSWGuiPazaakGame::Draw(float fElapsed)
     }
     else
     {
-        while (m_pManager->IsOnTop(this) && DoGameSequence() != 0)
+        while (m_pManager->IsOnTop(this) && DoGameSequence())
         {
         }
     }
@@ -2355,7 +2355,7 @@ void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006807E
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         CSWGuiControl* pActive = m_pActiveControl;
         BOOL bChanged;
-        if (ClearSideDeck() != 0)
+        if (ClearSideDeck())
         {
             bChanged = FALSE;
             if (&m_cChosen[nIndex] == pActive)
@@ -2371,7 +2371,7 @@ void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006807E
                 bChanged = AddChosenCard(nIndex, -1);
             }
         }
-        if (bChanged != 0)
+        if (bChanged)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         }

@@ -457,7 +457,7 @@ int CSWCCreatureStats::GetNumOnHandAttacks()
 int CSWCCreatureStats::GetNumOffHandAttacks()
 {
     if (m_pCombatInformation != NULL &&
-        m_pCombatInformation->GetOffHandWeaponEquipped() == 1)
+        m_pCombatInformation->GetOffHandWeaponEquipped() == TRUE)
     {
         return 1;
     }

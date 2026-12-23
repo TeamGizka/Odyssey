@@ -1398,12 +1398,12 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
     BOOL bNPCToPC = FALSE;
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
-        if (GetIsPC() == TRUE && pTarget->AsSWSCreature()->GetPlayerCharacter() == 0)
+        if (GetIsPC() == TRUE && !pTarget->AsSWSCreature()->GetPlayerCharacter())
         {
             bPCToNPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(CSWRules::DIFFICULTY_PC_DAMAGE);
         }
-        else if (!GetIsPC() && pTarget->AsSWSCreature()->GetPlayerCharacter() == 1)
+        else if (!GetIsPC() && pTarget->AsSWSCreature()->GetPlayerCharacter() == TRUE)
         {
             bNPCToPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(CSWRules::DIFFICULTY_NPC_DAMAGE);
@@ -2931,7 +2931,7 @@ BOOL CSWSCreatureStats::GetCreatureHasTalent(int nTalentType, int nTalent)
               CSWSCreature::AI_STATE_CAN_USE_HANDS) &&
          m_pCreature->GetDead()) ||
         m_pCreature->GetIsPCDying() ||
-        m_pCreature->GetDeadTemp() != 0)
+        m_pCreature->GetDeadTemp())
     {
         if (nTalentType == CScriptTalent::TALENT_TYPE_SPELL)
         {
@@ -3254,7 +3254,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
                 CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
                 if (pSpell != NULL &&
                     CheckPowerSuitability(nSpell, pSpell, nFilter, nSelection,
-                                          0, 0, nExcludedPower, INVALID_TALENT) == 1)
+                                          0, 0, nExcludedPower, INVALID_TALENT) == TRUE)
                 {
                     if (CheckInclusionMatch(CScriptTalent::TALENT_TYPE_SPELL, nSpell, nExclusion) == TRUE)
                     {
@@ -3348,7 +3348,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                                 CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nPower);
                                 if (pSpell != NULL &&
                                     CheckPowerSuitability(nPower, pSpell, nFilter,
-                                        nSelection, 0, 0, nExcludedPower, INVALID_TALENT) == 1 &&
+                                        nSelection, 0, 0, nExcludedPower, INVALID_TALENT) == TRUE &&
                                     CheckInclusionMatch(CScriptTalent::TALENT_TYPE_SPELL,
                                         nPower, nExclusion) == TRUE)
                                 {
@@ -5268,7 +5268,7 @@ int CSWSCreatureStats::GetUnarmedDamageRoll(CSWSObject* pTarget)
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL)
     {
         if (GetIsPC() == TRUE &&
-            pTarget->AsSWSCreature()->GetPlayerCharacter() == FALSE)
+            !pTarget->AsSWSCreature()->GetPlayerCharacter())
         {
             bPCToNPC = TRUE;
             nDifficulty = g_pAppManager->GetServerExoApp()->GetDifficultyOption(
@@ -5788,7 +5788,7 @@ void CSWSCreatureStats::SetSkillRank(unsigned char nSkill, char nRank)
 // PC 0x005A54F0  Xbox 0x0019DF20
 BOOL CSWSCreatureStats::GetWeaponFinesse(CSWSItem* pItem)
 {
-    if (pItem != NULL && pItem->IsLightsaber() == 1)
+    if (pItem != NULL && pItem->IsLightsaber() == TRUE)
     {
         if (GetDEXMod() > m_nStrengthModifier)
         {
@@ -6289,7 +6289,7 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
 #else
             C2DA* pTable = g_pRules->Get2DArrays()->m_pFeat;
 #endif
-            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != 0;
+            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
         {
@@ -6308,7 +6308,7 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
 #else
             C2DA* pTable = g_pRules->Get2DArrays()->m_pSpells;
 #endif
-            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != 0;
+            bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
         {

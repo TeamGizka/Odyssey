@@ -63,7 +63,7 @@ BOOL CSWCAnimBaseHead::LoadModel(const CResRef& cModel, unsigned char nModel)
         return TRUE;
     case MODEL_WINGS:
     case MODEL_TAIL:
-        return CSWCAnimBaseTW::LoadModel(cModel, nModel) != 0;
+        return CSWCAnimBaseTW::LoadModel(cModel, nModel) != FALSE;
     case ANIM_MODEL_HEAD:
         cModel.CopyToString(szModel);
         m_pHeadModel = NewCAurObject(szModel, "head", 0, 0);

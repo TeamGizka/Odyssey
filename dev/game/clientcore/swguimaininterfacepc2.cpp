@@ -3554,7 +3554,7 @@ void CSWGuiMainInterface::OnCharacterClicked(CSWGuiControl* pControl)  // PC 0x0
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(
                     nIndex);
             if (pCreature != NULL && pCreature->GetServerCreature() != NULL &&
-                pCreature->GetServerCreature()->GetDeadTemp() == 0)
+                !pCreature->GetServerCreature()->GetDeadTemp())
             {
                 g_pAppManager->GetClientExoApp()->ChangeCharacter(nIndex, TRUE);
             }
@@ -3927,8 +3927,8 @@ void CSWGuiMainInterface::ClearOneAction()  // PC 0x00688790
 {
     if (m_btnClearone.m_bVisible != 0)
     {
-        if (g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                32, OBJECT_INVALID, OBJECT_INVALID, 0) == 0)
+        if (!g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
+                32, OBJECT_INVALID, OBJECT_INVALID, 0))
         {
             OnCombatYButton();
         }

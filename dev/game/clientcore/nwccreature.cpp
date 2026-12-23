@@ -2990,7 +2990,7 @@ int CSWCCreature::ResolveAttackIndex(unsigned short nAnimation, BOOL bInCombat,
 {
     int nAttackIndex;
 
-    if (nAnimation == 10109 && bInCombat == 0)
+    if (nAnimation == 10109 && !bInCombat)
     {
         for (nAttackIndex = m_nPreviousAttackIndex;
              nAttackIndex == m_nPreviousAttackIndex ||
@@ -3380,7 +3380,7 @@ int nWieldClass)
 int CSWCCreature::UpdateRangedAttackData(int nAttackType, int nWieldClass)
 {
     int nAnimation = RANGED_ANIMATION_NONE;
-    BOOL bHumanoid = IsCreature() == 0;
+    BOOL bHumanoid = IsCreature() == FALSE;
     BOOL bPowerBlast = nAttackType == CSWFeat::FEAT_MASTER_POWER_BLAST ||
         nAttackType == CSWFeat::FEAT_IMPROVED_POWER_BLAST ||
         nAttackType == CSWFeat::FEAT_POWER_BLAST;
@@ -3822,7 +3822,7 @@ int CSWCCreature::PlaySwingSound(const CExoString& sSound,
     if (pItem != NULL && pItem->GetBaseItem() != NULL)
     {
         CSWSItem* pServerItem = pItem->GetServerItem();
-        if (pServerItem != NULL && pServerItem->IsLightsaber() == 1)
+        if (pServerItem != NULL && pServerItem->IsLightsaber() == TRUE)
             nMaterial = pItem->GetBaseItem()->m_nWeaponMatType;
     }
 
@@ -4050,7 +4050,7 @@ void CSWCCreature::SetCombatState(BOOL bState)
     }
     int nPreviousState = m_nCombatState;
     m_nCombatState = bState;
-    if (bState != 0)
+    if (bState)
         GetAnimationBase();
 
     if (nPreviousState != bState)
@@ -4060,7 +4060,7 @@ void CSWCCreature::SetCombatState(BOOL bState)
         {
             if (!pServerCreature->GetDead())
             {
-                if (pServerCreature->GetDeadTemp() == 0)
+                if (!pServerCreature->GetDeadTemp())
                 {
                     OBJECT_ID oidRightItem = GetEquippedItemID(INVENTORY_SLOT_RIGHTHAND);
                     if (oidRightItem != OBJECT_INVALID)
@@ -4083,7 +4083,7 @@ void CSWCCreature::SetCombatState(BOOL bState)
             }
         }
     }
-    if (bState != 0)
+    if (bState)
     {
         LookAt(OBJECT_INVALID, 0.0f);
         m_bCombatReady = TRUE;
@@ -4575,8 +4575,8 @@ void CSWCCreature::ActionMenuUseAttackFeat(unsigned long nFeat,
     {
         OBJECT_ID oidCreature = m_nId;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-        if (pClientExoApp->ShowTutorialWindow(0, oidCreature, OBJECT_INVALID,
-                                              (unsigned short)nFeat) == 0)
+        if (!pClientExoApp->ShowTutorialWindow(0, oidCreature, OBJECT_INVALID,
+                                               (unsigned short)nFeat))
         {
             PerformCombatFeat((unsigned short)nFeat, pTarget);
         }
@@ -4886,7 +4886,7 @@ void CSWCCreature::PartyMenuUseHostileItem(OBJECT_ID oidItem,
     {
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
         if (pClientExoApp->ShowTutorialWindow(1, GetObjectId(),
-                                               pTarget->GetObjectId(), oidItem) != 0)
+                                               pTarget->GetObjectId(), oidItem))
         {
             return;
         }
@@ -7431,7 +7431,7 @@ void CSWCCreature::SetLockOrientationToObject(OBJECT_ID oidTarget, BOOL bForce)
             {
                 return;
             }
-            if (pCreature->GetDeadTemp() != 0)
+            if (pCreature->GetDeadTemp())
             {
                 return;
             }
@@ -8236,7 +8236,7 @@ void CSWCCreature::AIUpdate()
     {
         if ((m_pArea != NULL && m_pArea->GetIsObjectCorpse(GetId()) == TRUE) ||
             (GetServerCreature() != NULL &&
-             (GetServerCreature()->GetDead() == TRUE || GetServerCreature()->GetDeadTemp() == 1)))
+             (GetServerCreature()->GetDead() == TRUE || GetServerCreature()->GetDeadTemp() == TRUE)))
         {
             Vector vNormal = g_pAppManager->GetServerExoApp()->GetNormalOfPoint(m_vPosition);
             float fPitch = Pitch(vNormal);

@@ -1406,7 +1406,7 @@ OBJECT_ID CSWPartyTable::GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect)
         {
             CSWSCreature* pCreature = new CSWSCreature(OBJECT_INVALID, FALSE);
             AddGameInProgress();
-            bool bFailed = pCreature->LoadFromTemplate(GetFilename(nNPC), FALSE) == 0;
+            bool bFailed = pCreature->LoadFromTemplate(GetFilename(nNPC), FALSE) == FALSE;
             if (bFailed)
             {
                 delete pCreature;

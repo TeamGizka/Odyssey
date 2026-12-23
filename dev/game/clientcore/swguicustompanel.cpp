@@ -99,7 +99,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
     {
 #ifdef _XBOX
         BOOL bSelected = pControl->m_bSelected;
-        if (bSelected != 0)
+        if (bSelected)
 #else
         if (pControl->m_bSelected)
 #endif
@@ -141,7 +141,7 @@ void CSWGuiCustomPanel::OnSelectNameButton(CSWGuiControl* pControl)
     {
         BOOL bSelected = pControl->m_bSelected;
         pPanel = NULL;
-        if (bSelected != 0)
+        if (bSelected)
         {
             pNew = new CSWGuiNameChargen(m_pManager, m_pCreature);
             pPanel = pNew;
@@ -160,7 +160,7 @@ void CSWGuiCustomPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
 #endif
     {
         BOOL bSelected = pControl->m_bSelected;
-        if (bSelected != 0)
+        if (bSelected)
         {
             pNew = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, FALSE, FALSE);
             pNew->m_pParentPanel = this;
@@ -178,7 +178,7 @@ void CSWGuiCustomPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
 #endif
     {
         BOOL bSelected = pControl->m_bSelected;
-        if (bSelected != 0)
+        if (bSelected)
         {
             pNew = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
@@ -196,7 +196,7 @@ void CSWGuiCustomPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
 #endif
     {
         BOOL bSelected = pControl->m_bSelected;
-        if (bSelected != 0)
+        if (bSelected)
         {
             pNew = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;

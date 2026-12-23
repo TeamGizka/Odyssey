@@ -305,7 +305,7 @@ void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
 
-    if (bSelected != 0)
+    if (bSelected)
     {
         if (pControl->m_nEvent == 45)
         {
@@ -339,7 +339,7 @@ void CSWGuiClassSelection::OnEnterButton(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
 
-    if (bSelected != 0)
+    if (bSelected)
     {
         int i = 0;
         CSWGuiClassSelChar* pCharacter = m_aCharacters;

@@ -297,7 +297,7 @@ void CSWCObject::AttachToScene(CAurScene* pScene)
 BOOL CSWCObject::SetLoopingAnimation(unsigned short nAnimation)
 {
     BOOL bResult = AnimationLooping(nAnimation);
-    if (bResult == 1)
+    if (bResult == TRUE)
     {
         m_nLoopingAnimation = nAnimation;
     }
@@ -393,7 +393,7 @@ BOOL CSWCObject::AnimationDialog(unsigned short nAnimation)
     {
         bResult = g_pAppManager->GetClientExoApp()->GetInGameGui()
                       ->IsLoopingDialogAnimation(nAnimation);
-        if (bResult == 0)
+        if (!bResult)
         {
             return bResult;
         }
@@ -895,7 +895,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
 {
     BOOL bReEquip = TRUE;
-    if (AnimationHideEquippedItems(nAnimation) != 0)
+    if (AnimationHideEquippedItems(nAnimation))
     {
         bReEquip = FALSE;
     }

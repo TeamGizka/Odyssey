@@ -859,7 +859,7 @@ BOOL CExoInputInternal::AddEvent(unsigned long nEvent, unsigned long nInputClass
              IsControlUsed(pDesc->m_nControl, pDesc->m_nClass, nInputClass) ==
                  NULL))
         {
-            if (pDesc->Is2Button() != 0)
+            if (pDesc->Is2Button())
             {
                 unsigned long nControl2 =
                     ((CExoInputeventDesc2ButtonAxis*)pDesc)->m_nControl2;

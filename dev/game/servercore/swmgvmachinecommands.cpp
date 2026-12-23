@@ -209,7 +209,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
 }
 // PC 0x005CB930  Xbox 0x00274D10
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
@@ -232,7 +232,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastBulletShooter(
             nObjectId = pShooter->m_nObjectId;
         }
     }
-    return g_pVirtualMachine->StackPushObject(nObjectId) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(nObjectId) ? 0 : -2000;
 }
 // PC 0x005CB990  Xbox 0x00274D70
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_AdjustFollowerHitPoints(
@@ -346,7 +346,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastObjectHit(int nCommand,
             break;
         }
     }
-    return g_pVirtualMachine->StackPushObject(nObjectId) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(nObjectId) ? 0 : -2000;
 }
 // PC 0x005CBB80  Xbox 0x00274F60
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetObjectName(int nCommand,
@@ -431,7 +431,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_IsSomething(int nCommand,
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(bResult) ? 0 : -2000;
 }
 // PC 0x005CBD60  Xbox 0x00275140
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastHPChange(int nCommand,
@@ -449,7 +449,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLastHPChange(int nCommand,
     {
         nChange = pFollower->m_nDamage;
     }
-    return g_pVirtualMachine->StackPushInteger(nChange) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nChange) ? 0 : -2000;
 }
 // PC 0x005CBDB0  Xbox 0x00275190
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_RemoveAnimation(int nCommand,
@@ -500,7 +500,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetCameraClipping(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fClip) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fClip) ? 0 : -2000;
 }
 // PC 0x005CBF00  Xbox 0x002752D0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetCameraClipping(
@@ -545,7 +545,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayer(int nCommand,
             oidPlayer = pPlayer->m_nObjectId;
         }
     }
-    return g_pVirtualMachine->StackPushObject(oidPlayer) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(oidPlayer) ? 0 : -2000;
 }
 // PC 0x005CBFB0  Xbox 0x00275380
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameCounts(
@@ -570,7 +570,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameCounts(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nCount) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nCount) ? 0 : -2000;
 }
 // PC 0x005CC000  Xbox 0x002753D0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
@@ -605,7 +605,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetMiniGameObjects(
             nObjectId = pObject->m_nObjectId;
         }
     }
-    return g_pVirtualMachine->StackPushObject(nObjectId) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushObject(nObjectId) ? 0 : -2000;
 }
 // PC 0x005CC0A0  Xbox 0x00275470
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
@@ -645,7 +645,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerIntInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
 }
 // PC 0x005CC190  Xbox 0x00275560
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_StartInvulnerability(
@@ -697,7 +697,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerFloatInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
 }
 // PC 0x005CC280  Xbox 0x00275650
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
@@ -719,7 +719,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetFollowerPosition(
     {
         vPosition = pFollower->GetPosition();
     }
-    return g_pVirtualMachine->StackPushVector(vPosition) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushVector(vPosition) ? 0 : -2000;
 }
 // PC 0x005CC330  Xbox 0x00275700
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetFollowerIntInfo(
@@ -877,7 +877,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankIntInfo(
                 }
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
     }
 }
 // PC 0x005CC640  Xbox 0x00275A00
@@ -924,7 +924,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetGunBankFloatInfo(
                 }
             }
         }
-        return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
     }
 }
 // PC 0x005CC700  Xbox 0x00275AC0
@@ -974,7 +974,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTargettingGunBankFloatInfo(
                 }
             }
         }
-        return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
     }
 }
 // PC 0x005CC7F0  Xbox 0x00275BB0
@@ -1216,7 +1216,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerFloatInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushFloat(fValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fValue) ? 0 : -2000;
 }
 // PC 0x005CCD20  Xbox 0x002760E0
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
@@ -1247,7 +1247,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetPlayerVectorInfo(
             break;
         }
     }
-    return g_pVirtualMachine->StackPushVector(vValue) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushVector(vValue) ? 0 : -2000;
 }
 // PC 0x005CCE70  Xbox 0x00276220
 int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetPlayerFloatInfo(
@@ -1356,7 +1356,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetSoundProperty(int nCommand,
                 break;
             }
         }
-        return g_pVirtualMachine->StackPushInteger(nValue) != 0 ? 0 : -2000;
+        return g_pVirtualMachine->StackPushInteger(nValue) ? 0 : -2000;
     }
 }
 // PC 0x005CD160  Xbox 0x002764F0
@@ -1427,7 +1427,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetLateralAccelPerSec(
 
     pApp = g_pAppManager->m_pClientExoApp;
     fAccel = pApp->GetMiniGame()->m_fLateralAccel;
-    return g_pVirtualMachine->StackPushFloat(fAccel) != 0 ? 0 : -2000;
+    return g_pVirtualMachine->StackPushFloat(fAccel) ? 0 : -2000;
 }
 // PC 0x005CD2C0  Xbox 0x00276650
 void CSWVirtualMachineCommands::InitializeSWMGCommands()

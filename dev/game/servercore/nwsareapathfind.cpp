@@ -2272,7 +2272,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                     fMaxHeight = pPathfind->m_fHeight;
                     fMaxHeight += vPosition.m_fZ;
                 }
-                if (bCheckLine == 0 ||
+                if (!bCheckLine ||
                     NoNonWalkPolysInDoors(vPosition, vCandidate, fMinHeight,
                         fMaxHeight, fStep, OBJECT_INVALID, oidHit, NULL, TRUE, FALSE) == TRUE)
                 {
@@ -2305,7 +2305,7 @@ BOOL CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
             &nFirstCount, &pfFirst, TRUE, FALSE, 5.0f);
         m_pSearchInfo->SetSmoothFirstPoints(pfFirst);
         m_pSearchInfo->m_nSmoothFirstCount = nFirstCount;
-        if (bResult == 1)
+        if (bResult == TRUE)
             return TRUE;
         m_pSearchInfo->m_nSmoothIntermediateCount = -1;
         m_pSearchInfo->m_nSmoothCurrentNode = 0;
@@ -2317,7 +2317,7 @@ BOOL CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
             &nSecondCount, &pfSecond, TRUE, TRUE, 1.1f);
         m_pSearchInfo->SetSmoothSecondPoints(pfSecond);
         m_pSearchInfo->m_nSmoothSecondCount = nSecondCount;
-        if (bResult == 1)
+        if (bResult == TRUE)
             return TRUE;
         m_pSearchInfo->m_nSmoothIntermediateCount = -1;
         m_pSearchInfo->m_nSmoothCurrentNode = 0;

@@ -1268,9 +1268,9 @@ char* ConvertDoor(char* szArgs)
     sDoor = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
 #ifdef _XBOX
-    if (ConvertDoorWalkMeshes(CResRef(sDoor), sArgs) == 1)
+    if (ConvertDoorWalkMeshes(CResRef(sDoor), sArgs) == TRUE)
 #else
-    if (CSWCollisionMesh::ConvertDoor(CResRef(sDoor), sArgs) == 1)
+    if (CSWCollisionMesh::ConvertDoor(CResRef(sDoor), sArgs) == TRUE)
 #endif
     {
         return "SUSSESS";

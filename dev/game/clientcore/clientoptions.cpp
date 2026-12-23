@@ -666,7 +666,7 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0061D75
                 if (pCreature != NULL &&
                     pCreature->HasVisualEffectApplied(8002) &&
                     (unsigned char)
-                            AurCheckFrameBufferModificationsAvailable() != 0)
+                            AurCheckFrameBufferModificationsAvailable() != FALSE)
                 {
                     pCreature->DeleteVisualEffect(8002);
                     Vector vOffset;
@@ -687,7 +687,7 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0061D75
                 if (pCreature != NULL &&
                     pCreature->HasVisualEffectApplied(8000) &&
                     (unsigned char)
-                            AurCheckFrameBufferModificationsAvailable() != 0)
+                            AurCheckFrameBufferModificationsAvailable() != FALSE)
                 {
                     pCreature->DeleteVisualEffect(8000);
                     Vector vOffset;

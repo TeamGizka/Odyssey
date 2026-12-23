@@ -6629,7 +6629,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem**
         {
             g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         }
-        if (bInventory == 0)
+        if (!bInventory)
         {
             if (pItem->m_oidVisibleOwner == OBJECT_INVALID)
             {
@@ -6673,7 +6673,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem**
             HandleServerToPlayerActiveItemProperties(oidItem);
             return TRUE;
         }
-        else if (bInventory == 1)
+        else if (bInventory == TRUE)
         {
             pItem->SetArea(NULL);
             *ppItem = pItem;
@@ -6693,7 +6693,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem**
         return FALSE;
     }
     pItem->SetId(oidItem);
-    if (bInventory == 1)
+    if (bInventory == TRUE)
     {
         pItem->AttachToScene(NULL);
         pItem->SetArea(NULL);
@@ -8389,7 +8389,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_AddWorldStrref()
     unsigned long nDay = ReadDWORD();
     unsigned long nType = ReadDWORD();
     pJournal->AddEntryStrRef(nStrRef, nTime, nDay, nType);
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x00652290  Xbox 0x00077AC0
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
@@ -8403,7 +8403,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorld()
     }
     unsigned long nId = ReadINT();
     pJournal->DeleteEntry(nId);
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006522E0  Xbox 0x00077B10
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
@@ -8417,7 +8417,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldStrref()
     }
     unsigned long nStrRef = ReadDWORD();
     pJournal->DeleteEntryStrRef(nStrRef);
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x006684F0  Xbox 0x0008DF70
 int CSWCMessage::HandleServerToPlayerModule(unsigned char nMinor)
@@ -9439,7 +9439,7 @@ BOOL CSWCMessage::HandleServerToPlayerJournalMessage_DeleteWorldAll()
     }
     ReadBYTE(8);
     pJournal->DeleteAllEntries();
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x00652380  Xbox 0x00077BB0
 BOOL CSWCMessage::HandleServerToPlayerJournalMessage_FullQuestUpdate()
@@ -9795,7 +9795,7 @@ BOOL CSWCMessage::HandleServerToPlayerMapPinEnabled()
     {
         pMapPin->m_bEnabled = bEnabled;
     }
-    return MessageReadUnderflow(1) == 0;
+    return MessageReadUnderflow(1) == FALSE;
 }
 // PC 0x00652D60  Xbox 0x00078570
 BOOL CSWCMessage::HandleServerToPlayerMapPinReferenceNumber()

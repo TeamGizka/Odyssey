@@ -1080,8 +1080,8 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
             {
                 nMember = 2;
             }
-            if (g_pAppManager->GetClientExoApp()
-                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, nMember) == 0)
+            if (!g_pAppManager->GetClientExoApp()
+                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, nMember))
             {
                 return;
             }

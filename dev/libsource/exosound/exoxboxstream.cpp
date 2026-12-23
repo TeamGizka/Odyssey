@@ -547,12 +547,12 @@ void CExoXboxStream::SetVolume(unsigned char nVolume, BOOL bFade, float fScale, 
         nVolume = MAX_VOLUME;
     }
     BOOL bTemporary = bFade;
-    if (bFade == 0)
+    if (!bFade)
     {
         m_nVolume = nVolume;
     }
     int nSliderType = m_pSoundInternal->GetSliderType(this);
-    if (m_pSoundInternal->GetMutable(this) != 0 && bFade == 0)
+    if (m_pSoundInternal->GetMutable(this) && !bFade)
     {
         float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, TRUE);
         bTemporary = m_pSoundInternal->GetSliderVolume(nSliderType, FALSE) != fFirst;

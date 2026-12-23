@@ -64,7 +64,7 @@ BOOL CSWSCreature::IsDebilitated()
 {
     BOOL bDebilitated = FALSE;
 
-    if (m_nState != 0 || GetDeadTemp() != 0)
+    if (m_nState != 0 || GetDeadTemp())
     {
         bDebilitated = TRUE;
     }
@@ -3720,14 +3720,14 @@ BOOL CSWSCreature::IsLightsaberEquipped()
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     if (pItem != NULL)
     {
-        if (pItem->IsLightsaber() != 0)
+        if (pItem->IsLightsaber())
         {
             bLightsaberEquipped = TRUE;
         }
     }
 
     pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-    if (pItem != NULL && pItem->IsLightsaber() != 0)
+    if (pItem != NULL && pItem->IsLightsaber())
     {
         return TRUE;
     }

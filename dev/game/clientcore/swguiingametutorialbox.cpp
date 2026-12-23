@@ -48,7 +48,7 @@ BOOL CSWGuiTutorialBox::TutorialReasonIsValid(unsigned char nReason)
         EXOXBOXASSERT(p2DArrays->m_pTutorial);
         C2DA* pTutorial = p2DArrays->m_pTutorial;
         int nValue;
-        bMissing = pTutorial->GetINTEntry(nReason, sColumn, &nValue) == 0;
+        bMissing = pTutorial->GetINTEntry(nReason, sColumn, &nValue) == FALSE;
     }
     return !bMissing;
 }

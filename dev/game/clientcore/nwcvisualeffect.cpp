@@ -398,7 +398,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
             CExoString sColumn("SoundImpact");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* p2DA = p2DArrays->m_pVisualEffect;
-            bMissing = p2DA->GetCExoStringEntry(sRow, sColumn, &sSound) == 0;
+            bMissing = p2DA->GetCExoStringEntry(sRow, sColumn, &sSound) == FALSE;
         }
         if (bMissing)
         {
@@ -432,7 +432,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
             CExoString sColumn("SoundCessation");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* p2DA = p2DArrays->m_pVisualEffect;
-            bMissing = p2DA->GetCExoStringEntry(sRow, sColumn, &sSound) == 0;
+            bMissing = p2DA->GetCExoStringEntry(sRow, sColumn, &sSound) == FALSE;
         }
         if (bMissing)
         {
@@ -475,7 +475,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
             CExoString sColumn("SoundDuration");
             CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
             C2DA* p2DA = p2DArrays->m_pVisualEffect;
-            bMissing = p2DA->GetCExoStringEntry(sRow, sColumn, &sSound) == 0;
+            bMissing = p2DA->GetCExoStringEntry(sRow, sColumn, &sSound) == FALSE;
         }
         if (bMissing)
         {

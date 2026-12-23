@@ -198,9 +198,9 @@ void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
         OBJECT_ID oidTarget = m_nId;
         OBJECT_ID oidCreature = pCreature->GetId();
         CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-        if (pClientExoApp->ShowTutorialWindow(
+        if (!pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
-                                              1) == 0)
+                                               1))
         {
             pCreature->ClearAllActions();
             pCreature->PerformAttack(m_nId);

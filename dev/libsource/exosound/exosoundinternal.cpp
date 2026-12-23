@@ -545,7 +545,7 @@ void GetListenerFactors(float* pfRolloffFactor, float* pfDistanceFactor)
 void CExoSoundInternal::SetMusicVolume(float fVolume, BOOL bTemporary,
                                       BOOL bFade)
 {
-    if (bTemporary == 0)
+    if (!bTemporary)
     {
         m_fMusicVolume = fVolume;
     }
@@ -671,19 +671,19 @@ float CExoSoundInternal::GetSliderVolume(int nSlider, BOOL bTemporary)  // PC 0x
     switch (nSlider)
     {
     case 1:
-        if (bTemporary != 0)
+        if (bTemporary)
         {
             return m_fTempDialogVolume;
         }
         return m_fDialogVolume;
     case 2:
-        if (bTemporary != 0)
+        if (bTemporary)
         {
             return m_fTempSoundEffectVolume;
         }
         return m_fSoundEffectVolume;
     case 3:
-        if (bTemporary != 0)
+        if (bTemporary)
         {
             return m_fTempMusicVolume;
         }
@@ -1339,12 +1339,12 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
         {
             if (pSource->IsPlaying())
             {
-                if (m_lstPendingDeletion.Contains(pSource) == 0)
+                if (!m_lstPendingDeletion.Contains(pSource))
                 {
                     m_lstPendingDeletion.AddHead(pSource);
                 }
             }
-            else if (m_lstPendingDeletion.Contains(pSource) == 0)
+            else if (!m_lstPendingDeletion.Contains(pSource))
             {
                 delete pSource;
             }
@@ -1406,12 +1406,12 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
         {
             if (pSource->IsPlaying())
             {
-                if (m_lstPendingDeletion.Contains(pSource) == 0)
+                if (!m_lstPendingDeletion.Contains(pSource))
                 {
                     m_lstPendingDeletion.AddHead(pSource);
                 }
             }
-            else if (m_lstPendingDeletion.Contains(pSource) == 0)
+            else if (!m_lstPendingDeletion.Contains(pSource))
             {
                 delete pSource;
             }
@@ -1541,13 +1541,13 @@ void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
             {
                 if (pSource->IsPlaying())
                 {
-                    if (m_lstPendingDeletion.Contains(pSource) == 0)
+                    if (!m_lstPendingDeletion.Contains(pSource))
                     {
                         m_lstPendingDeletion.AddHead(pSource);
                         return;
                     }
                 }
-                else if (m_lstPendingDeletion.Contains(pSource) == 0)
+                else if (!m_lstPendingDeletion.Contains(pSource))
                 {
                     delete pSource;
                 }
@@ -1659,12 +1659,12 @@ void CExoSoundInternal::StopAllOneShots()
                 pPosition = RemoveFromPlayingList(pSource);
                 if (pSource->IsPlaying())
                 {
-                    if (m_lstPendingDeletion.Contains(pSource) == 0)
+                    if (!m_lstPendingDeletion.Contains(pSource))
                     {
                         m_lstPendingDeletion.AddHead(pSource);
                     }
                 }
-                else if (m_lstPendingDeletion.Contains(pSource) == 0)
+                else if (!m_lstPendingDeletion.Contains(pSource))
                 {
                     delete pSource;
                 }
@@ -3276,12 +3276,12 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
         {
             if (pSource->IsPlaying())
             {
-                if (m_lstPendingDeletion.Contains(pSource) == 0)
+                if (!m_lstPendingDeletion.Contains(pSource))
                 {
                     m_lstPendingDeletion.AddHead(pSource);
                 }
             }
-            else if (m_lstPendingDeletion.Contains(pSource) == 0)
+            else if (!m_lstPendingDeletion.Contains(pSource))
             {
                 delete pSource;
             }
@@ -3343,12 +3343,12 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
         {
             if (pSource->IsPlaying())
             {
-                if (m_lstPendingDeletion.Contains(pSource) == 0)
+                if (!m_lstPendingDeletion.Contains(pSource))
                 {
                     m_lstPendingDeletion.AddHead(pSource);
                 }
             }
-            else if (m_lstPendingDeletion.Contains(pSource) == 0)
+            else if (!m_lstPendingDeletion.Contains(pSource))
             {
                 delete pSource;
             }
@@ -3746,7 +3746,7 @@ void CExoSoundInternal::Render()
             {
                 pPos = RemoveFromDelayedOneShotList(pSoundSource);
                 pSoundSource->Play(FALSE, FALSE);
-                if (pSoundSource->GetRetryPlay() != 0)
+                if (pSoundSource->GetRetryPlay())
                 {
                     delete pSoundSource;
                     pSoundSource = NULL;

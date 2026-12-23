@@ -380,7 +380,7 @@ BOOL CGuiInGame::CloseDialog()
         m_bUsePartyCharacterForDialog = FALSE;
         if (m_oidPostDialogCharacterSwitch != OBJECT_INVALID)
         {
-            if (m_pGuiManager->PanelExists(m_pPartySelectionPanel) == 0)
+            if (!m_pGuiManager->PanelExists(m_pPartySelectionPanel))
             {
                 for (int nCharacter = 0;
                      nCharacter < g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters;
@@ -2292,7 +2292,7 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
     {
         if (m_nSWGuiState == GUISTATE_MAIN_INTERFACE)
         {
-            if (m_pGuiManager->PanelExists(m_pMainInterface) == 0)
+            if (!m_pGuiManager->PanelExists(m_pMainInterface))
             {
                 m_pGuiManager->AddPanel(m_pMainInterface, SWGUI_PANEL_MODE_OVERLAY, TRUE);
                 m_pGuiManager->SendPanelToBack(m_pMainInterface);
@@ -2300,7 +2300,7 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
 #ifndef _XBOX
             if (m_nPauseState != 0 && m_pPausePanel != NULL)
             {
-                if (m_pGuiManager->PanelExists(m_pPausePanel) == 0)
+                if (!m_pGuiManager->PanelExists(m_pPausePanel))
                 {
                     m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, TRUE);
                     m_pGuiManager->SendPanelToBack(m_pPausePanel);
@@ -2310,11 +2310,11 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
         }
         else
         {
-            if (m_pGuiManager->PanelExists(m_pMainInterface) != 0)
+            if (m_pGuiManager->PanelExists(m_pMainInterface))
                 m_pGuiManager->RemovePanel(m_pMainInterface);
             if (bActive)
             {
-                if (m_pGuiManager->PanelExists(m_pPausePanel) != 0)
+                if (m_pGuiManager->PanelExists(m_pPausePanel))
                     m_pPausePanel->SetModal(FALSE);
             }
         }
@@ -2673,20 +2673,20 @@ void CGuiInGame::RemoveGUIPopUps()
 {
     CSWGuiPanel* pPanel;
     pPanel = m_pMessageBox;
-    if (m_pGuiManager->PanelExists(pPanel) != 0)
+    if (m_pGuiManager->PanelExists(pPanel))
     {
         m_pMessageBox->HandleInputEvent(GUIEVENT_CANCEL, 1);
     }
     pPanel = m_pTutorialBox;
-    if (m_pGuiManager->PanelExists(pPanel) != 0)
+    if (m_pGuiManager->PanelExists(pPanel))
     {
         m_pTutorialBox->HandleInputEvent(GUIEVENT_CANCEL, 1);
     }
-    if (m_pGuiManager->PanelExists(m_pSoloModeQuery) != 0)
+    if (m_pGuiManager->PanelExists(m_pSoloModeQuery))
     {
         m_pSoloModeQuery->HandleInputEvent(GUIEVENT_CANCEL, 1);
     }
-    if (m_pGuiManager->PanelExists(m_pContainer) != 0)
+    if (m_pGuiManager->PanelExists(m_pContainer))
     {
         m_pContainer->HandleInputEvent(GUIEVENT_CANCEL, 1);
     }
@@ -2803,11 +2803,11 @@ BOOL CGuiInGame::GetPartyAccessPanelUp(BOOL bAny)
     {
         return FALSE;
     }
-    if (m_pGuiManager->PanelExists(m_apScreenPanels[0]) != 0)
+    if (m_pGuiManager->PanelExists(m_apScreenPanels[0]))
     {
         return TRUE;
     }
-    return !bAny && m_pGuiManager->PanelExists(m_apScreenPanels[1]) != 0;
+    return !bAny && m_pGuiManager->PanelExists(m_apScreenPanels[1]);
 }
 // PC 0x0062B580  Xbox 0x00055DA0
 void CSWGuiStatusSummary::AddExperience(int nExperience)
@@ -2953,7 +2953,7 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
     }
 
     BOOL bAnimatedCut = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut;
-    if (bAnimatedCut == 0 && m_pDialog != m_pComputerDialog)
+    if (!bAnimatedCut && m_pDialog != m_pComputerDialog)
     {
         OBJECT_ID oidFirst = m_oidDialogObject1;
 #ifdef _XBOX
@@ -4764,7 +4764,7 @@ void CGuiInGame::HideItemCreateMenu()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (m_pGuiManager->PanelExists(m_pItemCreateMenu) != 0)
+        if (m_pGuiManager->PanelExists(m_pItemCreateMenu))
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pItemCreateMenu);
@@ -4814,7 +4814,7 @@ void CGuiInGame::HideSubItemCreateMenu()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (m_pGuiManager->PanelExists(m_pSubItemCreateMenu) != 0)
+        if (m_pGuiManager->PanelExists(m_pSubItemCreateMenu))
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pSubItemCreateMenu);
@@ -4882,7 +4882,7 @@ void CGuiInGame::HideExamineBox()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (m_pGuiManager->PanelExists(m_pExamineBox) != 0)
+        if (m_pGuiManager->PanelExists(m_pExamineBox))
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pExamineBox);
@@ -4930,7 +4930,7 @@ void CGuiInGame::HideContainerGui()
         EXOLOG("CGuiInGame::HideContainerGui() dialog no orient list count %lu\n", m_lDialogNoOrientList.Count());
     }
     if (m_bItemCreateMenuAvailable &&
-        m_pGuiManager->PanelExists(m_pContainer) != 0)
+        m_pGuiManager->PanelExists(m_pContainer))
     {
         m_pGuiManager->PopModalPanel();
         m_pGuiManager->RemovePanel(m_pContainer);
@@ -5204,7 +5204,7 @@ void CGuiInGame::HideLoadModuleDebugMenu()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (m_pGuiManager->PanelExists(m_pLoadModuleDebugMenu) != 0)
+        if (m_pGuiManager->PanelExists(m_pLoadModuleDebugMenu))
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pLoadModuleDebugMenu);
@@ -5250,7 +5250,7 @@ void CGuiInGame::HidePowersFeatsSkillsDebugMenu()
     }
     if (m_bItemCreateMenuAvailable)
     {
-        if (m_pGuiManager->PanelExists(m_pPowersFeatsSkillsDebugMenu) != 0)
+        if (m_pGuiManager->PanelExists(m_pPowersFeatsSkillsDebugMenu))
         {
             m_pGuiManager->PopModalPanel();
             m_pGuiManager->RemovePanel(m_pPowersFeatsSkillsDebugMenu);
@@ -5367,7 +5367,7 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, BOOL bAllowCa
             (!pServer->GetCreatureByGameObjectID(
                 pServer->GetPlayerCreatureId())->GetArea()->m_bUnescapable ||
              bAllowCancel) &&
-            m_pGuiManager->PanelExists(m_pPartySelectionPanel) == 0)
+            !m_pGuiManager->PanelExists(m_pPartySelectionPanel))
         {
             if (bAllowCancel)
             {
@@ -5428,7 +5428,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
                     g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
                 {
                     if (m_pPausePanel != NULL &&
-                        m_pGuiManager->PanelExists(m_pPausePanel) == 0 &&
+                        !m_pGuiManager->PanelExists(m_pPausePanel) &&
                         g_bInScreenshotMode == FALSE)
                     {
                         m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, TRUE);
@@ -5436,7 +5436,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
                 }
                 else
                 {
-                    if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel) != 0)
+                    if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel))
                         m_pPausePanel->SetModal(FALSE);
                 }
                 break;
@@ -5444,7 +5444,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
         }
         else
         {
-            if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel) != 0)
+            if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel))
                 m_pPausePanel->SetModal(FALSE);
         }
         m_bPaused = bPaused;
@@ -5479,7 +5479,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
                     g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
                 {
                     if (m_pPausePanel != NULL &&
-                        m_pGuiManager->PanelExists(m_pPausePanel) == 0 &&
+                        !m_pGuiManager->PanelExists(m_pPausePanel) &&
                         g_bInScreenshotMode == FALSE)
                     {
                         m_pGuiManager->AddPanel(m_pPausePanel, SWGUI_PANEL_MODE_OVERLAY, TRUE);
@@ -5488,7 +5488,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
                 }
                 else
                 {
-                    if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel) != 0)
+                    if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel))
                         m_pPausePanel->SetModal(FALSE);
                 }
                 break;
@@ -5497,7 +5497,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0062DEF
         }
         else
         {
-            if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel) != 0)
+            if (m_pPausePanel != NULL && m_pGuiManager->PanelExists(m_pPausePanel))
                 m_pPausePanel->SetModal(FALSE);
             m_nPauseState = 0;
         }
@@ -5890,7 +5890,7 @@ void CGuiInGame::HideAreaTransition()
             CSWSArea* pServerArea = pModule->m_pArea->GetServerArea();
             if (pServerArea != NULL && pServerArea->m_bTransitionPending)
             {
-                if (m_pGuiManager->PanelExists(m_pAreaTransition) != 0)
+                if (m_pGuiManager->PanelExists(m_pAreaTransition))
                 {
                     m_pGuiManager->SendPanelToBack(m_pAreaTransition);
                 }
@@ -5903,7 +5903,7 @@ void CGuiInGame::HideAreaTransition()
     {
         Vector vPosition;
         m_pAreaTransition->SetTransitionObject(OBJECT_INVALID, vPosition);
-        if (m_pGuiManager->PanelExists(m_pAreaTransition) != 0)
+        if (m_pGuiManager->PanelExists(m_pAreaTransition))
         {
             m_pGuiManager->RemovePanel(m_pAreaTransition);
         }
@@ -5918,7 +5918,7 @@ BOOL CGuiInGame::GetBarkBubbleVisible(int& nTop)
     }
     CSWGuiExtent* pExtent;
 
-    if (m_pBarkBubble == NULL || m_pGuiManager->PanelExists(m_pBarkBubble) == 0)
+    if (m_pBarkBubble == NULL || !m_pGuiManager->PanelExists(m_pBarkBubble))
     {
         return FALSE;
     }
@@ -6465,7 +6465,7 @@ void CGuiInGame::ResetInterfaceForSize()
 // PC 0x0062F780  Xbox 0x0005AD10
 void CGuiInGame::UpdateControllerPauseState()
 {
-    if (g_pExoInput->GetMainDeviceLost() != 0 &&
+    if (g_pExoInput->GetMainDeviceLost() &&
         m_nGlobalUnpauseableState <= 0 && !m_bControllerPauseActive)
     {
         m_bInputActiveBeforeControllerPause = g_pExoInput->GetActive();
@@ -6755,7 +6755,7 @@ int CGuiInGame::GetCurrentEquipScreenNPC()  // PC 0x0062FEA0
     }
     int nNPC = -1;
 
-    if (m_pGuiManager != NULL && m_pGuiManager->PanelExists(m_apScreenPanels[0]) != 0)
+    if (m_pGuiManager != NULL && m_pGuiManager->PanelExists(m_apScreenPanels[0]))
     {
         nNPC = ((CSWGuiInGameEquip*)m_apScreenPanels[0])->m_nCharacter;
     }

@@ -1510,7 +1510,7 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     {
         CResRef cTemplate = pRes->ReadFieldCResRef(
             pStruct, "TemplateResRef", bLoadTemplate);
-        if (!bLoadTemplate || LoadFromTemplate(cTemplate) == 0)
+        if (!bLoadTemplate || !LoadFromTemplate(cTemplate))
         {
             return FALSE;
         }

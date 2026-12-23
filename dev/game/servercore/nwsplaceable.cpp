@@ -711,7 +711,7 @@ void CSWSPlaceable::AIUpdate()
 BOOL CSWSPlaceable::RemoveItem(CSWSItem* pItem)
 {
     CItemRepository* pRepository = m_pcItemRepository;
-    if (pRepository->GetItemInRepository(pItem) == 1)
+    if (pRepository->GetItemInRepository(pItem) == TRUE)
     {
         m_pcItemRepository->RemoveItem(pItem);
         pItem->SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
@@ -1544,7 +1544,7 @@ void CSWSPlaceable::DropItemsIntoArea()
         for (unsigned int i = 0; i < m_pcItemRepository->m_lstItems.num; i++)
         {
             CSWSItem* pItem = m_pcItemRepository->ItemListGetItem(i);
-            if (m_pcItemRepository->GetItemInRepository(pItem) == 1)
+            if (m_pcItemRepository->GetItemInRepository(pItem) == TRUE)
             {
                 m_pcItemRepository->RemoveItem(pItem);
                 pItem->SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);

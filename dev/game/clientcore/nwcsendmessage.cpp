@@ -1590,7 +1590,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     WriteDWORD(nLength);
     WriteVOIDPtr(pData, nLength);
     bResult = GetWriteMessage(&pBuffer, &nSize);
-    if (bResult == 0)
+    if (!bResult)
     {
         return bResult;
     }

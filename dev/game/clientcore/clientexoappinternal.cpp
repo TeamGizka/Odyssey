@@ -7507,7 +7507,7 @@ void CClientExoAppInternal::SetLoadScreenByModuleName(const CExoString& sModule)
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
         bMissingImage = pLoadscreens->GetCExoStringEntry(
-            sModule, sColumn, &sBMPResRef) == 0;
+            sModule, sColumn, &sBMPResRef) == FALSE;
     }
     if (bMissingImage)
     {
@@ -7557,7 +7557,7 @@ CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sMo
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
         bMissingMusic = pLoadscreens->GetCExoStringEntry(
-            sModule, sColumn, &sMusicResRef) == 0;
+            sModule, sColumn, &sMusicResRef) == FALSE;
     }
     if (bMissingMusic)
     {
@@ -8017,7 +8017,7 @@ void CClientExoAppInternal::PlayerFlourishWeapons()
     CSWSCreature* pServerCreature = GetPlayerCreature()->GetServerCreature();
 
     if (pServerCreature != NULL && !pServerCreature->GetDead() &&
-        pServerCreature->GetDeadTemp() == 0)
+        !pServerCreature->GetDeadTemp())
     {
         unsigned char nWieldClass =
             pServerCreature->GetClientCreature()->GetAnimationBase()
@@ -8153,7 +8153,7 @@ int CClientExoAppInternal::LoadOptions()
 {
     CClientExoApp* pClientExoApp;
 
-    if (m_pClientOptions->LoadOptions() == 0)
+    if (!m_pClientOptions->LoadOptions())
     {
         m_pClientOptions->SetDefaultOptions();
     }
@@ -8199,7 +8199,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
             if (pPlayerServerCreature != NULL)
             {
                 if (!pPlayerServerCreature->GetDead() &&
-                    pPlayerServerCreature->GetDeadTemp() == 0)
+                    !pPlayerServerCreature->GetDeadTemp())
                 {
                     bFoundLiving = TRUE;
                 }
@@ -9185,7 +9185,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
     BOOL bFoundLiving = FALSE;
     if (pPlayer != NULL)
     {
-        if (bCheckDead != FALSE)
+        if (bCheckDead)
         {
             OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
             CSWSCreature* pPlayerServerCreature =
@@ -9193,7 +9193,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
                     oidPCObject);
             if (pPlayerServerCreature != NULL &&
                 !pPlayerServerCreature->GetDead() &&
-                pPlayerServerCreature->GetDeadTemp() == 0)
+                !pPlayerServerCreature->GetDeadTemp())
             {
                 bFoundLiving = TRUE;
             }
@@ -9213,7 +9213,7 @@ BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
                     g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                         oidServer);
                 if (!pServerCreature->GetDead() &&
-                    pServerCreature->GetDeadTemp() == 0 &&
+                    !pServerCreature->GetDeadTemp() &&
                     (!bFoundLiving ||
                      pServerCreature->GetId() == pPlayer->m_oidPCObject))
                 {
@@ -9391,7 +9391,7 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
         g_pAppManager->GetClientExoApp()->LoadOptions();
     }
     BOOL bMissing = m_bMissingFilePending;
-    if (bMissing == 1)
+    if (bMissing == TRUE)
         g_pExoResMan->ReportMissingFile("", 0xffff, TRUE);
     m_pSWGuiManager = new CSWGuiManager;
     XboxSetGuiManagerSize(m_pSWGuiManager, g_nScreenWidth, g_nScreenHeight);

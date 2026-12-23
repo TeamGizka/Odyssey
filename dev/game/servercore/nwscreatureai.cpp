@@ -799,7 +799,7 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
 // PC 0x0050FB60  Xbox 0x001AD2D0
 unsigned long CSWSCreature::AIActionChangeFacingObject(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -828,7 +828,7 @@ unsigned long CSWSCreature::AIActionChangeFacingObject(CSWSObjectActionNode* pAc
 // PC 0x0050FC90  Xbox 0x001AD400
 unsigned long CSWSCreature::AIActionChangeFacingPoint(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -852,7 +852,7 @@ unsigned long CSWSCreature::AIActionChangeFacingPoint(CSWSObjectActionNode* pAct
 // PC 0x0050FD50  Xbox 0x001AD4D0
 unsigned long CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
 
     Vector vAway;
@@ -885,7 +885,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNo
 // PC 0x0050FF20  Xbox 0x001AD6B0
 unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
     if (GetArea() == NULL)
         return ACTION_IN_PROGRESS;
@@ -942,7 +942,7 @@ unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNo
 // PC 0x005101A0  Xbox 0x001AD930
 unsigned long CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
 
     OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
@@ -986,7 +986,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObject(CSWSObjectActionNode* pAct
 // PC 0x005103B0  Xbox 0x001ADB40
 unsigned long CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
 
     OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
@@ -1042,7 +1042,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode
 // PC 0x00510670  Xbox 0x001ADE00
 unsigned long CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1 ||
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE ||
         !(m_nAIState & AI_STATE_CAN_MOVE))
         return ACTION_FAILED;
 
@@ -1081,7 +1081,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pActi
 // PC 0x005108A0  Xbox 0x001AE040
 unsigned long CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
 
     float fX = *(float*)&pAction->m_pParameter[0];
@@ -1121,7 +1121,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToPointRadius(CSWSObjectActionNode*
 // PC 0x00510AB0  Xbox 0x001AE270
 unsigned long CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
 
     float fX = *(float*)&pAction->m_pParameter[0];
@@ -1162,7 +1162,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode
 // PC 0x00510C20  Xbox 0x001AE3F0
 unsigned long CSWSCreature::AIActionEncounterCreatureDestroySelf()
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -2300,7 +2300,7 @@ unsigned long CSWSCreature::AIActionPickUpItem(CSWSObjectActionNode* pAction)
     CSWSPlayer* pPlayer = pAppInternal->GetClientObjectByObjectId(m_nId);
     CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1 || pItem == NULL)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE || pItem == NULL)
     {
         if (pMessage != NULL && pPlayer != NULL)
             pMessage->SendServerToPlayerInventory_PickupCancel(pPlayer->m_nPlayerId, oidItem);
@@ -3377,7 +3377,7 @@ BOOL CSWSCreature::RemoveItem(CSWSItem* pItem, BOOL bMerge, BOOL bDisplayFeedbac
 
     if (pItem->m_oidPossessor == m_nId)
     {
-        if (GetItemRepository(TRUE)->GetItemInRepository(pItem) == 1)
+        if (GetItemRepository(TRUE)->GetItemInRepository(pItem) == TRUE)
         {
             GetItemRepository(TRUE)->RemoveItem(pItem);
         }
@@ -3467,7 +3467,7 @@ unsigned long CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
 {
     if (m_bInParty && m_pFollowInfo != NULL &&
         GetDead() != TRUE && GetIsPCDying() != TRUE &&
-        GetDeadTemp() != 1 && m_pPathfindInformation != NULL &&
+        GetDeadTemp() != TRUE && m_pPathfindInformation != NULL &&
         (m_nAIState & AI_STATE_CAN_MOVE))
     {
         if (GetArea() == NULL)
@@ -4421,7 +4421,7 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
     CSWSPlayer* pPlayer =
         g_pAppManager->GetServerExoApp()->GetExoAppInternal()->GetClientObjectByObjectId(m_nId);
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
     {
         if (pMessage != NULL && pPlayer != NULL)
             pMessage->SendServerToPlayerInventory_DropCancel(pPlayer->m_nPlayerId, oidItem);
@@ -4611,7 +4611,7 @@ unsigned long CSWSCreature::AIActionWaitForEndOfRound(CSWSObjectActionNode*)
 {
     if ((this)->GetDead() == TRUE ||
         (this)->GetIsPCDying() == TRUE ||
-        GetDeadTemp() == 1)
+        GetDeadTemp() == TRUE)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -6358,7 +6358,7 @@ void CSWSCreature::AddToInvitationsIgnored(OBJECT_ID oidCreature)
 // PC 0x0051D110  Xbox 0x001BB6A0
 unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1 ||
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE ||
         m_pPathfindInformation == NULL)
         return ACTION_FAILED;
 
@@ -6471,7 +6471,7 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
 // PC 0x0051D600  Xbox 0x001BBC90
 unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
 {
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && GetDeadTemp() != 1 &&
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && GetDeadTemp() != TRUE &&
         m_pPathfindInformation != NULL)
     {
         if (GetArea() == NULL &&
@@ -7170,7 +7170,7 @@ static __int64 QueryTimer();
 #endif
 unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x0051F4F0  Xbox 0x001BDDE0
 {
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
         return ACTION_FAILED;
 
     int nAnimationState = m_nAnimationState;

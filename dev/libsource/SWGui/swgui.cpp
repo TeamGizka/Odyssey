@@ -1519,7 +1519,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040C1E0
             {
 #ifndef _XBOX
                 if (pPrev->m_pParent == NULL &&
-                    pPrev->GetIsChild(m_pMouseOverControl) == 0)
+                    !pPrev->GetIsChild(m_pMouseOverControl))
                 {
                     pPrev->HandleMouseOver(FALSE);
                 }
@@ -2284,7 +2284,7 @@ void CSWGuiManager::Draw(float fElapsed)
         AurGUIStopLayer();
     }
 #endif
-    if (g_pAppManager->m_pClientExoApp->GetInFreeLook() == 0)
+    if (!g_pAppManager->m_pClientExoApp->GetInFreeLook())
     {
 #ifndef _XBOX
         if (m_bToolTipShown)
@@ -2298,7 +2298,7 @@ void CSWGuiManager::Draw(float fElapsed)
             {
                 CSWGuiControl* pOver = m_pMouseOverControl;
 
-                if (pOver != NULL && pOver->DisplayToolTip() != 0)
+                if (pOver != NULL && pOver->DisplayToolTip())
                 {
                     m_pToolTipControl = m_pMouseOverControl;
                 }
@@ -2415,7 +2415,7 @@ CSWGuiPanel::~CSWGuiPanel()
     CSWGuiManager* pManager = m_pManager;
 
     m_pLayout = NULL;
-    if (pManager != NULL && pManager->PanelExists(this) != 0)
+    if (pManager != NULL && pManager->PanelExists(this))
     {
         pManager->RemovePanel(this);
     }

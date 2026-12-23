@@ -196,8 +196,7 @@ BOOL CSWCAnimBaseHeadWield::SetAnimation(unsigned short nAnimation,
                                          float fSpeed, int nFlags, float fTime)
 {
     return CSWCAnimBaseWield::SetAnimationInternal(m_pModel, nAnimation,
-                                                   fSpeed, nFlags, fTime) !=
-               0 &&
+                                                   fSpeed, nFlags, fTime) &&
            CSWCAnimBaseTW::SetAnimationInternal(m_pHeadModel, nAnimation,
                                                 fSpeed, nFlags, fTime);
 }
@@ -437,7 +436,7 @@ BOOL CSWCAnimBaseHeadWield::GetBoundingRect(CSWGuiExtent& extent)
             extentHead.m_nHeight = 0;
         extentBody.m_nLeft = extentBody.m_nTop = extentBody.m_nWidth =
             extentBody.m_nHeight = 0;
-        if (CSWCAnimBase::GetBoundingRect(m_pHeadModel, extentHead) != 0 &&
+        if (CSWCAnimBase::GetBoundingRect(m_pHeadModel, extentHead) &&
             CSWCAnimBase::GetBoundingRect(extentBody))
         {
             extent = CSWGuiExtent::Union(extentHead, extentBody);

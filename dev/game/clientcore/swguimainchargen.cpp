@@ -78,7 +78,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x006EA830  Xbox 0x00124620
 {
     m_pManager->PopModalPanel();
 #ifndef _XBOX
-    if (m_pManager->PanelExists(m_pCustom) != 0)
+    if (m_pManager->PanelExists(m_pCustom))
 #endif
     {
         CSWGuiPanel* pPanel = m_pCustom;
@@ -91,7 +91,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x006EA830  Xbox 0x00124620
         delete m_pCustom;
         m_pCustom = NULL;
     }
-    if (m_pManager->PanelExists(m_pQuickOrCustom) != 0)
+    if (m_pManager->PanelExists(m_pQuickOrCustom))
 #endif
     {
         CSWGuiPanel* pPanel = m_pQuickOrCustom;
@@ -104,7 +104,7 @@ void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x006EA830  Xbox 0x00124620
         delete m_pQuickOrCustom;
         m_pQuickOrCustom = NULL;
     }
-    if (m_pManager->PanelExists(m_pQuick) != 0)
+    if (m_pManager->PanelExists(m_pQuick))
 #endif
     {
         CSWGuiPanel* pPanel = m_pQuick;

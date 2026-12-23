@@ -856,7 +856,7 @@ CSWGuiUpgradeItemSelect::~CSWGuiUpgradeItemSelect()
 void CSWGuiUpgradeItemSelect::OnControlEntered(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -1476,7 +1476,7 @@ void CSWGuiUpgrade::OnPanelAdded()
 void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -2039,7 +2039,7 @@ void CSWGuiUpgrade::UpdateItems()
 void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
 {
     BOOL bSelected = pControl->m_bSelected;
-    if (bSelected != 0)
+    if (bSelected)
     {
         int nSlot = pControl->m_nIndex;
         unsigned long nStrRef = SLOT_INFO[m_nItemListMode - 1][nSlot].nStrRef;

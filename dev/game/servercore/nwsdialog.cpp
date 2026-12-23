@@ -2400,7 +2400,7 @@ BOOL CSWSDialog::SendDialogEntry(CSWSObject* pOwner, unsigned long nPlayerId,
         pClient->ServerToClientObjectId(pSpeaker->GetId()),
         m_pEntries[nEntry].m_cSoundResRef);
     if (g_pAppManager->GetClientExoApp()->GetModuleResourceLoaded(
-            CClientExoApp::MODULE_RESOURCE_VOICE) == 1)
+            CClientExoApp::MODULE_RESOURCE_VOICE) == TRUE)
     {
         if (!g_bDisableSound)
         {

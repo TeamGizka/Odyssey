@@ -2279,7 +2279,7 @@ void CSWGuiSaveLoad::PopulateGameList()
     XGAME_FIND_DATA cFindData;
     char szSaveName[128];
 
-    if (g_pExoResMan->CreateDirectory2("TEMP:") == 0)
+    if (!g_pExoResMan->CreateDirectory2("TEMP:"))
     {
         g_pExoResMan->CleanDirectory("TEMP:", FALSE, FALSE);
     }

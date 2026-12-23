@@ -97,7 +97,7 @@ BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnDepth
     {
         return FALSE;
     }
-    if (m_pRes->ReadRaw(sizeof(ExoTGAHeader_st), (char*)&tgaHeader) == 0)
+    if (!m_pRes->ReadRaw(sizeof(ExoTGAHeader_st), (char*)&tgaHeader))
     {
         return FALSE;
     }

@@ -1001,8 +1001,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
                             ->IsValidResolution(
                                 cDevMode.dmPelsWidth,
                                 cDevMode.dmPelsHeight) &&
-                    (g_pAppManager->GetClientExoApp()->GetAllowHighMonitorFrequency() !=
-                         0 ||
+                    (g_pAppManager->GetClientExoApp()->GetAllowHighMonitorFrequency() ||
                      (float)cDevMode.dmDisplayFrequency <=
                          (float)CClientExoAppInternal::VIDEO_MAX_STANDARD_REFRESH_RATE))
                 {

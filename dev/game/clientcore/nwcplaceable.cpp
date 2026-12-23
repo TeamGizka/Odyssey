@@ -137,9 +137,9 @@ void CSWCPlaceable::BashPlaceable(OBJECT_ID oidUser,
         OBJECT_ID oidTarget = m_nId;
         OBJECT_ID oidCreature = pCreature->GetId();
         CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-        if (pClientExoApp->ShowTutorialWindow(
+        if (!pClientExoApp->ShowTutorialWindow(
                 CClientExoApp::TUTORIAL_BASH, oidCreature, oidTarget,
-                                              0) == 0)
+                                               0))
         {
             pCreature->PerformAttack(m_nId);
         }

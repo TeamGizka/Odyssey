@@ -25,7 +25,7 @@ int CSWBehaviorAttachSound::Control(float fTimeStep)
 BOOL CSWBehaviorAttachSound::PlaySoundA()
 {
     BOOL bResult = m_pSoundSource->IsPlaying();
-    if (bResult == 0)
+    if (!bResult)
     {
         return m_pSoundSource->Play(m_resSound, RESTYPE_WAV, FALSE, FALSE, FALSE);
     }

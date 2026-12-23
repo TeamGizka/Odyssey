@@ -2113,7 +2113,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
 #endif
             if (pCharacter != NULL)
             {
-                if (pCharacter->IsDriveAnimationBlocked() == 1)
+                if (pCharacter->IsDriveAnimationBlocked() == TRUE)
                 {
                     if (pCharacter->m_bCombatMode && !GetClientOptions()->m_bCombatMovement)
                     {
@@ -2402,7 +2402,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             if (m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED &&
                 GetPlayerCreature()->GetServerCreature() != NULL &&
                 (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lQueuedActions.GetHeadPos() == NULL &&
-                g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
+                !g_pAppManager->GetClientExoApp()->GetPausedByCombat())
             {
                 g_bShowIndicator = FALSE;
                 if (g_nHSMode != 1)
@@ -2639,7 +2639,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)
             fLeftRight = g_pExoInput->PollInput(8, INPUT_CLASS_GAME);
             if (pCharacter != NULL)
             {
-                if (pCharacter->IsDriveAnimationBlocked() == 1)
+                if (pCharacter->IsDriveAnimationBlocked() == TRUE)
                 {
                     if (pCharacter->m_bCombatMode && !GetClientOptions()->m_bCombatMovement)
                     {
