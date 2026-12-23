@@ -553,12 +553,18 @@ BOOL CGameObject::Save(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    if (!(m_cResRef == CResRef("")) && !pRes->WriteFieldCResRef(pStruct, m_cResRef, "ResRef"))
+    CResRef cEmpty("");
+    if (!(m_cResRef == cEmpty) && !pRes->WriteFieldCResRef(pStruct, m_cResRef, "ResRef"))
     {
         return FALSE;
     }
 
-    if (!((m_sTag == CExoString("")) ? TRUE : pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag")))
+    bool bFailed;
+    {
+        CExoString sEmpty("");
+        bFailed = !((m_sTag == sEmpty) ? TRUE : pRes->WriteFieldCExoString(pStruct, m_sTag, "Tag"));
+    }
+    if (bFailed)
     {
         return FALSE;
     }
