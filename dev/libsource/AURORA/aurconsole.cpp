@@ -1219,6 +1219,9 @@ char* mulqv(char* sArguments)
             vVector.m_fZ);
     return returnbuf;
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x002A0B30
 char* outputmodel(char* sArguments)
 {
@@ -1231,14 +1234,18 @@ char* outputmodel(char* sArguments)
 
     IODispatcher* pDispatcher = IODispatcher::GetRef();
 
+#ifdef _XBOX
     if (!pDispatcher->WriteSync(pModel, NULL))
+#else
+    if (!pDispatcher->Write(pModel, NULL))
+#endif
     {
         return "FAILURE";
     }
 
     return "SUCCESS";
 }
-#endif
+
 // Dead code: not in the PC executable
 // Xbox 0x002A0B70
 char* bload(char* sArguments)

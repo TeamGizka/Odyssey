@@ -759,7 +759,7 @@ void CSWGuiPartySelection::SetAddRemoveLabel(BOOL bAdd)  // PC 0x006BECC0
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 void CSWGuiPartySelection::OnEnterDone(CSWGuiControl* pControl)  // Xbox 0x000F2B40
 {
     m_lbl3D.SetShown(FALSE);
@@ -768,4 +768,3 @@ void CSWGuiPartySelection::OnEnterDone(CSWGuiControl* pControl)  // Xbox 0x000F2
     m_aLabels[2].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
     m_aLabels[2].m_cText.m_cParams.SetStrRef(1073);
 }
-#endif

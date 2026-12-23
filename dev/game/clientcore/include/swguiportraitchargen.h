@@ -29,8 +29,8 @@ public:
     void HandleCancelButton();
     void HandleLeftButton();
     void HandleRightButton();
-#ifdef _XBOX
     void FlashArrow(CSWGuiControl* pControl);
+#ifdef _XBOX
 #else
     void OnLeftArrowPressed(CSWGuiControl* pControl);
     void OnRightArrowPressed(CSWGuiControl* pControl);

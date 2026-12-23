@@ -1341,6 +1341,9 @@ void CSWGuiSaveLoad::UpdateFreeBlocks()
         pParams->SetColor(CGuiInGame::COLOR_BLUE);
     }
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x00116720
 void CSWGuiSaveLoad::ReloadGamesList(CSWGuiControl* pControl)
 {
@@ -1349,6 +1352,8 @@ void CSWGuiSaveLoad::ReloadGamesList(CSWGuiControl* pControl)
     int nLast = m_lbSaveGames.m_lItems.num - 1;
     m_lbSaveGames.SetSelectedControl(nSelected < nLast ? nSelected : nLast, FALSE);
 }
+
+#ifdef _XBOX
 // Xbox 0x001118E0
 void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)
 {

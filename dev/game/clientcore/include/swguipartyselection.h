@@ -79,9 +79,7 @@ public:
     void OnExit(CSWGuiControl*)
     {
     }
-#ifdef _XBOX
     void OnEnterDone(CSWGuiControl* pControl);
-#endif
 
     int m_nInputClass;
     int m_nSelectedCount;

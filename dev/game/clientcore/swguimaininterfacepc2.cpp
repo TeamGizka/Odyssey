@@ -5077,7 +5077,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
 }
 #endif
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x000D70B0
 void CSWGuiMainInterfaceChar::SetupGoto(int nPosition, int nCount, CSWGuiManager* pManager)
 {
@@ -5109,6 +5109,8 @@ void CSWGuiMainInterfaceChar::SetupGoto(int nPosition, int nCount, CSWGuiManager
         break;
     }
 }
+
+#ifdef _XBOX
 // Xbox 0x000D9530
 void CSWGuiMainInterface::StartRotation()
 {

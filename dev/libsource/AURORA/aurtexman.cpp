@@ -4700,7 +4700,7 @@ void CAurTextureBasic::RaiseLevel(int nLevels)
     }
 }
 // Xbox 0x0027D7A0
-int AurAddPalette(int nIndex, char* sName)
+int AurSetPalette(int nIndex, char* sName)
 {
     int nRows = (nIndex + 1) * 256;
     if (nRows > paletteheight)
@@ -4773,6 +4773,9 @@ int AurAddPalette(int nIndex, char* sName)
     AurTextureFreeImage(pImage, nWidth, nHeight, nBPP, nSize, nDataSize, nTxiSize, &bAllocated, bProcessed, false);
     return nIndex;
 }
+#endif
+
+// Dead code: not in the PC executable
 // Xbox 0x0027F500
 const char* addpalette(char* sCommand)
 {
@@ -4785,21 +4788,50 @@ const char* addpalette(char* sCommand)
     {
         return "no such file";
     }
-    if (AurAddPalette(nIndex, sName) == -1)
+    if (AurSetPalette(nIndex, sName) == -1)
     {
         return "ERROR: something didn't work";
     }
     return "OK";
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x0027F560
 const char* setpalettes(char* sCommand)
 {
-    AurAddPalette(0, "pal_skin01");
-    AurAddPalette(1, "pal_skin01");
-    AurAddPalette(2, "pal_hair01");
-    AurAddPalette(3, "pal_armor01");
-    AurAddPalette(4, "pal_cloth01");
+    AurSetPalette(0, "pal_skin01");
+    AurSetPalette(1, "pal_skin01");
+    AurSetPalette(2, "pal_hair01");
+    AurSetPalette(3, "pal_armor01");
+    AurSetPalette(4, "pal_cloth01");
     return "Palettes are set";
 }
 
-#endif
+// Dead code: not in the PC executable
+void Swap(void* pFirst, void* pSecond, unsigned int nSize)
+{
+    unsigned char* pTemp = new unsigned char[nSize];
+    memcpy(pTemp, pFirst, nSize);
+    memcpy(pFirst, pSecond, nSize);
+    memcpy(pSecond, pTemp, nSize);
+}
+
+// Dead code: not in the PC executable
+void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*pfnCompare)(const void*, const void*))
+{
+    for (int i = 1; i < (int)nCount; i++)
+    {
+        char* pItem = (char*)pBase + (i - 1) * nSize;
+        for (int j = i; j > 0; j--)
+        {
+            if (pfnCompare(pItem + nSize, pItem) >= 0)
+            {
+                break;
+            }
+            int nTemp = *(int*)(pItem + nSize);
+            *(int*)(pItem + nSize) = *(int*)pItem;
+            *(int*)pItem = nTemp;
+            pItem -= nSize;
+        }
+    }
+}

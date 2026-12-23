@@ -1512,15 +1512,6 @@ void CAurRoomGetBBox(CAurRoom* pRoom, Vector* pMinimum, Vector* pMaximum)
     *pMaximum = pRoom->m_vMaximum;
 }
 // Dead code: not in the PC executable
-void CAurRoomDisableFog(CAurRoom* pRoom)
-{
-    nodedata* pNodeData = pRoom->m_pData;
-    for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
-    {
-        pNodeData->m_lstTriMeshes[i]->m_bFog = 0;
-    }
-}
-// Dead code: not in the PC executable
 void CAurRoomEnableFog(CAurRoom* pRoom)
 {
     nodedata* pNodeData = pRoom->m_pData;
@@ -3936,9 +3927,9 @@ static inline void TraceScene()
 {
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002A6650
-void AurDisableRoomFog(CAurRoom* pRoom)
+void CAurRoomDisableFog(CAurRoom* pRoom)
 {
     nodedata* pData = pRoom->m_pData;
     for (int i = 0; i < pData->m_lstTriMeshes.m_nCount; i++)
@@ -3946,6 +3937,8 @@ void AurDisableRoomFog(CAurRoom* pRoom)
         pData->m_lstTriMeshes.m_pList[i]->m_bFog = 0;
     }
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002A6680
 char* disablefog(char* sArguments)
 {
@@ -3954,10 +3947,10 @@ char* disablefog(char* sArguments)
     {
         return "Cannot find room with that name";
     }
-    AurDisableRoomFog(pRoom);
+    CAurRoomDisableFog(pRoom);
     return "Success.";
 }
-#endif
+
 // Dead code: not in the PC executable
 // Xbox 0x002A66B0
 void Scene::ClearVisibility()
@@ -4279,9 +4272,9 @@ char* setfogofwar(char* sArguments)
     AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
     return "FOGGED";
 }
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002A5FC0
-void SetPartLightShadowing(Part* pPart, int bShadow)
+void SetShadows(Part* pPart, int bShadow)
 {
     PartLight* pLight = pPart->AsPartLight();
     if (pLight)
@@ -4291,30 +4284,36 @@ void SetPartLightShadowing(Part* pPart, int bShadow)
             pLight->m_bShadow = bShadow;
     }
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        SetPartLightShadowing(pPart->m_lstChildren.m_pList[i], bShadow);
+        SetShadows(pPart->m_lstChildren.m_pList[i], bShadow);
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002A6020
-char* SetGobLightShadowing(char* sArguments, int bShadow)
+char* SetShadowing(char* sArguments, int bShadow)
 {
     Gob* pGob = FindGob(sArguments);
     if (!pGob)
         return "no gob by that name";
     if (!pGob->m_bHasDynamicLights)
         return "no dynamic lights on that gob - nothing done";
-    SetPartLightShadowing(pGob->m_pRootPart, bShadow);
+    SetShadows(pGob->m_pRootPart, bShadow);
     return "success";
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002A6DE0
 char* enableshadowing(char* sArguments)
 {
-    return SetGobLightShadowing(sArguments, TRUE);
+    return SetShadowing(sArguments, TRUE);
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002A6DF0
 char* disableshadowing(char* sArguments)
 {
-    return SetGobLightShadowing(sArguments, FALSE);
+    return SetShadowing(sArguments, FALSE);
 }
-#endif
+
 // Dead code: not in the PC executable
 // Xbox 0x002A6E00
 char* initscenebsp(char* sArguments)
@@ -4688,40 +4687,6 @@ char* reshape(char* sArguments)
     Reshape(g_nScreenWidth, g_nScreenHeight);
     sprintf(sResult, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight, ViewAngle, clipnear, clipfar);
     return sResult;
-}
-
-// Dead code: not in the PC executable
-void SetShadows(Part* pPart, int bShadow)
-{
-    PartLight* pLight = pPart->AsPartLight();
-    if (pLight != NULL)
-    {
-        MdlNodeLight* pNode = (MdlNodeLight*)pLight->m_pMdlNode;
-        if (pNode->m_bAffectDynamic || pNode->m_nDynamicType)
-        {
-            pLight->m_bShadow = bShadow;
-        }
-    }
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-    {
-        SetShadows(pPart->m_lstChildren[i], bShadow);
-    }
-}
-
-// Dead code: not in the PC executable
-const char* SetShadowing(char* sName, int bShadow)
-{
-    Gob* pGob = FindGob(sName);
-    if (pGob == NULL)
-    {
-        return "no gob by that name";
-    }
-    if (!pGob->m_bHasDynamicLights)
-    {
-        return "no dynamic lights on that gob - nothing done";
-    }
-    SetShadows(pGob->m_pRootPart, bShadow);
-    return "success";
 }
 
 // Dead code: not in the PC executable

@@ -378,13 +378,13 @@ void AurRemoveDrawableSquare(unsigned long nSquare)
     }
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002A2770
 void AurRemoveAllDrawableSquares()
 {
     GLRender::RemoveAllDrawableSquares();
 }
-#endif
+
 // Dead code: not in the PC executable
 // Xbox 0x002A2780
 char* addsquaretorender(char* sArguments)

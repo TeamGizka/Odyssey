@@ -90,6 +90,53 @@ int lightcmp(const void* pFirst, const void* pSecond)
         return 1;
     return pLight2 < pLight1 ? 1 : -1;
 }
+
+// Dead code: not in the PC executable
+int shadowlightcmp(const void* pFirst, const void* pSecond)
+{
+    PartLight* pLight1 = (*(Part* const*)pFirst)->AsPartLight();
+    PartLight* pLight2 = (*(Part* const*)pSecond)->AsPartLight();
+    MdlNodeLight* pNode1 = (MdlNodeLight*)pLight1->m_pMdlNode;
+    MdlNodeLight* pNode2 = (MdlNodeLight*)pLight2->m_pMdlNode;
+    if (pLight1->m_bShadow && !pLight2->m_bShadow)
+        return -1;
+    if (!pLight1->m_bShadow && pLight2->m_bShadow)
+        return 1;
+    int nPriority1 = pLight1->m_nPriority ? pLight1->m_nPriority :
+                    pNode1->m_nPriority;
+    int nPriority2 = pLight2->m_nPriority ? pLight2->m_nPriority :
+                    pNode2->m_nPriority;
+    if (equal(pLight1->m_vColor, Vector()))
+        return 1;
+    else if (equal(pLight2->m_vColor, Vector()))
+        return -1;
+    else if (nPriority1 < nPriority2)
+        return -1;
+    else if (nPriority1 > nPriority2)
+        return 1;
+    else if (pLight1->m_nLightType == PartLight::LIGHTTYPE_STATIC &&
+        pLight2->m_nLightType > PartLight::LIGHTTYPE_STATIC)
+        return 1;
+    if (pLight1->m_nLightType == PartLight::LIGHTTYPE_DYNAMIC)
+    {
+        if (pLight2->m_nLightType == PartLight::LIGHTTYPE_STATIC ||
+            pLight2->m_nLightType == PartLight::LIGHTTYPE_SECONDARY)
+            return -1;
+    }
+    else if (pLight1->m_nLightType == PartLight::LIGHTTYPE_SECONDARY)
+    {
+        if (pLight2->m_nLightType == PartLight::LIGHTTYPE_STATIC)
+            return -1;
+    }
+    else if (pLight2->m_nLightType == PartLight::LIGHTTYPE_DYNAMIC)
+        return 1;
+    if (pLight1->m_fPriorityValue < pLight2->m_fPriorityValue)
+        return -1;
+    if (pLight1->m_fPriorityValue > pLight2->m_fPriorityValue)
+        return 1;
+    return pLight2 < pLight1 ? 1 : -1;
+}
+
 // PC 0x004A2A00  Xbox 0x002F3B50
 void SetLightGL(int nLight, const Vector& vPosition, const Vector& vColor,
                 const float& fRadius, const int& bAmbientOnly)
@@ -1367,16 +1414,6 @@ void AurSetHeadLightProperties(Vector vDiffuse, Vector vAmbient)
     headlightambient = vAmbient;
 }
 // Dead code: not in the PC executable
-void AurSetMaxLights(int nMaxLights)
-{
-    LightManager::m_nMaxLights = nMaxLights;
-}
-// Dead code: not in the PC executable
-void AurSetNumShadowLights(int nMaxShadowLights)
-{
-    LightManager::m_nMaxShadowLights = nMaxShadowLights;
-}
-// Dead code: not in the PC executable
 // Xbox 0x002F2940
 char* enableheadlight(char* sArguments)
 {
@@ -1405,17 +1442,21 @@ char* setheadlightproperties(char* sArguments)
     AurSetHeadLightProperties(vDiffuse, vAmbient);
     return "Success";
 }
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002F3770
-void LightManager::SetMaxLights(int nMaxLights)
+void AurSetMaxLights(int nMaxLights)
 {
-    m_nMaxLights = nMaxLights;
+    LightManager::m_nMaxLights = nMaxLights;
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002F3780
-void LightManager::SetMaxShadowLights(int nMaxShadowLights)
+void AurSetNumShadowLights(int nMaxShadowLights)
 {
-    m_nMaxShadowLights = nMaxShadowLights;
+    LightManager::m_nMaxShadowLights = nMaxShadowLights;
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002F3790
 char* numbershadowlights(char* sArguments)
 {
@@ -1425,9 +1466,11 @@ char* numbershadowlights(char* sArguments)
     {
         return "usage: numbershadowlights x";
     }
-    LightManager::SetMaxShadowLights(nLights);
+    AurSetNumShadowLights(nLights);
     return "Success.";
 }
+
+// Dead code: not in the PC executable
 // Xbox 0x002F37D0
 char* setmaxlights(char* sArguments)
 {
@@ -1437,7 +1480,6 @@ char* setmaxlights(char* sArguments)
     {
         return "Usage: setmaxlights <maxlights>";
     }
-    LightManager::SetMaxLights(nLights);
+    AurSetMaxLights(nLights);
     return "Success";
 }
-#endif

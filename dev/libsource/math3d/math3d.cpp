@@ -244,7 +244,7 @@ Quaternion operator+(const Quaternion& left, const Quaternion& right)
                       left.m_fY + right.m_fY, left.m_fZ + right.m_fZ);
 }
 // PC 0x004A9D30  Xbox 0x00277B60
-float quaternionDot(const Quaternion& left, const Quaternion& right)
+float dot(const Quaternion& left, const Quaternion& right)
 {
     return left.m_fW * right.m_fW + left.m_fX * right.m_fX +
            left.m_fY * right.m_fY + left.m_fZ * right.m_fZ;
@@ -268,7 +268,7 @@ Quaternion normalize(Quaternion quaternion)
 // PC 0x004A9E00  Xbox 0x00277C30
 Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
 {
-    float fDot = quaternionDot(first, second);
+    float fDot = dot(first, second);
     if (fDot < 0.0f)
     {
         first.m_fX = -first.m_fX;
@@ -979,6 +979,90 @@ float DistanceBetweenLines(const Vector& vFirstPoint, const Vector& vFirstDirect
                                                 vSecondPoint, vSecondPoint + vSecondDirection);
     }
     return fDistance;
+}
+
+#define SEGMENT_SMALL_NUM 0.00000001
+#define SEGMENT_SMALL_NUM_F 0.00000001f
+#define SEGMENT_DOT(a, b) ((a).m_fX * (b).m_fX + (a).m_fY * (b).m_fY + (a).m_fZ * (b).m_fZ)
+inline float SegmentAbs(float x) { return x < 0 ? -x : x; }
+#define SEGMENT_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// Dead code: not in the PC executable
+float ClosestDistanceBetweenSegments(const Vector& vFirstStart, const Vector& vFirstEnd,
+                                     const Vector& vSecondStart, const Vector& vSecondEnd)
+{
+    float sc = 0.0f;
+    Vector u = vFirstEnd - vFirstStart;
+    Vector v(vSecondEnd.m_fX - vSecondStart.m_fX, vSecondEnd.m_fY - vSecondStart.m_fY,
+             vSecondEnd.m_fZ - vSecondStart.m_fZ);
+    Vector w = vFirstStart - vSecondStart;
+    float a = SEGMENT_DOT(u, u);
+    float b = SEGMENT_DOT(u, v);
+    float c = SEGMENT_DOT(v, v);
+    float d = SEGMENT_DOT(u, w);
+    float e = SEGMENT_DOT(v, w);
+    float D = a * c - b * b;
+    float sN, sD = D;
+    float tc, tN, tD = D;
+
+    if (D < SEGMENT_SMALL_NUM)
+    {
+        sN = 0.0f;
+        sD = 1.0f;
+        tN = e;
+        tD = c;
+    }
+    else
+    {
+        sN = b * e - c * d;
+        tN = a * e - b * d;
+        if (sN < 0.0)
+        {
+            sN = 0.0f;
+            tN = e;
+            tD = c;
+        }
+        else if (sN > sD)
+        {
+            sN = sD;
+            tN = e + b;
+            tD = c;
+        }
+    }
+
+    if (tN < 0.0)
+    {
+        tN = 0.0f;
+        if (-d < 0.0)
+            sN = 0.0f;
+        else if (-d > a)
+            sN = sD;
+        else
+        {
+            sN = -d;
+            sD = a;
+        }
+    }
+    else if (tN > tD)
+    {
+        tN = tD;
+        if (-d + b < 0.0)
+            sN = 0.0f;
+        else if (-d + b > a)
+            sN = sD;
+        else
+        {
+            sN = -d + b;
+            sD = a;
+        }
+    }
+
+    sc = fabs(sN) < SEGMENT_SMALL_NUM_F ? 0.0f : sN / sD;
+    tc = fabs(tN) < SEGMENT_SMALL_NUM_F ? 0.0f : tN / tD;
+
+    Vector dP = w + (sc * u) - (tc * v);
+    return SEGMENT_MAX(SegmentAbs(dP.m_fX),
+                       SEGMENT_MAX(SegmentAbs(dP.m_fY), SegmentAbs(dP.m_fZ)));
 }
 // PC 0x004AC110  Xbox 0x0027AC70
 Vector InterpolateBezier(const Vector& vStart, const Vector& vEnd,

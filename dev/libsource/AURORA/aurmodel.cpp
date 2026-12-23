@@ -4530,14 +4530,15 @@ const char* lasthitpart(char* sCommand)
 {
     return hitpartname ? hitpartname : "NULL";
 }
-#ifdef _XBOX
+
+// Dead code: not in the PC executable
 // Xbox 0x002953B0
 const char* spewpltnames(char* sCommand)
 {
     spewpltfp = fopen("D:\\override\\filenamesofplts", "wb");
     return "SPEWING";
 }
-#endif
+
 // Dead code: not in the PC executable
 // Xbox 0x002953D0
 const char* quitspewing(char* sCommand)
@@ -4996,8 +4997,12 @@ const char* controlpart(char* sCommand)
 
 #ifdef _XBOX
 
-#define DOGANMODELS_ITERATIONS 500
 // Xbox 0x0029DC50
+#endif
+
+#define DOGANMODELS_ITERATIONS 500
+
+// Dead code: not in the PC executable
 const char* doganmodels(char* sCommand)
 {
     unsigned short anColors[10] = {2, 0x104, 0x200, 0x200, 0x400, 0x500, 0x500, 0x624, 0x629, 0x629};
@@ -5040,7 +5045,6 @@ const char* doganmodels(char* sCommand)
     }
     return "SUCKY-SUCKY?  FIVE DOLLAR!";
 }
-#endif
 
 #ifdef _XBOX
 void Gob::ReattachReference(CAurObject* pObject, char* sPart)  // PC 0x00446EE0  Xbox 0x0029B120
@@ -5190,4 +5194,10 @@ void GobRenderLast(CAurObject* pObject)
         pGob->m_pScene->ChildRemove(pGob);
         pGob->m_pScene->ChildAdd(pGob);
     }
+}
+
+// Dead code: not in the PC executable
+CAurObject* VoidToCAurObject(void* pObject)
+{
+    return (CAurObject*)pObject;
 }

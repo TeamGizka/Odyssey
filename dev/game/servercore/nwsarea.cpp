@@ -3684,8 +3684,8 @@ BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 }
 
 #include "aurconsole.h"
-void AurRemoveAllDrawableSquares();
 #endif
+void AurRemoveAllDrawableSquares();
 // Dead code: not in the PC executable
 // Xbox 0x001CB810
 static char* TestPathPoints(char* szArgs)
@@ -3698,13 +3698,16 @@ static char* TestPathPoints(char* szArgs)
     g_pAppManager->GetServerExoApp()->GetModule()->TestPathPoint(szArgs);
     return "SUSSESS";
 }
-#ifdef _XBOX
+
+// Dead code: not in the PC executable
 // Xbox 0x001CB860
 static char* ClearPathPoints(char* szArgs)
 {
     AurRemoveAllDrawableSquares();
     return "SUSSESS";
 }
+
+#ifdef _XBOX
 
 ConsoleFunc ConVg_nBSPWidth("g_nBSPWidth", &g_nBSPWidth);
 ConsoleFunc ConVg_nBSPHeight("g_nBSPHeight", &g_nBSPHeight);
