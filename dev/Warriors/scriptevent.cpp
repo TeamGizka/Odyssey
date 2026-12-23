@@ -135,7 +135,10 @@ BOOL CScriptEvent::operator==(const CScriptEvent& cEvent) const
 
     for (i = 0; i < m_sParamString.num; i++)
     {
-        if (m_sParamString.element[i] != cEvent.m_sParamString.element[i])
+        const CExoString* pOther = cEvent.m_sParamString.element;
+        const CExoString* pThis = m_sParamString.element;
+
+        if (pThis[i] != pOther[i])
         {
             return FALSE;
         }
