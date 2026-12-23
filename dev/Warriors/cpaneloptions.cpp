@@ -786,7 +786,7 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
             pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
             lSliders[nIndex] = pToggle;
         }
-        pLabel->m_cText.SetStrRef(aButtonStrRefLabels[nIndex]);
+        pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
         cLabelExtent.m_nHeight = 25;
         pLabel->SetExtent(cLabelExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
