@@ -1177,8 +1177,8 @@ BOOL CExoSound::LoadSoundCueList()
         char* szBank = strtok(NULL, szLineEnd) + 1;
         if (szBank == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
 
-        m_pSoundBanks[nBank].SetName(szBank);
-        m_pWaveBanks[nBank].SetName(szBank);
+        m_pSoundBanks[nBank].SetName(CExoString(szBank));
+        m_pWaveBanks[nBank].SetName(CExoString(szBank));
 
         // The sound bank plays the waves of its wave bank
         m_pSoundBanks[nBank].m_pData->m_pWaveBankData = m_pWaveBanks[nBank].m_pData;
