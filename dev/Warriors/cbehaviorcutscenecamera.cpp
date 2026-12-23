@@ -422,8 +422,8 @@ Vector CCutsceneSmoothPath::Update(float fTimeStep)
     {
         fFraction = m_fElapsed / m_fTime;
     }
-    Vector vStart(0.0f, 0.0f, 0.0f);
     Vector vPrevious(0.0f, 0.0f, 0.0f);
+    Vector vStart(0.0f, 0.0f, 0.0f);
     Vector vEnd(0.0f, 0.0f, 0.0f);
     Vector vNext(0.0f, 0.0f, 0.0f);
     int nWaypoint = (int)(m_nNumWaypoints * fFraction);
@@ -435,47 +435,58 @@ Vector CCutsceneSmoothPath::Update(float fTimeStep)
     if (nWaypoint == 0)
     {
         pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[0])->AsCCameraWaypoint();
+        if (pWaypoint != NULL)
+        {
+            vPrevious = pWaypoint->m_cPositional.m_vPosition;
+        }
     }
     else
     {
         pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint - 1])->AsCCameraWaypoint();
+        if (pWaypoint != NULL)
+        {
+            vPrevious = pWaypoint->m_cPositional.m_vPosition;
+        }
     }
-    if (pWaypoint != NULL)
-    {
-        vPrevious = pWaypoint->m_cPositional.m_vPosition;
-    }
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    pWaypoint = pCampaign->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+    pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
     if (pWaypoint != NULL)
     {
         vStart = pWaypoint->m_cPositional.m_vPosition;
     }
-    if (nWaypoint + 1 >= m_nNumWaypoints)
-    {
-        pWaypoint = pCampaign->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
-    }
-    else
+    if (nWaypoint + 1 < m_nNumWaypoints)
     {
         pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint + 1])->AsCCameraWaypoint();
-    }
-    if (pWaypoint != NULL)
-    {
-        vEnd = pWaypoint->m_cPositional.m_vPosition;
-    }
-    if (nWaypoint + 2 >= m_nNumWaypoints)
-    {
-        pWaypoint = pCampaign->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+        if (pWaypoint != NULL)
+        {
+            vEnd = pWaypoint->m_cPositional.m_vPosition;
+        }
     }
     else
     {
-        pWaypoint = pCampaign->GetGameObject(m_oidWaypoints[nWaypoint + 2])->AsCCameraWaypoint();
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+        if (pWaypoint != NULL)
+        {
+            vEnd = pWaypoint->m_cPositional.m_vPosition;
+        }
     }
-    if (pWaypoint != NULL)
+    if (nWaypoint + 2 < m_nNumWaypoints)
     {
-        vNext = pWaypoint->m_cPositional.m_vPosition;
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint + 2])->AsCCameraWaypoint();
+        if (pWaypoint != NULL)
+        {
+            vNext = pWaypoint->m_cPositional.m_vPosition;
+        }
+    }
+    else
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+        if (pWaypoint != NULL)
+        {
+            vNext = pWaypoint->m_cPositional.m_vPosition;
+        }
     }
     Vector vPosition;
-    vPosition = vPrevious * (fStep2 - fStep3 * 0.5f - fStep * 0.5f) + vStart * (fStep3 * 1.5f - fStep2 * 2.5f + 1.0f) + vEnd * (fStep2 * 2.0f - fStep3 * 1.5f + fStep * 0.5f) + vNext * (fStep3 * 0.5f - fStep2 * 0.5f);
+    vPosition = (fStep2 - fStep3 * 0.5f - fStep * 0.5f) * vPrevious + (fStep3 * 1.5f - fStep2 * 2.5f + 1.0f) * vStart + (fStep2 * 2.0f - fStep3 * 1.5f + fStep * 0.5f) * vEnd + (fStep3 * 0.5f - fStep2 * 0.5f) * vNext;
     m_fElapsed += fTimeStep;
     return vPosition;
 }
