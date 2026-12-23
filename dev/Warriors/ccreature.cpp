@@ -3629,27 +3629,27 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
         int nSwing = (int)pEventData;
         if (nSwing < SWING_SOUND_NUM)
         {
-            switch (nSwing)
+            if (nSwing < SWING_SOUND_APPEARANCE_1 || nSwing > SWING_SOUND_APPEARANCE_3)
             {
-            default:
                 ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(CExoString(asSwingCues[nSwing]), -1);
                 g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
-                break;
-            case SWING_SOUND_APPEARANCE_1:
-            case SWING_SOUND_APPEARANCE_2:
-            case SWING_SOUND_APPEARANCE_3:
-                {
-                    CExoString sCue;
-                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), "SwingSound", &sCue);
-                    sCue = sCue + CExoString(nSwing - (SWING_SOUND_APPEARANCE_1 - 1));
-                    ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(sCue, -1);
-                    g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
-                }
-                break;
+            }
+            else
+            {
+                CExoString sCue;
+                g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), "SwingSound", &sCue);
+                sCue = sCue + CExoString(nSwing - (SWING_SOUND_APPEARANCE_1 - 1));
+                ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(sCue, -1);
+                g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
             }
         }
     }
 }
+//
+//
+//
+//
+//
 
 // PC 0x004BA1D0
 void AttackSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
