@@ -2008,11 +2008,11 @@ BOOL CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal
     {
         return FALSE;
     }
-    if (GetTag().CompareNoCase("baodur") && pFeat->m_bBaoDur == 0xff)
+    if (GetTag().CompareNoCase("baodur") && pFeat->m_nBaoDur == 0xff)
     {
         return FALSE;
     }
-    if (GetTag().CompareNoCase("kreia") && pFeat->m_bKreia == 0xff)
+    if (GetTag().CompareNoCase("kreia") && pFeat->m_nKreia == 0xff)
     {
         return FALSE;
     }
@@ -2248,12 +2248,12 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                                  GetClassLevel(m_nClassCount - 1))
                         {
                             if (GetTag().CompareNoCase("baodur") &&
-                                pFeat->m_bBaoDur == 0xff)
+                                pFeat->m_nBaoDur == 0xff)
                             {
                                 continue;
                             }
                             if (GetTag().CompareNoCase("kreia") &&
-                                pFeat->m_bKreia == 0xff)
+                                pFeat->m_nKreia == 0xff)
                             {
                                 continue;
                             }
@@ -2278,8 +2278,8 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                     }
                     else if (GetTag().CompareNoCase("handmaiden"))
                     {
-                        if (pFeat->m_bHandmaiden > 0 &&
-                            pFeat->m_bHandmaiden == nTotalLevel)
+                        if (pFeat->m_nHandmaiden > 0 &&
+                            pFeat->m_nHandmaiden == nTotalLevel)
                         {
                             m_lstFeats.AddUnique(i);
                             if (pList != NULL)
@@ -2290,8 +2290,8 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                     }
                     else if (GetTag().CompareNoCase("baodur"))
                     {
-                        if (pFeat->m_bBaoDur > 0 &&
-                            pFeat->m_bBaoDur == nTotalLevel)
+                        if (pFeat->m_nBaoDur > 0 &&
+                            pFeat->m_nBaoDur == nTotalLevel)
                         {
                             m_lstFeats.AddUnique(i);
                             if (pList != NULL)
@@ -2302,8 +2302,8 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                     }
                     else if (GetTag().CompareNoCase("hanharr"))
                     {
-                        if (pFeat->m_bHanharr > 0 &&
-                            pFeat->m_bHanharr == nTotalLevel)
+                        if (pFeat->m_nHanharr > 0 &&
+                            pFeat->m_nHanharr == nTotalLevel)
                         {
                             m_lstFeats.AddUnique(i);
                             if (pList != NULL)
@@ -2314,8 +2314,8 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                     }
                     else if (GetTag().CompareNoCase("hk47"))
                     {
-                        if (pFeat->m_bHK47 > 0 &&
-                            pFeat->m_bHK47 == nTotalLevel)
+                        if (pFeat->m_nHK47 > 0 &&
+                            pFeat->m_nHK47 == nTotalLevel)
                         {
                             m_lstFeats.AddUnique(i);
                             if (pList != NULL)
@@ -2326,8 +2326,8 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                     }
                     else if (GetTag().CompareNoCase("g0t0"))
                     {
-                        if (pFeat->m_bG0T0 > 0 &&
-                            pFeat->m_bG0T0 == nTotalLevel)
+                        if (pFeat->m_nG0T0 > 0 &&
+                            pFeat->m_nG0T0 == nTotalLevel)
                         {
                             m_lstFeats.AddUnique(i);
                             if (pList != NULL)
@@ -2338,8 +2338,8 @@ void CSWCLevelUpStats::AddGrantedFeats(CExoArrayList<unsigned long>* pList,
                     }
                     else if (GetTag().CompareNoCase("atton"))
                     {
-                        if (pFeat->m_bAtton > 0 &&
-                            pFeat->m_bAtton == nTotalLevel)
+                        if (pFeat->m_nAtton > 0 &&
+                            pFeat->m_nAtton == nTotalLevel)
                         {
                             m_lstFeats.AddUnique(i);
                             if (pList != NULL)

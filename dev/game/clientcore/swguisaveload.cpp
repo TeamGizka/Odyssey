@@ -1361,7 +1361,7 @@ void KOTOR_LAUNCH_OPTIONS_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)
     m_nVolumeFX = pRes->ReadFieldBYTE(&stStruct, "VOLUMEFX", bSuccess, m_nVolumeFX);
     m_nNumMovies = pRes->ReadFieldBYTE(&stStruct, "NUMMOVIES", bSuccess, m_nNumMovies);
     m_nCurSithLord = pRes->ReadFieldBYTE(&stStruct, "MAINSITHLORD", bSuccess, 0);
-    m_bGameCompleted = pRes->ReadFieldBYTE(&stStruct, "GAMECOMPLETED", bSuccess, 0);
+    m_nGameCompleted = pRes->ReadFieldBYTE(&stStruct, "GAMECOMPLETED", bSuccess, 0);
     m_nUnlockedSongs = pRes->ReadFieldDWORD(&stStruct, "MUSICUNLOCKED", bSuccess, 0);
     m_nPCGender = pRes->ReadFieldBYTE(&stStruct, "PCGENDER", bSuccess, 0);
     m_nAppearanceType = pRes->ReadFieldWORD(&stStruct, "APPEARANCETYPE", bSuccess, 0);

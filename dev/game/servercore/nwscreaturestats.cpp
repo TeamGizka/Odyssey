@@ -5975,11 +5975,11 @@ BOOL CSWSCreatureStats::CanChooseFeat(unsigned short nFeat, unsigned char nNorma
     {
         return FALSE;
     }
-    if (m_pCreature->m_sTag.CompareNoCase("baodur") && (char)pFeat->m_bBaoDur == -1)
+    if (m_pCreature->m_sTag.CompareNoCase("baodur") && (char)pFeat->m_nBaoDur == -1)
     {
         return FALSE;
     }
-    if (m_pCreature->m_sTag.CompareNoCase("kreia") && (char)pFeat->m_bKreia == -1)
+    if (m_pCreature->m_sTag.CompareNoCase("kreia") && (char)pFeat->m_nKreia == -1)
     {
         return FALSE;
     }
@@ -6201,11 +6201,11 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     if (nGrantedLevel == nClassLevel)
                     {
                         CSWFeat* pFeat = g_pRules->GetFeat(nFeat);
-                        if (GetCreature()->GetTag().CompareNoCase("baodur") && pFeat != NULL && pFeat->m_bBaoDur == 0xFF)
+                        if (GetCreature()->GetTag().CompareNoCase("baodur") && pFeat != NULL && pFeat->m_nBaoDur == 0xFF)
                         {
                             continue;
                         }
-                        if (GetCreature()->GetTag().CompareNoCase("kreia") && pFeat != NULL && pFeat->m_bKreia == 0xFF)
+                        if (GetCreature()->GetTag().CompareNoCase("kreia") && pFeat != NULL && pFeat->m_nKreia == 0xFF)
                         {
                             continue;
                         }
@@ -6227,7 +6227,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     {
                         continue;
                     }
-                    nNPCLevel = pFeat->m_bHandmaiden;
+                    nNPCLevel = pFeat->m_nHandmaiden;
                 }
                 else if (GetCreature()->GetTag().CompareNoCase("baodur"))
                 {
@@ -6236,7 +6236,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     {
                         continue;
                     }
-                    nNPCLevel = pFeat->m_bBaoDur;
+                    nNPCLevel = pFeat->m_nBaoDur;
                 }
                 else if (GetCreature()->GetTag().CompareNoCase("hanharr"))
                 {
@@ -6245,7 +6245,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     {
                         continue;
                     }
-                    nNPCLevel = pFeat->m_bHanharr;
+                    nNPCLevel = pFeat->m_nHanharr;
                 }
                 else if (GetCreature()->GetTag().CompareNoCase("hk47"))
                 {
@@ -6254,7 +6254,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     {
                         continue;
                     }
-                    nNPCLevel = pFeat->m_bHK47;
+                    nNPCLevel = pFeat->m_nHK47;
                 }
                 else if (GetCreature()->GetTag().CompareNoCase("g0t0"))
                 {
@@ -6263,7 +6263,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     {
                         continue;
                     }
-                    nNPCLevel = pFeat->m_bG0T0;
+                    nNPCLevel = pFeat->m_nG0T0;
                 }
                 else if (GetCreature()->GetTag().CompareNoCase("atton"))
                 {
@@ -6272,7 +6272,7 @@ void CSWSCreatureStats::AutoLevelup(BOOL bFeedback)
                     {
                         continue;
                     }
-                    nNPCLevel = pFeat->m_bAtton;
+                    nNPCLevel = pFeat->m_nAtton;
                 }
                 else
                 {

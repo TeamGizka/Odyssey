@@ -26,13 +26,13 @@ CSWFeat::CSWFeat()
     m_bTargetSelf = 0;
     m_bHostileFeat = 0;
     m_bAvailable = 1;
-    m_bHandmaiden = 0;
-    m_bBaoDur = 0;
-    m_bHanharr = 0;
-    m_bHK47 = 0;
-    m_bG0T0 = 0;
-    m_bAtton = 0;
-    m_bKreia = 0;
+    m_nHandmaiden = 0;
+    m_nBaoDur = 0;
+    m_nHanharr = 0;
+    m_nHK47 = 0;
+    m_nG0T0 = 0;
+    m_nAtton = 0;
+    m_nKreia = 0;
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40
 CSWFeat::~CSWFeat()

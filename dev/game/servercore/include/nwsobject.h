@@ -2099,7 +2099,7 @@ public:
     BOOL m_bTaunt;
     BOOL m_bForcedWalk;
     unsigned char m_nVisionType;
-    unsigned char m_bDebilitated;
+    unsigned char m_nState;
     unsigned long m_nEffectSpellId;
 
 

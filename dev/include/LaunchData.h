@@ -38,7 +38,7 @@ struct KOTOR_LAUNCH_OPTIONS_DATA
     unsigned char m_nNumMovies;
     unsigned char m_aMoviesShown[11];
     unsigned char m_nCurSithLord;
-    unsigned char m_bGameCompleted;
+    unsigned char m_nGameCompleted;
     unsigned long m_nUnlockedSongs;
     unsigned char m_nPCGender;
     unsigned short m_nAppearanceType;

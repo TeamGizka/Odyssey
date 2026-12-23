@@ -57,7 +57,7 @@ public:
     CExoStreamingSoundSource* m_pStreamingSound;
     int m_nMusicResType;
     CExoString m_sCurrentSong;
-    int m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];
+    BOOL m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];
     BOOL m_bLooping;
     int m_nSavedVolume;
 #else
@@ -95,7 +95,7 @@ public:
     BOOL m_bPlaying;
     int m_nNumSongs;
     int m_nVolume;
-    int m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];
+    BOOL m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];
 #endif
 };
 

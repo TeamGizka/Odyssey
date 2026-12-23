@@ -2573,7 +2573,7 @@ void KOTOR_LAUNCH_OPTIONS_DATA::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)  
     pRes->WriteFieldBYTE(&stStruct, m_nVolumeMovie, "VOLUMEMOVIE");
     pRes->WriteFieldBYTE(&stStruct, m_nNumMovies, "NUMMOVIES");
     pRes->WriteFieldBYTE(&stStruct, m_nCurSithLord, "MAINSITHLORD");
-    pRes->WriteFieldBYTE(&stStruct, m_bGameCompleted, "GAMECOMPLETED");
+    pRes->WriteFieldBYTE(&stStruct, m_nGameCompleted, "GAMECOMPLETED");
     pRes->WriteFieldDWORD(&stStruct, m_nUnlockedSongs, "MUSICUNLOCKED");
     pRes->WriteFieldBYTE(&stStruct, m_nPCGender, "PCGENDER");
     pRes->WriteFieldWORD(&stStruct, m_nAppearanceType, "APPEARANCETYPE");

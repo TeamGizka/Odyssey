@@ -191,7 +191,7 @@ public:
     int m_nDebugFlags;
     unsigned char m_nCurSithLord;
     unsigned long m_nUnlockedSongs;
-    unsigned char m_bGameCompleted;
+    unsigned char m_nGameCompleted;
     unsigned char m_nPCGender;
     unsigned short m_nAppearanceType;
     unsigned char m_nBodyVariation;
@@ -217,7 +217,7 @@ public:
     float m_fGuiScale;
     BOOL m_bMouseTeleporting;
     unsigned char m_nCurSithLord;
-    unsigned char m_bGameCompleted;
+    unsigned char m_nGameCompleted;
     unsigned char m_nPCGender;
     unsigned short m_nAppearanceType;
     unsigned char m_nBodyVariation;

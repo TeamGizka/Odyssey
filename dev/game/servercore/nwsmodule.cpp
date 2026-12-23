@@ -2147,7 +2147,7 @@ void CSWSModule::PackPlayerCharacterListIntoMessage(CSWSPlayer* pPlayer,
 
         pCharacter->m_lsFirstName = pEntry->m_lsFirstName;
         pCharacter->m_lsLastName = pEntry->m_lsLastName;
-        pCharacter->m_bCharacterExists =
+        pCharacter->m_nType =
             NWPlayerCharacterList_st::CHARACTER_LIST_MODULE_PLAYER;
         sPortrait.Format("%i", (unsigned short)nIndex);
         cPortrait = sPortrait;

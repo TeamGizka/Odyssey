@@ -357,37 +357,37 @@ public:
 
     void SetHandmaiden(unsigned char nLevel)  // Xbox 0x002C0550
     {
-        m_bHandmaiden = nLevel;
+        m_nHandmaiden = nLevel;
     }
 
     void SetBaoDur(unsigned char nLevel)
     {
-        m_bBaoDur = nLevel;
+        m_nBaoDur = nLevel;
     }
 
     void SetHanharr(unsigned char nLevel)
     {
-        m_bHanharr = nLevel;
+        m_nHanharr = nLevel;
     }
 
     void SetHK47(unsigned char nLevel)
     {
-        m_bHK47 = nLevel;
+        m_nHK47 = nLevel;
     }
 
     void SetG0T0(unsigned char nLevel)
     {
-        m_bG0T0 = nLevel;
+        m_nG0T0 = nLevel;
     }
 
     void SetAtton(unsigned char nLevel)
     {
-        m_bAtton = nLevel;
+        m_nAtton = nLevel;
     }
 
     void SetKreia(unsigned char nLevel)
     {
-        m_bKreia = nLevel;
+        m_nKreia = nLevel;
     }
 
     long m_nSuccessor;
@@ -421,13 +421,13 @@ public:
     unsigned short GetPrereqFeat2() { return m_nPrereqFeat2; }
     unsigned short m_lstOrPrereqFeats[MAX_OR_PREREQ_FEATS];
     unsigned short m_nRequiredSkill;
-    unsigned char m_bHandmaiden;
-    unsigned char m_bBaoDur;
-    unsigned char m_bHanharr;
-    unsigned char m_bHK47;
-    unsigned char m_bG0T0;
-    unsigned char m_bAtton;
-    unsigned char m_bKreia;
+    unsigned char m_nHandmaiden;
+    unsigned char m_nBaoDur;
+    unsigned char m_nHanharr;
+    unsigned char m_nHK47;
+    unsigned char m_nG0T0;
+    unsigned char m_nAtton;
+    unsigned char m_nKreia;
 };
 
 class CFeatUseListEntry

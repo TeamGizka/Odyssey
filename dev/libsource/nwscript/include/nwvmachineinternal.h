@@ -226,7 +226,7 @@ public:
     CVirtualMachineFile m_aVMFile[VM_MAX_SCRIPTS];
 #endif
     CVirtualMachineScript m_aScripts[VM_MAX_SCRIPTS];
-    int m_abValidObjectRunScript[VM_MAX_SCRIPTS];
+    BOOL m_abValidObjectRunScript[VM_MAX_SCRIPTS];
     OBJECT_ID m_aoidObjectRunScript[VM_MAX_SCRIPTS];
     CVirtualMachineStack m_cStack;
     int m_nReturnStackPointer;

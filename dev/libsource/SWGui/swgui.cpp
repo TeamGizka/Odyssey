@@ -15,7 +15,7 @@ template <> void CExoArrayList<CSWGuiPanel*>::Insert(CSWGuiPanel* value, int nIn
 #endif
 
 
-int g_bDrawSafeRegion = 0;
+BOOL g_bDrawSafeRegion = 0;
 
 CExoString CSWGuiManager::FULLSCREEN_BGS[5] = {
     "back", "store", "pazaak", "map", "comp"

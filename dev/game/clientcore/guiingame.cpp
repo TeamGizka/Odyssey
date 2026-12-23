@@ -219,7 +219,7 @@ CGuiInGame::CGuiInGame()
     m_bReplyPending = FALSE;
     m_LevelUpMode = 0;
     m_nLastGuiPanel = SCREEN_EQUIP;
-    m_bShowPauseGui = FALSE;
+    m_nSWGuiState = 0;
     m_pPartySelection = 0;
     m_pDialogTop = NULL;
     m_pDialogLetterbox = NULL;
@@ -2425,19 +2425,19 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
     switch (nStatus)
     {
     case GUISTATUS_SHOW_MAIN_INTERFACE:
-        if (m_bShowPauseGui != GUISTATE_HIDDEN)
-            m_bShowPauseGui = GUISTATE_MAIN_INTERFACE;
+        if (m_nSWGuiState != GUISTATE_HIDDEN)
+            m_nSWGuiState = GUISTATE_MAIN_INTERFACE;
         break;
     case GUISTATUS_DIALOG:
-        m_bShowPauseGui = GUISTATE_DIALOG;
+        m_nSWGuiState = GUISTATE_DIALOG;
         break;
     case GUISTATUS_HIDE_MAIN_INTERFACE:
-        if (m_bShowPauseGui != GUISTATE_DIALOG)
-            m_bShowPauseGui = GUISTATE_HIDDEN;
+        if (m_nSWGuiState != GUISTATE_DIALOG)
+            m_nSWGuiState = GUISTATE_HIDDEN;
         break;
     case GUISTATUS_RESTORE_MAIN_INTERFACE:
-        if (m_bShowPauseGui != GUISTATE_DIALOG)
-            m_bShowPauseGui = GUISTATE_MAIN_INTERFACE;
+        if (m_nSWGuiState != GUISTATE_DIALOG)
+            m_nSWGuiState = GUISTATE_MAIN_INTERFACE;
         break;
     default:
         return;
@@ -2445,7 +2445,7 @@ void CGuiInGame::SetSWGuiStatus(int nStatus, BOOL bActive)
 
     if (m_bItemCreateMenuAvailable && m_pGuiManager != NULL)
     {
-        if (m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
+        if (m_nSWGuiState == GUISTATE_MAIN_INTERFACE)
         {
             if (m_pGuiManager->PanelExists(m_pMainInterface) == 0)
             {
@@ -3221,7 +3221,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // Xbox 0x00058
             case 11:
                 if (m_pPausePanel != NULL)
                     m_pPausePanel->SetPauseReason(nReason);
-                if (m_bShowPauseGui == TRUE ||
+                if (m_nSWGuiState == TRUE ||
                     g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
                 {
                     if (m_pPausePanel != NULL &&
@@ -3268,7 +3268,7 @@ void CGuiInGame::SetPaused(BOOL bPaused, unsigned char nReason)  // PC 0x0068070
                 bPauseGuiEnabled = TRUE;
                 if (m_pPausePanel != NULL)
                     m_pPausePanel->SetPauseReason(nReason);
-                if (m_bShowPauseGui == TRUE ||
+                if (m_nSWGuiState == GUISTATE_MAIN_INTERFACE ||
                     g_pAppManager->GetClientExoApp()->GetMiniGame() != NULL)
                 {
                     if (m_pPausePanel != NULL &&
@@ -5702,7 +5702,7 @@ void CGuiInGame::UpdateAreaTransitionGUI()  // PC 0x00684920 GOG 0x006846C0
         if (g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
             (pModule = g_pAppManager->GetClientExoApp()->GetModule())->m_pArea != 0 &&
             (pServerArea = pModule->m_pArea->GetServerArea()) != 0 &&
-            m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
+            m_nSWGuiState == GUISTATE_MAIN_INTERFACE)
         {
             Vector vPosition = m_pAreaTransition->m_vTransitionPosition;
             if (m_pAreaTransition->m_oidTransitionObject == m_oidAreaTransition &&
@@ -5745,7 +5745,7 @@ void CGuiInGame::UpdateAreaTransitionGUI(OBJECT_ID oidArea,  // Xbox 0x0005CAA0
         (pModule = g_pAppManager->GetClientExoApp()->GetModule())->m_pArea != 0 &&
         (pServerArea = pModule->GetArea()->GetServerArea()) != 0 &&
         oidArea != OBJECT_INVALID &&
-        m_bShowPauseGui == GUISTATE_MAIN_INTERFACE)
+        m_nSWGuiState == GUISTATE_MAIN_INTERFACE)
     {
         if (pServerArea->m_bTransitionPending)
         {

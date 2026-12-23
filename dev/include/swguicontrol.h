@@ -324,7 +324,7 @@ public:
     unsigned long m_bToolTipShown : 1;
 #endif
     unsigned long m_nEvent;
-    int m_bSelected;
+    BOOL m_bSelected;
     int m_nID;
     char m_nClickSound;
     char m_nFocusSound;

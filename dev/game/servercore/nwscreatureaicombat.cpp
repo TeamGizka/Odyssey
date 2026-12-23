@@ -77,9 +77,9 @@ BOOL CSWSCreature::IsDebilitated(BOOL bCheckMeditation)
 {
     int bDebilitated = FALSE;
 
-    if ((m_bDebilitated > 0 &&
-         m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-         m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
+    if ((m_nState > 0 &&
+         m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+         m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
         GetDeadTemp() != 0)
     {
         bDebilitated = TRUE;
@@ -3456,9 +3456,9 @@ void CSWSCreature::ResolveRangedAnimations(CSWSObject* pTarget,
         if (pCreature != NULL)
         {
             BOOL bDebilitated = FALSE;
-            if ((pCreature->m_bDebilitated > 0 &&
-                 pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-                 pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
+            if ((pCreature->m_nState > 0 &&
+                 pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+                 pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
                 pCreature->GetDeadTemp() != 0)
             {
                 bDebilitated = TRUE;
@@ -3480,9 +3480,9 @@ void CSWSCreature::ResolveRangedAnimations(CSWSObject* pTarget,
             }
 
             BOOL bTargetDebilitated = FALSE;
-            if ((pCreature->m_bDebilitated > 0 &&
-                 pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-                 pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
+            if ((pCreature->m_nState > 0 &&
+                 pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+                 pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
                 pCreature->GetDeadTemp() != 0)
             {
                 bTargetDebilitated = TRUE;
@@ -3942,9 +3942,9 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     }
 
     BOOL bDebilitated = FALSE;
-    if ((pCreature->m_bDebilitated > 0 &&
-         pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-         pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
+    if ((pCreature->m_nState > 0 &&
+         pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+         pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
         pCreature->GetDeadTemp() != 0)
     {
         bDebilitated = TRUE;
@@ -3956,9 +3956,9 @@ void CSWSCreature::ResolveMeleeAnimations(int nAttackNumber, int nTotalAttacks,
     m_pcCombatRound->m_bTargetDebilitated = bDebilitated;
 
     BOOL bTargetDebilitated = FALSE;
-    if ((pCreature->m_bDebilitated > 0 &&
-         pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-         pCreature->m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
+    if ((pCreature->m_nState > 0 &&
+         pCreature->m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+         pCreature->m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED) ||
         pCreature->GetDeadTemp() != 0)
     {
         bTargetDebilitated = TRUE;
@@ -4636,9 +4636,9 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
 // Dead code: not in the PC executable
 BOOL CSWSCreature::GetFlatFooted()
 {
-    if (m_bDebilitated == CSWSEffectListHandler::STATE_STUN ||
-        m_bDebilitated == CSWSEffectListHandler::STATE_MIND_TRICK ||
-        m_bDebilitated == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
+    if (m_nState == CSWSEffectListHandler::STATE_STUN ||
+        m_nState == CSWSEffectListHandler::STATE_MIND_TRICK ||
+        m_nState == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
     {
         return TRUE;
     }

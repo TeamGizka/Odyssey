@@ -711,7 +711,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         if (pStats->GetTag().CompareNoCase("handmaiden"))
         {
-            if (pFeat->m_bHandmaiden > 0)
+            if (pFeat->m_nHandmaiden > 0)
             {
                 bCompanionFeat = TRUE;
                 bSelectable = TRUE;
@@ -719,11 +719,11 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         else if (pStats->GetTag().CompareNoCase("baodur"))
         {
-            if (pFeat->m_bBaoDur == 0xff)
+            if (pFeat->m_nBaoDur == 0xff)
             {
                 continue;
             }
-            if (pFeat->m_bBaoDur > 0)
+            if (pFeat->m_nBaoDur > 0)
             {
                 bCompanionFeat = TRUE;
                 bSelectable = TRUE;
@@ -731,7 +731,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         else if (pStats->GetTag().CompareNoCase("kreia"))
         {
-            if (pFeat->m_bKreia == 0xff)
+            if (pFeat->m_nKreia == 0xff)
             {
                 continue;
             }
@@ -742,7 +742,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         else if (pStats->GetTag().CompareNoCase("hanharr"))
         {
-            if (pFeat->m_bHanharr > 0)
+            if (pFeat->m_nHanharr > 0)
             {
                 bCompanionFeat = TRUE;
                 bSelectable = TRUE;
@@ -750,7 +750,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         else if (pStats->GetTag().CompareNoCase("hk47"))
         {
-            if (pFeat->m_bHK47 > 0)
+            if (pFeat->m_nHK47 > 0)
             {
                 bCompanionFeat = TRUE;
                 bSelectable = TRUE;
@@ -758,7 +758,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         else if (pStats->GetTag().CompareNoCase("g0t0"))
         {
-            if (pFeat->m_bG0T0 > 0)
+            if (pFeat->m_nG0T0 > 0)
             {
                 bCompanionFeat = TRUE;
                 bSelectable = TRUE;
@@ -766,7 +766,7 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
         }
         else if (pStats->GetTag().CompareNoCase("atton"))
         {
-            if (pFeat->m_bAtton > 0)
+            if (pFeat->m_nAtton > 0)
             {
                 bCompanionFeat = TRUE;
                 bSelectable = TRUE;
@@ -786,12 +786,12 @@ void CSWGuiSkillFlowChart::CreateFeatChart(CSWCCreatureStats* pStats,
             pNextFeat = g_pRules->GetFeat(aFeats[j]);
             BOOL bExcluded = FALSE;
             if (pStats->GetTag().CompareNoCase("baodur") &&
-                pNextFeat->m_bBaoDur == 0xff)
+                pNextFeat->m_nBaoDur == 0xff)
             {
                 bExcluded = TRUE;
             }
             else if (pStats->GetTag().CompareNoCase("kreia") &&
-                     pNextFeat->m_bKreia == 0xff)
+                     pNextFeat->m_nKreia == 0xff)
             {
                 bExcluded = TRUE;
             }

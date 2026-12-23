@@ -138,10 +138,10 @@ public:
     int m_anMembers[2];
     int m_anPuppets[MAX_PUPPETS];
     OBJECT_ID m_aoidNPC[MAX_NPCS];
-    int m_abNPCAvailable[MAX_NPCS];
+    BOOL m_abNPCAvailable[MAX_NPCS];
     unsigned char m_anNPCSelectability[MAX_NPCS];
-    int m_abPlanetAvailable[GALAXY_MAP_NUM_POINTS];
-    int m_abPlanetSelectable[GALAXY_MAP_NUM_POINTS];
+    BOOL m_abPlanetAvailable[GALAXY_MAP_NUM_POINTS];
+    BOOL m_abPlanetSelectable[GALAXY_MAP_NUM_POINTS];
     int m_nSelectedPlanet;
     int m_nAIState;
     int m_nFollowState;
@@ -149,7 +149,7 @@ public:
     int m_nControlledNPC;
     int m_anNPCInfluence[MAX_NPCS];
     OBJECT_ID m_aoidPuppet[MAX_PUPPETS];
-    int m_abPuppetAvailable[MAX_PUPPETS];
+    BOOL m_abPuppetAvailable[MAX_PUPPETS];
     unsigned char m_anPuppetSelectability[MAX_PUPPETS];
     int m_nGameInProgress;
     int m_nXPPool;

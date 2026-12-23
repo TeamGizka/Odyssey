@@ -157,12 +157,12 @@ int CClientOptions::SaveOptions()
     {
         g_pAppManager->m_pServerExoApp->GetGlobalVariableTable()
             ->GetValueNumber(sGlobal, nGlobalValue);
-        m_bGameCompleted = nGlobalValue;
+        m_nGameCompleted = nGlobalValue;
         sValue.Format("%d", nGlobalValue);
     }
     else
     {
-        sValue.Format("%d", m_bGameCompleted);
+        sValue.Format("%d", m_nGameCompleted);
     }
     cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                        "GameCompleted");
@@ -193,7 +193,7 @@ int CClientOptions::SaveOptions()
                 bPlayerCreated = TRUE;
             }
         }
-        if (pPlayer != NULL && (m_bGameCompleted > 2 || bPlayerCreated))
+        if (pPlayer != NULL && (m_nGameCompleted > 2 || bPlayerCreated))
         {
             sValue.Format("%d", pPlayer->GetStats()->m_nGender);
             cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
@@ -402,7 +402,7 @@ void CClientOptions::SetDefaultGameplayOptions()
     m_bCombatMovement = 1;
     m_nDifficultyLevel = 1;
     m_nCurSithLord = 0;
-    m_bGameCompleted = 0;
+    m_nGameCompleted = 0;
     m_nPCGender = 0;
     m_nAppearanceType = 0;
     m_nBodyVariation = 0;
@@ -816,7 +816,7 @@ CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
     }
     m_bEnableTooltips = 1;
     m_nCurSithLord = 0;
-    m_bGameCompleted = 0;
+    m_nGameCompleted = 0;
     m_nPCGender = 0;
     m_nAppearanceType = 0;
     m_nBodyVariation = 0;
@@ -923,7 +923,7 @@ int CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                           "GameCompleted"))
     {
-        m_bGameCompleted = sValue.AsINT();
+        m_nGameCompleted = sValue.AsINT();
     }
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                           "PCGender"))
@@ -1271,7 +1271,7 @@ void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x
         memset(m_aMoviesShown, 0, sizeof(m_aMoviesShown));
     }
     m_nCurSithLord = pGFF->ReadFieldBYTE(pStruct, "CurSithLord", bSuccess, 0);
-    m_bGameCompleted = pGFF->ReadFieldBYTE(pStruct, "GameCompleted", bSuccess, 0);
+    m_nGameCompleted = pGFF->ReadFieldBYTE(pStruct, "GameCompleted", bSuccess, 0);
     m_nUnlockedSongs = pGFF->ReadFieldDWORD(pStruct, "UnlockedSongs", bSuccess, 0);
     m_nPCGender = pGFF->ReadFieldBYTE(pStruct, "PCGender", bSuccess, 0);
     m_nAppearanceType = pGFF->ReadFieldWORD(pStruct, "AppearanceType", bSuccess, 0);
@@ -1327,12 +1327,12 @@ void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x00
     {
         g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()
             ->GetValueNumber(sGlobal, nGlobalValue);
-        m_bGameCompleted = nGlobalValue;
+        m_nGameCompleted = nGlobalValue;
         pGFF->WriteFieldBYTE(pStruct, nGlobalValue, "GameCompleted");
     }
     else
     {
-        pGFF->WriteFieldBYTE(pStruct, m_bGameCompleted, "GameCompleted");
+        pGFF->WriteFieldBYTE(pStruct, m_nGameCompleted, "GameCompleted");
     }
     pGFF->WriteFieldDWORD(pStruct, m_nUnlockedSongs, "UnlockedSongs");
     if (g_pAppManager->GetServerExoApp() == NULL)
@@ -1355,7 +1355,7 @@ void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x00
                 bPlayerCreated = TRUE;
             }
         }
-        if (pPlayer != NULL && (m_bGameCompleted > 2 || bPlayerCreated))
+        if (pPlayer != NULL && (m_nGameCompleted > 2 || bPlayerCreated))
         {
             pGFF->WriteFieldBYTE(pStruct, pPlayer->GetStats()->m_nGender, "PCGender");
             CCAppearanceInfo cAppearance = *pPlayer->GetAppearance();
@@ -1402,7 +1402,7 @@ void CClientOptions::GetOptionsData(KOTOR_LAUNCH_OPTIONS_DATA* pData)  // Xbox 0
     pData->m_nVolumeFX = m_nSoundEffectsVolume;
     pData->m_nVolumeMovie = m_nMovieVolume;
     pData->m_nCurSithLord = m_nCurSithLord;
-    pData->m_bGameCompleted = m_bGameCompleted;
+    pData->m_nGameCompleted = m_nGameCompleted;
     pData->m_nUnlockedSongs = m_nUnlockedSongs;
     pData->m_nPCGender = m_nPCGender;
     pData->m_nAppearanceType = m_nAppearanceType;
@@ -1440,7 +1440,7 @@ void CClientOptions::SetOptionsData(const KOTOR_LAUNCH_OPTIONS_DATA* pData)  // 
     m_nSoundEffectsVolume = pData->m_nVolumeFX;
     m_nMovieVolume = pData->m_nVolumeMovie;
     m_nCurSithLord = pData->m_nCurSithLord;
-    m_bGameCompleted = pData->m_bGameCompleted;
+    m_nGameCompleted = pData->m_nGameCompleted;
     m_nUnlockedSongs = pData->m_nUnlockedSongs;
     m_nPCGender = pData->m_nPCGender;
     m_nAppearanceType = pData->m_nAppearanceType;
@@ -1625,7 +1625,7 @@ CClientOptions::CClientOptions()  // Xbox 0x0005F950
     m_nGameSpeed = 2;
     m_nWindMode = WIND_ALL;
     m_nCurSithLord = 0;
-    m_bGameCompleted = 0;
+    m_nGameCompleted = 0;
     m_nPCGender = 0;
     m_nAppearanceType = 0;
     m_nBodyVariation = 0;

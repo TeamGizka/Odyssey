@@ -581,7 +581,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
 #ifdef _XBOX
     m_nAIState = AI_STATE_ALL;
 #endif
-    m_bDebilitated = 0;
+    m_nState = 0;
     m_nLastMineCheckCalendarDay = 0;
     m_nLastMineCheckTimeOfDay = 0;
     m_nLastDetectCheckDay = 0;
@@ -1334,7 +1334,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
             if ((!m_bCreationScriptFired || m_nLastHeartbeatScriptTimeOfDay != 0) &&
                 !GetDead() && !GetIsPCDying())
             {
-                int nDebilitated = m_bDebilitated;
+                int nDebilitated = m_nState;
                 if (nDebilitated == CSWSEffectListHandler::STATE_CONFUSION ||
                     nDebilitated == CSWSEffectListHandler::STATE_DROID_CONFUSED)
                 {
@@ -1343,7 +1343,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
                 CExoString& sHeartbeat = m_sScripts[CREATURE_SCRIPT_HEARTBEAT];
                 g_pVirtualMachine->RunScript(&sHeartbeat, m_nId, 1);
                 unsigned char nStateScript = 0;
-                switch (m_bDebilitated)
+                switch (m_nState)
                 {
                 case CREATURE_STATE_SCRIPT_STATE_11:
                     nStateScript = CREATURE_STATE_SCRIPT_OTHER;
@@ -2775,8 +2775,8 @@ BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
     {
         ComputeAIState();
         if (!m_bCommandable &&
-            m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-            m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED)
+            m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+            m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED)
             return FALSE;
         CSWVisibilityNode* pVisible = GetVisibleListElement(oidTarget);
         if (pVisible != NULL &&
@@ -2787,8 +2787,8 @@ BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
             CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
             if (pObject != NULL && pObject->AsSWSCreature() != NULL &&
                 GetAIStateReputation(oidTarget) == AI_STATE_REPUTATION_FRIEND &&
-                m_bDebilitated != CSWSEffectListHandler::STATE_CONFUSION &&
-                m_bDebilitated != CSWSEffectListHandler::STATE_DROID_CONFUSED)
+                m_nState != CSWSEffectListHandler::STATE_CONFUSION &&
+                m_nState != CSWSEffectListHandler::STATE_DROID_CONFUSED)
             {
                 SendFeedbackMessage(FEEDBACK_CANNOT_ATTACK_FRIEND, NULL);
                 return FALSE;
@@ -6791,31 +6791,31 @@ void CSWSCreature::RecomputeAmbientAnimationState()
             SetAmbientAnimationState(AMBIENT_STATE_DEAD_FRONT);
         }
     }
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_SLEEP)
+    else if (m_nState == CSWSEffectListHandler::STATE_SLEEP)
         SetAmbientAnimationState(AMBIENT_STATE_SLEEP);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_STUN ||
-             m_bDebilitated == CSWSEffectListHandler::STATE_MIND_TRICK ||
-             m_bDebilitated == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
+    else if (m_nState == CSWSEffectListHandler::STATE_STUN ||
+             m_nState == CSWSEffectListHandler::STATE_MIND_TRICK ||
+             m_nState == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
         SetAmbientAnimationState(AMBIENT_STATE_STUN);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_CHOKE)
+    else if (m_nState == CSWSEffectListHandler::STATE_CHOKE)
         SetAmbientAnimationState(AMBIENT_STATE_CHOKE);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_FORCE_PUSH)
+    else if (m_nState == CSWSEffectListHandler::STATE_FORCE_PUSH)
         SetAmbientAnimationState(AMBIENT_STATE_FORCE_PUSH);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_VARIANT_12)
+    else if (m_nState == CSWSEffectListHandler::STATE_VARIANT_12)
         SetAmbientAnimationState(AMBIENT_STATE_10);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_FORCE_JUMP_TARGET)
+    else if (m_nState == CSWSEffectListHandler::STATE_FORCE_JUMP_TARGET)
         SetAmbientAnimationState(AMBIENT_STATE_FORCE_JUMP_TARGET);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_WHIRLWIND)
+    else if (m_nState == CSWSEffectListHandler::STATE_WHIRLWIND)
         SetAmbientAnimationState(AMBIENT_STATE_WHIRLWIND);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_HORRIFIED)
+    else if (m_nState == CSWSEffectListHandler::STATE_HORRIFIED)
         SetAmbientAnimationState(AMBIENT_STATE_HORRIFIED);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_DROID_STUN)
+    else if (m_nState == CSWSEffectListHandler::STATE_DROID_STUN)
         SetAmbientAnimationState(AMBIENT_STATE_DROID_STUN);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_HOLD)
+    else if (m_nState == CSWSEffectListHandler::STATE_HOLD)
         SetAmbientAnimationState(AMBIENT_STATE_HOLD);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_KNOCKDOWN)
+    else if (m_nState == CSWSEffectListHandler::STATE_KNOCKDOWN)
         SetAmbientAnimationState(AMBIENT_STATE_KNOCKDOWN);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_CRUSH)
+    else if (m_nState == CSWSEffectListHandler::STATE_CRUSH)
         SetAmbientAnimationState(AMBIENT_STATE_CRUSH);
     else
         SetAmbientAnimationState(AMBIENT_STATE_NORMAL);
@@ -12269,8 +12269,8 @@ void CSWSCreature::DoPerceptionUpdateOnCreature(CSWSCreature* pCreature)
         bAdded = TRUE;
         bRemoved = FALSE;
     }
-    if (m_bDebilitated == CSWSEffectListHandler::STATE_MIND_TRICK ||
-        m_bDebilitated == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
+    if (m_nState == CSWSEffectListHandler::STATE_MIND_TRICK ||
+        m_nState == CSWSEffectListHandler::STATE_DROID_SCRAMBLE)
     {
         if (bSeen || bHeard)
         {

@@ -195,7 +195,7 @@ void CSWGuiClassSelection::BeginPlayGame()
     {
         CExoString sGlobal("GBL_GAME_COMPLETE");
         char nGameCompleted =
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bGameCompleted;
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nGameCompleted;
         g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()
             ->SetValueNumber(sGlobal, nGameCompleted);
     }

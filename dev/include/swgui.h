@@ -652,7 +652,7 @@ public:
     CSWGuiLabel m_lblToolTip;
 };
 
-extern int g_bDrawSafeRegion;
+extern BOOL g_bDrawSafeRegion;
 
 #define PC_BACKGROUND_SUFFIX_COMPUTER 4
 

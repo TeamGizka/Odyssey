@@ -213,7 +213,7 @@ public:
     static void UpdatePulsing(float fElapsed);
     static float m_fPulsingAlpha;
     static float m_fAlphaPulseTimer;
-    static int m_bAlphaPulsingUp;
+    static BOOL m_bAlphaPulsingUp;
     static Vector NO_COLOURING;
 
     CSWGuiExtent m_cExtent;

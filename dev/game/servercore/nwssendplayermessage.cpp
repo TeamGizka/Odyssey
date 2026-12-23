@@ -8289,7 +8289,7 @@ BOOL CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
                     pCharacter->m_lsLastName = pGFF->ReadFieldCExoLocString(
                         &cCharacterStruct, "LastName", bSuccess, CExoLocString());
                     pCharacter->m_cCharacter = sCharacter;
-                    pCharacter->m_bCharacterExists = NWPlayerCharacterList_st::CHARACTER_LIST_PLAYER_VAULT;
+                    pCharacter->m_nType = NWPlayerCharacterList_st::CHARACTER_LIST_PLAYER_VAULT;
                     pCharacter->m_nPortraitId = pGFF->ReadFieldWORD(
                         &cCharacterStruct, "PortraitId", bSuccess, PORTRAIT_ID_CUSTOM);
                     pCharacter->m_cPortrait = pGFF->ReadFieldCResRef(
@@ -8336,7 +8336,7 @@ BOOL CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
                 pCharacter->m_lsLastName = pGFF->ReadFieldCExoLocString(
                     &cCharacterStruct, "LastName", bSuccess, CExoLocString());
                 pCharacter->m_cCharacter = sCharacter;
-                pCharacter->m_bCharacterExists = NWPlayerCharacterList_st::CHARACTER_LIST_SERVER_VAULT;
+                pCharacter->m_nType = NWPlayerCharacterList_st::CHARACTER_LIST_SERVER_VAULT;
                 pCharacter->m_nPortraitId = pGFF->ReadFieldWORD(
                     &cCharacterStruct, "PortraitId", bSuccess, PORTRAIT_ID_CUSTOM);
                 pCharacter->m_cPortrait = pGFF->ReadFieldCResRef(
@@ -8374,7 +8374,7 @@ BOOL CSWSMessage::SendServerToPlayerCharList(CSWSPlayer* pPlayer)
         WriteCExoLocStringServer(pCharacter->m_lsFirstName, 0);
         WriteCExoLocStringServer(pCharacter->m_lsLastName, 0);
         WriteCResRef(pCharacter->m_cCharacter, 16);
-        WriteBYTE(pCharacter->m_bCharacterExists, 8);
+        WriteBYTE(pCharacter->m_nType, 8);
         WriteWORD(pCharacter->m_nPortraitId, 16);
         WriteCResRef(pCharacter->m_cPortrait, 16);
         nClassCount = pCharacter->m_ClassList.num;
