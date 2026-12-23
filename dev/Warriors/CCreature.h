@@ -168,6 +168,9 @@ public:
     void SetCombatTeam(unsigned short nCombatTeam) { m_nCombatTeam = nCombatTeam; }
     void SetMinimumHealth(int nMinimumHealth);
     void SetObtainPowerUp(BOOL bObtainPowerUp) { m_bObtainPowerUp = bObtainPowerUp; }
+    void SetStyleRIMLoaded(BOOL bStyleRIMLoaded) { m_bStyleRIMLoaded = bStyleRIMLoaded; }
+    void SetBlockAnimation(unsigned short nBlockAnimation) { m_nBlockAnimation = nBlockAnimation; }
+    void SetCurrentStyleIndex(int nStyleIndex) { m_nCurrentStyleIndex = nStyleIndex; }
     void SetUseDefaultStyleAI(BOOL bUseDefaultStyleAI) { m_bUseDefaultStyleAI = bUseDefaultStyleAI; }
     void SetUseDefaultDeath(BOOL bUseDefaultDeath) { m_bUseDefaultDeath = bUseDefaultDeath; }
     void SetSpawnAnimation(unsigned short nAnimation) { m_nReserved1848 = nAnimation; }
@@ -641,9 +644,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
-//
 //
 //
 //

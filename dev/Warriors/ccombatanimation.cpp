@@ -2119,15 +2119,15 @@ BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned int nStyle, unsigned 
     m_nNewStyleLevel = nStyleLevel;
     m_pCreature->SetStatus(STATUS_SLAM_RECOVERY, FALSE, -1, 2.0f);
     m_pCreature->SetStatus(STATUS_STUNT_MODEL_LOADED, TRUE, -1, 2.0f);
-    m_pCreature->m_bStyleRIMLoaded = FALSE;
-    CExoString sRim(g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
+    m_pCreature->SetStyleRIMLoaded(FALSE);
+    CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
     if (sRim != "")
     {
         sPath = sPath + sRim;
         g_pExoResMan->AddResourceImageFile(sPath, TRUE, TRUE, TRUE);
     }
-    CExoString sStuntModel(g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
+    CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
     if (sStuntModel != "")
     {
         sRim = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
@@ -2140,31 +2140,31 @@ BOOL CCombatAnimation::StartStyleSwitchAnimations(unsigned int nStyle, unsigned 
     }
     Reset(FALSE, FALSE);
     CCombatAnimationElement cElement;
+    m_pCreature->SetBlockAnimation(BLOCK_ANIMATION);
     cElement.m_nAnimation = BLOCK_ANIMATION;
-    m_pCreature->m_nBlockAnimation = BLOCK_ANIMATION;
     cElement.m_nStyle = m_pCreature->GetCurrentStyle();
     cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
     cElement.m_nType = COMBAT_ANIM_TYPE_STYLE_SWITCH;
     QueueCombatAnimation(cElement, FALSE);
     m_nReserved800 = 1;
     m_pCreature->UnEquipWeapons();
-    int nEffect = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nReadyVFX;
+    int nEffect = g_pAppBase->GetCombat()->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nReadyVFX;
     if (nEffect > 0)
     {
         CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
     }
-    nEffect = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nMoveVFX;
+    nEffect = g_pAppBase->GetCombat()->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nMoveVFX;
     if (nEffect > 0)
     {
         CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
     }
-    nEffect = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nStyleVFXCrust;
+    nEffect = g_pAppBase->GetCombat()->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_nStyleVFXCrust;
     if (nEffect > 0)
     {
         CCrustEffect::Finish(m_pCreature->GetId(), nEffect, FALSE);
     }
     m_pCreature->StyleSwitchProgression(nStyleIndex, nStyle, bInstant);
-    m_pCreature->m_nCurrentStyleIndex = nStyleIndex;
+    m_pCreature->SetCurrentStyleIndex(nStyleIndex);
     return TRUE;
 }
 
