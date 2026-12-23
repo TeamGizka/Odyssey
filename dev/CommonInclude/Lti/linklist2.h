@@ -64,14 +64,14 @@ public:
     void InsertTail(T** ppHead)
     {
         m_ppHead = ppHead;
-        if (*ppHead == NULL)
+        if (*m_ppHead == NULL)
         {
-            *ppHead = (T*)this;
+            *m_ppHead = (T*)this;
             m_pPrev = NULL;
         }
         else
         {
-            T* pTail = GetTail(ppHead);
+            T* pTail = GetTail(m_ppHead);
             pTail->m_pNext = (T*)this;
             m_pPrev = pTail;
         }
