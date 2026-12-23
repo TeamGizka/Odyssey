@@ -1149,13 +1149,11 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     float* pBuffer = &cm_fGUIBuffer[cm_nGUIBufferSizeUsed];
     if (!bColored)
     {
-        RenderVertexVT* pVertex = (RenderVertexVT*)pBuffer;
         for (int i = 0; i < nVertices; i++)
         {
-            *(Vector*)pVertex->position = *(Vector*)aVertices[i].position;
-            pVertex->u = aVertices[i].u;
-            pVertex->v = aVertices[i].v;
-            pVertex++;
+            *(Vector*)pBuffer = *(Vector*)aVertices[i].position;
+            memcpy(&pBuffer[3], &aVertices[i].u, 2 * sizeof(float));
+            pBuffer += 5;
         }
     }
     else
@@ -1165,14 +1163,12 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
                               (((int)(cData.m_vColor.m_fY * 255.0f) |
                                 (((int)(cData.m_vColor.m_fX * 255.0f) |
                                   ((int)(fAlpha * 255.0f) << 8)) << 8)) << 8);
-        RenderVertexVTC* pVertex = (RenderVertexVTC*)pBuffer;
         for (int i = 0; i < nVertices; i++)
         {
-            *(Vector*)pVertex->position = *(Vector*)aVertices[i].position;
-            pVertex->color = nColor;
-            pVertex->u = aVertices[i].u;
-            pVertex->v = aVertices[i].v;
-            pVertex++;
+            *(Vector*)pBuffer = *(Vector*)aVertices[i].position;
+            *(int*)&pBuffer[3] = nColor;
+            memcpy(&pBuffer[4], &aVertices[i].u, 2 * sizeof(float));
+            pBuffer += 6;
         }
     }
     cm_nGUIBufferSizeUsed += nFloats;
