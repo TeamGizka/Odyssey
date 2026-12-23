@@ -19,6 +19,10 @@ CAttractMode::CAttractMode()
     m_sLoadMovie = ATTRACTMODE_MOVIE;
 }
 
+CAttractMode::~CAttractMode()
+{
+}
+
 // PC 0x00412170
 CExoString CAttractMode::GetLoadMovie()
 {

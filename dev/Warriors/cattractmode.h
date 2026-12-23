@@ -13,6 +13,7 @@ class CAttractMode
 {
 public:
     CAttractMode();
+    ~CAttractMode();
 
     CExoString GetLoadMovie();
     BOOL BeginAttractMode();
