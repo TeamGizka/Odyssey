@@ -1644,13 +1644,15 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                     nTop += nOffset - nSize + nSavedSize;
                     m_cStack.SetStackPointer(nTop);
                 }
-                for (int nLocation = nTop - nOffset - nSavedSize;
-                     nLocation < nTop - nOffset; nLocation++)
-                {
-                    m_cStack.AssignLocationToLocation(nLocation + nOffset, nLocation);
-                }
                 if (nOffset > 0)
+                {
+                    for (int nLocation = nTop - nOffset - nSavedSize;
+                         nLocation < nTop - nOffset; nLocation++)
+                    {
+                        m_cStack.AssignLocationToLocation(nLocation + nOffset, nLocation);
+                    }
                     m_cStack.SetStackPointer(m_cStack.m_nStackPointer - nOffset);
+                }
                 *pnInstructionPtr += 8;
             }
             break;
@@ -1724,8 +1726,6 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 
     return nReturn;
 }
-//
-//
 //
 //
 //
