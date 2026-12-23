@@ -916,8 +916,8 @@ int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameE
             C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_POISON);
             pTable->GetFLOATEntry(nRow, POISON_COLUMN_PERIOD, &fPeriod);
             pEffect->m_fHeartbeatInterval = fPeriod;
-            CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
             CStyleDescriptor* pStyle = NULL;
+            CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
             if (pCreator)
             {
                 int nStyle = pCreator->GetStyleIndex(pEffect->GetSpellId());
@@ -990,7 +990,9 @@ int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameE
                 pCreature->RemoveSlamVisualEffect();
                 pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
             }
-            if ((pCreature->GetIsSelectedHenchman() || CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf)) && pEffect->GetShowFloaties(pObject))
+            BOOL bSelected = pCreature->GetIsSelectedHenchman();
+            bool bShowFloaty = bSelected || CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf);
+            if (bShowFloaty && pEffect->GetShowFloaties(pObject))
             {
                 int nFloaty = 0;
                 pTable->GetINTEntry(nRow, POISON_COLUMN_FLOATY, &nFloaty);
@@ -1390,8 +1392,6 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
     return nResult;
 }
 
-//
-//
 //
 //
 //
