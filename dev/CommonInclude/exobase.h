@@ -3,6 +3,9 @@
 
 #include <windows.h>
 
+typedef unsigned short RESTYPE;
+typedef unsigned long STRREF;
+
 extern char g_szEmptyString[];
 
 class CExoDebug;
@@ -104,9 +107,6 @@ public:
     CExoString UpperCase() const;
     void PrintInfo();
 };
-//
-//
-//
 //
 //
 //

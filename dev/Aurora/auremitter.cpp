@@ -85,7 +85,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
 // PC 0x0062FA40
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
-    static_cast<PartEmitter*>(pData)->m_bDetonated = 1;
+    static_cast<PartEmitter*>(pData)->m_bDetonated = true;
 }
 // PC 0x0062FA50
 unsigned char MdlNodeEmitter::IsAlwaysAnimating()
@@ -1051,7 +1051,7 @@ void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
     m_fFrameAge = 0.0f;
 
     m_vVelocity = m_vHeading * ((((float)rand() / 32767.0f - 0.5f) * m_pEmitter->m_fVelocityRandom) * 2.0f + m_pEmitter->m_fVelocity);
-    m_bSettled = 0;
+    m_bSettled = false;
     m_fAge = 0.0f;
 }
 // PC 0x00633400
@@ -1879,7 +1879,7 @@ void ExplosionEmitter::Update(float fTimeStep)
             }
         }
     }
-    m_bDetonated = 0;
+    m_bDetonated = false;
 }
 // PC 0x00636DF0
 void SingleEmitter::Update(float fTimeStep)
@@ -2357,7 +2357,7 @@ void PartEmitter::Initialize()
 {
     MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
     m_nRenderMode = GetRenderType(pNode->m_sRender);
-    m_bStarted = 0;
+    m_bStarted = false;
     if (pNode->m_EmitterFlags.m_bPointToPoint)
     {
         if (m_pAurObject != 0)

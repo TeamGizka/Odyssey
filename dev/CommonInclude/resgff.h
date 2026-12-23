@@ -99,7 +99,7 @@ public:
     enum { FIELD_BYTE = 0, FIELD_DWORD = 4, FIELD_INT = 5, FIELD_FLOAT = 8, FIELD_STRUCT = 14, FIELD_INDEX_INVALID = 0xFFFFFFFF };
 
     CResGFF();
-    CResGFF(unsigned short nResType, char* szFileType, const CResRef& cResRef);
+    CResGFF(RESTYPE nResType, char* szFileType, const CResRef& cResRef);
     virtual ~CResGFF();
 
     virtual int OnResourceFreed();
@@ -298,7 +298,7 @@ public:
     }
 
     void Pack(unsigned char nFlag, unsigned int nSize);
-    int WriteGFFFile(const CExoString& sFileName, unsigned short nResType);
+    int WriteGFFFile(const CExoString& sFileName, RESTYPE nResType);
     unsigned int ByteSwap(unsigned int nValue);
     unsigned __int64 ByteSwap64(unsigned __int64 nValue);
     char* GetLabel(CResStruct* pStructure, unsigned int nIndex);

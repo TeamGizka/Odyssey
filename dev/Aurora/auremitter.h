@@ -498,7 +498,7 @@ public:
     float m_fFrameStartAge;
     float m_fFrameAge;
     Vector m_vVelocity;
-    char m_bSettled;
+    bool m_bSettled;
     float m_fAge;
 };
 
@@ -658,7 +658,7 @@ public:
     float m_fControlPointDelay;
     float m_fTangentSpread;
     float m_fTangentLength;
-    char m_bDetonated;
+    bool m_bDetonated;
     float m_fBirthElapsed;
     float m_fRadius;
     float m_fLightningElapsed;
@@ -682,7 +682,7 @@ public:
     SafePointer<CAurObject> m_pTarget;
     CHitInfo* m_pHitInfo;
     IDCallBack* m_pEmitterTargetCallback;
-    char m_bStarted;
+    bool m_bStarted;
     List<RenderParticle> m_lstRenderParticles;
 
     static void* cm_pvParticlePoolBuffer;

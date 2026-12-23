@@ -288,7 +288,7 @@ public:
                      int* pnFormat);
     unsigned char* Get4PCDataPtr();
     unsigned int* Get4PCHeaderPtr();
-    int Get4PCSize();
+    unsigned long Get4PCSize();
     int IsLoaded();
 
     int m_bServiced;
@@ -1121,7 +1121,7 @@ public:
 
     unsigned int m_nResId;
     unsigned short m_nReserved;
-    unsigned short m_nType;
+    RESTYPE m_nType;
 };
 
 class CExoPackedFile;
@@ -1203,18 +1203,18 @@ public:
     ~CExoKeyTable();
     int GetEntryCount(int bCountAll);
     BOOL GetTableIndex(unsigned int& nIndex, const CResRef& resRef,
-                                unsigned short nType);
-    unsigned int Hash(const CResRef& resRef, unsigned short nType);
+                                RESTYPE nType);
+    unsigned int Hash(const CResRef& resRef, RESTYPE nType);
     CKeyTableEntry* AllocateTable(unsigned int nSize);
     CKeyTableEntry* AddKey(const CResRef& resRef, unsigned short nType,
                            unsigned int nResId, int);
-    CKeyTableEntry* FindKey(const CResRef& resRef, unsigned short nType);
+    CKeyTableEntry* FindKey(const CResRef& resRef, RESTYPE nType);
     CKeyTableEntry* FindKey(CRes* pRes);
-    CExoStringList* GetKeysOfType(unsigned short nType);
-    CRes* GetRes(const CResRef& resRef, unsigned short nType);
-    unsigned int GetResID(const CResRef& resRef, unsigned short nType);
+    CExoStringList* GetKeysOfType(RESTYPE nType);
+    CRes* GetRes(const CResRef& resRef, RESTYPE nType);
+    unsigned int GetResID(const CResRef& resRef, RESTYPE nType);
     int GetTableEntry(unsigned int nIndex, CResRef& resRef,
-                      unsigned short& nType);
+                      RESTYPE& nType);
     void DestroyTable();
     int LocateBifFile(const CExoString& sFileName);
     BOOL AddDirectoryContents(int bFlag);
@@ -1484,9 +1484,9 @@ public:
     void Dump(CRes* pRes, int bFlag);
     void DumpAll();
     void DumpTable(CExoLinkedList& lstTables);
-    int Exists(const CResRef& cResRef, unsigned short nType,
+    int Exists(const CResRef& cResRef, RESTYPE nType,
                unsigned int* pnTableType);
-    int Exists(const CResRef& cResRef, unsigned short nType,
+    int Exists(const CResRef& cResRef, RESTYPE nType,
                unsigned int nTableType);
     // Is there a resource of this name, in whatever table
     int Exists(CResRef cResRef, unsigned short nType) { return Exists(cResRef, nType, (unsigned int*)NULL); }
@@ -1501,25 +1501,25 @@ public:
     CExoLocString GetEncapsulatedFileDescription(const CExoString& sFileName);
     int GetFreeDiskSpace(const CExoString& sPath,
                          unsigned __int64* pnFreeBytes);
-    int GetIsStaticType(unsigned short nType);
-    unsigned int GetResID(const CResRef& cResRef, unsigned short nType);
+    int GetIsStaticType(RESTYPE nType);
+    unsigned int GetResID(const CResRef& cResRef, RESTYPE nType);
     int GetKeyEntry(const CResRef& cResRef, unsigned short nType,
                     CExoKeyTable** ppTable, CKeyTableEntry** ppEntry);
     int GetKeyEntryFromTable(CExoLinkedList& lstTables,
                              const CResRef& cResRef, unsigned short nType,
                              CExoKeyTable** ppTable, CKeyTableEntry** ppEntry,
                              unsigned int nId);
-    int GetNewResRef(const CResRef& cResRef, unsigned short nType,
+    int GetNewResRef(const CResRef& cResRef, RESTYPE nType,
                      CResRef& cNewResRef);
     CExoStringList* GetResOfType(unsigned short nType, int bEncapsulatedOnly);
-    CExoStringList* GetResOfType(unsigned short nType, CRes* pRes);
+    CExoStringList* GetResOfType(RESTYPE nType, CRes* pRes);
     CExoStringList* GetResOfType(unsigned short nType);
     void AddRefCount(const CExoString& sName);
     void DeleteRefCount(const CExoString& sName);
     int GetRefCount(const CExoString& sName);
     CExoStringList* GetResOfTypeFromTable(
         CExoLinkedList& lstTables, unsigned short nType);
-    CRes* GetResObject(const CResRef& cResRef, unsigned short nType);
+    CRes* GetResObject(const CResRef& cResRef, RESTYPE nType);
     int GetResourcesInMemory(int* pnResources, int* pnKeys,
                              int* pnServicedSize, int* pnImageSize,
                              int* pnModelSize, int* pnModelDataSize,
@@ -1535,7 +1535,7 @@ public:
     int Release(CRes* pRes);
     int ReleaseResObject(CRes* pRes);
     int RemoveEncapsulatedResourceFile(const CExoString& sFileName);
-    int RemoveFile(const CExoString& sFileName, unsigned short nType);
+    int RemoveFile(const CExoString& sFileName, RESTYPE nType);
     int RemoveFixedKeyTableFile(const CExoString& sFileName);
     int RemoveKeyTable(const CExoString& sFileName, unsigned int nType);
     int RemoveResourceDirectory(const CExoString& sFileName);
@@ -1584,7 +1584,7 @@ public:
     int ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer);
     int ServiceFromResFile(CRes* pRes, int bAsync);
     int ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer);
-    void SetResObject(const CResRef& cResRef, unsigned short nType, CRes* pRes);
+    void SetResObject(const CResRef& cResRef, RESTYPE nType, CRes* pRes);
     int SetTotalResourceMemory(int nMemory);
     void SuspendServicing();
     void Update(unsigned int nTime);

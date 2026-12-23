@@ -466,7 +466,7 @@ public:
     virtual void Deactivate() = 0;
     virtual void Control() = 0;
 
-    char m_bDeactivated;
+    bool m_bDeactivated;
     MaxTree* m_pTree;
     AnimRun* m_pOutOfOrderRun;
 };
@@ -1249,7 +1249,7 @@ public:
     virtual ~PartReference();
     virtual PartReference* AsPartReference() { return this; }
 
-    Gob* m_pReferenceObject;
+    CAurObject* m_pReferenceObject;
 };
 
 enum DanglyBoneAnimationState

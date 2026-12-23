@@ -41,7 +41,7 @@ bool LookAtAnimation::IsActive()
 // PC 0x005FF990
 void LookAtAnimation::Deactivate()
 {
-    m_bDeactivated = 1;
+    m_bDeactivated = true;
 }
 
 // PC 0x005FF9A0
@@ -941,7 +941,7 @@ void LookAtAnimation::Control()
     }
     else if (!m_bRestoringOrientation)
     {
-        m_bRestoringOrientation = 1;
+        m_bRestoringOrientation = true;
         MdlNode* pNode = m_pHeadPart->m_pNode;
         Quaternion& qLocal = m_pHeadPart->m_qOrientation;
         m_pStartOrientation[0] = qLocal.m_fX;
@@ -3356,7 +3356,7 @@ LookAtAnimation::LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob,
     m_fMaxDistance = fMaxDelta < 0.0f ? -fMaxDelta : fMaxDelta;
     m_pEndOrientation = 0;
     m_pStartOrientation = 0;
-    m_bRestoringOrientation = 0;
+    m_bRestoringOrientation = false;
     BuildAnimation();
 }
 

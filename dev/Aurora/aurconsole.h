@@ -96,7 +96,7 @@ char* AurResGetNextLine(void* pResource);
 char* AurResGetNextLine();
 void* AurResGetData(int nBytes);
 char* CommandCompletion(char* sLine, List<char*>& lstCompletions);
-char* AurResGetDataBytes(unsigned long nBytes, void* pResource);
+unsigned char* AurResGetDataBytes(unsigned long nBytes, void* pResource);
 void AurResFreeDataBytes(void* pResource, unsigned char* pData);
 OpenResource* GetResource(void* pResource);
 
