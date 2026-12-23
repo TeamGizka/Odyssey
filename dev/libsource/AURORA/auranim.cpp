@@ -275,22 +275,14 @@ void PartLightsaber::Animate(float fTimeStep)
     }
     lightsaberSegments = m_nSegments;
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 OOAnimRun::~OOAnimRun()
 {
-    if (m_pDeltaValues != 0)
-    {
-        delete[] m_pDeltaValues;
-    }
-    if (m_pStartValues != 0)
-    {
-        delete[] m_pStartValues;
-    }
+    delete[] m_pDeltaValues;
+    delete[] m_pStartValues;
     m_pDeltaValues = 0;
     m_pStartValues = 0;
 }
-#endif
 // PC 0x004B2400 GOG 0x004B2510 Xbox 0x00322240
 bool Gob::IsCharacter()
 {
@@ -2373,16 +2365,6 @@ CustomAnimation::CustomAnimation()
     m_pTree = 0;
     m_pOutOfOrderRun = 0;
     m_bDeactivated = false;
-}
-#endif
-
-#ifdef _XBOX
-OOAnimRun::~OOAnimRun()
-{
-    delete[] m_pDeltaValues;
-    delete[] m_pStartValues;
-    m_pDeltaValues = 0;
-    m_pStartValues = 0;
 }
 #endif
 

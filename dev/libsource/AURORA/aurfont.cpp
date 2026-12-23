@@ -188,15 +188,15 @@ void AurPrintString(char* szString, int nColumn, int nRow)
 {
 }
 #endif
-#ifndef _XBOX
-
 // Dead code: not in the PC executable
 int SetConsoleFont(char* szFontName)
 {
+#ifndef _XBOX
     if (initialized == 0)
     {
         AurInitFont();
     }
+#endif
     g_bUseTexturedFont = true;
     if (g_pStringObj == NULL)
     {
@@ -209,7 +209,6 @@ int SetConsoleFont(char* szFontName)
     }
     return g_nFontNum;
 }
-#endif
 void PostedString::Post()  // PC 0x00461150 GOG 0x00461260 Xbox 0x002CD750
 {
     float fElapsedRatio;
@@ -502,22 +501,5 @@ void SetConsoleFontColor(char* szColors)
 PostedString::~PostedString()
 {
     posts.Remove(this);
-}
-#endif
-
-#ifdef _XBOX
-int SetConsoleFont(char* szFontName)
-{
-    g_bUseTexturedFont = true;
-    if (g_pStringObj == NULL)
-    {
-        g_pStringObj = new StringGob(1);
-    }
-    g_nFontNum = g_pStringObj->SetFont(szFontName);
-    if ((int)g_nFontNum >= CAurFont::s_LoadedFontList.m_nCount)
-    {
-        g_bUseTexturedFont = false;
-    }
-    return g_nFontNum;
 }
 #endif

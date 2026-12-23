@@ -141,7 +141,6 @@ const char* HideGUI(char* sCommand)
     }
     return "";
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 const char* ShowGUI(char* sCommand)
 {
@@ -149,23 +148,9 @@ const char* ShowGUI(char* sCommand)
     {
         return "need to specify the GUI to create";
     }
-    if (g_pDynamicGUI != NULL)
-    {
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->RemovePanel(
-            g_pDynamicGUI);
-#ifdef _XBOX
-        g_pAppManager->GetClientExoApp()->SetInputClass(0);
-#else
-        g_pAppManager->GetClientExoApp()->SetInputClass(0, TRUE);
-#endif
-        if (g_pDynamicGUI != NULL)
-        {
-            delete g_pDynamicGUI;
-        }
-        g_pDynamicGUI = NULL;
-    }
+    HideGUI("");
     g_pDynamicGUI = new CSWGuiDynamic(
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager(), CResRef(sCommand));
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager(), sCommand);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
         g_pDynamicGUI, 0, TRUE);
 #ifdef _XBOX
@@ -175,7 +160,6 @@ const char* ShowGUI(char* sCommand)
 #endif
     return "";
 }
-#endif
 
 
 
@@ -3127,20 +3111,6 @@ BOOL CGuiInGame::HandleDialogSound(OBJECT_ID oidSpeaker, const CResRef& cSound) 
     return TRUE;
 }
 
-const char* ShowGUI(char* sCommand)
-{
-    if (*sCommand == 0)
-    {
-        return "need to specify the GUI to create";
-    }
-    HideGUI("");
-    g_pDynamicGUI = new CSWGuiDynamic(
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager(), sCommand);
-    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-        g_pDynamicGUI, 0, TRUE);
-    g_pAppManager->GetClientExoApp()->SetInputClass(2);
-    return "";
-}
 
 #endif
 

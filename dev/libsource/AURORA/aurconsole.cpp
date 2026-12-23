@@ -858,73 +858,6 @@ void AurResFree(void* pResource, int nSize)
 Model* FindModel(char* sName);
 const char* spawn(char* sArguments);
 
-#ifndef _XBOX
-// Dead code: not in the PC executable
-char* converttobinary(char* sArguments)
-{
-    char sModelName[MAX_PATH];
-    char sCurrentDirectory[MAX_PATH];
-    WIN32_FIND_DATA cFindData;
-    HANDLE hFind;
-    char* sPattern = GetToken(&sArguments);
-    char* sDirectory = GetToken(&sArguments);
-
-    GetCurrentDirectory(MAX_PATH, sCurrentDirectory);
-    if (sPattern == "")
-    {
-        return "FAILURE";
-    }
-
-    if (sDirectory == "")
-    {
-        return "FAILURE";
-    }
-
-    IODispatcher::GetRef();
-    memset(&cFindData, 0, sizeof(cFindData));
-    hFind = FindFirstFile(sPattern, &cFindData);
-
-    if (hFind != INVALID_HANDLE_VALUE)
-    {
-        do
-        {
-            sprintf(sModelName, "%s", cFindData.cFileName);
-            sModelName[strlen(sModelName) - 4] = 0;
-            spawn(sModelName);
-
-            int i;
-            for (i = strlen(sModelName - 5); i > -1; i--)
-            {
-                if (sModelName[i] == '\\' || sModelName[i] == '/')
-                {
-                    break;
-                }
-            }
-
-            if (!SetCurrentDirectory(sDirectory))
-            {
-                return "FAILURE";
-            }
-
-            char* sName = &sModelName[i + 1];
-            Model* pModel = FindModel(GetToken(&sName));
-            if (pModel != NULL)
-            {
-                IODispatcher::GetRef()->Write(pModel, NULL);
-            }
-            SetCurrentDirectory(sCurrentDirectory);
-        } while (FindNextFile(hFind, &cFindData));
-
-        if (GetLastError() != ERROR_NO_MORE_FILES)
-        {
-            return "FAILURE";
-        }
-    }
-
-    FindClose(hFind);
-    return "Finished";
-}
-#endif
 // PC 0x00460EE0 GOG 0x00460FF0 Xbox 0x002CEC10
 char* dofile(char* sFileName)
 {
@@ -1278,18 +1211,21 @@ char* bload(char* sArguments)
 
     return "SUCCESS";
 }
-#ifdef _XBOX
-
-const char* spawn(char* sArguments);
-
+// Dead code: not in the PC executable
 char* converttobinary(char* sArguments)
 {
     char sModelName[MAX_PATH];
+#ifndef _XBOX
+    char sCurrentDirectory[MAX_PATH];
+#endif
     WIN32_FIND_DATA cFindData;
     HANDLE hFind;
     char* sPattern = GetToken(&sArguments);
     char* sDirectory = GetToken(&sArguments);
 
+#ifndef _XBOX
+    GetCurrentDirectory(MAX_PATH, sCurrentDirectory);
+#endif
     if (sPattern == "")
     {
         return "FAILURE";
@@ -1308,17 +1244,33 @@ char* converttobinary(char* sArguments)
     {
         do
         {
-            sprintf(sModelName, cFindData.cFileName);
+            sprintf(sModelName, "%s", cFindData.cFileName);
             sModelName[strlen(sModelName) - 4] = 0;
             spawn(sModelName);
 
-            for (int i = strlen(sModelName - 5); i >= 0; i--)
+            int i;
+            for (i = strlen(sModelName - 5); i > -1; i--)
             {
                 if (sModelName[i] == '\\' || sModelName[i] == '/')
                 {
                     break;
                 }
             }
+
+#ifndef _XBOX
+            if (!SetCurrentDirectory(sDirectory))
+            {
+                return "FAILURE";
+            }
+
+            char* sName = &sModelName[i + 1];
+            Model* pModel = FindModel(GetToken(&sName));
+            if (pModel != NULL)
+            {
+                IODispatcher::GetRef()->Write(pModel, NULL);
+            }
+            SetCurrentDirectory(sCurrentDirectory);
+#endif
         } while (FindNextFile(hFind, &cFindData));
 
         if (GetLastError() != ERROR_NO_MORE_FILES)
@@ -1330,7 +1282,7 @@ char* converttobinary(char* sArguments)
     FindClose(hFind);
     return "Finished";
 }
-
+#ifdef _XBOX
 int logbase2(unsigned int nValue);
 
 char* testlogbase2(char* sArguments)

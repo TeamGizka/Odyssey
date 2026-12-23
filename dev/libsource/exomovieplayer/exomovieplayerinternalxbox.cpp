@@ -11,7 +11,7 @@
 #include "exomovieplayerinternal.h"
 #include "swmain.h"
 
-extern BOOL g_bMovieNotification;
+extern BOOL g_bEnableMovieNotification;
 
 #define MOVIE_BINK_VOLUME_FULL 32768
 #define MOVIE_SOUND_TRACKS 4
@@ -51,7 +51,7 @@ void CExoMoviePlayerInternal::CancelMovie()
 // Xbox 0x0033A730
 void CExoMoviePlayerInternal::SetFadeMsg(unsigned long nStrRef)
 {
-    if (m_pFadePanel != NULL && g_bMovieNotification)
+    if (m_pFadePanel != NULL && g_bEnableMovieNotification)
     {
         m_pFadePanel->SetMsg(nStrRef);
         if (nStrRef != 0)

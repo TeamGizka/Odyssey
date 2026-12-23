@@ -46,29 +46,19 @@ void DestroyCAurora()
 {
     CAurInternal::DestroyCAuroraInstance();
 }
-#ifdef _XBOX
-
-void sleep(int nMilliseconds)
+// Dead code: not in the PC executable
+void sleep(long nMilliseconds)
 {
     clock_t nEndTime = clock() + nMilliseconds;
     while (nEndTime > clock())
         ;
 }
-#else
-// Dead code: not in the PC executable
-void sleep(unsigned long nMilliseconds)
-{
-    unsigned long nEndTime = clock() + nMilliseconds;
-    while (nEndTime > clock())
-        ;
-}
-#endif
 // PC 0x00462E50 GOG 0x00462F60 Xbox 0x002CF4D0
 int AurMakeCurrent()
 {
 #ifdef _XBOX
     if (sleepseconds != 0.0f)
-        sleep((int)(sleepseconds * 1000.0f));
+        sleep((long)(sleepseconds * 1000.0f));
 #else
     if (sleepseconds != 0.0f)
     {

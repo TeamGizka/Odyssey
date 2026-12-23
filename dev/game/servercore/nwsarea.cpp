@@ -64,6 +64,9 @@ inline CGameObject::~CGameObject()
 #include "nwsarea.h"
 #include "nwsambientsound.h"
 #include "nwccreature.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 
 #define NWSAREA_DEBUG 0
 
@@ -2471,47 +2474,6 @@ BOOL CSWSArea::PositionWalkable(Vector vPosition)
     }
     return FALSE;
 }
-#ifndef _XBOX
-
-// Dead code: not in the PC executable
-BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
-{
-    BOOL bFailed = FALSE;
-
-    for (unsigned long nPoint = 0; nPoint < (unsigned long)m_nPathPointCount; nPoint++)
-    {
-        Vector vPoint(m_pPathPoints[nPoint].m_fX, m_pPathPoints[nPoint].m_fY, 0.0f);
-        ComputeHeight(vPoint, TRUE, NULL);
-        if (m_pPathPoints[nPoint].m_nFirstConnection + m_pPathPoints[nPoint].m_nConnectionCount == 0)
-            bFailed = TRUE;
-
-        for (unsigned long nConnection = m_pPathPoints[nPoint].m_nFirstConnection;
-             nConnection < (unsigned long)(m_pPathPoints[nPoint].m_nFirstConnection + m_pPathPoints[nPoint].m_nConnectionCount);
-             nConnection++)
-        {
-            Vector vStart(m_pPathPoints[nPoint].m_fX, m_pPathPoints[nPoint].m_fY, 0.0f);
-            Vector vEnd(m_pPathPoints[m_pPathConnections[nConnection]].m_fX,
-                        m_pPathPoints[m_pPathConnections[nConnection]].m_fY, 0.0f);
-            vStart.m_fZ = ComputeHeight(vStart, TRUE, NULL);
-            vEnd.m_fZ = ComputeHeight(vEnd, TRUE, NULL);
-            if (nPoint > (unsigned long)m_pPathConnections[nConnection])
-            {
-                vStart.m_fZ += AREA_PATH_POINT_TEST_HEIGHT;
-                vEnd.m_fZ += AREA_PATH_POINT_TEST_HEIGHT;
-            }
-
-            int nResult = TestDirectLine(vStart, vEnd, fPersonalSpace, 0.0f, 1, NULL);
-            Vector vPerpendicular = normalize(cross(Vector(0.0f, 0.0f, 1.0f), vEnd - vStart));
-            Vector vDirection = normalize(vEnd - vStart);
-            if (nResult != DIRECT_LINE_CLEAR && nResult != DIRECT_LINE_BLOCKED_CREATURE)
-            {
-                bFailed = TRUE;
-            }
-        }
-    }
-    return bFailed;
-}
-#endif
 OBJECT_ID CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  // PC 0x004E1500 GOG 0x004E1620 Xbox 0x001E4850
 {
     Vector vRaisedStart = vStart;
@@ -2545,6 +2507,51 @@ OBJECT_ID CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  //
     }
     return OBJECT_INVALID;
 }
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
+BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
+{
+    BOOL bFailed = FALSE;
+
+    for (unsigned long nPoint = 0; nPoint < (unsigned long)m_nPathPointCount; nPoint++)
+    {
+        Vector vPoint(m_pPathPoints[nPoint].m_fX, m_pPathPoints[nPoint].m_fY, 0.0f);
+        ComputeHeight(vPoint, TRUE, NULL);
+        if (m_pPathPoints[nPoint].m_nFirstConnection + m_pPathPoints[nPoint].m_nConnectionCount == 0)
+            bFailed = TRUE;
+
+        for (unsigned long nConnection = m_pPathPoints[nPoint].m_nFirstConnection;
+             nConnection < (unsigned long)(m_pPathPoints[nPoint].m_nFirstConnection + m_pPathPoints[nPoint].m_nConnectionCount);
+             nConnection++)
+        {
+            Vector vStart(m_pPathPoints[nPoint].m_fX, m_pPathPoints[nPoint].m_fY, 0.0f);
+            Vector vEnd(m_pPathPoints[m_pPathConnections[nConnection]].m_fX,
+                        m_pPathPoints[m_pPathConnections[nConnection]].m_fY, 0.0f);
+            vStart.m_fZ = ComputeHeight(vStart, TRUE, NULL);
+            vEnd.m_fZ = ComputeHeight(vEnd, TRUE, NULL);
+            if (nPoint > (unsigned long)m_pPathConnections[nConnection])
+            {
+                vStart.m_fZ += AREA_PATH_POINT_TEST_HEIGHT;
+                vEnd.m_fZ += AREA_PATH_POINT_TEST_HEIGHT;
+            }
+
+            int nResult = TestDirectLine(vStart, vEnd, fPersonalSpace, 0.0f, 1, NULL);
+            Vector vPerpendicular = normalize(cross(Vector(0.0f, 0.0f, 1.0f), vEnd - vStart));
+            Vector vDirection = normalize(vEnd - vStart);
+            if (nResult != DIRECT_LINE_CLEAR && nResult != DIRECT_LINE_BLOCKED_CREATURE)
+            {
+#ifdef _XBOX
+                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
+                g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
+                AurPostString("Invalid Path Point conections found, details in error log.", 0, 13, 100.0f);
+#endif
+                bFailed = TRUE;
+            }
+        }
+    }
+    return bFailed;
+}
+#endif
 // PC 0x004E25B0 GOG 0x004E26D0 Xbox 0x001E5580
 BOOL CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -3784,48 +3791,6 @@ int CSWSArea::PathPointDFSTransTableHash(int nX, int nY)
 
 #if defined(_XBOX) && defined(_DEBUG)
 
-BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
-{
-    BOOL bFailed = FALSE;
-
-    for (unsigned long nPoint = 0; nPoint < (unsigned long)m_nPathPointCount; nPoint++)
-    {
-        Vector vPoint(m_pPathPoints[nPoint].m_fX, m_pPathPoints[nPoint].m_fY, 0.0f);
-        ComputeHeight(vPoint, TRUE, NULL);
-        if (m_pPathPoints[nPoint].m_nFirstConnection + m_pPathPoints[nPoint].m_nConnectionCount == 0)
-            bFailed = TRUE;
-
-        for (unsigned long nConnection = m_pPathPoints[nPoint].m_nFirstConnection;
-             nConnection < (unsigned long)(m_pPathPoints[nPoint].m_nFirstConnection + m_pPathPoints[nPoint].m_nConnectionCount);
-             nConnection++)
-        {
-            Vector vStart(m_pPathPoints[nPoint].m_fX, m_pPathPoints[nPoint].m_fY, 0.0f);
-            Vector vEnd(m_pPathPoints[m_pPathConnections[nConnection]].m_fX,
-                        m_pPathPoints[m_pPathConnections[nConnection]].m_fY, 0.0f);
-            vStart.m_fZ = ComputeHeight(vStart, TRUE, NULL);
-            vEnd.m_fZ = ComputeHeight(vEnd, TRUE, NULL);
-            if (nPoint > (unsigned long)m_pPathConnections[nConnection])
-            {
-                vStart.m_fZ += AREA_PATH_POINT_TEST_HEIGHT;
-                vEnd.m_fZ += AREA_PATH_POINT_TEST_HEIGHT;
-            }
-
-            int nResult = TestDirectLine(vStart, vEnd, fPersonalSpace, 0.0f, 1, NULL);
-            Vector vPerpendicular = normalize(cross(Vector(0.0f, 0.0f, 1.0f), vEnd - vStart));
-            Vector vDirection = normalize(vEnd - vStart);
-            if (nResult != DIRECT_LINE_CLEAR && nResult != DIRECT_LINE_BLOCKED_CREATURE)
-            {
-                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
-                g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
-                AurPostString("Invalid Path Point conections found, details in error log.", 0, 13, 100.0f);
-                bFailed = TRUE;
-            }
-        }
-    }
-    return bFailed;
-}
-
-#include "aurconsole.h"
 void AurRemoveAllDrawableSquares();
 
 static char* TestPathPoints(char* szArgs)

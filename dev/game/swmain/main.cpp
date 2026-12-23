@@ -177,6 +177,10 @@ static unsigned __int64 g_nStartTimer;
 static unsigned __int64 g_nEndTimer;
 
 int g_mdlMem;
+#ifdef _XBOX
+int g_mdxMem;
+int g_txbMem;
+#endif
 int g_wavMem;
 
 const int BYTES_PER_KB = 1024;
@@ -187,41 +191,48 @@ const int XBOX_LEVEL_MEMORY_CAP = 0xd00000;
 
 #define XBOX_TEXTURE_COMPRESSION 0.23f
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
-const char* Buffers(char* sBuffer)
+char* Buffers(char* sBuffer)
 {
-    sprintf(sBuffer, "VB[%d][%d] IB[%d][%d]",
+    static char sResult[128];
+    sprintf(sResult, "VB[%d][%d] IB[%d][%d]",
             totalvertexpool / BYTES_PER_KB, totalvertexpool4k / BYTES_PER_KB,
             totalindexpool / BYTES_PER_KB, totalindexpool4 / BYTES_PER_KB);
-    return sBuffer;
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* C_Stats(char* sBuffer)
+char* C_Stats(char* sBuffer)
 {
-    sprintf(sBuffer, "tot[%06.1f] snd[%06.1f] AI:[%06.1f] gui:[%06.1f]",
+    static char sResult[128];
+    sprintf(sResult, "tot[%06.1f] snd[%06.1f] AI:[%06.1f] gui:[%06.1f]",
             g_ClientUpdateTime, g_SndUpdateTime, g_AIUpdateTime, g_GuiUpdateTime);
-    return sBuffer;
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* AI_Stats(char* sBuffer)
+char* AI_Stats(char* sBuffer)
 {
-    sprintf(sBuffer, "Mod[%05.2f] Obj[%05.2f]", g_AIModuleTime, g_AIObjectTime);
-    return sBuffer;
+    static char sResult[128];
+    sprintf(sResult, "Mod[%05.2f] Obj[%05.2f]", g_AIModuleTime, g_AIObjectTime);
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* TexMem(char* sBuffer)
+char* TexMem(char* sBuffer)
 {
-    sprintf(sBuffer, "(kB) Tex %d Cmp %d LM %d CM %d BM %d",
-            usedtexturememory / BYTES_PER_KB, usedlightmapmemory / BYTES_PER_KB,
-            usedcomptexmemory / BYTES_PER_KB, usedcubemapmemory / BYTES_PER_KB,
+    static char sResult[128];
+    int nUncompressed = usedtexturememory - usedlightmapmemory - usedcomptexmemory -
+                        usedcubemapmemory - usedbumpmapmemory;
+
+    sprintf(sResult, "(kB) Uncmp %d Cmp %d LM %d CM %d BM %d",
+            nUncompressed / BYTES_PER_KB, usedcomptexmemory / BYTES_PER_KB,
+            usedlightmapmemory / BYTES_PER_KB, usedcubemapmemory / BYTES_PER_KB,
             usedbumpmapmemory / BYTES_PER_KB);
-    return sBuffer;
+    return sResult;
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 const char* XbxMem(char* sBuffer)
 {
@@ -229,12 +240,6 @@ const char* XbxMem(char* sBuffer)
             countpart,
             (int)(usedtexturememory * XBOX_TEXTURE_COMPRESSION) / BYTES_PER_KB);
     return sBuffer;
-}
-
-// Dead code: not in the PC executable
-const char* ClearLogCounters(char* sBuffer)
-{
-    return "NOT ENABLED";
 }
 // PC 0x00401430 GOG 0x00401430
 const char* DumpLogCounters(char* sBuffer)
@@ -251,7 +256,6 @@ void LogLevelStats()
     fprintf(pFile, "\n");
     fclose(pFile);
 }
-
 #endif
 #ifdef _XBOX
 
@@ -368,14 +372,14 @@ UINT RestoreScreenSaverState()  // PC 0x00401650 GOG 0x00401650
     return bScreenSaverEnabled;
 }
 #endif
-#ifndef _XBOX
 // Dead code: not in the PC executable
-const char* tc(char* sBuffer)
+char* tc(char* sBuffer)
 {
+    static char sResult[128];
     int nLevelVertices = RyanTotalLevelVertices;
-    int nAnimations = animationfootprint;
     int nVertices = totalvertexpool;
     int nTextures = usedtexturememory;
+    int nAnimations = animationfootprint;
     int nParts = countpart;
 
     spawn(sBuffer);
@@ -395,11 +399,11 @@ const char* tc(char* sBuffer)
     parts = countpart - nParts;
     verts2 = RyanTotalLevelVertices - nLevelVertices;
 
-    sprintf(sBuffer, "Verts %d-%d Anims %d Text %d Parts %d", verts2, verts,
+    sprintf(sResult, "Verts %d-%d Anims %d Text %d Parts %d", verts2, verts,
             anims, texts, parts);
-    return sBuffer;
+    return sResult;
 }
-#endif
+
 // PC 0x00401670 GOG 0x00401670
 void SetBlendMode(int nSource, int nDestination)
 {
@@ -417,84 +421,120 @@ void SetClearColor(char* sColor)
     GLRender_SetClearColor(fRed, fGreen, fBlue, fAlpha);
 }
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
-const char* S_Stats(char* sBuffer)
+char* S_Stats(char* sBuffer)
 {
-    sprintf(sBuffer, "tot[%07.2f]", g_ServerUpdateTime);
-    return sBuffer;
+    static char sResult[128];
+    sprintf(sResult, "tot[%07.2f]", g_ServerUpdateTime);
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* GuiMem(char* sBuffer)
+char* GfxMemOld(char* sBuffer)
 {
-    sprintf(sBuffer, "Tex %d Part %d", RyanStartTextureSize / BYTES_PER_KB,
+    static char sResult[128];
+    sprintf(sResult, "(kB) Textures %d Verts %d Anims %d",
+            usedtexturememory / BYTES_PER_KB, totalvertexpool / BYTES_PER_KB,
+            animationfootprint / BYTES_PER_KB);
+    return sResult;
+}
+
+// Dead code: not in the PC executable
+char* GuiMem(char* sBuffer)
+{
+    static char sResult[128];
+    sprintf(sResult, "Tex %d Part %d", RyanStartTextureSize / BYTES_PER_KB,
             RyanStartParts);
-    return sBuffer;
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* LevMem(char* sBuffer)
+char* LevMem(char* sBuffer)
 {
-    sprintf(sBuffer, "Tot %d Tex %d Part %d Vert %d-%d",
+    static char sResult[128];
+    sprintf(sResult, "Tot %d Tex %d Part %d Vert %d-%d",
             (RyanLevelTextureSize + RyanLevelVertSize) / BYTES_PER_KB,
             RyanLevelTextureSize / BYTES_PER_KB, RyanLevelTotalParts,
             RyanLevelVertices, RyanLevelVertSize / BYTES_PER_KB);
-    return sBuffer;
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* DynMem(char* sBuffer)
+char* DynMem(char* sBuffer)
 {
-    int nTextures = usedtexturememory - RyanEndTextureSize;
-    int nVertSize = RyanTotalLevelVertSize - RyanLevelVertSize;
-
-    sprintf(sBuffer, "Tot %d Tex %d Part %d Vert %d-%d",
-            (nTextures + nVertSize) / BYTES_PER_KB, nTextures / BYTES_PER_KB,
+    static char sResult[128];
+    sprintf(sResult, "Tot %d Tex %d Part %d Vert %d-%d",
+            (usedtexturememory - RyanEndTextureSize - RyanLevelVertSize +
+             RyanTotalLevelVertSize) / BYTES_PER_KB,
+            (usedtexturememory - RyanEndTextureSize) / BYTES_PER_KB,
             countpart - RyanEndParts, RyanTotalLevelVertices - RyanLevelVertices,
-            nVertSize / BYTES_PER_KB);
-    return sBuffer;
+            (RyanTotalLevelVertSize - RyanLevelVertSize) / BYTES_PER_KB);
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* GfxMem(char* sBuffer)
+char* GfxMem(char* sBuffer)
 {
+    static char sResult[128];
     int nResources;
     int nKeys;
     int nServicedSize;
     int nImageSize;
+#ifndef _XBOX
     int nModelDataSize;
     int nTextureSize;
+#endif
 
     g_pExoResMan->GetResourcesInMemory(&nResources, &nKeys, &nServicedSize,
+#ifdef _XBOX
+                                       &nImageSize, &g_mdlMem, &g_mdxMem,
+                                       &g_txbMem, &g_wavMem);
+    sprintf(sResult, "tot: %d md:%d mx:%d tx:%d",
+            (g_mdlMem + g_mdxMem + g_txbMem) / BYTES_PER_KB,
+            g_mdlMem / BYTES_PER_KB, g_mdxMem / BYTES_PER_KB,
+            g_txbMem / BYTES_PER_KB);
+#else
                                        &nImageSize, &g_mdlMem, &nModelDataSize,
                                        &nTextureSize, &g_wavMem);
-    sprintf(sBuffer, "tot: %d md:%d mx:%d tx:%d",
-            (nTextureSize + g_mdlMem + nModelDataSize) / BYTES_PER_KB,
+    sprintf(sResult, "tot: %d md:%d mx:%d tx:%d",
+            (g_mdlMem + nModelDataSize + nTextureSize) / BYTES_PER_KB,
             g_mdlMem / BYTES_PER_KB, nModelDataSize / BYTES_PER_KB,
             nTextureSize / BYTES_PER_KB);
-    return sBuffer;
+#endif
+    return sResult;
 }
 
 // Dead code: not in the PC executable
-const char* ResMem(char* sBuffer)
+char* ResMem(char* sBuffer)
 {
+    static char sResult[128];
     int nResources;
     int nKeys;
     int nServicedSize;
     int nImageSize;
+#ifndef _XBOX
     int nModelDataSize;
     int nTextureSize;
+#endif
 
     int nTotal = g_pExoResMan->GetResourcesInMemory(
         &nResources, &nKeys, &nServicedSize, &nImageSize, &g_mdlMem,
+#ifdef _XBOX
+        &g_mdxMem, &g_txbMem, &g_wavMem);
+#else
         &nModelDataSize, &nTextureSize, &g_wavMem);
-    sprintf(sBuffer, "%d %d %d/%d %d", nTotal / BYTES_PER_KB,
+#endif
+    sprintf(sResult, "%d %d %d/%d %d", nTotal / BYTES_PER_KB,
             nServicedSize / BYTES_PER_KB, nResources, nKeys,
             nImageSize / BYTES_PER_KB);
-    return sBuffer;
+    return sResult;
 }
-#endif
+
+// Dead code: not in the PC executable
+char* ClearLogCounters(char* sBuffer)
+{
+    return "NOT ENABLED";
+}
 
 // Dead code: not in the PC executable
 void SaveCreature(char* sName)
@@ -2375,9 +2415,6 @@ extern int animationfootprint;
 extern int RyanTotalLevelVertSize;
 extern int RyanTotalLevelVertices;
 
-int g_mdxMem;
-int g_txbMem;
-
 char* Sound(char* sBuffer)
 {
     static char sResult[128];
@@ -2387,70 +2424,12 @@ char* Sound(char* sBuffer)
     return sResult;
 }
 ConsoleFunc ConFSound("Sound", Sound);
-
-char* Buffers(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "VB[%d][%d] IB[%d][%d]",
-            totalvertexpool / BYTES_PER_KB, totalvertexpool4k / BYTES_PER_KB,
-            totalindexpool / BYTES_PER_KB, totalindexpool4 / BYTES_PER_KB);
-    return sResult;
-}
 ConsoleFunc ConFBuffers("Buffers", Buffers);
-
-char* C_Stats(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "tot[%04.1f] snd[%04.1f] AI:[%04.1f] gui:[%04.1f]",
-            g_ClientUpdateTime, g_SndUpdateTime, g_AIUpdateTime, g_GuiUpdateTime);
-    return sResult;
-}
 ConsoleFunc ConFC_Stats("C_Stats", C_Stats);
-
-char* S_Stats(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "tot[%05.2f] AI[%05.2f]", g_ServerUpdateTime,
-            g_ServerAIUpdateTime);
-    return sResult;
-}
 ConsoleFunc ConFS_Stats("S_Stats", S_Stats);
-
-char* AI_Stats(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "Mod[%05.2f] Obj[%05.2f]", g_AIModuleTime, g_AIObjectTime);
-    return sResult;
-}
 ConsoleFunc ConFAI_Stats("AI_Stats", AI_Stats);
-
-char* TexMem(char* sBuffer)
-{
-    static char sResult[128];
-    int nUncompressed = usedtexturememory - usedlightmapmemory - usedcomptexmemory -
-                        usedcubemapmemory - usedbumpmapmemory;
-
-    sprintf(sResult, "(kB) Uncmp %d Cmp %d LM %d CM %d BM %d",
-            nUncompressed / BYTES_PER_KB, usedcomptexmemory / BYTES_PER_KB,
-            usedlightmapmemory / BYTES_PER_KB, usedcubemapmemory / BYTES_PER_KB,
-            usedbumpmapmemory / BYTES_PER_KB);
-    return sResult;
-}
 ConsoleFunc ConFTexMem("TexMem", TexMem);
-
-#endif
-// Dead code: not in the PC executable
-char* GfxMemOld(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "(kB) Textures %d Verts %d Anims %d",
-            usedtexturememory / BYTES_PER_KB, totalvertexpool / BYTES_PER_KB,
-            animationfootprint / BYTES_PER_KB);
-    return sResult;
-}
-#ifdef _XBOX
 ConsoleFunc ConFGfxMemOld("GfxMemOld", GfxMemOld);
-
 char* XbxMem(char* sBuffer)
 {
     static char sResult[128];
@@ -2480,75 +2459,10 @@ char* XbxMem(char* sBuffer)
     return sResult;
 }
 ConsoleFunc ConFXbxMem("XbxMem", XbxMem);
-
-char* GuiMem(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "Tex %d Part %d", RyanStartTextureSize / BYTES_PER_KB,
-            RyanStartParts);
-    return sResult;
-}
 ConsoleFunc ConFGuiMem("GuiMem", GuiMem);
-
-char* LevMem(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "Tot %d Tex %d Part %d Vert %d-%d",
-            (RyanLevelTextureSize + RyanLevelVertSize) / BYTES_PER_KB,
-            RyanLevelTextureSize / BYTES_PER_KB, RyanLevelTotalParts,
-            RyanLevelVertices, RyanLevelVertSize / BYTES_PER_KB);
-    return sResult;
-}
 ConsoleFunc ConFLevMem("LevMem", LevMem);
-
-char* DynMem(char* sBuffer)
-{
-    static char sResult[128];
-    sprintf(sResult, "Tot %d Tex %d Part %d Vert %d-%d",
-            (usedtexturememory - RyanEndTextureSize - RyanLevelVertSize +
-             RyanTotalLevelVertSize) / BYTES_PER_KB,
-            (usedtexturememory - RyanEndTextureSize) / BYTES_PER_KB,
-            countpart - RyanEndParts, RyanTotalLevelVertices - RyanLevelVertices,
-            (RyanTotalLevelVertSize - RyanLevelVertSize) / BYTES_PER_KB);
-    return sResult;
-}
 ConsoleFunc ConFDynMem("DynMem", DynMem);
-
-char* GfxMem(char* sBuffer)
-{
-    static char sResult[128];
-    int nResources;
-    int nKeys;
-    int nServicedSize;
-    int nImageSize;
-
-    g_pExoResMan->GetResourcesInMemory(&nResources, &nKeys, &nServicedSize,
-                                       &nImageSize, &g_mdlMem, &g_mdxMem,
-                                       &g_txbMem, &g_wavMem);
-    sprintf(sResult, "tot: %d md:%d mx:%d tx:%d",
-            (g_mdlMem + g_mdxMem + g_txbMem) / BYTES_PER_KB,
-            g_mdlMem / BYTES_PER_KB, g_mdxMem / BYTES_PER_KB,
-            g_txbMem / BYTES_PER_KB);
-    return sResult;
-}
 ConsoleFunc ConFGfxMem("GfxMem", GfxMem);
-
-char* ResMem(char* sBuffer)
-{
-    static char sResult[128];
-    int nResources;
-    int nKeys;
-    int nServicedSize;
-    int nImageSize;
-
-    int nTotal = g_pExoResMan->GetResourcesInMemory(
-        &nResources, &nKeys, &nServicedSize, &nImageSize, &g_mdlMem,
-        &g_mdxMem, &g_txbMem, &g_wavMem);
-    sprintf(sResult, "%d %d %d/%d %d", nTotal / BYTES_PER_KB,
-            nServicedSize / BYTES_PER_KB, nResources, nKeys,
-            nImageSize / BYTES_PER_KB);
-    return sResult;
-}
 ConsoleFunc ConFResMem("ResMem", ResMem);
 
 char* ResMem2(char* sBuffer)
@@ -2561,11 +2475,6 @@ char* ResMem2(char* sBuffer)
     return sResult;
 }
 ConsoleFunc ConFResMem2("ResMem2", ResMem2);
-
-char* ClearLogCounters(char* sBuffer)
-{
-    return "NOT ENABLED";
-}
 ConsoleFunc ConFClearLogCounters("ClearLogCounters", ClearLogCounters);
 
 char* DumpLogCounters(char* sBuffer)  // Xbox 0x00011480
@@ -2573,37 +2482,12 @@ char* DumpLogCounters(char* sBuffer)  // Xbox 0x00011480
     return "NOT ENABLED";
 }
 ConsoleFunc ConFDumpLogCounters("DumpLogCounters", DumpLogCounters);
-
 ConsoleFunc ConVverts("verts", &verts);
 ConsoleFunc ConVanims("anims", &anims);
 ConsoleFunc ConVtexts("texts", &texts);
 ConsoleFunc ConVparts("parts", &parts);
 ConsoleFunc ConVverts2("verts2", &verts2);
-
-char* tc(char* sBuffer)
-{
-    static char sResult[128];
-    int nLevelVertices = RyanTotalLevelVertices;
-    int nVertices = totalvertexpool;
-    int nTextures = usedtexturememory;
-    int nAnimations = animationfootprint;
-    int nParts = countpart;
-
-    spawn(sBuffer);
-    AurTextureMakeCurrent();
-
-    verts = (totalvertexpool - nVertices) / BYTES_PER_KB;
-    anims = (animationfootprint - nAnimations) / BYTES_PER_KB;
-    texts = (usedtexturememory - nTextures) / BYTES_PER_KB;
-    parts = countpart - nParts;
-    verts2 = RyanTotalLevelVertices - nLevelVertices;
-
-    sprintf(sResult, "Verts %d-%d Anims %d Text %d Parts %d", verts2, verts,
-            anims, texts, parts);
-    return sResult;
-}
 ConsoleFunc ConFtc("tc", tc);
-
 ConsoleFunc ConVg_bDo3DGUIs("g_bDo3DGUIs", &g_bDo3DGUIs);
 ConsoleFunc ConVg_nSleeptime("g_nSleeptime", (int*)&g_nSleeptime);
 ConsoleFunc ConVg_nPriorityClass("g_nPriorityClass", &g_nPriorityClass);

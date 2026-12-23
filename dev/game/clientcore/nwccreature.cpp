@@ -69,6 +69,7 @@
 #include "swbehaviorcamera.h"
 #include "nwctrigger.h"
 #include "swguicontrol.h"
+#include "nwsplayer.h"
 #include "swmain.h"
 #include "resgff.h"
 #include "nwsdoor.h"
@@ -8881,28 +8882,49 @@ void CSWCCreature::GetCombatFeatsSkills(
     }
 }
 
-#ifndef _XBOX
-
 // Dead code: not in the PC executable
 void CSWCCreature::GetFriendlyInterfaceActions(
     CSWCObject* pTarget, int nType,
     CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;
-    lstActions.SetSize(nAction + 1);
-    lstActions[nAction].m_sName =
-        g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_DIALOG);
-    lstActions[nAction].m_pfnAction =
-        (PFNMENUACTION)&CSWCCreature::ActionInitiateDialog;
+    CSWSCreature* pCreature = GetServerCreature();
+    if (NWCCREATURE_DEBUG)
+    {
+        EXOLOG("CSWCCreature::GetFriendlyInterfaceActions() target %x type %d actions %d\n", pTarget->GetId(), nType, nAction);
+    }
+    if (pCreature != NULL && !pCreature->m_bConfused)
+    {
+        lstActions.SetSize(nAction + 1);
+        lstActions[nAction].m_sName =
+            g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_DIALOG);
+        lstActions[nAction].m_pfnAction =
+            (PFNMENUACTION)&CSWCCreature::ActionInitiateDialog;
 #ifdef _XBOX
-    lstActions[nAction].m_oidTarget = (unsigned long)this;
+        lstActions[nAction].m_oidTarget = (unsigned long)this;
 #else
-    lstActions[nAction].m_oidTarget = m_nId;
+        lstActions[nAction].m_oidTarget = m_nId;
 #endif
-    lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_DIALOG;
-    lstActions[nAction].m_resIcon = "i_dialog";
+        lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_DIALOG;
+        lstActions[nAction].m_resIcon = "i_dialog";
+    }
+    OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
+    CSWSPlayer* pServerPC = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
+    OBJECT_ID oidServerPC = pServerPC->m_oidPCObject;
+    OBJECT_ID oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
+    CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPC);
+    if (pObject != NULL && pObject->AsSWCCreature() != NULL)
+    {
+        CSWCCreature* pPC = pObject->AsSWCCreature();
+        if (pTarget->GetId() != oidPC && pPC->m_bInParty &&
+            pPC->GetServerCreature() != NULL && pPC->GetServerCreature()->GetDeadTemp() &&
+            GetServerCreature() != NULL && !GetServerCreature()->m_bPartyInteract)
+        {
+            lstActions[nAction].m_bEnabled = 0;
+            lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_DEAD;
+        }
+    }
 }
-#endif
 void CSWCCreature::GetHostileInterfaceActions(  // PC 0x00668470 GOG 0x00668210 Xbox 0x000477C0
     CSWCObject* pTarget, int nType,
     CExoArrayList<CSWGuiInterfaceAction>& lstActions)
@@ -9853,7 +9875,6 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x000
     }
     return FALSE;
 }
-#include "nwsplayer.h"
 
 void CSWCCreature::CreateUsableItemEntry(  // Xbox 0x00046C50
     CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWSItem* pItem, BOOL bEquipped)
@@ -10005,45 +10026,6 @@ void CSWCCreature::GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>&
                 lstActions[nEntry].m_resIcon =
                     g_pRules->m_lstSkills[CSWSkill::SKILL_STEALTH].m_sIcon;
             }
-        }
-    }
-}
-
-void CSWCCreature::GetFriendlyInterfaceActions(  // Xbox 0x00047610
-    CSWCObject* pTarget, int nType,
-    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
-{
-    int nAction = lstActions.num;
-    CSWSCreature* pCreature = GetServerCreature();
-    if (NWCCREATURE_DEBUG)
-    {
-        EXOLOG("CSWCCreature::GetFriendlyInterfaceActions() target %x type %d actions %d\n", pTarget->GetId(), nType, nAction);
-    }
-    if (pCreature != NULL && !pCreature->m_bConfused)
-    {
-        lstActions.SetSize(nAction + 1);
-        lstActions[nAction].m_sName =
-            g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_DIALOG);
-        lstActions[nAction].m_pfnAction =
-            (PFNMENUACTION)&CSWCCreature::ActionInitiateDialog;
-        lstActions[nAction].m_oidTarget = (unsigned long)this;
-        lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_DIALOG;
-        lstActions[nAction].m_resIcon = "i_dialog";
-    }
-    OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
-    CSWSPlayer* pServerPC = g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(oidPlayer);
-    OBJECT_ID oidServerPC = pServerPC->m_oidPCObject;
-    OBJECT_ID oidPC = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(oidServerPC);
-    CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidPC);
-    if (pObject != NULL && pObject->AsSWCCreature() != NULL)
-    {
-        CSWCCreature* pPC = pObject->AsSWCCreature();
-        if (pTarget->GetId() != oidPC && pPC->m_bInParty &&
-            pPC->GetServerCreature() != NULL && pPC->GetServerCreature()->GetDeadTemp() &&
-            GetServerCreature() != NULL && !GetServerCreature()->m_bPartyInteract)
-        {
-            lstActions[nAction].m_bEnabled = 0;
-            lstActions[nAction].m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_DEAD;
         }
     }
 }

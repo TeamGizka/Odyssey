@@ -4171,17 +4171,6 @@ char* modifytrigger(char* sArguments)
     AurPartTriggerSetColor(parttrigger, pfColor);
     return "OK, set the trigger's color";
 }
-#ifdef _XBOX
-
-char* deletetrigger(char* sArguments)
-{
-    if (!parttrigger)
-        return "Trigger does not exist";
-    AurPartTriggerDelete(Scenes.m_pList[0], parttrigger, true);
-    parttrigger = 0;
-    return "OK, deleted the trigger from the scene";
-}
-#else
 // Dead code: not in the PC executable
 char* deletetrigger(char* sArguments)
 {
@@ -4191,8 +4180,6 @@ char* deletetrigger(char* sArguments)
     parttrigger = 0;
     return "OK, deleted the trigger from the scene";
 }
-
-#endif
 // Dead code: not in the PC executable
 char* setonlygob(char* sArguments)
 {

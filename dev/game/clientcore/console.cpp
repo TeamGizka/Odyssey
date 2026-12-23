@@ -781,26 +781,7 @@ BOOL lockcamera(char* szValue)
     return bLockcamera;
 }
 
-#ifdef _XBOX
-BOOL g_bMovieNotification;
-#endif
-
-#if defined(_XBOX) && defined(_DEBUG)
-
-BOOL g_bLiveContentIgnore;
-
-void ToggleMovieNotification()
-{
-    g_bMovieNotification = !g_bMovieNotification;
-}
-
-void ToggleLiveContentIgnore()
-{
-    g_bLiveContentIgnore = !g_bLiveContentIgnore;
-}
-#endif
-
-#ifndef _XBOX
+#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 void ToggleMovieNotification()
 {

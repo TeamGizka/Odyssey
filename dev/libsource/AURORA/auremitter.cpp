@@ -672,7 +672,6 @@ void PartEmitter::StartEmitterLayer()
     GLRender_DisableClientState(CLIENT_STATE_NORMAL);
 }
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 int PartEmitter::GetNextParticleFrame(int nFrame)
 {
@@ -693,7 +692,6 @@ int PartEmitter::GetNextParticleFrame(int nFrame)
     }
     return -1;
 }
-#endif
 // PC 0x004B9CC0 GOG 0x004B9DD0 Xbox 0x002EF130
 void PartEmitter::StopEmitterLayer()
 {
@@ -2095,12 +2093,12 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
     }
 }
 
-#ifdef _XBOX
-unsigned char MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }
-#else
 // Dead code: not in the PC executable
-unsigned char MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
-#endif
+unsigned char MdlNodeEmitter::IsBouncing()
+{
+    unsigned char bBouncing = m_EmitterFlags.m_bBouncing;
+    return bBouncing;
+}
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
 inline void LightningEmitter::SetTargetDirection(Vector v) { m_vTargetDirection = v; }
 // PC 0x004C1800 GOG 0x004C1910 Xbox 0x002F8440
@@ -4040,26 +4038,6 @@ bool MdlNodeEmitter::IsInheritingVelocity()
 }
 
 #ifdef _XBOX
-
-int PartEmitter::GetNextParticleFrame(int nFrame)
-{
-    if (m_fFrameStart != m_fFrameEnd)
-    {
-        if (m_fFrameEnd < m_fFrameStart)
-        {
-            int nPrev = nFrame - 1;
-            if (nPrev >= m_fFrameEnd)
-                return nPrev;
-        }
-        else
-        {
-            int nNext = nFrame + 1;
-            if (nNext <= m_fFrameEnd)
-                return nNext;
-        }
-    }
-    return -1;
-}
 
 float PartEmitter::GetObjectAlpha()
 {

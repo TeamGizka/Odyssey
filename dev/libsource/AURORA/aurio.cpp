@@ -106,7 +106,6 @@ public:
     void* m_pResource;
 };
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetAnimation(Animation* pAnimation,  // Xbox 0x0032D9F0
                                         unsigned char* pModelData,
                                         unsigned char* pVertexData)
@@ -132,7 +131,6 @@ void Input::InputBinary::ResetAnimation(Animation* pAnimation,  // Xbox 0x0032D9
     pAnimation->m_pfnParseField = MaxTreeParseField;
 }
 
-// Dead code: not in the PC executable
 MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,  // Xbox 0x0032DA70
                                   unsigned char* pVertexData, void* pResource)
 {
@@ -290,7 +288,6 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,  // Xbox 0x003
     return pModel;
 }
 #else
-// Dead code: not in the PC executable
 MaxTree* Input::InputBinary::Read(void* pModelResource,
                                  void* pVertexResource, bool bLite)
 {
@@ -343,7 +340,6 @@ MaxTree* Input::InputBinary::Read(void* pModelResource,
     return pTree;
 }
 
-// Dead code: not in the PC executable
 MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
                                       unsigned char* pVertexData,
                                       void* pResource)
@@ -371,7 +367,6 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetAnim(MdlNodeAnimMesh* pNode,  // Xbox 0x0032CA00
                                    unsigned char* pModelData,
                                    unsigned char* pVertexData)
@@ -429,7 +424,6 @@ void Input::InputBinary::ResetAnim(MdlNodeAnimMesh* pNode,  // Xbox 0x0032CA00
     ResetTriMeshParts(pNode, pModelData, pVertexData);
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetDangly(MdlNodeDanglyMesh* pNode,  // Xbox 0x0032CAF0
                                      unsigned char* pModelData,
                                      unsigned char* pVertexData)
@@ -456,7 +450,6 @@ void Input::InputBinary::ResetDangly(MdlNodeDanglyMesh* pNode,  // Xbox 0x0032CA
     }
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetBaseLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
@@ -478,7 +471,6 @@ void Input::InputBinary::ResetBaseLite(MdlNode* pNode,  // Xbox 0x0032CAA0
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,  // Xbox 0x0032CB50
                                    unsigned char* pModelData,
                                    unsigned char* pVertexData)
@@ -546,7 +538,6 @@ void Input::InputBinary::ResetTriMesh(MdlNodeTriMesh* pNode, unsigned char* pMod
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
                                    unsigned char* pModelData,
                                    unsigned char* pVertexData)
@@ -561,7 +552,6 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
     ResetTriMeshParts(pNode, pModelData, pVertexData);
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetAABBTree(AABB* pNode, unsigned char* pModelData,  // Xbox 0x0032CC00
                                        unsigned char* pVertexData)
 {
@@ -714,7 +704,6 @@ void Input::InputBinary::ResetAABBTree(AABB* pNode, unsigned char* pModelData,  
     }
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetLightsaber(MdlNodeLightsaber* pNode,  // Xbox 0x0032CE00
                                         unsigned char* pModelData,
                                         unsigned char* pVertexData)
@@ -737,7 +726,6 @@ void Input::InputBinary::ResetLightsaber(MdlNodeLightsaber* pNode,  // Xbox 0x00
         (Vector*)(pModelData + (unsigned int)pNode->m_pVertexNormals);
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetLightsaberLite(MdlNodeLightsaber* pNode,  // Xbox 0x0032CEB0
                                              unsigned char* pModelData,
                                              unsigned char* pVertexData)
@@ -800,25 +788,9 @@ MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile)
     return input.Read(pModelFile, pVertexFile);
 }
 
-static const int WRITE_PATH_LENGTH = 256;
-
-#ifndef _XBOX
-// Dead code: not in the PC executable
-bool IODispatcher::Write(MaxTree* pTree, char* sFileName)
-{
-    char sPath[WRITE_PATH_LENGTH];
-
-    sprintf(sPath, sFileName ? "d:\\override\\%s" : "d:\\override\\%s.mdl",
-            sFileName ? sFileName : pTree->m_sName);
-    fclose(fopen(sPath, "wb"));
-    return false;
-}
-#endif
-
 namespace
 {
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetLight(MdlNodeLight* pNode,  // Xbox 0x0032CF70
                                    unsigned char* pModelData,
                                    unsigned char* pVertexData)
@@ -876,7 +848,6 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,  // Xbox 0x0032CF70
     pNode->AddToFreeList(pNode);
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetLightLite(MdlNodeLight* pNode,  // Xbox 0x0032D170
                                       unsigned char* pModelData,
                                       unsigned char* pVertexData)
@@ -954,7 +925,6 @@ void Input::InputBinary::ResetMdlNodeLite(MdlNode* pNode,  // Xbox 0x0032D4C0
         return ResetTriMeshLite((MdlNodeTriMesh*)pNode, pModelData, pVertexData);
 }
 #else
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetMdlNode(MdlNode* pNode,
                                      unsigned char* pModelData,
                                      unsigned char* pVertexData)
@@ -1015,7 +985,6 @@ void Input::InputBinary::ResetMdlNode(MdlNode* pNode,
     }
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetMdlNodeLite(MdlNode* pNode,
                                        unsigned char* pModelData,
                                        unsigned char* pVertexData)
@@ -1073,7 +1042,6 @@ void Input::InputBinary::ResetTrigger(MdlNode* pNode, unsigned char* pModelData,
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetCameraLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
@@ -1095,7 +1063,6 @@ void Input::InputBinary::ResetCameraLite(MdlNode* pNode,  // Xbox 0x0032CAA0
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetEmitterLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
@@ -1117,7 +1084,6 @@ void Input::InputBinary::ResetEmitterLite(MdlNode* pNode,  // Xbox 0x0032CAA0
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetReferenceLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
@@ -1139,7 +1105,6 @@ void Input::InputBinary::ResetReferenceLite(MdlNode* pNode,  // Xbox 0x0032CAA0
 }
 #endif
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetTriggerLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
@@ -1162,7 +1127,6 @@ void Input::InputBinary::ResetTriggerLite(MdlNode* pNode,  // Xbox 0x0032CAA0
 #endif
 
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,  // Xbox 0x0032D590
                                            unsigned char* pModelData,
                                            unsigned char* pVertexData)
@@ -1217,7 +1181,6 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,  // Xbox 0x0032D590
     }
 }
 
-// Dead code: not in the PC executable
 MaxTree* Input::Read(char* sFileName)  // Xbox 0x0032DD60
 {
     g_nModelsRead++;
@@ -1264,7 +1227,6 @@ MaxTree* Input::Read(char* sFileName)  // Xbox 0x0032DD60
     return pModel;
 }
 
-// Dead code: not in the PC executable
 MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile)  // Xbox 0x0032DE80
 {
     void* pModelResource = AurResGet(pModelFile);
@@ -1314,7 +1276,6 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile)  // Xbox 0x0032DE80
     }
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetMdlNodePartsLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
@@ -1329,7 +1290,6 @@ void Input::InputBinary::ResetMdlNodePartsLite(MdlNode* pNode,  // Xbox 0x0032CA
         }
     }
 }
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,  // Xbox 0x0032D630
                                           unsigned char* pModelData,
                                           unsigned char* pVertexData)
@@ -1456,7 +1416,6 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,  // Xbox 0x003
     RyanTotalLevelVertSize += pNode->m_nVertexCount * pNode->m_nVertexStride;
 }
 
-// Dead code: not in the PC executable
 void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,  // Xbox 0x0032D860
                                               unsigned char* pModelData,
                                               unsigned char* pVertexData)
@@ -1547,8 +1506,6 @@ void Input::InputBinary::ResetTriMeshLite(MdlNodeTriMesh* pNode, unsigned char* 
 
 }
 
-#ifdef _XBOX
-
 namespace
 {
 class Output
@@ -1567,19 +1524,19 @@ public:
     int m_nVertexDataSize;
 };
 
-char sOutputPath[WRITE_PATH_LENGTH];
-
 bool Output::Write(MaxTree* pTree, char* sFileName)
 {
+    static char sPath[64];
+
     if (sFileName)
     {
-        sprintf(sOutputPath, "d:\\override\\%s", sFileName);
+        sprintf(sPath, "d:\\override\\%s", sFileName);
     }
     else
     {
-        sprintf(sOutputPath, "d:\\override\\%s.mdl", pTree->m_sName);
+        sprintf(sPath, "d:\\override\\%s.mdl", pTree->m_sName);
     }
-    fclose(fopen(sOutputPath, "wb"));
+    fclose(fopen(sPath, "wb"));
     return false;
 }
 
@@ -1592,10 +1549,10 @@ Output::~Output()
 }
 }
 
+// Dead code: not in the PC executable
 bool IODispatcher::Write(MaxTree* pTree, char* sFileName)
 {
     Output output;
 
     return output.Write(pTree, sFileName);
 }
-#endif

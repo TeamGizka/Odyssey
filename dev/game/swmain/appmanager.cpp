@@ -228,8 +228,7 @@ void CAppManager::CreateServer(int nServices)
     m_pServerExoApp->Initialize();
 }
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 const char* SetResolution(char* sCommand)
 {
     static char sBuffer[80];
@@ -262,40 +261,6 @@ const char* SetResolution(char* sCommand)
     sprintf(sBuffer, "Setting %d x %d windowed...", nWidth, nHeight);
     return sBuffer;
 }
-#else
-// Dead code: not in the PC executable
-const char* SetResolution(char* sBuffer)
-{
-    int nWidth = 0;
-    int nHeight = 0;
-
-    sscanf(sBuffer, "%d%d", &nWidth, &nHeight);
-    if (nWidth == 0 || nHeight == 0)
-    {
-        sprintf(sBuffer,
-                "Screen resolution is %d x %d.  Usage:  SetResolution nWidth nHeight",
-                g_nScreenWidth, g_nScreenHeight);
-        return sBuffer;
-    }
-
-    g_nScreenWidth = nWidth;
-    g_nScreenHeight = nHeight;
-    if (g_pAurora->FullScreen())
-    {
-        unsigned long nRefreshRate = g_nDesiredFullScreenRefreshRate;
-        g_nReInitializing = 2;
-        g_pAurora->GetValidMode((unsigned long*)&nWidth, (unsigned long*)&nHeight,
-                                &g_nBitsPerPixel, &nRefreshRate, true);
-        sprintf(sBuffer, "Setting %d x %d, %d bpp, %d refresh...", nWidth, nHeight,
-                g_nBitsPerPixel, nRefreshRate);
-        return sBuffer;
-    }
-
-    g_nReInitializing = 1;
-    sprintf(sBuffer, "Setting %d x %d windowed...", nWidth, nHeight);
-    return sBuffer;
-}
-#endif
 
 #ifdef _XBOX
 
