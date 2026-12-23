@@ -2866,12 +2866,8 @@ CExoString CSWDomain::GetNameText()
 
 #if !defined(_XBOX) || defined(_DEBUG)
 
-#ifdef _XBOX
-void CSWSModule::TestPathPoints(char* szArgs)
-#else
 // Dead code: not in the PC executable
 void CSWSModule::TestPathPoint(char* szArgs)
-#endif
 {
     float fPersonalSpace = (float)atof(szArgs);
     CSWSArea* pArea = GetArea();

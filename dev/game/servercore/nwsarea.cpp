@@ -3784,7 +3784,7 @@ int CSWSArea::PathPointDFSTransTableHash(int nX, int nY)
 
 #if defined(_XBOX) && defined(_DEBUG)
 
-int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
+BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
     BOOL bFailed = FALSE;
 
@@ -3835,7 +3835,7 @@ static char* TestPathPoints(char* szArgs)
     {
         return "USAGE: <Personal Space>";
     }
-    g_pAppManager->m_pServerExoApp->GetModule()->TestPathPoints(szArgs);
+    g_pAppManager->m_pServerExoApp->GetModule()->TestPathPoint(szArgs);
     return "SUSSESS";
 }
 
