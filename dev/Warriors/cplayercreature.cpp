@@ -4534,6 +4534,7 @@ BOOL CPlayerCreature::MoveGemFromInventoryToAmulet(int nIndex, int nSlot)
 // PC 0x004EEE50
 BOOL CPlayerCreature::MoveGemFromAmuletToInventory(int nSlot)
 {
+    CExoArrayList<CGem*>* pRepository = &m_lGemRepository;
     CGem* pGem = m_cAmulet.m_pGems[nSlot];
     if (pGem)
     {
@@ -4552,7 +4553,7 @@ BOOL CPlayerCreature::MoveGemFromAmuletToInventory(int nSlot)
             {
                 pGem->OnUnequip(this, -1);
             }
-            m_lGemRepository.Add(pGem);
+            pRepository->Add(pGem);
         }
         m_cAmulet.SetGem(NULL, nSlot);
     }
@@ -4807,7 +4808,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
 //
 //
 //
