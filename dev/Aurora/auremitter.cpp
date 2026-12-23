@@ -1026,12 +1026,11 @@ void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
     }
     else
     {
-        float fXSize = pEmitter->m_fXSize;
-        SetRandomPosition(fScale * fXSize, fScale * pEmitter->m_fYSize);
+        SetRandomPosition(fScale * pEmitter->m_fXSize, fScale * pEmitter->m_fYSize);
     }
     m_vOrigin = m_vPosition;
 
-    m_fRotation = pNode->m_fInitialRandomRotation * DEG_TO_RAD * ((float)rand() / 32768.0f);
+    m_fRotation = pNode->m_fInitialRandomRotation * DEG_TO_RAD * (((float)rand()) / 32768.0f);
     m_fSpeed = 0.0f;
     m_vDrift = Vector(0.0f, 0.0f, 0.0f);
     if (pNode->IsInheritingVelocity())
