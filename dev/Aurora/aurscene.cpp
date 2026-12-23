@@ -337,12 +337,12 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
 
-    DWORD nRed = (unsigned char)(light.m_vShadowColor.m_fX * 255.0f);
-    DWORD nGreen = (unsigned char)(light.m_vShadowColor.m_fY * 255.0f);
-    DWORD nBlue = (unsigned char)(light.m_vShadowColor.m_fZ * 255.0f);
+    float fRed = light.m_vShadowColor.m_fX;
+    float fGreen = light.m_vShadowColor.m_fY;
+    float fBlue = light.m_vShadowColor.m_fZ;
     int nAlpha = (int)((fOpacity * STENCIL_SHADOW_OPACITY) * 255.0f);
-    pVertices[0].color = (((((nAlpha << 8) | nRed) << 8) | nGreen) << 8) | nBlue;
-    DWORD nEdgeColor = (((nRed << 8) | nGreen) << 8) | nBlue;
+    pVertices[0].color = (((((nAlpha << 8) | (int)(fRed * 255.0f)) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
+    DWORD nEdgeColor = ((((int)(fRed * 255.0f) << 8) | (int)(fGreen * 255.0f)) << 8) | (int)(fBlue * 255.0f);
     for (int i = 0; i < STENCIL_SHADOW_VERTICES - 1; i++)
     {
         float fAngle = i * STENCIL_SHADOW_ANGLE_STEP;
