@@ -1930,12 +1930,11 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
 // PC 0x004D38C0
 int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
 {
-    Vector vPoint;
-    vPoint.m_fX = *(float*)&pNode->m_apParam[0];
-    vPoint.m_fY = *(float*)&pNode->m_apParam[1];
-    vPoint.m_fZ = *(float*)&pNode->m_apParam[2];
-    float fOrientationY = m_cPositional.m_vOrientation.m_fY;
     float fOrientationX = m_cPositional.m_vOrientation.m_fX;
+    float fOrientationY = m_cPositional.m_vOrientation.m_fY;
+    float fX = *(float*)&pNode->m_apParam[0];
+    float fY = *(float*)&pNode->m_apParam[1];
+    float fZ = *(float*)&pNode->m_apParam[2];
     float fRange = 3.0f;
     int bIgnoreCreatures = FALSE;
     int bSkipCombatCheck = FALSE;
@@ -1969,14 +1968,14 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     g_pAppBase->GetCampaign()->GetPathEngine()->ResetCreatureCosts();
     g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(&m_cPathInfo);
     SetPauseAnimation(FALSE);
-    Vector vSafe = vPoint;
+    Vector vSafe(fX, fY, fZ);
     if (AsCPlayerCreature())
     {
         AsCPlayerCreature()->m_nReserved4828 = bIgnoreCreatures;
     }
     CWalkHitInfo cHitInfo;
     cHitInfo.m_nCheckType = 0;
-    if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, fRange, &m_cPathInfo, bTestCreatures != FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
+    if (CheckHexGrid() && pArea->ComputeSafeLocation(Vector(fX, fY, fZ), fRange, &m_cPathInfo, bTestCreatures != FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
     {
         if (AsCPlayerCreature())
         {
@@ -1996,33 +1995,36 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
-    if (fOrientationX == FLT_MAX || fOrientationY == FLT_MAX)
+    else
     {
-        Vector vDirection(vSafe.m_fX - m_cPositional.m_vPosition.m_fX, vSafe.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
-        vDirection.Normalize();
-        fOrientationX = vDirection.m_fX;
-        fOrientationY = vDirection.m_fY;
-    }
-    SetPositionFar(vSafe, TRUE);
-    if (m_nCombatState && m_pCombatAI->GetIsMoving(TRUE))
-    {
-        GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
-        if (GetAnimBase())
+        if (fOrientationX == FLT_MAX || fOrientationY == FLT_MAX)
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
-            {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
-            }
-            GetAnimBase()->FadeAlpha(1.0f, 3.0f);
+            Vector vDirection(vSafe.m_fX - m_cPositional.m_vPosition.m_fX, vSafe.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
+            vDirection.Normalize();
+            fOrientationX = vDirection.m_fX;
+            fOrientationY = vDirection.m_fY;
         }
+        SetPositionFar(vSafe, TRUE);
+        if (m_nCombatState && m_pCombatAI->GetIsMoving(TRUE))
+        {
+            GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+            if (GetAnimBase())
+            {
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                }
+                GetAnimBase()->FadeAlpha(1.0f, 3.0f);
+            }
+        }
+        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
+        SetOrientation(normalize(Vector(fOrientationX, fOrientationY, 0.0f)), TRUE, FALSE, 360.0f);
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+        float fDelay = 0.75f;
+        AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+        return ACTION_COMPLETE;
     }
-    UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
-    SetOrientation(normalize(Vector(fOrientationX, fOrientationY, 0.0f)), TRUE, FALSE, 360.0f);
-    int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-    float fDelay = 0.75f;
-    AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-    return ACTION_COMPLETE;
 }
 
 // PC 0x004D3E10
