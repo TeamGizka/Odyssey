@@ -3306,7 +3306,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->SetVisible(bVisible);
         ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->SetText(m_pParent->m_oidSelf.GetId(), sText, oidListener, nGender, bBark);
     }
-    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.GetId())
+    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && m_pParent->GetId() == ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
     }
@@ -3394,8 +3394,9 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
             }
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
             {
-                BOOL bShow = g_pAppBase->m_pGameOptions->m_nSubtitles < 3;
-                ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->m_lbReplies.m_bEnabled = bShow;
+                BOOL bEnabled = g_pAppBase->m_pGameOptions->m_nSubtitles < 3;
+                CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+                pReply->m_lbReplies.m_bEnabled = bEnabled;
             }
         }
     }
@@ -3411,7 +3412,6 @@ void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
     m_oidConversationOwner = oidOwner;
 }
 
-//
 //
 //
 //
