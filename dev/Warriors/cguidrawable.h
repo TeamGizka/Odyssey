@@ -158,7 +158,7 @@ public:
     void SetImageObject(CGuiImage* pImage);
     void SetAlignment(int nAlignment);
     void SetDrawStyle(int nDrawStyle);
-    void SetFlipStyle(int nFlipStyle) { m_nDrawStyle = nFlipStyle; }
+    void SetFlipStyle(int nFlipStyle) { m_nFlipStyle = nFlipStyle; }
 
     CResRef m_cImage;
     float m_fRotation;
@@ -166,7 +166,7 @@ public:
     Vector m_vColor;
     unsigned long m_bPulsing : 1;
     unsigned long m_bTiled : 1;
-    unsigned long m_nDrawStyle : 4;
+    unsigned long m_nFlipStyle : 4;
     unsigned long m_nAlignment : 6;
     unsigned long m_nImageFlagsUnused : 20;
     CGuiImage* m_pImage;
@@ -218,14 +218,14 @@ public:
 
     int GetInnerOffset() const { return m_nInnerOffset; }
     void SetColor(const Vector& vColor) { m_vColor = vColor; }
-    void SetFillMode(int nFillMode) { m_nFillMode = nFillMode; }
+    void SetFillMode(int nFillMode) { m_nFillStyle = nFillMode; }
 
     int m_nBorderDim;
     int m_nInnerOffset;
     float m_fRotation;
     float m_fHilightAlpha;
     Vector m_vColor;
-    unsigned long m_nFillMode : 2;
+    unsigned long m_nFillStyle : 2;
     unsigned long m_bPulsing : 1;
     unsigned long m_bLowAlpha : 1;
     unsigned long m_bHighAlpha : 1;

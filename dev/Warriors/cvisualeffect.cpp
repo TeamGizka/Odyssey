@@ -58,7 +58,7 @@ void CVisualEffect::Construct()
     m_nVisualEffect = 0;
     m_nHardCodedEffectClass = HARDCODED_EFFECT_NONE;
     m_bVisualEffectDone = FALSE;
-    m_bCessationDone = FALSE;
+    m_bFading = FALSE;
     m_nFadeTime = 0;
     m_nHardCodedEffectTime = 0;
     m_nHardCodedEffectState = HARDCODED_STATE_NONE;
@@ -225,7 +225,7 @@ BOOL CVisualEffect::Reapply_IncrementReferenceCount(unsigned int nDuration)
             else
             {
                 m_nAnimationTime = nDuration;
-                m_bCessationDone = TRUE;
+                m_bFading = TRUE;
                 m_nDuration = nDuration;
             }
             break;
@@ -918,12 +918,12 @@ void CVisualEffect::StopVisualEffect(int bRemoveAll)
             else
             {
                 m_bVisualEffectDone = TRUE;
-                m_bCessationDone = TRUE;
+                m_bFading = TRUE;
             }
         }
         else
         {
-            m_bCessationDone = TRUE;
+            m_bFading = TRUE;
         }
         RemoveHardCodedVisualEffect();
         UnloadHardCodedVisualEffect();
@@ -1046,14 +1046,14 @@ void CVisualEffect::Update()
                     if (m_nDuration)
                     {
                         m_nAnimationTime = m_nDuration;
-                        m_bCessationDone = TRUE;
+                        m_bFading = TRUE;
                     }
                 }
                 else
                 {
                     m_nFadeTime = FADE_TIME;
                     m_bHardCodedEffectDone = TRUE;
-                    m_bCessationDone = TRUE;
+                    m_bFading = TRUE;
                 }
             }
             else if (m_nAnimationState == VISUAL_EFFECT_DURATION)
@@ -1077,7 +1077,7 @@ void CVisualEffect::Update()
             {
                 m_nFadeTime = FADE_TIME;
                 m_bHardCodedEffectDone = TRUE;
-                m_bCessationDone = TRUE;
+                m_bFading = TRUE;
             }
         }
     }
@@ -1085,7 +1085,7 @@ void CVisualEffect::Update()
     {
         m_cSoundCue.SetPosition(GetPosition());
     }
-    if (m_bCessationDone && !m_bVisualEffectDone)
+    if (m_bFading && !m_bVisualEffectDone)
     {
         if (m_nFadeTime <= m_nFrameTime)
         {

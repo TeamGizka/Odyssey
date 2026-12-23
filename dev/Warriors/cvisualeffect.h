@@ -95,7 +95,7 @@ public:
     unsigned long m_nHardCodedEffectTime;   // +88
     int m_bVisualEffectShown;               // +92
     int m_bVisualEffectDone;                // +96
-    int m_bCessationDone;                   // +100
+    int m_bFading;                   // +100
     int m_bVisualEffectStopped;             // +104
     int m_bHardCodedEffectDone;             // +108
     unsigned short m_nVisualEffect;         // +112, a row label of visualeffects.2da

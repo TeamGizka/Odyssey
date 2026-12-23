@@ -1992,8 +1992,8 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     {
         CGuiButtonToggle* pToggle = new CGuiButtonToggle();
         pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
-        pToggle->m_bToggled = FALSE;
-        pToggle->m_cText.SetStrRef(pToggle->m_bToggled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+        pToggle->m_bIsSelected = FALSE;
+        pToggle->m_cText.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
         cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
         pToggle->SetExtent(cToggleExtent);
         lToggles[0] = pToggle;
@@ -3004,7 +3004,7 @@ void CPanelOptionsVideo::WriteOptions()
 {
     for (int nIndex = 0; nIndex < m_lbToggle.GetNumItems(); nIndex++)
     {
-        int bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bToggled;
+        int bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bIsSelected;
         switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
         {
             case 0x8F:
@@ -3869,7 +3869,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
                     bValue = FALSE;
                     break;
             }
-            pToggle->m_bToggled = bValue;
+            pToggle->m_bIsSelected = bValue;
             if (aButtonStrRefLabels[nIndex] != 0xAB)
             {
                 pToggle->m_cText.m_cParams.SetStrRef(bValue ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
@@ -4029,19 +4029,19 @@ void CPanelOptionsFeedback::OnDefaultButton(CGuiControl* pControl, long nParam)
                     case 0x2D2E:
                     {
                         int bToggled = !cDefaults.GetHideStats();
-                        pToggle->m_bToggled = bToggled;
+                        pToggle->m_bIsSelected = bToggled;
                     }
                         break;
                     case 0xA81E:
-                        pToggle->m_bToggled = cDefaults.m_bRumble;
+                        pToggle->m_bIsSelected = cDefaults.m_bRumble;
                         break;
                     case 0x12342:
-                        pToggle->m_bToggled = cDefaults.m_bGore;
+                        pToggle->m_bIsSelected = cDefaults.m_bGore;
                         break;
                 }
                 if (aButtonStrRefLabels[nIndex] != 0xAB)
                 {
-                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bToggled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
                 }
             }
         }
@@ -4076,8 +4076,8 @@ void CPanelOptionsFeedback::OnLeft(CGuiControl* pControl, long nParam)
                 CGuiButtonToggle* pToggle = (CGuiButtonToggle*)m_lbToggle.GetControl(m_lbLabels.m_nSelectedItem);
                 if (pToggle != NULL)
                 {
-                    pToggle->m_bToggled = !pToggle->m_bToggled;
-                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bToggled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+                    pToggle->m_bIsSelected = !pToggle->m_bIsSelected;
+                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
                 }
             }
         }
@@ -4105,8 +4105,8 @@ void CPanelOptionsFeedback::OnRight(CGuiControl* pControl, long nParam)
                 CGuiButtonToggle* pToggle = (CGuiButtonToggle*)m_lbToggle.GetControl(m_lbLabels.m_nSelectedItem);
                 if (pToggle != NULL)
                 {
-                    pToggle->m_bToggled = !pToggle->m_bToggled;
-                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bToggled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+                    pToggle->m_bIsSelected = !pToggle->m_bIsSelected;
+                    pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
                 }
             }
         }
@@ -5044,7 +5044,7 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
                 nSubtitles = m_lblSubtitle.m_nUserData;
                 break;
             default:
-                bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bToggled;
+                bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bIsSelected;
                 break;
         }
         switch (nStrRef)
@@ -5130,7 +5130,7 @@ void CPanelOptionsFeedback::WriteOptions()
 {
     for (int nIndex = 0; nIndex < m_lbToggle.GetNumItems(); nIndex++)
     {
-        int bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bToggled;
+        int bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bIsSelected;
         switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
         {
             case 0xA8:

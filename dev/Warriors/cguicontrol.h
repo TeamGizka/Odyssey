@@ -503,7 +503,7 @@ public:
                             CGuiButtonToggle* pProto);
 
     int m_nToggleEvent;
-    unsigned long m_bToggled : 1;
+    unsigned long m_bIsSelected : 1;
     unsigned long m_nToggleFlagsUnused : 31;
     CGuiBorder m_cToggleBorder;
     CGuiBorder m_cToggleHilite;

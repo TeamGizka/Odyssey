@@ -152,8 +152,8 @@ public:
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual void TransformToWorld(const Vector& vPosition);
     // PC 0x004031B0
-    virtual void GetResourceForBinaryWalkMesh(CResRef& cResRef) { cResRef = m_cResRef; }
-    virtual void GetResourceForTextWalkMesh(CResRef& cResRef) { cResRef = m_cResRef; }
+    virtual void GetResourceForBinaryWalkMesh(CResRef& cResRef) { cResRef = m_cModelName; }
+    virtual void GetResourceForTextWalkMesh(CResRef& cResRef) { cResRef = m_cModelName; }
     // PC 0x00532170
     virtual int GetRoomBorderMaterialMask() { return GetWalkableMaterialMask(); }
     // PC 0x004031D0
@@ -210,7 +210,7 @@ public:
 
     int m_nType;                            // +4
     int m_nMeshType;                        // +8
-    CResRef m_cResRef;                      // +12
+    CResRef m_cModelName;                      // +12
     CRes* m_pRes;                           // +28
     Vector m_vWorldPosition;                // +32
     Vector m_vPosition;                     // +44

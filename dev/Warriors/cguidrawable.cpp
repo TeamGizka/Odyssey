@@ -70,7 +70,7 @@ CGuiBorderParams::CGuiBorderParams(const CResRef& cCorner, const CResRef& cEdge,
     m_cEdgeImage = cEdge;
     m_cFillImage = cFill;
     m_nBorderDim = nBorderDim;
-    m_nFillMode = nFillMode;
+    m_nFillStyle = nFillMode;
     m_fHilightAlpha = fAlpha;
     m_bPulsing = 0;
     m_vColor = vColor;
@@ -89,7 +89,7 @@ CGuiBorderParams::CGuiBorderParams(const CGuiBorderParams& cParams)
     m_cCornerImage = cParams.m_cCornerImage;
     m_cEdgeImage = cParams.m_cEdgeImage;
     m_cFillImage = cParams.m_cFillImage;
-    m_nFillMode = cParams.m_nFillMode;
+    m_nFillStyle = cParams.m_nFillStyle;
     m_fRotation = cParams.m_fRotation;
     m_nBorderDim = cParams.GetBorderDim();
     m_fHilightAlpha = cParams.m_fHilightAlpha;
@@ -125,7 +125,7 @@ CGuiBorderParams& CGuiBorderParams::operator=(const CGuiBorderParams& cParams)
     m_cCornerImage = cParams.m_cCornerImage;
     m_cEdgeImage = cParams.m_cEdgeImage;
     m_cFillImage = cParams.m_cFillImage;
-    m_nFillMode = cParams.m_nFillMode;
+    m_nFillStyle = cParams.m_nFillStyle;
     m_fRotation = cParams.m_fRotation;
     m_nBorderDim = cParams.GetBorderDim();
     m_fHilightAlpha = cParams.m_fHilightAlpha;
@@ -510,7 +510,7 @@ void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
                                                     bSuccess, ""));
         cParams.SetFillImage(pGFF->ReadFieldCResRef(&cBorder, "FILL",
                                                     bSuccess, ""));
-        cParams.m_nFillMode = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
+        cParams.m_nFillStyle = pGFF->ReadFieldINT(&cBorder, "FILLSTYLE",
                                                  bSuccess,
                                                  GUI_BORDER_FILL_MODE_STRETCH);
         cParams.m_nBorderDim = pGFF->ReadFieldINT(&cBorder, "DIMENSION",
@@ -581,7 +581,7 @@ void CGuiBorder::Draw(float fElapsed)
         int nX = m_cExtent.m_nLeft;
         int nY = m_cExtent.m_nTop;
         AurGUIDrawData cData;
-        switch (m_cParams.m_nFillMode)
+        switch (m_cParams.m_nFillStyle)
         {
         case GUI_BORDER_FILL_MODE_TILE:
             bWrapThatGui = true;
@@ -838,7 +838,7 @@ CGuiImageParams::CGuiImageParams(const CResRef& cImage, int bTiled,
     m_fAlpha = fAlpha;
     m_bPulsing = 0;
     m_bTiled = bTiled;
-    m_nDrawStyle = nDrawStyle;
+    m_nFlipStyle = nDrawStyle;
     m_nAlignment = nAlignment;
     m_vColor = vColor;
     m_pImage = NULL;
@@ -848,7 +848,7 @@ CGuiImageParams& CGuiImageParams::operator=(const CGuiImageParams& cParams)
 {
     m_cImage = cParams.m_cImage;
     m_bTiled = cParams.m_bTiled;
-    m_nDrawStyle = cParams.m_nDrawStyle;
+    m_nFlipStyle = cParams.m_nFlipStyle;
     float fRotation = cParams.m_fRotation;
     m_fRotation = fRotation;
     m_nAlignment = cParams.m_nAlignment;
@@ -1024,7 +1024,7 @@ void CGuiImage::Draw(float fElapsed)
         AurGUIDrawData cData;
         cData.SetExtent(m_cImageExtent.m_nLeft, m_cImageExtent.m_nTop,
                         m_cImageExtent.m_nWidth, m_cImageExtent.m_nHeight);
-        cData.SetTransforms(m_cParams.m_nDrawStyle, m_cParams.m_fRotation, false);
+        cData.SetTransforms(m_cParams.m_nFlipStyle, m_cParams.m_fRotation, false);
         cData.SetColor(m_cParams.m_vColor, fAlpha);
         m_pImageObject->Draw(cData);
     }

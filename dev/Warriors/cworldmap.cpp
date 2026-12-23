@@ -972,7 +972,7 @@ void CPanelWorldMap::AreaUpdate()
             }
             pArea->m_cButton.m_cHilite.m_cParams.SetFillImage(sImage);
             CGuiBorderParams* pBorder = &pArea->m_cButton.m_cBorder.m_cParams;
-            pBorder->m_nFillMode = GUI_BORDER_FILL_MODE_STRETCH;
+            pBorder->m_nFillStyle = GUI_BORDER_FILL_MODE_STRETCH;
             pBorder->SetFillImage(sImage);
             CExoString sAreaMap;
             m_pWorldMapTable->GetCExoStringEntry(nRow, 2, &sAreaMap);

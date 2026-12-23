@@ -129,7 +129,7 @@ void CRoom::StopLoopingAnimations()
 // PC 0x00467CC0
 int CRoom::LoadWalkMesh()
 {
-    m_pWalkMesh->m_cResRef = m_cResRef;
+    m_pWalkMesh->m_cModelName = m_cResRef;
     return m_pWalkMesh->LoadMesh(0);
 }
 

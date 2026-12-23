@@ -998,7 +998,7 @@ void CGuiButton::HandleInputEvent(int nEvent, long nParam)
 // PC 0x005242D0
 CGuiButtonToggle::CGuiButtonToggle()
 {
-    m_bToggled = FALSE;
+    m_bIsSelected = FALSE;
     m_nToggleEvent = GUIEVENT_ACTIVATE;
     m_nClickSound = 0;
 }
@@ -1006,7 +1006,7 @@ CGuiButtonToggle::CGuiButtonToggle()
 void CGuiButtonToggle::Draw(float fElapsed)
 {
     Update(fElapsed);
-    if (m_bToggled)
+    if (m_bIsSelected)
     {
         if (m_bActive)
         {
@@ -1053,7 +1053,7 @@ void CGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 
     m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
     m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
-    m_bToggled = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
+    m_bIsSelected = pGFF->ReadFieldBYTE(&cStruct, "ISSELECTED", bSuccess, 0);
     CGuiButton::Load(pGFF, cStruct);
 }
 // PC 0x0051F1E0
@@ -1091,7 +1091,7 @@ void CGuiButtonToggle::HandleInputEvent(int nEvent, long nParam)
 {
     if (nParam && (nEvent == m_nToggleEvent || nEvent == GUIEVENT_SELECT))
     {
-        m_bToggled = !m_bToggled;
+        m_bIsSelected = !m_bIsSelected;
     }
     CGuiButton::HandleInputEvent(nEvent, nParam);
 }
@@ -1694,7 +1694,7 @@ void CGuiScrollBar::Draw(float fElapsed)
             cArrow.m_nLeft = m_cExtent.m_nLeft;
         }
         CGuiImageParams& cParams = m_cArrow.m_cParams;
-        cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_NORMAL;
+        cParams.m_nFlipStyle = GUI_IMAGE_DRAW_STYLE_NORMAL;
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
     }
@@ -1703,12 +1703,12 @@ void CGuiScrollBar::Draw(float fElapsed)
         if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
             cArrow.m_nTop = m_cExtent.GetBottom() - cArrow.m_nHeight;
-            m_cArrow.m_cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL;
+            m_cArrow.m_cParams.m_nFlipStyle = GUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL;
         }
         else
         {
             cArrow.m_nLeft = m_cExtent.GetRight() - cArrow.m_nWidth;
-            m_cArrow.m_cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL;
+            m_cArrow.m_cParams.m_nFlipStyle = GUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL;
         }
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
