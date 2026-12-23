@@ -5148,9 +5148,9 @@ void CPanelOptionsFeedback::WriteOptions()
             case 0x12342:
             {
                 int nLanguage;
-                CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
-                if (pTlkFile)
-                    nLanguage = pTlkFile->m_header.LanguageType;
+                CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
+                if (pTlkTable->m_pTlkFile[0])
+                    nLanguage = pTlkTable->m_pTlkFile[0]->m_header.LanguageType;
                 else
                     nLanguage = -1;
                 if (nLanguage != 0)
