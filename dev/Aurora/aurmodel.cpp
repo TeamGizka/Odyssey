@@ -641,6 +641,20 @@ void PartTriMesh::ResetDefaultValues()
 // PC 0x0059E170
 void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
 {
+    float fW;
+    float fX;
+    float fY;
+    float fZ;
+    float fScaledX;
+    float fScaledY;
+    float fScaledZ;
+    float fOffsetX;
+    float fOffsetY;
+    float fOffsetZ;
+    float fOW;
+    float fOX;
+    float fOY;
+    float fOZ;
     Part* pPart = this;
     vPosition = Vector(0.0f, 0.0f, 0.0f);
     qOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
@@ -658,16 +672,16 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
         _mm_prefetch((char*)&pPart->m_pParent->m_vPosition, _MM_HINT_T0);
         if ((pPart->m_pNode->m_nNodeType & MdlNode::MDLNODE_GOB_ID) != MdlNode::MDLNODE_GOB_ID)
         {
-            float fW = pPart->m_qOrientation.m_fW;
-            float fX = pPart->m_qOrientation.m_fX;
-            float fY = pPart->m_qOrientation.m_fY;
-            float fZ = pPart->m_qOrientation.m_fZ;
-            float fScaledX = pPart->m_fScale * vPosition.m_fX;
-            float fScaledY = pPart->m_fScale * vPosition.m_fY;
-            float fScaledZ = pPart->m_fScale * vPosition.m_fZ;
-            float fOffsetX = pPart->m_vPosition.m_fX;
-            float fOffsetY = pPart->m_vPosition.m_fY;
-            float fOffsetZ = pPart->m_vPosition.m_fZ;
+            fW = pPart->m_qOrientation.m_fW;
+            fX = pPart->m_qOrientation.m_fX;
+            fY = pPart->m_qOrientation.m_fY;
+            fZ = pPart->m_qOrientation.m_fZ;
+            fScaledX = pPart->m_fScale * vPosition.m_fX;
+            fScaledY = pPart->m_fScale * vPosition.m_fY;
+            fScaledZ = pPart->m_fScale * vPosition.m_fZ;
+            fOffsetX = pPart->m_vPosition.m_fX;
+            fOffsetY = pPart->m_vPosition.m_fY;
+            fOffsetZ = pPart->m_vPosition.m_fZ;
             if (fW == 1.0f || fW == -1.0f)
             {
                 vPosition.m_fX = fOffsetX + fScaledX;
@@ -680,10 +694,10 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
                 vPosition.m_fY = fOffsetY + fScaledY + 2.0f * ((fX * fY + fW * fZ) * fScaledX - (fX * fX + fZ * fZ) * fScaledY + (fY * fZ - fW * fX) * fScaledZ);
                 vPosition.m_fZ = fOffsetZ + fScaledZ + 2.0f * ((fY * fZ + fW * fX) * fScaledY + (fX * fZ - fW * fY) * fScaledX - (fX * fX + fY * fY) * fScaledZ);
             }
-            float fOW = qOrientation.m_fW;
-            float fOX = qOrientation.m_fX;
-            float fOY = qOrientation.m_fY;
-            float fOZ = qOrientation.m_fZ;
+            fOW = qOrientation.m_fW;
+            fOX = qOrientation.m_fX;
+            fOY = qOrientation.m_fY;
+            fOZ = qOrientation.m_fZ;
             qOrientation.m_fW = fW * fOW - fX * fOX - fY * fOY - fZ * fOZ;
             qOrientation.m_fX = fW * fOX + fX * fOW + fY * fOZ - fZ * fOY;
             qOrientation.m_fY = fW * fOY - fX * fOZ + fY * fOW + fZ * fOX;
@@ -692,16 +706,16 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
         pPart = pPart->m_pParent;
     } while (pPart != 0);
 
-    float fW = pGob->m_qOrientation.m_fW;
-    float fX = pGob->m_qOrientation.m_fX;
-    float fY = pGob->m_qOrientation.m_fY;
-    float fZ = pGob->m_qOrientation.m_fZ;
-    float fScaledX = pGob->m_fScale * vPosition.m_fX;
-    float fScaledY = pGob->m_fScale * vPosition.m_fY;
-    float fScaledZ = pGob->m_fScale * vPosition.m_fZ;
-    float fOffsetX = pGob->m_vPosition.m_fX;
-    float fOffsetY = pGob->m_vPosition.m_fY;
-    float fOffsetZ = pGob->m_vPosition.m_fZ;
+    fW = pGob->m_qOrientation.m_fW;
+    fX = pGob->m_qOrientation.m_fX;
+    fY = pGob->m_qOrientation.m_fY;
+    fZ = pGob->m_qOrientation.m_fZ;
+    fScaledX = pGob->m_fScale * vPosition.m_fX;
+    fScaledY = pGob->m_fScale * vPosition.m_fY;
+    fScaledZ = pGob->m_fScale * vPosition.m_fZ;
+    fOffsetX = pGob->m_vPosition.m_fX;
+    fOffsetY = pGob->m_vPosition.m_fY;
+    fOffsetZ = pGob->m_vPosition.m_fZ;
     if (fW == 1.0f || fW == -1.0f)
     {
         vPosition.m_fX = fOffsetX + fScaledX;
@@ -714,10 +728,10 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
         vPosition.m_fY = fOffsetY + fScaledY + 2.0f * ((fX * fY + fW * fZ) * fScaledX - (fX * fX + fZ * fZ) * fScaledY + (fY * fZ - fW * fX) * fScaledZ);
         vPosition.m_fZ = fOffsetZ + fScaledZ + 2.0f * ((fY * fZ + fW * fX) * fScaledY + (fX * fZ - fW * fY) * fScaledX - (fX * fX + fY * fY) * fScaledZ);
     }
-    float fOW = qOrientation.m_fW;
-    float fOX = qOrientation.m_fX;
-    float fOY = qOrientation.m_fY;
-    float fOZ = qOrientation.m_fZ;
+    fOW = qOrientation.m_fW;
+    fOX = qOrientation.m_fX;
+    fOY = qOrientation.m_fY;
+    fOZ = qOrientation.m_fZ;
     qOrientation.m_fW = fW * fOW - fX * fOX - fY * fOY - fZ * fOZ;
     qOrientation.m_fX = fW * fOX + fX * fOW + fY * fOZ - fZ * fOY;
     qOrientation.m_fY = fW * fOY - fX * fOZ + fY * fOW + fZ * fOX;
