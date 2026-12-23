@@ -1059,7 +1059,10 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
             {
                 bSlowMode = FALSE;
             }
-            if (pCue->m_pSoundBank->SelectSoundVariation(pCue->m_nCue, pCue->m_nVariation) && AssignVoice())
+            unsigned int nVariation = pCue->m_nVariation;
+            unsigned int nCue = pCue->m_nCue;
+            CSoundBank* pSoundBank = pCue->m_pSoundBank;
+            if (pSoundBank->SelectSoundVariation(nCue, nVariation) && AssignVoice())
             {
                 g_pExoSound->DoXACTWork();
                 if (m_pVoice->m_pSoundSource == NULL)
@@ -1067,21 +1070,25 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
                     Vector vPosition = m_vPosition;
                     SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                 }
-                if (pCue->m_pSoundBank == NULL)
+                unsigned int nPlayCue = pCue->m_nCue;
+                CSoundBank* pBank = pCue->m_pSoundBank;
+                if (pBank == NULL)
                 {
-                    SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", pCue->m_nCue);
+                    SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", nPlayCue);
+                    return;
                 }
-                else if (!pCue->m_pSoundBank->PlayCue(m_pVoice->m_pSoundSource, pCue->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
+                CSoundSource* pSource = m_pVoice->m_pSoundSource;
+                if (!pBank->PlayCue(pSource, nPlayCue, &pPCCue, FALSE, bSlowMode, nResult))
                 {
-                    SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", pCue->m_pSoundBank->m_pData->m_lCues[pCue->m_nCue]->m_pCueData->m_sName.CStr(), pCue->m_nCue);
+                    unsigned int nFailedCue = pCue->m_nCue;
+                    const CExoString& sName = pCue->m_pSoundBank->m_pData->m_lCues[nFailedCue]->m_pCueData->m_sName;
+                    SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pCue->m_nCue);
+                    return;
                 }
-                else
-                {
-                    pCue->m_pCue = pPCCue;
-                    SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pCue->m_pSoundBank);
-                    pCue->m_bMuted = FALSE;
-                    pCue->m_bPlaying = TRUE;
-                }
+                pCue->m_pCue = pPCCue;
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pCue->m_pSoundBank);
+                pCue->m_bMuted = FALSE;
+                pCue->m_bPlaying = TRUE;
             }
         }
     }
@@ -1107,13 +1114,6 @@ void CSoundSource::SlowModePitchShift()
     SetParameterControl(m_pSoundCue, "Pitch", fPitch);
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
