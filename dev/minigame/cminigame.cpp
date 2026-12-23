@@ -295,7 +295,7 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
 
     if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fX = -(((plane.m_fDistance + fRadius) + fY + fZ) / plane.m_vNormal.m_fX);
+        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
@@ -305,7 +305,7 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
 
     if ((plane.m_vNormal.m_fX * vPosition.m_fX + fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fX = -(((plane.m_fDistance + fRadius) + fY + fZ) / plane.m_vNormal.m_fX);
+        vPosition.m_fX = MG_SOLVE_PLANE(fY, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fX);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_TOP);
@@ -315,7 +315,7 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
 
     if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fY = -(((plane.m_fDistance + fRadius) + fX + fZ) / plane.m_vNormal.m_fY);
+        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
     }
 
     plane = m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
@@ -325,7 +325,7 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
 
     if ((fX + plane.m_vNormal.m_fY * vPosition.m_fY + fZ) + plane.m_fDistance + fRadius > 0.0f)
     {
-        vPosition.m_fY = -(((plane.m_fDistance + fRadius) + fX + fZ) / plane.m_vNormal.m_fY);
+        vPosition.m_fY = MG_SOLVE_PLANE(fX, fZ, plane.m_fDistance + fRadius, plane.m_vNormal.m_fY);
     }
 }
 

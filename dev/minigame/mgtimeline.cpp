@@ -702,10 +702,6 @@ void CMGTimeLine::Update(float fDeltaTime)
 Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
 {
     Vector vPosition;
-
-    vPosition.m_fX = 0.0f;
-    vPosition.m_fY = 0.0f;
-
     Vector vShip = g_pMiniGame->m_pPlayerShips->GetPosition();
 
     vPosition.m_fZ = g_pMiniGame->m_fPlaneHeight;
@@ -720,22 +716,22 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cRight = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
         Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
 
-        vPosition.m_fY = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
+        vPosition.m_fY = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
 
-        float fLeft = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
-        float fRight = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+        float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+        float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
 
         if (nPosition == MGPOSITION_TOP_LEFT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.25f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.25f) + fLeft;
         }
         else if (nPosition == MGPOSITION_TOP_RIGHT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.75f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.75f) + fLeft;
         }
         else
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.5f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.5f) + fLeft;
         }
 
         break;
@@ -748,22 +744,22 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cRight = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
         Plane cBottom = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-        vPosition.m_fY = -(cBottom.m_fDistance - fOffset + vShip.m_fX * cBottom.m_vNormal.m_fX + vShip.m_fZ * cBottom.m_vNormal.m_fZ) / cBottom.m_vNormal.m_fY;
+        vPosition.m_fY = MG_SOLVE_PLANE(vShip.m_fX * cBottom.m_vNormal.m_fX, vShip.m_fZ * cBottom.m_vNormal.m_fZ, cBottom.m_fDistance - fOffset, cBottom.m_vNormal.m_fY);
 
-        float fLeft = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
-        float fRight = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+        float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+        float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
 
         if (nPosition == MGPOSITION_BOTTOM_LEFT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.25f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.25f) + fLeft;
         }
         else if (nPosition == MGPOSITION_BOTTOM_RIGHT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.75f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.75f) + fLeft;
         }
         else
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.5f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.5f) + fLeft;
         }
 
         break;
@@ -776,23 +772,23 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
         Plane cBottom = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-        float fTop = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
-        float fBottom = -(cBottom.m_fDistance - fOffset + vShip.m_fX * cBottom.m_vNormal.m_fX + vShip.m_fZ * cBottom.m_vNormal.m_fZ) / cBottom.m_vNormal.m_fY;
+        float fTop = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
+        float fBottom = MG_SOLVE_PLANE(vShip.m_fX * cBottom.m_vNormal.m_fX, vShip.m_fZ * cBottom.m_vNormal.m_fZ, cBottom.m_fDistance - fOffset, cBottom.m_vNormal.m_fY);
 
         if (nPosition == MGPOSITION_LEFT_TOP)
         {
-            vPosition.m_fY = (fTop - fBottom) * 0.75f + fBottom;
+            vPosition.m_fY = ((fTop - fBottom) * 0.75f) + fBottom;
         }
         else if (nPosition == MGPOSITION_LEFT_BOTTOM)
         {
-            vPosition.m_fY = (fTop - fBottom) * 0.25f + fBottom;
+            vPosition.m_fY = ((fTop - fBottom) * 0.25f) + fBottom;
         }
         else
         {
-            vPosition.m_fY = (fTop - fBottom) * 0.5f + fBottom;
+            vPosition.m_fY = ((fTop - fBottom) * 0.5f) + fBottom;
         }
 
-        vPosition.m_fX = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
+        vPosition.m_fX = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
         break;
     }
     case MGPOSITION_RIGHT_TOP:
@@ -803,23 +799,23 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
         Plane cBottom = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-        float fTop = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
-        float fBottom = -(cBottom.m_fDistance - fOffset + vShip.m_fX * cBottom.m_vNormal.m_fX + vShip.m_fZ * cBottom.m_vNormal.m_fZ) / cBottom.m_vNormal.m_fY;
+        float fTop = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
+        float fBottom = MG_SOLVE_PLANE(vShip.m_fX * cBottom.m_vNormal.m_fX, vShip.m_fZ * cBottom.m_vNormal.m_fZ, cBottom.m_fDistance - fOffset, cBottom.m_vNormal.m_fY);
 
         if (nPosition == MGPOSITION_RIGHT_TOP)
         {
-            vPosition.m_fY = (fTop - fBottom) * 0.75f + fBottom;
+            vPosition.m_fY = ((fTop - fBottom) * 0.75f) + fBottom;
         }
         else if (nPosition == MGPOSITION_RIGHT_BOTTOM)
         {
-            vPosition.m_fY = (fTop - fBottom) * 0.25f + fBottom;
+            vPosition.m_fY = ((fTop - fBottom) * 0.25f) + fBottom;
         }
         else
         {
-            vPosition.m_fY = (fTop - fBottom) * 0.5f + fBottom;
+            vPosition.m_fY = ((fTop - fBottom) * 0.5f) + fBottom;
         }
 
-        vPosition.m_fX = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+        vPosition.m_fX = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
         break;
     }
     case MGPOSITION_INSIDE_TOP_LEFT:
@@ -831,25 +827,25 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
         Plane cBottom = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-        float fBottom = -(cBottom.m_fDistance - fOffset + vShip.m_fX * cBottom.m_vNormal.m_fX + vShip.m_fZ * cBottom.m_vNormal.m_fZ) / cBottom.m_vNormal.m_fY;
-        float fTop = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
+        float fTop = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
+        float fBottom = MG_SOLVE_PLANE(vShip.m_fX * cBottom.m_vNormal.m_fX, vShip.m_fZ * cBottom.m_vNormal.m_fZ, cBottom.m_fDistance - fOffset, cBottom.m_vNormal.m_fY);
 
-        vPosition.m_fY = (fTop - fBottom) * 0.75f + fBottom;
+        vPosition.m_fY = ((fTop - fBottom) * 0.75f) + fBottom;
 
-        float fLeft = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
-        float fRight = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+        float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+        float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
 
         if (nPosition == MGPOSITION_INSIDE_TOP_LEFT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.25f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.25f) + fLeft;
         }
         else if (nPosition == MGPOSITION_INSIDE_TOP_RIGHT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.75f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.75f) + fLeft;
         }
         else
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.5f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.5f) + fLeft;
         }
 
         break;
@@ -863,25 +859,25 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
         Plane cBottom = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-        float fBottom = -(cBottom.m_fDistance - fOffset + vShip.m_fX * cBottom.m_vNormal.m_fX + vShip.m_fZ * cBottom.m_vNormal.m_fZ) / cBottom.m_vNormal.m_fY;
-        float fTop = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
+        float fTop = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
+        float fBottom = MG_SOLVE_PLANE(vShip.m_fX * cBottom.m_vNormal.m_fX, vShip.m_fZ * cBottom.m_vNormal.m_fZ, cBottom.m_fDistance - fOffset, cBottom.m_vNormal.m_fY);
 
-        vPosition.m_fY = (fTop - fBottom) * 0.25f + fBottom;
+        vPosition.m_fY = ((fTop - fBottom) * 0.25f) + fBottom;
 
-        float fLeft = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
-        float fRight = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+        float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+        float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
 
         if (nPosition == MGPOSITION_INSIDE_BOTTOM_LEFT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.25f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.25f) + fLeft;
         }
         else if (nPosition == MGPOSITION_INSIDE_BOTTOM_RIGHT)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.75f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.75f) + fLeft;
         }
         else
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.5f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.5f) + fLeft;
         }
 
         break;
@@ -895,25 +891,25 @@ Vector CMGTimeLine::GeneratePosition(int nPosition, float fOffset)
         Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
         Plane cBottom = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_BOTTOM);
 
-        float fBottom = -(cBottom.m_fDistance - fOffset + vShip.m_fX * cBottom.m_vNormal.m_fX + vShip.m_fZ * cBottom.m_vNormal.m_fZ) / cBottom.m_vNormal.m_fY;
-        float fTop = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
+        float fTop = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
+        float fBottom = MG_SOLVE_PLANE(vShip.m_fX * cBottom.m_vNormal.m_fX, vShip.m_fZ * cBottom.m_vNormal.m_fZ, cBottom.m_fDistance - fOffset, cBottom.m_vNormal.m_fY);
 
-        vPosition.m_fY = (fTop - fBottom) * 0.5f + fBottom;
+        vPosition.m_fY = ((fTop - fBottom) * 0.5f) + fBottom;
 
-        float fLeft = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
-        float fRight = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+        float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+        float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
 
         if (nPosition == MGPOSITION_INSIDE_RIGHT_CENTER)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.75f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.75f) + fLeft;
         }
         else if (nPosition == MGPOSITION_INSIDE_LEFT_CENTER)
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.25f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.25f) + fLeft;
         }
         else
         {
-            vPosition.m_fX = (fRight - fLeft) * 0.5f + fLeft;
+            vPosition.m_fX = ((fRight - fLeft) * 0.5f) + fLeft;
         }
 
         break;
@@ -935,12 +931,12 @@ Vector CMGTimeLine::GenerateTopPosition(float fFraction, float fOffset)
     Plane cRight = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_RIGHT);
     Plane cTop = g_pMiniGame->m_pCamera->GetViewVolume(MG_PLANE_TOP);
 
-    vPosition.m_fY = -(cTop.m_fDistance - fOffset + vShip.m_fX * cTop.m_vNormal.m_fX + vShip.m_fZ * cTop.m_vNormal.m_fZ) / cTop.m_vNormal.m_fY;
+    vPosition.m_fY = MG_SOLVE_PLANE(vShip.m_fX * cTop.m_vNormal.m_fX, vShip.m_fZ * cTop.m_vNormal.m_fZ, cTop.m_fDistance - fOffset, cTop.m_vNormal.m_fY);
 
-    float fLeft = -(cLeft.m_fDistance - fOffset + cLeft.m_vNormal.m_fY * vPosition.m_fY + cLeft.m_vNormal.m_fZ * vPosition.m_fZ) / cLeft.m_vNormal.m_fX;
-    float fRight = -(cRight.m_fDistance - fOffset + cRight.m_vNormal.m_fY * vPosition.m_fY + cRight.m_vNormal.m_fZ * vPosition.m_fZ) / cRight.m_vNormal.m_fX;
+    float fLeft = MG_SOLVE_PLANE(cLeft.m_vNormal.m_fY * vPosition.m_fY, cLeft.m_vNormal.m_fZ * vPosition.m_fZ, cLeft.m_fDistance - fOffset, cLeft.m_vNormal.m_fX);
+    float fRight = MG_SOLVE_PLANE(cRight.m_vNormal.m_fY * vPosition.m_fY, cRight.m_vNormal.m_fZ * vPosition.m_fZ, cRight.m_fDistance - fOffset, cRight.m_vNormal.m_fX);
 
-    vPosition.m_fX = (fRight - fLeft) * fFraction + fLeft;
+    vPosition.m_fX = ((fRight - fLeft) * fFraction) + fLeft;
 
     return vPosition;
 }

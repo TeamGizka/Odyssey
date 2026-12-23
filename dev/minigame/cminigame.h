@@ -29,6 +29,10 @@ extern float g_fMiniGameShipSpeedIncrement;
 #define MG_PLANE_TOP                    4
 #define MG_PLANE_BOTTOM                 5
 
+// One coordinate of the point of a plane, from the products of the other two with the normal
+#define MG_SOLVE_PLANE(fA, fB, fDistance, fNormal) \
+    (-((fA) + (fB) + (fDistance)) / (fNormal))
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CMGDamageBark: what is said when the damage passes a percentage (8 bytes).
 ///////////////////////////////////////////////////////////////////////////////
