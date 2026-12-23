@@ -2486,10 +2486,10 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         Vector vEdge = m_aqSegmentOrientation[nNewest] * (pVertices[2] - pVertices[0]);
         Vector vMovement = m_avSegmentPosition[nPrevious] - m_avSegmentPosition[nNewest];
         Vector avEdge[2];
-        BOOL bForward;
+        bool bForward;
         if (vMovement * vEdge >= 0.0f)
         {
-            bForward = TRUE;
+            bForward = true;
             for (int i = 0; i < 2; ++i)
             {
                 avEdge[i] = pVertices[i + 2];
@@ -2497,7 +2497,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         }
         else
         {
-            bForward = FALSE;
+            bForward = false;
             for (int i = 0; i < 2; ++i)
             {
                 avEdge[i] = pVertices[i] * 2.0f - pVertices[i + 2];
@@ -2544,7 +2544,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             lstPositions.SetSize(nSegments);
             lstAges.SetSize(nSegments);
             int nPoint = nNewest;
-            for (int i = 0; i < nSegments; ++i)
+            for (int i = 0; i < lstPositions.m_nCount; ++i)
             {
                 lstPositions[i] = m_avSegmentPosition[nPoint];
                 lstAges[i] = m_afSegmentAge[nPoint];
