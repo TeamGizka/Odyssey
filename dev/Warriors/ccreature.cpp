@@ -11478,7 +11478,7 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
 
     if (m_bUseDefaultDeath)
     {
-        pDeath2DA->GetINTEntry(nDeathType, "UseDefaultDeath", &m_bUseDefaultDeath);
+        pDeath2DA->GetINTEntry(nDeathType, "UseDefaultDeathType", &m_bUseDefaultDeath);
     }
 
     int nEffect = 0;

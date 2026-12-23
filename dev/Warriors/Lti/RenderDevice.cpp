@@ -96,17 +96,17 @@ RenderDevice::RenderDevice(UINT nAdapter)
     UINT anBits[] = { 32, 16 };
     HRESULT hResult = RenderSystem::pD3D->GetAdapterIdentifier(m_nAdapter, 0, &m_cIdentifier);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
-        RenderSystem::Log(" GetAdapterIdentifier() fails!\n");
+        RenderSystem::Log("  GetAdapterIdentifier() fails!\n");
     hResult = RenderSystem::pD3D->GetDeviceCaps(m_nAdapter, D3DDEVTYPE_HAL, &m_cCaps);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
-        RenderSystem::Log(" GetDeviceCaps() fails!\n");
+        RenderSystem::Log("  GetDeviceCaps() fails!\n");
 
     hResult = RenderSystem::pD3D->GetAdapterDisplayMode(m_nAdapter, &m_cDesktopMode);
     if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
-        RenderSystem::Log(" GetAdapterDisplayMode() fails!\n");
+        RenderSystem::Log("  GetAdapterDisplayMode() fails!\n");
     m_pWindowedMode = new DisplayMode(m_cDesktopMode.Width, m_cDesktopMode.Height, m_cDesktopMode.Format, m_cDesktopMode.RefreshRate, 0, m_nAdapter, true);
     if (m_pWindowedMode == NULL)
-        RenderSystem::Log(" Out of memory creating desktop mode!\n");
+        RenderSystem::Log("  Out of memory creating desktop mode!\n");
     DisplayMode* pMode;
     for (UINT i = 0; i < 2; i++)
     {

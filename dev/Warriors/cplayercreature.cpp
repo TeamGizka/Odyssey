@@ -1888,7 +1888,7 @@ void CPlayerCreature::Update()
             int nWaited = m_pCamTransitionManager->m_nReserved84;
             if (nWaited > COMBAT_END_TIMEOUT)
             {
-                EXOWARNING(FALSE, "Timed out waiting for combat to end. Ending camera transition. Please find out how to end combat, and include in bug report for Aaryn Flynn.");
+                EXOWARNING(FALSE, "Timed out waiting for combat to end.  Ending camera transition.  Please find out how to end combat, and include in bug report for Aaryn Flynn.");
                 m_pCamTransitionManager->CleanTransitionInput();
                 m_pCamTransitionManager->m_bInvulnerable = FALSE;
             }

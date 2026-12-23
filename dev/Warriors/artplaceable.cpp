@@ -969,7 +969,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             }
             else if (pObject)
             {
-                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Not in range or User not CPlayerCreature (%08x).\n", m_sTag.CStr(), pObject->AsCPlayerCreature());
+                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Not in range or User not CPlayerCreature(%08X).\n", m_sTag.CStr(), pObject->AsCPlayerCreature());
             }
             else
             {

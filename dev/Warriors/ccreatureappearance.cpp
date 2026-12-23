@@ -494,13 +494,13 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
         else
         {
             char szMessage[512];
-            if (cModel.IsValid() && stricmp(cModel.GetResRefStr(), "invalid") != 0)
+            if (cModel.IsValid() && stricmp(cModel.GetResRefStr(), "INVALID") != 0)
             {
-                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model. Missing resource: %s.mdl", cModel.GetResRefStr());
+                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Missing resource: %s.mdl", cModel.GetResRefStr());
             }
             else
             {
-                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model. Heads 2da claims there is no head for appearance type %d.", nHead);
+                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model.  Heads 2da claims there is no head for appearance type %d.", nHead);
                 szMessage[sizeof(szMessage) - 1] = '\0';
             }
             g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
