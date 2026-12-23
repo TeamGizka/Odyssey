@@ -347,18 +347,24 @@ int g_nJoystick = -1;
 bool bIs360Controller;
 
 // The offset in DIJOYSTATE of a setting read from the file.
-static __forceinline int StrToDIJ(const char* szSetting)
+static __forceinline void StrToDIJ(const char* szSetting, int& nOffset)
 {
     if (stricmp(szSetting, "-") == 0)
-        return -1;
+    {
+        nOffset = -1;
+        return;
+    }
     for (int i = 0; i < sizeof(s_aszJoystickSettings) / sizeof(s_aszJoystickSettings[0]); i++)
     {
         char szName[128];
         sprintf(szName, "%s", s_aszJoystickSettings[i]);
         if (stricmp(szSetting, szName) == 0)
-            return g_anJoystickOffsets[i];
+        {
+            nOffset = g_anJoystickOffsets[i];
+            return;
+        }
     }
-    return -1;
+    nOffset = -1;
 }
 
 // PC 0x00594170
@@ -853,7 +859,7 @@ void InputSettings::LoadJoystick(char* szJoystick)
         char* szSetting = SettingsSerializer::GetSetting(szJoystick, s_aszJoystickActions[nAction],
                                                          s_aszJoystickSettings[GetDIJtoSTR(g_aJoysticks[g_nJoystick].m_anSettings[nAction])],
                                                          false, false);
-        m_anJoystick[nAction] = StrToDIJ(szSetting);
+        StrToDIJ(szSetting, m_anJoystick[nAction]);
     }
     m_bJoystickLoaded = TRUE;
     SaveJoystick();
