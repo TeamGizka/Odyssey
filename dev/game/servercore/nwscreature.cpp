@@ -224,7 +224,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_bJumpedRecently = FALSE;
     m_bLightsaberThrow = FALSE;
     m_bDriveMode = FALSE;
-    m_bDebilitated = 0;
+    m_nState = 0;
     m_nLastMineCheckCalendarDay = 0;
     m_nLastMineCheckTimeOfDay = 0;
     m_nLastDetectCheckDay = 0;
@@ -778,7 +778,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
                 CExoString& sHeartbeat = m_sScripts[CREATURE_SCRIPT_HEARTBEAT];
                 g_pVirtualMachine->RunScript(&sHeartbeat, m_nId, 1);
                 unsigned char nStateScript = 0;
-                switch (m_bDebilitated)
+                switch (m_nState)
                 {
                 case CSWSEffectListHandler::STATE_CONFUSION:
                     nStateScript = CREATURE_STATE_SCRIPT_CONFUSION;
@@ -5654,25 +5654,25 @@ void CSWSCreature::RecomputeAmbientAnimationState()
             SetAmbientAnimationState(AMBIENT_STATE_DEAD_FRONT);
         }
     }
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_SLEEP)
+    else if (m_nState == CSWSEffectListHandler::STATE_SLEEP)
         SetAmbientAnimationState(AMBIENT_STATE_SLEEP);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_STUN)
+    else if (m_nState == CSWSEffectListHandler::STATE_STUN)
         SetAmbientAnimationState(AMBIENT_STATE_STUN);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_CHOKE)
+    else if (m_nState == CSWSEffectListHandler::STATE_CHOKE)
         SetAmbientAnimationState(AMBIENT_STATE_CHOKE);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_FORCE_PUSH)
+    else if (m_nState == CSWSEffectListHandler::STATE_FORCE_PUSH)
         SetAmbientAnimationState(AMBIENT_STATE_FORCE_PUSH);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_VARIANT_12)
+    else if (m_nState == CSWSEffectListHandler::STATE_VARIANT_12)
         SetAmbientAnimationState(AMBIENT_STATE_10);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_FORCE_JUMP_TARGET)
+    else if (m_nState == CSWSEffectListHandler::STATE_FORCE_JUMP_TARGET)
         SetAmbientAnimationState(AMBIENT_STATE_FORCE_JUMP_TARGET);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_WHIRLWIND)
+    else if (m_nState == CSWSEffectListHandler::STATE_WHIRLWIND)
         SetAmbientAnimationState(AMBIENT_STATE_WHIRLWIND);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_HORRIFIED)
+    else if (m_nState == CSWSEffectListHandler::STATE_HORRIFIED)
         SetAmbientAnimationState(AMBIENT_STATE_HORRIFIED);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_DROID_STUN)
+    else if (m_nState == CSWSEffectListHandler::STATE_DROID_STUN)
         SetAmbientAnimationState(AMBIENT_STATE_DROID_STUN);
-    else if (m_bDebilitated == CSWSEffectListHandler::STATE_HOLD)
+    else if (m_nState == CSWSEffectListHandler::STATE_HOLD)
         SetAmbientAnimationState(AMBIENT_STATE_HOLD);
     else
         SetAmbientAnimationState(AMBIENT_STATE_NORMAL);

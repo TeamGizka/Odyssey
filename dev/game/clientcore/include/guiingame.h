@@ -482,7 +482,7 @@ public:
 
     int m_pPartySelection;
 
-    BOOL m_bShowPauseGui;
+    int m_nSWGuiState;
     CSWGuiManager* m_pGuiManager;
     CSWGuiDialog* m_pDialog;
     CSWGuiDialog* m_pCameraDialog;

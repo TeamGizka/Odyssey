@@ -64,7 +64,7 @@ BOOL CSWSCreature::IsDebilitated()
 {
     int bDebilitated = FALSE;
 
-    if (m_bDebilitated != 0 || GetDeadTemp() != 0)
+    if (m_nState != 0 || GetDeadTemp() != 0)
     {
         bDebilitated = TRUE;
     }
@@ -3930,7 +3930,7 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
 // Dead code: not in the PC executable
 BOOL CSWSCreature::GetFlatFooted()
 {
-    if (m_bDebilitated == CSWSEffectListHandler::STATE_STUN)
+    if (m_nState == CSWSEffectListHandler::STATE_STUN)
     {
         return TRUE;
     }

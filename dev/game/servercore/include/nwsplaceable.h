@@ -175,7 +175,7 @@ public:
     CExoArrayList<OBJECT_ID> m_poidCreatures;
     BOOL m_bHasInventory;
     BOOL m_bUseable;
-    int m_bPickable;
+    BOOL m_bPickable;
     BOOL m_bLockable;
     BOOL m_bDieWhenEmpty;
     BOOL m_bOpen;

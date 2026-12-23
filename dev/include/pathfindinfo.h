@@ -176,7 +176,7 @@ public:
     OBJECT_ID m_oidIgnoreCreature;
     OBJECT_ID m_oidUseTarget;
     int m_nPlotAttempts;
-    int m_bTempPoints;
+    BOOL m_bTempPoints;
     float m_fTempPointEndX;
     float m_fTempPointEndY;
     float m_fTempPointEndZ;
@@ -215,9 +215,9 @@ public:
     int m_nTilesToBeExplored;
     int* m_pTileParent;
     int* m_pTileCost;
-    int m_bFirstTileSearching;
+    BOOL m_bFirstTileSearching;
     float m_fFirstTileFValue;
-    int m_bFirstTileFValueInProgress;
+    BOOL m_bFirstTileFValueInProgress;
     int m_nFirstTileCount;
     int* m_pFirstTileFValue;
     int* m_pFirstTileFValue2;

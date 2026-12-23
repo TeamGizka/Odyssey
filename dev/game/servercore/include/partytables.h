@@ -84,10 +84,10 @@ public:
     int m_nNumMembers;
     int m_anMembers[2];
     OBJECT_ID m_aoidNPC[MAX_NPCS];
-    int m_abNPCAvailable[MAX_NPCS];
+    BOOL m_abNPCAvailable[MAX_NPCS];
     unsigned char m_anNPCSelectability[MAX_NPCS];
-    int m_abPlanetAvailable[GALAXY_MAP_NUM_POINTS];
-    int m_abPlanetSelectable[GALAXY_MAP_NUM_POINTS];
+    BOOL m_abPlanetAvailable[GALAXY_MAP_NUM_POINTS];
+    BOOL m_abPlanetSelectable[GALAXY_MAP_NUM_POINTS];
     int m_nSelectedPlanet;
     int m_nAIState;
     int m_nFollowState;

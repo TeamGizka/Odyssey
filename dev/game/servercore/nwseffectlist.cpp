@@ -5448,9 +5448,9 @@ int CSWSEffectListHandler::OnApplySetState(CSWSObject* pObject,
             pAIStateEffect->m_nType = EFFECT_SET_AI_STATE;
             pAIStateEffect->SetInteger(0, SETSTATE_AI_STATE_MASK);
             pCreature->ApplyEffect(pAIStateEffect, bLoadingModule, FALSE);
-            if (nState > pCreature->m_bDebilitated)
+            if (nState > pCreature->m_nState)
             {
-                pCreature->m_bDebilitated = nState;
+                pCreature->m_nState = nState;
                 for (nIndex = 0; nIndex < pObject->m_appliedEffects.num; nIndex++)
                 {
                     if (pObject->m_appliedEffects[nIndex]->m_nType >
@@ -5493,7 +5493,7 @@ int CSWSEffectListHandler::OnRemoveSetState(CSWSObject* pObject,
     if (pCreature != NULL)
     {
         pObject->m_bCommandable = TRUE;
-        pCreature->m_bDebilitated = 0;
+        pCreature->m_nState = 0;
         if (pObject->m_appliedEffects.num > 0)
         {
             nIndex = 0;
@@ -5531,7 +5531,7 @@ int CSWSEffectListHandler::OnRemoveSetState(CSWSObject* pObject,
             }
             if (nState != 0)
             {
-                pCreature->m_bDebilitated = nState;
+                pCreature->m_nState = nState;
                 pObject->m_bCommandable = FALSE;
                 CGameEffect* pStateEffect = new CGameEffect(1);
                 pStateEffect->SetCreator(oidCreator);

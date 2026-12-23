@@ -538,7 +538,7 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
             break;
         case INPUT_CLASS_GUI:
             if (m_pGuiInGame != NULL &&
-                m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE)
+                m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE)
             {
                 if (bHideInterface)
                     m_pGuiInGame->SetSWGuiStatus(
@@ -984,7 +984,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                     g_pAppManager->GetClientExoApp()->GetSWParty() != NULL &&
                     g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter() != NULL)
                 {
-                    if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_HIDDEN)
+                    if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_HIDDEN)
                     {
                         if (m_pGuiInGame->HideSWInGameGui(FALSE))
                         {
@@ -1168,7 +1168,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
                 if (m_pGuiInGame->m_nGlobalDialogState == 0 && m_pSWGuiManager->m_lModalPanels.num == 0)
                 {
                     int nScreen = nEvent - INPUT_EVENT_EQUIP;
-                    if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_HIDDEN)
+                    if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_HIDDEN)
                     {
                         if (m_pGuiInGame->m_nLastGuiPanel == nScreen)
                         {
@@ -1187,11 +1187,11 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
         }
         break;
     case INPUT_EVENT_ACTION_UP:
-        if (m_pGuiInGame != NULL && m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE && m_pGuiInGame->m_pMainInterface != NULL)
+        if (m_pGuiInGame != NULL && m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE && m_pGuiInGame->m_pMainInterface != NULL)
             m_pGuiInGame->m_pMainInterface->HandleInputEvent(GUIEVENT_UP_ALTERNATE, nValue);
         break;
     case INPUT_EVENT_ACTION_DOWN:
-        if (m_pGuiInGame != NULL && m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE && m_pGuiInGame->m_pMainInterface != NULL)
+        if (m_pGuiInGame != NULL && m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE && m_pGuiInGame->m_pMainInterface != NULL)
             m_pGuiInGame->m_pMainInterface->HandleInputEvent(GUIEVENT_DOWN_ALTERNATE, nValue);
         break;
     case INPUT_EVENT_QUICK_SAVE:
@@ -1637,7 +1637,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
         int i;
         CExoArrayList<CExoInputEvent> aEvents =
             g_pExoInput->GetEvents(nEvents, m_nInputClass);
-        if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
+        if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
             m_nInputClass == INPUT_CLASS_GUI || m_nInputClass == INPUT_CLASS_DIALOG)
         {
             BOOL bDirection = FALSE;
@@ -1728,7 +1728,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                 bGuiEvent = TRUE;
             else
             {
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bShowPauseGui != CGuiInGame::GUISTATE_MAIN_INTERFACE &&
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nSWGuiState != CGuiInGame::GUISTATE_MAIN_INTERFACE &&
                     ((nEvent >= 180 && nEvent <= 187) || nEvent == 206 ||
                      nEvent == 223 || nEvent == 243 || nEvent == 244 ||
                      (nEvent >= 254 && nEvent <= 262)))
@@ -1746,7 +1746,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
             }
             else if (bGuiEvent)
             {
-                if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
+                if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
                     m_nInputClass == INPUT_CLASS_GUI ||
                     m_nInputClass == INPUT_CLASS_DIALOG)
                     m_pSWGuiManager->HandleInputEvent(nEvent, nValue);
@@ -2502,7 +2502,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)
         int i;
         CExoArrayList<CExoInputEvent> aEvents =
             g_pExoInput->GetEvents(nEvents, m_nInputClass);
-        if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
+        if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
             m_nInputClass == INPUT_CLASS_GUI || m_nInputClass == INPUT_CLASS_DIALOG)
         {
             BOOL bDirection = FALSE;
@@ -2593,7 +2593,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)
                     GetModule()->RestoreCamera();
                     SetInputClass(INPUT_CLASS_GAME, TRUE);
                 }
-                else if (m_pGuiInGame->m_bShowPauseGui == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
+                else if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE ||
                          m_nInputClass == INPUT_CLASS_GUI ||
                          m_nInputClass == INPUT_CLASS_DIALOG)
                     m_pSWGuiManager->HandleInputEvent(nEvent, nValue);

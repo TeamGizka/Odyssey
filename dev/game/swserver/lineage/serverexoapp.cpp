@@ -4,7 +4,7 @@
 static CExoArrayList<CExoString> s_lstBannedListIP;
 static CExoArrayList<CExoString> s_lstBannedListCDKey;
 static CExoArrayList<CExoString> s_lstBannedListPlayerName;
-static int s_bReloadModuleWhenEmpty = 0;
+static BOOL s_bReloadModuleWhenEmpty = 0;
 
 static void AddToBannedList(CExoArrayList<CExoString>& lstBanned, const CExoString& sEntry)
 {

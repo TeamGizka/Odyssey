@@ -10,7 +10,7 @@ Vector CSWGuiDrawable::NO_COLOURING(-1.0f, -1.0f, -1.0f);
 
 float CSWGuiDrawable::m_fAlphaPulseTimer = 0.75f;
 float CSWGuiDrawable::m_fPulsingAlpha = 1.0f;
-int CSWGuiDrawable::m_bAlphaPulsingUp;
+BOOL CSWGuiDrawable::m_bAlphaPulsingUp;
 // PC 0x00414A50  Xbox 0x00300BB0
 void CSWGuiDrawable::UpdatePulsing(float fElapsed)
 {

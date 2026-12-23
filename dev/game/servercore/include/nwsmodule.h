@@ -94,7 +94,7 @@ public:
     };
     CExoLocString m_lsFirstName;
     CExoLocString m_lsLastName;
-    unsigned char m_bCharacterExists;
+    unsigned char m_nType;
     CResRef m_cCharacter;
     unsigned short m_nPortraitId;
     CResRef m_cPortrait;
@@ -107,7 +107,7 @@ public:
     ~NWPlayerCharacterList_st();
     NWPlayerCharacterList_st()  // PC 0x004C6830  Xbox 0x00199690
     {
-        m_bCharacterExists = 0;
+        m_nType = 0;
         m_nPortraitId = -1;
     }
 };

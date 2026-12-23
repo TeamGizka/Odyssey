@@ -322,7 +322,7 @@ public:
     unsigned long : 1;
     unsigned long : 24;
     unsigned long m_nEvent;
-    int m_bSelected;
+    BOOL m_bSelected;
     int m_nID;
     char m_nClickSound;
     char m_nFocusSound;
