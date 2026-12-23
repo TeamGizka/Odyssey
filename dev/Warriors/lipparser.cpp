@@ -9,6 +9,21 @@
 #include "exobase.h"
 #include "lipparser.h"
 
+// The face and head values that follow the viseme weights on each line of a
+// raw lip file.
+#define LIP_RAW_BLINK           0
+#define LIP_RAW_SQUINT          1
+#define LIP_RAW_BROW_LEFT       2
+#define LIP_RAW_BROW_RIGHT      3
+#define LIP_RAW_EYE_X           4
+#define LIP_RAW_EYE_Y           5
+#define LIP_RAW_HEAD_X          6
+#define LIP_RAW_HEAD_Y          7
+#define LIP_RAW_HEAD_Z          8
+#define LIP_RAW_GAZE_X          9
+#define LIP_RAW_GAZE_Y          10
+#define LIP_NUM_RAW_MOVES       11
+
 // PC 0x00475640
 int CLipParser::LoadBinaryLipFile(char* pData)
 {
@@ -70,17 +85,7 @@ int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
     int nFrame;
     float pfWeights[LIP_NUM_VISEMES];
     unsigned char pnTop[LIP_NUM_TOP_WEIGHTS];
-    float fBlink;
-    float fSquint;
-    float fBrowLeft;
-    float fBrowRight;
-    float fEyeX;
-    float fEyeY;
-    float fHeadX;
-    float fHeadY;
-    float fHeadZ;
-    float fGazeX;
-    float fGazeY;
+    float pfMoves[LIP_NUM_RAW_MOVES];
 
     if (pStart)
     {
@@ -109,8 +114,10 @@ int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
             sscanf(pLine, "%d %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f",
                    &nFrame, &pfWeights[0], &pfWeights[1], &pfWeights[2], &pfWeights[3], &pfWeights[4], &pfWeights[5],
                    &pfWeights[6], &pfWeights[7], &pfWeights[8], &pfWeights[9], &pfWeights[10], &pfWeights[11],
-                   &pfWeights[12], &pfWeights[13], &pfWeights[14], &fBlink, &fSquint, &fBrowLeft, &fBrowRight,
-                   &fEyeX, &fEyeY, &fHeadX, &fHeadY, &fHeadZ, &fGazeX, &fGazeY);
+                   &pfWeights[12], &pfWeights[13], &pfWeights[14], &pfMoves[LIP_RAW_BLINK], &pfMoves[LIP_RAW_SQUINT],
+                   &pfMoves[LIP_RAW_BROW_LEFT], &pfMoves[LIP_RAW_BROW_RIGHT], &pfMoves[LIP_RAW_EYE_X],
+                   &pfMoves[LIP_RAW_EYE_Y], &pfMoves[LIP_RAW_HEAD_X], &pfMoves[LIP_RAW_HEAD_Y],
+                   &pfMoves[LIP_RAW_HEAD_Z], &pfMoves[LIP_RAW_GAZE_X], &pfMoves[LIP_RAW_GAZE_Y]);
             GetTopWeights(pfWeights, pnTop);
             for (int j = 0; j < LIP_NUM_TOP_WEIGHTS; j++)
             {
@@ -119,16 +126,16 @@ int CLipParser::LoadRawLipFile(char* pStart, char* pEnd)
                 m_pVisemes[nViseme + 1] = (unsigned char)(pfWeights[nTop] * 255.0f);
                 nViseme += 2;
             }
-            m_pVisemes[nViseme++] = (unsigned char)(fBlink * 255.0f);
-            m_pVisemes[nViseme++] = (unsigned char)(fSquint * 255.0f);
-            m_pVisemes[nViseme++] = (unsigned char)(((fBrowLeft + fBrowRight) * 0.5f) * 255.0f);
-            m_pHeadMoves[nHead++] = fHeadX;
-            m_pHeadMoves[nHead++] = fEyeX;
-            m_pHeadMoves[nHead++] = fEyeY;
-            m_pHeadMoves[nHead++] = fHeadY;
-            m_pHeadMoves[nHead++] = fGazeX;
-            m_pHeadMoves[nHead++] = fHeadZ;
-            m_pHeadMoves[nHead++] = fGazeY;
+            m_pVisemes[nViseme++] = (unsigned char)(pfMoves[LIP_RAW_BLINK] * 255.0f);
+            m_pVisemes[nViseme++] = (unsigned char)(pfMoves[LIP_RAW_SQUINT] * 255.0f);
+            m_pVisemes[nViseme++] = (unsigned char)(((pfMoves[LIP_RAW_BROW_LEFT] + pfMoves[LIP_RAW_BROW_RIGHT]) * 0.5f) * 255.0f);
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_HEAD_X];
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_EYE_X];
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_EYE_Y];
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_HEAD_Y];
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_GAZE_X];
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_HEAD_Z];
+            m_pHeadMoves[nHead++] = pfMoves[LIP_RAW_GAZE_Y];
         }
     }
     return TRUE;
