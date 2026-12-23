@@ -24,6 +24,8 @@ class Scene;
 class LightManager
 {
 public:
+    enum { MAX_ENABLED_LIGHTS = 3 };
+
     LightManager();
     ~LightManager();
 

@@ -266,11 +266,18 @@ bool LightManager::GetAndSetIsChanged()
 LightManager::~LightManager()
 {
 }
+// [INFERRED] K2 closes its light loops by switching the unused slots off (aurlightmanager.cpp GetNearestLights,
+// EnableHighestPriorityLights: for (j = nLights; j < MAX_ENABLED_LIGHTS; j++) GLRender_DisableLight(j + 1)).
+// Jade's D3D9 renderer has no fixed-function light, so the call compiles out; the loop's read of nLight is what
+// keeps the counter in a register in the PC image.
+static inline void GLRender_DisableLight(unsigned long nLight)
+{
+}
 // PC 0x0064BD80
 void LightManager::RefreshRenderLights()
 {
-    Vector vColor;
     int nLight = 1;
+    Vector vColor;
     for (int i = 0; i < m_lstRenderLights.m_nCount; i++)
     {
         if (m_lstRenderEnabled[i])
@@ -282,6 +289,10 @@ void LightManager::RefreshRenderLights()
             Homogenize(pLight->m_vWorldPosition, 1.0f);
             nLight++;
         }
+    }
+    for (int j = nLight; j < MAX_ENABLED_LIGHTS; j++)
+    {
+        GLRender_DisableLight(j);
     }
 
     currentscene->m_vAmbient = m_vAmbient;
