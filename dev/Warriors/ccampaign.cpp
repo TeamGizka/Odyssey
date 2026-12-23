@@ -5871,12 +5871,13 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
 // PC 0x0042D530
 int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 {
-    CPlayerCreature* pPlayer = GetPlayerCreature();
-    if (nHenchman == -1 && pPlayer->m_bLevelUpDisabled)
+    if (nHenchman == -1)
     {
-        CExoString sPlayerFile("polyplayer");
-        if (!ImportPlayer(sPlayerFile, -1))
+        if (GetPlayerCreature()->m_bLevelUpDisabled)
         {
+            CExoString sPlayerFile("polyplayer");
+            if (!ImportPlayer(sPlayerFile, -1))
+            {
 //
 //
 //
@@ -6121,19 +6122,18 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 //
 //
 //
-//
-            EXOASSERTMSG(FALSE, "Failed to import the player when polymorphing back to player!");
-            return FALSE;
+                EXOASSERTMSG(FALSE, "Failed to import the player when polymorphing back to player!");
+                return FALSE;
+            }
+            GetPlayerCreature()->m_bLevelUpDisabled = FALSE;
+            if (GetPlayerCreature()->m_nUnspentStylePoints > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
+            {
+                ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+            }
+            return TRUE;
         }
-        GetPlayerCreature()->m_bLevelUpDisabled = FALSE;
-        if (GetPlayerCreature()->m_nUnspentStylePoints > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
-        {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
-        }
-        return TRUE;
     }
-
-    if (!pPlayer->m_bLevelUpDisabled)
+    else if (!GetPlayerCreature()->m_bLevelUpDisabled)
     {
         CExoString sPlayerFile("polyplayer");
         if (!ExportPlayer(sPlayerFile))
@@ -6161,7 +6161,7 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
         EXOASSERTMSG(FALSE, "Failed to import henchman data when polymorphing into a hench!");
         return FALSE;
     }
-    pPlayer = GetPlayerCreature();
+    CPlayerCreature* pPlayer = GetPlayerCreature();
     if (pPlayer->m_nCombatState)
     {
         CCombatAnimation* pCombatAnimation = pPlayer->m_pCombatAnimation;
