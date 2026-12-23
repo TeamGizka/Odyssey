@@ -1331,7 +1331,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
 
                 if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
                     pItem->GetModelVariation() == (*ppItem)->GetModelVariation() &&
-                    (pItem->GetId() != (*ppItem)->GetId() || (ExoXboxRestart(), 1)) &&
+                    (pItem->m_nId != (*ppItem)->m_nId || (ExoXboxRestart(), 1)) &&
                     pItem->MergeItem(*ppItem) == TRUE)
 #else
                 if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&

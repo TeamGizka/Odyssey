@@ -83,10 +83,11 @@ instances, or not located).
 
 ## Xbox
 
-`dev/` also holds the Xbox sources. The `xbox` preset (environment variables `XDK_ROOT` for the Xbox XDK and
-`VS2002_ROOT` for `nmake`) configures the Xbox build. All units compile and the game links, but not yet with the preset
-alone: about 60 sources include `<windows.h>` and the OpenGL headers directly, for which the XDK needs wrapper headers.
-Packaging as `default.xbe` with the XDK's `imagebld` is not part of the CMake build.
+`dev/` also holds the Xbox sources. The `xbox` preset builds the game for Xbox from the tree and the XDK alone: set
+`XDK_ROOT` (the Xbox XDK) and `VS2002_ROOT` (for `nmake`), then run `cmake --preset xbox` and
+`cmake --build --preset xbox`. Of `3rdparty/` it needs only the NvTriStrip sources. The sources reach the XDK's `<xtl.h>`
+through `dev/include/platform.h`. The result is `build/xbox/dev/game/swmain/default.exe`, the name the released Xbox
+executable records. Packaging it as `default.xbe` with the XDK's `imagebld` is not part of the CMake build.
 
 # AI Disclaimer
 LLMs were used heavily during the development of this source tree reconstruction. Despite this it has been handled with care and follows strict exactness rules where plausible

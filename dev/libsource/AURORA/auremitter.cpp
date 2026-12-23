@@ -1,7 +1,11 @@
 #define WIN32_LEAN_AND_MEAN
 #include "auremitter.h"
+#if defined(_WIN32) && !defined(_XBOX)
 #include <windows.h>
 #include <GL/gl.h>
+#else
+#include "platform.h"
+#endif
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2054,9 +2058,9 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
 }
 
 #ifdef _XBOX
-bool MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }  // Xbox 0x002E17A0
+unsigned char MdlNodeEmitter::IsBouncing() { unsigned char bBouncing = m_EmitterFlags.m_bBouncing; return bBouncing; }  // Xbox 0x002E17A0
 #else
-inline bool MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
+inline unsigned char MdlNodeEmitter::IsBouncing() { return (unsigned char)m_EmitterFlags.m_bBouncing; }
 #endif
 inline void PartEmitter::SetLastOrigin(Vector v) { m_vLastOrigin = v; }
 inline void LightningEmitter::SetTargetDirection(Vector v) { m_vTargetDirection = v; }
@@ -4006,19 +4010,19 @@ unsigned char MdlNodeEmitter::IsRandomOrder()
     return bRandomOrder;
 }
 // Xbox 0x002E17D0
-bool MdlNodeEmitter::IsInheriting()
+unsigned char MdlNodeEmitter::IsInheriting()
 {
     unsigned char bInheriting = m_EmitterFlags.m_bInheriting;
     return bInheriting;
 }
 // Xbox 0x002E17F0
-bool MdlNodeEmitter::IsInheritingLocal()
+unsigned char MdlNodeEmitter::IsInheritingLocal()
 {
     unsigned char bInheritingLocal = m_EmitterFlags.m_bInheritingLocal;
     return bInheritingLocal;
 }
 // Xbox 0x002E1810
-bool MdlNodeEmitter::IsInheritingPart()
+unsigned char MdlNodeEmitter::IsInheritingPart()
 {
     unsigned char bInheritingPart = m_EmitterFlags.m_bInheritingPart;
     return bInheritingPart;

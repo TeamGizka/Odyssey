@@ -324,20 +324,20 @@ public:
 #endif
 
 #ifdef _XBOX
-    bool IsInheriting();
+    unsigned char IsInheriting();
 #else
-    bool IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }  // Xbox 0x002E17D0
+    unsigned char IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }  // Xbox 0x002E17D0
 #endif
-    bool IsBouncing();
+    unsigned char IsBouncing();
 #ifdef _XBOX
-    bool IsInheritingLocal();
+    unsigned char IsInheritingLocal();
 #else
-    bool IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }  // Xbox 0x002E17F0
+    unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }  // Xbox 0x002E17F0
 #endif
 #ifdef _XBOX
-    bool IsInheritingPart();
+    unsigned char IsInheritingPart();
 #else
-    bool IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }  // Xbox 0x002E1810
+    unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }  // Xbox 0x002E1810
 #endif
 
 #ifdef _XBOX

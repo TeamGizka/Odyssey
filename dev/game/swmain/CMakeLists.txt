@@ -15,7 +15,7 @@ if(KOTOR_PLATFORM STREQUAL "xbox")
   target_link_libraries(swmain PRIVATE
     exomovieplayer exoresman SWGui AURORA math3d worldtimer servercore pathfindinfo nwscript netlayer exosound
     exoinput exobase clientcore aurorainterface namegen NvTriStrip xapilib.lib d3d8.lib d3dx8.lib xboxkrnl.lib
-    libcmt.lib libcpmt.lib xmv.lib xgraphics.lib dsound.lib)
+    libcmt.lib libcpmt.lib oldnames.lib xmv.lib xgraphics.lib dsound.lib)
   return()
 endif()
 
