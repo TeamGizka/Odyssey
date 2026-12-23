@@ -162,7 +162,11 @@ void CCutsceneMoveSystem::CleanCreatures()
 // PC 0x00451BF0
 void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, int bSelectNext)
 {
-    CCutsceneStyleMove* pMove = GetCutsceneMove(nIndex);
+    CCutsceneStyleMove* pMove = NULL;
+    if (nIndex >= 0 && m_lMoves.num > nIndex)
+    {
+        pMove = &m_lMoves[nIndex];
+    }
     if (pMove)
     {
         if (!bResetCreatures)
