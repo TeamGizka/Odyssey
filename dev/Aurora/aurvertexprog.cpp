@@ -2666,9 +2666,8 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNod
         return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX3, true);
     case 4:
         return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX4, true);
-    default:
-        return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX0, true);
     }
+    return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX0, true);
 }
 
 // PC 0x0063E920
