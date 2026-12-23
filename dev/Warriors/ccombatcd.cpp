@@ -685,6 +685,7 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
 void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, int bDamage, const Vector& vPosition, int bFacing, int nPart, int nDamageReaction, int nUnused, int bNoArmor)
 {
     BOOL bWasHelpless = FALSE;
+    int nContagiousParameter;
     CCreature* pTarget = NULL;
     CCreature* pAttacker = NULL;
 
@@ -874,7 +875,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                     pViral->GetINTEntry(nVirus, "ContagiousEffect", &nContagiousEffect);
                     if (nContagiousEffect > 0)
                     {
-                        int nContagiousParameter = 0;
+                        nContagiousParameter = 0;
                         pViral->GetINTEntry(nVirus, "ContagiousParameter", &nContagiousParameter);
                         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nContagiousEffect, nContagiousParameter);
                         pEffect->SetCreator(pAttacker->GetId());

@@ -3292,6 +3292,7 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
 // PC 0x0043E280
 void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature)
 {
+    float fModifier;
     CCombatAI* pCombatAI = pCreature->m_pCombatAI;
     int nStyle = pCreature->GetCurrentStyle();
     if (!CanQueueMove(pCreature))
@@ -3368,7 +3369,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             CCombatAnimationElement cElement;
             int nAnimation = m_lElements[m_lElements.GetSize() - 1].m_nMove;
             float fTime = m_lElements[m_lElements.GetSize() - 1].m_fDistance;
-            float fModifier = 0.0f;
+            fModifier = 0.0f;
             g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(g_pAppBase->m_pGameOptions->m_nCombatDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
             fTime = max(fModifier * fTime, 0.0f);
             pCreature->m_nCombatModeTimer = (int)fTime;

@@ -1449,6 +1449,7 @@ void CProjectile::Deactivate(int bKeepActive)
 // PC 0x004F6C10
 void CProjectile::Update()
 {
+    int nTargetEffect;
     if (!m_bInFlight)
     {
         if (!m_pAnimBase || !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY) ||
@@ -1557,7 +1558,7 @@ void CProjectile::Update()
     EndCurrentBehavior();
     if (m_bExpired)
     {
-        int nTargetEffect = 0;
+        nTargetEffect = 0;
         g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(m_nBehavior, "TargetEffect", &nTargetEffect);
         if (nTargetEffect > 0 && GetArea())
         {
