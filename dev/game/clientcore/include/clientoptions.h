@@ -81,6 +81,7 @@ public:
     int SetTexQual(unsigned char nTexQual);
     void SetFrameBuffer(unsigned long nFrameBuffer);
     void SetAnisotropy(unsigned long nAnisotropy);
+    void SetTexCon(unsigned long nTexCon);
     void SetVSync(unsigned long nVSync);
     void SetToolTipTimeDelay(float fDelay);
     void SetUseSmallFonts(BOOL bSmallFonts);
@@ -93,6 +94,7 @@ public:
     void SetDefaultKeyboardCamera();
     void SetDefaultGamma();
     void SetDefaultMouseSen();
+    void SetAllMoviesShown();
     void SetDefaultOptions();
 #ifdef _XBOX
 

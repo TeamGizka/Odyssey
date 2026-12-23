@@ -3452,6 +3452,36 @@ int CSWCMessage::HandleServerToPlayerDialog(unsigned char nMinor)
 {
     return 1;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::UpdatePlayerDialog(CGuiInGame* pGuiInGame)
+{
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::UpdatePlayerReplies(CGuiInGame* pGuiInGame)
+{
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::UpdatePlayerReplyChosen(CGuiInGame* pGuiInGame)
+{
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::UpdateModels(CGuiInGame* pGuiInGame)
+{
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::UpdateStuntAnimations(CGuiInGame* pGuiInGame)
+{
+    return FALSE;
+}
 // PC 0x0064B8E0  Xbox 0x00070F40
 int CSWCMessage::HandleServerToPlayerCamera(unsigned char nMinor)
 {

@@ -253,6 +253,7 @@ CSWSPlayer* CServerExoApp::GetClientObjectByPlayerId(unsigned long nPlayerId,
 {
     return m_pcExoAppInternal->GetClientObjectByPlayerId(nPlayerId, nGroup);
 }
+
 // PC 0x004AE930  Xbox 0x0015E790
 void CServerExoApp::InitiateModuleForPlayer(void* pData)
 {
@@ -360,6 +361,13 @@ int CServerExoApp::GetPlayerCreatureId()
 {
     return m_pcExoAppInternal->GetPlayerCreatureId();
 }
+
+// Dead code: not in the PC executable
+void CServerExoApp::MoveCreatureToPosition(OBJECT_ID oidCreature, const Vector& vPosition,
+                                           OBJECT_ID oidArea)
+{
+    m_pcExoAppInternal->MoveCreatureToPosition(oidCreature, vPosition, oidArea);
+}
 // PC 0x004AEA50  Xbox 0x0015E8C0
 float CServerExoApp::ComputeHeight(const CResRef& cAreaResRef,
                                    const Vector& vPosition, BOOL bUseFace)
@@ -396,6 +404,12 @@ void CServerExoApp::UpdateSubareasOnMoveTo(OBJECT_ID oidObject,
 BOOL CServerExoApp::IsActionsPending(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->IsActionsPending(oidObject);
+}
+
+// Dead code: not in the PC executable
+CSWSRoom* CServerExoApp::GetRoom(const CResRef& cArea, const Vector& vPosition)
+{
+    return m_pcExoAppInternal->GetModule()->GetArea()->GetRoom(vPosition, NULL);
 }
 // PC 0x004AEAF0  Xbox 0x0015E960
 int CServerExoApp::GetRoomIndex(const CResRef& cAreaResRef,
@@ -477,6 +491,12 @@ BOOL CServerExoApp::GetModulePreviouslyVisited(const CExoString& sModule)
 {
     return m_pcExoAppInternal->GetModulePreviouslyVisited(sModule);
 }
+
+// Dead code: not in the PC executable
+BOOL CServerExoApp::HasEnoughDiskSpaceForSaveGame()
+{
+    return m_pcExoAppInternal->HasEnoughDiskSpaceForSaveGame();
+}
 // PC 0x004AEBF0
 BOOL CServerExoApp::ExecuteLoadModule(const CExoString& sModule)
 {
@@ -542,6 +562,12 @@ void CServerExoApp::SetMoveToModuleString(const CExoString& sModule)
 CExoString CServerExoApp::GetMoveToModuleString()
 {
     return m_pcExoAppInternal->m_sMoveToModule;
+}
+
+// Dead code: not in the PC executable
+BOOL CServerExoApp::GetExportAllCharactersPending()
+{
+    return m_pcExoAppInternal->m_bExportAllCharactersPending;
 }
 // PC 0x004AECE0  Xbox 0x0015EBE0
 void CServerExoApp::SetExportAllCharactersPending(BOOL bPending)
@@ -659,6 +685,13 @@ BOOL CServerExoApp::IsInjured(OBJECT_ID oidObject)
 CSWGlobalVariableTable* CServerExoApp::GetGlobalVariableTable()
 {
     return &m_pcExoAppInternal->m_globalVariableTable;
+}
+
+// Dead code: not in the PC executable
+void CServerExoApp::DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature,
+                                          const Vector& vPosition)
+{
+    m_pcExoAppInternal->DebugValidatePosition(oidArea, oidCreature, vPosition);
 }
 // Dead code: not in the PC executable
 void CServerExoApp::SetCreatureFollowing(OBJECT_ID oidCreature,
@@ -794,6 +827,18 @@ BOOL CServerExoApp::GetIgnoreConversationStartRange()
 {
     return m_pcExoAppInternal->m_bIgnoreConversationStartRange;
 }
+
+// Dead code: not in the PC executable
+void CServerExoApp::RunDeathSequence()
+{
+    m_pcExoAppInternal->RunDeathSequence();
+}
+
+// Dead code: not in the PC executable
+void CServerExoApp::KillActiveCharacter()
+{
+    m_pcExoAppInternal->KillActiveCharacter();
+}
 // PC 0x004AF050  Xbox 0x0015EF10
 BOOL CServerExoApp::GetLoadFromSaveGame()
 {
@@ -899,3 +944,30 @@ void CServerExoApp::SetHintTimers(unsigned long nHintTimer1, unsigned long nHint
     pInternal->m_bAutoSaveTimerExpired = nHintTimer2;
 }
 #endif
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
+{
+    return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
+}
+#endif
+
+// Dead code: not in the PC executable
+int CServerExoApp::DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint)
+{
+    return m_pcExoAppInternal->DebugValidatePath_Point(pArea, vPoint);
+}
+
+// Dead code: not in the PC executable
+int CServerExoApp::DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind,
+                                             const Vector& vStart, const Vector& vEnd)
+{
+    return m_pcExoAppInternal->DebugValidatePath_Segment(pArea, pPathfind, vStart, vEnd);
+}
+
+// Dead code: not in the PC executable
+BOOL CServerExoApp::ChangePlayerGameObject(OBJECT_ID oidObject)
+{
+    return m_pcExoAppInternal->ChangePlayerGameObject(oidObject);
+}

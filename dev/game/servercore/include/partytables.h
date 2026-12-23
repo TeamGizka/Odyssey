@@ -65,6 +65,8 @@ public:
     void PositionParty();
     BOOL LoadTableInfo();
     void GivePlotXP(const CExoString& sPlotID, int nPercent);
+    int GetTotalPotentialLevels();
+    int GetTotalEffectiveCRForPotentialLevels();
     void GivePlotXP(unsigned long nPlotIndex, int nPercent);
     BOOL SwitchPlayerCharacter(int nNPC);
     int GetTotalPlayedSeconds();

@@ -63,6 +63,7 @@ public:
     void AddFireAndForgetAnimation(unsigned short nAnimation, void* pData,
                                    unsigned short nFlags);
     void MenuActionSecurity(OBJECT_ID oidDoor, CSWCCreature* pCreature);
+    void ActionMenuExamine(OBJECT_ID oidDoor, CSWCCreature* pCreature);
     void MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                          CExoArrayList<CSWGuiInterfaceAction>& lstActions);
@@ -70,6 +71,7 @@ public:
     void AnimationUpdate();
     void UpdateAreaTransitionDisplay();
     void HilightDoor(BOOL bHilight);
+    void SetMineIcon(unsigned char nIcon);
     unsigned char GetState();
     // PC 0x006C7D20  Xbox 0x000F4780
     CExoString GetTransitionDestination()

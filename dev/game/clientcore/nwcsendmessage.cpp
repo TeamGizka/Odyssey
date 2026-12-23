@@ -694,6 +694,21 @@ BOOL CSWCMessage::SendPlayerToServerInput_SplitItem(OBJECT_ID oidItem, int nCoun
 }
 
 // Dead code: not in the PC executable
+BOOL CSWCMessage::SendPlayerToServerInput_CancelDisguise(OBJECT_ID oidCreature)
+{
+    unsigned char* pBuffer;
+    unsigned long nSize = 4;
+
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    WriteOBJECTIDClient(oidCreature);
+    if (!GetWriteMessage(&pBuffer, &nSize))
+    {
+        return FALSE;
+    }
+    return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CANCEL_DISGUISE, pBuffer, nSize);
+}
+
+// Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerGold_TransferGold(OBJECT_ID oidTarget, const Vector& vPosition,
                                                       int nGold)
 {

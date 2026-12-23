@@ -2,6 +2,7 @@
 #define __NWMESSAGE_H__
 
 class CClientExoAppInternal;
+class CGuiInGame;
 class CResRef;
 class Vector;
 #include "exobase.h"
@@ -88,6 +89,7 @@ class Vector;
 #define MESSAGE_INPUT_ASSOCIATE_COMMAND 27
 #define MESSAGE_INPUT_CHANGE_FACING 28
 #define MESSAGE_INPUT_DRIVE_CONTROL 29
+#define MESSAGE_INPUT_CANCEL_DISGUISE 30
 #define MESSAGE_INPUT_EXPORT_CHARACTER 31
 #define MESSAGE_INPUT_ABORT_DRIVE_CONTROL 33
 #define MESSAGE_INPUT_CANCEL_GUI_TIMING_EVENT 34
@@ -1813,6 +1815,7 @@ public:
     BOOL SendPlayerToServerStore_RequestSell(OBJECT_ID oidItem);
     BOOL SendPlayerToServerInput_MergeItem(OBJECT_ID oidItem, OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInput_SplitItem(OBJECT_ID oidItem, int nCount);
+    BOOL SendPlayerToServerInput_CancelDisguise(OBJECT_ID oidCreature);
     BOOL SendPlayerToServerGold_TransferGold(OBJECT_ID oidTarget, const Vector& vPosition, int nGold);
     BOOL SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
                                           OBJECT_ID oidTarget,
@@ -1881,6 +1884,11 @@ public:
     int HandleServerToPlayerExamineGui_MineData();
     BOOL HandleServerToPlayerExamineGui_DoorData();
     int HandleServerToPlayerDialog(unsigned char nMinor);
+    BOOL UpdatePlayerDialog(CGuiInGame* pGuiInGame);
+    BOOL UpdatePlayerReplies(CGuiInGame* pGuiInGame);
+    BOOL UpdatePlayerReplyChosen(CGuiInGame* pGuiInGame);
+    BOOL UpdateModels(CGuiInGame* pGuiInGame);
+    BOOL UpdateStuntAnimations(CGuiInGame* pGuiInGame);
     int HandleServerToPlayerCharacterList(unsigned char nMinor);
     int HandleInventoryFindSourceAndUnghost(CSWCItem* pItem);
     int HandleInventoryUnghostSourceItem(CSWCItem* pItem);

@@ -503,6 +503,12 @@ BOOL CClientExoAppInternal::SendCharacterResponse(BOOL bAccept)
 }
 
 // Dead code: not in the PC executable
+CSWGuiStore* CClientExoAppInternal::GetStorePanel()
+{
+    return m_pGuiInGame->m_pStorePanel;
+}
+
+// Dead code: not in the PC executable
 void CClientExoAppInternal::PlayerListChange(unsigned long nPlayerId, int nAdded, int nRemoved)
 {
 }
@@ -2171,6 +2177,15 @@ void CClientExoAppInternal::RestartMoviesIfNecessary()  // PC 0x005F9780
         ShowMouse(8);
 
         m_pMoviePlayer->HideFadePanel();
+    }
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::ClearMovies()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->ClearMovies();
     }
 }
 
@@ -6961,6 +6976,12 @@ void CClientExoAppInternal::TogglePartyFollow()
     pServer->GetPartyTable()->SetSoloMode(!bSoloMode, TRUE);
     g_pVirtualMachine->RunScript(&sSoloModeScript, OBJECT_INVALID, 0);
 }
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::NextPartyFormation()
+{
+    m_pSWParty->SetFormation(CSWParty::FORMATION_NEXT);
+}
 // PC 0x005F2AC0  Xbox 0x00020E60
 int CClientExoAppInternal::ServerToClientObjectId(OBJECT_ID oidServerObject)
 {
@@ -7016,6 +7037,18 @@ BOOL CClientExoAppInternal::IsPlayerCreature(CSWCCreature* pCreature)
         g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return pCreature->m_nId == pClientExoApp->ServerToClientObjectId(oidServer);
+}
+
+// Dead code: not in the PC executable
+BOOL CClientExoAppInternal::StartMovie(const CResRef& cMovie)
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        CExoString sMovie;
+        cMovie.CopyToString(sMovie);
+        return m_pMoviePlayer->StartMovie(sMovie);
+    }
+    return FALSE;
 }
 // PC 0x005F2BB0  Xbox 0x00020F50
 int CClientExoAppInternal::SetPlayerCreature(OBJECT_ID oidCreature)
@@ -8234,6 +8267,16 @@ void CClientExoAppInternal::UpdateLoadingScreenHint()
                                                         LOAD_SCREEN_HINT_STORY));
         }
     }
+}
+
+// Dead code: not in the PC executable
+int CClientExoAppInternal::GetLoadBarProgress()
+{
+    if (m_pGuiLoadScreen != NULL)
+    {
+        return m_pGuiLoadScreen->m_pbProgress.m_nCurValue;
+    }
+    return 0;
 }
 // PC 0x005F4760  Xbox 0x00023070
 int CClientExoAppInternal::GetNextLoadScreenHintSTRREF(

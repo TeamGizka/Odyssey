@@ -28,6 +28,12 @@ CAurObject* CSWCRoom::SpawnRoom(CAurScene* pScene)
     }
     return m_pRoomGob;
 }
+
+// Dead code: not in the PC executable
+CAurRoom* CSWCRoom::GetAurRoom()
+{
+    return m_pAuroraRoom;
+}
 // PC 0x00646180  Xbox 0x000B7330
 void CSWCRoom::PlayAnimation(unsigned short nAnimation)
 {

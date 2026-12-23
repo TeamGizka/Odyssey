@@ -12,6 +12,7 @@ public:
     CSWCRoom();
     ~CSWCRoom();
     CAurObject* SpawnRoom(CAurScene* pScene);
+    CAurRoom* GetAurRoom();
     void PlayAnimation(unsigned short nAnimation);
 
     CAurRoom* m_pAuroraRoom;

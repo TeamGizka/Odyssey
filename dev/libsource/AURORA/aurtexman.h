@@ -285,6 +285,7 @@ public:
     void GetMemoryUsage(TEXTUREMEMORYSTATS* pStats);
     void AsNormalizeVectorCubeMap();
     void ConstructImage();
+    void LoadImageHeader();
     unsigned char* LoadImageA();
     unsigned char* LoadImagePLT();
     void ParseField(char* sField);

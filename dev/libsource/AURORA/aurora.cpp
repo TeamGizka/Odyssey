@@ -12,6 +12,7 @@
 #include "swmain.h"
 #include "aurscene.h"
 #include "aurscenemanager.h"
+#include "aurcamera.h"
 
 float g_fGlobalAlpha = 1.0f;
 unsigned int g_rgbaPauseOverlayColor = 0x7f000000u;
@@ -25,6 +26,10 @@ float memoryfree = 0.0f;
 int g_nCurrentAnisotropy = 0;
 char disablepostprocessing = 0;
 bool g_bDisableVertexBufferObjects = false;
+
+extern int enabletexturecontrollers;
+extern int enableemitters;
+Gob* FindGob(char* sName);
 // PC 0x0044ED70  Xbox 0x002A2460
 CAurInternalGL* NewCAurora()
 {
@@ -86,6 +91,12 @@ CAurPathInfo::CAurPathInfo()
     m_pfCoordinates = NULL;
     m_nCoordinates = 0;
 }
+
+// Dead code: not in the PC executable
+bool AurQueryShadowsEnabled()
+{
+    return enableshadows != 0;
+}
 // PC 0x0044EE20
 void AurEnableShadows()
 {
@@ -113,6 +124,42 @@ void AurDisableSoftShadows()
 {
     enablesoftshadows = 0;
 }
+
+// Dead code: not in the PC executable
+bool AurQueryTexControllersEnabled()
+{
+    return enabletexturecontrollers != 0;
+}
+
+// Dead code: not in the PC executable
+void AurEnableTexControllers()
+{
+    enabletexturecontrollers = 1;
+}
+
+// Dead code: not in the PC executable
+void AurDisableTexControllers()
+{
+    enabletexturecontrollers = 0;
+}
+
+// Dead code: not in the PC executable
+bool AurQueryGrassEnabled()
+{
+    return enablegrass != 0;
+}
+
+// Dead code: not in the PC executable
+bool AurQuerySoftShadowsEnabled()
+{
+    return enableshadows != 0 && enablesoftshadows != 0;
+}
+
+// Dead code: not in the PC executable
+bool AurQueryFrameBufferEffectsEnabled()
+{
+    return doframebuffer != 0;
+}
 // PC 0x0044EE70
 void AurEnableFrameBufferEffects()
 {
@@ -122,6 +169,30 @@ void AurEnableFrameBufferEffects()
 void AurDisableFrameBufferEffects()
 {
     doframebuffer = 0;
+}
+
+// Dead code: not in the PC executable
+bool AurQueryEmittersEnabled()
+{
+    return enableemitters != 0;
+}
+
+// Dead code: not in the PC executable
+void AurEnableEmitters()
+{
+    enableemitters = 1;
+}
+
+// Dead code: not in the PC executable
+void AurDisableEmitters()
+{
+    enableemitters = 0;
+}
+
+// Dead code: not in the PC executable
+int AurQueryCurrentAnisotropy()
+{
+    return g_nCurrentAnisotropy;
 }
 
 #ifndef _XBOX
@@ -140,6 +211,26 @@ const char* AurGetVersionString()
 {
     sprintf(versionstring, "SWPC 0027");
     return versionstring;
+}
+
+// Dead code: not in the PC executable
+bool QueryPointInFrustrum(Vector& vPoint, float fRadius)
+{
+    Camera* pCamera = (Camera*)FindGob("camera");
+    for (int i = 0; i < pCamera->m_lstViewVolume.m_nCount; i++)
+    {
+        if (SphereAbovePlane(vPoint, fRadius, pCamera->m_lstViewVolume[i]) > 0.0f)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Dead code: not in the PC executable
+void AurSetGlobalAlpha(float fAlpha)
+{
+    g_fGlobalAlpha = fAlpha;
 }
 
 #ifndef _XBOX

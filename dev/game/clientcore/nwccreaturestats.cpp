@@ -577,6 +577,17 @@ CExoString CSWCCreatureStats::GetAlignmentInfo()
 }
 
 // Dead code: not in the PC executable
+CExoString CSWCCreatureStats::GetForceResistanceInfo()
+{
+    CExoString sInfo("");
+    if (m_pCombatInformation != NULL)
+    {
+        sInfo.Format("%d", m_pCombatInformation->m_nForceResistance);
+    }
+    return sInfo;
+}
+
+// Dead code: not in the PC executable
 CExoString CSWCCreatureStats::GetArcaneSpellFailureInfo()
 {
     CExoString sInfo = "";
@@ -655,6 +666,32 @@ CExoString CSWCCreatureStats::GetFullName()
     }
     return CExoString("");
 }
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats_ClassInfo::GetMenuInfoCount(unsigned long nType)
+{
+    int nMenuInfoCount = 0;
+
+    if (g_pAppManager->m_pServerExoApp->GetModule()->GetArea()->GetPlayerRestrictMode() == 0)
+    {
+        for (int i = 0; i < GetNumberKnownSpells(0); i++)
+        {
+            CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(m_pKnownSpellList[0][i]);
+            if (pSpell != NULL)
+            {
+                unsigned char nCount = pSpell->m_nSubRadialSpellCount;
+                for (int j = 0; j < nCount; j++)
+                {
+                    if (pSpell->GetSubRadialSpell(j) / 1000 == nType)
+                    {
+                        nMenuInfoCount++;
+                    }
+                }
+            }
+        }
+    }
+    return nMenuInfoCount;
+}
 // PC 0x00647DD0  Xbox 0x000AA790
 float CSWCCreatureStats_ClassInfo::GetMinSpellRange(const CExoString& sRange)
 {
@@ -692,6 +729,17 @@ BOOL CSWCCreatureStats_ClassInfo::HasSpell(unsigned char nLevel, unsigned long n
         }
     }
     return FALSE;
+}
+
+// Dead code: not in the PC executable
+int CSWCCreatureStats::GetMenuInfoCount(unsigned long nType)
+{
+    int nMenuInfoCount = 0;
+    for (unsigned char i = 0; i < m_nClassCount; i++)
+    {
+        nMenuInfoCount += m_aClassInfo[i].GetMenuInfoCount(nType);
+    }
+    return nMenuInfoCount;
 }
 // PC 0x00647E80  Xbox 0x000AA880
 CResRef CSWCCreatureStats::GetPortrait(BOOL bAlternate)

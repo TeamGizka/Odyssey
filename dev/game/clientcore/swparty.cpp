@@ -104,6 +104,25 @@ void CSWParty::InvertFormation()
     m_aPartyMemberData[2].m_vFormationOffset = vOffset;
     m_bFormationInverted = !m_bFormationInverted;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWParty::IsEnabled()
+{
+    return m_bEnabled;
+}
+
+// Dead code: not in the PC executable
+void CSWParty::DefineFormation(int nFormation, const Vector& vFirst, const Vector& vSecond)
+{
+    m_aLeftFormation[-nFormation - 1][0] = vFirst;
+    m_aLeftFormation[-nFormation - 1][1] = vSecond;
+}
+
+// Dead code: not in the PC executable
+int CSWParty::GetFormation()
+{
+    return m_nFormation;
+}
 // PC 0x00634760  Xbox 0x0006C540
 void CSWParty::SetFormation(int nFormation)
 {
@@ -252,6 +271,18 @@ float CSWParty::GetFollowRange()
         }
     }
 
+    return fRange;
+}
+
+// Dead code: not in the PC executable
+float CSWParty::GetEscapeRange()
+{
+    float fRange;
+    CExoString sColumn("PrimaryRange");
+    CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
+    EXOXBOXASSERT(p2DArrays->m_pRanges);
+    C2DA* pRanges = p2DArrays->m_pRanges;
+    pRanges->GetFLOATEntry(16, sColumn, &fRange);
     return fRange;
 }
 // PC 0x00634B60  Xbox 0x0006C970
@@ -414,6 +445,38 @@ float CSWPartyFollowDataArray::AdvancePointOnPath(float fDistance, int nPathInde
     }
     nPositionIndex = nCurrentIndex;
     return fDistanceLeft;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWParty::IsPartyMemberAware()
+{
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
+    for (int i = 0; i < MAX_MEMBERS; i++)
+    {
+        CSWSCreature* pMember = pServerExoApp->GetCreatureByGameObjectID(
+            pServerExoApp->ClientToServerObjectId(m_aPartyMemberData[i].m_oidCreature));
+        if (pMember != NULL && pMember->GetActivity(CSWSCreature::ACTIVITY_DETECT))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWParty::IsPartyMemberStealthed()
+{
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
+    for (int i = 0; i < MAX_MEMBERS; i++)
+    {
+        CSWSCreature* pMember = pServerExoApp->GetCreatureByGameObjectID(
+            pServerExoApp->ClientToServerObjectId(m_aPartyMemberData[i].m_oidCreature));
+        if (pMember != NULL && pMember->GetActivity(CSWSCreature::ACTIVITY_STEALTH))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 // PC 0x00635480  Xbox 0x0006D3D0
 void CSWParty::SetLeader(int nIndex)
@@ -908,6 +971,68 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
     }
 
     m_pParty->RecaulateFollowPoint();
+}
+
+// Dead code: not in the PC executable
+int CSWPartyFollowDataArray::FindClosestPartyMemeber_Target()
+{
+    int nFirstPathIndex = -1;
+    int nSecondPathIndex = -1;
+    int nCurrentPathIndex;
+
+    if (m_pParty->m_aPartyMemberData[1].m_oidCreature != OBJECT_INVALID)
+    {
+        nFirstPathIndex = m_pParty->m_aPartyMemberData[1].m_nFormationPathIndex;
+    }
+
+    if (m_pParty->m_aPartyMemberData[2].m_oidCreature != OBJECT_INVALID)
+    {
+        nSecondPathIndex = m_pParty->m_aPartyMemberData[2].m_nFormationPathIndex;
+    }
+
+    nCurrentPathIndex = m_nCurrentPathData;
+    if (nCurrentPathIndex > nFirstPathIndex && nFirstPathIndex != -1)
+    {
+        nFirstPathIndex += 100;
+    }
+
+    if (nCurrentPathIndex > nSecondPathIndex && nSecondPathIndex != -1)
+    {
+        nSecondPathIndex += 100;
+    }
+
+    return (nFirstPathIndex <= nSecondPathIndex) + 1;
+}
+
+// Dead code: not in the PC executable
+int CSWPartyFollowDataArray::FindFurthestPartyMemeber_Target()
+{
+    int nFirstPathIndex = -1;
+    int nSecondPathIndex = -1;
+    int nCurrentPathIndex;
+
+    if (m_pParty->m_aPartyMemberData[1].m_oidCreature != OBJECT_INVALID)
+    {
+        nFirstPathIndex = m_pParty->m_aPartyMemberData[1].m_nFormationPathIndex;
+    }
+
+    if (m_pParty->m_aPartyMemberData[2].m_oidCreature != OBJECT_INVALID)
+    {
+        nSecondPathIndex = m_pParty->m_aPartyMemberData[2].m_nFormationPathIndex;
+    }
+
+    nCurrentPathIndex = m_nCurrentPathData;
+    if (nCurrentPathIndex > nFirstPathIndex && nFirstPathIndex != -1)
+    {
+        nFirstPathIndex += 100;
+    }
+
+    if (nCurrentPathIndex > nSecondPathIndex && nSecondPathIndex != -1)
+    {
+        nSecondPathIndex += 100;
+    }
+
+    return (nFirstPathIndex >= nSecondPathIndex) + 1;
 }
 // PC 0x00636170  Xbox 0x0006E0A0
 CSWParty::CSWParty()

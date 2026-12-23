@@ -1606,6 +1606,38 @@ void CSWPartyTable::GivePlotXP(const CExoString& sPlotID, int nPercent)
         }
     }
 }
+
+// Dead code: not in the PC executable
+int CSWPartyTable::GetTotalPotentialLevels()
+{
+    int nTotalLevels = 0;
+    for (int i = 0; i < m_nNumMembers; i++)
+    {
+        CSWSCreature* pMember = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
+            m_aoidNPC[m_anMembers[i]]);
+        if (pMember != NULL)
+        {
+            nTotalLevels += pMember->m_pStats->GetPotentialLevel();
+        }
+    }
+    return nTotalLevels;
+}
+
+// Dead code: not in the PC executable
+int CSWPartyTable::GetTotalEffectiveCRForPotentialLevels()
+{
+    int nTotalCR = 0;
+    for (int i = 0; i < m_nNumMembers; i++)
+    {
+        CSWSCreature* pMember = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
+            m_aoidNPC[m_anMembers[i]]);
+        if (pMember != NULL)
+        {
+            nTotalCR += pMember->m_pStats->GetEffectiveCRForPotentialLevel();
+        }
+    }
+    return nTotalCR;
+}
 // PC 0x005666E0  Xbox 0x00167E10
 void CSWPartyTable::GivePlotXP(unsigned long nPlotIndex, int nPercent)
 {

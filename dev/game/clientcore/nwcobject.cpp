@@ -2045,6 +2045,12 @@ void CSWCObject::QueuedCallback(CAurObject* pObject, char* sEvent)
         }
     }
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCObject::RemoveAnimation(unsigned short nAnimation)
+{
+    return FALSE;
+}
 // PC 0x0063D3F0  Xbox 0x00097840
 void CSWCObject::ClientServerSyncHandler_Animation(int nAnimation, float fSpeed)
 {
@@ -2078,6 +2084,16 @@ BOOL CSWCObject::DisableBumpedOutShell()
         return FALSE;
     }
     return m_pAnimBase->DisableBumpedOutShell();
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCObject::SetMotionBlur(BOOL bMotionBlur)
+{
+    if (m_pAnimBase != NULL)
+    {
+        return m_pAnimBase->SetMotionBlur(bMotionBlur);
+    }
+    return FALSE;
 }
 // PC 0x0063D470  Xbox 0x000978E0
 void CSWCObject::ClearAllActions()

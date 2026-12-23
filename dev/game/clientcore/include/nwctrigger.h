@@ -54,10 +54,12 @@ public:
     void UpdateTriggerColor(int nMode);
     void DisplayTrigger(BOOL bDisplay);
     void SetCursor(unsigned char nTrigger);
+    void SetMineIcon(unsigned char nIcon);
     void UpdatePosition();
     unsigned char GetCenter(Vector& vCenter);
     void ActionMenuDisableMine(unsigned long nAction, CSWCCreature* pCreature);
     void ActionMenuRecoverMine(unsigned long nAction, CSWCCreature* pCreature);
+    CSWSTrigger* GetServerTrigger();
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void AnimationUpdate();
@@ -66,6 +68,7 @@ public:
     void AddToRenderList(int nMode);
     void RemoveFromRenderList();
     void SpecialDisplayTrigger(BOOL bDisplay);
+    void ReverseOrder();
     void UpdateAreaTransitionDisplay();
 
     int m_nInitialValue;

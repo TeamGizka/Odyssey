@@ -1294,6 +1294,7 @@ OBJECT_ID CServerExoAppInternal::GetNextPCObject()
     }
     return CGameObjectArray::INVALIDOBJID;
 }
+
 // PC 0x004B4CB0  Xbox 0x00219930
 int CServerExoAppInternal::GetPlayerCreatureId()
 {
@@ -1305,6 +1306,40 @@ int CServerExoAppInternal::GetPlayerCreatureId()
         return pPlayer->GetGameObject()->GetId();
     }
     return OBJECT_INVALID;
+}
+
+// Dead code: not in the PC executable
+void CServerExoAppInternal::MoveCreatureToPosition(OBJECT_ID oidCreature, const Vector& vPosition,
+                                                   OBJECT_ID oidArea)
+{
+    CGameObject* pObject = NULL;
+    oidArea = ClientToServerObjectId(oidArea);
+    if (m_pObjectArray->GetGameObject(ClientToServerObjectId(oidCreature), &pObject) ==
+            CGameObjectArray::SUCCESS &&
+        pObject != NULL)
+    {
+        CSWSCreature* pCreature = pObject->AsSWSCreature();
+        if (pCreature != NULL)
+        {
+            pCreature->ClearAllActions(TRUE);
+
+            BOOL bRun = TRUE;
+            OBJECT_ID oidTarget = OBJECT_INVALID;
+            CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+            pPathfind->m_bTimeout = FALSE;
+            pPathfind->m_nTimeoutDay = 0;
+            pPathfind->m_nTimeoutTime = 0;
+            pCreature->AddAction(CSWSObject::ACTION_MOVE_TO_POINT, 0xFFFF,
+                                 CSWSObject::ACTION_PARAM_FLOAT, (void*)&vPosition.m_fX,
+                                 CSWSObject::ACTION_PARAM_FLOAT, (void*)&vPosition.m_fY,
+                                 CSWSObject::ACTION_PARAM_FLOAT, (void*)&vPosition.m_fZ,
+                                 CSWSObject::ACTION_PARAM_OBJECT, &oidArea,
+                                 CSWSObject::ACTION_PARAM_OBJECT, &oidTarget,
+                                 CSWSObject::ACTION_PARAM_INTEGER, &bRun,
+                                 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+                                 0, NULL, 0, NULL, 0, NULL);
+        }
+    }
 }
 // PC 0x004B4CF0  Xbox 0x002199C0
 BOOL CServerExoAppInternal::IsActionsPending(OBJECT_ID oidObject)
@@ -4096,6 +4131,12 @@ BOOL CServerExoAppInternal::UpdateLogHeartbeatTimer(unsigned __int64 nTime)
     m_nLastMainLoopTime = nTime;
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CServerExoAppInternal::GetLoadMinGlobalRim()
+{
+    return FALSE;
+}
 // PC 0x004B1E10  Xbox 0x002159F0
 BOOL CServerExoAppInternal::UpdateMainLoopTimeBudget(unsigned __int64 nTime)
 {
@@ -4145,6 +4186,21 @@ BOOL CServerExoAppInternal::UpdateAutoSaveTimer()
     }
     return FALSE;
 }
+// Dead code: not in the PC executable
+BOOL CServerExoAppInternal::ChangePlayerGameObject(OBJECT_ID oidObject)
+{
+    CGameObject* pObject = GetGameObject(ClientToServerObjectId(oidObject));
+    if (pObject != NULL)
+    {
+        CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->GetClientObjectByPlayerId(0, 1);
+        if (pPlayer != NULL)
+        {
+            pPlayer->SetGameObject(pObject->AsSWSObject());
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 // PC 0x004B1F70  Xbox 0x00215B50
 OBJECT_ID CServerExoAppInternal::ClientToServerObjectId(
     OBJECT_ID oidClient)
@@ -4154,6 +4210,12 @@ OBJECT_ID CServerExoAppInternal::ClientToServerObjectId(
         return oidClient & ~CGameObjectArray::LISTTYPE_MASK;
     }
     return OBJECT_INVALID;
+}
+
+// Dead code: not in the PC executable
+void CServerExoAppInternal::DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature,
+                                                  const Vector& vPosition)
+{
 }
 // PC 0x004B1F90
 void CServerExoAppInternal::SkipPastDialog(OBJECT_ID oidObject)
@@ -4633,6 +4695,27 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
 void CServerExoAppInternal::RunDeathSequence()
 {
     g_pAppManager->GetClientExoApp()->RunDeathSequence();
+}
+
+// Dead code: not in the PC executable
+void CServerExoAppInternal::KillActiveCharacter()
+{
+    CSWCCreature* pCharacter = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
+    if (pCharacter != NULL)
+    {
+        CSWSCreature* pCreature = pCharacter->GetServerCreature();
+        if (pCreature != NULL)
+        {
+            CGameEffect* pDeath = new CGameEffect(TRUE);
+            pDeath->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
+            pDeath->m_nSubType =
+                (pDeath->m_nSubType & ~CGameEffect::DURATION_MASK) |
+                CGameEffect::DURATION_TYPE_INSTANTANEOUS;
+            pDeath->SetCreator(OBJECT_INVALID);
+            pDeath->SetInteger(1, 1);
+            pCreature->ApplyEffect(pDeath, FALSE, FALSE);
+        }
+    }
 }
 
 static inline CServerExoApp* GetServerExoApp()

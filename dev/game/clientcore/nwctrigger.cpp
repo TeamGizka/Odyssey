@@ -202,6 +202,11 @@ void CSWCTrigger::SetCursor(unsigned char nTrigger)
         m_nCursor = (short)nCursor;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCTrigger::SetMineIcon(unsigned char nIcon)
+{
+}
 // PC 0x00691560  Xbox 0x000B9770
 void CSWCTrigger::UpdatePosition()
 {
@@ -296,6 +301,16 @@ void CSWCTrigger::ActionMenuRecoverMine(unsigned long nAction,
                                         CSWCCreature* pCreature)
 {
     pCreature->PerformSkill(1, 0x65, GetId());
+}
+
+// Dead code: not in the PC executable
+CSWSTrigger* CSWCTrigger::GetServerTrigger()
+{
+    if (GetServerObject() != NULL)
+    {
+        return GetServerObject()->AsSWSTrigger();
+    }
+    return NULL;
 }
 // PC 0x00691970  Xbox 0x000B9BE0
 void CSWCTrigger::AnimationUpdate()
@@ -469,6 +484,22 @@ void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
                                      0.0f, false);
     float fFade = m_fHighlightFade;
     AurPartTriggerSetHighlight(m_pPartTrigger, true, fFade, true);
+}
+
+// Dead code: not in the PC executable
+void CSWCTrigger::ReverseOrder()
+{
+    Vector* pvVertices = new Vector[m_nNumVertices];
+    int i;
+    for (i = 0; i < m_nNumVertices; i++)
+    {
+        pvVertices[i] = m_pvVertices[m_nNumVertices - i - 1];
+    }
+    for (i = 0; i < m_nNumVertices; i++)
+    {
+        m_pvVertices[i] = pvVertices[i];
+    }
+    delete[] pvVertices;
 }
 // PC 0x00691F00  Xbox 0x000BA210
 void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,

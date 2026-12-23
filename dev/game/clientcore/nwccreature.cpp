@@ -142,6 +142,65 @@ inline BOOL CSWCCreature::IsHostileUsableItem(CSWSItem* pItem)
         !m_pArea->GetServerArea()->GetPlayerRestrictMode() &&
         pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_HOSTILE_USABLE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCCreature::IsFriendlyUsableItem(CSWSItem* pItem)
+{
+    return FALSE;
+}
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+BOOL CSWCCreature::HasUsableItems(CSWCCreature* pLeader)
+{
+    CSWSCreature* pCreature = GetServerCreature();
+    if (pCreature == NULL)
+    {
+        return FALSE;
+    }
+    int nRestrictMode = pCreature->GetArea()->GetPlayerRestrictMode();
+    CItemRepository* pRepository = pLeader->GetServerCreature()->GetItemRepository(TRUE);
+
+    if (pLeader == this && nRestrictMode == 0)
+    {
+        CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
+            m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTRING]);
+        if (pItem != NULL && IsLeaderUsableItem(pItem->GetServerItem(), 0, 0xFF))
+        {
+            return TRUE;
+        }
+        pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
+            m_aoidEquippedItems[EQUIPPED_ITEM_NECK]);
+        if (pItem != NULL && IsLeaderUsableItem(pItem->GetServerItem(), 0, 0xFF))
+        {
+            return TRUE;
+        }
+        pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(
+            m_aoidEquippedItems[EQUIPPED_ITEM_ARMS]);
+        if (pItem != NULL && IsLeaderUsableItem(pItem->GetServerItem(), 0, 0xFF))
+        {
+            return TRUE;
+        }
+    }
+
+    for (unsigned int nItem = 0; nItem < pRepository->m_lstItems.num; nItem++)
+    {
+        CSWSItem* pItem = pRepository->ItemListGetItem(nItem);
+        if (pLeader == this)
+        {
+            if (IsLeaderUsableItem(pItem, 0, 0xFF))
+            {
+                return TRUE;
+            }
+        }
+        else if (IsHostile() && IsHostileUsableItem(pItem))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+#endif
 // PC 0x004015A0
 CSWCCombatAttackData::~CSWCCombatAttackData()
 {
@@ -2948,6 +3007,20 @@ int CSWCCreature::ResolveAttackIndex(unsigned short nAnimation, int nMode,
     m_nPreviousAttackIndex = nAttackIndex;
     return nAttackIndex;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCCreature::IsRangedWeapon(unsigned char nWeaponWield)
+{
+    switch (nWeaponWield)
+    {
+    case CSWBaseItem::WEAPON_WIELD_5:
+    case CSWBaseItem::WEAPON_WIELD_6:
+    case CSWBaseItem::WEAPON_WIELD_THROWN:
+    case 9:
+        return TRUE;
+    }
+    return FALSE;
+}
 // PC 0x0060D140  Xbox 0x0003D170
 unsigned short CSWCCreature::ResolveReactionAnimation(unsigned short nAnimation,
                                                       unsigned short nReaction,
@@ -5667,6 +5740,16 @@ void CSWCCreature::PerformQuickChat(int nQuickChat)
 }
 
 // Dead code: not in the PC executable
+void CSWCCreature::PerformCancelDisguise()
+{
+    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+    if (pMessage != NULL)
+    {
+        pMessage->SendPlayerToServerInput_CancelDisguise(m_nId);
+    }
+}
+
+// Dead code: not in the PC executable
 unsigned char CSWCCreature::CanDualWield(CSWCItem* pItem)
 {
     CSWBaseItem* pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(pItem->m_nBaseItem);
@@ -5772,6 +5855,16 @@ void CSWCCreature::SwitchMode(int nMode)
         m_nMode = MODE_SWCOMBAT;
         break;
     }
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCCreature::Moving()
+{
+    if (m_nMode == MODE_SWDRIVE)
+    {
+        return m_fSWAnimationSpeed != 0.0f;
+    }
+    return m_fSpeedFactor != 0.0f;
 }
 // PC 0x0060F0D0  Xbox 0x0003F300
 void CSWCCreature::SetSWAnimationSpeed(float fSpeed, float fTargetSpeed)
@@ -5943,6 +6036,12 @@ void CSWCCreature::PartyMenuStealth(OBJECT_ID oidTarget,
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowSoloModeQuery(1);
     }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::PartyMenuAwareness(OBJECT_ID oidTarget, CSWCCreature* pTarget)
+{
+    PerformSkill(CSWSkill::SKILL_AWARENESS, 0, m_nId);
 }
 // PC 0x0060F510  Xbox 0x0003F7F0
 int CSWCCreature::BarkString(OBJECT_ID oidObject, const CExoString& sText,
@@ -6894,6 +6993,12 @@ void CSWCCreature::AttachToScene(CAurScene* pScene)
         CSWCObject::AttachToScene(pScene);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::ActionInitiateCombatMode(unsigned long nAction, CSWCCreature* pInstigator)
+{
+    g_pAppManager->GetClientExoApp()->SetCombatMode(TRUE);
+}
 // PC 0x0060FB80  Xbox 0x0003FF30
 void CSWCCreature::SetOverrideLightsaberState(BOOL bOverride, BOOL bPowered,
                                                BOOL bShowTransition)
@@ -7343,6 +7448,15 @@ float CSWCCreature::GetLightSaberThrowRate()
     }
     return 37.0f;
 }
+
+// Dead code: not in the PC executable
+void CSWCCreature::SetLightSaberThrowRate(float fRate)
+{
+    if (GetServerCreature() != NULL)
+    {
+        GetServerCreature()->m_fLightsaberThrowRate = fRate;
+    }
+}
 // PC 0x00616900  Xbox 0x00046DA0
 void CSWCCreature::PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget)
 {
@@ -7355,6 +7469,19 @@ void CSWCCreature::PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget
     if (pTarget != NULL)
     {
         pTarget->SetCombatMode(1);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCCreature::ActionMenuUsePassiveFeat(unsigned long nFeat, CSWCCreature* pTarget)
+{
+    if (g_pRules->GetFeat((unsigned short)nFeat) != NULL)
+    {
+        CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
+        if (pMessage != NULL)
+        {
+            pMessage->SendPlayerToServerInput_UseFeat((unsigned short)nFeat, 0, m_nId);
+        }
     }
 }
 // PC 0x00610A10  Xbox 0x00040D00

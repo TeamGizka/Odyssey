@@ -141,6 +141,8 @@ public:
     CSWPartyFollowDataArray();
 
     void SmoothFollowPath();
+    int FindClosestPartyMemeber_Target();
+    int FindFurthestPartyMemeber_Target();
     void ProcessPoint(const Vector& vPosition, float fFacing, float fTime);
 };
 
@@ -165,14 +167,20 @@ public:
     CSWCCreature* GetPlayerCharacter();
     int GetIndex(OBJECT_ID oidCreature);
     void InvertFormation();
+    BOOL IsEnabled();
+    void DefineFormation(int nFormation, const Vector& vFirst, const Vector& vSecond);
+    int GetFormation();
     void SetFormation(int nFormation);
     float GetFollowRange();
+    float GetEscapeRange();
     BOOL IsPartyTogether();
     void SetLeader(int nIndex);
     void RecaulateFollowPoint();
     Vector GetWorldFormationPosition(const Vector& vPosition,
                                      const Vector& vFacing, int nMember);
     void FollowStateChanged();
+    BOOL IsPartyMemberAware();
+    BOOL IsPartyMemberStealthed();
     int AddCharacter(OBJECT_ID oidCreature);
     BOOL TestAndResetPath();
     void Update(float fTime);

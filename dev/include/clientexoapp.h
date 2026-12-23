@@ -84,6 +84,8 @@ class CNetLayer;
 class CSWCPlayer;
 class CSWGuiInGame;
 class CSWGuiManager;
+class CSWGuiStore;
+class CPathfindInformation;
 class CSWCCreature;
 class CSWCArea;
 class CWorldTimer;
@@ -160,6 +162,7 @@ public:
     CSWCModule* GetModule();
     CSWCMessage* GetSWCMessage();
     CGuiInGame* GetInGameGui();
+    CSWGuiStore* GetStorePanel();
     CSWGuiManager* GetSWGuiManager();
     CSWCCreature* GetCreatureByGameObjectID(OBJECT_ID nId);
     CSWCModule* GetModuleByGameObjectID(OBJECT_ID oidObject);
@@ -186,6 +189,7 @@ public:
     static const unsigned char TUTORIAL_ENEMY_SIGHTED = 21;
     BOOL GetPausedByCombat();
     CSWMiniGame* GetMiniGame();
+    BOOL StartMovie(const CResRef& cMovie);
     void SetAutoPaused(BOOL bAuto, unsigned char nPauseType);
     int GetCombatMode();
     BOOL GetAutoPaused();
@@ -194,6 +198,10 @@ public:
     CWorldTimer* GetPauseTimer();
     CSWCObject* GetGameObject(OBJECT_ID oidObject);
     OBJECT_ID ServerToClientObjectId(OBJECT_ID oidServer);
+    void DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature, Vector vPosition);
+    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
+    int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint);
+    int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
     void BarkString(OBJECT_ID oidObject, const CExoString& sText,
                    const CResRef& cSound, BOOL bForceVisible);
     void StopSoundPlayingInDialog();
@@ -207,9 +215,12 @@ public:
     CExoString GetDisplayCharacterForKey(int nKey);
     int GetPazaakResults(int* pnResult, int* pnWager);
     void SetEndGamePending(BOOL bPending, float fDelay, BOOL bShowDeathMessage);
+    BOOL GetDisplayEndGameGui();
     void EnableVideoEffect(int nEffect);
     void DisableVideoEffect();
+    int GetVideoEffectType();
     CSWParty* GetSWParty();
+    void NextPartyFormation();
     CSWCCreature* GetPlayerCreature();
     OBJECT_ID GetPlayerCreatureId();
 
@@ -246,6 +257,7 @@ public:
     void SetMinGlobalRim(BOOL bMinGlobalRim);
 #endif
     int SetTexturePack(unsigned char nTexturePack);
+    unsigned char GetCurrentTexturePack();
     CClientMsgSysAdmin* GetClientSysAdminMessenger();
     void SetMouseMode(unsigned char nMode);
     CSWCJournal* GetQuestJournal();
@@ -263,6 +275,8 @@ public:
     void SetLoadMusic(const CExoString& sMusic);
     void SetLoadScreenByModuleName(const CExoString& sModule);
     void ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving);
+    int GetLoadScreenVisible();
+    void HandleInputEvent(int nEvent, int nState);
     int GetNextLoadScreenHintSTRREF(const CExoString& sModule,
                                     unsigned char nHintType);
     void SetLoadScreenHint(unsigned long nHint);
@@ -332,6 +346,7 @@ public:
     int GetCaptureEventPlayBack();
 
     void SetCaptureEventPlayBack(const CExoString& sFileName);
+    void SetCaptureEventPlayBackRate(int nRate);
     void SetCaptureEventPlayBack(int nRate);
     BOOL IsClientImeUI();
     CExoImeUI* GetImeUI();
@@ -355,8 +370,11 @@ public:
 #endif
     void StopServices();
     void CleanUpModuleServices();
+    void SetContainerOpened(OBJECT_ID oidContainer);
+    OBJECT_ID GetContainerOpened();
     void SetLoadStep(int nStep, unsigned char cValue);
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
+    int GetLoadBarProgress();
     void BeginIntro();
     void DisplayMainMenu(BOOL bScanContent);
     void DestroyMainMenuPanel();
@@ -382,6 +400,7 @@ public:
     enum { RUMBLE_TABLE_FOOTSTEPSOUNDS = 0, RUMBLE_TABLE_VISUALEFFECTS = 1 };
     void LookUpAndPerformRumbleWithCutOff(int nEntry, unsigned char nTable,
                                           const Vector& vPosition);
+    BOOL GetPlayerMovementInput();
     void JournalUpdated(BOOL bFromServer, BOOL bActive, const CExoString& sName);
     BOOL GetObjectName(OBJECT_ID oidObject, CExoString& sName);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
@@ -412,8 +431,12 @@ public:
                              const CExoString& sSaveName,
                              const CExoString& sSaveDir);
     BOOL SendCharacterResponse(BOOL bAccept);
+    void AddCDKey(const CExoString& sCDKey);
     CExoString GetCDKey(int nKey);
+    int GetNumCDKeys();
+    void ClearAllCDKeys();
     int GetPlayModulePanel();
+    int GetLoadModulePanel();
     CClientAIMaster* GetClientAIMaster();
     CExoLinkedList<CSWCPlayer>* GetPlayerList();
     CSWCPlayer* GetPlayerByPlayerID(unsigned long nPlayerId);
@@ -451,15 +474,19 @@ public:
     BOOL AddMoveToModuleMovie(const CExoString& sMovie);
     CExoArrayList<CExoString>* GetMoveToModuleMovies();
     void IndicateObject(CSWCObject* pObject, int nFlags);
+    CSWCObject* SelectNearestObject(BOOL bNext);
     int ReattachCreatureToScene(OBJECT_ID oidObject);
     void ResetDriveAcceleration();
     void EnableInput();
     BOOL DismissInGameGUI();
     void ChangeCharacter(int nCharacter, BOOL bPlaySound);
+    int GetControlledCharacterDead();
     BOOL SetGameOver(BOOL bGameOver);
     void RunDeathSequence();
     int GetGameOver();
+    void SetGameSpeed(float fSpeed);
     void SetLastPartyMemberTempKilled(OBJECT_ID oidObject);
+    void HurryDeathSequence();
     void SetCanSendDialog(BOOL bCanSend);
     int GetCanSendDialog(OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
                          CSWSDialog* pDialog);
@@ -474,6 +501,8 @@ public:
     int GetLoadFromIFO();
     void SetLastTarget(OBJECT_ID oidObject, BOOL bChanged);
     void SetRunScript(const CExoString& sScript);
+    void SetGuiGameSlow(BOOL bSlow);
+    BOOL GetGuiGameSlow();
     void UpdateRoom(const Vector& vPosition);
     void StartPazaakGame(int nSideDeck, const CExoString& sEndScript, int nWager, BOOL bTutorial,
                         OBJECT_ID oidOpponent);
@@ -490,6 +519,7 @@ public:
            FLOATY_TEXT_LEVEL = 4 };
     void DelayNextEnemyAutoPause();
     int ClearCachedCreatures(CSWCCreature* pCreature);
+    BOOL CrownFutureLeader();
     void SetAttackMashTutorialTimer(unsigned long nTimer);
     unsigned long GetAttackMashTutorialTimer();
     int GetLoadingSaveGame();
@@ -524,6 +554,7 @@ public:
     void StopCreditSequence();
     void SetLastClickedOnTarget(OBJECT_ID oidObject);
     OBJECT_ID GetLastClickedOnTarget();
+    OBJECT_ID GetObjectMouseOver();
     BOOL AddMovieToMovieQueue(const CExoString& sMovie, int nFlags);
     int PlayMovieQueue(int nFlags);
     int GetSoundPausedByCombat();

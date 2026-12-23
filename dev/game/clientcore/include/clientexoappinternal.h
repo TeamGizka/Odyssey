@@ -45,6 +45,7 @@ class CSWGuiControl;
 class CSWGuiLoadScreen;
 class CSWGuiMainMenu;
 class CSWGuiPanel;
+class CSWGuiStore;
 class CSWParty;
 class CSWPlayerControl;
 class CSWSDialog;
@@ -436,6 +437,7 @@ public:
                              const CExoString& sSaveName,
                              const CExoString& sSaveDir);
     BOOL SendCharacterResponse(BOOL bAccept);
+    CSWGuiStore* GetStorePanel();
     void PlayerListChange(unsigned long nPlayerId, int nAdded, int nRemoved);
     void OnCDChange();
     void OnExit();
@@ -540,6 +542,7 @@ public:
     void EndLoadBar();
     void HandleLoadBarExit(int nResult);
     void RestartMoviesIfNecessary();
+    void ClearMovies();
     void ReloadDynamicEventDescriptions();
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
 
@@ -554,6 +557,7 @@ public:
     void SetInputActive(BOOL bActive, BOOL bClearEvents);
     void TurnOffKeyboardModal();
     BOOL IsPlayerCreature(CSWCCreature* pCreature);
+    BOOL StartMovie(const CResRef& cMovie);
     void ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving);
 #ifdef _XBOX
     void HideLoadScreen(BOOL bFade);
@@ -630,6 +634,7 @@ public:
     void DestroyMainMenuPanel();
     void HandleCDKeyPanelExit(int nResult);
     void UpdateLoadingScreenHint();
+    int GetLoadBarProgress();
     void SetLastTarget(OBJECT_ID oidObject, BOOL bChanged);
     void SetRunScript(const CExoString& sScript);
     void UpdateRoom(const Vector& vPosition);
@@ -642,6 +647,7 @@ public:
     int StopRumblePattern(int nPattern);
     void UpdateRumble(float fDeltaTime);
     void TogglePartyFollow();
+    void NextPartyFormation();
     void SetCombatMode(int nMode);
     void UpdateCombatMode();
     void PlayerFlourishWeapons();

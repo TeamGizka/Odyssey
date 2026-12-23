@@ -131,6 +131,16 @@ void AurTextureSetDynamicMemoryRatio(float fRatio)
     g_fDynamicMemoryRatio = fRatio;
 }
 
+// Dead code: not in the PC executable
+int texturecmp(const void* pFirst, const void* pSecond)
+{
+    if ((*(CAurTextureBasic**)pFirst)->m_fAlphaMean < (*(CAurTextureBasic**)pSecond)->m_fAlphaMean)
+    {
+        return 1;
+    }
+    return -1;
+}
+
 #ifdef _XBOX
 // Xbox 0x0027D480
 void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
@@ -275,6 +285,36 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pWidth, int* pHeight, in
         }
     }
     return result;
+}
+
+// Dead code: not in the PC executable
+int AurGetImageHeaderWrapper(char* sFileName, int* pWidth, int* pHeight, int* pBPP,
+                             int* pCompressedSize, Aurora::AuroraTextureFormats* pFormat,
+                             float* pAlpha, int bAllowCompression)
+{
+    int nResult;
+    char cBPP;
+    char cNumMipMaps;
+    int nTxiSize;
+
+    *pCompressedSize = 0;
+    nResult = AurGetProcessedRasterHeader(sFileName, pWidth, pHeight, &cBPP, pCompressedSize,
+                                          &nTxiSize, pAlpha, &cNumMipMaps);
+    *pBPP = cBPP;
+    if (nResult == 0 && bAllowCompression != 0 && AurTextureCompressionAvailable())
+    {
+        nResult = AurGetS3TCHeader(sFileName, pWidth, pHeight, pBPP, pCompressedSize, pAlpha);
+    }
+    if (nResult == 0)
+    {
+        *pBPP = 2;
+        nResult = AurGet16BitRasterHeader(sFileName, pWidth, pHeight, pAlpha, (int*)pFormat);
+    }
+    if (nResult == 0)
+    {
+        nResult = AurGetRasterHeader(sFileName, pWidth, pHeight, pBPP);
+    }
+    return nResult;
 }
 // PC 0x0041EBD0  Xbox 0x0027D700
 void AurClearPalette()
@@ -808,6 +848,60 @@ void CAurTexture::FreeImage()
         pTexture->FreeImage();
     }
 }
+
+// Dead code: not in the PC executable
+CAurTextureBasic* BinarySearchTexture(char* sName, int nLow, int nHigh)
+{
+    if (nHigh < nLow)
+    {
+        return NULL;
+    }
+    int nMiddle = (nLow + nHigh) / 2;
+    int nCompare = stricmp(sName, CAurTextureBasic::m_OrderedTextureList[nMiddle]->m_sName);
+    if (nCompare == 0)
+    {
+        return CAurTextureBasic::m_OrderedTextureList[nMiddle];
+    }
+    if (nCompare < 0)
+    {
+        return BinarySearchTexture(sName, nLow, nMiddle - 1);
+    }
+    else
+    {
+        return BinarySearchTexture(sName, nMiddle + 1, nHigh);
+    }
+}
+
+// Dead code: not in the PC executable
+CAurTextureBasic* BinaryFindTexture(char* sName)
+{
+    return BinarySearchTexture(sName, 0, CAurTextureBasic::m_OrderedTextureList.m_nCount - 1);
+}
+
+// Dead code: not in the PC executable
+void BinaryInsertTexture(CAurTextureBasic* pTexture, int nLow, int nHigh)
+{
+    if (nHigh < nLow)
+    {
+        CAurTextureBasic::m_OrderedTextureList.Insert(pTexture, nLow);
+        return;
+    }
+    int nMiddle = (nLow + nHigh) / 2;
+    if (stricmp(pTexture->m_sName, CAurTextureBasic::m_OrderedTextureList[nMiddle]->m_sName) < 0)
+    {
+        BinaryInsertTexture(pTexture, nLow, nMiddle - 1);
+    }
+    else
+    {
+        BinaryInsertTexture(pTexture, nMiddle + 1, nHigh);
+    }
+}
+
+// Dead code: not in the PC executable
+void InsertTexture(CAurTextureBasic* pTexture)
+{
+    BinaryInsertTexture(pTexture, 0, CAurTextureBasic::m_OrderedTextureList.m_nCount - 1);
+}
 // PC 0x0041F350  Xbox 0x0027E080
 inline PerlinTextureController::~PerlinTextureController()
 {
@@ -1041,6 +1135,134 @@ void AurTextureFreeImage(unsigned char* pImage, int nWidth, int nHeight,
 #endif
     }
 }
+
+// Dead code: not in the PC executable
+void CAurTextureBasic::LoadImageHeader()
+{
+    int nResult;
+
+    if (m_sFileName[0] == 0)
+    {
+        strcpy(m_sFileName, m_sName);
+    }
+    m_nWidth = 0;
+    m_nHeight = 0;
+    if (m_nFileRange != 0)
+    {
+        for (int i = 0; i < m_nFileRange; i++)
+        {
+            char sBuffer[128];
+            int nWidth;
+            int nHeight;
+            int nBPP;
+            int nCompressedSize;
+            sprintf(sBuffer, "%s%d", m_sFileName, i);
+            nResult = AurGetImageHeaderWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize,
+                                               &m_nTextureFormat, &m_fAlphaMean, FALSE);
+            if (nResult == 0)
+            {
+                sprintf(sBuffer, "%s0%d", m_sFileName, i);
+                nResult = AurGetImageHeaderWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize,
+                                                   &m_nTextureFormat, &m_fAlphaMean, FALSE);
+            }
+            if (i == 0)
+            {
+                m_nWidth = nWidth;
+                m_nBPP = nBPP;
+            }
+            m_nHeight += nHeight;
+        }
+    }
+    else
+    {
+        int bAllowCompression = FALSE;
+        if (!m_bCubeMap && m_nNumX * m_nNumY == 1)
+        {
+            bAllowCompression = TRUE;
+        }
+        nResult = AurGetImageHeaderWrapper(m_sFileName, &m_nWidth, &m_nHeight, &m_nBPP, &m_nCompressedSize,
+                                           &m_nTextureFormat, &m_fAlphaMean, bAllowCompression);
+    }
+    if (nResult == 0)
+    {
+        m_bInvalid = true;
+    }
+    m_nUploadedLevels = m_nLevel;
+    m_nWidth = max(2, m_nWidth >> m_nLevel);
+    m_nHeight = max(2, m_nHeight >> m_nLevel);
+}
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+int AurSetPalette(int nPalette, char* sName)
+{
+    int nRows = (nPalette + 1) * 256;
+    if (nRows > paletteheight)
+    {
+        unsigned char* pOld = paletteimage;
+        int nOldHeight = paletteheight;
+        paletteheight = nRows;
+        paletteimage = new unsigned char[palettewidth * nRows * palettebpp];
+        if (pOld != NULL)
+        {
+            ImageCopy(paletteimage, pOld, palettewidth, nOldHeight, palettebpp);
+            delete[] pOld;
+        }
+    }
+    int nWidth;
+    int nHeight;
+    int nBPP;
+    int nCompressedSize;
+    int nDataSize;
+    int nTxiSize;
+    Aurora::AuroraTextureFormats nFormat;
+    float fAlpha;
+    bool bProcessed;
+    short nNumMipMaps;
+    unsigned char* pImage = AurGetImageWrapper(sName, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize,
+                                               &nFormat, &fAlpha, &bProcessed, &nNumMipMaps, FALSE);
+    if (pImage == NULL)
+    {
+        return -1;
+    }
+    ImageFlipY(pImage, nWidth, nHeight, nBPP);
+    ImageCopy(paletteimage + nPalette * 0x40000, pImage, nWidth, nHeight, nBPP);
+    bool bAllocated = true;
+    if (AurReleaseRaster == NULL)
+    {
+        bAllocated = false;
+    }
+    int nBytesPerBlock = 8;
+    int nFaces = 1;
+    if (nBPP == 4)
+    {
+        nBytesPerBlock = 16;
+    }
+    int nLevelWidth = nWidth;
+    int nLevelHeight = nHeight;
+    if (nLevelHeight / nLevelWidth == 6)
+    {
+        nFaces = 6;
+        nLevelHeight /= 6;
+    }
+    int nSize = nCompressedSize;
+    if (nSize != 0)
+    {
+        for (int i = 0; i < nNumMipMaps - 1; i++)
+        {
+            nLevelHeight >>= 1;
+            nLevelWidth >>= 1;
+            nSize += ((nLevelWidth + 3) / 4) * ((nLevelHeight + 3) / 4) * nBytesPerBlock;
+        }
+        if (nFaces == 6)
+        {
+            nSize *= 6;
+        }
+    }
+    AurTextureFreeImage(pImage, nWidth, nHeight, nBPP, nSize, nDataSize, nTxiSize, &bAllocated, bProcessed, false);
+    return nPalette;
+}
+#endif
 
 #ifdef _XBOX
 // PC 0x0041F6A0  Xbox 0x0027E580
@@ -1748,6 +1970,37 @@ void AurTextureFreeAll()
             pTexture->FreeImage();
         }
     }
+}
+
+// Dead code: not in the PC executable
+int AuroraQueryTextureMemoryInUse()
+{
+    int nMemory = 0;
+    for (int i = 0; i < CAurTextureBasic::m_DynamicTextureList.m_nCount; i++)
+    {
+        CAurTextureBasic* pTexture = CAurTextureBasic::m_DynamicTextureList[i];
+        int nWidth = pTexture->m_nWidth << pTexture->m_nUploadedLevels;
+        int nHeight = pTexture->m_nHeight << pTexture->m_nUploadedLevels;
+        int nBPP = pTexture->m_nBPP;
+        if (pTexture->m_nCompressedSize > 0)
+        {
+            nMemory += ((nWidth + 3) / 4) * ((nHeight + 3) / 4) * (nBPP == 4 ? 16 : 8);
+        }
+        else
+        {
+            if (nBPP == 3)
+            {
+                nBPP = 4;
+            }
+            int nSize = nBPP * nWidth * nHeight;
+            if (pTexture->m_bMipMap)
+            {
+                nSize = 4 * nSize / 3;
+            }
+            nMemory += nSize;
+        }
+    }
+    return nMemory;
 }
 
 #ifndef _XBOX
@@ -3769,6 +4022,26 @@ int AurTextureMessage(CAurTexture* pTexture, char* sField)
     RefreshTextures.AddUnique(pBasic);
     return 1;
 }
+
+#ifndef _XBOX
+// Dead code: not in the PC executable
+const char* texmessage(char* sCommand)
+{
+    char sName[64];
+    int nRead;
+
+    sName[0] = 0;
+    nRead = 0;
+    sscanf(sCommand, "%s%n", sName, &nRead);
+    CAurTexture* pTexture = (CAurTexture*)AurTextureFind(sName, sName, NULL, 0);
+    if (pTexture == NULL)
+    {
+        return "no texture by that name";
+    }
+    AurTextureMessage(pTexture, skipspace(sCommand + nRead));
+    return "OK";
+}
+#endif
 // PC 0x004230C0  Xbox 0x00282CC0
 CAurTexture* AurTextureGetNULL()
 {

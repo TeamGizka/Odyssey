@@ -345,6 +345,11 @@ void CSWCPlaceable::ShowFeedbackBubbleText()
 {
 }
 
+// Dead code: not in the PC executable
+void CSWCPlaceable::SetMineIcon(unsigned char nIcon)
+{
+}
+
 // PC 0x00646650
 void CSWCPlaceable::UnloadModel(unsigned char nModel)
 {
@@ -361,6 +366,19 @@ void CSWCPlaceable::ActionMenuSecurity(OBJECT_ID oidUser,
     if (pMessage != NULL)
     {
         pMessage->SendPlayerToServerInput_UnlockObject(m_nId, OBJECT_INVALID);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCPlaceable::ActionMenuExamine(OBJECT_ID oidUser, CSWCCreature* pCreature)
+{
+    CSWSPlaceable* pPlaceable = GetServerPlaceable();
+    if (pPlaceable != NULL)
+    {
+        CExoString sDescription;
+        pPlaceable->m_lsDescription.GetString(
+            g_pAppManager->GetClientExoApp()->GetClientLanguage(), &sDescription, 0);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowExamineBox(sDescription, 0);
     }
 }
 // PC 0x00682E00  Xbox 0x000B7F80
@@ -943,3 +961,9 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,
     }
 }
 #endif
+
+// Dead code: not in the PC executable
+void CSWCPlaceable::ActionMenuGiveItem(OBJECT_ID oidItem, CSWCCreature* pCreature)
+{
+    pCreature->PerformGiveItem(oidItem, m_nId, 1);
+}

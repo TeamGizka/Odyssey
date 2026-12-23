@@ -28,6 +28,11 @@ int CExoMoviePlayer::CancelMovie(int nResult, BOOL bForce)
     return m_pcExoMoviePlayerInternal->CancelMovie(nResult, bForce);
 }
 #endif
+// Dead code: not in the PC executable
+BOOL CExoMoviePlayer::StartMovie(const CExoString& sMovie)
+{
+    return m_pcExoMoviePlayerInternal->StartMovie(sMovie);
+}
 // PC 0x0070C1F0  Xbox 0x00303E40
 BOOL CExoMoviePlayer::IsMoviePlaying()
 {
@@ -103,6 +108,15 @@ int CExoMoviePlayer::GetNumberOfMoviesToPlay()
 BOOL CExoMoviePlayer::RestartMoviesAsync()
 {
     return m_pcExoMoviePlayerInternal->RestartMoviesAsync();
+}
+
+// Dead code: not in the PC executable
+void CExoMoviePlayer::ClearMovies()
+{
+    if (m_pcExoMoviePlayerInternal != NULL)
+    {
+        m_pcExoMoviePlayerInternal->m_lstMovies.RemoveAll();
+    }
 }
 #endif
 // PC 0x0070C250  Xbox 0x00303E90

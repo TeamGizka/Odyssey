@@ -45,6 +45,7 @@ public:
     virtual void SetPosition(const Vector& vPosition);
     virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap);
+    void HideClippedInstances();
     virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
 
     void ResetTimer(int nIndex);

@@ -34,6 +34,7 @@ public:
 
     CSWCCreatureStats_ClassInfo();
     ~CSWCCreatureStats_ClassInfo();
+    int GetMenuInfoCount(unsigned long nType);
 
     void ClearKnownSpells();
 
@@ -193,6 +194,7 @@ public:
     int GetChallengeRatingbyCR(float fChallengeRating);
     CExoString GetCreatureChallengeRatingColor(CSWCCreature* pCreature);
     CExoString GetFullName();
+    int GetMenuInfoCount(unsigned long nType);
 
     void SetName(const CExoString& sFirstName, const CExoString& sLastName)
     {
@@ -208,6 +210,7 @@ public:
         STRREF_ALIGNMENT_DARK = 1389
     };
     CExoString GetAlignmentInfo();
+    CExoString GetForceResistanceInfo();
     CExoString GetArcaneSpellFailureInfo();
     CExoString GetArmorCheckPenaltyInfo();
 

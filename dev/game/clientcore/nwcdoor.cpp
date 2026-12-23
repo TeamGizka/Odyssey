@@ -64,6 +64,11 @@ void CSWCDoor::UnloadModel()
 void CSWCDoor::HilightDoor(BOOL)
 {
 }
+
+// Dead code: not in the PC executable
+void CSWCDoor::SetMineIcon(unsigned char nIcon)
+{
+}
 // PC 0x00646650
 void CSWCDoor::UnloadModel(unsigned char nModel)
 {
@@ -167,6 +172,23 @@ void CSWCDoor::MenuActionSecurity(OBJECT_ID oidDoor,
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_UnlockObject(m_nId, OBJECT_INVALID);
     g_pAppManager->GetClientExoApp()->DelayNextEnemyAutoPause();
+}
+
+// Dead code: not in the PC executable
+void CSWCDoor::ActionMenuExamine(OBJECT_ID oidDoor, CSWCCreature* pCreature)
+{
+    if (pCreature != NULL)
+    {
+        pCreature->ClearAllActions();
+    }
+    CSWSDoor* pDoor = GetServerDoor();
+    if (pDoor != NULL)
+    {
+        CExoString sDescription;
+        pDoor->m_locDescription.GetString(
+            g_pAppManager->GetClientExoApp()->GetClientLanguage(), &sDescription, 0);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowExamineBox(sDescription, 0);
+    }
 }
 // PC 0x00683E90  Xbox 0x000BFF20
 void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)

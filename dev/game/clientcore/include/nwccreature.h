@@ -277,6 +277,7 @@ public:
         MENU_POINT_BEHIND = 2
     };
     float GetLightSaberThrowRate();
+    void SetLightSaberThrowRate(float fRate);
     int GetForceShield();
 
     enum PersonalActionMenu
@@ -308,6 +309,8 @@ public:
     void GetHostileItems(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                          CSWCCreature* pTarget);
     BOOL IsHostileUsableItem(CSWSItem* pItem);
+    BOOL IsFriendlyUsableItem(CSWSItem* pItem);
+    BOOL HasUsableItems(CSWCCreature* pLeader);
     void CreateHostileItemEntry(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                                CSWSItem* pItem, CSWCCreature* pTarget);
     int CheckFeat(int nFeat1, int nFeat2, int nFeat3);
@@ -348,6 +351,7 @@ public:
     void DriveAnimationUpdate();
     BOOL IsLeaderUsableItem(CSWSItem* pItem, int nSlot, unsigned char nMask);
     void SwitchMode(int nMode);
+    BOOL Moving();
     float GetDriveAcceleration();
     int IsDriveAnimationBlocked();
     static const int MODE_DEFAULT;
@@ -434,6 +438,7 @@ public:
     void DeleteLoopingCreatureSound();
     int ResolveAttackIndex(unsigned short nAnimation, int nMode,
                            int nPreviousIndex);
+    BOOL IsRangedWeapon(unsigned char nWeaponWield);
     BOOL IsCreature();
     BOOL InCreatureCombat(CSWCObject* pTarget);
     int UpdateMeleeAttackData(unsigned short nAnimation, int nAttackType, BOOL bInCombat,
@@ -448,6 +453,7 @@ public:
 
     enum { COMBAT_ANIMATION_OVERRIDE_OBJECT_ID = -1 };
     void AttachToScene(CAurScene* pScene);
+    void ActionInitiateCombatMode(unsigned long nAction, CSWCCreature* pInstigator);
     void Setup3DScene(CSWGui3DSceneView& cView, CSWCCreature* pCreature,
                       CSWSCreature* pServerCreature, BOOL bFlag);
 
@@ -467,6 +473,7 @@ public:
     }
 
     void PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget);
+    void ActionMenuUsePassiveFeat(unsigned long nFeat, CSWCCreature* pTarget);
     void PerformUseHostileItem(OBJECT_ID oidItem, CSWCCreature* pTarget);
     void PartyMenuUseHostileItem(OBJECT_ID oidItem, CSWCCreature* pTarget);
     void ActionMenuAttack(unsigned long nAction, CSWCCreature* pInstigator);
@@ -479,6 +486,7 @@ public:
 
     void SetStealthState(int nState, BOOL bSuppressAnimation);
     void PartyMenuStealth(OBJECT_ID oidTarget, CSWCCreature* pTarget);
+    void PartyMenuAwareness(OBJECT_ID oidTarget, CSWCCreature* pTarget);
     void SetThrownLightsaber(OBJECT_ID oidLightsaber);
     void PerformGiveItem(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                          int nStack);
@@ -499,6 +507,7 @@ public:
                           unsigned char nDomainLevel, unsigned char nMetaMagic, BOOL bCheat);
     void PerformCastSpellLikeAbility(unsigned long nSpell, unsigned char nCasterLevel, OBJECT_ID oidTarget, const Vector& vTarget);
     void PerformQuickChat(int nQuickChat);
+    void PerformCancelDisguise();
     unsigned char CanDualWield(CSWCItem* pItem);
     void ComputeZValue(CSWCArea* pArea, Vector* pPosition, float fCurrentZ,
                        Vector* pNormal);

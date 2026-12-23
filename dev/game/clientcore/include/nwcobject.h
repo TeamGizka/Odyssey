@@ -361,6 +361,7 @@ public:
     unsigned short GetLoopingAnimation();
     BOOL EnableBumpedOutShell(CResRef cShell, float fScale);
     BOOL DisableBumpedOutShell();
+    BOOL SetMotionBlur(BOOL bMotionBlur);
     void EnableDistortion();
     void DisableDistortion();
     BOOL RestoreEnvMap();
@@ -396,6 +397,7 @@ public:
     void NewVocalization(const CResRef& cVocalization, BOOL bFlag);
     int CalculateProjectileTimeToTarget(const Vector& vTarget, BOOL bFlag);
     void QueuedCallback(CAurObject* pObject, char* sEvent);
+    BOOL RemoveAnimation(unsigned short nAnimation);
     void AcquireAnimationBase(CSWCObject* pSource);
     void TestAndReEquipweapons(int nFlag, unsigned short nAnimation);
     void DetachVisualEffectsMatchingHardCodedClass(

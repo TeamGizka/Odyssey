@@ -35,6 +35,16 @@ void CExoSoundSource::SetPriorityGroup(unsigned char nGroup)
         pInternal->SetPriorityGroup(nGroup);
     }
 }
+
+// Dead code: not in the PC executable
+BOOL CExoSoundSource::Get3D()
+{
+    if (m_pcExoSoundSourceInternal != NULL)
+    {
+        return m_pcExoSoundSourceInternal->m_b3D;
+    }
+    return FALSE;
+}
 // PC 0x005D5910  Xbox 0x00152840
 void CExoSoundSource::Set3D(BOOL b3D)
 {
@@ -75,6 +85,16 @@ int CExoSoundSource::Play()
     {
         return 0;
     }
+}
+
+// Dead code: not in the PC executable
+BOOL CExoSoundSource::Request()
+{
+    if (m_pcExoSoundSourceInternal != NULL && m_pcExoSoundSourceInternal->m_pRes != NULL)
+    {
+        return m_pcExoSoundSourceInternal->m_pRes->Request();
+    }
+    return FALSE;
 }
 // PC 0x005D5950  Xbox 0x00152880
 void CExoSoundSource::SetVolume(unsigned char nVolume)
@@ -180,6 +200,16 @@ BOOL CExoSoundSource::SetFixedVariance(float fVariance)
     {
         return FALSE;
     }
+}
+
+// Dead code: not in the PC executable
+float CExoSoundSource::GetFixedVariance()
+{
+    if (m_pcExoSoundSourceInternal != NULL)
+    {
+        return m_pcExoSoundSourceInternal->m_fFixedVariance;
+    }
+    return 0.0f;
 }
 // PC 0x005D5A50  Xbox 0x00152970
 CExoStreamingSoundSource::CExoStreamingSoundSource()
@@ -589,6 +619,16 @@ void CExoSound::StopAllOneShots()
 }
 
 // Dead code: not in the PC executable
+char CExoSound::GetSpeakerType()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->GetSpeakerType();
+    }
+    return 0;
+}
+
+// Dead code: not in the PC executable
 void CExoSound::SetEnvironment(unsigned char nEnvironment)
 {
     if (m_pcExoSoundInternal != NULL)
@@ -643,6 +683,35 @@ float CExoSound::GetEnvironmentEffectLevel()
     return 0.0f;
 }
 
+// Dead code: not in the PC executable
+int CExoSound::RemoveAllSounds()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->RemoveAllSounds();
+    }
+    return 0;
+}
+
+// Dead code: not in the PC executable
+int CExoSound::GetDisplayOcclusionInfo()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->m_nOcclusionState;
+    }
+    return 0;
+}
+
+// Dead code: not in the PC executable
+void CExoSound::SetDisplayOcclusionInfo(int nDisplay)
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        m_pcExoSoundInternal->m_nOcclusionState = nDisplay;
+    }
+}
+
 void CExoSound::SetSoundMode(int nMode)  // PC 0x005D5E80  Xbox 0x00152DC0
 {
     CExoSoundInternal* pInternal;
@@ -660,6 +729,15 @@ CExoSoundSource::~CExoSoundSource()
     {
         delete m_pcExoSoundSourceInternal;
         m_pcExoSoundSourceInternal = NULL;
+    }
+}
+
+// Dead code: not in the PC executable
+void CExoSoundSource::CancelRequest()
+{
+    if (m_pcExoSoundSourceInternal != NULL && m_pcExoSoundSourceInternal->m_pRes != NULL)
+    {
+        m_pcExoSoundSourceInternal->m_pRes->CancelRequest();
     }
 }
 // PC 0x005D60E0  Xbox 0x00152E10
@@ -935,6 +1013,16 @@ CExoSoundInternal* CExoSound::EnableStreamingEnvironmentEffects(BOOL bEnabled)  
     }
     return pInternal;
 }
+
+// Dead code: not in the PC executable
+BOOL CExoSound::GetStreamingEnvironmentEffectsEnabled()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->m_bStreamingEnvironmentEffects;
+    }
+    return FALSE;
+}
 #endif
 
 #ifndef _XBOX
@@ -948,6 +1036,44 @@ CExoSoundInternal* CExoSound::EnableNonStreamingEnvironmentEffects(BOOL bEnabled
         pInternal->EnableNonStreamingEnvironmentEffects(bEnabled);
     }
     return pInternal;
+}
+
+// Dead code: not in the PC executable
+BOOL CExoSound::GetNonStreamingEnvironmentEffectsEnabled()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->m_bNonStreamingEnvironmentEffects;
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+void CExoSound::EnableHardwareSound(BOOL bEnabled)
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        m_pcExoSoundInternal->m_bHardware = bEnabled;
+    }
+}
+
+// Dead code: not in the PC executable
+BOOL CExoSound::GetHardwareSoundEnabled()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->m_bHardware || m_pcExoSoundInternal->m_nEAX != 0;
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+void CExoSound::SetEAX(int nEAXMode)
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        m_pcExoSoundInternal->m_nEAX = nEAXMode;
+    }
 }
 #endif
 // PC 0x005D6450  Xbox 0x00153060

@@ -1592,6 +1592,11 @@ void CExoSoundInternal::InterruptPlayingStream(unsigned char nPriorityGroup)  //
     }
 }
 #endif
+// Dead code: not in the PC executable
+char CExoSoundInternal::GetSpeakerType()
+{
+    return -1;
+}
 
 #ifndef _XBOX
 void CExoSoundInternal::ApplyNewVolume(int nTemporary)  // PC 0x005D8110  Xbox 0x00150860
@@ -1735,6 +1740,32 @@ int CExoSoundInternal::ResumeAllSounds()
     {
         pSource->Resume();
         pSource = m_lstPlayingList.GetNext(pPosition);
+    }
+    return 1;
+}
+
+// Dead code: not in the PC executable
+int CExoSoundInternal::RemoveAllSounds()
+{
+    g_bSoundPaused = TRUE;
+    while (m_lstStreamingList.GetHeadPos() != NULL)
+    {
+        delete m_lstStreamingList.GetHead();
+    }
+    while (m_lstPlayingList.GetHeadPos() != NULL)
+    {
+        CExoSoundSourceInternal* pSource = m_lstPlayingList.GetHead();
+        if (pSource->IsPlaying())
+        {
+            if (!m_lstPendingDeletion.Contains(pSource))
+            {
+                m_lstPendingDeletion.AddHead(pSource);
+            }
+        }
+        else if (!m_lstPendingDeletion.Contains(pSource))
+        {
+            delete pSource;
+        }
     }
     return 1;
 }

@@ -18,6 +18,8 @@
 #include "../../libsource/AURORA/aurpointer.h"
 #include <math.h>
 #include "nwrules.h"
+
+bool QueryPointInFrustrum(Vector& vPoint, float fRadius);
 // PC 0x006D8310  Xbox 0x001097C0
 CSWCAreaOfEffectObject::CSWCAreaOfEffectObject()
     : CSWCObject(0xB)
@@ -652,6 +654,25 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
         m_pAnimBase[i].SetEnvMap(nType, bRemember, cMap);
     }
     return TRUE;
+}
+
+// Dead code: not in the PC executable
+void CSWCAreaOfEffectObject::HideClippedInstances()
+{
+    if (m_pAnimBase != NULL)
+    {
+        for (int i = 0; i < m_nNumInstances; i++)
+        {
+            CAurObject* pModel = m_pAnimBase[i].GetModel(0xFF);
+            if (pModel != NULL && pModel->GetScene() != NULL)
+            {
+                if (!QueryPointInFrustrum(pModel->GetPosition(), 0.5f))
+                {
+                    m_pAnimBase[i].AttachToScene(NULL);
+                }
+            }
+        }
+    }
 }
 // PC 0x006D96E0  Xbox 0x0010B260
 BOOL CSWCAreaOfEffectObject::SetEnvMap(unsigned char nModel, int nType,

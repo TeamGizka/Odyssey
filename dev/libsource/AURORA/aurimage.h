@@ -46,6 +46,9 @@ unsigned char* ImageDownSampleBy(int nWidth, int nHeight, unsigned char* pImage,
 unsigned char* ImageDownSample(int nWidth, int nHeight, int nBPP, unsigned char* pImage);
 unsigned char* ImageSkipS3TCLevels(int nWidth, int nHeight, int nBPP, unsigned char* pImage, int nLevels);
 #endif
+#ifndef _XBOX
+void ImageCopy(unsigned char* pDest, const unsigned char* pSource, int nWidth, int nHeight, int nBPP);
+#endif
 
 void ImageFlipY(unsigned char* pImage, int nWidth, int nHeight, int nBPP);
 void ImageDup(unsigned char* pImage, int nWidth, int nHeight, int nBPP);

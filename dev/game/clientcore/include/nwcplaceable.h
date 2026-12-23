@@ -45,6 +45,7 @@ public:
     virtual BOOL SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
     virtual BOOL ApplyShadowBlob();
     void ShowFeedbackBubbleText();
+    void SetMineIcon(unsigned char nIcon);
     virtual BOOL IsHostile();
     virtual unsigned char GetReticlePoint(Vector& vPoint);
     virtual float GetCanSeeHeight();
@@ -57,6 +58,8 @@ public:
     BOOL LoadLight();
     void UnloadLight();
     void ActionMenuSecurity(OBJECT_ID oidUser, CSWCCreature* pCreature);
+    void ActionMenuExamine(OBJECT_ID oidUser, CSWCCreature* pCreature);
+    void ActionMenuGiveItem(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     CSWSPlaceable* GetServerPlaceable();

@@ -402,6 +402,7 @@ public:
     void LoadPriorityGroups();
     void InterruptPlayingSound(unsigned char);
     void InterruptPlayingStream(unsigned char);
+    char GetSpeakerType();
     void ApplyNewVolume(int);
     void StopAllOneShots();
 #ifdef _XBOX
@@ -410,6 +411,7 @@ public:
     int PauseAllSounds(BOOL);
 #endif
     int ResumeAllSounds();
+    int RemoveAllSounds();
 #ifdef _XBOX
     void AddToStreamingList(CExoStreamingSoundSourceInternal*);
 #else

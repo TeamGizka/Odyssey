@@ -25,6 +25,8 @@ float KeyboardCameraRotationDecel = -1.0f;
 
 void AurDisableGrass();
 void AurEnableGrass();
+void AurEnableTexControllers();
+void AurDisableTexControllers();
 void AurSetVSyncState(bool bEnabled);
 // PC 0x004015A0
 CClientOptions::~CClientOptions()
@@ -702,6 +704,20 @@ void CClientOptions::SetAnisotropy(unsigned long nAnisotropy)
     m_nAnisotropy = nAnisotropy;
     SetAnisotropicFilter(nAnisotropy);
 }
+
+// Dead code: not in the PC executable
+void CClientOptions::SetTexCon(unsigned long nTexCon)
+{
+    m_nTexCon = nTexCon;
+    if (nTexCon != 0)
+    {
+        AurEnableTexControllers();
+    }
+    else
+    {
+        AurDisableTexControllers();
+    }
+}
 // PC 0x0061D8E0
 void CClientOptions::SetVSync(unsigned long nVSync)
 {
@@ -805,6 +821,12 @@ void CClientOptions::SetDefaultGamma()
 void CClientOptions::SetDefaultMouseSen()
 {
     m_nMouseSensitivity = 44;
+}
+
+// Dead code: not in the PC executable
+void CClientOptions::SetAllMoviesShown()
+{
+    memset(m_aMoviesShown, 0xFF, sizeof(m_aMoviesShown));
 }
 // PC 0x0061DA60
 void CClientOptions::SetDefaultOptions()

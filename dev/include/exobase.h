@@ -1028,8 +1028,10 @@ class CExoMoviePlayer
 public:
     CExoMoviePlayer();
     ~CExoMoviePlayer();
+    BOOL StartMovie(const CExoString& sMovie);
     void PauseMovie();
     void UnpauseMovie();
+    void ClearMovies();
 
 #ifdef _XBOX
     void CancelMovie();
@@ -1069,19 +1071,23 @@ public:
     CExoSoundSource(const CResRef& cResRef);
     CExoSoundSource();
     virtual ~CExoSoundSource();
+    void CancelRequest();
 
     BOOL IsHardwarePlayingSoundPleaseDontUseThis();
     void SetLooping(BOOL bLooping);
     void SetVolume(unsigned char nVolume);
     void Set3D(BOOL b3D);
     void SetPriorityGroup(unsigned char nGroup);
+    BOOL Get3D();
     void SetPosition(const Vector& vPosition, float fRadius);
     Vector GetPosition();
     void GetDistance(float* pfMinDistance, float* pfMaxDistance);
     float GetPitchVariance();
     int Play();
+    BOOL Request();
     void Stop();
     BOOL SetFixedVariance(float fVariance);
+    float GetFixedVariance();
     void SetPitchVariance(float fVariance);
     CExoSoundSourceInternal* SetDistance(float fMinDistance,
                                          float fMaxDistance);
@@ -1156,6 +1162,9 @@ public:
     void Test2D3DBias();
     void SetEnvironment(unsigned char nEnvironment);
     float GetEnvironmentEffectLevel();
+    int RemoveAllSounds();
+    int GetDisplayOcclusionInfo();
+    void SetDisplayOcclusionInfo(int nDisplay);
     int Play3DOneShotSound(const CResRef& cResRef, Vector vPosition,
                            float fRadius, unsigned char nGroup,
                            unsigned long nOneShotDelay, unsigned char nVolume, float fFixedVariance,
@@ -1182,6 +1191,7 @@ public:
                          unsigned long nOneShotDelay, unsigned char nVolume,
                          float fFixedVariance, float fPitchVariance);
     void StopAllOneShots();
+    char GetSpeakerType();
     void Set2D3DBias(float fBias);
     float Get2D3DBias();
     unsigned char GetNumber2DVoices();
@@ -1189,6 +1199,11 @@ public:
     void GetListenerPosition(Vector* pPosition);
     CExoSoundInternal* EnableStreamingEnvironmentEffects(BOOL bEnabled);
     CExoSoundInternal* EnableNonStreamingEnvironmentEffects(BOOL bEnabled);
+    BOOL GetStreamingEnvironmentEffectsEnabled();
+    BOOL GetNonStreamingEnvironmentEffectsEnabled();
+    void EnableHardwareSound(BOOL bEnabled);
+    BOOL GetHardwareSoundEnabled();
+    void SetEAX(int nEAXMode);
     CExoSoundInternal* SetDesiredEnvironment(int nEnvironment);
     CExoSoundInternal* SetDesiredAmbientScale(float fScale);
     void GetPriorityGroupDistance(int nPriorityGroup, float* pfMaxDistance,

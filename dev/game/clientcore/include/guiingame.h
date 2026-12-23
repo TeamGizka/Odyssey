@@ -127,6 +127,7 @@ public:
     ~CGuiInGame();
     void DoQuickLoad();
     void ClearMapDisplays();
+    void PreloadMaps();
 
     enum { MESSAGE_BUFFER_CAPACITY = 64 };
 
@@ -245,6 +246,7 @@ public:
 #endif
     BOOL ShowTutorialWindow(unsigned char nReason, OBJECT_ID oidInstigator,
                             OBJECT_ID oidTarget, unsigned long nActionParam);
+    BOOL GetAreaTransitionVisible();
     BOOL SetTutorialReason(unsigned char nReason);
     void SetMainInterfaceTarget(OBJECT_ID oidTarget, int nFlags);
     void StartGlobalFade(int nFade, float fFadeStart, float fFadeLength, const Vector& vColor);
@@ -259,6 +261,7 @@ public:
     CExoString GetCameraAnimationName(unsigned short nAnimation);
     BOOL IsDialogStuntAnimation(unsigned short nAnimation);
     BOOL IsLoopingDialogStuntAnimation(unsigned short nAnimation);
+    BOOL IsCameraAnimationPlayingInDialog();
     BOOL IsFireForgetDialogStuntAnimation(unsigned short nAnimation);
     BOOL IsFireForgetDialogAnimation(unsigned short nAnimation);
     BOOL IsLoopingDialogAnimation(unsigned short nAnimation);
@@ -288,11 +291,15 @@ public:
     void HideStoreGui();
     void ShowStoreGui(OBJECT_ID oidStore, OBJECT_ID oidCreature);
     void HideUpgradeScreen();
+    void SetGuiInGameInventoryDirty(BOOL bDirty);
     void RemoveGUIPopUps();
     void HideSoloMode();
     void HideSubItemCreateMenu();
+    void ShowExamineBox(const CExoString& sMessage, int nReturnInputClass);
     void HideLoadModuleDebugMenu();
+    void ShowPowersFeatsSkillsDebugMenu();
     void ShowDebugMenu();
+    void HideDebugMenu();
     void ShowSoloModeQuery(int nQuery);
     int ShowSWInGameGui(int nMenu);
 #ifdef _XBOX
@@ -305,7 +312,9 @@ public:
     BOOL LoadStuntModelsForDialog();
     void UnloadStuntModelsForDialog();
     void ShowReplyChosen(unsigned long nReply, unsigned long nReplyCount, const CExoString& sText);
+    void ToggleSWGui();
     void SetConversationType(unsigned long nType, unsigned char nComputerType);
+    void IncrementStartConversation();
     void ClearRepliesData();
     int InitializeRepliesData(unsigned long nReplies);
 
@@ -395,6 +404,7 @@ public:
     void AppendToDialogBuffer(const CExoString& sMessage,
                               OBJECT_ID oidSpeaker);
     void SetCombatMessage(unsigned long nMessage);
+    unsigned long GetCombatMessage();
     CSWGuiPanel* GetGuiInGameScreenPanel(unsigned char nScreen);
     void HideItemCreateMenu();
     void CreateDeathMenuGUI();
@@ -445,6 +455,7 @@ public:
     void FadeAndStopDialogAmbientTrack();
     void LoadAmbientTrackForDialog(const CResRef& cAmbientTrack);
     void SwitchToSWInGameGui(int nMenu);
+    void HideBarkBubble();
     void UpdateMessageGUI();
     void StopBarkBubble(BOOL bFade);
     void PauseBarkBubble();
@@ -469,6 +480,7 @@ public:
     void ResetComputerCameraShot();
     void CleanUpEntryNode();
     void CleanUpReplyNode();
+    void ShowLoadModuleDebugMenu();
     BOOL HandleDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply,
                                  unsigned long nEntry, const CExoString& sText,
                                  OBJECT_ID oidTokenTarget, unsigned char nFlags,

@@ -1,6 +1,7 @@
 #include "exobase.h"
 #include "appmanager.h"
 #include "clientexoapp.h"
+#include "serverexoapp.h"
 #include "worldtimer.h"
 #include "exobase.h"
 #include "nwmessage.h"
@@ -455,6 +456,13 @@ void CSWCSoundObject::ShuffleList()
     }
     delete m_pSounds;
     m_pSounds = pSounds;
+}
+
+// Dead code: not in the PC executable
+CSWSSoundObject* CSWCSoundObject::GetServerSoundObject()
+{
+    OBJECT_ID oidServer = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(m_nId);
+    return g_pAppManager->GetServerExoApp()->GetSoundObjectByGameObjectID(oidServer);
 }
 // PC 0x0066BAD0  Xbox 0x000BB6E0
 CResRef CSWCSoundObject::GetNextSound()

@@ -109,6 +109,7 @@ public:
     void Stop();
     void FadeAndStop(unsigned long nFadeTime);
     void ShuffleList();
+    CSWSSoundObject* GetServerSoundObject();
     CResRef GetNextSound();
 
     CExoSoundSource* m_pSoundSource;

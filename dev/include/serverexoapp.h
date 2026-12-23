@@ -37,6 +37,8 @@ class CNetLayer;
 class CConnectionLib;
 class CServerInfo;
 class CSWGlobalVariableTable;
+class CSWSRoom;
+class CPathfindInformation;
 
 class CSWSClient;
 class CExoString;
@@ -125,6 +127,7 @@ public:
     BOOL IsOnActiveExclusionList(OBJECT_ID oidObject);
     BOOL GetMoveToModulePending();
     CExoString GetMoveToModuleString();
+    BOOL GetExportAllCharactersPending();
     BOOL ExportAllPlayers();
     CSWSPlayer* GetClientObjectByObjectId(OBJECT_ID oidObject);
     CSWSPlayer* GetClientObjectByPlayerId(unsigned long nPlayerId,
@@ -148,6 +151,7 @@ public:
     OBJECT_ID GetNextPCObject();
     OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
     int GetPlayerCreatureId();
+    void MoveCreatureToPosition(OBJECT_ID oidCreature, const Vector& vPosition, OBJECT_ID oidArea);
     float ComputeHeight(const CResRef& cAreaResRef, const Vector& vPosition,
                         BOOL bUseFace);
     void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
@@ -155,6 +159,7 @@ public:
     void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
                                 const Vector& vTo);
     BOOL IsActionsPending(OBJECT_ID oidObject);
+    CSWSRoom* GetRoom(const CResRef& cArea, const Vector& vPosition);
     int GetRoomIndex(const CResRef& cAreaResRef, const Vector& vPosition,
                      BOOL bAllMaterials);
     BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
@@ -162,6 +167,7 @@ public:
     int TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #else
     BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
 #endif
     int GetSurfaceMaterial(const CResRef& cAreaResRef, Vector vPosition,
                            int nRoomIndex);
@@ -178,6 +184,7 @@ public:
                             unsigned short& nMillisecond, unsigned short& nYear,
                             unsigned short& nMonth);
     BOOL GetModulePreviouslyVisited(const CExoString& sModule);
+    BOOL HasEnoughDiskSpaceForSaveGame();
     BOOL ExecuteLoadModule(const CExoString& sModule);
     CServerInfo* GetServerInfo();
     void SetMoveToModulePending(BOOL bPending);
@@ -202,6 +209,10 @@ public:
     BOOL GetDebugMode();
     BOOL IsInjured(OBJECT_ID oidObject);
     CSWGlobalVariableTable* GetGlobalVariableTable();
+    void DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature, const Vector& vPosition);
+    int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint);
+    int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
+    BOOL ChangePlayerGameObject(OBJECT_ID oidObject);
     void SetCreatureFollowing(OBJECT_ID oidCreature, OBJECT_ID oidTarget,
                               BOOL bRun, const Vector& vDestination);
     int TestDirectLine(OBJECT_ID oidObject, const CResRef& cAreaResRef,
@@ -219,6 +230,8 @@ public:
     int GetActionConversation();
     void SetIgnoreConversationStartRange(BOOL bIgnore);
     BOOL GetIgnoreConversationStartRange();
+    void RunDeathSequence();
+    void KillActiveCharacter();
     BOOL GetLoadFromSaveGame();
     void SetLoadFromSaveGame(BOOL bLoadFromSaveGame);
     BOOL GetButtonMashCheck();

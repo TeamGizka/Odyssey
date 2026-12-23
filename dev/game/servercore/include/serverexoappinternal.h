@@ -204,6 +204,7 @@ public:
     BOOL SendEnteringStartNewModuleMessage();
     void SendStartStallEvent(unsigned long nEvent);
     void RunDeathSequence();
+    void KillActiveCharacter();
     CExoString GetPlayerListString();
 
     void InitializeNetLayer();
@@ -250,13 +251,16 @@ public:
     void AddCharListRequest(unsigned long nPlayerId);
     OBJECT_ID GetFirstPCObject();
     OBJECT_ID GetNextPCObject();
+    BOOL ChangePlayerGameObject(OBJECT_ID oidObject);
     OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
+    void DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature, const Vector& vPosition);
 #ifdef _XBOX
     int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
 #else
     BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); int DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
 #endif
     int GetPlayerCreatureId();
+    void MoveCreatureToPosition(OBJECT_ID oidCreature, const Vector& vPosition, OBJECT_ID oidArea);
     void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
                               const Vector& vOrientation);
     void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
@@ -297,6 +301,7 @@ public:
     BOOL AutoSaveOnEnteringModule(const CExoString& sModule, C2DA* p2DA);
     int StartShutdownTimer(unsigned __int64 nTime, unsigned __int64 nDelay);
     BOOL UpdateLogHeartbeatTimer(unsigned __int64 nTime);
+    BOOL GetLoadMinGlobalRim();
     BOOL UpdateMainLoopTimeBudget(unsigned __int64 nTime);
     BOOL UpdateShutdownTimer(unsigned __int64 nTime);
     void UpdateMapData();
