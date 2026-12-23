@@ -578,11 +578,14 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
     case EXCEL_RECORD_NUMBER_FMT2:
     case EXCEL_RECORD_NUMBER:
     case EXCEL_RECORD_NUMBER_FMT3:
+    {
         nRow = GetShort(0);
         nColumn = GetShort(2);
         AllocateSpace(nRow, nColumn);
-        *GetCellPointer(nRow, nColumn) = m_cMemory.Strdup(FormatDouble(6, GetShort(4)));
+        char** pCell = GetCellPointer(nRow, nColumn);
+        *pCell = m_cMemory.Strdup(FormatDouble(6, GetShort(4)));
         break;
+    }
     }
 }
 
