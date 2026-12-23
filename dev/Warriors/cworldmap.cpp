@@ -1503,8 +1503,12 @@ int CPanelWorldMap::FindClosestArea()
 // PC 0x0058C820
 int CPanelWorldMap::FindClosestMapNote()
 {
-    int nClosest = 0;
     int nNotes = m_lMapNotes.num;
+    if (nNotes <= 0)
+    {
+        return -1;
+    }
+    int nClosest = 0;
     int nClosestDistance = 0x7fffffff;
     for (int nNote = 0; nNote < nNotes; nNote++)
     {
@@ -1665,10 +1669,6 @@ void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nPar
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
-//
-//
-//
-//
 //
 //
 //
