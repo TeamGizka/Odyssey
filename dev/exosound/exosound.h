@@ -524,6 +524,8 @@ public:
     void StartLipSync();
     void DeleteLip();
     void GetNextCutsceneLip();
+    int GetCutsceneNotification() { return m_bCutsceneNotification; } // name inferred
+    unsigned int GetCutsceneLip() { return m_nCutsceneLip; } // name inferred
 
     CSoundSource* m_pSource;                // +0
     CSoundBank* m_pSoundBank;               // +4
@@ -616,6 +618,7 @@ public:
     void SetSliderVolume(float fVolume);
     void SetVoiceVolume(float fVolume);
     BOOL IsAudioStarted() { return m_bAudioStarted; }
+    BOOL GetSlowMode() { return m_bSlowMode; } // name inferred
     BOOL LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip);
     void GetCutsceneLip(unsigned int nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker);
     void Stop2DCue(CSoundCue* pCue, int bImmediate);
