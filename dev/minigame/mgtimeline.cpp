@@ -420,6 +420,12 @@ void CMGTimeLine::ReadFromDataBuffer(const char* pData, int nSize)
 
             nEvent++;
         }
+
+        if (bEnd)
+        {
+            m_nNumEvents = nEvent;
+            return;
+        }
     } while (!bEnd);
 
     m_nNumEvents = nEvent;
