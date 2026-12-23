@@ -87,6 +87,9 @@ public:
 
     void SetScreenIndex(int nScreenIndex) { m_nScreenIndex = nScreenIndex; }
     void SetMovieIndex(int nMovieIndex) { m_nMovieIndex = nMovieIndex; }
+    int GetScreenIndex() { return m_nScreenIndex; }
+    int GetLoadMovie() { return m_nLoadMovie; }
+    int GetMovieIndex() { return m_nMovieIndex; }
 
     int GetType() { return m_nType; }
     int m_nType;                            // +0

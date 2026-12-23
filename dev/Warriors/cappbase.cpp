@@ -4290,8 +4290,8 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             EXOASSERT(pStartGame);
             m_pGameOptions->SaveToDisk();
             CCampaign* pCampaign = m_pCampaign;
-            pCampaign->m_nLoadScreenIndex = pStartGame->m_nScreenIndex;
-            pCampaign->m_nAreaTransitionMovie = pStartGame->m_nLoadMovie;
+            pCampaign->m_nLoadScreenIndex = pStartGame->GetScreenIndex();
+            pCampaign->m_nAreaTransitionMovie = pStartGame->GetLoadMovie();
             switch (m_pRebootInfo->GetType())
             {
                 case REBOOT_TYPE_NEW_GAME:
@@ -4455,7 +4455,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                 }
             }
 
-            m_pGuiManager->m_bGameSceneSaved = TRUE;
+            GetGuiManager()->m_bGameSceneSaved = TRUE;
             if (!m_pGameInput)
                 m_pGameInput = new CInputTypeManager((eInputType)2);
             m_cXbInput.SetActiveGamepad(pStartGame->GetGamepad(), 0);
@@ -4467,7 +4467,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                 if (nArea != -1)
                     pPlayer->m_oidSelf.SetArea(nArea);
                 pCampaign->m_bLoadedFromAreaTransition = TRUE;
-                pCampaign->SetActiveArea(nArea, pPlayer->m_sMiniGameWaypoint, pStartGame->m_nMovieIndex);
+                pCampaign->SetActiveArea(nArea, pPlayer->m_sMiniGameWaypoint, pStartGame->GetMovieIndex());
                 pPlayer->SetMiniGameWaypoint("");
                 pPlayer->SetMiniGameAreaTag("");
             }
@@ -4475,7 +4475,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             {
                 if (g_bUseStartWaypoint && sWaypoint.IsEmpty())
                     sWaypoint = "start";
-                pCampaign->SetActiveArea(pPlayer->m_oidSelf.GetArea(), sWaypoint.LowerCase(), pStartGame->m_nMovieIndex);
+                pCampaign->SetActiveArea(pPlayer->m_oidSelf.GetArea(), sWaypoint.LowerCase(), pStartGame->GetMovieIndex());
             }
             g_pExoSound->SetMusicVolume(g_pAppBase->GetGameOptions()->GetMusicVolume() * 0.01f);
             break;
