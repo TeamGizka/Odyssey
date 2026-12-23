@@ -53,6 +53,9 @@ CExoArrayList<C2DA*> CAnimationSystem::m_2daArray;
 int g_nNumAnims;
 int g_bBalanceTwitches = TRUE;
 
+// Switch: the animation a model plays is matched to ours by its name
+const int enableanimationnames = 1;
+
 inline CGameObject* GetAnimatedObject(CObjectId oidObject)
 {
     return g_pAppBase->GetCampaign()->GetGameObject(oidObject);
@@ -76,9 +79,6 @@ CAnimation::CAnimation()
     m_nDefaultAnimation = 8;
 }
 
-//
-//
-//
 //
 //
 //
@@ -413,7 +413,7 @@ CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
             for (int j = lAnimations.GetSize() - 1; j >= 0; j--)
             {
                 CAnimation* pAnimation = lAnimations[j];
-                if (strcmp(sName, GetAnimationName(pAnimation->m_nAnimation, pAnimation->m_nMode).CStr()) == 0)
+                if (enableanimationnames && strcmp(sName, GetAnimationName(pAnimation->m_nAnimation, pAnimation->m_nMode).CStr()) == 0)
                 {
                     return pAnimation;
                 }
