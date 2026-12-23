@@ -2327,8 +2327,9 @@ int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quate
 // PC 0x00608A00
 int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Quaternion& qValue, float fBlend)
 {
-    int nValueFormat = m_nValueFormat;
-    int nType = nValueFormat & VALUE_TYPE_MASK;
+    int nType = m_nValueFormat & VALUE_TYPE_MASK;
+    unsigned char nInterpolation = m_nValueFormat & INTERPOLATION_MASK;
+    bool bBezier = nInterpolation == INTERPOLATION_BEZIER;
     if ((nType != VALUE_TYPE_QUATERNION && nType != VALUE_TYPE_COMPRESSED_QUATERNION &&
          nType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
         ((m_nValueFormat & INTERPOLATION_MASK) != 0 && (m_nValueFormat & INTERPOLATION_MASK) != INTERPOLATION_BEZIER))
@@ -2351,8 +2352,7 @@ int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlN
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
     GetQuaternionFromIndexLocation(nKey, pNode, qBlendFrame);
 
-    nCount /= 2;
-    for (int nIndex = 0; nIndex < nCount; ++nIndex)
+    for (int nIndex = 0; nIndex < nCount / 2; ++nIndex)
     {
         float fTime = pnWeights[2 * nIndex] / 255.0f;
         GetKeyIndexAndAlpha(fTime, pNode, nKey, fAlpha);
