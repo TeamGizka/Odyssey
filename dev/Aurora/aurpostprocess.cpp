@@ -2331,7 +2331,7 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         }
         m_lPreviousPositions.SetSize(m_nVertexCount);
         m_lBoundsVertices.m_nCount = 0;
-        float fBoundsDistance = (BOUNDS_VERTEX_SPACING * 0.5f) * (BOUNDS_VERTEX_SPACING * 0.5f);
+        float fBoundsDistance = (cm_fBBoxOverflow * 0.5f) * (cm_fBBoxOverflow * 0.5f);
         for (i = 0; i < m_nVertexCount; i++)
         {
             int nBound;

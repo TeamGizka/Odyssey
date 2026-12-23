@@ -75,7 +75,7 @@ const int MdlNode::MDLNODE_COLLISIONLOZENGE_ID = 0x22001;
 const int MdlNode::MDLNODE_CLOTH_ID = 0x04021;
 const int MdlNode::MDLNODE_DANGLYBONE_ID = 0x20001;
 const int MdlNode::MDLNODE_ANIM_ID = 0x40001;
-const float MdlNodeCloth::BOUNDS_VERTEX_SPACING = 0.2f;
+const float MdlNodeCloth::cm_fBBoxOverflow = 0.2f;
 
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
