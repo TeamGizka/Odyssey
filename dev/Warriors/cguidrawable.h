@@ -192,7 +192,7 @@ public:
     void SetCornerImage(const CResRef& cImage, int bForceReload);
     // PC 0x0051E720
     void SetCornerImage(const CResRef& cImage) { SetCornerImage(cImage, 0); }
-
+    void SetAlpha(float fAlpha) { m_fHilightAlpha = fAlpha; }
 
     void SetEdgeImage(const CResRef& cImage, int bForceReload);
     // PC 0x0051E730

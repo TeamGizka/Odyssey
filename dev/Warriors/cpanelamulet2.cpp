@@ -312,7 +312,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         InitControl(m_pGemSlots[nSlot], sTag, TRUE);
         m_pGemSlots[nSlot].m_cFlash.SetExtent(m_pGemSlots[nSlot].m_cBorder.m_cExtent);
         m_pGemSlots[nSlot].m_cFlash.m_cParams.SetFillImage("ui_impact");
-        m_pGemSlots[nSlot].m_cBorder.m_cParams.m_fHilightAlpha = g_afSlotAlpha[nSlot];
+        m_pGemSlots[nSlot].m_cBorder.m_cParams.SetAlpha(g_afSlotAlpha[nSlot]);
     }
     m_lblAmulet.m_cBorder.m_cParams.m_fHilightAlpha = g_fAmuletAlpha;
     if (!bNoGems && Kiosk != 1)
@@ -342,8 +342,8 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     StopLoadFromLayout();
     CGuiListBox& lbDescription = m_lbDescription;
     m_lblDescription.Initialize(lbDescription.m_pProtoItem->m_cExtent, (CGuiLabel*)lbDescription.m_pProtoItem);
-    lbDescription.m_fAutoScrollDelay = lbDescription.m_fAutoScrollRepeat = 0.01f;
-    lbDescription.m_fAutoScrollSpeed = lbDescription.m_fAutoScrollStartSpeed = 0.0f;
+    m_lbDescription.SetAutoScroll(0.01f, 0.01f);
+    m_lbDescription.SetAutoScrollSpeed(0.0f, 0.0f);
     Refresh(FALSE);
     if (Kiosk == 1)
     {
@@ -358,8 +358,8 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num;
-    nNumGems += m_pAmulet->GetMaxNumOpenSlots();
-    if (nNumGems <= 0)
+    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
+    if (nNumGems + nNumSlots <= 0)
     {
         SetIgnoreMouse(m_btnSelect, TRUE);
         m_btnSelect.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
