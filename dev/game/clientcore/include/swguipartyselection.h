@@ -14,7 +14,7 @@ public:
     virtual ~CSWGuiPartySelectionButton();
 
     void SetSelected(BOOL bSelected);
-    int GetSelected();
+    BOOL GetSelected();
 
     void SetPartyData(void* pData)
     {
@@ -63,7 +63,7 @@ public:
         LABEL_BEVEL_M = 6
     };
 
-    virtual void HandleInputEvent(int nEvent, BOOL bPressed);
+    virtual void HandleInputEvent(int nEvent, int nState);
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 

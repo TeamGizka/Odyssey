@@ -125,7 +125,7 @@ public:
     virtual ~CSWGuiPanel();
 
     virtual void SetExtent(const CSWGuiExtent& cExtent);
-    virtual void SetActiveControl(CSWGuiControl* pControl, int bPlaySound);
+    virtual void SetActiveControl(CSWGuiControl* pControl, BOOL bPlaySound);
     // PC 0x00641DB0
     virtual CSWGuiPanel* AsSWGuiPanel()
     {
@@ -169,7 +169,7 @@ public:
     SWGUI_PCVIRTUAL CExoString GetFullScreenBG();
     SWGUI_PCVIRTUAL void ResetFont();
 
-    void SetVisible(int bVisible);
+    void SetVisible(BOOL bVisible);
 
     CSWGuiManager* GetManager()
     {
@@ -188,7 +188,7 @@ public:
 #endif
     void AddControl(CSWGuiControl* pControl);
     CSWGuiControl* GetControl(int nIndex);
-    void SetModal(int bModal)  // PC 0x00624A00  Xbox 0x0004CE80
+    void SetModal(BOOL bModal)  // PC 0x00624A00  Xbox 0x0004CE80
     {
         m_bDeferredRemoval = bModal;
         if (m_nExitState != EXITSTATE_DELETE)
@@ -199,7 +199,7 @@ public:
     void StartLoadFromLayout(const CResRef& cLayout);
     void StopLoadFromLayout();
     void InitControl(CSWGuiControl& cControl, const CExoString& sName,
-                     int bRequired);
+                     BOOL bRequired);
 
 #ifndef _XBOX
     BOOL m_bUseFont;
@@ -291,9 +291,9 @@ public:
 
     void PlayGuiSound(char nSound);
     CSWGuiPanel* PopModalPanel();
-    void AddPanel(CSWGuiPanel* pPanel, int nFlags, int bPlaySound);
+    void AddPanel(CSWGuiPanel* pPanel, int nFlags, BOOL bPlaySound);
     int PanelExists(CSWGuiPanel* pPanel);
-    int IsOnTop(CSWGuiPanel* pPanel);
+    BOOL IsOnTop(CSWGuiPanel* pPanel);
     int RemovePanel(CSWGuiPanel* pPanel);
 #ifndef _XBOX
     void ReleaseMouse(CSWGuiObject* pObject);
@@ -357,16 +357,16 @@ public:
     void DeactivateSoftwareMouse();
 #endif
 #ifndef _XBOX
-    void SetSoftwareMouseCursor(int nCursor, int bCentered, int bForce);
+    void SetSoftwareMouseCursor(int nCursor, BOOL bCentered, BOOL bForce);
 #endif
 #ifndef _XBOX
-    int HandleLMouseDown(int nArg);
+    int HandleLMouseDown(BOOL bDown);
 #endif
 #ifndef _XBOX
     int HandleRMouseDown();
 #endif
 #ifndef _XBOX
-    int HandleRMouseUp();
+    BOOL HandleRMouseUp();
 #endif
 #ifndef _XBOX
     void UpdateAllFonts();
@@ -374,13 +374,13 @@ public:
     static CExoString GetScreenResolutionString(unsigned long nWidth,
                                                 unsigned long nHeight);
     int HitCheckMouse(int nX, int nY, CSWGuiPanel** ppPanel,
-                      CSWGuiControl** ppControl, int bModalOnly);
+                      CSWGuiControl** ppControl, BOOL bModalOnly);
     CSWGuiManager();
     ~CSWGuiManager();
     int LoadGuiSounds();
     void UnloadGuiSounds();
 #ifndef _XBOX
-    int HandleLMouseUp();
+    BOOL HandleLMouseUp();
 #endif
 #ifndef _XBOX
     void CaptureMouse(CSWGuiObject* pObject, int nType);
@@ -416,7 +416,7 @@ public:
     void ResetToolTipTimer();
 #endif
 #ifndef _XBOX
-    void SetTemporarilyDisableToolTip(int bDisable);
+    void SetTemporarilyDisableToolTip(BOOL bDisable);
 #endif
     void SendPanelToBack(CSWGuiPanel* pPanel);
     int PushModalPanel(CSWGuiPanel* pPanel);

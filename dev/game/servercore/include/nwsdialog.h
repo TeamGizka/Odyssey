@@ -179,7 +179,7 @@ public:
     void Cleanup();
     int SetDialogOwner(CSWSObject* pOwner);
     OBJECT_ID GetCurrentPlayerId();
-    OBJECT_ID GetDialogModel(int nStunt, int& bNonDependant);
+    OBJECT_ID GetDialogModel(int nStunt, BOOL& bNonDependant);
 
     unsigned long GetStartEntry(CSWSObject* pOwner);
     CSWSObject* GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeaker);
@@ -190,11 +190,11 @@ public:
     void GiveDialogPlotXP(int nPlotIndex, float fPercent);
     void LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
                        CResStruct& resStruct, unsigned long& nDelay,
-                       int& bSuccess);
+                       BOOL& bSuccess);
     void LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
-                          CResStruct& resStruct, int& bSuccess);
+                          CResStruct& resStruct, BOOL& bSuccess);
     void LoadDialogLinkedNode(CSWSDialogLinkEntry& link, CResGFF* pGFF,
-                              CResStruct& resStruct, int& bSuccess,
+                              CResStruct& resStruct, BOOL& bSuccess,
                               unsigned long nReplies);
     BOOL LoadDialog(CResGFF* pGFF, BOOL bLoadReplies);
     void ClearAllPlayerHostileActions();

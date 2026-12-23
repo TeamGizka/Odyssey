@@ -87,7 +87,7 @@ public:
     {
     }
     // PC 0x0063E7F0
-    virtual int GetPlayerWalking()
+    virtual BOOL GetPlayerWalking()
     {
         return 0;
     }
@@ -165,7 +165,7 @@ public:
     {
         m_bPlayerWalking = bWalking;
     }
-    virtual int GetPlayerWalking()  // PC 0x00644760
+    virtual BOOL GetPlayerWalking()  // PC 0x00644760
     {
         return m_bPlayerWalking;
     }

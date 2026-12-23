@@ -110,7 +110,7 @@ public:
     void SetBButtonEnabled(BOOL bEnabled);
     void ShowMultipleHelp(const unsigned long* pStrRefs, int nCount);
 
-    int GetEnabled()
+    BOOL GetEnabled()
     {
         return m_bEnabled;
     }

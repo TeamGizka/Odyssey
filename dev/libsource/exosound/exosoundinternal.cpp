@@ -52,7 +52,7 @@ const EAXLISTENERPROPERTIES CExoSoundInternal::CEXOSOUND_PRESETS[24] =
 
 extern float __stdcall GetObstructionFactor(Vector, Vector);
 // PC 0x005D64F0
-inline int CExoSoundSourceInternal::GetPlayWhenFree()
+inline BOOL CExoSoundSourceInternal::GetPlayWhenFree()
 {
     return m_bPlayWhenFree;
 }

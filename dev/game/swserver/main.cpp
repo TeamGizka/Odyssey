@@ -247,7 +247,7 @@ static BOOL GetOptionParameter(int argc, int& i, const char* szOption)
     return TRUE;
 }
 
-void ProcessCommandLine(int argc, char** argv, int& bRunModule)
+void ProcessCommandLine(int argc, char** argv, BOOL& bRunModule)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     CServerInfo* pServerInfo = pServer->GetServerInfo();

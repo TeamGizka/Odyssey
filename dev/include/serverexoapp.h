@@ -154,21 +154,21 @@ public:
                               const Vector& vOrientation);
     void UpdateSubareasOnMoveTo(OBJECT_ID oidObject, const Vector& vFrom,
                                 const Vector& vTo);
-    int IsActionsPending(OBJECT_ID oidObject);
+    BOOL IsActionsPending(OBJECT_ID oidObject);
     int GetRoomIndex(const CResRef& cAreaResRef, const Vector& vPosition,
                      BOOL bAllMaterials);
-    int CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
+    BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
 #ifdef _XBOX
     int TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #else
-    int TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
 #endif
     int GetSurfaceMaterial(const CResRef& cAreaResRef, Vector vPosition,
                            int nRoomIndex);
     void ClearLastModuleFound();
     void ClearAreaCache();
-    int ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
-                              Vector& vResult);
+    BOOL ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
+                               Vector& vResult);
     void SetMoveToWorldTime(unsigned long nCalendarDay, unsigned char nHour,
                            unsigned char nMinute, unsigned char nSecond,
                            unsigned short nMillisecond, unsigned short nYear,
@@ -177,8 +177,8 @@ public:
                             unsigned char& nMinute, unsigned char& nSecond,
                             unsigned short& nMillisecond, unsigned short& nYear,
                             unsigned short& nMonth);
-    int GetModulePreviouslyVisited(const CExoString& sModule);
-    int ExecuteLoadModule(const CExoString& sModule);
+    BOOL GetModulePreviouslyVisited(const CExoString& sModule);
+    BOOL ExecuteLoadModule(const CExoString& sModule);
     CServerInfo* GetServerInfo();
     void SetMoveToModulePending(BOOL bPending);
     void SetMoveToModuleString(const CExoString& sModule);
@@ -200,7 +200,7 @@ public:
     CWorldTimer* GetPauseTimer();
     void SetDebugMode(int nDebugMode);
     BOOL GetDebugMode();
-    int IsInjured(OBJECT_ID oidObject);
+    BOOL IsInjured(OBJECT_ID oidObject);
     CSWGlobalVariableTable* GetGlobalVariableTable();
     void SetCreatureFollowing(OBJECT_ID oidCreature, OBJECT_ID oidTarget,
                               BOOL bRun, const Vector& vDestination);
@@ -218,10 +218,10 @@ public:
     void SetActionConversation(BOOL bActionConversation);
     int GetActionConversation();
     void SetIgnoreConversationStartRange(BOOL bIgnore);
-    int GetIgnoreConversationStartRange();
-    int GetLoadFromSaveGame();
+    BOOL GetIgnoreConversationStartRange();
+    BOOL GetLoadFromSaveGame();
     void SetLoadFromSaveGame(BOOL bLoadFromSaveGame);
-    int GetButtonMashCheck();
+    BOOL GetButtonMashCheck();
     void SetButtonMashCheck(BOOL bButtonMashCheck);
     void SetDoingStartNewModule(BOOL bDoingStartNewModule);
     void SetMoveToPausedCalendarDay(unsigned long nCalendarDay);

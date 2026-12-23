@@ -193,7 +193,7 @@ BOOL CSWCMessage::SendPlayerToServerStatus_RequestStatus()
     return SendPlayerToServerMessage(MESSAGE_SERVER_STATUS, MESSAGE_SERVER_STATUS_STATUS, NULL, 0);
 }
 // PC 0x00677630  Xbox 0x00050710
-int CSWCMessage::SendPlayerToServerGuiContainer_Close(
+BOOL CSWCMessage::SendPlayerToServerGuiContainer_Close(
     OBJECT_ID oidContainer, BOOL bTakeAll)
 {
     unsigned char* pBuffer;
@@ -284,10 +284,10 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
     return nResult;
 }
 // PC 0x00677870  Xbox 0x00050960
-int CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
-                                                  OBJECT_ID oidTarget,
-                                                  OBJECT_ID oidOwner,
-                                                  int nStack)
+BOOL CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
+                                                   OBJECT_ID oidTarget,
+                                                   OBJECT_ID oidOwner,
+                                                   int nStack)
 {
     unsigned char* pBuffer;
     unsigned long nSize;
@@ -848,7 +848,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget,
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_PLAY_VISUAL_EFFECT, pBuffer, nSize);
 }
 // Xbox 0x000513F0
-BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(int bDebugMode)
+BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(BOOL bDebugMode)
 {
     unsigned char* pBuffer;
     unsigned long nSize;

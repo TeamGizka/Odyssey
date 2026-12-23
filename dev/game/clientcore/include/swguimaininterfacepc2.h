@@ -135,7 +135,7 @@ public:
     void Draw(float);
     void Update(float);
 #ifndef _XBOX
-    void SetIcon(CResRef const&, CExoString const&, int, unsigned char);
+    void SetIcon(CResRef const&, CExoString const&, BOOL, unsigned char);
 #else
     void SetIcon(CResRef const& cIcon, BOOL bEnabled, unsigned char nSlide);
 #endif
@@ -287,7 +287,7 @@ public:
     }
 #endif
     void SetHealth(int nCurHealth, int nMaxHealth, BOOL bAlive);
-    void Show(int, unsigned char, unsigned char, unsigned char);
+    void Show(BOOL, unsigned char, unsigned char, unsigned char);
     void Initialize(CSWGuiMainInterface*, int);
     CSWGuiMainInterfaceChar();
     ~CSWGuiMainInterfaceChar();
@@ -506,7 +506,7 @@ public:
 #endif
     void SetActionDescription(CExoString const&);
     int SetTarget(OBJECT_ID, int);
-    void ShowActionIcon(int&, CResRef const&, CResRef const&, int, int);
+    void ShowActionIcon(int&, CResRef const&, CResRef const&, BOOL, BOOL);
     void OnDefaultActionFocus(CSWGuiControl*);
     void DisplayToolTipMessage();
     void RemoveToolTipMessage();

@@ -910,10 +910,10 @@ public:
                                         const CExoString& sMessage);
     BOOL SendServerToPlayerJournalAddQuest(
         CSWSPlayer* pPlayer, const CExoString& sQuestTag, int nState,
-        unsigned long nDate, unsigned short nTime, BOOL bPicture,
-        unsigned long nNameStrRef, unsigned long nTextStrRef,
-        CExoLocString& lsName, CExoLocString& lsText, int nPriority,
-        int nPercentComplete, BOOL bComplete);
+        unsigned long nPriority, unsigned short nPictureIndex, BOOL bCompleteQuest,
+        unsigned long nCalendarDay, unsigned long nTimeOfDay,
+        CExoLocString& lsName, CExoLocString& lsText, int nPlotIndex,
+        int nPlanetID, int nXP);
     BOOL SendServerToPlayerJournalRemoveQuest(CSWSPlayer* pPlayer,
                                               const CExoString& sQuestTag);
 
@@ -1003,9 +1003,9 @@ public:
                                          unsigned char nMinor);
     BOOL SendServerToPlayerGUICharacterSheet_NotPermitted(
         unsigned long nPlayerId, OBJECT_ID oidCreature);
-    int SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
-                                        CSWSArea* pArea, CSWSItem* pItem,
-                                        Vector vPosition);
+    BOOL SendServerToPlayerItemScriptAdd(unsigned long nPlayerId,
+                                         CSWSArea* pArea, CSWSItem* pItem,
+                                         Vector vPosition);
     void AssignCreatureLists(CExoArrayList<OBJECT_ID>* pSource,
                              CExoArrayList<OBJECT_ID>* pDestination);
     BOOL CompareCreatureLists(CExoArrayList<OBJECT_ID>* pFirst,
@@ -1081,10 +1081,10 @@ public:
                                                     OBJECT_ID oidObject);
     BOOL SendServerToPlayerExamineGui_DoorData(CSWSPlayer* pPlayer,
                                                OBJECT_ID oidObject);
-    int SendServerToPlayerExamineGui_MineData(CSWSPlayer* pPlayer,
-                                              OBJECT_ID oidObject,
-                                              CSWSCreature* pCreature,
-                                              BOOL bRecoverable);
+    BOOL SendServerToPlayerExamineGui_MineData(CSWSPlayer* pPlayer,
+                                               OBJECT_ID oidObject,
+                                               CSWSCreature* pCreature,
+                                               BOOL bRecoverable);
     BOOL SendServerToPlayerGameObjUpdate_ObjControl(unsigned long nPlayerId,
                                                     OBJECT_ID oidObject);
     BOOL SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
@@ -1388,9 +1388,9 @@ public:
     BOOL SendServerToPlayerVoiceChat_Play(CSWSPlayer* pPlayer,
                                           OBJECT_ID oidObject,
                                           unsigned char nVolume);
-    int SendServerToPlayerGuiContainerObject_Open(CSWSPlayer* pPlayer,
-                                                  OBJECT_ID oidObject,
-                                                  BOOL bOpen);
+    BOOL SendServerToPlayerGuiContainerObject_Open(CSWSPlayer* pPlayer,
+                                                   OBJECT_ID oidObject,
+                                                   BOOL bOpen);
     BOOL SendServerToPlayerJournalAddWorld(CSWSPlayer* pPlayer, int nIndex,
                                            const CExoString& sText,
                                            const CExoString& sTag,
@@ -1435,8 +1435,8 @@ public:
     BOOL SendServerToPlayerArea_Weather(CSWSPlayer* pPlayer,
                                         unsigned char nWeather, BOOL bEnabled);
     BOOL SendServerToPlayerPopUpGUIPanel(OBJECT_ID oidPC, int nGUIPanel,
-                                         int bRespawnButtonEnabled,
-                                         int bWaitForHelpButtonEnabled,
+                                         BOOL bRespawnButtonEnabled,
+                                         BOOL bWaitForHelpButtonEnabled,
                                          int nHelpStringReference,
                                          const CExoString& sHelpString);
     BOOL HasValidString(CExoLocString& lsString, unsigned char nGender);
@@ -1575,14 +1575,14 @@ public:
 
     enum { LOGIN_PLAYER_CAPACITY = 2 };
     ~CSWCMessage();
-    int HandleServerToPlayerGuiInventory(unsigned char nMinor);
+    BOOL HandleServerToPlayerGuiInventory(unsigned char nMinor);
     int HandleServerToPlayerGuiContainerObjectMessage(unsigned char nMinor);
     BOOL HandleServerToPlayerJournalMessage_AddWorldStrref();
     BOOL HandleServerToPlayerJournalMessage_DeleteWorldAll();
     BOOL HandleServerToPlayerModule_EndStartNewModule();
     BOOL HandleServerToPlayerSafeProjectile(unsigned char nMinor);
     BOOL HandleServerToPlayerSafeProjectileSpell();
-    int HandleServerToPlayerSafeProjectileProjectile();
+    BOOL HandleServerToPlayerSafeProjectileProjectile();
     OBJECT_ID ReadOBJECTIDClient();
 
     void WriteOBJECTIDClient(OBJECT_ID oidObject);
@@ -1690,8 +1690,8 @@ public:
     BOOL HandleServerToPlayerUpdate_PlayerInfo();
     BOOL HandleServerToPlayerUpdate_WorkRemaining();
     BOOL HandleServerToPlayerSetCustomToken(unsigned char nMinor);
-    int GetSingleCustomTokenStringPart(int nToken, unsigned long nStrRef,
-                                       CExoString& sResult);
+    BOOL GetSingleCustomTokenStringPart(int nToken, unsigned long nStrRef,
+                                        CExoString& sResult);
     int HandleServerToPlayerCamera(unsigned char);
     int HandleServerToPlayerArea(unsigned char);
     int HandleServerToPlayerUpdateVisualEffects(CSWCObject*);
@@ -1717,7 +1717,7 @@ public:
     int HandleServerToPlayerPlayerList(unsigned char);
     BOOL HandleServerToPlayerDebugInfo(unsigned char);
     int HandleServerToPlayerModule(unsigned char);
-    int HandleServerToPlayerMessage(unsigned char*, unsigned long);
+    BOOL HandleServerToPlayerMessage(unsigned char*, unsigned long);
     BOOL SendPlayerToServerMessage(unsigned char nMajor, unsigned char nMinor,
                                    unsigned char* pData, unsigned long nSize);
     BOOL SendPlayerToServerJournalMessage_QuestScreenOpen();
@@ -1740,8 +1740,8 @@ public:
                                            const CExoString& sPath);
     BOOL SendPlayerToServerParty_Action(OBJECT_ID oidTarget, int nAction);
     BOOL SendPlayerToServerStatus_RequestStatus();
-    int SendPlayerToServerGuiContainer_Close(OBJECT_ID oidContainer,
-                                             BOOL bTakeAll);
+    BOOL SendPlayerToServerGuiContainer_Close(OBJECT_ID oidContainer,
+                                              BOOL bTakeAll);
     BOOL SendPlayerToServerInput_CastSpell(unsigned long nSpell,
                                            unsigned char nMultiClass,
                                            unsigned char nDomainLevel,
@@ -1749,9 +1749,9 @@ public:
                                            const Vector& vTarget,
                                            OBJECT_ID oidTarget);
     BOOL SendPlayerToServerInput_TogglePauseRequest();
-    int SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
-                                         OBJECT_ID oidTarget,
-                                         OBJECT_ID oidOwner, int nStack);
+    BOOL SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
+                                          OBJECT_ID oidTarget,
+                                          OBJECT_ID oidOwner, int nStack);
     BOOL SendPlayerToServerArea_AreaLoaded();
     BOOL SendPlayerToServerCheat_Resurrect();
     BOOL SendPlayerToServerCheat_Invulnerability();
@@ -1798,7 +1798,7 @@ public:
     BOOL SendPlayerToServerCheat_ShowServerMem();
 #ifdef _XBOX
 
-    BOOL SendPlayerToServerCheat_DebugMode(int bDebugMode);
+    BOOL SendPlayerToServerCheat_DebugMode(BOOL bDebugMode);
     BOOL SendPlayerToServerCheat_ComputeSafeLocation();
     BOOL SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget, unsigned short nVisualEffect,
                                                   float fDuration, OBJECT_ID oidSource,

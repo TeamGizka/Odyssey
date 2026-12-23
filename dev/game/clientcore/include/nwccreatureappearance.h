@@ -79,7 +79,7 @@ public:
     BOOL CreateBTypeBody(unsigned char nType, CCAppearanceInfo* pAppearance);
     void SetAppearanceAlignment(short nAlignment);
     BOOL CreateSimple(unsigned char nType, CCAppearanceInfo* pAppearance);
-    int RequestBodyAppearance(CCAppearanceInfo* pAppearance);
+    BOOL RequestBodyAppearance(CCAppearanceInfo* pAppearance);
     BOOL CreateBodyAppearance(CCAppearanceInfo* pAppearance);
 
     CSWCCreature* m_pCreature;

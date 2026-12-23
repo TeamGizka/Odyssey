@@ -250,7 +250,7 @@ void CExoFileInternal::ReadAsync(void* data, unsigned long size,
     g_AsyncFileThread.Read(data, size, count, m_pFileHandle);
 }
 // PC 0x005EBC50  Xbox 0x00138F30
-int CExoFileInternal::ReadAsyncComplete()
+BOOL CExoFileInternal::ReadAsyncComplete()
 {
     return g_AsyncFileThread.m_bComplete;
 }

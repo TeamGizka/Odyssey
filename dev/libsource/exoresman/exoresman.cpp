@@ -244,7 +244,7 @@ BOOL CExoResMan::RemoveEncapsulatedResourceFile(const CExoString& sFileName)
     return RemoveKeyTable(sFileName, TABLE_ENCAPSULATED);
 }
 // PC 0x00408830  Xbox 0x00141550
-int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
+BOOL CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE);
 }
@@ -264,7 +264,7 @@ BOOL CExoResMan::UpdateEncapsulatedResourceFile(const CExoString& sFileName)
     return UpdateKeyTable(sFileName, TABLE_ENCAPSULATED);
 }
 // Dead code: not in the PC executable
-int CExoResMan::UpdateResourceImageFile(const CExoString& sFileName)
+BOOL CExoResMan::UpdateResourceImageFile(const CExoString& sFileName)
 {
     return UpdateKeyTable(sFileName, TABLE_RESOURCE_IMAGE);
 }
@@ -1943,7 +1943,7 @@ BOOL CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
     return FALSE;
 }
 // PC 0x00407D50  Xbox 0x00140860
-int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
+BOOL CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
@@ -2587,7 +2587,7 @@ BOOL CExoResMan::GetFreeDiskSpace(const CExoString& sPath,
     return bResult;
 }
 // PC 0x004068C0  Xbox 0x0013E7F0
-int CExoResMan::CreateDirectory2(const CExoString& sPath)
+BOOL CExoResMan::CreateDirectory2(const CExoString& sPath)
 {
     CExoString sFullPath;
 
@@ -3330,7 +3330,7 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     return FALSE;
 }
 // PC 0x00408530  Xbox 0x00141040
-int CExoResMan::ServiceCurrentAsyncRes()
+BOOL CExoResMan::ServiceCurrentAsyncRes()
 {
     int bServiced = FALSE;
 
@@ -3393,7 +3393,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // PC 0x00406
 }
 #endif
 // PC 0x00408620  Xbox 0x00141350
-int CRes::Request()
+BOOL CRes::Request()
 {
     return g_pExoResMan->Request(this);
 }

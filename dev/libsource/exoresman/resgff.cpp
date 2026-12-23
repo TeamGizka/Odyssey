@@ -1236,7 +1236,7 @@ BOOL CResGFF::GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
 }
 // PC 0x00411A60  Xbox 0x00147450
 unsigned char CResGFF::ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
-                                     int& bSuccess, unsigned char nDefault)
+                                     BOOL& bSuccess, unsigned char nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1261,7 +1261,7 @@ unsigned char CResGFF::ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411AD0  Xbox 0x001474C0
 char CResGFF::ReadFieldCHAR(CResStruct* pStructure, char* szLabel,
-                            int& bSuccess, char nDefault)
+                            BOOL& bSuccess, char nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1286,7 +1286,7 @@ char CResGFF::ReadFieldCHAR(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411B40  Xbox 0x00147530
 unsigned short CResGFF::ReadFieldWORD(CResStruct* pStructure, char* szLabel,
-                                      int& bSuccess, unsigned short nDefault)
+                                      BOOL& bSuccess, unsigned short nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1311,7 +1311,7 @@ unsigned short CResGFF::ReadFieldWORD(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411BB0  Xbox 0x001475A0
 short CResGFF::ReadFieldSHORT(CResStruct* pStructure, char* szLabel,
-                              int& bSuccess, short nDefault)
+                              BOOL& bSuccess, short nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1336,7 +1336,7 @@ short CResGFF::ReadFieldSHORT(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411C20  Xbox 0x00147610
 unsigned long CResGFF::ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
-                                      int& bSuccess, unsigned long nDefault)
+                                      BOOL& bSuccess, unsigned long nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1360,7 +1360,7 @@ unsigned long CResGFF::ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
     }
 }
 // PC 0x00411C90  Xbox 0x00147680
-int CResGFF::ReadFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess,
+int CResGFF::ReadFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
                           int nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
@@ -1385,7 +1385,7 @@ int CResGFF::ReadFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess,
     }
 }
 // Dead code: not in the PC executable
-int CResGFF::SetFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess, int nValue)
+int CResGFF::SetFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, int nValue)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1411,7 +1411,7 @@ int CResGFF::SetFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess, i
 }
 // PC 0x00411D00  Xbox 0x001476F0
 float CResGFF::ReadFieldFLOAT(CResStruct* pStructure, char* szLabel,
-                              int& bSuccess, float fDefault)
+                              BOOL& bSuccess, float fDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1442,7 +1442,7 @@ float CResGFF::ReadFieldFLOAT(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411D70  Xbox 0x00147760
 unsigned __int64 CResGFF::ReadFieldDWORD64(CResStruct* pStructure,
-                                           char* szLabel, int& bSuccess,
+                                           char* szLabel, BOOL& bSuccess,
                                            unsigned __int64 nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
@@ -1479,7 +1479,7 @@ unsigned __int64 CResGFF::ReadFieldDWORD64(CResStruct* pStructure,
 }
 // PC 0x00411E10  Xbox 0x00147800
 CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
-                                  int& bSuccess, const CResRef& cDefault)
+                                  BOOL& bSuccess, const CResRef& cDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -1507,7 +1507,7 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411EC0  Xbox 0x001478B0
 CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
-                                        int& bSuccess,
+                                        BOOL& bSuccess,
                                         const CExoString& sDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
@@ -1550,7 +1550,7 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00411FD0  Xbox 0x001479C0
 CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
-                                              char* szLabel, int& bSuccess,
+                                              char* szLabel, BOOL& bSuccess,
                                               const CExoLocString& lsDefault)
 {
     CExoLocString lsResult;
@@ -1613,7 +1613,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
 }
 // PC 0x004121B0  Xbox 0x00147BD0
 Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
-                                    int& bSuccess, const Quaternion& qDefault)
+                                    BOOL& bSuccess, const Quaternion& qDefault)
 {
     if (pStructure == NULL || szLabel == NULL)
     {
@@ -1644,7 +1644,7 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x004122A0  Xbox 0x00147CC0
 Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
-                            int& bSuccess, const Vector& vDefault)
+                            BOOL& bSuccess, const Vector& vDefault)
 {
     if (pStructure == NULL || szLabel == NULL)
     {
@@ -1675,7 +1675,7 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
 }
 // PC 0x00412380  Xbox 0x00147DA0
 void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
-                             unsigned long nSize, char* szLabel, int& bSuccess,
+                             unsigned long nSize, char* szLabel, BOOL& bSuccess,
                              void* pDefault)
 {
     if (pStructure != NULL && szLabel != NULL && pBuffer != NULL)
@@ -2381,7 +2381,7 @@ char* CResGFF::GetFieldStringID(CResStruct* pStructure, unsigned long nIndex)
 }
 // Dead code: not in the PC executable
 __int64 CResGFF::ReadFieldINT64(CResStruct* pStructure, char* szLabel,
-                                int& bSuccess, __int64 nDefault)
+                                BOOL& bSuccess, __int64 nDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
@@ -2416,7 +2416,7 @@ __int64 CResGFF::ReadFieldINT64(CResStruct* pStructure, char* szLabel,
 }
 // Dead code: not in the PC executable
 double CResGFF::ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel,
-                                int& bSuccess, double fDefault)
+                                BOOL& bSuccess, double fDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {

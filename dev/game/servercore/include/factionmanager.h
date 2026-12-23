@@ -31,7 +31,7 @@ public:
     BOOL SaveFactions(CResGFF* pRes, CResList* pList);
     BOOL SaveReputations(CResGFF* pRes, CResList* pList);
     BOOL LoadReputations();
-    int LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList);
+    BOOL LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList);
     void CreateDefaultFactions();
 
     CSWSFaction* m_pNeutral;

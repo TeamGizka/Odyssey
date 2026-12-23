@@ -40,7 +40,7 @@ public:
     }
     virtual void SetDialogMessage(const CExoString& sMessage);
     virtual void ShowDialogMessage();
-    virtual int HandleSelectReply(CSWGuiControl* pControl);
+    virtual BOOL HandleSelectReply(CSWGuiControl* pControl);
 
     void EndDialog();
     void SetReplyActive(CSWGuiControl* pControl);
@@ -137,7 +137,7 @@ public:
     virtual ~CSWGuiDialogCinematic();
 
     virtual void SetExtent(const CSWGuiExtent& cExtent);
-    virtual int SelectReply(int nReply);
+    virtual BOOL SelectReply(int nReply);
     virtual void Reset();
     virtual void SetReplies(int nCount, CExoString* pReplies,
                             unsigned long* pReplyIndices, int nStartIndex,

@@ -1073,7 +1073,7 @@ Vector CSWSArea::ComputeAwayVector(const Vector& vPosition, const Vector& vAway,
 
 #include "nwsencounter.h"
 // PC 0x004BE3A0  Xbox 0x00190B50
-int CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
+BOOL CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
                                float fX3, float fY3, float fRadius, float fWidth,
                                float* pfX1, float* pfY1, float* pfX2, float* pfY2)
 {
@@ -1532,7 +1532,7 @@ BOOL CSWSArea::InSubAreas(const Vector& vPosition,
     return bInSubArea;
 }
 // PC 0x004BF650  Xbox 0x00191FA0
-int CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
+BOOL CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
                                   Vector& vResult)
 {
     CExoArrayList<CSWSCreature*> lstCreatures;
@@ -1811,7 +1811,7 @@ int CSWSArea::SmoothCornerOptimize(int nPoints, float* pfPoints,
 // PC 0x004C0180  Xbox 0x00192AF0
 void CSWSArea::SmoothSelectNodes(int nPoints, float* pfPoints,
                                  int* pnResultCount, float** ppfResult,
-                                 int bSubdivide, int bSelect)
+                                 BOOL bSubdivide, BOOL bSelect)
 {
     float fRadius = m_pSearchInfo->m_fPersonalSpace;
     float fHeight = m_pSearchInfo->m_fHeight;
@@ -2068,7 +2068,7 @@ BOOL CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
     return FALSE;
 }
 // PC 0x004C0930  Xbox 0x001933C0
-int CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
+BOOL CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
                           int nX, int nY, int nZ)
 {
     int* pPath = m_pSearchInfo->m_pGridDFSPath;
@@ -2125,7 +2125,7 @@ int CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
     }
 }
 // PC 0x004C0B30  Xbox 0x001935C0
-int CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
+BOOL CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
                                unsigned long nPoint, unsigned long nGoal)
 {
     if (RenderDFS && bInitnRenderDEFLines &&

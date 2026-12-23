@@ -27,7 +27,7 @@ public:
     CItemRepository* GetPartyItems();
     CSWSJournal* GetPartyJournal();
     void ClearInventory();
-    int GetIsNPCAvailable(int nNPC);
+    BOOL GetIsNPCAvailable(int nNPC);
     unsigned char GetNumNPCAvailable();
     int SetNPCObject(int nNPC, OBJECT_ID oidNPC);
     BOOL GetIsMember(int nNPC);
@@ -46,16 +46,16 @@ public:
     int SetReturnStrref(int nReturnFlag, unsigned long nStrref,
                         unsigned long nTitleStrref);
     int SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable);
-    int GetPlanetSelectable(unsigned long nPlanet);
+    BOOL GetPlanetSelectable(unsigned long nPlanet);
     int SetPlanetAvailable(unsigned long nPlanet, BOOL bAvailable);
-    int GetPlanetAvailable(unsigned long nPlanet);
+    BOOL GetPlanetAvailable(unsigned long nPlanet);
     int SetSelectedPlanet(int nPlanet);
     void AutoLevelUpNPCs();
     BOOL KillNPCObject(int nNPC, BOOL bFade);
     BOOL RemoveMember(int nNPC);
     BOOL AddMember(int nNPC, OBJECT_ID oidMember);
     void TransferInventory(CSWSCreature* pCreature);
-    int AddNPC(int nNPC, CSWSCreature* pCreature);
+    BOOL AddNPC(int nNPC, CSWSCreature* pCreature);
     int AddNPC(int nNPC, const CExoString& sTemplate);
     OBJECT_ID GetNPCObject(int nNPC, BOOL bLoad, BOOL bResurrect);
     void DistributeExperience(int nExperience, BOOL bFeedback);

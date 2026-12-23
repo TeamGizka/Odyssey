@@ -209,7 +209,7 @@ public:
     {
     }
     // PC 0x0063E7F0
-    virtual int ClearQuededAnimationCallback()
+    virtual BOOL ClearQuededAnimationCallback()
     {
         return 0;
     }
@@ -358,8 +358,8 @@ public:
     void SetPopUpBubbleDefaultCreatureID(OBJECT_ID oidCreature);
     unsigned short GetCurrentAnimation();
     unsigned short GetLoopingAnimation();
-    int EnableBumpedOutShell(CResRef cShell, float fScale);
-    int DisableBumpedOutShell();
+    BOOL EnableBumpedOutShell(CResRef cShell, float fScale);
+    BOOL DisableBumpedOutShell();
     void EnableDistortion();
     void DisableDistortion();
     BOOL RestoreEnvMap();

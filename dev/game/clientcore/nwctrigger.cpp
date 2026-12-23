@@ -161,7 +161,7 @@ void CSWCTrigger::UpdateTriggerColor(int nMode)
     AurPartTriggerSetHighlight(m_pPartTrigger, true, fFade, true);
 }
 // PC 0x00691470  Xbox 0x000B9670
-void CSWCTrigger::DisplayTrigger(int bDisplay)
+void CSWCTrigger::DisplayTrigger(BOOL bDisplay)
 {
     if (bDisplay != m_bDisplayed)
     {

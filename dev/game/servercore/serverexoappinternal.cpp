@@ -38,7 +38,7 @@ void AurReleaseFrameTexture();
 
 static inline void ServerExoAppTrace(CServerExoApp* = NULL);
 // PC 0x004B26C0  Xbox 0x00215F00
-inline int CStatusSummary::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
+inline BOOL CStatusSummary::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
 {
     ServerExoAppTrace();
     pRes->WriteFieldBYTE(&stStruct, m_bDisplaySPending, "DISPLAYSPENDING");
@@ -61,7 +61,7 @@ inline int CStatusSummary::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
 #include "serverexoapp.h"
 #include "swguisaveload.h"
 // PC 0x004B28E0
-inline int KOTOR_AUTOSAVE_PARAMS::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
+inline BOOL KOTOR_AUTOSAVE_PARAMS::SaveToGFF(CResGFF* pRes, CResStruct& stStruct)
 {
     CResStruct stStatusSummary;
 
@@ -1329,7 +1329,7 @@ BOOL CServerExoAppInternal::IsActionsPending(OBJECT_ID oidObject)
     return FALSE;
 }
 #ifndef _XBOX
-int CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
+BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
     OBJECT_ID oidObject, const Vector& vPosition)
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
@@ -1465,7 +1465,7 @@ Vector CServerExoAppInternal::GetNormalOfPoint(const Vector& vPosition)  // PC 0
     return Vector(0.0f, 0.0f, 1.0f);
 }
 #endif
-int CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  // PC 0x004B5050  Xbox 0x00219E30
+BOOL CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  // PC 0x004B5050  Xbox 0x00219E30
                                                    C2DA* p2DA)
 {
     CExoString sAutoSaveOnEnter;
@@ -1501,7 +1501,7 @@ int CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule,  
     return bAutoSave;
 }
 // PC 0x004B51A0  Xbox 0x0021B550
-int CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
+BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule)
 {
     if (sModule.GetLength() < 1)
     {
@@ -3262,7 +3262,7 @@ BOOL CServerExoAppInternal::SendEnteringStartNewModuleMessage()
     return TRUE;
 }
 // PC 0x004BA820
-int CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
+BOOL CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
 {
     if (GetModule() != NULL && !GetModule()->GetModuleName().IsEmpty())
     {
@@ -4027,7 +4027,7 @@ void CServerExoAppInternal::UpDatePlayerPosition(
     }
 }
 // PC 0x004B1D20  Xbox 0x00219100
-int CServerExoAppInternal::IsInjured(OBJECT_ID oidObject)
+BOOL CServerExoAppInternal::IsInjured(OBJECT_ID oidObject)
 {
     CSWSCreature* pCreature = GetCreatureByGameObjectID(oidObject);
 
@@ -4166,8 +4166,8 @@ void CServerExoAppInternal::SkipPastDialog(OBJECT_ID oidObject)
     }
 }
 // PC 0x004B1FE0  Xbox 0x00219A40
-int CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
-                                               const CResRef& cResRef)
+BOOL CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
+                                                const CResRef& cResRef)
 {
     CGameObject* pObject = NULL;
     CSWSItem* pItem;
@@ -4209,9 +4209,9 @@ int CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
     return nIncludeInSave != 0;
 }
 // PC 0x004B2200  Xbox 0x00215CE0
-int CServerExoAppInternal::ShrinkLineByCreatures(const Vector& vStart,
-                                                 const Vector& vEnd,
-                                                 Vector& vResult)
+BOOL CServerExoAppInternal::ShrinkLineByCreatures(const Vector& vStart,
+                                                  const Vector& vEnd,
+                                                  Vector& vResult)
 {
     EXOXBOXASSERT(GetModule());
     EXOXBOXASSERT(GetModule()->GetArea());
@@ -4514,8 +4514,8 @@ void CServerExoAppInternal::InitializeNetLayer()
 #ifndef _XBOX
 // Dead code: not in the PC executable
 // Xbox 0x0021CF90
-int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
-                                             BOOL bTempWayPoints)
+BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
+                                              BOOL bTempWayPoints)
 {
     if (EnablePathValidation == 0)
     {
@@ -4584,7 +4584,7 @@ int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
     return bInRoom & bWalkable;
 }
 // Dead code: not in the PC executable
-int CServerExoAppInternal::DebugValidatePath_Segment(
+BOOL CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart,
     const Vector& vEnd)
 {

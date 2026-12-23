@@ -32,7 +32,7 @@ public:
     virtual void UpdateSound(BOOL bPlaying);
     virtual void EnableDistortion();
     virtual void DisableDistortion();
-    virtual int SetAnimationInternal(CAurObject* pObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
+    virtual BOOL SetAnimationInternal(CAurObject* pObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject, unsigned char nSubObject, unsigned short nAnimation, float fSpeed, int nFlags, float fBlend);
 
     CAurObject* GetItemAurObject(OBJECT_ID nItemId, unsigned char nSlot);

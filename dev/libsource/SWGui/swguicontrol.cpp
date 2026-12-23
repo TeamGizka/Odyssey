@@ -47,7 +47,7 @@ void CSWGuiControl::HandleLoseMouseFocus()
 {
 }
 // PC 0x004176A0
-void CSWGuiControl::SetEnabled(int bEnabled)
+void CSWGuiControl::SetEnabled(BOOL bEnabled)
 {
 #ifndef _XBOX
     m_bEnabled = bEnabled;
@@ -273,12 +273,12 @@ void CSWGuiSlider::SetMaxValue(int nMaxValue)
     }
 }
 // PC 0x0041C3A0  Xbox 0x00300380
-void CSWGuiListBox::SetActiveControl(CSWGuiControl* pControl, int bNotify)
+void CSWGuiListBox::SetActiveControl(CSWGuiControl* pControl, BOOL bNotify)
 {
     SetSelectedControl(pControl, bNotify);
 }
 // PC 0x0041C3B0  Xbox 0x00300390
-void CSWGuiListBox::SetActive(int bActive)
+void CSWGuiListBox::SetActive(BOOL bActive)
 {
     CSWGuiControl::SetActive(bActive);
     if (m_bActive)
@@ -803,7 +803,7 @@ void CSWGuiListBox::Initialize(const CSWGuiExtent& cExtent, CSWGuiListBox* pProt
 void CSWGuiListBox::InitializeScrollBar(CSWGuiExtent& cExtent,  // PC 0x00419BD0  Xbox 0x002FEAF0
                                       const CSWGuiBorderParams& cBorder,
                                       const CResRef& sArrow,
-                                      const CResRef& sThumb, int bLeft)
+                                      const CResRef& sThumb, BOOL bLeft)
 {
     m_bScrollBarOnLeft = bLeft;
     if (cExtent.m_nWidth > m_cExtent.m_nWidth)
@@ -881,7 +881,7 @@ void CSWGuiListBox::SetExtent(const CSWGuiExtent& cExtent)
     OrganizeControls();
 }
 #ifndef _XBOX
-void CSWGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)  // PC 0x0041C040  Xbox 0x00300090
+void CSWGuiListBox::SetSelectedControl(int nIndex, BOOL bPlaySound)  // PC 0x0041C040  Xbox 0x00300090
 {
     if (m_nSelectedItem != -1)
     {
@@ -908,7 +908,7 @@ void CSWGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)  // PC 0x0041
 }
 #endif
 // PC 0x0041C160  Xbox 0x00300150
-void CSWGuiListBox::SetSelectedControl(CSWGuiControl* pControl, int bPlaySound)
+void CSWGuiListBox::SetSelectedControl(CSWGuiControl* pControl, BOOL bPlaySound)
 {
     SetSelectedControl(m_lItems.IndexOf(pControl), bPlaySound);
 }
@@ -925,8 +925,8 @@ void CSWGuiListBox::SetPadding(int nPadding)
 }
 // PC 0x0041C1D0  Xbox 0x003001C0
 void CSWGuiListBox::AddControls(CExoArrayList<CSWGuiControl*>& aControls,
-                               int bOwnsItems, int bRestoreExtents,
-                               int bHideScrollIcon)
+                               BOOL bOwnsItems, BOOL bRestoreExtents,
+                               BOOL bHideScrollIcon)
 {
     int nID = 0;
     int nCount = aControls.num;
@@ -951,8 +951,8 @@ void CSWGuiListBox::AddControls(CExoArrayList<CSWGuiControl*>& aControls,
 }
 // PC 0x0041C2C0  Xbox 0x003002B0
 void CSWGuiListBox::AddControls(CSWGuiControl** pControls, int nCount,
-                               int bOwnsItems, int bRestoreExtents,
-                               int bHideScrollIcon)
+                               BOOL bOwnsItems, BOOL bRestoreExtents,
+                               BOOL bHideScrollIcon)
 {
     int nID = 0;
 
@@ -1129,7 +1129,7 @@ void CSWGuiListBox::OrganizeUnequal()  // PC 0x00419EE0  Xbox 0x002FEC50
 }
 #endif
 // PC 0x0041A290  Xbox 0x0004CEC0
-inline int CSWGuiListBox::IsOversized()
+inline BOOL CSWGuiListBox::IsOversized()
 {
     TraceListBox();
     return m_nContentHeight + m_nPadding > m_cItemExtent.m_nHeight &&
@@ -1384,7 +1384,7 @@ int CSWGuiListBox::DisplayToolTip()
     return 0;
 }
 // PC 0x0041A820
-void CSWGuiEditbox::HandleFocusChange(int bFocus)
+void CSWGuiEditbox::HandleFocusChange(BOOL bFocus)
 {
     if (bFocus)
     {
@@ -1499,7 +1499,7 @@ void CSWGuiProgressBar::SetCurValue(int nValue)
     }
 }
 // PC 0x00417FE0  Xbox 0x002FD4A0
-void CSWGuiProgressBar::SetStartFromLeft(int bDrawMode)
+void CSWGuiProgressBar::SetStartFromLeft(BOOL bDrawMode)
 {
     if (m_bStartFromLeft != bDrawMode)
     {
@@ -1620,12 +1620,12 @@ void CSWGuiScrollBar::Initialize(const CSWGuiExtent& cExtent,
     return SetExtent(m_cExtent);
 }
 // PC 0x004181D0  Xbox 0x0004DC60
-inline void CSWGuiControl::SetActive(int bActive)
+inline void CSWGuiControl::SetActive(BOOL bActive)
 {
     m_bActive = bActive;
 }
 // PC 0x004181F0  Xbox 0x002FEB90
-void CSWGuiListBox::SetScrollBarExtent(int nWidth, int bUpdate)
+void CSWGuiListBox::SetScrollBarExtent(int nWidth, BOOL bUpdate)
 {
     int nTotalWidth = m_cExtent.m_nWidth;
     if (nTotalWidth != 0)
@@ -1654,7 +1654,7 @@ void CSWGuiListBox::SetScrollBarExtent(int nWidth, int bUpdate)
     }
 }
 // PC 0x00418270  Xbox 0x002FEC10
-void CSWGuiListBox::SetScrollBarOnLeft(int bLeft)
+void CSWGuiListBox::SetScrollBarOnLeft(BOOL bLeft)
 {
     if ((m_bScrollBarOnLeft != 0) == bLeft)
     {
@@ -1734,7 +1734,7 @@ void CSWGuiEditbox::SetExtent(const CSWGuiExtent& cExtent)
     m_cText.SetExtent(cInner);
 }
 // PC 0x004184B0
-void CSWGuiEditbox::SetEnabled(int bEnabled)
+void CSWGuiEditbox::SetEnabled(BOOL bEnabled)
 {
     CSWGuiControl::SetEnabled(bEnabled);
     if (bEnabled)
@@ -1905,7 +1905,7 @@ template <> inline void CExoArrayList<CSWGuiControlEvent>::Allocate(int nSize)  
 }
 #endif
 // PC 0x0041A980
-void CSWGuiNavigable::HandleMouseOver(int bOver)
+void CSWGuiNavigable::HandleMouseOver(BOOL bOver)
 {
     if (bOver)
     {
@@ -2567,7 +2567,7 @@ int CSWGuiListBox::HandleMouseCapturedMovement(int nX, int nY)
     return 1;
 }
 // PC 0x00418960
-void CSWGuiControl::HandleFocusChange(int bFocus)
+void CSWGuiControl::HandleFocusChange(BOOL bFocus)
 {
     if (bFocus && m_pOwner != NULL)
     {
@@ -2583,7 +2583,7 @@ void CSWGuiControl::HandleFocusChange(int bFocus)
     }
 }
 // PC 0x004189A0
-void CSWGuiControl::HandleMouseOver(int bOver)
+void CSWGuiControl::HandleMouseOver(BOOL bOver)
 {
     if (bOver)
     {
@@ -2732,7 +2732,7 @@ void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto,  
 }
 #endif
 // PC 0x00418D00
-void CSWGuiLabel::SetEnabled(int bEnabled)
+void CSWGuiLabel::SetEnabled(BOOL bEnabled)
 {
     CSWGuiControl::SetEnabled(bEnabled);
     if (bEnabled)
@@ -2763,7 +2763,7 @@ void CSWGuiButton::Initialize(const CSWGuiExtent& cExtent, CSWGuiButton* pProto)
                pProto->m_cHilite.m_cParams);
 }
 // PC 0x00418DB0
-void CSWGuiButton::SetEnabled(int bEnabled)
+void CSWGuiButton::SetEnabled(BOOL bEnabled)
 {
     CSWGuiControl::SetEnabled(bEnabled);
     if (bEnabled)
@@ -2782,7 +2782,7 @@ void CSWGuiButton::ReSetFont()
     m_cText.m_cParams.ReSetFont();
 }
 // PC 0x00418E00
-void CSWGuiButton::SetActive(int bActive)
+void CSWGuiButton::SetActive(BOOL bActive)
 {
     CSWGuiControl::SetActive(bActive);
     CSWGuiTextParams* pText = &m_cText.m_cParams;
@@ -2806,7 +2806,7 @@ void CSWGuiButtonToggle::Initialize(const CSWGuiExtent& cExtent,
                pProto->m_cToggleHilite.m_cParams);
 }
 // PC 0x00418E80
-void CSWGuiRadioButton::HandleMouseOver(int bOver)
+void CSWGuiRadioButton::HandleMouseOver(BOOL bOver)
 {
     CSWGuiControl::HandleMouseOver(bOver);
 }
@@ -3398,7 +3398,7 @@ void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00419300
     m_cFill.SetExtent(cFill);
 }
 // PC 0x0041C040  Xbox 0x00300090
-void CSWGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
+void CSWGuiListBox::SetSelectedControl(int nIndex, BOOL bPlaySound)
 {
     if (m_nSelectedItem != -1)
     {
@@ -3827,7 +3827,7 @@ void CSWGuiListBox::OrganizeOversized()  // PC 0x0041A2D0  Xbox 0x002FEFB0
 void CSWGuiListBox::InitializeScrollBar(CSWGuiExtent& cExtent,  // PC 0x00419BD0  Xbox 0x002FEAF0
                                       const CSWGuiBorderParams& cBorder,
                                       const CResRef& sArrow,
-                                      const CResRef& sThumb, int bLeft)
+                                      const CResRef& sThumb, BOOL bLeft)
 {
     m_bScrollBarOnLeft = bLeft;
     if (cExtent.m_nWidth > m_cExtent.m_nWidth)

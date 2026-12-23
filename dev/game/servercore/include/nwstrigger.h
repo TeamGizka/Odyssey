@@ -72,7 +72,7 @@ public:
         return m_lsTransitionDestination;
     }
 
-    int GetTrapFlag() { return m_bTrap; }
+    BOOL GetTrapFlag() { return m_bTrap; }
     int GetDisarmDC() { return m_nTrapDisarmDC; }
     OBJECT_ID GetCreator() { return m_oidCreator; }
     void SetFlagged(BOOL bFlagged) { m_bTrapFlagged = bFlagged; }
@@ -88,7 +88,7 @@ public:
     BOOL InTrigger(Vector const&);
     void LoadTriggerGeometry(CResGFF*, CResList&);
     void CreateNewGeometry(float, Vector const&, CSWSArea*);
-    BOOL GetCanFireMineOnObject(OBJECT_ID, int);
+    BOOL GetCanFireMineOnObject(OBJECT_ID, BOOL);
     void OnEnterMine(BOOL);
     void SetCreator(OBJECT_ID);
     BOOL GetClosestPointWithinTrigger(Vector const&, Vector*);
@@ -184,7 +184,7 @@ public:
     {
         m_bAutoRemoveKey = nAutoRemoveKey;
     }
-    int GetAutoRemoveKey()
+    BOOL GetAutoRemoveKey()
     {
         return m_bAutoRemoveKey;
     }

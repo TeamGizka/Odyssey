@@ -20,16 +20,16 @@ public:
     float ComputeHeight(Vector vPosition, int nFace);
     float ComputeHeight(int nFace, Vector vPosition);
     int LoadWalkMesh(int nType);
-    int CheckAABBWalkable(Vector vMin, Vector vMax,
-                          CSWRoomSurfaceMeshHitInfo& hitInfo);
-    int CheckAABBAll(Vector vMin, Vector vMax,
-                     CSWRoomSurfaceMeshHitInfo& hitInfo);
-    int ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd,
-                                   Vector& vClippedStart, Vector& vClippedEnd,
-                                   float& fStartT, float& fEndT, int& nFace);
-    int NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
-                             const float& fMinHeight, const float& fMaxHeight, const float& fRadius,
-                             CWalkHitInfo* pHitInfo);
+    BOOL CheckAABBWalkable(Vector vMin, Vector vMax,
+                           CSWRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBAll(Vector vMin, Vector vMax,
+                      CSWRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd,
+                                    Vector& vClippedStart, Vector& vClippedEnd,
+                                    float& fStartT, float& fEndT, int& nFace);
+    BOOL NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
+                              const float& fMinHeight, const float& fMaxHeight, const float& fRadius,
+                              CWalkHitInfo* pHitInfo);
     void TransformToWorld();
     int WeldRoom(CSWSRoom& other, float fTolerance);
     void ComputeMeshNormals();

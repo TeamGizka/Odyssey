@@ -393,7 +393,7 @@ void CServerExoApp::UpdateSubareasOnMoveTo(OBJECT_ID oidObject,
     m_pcExoAppInternal->UpdateSubareasOnMoveTo(oidObject, vFrom, vTo);
 }
 // PC 0x004AEAE0  Xbox 0x0015E950
-int CServerExoApp::IsActionsPending(OBJECT_ID oidObject)
+BOOL CServerExoApp::IsActionsPending(OBJECT_ID oidObject)
 {
     return m_pcExoAppInternal->IsActionsPending(oidObject);
 }
@@ -414,14 +414,14 @@ int CServerExoApp::GetRoomIndex(const CResRef& cAreaResRef,
     return nRoomIndex;
 }
 // PC 0x004AEB40  Xbox 0x0015E9B0
-int CServerExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
-                                       const CResRef& cResRef)
+BOOL CServerExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
+                                        const CResRef& cResRef)
 {
     return m_pcExoAppInternal->CreatureAcquireItem(oidObject, cResRef);
 }
 #ifndef _XBOX
-int CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,  // PC 0x004AEB50
-                                    const Vector& vPosition)
+BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,  // PC 0x004AEB50
+                                     const Vector& vPosition)
 {
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
@@ -449,8 +449,8 @@ void CServerExoApp::ClearAreaCache()
     m_pcExoAppInternal->ClearAreaCache();
 }
 // PC 0x004AEBB0  Xbox 0x0015EA80
-int CServerExoApp::ShrinkLineByCreatures(const Vector& vStart,
-                                         const Vector& vEnd, Vector& vResult)
+BOOL CServerExoApp::ShrinkLineByCreatures(const Vector& vStart,
+                                          const Vector& vEnd, Vector& vResult)
 {
     return m_pcExoAppInternal->ShrinkLineByCreatures(vStart, vEnd, vResult);
 }
@@ -473,12 +473,12 @@ void CServerExoApp::GetMoveToWorldTime(
         nCalendarDay, nHour, nMinute, nSecond, nMillisecond, nYear, nMonth);
 }
 // PC 0x004AEBE0  Xbox 0x0015EAB0
-int CServerExoApp::GetModulePreviouslyVisited(const CExoString& sModule)
+BOOL CServerExoApp::GetModulePreviouslyVisited(const CExoString& sModule)
 {
     return m_pcExoAppInternal->GetModulePreviouslyVisited(sModule);
 }
 // PC 0x004AEBF0
-int CServerExoApp::ExecuteLoadModule(const CExoString& sModule)
+BOOL CServerExoApp::ExecuteLoadModule(const CExoString& sModule)
 {
     return m_pcExoAppInternal->ExecuteLoadModule(sModule);
 }
@@ -649,7 +649,7 @@ CConnectionLib* CServerExoApp::GetConnectionLib()
     return m_pcExoAppInternal->m_pConnectionLib;
 }
 // PC 0x004AEE40  Xbox 0x0015ED10
-int CServerExoApp::IsInjured(OBJECT_ID oidObject)
+BOOL CServerExoApp::IsInjured(OBJECT_ID oidObject)
 {
     OBJECT_ID oidServer =
         m_pcExoAppInternal->ClientToServerObjectId(oidObject);
@@ -790,12 +790,12 @@ void CServerExoApp::SetIgnoreConversationStartRange(BOOL bIgnore)
     m_pcExoAppInternal->m_bIgnoreConversationStartRange = bIgnore;
 }
 // PC 0x004AF040  Xbox 0x0015EF00
-int CServerExoApp::GetIgnoreConversationStartRange()
+BOOL CServerExoApp::GetIgnoreConversationStartRange()
 {
     return m_pcExoAppInternal->m_bIgnoreConversationStartRange;
 }
 // PC 0x004AF050  Xbox 0x0015EF10
-int CServerExoApp::GetLoadFromSaveGame()
+BOOL CServerExoApp::GetLoadFromSaveGame()
 {
     return m_pcExoAppInternal->m_bLoadFromSaveGame;
 }
@@ -805,7 +805,7 @@ void CServerExoApp::SetLoadFromSaveGame(BOOL bLoadFromSaveGame)
     m_pcExoAppInternal->m_bLoadFromSaveGame = bLoadFromSaveGame;
 }
 // PC 0x004AF070  Xbox 0x0015EF30
-int CServerExoApp::GetButtonMashCheck()
+BOOL CServerExoApp::GetButtonMashCheck()
 {
     return m_pcExoAppInternal->m_bButtonMashCheck;
 }

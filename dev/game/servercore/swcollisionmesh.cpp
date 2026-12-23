@@ -106,7 +106,7 @@ int CSWCollisionMesh::LoadMesh(int nType)
     return nResult;
 }
 // PC 0x00596890  Xbox 0x00168710
-int CSWCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
+BOOL CSWCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 {
     m_bBinary = FALSE;
     return 1;
@@ -272,8 +272,8 @@ BOOL CSWCollisionMesh::GetMeshBoundingBox(Vector& vMin, Vector& vMax)
     return bFirst;
 }
 // PC 0x00596E40  Xbox 0x00169B80
-int CSWCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond,
-                                     Vector& vThird, Vector& vFourth)
+BOOL CSWCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond,
+                                      Vector& vThird, Vector& vFourth)
 {
     if (m_pVertices == NULL)
     {

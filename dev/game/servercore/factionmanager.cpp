@@ -322,7 +322,7 @@ BOOL CFactionManager::LoadReputations()
     return bSuccess;
 }
 // PC 0x0052BBE0  Xbox 0x0023E3E0
-int CFactionManager::LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList)
+BOOL CFactionManager::LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList)
 {
     int bSuccess;
     CResStruct stRep;

@@ -207,8 +207,8 @@ void CSWGuiInGameInventory::SetNextFilter()
     m_lblInv.m_cText.m_cParams.SetText(sText);
 }
 // PC 0x006B2C90  Xbox 0x000E8750
-int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
-                                       int nSlot)
+BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
+                                        int nSlot)
 {
     int bResult = FALSE;
     if (pItem == NULL)

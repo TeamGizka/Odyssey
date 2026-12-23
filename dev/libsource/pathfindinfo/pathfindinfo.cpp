@@ -59,7 +59,7 @@ void CPathfindInformation::ResetInterTileSearchData()
     ResetIntraTileSearchData();
 }
 // PC 0x005D0160  Xbox 0x0015D630
-int CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
+BOOL CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
 {
     int nIntersections = 0;
     Vector vFrom;

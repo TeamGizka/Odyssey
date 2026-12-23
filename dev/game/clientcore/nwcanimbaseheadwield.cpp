@@ -214,9 +214,9 @@ BOOL CSWCAnimBaseHeadWield::SetOverlayAnimation(unsigned short nAnimation,
                                              bLoop);
 }
 // PC 0x006994A0  Xbox 0x000C4FB0
-int CSWCAnimBaseHeadWield::SetAnimationVisemes(float* pfWeights,
-                                               float* pfTimes, int nCount,
-                                               float fLength)
+BOOL CSWCAnimBaseHeadWield::SetAnimationVisemes(float* pfWeights,
+                                                float* pfTimes, int nCount,
+                                                float fLength)
 {
     if (pfWeights != NULL && pfTimes != NULL)
     {
@@ -314,10 +314,10 @@ BOOL CSWCAnimBaseHeadWield::SetAnimationOnSubObject(unsigned char nModel,
     }
 }
 // PC 0x006996B0  Xbox 0x000C5250
-int CSWCAnimBaseHeadWield::SetAnimationInternal(CAurObject* pObject,
-                                                unsigned short nAnimation,
-                                                float fSpeed, int nFlags,
-                                                float fTime)
+BOOL CSWCAnimBaseHeadWield::SetAnimationInternal(CAurObject* pObject,
+                                                 unsigned short nAnimation,
+                                                 float fSpeed, int nFlags,
+                                                 float fTime)
 {
     return CSWCAnimBase::SetAnimationInternal(pObject, nAnimation, fSpeed,
                                               nFlags, fTime);
@@ -331,13 +331,13 @@ int CSWCAnimBaseHeadWield::SetAnimationOnSubObjectInternal(
         pObject, nModel, nAnimation, fSpeed, nFlags, fTime);
 }
 // PC 0x006996D0  Xbox 0x000C5270
-int CSWCAnimBaseHeadWield::AddAnimationFlag(int nFlag)
+BOOL CSWCAnimBaseHeadWield::AddAnimationFlag(int nFlag)
 {
     return CSWCAnimBase::AddAnimationFlagInternal(m_pModel, nFlag) &&
            CSWCAnimBase::AddAnimationFlagInternal(m_pHeadModel, nFlag);
 }
 // PC 0x00699730  Xbox 0x000C52D0
-int CSWCAnimBaseHeadWield::RemoveAnimationFlag(int nFlag)
+BOOL CSWCAnimBaseHeadWield::RemoveAnimationFlag(int nFlag)
 {
     return CSWCAnimBase::RemoveAnimationFlagInternal(m_pModel, nFlag) &&
            CSWCAnimBase::RemoveAnimationFlagInternal(m_pHeadModel, nFlag);
@@ -355,23 +355,23 @@ void CSWCAnimBaseHeadWield::TurnOffShadows()
     return CSWCAnimBaseWield::TurnOffShadows();
 }
 // PC 0x006997F0  Xbox 0x000C5390
-void CSWCAnimBaseHeadWield::UpdateSound(int nEvent)
+void CSWCAnimBaseHeadWield::UpdateSound(BOOL bPlaying)
 {
-    return CSWCAnimBaseWield::UpdateSound(nEvent);
+    return CSWCAnimBaseWield::UpdateSound(bPlaying);
 }
 // PC 0x00699800  Xbox 0x000C53A0
-int CSWCAnimBaseHeadWield::EnableBumpedOutShell(const CResRef& sShell,
-                                                float fScale)
+BOOL CSWCAnimBaseHeadWield::EnableBumpedOutShell(const CResRef& sShell,
+                                                 float fScale)
 {
     return CSWCAnimBaseHead::EnableBumpedOutShell(sShell, fScale);
 }
 // PC 0x00699810  Xbox 0x000C53B0
-int CSWCAnimBaseHeadWield::DisableBumpedOutShell()
+BOOL CSWCAnimBaseHeadWield::DisableBumpedOutShell()
 {
     return CSWCAnimBaseHead::DisableBumpedOutShell();
 }
 // PC 0x00699820  Xbox 0x000C53C0
-int CSWCAnimBaseHeadWield::SetMotionBlur(BOOL bBlur)
+BOOL CSWCAnimBaseHeadWield::SetMotionBlur(BOOL bBlur)
 {
     return CSWCAnimBaseHead::SetMotionBlur(bBlur);
 }
@@ -426,7 +426,7 @@ void CSWCAnimBaseHeadWield::ShowHeadItem()
     }
 }
 // PC 0x00699C10  Xbox 0x000C57B0
-int CSWCAnimBaseHeadWield::GetBoundingRect(CSWGuiExtent& extent)
+BOOL CSWCAnimBaseHeadWield::GetBoundingRect(CSWGuiExtent& extent)
 {
     NWCANIMBASEHEADWIELD_TRACE();
     if (m_pHeadModel != NULL)

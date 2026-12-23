@@ -117,7 +117,7 @@ int CClientExoApp::GetClientLanguage()
     return m_pcExoAppInternal->m_nClientLanguage;
 }
 // PC 0x005ED4D0
-int CClientExoApp::IsClientImeUI()
+BOOL CClientExoApp::IsClientImeUI()
 {
     return m_pcExoAppInternal->m_bClientImeUI;
 }
@@ -337,7 +337,7 @@ void CClientExoApp::AttachPlayerGameObjectToArea()
     m_pcExoAppInternal->AttachPlayerGameObjectToArea();
 }
 // PC 0x005ED730  Xbox 0x0001B5F0
-int CClientExoApp::InitializeInGameGUI()
+BOOL CClientExoApp::InitializeInGameGUI()
 {
     return m_pcExoAppInternal->InitializeInGameGUI();
 }
@@ -395,8 +395,8 @@ BOOL CClientExoApp::MainLoop()
     return m_pcExoAppInternal->MainLoop();
 }
 // PC 0x005ED7E0  Xbox 0x0001B690
-int CClientExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
-                                       const CResRef& cResRef)
+BOOL CClientExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
+                                        const CResRef& cResRef)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     oidObject = pServer->ClientToServerObjectId(oidObject);
@@ -429,9 +429,9 @@ int CClientExoApp::SetDebugMode(int nDebugMode)
     return m_pcExoAppInternal->SetDebugMode(nDebugMode);
 }
 #ifndef _XBOX
-int CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // PC 0x005ED860
-                                 const CExoString& sLoadMusic,
-                                 const CExoString& sLoadScreen, unsigned long nPlayerId)
+BOOL CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // PC 0x005ED860
+                                  const CExoString& sLoadMusic,
+                                  const CExoString& sLoadScreen, unsigned long nPlayerId)
 {
     return m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen,
                                              nPlayerId);
@@ -480,7 +480,7 @@ int CClientExoApp::GetHitCheckMaterialMask()
 }
 
 #ifndef _XBOX
-int CClientExoApp::SetVideoMode(unsigned long nVideoMode)  // PC 0x005ED8D0
+BOOL CClientExoApp::SetVideoMode(unsigned long nVideoMode)  // PC 0x005ED8D0
 {
     return m_pcExoAppInternal->SetVideoMode(nVideoMode, 0);
 }
@@ -572,7 +572,7 @@ void CClientExoApp::TurnOffKeyboardModal()
     m_pcExoAppInternal->TurnOffKeyboardModal();
 }
 // PC 0x005EDA30  Xbox 0x0001B880
-int CClientExoApp::IsPlayerCreature(CSWCCreature* pCreature)
+BOOL CClientExoApp::IsPlayerCreature(CSWCCreature* pCreature)
 {
     return m_pcExoAppInternal->IsPlayerCreature(pCreature);
 }
@@ -631,7 +631,7 @@ CExoString& CClientExoApp::GetPlayerCharacterName()
     return m_pcExoAppInternal->GetPlayerCharacterName();
 }
 // PC 0x005EDAC0  Xbox 0x0001B910
-int CClientExoApp::GetPlayerCharacterSet()
+BOOL CClientExoApp::GetPlayerCharacterSet()
 {
     return m_pcExoAppInternal->m_bPlayerCharacterNameSet;
 }
@@ -664,7 +664,7 @@ CSWMiniGame* CClientExoApp::GetMiniGame()
     }
 }
 // PC 0x005EDB20
-int CClientExoApp::PlayLoadModuleMovies()
+BOOL CClientExoApp::PlayLoadModuleMovies()
 {
     return m_pcExoAppInternal->PlayLoadModuleMovies();
 }
@@ -674,12 +674,12 @@ int CClientExoApp::PlayMovie(const CExoString& sMovie, int& nResult, BOOL bAnyBu
     return m_pcExoAppInternal->PlayMovie(sMovie, nResult, bAnyButtonSkips, bNoMusic);
 }
 // PC 0x005EDB40  Xbox 0x0001B980
-int CClientExoApp::IsMoviePlaying()
+BOOL CClientExoApp::IsMoviePlaying()
 {
     return m_pcExoAppInternal->IsMoviePlaying();
 }
 // PC 0x005EDB50  Xbox 0x0001B990
-int CClientExoApp::AddMoveToModuleMovie(const CExoString& sMovie)
+BOOL CClientExoApp::AddMoveToModuleMovie(const CExoString& sMovie)
 {
     return m_pcExoAppInternal->AddMoveToModuleMovie(sMovie);
 }
@@ -710,7 +710,7 @@ void CClientExoApp::BarkString(OBJECT_ID oidObject, const CExoString& sText,
     m_pcExoAppInternal->BarkString(oidObject, sText, cSound, bForceVisible);
 }
 // PC 0x005EDBC0  Xbox 0x0001BA00
-int CClientExoApp::IsSoundPlayingInDialog()
+BOOL CClientExoApp::IsSoundPlayingInDialog()
 {
     return m_pcExoAppInternal->IsSoundPlayingInDialog();
 }
@@ -730,12 +730,12 @@ void CClientExoApp::EnableInput()
     m_pcExoAppInternal->EnableInput();
 }
 // PC 0x005EDC00  Xbox 0x0001BA40
-int CClientExoApp::DismissInGameGUI()
+BOOL CClientExoApp::DismissInGameGUI()
 {
     return m_pcExoAppInternal->DismissInGameGUI();
 }
 // PC 0x005EDC10  Xbox 0x0001BA50
-int CClientExoApp::GetPausedByCombat()
+BOOL CClientExoApp::GetPausedByCombat()
 {
     return m_pcExoAppInternal->GetPausedByCombat();
 }
@@ -755,7 +755,7 @@ void CClientExoApp::RunDeathSequence()
     m_pcExoAppInternal->RunDeathSequence();
 }
 // PC 0x005EDC50
-int CClientExoApp::SetGameOver(BOOL bGameOver)
+BOOL CClientExoApp::SetGameOver(BOOL bGameOver)
 {
     return m_pcExoAppInternal->SetGameOver(bGameOver);
 }
@@ -786,7 +786,7 @@ void CClientExoApp::SetDialogSent(BOOL bSent)
     m_pcExoAppInternal->m_bDialogSent = bSent;
 }
 // Dead code: not in the PC executable
-int CClientExoApp::GetDialogSent()
+BOOL CClientExoApp::GetDialogSent()
 {
     return m_pcExoAppInternal->m_bDialogSent;
 }
@@ -796,7 +796,7 @@ void CClientExoApp::SetDialogModelsSent(BOOL bSent)
     m_pcExoAppInternal->m_bDialogModelsSent = bSent;
 }
 // Dead code: not in the PC executable
-int CClientExoApp::GetDialogModelsSent()
+BOOL CClientExoApp::GetDialogModelsSent()
 {
     return m_pcExoAppInternal->m_bDialogModelsSent;
 }
@@ -899,7 +899,7 @@ OBJECT_ID CClientExoApp::GetFutureLeader()
     return m_pcExoAppInternal->m_oidFutureLeader;
 }
 // Dead code: not in the PC executable
-int CClientExoApp::GetEndGamePending()
+BOOL CClientExoApp::GetEndGamePending()
 {
     return m_pcExoAppInternal->m_bEndGamePending;
 }
@@ -912,7 +912,7 @@ void CClientExoApp::SetEndGamePending(BOOL bPending, float fDelay, BOOL bShowDea
     pInternal->m_bShowEndGameDeathMessage = bShowDeathMessage;
 }
 // PC 0x005EDE40  Xbox 0x0001BC70
-int CClientExoApp::PlayRumblePattern(int nPattern)
+BOOL CClientExoApp::PlayRumblePattern(int nPattern)
 {
     return m_pcExoAppInternal->PlayRumblePattern(nPattern);
 }
@@ -958,7 +958,7 @@ void CClientExoApp::SetAutoPaused(BOOL bAuto, unsigned char nPauseType)
     m_pcExoAppInternal->SetAutoPaused(bAuto, nPauseType);
 }
 // PC 0x005EDEF0  Xbox 0x0001BD20
-int CClientExoApp::GetAutoPaused()
+BOOL CClientExoApp::GetAutoPaused()
 {
 #ifdef _XBOX
     return m_pcExoAppInternal->m_PauseFlags.m_Bits.m_bAutoPaused;
@@ -1084,13 +1084,13 @@ CExoString& CClientExoApp::GetLiveContentName(int nIndex)
 }
 // Dead code: not in the PC executable
 // Xbox 0x0001BEF0
-int CClientExoApp::GetLiveContentExists(int nIndex)
+BOOL CClientExoApp::GetLiveContentExists(int nIndex)
 {
     return m_pcExoAppInternal->m_aLiveContentNames[nIndex].m_bExists;
 }
 // Dead code: not in the PC executable
 // Xbox 0x0001BF10
-int CClientExoApp::GetLiveContentCorrupt(int nIndex)
+BOOL CClientExoApp::GetLiveContentCorrupt(int nIndex)
 {
     return m_pcExoAppInternal->m_aLiveContentNames[nIndex].m_bCorrupt;
 }
@@ -1170,7 +1170,7 @@ void CClientExoApp::BusyWaitMuteSound()
     m_pcExoAppInternal->BusyWaitMuteSound();
 }
 // PC 0x005EE140  Xbox 0x0001C050
-int CClientExoApp::GetPazaakIsRunning()
+BOOL CClientExoApp::GetPazaakIsRunning()
 {
     return m_pcExoAppInternal->m_PazaakState.m_bIsRunning;
 }
@@ -1195,7 +1195,7 @@ void CClientExoApp::ShowMouse(int nFlags)
     m_pcExoAppInternal->ShowMouse(nFlags);
 }
 #ifndef _XBOX
-int CClientExoApp::GetCharacterChangeInProgress()  // PC 0x005EE190
+BOOL CClientExoApp::GetCharacterChangeInProgress()  // PC 0x005EE190
 {
     return m_pcExoAppInternal->m_bCharacterChangeInProgress;
 }
@@ -1222,7 +1222,7 @@ void CClientExoApp::StopCreditSequence()
     m_pcExoAppInternal->StopCreditSequence();
 }
 // PC 0x005EE1E0
-int CClientExoApp::GetCreditSequenceInProgress()
+BOOL CClientExoApp::GetCreditSequenceInProgress()
 {
     return m_pcExoAppInternal->m_bCreditSequenceInProgress;
 }
@@ -1248,7 +1248,7 @@ OBJECT_ID CClientExoApp::GetLastClickedOnTarget()
 }
 #endif
 #ifndef _XBOX
-int CClientExoApp::AddMovieToMovieQueue(const CExoString& sMovie, int nFlags)  // PC 0x005EE210
+BOOL CClientExoApp::AddMovieToMovieQueue(const CExoString& sMovie, int nFlags)  // PC 0x005EE210
 {
     return m_pcExoAppInternal->AddMovieToMovieQueue(sMovie, nFlags);
 }
@@ -1292,18 +1292,18 @@ CExoString CClientExoApp::GetDisplayCharacterForKey(int nKey)
     return m_pcExoAppInternal->GetDisplayCharacterForKey(nKey);
 }
 // PC 0x005EE2B0
-int CClientExoApp::IsValidResolution(unsigned long nWidth,
-                                     unsigned long nHeight)
+BOOL CClientExoApp::IsValidResolution(unsigned long nWidth,
+                                      unsigned long nHeight)
 {
     return m_pcExoAppInternal->IsValidResolution(nWidth, nHeight);
 }
 #ifndef _XBOX
-int CClientExoApp::GetAllowHighMonitorFrequency()  // PC 0x005EE2C0
+BOOL CClientExoApp::GetAllowHighMonitorFrequency()  // PC 0x005EE2C0
 {
     return m_pcExoAppInternal->m_bAllowHighMonitorFrequency;
 }
 #endif
-void CClientExoApp::PlayerListChange(unsigned long, int, int)  // PC 0x005C5630
+void CClientExoApp::PlayerListChange(unsigned long, BOOL, BOOL)  // PC 0x005C5630
 {
 }
 #ifndef _XBOX

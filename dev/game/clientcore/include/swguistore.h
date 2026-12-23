@@ -75,7 +75,7 @@ public:
     void SellItem(CSWSItem*);
     void SellItemCallback(CSWGuiControl*);
     int CreateItemEntry(int&, CExoArrayList<CSWGuiControl*>&, OBJECT_ID,
-                        int);
+                        BOOL);
     void OnControlInvAButton(CSWGuiControl*);
     void OnControlStoreAButton(CSWGuiControl*);
     void DeleteItemEntries();

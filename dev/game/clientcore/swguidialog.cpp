@@ -247,7 +247,7 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
     }
 }
 // PC 0x006A7390
-int CSWGuiDialog::HandleSelectReply(CSWGuiControl* pControl)
+BOOL CSWGuiDialog::HandleSelectReply(CSWGuiControl* pControl)
 {
     SWGUIDIALOG_TRACE();
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -688,7 +688,7 @@ void CSWGuiDialogCinematic::ShowDialogMessage()
     pGui->m_pDialogLetterbox->SetExtentSpecial(cExtent);
 }
 // PC 0x006A7E20  Xbox 0x000D40D0
-int CSWGuiDialogCinematic::SelectReply(int nReply)
+BOOL CSWGuiDialogCinematic::SelectReply(int nReply)
 {
     if (CSWGuiDialog::SelectReply(nReply))
     {

@@ -171,7 +171,7 @@ public:
     unsigned long PlotPathInArea(CPathfindInformation* pPathfind, unsigned long nFlags);
     unsigned long PlotPath(CPathfindInformation* pPathfind, unsigned long nFlags);
     void SetIntraAreaGoal(CPathfindInformation* pPathfind);
-    int DoUpdate();
+    BOOL DoUpdate();
     void UpdateTime(unsigned long nDay, unsigned long nTime,
                     unsigned long nDeltaTime);
     void TimeStopSanityCheck();

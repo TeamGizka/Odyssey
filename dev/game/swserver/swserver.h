@@ -18,7 +18,7 @@ const OBJECT_ID SWSERVER_INVALID_OBJECT_ID = 0x7f000000;
 unsigned int __stdcall Input(void* pData);
 int GetInstanceNumber();
 void ReleaseInstanceNumber();
-void ProcessCommandLine(int argc, char** argv, int& bRunModule);
+void ProcessCommandLine(int argc, char** argv, BOOL& bRunModule);
 void ProcessKeyboardInput();
 BOOL AdminLoadModule(char* szModule);
 BOOL AdminLoadGame(int nSlot);

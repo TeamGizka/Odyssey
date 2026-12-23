@@ -57,10 +57,10 @@ public:
     {
         m_cExtent = cExtent;
     }
-    virtual void SetActiveControl(CSWGuiControl* pControl, int bPlaySound)  // PC 0x005B5E90  Xbox 0x0015C270
+    virtual void SetActiveControl(CSWGuiControl* pControl, BOOL bPlaySound)  // PC 0x005B5E90  Xbox 0x0015C270
     {
     }
-    SWGUI_PCVIRTUAL void HandleMouseOver(int bOver)  // PC 0x0060E760
+    SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver)  // PC 0x0060E760
     {
     }
     SWGUI_PCVIRTUAL int HandleMouseCapturedMovement(int nX, int nY)  // PC 0x00409EB0
@@ -136,7 +136,7 @@ public:
     {
     }
 #endif
-    SWGUI_PCVIRTUAL void HandleMouseOver(int bOver);
+    SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver);
     SWGUI_PCVIRTUAL void HandleLMouseDown();
     SWGUI_PCVIRTUAL void HandleLMouseUp();
     SWGUI_PCVIRTUAL void HandleRMouseUp();
@@ -155,7 +155,7 @@ public:
     virtual void Draw(float fElapsed)
     {
     }
-    virtual void HandleInputEvent(int nEvent, int nState); virtual void SetActive(int bActive);
+    virtual void HandleInputEvent(int nEvent, int nState); virtual void SetActive(BOOL bActive);
 #ifdef _XBOX
     virtual int HitCheckMouse(int nX, int nY);
 #else
@@ -222,10 +222,10 @@ public:
         return NULL;
     }
 
-    SWGUI_PCVIRTUAL void HandleFocusChange(int bFocus);
+    SWGUI_PCVIRTUAL void HandleFocusChange(BOOL bFocus);
     SWGUI_PCVIRTUAL int GetIsSelectable();
     SWGUI_PCVIRTUAL void HandleRMouseDown();
-    SWGUI_PCVIRTUAL void SetEnabled(int bEnabled);
+    SWGUI_PCVIRTUAL void SetEnabled(BOOL bEnabled);
     // PC 0x004015A0
     SWGUI_PCVIRTUAL void ReSetFont()
     {
@@ -254,11 +254,11 @@ public:
     int GetIsChild(CSWGuiControl* pControl);
 
 
-    void SetVisible(int bVisible)
+    void SetVisible(BOOL bVisible)
     {
         m_bVisible = bVisible;
     }
-    void SetShown(int bShown)
+    void SetShown(BOOL bShown)
     {
         m_bVisible = bShown;
     }
@@ -273,7 +273,7 @@ public:
 #endif
     }
 
-    void SetFocusable(int bFocusable)
+    void SetFocusable(BOOL bFocusable)
     {
         m_bFocusable = bFocusable;
     }
@@ -357,7 +357,7 @@ public:
     }
 #endif
 
-    SWGUI_PCVIRTUAL void HandleMouseOver(int bOver);
+    SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver);
     virtual void HandleInputEvent(int nEvent, int nState);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
     // PC 0x00641DB0
@@ -392,7 +392,7 @@ public:
         return this;
     }
 
-    SWGUI_PCVIRTUAL void SetEnabled(int bEnabled);
+    SWGUI_PCVIRTUAL void SetEnabled(BOOL bEnabled);
     SWGUI_PCVIRTUAL void ReSetFont();
 #ifdef _XBOX
 
@@ -467,7 +467,7 @@ public:
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void HandleInputEvent(int nEvent, int nState);
-    virtual void SetActive(int bActive);
+    virtual void SetActive(BOOL bActive);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
     // PC 0x00641DB0
     virtual CSWGuiButton* AsButton()
@@ -475,7 +475,7 @@ public:
         return this;
     }
 
-    SWGUI_PCVIRTUAL void SetEnabled(int bEnabled);
+    SWGUI_PCVIRTUAL void SetEnabled(BOOL bEnabled);
     SWGUI_PCVIRTUAL void ReSetFont();
     virtual void Initialize(const CSWGuiExtent& cExtent,
                             const CSWGuiTextParams& cText,
@@ -598,7 +598,7 @@ public:
         EVENT_DOUBLE_CLICK = 505
     };
 
-    void SetScrollOnly(int bScrollOnly)
+    void SetScrollOnly(BOOL bScrollOnly)
     {
         m_bScrollOnly = bScrollOnly;
     }
@@ -607,7 +607,7 @@ public:
     virtual ~CSWGuiListBox();
     using CSWGuiObject::SetExtent;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
-    virtual void SetActiveControl(CSWGuiControl* pControl, int bNotify);
+    virtual void SetActiveControl(CSWGuiControl* pControl, BOOL bNotify);
     SWGUI_PCVIRTUAL int HandleMouseCapturedMovement(int nX, int nY);
     SWGUI_PCVIRTUAL void HandleLMouseDown();
     SWGUI_PCVIRTUAL void HandleLMouseUp();
@@ -619,7 +619,7 @@ public:
 
     virtual void Draw(float fElapsed);
     virtual void HandleInputEvent(int nEvent, int nState);
-    virtual void SetActive(int bActive);
+    virtual void SetActive(BOOL bActive);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
     // PC 0x00641DB0
     virtual CSWGuiListBox* AsListBox()
@@ -636,8 +636,8 @@ public:
     virtual void InitializeScrollBar(CSWGuiExtent& cExtent,
                                      const CSWGuiBorderParams& cBorder,
                                      const CResRef& sUpArrow,
-                                     const CResRef& sDownArrow, int bLeft);
-    SWGUI_PCVIRTUAL void SetSelectOnLeftClick(int bSelect)  // PC 0x0041B120
+                                     const CResRef& sDownArrow, BOOL bLeft);
+    SWGUI_PCVIRTUAL void SetSelectOnLeftClick(BOOL bSelect)  // PC 0x0041B120
     {
 #ifndef _XBOX
         m_bSelectOnLeftClick = bSelect;
@@ -645,10 +645,10 @@ public:
     }
 
     static void UpdateArrowPulsing(float fElapsed);
-    void SetScrollBarExtent(int nWidth, int bUpdate);
-    void SetScrollBarOnLeft(int bLeft);
+    void SetScrollBarExtent(int nWidth, BOOL bUpdate);
+    void SetScrollBarOnLeft(BOOL bLeft);
     int GetScrollRange();
-    int IsOversized();
+    BOOL IsOversized();
     void OrganizeUnequal();
     void OrganizeOversized();
 
@@ -679,14 +679,14 @@ public:
 
     int GetSelectedIndex();
     void ClearItems();
-    void AddControls(CExoArrayList<CSWGuiControl*>& aControls, int nA,
-                     int nB, int nC);
-    void AddControls(CSWGuiControl** pControls, int nCount, int nA, int nB,
-                     int nC);
+    void AddControls(CExoArrayList<CSWGuiControl*>& aControls, BOOL bOwnsItems,
+                     BOOL bRestoreExtents, BOOL bHideScrollIcon);
+    void AddControls(CSWGuiControl** pControls, int nCount, BOOL bOwnsItems, BOOL bRestoreExtents,
+                     BOOL bHideScrollIcon);
 
-    void SetShowScrollBar(int bShow) { m_bShowScrollBar = bShow; }
-    void SetSelectedControl(CSWGuiControl* pControl, int bNotify);
-    void SetSelectedControl(int nIndex, int bNotify);
+    void SetShowScrollBar(BOOL bShow) { m_bShowScrollBar = bShow; }
+    void SetSelectedControl(CSWGuiControl* pControl, BOOL bNotify);
+    void SetSelectedControl(int nIndex, BOOL bNotify);
     int GetNumItems()
     {
         return m_lItems.num;
@@ -835,7 +835,7 @@ public:
 
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue);
-    void SetStartFromLeft(int bDrawMode);
+    void SetStartFromLeft(BOOL bDrawMode);
 
     int m_nMaxValue;
     int m_nCurValue;
@@ -855,13 +855,13 @@ public:
     virtual void HandleKeyPress(int nKey);
     virtual void Draw(float);
     virtual void SetExtent(CSWGuiExtent const&);
-    SWGUI_PCVIRTUAL void SetEnabled(int);
+    SWGUI_PCVIRTUAL void SetEnabled(BOOL);
     void SetFocus();
     SWGUI_PCVIRTUAL int GetIsSelectable();
     SWGUI_PCVIRTUAL void HandleLMouseDown();
     SWGUI_PCVIRTUAL void HandleLMouseUp();
     SWGUI_PCVIRTUAL void ReSetFont();
-    SWGUI_PCVIRTUAL void HandleFocusChange(int);
+    SWGUI_PCVIRTUAL void HandleFocusChange(BOOL);
     CSWGuiEditbox();
 #ifndef _XBOX
     virtual ~CSWGuiEditbox()  // PC 0x0041C740
@@ -888,7 +888,7 @@ public:
     }
 #endif
 
-    SWGUI_PCVIRTUAL void HandleMouseOver(int bOver);
+    SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver);
     SWGUI_PCVIRTUAL void HandleLMouseDown();
     SWGUI_PCVIRTUAL void HandleLMouseUp();
     // PC 0x00641DB0

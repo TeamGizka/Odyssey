@@ -189,20 +189,20 @@ public:
     virtual void TurnOnShadows();
     virtual void TurnOffShadows();
     virtual Quaternion GetOrientation();
-    virtual void UpdateSound(int)  // PC 0x0060E760
+    virtual void UpdateSound(BOOL)  // PC 0x0060E760
     {
     }
-    virtual int AddAnimationFlag(int nFlag)  // PC 0x0069A3A0  Xbox 0x000C5C30
+    virtual BOOL AddAnimationFlag(int nFlag)  // PC 0x0069A3A0  Xbox 0x000C5C30
     {
         return AddAnimationFlagInternal(m_pModel, nFlag);
     }
-    virtual int RemoveAnimationFlag(int nFlag)  // PC 0x0069A3C0  Xbox 0x000C5C50
+    virtual BOOL RemoveAnimationFlag(int nFlag)  // PC 0x0069A3C0  Xbox 0x000C5C50
     {
         return RemoveAnimationFlagInternal(m_pModel, nFlag);
     }
     virtual void SetLean(float fLean);
     virtual void Lean();
-    virtual int GetBoundingRect(CSWGuiExtent& extent);
+    virtual BOOL GetBoundingRect(CSWGuiExtent& extent);
 
     enum CenterPointStatus
     {
@@ -217,9 +217,9 @@ public:
     virtual void SetHeadItem(OBJECT_ID)  // PC 0x0060E760
     {
     }
-    virtual int SetAnimationInternal(CAurObject* pObject,
-                                     unsigned short nAnimation, float fSpeed,
-                                     int nFlags, float fBlend);
+    virtual BOOL SetAnimationInternal(CAurObject* pObject,
+                                      unsigned short nAnimation, float fSpeed,
+                                      int nFlags, float fBlend);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject,
                                                 unsigned char nSubObject,
                                                 unsigned short nAnimation,
@@ -361,9 +361,9 @@ public:
     virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap);
     virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& sMap);
-    virtual int SetAnimationInternal(CAurObject* pObject,
-                                     unsigned short nAnimation, float fSpeed,
-                                     int nFlags, float fBlend);
+    virtual BOOL SetAnimationInternal(CAurObject* pObject,
+                                      unsigned short nAnimation, float fSpeed,
+                                      int nFlags, float fBlend);
     virtual int SetAnimationOnSubObjectInternal(CAurObject* pObject,
                                                 unsigned char nSubObject,
                                                 unsigned short nAnimation,

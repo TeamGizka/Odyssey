@@ -172,7 +172,7 @@ public:
     void OnUpgradableSelected(CSWGuiControl*);
     inline OBJECT_ID GetUpgradeItemId();
     inline unsigned long GetUpgradeItemProperty();
-    int GetUpgradeItemEquipped();
+    BOOL GetUpgradeItemEquipped();
     ~CSWGuiUpgradeItemSelect();
     void OnControlEntered(CSWGuiControl*);
     void BuildItemList(CSWSCreature*, CExoArrayList<CSWGuiControl*>&, C2DA*);
@@ -247,10 +247,10 @@ public:
     virtual void SetExtent(CSWGuiExtent const&);
     virtual void Draw(float);
     CSWUpgradeItemEntry();
-    void SetItem(OBJECT_ID, int, OBJECT_ID, unsigned long);
+    void SetItem(OBJECT_ID, BOOL, OBJECT_ID, unsigned long);
 };
 
-inline int CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()
+inline BOOL CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()
 {
     if (m_pUpgradeItem != NULL)
     {

@@ -221,9 +221,9 @@ void CSWGuiPortraitCharGen::HandleRightButton()
 #endif
 }
 // PC 0x006F8FF0  Xbox 0x001320B0
-void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed)
+    if (nState != 0)
     {
         switch (nEvent)
         {
@@ -251,7 +251,7 @@ void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, BOOL bPressed)
             break;
         }
     }
-    return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x006F90F0  Xbox 0x001315A0
 void CSWGuiPortraitCharGen::GetPortraitsList(int nGender)

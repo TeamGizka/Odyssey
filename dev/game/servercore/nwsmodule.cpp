@@ -1003,7 +1003,7 @@ BOOL CSWSModule::AIUpdate()
     return FALSE;
 }
 // PC 0x004C6DC0  Xbox 0x00199C20
-int CSWSModule::DoUpdate()
+BOOL CSWSModule::DoUpdate()
 {
 
     if (m_bAIUpdate)

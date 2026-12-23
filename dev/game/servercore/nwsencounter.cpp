@@ -1507,7 +1507,7 @@ void CSWSEncounter::SpawnIfAppropriate(OBJECT_ID oidObject,
 }
 // PC 0x00594310  Xbox 0x00242D20
 void CSWSEncounter::RemoveFromActiveCreatureCount(float fChallengeRating,
-                                                  int bAddToPool)
+                                                  BOOL bAddToPool)
 {
 
     if (m_nNumberSpawned != 0)

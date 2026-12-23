@@ -163,7 +163,7 @@ public:
     BOOL m_bPreciseUse;
     CExoLocString m_locTransitionDestination;
 
-    int GetMeshOutline(Vector, Vector, Vector&, Vector&, Vector&, Vector&);
+    BOOL GetMeshOutline(Vector, Vector, Vector&, Vector&, Vector&, Vector&);
     BOOL SaveDoor(CResGFF*, CResStruct*);
     BOOL GetIsLinked();
     BOOL NoNonWalkPolysInDoor(Vector const&, Vector const&, float const&,
@@ -171,18 +171,18 @@ public:
     Vector GetActionPoint(int, unsigned char);
     Vector GetNearestActionPoint(const Vector& vPosition, BOOL bClosed);
     CSWSObject* GetLinkedObject();
-    void SetOpenState(unsigned char, int);
+    void SetOpenState(unsigned char, BOOL);
     void MoveToNextOpenState();
     void SetOrientation(Quaternion);
     int InDoor(Vector);
     BOOL GetMeshBoundingBox(Vector, Vector, Vector&, Vector&);
-    int OpenDoor(OBJECT_ID);
+    BOOL OpenDoor(OBJECT_ID);
     void PostProcess();
     BOOL LoadDoor(CResGFF*, CResStruct*, BOOL);
     int LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
     void AddToArea(CSWSArea*, float, float, float, BOOL);
-    int LoadDoorExternal(CResGFF*, CResStruct*, BOOL);
+    BOOL LoadDoorExternal(CResGFF*, CResStruct*, BOOL);
 };
 
 #endif

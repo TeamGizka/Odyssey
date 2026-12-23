@@ -277,8 +277,8 @@ CExoInput::CExoInput()
 #endif
 }
 // PC 0x005DF460  Xbox 0x00139EC0
-int CExoInput::CreateNewEvent(unsigned long nEvent, int nType, int nClass,
-                              unsigned long nControl, unsigned long nControl2)
+BOOL CExoInput::CreateNewEvent(unsigned long nEvent, int nType, int nClass,
+                               unsigned long nControl, unsigned long nControl2)
 {
     return m_pcExoInputInternal->CreateNewEvent(nEvent, nType, nClass, nControl,
                                                 nControl2);
@@ -289,13 +289,13 @@ void CExoInput::AddEvent(unsigned long nEvent, unsigned long nInputClass)
     m_pcExoInputInternal->AddEvent(nEvent, nInputClass);
 }
 // PC 0x005DF480  Xbox 0x00139EE0
-int CExoInput::ScaleEvent(unsigned long nEvent, float fScale, float fExponent)
+BOOL CExoInput::ScaleEvent(unsigned long nEvent, float fScale, float fExponent)
 {
     return m_pcExoInputInternal->ScaleEvent(nEvent, fScale, fExponent);
 }
 // PC 0x005DF490  Xbox 0x00139EF0
-int CExoInput::SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
-                                  unsigned long nRate)
+BOOL CExoInput::SetEventRepeatable(unsigned long nEvent, unsigned long nDelay,
+                                   unsigned long nRate)
 {
     return m_pcExoInputInternal->SetEventRepeatable(nEvent, nDelay, nRate);
 }
@@ -504,17 +504,17 @@ void CExoInput::UpdateMouseDelta(float fElapsed)
     m_pcExoInputInternal->UpdateMouseDelta(fElapsed);
 }
 // Dead code: not in the PC executable
-int CExoInput::IsModalKeyDown_Shift()
+BOOL CExoInput::IsModalKeyDown_Shift()
 {
     return m_pcExoInputInternal->IsModalKeyDown_Shift();
 }
 // Dead code: not in the PC executable
-int CExoInput::IsModalKeyDown_Ctrl()
+BOOL CExoInput::IsModalKeyDown_Ctrl()
 {
     return m_pcExoInputInternal->IsModalKeyDown_Ctrl();
 }
 // Dead code: not in the PC executable
-int CExoInput::IsModalKeyDown_Alt()
+BOOL CExoInput::IsModalKeyDown_Alt()
 {
     return m_pcExoInputInternal->IsModalKeyDown_Alt();
 }

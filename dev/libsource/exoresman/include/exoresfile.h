@@ -43,7 +43,7 @@ public:
     virtual unsigned long GetResourceSize(unsigned long nId) = 0;
     virtual BOOL Initialize() = 0;
     virtual BOOL OpenFile() = 0;
-    virtual int OpenAsyncFile() = 0;
+    virtual BOOL OpenAsyncFile() = 0;
 
     virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
                                        unsigned long nSize,

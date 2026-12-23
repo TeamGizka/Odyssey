@@ -1311,9 +1311,9 @@ OBJECT_ID CSWSCreature::GetFirstAttacker()
 }
 // PC 0x005BA540  Xbox 0x001F1D10
 void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
-                                            int bUseAttackResult)
+                                            int nAttack)
 {
-    if (pTarget != NULL && bUseAttackResult == FALSE)
+    if (pTarget != NULL && nAttack == FALSE)
     {
         CSWSCombatAttackData* pAttack =
             m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack);
@@ -2884,7 +2884,7 @@ Vector CSWSCreature::ResolveProjectileMissLocation(CSWSObject* pTarget)
     return vHit;
 }
 // PC 0x005B4E30  Xbox 0x001EC400
-int CSWSCreature::ResolveProjectileMissImpact(const Vector& vImpact, int nDelay)
+BOOL CSWSCreature::ResolveProjectileMissImpact(const Vector& vImpact, int nDelay)
 {
     CGameEffect* pEffect = new CGameEffect(1);
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -3555,8 +3555,8 @@ BOOL CSWSCreature::IsProjectileParryable(CSWSObject* pTarget, BOOL bRangedAttack
     return bResult;
 }
 // Dead code: not in the PC executable
-int CSWSCreature::ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
-                                           int nWeaponHand)
+BOOL CSWSCreature::ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapon,
+                                            int nWeaponHand)
 {
     int nShield = 0;
     BOOL bParried = IsProjectileParryable(pTarget, bCheckWeapon, TRUE, nShield, nWeaponHand);
@@ -3576,7 +3576,7 @@ int CSWSCreature::ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeapo
     return bParried;
 }
 // PC 0x005B7B30  Xbox 0x001EF250
-int CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
+BOOL CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
                                        unsigned short& nFeat)
 {
     int bResult = FALSE;

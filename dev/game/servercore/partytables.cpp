@@ -776,7 +776,7 @@ CExoString CSWPartyTable::GetFilename(int nNPC)
     return sFilename;
 }
 // PC 0x005636B0  Xbox 0x00164D80
-int CSWPartyTable::GetIsNPCAvailable(int nNPC)
+BOOL CSWPartyTable::GetIsNPCAvailable(int nNPC)
 {
     if (nNPC >= 0 && nNPC < 9)
     {
@@ -1016,7 +1016,7 @@ int CSWPartyTable::SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable)
     return nPlanet;
 }
 // PC 0x00563B00  Xbox 0x001651D0
-int CSWPartyTable::GetPlanetSelectable(unsigned long nPlanet)
+BOOL CSWPartyTable::GetPlanetSelectable(unsigned long nPlanet)
 {
     if (nPlanet < 16)
     {
@@ -1034,7 +1034,7 @@ int CSWPartyTable::SetPlanetAvailable(unsigned long nPlanet, BOOL bAvailable)
     return nPlanet;
 }
 // PC 0x00563B40  Xbox 0x00165210
-int CSWPartyTable::GetPlanetAvailable(unsigned long nPlanet)
+BOOL CSWPartyTable::GetPlanetAvailable(unsigned long nPlanet)
 {
     if (nPlanet < 16)
     {
@@ -1283,7 +1283,7 @@ void CSWPartyTable::TransferInventory(CSWSCreature* pCreature)
     }
 }
 #ifndef _XBOX
-int CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300  Xbox 0x00165A30
+BOOL CSWPartyTable::AddNPC(int nNPC, CSWSCreature* pCreature)  // PC 0x00564300  Xbox 0x00165A30
 {
     if (nNPC < 0 || nNPC >= MAX_NPCS)
     {

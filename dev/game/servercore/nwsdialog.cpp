@@ -205,7 +205,7 @@ CSWSDialogAnimation::CSWSDialogAnimation()
 }
 // PC 0x0059EAA0  Xbox 0x00187560
 void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
-                                  CResStruct& resStruct, int& bSuccess)
+                                  CResStruct& resStruct, BOOL& bSuccess)
 {
     int bFieldSuccess;
     {
@@ -239,7 +239,7 @@ void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
 }
 // PC 0x0059EC10  Xbox 0x001876D0
 void CSWSDialog::LoadDialogLinkedNode(CSWSDialogLinkEntry& link, CResGFF* pGFF,
-                                      CResStruct& resStruct, int& bSuccess,
+                                      CResStruct& resStruct, BOOL& bSuccess,
                                       unsigned long nReplies)
 {
     CResRef cEmpty = "";
@@ -481,7 +481,7 @@ int CSWSDialog::SetDialogOwner(CSWSObject* pOwner)
 // PC 0x0059F5F0  Xbox 0x00188040
 void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
                                 CResStruct& resStruct, unsigned long& nDelay,
-                                int& bSuccess)
+                                BOOL& bSuccess)
 {
     if (NWSDIALOG_DEBUG)
     {
@@ -817,7 +817,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long nPlayerId)
     return 1;
 }
 // PC 0x005A0240  Xbox 0x00188CD0
-OBJECT_ID CSWSDialog::GetDialogModel(int nStunt, int& bNonDependant)
+OBJECT_ID CSWSDialog::GetDialogModel(int nStunt, BOOL& bNonDependant)
 {
     bNonDependant = 0;
     if (nStunt >= 0 && nStunt < m_nStunts)

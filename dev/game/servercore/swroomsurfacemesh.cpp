@@ -884,8 +884,8 @@ int CSWRoomSurfaceMesh::SaveBinaryMesh(const CExoString& sFileName)
     return nResult;
 }
 // PC 0x005814D0  Xbox 0x001E24B0
-int CSWRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd,
-                                             CSWRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CSWRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd,
+                                              CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
     if (m_lstAABBNodes.num == 0)
     {
@@ -902,8 +902,8 @@ int CSWRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd,
     return hitInfo.m_bHit;
 }
 // PC 0x00581530  Xbox 0x001E2510
-int CSWRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd,
-                                          CSWRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CSWRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd,
+                                           CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
     if (m_lstAABBNodes.num == 0)
     {
@@ -933,8 +933,8 @@ int CSWRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd,
     return hitInfo.m_bHit;
 }
 // PC 0x00581610  Xbox 0x001E2600
-int CSWRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd,
-                                     CSWRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CSWRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd,
+                                      CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
     if (m_lstAABBNodes.num == 0)
     {

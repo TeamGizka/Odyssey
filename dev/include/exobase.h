@@ -244,7 +244,7 @@ template <class T> inline CExoLinkedListNode* CExoLinkedList<T>::AddBefore(T* pD
     return m_pcExoLinkedListInternal->AddBefore(pData, pPosition);
 }
 // PC 0x005D6CC0
-template <class T> inline int CExoLinkedList<T>::Contains(T* pData)
+template <class T> inline BOOL CExoLinkedList<T>::Contains(T* pData)
 {
     return m_pcExoLinkedListInternal->Contains(pData);
 }
@@ -406,7 +406,7 @@ public:
     unsigned long Read(void* data, unsigned long size, unsigned long count);
     unsigned long Read(CExoString& text, unsigned long count);
     void ReadAsync(void* data, unsigned long size, unsigned long count);
-    int ReadAsyncComplete();
+    BOOL ReadAsyncComplete();
 #ifdef _XBOX
     unsigned long ReadAsyncBytesRead();
 #endif
@@ -1041,13 +1041,13 @@ public:
     int Initialize(void* pParam);
 #else
     int CancelMovie(int nResult, BOOL bForce);
-    int IsMoviePlaying();
-    int PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode,
-                        const CExoArrayList<int>* lstSkippable);
+    BOOL IsMoviePlaying();
+    BOOL PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies, int nMode,
+                         const CExoArrayList<int>* lstSkippable);
     void ShowFadePanel();
     void HideFadePanel();
     int GetNumberOfMoviesToPlay();
-    int RestartMoviesAsync();
+    BOOL RestartMoviesAsync();
     int Initialize(void* pParam);
 #endif
 
@@ -1073,7 +1073,7 @@ public:
     BOOL IsHardwarePlayingSoundPleaseDontUseThis();
     void SetLooping(BOOL bLooping);
     void SetVolume(unsigned char nVolume);
-    void Set3D(int b3D);
+    void Set3D(BOOL b3D);
     void SetPriorityGroup(unsigned char nGroup);
     void SetPosition(const Vector& vPosition, float fRadius);
     Vector GetPosition();
@@ -1081,7 +1081,7 @@ public:
     float GetPitchVariance();
     int Play();
     void Stop();
-    int SetFixedVariance(float fVariance);
+    BOOL SetFixedVariance(float fVariance);
     void SetPitchVariance(float fVariance);
     CExoSoundSourceInternal* SetDistance(float fMinDistance,
                                          float fMaxDistance);
@@ -1193,7 +1193,7 @@ public:
     CExoSoundInternal* SetDesiredAmbientScale(float fScale);
     void GetPriorityGroupDistance(int nPriorityGroup, float* pfMaxDistance,
                                   float* pfMinDistance);
-    int GetLostFocusPaused();
+    BOOL GetLostFocusPaused();
 
     CExoSoundInternal* m_pcExoSoundInternal;
 
@@ -1248,7 +1248,7 @@ public:
     int GetPlayFailed();
     BOOL GetLooping();
     BOOL Play(const CResRef& cResRef, unsigned short nResourceType, BOOL bLooping,
-              int b3D, BOOL bReverb);
+              BOOL b3D, BOOL bReverb);
     void Pause();
     void Resume();
     void SetLooping(BOOL bLooping);
@@ -1263,14 +1263,14 @@ public:
 #ifdef _XBOX
 
 
-    void Set3D(int b3D);
+    void Set3D(BOOL b3D);
     void SetDistance(float fMinDistance, float fMaxDistance);
     void SetPitchVariance(float fVariance);
     void SetFixedVariance(float fVariance);
 #else
-    CExoStreamingSoundSourceInternal* Set3D(int b3D);
+    CExoStreamingSoundSourceInternal* Set3D(BOOL b3D);
 #endif
-    int Get3D();
+    BOOL Get3D();
 #ifndef _XBOX
     CExoStreamingSoundSourceInternal* SetDistance(float fMinDistance,
                                                   float fMaxDistance);

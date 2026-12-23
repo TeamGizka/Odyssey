@@ -451,7 +451,7 @@ unsigned char CSWCPlaceable::GetReticlePoint(Vector& vPoint)
     return CSWCObject::GetReticlePoint(vPoint);
 }
 // PC 0x006831B0  Xbox 0x000B83B0
-inline int CSWCPlaceable::IsHostile()
+inline BOOL CSWCPlaceable::IsHostile()
 {
     if (GetServerPlaceable() != NULL)
     {

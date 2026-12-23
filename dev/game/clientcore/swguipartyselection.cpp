@@ -73,7 +73,7 @@ void CSWGuiPartySelectionButton::SetSelected(BOOL bSelected)
     }
 }
 // Dead code: not in the PC executable
-int CSWGuiPartySelectionButton::GetSelected()
+BOOL CSWGuiPartySelectionButton::GetSelected()
 {
     return m_bPartySelected;
 }
@@ -188,9 +188,9 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
     m_bPlaySound = FALSE;
 }
 // PC 0x006BEDE0  Xbox 0x000F3430
-void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed && (nEvent == 40 || nEvent == 46))
+    if (nState != 0 && (nEvent == 40 || nEvent == 46))
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         if (!m_bPlaySound && !m_bForcedNPC)
@@ -226,7 +226,7 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, BOOL bPressed)
             m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
     }
-    return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x006BEEB0  Xbox 0x000F3610
 void CSWGuiPartySelection::OnPanelAdded()

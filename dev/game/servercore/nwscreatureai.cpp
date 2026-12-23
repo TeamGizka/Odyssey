@@ -2921,7 +2921,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
 // PC 0x0051AC10  Xbox 0x001B8FF0
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     g_pAppManager->GetClientExoApp()->GetSWParty()->RecaulateFollowPoint();
     Vector vPathPosition = pMember->m_vFormationPosition;
@@ -3609,7 +3609,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Offset(
 // PC 0x00511860  Xbox 0x001AF190
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Path(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     float fMoveDistance = fDistance * NWSCREATURE_FOLLOW_PATH_SPEED_FACTOR;
     Vector vFollowPosition = pMember->m_vFollowPosition;
@@ -3674,13 +3674,13 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Path(
 // PC 0x00511B60  Xbox 0x001AF4C0
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     Vector vPosition;
     int nPositionIndex;
     int nFormationIndex = pMember->m_nFormationPathIndex;
     int nFollowIndex = pMember->m_nFollowPathIndex;
-    float fRemainingDistance = pPaths->AdvancePointOnPath(fDistance, bRun,
+    float fRemainingDistance = pPaths->AdvancePointOnPath(fDistance, nMemberIndex,
         pMember->m_vFollowPosition, nFollowIndex,
         pMember->m_vFormationPosition, nFormationIndex,
         vPosition, nPositionIndex);
@@ -3830,7 +3830,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(
 // PC 0x00512430  Xbox 0x001AFE10
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Offset(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     CWalkHitInfo hitInfo;
     float fMoveDistance = fDistance * NWSCREATURE_FOLLOW_PATH_SPEED_FACTOR;
@@ -3903,7 +3903,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Offset(
 // PC 0x005127D0  Xbox 0x001B01F0
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_WaitingForPath(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     if (pPaths->m_nPathDataCount >= 5)
     {
@@ -3969,7 +3969,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_WaitingForPath(
 // PC 0x00512A60  Xbox 0x001B0510
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_OffsetWaitDest(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     int nStartIndex = pMember->m_nFollowPathIndex;
     int nWaitIndex = pMember->m_nFormationPathIndex;
@@ -4004,7 +4004,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_OffsetWaitDest(
 // PC 0x00512B40  Xbox 0x001B0610
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_PathWaitDest(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     int nStartIndex = pMember->m_nFollowPathIndex;
     int nWaitIndex = pMember->m_nFormationPathIndex;
@@ -4039,7 +4039,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_PathWaitDest(
 // PC 0x00512C20  Xbox 0x001B0710
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_ToOffsetWaitDest(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     int nStartIndex = pMember->m_nFollowPathIndex;
     int nWaitIndex = pMember->m_nFormationPathIndex;
@@ -4074,7 +4074,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_ToOffsetWaitDest(
 // PC 0x00512D00  Xbox 0x001B0810
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_ToPathWaitDest(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     int nStartIndex = pMember->m_nFollowPathIndex;
     int nWaitIndex = pMember->m_nFormationPathIndex;
@@ -4109,7 +4109,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_ToPathWaitDest(
 // PC 0x00512DE0  Xbox 0x001B0910
 int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_TeleportForward(
     CSWPartyMemberData* pMember, CSWPartyFollowDataArray* pPaths,
-    float& fDistance, BOOL bRun)
+    float& fDistance, int nMemberIndex)
 {
     int nPathIndex = pMember->m_nFollowPathIndex;
     int nCurrentPath = pPaths->m_nCurrentPathData;

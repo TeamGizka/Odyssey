@@ -65,10 +65,10 @@ int CSWCAnimBaseWield::SetAnimationOnSubObjectInternal(
     return SetAnimationInternal(pObject, nAnimation, fSpeed, nFlags, fBlend);
 }
 // PC 0x0069A3E0  Xbox 0x000C5C70
-int CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
-                                            unsigned short nAnimation,
-                                            float fSpeed, int nFlags,
-                                            float fBlend)
+BOOL CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
+                                             unsigned short nAnimation,
+                                             float fSpeed, int nFlags,
+                                             float fBlend)
 {
     if (fSpeed == 0.0f)
     {

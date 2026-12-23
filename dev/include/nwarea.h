@@ -66,9 +66,9 @@ public:
     void GrowStaticObjectVertices(int nAdditional);
     void GrowStaticObjectTriangles(int nAdditional);
     int InitializeStaticObjects();
-    int IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
-                              float fX3, float fY3, float fX4, float fY4,
-                              float* pfX, float* pfY);
+    BOOL IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
+                               float fX3, float fY3, float fX4, float fY4,
+                               float* pfX, float* pfY);
     void RemoveStaticObject(int nIndex);
     BOOL GetIsNight();
     int AddStaticBoundingBox(OBJECT_ID nId, const Vector& vMin,

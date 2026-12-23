@@ -199,7 +199,7 @@ void CSWGlobalVariableTable::SetBit(unsigned char* pValues, int nIndex,
 }
 // PC 0x00529110  Xbox 0x001626A0
 void CSWGlobalVariableTable::GetValueBoolean(const CExoString& sIdentifier,
-                                             int& bValue)
+                                             BOOL& bValue)
 {
     int nIdentifier = FindIdentifierIndex(sIdentifier);
     int nValueIndex;
@@ -785,7 +785,7 @@ void CSWGlobalVariableTable::Save(const CExoString& sDirectory)
     WriteTable(sFileName, TRUE);
 }
 // PC 0x0052ADE0  Xbox 0x00164420
-int CSWGlobalVariableTable::Load()
+BOOL CSWGlobalVariableTable::Load()
 {
     CExoString sFileName("GLOBALVARS");
 

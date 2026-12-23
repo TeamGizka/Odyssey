@@ -909,9 +909,9 @@ CExoString CSWCAnimBase::GetAnimationName(unsigned short nAnimation)
     return sName;
 }
 // PC 0x0069E8D0  Xbox 0x000CA7F0
-int CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
-                                       unsigned short nAnimation, float fSpeed,
-                                       int nFlags, float fBlend)
+BOOL CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
+                                        unsigned short nAnimation, float fSpeed,
+                                        int nFlags, float fBlend)
 {
     int bResult = FALSE;
     CExoString sName = GetAnimationName(nAnimation);
@@ -1133,7 +1133,7 @@ unsigned char CSWCAnimBase::GetCenterPoint(Vector& vCenter)
     return nResult;
 }
 // PC 0x0069F630  Xbox 0x000CB820
-int CSWCAnimBase::GetBoundingRect(CSWGuiExtent& extent)
+BOOL CSWCAnimBase::GetBoundingRect(CSWGuiExtent& extent)
 {
     return GetBoundingRect(m_pModel, extent);
 }

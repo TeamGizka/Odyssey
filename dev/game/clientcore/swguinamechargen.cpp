@@ -213,9 +213,9 @@ void CSWGuiNameChargen::OnPanelAdded()
 }
 #endif
 // PC 0x006FA220  Xbox 0x00132520
-void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiNameChargen::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed)
+    if (nState != 0)
     {
         switch (nEvent)
         {
@@ -242,7 +242,7 @@ void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
 #endif
         }
     }
-    return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x006F9BF0  Xbox 0x00132210
 void CSWGuiNameChargen::HandleRandomName()

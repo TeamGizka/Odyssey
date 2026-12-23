@@ -33,7 +33,7 @@
 const int CCameraSettings::CAMERA_ON_STICK = 0;
 const int CCameraSettings::CAMERA_FREE_LOOK = 1;
 
-int lockcamera(char* szValue);
+BOOL lockcamera(char* szValue);
 
 char modulereturnvalue[260];
 int useclearlineofsight = 0;

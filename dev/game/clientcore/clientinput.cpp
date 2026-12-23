@@ -150,7 +150,7 @@ void CClientExoAppInternal::PerformRButtonDownAction()
 #endif
 }
 // PC 0x0061F960
-int CClientExoAppInternal::PerformRButtonUpAction()
+BOOL CClientExoAppInternal::PerformRButtonUpAction()
 {
     CSWGuiManager* pGuiManager = g_pGuiMan;
     g_bMouseCameraRotateToggle = FALSE;

@@ -138,11 +138,11 @@ public:
     unsigned long m_nAlignment : 6;
     unsigned long : 20;
     CSWGuiImage* m_pImage;
-    CSWGuiImageParams(const CResRef& cImage, int bTiled,
+    CSWGuiImageParams(const CResRef& cImage, BOOL bTiled,
                       int nFlipStyle, float fRotation, int nAlignment,
                       float fAlpha, const Vector& vColor);
     void SetImage(const CResRef& cImage);
-    void SetImage(const CResRef& cImage, int bForceReload);
+    void SetImage(const CResRef& cImage, BOOL bForceReload);
     void SetAlignment(int);
     void SetDrawStyle(int);
     void SetImageObject(CSWGuiImage*);
@@ -162,15 +162,15 @@ public:
 
     CSWGuiBorderParams(const CResRef& cCorner, const CResRef& cEdge,
                        const CResRef& cFill, int nDimension, int nBorderDim,
-                       float fAlpha, const Vector& vColor, int bPulsing);
-    void SetPulsingAlpha(int bPulsing, int nLow, int nHigh);
-    void SetCornerImage(const CResRef& cImage, int bTile);
+                       float fAlpha, const Vector& vColor, int nInnerOffset);
+    void SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha, BOOL bHighAlpha);
+    void SetCornerImage(const CResRef& cImage, BOOL bTile);
     void SetCornerImage(const CResRef& cImage);
-    void SetEdgeImage(const CResRef& cImage, int bTile);
+    void SetEdgeImage(const CResRef& cImage, BOOL bTile);
     void SetEdgeImage(const CResRef& cImage);
     CSWGuiBorderParams& operator=(const CSWGuiBorderParams& cParams);
     void SetBorder(CSWGuiBorder* pBorder);
-    void SetFillImage(const CResRef& cImage, int bTile);
+    void SetFillImage(const CResRef& cImage, BOOL bTile);
     void SetFillImage(const CResRef& cImage);
     int GetBorderDim() const;
 
@@ -311,9 +311,9 @@ public:
     {
     }
 
-    int RemoveModel(int nModel, int bDestroy);
+    int RemoveModel(int nModel, BOOL bDestroy);
     CAurObject* GetModel(int nModel);
-    int AddModel(CAurObject* pModel, int nModel, int bAttach);
+    int AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
     CAurObject* AddModel(const CExoString& sModel, int nFlags);
 
     CAurCamera* GetCamera();
@@ -332,7 +332,7 @@ public:
     CSWGuiEditText();
     void RemoveLastChar();
     void SetText(const CExoString& sText);
-    void SetCaretVisible(int bVisible);
+    void SetCaretVisible(BOOL bVisible);
     void AddNewChar(char* szChar);
 
     short m_nMaxLength;

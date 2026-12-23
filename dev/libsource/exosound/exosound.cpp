@@ -36,7 +36,7 @@ void CExoSoundSource::SetPriorityGroup(unsigned char nGroup)
     }
 }
 // PC 0x005D5910  Xbox 0x00152840
-void CExoSoundSource::Set3D(int b3D)
+void CExoSoundSource::Set3D(BOOL b3D)
 {
     CExoSoundSourceInternal* pInternal;
 
@@ -147,7 +147,7 @@ void CExoSoundSource::Stop()
     }
 }
 // PC 0x005D5A30  Xbox 0x00152950
-int CExoSoundSource::SetFixedVariance(float fVariance)
+BOOL CExoSoundSource::SetFixedVariance(float fVariance)
 {
     CExoSoundSourceInternal* pInternal;
 
@@ -207,7 +207,7 @@ int CExoStreamingSoundSource::GetPlayFailed()
 // PC 0x005D5B10  Xbox 0x00152A20
 BOOL CExoStreamingSoundSource::Play(CResRef const& pResRef,
                                     unsigned short nResourceType, BOOL bLooping,
-                                    int b3D, BOOL bReverb)
+                                    BOOL b3D, BOOL bReverb)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -714,7 +714,7 @@ BOOL CExoStreamingSoundSource::GetLooping()
 }
 
 #ifdef _XBOX
-void CExoStreamingSoundSource::Set3D(int b3D)  // Xbox 0x00152AC0
+void CExoStreamingSoundSource::Set3D(BOOL b3D)  // Xbox 0x00152AC0
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -725,7 +725,7 @@ void CExoStreamingSoundSource::Set3D(int b3D)  // Xbox 0x00152AC0
     }
 }
 #else
-CExoStreamingSoundSourceInternal* CExoStreamingSoundSource::Set3D(int b3D)  // PC 0x005D6290
+CExoStreamingSoundSourceInternal* CExoStreamingSoundSource::Set3D(BOOL b3D)  // PC 0x005D6290
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -738,7 +738,7 @@ CExoStreamingSoundSourceInternal* CExoStreamingSoundSource::Set3D(int b3D)  // P
 }
 #endif
 // Dead code: not in the PC executable
-int CExoStreamingSoundSource::Get3D()
+BOOL CExoStreamingSoundSource::Get3D()
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
@@ -971,7 +971,7 @@ void CExoSound::GetPriorityGroupDistance(int nGroup, float* pfMinDistance,
 }
 
 #ifndef _XBOX
-int CExoSound::GetLostFocusPaused()  // PC 0x005D64E0
+BOOL CExoSound::GetLostFocusPaused()  // PC 0x005D64E0
 {
     if (m_pcExoSoundInternal != NULL)
     {
@@ -1018,13 +1018,13 @@ inline CResRef CExoStreamingSoundSourceInternal::GetFilePlaying()
     return m_resRef;
 }
 #ifndef _XBOX
-inline int CExoStreamingSoundSourceInternal::GetLooping()  // PC 0x00675DD0
+inline BOOL CExoStreamingSoundSourceInternal::GetLooping()  // PC 0x00675DD0
 {
     return m_bLooping;
 }
 #endif
 #ifndef _XBOX
-inline void CExoStreamingSoundSourceInternal::Set3D(int b3D)  // Xbox 0x001560A0
+inline void CExoStreamingSoundSourceInternal::Set3D(BOOL b3D)  // Xbox 0x001560A0
 {
     m_b3D = b3D;
 }
@@ -1056,7 +1056,7 @@ inline unsigned char CExoStreamingSoundSourceInternal::GetPriorityGroup()
     return m_nPriorityGroup;
 }
 #ifndef _XBOX
-inline int CExoStreamingSoundSourceInternal::Get3D()  // PC 0x005D6000
+inline BOOL CExoStreamingSoundSourceInternal::Get3D()  // PC 0x005D6000
 {
     return m_b3D;
 }
@@ -1156,7 +1156,7 @@ inline CExoSoundPriorityGroup* CExoSoundInternal::GetPriorityGroup(unsigned char
 }
 
 #ifndef _XBOX
-inline int CExoSoundInternal::GetLostFocusPaused()
+inline BOOL CExoSoundInternal::GetLostFocusPaused()
 {
     return m_bPaused;
 }

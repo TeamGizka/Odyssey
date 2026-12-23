@@ -137,9 +137,9 @@ public:
     CSWSItem* m_pComparedCopy;
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
-    BOOL EquipItem(OBJECT_ID, int, int);
+    BOOL EquipItem(OBJECT_ID, int, BOOL);
     BOOL EquipItem(CSWSItem*, int, BOOL);
-    void UnequipItem(OBJECT_ID, int);
+    void UnequipItem(OBJECT_ID, BOOL);
     void ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef);
 
     enum { CHARACTER_UNSET = -2, CHARACTER_PLAYER = -1 };
@@ -233,7 +233,7 @@ public:
     unsigned char GetCanUse() { return m_nCanUse; }
     void SetCanUse(unsigned char);
     enum { STRREF_EQUIPPED = 32346 };
-    void SetItem(OBJECT_ID, int, int);
+    void SetItem(OBJECT_ID, BOOL, BOOL);
     CSWGuiInGameItemEntry();
 #ifdef _XBOX
     void RefreshItem();
@@ -261,7 +261,7 @@ public:
     CSWGuiText m_cCountText;
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int);
     CSWGuiStoreItemEntry();
-    void SetItem(OBJECT_ID, int);
+    void SetItem(OBJECT_ID, BOOL);
 };
 
 #ifdef _XBOX

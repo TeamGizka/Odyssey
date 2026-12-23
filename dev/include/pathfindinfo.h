@@ -349,7 +349,7 @@ public:
                      OBJECT_ID& oidBlocker);
     int GetClosestPointTo(Vector& vPoint);
     BOOL IsPointInHex(const Vector& vPoint);
-    int FindEntryAndExit(CPathfindInformation* pInfo);
+    BOOL FindEntryAndExit(CPathfindInformation* pInfo);
     Vector* FindPath_Left(int& nPoints);
     Vector* FindPath_Right(int& nPoints);
     Vector* FindPath(int& nPoints);

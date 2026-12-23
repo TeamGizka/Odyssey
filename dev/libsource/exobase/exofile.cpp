@@ -75,7 +75,7 @@ void CExoFile::ReadAsync(void* data, unsigned long size, unsigned long count)
     m_pcExoFileInternal->ReadAsync(data, size, count);
 }
 // PC 0x005E6990  Xbox 0x00134B20
-int CExoFile::ReadAsyncComplete()
+BOOL CExoFile::ReadAsyncComplete()
 {
     return m_pcExoFileInternal->ReadAsyncComplete();
 }

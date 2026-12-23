@@ -44,7 +44,7 @@ public:
     virtual void UnloadModel(unsigned char nModel);
     virtual BOOL SetAnimation(unsigned short nAnimation, int nFlags, int nParam);
     virtual BOOL ApplyShadowBlob();
-    virtual int IsHostile();
+    virtual BOOL IsHostile();
     virtual unsigned char GetReticlePoint(Vector& vPoint);
     virtual float GetCanSeeHeight();
 

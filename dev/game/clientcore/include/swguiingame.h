@@ -283,7 +283,7 @@ public:
     virtual void OnPanelAdded();
     virtual void OnPanelRemoved();
 
-    int CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature, int nSlot);
+    BOOL CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature, int nSlot);
     void UpdatePortraits();
     void PopulateItemListBox();
     void SetNextFilter();

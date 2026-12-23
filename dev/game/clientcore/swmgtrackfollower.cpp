@@ -185,7 +185,7 @@ void CSWTrackFollower::SetSoundFrequency(int nSound, int nFrequency)
     }
 }
 // PC 0x0066CA30  Xbox 0x000A6090
-int CSWTrackFollower::GetSoundFrequencyIsRandom(int nSound)
+BOOL CSWTrackFollower::GetSoundFrequencyIsRandom(int nSound)
 {
     if (nSound < 0 || nSound >= 2)
     {
@@ -715,16 +715,16 @@ int CSWTrackFollower::AddModel(CAurObject* pModel, unsigned char bAttach)
     return (int)pModel;
 }
 // PC 0x0066E280  Xbox 0x000A7970
-int CSWTrackFollower::SetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
+int CSWTrackFollower::SetTrack(CAurObject* pTrack, int nAttachType)
 {
     if (pTrack != m_pTrack)
     {
-        return ForceSetTrack(pTrack, bPlayAnimation);
+        return ForceSetTrack(pTrack, nAttachType);
     }
     return (int)m_pTrack;
 }
 // PC 0x0066D2F0  Xbox 0x000A69A0
-int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
+int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, int nAttachType)
 {
     if (m_pTrack != NULL && m_pTrack != pTrack)
     {
@@ -753,7 +753,7 @@ int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
             CAurObject* pModel = model.m_pModel;
             if (model.m_bAttached)
             {
-                pModel->AttachToObject(m_pTrack, "modelhook", bPlayAnimation);
+                pModel->AttachToObject(m_pTrack, "modelhook", nAttachType);
             }
             else
             {
@@ -767,7 +767,7 @@ int CSWTrackFollower::ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation)
             if (static_cast<CSWMiniPlayer*>(this)->m_pCameraHook != 0)
             {
                 static_cast<CSWMiniPlayer*>(this)->m_pCameraHook->AttachToObject(
-                    m_pTrack, "modelhook", bPlayAnimation);
+                    m_pTrack, "modelhook", nAttachType);
             }
         }
     }

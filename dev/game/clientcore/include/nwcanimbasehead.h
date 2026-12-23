@@ -27,9 +27,9 @@ public:
                                 BOOL bSave, unsigned long nStart);
     virtual BOOL RestoreTexture();
     virtual BOOL RestoreTexture(unsigned char nModel);
-    virtual int EnableBumpedOutShell(const CResRef& cTexture, float fHeight);
-    virtual int DisableBumpedOutShell();
-    virtual int SetMotionBlur(BOOL bBlur);
+    virtual BOOL EnableBumpedOutShell(const CResRef& cTexture, float fHeight);
+    virtual BOOL DisableBumpedOutShell();
+    virtual BOOL SetMotionBlur(BOOL bBlur);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
     virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);

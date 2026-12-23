@@ -937,10 +937,10 @@ unsigned char CSWSPlaceable::GetBodyBagAppearance()
     return nAppearance;
 }
 // PC 0x00585350  Xbox 0x00207C10
-int CSWSPlaceable::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
-                                  const float& fDistance, const float& fWidth,
-                                  const float& fHeight,
-                                  CWalkHitInfo* pWalkHitInfo)
+BOOL CSWSPlaceable::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
+                                   const float& fDistance, const float& fWidth,
+                                   const float& fHeight,
+                                   CWalkHitInfo* pWalkHitInfo)
 {
     m_cSurfaceMesh.m_vWorldPosition = m_vPosition;
     m_cSurfaceMesh.m_qOrientation = m_qOrientation;

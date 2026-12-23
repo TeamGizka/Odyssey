@@ -343,8 +343,8 @@ void CSWCAnimBaseHead::TurnOffShadows()
     CSWCAnimBase::TurnOffShadows();
 }
 // PC 0x0069B870  Xbox 0x000C7520
-int CSWCAnimBaseHead::EnableBumpedOutShell(const CResRef& cTexture,
-                                           float fHeight)
+BOOL CSWCAnimBaseHead::EnableBumpedOutShell(const CResRef& cTexture,
+                                            float fHeight)
 {
     char sTexture[20];
 
@@ -358,7 +358,7 @@ int CSWCAnimBaseHead::EnableBumpedOutShell(const CResRef& cTexture,
     return CSWCAnimBase::EnableBumpedOutShell(cTexture, fHeight);
 }
 // PC 0x0069B8E0  Xbox 0x000C75A0
-int CSWCAnimBaseHead::DisableBumpedOutShell()
+BOOL CSWCAnimBaseHead::DisableBumpedOutShell()
 {
     if (m_pHeadModel == NULL)
     {
@@ -368,7 +368,7 @@ int CSWCAnimBaseHead::DisableBumpedOutShell()
     return CSWCAnimBase::DisableBumpedOutShell();
 }
 // PC 0x0069B910  Xbox 0x000C75D0
-int CSWCAnimBaseHead::SetMotionBlur(BOOL bBlur)
+BOOL CSWCAnimBaseHead::SetMotionBlur(BOOL bBlur)
 {
     if (m_pHeadModel == NULL)
     {

@@ -192,7 +192,7 @@ public:
     CExoArrayList<OBJECT_ID> m_lstTrapDetectedBy;
     BOOL m_bTrapFlag;
     BOOL m_bTrapFlagged;
-    int GetTrapFlagged() { return m_bTrapFlagged; }
+    BOOL GetTrapFlagged() { return m_bTrapFlagged; }
     int m_nFaction;
     BOOL m_bLocked;
     BOOL GetLocked() { return m_bLocked; }

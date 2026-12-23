@@ -228,7 +228,7 @@ void CExoKeyTable::DestroyTable()
     }
 }
 // PC 0x0040D490  Xbox 0x0014B900
-int CExoKeyTable::GetTableIndex(unsigned long& nIndex,
+BOOL CExoKeyTable::GetTableIndex(unsigned long& nIndex,
                                           const CResRef& resRef,
                                           RESTYPE nType)
 {
@@ -1020,7 +1020,7 @@ void CExoEncapsulatedFile::ReadResourceAsync(unsigned long nId, void* pBuffer,
 extern int g_nContiguousResourceMemory;
 #endif
 // PC 0x0040E720  Xbox 0x0014CB40
-int CExoResourceImageFile::CloseFile()
+BOOL CExoResourceImageFile::CloseFile()
 {
     if (m_bLoaded)
     {
@@ -1063,7 +1063,7 @@ void CExoResourceImageFile::DeleteRefCount()
     }
 }
 // PC 0x0040E770  Xbox 0x0014CC30
-int CExoResourceImageFile::Initialize()
+BOOL CExoResourceImageFile::Initialize()
 {
     m_pFile = NULL;
     m_nResourceType = 0;
@@ -2146,7 +2146,7 @@ void CExoResourceImageFile::DeleteAsyncRefCount()
 {
 }
 // PC 0x0063E7A0
-int CExoResourceImageFile::OpenAsyncFile()
+BOOL CExoResourceImageFile::OpenAsyncFile()
 {
     return 1;
 }

@@ -500,7 +500,7 @@ void CExoSoundSourceInternal::SetPosition(const Vector& vPosition)  // PC 0x005D
 }
 #endif
 // PC 0x005DB320  Xbox 0x00154850
-void CExoSoundSourceInternal::Set3D(int b3D)
+void CExoSoundSourceInternal::Set3D(BOOL b3D)
 {
     if (EXOSOUNDSOURCEINTERNAL_DEBUG)
     {

@@ -3234,7 +3234,7 @@ BOOL CSWSCreatureStats::CheckPowerSuitability(
     return TRUE;
 }
 // PC 0x005AB9E0  Xbox 0x001A43F0
-int CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
+BOOL CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, unsigned char& nCasterLevel,
     int nExclusion, int nExcludedPower)
@@ -3303,7 +3303,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
 
 inline int CSWSItem::GetActiveProperties() { return m_nActiveProperties; }
 // PC 0x005ABD00  Xbox 0x001A46C0
-int CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
+BOOL CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, OBJECT_ID& oidItem, int& nItemProperty,
     int nExclusion, int nExcludedPower)
@@ -3563,7 +3563,7 @@ int CSWSCreatureStats::ValidateLevelUp(CSWLevelStats* pLevelStats)
     return 1;
 }
 // PC 0x005AFA30  Xbox 0x001A83C0
-int CSWSCreatureStats::GetCreatureTalentRandomPower(
+BOOL CSWSCreatureStats::GetCreatureTalentRandomPower(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, int nExclusion, int nExcludedPower)
 {
@@ -3585,7 +3585,7 @@ int CSWSCreatureStats::GetCreatureTalentRandomPower(
     return bFound;
 }
 // PC 0x005AC5D0  Xbox 0x001A4F50
-int CSWSCreatureStats::GetCreatureTalentRandomKnownPower(
+BOOL CSWSCreatureStats::GetCreatureTalentRandomKnownPower(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, int nClassIndex, int nExclusion, int nExcludedPower)
 {
@@ -3835,7 +3835,7 @@ inline unsigned char CSWSCreatureStats::GetDuplicatingHead()
     return m_nDuplicatingHead;
 }
 
-inline int CSWSCreatureStats::GetUseBackupHead()
+inline BOOL CSWSCreatureStats::GetUseBackupHead()
 {
     return m_bUseBackupHead;
 }
@@ -5039,7 +5039,7 @@ BOOL CSWSCreatureStats::GetEffectImmunity(unsigned char nImmunityType,
     return FALSE;
 }
 // PC 0x005A6A90  Xbox 0x0019F5E0
-int CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
+BOOL CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
 {
     int bImmune = FALSE;
     if (pEffect->GetEffectType() != CSWSEffectListHandler::EFFECT_LINK &&
@@ -6205,7 +6205,7 @@ void CSWSCreatureStats::AddClass(unsigned char nClass, unsigned char nLevel)
     }
 }
 // Dead code: not in the PC executable
-int CSWSCreatureStats::CheckForCategoryMatch(int nPowerSuitability, int nFilter)
+BOOL CSWSCreatureStats::CheckForCategoryMatch(int nPowerSuitability, int nFilter)
 {
     int bSuitable = TRUE;
     int nMaskedFilter = nFilter & 0xF000;
@@ -6240,7 +6240,7 @@ int CSWSCreatureStats::CheckForCategoryMatch(int nPowerSuitability, int nFilter)
     return bSuitable;
 }
 // PC 0x005A5D70  Xbox 0x0019E810
-int CSWSCreatureStats::CheckPowerSuitability(int nPowerSuitability, int nFilter)
+BOOL CSWSCreatureStats::CheckPowerSuitability(int nPowerSuitability, int nFilter)
 {
     int bSuitable = TRUE;
     int nMaskedFilter = nFilter & 0xF000;
@@ -6275,7 +6275,7 @@ int CSWSCreatureStats::CheckPowerSuitability(int nPowerSuitability, int nFilter)
     return bSuitable;
 }
 // PC 0x005A5DF0  Xbox 0x0019E890
-int CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
+BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
 {
     int bMatch = TRUE;
     int nRowExclusion = 0;

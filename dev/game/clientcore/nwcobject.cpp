@@ -2011,7 +2011,7 @@ void CSWCObject::ClientServerSyncHandler_Animation(int nAnimation, float fSpeed)
     }
 }
 // PC 0x0063D440  Xbox 0x00097890
-int CSWCObject::EnableBumpedOutShell(CResRef cShell, float fThickness)
+BOOL CSWCObject::EnableBumpedOutShell(CResRef cShell, float fThickness)
 {
     if (m_pAnimBase == NULL)
     {
@@ -2020,7 +2020,7 @@ int CSWCObject::EnableBumpedOutShell(CResRef cShell, float fThickness)
     return m_pAnimBase->EnableBumpedOutShell(cShell, fThickness);
 }
 // PC 0x0063D460  Xbox 0x000978C0
-int CSWCObject::DisableBumpedOutShell()
+BOOL CSWCObject::DisableBumpedOutShell()
 {
     if (m_pAnimBase == NULL)
     {

@@ -310,7 +310,7 @@ public:
                                     CExoString const&);
     ~CSWCVisualEffectOnObject();
     BOOL LoadVisualEffect();
-    BOOL LoadVisualEffect(unsigned short nEffect, int nNode,
+    BOOL LoadVisualEffect(unsigned short nEffect, BOOL bImpactOnly,
                           OBJECT_ID oidTarget, OBJECT_ID oidSource,
                           OBJECT_ID oidOwner, unsigned char nBeamFlag,
                           unsigned char nFlags, Vector vOffset);
@@ -334,7 +334,7 @@ public:
     void RemoveSelfIlluminationPulse(unsigned short);
     void RemoveLightSource(unsigned short);
     void RemoveAlpha(unsigned short);
-    void RemoveFOV(unsigned short, int);
+    void RemoveFOV(unsigned short, BOOL);
     void UpdateSelfIlluminationPulse(unsigned long);
     void UpdateAlpha(unsigned long);
     void UpdateFOV(unsigned short, unsigned long);

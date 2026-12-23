@@ -237,9 +237,9 @@ void CSWGuiQuickPanel::OnPanelAdded()
 #endif
 }
 // PC 0x006F0280  Xbox 0x00128860
-void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
+void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
 {
-    if (bPressed)
+    if (nState != 0)
     {
         switch (nEvent)
         {
@@ -265,7 +265,7 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, BOOL bPressed)
             break;
         }
     }
-    return CSWGuiPanel::HandleInputEvent(nEvent, bPressed);
+    return CSWGuiPanel::HandleInputEvent(nEvent, nState);
 }
 // PC 0x006EFFA0
 CExoString CSWGuiQuickPanel::GetCurrentName()

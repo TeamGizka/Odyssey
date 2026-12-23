@@ -14076,7 +14076,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRemovePartyMember(int nCommand,
 
 inline unsigned char CSWSpell::GetInnateLevel() { return m_nInnateLevel; }
 inline unsigned char CSWSpell::GetUserType() { return m_nUserType; }
-inline int CSWSCreature::GetCasterLevelOverrideEnabled() { return m_bCasterLevelOverride; }
+inline BOOL CSWSCreature::GetCasterLevelOverrideEnabled() { return m_bCasterLevelOverride; }
 // PC 0x00541CC0  Xbox 0x00266DB0
 int CSWVirtualMachineCommands::ExecuteCommandResistSpell(int nCommand,
                                                        int nArgs)

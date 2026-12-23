@@ -1091,7 +1091,7 @@ void CSWCCreatureAppearance::ForceAnimate()
     }
 }
 // PC 0x00698A40  Xbox 0x000C4420
-int CSWCCreatureAppearance::RequestBodyAppearance(CCAppearanceInfo* pAppearance)
+BOOL CSWCCreatureAppearance::RequestBodyAppearance(CCAppearanceInfo* pAppearance)
 {
     CExoString sModelType;
     BOOL bResult;

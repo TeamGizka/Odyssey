@@ -97,7 +97,7 @@ const float CSWSCreature::XP_CALCULATIONS_HENCHMEN_BONUS_AMOUNT = 0.05f;
 const unsigned char CSWSCreature::XP_CALCULATIONS_MAX_XP_SCALE = 200;
 
 // PC 0x004EAF70  Xbox 0x0016E530
-int CSWSCreaturePartyFollowInfo::Save(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSCreaturePartyFollowInfo::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldDWORD(pStruct, m_oidFollowObject, "FollowObject");
     pRes->WriteFieldVector(pStruct, m_vFollowLocation, "FollowLocation");
@@ -110,7 +110,7 @@ int CSWSCreaturePartyFollowInfo::Save(CResGFF* pRes, CResStruct* pStruct)
     return pRes->WriteFieldBYTE(pStruct, m_bInSafetyRange, "InSafetyRange");
 }
 // PC 0x004EB020  Xbox 0x0016E5E0
-int CSWSCreaturePartyFollowInfo::Load(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSCreaturePartyFollowInfo::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     int bSuccess;
 
@@ -858,7 +858,7 @@ int CSWSCreature::RangeWeaponEquipped()
     return 0;
 }
 // PC 0x004F0310  Xbox 0x00173C40
-int CSWSCreature::ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
+BOOL CSWSCreature::ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
                                          BOOL bInstant, int nEquipFlags)
 {
     OBJECT_ID oidItem = pItem->GetId();
@@ -981,9 +981,9 @@ BOOL CSWSCreature::AddEquipItemActions(CSWSItem* pItem,
     return TRUE;
 }
 // PC 0x004F05D0  Xbox 0x00173EF0
-int CSWSCreature::ReplaceUnequipItemActions(CSWSItem* pItem,
-                                            OBJECT_ID oidTargetRepository,
-                                            BOOL bUseActionQueue, int nFlags)
+BOOL CSWSCreature::ReplaceUnequipItemActions(CSWSItem* pItem,
+                                             OBJECT_ID oidTargetRepository,
+                                             BOOL bUseActionQueue, int nFlags)
 {
     OBJECT_ID oidItem = pItem->GetId();
     BOOL bReplaced = FALSE;
@@ -3083,7 +3083,7 @@ void CSWSCreature::UpdateCombatRoundTimer()
     }
 }
 // PC 0x004F1250  Xbox 0x00174BD0
-int CSWSCreature::ResetCombatAnimations(int nElapsedTime)
+BOOL CSWSCreature::ResetCombatAnimations(int nElapsedTime)
 {
     int bAnimationChanged = FALSE;
 
@@ -4731,7 +4731,7 @@ void CSWSCreature::BroadcastPoisoned(CSWCCMessageData* pMessageData)
     }
 }
 // PC 0x004ECE60  Xbox 0x00170540
-int CSWSCreature::ResolveInitiative()
+BOOL CSWSCreature::ResolveInitiative()
 {
     m_bResolveInitiative = m_bInParty == FALSE;
     return m_bResolveInitiative;
@@ -5576,14 +5576,14 @@ void CSWSCreature::BroadcastVoiceChat(unsigned char nVoiceChat)
     }
 }
 // PC 0x004F2610  Xbox 0x00176480
-void CSWSCreature::SetCombatState(BOOL bCombatState, unsigned char bFeedback)
+void CSWSCreature::SetCombatState(BOOL bCombatState, unsigned char nItemUseState)
 {
     int nFaction = GetFaction()->m_nFactionId;
     if (nFaction == STANDARD_FACTION_NEUTRAL)
         bCombatState = FALSE;
 
     if (m_bCombatState != bCombatState && bCombatState == TRUE &&
-        bFeedback == COMBAT_STATE_NOTIFY && !GetInParty() && !GetPlayerCharacter() &&
+        nItemUseState == COMBAT_STATE_NOTIFY && !GetInParty() && !GetPlayerCharacter() &&
         rand() % 10 < 3)
     {
         BroadcastBattleCry();
@@ -5594,7 +5594,7 @@ void CSWSCreature::SetCombatState(BOOL bCombatState, unsigned char bFeedback)
     {
         m_nCombatStateTimer = 8000;
         if (m_nItemUseState != COMBAT_STATE_NOTIFY)
-            m_nItemUseState = bFeedback;
+            m_nItemUseState = nItemUseState;
     }
     else
     {
@@ -5639,7 +5639,7 @@ void CSWSCreature::SetCombatState(BOOL bCombatState, unsigned char bFeedback)
         }
     }
 
-    if (GetClientCreature() != NULL && bFeedback == COMBAT_STATE_NOTIFY)
+    if (GetClientCreature() != NULL && nItemUseState == COMBAT_STATE_NOTIFY)
         GetClientCreature()->SetCombatState(bCombatState);
 }
 // PC 0x004F28D0  Xbox 0x00176740
@@ -6435,7 +6435,7 @@ void CSWSCreature::BroadcastCombatStateToParty(OBJECT_ID oidTarget)
 BOOL CSWSCreature::UseSkill(unsigned char nSkill, unsigned char nSubSkill,
                          OBJECT_ID oidTarget, const Vector& vTarget,
                          OBJECT_ID oidArea, OBJECT_ID oidItemUsed,
-                         int bInstant)
+                         int nActivePropertyIndex)
 {
     CGameObject* pObject;
     if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
@@ -6468,7 +6468,7 @@ BOOL CSWSCreature::UseSkill(unsigned char nSkill, unsigned char nSubSkill,
             AddMineActions(oidTarget, ACTION_DISARM_MINE, OBJECT_INVALID, vTarget, oidArea);
         break;
     case CSWRules::SKILL_TREAT_INJURY:
-        AddHealActions(oidTarget, oidItemUsed, bInstant);
+        AddHealActions(oidTarget, oidItemUsed, nActivePropertyIndex);
         break;
     case CSWRules::SKILL_STEALTH:
         if (m_pStats->GetCanUseSkill(CSWRules::SKILL_STEALTH))
@@ -6476,7 +6476,7 @@ BOOL CSWSCreature::UseSkill(unsigned char nSkill, unsigned char nSubSkill,
         break;
     case CSWRules::SKILL_SECURITY:
         ActionManager(CSWSCreature::ACTION_MANAGER_DIALOG);
-        AddUnlockObjectAction(oidTarget, oidItemUsed, bInstant);
+        AddUnlockObjectAction(oidTarget, oidItemUsed, nActivePropertyIndex);
         break;
     case CSWRules::SKILL_AWARENESS:
         ToggleMode(0);
@@ -6730,7 +6730,7 @@ void CSWSCreature::GetNearestObjects(float fHostileRange, float fRange,
     }
 }
 // PC 0x004F2C30  Xbox 0x00176AA0
-int CSWSCreature::ValidNearestObjectType(CGameObject* pObject, int& bHostile)
+BOOL CSWSCreature::ValidNearestObjectType(CGameObject* pObject, BOOL& bHostile)
 {
     if (pObject == NULL)
         return FALSE;
@@ -9996,7 +9996,7 @@ BOOL CSWSCreature::IsPartyVisible()
     return FALSE;
 }
 // PC 0x004F76C0  Xbox 0x0017B580
-int CSWSCreature::RemoveAction(unsigned long nAction)
+BOOL CSWSCreature::RemoveAction(unsigned long nAction)
 {
     CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
     BOOL bRemoved = FALSE;
@@ -11310,7 +11310,7 @@ int CSWSCreature::GetDeadTemp()
     return 0;
 }
 // PC 0x004EF910  Xbox 0x001732C0
-int CSWSCreature::OnEndDialog(CSWSObject* pObject)
+BOOL CSWSCreature::OnEndDialog(CSWSObject* pObject)
 {
     return g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_DIALOGUE], m_nId, 1);
 }

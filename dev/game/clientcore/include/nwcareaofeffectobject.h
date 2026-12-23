@@ -45,11 +45,11 @@ public:
     virtual void SetPosition(const Vector& vPosition);
     virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap);
-    virtual int SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
+    virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
 
     void ResetTimer(int nIndex);
     int LoadEffect(unsigned long nAreaEffectId);
-    int SetAnimation(unsigned short nAnimation, unsigned char nInstance);
+    BOOL SetAnimation(unsigned short nAnimation, unsigned char nInstance);
     void StopEffect();
     void SetMoveTimer(unsigned long nTime, CAurObject* pObject);
     int SetInstanceRandomPosition(unsigned char nInstance);

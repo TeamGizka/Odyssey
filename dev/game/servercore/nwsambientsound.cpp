@@ -55,7 +55,7 @@ void CSWSAmbientSound::CacheSound(int nTrack, BOOL bMusic)
     }
 }
 // PC 0x005C96E0  Xbox 0x00247F80
-int CSWSAmbientSound::Save(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSAmbientSound::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->WriteFieldINT(pStruct, m_nMusicDelay, "MusicDelay");
     pRes->WriteFieldINT(pStruct, m_nMusicDayTrack, "MusicDay");

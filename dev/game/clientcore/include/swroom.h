@@ -16,7 +16,7 @@ public:
     void SetRoomEnvAudioProps(int nCount, CExoString* pasEnvAudio,
                              int* panEnvAudio, float* pafEnvAudioVolume);
     void SetNoWalkMesh(BOOL bNoWalkMesh);
-    int GetNoWalkMesh();
+    BOOL GetNoWalkMesh();
 
     Vector m_vPosition;
     Quaternion m_qOrientation;

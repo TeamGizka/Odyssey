@@ -33,7 +33,7 @@ void CSWGuiOptionsMouse::OnExitSlider(CSWGuiControl* pControl)
 }
 
 #ifndef _XBOX
-int CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer(CSWGuiControl* pControl)  // PC 0x006DDB10  Xbox 0x00014BBB
+BOOL CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer(CSWGuiControl* pControl)  // PC 0x006DDB10  Xbox 0x00014BBB
 {
     int bFrameBuffer = (m_bFrameBuffer == FALSE);
     m_bChanged = TRUE;
@@ -51,7 +51,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnSoftShadows(CSWGuiControl* pControl)
     }
 }
 // PC 0x006DDB60
-int CSWGuiOptionsGraphicsAdvanced::OnVSync(CSWGuiControl* pControl)
+BOOL CSWGuiOptionsGraphicsAdvanced::OnVSync(CSWGuiControl* pControl)
 {
     int bVSync = (m_bVSync == 0);
     m_bVSync = bVSync;

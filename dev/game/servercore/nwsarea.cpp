@@ -112,7 +112,7 @@ BOOL CSWSArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
     return TRUE;
 }
 // PC 0x00506FE0  Xbox 0x001CBEF0
-int CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
+BOOL CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
 {
     int nIndex = m_aGameObjects.IndexOf(pObject->GetId());
     int nObjects = m_aGameObjects.num;
@@ -910,7 +910,7 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x005073D0  Xbox 0x001CC2E0
-int CSWSArea::LoadRoomInfo(CResStruct* pStruct)
+BOOL CSWSArea::LoadRoomInfo(CResStruct* pStruct)
 {
     m_nWidth = g_nBSPWidth;
     m_nHeight = g_nBSPHeight;
@@ -1433,7 +1433,7 @@ BOOL CSWSArea::LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct,
     return TRUE;
 }
 // PC 0x00505DA0  Xbox 0x001CAC60
-int CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSArea::LoadMaps(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct cStruct;
     BOOL bFieldRead;
@@ -1502,7 +1502,7 @@ BOOL CSWSArea::LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 // PC 0x00506090  Xbox 0x001CAF50
-int CSWSArea::SaveProperties(CResGFF* pRes, CResStruct* pStruct)
+BOOL CSWSArea::SaveProperties(CResGFF* pRes, CResStruct* pStruct)
 {
     pRes->AddStructToStruct((CResStruct*)&pStruct, pStruct, "AreaProperties",
                             0x64);
@@ -2272,7 +2272,7 @@ BOOL CSWSArea::PositionWalkable(Vector vPosition)
 #ifndef _XBOX
 // Dead code: not in the PC executable
 // Xbox 0x001CB550
-int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
+BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
     int bFailed = FALSE;
 
@@ -2882,7 +2882,7 @@ void CSWSArea::BudgeCreatures(const Vector& vCentre, const Vector& vMin,
     }
 }
 // PC 0x00508400  Xbox 0x001CD3F0
-int CSWSArea::LoadPathPoints(CResStruct* pStruct)
+BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
 {
     if (NWSAREA_DEBUG)
     {
@@ -2955,17 +2955,17 @@ int CSWSArea::LoadPathPoints(CResStruct* pStruct)
     return bSuccess;
 }
 // PC 0x005086D0  Xbox 0x001CD6E0
-int CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
-                             float fDistance, float fWidth, float fHeight,
-                             OBJECT_ID oidObject,
-                             CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
+BOOL CSWSArea::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd,
+                              float fDistance, float fWidth, float fHeight,
+                              OBJECT_ID oidObject,
+                              CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
     return NoNonWalkPolysDetailed(vStart, vEnd, fDistance, fWidth, fHeight,
                                   oidObject, (OBJECT_ID&)bCheckDoors, FALSE, NULL, FALSE, pWalkHitInfo,
                                   bCheckDoors);
 }
 // PC 0x00506650  Xbox 0x001CB870
-int CSWSArea::NoNonWalkPolysDetailed(
+BOOL CSWSArea::NoNonWalkPolysDetailed(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList,
@@ -3442,7 +3442,7 @@ void CSWSArea::ApplyEffect(CGameEffect* pEffect, const Vector& vPosition,
     delete pEffect;
 }
 // PC 0x0050CA10  Xbox 0x001D1A80
-int CSWSArea::NoNonWalkPolysInDoors(
+BOOL CSWSArea::NoNonWalkPolysInDoors(
     const Vector& vStart, const Vector& vEnd, float fMinHeight, float fMaxHeight,
     float fRadius, OBJECT_ID oidObject, OBJECT_ID& oidHitObject,
     CExoArrayList<CGameObject*>* pExcludeList, BOOL bWalking,

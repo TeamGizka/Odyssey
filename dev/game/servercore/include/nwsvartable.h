@@ -155,7 +155,7 @@ public:
     int FindIdentifierIndex(const CExoString& sIdentifier);
     int GetBit(unsigned char* pValues, int nIndex);
     void SetBit(unsigned char* pValues, int nIndex, BOOL bValue);
-    void GetValueBoolean(const CExoString& sIdentifier, int& bValue);
+    void GetValueBoolean(const CExoString& sIdentifier, BOOL& bValue);
     void GetValueNumber(const CExoString& sIdentifier, char& cValue);
     void GetValueLocation(const CExoString& sIdentifier,
                           CScriptLocation& lValue);
@@ -173,7 +173,7 @@ public:
     void ReadTableWithCatalogue(CResGFF* pRes, CResStruct& sStruct);
     BOOL ReadTable(const CExoString& sFileName);
     void Save(const CExoString& sDirectory);
-    int Load();
+    BOOL Load();
     void ReadCatalogue(const CResRef& cResRef);
 
     CSWGlobalVariable m_aIdentifiers[1775];

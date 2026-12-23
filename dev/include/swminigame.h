@@ -543,7 +543,7 @@ public:
     CResRef GetSoundName(int nSound);
     int GetSoundVolume(int nSound);
     void SetSoundFrequency(int nSound, int nFrequency);
-    int GetSoundFrequencyIsRandom(int nSound);
+    BOOL GetSoundFrequencyIsRandom(int nSound);
     void SetSoundFrequencyIsRandom(int nSound, BOOL bRandom);
     int GetSoundFrequency(int nSound);
     void SetSoundVolume(int nSound, int nVolume);
@@ -560,8 +560,8 @@ public:
     void UpdateGunBanks();
     int DoBulletHitCheck(CAurObject* pBullet);
     Vector GetPosition();
-    int ForceSetTrack(CAurObject* pTrack, BOOL bPlayAnimation);
-    int SetTrack(CAurObject* pTrack, BOOL bPlayAnimation);
+    int ForceSetTrack(CAurObject* pTrack, int nAttachType);
+    int SetTrack(CAurObject* pTrack, int nAttachType);
     void Stop();
     void Hit();
     void AdjustHitPoints(int nHitPoints);
@@ -743,7 +743,7 @@ public:
 
     virtual CAurObject* AddGun(CAurObject* pObject, CAurPart* pPart);
     virtual void Die();
-    virtual int IsTargetting()  // PC 0x0063E7F0
+    virtual BOOL IsTargetting()  // PC 0x0063E7F0
     {
         return 0;
     }
@@ -780,7 +780,7 @@ public:
 
     virtual CAurObject* AddGun(CAurObject* pObject, CAurPart* pPart);
     virtual void Die();
-    virtual int IsTargetting()  // PC 0x0063E7A0
+    virtual BOOL IsTargetting()  // PC 0x0063E7A0
     {
         return 1;
     }

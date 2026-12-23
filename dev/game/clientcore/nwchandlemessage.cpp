@@ -6227,7 +6227,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_WorkRemaining()
     return TRUE;
 }
 // PC 0x0064DEA0  Xbox 0x000735A0
-int CSWCMessage::HandleServerToPlayerGuiInventory(unsigned char nMinor)
+BOOL CSWCMessage::HandleServerToPlayerGuiInventory(unsigned char nMinor)
 {
     int bSuccess = TRUE;
 
@@ -7455,9 +7455,9 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
     return FALSE;
 }
 // PC 0x006500B0  Xbox 0x00075740
-int CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
-                                                unsigned long nStrRef,
-                                                CExoString& sResult)
+BOOL CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
+                                                 unsigned long nStrRef,
+                                                 CExoString& sResult)
 {
     int bSuccess = FALSE;
     CExoString sText;
@@ -7475,7 +7475,7 @@ int CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
     return bSuccess;
 }
 // PC 0x006501B0  Xbox 0x00075840
-int CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
+BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
 {
 
     int bResult = FALSE;
@@ -10503,7 +10503,7 @@ BOOL CSWCMessage::HandleServerToPlayerGameObjectUpdate(unsigned char nMinor)
 
 #include "twodimarrays.h"
 // PC 0x0066A640  Xbox 0x000900C0
-int CSWCMessage::HandleServerToPlayerMessage(unsigned char* pMessage,
+BOOL CSWCMessage::HandleServerToPlayerMessage(unsigned char* pMessage,
                                             unsigned long nSize)
 {
 

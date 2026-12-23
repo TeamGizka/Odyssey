@@ -264,7 +264,7 @@ public:
     int Release();
     int GetSize();
     void* GetData();
-    int Request();
+    BOOL Request();
     void SetID(unsigned long nResId);
 
     unsigned short m_nDemands;
@@ -961,8 +961,8 @@ public:
     Vector GetTrackPosition(int nTrack);
     CResRef GetObstacleName(int nObstacle);
     Vector GetObstaclePosition(int nObstacle);
-    int LoadLayout(const CExoString& sLayout);
-    int LoadLayout(const CResRef& cResRef);
+    BOOL LoadLayout(const CExoString& sLayout);
+    BOOL LoadLayout(const CResRef& cResRef);
 
     unsigned char m_aUnmapped[4];
     BOOL m_bLayoutLoaded;
@@ -1091,7 +1091,7 @@ public:
     CExoKeyTable();
     ~CExoKeyTable();
     int GetEntryCount(BOOL bCountAll);
-    int GetTableIndex(unsigned long& nIndex, const CResRef& resRef,
+    BOOL GetTableIndex(unsigned long& nIndex, const CResRef& resRef,
                                 RESTYPE nType);
     unsigned long Hash(const CResRef& resRef, RESTYPE nType);
     CKeyTableEntry* AllocateTable(unsigned long nSize);
@@ -1236,15 +1236,15 @@ public:
 
     virtual void AddRefCount();
     virtual void AddAsyncRefCount();
-    virtual int CloseFile();
+    virtual BOOL CloseFile();
     virtual int CloseAsyncFile();
     virtual void DeleteRefCount();
     virtual void DeleteAsyncRefCount();
 
     virtual unsigned long GetResourceSize(unsigned long nId);
-    virtual int Initialize();
+    virtual BOOL Initialize();
     virtual BOOL OpenFile();
-    virtual int OpenAsyncFile();
+    virtual BOOL OpenAsyncFile();
 
     virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
                                        unsigned long nSize,
@@ -1356,7 +1356,7 @@ public:
     int CancelRequest(CRes* pRes);
     BOOL CleanDirectory(const CExoString& sPath, BOOL bRecurse,
                         BOOL bRecurseClean);
-    int CreateDirectory2(const CExoString& sPath);
+    BOOL CreateDirectory2(const CExoString& sPath);
 #ifdef _XBOX
 
 
@@ -1435,7 +1435,7 @@ public:
     BOOL RemoveFixedKeyTableFile(const CExoString& sFileName);
     BOOL RemoveKeyTable(const CExoString& sFileName, unsigned long nType);
     BOOL RemoveResourceDirectory(const CExoString& sFileName);
-    int RemoveResourceImageFile(const CExoString& sFileName);
+    BOOL RemoveResourceImageFile(const CExoString& sFileName);
     void ResumeServicing();
 
     BOOL Request(CRes* pRes)
@@ -1464,12 +1464,12 @@ public:
         return TRUE;
     }
 
-    int ServiceCurrentAsyncRes();
+    BOOL ServiceCurrentAsyncRes();
     BOOL ServiceFromDirectory(CRes* pRes, BOOL bAsync);
     BOOL ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer);
     BOOL ServiceFromEncapsulated(CRes* pRes, BOOL bAsync);
     BOOL ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer);
-    int ServiceFromImage(CRes* pRes, BOOL bAsync);
+    BOOL ServiceFromImage(CRes* pRes, BOOL bAsync);
     BOOL ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer);
     BOOL ServiceFromResFile(CRes* pRes, BOOL bAsync);
     BOOL ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer);
@@ -1481,7 +1481,7 @@ public:
     BOOL UpdateFixedKeyTableFile(const CExoString& sFileName);
     BOOL UpdateKeyTable(const CExoString& sFileName, unsigned long nType);
     BOOL UpdateResourceDirectory(const CExoString& sFileName);
-    int UpdateResourceImageFile(const CExoString& sFileName);
+    BOOL UpdateResourceImageFile(const CExoString& sFileName);
     int ValidateSignedResource(const CExoString& sFileName,
                                unsigned short nType, unsigned long nSize,
                                unsigned long nFlags);

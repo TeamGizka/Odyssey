@@ -38,7 +38,7 @@ void CSWGuiDrawable::UpdatePulsing(float fElapsed)
 }
 
 // PC 0x00414AE0  Xbox 0x00300C40
-void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, int bForceReload)
+void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cCornerImage || bForceReload != 0)
     {
@@ -61,7 +61,7 @@ void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00414B70  Xbox 0x00300CD0
-void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, int bForceReload)
+void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cEdgeImage || bForceReload != 0)
     {
@@ -84,7 +84,7 @@ void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00414C00  Xbox 0x00300D60
-void CSWGuiBorderParams::SetFillImage(const CResRef& cImage, int bForceReload)
+void CSWGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cFillImage || bForceReload != 0)
     {
@@ -134,15 +134,15 @@ int CSWGuiBorderParams::GetBorderDim() const
     return nBorderDim;
 }
 // PC 0x00414D00  Xbox 0x00300E60
-void CSWGuiBorderParams::SetPulsingAlpha(int bPulsing, int bLowAlpha,
-                                         int bHighAlpha)
+void CSWGuiBorderParams::SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha,
+                                         BOOL bHighAlpha)
 {
     m_bPulsing = bPulsing;
     m_bLowAlpha = bLowAlpha;
     m_bHighAlpha = bHighAlpha;
 }
 // PC 0x00414D30  Xbox 0x00301860
-CSWGuiImageParams::CSWGuiImageParams(const CResRef& cImage, int bTiled,
+CSWGuiImageParams::CSWGuiImageParams(const CResRef& cImage, BOOL bTiled,
                                    int nFlipStyle, float fRotation,
                                    int nAlignment, float fAlpha,
                                    const Vector& vColor)
@@ -321,7 +321,7 @@ CSWGuiScene::~CSWGuiScene()
 #endif
 }
 // PC 0x00416710  Xbox 0x00302450
-int CSWGuiScene::RemoveModel(int nModel, int bDestroy)
+int CSWGuiScene::RemoveModel(int nModel, BOOL bDestroy)
 {
     CAurObject* pModel;
 
@@ -347,7 +347,7 @@ CAurObject* CSWGuiScene::GetModel(int nModel)
     return NULL;
 }
 // PC 0x004175C0  Xbox 0x00303110
-int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, int bAttach)
+int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
@@ -872,7 +872,7 @@ void CSWGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
     }
 }
 // PC 0x00415900  Xbox 0x00301900
-void CSWGuiImageParams::SetImage(const CResRef& cImage, int bForceReload)
+void CSWGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
 {
     if (cImage != m_cImage || bForceReload != 0)
     {
@@ -1415,7 +1415,7 @@ void CSWGuiEditText::SetText(const CExoString& sText)
     }
 }
 // PC 0x00416530
-void CSWGuiEditText::SetCaretVisible(int bVisible)
+void CSWGuiEditText::SetCaretVisible(BOOL bVisible)
 {
     m_bCaretVisible = bVisible;
     if (bVisible)

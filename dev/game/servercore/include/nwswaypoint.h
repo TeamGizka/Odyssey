@@ -26,7 +26,7 @@ public:
         return m_lsLocalizedName;
     }
 
-    int GetMapNoteEnabled() { return m_bMapNoteEnabled; }
+    BOOL GetMapNoteEnabled() { return m_bMapNoteEnabled; }
 
     BOOL LoadWaypoint(CResGFF* pRes, CResStruct* pStruct);
     BOOL SaveWaypoint(CResGFF* pRes, CResStruct* pStruct);

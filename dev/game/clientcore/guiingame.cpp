@@ -368,7 +368,7 @@ void CGuiInGame::ClearLastDialogAnimationData()
     }
 }
 // PC 0x006332B0  Xbox 0x0005DED0
-int CGuiInGame::CloseDialog()
+BOOL CGuiInGame::CloseDialog()
 {
     if (m_bItemCreateMenuAvailable)
     {
@@ -509,7 +509,7 @@ void CGuiInGame::LoadCameraModelForDialog(const CResRef& cCameraModel)
     }
 }
 // PC 0x00628650  Xbox 0x00052FD0
-int CGuiInGame::SetLevelUpMode(int bMode)
+BOOL CGuiInGame::SetLevelUpMode(BOOL bMode)
 {
     if (m_LevelUpMode != bMode)
     {
@@ -2229,13 +2229,13 @@ int CGuiInGame::GetMessageBufferSize()
     return m_MessageBufferSize;
 }
 // Dead code: not in the PC executable
-void CGuiInGame::HandleDialogClose(int bClose)
+void CGuiInGame::HandleDialogClose(BOOL bClose)
 {
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->RemovePanel(m_pDialog);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->RemovePanel(m_pComputerScreen);
 }
 // Dead code: not in the PC executable
-void CGuiInGame::HandleInventoryClose(int bClose)
+void CGuiInGame::HandleInventoryClose(BOOL bClose)
 {
 }
 // PC 0x0062AA00  Xbox 0x00057E00
@@ -2420,7 +2420,7 @@ void CGuiInGame::StopBarkBubble(BOOL bFade)
     }
 }
 // PC 0x0062ADA0  Xbox 0x00055640
-int CGuiInGame::SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected)
+BOOL CGuiInGame::SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected)
 {
     m_nDialogReply = nReply;
     m_nDialogReplyCount = nReplyCount;
@@ -2555,7 +2555,7 @@ void CGuiInGame::ShowFlashingStatus(unsigned char nStatus)
     }
 }
 // PC 0x0062B0D0  Xbox 0x00055960
-int CGuiInGame::SetTutorialReason(unsigned char nReason)
+BOOL CGuiInGame::SetTutorialReason(unsigned char nReason)
 {
     if (m_pTutorialBox == NULL)
     {
@@ -2856,7 +2856,7 @@ void CGuiInGame::AppendToDialogBuffer(const CExoString& sMessage,
     }
 }
 // PC 0x00630620  Xbox 0x0005BD90
-int CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
+BOOL CGuiInGame::InitializeDialogAnimationData(unsigned long nAnimations)
 {
     int bResult = FALSE;
 
@@ -3934,7 +3934,7 @@ int CGuiInGame::InitializeRepliesData(unsigned long nReplies)
     return nResult;
 }
 // PC 0x0062BF30  Xbox 0x00057340
-int CGuiInGame::InitializeShotCamera()
+BOOL CGuiInGame::InitializeShotCamera()
 {
     if (GUIINGAME_DEBUG)
     {
@@ -4888,7 +4888,7 @@ BOOL CGuiInGame::IsDialogStuntAnimation(unsigned short nAnimation)
            nAnimation <= CUTSCENE_ANIMATION_WL_LAST;
 }
 // PC 0x0062D5E0  Xbox 0x00058980
-int CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
+BOOL CGuiInGame::IsLoopingDialogAnimation(unsigned short nAnimation)
 {
     if (GUIINGAME_DEBUG)
     {
@@ -5274,7 +5274,7 @@ void CGuiInGame::ShowPartySelection(const CExoString& sExitScript, BOOL bAllowCa
     }
 }
 #ifndef _XBOX
-int CGuiInGame::IsGlobalFadeObscuring()  // PC 0x0062DED0  Xbox 0x000554E0
+BOOL CGuiInGame::IsGlobalFadeObscuring()  // PC 0x0062DED0  Xbox 0x000554E0
 {
     if (GUIINGAME_DEBUG)
     {
@@ -6411,7 +6411,7 @@ unsigned char CGuiInGame::GetInterfaceOffset()
     return 0;
 }
 // PC 0x0062F910  Xbox 0x0005B010
-int CGuiInGame::GetMiniMapVisible()
+BOOL CGuiInGame::GetMiniMapVisible()
 {
     if (GUIINGAME_DEBUG)
     {
