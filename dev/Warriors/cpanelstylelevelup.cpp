@@ -1133,9 +1133,9 @@ void CPanelStyleLevelUp::UpdateList(int nX, int nY)
     }
     if (nY != 0)
     {
-        m_btnUp.m_bEnabled = FALSE;
-        m_btnDown.m_bEnabled = FALSE;
         m_nTopRow = 0;
+        m_btnUp.SetEnabledFlag(FALSE);
+        m_btnDown.SetEnabledFlag(FALSE);
     }
     SetupListFromCurrentRow();
 }
