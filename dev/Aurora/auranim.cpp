@@ -4099,7 +4099,7 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
 {
     bool bMoved;
     float fSpeed = m_pAurObject->GetBaseAnimationSpeed();
-    float fTimeStep = (DeltaT < 0.05f ? DeltaT : 0.05f) * fSpeed;
+    float fTimeStep = ((DeltaT < 0.05f ? DeltaT : 0.05f) * fSpeed);
     switch (m_nState)
     {
     case DANGLY_BONE_STATE_PHYSICAL:
