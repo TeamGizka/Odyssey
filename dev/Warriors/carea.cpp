@@ -1633,7 +1633,7 @@ void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     if (m_nFogOfWarWidth && m_nFogOfWarHeight)
     {
         AllocFogOfWar();
-        int nLongs = (int)ceil(m_nFogOfWarWidth / 32.0f);
+        int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
         unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
         pRes->ReadFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar", bSuccess, NULL);
         for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
@@ -2010,7 +2010,7 @@ void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     {
         pRes->WriteFieldINT(pStruct, m_nFogOfWarHeight, "FogOfWarH");
     }
-    int nLongs = (int)ceil(m_nFogOfWarWidth / 32.0f);
+    int nLongs = (int)ceil((double)(m_nFogOfWarWidth / 32.0f));
     unsigned long* pFogOfWar = new unsigned long[nLongs * m_nFogOfWarHeight];
     for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
     {
@@ -3357,7 +3357,7 @@ BOOL CArea::GetFOWCellWorldSpace(Vector& vPosition)
 {
     float fY = (vPosition.m_fY - m_fWorldBottom) / m_fWorldHeight;
     int nX = (int)ceil((vPosition.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
-    return GetFOWCellByCellIndex(nX, (int)ceil(m_nFogOfWarHeight * (1.0f - fY)));
+    return GetFOWCellByCellIndex(nX, (int)ceil((double)(m_nFogOfWarHeight * (1.0f - fY))));
 }
 
 // PC 0x004B2510
