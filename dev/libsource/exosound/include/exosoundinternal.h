@@ -41,16 +41,16 @@ class Vector;
 #define EXOSOUND_RECENT_SOUND_DISTANCE 0.5f
 
 
-class CExoSoundPriorityGroup
+class CPriorityGroup
 {
 public:
 
     static const int MUSIC_GROUP = 2;
 
-    CExoSoundPriorityGroup();
+    CPriorityGroup();
 
     // PC 0x004015A0
-    ~CExoSoundPriorityGroup() {}
+    ~CPriorityGroup() {}
 
 
 
@@ -69,7 +69,7 @@ public:
     unsigned char m_nVolume;
     float m_fMinVolumeDist;
     float m_fMaxVolumeDist;
-    float m_fPitchVariance;
+    float m_fPlaybackVariance;
     unsigned short m_nFadeTime;
 };
 
@@ -208,7 +208,7 @@ public:
 
     CExoLinkedList<C2DVoice> m_lstReleasing2DVoices;
     CExoLinkedList<C3DVoice> m_lstReleasing3DVoices;
-    CExoSoundPriorityGroup* m_pPriorityGroups;
+    CPriorityGroup* m_pPriorityGroups;
     unsigned long m_nMuteStartTime;
     int m_nMuteFadeTime;
     int m_nNextSourceId;
@@ -271,7 +271,7 @@ public:
     CExoLinkedList<CExoStreamingSoundSourceInternal> m_lstStreamingList;
 
     CExoLinkedList<CExoSoundSourceInternal> m_lstPendingDeletion;
-    CExoSoundPriorityGroup* m_pPriorityGroups;
+    CPriorityGroup* m_pPriorityGroups;
     unsigned long m_nMuteStartTime;
     int m_nMuteFadeTime;
     int m_nNextSourceId;
@@ -348,7 +348,7 @@ public:
     int GetSoundMode();
     BOOL GetLostFocusPaused();
     unsigned char GetNumPriorityGroups() { return m_nNumPriorityGroups; }
-    CExoSoundPriorityGroup* GetPriorityGroup(unsigned char nGroup);
+    CPriorityGroup* GetPriorityGroup(unsigned char nGroup);
     float GetMusicVolume(BOOL bTemporary);
     float GetSoundEffectVolume(BOOL bTemporary);
     float GetDialogVolume(BOOL bTemporary);

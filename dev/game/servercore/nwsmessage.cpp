@@ -9,7 +9,7 @@
 // PC 0x00578540  Xbox 0x00242EB0
 OBJECT_ID CSWSMessage::ReadOBJECTIDServer()
 {
-    unsigned long nOldIndex = m_nReadIndex;
+    unsigned long nOldIndex = m_nReadBufferPtr;
     unsigned long nNewIndex = nOldIndex + 4;
     OBJECT_ID oidObject;
 
@@ -22,13 +22,13 @@ OBJECT_ID CSWSMessage::ReadOBJECTIDServer()
         unsigned long* pValue = (unsigned long*)(m_pnReadBuffer + nOldIndex);
         oidObject = *pValue & 0x7FFFFFFF;
     }
-    m_nReadIndex = nNewIndex;
+    m_nReadBufferPtr = nNewIndex;
     return oidObject;
 }
 // PC 0x00578570  Xbox 0x00242EE0
 void CSWSMessage::WriteOBJECTIDServer(OBJECT_ID oidObject)
 {
-    if (m_nWriteIndex + 4 > m_nWriteBufferSize)
+    if (m_nWriteBufferPtr + 4 > m_nWriteBufferSize)
     {
         ExtendWriteBuffer(4);
     }
@@ -36,9 +36,9 @@ void CSWSMessage::WriteOBJECTIDServer(OBJECT_ID oidObject)
     {
         oidObject |= CGameObjectArray::LISTTYPE_MASK;
     }
-    OBJECT_ID* pValue = (OBJECT_ID*)(m_pnWriteBuffer + m_nWriteIndex);
+    OBJECT_ID* pValue = (OBJECT_ID*)(m_pnWriteBuffer + m_nWriteBufferPtr);
     *pValue = oidObject;
-    m_nWriteIndex += 4;
+    m_nWriteBufferPtr += 4;
     m_nTotalBytesWritten += 4;
 }
 // PC 0x005785C0  Xbox 0x00242F30
@@ -60,7 +60,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
 
     if (lsString.GetStringLoc(nPlayerLanguage, &sString, nGender))
     {
-        if (m_nWriteIndex + sString.GetLength() + 4 > m_nWriteBufferSize)
+        if (m_nWriteBufferPtr + sString.GetLength() + 4 > m_nWriteBufferSize)
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
@@ -70,7 +70,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
     }
     if (nPlayerLanguage != 0 && lsString.GetStringLoc(0, &sString, nGender))
     {
-        if (m_nWriteIndex + sString.GetLength() + 4 > m_nWriteBufferSize)
+        if (m_nWriteBufferPtr + sString.GetLength() + 4 > m_nWriteBufferSize)
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
@@ -81,7 +81,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
     if (nModuleLanguage != nPlayerLanguage && nModuleLanguage != 0 &&
         lsString.GetStringLoc(nModuleLanguage, &sString, nGender))
     {
-        if (m_nWriteIndex + sString.GetLength() + 4 > m_nWriteBufferSize)
+        if (m_nWriteBufferPtr + sString.GetLength() + 4 > m_nWriteBufferSize)
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
@@ -91,7 +91,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
     }
     if (lsString.GetString(0, &nPlayerLanguage, &sString, &nStringGender))
     {
-        if (m_nWriteIndex + sString.GetLength() + 4 > m_nWriteBufferSize)
+        if (m_nWriteBufferPtr + sString.GetLength() + 4 > m_nWriteBufferSize)
         {
             ExtendWriteBuffer(sString.GetLength() + 4);
         }
@@ -101,7 +101,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
     }
     if ((int)lsString.m_dwStringRef != -1)
     {
-        if (m_nWriteIndex + 9 > m_nWriteBufferSize)
+        if (m_nWriteBufferPtr + 9 > m_nWriteBufferSize)
         {
             ExtendWriteBuffer(9);
         }
@@ -112,7 +112,7 @@ void CSWSMessage::WriteCExoLocStringServer(CExoLocString& lsString,
     }
     else
     {
-        if (m_nWriteIndex + sString.GetLength() > m_nWriteBufferSize)
+        if (m_nWriteBufferPtr + sString.GetLength() > m_nWriteBufferSize)
         {
             ExtendWriteBuffer(sString.GetLength());
         }

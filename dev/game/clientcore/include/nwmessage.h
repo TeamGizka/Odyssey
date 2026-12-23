@@ -474,19 +474,19 @@ public:
     void ExtendWriteFragmentsBuffer(unsigned long nExtraBytes);
     unsigned char* m_pnWriteBuffer;
     unsigned long m_nWriteBufferSize;
-    unsigned long m_nWriteIndex;
+    unsigned long m_nWriteBufferPtr;
     unsigned char* m_pnWriteFragmentsBuffer;
     unsigned long m_nWriteFragmentsBufferSize;
-    unsigned long m_nWriteFragmentsIndex;
+    unsigned long m_nWriteFragmentsBufferPtr;
     unsigned long m_nTotalBytesWritten;
     unsigned long m_nWriteFragmentsBitPos;
     BOOL m_bInWriteMessage;
     unsigned char* m_pnReadBuffer;
     unsigned long m_nReadBufferSize;
-    unsigned long m_nReadIndex;
+    unsigned long m_nReadBufferPtr;
     unsigned long m_pnReadFragmentsBuffer;
     unsigned long m_nReadFragmentsBufferSize;
-    unsigned long m_nReadFragmentsIndex;
+    unsigned long m_nReadFragmentsBufferPtr;
     unsigned long m_nReadFragmentsOffset;
     unsigned char m_nReadFragmentsBitPos; unsigned char m_nLastByteBits;
 #ifndef _XBOX
@@ -684,10 +684,10 @@ public:
     void ClearData();
 
     unsigned char m_nType;
-    CExoArrayList<int> m_lstIntegers;
-    CExoArrayList<float> m_lstFloats;
-    CExoArrayList<CExoString> m_lstStrings;
-    CExoArrayList<OBJECT_ID> m_lstObjectIDs;
+    CExoArrayList<int> m_nParamInteger;
+    CExoArrayList<float> m_fParamFloat;
+    CExoArrayList<CExoString> m_sParamString;
+    CExoArrayList<OBJECT_ID> m_oidParamObjectID;
 };
 
 class CExoLocString;

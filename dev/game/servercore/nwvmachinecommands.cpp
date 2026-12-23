@@ -1341,7 +1341,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAdjustAlignment(int nCommand, int n
 
     CSWSCreatureStats* pStats = pCreature->m_pStats;
     pStats->GetSimpleAlignmentGoodEvil();
-    short nOldAlignment = pStats->m_nGoodEvilAlignment;
+    short nOldAlignment = pStats->m_nAlignmentGoodEvil;
     short nAdjustment = 0;
     switch (nAlignment)
     {
@@ -5983,7 +5983,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAlignment(int nCommand, int nArg
         switch (nCommand)
         {
         case COMMAND_GET_GOOD_EVIL_VALUE:
-            nAlignment = pStats->m_nGoodEvilAlignment;
+            nAlignment = pStats->m_nAlignmentGoodEvil;
             break;
         case COMMAND_GET_ALIGNMENT_GOOD_EVIL:
             nAlignment = pStats->GetSimpleAlignmentGoodEvil();
@@ -18259,7 +18259,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetGoodEvilValue(int nCommand,
     {
 #ifndef _XBOX
         pCreature->m_pStats->ModifyAlignment(
-            nAlignment - pCreature->m_pStats->m_nGoodEvilAlignment);
+            nAlignment - pCreature->m_pStats->m_nAlignmentGoodEvil);
 #else
         pCreature->m_pStats->SetGoodEvilAlignment(nAlignment);
 #endif

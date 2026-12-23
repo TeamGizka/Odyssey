@@ -237,7 +237,7 @@ void CSWGuiInGameMessages::ShowDialogMessages()
 #ifdef _XBOX
     m_lblXDesc.m_cText.m_cParams.SetStrRef(STRREF_SHOW_FEEDBACK);
 #else
-    m_btnSwitch.m_cText.m_cParams.SetStrRef(STRREF_SHOW_FEEDBACK);
+    m_btnShow.m_cText.m_cParams.SetStrRef(STRREF_SHOW_FEEDBACK);
 #endif
     SetActiveControl(pDialog, FALSE);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
@@ -401,7 +401,7 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
 #ifdef _XBOX
     m_lblXDesc.m_cText.m_cParams.SetStrRef(STRREF_SHOW_DIALOG);
 #else
-    m_btnSwitch.m_cText.m_cParams.SetStrRef(STRREF_SHOW_DIALOG);
+    m_btnShow.m_cText.m_cParams.SetStrRef(STRREF_SHOW_DIALOG);
 #endif
     SetActiveControl(pMessages, FALSE);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
@@ -1190,7 +1190,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     InitControl(m_lbDialog, "LB_DIALOG", TRUE);
 #else
     InitControl(m_lbDialog, "LB_DIALOG", TRUE);
-    CSWGuiButton* pShow = &m_btnSwitch;
+    CSWGuiButton* pShow = &m_btnShow;
     InitControl(*pShow, "BTN_SHOW", TRUE);
     InitControl(m_btnExit, "BTN_EXIT", TRUE);
 #endif

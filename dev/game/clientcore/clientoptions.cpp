@@ -526,7 +526,7 @@ int CClientOptions::SetDefaultAdvancedSoundOptions()
         m_nEAXMode = nEAXMode;
     }
 #endif
-    m_nEAXFlags = 0;
+    m_bForceSoftware = 0;
     return nEAXMode;
 }
 // PC 0x0061D590  Xbox 0x0005F8F0

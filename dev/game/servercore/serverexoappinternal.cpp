@@ -710,7 +710,7 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004B3A
     {
         pCreature = new CSWSCreature(OBJECT_INVALID, TRUE);
         OBJECT_ID oidCreature = pCreature->GetId();
-        pCreature->m_pPathfindInformation->m_oidSelf = oidCreature;
+        pCreature->m_pcPathfindInformation->m_oidSelf = oidCreature;
         pPlayer->SetGameObject(pCreature);
     }
     else
@@ -800,10 +800,10 @@ void CServerExoAppInternal::MovePlayerToArea(void* pData)
         }
         vPosition = pCreature->m_vDesiredAreaLocation;
         CSWSArea* pArea = GetModule()->GetArea();
-        pCreature->m_pPathfindInformation->m_oidSelf = pCreature->GetId();
+        pCreature->m_pcPathfindInformation->m_oidSelf = pCreature->GetId();
         if (pArea != NULL)
         {
-            CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+            CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
             if (!pArea->ComputeSafeLocation(vPosition, 20.0f,
                                             pPathfind, TRUE,
                                             &vSafePosition))
@@ -1329,7 +1329,7 @@ void CServerExoAppInternal::MoveCreatureToPosition(OBJECT_ID oidCreature, const 
 
             BOOL bRun = TRUE;
             OBJECT_ID oidTarget = OBJECT_INVALID;
-            CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+            CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
             pPathfind->m_bTimeout = FALSE;
             pPathfind->m_nTimeoutDay = 0;
             pPathfind->m_nTimeoutTime = 0;
@@ -1393,7 +1393,7 @@ BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
     OBJECT_ID oidArea = pCreature->m_oidArea;
     return GetAreaByGameObjectID(oidArea)
         ->TestSafeLocationPoint(vPosition, pPathfind);
@@ -1418,7 +1418,7 @@ BOOL CServerExoAppInternal::ComputeSafeLocation(
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
     return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
         vPosition, fRadius, pPathfind, bCheckLine, pvSafe);
 }
@@ -4596,7 +4596,7 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
     if (pPathfind == NULL)
     {
         return FALSE;

@@ -1148,7 +1148,7 @@ void CExoSound::GetPriorityGroupDistance(int nGroup, float* pfMinDistance,
                                          float* pfMaxDistance)
 {
     CExoSoundInternal* pInternal;
-    CExoSoundPriorityGroup* pPriorityGroup;
+    CPriorityGroup* pPriorityGroup;
 
     pInternal = m_pcExoSoundInternal;
     if (pInternal != NULL)
@@ -1339,7 +1339,7 @@ inline int CExoSoundInternal::GetSoundMode()
     return m_anSoundMode[m_nSoundMode];
 }
 // PC 0x005D6080
-inline CExoSoundPriorityGroup* CExoSoundInternal::GetPriorityGroup(unsigned char nGroup)
+inline CPriorityGroup* CExoSoundInternal::GetPriorityGroup(unsigned char nGroup)
 {
     return m_pPriorityGroups + nGroup;
 }

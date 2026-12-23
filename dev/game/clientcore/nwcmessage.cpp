@@ -27,20 +27,20 @@ private:
 // PC 0x00692630  Xbox 0x000C1300
 OBJECT_ID CSWCMessage::ReadOBJECTIDClient()
 {
-    OBJECT_ID oidObject = (m_nReadIndex + sizeof(unsigned long) > m_nReadBufferSize)
+    OBJECT_ID oidObject = (m_nReadBufferPtr + sizeof(unsigned long) > m_nReadBufferSize)
         ? 0
-        : CSWCMessageObjectID(m_pnReadBuffer + m_nReadIndex).GetObjectID();
+        : CSWCMessageObjectID(m_pnReadBuffer + m_nReadBufferPtr).GetObjectID();
     ByteSwap(&oidObject);
-    m_nReadIndex += sizeof(unsigned long);
+    m_nReadBufferPtr += sizeof(unsigned long);
     return oidObject;
 }
 // PC 0x004D68E0
 void CSWCMessage::WriteOBJECTIDClient(OBJECT_ID oidObject)
 {
-    if (m_nWriteIndex + sizeof(oidObject) > m_nWriteBufferSize)
+    if (m_nWriteBufferPtr + sizeof(oidObject) > m_nWriteBufferSize)
         ExtendWriteBuffer(sizeof(oidObject));
-    *(unsigned long*)(m_pnWriteBuffer + m_nWriteIndex) = oidObject;
-    m_nWriteIndex += sizeof(oidObject);
+    *(unsigned long*)(m_pnWriteBuffer + m_nWriteBufferPtr) = oidObject;
+    m_nWriteBufferPtr += sizeof(oidObject);
     m_nTotalBytesWritten += sizeof(oidObject);
 }
 // PC 0x00692660  Xbox 0x000C1330

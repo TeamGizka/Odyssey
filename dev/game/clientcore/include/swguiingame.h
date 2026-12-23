@@ -78,7 +78,7 @@ public:
     CSWGuiLabelHilight* m_pMessageLabels;
     CSWGuiLabelHilight* m_pDialogLabels;
 #ifndef _XBOX
-    CSWGuiButton m_btnSwitch; CSWGuiButton m_btnExit;
+    CSWGuiButton m_btnShow; CSWGuiButton m_btnExit;
 #endif
     void ToggleMessages();
     void ShowDialogMessages();

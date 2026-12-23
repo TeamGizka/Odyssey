@@ -165,7 +165,7 @@ private:
 public:
     CExoString** m_pStrings;
     int m_nCount;
-    int m_nDuplicateMode;
+    int m_nDuplicates;
     int m_nSorted;
     int m_nSize;
 };
@@ -891,7 +891,7 @@ public:
                                   unsigned short nResType, BOOL bSorted = TRUE);
 
     int m_nResTypes;
-    unsigned short* m_pResourceTypes;
+    unsigned short* m_pnResTypes;
     CExoString* m_psResTypeNames;
 
 private:

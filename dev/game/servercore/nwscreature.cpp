@@ -219,8 +219,8 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_bInParty = FALSE;
     m_nSoundSetFile = -1;
     m_pStats = new CSWSCreatureStats(this);
-    m_pPathfindInformation = new CPathfindInformation;
-    m_pPathfindInformation->m_oidSelf = GetId();
+    m_pcPathfindInformation = new CPathfindInformation;
+    m_pcPathfindInformation->m_oidSelf = GetId();
     m_pcCombatRound = new CSWSCombatRound(this);
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
     m_nAmbientAnimationState = AMBIENT_STATE_NORMAL;
@@ -466,10 +466,10 @@ CSWSCreature::~CSWSCreature()
     {
         pModule->RemoveObjectFromLookupTable(m_sTag, GetId());
     }
-    if (m_pPathfindInformation != NULL)
+    if (m_pcPathfindInformation != NULL)
     {
-        delete m_pPathfindInformation;
-        m_pPathfindInformation = NULL;
+        delete m_pcPathfindInformation;
+        m_pcPathfindInformation = NULL;
     }
     if (m_pcCombatRound != NULL)
     {
@@ -1443,7 +1443,7 @@ BOOL CSWSCreature::AddMoveToPointActionToFront(
     nMoveFlags |= (bUsePoint & MOVE_USE_POINT_INPUT_MASK) << MOVE_USE_POINT_SHIFT;
     nMoveFlags |= (bStopAtUseRange & MOVE_STOP_AT_USE_RANGE_INPUT_MASK) << MOVE_STOP_AT_USE_RANGE_SHIFT;
 
-    CPathfindInformation* pPathfindInformation = m_pPathfindInformation;
+    CPathfindInformation* pPathfindInformation = m_pcPathfindInformation;
     m_nAnimationState = ANIMATION_STATE_MOVE_PENDING;
     pPathfindInformation->m_bTimeout = FALSE;
     pPathfindInformation->m_nTimeoutDay = 0;
@@ -1489,7 +1489,7 @@ BOOL CSWSCreature::AddMoveToPointAction(
     }
     nFlags |= ((bUsePoint & 1) | ((bStopAtUseRange & 1) << 1)) << 9;
 
-    pPathfind = m_pPathfindInformation;
+    pPathfind = m_pcPathfindInformation;
     m_nAnimationState = ANIMATION_STATE_MOVE_PENDING;
     pPathfind->m_bTimeout = FALSE;
     pPathfind->m_nTimeoutDay = 0;
@@ -2956,8 +2956,8 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
     }
     else if (pNode->m_nActionId == ACTION_MOVE_TO_POINT)
     {
-        m_pPathfindInformation->m_oidMovingTo = OBJECT_INVALID;
-        m_pPathfindInformation->m_oidUseTarget = OBJECT_INVALID;
+        m_pcPathfindInformation->m_oidMovingTo = OBJECT_INVALID;
+        m_pcPathfindInformation->m_oidUseTarget = OBJECT_INVALID;
         m_nAnimationState = ANIMATION_STATE_WALK;
     }
     else if (pNode->m_nActionId == ACTION_CAST_SPELL)
@@ -3645,7 +3645,7 @@ float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL bBaseValue)
             if (bBaseValue)
             {
                 float fTargetPersonalSpace = pCreature->GetPathfindInformation()->m_fCreaturePersonalSpace;
-                fRange = fTargetPersonalSpace + m_pPathfindInformation->m_fCreaturePersonalSpace + 0.7f;
+                fRange = fTargetPersonalSpace + m_pcPathfindInformation->m_fCreaturePersonalSpace + 0.7f;
             }
             else
             {
@@ -5226,7 +5226,7 @@ void CSWSCreature::UpdatePersonalSpace()
     BOOL bFound = pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_PERSPACE,
             &fSpace);
-    CPathfindInformation* pInfo = m_pPathfindInformation;
+    CPathfindInformation* pInfo = m_pcPathfindInformation;
     if (bFound == TRUE)
         pInfo->m_fPersonalSpace = fSpace;
     else
@@ -5237,35 +5237,35 @@ void CSWSCreature::UpdatePersonalSpace()
     if (pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_CREPERSPACE,
             &fSpace) == TRUE)
-        m_pPathfindInformation->m_fCreaturePersonalSpace = fSpace;
+        m_pcPathfindInformation->m_fCreaturePersonalSpace = fSpace;
     else
-        m_pPathfindInformation->m_fCreaturePersonalSpace = fSpace;
+        m_pcPathfindInformation->m_fCreaturePersonalSpace = fSpace;
 
     pTable = g_pRules->m_p2DArrays->m_pAppearance;
     bFound = pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_CAMERASPACE,
             &fSpace);
     if (bFound == TRUE)
-        m_pPathfindInformation->m_fCameraSpace = fSpace;
+        m_pcPathfindInformation->m_fCameraSpace = fSpace;
     else
-        m_pPathfindInformation->m_fCameraSpace =
-            m_pPathfindInformation->GetCreaturePersonalSpace();
+        m_pcPathfindInformation->m_fCameraSpace =
+            m_pcPathfindInformation->GetCreaturePersonalSpace();
 
     pTable = g_pRules->m_p2DArrays->m_pAppearance;
     if (pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_HITDIST,
             &fSpace) == TRUE)
-        m_pPathfindInformation->m_fHitDistance = fSpace;
+        m_pcPathfindInformation->m_fHitDistance = fSpace;
     else
-        m_pPathfindInformation->m_fHitDistance = 0.5f;
+        m_pcPathfindInformation->m_fHitDistance = 0.5f;
 
     pTable = g_pRules->m_p2DArrays->m_pAppearance;
     if (pTable->GetFLOATEntry(
             m_cAppearanceInfo.m_nAppearance, CTwoDimArrays::COL2DA_APPEARANCETABLE_HEIGHT,
             &fSpace) == TRUE)
-        m_pPathfindInformation->m_fHeight = fSpace;
+        m_pcPathfindInformation->m_fHeight = fSpace;
     else
-        m_pPathfindInformation->m_fHeight = 1.0f;
+        m_pcPathfindInformation->m_fHeight = 1.0f;
 }
 // Dead code: not in the PC executable
 void CSWSCreature::SaveFollowInfo(CResGFF* pRes, CResStruct* pStruct)
@@ -7820,15 +7820,15 @@ void CSWSCreature::AutoCloseGUIPanels(BOOL bForce)
 // PC 0x004EDF80  Xbox 0x00171940
 void CSWSCreature::CutWaypointPath()
 {
-    CPathfindInformation* pPathfind = m_pPathfindInformation;
+    CPathfindInformation* pPathfind = m_pcPathfindInformation;
     pPathfind->m_nWayPointCutCount++;
     pPathfind->m_bWayPointCut = TRUE;
-    m_pPathfindInformation->m_nWayPointCutState = 0;
-    m_pPathfindInformation->m_nWayPointCutRemaining =
-        (m_pPathfindInformation->m_nWayPointCount -
-         m_pPathfindInformation->m_nCurrentWayPoint) >> 1;
-    m_pPathfindInformation->m_vWayPointOrigin = m_vPosition;
-    m_pPathfindInformation->m_vWayPointDirection = m_vOrientation;
+    m_pcPathfindInformation->m_nWayPointCutState = 0;
+    m_pcPathfindInformation->m_nWayPointCutRemaining =
+        (m_pcPathfindInformation->m_nWayPointCount -
+         m_pcPathfindInformation->m_nCurrentWayPoint) >> 1;
+    m_pcPathfindInformation->m_vWayPointOrigin = m_vPosition;
+    m_pcPathfindInformation->m_vWayPointDirection = m_vOrientation;
 }
 // Dead code: not in the PC executable
 void CSWSCreature::SetInTransit(BOOL bInTransit)
@@ -7869,7 +7869,7 @@ BOOL CSWSCreature::Disguise(int nAppearance, CGameEffect* pEffect,
         pArea = (this)->GetArea();
         if (pArea != NULL)
         {
-            CPathfindInformation* pPathfind = m_pPathfindInformation;
+            CPathfindInformation* pPathfind = m_pcPathfindInformation;
             Vector vSafePosition;
 
             if (pArea->ComputeSafeLocation(m_vPosition, 20.0f, pPathfind, TRUE,
@@ -7900,7 +7900,7 @@ int CSWSCreature::UnDisguise(CGameEffect* pEffect)
         pArea = (this)->GetArea();
         if (pArea != NULL)
         {
-            CPathfindInformation* pPathfind = m_pPathfindInformation;
+            CPathfindInformation* pPathfind = m_pcPathfindInformation;
             Vector vSafePosition;
 
             if (pArea->ComputeSafeLocation(m_vPosition, 20.0f, pPathfind, TRUE,
@@ -9382,7 +9382,7 @@ BOOL CSWSCreature::GetInvisible(CSWSObject* pObject)
     {
         CSWSCreature* pCreature = pObject->AsSWSCreature();
         int nRace = pCreature->GetStats()->m_nRace;
-        int nAlignment = pCreature->GetStats()->m_nGoodEvilAlignment;
+        int nAlignment = pCreature->GetStats()->m_nAlignmentGoodEvil;
         for (int nEffect = GetStats()->m_nInvisibilityPtr;
              nEffect < m_appliedEffects.num &&
              m_appliedEffects[nEffect]->GetEffectType() <=
@@ -10306,12 +10306,12 @@ void CSWSCreature::UpdatePureGoodEvilPowers()
 {
     if (m_pStats != NULL)
     {
-        if (m_pStats->m_nGoodEvilAlignment == 0)
+        if (m_pStats->m_nAlignmentGoodEvil == 0)
         {
             RemovePureGoodPowers();
             AddPureEvilPowers();
         }
-        else if (m_pStats->m_nGoodEvilAlignment == 100)
+        else if (m_pStats->m_nAlignmentGoodEvil == 100)
         {
             RemovePureEvilPowers();
             AddPureGoodPowers();

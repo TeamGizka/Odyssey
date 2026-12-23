@@ -701,7 +701,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
     }
 
     unsigned int nDuration = m_nDuration;
-    CExoSoundPriorityGroup* pGroup = m_pSoundInternal->m_pPriorityGroups + m_nPriorityGroup;
+    CPriorityGroup* pGroup = m_pSoundInternal->m_pPriorityGroups + m_nPriorityGroup;
     if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
     {
         if (bNoInterrupt || !pGroup->m_bInterrupt)
@@ -900,7 +900,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         }
         return m_nDuration;
     }
-    CExoSoundPriorityGroup* pGroup = m_pSoundInternal->m_pPriorityGroups + m_nPriorityGroup;
+    CPriorityGroup* pGroup = m_pSoundInternal->m_pPriorityGroups + m_nPriorityGroup;
     if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
     {
         if (bNoInterrupt || !pGroup->m_bInterrupt)
@@ -1165,7 +1165,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)
     CExoSoundInternal* pSound = m_pSoundInternal;
     if (pSound->m_bInitialized)
     {
-        CExoSoundPriorityGroup* pGroup =
+        CPriorityGroup* pGroup =
             &pSound->m_pPriorityGroups[nPriorityGroup];
         if (pGroup != NULL)
         {
@@ -1177,7 +1177,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)
         }
         m_nGroupVolume = pGroup->m_nVolume;
         SetVolume(m_nVolume, FALSE, 1.0f);
-        float fPitchVariance = pGroup->m_fPitchVariance;
+        float fPitchVariance = pGroup->m_fPlaybackVariance;
         SetPitchVariance(fPitchVariance);
         float fMinVolumeDist = pGroup->m_fMinVolumeDist;
         float fMaxVolumeDist = pGroup->m_fMaxVolumeDist;
@@ -1192,11 +1192,11 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  //
     if (pSound->m_bInitialized)
     {
         m_nPriorityGroup = nPriorityGroup;
-        CExoSoundPriorityGroup* pGroup =
+        CPriorityGroup* pGroup =
             &pSound->m_pPriorityGroups[nPriorityGroup];
         m_nGroupVolume = pGroup->m_nVolume;
         SetVolume(m_nVolume, FALSE, 1.0f);
-        float fPitchVariance = pGroup->m_fPitchVariance;
+        float fPitchVariance = pGroup->m_fPlaybackVariance;
         SetPitchVariance(fPitchVariance);
         float fMinVolumeDist = pGroup->m_fMinVolumeDist;
         float fMaxVolumeDist = pGroup->m_fMaxVolumeDist;

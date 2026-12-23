@@ -237,7 +237,7 @@ void CSWGuiInGameAbilities::OnEnterPower(unsigned long nPower)
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nPower);
     char cGoodEvil = pSpell->m_cGoodEvil;
     unsigned char nAlignment =
-        m_pCreature->GetServerCreature()->GetStats()->m_nGoodEvilAlignment / 10;
+        m_pCreature->GetServerCreature()->GetStats()->m_nAlignmentGoodEvil / 10;
     CExoString sColumn;
     CExoString sBonus;
     CExoString sBonusValue;

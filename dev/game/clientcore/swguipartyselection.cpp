@@ -656,7 +656,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             CExoString sPortrait;
             pCreature->GetPortrait().CopyToString(sPortrait);
             sPortrait = sPortrait + "3";
-            if (pCreature->GetStats()->m_nGoodEvilAlignment <
+            if (pCreature->GetStats()->m_nAlignmentGoodEvil <
                 CSWSCreatureStats::DARK_PORTRAIT_ALIGNMENT_THRESHOLD)
             {
                 CExoString sEvilPortrait = sPortrait + "e";

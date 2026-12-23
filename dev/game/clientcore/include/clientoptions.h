@@ -206,7 +206,7 @@ public:
     unsigned long m_nVSync;
     unsigned char m_nAntiAlias;
     unsigned char m_nEAXMode;
-    int m_nEAXFlags;
+    BOOL m_bForceSoftware;
     unsigned char m_nMouseSensitivity;
     BOOL m_bReverseMouseButtons;
     unsigned char m_bEnableScreenShot;
@@ -274,7 +274,7 @@ public:
     unsigned char m_nSoundEffectsVolume;
     unsigned char m_nMovieVolume;
     unsigned char m_nEAXMode;
-    int m_nEAXFlags;
+    BOOL m_bForceSoftware;
     unsigned char m_nMouseSensitivity;
     BOOL m_bReverseMouseButtons;
     unsigned char m_bEnableScreenShot;

@@ -132,12 +132,12 @@ inline int CExoStreamingSoundSourceInternal::GetResourceType()
     return m_nResourceType;
 }
 // PC 0x005D6690
-inline unsigned char CExoSoundPriorityGroup::GetMaxPlaying()
+inline unsigned char CPriorityGroup::GetMaxPlaying()
 {
     return m_nMaxPlaying;
 }
 // PC 0x005D66A0
-inline unsigned char CExoSoundPriorityGroup::GetPlaying()
+inline unsigned char CPriorityGroup::GetPlaying()
 {
     return m_nPlaying;
 }
@@ -552,8 +552,8 @@ void CExoSoundInternal::SetMusicVolume(float fVolume, BOOL bTemporary,
     m_fTempMusicVolume = fVolume;
     if (bFade == TRUE)
     {
-        CExoSoundPriorityGroup* pGroup =
-            m_pPriorityGroups + CExoSoundPriorityGroup::MUSIC_GROUP;
+        CPriorityGroup* pGroup =
+            m_pPriorityGroups + CPriorityGroup::MUSIC_GROUP;
 
         if (pGroup != NULL)
         {
@@ -1194,7 +1194,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
     m_lstPlayingList.Remove(pSource->m_pListNode);
     pSource->m_nListType = CExoSoundSourceInternal::LIST_NONE;
     pSource->m_pListNode = NULL;
-    CExoSoundPriorityGroup* pGroup =
+    CPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
     pGroup->m_nPlaying--;
@@ -1278,7 +1278,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x005D7AB
         m_lstStreamingList.GetNext(pPosition);
         m_lstStreamingList.Remove((CExoLinkedListNode*)pSource->m_bPlaying);
         pSource->m_bPlaying = FALSE;
-        CExoSoundPriorityGroup* pGroup =
+        CPriorityGroup* pGroup =
             m_pPriorityGroups + pSource->m_nPriorityGroup;
 
         pGroup->m_nPlaying--;
@@ -1291,7 +1291,7 @@ void CExoSoundInternal::AddToPlayingList(CExoSoundSourceInternal* pSource)
 {
     pSource->m_nListType = 1;
     pSource->m_pListNode = m_lstPlayingList.AddHead(pSource);
-    CExoSoundPriorityGroup* pGroup =
+    CPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
     pGroup->m_nPlaying++;
@@ -1301,7 +1301,7 @@ void CExoSoundInternal::AddToPlayingList(CExoSoundSourceInternal* pSource)
 C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC 0x005D8EB0  Xbox 0x001519B0
 {
     unsigned char nPriority = 0;
-    CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
+    CPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
 
     if (pGroup == NULL)
@@ -1319,7 +1319,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
             {
                 return &m_p3DVoices[nVoice];
             }
-            CExoSoundPriorityGroup* pVoiceGroup =
+            CPriorityGroup* pVoiceGroup =
                 m_pPriorityGroups + pVoiceSource->m_nPriorityGroup;
 
             if (pVoiceGroup != NULL &&
@@ -1367,7 +1367,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
 C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC 0x005D8FF0  Xbox 0x00151AF0
 {
     unsigned char nPriority = 0;
-    CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
+    CPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
 
     if (pGroup == NULL)
@@ -1386,7 +1386,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
             {
                 return &m_p2DVoices[nVoice];
             }
-            CExoSoundPriorityGroup* pVoiceGroup =
+            CPriorityGroup* pVoiceGroup =
                 m_pPriorityGroups + pVoiceSource->m_nPriorityGroup;
 
             if (pVoiceGroup != NULL &&
@@ -1466,32 +1466,32 @@ void CExoSoundInternal::LoadPriorityGroups()
         return;
     }
     m_nNumPriorityGroups = (unsigned char)pTable->GetNumRows();
-    m_pPriorityGroups = new CExoSoundPriorityGroup[m_nNumPriorityGroups];
+    m_pPriorityGroups = new CPriorityGroup[m_nNumPriorityGroups];
     for (unsigned char i = 0; i < GetNumPriorityGroups(); i++)
     {
         if (pTable->GetINTEntry(i, "Priority", &nValue))
         {
-            CExoSoundPriorityGroup* pGroup = &m_pPriorityGroups[i];
+            CPriorityGroup* pGroup = &m_pPriorityGroups[i];
             pGroup->m_nPriority = (unsigned char)nValue;
         }
         if (pTable->GetINTEntry(i, "Volume", &nValue))
         {
-            CExoSoundPriorityGroup* pGroup = &m_pPriorityGroups[i];
+            CPriorityGroup* pGroup = &m_pPriorityGroups[i];
             pGroup->m_nVolume = (unsigned char)nValue;
         }
         if (pTable->GetINTEntry(i, "MaxPlaying", &nValue))
         {
-            CExoSoundPriorityGroup* pGroup = &m_pPriorityGroups[i];
+            CPriorityGroup* pGroup = &m_pPriorityGroups[i];
             pGroup->m_nMaxPlaying = (unsigned char)nValue;
         }
         if (pTable->GetINTEntry(i, "Interrupt", &nValue))
         {
-            CExoSoundPriorityGroup* pGroup = &m_pPriorityGroups[i];
+            CPriorityGroup* pGroup = &m_pPriorityGroups[i];
             pGroup->m_bInterrupt = nValue;
         }
         if (pTable->GetINTEntry(i, "FadeTime", &nValue))
         {
-            CExoSoundPriorityGroup* pGroup = &m_pPriorityGroups[i];
+            CPriorityGroup* pGroup = &m_pPriorityGroups[i];
             pGroup->m_nFadeTime = (unsigned short)nValue;
         }
 
@@ -1502,8 +1502,8 @@ void CExoSoundInternal::LoadPriorityGroups()
         }
         if (pTable->GetFLOATEntry(i, "PlaybackVariance", &fVariance))
         {
-            CExoSoundPriorityGroup* pGroup = &m_pPriorityGroups[i];
-            pGroup->m_fPitchVariance = min(1.0f, max(0.0f, fVariance));
+            CPriorityGroup* pGroup = &m_pPriorityGroups[i];
+            pGroup->m_fPlaybackVariance = min(1.0f, max(0.0f, fVariance));
         }
     }
     delete pTable;
@@ -1512,7 +1512,7 @@ void CExoSoundInternal::LoadPriorityGroups()
 
 
 // PC 0x005D6C10  Xbox 0x0014F030
-CExoSoundPriorityGroup::CExoSoundPriorityGroup()
+CPriorityGroup::CPriorityGroup()
 {
     m_nPriority = 0;
     m_nVolume = 127;
@@ -1522,7 +1522,7 @@ CExoSoundPriorityGroup::CExoSoundPriorityGroup()
     m_fMinVolumeDist = 20.0f;
     m_nFadeTime = 0;
     m_nPlaying = 0;
-    m_fPitchVariance = 0.0f;
+    m_fPlaybackVariance = 0.0f;
 }
 // PC 0x005D7FE0  Xbox 0x00150610
 void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)
@@ -1778,7 +1778,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
 
     if (m_lstStreamingList.Count() >= nMaximum)
     {
-        CExoSoundPriorityGroup* pSourceGroup =
+        CPriorityGroup* pSourceGroup =
             m_pPriorityGroups + pSource->m_nPriorityGroup;
         CExoStreamingSoundSourceInternal* pInterruptSource = NULL;
         unsigned char nPriority = 0;
@@ -1798,7 +1798,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
                 }
                 else
                 {
-                    CExoSoundPriorityGroup* pCurrentGroup =
+                    CPriorityGroup* pCurrentGroup =
                         m_pPriorityGroups + pCurrent->m_nPriorityGroup;
 
                     if (pCurrentGroup != NULL &&
@@ -1831,7 +1831,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x005D8470
         }
     }
     pSource->m_bPlaying = (int)m_lstStreamingList.AddHead(pSource);
-    CExoSoundPriorityGroup* pGroup =
+    CPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
     pGroup->m_nPlaying++;
@@ -2067,7 +2067,7 @@ void CExoSoundInternal::Render()  // PC 0x005D9590  Xbox 0x00151F00
 
     pPos = m_lstNonPlayingStreamingLooping.GetHeadPos();
     pStreamingSoundSource = m_lstNonPlayingStreamingLooping.GetHead();
-    CExoSoundPriorityGroup* pGroup = NULL;
+    CPriorityGroup* pGroup = NULL;
     while (pPos != NULL)
     {
         pGroup = GetPriorityGroup(pStreamingSoundSource->GetPriorityGroup());
@@ -3147,7 +3147,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x005D78F0 
     m_lstPlayingList.Remove(pSource->m_pListNode);
     pSource->m_nListType = CExoSoundSourceInternal::LIST_NONE;
     pSource->m_pListNode = NULL;
-    CExoSoundPriorityGroup* pGroup =
+    CPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
     pGroup->m_nPlaying--;
@@ -3222,7 +3222,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(
         if (pCurrent == pSource)
         {
             m_lstStreamingList.Remove(pPosition);
-            CExoSoundPriorityGroup* pGroup =
+            CPriorityGroup* pGroup =
                 m_pPriorityGroups + pCurrent->m_nPriorityGroup;
 
             pGroup->m_nPlaying--;
@@ -3238,7 +3238,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(
 C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC 0x005D8EB0  Xbox 0x001519B0
 {
     unsigned char nPriority = 0;
-    CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
+    CPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
 
     if (pGroup == NULL)
@@ -3256,7 +3256,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
             {
                 return &m_p3DVoices[nVoice];
             }
-            CExoSoundPriorityGroup* pVoiceGroup =
+            CPriorityGroup* pVoiceGroup =
                 m_pPriorityGroups + pVoiceSource->m_nPriorityGroup;
 
             if (pVoiceGroup != NULL &&
@@ -3304,7 +3304,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
 C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC 0x005D8FF0  Xbox 0x00151AF0
 {
     unsigned char nPriority = 0;
-    CExoSoundPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
+    CPriorityGroup* pGroup = m_pPriorityGroups + nPriorityGroup;
     int nInterrupt;
 
     if (pGroup == NULL)
@@ -3323,7 +3323,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC
             {
                 return &m_p2DVoices[nVoice];
             }
-            CExoSoundPriorityGroup* pVoiceGroup =
+            CPriorityGroup* pVoiceGroup =
                 m_pPriorityGroups + pVoiceSource->m_nPriorityGroup;
 
             if (pVoiceGroup != NULL &&
@@ -3436,7 +3436,7 @@ void CExoSoundInternal::AddToStreamingList(  // Xbox 0x00150980
     CExoStreamingSoundSourceInternal* pSource)
 {
     m_lstStreamingList.AddHead(pSource);
-    CExoSoundPriorityGroup* pGroup =
+    CPriorityGroup* pGroup =
         m_pPriorityGroups + pSource->m_nPriorityGroup;
 
     pGroup->m_nPlaying++;

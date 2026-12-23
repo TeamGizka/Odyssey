@@ -128,9 +128,9 @@ public:
     short GetMaxForcePoints() { return m_nMaxForcePoints; }
     int GetAlignment()
     {
-        if (m_nGoodEvilAlignment >= 0)
+        if (m_nAlignmentGoodEvil >= 0)
         {
-            int nAlignment = m_nGoodEvilAlignment;
+            int nAlignment = m_nAlignmentGoodEvil;
             if (nAlignment > 100)
                 nAlignment = 100;
             return nAlignment;
@@ -175,7 +175,7 @@ public:
     // PC 0x0060B330  Xbox 0x0003B140
     unsigned char GetSimpleAlignmentGoodEvil()
     {
-        return m_nGoodEvilAlignment <= 40 ? 3 : (m_nGoodEvilAlignment >= 60) + 1;
+        return m_nAlignmentGoodEvil <= 40 ? 3 : (m_nAlignmentGoodEvil >= 60) + 1;
     }
 
     short GetArmorClass(int nType);
@@ -299,7 +299,7 @@ public:
     BOOL m_bOwnsCombatInformation;
     CSWPortrait m_cPortrait;
 
-    short m_nGoodEvilAlignment;
+    short m_nAlignmentGoodEvil;
     char* m_pSkillRanks;
     char* m_pSkillRanksBase;
     unsigned short m_nAppearance;

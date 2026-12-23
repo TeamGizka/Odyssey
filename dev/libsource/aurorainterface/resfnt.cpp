@@ -14,7 +14,7 @@ CResFNT::CResFNT()
     m_pTGAData = NULL;
     m_pHeader = NULL;
     m_pFNTData = NULL;
-    m_pImageEnd = NULL;
+    m_pFNTHeader = NULL;
 }
 // Dead code: not in the PC executable
 CResFNT::~CResFNT()
@@ -51,7 +51,7 @@ unsigned long* CResFNT::GetFNTDataPtr()
 // Dead code: not in the PC executable
 BOOL CResFNT::GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth)
 {
-    if (m_pImageEnd == NULL)
+    if (m_pFNTHeader == NULL)
     {
         return FALSE;
     }
@@ -77,7 +77,7 @@ unsigned char* CResFNT::GetTGADataPtr()
 // Dead code: not in the PC executable
 unsigned char* CResFNT::GetFNTHeaderPtr()
 {
-    return m_pImageEnd;
+    return m_pFNTHeader;
 }
 
 // Dead code: not in the PC executable
@@ -216,7 +216,7 @@ BOOL CResFNT::OnResourceFreed()
     m_pTGAData = NULL;
     m_pHeader = NULL;
     m_pFNTData = NULL;
-    m_pImageEnd = NULL;
+    m_pFNTHeader = NULL;
     return TRUE;
 }
 // Dead code: not in the PC executable
@@ -269,7 +269,7 @@ BOOL CResFNT::OnResourceServiced()
         return TRUE;
     }
 
-    if (m_pImageEnd != NULL)
+    if (m_pFNTHeader != NULL)
     {
         return FALSE;
     }
@@ -299,21 +299,21 @@ BOOL CResFNT::OnResourceServiced()
     case TGA_IMAGE_COLOR_MAPPED:
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pTGAData + m_nDataSize;
+        m_pFNTHeader = m_pTGAData + m_nDataSize;
         m_bColorMapped = TRUE;
         bResult = TRUE;
         break;
     case TGA_IMAGE_TRUE_COLOR:
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pTGAData + m_nDataSize;
+        m_pFNTHeader = m_pTGAData + m_nDataSize;
         bResult = TRUE;
         break;
     case TGA_IMAGE_RLE_COLOR_MAPPED:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - TGA_HEADER_SIZE;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pTGAData + m_nRLESize;
+        m_pFNTHeader = m_pTGAData + m_nRLESize;
         m_bColorMapped = TRUE;
         m_bRLE = TRUE;
         bResult = ReadColorMappedRLETGA();
@@ -322,7 +322,7 @@ BOOL CResFNT::OnResourceServiced()
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_pImageEnd = m_pTGAData + m_nRLESize;
+        m_pFNTHeader = m_pTGAData + m_nRLESize;
         m_bRLE = TRUE;
         bResult = ReadUnmappedRLETGA();
         break;
@@ -338,7 +338,7 @@ BOOL CResFNT::OnResourceServiced()
         return FALSE;
     }
 
-    m_pFNTData = (unsigned long*)(m_pImageEnd + FNT_FONT_INFO_OFFSET);
+    m_pFNTData = (unsigned long*)(m_pFNTHeader + FNT_FONT_INFO_OFFSET);
     m_bServiced = TRUE;
     return TRUE;
 }

@@ -2657,7 +2657,7 @@ void CClientExoAppInternal::ChangeCharacter(int nCharacter, BOOL bPlaySound)
         CSWSCreature* pServerCreature = pCharacter->GetServerCreature();
         if (pServerCreature != NULL)
         {
-            pServerCreature->m_pPathfindInformation->m_oidIgnoreCreature = OBJECT_INVALID;
+            pServerCreature->m_pcPathfindInformation->m_oidIgnoreCreature = OBJECT_INVALID;
             pServerCreature->RemoveAction(CSWSObject::ACTION_FOLLOW_LEADER);
             if (pServerCreature->GetDead() || pServerCreature->GetDeadTemp())
             {
@@ -2768,8 +2768,8 @@ void CClientExoAppInternal::ShowObject(CSWCObject* pObject, BOOL bLookAt,
             CSWSCreature* pCreature = pServer->AsSWSCreature();
             if (pCreature != NULL)
             {
-                int nPoints = pCreature->m_pPathfindInformation->m_nWayPointCount / 2;
-                float* pPoints = pCreature->m_pPathfindInformation->m_pWayPoints;
+                int nPoints = pCreature->m_pcPathfindInformation->m_nWayPointCount / 2;
+                float* pPoints = pCreature->m_pcPathfindInformation->m_pWayPoints;
                 if (ShowPath && pPoints != NULL)
                 {
 
@@ -6912,7 +6912,7 @@ void CClientExoAppInternal::InitializeSoundOptions()  // PC 0x005F1F70  Xbox 0x0
         if (cIni.ReadIniEntry(sValue, ".\\swkotor.ini", "Sound Options", "Force Software"))
         {
             bForceSoftware = sValue.AsINT();
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nEAXFlags = bForceSoftware;
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bForceSoftware = bForceSoftware;
         }
     }
 

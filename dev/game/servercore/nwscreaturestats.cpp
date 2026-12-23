@@ -416,7 +416,7 @@ CSWSCreatureStats::CSWSCreatureStats(CSWSCreature* pCreature)
     m_nShieldCheckPenalty = 0;
     m_nAttacksPerRound = 0;
     m_nExperience = 0;
-    m_nGoodEvilAlignment = 0;
+    m_nAlignmentGoodEvil = 0;
     m_pCreature = pCreature;
     m_nDamageRoll = 0;
     m_nCriticalHitRoll = DEFAULT_CRITICAL_HIT_ROLL;
@@ -2007,9 +2007,9 @@ char CSWSCreatureStats::GetBaseReflexSavingThrow()
 // PC 0x005AE610  Xbox 0x001A6F20
 void CSWSCreatureStats::ModifyAlignment(short nAdjustment)
 {
-    short nAlignment = max(0, min(100, m_nGoodEvilAlignment + nAdjustment));
+    short nAlignment = max(0, min(100, m_nAlignmentGoodEvil + nAdjustment));
 
-    m_nGoodEvilAlignment = min(100, max(0, nAlignment));
+    m_nAlignmentGoodEvil = min(100, max(0, nAlignment));
 
     if (m_pCreature != NULL)
     {
@@ -3606,7 +3606,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomKnownPower(
         if (pSpell != NULL)
         {
             bAdjust = m_pCreature->m_bInParty;
-            nAlignment = m_nGoodEvilAlignment;
+            nAlignment = m_nAlignmentGoodEvil;
             nForcePoints = pSpell->GetAdjustedForcePoints(nAlignment, bAdjust);
             if (nForcePoints <= GetCurrentForcePoints() &&
                 CheckPowerSuitability(nSpell, pSpell, nFilter, nSelection, 0,
@@ -3967,9 +3967,9 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
     }
     else
         GetCreature()->SetPortraitId(nPortraitId);
-    short nGoodEvil = m_nGoodEvilAlignment;
+    short nGoodEvil = m_nAlignmentGoodEvil;
     nGoodEvil = pRes->ReadFieldBYTE(pStruct, "GoodEvil", bSuccess, nGoodEvil);
-    m_nGoodEvilAlignment = min(100, max(0, nGoodEvil));
+    m_nAlignmentGoodEvil = min(100, max(0, nGoodEvil));
     unsigned char nSkinColor = m_nSkinColor;
     m_nSkinColor = pRes->ReadFieldBYTE(pStruct, "Color_Skin", bSuccess, nSkinColor);
     unsigned char nHairColor = m_nHairColor;
@@ -4492,7 +4492,7 @@ void CSWSCreatureStats::SaveStats(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldCResRef(pStruct, m_pCreature->GetPortrait(), "Portrait");
     else
         pRes->WriteFieldWORD(pStruct, m_pCreature->GetPortraitId(), "PortraitId");
-    short nGoodEvil = m_nGoodEvilAlignment;
+    short nGoodEvil = m_nAlignmentGoodEvil;
     pRes->WriteFieldBYTE(pStruct, nGoodEvil, "GoodEvil");
     unsigned char nSkinColor = m_nSkinColor;
     pRes->WriteFieldBYTE(pStruct, nSkinColor, "Color_Skin");
@@ -5313,7 +5313,7 @@ BOOL CSWSCreatureStats::HasSpell(unsigned char nSpellLevel,
         {
             CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
             BOOL bAdjust = m_pCreature->m_bInParty;
-            short nAlignment = m_nGoodEvilAlignment;
+            short nAlignment = m_nAlignmentGoodEvil;
             int nForcePoints = pSpell->GetAdjustedForcePoints(nAlignment, bAdjust);
             short nForcePointsLeft = m_nCurrentForcePoints + m_nTemporaryForcePoints;
             if (nForcePoints <= nForcePointsLeft)
@@ -5500,11 +5500,11 @@ unsigned char CSWSCreatureStats::GetClassNegativeLevels(unsigned char nClass)
 // PC 0x005A5110  Xbox 0x0019DB70
 unsigned char CSWSCreatureStats::GetSimpleAlignmentGoodEvil()
 {
-    if (m_nGoodEvilAlignment <= 40)
+    if (m_nAlignmentGoodEvil <= 40)
     {
         return 3;
     }
-    unsigned char nAlignment = m_nGoodEvilAlignment >= 60;
+    unsigned char nAlignment = m_nAlignmentGoodEvil >= 60;
     nAlignment++;
     return nAlignment;
 }
@@ -5815,7 +5815,7 @@ unsigned char CSWSCreatureStats::GetSpellUsesLeft(
     }
 
     BOOL bAdjust = m_pCreature->m_bInParty;
-    short nAlignment = m_nGoodEvilAlignment;
+    short nAlignment = m_nAlignmentGoodEvil;
     unsigned long nForcePoints = pSpell->GetAdjustedForcePoints(nAlignment, bAdjust);
     short nForcePointsLeft = m_nCurrentForcePoints + m_nTemporaryForcePoints;
     bool bUsesLeft = nForcePointsLeft >= nForcePoints;
@@ -5829,7 +5829,7 @@ BOOL CSWSCreatureStats::UnReadySpell(unsigned long nSpell)
     if (pSpell != NULL)
     {
         BOOL bAdjust = m_pCreature->m_bInParty;
-        short nAlignment = m_nGoodEvilAlignment;
+        short nAlignment = m_nAlignmentGoodEvil;
         int nForcePoints = pSpell->GetAdjustedForcePoints(
             nAlignment, bAdjust);
         int nTemporaryForcePoints = m_nTemporaryForcePoints;
@@ -6690,6 +6690,6 @@ void CSWSCreatureStats::SetGoodEvilAlignment(short nAlignment)
         if (nValue > 100)
             nValue = 100;
     }
-    m_nGoodEvilAlignment = nValue;
+    m_nAlignmentGoodEvil = nValue;
 }
 #endif

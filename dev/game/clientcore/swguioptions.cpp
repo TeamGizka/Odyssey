@@ -1394,10 +1394,10 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
                 {
                     CClientOptions* pOptions =
                         g_pAppManager->GetClientExoApp()->GetClientOptions();
-                    int nEAXFlags = pOptions->m_nEAXFlags;
+                    BOOL bForceSoftware = pOptions->m_bForceSoftware;
 #ifndef _XBOX
                     g_pExoSound->ReInitialize(m_nEAXMode,
-                                              nEAXFlags == 0);
+                                              bForceSoftware == 0);
 #endif
                     CExoIni cIni;
                     CExoString sValue;
@@ -1411,8 +1411,8 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
                     pApp->GetClientOptions()->m_nEAXMode = nEAX;
                     CClientOptions* pOptions2 =
                         g_pAppManager->GetClientExoApp()->GetClientOptions();
-                    int nSavedEAXFlags = pOptions2->m_nEAXFlags;
-                    sValue.Format("%d", nSavedEAXFlags);
+                    BOOL bSavedForceSoftware = pOptions2->m_bForceSoftware;
+                    sValue.Format("%d", bSavedForceSoftware);
                     {
                         cIni.WriteIniEntry(sValue, ".\\swkotor.ini",
                                            "Sound Options", "Force Software");
@@ -1441,9 +1441,9 @@ void CSWGuiOptionsSoundAdvanced::SetNewOptions()
     {
         unsigned char nMode = m_nEAXMode;
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nEAXMode = nMode;
-        int nFlags = m_bForceSoftware;
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nEAXFlags =
-            nFlags;
+        BOOL bForceSoftware = m_bForceSoftware;
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bForceSoftware =
+            bForceSoftware;
     }
 }
 // PC 0x006DFBB0
@@ -1519,11 +1519,11 @@ void CSWGuiOptionsSoundAdvanced::SetUpOptions()
     {
         m_nEAXMode = pOptions->m_nEAXMode;
         SetEAXText();
-        BOOL bForceSoftware = pOptions->m_nEAXFlags;
+        BOOL bForceSoftware = pOptions->m_bForceSoftware;
         m_bForceSoftware = bForceSoftware;
         CSWGuiButtonToggle* pToggle = m_cbForceSoftware.AsButtonToggle();
         pToggle->m_bIsSelected = bForceSoftware;
-        EnableEAXControls(pOptions->m_nEAXFlags == 0);
+        EnableEAXControls(pOptions->m_bForceSoftware == 0);
     }
     m_bChanged = FALSE;
 }

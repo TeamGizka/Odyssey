@@ -763,7 +763,7 @@ int CServerExoApp::TestDirectLine(OBJECT_ID oidObject,
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidServer);
     if (pCreature != NULL && pArea != NULL)
     {
-        pArea->m_pSearchInfo = pCreature->m_pPathfindInformation;
+        pArea->m_pSearchInfo = pCreature->m_pcPathfindInformation;
         return pArea->TestDirectLine(vStart, vEnd, fDistance, fWidth, nFlags,
                                      pWalkHitInfo);
     }
@@ -780,7 +780,7 @@ CPathfindInformation* CServerExoApp::GetCreaturePathfindInformation(
         m_pcExoAppInternal->GetCreatureByGameObjectID(oidServer);
     if (pCreature != NULL)
     {
-        return pCreature->m_pPathfindInformation;
+        return pCreature->m_pcPathfindInformation;
     }
 
     return NULL;

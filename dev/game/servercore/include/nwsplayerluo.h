@@ -207,7 +207,7 @@ public:
     unsigned char m_nClass[2];
     unsigned char m_nClassLevel[2];
     char m_nClassCount[2];
-    short m_nGoodEvilAlignment;
+    short m_nAlignmentGoodEvil;
     BOOL m_bDeadSelectable;
     BOOL m_bPlayerCharacter;
 

@@ -583,7 +583,7 @@ public:
     char m_nArmorCheckPenalty;
     char m_nShieldCheckPenalty;
     CResRef m_cPortrait;
-    short m_nGoodEvilAlignment;
+    short m_nAlignmentGoodEvil;
 #ifdef _XBOX
     void SetGoodEvilAlignment(short nAlignment);
 #endif

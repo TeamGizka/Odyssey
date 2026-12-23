@@ -63,7 +63,7 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(
     m_fMinDistance = 0.0f;
     m_fMaxDistance = 0.0f;
     m_fVolume = -1.0f;
-    m_nPriorityGroup = CExoSoundPriorityGroup::MUSIC_GROUP;
+    m_nPriorityGroup = CPriorityGroup::MUSIC_GROUP;
     m_nPriorityVolume =
         m_pSoundInternal->m_pPriorityGroups[m_nPriorityGroup].m_nVolume;
     m_vObstructionListenerPosition = Vector();
@@ -553,7 +553,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
         AIL_set_stream_loop_count(m_hStream, nLoopCount);
         m_nPausePosition = 0;
         AIL_stream_ms_position(m_hStream, &nDuration, NULL);
-        CExoSoundPriorityGroup* pGroup =
+        CPriorityGroup* pGroup =
             &m_pSoundInternal->m_pPriorityGroups[m_nPriorityGroup];
         if (pGroup->m_nPlaying >= pGroup->m_nMaxPlaying)
         {
@@ -592,7 +592,7 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nGroup)
 {
     float fMaxDistance;
     float fMinDistance;
-    CExoSoundPriorityGroup* pGroup =
+    CPriorityGroup* pGroup =
         &m_pSoundInternal->m_pPriorityGroups[nGroup];
 
     if (pGroup != NULL)

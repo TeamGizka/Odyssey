@@ -41,7 +41,7 @@ CExoStringList::CExoStringList()
 {
     m_pStrings = NULL;
     m_nCount = 0;
-    m_nDuplicateMode = 0;
+    m_nDuplicates = 0;
     m_nSorted = 0;
     m_nSize = 0;
 }
@@ -50,7 +50,7 @@ CExoStringList::CExoStringList(int nSortMode, int nDuplicateMode, int nSize)
 {
     m_pStrings = (CExoString**)calloc(nSize, sizeof(CExoString*));
     m_nCount = 0;
-    m_nDuplicateMode = nDuplicateMode;
+    m_nDuplicates = nDuplicateMode;
     m_nSorted = nSortMode;
     m_nSize = nSize;
 }
@@ -118,7 +118,7 @@ void CExoStringList::Add(CExoString* pString)
         return;
     }
 
-    if (m_nDuplicateMode == 1)
+    if (m_nDuplicates == 1)
     {
         for (int i = 0; i < m_nCount; i++)
         {
@@ -129,7 +129,7 @@ void CExoStringList::Add(CExoString* pString)
             }
         }
     }
-    else if (m_nDuplicateMode == 2)
+    else if (m_nDuplicates == 2)
     {
 #ifndef _XBOX
         MessageBox(NULL, "Duplicate string found.", "Error: ExoStringList",
@@ -201,11 +201,11 @@ void CExoStringList::AddSorted(CExoString* pString)
         }
         else if (nCompare == 0)
         {
-            if (m_nDuplicateMode == 0)
+            if (m_nDuplicates == 0)
             {
                 Introduce(pString, 0);
             }
-            else if (m_nDuplicateMode == 2)
+            else if (m_nDuplicates == 2)
             {
 #ifndef _XBOX
                 MessageBox(NULL, "Duplicate string detected.",
@@ -226,11 +226,11 @@ void CExoStringList::AddSorted(CExoString* pString)
         }
         else if (nCompare == 0)
         {
-            if (m_nDuplicateMode == 0)
+            if (m_nDuplicates == 0)
             {
                 Introduce(pString, m_nCount);
             }
-            else if (m_nDuplicateMode == 2)
+            else if (m_nDuplicates == 2)
             {
 #ifndef _XBOX
                 MessageBox(NULL, "Duplicate string detected.",
@@ -258,11 +258,11 @@ void CExoStringList::AddSorted(CExoString* pString)
         }
         else
         {
-            if (m_nDuplicateMode == 0)
+            if (m_nDuplicates == 0)
             {
                 Introduce(pString, nMid);
             }
-            else if (m_nDuplicateMode == 2)
+            else if (m_nDuplicates == 2)
             {
 #ifndef _XBOX
                 MessageBox(NULL, "Duplicate string detected.",
@@ -343,7 +343,7 @@ CExoStringList& CExoStringList::operator=(CExoStringList& list)
         m_nCount = list.m_nCount;
         m_nSize = list.m_nSize;
         m_nSorted = list.m_nSorted;
-        m_nDuplicateMode = list.m_nDuplicateMode;
+        m_nDuplicates = list.m_nDuplicates;
 
         m_pStrings = (CExoString**)calloc(m_nSize, sizeof(CExoString*));
         for (i = 0; i < m_nCount; i++)
@@ -362,7 +362,7 @@ int CExoStringList::GetCount()
 // Dead code: not in the PC executable
 int CExoStringList::GetDuplicate()
 {
-    return m_nDuplicateMode;
+    return m_nDuplicates;
 }
 // Dead code: not in the PC executable
 int CExoStringList::GetSorted()

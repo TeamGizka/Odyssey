@@ -632,7 +632,7 @@ void CSWGuiInGameCharacter::SetStats()
         nIcon++;
     }
     if (m_pShownCreature != pCreature ||
-        m_nShownAlignment != pServerStats->m_nGoodEvilAlignment)
+        m_nShownAlignment != pServerStats->m_nAlignmentGoodEvil)
     {
         CCAppearanceInfo aAppearance = *pCreature->GetAppearance();
         aAppearance.m_oidHeadItem = OBJECT_INVALID;
@@ -641,7 +641,7 @@ void CSWGuiInGameCharacter::SetStats()
         {
             m_pCreature->SetAppearance(&aAppearance,
                 CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, TRUE);
-            short nAlignment = pCreature->m_pStats->m_nGoodEvilAlignment;
+            short nAlignment = pCreature->m_pStats->m_nAlignmentGoodEvil;
             m_pCreature->GetAppearance()->SetAppearanceAlignment(nAlignment);
             CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
             m_pCreature->AttachToScene(pScene);
@@ -650,7 +650,7 @@ void CSWGuiInGameCharacter::SetStats()
             m_pCreature->Setup3DScene(m_viewCharacter, pCreature, NULL, TRUE);
         }
         m_pShownCreature = pCreature;
-        m_nShownAlignment = pStats->m_nGoodEvilAlignment;
+        m_nShownAlignment = pStats->m_nAlignmentGoodEvil;
         m_sldAlign.SetCurValue(ALIGNMENT_SLIDER_MAX - m_nShownAlignment);
     }
 }

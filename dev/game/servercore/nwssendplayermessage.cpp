@@ -1714,7 +1714,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
         if (pCreature->GetLockOrientationToObject() != pLastUpdateObject->m_oidLockOrientationToObject)
             nUpdateMask |= OBJECT_UPDATE_ORIENTATION;
 
-        CPathfindInformation* pPath = pCreature->m_pPathfindInformation;
+        CPathfindInformation* pPath = pCreature->m_pcPathfindInformation;
         BOOL bCharacterDetailsChanged = FALSE;
         int nClass;
         for (nClass = 0; nClass < pCreature->m_pStats->m_nNumMultiClasses; nClass++)
@@ -1730,7 +1730,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
             pCreature->m_pStats->m_sSubrace != pLastUpdateObject->m_sTag ||
             pCreature->m_pStats->m_nSubraceIndex != pLastUpdateObject->m_nSubraceIndex ||
             pCreature->m_pStats->m_nGender != pLastUpdateObject->m_nGender ||
-            pCreature->m_pStats->m_nGoodEvilAlignment != pLastUpdateObject->m_nGoodEvilAlignment ||
+            pCreature->m_pStats->m_nAlignmentGoodEvil != pLastUpdateObject->m_nAlignmentGoodEvil ||
             pCreature->m_bDeadSelectable != pLastUpdateObject->m_bDeadSelectable)
         {
             nUpdateMask |= OBJECT_UPDATE_CHARACTER_DETAILS;
@@ -7571,7 +7571,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     CSWSCreature* pCreature = (CSWSCreature*)pObject;
     if (nUpdateMask & OBJECT_UPDATE_ANIMATION)
     {
-        unsigned char nPathType = pCreature->m_pPathfindInformation->m_nMovementRate;
+        unsigned char nPathType = pCreature->m_pcPathfindInformation->m_nMovementRate;
         if (pObject->GetId() == pPlayerObject->GetId())
         {
             if (nPathType != 0 && pCreature->m_bJumpedRecently == TRUE)
@@ -7586,7 +7586,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     }
     if (bAnimation)
     {
-        CPathfindInformation* pPath = pCreature->m_pPathfindInformation;
+        CPathfindInformation* pPath = pCreature->m_pcPathfindInformation;
         if (pObject->AnimationStationary(nAnimation) == TRUE)
             WriteWORD(0);
         else
@@ -7749,7 +7749,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         WriteCExoString(pCreature->m_pStats->m_sSubrace);
         WriteBYTE(pCreature->m_pStats->m_nSubraceIndex, 8);
         WriteBYTE(pCreature->m_pStats->m_nGender, 8);
-        WriteSHORT(pCreature->m_pStats->m_nGoodEvilAlignment);
+        WriteSHORT(pCreature->m_pStats->m_nAlignmentGoodEvil);
         WriteBOOL(pObject->m_bDeadSelectable);
         WriteBYTE(pCreature->m_pStats->m_nNumMultiClasses, 8);
         for (int i = 0; i < pCreature->m_pStats->m_nNumMultiClasses; i++)
@@ -7842,7 +7842,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         CSWSCreature* pCreature = pObject->AsSWSCreature();
         if (nUpdateMask & OBJECT_UPDATE_ANIMATION)
             pLastUpdateObject->m_nPlayerPathNumber =
-                pCreature->m_pPathfindInformation->m_nMovementRate;
+                pCreature->m_pcPathfindInformation->m_nMovementRate;
         if (nUpdateMask & OBJECT_UPDATE_AI_STATE)
         {
             pLastUpdateObject->m_nAIState = pCreature->m_nAIState;
@@ -7861,7 +7861,7 @@ void CSWSMessage::UpdateLastUpdateObject(
         if ((nUpdateMask & OBJECT_UPDATE_ANIMATION) &&
             !pCreature->AnimationStationary(pLastUpdateObject->m_nAnimation))
         {
-            CPathfindInformation* pPath = pCreature->m_pPathfindInformation;
+            CPathfindInformation* pPath = pCreature->m_pcPathfindInformation;
             unsigned short nPoints = pPath->m_nWayPointCount / 2;
             if (pPath->m_pWayPoints != NULL && nPoints != 0)
                 pLastUpdateObject->m_vWalkTo = Vector(
@@ -7935,7 +7935,7 @@ void CSWSMessage::UpdateLastUpdateObject(
             pLastUpdateObject->m_sTag = pCreature->m_pStats->m_sSubrace;
             pLastUpdateObject->m_nSubraceIndex = pCreature->m_pStats->m_nSubraceIndex;
             pLastUpdateObject->m_nGender = pCreature->m_pStats->m_nGender;
-            pLastUpdateObject->m_nGoodEvilAlignment = pCreature->m_pStats->m_nGoodEvilAlignment;
+            pLastUpdateObject->m_nAlignmentGoodEvil = pCreature->m_pStats->m_nAlignmentGoodEvil;
             pLastUpdateObject->m_bDeadSelectable = pCreature->m_bDeadSelectable;
             for (int i = 0; i < pCreature->m_pStats->GetNumClasses(); i++)
             {

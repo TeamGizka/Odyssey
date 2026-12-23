@@ -1252,7 +1252,7 @@ void CSWCCreature::SaveCharGenCreature()
     }
     pGFF->WriteFieldCResRef(&topStruct, GetStats()->GetPortrait(FALSE), "Portrait");
     {
-        int nGoodEvil = GetStats()->m_nGoodEvilAlignment;
+        int nGoodEvil = GetStats()->m_nAlignmentGoodEvil;
         pGFF->WriteFieldBYTE(&topStruct, nGoodEvil, "GoodEvil");
     }
     {
@@ -1403,7 +1403,7 @@ BOOL CSWCCreature::SetAppearance(CCAppearanceInfo* pAppearance,
     if (bUpdateVisualEffects)
         ReAttachVisualEffects();
     LoadRollingFootstepSound();
-    m_pAppearance->SetAppearanceAlignment(m_pStats->m_nGoodEvilAlignment);
+    m_pAppearance->SetAppearanceAlignment(m_pStats->m_nAlignmentGoodEvil);
     m_pAppearance->ForceAnimate();
     return TRUE;
 }
@@ -6844,7 +6844,7 @@ void CSWCCreature::SetAlignmentGoodEvil(short nAlignment)
         {
             nValue = 0;
         }
-        m_pStats->m_nGoodEvilAlignment = nValue;
+        m_pStats->m_nAlignmentGoodEvil = nValue;
     }
     if (m_pAppearance != NULL)
         m_pAppearance->SetAppearanceAlignment(nAlignment);
@@ -7173,7 +7173,7 @@ void CSWCCreature::Setup3DScene(CSWGui3DSceneView& cView,
                                CSWSCreature* pServerCreature, BOOL bAnimate)
 {
     int nAlignment = pCreature != NULL ?
-        pCreature->GetStats()->m_nGoodEvilAlignment : GetStats()->m_nGoodEvilAlignment;
+        pCreature->GetStats()->m_nAlignmentGoodEvil : GetStats()->m_nAlignmentGoodEvil;
     if (g_nHackAlignment != HACK_ALIGNMENT_DISABLED)
         nAlignment = g_nHackAlignment;
 
