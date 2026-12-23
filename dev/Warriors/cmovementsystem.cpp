@@ -238,7 +238,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         Vector vMovement;
         vMovement = vEnd - cMoveData.GetPosition();
         float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
-        if (!bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE)
+        BOOL bJitter = !bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE;
+        if (bJitter)
         {
             Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
             Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
