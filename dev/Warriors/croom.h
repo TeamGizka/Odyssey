@@ -74,8 +74,8 @@ public:
     float GetWindUpdate() const { return m_fWindUpdate; }
     void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
     void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; }
-    void SetFog(bool bFog) { m_bFog = bFog; }
-    void SetOcean(bool bOcean) { m_bOcean = bOcean; }
+    void SetFog(BOOL bFog) { m_bFog = bFog != FALSE; }
+    void SetOcean(BOOL bOcean) { m_bOcean = bOcean != FALSE; }
     void SetAmpFile(CResRef cAmpFile) { m_cAmpFile = cAmpFile; }
     void SetCameraParameters(CCameraParameters* pParameters)
     {

@@ -2446,7 +2446,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     sEntry = "fogenabled";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
     {
-        cRoom.SetFog(sValue.AsINT() != 0);
+        cRoom.SetFog(sValue.AsINT());
     }
     sEntry = "WindUpdate";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
@@ -2480,7 +2480,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     sEntry = "oceanEnabled";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
     {
-        cRoom.SetOcean(sValue.AsINT() != 0);
+        cRoom.SetOcean(sValue.AsINT());
     }
     sEntry = "OceanTiling";
     if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
