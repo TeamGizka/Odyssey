@@ -1004,6 +1004,7 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     CResRef cConversation;
     CExoString sConversation;
     unsigned int nSum = 0;
+    int i = 0;
     int bShotType = FALSE;
     int bShotLength = FALSE;
     int bEmphasis = FALSE;
@@ -1033,12 +1034,13 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
             {
                 sConversation = "WTFOMGLOL!!!11ONE!";
             }
-            for (int i = 0; i < sConversation.GetLength(); i++)
+            for (; i < sConversation.GetLength(); i++)
             {
                 int nCharacter = sConversation[i];
                 nSum += nCharacter * (_Pow_int(10, i) + 1);
             }
             m_nRandomSeed = abs((int)(m_nRandomSeed + nSum));
+            nShot = 2;
         }
         else
         {
@@ -1054,13 +1056,17 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
         {
             nShot = 3;
         }
-        else
+        else if (nSeed % 3 == 0)
         {
             nShot = 2;
-            if (nSeed % 3 != 0 || !(nConstraint & nShot))
+            if (!(nConstraint & nShot))
             {
                 nShot = 0;
             }
+        }
+        else
+        {
+            nShot = 0;
         }
     }
     if (bShotType)
