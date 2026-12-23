@@ -113,13 +113,20 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
     cListExtent.m_nHeight = nHeight;
     m_lbButtons.SetExtent(cListExtent);
 
-    if (Kiosk || g_pAppBase->m_nMainMenuSelection < 0)
+    if (!Kiosk)
     {
-        m_lbButtons.SetSelectedControl(0, FALSE);
+        if (g_pAppBase->m_nMainMenuSelection < 0)
+        {
+            m_lbButtons.SetSelectedControl(0, FALSE);
+        }
+        else
+        {
+            m_lbButtons.SetSelectedControl(g_pAppBase->m_nMainMenuSelection, FALSE);
+        }
     }
     else
     {
-        m_lbButtons.SetSelectedControl(g_pAppBase->m_nMainMenuSelection, FALSE);
+        m_lbButtons.SetSelectedControl(0, FALSE);
     }
 
     g_pAppBase->m_bInMainMenu = TRUE;
@@ -129,13 +136,6 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
     m_bDiskSpaceChecked = FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
