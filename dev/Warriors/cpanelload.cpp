@@ -919,8 +919,8 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         CExoArrayList<CGuiControl*> lSaves;
         CGuiExtent cExtent;
         WIN32_FIND_DATA cFindData;
-        char szAuto[MAX_PATH];
-        char szFileName[MAX_PATH * 2];
+        char szAuto[MAX_PATH + 1];
+        char szFileName[MAX_PATH * 2 + 1];
         wchar_t szWideName[128];
         sAuto = g_pExoBase->m_pTlkTable->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
         strcpy(szAuto, sAuto.CStr());
@@ -953,7 +953,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
                 CGuiText* pText = &pEntry->m_cText;
                 if (pText != NULL)
                 {
-                    CGuiTextParams* pParams = &pText->m_cParams;
+                    CGuiTextParams* pParams = &pEntry->m_cText.m_cParams;
                     if (pParams != NULL)
                     {
                         pParams->SetText(CExoString(szFileName, nLength));
@@ -1016,7 +1016,8 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         SortSaves(lSaves, nNumSaves < SAVE_MAX_GAMES, m_bSortAscending);
         m_lbGames.AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
         m_lbGames.SetSelectedControl(0, FALSE);
-        OnEnterButton(m_lbGames.GetSelectedControl(), 0);
+        CGuiControl* pSelected = m_lbGames.GetSelectedControl();
+        OnEnterButton(pSelected, 0);
         if (nNumSaves <= 0)
         {
             m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
