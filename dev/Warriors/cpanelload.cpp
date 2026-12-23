@@ -916,7 +916,6 @@ void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
 // PC 0x00558010
 void CPanelSave::LoadGames(CGuiListBox* pListBox)
 {
-    int nNumSaves = 0;
     if (pListBox != NULL)
     {
         CExoString sAuto;
@@ -931,6 +930,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         strcpy(szAuto, sAuto.CStr());
         sSearch = CExoString("SAVE:\\*");
         sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+        int nNumSaves = 0;
         HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
         cExtent = m_lbGames.m_cItemExtent;
         CGuiButton* pProto = (CGuiButton*)m_lbGames.m_pProtoItem;
