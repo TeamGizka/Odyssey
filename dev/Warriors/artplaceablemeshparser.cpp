@@ -71,7 +71,7 @@ int CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, unsigned cha
         pLine = GetLine(pLine + nLength, pEnd, nLength);
         if (pLine && strncmp(pLine, PWK_STATES, PWK_STATES_LENGTH) == 0)
         {
-            if (atol(pLine + PWK_STATES_LENGTH) == m_pMesh->m_nMeshes)
+            if (atoi(pLine + PWK_STATES_LENGTH) == m_pMesh->m_nMeshes)
                 bSuccess = LoadStates(pLine + nLength, pEnd);
             else
                 bSuccess = FALSE;
@@ -94,32 +94,32 @@ int CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, unsigned cha
 //
 //
 //
-//
-//
-//
-//
 // PC 0x00404140
 int CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
 {
     int nLength;
     BOOL bSuccess = TRUE;
-    const char* pLine = GetLine(pStart, pEnd, nLength);
     int nState = 0;
+    const char* pLine = GetLine(pStart, pEnd, nLength);
     int nCount;
     int i;
-    while (bSuccess && pLine && nState < m_pMesh->m_nMeshes)
+    do
     {
+        if (!pLine || nState >= m_pMesh->m_nMeshes)
+        {
+            break;
+        }
         if (strncmp(pLine, PWK_STATE, PWK_STATE_LENGTH) == 0)
         {
             pLine = GetLine(pLine + nLength, pEnd, nLength);
             if (pLine && strncmp(pLine, PWK_WALKMESH, PWK_WALKMESH_LENGTH) == 0)
             {
-                if (atol(pLine + PWK_WALKMESH_LENGTH))
+                if (atoi(pLine + PWK_WALKMESH_LENGTH))
                 {
                     pLine = GetLine(pLine + nLength, pEnd, nLength);
                     if (pLine && strncmp(pLine, PWK_VERTS, PWK_VERTS_LENGTH) == 0)
                     {
-                        nCount = atol(pLine + PWK_VERTS_LENGTH);
+                        nCount = atoi(pLine + PWK_VERTS_LENGTH);
                         m_pMesh->m_pMeshes[nState].SetVertexCount(nCount);
                         i = 0;
                         pLine = GetLine(pLine + nLength, pEnd, nLength);
@@ -140,7 +140,7 @@ int CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
                         {
                             if (pLine && strncmp(pLine, PWK_FACES, PWK_FACES_LENGTH) == 0)
                             {
-                                nCount = atol(pLine + PWK_FACES_LENGTH);
+                                nCount = atoi(pLine + PWK_FACES_LENGTH);
                                 m_pMesh->m_pMeshes[nState].SetTriangleCount(nCount);
                                 i = 0;
                                 pLine = GetLine(pLine + nLength, pEnd, nLength);
@@ -215,7 +215,7 @@ int CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
             EXOWARNING(FALSE, "PWK parser did not find expected tag \"State\".");
             return FALSE;
         }
-    }
+    } while (bSuccess);
     return bSuccess;
 }
 
@@ -254,7 +254,7 @@ const char* CArtPlaceableMeshParser::LoadWalkToPoints(const char* pLine, const c
 {
     if (pLine && strncmp(pLine, PWK_WALKTOPOINTS, PWK_WALKTOPOINTS_LENGTH) == 0)
     {
-        int nWalkTos = atol(pLine + PWK_WALKTOPOINTS_LENGTH);
+        int nWalkTos = atoi(pLine + PWK_WALKTOPOINTS_LENGTH);
         if (nWalkTos > 0)
         {
             if (m_pMesh->m_pMeshes[nState].InitWalkTos(nWalkTos))
