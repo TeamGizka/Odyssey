@@ -659,11 +659,11 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
         int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE);
         if (pAttacker->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman())
         {
-            return FALSE;
+            bValid = FALSE;
         }
-        if (nValidity == TARGET_VALIDITY_FRIENDLY || (nValidity == TARGET_VALIDITY_NEUTRAL && pAttacker->AsCPlayerCreature()))
+        else if (nValidity == TARGET_VALIDITY_FRIENDLY || (nValidity == TARGET_VALIDITY_NEUTRAL && pAttacker->AsCPlayerCreature()))
         {
-            return FALSE;
+            bValid = FALSE;
         }
     }
     else if (pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE) == TARGET_VALIDITY_FRIENDLY)
@@ -673,10 +673,9 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
         CScriptEvent* pScriptEvent = new CScriptEvent();
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
         pScriptEvent->SetInteger(0, COMBAT_EVENT_FRIENDLY_HIT);
-        CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
-        pAIMaster->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         pTarget->SetLastCombatTarget(pAttacker->GetId());
-        return FALSE;
+        bValid = FALSE;
     }
     return bValid;
 }
