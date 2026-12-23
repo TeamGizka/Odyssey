@@ -1669,7 +1669,7 @@ void PostProcessModel(Model* pModel)
                 pModel->m_pRootNode->ProcessSkinSeams();
             }
 
-            char sBuffer[256];
+            char sBuffer[512];
             for (i = 0; i < g_ModelParsingFlags.m_lTransitionSnaps.m_nCount; i++)
             {
                 TransitionSnap_PostProcess* pParsed = g_ModelParsingFlags.m_lTransitionSnaps[i];
@@ -1724,19 +1724,21 @@ void PostProcessModel(Model* pModel)
                 TransitionSnap& snap = pModel->m_lTransitionSnaps[i];
                 Vector vFirstPosition;
                 Quaternion qFirstOrientation;
-                MdlNode* pNode;
-                for (pNode = snap.m_pFirstNode; pNode != 0; pNode = pNode->m_pParentNode)
-                {
-                    vFirstPosition = pNode->m_qOrientation * vFirstPosition;
-                    vFirstPosition = vFirstPosition + pNode->m_vPosition;
-                    qFirstOrientation = pNode->m_qOrientation * qFirstOrientation;
-                }
                 Vector vSecondPosition;
                 Quaternion qSecondOrientation;
+                MdlNode* pNode;
+                vFirstPosition = Vector();
+                qFirstOrientation = Quaternion();
+                for (pNode = snap.m_pFirstNode; pNode != 0; pNode = pNode->m_pParentNode)
+                {
+                    vFirstPosition = pNode->m_qOrientation * vFirstPosition + pNode->m_vPosition;
+                    qFirstOrientation = pNode->m_qOrientation * qFirstOrientation;
+                }
+                vSecondPosition = Vector();
+                qSecondOrientation = Quaternion();
                 for (pNode = snap.m_pSecondNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
-                    vSecondPosition = pNode->m_qOrientation * vSecondPosition;
-                    vSecondPosition += pNode->m_vPosition;
+                    vSecondPosition = pNode->m_qOrientation * vSecondPosition + pNode->m_vPosition;
                     qSecondOrientation = pNode->m_qOrientation * qSecondOrientation;
                 }
                 snap.m_vPosition = -qSecondOrientation * (vFirstPosition - vSecondPosition);
