@@ -208,8 +208,8 @@ void CPanelPlayerStatus::InitMoneyText(int nAmount)
     m_lblMoneyText.m_cText.m_cParams.SetText(CExoString(nAmount));
     m_lblMoneyTextB.m_cText.m_cParams.SetText(CExoString(nAmount));
     int nWidth = m_lblMoneyText.m_cText.GetIdealWidth(1);
-    CGuiExtent cExtent = m_lblMoneyText.m_cExtent;
-    cExtent.m_nWidth = nWidth;
+    CGuiExtent cText = m_lblMoneyText.m_cExtent;
+    CGuiExtent cExtent(cText.m_nLeft, cText.m_nTop, nWidth, cText.m_nHeight);
     m_lblMoneyText.SetExtent(cExtent);
     cExtent.m_nLeft += 2;
     cExtent.m_nTop += 2;
@@ -217,9 +217,9 @@ void CPanelPlayerStatus::InitMoneyText(int nAmount)
     BringControlToFront(&m_lblMoneyTextB);
     BringControlToFront(&m_lblMoneyText);
     CGuiExtent cPanelExtent = m_cExtent;
-    if (cPanelExtent.m_nWidth < m_lblMoneyText.m_cExtent.m_nLeft + nWidth)
+    if (cPanelExtent.m_nWidth < cText.m_nLeft + nWidth)
     {
-        cPanelExtent.m_nWidth = m_lblMoneyText.m_cExtent.m_nLeft + nWidth + 2;
+        cPanelExtent.m_nWidth = cText.m_nLeft + nWidth + 2;
         SetExtent(cPanelExtent);
     }
     PositionMoneyText();
