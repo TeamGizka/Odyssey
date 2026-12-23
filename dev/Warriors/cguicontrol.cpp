@@ -1838,10 +1838,12 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
     CGuiExtent cArrow = m_cArrow.m_cExtent;
     CGuiExtent cThumb = m_cThumb.m_cExtent;
     int bHandled = FALSE;
+    int nX;
+    int nY;
 
     if (nEvent >= 0 && nEvent <= 4){
-        int nX = CGuiManager::m_MouseInfo.m_nX;
-        int nY = CGuiManager::m_MouseInfo.m_nY;
+        nX = CGuiManager::m_MouseInfo.m_nX;
+        nY = CGuiManager::m_MouseInfo.m_nY;
         CGuiManager::m_MouseInfo.GetGUILocalCoords(
             GetParent()->AsCGuiControl()->GetParent(), nX, nY);
         if (bTopArrow)
@@ -1881,8 +1883,8 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
              m_bDrawMode == 0)
     {
         CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
-        int nX = pMouse->m_nX;
-        int nY = pMouse->m_nY;
+        nX = pMouse->m_nX;
+        nY = pMouse->m_nY;
         CGuiObject* pFrame;
         if (GetParent()->AsCGuiControl())
         {
@@ -1957,8 +1959,8 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
     else if (nEvent == GUIEVENT_SELECT)
     {
         CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
-        int nX = pMouse->m_nX;
-        int nY = pMouse->m_nY;
+        nX = pMouse->m_nX;
+        nY = pMouse->m_nY;
         pMouse->GetGUILocalCoords(GetParent()->AsCGuiControl()->GetParent(), nX, nY);
         if (bTopArrow)
         {
@@ -2036,8 +2038,6 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
     }
     CGuiControl::HandleInputEvent(nEvent, nParam);
 }
-//
-//
 //
 // PC 0x005236E0
 CGuiListBox::CGuiListBox()
