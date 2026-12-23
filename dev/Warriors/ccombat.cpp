@@ -624,7 +624,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
     {
-        for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.num; i++)
+        for (int i = 0; i < pPlayer->GetTriggerList()->m_lTriggers.num; i++)
         {
             CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, TRUE);
             if (pTrigger)
@@ -683,7 +683,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                             }
                             ppTargets[nNumTargets] = new CCombatTargetInfo;
                             ppTargets[nNumTargets]->m_vPosition = pObject->GetPosition();
-                            ppTargets[nNumTargets]->m_oidTarget = oidParticipant;
+                            ppTargets[nNumTargets]->m_oidTarget = oidParticipant.m_nId;
                             nNumTargets++;
                             Vector vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
                             if (vDelta * vDelta < TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE)
