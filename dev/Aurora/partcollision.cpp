@@ -400,27 +400,31 @@ Vector PartCollisionLozenge::GetCenter() const
 void PartCollisionLozenge::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const
 {
     Vector vVertex = m_Parallelogram.GetVertex(0);
-    Vector vLow;
-    Vector vHigh;
-    vLow.m_fX = vHigh.m_fX = vVertex.m_fX;
-    vLow.m_fY = vHigh.m_fY = vVertex.m_fY;
-    vLow.m_fZ = vHigh.m_fZ = vVertex.m_fZ;
+    float fMinX;
+    float fMinY;
+    float fMinZ;
+    float fMaxX;
+    float fMaxY;
+    float fMaxZ;
+    fMinX = fMaxX = vVertex.m_fX;
+    fMinY = fMaxY = vVertex.m_fY;
+    fMinZ = fMaxZ = vVertex.m_fZ;
     for (int i = 1; i < 4; i++)
     {
         vVertex = m_Parallelogram.GetVertex(i);
-        vLow.m_fX = min(vLow.m_fX, vVertex.m_fX);
-        vHigh.m_fX = max(vHigh.m_fX, vVertex.m_fX);
-        vLow.m_fY = min(vLow.m_fY, vVertex.m_fY);
-        vHigh.m_fY = max(vHigh.m_fY, vVertex.m_fY);
-        vLow.m_fZ = min(vLow.m_fZ, vVertex.m_fZ);
-        vHigh.m_fZ = max(vHigh.m_fZ, vVertex.m_fZ);
+        fMinX = min(fMinX, vVertex.m_fX);
+        fMaxX = max(fMaxX, vVertex.m_fX);
+        fMinY = min(fMinY, vVertex.m_fY);
+        fMaxY = max(fMaxY, vVertex.m_fY);
+        fMinZ = min(fMinZ, vVertex.m_fZ);
+        fMaxZ = max(fMaxZ, vVertex.m_fZ);
     }
-    vMinimum.m_fX = vLow.m_fX - fRadius;
-    vMinimum.m_fY = vLow.m_fY - fRadius;
-    vMinimum.m_fZ = vLow.m_fZ - fRadius;
-    vMaximum.m_fX = vHigh.m_fX + fRadius;
-    vMaximum.m_fY = vHigh.m_fY + fRadius;
-    vMaximum.m_fZ = vHigh.m_fZ + fRadius;
+    vMinimum.m_fX = fMinX - fRadius;
+    vMinimum.m_fY = fMinY - fRadius;
+    vMinimum.m_fZ = fMinZ - fRadius;
+    vMaximum.m_fX = fMaxX + fRadius;
+    vMaximum.m_fY = fMaxY + fRadius;
+    vMaximum.m_fZ = fMaxZ + fRadius;
 }
 // PC 0x005E2F90
 Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
