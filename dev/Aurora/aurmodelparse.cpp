@@ -1819,8 +1819,8 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
                     for (int i = 0; i < lstTextureCoordinates1.m_nCount; ++i)
                     {
                         lstTextureCoordinates1[i] = (float)lstOffsets[i * 4] * lstTextureCoordinates1[i];
-                        lstTextureCoordinates1[i].m_fX += lstOffsets[i * 4 + 1];
-                        lstTextureCoordinates1[i].m_fY += lstOffsets[i * 4 + 2];
+                        lstTextureCoordinates1[i].m_fX = lstTextureCoordinates1[i].m_fX + lstOffsets[i * 4 + 1];
+                        lstTextureCoordinates1[i].m_fY = lstTextureCoordinates1[i].m_fY + lstOffsets[i * 4 + 2];
                         lstTextureCoordinates1[i] /= (float)lstOffsets[i * 4 + 3];
                     }
                 }
