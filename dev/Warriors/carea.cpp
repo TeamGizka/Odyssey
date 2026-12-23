@@ -2327,8 +2327,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     Vector vSafe(0.0f, 0.0f, 0.0f);
     if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
         return FALSE;
-
-    // Every creature standing on the path steps aside
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     unsigned int nIterator;
     CGameObject* pObject = pCampaign->GetFirst(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
@@ -2352,6 +2350,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                         vAway.Normalize();
                         vAway *= fRadius;
                         CWalkHitInfo cHitInfo;
+                        cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
                         if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                         {
                             pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
@@ -2365,6 +2364,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                                 vAway.Normalize();
                                 vAway *= fRadius;
                                 cHitInfo.Reset();
+                                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
                             if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                                 {
                                     pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
