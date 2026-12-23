@@ -251,16 +251,18 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     while (i != 0)
     {
         pPostedString = posts.m_pList[--i];
-        if ((pPostedString->m_nColumn <= m_nColumn &&
+        PostedString* pOther = posts.m_pList[i];
+        if ((pOther->m_nColumn <= m_nColumn &&
              posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >= m_nColumn) ||
-            (m_nColumn <= pPostedString->m_nColumn &&
-             m_nColumn + m_nLength >= pPostedString->m_nColumn))
+            (m_nColumn <= pOther->m_nColumn &&
+             m_nColumn + m_nLength >= pOther->m_nColumn))
         {
-            if (pPostedString->m_nRow == m_nRow)
+            if (pOther->m_nRow == m_nRow)
             {
                 if (pPostedString != NULL)
                 {
-                    posts.Remove(pPostedString);
+                    PostedString* pRemove = pPostedString;
+                    posts.Remove(pRemove);
                     delete pPostedString;
                 }
             }
