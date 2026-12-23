@@ -468,7 +468,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE;
-                        if (pPlayerCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
+                        if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
                             float fYaw = fCameraYaw - Yaw(pPlayerCreature->GetOrientation());
@@ -509,7 +509,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_X].m_nLastValue * INPUT_AXIS_SCALE;
-                        if (pPlayerCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
+                        if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
                             float fYaw = fCameraYaw - Yaw(pPlayerCreature->GetOrientation());
@@ -563,7 +563,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     {
                         CheckYButtonPounding();
                     }
-                    if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_OID)
+                    if (g_pAppBase->GetFocusCreature() != CObjectId::INVALID_ID)
                     {
                         if (g_pAppBase->GetFocusCreature() != pFocusPlayer->m_oidSelf)
                         {
