@@ -227,12 +227,12 @@ void CAurTriangleBin::CreateArrays()
             }
             else
             {
-                float fAngle = rand() * (1.0f / 32768.0f) * (2.0f * PI);
+                float fAngle = (rand() * (1.0f / 32768.0f)) * (2.0f * PI);
                 vPosition = (vTangent * (float)cos(fAngle) + vBitangent * (float)sin(fAngle)) * fClumpRadius + vClumpCenter;
                 vPosition = PutPointInsideTriangle(vPosition, avTriangle, vNormal);
                 vBarycentric = GetBarycentrics(vPosition, avTriangle, vNormal, true);
             }
-            qOrientation = Quaternion(zaxis, rand() * (1.0f / 32768.0f) * (2.0f * PI));
+            qOrientation = Quaternion(zaxis, (rand() * (1.0f / 32768.0f)) * (2.0f * PI));
             if (m_nFlags & MULTI_TEXTURE)
             {
                 RenderVertexT* pLightMap = (RenderVertexT*)pNode->m_lTextureCoordinates.m_pList;

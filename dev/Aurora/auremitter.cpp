@@ -2112,7 +2112,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             {
                 if (fZigZag != 0.0f)
                 {
-                    vJitterDirection = Quaternion(vDistance, ((float)rand() / 32767.0f - 0.5f) * 2.0f * fZigZag * 0.017453292f) *
+                    vJitterDirection = Quaternion(vDistance, (((float)rand() / 32767.0f - 0.5f) * 2.0f) * fZigZag * 0.017453292f) *
                                        vJitterDirection;
                 }
                 float fPosition = (float)i / (float)m_lstActive.m_nCount;

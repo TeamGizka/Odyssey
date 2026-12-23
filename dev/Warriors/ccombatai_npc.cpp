@@ -3415,7 +3415,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                     {
                         pCreature->SetStatus(STATUS_HEALING, TRUE, (unsigned int)-1, 2.0f);
                         float fHealSpeed = pCreature->GetCurrentStyleDescriptor()->m_fHealSpeed;
-                        pCreature->m_nCombatModeTarget = (int)(1.0f / ((int)pCreature->GetHealthBase() * (fHealSpeed * 0.01f)) / g_pAppBase->m_fFrameTime * (float)nHeal);
+                        pCreature->m_nCombatModeTarget = (int)(1.0f / (pCreature->GetHealthBase() * (fHealSpeed * 0.01f)) / g_pAppBase->m_fFrameTime * (float)nHeal);
                         pCombatAI->m_nCombatAIState = COMBATAI_STATE_HEAL;
                     }
                 }
