@@ -2671,34 +2671,43 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
             {
                 if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
                 {
-                    if (nUseRange <= fUseRange)
+                    if (nUseRange > fUseRange)
+                    {
+                        AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                                         ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
+                                         ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
+                                         ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
+                                         ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
+                    }
+                    else
                     {
                         return CGameObject::ACTION_COMPLETE;
                     }
-                    AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
-                                     ACTION_PARAMETER_TYPE_DWORD, (void*)oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
-                                     ACTION_PARAMETER_TYPE_INT, (void*)nUseRange, ACTION_PARAMETER_TYPE_INT, (void*)nDelay,
-                                     ACTION_PARAMETER_TYPE_INT, (void*)bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, (void*)bPrivate,
-                                     ACTION_PARAMETER_TYPE_INT, (void*)bZoom, ACTION_PARAMETER_TYPE_INT, (void*)nFlags);
                 }
                 else
                 {
-                    fUseRange = max(fUseRange, nUseRange);
+                    if (fUseRange < nUseRange)
+                    {
+                        fUseRange = nUseRange;
+                    }
                     AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
-                                     ACTION_PARAMETER_TYPE_DWORD, (void*)oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
-                                     ACTION_PARAMETER_TYPE_INT, (void*)nUseRange, ACTION_PARAMETER_TYPE_INT, (void*)nDelay,
-                                     ACTION_PARAMETER_TYPE_INT, (void*)bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, (void*)bPrivate,
-                                     ACTION_PARAMETER_TYPE_INT, (void*)bZoom, ACTION_PARAMETER_TYPE_INT, (void*)nFlags);
+                                     ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
+                                     ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
+                                     ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
+                                     ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
                 }
             }
             else
             {
-                fUseRange = max(fUseRange, nUseRange);
+                if (fUseRange < nUseRange)
+                {
+                    fUseRange = nUseRange;
+                }
                 AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
-                                 ACTION_PARAMETER_TYPE_DWORD, (void*)oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
-                                 ACTION_PARAMETER_TYPE_INT, (void*)nUseRange, ACTION_PARAMETER_TYPE_INT, (void*)nDelay,
-                                 ACTION_PARAMETER_TYPE_INT, (void*)bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, (void*)bPrivate,
-                                 ACTION_PARAMETER_TYPE_INT, (void*)bZoom, ACTION_PARAMETER_TYPE_INT, (void*)nFlags);
+                                 ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
+                                 ACTION_PARAMETER_TYPE_INT, &nUseRange, ACTION_PARAMETER_TYPE_INT, &nDelay,
+                                 ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
+                                 ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
             }
             m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
             return CGameObject::ACTION_COMPLETE;
@@ -2766,14 +2775,12 @@ unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
         VM_DEBUG_PRINTF("Take Item failed\n");
         return CGameObject::ACTION_FAILED;
     }
-
     sItem = *(CExoString*)pNode->m_apParam[0];
     CGameObject* pFrom = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
     if (pFrom == NULL)
     {
         return CGameObject::ACTION_FAILED;
     }
-
     unsigned short nItemId = CGameObject_Inventory::GetItemId(sItem);
     pFrom->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
     m_pParent->GetCGameObject_Inventory()->AddItem(nItemId, 1, FALSE);
@@ -2795,7 +2802,6 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
         m_nPlayerReplyAnimation = nSemaphores;
         pNode->m_apParam[1] = NULL;
     }
-
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     unsigned long nElapsedDays;
@@ -2806,7 +2812,6 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
     {
         return CGameObject::ACTION_IN_PROGRESS;
     }
-
     m_nPlayerReplyAnimation = 0;
     return CGameObject::ACTION_COMPLETE;
 }
@@ -2848,7 +2853,6 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
         }
         break;
     }
-
     if (GetLockOnTarget() != CObjectId::INVALID_ID)
     {
         VM_DEBUG_PRINTF("ORIENTATION LOCK: ClearAction unlock %x (was %x)\n", m_pParent->m_oidSelf.m_nId, GetLockOnTarget().m_nId);
@@ -2867,7 +2871,6 @@ BOOL CGameObject_AI::CancelAction(unsigned short nGroupId)
     CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.GetHead();
     CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
     BOOL bCancelled = FALSE;
-
     while (pNode != NULL)
     {
         if (pNode->m_nGroupId == nGroupId)
@@ -2898,7 +2901,6 @@ void CGameObject_AI::ClearAllActions()
     if (m_bAIActive == TRUE)
     {
         VM_DEBUG_PRINTF("ClearAllActions %s\n", GetParent()->m_sTag.CStr());
-
         CExoLinkedListNode* pPos = m_lActionQueue.GetHeadPos();
         while (pPos != NULL)
         {
@@ -2921,7 +2923,6 @@ BOOL CGameObject_AI::AIUpdate()
 {
     CWorldTimer* pWorldTimer = g_pAppBase->GetWorldTimer();
     CExoString sScript;
-
     unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
@@ -2932,7 +2933,6 @@ BOOL CGameObject_AI::AIUpdate()
     double fTimeFactor = m_fTimeFactor;
     m_nAIUpdateDifference = (unsigned long)(fTimeFactor * nElapsed);
     UpdateFloatingTextDuration();
-
     // Tell a creature when the player comes into and goes out of its sight
     if (!GetParent()->GetDead() && GetParent()->AsCCreature() && !GetParent()->AsCPlayerCreature())
     {
