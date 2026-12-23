@@ -135,8 +135,9 @@ public:
 
     int GetNextIndex()
     {
-        int nIndex = m_nHead + 1;
-        return nIndex >= COMBAT_ANIM_QUEUE_SIZE ? 0 : nIndex;
+        if (m_nHead + 1 >= COMBAT_ANIM_QUEUE_SIZE)
+            return 0;
+        return m_nHead + 1;
     }
 
 
