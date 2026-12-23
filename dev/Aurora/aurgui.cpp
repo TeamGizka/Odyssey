@@ -995,18 +995,14 @@ void CAurGUIStringInternal::Draw(float fAlpha)
 
     DWORD nScreenWidth = g_nScreenWidth;
     DWORD nScreenHeight = g_nScreenHeight;
-    DWORD nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
-    DWORD nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
-    DWORD nRight = nViewportX + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
     D3DVIEWPORT9 viewport;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    if (nScreenWidth < nRight)
-        nRight = nScreenWidth;
+    DWORD nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
+    DWORD nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
+    DWORD nRight = min(nScreenWidth, nViewportX + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH]);
     viewport.Width = nRight - nViewportX;
-    DWORD nBottom = nViewportY + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-    if (nScreenHeight < nBottom)
-        nBottom = nScreenHeight;
+    DWORD nBottom = min(nScreenHeight, nViewportY + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT]);
     viewport.Height = nBottom - nViewportY;
     viewport.X = nViewportX;
     viewport.Y = nViewportY;
