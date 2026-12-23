@@ -218,13 +218,13 @@ public:
     void SetEquipableSlots(unsigned long value) { m_nEquipableSlots = value; }
 
     unsigned long GetEquipableSlots() { return m_nEquipableSlots; }
-    void SetCanRotateIcon(int value) { m_bCanRotateIcon = value; }
+    void SetCanRotateIcon(BOOL value) { m_bCanRotateIcon = value; }
     void SetModelType(unsigned char value) { m_nModelType = value; }
     void SetGenderSpecific(unsigned char value) { m_nGenderSpecific = value; }
     void SetPartEnvMap(int value) { m_nPartEnvMap = value; }
     void SetDefaultModel(const CResRef& value) { m_resDefaultModel = value; }
     void SetDefaultIcon(const CResRef& value) { m_resDefaultIcon = value; }
-    void SetContainer(int value) { m_bContainer = value; }
+    void SetContainer(BOOL value) { m_bContainer = value; }
     void SetWeaponWield(unsigned char value) { m_nWeaponWield = value; }
     void SetWeaponType(unsigned char value) { m_nWeaponType = value; }
     void SetDamageFlags(int value) { m_nDamageFlags = value; }

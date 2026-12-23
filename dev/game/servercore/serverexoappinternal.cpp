@@ -678,7 +678,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
         else
         {
             g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                1, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+                TRUE, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
         }
     }
     g_pAppManager->GetClientExoApp()->SetCanSendDialog(TRUE);
@@ -1401,7 +1401,7 @@ BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
 // PC 0x004B4DF0
 BOOL CServerExoAppInternal::ComputeSafeLocation(
     const Vector& vPosition, float fRadius, OBJECT_ID oidObject,
-    int nFlags, Vector* pvSafe)
+    BOOL bCheckLine, Vector* pvSafe)
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
     CGameObject* pObject = NULL;
@@ -1420,7 +1420,7 @@ BOOL CServerExoAppInternal::ComputeSafeLocation(
     }
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
-        vPosition, fRadius, pPathfind, nFlags, pvSafe);
+        vPosition, fRadius, pPathfind, bCheckLine, pvSafe);
 }
 #endif
 void CServerExoAppInternal::UpdateMapData()  // PC 0x004B4E80  Xbox 0x00219C50
@@ -1480,7 +1480,7 @@ void CServerExoAppInternal::ForceRunAreaOnExitScripts()
                         pArea->m_oidExitingObject =
                             (pCreature)->GetId();
                         g_pVirtualMachine->RunScript(&pArea->m_sScripts[CSWSArea::SCRIPT_ON_EXIT],
-                                                     pArea->GetId(), 1);
+                                                     pArea->GetId(), TRUE);
                     }
                 }
             }
@@ -1705,8 +1705,8 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004B58A0  Xbo
     g_pExoResMan->CreateDirectory2("SAVES:");
     sDirectory.Format("SAVES:%06d - %s", nSlot, sName.CStr());
 
-    int nResult = g_pExoResMan->GetFreeDiskSpace("SAVES:", &nFreeBytes);
-    if (nResult == 1)
+    BOOL bResult = g_pExoResMan->GetFreeDiskSpace("SAVES:", &nFreeBytes);
+    if (bResult == 1)
     {
         unsigned long nSaveGameSize = m_nEstimatedSaveSize;
         if (nSaveGameSize >
@@ -2123,7 +2123,7 @@ void CServerExoAppInternal::TempDeathUpdate()
                     Vector vPosition = pMember->m_vPosition;
                     g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
                         vPosition, SERVER_TEMP_DEATH_SAFE_RADIUS,
-                        pMember->GetId(), 0, &vPosition);
+                        pMember->GetId(), FALSE, &vPosition);
                     pMember->SetPosition(vPosition, TRUE, TRUE, FALSE);
                     CGameEffect* pEffect = new CGameEffect;
                     pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
@@ -2148,7 +2148,7 @@ void CServerExoAppInternal::TempDeathUpdate()
 #endif
                         g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
                             vPosition, SERVER_TEMP_DEATH_SAFE_RADIUS,
-                            pMember->GetId(), 0, &vPosition);
+                            pMember->GetId(), FALSE, &vPosition);
                         pMember->SetPosition(vPosition, TRUE, TRUE, FALSE);
                     }
                 }
@@ -2301,11 +2301,11 @@ BOOL CServerExoAppInternal::CopyModuleToCurrentGame(
     const CExoString& sSource, const CExoString& sDestination,
     RESTYPE nFlags)
 {
-    int nResult = CopyFile(sSource.CStr(), sDestination.CStr(), FALSE);
+    BOOL bResult = CopyFile(sSource.CStr(), sDestination.CStr(), FALSE);
 
-    if (nResult == 0)
+    if (bResult == 0)
     {
-        return nResult;
+        return bResult;
     }
 
     if (GetFileAttributes(sDestination.CStr()) &
@@ -3099,8 +3099,8 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
             return FALSE;
         }
 
-        int nDiskResult = g_pExoResMan->GetFreeDiskSpace("CURRENTGAME:", &nFreeBytes);
-        if (nDiskResult == 1)
+        BOOL bDiskResult = g_pExoResMan->GetFreeDiskSpace("CURRENTGAME:", &nFreeBytes);
+        if (bDiskResult == 1)
         {
             CExoFile* pFile = new CExoFile(sResourceName, nModuleType, "rb");
             unsigned __int64 nFileSize = pFile->GetSize();
@@ -3637,7 +3637,7 @@ BOOL CServerExoAppInternal::MainLoop()
                     {
                         Vector vBlack(0.0f, 0.0f, 0.0f);
                         g_pAppManager->GetClientExoApp()->GetInGameGui()
-                            ->StartGlobalFade(1, 0.5f, 1.0f, vBlack);
+                            ->StartGlobalFade(TRUE, 0.5f, 1.0f, vBlack);
                     }
                     g_pAppManager->GetClientExoApp()->SetCanSendDialog(TRUE);
                     g_pExoInput->EndAttemptedBind();
@@ -4341,17 +4341,17 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
     if (bMissingImage)
     {
         sBMPResRef.Format("load_%s", sModule);
-        int nResourceExists;
+        BOOL bResourceExists;
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA);
+            bResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA);
         }
-        if (!nResourceExists)
+        if (!bResourceExists)
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC);
+            bResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC);
         }
-        if (!nResourceExists)
+        if (!bResourceExists)
         {
             CExoString sColumn("BMPResRef");
             CExoString sDefault("DEFAULT");
@@ -4911,17 +4911,17 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
     if (bMissingImage)
     {
         sBMPResRef.Format("load_%s", sModule);
-        int nResourceExists;
+        BOOL bResourceExists;
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA);
+            bResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TGA);
         }
-        if (!nResourceExists)
+        if (!bResourceExists)
         {
             CResRef cImage(sBMPResRef);
-            nResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC);
+            bResourceExists = g_pExoResMan->Exists(cImage, RESTYPE_TPC);
         }
-        if (!nResourceExists)
+        if (!bResourceExists)
         {
             CExoString sColumn("BMPResRef");
             CExoString sDefault("DEFAULT");
@@ -5233,7 +5233,7 @@ void CServerExoAppInternal::StallEventSaveGame()
         else
         {
             g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                1, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+                TRUE, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
         }
     }
     g_pAppManager->GetClientExoApp()->SetCanSendDialog(TRUE);
@@ -5273,8 +5273,8 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,
         return FALSE;
     }
 
-    int nResult = g_pExoResMan->GetFreeDiskSpace(sDirectory, &nFreeBytes);
-    if (nResult == 1)
+    BOOL bResult = g_pExoResMan->GetFreeDiskSpace(sDirectory, &nFreeBytes);
+    if (bResult == 1)
     {
         if (m_nEstimatedSaveSize > nFreeBytes)
         {
@@ -5506,7 +5506,7 @@ BOOL CServerExoAppInternal::TestSafeLocation(
 // Xbox 0x00219BC0
 BOOL CServerExoAppInternal::ComputeSafeLocation(
     Vector vPosition, float fRadius, OBJECT_ID oidObject,
-    int nFlags, Vector* pvSafe)
+    BOOL bCheckLine, Vector* pvSafe)
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
     CGameObject* pObject = NULL;
@@ -5525,7 +5525,7 @@ BOOL CServerExoAppInternal::ComputeSafeLocation(
     }
     CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
     return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
-        vPosition, fRadius, pPathfind, nFlags, pvSafe);
+        vPosition, fRadius, pPathfind, bCheckLine, pvSafe);
 }
 // Xbox 0x00219DC0
 Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)

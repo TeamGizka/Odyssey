@@ -268,9 +268,9 @@ public:
     BOOL IsActionsPending(OBJECT_ID oidObject);
     BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
 #ifdef _XBOX
-    BOOL TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, Vector vPosition); BOOL ComputeSafeLocation(Vector vPosition, float fRadius, OBJECT_ID oidObject, BOOL bCheckLine, Vector* pvSafe); Vector GetNormalOfPoint(Vector vPosition);
 #else
-    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, BOOL bCheckLine, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
 #endif
     void ClearLastModuleFound();
     void ClearAreaCache();

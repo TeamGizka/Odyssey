@@ -125,10 +125,10 @@ BOOL CSWSMessage::SendServerToServerAdminMessage(
 
     pMessage[0] = 'S';
     memcpy(pMessage + 1, sMessage.CStr(), sMessage.GetLength());
-    int nResult = g_pAppManager->m_pServerExoApp->GetNetLayer()
+    BOOL bResult = g_pAppManager->m_pServerExoApp->GetNetLayer()
                       ->SendMessageToPlayer(nPlayerId, pMessage, nSize, 0);
     delete[] pMessage;
-    return nResult;
+    return bResult;
 }
 // PC 0x00579920  Xbox 0x00273E00
 void CSWSMessage::SendServerToServerAdminServerStatus(unsigned long nPlayerId)

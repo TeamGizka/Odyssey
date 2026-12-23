@@ -773,7 +773,7 @@ BOOL CSWSObject::StartDialog(OBJECT_ID oidTarget,
             {
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = FALSE;
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                    1, 0.0f, 1.0f, Vector());
+                    TRUE, 0.0f, 1.0f, Vector());
             }
             g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalDialogState(0);
         }

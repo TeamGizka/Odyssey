@@ -1433,7 +1433,7 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, BOOL bFromHotKey)  // PC 
                         if (pPlayer->m_bCombatMode == 0)
                         {
                             if (bStartCombat)
-                                pPlayer->SetCombatMode(1);
+                                pPlayer->SetCombatMode(TRUE);
                             if (pPlayer->GetServerCreature() != NULL)
                                 pPlayer->GetServerCreature()->ClearAllActions(FALSE);
                         }
@@ -1762,7 +1762,7 @@ void CSWGuiMainInterface::PopulateMenus()  // PC 0x00689D80  Xbox 0x000DA5C0
         if (nOldTargetType == 4 &&
             !g_pAppManager->GetClientExoApp()->GetTargetChanging())
         {
-            pCreature->SetCombatMode(0);
+            pCreature->SetCombatMode(FALSE);
         }
         m_aSelectedMenu[nOldTargetType] = 0;
     }
@@ -3953,7 +3953,7 @@ void CSWGuiMainInterface::ClearAllActions()  // PC 0x006887D0
 
     if (pPlayer != NULL)
     {
-        pPlayer->SetCombatMode(0);
+        pPlayer->SetCombatMode(FALSE);
         pPlayer->ClearAllActions();
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         m_fTargetUpdateDelay = -1.0f;
@@ -4749,7 +4749,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                 {
                     if (bEnterCombat)
                     {
-                        pPlayer->SetCombatMode(1);
+                        pPlayer->SetCombatMode(TRUE);
                     }
                     if (bDoAction && pPlayer->GetServerCreature() != NULL)
                     {
@@ -4798,7 +4798,7 @@ void CSWGuiMainInterface::OnNonCombatXButton()
     {
         CSWCCreature* pPlayer =
             g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
-        pPlayer->SetCombatMode(1);
+        pPlayer->SetCombatMode(TRUE);
         m_pManager->PlayGuiSound(8);
         OnCombatXButton(41);
     }
@@ -4855,7 +4855,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                     pClientApp->GetSWParty()->GetPlayerCharacter();
                 if (pLeader != NULL)
                 {
-                    pLeader->SetCombatMode(0);
+                    pLeader->SetCombatMode(FALSE);
                     pLeader->ClearAllActions();
                     m_pManager->PlayGuiSound(0);
                     m_fTargetUpdateDelay = -1.0f;

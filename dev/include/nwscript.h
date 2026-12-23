@@ -335,7 +335,7 @@ public:
     ~CVirtualMachine();
 
     BOOL RunScript(CExoString* psScript, OBJECT_ID nObjectId,
-                   int nInstructionLimit);
+                   BOOL bValidObjectRunScript);
     BOOL RunScriptSituation(void* pScript, OBJECT_ID nObjectId,
                             BOOL bOneInstruction = TRUE);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);

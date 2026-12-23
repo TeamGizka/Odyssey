@@ -69,16 +69,16 @@ void CSWSCreatureStats_ClassInfo::AddKnownSpell(unsigned char nLevel,
 // Dead code: not in the PC executable
 BOOL CSWSCreatureStats::GetWeaponFocus(CSWSItem* pItem)
 {
-    int nBonus = 0;
+    BOOL bFocus = FALSE;
     if (pItem != NULL && pItem->GetBaseItem() != NULL)
     {
         unsigned short nFeat = pItem->GetBaseItem()->m_nFocFeat;
         if (nFeat != 0 && HasFeat(nFeat))
         {
-            nBonus = 1;
+            bFocus = TRUE;
         }
     }
-    return nBonus;
+    return bFocus;
 }
 // PC 0x005AC9F0  Xbox 0x001A5370
 CSWSCreatureStats_ClassInfo::CSWSCreatureStats_ClassInfo()
@@ -2739,12 +2739,12 @@ unsigned char CSWSCreatureStats::GetEffectiveCRForPotentialLevel()
 // PC 0x005A6630  Xbox 0x0019F180
 BOOL CSWSCreatureStats::HasFeat(unsigned short nFeat)
 {
-    int nResult = 0;
+    BOOL bResult = FALSE;
     if (m_lstFeats.Contains(nFeat) || m_lstBonusFeats.Contains(nFeat))
     {
-        nResult = 1;
+        bResult = TRUE;
     }
-    return nResult;
+    return bResult;
 }
 // PC 0x005A6680  Xbox 0x0019F1D0
 unsigned char CSWSCreatureStats::GetFeatRemainingUses(unsigned short nFeat)

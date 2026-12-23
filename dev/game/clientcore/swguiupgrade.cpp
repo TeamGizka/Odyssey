@@ -855,8 +855,8 @@ CSWGuiUpgradeItemSelect::~CSWGuiUpgradeItemSelect()
 // PC 0x006C4880  Xbox 0x000FC950
 void CSWGuiUpgradeItemSelect::OnControlEntered(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -1475,8 +1475,8 @@ void CSWGuiUpgrade::OnPanelAdded()
 // PC 0x006C5370  Xbox 0x000FD370
 void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -2038,8 +2038,8 @@ void CSWGuiUpgrade::UpdateItems()
 // PC 0x006C3C30  Xbox 0x000FB800
 void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         int nSlot = pControl->m_nIndex;
         unsigned long nStrRef = SLOT_INFO[m_nItemListMode - 1][nSlot].nStrRef;

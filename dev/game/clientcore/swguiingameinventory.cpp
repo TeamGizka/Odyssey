@@ -1177,7 +1177,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             break;
         case 43:
             g_pAppManager->GetClientExoApp()
-                ->ChangeCharacterToNextLivingPartyMember(0, 0);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             m_bUpdateItems = 1;
             break;

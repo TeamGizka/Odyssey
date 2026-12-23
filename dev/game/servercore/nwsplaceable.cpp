@@ -700,7 +700,7 @@ void CSWSPlaceable::AIUpdate()
     if (nDifferenceTime >= HEARTBEAT_INTERVAL)
     {
         if (m_nLastHeartbeatScriptTimeOfDay != 0 && !GetDead())
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], m_nId, TRUE);
         m_nLastHeartbeatScriptCalendarDay = nCalendarDay;
         m_nLastHeartbeatScriptTimeOfDay = nTimeOfDay;
     }
@@ -965,7 +965,7 @@ void CSWSPlaceable::SetOrientation(const Quaternion& qOrientation)
 void CSWSPlaceable::OnEndDialog(CSWSObject* pObject)
 {
     g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONENDDIALOGUE], m_nId,
-                                 1);
+                                 TRUE);
     m_nComputerUseBonus = 0;
 }
 // PC 0x00585490  Xbox 0x00207DA0
@@ -1205,7 +1205,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 pAttacker->m_oidLastWeaponAttackedWith = OBJECT_INVALID;
             }
         }
-        g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONMELEEATTACKED), m_nId, 1);
+        g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONMELEEATTACKED), m_nId, TRUE);
         if (m_nTrapFlag == 1 && pAttacker != NULL)
         {
             Vector vDistance = pAttacker->m_vPosition - m_vPosition;
@@ -1234,28 +1234,28 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         {
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_OPEN:
             m_oidLastOpenedBy = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONOPEN], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONOPEN], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_CLOSE:
             m_oidLastClosedBy = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONCLOSED], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONCLOSED], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED:
             m_oidLastDamager = oidCaller;
             SetLastHostileActor(oidCaller);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDAMAGED], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDAMAGED], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
             SetAnimation(PLACEABLE_ANIMATION_DESTROYED);
             m_oidLastKiller = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDEATH], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDEATH], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DISARM:
             if (m_nTrapFlag != 0)
             {
                 m_nTrapFlag = 0;
                 m_oidLastDisarmedBy = oidCaller;
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDISARM], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDISARM], GetId(), TRUE);
             }
             if (m_poidCreatures.num > 0)
             {
@@ -1265,13 +1265,13 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
             m_nLastHeartbeatScriptCalendarDay = nCalendarDay;
             m_nLastHeartbeatScriptTimeOfDay = nTimeOfDay;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONHEARTBEAT], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_USED:
             if (m_bUseable)
             {
                 m_oidLastUsedBy = oidCaller;
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUSED], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUSED], GetId(), TRUE);
             }
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED:
@@ -1291,7 +1291,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     pCreature->SendFeedbackMessage(FEEDBACK_TRAP_TRIGGERED, NULL);
                 }
                 m_oidLastTriggeredBy = oidCaller;
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONTRAPTRIGGERED], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONTRAPTRIGGERED], GetId(), TRUE);
                 if (m_bTrapOneShot)
                 {
                     m_nTrapFlag = 0;
@@ -1331,21 +1331,21 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             {
                 m_sScripts[SCRIPT_ONDIALOG] = "k_hen_dialogue01";
             }
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDIALOG], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDIALOG], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_INVENTORY_DISTURBED:
             m_oidLastDisturbed = oidCaller;
             m_nInventoryDisturbType = pScriptEvent->GetInteger(0);
             m_oidInventoryDisturbItem = pScriptEvent->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONINVDISTURBED], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONINVDISTURBED], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_LOCKED:
             m_oidLastLockedBy = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONLOCK], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONLOCK], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_UNLOCKED:
             m_oidLastUnlockedBy = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUNLOCK], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUNLOCK], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_SPELLCASTAT:
             m_oidLastSpellCaster = pScriptEvent->GetObjectID(0);
@@ -1363,11 +1363,11 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     pCaster->RemoveCombatInvisibilityEffects();
                 }
             }
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONSPELLCASTAT], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONSPELLCASTAT], GetId(), TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_USER_DEFINED_EVENT:
             m_nCustomScriptEventId = pScriptEvent->GetInteger(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUSERDEFINED], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONUSERDEFINED], GetId(), TRUE);
             break;
         default:
             break;
@@ -1443,7 +1443,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             }
             SetEffectSpellId(pSpellData->m_nSpellId);
             m_nSavingThrowSpellId = pSpellData->m_nSpellId;
-            g_pVirtualMachine->RunScript(&pSpellData->m_sScript, GetId(), 1);
+            g_pVirtualMachine->RunScript(&pSpellData->m_sScript, GetId(), TRUE);
             SetEffectSpellId(-1);
         }
         delete pEventData;

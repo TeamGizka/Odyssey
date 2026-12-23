@@ -170,7 +170,7 @@ BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // P
                                         const Vector& vPosition,
                                         OBJECT_ID oidTarget,
                                         const Vector& vTargetPosition,
-                                        float fDistance, int nFlags,
+                                        float fDistance, BOOL bCheckSourceOccluded,
                                         BOOL bCheckSize,
                                         OBJECT_ID* poidOverlap)
 {
@@ -194,7 +194,7 @@ BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // P
     {
         return FALSE;
     }
-    if (nFlags && fDistanceSquared <= fDistance * fDistance)
+    if (bCheckSourceOccluded && fDistanceSquared <= fDistance * fDistance)
     {
         return TRUE;
     }
@@ -450,7 +450,7 @@ float CSWSArea::ComputeHeight(const Vector& vPosition, BOOL bUseFace,
         }
         else
         {
-            fHeight = pRoom->ComputeHeight(vPosition, 0);
+            fHeight = pRoom->ComputeHeight(vPosition, FALSE);
         }
     }
     return fHeight;
@@ -600,7 +600,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                 nResult = DIRECT_LINE_BLOCKED_OBJECT;
                 break;
             }
-            if (m_pSearchInfo == NULL || (!m_pSearchInfo->m_bIgnoreCreatures && (!(fRadius > 0.0f) || !NoCreaturesOnLine(vClippedStart, vClippedEnd, m_pSearchInfo, 1, FALSE, NULL, TRUE, pWalkHitInfo))))
+            if (m_pSearchInfo == NULL || (!m_pSearchInfo->m_bIgnoreCreatures && (!(fRadius > 0.0f) || !NoCreaturesOnLine(vClippedStart, vClippedEnd, m_pSearchInfo, TRUE, FALSE, NULL, TRUE, pWalkHitInfo))))
             {
                 nResult = DIRECT_LINE_BLOCKED_CREATURE;
                 break;
@@ -916,7 +916,7 @@ int CSWSArea::PathPointDFSGenerateSuccessors(
         float fDetourDistance = 0.0f;
         OBJECT_ID oidCreature;
         if (!NoCreaturesOnLine(vStart, vEnd, m_pActivePathfindInformation,
-                               1, FALSE, &oidCreature, FALSE, NULL))
+                               TRUE, FALSE, &oidCreature, FALSE, NULL))
         {
             Vector vSide = vEnd - vStart;
             float fSideY = -vSide.m_fY;
@@ -1190,7 +1190,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
     {
         return FALSE;
     }
-    if (NoCreaturesOnLine(vStart, vEnd, pPathfind, 1, FALSE, NULL, FALSE, NULL))
+    if (NoCreaturesOnLine(vStart, vEnd, pPathfind, TRUE, FALSE, NULL, FALSE, NULL))
     {
         return TRUE;
     }
@@ -1335,7 +1335,7 @@ BOOL CSWSArea::ComputeSafeLocation(const Vector& vPosition, float fRadius,
 // PC 0x004BEE30  Xbox 0x001916F0
 BOOL CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
                                        CPathfindInformation* pPathfind,
-                                       int nFlags, Vector* pvLocation,
+                                       BOOL bCheckLine, Vector* pvLocation,
                                        float fDistance)
 {
     Vector vCandidate;
@@ -2213,7 +2213,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                                             const Vector& vDirection,
                                             float fDistance,
                                             CPathfindInformation* pPathfind,
-                                            int nFlags, Vector* pvLocation)
+                                            BOOL bCheckLine, Vector* pvLocation)
 {
     m_pSearchInfo = pPathfind;
     float fStep = pPathfind->m_fPersonalSpace;
@@ -2239,12 +2239,12 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
             vCandidate.m_fZ, vCandidate.m_fZ + fHeight,
             fProbeRadius, OBJECT_INVALID, oidHit, NULL, TRUE, FALSE))
         {
-            nFlags = 0;
+            bCheckLine = FALSE;
         }
     }
     else
     {
-        nFlags = 0;
+        bCheckLine = FALSE;
     }
 
     Vector vForward = normalize(Vector(vDirection.m_fX, vDirection.m_fY, 0.0f));
@@ -2272,7 +2272,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                     fMaxHeight = pPathfind->m_fHeight;
                     fMaxHeight += vPosition.m_fZ;
                 }
-                if (nFlags == 0 ||
+                if (bCheckLine == 0 ||
                     NoNonWalkPolysInDoors(vPosition, vCandidate, fMinHeight,
                         fMaxHeight, fStep, OBJECT_INVALID, oidHit, NULL, TRUE, FALSE) == TRUE)
                 {
@@ -2282,7 +2282,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
             }
         }
     }
-    return ComputeSafeLocation(vPosition, fDistance, pPathfind, nFlags, pvLocation);
+    return ComputeSafeLocation(vPosition, fDistance, pPathfind, bCheckLine, pvLocation);
 }
 // Dead code: not in the PC executable
 int CSWSArea::TestLineWalkable(float fStartX, float fStartY, float fEndX,
@@ -2301,11 +2301,11 @@ BOOL CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
 
     if (m_pSearchInfo->m_nSmoothingStep == CPathfindInformation::SMOOTHING_STEP_2)
     {
-        int nResult = SmoothSelectNodesRestartable(nPoints, pfPoints,
+        BOOL bResult = SmoothSelectNodesRestartable(nPoints, pfPoints,
             &nFirstCount, &pfFirst, TRUE, FALSE, 5.0f);
         m_pSearchInfo->SetSmoothFirstPoints(pfFirst);
         m_pSearchInfo->m_nSmoothFirstCount = nFirstCount;
-        if (nResult == 1)
+        if (bResult == 1)
             return TRUE;
         m_pSearchInfo->m_nSmoothIntermediateCount = -1;
         m_pSearchInfo->m_nSmoothCurrentNode = 0;
@@ -2313,11 +2313,11 @@ BOOL CSWSArea::SmoothSelectionRestartable(int nPoints, float* pfPoints,
     }
     if (m_pSearchInfo->m_nSmoothingStep == CPathfindInformation::SMOOTHING_STEP_3)
     {
-        int nResult = SmoothSelectNodesRestartable(nFirstCount, pfFirst,
+        BOOL bResult = SmoothSelectNodesRestartable(nFirstCount, pfFirst,
             &nSecondCount, &pfSecond, TRUE, TRUE, 1.1f);
         m_pSearchInfo->SetSmoothSecondPoints(pfSecond);
         m_pSearchInfo->m_nSmoothSecondCount = nSecondCount;
-        if (nResult == 1)
+        if (bResult == 1)
             return TRUE;
         m_pSearchInfo->m_nSmoothIntermediateCount = -1;
         m_pSearchInfo->m_nSmoothCurrentNode = 0;
@@ -2986,7 +2986,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
 }
 // PC 0x004BC590  Xbox 0x0018E830
 BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
-                               CPathfindInformation* pPathfind, int nFlags,
+                               CPathfindInformation* pPathfind, BOOL bCheckSourceOccluded,
                                BOOL bBumpCreatures, OBJECT_ID* poidOverlap,
                                BOOL bCheckSize, CWalkHitInfo* pWalkHitInfo)
 {
@@ -3068,7 +3068,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                     float fY = fMinY - vCenter.m_fY;
                     if (fY * fY + fX * fX <= fRadius * fRadius &&
                         !EvaluateOverlappingTargets(pPathfind, vCenter, oidOther,
-                                                     vStart, fRadius, nFlags,
+                                                     vStart, fRadius, bCheckSourceOccluded,
                                                      bCheckSize, poidOverlap))
                     {
                         return FALSE;
@@ -3080,7 +3080,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                     float fY = fMaxY - vCenter.m_fY;
                     if (fY * fY + fX * fX <= fRadius * fRadius &&
                         !EvaluateOverlappingTargets(pPathfind, vCenter, oidOther,
-                                                     vStart, fRadius, nFlags,
+                                                     vStart, fRadius, bCheckSourceOccluded,
                                                      bCheckSize, poidOverlap))
                     {
                         return FALSE;
@@ -3089,7 +3089,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                 else if (fMinX - fRadius <= vCenter.m_fX &&
                          fRadius + fMaxX >= vCenter.m_fX &&
                          !EvaluateOverlappingTargets(pPathfind, vCenter, oidOther,
-                                                      vStart, fRadius, nFlags,
+                                                      vStart, fRadius, bCheckSourceOccluded,
                                                       bCheckSize, poidOverlap))
                 {
                     return FALSE;
@@ -3111,7 +3111,7 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                     if ((fClosestX - fHalfWidth >= fMinX || fHalfWidth + fClosestX >= fMinX) &&
                         (fClosestX - fHalfWidth <= fMaxX || fHalfWidth + fClosestX <= fMaxX) &&
                         !EvaluateOverlappingTargets(pPathfind, vCenter, oidOther,
-                                                     vStart, fRadius, nFlags,
+                                                     vStart, fRadius, bCheckSourceOccluded,
                                                      bCheckSize, poidOverlap))
                     {
                         SetHitInfoForCreature(pOther->m_vPosition, fRadius, vStart,

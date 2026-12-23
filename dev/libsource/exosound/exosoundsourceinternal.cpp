@@ -602,7 +602,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         m_nDuration = 0;
         return 0;
     }
-    SetVolume(m_nVolume, 0, 1.0f);
+    SetVolume(m_nVolume, FALSE, 1.0f);
     if (!GetWithinRangeOfListener())
     {
         if (m_bLooping)
@@ -1001,7 +1001,7 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
 #endif
 
 #ifdef _XBOX
-void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode,  // PC 0x005DB800  Xbox 0x00154AD0
+void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, BOOL bFade,  // PC 0x005DB800  Xbox 0x00154AD0
                                         float fScale)
 {
     EXOSOUNDSOURCEINTERNAL_TRACE();
@@ -1009,18 +1009,18 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
     {
         nVolume = 127;
     }
-    int nMode = nSliderMode;
-    if (nSliderMode == 0)
+    BOOL bTemporary = bFade;
+    if (bFade == 0)
     {
         m_nVolume = nVolume;
     }
     int nSliderType = m_pSoundInternal->GetSliderType(this);
-    if (m_pSoundInternal->GetMutable(this) != 0 && nSliderMode == 0)
+    if (m_pSoundInternal->GetMutable(this) != 0 && bFade == 0)
     {
-        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, 1);
-        nMode = m_pSoundInternal->GetSliderVolume(nSliderType, 0) != fFirst;
+        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, TRUE);
+        bTemporary = m_pSoundInternal->GetSliderVolume(nSliderType, FALSE) != fFirst;
     }
-    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
+    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, bTemporary);
     float fVolumeScale = !IsScalable() ? 1.0f : fScale;
     float fVolume = (float)m_nGroupVolume * (float)nVolume * fSlider * fVolumeScale / 127.0f;
     long nMillibels = ExoSoundVolumeToMillibels((int)fVolume, EXOSOUND_MIN_VOLUME);
@@ -1040,25 +1040,25 @@ void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, 
     }
 }
 #else
-void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode,  // PC 0x005DB800  Xbox 0x00154AD0
+void CExoSoundSourceInternal::SetVolume(unsigned char nVolume, BOOL bFade,  // PC 0x005DB800  Xbox 0x00154AD0
                                         float fScale)
 {
     if (EXOSOUNDSOURCEINTERNAL_DEBUG)
     {
         CalculatePitchVarianceFrequency();
     }
-    int nMode = nSliderMode;
+    BOOL bTemporary = bFade;
     int nSliderType = m_pSoundInternal->GetSliderType(this);
-    if (nSliderMode == 0)
+    if (bFade == 0)
     {
         m_nVolume = nVolume;
     }
-    if (m_pSoundInternal->GetMutable(this) == 0 && nSliderMode == 0)
+    if (m_pSoundInternal->GetMutable(this) == 0 && bFade == 0)
     {
-        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, 1);
-        nMode = m_pSoundInternal->GetSliderVolume(nSliderType, 0) != fFirst;
+        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, TRUE);
+        bTemporary = m_pSoundInternal->GetSliderVolume(nSliderType, FALSE) != fFirst;
     }
-    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
+    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, bTemporary);
     float fVolumeScale = !IsScalable() ? 1.0f : fScale;
     int nBase =
         (int)((float)m_nGroupVolume * nVolume * fVolumeScale / 127.0f);
@@ -1176,7 +1176,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)
             pGroup = &pSound->m_pPriorityGroups[m_nPriorityGroup];
         }
         m_nGroupVolume = pGroup->m_nVolume;
-        SetVolume(m_nVolume, 0, 1.0f);
+        SetVolume(m_nVolume, FALSE, 1.0f);
         float fPitchVariance = pGroup->m_fPitchVariance;
         SetPitchVariance(fPitchVariance);
         float fMinVolumeDist = pGroup->m_fMinVolumeDist;
@@ -1195,7 +1195,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  //
         CExoSoundPriorityGroup* pGroup =
             &pSound->m_pPriorityGroups[nPriorityGroup];
         m_nGroupVolume = pGroup->m_nVolume;
-        SetVolume(m_nVolume, 0, 1.0f);
+        SetVolume(m_nVolume, FALSE, 1.0f);
         float fPitchVariance = pGroup->m_fPitchVariance;
         SetPitchVariance(fPitchVariance);
         float fMinVolumeDist = pGroup->m_fMinVolumeDist;

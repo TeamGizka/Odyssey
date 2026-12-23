@@ -1098,7 +1098,7 @@ public:
     unsigned long Hash(const CResRef& resRef, RESTYPE nType);
     CKeyTableEntry* AllocateTable(unsigned long nSize);
     CKeyTableEntry* AddKey(const CResRef& resRef, unsigned short nType,
-                           unsigned long nResId, int);
+                           unsigned long nResId, BOOL);
     CKeyTableEntry* FindKey(const CResRef& resRef, RESTYPE nType);
     CExoStringList* GetKeysOfType(RESTYPE nType);
     CRes* GetRes(const CResRef& resRef, RESTYPE nType);

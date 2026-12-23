@@ -240,25 +240,25 @@ char* SetFramesPerSecond(char* szFrameRate)
     if (nFrameRate != 0)
     {
         g_pAppManager->GetClientExoApp()->GetWorldTimer()->SetFixedSnapshotRate(
-            1, nFrameRate);
+            TRUE, nFrameRate);
         g_pAppManager->GetClientExoApp()->GetPauseTimer()->SetFixedSnapshotRate(
-            1, nFrameRate);
+            TRUE, nFrameRate);
         g_pAppManager->GetClientExoApp()->GetAnimationTimer()
-            ->SetFixedSnapshotRate(1, nFrameRate);
+            ->SetFixedSnapshotRate(TRUE, nFrameRate);
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->SetFixedSnapshotRate(
-            1, nFrameRate);
+            TRUE, nFrameRate);
         g_pAppManager->GetServerExoApp()->GetPauseTimer()->SetFixedSnapshotRate(
-            1, nFrameRate);
+            TRUE, nFrameRate);
 
         return "Frame rate set.";
     }
 
-    g_pAppManager->GetClientExoApp()->GetWorldTimer()->SetFixedSnapshotRate(0, 0);
-    g_pAppManager->GetClientExoApp()->GetPauseTimer()->SetFixedSnapshotRate(0, 0);
+    g_pAppManager->GetClientExoApp()->GetWorldTimer()->SetFixedSnapshotRate(FALSE, 0);
+    g_pAppManager->GetClientExoApp()->GetPauseTimer()->SetFixedSnapshotRate(FALSE, 0);
     g_pAppManager->GetClientExoApp()->GetAnimationTimer()->SetFixedSnapshotRate(
-        0, 0);
-    g_pAppManager->GetServerExoApp()->GetWorldTimer()->SetFixedSnapshotRate(0, 0);
-    g_pAppManager->GetServerExoApp()->GetPauseTimer()->SetFixedSnapshotRate(0, 0);
+        FALSE, 0);
+    g_pAppManager->GetServerExoApp()->GetWorldTimer()->SetFixedSnapshotRate(FALSE, 0);
+    g_pAppManager->GetServerExoApp()->GetPauseTimer()->SetFixedSnapshotRate(FALSE, 0);
 
     return "Fixed frame rate off.";
 }
@@ -558,7 +558,7 @@ void CClientExoAppInternal::SetCaptureEventPlayBackRate(int nRate)
     m_nCaptureEventPlayBackRate = nRate;
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
-    pClientExoApp->GetWorldTimer()->SetFixedSnapshotRate(1, nRate);
+    pClientExoApp->GetWorldTimer()->SetFixedSnapshotRate(TRUE, nRate);
 }
 #ifndef _XBOX
 // PC 0x005EEB10  Xbox 0x0001CCD0
@@ -1132,7 +1132,7 @@ void CClientExoAppInternal::SetCaptureEventPlayBack(const CExoString& sFileName)
         {
             ReadPlayBackInputEvents();
             g_pAppManager->GetClientExoApp()->GetWorldTimer()->SetFixedSnapshotRate(
-                1, m_nCaptureEventPlayBackRate);
+                TRUE, m_nCaptureEventPlayBackRate);
         }
         else
         {
@@ -5751,7 +5751,7 @@ void CClientExoAppInternal::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSa
             if (bFade && m_pGuiInGame != NULL)
             {
                 Vector vBlack(0.0f, 0.0f, 0.0f);
-                m_pGuiInGame->StartGlobalFade(0, 0.0f, 0.0f, vBlack);
+                m_pGuiInGame->StartGlobalFade(FALSE, 0.0f, 0.0f, vBlack);
             }
             m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         }
@@ -5779,7 +5779,7 @@ void CClientExoAppInternal::HideLoadScreen(BOOL bFade, BOOL bUpdateScreen)  // P
         if (bFade)
         {
             Vector vBlack(0.0f, 0.0f, 0.0f);
-            m_pGuiInGame->StartGlobalFade(0, 0.0f, 0.0f, vBlack);
+            m_pGuiInGame->StartGlobalFade(FALSE, 0.0f, 0.0f, vBlack);
         }
 
         m_pSWGuiManager->PopModalPanel();
@@ -5960,7 +5960,7 @@ int CClientExoAppInternal::PlayMovie(const CExoString& sMovie, int& nResult,
 #undef XB7_MOVIE_VOLUME
 
         m_pEvilEndingHackSound->Play("evil_end", 11, TRUE, 1, TRUE);
-        m_pGuiInGame->SetPlayCreditsMusic(0);
+        m_pGuiInGame->SetPlayCreditsMusic(FALSE);
     }
 
     if (!AddMoveToModuleMovie(sMovie))
@@ -6220,7 +6220,7 @@ void CClientExoAppInternal::RunDeathSequence()
     }
 
     Vector vZero;
-    m_pGuiInGame->StartGlobalFade(0, 12.0f, 1.0f, vZero);
+    m_pGuiInGame->StartGlobalFade(FALSE, 12.0f, 1.0f, vZero);
 }
 
 #ifndef _XBOX
@@ -6992,7 +6992,7 @@ void CClientExoAppInternal::TogglePartyFollow()
         g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     pServer->GetPartyTable()->SetSoloMode(!bSoloMode, TRUE);
-    g_pVirtualMachine->RunScript(&sSoloModeScript, OBJECT_INVALID, 0);
+    g_pVirtualMachine->RunScript(&sSoloModeScript, OBJECT_INVALID, FALSE);
 }
 
 // Dead code: not in the PC executable
@@ -7273,7 +7273,7 @@ void CClientExoAppInternal::HurryDeathSequence()
 {
     Vector vZero;
 
-    m_pGuiInGame->StartGlobalFade(0, 0.0f, 0.5f, vZero);
+    m_pGuiInGame->StartGlobalFade(FALSE, 0.0f, 0.5f, vZero);
 }
 // PC 0x005F2F60  Xbox 0x00021300
 void CClientExoAppInternal::SetGameSpeed(float fSpeed)
@@ -7512,19 +7512,19 @@ void CClientExoAppInternal::SetLoadScreenByModuleName(const CExoString& sModule)
     if (bMissingImage)
     {
         sBMPResRef.Format("load_%s", sModule);
-        int nResourceExists;
-        nResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA);
-        if (!nResourceExists)
+        BOOL bResourceExists;
+        bResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA);
+        if (!bResourceExists)
         {
 #ifdef _XBOX
-            nResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC);
+            bResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC);
 #else
             CResRef cImage(sBMPResRef);
             CExoResMan* pResMan = g_pExoResMan;
-            nResourceExists = pResMan->Exists(cImage, RESTYPE_TPC);
+            bResourceExists = pResMan->Exists(cImage, RESTYPE_TPC);
 #endif
         }
-        if (!nResourceExists)
+        if (!bResourceExists)
         {
             CExoString sColumn("BMPResRef");
             CExoString sDefault("DEFAULT");
@@ -7562,9 +7562,9 @@ CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sMo
     if (bMissingMusic)
     {
         sMusicResRef.Format("load_%s", sModule);
-        int nResourceExists;
-        nResourceExists = g_pExoResMan->Exists(sMusicResRef, RESTYPE_MP3);
-        if (!nResourceExists)
+        BOOL bResourceExists;
+        bResourceExists = g_pExoResMan->Exists(sMusicResRef, RESTYPE_MP3);
+        if (!bResourceExists)
         {
             CExoString sColumn("MusicResRef");
             CExoString sDefault("DEFAULT");
@@ -7660,7 +7660,7 @@ void CClientExoAppInternal::EndPazaakGame(int nResult, int nWager,
         return;
     }
     if (g_pVirtualMachine != NULL && m_PazaakState.m_sEndScript[0] != 0)
-        g_pVirtualMachine->RunScript(&m_PazaakState.m_sEndScript, OBJECT_INVALID, 0);
+        g_pVirtualMachine->RunScript(&m_PazaakState.m_sEndScript, OBJECT_INVALID, FALSE);
     m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_END);
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
 }
@@ -7765,7 +7765,7 @@ void CClientExoAppInternal::UpdateCombatMode()
                 }
             }
             m_fCombatAutoPauseTimer = -1.0f;
-            pCharacter->SetCombatMode(0);
+            pCharacter->SetCombatMode(FALSE);
         }
         else
         {
@@ -7780,7 +7780,7 @@ void CClientExoAppInternal::UpdateCombatMode()
                     if (pObject != NULL && pObject->AsSWSObject() != NULL &&
                         !pObject->AsSWSObject()->GetDead())
                     {
-                        pCharacter->SetCombatMode(1);
+                        pCharacter->SetCombatMode(TRUE);
                         continue;
                     }
                 }
@@ -7790,7 +7790,7 @@ void CClientExoAppInternal::UpdateCombatMode()
                     CGameObject* pObject = pServer->GetGameObject(oidSpellTarget);
                     if (pObject != NULL && pObject->AsSWSObject() != NULL &&
                         !pObject->AsSWSObject()->GetDead())
-                        pCharacter->SetCombatMode(1);
+                        pCharacter->SetCombatMode(TRUE);
                 }
             }
         }
@@ -8769,7 +8769,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
                         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = TRUE;
                     else
                         g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                            1, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+                            TRUE, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
                     SetCanSendDialog(TRUE);
                     g_pExoInput->EndAttemptedBind();
                     m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
@@ -8868,7 +8868,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     }
     if (m_bRunScript)
     {
-        g_pVirtualMachine->RunScript(&m_sRunScript, 0, 0);
+        g_pVirtualMachine->RunScript(&m_sRunScript, 0, FALSE);
         m_bRunScript = FALSE;
     }
     if (GetPlayerCreature() != NULL &&
@@ -9390,8 +9390,8 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
         g_pAppManager->GetClientExoApp()->GetClientOptions()->SetDefaults();
         g_pAppManager->GetClientExoApp()->LoadOptions();
     }
-    int nMissing = m_bMissingFilePending;
-    if (nMissing == 1)
+    BOOL bMissing = m_bMissingFilePending;
+    if (bMissing == 1)
         g_pExoResMan->ReportMissingFile("", 0xffff, TRUE);
     m_pSWGuiManager = new CSWGuiManager;
     XboxSetGuiManagerSize(m_pSWGuiManager, g_nScreenWidth, g_nScreenHeight);
@@ -10706,7 +10706,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = TRUE;
                 else
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                        1, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+                        TRUE, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
                 SetCanSendDialog(TRUE);
                 g_pExoInput->EndAttemptedBind();
                 m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
@@ -10825,7 +10825,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     }
     if (m_bRunScript)
     {
-        g_pVirtualMachine->RunScript(&m_sRunScript, 0, 0);
+        g_pVirtualMachine->RunScript(&m_sRunScript, 0, FALSE);
         m_bRunScript = FALSE;
     }
     if (GetPlayerCreature() != NULL &&

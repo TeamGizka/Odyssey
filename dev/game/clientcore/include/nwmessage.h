@@ -1622,7 +1622,7 @@ public:
                                                unsigned long nUpdateMask);
     BOOL HandleServerToPlayerGenericObjectUpdate_Update(
         OBJECT_ID oidObject, unsigned long nUpdateMask);
-    BOOL HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppItem);
+    BOOL HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem** ppItem);
     CSWCItem* CreateItem(unsigned long nBaseItem, unsigned char nVariation,
                          char cPrefix);
     BOOL HandleServerToPlayerItemUpdate_Delete();

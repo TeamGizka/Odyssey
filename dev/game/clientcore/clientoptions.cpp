@@ -670,7 +670,7 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0061D75
                 {
                     pCreature->DeleteVisualEffect(8002);
                     Vector vOffset;
-                    pCreature->AddVisualEffect(8000, 0, OBJECT_INVALID, OBJECT_INVALID,
+                    pCreature->AddVisualEffect(8000, FALSE, OBJECT_INVALID, OBJECT_INVALID,
                                                0, 0, vOffset);
                 }
             }
@@ -691,7 +691,7 @@ void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0061D75
                 {
                     pCreature->DeleteVisualEffect(8000);
                     Vector vOffset;
-                    pCreature->AddVisualEffect(8002, 0, OBJECT_INVALID, OBJECT_INVALID,
+                    pCreature->AddVisualEffect(8002, FALSE, OBJECT_INVALID, OBJECT_INVALID,
                                                0, 0, vOffset);
                 }
             }

@@ -1714,7 +1714,7 @@ public:
     void ResolveAttackRoll(CSWSObject* pTarget, BOOL bUseAttackResult,
                            int nAttackResult);
     void ResolveSneakAttack(CSWSCreature* pTarget);
-    int GetClientRangedAnimation(int nAttackType, int nOption1, int nOption2);
+    int GetClientRangedAnimation(int nAttackType, BOOL bOverride, int nOption2);
     void ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                                    CSWSObject* pTarget, int nImpactTime);
     void ResolveDamage(CSWSObject* pTarget, BOOL bUseDamage, int nDamage);
@@ -2556,7 +2556,7 @@ public:
 
     BOOL GetInParty() { return m_bInParty; }
     void SetInParty(BOOL bInParty, BOOL bUpdateAI);
-    BOOL LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId);
+    BOOL LoadCreature(CResGFF* pRes, CResStruct* pStruct, BOOL bIsSaveGame);
     BOOL LoadFromTemplate(const CResRef& cResRef, BOOL bLoadFromTemplate);
     BOOL ResolveInitiative();
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bLoadingGame = FALSE,
@@ -2771,7 +2771,7 @@ public:
     BOOL DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible);
     BOOL DoSpotDetection(CSWSCreature* pCreature, BOOL bInvisible);
     BOOL DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
-                            BOOL* pnSpotDetected = NULL, BOOL* pnListenDetected = NULL,
+                            BOOL* pbSpotDetected = NULL, BOOL* pbListenDetected = NULL,
                             BOOL bInvisible = FALSE);
     void UpdatePureGoodEvilPowers();
 
@@ -2784,9 +2784,9 @@ public:
 
 public:
 
-    void SetHealAnimationPlayed(int nHealAnimationPlayed)
+    void SetHealAnimationPlayed(BOOL bHealAnimationPlayed)
     {
-        m_bHealAnimationPlayed = nHealAnimationPlayed;
+        m_bHealAnimationPlayed = bHealAnimationPlayed;
     }
     BOOL GetHealAnimationPlayed()
     {
@@ -2796,9 +2796,9 @@ public:
     {
         return m_nAIStateAction;
     }
-    void SetDisarmable(int nDisarmable)
+    void SetDisarmable(BOOL bDisarmable)
     {
-        m_nDisarmable = nDisarmable;
+        m_nDisarmable = bDisarmable;
     }
     int GetCombatMode()
     {
@@ -2812,17 +2812,17 @@ public:
     {
         m_nDesiredCombatMode = nDesiredCombatMode;
     }
-    void SetHasArms(int nHasArms)
+    void SetHasArms(BOOL bHasArms)
     {
-        m_bHasArms = nHasArms;
+        m_bHasArms = bHasArms;
     }
     BOOL GetHasArms()
     {
         return m_bHasArms;
     }
-    void SetHasLegs(int nHasLegs)
+    void SetHasLegs(BOOL bHasLegs)
     {
-        m_bHasLegs = nHasLegs;
+        m_bHasLegs = bHasLegs;
     }
     BOOL GetHasLegs()
     {
@@ -2868,17 +2868,17 @@ public:
     {
         return &m_lstEffectIcons;
     }
-    void SetHasted(int nHasted)
+    void SetHasted(BOOL bHasted)
     {
-        m_bHasted = nHasted;
+        m_bHasted = bHasted;
     }
     BOOL GetHasted()
     {
         return m_bHasted;
     }
-    void SetSlowed(int nSlowed)
+    void SetSlowed(BOOL bSlowed)
     {
-        m_bSlowed = nSlowed;
+        m_bSlowed = bSlowed;
     }
     BOOL GetSlowed()
     {
@@ -2920,33 +2920,33 @@ public:
     {
         return m_bLastPerceptionHeard;
     }
-    void SetLastPerceptionHeard(int nLastPerceptionHeard)
+    void SetLastPerceptionHeard(BOOL bLastPerceptionHeard)
     {
-        m_bLastPerceptionHeard = nLastPerceptionHeard;
+        m_bLastPerceptionHeard = bLastPerceptionHeard;
     }
     BOOL GetLastPerceptionSeen()
     {
         return m_bLastPerceptionSeen;
     }
-    void SetLastPerceptionSeen(int nLastPerceptionSeen)
+    void SetLastPerceptionSeen(BOOL bLastPerceptionSeen)
     {
-        m_bLastPerceptionSeen = nLastPerceptionSeen;
+        m_bLastPerceptionSeen = bLastPerceptionSeen;
     }
     BOOL GetLastPerceptionInaudible()
     {
         return m_bLastPerceptionInaudible;
     }
-    void SetLastPerceptionInaudible(int nLastPerceptionInaudible)
+    void SetLastPerceptionInaudible(BOOL bLastPerceptionInaudible)
     {
-        m_bLastPerceptionInaudible = nLastPerceptionInaudible;
+        m_bLastPerceptionInaudible = bLastPerceptionInaudible;
     }
     BOOL GetLastPerceptionVanished()
     {
         return m_bLastPerceptionVanished;
     }
-    void SetLastPerceptionVanished(int nLastPerceptionVanished)
+    void SetLastPerceptionVanished(BOOL bLastPerceptionVanished)
     {
-        m_bLastPerceptionVanished = nLastPerceptionVanished;
+        m_bLastPerceptionVanished = bLastPerceptionVanished;
     }
     OBJECT_ID GetAttackTarget()
     {

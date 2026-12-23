@@ -1628,7 +1628,7 @@ CSWCCreatureStats_ClassInfo::~CSWCCreatureStats_ClassInfo()
     ClearKnownSpells();
 }
 // Dead code: not in the PC executable
-unsigned long CSWCCreatureStats::GetAlignmentStringRef(int nAlignment)
+unsigned long CSWCCreatureStats::GetAlignmentStringRef(BOOL bLowerCase)
 {
     switch (GetSimpleAlignmentGoodEvil())
     {
@@ -1641,7 +1641,7 @@ unsigned long CSWCCreatureStats::GetAlignmentStringRef(int nAlignment)
     }
 }
 // PC 0x00648710  Xbox 0x000AB170
-CExoString CSWCCreatureStats::GetAlignmentString(int nAlignment)
+CExoString CSWCCreatureStats::GetAlignmentString(BOOL bLowerCase)
 {
     if (NWCCREATURESTATS_DEBUG)
     {

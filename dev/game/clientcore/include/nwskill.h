@@ -85,24 +85,24 @@ public:
         m_nMaxCR = value;
     }
 
-    void SetHostileSkill(int value)
+    void SetHostileSkill(BOOL bHostileSkill)
     {
-        m_bHostileSkill = value;
+        m_bHostileSkill = bHostileSkill;
     }
 
-    void SetUntrained(int value)
+    void SetUntrained(BOOL bUntrained)
     {
-        m_bUntrained = value;
+        m_bUntrained = bUntrained;
     }
 
-    void SetArmorCheckPenalty(int value)
+    void SetArmorCheckPenalty(BOOL bArmorCheckPenalty)
     {
-        m_bArmorCheckPenalty = value;
+        m_bArmorCheckPenalty = bArmorCheckPenalty;
     }
 
-    void SetAllClassesCanUse(int value)
+    void SetAllClassesCanUse(BOOL bAllClassesCanUse)
     {
-        m_bAllClassesCanUse = value;
+        m_bAllClassesCanUse = bAllClassesCanUse;
     }
 
     void SetNPCCanUse(int value)

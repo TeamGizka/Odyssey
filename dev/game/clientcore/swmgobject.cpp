@@ -112,7 +112,7 @@ void CSWMiniGameObject::Update(float fTime)
         CExoString sScript;
         resScript.CopyToString(sScript);
         unsigned long nObjectId = m_nObjectId;
-        g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+        g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
     }
 }
 // PC 0x0066C130  Xbox 0x000B2DA0
@@ -153,7 +153,7 @@ void CSWMiniGameObject::OnHitBullet(BOOL bScript)
             CExoString sScript;
             resScript.CopyToString(sScript);
             unsigned long nObjectId = m_nObjectId;
-            g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
             return;
         }
     }
@@ -188,7 +188,7 @@ void CSWMiniGameObject::OnHitFollower(BOOL bScript)
             CExoString sScript;
             resScript.CopyToString(sScript);
             unsigned long nObjectId = m_nObjectId;
-            g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
         }
     }
 }
@@ -205,7 +205,7 @@ void CSWMiniGameObject::OnCreate()
             CExoString sScript;
             resScript.CopyToString(sScript);
             unsigned long nObjectId = m_nObjectId;
-            g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
         }
     }
 }

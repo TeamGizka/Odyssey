@@ -902,14 +902,14 @@ void CClientExoAppInternal::ResetDrivingTimers(float fTime)
 #ifndef _XBOX
 BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00621210
 {
-    int nResult = 0;
+    BOOL bResult = FALSE;
     switch (nEvent)
     {
     case INPUT_EVENT_MOUSE_X:
-        nResult = PerformXMouseMoveAction(nValue);
+        bResult = PerformXMouseMoveAction(nValue);
         break;
     case INPUT_EVENT_MOUSE_Y:
-        nResult = PerformYMouseMoveAction(nValue);
+        bResult = PerformYMouseMoveAction(nValue);
         break;
     case INPUT_EVENT_MOUSE_LEFT:
 #ifndef _XBOX
@@ -1427,7 +1427,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
             if (pPlayer != NULL)
             {
-                pPlayer->SetCombatMode(0);
+                pPlayer->SetCombatMode(FALSE);
                 pPlayer->ClearAllActions();
             }
         }
@@ -1446,7 +1446,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             m_pSWGuiManager->HandleInputEvent(nEvent, nValue);
         break;
     }
-    return nResult;
+    return bResult;
 }
 #endif
 #ifndef _XBOX
@@ -1589,7 +1589,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
     else
     {
         m_nCaptureEventPlayBack = 0;
-        m_pWorldTimer->SetFixedSnapshotRate(0, 30);
+        m_pWorldTimer->SetFixedSnapshotRate(FALSE, 30);
     }
 
     m_bScreenShot = TRUE;
@@ -2308,7 +2308,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)
             }
             else
             {
-                ChangeCharacterToNextLivingPartyMember(0, 1);
+                ChangeCharacterToNextLivingPartyMember(FALSE, TRUE);
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->ChangeCharacter();
             }
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);

@@ -2932,7 +2932,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
                 g_pAppManager->m_pClientExoApp
-                    ->ChangeCharacterToNextLivingPartyMember(0, 0);
+                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
                 SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
                                  ->GetPlayerCharacter());
                 OnEnterSlot(m_pActiveControl);

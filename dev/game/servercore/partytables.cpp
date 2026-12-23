@@ -44,10 +44,10 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidNPC);
     if (pCreature != NULL)
     {
-        int nOldValue = pCreature->m_bCommandable;
+        BOOL bOldValue = pCreature->m_bCommandable;
         pCreature->m_bCommandable = TRUE;
         pCreature->ClearAllActions(TRUE);
-        pCreature->m_bCommandable = nOldValue;
+        pCreature->m_bCommandable = bOldValue;
 
         CSWSArea* pArea = pServerExoApp->GetModule()->GetArea();
         Vector vSpawn;
@@ -410,7 +410,7 @@ void CSWPartyTable::PositionParty()
                         vOffset;
                 OBJECT_ID oidNPC = GetNPCObject(*pNPC, FALSE, TRUE);
                 g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
-                    vPosition, 10.0f, oidNPC, 0, &vPosition);
+                    vPosition, 10.0f, oidNPC, FALSE, &vPosition);
                 CSWSCreature* pNPCCreature =
                     pServerExoApp->GetCreatureByGameObjectID(oidNPC);
                 pNPCCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
@@ -998,10 +998,10 @@ void CSWPartyTable::SetPartyFollowState(int nFollowState)
     g_pAppManager->GetClientExoApp()->GetSWParty()->FollowStateChanged();
 }
 // PC 0x00563AB0  Xbox 0x00165180
-int CSWPartyTable::SetReturnStrref(int nReturnFlag, unsigned long nStrref,
+int CSWPartyTable::SetReturnStrref(BOOL bShow, unsigned long nStrref,
                                    unsigned long nTitleStrref)
 {
-    m_nReturnFlag = nReturnFlag;
+    m_nReturnFlag = bShow;
     m_nReturnStrref = nStrref;
     m_nReturnTitleStrref = nTitleStrref;
     return nTitleStrref;
@@ -1258,11 +1258,11 @@ void CSWPartyTable::TransferInventory(CSWSCreature* pCreature)
     CSWSItem* pItem;
     if (pCreature != NULL)
     {
-        int nOldValue = pCreature->m_bInParty;
+        BOOL bOldValue = pCreature->m_bInParty;
         pCreature->SetInParty(FALSE, FALSE);
         m_nGold += pCreature->GetGold();
         CItemRepository* pItems = pCreature->GetItemRepository(TRUE);
-        pCreature->SetInParty(nOldValue, FALSE);
+        pCreature->SetInParty(bOldValue, FALSE);
 
         if (m_pPartyItems == NULL)
         {
@@ -1368,9 +1368,9 @@ BOOL CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x00564
         return FALSE;
     }
 
-    int nResult = AddNPC(nNPC, pCreature);
+    BOOL bResult = AddNPC(nNPC, pCreature);
     delete (CSWSObject*)pCreature;
-    return nResult;
+    return bResult;
 }
 // PC 0x005646D0  Xbox 0x00165E40
 BOOL CSWPartyTable::RemoveNPC(int nNPC)

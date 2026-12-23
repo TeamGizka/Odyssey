@@ -540,24 +540,24 @@ void CExoXboxStream::CalculatePitchVarianceFrequency()
     }
 }
 // Xbox 0x00153D00
-void CExoXboxStream::SetVolume(unsigned char nVolume, int nSliderMode, float fScale, BOOL bDirect)
+void CExoXboxStream::SetVolume(unsigned char nVolume, BOOL bFade, float fScale, BOOL bDirect)
 {
     if (nVolume > MAX_VOLUME)
     {
         nVolume = MAX_VOLUME;
     }
-    int nMode = nSliderMode;
-    if (nSliderMode == 0)
+    BOOL bTemporary = bFade;
+    if (bFade == 0)
     {
         m_nVolume = nVolume;
     }
     int nSliderType = m_pSoundInternal->GetSliderType(this);
-    if (m_pSoundInternal->GetMutable(this) != 0 && nSliderMode == 0)
+    if (m_pSoundInternal->GetMutable(this) != 0 && bFade == 0)
     {
-        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, 1);
-        nMode = m_pSoundInternal->GetSliderVolume(nSliderType, 0) != fFirst;
+        float fFirst = m_pSoundInternal->GetSliderVolume(nSliderType, TRUE);
+        bTemporary = m_pSoundInternal->GetSliderVolume(nSliderType, FALSE) != fFirst;
     }
-    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, nMode);
+    float fSlider = m_pSoundInternal->GetSliderVolume(nSliderType, bTemporary);
     float fVolumeScale = (m_nPriorityGroup == 4 || m_nPriorityGroup == 21) ? fScale : 1.0f;
     int nLevel = nVolume;
     if (!bDirect)
@@ -583,7 +583,7 @@ void CExoXboxStream::SetPriorityGroup(unsigned char nPriorityGroup)
         pGroup = &m_pSoundInternal->m_pPriorityGroups[m_nPriorityGroup];
     }
     m_nPriorityVolume = pGroup->m_nVolume;
-    SetVolume(m_nVolume, 0, 1.0f, FALSE);
+    SetVolume(m_nVolume, FALSE, 1.0f, FALSE);
     float fMinVolumeDist = pGroup->m_fMinVolumeDist;
     m_fMaxVolumeDist = pGroup->m_fMaxVolumeDist;
     m_fMinVolumeDist = fMinVolumeDist;
@@ -699,7 +699,7 @@ int CExoXboxStream::Play(const CExoString& sFileName, unsigned short nResourceTy
     m_bEndOfFile = FALSE;
     m_nPacketsRead = 0;
     m_nPacketsSubmitted = 0;
-    SetVolume(m_nVolume, 0, m_pSoundInternal->m_fVolumeScale, bDirect);
+    SetVolume(m_nVolume, FALSE, m_pSoundInternal->m_fVolumeScale, bDirect);
     if (m_b3D)
     {
         m_pStream->SetMinDistance(m_fMaxVolumeDist, DS3D_DEFERRED);

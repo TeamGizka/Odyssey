@@ -355,7 +355,7 @@ public:
 
 
     void SetEnvironment(unsigned char);
-    void SetMusicVolume(float, int, BOOL);
+    void SetMusicVolume(float, BOOL, BOOL);
     void SetSoundEffectVolume(float, BOOL);
     void SetDialogVolume(float, BOOL);
     void MuteSound();
@@ -373,7 +373,7 @@ public:
 #else
     int GetSliderType(CExoStreamingSoundSourceInternal*);
 #endif
-    float GetSliderVolume(int, int);
+    float GetSliderVolume(int, BOOL);
     BOOL GetPauseable(CExoSoundSourceInternal*);
     BOOL GetPauseable(CExoStreamingSoundSourceInternal*);
     void ShutDown();
@@ -403,7 +403,7 @@ public:
     void InterruptPlayingSound(unsigned char);
     void InterruptPlayingStream(unsigned char);
     char GetSpeakerType();
-    void ApplyNewVolume(int);
+    void ApplyNewVolume(BOOL);
     void StopAllOneShots();
 #ifdef _XBOX
     int PauseAllSounds();
@@ -492,7 +492,7 @@ public:
     void CalculateFixedVarianceFrequency();
 
     unsigned int Play(BOOL, BOOL);
-    void SetVolume(unsigned char, int, float);
+    void SetVolume(unsigned char, BOOL, float);
     BOOL SetFixedVariance(float);
     void SetPitchVariance(float);
     void SetPriorityGroup(unsigned char);
@@ -618,7 +618,7 @@ public:
     void SetPosition(const Vector& vPosition);
     void SetObstruction(float fObstruction);
     void CalculatePitchVarianceFrequency();
-    void SetVolume(unsigned char nVolume, int nSliderMode, float fScale, BOOL bDirect);
+    void SetVolume(unsigned char nVolume, BOOL bFade, float fScale, BOOL bDirect);
     void SetPriorityGroup(unsigned char nPriorityGroup);
     BOOL SetFixedVariance(float fVariance);
     void SetPitchVariance(float fVariance);
@@ -798,8 +798,8 @@ public:
     void FadeAndStop(unsigned long);
     BOOL GetWithinRangeOfListener();
     void DoObstructionWork();
-    void SetVolume(unsigned char, int, float);
-    BOOL Play(CResRef const&, unsigned short, int, int, int);
+    void SetVolume(unsigned char, BOOL, float);
+    BOOL Play(CResRef const&, unsigned short, BOOL, BOOL, BOOL);
     void SetPriorityGroup(unsigned char);
     void Resume();
     void SetReverbEnabled(BOOL bEnabled);
@@ -872,7 +872,7 @@ public:
     BOOL GetWithinRangeOfListener();
     void Update3DStream();
     void DoObstructionWork();
-    void SetVolume(unsigned char, int, float);
+    void SetVolume(unsigned char, BOOL, float);
     BOOL Play(CResRef const&, unsigned short, BOOL, BOOL, BOOL);
     void SetPriorityGroup(unsigned char);
     void Resume();

@@ -20,9 +20,9 @@ CVirtualMachine::~CVirtualMachine()
     }
 }
 // PC 0x005D0FC0  Xbox 0x00157BC0
-BOOL CVirtualMachine::RunScript(CExoString* psScript, OBJECT_ID nObjectId, int nInstructionLimit)
+BOOL CVirtualMachine::RunScript(CExoString* psScript, OBJECT_ID nObjectId, BOOL bValidObjectRunScript)
 {
-    return m_pVirtualMachineInternal->RunScript(psScript, nObjectId, nInstructionLimit);
+    return m_pVirtualMachineInternal->RunScript(psScript, nObjectId, bValidObjectRunScript);
 }
 // PC 0x005D0FD0  Xbox 0x00157BD0
 BOOL CVirtualMachine::RunScriptSituation(void* pScript, OBJECT_ID nObjectId, BOOL bOneInstruction)

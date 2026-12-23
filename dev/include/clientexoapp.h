@@ -286,7 +286,7 @@ public:
     BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                 unsigned char nPartyMembers);
 #ifdef _XBOX
-    BOOL ChangeCharacterToNextLivingPartyMember(int nA, int nB);
+    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
 #endif
 #ifdef _XBOX
 
@@ -301,7 +301,7 @@ public:
     void OnExit();
     void OnGainFocus();
     void OnLostFocus();
-    void OnPlayModulePanelExit(int nResult);
+    void OnPlayModulePanelExit(BOOL bExit);
     void OnVideoChange();
     void EndPazaakGame(int nResult, int nWager, BOOL bPlayAgain,
                       OBJECT_ID oidOpponent);

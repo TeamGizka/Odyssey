@@ -170,7 +170,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
                     delete pKey;
                 }
                 m_oidLastDisarmedBy = m_oidLastEntered;
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONDISARM], m_nId, 1);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONDISARM], m_nId, TRUE);
                 CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
                 pServerApp->GetServerAIMaster()->AddEventDeltaTime(
                     0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT);
@@ -179,8 +179,8 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
             else
             {
                 pCreature->SendFeedbackMessage(FEEDBACK_TRAP_TRIGGERED, NULL);
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONTRAPTRIGGERED], m_nId, 1);
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONENTER], m_nId, 1);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONTRAPTRIGGERED], m_nId, TRUE);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONENTER], m_nId, TRUE);
                 if (m_bTrapOneShot)
                 {
                     CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
@@ -568,7 +568,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                     CServerAIMaster::EVENT_SIGNAL_EVENT, pTransitionEvent);
                                 Vector vBlack(0.0f, 0.0f, 0.0f);
                                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                                    0, 0.0f, 0.5f, vBlack);
+                                    FALSE, 0.0f, 0.5f, vBlack);
                                 pArea->SetTransitionPending(TRUE, nTransitionId);
                                 g_pAppManager->GetServerExoApp()->SetPauseState(
                                     CServerExoAppInternal::PAUSE_TYPE_COMBAT_MASK, FALSE);
@@ -577,7 +577,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                             {
                                 {
                                     CExoString sScript("k_trg_transfail");
-                                    g_pVirtualMachine->RunScript(&sScript, pCreature->GetId(), 1);
+                                    g_pVirtualMachine->RunScript(&sScript, pCreature->GetId(), TRUE);
                                 }
                             }
                         }
@@ -594,24 +594,24 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             }
             else
             {
-                g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONENTER), m_nId, 1);
+                g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONENTER), m_nId, TRUE);
             }
             SetFadeOutTime(1);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT)
         {
             m_oidLastLeft = pEvent->GetObjectID(0);
-            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONEXIT), m_nId, 1);
+            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONEXIT), m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_USER_DEFINED)
         {
             m_nCustomScriptEventId = pEvent->GetInteger(0);
-            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_USERDEFINE), oidCaller, 1);
+            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_USERDEFINE), oidCaller, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_DISARM)
         {
             m_oidLastDisarmedBy = oidCaller;
-            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONDISARM), m_nId, 1);
+            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONDISARM), m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_CLICK)
         {
@@ -629,7 +629,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 unsigned short nLoadScreenId = m_nLoadScreenId;
                 pPlayer->SetAreaTransitionBMP(nLoadScreenId, sBMP);
             }
-            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONCLICK), m_nId, 1);
+            g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_ONCLICK), m_nId, TRUE);
         }
         delete pEvent;
     }
@@ -656,7 +656,7 @@ void CSWSTrigger::AIUpdate()
     }
     if (nDiffTime >= HEARTBEAT_INTERVAL)
     {
-        g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_HEARTBEAT), m_nId, 1);
+        g_pVirtualMachine->RunScript(GetScriptName(SCRIPT_HEARTBEAT), m_nId, TRUE);
         m_nLastHeartbeatScriptCalendarDay = nNowDay;
         m_nLastHeartbeatScriptTimeOfDay = nNowTime;
     }

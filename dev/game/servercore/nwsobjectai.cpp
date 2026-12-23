@@ -49,7 +49,7 @@ int OverrideReputation = CSWSObject::REPUTATION_NO_OVERRIDE;
 // PC 0x0057A240  Xbox 0x001E58D0
 BOOL CSWSObject::GetAcceptableAction(unsigned long nActionType)
 {
-    int nResult;
+    BOOL bResult;
 
     switch (nActionType)
     {
@@ -81,17 +81,17 @@ BOOL CSWSObject::GetAcceptableAction(unsigned long nActionType)
     case 61:
     case 63:
     {
-        nResult = 1;
+        bResult = TRUE;
         break;
     }
     default:
     {
-        nResult = 0;
+        bResult = FALSE;
         break;
     }
     }
 
-    return nResult;
+    return bResult;
 }
 // PC 0x0057A2B0  Xbox 0x001E5940
 unsigned short CSWSObject::GetAQActionIDByID(unsigned short nActionType,
@@ -431,13 +431,13 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                                 Vector vAxis(0.0f, 0.0f, 1.0f);
                                 Vector vPosition = vFollow + Quaternion(vAxis, DegToRad(fFacing)) * vOffset;
                                 g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
-                                    vPosition, 10.0f, pServerMember->GetId(), 0, &vPosition);
+                                    vPosition, 10.0f, pServerMember->GetId(), FALSE, &vPosition);
                                 pMember->SetPosition(vPosition);
                             }
                         }
                     }
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                        0, 0.0f, 0.75f, Vector(0.0f, 0.0f, 0.0f));
+                        FALSE, 0.0f, 0.75f, Vector(0.0f, 0.0f, 0.0f));
                     g_pExoInput->SetActive(FALSE);
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = TRUE;
                     oidOriginalLeader = pServerLeader->GetId();
@@ -529,15 +529,15 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
 unsigned long CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
 {
     CSWSCreature* pCreature;
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
 
     if (AsSWSCreature() != NULL)
     {
         pCreature = AsSWSCreature();
-        nDeadTemp = pCreature->GetDeadTemp();
+        bDeadTemp = pCreature->GetDeadTemp();
     }
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || nDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
     {
         SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID);
         return ACTION_FAILED;
@@ -554,12 +554,12 @@ unsigned long CSWSObject::AIActionPauseDialog(CSWSObjectActionNode* pNode)
 // PC 0x0057B320  Xbox 0x001E6AD0
 unsigned long CSWSObject::AIActionResumeDialog(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
 
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || nDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
     {
         SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID);
         return ACTION_FAILED;
@@ -617,14 +617,14 @@ unsigned long CSWSObject::AIActionSpeak(CSWSObjectActionNode* pNode)
 // PC 0x0057B530  Xbox 0x001E6CE0
 unsigned long CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
 
     if (AsSWSCreature() != NULL)
     {
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
     }
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || nDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
     {
         return ACTION_FAILED;
     }
@@ -636,14 +636,14 @@ unsigned long CSWSObject::AIActionDoCommand(CSWSObjectActionNode* pNode)
 // PC 0x0057B5B0  Xbox 0x001E6D60
 unsigned long CSWSObject::AIActionWait(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
 
     if (AsSWSCreature() != NULL)
     {
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
     }
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || nDeadTemp != 0)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp != 0)
     {
         return ACTION_FAILED;
     }
@@ -822,11 +822,11 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
 {
     float fDelay;
     float fRange;
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && nDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -883,11 +883,11 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
 {
     BOOL bSuccess = FALSE;
     BOOL bTake20 = FALSE;
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && nDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -1143,14 +1143,14 @@ unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
 // PC 0x0057C7B0  Xbox 0x001E7FF0
 unsigned long CSWSObject::AIActionSetCommandable(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
 
     if (AsSWSCreature() != NULL)
     {
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
     }
 
-    if (GetDead() || GetIsPCDying() || nDeadTemp)
+    if (GetDead() || GetIsPCDying() || bDeadTemp)
     {
         return ACTION_FAILED;
     }
@@ -1447,11 +1447,11 @@ unsigned long CSWSObject::AIActionPlaySound(CSWSObjectActionNode* pNode)
 // PC 0x0057D080  Xbox 0x001E8900
 unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || nDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
     {
         return ACTION_FAILED;
     }
@@ -1610,11 +1610,11 @@ unsigned long CSWSObject::AIActionPlayAnimation(CSWSObjectActionNode* pNode)
 #ifndef _XBOX
 unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0x0057D490  Xbox 0x001E8D20
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && nDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -1726,11 +1726,11 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
 {
     BOOL bSuccess = FALSE;
     BOOL bTake20 = FALSE;
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && nDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);
@@ -2103,11 +2103,11 @@ unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
 // PC 0x0057E8C0  Xbox 0x001EA220
 unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() == TRUE || GetIsPCDying() == TRUE || nDeadTemp == 1)
+    if (GetDead() == TRUE || GetIsPCDying() == TRUE || bDeadTemp == 1)
         return ACTION_FAILED;
 
     if (AsSWSCreature() != NULL && AsSWSCreature()->GetInParty() &&
@@ -2121,11 +2121,11 @@ unsigned long CSWSObject::AIActionUseObject(CSWSObjectActionNode* pNode)
         return ACTION_FAILED;
 
     CSWSObject* pObject = pGameObject->AsSWSObject();
-    int nTargetDeadTemp = 0;
+    BOOL bTargetDeadTemp = FALSE;
     if (pObject->AsSWSCreature() != NULL)
-        nTargetDeadTemp = pObject->AsSWSCreature()->GetDeadTemp();
+        bTargetDeadTemp = pObject->AsSWSCreature()->GetDeadTemp();
     if (pObject->GetDead() == TRUE || pObject->GetIsPCDying() == TRUE ||
-        nTargetDeadTemp == 1)
+        bTargetDeadTemp == 1)
         return ACTION_FAILED;
 
     if (pObject->GetArea() != NULL && AsSWSCreature() != NULL)
@@ -2929,11 +2929,11 @@ int CSWSObject::GetReputation(OBJECT_ID oidObject, BOOL bUseOriginalFaction)
 // PC 0x0057D490  Xbox 0x001E8D20
 unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)
 {
-    int nDeadTemp = 0;
+    BOOL bDeadTemp = FALSE;
     if (AsSWSCreature() != NULL)
-        nDeadTemp = AsSWSCreature()->GetDeadTemp();
+        bDeadTemp = AsSWSCreature()->GetDeadTemp();
 
-    if (GetDead() != TRUE && GetIsPCDying() != TRUE && nDeadTemp != 1)
+    if (GetDead() != TRUE && GetIsPCDying() != TRUE && bDeadTemp != 1)
     {
         if (AsSWSCreature() != NULL)
             AsSWSCreature()->ActivityManager(CSWSCreature::ACTIVITY_ACTION_OBJECT_INTERACTION);

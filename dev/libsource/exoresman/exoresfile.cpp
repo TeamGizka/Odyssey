@@ -1157,7 +1157,7 @@ void CExoResourceImageFile::ReadResourceAsync(unsigned long nId, void* pBuffer,
 // PC 0x0040E990  Xbox 0x0014CED0
 CKeyTableEntry* CExoKeyTable::AddKey(const CResRef& resRef,
                                      RESTYPE nType, unsigned long nResId,
-                                     int)
+                                     BOOL)
 {
     int nCollisions = 0;
     BOOL bFound = FALSE;

@@ -3641,18 +3641,18 @@ void CSWSItem::PowerItem(BOOL bPower, BOOL bAnimate, BOOL bSilent)
 BOOL CSWSItem::IsLightsaber()
 {
     int nBaseItem;
-    int nResult;
+    BOOL bResult;
 
     nBaseItem = m_nBaseItem;
-    nResult = 0;
+    bResult = FALSE;
     if (nBaseItem == BASE_ITEM_LIGHTSABER ||
         nBaseItem == BASE_ITEM_DOUBLE_BLADED_LIGHTSABER ||
         nBaseItem == BASE_ITEM_SHORT_LIGHTSABER)
     {
-        nResult = 1;
+        bResult = TRUE;
     }
 
-    return nResult;
+    return bResult;
 }
 // PC 0x005556B0  Xbox 0x001D5920
 CResRef CSWSItem::GetIcon()

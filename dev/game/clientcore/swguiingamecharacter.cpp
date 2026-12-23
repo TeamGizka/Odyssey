@@ -293,7 +293,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             break;
         case EVENT_NEXT_CHARACTER:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
-            pClient->ChangeCharacterToNextLivingPartyMember(0, 0);
+            pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             break;
         case GUIEVENT_CANCEL:
         case GUIEVENT_ACCEPT:

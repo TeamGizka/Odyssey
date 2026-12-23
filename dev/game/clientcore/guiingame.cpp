@@ -2372,14 +2372,14 @@ BOOL CGuiInGame::IsCameraDialog()
     return m_pDialog != NULL && m_pDialog == m_pCameraDialog;
 }
 // PC 0x0062ABF0  Xbox 0x00055450
-void CGuiInGame::StartGlobalFade(int nFade, float fFadeStart, float fFadeLength,
+void CGuiInGame::StartGlobalFade(BOOL bFadeIn, float fFadeStart, float fFadeLength,
                                  const Vector& vColor)
 {
     if (m_pGlobalFade != NULL)
     {
         m_pGuiManager->AddPanel(m_pGlobalFade, SWGUI_PANEL_MODE_OVERLAY, TRUE);
         m_pGlobalFade->SetVisible(TRUE);
-        m_pGlobalFade->SetFade(nFade, fFadeStart, fFadeLength, vColor);
+        m_pGlobalFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
     }
 }
 // PC 0x0062AC40  Xbox 0x000554A0
@@ -2952,8 +2952,8 @@ void CGuiInGame::UpdateShotCamera(unsigned long nShot, int nCamera,
         m_oidDialogObject2 = m_oidPreviousDialogObject2;
     }
 
-    int nDialogState = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut;
-    if (nDialogState == 0 && m_pDialog != m_pComputerDialog)
+    BOOL bAnimatedCut = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut;
+    if (bAnimatedCut == 0 && m_pDialog != m_pComputerDialog)
     {
         OBJECT_ID oidFirst = m_oidDialogObject1;
 #ifdef _XBOX
@@ -4442,7 +4442,7 @@ int CGuiInGame::ShowSWInGameGui(int nMenu)
             g_pAppManager->GetClientExoApp()->IndicateObject(NULL, 0);
             SetSWGuiStatus(GUISTATUS_HIDE_MAIN_INTERFACE, TRUE);
             CExoString sOpenScript("k_sup_guiopen");
-            g_pVirtualMachine->RunScript(&sOpenScript, 0, 0);
+            g_pVirtualMachine->RunScript(&sOpenScript, 0, FALSE);
 
 #ifdef _XBOX
             if (g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter() != NULL)
@@ -4472,7 +4472,7 @@ int CGuiInGame::ShowSWInGameGui(int nMenu)
             if (g_pVirtualMachine != NULL)
             {
                 CExoString sScreenScript("k_pend_screenchg");
-                g_pVirtualMachine->RunScript(&sScreenScript, OBJECT_INVALID, 0);
+                g_pVirtualMachine->RunScript(&sScreenScript, OBJECT_INVALID, FALSE);
             }
 
             m_pGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_START);
@@ -4598,7 +4598,7 @@ void CGuiInGame::NextSWInGameGui()
             if (g_pVirtualMachine != NULL)
             {
                 CExoString sScript("k_pend_screenchg");
-                g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, 0);
+                g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, FALSE);
             }
         }
     }
@@ -4632,7 +4632,7 @@ void CGuiInGame::PrevSWInGameGui()
             if (g_pVirtualMachine != NULL)
             {
                 CExoString sScript("k_pend_screenchg");
-                g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, 0);
+                g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, FALSE);
             }
         }
     }
@@ -4664,7 +4664,7 @@ void CGuiInGame::SwitchToSWInGameGui(int nMenu)
             if (g_pVirtualMachine != NULL)
             {
                 CExoString sScript("k_pend_screenchg");
-                g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, 0);
+                g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, FALSE);
             }
         }
     }
@@ -5956,7 +5956,7 @@ void CGuiInGame::SetGlobalDialogState(int nState)
         if (m_bHoldWorldFadeInForDialog)
         {
             m_bHoldWorldFadeInForDialog = FALSE;
-            StartGlobalFade(1, 0.0f, 1.0f, Vector());
+            StartGlobalFade(TRUE, 0.0f, 1.0f, Vector());
         }
         g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->ShowMouse(16);
 #endif

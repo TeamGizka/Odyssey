@@ -442,7 +442,7 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
         !m_pBaseCreature->GetDead() && !m_pBaseCreature->GetDeadTemp())
     {
         g_pVirtualMachine->RunScript(&m_pBaseCreature->m_sScripts[CSWSCreature::SCRIPT_END_ROUND],
-                                     m_pBaseCreature->GetId(), 1);
+                                     m_pBaseCreature->GetId(), TRUE);
     }
 
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();

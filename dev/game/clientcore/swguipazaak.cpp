@@ -1885,22 +1885,22 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)
         {
             int nIndex = m_pActiveControl->m_nID;
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            int nChanged = 0;
+            BOOL bChanged = FALSE;
             if (m_bChosenActive)
             {
                 if (&m_cChosen[nIndex] == m_pActiveControl)
                 {
-                    nChanged = RemoveChosenCard(nIndex);
+                    bChanged = RemoveChosenCard(nIndex);
                 }
             }
             else
             {
                 if (&m_cAvail[nIndex] == m_pActiveControl)
                 {
-                    nChanged = AddChosenCard(nIndex);
+                    bChanged = AddChosenCard(nIndex);
                 }
             }
-            if (nChanged != 0)
+            if (bChanged != 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             }
@@ -2068,19 +2068,19 @@ void CSWGuiPazaakGame::OnPanelAdded()
 // PC 0x00680030  Xbox 0x0009CDA0
 BOOL CSWGuiPazaakGame::DoGameSequence()
 {
-    int nResult = 0;
+    BOOL bResult = FALSE;
     switch (m_nState)
     {
     case 0:
         m_nState = 1;
-        nResult = 1;
+        bResult = TRUE;
         break;
     case 1:
     {
         if (m_pPazaak->m_cPlayer.m_bStanding)
         {
             m_nState = 5;
-            nResult = 1;
+            bResult = TRUE;
             break;
         }
         m_lblPlayerTurn.SetVisible(TRUE);
@@ -2125,7 +2125,7 @@ BOOL CSWGuiPazaakGame::DoGameSequence()
             break;
         }
         m_nState = 5;
-        nResult = 1;
+        bResult = TRUE;
         break;
     case 5:
     {
@@ -2142,7 +2142,7 @@ BOOL CSWGuiPazaakGame::DoGameSequence()
         if (m_pPazaak->DetermineWinner() != 0)
         {
             m_nState = 8;
-            nResult = 1;
+            bResult = TRUE;
             break;
         }
         m_nState = 6;
@@ -2152,7 +2152,7 @@ BOOL CSWGuiPazaakGame::DoGameSequence()
         if (m_pPazaak->m_cOpponent.m_bStanding)
         {
             m_nState = 8;
-            nResult = 1;
+            bResult = TRUE;
             break;
         }
         m_lblPlayerTurn.SetVisible(FALSE);
@@ -2299,7 +2299,7 @@ BOOL CSWGuiPazaakGame::DoGameSequence()
     default:
         break;
     }
-    return nResult;
+    return bResult;
 }
 // PC 0x00680710  Xbox 0x0009D480
 void CSWGuiPazaakGame::Draw(float fElapsed)
@@ -2354,24 +2354,24 @@ void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006807E
         int nIndex = pControl->m_nID;
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         CSWGuiControl* pActive = m_pActiveControl;
-        int nChanged;
+        BOOL bChanged;
         if (ClearSideDeck() != 0)
         {
-            nChanged = 0;
+            bChanged = FALSE;
             if (&m_cChosen[nIndex] == pActive)
             {
-                nChanged = RemoveChosenCard(nIndex);
+                bChanged = RemoveChosenCard(nIndex);
             }
         }
         else
         {
-            nChanged = 0;
+            bChanged = FALSE;
             if (IsAvailCardActive() && &m_cAvail[nIndex] == pActive)
             {
-                nChanged = AddChosenCard(nIndex, -1);
+                bChanged = AddChosenCard(nIndex, -1);
             }
         }
-        if (nChanged != 0)
+        if (bChanged != 0)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         }

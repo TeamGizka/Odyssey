@@ -264,7 +264,7 @@ BOOL CSWSDialog::CheckScript(CSWSObject* pObject, const CResRef& cScript)
 
     cScript.CopyToString(sScript);
     oidSelf = pObject->GetId();
-    BOOL bResult = g_pVirtualMachine->RunScript(&sScript, oidSelf, 1);
+    BOOL bResult = g_pVirtualMachine->RunScript(&sScript, oidSelf, TRUE);
     if (bResult == TRUE)
     {
         int nType;
@@ -294,7 +294,7 @@ void CSWSDialog::RunScript(CSWSObject* pObject, const CResRef& cScript)
 
     cScript.CopyToString(sScript);
     oidSelf = pObject->GetId();
-    g_pVirtualMachine->RunScript(&sScript, oidSelf, 1);
+    g_pVirtualMachine->RunScript(&sScript, oidSelf, TRUE);
 }
 // PC 0x0059EE00  Xbox 0x001878C0
 BOOL CSWSDialog::GetStartEntryOneLiner(CSWSObject* pOwner,
@@ -1336,7 +1336,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
         g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->m_bHoldWorldFadeInForDialog = FALSE;
         g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-            1, 0.0f, 1.0f, Vector());
+            TRUE, 0.0f, 1.0f, Vector());
     }
 
     if (!cSound.IsValid())

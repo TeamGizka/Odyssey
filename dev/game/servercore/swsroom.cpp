@@ -19,22 +19,22 @@ int CSWSRoom::GetAdjacentRoom(int nEdge)
     return m_pWalkMesh->GetAdjacentRoom(nEdge);
 }
 // PC 0x00579430  Xbox 0x001E0C00
-float CSWSRoom::ComputeHeight(Vector vPosition, int nFace)
+float CSWSRoom::ComputeHeight(Vector vPosition, BOOL bWalkable)
 {
     float fHeight = 0.0f;
     if (m_pWalkMesh != NULL)
     {
-        fHeight = m_pWalkMesh->ComputeHeight(vPosition, nFace);
+        fHeight = m_pWalkMesh->ComputeHeight(vPosition, bWalkable);
     }
     return fHeight;
 }
 // PC 0x00579470  Xbox 0x001E0C40
-float CSWSRoom::ComputeHeight(int nFace, Vector vPosition)
+float CSWSRoom::ComputeHeight(BOOL bWalkable, Vector vPosition)
 {
     float fHeight = 0.0f;
     if (m_pWalkMesh != NULL)
     {
-        fHeight = m_pWalkMesh->ComputeHeight(nFace, vPosition);
+        fHeight = m_pWalkMesh->ComputeHeight(bWalkable, vPosition);
     }
     return fHeight;
 }

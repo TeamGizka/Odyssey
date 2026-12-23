@@ -1462,26 +1462,26 @@ void CSWSEncounter::EventHandler(unsigned long nEventId,
         {
             m_oidLastEntered = pEvent->GetObjectID(0);
             SpawnIfAppropriate(pEvent->GetObjectID(0));
-            g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT)
         {
             m_oidLastLeft = pEvent->GetObjectID(0);
             UpdateActivateAreaList(OBJECT_INVALID);
-            g_pVirtualMachine->RunScript(&m_asScripts[1], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[1], m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT)
         {
-            g_pVirtualMachine->RunScript(&m_asScripts[2], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[2], m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_ENCOUNTER_EXHAUSTED)
         {
-            g_pVirtualMachine->RunScript(&m_asScripts[3], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[3], m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_USER_DEFINED)
         {
             m_nCustomScriptId = pEvent->GetInteger(0);
-            g_pVirtualMachine->RunScript(&m_asScripts[4], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[4], m_nId, TRUE);
         }
         delete pEvent;
     }
@@ -1714,7 +1714,7 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
     if (!bUseSpawnPoint || !bFoundLocation)
     {
         if (pArea->ComputeNonVisibleLocation(m_vPosition,
-                pCreature->GetPathfindInformation(), 0, &vLocation,
+                pCreature->GetPathfindInformation(), FALSE, &vLocation,
                 ENCOUNTER_NON_VISIBLE_SPAWN_RADIUS) == TRUE)
         {
             fX = vLocation.m_fX;

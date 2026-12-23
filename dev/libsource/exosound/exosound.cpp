@@ -112,7 +112,7 @@ void CExoSoundSource::SetVolume(unsigned char nVolume)
     pInternal = m_pcExoSoundSourceInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetVolume(nVolume, 0, 1.0f);
+        pInternal->SetVolume(nVolume, FALSE, 1.0f);
     }
 }
 // PC 0x005D5980  Xbox 0x001528B0
@@ -320,7 +320,7 @@ void CExoStreamingSoundSource::SetVolume(unsigned char nVolume)
     pInternal = m_pcExoStreamingSoundSourceInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetVolume(nVolume, 0, 1.0f);
+        pInternal->SetVolume(nVolume, FALSE, 1.0f);
     }
 }
 // Dead code: not in the PC executable
@@ -461,8 +461,8 @@ void CExoSound::SetMusicVolume(float fVolume, BOOL bFade)
     pInternal = m_pcExoSoundInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetMusicVolume(max(0.0f, min(fVolume, 1.0f)), 0, bFade);
-        m_pcExoSoundInternal->ApplyNewVolume(0);
+        pInternal->SetMusicVolume(max(0.0f, min(fVolume, 1.0f)), FALSE, bFade);
+        m_pcExoSoundInternal->ApplyNewVolume(FALSE);
     }
 }
 // PC 0x005D5CD0  Xbox 0x00152C40
@@ -474,7 +474,7 @@ void CExoSound::SetSoundEffectVolume(float fVolume)
     if (pInternal != NULL)
     {
         pInternal->SetSoundEffectVolume(max(0.0f, min(fVolume, 1.0f)), FALSE);
-        m_pcExoSoundInternal->ApplyNewVolume(0);
+        m_pcExoSoundInternal->ApplyNewVolume(FALSE);
     }
 }
 // PC 0x005D5D50  Xbox 0x00152C90
@@ -486,7 +486,7 @@ void CExoSound::SetDialogVolume(float fVolume)
     if (pInternal != NULL)
     {
         pInternal->SetDialogVolume(max(0.0f, min(fVolume, 1.0f)), FALSE);
-        m_pcExoSoundInternal->ApplyNewVolume(0);
+        m_pcExoSoundInternal->ApplyNewVolume(FALSE);
     }
 }
 // Dead code: not in the PC executable

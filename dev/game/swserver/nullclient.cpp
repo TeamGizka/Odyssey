@@ -645,7 +645,7 @@ void CGuiInGame::ShowUpgradeScreen(OBJECT_ID)
 {
 }
 
-void CGuiInGame::StartGlobalFade(int, float, float, Vector const&)
+void CGuiInGame::StartGlobalFade(BOOL, float, float, Vector const&)
 {
 }
 
@@ -728,11 +728,11 @@ void CSWCCreature::ResetCameraToFollow()
 {
 }
 
-void CSWCCreature::SetCombatMode(int)
+void CSWCCreature::SetCombatMode(BOOL)
 {
 }
 
-void CSWCCreature::SetCombatState(int)
+void CSWCCreature::SetCombatState(BOOL)
 {
 }
 

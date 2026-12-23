@@ -286,7 +286,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
         nBest = -1000000;
     }
     int nBestCard = -1;
-    int nBestFlipped = 0;
+    BOOL bBestFlipped = FALSE;
     BOOL bBestFlippable = FALSE;
 
     for (int nCard = 0; nCard < 4; nCard++)
@@ -315,7 +315,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
             {
                 nBest = nNew;
                 nBestCard = nCard;
-                nBestFlipped = bFlipped;
+                bBestFlipped = bFlipped;
                 bBestFlippable = (nType >= 12 && nType < 18);
             }
         }
@@ -323,7 +323,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
     if (nBestCard >= 0)
     {
         *pnCard = nBestCard;
-        cPlayer.m_aSideDeck[nBestCard].m_bFlipped = nBestFlipped;
+        cPlayer.m_aSideDeck[nBestCard].m_bFlipped = bBestFlipped;
     }
     return nBest;
 }

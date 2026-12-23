@@ -49,7 +49,7 @@ void CSWMGGunBank::OnFire()
 
         resScript.CopyToString(sScript);
         unsigned long nObjectId = m_pFollower->m_nObjectId;
-        g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+        g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
     }
 }
 // PC 0x00673970  Xbox 0x0011CDD0

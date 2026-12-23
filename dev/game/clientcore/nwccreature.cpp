@@ -1523,20 +1523,20 @@ void CSWCCreature::SetStealthState(int nState, BOOL bSuppressAnimation)
             PlaySoundSetSound(SOUNDSET_ENTER_STEALTH, TRUE);
 #ifdef _XBOX
             AddVisualEffect(CSWCVisualEffectOnObject::VFX_STEALTH_FRAMEBUFFER,
-                0, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
+                FALSE, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
                 Vector(0.0f, 0.0f, 0.0f));
 #else
             if (g_pAppManager->m_pClientExoApp->GetClientOptions()->m_nFrameBuffer &&
                 AurCheckFrameBufferModificationsAvailable())
             {
                 AddVisualEffect(CSWCVisualEffectOnObject::VFX_STEALTH_FRAMEBUFFER,
-                    0, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
+                    FALSE, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
                     Vector(0.0f, 0.0f, 0.0f));
             }
             else
             {
                 AddVisualEffect(CSWCVisualEffectOnObject::VFX_STEALTH_FALLBACK,
-                    0, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
+                    FALSE, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
                     Vector(0.0f, 0.0f, 0.0f));
             }
 #endif
@@ -1560,7 +1560,7 @@ void CSWCCreature::SetStealthState(int nState, BOOL bSuppressAnimation)
         }
 #endif
         AddVisualEffect(CSWCVisualEffectOnObject::VFX_STEALTH_END,
-            1, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
+            TRUE, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
             Vector(0.0f, 0.0f, 0.0f));
         if (!bSuppressAnimation)
             AddFireForgetAnimation(CREATURE_ANIMATION_STEALTH_TRANSITION, NULL);
@@ -1596,7 +1596,7 @@ void CSWCCreature::UpdateRelativePerception(OBJECT_ID oidObject)
                 return;
             if (bShowInvisibility == TRUE && !pCreature->m_bInvisibilityVisualApplied)
             {
-                pCreature->AddVisualEffect(VFX_DUR_INVISIBILITY, 0, OBJECT_INVALID,
+                pCreature->AddVisualEffect(VFX_DUR_INVISIBILITY, FALSE, OBJECT_INVALID,
                     OBJECT_INVALID, 0, 0, Vector(0.0f, 0.0f, 0.0f));
                 pCreature->m_bInvisibilityVisualApplied = TRUE;
             }
@@ -2747,7 +2747,7 @@ void CSWCCreature::UpdateRelativePerception(CSWVisibilityNode* pNode)
             {
                 pCreature->AddVisualEffect(
                     VFX_DUR_INVISIBILITY,
-                    0, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
+                    FALSE, OBJECT_INVALID, OBJECT_INVALID, 0, 0,
                     Vector(0.0f, 0.0f, 0.0f));
                 pCreature->m_bInvisibilityVisualApplied = TRUE;
             }
@@ -2985,12 +2985,12 @@ OBJECT_ID CSWCCreature::GetAttackingWeapon(int nAttackType)
     }
 }
 // PC 0x0060D0E0  Xbox 0x0003D110
-int CSWCCreature::ResolveAttackIndex(unsigned short nAnimation, int nMode,
+int CSWCCreature::ResolveAttackIndex(unsigned short nAnimation, BOOL bInCombat,
                                      int nPreviousIndex)
 {
     int nAttackIndex;
 
-    if (nAnimation == 10109 && nMode == 0)
+    if (nAnimation == 10109 && bInCombat == 0)
     {
         for (nAttackIndex = m_nPreviousAttackIndex;
              nAttackIndex == m_nPreviousAttackIndex ||
@@ -4042,18 +4042,18 @@ void CSWCCreature::ShowEquippedItems()
     }
 }
 // PC 0x006182A0  Xbox 0x00048AE0
-void CSWCCreature::SetCombatState(int nState)
+void CSWCCreature::SetCombatState(BOOL bState)
 {
     if (NWCCREATURE_DEBUG)
     {
         EXOLOG("CSWCCreature::SetCombatState() can see %d\n", CanSee(NULL));
     }
     int nPreviousState = m_nCombatState;
-    m_nCombatState = nState;
-    if (nState != 0)
+    m_nCombatState = bState;
+    if (bState != 0)
         GetAnimationBase();
 
-    if (nPreviousState != nState)
+    if (nPreviousState != bState)
     {
         CSWSCreature* pServerCreature = GetServerCreature();
         if (pServerCreature != NULL)
@@ -4067,7 +4067,7 @@ void CSWCCreature::SetCombatState(int nState)
                     {
                         CSWCObject* pRightItem = g_pAppManager->GetClientExoApp()->GetGameObject(oidRightItem);
                         if (pRightItem != NULL && pRightItem->AsSWCItem() != NULL)
-                            pRightItem->AsSWCItem()->PowerItem(nState, FALSE, TRUE, FALSE);
+                            pRightItem->AsSWCItem()->PowerItem(bState, FALSE, TRUE, FALSE);
                     }
                     OBJECT_ID oidLeftItem = GetEquippedItemID(INVENTORY_SLOT_LEFTHAND);
                     if (oidLeftItem != OBJECT_INVALID)
@@ -4076,14 +4076,14 @@ void CSWCCreature::SetCombatState(int nState)
                         if (pLeftItem != NULL)
                         {
                             if (pLeftItem->AsSWCItem() != NULL)
-                                pLeftItem->AsSWCItem()->PowerItem(nState, FALSE, TRUE, FALSE);
+                                pLeftItem->AsSWCItem()->PowerItem(bState, FALSE, TRUE, FALSE);
                         }
                     }
                 }
             }
         }
     }
-    if (nState != 0)
+    if (bState != 0)
     {
         LookAt(OBJECT_INVALID, 0.0f);
         m_bCombatReady = TRUE;
@@ -6003,14 +6003,14 @@ void CSWCCreature::ForceMenuAction(unsigned long nAction,
                     nAction, sColumn, &nFORCEHOSTILE);
             }
 
-            int nTutorialResult;
+            BOOL bTutorialResult;
             if (bFound)
-                nTutorialResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
+                bTutorialResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
                     CClientExoApp::TUTORIAL_HOSTILE_FORCE_POWER, GetObjectId(), nClass, nAction);
             else
-                nTutorialResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
+                bTutorialResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
                     CClientExoApp::TUTORIAL_FORCE_POWER, GetObjectId(), nClass, nAction);
-            if (!nTutorialResult)
+            if (!bTutorialResult)
             {
                 Vector vTarget;
                 PerformCastSpell(nAction, GetObjectId(), vTarget, nClass, 0, 0, FALSE);
@@ -6520,7 +6520,7 @@ void CSWCCreature::ForceMenuHostileAction(unsigned long nAction,
 {
     if (pTarget != NULL)
     {
-        pTarget->SetCombatMode(1);
+        pTarget->SetCombatMode(TRUE);
     }
     ForceMenuAction(nAction, pTarget);
 }
@@ -6572,7 +6572,7 @@ BOOL CSWCCreature::LipSync(const CResRef& cLip)
             float fLength = pLip->GetAnimLength();
             float* pfTimes = new float[nCount];
             float* pfVisemes = new float[nCount];
-            int nResult = 0;
+            BOOL bResult = FALSE;
 
             for (int i = 0; i < nCount; i++)
             {
@@ -6600,7 +6600,7 @@ BOOL CSWCCreature::LipSync(const CResRef& cLip)
             {
                 pfTimes[nCount - 1] = 1.0f;
                 StopLipSync();
-                nResult = m_pAnimBase->SetAnimationVisemes(pfTimes, pfVisemes,
+                bResult = m_pAnimBase->SetAnimationVisemes(pfTimes, pfVisemes,
                                                           nCount, fLength);
             }
 
@@ -6611,7 +6611,7 @@ BOOL CSWCCreature::LipSync(const CResRef& cLip)
             {
                 delete[] pfVisemes;
             }
-            return nResult;
+            return bResult;
         }
         delete pLip;
     }
@@ -6760,7 +6760,7 @@ void CSWCCreature::PerformUseHostileItem(OBJECT_ID oidItem,  // PC 0x006167D0  X
 {
     if (pTarget != NULL)
     {
-        pTarget->SetCombatMode(1);
+        pTarget->SetCombatMode(TRUE);
     }
     PartyMenuUseItem(oidItem, pTarget);
 }
@@ -6927,23 +6927,23 @@ void CSWCCreature::CGPauseCycle(float fTimeStep, BOOL bInitialize)
 void CSWCCreature::ActionMenuAttack(unsigned long nAction,
                                     CSWCCreature* pInstigator)
 {
-    int nResult;
+    BOOL bResult;
     if (g_pAppManager->GetClientExoApp()->GetAttackMashTutorialTimer() > 0)
     {
-        nResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
+        bResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
             CClientExoApp::TUTORIAL_ATTACK_MASH, pInstigator->GetObjectId(), GetObjectId(), 0);
-        if (nResult)
+        if (bResult)
         {
             return;
         }
     }
-    nResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
+    bResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
         CClientExoApp::TUTORIAL_ATTACK, pInstigator->GetObjectId(), GetObjectId(), 0);
-    if (nResult)
+    if (bResult)
     {
         return;
     }
-    pInstigator->SetCombatMode(1);
+    pInstigator->SetCombatMode(TRUE);
     g_pAppManager->GetClientExoApp()->SetAttackMashTutorialTimer(
         CClientExoApp::ATTACK_MASH_TUTORIAL_DELAY);
     g_pAppManager->GetClientExoApp()->GetSWCMessage()->
@@ -7468,7 +7468,7 @@ void CSWCCreature::PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget
     }
     if (pTarget != NULL)
     {
-        pTarget->SetCombatMode(1);
+        pTarget->SetCombatMode(TRUE);
     }
 }
 
@@ -7485,9 +7485,9 @@ void CSWCCreature::ActionMenuUsePassiveFeat(unsigned long nFeat, CSWCCreature* p
     }
 }
 // PC 0x00610A10  Xbox 0x00040D00
-void CSWCCreature::SetCombatMode(int nMode)
+void CSWCCreature::SetCombatMode(BOOL bCombatMode)
 {
-    m_bCombatMode = nMode;
+    m_bCombatMode = bCombatMode;
     OBJECT_ID oidCreature = m_nId;
     if (oidCreature == g_pAppManager->m_pClientExoApp->GetPlayerCreatureId())
     {

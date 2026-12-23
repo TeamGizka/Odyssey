@@ -441,11 +441,11 @@ BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,  // PC 0x004AEB50
 }
 // PC 0x004AEB60
 BOOL CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
-                                        OBJECT_ID oidObject, int nFlags,
+                                        OBJECT_ID oidObject, BOOL bCheckLine,
                                         Vector* pvSafe)
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
-                                                   oidObject, nFlags, pvSafe);
+                                                   oidObject, bCheckLine, pvSafe);
 }
 // PC 0x004AEB70
 Vector CServerExoApp::GetNormalOfPoint(const Vector& vPosition)
@@ -920,11 +920,11 @@ BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
 }
 // Xbox 0x0015E9F0
 BOOL CServerExoApp::ComputeSafeLocation(Vector vPosition, float fRadius,
-                                        OBJECT_ID oidObject, int nFlags,
+                                        OBJECT_ID oidObject, BOOL bCheckLine,
                                         Vector* pvSafe)
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
-                                                   oidObject, nFlags, pvSafe);
+                                                   oidObject, bCheckLine, pvSafe);
 }
 // Xbox 0x0015EA30
 Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)

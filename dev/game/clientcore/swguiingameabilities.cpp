@@ -1229,7 +1229,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case 43:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             g_pAppManager->GetClientExoApp()
-                ->ChangeCharacterToNextLivingPartyMember(0, 0);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
             break;
         case 41:

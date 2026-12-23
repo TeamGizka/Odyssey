@@ -865,7 +865,7 @@ void CSWTrackFollower::OnDeath(BOOL bScript)
         {
             CExoString sScript;
             resScript.CopyToString(sScript);
-            g_pVirtualMachine->RunScript(&sScript, m_nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, m_nObjectId, TRUE);
             return;
         }
     }
@@ -984,7 +984,7 @@ void CSWTrackFollower::OnHitObstacle(BOOL bScript)
         {
             CExoString sScript;
             resScript.CopyToString(sScript);
-            g_pVirtualMachine->RunScript(&sScript, m_nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, m_nObjectId, TRUE);
             return;
         }
     }
@@ -1044,7 +1044,7 @@ void CSWTrackFollower::OnDamage(BOOL bScript)
         {
             CExoString sScript;
             resScript.CopyToString(sScript);
-            g_pVirtualMachine->RunScript(&sScript, m_nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, m_nObjectId, TRUE);
             return;
         }
     }
@@ -1811,7 +1811,7 @@ void OnAnimKeyEvent(CAurObject* pObject, char* sEvent, void* pUserData)
             CExoString sScript;
             resScript.CopyToString(sScript);
             unsigned long nObjectId = pMiniGameObject->m_nObjectId;
-            g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+            g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
         }
     }
     else if (strnicmp(sEvent, "loop", 4) == 0)
@@ -1832,7 +1832,7 @@ void OnAnimKeyEvent(CAurObject* pObject, char* sEvent, void* pUserData)
                 CExoString sScript;
                 resScript.CopyToString(sScript);
                 unsigned long nObjectId = pFollower->m_nObjectId;
-                g_pVirtualMachine->RunScript(&sScript, nObjectId, 1);
+                g_pVirtualMachine->RunScript(&sScript, nObjectId, TRUE);
             }
         }
     }

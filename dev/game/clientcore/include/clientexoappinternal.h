@@ -682,7 +682,7 @@ public:
     BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                 unsigned char nPartyMembers);
 #ifdef _XBOX
-    BOOL ChangeCharacterToNextLivingPartyMember(int nA, int nB);
+    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
 #endif
     void HideMovieFadePanel();
     ~CClientExoAppInternal();

@@ -592,9 +592,9 @@ void CClientExoApp::OnLostFocus()
 }
 
 // Dead code: not in the PC executable
-void CClientExoApp::OnPlayModulePanelExit(int nResult)
+void CClientExoApp::OnPlayModulePanelExit(BOOL bExit)
 {
-    m_pcExoAppInternal->OnPlayModulePanelExit(nResult);
+    m_pcExoAppInternal->OnPlayModulePanelExit(bExit);
 }
 
 // Dead code: not in the PC executable
@@ -1918,9 +1918,9 @@ void CClientExoApp::RemoveMoveToModuleMovies()
 }
 
 #ifdef _XBOX
-BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(int nA, int nB)  // Xbox 0x0001BE20
+BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound)  // Xbox 0x0001BE20
 {
-    return m_pcExoAppInternal->ChangeCharacterToNextLivingPartyMember(nA, nB);
+    return m_pcExoAppInternal->ChangeCharacterToNextLivingPartyMember(bCheckDead, bPlaySound);
 }
 #endif
 

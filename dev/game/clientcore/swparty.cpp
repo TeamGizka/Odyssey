@@ -1631,7 +1631,7 @@ void CSWParty::ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL b
             {
                 Vector vSafePosition(0.0f, 0.0f, 0.0f);
                 g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
-                    pCreature->m_vPosition, 5.0f, pCreature->GetId(), 1,
+                    pCreature->m_vPosition, 5.0f, pCreature->GetId(), TRUE,
                     &vSafePosition);
                 pCreature->SetPosition(vSafePosition, TRUE, TRUE, FALSE);
             }

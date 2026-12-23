@@ -71,7 +71,7 @@ void CSWSDoor::AIUpdate()
     {
         if (m_nLastUpdateMilliseconds != 0 && !GetDead())
         {
-            g_pVirtualMachine->RunScript(&m_asScripts[5], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[5], m_nId, TRUE);
         }
         m_nLastUpdateSeconds = nNowDay;
         m_nLastUpdateMilliseconds = nNowTime;
@@ -368,7 +368,7 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x00589C70  Xbox 0x0020C530
     {
         pLinkedObject->AsSWSDoor()->SetOpenState(nState, TRUE);
     }
-    return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, 1);
+    return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
 }
 #endif
 // PC 0x0058A1F0  Xbox 0x0020CBB0
@@ -433,25 +433,25 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
     else
         SetCurrentHitPoints(nHitPoints);
     {
-        int nDefault = m_bPlotObject;
-        BOOL bPlot = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, nDefault);
+        BOOL bDefault = m_bPlotObject;
+        BOOL bPlot = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, bDefault);
         if (!bSuccess)
         {
-            nDefault = m_bPlotObject;
-            bPlot = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, nDefault);
+            bDefault = m_bPlotObject;
+            bPlot = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, bDefault);
         }
         BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess);
         m_bPlotObject = bStatic ? TRUE : bPlot;
         m_bStatic = bStatic;
     }
     {
-        int nDefault = m_bMin1HP;
-        m_bMin1HP = pRes->ReadFieldBYTE(pStruct, "Min1HP", bSuccess, nDefault);
+        BOOL bDefault = m_bMin1HP;
+        m_bMin1HP = pRes->ReadFieldBYTE(pStruct, "Min1HP", bSuccess, bDefault);
     }
     m_sKeyName = pRes->ReadFieldCExoString(pStruct, "KeyName", bSuccess, m_sKeyName);
     {
-        int nDefault = m_bKeyRequired;
-        m_bKeyRequired = pRes->ReadFieldBYTE(pStruct, "KeyRequired", bSuccess, nDefault);
+        BOOL bDefault = m_bKeyRequired;
+        m_bKeyRequired = pRes->ReadFieldBYTE(pStruct, "KeyRequired", bSuccess, bDefault);
     }
     {
         unsigned char nDefault = m_nOpenLockDC;
@@ -597,12 +597,12 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         m_asScripts[SCRIPT_ON_TRAP_TRIGGERED] = sMineScript;
     }
     {
-        int nDefault = m_bTrapDisarmable;
-        m_bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable", bSuccess, nDefault);
+        BOOL bDefault = m_bTrapDisarmable;
+        m_bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable", bSuccess, bDefault);
     }
     {
-        int nDefault = m_bTrapDetectable;
-        m_bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable", bSuccess, nDefault);
+        BOOL bDefault = m_bTrapDetectable;
+        m_bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable", bSuccess, bDefault);
     }
     {
         unsigned char nDefault = m_nDisarmDC;
@@ -613,20 +613,20 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
         m_nTrapDetectDC = pRes->ReadFieldBYTE(pStruct, "TrapDetectDC", bSuccess, nDefault);
     }
     {
-        int nDefault = m_bTrapFlag;
-        m_bTrapFlag = pRes->ReadFieldBYTE(pStruct, "TrapFlag", bSuccess, nDefault);
+        BOOL bDefault = m_bTrapFlag;
+        m_bTrapFlag = pRes->ReadFieldBYTE(pStruct, "TrapFlag", bSuccess, bDefault);
     }
     {
-        int nDefault = m_bTrapOneShot;
-        m_bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess, nDefault);
+        BOOL bDefault = m_bTrapOneShot;
+        m_bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess, bDefault);
     }
     {
-        int nDefault = m_bLocked;
-        m_bLocked = pRes->ReadFieldBYTE(pStruct, "Locked", bSuccess, nDefault);
+        BOOL bDefault = m_bLocked;
+        m_bLocked = pRes->ReadFieldBYTE(pStruct, "Locked", bSuccess, bDefault);
     }
     {
-        int nDefault = m_bLockable;
-        m_bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, nDefault);
+        BOOL bDefault = m_bLockable;
+        m_bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, bDefault);
     }
     m_nLinkedToFlags = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess);
     m_sLinkedTo = pRes->ReadFieldCExoString(pStruct, "LinkedTo", bSuccess);
@@ -1053,7 +1053,7 @@ BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 
 // PC 0x0058B3D0  Xbox 0x0020DD90
 BOOL CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
 {
-    int result;
+    BOOL bResult;
     CResStruct topStruct;
     CResGFF* pRes = new CResGFF(0x7FA, "UTD ", cResRef);
 
@@ -1063,9 +1063,9 @@ BOOL CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
         return FALSE;
     }
     pRes->GetTopLevelStruct(&topStruct);
-    result = LoadDoor(pRes, &topStruct, TRUE);
+    bResult = LoadDoor(pRes, &topStruct, TRUE);
     delete pRes;
-    return result;
+    return bResult;
 }
 // PC 0x0058B490  Xbox 0x0020DE50
 void CSWSDoor::RemoveFromArea()
@@ -1220,7 +1220,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             else
                 pAttacker->m_oidLastWeaponAttackedWith = OBJECT_INVALID;
         }
-        g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_MELEE_ATTACKED], m_nId, 1);
+        g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_MELEE_ATTACKED], m_nId, TRUE);
         if (m_bTrapFlag == TRUE && pAttacker != NULL)
         {
             Vector vDistance = pAttacker->m_vPosition - m_vPosition;
@@ -1241,7 +1241,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_FAIL_TO_OPEN:
             {
                 m_oidLastTriggeredBy = oidCaller;
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_FAIL_TO_OPEN], m_nId, 1);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_FAIL_TO_OPEN], m_nId, TRUE);
                 if (m_bLocked)
                 {
                     BOOL bFound = FALSE;
@@ -1276,18 +1276,18 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED:
             m_oidLastDamager = oidCaller;
             SetLastHostileActor(oidCaller);
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DAMAGED], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DAMAGED], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
             m_oidLastKiller = oidCaller;
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DEATH], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DEATH], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DISARM:
             if (m_bTrapFlag)
             {
                 m_bTrapFlag = FALSE;
                 m_oidLastDisarmedBy = oidCaller;
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DISARM], m_nId, 1);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DISARM], m_nId, TRUE);
             }
             if (m_poidCreatures.num > 0)
                 m_poidCreatures.SetSize(0);
@@ -1295,7 +1295,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
             m_nLastUpdateSeconds = nCalendarDay;
             m_nLastUpdateMilliseconds = nTimeOfDay;
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_HEARTBEAT], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_HEARTBEAT], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_MINE_TRIGGERED:
             {
@@ -1309,7 +1309,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     if (pCreature != NULL)
                         pCreature->SendFeedbackMessage(FEEDBACK_TRAP_TRIGGERED, NULL);
                     m_oidLastTriggeredBy = oidCaller;
-                    g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_TRAP_TRIGGERED], m_nId, 1);
+                    g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_TRAP_TRIGGERED], m_nId, TRUE);
                     if (m_bTrapOneShot)
                     {
                         m_bTrapFlag = FALSE;
@@ -1345,16 +1345,16 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 CExoString* pScript = &m_asScripts[SCRIPT_ON_DIALOG];
                 if (pScript == NULL || *pScript == "default")
                     m_asScripts[SCRIPT_ON_DIALOG] = "k_hen_dialogue01";
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DIALOG], m_nId, 1);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_DIALOG], m_nId, TRUE);
                 break;
             }
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_LOCKED:
             m_oidLastLockedBy = oidCaller;
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_LOCK], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_LOCK], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_UNLOCKED:
             m_oidLastUnlockedBy = oidCaller;
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_UNLOCK], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_UNLOCK], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_SPELLCASTAT:
             {
@@ -1373,12 +1373,12 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                         pCreature->RemoveCombatInvisibilityEffects();
                     }
                 }
-                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_SPELL_CAST_AT], m_nId, 1);
+                g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_SPELL_CAST_AT], m_nId, TRUE);
                 break;
             }
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_USER_DEFINED_EVENT:
             m_nCustomScriptEventId = pEvent->GetInteger(0);
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_USER_DEFINED], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_USER_DEFINED], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_CLICKED:
             {
@@ -1426,14 +1426,14 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 pNextEvent->SetInteger(0, nId);
                                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
                                     0, 500, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pNextEvent);
-                                g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(0, 0.0f, 0.5f, Vector());
+                                g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(FALSE, 0.0f, 0.5f, Vector());
                                 pArea->SetTransitionPending(TRUE, nId);
                                 g_pAppManager->GetServerExoApp()->SetPauseState(2, FALSE);
                             }
                             else
                             {
                                 CExoString sScript("k_trg_transfail");
-                                g_pVirtualMachine->RunScript(&sScript, pCreature->GetId(), 1);
+                                g_pVirtualMachine->RunScript(&sScript, pCreature->GetId(), TRUE);
                             }
                         }
                     }
@@ -1449,7 +1449,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                         unsigned short nLoadScreenId = m_nLoadScreenId;
                         pPlayer->SetAreaTransitionBMP(nLoadScreenId, sBMP);
                     }
-                    g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_CLICK], m_nId, 1);
+                    g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_CLICK], m_nId, TRUE);
                 }
                 break;
             }
@@ -1470,7 +1470,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         CSWSObject* pLinked = GetLinkedObject();
         if (pLinked != NULL && pLinked->AsSWSDoor() != NULL)
             pLinked->AsSWSDoor()->SetOpenState(OPEN_STATE_CLOSED, TRUE);
-        g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_CLOSED], m_nId, 1);
+        g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_CLOSED], m_nId, TRUE);
     }
     else if (nEventId == CServerAIMaster::EVENT_APPLY_EFFECT)
     {
@@ -1567,7 +1567,7 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)
     {
         pLinkedObject->AsSWSDoor()->SetOpenState(nState, 1);
     }
-    return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, 1);
+    return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
 }
 // PC 0x005897D0  Xbox 0x0020C0E0
 BOOL CSWSDoor::InDoor(Vector vPoint)

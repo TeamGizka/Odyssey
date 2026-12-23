@@ -221,10 +221,10 @@ public:
     int GetCombatModeDamageModifier(CSWCCreature* pCreature);
     CExoString GetDamageBonusString(CSWCCreature* pCreature, int nDamage, BOOL bOffHand);
     CExoString GetCriticalHitInfo(BOOL bOffHand);
-    unsigned long GetAlignmentStringRef(int nAlignment);
+    unsigned long GetAlignmentStringRef(BOOL bLowerCase);
 
     enum { STRREF_ATTACK_BONUS_VERSUS = 0 };
-    CExoString GetAlignmentString(int nAlignment);
+    CExoString GetAlignmentString(BOOL bLowerCase);
     CResRef GetPortrait(BOOL bAlternate);
     void GetMenuInfo(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                      unsigned long nTarget, unsigned long nAction, int nFlag,
