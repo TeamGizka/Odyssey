@@ -264,7 +264,6 @@ void PlayGame()
     if (hMutex)
         goto Failed;
     hMutex = CreateMutex(NULL, FALSE, "JadeEmpire");
-    BOOL bFirstFrame = TRUE;
     CAppBase::CheckForDemoRebootInfoFromXBox();
     g_pAppBase = new CAppBase();
     g_pAppBase->StartServices();
@@ -327,6 +326,7 @@ Failed:
     g_pExoSound->HeadphoneSupport(g_pAppBase->GetGameOptions()->m_nReserved160);
     g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     g_pAppBase->ResetIdleTime();
+    BOOL bFirstFrame = TRUE;
 
     // An artist's file names an area to start in
     CExoString sArea;
