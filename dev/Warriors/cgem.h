@@ -138,7 +138,6 @@ public:
     void AddEffect(C2DA* p2DA, int nRow, char* szColumn);
     BOOL GetGemByIndex(int nIndex, CGem* pGem);
     int GetItemIdByGemId(int nGemId);
-    int GetNumGems() { return m_lGems.num; }  // name inferred (K2 GetNumFeats form)
 
     CExoArrayList<CGem> m_lGems;            // +0
 };

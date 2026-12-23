@@ -835,7 +835,7 @@ void CGemRepository::LoadGem2DA()
             int nGemId;
             int nValue;
             pItems->GetINTEntry(nItem, ITEMS_COLUMN_GEMID, &nGemId);
-            if (nGemId < GetNumGems())
+            if (nGemId < m_lGems.GetSize())
             {
                 m_lGems[nGemId].SetGemId(nGemId);
                 m_lGems[nGemId].SetItemId(nItem);
