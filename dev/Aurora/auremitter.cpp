@@ -713,7 +713,7 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
     else
     {
         vProjectedStart = vStart;
-        vProjectedStart.m_fZ = vStart.m_fZ > 0.0f ? fNearClip : -fNearClip;
+        vProjectedStart.m_fZ = vStart.m_fZ <= 0.0f ? -fNearClip : fNearClip;
     }
     fDepth = fabsf(vEnd.m_fZ);
     if (fDepth >= fNearClip)
@@ -721,7 +721,7 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
     else
     {
         vProjectedEnd = vEnd;
-        vProjectedEnd.m_fZ = vEnd.m_fZ > 0.0f ? fNearClip : -fNearClip;
+        vProjectedEnd.m_fZ = vEnd.m_fZ <= 0.0f ? -fNearClip : fNearClip;
     }
 
     Vector vTravel;
