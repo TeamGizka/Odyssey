@@ -2700,7 +2700,6 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
 //
 //
 //
-//
 // PC 0x00679990
 BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned int& nResult)
 {
@@ -2997,6 +2996,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
     }
     else
     {
+//
 //
 //
 //
