@@ -2564,10 +2564,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
 //
 //
 //
-//
-//
-//
-//
 // PC 0x00432DB0
 void CCollisionMesh::CreateNewMaterialIDs()
 {
@@ -2590,10 +2586,11 @@ void CCollisionMesh::CreateNewMaterialIDs()
             nSurface = GetTriangleMaterial(nFace);
         }
 
-        int nWalk = 0;
-        int nDrivable = 0;
-        int nLineOfSight = 0;
-        int nWalkCheck = 0;
+        int nWalk;
+        int nDrivable;
+        int nLineOfSight;
+        int nWalkCheck;
+        nWalk = nDrivable = nLineOfSight = nWalkCheck = 0;
         pSurfaceMaterials->GetINTEntry(nSurface, "WalkCheck", &nWalkCheck);
         nWalkCheck *= m_nWalkCheckMaterialMask;
         pSurfaceMaterials->GetINTEntry(nSurface, "LineOfSight", &nLineOfSight);
