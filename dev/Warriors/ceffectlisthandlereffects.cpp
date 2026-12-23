@@ -5512,10 +5512,10 @@ int CEffectListHandler::OnRemoveEffectStealth(CGameObject* pObject, CGameEffect*
                     pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_fPlayerAlpha = 1.0f;
                 }
             }
-
             C2DA* pStealth = g_pRules->m_p2DArrays->Get2DA(TWODA_STEALTH);
+            int nRow = pEffect->GetRowIndex();
             int nCrustEffect = 0;
-            pStealth->GetINTEntry(pEffect->GetRowIndex(), "CrustEffect", &nCrustEffect);
+            pStealth->GetINTEntry(nRow, "CrustEffect", &nCrustEffect);
             if (nCrustEffect > 0)
             {
                 CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
