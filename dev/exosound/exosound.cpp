@@ -2087,7 +2087,8 @@ void CExoSound::SetSoundFXVolume(float fVolume)
                 {
                     for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
                     {
-                        if (!_stricmp(pData->m_pCategories[j].m_szName, "Effects") || !_stricmp(pData->m_pCategories[j].m_szName, "Peffects") || !_stricmp(pData->m_pCategories[j].m_szName, "ZGui"))
+                        int nCompare = _stricmp(pData->m_pCategories[j].m_szName, "Effects");
+                        if (!nCompare || !_stricmp(pData->m_pCategories[j].m_szName, "Peffects") || !_stricmp(pData->m_pCategories[j].m_szName, "ZGui"))
                         {
                             pData->m_pCategories[j].m_nVolume = nVolume;
                         }
@@ -2116,7 +2117,6 @@ void CExoSound::SetSoundFXVolume(float fVolume)
         }
     }
 }
-
 // PC 0x0066B410
 void CExoSound::SetVoiceVolume(float fVolume)
 {
