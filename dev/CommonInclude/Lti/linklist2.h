@@ -41,11 +41,11 @@ public:
         m_ppHead = NULL;
     }
 
-    static T* GetTail(T** ppHead)
+    T* GetTail()
     {
-        if (ppHead == NULL)
+        if (m_ppHead == NULL)
             return NULL;
-        T* pNode = *ppHead;
+        T* pNode = *m_ppHead;
         while (pNode->m_pNext)
             pNode = pNode->m_pNext;
         return pNode;
@@ -71,7 +71,7 @@ public:
         }
         else
         {
-            T* pTail = GetTail(m_ppHead);
+            T* pTail = GetTail();
             pTail->m_pNext = (T*)this;
             m_pPrev = pTail;
         }
