@@ -683,6 +683,7 @@ public:
     int m_nIndexCount;
     int m_nIndexOffset;
     unsigned long m_nIndexPool;
+    unsigned long GetIndexPool() { return m_nIndexPool; }
     int m_nPrimitiveType;
     MdlNodeTriMesh_PostProcess* m_pPostProcess;
     float m_fUVDirectionX;

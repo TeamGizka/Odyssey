@@ -2171,12 +2171,12 @@ void MdlNodeTriMesh::BuildIndexArrays()
     m_nIndexOffset = 0;
     m_nPrimitiveType = nPrimitiveType;
     D3DRender::RequestPool(Aurora::POOL_INDEX, nSize, 2, 0, &m_nIndexPool);
-    unsigned short* pPool = (unsigned short*)D3DRender::LockPool(m_nIndexPool, 0, 0, D3DLOCK_DISCARD);
+    unsigned short* pPool = (unsigned short*)D3DRender::LockPool(GetIndexPool(), 0, 0, D3DLOCK_DISCARD);
     for (int i = 0; i < m_nIndexCount; i++)
     {
         pPool[i] = pIndices[i];
     }
-    D3DRender::UnlockPool(m_nIndexPool);
+    D3DRender::UnlockPool(GetIndexPool());
     delete[] pIndices;
 }
 
