@@ -136,6 +136,7 @@
 // the columns of henchmen.2da with the combat mode a henchman starts with
 #define HENCHMEN_COLUMN_COMBATMODE      2
 #define HENCHMEN_COLUMN_COMBATMODETYPE  9
+inline int GetHenchmenINT(int nHenchman, int nColumn);
 // the status that keeps the explore button from using the selection
 #define STATUS_EXPLORE_DISABLED 68
 
@@ -321,14 +322,8 @@ void CPlayerCreature::InitHenchmen()
         m_aHenchmen[nHenchman].m_sCombatScript = "";
         m_aHenchmen[nHenchman].m_sTag = GetHenchmanBaseResref(nHenchman);
         m_aHenchmen[nHenchman].m_fCombatTime = 0.0f;
-        int nMode = 0;
-        C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
-        pTable->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBATMODE, &nMode);
-        m_aHenchmen[nHenchman].m_nCombatMode = nMode;
-        nMode = 0;
-        pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
-        pTable->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBATMODETYPE, &nMode);
-        m_aHenchmen[nHenchman].m_nCombatModeType = nMode;
+        m_aHenchmen[nHenchman].m_nCombatMode = GetHenchmenINT(nHenchman, HENCHMEN_COLUMN_COMBATMODE);
+        m_aHenchmen[nHenchman].m_nCombatModeType = GetHenchmenINT(nHenchman, HENCHMEN_COLUMN_COMBATMODETYPE);
         m_aHenchmen[nHenchman].m_nSupportEffect = 0;
         m_aHenchmen[nHenchman].m_nSupportEffectParam = 0;
         m_aHenchmen[nHenchman].m_fStatMax = 0.0f;
@@ -849,6 +844,11 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     return bSuccess;
 }
 
+//
+//
+//
+//
+//
 //
 
 //
