@@ -49,6 +49,12 @@ public:
         if (!GetINTEntry(nRow, nColumn, &nValue)) return 0;
         return nValue;
     }
+    float GetFLOATEntry(int nRow, int nColumn) const
+    {
+        float fValue;
+        if (!GetFLOATEntry(nRow, nColumn, &fValue)) return 0.0f;
+        return fValue;
+    }
 
     BOOL Load2DArray();
     BOOL Load2DArray(const CExoString& sFileName, const CExoString& sSheetName);
