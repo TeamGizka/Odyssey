@@ -403,7 +403,7 @@ void CPanelSave::CreateNewSaveName()
         {
             if (cFindData.cFileName[0] != '.')
             {
-                char szFileName[MAX_PATH * 2];
+                char szFileName[MAX_PATH * 2 + 1];
                 char* pName = strrchr(cFindData.cFileName, '\\');
                 if (pName != NULL)
                 {
@@ -440,7 +440,7 @@ void CPanelSave::CreateNewSaveName()
         while (FindNextFile(hFind, &cFindData) == TRUE);
         FindClose(hFind);
     }
-    m_sNewSaveName = m_sNewSaveName + " " + CExoString(nHighest + 1);
+    m_sNewSaveName = m_sNewSaveName + " " + (nHighest + 1);
     unsigned int nHours;
     unsigned int nMinutes;
     unsigned int nSeconds;
