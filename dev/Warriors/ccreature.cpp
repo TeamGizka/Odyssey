@@ -6410,7 +6410,6 @@ int CCreature::WalkUpdateLocation()
         fFrameTime = 1.0f / 30.0f;
     }
     float fStep = fFrameTime * m_fTimeFactor * fSpeed;
-
     vAhead = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPosition();
     unsigned long nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
     unsigned char nPlayerCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
@@ -6438,10 +6437,11 @@ int CCreature::WalkUpdateLocation()
         vNewPosition = m_cPositional.m_vPosition + vDirection * fStep;
         vDirection.m_fZ = 0.0f;
         nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vNewPosition.m_fX, vNewPosition.m_fY, TRUE);
-        nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
+        CGrid* pCostGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
+        nCost = pCostGrid->m_pCosts[nCell];
         if ((!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) || m_bHexGridValid) && (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED))
         {
-            vAhead = vNewPosition + vDirection * g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_fCellSize;
+            vAhead = vNewPosition + vDirection * pCostGrid->m_fCellSize;
             nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
             nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
         }
@@ -6487,8 +6487,8 @@ int CCreature::WalkUpdateLocation()
                                 if (nAction != ACTION_MOVETOPOINT && nAction != ACTION_JUMPTOOBJECT)
                                 {
                                     Vector vToPlayer = vAhead - pPlayer->GetPosition();
-                                    float fDistanceSquared = vToPlayer * vToPlayer;
-                                    EXOWARNING(!(fDistanceSquared <= pPlayer->GetPersonalSpace() * pPlayer->GetPersonalSpace()), "Pivot point on NPC path is within stationary PC's personal space");
+
+                                    EXOWARNING(!(vToPlayer * vToPlayer <= pPlayer->GetPersonalSpace() * pPlayer->GetPersonalSpace()), "Pivot point on NPC path is within stationary PC's personal space");
                                 }
                             }
                             if (!(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)))
@@ -6519,10 +6519,11 @@ int CCreature::WalkUpdateLocation()
             vNewPosition = m_cPositional.m_vPosition + vDirection * (magnitude(vToDestination) > fStep ? fStep : magnitude(vToDestination));
             vDirection.m_fZ = 0.0f;
             nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vNewPosition.m_fX, vNewPosition.m_fY, TRUE);
-            nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
+            CGrid* pCostGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
+            nCost = pCostGrid->m_pCosts[nCell];
             if ((!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) || m_bHexGridValid) && (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED))
             {
-                vAhead = vNewPosition + vDirection * g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_fCellSize;
+                vAhead = vNewPosition + vDirection * pCostGrid->m_fCellSize;
                 nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
                 nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
             }
@@ -6575,7 +6576,6 @@ int CCreature::WalkUpdateLocation()
     return nResult;
 }
 
-//
 //
 //
 //
