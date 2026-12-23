@@ -948,12 +948,12 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
         {
             D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                    &pNode->m_nIndexPool);
-            void* pIndices = D3DRender::LockPool(pNode->m_nIndexPool, 0, 0, 0);
+            void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
                                          (const unsigned int*)(pVertexData + pNode->m_nPushBufferOffset),
                                          pNode->m_nIndexCount);
-            D3DRender::UnlockPool(pNode->m_nIndexPool);
-            pNode->AddToFreeTokenList(pNode->m_nIndexPool);
+            D3DRender::UnlockPool(pNode->GetIndexPool());
+            pNode->AddToFreeTokenList(pNode->GetIndexPool());
         }
         else
         {
@@ -965,10 +965,10 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
         int nOffset = pNode->m_nIndexOffset;
         D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                &pNode->m_nIndexPool);
-        void* pIndices = D3DRender::LockPool(pNode->m_nIndexPool, 0, 0, 0);
+        void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
         memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
-        D3DRender::UnlockPool(pNode->m_nIndexPool);
-        pNode->AddToFreeTokenList(pNode->m_nIndexPool);
+        D3DRender::UnlockPool(pNode->GetIndexPool());
+        pNode->AddToFreeTokenList(pNode->GetIndexPool());
     }
     if (pNode->m_nMaterialID != 0xFFFFFFFF)
     {
@@ -1023,11 +1023,11 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
         {
             D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                    &pNode->m_nIndexPool);
-            void* pIndices = D3DRender::LockPool(pNode->m_nIndexPool, 0, 0, 0x2000);
+            void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0x2000);
             extractIndicesFromPushBuffer((unsigned char*)pIndices,
                                          (const unsigned int*)(pVertexData + pNode->m_nPushBufferOffset),
                                          pNode->m_nIndexCount);
-            pNode->AddToFreeTokenList(pNode->m_nIndexPool);
+            pNode->AddToFreeTokenList(pNode->GetIndexPool());
         }
         else
         {
@@ -1039,10 +1039,10 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
         int nOffset = pNode->m_nIndexOffset;
         D3DRender::RequestPool(1, pNode->m_nIndexCount * sizeof(unsigned short), 64, 0,
                                &pNode->m_nIndexPool);
-        void* pIndices = D3DRender::LockPool(pNode->m_nIndexPool, 0, 0, 0);
+        void* pIndices = D3DRender::LockPool(pNode->GetIndexPool(), 0, 0, 0);
         memcpy(pIndices, pModelData + nOffset, pNode->m_nIndexCount * sizeof(unsigned short));
-        D3DRender::UnlockPool(pNode->m_nIndexPool);
-        pNode->AddToFreeTokenList(pNode->m_nIndexPool);
+        D3DRender::UnlockPool(pNode->GetIndexPool());
+        pNode->AddToFreeTokenList(pNode->GetIndexPool());
     }
     if (pNode->m_nMaterialID != 0xFFFFFFFF)
     {
