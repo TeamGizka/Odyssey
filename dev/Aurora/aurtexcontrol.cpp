@@ -693,9 +693,9 @@ void WaterTextureController::Control()
                 }
                 fForce -= WATER_DAMPING * fVelocity;
                 WaterPoint sNext;
-                sNext.fHeight = fHeight + fVelocity * fTime + 0.5f * fForce * fTime * fTime;
-                sNext.fVelocity = fVelocity + fForce * fTime;
+                sNext.fVelocity = fVelocity + (fForce * fTime);
                 m_pfVelocity[y * nWidth + x] = sNext.fVelocity;
+                sNext.fHeight = fHeight + fVelocity * fTime + 0.5f * fForce * fTime * fTime;
                 m_pfNextHeight[y * nWidth + x] = sNext.fHeight;
             }
         }
