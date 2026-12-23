@@ -812,7 +812,8 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
 
         pGFF->GetList(&lTaskGroupList, pStruct, "TaskGroupList");
 
-        int nTaskGroups = pGFF->GetListCount(&lTaskGroupList); for (nIndex = 0; nIndex < nTaskGroups; nIndex++)
+        int nTaskGroups = pGFF->GetListCount(&lTaskGroupList);
+        for (nIndex = 0; nIndex < nTaskGroups; nIndex++)
         {
             pGFF->GetListElement(&cTaskGroupStruct, &lTaskGroupList, nIndex);
 
@@ -866,7 +867,6 @@ CQuest* CJournal::AddQuest(CResRef& cResRef)
     return pQuest;
 }
 
-//
 //
 //
 //
