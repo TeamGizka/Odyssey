@@ -2,10 +2,10 @@
 // PC 0x0064FCE0
 CResTXI::CResTXI()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nTXISize = 0;
-    m_pTXIData = 0;
-    m_bAllocPrefix = 1;
+    m_pTXIData = NULL;
+    m_bAllocPrefix = TRUE;
 }
 CResTXI::~CResTXI()
 {
@@ -26,7 +26,7 @@ int CResTXI::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nTXISize = 0;
-    m_pTXIData = 0;
+    m_pTXIData = NULL;
     return 1;
 }
 int CResTXI::OnResourceServiced()

@@ -3,9 +3,9 @@
 // PC 0x00664D70
 CResLYT::CResLYT()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nLYTSize = 0;
-    m_pLYTData = 0;
+    m_pLYTData = NULL;
 }
 
 
@@ -32,7 +32,7 @@ int CResLYT::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nLYTSize = 0;
-    m_pLYTData = 0;
+    m_pLYTData = NULL;
     return 1;
 }
 

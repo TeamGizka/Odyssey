@@ -179,7 +179,7 @@ void PartTrigger::Decompose(List<int> lstIndices)
     {
         float fLeftmost = TRIGGER_DECOMPOSE_LIMIT;
         int nLeftmost = -1;
-        for (int i = 0; i < lstIndices.m_nCount; ++i)
+        for (int i = 0; i < lstIndices.m_nCount; i++)
         {
             if (fLeftmost > m_lstVertices[lstIndices[i]].m_fX)
             {
@@ -197,14 +197,14 @@ void PartTrigger::Decompose(List<int> lstIndices)
         lstTriangle.Add(m_lstVertices[nFirst]);
         lstTriangle.Add(m_lstVertices[nCorner]);
         lstTriangle.Add(m_lstVertices[nLast]);
-        for (int i = 0; i < lstTriangle.m_nCount; ++i)
+        for (int i = 0; i < lstTriangle.m_nCount; i++)
         {
             lstTriangle[i].m_fZ = 0.0f;
         }
 
         float fInside = TRIGGER_DECOMPOSE_LIMIT;
         int nInside = -1;
-        for (int i = 0; i < lstIndices.m_nCount; ++i)
+        for (int i = 0; i < lstIndices.m_nCount; i++)
         {
             int nVertex = lstIndices[i];
             if (nVertex != nFirst && nVertex != nCorner && nVertex != nLast)
@@ -248,7 +248,7 @@ void PartTrigger::Decompose(List<int> lstIndices)
 
         if (nSplitVertex >= 0)
         {
-            for (int nSplit = 0; nSplit < lstIndices.m_nCount; ++nSplit)
+            for (int nSplit = 0; nSplit < lstIndices.m_nCount; nSplit++)
             {
                 if (lstIndices[nSplit] == nSplitVertex)
                 {
@@ -278,7 +278,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     CHitInfo hitInfo(0, 0);
     hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
     hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
-    for (int i = 0; i < nVertices; ++i)
+    for (int i = 0; i < nVertices; i++)
     {
         if (bHitCheck == 0)
         {
@@ -301,7 +301,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
                                  -TRIGGER_BOUNDS_LIMIT);
     pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,
                                  TRIGGER_BOUNDS_LIMIT);
-    for (int i = 0; i < pTrigger->m_lstVertices.m_nCount; ++i)
+    for (int i = 0; i < pTrigger->m_lstVertices.m_nCount; i++)
     {
         pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, pTrigger->m_lstVertices[i]);
         pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, pTrigger->m_lstVertices[i]);
@@ -310,7 +310,7 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
     pTrigger->m_pHitData = pHitData;
 
     List<int> lstIndices;
-    for (int i = 0; i < nVertices; ++i)
+    for (int i = 0; i < nVertices; i++)
     {
         lstIndices.Add(i);
     }

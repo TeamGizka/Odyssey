@@ -249,7 +249,7 @@ void PartEmitter::ResetDefaultValues()
 Particle::Particle(PartEmitter* pEmitter, float fTime)
 {
     m_pEmitter = pEmitter;
-    ++totalparticles;
+    totalparticles++;
 }
 // PC 0x0062FE70
 void RotateForDeadSpace(float fDeadSpace, Quaternion& qOrientation, Vector& vDirection)

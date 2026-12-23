@@ -232,7 +232,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
 {
     CResStruct sElement;
     CResList cList;
-    int bSuccess;
+    BOOL bSuccess;
     unsigned long i;
     int nValue;
     float fValue;

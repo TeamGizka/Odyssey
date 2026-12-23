@@ -2,10 +2,10 @@
 // PC 0x005C0260
 CResMDL::CResMDL()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nMDLSize = 0;
-    m_pMDLData = 0;
-    m_bAllocPrefix = 1;
+    m_pMDLData = NULL;
+    m_bAllocPrefix = TRUE;
 }
 CResMDL::~CResMDL()
 {
@@ -14,7 +14,7 @@ int CResMDL::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMDLSize = 0;
-    m_pMDLData = 0;
+    m_pMDLData = NULL;
     return 1;
 }
 unsigned char* CResMDL::GetMDLDataPtr()

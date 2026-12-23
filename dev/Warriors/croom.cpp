@@ -136,10 +136,10 @@ int CRoom::LoadWalkMesh()
 // PC 0x00467CF0
 int CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
-    int bResult = 0;
+    int bResult = FALSE;
     if (m_pWalkMeshRoom != m_pAuroraRoom && m_pWalkMesh->CheckAABBAll(vStart, vEnd, hitInfo))
     {
-        bResult = 1;
+        bResult = TRUE;
     }
     return bResult;
 }
@@ -148,7 +148,7 @@ int CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hit
 int CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
                              int bWalkable, int bDrivable)
 {
-    int bResult = 0;
+    int bResult = FALSE;
     if (m_pWalkMeshRoom != m_pAuroraRoom)
     {
         CRoomSurfaceMesh* pMesh = m_pWalkMesh;
@@ -165,7 +165,7 @@ int CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo
         hitInfo.m_nCombination = REQUIREMENT_LIST_ALL;
         if (pMesh->CheckAABBWalkable(vStart, vEnd, hitInfo))
         {
-            bResult = 1;
+            bResult = TRUE;
         }
     }
     return bResult;

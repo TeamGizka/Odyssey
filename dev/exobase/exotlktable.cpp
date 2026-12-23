@@ -751,7 +751,7 @@ TokenDone:
                 sParsed = sParsed + sValue;
             }
         }
-        ++nPos;
+        nPos++;
     }
     if (nStart > 0)
     {

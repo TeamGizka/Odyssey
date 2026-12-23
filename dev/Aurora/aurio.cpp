@@ -475,7 +475,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     {
         pNode->m_lstTextureNames.m_pList =
             (char**)(pModelData + (unsigned int)pNode->m_lstTextureNames.m_pList);
-        for (int i = 0; i < pNode->m_lstTextureNames.m_nCount; ++i)
+        for (int i = 0; i < pNode->m_lstTextureNames.m_nCount; i++)
         {
             pNode->m_lstTextureNames.m_pList[i] =
                 (char*)(pModelData + (unsigned int)pNode->m_lstTextureNames.m_pList[i]);
@@ -524,7 +524,7 @@ void Input::InputBinary::ResetLight(MdlNodeLight* pNode,
     int nTextures = pNode->m_lstTextureNames.m_nCount;
     while (nTextures != 0)
     {
-        --nTextures;
+        nTextures--;
         pNode->m_lstTextures[nTextures] = AurTextureGet(pNode->m_lstTextureNames.m_pList[nTextures]);
     }
     pNode->AddToFreeList(pNode);
@@ -544,7 +544,7 @@ void Input::InputBinary::ResetLightLite(MdlNodeLight* pNode,
     int nTextures = pNode->m_lstTextureNames.m_nCount;
     while (nTextures != 0)
     {
-        --nTextures;
+        nTextures--;
         pNode->m_lstTextures[nTextures] = AurTextureGet(pNode->m_lstTextureNames.m_pList[nTextures]);
     }
     pNode->AddToFreeList(pNode);
@@ -915,7 +915,7 @@ void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,
     {
         pNode->m_lChildren.m_pList =
             (MdlNode**)(pModelData + (unsigned int)pNode->m_lChildren.m_pList);
-        for (i = 0; i < pNode->m_lChildren.m_nCount; ++i)
+        for (i = 0; i < pNode->m_lChildren.m_nCount; i++)
         {
             pNode->m_lChildren.m_pList[i] =
                 (MdlNode*)(pModelData + (unsigned int)pNode->m_lChildren.m_pList[i]);
@@ -1133,7 +1133,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     {
         pModel->m_lNames.m_pList = 0;
     }
-    for (i = 0; i < pModel->m_lNames.m_nCount; ++i)
+    for (i = 0; i < pModel->m_lNames.m_nCount; i++)
     {
         pModel->m_lNames.m_pList[i] =
             (char*)(pModelData + (unsigned int)pModel->m_lNames.m_pList[i]);
@@ -1148,7 +1148,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     {
         pModel->m_lAnimations.m_pList = 0;
     }
-    for (i = 0; i < pModel->m_lAnimations.m_nCount; ++i)
+    for (i = 0; i < pModel->m_lAnimations.m_nCount; i++)
     {
         pModel->m_lAnimations.m_pList[i] =
             (Animation*)(pModelData + (unsigned int)pModel->m_lAnimations.m_pList[i]);
@@ -1242,7 +1242,7 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
         pModel->m_pSupermodel = 0;
     }
     pModel->ResetFreeLists();
-    for (int i = 0; i < pModel->m_lAnimations.m_nCount; ++i)
+    for (int i = 0; i < pModel->m_lAnimations.m_nCount; i++)
     {
         Animation* pAnimation = pModel->m_lAnimations.m_pList[i];
         ResetMdlNodeLite(pAnimation->m_pRootNode, pModelData, pVertexData);

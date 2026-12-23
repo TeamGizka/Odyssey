@@ -20,7 +20,7 @@ CCollisionMesh::CCollisionMesh(unsigned short nTextResType, unsigned short nBina
 {
     m_nBinaryResType = nBinaryResType;
     m_nTextResType = nTextResType;
-    m_bBinary = 0;
+    m_bBinary = FALSE;
     m_nType = 0;
     m_pRes = NULL;
     m_nAdjacencyCount = 0;
@@ -136,7 +136,7 @@ void CCollisionMesh::GetVertexLocal(int nVertex, Vector* pvVertex)
 // PC 0x0042FFF0
 int CCollisionMesh::LoadMeshBinary(CResWOK* pMesh)
 {
-    m_bBinary = 1;
+    m_bBinary = TRUE;
     m_nType = pMesh->m_pWOKHeader ? pMesh->m_pWOKHeader->m_nType : 0;
     m_avUsePoints[0] = pMesh->GetRelativeUsePoint(0);
     m_avUsePoints[1] = pMesh->GetRelativeUsePoint(1);
@@ -148,7 +148,7 @@ int CCollisionMesh::LoadMeshBinary(CResWOK* pMesh)
 // PC 0x004300F0
 int CCollisionMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
 {
-    m_bBinary = 0;
+    m_bBinary = FALSE;
     return 1;
 }
 

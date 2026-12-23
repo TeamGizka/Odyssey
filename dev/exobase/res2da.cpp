@@ -3,11 +3,11 @@
 // PC 0x0065E5C0
 CRes2DA::CRes2DA()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_n2DASize = 0;
-    m_p2DAData = 0;
+    m_p2DAData = NULL;
     m_p2DAHeader = 0;
-    m_bPacked = 0;
+    m_bPacked = FALSE;
 }
 
 // PC 0x0065E5F0
@@ -20,7 +20,7 @@ int CRes2DA::OnResourceFreed()
 {
     m_bServiced = 0;
     m_n2DASize = 0;
-    m_p2DAData = 0;
+    m_p2DAData = NULL;
     m_p2DAHeader = 0;
     m_bPacked = 0;
     return 1;

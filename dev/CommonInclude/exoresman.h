@@ -842,14 +842,14 @@ public:
     CResMAB();
     virtual ~CResMAB();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
     unsigned char* GetMABDataPtr();
     unsigned int GetMABSize();
-    int IsLoaded();
+    BOOL IsLoaded();
 
-    int m_bServiced;
+    BOOL m_bServiced;
     unsigned int m_nMABSize;
     unsigned char* m_pMABData;
 };
@@ -864,12 +864,12 @@ class CResSSF : public CRes
 public:
     CResSSF();
     virtual ~CResSSF();
-    int IsLoaded();
+    BOOL IsLoaded();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
-    int m_bServiced;
+    BOOL m_bServiced;
 };
 
 
@@ -915,7 +915,7 @@ template <class T, unsigned short nResType> inline CResHelper<T, nResType>::CRes
 {
     m_pRes = NULL;
     m_cResRef = "";
-    m_bRequested = 0;
+    m_bRequested = FALSE;
 }
 
 template <class T, unsigned short nResType> inline CResHelper<T, nResType>::~CResHelper()
@@ -925,7 +925,7 @@ template <class T, unsigned short nResType> inline CResHelper<T, nResType>::~CRe
         if (m_bRequested)
         {
             m_pRes->CancelRequest();
-            m_bRequested = 0;
+            m_bRequested = FALSE;
         }
 
         if (g_pExoResMan->ReleaseResObject(m_pRes) == 0)
@@ -940,7 +940,7 @@ template <class T, unsigned short nResType> inline CResHelper<T, nResType>::~CRe
     }
 }
 
-template <class T, unsigned short nResType> inline void CResHelper<T, nResType>::SetResRef(const CResRef& cResRef, int bRequest)
+template <class T, unsigned short nResType> inline void CResHelper<T, nResType>::SetResRef(const CResRef& cResRef, BOOL bRequest)
 {
     if (!(cResRef == m_cResRef))
     {
@@ -983,7 +983,7 @@ template <class T, unsigned short nResType> inline void CResHelper<T, nResType>:
 
                 if (bRequest)
                 {
-                    m_bRequested = 1;
+                    m_bRequested = TRUE;
                     pRes->Request();
                 }
 
@@ -1625,7 +1625,7 @@ void AsyncRimLoadThreadProc(void* pParameter);
 
 extern CExoResMan* g_pExoResMan;
 
-extern int g_bModifiedSound;
+extern BOOL g_bModifiedSound;
 
 #ifdef _XBOX
 

@@ -3,19 +3,19 @@
 // PC 0x00680D70
 CResLTR::CResLTR()
 {
-    m_pLTRData = 0;
-    m_pData = 0;
+    m_pLTRData = NULL;
+    m_pData = NULL;
     m_nDataSize = 0;
-    m_bServiced = 0;
-    m_pppnLetterTable = 0;
-    m_pppnLetterTable2 = 0;
-    m_pppnLetterTable3 = 0;
-    m_ppnLetterTable = 0;
-    m_ppnLetterTable2 = 0;
-    m_ppnLetterTable3 = 0;
-    m_pnLetterTable = 0;
-    m_pnLetterTable2 = 0;
-    m_pnLetterTable3 = 0;
+    m_bServiced = FALSE;
+    m_pppnLetterTable = NULL;
+    m_pppnLetterTable2 = NULL;
+    m_pppnLetterTable3 = NULL;
+    m_ppnLetterTable = NULL;
+    m_ppnLetterTable2 = NULL;
+    m_ppnLetterTable3 = NULL;
+    m_pnLetterTable = NULL;
+    m_pnLetterTable2 = NULL;
+    m_pnLetterTable3 = NULL;
 }
 // PC 0x00680DB0
 CResLTR::~CResLTR()
@@ -28,98 +28,98 @@ int CResLTR::OnResourceFreed()
     unsigned char j;
 
     m_bServiced = 0;
-    if (m_pnLetterTable != 0)
+    if (m_pnLetterTable != NULL)
     {
         delete m_pnLetterTable;
-        m_pnLetterTable = 0;
+        m_pnLetterTable = NULL;
     }
-    if (m_pnLetterTable2 != 0)
+    if (m_pnLetterTable2 != NULL)
     {
         delete m_pnLetterTable2;
-        m_pnLetterTable2 = 0;
+        m_pnLetterTable2 = NULL;
     }
-    if (m_pnLetterTable3 != 0)
+    if (m_pnLetterTable3 != NULL)
     {
         delete m_pnLetterTable3;
-        m_pnLetterTable3 = 0;
+        m_pnLetterTable3 = NULL;
     }
-    for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
+    for (i = 0; i < m_pLTRData->m_nLetterCount; i++)
     {
-        if (m_ppnLetterTable != 0 && m_ppnLetterTable[i] != 0)
+        if (m_ppnLetterTable != NULL && m_ppnLetterTable[i] != NULL)
         {
             delete m_ppnLetterTable[i];
         }
-        if (m_ppnLetterTable2 != 0 && m_ppnLetterTable2[i] != 0)
+        if (m_ppnLetterTable2 != NULL && m_ppnLetterTable2[i] != NULL)
         {
             delete m_ppnLetterTable2[i];
         }
-        if (m_ppnLetterTable3 != 0 && m_ppnLetterTable3[i] != 0)
+        if (m_ppnLetterTable3 != NULL && m_ppnLetterTable3[i] != NULL)
         {
             delete m_ppnLetterTable3[i];
         }
     }
-    if (m_ppnLetterTable != 0)
+    if (m_ppnLetterTable != NULL)
     {
         delete m_ppnLetterTable;
-        m_ppnLetterTable = 0;
+        m_ppnLetterTable = NULL;
     }
-    if (m_ppnLetterTable2 != 0)
+    if (m_ppnLetterTable2 != NULL)
     {
         delete m_ppnLetterTable2;
-        m_ppnLetterTable2 = 0;
+        m_ppnLetterTable2 = NULL;
     }
-    if (m_ppnLetterTable3 != 0)
+    if (m_ppnLetterTable3 != NULL)
     {
         delete m_ppnLetterTable3;
-        m_ppnLetterTable3 = 0;
+        m_ppnLetterTable3 = NULL;
     }
-    for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
+    for (i = 0; i < m_pLTRData->m_nLetterCount; i++)
     {
-        for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
+        for (j = 0; j < m_pLTRData->m_nLetterCount; j++)
         {
-            if (m_pppnLetterTable[i][j] != 0)
+            if (m_pppnLetterTable[i][j] != NULL)
             {
                 delete m_pppnLetterTable[i][j];
             }
-            if (m_pppnLetterTable2[i][j] != 0)
+            if (m_pppnLetterTable2[i][j] != NULL)
             {
                 delete m_pppnLetterTable2[i][j];
             }
-            if (m_pppnLetterTable3[i][j] != 0)
+            if (m_pppnLetterTable3[i][j] != NULL)
             {
                 delete m_pppnLetterTable3[i][j];
             }
         }
-        if (m_pppnLetterTable[i] != 0)
+        if (m_pppnLetterTable[i] != NULL)
         {
             delete m_pppnLetterTable[i];
         }
-        if (m_pppnLetterTable2[i] != 0)
+        if (m_pppnLetterTable2[i] != NULL)
         {
             delete m_pppnLetterTable2[i];
         }
-        if (m_pppnLetterTable3[i] != 0)
+        if (m_pppnLetterTable3[i] != NULL)
         {
             delete m_pppnLetterTable3[i];
         }
     }
-    if (m_pppnLetterTable != 0)
+    if (m_pppnLetterTable != NULL)
     {
         delete m_pppnLetterTable;
-        m_pppnLetterTable = 0;
+        m_pppnLetterTable = NULL;
     }
-    if (m_pppnLetterTable2 != 0)
+    if (m_pppnLetterTable2 != NULL)
     {
         delete m_pppnLetterTable2;
-        m_pppnLetterTable2 = 0;
+        m_pppnLetterTable2 = NULL;
     }
-    if (m_pppnLetterTable3 != 0)
+    if (m_pppnLetterTable3 != NULL)
     {
         delete m_pppnLetterTable3;
-        m_pppnLetterTable3 = 0;
+        m_pppnLetterTable3 = NULL;
     }
-    m_pLTRData = 0;
-    m_pData = 0;
+    m_pLTRData = NULL;
+    m_pData = NULL;
     m_nDataSize = 0;
     return 1;
 }

@@ -67,20 +67,20 @@ Vector CLYT::GetRoomPosition(int nRoom)
 CLYT::CLYT()
 {
     m_nRoomCount = 0;
-    m_pRoomNames = 0;
-    m_pRoomPositions = 0;
+    m_pRoomNames = NULL;
+    m_pRoomPositions = NULL;
     m_nTrackCount = 0;
-    m_pTrackNames = 0;
-    m_pTrackPositions = 0;
+    m_pTrackNames = NULL;
+    m_pTrackPositions = NULL;
     m_nObstacleCount = 0;
-    m_pObstacleNames = 0;
-    m_pObstaclePositions = 0;
+    m_pObstacleNames = NULL;
+    m_pObstaclePositions = NULL;
     m_nDoorHookCount = 0;
-    m_pDoorHookNames = 0;
-    m_pDoorHookTargets = 0;
-    m_pDoorHookPositions = 0;
-    m_pDoorHookOrientations = 0;
-    m_pDoorHookIds = 0;
+    m_pDoorHookNames = NULL;
+    m_pDoorHookTargets = NULL;
+    m_pDoorHookPositions = NULL;
+    m_pDoorHookOrientations = NULL;
+    m_pDoorHookIds = NULL;
     m_nAPLCount = 0;
     m_pAPLModelNames = 0;
     m_pAPLPositions = 0;

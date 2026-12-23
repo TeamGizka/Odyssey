@@ -813,15 +813,15 @@ void WaveTextureController::Control()
     afKernel[1][2] = fTime * fTime;
     afKernel[1][1] = (2.0f - (4.0f * (fTime * fTime)));
 
-    for (y = 0; y < nHeight; ++y)
+    for (y = 0; y < nHeight; y++)
     {
-        for (x = 0; x < nWidth; ++x)
+        for (x = 0; x < nWidth; x++)
         {
             float fHeight = 0.0f;
             float fOldHeight = m_pfOffsetImage[y * nWidth + x];
-            for (int j = 0; j < 3; ++j)
+            for (int j = 0; j < 3; j++)
             {
-                for (int i = 0; i < 3; ++i)
+                for (int i = 0; i < 3; i++)
                 {
                     int nColumn = (nHeight + x + i - 1) % nWidth;
                     int nRow = (nWidth + y + j - 1) % nHeight;
@@ -845,9 +845,9 @@ void WaveTextureController::Control()
         m_pfOffsetImage[y * nWidth + x] += fImpulse;
     }
 
-    for (y = 0; y < nHeight; ++y)
+    for (y = 0; y < nHeight; y++)
     {
-        for (x = 0; x < nWidth; ++x)
+        for (x = 0; x < nWidth; x++)
         {
             float fHeight = m_pfWaveImage[y * nWidth + x];
             if (fHeight < WATER_WAVE_HEIGHT_MARGIN)
@@ -863,9 +863,9 @@ void WaveTextureController::Control()
     }
 
     unsigned char* pHeight = new unsigned char[nWidth * nHeight];
-    for (y = 0; y < nHeight; ++y)
+    for (y = 0; y < nHeight; y++)
     {
-        for (x = 0; x < nWidth; ++x)
+        for (x = 0; x < nWidth; x++)
         {
             pHeight[y * nWidth + x] = (unsigned char)m_pfWaveImage[y * nWidth + x];
         }

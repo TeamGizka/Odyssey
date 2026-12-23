@@ -756,7 +756,7 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
 // PC 0x0051BC70
 void CGuiPanel::SetBackground(const CResRef& cBackground)
 {
-    m_pBackground->m_cParams.SetFillImage(cBackground, 0);
+    m_pBackground->m_cParams.SetFillImage(cBackground, FALSE);
 }
 // PC 0x0051CAD0
 void CGuiPanel::ConnectControlMoves()
@@ -1016,13 +1016,13 @@ CGuiManager::CGuiManager()
 // PC 0x0051BD50
 int CGuiManager::LoadGuiSounds()
 {
-    C2DA* p2DA = new C2DA("guisounds", 0);
+    C2DA* p2DA = new C2DA("guisounds", FALSE);
 
     if (p2DA == NULL)
     {
         return 0;
     }
-    if (p2DA->Load2DArray() == 0)
+    if (!p2DA->Load2DArray())
     {
         delete p2DA;
         return 0;

@@ -181,7 +181,7 @@ void MaxFace_PostProcess::SetTexIndices(int nChannel, const int* pIndices)
 // PC 0x0059CF20
 MaxFace::MaxFace()
 {
-    ++countmaxfaces;
+    countmaxfaces++;
     m_nSurfaceType = 0;
 }
 // PC 0x0059CF40
@@ -1757,12 +1757,12 @@ MdlNode::MdlNode(char* sName)
     m_pParentNode = 0;
     m_nNodeType = MDL_NODE_HEADER;
     m_nNodeID = 0;
-    ++countnode;
+    countnode++;
     m_vPosition = Vector();
     m_qOrientation = Quaternion();
     m_fScale = 1.0f;
     m_fMaxAnimDistance = 1.0e10f;
-    ++countmodelnodes;
+    countmodelnodes++;
 }
 // PC 0x005A27E0
 void MdlNode::ParseFieldDispatch(char* szField)
@@ -1892,7 +1892,7 @@ void MdlNode::InternalDestructor()
     int i = m_lChildren.m_nCount;
     while (i != 0)
         m_lChildren[--i]->DestructorDispatch();
-    --countnode;
+    countnode--;
 }
 // PC 0x005A2C70
 void MdlNodeTriMesh::InternalDestructor()
@@ -2263,7 +2263,7 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale)
 {
     int nFace;
-    ++countboxes;
+    countboxes++;
     if (!aabbhitcheckcpu)
     {
         if (fScale == 1.0f)
@@ -2797,7 +2797,7 @@ bool Gob::SetObjectScale(float fScale, bool bBaseScale)
     {
         m_fScale = fScale * m_fBaseScale;
     }
-    for (int i = 0; i < m_lstAttachments.m_nCount; ++i)
+    for (int i = 0; i < m_lstAttachments.m_nCount; i++)
     {
         m_lstAttachments[i]->SetObjectScale(m_fScale, false);
     }
@@ -3065,13 +3065,13 @@ inline void MdlNodeLight::BinaryInternalDestructor()
 // PC 0x005AB4E0
 void MaxTree::FreeTheFreeList()
 {
-    for (int i = 0; i < m_lFreeNodes.m_nCount; ++i)
+    for (int i = 0; i < m_lFreeNodes.m_nCount; i++)
     {
         m_lFreeNodes[i]->AsMdlNodeLight()->BinaryInternalDestructor();
     }
     m_lFreeNodes.SetSize(0);
 
-    for (int j = 0; j < m_lFreeTokens.m_nCount; ++j)
+    for (int j = 0; j < m_lFreeTokens.m_nCount; j++)
     {
         D3DRender::DeletePool(m_lFreeTokens[j]);
         m_lFreeTokens[j] = D3DRender::INVALID_POOL;
@@ -4869,8 +4869,8 @@ MdlNodeAABB::MdlNodeAABB(char* sName)
 Gob::Gob(char* sName)
 {
     m_nObjectFlags = GOB_FLAG_LOD_FADING | GOB_FLAG_IN_VIEW_VOLUME | GOB_FLAG_ANIMATE_ALWAYS | GOB_FLAG_LOOSE_BOUNDING_BOX;
-    ++g_nCountOfGobs;
-    ++g_nSpawnedGobs;
+    g_nCountOfGobs++;
+    g_nSpawnedGobs++;
     m_sName[0] = 0;
     if (sName)
     {
@@ -5424,7 +5424,7 @@ int Gob::Amputate(char* sPart)
     {
         Part* pCurrent = lParts[lParts.m_nCount - 1];
         lParts.m_nCount--;
-        for (int i = 0; i < pCurrent->m_lstChildren.m_nCount; ++i)
+        for (int i = 0; i < pCurrent->m_lstChildren.m_nCount; i++)
             lParts.Add(pCurrent->m_lstChildren[i]);
 
         if (m_lstAppendParts.Contains(pCurrent))

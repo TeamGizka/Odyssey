@@ -979,7 +979,7 @@ int Gob::StopOutOfOrderAnimation(char* sName)
         return 0;
     }
 
-    for (nIndex = 0; nIndex < nCount; ++nIndex)
+    for (nIndex = 0; nIndex < nCount; nIndex++)
     {
         AnimRun* pRun = m_lstAnimRuns[nIndex];
         if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
@@ -1147,7 +1147,7 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float 
     }
     if (nFlags & Animation::EVENT_REVERSE)
     {
-        for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; --nIndex)
+        for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; nIndex--)
         {
             if (pAnimation->m_lEvents[nIndex].m_fTime >= fTime && pAnimation->m_lEvents[nIndex].m_fTime < fPreviousTime)
             {
@@ -1157,7 +1157,7 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float 
     }
     else
     {
-        for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; ++nIndex)
+        for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; nIndex++)
         {
             if (pAnimation->m_lEvents[nIndex].m_fTime <= fTime && pAnimation->m_lEvents[nIndex].m_fTime > fPreviousTime)
             {

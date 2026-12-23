@@ -637,7 +637,7 @@ void CGameEffect::UpdateLinked()
 // PC 0x0050FFF0
 void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cElement;
     CResList cList;
     CExoString sValue;

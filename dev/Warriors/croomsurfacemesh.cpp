@@ -18,7 +18,7 @@ void CRoomSurfaceMeshHitInfo::ClearAll(unsigned int nMask, RequirementListCombin
     m_nMaterialMask = nMask & 0xF;
     m_nCombination = nCombination;
     m_nTraversalMask = 0;
-    m_bHit = 0;
+    m_bHit = FALSE;
     m_nHitMaterialMask = 0;
     m_vHitPosition = Vector(0.0f, 0.0f, 0.0f);
 }
@@ -122,7 +122,7 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
         Vector vHit(0.0f, 0.0f, 0.0f);
         if (pWalkMesh->HitCheckGeom(vStart, vEnd, &vHit, &cHitInfo, 1.0f) > 0)
         {
-            hitInfo.m_bHit = 1;
+            hitInfo.m_bHit = TRUE;
             hitInfo.m_vHitPosition = LocalToWorld(vHit);
             hitInfo.m_nHitFace = cHitInfo.m_nOutputType;
             hitInfo.m_nHitMaterialMask = cHitInfo.m_nOutputMaterial;
@@ -133,7 +133,7 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
         vEnd += Vector(0.00070710678f, 0.00070710678f, 0.0f);
         if (pWalkMesh->HitCheckGeom(vStart, vEnd, &vHit, &cHitInfo, 1.0f) > 0)
         {
-            hitInfo.m_bHit = 1;
+            hitInfo.m_bHit = TRUE;
             hitInfo.m_vHitPosition = LocalToWorld(vHit);
             hitInfo.m_nHitFace = cHitInfo.m_nOutputType;
             hitInfo.m_nHitMaterialMask = cHitInfo.m_nOutputMaterial;

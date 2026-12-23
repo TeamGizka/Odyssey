@@ -12594,7 +12594,7 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
     CScriptLocation* pLocation = NULL;
     int nShape;
     float fSize;
-    int bLineOfSight;
+    BOOL bLineOfSight;
     int nObjectFilter;
 
     if (pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pLocation) &&

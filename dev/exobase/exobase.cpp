@@ -364,7 +364,7 @@ CExoBase::CExoBase(CTlkTable* pTlkTable)
 //
 // PC 0x0065DC00
 void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList, const CExoString& sDir,
-                                unsigned short nResType, int bDirectories, int bSorted)
+                                unsigned short nResType, BOOL bDirectories, int bSorted)
 {
     CExoString sPath;
     CExoString sFile;

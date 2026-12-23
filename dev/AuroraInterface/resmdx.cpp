@@ -4,7 +4,7 @@ CResMDX::CResMDX()
 {
     m_bServiced = 0;
     m_nMDXSize = 0;
-    m_pMDXData = 0;
+    m_pMDXData = NULL;
     m_bAllocSuffix = 1;
 }
 CResMDX::~CResMDX()
@@ -26,7 +26,7 @@ int CResMDX::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMDXSize = 0;
-    m_pMDXData = 0;
+    m_pMDXData = NULL;
     return 1;
 }
 int CResMDX::OnResourceServiced()

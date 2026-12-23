@@ -19,7 +19,7 @@ CResWOK::~CResWOK()
 }
 
 // PC 0x00478430
-int CResWOK::OnResourceFreed()
+BOOL CResWOK::OnResourceFreed()
 {
     m_bServiced = FALSE;
     m_nWOKSize = 0;

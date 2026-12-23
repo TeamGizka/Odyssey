@@ -23,7 +23,7 @@ CExoLinkedListNode* CExoLinkedList::AddHead(void* pData)
 {
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pNext = m_pHead;
-    pNode->m_pPrev = 0;
+    pNode->m_pPrev = NULL;
     if (m_pHead)
         m_pHead->m_pPrev = pNode;
     m_pHead = pNode;
@@ -42,7 +42,7 @@ CExoLinkedListNode* CExoLinkedList::AddTail(void* pData)
 {
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pPrev = m_pTail;
-    pNode->m_pNext = 0;
+    pNode->m_pNext = NULL;
     if (m_pTail)
         m_pTail->m_pNext = pNode;
     m_pTail = pNode;
@@ -173,7 +173,7 @@ CExoLinkedListNode* CExoLinkedList::AddBefore(void* pData, CExoLinkedListNode* p
     if (!pPosition)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::AddBefore() Position parameter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pNode = new CExoLinkedListNode();
     pNode->m_pNext = pPosition;
@@ -218,7 +218,7 @@ void* CExoLinkedList::GetAtPos(CExoLinkedListNode* pPosition)
     if (!pPosition)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::GetAtPos() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     return pPosition->m_pData;
 }
@@ -237,13 +237,13 @@ void* CExoLinkedList::GetNext(CExoLinkedListNode*& pPosition) const
     if (!pPosition)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::GetNext() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pNext = pPosition->m_pNext;
     if (!pNext)
     {
         pPosition = pNext;
-        return 0;
+        return NULL;
     }
     pPosition = pNext;
     return pNext->m_pData;
@@ -263,13 +263,13 @@ void* CExoLinkedList::GetPrev(CExoLinkedListNode*& pPosition)
     if (!pPosition)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::GetPreviousg() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pPrev = pPosition->m_pPrev;
     if (!pPrev)
     {
         pPosition = pPrev;
-        return 0;
+        return NULL;
     }
     pPosition = pPrev;
     return pPrev->m_pData;
@@ -289,7 +289,7 @@ void* CExoLinkedList::Remove(CExoLinkedListNode* pPosition)
     if (!pPosition)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::Remove() Position paramter is NULL");
-        return 0;
+        return NULL;
     }
     CExoLinkedListNode* pPrev = pPosition->m_pPrev;
     CExoLinkedListNode* pNext = pPosition->m_pNext;
@@ -339,7 +339,7 @@ void* CExoLinkedList::RemoveHead()
     if (!pNode)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoLinkedList::RemoveHead() Removing from empty List");
-        return 0;
+        return NULL;
     }
     void* pData = pNode->m_pData;
     m_pHead = pNode->m_pNext;

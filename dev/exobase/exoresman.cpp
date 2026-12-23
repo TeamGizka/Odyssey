@@ -707,7 +707,7 @@ unsigned char CResRef::GetLength() const
     unsigned char nLength = 0;
     while (nLength < 16 && m_resRef[nLength])
     {
-        ++nLength;
+        nLength++;
     }
     return nLength;
 }
@@ -972,8 +972,8 @@ CRes::CRes()
     m_pResource = NULL;
     m_pKeyEntry = NULL;
     m_nRefCount = 0;
-    m_bAllocPrefix = 0;
-    m_bAllocSuffix = 0;
+    m_bAllocPrefix = FALSE;
+    m_bAllocSuffix = FALSE;
     m_nFlags = 0;
 }
 
@@ -2980,7 +2980,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
 }
 
 // PC 0x00655D00
-int CExoResMan::Malloc(CRes* pRes)
+BOOL CExoResMan::Malloc(CRes* pRes)
 {
     while (pRes->m_nSize > (unsigned int)m_nAvailableMemory && FreeChunk())
     {
@@ -3954,7 +3954,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
     {
         pRes->m_pKeyEntry->m_pRes = NULL;
     }
-    pRes->Dump(1);
+    pRes->Dump(TRUE);
     if (pRes->m_nFlags & 0x8)
     {
         pRes->m_nFlags |= 0x200;
@@ -4183,7 +4183,7 @@ int CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
 }
 
 // PC 0x00656C80
-int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
+BOOL CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sFileName);
 

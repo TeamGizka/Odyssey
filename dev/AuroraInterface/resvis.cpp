@@ -2,10 +2,10 @@
 // PC 0x0064FBA0
 CResVIS::CResVIS()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nVISSize = 0;
-    m_pVISData = 0;
-    m_bAllocPrefix = 1;
+    m_pVISData = NULL;
+    m_bAllocPrefix = TRUE;
 }
 CResVIS::~CResVIS()
 {
@@ -27,7 +27,7 @@ int CResVIS::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nVISSize = 0;
-    m_pVISData = 0;
+    m_pVISData = NULL;
     return 1;
 }
 int CResVIS::OnResourceServiced()

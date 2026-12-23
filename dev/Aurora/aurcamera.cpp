@@ -192,7 +192,7 @@ int Camera::HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo)
 Vector Camera::MouseDir(int nX, int nY)
 {
     int aViewport[4];
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; i++)
     {
         aViewport[i] = (&m_nViewPortX)[i];
     }
@@ -518,7 +518,7 @@ int Camera::SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
     int nHighest = 0;
     float fHighest = 0.0f;
 
-    for (int i = 0; i < VIEW_SIDE_PLANE_COUNT; ++i)
+    for (int i = 0; i < VIEW_SIDE_PLANE_COUNT; i++)
     {
         Vector vDirection;
         vDirection = cross(

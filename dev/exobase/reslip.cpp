@@ -3,9 +3,9 @@
 // PC 0x00664DD0
 CResLIP::CResLIP()
 {
-    m_bServiced = 0;
+    m_bServiced = FALSE;
     m_nLIPSize = 0;
-    m_pLIPData = 0;
+    m_pLIPData = NULL;
 }
 
 // PC 0x00664DF0
@@ -52,7 +52,7 @@ int CResLIP::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nLIPSize = 0;
-    m_pLIPData = 0;
+    m_pLIPData = NULL;
     return 1;
 }
 

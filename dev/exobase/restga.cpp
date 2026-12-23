@@ -3,16 +3,16 @@
 // PC 0x0065FC30
 CResTGA::CResTGA()
 {
-    m_bDataOwned = 0;
-    m_bColorMapped = 0;
-    m_bRLE = 0;
-    m_bServiced = 0;
+    m_bDataOwned = FALSE;
+    m_bColorMapped = FALSE;
+    m_bRLE = FALSE;
+    m_bServiced = FALSE;
     m_nDataSize = 0;
     m_nRLESize = 0;
-    m_pColorMap = 0;
-    m_pTGAData = 0;
-    m_pHeader = 0;
-    m_bAllocSuffix = 1;
+    m_pColorMap = NULL;
+    m_pTGAData = NULL;
+    m_pHeader = NULL;
+    m_bAllocSuffix = TRUE;
 }
 
 // PC 0x0065FC70
@@ -23,7 +23,7 @@ CResTGA::~CResTGA()
 // PC 0x0065FC80
 int CResTGA::GetTGAAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
 {
-    if (m_pHeader == 0)
+    if (m_pHeader == NULL)
     {
         return 0;
     }
@@ -48,9 +48,9 @@ int CResTGA::OnResourceFreed()
     m_bServiced = 0;
     m_nDataSize = 0;
     m_nRLESize = 0;
-    m_pColorMap = 0;
-    m_pTGAData = 0;
-    m_pHeader = 0;
+    m_pColorMap = NULL;
+    m_pTGAData = NULL;
+    m_pHeader = NULL;
     return 1;
 }
 
@@ -59,7 +59,7 @@ int CResTGA::ReadColorMappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
-    if (m_pTGAData == 0)
+    if (m_pTGAData == NULL)
     {
         return 0;
     }
@@ -194,7 +194,7 @@ int CResTGA::ReadUnmappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
-    if (m_pTGAData == 0)
+    if (m_pTGAData == NULL)
     {
         return 0;
     }

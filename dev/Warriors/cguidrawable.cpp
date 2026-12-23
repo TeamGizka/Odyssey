@@ -2791,7 +2791,7 @@ CGuiScene::CGuiScene()
         return;
     }
     m_pScene->DisableVisibilityGraph();
-    m_pScene->SetFog(0);
+    m_pScene->SetFog(FALSE);
     m_pCamera->SetClipDist(0.1f, 10000.0f);
     m_pCamera->AttachToScene(m_pScene, 3);
     m_nRooms = 0;
