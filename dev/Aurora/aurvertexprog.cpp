@@ -2703,7 +2703,8 @@ bool VertexProgram::CreateDeviceShaderFromAssembled(void* pData, int nSize)
     unsigned int nProgram;
     D3DRender::GenProgramsNV(1, &nProgram);
     D3DRender::BindVertexProgram(nProgram);
-    bool bResult = D3DRender::LoadByteCodeProgramNV(nProgram, pData, nSize, m_pDeclaration);
+    D3DVERTEXELEMENT9* pDeclaration = m_pDeclaration;
+    bool bResult = D3DRender::LoadByteCodeProgramNV(nProgram, pData, nSize, pDeclaration);
     if (bResult)
     {
         m_nProgram = nProgram;
