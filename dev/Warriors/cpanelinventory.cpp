@@ -121,14 +121,14 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
 void CPanelInventory::CheckFilterButton()
 {
     BOOL bShowFilter = m_lFilters.num > 1;
-    m_lblFilterBack.m_bEnabled = bShowFilter;
-    m_lblA.m_bEnabled = bShowFilter;
-    m_lblAText.m_bEnabled = bShowFilter;
-    m_lblFilter.m_bEnabled = bShowFilter;
+    m_lblA.SetEnabledFlag(bShowFilter);
+    m_lblAText.SetEnabledFlag(bShowFilter);
+    m_lblFilter.SetEnabledFlag(bShowFilter);
+    m_lblFilterBack.SetEnabledFlag(bShowFilter);
 
     CGuiExtent cItems = m_lbItems.m_cExtent;
-    int nBottom = cItems.m_nTop + cItems.m_nHeight;
     CGuiExtent cDesc = m_lbDesc.m_cExtent;
+    int nBottom = cItems.m_nTop + cItems.m_nHeight;
     int nTop;
     if (m_lblFilterBack.m_bEnabled)
     {
@@ -139,8 +139,10 @@ void CPanelInventory::CheckFilterButton()
         nTop = m_lblFilter.m_cExtent.m_nTop;
     }
     nTop += INVENTORY_LIST_SPACING;
-    cItems.m_nHeight = cDesc.m_nHeight = nBottom - nTop;
-    cItems.m_nTop = cDesc.m_nTop = nTop;
+    cItems.m_nTop = nTop;
+    cDesc.m_nTop = nTop;
+    cItems.m_nHeight = nBottom - nTop;
+    cDesc.m_nHeight = cItems.m_nHeight;
     m_lbItems.SetExtent(cItems);
     m_lbDesc.SetExtent(cDesc);
 }
