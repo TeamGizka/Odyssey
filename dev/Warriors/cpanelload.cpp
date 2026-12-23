@@ -771,12 +771,13 @@ void CPanelSave::OnEnterButton(CGuiControl* pControl, long nParam)
 {
     if (pControl != NULL)
     {
-        CExoString sSaveName = ((CSaveGameButton*)pControl->AsButton())->m_sSaveName;
+        CSaveGameButton* pButton = (CSaveGameButton*)pControl->AsButton();
+        CExoString sSaveName = pButton->m_sSaveName;
         if (sSaveName.GetLength() > 0)
         {
             CExoString sImage;
             sImage.Format("SAVE:%s\\SaveImage", sSaveName.CStr());
-            sImage = g_pExoBase->m_pExoAliasList->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+            sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
             if (ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
             {
                 m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
