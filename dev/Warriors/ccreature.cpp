@@ -1173,7 +1173,11 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
         }
         else
         {
-            if ((nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f) || nTurnDirection == TURN_RIGHT)
+            if (nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f)
+            {
+                fAngle = -fAngle;
+            }
+            else if (nTurnDirection == TURN_RIGHT)
             {
                 fAngle = -fAngle;
             }
@@ -1214,10 +1218,6 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
     return TRUE;
 }
 
-//
-//
-//
-//
 //
 // The values of the functions below
 #define STATUS_WOUNDED          50
