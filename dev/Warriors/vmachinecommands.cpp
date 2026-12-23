@@ -25722,19 +25722,19 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetDialogSide(int nCommandId,
 int CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     Vector vResult(0.0f, 0.0f, 0.0f);
 
-    if (pCampaign->m_nHexGridSize > 0)
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
     {
         if (nCommandId == COMMAND_CUTSCENE_GET_POSITION)
         {
-            CCutsceneCamera* pCutsceneCameraBehavior = pCampaign->GetCutsceneCameraBehavior();
-            vResult = pCutsceneCameraBehavior->m_pCamera->GetPosition();
+            CCutsceneCamera* pCutsceneCameraBehavior = g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior();
+            Vector vPosition = pCutsceneCameraBehavior->m_pCamera->GetPosition();
+            vResult = vPosition;
         }
         else
         {
-            vResult = pCampaign->GetCutsceneCameraBehavior()->GetYawPitchRoll();
+            vResult = g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->GetYawPitchRoll();
         }
     }
     return pVirtualMachine->StackPushVector(vResult) ? 0 : VM_ERROR_STACK_PUSH;
