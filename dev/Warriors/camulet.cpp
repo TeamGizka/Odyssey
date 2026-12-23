@@ -124,7 +124,8 @@ int CAmulet::SetGem(CGem* pGem, int nSlot)
         }
         return i;
     }
-    m_pGems[nSlot] = pGem;
+    CGem*& pSlot = m_pGems[nSlot];
+    pSlot = pGem;
     return nSlot;
 }
 
