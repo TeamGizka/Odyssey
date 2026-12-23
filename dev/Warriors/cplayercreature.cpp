@@ -2672,6 +2672,15 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 // the columns of henchmen.2da with the default combat mode and its type
 #define HENCHMEN_COLUMN_COMBAT_MODE         2
 #define HENCHMEN_COLUMN_COMBAT_MODE_TYPE    9
+// a henchman's value in a column of henchmen.2da, 0 where the table has none
+inline int GetHenchmenINT(int nHenchman, int nColumn)
+{
+    int nValue = 0;
+    C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+    pHenchmen->GetINTEntry(nHenchman, nColumn, &nValue);
+    return nValue;
+}
+
 // PC 0x004E79D0
 void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -2699,21 +2708,12 @@ void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
             {
                 m_aHenchmen[nHenchman].m_fCombatTime = pRes->ReadFieldFLOAT(&cHenchStruct, "CombatTime", bSuccess, 0.0f);
             }
-            int nCombatMode = 0;
-            C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
-            pHenchmen->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE, &nCombatMode);
-            m_aHenchmen[nHenchman].m_nCombatMode = pRes->ReadFieldDWORD(&cHenchStruct, "CombatMode", bSuccess, nCombatMode);
+            m_aHenchmen[nHenchman].m_nCombatMode = pRes->ReadFieldDWORD(&cHenchStruct, "CombatMode", bSuccess, GetHenchmenINT(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE));
             if (!IsValidCombatMode(nHenchman, m_aHenchmen[nHenchman].m_nCombatMode))
             {
-                nCombatMode = 0;
-                pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
-                pHenchmen->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE, &nCombatMode);
-                m_aHenchmen[nHenchman].m_nCombatMode = nCombatMode;
+                m_aHenchmen[nHenchman].m_nCombatMode = GetHenchmenINT(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE);
             }
-            int nCombatModeType = 0;
-            pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
-            pHenchmen->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE_TYPE, &nCombatModeType);
-            m_aHenchmen[nHenchman].m_nCombatModeType = pRes->ReadFieldDWORD(&cHenchStruct, "CombatModeType", bSuccess, nCombatModeType);
+            m_aHenchmen[nHenchman].m_nCombatModeType = pRes->ReadFieldDWORD(&cHenchStruct, "CombatModeType", bSuccess, GetHenchmenINT(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE_TYPE));
             m_aHenchmen[nHenchman].m_nPortraitType = pRes->ReadFieldINT(&cHenchStruct, "HmPortType", bSuccess, 0);
             m_aHenchmen[nHenchman].m_bFollowPlayer = pRes->ReadFieldINT(&cHenchStruct, "FollowPlayer", bSuccess, 0);
             m_aHenchmen[nHenchman].m_nAppearance = pRes->ReadFieldINT(&cHenchStruct, "CurrAppearance", bSuccess, -1);
