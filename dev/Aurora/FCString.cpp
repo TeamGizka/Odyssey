@@ -1690,7 +1690,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         {
             return;
         }
-        int nChars = 0;
+        int nCount = 0;
         wchar_t* pChar;
         pChar = sText;
         while (pChar != NULL && *pChar != 0)
@@ -1710,15 +1710,15 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             }
             else if (*pChar != L'\n')
             {
-                nChars++;
+                nCount++;
             }
             pChar++;
         }
-        if (bNotReady || nChars == 0 || pDevice == NULL || !bInD3dScene)
+        if (bNotReady || nCount == 0 || pDevice == NULL || !bInD3dScene)
         {
             return;
         }
-        int nVertices = 0;
+        nCount = 0;
         FCStringVertex* pVertices;
         HRESULT hResult;
         D3DRender::SetQuadIndexBuffer(FCSTRING_MAX_QUADS);
@@ -1741,7 +1741,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         pMetaFont->GetHeight();
         for (pChar = sText; *pChar != 0; pChar++)
         {
-            if (nVertices >= FCSTRING_MAX_VERTICES)
+            if (nCount >= FCSTRING_MAX_VERTICES)
             {
                 break;
             }
@@ -1778,7 +1778,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             {
                 fTop = pMetaFont->m_nFlags * g_ScrYScale * fScale * fScaleY + fCursorY;
             }
-            float fBottom = fTop + pFontCache->m_nCellHeight * g_ScrYScale * fScale * fScaleY;
+            float fHeight = pFontCache->m_nCellHeight * g_ScrYScale * fScale * fScaleY;
 
             pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fTop, 0.0f, 1.0f);
             pVertices->m_nColor = nColor;
@@ -1790,17 +1790,17 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             pVertices->m_fU = fRightU;
             pVertices->m_fV = fTopV;
             pVertices++;
-            pVertices->m_vPosition = D3DXVECTOR4(fRight, fBottom, 0.0f, 1.0f);
+            pVertices->m_vPosition = D3DXVECTOR4(fRight, fTop + fHeight, 0.0f, 1.0f);
             pVertices->m_nColor = nColor;
             pVertices->m_fU = fRightU;
             pVertices->m_fV = fBottomV;
             pVertices++;
-            pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fBottom, 0.0f, 1.0f);
+            pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fTop + fHeight, 0.0f, 1.0f);
             pVertices->m_nColor = nColor;
             pVertices->m_fU = fLeftU;
             pVertices->m_fV = fBottomV;
             pVertices++;
-            nVertices += 4;
+            nCount += 4;
 
             CharPair cNext;
             cNext.m_wChar = pChar[1];
@@ -1913,7 +1913,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
     //
     //
     //
-        if (RenderSystem::LogError(hResult = pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices >> 1), __FILE__, __LINE__))
+        if (RenderSystem::LogError(hResult = pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nCount, 0, nCount >> 1), __FILE__, __LINE__))
         {
             DebugBreak();
         }
