@@ -2849,6 +2849,11 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
     return FALSE;
 }
 
+inline unsigned long GetStringRef(const CExoLocString& lsValue)
+{
+    return lsValue.m_dwStringRef;
+}
+
 // PC 0x006528C0
 BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
                                       const CExoLocString& lsValue,
@@ -2872,7 +2877,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     }
 
     unsigned int nSize = 4;
-    unsigned int dwStringRef = lsValue.m_dwStringRef;
+    unsigned int dwStringRef = GetStringRef(lsValue);
     if (dwStringRef == 0xFFFFFFFF)
     {
         sString = lsValue.m_sString;
@@ -2887,9 +2892,9 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pDataField;
     *pData = nSize;
     pData++;
-    *pData = lsValue.m_dwStringRef;
+    *pData = GetStringRef(lsValue);
     pData++;
-    if (lsValue.m_dwStringRef == 0xFFFFFFFF)
+    if (GetStringRef(lsValue) == 0xFFFFFFFF)
     {
         *pData = nLength;
         pData++;
@@ -3006,11 +3011,6 @@ int CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
     return WriteGFFData(file, (unsigned int&)nResType);
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
