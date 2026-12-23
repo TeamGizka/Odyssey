@@ -1415,6 +1415,7 @@ void CCombatAI::SetInitialProbabilities()
 {
     C2DA* pTable = g_pRules->Get2DArrays()->GetCombatAIProbTable();
     int nRow = 0;
+    BOOL bFound = FALSE;
     if (m_pCreature->GetUseDefaultStyleAI())
     {
         CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
@@ -1440,13 +1441,14 @@ void CCombatAI::SetInitialProbabilities()
                 m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
             }
             pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+            bFound = TRUE;
         }
     }
     else
     {
-        nRow = m_pCreature->GetCombatTemplate();
-        if (nRow != 0)
+        if (m_pCreature->GetCombatTemplate() != 0)
         {
+            nRow = m_pCreature->GetCombatTemplate();
             pTable->GetFLOATEntry(nRow, "ProbAttack", &m_afBaseProbabilities[0]);
             pTable->GetFLOATEntry(nRow, "ProbBlock", &m_afBaseProbabilities[1]);
             pTable->GetFLOATEntry(nRow, "ProbHeal", &m_afBaseProbabilities[2]);
@@ -1463,9 +1465,10 @@ void CCombatAI::SetInitialProbabilities()
                 m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
             }
             pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+            bFound = TRUE;
         }
     }
-    if (nRow == 0)
+    if (!bFound)
     {
         m_afBaseProbabilities[0] = m_pCreature->m_pCombatProbabilities[0];
         m_afBaseProbabilities[1] = m_pCreature->m_pCombatProbabilities[1];
