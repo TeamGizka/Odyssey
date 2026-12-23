@@ -30,14 +30,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     StartLoadFromLayout("lti_stance");
     InitControl(m_btnInfo, "ButtonInfo", TRUE);
     InitControl(m_btnRemap, "ButtonRemap", TRUE);
-    if (pPlayer->GetLevelUpDisabled())
-    {
-        m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnInfo.SetMouseEnabled(FALSE);
-        m_btnRemap.SetMouseEnabled(FALSE);
-    }
-    else
+    if (!pPlayer->GetLevelUpDisabled())
     {
         m_btnInfo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
         m_btnInfo.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
@@ -46,9 +39,19 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         m_btnRemap.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyle::OnMapStyles);
         m_btnRemap.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);
     }
+    else
+    {
+        m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnInfo.SetMouseEnabled(FALSE);
+        m_btnRemap.SetMouseEnabled(FALSE);
+    }
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
-        m_btnBack.AsButton()->m_cText.SetStrRef(115254);
+    {
+        CGuiButton* pButton = m_btnBack.AsButton();
+        pButton->m_cText.SetStrRef(115254);
+    }
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_SELECT, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);
@@ -81,9 +84,6 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     SetActiveControl(pPlayer->GetLevelUpDisabled() ? &m_btnBack : &m_btnInfo, FALSE);
     LoadPage();
 }
-
-
-
 
 
 
