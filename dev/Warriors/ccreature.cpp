@@ -3776,8 +3776,14 @@ void CCreature::ToggleWeaponStreak(int bEnabled)
                 CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pWeapons[nWeapon];
                 if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
                 {
-                    Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
-                    pModel->PlayAnimation(bEnabled ? "open" : "closed", 1.0f, 3, 0.0f, -1.0f, NULL);
+                    if (bEnabled)
+                    {
+                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("open", 1.0f, 3, 0.0f, -1.0f, NULL);
+                    }
+                    else
+                    {
+                        pWeapon->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("closed", 1.0f, 3, 0.0f, -1.0f, NULL);
+                    }
                     AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled != 0);
                 }
             }
@@ -4408,12 +4414,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 }
 
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
