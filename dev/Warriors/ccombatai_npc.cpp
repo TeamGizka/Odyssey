@@ -3075,7 +3075,8 @@ void CCombatAI::FindAttackingMoves()
                 if ((nAIMoveType == AIMOVETYPE_ATTACK_QUICK || nAIMoveType == AIMOVETYPE_ATTACK_POWER || nAIMoveType == AIMOVETYPE_ATTACK_AREA || nAIMoveType == AIMOVETYPE_CHI) &&
                     (nMoveFlag & nMovesLearned) == nMoveFlag && nUnlockLevel <= 0 && !m_pCreature->AsCPlayerCreature())
                 {
-                    if (g_pAppBase->GetCombat()->GetMoveNextMove(nAnimation, nStyle) < 0)
+                    int nNextMove = g_pAppBase->GetCombat()->GetMoveNextMove(nAnimation, nStyle);
+                    if (nNextMove < 0)
                     {
                         int nDamageRange = GetDamageRange(nDamage);
                         m_lAttackingMoves[nDamageRange].Add(nMove);
