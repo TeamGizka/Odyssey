@@ -29539,7 +29539,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
     }
     CGameObject* pObject;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
-        pObject != NULL && pObject->GetEffects())
+        pObject != NULL && pObject->GetEffects() && pObject != NULL)
     {
         int bAppliedEffect = TRUE;
         unsigned short nEffect;
@@ -29553,7 +29553,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
             nEffect = pObject->GetCGameObject_Effects()->m_nEffectListPosition;
         }
         CExoArrayList<CGameEffect*>* plEffects = pObject->GetCGameObject_Effects()->GetEffectList();
-        for (; nEffect < plEffects->GetSize(); nEffect++)
+        while (nEffect < plEffects->GetSize())
         {
             if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
             {
@@ -29563,6 +29563,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
                     break;
                 }
             }
+            nEffect++;
         }
         CGameEffect* pEffect;
         if (nEffect >= plEffects->GetSize())
