@@ -646,13 +646,13 @@ bool Camera::SetupRenderTransforms()
     }
     else
     {
-        D3DRender::SetOrthoTransform(0.0f, fAspect * m_fViewPlaneScale, 0.0f, m_fViewPlaneScale,
-                                     m_fNearClip, m_fFarClip);
+        D3DRender::SetOrthoTransform(0.0, (double)(fAspect * m_fViewPlaneScale), 0.0,
+                                     m_fViewPlaneScale, m_fNearClip, m_fFarClip);
 
         m_lstViewVolume[VIEW_PLANE_LEFT] = Plane(Vector(-1.0f, 0.0f, 0.0f), 0.0f);
-        m_lstViewVolume[VIEW_PLANE_RIGHT] = Plane(Vector(1.0f, 0.0f, 0.0f), -(fAspect * m_fViewPlaneScale));
+        m_lstViewVolume[VIEW_PLANE_RIGHT] = Plane(Vector(1.0f, 0.0f, 0.0f), -fAspect * m_fViewPlaneScale);
         m_lstViewVolume[VIEW_PLANE_TOP] = Plane(Vector(0.0f, -1.0f, 0.0f), 0.0f);
-        m_lstViewVolume[VIEW_PLANE_BOTTOM] = Plane(Vector(0.0f, 1.0f, 0.0f), -m_fViewPlaneScale);
+        m_lstViewVolume[VIEW_PLANE_BOTTOM] = Plane(Vector(0.0f, 1.0f, 0.0f), -(m_fViewPlaneScale));
     }
 
     const Vector& vPosition = m_vPosition;
