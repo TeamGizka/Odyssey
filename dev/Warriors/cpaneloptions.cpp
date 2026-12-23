@@ -1995,7 +1995,7 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
             CGuiButtonToggle* pToggle = new CGuiButtonToggle();
             pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
             pToggle->m_bIsSelected = FALSE;
-            pToggle->m_cText.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+            pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bIsSelected ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
             cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
             pToggle->SetExtent(cToggleExtent);
             lToggles[nIndex] = pToggle;
