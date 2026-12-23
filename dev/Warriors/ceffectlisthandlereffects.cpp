@@ -5683,7 +5683,8 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
     C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
     int nRow = pEffect->GetRowIndex();
     CCreature* pCreature = pObject->AsCCreature();
-    int bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) != 0;
+    int nSubType = pEffect->m_nSubType;
+    int bUnblockable = (nSubType & CGameEffect::SUBTYPE_MAGICAL) != 0;
     int bScaled = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
     int bDamage = 0;
@@ -5714,7 +5715,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
             float fModified = fAmount;
             if (bDamage)
             {
-                fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->m_nSpellId, pEffect->m_oidCreator, pEffect->GetSubType() == EFFECT_SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
+                fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->GetSpellId(), pEffect->m_oidCreator, pEffect->GetSubType() == EFFECT_SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
             }
             if (nFloaty > 0)
             {
