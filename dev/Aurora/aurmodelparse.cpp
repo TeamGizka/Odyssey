@@ -66,7 +66,8 @@ int Parse(char* sText, Vector& vVector)
 // PC 0x005B6670
 void Parse(char* sText, char* sValue)
 {
-    if (sscanf(sText, "%s", sValue) == 0)
+    int nRead = sscanf(sText, "%s", sValue);
+    if (nRead == 0)
     {
         *sValue = 0;
     }
