@@ -537,6 +537,7 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
 {
     Vector vSide;
     Vector vCapsule;
+    Vector vOther;
     Vector vBone;
     Vector vDelta;
     vCapsule = *pCollision->GetEnd2() - pCollision->m_vCenter;
@@ -555,7 +556,6 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
     vPerpendicular = cross(vEnd, vBone);
     vDelta = vPosition - pCollision->m_vCenter;
     normalizedcross(vSide, vCapsule, vDelta);
-    Vector vOther;
     vOther = cross(vSide, vCapsule);
     float fDeltaCapsule = vDelta * vCapsule;
     float fDeltaOther = vDelta * vOther;
@@ -565,53 +565,52 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
     float fPerpendicularOther = vPerpendicular * vOther;
     float fPerpendicularSide = vPerpendicular * vSide;
     float fPerpendicularCapsule = vPerpendicular * vCapsule;
-    float fRadiusSquared = fRadius * fRadius;
     float fLow = 0.0f;
     bool bFound = false;
     bool bLast = false;
-    float fAngle = 0.08726646f;
+    float fRadiusSquared = fRadius * fRadius;
+    float fHigh = 0.08726646f;
     do
     {
-        if (fAngle >= fLength)
+        if (fHigh >= fLength)
         {
-            fAngle = fLength;
+            fHigh = fLength;
             bLast = true;
         }
-        float fCos = cosf(fAngle);
-        float fSin = sinf(fAngle);
+        float fCos = cosf(fHigh);
+        float fSin = sinf(fHigh);
         float fOther = (fPerpendicularOther * fSin + fCos * fBoneOther) * fBoneLength + fDeltaOther;
         float fSide = (fPerpendicularSide * fSin + fCos * fBoneSide) * fBoneLength;
         float fAlong = (fSin * fPerpendicularCapsule + fCos * fBoneCapsule) * fBoneLength + fDeltaCapsule;
-        fSide *= fSide;
-        fOther *= fOther;
-        if (fOther + fSide >= fRadiusSquared ||
-            (fAlong < 0.0f && fAlong * fAlong + fOther + fSide >= fRadiusSquared) ||
-            (fAlong > fCapsuleLength && (fAlong - fCapsuleLength) * (fAlong - fCapsuleLength) + fOther + fSide >= fRadiusSquared))
+        float fSideSquared = fSide * fSide;
+        float fOtherSquared = fOther * fOther;
+        if (fOtherSquared + fSideSquared >= fRadiusSquared ||
+            (fAlong < 0.0f && fAlong * fAlong + fOtherSquared + fSideSquared >= fRadiusSquared) ||
+            (fAlong > fCapsuleLength && (fAlong - fCapsuleLength) * (fAlong - fCapsuleLength) + fOtherSquared + fSideSquared >= fRadiusSquared))
         {
             bFound = true;
             bLast = true;
         }
-        fAngle += 0.08726646f;
+        fHigh += 0.08726646f;
     } while (!bLast);
     if (!bFound)
     {
         return 2;
     }
 
-    float fHigh = fAngle;
     while (fLow + 0.0017453292f < fHigh)
     {
-        fAngle = (fHigh + fLow) * 0.5f;
+        float fAngle = (fHigh + fLow) * 0.5f;
         float fCos = cosf(fAngle);
         float fSin = sinf(fAngle);
         float fOther = (fPerpendicularOther * fSin + fCos * fBoneOther) * fBoneLength + fDeltaOther;
         float fSide = (fPerpendicularSide * fSin + fCos * fBoneSide) * fBoneLength;
         float fAlong = (fSin * fPerpendicularCapsule + fCos * fBoneCapsule) * fBoneLength + fDeltaCapsule;
-        fSide *= fSide;
-        fOther *= fOther;
-        if (fOther + fSide >= fRadiusSquared ||
-            (fAlong < 0.0f && fAlong * fAlong + fOther + fSide >= fRadiusSquared) ||
-            (fAlong > fCapsuleLength && (fAlong - fCapsuleLength) * (fAlong - fCapsuleLength) + fOther + fSide >= fRadiusSquared))
+        float fSideSquared = fSide * fSide;
+        float fOtherSquared = fOther * fOther;
+        if (fOtherSquared + fSideSquared >= fRadiusSquared ||
+            (fAlong < 0.0f && fAlong * fAlong + fOtherSquared + fSideSquared >= fRadiusSquared) ||
+            (fAlong > fCapsuleLength && (fAlong - fCapsuleLength) * (fAlong - fCapsuleLength) + fOtherSquared + fSideSquared >= fRadiusSquared))
         {
             fHigh = fAngle;
         }
