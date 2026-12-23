@@ -1441,7 +1441,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     }
     CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
     CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidSecond);
-    if (oidSecond == oidFirst)
+    if (oidFirst == oidSecond)
     {
         bSameObject = TRUE;
     }
@@ -1619,8 +1619,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
         fPan = -fPan;
     }
     float fHalfAngle = (fAngle * DEG_TO_RAD) * 0.5f;
-    float fSin = sin(fHalfAngle);
-    vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * fSin, vUp.m_fY * fSin, vUp.m_fZ * fSin) * vOffset;
+    vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * sin(fHalfAngle), vUp.m_fY * sin(fHalfAngle), vUp.m_fZ * sin(fHalfAngle)) * vOffset;
     if (nShotType == 0)
     {
         if (nShotLength < 3)
