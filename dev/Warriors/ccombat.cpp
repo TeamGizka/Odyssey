@@ -612,8 +612,6 @@ void CCombat::CombatCameraUpdate()
 //
 //
 //
-//
-//
 
 // PC 0x00434B90
 void CCombat::SelectNextCombatTarget(int bLeft)
@@ -634,14 +632,15 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                 int nNumParticipants = pTrigger->GetCombatAreaInfo()->m_lParticipants.num;
                 CObjectId oidParticipant;
                 CWalkHitInfo cHitInfo;
+                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
                 for (int j = 0; j < nNumParticipants; j++)
                 {
                     oidParticipant = pTrigger->GetCombatAreaInfo()->GetParticipant(j);
                     CGameObject* pObject = pCampaign->GetGameObject(oidParticipant);
                     if (pObject && pObject->m_oidSelf != pPlayer->m_oidSelf)
                     {
-                        Vector vEnd = pObject->GetPosition();
                         Vector vStart = pPlayer->m_cPositional.m_vPosition;
+                        Vector vEnd = pObject->GetPosition();
                         vStart.m_fZ += pPlayer->m_pAppearance->GetHeight();
                         vEnd.m_fZ += pPlayer->m_pAppearance->GetHeight();
                         if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->m_pAppearance->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
@@ -653,16 +652,17 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                         {
                             continue;
                         }
-                        int k;
-                        for (k = 0; k < nNumTargets; k++)
+                        BOOL bListed = FALSE;
+                        for (int k = 0; k < nNumTargets; k++)
                         {
                             CObjectId oidListed = ppTargets[k]->m_oidTarget;
                             if (oidParticipant == oidListed)
                             {
+                                bListed = TRUE;
                                 break;
                             }
                         }
-                        if (k < nNumTargets)
+                        if (bListed)
                         {
                             continue;
                         }
