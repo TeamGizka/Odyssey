@@ -646,7 +646,7 @@ void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
         {
             Vector vMinimum;
             Vector vMaximum;
-            m_cSurfaceMesh.m_vWorldPosition = m_vPosition;
+            m_cSurfaceMesh.m_vWorldPosition = GetPosition();
             Vector vAxis(0.0f, 0.0f, 1.0f);
             m_cSurfaceMesh.m_qOrientation =
                 Quaternion(vAxis,
@@ -800,7 +800,7 @@ BOOL CSWSPlaceable::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
         {
             CSWSArea* pArea = pTarget->GetArea();
             if (pArea == GetArea())
-                vTargetPosition = pTarget->m_vPosition;
+                vTargetPosition = pTarget->GetPosition();
             else
                 return FALSE;
         }

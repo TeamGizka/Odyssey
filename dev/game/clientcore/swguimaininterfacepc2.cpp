@@ -3927,7 +3927,7 @@ void CSWGuiMainInterface::ClearOneAction()  // PC 0x00688790
 {
     if (m_btnClearone.m_bVisible != 0)
     {
-        if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(
+        if (g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
                 32, OBJECT_INVALID, OBJECT_INVALID, 0) == 0)
         {
             OnCombatYButton();
@@ -4012,7 +4012,7 @@ void CSWGuiMainInterface::SelectPrevPersonalAction(int nMenu)  // PC 0x006888E0
     if (nMenu >= 0 && nMenu < 4 &&
         m_aPersonalActionLists[nMenu].num != 0)
     {
-        CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
+        CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         CSWCCreature* pPlayer = pParty->GetPlayerCharacter();
 
         CSWGuiInterfaceAction* pPrev = NULL;
@@ -4150,7 +4150,7 @@ void CSWGuiMainInterface::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x00
 {
     pExtent->m_nTop = 3;
     CClientOptions* pOptions =
-        g_pAppManager->m_pClientExoApp->GetClientOptions();
+        g_pAppManager->GetClientExoApp()->GetClientOptions();
     BOOL bShowGUI;
     if (pOptions != NULL)
     {
@@ -4192,7 +4192,7 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
 #endif
 
     Vector vPosition;
-    CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
+    CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     CSWCObject* pObject = pClientExoApp->GetGameObject(m_oidObject);
     if (pObject != NULL)
     {
@@ -4210,17 +4210,17 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
             {
                 CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
 #ifdef _XBOX
-                g_pAppManager->m_pClientExoApp->GetModuleCamera();
+                g_pAppManager->GetClientExoApp()->GetModuleCamera();
 #endif
                 Vector vScreen =
-                    g_pAppManager->m_pClientExoApp->GetModuleCamera()
+                    g_pAppManager->GetClientExoApp()->GetModuleCamera()
                         ->MapToScreen(pModel->GetPosition(), true);
                 m_nScreenX =
-                    (short)(g_pAppManager->m_pClientExoApp->GetSWGuiManager()
+                    (short)(g_pAppManager->GetClientExoApp()->GetSWGuiManager()
                                 ->m_nWidth *
                             vScreen.m_fX);
                 m_nScreenY =
-                    (short)(g_pAppManager->m_pClientExoApp->GetSWGuiManager()
+                    (short)(g_pAppManager->GetClientExoApp()->GetSWGuiManager()
                                 ->m_nHeight *
                             vScreen.m_fY);
             }
@@ -4367,7 +4367,7 @@ static inline CClientExoApp* ClientExoAppLate2(CAppManager* p)
 
 static inline CClientExoApp* ClientExoAppLate1(CAppManager* p)
 {
-    return p->m_pClientExoApp;
+    return p->GetClientExoApp();
 }
 
 static inline void TraceFloatyText()
@@ -4652,12 +4652,12 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
 {
     if (m_aSelectedMenu[m_nTargetType] != 0xff)
     {
-        CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pPlayer =
             pClientApp->GetSWParty()->GetPlayerCharacter();
         CSWGuiInterfaceAction* pAction =
             &m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                 .element[m_nSelectedAction];
+                 [m_nSelectedAction];
 
         if (pPlayer != NULL && pAction != NULL)
         {
@@ -4797,7 +4797,7 @@ void CSWGuiMainInterface::OnNonCombatXButton()
     if (m_nTargetType == 4)
     {
         CSWCCreature* pPlayer =
-            g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter();
+            g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
         pPlayer->SetCombatMode(1);
         m_pManager->PlayGuiSound(8);
         OnCombatXButton(41);
@@ -4808,7 +4808,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
 {
     if (nState != 0)
     {
-        CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
+        CClientExoApp* pClientApp = g_pAppManager->GetClientExoApp();
         CSWCCreature* pPlayer =
             pClientApp->GetSWParty()->GetPlayerCharacter();
         CSWSCreature* pServerCreature =
@@ -4955,12 +4955,12 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 m_aSelectedPersonalActions[m_nTargetType]
                                           [m_aSelectedMenu[m_nTargetType]] =
                     m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                        .element[m_nSelectedAction].m_nAction;
+                        [m_nSelectedAction].m_nAction;
                 m_aPersonalActions[m_aSelectedMenu[m_nTargetType]].SetIcon(
                     m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                        .element[m_nSelectedAction].m_resIcon,
+                        [m_nSelectedAction].m_resIcon,
                     m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                        .element[m_nSelectedAction].m_bEnabled,
+                        [m_nSelectedAction].m_bEnabled,
                     2);
                 m_fActionDescriptionTimer = -1.0f;
                 m_pManager->PlayGuiSound(7);
@@ -4989,12 +4989,12 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 m_aSelectedPersonalActions[m_nTargetType]
                                           [m_aSelectedMenu[m_nTargetType]] =
                     m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                        .element[m_nSelectedAction].m_nAction;
+                        [m_nSelectedAction].m_nAction;
                 m_aPersonalActions[m_aSelectedMenu[m_nTargetType]].SetIcon(
                     m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                        .element[m_nSelectedAction].m_resIcon,
+                        [m_nSelectedAction].m_resIcon,
                     m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
-                        .element[m_nSelectedAction].m_bEnabled,
+                        [m_nSelectedAction].m_bEnabled,
                     1);
                 m_fActionDescriptionTimer = -1.0f;
                 m_pManager->PlayGuiSound(7);
@@ -5048,7 +5048,7 @@ void CSWGuiMainInterfaceChar::SetDestination(int nPosition, int nCount, CSWGuiMa
 // Xbox 0x000D9530
 void CSWGuiMainInterface::StartRotation()
 {
-    int nCount = g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters();
+    int nCount = g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters();
     if (nCount > 1)
     {
         m_fPortraitTransitionTime = 0.25f;

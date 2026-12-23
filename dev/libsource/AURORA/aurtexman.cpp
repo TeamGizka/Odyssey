@@ -2153,7 +2153,7 @@ CAurTexture* CAurTexture::GetReferencedTexture()
 {
     if (m_pReferenced.m_pObject != NULL)
     {
-        return (CAurTexture*)m_pReferenced.m_pObject;
+        return m_pReferenced.m_pObject;
     }
     return this;
 }

@@ -18,7 +18,7 @@
 // PC 0x00471430  Xbox 0x002AD8A0
 inline Vector Material::GetBumpMapSpecularColor()
 {
-    CAurTexture* pBumpMap = (CAurTexture*)m_pBumpMap.m_pObject;
+    CAurTexture* pBumpMap = m_pBumpMap.m_pObject;
     return pBumpMap->GetSpecularColor();
 }
 
@@ -345,7 +345,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,
     if (bBumpedOut)
     {
         GLRender::SetActiveTexture(0);
-        ((CAurTexture*)pPart->m_pMaterial->m_pTexture3.m_pObject)->Bind();
+        (pPart->m_pMaterial->m_pTexture3.m_pObject)->Bind();
         if (pPart->m_pMaterial->m_lstBlendSrc.m_nCount > 1)
             pPart->m_pMaterial->SetBlendingMode(1);
         RenderFlat(pPrimitive);

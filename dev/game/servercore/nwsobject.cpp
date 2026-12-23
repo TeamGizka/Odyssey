@@ -3149,7 +3149,7 @@ CSWSArea* CSWSObject::GetArea()
 {
     CGameObject* pObject = NULL;
 
-    CGameObjectArray* pArray = g_pAppManager->m_pServerExoApp->GetObjectArray();
+    CGameObjectArray* pArray = g_pAppManager->GetServerExoApp()->GetObjectArray();
 
     EXOXBOXASSERT(pArray);
     pArray->GetGameObject(m_oidArea, &pObject);
@@ -3182,7 +3182,7 @@ void CSWSObject::SetDialogDelay(float fDelay)
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(
         &m_nDialogStartDay, &m_nDialogStartTime);
 
-    CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
+    CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
     pServerExoApp->GetWorldTimer()->AddWorldTimes(
         m_nDialogStartDay, m_nDialogStartTime, 0,
         (unsigned __int64)(CWorldTimer::MILLISECONDS_IN_SECOND * fDelay),
