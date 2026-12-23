@@ -511,22 +511,14 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     CExoString sButton("_ButtonHench");
     CExoString sName;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int nCurrentHenchman;
-    if (pPlayer != NULL)
-    {
-        nCurrentHenchman = pPlayer->m_nCurrentHenchman;
-        if (nCurrentHenchman > PLAYER_NUM_HENCHMEN)
-        {
-            nCurrentHenchman = 0;
-            m_btnAttack.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_btnAttack.SetMouseEnabled(FALSE);
-            m_btnSupport.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_btnSupport.SetMouseEnabled(FALSE);
-        }
-    }
-    else
+    int nCurrentHenchman = pPlayer != NULL ? pPlayer->m_nCurrentHenchman : 0;
+    if (nCurrentHenchman > PLAYER_NUM_HENCHMEN)
     {
         nCurrentHenchman = 0;
+        m_btnAttack.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnAttack.SetMouseEnabled(FALSE);
+        m_btnSupport.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnSupport.SetMouseEnabled(FALSE);
     }
     int nIndex = -1;
     C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
@@ -537,7 +529,7 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
         {
             sName = CExoString(nIndex + 1) + sButton;
             InitControl(m_btnHenchman[nIndex], sName, TRUE);
-            m_btnHenchman[nIndex].m_nUserData = nHenchman;
+            m_btnHenchman[nIndex].SetUserData(nHenchman);
             m_btnHenchman[nIndex].AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelHenchmen::OnEnter);
             m_btnHenchman[nIndex].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelHenchmen::OnSelect);
             m_btnHenchman[nIndex].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelHenchmen::OnSelect);
