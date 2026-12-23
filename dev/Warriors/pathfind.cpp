@@ -665,15 +665,14 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
         fY = max(fY, m_fOriginY);
 
 
-
         fY = min(fY, m_fHeight + m_fOriginY);
 
 
 
     }
 
-    float fGridY = (fY - m_fOriginY) / m_fCellSize - 0.5;
     float fGridX = fX - m_fOriginX;
+    float fGridY = (fY - m_fOriginY) / m_fCellSize - 0.5;
     int nRow;
     if (fGridY < 0.0f)
     {
@@ -681,23 +680,22 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
     }
     else
     {
-        int nThirds = (int)(fGridY + fGridY);
-        if (nThirds % 3)
+        if ((int)(fGridY + fGridY) % 3)
         {
             nRow = 1 - (int)(fGridY * -2.0f) / 3;
         }
         else
         {
-            nRow = nThirds / 3;
+            nRow = (int)(fGridY + fGridY) / 3;
             bOnRowEdge = TRUE;
         }
     }
+    float fColumnX = fGridX;
     if (nRow % 2)
     {
-        fGridX = fGridX - m_fHalfCellWidth;
+        fColumnX = fGridX - m_fHalfCellWidth;
     }
-
-    int nColumn = (int)(fGridX / (m_fHalfCellWidth + m_fHalfCellWidth));
+    int nColumn = (int)(fColumnX / (m_fHalfCellWidth + m_fHalfCellWidth));
     unsigned long nCell = nColumn + nRow * m_nColumns;
     if (bOnRowEdge)
     {
@@ -715,28 +713,30 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
             if (nColumn % 2 == 0)
             {
                 nCell = GetNeighbourOfCell(nCell, 5);
-                if (!CellContainsPoint(nCell, fX, fY))
+                if (CellContainsPoint(nCell, fX, fY))
                 {
-                    for (nDirection = 0; nDirection < 6; nDirection++)
+                    return nCell;
+                }
+                for (nDirection = 0; nDirection < 6; nDirection++)
+                {
+                    if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
                     {
-                        if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
-                        {
-                            return GetNeighbourOfCell(nCell, nDirection);
-                        }
+                        return GetNeighbourOfCell(nCell, nDirection);
                     }
                 }
             }
             else
             {
                 nCell = GetNeighbourOfCell(nCell, 0);
-                if (!CellContainsPoint(nCell, fX, fY))
+                if (CellContainsPoint(nCell, fX, fY))
                 {
-                    for (nDirection = 0; nDirection < 6; nDirection++)
+                    return nCell;
+                }
+                for (nDirection = 0; nDirection < 6; nDirection++)
+                {
+                    if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
                     {
-                        if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
-                        {
-                            return GetNeighbourOfCell(nCell, nDirection);
-                        }
+                        return GetNeighbourOfCell(nCell, nDirection);
                     }
                 }
             }
