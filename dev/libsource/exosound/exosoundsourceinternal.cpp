@@ -1280,7 +1280,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  //
         }
         m_nGroupVolume = pGroup->m_nVolume;
         SetVolume(m_nVolume, FALSE, 1.0f);
-        float fPitchVariance = pGroup->m_fPitchVariance;
+        float fPitchVariance = pGroup->m_fPlaybackVariance;
         SetPitchVariance(fPitchVariance);
         float fMinVolumeDist = pGroup->m_fMinVolumeDist;
         float fMaxVolumeDist = pGroup->m_fMaxVolumeDist;
@@ -1301,7 +1301,7 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  //
         {
             m_nGroupVolume = pGroup->m_nVolume;
             SetVolume(m_nVolume, FALSE, 1.0f);
-            float fPitchVariance = pGroup->m_fPitchVariance;
+            float fPitchVariance = pGroup->m_fPlaybackVariance;
             SetPitchVariance(fPitchVariance);
             float fMinVolumeDist = pGroup->m_fMinVolumeDist;
             float fMaxVolumeDist = pGroup->m_fMaxVolumeDist;

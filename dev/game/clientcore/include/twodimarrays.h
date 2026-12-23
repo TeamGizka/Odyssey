@@ -174,7 +174,7 @@ public:
     static int COL2DA_CREATURESPEED_RUNRATE;
     static int COL2DA_CREATURESPEED_WALKRATE;
 
-    C2DA** m_ppIPRPCostTables;
+    C2DA** m_paIPRPCostTables;
     unsigned char m_nNumIPRPCostTables;
     C2DA** m_ppIPRPParamTables;
     unsigned char m_nIPRPParamTableCount;

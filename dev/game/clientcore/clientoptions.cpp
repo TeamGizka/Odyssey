@@ -530,7 +530,7 @@ int CClientOptions::SetDefaultAdvancedSoundOptions()
         nEAXMode = g_pExoSound->GetBestEAXAvailable();
         m_nEAXMode = nEAXMode;
     }
-    m_nEAXFlags = 0;
+    m_bForceSoftware = 0;
     return nEAXMode;
 }
 #endif

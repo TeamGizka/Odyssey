@@ -31,7 +31,7 @@ CSWSSoundObject::CSWSSoundObject(OBJECT_ID oidObject)
     m_fMinDistance = 10.0f;
     m_fMaxDistance = 20.0f;
     m_bContinuous = FALSE;
-    m_bRandomOrder = FALSE;
+    m_bRandom = FALSE;
     m_bRandomPosition = FALSE;
     m_fRandomRangeX = 0.0f;
     m_fRandomRangeY = 0.0f;
@@ -66,7 +66,7 @@ void CSWSSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     fValue = m_fMaxDistance;
     pRes->WriteFieldFLOAT(pStruct, fValue, "MaxDistance");
     pRes->WriteFieldBYTE(pStruct, m_bContinuous, "Continuous");
-    pRes->WriteFieldBYTE(pStruct, m_bRandomOrder, "Random");
+    pRes->WriteFieldBYTE(pStruct, m_bRandom, "Random");
     fValue = m_fFixedVariance;
     pRes->WriteFieldFLOAT(pStruct, fValue, "FixedVariance");
     pRes->WriteFieldBYTE(pStruct, m_bRandomPosition, "RandomPosition");
@@ -125,7 +125,7 @@ void CSWSSoundObject::PackIntoMessage(CSWSMessage* pMessage)
     fValue = m_fMaxDistance;
     pMessage->WriteFLOAT(fValue);
     pMessage->WriteBOOL(m_bContinuous);
-    pMessage->WriteBOOL(m_bRandomOrder);
+    pMessage->WriteBOOL(m_bRandom);
     pMessage->WriteBOOL(m_bRandomPosition);
     fValue = m_fRandomRangeX;
     pMessage->WriteFLOAT(fValue);
@@ -388,8 +388,8 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
     BOOL bContinuousOld = m_bContinuous;
     m_bContinuous =
         pRes->ReadFieldBYTE(pStruct, "Continuous", bSuccess, bContinuousOld);
-    bRandomOrderOld = m_bRandomOrder;
-    m_bRandomOrder =
+    bRandomOrderOld = m_bRandom;
+    m_bRandom =
         pRes->ReadFieldBYTE(pStruct, "Random", bSuccess, bRandomOrderOld);
     fFixedVarianceOld = m_fFixedVariance;
     fFixedVarianceOld = pRes->ReadFieldFLOAT(pStruct, "FixedVariance", bSuccess,

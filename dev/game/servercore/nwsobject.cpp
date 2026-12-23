@@ -2459,10 +2459,10 @@ void CSWSObject::ClearAllActions(BOOL bClearAll)
 
         if (AsSWSCreature() != NULL)
         {
-            AsSWSCreature()->m_pPathfindInformation->ResetAtEndOfPath();
+            AsSWSCreature()->m_pcPathfindInformation->ResetAtEndOfPath();
             AsSWSCreature()->m_nAnimationState = 1;
             AsSWSCreature()->m_oidAttemptedMovementTarget = OBJECT_INVALID;
-            AsSWSCreature()->m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
+            AsSWSCreature()->m_pcPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
             if (bClearAll)
                 AsSWSCreature()->m_pcCombatRound->ClearAllAttacks();
 
@@ -3118,7 +3118,7 @@ void CSWSObject::SpellCastAndImpact(
                 pData->SetObjectID(2, oidTarget);
                 pData->SetInteger(0, nSpellId);
                 pData->SetInteger(1, pSpell->m_nForcePoints);
-                short nAlignment = AsSWSCreature()->GetStats()->m_nGoodEvilAlignment;
+                short nAlignment = AsSWSCreature()->GetStats()->m_nAlignmentGoodEvil;
                 CSWSArea* pArea = AsSWSCreature()->GetArea();
                 int nRoomForceRating = 0;
                 if (pArea != NULL)

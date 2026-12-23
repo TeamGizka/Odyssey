@@ -69,7 +69,7 @@ public:
     unsigned char m_nVolume;
     float m_fMinVolumeDist;
     float m_fMaxVolumeDist;
-    float m_fPitchVariance;
+    float m_fPlaybackVariance;
     unsigned short m_nFadeTime;
 };
 

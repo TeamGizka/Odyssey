@@ -407,7 +407,7 @@ void CSWGuiInGameCharacter::SetStats()
     m_btnAuto.SetVisible(bCanLevelUp);
 #endif
     if (m_pShownCreature != pCreature ||
-        m_nShownAlignment != pServerStats->m_nGoodEvilAlignment)
+        m_nShownAlignment != pServerStats->m_nAlignmentGoodEvil)
     {
         CCAppearanceInfo aAppearance = *pCreature->GetAppearance();
         aAppearance.m_oidHeadItem = OBJECT_INVALID;
@@ -417,9 +417,9 @@ void CSWGuiInGameCharacter::SetStats()
             m_pCreature->SetAppearance(&aAppearance,
                 CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, TRUE);
 #ifdef _XBOX
-            short nAlignment = pCreature->m_pStats->m_nGoodEvilAlignment;
+            short nAlignment = pCreature->m_pStats->m_nAlignmentGoodEvil;
 #else
-            int nAlignment = pCreature->GetStats()->m_nGoodEvilAlignment;
+            int nAlignment = pCreature->GetStats()->m_nAlignmentGoodEvil;
 #endif
             m_pCreature->GetAppearance()->SetAppearanceAlignment(nAlignment);
             CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
@@ -429,7 +429,7 @@ void CSWGuiInGameCharacter::SetStats()
             m_pCreature->Setup3DScene(m_viewCharacter, pCreature, NULL, TRUE);
         }
         m_pShownCreature = pCreature;
-        m_nShownAlignment = pStats->m_nGoodEvilAlignment;
+        m_nShownAlignment = pStats->m_nAlignmentGoodEvil;
         m_sldAlign.SetCurValue(ALIGNMENT_SLIDER_MAX - m_nShownAlignment);
         unsigned long nMasteryStrRef;
         if (pServerCreature->HasEffect(CSWSEffectListHandler::EFFECT_PUREGOODPOWERS))

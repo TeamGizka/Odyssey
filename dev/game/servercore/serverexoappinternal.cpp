@@ -450,7 +450,7 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004EA4
     {
         pCreature = new CSWSCreature(OBJECT_INVALID, TRUE);
         OBJECT_ID oidCreature = pCreature->GetId();
-        pCreature->m_pPathfindInformation->m_oidSelf = oidCreature;
+        pCreature->m_pcPathfindInformation->m_oidSelf = oidCreature;
         pPlayer->SetGameObject(pCreature);
     }
     else
@@ -540,10 +540,10 @@ void CServerExoAppInternal::MovePlayerToArea(void* pData)
         }
         vPosition = pCreature->m_vDesiredAreaLocation;
         CSWSArea* pArea = GetModule()->GetArea();
-        pCreature->m_pPathfindInformation->m_oidSelf = pCreature->GetId();
+        pCreature->m_pcPathfindInformation->m_oidSelf = pCreature->GetId();
         if (pArea != NULL)
         {
-            CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+            CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
             if (!pArea->ComputeSafeLocation(vPosition, 20.0f,
                                             pPathfind, TRUE,
                                             &vSafePosition))
@@ -2045,7 +2045,7 @@ BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004EB560 GOG 0x004ED650 X
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
     OBJECT_ID oidArea = pCreature->m_oidArea;
     return GetAreaByGameObjectID(oidArea)
         ->TestSafeLocationPoint(vPosition, pPathfind);
@@ -2070,7 +2070,7 @@ BOOL CServerExoAppInternal::ComputeSafeLocation(
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
     return GetAreaByGameObjectID(pCreature->m_oidArea)->ComputeSafeLocation(
         vPosition, fRadius, pPathfind, bCheckLine, pvSafe);
 }
@@ -2429,7 +2429,7 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
     {
         return FALSE;
     }
-    CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
+    CPathfindInformation* pPathfind = pCreature->m_pcPathfindInformation;
     if (pPathfind == NULL)
     {
         return FALSE;

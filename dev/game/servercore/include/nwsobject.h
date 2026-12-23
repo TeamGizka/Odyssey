@@ -1564,7 +1564,7 @@ public:
                              BOOL& bCanReflect, int nWeaponHand);
 
 
-    CPathfindInformation* GetPathfindInformation() { return m_pPathfindInformation; }
+    CPathfindInformation* GetPathfindInformation() { return m_pcPathfindInformation; }
     void SetScript(int nScript, const CExoString& sScript) { m_sScripts[nScript] = sScript; }
     int GetCreatureReputation(OBJECT_ID oidCreature, int nFaction);
     void BroadcastBreakdownMessage(unsigned char nMessageType,
@@ -1976,7 +1976,7 @@ public:
     CExoArrayList<OBJECT_ID> m_aLinkedAreaOfEffectObjects;
     CExoArrayList<OBJECT_ID> m_aInSubAreas;
     OBJECT_ID m_oidBlockingDoor;
-    CPathfindInformation* m_pPathfindInformation;
+    CPathfindInformation* m_pcPathfindInformation;
     BOOL m_bUpdateCombatInformation;
 
     int m_nCharacterSheetDisplayCount;

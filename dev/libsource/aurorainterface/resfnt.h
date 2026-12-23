@@ -44,7 +44,7 @@ public:
     unsigned char* m_pTGAData;
     ExoTGAHeader_st* m_pHeader;
     unsigned long* m_pFNTData;
-    unsigned char* m_pImageEnd;
+    unsigned char* m_pFNTHeader;
 };
 
 #endif

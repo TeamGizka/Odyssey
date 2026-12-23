@@ -328,7 +328,7 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
     pNewStats->m_nStartingPackage = nPackage;
     unsigned char nGender = pOldStats->m_nGender;
     pNewStats->m_nGender = nGender;
-    pNewStats->m_nGoodEvilAlignment = pOldStats->GetAlignment();
+    pNewStats->m_nAlignmentGoodEvil = pOldStats->GetAlignment();
     pNewStats->SetBaseCNPCAlignment(pOldStats->m_nBaseCNPCAlignment);
     unsigned char nStrength = pOldStats->m_aAbilities[0];
     pNewStats->SetSTRBase(nStrength);
@@ -373,7 +373,7 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
     pNewStats->SetReflexSavingThrow();
     for (int nAttack = 0; nAttack < 4; nAttack++)
         pNewStats->m_nBaseAttackBonus = pOldStats->GetBaseAttackBonus();
-    pNewStats->m_nGoodEvilAlignment = pOldStats->GetAlignment();
+    pNewStats->m_nAlignmentGoodEvil = pOldStats->GetAlignment();
     pNewStats->SetBaseCNPCAlignment(pOldStats->m_nBaseCNPCAlignment);
     pNewStats->ClearSkills();
     pNewStats->m_nSkillPoints = pOldStats->GetSkillPoints();

@@ -1524,7 +1524,7 @@ void CExoSoundInternal::LoadPriorityGroups()
         if (pTable->GetFLOATEntry(i, "PlaybackVariance", &fVariance))
         {
             CPriorityGroup* pGroup = &m_pPriorityGroups[i];
-            pGroup->m_fPitchVariance = min(1.0f, max(0.0f, fVariance));
+            pGroup->m_fPlaybackVariance = min(1.0f, max(0.0f, fVariance));
         }
     }
     delete pTable;
@@ -1543,7 +1543,7 @@ CPriorityGroup::CPriorityGroup()
     m_fMinVolumeDist = 20.0f;
     m_nFadeTime = 0;
     m_nPlaying = 0;
-    m_fPitchVariance = 0.0f;
+    m_fPlaybackVariance = 0.0f;
 }
 // PC 0x00623CF0 GOG 0x00623C70 Xbox 0x00162C00
 void CExoSoundInternal::InterruptPlayingSound(unsigned char nPriorityGroup)

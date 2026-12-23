@@ -913,7 +913,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromLocation(CSWSObjectActionNo
     if (vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ <= *(float*)&nDistance * *(float*)&nDistance)
     {
         Vector vDestination = pArea->ComputeAwayVector(
-            m_vPosition, vAway, *(float*)&nDistance, m_pPathfindInformation);
+            m_vPosition, vAway, *(float*)&nDistance, m_pcPathfindInformation);
         OBJECT_ID oidArea = pArea->GetId();
         AddActionToFront(ACTION_CHECK_MOVE_AWAY_FROM_LOCATION, pAction->m_nGroupActionId,
             ACTION_PARAM_FLOAT, &vAway.m_fX, ACTION_PARAM_FLOAT, &vAway.m_fY,
@@ -936,7 +936,7 @@ unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNo
     if (GetArea() == NULL)
         return ACTION_IN_PROGRESS;
 
-    int nAreas = m_pPathfindInformation->m_nAreaPathLength;
+    int nAreas = m_pcPathfindInformation->m_nAreaPathLength;
     if (nAreas > 1)
     {
         int* pAreaPath = new int[nAreas - 1];
@@ -945,29 +945,29 @@ unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNo
         {
             pAreaPathCost = new int[nAreas - 2];
             for (int i = 0; i < nAreas - 2; i++)
-                pAreaPathCost[i] = m_pPathfindInformation->m_pAreaPath[i + 1];
+                pAreaPathCost[i] = m_pcPathfindInformation->m_pAreaPath[i + 1];
         }
         for (int i = 0; i < nAreas - 1; i++)
-            pAreaPath[i] = m_pPathfindInformation->m_pAreaPath[i + 1];
+            pAreaPath[i] = m_pcPathfindInformation->m_pAreaPath[i + 1];
 
-        if (m_pPathfindInformation->m_pAreaPath != NULL)
-            delete[] m_pPathfindInformation->m_pAreaPath;
-        if (m_pPathfindInformation->m_pAreaPathCost != NULL)
-            delete[] m_pPathfindInformation->m_pAreaPathCost;
-        m_pPathfindInformation->m_pAreaPathCost = pAreaPathCost;
-        m_pPathfindInformation->m_pAreaPath = pAreaPath;
-        m_pPathfindInformation->m_nAreaPathLength = nAreas - 1;
+        if (m_pcPathfindInformation->m_pAreaPath != NULL)
+            delete[] m_pcPathfindInformation->m_pAreaPath;
+        if (m_pcPathfindInformation->m_pAreaPathCost != NULL)
+            delete[] m_pcPathfindInformation->m_pAreaPathCost;
+        m_pcPathfindInformation->m_pAreaPathCost = pAreaPathCost;
+        m_pcPathfindInformation->m_pAreaPath = pAreaPath;
+        m_pcPathfindInformation->m_nAreaPathLength = nAreas - 1;
 
         if (GetArea() != NULL)
         {
             g_pAppManager->GetServerExoApp()->GetModule()->SetIntraAreaGoal(
-                m_pPathfindInformation);
-            float fX = m_pPathfindInformation->m_fNewPointEndX;
-            float fY = m_pPathfindInformation->m_fNewPointEndY;
-            float fZ = m_pPathfindInformation->m_fNewPointEndZ;
-            OBJECT_ID oidArea = m_pPathfindInformation->m_oidNewPointEndArea;
-            m_pPathfindInformation->m_fNewPointEndX = fX - 5.0f;
-            m_pPathfindInformation->m_bAreaLegStarted = TRUE;
+                m_pcPathfindInformation);
+            float fX = m_pcPathfindInformation->m_fNewPointEndX;
+            float fY = m_pcPathfindInformation->m_fNewPointEndY;
+            float fZ = m_pcPathfindInformation->m_fNewPointEndZ;
+            OBJECT_ID oidArea = m_pcPathfindInformation->m_oidNewPointEndArea;
+            m_pcPathfindInformation->m_fNewPointEndX = fX - 5.0f;
+            m_pcPathfindInformation->m_bAreaLegStarted = TRUE;
             AddMoveToPointActionToFront(pAction->m_nGroupActionId, Vector(fX, fY, fZ),
                 oidArea, OBJECT_INVALID, FALSE, 0.0f, 0.0f, FALSE, 0, 0, FALSE, FALSE, FALSE,
                 Vector(), 0, 0, FALSE);
@@ -976,7 +976,7 @@ unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNo
     }
     else
     {
-        m_pPathfindInformation->ResetInterAreaSearchData();
+        m_pcPathfindInformation->ResetInterAreaSearchData();
     }
     float fWait = 0.75f;
     AddActionToFront(ACTION_WAIT, pAction->m_nGroupActionId,
@@ -1110,7 +1110,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pActi
     if (nResult != CGameObjectArray::SUCCESS)
         return ACTION_FAILED;
 
-    float fRange = m_pPathfindInformation->m_fPersonalSpace;
+    float fRange = m_pcPathfindInformation->m_fPersonalSpace;
     BOOL bDifferentArea = GetArea() != NULL && oidArea != GetArea()->GetId();
     Vector vDelta = m_vPosition - Vector(fX, fY, fZ);
     if (bDifferentArea ||
@@ -1456,7 +1456,7 @@ unsigned long CSWSCreature::AIActionCheckMoveAwayFromObject(CSWSObjectActionNode
     {
         nRemainingChecks--;
         Vector vDestination = pArea->ComputeAwayVector(
-            m_vPosition, vFleeFrom, fMoveAwayRange, m_pPathfindInformation);
+            m_vPosition, vFleeFrom, fMoveAwayRange, m_pcPathfindInformation);
         OBJECT_ID oidArea = pArea->GetId();
         CSWSObject::AddActionToFront(
             CSWSObject::ACTION_CHECK_MOVE_AWAY_FROM_OBJECT, pAction->m_nGroupActionId,
@@ -2199,9 +2199,9 @@ unsigned long CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
         float fOriginalDistance = fDistance;
         float fMinimumDistance = fDistance * NWSCREATURE_RANDOM_WALK_MINIMUM_FRACTION;
         vDirection = normalize(vDirection);
-        pArea->m_pSearchInfo = m_pPathfindInformation;
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        pArea->m_pSearchInfo = m_pcPathfindInformation;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         int nAttempts = NWSCREATURE_RANDOM_WALK_MAX_ATTEMPTS;
         while (pArea->TestDirectLine(m_vPosition, vDestination,
                    fRadius, fWidth, 0, NULL) != CSWSArea::DIRECT_LINE_CLEAR)
@@ -2219,8 +2219,8 @@ unsigned long CSWSCreature::AIActionRandomWalk(CSWSObjectActionNode* pAction)
             vDestination = m_vPosition + vDirection * fDistance;
             if (fDistance < NWSCREATURE_RANDOM_WALK_MINIMUM_DISTANCE || nAttempts-- < 0)
                 return ACTION_COMPLETE;
-            fRadius = m_pPathfindInformation->m_fPersonalSpace;
-            fWidth = m_pPathfindInformation->m_fHeight;
+            fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+            fWidth = m_pcPathfindInformation->m_fHeight;
         }
         AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination,
             oidArea, OBJECT_INVALID, FALSE, 0.0f, 0.0f,
@@ -2383,8 +2383,8 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
     CSWSArea* pArea = GetArea();
     if (pArea == NULL)
         return FALSE;
-    int nPoints = m_pPathfindInformation->m_nWayPointCount;
-    int nCurrentPoint = m_pPathfindInformation->m_nCurrentWayPoint;
+    int nPoints = m_pcPathfindInformation->m_nWayPointCount;
+    int nCurrentPoint = m_pcPathfindInformation->m_nCurrentWayPoint;
     float fDistanceLeft = fDistance;
     Vector vPosition = m_vPosition;
     Vector vNext;
@@ -2397,9 +2397,9 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
     int nPoint = nCurrentPoint;
     if (nCurrentPoint == nPoints || nPoints == 0)
         bAtEnd = TRUE;
-    if (m_pPathfindInformation->m_oidMovingTo != OBJECT_INVALID)
+    if (m_pcPathfindInformation->m_oidMovingTo != OBJECT_INVALID)
     {
-        OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
+        OBJECT_ID oidTarget = m_pcPathfindInformation->m_oidMovingTo;
         Vector vTarget;
         float fUseRange = 0.0f;
         if (GetUseRange(oidTarget, vTarget, fUseRange, FALSE))
@@ -2413,14 +2413,14 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
             }
         }
     }
-    if (m_pPathfindInformation->m_bStopAtUseRange)
+    if (m_pcPathfindInformation->m_bStopAtUseRange)
     {
         Vector vTarget;
         float fUseRange = 0.0f;
-        if (m_pPathfindInformation->m_oidMovingTo != OBJECT_INVALID &&
-            GetUseRange(m_pPathfindInformation->m_oidMovingTo,
+        if (m_pcPathfindInformation->m_oidMovingTo != OBJECT_INVALID &&
+            GetUseRange(m_pcPathfindInformation->m_oidMovingTo,
                         vTarget, fUseRange, FALSE) &&
-            m_pPathfindInformation->m_fPointTolerance > fUseRange)
+            m_pcPathfindInformation->m_fPointTolerance > fUseRange)
         {
             Vector vDelta = m_vPosition - vTarget;
             Vector vEye = m_vPosition;
@@ -2429,15 +2429,15 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
             vTargetEye.m_fZ += 1.5f;
             Vector vHit;
             OBJECT_ID oidHit;
-            if (vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ <= m_pPathfindInformation->m_fPointTolerance *
-                                   m_pPathfindInformation->m_fPointTolerance)
+            if (vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ <= m_pcPathfindInformation->m_fPointTolerance *
+                                   m_pcPathfindInformation->m_fPointTolerance)
             {
-                OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
+                OBJECT_ID oidTarget = m_pcPathfindInformation->m_oidMovingTo;
                 if (GetArea()->ClearLineOfSight(vEye, vTargetEye, &vHit, &oidHit, GetId(),
                         oidTarget, FALSE, FALSE) &&
                     GetArea()->NoNonWalkPolysDetailed(vEye, vTargetEye,
                         vEye.m_fZ - 0.01f, vEye.m_fZ + 0.01f,
-                        m_pPathfindInformation->GetStepScale(), OBJECT_INVALID,
+                        m_pcPathfindInformation->GetStepScale(), OBJECT_INVALID,
                         oidHit, TRUE, NULL, FALSE, NULL, FALSE) == TRUE)
                 {
                     SetAnimation(GetPauseReadyAnimation());
@@ -2452,8 +2452,8 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
     BOOL bBlocked = FALSE;
     while (!bBlocked && nPoint < nPoints)
     {
-        vNext = Vector(m_pPathfindInformation->m_pWayPoints[nPoint],
-                       m_pPathfindInformation->m_pWayPoints[nPoint + 1], 0.0f);
+        vNext = Vector(m_pcPathfindInformation->m_pWayPoints[nPoint],
+                       m_pcPathfindInformation->m_pWayPoints[nPoint + 1], 0.0f);
         vDifference = vNext - vPosition;
         vDifference.m_fZ = 0.0f;
         float fSegmentSquared = vDifference * vDifference;
@@ -2493,7 +2493,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
             vPosition = vNext;
             vPosition.m_fZ = GetArea()->ComputeHeight(vPosition, TRUE, NULL);
             nPoint += 2;
-            m_pPathfindInformation->m_nCurrentWayPoint = nPoint;
+            m_pcPathfindInformation->m_nCurrentWayPoint = nPoint;
             if (nPoint == nPoints)
             {
                 if (vDifference * vDifference != 0.0f)
@@ -2505,25 +2505,25 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
     }
     if (bBlocked)
     {
-        int nBumpCount = m_pPathfindInformation->m_nBumpCount + 1;
-        m_pPathfindInformation->m_nBumpCount = nBumpCount;
+        int nBumpCount = m_pcPathfindInformation->m_nBumpCount + 1;
+        m_pcPathfindInformation->m_nBumpCount = nBumpCount;
         if (nBumpCount > 5)
         {
-            m_pPathfindInformation->m_nWayPointCount = 0;
-            delete[] m_pPathfindInformation->m_pWayPoints;
-            m_pPathfindInformation->m_pWayPoints = NULL;
+            m_pcPathfindInformation->m_nWayPointCount = 0;
+            delete[] m_pcPathfindInformation->m_pWayPoints;
+            m_pcPathfindInformation->m_pWayPoints = NULL;
             SetAnimation(GetPauseReadyAnimation());
-            m_pPathfindInformation->HandlePathfindError(1,
+            m_pcPathfindInformation->HandlePathfindError(1,
                 "aborted walking, Maximum number of bumps happened");
             *pvPosition = m_vPosition;
             return TRUE;
         }
-        if (m_pPathfindInformation->m_oidMovingTo != OBJECT_INVALID &&
-            oidBlockingCreature == m_pPathfindInformation->m_oidMovingTo)
+        if (m_pcPathfindInformation->m_oidMovingTo != OBJECT_INVALID &&
+            oidBlockingCreature == m_pcPathfindInformation->m_oidMovingTo)
         {
-            m_pPathfindInformation->m_nWayPointCount = 0;
-            delete[] m_pPathfindInformation->m_pWayPoints;
-            m_pPathfindInformation->m_pWayPoints = NULL;
+            m_pcPathfindInformation->m_nWayPointCount = 0;
+            delete[] m_pcPathfindInformation->m_pWayPoints;
+            m_pcPathfindInformation->m_pWayPoints = NULL;
             SetAnimation(GetPauseReadyAnimation());
             *pvPosition = m_vPosition;
             return TRUE;
@@ -2531,34 +2531,34 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
         CSWSCreature* pBlockingCreature = g_pAppManager->GetServerExoApp()
             ->GetCreatureByGameObjectID(oidBlockingCreature);
         if (pBlockingCreature != NULL &&
-            (oidBlockingCreature != m_pPathfindInformation->m_oidBlockingCreature ||
-             (m_pPathfindInformation->m_vBlockingCreaturePosition - pBlockingCreature->m_vPosition) *
-             (m_pPathfindInformation->m_vBlockingCreaturePosition - pBlockingCreature->m_vPosition) >
+            (oidBlockingCreature != m_pcPathfindInformation->m_oidBlockingCreature ||
+             (m_pcPathfindInformation->m_vBlockingCreaturePosition - pBlockingCreature->m_vPosition) *
+             (m_pcPathfindInformation->m_vBlockingCreaturePosition - pBlockingCreature->m_vPosition) >
                 0.00001f))
         {
             *pvPosition = m_vPosition;
             CAvoidCreature avoidCreature;
-            avoidCreature.m_bAvoidLeft = m_pPathfindInformation->m_nAvoidSide;
+            avoidCreature.m_bAvoidLeft = m_pcPathfindInformation->m_nAvoidSide;
             int nResult = avoidCreature.PlotPathAroundCreature(this, pBlockingCreature);
             if (nResult == CAvoidCreature::AVOIDCREATURE_FAILED)
             {
-                m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
+                m_pcPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
                 SetAnimation(GetPauseReadyAnimation());
-                m_pPathfindInformation->HandlePathfindError(1,
+                m_pcPathfindInformation->HandlePathfindError(1,
                     "aborted walking, we are totaly blocked. can't get around this creature at all.");
                 *pvPosition = m_vPosition;
                 if (GetId() == g_pAppManager->GetServerExoApp()->GetPlayerCreatureId())
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->SetCombatMessage(47859);
                 return TRUE;
             }
-            if (m_pPathfindInformation->m_nAvoidSide != avoidCreature.m_bAvoidLeft)
-                m_pPathfindInformation->m_nAvoidSide = avoidCreature.m_bAvoidLeft;
+            if (m_pcPathfindInformation->m_nAvoidSide != avoidCreature.m_bAvoidLeft)
+                m_pcPathfindInformation->m_nAvoidSide = avoidCreature.m_bAvoidLeft;
             if (m_vOrientation * pBlockingCreature->m_vOrientation < 0.0f)
                 pBlockingCreature->GetPathfindInformation()->m_nAvoidSide =
-                    m_pPathfindInformation->m_nAvoidSide;
+                    m_pcPathfindInformation->m_nAvoidSide;
             else
                 pBlockingCreature->GetPathfindInformation()->m_nAvoidSide =
-                    m_pPathfindInformation->m_nAvoidSide == 0;
+                    m_pcPathfindInformation->m_nAvoidSide == 0;
             if (nResult == CAvoidCreature::AVOIDCREATURE_ENDINHEX)
             {
                 SetAnimation(GetPauseReadyAnimation());
@@ -2567,15 +2567,15 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
             return FALSE;
         }
         SetAnimation(GetPauseReadyAnimation());
-        m_pPathfindInformation->HandlePathfindError(1,
+        m_pcPathfindInformation->HandlePathfindError(1,
             "aborted walking, Bumped into this creature at this position already.");
         *pvPosition = m_vPosition;
         return TRUE;
     }
     if (nPoints == 4)
     {
-        vNext = Vector(m_pPathfindInformation->m_pWayPoints[2],
-                       m_pPathfindInformation->m_pWayPoints[3], 0.0f);
+        vNext = Vector(m_pcPathfindInformation->m_pWayPoints[2],
+                       m_pcPathfindInformation->m_pWayPoints[3], 0.0f);
         vDifference = vNext - m_vPosition;
         vDifference.m_fZ = 0.0f;
         if (AnimationWalking(GetAnimation()) && vDifference.m_fZ * vDifference.m_fZ + vDifference.m_fY * vDifference.m_fY + vDifference.m_fX * vDifference.m_fX <= 4.0f &&
@@ -2862,7 +2862,7 @@ int CSWSCreature::WalkUpdateLocation()
     Vector vPosition;
     Vector vDirection;
     CExoArrayList<OBJECT_ID> lstIntersectingSubAreas;
-    int nWayPoint = m_pPathfindInformation->m_nCurrentWayPoint;
+    int nWayPoint = m_pcPathfindInformation->m_nCurrentWayPoint;
     BOOL bAtEnd = WalkUpdateLocationDistance(fRate, &vPosition, &vDirection,
                                            &lstIntersectingSubAreas);
     float fHeight = vPosition.m_fZ - m_vPosition.m_fZ;
@@ -2870,7 +2870,7 @@ int CSWSCreature::WalkUpdateLocation()
     {
         Vector vSlope(fRate, 0.0f, fHeight);
         Vector vSlopeDisplacement = fRate * normalize(vSlope);
-        CPathfindInformation* pPathfindInformation = m_pPathfindInformation;
+        CPathfindInformation* pPathfindInformation = m_pcPathfindInformation;
         float fSlopeDistance = vSlopeDisplacement.m_fX;
         pPathfindInformation->m_nCurrentWayPoint = nWayPoint;
         bAtEnd = WalkUpdateLocationDistance(fSlopeDistance, &vPosition,
@@ -2896,7 +2896,7 @@ int CSWSCreature::WalkUpdateLocation()
         }
     }
 
-    OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
+    OBJECT_ID oidTarget = m_pcPathfindInformation->m_oidMovingTo;
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget != NULL)
     {
@@ -2939,7 +2939,7 @@ int CSWSCreature::WalkUpdateLocation()
     }
     if (bAtEnd == TRUE)
     {
-        m_pPathfindInformation->ResetAtEndOfPath();
+        m_pcPathfindInformation->ResetAtEndOfPath();
         SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
         return CSWSObject::ACTION_COMPLETE;
     }
@@ -3116,7 +3116,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
     g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
         g_pAppManager->GetClientExoApp()->GetSWParty()->m_aPartyMemberData[nOtherMember].m_oidCreature);
 #endif
-    m_pPathfindInformation->m_oidIgnoreCreature = OBJECT_INVALID;
+    m_pcPathfindInformation->m_oidIgnoreCreature = OBJECT_INVALID;
     GetArea()->m_pSearchInfo = GetPathfindInformation();
     pMember->m_fOffsetScale = 1.0f;
     int nResult = ACTION_IN_PROGRESS;
@@ -3177,8 +3177,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
     Vector vCorrection = pMember->m_vLastPosition - m_vPosition;
     if (vCorrection * vCorrection >= 0.001f)
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-        float fHalfStep = m_pPathfindInformation->m_fHeight;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+        float fHalfStep = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, m_vPosition,
                                       fRadius, fHalfStep, 0, NULL) == 1)
         {
@@ -3196,8 +3196,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
     }
     else
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-        float fHalfStep = m_pPathfindInformation->m_fHeight;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+        float fHalfStep = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, m_vPosition,
                                       fRadius, fHalfStep, 0, NULL) == 1)
             SetPosition(pMember->m_vLastPosition, TRUE, TRUE, FALSE);
@@ -3270,7 +3270,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
         vOffsetPosition + Vector(0.0f, 0.0f, NWSCREATUREAI_DEBUG_LINE_HEIGHT), 0);
     pMember->m_vFollowPosition = vPathPosition;
     pMember->m_nFollowPathIndex = nPathIndex;
-    m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
+    m_pcPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
 
     OBJECT_ID oidTarget = OBJECT_INVALID;
     BOOL bMoveRun = TRUE;
@@ -3283,7 +3283,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
     if (pAction != NULL)
         nGroupId = pAction->m_nGroupActionId;
 
-    if (GetArea()->TestSafeLocationPoint(vOffsetPosition, m_pPathfindInformation))
+    if (GetArea()->TestSafeLocationPoint(vOffsetPosition, m_pcPathfindInformation))
     {
         AddActionToFront(ACTION_CHECK_MOVE_TO_FOLLOW_RADIUS, nGroupId,
             ACTION_PARAM_FLOAT, &vOffsetPosition.m_fX,
@@ -3301,7 +3301,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
     else
     {
         GetArea()->ComputeSafeLocation(vPathPosition,
-            NWSCREATURE_FOLLOW_SAFE_SEARCH_RADIUS, m_pPathfindInformation,
+            NWSCREATURE_FOLLOW_SAFE_SEARCH_RADIUS, m_pcPathfindInformation,
             FALSE, &vPathPosition);
         AddActionToFront(ACTION_CHECK_MOVE_TO_FOLLOW_RADIUS, nGroupId,
             ACTION_PARAM_FLOAT, &vPathPosition.m_fX,
@@ -3825,7 +3825,7 @@ unsigned long CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
 {
     if (m_bInParty && m_pFollowInfo != NULL &&
         GetDead() != TRUE && GetIsPCDying() != TRUE &&
-        GetDeadTemp() != TRUE && m_pPathfindInformation != NULL &&
+        GetDeadTemp() != TRUE && m_pcPathfindInformation != NULL &&
         (m_nAIState & AI_STATE_CAN_MOVE))
     {
         if (GetArea() == NULL)
@@ -3893,34 +3893,34 @@ unsigned long CSWSCreature::AIActionFollowOwner(CSWSObjectActionNode* pNode)
 // Dead code: not in the PC executable
 BOOL CSWSCreature::PlotPathFromTo(const Vector& vStart, const Vector& vEnd)
 {
-    if (m_pPathfindInformation->m_bNewPoints)
+    if (m_pcPathfindInformation->m_bNewPoints)
     {
-        m_pPathfindInformation->m_oidSelf = GetId();
-        m_pPathfindInformation->m_oidMovingTo = OBJECT_INVALID;
+        m_pcPathfindInformation->m_oidSelf = GetId();
+        m_pcPathfindInformation->m_oidMovingTo = OBJECT_INVALID;
         m_bDriveMode = FALSE;
-        m_pPathfindInformation->SetNewPointEndX(vEnd.m_fX);
-        m_pPathfindInformation->SetNewPointEndY(vEnd.m_fY);
-        m_pPathfindInformation->SetNewPointEndZ(vEnd.m_fZ);
-        m_pPathfindInformation->m_oidNewPointEndArea = GetArea()->GetId();
-        m_pPathfindInformation->SetNewPointStartX(vStart.m_fX);
-        m_pPathfindInformation->SetNewPointStartY(vStart.m_fY);
-        m_pPathfindInformation->SetNewPointStartZ(vStart.m_fZ);
-        m_pPathfindInformation->m_oidNewPointStartArea = GetArea()->GetId();
-        m_pPathfindInformation->m_bFullComplete = FALSE;
+        m_pcPathfindInformation->SetNewPointEndX(vEnd.m_fX);
+        m_pcPathfindInformation->SetNewPointEndY(vEnd.m_fY);
+        m_pcPathfindInformation->SetNewPointEndZ(vEnd.m_fZ);
+        m_pcPathfindInformation->m_oidNewPointEndArea = GetArea()->GetId();
+        m_pcPathfindInformation->SetNewPointStartX(vStart.m_fX);
+        m_pcPathfindInformation->SetNewPointStartY(vStart.m_fY);
+        m_pcPathfindInformation->SetNewPointStartZ(vStart.m_fZ);
+        m_pcPathfindInformation->m_oidNewPointStartArea = GetArea()->GetId();
+        m_pcPathfindInformation->m_bFullComplete = FALSE;
     }
-    else if (m_pPathfindInformation->m_bFullComplete)
+    else if (m_pcPathfindInformation->m_bFullComplete)
     {
         return TRUE;
     }
 
-    m_pPathfindInformation->m_bWalkStraightLineOnly = FALSE;
-    return g_pAppManager->GetServerExoApp()->GetModule()->PlotPath(m_pPathfindInformation, 1000);
+    m_pcPathfindInformation->m_bWalkStraightLineOnly = FALSE;
+    return g_pAppManager->GetServerExoApp()->GetModule()->PlotPath(m_pcPathfindInformation, 1000);
 }
 // PC 0x005453D0 GOG 0x005454F0 Xbox 0x001CDD20
 float CSWSCreature::ComputeTotalWalkDistance()
 {
-    int nFirstPoint = m_pPathfindInformation->m_nCurrentWayPoint;
-    int nPointCount = m_pPathfindInformation->m_nWayPointCount;
+    int nFirstPoint = m_pcPathfindInformation->m_nCurrentWayPoint;
+    int nPointCount = m_pcPathfindInformation->m_nWayPointCount;
     float fDistance = 0.0f;
     int nPoint = nFirstPoint;
     BOOL bDone = FALSE;
@@ -3929,7 +3929,7 @@ float CSWSCreature::ComputeTotalWalkDistance()
     {
         if (nPoint < nPointCount)
         {
-            float* pPoints = m_pPathfindInformation->m_pWayPoints;
+            float* pPoints = m_pcPathfindInformation->m_pWayPoints;
             float fX = pPoints[nPoint];
             float fY = pPoints[nPoint + 1];
             Vector vCurrent(fX, fY, 0.0f);
@@ -3966,8 +3966,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Offset(
         nFollowPathIndex, pMember->m_vFormationPosition,
         nFormationPathIndex, vFollowPosition, nPathIndex);
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         GetArea()->TestDirectLine(pMember->m_vFollowPosition,
             vFollowPosition, fRadius, fWidth, 0, &hitInfo);
     }
@@ -4002,8 +4002,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Offset(
         ((vPreviousOffsetPosition - vOffsetPosition) *
          (vPreviousOffsetPosition - vOffsetPosition)) / fPathLengthSquared;
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, vPosition,
                 fRadius, fWidth, 0, &hitInfo) != CSWSArea::DIRECT_LINE_CLEAR)
         {
@@ -4013,8 +4013,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Offset(
     }
     int nLineResult;
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         nLineResult = GetArea()->TestDirectLine(vPosition, vFollowPosition,
             fRadius, fWidth, 0, &hitInfo);
     }
@@ -4070,9 +4070,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Path(
     }
 
     CWalkHitInfo hitInfo;
-    float fRadius = m_pPathfindInformation->m_fPersonalSpace -
+    float fRadius = m_pcPathfindInformation->m_fPersonalSpace -
         NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-    float fWidth = m_pPathfindInformation->m_fHeight;
+    float fWidth = m_pcPathfindInformation->m_fHeight;
     int nLineResult = CSWSObject::GetArea()->TestDirectLine(
         pMember->m_vLastPosition, vPosition, fRadius, fWidth, 0, &hitInfo);
     BOOL bPartyMember = FALSE;
@@ -4127,9 +4127,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(
     CWalkHitInfo hitInfo;
     int nLineResult;
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace -
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace -
             NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         nLineResult = CSWSObject::GetArea()->TestDirectLine(
             pMember->m_vFollowPosition, vPosition, fRadius, fWidth, 0, &hitInfo);
     }
@@ -4159,9 +4159,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(
             }
         }
         {
-            float fRadius = m_pPathfindInformation->m_fPersonalSpace -
+            float fRadius = m_pcPathfindInformation->m_fPersonalSpace -
                 NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-            float fWidth = m_pPathfindInformation->m_fHeight;
+            float fWidth = m_pcPathfindInformation->m_fHeight;
             nLineResult = CSWSObject::GetArea()->TestDirectLine(
                 pMember->m_vFollowPosition, vPosition, fRadius, fWidth, 0, &hitInfo);
         }
@@ -4194,7 +4194,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(
         CWalkHitInfo offsetHitInfo;
         int nOffsetResult;
         {
-            float fRadius = m_pPathfindInformation->m_fPersonalSpace;
+            float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
             float fWidth = GetPathfindInformation()->m_fHeight;
             nOffsetResult = CSWSObject::GetArea()->TestDirectLine(vPosition,
                 vOffsetPosition, fRadius, fWidth, 0, &offsetHitInfo);
@@ -4231,8 +4231,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Following_Path(
                 }
                 if (equal(vPreviousPosition, vNextPosition))
                     return CSWSObject::ACTION_COMPLETE;
-                float fPathRadius = m_pPathfindInformation->m_fPersonalSpace;
-                float fPathWidth = m_pPathfindInformation->m_fHeight;
+                float fPathRadius = m_pcPathfindInformation->m_fPersonalSpace;
+                float fPathWidth = m_pcPathfindInformation->m_fHeight;
                 if (CSWSObject::GetArea()->TestDirectLine(vPreviousPosition,
                         vNextPosition, fPathRadius, fPathWidth, 0, NULL) !=
                         CSWSArea::DIRECT_LINE_CLEAR)
@@ -4308,9 +4308,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Offset(
     }
 
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         fRadius -= NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         if (CSWSObject::GetArea()->TestDirectLine(
                 pMember->m_vLastPosition, vPosition, fRadius, fWidth, 0, &hitInfo) ==
             CSWSArea::DIRECT_LINE_CLEAR)
@@ -4323,9 +4323,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_Moving_To_Offset(
 
     int nLineResult;
     {
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         fRadius -= NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-        float fWidth = m_pPathfindInformation->m_fHeight;
+        float fWidth = m_pcPathfindInformation->m_fHeight;
         nLineResult = CSWSObject::GetArea()->TestDirectLine(
             pMember->m_vLastPosition, pMember->m_vFollowPosition,
             fRadius, fWidth, 0, &hitInfo);
@@ -4384,8 +4384,8 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_WaitingForPath(
                 Quaternion(Vector(0.0f, 0.0f, 1.0f), DegToRad(fFacing)) *
                     pMember->m_vFormationOffset;
             {
-                float fRadius = m_pPathfindInformation->m_fPersonalSpace - NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-                float fWidth = m_pPathfindInformation->m_fHeight;
+                float fRadius = m_pcPathfindInformation->m_fPersonalSpace - NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
+                float fWidth = m_pcPathfindInformation->m_fHeight;
                 if (CSWSObject::GetArea()->TestDirectLine(pMember->m_vLastPosition,
                         vFormationPosition, fRadius, fWidth, 0, &hitInfo) ==
                         CSWSArea::DIRECT_LINE_CLEAR)
@@ -4395,9 +4395,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_WaitingForPath(
                 }
             }
             {
-                float fPathRadius = m_pPathfindInformation->m_fPersonalSpace;
+                float fPathRadius = m_pcPathfindInformation->m_fPersonalSpace;
                 fPathRadius -= NWSCREATURE_FOLLOW_LINE_RADIUS_MARGIN;
-                float fPathWidth = m_pPathfindInformation->m_fHeight;
+                float fPathWidth = m_pcPathfindInformation->m_fHeight;
                 if (CSWSObject::GetArea()->TestDirectLine(pMember->m_vLastPosition,
                         pMember->m_vFollowPosition, fPathRadius, fPathWidth,
                         0, &hitInfo) == CSWSArea::DIRECT_LINE_CLEAR)
@@ -4566,7 +4566,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_TeleportForward(
         nPathIndex = 0;
     }
     vPosition = pPaths->GetPathData(nPathIndex)->m_vPosition;
-    CPathfindInformation* pPathfind = m_pPathfindInformation;
+    CPathfindInformation* pPathfind = m_pcPathfindInformation;
     while (!GetArea()->TestSafeLocationPoint(vPosition, pPathfind) &&
         nPathIndex != nCurrentPath)
     {
@@ -4575,7 +4575,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_TeleportForward(
             nPathIndex = 0;
         }
         vPosition = pPaths->GetPathData(nPathIndex)->m_vPosition;
-        pPathfind = m_pPathfindInformation;
+        pPathfind = m_pcPathfindInformation;
     }
     if (nPathIndex != nCurrentPath)
     {
@@ -4658,8 +4658,8 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
     BOOL bCanWalk = TRUE;
     if (GetArea() != NULL)
     {
-        OBJECT_ID oidOldTarget = m_pPathfindInformation->m_oidMovingTo;
-        m_pPathfindInformation->m_oidMovingTo = CGameObjectArray::INVALIDOBJID;
+        OBJECT_ID oidOldTarget = m_pcPathfindInformation->m_oidMovingTo;
+        m_pcPathfindInformation->m_oidMovingTo = CGameObjectArray::INVALIDOBJID;
         float fMinHeight;
         float fMaxHeight;
         if (vStart.m_fZ < vEnd.m_fZ)
@@ -4673,20 +4673,20 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
             fMaxHeight = vStart.m_fZ;
         }
         fMinHeight -= NWSCREATURE_WALK_HEIGHT_MARGIN;
-        float fHalfStep = m_pPathfindInformation->m_fHeight;
+        float fHalfStep = m_pcPathfindInformation->m_fHeight;
         float fTop = fHalfStep + fMaxHeight + NWSCREATURE_WALK_HEIGHT_MARGIN;
         OBJECT_ID oidHitObject = OBJECT_INVALID;
         OBJECT_ID oidHitCreature = OBJECT_INVALID;
         CWalkHitInfo hitInfo;
-        OBJECT_ID oidIgnore = m_pPathfindInformation->m_oidIgnoreDoor;
-        float fRadius = m_pPathfindInformation->m_fPersonalSpace;
+        OBJECT_ID oidIgnore = m_pcPathfindInformation->m_oidIgnoreDoor;
+        float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         BOOL bNoNonWalkPolys = GetArea()->NoNonWalkPolysDetailed(
             vStart, vEnd, fMinHeight, fTop,
             fRadius,
             oidIgnore, oidHitObject,
             TRUE, NULL, FALSE, &hitInfo, FALSE);
         if (!bNoNonWalkPolys || !GetArea()->NoCreaturesOnLine(
-                vStart, vEnd, m_pPathfindInformation, TRUE, FALSE,
+                vStart, vEnd, m_pcPathfindInformation, TRUE, FALSE,
                 &oidHitCreature, TRUE, &hitInfo))
         {
             bCanWalk = FALSE;
@@ -4702,7 +4702,7 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
                 {
                     OBJECT_ID oidBlocker;
                     if (GetArea()->NoCreaturesOnLine(
-                            vStart, vEnd, m_pPathfindInformation, TRUE, FALSE,
+                            vStart, vEnd, m_pcPathfindInformation, TRUE, FALSE,
                             &oidBlocker, FALSE, NULL) == TRUE)
                         bCanWalk = TRUE;
                 }
@@ -4720,7 +4720,7 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
                 }
             }
         }
-        m_pPathfindInformation->m_oidMovingTo = oidOldTarget;
+        m_pcPathfindInformation->m_oidMovingTo = oidOldTarget;
     }
     return bCanWalk;
 }
@@ -5453,7 +5453,7 @@ BOOL CSWSCreature::CheckItemAlignmentRestrictions(CSWSItem* pItem)
         return TRUE;
     }
 
-    short nAlignment = m_pStats->m_nGoodEvilAlignment;
+    short nAlignment = m_pStats->m_nAlignmentGoodEvil;
     for (int i = 0; i < pItem->m_nPassiveProperties; i++)
     {
         CSWItemProperty* pProperty = pItem->GetPassiveProperty(i);
@@ -7245,7 +7245,7 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
 {
     if (m_nAIUpdateDifference == 0)
         return ACTION_IN_PROGRESS;
-    if (m_pPathfindInformation->m_pWayPoints == NULL)
+    if (m_pcPathfindInformation->m_pWayPoints == NULL)
         return ACTION_FAILED;
     int nResult = ACTION_IN_PROGRESS;
     Vector vPosition;
@@ -7255,8 +7255,8 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
         fRate = 1600.0f;
     float fMoveFactor = m_fDriveModeMoveFactor;
     fRate *= fMoveFactor;
-    Vector vTarget(m_pPathfindInformation->m_pWayPoints[0],
-                   m_pPathfindInformation->m_pWayPoints[1], 0.0f);
+    Vector vTarget(m_pcPathfindInformation->m_pWayPoints[0],
+                   m_pcPathfindInformation->m_pWayPoints[1], 0.0f);
     vTarget.m_fZ = GetArea()->ComputeHeight(vTarget, FALSE, NULL);
     Vector vDelta = vTarget - m_vPosition;
     Vector vDirection = normalize(vDelta);
@@ -7350,7 +7350,7 @@ void CSWSCreature::AddToInvitationsIgnored(OBJECT_ID oidCreature)
 unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE ||
-        m_pPathfindInformation == NULL)
+        m_pcPathfindInformation == NULL)
         return ACTION_FAILED;
 
     OBJECT_ID oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
@@ -7376,7 +7376,7 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
             Vector vApproach = pDoor->m_vPosition - pTargetDoor->m_vOrientation;
             vPosition = pDoor->GetNearestActionPoint(vApproach, TRUE);
             vPosition = vPosition -
-                (2.0f * m_pPathfindInformation->GetCreaturePersonalSpace()) *
+                (2.0f * m_pcPathfindInformation->GetCreaturePersonalSpace()) *
                 pDoor->m_vOrientation;
             vOrientation = normalize(vPosition - pDoor->m_vPosition);
         }
@@ -7406,11 +7406,11 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
             return ACTION_FAILED;
     }
 
-    m_pPathfindInformation->ResetInterTileSearchData();
-    m_pPathfindInformation->ResetGridSearchData();
-    m_pPathfindInformation->m_oidSelf = GetId();
+    m_pcPathfindInformation->ResetInterTileSearchData();
+    m_pcPathfindInformation->ResetGridSearchData();
+    m_pcPathfindInformation->m_oidSelf = GetId();
     if (pArea->ComputeSafeLocation(vPosition, JUMP_TO_OBJECT_SEARCH_RADIUS,
-            m_pPathfindInformation, bCheckObjects, &vSafePosition) == TRUE)
+            m_pcPathfindInformation, bCheckObjects, &vSafePosition) == TRUE)
     {
         AutoCloseGUIPanels(FALSE);
         CutWaypointPath();
@@ -7456,14 +7456,14 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
         m_bJumpedRecently = TRUE;
         return ACTION_COMPLETE;
     }
-    m_pPathfindInformation->ResetInterAreaSearchData();
+    m_pcPathfindInformation->ResetInterAreaSearchData();
     return ACTION_FAILED;
 }
 // PC 0x00553480 GOG 0x005535A0 Xbox 0x001DC520
 unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
 {
     if (GetDead() != TRUE && GetIsPCDying() != TRUE && GetDeadTemp() != TRUE &&
-        m_pPathfindInformation != NULL)
+        m_pcPathfindInformation != NULL)
     {
         if (GetArea() == NULL &&
             g_pAppManager->GetServerExoApp()->GetModule()->IsObjectInLimbo(GetId()))
@@ -7501,12 +7501,12 @@ unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
             pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREA)
         {
             pArea = pObject->AsSWSArea();
-            m_pPathfindInformation->ResetInterTileSearchData();
-            m_pPathfindInformation->ResetGridSearchData();
+            m_pcPathfindInformation->ResetInterTileSearchData();
+            m_pcPathfindInformation->ResetGridSearchData();
             Vector vSafePosition;
-            m_pPathfindInformation->m_oidSelf = GetId();
+            m_pcPathfindInformation->m_oidSelf = GetId();
             if (pArea->ComputeSafeLocation(Vector(fX, fY, fZ), fRadius,
-                    m_pPathfindInformation, bUseSafeLocation != FALSE, &vSafePosition) == TRUE)
+                    m_pcPathfindInformation, bUseSafeLocation != FALSE, &vSafePosition) == TRUE)
             {
                 EXOLOG("Jumping To Point:Found safe point at %f %f\n", vSafePosition.m_fX, vSafePosition.m_fY);
                 AutoCloseGUIPanels(FALSE);
@@ -7546,7 +7546,7 @@ unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
                 return ACTION_COMPLETE;
             }
             EXOLOG("Jumping To Point:Cannot find safe point\n");
-            m_pPathfindInformation->ResetInterAreaSearchData();
+            m_pcPathfindInformation->ResetInterAreaSearchData();
         }
     }
     return ACTION_FAILED;
@@ -7693,7 +7693,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     m_fMovementRate = fSpeedFactor;
     Vector vPosition, vDirection;
     CExoArrayList<OBJECT_ID> lstIntersectingSubAreas;
-    int nPoint = m_pPathfindInformation->m_nCurrentWayPoint;
+    int nPoint = m_pcPathfindInformation->m_nCurrentWayPoint;
     BOOL bAtEnd = WalkUpdateLocationDistance(fRate, &vPosition, &vDirection, &lstIntersectingSubAreas);
     float fHeight = vPosition.m_fZ - m_vPosition.m_fZ;
     if (fHeight <= -0.001f || fHeight >= 0.001f)
@@ -7778,13 +7778,13 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                         vOffsetPosition.m_fZ = GetArea()->ComputeHeight(vOffsetPosition, TRUE, NULL);
                         Vector vSafePosition;
                         BOOL bSafe = FALSE;
-                        if (pMember->m_nCharacterIndex == CSWPartyMemberData::FOLLOW_OFFSET_WAIT_DEST && GetArea()->TestSafeLocationPoint(vOffsetPosition, m_pPathfindInformation))
+                        if (pMember->m_nCharacterIndex == CSWPartyMemberData::FOLLOW_OFFSET_WAIT_DEST && GetArea()->TestSafeLocationPoint(vOffsetPosition, m_pcPathfindInformation))
                         {
                             vSafePosition = vOffsetPosition;
                             bSafe = TRUE;
                         }
                         else if (pMember->m_nCharacterIndex == CSWPartyMemberData::FOLLOW_PATH_WAIT_DEST &&
-                            GetArea()->TestSafeLocationPoint(vFollowPosition, m_pPathfindInformation))
+                            GetArea()->TestSafeLocationPoint(vFollowPosition, m_pcPathfindInformation))
                         {
                             vSafePosition = vFollowPosition;
                             bSafe = TRUE;
@@ -7821,7 +7821,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             }
         }
     }
-    OBJECT_ID oidTarget = m_pPathfindInformation->m_oidMovingTo;
+    OBJECT_ID oidTarget = m_pcPathfindInformation->m_oidMovingTo;
     CGameObject* pTarget = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if (pTarget != NULL)
     {
@@ -7866,7 +7866,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         {
             Vector vTarget = pTarget->AsSWSCreature()->m_vPosition;
 #ifdef _XBOX
-            Vector vLastTarget = m_pPathfindInformation->m_vTargetPosition;
+            Vector vLastTarget = m_pcPathfindInformation->m_vTargetPosition;
 #else
             Vector vLastTarget = GetPathfindInformation()->m_vTargetPosition;
 #endif
@@ -8234,7 +8234,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     BOOL bStraightLine = (nFlags >> MOVE_STRAIGHT_LINE_SHIFT) & 1;
     BOOL bUsePoint = (nFlags >> MOVE_USE_POINT_SHIFT) & MOVE_USE_POINT_INPUT_MASK;
     BOOL bStopAtUseRange = (nFlags >> MOVE_STOP_AT_USE_RANGE_SHIFT) & MOVE_STOP_AT_USE_RANGE_INPUT_MASK;
-    m_pPathfindInformation->m_bStopAtUseRange = bStopAtUseRange;
+    m_pcPathfindInformation->m_bStopAtUseRange = bStopAtUseRange;
     if (m_bForcedWalk == TRUE)
         bRun = FALSE;
 
@@ -8281,7 +8281,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
         if (g_pAppManager->GetServerExoApp()->GetWorldTimer()->CompareWorldTimes( nDay, nTime, nForceDay, nForceTime) >= 0)
         {
-            m_pPathfindInformation->HandlePathfindError(0, "Force Timeout, executing a forced move to point.");
+            m_pcPathfindInformation->HandlePathfindError(0, "Force Timeout, executing a forced move to point.");
             CSWSForcedAction action;
             action.m_oidTargetArea = oidArea;
             action.m_vTargetLocation.m_fX = vDestination.m_fX;
@@ -8298,7 +8298,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
         g_pAppManager->GetServerExoApp()->GetWorldTimer()->AddWorldTimes( nDay, nTime, 0, (unsigned long)(fTimeout * 1000.0f), &nForceDay, &nForceTime);
         AddMoveToPointActionToFront(pAction->m_nGroupActionId, vDestination, oidArea, oidTarget, bRun, fRange, 0.0f, bUsePath, nMovementRate, nMovementOption, bClientMoving, bStraightLine, bUsePoint, vOrientation, nForceDay, nForceTime, bStopAtUseRange);
-        CPathfindInformation* pPathfind = m_pPathfindInformation;
+        CPathfindInformation* pPathfind = m_pcPathfindInformation;
         pPathfind->m_bTimeout = FALSE;
         pPathfind->m_nTimeoutDay = 0;
         pPathfind->m_nTimeoutTime = 0;
@@ -8314,7 +8314,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         case SW_OBJECT_TYPE_TRIGGER:
         {
             Vector vNearest;
-            m_pPathfindInformation->SetTargetPosition( pObject->AsSWSTrigger()->m_vPosition);
+            m_pcPathfindInformation->SetTargetPosition( pObject->AsSWSTrigger()->m_vPosition);
             if (pObject->AsSWSTrigger()->GetTrapFlag())
             {
                 pObject->AsSWSTrigger()->CalculateNearestPoint(m_vPosition, &vNearest);
@@ -8338,7 +8338,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
                 break;
             CSWSCreature* pTarget = pObject->AsSWSCreature();
             const Vector& vTargetPosition = pTarget->m_vPosition;
-            m_pPathfindInformation->SetTargetPosition(vTargetPosition);
+            m_pcPathfindInformation->SetTargetPosition(vTargetPosition);
             if (pTarget->GetArea() == NULL)
             {
                 Vector vTarget = pTarget->m_vDesiredAreaLocation;
@@ -8409,7 +8409,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
                     if (vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY +
                         vDelta.m_fZ * vDelta.m_fZ < NWSCREATURE_MOVE_FORMATION_TOLERANCE_SQUARED)
                     {
-                        m_pPathfindInformation->ResetAtEndOfPath();
+                        m_pcPathfindInformation->ResetAtEndOfPath();
                         m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
                         SetAnimation(ANIMATION_IDLE);
                         return ACTION_COMPLETE;
@@ -8421,7 +8421,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         case SW_OBJECT_TYPE_DOOR:
         {
             CSWSDoor* pDoor = pObject->AsSWSDoor();
-            m_pPathfindInformation->SetTargetPosition(pDoor->m_vPosition);
+            m_pcPathfindInformation->SetTargetPosition(pDoor->m_vPosition);
             if (pDoor->GetIsLinked() && GetIsInUseRange(oidTarget, 0.0f, FALSE))
             {
                 if (pDoor->m_nOpenState == CSWSDoor::OPEN_STATE_CLOSED)
@@ -8465,7 +8465,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         }
         case SW_OBJECT_TYPE_PLACEABLE:
         {
-            m_pPathfindInformation->SetTargetPosition(pObject->AsSWSPlaceable()->m_vPosition);
+            m_pcPathfindInformation->SetTargetPosition(pObject->AsSWSPlaceable()->m_vPosition);
             if (!bUsePoint)
             {
                 pObject->AsSWSPlaceable();
@@ -8492,7 +8492,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     {
         if (bUsePath == TRUE)
             TerminateClientSidePath(nMovementRate);
-        m_pPathfindInformation->HandlePathfindError(0,
+        m_pcPathfindInformation->HandlePathfindError(0,
             "I have no legs! I can't feel my legs!!!!");
         return ACTION_FAILED;
     }
@@ -8507,14 +8507,14 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
             if (GetArea()->TestSafeLocationPoint(vDestination, GetPathfindInformation()))
                 SetPosition(vDestination, TRUE, TRUE, FALSE);
             else
-                m_pPathfindInformation->HandlePathfindError(0,
+                m_pcPathfindInformation->HandlePathfindError(0,
                     "Bailed the desired position is unsafe.");
             SetAnimation(ANIMATION_COMBAT_READY);
             return ACTION_COMPLETE;
         }
     }
     GetPathfindInformation()->m_bClientMoving = bUsePath != FALSE;
-    m_pPathfindInformation->m_oidSelf = m_nId;
+    m_pcPathfindInformation->m_oidSelf = m_nId;
     GetPathfindInformation()->m_oidMovingTo = oidTarget;
     m_bDriveMode = FALSE;
     Vector vPathDestination;
@@ -8540,13 +8540,13 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         GetPathfindInformation()->SetNewPointEndY(fY);
         GetPathfindInformation()->SetNewPointEndZ(fZ);
         GetPathfindInformation()->m_oidNewPointEndArea = oidArea;
-        CPathfindInformation* pPathfind = m_pPathfindInformation;
+        CPathfindInformation* pPathfind = m_pcPathfindInformation;
         pPathfind->m_fPointTolerance = fRange;
         pPathfind->ComputeStepTolerance();
         GetPathfindInformation()->SetNewPointStartX(m_vPosition.m_fX);
         GetPathfindInformation()->SetNewPointStartY(m_vPosition.m_fY);
         GetPathfindInformation()->SetNewPointStartZ(m_vPosition.m_fZ);
-        m_pPathfindInformation->m_oidNewPointStartArea = m_oidArea;
+        m_pcPathfindInformation->m_oidNewPointStartArea = m_oidArea;
         GetPathfindInformation()->m_bNewPoints = TRUE;
         GetPathfindInformation()->m_bFullComplete = FALSE;
     }
@@ -8554,24 +8554,24 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     if (!GetPathfindInformation()->m_bFullComplete)
     {
         GetPathfindInformation()->m_bWalkStraightLineOnly = bStraightLine;
-        m_pPathfindInformation->m_nBumpCount = 0;
+        m_pcPathfindInformation->m_nBumpCount = 0;
         Vector vDelta = vDestination - m_vPosition;
         if (m_oidAttemptedAttackTarget != OBJECT_INVALID &&
             vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY +
             vDelta.m_fZ * vDelta.m_fZ < NWSCREATURE_MOVE_ATTACK_TARGET_RANGE_SQUARED)
-            m_pPathfindInformation->m_bUsePlotGridPath = TRUE;
+            m_pcPathfindInformation->m_bUsePlotGridPath = TRUE;
         if (m_nClientState != 0)
             m_nAnimationState = ANIMATION_STATE_MOVE_PENDING;
         if (m_bIgnoreCrePath)
-            m_pPathfindInformation->m_bIgnoreCreatures = TRUE;
+            m_pcPathfindInformation->m_bIgnoreCreatures = TRUE;
         nResult = g_pAppManager->GetServerExoApp()->GetModule()->PlotPath(
-            m_pPathfindInformation, AiTimeSlice);
+            m_pcPathfindInformation, AiTimeSlice);
         GetPathfindInformation()->m_bWalkStraightLineOnly = FALSE;
         if (nResult == ACTION_COMPLETE)
         {
             OBJECT_ID oidPathTarget = GetPathfindInformation()->m_oidMovingTo;
             m_oidAttemptedMovementTarget = oidPathTarget;
-            m_pPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
+            m_pcPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
             if (oidPathTarget != oidTarget)
                 pAction->m_pParameter[MOVE_ACTION_PARAMETER_TARGET] = (void*)oidPathTarget;
             GetPathfindInformation()->m_nMovementRate = (unsigned char)nMovementRate;
@@ -8601,7 +8601,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         }
         else if (nResult == ACTION_FAILED)
         {
-            m_pPathfindInformation->HandlePathfindError(0,
+            m_pcPathfindInformation->HandlePathfindError(0,
                 "The Path find has Failed... Why?");
             if (m_nClientState != 0)
                 m_nAnimationState = ANIMATION_STATE_MOVE_PENDING;
@@ -8612,7 +8612,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
             GetPathfindInformation()->SetNewPointEndX(m_vPosition.m_fX);
             GetPathfindInformation()->SetNewPointEndY(m_vPosition.m_fY);
             GetPathfindInformation()->SetNewPointEndZ(m_vPosition.m_fZ);
-            m_pPathfindInformation->m_oidNewPointEndArea = GetArea()->GetId();
+            m_pcPathfindInformation->m_oidNewPointEndArea = GetArea()->GetId();
             if (!bNoForceMoves && nForceDay > 0 && nForceTime > 0)
             {
                 SetPosition(vDestination, TRUE, TRUE, FALSE);

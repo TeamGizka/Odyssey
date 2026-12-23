@@ -210,7 +210,7 @@ public:
     unsigned char m_nClass[2];
     unsigned char m_nClassLevel[2];
     unsigned char m_nClassCount;
-    short m_nGoodEvilAlignment;
+    short m_nAlignmentGoodEvil;
     short m_nBaseCNPCAlignment;
     int m_nForm;
     CExoString m_sCreatureTag;

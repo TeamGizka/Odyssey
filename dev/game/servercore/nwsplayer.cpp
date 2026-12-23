@@ -629,7 +629,7 @@ unsigned long CSWSPlayer::LoadLocalCharacter()
     }
     SetGlobalNumber("G_PC_LEVEL", nLevel);
     SetGlobalNumber("G_PC_Align_Val",
-        ((CSWSCreature*)pCreature)->GetStats()->m_nGoodEvilAlignment);
+        ((CSWSCreature*)pCreature)->GetStats()->m_nAlignmentGoodEvil);
     if (nResult != 0)
     {
         SetGameObject((CSWSObject*)NULL);

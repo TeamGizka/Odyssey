@@ -122,10 +122,10 @@ public:
     void CopyScriptEvent(CScriptEvent* pEvent);
 
     unsigned short m_nType;
-    CExoArrayList<int> m_lstIntegers;
-    CExoArrayList<float> m_lstFloats;
-    CExoArrayList<CExoString> m_lstStrings;
-    CExoArrayList<OBJECT_ID> m_lstObjectIDs;
+    CExoArrayList<int> m_nParamInteger;
+    CExoArrayList<float> m_fParamFloat;
+    CExoArrayList<CExoString> m_sParamString;
+    CExoArrayList<OBJECT_ID> m_oidParamObjectID;
 };
 
 #endif

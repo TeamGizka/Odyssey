@@ -2672,8 +2672,8 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
     BOOL bEngaged;
     float fMaxRange = 0.0f;
     BOOL bCheckRange = TRUE;
-    m_pPathfindInformation->m_fTargetUseRange = 0.0f;
-    m_pPathfindInformation->m_oidUseTarget = OBJECT_INVALID;
+    m_pcPathfindInformation->m_fTargetUseRange = 0.0f;
+    m_pcPathfindInformation->m_oidUseTarget = OBJECT_INVALID;
     m_nAttackMovementTimer = ATTACK_MOVEMENT_TIMEOUT;
 
     int nAttackRollResult = CSWSCombatAttackData::ATTACK_RESULT_MISS;
@@ -2745,9 +2745,9 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
         if (pTarget->AsSWSDoor() != NULL)
         {
             float fUseRange = 0.0f;
-            m_pPathfindInformation->m_oidUseTarget = oidTarget;
+            m_pcPathfindInformation->m_oidUseTarget = oidTarget;
             GetUseRange(oidTarget, vTarget, fUseRange, TRUE);
-            m_pPathfindInformation->m_fTargetUseRange = fUseRange;
+            m_pcPathfindInformation->m_fTargetUseRange = fUseRange;
         }
         fMaxRange = MaxAttackRange(oidTarget, bChoreographed);
         float fDesiredRange = DesiredAttackRange(oidTarget, bChoreographed);
@@ -2827,8 +2827,8 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                 vRetreat = pTarget->m_vPosition - vDirection * fDesiredRange;
             }
             CWalkHitInfo cHit;
-            float fRadius = m_pPathfindInformation->m_fPersonalSpace;
-            float fHalfStep = m_pPathfindInformation->m_fHeight;
+            float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
+            float fHalfStep = m_pcPathfindInformation->m_fHeight;
             if (g_pAppManager->GetServerExoApp()->TestDirectLine(
                     GetId(), GetArea()->GetResRef(), m_vPosition, vRetreat,
                     fRadius, fHalfStep, 1, &cHit) != CSWSArea::DIRECT_LINE_CLEAR)
@@ -2904,8 +2904,8 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                     fDesiredRange = fUseRange;
                     Vector vActionPoint = pObject->AsSWSDoor()->GetNearestActionPoint(m_vPosition);
                     vTarget = vActionPoint;
-                    m_pPathfindInformation->m_oidUseTarget = oidTarget;
-                    m_pPathfindInformation->m_fTargetUseRange = fUseRange;
+                    m_pcPathfindInformation->m_oidUseTarget = oidTarget;
+                    m_pcPathfindInformation->m_fTargetUseRange = fUseRange;
                 }
                 else if (pObject->AsSWSPlaceable() != NULL)
                 {
@@ -2974,9 +2974,9 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                         fMoveRange = fMaxRange;
                     if (pTarget->AsSWSCreature() != NULL)
                     {
-                        m_pPathfindInformation->m_fTargetUseRange = fDesiredRange -
+                        m_pcPathfindInformation->m_fTargetUseRange = fDesiredRange -
                             pTarget->AsSWSCreature()->GetPathfindInformation()->GetCreaturePersonalSpace();
-                        m_pPathfindInformation->m_oidUseTarget = oidTarget;
+                        m_pcPathfindInformation->m_oidUseTarget = oidTarget;
                     }
                     if ((nAIState == CSWCCreature::AI_STATE_RANGED || nAIState == CSWCCreature::AI_STATE_STATIONARY) &&
                         oidPartyLeader != GetId())

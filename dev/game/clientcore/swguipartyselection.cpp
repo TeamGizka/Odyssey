@@ -257,7 +257,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             CSWSCreatureStats* pStats = pCreature->GetStats();
             CSWCCreatureStats* pPreviewStats = pData->m_pCreature->GetStats();
             pPreviewStats->SetGender(pStats->m_nGender);
-            pPreviewStats->SetGoodEvilAlignment(pCreature->GetStats()->m_nGoodEvilAlignment);
+            pPreviewStats->SetGoodEvilAlignment(pCreature->GetStats()->m_nAlignmentGoodEvil);
             pPreviewStats->SetBaseCNPCAlignment(pCreature->GetStats()->m_nBaseCNPCAlignment);
             for (int nClass = 0; nClass < pStats->GetNumClasses(); nClass++)
                 pPreviewStats->SetClass(nClass, pStats->GetClass(nClass));

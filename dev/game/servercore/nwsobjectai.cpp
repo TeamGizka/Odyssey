@@ -3125,7 +3125,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             if (pCreature->m_oidSpellTarget != OBJECT_INVALID)
                 pCreature->m_oidSpellTarget = OBJECT_INVALID;
             AsSWSCreature()->m_oidAttemptedMovementTarget = OBJECT_INVALID;
-            CPathfindInformation* pInfo = AsSWSCreature()->m_pPathfindInformation;
+            CPathfindInformation* pInfo = AsSWSCreature()->m_pcPathfindInformation;
             pInfo->m_oidBlockingCreature = OBJECT_INVALID;
             pInfo->m_vBlockingCreaturePosition = Vector(0.0f, 0.0f, 0.0f);
         }

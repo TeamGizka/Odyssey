@@ -568,7 +568,7 @@ CSWSCreatureStats::CSWSCreatureStats(CSWSCreature* pCreature)
     m_nShieldCheckPenalty = 0;
     m_nAttacksPerRound = 0;
     m_nExperience = 0;
-    m_nGoodEvilAlignment = 0;
+    m_nAlignmentGoodEvil = 0;
     m_nBaseCNPCAlignment = -1;
     m_pCreature = pCreature;
     m_nDamageRoll = 0;
@@ -3086,7 +3086,7 @@ void CSWSCreatureStats::ModifyAlignment(short nAdjustment, BOOL bNoPartyUpdate)
     {
         short nAlignment = max(0, min(100, GetGoodEvilAlignment() + nAdjustment));
 
-        m_nGoodEvilAlignment = min(100, max(0, nAlignment));
+        m_nAlignmentGoodEvil = min(100, max(0, nAlignment));
 
         if (!bNoPartyUpdate)
         {
@@ -3119,9 +3119,9 @@ void CSWSCreatureStats::ModifyAlignment(short nAdjustment, BOOL bNoPartyUpdate)
     }
     else
     {
-        short nAlignment = max(0, min(100, m_nGoodEvilAlignment + nAdjustment));
+        short nAlignment = max(0, min(100, m_nAlignmentGoodEvil + nAdjustment));
 
-        m_nGoodEvilAlignment = min(100, max(0, nAlignment));
+        m_nAlignmentGoodEvil = min(100, max(0, nAlignment));
     }
 
     if (m_pCreature != NULL)
@@ -5250,12 +5250,12 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
     }
     else
         GetCreature()->SetPortraitId(nPortraitId);
-    short nGoodEvil = m_nGoodEvilAlignment;
+    short nGoodEvil = m_nAlignmentGoodEvil;
     nGoodEvil = pRes->ReadFieldBYTE(pStruct, "GoodEvil", bSuccess, nGoodEvil);
-    m_nGoodEvilAlignment = min(100, max(0, nGoodEvil));
+    m_nAlignmentGoodEvil = min(100, max(0, nGoodEvil));
     char nBaseAlignment = pRes->ReadFieldCHAR(pStruct, "BaseCNPCAlignment", bSuccess, -1);
     if (nBaseAlignment == -1)
-        nBaseAlignment = (char)m_nGoodEvilAlignment;
+        nBaseAlignment = (char)m_nAlignmentGoodEvil;
     short nBaseGoodEvil = nBaseAlignment;
     m_nBaseCNPCAlignment = min(100, max(-1, nBaseGoodEvil));
     m_nFuryDamageBonus = pRes->ReadFieldCHAR(pStruct, "FuryDamageBonus", bSuccess, -1);
@@ -5812,7 +5812,7 @@ void CSWSCreatureStats::SaveStats(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldCResRef(pStruct, m_pCreature->GetPortrait(), "Portrait");
     else
         pRes->WriteFieldWORD(pStruct, m_pCreature->GetPortraitId(), "PortraitId");
-    short nGoodEvil = m_nGoodEvilAlignment;
+    short nGoodEvil = m_nAlignmentGoodEvil;
     pRes->WriteFieldBYTE(pStruct, nGoodEvil, "GoodEvil");
     short nBaseGoodEvil = m_nBaseCNPCAlignment;
     pRes->WriteFieldCHAR(pStruct, nBaseGoodEvil, "BaseCNPCAlignment");

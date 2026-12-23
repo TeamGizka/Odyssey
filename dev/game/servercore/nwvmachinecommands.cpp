@@ -1605,7 +1605,7 @@ int CSWVirtualMachineCommands::ExecuteCommandAdjustAlignment(int nCommand, int n
     }
 
     CSWSCreatureStats* pStats = pCreature->m_pStats;
-    short nOldAlignment = pStats->m_nGoodEvilAlignment;
+    short nOldAlignment = pStats->m_nAlignmentGoodEvil;
     CExoString sTotal;
     char nTotal;
     switch (nAlignment)
@@ -6083,7 +6083,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetAlignment(int nCommand, int nArg
         switch (nCommand)
         {
         case COMMAND_GET_GOOD_EVIL_VALUE:
-            nAlignment = pStats->m_nGoodEvilAlignment;
+            nAlignment = pStats->m_nAlignmentGoodEvil;
             break;
         case COMMAND_GET_ALIGNMENT_GOOD_EVIL:
             nAlignment = pStats->GetSimpleAlignmentGoodEvil();

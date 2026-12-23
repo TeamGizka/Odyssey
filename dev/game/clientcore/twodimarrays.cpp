@@ -3,7 +3,7 @@
 // PC 0x0060EB50 GOG 0x0060EB30 Xbox 0x000A9370
 CTwoDimArrays::CTwoDimArrays()
 {
-    m_ppIPRPCostTables = NULL;
+    m_paIPRPCostTables = NULL;
     m_nNumIPRPCostTables = 0;
     m_ppIPRPParamTables = NULL;
     m_nIPRPParamTableCount = 0;
@@ -1535,11 +1535,11 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
         m_nNumIPRPCostTables = nTableCount;
 
         CExoString sResRef;
-        m_ppIPRPCostTables = new C2DA*[m_nNumIPRPCostTables];
+        m_paIPRPCostTables = new C2DA*[m_nNumIPRPCostTables];
 
         for (int i = 0; i < m_nNumIPRPCostTables; i++)
         {
-            m_ppIPRPCostTables[i] = NULL;
+            m_paIPRPCostTables[i] = NULL;
             bClientLoad = TRUE;
             if (g_nClientServerMode == CLIENT_SERVER_MODE_CLIENT)
             {
@@ -1554,8 +1554,8 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
                 pTable->GetCExoStringEntry(i, sColumn, &sResRef);
             }
 
-            m_ppIPRPCostTables[i] = new C2DA(sResRef.CStr(), FALSE);
-            if (!m_ppIPRPCostTables[i]->Load2DArray())
+            m_paIPRPCostTables[i] = new C2DA(sResRef.CStr(), FALSE);
+            if (!m_paIPRPCostTables[i]->Load2DArray())
             {
                 delete pTable;
                 return FALSE;
@@ -1570,19 +1570,19 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
 // PC 0x00613A40 GOG 0x006133A0 Xbox 0x000AAC50
 BOOL CTwoDimArrays::UnLoadIPRPCostTables()
 {
-    if (m_ppIPRPCostTables != NULL)
+    if (m_paIPRPCostTables != NULL)
     {
         for (int i = 0; i < m_nNumIPRPCostTables; i++)
         {
-            if (m_ppIPRPCostTables[i] != NULL)
+            if (m_paIPRPCostTables[i] != NULL)
             {
-                m_ppIPRPCostTables[i]->Unload2DArray();
-                delete m_ppIPRPCostTables[i];
-                m_ppIPRPCostTables[i] = NULL;
+                m_paIPRPCostTables[i]->Unload2DArray();
+                delete m_paIPRPCostTables[i];
+                m_paIPRPCostTables[i] = NULL;
             }
         }
-        delete[] m_ppIPRPCostTables;
-        m_ppIPRPCostTables = NULL;
+        delete[] m_paIPRPCostTables;
+        m_paIPRPCostTables = NULL;
     }
     return TRUE;
 }
@@ -1593,9 +1593,9 @@ C2DA* CTwoDimArrays::GetIPRPCostTable(unsigned char nTable)
 
     if (nTable < m_nNumIPRPCostTables)
     {
-        if (m_ppIPRPCostTables != NULL)
+        if (m_paIPRPCostTables != NULL)
         {
-            pResult = m_ppIPRPCostTables[nTable];
+            pResult = m_paIPRPCostTables[nTable];
 #ifndef _XBOX
             EXOXBOXASSERT(pResult);
 #endif

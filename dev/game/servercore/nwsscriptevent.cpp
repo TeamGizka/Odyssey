@@ -5,30 +5,30 @@
 // PC 0x0053F1C0 GOG 0x0052BA70 Xbox 0x002291C0
 int CScriptEvent::GetInteger(int nIndex)
 {
-    if (nIndex < m_lstIntegers.num)
-        return m_lstIntegers[nIndex];
+    if (nIndex < m_nParamInteger.num)
+        return m_nParamInteger[nIndex];
     return 0;
 }
 // PC 0x0053F1E0 GOG 0x0052BAB0 Xbox 0x00090B20
 OBJECT_ID CScriptEvent::GetObjectID(int nIndex)
 {
-    if (nIndex < m_lstObjectIDs.num)
-        return m_lstObjectIDs[nIndex];
+    if (nIndex < m_oidParamObjectID.num)
+        return m_oidParamObjectID[nIndex];
     return OBJECT_INVALID;
 }
 // PC 0x0053F200 GOG 0x0052CAA0 Xbox 0x002291E0
 CExoString CScriptEvent::GetString(int nIndex)
 {
-    if (nIndex < m_lstStrings.num)
-        return m_lstStrings[nIndex];
+    if (nIndex < m_sParamString.num)
+        return m_sParamString[nIndex];
     return "";
 }
 // PC 0x00540180 GOG 0x0052BA90 Xbox 0x00090B00
 float CScriptEvent::GetFloat(int nIndex)
 {
-    if (nIndex < m_lstFloats.num)
+    if (nIndex < m_fParamFloat.num)
     {
-        return m_lstFloats[nIndex];
+        return m_fParamFloat[nIndex];
     }
     else
     {
@@ -40,53 +40,53 @@ BOOL CScriptEvent::operator==(const CScriptEvent& sev) const
 {
     int i;
 
-    if (m_lstIntegers.num != sev.m_lstIntegers.num)
+    if (m_nParamInteger.num != sev.m_nParamInteger.num)
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_lstIntegers.num; i++)
+    for (i = 0; i < m_nParamInteger.num; i++)
     {
-        if (m_lstIntegers.element[i] != sev.m_lstIntegers.element[i])
+        if (m_nParamInteger.element[i] != sev.m_nParamInteger.element[i])
         {
             return FALSE;
         }
     }
 
-    if (m_lstFloats.num != sev.m_lstFloats.num)
+    if (m_fParamFloat.num != sev.m_fParamFloat.num)
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_lstFloats.num; i++)
+    for (i = 0; i < m_fParamFloat.num; i++)
     {
-        if (m_lstFloats.element[i] != sev.m_lstFloats.element[i])
+        if (m_fParamFloat.element[i] != sev.m_fParamFloat.element[i])
         {
             return FALSE;
         }
     }
 
-    if (m_lstObjectIDs.num != sev.m_lstObjectIDs.num)
+    if (m_oidParamObjectID.num != sev.m_oidParamObjectID.num)
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_lstObjectIDs.num; i++)
+    for (i = 0; i < m_oidParamObjectID.num; i++)
     {
-        if (m_lstObjectIDs.element[i] != sev.m_lstObjectIDs.element[i])
+        if (m_oidParamObjectID.element[i] != sev.m_oidParamObjectID.element[i])
         {
             return FALSE;
         }
     }
 
-    if (m_lstStrings.num != sev.m_lstStrings.num)
+    if (m_sParamString.num != sev.m_sParamString.num)
     {
         return FALSE;
     }
 
-    for (i = 0; i < m_lstStrings.num; i++)
+    for (i = 0; i < m_sParamString.num; i++)
     {
-        if (m_lstStrings.element[i] != sev.m_lstStrings.element[i])
+        if (m_sParamString.element[i] != sev.m_sParamString.element[i])
         {
             return FALSE;
         }
@@ -111,43 +111,43 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
     pTopStruct = pStruct;
     pRes->WriteFieldWORD(pStruct, m_nType, "EventType");
 
-    if (m_lstIntegers.num > 0)
+    if (m_nParamInteger.num > 0)
     {
         pRes->AddList(&cList, pTopStruct, "IntList");
-        for (i = 0; i < m_lstIntegers.num; i++)
+        for (i = 0; i < m_nParamInteger.num; i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
-            pRes->WriteFieldINT(&sElement, m_lstIntegers[i], "Parameter");
+            pRes->WriteFieldINT(&sElement, m_nParamInteger[i], "Parameter");
         }
     }
 
-    if (m_lstFloats.num > 0)
+    if (m_fParamFloat.num > 0)
     {
         pRes->AddList(&cList, pTopStruct, "FloatList");
-        for (i = 0; i < m_lstFloats.num; i++)
+        for (i = 0; i < m_fParamFloat.num; i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
-            pRes->WriteFieldFLOAT(&sElement, m_lstFloats[i], "Parameter");
+            pRes->WriteFieldFLOAT(&sElement, m_fParamFloat[i], "Parameter");
         }
     }
 
-    if (m_lstStrings.num > 0)
+    if (m_sParamString.num > 0)
     {
         pRes->AddList(&cList, pTopStruct, "StringList");
-        for (i = 0; i < m_lstStrings.num; i++)
+        for (i = 0; i < m_sParamString.num; i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
-            pRes->WriteFieldCExoString(&sElement, m_lstStrings[i], "Parameter");
+            pRes->WriteFieldCExoString(&sElement, m_sParamString[i], "Parameter");
         }
     }
 
-    if (m_lstObjectIDs.num > 0)
+    if (m_oidParamObjectID.num > 0)
     {
         pRes->AddList(&cList, pTopStruct, "ObjectList");
-        for (i = 0; i < m_lstObjectIDs.num; i++)
+        for (i = 0; i < m_oidParamObjectID.num; i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
-            pRes->WriteFieldDWORD(&sElement, m_lstObjectIDs[i], "Parameter");
+            pRes->WriteFieldDWORD(&sElement, m_oidParamObjectID[i], "Parameter");
         }
     }
 
@@ -155,56 +155,56 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x00540340 GOG 0x0052CC80 Xbox 0x00229420
 CScriptEvent::CScriptEvent() :
-    m_lstIntegers(0), m_lstFloats(0), m_lstStrings(0), m_lstObjectIDs(0)
+    m_nParamInteger(0), m_fParamFloat(0), m_sParamString(0), m_oidParamObjectID(0)
 {
 }
 // PC 0x00540390 GOG 0x0052CCD0 Xbox 0x00229450
 CScriptEvent::~CScriptEvent()
 {
-    m_lstIntegers.SetSize(0);
-    m_lstFloats.SetSize(0);
-    m_lstObjectIDs.SetSize(0);
-    m_lstStrings.SetSize(0);
+    m_nParamInteger.SetSize(0);
+    m_fParamFloat.SetSize(0);
+    m_oidParamObjectID.SetSize(0);
+    m_sParamString.SetSize(0);
 }
 // PC 0x005404B0 GOG 0x0052C0E0 Xbox 0x00091070
 void CScriptEvent::SetInteger(int nIndex, int nValue)
 {
-    if (nIndex >= m_lstIntegers.num)
+    if (nIndex >= m_nParamInteger.num)
     {
-        m_lstIntegers.SetSize(nIndex + 1);
+        m_nParamInteger.SetSize(nIndex + 1);
     }
 
-    m_lstIntegers[nIndex] = nValue;
+    m_nParamInteger[nIndex] = nValue;
 }
 // PC 0x0053F8D0 GOG 0x0052C150 Xbox 0x002293C0
 void CScriptEvent::SetFloat(int nIndex, float fValue)
 {
-    if (nIndex >= m_lstFloats.num)
+    if (nIndex >= m_fParamFloat.num)
     {
-        m_lstFloats.SetSize(nIndex + 1);
+        m_fParamFloat.SetSize(nIndex + 1);
     }
 
-    m_lstFloats[nIndex] = fValue;
+    m_fParamFloat[nIndex] = fValue;
 }
 // PC 0x00540520 GOG 0x0052C1B0 Xbox 0x000910E0
 void CScriptEvent::SetObjectID(int nIndex, OBJECT_ID oidObject)
 {
-    if (nIndex >= m_lstObjectIDs.num)
+    if (nIndex >= m_oidParamObjectID.num)
     {
-        m_lstObjectIDs.SetSize(nIndex + 1);
+        m_oidParamObjectID.SetSize(nIndex + 1);
     }
 
-    m_lstObjectIDs[nIndex] = oidObject;
+    m_oidParamObjectID[nIndex] = oidObject;
 }
 // PC 0x00540590 GOG 0x0052C220 Xbox 0x00229530
 void CScriptEvent::SetString(int nIndex, const CExoString& sValue)
 {
-    if (nIndex >= m_lstStrings.num)
+    if (nIndex >= m_sParamString.num)
     {
-        m_lstStrings.SetSize(nIndex + 1);
+        m_sParamString.SetSize(nIndex + 1);
     }
 
-    m_lstStrings[nIndex] = sValue;
+    m_sParamString[nIndex] = sValue;
 }
 // PC 0x005405C0 GOG 0x0052CDF0 Xbox 0x00229560
 void CScriptEvent::CopyScriptEvent(CScriptEvent* pEvent)
@@ -215,28 +215,28 @@ void CScriptEvent::CopyScriptEvent(CScriptEvent* pEvent)
     {
         m_nType = pEvent->m_nType;
 
-        m_lstIntegers.SetSize(pEvent->m_lstIntegers.num);
-        for (i = 0; i < pEvent->m_lstIntegers.num; i++)
+        m_nParamInteger.SetSize(pEvent->m_nParamInteger.num);
+        for (i = 0; i < pEvent->m_nParamInteger.num; i++)
         {
-            m_lstIntegers[i] = pEvent->m_lstIntegers[i];
+            m_nParamInteger[i] = pEvent->m_nParamInteger[i];
         }
 
-        m_lstFloats.SetSize(pEvent->m_lstFloats.num);
-        for (i = 0; i < pEvent->m_lstFloats.num; i++)
+        m_fParamFloat.SetSize(pEvent->m_fParamFloat.num);
+        for (i = 0; i < pEvent->m_fParamFloat.num; i++)
         {
-            m_lstFloats[i] = pEvent->m_lstFloats[i];
+            m_fParamFloat[i] = pEvent->m_fParamFloat[i];
         }
 
-        m_lstObjectIDs.SetSize(pEvent->m_lstObjectIDs.num);
-        for (i = 0; i < pEvent->m_lstObjectIDs.num; i++)
+        m_oidParamObjectID.SetSize(pEvent->m_oidParamObjectID.num);
+        for (i = 0; i < pEvent->m_oidParamObjectID.num; i++)
         {
-            m_lstObjectIDs[i] = pEvent->m_lstObjectIDs[i];
+            m_oidParamObjectID[i] = pEvent->m_oidParamObjectID[i];
         }
 
-        m_lstStrings.SetSize(pEvent->m_lstStrings.num);
-        for (i = 0; i < pEvent->m_lstStrings.num; i++)
+        m_sParamString.SetSize(pEvent->m_sParamString.num);
+        for (i = 0; i < pEvent->m_sParamString.num; i++)
         {
-            m_lstStrings[i] = pEvent->m_lstStrings[i];
+            m_sParamString[i] = pEvent->m_sParamString[i];
         }
     }
 }
@@ -260,7 +260,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
             pRes->GetListElement(&sElement, &cList, i);
             nValue = pRes->ReadFieldINT(&sElement, "Parameter", bSuccess);
 
-            m_lstIntegers.Add(nValue);
+            m_nParamInteger.Add(nValue);
         }
     }
 
@@ -271,7 +271,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
             pRes->GetListElement(&sElement, &cList, i);
             fValue = pRes->ReadFieldFLOAT(&sElement, "Parameter", bSuccess);
 
-            m_lstFloats.Add(fValue);
+            m_fParamFloat.Add(fValue);
         }
     }
 
@@ -283,7 +283,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->GetListElement(&sElement, &cList, i);
             sValue = pRes->ReadFieldCExoString(&sElement, "Parameter", bSuccess);
-            m_lstStrings.Add(sValue);
+            m_sParamString.Add(sValue);
         }
     }
 
@@ -294,7 +294,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
             pRes->GetListElement(&sElement, &cList, i);
             nOID = pRes->ReadFieldDWORD(&sElement, "Parameter", bSuccess);
 
-            m_lstObjectIDs.Add(nOID);
+            m_oidParamObjectID.Add(nOID);
         }
     }
 

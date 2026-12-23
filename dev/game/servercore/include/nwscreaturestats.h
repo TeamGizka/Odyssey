@@ -306,11 +306,11 @@ public:
     // PC 0x0050B730 GOG 0x0050B790 Xbox 0x0010CD90
     unsigned char GetSimpleAlignmentGoodEvil()
     {
-        if (m_nGoodEvilAlignment <= 40)
+        if (m_nAlignmentGoodEvil <= 40)
         {
             return 3;
         }
-        unsigned char nAlignment = m_nGoodEvilAlignment >= 60;
+        unsigned char nAlignment = m_nAlignmentGoodEvil >= 60;
         nAlignment++;
         return nAlignment;
     }
@@ -619,8 +619,8 @@ public:
     char m_nArmorCheckPenalty;
     char m_nShieldCheckPenalty;
     CResRef m_cPortrait;
-    short m_nGoodEvilAlignment;
-    short GetGoodEvilAlignment() { return m_nGoodEvilAlignment; }
+    short m_nAlignmentGoodEvil;
+    short GetGoodEvilAlignment() { return m_nAlignmentGoodEvil; }
     void SetGoodEvilAlignment(short nAlignment)  // Xbox 0x00180990
     {
         int nValue;
@@ -632,7 +632,7 @@ public:
         }
         else
             nValue = 0;
-        m_nGoodEvilAlignment = nValue;
+        m_nAlignmentGoodEvil = nValue;
     }
     short m_nBaseCNPCAlignment;
     short m_nLawfulChaoticAlignment;

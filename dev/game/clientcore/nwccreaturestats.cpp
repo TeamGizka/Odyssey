@@ -73,7 +73,7 @@ CSWCCreatureStats::CSWCCreatureStats(CSWCCreature* pCreature)
     m_nFortitudeSave = 0;
     m_nWillSave = 0;
     m_nReflexSave = 0;
-    m_nGoodEvilAlignment = NEUTRAL_GOOD_EVIL_ALIGNMENT;
+    m_nAlignmentGoodEvil = NEUTRAL_GOOD_EVIL_ALIGNMENT;
     m_nBaseCNPCAlignment = -1;
     m_bUseMonkAttackTables = FALSE;
     m_nBaseAttackBonus = 0;
@@ -446,7 +446,7 @@ CExoString CSWCCreatureStats::GetAlignmentInfo()
         break;
     }
 
-    sInfo.Format("%s (%d)", strRes.m_sString.CStr(), m_nGoodEvilAlignment);
+    sInfo.Format("%s (%d)", strRes.m_sString.CStr(), m_nAlignmentGoodEvil);
     return sInfo;
 }
 
@@ -650,28 +650,28 @@ CResRef CSWCCreatureStats::GetPortrait(BOOL bAlternate)
         return m_cPortrait;
     }
     sResRef = "";
-    if (m_nGoodEvilAlignment <= 10)
+    if (m_nAlignmentGoodEvil <= 10)
     {
         if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVVVE", &sResRef))
         {
             return m_cPortrait;
         }
     }
-    else if (m_nGoodEvilAlignment <= 20)
+    else if (m_nAlignmentGoodEvil <= 20)
     {
         if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVVE", &sResRef))
         {
             return m_cPortrait;
         }
     }
-    else if (m_nGoodEvilAlignment <= 30)
+    else if (m_nAlignmentGoodEvil <= 30)
     {
         if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefVE", &sResRef))
         {
             return m_cPortrait;
         }
     }
-    else if (m_nGoodEvilAlignment <= 40)
+    else if (m_nAlignmentGoodEvil <= 40)
     {
         if (!pPortraits->GetCExoStringEntry(m_nPortraitId, "BaseResRefE", &sResRef))
         {
@@ -1370,11 +1370,11 @@ void CSWCCreatureStats::ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct)
         m_cPortrait.CResRef::operator=(cPortrait);
     }
 
-    SetGoodEvilAlignment(pGFF->ReadFieldBYTE(pStruct, "GoodEvil", bSuccess, m_nGoodEvilAlignment));
+    SetGoodEvilAlignment(pGFF->ReadFieldBYTE(pStruct, "GoodEvil", bSuccess, m_nAlignmentGoodEvil));
     char nBaseCNPCAlignment = pGFF->ReadFieldCHAR(pStruct, "BaseCNPCAlignment", bSuccess, -1);
     if (nBaseCNPCAlignment == -1)
     {
-        nBaseCNPCAlignment = m_nGoodEvilAlignment;
+        nBaseCNPCAlignment = m_nAlignmentGoodEvil;
     }
     SetBaseCNPCAlignment(nBaseCNPCAlignment);
     m_nReflexSave = pGFF->ReadFieldCHAR(pStruct, "RefSaveThrow", bSuccess, m_nReflexSave);
@@ -3186,7 +3186,7 @@ void CSWCCreatureStats::GetMenuInfo(
         CExoArrayList<short> lstPriorities;
         CExoArrayList<short> lstSlots;
         CExoArrayList<unsigned long> lstSpellIds;
-        int nAlignment = m_nGoodEvilAlignment;
+        int nAlignment = m_nAlignmentGoodEvil;
 
         for (i = 0; i < lstKnownSpells.num; i++)
         {

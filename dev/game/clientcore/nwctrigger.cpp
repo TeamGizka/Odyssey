@@ -645,7 +645,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         int nRoomForceRating = 0;
         if (pArea != NULL)
             nRoomForceRating = pArea->GetRoomForceRating(pServerCreature->m_vPosition);
-        int nAlignment = pCreature->GetStats()->m_nGoodEvilAlignment;
+        int nAlignment = pCreature->GetStats()->m_nAlignmentGoodEvil;
         int nAction = lstActions.num;
         int nForceBodyLevel = 0;
         for (int i = 0; i < pServerCreature->m_appliedEffects.num; i++)

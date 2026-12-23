@@ -55,7 +55,7 @@ public:
     float m_fMinDistance;
     float m_fMaxDistance;
     BOOL m_bContinuous;
-    BOOL m_bRandomOrder;
+    BOOL m_bRandom;
 
 public:
 
