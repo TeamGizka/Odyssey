@@ -515,7 +515,12 @@ int CEffectListHandler::OnApplyEffectStatTransfer(CGameObject* pObject, CGameEff
 
             int nStatToCheck = -1;
             pStatTransfer->GetINTEntry(nRow, "StatToCheck", &nStatToCheck);
-            if (nStatToCheck < 0 || pCreature->GetStat(nStatToCheck) > 0)
+            int nStatValue = 1;
+            if (nStatToCheck >= 0)
+            {
+                nStatValue = pCreature->GetStat(nStatToCheck);
+            }
+            if (nStatValue > 0)
             {
                 int nTargetEffect = 0;
                 pStatTransfer->GetINTEntry(nRow, "TargetEffect", &nTargetEffect);
@@ -545,11 +550,6 @@ int CEffectListHandler::OnRemoveEffectStatTransfer(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
