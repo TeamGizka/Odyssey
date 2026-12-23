@@ -941,7 +941,12 @@ void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
             float fCorner1 = (vCorner1 - CurrentCamera->Gob::m_vPosition) * vLookDir;
             float fCorner2 = (vCorner2 - CurrentCamera->Gob::m_vPosition) * vLookDir;
             float fCorner3 = (vCorner3 - CurrentCamera->Gob::m_vPosition) * vLookDir;
-            if (fCorner0 * fCorner1 > 0.0f && fCorner1 * fCorner2 > 0.0f && fCorner2 * fCorner3 > 0.0f)
+            bool bSameSide = fCorner0 * fCorner1 > 0.0f && fCorner1 * fCorner2 > 0.0f && fCorner2 * fCorner3 > 0.0f;
+            if (!bSameSide)
+            {
+                m_fDistance = 0.0f;
+            }
+            else
             {
                 m_fDistance = fabs(fCorner0);
                 float fDistance1 = fabs(fCorner1);
@@ -950,10 +955,6 @@ void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
                 m_fDistance = __min(m_fDistance, fDistance2);
                 float fDistance3 = fabs(fCorner3);
                 m_fDistance = __min(m_fDistance, fDistance3);
-            }
-            else
-            {
-                m_fDistance = 0.0f;
             }
         }
         m_bBoundsValid = true;
