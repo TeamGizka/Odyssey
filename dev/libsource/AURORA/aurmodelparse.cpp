@@ -27,14 +27,15 @@ int Parse(char* sText, unsigned int* pValues);
 
 void Parse(char* sText, unsigned int& nValue);
 #define AURPARSE_XBOX_NO_ENDLIST_SKIP
-#else
-inline void Parse(char* sText, unsigned int& nValue)
+#endif
+
+void Parse(char* sText, unsigned int& nValue)
 {
     int nInteger;
     Parse(sText, nInteger);
     nValue = nInteger;
 }
-#endif
+
 void Parse(char* sText, Quaternion& qOrientation);
 template <class T> void Parse(char* sText, AurKey<T>& key);
 template <class T> void Parse(char* sText, List<T>& lstValues);
@@ -2330,15 +2331,6 @@ void BinaryInsertModel(Model* pModel, int nFirst, int nLast)
 
     return Models.Insert(pModel, nFirst);
 }
-
-#ifdef _XBOX
-void Parse(char* sText, unsigned int& nValue)
-{
-    int nInteger;
-    Parse(sText, nInteger);
-    nValue = nInteger;
-}
-#endif
 
 #ifdef _XBOX
 

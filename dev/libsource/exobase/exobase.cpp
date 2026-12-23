@@ -12,21 +12,13 @@ CExoBase::CExoBase()
     EXOXBOXASSERT(m_pcExoBaseInternal);
 }
 
-#ifdef _XBOX
-BOOL CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // Xbox 0x001494D0
+BOOL CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // PC 0x00631F70 GOG 0x00631E60 Xbox 0x001494D0
                                 const CExoString& sPath,
                                 unsigned short nResType, BOOL bDirectories, int nSortMode)
 {
     return m_pcExoBaseInternal->GetDirectoryList(pList, sPath, nResType, bDirectories, nSortMode);
 }
-#else
-void CExoBase::GetDirectoryList(CExoArrayList<CExoString>* pList,  // PC 0x00631F70 GOG 0x00631E60
-                                const CExoString& sPath,
-                                unsigned short nResType, BOOL bDirectories, int nSortMode)
-{
-    m_pcExoBaseInternal->GetDirectoryList(pList, sPath, nResType, bDirectories, nSortMode);
-}
-#endif
+
 // PC 0x00631F80 GOG 0x00631E70
 int CExoBase::GetDirectorySize(const CExoString& sPath)
 {

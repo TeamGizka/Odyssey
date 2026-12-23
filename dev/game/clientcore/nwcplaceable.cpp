@@ -481,13 +481,13 @@ void CSWCPlaceable::ActionMenuSecurity(OBJECT_ID oidUser,
         pMessage->SendPlayerToServerInput_UnlockObject(m_nId, OBJECT_INVALID);
     }
 }
-#ifndef _XBOX
-// PC 0x006DA400 GOG 0x006DA0C0
+
+// PC 0x006DA400 GOG 0x006DA0C0 Xbox 0x0009BF80
 void CSWCPlaceable::MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
     pCreature->PerformUseItem(oidItem & ~OBJECT_LISTTYPE_MASK, 0, m_nId, m_vPosition);
 }
-#endif
+
 // PC 0x006DA430 GOG 0x006DB450 Xbox 0x0009BFB0
 void CSWCPlaceable::MenuActionSetPlaceableMine(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
@@ -955,11 +955,6 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
 enum { XBOX_TARGET_ACTION_MENU_USE_ITEMS = 4 };
 
 enum { XBOX_ITEM_TARGETING_PLACEABLE = 2 };
-
-void CSWCPlaceable::MenuActionUseItem(OBJECT_ID oidItem, CSWCCreature* pCreature)  // Xbox 0x0009BF80
-{
-    pCreature->PerformUseItem(oidItem & ~OBJECT_LISTTYPE_MASK, 0, m_nId, m_vPosition);
-}
 
 void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,  // Xbox 0x0009C6A0
                                 CExoArrayList<CSWGuiInterfaceAction>& lstActions)

@@ -5387,25 +5387,21 @@ float CSWSCreature::GetMovementRateFactor(BOOL bIncludeFeats)  // PC 0x0050CAC0 
 
     return fMovementRateFactor;
 }
-#ifndef _XBOX
-// PC 0x0050CB40 GOG 0x0050CBA0
+
+// PC 0x0050CB40 GOG 0x0050CBA0 Xbox 0x00182140
 void CSWSCreature::SetMovementRateFactor(float fMovementRateFactor)
 {
     if (fMovementRateFactor < 0.125f)
     {
-        m_fMovementRateFactor = 0.125f;
-        return;
+        fMovementRateFactor = 0.125f;
     }
-
-    if (fMovementRateFactor > 1.5f)
+    else if (fMovementRateFactor > 1.5f)
     {
-        m_fMovementRateFactor = 1.5f;
-        return;
+        fMovementRateFactor = 1.5f;
     }
-
     m_fMovementRateFactor = fMovementRateFactor;
 }
-#endif
+
 void CSWSCreature::BroadcastDamageDataToParty(CSWCCMessageData* pMessageData,  // PC 0x0050CB90 GOG 0x0050CBF0 Xbox 0x00182170
                                             BOOL bHealing)
 {
@@ -13392,18 +13388,6 @@ CResRef CSWSCreature::GetPortraitBasedOnAlignment()
 }
 
 #ifdef _XBOX
-
-
-void CSWSCreature::SetMovementRateFactor(float fMovementRateFactor)  // Xbox 0x00182140
-{
-    if (fMovementRateFactor < 0.125f)
-        fMovementRateFactor = 0.125f;
-    else if (fMovementRateFactor > 1.5f)
-        fMovementRateFactor = 1.5f;
-    m_fMovementRateFactor = fMovementRateFactor;
-}
-
-
 void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,  // Xbox 0x00198F70
                                    unsigned char nSpikeType)
 {

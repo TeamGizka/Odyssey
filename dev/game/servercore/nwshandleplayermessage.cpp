@@ -802,40 +802,42 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
     }
     return FALSE;
 }
-#ifndef _XBOX
-BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,  // PC 0x005A3D50 GOG 0x005A3DC0
+
+// PC 0x005A3D50 GOG 0x005A3DC0 Xbox 0x00286FE0
+BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,
                                                     unsigned char nMinor)
 {
-    OBJECT_ID oidObject;
-    unsigned long nReplyIndex;
-    BOOL bEscape;
     CServerExoApp* pServerExoApp;
     CGameObject* pObject;
-    unsigned long nEntryId;
     unsigned char nResult;
 
-    if (!MessageReadOverflow(1) && nMinor == MESSAGE_DIALOG_REPLY)
+    if (MessageReadOverflow(1) || nMinor != MESSAGE_DIALOG_REPLY)
     {
-        oidObject = ReadOBJECTIDServer();
-        nReplyIndex = ReadDWORD();
-        bEscape = ReadBYTE(8) != 0;
-        nEntryId = ReadDWORD();
-        if (!MessageReadOverflow(1) && !MessageReadUnderflow(1))
-        {
-            pServerExoApp = g_pAppManager->GetServerExoApp();
-            nResult = pServerExoApp->GetObjectArray()->GetGameObject(
-                oidObject, &pObject);
-            if (nResult == CGameObjectArray::SUCCESS)
-            {
-                return ((CSWSObject*)pObject)
-                    ->ReplyDialog(pPlayer->GetPlayerId(), nReplyIndex, bEscape,
-                                  nEntryId, FALSE);
-            }
-        }
+        return FALSE;
     }
-    return FALSE;
+
+    OBJECT_ID oidObject = ReadOBJECTIDServer();
+    unsigned long nReplyIndex = ReadDWORD();
+    BOOL bEscape = ReadBYTE(8) != 0;
+    unsigned long nEntryId = ReadDWORD();
+    if (MessageReadOverflow(1) || MessageReadUnderflow(1))
+    {
+        return FALSE;
+    }
+
+    pServerExoApp = g_pAppManager->GetServerExoApp();
+    nResult = pServerExoApp->GetObjectArray()->GetGameObject(
+        oidObject, &pObject);
+    if (nResult != CGameObjectArray::SUCCESS)
+    {
+        return FALSE;
+    }
+
+    return ((CSWSObject*)pObject)
+        ->ReplyDialog(pPlayer->GetPlayerId(), nReplyIndex, bEscape,
+                      nEntryId, FALSE);
 }
-#endif
+
 BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // PC 0x005A3E10 GOG 0x005A3E80 Xbox 0x002870B0
                                                        unsigned char nMinor)
 {
@@ -3635,35 +3637,3 @@ BOOL CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
     }
     return bResult;
 }
-
-#ifdef _XBOX
-
-BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,  // Xbox 0x00286FE0
-                                                    unsigned char nMinor)
-{
-    CServerExoApp* pServerExoApp;
-    CGameObject* pObject;
-    unsigned char nResult;
-
-    if (MessageReadOverflow(1) || nMinor != MESSAGE_DIALOG_REPLY) return FALSE;
-    {
-        OBJECT_ID oidObject = ReadOBJECTIDServer();
-        unsigned long nReplyIndex = ReadDWORD();
-        BOOL bEscape = ReadBYTE(8) != 0;
-        unsigned long nEntryId = ReadDWORD();
-        if (MessageReadOverflow(1) || MessageReadUnderflow(1)) return FALSE;
-        {
-            pServerExoApp = g_pAppManager->GetServerExoApp();
-            nResult = pServerExoApp->GetObjectArray()->GetGameObject(
-                oidObject, &pObject);
-            if (nResult != CGameObjectArray::SUCCESS) return FALSE;
-            {
-                return ((CSWSObject*)pObject)
-                    ->ReplyDialog(pPlayer->GetPlayerId(), nReplyIndex, bEscape,
-                                  nEntryId, 0);
-            }
-        }
-    }
-    return FALSE;
-}
-#endif

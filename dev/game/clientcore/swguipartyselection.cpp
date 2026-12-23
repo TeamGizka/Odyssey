@@ -375,20 +375,8 @@ void CSWGuiPartySelection::OnPanelRemoved()
     CSWGuiPanel::OnPanelRemoved();
 #endif
 }
-#ifdef _XBOX
-// Xbox 0x000F07E0
-void CSWGuiPartySelection::OnExit(CSWGuiControl* pControl)
-{
-    CSWGuiPartySelectionData* pData =
-        (CSWGuiPartySelectionData*)pControl->m_nIndex;
-    if (pData->m_pCreature != NULL)
-    {
-        delete pData->m_pCreature;
-        pData->m_pCreature = NULL;
-    }
-}
-#else
-// PC 0x0071E000 GOG 0x0071DDB0
+
+// PC 0x0071E000 GOG 0x0071DDB0 Xbox 0x000F07E0
 void CSWGuiPartySelection::OnExit(CSWGuiControl* pControl)
 {
     CSWGuiPartySelectionData* pData =
@@ -399,7 +387,7 @@ void CSWGuiPartySelection::OnExit(CSWGuiControl* pControl)
         pData->m_pCreature = NULL;
     }
 }
-#endif
+
 // PC 0x0071E020 GOG 0x0071DDD0 Xbox 0x000F0800
 void CSWGuiPartySelection::UpdateCount()
 {

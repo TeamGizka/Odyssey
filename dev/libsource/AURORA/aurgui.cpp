@@ -628,23 +628,16 @@ void CAurGUIStringInternal::SetSizeBoundingRect(float fWidth, float fHeight)
 CAurGUIImage::CAurGUIImage()
 {
 }
+#endif
 
-inline CAurGUIImage::~CAurGUIImage()
-{
-}
-
-inline CAurGUIString::~CAurGUIString()
-{
-}
-#else
 inline CAurGUIImage::~CAurGUIImage()  // PC 0x0046E2F0 GOG 0x0046E450
 {
 }
+
 // PC 0x0046E2F0 GOG 0x0046E450
 inline CAurGUIString::~CAurGUIString()
 {
 }
-#endif
 
 #ifdef _XBOX
 

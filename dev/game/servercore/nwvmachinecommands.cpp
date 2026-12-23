@@ -18970,8 +18970,9 @@ int CSWVirtualMachineCommands::ExecuteCommandShowTutorialWindow(int nCommand,
                                                        OBJECT_INVALID, 0);
     return 0;
 }
-#ifndef _XBOX
-int CSWVirtualMachineCommands::ExecuteCommandIsCreditSequenceInProgress(  // PC 0x005CB160 GOG 0x005CB1D0
+
+// PC 0x005CB160 GOG 0x005CB1D0 Xbox 0x00248F90
+int CSWVirtualMachineCommands::ExecuteCommandIsCreditSequenceInProgress(
     int nCommand, int nArgs)
 {
     BOOL bInProgress;
@@ -18979,7 +18980,8 @@ int CSWVirtualMachineCommands::ExecuteCommandIsCreditSequenceInProgress(  // PC 
     bInProgress = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress;
     return g_pVirtualMachine->StackPushInteger(bInProgress) ? 0 : -2000;
 }
-// PC 0x005CB190 GOG 0x005CB200
+
+// PC 0x005CB190 GOG 0x005CB200 Xbox 0x00248FC0
 int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(
     int nCommand, int nArgs)
 {
@@ -19009,49 +19011,7 @@ int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(
     }
     return 0;
 }
-#endif
 
-#ifdef _XBOX
-
-int CSWVirtualMachineCommands::ExecuteCommandIsCreditSequenceInProgress(  // Xbox 0x00248F90
-    int nCommand, int nArgs)
-{
-    BOOL bInProgress;
-
-    bInProgress = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress;
-    return g_pVirtualMachine->StackPushInteger(bInProgress) ? 0 : -2000;
-}
-
-int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(  // Xbox 0x00248FC0
-    int nCommand, int nArgs)
-{
-    BOOL bTransparentBackground;
-
-    CExoString sMusic;
-
-    if (!g_pVirtualMachine->StackPopInteger(&bTransparentBackground))
-    {
-        return ERROR_STACK_POP;
-    }
-    if (!g_pVirtualMachine->StackPopString(&sMusic))
-    {
-        return ERROR_STACK_POP;
-    }
-    if (bTransparentBackground)
-    {
-        Vector vColor(-1.0f, -1.0f, -1.0f);
-        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-        pClientExoApp->GetInGameGui()->StartCreditSequence(vColor, sMusic);
-    }
-    else
-    {
-        Vector vColor(0.0f, 0.0f, 0.0f);
-        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-        pClientExoApp->GetInGameGui()->StartCreditSequence(vColor, sMusic);
-    }
-    return 0;
-}
-#endif
 #if !defined(_XBOX) || defined(_DEBUG)
 #include <stdio.h>
 #include "aurconsole.h"

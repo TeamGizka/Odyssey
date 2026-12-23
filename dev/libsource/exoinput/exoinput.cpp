@@ -364,12 +364,10 @@ BOOL CExoInput::GetKeyboardMode()
     return m_pcExoInputInternal->m_bKeyboardMode;
 }
 
-#ifndef _XBOX
-void CExoInput::UpdateJoysticks()  // PC 0x0062B870 GOG 0x00638C70
+void CExoInput::UpdateJoysticks()  // PC 0x0062B870 GOG 0x00638C70 Xbox 0x0014DB10
 {
     m_pcExoInputInternal->UpdateJoysticks();
 }
-#endif
 
 // Dead code: not in the PC executable
 CExoInput::~CExoInput()
@@ -419,12 +417,6 @@ BOOL CExoInput::GetMainDeviceLost()
     return m_pcExoInputInternal->GetMainDeviceLost();
 }
 
-#ifdef _XBOX
-void CExoInput::UpdateJoysticks()  // Xbox 0x0014DB10
-{
-    m_pcExoInputInternal->UpdateJoysticks();
-}
-#endif
 // PC 0x0062B870 GOG 0x00638C70 Xbox 0x0014DAF0
 void CExoInput::EndAttemptedBind()
 {

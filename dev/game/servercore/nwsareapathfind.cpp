@@ -160,21 +160,23 @@ float CSWSArea::ComputePathDistance(int nPoints, float* pfPoints)
 
     return fDistance;
 }
-#ifndef _XBOX
-int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // PC 0x004FC4B0 GOG 0x004F4590
+
+// PC 0x004FC4B0 GOG 0x004F4590 Xbox 0x001AA6A0
+int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)
 {
     OBJECT_ID oidObject;
     int nCount = 0;
     int nLimit = nMaxCount;
 
-    if (GetFirstObjectInArea(oidObject) == TRUE)
+    BOOL bFound = GetFirstObjectInArea(oidObject);
+    if (bFound == TRUE)
     {
         Vector vStart = vPosition;
-        do
+        while (bFound == TRUE)
         {
             if (nCount >= nLimit)
             {
-                return nCount;
+                break;
             }
             CGameObject* pObject;
             CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
@@ -192,9 +194,9 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
                     float fZ = vStart.m_fZ - vEnd.m_fZ;
                     if (fX * fX + fY * fY + fZ * fZ <= 900.0f)
                     {
+                        Vector vHit;
                         vStart.m_fZ += 1.5f;
                         vEnd.m_fZ += 1.5f;
-                        Vector vHit;
                         OBJECT_ID oidHit;
                         if (ClearLineOfSight(vStart, vEnd, &vHit, &oidHit,
                                              OBJECT_INVALID, OBJECT_INVALID, FALSE, FALSE) == TRUE)
@@ -204,11 +206,12 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
                     }
                 }
             }
-        } while (GetNextObjectInArea(oidObject) == TRUE);
+            bFound = GetNextObjectInArea(oidObject);
+        }
     }
     return nCount;
 }
-#endif
+
 BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC 0x004FC640 GOG 0x004F4720 Xbox 0x001AA850
                                         const Vector& vPosition,
                                         OBJECT_ID oidTarget,
@@ -3360,56 +3363,3 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
     }
     return TRUE;
 }
-
-#ifdef _XBOX
-
-int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // Xbox 0x001AA6A0
-{
-    OBJECT_ID oidObject;
-    int nCount = 0;
-    int nLimit = nMaxCount;
-
-    BOOL bFound = GetFirstObjectInArea(oidObject);
-    if (bFound == TRUE)
-    {
-        Vector vStart = vPosition;
-        while (bFound == TRUE)
-        {
-            if (nCount >= nLimit)
-            {
-                break;
-            }
-            CGameObject* pObject;
-            CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
-            if (pExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
-                    CGameObjectArray::SUCCESS &&
-                pObject->AsSWSCreature() != NULL)
-            {
-                OBJECT_ID oidOwner = m_nId;
-                CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-                if (pServer->GetClientObjectByObjectId(oidOwner) != NULL)
-                {
-                    Vector vEnd = pObject->AsSWSCreature()->m_vPosition;
-                    float fX = vStart.m_fX - vEnd.m_fX;
-                    float fY = vStart.m_fY - vEnd.m_fY;
-                    float fZ = vStart.m_fZ - vEnd.m_fZ;
-                    if (fX * fX + fY * fY + fZ * fZ <= 900.0f)
-                    {
-                        Vector vHit;
-                        vStart.m_fZ += 1.5f;
-                        vEnd.m_fZ += 1.5f;
-                        OBJECT_ID oidHit;
-                        if (ClearLineOfSight(vStart, vEnd, &vHit, &oidHit,
-                                             OBJECT_INVALID, OBJECT_INVALID, FALSE, FALSE) == TRUE)
-                        {
-                            nCount++;
-                        }
-                    }
-                }
-            }
-            bFound = GetNextObjectInArea(oidObject);
-        }
-    }
-    return nCount;
-}
-#endif

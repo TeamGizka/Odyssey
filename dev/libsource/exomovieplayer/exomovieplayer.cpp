@@ -47,11 +47,6 @@ int CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies,
     return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode);
 }
 
-void CExoMoviePlayer::ShowFadePanel()  // Xbox 0x0033A6B0
-{
-    m_pcExoMoviePlayerInternal->ShowFadePanel();
-}
-
 void CExoMoviePlayer::HideFadePanel(BOOL bWait)  // Xbox 0x0033A6C0
 {
     m_pcExoMoviePlayerInternal->HideFadePanel(bWait);
@@ -68,11 +63,15 @@ BOOL CExoMoviePlayer::PlayMoviesAsync(const CExoArrayList<CExoString>& lstMovies
 {
     return m_pcExoMoviePlayerInternal->PlayMoviesAsync(lstMovies, nMode, lstSkippable);
 }
-// PC 0x0077F990 GOG 0x0077F7B0
+#endif
+
+// PC 0x0077F990 GOG 0x0077F7B0 Xbox 0x0033A6B0
 void CExoMoviePlayer::ShowFadePanel()
 {
     m_pcExoMoviePlayerInternal->ShowFadePanel();
 }
+
+#ifndef _XBOX
 // PC 0x0077F9A0 GOG 0x0077F7C0
 void CExoMoviePlayer::HideFadePanel()
 {

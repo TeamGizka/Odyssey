@@ -3104,8 +3104,8 @@ void CSWGuiProgressBar::Initialize(const CSWGuiExtent& cExtent,
 {
     Initialize(cExtent, pProto->m_cBorder.m_cParams, pProto->m_cFill.m_cParams);
 }
-#ifndef _XBOX
-void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418AF0 GOG 0x00418AE0
+
+void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418AF0 GOG 0x00418AE0 Xbox 0x003347F0
 {
     CSWGuiExtent cFill;
 
@@ -3120,8 +3120,7 @@ void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418AF0
     {
         if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
-            int nHeight = (int)((double)m_nCurValue / (double)m_nMaxValue *
-                                cFill.m_nHeight);
+            int nHeight = (int)((float)m_nCurValue / (float)m_nMaxValue * cFill.m_nHeight);
             if (!m_bStartFromLeft)
             {
                 cFill.m_nTop += cFill.m_nHeight - nHeight;
@@ -3130,8 +3129,7 @@ void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418AF0
         }
         else
         {
-            int nWidth = (int)((double)m_nCurValue / (double)m_nMaxValue *
-                               cFill.m_nWidth);
+            int nWidth = (int)((float)m_nCurValue / (float)m_nMaxValue * cFill.m_nWidth);
             if (!m_bStartFromLeft)
             {
                 cFill.m_nLeft += cFill.m_nWidth - nWidth;
@@ -3141,6 +3139,8 @@ void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418AF0
     }
     m_cFill.SetExtent(cFill);
 }
+
+#ifndef _XBOX
 // PC 0x00418BE0 GOG 0x00418BD0
 void CSWGuiProgressBarReveal::SetExtent(const CSWGuiExtent& cExtent)
 {
@@ -3471,40 +3471,6 @@ void CSWGuiNavigable::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00335B
         }
     }
     return CSWGuiControl::HandleInputEvent(nEvent, nState);
-}
-void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // Xbox 0x003347F0
-{
-    CSWGuiExtent cFill;
-
-    m_cExtent = cExtent;
-    cFill.m_nHeight = 0;
-    cFill.m_nWidth = 0;
-    cFill.m_nTop = 0;
-    cFill.m_nLeft = 0;
-    m_cBorder.SetExtent(m_cExtent);
-    cFill = m_cBorder.GetInnerExtent();
-    if (m_nMaxValue > 0)
-    {
-        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
-        {
-            int nHeight = (int)((float)m_nCurValue / (float)m_nMaxValue * cFill.m_nHeight);
-            if (!m_bStartFromLeft)
-            {
-                cFill.m_nTop += cFill.m_nHeight - nHeight;
-            }
-            cFill.m_nHeight = nHeight;
-        }
-        else
-        {
-            int nWidth = (int)((float)m_nCurValue / (float)m_nMaxValue * cFill.m_nWidth);
-            if (!m_bStartFromLeft)
-            {
-                cFill.m_nLeft += cFill.m_nWidth - nWidth;
-            }
-            cFill.m_nWidth = nWidth;
-        }
-    }
-    m_cFill.SetExtent(cFill);
 }
 
 void CSWGuiListBox::SetSelectedControl(int nIndex, BOOL bPlaySound)  // Xbox 0x003369C0

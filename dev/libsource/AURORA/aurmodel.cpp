@@ -852,8 +852,8 @@ void MdlNode::PostProcessDispatch()
         break;
     }
 }
-#ifndef _XBOX
-void MdlNodeLightsaber::InternalDestructor()  // PC 0x00452BF0 GOG 0x00452D60
+
+void MdlNodeLightsaber::InternalDestructor()  // PC 0x00452BF0 GOG 0x00452D60 Xbox 0x002B3F80
 {
     GLRender::DeletePool(m_nBladePool);
     m_nBladePool = RequestPoolManager::INVALID_POOL;
@@ -864,7 +864,7 @@ void MdlNodeLightsaber::InternalDestructor()  // PC 0x00452BF0 GOG 0x00452D60
         m_lChildren[--i]->DestructorDispatch();
     countnode--;
 }
-#endif
+
 // PC 0x00452C50 GOG 0x00452D30 Xbox 0x002B3FE0
 void MdlNode::InternalDestructor()
 {
@@ -3752,8 +3752,8 @@ int Gob::SetTextureAttributes(char* sTexture, char* sAttributes)
     }
     return 0;
 }
-#ifndef _XBOX
-// PC 0x0045B0F0 GOG 0x0045B290
+
+// PC 0x0045B0F0 GOG 0x0045B290 Xbox 0x002BD9D0
 void Gob::ReattachReference(CAurObject* pObject, char* sPart)
 {
     List<Part*> lstParts;
@@ -3762,22 +3762,17 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
     {
         Part* pPart = lstParts[0];
         PartReference* pReference = pPart->AsPartReference();
-        if (pReference)
+        MdlNodeReference* pReferenceNode;
+        if (pReference && (pReferenceNode = pReference->m_pMdlNode->AsMdlNodeReference()) != NULL &&
+            pReferenceNode->m_bReattachable &&
+            pReference->m_pReferenceObject)
         {
-            MdlNodeReference* pNode = (MdlNodeReference*)pReference->m_pMdlNode;
-            if ((pNode->m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_REFERENCE)) ==
-                    (MDL_NODE_HEADER | MDL_NODE_REFERENCE) &&
-                pNode->m_bReattachable &&
-                pReference->m_pReferenceObject)
-            {
-                if (pObject)
-                    pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL);
-                if (!pObject)
-                    pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL);
-                CAurObject* pReferenceObject = pReference->m_pReferenceObject;
-                m_qOrientation = RotationArc(m_qOrientation.zdir(),
-                    pReferenceObject->GetPosition() - m_vPosition) * m_qOrientation;
-            }
+            if (pObject)
+                pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL);
+            else
+                pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL);
+            m_qOrientation = RotationArc(m_qOrientation.zdir(),
+                pReference->m_pReferenceObject->GetPosition() - m_vPosition) * m_qOrientation;
         }
         lstParts.DelIndex(0);
         for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
@@ -3786,7 +3781,7 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
         }
     }
 }
-#endif
+
 // PC 0x0045B410 GOG 0x0045B5B0 Xbox 0x002BDD60
 void Gob::CollectLights(List<PartLight*>& lstLights)
 {
@@ -4810,48 +4805,6 @@ const char* purgemodels(char* sCommand)
 #endif
 
 #ifdef _XBOX
-void Gob::ReattachReference(CAurObject* pObject, char* sPart)  // Xbox 0x002BD9D0
-{
-    List<Part*> lstParts;
-    lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
-    {
-        Part* pPart = lstParts[0];
-        PartReference* pReference = pPart->AsPartReference();
-        MdlNodeReference* pReferenceNode;
-        if (pReference && (pReferenceNode = pReference->m_pMdlNode->AsMdlNodeReference()) != 0 &&
-            pReferenceNode->m_bReattachable &&
-            pReference->m_pReferenceObject)
-        {
-            if (pObject)
-                pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL);
-            else
-                pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL);
-            m_qOrientation = RotationArc(m_qOrientation.zdir(),
-                pReference->m_pReferenceObject->GetPosition() - m_vPosition) * m_qOrientation;
-        }
-        lstParts.DelIndex(0);
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        {
-            lstParts.Add(pPart->m_lstChildren[i]);
-        }
-    }
-}
-#endif
-
-#ifdef _XBOX
-void MdlNodeLightsaber::InternalDestructor()  // Xbox 0x002B3F80
-{
-    GLRender::DeletePool(m_nBladePool);
-    m_nBladePool = RequestPoolManager::INVALID_POOL;
-    GLRender::DeletePool(m_nGlowPool);
-    m_nGlowPool = RequestPoolManager::INVALID_POOL;
-    int i = m_lChildren.m_nCount;
-    while (i != 0)
-        m_lChildren[--i]->DestructorDispatch();
-    countnode--;
-}
-
 void MdlNodeTriMesh::InternalDestructor()  // Xbox 0x002B3FE0
 {
     MdlNode::InternalDestructor();

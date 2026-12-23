@@ -1370,8 +1370,8 @@ int CSWPartyTable::SetNPCSelectability(int nNPC, unsigned char nSelectability)
     }
     return nNPC;
 }
-#ifndef _XBOX
-BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00579D80 GOG 0x00579E00
+
+BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00579D80 GOG 0x00579E00 Xbox 0x00177470
 {
     if (nNPC < 0 || nNPC >= 12)
     {
@@ -1383,29 +1383,27 @@ BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // PC 0x00579D80 GOG 0x
     }
 
     OBJECT_ID oidNPC = m_aoidNPC[nNPC];
-    CSWSCreature* pCreature =
-        g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNPC);
+    CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNPC);
     m_aoidNPC[nNPC] = OBJECT_INVALID;
-    if (pCreature == NULL)
+    if (pCreature != NULL)
     {
-        return FALSE;
-    }
-
-    if (bFade)
-    {
-        CSWCCreature* pClientCreature = pCreature->GetClientCreature();
-        if (pClientCreature != NULL)
+        if (bFade)
         {
-            pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
-            pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
-            pClientCreature->m_bFadeLocked = TRUE;
+            CSWCCreature* pClientCreature = pCreature->GetClientCreature();
+            if (pClientCreature != NULL)
+            {
+                pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
+                pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
+                pClientCreature->m_bFadeLocked = TRUE;
+            }
         }
-    }
 
-    delete pCreature;
-    return TRUE;
+        delete pCreature;
+        return TRUE;
+    }
+    return FALSE;
 }
-#endif
+
 // PC 0x00579E10 GOG 0x00579E90 Xbox 0x00177510
 BOOL CSWPartyTable::KillPUPObject(int nPUP, BOOL bFade)
 {
@@ -2723,41 +2721,3 @@ BOOL CSWPartyTable::SwitchPlayerCharacter(int nNPC)
     }
     return FALSE;
 }
-
-#ifdef _XBOX
-
-
-BOOL CSWPartyTable::KillNPCObject(int nNPC, BOOL bFade)  // Xbox 0x00177470
-{
-    if (nNPC < 0 || nNPC >= 12)
-    {
-        return FALSE;
-    }
-    if (GetIsMember(nNPC))
-    {
-        return FALSE;
-    }
-
-    OBJECT_ID oidNPC = m_aoidNPC[nNPC];
-    CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidNPC);
-    m_aoidNPC[nNPC] = OBJECT_INVALID;
-    if (pCreature != NULL)
-    {
-        if (bFade)
-        {
-            CSWCCreature* pClientCreature = pCreature->GetClientCreature();
-            if (pClientCreature != NULL)
-            {
-                pClientCreature->SetFadeState(CSWCObject::FADE_STATE_HIDDEN);
-                pClientCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0, 0);
-                pClientCreature->m_bFadeLocked = TRUE;
-            }
-        }
-
-        delete pCreature;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-#endif

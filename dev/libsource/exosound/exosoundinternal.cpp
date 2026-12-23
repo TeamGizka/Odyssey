@@ -622,8 +622,7 @@ void CExoSoundInternal::SetDialogVolume(float fVolume, BOOL bFade)
     m_fTempDialogVolume = fVolume;
 }
 
-#ifndef _XBOX
-void CExoSoundInternal::MuteSound()  // PC 0x00622690 GOG 0x00622660
+inline void CExoSoundInternal::MuteSound()  // PC 0x00622690 GOG 0x00622660
 {
     if (!m_bMuted)
     {
@@ -635,10 +634,8 @@ void CExoSoundInternal::MuteSound()  // PC 0x00622690 GOG 0x00622660
             1000;
     }
 }
-#endif
 
-#ifndef _XBOX
-void CExoSoundInternal::UnMuteSound()  // PC 0x006226D0 GOG 0x006226A0
+inline void CExoSoundInternal::UnMuteSound()  // PC 0x006226D0 GOG 0x006226A0
 {
     if (m_bMuted)
     {
@@ -650,7 +647,6 @@ void CExoSoundInternal::UnMuteSound()  // PC 0x006226D0 GOG 0x006226A0
             1000;
     }
 }
-#endif
 
 // PC 0x00651540 GOG 0x006513F0
 BOOL CExoSoundInternal::GetMutable(CExoSoundSourceInternal* pSource)
@@ -706,33 +702,20 @@ int CExoSoundInternal::GetSliderType(CExoStreamingSoundSourceInternal* pSource) 
 }
 #endif
 
-#ifndef _XBOX
-float CExoSoundInternal::GetSliderVolume(int nSlider, BOOL bTemporary)  // PC 0x00622790 GOG 0x00622760
+float CExoSoundInternal::GetSliderVolume(int nSlider, BOOL bTemporary)  // PC 0x00622790 GOG 0x00622760 Xbox 0x001632D0
 {
     switch (nSlider)
     {
     case 1:
-        if (bTemporary)
-        {
-            return m_fTempDialogVolume;
-        }
-        return m_fDialogVolume;
+        return bTemporary ? m_fTempDialogVolume : m_fDialogVolume;
     case 2:
-        if (bTemporary)
-        {
-            return m_fTempSoundEffectVolume;
-        }
-        return m_fSoundEffectVolume;
+        return bTemporary ? m_fTempSoundEffectVolume : m_fSoundEffectVolume;
     case 3:
-        if (bTemporary)
-        {
-            return m_fTempMusicVolume;
-        }
-        return m_fMusicVolume;
+        return bTemporary ? m_fTempMusicVolume : m_fMusicVolume;
     }
     return 1.0f;
 }
-#endif
+
 // PC 0x006227F0 GOG 0x006227C0 Xbox 0x00163370
 BOOL CExoSoundInternal::GetPauseable(CExoSoundSourceInternal* pSource)
 {
@@ -2903,36 +2886,6 @@ inline void CExoSoundInternal::SetEnvironment(unsigned char nEnvironment)  // Xb
 #endif
 
 #ifdef _XBOX
-inline void CExoSoundInternal::MuteSound()
-{
-    if (!m_bMuted)
-    {
-        m_nUnMuteFadeTime = 0;
-        m_bMuted = TRUE;
-        m_nMuteFadeTime = 500;
-        m_nMuteStartTime =
-            (unsigned long)g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
-            1000;
-    }
-}
-#endif
-
-#ifdef _XBOX
-inline void CExoSoundInternal::UnMuteSound()
-{
-    if (m_bMuted)
-    {
-        m_nMuteFadeTime = 0;
-        m_bMuted = FALSE;
-        m_nUnMuteFadeTime = 500;
-        m_nMuteStartTime =
-            (unsigned long)g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
-            1000;
-    }
-}
-#endif
-
-#ifdef _XBOX
 BOOL CExoSoundInternal::GetMutable(CExoXboxStream* pSource)  // Xbox 0x001500F0
 {
     return TRUE;
@@ -2954,22 +2907,6 @@ int CExoSoundInternal::GetSliderType(CExoXboxStream* pSource)  // Xbox 0x0016329
         return 3;
     }
     return 1;
-}
-#endif
-
-#ifdef _XBOX
-float CExoSoundInternal::GetSliderVolume(int nSlider, BOOL bTemporary)  // Xbox 0x001632D0
-{
-    switch (nSlider)
-    {
-    case 1:
-        return bTemporary ? m_fTempDialogVolume : m_fDialogVolume;
-    case 2:
-        return bTemporary ? m_fTempSoundEffectVolume : m_fSoundEffectVolume;
-    case 3:
-        return bTemporary ? m_fTempMusicVolume : m_fMusicVolume;
-    }
-    return 1.0f;
 }
 #endif
 

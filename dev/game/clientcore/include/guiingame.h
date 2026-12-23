@@ -275,11 +275,7 @@ public:
     void ShowBarkBubble(OBJECT_ID oidObject, const CExoString& sText,
                         const CResRef& cSound, BOOL bForceVisible);
     void RePopulateMainInterface();
-#ifdef _XBOX
     void ChangeCharacter();
-#else
-    int ChangeCharacter();
-#endif
     CExoString GetCameraAnimationName(unsigned short nAnimation);
     BOOL IsDialogStuntAnimation(unsigned short nAnimation);
     BOOL IsLoopingDialogStuntAnimation(unsigned short nAnimation);

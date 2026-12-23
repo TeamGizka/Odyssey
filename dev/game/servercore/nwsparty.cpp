@@ -754,30 +754,27 @@ BOOL CSWSFaction::GetSingletonParty()
     }
     return TRUE;
 }
-#ifndef _XBOX
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)  // PC 0x00602E00 GOG 0x00602DE0
-{
-    int i;
-    CServerExoApp* pExoApp;
-    CSWSCreature* pCreature;
 
-    if (m_lstMembers.num < 1 || nMember >= m_lstMembers.num)
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)  // PC 0x00602E00 GOG 0x00602DE0 Xbox 0x00264950
+{
+    CServerExoApp* pExoApp;
+
+    if (m_lstMembers.num >= 1 && nMember < m_lstMembers.num)
     {
-        return OBJECT_INVALID;
-    }
-    for (i = nMember; i < m_lstMembers.num; i++)
-    {
-        pExoApp = g_pAppManager->m_pServerExoApp;
-        pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-        if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
+        for (int i = nMember; i < m_lstMembers.num; i++)
         {
-            m_nLastFactionMember = i + 1;
-            return m_lstMembers[i];
+            pExoApp = g_pAppManager->m_pServerExoApp;
+            CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
+            if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
+            {
+                m_nLastFactionMember = i + 1;
+                return m_lstMembers[i];
+            }
         }
     }
     return OBJECT_INVALID;
 }
-#endif
+
 void CSWSFaction::AddMember(OBJECT_ID oidCreature, BOOL bSilent)  // PC 0x00603190 GOG 0x00603170 Xbox 0x00264C90
 {
     CSWSMessage* pMessage;
@@ -855,26 +852,3 @@ BOOL CSWSFaction::AttemptRemove(OBJECT_ID oidCreature,
     RemoveMember(oidCreature);
     return TRUE;
 }
-
-#ifdef _XBOX
-
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)  // Xbox 0x00264950
-{
-    CServerExoApp* pExoApp;
-
-    if (m_lstMembers.num >= 1 && nMember < m_lstMembers.num)
-    {
-        for (int i = nMember; i < m_lstMembers.num; i++)
-        {
-            pExoApp = g_pAppManager->m_pServerExoApp;
-            CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-            if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
-            {
-                m_nLastFactionMember = i + 1;
-                return m_lstMembers[i];
-            }
-        }
-    }
-    return OBJECT_INVALID;
-}
-#endif

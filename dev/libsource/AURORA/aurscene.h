@@ -60,11 +60,7 @@ public:
     virtual int SetFog(int bFog) = 0;
     virtual void SetFogColor(const Vector& vColor) = 0;
     virtual int GetObjectA(char* sName) = 0;
-#ifdef _XBOX
     virtual bool SetObjectScale(CAurObject* pObject, float fScale) = 0;
-#else
-    virtual void SetObjectScale(CAurObject* pObject, float fScale) = 0;
-#endif
     virtual float GetObjectScale(CAurObject* pObject) = 0;
 
     virtual void Render() = 0;
@@ -125,11 +121,7 @@ public:
     }
     virtual void SetFogColor(const Vector& vColor);
     virtual int GetObjectA(char* sName);
-#ifdef _XBOX
     virtual bool SetObjectScale(CAurObject* pObject, float fScale);
-#else
-    virtual void SetObjectScale(CAurObject* pObject, float fScale);
-#endif
     virtual float GetObjectScale(CAurObject* pObject);
 
     virtual void Render();

@@ -5163,8 +5163,8 @@ BOOL CSWSMessage::SendServerToPlayerMessage(unsigned long nPlayerId,
     return bResult;
 }
 
-#ifndef _XBOX
-BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 0x0058C9B0 GOG 0x0058CA30
+// PC 0x0058C9B0 GOG 0x0058CA30 Xbox 0x00267DF0
+BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)
 {
     CSWSModule* pModule;
     unsigned long nMessageSize;
@@ -5177,15 +5177,15 @@ BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 
     {
         CreateWriteMessage(128, RECIPIENT_UNSPECIFIED);
         pModule->PackModuleIntoMessage(nPlayerId);
-        if (GetWriteMessage(&pMessage, &nMessageSize))
+        if (!GetWriteMessage(&pMessage, &nMessageSize))
         {
-            return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
-                                             nMessageSize);
+            return FALSE;
         }
+        return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
+                                         nMessageSize);
     }
     return FALSE;
 }
-#endif
 
 // Dead code: not in the PC executable
 BOOL CSWSMessage::SendServerToPlayerParty_Invite(OBJECT_ID nPlayerId,  // Xbox 0x0020F710
@@ -8755,29 +8755,3 @@ BOOL CSWSMessage::SendServerToPlayerGameObjUpdate(CSWSPlayer* pPlayer)
 {
     return SendServerToPlayerGameObjUpdate(pPlayer, OBJECT_INVALID);
 }
-
-#ifdef _XBOX
-
-BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // Xbox 0x00267DF0
-{
-    CSWSModule* pModule;
-    unsigned long nMessageSize;
-    unsigned char* pMessage;
-
-    pModule = g_pAppManager->GetServerExoApp()->GetModule();
-    if ((g_pAppManager->GetServerExoApp()->GetServerMode() == 1 ||
-         g_pAppManager->GetServerExoApp()->GetServerMode() == 2) &&
-        pModule != NULL)
-    {
-        CreateWriteMessage(128, RECIPIENT_UNSPECIFIED);
-        pModule->PackModuleIntoMessage(nPlayerId);
-        if (!GetWriteMessage(&pMessage, &nMessageSize))
-        {
-            return FALSE;
-        }
-        return SendServerToPlayerMessage(nPlayerId, MESSAGE_MODULE, MODULE_LOAD, pMessage,
-                                         nMessageSize);
-    }
-    return FALSE;
-}
-#endif

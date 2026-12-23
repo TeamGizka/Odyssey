@@ -137,13 +137,6 @@ void CSWGuiMainInterface::ShiftControl(CSWGuiControl& cControl, int nOffset)
     cControl.SetExtent(cExtent);
 }
 
-#ifdef _XBOX
-CSWGuiMainInterfaceAction::~CSWGuiMainInterfaceAction()  // Xbox 0x000DC2C0
-{
-}
-#else
-#endif
-
 // Dead code: not in the PC executable
 void CSWGuiMainInterfaceStatus::ShiftControl(int nOffset)
 {
@@ -1867,11 +1860,11 @@ void CSWGuiMainInterfaceAction::Show(BOOL bEmpty, BOOL bEnabled)  // PC 0x006DF6
     m_btnUp.SetVisible(bEnabled);
     m_btnDown.SetVisible(bEnabled);
 }
+#endif
 
-CSWGuiMainInterfaceAction::~CSWGuiMainInterfaceAction()  // PC 0x006DF7D0 GOG 0x006E18F0
+CSWGuiMainInterfaceAction::~CSWGuiMainInterfaceAction()  // PC 0x006DF7D0 GOG 0x006E18F0 Xbox 0x000DC2C0
 {
 }
-#endif
 
 #ifndef _XBOX
 void CSWGuiTargetActionMenu::SetNameLabel(const CExoString& sName)  // PC 0x006DF840 GOG 0x006DD910

@@ -342,8 +342,7 @@ CSWSObject* CSWSDoor::GetLinkedObject()
     return pLinkedObject;
 }
 
-#ifndef _XBOX
-BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
+BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260 Xbox 0x00225C00
 {
     CGameObject* pGameObject;
     CSWSObject* pOpener;
@@ -355,7 +354,9 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
     if (pGameObject != NULL)
     {
         pOpener = pGameObject->AsSWSObject();
-        if ((pOpener->m_vPosition - m_vPosition) * m_vOrientation > 0.0f)
+        Vector vDelta;
+        vDelta = pOpener->m_vPosition - m_vPosition;
+        if (vDelta * m_vOrientation > 0.0f)
         {
             nState = 1;
         }
@@ -369,7 +370,7 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
     }
     return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
 }
-#endif
+
 // PC 0x005802B0 GOG 0x00580330 Xbox 0x00225D80
 BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -1761,36 +1762,6 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
 }
 
 #ifdef _XBOX
-
-BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // Xbox 0x00225C00
-{
-    CGameObject* pGameObject;
-    CSWSObject* pOpener;
-    CSWSObject* pLinkedObject;
-    int nState;
-
-    nState = 2;
-    pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOpener);
-    if (pGameObject != NULL)
-    {
-        pOpener = pGameObject->AsSWSObject();
-        Vector vDelta;
-        vDelta = pOpener->m_vPosition - m_vPosition;
-        if (vDelta * m_vOrientation > 0.0f)
-        {
-            nState = 1;
-        }
-    }
-    m_oidLastOpener = oidOpener;
-    SetOpenState(nState, 1);
-    pLinkedObject = GetLinkedObject();
-    if (pLinkedObject != NULL && pLinkedObject->AsSWSDoor() != NULL)
-    {
-        pLinkedObject->AsSWSDoor()->SetOpenState(nState, 1);
-    }
-    return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, TRUE);
-}
-
 BOOL CSWSDoor::InDoor(Vector vPoint)  // Xbox 0x002257A0
 {
     int nCrossings;

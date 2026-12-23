@@ -73,17 +73,10 @@ void AurPartTriggerSetColor(PartTrigger* pTrigger, float* pfColor);
 void AurPartTriggerReleaseMemory(PartTrigger* pTrigger);
 void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger,
                           bool bDelete);
-#ifdef _XBOX
 void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
                                       const Vector& vColor,
                                       float fAlpha, bool bColor,
                                       float fBlend, bool bAdditive);
-#else
-PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
-                                              const Vector& vColor,
-                                              float fAlpha, bool bColor,
-                                              float fBlend, bool bAdditive);
-#endif
 void AurPartTriggerSetHighlight(PartTrigger* pTrigger, bool bHighlighted,
                                float fOffset, bool bReverse);
 PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,

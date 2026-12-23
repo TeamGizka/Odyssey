@@ -241,12 +241,15 @@ const char* XbxMem(char* sBuffer)
             (int)(usedtexturememory * XBOX_TEXTURE_COMPRESSION) / BYTES_PER_KB);
     return sBuffer;
 }
-// PC 0x00401430 GOG 0x00401430
-const char* DumpLogCounters(char* sBuffer)
+#endif
+
+// PC 0x00401430 GOG 0x00401430 Xbox 0x00011480
+char* DumpLogCounters(char* sBuffer)
 {
     return "NOT ENABLED";
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void LogLevelStats()
 {
@@ -2477,10 +2480,6 @@ char* ResMem2(char* sBuffer)
 ConsoleFunc ConFResMem2("ResMem2", ResMem2);
 ConsoleFunc ConFClearLogCounters("ClearLogCounters", ClearLogCounters);
 
-char* DumpLogCounters(char* sBuffer)  // Xbox 0x00011480
-{
-    return "NOT ENABLED";
-}
 ConsoleFunc ConFDumpLogCounters("DumpLogCounters", DumpLogCounters);
 ConsoleFunc ConVverts("verts", &verts);
 ConsoleFunc ConVanims("anims", &anims);

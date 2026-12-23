@@ -41,9 +41,7 @@ void messagepump(int nUnused = 0);
 void messagepump();
 #endif
 void SetClearColor(char* sColor);
-#ifndef _XBOX
-const char* DumpLogCounters(char* sBuffer);
-#endif
+char* DumpLogCounters(char* sBuffer);
 class CExoString;
 extern int g_fullScreenDesired;
 extern CExoString g_sBuildNumber;
@@ -60,9 +58,5 @@ extern CExoString g_sVersionNumber;
 extern CExoString g_sCopyrightInfo;
 extern BOOL g_bSwappingBuffers;
 extern BOOL g_bDisableSound;
-
-#ifdef _XBOX
-char* DumpLogCounters(char* sBuffer);
-#endif
 
 #endif

@@ -59,18 +59,6 @@ void AurOrtho(double dLeft, double dRight, double dBottom, double dTop,  // Xbox
 {
     GLRender::SetOrthoTransform(dLeft, dRight, dBottom, dTop, dNear, dFar);
 }
-
-// Xbox 0x002CD700
-void AurInitFont()
-{
-    g_bUseTexturedFont = false;
-    GLRender::SetUpTextFormat();
-    initialized = 1;
-}
-
-void AurPrintString(char* szString, int nColumn, int nRow)  // Xbox 0x001A2B40
-{
-}
 #else
 // PC 0x00461070 GOG 0x00461180
 inline void GLRender::SetUpTextFormat()
@@ -116,14 +104,16 @@ void GLRender::PrintStringAtScreenPos(char* szString, float fX, float fY)
     glMatrixMode(GL_MODELVIEW);
     glPopAttrib();
 }
-// PC 0x004610F0 GOG 0x00461200
+#endif
+
+// PC 0x004610F0 GOG 0x00461200 Xbox 0x002CD700
 void AurInitFont()
 {
     g_bUseTexturedFont = false;
     GLRender::SetUpTextFormat();
     initialized = 1;
 }
-#endif
+
 // PC 0x00461110 GOG 0x00461220 Xbox 0x002CD720
 void AurFreeFont()
 {
@@ -183,11 +173,13 @@ void PrintStringScreenPos_UseTextureFont(char* szString, float fX, float fY)
         glPopAttrib();
     }
 }
+#endif
 
+// Xbox 0x001A2B40
 void AurPrintString(char* szString, int nColumn, int nRow)
 {
 }
-#endif
+
 // Dead code: not in the PC executable
 int SetConsoleFont(char* szFontName)
 {

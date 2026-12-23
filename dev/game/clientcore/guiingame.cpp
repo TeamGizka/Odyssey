@@ -3134,36 +3134,6 @@ const char* showcredits(char* sCommand)
     return "Success";
 }
 
-#ifdef _XBOX
-
-BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // Xbox 0x00056360
-{
-    if (m_bAnimatedCameraLoaded &&
-        nAnimation >= CUTSCENE_ANIMATION_FIRST &&
-        nAnimation <= CUTSCENE_ANIMATION_WL_LAST)
-    {
-        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-        if (pModule != NULL)
-        {
-            OBJECT_ID oidCamera = m_oidCameraAnimationObject;
-            m_bAnimatedCameraActive = TRUE;
-            m_bShotCameraInitialized = FALSE;
-            m_nDialogCameraAnimation = nAnimation;
-            CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidCamera);
-            if (pObject != NULL && pObject->AsSWSObject() != NULL)
-            {
-                pObject->AsSWSObject()->TimeStampCameraAnimation();
-            }
-            OBJECT_ID oidTarget = m_oidDialogObject1;
-            m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
-                nAnimation, fFieldOfView, oidTarget);
-            return TRUE;
-        }
-        EXOXBOXASSERT(0);
-    }
-    return FALSE;
-}
-#endif
 // PC 0x00680650 GOG 0x00680430 Xbox 0x00054840
 BOOL CGuiInGame::InitializePlaceableCameras(int nCameras)
 {
@@ -4267,20 +4237,12 @@ void CGuiInGame::EndControllerPauseState()
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 0, TRUE);
     }
 }
-#ifndef _XBOX
-int CGuiInGame::ChangeCharacter()  // PC 0x00682320 GOG 0x00682100
-{
-    return m_pMainInterface->StartRotation();
-}
-#endif
 
-#ifdef _XBOX
-
-void CGuiInGame::ChangeCharacter()  // Xbox 0x00054D50
+void CGuiInGame::ChangeCharacter()  // PC 0x00682320 GOG 0x00682100 Xbox 0x00054D50
 {
     m_pMainInterface->StartRotation();
 }
-#endif
+
 void CGuiInGame::SetupPauseGuiExtent(CSWGuiExtent* pExtent)  // PC 0x00682330 GOG 0x00682110
 {
 #ifndef _XBOX
@@ -4413,8 +4375,7 @@ void CGuiInGame::UpdateCreatedInGameGUI(int nOldScreen, int nNewScreen)
     }
 }
 
-#ifdef _XBOX
-void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // Xbox 0x00054F80
+void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // PC 0x006826D0 GOG 0x006824B0 Xbox 0x00054F80
 {
     if (bUnpauseable == TRUE)
     {
@@ -4425,17 +4386,8 @@ void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // Xbox 0x00054F8
         m_nGlobalUnpauseableState--;
     }
     EXOXBOXASSERT(m_nGlobalUnpauseableState != -1);
+}
 
-}
-#else
-void CGuiInGame::SetGlobalUnpauseableState(BOOL bUnpauseable)  // PC 0x006826D0 GOG 0x006824B0
-{
-    if (bUnpauseable == TRUE)
-        m_nGlobalUnpauseableState++;
-    else if (m_nGlobalUnpauseableState > 0)
-        m_nGlobalUnpauseableState--;
-}
-#endif
 // PC 0x00682700 GOG 0x006824E0 Xbox 0x00059F60
 void CGuiInGame::MarkNoClickEvent(unsigned long nMilliseconds)
 {
@@ -4940,38 +4892,36 @@ int CGuiInGame::InitializeRepliesData(unsigned long nReplies)
     }
     return nResult;
 }
-#ifndef _XBOX
-BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // PC 0x006836D0 GOG 0x006834B0
+
+// PC 0x006836D0 GOG 0x006834B0 Xbox 0x00056360
+BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)
 {
-    if (!m_bAnimatedCameraLoaded ||
-        nAnimation < CUTSCENE_ANIMATION_FIRST ||
-        nAnimation > CUTSCENE_ANIMATION_WL_LAST)
+    if (m_bAnimatedCameraLoaded &&
+        nAnimation >= CUTSCENE_ANIMATION_FIRST &&
+        nAnimation <= CUTSCENE_ANIMATION_WL_LAST)
     {
-        return FALSE;
-    }
-
-    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    if (pModule == NULL)
-    {
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+        if (pModule != NULL)
+        {
+            OBJECT_ID oidCamera = m_oidCameraAnimationObject;
+            m_bAnimatedCameraActive = TRUE;
+            m_bShotCameraInitialized = FALSE;
+            m_nDialogCameraAnimation = nAnimation;
+            CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidCamera);
+            if (pObject != NULL && pObject->AsSWSObject() != NULL)
+            {
+                pObject->AsSWSObject()->TimeStampCameraAnimation();
+            }
+            OBJECT_ID oidTarget = m_oidDialogObject1;
+            m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
+                nAnimation, fFieldOfView, oidTarget);
+            return TRUE;
+        }
         EXOXBOXASSERT(0);
-        return FALSE;
     }
-
-    OBJECT_ID oidCamera = m_oidCameraAnimationObject;
-    m_bAnimatedCameraActive = TRUE;
-    m_bShotCameraInitialized = FALSE;
-    m_nDialogCameraAnimation = nAnimation;
-    CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidCamera);
-    if (pObject != NULL && pObject->AsSWSObject() != NULL)
-    {
-        pObject->AsSWSObject()->TimeStampCameraAnimation();
-    }
-    OBJECT_ID oidTarget = m_oidDialogObject1;
-    m_fAnimatedCameraTime = pModule->SetAnimatedCamera(
-        nAnimation, fFieldOfView, oidTarget);
-    return TRUE;
+    return FALSE;
 }
-#endif
+
 // PC 0x00683790 GOG 0x00683570 Xbox 0x000567D0
 void CGuiInGame::ShutDown()
 {

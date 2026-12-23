@@ -31,7 +31,9 @@ void CSWGuiTitleMusic::OnPlayPicked(CSWGuiControl* pControl)
         m_bPlaying = TRUE;
     }
 }
-// PC 0x0074C730 GOG 0x0074C570
+#endif
+
+// PC 0x0074C730 GOG 0x0074C570 Xbox 0x0012BF80
 void CSWGuiTitleMusic::OnStopPicked(CSWGuiControl* pControl)
 {
     if (m_lMusic.num >= 1 && pControl->m_bSelected &&
@@ -40,6 +42,8 @@ void CSWGuiTitleMusic::OnStopPicked(CSWGuiControl* pControl)
         StopMusic();
     }
 }
+
+#ifndef _XBOX
 // PC 0x0074C770 GOG 0x0074C5B0
 void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
 {
@@ -96,8 +100,8 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
 CMusicItemInfo::CMusicItemInfo()
 {
 }
-#ifndef _XBOX
-// PC 0x0074C2A0 GOG 0x0074C0E0
+
+// PC 0x0074C2A0 GOG 0x0074C0E0 Xbox 0x0012BEF0
 void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
@@ -118,6 +122,8 @@ void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
         }
     }
 }
+
+#ifndef _XBOX
 // PC 0x0074C330 GOG 0x0074C170
 void CSWGuiTitleMusic::StopMusic()
 {
@@ -356,36 +362,7 @@ void CSWGuiTitleMusic::OnPlayPicked(CSWGuiControl* pControl)
         m_sCurrentSong = pInfo->m_sFileName;
     }
 }
-// Xbox 0x0012BEF0
-void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
-{
-    if (pControl->m_bSelected)
-    {
-        if (m_bLooping)
-        {
-            m_pStreamingSound->SetLooping(FALSE);
-            m_bLooping = FALSE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
-        }
-        else
-        {
-            m_pStreamingSound->SetLooping(TRUE);
-            m_bLooping = TRUE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
-        }
-    }
-}
-// Xbox 0x0012BF80
-void CSWGuiTitleMusic::OnStopPicked(CSWGuiControl* pControl)
-{
-    if (m_lMusic.num >= 1 && pControl->m_bSelected &&
-        m_pStreamingSound->IsPlaying())
-    {
-        StopMusic();
-    }
-}
+
 // Xbox 0x0012BFC0
 void CSWGuiTitleMusic::SetSongWindow(int nTopSong, int nSelectedSong)
 {

@@ -2034,8 +2034,8 @@ void QueuedCallbackFunction(CAurObject* pObject, char* sEvent, void* pUserData)
 {
     ((CSWCObject*)pUserData)->QueuedCallback(pObject, sEvent);
 }
-#ifndef _XBOX
-// PC 0x006952C0 GOG 0x00695060
+
+// PC 0x006952C0 GOG 0x00695060 Xbox 0x00093DF0
 void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature)
 {
     if (pCreature != NULL)
@@ -2045,7 +2045,7 @@ void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCr
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_UnlockObject(GetId(), oidItem & ~OBJECT_LISTTYPE_MASK);
 }
-#endif
+
 // PC 0x006940C0 GOG 0x00693E30 Xbox 0x00092BC0
 void CSWCObject::QueuedCallback(CAurObject* pObject, char* sEvent)
 {
@@ -2247,18 +2247,5 @@ float CSWCObject::GetStickyMouseThreshhold()  // PC 0x00694510 GOG 0x006942B0
     float fHeight = g_nScreenHeight * 0.1f;
     float fWidth = g_nScreenWidth * 0.1f;
     return fWidth * fWidth + fHeight * fHeight;
-}
-#endif
-
-#ifdef _XBOX
-
-void CSWCObject::MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature)  // Xbox 0x00093DF0
-{
-    if (pCreature != NULL)
-    {
-        pCreature->ClearAllActions();
-    }
-    CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
-    pMessage->SendPlayerToServerInput_UnlockObject(m_nId, oidItem & ~OBJECT_LISTTYPE_MASK);
 }
 #endif

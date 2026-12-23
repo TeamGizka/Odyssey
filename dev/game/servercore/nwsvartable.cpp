@@ -235,12 +235,14 @@ void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoadi
         }
     }
 }
-// PC 0x005A03D0 GOG 0x005A0440
+#endif
+
+// PC 0x005A03D0 GOG 0x005A0440 Xbox 0x0027E700
 void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)
 {
-    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue = fValue;
+    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_nValue = *(int*)&fValue;
 }
-#endif
+
 void CSWSScriptVarTable::SetString(const CExoString& sName, CExoString& sValue)  // PC 0x005A03F0 GOG 0x005A0460 Xbox 0x0027E720
 {
     CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_STRING, TRUE);
@@ -421,10 +423,5 @@ void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoadi
             }
         }
     }
-}
-
-void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)  // Xbox 0x0027E700
-{
-    MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_nValue = *(int*)&fValue;
 }
 #endif

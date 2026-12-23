@@ -2043,21 +2043,20 @@ unsigned char CSWSObject::LoadObjectState(CResGFF* pRes, CResStruct* pStruct)
     m_bCommandable = bCommandable;
     return bCommandable;
 }
-#ifndef _XBOX
-unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x004F6120 GOG 0x00505910
+
+unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x004F6120 GOG 0x00505910 Xbox 0x001A4470
                                               CSWSObjectActionNode** ppNode)
 {
     *ppNode = NULL;
-    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     unsigned short nActionType = 0xffff;
 
-    if (pNode == NULL)
+    if (m_lQueuedActions.GetHeadPos() == NULL)
     {
         return 0xffff;
     }
 
-    CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
     BOOL bFound = FALSE;
 
     while (pAction != NULL)
@@ -2079,19 +2078,19 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
     }
     return nActionType;
 }
-// PC 0x004F61B0 GOG 0x005059A0
+
+// PC 0x004F61B0 GOG 0x005059A0 Xbox 0x001A4510
 CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 {
-    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     int nGroup = 0;
 
-    if (pNode == NULL)
+    if (m_lQueuedActions.GetHeadPos() == NULL)
     {
         return NULL;
     }
 
-    CExoLinkedListNode* pPos = pNode;
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
+    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
     unsigned short nGroupId = pAction->m_nGroupActionId;
 
     if (nIndex == 0)
@@ -2118,7 +2117,7 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
     }
     return pPos;
 }
-#endif
+
 CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x004F6220 GOG 0x00505A10 Xbox 0x001A4590
 {
 #ifdef _XBOX
@@ -2167,15 +2166,15 @@ int CSWSObject::GetNumActionGroups()
     }
     return nGroups;
 }
-#ifndef _XBOX
-void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004F62E0 GOG 0x00505AD0
-{
-    CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
 
-    if (pNode != NULL)
+void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004F62E0 GOG 0x00505AD0 Xbox 0x001A4660
+{
+    CExoLinkedListNode* pNode;
+
+    if (m_lQueuedActions.GetHeadPos() != NULL)
     {
-        CExoLinkedListNode* pPos = pNode;
-        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
+        CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
+        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
 
         while (pPos != NULL)
         {
@@ -2197,7 +2196,7 @@ void CSWSObject::RemoveGroup(unsigned short nGroupId)  // PC 0x004F62E0 GOG 0x00
         }
     }
 }
-#endif
+
 void CSWSObject::SetGroupInterruptable(unsigned short nGroupId,  // PC 0x004F6380 GOG 0x00505B70 Xbox 0x001A46F0
                                        BOOL bInterruptable)
 {
@@ -4242,110 +4241,3 @@ BOOL RemoveFromObjectDialog(CSWSObject* pObject, OBJECT_ID oidObject)
 {
     return pObject->RemoveObjectFromDialog(oidObject);
 }
-
-#ifdef _XBOX
-
-unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // Xbox 0x001A4470
-                                              CSWSObjectActionNode** ppNode)
-{
-    *ppNode = NULL;
-    unsigned short nActionType = 0xffff;
-
-    if (m_lQueuedActions.GetHeadPos() == NULL)
-    {
-        return 0xffff;
-    }
-
-    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-    BOOL bFound = FALSE;
-
-    while (pAction != NULL)
-    {
-        if (pAction->m_nGroupActionId == nGroupId)
-        {
-            bFound = TRUE;
-            if (GetAcceptableAction(pAction->m_nActionId) == TRUE)
-            {
-                nActionType = pAction->m_nActionId;
-                *ppNode = pAction;
-            }
-        }
-        else if (bFound == TRUE)
-        {
-            break;
-        }
-        pAction = m_lQueuedActions.GetNext(pPos);
-    }
-    return nActionType;
-}
-
-CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)  // Xbox 0x001A4510
-{
-    int nGroup = 0;
-
-    if (m_lQueuedActions.GetHeadPos() == NULL)
-    {
-        return NULL;
-    }
-
-    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
-    CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-    unsigned short nGroupId = pAction->m_nGroupActionId;
-
-    if (nIndex == 0)
-    {
-        return pPos;
-    }
-
-    while (1)
-    {
-        if (pAction->m_nGroupActionId != nGroupId)
-        {
-            nGroupId = pAction->m_nGroupActionId;
-            nGroup++;
-        }
-        if (nGroup == nIndex)
-        {
-            break;
-        }
-        pAction = m_lQueuedActions.GetNext(pPos);
-        if (pAction == NULL)
-        {
-            return NULL;
-        }
-    }
-    return pPos;
-}
-
-void CSWSObject::RemoveGroup(unsigned short nGroupId)  // Xbox 0x001A4660
-{
-    CExoLinkedListNode* pNode;
-
-    if (m_lQueuedActions.GetHeadPos() != NULL)
-    {
-        CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
-        CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-
-        while (pPos != NULL)
-        {
-            pNode = pPos;
-            if (pAction->m_nGroupActionId == nGroupId)
-            {
-                CSWSObjectActionNode* pRemove = pAction;
-                pAction = m_lQueuedActions.GetNext(pPos);
-                m_lQueuedActions.Remove(pNode);
-                if (pRemove != NULL)
-                {
-                    delete pRemove;
-                }
-            }
-            else
-            {
-                pAction = m_lQueuedActions.GetNext(pPos);
-            }
-        }
-    }
-}
-
-#endif
