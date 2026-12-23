@@ -228,20 +228,18 @@ void RenderLightMapped(PartTriMesh* pPart)
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
-        VertexProgram* pProgram;
         if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR))
         {
             if (_stricmp(pTexture->GetName(), "L12_misc01") == 0 && pMaterial->m_vDecalMultiplier.m_fX == 0.5f)
             {
                 Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
             }
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED];
+            D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED]->Enable();
         }
         else
         {
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED_COLOR];
+            D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED_COLOR]->Enable();
         }
-        pProgram->Enable();
         currentscene->m_nShadowGobCount = 1;
     }
     else
@@ -318,8 +316,8 @@ void RenderLightMapped(PartTriMesh* pPart)
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
-    D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     D3DRender::SetActiveTexture(1);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     D3DRender::SetActiveTexture(0);
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
