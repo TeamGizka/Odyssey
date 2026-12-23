@@ -1902,26 +1902,29 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
         g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
-    SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
-    SetPositionFar(vSafe, TRUE);
-    if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE))
+    else
     {
-        GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
-        if (GetAnimBase())
+        SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
+        SetPositionFar(vSafe, TRUE);
+        if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
-            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+            if (GetAnimBase())
             {
-                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                }
+                GetAnimBase()->FadeAlpha(1.0f, 3.0f);
             }
-            GetAnimBase()->FadeAlpha(1.0f, 3.0f);
         }
+        UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+        float fDelay = 0.75f;
+        AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+        return ACTION_COMPLETE;
     }
-    UpdateSubareasOnJumpPosition(vSafe, pArea->m_oidSelf);
-    int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
-    float fDelay = 0.75f;
-    AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
-    return ACTION_COMPLETE;
 }
 
 // PC 0x004D38C0
