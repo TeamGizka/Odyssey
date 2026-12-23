@@ -479,25 +479,25 @@ void CMiniGame::Stop()
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-            return;
         }
+        else
+        {
+            CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame();
 
-        CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame();
-
-        pRebootInfo->SetSaveName(m_sSaveName.CStr());
-        pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
-        m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
-        m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
-        pRebootInfo->SetMiniGameStats(m_cStats);
-        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        MG_LOADING_SCREEN->SetScreenSet(0);
-        pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
-        MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
-        pRebootInfo->m_nMovieIndex = MG_LOADING_SCREEN->m_nMovieIndex;
-        MG_LOADING_SCREEN->SetSteps(1);
-        MG_LOADING_SCREEN->SetCurrentStep(0);
-        g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-        return;
+            pRebootInfo->SetSaveName(m_sSaveName.CStr());
+            pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
+            m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
+            m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
+            pRebootInfo->SetMiniGameStats(m_cStats);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+            MG_LOADING_SCREEN->SetScreenSet(0);
+            pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
+            MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
+            pRebootInfo->m_nMovieIndex = MG_LOADING_SCREEN->m_nMovieIndex;
+            MG_LOADING_SCREEN->SetSteps(1);
+            MG_LOADING_SCREEN->SetCurrentStep(0);
+            g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+        }
     }
     else
     {
