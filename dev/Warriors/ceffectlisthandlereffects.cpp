@@ -667,7 +667,12 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
             pTable->GetINTEntry(nRow, "Status", &nStatus);
             int bStackable = 0;
             pTable->GetINTEntry(nRow, "Stackable", &bStackable);
-            if (!((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow)))
+            BOOL bValid = TRUE;
+            if ((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow))
+            {
+                bValid = FALSE;
+            }
+            if (bValid)
             {
                 pCreature->SetStatus((unsigned short)nStatus, TRUE, nRow, 2.0f);
                 if (nStatus == STATUS_NO_PAIN_SOUND)
@@ -1392,11 +1397,6 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
     return nResult;
 }
 
-//
-//
-//
-//
-//
 //
 // PC 0x00506A60
 int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
