@@ -2092,7 +2092,6 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         pPart = 0;
     }
 
-    int i;
     float fLocalScale = fScale * m_fScale;
     if (pPart)
     {
@@ -2102,7 +2101,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
         int nVertexPool = pNode->m_pModel->AsModel()->GetVertexPool();
         int nBuffer = (int)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
-        for (i = 0; i < pNode->m_lFaces.m_nCount; i++)
+        for (int i = 0; i < pNode->m_lFaces.m_nCount; i++)
         {
             for (int j = 0; j < 3; j++)
             {
@@ -2121,7 +2120,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
         }
         D3DRender::UnlockPool(pNode->m_pModel->AsModel()->GetVertexPool());
     }
-    for (i = 0; i < m_lstChildren.m_nCount; i++)
+    for (int i = 0; i < m_lstChildren.m_nCount; i++)
     {
         m_lstChildren[i]->GetMinimumBoundingBox(vMinimum, vMaximum, fLocalScale);
     }
