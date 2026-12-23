@@ -3490,8 +3490,8 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     m_pParameters = pParameters;
     CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
     Vector vTarget = pPlayer->m_cPositional.m_vPosition;
-    BOOL bInterrupted = FALSE;
     BOOL bTransition = TRUE;
+    BOOL bInterrupted = FALSE;
     Vector vPosition = pCamera->GetPosition();
     if (m_pParameters == NULL)
     {

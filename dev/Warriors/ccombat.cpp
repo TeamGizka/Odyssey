@@ -87,9 +87,9 @@ void CCombat::ResetCombatSystem()
 // PC 0x00433710
 int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange)
 {
+    float fCurrentZ = ppTargets[nCurrent]->m_vPosition.m_fZ - vCenter.m_fZ;
     float fCurrentX = ppTargets[nCurrent]->m_vPosition.m_fX - vCenter.m_fX;
     float fCurrentY = ppTargets[nCurrent]->m_vPosition.m_fY - vCenter.m_fY;
-    float fCurrentZ = ppTargets[nCurrent]->m_vPosition.m_fZ - vCenter.m_fZ;
     float fCurrentAngle = atan2(fCurrentY, fCurrentX);
     if (fCurrentAngle < 0.0f)
     {
@@ -110,8 +110,8 @@ int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int n
         }
         Vector vTarget;
         vTarget = ppTargets[i]->m_vPosition - vCenter;
-        float fRange = vTarget * vTarget;
-        if (!bWideRange ? fRange > TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE : fRange > TARGET_RANGE_WIDE * TARGET_RANGE_WIDE)
+
+        if (!bWideRange ? (vTarget * vTarget) > TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE : (vTarget * vTarget) > TARGET_RANGE_WIDE * TARGET_RANGE_WIDE)
         {
             continue;
         }

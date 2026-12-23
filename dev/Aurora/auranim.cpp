@@ -438,8 +438,8 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
         vPerpendicular = cross(vEnd, vStart);
         float fBone = vBone * vDirection;
         float fPerpendicular = vPerpendicular * vDirection;
-        float fAngle = 1000.0f;
         float fTarget = (fRadiusSquared - fDistance * fDistance - fBoneLengthSquared) / (2.0f * (fDistance * fBoneLength));
+        float fAngle = 1000.0f;
         if (fPerpendicular == 0.0f)
         {
             float fCos = fTarget / fBone;
@@ -459,8 +459,8 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
         }
         else
         {
-            float fSum = fPerpendicular * fPerpendicular + fBone * fBone;
-            float fRoot = fSum - fTarget * fTarget;
+
+            float fRoot = (fPerpendicular * fPerpendicular + fBone * fBone) - fTarget * fTarget;
             if (!(fRoot > 0.0f))
             {
                 fRoot = 0.0f;
@@ -469,7 +469,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
             fRoot = sqrtf(fRoot);
             for (int nRoot = 0; nRoot < 2; ++nRoot)
             {
-                float fCos = (fSign * fPerpendicular * fRoot + fTarget * fBone) / fSum;
+                float fCos = (fSign * fPerpendicular * fRoot + fTarget * fBone) / (fPerpendicular * fPerpendicular + fBone * fBone);
                 if (-1.01f < fCos && fCos < 1.01f)
                 {
                     if (fCos < -1.0f)
@@ -2552,8 +2552,8 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         static float fAlpha;
         Vector* pValue = (Vector*)((char*)pPart + m_nOffset);
         Vector vOldValue = *pValue;
-        Vector vFrameValue;
         Vector vValue;
+        Vector vFrameValue;
         Vector vResult;
         Vector* pBaseValue = 0;
         int nKey = pNode->m_nVisemeIndex;
@@ -2636,8 +2636,8 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
         Quaternion qFrameValue;
         Quaternion qValue;
         Quaternion qResult;
-        Quaternion qOldValue = *pValue;
         Quaternion qBlendFrameValue;
+        Quaternion qOldValue = *pValue;
         int nKey = pNode->m_nVisemeIndex;
         if (nKey > nCount + 3)
         {
@@ -2803,8 +2803,8 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
         return true;
     }
 
-    List<int> lstPath;
     MdlNode* pStartPartNode = pStartPart->m_pNode;
+    List<int> lstPath;
     MdlNode* pPathNode = pAnimationRoot;
     while (pPathNode->m_pParentNode != 0)
     {

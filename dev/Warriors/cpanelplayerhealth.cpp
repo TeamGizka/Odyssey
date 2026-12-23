@@ -141,8 +141,8 @@ void CPanelCombatHealth::Update(float fElapsed)
         }
 
         int nOldChi = m_pbChi.m_nCurValue;
-        int nChiWidth = m_pbChi.m_cFill.m_cExtent.m_nWidth;
         int nChi = (int)pPlayer->m_fChi;
+        int nChiWidth = m_pbChi.m_cFill.m_cExtent.m_nWidth;
         if (nOldChi != nChi)
         {
             bChanged = TRUE;
@@ -165,15 +165,15 @@ void CPanelCombatHealth::Update(float fElapsed)
         }
 
         int nChiReserve = (int)pPlayer->m_fChiCharge;
-        m_pbChiReserve.SetCurValue(nChiReserve, 0.0f);
+        CGuiProgressBar& pbChiReserve = m_pbChiReserve;
+        pbChiReserve.SetCurValue(nChiReserve, 0.0f);
         if (m_bStatsChanged)
         {
             ResizeProgressBars();
             m_bStatsChanged = FALSE;
         }
         float fHealth = pPlayer->m_fHealth;
-        unsigned long nHealthMax = pPlayer->GetHealthBase();
-        if (fHealth / nHealthMax < COMBAT_LOW_HEALTH && m_lblLowHealth.m_cBorder.m_cParams.m_fHilightAlpha == 0.0f)
+        if (fHealth / pPlayer->GetHealthBase() < COMBAT_LOW_HEALTH && m_lblLowHealth.m_cBorder.m_cParams.m_fHilightAlpha == 0.0f)
         {
             m_lblLowHealth.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblLowHealth.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
@@ -196,8 +196,8 @@ void CPanelCombatHealth::Update(float fElapsed)
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         float fSpeed = pArea->m_pScene->GetEnvironmentSpeed();
         nElapsed = (unsigned __int64)(nElapsed * fSpeed);
-        int nMinutes = (int)(nElapsed / COMBAT_TIMER_MICROSECONDS_PER_MINUTE);
         double fSeconds = (nElapsed % COMBAT_TIMER_MICROSECONDS_PER_MINUTE) * COMBAT_TIMER_SECONDS_PER_MICROSECOND;
+        int nMinutes = (int)(nElapsed / COMBAT_TIMER_MICROSECONDS_PER_MINUTE);
         if (m_nTimerState == COMBAT_TIMER_START)
         {
             if (m_nTimerFinishMinutes < m_nTimerMinutes)
@@ -297,21 +297,21 @@ void CPanelCombatHealth::Update(float fElapsed)
         }
         else
         {
-            CGuiExtent cExtent = m_lblCount.m_cExtent;
-            cExtent.m_nLeft = GUI_SCREEN_WIDTH / 2;
-            m_lblCount.SetExtent(cExtent);
+
+            m_lblCount.m_cExtent.m_nLeft = GUI_SCREEN_WIDTH / 2;
+            m_lblCount.SetExtent(m_lblCount.m_cExtent);
         }
     }
 
     if (bChanged)
     {
-        if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
+        CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
+        if (pWarriorsManager->GetCombatStyleSelector())
         {
-            m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->ResyncToPlayer();
+            pWarriorsManager->GetCombatStyleSelector()->ResyncToPlayer();
         }
     }
 }
-
 // PC 0x0057D780
 void CPanelCombatHealth::UpdateStats()
 {

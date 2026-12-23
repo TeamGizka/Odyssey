@@ -3935,8 +3935,8 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     unsigned char* pImage = pTexture->GetImage();
     int nDepth = pTexture->GetFileRange();
     int nWidth = pTexture->GetWidth();
-    int nHeight = pTexture->GetHeight();
     int nBPP = pTexture->GetBPP();
+    int nHeight = pTexture->GetHeight();
     pTexture->GetNumX();
     pTexture->GetNumY();
     pTexture->GetMipMap();
@@ -3962,7 +3962,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
         nBytes /= 4;
 
-    IDirect3DVolumeTexture9* pVolumeTexture;
+    { IDirect3DVolumeTexture9* pVolumeTexture;
     if (FAILED(cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, eFormat, D3DPOOL_MANAGED,
                                                    &pVolumeTexture, NULL)))
     {
@@ -4019,7 +4019,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
         pImage += nBytes;
         pBits += lock.SlicePitch;
     }
-    pVolumeTexture->UnlockBox(0);
+    pVolumeTexture->UnlockBox(0); }
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
     cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];

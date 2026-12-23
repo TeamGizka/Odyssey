@@ -2414,8 +2414,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
     Vector vWorld;
     Quaternion qWorld;
     Vector* pVertices = pNode->m_pVertexPositions;
-    Vector* pNormals = pNode->m_pVertexNormals;
     float* pTexCoords = pNode->m_pTextureCoordinates;
+    Vector* pNormals = pNode->m_pVertexNormals;
     bool bSplines = pNode->IsSplines();
     GetWorld(vWorld, qWorld);
 
@@ -2430,8 +2430,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::SetColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     D3DRender::EnableStandardVertexShader(WEAPON_TRAIL_POOL_FORMAT);
-    D3DRender::EnablePixelShaders(WEAPON_TRAIL_PIXEL_SHADER, true, pMaterial->m_pTexture0, 0, 0, 0);
-
+    CAurTexture* pTexture0 = pMaterial->m_pTexture0;
+    D3DRender::EnablePixelShaders(WEAPON_TRAIL_PIXEL_SHADER, true, pTexture0, 0, 0, 0);
     if (m_nSegments < 2)
     {
         D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
@@ -2453,7 +2453,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             Vector vMirrored = pVertices[i] * 2.0f - pVertices[i + 2];
             D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
             D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ, 1.0f);
-            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, vMirrored.GetX(), vMirrored.m_fY, vMirrored.m_fZ, 1.0f);
             D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
             D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ, 1.0f);
             D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ, 1.0f);
@@ -2470,8 +2470,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
     else
     {
         Vector avPrevious[2];
-        Vector vAxis;
         int nNewest = m_nNextSegment - 1;
+        Vector vAxis;
         if (nNewest < 0)
         {
             nNewest += SEGMENT_CAPACITY;
@@ -2534,8 +2534,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         vAxis = pVertices[1] - pVertices[0];
         vAxis /= magnitude(vAxis);
 
-        List<Vector> lstA;
         List<Vector> lstB;
+        List<Vector> lstA;
         List<Vector> lstC;
         List<Vector> lstD;
         if (bSplines)

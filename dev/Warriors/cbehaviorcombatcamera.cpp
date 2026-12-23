@@ -1389,7 +1389,7 @@ int CCameraCombat::SetCameraPosition(float fTimeStep)
     CPlayerCreature* pCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
     vPosition = pCreature->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vOrientation * fCameraDistance;
     vCenter.m_fZ += fFocusHeight;
-    vPosition.m_fZ = CheckHeight(vPosition) + fOffset;
+    vPosition.m_fZ = CheckHeight(vPosition); vPosition.m_fZ += fOffset;
     m_fReserved80 = fOffset;
     Vector vFocus;
     vFocus = vCenter;

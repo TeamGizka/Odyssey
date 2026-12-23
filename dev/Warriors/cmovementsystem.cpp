@@ -44,16 +44,16 @@ void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector*
     vPosition1 = vVelocity * fTime;
     Vector vVelocity3;
     vVelocity3 = vAcceleration * fTime;
-    Vector vVelocity1 = vAcceleration * fTime;
     Vector vPosition2;
-    vPosition2 = vVelocity1 + vPosition1 / 2.0f;
+
+    vPosition2 = (vAcceleration * fTime) + vPosition1 / 2.0f;
     Vector vVelocity2 = vAcceleration * fTime;
-    Vector vPosition3 = vVelocity2 + vPosition2 / 2.0f;
+
     Vector vPosition4;
-    vPosition4 = vVelocity3 + vPosition3;
+    vPosition4 = vVelocity3 + (vVelocity2 + vPosition2 / 2.0f);
     Vector vVelocity4 = vAcceleration * fTime;
-    vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + vPosition3 / 3.0f + vPosition4 / 6.0f;
-    vVelocity += vVelocity1 / 6.0f + vVelocity2 / 3.0f + vVelocity3 / 3.0f + vVelocity4 / 6.0f;
+    vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + (vVelocity2 + vPosition2 / 2.0f) / 3.0f + vPosition4 / 6.0f;
+    vVelocity += (vAcceleration * fTime) / 6.0f + vVelocity2 / 3.0f + vVelocity3 / 3.0f + vVelocity4 / 6.0f;
     *pvPosition = vPosition;
     *pvVelocity = vVelocity;
 }
@@ -162,8 +162,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         cHitInfo.m_bIgnoreHeight = TRUE;
         cHitInfo.m_nCheckType = cMoveData.GetBlockingMaterialMask();
         cHitInfo.m_nReserved104 = cMoveData.GetTestTriggers();
-        float fWidth = cMoveData.m_fPersonalSpace;
-        int nResult = cMoveData.m_pArea->TestDirectLine(vStart, vEnd, fWidth, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE);
+
+        int nResult = cMoveData.m_pArea->TestDirectLine(vStart, vEnd, cMoveData.m_fPersonalSpace, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE);
         if (nResult == 1)
         {
             break;
@@ -177,8 +177,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
             return cMoveData.m_vPosition;
         }
 
-        Vector vMoved = vEnd;
         Vector vHit = cHitInfo.m_vHitPosition;
+        Vector vMoved = vEnd;
         vNormal.m_fX = cHitInfo.m_vNormal.m_fX;
         vNormal.m_fY = cHitInfo.m_vNormal.m_fY;
         vNormal.m_fZ = 0.0f;
@@ -187,8 +187,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
         Vector vProjected(vMoved.m_fX - vNormal.m_fX * fDepth, vMoved.m_fY - vNormal.m_fY * fDepth, -(vNormal.m_fZ * fDepth));
         if (nAttempt == 0)
         {
-            float fStartWidth = cMoveData.m_fPersonalSpace;
-            if (cMoveData.m_pArea->TestDirectLine(vStart, vStart + xaxis * 0.001f, fStartWidth, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE) != 1)
+
+            if (cMoveData.m_pArea->TestDirectLine(vStart, vStart + xaxis * 0.001f, cMoveData.m_fPersonalSpace, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE) != 1)
             {
                 bStartBlocked = TRUE;
             }

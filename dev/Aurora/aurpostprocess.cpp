@@ -2253,18 +2253,18 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
             RemoveTemporaryArraysDispatch();
             return;
         }
-        int nCenter = 0;
         Vector vCenter;
+        int nCenter = 0;
         MdlNodeTriMesh::InternalPostProcess(0, pRoot);
-        unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->m_nVertexPool, 0, 0,
+        Model* pModel = m_pModel->AsModel();
+        unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(pModel->m_nVertexPool, 0, 0,
                                                                      D3DLOCK_DISCARD);
-        int nVertices = m_nVertexCount;
         int i;
-        for (i = 0; i < nVertices; i++)
+        for (i = 0; i < m_nVertexCount; i++)
         {
             vCenter = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
         }
-        vCenter = vCenter / (float)nVertices;
+        vCenter = vCenter / (float)m_nVertexCount;
         float fClosest = 100000000.0f;
         float fFarthest = 0.0f;
         for (i = 0; i < m_nVertexCount; i++)
@@ -2296,23 +2296,24 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
             calc.m_nVertex = m_lFaces[i].m_anVertexIndices[0];
             calc.m_nFirst = m_lFaces[i].m_anVertexIndices[1];
             calc.m_nSecond = m_lFaces[i].m_anVertexIndices[2];
-            if (!m_lNormalCalcs.Contains(calc))
+            List<NormalCalc>& lNormalCalcs = m_lNormalCalcs;
+            if (!lNormalCalcs.Contains(calc))
             {
-                m_lNormalCalcs.Add(calc);
+                lNormalCalcs.Add(calc);
             }
             calc.m_nVertex = m_lFaces[i].m_anVertexIndices[1];
             calc.m_nFirst = m_lFaces[i].m_anVertexIndices[2];
             calc.m_nSecond = m_lFaces[i].m_anVertexIndices[0];
-            if (!m_lNormalCalcs.Contains(calc))
+            if (!lNormalCalcs.Contains(calc))
             {
-                m_lNormalCalcs.Add(calc);
+                lNormalCalcs.Add(calc);
             }
             calc.m_nVertex = m_lFaces[i].m_anVertexIndices[2];
             calc.m_nFirst = m_lFaces[i].m_anVertexIndices[0];
             calc.m_nSecond = m_lFaces[i].m_anVertexIndices[1];
-            if (!m_lNormalCalcs.Contains(calc))
+            if (!lNormalCalcs.Contains(calc))
             {
-                m_lNormalCalcs.Add(calc);
+                lNormalCalcs.Add(calc);
             }
         }
         m_lVertexFaces.SetSize(m_nVertexCount);

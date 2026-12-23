@@ -1653,7 +1653,8 @@ void PartEmitter::AgeParticles(float fTimeStep)
                         moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
                     }
                     pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
-                    pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                    Vector& vVelocity = pParticle->m_vVelocity;
+                    vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
                     pParticle->m_vPosition += pParticle->m_vDrift * pParticle->m_fSpeed * fTimeStep;
                     pParticle->m_fSpeed *= 1.0f - fTimeStep;
                     pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
@@ -1663,7 +1664,6 @@ void PartEmitter::AgeParticles(float fTimeStep)
                 float fInverse = 1.0f - fTime;
                 float fInverseSquared = fInverse * fInverse;
                 float fTimeSquared = fTime * fTime;
-
                 float fStartWeight = fInverseSquared * fInverse;
                 float fStartControlWeight = fInverseSquared * fTime * 3.0f;
                 float fEndControlWeight = fTimeSquared * fInverse * 3.0f;
@@ -1706,7 +1706,8 @@ void PartEmitter::AgeParticles(float fTimeStep)
                     pParticle->m_vPosition += vAcceleration * fTimeStep;
                     pParticle->m_vVelocity += vAcceleration;
                     vDelta = pParticle->m_vPosition - vPrevious;
-                    if (!vDelta.IsZero())
+                    int nZero = vDelta.IsZero();
+                    if (!nZero)
                     {
                         pParticle->m_vHeading = normalize(vDelta);
                     }
@@ -1732,7 +1733,6 @@ void PartEmitter::AgeParticles(float fTimeStep)
         {
             float fSlowDown = 1.0f - fTimeStep;
             fSlowDown = max(0.0f, fSlowDown);
-
 
 
             if (pParticle->m_bSettled)
@@ -2042,8 +2042,8 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
 {
     int nSegments = m_lstControlPoints.m_nCount;
     nSegments = nSegments - 1;
-    int nPoint = 0;
     float fStart = 0.0f;
+    int nPoint = 0;
     float fStep = 1.0f / (float)nSegments;
     float fEnd = fStep;
     float fPrevious = 1.0f - fBlend;
@@ -2068,11 +2068,11 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
     }
     if (m_lstActive.m_nCount == nParticles)
     {
-        m_lstActive[0]->m_vPosition = m_lstPreviousPoints[0] * fPrevious + m_lstControlPoints[0] * fBlend;
+        Particle* pActive = m_lstActive[0];
+        pActive->m_vPosition = m_lstPreviousPoints[0] * fPrevious + m_lstControlPoints[0] * fBlend;
         m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition =
             m_lstPreviousPoints[m_lstControlPoints.m_nCount - 1] * fPrevious +
             m_lstControlPoints[m_lstControlPoints.m_nCount - 1] * fBlend;
-
         nParticles = nParticles - 1;
         for (int i = 1; i < nParticles; ++i)
         {
@@ -2089,27 +2089,28 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
                 fTime = 1.0f;
             }
             float fInverse = 1.0f - fTime;
-            float fStartWeight = fInverse * fInverse * fInverse;
+
             float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
-            float fEndControlWeight = fInverse * fTime * fTime * 3.0f;
+
             float fEndWeight = fTime * fTime * fTime;
             m_lstActive[i]->m_vPosition =
-                (m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) * fStartWeight +
+                (m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) * (fInverse * fInverse * fInverse) +
                 ((m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) +
                  (m_lstPreviousTangents[nPoint] * fPrevious + m_lstTangents[nPoint] * fBlend)) * fStartControlWeight +
                 ((m_lstPreviousPoints[nPoint + 1] * fPrevious + m_lstControlPoints[nPoint + 1] * fBlend) -
-                 (m_lstPreviousTangents[nPoint + 1] * fPrevious + m_lstTangents[nPoint + 1] * fBlend)) * fEndControlWeight +
+                 (m_lstPreviousTangents[nPoint + 1] * fPrevious + m_lstTangents[nPoint + 1] * fBlend)) * (fInverse * fTime * fTime * 3.0f) +
                 (m_lstPreviousPoints[nPoint + 1] * fPrevious + m_lstControlPoints[nPoint + 1] * fBlend) * fEndWeight;
         }
 
         Vector vDistance;
-        vDistance = m_lstActive[0]->m_vPosition - m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition;
-        if (!vDistance.IsZero())
+        vDistance = pActive->m_vPosition - m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition;
+        int nZero = vDistance.IsZero();
+        if (!nZero)
         {
             float fRange = magnitude(vDistance) * 0.5f / (float)m_lstActive.m_nCount * m_fScale * m_fLightningScale;
             Vector vLongitudinal = normalize(vDistance) * fRange;
-            Vector vJitterDirection = m_qOrientation * Orth(vDistance);
             float fZigZag = m_fLightningZigZag;
+            Vector vJitterDirection = m_qOrientation * Orth(vDistance);
             for (int i = 1; i < m_lstActive.m_nCount - 1; ++i)
             {
                 if (fZigZag != 0.0f)
@@ -2126,7 +2127,6 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
                 Vector vOffset = vLongitudinal * (((float)rand() / 32767.0f - 0.5f) * 2.0f);
                 m_lstActive[i]->m_vPosition = vJitterDirection * fRandom + vOffset + m_lstActive[i]->m_vPosition;
             }
-
             // Each branch starts at the particle nearest to its first control point.
             float fLength = magnitude(vDistance);
             Vector vDirection = fLength == 0.0f ? vDistance : vDistance / fLength;
@@ -2134,7 +2134,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             {
                 LightningEmitter* pBranch = m_lstBranches[nBranch];
                 Vector vPoint = pBranch->m_lstControlPoints[0];
-                float fPosition = (vPoint - m_lstActive[0]->m_vPosition) * vDirection / fLength;
+                float fPosition = (vPoint - pActive->m_vPosition) * vDirection / fLength;
                 if (fPosition < 0.0f)
                 {
                     fPosition = 0.0f;
@@ -2608,13 +2608,13 @@ void PartEmitter::RenderLinked()
         float fXSize;
         float fYSize;
         InterpolateRenderedVariables(pParticle, i, fScale, vColor, fAlpha, fXSize, fYSize, bSplat);
-        Vector& vPosition = pParticle->m_vPosition;
+
         float fLength;
         if (i < m_lstActive.m_nCount - 1)
-            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, vPosition, m_lstActive.m_pList[i + 1]->m_vPosition, vCameraX, vCameraY,
+            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, pParticle->m_vPosition, m_lstActive.m_pList[i + 1]->m_vPosition, vCameraX, vCameraY,
                                             vCameraZ, fNearClip, vCameraPosition);
         else
-            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, m_lstActive.m_pList[i - 1]->m_vPosition, vPosition, vCameraX, vCameraY,
+            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, m_lstActive.m_pList[i - 1]->m_vPosition, pParticle->m_vPosition, vCameraX, vCameraY,
                                             vCameraZ, fNearClip, vCameraPosition);
         vXAxis *= fXSize * 0.5f;
         vYAxis *= fLength * 0.5f;
@@ -2642,11 +2642,11 @@ void PartEmitter::RenderLinked()
                 vTravel = m_lstActive.m_pList[i]->m_vPosition - m_lstActive.m_pList[i + 1]->m_vPosition;
             else
                 vTravel = m_lstActive.m_pList[i - 1]->m_vPosition - m_lstActive.m_pList[i]->m_vPosition;
-            vCorner = vPosition - vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
+            vCorner = pParticle->m_vPosition - vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
         }
         else
         {
-            vCorner = vPosition - vXAxis;
+            vCorner = pParticle->m_vPosition - vXAxis;
         }
         pVertex->position[0] = vCorner.m_fX;
         pVertex->position[1] = vCorner.m_fY;
@@ -2661,9 +2661,9 @@ void PartEmitter::RenderLinked()
             vCorner.m_fZ = pLast[-1].position[2];
         }
         else if (i > 0)
-            vCorner = vPosition + vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
+            vCorner = pParticle->m_vPosition + vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
         else
-            vCorner = vPosition + vXAxis;
+            vCorner = pParticle->m_vPosition + vXAxis;
         pVertex->position[0] = vCorner.m_fX;
         pVertex->position[1] = vCorner.m_fY;
         pVertex->position[2] = vCorner.m_fZ;
@@ -2671,9 +2671,9 @@ void PartEmitter::RenderLinked()
         pVertex->v = 1.0f - (float)(nRow + 1) * fVScale;
         pVertex++;
         if (i != m_lstActive.m_nCount - 1)
-            vCorner = vPosition + vXAxis - vYAxis;
+            vCorner = pParticle->m_vPosition + vXAxis - vYAxis;
         else
-            vCorner = vPosition + vXAxis;
+            vCorner = pParticle->m_vPosition + vXAxis;
         pVertex->position[0] = vCorner.m_fX;
         pVertex->position[1] = vCorner.m_fY;
         pVertex->position[2] = vCorner.m_fZ;
@@ -2681,9 +2681,9 @@ void PartEmitter::RenderLinked()
         pVertex->v = 1.0f - (float)nRow * fVScale;
         pVertex++;
         if (i != m_lstActive.m_nCount - 1)
-            vCorner = vPosition - vXAxis - vYAxis;
+            vCorner = pParticle->m_vPosition - vXAxis - vYAxis;
         else
-            vCorner = vPosition - vXAxis;
+            vCorner = pParticle->m_vPosition - vXAxis;
         pVertex->position[0] = vCorner.m_fX;
         pVertex->position[1] = vCorner.m_fY;
         pVertex->position[2] = vCorner.m_fZ;
@@ -2695,11 +2695,12 @@ void PartEmitter::RenderLinked()
     }
     if (bSorted)
     {
-        m_lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount);
-        m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
+        List<RenderParticle>& lstRenderParticles = m_lstRenderParticles;
+        lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount);
+        lstRenderParticles.m_nCount = m_lstActive.m_nCount;
         for (i = 0; i < m_lstActive.m_nCount; i++)
         {
-            RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+            RenderParticle& particle = lstRenderParticles.m_pList[i];
             particle.m_pEmitter = this;
             memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
         }

@@ -578,8 +578,8 @@ void PartSkin::Draw(bool bRenderLast)
 // PC 0x0062E120
 void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
 {
-    List<Quaternion> qbones;
     List<Vector> tbones;
+    List<Quaternion> qbones;
     MdlNode* pRoot = m_pModel->m_pRootNode;
     List<MdlNode*> lstRootChildren;
     int i;
@@ -605,10 +605,11 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
 
     for (i = 0; i < tbones.m_nCount; i++)
     {
-        m_lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
-        m_lstQBoneRefInv.Add(-qbones[i]);
+        List<Vector>& lstTBoneRefInv = m_lstTBoneRefInv;
+        lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
+        List<Quaternion>& lstQBoneRefInv = m_lstQBoneRefInv;
+        lstQBoneRefInv.Add(-qbones[i]);
     }
-
     for (i = 0; i < m_lstSkinWeights.m_nCount; i++)
     {
         if (m_lstSkinWeights[i].m_anBoneIndices[0] == -1)
@@ -619,7 +620,6 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
             m_lstSkinWeights[i].m_anBoneIndices[3] = FindNodeIndexDFS(pNode, m_lstSkinWeights[i].m_apBones[3]);
         }
     }
-
     List<MdlNode*> lstNodes;
     MakeInlineNodeList(pRoot, lstNodes);
     m_nBoneMap = lstNodes.m_nCount;

@@ -2733,8 +2733,8 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
                 m_pData->m_lOneShotCues.Add(*ppCue);
         }
 
-        int nVariation = 0;
         bool bLoop = false;
+        int nVariation = 0;
         if ((*ppCue)->m_pCueData->m_nNumVariations <= 0)
         {
             if (m_pData->m_lOneShotCues.Contains(*ppCue))
@@ -2899,7 +2899,8 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
             (*ppCue)->m_nNotification = pWave->m_nSound;
             (*ppCue)->m_bStreamed = false;
         }
-        m_pData->m_pWaveBankData->m_bPrepared = true;
+        CWaveBankData* pWaveBankData = m_pData->m_pWaveBankData;
+        pWaveBankData->m_bPrepared = true;
         g_pExoSound->DoXACTWork();
         (*ppCue)->m_pVariation = pVariation;
         if (g_pExoSound->m_bRestartCues)
@@ -3192,7 +3193,6 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
 //
 //
 //
-//
         if ((int)nCue >= m_pData->m_lCues.num)
         {
             RenderSystem::Log("PlayCue2(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
@@ -3207,8 +3207,8 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
                 m_pData->m_lOneShotCues.Add(*ppCue);
         }
 
-        int nVariation = 0;
         bool bLoop = false;
+        int nVariation = 0;
         if ((*ppCue)->m_pCueData->m_nNumVariations <= 0)
         {
             if (m_pData->m_lOneShotCues.Contains(*ppCue))
