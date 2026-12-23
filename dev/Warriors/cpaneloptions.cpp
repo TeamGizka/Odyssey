@@ -2025,19 +2025,19 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     float fValue;
     if (fGamma < 1.0)
     {
-        fValue = (fGamma - 0.1f) * (1.0f / 0.9f) * (fMax * 0.5f);
+        float fPercent = (fGamma - 0.1f) * (1.0f / 0.9f);
+        fValue = fPercent * (fMax * 0.5f);
     }
     else
     {
         fValue = fMax * 0.5f + (fGamma - 1.0f) * 0.5f * (fMax * 0.5f);
     }
-    m_sldBright.SetCurValue((int)(fMax - fValue));
+    fValue = fMax - fValue;
+    m_sldBright.SetCurValue((int)fValue);
     m_lbLabels.SetSelectedControl(0, FALSE);
     InitScreensSetup();
 }
 
-//
-//
 // PC 0x00573780
 void CPanelOptionsVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
