@@ -100,9 +100,9 @@ void CObjectStorageLists::Init(unsigned int nArea, unsigned int nObjectType, uns
     {
         nDynamicListSize = MINIMUM_DYNAMIC_LIST_SIZE;
     }
-
+    unsigned int nOldListSize = m_nStaticList + m_nDynamicList;
     unsigned int nListSize = nStaticListSize + nDynamicListSize;
-    if (nListSize != m_nStaticList + m_nDynamicList)
+    if (nListSize != nOldListSize)
     {
         if (m_pObjects)
         {
