@@ -4467,14 +4467,17 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
     // Turn the camera toward the snap angle when it looks too far away from it
     if (fSnapAngle != -1.0f && fSnapRange != -1.0f)
     {
-        Vector vToCamera = normalize(m_pCamera->GetPosition() - g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition);
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        Vector vToCamera = normalize(m_pCamera->GetPosition() - pPlayer->m_cPositional.m_vPosition);
         fSnapAngle = fSnapAngle * DEG_TO_RAD;
         Vector vSnap = normalize(Vector((float)cos(fSnapAngle), (float)sin(fSnapAngle), 0.0f));
         fSnapAngle = vSnap * vToCamera;
         if (fabs(acos(fSnapAngle) * RAD_TO_DEG) >= fSnapRange * 0.5f)
         {
-            vSnap *= fastmag(m_pCamera->GetPosition() - g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition);
-            Vector vCamera = vSnap + g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+            CPlayerCreature* pCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            vSnap *= fastmag(m_pCamera->GetPosition() - pCreature->m_cPositional.m_vPosition);
+            CPlayerCreature* pCenterCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            Vector vCamera = vSnap + pCenterCreature->m_cPositional.m_vPosition;
             if (m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
             {
                 vCamera.m_fZ = ((CCameraKingdom*)m_pCamera->GetBehavior(-1))->GetDesiredCameraHeight(vCamera, FALSE);
@@ -4493,7 +4496,6 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
             m_pCamera->SetOrientation(YawPitchRoll(Yaw(normalize(vDirection)), 90.0f, 0.0f));
         }
     }
-
     GetPlayerCreature()->SetCameraBehavior(BEHAVIOUR_TYPE_CUTSCENE_CAMERA, NULL);
     GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, FALSE, OBJECT_INVALID, 2.0f);
     GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE, OBJECT_INVALID, 2.0f);
@@ -4511,7 +4513,6 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
             pCombatInput->m_nMoveY = 0;
             g_pAppBase->EnableCombatInput(FALSE);
         }
-
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer->GetCGameObject_AI())
         {
@@ -4523,7 +4524,6 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
             *(int*)(pBreadcrumbs + 160) = TRUE;
         }
         g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
-
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
