@@ -1833,11 +1833,11 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
     }
 
     int bTopArrow = m_bDrawMode == 0 || (m_nMaxValue > 0 && m_nTopValue >= 1);
-    int bHandled = FALSE;
     int bBottomArrow = m_bDrawMode == 0 ||
                        (m_nMaxValue > 0 && m_nTopValue < m_nMaxValue);
     CGuiExtent cArrow = m_cArrow.m_cExtent;
     CGuiExtent cThumb = m_cThumb.m_cExtent;
+    int bHandled = FALSE;
 
     if (nEvent >= 0 && nEvent <= 4){
         int nX = CGuiManager::m_MouseInfo.m_nX;
