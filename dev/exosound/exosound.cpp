@@ -2411,7 +2411,11 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
                     }
                 }
             }
-            if (nCue != -1 && pSoundBank->SelectSoundVariation(nCue, -1))
+            if (nCue == -1)
+            {
+                return nResult;
+            }
+            if (pSoundBank->SelectSoundVariation(nCue, -1))
             {
                 DoXACTWork();
                 pCue->m_pVOSoundBank = pVOSoundBank;
@@ -2534,10 +2538,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
 //
 //
 //
