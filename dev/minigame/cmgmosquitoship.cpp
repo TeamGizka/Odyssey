@@ -127,25 +127,25 @@ int CMGMosquitoShip::FireSpecial()
 
     if (m_nSpecial > -1 && m_anSpecials[m_nSpecial] != MGWEAPON_NONE)
     {
-        if (m_nChi >= pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nChiCost)
+        if (m_nChi >= pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nChiCost)
         {
             Vector vPosition = GetPosition();
 
-            if (pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_INVISIBILITY)
+            if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_INVISIBILITY)
             {
-                SetInvisibility(pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_fDuration);
-                g_pExoSound->Play3DOneShotCue(pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_sFireSound, vPosition, 0xFFFFFFFF);
+                SetInvisibility(pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_fDuration);
+                g_pExoSound->Play3DOneShotCue(pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_sFireSound, vPosition, 0xFFFFFFFF);
             }
             else
             {
                 CMGProjectile* pProjectile = NULL;
 
-                if (pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_HEALTHDRAIN)
+                if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_HEALTHDRAIN)
                 {
                     g_pMiniGame->m_pHealthDrainShip = this;
                 }
 
-                if (pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_TRACKING)
+                if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_TRACKING)
                 {
                     if (m_pShield == NULL || !m_pShield->IsAlive())
                     {
@@ -161,11 +161,11 @@ int CMGMosquitoShip::FireSpecial()
                         m_nShieldWeapon = (int)g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anSpecials[m_nSpecial]].m_fAcceleration;
                     }
                 }
-                else if (pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_DAMAGEOVERTIME)
+                else if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_DAMAGEOVERTIME)
                 {
-                    if (pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nPositionType != 0)
+                    if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nPositionType != 0)
                     {
-                        pProjectile = pObjManager->AddWeapon((int)pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_fFireRate, vPosition, MG_TEAM_PLAYER, m_eElement);
+                        pProjectile = pObjManager->AddWeapon((int)pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_fFireRate, vPosition, MG_TEAM_PLAYER, m_eElement);
 
                         if (pProjectile != NULL)
                         {
@@ -186,9 +186,9 @@ int CMGMosquitoShip::FireSpecial()
                 }
             }
 
-            if (pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nType != MG_WEAPONTYPE_TRACKING || bNewShield == true)
+            if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType != MG_WEAPONTYPE_TRACKING || bNewShield == true)
             {
-                m_nChi -= pObjManager->m_pWeaponParams[m_anSpecials[m_nSpecial]].m_nChiCost;
+                m_nChi -= pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nChiCost;
             }
         }
         else

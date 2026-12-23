@@ -73,6 +73,7 @@ public:
     void DamageAll(int nDamage, bool bEverything);
     CMGEnemy* GetFirstEnemy();
     CMGEnemy* GetNextEnemy();
+    CMGWeaponParams* GetWeaponParams() { return m_pWeaponParams; }  // name inferred: no symbol in the Android or Mac builds
 
     int FindModel(CExoString& sModel, C2DA* pModels);
     int FindOpenSlot(CMGObject* pFirst, int nCount, CMGObject* pNext, int& nNext);
