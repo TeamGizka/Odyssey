@@ -415,8 +415,7 @@ void CGroundPile::Update()
                     cMoveData.m_fTime = g_pAppBase->m_fFrameTime;
                     cMoveData.m_pArea = pPlayer->GetArea();
                     cMoveData.m_nMoveFlags |= MOVE_FLAG_ALL;
-                    CMovementSystem cMovementSystem;
-                    cMovementSystem.Move(cMoveData);
+                    CMovementSystem().Move(cMoveData);
                 }
             }
         }
