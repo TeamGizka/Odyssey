@@ -1111,7 +1111,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             {
                 int nOffset = VM_CODE_INTEGER(pInstruction + 2);
                 short nSize = VM_CODE_SHORT(pInstruction + 6);
-                int nDestination;
+                int nDestination = 0;
                 if (nOpcode == VM_CPDOWNSP)
                 {
                     nDestination = m_cStack.m_nStackPointer - (-nOffset >> 2);
@@ -1165,7 +1165,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             {
                 int nOffset = VM_CODE_INTEGER(pInstruction + 2);
                 short nSize = VM_CODE_SHORT(pInstruction + 6);
-                int nSource;
+                int nSource = 0;
                 if (nOpcode == VM_CPTOPSP)
                 {
                     nSource = m_cStack.m_nStackPointer - (-nOffset >> 2);
@@ -1534,7 +1534,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             else if (nType == VM_OPERAND_VECTOR_FLOAT || nType == VM_OPERAND_FLOAT_VECTOR)
             {
                 Vector vValue;
-                float fValue;
+                float fValue = 0.0f;
                 if (nType == VM_OPERAND_VECTOR_FLOAT)
                 {
                     if (!StackPopFloat(&fValue) || !StackPopVector(&vValue)) return VM_ERROR_STACK_POP;
@@ -1546,7 +1546,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 if (nOpcode == VM_MUL) StackPushVector(vValue * fValue);
                 else if (nOpcode == VM_DIV)
                 {
-                    if (fValue == 0.0) return VM_ERROR_DIVIDE_BY_ZERO;
+                    if (fValue == 0.0f) return VM_ERROR_DIVIDE_BY_ZERO;
                     StackPushVector(vValue / fValue);
                 }
                 *pnInstructionPtr += 2;
@@ -1601,6 +1601,8 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             m_nSavedInstructionPtr = *pnInstructionPtr + nType;
             m_nSavedStackSize = 0;
             m_nSavedStackPointer = 0;
+            *pnInstructionPtr += 2;
+            break;
         case VM_NOP:
             *pnInstructionPtr += 2;
             break;
@@ -1659,7 +1661,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             if (nType == VM_STACK_INTEGER)
             {
                 int nOffset = VM_CODE_INTEGER(pInstruction + 2);
-                int nLocation;
+                int nLocation = 0;
                 if (nOpcode == VM_INCISP || nOpcode == VM_DECISP)
                 {
                     nLocation = m_cStack.m_nStackPointer - (-nOffset >> 2);
@@ -1722,8 +1724,6 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 
     return nReturn;
 }
-//
-//
 //
 //
 //
