@@ -340,8 +340,7 @@ void RenderFabric(PartTriMesh* pPart)
     {
         pMaterial = pNode->m_pNodeMaterial;
     }
-    CAurTexture* pTexture1 = pMaterial->m_pTexture1;
-    if (pMaterial == 0 || pMaterial->m_pTexture0->IsNull() || pTexture1->IsNull() || pMaterial->m_pTexture2->IsNull())
+    if (pMaterial == 0 || pMaterial->m_pTexture0->IsNull() || pMaterial->m_pTexture1->IsNull() || pMaterial->m_pTexture2->IsNull())
     {
         RenderBase(pPart);
         return;
