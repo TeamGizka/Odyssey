@@ -1543,7 +1543,8 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     float fPlaneLength = GetUnitPlaneLength(nEmphasis);
     float fEmphasisAngle = GetEmphasisAngle(nEmphasis);
     float fScale = GetShotScale(nShotLength);
-    float fDistance = -(fPlaneLength * fRadius / ((float)tan(DIALOG_SHOT_HALF_ANGLE) * fScale));
+    float fTan = (float)tan(DIALOG_SHOT_HALF_ANGLE);
+    float fDistance = -(fPlaneLength * fRadius) / (fTan * fScale);
     Vector vRight = cross(normalize(vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, fDistance));
     Vector vLeft = cross(normalize(-vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, fDistance));
 
@@ -1578,8 +1579,8 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     Vector vOffset;
     if (m_nShotSide == 1)
     {
-        vAxis = -vAxis;
         vOffset = vLeft;
+        vAxis = -vAxis;
         bReversed = bReversed != TRUE;
     }
     else
