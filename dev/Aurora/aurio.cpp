@@ -1207,9 +1207,9 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
         }
     }
     unsigned long nVertexPool = pModel->m_pnVertexPools[nMeshUsage];
-    unsigned char* pVertices = pModel->m_nVertexPool + pVertexData;
+    int nVertexOffset = pModel->m_nVertexPool;
     pModel->m_nVertexPool = nVertexPool;
-    writePcModelVertexData(pModel->m_pRootNode, pVertices);
+    writePcModelVertexData(pModel->m_pRootNode, pVertexData + nVertexOffset);
     for (i = 0; i < MODEL_STREAM_COUNT; i++)
     {
         for (j = 0; j < MODEL_STREAM_USAGES; j++)
