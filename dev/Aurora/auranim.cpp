@@ -2985,6 +2985,7 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
 
     float fRemaining = fAngle;
     int nIteration = 0;
+    PartCollision* pLastCollision;
     while (pCollision != 0 && fRemaining > 0.0f && nIteration < 5)
     {
         nResult = RotateOutOfCollisionVolume(pCollision, vPosition, vDirection, vAxis, fRemaining, &fRotated);
@@ -2995,6 +2996,8 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
                 vDirection = vOrigin;
                 fRotated = fAngle;
                 nResult = 0;
+                pLastCollision = pCollision;
+                pCollision = 0;
             }
             break;
         }
@@ -3004,24 +3007,22 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
         FilterColliders(lstColliders, lstPossible, vEnd, 0.0f);
         if (lstColliders.m_nCount == 0)
         {
+            pLastCollision = pCollision;
+            pCollision = 0;
             break;
         }
         pCollision = GetTopCollider(lstColliders, vEnd);
         ++nIteration;
     }
-    if (nResult != 0)
+    if (pCollision != 0 || nResult != 0)
     {
         return 2;
     }
 
-    if (bMoved && fAngle > 0.0f)
+    if (bMoved && 0.0f < fAngle)
     {
         *pfAngle = (fAngle - fRotated) / fAngle;
-        if (*pfAngle < 0.0f)
-        {
-            *pfAngle = 0.0f;
-        }
-        else *pfAngle = min(1.0f, *pfAngle);
+        *pfAngle = *pfAngle < 0.0f ? 0.0f : (*pfAngle > 1.0f ? 1.0f : *pfAngle);
     }
     else
     {
@@ -3031,7 +3032,7 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
     {
         return 100;
     }
-    vNormal = pCollision->NormalAtPoint(vEnd);
+    vNormal = pLastCollision->NormalAtPoint(vEnd);
     vDirection = normalize(vDirection);
     return 1;
 }
