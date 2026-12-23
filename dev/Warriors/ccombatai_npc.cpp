@@ -1417,7 +1417,7 @@ void CCombatAI::SetInitialProbabilities()
     int nRow = 0;
     if (m_pCreature->GetUseDefaultStyleAI())
     {
-        CStyleTreeStorage* pStyleTree = g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree();
+        CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         if (pStyleTree)
         {
             nRow = pStyleTree->m_pStyleGroups[m_pCreature->GetCurrentStyle()].m_nDefaultCombatAI;
@@ -1479,8 +1479,9 @@ void CCombatAI::SetInitialProbabilities()
     NormalizeProbabilities(6, m_afBaseProbabilities);
     GetCombatQueue()->m_lElements.num = 0;
 
+    int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
     int nModifier = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetINTEntry(g_pAppBase->GetGameOptions()->GetCombatDifficulty(), DIFFMODIFY_COLUMN_AGGRESSIVENESS, &nModifier);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetINTEntry(nDifficulty, DIFFMODIFY_COLUMN_AGGRESSIVENESS, &nModifier);
     m_nAggressiveness += nModifier;
     m_nAggressiveness = min(m_nAggressiveness, COMBATAI_MAX_AGGRESSIVENESS);
     m_nAggressiveness = max(m_nAggressiveness, 0);
