@@ -641,13 +641,13 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     vNormal /= magnitude(vNormal);
 
     vDelta = vPosition - pParallelogram->GetVertex(0);
+    Vector avCorners[4];
+    float fOffset = vNormal * vDelta;
     Vector avEdges[4];
     Vector avNormals[4];
-    Vector avCorners[4];
     float afOffsets[4];
     float afCos[4];
     float afSin[4];
-    float fOffset = vNormal * vDelta;
     if (fOffset >= 0.0f)
     {
         avCorners[0] = pParallelogram->GetVertex(0);
