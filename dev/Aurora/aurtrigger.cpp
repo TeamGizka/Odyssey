@@ -301,10 +301,11 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
                                  -TRIGGER_BOUNDS_LIMIT);
     pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,
                                  TRIGGER_BOUNDS_LIMIT);
-    for (int i = 0; i < pTrigger->m_lstVertices.m_nCount; i++)
+    List<Vector>& lstVertices = pTrigger->m_lstVertices;
+    for (int i = 0; i < lstVertices.m_nCount; i++)
     {
-        pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, pTrigger->m_lstVertices[i]);
-        pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, pTrigger->m_lstVertices[i]);
+        pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, lstVertices[i]);
+        pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, lstVertices[i]);
     }
     memcpy(&pTrigger->m_fColorRed, pfColor, 4 * sizeof(float));
     pTrigger->m_pHitData = pHitData;
