@@ -202,17 +202,15 @@ void CWorldTimer::UnpauseWorldTimer()
 // PC 0x004A5A00
 unsigned long CWorldTimer::GetCalendarDayFromSeconds(float fSeconds)
 {
-    float fSecondsPerDay = (float)m_nSecondsPerDay;
-    if (fSeconds < fSecondsPerDay)
+    if (fSeconds < (float)m_nSecondsPerDay)
     {
         return 0;
     }
     unsigned long nCalendarDay = 0;
     float fTime = fSeconds;
-    float fDay = (float)m_nSecondsPerDay;
-    while (fTime >= fDay)
+    while (fTime >= (float)m_nSecondsPerDay)
     {
-        fTime -= fSecondsPerDay;
+        fTime -= (float)m_nSecondsPerDay;
         nCalendarDay++;
     }
     return nCalendarDay;
