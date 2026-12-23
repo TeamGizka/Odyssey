@@ -55,9 +55,6 @@ void CLipParser::GetTopWeights(float* pfWeights, unsigned char* pnTop)
     for (int i = 0; i < LIP_NUM_VISEMES; i++)
     {
         pfSorted[i] = pfWeights[i];
-    }
-    for (int i = 0; i < LIP_NUM_VISEMES; i++)
-    {
         pnOrder[i] = i;
     }
     for (int i = LIP_NUM_VISEMES - 1; i >= 0; i--)
