@@ -816,10 +816,6 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
     CExoString sScript;
     char* pNCSData;
     unsigned long nNCSSize;
-    char cVersion;
-    char cRevision;
-    int nVersion;
-    CVirtualMachineFile* pFile;
 
     m_nCurrentScript++;
     if (m_nCurrentScript >= VM_MAX_SCRIPTS)
@@ -832,7 +828,7 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
     {
         sScript = *psScript;
     }
-    pFile = &m_cVMFile;
+    CVirtualMachineFile* pFile = &m_cVMFile;
     pFile->SetResRef(sScript, 0);
     if (pFile->m_pRes->Demand() == 0)
     {
@@ -846,31 +842,35 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
     if (pNCSData[0] == 'N' && pNCSData[1] == 'C' && pNCSData[2] == 'S' &&
         pNCSData[3] == ' ' && pNCSData[4] == 'V' && pNCSData[6] == '.')
     {
-        cVersion = pNCSData[5];
-        nVersion = 0;
+        int nVersion = 0;
+        char cVersion = pNCSData[5];
         if (cVersion >= '1' && cVersion <= '9')
         {
             nVersion = 10 * (cVersion - '0');
         }
 
-        cRevision = pNCSData[7];
+        char cRevision = pNCSData[7];
         if (cRevision >= '1' && cRevision <= '9')
         {
             nVersion += cRevision - '0';
         }
-
-        if (nVersion == 10 && pNCSData[8] == 'B')
-        {
-            InitializeScript(&m_aScripts[m_nCurrentScript], pNCSData + 13,
-                             nNCSSize - 13);
-            pFile->UnloadFile();
-            return 0;
-        }
-        else
+        if (nVersion != 10)
         {
             m_nCurrentScript--;
             pFile->UnloadFile();
+            return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
         }
+        if (pNCSData[8] != 'B')
+        {
+            m_nCurrentScript--;
+            pFile->UnloadFile();
+            return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
+        }
+        pNCSData += 13;
+        nNCSSize -= 13;
+        InitializeScript(&m_aScripts[m_nCurrentScript], pNCSData, nNCSSize);
+        pFile->UnloadFile();
+        return 0;
     }
     else
     {
