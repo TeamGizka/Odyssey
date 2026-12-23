@@ -880,12 +880,13 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
     {
         int i;
         int j;
+        CAurRoom* pAdjacentRoom;
         for (i = 0; i < m_plstRooms->m_nCount; i++)
         {
             (*m_plstRooms)[i]->m_bLocal = 0;
         }
-        List<CAurRoom*> lstLocalRooms;
         List<CAurRoom*> lstVisibleRooms;
+        List<CAurRoom*> lstLocalRooms;
         nForceVGUpdate = 0;
         if (pRoom != 0 &&
             (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
@@ -903,7 +904,8 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
             lstLocalRooms.AddUnique(pRoom);
             for (i = 0; i < pRoom->m_lstWalkableRooms.m_nCount; i++)
             {
-                m_pScene->LoadRoom(pRoom->m_lstWalkableRooms[i]);
+                pAdjacentRoom = pRoom->m_lstWalkableRooms[i];
+                m_pScene->LoadRoom(pAdjacentRoom);
             }
             if (m_pScene->GetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE))
             {
@@ -912,10 +914,10 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
                     CAurRoom* pWalkableRoom = pRoom->m_lstWalkableRooms[i];
                     for (j = 0; j < pWalkableRoom->m_lstVisibleRooms.m_nCount; j++)
                     {
-                        CAurRoom* pVisibleRoom = pWalkableRoom->m_lstVisibleRooms[j];
-                        if (!lstLocalRooms.Contains(pVisibleRoom))
+                        pAdjacentRoom = pWalkableRoom->m_lstVisibleRooms[j];
+                        if (!lstLocalRooms.Contains(pAdjacentRoom))
                         {
-                            lstVisibleRooms.AddUnique(pVisibleRoom);
+                            lstVisibleRooms.AddUnique(pAdjacentRoom);
                         }
                     }
                 }
