@@ -684,7 +684,7 @@ BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, i
 void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, int bDamage, const Vector& vPosition, int bFacing, int nPart, int nDamageReaction, int nUnused, int bNoArmor)
 {
     BOOL bWasHelpless = FALSE;
-    int nContagiousParameter;
+//
     CCreature* pTarget = NULL;
     CCreature* pAttacker = NULL;
 
@@ -776,14 +776,14 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nEffectParam);
                 if (pEffect->m_nSubType & CGameEffect::DURATION_MASK)
                 {
-                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(pAttacker->m_nCutsceneMove)->m_fEffectDuration / (g_pAppBase->GetFrameTime() * 1000.0f);
+                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(pAttacker->m_nCutsceneMove)->m_fEffectDuration / (g_pAppBase->m_fFrameTime * 1000.0f);
                 }
                 pEffect->m_bScripted = TRUE;
             }
             else
             {
                 pEffect = g_pAppBase->GetCampaign()->Create2DAEffectByAnimation(nAnimation, nStyle);
-                pEffect->m_fDuration += pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod;
+                pEffect->m_fDuration = pEffect->GetDuration() + pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod;
             }
             pEffect->SetCreator(oidAttacker);
             pEffect->m_nEffectiveDamage = pAttacker->ModifyDamageEffectGiven(nEnergyDamage);
@@ -845,7 +845,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                         pEffect->SetCreator(pTarget->GetId());
                         pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
                         pEffect->SetInteger(0, nDamage);
-                        pEffect->m_fDuration += pTarget->GetCurrentStyleDescriptor()->m_fDurationMod;
+                        pEffect->m_fDuration = pEffect->GetDuration() + pTarget->GetCurrentStyleDescriptor()->m_fDurationMod;
                         pAttacker->ApplyEffect(pEffect, FALSE, FALSE);
 
                         int nVisualEffect = 0;
@@ -874,11 +874,11 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                     pViral->GetINTEntry(nVirus, "ContagiousEffect", &nContagiousEffect);
                     if (nContagiousEffect > 0)
                     {
-                        nContagiousParameter = 0;
+                        int nContagiousParameter = 0;
                         pViral->GetINTEntry(nVirus, "ContagiousParameter", &nContagiousParameter);
                         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nContagiousEffect, nContagiousParameter);
                         pEffect->SetCreator(pAttacker->GetId());
-                        pEffect->m_fDuration += pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod;
+                        pEffect->m_fDuration = pEffect->GetDuration() + pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod;
                         pTarget->ApplyEffect(pEffect, FALSE, FALSE);
                     }
                 }
