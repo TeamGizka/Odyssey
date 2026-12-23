@@ -1174,7 +1174,7 @@ struct CExoEncapsulatedFileHeader
     unsigned int nBuildYear;
     unsigned int nBuildDay;
     unsigned int nDescriptionStrRef;
-    unsigned char aReserved[116];
+    unsigned int aReserved[29];
 };
 
 
