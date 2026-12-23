@@ -610,7 +610,8 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
             pHotKey->m_bEnabled = TRUE;
         }
         int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyle);
-        CResRef cIcon = pPlayer->m_lStyles[nIndex]->m_sIcon;
+        CStyleDescriptor* pStyle = pPlayer->m_lStyles[nIndex];
+        CResRef cIcon = pStyle->m_sIcon;
         if (IsIconDisabled(nStyle))
         {
             cIcon += "d";
