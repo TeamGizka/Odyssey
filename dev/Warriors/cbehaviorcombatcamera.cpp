@@ -491,7 +491,7 @@ void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float
         vDirection = pPlayer->m_cPositional.m_vOrientation;
     }
     Quaternion qLook = CAurCamera::GetLookAtOrientation(vDirection, zaxis);
-    Quaternion qCamera = qLook * YawPitchRoll(m_fShakeYaw, m_fShakePitch, 0.0f);
+    Quaternion qCamera = YawPitchRoll(m_fShakeYaw, m_fShakePitch, 0.0f) * qLook;
     m_pObject->SetOrientation(normalize(slerp(m_pObject->GetOrientation(), qCamera, fBlend)));
 }
 
