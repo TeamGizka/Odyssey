@@ -6621,11 +6621,6 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
             }
         }
     }
-    if (PLAYER_STAT_DEBUG)
-    {
-        // [INFERRED] disabled line: the image keeps nShortStat in memory, so its address reached a call that was compiled out
-        GetRequirementForStyle(nStyle, nShortStat, &nShortStat);
-    }
     if (bFeedback && !bAfford)
     {
         CCrustEffect::Create(nCrustEffect, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
@@ -6765,6 +6760,11 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
     return bOverride;
 }
 
+//
+//
+//
+//
+//
 //
 //
 //
