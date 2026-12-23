@@ -422,21 +422,20 @@ void PartCollisionLozenge::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, f
 // PC 0x005E2F90
 Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
 {
+    const CCdParallelogram* pParallelogram = &m_Parallelogram;
     Vector vEdges[4];
     float fEdgeLengths[4];
     Vector vOffset(0.0f, 0.0f, 0.0f);
-    int i;
+    float fLength;
 
-    for (i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
-        const Vector& vStart = m_Parallelogram.GetVertex(i);
-        const Vector& vEnd = m_Parallelogram.GetVertex((i + 1) % 4);
-        vEdges[i] = vEnd - vStart;
+        vEdges[i] = pParallelogram->GetVertex((i + 1) % 4) - pParallelogram->GetVertex(i);
         fEdgeLengths[i] = magnitudesqr(vEdges[i]);
         if (fEdgeLengths[i] < 0.000001f)
         {
             vOffset = vPoint - GetCenter();
-            float fLength = magnitude(vOffset);
+            fLength = magnitude(vOffset);
             if (fLength < 0.001f)
             {
                 return zaxis;
@@ -446,7 +445,7 @@ Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
     }
 
     Vector vNormal(0.0f, 0.0f, 0.0f);
-    vOffset = vPoint - m_Parallelogram.GetVertex(0);
+    vOffset = vPoint - pParallelogram->GetVertex(0);
     float fPlaneDistance = vOffset * m_vNormal;
     if (fPlaneDistance >= 0.0f)
     {
@@ -458,18 +457,19 @@ Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
     }
 
     float fBest = fPlaneDistance * fPlaneDistance;
-    for (i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
-        float fDistance = DistPointSeg(vPoint, m_Parallelogram.GetVertex(i),
-                                       m_Parallelogram.GetVertex((i + 1) % 4), 0);
+        float fDistance = DistPointSeg(vPoint, pParallelogram->GetVertex(i),
+                                       pParallelogram->GetVertex((i + 1) % 4), 0);
         if (fDistance < fBest)
         {
             fBest = fDistance;
-            vOffset = vPoint - m_Parallelogram.GetVertex(i);
-            vNormal = vOffset - ((vOffset * vEdges[i]) * vEdges[i]) / fEdgeLengths[i];
+            vOffset = vPoint - pParallelogram->GetVertex(i);
+            float fDot = vOffset * vEdges[i];
+            vNormal = vOffset - (fDot * vEdges[i]) / fEdgeLengths[i];
         }
 
-        vOffset = vPoint - m_Parallelogram.GetVertex(i);
+        vOffset = vPoint - pParallelogram->GetVertex(i);
         float fCorner = magnitudesqr(vOffset);
         if (fCorner < fBest)
         {
@@ -478,7 +478,7 @@ Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
         }
     }
 
-    float fLength = magnitude(vNormal);
+    fLength = magnitude(vNormal);
     if (fLength < 0.001f)
     {
         vNormal = m_vNormal;
