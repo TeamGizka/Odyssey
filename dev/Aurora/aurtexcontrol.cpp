@@ -801,7 +801,7 @@ void WaveTextureController::Control()
     int nWidth = m_pTexture->GetWidth();
     int nHeight = m_pTexture->GetHeight();
     int x, y;
-    float fTime = min(DeltaT, WATER_MAX_DELTA_T) * externalspeed * WAVE_SPEED;
+    float fTime = (min(DeltaT, WATER_MAX_DELTA_T) * externalspeed * WAVE_SPEED);
     float afKernel[3][3] = {
         {0.0f, 0.0f, 0.0f},
         {0.0f, 0.0f, 0.0f},
@@ -872,7 +872,6 @@ void WaveTextureController::Control()
     }
 
     bool bDeleteResult = false;
-    m_pTexture->IsBumpMap();
     unsigned char* pResult;
     if (m_bDistort != 0)
     {
