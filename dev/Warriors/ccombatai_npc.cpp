@@ -3309,6 +3309,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
 {
     float fModifier;
     CCombatAI* pCombatAI = pCreature->m_pCombatAI;
+    CCombatAnimation* pCombatAnimation = pCreature->m_pCombatAnimation;
     int nStyle = pCreature->GetCurrentStyle();
     if (!CanQueueMove(pCreature))
     {
@@ -3325,7 +3326,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
     }
     if (m_bClearEvasion)
     {
-        pCombatAI->DoEvasion(COMBATAI_EVADE_FORWARD);
+        pCreature->m_pCombatAI->DoEvasion(COMBATAI_EVADE_FORWARD);
         m_bClearEvasion = FALSE;
     }
     if (pCombatAI->m_bFocusMode)
@@ -3353,7 +3354,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             break;
         case COMBATAI_ELEMENT_BLOCK:
         {
-            int nMove = m_lElements.element[m_lElements.GetSize() - 1].m_nMove;
+            int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
             if (nMove == COMBATAI_EVADE_FORWARD || nMove == COMBATAI_EVADE_BACK || nMove == COMBATAI_EVADE_LEFT || nMove == COMBATAI_EVADE_RIGHT)
             {
                 pCombatAI->QueueEvasion(m_lElements[m_lElements.GetSize() - 1].m_nMove);
@@ -3361,7 +3362,8 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             else
             {
                 CCombatAnimationElement cElement;
-                int nAnimation = m_lElements[m_lElements.GetSize() - 1].m_nMove;
+                int nElement = m_lElements.GetSize() - 1;
+                int nAnimation = m_lElements[nElement].m_nMove;
                 if (nAnimation == ANIMATION_BLOCK)
                 {
                     pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
@@ -3370,8 +3372,8 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                 cElement.m_nStyle = nStyle;
                 cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
                 cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
-                pCombatAI->m_nReserved324 = (int)m_lElements[m_lElements.GetSize() - 1].m_fDistance;
-                if (!pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
+                pCombatAI->m_nReserved324 = (int)m_lElements[nElement].m_fDistance;
+                if (!pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
                 {
                     pCombatAI->m_nReserved324 = 0;
                 }
@@ -3384,13 +3386,14 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             CCombatAnimationElement cElement;
             int nAnimation = m_lElements[m_lElements.GetSize() - 1].m_nMove;
             float fTime = m_lElements[m_lElements.GetSize() - 1].m_fDistance;
+            int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
             fModifier = 0.0f;
-            g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(g_pAppBase->GetGameOptions()->m_nCombatDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
             fTime = max(fModifier * fTime, 0.0f);
             pCreature->m_nCombatModeTimer = (int)fTime;
             if (nAnimation == ANIMATION_IDLE_READY)
             {
-                pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                pCombatAnimation->PlayReadyAnimation(-1.0f);
             }
             else
             {
@@ -3398,7 +3401,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                 cElement.m_nStyle = nStyle;
                 cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
                 cElement.m_nType = COMBAT_ANIM_TYPE_IDLE;
-                pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
             }
             pCombatAI->m_nCombatAIState = COMBATAI_STATE_IDLE;
             break;
@@ -3420,7 +3423,8 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                     {
                         pCreature->SetStatus(STATUS_HEALING, TRUE, (unsigned int)-1, 2.0f);
                         float fHealSpeed = pCreature->GetCurrentStyleDescriptor()->m_fHealSpeed;
-                        pCreature->m_nCombatModeTarget = (int)(1.0f / (pCreature->GetHealthBase() * (fHealSpeed * 0.01f)) / g_pAppBase->m_fFrameTime * (float)nHeal);
+                        float fHealRate = pCreature->GetHealthBase() * (fHealSpeed * 0.01f);
+                        pCreature->m_nCombatModeTarget = (int)(1.0f / fHealRate / g_pAppBase->m_fFrameTime * (float)nHeal);
                         pCombatAI->m_nCombatAIState = COMBATAI_STATE_HEAL;
                     }
                 }
@@ -3429,7 +3433,8 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
         case COMBATAI_ELEMENT_ATTACK:
             if (pCombatAI->CanExecuteMove(m_lElements[m_lElements.GetSize() - 1].m_nMove))
             {
-                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteMoveByLineNumber(m_lElements[m_lElements.GetSize() - 1].m_nMove, pCreature);
+                int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
+                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteMoveByLineNumber(nMove, pCreature);
                 m_bMoveExecuted = TRUE;
                 m_bMovedAway = FALSE;
                 pCombatAI->m_bCheckLineOfSight = FALSE;
