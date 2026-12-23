@@ -396,12 +396,16 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
         return false;
     }
 
-    float fModifier = g_pAppBase->GetGameOptions()->m_afMinigameDamageModifier[g_pAppBase->GetGameOptions()->m_nMinigameDifficulty];
+    unsigned int nDifficulty = g_pAppBase->GetGameOptions()->m_nMinigameDifficulty;
+    float fModifier = g_pAppBase->GetGameOptions()->m_afMinigameDamageModifier[nDifficulty];
 
     nDamage = (int)(nDamage * fModifier);
     m_nDamage += nDamage;
 
-    m_nDamage = min(m_nDamage, m_nMaxDamage);
+    if (m_nDamage >= m_nMaxDamage)
+    {
+        m_nDamage = m_nMaxDamage;
+    }
     if (nDamage > 0)
     {
         int nOldPercent = 100 * (m_nDamage - nDamage) / m_nMaxDamage;
@@ -411,7 +415,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
         int nClosest = 1000;
         int nBark;
 
-        for (nBark = 0; nBark < lstDamageBarks.m_nCount; nBark++)
+        for (nBark = 0; nBark < lstDamageBarks.GetSize(); nBark++)
         {
             CMGDamageBark cBark = lstDamageBarks[nBark];
 
@@ -421,7 +425,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
             }
         }
 
-        for (nBark = 0; nBark < lstDamageBarks.m_nCount; nBark++)
+        for (nBark = 0; nBark < lstDamageBarks.GetSize(); nBark++)
         {
             CMGDamageBark cBark = lstDamageBarks[nBark];
 
@@ -471,7 +475,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
                 STR_RES strRes;
 
                 g_pAppBase->GetTlkTable()->Fetch(cBark.m_nStrRef, strRes, 0, FALSE, FALSE);
-                g_pMiniGame->PlayVO(strRes.m_nSound);
+                g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
             }
         }
     }
