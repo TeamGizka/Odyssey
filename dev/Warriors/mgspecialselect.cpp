@@ -280,6 +280,7 @@ void CPanelMGSpecialSelect::LoadWeapons()
     CGuiExtent cExtent;
     CExoString sIcon;
     int nUnlocked[MG_SPECIAL_WEAPONS], *pnWeapons;
+    int nStrRef;
     CGuiButton* pProto = (CGuiButton*)m_lbAvailable.m_pProtoItem;
     cExtent = pProto->m_cExtent;
     m_nNextSlot = 0;
@@ -297,7 +298,8 @@ void CPanelMGSpecialSelect::LoadWeapons()
         else
         {
             EXOWARNING(FALSE, "CPanelMGSpecialSelect::LoadWeapons(): No campaign, no player creature, no service.");
-            memset(nUnlocked, -1, sizeof(nUnlocked));
+            for (int k = 0; k < MG_SPECIAL_WEAPONS; k++)
+                nUnlocked[k] = -1;
             pnWeapons = nUnlocked;
         }
 
@@ -306,7 +308,6 @@ void CPanelMGSpecialSelect::LoadWeapons()
             if (pnWeapons[i] == -1)
                 break;
             int nWeapon = pnWeapons[i];
-            int nStrRef;
             int bSelected = FALSE;
             for (int j = 0; j < MG_SPECIAL_SLOTS && !bSelected; j++)
             {
@@ -345,7 +346,6 @@ void CPanelMGSpecialSelect::LoadWeapons()
     }
     else
     {
-//
 //
 //
 //
