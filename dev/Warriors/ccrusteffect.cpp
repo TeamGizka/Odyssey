@@ -1991,7 +1991,6 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
             delete pEffect;
             return FALSE;
         }
-
         if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE))
         {
             pEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
@@ -2000,7 +1999,8 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
         {
             return FALSE;
         }
-        pEffect->m_pModel->SetObjectScale(pCreature->GetAppearance()->m_fVisualEffectScale, true);
+        float fScale = pCreature->GetAppearance()->m_fVisualEffectScale;
+        pEffect->m_pModel->SetObjectScale(fScale, true);
         if (pEffect->m_bOrientWithGround)
         {
             CHitInfo cHitInfo(0, 0);
