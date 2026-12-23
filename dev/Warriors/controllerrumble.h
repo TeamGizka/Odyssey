@@ -24,6 +24,7 @@ public:
     }
 
     void SetNumSamplePoints(int nNumSamplePoints);
+    int GetNumSamplePoints() { return m_nNumSamplePoints; }
     float GetMagnitude(float fTime, int bLooping);
 
     void SetSamplePoint(int nSample, float fMagnitude, float fTime)

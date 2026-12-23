@@ -114,7 +114,7 @@ void CRumblePattern::LoadPattern(int nRow, C2DA* p2DA)
         p2DA->GetINTEntry(nRow, "LSamples", &nSamples);
         m_cLeftMotor.SetNumSamplePoints(nSamples);
         int nSample;
-        for (nSample = 0; nSample < m_cLeftMotor.m_nNumSamplePoints; nSample++)
+        for (nSample = 0; nSample < m_cLeftMotor.GetNumSamplePoints(); nSample++)
         {
             sColumn.Format("LMagnitude%d", nSample + 1);
             p2DA->GetFLOATEntry(nRow, sColumn, &fMagnitude);
@@ -125,7 +125,7 @@ void CRumblePattern::LoadPattern(int nRow, C2DA* p2DA)
 
         p2DA->GetINTEntry(nRow, "RSamples", &nSamples);
         m_cRightMotor.SetNumSamplePoints(nSamples);
-        for (nSample = 0; nSample < m_cRightMotor.m_nNumSamplePoints; nSample++)
+        for (nSample = 0; nSample < m_cRightMotor.GetNumSamplePoints(); nSample++)
         {
             sColumn.Format("RMagnitude%d", nSample + 1);
             p2DA->GetFLOATEntry(nRow, sColumn, &fMagnitude);
