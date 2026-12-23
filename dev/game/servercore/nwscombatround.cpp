@@ -212,6 +212,32 @@ CSWSCombatRound::~CSWSCombatRound()
 CSWSCombatAttackData::~CSWSCombatAttackData()
 {
 }
+
+// Dead code: not in the PC executable
+void CSWSCombatSubAttackAttack::Clear()
+{
+    m_nAttackTotal = 0;
+    m_nAttackRoll = 0;
+    m_nAttackModifier = 0;
+    m_nStrengthModifier = 0;
+    m_nDexterityModifier = 0;
+    m_nWeaponEnhancementBonus = 0;
+    m_nSpecialAttackBonus = 0;
+    m_nBaseAttackBonus = 0;
+    m_nOffHand = 0;
+    m_nTwoWeaponPenalty = 0;
+    m_nWeaponSizeBonus = 0;
+    m_nTwoWeaponFeatBonus = 0;
+    m_nTwoWeaponFeat = 0;
+    m_nDuelingBonus = 0;
+    m_nDuelingFeat = 0;
+    m_nGoodAimBonus = 0;
+    m_nOffensiveTrainingBonus = 0;
+    m_nWeaponFocusBonus = 0;
+    m_nEffectAttackBonus = 0;
+    m_bAutomaticHit = FALSE;
+    m_bAutomaticMiss = FALSE;
+}
 // PC 0x004D5F70  Xbox 0x00213C50
 void CSWSCombatRound::StartCombatRound(OBJECT_ID oidTarget, BOOL bEngaged,
                                        BOOL bMaster, unsigned short nFeat,
@@ -1576,6 +1602,50 @@ void CSWSCombatRound::RemoveSpellAction()
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CSWSCombatRound::AddParryAttack(OBJECT_ID oidTarget)
+{
+    CExoLinkedListNode* pPos = m_pScheduledActions->GetHeadPos();
+    int nActionTimer;
+    if (m_pScheduledActions != NULL)
+    {
+        if (!m_pScheduledActions->IsEmpty())
+        {
+            nActionTimer = m_pScheduledActions->GetHead()->m_nActionTimer - 1;
+        }
+        else
+        {
+            nActionTimer = 0;
+        }
+    }
+
+    int nAnimationTime = 750 * (unsigned char)GetTotalAttacks() + 500;
+    if (nAnimationTime > 3000)
+    {
+        nAnimationTime = 3000;
+    }
+    nAnimationTime = (int)(nAnimationTime / (((unsigned char)GetTotalAttacks() - 3) * 0.5f + 3.0f));
+    DecrementRoundLength(nAnimationTime, TRUE);
+
+    CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
+    pAction->m_nActionTimer = nActionTimer;
+    pAction->m_nAnimation = ATTACK_ANIMATION_DEFAULT;
+    pAction->m_nAnimationTime = nAnimationTime;
+    pAction->m_nNumAttacks = 1;
+    pAction->m_oidTarget = oidTarget;
+    pAction->m_bRetargettable = FALSE;
+    pAction->m_nActionType = CSWSCombatRoundAction::ACTION_ATTACK;
+
+    if (pPos != NULL)
+    {
+        m_pScheduledActions->AddBefore(pAction, pPos);
+    }
+    else
+    {
+        m_pScheduledActions->AddTail(pAction);
+    }
+}
 // Dead code: not in the PC executable
 void CSWSCombatRound::AddParryIndex()
 {
@@ -1585,6 +1655,84 @@ void CSWSCombatRound::AddParryIndex()
         pAction->m_nActionType = 8;
         AddAction(pAction, ACTION_POSITION_BY_TIME);
     }
+}
+
+// Dead code: not in the PC executable
+void CSWSCombatRound::AddCleaveAttack(OBJECT_ID oidTarget)
+{
+    CExoLinkedListNode* pPos = m_pScheduledActions->GetHeadPos();
+    int nActionTimer;
+    if (m_pScheduledActions != NULL)
+    {
+        nActionTimer = 0;
+    }
+
+    int nAnimationTime = 750 * (unsigned char)GetTotalAttacks() + 500;
+    if (nAnimationTime > 3000)
+    {
+        nAnimationTime = 3000;
+    }
+    nAnimationTime = (int)(nAnimationTime / (((unsigned char)GetTotalAttacks() - 3) * 0.5f + 3.0f));
+    DecrementRoundLength(nAnimationTime, TRUE);
+
+    CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
+    pAction->m_nActionTimer = nActionTimer;
+    pAction->m_nAnimation = ATTACK_ANIMATION_DEFAULT;
+    pAction->m_nAnimationTime = nAnimationTime;
+    pAction->m_nNumAttacks = 1;
+    pAction->m_oidTarget = oidTarget;
+    pAction->m_nActionType = CSWSCombatRoundAction::ACTION_ATTACK;
+
+    if (pPos != NULL)
+    {
+        m_pScheduledActions->AddBefore(pAction, pPos);
+    }
+    else
+    {
+        m_pScheduledActions->AddTail(pAction);
+    }
+    m_nAdditAttacks++;
+}
+
+// Dead code: not in the PC executable
+void CSWSCombatRound::AddAttackOfOpportunity(OBJECT_ID oidTarget)
+{
+    if (m_bRoundStarted)
+    {
+        CExoLinkedListNode* pPos = m_pScheduledActions->GetHeadPos();
+        int nActionTimer;
+        if (m_pScheduledActions != NULL)
+        {
+            nActionTimer = 0;
+        }
+
+        int nAnimationTime = 750 * (unsigned char)GetTotalAttacks() + 500;
+        if (nAnimationTime > 3000)
+        {
+            nAnimationTime = 3000;
+        }
+        nAnimationTime = (int)(nAnimationTime / (((unsigned char)GetTotalAttacks() - 3) * 0.5f + 3.0f));
+        DecrementRoundLength(nAnimationTime, TRUE);
+
+        CSWSCombatRoundAction* pAction = new CSWSCombatRoundAction;
+        pAction->m_nActionTimer = nActionTimer;
+        pAction->m_nAnimation = ATTACK_ANIMATION_DEFAULT;
+        pAction->m_nAnimationTime = nAnimationTime;
+        pAction->m_nNumAttacks = 1;
+        pAction->m_oidTarget = oidTarget;
+        pAction->m_bRetargettable = FALSE;
+        pAction->m_nActionType = CSWSCombatRoundAction::ACTION_ATTACK;
+
+        if (pPos != NULL)
+        {
+            m_pScheduledActions->AddBefore(pAction, pPos);
+        }
+        else
+        {
+            m_pScheduledActions->AddTail(pAction);
+        }
+    }
+    m_nAdditAttacks++;
 }
 // PC 0x004D3C30  Xbox 0x00211950
 void CSWSCombatRound::AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot,
@@ -2283,6 +2431,37 @@ BOOL CSWSCombatRound::HasCreatureWeapons()
             m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_CREATUREWEAPON2) != NULL ||
             m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_CREATUREWEAPON3) != NULL);
 }
+
+// Dead code: not in the PC executable
+BOOL CSWSCombatRound::GetCombatStepRequired(OBJECT_ID oidTarget)
+{
+    CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
+    if (pObject == NULL || pObject->AsSWSObject() == NULL ||
+        pObject->AsSWSObject()->GetDead() ||
+        pObject->AsSWSObject()->GetIsPCDying() ||
+        !(m_pBaseCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_MOVE))
+    {
+        return FALSE;
+    }
+
+    CSWSObject* pTarget = pObject->AsSWSObject();
+    CSWSItem* pItem = m_pBaseCreature->m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
+    if (pItem != NULL &&
+        g_pRules->m_pBaseItemArray->GetBaseItem(pItem->GetBaseItemType())->m_nRangedWeapon != 0)
+    {
+        return FALSE;
+    }
+
+    float fRange = m_pBaseCreature->DesiredAttackRange(oidTarget);
+    Vector vDifference = m_pBaseCreature->m_vPosition - pTarget->m_vPosition;
+    float fDistanceSquared = vDifference * vDifference;
+    if ((fRange - 0.25f) * (fRange - 0.25f) > fDistanceSquared ||
+        fDistanceSquared > (fRange + 0.25f) * (fRange + 0.25f))
+    {
+        return TRUE;
+    }
+    return FALSE;
+}
 // PC 0x004D2EB0  Xbox 0x00210B90
 unsigned char CSWSCombatRound::GetTotalAttacks()
 {
@@ -2326,6 +2505,58 @@ void CSWSCombatSubAttackThreat::Clear()
     m_bCriticalConfirmed = FALSE;
     m_nCriticalThreatBonus = 0;
     m_nCriticalMultiplier = 0;
+}
+
+// Dead code: not in the PC executable
+void CSWSCombatSubAttackDamage::Clear()
+{
+    m_nBaseDamage = 0;
+    m_nDamageBonus = 0;
+    m_nSpecialAttackDamage = 0;
+    m_nSneakAttackDamage = 0;
+    m_nStrengthDamage = 0;
+    m_nWeaponSpecializationDamage = 0;
+    m_nToughnessReduction = 0;
+    m_nEnduranceReduction = 0;
+    m_nResistedDamageType = 0;
+    m_nToughnessDamage = 0;
+    m_nEnduranceDamage = 0;
+    m_nEffectDamageBonus = 0;
+    for (int i = 0; i < 15; i++)
+    {
+        m_nResistedDamage[i] = -1;
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWSCombatSubAttackEffect::Clear()
+{
+    m_oidEffectSource = OBJECT_INVALID;
+    m_nSavingThrowType = 0;
+    m_nState = 0;
+    m_nSaveVersusType = 0;
+    m_nSavingThrowRoll = 0;
+    m_nSavingThrowEffectBonus = 0;
+    m_nSavingThrowBonus = 0;
+    m_nSavingThrowTotal = 0;
+    m_nSavingThrowDC = 0;
+    m_nSavingThrowResult = 0xFF;
+    m_bStateImmune = FALSE;
+    m_bEffectApplied = FALSE;
+}
+
+// Dead code: not in the PC executable
+void CSWSCombatSubAttackDeflect::Clear()
+{
+    m_nDeflectRoll = 0;
+    m_nAttackTotal = 0;
+    m_nJediDefenseFeat = 0;
+    m_nJediDefenseBonus = 0;
+    m_nEffectBonus = 0;
+    m_nDeflectResult = 0;
+    m_nBaseAttackBonus = 0;
+    m_nArmorCheckPenalty = 0;
+    m_nDeflectTotal = 0;
 }
 // Dead code: not in the PC executable
 void CSWSCombatAttackData::Copy(CSWSCombatAttackData* pAttackData)

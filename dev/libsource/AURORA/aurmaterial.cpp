@@ -174,6 +174,31 @@ int Material::BindTexture1()
 }
 
 // Dead code: not in the PC executable
+int Material::BindTexture2()
+{
+    PurgeBadTexture(m_pTexture2);
+
+    AsTexture(m_pTexture2)->Bind();
+    return AurTextureGetTID(AsTexture(m_pTexture2));
+}
+
+// Dead code: not in the PC executable
+int Material::BindTexture3()
+{
+    PurgeBadTexture(m_pTexture3);
+
+    AsTexture(m_pTexture3)->Bind();
+    return AurTextureGetTID(AsTexture(m_pTexture3));
+}
+
+// Dead code: not in the PC executable
+int Material::BindBumpMap()
+{
+    AsTexture(m_pBumpMap)->Bind();
+    return AurTextureGetTID(AsTexture(m_pBumpMap));
+}
+
+// Dead code: not in the PC executable
 unsigned int Material::BindBumpyShinyMap()
 {
     PurgeBadTexture(m_pEnvMap);
@@ -197,6 +222,12 @@ unsigned int Material::GetTextureTID()
 }
 
 // Dead code: not in the PC executable
+int Material::GetBumpMapTID()
+{
+    return AurTextureGetTID(AsTexture(m_pBumpMap));
+}
+
+// Dead code: not in the PC executable
 unsigned int Material::GetBumpyShinyMapTID()
 {
     return AurTextureGetTID(AsTexture(m_pEnvMap));
@@ -215,6 +246,19 @@ int Material::SetDownSampling(int nMax)
 
     sprintf(sCommand, "downsamplemax %d", nMax);
     return AurTextureMessage(m_pTexture0.m_pObject, sCommand);
+}
+
+// Dead code: not in the PC executable
+int Material::BumpMapIsDiffuse()
+{
+    if (AsTexture(m_pBumpMap) != 0)
+    {
+        return AsTexture(m_pBumpMap)->IsDiffuseBumpMap();
+    }
+    else
+    {
+        return 0;
+    }
 }
 // PC 0x0047AF50  Xbox 0x002D15F0
 int Material::BumpMapIsSpecular()

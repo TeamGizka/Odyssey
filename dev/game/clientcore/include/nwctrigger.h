@@ -68,6 +68,8 @@ public:
     void AddToRenderList(int nMode);
     void RemoveFromRenderList();
     void SpecialDisplayTrigger(BOOL bDisplay);
+    BOOL CheckWindingOrder();
+    BOOL InTrigger(const Vector& vPoint);
     void ReverseOrder();
     void UpdateAreaTransitionDisplay();
 

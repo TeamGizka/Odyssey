@@ -15,6 +15,7 @@
 #include "nwseffectlist.h"
 #include "partytables.h"
 #include "nwstrigger.h"
+#include "nwctrigger.h"
 #include "nwswaypoint.h"
 #include "worldtimer.h"
 #include "nwscript.h"
@@ -134,6 +135,19 @@ BOOL CSWSTrigger::GetCanFireMineOnObject(OBJECT_ID oidObject, BOOL bForce)
         }
     }
     return bCanFire;
+}
+
+// Dead code: not in the PC executable
+CSWCTrigger* CSWSTrigger::GetClientTrigger()
+{
+    if (NWSTRIGGER_DEBUG)
+    {
+        EXOLOG("CSWSTrigger::GetClientTrigger() target area %d\n", GetTargetArea());
+    }
+    if (GetClientObject() != NULL)
+        return GetClientObject()->AsSWCTrigger();
+
+    return NULL;
 }
 // PC 0x0058D570  Xbox 0x00203B40
 void CSWSTrigger::OnEnterMine(BOOL bForce)

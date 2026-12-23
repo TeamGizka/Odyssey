@@ -227,6 +227,7 @@ public:
     virtual void Initialize(CSWGuiText&, CSWGuiBorder&, CSWGuiBorder&, int,
                             BOOL);
     int GetNumItems();
+    void UpdateItem();
 
     OBJECT_ID GetItem() { return m_oidItem; }
     bool IsEquipped() { return m_bEquipped != 0; }

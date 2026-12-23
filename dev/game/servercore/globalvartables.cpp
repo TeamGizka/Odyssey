@@ -848,6 +848,17 @@ void CSWGlobalVariableTable::RegressionTest()
     }
 }
 
+// Dead code: not in the PC executable
+void CSWGlobalVariableTable::GetPerformanceInfo(int& nIdentifiers, int& nCollisions,
+                                                int& nAverageCollisionSteps,
+                                                int& nMaximumCollisionSteps)
+{
+    nIdentifiers = m_nBooleanCount + m_nNumberCount + m_nLocationCount;
+    nCollisions = m_nCollisions;
+    nMaximumCollisionSteps = m_nMaximumCollisionSteps;
+    nAverageCollisionSteps = m_nCollisionSteps / nIdentifiers;
+}
+
 // PC 0x0052AD10  Xbox 0x00164350
 void CSWGlobalVariableTable::Save(const CExoString& sDirectory)
 {

@@ -1161,7 +1161,7 @@ float Gob::SetAnimationTime(char* sName, float fTime)
         return ANIMATION_TIME_UNAVAILABLE;
     }
 
-    AnimRun* pRun = 0;
+    AnimRun* pRun;
     for (int nRun = m_lOutOfOrderAnimations.m_nCount - 1; nRun >= 0; nRun--)
     {
         if (stricmp(m_lOutOfOrderAnimations[nRun]->m_pAnimation->m_sName, sName) == 0)
@@ -1196,7 +1196,7 @@ float Gob::SetAnimationPercentage(char* sName, float fPercentage)
         return ANIMATION_TIME_UNAVAILABLE;
     }
 
-    AnimRun* pRun = 0;
+    AnimRun* pRun;
     for (int nRun = m_lOutOfOrderAnimations.m_nCount - 1; nRun >= 0; nRun--)
     {
         if (stricmp(m_lOutOfOrderAnimations[nRun]->m_pAnimation->m_sName, sName) == 0)

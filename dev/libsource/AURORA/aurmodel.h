@@ -483,7 +483,6 @@ public:
 
     int m_nVisiblePixels;
     bool IsVisibilityTested();
-    void RenderVisibilityBounds();
     bool IsAlternateShadowCaster();
     bool IsEmitterBounds(); bool CheckEventCallBack(float fDelay, bool bRepeat);
 #else
@@ -1598,7 +1597,7 @@ public:
     static IODispatcher* GetRef();
     MaxTree* ReadSync(char* sFileName);
     MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile);
-    void PreSpawnAsync(char* sFileName);
+    void* PreSpawnAsync(char* sFileName);
     MaxTree* RetreiveAsync(void* pRequest);
     bool Write(MaxTree* pTree, char* sFileName);
     bool Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile);

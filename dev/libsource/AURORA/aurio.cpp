@@ -765,6 +765,25 @@ MaxTree* IODispatcher::ReadSync(char* sFileName)
     input.m_pResource = 0;
     return input.Read(sFileName);
 }
+
+// Dead code: not in the PC executable
+void* IODispatcher::PreSpawnAsync(char* sFileName)
+{
+    Input* pInput = new Input;
+    pInput->m_pResource = 0;
+    m_lDispatchEntries.Add(pInput);
+    return pInput;
+}
+
+// Dead code: not in the PC executable
+MaxTree* IODispatcher::RetreiveAsync(void* pRequest)
+{
+    if (m_lDispatchEntries.Contains(pRequest))
+    {
+        delete (Input*)pRequest;
+    }
+    return NULL;
+}
 // PC 0x004A15D0  Xbox 0x002F25F0
 MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile)
 {

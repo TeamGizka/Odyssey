@@ -587,6 +587,12 @@ int CSWGuiInGameItemEntry::GetNumItems()
 
     return nItems;
 }
+
+// Dead code: not in the PC executable
+void CSWGuiInGameItemEntry::UpdateItem()
+{
+    SetItem(m_oidItem, m_bEquipped, m_bUnavailable);
+}
 // PC 0x006B5060  Xbox 0x000EB020
 void CSWGuiInGameItemEntry::SetCanUse(unsigned char nCanUse)
 {

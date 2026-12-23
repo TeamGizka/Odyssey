@@ -49,6 +49,7 @@ class Vector;
 #define MESSAGE_DIALOG_REPLY 3
 #define MESSAGE_DIALOG_REPLY_CHOSEN 4
 #define MESSAGE_DIALOG_CLOSE 5
+#define MESSAGE_DIALOG_MODELS 6
 #define MESSAGE_EXAMINE_GUI_PLACEABLE_DATA 4
 #define MESSAGE_EXAMINE_GUI_MINE_DATA 5
 #define MESSAGE_GOLD_GIVE 1
@@ -1477,6 +1478,7 @@ public:
     BOOL SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_ID oidTarget, OBJECT_ID oidSpeaker, OBJECT_ID oidListener, OBJECT_ID oidCamera, unsigned char nGender, CExoLocString& sText, unsigned long nAnimations, OBJECT_ID* pAnimationObjects, unsigned short* pAnimations, unsigned long nCameraAngle, int nCameraId, float fCameraHeight, float fTargetHeight, unsigned long nWaitFlags, unsigned short nCameraAnimation, float fFieldOfView, unsigned char nFadeType, Vector vFadeColor, float fFadeDelay, float fFadeLength);
     BOOL SendServerToPlayerDialogReplies(unsigned long nPlayerId, OBJECT_ID oidSpeaker, unsigned char nComputerType, CExoLocString* psText, unsigned long* pnReplyIndex, OBJECT_ID* poidListener, unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight, float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation, float* pfFieldOfView, unsigned char* pnFadeType, Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength, unsigned long nEntries, unsigned long nReplies, unsigned long nReplyContext, unsigned long* pnAnimations, OBJECT_ID** ppnAnimationIDs, unsigned short** ppnAnimationFlags, BOOL bEndOfDialog);
     BOOL SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply, unsigned long nEntry, CExoLocString& sText, OBJECT_ID oidTokenTarget, unsigned char nFlags, BOOL bSelected);
+    BOOL SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels, OBJECT_ID* pObjectIds, CResRef* pModels, const CResRef& cCameraModel);
     BOOL SendServerToPlayerInventory_Equip(unsigned long nPlayerId, OBJECT_ID oidObject, unsigned long nInventorySlot, BOOL bInstant = FALSE);
     BOOL SendServerToPlayerInventory_ConfirmDrop(unsigned long nPlayerId, OBJECT_ID oidTarget);
     BOOL SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer, const CExoString& sTag, int nPicture);

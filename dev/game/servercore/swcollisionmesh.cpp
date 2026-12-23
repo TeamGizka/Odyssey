@@ -153,6 +153,26 @@ void CSWCollisionMesh::SetVertexCount(int nCount)
     m_nVertexCount = nCount;
     m_pVertices = new Vector[nCount];
 }
+
+// Dead code: not in the PC executable
+float CSWCollisionMesh::ZLocalToZWorld(float fZ)
+{
+    if (m_nType != 0)
+    {
+        return fZ;
+    }
+    return fZ + m_vPosition.m_fZ + m_vWorldPosition.m_fZ;
+}
+
+// Dead code: not in the PC executable
+Vector CSWCollisionMesh::NormalWorldToLocal(const Vector& vPosition)
+{
+    if (m_nType != 0)
+    {
+        return vPosition;
+    }
+    return -m_qOrientation * vPosition;
+}
 // PC 0x00596A00  Xbox 0x00169160
 Vector CSWCollisionMesh::WorldToLocal(const Vector& vPosition)
 {

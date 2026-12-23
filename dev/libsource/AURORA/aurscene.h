@@ -192,6 +192,7 @@ public:
     virtual int EnableVisibilityGraph();
     virtual void DisableVisibilityGraph();
     virtual int SaveVisibility(char* sLayout, char* sVisibility);
+    int QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom);
     virtual int LoadVisibility(char* sName);
 #ifdef _XBOX
 

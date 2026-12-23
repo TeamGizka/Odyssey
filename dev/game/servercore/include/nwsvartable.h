@@ -173,6 +173,7 @@ public:
     void ReadTableWithCatalogue(CResGFF* pRes, CResStruct& sStruct);
     BOOL ReadTable(const CExoString& sFileName);
     void RegressionTest();
+    void GetPerformanceInfo(int& nIdentifiers, int& nCollisions, int& nAverageCollisionSteps, int& nMaximumCollisionSteps);
     void Save(const CExoString& sDirectory);
     BOOL Load();
     void ReadCatalogue(const CResRef& cResRef);

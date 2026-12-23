@@ -104,6 +104,7 @@ public:
     ~CTlkTable();
     BOOL OpenFile(const CExoString& sResRef);
     BOOL AddFile(const CExoString& sResRef, int nContentPackage);
+    BOOL RemoveFile(int nContentPackage);
     BOOL Fetch(unsigned long nStrRef, STR_RES& pResult, unsigned char nGender = GENDER_MALE);
     CExoString GetSimpleString(STRREF nStrRef);
     void ClearCustomTokens();

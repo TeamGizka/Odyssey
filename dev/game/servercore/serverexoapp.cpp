@@ -172,6 +172,12 @@ void CServerExoApp::PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
 {
     m_pcExoAppInternal->PlayerListChange(nPlayerId, bAdded, bGuaranteed);
 }
+
+// Dead code: not in the PC executable
+void CServerExoApp::DumpServerOptionsToLog()
+{
+    m_pcExoAppInternal->DumpServerOptionsToLog();
+}
 // PC 0x004AE880  Xbox 0x0015E6C0
 BOOL CServerExoApp::ContinueMessageProcessing()
 {
@@ -485,6 +491,19 @@ void CServerExoApp::GetMoveToWorldTime(
 {
     m_pcExoAppInternal->GetMoveToWorldTime(
         nCalendarDay, nHour, nMinute, nSecond, nMillisecond, nYear, nMonth);
+}
+
+// Dead code: not in the PC executable
+unsigned long CServerExoApp::GetAutoSaveTimer()
+{
+    return m_pcExoAppInternal->m_nAutoSaveCalendarDay;
+}
+
+// Dead code: not in the PC executable
+void CServerExoApp::SetAutoSaveTimer(unsigned long nCalendarDay, int nElapsedTime)
+{
+    m_pcExoAppInternal->m_nAutoSaveCalendarDay = nCalendarDay;
+    m_pcExoAppInternal->m_nAutoSaveElapsedTime = nElapsedTime;
 }
 // PC 0x004AEBE0  Xbox 0x0015EAB0
 BOOL CServerExoApp::GetModulePreviouslyVisited(const CExoString& sModule)

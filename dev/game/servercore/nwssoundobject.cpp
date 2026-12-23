@@ -322,6 +322,13 @@ void CSWSSoundObject::ChangePosition(Vector vPosition)
         }
     }
 }
+
+// Dead code: not in the PC executable
+CExoArrayList<OBJECT_ID> CSWSSoundObject::GetPeopleInSoundRange()
+{
+    CExoArrayList<OBJECT_ID> lstPeople;
+    return lstPeople;
+}
 // PC 0x005C9040  Xbox 0x002478E0
 BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
 {

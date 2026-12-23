@@ -2570,6 +2570,12 @@ BOOL CSWSObject::SendDialogEntry(unsigned long nEntry)
     }
     return TRUE;
 }
+
+// Dead code: not in the PC executable
+int CSWSObject::SendDialogModels(unsigned long nPlayerId)
+{
+    return m_pDialog->SendDialogModels(this, nPlayerId);
+}
 // PC 0x004CD500  Xbox 0x001C4D90
 BOOL CSWSObject::SendDialogReplies()
 {
@@ -3647,10 +3653,22 @@ void CSWSObject::SetLastHostileActor(OBJECT_ID oidActor, BOOL bForce)
         }
     }
 }
+
+// Dead code: not in the PC executable
+int CSWSObject::AnimationPause(unsigned short nAnimation)
+{
+    return nAnimation == 10000 || nAnimation == 10092;
+}
 // PC 0x004CC1C0  Xbox 0x001C3A60
 BOOL CSWSObject::AnimationWalking(unsigned short nAnimation)
 {
     return nAnimation == 10002 || nAnimation == 10093 || nAnimation == 10133;
+}
+
+// Dead code: not in the PC executable
+int CSWSObject::AnimationRunning(unsigned short nAnimation)
+{
+    return nAnimation == 10004 || nAnimation == 10094;
 }
 // PC 0x004CC1F0  Xbox 0x001C3A90
 void CSWSObject::SetDirtyFlag(unsigned long nFlag)

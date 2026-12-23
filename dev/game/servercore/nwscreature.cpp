@@ -674,6 +674,36 @@ float CSWSCreature::ComputeSpellRange(CExoString sRange, OBJECT_ID oidTarget)
 
     return fRange;
 }
+
+// Dead code: not in the PC executable
+float CSWSCreature::ComputeMinSpellRange(CExoString sRange, OBJECT_ID oidTarget)
+{
+    float fRange = 0.0f;
+
+    if (sRange == "P")
+        sRange = "T";
+
+    if (sRange == "P")
+        fRange = g_pRules->m_afSecondaryRange[CSWRules::RANGE_PERSONAL];
+    else if (sRange == "T")
+        fRange = g_pRules->m_afSecondaryRange[CSWRules::RANGE_TOUCH];
+    else if (sRange == "S")
+        fRange = g_pRules->m_afSecondaryRange[CSWRules::RANGE_SHORT];
+    else if (sRange == "M")
+        fRange = g_pRules->m_afSecondaryRange[CSWRules::RANGE_MEDIUM];
+    else if (sRange == "L")
+        fRange = g_pRules->m_afSecondaryRange[CSWRules::RANGE_LONG];
+    else if (sRange == "W")
+        fRange = g_pRules->m_afSecondaryRange[CSWRules::RANGE_WEAPON];
+
+    fRange += GetPathfindInformation()->GetCreaturePersonalSpace() - 0.1f;
+    CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()
+        ->GetCreatureByGameObjectID(oidTarget);
+    if (pTarget != NULL)
+        fRange += pTarget->GetPathfindInformation()->GetCreaturePersonalSpace() - 0.1f;
+
+    return fRange;
+}
 // PC 0x004EB510  Xbox 0x0016EAF0
 BOOL CSWSCreature::AddDriveAction(unsigned short nGroupId,
                                   const Vector& vPosition, int nDirection,
@@ -4411,6 +4441,29 @@ void CSWSCreature::BroadcastSkillData(CSWCCMessageData* pMessageData)
         delete pMessageData;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWSCreature::BroadcastForcePointUsageData(CSWCCMessageData* pData)
+{
+    OBJECT_ID* pMembers;
+
+    GetFaction()->GetMemberList(&pMembers);
+    for (int nMember = 0; nMember < GetFaction()->GetMemberCount(); nMember++)
+    {
+        CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()
+            ->GetClientObjectByObjectId(pMembers[nMember]);
+        if (pPlayer != NULL)
+        {
+            CSWSObject* pGameObject = pPlayer->GetGameObject();
+            if (pGameObject != NULL && m_oidArea == pGameObject->m_oidArea)
+            {
+                g_pAppManager->GetServerExoApp()->GetSWSMessage()
+                    ->SendServerToPlayerCCMessage(pPlayer->m_nPlayerId,
+                        CSWSMessage::CC_MESSAGE_FORCE_POINTS_SPENT, pData, NULL);
+            }
+        }
+    }
+}
 // PC 0x004EC760  Xbox 0x0016FE00
 void CSWSCreature::BroadcastSavingThrowData(CSWCCMessageData* pMessageData)
 {
@@ -4660,6 +4713,18 @@ void CSWSCreature::BroadcastDamageBreakdown(OBJECT_ID oidTarget,
     if (pCreature != NULL)
     {
         pCreature->BroadcastBreakdownMessage(23, pMessageData);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWSCreature::BroadcastCriticalHitBreakdown(OBJECT_ID oidTarget, CSWCCMessageData* pData)
+{
+    BroadcastBreakdownMessage(24, pData);
+
+    CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidTarget);
+    if (pCreature != NULL)
+    {
+        pCreature->BroadcastBreakdownMessage(24, pData);
     }
 }
 // PC 0x004ECCE0  Xbox 0x001703B0
@@ -10028,6 +10093,44 @@ BOOL CSWSCreature::GetCurrentlyFollowingLeader()
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+void CSWSCreature::SaveAttackerList(CResGFF* pRes, CResStruct* pStruct)
+{
+    if (m_pAttackerList != NULL)
+    {
+        CResList lstAttackers;
+        CResStruct stAttacker;
+        pRes->AddList(&lstAttackers, pStruct, "AssociateList");
+        for (int i = 0; i < m_pAttackerList->num; i++)
+        {
+            CSWSCreature* pAttacker = g_pAppManager->GetServerExoApp()
+                ->GetCreatureByGameObjectID((*m_pAttackerList)[i]);
+            if (pAttacker != NULL)
+            {
+                pRes->WriteFieldDWORD(&stAttacker, pAttacker->GetId(), "ObjectId");
+            }
+        }
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWSCreature::LoadAttackerList(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResList lstAttackers;
+    if (pRes->GetList(&lstAttackers, pStruct, "AttackerList"))
+    {
+        m_pAttackerList = new CExoArrayList<OBJECT_ID>;
+        for (unsigned long i = 0; i < pRes->GetListCount(&lstAttackers); i++)
+        {
+            CResStruct stAttacker;
+            BOOL bSuccess;
+            pRes->GetListElement(&stAttacker, &lstAttackers, i);
+            m_pAttackerList->Add(pRes->ReadFieldDWORD(&stAttacker, "ObjectId", bSuccess,
+                                                      OBJECT_INVALID));
+        }
+    }
+}
 // PC 0x004F7780  Xbox 0x0017B650
 int CSWSCreature::GetTotalACEffectBonus()
 {
@@ -11313,6 +11416,39 @@ BOOL CSWSCreature::OnEndDialog(CSWSObject* pObject)
 {
     return g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_DIALOGUE], m_nId, TRUE);
 }
+
+// Dead code: not in the PC executable
+BOOL CSWSCreature::GetHasSpike(unsigned char nSpikeType)
+{
+    CItemRepository* pRepository = GetItemRepository(TRUE);
+    if (pRepository == NULL)
+    {
+        return FALSE;
+    }
+
+    for (int i = 0; i < pRepository->GetNumItems(); i++)
+    {
+        CSWSItem* pItem = pRepository->ItemListGetItem(i);
+        if (pItem != NULL && pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_SPIKE)
+        {
+            if (nSpikeType == 0)
+            {
+                if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE))
+                {
+                    return TRUE;
+                }
+            }
+            else if (nSpikeType == 1)
+            {
+                if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE))
+                {
+                    return TRUE;
+                }
+            }
+        }
+    }
+    return FALSE;
+}
 #ifndef _XBOX
 // Dead code: not in the PC executable
 // Xbox 0x00185820
@@ -11452,6 +11588,27 @@ int CSWSCreature::GetForceItemMask()
         }
     }
     return nMask;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWSCreature::GetHasPlotItemUseableOnObject()
+{
+    CItemRepository* pRepository = GetItemRepository(TRUE);
+    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
+    {
+        CSWItemProperty* pProperty;
+        CSWSItem* pItem = pRepository->ItemListGetItem(i);
+        if (pItem != NULL && pItem->m_bPlotObject &&
+            pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
+        {
+            CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(pProperty->m_nSubtype);
+            if (pSpell != NULL && pSpell->m_nItemTargeting == CSWSpell::ITEM_TARGETING_PLACEABLE)
+            {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
 }
 // PC 0x004EFB20  Xbox 0x00173500
 CSWCCreature* CSWSCreature::GetClientCreature()

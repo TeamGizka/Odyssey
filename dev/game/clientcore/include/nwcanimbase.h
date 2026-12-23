@@ -305,6 +305,7 @@ public:
     virtual BOOL SetAnimation(unsigned short, float, int, float);
     virtual CExoString GetAnimationName(unsigned short);
     virtual unsigned short ServerToClientAnimation(unsigned short);
+    void EnableAlwaysRender();
 };
 
 class CResRef;

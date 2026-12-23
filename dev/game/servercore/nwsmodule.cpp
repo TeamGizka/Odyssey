@@ -2770,9 +2770,9 @@ CExoString CSWSModule::GetModuleResourceName()
     return sResourceName;
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x00197180
-void CSWSModule::TestPathPoints(char* szArgs)
+void CSWSModule::TestPathPoint(char* szArgs)
 {
     float fPersonalSpace = (float)atof(szArgs);
     CSWSArea* pArea = GetArea();
@@ -2781,4 +2781,3 @@ void CSWSModule::TestPathPoints(char* szArgs)
         pArea->TestPathPoint(fPersonalSpace, TRUE);
     }
 }
-#endif

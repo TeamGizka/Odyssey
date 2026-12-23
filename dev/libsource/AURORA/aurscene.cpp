@@ -1544,6 +1544,12 @@ int Scene::SaveVisibility(char* sPath, char* sName)
     fclose(pFile);
     return 1;
 }
+
+// Dead code: not in the PC executable
+int Scene::QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom)
+{
+    return pRoom->m_lstVisibleRooms.Contains(pVisibleRoom);
+}
 // PC 0x00452C60  Xbox 0x002A67D0
 CAurRoom* Scene::GetRoom(int nRoom)
 {
@@ -3586,7 +3592,7 @@ void Scene::DoGobBuckets()
             g_pD3DDevice->BeginVisibilityTest();
             for (int nStage = 0; nStage < 4; nStage++)
                 g_pD3DDevice->SetTexture(nStage, NULL);
-            gobbucket.m_pList[nTest]->RenderVisibilityBounds();
+            gobbucket.m_pList[nTest]->RenderBoundingBox();
             g_pD3DDevice->EndVisibilityTest(nTest);
             g_lstVisibilityTests.Add(nTest);
 

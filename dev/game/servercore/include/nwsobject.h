@@ -644,6 +644,7 @@ public:
                                 void* pData);
     BOOL AnimationStationary(unsigned short nAnimation);
     BOOL AnimationWalking(unsigned short nAnimation);
+    int AnimationRunning(unsigned short nAnimation);
     void SetDamageImmunity(unsigned short nFlags, char nValue);
 
     enum { LAST_DAMAGE_TYPE_COUNT = 15 };
@@ -651,6 +652,7 @@ public:
     enum { DEAD_HIT_POINTS = -11 };
     int GetLastDamageAmountByFlags(int nFlags);
     void SetLastHostileActor(OBJECT_ID oidActor, BOOL bForce = FALSE);
+    int AnimationPause(unsigned short nAnimation);
     CSWSArea* GetArea();
     OBJECT_ID GetAreaId() { return m_oidArea; }
     void SetArea(CSWSArea* pArea);
@@ -707,6 +709,7 @@ public:
                      int nConversationType);
     BOOL IsDialogDelay();
     BOOL SendDialogEntry(unsigned long nEntry);
+    int SendDialogModels(unsigned long nPlayerId);
     BOOL UpdateDialog();
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
     void LoadVarTable(CResGFF* pRes, CResStruct* pStruct);
@@ -2544,11 +2547,11 @@ public:
     BOOL GetHasPlotItemUseableOnObject();
     BOOL GetHasSpike(unsigned char nSpikeType);
     BOOL GetIsAlignmentRestricted(unsigned char nClass, unsigned char nAlignment);
-    BOOL LoadAttackerList(CResGFF* pRes, CResStruct* pStruct);
+    void LoadAttackerList(CResGFF* pRes, CResStruct* pStruct);
     BOOL PlotPathFromTo(const Vector& vStart, const Vector& vEnd);
     void ResolvePoweredItems(BOOL bPowered);
-    BOOL SaveAttackerList(CResGFF* pRes, CResStruct* pStruct);
-    void SetCombatPaused(OBJECT_ID oidTarget, BOOL bPaused);
+    void SaveAttackerList(CResGFF* pRes, CResStruct* pStruct);
+    void SetCombatPaused(OBJECT_ID oidPauser, int nTime);
     BOOL TestLocationAgainstEscapeLocation(int nIndex, float fDistance, const Vector& vLocation);
     void SaveFollowInfo(CResGFF* pRes, CResStruct* pStruct);
 

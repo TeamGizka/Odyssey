@@ -89,6 +89,7 @@ public:
     void LoadTriggerGeometry(CResGFF*, CResList&);
     void CreateNewGeometry(float, Vector const&, CSWSArea*);
     BOOL GetCanFireMineOnObject(OBJECT_ID, BOOL);
+    CSWCTrigger* GetClientTrigger();
     void OnEnterMine(BOOL);
     void SetCreator(OBJECT_ID);
     BOOL GetClosestPointWithinTrigger(Vector const&, Vector*);

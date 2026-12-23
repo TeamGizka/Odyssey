@@ -373,6 +373,7 @@ public:
     CSWInventory();
 
     virtual ~CSWInventory();
+    unsigned long FindSlot(unsigned long nBaseItem);
 
     BOOL GetItemInInventory(CSWSItem* pItem);
     unsigned long GetSlotFromItem(CSWSItem* pItem);

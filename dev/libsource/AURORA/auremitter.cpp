@@ -2187,11 +2187,11 @@ void PartEmitter::AnimateParticles(float fTimeStep)
     Update(fTimeStep);
 }
 
-static inline float GetGobAlpha(Gob* pGob)
+float PartEmitter::GetGobAlpha()
 {
     float fAlpha = 1.0f;
-    if (pGob)
-        fAlpha = pGob->m_fAlpha;
+    if (m_pAurObject)
+        fAlpha = m_pAurObject->m_fAlpha;
     return fAlpha;
 }
 #ifndef _XBOX
@@ -2290,7 +2290,7 @@ void PartEmitter::RenderLinked()  // PC 0x00495B20  Xbox 0x002EA390
     float fUScale = 1.0f / nXGrid;
     float fVScale = 1.0f / nYGrid;
     float fTileAlpha = GetTileAlpha();
-    float fGobAlpha = GetGobAlpha(m_pAurObject);
+    float fGobAlpha = GetGobAlpha();
 
     for (i = 0; i < m_lstActive.m_nCount; i++)
     {
@@ -4076,6 +4076,12 @@ unsigned char MdlNodeEmitter::IsDepthTexture()
     return false;
 }
 #endif
+
+// Dead code: not in the PC executable
+unsigned char MdlNodeEmitter::UsesDepthTexture()
+{
+    return false;
+}
 
 #ifdef _XBOX
 // Xbox 0x002E1E00

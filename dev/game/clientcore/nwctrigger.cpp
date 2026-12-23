@@ -487,6 +487,90 @@ void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
 }
 
 // Dead code: not in the PC executable
+BOOL CSWCTrigger::CheckWindingOrder()
+{
+    Vector vNormal(-(m_pvVertices[1].m_fY - m_pvVertices[0].m_fY),
+                   m_pvVertices[1].m_fX - m_pvVertices[0].m_fX, 0.0f);
+    vNormal = normalize(vNormal);
+    Vector vPoint = (m_pvVertices[0] + m_pvVertices[1]) * 0.5f + vNormal * 0.01f;
+    if (!InTrigger(vPoint))
+    {
+        return FALSE;
+    }
+    vNormal = Vector(-(m_pvVertices[2].m_fY - m_pvVertices[1].m_fY),
+                     m_pvVertices[2].m_fX - m_pvVertices[1].m_fX, 0.0f);
+    vNormal = normalize(vNormal);
+    vPoint = (m_pvVertices[1] + m_pvVertices[2]) * 0.5f + vNormal * 0.01f;
+    if (!InTrigger(vPoint))
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCTrigger::InTrigger(const Vector& vPoint)
+{
+    int nIntersections = 0;
+    int nPoints = m_nNumVertices;
+    for (int i = 0; i < nPoints; i++)
+    {
+        int nNextPoint = i != nPoints - 1 ? i + 1 : 0;
+        Vector* pNextPoint = &m_pvVertices[nNextPoint];
+        Vector* pPoint = &m_pvVertices[i];
+
+        if (pNextPoint->m_fX != pPoint->m_fX)
+        {
+            float fPointY = pPoint->m_fY;
+            float fX = vPoint.m_fX;
+            float fDeltaY = pNextPoint->m_fY - fPointY;
+            float fDeltaX = pNextPoint->m_fX - pPoint->m_fX;
+            float fY = fPointY -
+                (pPoint->m_fX - vPoint.m_fX) * (fDeltaY / fDeltaX);
+            if (fY > vPoint.m_fY)
+            {
+                if (pNextPoint->m_fY > pPoint->m_fY)
+                {
+                    if (fY >= pPoint->m_fY && fY < pNextPoint->m_fY)
+                    {
+                        nIntersections++;
+                    }
+                }
+                else if (pPoint->m_fY > pNextPoint->m_fY)
+                {
+                    if (fY > pNextPoint->m_fY && fY <= pPoint->m_fY)
+                    {
+                        nIntersections++;
+                    }
+                }
+                else
+                {
+                    if (pNextPoint->m_fX > pPoint->m_fX)
+                    {
+                        if (fX >= pPoint->m_fX && fX < pNextPoint->m_fX)
+                        {
+                            nIntersections++;
+                        }
+                    }
+                    else if (pPoint->m_fX > pNextPoint->m_fX &&
+                             fX > pNextPoint->m_fX && fX <= pPoint->m_fX)
+                    {
+                        nIntersections++;
+                    }
+                }
+            }
+        }
+        if (pNextPoint->m_fX == vPoint.m_fX &&
+            (pNextPoint->m_fY > vPoint.m_fY ||
+             pPoint->m_fY >= vPoint.m_fY))
+        {
+            nIntersections++;
+        }
+    }
+    return nIntersections % 2 == 1;
+}
+
+// Dead code: not in the PC executable
 void CSWCTrigger::ReverseOrder()
 {
     Vector* pvVertices = new Vector[m_nNumVertices];

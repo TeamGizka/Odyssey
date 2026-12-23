@@ -30,6 +30,7 @@ public:
     void FadeAndStop(unsigned long nFadeTime);
     void ChangeVolume(int nVolume);
     void ChangePosition(Vector vPosition);
+    CExoArrayList<OBJECT_ID> GetPeopleInSoundRange();
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadFromTemplate(const CResRef& resTemplate);
     void ChangePitchVariation(float fVariation);

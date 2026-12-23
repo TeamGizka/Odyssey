@@ -3042,6 +3042,21 @@ BOOL CSWSArea::NoNonWalkPolysDetailed(
     }
     return bClear;
 }
+
+// Dead code: not in the PC executable
+float CSWSArea::ComputeZFromLineSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPosition)
+{
+    float fZ = vStart.m_fZ;
+    if (vStart.m_fX - vEnd.m_fX > vStart.m_fY - vEnd.m_fY)
+    {
+        fZ += (vPosition.m_fX - vStart.m_fX) / (vEnd.m_fX - vStart.m_fX) * (vEnd.m_fZ - vStart.m_fZ);
+    }
+    else if (vStart.m_fY != vEnd.m_fY)
+    {
+        fZ += (vPosition.m_fY - vStart.m_fY) / (vEnd.m_fY - vStart.m_fY) * (vEnd.m_fZ - vStart.m_fZ);
+    }
+    return fZ;
+}
 // PC 0x00506910  Xbox 0x001CBB00
 void CSWSArea::InitializeRoomAudioParams(int nRoomCount)
 {
@@ -3264,6 +3279,12 @@ unsigned char CSWSArea::GetNumMinesSetByPlayerParty()
 BOOL CSWSArea::GetPlayerCanSetMines()
 {
     return GetNumMinesSetByPlayerParty() < 15;
+}
+
+// Dead code: not in the PC executable
+int CSWSArea::PathPointDFSTransTableHash(int nX, int nY)
+{
+    return (17 * nX + 23 * nY + 6000) % 256;
 }
 // PC 0x0050C1E0  Xbox 0x001D1230
 BOOL CSWSArea::HandleTransparentDoors(
@@ -3672,7 +3693,7 @@ static char* TestPathPoints(char* szArgs)
     {
         return "USAGE: <Personal Space>";
     }
-    g_pAppManager->GetServerExoApp()->GetModule()->TestPathPoints(szArgs);
+    g_pAppManager->GetServerExoApp()->GetModule()->TestPathPoint(szArgs);
     return "SUSSESS";
 }
 // Xbox 0x001CB860

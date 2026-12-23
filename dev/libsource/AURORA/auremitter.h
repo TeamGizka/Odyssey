@@ -316,6 +316,7 @@ public:
     bool IsPointToPoint();
     bool IsPointToPointSel();
     bool IsInheritingVelocity();
+    unsigned char UsesDepthTexture();
     bool IsRandom();
     bool IsTinted();
 #ifdef _XBOX
@@ -453,6 +454,7 @@ class PartEmitter : public Part
 public:
     PartEmitter(MdlNode* pNode);
     virtual ~PartEmitter();
+    float GetGobAlpha();
     virtual void Initialize();
 
     virtual void Update(float fTimeStep) = 0;

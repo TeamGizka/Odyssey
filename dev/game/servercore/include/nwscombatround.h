@@ -171,6 +171,8 @@ struct CSWSCombatSubAttackAttack
     unsigned char m_nEffectAttackBonus;
     BOOL m_bAutomaticHit;
     BOOL m_bAutomaticMiss;
+
+    void Clear();
 };
 
 struct CSWSCombatSubAttackDamage
@@ -211,6 +213,8 @@ struct CSWSCombatSubAttackDamage
     unsigned char m_nEnduranceDamage;
     unsigned char m_nEffectDamageBonus;
     short m_nResistedDamage[15];
+
+    void Clear();
 };
 
 struct CSWSCombatSubAttackEffect
@@ -245,6 +249,8 @@ struct CSWSCombatSubAttackEffect
     unsigned char m_nSavingThrowResult;
     BOOL m_bStateImmune;
     BOOL m_bEffectApplied;
+
+    void Clear();
 };
 
 struct CSWSCombatSubAttackDeflect
@@ -271,6 +277,8 @@ struct CSWSCombatSubAttackDeflect
     unsigned char m_nBaseAttackBonus;
     unsigned char m_nArmorCheckPenalty;
     unsigned char m_nDeflectTotal;
+
+    void Clear();
 };
 
 class CSWSCombatSubAttack
@@ -461,6 +469,7 @@ public:
     BOOL ResolveMasterState(OBJECT_ID oidTarget, BOOL& bMaster);
     unsigned short GetSpecialAttack(int nAttack);
     BOOL HasCreatureWeapons();
+    BOOL GetCombatStepRequired(OBJECT_ID oidTarget);
     unsigned char GetTotalAttacks();
     unsigned short GetSpecialAttackID(int nAttack);
     void DecrementRoundLength(int nAmount, BOOL bClamp = FALSE);
@@ -492,7 +501,10 @@ public:
     void AddCutsceneMoveActions(OBJECT_ID oidTarget, Vector vTarget,
                                 BOOL bRun);
     void RemoveSpellAction();
+    void AddParryAttack(OBJECT_ID oidTarget);
     void AddParryIndex();
+    void AddCleaveAttack(OBJECT_ID oidTarget);
+    void AddAttackOfOpportunity(OBJECT_ID oidTarget);
     void AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot, int nEquipFlags,
                         int nAttackFlags);
     void AddUnequipAction(OBJECT_ID oidItem, OBJECT_ID oidTargetRepository,

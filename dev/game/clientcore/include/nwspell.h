@@ -62,7 +62,7 @@ public:
 
     enum { SPELL_LEVEL_INVALID = 255 };
 
-    enum { ITEM_TARGETING_PERSONAL = 1 };
+    enum { ITEM_TARGETING_PERSONAL = 1, ITEM_TARGETING_PLACEABLE = 2 };
 
     enum { SPELL_KNOCK = 93 };
 

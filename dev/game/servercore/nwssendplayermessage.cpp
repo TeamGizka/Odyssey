@@ -4513,6 +4513,31 @@ BOOL CSWSMessage::SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, u
     }
     return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_REPLY_CHOSEN, pMessage, nMessageSize);
 }
+
+// Dead code: not in the PC executable
+BOOL CSWSMessage::SendServerToPlayerDialogModels(unsigned long nPlayerId, unsigned long nModels,
+                                                 OBJECT_ID* pObjectIds, CResRef* pModels,
+                                                 const CResRef& cCameraModel)
+{
+    unsigned long nMessageSize;
+    unsigned char* pMessage = NULL;
+    unsigned long i;
+
+    nMessageSize = nModels * 20 + 20;
+    CreateWriteMessage(nMessageSize, nPlayerId);
+    WriteDWORD(nModels);
+    for (i = 0; i < nModels; i++)
+    {
+        WriteOBJECTIDServer(pObjectIds[i]);
+        WriteCResRef(pModels[i]);
+    }
+    WriteCResRef(cCameraModel);
+    if (!GetWriteMessage(&pMessage, &nMessageSize))
+    {
+        return FALSE;
+    }
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_DIALOG, MESSAGE_DIALOG_MODELS, pMessage, nMessageSize);
+}
 // PC 0x0056FB10  Xbox 0x00232D80
 BOOL CSWSMessage::SendServerToPlayerInventory_Drop(unsigned long nPlayerId,
                                                    OBJECT_ID oidObject)

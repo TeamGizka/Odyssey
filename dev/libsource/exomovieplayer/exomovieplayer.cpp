@@ -111,6 +111,11 @@ BOOL CExoMoviePlayer::RestartMoviesAsync()
 }
 
 // Dead code: not in the PC executable
+void CExoMoviePlayer::WindowsPosChanged()
+{
+}
+
+// Dead code: not in the PC executable
 void CExoMoviePlayer::ClearMovies()
 {
     if (m_pcExoMoviePlayerInternal != NULL)

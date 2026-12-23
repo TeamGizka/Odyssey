@@ -1,6 +1,7 @@
 #include "appmanager.h"
 #include "serverexoapp.h"
 #include "nwitem.h"
+#include "nwrules.h"
 #include "gameobjectarray.h"
 #include "nwsitem.h"
 // PC 0x005A4930  Xbox 0x001F4430
@@ -14,6 +15,69 @@ CSWInventory::CSWInventory()
 // Dead code: not in the PC executable
 CSWInventory::~CSWInventory()
 {
+}
+
+// Dead code: not in the PC executable
+unsigned long CSWInventory::FindSlot(unsigned long nBaseItem)
+{
+    unsigned long nSlots = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nEquipableSlots;
+    if (nSlots & INVENTORY_SLOT_HEAD)
+    {
+        return INVENTORY_SLOT_HEAD;
+    }
+    if (nSlots & INVENTORY_SLOT_ARMOUR)
+    {
+        return INVENTORY_SLOT_ARMOUR;
+    }
+    if (nSlots & INVENTORY_SLOT_BOOTS)
+    {
+        return INVENTORY_SLOT_BOOTS;
+    }
+    if (nSlots & INVENTORY_SLOT_HANDS)
+    {
+        return INVENTORY_SLOT_HANDS;
+    }
+    if (nSlots & INVENTORY_SLOT_RIGHTHAND)
+    {
+        return INVENTORY_SLOT_RIGHTHAND;
+    }
+    if (nSlots & INVENTORY_SLOT_LEFTHAND)
+    {
+        return INVENTORY_SLOT_LEFTHAND;
+    }
+    if (nSlots & INVENTORY_SLOT_LEFTRING)
+    {
+        return INVENTORY_SLOT_LEFTRING;
+    }
+    if (nSlots & INVENTORY_SLOT_RIGHTRING)
+    {
+        return INVENTORY_SLOT_RIGHTRING;
+    }
+    if (nSlots & INVENTORY_SLOT_NECK)
+    {
+        return INVENTORY_SLOT_NECK;
+    }
+    if (nSlots & INVENTORY_SLOT_BELT)
+    {
+        return INVENTORY_SLOT_BELT;
+    }
+    if (nSlots & INVENTORY_SLOT_ARMS)
+    {
+        return INVENTORY_SLOT_ARMS;
+    }
+    if (nSlots & INVENTORY_SLOT_CREATUREWEAPON1)
+    {
+        return INVENTORY_SLOT_CREATUREWEAPON1;
+    }
+    if (nSlots & INVENTORY_SLOT_CREATUREWEAPON2)
+    {
+        return INVENTORY_SLOT_CREATUREWEAPON2;
+    }
+    if (nSlots & INVENTORY_SLOT_CREATUREWEAPON3)
+    {
+        return INVENTORY_SLOT_CREATUREWEAPON3;
+    }
+    return nSlots & INVENTORY_SLOT_CREATUREARMOUR;
 }
 // PC 0x005A4950  Xbox 0x001F4480
 BOOL CSWInventory::GetItemInInventory(CSWSItem* pItem)

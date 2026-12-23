@@ -3984,13 +3984,20 @@ static inline void TracePartMaterial()
 {
 }
 
-#ifdef _XBOX
+// Dead code: not in the PC executable
 // Xbox 0x002B26F0
-void Gob::RenderVisibilityBounds()
+void Gob::RenderBoundingBox()
 {
     GLRender_Disable(ENABLE_CULL_FACE);
-    GLRender::PushCurrentMatrix();
+    GLRender_PushCurrentMatrix();
+#ifdef _XBOX
     Transform(m_vPosition, m_qOrientation, 1);
+#else
+    if (enabletransform != 0)
+    {
+        GLRender::Transform(m_vPosition, m_qOrientation, 1);
+    }
+#endif
     if (m_fScale != 1.0f)
     {
         GLRender::Scale(m_fScale, m_fScale, m_fScale);
@@ -4002,10 +4009,9 @@ void Gob::RenderVisibilityBounds()
         vMaximum.m_fZ = 0.1f;
     }
     GLRender::DrawAxisAlignedFrame(m_vBoundingBoxMinimum, vMaximum, m_vRenderGobBBox);
-    GLRender::PopCurrentMatrix();
+    GLRender_PopCurrentMatrix();
     GLRender_Enable(ENABLE_CULL_FACE);
 }
-#endif
 
 #ifdef _XBOX
 Gob* FindGob(char* sName);

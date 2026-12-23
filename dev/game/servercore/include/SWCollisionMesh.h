@@ -115,6 +115,8 @@ public:
                         unsigned char* pBuffer, unsigned long nBufferSize);
     void SetTriangleCount(int nCount);
     void SetVertexCount(int nCount);
+    float ZLocalToZWorld(float fZ);
+    Vector NormalWorldToLocal(const Vector& vPosition);
     Vector WorldToLocal(const Vector& vPosition);
     float ZWorldToZLocal(float fZ);
     Vector LocalToWorld(const Vector& vPosition);

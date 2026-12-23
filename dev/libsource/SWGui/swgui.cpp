@@ -218,6 +218,36 @@ void CSWGuiManager::SendPanelToBack(CSWGuiPanel* pPanel)
         DetermineNeedToDraw();
     }
 }
+
+// Dead code: not in the PC executable
+void CSWGuiManager::BringPanelForward(CSWGuiPanel* pPanel)
+{
+    if (GetPosInModalStack(pPanel) == -1)
+    {
+        int nPosition = m_lPanels.IndexOf(pPanel);
+        if (nPosition != -1 && nPosition < m_lPanels.num - 1)
+        {
+            m_lPanels.DelIndex(nPosition);
+            m_lPanels.Insert(pPanel, nPosition + 1);
+        }
+        DetermineNeedToDraw();
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiManager::SendPanelBack(CSWGuiPanel* pPanel)
+{
+    if (GetPosInModalStack(pPanel) == -1)
+    {
+        int nPosition = m_lPanels.IndexOf(pPanel);
+        if (nPosition != -1 && nPosition > 0)
+        {
+            m_lPanels.DelIndex(nPosition);
+            m_lPanels.Insert(pPanel, nPosition - 1);
+        }
+        DetermineNeedToDraw();
+    }
+}
 // PC 0x00409EE0  Xbox 0x002FB390
 void CSWGuiManager::GetSafeMargin(int& nX, int& nY)
 {
@@ -873,6 +903,21 @@ CSWGuiPanel* CSWGuiManager::PopModalPanel()
 #endif
     return pPanel;
 }
+
+// Dead code: not in the PC executable
+void CSWGuiManager::BringPanelToFront(CSWGuiPanel* pPanel)
+{
+    if (GetPosInModalStack(pPanel) == -1)
+    {
+        int nPosition = m_lPanels.IndexOf(pPanel);
+        if (nPosition != -1)
+        {
+            m_lPanels.DelIndex(nPosition);
+            m_lPanels.Add(pPanel);
+        }
+        DetermineNeedToDraw();
+    }
+}
 // PC 0x0040ACC0  Xbox 0x002FBB20
 void CSWGuiManager::DetermineNeedToDraw()
 {
@@ -1224,6 +1269,15 @@ void CSWGuiManager::HideAllPanels()
     for (int i = 0; i < m_lPanels.num; i++)
     {
         m_lPanels.element[i]->SetVisible(FALSE);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiManager::ShowAllPanels()
+{
+    for (int i = 0; i < m_lPanels.num; i++)
+    {
+        m_lPanels.element[i]->SetVisible(TRUE);
     }
 }
 // PC 0x0040C170
@@ -1971,6 +2025,67 @@ void CSWGuiPanel::AddControl(CSWGuiControl* pControl)
     {
         pControl->m_pOwner = this;
         m_lControls.Add(pControl);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiPanel::RemoveControl(CSWGuiControl* pControl)
+{
+    int nPosition = m_lControls.IndexOf(pControl);
+    if (nPosition != -1)
+    {
+        pControl->m_pOwner = NULL;
+        m_lControls.DelIndex(nPosition);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiPanel::ClearControls()
+{
+    m_lControls.SetSize(0);
+}
+
+// Dead code: not in the PC executable
+void CSWGuiPanel::BringControlToFront(CSWGuiControl* pControl)
+{
+    int nPosition = m_lControls.IndexOf(pControl);
+    if (nPosition != -1)
+    {
+        m_lControls.DelIndex(nPosition);
+        m_lControls.Add(pControl);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiPanel::SendControlToBack(CSWGuiControl* pControl)
+{
+    int nPosition = m_lControls.IndexOf(pControl);
+    if (nPosition != -1)
+    {
+        m_lControls.DelIndex(nPosition);
+        m_lControls.Insert(pControl, 0);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiPanel::BringControlForward(CSWGuiControl* pControl)
+{
+    int nPosition = m_lControls.IndexOf(pControl);
+    if (nPosition != -1 && nPosition < m_lControls.num - 1)
+    {
+        m_lControls.DelIndex(nPosition);
+        m_lControls.Insert(pControl, nPosition + 1);
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWGuiPanel::SendControlBack(CSWGuiControl* pControl)
+{
+    int nPosition = m_lControls.IndexOf(pControl);
+    if (nPosition != -1 && nPosition > 0)
+    {
+        m_lControls.DelIndex(nPosition);
+        m_lControls.Insert(pControl, nPosition - 1);
     }
 }
 // PC 0x0040B9D0  Xbox 0x002FBF90

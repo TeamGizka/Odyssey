@@ -187,6 +187,12 @@ public:
     void GetLocalMouseCoords(int* pnX, int* pnY);
 #endif
     void AddControl(CSWGuiControl* pControl);
+    void RemoveControl(CSWGuiControl* pControl);
+    void ClearControls();
+    void BringControlToFront(CSWGuiControl* pControl);
+    void SendControlToBack(CSWGuiControl* pControl);
+    void BringControlForward(CSWGuiControl* pControl);
+    void SendControlBack(CSWGuiControl* pControl);
     CSWGuiControl* GetControl(int nIndex);
     void SetModal(BOOL bModal)  // PC 0x00624A00  Xbox 0x0004CE80
     {
@@ -248,6 +254,7 @@ public:
     {
         m_lPanels = CExoArrayList<CSWGuiPanel*>();
     }
+    void BringPanelToFront(CSWGuiPanel* pPanel);
     static CExoString FULLSCREEN_BGS[5];
 
     enum { SAFE_MARGIN_X = 48, SAFE_MARGIN_Y = 36 };
@@ -419,12 +426,15 @@ public:
     void SetTemporarilyDisableToolTip(BOOL bDisable);
 #endif
     void SendPanelToBack(CSWGuiPanel* pPanel);
+    void BringPanelForward(CSWGuiPanel* pPanel);
+    void SendPanelBack(CSWGuiPanel* pPanel);
     int PushModalPanel(CSWGuiPanel* pPanel);
 #ifndef _XBOX
     void SetSize(int nWidth, int nHeight);
 #endif
     void DrawSafeRegion(float fElapsed);
     void HideAllPanels();
+    void ShowAllPanels();
 #ifndef _XBOX
     void RemoveToolTip();
 #endif

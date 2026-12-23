@@ -56,6 +56,7 @@ public:
 
     virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
                                   BOOL bGuaranteed = FALSE);
+    void DumpServerOptionsToLog();
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                               unsigned long nSize, BOOL bGuaranteed);
     virtual float GetFPS()  // PC 0x004AEC60  Xbox 0x0015EB60
@@ -181,6 +182,8 @@ public:
                             unsigned char& nMinute, unsigned char& nSecond,
                             unsigned short& nMillisecond, unsigned short& nYear,
                             unsigned short& nMonth);
+    unsigned long GetAutoSaveTimer();
+    void SetAutoSaveTimer(unsigned long nCalendarDay, int nElapsedTime);
     BOOL GetModulePreviouslyVisited(const CExoString& sModule);
     BOOL HasEnoughDiskSpaceForSaveGame();
     BOOL ExecuteLoadModule(const CExoString& sModule);
