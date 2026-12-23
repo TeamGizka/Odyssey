@@ -3817,7 +3817,7 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
     pRebootInfo->m_nMissionGroup = nMissionGroup;
     pRebootInfo->m_nScreenIndex = nScreenIndex;
     pRebootInfo->m_nMovieIndex = nMovieIndex;
-    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
+    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.GetActiveGamepad(0);
     pRebootInfo->m_nReserved108 = -1;
     pRebootInfo->m_bReserved112 = false;
     pRebootInfo->m_bFromMenu = bFromMenu;
@@ -3885,11 +3885,11 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
 
     CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
     pRebootInfo->m_nMissionGroup = nMissionGroup;
-    pRebootInfo->m_nReserved108 = nReserved;
-    pRebootInfo->m_nMovieIndex = nMovieIndex;
     pRebootInfo->m_nScreenIndex = nScreenIndex;
+    pRebootInfo->m_nMovieIndex = nMovieIndex;
     pRebootInfo->m_nLoadMovie = nMovie;
-    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
+    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.GetActiveGamepad(0);
+    pRebootInfo->m_nReserved108 = nReserved;
     pRebootInfo->m_bReserved112 = bReserved;
     pRebootInfo->m_bFromMenu = bFromMenu;
     pRebootInfo->m_bReturnToGame = bFromMenu;

@@ -151,6 +151,7 @@ public:
         m_nOpenGamepads ^= 1 << nPort;
     }
     void SetActiveGamepad(int nGamepad, int nPlayer);
+    int GetActiveGamepad(int nPlayer) { return m_anActiveGamepads[nPlayer]; }  // name inferred: the getter beside SetActiveGamepad
     int UpdateGamepads();
     unsigned char GetControllerType(int nGamepad);
     int SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad);
