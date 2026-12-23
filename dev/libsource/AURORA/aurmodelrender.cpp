@@ -4867,9 +4867,9 @@ void Gob::RenderBoundingBox()  // Xbox 0x002E4130
     GLRender_Enable(ENABLE_CULL_FACE);
 }
 
-#ifdef _XBOX
 Gob* FindGob(char* sName);
 
+// Dead code: not in the PC executable
 char* setspecularexponent(char* sArguments)
 {
     int nExponent = atoi(sArguments);
@@ -4880,7 +4880,7 @@ char* setspecularexponent(char* sArguments)
     bmspecularexponent = nExponent;
     return "Okey dokey.";
 }
-
+// Dead code: not in the PC executable
 char* turnoffshadows(char* sArguments)
 {
     static char sResult[256];
@@ -4900,7 +4900,7 @@ char* turnoffshadows(char* sArguments)
     pGob->TurnOffShadows();
     return "Success, shadowing turned off for specified gob.";
 }
-
+// Dead code: not in the PC executable
 char* turnonshadows(char* sArguments)
 {
     static char sResult[256];
@@ -4920,7 +4920,7 @@ char* turnonshadows(char* sArguments)
     pGob->TurnOnShadows();
     return "Success, shadowing turned on for specified gob.";
 }
-
+// Dead code: not in the PC executable
 char* setpersonalradius(char* sArguments)
 {
     char sName[64];
@@ -4935,7 +4935,7 @@ char* setpersonalradius(char* sArguments)
     pGob->m_fPersonalSpaceRadius = fRadius;
     return "done";
 }
-
+// Dead code: not in the PC executable
 char* setcreatureradius(char* sArguments)
 {
     char sName[64];
@@ -4950,7 +4950,7 @@ char* setcreatureradius(char* sArguments)
     pGob->m_fCreatureRadius = fRadius;
     return "done";
 }
-
+// Dead code: not in the PC executable
 char* setpath(char* sArguments)
 {
     char sName[64];
@@ -4966,6 +4966,7 @@ char* setpath(char* sArguments)
     return "done";
 }
 
+// Dead code: not in the PC executable
 static void SetPartAlpha(Part* pPart, float fAlpha)
 {
     if (pPart->AsPartTriMesh())
@@ -4978,6 +4979,7 @@ static void SetPartAlpha(Part* pPart, float fAlpha)
     }
 }
 
+// Dead code: not in the PC executable
 char* setalpha(char* sArguments)
 {
     char sName[64];
@@ -4992,7 +4994,7 @@ char* setalpha(char* sArguments)
     SetPartAlpha(pGob->m_pRootPart, fAlpha);
     return "done";
 }
-
+#ifdef _XBOX
 char* setenvironmentmap(char* sArguments)
 {
     static char sResult[256];

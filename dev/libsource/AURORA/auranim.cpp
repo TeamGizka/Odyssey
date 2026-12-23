@@ -2161,10 +2161,9 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart,
     }
 }
 
-#ifdef _XBOX
-
 Gob* FindGob(char* sName);
 
+// Dead code: not in the PC executable
 const char* beginlookatanimate(char* sCommand)
 {
     char sLookingGob[32];
@@ -2189,7 +2188,7 @@ const char* beginlookatanimate(char* sCommand)
     pLooking->BeginLookAtAnimate(pLookAt, sLookAtPart, sLookingPart, 60.0f, 45.0f, 0.25f, 10.0f);
     return "success";
 }
-
+// Dead code: not in the PC executable
 const char* endlookatanimate(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
@@ -2200,17 +2199,17 @@ const char* endlookatanimate(char* sCommand)
     pGob->EndLookAtAnimate();
     return "success";
 }
-
+// Dead code: not in the PC executable
 int animqueue(char* sCommand)
 {
     return Gob::ANIMATION_FLAG_QUEUE;
 }
-
+// Dead code: not in the PC executable
 int animremove(char* sCommand)
 {
     return Gob::ANIMATION_FLAG_STOP;
 }
-
+// Dead code: not in the PC executable
 const char* addflag(char* sCommand)
 {
     int nFlag;
@@ -2228,7 +2227,7 @@ const char* addflag(char* sCommand)
     pGob->AddAnimationFlag(nFlag);
     return "Success";
 }
-
+// Dead code: not in the PC executable
 const char* play(char* sCommand)
 {
     float fSpeed = 1.0f;
@@ -2255,7 +2254,7 @@ const char* play(char* sCommand)
     }
     return "success";
 }
-
+// Dead code: not in the PC executable
 const char* getanim(char* sCommand)
 {
     static char sResult[128];
@@ -2280,7 +2279,7 @@ const char* getanim(char* sCommand)
     sprintf(sResult, "animation found: time=%.2f, length=%.2f", fTime, fLength);
     return sResult;
 }
-
+// Dead code: not in the PC executable
 const char* animadvance(char* sCommand)
 {
     static char sResult[128];
@@ -2325,7 +2324,6 @@ const char* animadvance(char* sCommand)
     sprintf(sResult, "%s %s %f", sName, pRun->m_pAnimation->m_sName, pRun->m_fTime);
     return sResult;
 }
-#endif
 
 #ifdef _XBOX
 void AnimateHierarchy(Part* pPart, MdlNode* pNode, float fTime, float fPreviousTime, float fWeight, bool bBlend);

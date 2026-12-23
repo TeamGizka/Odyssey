@@ -3916,10 +3916,9 @@ void AurFlushPostedStrings()  // Xbox 0x002DA520
 }
 #endif
 
-#ifdef _XBOX
-
 extern List<Gob*> gobs;
 
+// Dead code: not in the PC executable
 char* enableforceanimatins(char* sArguments)
 {
     Gob* pGob = FindGob(sArguments);
@@ -3928,7 +3927,7 @@ char* enableforceanimatins(char* sArguments)
     pGob->EnableForceAnimations();
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* disableforceanimatins(char* sArguments)
 {
     Gob* pGob = FindGob(sArguments);
@@ -3937,19 +3936,19 @@ char* disableforceanimatins(char* sArguments)
     pGob->DisableForceAnimations();
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* enablesaturation(char* sArguments)
 {
     AurEnableSaturation();
     return "SUCCESS";
 }
-
+// Dead code: not in the PC executable
 char* disablesaturation(char* sArguments)
 {
     AurDisableSaturation();
     return "SUCCESS";
 }
-
+// Dead code: not in the PC executable
 char* highlighttrigger(char* sArguments)
 {
     if (!parttrigger)
@@ -3963,7 +3962,7 @@ char* highlighttrigger(char* sArguments)
     AurPartTriggerSetHighlight(parttrigger, bHighlight != 0, fHeight, bAffectDynamic != 0);
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* highlightparams(char* sArguments)
 {
     if (!parttrigger)
@@ -3978,7 +3977,7 @@ char* highlightparams(char* sArguments)
     AurPartTriggerSetHighlightParams(parttrigger, vColor, fAlpha, bPulse != 0, fFrequency, false);
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* getgobpos(char* sArguments)
 {
     Gob* pGob = FindGob(sArguments);
@@ -3988,7 +3987,7 @@ char* getgobpos(char* sArguments)
     sprintf(sResult, "x %f y %f z %f", pGob->m_vPosition.m_fX, pGob->m_vPosition.m_fY, pGob->m_vPosition.m_fZ);
     return sResult;
 }
-
+// Dead code: not in the PC executable
 char* enabletransparentcharacters(char* sArguments)
 {
     float fAlpha = 0.5f;
@@ -4003,7 +4002,7 @@ char* enabletransparentcharacters(char* sArguments)
     rendertransparentcharacters = 1;
     return "Done.";
 }
-
+// Dead code: not in the PC executable
 char* disabletransparentcharacters(char* sArguments)
 {
     for (int i = 0; i < gobs.m_nCount; i++)
@@ -4016,7 +4015,7 @@ char* disabletransparentcharacters(char* sArguments)
     rendertransparentcharacters = 0;
     return "Done.";
 }
-
+// Dead code: not in the PC executable
 char* disableanimations(char* sArguments)
 {
     Scene* pScene = FindScene("scene");
@@ -4029,7 +4028,7 @@ char* disableanimations(char* sArguments)
     pScene->DisableAnimations();
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* enableanimations(char* sArguments)
 {
     Scene* pScene = FindScene("scene");
@@ -4042,7 +4041,7 @@ char* enableanimations(char* sArguments)
     pScene->EnableAnimations();
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* setcurrentroom(char* sArguments)
 {
     int nRoom;
@@ -4053,7 +4052,7 @@ char* setcurrentroom(char* sArguments)
     pScene->SetCurrentRoom(pScene->GetRoom(nRoom));
     return "Done.";
 }
-
+// Dead code: not in the PC executable
 char* visibilityload(char* sArguments)
 {
     char sName[16];
@@ -4062,7 +4061,7 @@ char* visibilityload(char* sArguments)
         return "ok";
     return "nope";
 }
-
+// Dead code: not in the PC executable
 char* visibilitysave(char* sArguments)
 {
     char sName[16];
@@ -4071,7 +4070,7 @@ char* visibilitysave(char* sArguments)
         return "ok";
     return "nope";
 }
-
+// Dead code: not in the PC executable
 char* replacetilereferences(char* sArguments)
 {
     char sNew[128];
@@ -4083,7 +4082,7 @@ char* replacetilereferences(char* sArguments)
         return "Failure";
     return "Success";
 }
-
+// Dead code: not in the PC executable
 char* finishscenegeometry(char* sArguments)
 {
     Scene* pScene = FindScene("mainscene");
@@ -4096,7 +4095,7 @@ char* finishscenegeometry(char* sArguments)
     pScene->FinishSceneGeometry();
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 char* spawnrooms(char* sArguments)
 {
     char sName[128];
@@ -4106,14 +4105,14 @@ char* spawnrooms(char* sArguments)
         return "Could not open layout file...";
     return "Success, attempted to spawn the rooms";
 }
-
+// Dead code: not in the PC executable
 void lightstaticmesh()
 {
     for (int i = 0; i < Scenes.m_nCount; i++)
         Scenes.m_pList[i]->ComputeStaticLighting();
     staticshadowbucket.m_nCount = 0;
 }
-
+// Dead code: not in the PC executable
 char* modifytrigger(char* sArguments)
 {
     if (!parttrigger)
@@ -4124,6 +4123,7 @@ char* modifytrigger(char* sArguments)
     AurPartTriggerSetColor(parttrigger, pfColor);
     return "OK, set the trigger's color";
 }
+#ifdef _XBOX
 
 char* deletetrigger(char* sArguments)
 {
@@ -4134,6 +4134,8 @@ char* deletetrigger(char* sArguments)
     return "OK, deleted the trigger from the scene";
 }
 
+#endif
+// Dead code: not in the PC executable
 char* setonlygob(char* sArguments)
 {
     Gob* pGob = FindGob(sArguments);
@@ -4147,10 +4149,10 @@ char* setonlygob(char* sArguments)
     pScene->SetBlindLights(pGob);
     return "success";
 }
-
 void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged);
 char* bload(char* sArguments);
 
+// Dead code: not in the PC executable
 char* setfogofwar(char* sArguments)
 {
     float pfPosition[3];
@@ -4161,6 +4163,7 @@ char* setfogofwar(char* sArguments)
     AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
     return "FOGGED";
 }
+#ifdef _XBOX
 
 void SetPartLightShadowing(Part* pPart, int bShadow)
 {
@@ -4196,6 +4199,8 @@ char* disableshadowing(char* sArguments)
     return SetGobLightShadowing(sArguments, FALSE);
 }
 
+#endif
+// Dead code: not in the PC executable
 char* initscenebsp(char* sArguments)
 {
     int nWidth = 0;
@@ -4208,7 +4213,7 @@ char* initscenebsp(char* sArguments)
     Scenes.m_pList[0]->InitBSP(nWidth, nHeight, nBorderSize, bHasBins != 0, 10.0f);
     return "OK";
 }
-
+// Dead code: not in the PC executable
 char* spawntile(char* sArguments)
 {
     char sName[128];
@@ -4227,7 +4232,7 @@ char* spawntile(char* sArguments)
     pScene->SpawnTile(sName, vPosition, nRotation, bMeshesOnly);
     return "OK";
 }
-
+// Dead code: not in the PC executable
 char* spawnbinarytile(char* sArguments)
 {
     char sName[128];
@@ -4249,7 +4254,7 @@ char* spawnbinarytile(char* sArguments)
     pScene->SpawnTile(sName, vPosition, nRotation, bMeshesOnly);
     return "OK";
 }
-
+// Dead code: not in the PC executable
 char* spawnbordertile(char* sArguments)
 {
     char sName[128];
@@ -4262,7 +4267,7 @@ char* spawnbordertile(char* sArguments)
     Scenes.m_pList[0]->SpawnTile(sName, vPosition, nRotation, TRUE);
     return "OK";
 }
-
+// Dead code: not in the PC executable
 char* deletetile(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
@@ -4282,7 +4287,7 @@ char* deletetile(char* sArguments)
     pScene->DeleteTile(vPosition);
     return "OK, deleted any information at the given tile location";
 }
-
+// Dead code: not in the PC executable
 char* settilelights(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
@@ -4306,7 +4311,7 @@ char* settilelights(char* sArguments)
     pScene->SetTileLights(vPosition, vMainLight, vSecondaryLight);
     return "OK, set tile lighting";
 }
-
+// Dead code: not in the PC executable
 char* settileflames(char* sArguments)
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
@@ -4334,7 +4339,7 @@ char* settileflames(char* sArguments)
     pScene->SetTileFlames(vPosition, pFlame1, pFlame2);
     return "OK, set tile lighting";
 }
-
+// Dead code: not in the PC executable
 char* setglobalwind(char* sArguments)
 {
     float fX;
@@ -4353,7 +4358,7 @@ char* setglobalwind(char* sArguments)
     }
     return "eh? Couldn't find scene...";
 }
-
+#ifdef _XBOX
 char* setglobalwindvariation(char* sArguments)
 {
     float fMaximumDeviation = 0.0f;
@@ -4373,7 +4378,8 @@ char* setglobalwindvariation(char* sArguments)
     }
     return "eh? Need 1 or 2 floats as input...";
 }
-
+#endif
+// Dead code: not in the PC executable
 char* setpointwind(char* sArguments)
 {
     float fIntensity;
@@ -4394,7 +4400,7 @@ char* setpointwind(char* sArguments)
     }
     return "eh? Couldn't find scene...";
 }
-
+// Dead code: not in the PC executable
 char* setgeomfade(char* sArguments)
 {
     int nProperties = atoi(GetToken(&sArguments));
@@ -4408,7 +4414,7 @@ char* setgeomfade(char* sArguments)
         return "NULL";
     return "SUCCESS";
 }
-
+// Dead code: not in the PC executable
 char* visibilityset(char* sArguments)
 {
     int bVisible = 1;
@@ -4426,7 +4432,7 @@ char* visibilityset(char* sArguments)
         return "ok set visibility";
     return "ok, cleared visibility";
 }
-
+// Dead code: not in the PC executable
 char* hittrigger(char* sArguments)
 {
     static char sResult[128];
@@ -4441,7 +4447,6 @@ char* hittrigger(char* sArguments)
     }
     return "No hit on a trigger!";
 }
-#endif
 
 #ifdef _XBOX
 bool Scene::SetObjectScale(CAurObject* pObject, float fScale)  // Xbox 0x002C2BC0

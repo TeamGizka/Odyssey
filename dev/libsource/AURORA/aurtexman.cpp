@@ -287,6 +287,36 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pWidth, int* pHeight, in
     }
     return result;
 }
+
+// Dead code: not in the PC executable
+int AurGetImageHeaderWrapper(char* sFileName, int* pWidth, int* pHeight, int* pBPP,
+                             int* pCompressedSize, Aurora::AuroraTextureFormats* pFormat,
+                             float* pAlpha, int bAllowCompression)
+{
+    int nResult;
+    char cBPP;
+    char cNumMipMaps;
+    int nTxiSize;
+
+    *pCompressedSize = 0;
+    nResult = AurGetProcessedRasterHeader(sFileName, pWidth, pHeight, &cBPP, pCompressedSize,
+                                          &nTxiSize, pAlpha, &cNumMipMaps);
+    *pBPP = cBPP;
+    if (nResult == 0 && bAllowCompression != 0 && AurTextureCompressionAvailable())
+    {
+        nResult = AurGetS3TCHeader(sFileName, pWidth, pHeight, pBPP, pCompressedSize, pAlpha);
+    }
+    if (nResult == 0)
+    {
+        *pBPP = 2;
+        nResult = AurGet16BitRasterHeader(sFileName, pWidth, pHeight, pAlpha, (int*)pFormat);
+    }
+    if (nResult == 0)
+    {
+        nResult = AurGetRasterHeader(sFileName, pWidth, pHeight, pBPP);
+    }
+    return nResult;
+}
 // PC 0x00420220 GOG 0x00420230 Xbox 0x00295090
 void AurClearPalette()
 {
@@ -1024,6 +1054,62 @@ void CAurTextureBasic::FreeImage()  // Xbox 0x00295A90
     }
 }
 #else
+
+// Dead code: not in the PC executable
+void CAurTextureBasic::LoadImageHeader()
+{
+    int nResult;
+
+    if (m_sFileName[0] == 0)
+    {
+        strcpy(m_sFileName, m_sName);
+    }
+    m_nWidth = 0;
+    m_nHeight = 0;
+    if (m_nFileRange != 0)
+    {
+        for (int i = 0; i < m_nFileRange; i++)
+        {
+            char sBuffer[128];
+            int nWidth;
+            int nHeight;
+            int nBPP;
+            int nCompressedSize;
+            sprintf(sBuffer, "%s%d", m_sFileName, i);
+            nResult = AurGetImageHeaderWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize,
+                                               &m_nTextureFormat, &m_fAlphaMean, FALSE);
+            if (nResult == 0)
+            {
+                sprintf(sBuffer, "%s0%d", m_sFileName, i);
+                nResult = AurGetImageHeaderWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize,
+                                                   &m_nTextureFormat, &m_fAlphaMean, FALSE);
+            }
+            if (i == 0)
+            {
+                m_nWidth = nWidth;
+                m_nBPP = nBPP;
+            }
+            m_nHeight += nHeight;
+        }
+    }
+    else
+    {
+        int bAllowCompression = FALSE;
+        if (!m_bCubeMap && m_nNumX * m_nNumY == 1)
+        {
+            bAllowCompression = TRUE;
+        }
+        nResult = AurGetImageHeaderWrapper(m_sFileName, &m_nWidth, &m_nHeight, &m_nBPP, &m_nCompressedSize,
+                                           &m_nTextureFormat, &m_fAlphaMean, bAllowCompression);
+    }
+    if (nResult == 0)
+    {
+        m_bInvalid = true;
+    }
+    m_nUploadedLevels = m_nLevel;
+    m_nWidth = max(2, m_nWidth >> m_nLevel);
+    m_nHeight = max(2, m_nHeight >> m_nLevel);
+}
 void CAurTextureBasic::FreeImage()  // PC 0x00420CC0 GOG 0x00420CD0
 {
     if (m_pImage != NULL)
@@ -4255,10 +4341,13 @@ const char* snapshot(char* sCommand)
     return "Attempted to save file";
 }
 
+#endif
+// Dead code: not in the PC executable
 const char* settexturemem(char* sCommand)
 {
     return AurTextureSetMem(atoi(sCommand)) ? "Success" : "Failure";
 }
+#ifdef _XBOX
 
 const char* refreshalltextures(char* sCommand)
 {

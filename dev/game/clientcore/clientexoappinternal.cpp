@@ -2315,6 +2315,15 @@ void CClientExoAppInternal::InformMoviePlayerOfWindowsPosChanging(long nPosition
 }
 
 // Dead code: not in the PC executable
+void CClientExoAppInternal::InformMoviePlayerOfWindowsPosChanged()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->WindowsPosChanged();
+    }
+}
+
+// Dead code: not in the PC executable
 void CClientExoAppInternal::ReloadDynamicEventDescriptions()
 {
     SetEventDescriptions();

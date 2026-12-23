@@ -425,9 +425,9 @@ bool Gob::IsVisibilityTested()  // Xbox 0x002BB560
 }
 #endif
 
-#ifdef _XBOX
 char* bload(char* sArguments);
 
+// Dead code: not in the PC executable
 const char* spawnbload(char* sCommand)
 {
     char sModel[128];
@@ -445,7 +445,7 @@ const char* spawnbload(char* sCommand)
     FuncInterp("attach [lastspawned] scene");
     return pObject ? "success" : "failure";
 }
-
+#ifdef _XBOX
 const char* controlpart(char* sCommand)
 {
     char sGob[64];
@@ -4568,8 +4568,7 @@ MdlNode* MdlNode::ConJoinDispatch()
 Vector defaultdiffuse(0.8f, 0.8f, 0.8f);
 Vector defaultambient(0.2f, 0.2f, 0.2f);
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 const char* rt(char* sCommand)
 {
     char sName[32];
@@ -4585,6 +4584,7 @@ const char* rt(char* sCommand)
     pGob->ReplaceTexture(sNewTexture, sOldTexture);
     return "Replaced the texture";
 }
+#ifdef _XBOX
 
 const char* setgobshit(char* sCommand)
 {
@@ -4637,6 +4637,8 @@ const char* exposeparts(char* sCommand)
     return "OK";
 }
 
+#endif
+// Dead code: not in the PC executable
 const char* behaviormessage(char* sCommand)
 {
     char sName[64];
@@ -4657,7 +4659,7 @@ const char* behaviormessage(char* sCommand)
     pGob->BehaviorMessage(sMessage);
     return "OK";
 }
-
+// Dead code: not in the PC executable
 const char* setgobscheme(char* sCommand)
 {
     char sTexture[64];
@@ -4680,7 +4682,7 @@ const char* setgobscheme(char* sCommand)
     }
     return pGob->ReplaceTexture(sPalette, sTexture, 256, anColors, 0) ? "Success" : "Failure";
 }
-
+// Dead code: not in the PC executable
 const char* setprimarygob(char* sCommand)
 {
     int nPriority = 0;
@@ -4698,7 +4700,7 @@ const char* setprimarygob(char* sCommand)
     pGob->SetLightPriority(nPriority);
     return "Success, set the primary gob";
 }
-
+// Dead code: not in the PC executable
 const char* setbboxongob(char* sCommand)
 {
     int bOn = 0;
@@ -4725,7 +4727,7 @@ const char* setbboxongob(char* sCommand)
     }
     return "Success.";
 }
-
+// Dead code: not in the PC executable
 const char* message(char* sCommand)
 {
     int nLength;
@@ -4747,7 +4749,7 @@ const char* message(char* sCommand)
     pGob->m_pBehavior->Message(sMessage);
     return "OK";
 }
-
+#ifdef _XBOX
 const char* purgemodels(char* sCommand)
 {
     static char sResult[128];

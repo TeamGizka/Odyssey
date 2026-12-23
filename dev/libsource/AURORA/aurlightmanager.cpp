@@ -1304,26 +1304,25 @@ void LightManager::DisablePhongLights()
     m_lstExcludedShaderLights.m_nCount = 0;
 }
 
-#ifdef _XBOX
-
+// Dead code: not in the PC executable
 void AurSetHeadLightProperties(Vector vDiffuse, Vector vAmbient)
 {
     headlightdiffuse = vDiffuse;
     headlightambient = vAmbient;
 }
-
+// Dead code: not in the PC executable
 char* enableheadlight(char* sArguments)
 {
     AurEnableHeadLight();
     return "Success";
 }
-
+// Dead code: not in the PC executable
 char* disableheadlight(char* sArguments)
 {
     AurDisableHeadLight();
     return "Success";
 }
-
+// Dead code: not in the PC executable
 char* setheadlightproperties(char* sArguments)
 {
     Vector vDiffuse(0.0f, 0.0f, 0.0f);
@@ -1337,6 +1336,7 @@ char* setheadlightproperties(char* sArguments)
     AurSetHeadLightProperties(vDiffuse, vAmbient);
     return "Success";
 }
+#ifdef _XBOX
 
 void LightManager::SetMaxLights(int nMaxLights)
 {

@@ -2390,7 +2390,8 @@ void beginmodelgeom(char* sCommand)
     ImportMaxTree(sCommand, currentmodel);
     currentmodel->SynchronizeTree(currentmodel->m_pSuperModel);
 }
-
+#endif
+// Dead code: not in the PC executable
 void secondaryclassification(char* sType)
 {
     if (stricmp(sType, "sensitive") == 0)
@@ -2398,7 +2399,7 @@ void secondaryclassification(char* sType)
         currentmodel->m_Classification.m_bNoQuaternionCompression = 1;
     }
 }
-
+// Dead code: not in the PC executable
 void ignorefog(char* sCommand)
 {
     int nIgnore;
@@ -2409,6 +2410,7 @@ void ignorefog(char* sCommand)
         currentmodel->m_bModelOptionEnabled = 0;
     }
 }
+#ifdef _XBOX
 
 const char* setsupermodel(char* sCommand)
 {

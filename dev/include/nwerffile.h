@@ -82,6 +82,7 @@ public:
     BOOL Reset();
 
     BOOL Read(CExoFile& file);
+    BOOL ReadData(CExoFile& file);
     int CopyToFile(CExoFile* pIn, CExoFile* pOut, void* pBuffer);
     BOOL Write(CExoFile& file, unsigned long nTableOffset);
 

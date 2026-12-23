@@ -1083,7 +1083,7 @@ public:
     void PauseMovie();
     void UnpauseMovie();
     void ClearMovies();
-    int RenderFrame(int nWait);
+    BOOL RenderFrame(int nWait);
     BOOL StartMovie(const CExoString& sMovie);
     void StopMovie();
 

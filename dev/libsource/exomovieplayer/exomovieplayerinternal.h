@@ -89,12 +89,12 @@ public:
     void PauseMovie();
     void UnpauseMovie();
 
+    BOOL RenderFrame(int nWait);
     void AddMovie(const CExoString& sMovie) { m_lstMovies.Add(sMovie); }
 
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
 
-    BOOL RenderFrame(int nWait);
     void ShowFrame(int nX, int nY, int nWidth, int nHeight);
     void StopMovie();
 

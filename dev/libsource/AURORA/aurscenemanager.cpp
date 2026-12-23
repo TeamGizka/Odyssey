@@ -171,9 +171,9 @@ template <> inline List<CAurRoom*>& List<CAurRoom*>::operator=(List<CAurRoom*>& 
 }
 
 
-#ifdef _XBOX
 Scene* FindScene(char* sName);
 
+// Dead code: not in the PC executable
 char* setbsphere(char* sArguments)
 {
     char* sToken = GetToken(&sArguments);
@@ -186,14 +186,13 @@ char* setbsphere(char* sArguments)
     pModel->m_fRadius = (float)atof(sToken);
     return "1";
 }
-
+// Dead code: not in the PC executable
 char* setfadetoalways(char* sArguments)
 {
     FindScene("mainscene");
     Scene::geomFadeEnabled = CAurScene::ALWAYS_FADE;
     return "SUCCESS";
 }
-#endif
 // PC 0x004808F0 GOG 0x00480A70 Xbox 0x00300A40
 int AurClearActiveBins()
 {

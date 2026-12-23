@@ -112,6 +112,16 @@ BOOL CExoMoviePlayer::RestartMoviesAsync()
 }
 
 // Dead code: not in the PC executable
+BOOL CExoMoviePlayer::RenderFrame(int nWait)
+{
+    if (m_pcExoMoviePlayerInternal != NULL)
+    {
+        return m_pcExoMoviePlayerInternal->RenderFrame(nWait);
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
 void CExoMoviePlayer::WindowsPosChanged()
 {
 }

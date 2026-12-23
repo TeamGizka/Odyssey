@@ -1094,16 +1094,18 @@ template <> void funcholder<Quaternion*>::PreEngage(char* sArguments)
     sprintf(returnvalue, "%f %f %f", fYaw, fPitch, Roll(*m_pFunction));
 }
 
+#endif
+// Dead code: not in the PC executable
 void HistoryOn()
 {
     g_bKeepHistory = true;
 }
-
+// Dead code: not in the PC executable
 void HistoryOff()
 {
     g_bKeepHistory = false;
 }
-
+// Dead code: not in the PC executable
 int DeleteFuncWithPrefix(char* sPrefix)
 {
     int nDeleted = 0;
@@ -1120,6 +1122,7 @@ int DeleteFuncWithPrefix(char* sPrefix)
 
     return nDeleted;
 }
+#ifdef _XBOX
 
 char* echo(char* sArguments)
 {
@@ -1243,6 +1246,8 @@ char* mulqv(char* sArguments)
     return returnbuf;
 }
 
+#endif
+// Dead code: not in the PC executable
 char* outputmodel(char* sArguments)
 {
     Model* pModel = FindModel(GetToken(&sArguments));
@@ -1261,7 +1266,7 @@ char* outputmodel(char* sArguments)
 
     return "SUCCESS";
 }
-
+// Dead code: not in the PC executable
 char* bload(char* sArguments)
 {
     IODispatcher* pDispatcher = IODispatcher::GetRef();
@@ -1273,6 +1278,7 @@ char* bload(char* sArguments)
 
     return "SUCCESS";
 }
+#ifdef _XBOX
 
 const char* spawn(char* sArguments);
 

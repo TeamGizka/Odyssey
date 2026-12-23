@@ -2438,6 +2438,8 @@ char* TexMem(char* sBuffer)
 }
 ConsoleFunc ConFTexMem("TexMem", TexMem);
 
+#endif
+// Dead code: not in the PC executable
 char* GfxMemOld(char* sBuffer)
 {
     static char sResult[128];
@@ -2446,6 +2448,7 @@ char* GfxMemOld(char* sBuffer)
             animationfootprint / BYTES_PER_KB);
     return sResult;
 }
+#ifdef _XBOX
 ConsoleFunc ConFGfxMemOld("GfxMemOld", GfxMemOld);
 
 char* XbxMem(char* sBuffer)

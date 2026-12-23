@@ -21,6 +21,15 @@ BOOL CERFRes::Read(CExoFile& file)
     file.Read(&m_nSize, 4, 1);
     return TRUE;
 }
+
+// Dead code: not in the PC executable
+BOOL CERFRes::ReadData(CExoFile& file)
+{
+    m_pData = new unsigned char[m_nSize];
+    file.Seek(m_nOffset, 0);
+    file.Read(m_pData, m_nSize, 1);
+    return TRUE;
+}
 // PC 0x0062AFA0 GOG 0x0062AE70 Xbox 0x0015D720
 void CERFFile::ExportFilesFromERF(const CExoString& sFileName,
                                  const CExoString& sDirectory, void* hSignature,

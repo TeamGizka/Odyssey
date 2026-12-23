@@ -97,7 +97,7 @@ public:
                                     CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     int ActionMenuExamine(OBJECT_ID oidTarget, CSWCCreature* pCreature);
     void ActionMenuGiveItem(OBJECT_ID oidTarget, CSWCCreature* pCreature);
-    int MenuActionUseComputerSpike(OBJECT_ID oidTarget, CSWCCreature* pCreature);
+    void MenuActionUseComputerSpike(OBJECT_ID oidItem, CSWCCreature* pCreature);
     void SetMineIcon(unsigned char nIcon);
 };
 
