@@ -763,7 +763,8 @@ void CGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
         }
         else
         {
-            fTilesX = (float)nWidth / nImageWidth;
+            fTilesX = (float)nWidth;
+            fTilesX /= nImageWidth;
         }
         if (m_cParams.m_bRoundTilesY)
         {
@@ -776,7 +777,8 @@ void CGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
         }
         else
         {
-            fTilesY = (float)nHeight / nImageHeight;
+            fTilesY = (float)nHeight;
+            fTilesY /= nImageHeight;
         }
 
         bool bRotateCentered = m_bRotateCentered;
@@ -1299,8 +1301,6 @@ int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 int CGuiScene::m_nNumActiveLayouts;
 CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
 //
 //
 //
