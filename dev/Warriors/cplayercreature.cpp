@@ -254,11 +254,11 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_sMiniGameAreaTag = "";
     m_sMiniGameWaypoint = "";
     m_oidSelectedObject = CObjectId::INVALID_OID;
-    m_vFarPosition = Vector();
     m_nSelectionNth = 0;
     m_bSelectHostile = 0;
     m_bSelectionCycled = 0;
     m_nReserved2388 = 0;
+    m_vFarPosition = Vector();
     m_nReserved4480 = 0;
     m_bTargetLock = TRUE;
     m_nMoney = 0;
