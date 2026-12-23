@@ -204,22 +204,17 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
     MdlNodeSkin* pSkin = pNode->AsMdlNodeSkin();
     unsigned long nFormat = (pNode->m_nVertexFormat & VERT_FORMAT_COMPONENT_MASK) |
                             (pSkin != NULL ? VERT_FORMAT_SKIN_WEIGHTS : 0);
-    int bDynamicSkin;
-    if (pSkin != NULL && RenderSystem::r_settings.m_bSoftwareSkinning)
+    BOOL bDynamicSkin = pSkin != NULL && RenderSystem::r_settings.m_bSoftwareSkinning;
+    if (bDynamicSkin)
     {
         nFormat |= VERT_FORMAT_SKIN_DYNAMIC;
-        bDynamicSkin = 1;
-    }
-    else
-    {
-        bDynamicSkin = 0;
     }
     nodeSetup(pNode, GetXbSize(pNode));
 
-    int anPcOffset[VERT_COMPONENT_COUNT + 1];
+    int anPcOffset[VERT_COMPONENT_COUNT];
     int anXbOffset[VERT_COMPONENT_COUNT];
     int anStride[MODEL_STREAM_COUNT];
-    memset(anPcOffset, 0, VERT_COMPONENT_COUNT * sizeof(int));
+    memset(anPcOffset, 0, sizeof(anPcOffset));
     memset(anXbOffset, 0, sizeof(anXbOffset));
     anStride[MODEL_STREAM_3] = 0;
     anStride[MODEL_STREAM_MESH] = 0;
@@ -244,8 +239,8 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
         }
     }
 
-    const unsigned char* pXbWeights = NULL;
-    unsigned char* pPcWeights = NULL;
+    const unsigned char* pXbWeights;
+    unsigned char* pPcWeights;
     for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
     {
         for (i = 0; i < VERT_COMPONENT_ORDER_COUNT - 1; i++)
@@ -272,9 +267,10 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
                         for (int j = 0; j < 3; j++)
                         {
                             int nPacked = pnSource[j];
-                            Vector vNormal((float)((nPacked << 21) >> 21) * VERT_NORMAL_XY_SCALE,
-                                           (float)((nPacked << 10) >> 21) * VERT_NORMAL_XY_SCALE,
-                                           (float)(nPacked >> 22) * VERT_NORMAL_Z_SCALE);
+                            Vector4 vNormal;
+                            vNormal.m_fX = (float)((nPacked << 21) >> 21) * VERT_NORMAL_XY_SCALE;
+                            vNormal.m_fY = (float)((nPacked << 10) >> 21) * VERT_NORMAL_XY_SCALE;
+                            vNormal.m_fZ = (float)(nPacked >> 22) * VERT_NORMAL_Z_SCALE;
                             pnDest[0] = (short)(vNormal.m_fX * 32767.0f);
                             pnDest[1] = (short)(vNormal.m_fY * 32767.0f);
                             pnDest[2] = (short)(vNormal.m_fZ * 32767.0f);
