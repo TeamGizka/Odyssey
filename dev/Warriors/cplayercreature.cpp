@@ -1604,8 +1604,6 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 //
 //
 //
-//
-//
 
 // PC 0x004E62B0
 void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
@@ -1645,35 +1643,74 @@ void CPlayerCreature::DoPassiveSelection()
     CObjectId oidSelection;
     bUpdate = !bUpdate;
     CGameObject* pTrigger = NULL;
-    if (!g_pAppBase->IsPlayerInCombatState() && !(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    if (!g_pAppBase->IsPlayerInCombatState())
     {
-        if (bUpdate != TRUE)
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
+        if (pCampaign->m_nHexGridSize <= 0)
         {
-            return;
-        }
-        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        CGameObject* pSelected = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelectedObject);
-        CObjectId oidTrigger = g_pAppBase->GetCampaign()->m_lTriggers.GetNearest(m_cPositional.m_vPosition, PASSIVE_SELECTION_TRIGGER_RANGE, 0, FALSE);
-        pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
-        if (pTrigger && pTrigger->AsCTrigger()->GetAreaTransitionText().GetString(0) != "")
-        {
-            pTrigger->Hilite();
-        }
-        else if (!(pSelected && pSelected->AsCArtPlaceable() && pSelected->AsCArtPlaceable()->IsAreaTransition()))
-        {
-            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
+            if (bUpdate != TRUE)
             {
-                g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);
+                return;
             }
-        }
-        m_bPlaceableInUseRange = TRUE;
-        oidSelection = pArea->GetNearestSelectable(m_cPositional.m_vPosition, PASSIVE_SELECTION_RANGE, m_nSelectionNth, GetAppearance()->GetHeadHeightOffset(), m_oidSelf, m_bSelectHostile);
-        m_bPlaceableInUseRange = FALSE;
-        if (oidSelection != m_oidSelectedObject && !m_bSelectionCycled)
-        {
-            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidSelection);
-            BOOL bHenchman = pObject && pObject->AsCCreature() && IsCurrentlySelectedHenchman(pObject->AsCCreature());
-            if (pSelected && !bHenchman)
+            CArea* pArea = pCampaign->GetActiveArea();
+            CGameObject* pSelected = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelectedObject);
+            CObjectId oidTrigger = g_pAppBase->GetCampaign()->m_lTriggers.GetNearest(m_cPositional.m_vPosition, PASSIVE_SELECTION_TRIGGER_RANGE, 0, FALSE);
+            pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
+            if (pTrigger && pTrigger->AsCTrigger()->GetAreaTransitionText().GetString(0) != "")
+            {
+                pTrigger->Hilite();
+            }
+            else if (!(pSelected && pSelected->AsCArtPlaceable() && pSelected->AsCArtPlaceable()->IsAreaTransition()))
+            {
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
+                {
+                    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);
+                }
+            }
+            m_bPlaceableInUseRange = TRUE;
+            oidSelection = pArea->GetNearestSelectable(m_cPositional.m_vPosition, PASSIVE_SELECTION_RANGE, m_nSelectionNth, GetAppearance()->GetHeadHeightOffset(), m_oidSelf, m_bSelectHostile);
+            m_bPlaceableInUseRange = FALSE;
+            if (oidSelection != m_oidSelectedObject && !m_bSelectionCycled)
+            {
+                CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidSelection);
+                BOOL bHenchman = pObject && pObject->AsCCreature() && IsCurrentlySelectedHenchman(pObject->AsCCreature());
+                if (pSelected && !bHenchman)
+                {
+                    pSelected->Unhilite();
+                    if (pSelected->AsCArtPlaceable())
+                    {
+                        pSelected->AsCArtPlaceable()->m_bInUseRange = FALSE;
+                    }
+                }
+                else if (bHenchman)
+                {
+                    if (pSelected)
+                    {
+                        m_nSelectionNth++;
+                        oidSelection = pArea->GetNearestSelectable(m_cPositional.m_vPosition, PASSIVE_SELECTION_RANGE, m_nSelectionNth, m_pAppearance->GetHeadHeightOffset(), m_oidSelf, FALSE);
+                    }
+                    else
+                    {
+                        CCreature* pCreature = pObject->AsCCreature();
+                        Vector vToHenchman = pCreature->m_cPositional.m_vPosition - m_cPositional.m_vPosition;
+                        vToHenchman.FastNormalize();
+                        if (vToHenchman * m_cPositional.m_vOrientation < PASSIVE_SELECTION_HENCHMAN_FACING)
+                        {
+                            oidSelection = CObjectId::INVALID_OID;
+                        }
+                    }
+                }
+            }
+            CGameObject* pNewSelected;
+            if (oidSelection != CObjectId::INVALID_OID)
+            {
+                pNewSelected = g_pAppBase->GetCampaign()->GetGameObject(oidSelection);
+            }
+            else
+            {
+                pNewSelected = NULL;
+            }
+            if (pSelected && pSelected != pNewSelected)
             {
                 pSelected->Unhilite();
                 if (pSelected->AsCArtPlaceable())
@@ -1681,68 +1718,31 @@ void CPlayerCreature::DoPassiveSelection()
                     pSelected->AsCArtPlaceable()->m_bInUseRange = FALSE;
                 }
             }
-            else if (bHenchman)
+            if (pNewSelected)
             {
-                if (pSelected)
+                if (pNewSelected->IsActive())
                 {
-                    m_nSelectionNth++;
-                    oidSelection = pArea->GetNearestSelectable(m_cPositional.m_vPosition, PASSIVE_SELECTION_RANGE, m_nSelectionNth, m_pAppearance->GetHeadHeightOffset(), m_oidSelf, FALSE);
-                }
-                else
-                {
-                    CCreature* pCreature = pObject->AsCCreature();
-                    Vector vToHenchman = pCreature->m_cPositional.m_vPosition - m_cPositional.m_vPosition;
-                    vToHenchman.FastNormalize();
-                    if (vToHenchman * m_cPositional.m_vOrientation < PASSIVE_SELECTION_HENCHMAN_FACING)
+                    pNewSelected->Hilite();
+                    if (pNewSelected->AsCArtPlaceable())
                     {
-                        oidSelection = CObjectId::INVALID_OID;
+                        pNewSelected->AsCArtPlaceable()->m_bInUseRange = TRUE;
                     }
+                    ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(pNewSelected);
                 }
+                m_oidSelectedObject = oidSelection;
             }
-        }
-        CGameObject* pNewSelected;
-        if (oidSelection != CObjectId::INVALID_OID)
-        {
-            pNewSelected = g_pAppBase->GetCampaign()->GetGameObject(oidSelection);
-        }
-        else
-        {
-            pNewSelected = NULL;
-        }
-        if (pSelected && pSelected != pNewSelected)
-        {
-            pSelected->Unhilite();
-            if (pSelected->AsCArtPlaceable())
+            else
             {
-                pSelected->AsCArtPlaceable()->m_bInUseRange = FALSE;
+                m_nSelectionNth = 0;
+                ClearPassiveSelection(TRUE);
             }
+            m_bSelectionCycled = FALSE;
+            m_bSelectHostile = FALSE;
+            return;
         }
-        if (pNewSelected)
-        {
-            if (pNewSelected->IsActive())
-            {
-                pNewSelected->Hilite();
-                if (pNewSelected->AsCArtPlaceable())
-                {
-                    pNewSelected->AsCArtPlaceable()->m_bInUseRange = TRUE;
-                }
-                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(pNewSelected);
-            }
-            m_oidSelectedObject = oidSelection;
-        }
-        else
-        {
-            m_nSelectionNth = 0;
-            ClearPassiveSelection(TRUE);
-        }
-        m_bSelectionCycled = FALSE;
-        m_bSelectHostile = FALSE;
     }
-    else
-    {
-        m_bSelectionCycled = FALSE;
-        m_bSelectHostile = FALSE;
-    }
+    m_bSelectionCycled = FALSE;
+    m_bSelectHostile = FALSE;
 }
 
 // PC 0x004E7DB0
