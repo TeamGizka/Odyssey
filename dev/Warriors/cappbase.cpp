@@ -1166,7 +1166,7 @@ void CAppBase::Update(int bDrawScene)
         if (m_cMiniGameStats.m_sResumeScript[0])
         {
             CExoString sScript(m_cMiniGameStats.m_sResumeScript);
-            EXOWARNING(GetVirtualMachine()->RunScript(&sScript, -1, FALSE), "CAppBase::Update(): Couldn't run script after returning from minigame ");
+            EXOWARNING(GetVirtualMachine()->RunScript(&sScript, -1, FALSE), "CAppBase::Update(): Couldn't run script after returning from minigame mission");
         }
         m_bMiniGameScriptRun = TRUE;
     }

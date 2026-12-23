@@ -990,7 +990,7 @@ CGameObject* CObjectStorageLists::GetNextAvailGameObject()
     }
 
     unsigned int nListSize = m_nStaticList + m_nDynamicList;
-    CObjectId oid;
+    CObjectId oid = CObjectId::INVALID_OID;
     unsigned int nSlot = nListSize;
     for (unsigned int nObject = m_nStaticList; nObject < nListSize; nObject++)
     {

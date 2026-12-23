@@ -2550,7 +2550,7 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableUse(int nCommandId, int n
         {
             if (pVirtualMachine->StackPopString(&sUse))
             {
-                oidUser = CObjectId::INVALID_ID;
+                oidUser = CObjectId::INVALID_OID.m_nId;
                 if (nParameters >= 3)
                 {
                     pVirtualMachine->StackPopObject(&oidUser);

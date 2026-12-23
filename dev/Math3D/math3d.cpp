@@ -1189,13 +1189,13 @@ Vector NormalOf(const Vector& vFirst, const Vector& vSecond,
 // PC 0x005C42B0
 Vector Orth(const Vector& vector)
 {
-    float fY = yaxis * vector;
     float fX = xaxis * vector;
-    if (fY * fY <= fX * fX)
+    float fY = yaxis * vector;
+    if (fX * fX <= fY * fY)
     {
-        return normalize(cross(vector, yaxis));
+        return normalize(cross(vector, xaxis));
     }
-    return normalize(cross(vector, xaxis));
+    return normalize(cross(vector, yaxis));
 }
 // PC 0x005C43B0
 Vector VectorMax(List<Vector>& vectors)

@@ -1934,7 +1934,7 @@ void CAurTextureBasic::Init(char* sName)
         {
             m_pFontInfo = new CAurFontInfo;
         }
-        void* pRes = AurResGet(sName, "txi", &nResourceSize, true);
+        void* pRes = AurResGet(sName, ".txi", &nResourceSize, true);
         if (pRes == NULL)
         {
             if (m_pFontInfo != NULL)
