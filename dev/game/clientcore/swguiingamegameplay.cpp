@@ -454,31 +454,31 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     m_nDifficulty =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;
     SetDifficultyText();
-    unsigned BOOL bAutoLevelUp =
+    BOOL bAutoLevelUp =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoLevelUpNPCs;
     CSWGuiButtonToggle* pToggle1 = m_cbAutoLevelUp.AsButtonToggle();
     pToggle1->m_bIsSelected = bAutoLevelUp;
-    unsigned BOOL bAutoCenter =
+    BOOL bAutoCenter =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook;
     CSWGuiButtonToggle* pToggle2 = m_cbInvertCam.AsButtonToggle();
     pToggle2->m_bIsSelected = bAutoCenter;
-    unsigned BOOL bAutoSave =
+    BOOL bAutoSave =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoSave;
     CSWGuiButtonToggle* pToggle3 = m_cbAutoSave.AsButtonToggle();
     pToggle3->m_bIsSelected = bAutoSave;
-    unsigned BOOL bReverse =
+    BOOL bReverse =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMinigameYAxis;
     CSWGuiButtonToggle* pToggle4 = m_cbReverse.AsButtonToggle();
     pToggle4->m_bIsSelected = bReverse;
-    unsigned BOOL bReverseIngame =
+    BOOL bReverseIngame =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseIngame;
     CSWGuiButtonToggle* pToggleIngame = m_cbReverseInGame.AsButtonToggle();
     pToggleIngame->m_bIsSelected = bReverseIngame;
-    unsigned BOOL bCombatMovement =
+    BOOL bCombatMovement =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bCombatMovement;
     CSWGuiButtonToggle* pToggle5 = m_cbCombatMovement.AsButtonToggle();
     pToggle5->m_bIsSelected = bCombatMovement;
-    unsigned BOOL bGuiFade =
+    BOOL bGuiFade =
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bGuiFade;
     CSWGuiButtonToggle* pToggleFade = m_cbEnableGuiFade.AsButtonToggle();
     pToggleFade->m_bIsSelected = bGuiFade;

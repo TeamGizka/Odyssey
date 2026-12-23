@@ -1455,6 +1455,7 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId) 
     return NULL;
 }
 
+#endif
 // Dead code: not in the PC executable
 CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerName(const CExoString& sPlayerName)
 {
@@ -1474,7 +1475,6 @@ CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerName(const CExoString& sPlay
 
     return NULL;
 }
-#endif
 CSWCPlayer* CClientExoAppInternal::GetPlayerByGameObjectID(OBJECT_ID oidObject)  // PC 0x00641690 GOG 0x00641540 Xbox 0x00022710
 {
     CExoLinkedListNode* pNode = m_lstPlayerList.GetHeadPos();
@@ -6814,6 +6814,7 @@ void CClientExoAppInternal::SetCharacterFile(unsigned long nDataSize,
     m_bCharacterFileSubDir = bSubDir;
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientExoAppInternal::PauseMovie()
 {
@@ -6831,6 +6832,7 @@ void CClientExoAppInternal::UnpauseMovie()
         m_pMoviePlayer->UnpauseMovie();
     }
 }
+#endif
 // PC 0x0063CD60 GOG 0x0063CC60 Xbox 0x0001CDB0
 void CClientExoAppInternal::FadeAndStopStreamingSoundSource(
     CExoStreamingSoundSource* pSource, unsigned long nFadeTime)
@@ -11193,7 +11195,7 @@ int CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
         DoPassiveSelection(DeltaT);
         UpdateCombatMode();
     }
-    UpdateHostileHilite((__int64)g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f);
+    UpdateHostileHilite((__int64)g_pAppManager->m_pClientExoApp->m_pcExoAppInternal->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f);
     g_starttime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     if (m_pGuiInGame->GetPendingStatusSummary() && m_nInputClass == INPUT_CLASS_GAME &&
         !m_nAreaNotReadyToDisplay && !m_pGuiInGame->m_bHoldWorldFadeInForDialog &&
@@ -11219,7 +11221,7 @@ int CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
     bool bForceSight = g_ForceSight;
     g_ForceSight = false;
     m_pSWGuiManager->SetGuiScale(DeltaT);
-    DeltaT = (__int64)g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f;
+    DeltaT = (__int64)g_pAppManager->m_pClientExoApp->m_pcExoAppInternal->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f;
     m_pSWGuiManager->Draw(DeltaT);
     DeltaT = m_pSWGuiManager->m_fGuiScale;
     g_ForceSight = bForceSight;
@@ -11317,7 +11319,9 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // Xbox 0x00022840
     if (pCamera != NULL)
     {
         float fExpansion = pCamera->GetDist() * 2.0f / 150.0f;
-        g_HitCheckBoxExpansion = Vector(fExpansion, fExpansion, fExpansion);
+        g_HitCheckBoxExpansion.m_fX = fExpansion;
+        g_HitCheckBoxExpansion.m_fY = fExpansion;
+        g_HitCheckBoxExpansion.m_fZ = fExpansion;
     }
     Vector vPosition = pCamera->GetPosition();
     Vector vScroll;

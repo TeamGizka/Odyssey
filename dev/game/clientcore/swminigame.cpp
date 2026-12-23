@@ -1287,7 +1287,7 @@ int CSWMiniGame::HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
 
 #ifdef _XBOX
         if (!g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("505OND") &&
-            !g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("module000"))
+            !g_pAppManager->m_pClientExoApp->GetModule()->GetModuleTitle().CompareNoCase("module000"))
 #else
         if (!g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("505OND") &&
             !g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("module000"))

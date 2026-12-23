@@ -3265,7 +3265,7 @@ BOOL CSWSCreature::EquipItem(unsigned long nSlot, CSWSItem* pItem,
         if (nSlot == INVENTORY_SLOT_RIGHTHAND || nSlot == INVENTORY_SLOT_LEFTHAND ||
             nSlot == INVENTORY_SLOT_ARMOUR)
         {
-            CSWPartyTable* pPartyTable = g_pAppManager->GetServerExoApp()->GetPartyTable();
+            CSWPartyTable* pPartyTable = g_pAppManager->m_pServerExoApp->GetPartyTable();
             if (pPartyTable != NULL)
             {
                 BOOL bViolation = FALSE;

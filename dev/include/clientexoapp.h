@@ -178,6 +178,7 @@ public:
     void PauseMovie();
     void UnpauseMovie();
     void SetSendAreaLoadedMessageAfterMovie();
+#ifndef _XBOX
     unsigned long GetNearestVideoMode(unsigned long nWidth, unsigned long nHeight,
                                       unsigned char nBitsPerPixel, unsigned long nRefreshRate);
     unsigned long GetVideoMode(unsigned long nWidth, unsigned long nHeight,
@@ -186,6 +187,7 @@ public:
                           unsigned char* pnBitsPerPixel, unsigned long* pnRefreshRate);
     void ReadAndSetVideoMode(BOOL bStartup, BOOL bFullScreen);
     unsigned long GetCurrentVideoMode();
+#endif
     CGuiAreaLoadscreen* StartLoadBar(int nType, char* sImage, BOOL bShow);
     int GetLoadScreenVisible();
     int GetControlledCharacterDead();
@@ -332,7 +334,9 @@ public:
     BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
     void EndPazaakGame(int nResult, int nWager, BOOL bPlayAgain,
                       OBJECT_ID oidOpponent);
+#ifndef _XBOX
     BOOL SetVideoMode(unsigned long nVideoMode);
+#endif
     BOOL IsValidResolution(unsigned long nWidth, unsigned long nHeight);
     int GetAllowHighMonitorFrequency();
     BOOL IsMoviePlaying();

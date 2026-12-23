@@ -2067,7 +2067,7 @@ BOOL CExoResMan::Malloc(CRes* pRes)
         }
         else
         {
-            pRes->m_pResource = new char[pRes->GetSize() + 6];
+            pRes->m_pResource = new char[pRes->m_nSize + 6];
         }
         pRes->m_pResource = (char*)pRes->m_pResource + 6;
     }
@@ -2081,7 +2081,7 @@ BOOL CExoResMan::Malloc(CRes* pRes)
         }
         else
         {
-            pRes->m_pResource = new char[pRes->GetSize() + 10];
+            pRes->m_pResource = new char[pRes->m_nSize + 10];
         }
     }
 #else
@@ -3667,7 +3667,7 @@ BOOL CExoResMan::ServiceCurrentAsyncRes()
         pTable->m_pExoPackedFile[0]->DeleteAsyncRefCount();
         break;
     case 0:
-        pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->GetID() >> 20) & 0x3FF]
+        pTable->m_pExoPackedFile[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]
             ->DeleteAsyncRefCount();
         break;
     }

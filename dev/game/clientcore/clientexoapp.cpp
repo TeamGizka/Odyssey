@@ -782,6 +782,7 @@ void CClientExoApp::RestartMoviesIfNecessary()  // PC 0x00638BD0 GOG 0x00638AC0
     m_pcExoAppInternal->RestartMoviesIfNecessary();
 }
 
+#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientExoApp::PauseMovie()
 {
@@ -793,6 +794,7 @@ void CClientExoApp::UnpauseMovie()
 {
     m_pcExoAppInternal->UnpauseMovie();
 }
+#endif
 
 // Dead code: not in the PC executable
 void CClientExoApp::SetSendAreaLoadedMessageAfterMovie()

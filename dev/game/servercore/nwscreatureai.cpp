@@ -3010,12 +3010,12 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
 {
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     OBJECT_ID oidClient = pClient->ServerToClientObjectId(GetId());
-    int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
+    int nMember = g_pAppManager->m_pClientExoApp->GetSWParty()->GetIndex(oidClient);
     if (nMember == -1)
         return ACTION_IN_PROGRESS;
     if (nMember == 0)
         return ACTION_COMPLETE;
-    CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
+    CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
     EXOXBOXASSERT(nMember >= 0 && nMember < 3);
     CSWPartyMemberData* pMember = &pParty->m_aPartyMemberData[nMember];
     CSWPartyFollowDataArray* pFollowPaths = &pParty->m_cFollowPaths;
@@ -3027,7 +3027,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
     if (RenderPartyFollow)
     {
         EXOLOG("Party follow: leader at %f %f\n", g_pAppManager->m_pClientExoApp->GetSWParty()->m_vLeaderFollowPosition.m_fX,
-            g_pAppManager->GetClientExoApp()->GetSWParty()->m_vLeaderFollowPosition.m_fY);
+            g_pAppManager->m_pClientExoApp->GetSWParty()->m_vLeaderFollowPosition.m_fY);
         CreaturePartyIndex = nMember;
         EXOLOG("Party follow: %s\n", m_sTag.CStr());
         EXOLOG("Party follow: formation distance %f\n", magnitude(pMember->m_vFormationPosition - pMember->m_vFollowPosition));
@@ -3108,9 +3108,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
     else if (nMember == 2)
         nOtherMember = 1;
 #ifdef _XBOX
-    CSWParty* pOtherParty = g_pAppManager->GetClientExoApp()->GetSWParty();
+    CSWParty* pOtherParty = g_pAppManager->m_pClientExoApp->GetSWParty();
     EXOXBOXASSERT(nOtherMember >= 0 && nOtherMember < 3);
-    g_pAppManager->GetServerExoApp()->ClientToServerObjectId(
+    g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
         pOtherParty->m_aPartyMemberData[nOtherMember].m_oidCreature);
 #else
     g_pAppManager->m_pServerExoApp->ClientToServerObjectId(

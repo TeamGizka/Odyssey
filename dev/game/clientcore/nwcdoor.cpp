@@ -600,9 +600,9 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
 #endif
 void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xbox 0x0009E320
 {
-    CGuiInGame* pGui = g_pAppManager->GetClientExoApp()->GetInGameGui();
+    CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
     CSWCCreature* pPlayer =
-        g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+        g_pAppManager->m_pClientExoApp->GetPlayerCreature();
 
     if (pGui == NULL || pPlayer == NULL)
     {

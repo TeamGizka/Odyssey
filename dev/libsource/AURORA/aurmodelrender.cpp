@@ -1266,7 +1266,7 @@ void DoEnvMapTransform(CAurTexture* pTexture, unsigned long nStage)  // Xbox 0x0
         GLRender::PushCurrentMatrix();
         if (CurrentCamera != 0)
         {
-            MakeMatrix4x4(m, g_vZero, CurrentCamera->GetOrientation());
+            MakeMatrix4x4(m, g_vZero, CurrentCamera->m_qOrientation);
         }
         else
         {
@@ -3480,7 +3480,7 @@ void RenderLightMappedBumpDiffuse(VertexPrimitiveFlat* pPrimitive)  // Xbox 0x00
         Vector vPosition;
         pPart->GetWorld(vPosition, qOrientation);
 #ifdef _XBOX
-        Vector vEye = -qOrientation * (CurrentCamera->GetPosition() - vPosition);
+        Vector vEye = -qOrientation * (CurrentCamera->m_vPosition - vPosition);
 #else
         Vector vEye = CurrentCamera->m_vPosition - vPosition;
         vEye = -qOrientation * vEye;

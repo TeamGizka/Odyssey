@@ -932,6 +932,7 @@ void CClientExoAppInternal::GetDefaultActions()  // PC 0x00670B10 GOG 0x006708B0
     }
 }
 
+#endif
 // Dead code: not in the PC executable
 void CClientExoAppInternal::ResetDrivingTimers(float fTime)
 {
@@ -939,7 +940,6 @@ void CClientExoAppInternal::ResetDrivingTimers(float fTime)
     m_nDriveTimeLow = (int)nTime;
     m_nDriveTimeHigh = (int)(nTime >> 32);
 }
-#endif
 #ifndef _XBOX
 int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006717B0 GOG 0x00671550
 {

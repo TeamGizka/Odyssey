@@ -1053,7 +1053,7 @@ void CSWGuiInGameInventory::SelectNextItem()  // Xbox 0x000F8D20
         nTop = 0;
         g_pExoInput->ClearEventRepeat(m_pManager->m_nLastInputEvent);
     }
-    else if (nSelected - nTop >= NUM_ITEM_ROWS)
+    else if (nSelected - nTop > NUM_ITEM_ROWS - 1)
     {
         nTop = nSelected - (NUM_ITEM_ROWS - 1);
     }

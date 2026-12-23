@@ -17614,7 +17614,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetPartyLeader(int nCommand,
             EXOXBOXASSERT(nMember >= 0 && nMember < 3);
 #ifdef _XBOX
             CSWCCreature* pCreature =
-                g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
+                g_pAppManager->m_pClientExoApp->GetCreatureByGameObjectID(
                     pParty->m_aPartyMemberData[nMember].m_oidCreature);
 #else
             OBJECT_ID oidCreature = pParty->m_aPartyMemberData[nMember].m_oidCreature;
@@ -21259,7 +21259,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetInPersistentObject(int nCommand,
     if (nArgs > 2 && !g_pVirtualMachine->StackPopInteger(&nPersistentZone))
         return ERROR_STACK_POP;
 
-    CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
+    CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     if (pServer->GetObjectArray()->GetGameObject(
             oidPersistentObject, &pGameObject) == CGameObjectArray::SUCCESS)
     {

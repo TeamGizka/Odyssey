@@ -1418,7 +1418,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         if (m_oidLookAt != OBJECT_INVALID)
         {
             CSWCObject* pTarget =
-                g_pAppManager->GetClientExoApp()->GetGameObject(m_oidLookAt);
+                g_pAppManager->m_pClientExoApp->GetGameObject(m_oidLookAt);
             if (pTarget != NULL)
             {
 #ifdef _XBOX
@@ -1477,7 +1477,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
 
     float fUpDown = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                         ->m_pPlayerControl->GetUpDown();
-    float fLeftRight = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
+    float fLeftRight = g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
                            ->m_pPlayerControl->GetLeftRight();
     BOOL bStickCentered;
     if (fUpDown >= -0.01f && fUpDown <= 0.01f && fLeftRight >= -0.01f &&
@@ -1520,7 +1520,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
         bSnapToFacing = TRUE;
     }
     if (bSnapToFacing &&
-        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
+        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
     {
         qResult = m_pTarget.m_pObject->GetOrientation();
     }

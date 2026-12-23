@@ -2511,7 +2511,7 @@ void CSWCVisualEffectOnObject::ApplyChunk(unsigned short nVisualEffect)
     {
         CSWCObject* pObject = GetTargetCSWCObject();
 #ifdef _XBOX
-        if (pObject != NULL && pObject->GetArea() != NULL)
+        if (pObject != NULL && pObject->m_pArea != NULL)
 #else
         if (pObject->m_pArea != NULL)
 #endif

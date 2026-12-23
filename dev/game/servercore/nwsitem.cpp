@@ -4535,7 +4535,7 @@ void CSWSItem::InitRepository(OBJECT_ID oidOwner)
         delete m_pItemRepository;
         m_pItemRepository = NULL;
     }
-    EXOXBOXASSERT(g_pRules->m_pBaseItems->GetBaseItem(GetBaseItemType()));
+    EXOXBOXASSERT(g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType()));
     if (g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_bContainer)
     {
         m_pItemRepository = new CItemRepository(oidOwner, FALSE);

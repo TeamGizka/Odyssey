@@ -365,7 +365,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
 
 #ifdef _XBOX
     CSWGuiScene* pHeadScene = &m_viewHead.m_cScene;
-    CAurCamera* pCamera = pHeadScene->GetCamera();
+    CAurCamera* pCamera = pHeadScene->m_pCamera;
     CAurScene* pScene = pHeadScene->m_pScene;
 #else
     CAurScene* pScene = m_viewHead.m_cScene.m_pScene;

@@ -1401,7 +1401,9 @@ Quaternion normalize(Quaternion quaternion)
     if (fScale == 1.0f || fScale == -1.0f)
     {
         quaternion.m_fW = 1.0f;
-        quaternion = Vector(0.0f, 0.0f, 0.0f);
+        quaternion.m_fX = 0.0f;
+        quaternion.m_fY = 0.0f;
+        quaternion.m_fZ = 0.0f;
         return quaternion;
     }
     return quaternion * fScale;

@@ -1451,7 +1451,9 @@ void MdlNodeAnimMesh::InternalControl(Part* pPart, float fTime,
             vOld.m_fY = pVertices[i].m_fY;
             vOld.m_fZ = pVertices[i].m_fZ;
             int nIndex = (i * m_nAnimVertFrames + nFrame) * 3;
-            vNew = Vector(pData[nIndex], pData[nIndex + 1], pData[nIndex + 2]);
+            vNew.m_fX = pData[nIndex];
+            vNew.m_fY = pData[nIndex + 1];
+            vNew.m_fZ = pData[nIndex + 2];
             vOld = Interpolate(vOld, vNew, fBlend);
             pVertices[i].m_fX = vOld.m_fX;
             pVertices[i].m_fY = vOld.m_fY;
@@ -1856,7 +1858,7 @@ void Gob::Animate(float fTimeStep)  // PC 0x004B75D0 GOG 0x004B76E0 Xbox 0x00327
     if (nRun != 0 &&
         (m_lOutOfOrderAnimations[nRun - 1]->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED))
     {
-        m_lOutOfOrderAnimations[nRun - 1]->m_nFlags -= AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED;
+        m_lOutOfOrderAnimations[nRun - 1]->m_nFlags = m_lOutOfOrderAnimations[nRun - 1]->m_nFlags - AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED;
         char sEvent[64];
         sprintf(sEvent, "start%s", m_lOutOfOrderAnimations[nRun - 1]->m_pAnimation->m_sName);
         DoEvent(sEvent, 0);

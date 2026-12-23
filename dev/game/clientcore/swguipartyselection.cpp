@@ -802,7 +802,7 @@ void CSWGuiPartySelection::OnPanelAdded()  // Xbox 0x000F1470
     BOOL bUnescapable = pServer->GetCreatureByGameObjectID(pServer->GetPlayerCreatureId())->GetArea()->m_bUnescapable;
     m_bCanChangeParty = !bUnescapable || m_bPlaySound;
     m_nCannotChangeStrRef = STRREF_CANNOT_CHANGE_PARTY;
-    CSWSCreature* pPC = (CSWSCreature*)g_pAppManager->GetServerExoApp()->GetGameObject(
+    CSWSCreature* pPC = (CSWSCreature*)g_pAppManager->m_pServerExoApp->GetGameObject(
         g_pAppManager->GetServerExoApp()->GetFirstPCObject());
     if (pPC != NULL && !pPC->m_bPlayerCreated)
     {

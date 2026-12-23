@@ -280,7 +280,7 @@ void CSWGuiInGameCredits::UpdateScrolling(float fElapsed)  // Xbox 0x0011D4F0
         m_lbxCredits.HandleInputEvent(GUIEVENT_DOWN, 1);
         m_fScrollTime -= m_fScrollInterval;
         if (m_lbxCredits.m_cScrollBar.m_nCurValue ==
-            m_lbxCredits.m_cScrollBar.GetMaxValue())
+            m_lbxCredits.m_cScrollBar.m_nMaxValue)
         {
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;

@@ -5184,7 +5184,7 @@ void CSWGuiCreateItem::SelectNextItem()
         nTop = 0;
         g_pExoInput->ClearEventRepeat(m_pManager->m_nLastInputEvent);
     }
-    else if (nSelected - nTop >= CREATEITEM_NUM_ITEM_SLOTS)
+    else if (nSelected - nTop > CREATEITEM_NUM_ITEM_SLOTS - 1)
     {
         nTop = nSelected - (CREATEITEM_NUM_ITEM_SLOTS - 1);
     }

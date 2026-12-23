@@ -6197,7 +6197,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
         return FALSE;
     }
 
-    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->GetArea();
+    CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     CSWCPlaceable* pPlaceable = g_pAppManager->GetClientExoApp()
         ->GetPlaceableByGameObjectID(oidPlaceable);
     if (pPlaceable == NULL)

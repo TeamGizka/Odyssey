@@ -477,13 +477,19 @@ void CAurTriangleBin::AddTriangle(const MaxFace& face, PartTriMesh* pTriMesh,
 #ifdef _XBOX
     float* pSource0 = (float*)(pVertices + pNode->m_nVertexStride * face.m_anVertexIndices[0] +
         pNode->m_nVertexDataOffset + pNode->m_nPositionOffset);
-    v0 = Vector(pSource0[0], pSource0[1], pSource0[2]);
+    v0.m_fX = pSource0[0];
+    v0.m_fY = pSource0[1];
+    v0.m_fZ = pSource0[2];
     float* pSource1 = (float*)(pVertices + pNode->m_nVertexStride * face.m_anVertexIndices[1] +
         pNode->m_nVertexDataOffset + pNode->m_nPositionOffset);
-    v1 = Vector(pSource1[0], pSource1[1], pSource1[2]);
+    v1.m_fX = pSource1[0];
+    v1.m_fY = pSource1[1];
+    v1.m_fZ = pSource1[2];
     float* pSource2 = (float*)(pVertices + pNode->m_nVertexStride * face.m_anVertexIndices[2] +
         pNode->m_nVertexDataOffset + pNode->m_nPositionOffset);
-    v2 = Vector(pSource2[0], pSource2[1], pSource2[2]);
+    v2.m_fX = pSource2[0];
+    v2.m_fY = pSource2[1];
+    v2.m_fZ = pSource2[2];
     nVertexPool = pNode->m_pModel->AsModel()->m_nVertexPool;
     GLRender::UnlockPool(nVertexPool);
 #else
@@ -974,9 +980,15 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
         static Vector v0;
         static Vector v1;
         static Vector v2;
-        v0 = Vector(m_lstTriangles[i].m_lstVertices[0], m_lstTriangles[i].m_lstVertices[1], m_lstTriangles[i].m_lstVertices[2]);
-        v1 = Vector(m_lstTriangles[i].m_lstVertices[3], m_lstTriangles[i].m_lstVertices[4], m_lstTriangles[i].m_lstVertices[5]);
-        v2 = Vector(m_lstTriangles[i].m_lstVertices[6], m_lstTriangles[i].m_lstVertices[7], m_lstTriangles[i].m_lstVertices[8]);
+        v0.m_fX = m_lstTriangles[i].m_lstVertices[0];
+        v0.m_fY = m_lstTriangles[i].m_lstVertices[1];
+        v0.m_fZ = m_lstTriangles[i].m_lstVertices[2];
+        v1.m_fX = m_lstTriangles[i].m_lstVertices[3];
+        v1.m_fY = m_lstTriangles[i].m_lstVertices[4];
+        v1.m_fZ = m_lstTriangles[i].m_lstVertices[5];
+        v2.m_fX = m_lstTriangles[i].m_lstVertices[6];
+        v2.m_fY = m_lstTriangles[i].m_lstVertices[7];
+        v2.m_fZ = m_lstTriangles[i].m_lstVertices[8];
         int nGrass = m_lstTriangles[i].m_nTriangle;
         if (nGrass != 0)
         {
@@ -1000,7 +1012,9 @@ void CAurTriangleBin::CreateArrays()  // Xbox 0x002EBA20
             unsigned char nRed = 0, nGreen = 0, nBlue = 0, nAlpha = 127;
             for (int j = 0; j < nGrass; j++)
             {
-                vWeight = Vector((rand() % 10000) * 0.0001f, (rand() % 10000) * 0.0001f, (rand() % 10000) * 0.0001f);
+                vWeight.m_fX = (rand() % 10000) * 0.0001f;
+                vWeight.m_fY = (rand() % 10000) * 0.0001f;
+                vWeight.m_fZ = (rand() % 10000) * 0.0001f;
                 Vector& vNormalized = vWeight;
                 vNormalized = vWeight / (vWeight.m_fX + vWeight.m_fY + vWeight.m_fZ);
                 if (m_nFlags & MULTI_TEXTURE)
