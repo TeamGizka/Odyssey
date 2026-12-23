@@ -1237,7 +1237,8 @@ void PartEmitter::AnimateParticles(float fTimeStep)
         LightningEmitter* pLightning = AsLightningEmitter();
         if (pLightning != 0 && m_pTarget != 0)
         {
-            pLightning->m_vTargetDirection = m_pTarget->GetPosition() - m_vOrigin;
+            Vector vDirection = m_pTarget->GetPosition() - m_vOrigin;
+            pLightning->m_vTargetDirection = vDirection;
             pLightning->m_vStart = m_vOrigin;
         }
         m_bStarted = 1;
@@ -1262,7 +1263,8 @@ void PartEmitter::AnimateParticles(float fTimeStep)
     }
     else
     {
-        m_vLastOrigin = m_vOrigin + m_vInheritPosition - m_vLastInheritPosition;
+        Vector vLastOrigin = m_vOrigin + m_vInheritPosition - m_vLastInheritPosition;
+        m_vLastOrigin = vLastOrigin;
     }
     m_qLastOrientation = m_qOrientation;
 
