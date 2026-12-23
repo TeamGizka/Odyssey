@@ -8786,7 +8786,7 @@ void CCamTransitionManager::NewCameraPointer(int nType)
             CGameObject* pOwner = g_pAppBase->GetCampaign()->m_pConversationObject;
             if (pOwner != NULL)
             {
-                CGameObject* pObject = pOwner;
+                CGameObject* pObject = g_pAppBase->GetCampaign()->m_pConversationObject;
                 oidOwner = pObject->m_oidSelf;
             }
             m_pDialogCamera = new CCutsceneCamera(pCamera->AsCAurObject(), oidOwner);
