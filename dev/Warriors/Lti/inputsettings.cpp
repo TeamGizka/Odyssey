@@ -580,12 +580,27 @@ int InputSettings::GetLastUsedDevice()
     }
     if (m_bJoystickUpdated)
     {
-        if (abs(m_cJoyState.lRx) > 0x4000 || abs(m_cLastJoyState.lRx) > 0x4000 ||
-            abs(m_cJoyState.lRy) > 0x4000 || abs(m_cLastJoyState.lRy) > 0x4000 ||
-            abs(m_cJoyState.lRz) > 0x4000 || abs(m_cLastJoyState.lRz) > 0x4000 ||
-            abs(m_cJoyState.lX) > 0x4000 || abs(m_cLastJoyState.lX) > 0x4000 ||
-            abs(m_cJoyState.lY) > 0x4000 || abs(m_cLastJoyState.lY) > 0x4000 ||
-            abs(m_cJoyState.lZ) > 0x4000 || abs(m_cLastJoyState.lZ) > 0x4000)
+        if (abs(m_cJoyState.lRx) > 0x4000 || abs(m_cLastJoyState.lRx) > 0x4000)
+        {
+            m_nLastDevice = INPUT_DEVICE_JOYSTICK;
+        }
+        else if (abs(m_cJoyState.lRy) > 0x4000 || abs(m_cLastJoyState.lRy) > 0x4000)
+        {
+            m_nLastDevice = INPUT_DEVICE_JOYSTICK;
+        }
+        else if (abs(m_cJoyState.lRz) > 0x4000 || abs(m_cLastJoyState.lRz) > 0x4000)
+        {
+            m_nLastDevice = INPUT_DEVICE_JOYSTICK;
+        }
+        else if (abs(m_cJoyState.lX) > 0x4000 || abs(m_cLastJoyState.lX) > 0x4000)
+        {
+            m_nLastDevice = INPUT_DEVICE_JOYSTICK;
+        }
+        else if (abs(m_cJoyState.lY) > 0x4000 || abs(m_cLastJoyState.lY) > 0x4000)
+        {
+            m_nLastDevice = INPUT_DEVICE_JOYSTICK;
+        }
+        else if (abs(m_cJoyState.lZ) > 0x4000 || abs(m_cLastJoyState.lZ) > 0x4000)
         {
             m_nLastDevice = INPUT_DEVICE_JOYSTICK;
         }
