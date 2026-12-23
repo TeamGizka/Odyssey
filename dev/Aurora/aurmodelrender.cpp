@@ -816,7 +816,8 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != 0)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        float fObjectAlpha = ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= fObjectAlpha;
     }
     if (fAlpha < 0.7f)
     {
