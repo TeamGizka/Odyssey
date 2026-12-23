@@ -39,9 +39,10 @@ BOOL BinaryDataResource::LoadBytes()
     if (pData != NULL)
     {
         EXOASSERT(m_pRes->GetDemands() == 1);
-        SResourceHelperInfo* pPrefix = (SResourceHelperInfo*)(pData - sizeof(SResourceHelperInfo));
-        pPrefix->nType = RESTYPE_PVD;
-        pPrefix->pOwner = this;
+        unsigned char* pPrefix = pData - sizeof(SResourceHelperInfo);
+        *(unsigned short*)pPrefix = RESTYPE_PVD;
+        pPrefix += sizeof(unsigned short);
+        *(BinaryDataResource**)pPrefix = this;
         m_bLoaded = TRUE;
         return TRUE;
     }
