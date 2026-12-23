@@ -4527,7 +4527,12 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
             pTable->GetINTEntry(nRow, "Status", &nStatus);
             int bStackable = 0;
             pTable->GetINTEntry(nRow, "Stackable", &bStackable);
-            if (!((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow)))
+            BOOL bValid = TRUE;
+            if ((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow))
+            {
+                bValid = FALSE;
+            }
+            if (bValid)
             {
                 int nAnimation = 0;
                 pTable->GetINTEntry(nRow, "Animation", &nAnimation);
@@ -4953,11 +4958,6 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
