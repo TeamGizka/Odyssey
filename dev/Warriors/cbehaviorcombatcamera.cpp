@@ -479,7 +479,7 @@ void CCameraCombat::SetCameraOrientation(Vector vPosition, Vector vTarget, float
     m_vReserved108 = m_vReserved232;
     vDirection = vTarget - vPosition;
     vDirection.Normalize();
-    float fBlend = 1.0f - (float)pow(0.5f, fTimeStep * 100.0f);
+    float fBlend = 1.0f - powf(0.5f, fTimeStep * 100.0f);
 
     if (pPlayer)
     {
