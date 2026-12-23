@@ -2933,16 +2933,14 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
                 vMove.FastNormalize();
                 Vector vStep = vMove * fStep * fTimeFactor;
                 vPosition.m_fZ = m_pCreature->m_cPositional.m_vPosition.m_fZ;
-                vNewPosition = vStep + vPosition;
+                vNewPosition = vPosition + vStep;
                 vNewPosition.m_fZ = m_pCreature->m_cPositional.m_vPosition.m_fZ;
-                bMoved = TRUE;
                 if (m_pCreature->SetPrecalculatedPosition(vNewPosition, NULL) == TRUE)
                 {
+                    bMoved = TRUE;
                     float fWanted = fastmag(vPosition - vNewPosition);
                     Vector vReached = m_pCreature->m_cPositional.m_vPosition;
-                    Vector vMoved = vPosition - vReached;
-                    vMoved.m_fZ = 0.0f;
-                    float fMoved = fastmag(vMoved);
+                    float fMoved = fastmag(Vector(vPosition.m_fX - vReached.m_fX, vPosition.m_fY - vReached.m_fY, 0.0f));
                     if (fMoved < fWanted - 0.01f)
                     {
                         AvoidObstacle();
