@@ -2993,7 +2993,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, (unsigned int)-1, 2.0f);
         SetStatus(STATUS_RESERVED81, FALSE, (unsigned int)-1, 2.0f);
         SetTargetLock(TRUE);
-        g_pAppBase->GetCombat()->ResetCombatSystem();
+        g_pAppBase->m_pCombat->ResetCombatSystem();
         m_cAmulet.ResolveCombatGems(TRUE);
         ClearPassiveSelection(TRUE);
 
@@ -3006,9 +3006,9 @@ void CPlayerCreature::SetCombatState(int nCombatState)
             m_nCurrentStyleIndex = GetStyleIndexOfStyleID(GetPreviousStyle());
         }
         g_pAppBase->GetCampaign()->GetActiveArea()->StopAllRoomAnimations();
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))
         {
-            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
+            ((CPanelFloatingText*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
         }
         UpdateHeartbeatFeedback();
         for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
@@ -3064,9 +3064,9 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         }
         g_pAppBase->DeactivateCombatGUI();
         StopHeartbeatFeedback();
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))
         {
-            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
+            ((CPanelFloatingText*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
         }
 
         // the best rewards of the areas that were won decide the victory
