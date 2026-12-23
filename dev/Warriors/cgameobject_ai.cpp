@@ -3538,14 +3538,14 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
         CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
         if (pSpeaker)
         {
-            pSpeaker->SetConversationOwner(m_pParent->m_oidSelf.m_nId);
+            pSpeaker->SetConversationOwner(GetParent()->GetId().GetId());
             if (!lsText.IsEmpty())
             {
                 g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), lsText, sConversation);
             }
             for (unsigned long i = 0; i < nAnimations; i++)
             {
-                CGameObject* pObject = cConversation.GetObject(m_pParent, pAnimations[i].m_nIndex, FALSE);
+                CGameObject* pObject = cConversation.GetObject(GetParent(), pAnimations[i].m_nIndex, FALSE);
                 if (pObject && pObject->AsCCreature() && pObject->IsActive())
                 {
                     if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(255)->GetEmotionalState())
@@ -3574,8 +3574,8 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
             }
             float fDuration;
             pSpeaker->DisplayFloatingText(lsText, oidListener, nGender, sVoiceOver, FALSE, fDuration, TRUE, !pSpeaker->AsCPlayerCreature(), TRUE, bVisible, TRUE);
-            cConversation.RunScript(m_pParent, sScriptEntry);
-            cConversation.RunScript(m_pParent, sScript);
+            cConversation.RunScript(GetParent(), sScriptEntry);
+            cConversation.RunScript(GetParent(), sScript);
             if (pSpeaker->GetCGameObject_AI())
             {
                 pSpeaker->GetCGameObject_AI()->m_oidConversationOwner = 0xFFFFFFFF;
