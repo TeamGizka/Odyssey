@@ -8471,7 +8471,7 @@ CResRef CPlayerCreature::GetAlignmentGuiRoom(int nAlignment)
         {
             pTable->GetCExoStringEntry(nRow, 5, &sRoom);
             cRoom = sRoom;
-            break;
+            return cRoom;
         }
     }
     return cRoom;
