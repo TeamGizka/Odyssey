@@ -58,7 +58,7 @@ float g_afConvolutionWeights[28] =
 // The inverse of the brighten curves in the gamma ramp: 0 never, 1 when the largest error allows it, 2 always
 int g_nInverseBrightenMode = 0;
 int g_nInverseBrightenTolerance = 2;
-float D3DRender::cm_fBrightenFadeTime = 0.0f;
+float D3DRender::cm_fBrightenFadeTime = 1.0f;
 extern float DeltaT;
 int visualizepass6 = 1;
 bool D3DRender::cm_bEnableFlash = false;
