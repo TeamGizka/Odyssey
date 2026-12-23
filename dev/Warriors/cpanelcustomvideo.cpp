@@ -438,9 +438,23 @@ void CPanelCustomVideo::OnRight(CGuiControl* pControl, long nParam)
                 float fRatio;
                 do
                 {
-                    if (!bAspectChanged || nTried != 0)
+                    if (bAspectChanged)
                     {
-                        nMode = (bAspectChanged && !m_cSettings.m_bWidescreen ? nMode - 1 : nMode + 1) % pDevice->m_nModes;
+                        if (nTried != 0)
+                        {
+                            if (m_cSettings.m_bWidescreen)
+                            {
+                                nMode = (nMode + 1) % pDevice->m_nModes;
+                            }
+                            else
+                            {
+                                nMode = (nMode - 1) % pDevice->m_nModes;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        nMode = (nMode + 1) % pDevice->m_nModes;
                     }
                     pMode = pDevice->GetDisplayMode(nMode);
                     fRatio = pMode->GetAspectRatio();
@@ -646,20 +660,6 @@ void CPanelCustomVideo::OnButtonClick(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
