@@ -1000,6 +1000,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                                  int nCodeSize,
                                  CVirtualMachineDebuggingContext* pDebuggingContext)
 {
+    int i;
     int nDebugLineNumber = 0;
     int nDebugInstructPtrLevel = 0;
     if (pDebuggingContext != NULL && pDebuggingContext->m_pDebuggerInstance != NULL &&
@@ -1042,22 +1043,21 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
         {
             return VM_ERROR_TOO_MANY_INSTRUCTIONS;
         }
-        char* pInstruction = pCode + *pnInstructionPtr;
-        unsigned char nOpcode = pInstruction[0];
-        unsigned char nType = pInstruction[1];
+        unsigned char nOpcode = pCode[*pnInstructionPtr];
+        unsigned char nType = pCode[*pnInstructionPtr + 1];
 
         switch (nOpcode)
         {
         case VM_CONST:
             if (nType == VM_STACK_INTEGER)
             {
-                int nValue = VM_CODE_INTEGER(pInstruction + 2);
+                int nValue = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 if (!StackPushInteger(nValue)) return VM_ERROR_STACK_PUSH;
                 *pnInstructionPtr += 6;
             }
             else if (nType == VM_STACK_OBJECT)
             {
-                int nObject = VM_CODE_INTEGER(pInstruction + 2);
+                int nObject = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 unsigned long oidObject = OBJECT_INVALID;
                 if (nObject == 1)
                 {
@@ -1074,13 +1074,12 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             else if (nType == VM_STACK_FLOAT)
             {
                 CVirtualMachineStackValue cValue;
-                cValue.m_nInteger = VM_CODE_INTEGER(pInstruction + 2);
+                cValue.m_nInteger = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 if (!StackPushFloat(cValue.m_fFloat)) return VM_ERROR_STACK_PUSH;
                 *pnInstructionPtr += 6;
             }
             else if (nType == VM_STACK_STRING)
             {
-                int i = 0;
                 CExoString sValue;
                 short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
                 char* sText = new char[nSize + 1];
@@ -1101,7 +1100,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             break;
         case VM_MOVSP:
             {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 m_cStack.SetStackPointer(m_cStack.m_nStackPointer - (-nOffset >> 2));
                 *pnInstructionPtr += 6;
             }
@@ -1109,8 +1108,8 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
         case VM_CPDOWNSP:
         case VM_CPDOWNBP:
             {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
-                short nSize = VM_CODE_SHORT(pInstruction + 6);
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
                 int nDestination = 0;
                 if (nOpcode == VM_CPDOWNSP)
                 {
@@ -1125,7 +1124,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 {
                     return VM_ERROR_STACK_POP;
                 }
-                for (int i = 0; i < nSize; i++)
+                for (i = 0; i < nSize; i++)
                 {
                     m_cStack.AssignLocationToLocation(
                         m_cStack.m_nStackPointer + i - nSize, nDestination + i);
@@ -1163,8 +1162,8 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
         case VM_CPTOPSP:
         case VM_CPTOPBP:
             {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
-                short nSize = VM_CODE_SHORT(pInstruction + 6);
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
                 int nSource = 0;
                 if (nOpcode == VM_CPTOPSP)
                 {
@@ -1177,7 +1176,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 nSize >>= 2;
                 if (nSource < 0) return VM_ERROR_STACK_POP;
                 int nDestination = m_cStack.m_nStackPointer;
-                for (int i = 0; i < nSize; i++)
+                for (i = 0; i < nSize; i++)
                 {
                     m_cStack.AssignLocationToLocation(nSource + i, nDestination + i);
                 }
@@ -1186,8 +1185,8 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             break;
         case VM_ACTION:
             {
-                short nCommand = VM_CODE_SHORT(pInstruction + 2);
-                unsigned char nArguments = pInstruction[4];
+                short nCommand = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
+                unsigned char nArguments = pCode[*pnInstructionPtr + 4];
                 if (!m_pCommandImplementer) return VM_ERROR_NO_COMMAND_IMPLEMENTER;
                 int nResult = m_pCommandImplementer->ExecuteCommand(nCommand, nArguments);
                 if (nResult < 0) return nResult;
@@ -1215,14 +1214,14 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             }
             break;
         case VM_JMP:
-            *pnInstructionPtr += VM_CODE_INTEGER(pInstruction + 2);
+            *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
             break;
         case VM_RETN:
             if (!PopInstructionPtr(pnInstructionPtr)) return VM_ERROR_STACK_POP;
             break;
         case VM_JSR:
             {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 *pnInstructionPtr += 6;
                 if (!PushInstructionPtr(*pnInstructionPtr)) return VM_ERROR_STACK_PUSH;
                 *pnInstructionPtr += nOffset - 6;
@@ -1239,13 +1238,13 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
                 short nSize = 4;
                 if (nType == VM_OPERAND_STRUCTURE_STRUCTURE)
                 {
-                    nSize = VM_CODE_SHORT(pInstruction + 2);
+                    nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
                 }
                 int nTop = m_cStack.m_nStackPointer;
                 BOOL bEqual = TRUE;
                 if (nTop < (nSize >> 1)) return VM_ERROR_STACK_POP;
                 nSize >>= 2;
-                for (int i = 0; i < nSize; i++)
+                for (i = 0; i < nSize; i++)
                 {
                     nTop--;
                     int nValueType = m_cStack.m_pTypes[nTop];
@@ -1533,8 +1532,8 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             }
             else if (nType == VM_OPERAND_VECTOR_FLOAT || nType == VM_OPERAND_FLOAT_VECTOR)
             {
-                Vector vValue;
                 float fValue = 0.0f;
+                Vector vValue;
                 if (nType == VM_OPERAND_VECTOR_FLOAT)
                 {
                     if (!StackPopFloat(&fValue) || !StackPopVector(&vValue)) return VM_ERROR_STACK_POP;
@@ -1609,15 +1608,9 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
         case VM_STORE_STATE:
             {
                 m_nSavedInstructionPtr = *pnInstructionPtr + nType;
-                char* pOperands = pCode + *pnInstructionPtr;
-                int nLow = 0;
-                int nStackPointer = VM_CODE_INTEGER(pOperands + 6);
-                int nStackSize = ((pOperands[2] << 24) & 0xff000000) + ((pOperands[3] << 16) & 0x00ff0000) +
-                    ((pOperands[4] << 8) & 0x0000ff00);
-                nLow = pOperands[5];
-                if (nLow < 0) nLow &= 0x000000ff;
-                else nLow &= 0x000000ff;
-                m_nSavedStackSize = nStackSize + nLow;
+                int nStackSize = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                int nStackPointer = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 6);
+                m_nSavedStackSize = nStackSize;
                 m_nSavedStackPointer = nStackPointer;
                 *pnInstructionPtr += 10;
             }
@@ -1635,9 +1628,9 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
             break;
         case VM_DESTRUCT:
             {
-                short nSize = VM_CODE_SHORT(pInstruction + 2) >> 2;
-                short nOffset = VM_CODE_SHORT(pInstruction + 4) >> 2;
-                short nSavedSize = VM_CODE_SHORT(pInstruction + 6) >> 2;
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2) >> 2;
+                short nOffset = VM_CODE_SHORT(pCode + *pnInstructionPtr + 4) >> 2;
+                short nSavedSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6) >> 2;
                 int nTop = m_cStack.m_nStackPointer;
                 if (nOffset + nSavedSize < nSize)
                 {
@@ -1662,7 +1655,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
         case VM_INCIBP:
             if (nType == VM_STACK_INTEGER)
             {
-                int nOffset = VM_CODE_INTEGER(pInstruction + 2);
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
                 int nLocation = 0;
                 if (nOpcode == VM_INCISP || nOpcode == VM_DECISP)
                 {
@@ -1726,6 +1719,13 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 
     return nReturn;
 }
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
