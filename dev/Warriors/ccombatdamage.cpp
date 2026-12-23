@@ -68,7 +68,8 @@ void CKnockbackInfo::Clean()
 // PC 0x00447990
 void CKnockbackInfo::ResolveOrientation(int nDirection)
 {
-    Vector vOrientation = m_pCreature->m_cPositional.m_vOrientation;
+    CCreature* pCreature = m_pCreature;
+    Vector vOrientation = pCreature->m_cPositional.m_vOrientation;
     switch (nDirection)
     {
     case KNOCKBACK_DIRECTION_FRONT:
