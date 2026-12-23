@@ -155,7 +155,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     }
     Vector* pCoords = (Vector*)D3DRender::LockPool(vertexToken, 0, 0, D3DLOCK_DISCARD);
     Vector* pNormals = (Vector*)D3DRender::LockPool(normalToken, 0, 0, D3DLOCK_DISCARD);
-    unsigned long nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
+    unsigned long nPool = pNode->m_pModel->AsModel()->GetVertexPool();
     unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
 
     Vector coord;
@@ -166,7 +166,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     unsigned short* pIndices = (unsigned short*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_READONLY);
     for (int i = 0; i < pNode->m_nIndexCount; i++)
     {
-        int nVertex = pIndices[i];
+        unsigned short nVertex = pIndices[i];
         Vector* pPosition = (Vector*)(pVertices + pNode->m_nVertexOffset +
             nVertex * pNode->m_nVertexStride + pNode->m_nPositionOffset);
         Vector* pNormal = (Vector*)(pVertices + pNode->m_nVertexOffset +
@@ -182,8 +182,9 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
             float fWeight = pWeights[k];
             if (fWeight != 0.0f)
             {
-                int nBone = pNode->m_anBoneRemap[((unsigned short*)(pVertices + pNode->m_nVertexOffset +
-                    nVertex * pNode->m_nVertexStride + pNode->m_nBoneIndexOffset))[k]];
+                unsigned short* pBoneIndices = (unsigned short*)(pVertices + pNode->m_nVertexOffset +
+                    nVertex * pNode->m_nVertexStride + pNode->m_nBoneIndexOffset);
+                int nBone = pNode->m_anBoneRemap[pBoneIndices[k]];
                 newcoord += fWeight * (tbones[nBone] + rbones[nBone] * coord);
                 newnormal += fWeight * (rbones[nBone] * normal);
             }
