@@ -269,7 +269,7 @@ void CPanelAreaMap::WayPointUpdate(int bFillList)
     while (pObject)
     {
         CWaypoint* pWaypoint = (CWaypoint*)pObject;
-        if (pWaypoint->m_bMapNoteEnabled && pWaypoint->m_bMapNoteDisplay && !pWaypoint->GetMapNote().IsEmpty())
+        if (pWaypoint->GetMapNoteEnabled() && pWaypoint->GetMapNoteDisplay() && !pWaypoint->GetMapNote().IsEmpty())
         {
             Vector vPosition = pWaypoint->m_cPositional.m_vPosition;
             WorldSpaceToMapSpace(vPosition, vMap);

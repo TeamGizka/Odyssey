@@ -26,6 +26,8 @@ public:
     CExoLocString GetMapNote() { return m_lsMapNote; }
     CExoString GetMapNoteString();
     CResRef GetMapNoteIcon();
+    BOOL GetMapNoteEnabled() { return m_bMapNoteEnabled; }
+    BOOL GetMapNoteDisplay() { return m_bMapNoteDisplay; }
     void SetMapNoteDisplay(BOOL bDisplay) { m_bMapNoteDisplay = bDisplay; }
 
     CExoLocString m_lsMapNote;              // +64
