@@ -1008,11 +1008,12 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
         nDebugLineNumber = pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr, FALSE);
         nDebugInstructPtrLevel = m_nReturnStackPointer;
     }
-    for (;;)
+    BOOL bAlwaysTrue = TRUE;
+    while (bAlwaysTrue)
     {
         if (*pnInstructionPtr == -1)
         {
-            break;
+            return 0;
         }
         if (pDebuggingContext != NULL && pDebuggingContext->m_pDebuggerInstance != NULL &&
             (pDebuggingContext->m_bStepInto == TRUE || pDebuggingContext->m_bStepOver == TRUE))
@@ -1721,7 +1722,6 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 
     return nReturn;
 }
-//
 //
 //
 //
