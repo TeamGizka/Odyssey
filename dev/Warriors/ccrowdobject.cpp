@@ -1629,7 +1629,6 @@ void CCrowdObject::Init()
 //
 //
 //
-//
 // PC 0x004D7A60
 void CCrowdObject::LoadAppearance()
 {
@@ -1788,15 +1787,20 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    int nCount = m_nPoints;
     m_vCentre = Vector(0.0f, 0.0f, 0.0f);
+    int nCount = m_nPoints;
     for (int i = 0; i < m_nPoints; i++)
     {
-        m_vCentre += m_vPolygon[i];
+        m_vCentre.m_fX += m_vPolygon[i].m_fX;
+        m_vCentre.m_fY += m_vPolygon[i].m_fY;
+        m_vCentre.m_fZ += m_vPolygon[i].m_fZ;
     }
     if (nCount > 0)
     {
-        m_vCentre = m_vCentre * (1.0f / nCount);
+        float fScale = 1.0f / nCount;
+        m_vCentre.m_fX *= fScale;
+        m_vCentre.m_fY *= fScale;
+        m_vCentre.m_fZ *= fScale;
     }
     m_fRadius = magnitude(m_vPolygon[0] - m_vCentre);
 
@@ -1839,10 +1843,10 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
         m_cGoals[0].m_fLoiter = 10.0f;
         memset(m_cGoals[0].m_nActions, 1, sizeof(m_cGoals[0].m_nActions));
         m_nGoals = 1;
-        if (m_nGoals == 0)
-        {
-            m_nVehicles = 0;
-        }
+    }
+    if (m_nGoals == 0)
+    {
+        m_nVehicles = 0;
     }
 
     int bFlat;
@@ -1884,11 +1888,6 @@ BOOL CCrowdObject::Save(CResGFF* pRes, CResStruct* pStruct)
     return bResult;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
