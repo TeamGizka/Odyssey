@@ -40,6 +40,7 @@ void LtiDebug_Init()
 // PC 0x00595550
 static void LtiDebug_DumpStack()
 {
+    int nFrames = 0;
     STACKFRAME64 cFrame;
     memset(&cFrame, 0, sizeof(cFrame));
     cFrame.AddrPC.Offset = s_cContext.Eip;
@@ -48,7 +49,6 @@ static void LtiDebug_DumpStack()
     cFrame.AddrFrame.Mode = AddrModeFlat;
     cFrame.AddrStack.Offset = s_cContext.Esp;
     cFrame.AddrStack.Mode = AddrModeFlat;
-    int nFrames = 0;
     while (StackWalk64(IMAGE_FILE_MACHINE_I386, s_hProcess, s_hThread, &cFrame, &s_cContext, NULL, SymFunctionTableAccess64, SymGetModuleBase64, NULL))
     {
         DWORD64 dwAddress = cFrame.AddrPC.Offset;
