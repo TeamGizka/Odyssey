@@ -300,7 +300,7 @@ CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnDown);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnB);
-    m_lbStyles.m_bActivateSelection = FALSE;
+    m_lbStyles.SetActivateSelection(FALSE);
     StopLoadFromLayout();
     InitData();
     LoadListBox();
@@ -309,15 +309,11 @@ CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
     if (pSelector != NULL)
     {
         pSelector->ShowStyleName(FALSE);
-        if (pSelector->m_cEventScheduler.GetNumPendingEvents() > 0)
-        {
-            m_bFaded = TRUE;
-            pSelector->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        }
-        else
-        {
-            m_bFaded = FALSE;
-        }
+    }
+    if (pSelector != NULL && pSelector->m_cEventScheduler.GetNumPendingEvents() > 0)
+    {
+        m_bFaded = TRUE;
+        pSelector->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     }
     else
     {
