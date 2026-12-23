@@ -1874,7 +1874,8 @@ void CPanelOptionsAudio::WriteOptions()
         {
             nValue = m_lbSliders.GetControl(nIndex)->AsSlider()->m_nCurValue;
         }
-        switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
+        CGuiLabelHilight* pLabel = m_lbLabels.GetControl(nIndex)->AsLabelHilight();
+        switch (pLabel->m_cText.m_cParams.m_nStrRef)
         {
             case 0x87:
                 g_pAppBase->GetGameOptions()->m_nSoundFXVolume = nValue;
@@ -2077,7 +2078,6 @@ void CPanelOptionsVideo::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 //
 //
 //
