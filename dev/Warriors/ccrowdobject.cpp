@@ -637,14 +637,15 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     if (magnitude(m_vSteer) > MAX_FORCE)
     {
-        m_vSteer = MAX_FORCE * normalize(m_vSteer);
+        m_vSteer = normalize(m_vSteer) * MAX_FORCE;
     }
 
-    m_vVelocity += GetSteer() / MASS;
+    Vector vAcceleration = GetSteer() / MASS;
+    m_vVelocity += vAcceleration;
 
     if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->m_fWalkSpeed * g_pAppBase->GetElapsed() && !m_bNearPlayer)
     {
-        m_vVelocity = m_pAppearance->m_fWalkSpeed * normalize(GetVelocity()) * g_pAppBase->m_fElapsed;
+        m_vVelocity = normalize(GetVelocity()) * m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fElapsed;
     }
     else if (m_pAppearance && m_bNearPlayer)
     {
@@ -684,7 +685,6 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     UpdateModel(pRes, pCrowd->m_bFlat);
     return m_vSteer;
 }
-
 // PC 0x004D7660
 CCrowdObject::CCrowdObject()
 {
