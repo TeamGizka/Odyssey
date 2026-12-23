@@ -29557,7 +29557,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
         {
             if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
             {
-                if (((*plEffects)[nEffect]->m_nSubType & CGameEffect::DURATION_MASK) == CGameEffect::DURATION_TYPE_PERMANENT ||
+                if ((*plEffects)[nEffect]->GetDurationType() == CGameEffect::DURATION_TYPE_PERMANENT ||
                     (*plEffects)[nEffect]->IsTemporaryDuration())
                 {
                     break;
