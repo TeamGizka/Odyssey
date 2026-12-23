@@ -1628,7 +1628,8 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
         pB[nStep] = 0.0f;
         for (i = 0; i < lstVectors.m_nCount; i++)
         {
-            lstVectors[i][nStep] /= fPivot;
+            float* pFree = lstVectors[i];
+            pFree[nStep] /= fPivot;
         }
     }
 
