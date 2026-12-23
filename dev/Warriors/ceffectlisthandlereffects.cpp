@@ -5681,11 +5681,11 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
         return DELETE_EFFECT;
     }
     C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
-    int bScaled = 0;
     int nRow = pEffect->GetRowIndex();
-    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
-    int bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) != 0;
     CCreature* pCreature = pObject->AsCCreature();
+    int bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) != 0;
+    int bScaled = 0;
+    pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
     int bDamage = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGE, &bDamage);
     int nFloaty = 0;
@@ -5790,18 +5790,19 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                     int nType = -1;
                     int nAnimation = 1;
                     CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
-                    CCutsceneStyleMove* pMove = NULL;
+                    BOOL bReaction = FALSE;
                     if (pCreator && pCreator->m_nCutsceneMove != -1)
                     {
-                        pMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(pCreator->m_nCutsceneMove);
+                        CCutsceneStyleMove* pMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(pCreator->m_nCutsceneMove);
+                        if (pMove->m_nReactionAnim > 0)
+                        {
+                            nAnimation = pMove->m_nReactionAnim;
+                            nType = 1;
+                            pMove->m_bReactionPlayed = TRUE;
+                            bReaction = TRUE;
+                        }
                     }
-                    if (pMove && pMove->m_nReactionAnim > 0)
-                    {
-                        nType = 1;
-                        nAnimation = pMove->m_nReactionAnim;
-                        pMove->m_bReactionPlayed = TRUE;
-                    }
-                    else
+                    if (!bReaction)
                     {
                         pCreature->ResolveDamageAnimation((int)fModified, pEffect->GetInteger(1), pEffect->GetInteger(2), pEffect->GetInteger(3), &nType, &nAnimation);
                     }
