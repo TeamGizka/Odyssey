@@ -398,8 +398,8 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
             vSpringDist.m_fX = fBottomX - fTopX;
             vSpringDist.m_fY = fBottomY - fTopY;
             vSpringDist.m_fZ = 0.0f;
-            vForceDirection = vWind;
-            vForceDirection += vSpringDist;
+            vForceDirection = vSpringDist;
+            vForceDirection += vWind;
             vForceDirection += vPoint;
             if (vForceDirection.m_fX != 0.0f || vForceDirection.m_fY != 0.0f || vForceDirection.m_fZ != 0.0f)
             {
