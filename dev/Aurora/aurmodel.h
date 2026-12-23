@@ -130,7 +130,7 @@ public:
     unsigned short m_nKeyIndex;
     unsigned short m_nColumnIndex;
     unsigned char m_nValueFormat;
-    unsigned char m_anReserved[3];
+    // 3 bytes of padding
 };
 
 class AurGenericKey
