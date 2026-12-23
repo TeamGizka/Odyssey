@@ -604,9 +604,12 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
 int CFontCache::PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont)
 {
     int bLoading = FALSE;
-    for (; *sChars != 0; sChars++)
+    wchar_t* pChar;
+    for (pChar = sChars; *pChar != 0; pChar++)
     {
-        CharPair cPair = { *sChars, pMetaFont->GetFontID(*sChars) };
+        CharPair cPair;
+        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+        cPair.m_wChar = *pChar;
         CharInfo* pInfo = GetChar(cPair);
         if (pInfo == NULL)
         {
