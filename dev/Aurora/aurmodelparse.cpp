@@ -390,9 +390,6 @@ void CNodeMaterial::ParseField(char* sField)
 // PC 0x005B7770
 MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
 {
-    int nChildren;
-    int i;
-    MdlNode* pFound;
 
     if (pNode == 0)
     {
@@ -404,10 +401,10 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
         return pNode;
     }
 
-    nChildren = pNode->m_lChildren.m_nCount;
-    for (i = 0; i < nChildren; i++)
+    int nChildren = pNode->m_lChildren.m_nCount;
+    for (int i = 0; i < nChildren; i++)
     {
-        pFound = FindMdlNode(pNode->m_lChildren.m_pList[i], sName);
+        MdlNode* pFound = FindMdlNode(pNode->m_lChildren.m_pList[i], sName);
         if (pFound != 0)
         {
             return pFound;
@@ -496,13 +493,11 @@ void CullUnnecessaryVectorKeys(List<AurGenericKey>& keys)
 // PC 0x005B7DB0
 Model* BinarySearchModel(char* sName, int nFirst, int nLast)
 {
-    int nMiddle;
-    int nCompare;
 
     while (nLast >= nFirst)
     {
-        nMiddle = (nFirst + nLast) / 2;
-        nCompare = stricmp(sName, Models[nMiddle]->m_sName);
+        int nMiddle = (nFirst + nLast) / 2;
+        int nCompare = stricmp(sName, Models[nMiddle]->m_sName);
         if (nCompare == 0)
         {
             return Models[nMiddle];
@@ -1679,11 +1674,10 @@ void Animation::InternalParseField(char* sField)
 // PC 0x005BED70
 void BinaryInsertModel(Model* pModel, int nFirst, int nLast)
 {
-    int nMiddle;
 
     while (nLast >= nFirst)
     {
-        nMiddle = (nFirst + nLast) / 2;
+        int nMiddle = (nFirst + nLast) / 2;
         if (stricmp(pModel->m_sName, Models[nMiddle]->m_sName) < 0)
             nLast = nMiddle - 1;
         else

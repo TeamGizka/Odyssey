@@ -38,9 +38,7 @@ BOOL CResNSS::OnResourceFreed()
 
 BOOL CResNSS::OnResourceServiced()
 {
-    unsigned char* pData;
-
-    pData = (unsigned char*)m_pResource;
+    unsigned char* pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
         return FALSE;

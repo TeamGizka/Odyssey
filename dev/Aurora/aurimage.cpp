@@ -338,7 +338,6 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
                    unsigned char* pImage)
 {
     TGAOutHeader header;
-    FILE* pFile;
     int nSize;
     unsigned char* pBuffer;
 
@@ -357,7 +356,7 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
     header.nBitsPerPixel = 8 * nBPP;
     header.nDescriptor = 0;
 
-    pFile = fopen(sFileName, "wb");
+    FILE* pFile = fopen(sFileName, "wb");
     fwrite(&header, 0x12, 1, pFile);
     nSize = nBPP * nHeight * nWidth;
     pBuffer = (unsigned char*)operator new(nSize);

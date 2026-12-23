@@ -58,7 +58,6 @@ void TextureController::SetImage()
 // PC 0x0061A380
 void PerlinTextureController::Init()
 {
-    int nSize;
 
     if (m_bDistort != 0)
     {
@@ -66,7 +65,7 @@ void PerlinTextureController::Init()
     }
 
     m_fElapsed = 0.0f;
-    nSize = m_pTexture->GetWidth() * m_pTexture->GetHeight();
+    int nSize = m_pTexture->GetWidth() * m_pTexture->GetHeight();
     m_pPerlinImage = new unsigned char[nSize];
     m_pWorkImage = new unsigned char[nSize];
     BuildPerlinImage(m_pPerlinImage, m_pTexture->GetWidth());
@@ -114,8 +113,6 @@ void WaterTextureController::Init()
 {
     int nWidth = m_nWaterWidth;
     int nHeight = m_nWaterHeight;
-    int i;
-    int j;
 
     m_nUpdateCount = 0;
     int nPixels = m_nWaterWidth * nHeight;
@@ -127,9 +124,9 @@ void WaterTextureController::Init()
     m_pfVelocity = new float[nPixels];
     m_pfHeight = new float[nPixels];
     m_pfNextHeight = new float[nPixels];
-    for (i = 0; i < nHeight; i++)
+    for (int i = 0; i < nHeight; i++)
     {
-        for (j = 0; j < nWidth; j++)
+        for (int j = 0; j < nWidth; j++)
         {
             m_pfVelocity[i * nWidth + j] = 0.0f;
             m_pfHeight[i * nWidth + j] = 127.0f;
@@ -149,9 +146,6 @@ void WaveTextureController::Init()
     int nWidth = m_pTexture->GetWidth();
     int nHeight = m_pTexture->GetHeight();
     int nPixels = nHeight * nWidth;
-    unsigned char* pImage;
-    int i;
-    int j;
 
     if (m_bDistort != 0)
     {
@@ -160,10 +154,10 @@ void WaveTextureController::Init()
 
     m_pfWaveImage = new float[nPixels];
     m_pfOffsetImage = new float[nPixels];
-    pImage = m_pTexture->GetImage();
-    for (i = 0; i < nHeight; i++)
+    unsigned char* pImage = m_pTexture->GetImage();
+    for (int i = 0; i < nHeight; i++)
     {
-        for (j = 0; j < nWidth; j++)
+        for (int j = 0; j < nWidth; j++)
         {
             m_pfOffsetImage[i * nWidth + j] = 127.0f;
             if (pImage != NULL)
@@ -306,8 +300,6 @@ void ArturoTextureController::Init()
     int nImageHeight = m_pTexture->GetHeight();
     int nPixels = m_nArturoHeight * m_nArturoWidth;
     int nImageSize = nImageHeight * nImageWidth;
-    int i;
-    int j;
 
     m_fArturoFrame = 0;
     if (m_bDistort != 0)
@@ -319,9 +311,9 @@ void ArturoTextureController::Init()
     m_pfArturoPrevious = new float[nPixels];
     m_pfArturoNext = new float[nPixels];
     m_pArturoIndex = new unsigned char[nImageSize];
-    for (i = 0; i < m_nArturoHeight; i++)
+    for (int i = 0; i < m_nArturoHeight; i++)
     {
-        for (j = 0; j < m_nArturoWidth; j++)
+        for (int j = 0; j < m_nArturoWidth; j++)
         {
             float fX = (float)j / m_nArturoWidth * 2.0f - 1.0f;
             float fY = (float)i / m_nArturoHeight * 2.0f - 1.0f;

@@ -77,8 +77,6 @@ void PrintStringScreenPos_UseCacheFont(char* szString, int nX, int nY)
 void AurPrintString(char* szString, int nColumn, int nRow)
 {
     int aViewport[4];
-    int nRows;
-    int nColumns;
 
     if (g_bEnableAurPostString == 0)
     {
@@ -96,8 +94,8 @@ void AurPrintString(char* szString, int nColumn, int nRow)
     D3DRender::GetViewPort(aViewport);
     if (aViewport[2] >= 300 && aViewport[3] >= 100)
     {
-        nRows = aViewport[3] / 14;
-        nColumns = aViewport[2] / 10;
+        int nRows = aViewport[3] / 14;
+        int nColumns = aViewport[2] / 10;
         if (nRow >= nRows)
         {
             nRow = nRows - 1;
@@ -137,7 +135,6 @@ void AurPrintString(char* szString, int nColumn, int nRow)
 void PostedString::Post()
 {
     float fElapsedRatio;
-    float fRed;
     float fGreen;
     float fBlue;
     float fAlpha;
@@ -156,7 +153,7 @@ void PostedString::Post()
     fBlue = fElapsedRatio * m_fEndBlue + (1.0f - fElapsedRatio) * m_fStartBlue;
     fGreen =
         (1.0f - fElapsedRatio) * m_fStartGreen + fElapsedRatio * m_fEndGreen;
-    fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
+    float fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
     D3DRender::SetColor4f(fRed, fGreen, fBlue, fAlpha);
     cOldColor = g_cSavedCol;
     g_cSavedCol.m_fRed =
@@ -217,7 +214,6 @@ void AurStringsFree()
 // PC 0x005E4BD0
 void AurRenderStrings()
 {
-    int i;
 
     if (g_ltiShowHud != 0)
     {
@@ -228,7 +224,7 @@ void AurRenderStrings()
         D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
         D3DRender::LoadMatrixIdentity();
         CFCStringBase::SetRenderStates(D3DRender::cm_lpd3dDevice, TRUE);
-        i = posts.m_nCount;
+        int i = posts.m_nCount;
         while (i != 0)
         {
             posts.m_pList[--i]->Post();
@@ -244,14 +240,13 @@ void AurRenderStrings()
 PostedString::PostedString(char* szString, int nColumn, int nRow,
                            float fDuration)
 {
-    int i;
     PostedString* pPostedString;
     safestrcpy(m_szString, szString, sizeof(m_szString));
     m_fDuration = fDuration;
     m_fTimeRemaining = fDuration;
     m_nColumn = nColumn;
     m_nRow = nRow;
-    i = posts.m_nCount;
+    int i = posts.m_nCount;
     m_nLength = strlen(szString);
     while (i != 0)
     {

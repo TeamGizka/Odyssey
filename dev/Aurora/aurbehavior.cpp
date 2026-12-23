@@ -272,7 +272,6 @@ int CAurBehavior::Control(float fTimeStep)
 // PC 0x005DE1B0
 int CAurBehaviorAttach::Control(float fTimeStep)
 {
-    Gob* pGob;
     bool bAnimate = true;
     if (currentscene)
     {
@@ -281,7 +280,7 @@ int CAurBehaviorAttach::Control(float fTimeStep)
             bAnimate = false;
         }
     }
-    pGob = (Gob*)m_pObject;
+    Gob* pGob = (Gob*)m_pObject;
     SafePointer<CAurObject> pObject(m_pObject);
     if (bAnimate)
     {

@@ -31,9 +31,7 @@ int CResMDL::IsLoaded()
 }
 int CResMDL::OnResourceServiced()
 {
-    unsigned char* pData;
-
-    pData = (unsigned char*)m_pResource;
+    unsigned char* pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
         return 0;
