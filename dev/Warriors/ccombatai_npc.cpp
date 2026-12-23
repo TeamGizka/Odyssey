@@ -2258,24 +2258,27 @@ void CCombatAI::AvoidObstacle()
             CCombatAIElement cElement;
             if (m_pCreature->IsPointInActiveCombatAreas(m_vMovePosition) && m_pCreature->SafePoint(m_vMovePosition, TRUE, (unsigned long)-1))
             {
+                cElement.m_nMove = -1;
+                cElement.m_nType = COMBATAI_ELEMENT_MOVE;
+                cElement.m_fDistance = 0.0f;
                 cElement.m_vPosition = m_vMovePosition;
+                m_pCombatQueue->m_lElements.Add(cElement);
             }
             else
             {
+                cElement.m_nMove = -1;
+                cElement.m_nType = COMBATAI_ELEMENT_MOVE;
+                cElement.m_fDistance = 0.0f;
                 cElement.m_vPosition = m_pTarget->m_cPositional.m_vPosition;
+                m_pCombatQueue->m_lElements.Add(cElement);
             }
-            cElement.m_fDistance = 0.0f;
-            cElement.m_nType = COMBATAI_ELEMENT_MOVE;
-            cElement.m_nMove = -1;
-            m_pCombatQueue->m_lElements.Add(cElement);
             m_nReserved260 = FALSE;
             CleanMovementVariables();
             return;
         }
         else
         {
-            int nMoveState = m_nMoveState;
-            if (nMoveState == 0)
+            if (m_nMoveState == 0)
             {
                 m_nReserved260 = TRUE;
             }
@@ -2293,7 +2296,7 @@ void CCombatAI::AvoidObstacle()
 
 
 
-            } while (nMove == nMoveState);
+            } while (nMove == m_nMoveState);
             float fDistance = (float)(rand() % 3);
             if (nMove == COMBATAI_MOVE_CLOSER)
             {
