@@ -11039,6 +11039,7 @@ BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004CA0B0
 int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation, int nStyle)
 {
+    CGameEffect* pEffect;
     BOOL bCombo = FALSE;
     if (AsCPlayerCreature())
     {
@@ -11050,7 +11051,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
             {
                 pTarget->m_nReserved1648 = nStyle;
                 float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
-                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONIC_SETUP, nSetup);
+                pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONIC_SETUP, nSetup);
                 pEffect->m_fDelay = fDuration;
                 pEffect->m_nSpellId = nStyle;
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
@@ -11076,7 +11077,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                         pCombos->GetINTEntry(nCombo, "Parameter", &nParameter);
                         if (nEffect > 0)
                         {
-                            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
+                            pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
                             if (pEffect)
                             {
                                 if (pTarget->m_cStatusList.HasStatus(STATUS_BLOCKING))
@@ -12295,7 +12296,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
 //
 //
 //
