@@ -11783,13 +11783,11 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
 //
 //
 //
-//
-//
-//
     // The five by five blur: four samples of the picture in each pass.
     int nX = -2;
     int nY = -2;
     ConvolutionVertex aVertices[4];
+    D3DXVECTOR4 vWeight;
     for (int nSample = 0; nSample < 25; nSample += 4)
     {
         if (nSample == 4)
@@ -11800,8 +11798,10 @@ void D3DRender::RenderOverlayConvolution(IDirect3DTexture9* pTexture)
         int i;
         for (i = 0; i < 4; i++)
         {
-            D3DXVECTOR4 vWeight(g_afConvolutionWeights[nSample + i], g_afConvolutionWeights[nSample + i],
-                                g_afConvolutionWeights[nSample + i], g_afConvolutionWeights[nSample + i]);
+            vWeight.x = g_afConvolutionWeights[nSample + i];
+            vWeight.y = g_afConvolutionWeights[nSample + i];
+            vWeight.z = g_afConvolutionWeights[nSample + i];
+            vWeight.w = g_afConvolutionWeights[nSample + i];
             cm_lpd3dDevice->SetPixelShaderConstantF(i, vWeight, 1);
         }
         int anOffsetX[4];
