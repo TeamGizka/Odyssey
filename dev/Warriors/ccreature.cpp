@@ -1158,8 +1158,8 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
         Vector vCurrent = m_cPositional.m_vOrientation;
         vCurrent.m_fZ = 0.0f;
         vCurrent.Normalize();
-        float fAngle = vCurrent * vOrient;
-        fAngle = min(1.0f, max(-1.0f, fAngle));
+        float fDot = vCurrent * vOrient;
+        float fAngle = min(1.0f, max(-1.0f, fDot));
         float fTurn = (float)acos(fAngle);
         fAngle = min(m_pAppearance->m_nSpinRate * g_pAppBase->GetFrameTime(), MAX_TURN_PER_FRAME) * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
         if (!(fTurn > fAngle) && nTurnDirection == TURN_NEAREST)
