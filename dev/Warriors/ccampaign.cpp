@@ -4475,22 +4475,21 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
         {
             vSnap *= fastmag(m_pCamera->GetPosition() - g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition);
             Vector vCamera = vSnap + g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
-            float fHeight;
             if (m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
             {
-                fHeight = ((CCameraKingdom*)m_pCamera->GetBehavior(-1))->GetDesiredCameraHeight(vCamera, FALSE);
+                vCamera.m_fZ = ((CCameraKingdom*)m_pCamera->GetBehavior(-1))->GetDesiredCameraHeight(vCamera, FALSE);
             }
             else if (g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vCamera, FALSE, FALSE) == -9.0f)
             {
-                fHeight = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition.m_fZ + 1.3f;
+                vCamera.m_fZ = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition.m_fZ + 1.3f;
             }
             else
             {
-                fHeight = m_pCamera->GetPosition().m_fZ;
+                vCamera.m_fZ = m_pCamera->GetPosition().m_fZ;
             }
             CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            Vector vDirection = pPlayerCreature->m_cPositional.m_vPosition - Vector(vCamera.m_fX, vCamera.m_fY, fHeight);
-            m_pCamera->SetPosition(Vector(vCamera.m_fX, vCamera.m_fY, fHeight));
+            Vector vDirection = pPlayerCreature->m_cPositional.m_vPosition - vCamera;
+            m_pCamera->SetPosition(vCamera);
             m_pCamera->SetOrientation(YawPitchRoll(Yaw(normalize(vDirection)), 90.0f, 0.0f));
         }
     }
@@ -4507,8 +4506,9 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
         {
             m_pCutsceneInput = new CInputTypeManager(INPUT_TYPE_GUI);
             GetPlayerCreature()->SetStatus(40, FALSE, OBJECT_INVALID, 2.0f);
-            g_pAppBase->GetCombat()->m_pCombatInput->m_nMoveX = 0;
-            g_pAppBase->GetCombat()->m_pCombatInput->m_nMoveY = 0;
+            CCombatInput* pCombatInput = g_pAppBase->GetCombat()->m_pCombatInput;
+            pCombatInput->m_nMoveX = 0;
+            pCombatInput->m_nMoveY = 0;
             g_pAppBase->EnableCombatInput(FALSE);
         }
 
@@ -4542,11 +4542,11 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
         }
         if (!bConversation)
         {
-            ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_MEDIUM, 0.25f);
+            CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+            pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_MEDIUM, 0.25f);
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
         {
-//
 //
 //
 //
@@ -4574,7 +4574,8 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
         }
         if (!bConversation)
         {
-            ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetPanelSize((CPanelConversationReply::ePanelSize)1, 0.25f);
+            CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+            pReply->SetPanelSize((CPanelConversationReply::ePanelSize)1, 0.25f);
         }
 
         if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
@@ -4589,7 +4590,6 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
         }
         AurSetRimLightFadeEnabled(false);
     }
-
     m_nHexGridSize++;
     if (bScript)
     {
@@ -4599,26 +4599,26 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
     {
         if (!m_nConversationCutscenes)
         {
-            ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_LARGE, 0.25f);
-            ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetPanelSize((CPanelConversationReply::ePanelSize)2, 0.25f);
+            CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+            pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_LARGE, 0.25f);
+            CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+            pReply->SetPanelSize((CPanelConversationReply::ePanelSize)2, 0.25f);
             CConversation::ModifyNonConversationGUIs(FALSE);
         }
         m_nConversationCutscenes++;
     }
 
-    if (m_pStuntModelManager)
-    {
-        m_pStuntModelManager->Clean(m_pConversationObject);
-    }
-    else
+    if (m_pStuntModelManager == NULL)
     {
         m_pStuntModelManager = new CCutsceneStuntModelManager();
     }
-
+    else
+    {
+        m_pStuntModelManager->Clean(m_pConversationObject);
+    }
     GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
     GetCutsceneCameraBehavior()->m_fViewAngle = m_fViewAngle;
     GetActiveArea()->ShowAllGroundPiles(FALSE);
-
     int nCreatures = GetTotalCreatureCount();
     for (int nIndex = 0; nIndex < nCreatures; nIndex++)
     {
