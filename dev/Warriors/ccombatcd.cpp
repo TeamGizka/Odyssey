@@ -1134,13 +1134,13 @@ void CCombatCD::ResolvePendingPlayerCollisions()
                         int nHit = pAttackerTree->Attack(*pTargetTree, pCombat->GetMoveActiveParts(m_aPlayerElements[i].m_nAnimation, m_aPlayerElements[i].m_nStyle), COLLISION_RANGE_PLAYER);
                         if (nHit)
                         {
-                            for (int j = 0; j < pTarget->AsCArtPlaceable()->m_pCdTree->GetParts(); j++)
+                            for (int j = 0; j < pTarget->AsCArtPlaceable()->GetCdTree()->GetParts(); j++)
                             {
                                 if ((1 << j) & nHit)
                                 {
                                     if (CEffectLodManager::AllowDustpuffs())
                                     {
-                                        vPosition = pTarget->AsCArtPlaceable()->m_pCdTree->m_ppParts[j]->m_vIntersectionPoint;
+                                        vPosition = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList()[j]->m_vIntersectionPoint;
                                         vPosition = vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
                                         g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
                                         PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aPlayerElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
