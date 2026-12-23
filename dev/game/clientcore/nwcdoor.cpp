@@ -77,7 +77,7 @@ void CSWCDoor::SetIsAreaTransition(BOOL bAreaTransition)
 {
     if (!bAreaTransition)
     {
-        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             pModel->Amputate("trans");
@@ -98,7 +98,7 @@ BOOL CSWCDoor::SetAnimationWithoutTrigger(unsigned short nAnimation)
 // PC 0x00683D40  Xbox 0x000BFDC0
 void CSWCDoor::SetState(unsigned char nState)
 {
-    CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
     m_nState = nState;
     if (pModel != NULL)
     {
@@ -471,7 +471,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x00684660  Xbox 0x000C0890
             return;
         }
 
-        CAurObject* pPlayerModel = pPlayer->GetModel(254, 1);
+        CAurObject* pPlayerModel = pPlayer->GetModel(254, TRUE);
         BOOL bVisible = TRUE;
         if (pPlayerModel != NULL)
         {

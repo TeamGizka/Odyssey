@@ -629,7 +629,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
             CSWCCreature* pClientCreature = pServerCreature->GetClientCreature();
             if (pClientCreature != NULL)
             {
-                pGFF->WriteFieldCResRef(&stSaveInfo, pClientCreature->GetPortrait(1),
+                pGFF->WriteFieldCResRef(&stSaveInfo, pClientCreature->GetPortrait(TRUE),
                     sPortraitLabel.CStr());
             }
             else
@@ -1339,20 +1339,20 @@ BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
     if (pObjectArray->GetGameObject(oidObject, &pObject) !=
         CGameObjectArray::SUCCESS)
     {
-        return 0;
+        return FALSE;
     }
     if (pObject == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (pObject->m_nObjectType != CGameObject::OBJECT_TYPE_CREATURE)
     {
-        return 0;
+        return FALSE;
     }
     pCreature = pObject->AsSWSCreature();
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     OBJECT_ID oidArea = pCreature->m_oidArea;
@@ -1475,7 +1475,7 @@ BOOL CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule, 
     {
         m_nAutoSaveElapsedTime = 0;
         m_bAutoSaveTimerExpired = FALSE;
-        return 1;
+        return TRUE;
     }
 
     if (sAutoSaveOnEnter.CompareNoCase("force"))
@@ -1485,7 +1485,7 @@ BOOL CServerExoAppInternal::AutoSaveOnEnteringModule(const CExoString& sModule, 
     else
     {
         if (!m_bAutoSaveTimerExpired)
-            return 0;
+            return FALSE;
 
         if (sAutoSaveOnEnter.CompareNoCase("yes"))
             bAutoSave = GetClientExoApp()->GetClientOptions()->m_bAutoSave;
@@ -1505,7 +1505,7 @@ BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule
 {
     if (sModule.GetLength() < 1)
     {
-        return 1;
+        return TRUE;
     }
 
     CExoString sModuleFile;
@@ -1590,7 +1590,7 @@ BOOL CServerExoAppInternal::GetModulePreviouslyVisited(const CExoString& sModule
     g_pExoInput->UnpauseRumble();
     if (nModuleType == RESTYPE_INVALID)
     {
-        return 0;
+        return FALSE;
     }
     return bPreviouslyVisited;
 }
@@ -1682,7 +1682,7 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004B58A0  Xbo
         }
     }
 
-    if (g_pExoResMan->CreateDirectory2(sDirectory) == 0 &&
+    if (!g_pExoResMan->CreateDirectory2(sDirectory) &&
         !g_pExoResMan->CleanDirectory(sDirectory, FALSE, FALSE))
     {
         return FALSE;
@@ -2017,7 +2017,7 @@ void CServerExoAppInternal::TempDeathUpdate()
             if (pCreature != NULL && pCreature->GetDeadTemp())
             {
                 bAnyDead = TRUE;
-                bAllDead &= 1;
+                bAllDead &= TRUE;
             }
             else
             {
@@ -2087,7 +2087,7 @@ void CServerExoAppInternal::TempDeathUpdate()
                         vPosition, SERVER_TEMP_DEATH_SAFE_RADIUS,
                         pMember->GetId(), 0, &vPosition);
                     pMember->SetPosition(vPosition, TRUE, TRUE, FALSE);
-                    CGameEffect* pEffect = new CGameEffect(1);
+                    CGameEffect* pEffect = new CGameEffect(TRUE);
                     pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_INSTANTANEOUS |
                         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
@@ -2911,7 +2911,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
         {
             UnloadModule();
         }
-        if (g_pExoResMan->CreateDirectory2("CURRENTGAME:") == 0)
+        if (!g_pExoResMan->CreateDirectory2("CURRENTGAME:"))
         {
             g_pExoResMan->CleanDirectory("CURRENTGAME:", TRUE, TRUE);
         }
@@ -3291,7 +3291,7 @@ BOOL CServerExoAppInternal::ExecuteLoadModule(const CExoString& sModule)
 // PC 0x004BA920
 BOOL CServerExoAppInternal::StartNewModule(const CExoString& sModule)
 {
-    int bLoadingModule = m_bLoadingModule;
+    BOOL bLoadingModule = m_bLoadingModule;
     if (bLoadingModule == TRUE)
     {
         return FALSE;
@@ -4035,7 +4035,7 @@ BOOL CServerExoAppInternal::IsInjured(OBJECT_ID oidObject)
     {
         return pCreature->IsInjured();
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x004B1D80  Xbox 0x00215960
 BOOL CServerExoAppInternal::GetPauseState(unsigned char nPauseType)
@@ -4176,14 +4176,14 @@ BOOL CServerExoAppInternal::CreatureAcquireItem(OBJECT_ID oidObject,
             CGameObjectArray::SUCCESS ||
         pObject == NULL || ((CSWSObject*)pObject)->AsSWSCreature() == NULL)
     {
-        return 0;
+        return FALSE;
     }
     pItem = new CSWSItem(OBJECT_INVALID);
     pItem->LoadFromTemplate(cResRef);
     pItem->m_bInfinite = 0;
     return ((CSWSObject*)pObject)
         ->AsSWSCreature()
-        ->AcquireItem(&pItem, OBJECT_INVALID, OBJECT_INVALID, 1);
+        ->AcquireItem(&pItem, OBJECT_INVALID, OBJECT_INVALID, TRUE);
 }
 // PC 0x004B20E0  Xbox 0x00215BC0
 int CServerExoAppInternal::IncludeModuleInSave(const CExoString& sModule)
@@ -4238,7 +4238,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
     g_pExoResMan->CreateDirectory2("SAVES:");
     CExoString sDirectory;
     sDirectory.Format("SAVES:%06d - %s", CSWGuiSaveLoadEntry::SAVE_SLOT_AUTO, "AUTOSAVE");
-    if (g_pExoResMan->CreateDirectory2(sDirectory) == 0)
+    if (!g_pExoResMan->CreateDirectory2(sDirectory))
     {
         g_pExoResMan->CleanDirectory(sDirectory, FALSE, FALSE);
     }
@@ -4365,7 +4365,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
             CSWCCreature* pClientCreature = pCreature->GetClientCreature();
             if (pClientCreature != NULL)
             {
-                pGFF->WriteFieldCResRef(&cRoot, pClientCreature->GetPortrait(1),
+                pGFF->WriteFieldCResRef(&cRoot, pClientCreature->GetPortrait(TRUE),
                                        sPortrait.CStr());
             }
             else
@@ -4519,24 +4519,24 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
 {
     if (EnablePathValidation == 0)
     {
-        return 1;
+        return TRUE;
     }
 
     CSWSCreature* pCreature =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CSWSArea* pArea = pCreature->GetArea();
     if (pArea == NULL)
     {
-        return 0;
+        return FALSE;
     }
     CPathfindInformation* pPathfind = pCreature->m_pPathfindInformation;
     if (pPathfind == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     int nCount;
@@ -4553,7 +4553,7 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
     }
     if (nCount == 0 || pfPoints == NULL)
     {
-        return 1;
+        return TRUE;
     }
 
     Vector vPoint(pfPoints[0], pfPoints[1], 0.0f);
@@ -4579,7 +4579,7 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
 int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
                                                    const Vector& vPoint)
 {
-    int bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
+    BOOL bInRoom = pArea->GetRoom(vPoint, NULL) != NULL;
     BOOL bWalkable = pArea->PositionWalkable(vPoint) != 0;
     return bInRoom & bWalkable;
 }
@@ -4593,11 +4593,11 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
                                         pPathfind->m_fHeight, 1, &cHitInfo);
     if (nResult > 0 || nResult == CSWSArea::DIRECT_LINE_BLOCKED_CREATURE)
     {
-        return 1;
+        return TRUE;
     }
     if (nResult != CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
-        return 0;
+        return FALSE;
     }
 
     CGameObject* pObject = NULL;
@@ -4605,7 +4605,7 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
             CGameObjectArray::SUCCESS ||
         pObject == NULL)
     {
-        return 1;
+        return TRUE;
     }
     BOOL bValid = FALSE;
     if (pObject->AsSWSDoor() != NULL)
@@ -4620,7 +4620,7 @@ BOOL CServerExoAppInternal::DebugValidatePath_Segment(
         pObject->AsSWSPlaceable()->m_nId ==
             pPathfind->m_oidMovingTo)
     {
-        return 1;
+        return TRUE;
     }
     if (nResult == CSWSArea::DIRECT_LINE_BLOCKED_OBJECT)
     {
@@ -5462,7 +5462,7 @@ Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)
 int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
                                              BOOL bTempWayPoints)
 {
-    int bValid = TRUE;
+    BOOL bValid = TRUE;
 
     if (EnablePathValidation != 0)
     {
@@ -5522,7 +5522,7 @@ int CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
 int CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
                                                    Vector vPoint)
 {
-    int bValid = TRUE;
+    BOOL bValid = TRUE;
 
     if (pArea->GetRoom(vPoint, NULL) == NULL)
     {
@@ -5539,7 +5539,7 @@ int CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart,
     Vector vEnd)
 {
-    int bValid = FALSE;
+    BOOL bValid = FALSE;
     CWalkHitInfo cHitInfo;
     float fStepScale = pPathfind->m_fPersonalSpace;
     float fHalfStep = pPathfind->m_fHeight;

@@ -330,7 +330,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
 // PC 0x006E4A40  Xbox 0x0010D0C0
 void CSWPazaak::LoadInitialSideDeck(int nSideDeck, CPazaakCard* pCards)
 {
-    C2DA c2DA("PazaakDecks", 0);
+    C2DA c2DA("PazaakDecks", FALSE);
     int nCard = 0;
 
     if (!c2DA.Load2DArray())

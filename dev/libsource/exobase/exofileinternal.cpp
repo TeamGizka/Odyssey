@@ -16,7 +16,7 @@ CExoString g_sErrorString;
 // PC 0x005EB570  Xbox 0x001385B0
 CExoFileThread::~CExoFileThread()
 {
-    m_bStop = 1;
+    m_bStop = TRUE;
     ResumeThread(m_hThread);
     if (m_hThread != (HANDLE)-1)
     {

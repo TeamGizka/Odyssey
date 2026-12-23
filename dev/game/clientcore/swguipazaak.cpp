@@ -165,7 +165,7 @@ inline void CSWGuiActivatedButton::SetActivated(BOOL bActivated)
 void CSWGuiPazaakCard::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
     CSWGuiButton::Load(pGFF, cStruct);
-    m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+    m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
 }
 // PC 0x0067CD30  Xbox 0x0009A1F0
 void CSWGuiPazaakCard::SetCard(CPazaakCard cCard)
@@ -763,7 +763,7 @@ void CSWGuiPazaakGame::HandleTutorialClose(CSWGuiControl* pControl)
 #ifndef _XBOX
 void CSWGuiPazaakGame::HandleContinue(CSWGuiControl* pControl)  // PC 0x0067EC20
 {
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         if (!m_pPazaak->m_cPlayer.m_bStanding)
         {
@@ -800,7 +800,7 @@ void CSWGuiPazaakGame::HandleContinue(CSWGuiControl* pControl)  // PC 0x0067EC20
 // PC 0x0067ED00
 void CSWGuiPazaakGame::HandleStand(CSWGuiControl* pControl)
 {
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         if (!m_pPazaak->m_cPlayer.m_bStanding)
         {
@@ -2024,7 +2024,7 @@ void CSWGuiPazaakStart::HandleStartDialog(CSWGuiControl* pControl)
 // PC 0x006819E0
 void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
 {
-    if (pControl != NULL && pControl->m_bSelected != 0)
+    if (pControl != NULL && pControl->m_bSelected)
     {
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         if (m_bSideDeckFull)
@@ -2312,7 +2312,7 @@ void CSWGuiPazaakGame::Draw(float fElapsed)
     }
     else
     {
-        while (m_pManager->IsOnTop(this) != 0 && DoGameSequence() != 0)
+        while (m_pManager->IsOnTop(this) && DoGameSequence() != 0)
         {
         }
     }
@@ -2328,7 +2328,7 @@ inline void CSWGuiPazaakGame::CancelHandAction()
 // PC 0x00680790
 void CSWGuiPazaakGame::HandleHandcardAction(CSWGuiControl* pControl)
 {
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         int nAction = m_nHandAction;
         if (nAction == 1)
@@ -2347,7 +2347,7 @@ void CSWGuiPazaakGame::HandleHandcardAction(CSWGuiControl* pControl)
 #ifndef _XBOX
 void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006807E0
 {
-    if (pControl != NULL && pControl->m_bSelected != 0)
+    if (pControl != NULL && pControl->m_bSelected)
     {
         int nIndex = pControl->m_nID;
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -2576,7 +2576,7 @@ int CSWGuiPazaakGame::RefreshDisplay()
 // PC 0x0067DA30  Xbox 0x0009AD10
 void CSWGuiPazaakGame::ReconnectSidedeckButtons()
 {
-    int bActiveEmptied = FALSE;
+    BOOL bActiveEmptied = FALSE;
     int nLastCard = -1;
     for (int i = 3; i >= 0; i--)
     {
@@ -2611,7 +2611,7 @@ void CSWGuiPazaakGame::ReconnectSidedeckButtons()
 #ifdef _XBOX
     if (bActiveEmptied != FALSE)
 #else
-    if (bActiveEmptied != FALSE && m_nHandAction != 0)
+    if (bActiveEmptied && m_nHandAction != 0)
 #endif
     {
         if (nLastCard >= 0)
@@ -2678,7 +2678,7 @@ int CSWGuiPazaakGame::SetHandEnabled(BOOL bEnabled)  // PC 0x0067DBB0
 // PC 0x0067DC90
 void CSWGuiPazaakGame::HandleXButton(CSWGuiControl* pControl)
 {
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         m_nHandAction = 1;
         SetHandEnabled(TRUE);
@@ -2687,7 +2687,7 @@ void CSWGuiPazaakGame::HandleXButton(CSWGuiControl* pControl)
 // PC 0x0067DCC0
 void CSWGuiPazaakGame::HandleBlackButton(CSWGuiControl* pControl)
 {
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         m_nHandAction = 2;
         SetHandEnabled(TRUE);

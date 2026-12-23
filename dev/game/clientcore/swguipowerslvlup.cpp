@@ -294,7 +294,7 @@ void CSWGuiPowersLevelUp::BuildButtons()
     {
         m_lbPowers.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cChart.m_cFlows),
-            0, 1, 0);
+            FALSE, TRUE, FALSE);
         m_nSelectedPower = m_cChart.SetTopLeft();
     }
     m_cChart.SetSelectedSkill(m_nSelectedPower);
@@ -683,7 +683,7 @@ void CSWGuiPowersLevelUp::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(m_lbDescription.IsOversized());

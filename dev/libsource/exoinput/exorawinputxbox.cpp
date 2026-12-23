@@ -743,7 +743,7 @@ void CExoRawInputInternal::SetBindEvent(int nPort, int nControl, int nValue,
 BOOL CExoRawInputInternal::GetBindEvent(int& nControl, int& nValue,
                                         int& nSequence, int& nTimeStamp)
 {
-    int bBindEvent = m_bBindEvent;
+    BOOL bBindEvent = m_bBindEvent;
     m_bBindEvent = FALSE;
     nControl = m_nBindControl;
     nValue = m_nBindValue;

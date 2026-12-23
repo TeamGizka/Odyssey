@@ -61,7 +61,7 @@ int CSWSRoom::LoadWalkMesh(int nType)
 BOOL CSWSRoom::CheckAABBWalkable(Vector vMin, Vector vMax,
                                  CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     CSWRoomSurfaceMesh* pMesh = m_pWalkMesh;
     if (pMesh->CheckAABBWalkable(vMin, vMax, hitInfo))
     {
@@ -75,7 +75,7 @@ BOOL CSWSRoom::CheckAABBWalkable(Vector vMin, Vector vMax,
 BOOL CSWSRoom::CheckAABBAll(Vector vMin, Vector vMax,
                             CSWRoomSurfaceMeshHitInfo& hitInfo)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (m_pWalkMesh->CheckAABBAll(vMin, vMax, hitInfo))
     {
         bResult = TRUE;

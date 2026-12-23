@@ -35,7 +35,7 @@ void CSWGuiOptionsMouse::OnExitSlider(CSWGuiControl* pControl)
 #ifndef _XBOX
 BOOL CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer(CSWGuiControl* pControl)  // PC 0x006DDB10  Xbox 0x00014BBB
 {
-    int bFrameBuffer = (m_bFrameBuffer == FALSE);
+    BOOL bFrameBuffer = (m_bFrameBuffer == FALSE);
     m_bChanged = TRUE;
     m_bFrameBuffer = bFrameBuffer;
     return bFrameBuffer;
@@ -43,7 +43,7 @@ BOOL CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer(CSWGuiControl* pControl)  // P
 // PC 0x006DDB30
 void CSWGuiOptionsGraphicsAdvanced::OnSoftShadows(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bSoftShadows = m_bSoftShadows;
         m_bChanged = TRUE;
@@ -53,7 +53,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnSoftShadows(CSWGuiControl* pControl)
 // PC 0x006DDB60
 BOOL CSWGuiOptionsGraphicsAdvanced::OnVSync(CSWGuiControl* pControl)
 {
-    int bVSync = (m_bVSync == 0);
+    BOOL bVSync = (m_bVSync == FALSE);
     m_bVSync = bVSync;
     return bVSync;
 }
@@ -135,7 +135,7 @@ void CSWGuiOptionsSound::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
@@ -201,7 +201,7 @@ void CSWGuiOptionsSoundAdvanced::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x006DDF40
@@ -306,7 +306,7 @@ void CSWGuiOptionsMouse::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x006DE200
@@ -322,8 +322,8 @@ void CSWGuiOptionsMouse::OnEnterSlider(CSWGuiControl* pControl)
 // PC 0x006DE240
 void CSWGuiOptionsMain::OnGameplayOpt(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiInGameGameplay* pPanel = new CSWGuiInGameGameplay(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -332,8 +332,8 @@ void CSWGuiOptionsMain::OnGameplayOpt(CSWGuiControl* pControl)
 // PC 0x006DE2C0
 void CSWGuiOptionsMain::OnAutopauseOpt(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiInGameAutoPause* pPanel = new CSWGuiInGameAutoPause(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -386,7 +386,7 @@ void CSWGuiOptionsMain::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
@@ -430,7 +430,7 @@ void CSWGuiOptionsFeedback::HandleInputEvent(int nEvent, int nState)
 // PC 0x006DE550  Xbox 0x00117CB0
 void CSWGuiOptionsFeedback::OnHide(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bHide = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                          ->m_bHideUnequippable == 0);
@@ -442,7 +442,7 @@ void CSWGuiOptionsFeedback::OnHide(CSWGuiControl* pControl)
 // PC 0x006DE5A0  Xbox 0x00117D00
 void CSWGuiOptionsFeedback::OnTutorial(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bTutorial = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                              ->m_bTutorialPopups == 0);
@@ -454,7 +454,7 @@ void CSWGuiOptionsFeedback::OnTutorial(CSWGuiControl* pControl)
 // PC 0x006DE5F0  Xbox 0x00117D50
 void CSWGuiOptionsFeedback::OnSubtitles(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bSubtitles =
             (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bSubtitles ==
@@ -467,7 +467,7 @@ void CSWGuiOptionsFeedback::OnSubtitles(CSWGuiControl* pControl)
 // PC 0x006DE640  Xbox 0x00117DA0
 void CSWGuiOptionsFeedback::OnMiniMap(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bMiniMap =
             (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMiniMap ==
@@ -481,7 +481,7 @@ void CSWGuiOptionsFeedback::OnMiniMap(CSWGuiControl* pControl)
 // PC 0x006DE6A0  Xbox 0x00117E50
 void CSWGuiOptionsFeedback::OnFloaty(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
 #ifdef _XBOX
         BOOL bFloaty = (g_pAppManager->GetClientExoApp()->GetClientOptions()
@@ -501,7 +501,7 @@ void CSWGuiOptionsFeedback::OnFloaty(CSWGuiControl* pControl)
 // PC 0x006DE6F0  Xbox 0x00117EA0
 void CSWGuiOptionsFeedback::OnSummary(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bSummary = (g_pAppManager->GetClientExoApp()->GetClientOptions()
                             ->m_bStatusSummary == 0);
@@ -513,7 +513,7 @@ void CSWGuiOptionsFeedback::OnSummary(CSWGuiControl* pControl)
 // PC 0x006DE740
 void CSWGuiOptionsFeedback::OnHideInGameGUI(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -526,7 +526,7 @@ void CSWGuiOptionsFeedback::OnHideInGameGUI(CSWGuiControl* pControl)
 // PC 0x006DE780
 void CSWGuiOptionsFeedback::OnUseSmallFont(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -650,14 +650,14 @@ void CSWGuiOptionsFeedback::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
 // PC 0x006DEAA0
 void CSWGuiOptionsFeedback::OnEnableToolTips(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -747,7 +747,7 @@ void CSWGuiOptionsSound::OnExitSlider(CSWGuiControl* pControl)
 #ifndef _XBOX
 void CSWGuiOptionsGraphics::OnShadows(CSWGuiControl* pControl)  // PC 0x006DEDB0
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -764,7 +764,7 @@ void CSWGuiOptionsGraphics::OnShadows(CSWGuiControl* pControl)  // PC 0x006DEDB0
 // PC 0x006DEE00
 void CSWGuiOptionsGraphics::OnGrass(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -790,7 +790,7 @@ void CSWGuiOptionsGraphics::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x006DEF30
@@ -967,7 +967,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
                     g_pAppManager->GetClientExoApp()
                             ->IsValidResolution(
                                 cDevMode.dmPelsWidth,
-                                cDevMode.dmPelsHeight) != 0)
+                                cDevMode.dmPelsHeight))
                 {
                     CSWGuiButton* pButton = new CSWGuiButton;
                     pButton->Initialize(pProto->m_cExtent, pProto);
@@ -996,7 +996,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
                     g_pAppManager->GetClientExoApp()
                             ->IsValidResolution(
                                 cDevMode.dmPelsWidth,
-                                cDevMode.dmPelsHeight) != 0 &&
+                                cDevMode.dmPelsHeight) &&
                     (g_pAppManager->GetClientExoApp()->GetAllowHighMonitorFrequency() !=
                          0 ||
                      (float)cDevMode.dmDisplayFrequency <=
@@ -1027,7 +1027,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
             }
             nMode++;
         }
-        m_lbResolutions.AddControls(lstControls, 0, 1, 0);
+        m_lbResolutions.AddControls(lstControls, FALSE, TRUE, FALSE);
         if (pSelected != NULL)
         {
             m_lbResolutions.SetSelectedControl(pSelected, FALSE);
@@ -1087,7 +1087,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x006DF480
@@ -1209,7 +1209,7 @@ void CSWGuiOptionsResolution::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
 void CSWGuiOptionsResolution::OnResolutionChosen(CSWGuiControl* pControl)  // PC 0x006DF690
 {
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         DWORD nMode = m_lbResolutions.GetSelectedControl()->m_nIndex;
         DEVMODE cDevMode;
@@ -1219,7 +1219,7 @@ void CSWGuiOptionsResolution::OnResolutionChosen(CSWGuiControl* pControl)  // PC
         {
             g_nDesiredFullScreenRefreshRate = cDevMode.dmDisplayFrequency;
         }
-        if (g_pAppManager->GetClientExoApp()->SetVideoMode(nMode) != 0)
+        if (g_pAppManager->GetClientExoApp()->SetVideoMode(nMode))
         {
             CExoString sValue;
             CExoIni cIni;
@@ -1277,7 +1277,7 @@ void CSWGuiOptionsSound::OnMoveVolumeSlider(CSWGuiControl* pControl)
 void CSWGuiOptionsSound::OnEnterSlider(CSWGuiControl* pControl)
 {
 #ifdef _XBOX
-    int bSlider = FALSE;
+    BOOL bSlider = FALSE;
     if (pControl == &m_sldGamma)
     {
         SetDescription(42310);
@@ -1314,7 +1314,7 @@ void CSWGuiOptionsSound::OnEnterSlider(CSWGuiControl* pControl)
 // PC 0x006E0F50  Xbox 0x00118200
 void CSWGuiOptionsSound::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
 #ifdef _XBOX
         m_pManager->PlayGuiSound(pControl->m_nClickSound);
@@ -1454,7 +1454,7 @@ void CSWGuiOptionsSoundAdvanced::SetNewOptions()
 // PC 0x006DFBB0
 void CSWGuiOptionsSoundAdvanced::OnEAXLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nEAXMode > 0)
         {
@@ -1468,7 +1468,7 @@ void CSWGuiOptionsSoundAdvanced::OnEAXLeft(CSWGuiControl* pControl)
 // PC 0x006DFBF0
 void CSWGuiOptionsSoundAdvanced::OnEAXRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         int nBest;
 #ifdef _XBOX
@@ -1495,7 +1495,7 @@ void CSWGuiOptionsSoundAdvanced::OnEAXRight(CSWGuiControl* pControl)
 // PC 0x006DFC50
 void CSWGuiOptionsSoundAdvanced::OnForceSoftware(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bForce = (m_bForceSoftware == FALSE);
         m_bForceSoftware = bForce;
@@ -1506,7 +1506,7 @@ void CSWGuiOptionsSoundAdvanced::OnForceSoftware(CSWGuiControl* pControl)
 // PC 0x006E1270
 void CSWGuiOptionsSoundAdvanced::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -1535,8 +1535,8 @@ void CSWGuiOptionsSoundAdvanced::SetUpOptions()
 // PC 0x006DFD10
 void CSWGuiOptionsMouse::OnRevMouseButtons(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CExoString sValue;
         CExoIni cIni;
@@ -1562,7 +1562,7 @@ void CSWGuiOptionsMouse::OnEnterRevMouseButtons(CSWGuiControl* pControl)
 // PC 0x006E12B0
 void CSWGuiOptionsMouse::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -1685,8 +1685,8 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
 #ifndef _XBOX
 void CSWGuiOptionsGraphics::OnAdvanced(CSWGuiControl* pControl)  // PC 0x006E2CF0
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsGraphicsAdvanced* pPanel =
             new CSWGuiOptionsGraphicsAdvanced(GetManager(), this);
@@ -1697,8 +1697,8 @@ void CSWGuiOptionsGraphics::OnAdvanced(CSWGuiControl* pControl)  // PC 0x006E2CF
 // PC 0x006E2D70
 void CSWGuiOptionsSound::OnAdvanced(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsSoundAdvanced* pPanel =
             new CSWGuiOptionsSoundAdvanced(GetManager());
@@ -1920,7 +1920,7 @@ void CSWGuiOptionsFeedback::PopulateOptionsListbox()  // PC 0x006E1300
     }
     CSWGuiListBox* pList = &m_lbOptions;
     pList->ClearItems();
-    pList->AddControls(lstControls, 1, 1, 0);
+    pList->AddControls(lstControls, TRUE, TRUE, FALSE);
     pList->m_bLooping = 0;
 }
 #endif
@@ -1928,9 +1928,9 @@ void CSWGuiOptionsFeedback::PopulateOptionsListbox()  // PC 0x006E1300
 #ifndef _XBOX
 void CSWGuiOptionsGraphics::OnResolution(CSWGuiControl* pControl)  // PC 0x006E1660
 {
-    int bSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
     CSWGuiOptionsResolution* pPanel = NULL;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
         CSWGuiOptionsResolution* pNew = new CSWGuiOptionsResolution(GetManager());
         pPanel = pNew;
@@ -2157,7 +2157,7 @@ CSWGuiOptionsMouse::CSWGuiOptionsMouse(CSWGuiManager* pManager)
 // PC 0x006E0100
 void CSWGuiOptionsFeedback::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -2232,7 +2232,7 @@ void CSWGuiOptionsGraphics::OnEnterSlider(CSWGuiControl* pControl)
 // PC 0x006E0190
 void CSWGuiOptionsGraphics::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -2314,7 +2314,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnEnterSlot(CSWGuiControl* pControl)
 // PC 0x006E0470
 void CSWGuiOptionsGraphicsAdvanced::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CClientOptions* pOptions =
             g_pAppManager->GetClientExoApp()->GetClientOptions();
@@ -2325,7 +2325,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnDefault(CSWGuiControl* pControl)
 // PC 0x006E04A0
 void CSWGuiOptionsGraphicsAdvanced::OnTexQualLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nTexQual > 0)
         {
@@ -2338,7 +2338,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnTexQualLeft(CSWGuiControl* pControl)
 // PC 0x006E04E0
 void CSWGuiOptionsGraphicsAdvanced::OnTexQualRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nTexQual <= m_nMaxTexQual)
         {
@@ -2351,7 +2351,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnTexQualRight(CSWGuiControl* pControl)
 // PC 0x006E0520
 void CSWGuiOptionsGraphicsAdvanced::OnAntiAliasLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nAntiAlias > 0)
         {
@@ -2392,7 +2392,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAntiAliasLeft(CSWGuiControl* pControl)
 // PC 0x006E05E0
 void CSWGuiOptionsGraphicsAdvanced::OnAntiAliasRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nAntiAlias != 8)
         {
@@ -2442,7 +2442,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAntiAliasRight(CSWGuiControl* pControl)
 // PC 0x006E0680
 void CSWGuiOptionsGraphicsAdvanced::OnAnisotropyLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nAnisotropy > 0)
         {
@@ -2460,7 +2460,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAnisotropyLeft(CSWGuiControl* pControl)
 // PC 0x006E06D0
 void CSWGuiOptionsGraphicsAdvanced::OnAnisotropyRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         int nAnisotropy = m_nAnisotropy;
         if (nAnisotropy < AurQueryMaximumAnisotropy())
@@ -2475,8 +2475,8 @@ void CSWGuiOptionsGraphicsAdvanced::OnAnisotropyRight(CSWGuiControl* pControl)
 // PC 0x006E2DF0  Xbox 0x00119B40
 void CSWGuiOptionsMain::OnFeedbackOpt(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsFeedback* pPanel = new CSWGuiOptionsFeedback(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -2794,8 +2794,8 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
 #ifndef _XBOX
 void CSWGuiOptionsMain::OnGraphicsOpt(CSWGuiControl* pControl)  // PC 0x006E3D80
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -2805,8 +2805,8 @@ void CSWGuiOptionsMain::OnGraphicsOpt(CSWGuiControl* pControl)  // PC 0x006E3D80
 // PC 0x006E3E00  Xbox 0x001192B0
 void CSWGuiOptionsMain::OnSoundOpt(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsSound* pPanel = new CSWGuiOptionsSound(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -2979,7 +2979,7 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x006E3E80 
     {
         m_btnOptions[i].AddEvent(
             0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
-        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     }
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_btnOptions[0], FALSE);

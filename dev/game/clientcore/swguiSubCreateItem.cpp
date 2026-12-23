@@ -110,7 +110,7 @@ CSWGuiButton* CSWGuiCreateItemSubMenu::CreateOption(const CExoString& sText,
 void CSWGuiCreateItemSubMenu::Back(CSWGuiControl* pControl)
 {
     TraceCreateItemSubMenu();
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         (g_pAppManager->m_pClientExoApp->GetInGameGui())
             ->HideSubItemCreateMenu();
@@ -124,7 +124,7 @@ void CSWGuiCreateItemSubMenu::CreateItem(CSWGuiControl* pControl)
     TraceCreateItemSubMenu();
     CClientExoApp* pApp;
     CGuiInGame* pGui;
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CResRef cItem;
 #ifdef _XBOX
@@ -165,7 +165,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
 
     m_lstOptionNames.m_nSorted = 1;
     m_lstBlueprintNames.m_nSorted = 1;
-    pResources = g_pExoResMan->GetResOfType(0x7E9, 0);
+    pResources = g_pExoResMan->GetResOfType(0x7E9, FALSE);
     if (pResources != NULL)
     {
         int nCount = pResources->GetCount();
@@ -251,7 +251,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
     }
 
     pListBox = &m_lstOptions;
-    pListBox->AddControls(m_lOptions, 1, 0, 0);
+    pListBox->AddControls(m_lOptions, TRUE, FALSE, FALSE);
     pListBox->m_bLooping = 1;
     pListBox->SetSelectedControl(0, FALSE);
     m_nSelection = 0;

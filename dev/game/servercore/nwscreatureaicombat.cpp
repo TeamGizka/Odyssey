@@ -42,7 +42,7 @@ BOOL g_bDisableDamage = FALSE;
 // PC 0x005B47C0  Xbox 0x001EBCF0
 BOOL CSWSCreature::IsCreature()
 {
-    int bCreature = FALSE;
+    BOOL bCreature = FALSE;
     CExoString sModelType;
     CExoString sColumn("MODELTYPE");
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -62,7 +62,7 @@ BOOL CSWSCreature::IsCreature()
 // PC 0x005B4880  Xbox 0x001EBDB0
 BOOL CSWSCreature::IsDebilitated()
 {
-    int bDebilitated = FALSE;
+    BOOL bDebilitated = FALSE;
 
     if (m_nState != 0 || GetDeadTemp() != 0)
     {
@@ -83,7 +83,7 @@ void CSWSCreature::CancelAllCombatModes(int)
 BOOL CSWSCreature::HasTargetBeenDetected(OBJECT_ID oidTarget,
                                          BOOL bCheckHidden)
 {
-    int bDetected = TRUE;
+    BOOL bDetected = TRUE;
     CGameObject* pTarget =
         g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
     if ((pTarget == NULL ||
@@ -407,7 +407,7 @@ void CSWSCreature::ResolvePostMeleeDamage(CSWSObject* pTarget)
             CSWSCreature* pCreature = pTarget->AsSWSCreature();
             if (pAttack->m_bCoupDeGrace)
             {
-                CGameEffect* pDeathEffect = new CGameEffect(1);
+                CGameEffect* pDeathEffect = new CGameEffect(TRUE);
                 unsigned short nSubType = pDeathEffect->m_nSubType;
                 pDeathEffect->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
                 pDeathEffect->m_nSubType =
@@ -445,7 +445,7 @@ void CSWSCreature::ResolvePostRangedDamage(CSWSObject* pTarget)
             if (pAttack->m_bCoupDeGrace == TRUE &&
                 vDifference * vDifference <= RANGED_COUP_DE_GRACE_RANGE_SQUARED)
             {
-                CGameEffect* pDeathEffect = new CGameEffect(1);
+                CGameEffect* pDeathEffect = new CGameEffect(TRUE);
                 pDeathEffect->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
                 pDeathEffect->m_nSubType =
                     (pDeathEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -480,7 +480,7 @@ void CSWSCreature::ResolvePostRangedDamage(CSWSObject* pTarget)
 // PC 0x005B8E50  Xbox 0x001F05E0
 BOOL CSWSCreature::ResolveDefensiveEffects(CSWSObject* pTarget, BOOL bRangedAttack)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     CSWSCombatAttackData* pAttack =
         m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack);
     int nShield = 0;
@@ -589,7 +589,7 @@ void CSWSCreature::ResolveOnHitVisuals(CSWSObject* pTarget)
                 C2DA* pTable = p2DArrays->m_pDamageHitVisual;
                 pTable->GetINTEntry(nDamageType, sColumn, &nVisualEffect);
 
-                CGameEffect* pEffect = new CGameEffect(1);
+                CGameEffect* pEffect = new CGameEffect(TRUE);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
                 pEffect->m_nSubType =
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -603,7 +603,7 @@ void CSWSCreature::ResolveOnHitVisuals(CSWSObject* pTarget)
 
     if (IsAttackResultParried(pAttack->m_nAttackResult))
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
         pEffect->m_nSubType =
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -967,7 +967,7 @@ void CSWSCreature::ApplyOnHitHold(CSWSObject* pObject, int nDuration)
 // PC 0x005B9980  Xbox 0x001F1140
 void CSWSCreature::ApplyOnHitSleep(CSWSObject* pObject, int nDuration)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     if (pEffect != NULL)
     {
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -1026,7 +1026,7 @@ void CSWSCreature::ApplyOnHitSleep(CSWSObject* pObject, int nDuration)
 // PC 0x005B9B80  Xbox 0x001F1340
 void CSWSCreature::ApplyOnHitSlow(CSWSObject* pObject, int nDuration)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     if (pEffect != NULL)
     {
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -1117,7 +1117,7 @@ void CSWSCreature::ApplyOnHitStun(CSWSObject* pObject, int nDuration)
 void CSWSCreature::ApplyOnHitAbilityDamage(CSWSObject* pObject,
                                            CSWItemProperty* pItemProperty)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     if (pEffect != NULL)
     {
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -1130,7 +1130,7 @@ void CSWSCreature::ApplyOnHitAbilityDamage(CSWSObject* pObject,
         m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack)
             ->m_lstEffects.Add(pEffect);
 
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         if (pEffect != NULL)
         {
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_DECREASE;
@@ -1214,7 +1214,7 @@ void CSWSCreature::ApplyOnHitSlayRacialGroup(CSWSObject* pObject,
         unsigned short nRace = pStats->m_nRace;
         if (nRace == pItemProperty->m_nParam1Value)
         {
-            CGameEffect* pEffect = new CGameEffect(1);
+            CGameEffect* pEffect = new CGameEffect(TRUE);
             if (pEffect != NULL)
             {
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
@@ -1226,7 +1226,7 @@ void CSWSCreature::ApplyOnHitSlayRacialGroup(CSWSObject* pObject,
                 unsigned char nCurrentAttack = m_pcCombatRound->m_nCurrentAttack;
                 m_pcCombatRound->GetAttack(nCurrentAttack)->m_lstEffects.Add(pEffect);
 
-                pEffect = new CGameEffect(1);
+                pEffect = new CGameEffect(TRUE);
                 if (pEffect != NULL)
                 {
                     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
@@ -1246,7 +1246,7 @@ void CSWSCreature::ApplyOnHitSlayRacialGroup(CSWSObject* pObject,
 void CSWSCreature::ApplyOnHitInstantDeath(CSWSObject* pObject,  // PC 0x005BA300  Xbox 0x001F1AD0
                                           CSWItemProperty* pItemProperty)
 {
-    CGameEffect* pDeathEffect = new CGameEffect(1);
+    CGameEffect* pDeathEffect = new CGameEffect(TRUE);
 
     if (pDeathEffect != NULL)
     {
@@ -1313,7 +1313,7 @@ OBJECT_ID CSWSCreature::GetFirstAttacker()
 void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                                             int nAttack)
 {
-    if (pTarget != NULL && nAttack == FALSE)
+    if (pTarget != NULL && nAttack == 0)
     {
         CSWSCombatAttackData* pAttack =
             m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack);
@@ -1341,7 +1341,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                     nACPenalty = CSWFeat::IMPROVED_RAPID_SHOT_AC_PENALTY;
                     break;
                 }
-                CGameEffect* pEffect = new CGameEffect(1);
+                CGameEffect* pEffect = new CGameEffect(TRUE);
                 unsigned short nSubType = pEffect->m_nSubType;
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
                 pEffect->m_nSubType =
@@ -1364,7 +1364,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
         case CSWFeat::FEAT_SNIPER_SHOT:
         case CSWFeat::FEAT_MASTER_SNIPER_SHOT:
             {
-                CGameEffect* pEffect = new CGameEffect(1);
+                CGameEffect* pEffect = new CGameEffect(TRUE);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
                 pEffect->m_nSubType =
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -1383,7 +1383,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                 if (IsAttackResultHit(pAttack->m_nAttackResult) &&
                     pTarget->AsSWSCreature() != NULL)
                 {
-                    CGameEffect* pStunEffect = new CGameEffect(1);
+                    CGameEffect* pStunEffect = new CGameEffect(TRUE);
                     pStunEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
                     pStunEffect->SetInteger(0, CSWSEffectListHandler::STATE_STUN);
                     pStunEffect->m_nSubType =
@@ -1393,7 +1393,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                     pStunEffect->SetCreator(GetId());
                     int nDC = m_pStats->GetLevel(FALSE) + m_pStats->GetINTMod();
                     CSWSCreature* pCreature = pTarget->AsSWSCreature();
-                    if (pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect) == 0)
+                    if (!pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect))
                     {
                         if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                       GetId(), TRUE, 0, TRUE) == 0)
@@ -1439,7 +1439,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
         case CSWFeat::FEAT_IMPROVED_CRITICAL_STRIKE:
         case CSWFeat::FEAT_MASTER_CRITICAL_STRIKE:
             {
-                pEffect = new CGameEffect(1);
+                pEffect = new CGameEffect(TRUE);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
                 pEffect->m_nSubType =
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -1458,7 +1458,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                 if (IsAttackResultHit(pAttack->m_nAttackResult) &&
                     pTarget->AsSWSCreature() != NULL)
                 {
-                    CGameEffect* pStunEffect = new CGameEffect(1);
+                    CGameEffect* pStunEffect = new CGameEffect(TRUE);
                     pStunEffect->m_nType = CSWSEffectListHandler::EFFECT_SETSTATE;
                     pStunEffect->SetInteger(0, CSWSEffectListHandler::STATE_STUN);
                     pStunEffect->m_nSubType =
@@ -1468,7 +1468,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                     pStunEffect->SetCreator(GetId());
                     CSWSCreature* pCreature = pTarget->AsSWSCreature();
                     int nDC = m_pStats->GetLevel(FALSE) + m_pStats->GetSTRMod();
-                    if (pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect) == 0)
+                    if (!pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect))
                     {
                         if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
                                                       GetId(), TRUE, 0, TRUE) == 0)
@@ -1506,7 +1506,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                     nACPenalty = CSWFeat::IMPROVED_FLURRY_AC_PENALTY;
                     break;
                 }
-                pEffect = new CGameEffect(1);
+                pEffect = new CGameEffect(TRUE);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
                 pEffect->m_nSubType =
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -2171,7 +2171,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                     m_vLastAttackPosition = Vector();
                     m_oidAttackTarget = OBJECT_INVALID;
                     OBJECT_ID oidNewTarget = GetNearestEnemy(
-                        MaxAttackRange(GetId(), 0, TRUE), oidTarget, OBJECT_INVALID);
+                        MaxAttackRange(GetId(), FALSE, TRUE), oidTarget, OBJECT_INVALID);
                     if (oidNewTarget != OBJECT_INVALID)
                     {
                         CGameObject* pNewTarget =
@@ -2427,7 +2427,7 @@ Done:
 // PC 0x005B6210  Xbox 0x001ED890
 unsigned long CSWSCreature::AIActionCombat(CSWSObjectActionNode* pNode)
 {
-    int bRoundPaused = GetCombatRound()->m_bRoundPaused;
+    BOOL bRoundPaused = GetCombatRound()->m_bRoundPaused;
     if (bRoundPaused ||
         g_pAppManager->GetServerExoApp()->GetPauseState(
             CServerExoAppInternal::PAUSE_TYPE_COMBAT_MASK))
@@ -2625,7 +2625,7 @@ void CSWSCreature::CreateNewAttackActions(BOOL bFindNewTarget,
                                          BOOL bCheckCleaveRange,
                                          OBJECT_ID oidKilledCreature)
 {
-    int bValidTarget = FALSE;
+    BOOL bValidTarget = FALSE;
     OBJECT_ID oidTarget;
     if (bCheckCleaveRange)
     {
@@ -2659,7 +2659,7 @@ void CSWSCreature::CreateNewAttackActions(BOOL bFindNewTarget,
                         else if (bCheckCleaveRange)
                         {
                             Vector vDelta = pTarget->m_vPosition - m_vPosition;
-                            float fRange = MaxCleaveRange(pTarget->GetId(), 0, TRUE);
+                            float fRange = MaxCleaveRange(pTarget->GetId(), FALSE, TRUE);
                             if (vDelta.m_fX * vDelta.m_fX +
                                 vDelta.m_fY * vDelta.m_fY +
                                 vDelta.m_fZ * vDelta.m_fZ > fRange * fRange)
@@ -2693,11 +2693,11 @@ void CSWSCreature::CreateNewAttackActions(BOOL bFindNewTarget,
         if (pKilledCreature != NULL)
         {
             oidNewTarget = pKilledCreature->GetNearestEnemy(
-                MaxCleaveRange(GetId(), 0, TRUE), GetId(), GetId());
+                MaxCleaveRange(GetId(), FALSE, TRUE), GetId(), GetId());
         }
         if (oidNewTarget == OBJECT_INVALID)
         {
-            oidNewTarget = GetNearestEnemy(MaxCleaveRange(GetId(), 0, TRUE),
+            oidNewTarget = GetNearestEnemy(MaxCleaveRange(GetId(), FALSE, TRUE),
                                            GetId(), OBJECT_INVALID);
         }
         if (oidNewTarget != OBJECT_INVALID)
@@ -2713,7 +2713,7 @@ void CSWSCreature::CreateNewAttackActions(BOOL bFindNewTarget,
             oidTarget = oidNewTarget;
             g_pAppManager->GetClientExoApp()->SetLastTarget(
                 g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
-                    oidNewTarget), 1);
+                    oidNewTarget), TRUE);
         }
         else
         {
@@ -2886,7 +2886,7 @@ Vector CSWSCreature::ResolveProjectileMissLocation(CSWSObject* pTarget)
 // PC 0x005B4E30  Xbox 0x001EC400
 BOOL CSWSCreature::ResolveProjectileMissImpact(const Vector& vImpact, int nDelay)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
     pEffect->m_nSubType =
         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -3078,7 +3078,7 @@ void CSWSCreature::SignalRangedDamage(OBJECT_ID oidTarget)
         }
         else
         {
-            CGameEffect* pDamage = new CGameEffect(1);
+            CGameEffect* pDamage = new CGameEffect(TRUE);
             pDamage->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
             pDamage->m_nSubType = (pDamage->m_nSubType & ~CGameEffect::DURATION_MASK) |
                                  CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -3246,7 +3246,7 @@ void CSWSCreature::SignalMeleeDamage(OBJECT_ID oidTarget, int nAttacks)
         m_pcCombatRound->GetAttack(nAttack);
         if (IsAttackResultHit(pAttack->m_nAttackResult))
         {
-            CGameEffect* pDamage = new CGameEffect(1);
+            CGameEffect* pDamage = new CGameEffect(TRUE);
             unsigned short nSubType = pDamage->m_nSubType;
             pDamage->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
             pDamage->m_nSubType = (nSubType & ~CGameEffect::DURATION_MASK) |
@@ -3315,7 +3315,7 @@ void CSWSCreature::SignalMeleeDamage(OBJECT_ID oidTarget, int nAttacks)
 // Dead code: not in the PC executable
 BOOL CSWSCreature::IsAttackSuccessful(int nAttackResult)
 {
-    int bHit = FALSE;
+    BOOL bHit = FALSE;
 
     if (nAttackResult == -1)
     {
@@ -3336,7 +3336,7 @@ BOOL CSWSCreature::IsAttackSuccessful(int nAttackResult)
 // Dead code: not in the PC executable
 BOOL CSWSCreature::IsAttackMiss(int nAttackResult)
 {
-    int bMiss = FALSE;
+    BOOL bMiss = FALSE;
 
     if (nAttackResult == -1)
     {
@@ -3357,7 +3357,7 @@ BOOL CSWSCreature::IsAttackMiss(int nAttackResult)
 // Dead code: not in the PC executable
 BOOL CSWSCreature::IsAttackParried(int nAttackResult)
 {
-    int bParried = FALSE;
+    BOOL bParried = FALSE;
 
     if (nAttackResult == -1)
     {
@@ -3378,7 +3378,7 @@ BOOL CSWSCreature::IsAttackParried(int nAttackResult)
 // PC 0x005B5510  Xbox 0x001ECB30
 BOOL CSWSCreature::IsAttackResultHit(int nAttackResult)
 {
-    int bHit = FALSE;
+    BOOL bHit = FALSE;
 
     if (nAttackResult == -1)
     {
@@ -3399,7 +3399,7 @@ BOOL CSWSCreature::IsAttackResultHit(int nAttackResult)
 // PC 0x005B5540  Xbox 0x001ECB60
 BOOL CSWSCreature::IsAttackResultMiss(int nAttackResult)
 {
-    int bMiss = FALSE;
+    BOOL bMiss = FALSE;
 
     if (nAttackResult == -1)
     {
@@ -3420,7 +3420,7 @@ BOOL CSWSCreature::IsAttackResultMiss(int nAttackResult)
 // PC 0x005B5570  Xbox 0x001ECB90
 BOOL CSWSCreature::IsAttackResultParried(int nAttackResult)
 {
-    int bParried = FALSE;
+    BOOL bParried = FALSE;
 
     if (nAttackResult == -1)
     {
@@ -3504,7 +3504,7 @@ BOOL CSWSCreature::IsProjectileParryable(CSWSObject* pTarget, BOOL bRangedAttack
                                        BOOL bCheckShield, int& nShield,
                                        int nWeaponHand)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     CSWSCombatAttackData* pAttack =
         m_pcCombatRound->GetAttack(m_pcCombatRound->m_nCurrentAttack);
     if (pTarget->AsSWSCreature() != NULL && pAttack->m_bRangedAttack)
@@ -3579,7 +3579,7 @@ BOOL CSWSCreature::ResolveRangedMissToParry(CSWSObject* pTarget, BOOL bCheckWeap
 BOOL CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
                                        unsigned short& nFeat)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (pTarget != NULL && pTarget->AsSWSCreature() != NULL &&
         nFeat == 0 && m_pStats->HasFeat(CSWFeat::FEAT_FORCE_JUMP) &&
         IsLightsaberEquipped())
@@ -3596,7 +3596,7 @@ BOOL CSWSCreature::ResolveMoveToForceJump(CSWSObject* pTarget,
                     GetId(), cAreaResRef, m_vPosition, pTarget->m_vPosition,
                     fDistance, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
             {
-                CGameEffect* pEffect = new CGameEffect(1);
+                CGameEffect* pEffect = new CGameEffect(TRUE);
                 pEffect->m_nType = CSWSEffectListHandler::EFFECT_FORCEJUMP;
                 pEffect->SetObjectID(0, pTarget->GetId());
                 pEffect->SetInteger(0, 0);
@@ -3661,7 +3661,7 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
                 int nDamage = nDamageAmount + nRandomAmount;
                 int nDamageIndex = Log_Base2(nDamageFlags);
 
-                CGameEffect* pDamageEffect = new CGameEffect(1);
+                CGameEffect* pDamageEffect = new CGameEffect(TRUE);
                 pDamageEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
                 pDamageEffect->m_nSubType =
                     (pDamageEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -3682,7 +3682,7 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
                 pDamageEffect->SetInteger(16, DAMAGE_SHIELD_ANIMATION_TIME);
                 pAttacker->ApplyEffect(pDamageEffect, FALSE, FALSE);
 
-                CGameEffect* pVisualEffect = new CGameEffect(1);
+                CGameEffect* pVisualEffect = new CGameEffect(TRUE);
                 pVisualEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
                 pVisualEffect->m_nSubType =
                     (pVisualEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -3716,7 +3716,7 @@ OBJECT_ID CSWSCreature::GetNextAttacker()
 // PC 0x005B5690  Xbox 0x001ECCB0
 BOOL CSWSCreature::IsLightsaberEquipped()
 {
-    int bLightsaberEquipped = FALSE;
+    BOOL bLightsaberEquipped = FALSE;
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     if (pItem != NULL)
     {
@@ -3772,13 +3772,13 @@ void CSWSCreature::DoCombatStep(unsigned char nStep, int nTime,
                 if (nStep == COMBAT_STEP_AUTOMATIC ||
                     nStep == COMBAT_STEP_ADJUST_RANGE)
                 {
-                    fRange = DesiredAttackRange(oidTarget, 0);
+                    fRange = DesiredAttackRange(oidTarget, FALSE);
                     float fTargetRange;
                     if (pTarget->AsSWSCreature() != NULL)
                     {
-                        pTarget->AsSWSCreature()->DesiredAttackRange(GetId(), 0);
+                        pTarget->AsSWSCreature()->DesiredAttackRange(GetId(), FALSE);
                         fTargetRange =
-                            pTarget->AsSWSCreature()->DesiredAttackRange(GetId(), 1);
+                            pTarget->AsSWSCreature()->DesiredAttackRange(GetId(), TRUE);
                     }
                     else
                     {
@@ -4023,19 +4023,19 @@ CGameEffect* CSWSCreature::CreateLinkedEffect(int nEffectType,
                                               int nLinkedEffectType,
                                               int nLinkedEffectInteger)
 {
-    CGameEffect* pLeftEffect = new CGameEffect(1);
+    CGameEffect* pLeftEffect = new CGameEffect(TRUE);
     if (pLeftEffect == NULL)
     {
         return NULL;
     }
 
-    CGameEffect* pRightEffect = new CGameEffect(1);
+    CGameEffect* pRightEffect = new CGameEffect(TRUE);
     if (pRightEffect == NULL)
     {
         return NULL;
     }
 
-    CGameEffect* pLinkEffect = new CGameEffect(1);
+    CGameEffect* pLinkEffect = new CGameEffect(TRUE);
     if (pLinkEffect == NULL)
     {
         return NULL;
@@ -4061,13 +4061,13 @@ CGameEffect* CSWSCreature::CreateLinkedEffect(CGameEffect* pEffect,
                                               int nEffectType,
                                               int nEffectInteger)
 {
-    CGameEffect* pRightEffect = new CGameEffect(1);
+    CGameEffect* pRightEffect = new CGameEffect(TRUE);
     if (pRightEffect == NULL)
     {
         return NULL;
     }
 
-    CGameEffect* pLinkEffect = new CGameEffect(1);
+    CGameEffect* pLinkEffect = new CGameEffect(TRUE);
     if (pLinkEffect == NULL)
     {
         return NULL;

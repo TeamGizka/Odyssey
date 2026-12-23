@@ -770,9 +770,9 @@ template <class T> BOOL CExoArrayList<T>::DerefContains(T value) const
     for (int i = 0; i < num; i++)
     {
         if (*element[i] == *value)
-            return 1;
+            return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 template <class T> void CExoArrayList<T>::SetSize(int nSize)

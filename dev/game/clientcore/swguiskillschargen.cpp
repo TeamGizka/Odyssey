@@ -359,7 +359,7 @@ void CSWGuiSkillsCharGen::OnMinusButton()
 // PC 0x006F6570  Xbox 0x0012E830
 void CSWGuiSkillsCharGen::OnPlusButton()
 {
-    int bEnoughPoints = FALSE;
+    BOOL bEnoughPoints = FALSE;
     BOOL bBelowMaxRank = FALSE;
 
     unsigned long nWarning = 0;
@@ -718,7 +718,7 @@ void CSWGuiSkillsCharGen::SetDescription(const CExoString& sDescription)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(m_lbDescription.IsOversized());

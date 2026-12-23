@@ -468,7 +468,7 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
             {
                 CExoString sExitScript("");
                 g_pAppManager->GetClientExoApp()->GetInGameGui()
-                    ->ShowPartySelection(sExitScript, 0, -1, -1);
+                    ->ShowPartySelection(sExitScript, FALSE, -1, -1);
             }
             else
             {
@@ -651,7 +651,7 @@ CSWGuiMapHider::CSWGuiMapHider()
     if (m_pArrow != NULL)
     {
         m_pArrow->Initialize(CSWGuiExtent(0, 0, 32, 32),
-            CSWGuiImageParams("mm_barrow", 0, 0, 0.0f,
+            CSWGuiImageParams("mm_barrow", FALSE, 0, 0.0f,
                               CSWGuiImageParams::ALIGNMENT_DEFAULT, 1.0f,
                               Vector(1.0f, 1.0f, 1.0f)));
         CSWGuiImageParams* pParams = &m_pArrow->m_cParams;
@@ -660,7 +660,7 @@ CSWGuiMapHider::CSWGuiMapHider()
     if (m_pCircle != NULL)
     {
         m_pCircle->Initialize(CSWGuiExtent(0, 0, 16, 16),
-            CSWGuiImageParams("lbl_mapcircle", 0, 0, 0.0f,
+            CSWGuiImageParams("lbl_mapcircle", FALSE, 0, 0.0f,
                               CSWGuiImageParams::ALIGNMENT_DEFAULT, 1.0f,
                               Vector(1.0f, 1.0f, 1.0f)));
         CSWGuiImageParams* pParams = &m_pCircle->m_cParams;
@@ -1062,8 +1062,8 @@ void CSWGuiInGameGalaxyMap::OnPanelAdded()
         int nPlanet = 0;
         while (nPlanet < 16)
         {
-            if (pPartyTable->GetPlanetAvailable(nPlanet) != 0 &&
-                pPartyTable->GetPlanetSelectable(nPlanet) != 0)
+            if (pPartyTable->GetPlanetAvailable(nPlanet) &&
+                pPartyTable->GetPlanetSelectable(nPlanet))
             {
                 pPartyTable->SetSelectedPlanet(nPlanet);
                 break;
@@ -1103,8 +1103,8 @@ void CSWGuiInGameGalaxyMap::NextPlanet()
         {
             nPlanet = 0;
         }
-        if (pPartyTable->GetPlanetAvailable(nPlanet) != 0 &&
-            pPartyTable->GetPlanetSelectable(nPlanet) != 0)
+        if (pPartyTable->GetPlanetAvailable(nPlanet) &&
+            pPartyTable->GetPlanetSelectable(nPlanet))
         {
             pPartyTable->SetSelectedPlanet(nPlanet);
             break;
@@ -1179,8 +1179,8 @@ void CSWGuiInGameGalaxyMap::PrevPlanet()
         {
             nPlanet = 15;
         }
-        if (pPartyTable->GetPlanetAvailable(nPlanet) != 0 &&
-            pPartyTable->GetPlanetSelectable(nPlanet) != 0)
+        if (pPartyTable->GetPlanetAvailable(nPlanet) &&
+            pPartyTable->GetPlanetSelectable(nPlanet))
         {
             pPartyTable->SetSelectedPlanet(nPlanet);
             break;

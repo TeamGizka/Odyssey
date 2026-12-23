@@ -9,7 +9,7 @@
 #include "nwswaypoint.h"
 // PC 0x005C7E70  Xbox 0x002466C0
 CSWSWaypoint::CSWSWaypoint(OBJECT_ID oidWaypoint)
-    : CSWSObject(CGameObject::OBJECT_TYPE_WAYPOINT, oidWaypoint, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_WAYPOINT, oidWaypoint, FALSE)
 {
     m_nAnimation = ANIMATION_COMBAT_READY;
     m_bHasMapNote = FALSE;

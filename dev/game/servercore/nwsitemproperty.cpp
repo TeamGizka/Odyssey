@@ -84,8 +84,8 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
 
     nBaseItem = pItem->m_nBaseItem;
     g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
-    CGameEffect* pAttackEffect = new CGameEffect(1);
-    pDamageEffect = new CGameEffect(1);
+    CGameEffect* pAttackEffect = new CGameEffect(TRUE);
+    pDamageEffect = new CGameEffect(TRUE);
     {
         CExoString sColumn("Value");
         unsigned short nCostValue = pProperty->m_nCostValue;
@@ -170,7 +170,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
-        pOffHandEffect = new CGameEffect(0);
+        pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pAttackEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
@@ -257,7 +257,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
-        pOffHandEffect = new CGameEffect(0);
+        pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pDamageEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
@@ -281,8 +281,8 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
 
     nBaseItem = pItem->m_nBaseItem;
     g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
-    CGameEffect* pAttackEffect = new CGameEffect(1);
-    CGameEffect* pDamageEffect = new CGameEffect(1);
+    CGameEffect* pAttackEffect = new CGameEffect(TRUE);
+    CGameEffect* pDamageEffect = new CGameEffect(TRUE);
     {
         CExoString sColumn("Value");
         unsigned short nCostValue = pProperty->m_nCostValue;
@@ -341,7 +341,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
-        pOffHandEffect = new CGameEffect(0);
+        pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pAttackEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
@@ -396,7 +396,7 @@ int CSWSItemPropertyHandler::ApplyEnhancementPenalty(CSWSItem* pItem,
     nWeaponWield = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield;
     if (nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
-        pOffHandEffect = new CGameEffect(0);
+        pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pDamageEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
@@ -413,7 +413,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
                                               unsigned long nIndex,
                                               BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nBaseItem;
     int nAmount = pProperty->m_nCostValue;
 
@@ -491,7 +491,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
         nBaseItem = pItem->m_nBaseItem;
         if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
         {
-            CGameEffect* pOffHandEffect = new CGameEffect(0);
+            CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
 
             pOffHandEffect->CopyEffect(pEffect, FALSE);
             pOffHandEffect->SetInteger(
@@ -510,7 +510,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
                                               unsigned long nIndex,
                                               BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nBaseItem;
     int nAmount;
 
@@ -597,7 +597,7 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
         if (g_pRules->GetBaseItemArray()->GetBaseItem(nBaseItem)
                 ->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
         {
-            CGameEffect* pOffHandEffect = new CGameEffect(0);
+            CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
 
             pOffHandEffect->CopyEffect(pEffect, FALSE);
             pOffHandEffect->SetInteger(
@@ -617,7 +617,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
                                                 unsigned long nIndex,
                                                 BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nBaseItem;
     int nAmount;
 
@@ -671,7 +671,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
     nBaseItem = pItem->m_nBaseItem;
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
-        CGameEffect* pOffHandEffect = new CGameEffect(0);
+        CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON,
                                    CSWSEffectListHandler::ATTACK_BONUS_OFFHAND);
@@ -691,7 +691,7 @@ int CSWSItemPropertyHandler::ApplyLight(CSWSItem* pItem,
 
     if (pItem->GetPropertyByTypeExists(29, 0))
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_LIGHT;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -722,7 +722,7 @@ int CSWSItemPropertyHandler::ApplyAbilityBonus(CSWSItem* pItem,
     }
     if (nAmount != 0)
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_INCREASE;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -763,7 +763,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
                                           CSWSCreature* pCreature,
                                           unsigned long nIndex, BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nBaseItem;
     int nAmount;
 
@@ -829,7 +829,7 @@ int CSWSItemPropertyHandler::ApplyImprovedForceResistance(
     }
     if (nAmount != 0)
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType =
             CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_INCREASE;
         pEffect->m_nSubType =
@@ -849,7 +849,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrow(CSWSItem* pItem,
                                                      CSWSCreature* pCreature,
                                                      BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
 
     if (nSaveValue >= 0)
     {
@@ -891,7 +891,7 @@ int CSWSItemPropertyHandler::ApplyChangedSavingThrowVsX(CSWSItem* pItem,
                                                         CSWSCreature* pCreature,
                                                         BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
 
     if (nSaveValue >= 0)
     {
@@ -920,7 +920,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
                                               unsigned long nIndex,
                                               BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
 
     pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
                           SUBTYPE_MAGICAL;
@@ -935,7 +935,7 @@ int CSWSItemPropertyHandler::ApplySpecialWalk(CSWSItem* pItem,
                           (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
 
-    pEffect = new CGameEffect(1);
+    pEffect = new CGameEffect(TRUE);
     pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
                           SUBTYPE_MAGICAL;
     {
@@ -956,7 +956,7 @@ int CSWSItemPropertyHandler::ApplyTrueSeeing(CSWSItem* pItem,
                                              CSWSCreature* pCreature,
                                              unsigned long nIndex, BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
 
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_TRUESEEING;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -974,7 +974,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
                                                     BOOL bLoading)
 {
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_IMMUNITY;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -989,7 +989,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
         (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_IMMUNITY;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1004,7 +1004,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
         (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_IMMUNITY;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1019,7 +1019,7 @@ int CSWSItemPropertyHandler::ApplyFreedomOfMovement(CSWSItem* pItem,
         (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
     }
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_IMMUNITY;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1045,7 +1045,7 @@ int CSWSItemPropertyHandler::ApplyBonusFeat(CSWSItem* pItem,
 
     if (pCreature->m_pStats != NULL)
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         if (pEffect != NULL)
         {
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_BONUSFEAT;
@@ -1083,7 +1083,7 @@ int CSWSItemPropertyHandler::ApplyDamageImmunity(CSWSItem* pItem,
             pCostTable->GetINTEntry(nCostValue, sColumn, &nAmount);
         }
         int nDamageFlags = 1 << nDamageType;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         if (pEffect != NULL)
         {
             pEffect->m_nType =
@@ -1111,7 +1111,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
 
     nBaseItem = pItem->m_nBaseItem;
     g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     {
         CExoString sColumn("Value");
         unsigned short nCostValue = pProperty->m_nCostValue;
@@ -1163,7 +1163,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     nBaseItem = pItem->m_nBaseItem;
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
     {
-        CGameEffect* pOffHandEffect = new CGameEffect(0);
+        CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pEffect, FALSE);
         pOffHandEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON,
                                    CSWSEffectListHandler::DAMAGE_BONUS_OFFHAND);
@@ -1180,7 +1180,7 @@ int CSWSItemPropertyHandler::ApplyDamageReduction(CSWSItem* pItem,
                                                   unsigned long nIndex,
                                                   BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nAmount;
 
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION;
@@ -1208,7 +1208,7 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
                                                    unsigned long nIndex,
                                                    BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nAmount;
 
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
@@ -1234,7 +1234,7 @@ int CSWSItemPropertyHandler::ApplyDamageVulnerability(
     CSWSItem* pItem, CSWItemProperty* pProperty, CSWSCreature* pCreature,
     unsigned long nIndex, BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     short nDamageType = pProperty->m_nSubtype;
     int nAmount;
 
@@ -1279,7 +1279,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
     nAmount = -nAmount;
     if (nAmount != 0)
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_ABILITY_DECREASE;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1333,7 +1333,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAC(CSWSItem* pItem,
     nAmount = -nAmount;
     if (nAmount != 0)
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_AC_DECREASE;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1367,7 +1367,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseSkillModifier(
     nAmount = -nAmount;
     if (nAmount != 0)
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SKILL_DECREASE;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1430,7 +1430,7 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
         return 0;
     }
 
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     if (pEffect == NULL)
         return 0;
 
@@ -1445,7 +1445,7 @@ int CSWSItemPropertyHandler::ApplyImmunity(CSWSItem* pItem,
 
     if (bSecondImmunity)
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         if (pEffect == NULL)
             return 0;
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_IMMUNITY;
@@ -1469,7 +1469,7 @@ int CSWSItemPropertyHandler::ApplySkillBonus(CSWSItem* pItem,
 
     if (nAmount > 0)
     {
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SKILL_INCREASE;
         pEffect->m_nSubType =
             CGameEffect::DURATION_TYPE_EQUIPPED |
@@ -1490,7 +1490,7 @@ int CSWSItemPropertyHandler::ApplyRegeneration(CSWSItem* pItem,
                                                unsigned long nIndex,
                                                BOOL bLoading)
 {
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
     int nAmount = pProperty->m_nCostValue;
 
     if (nAmount > 0)
@@ -1518,7 +1518,7 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionIncrease(
 
     if (nAmount > 0)
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType =
             CSWSEffectListHandler::EFFECT_BLASTERDEFLECTIONINCREASE;
         pEffect->m_nSubType =
@@ -1542,7 +1542,7 @@ int CSWSItemPropertyHandler::ApplyBlasterBoltDeflectionDecrease(
 
     if (nAmount > 0)
     {
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType =
             CSWSEffectListHandler::EFFECT_BLASTERDEFLECTIONDECREASE;
         pEffect->m_nSubType =
@@ -1563,7 +1563,7 @@ int CSWSItemPropertyHandler::ApplyDisguise(CSWSItem* pItem,
                                            unsigned long nIndex, BOOL bLoading)
 {
     int nDisguise = pProperty->m_nSubtype;
-    CGameEffect* pEffect = new CGameEffect(1);
+    CGameEffect* pEffect = new CGameEffect(TRUE);
 
     pEffect->m_nType = CSWSEffectListHandler::EFFECT_DISGUISE;
     pEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |

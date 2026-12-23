@@ -993,7 +993,7 @@ static void SetInstanceAlias(const char* szAlias, int nInstance)
 
 int main(int argc, char** argv)
 {
-    int bRunModule = FALSE;
+    BOOL bRunModule = FALSE;
 
     if (argc > 1 && strcmp(argv[1], "-help") == 0)
     {

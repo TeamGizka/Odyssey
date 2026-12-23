@@ -63,7 +63,7 @@ void CSWSItem::SetNumPassiveProperties(int nNumProperties)
 }
 // PC 0x005530A0  Xbox 0x001D32E0
 CSWSItem::CSWSItem(OBJECT_ID oidItem)
-    : CSWSObject(CGameObject::OBJECT_TYPE_ITEM, oidItem, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_ITEM, oidItem, FALSE)
 {
     m_pItemRepository = NULL;
     m_bInventoryOpen = 0;
@@ -414,7 +414,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
             pServerExoApp->GetItemByGameObjectID(m_lstItems[i]);
         if (pItem == pRepositoryItem)
         {
-            return 1;
+            return TRUE;
         }
 
         if (bCheckContainers && pRepositoryItem != NULL)
@@ -427,13 +427,13 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
                 if (pSubRepository != NULL &&
                     pSubRepository->GetItemInRepository(pItem, bCheckContainers) != 0)
                 {
-                    return 1;
+                    return TRUE;
                 }
             }
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00555FD0  Xbox 0x001D6240
 BOOL CItemRepository::RemoveItem(CSWSItem* pItem)
@@ -842,7 +842,7 @@ inline int CSWBaseItem::GetRequiredFeatCount()
 // PC 0x00556490  Xbox 0x001D6700
 void CSWSItem::AddFeatRequirements(CExoString& sString)
 {
-    int bHeadingAdded = FALSE;
+    BOOL bHeadingAdded = FALSE;
     CExoString sFeat;
     CExoString sFeatType;
     CExoString sFeatName;
@@ -3784,7 +3784,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
 // PC 0x0055FCD0  Xbox 0x001DFD50
 void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_nBaseItem = pRes->ReadFieldINT(pStruct, "BaseItem", bSuccess, GetBaseItemType());
     InitRepository(GetId());
     SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, m_sTag));
@@ -4165,7 +4165,7 @@ BOOL CSWSItem::LoadFromTemplate(const CResRef& cResRef)
 // PC 0x00560970  Xbox 0x001E09F0
 BOOL CSWSItem::LoadItem(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     CResRef cEquippedRes = pRes->ReadFieldCResRef(pStruct, "EquippedRes", bSuccess, "");
     if (bSuccess)
     {

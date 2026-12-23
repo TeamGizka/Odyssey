@@ -213,7 +213,7 @@ void CSWMiniGameObject::OnCreate()
 void CSWMiniGameObject::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
                                     CResStruct& structScripts)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     {
         CResRef resDefault("");

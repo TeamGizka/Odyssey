@@ -29,7 +29,7 @@ BOOL CSWSForcedAction::SaveForcedAction(CResGFF* pRes, CResStruct* pStruct)
 // Dead code: not in the PC executable
 BOOL CSWSForcedAction::LoadForcedAction(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_nActionId = pRes->ReadFieldDWORD(pStruct, "ActionId", bSuccess, 0);
     m_nGroupId = pRes->ReadFieldWORD(pStruct, "GroupId", bSuccess, 0);
     m_oidTargetArea = pRes->ReadFieldDWORD(pStruct, "Target_Area", bSuccess, 0);

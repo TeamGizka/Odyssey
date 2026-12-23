@@ -161,7 +161,7 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
         m_pParent->SetBackPromptEnabled(TRUE);
     }
 #else
-    BOOL bEnable = (m_nState != m_nFirstState) || (m_bCanCancel != FALSE);
+    BOOL bEnable = (m_nState != m_nFirstState) || (m_bCanCancel);
     m_btnBack.SetEnabled(bEnable);
     Vector* pColor = &CGuiInGame::COLOR_BLUE;
     if (!bEnable)
@@ -300,7 +300,7 @@ void CSWGuiLevelUpPanel::OnCancelPressed(CSWGuiControl* pControl)  // PC 0x006EE
 void CSWGuiLevelUpPanel::SetCanCancel(BOOL bCanCancel)
 {
     m_bCanCancel = bCanCancel;
-    BOOL bEnable = (m_nState != m_nFirstState) || (bCanCancel != FALSE);
+    BOOL bEnable = (m_nState != m_nFirstState) || (bCanCancel);
     m_btnBack.SetEnabled(bEnable);
     Vector* pColor = &CGuiInGame::COLOR_BLUE;
     if (!bEnable)
@@ -361,7 +361,7 @@ void CSWGuiLevelUpPanel::PlayGame()
 // PC 0x006EE780  Xbox 0x00126FA0
 void CSWGuiLevelUpPanel::OnSelectAcceptButton(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         PlayGame();
     }
@@ -386,7 +386,7 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     {
         sName.Format("LBL_%d", i + 1);
         InitControl(m_aHilights[i], sName, TRUE);
-        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
         sName.Format("BTN_STEPNAME%d", i + 1);
         InitControl(m_aSteps[i], sName, TRUE);
         sName.Format("LBL_NUM%d", i + 1);

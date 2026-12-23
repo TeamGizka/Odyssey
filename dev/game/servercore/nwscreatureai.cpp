@@ -2103,7 +2103,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
                     GetArea()->NoNonWalkPolysDetailed(vEye, vTargetEye,
                         vEye.m_fZ - 0.01f, vEye.m_fZ + 0.01f,
                         m_pPathfindInformation->GetStepScale(), OBJECT_INVALID,
-                        oidHit, TRUE, NULL, FALSE, NULL, FALSE) == 1)
+                        oidHit, TRUE, NULL, FALSE, NULL, FALSE) == TRUE)
                 {
                     SetAnimation(GetPauseReadyAnimation());
                     *pvPosition = m_vPosition;
@@ -2133,7 +2133,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
                     GetArea()->NoNonWalkPolysDetailed(vEye, vLastEye,
                         vEye.m_fZ - 0.01f, vEye.m_fZ + 0.01f,
                         m_pPathfindInformation->GetStepScale(), OBJECT_INVALID,
-                        oidHit, TRUE, NULL, FALSE, NULL, FALSE) == 1)
+                        oidHit, TRUE, NULL, FALSE, NULL, FALSE) == TRUE)
                 {
                     SetAnimation(GetPauseReadyAnimation());
                     *pvPosition = m_vPosition;
@@ -3020,7 +3020,7 @@ void CSWSCreature::UpdateVisibleList(unsigned char nUpdateType)
         CGameObjectArray* pObjectArray = pServer->GetObjectArray();
         pServer->GetServerAIMaster()->m_nLastEvent[CServerAIMaster::LAST_EVENT_PERCEPTION] = 1;
 
-        if (m_bPlayerCharacter == 0 && GetDead() == TRUE)
+        if (!m_bPlayerCharacter && GetDead() == TRUE)
             return;
 
         float fDistance = (GetSpotCheckDistance() >= GetListenCheckDistance()) ?
@@ -3431,7 +3431,7 @@ unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
 // PC 0x00511080  Xbox 0x001AE850
 unsigned long CSWSCreature::AIActionAreaWait(CSWSObjectActionNode*)
 {
-    if (m_bPlayerCharacter == 0)
+    if (!m_bPlayerCharacter)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -4191,7 +4191,7 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
     const Vector& vStart, const Vector& vEnd,
     Vector* pvHitPosition, OBJECT_ID* poidHitCreature)
 {
-    int bCanWalk = TRUE;
+    BOOL bCanWalk = TRUE;
     if (GetArea() != NULL)
     {
         OBJECT_ID oidOldTarget = m_pPathfindInformation->m_oidMovingTo;
@@ -5021,7 +5021,7 @@ void CSWSCreature::AddToVisibleList(OBJECT_ID oidObject, BOOL bSeen, BOOL bHeard
 // PC 0x0051B420  Xbox 0x001B98B0
 unsigned long CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
 {
-    if (m_bPlayerCharacter == 1)
+    if (m_bPlayerCharacter == TRUE)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -5063,7 +5063,7 @@ void CSWSCreature::UnpossessCreature()
 // PC 0x0051B440  Xbox 0x001B98D0
 BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag)
 {
-    int bCanUse = TRUE;
+    BOOL bCanUse = TRUE;
     if (pItem == NULL)
     {
         return FALSE;
@@ -5084,7 +5084,7 @@ BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag)
     {
         bCanUse = FALSE;
     }
-    if (m_bPlayerCharacter == 1)
+    if (m_bPlayerCharacter == TRUE)
     {
         if (m_pStats->GetLevel(FALSE) < pItem->GetMinEquipLevel() &&
             g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bItemLevelRestrictions)
@@ -5124,7 +5124,7 @@ BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag)
 // PC 0x005182F0  Xbox 0x001B6220
 BOOL CSWSCreature::CheckItemRaceRestrictions(CSWSItem* pItem)
 {
-    int bCheckDroidOrHuman = TRUE;
+    BOOL bCheckDroidOrHuman = TRUE;
     if (pItem->GetPropertyByTypeExists(
             CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
     {
@@ -6432,7 +6432,7 @@ unsigned long CSWSCreature::AIActionJumpToObject(CSWSObjectActionNode* pAction)
                 oidLeader))
         {
             g_pAppManager->GetClientExoApp()->GetSWParty()->ResetAllFollowData(
-                vSafePosition, Yaw(normalize(Vector(fX, fY, 0.0f))), 1);
+                vSafePosition, Yaw(normalize(Vector(fX, fY, 0.0f))), TRUE);
         }
         CServerExoAppInternal* pServer = g_pAppManager->GetServerExoApp()->
             m_pcExoAppInternal;
@@ -6522,7 +6522,7 @@ unsigned long CSWSCreature::AIActionJumpToPoint(CSWSObjectActionNode* pAction)
                 if (GetId() == g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeader))
                 {
                     g_pAppManager->GetClientExoApp()->GetSWParty()->ResetAllFollowData(
-                        vSafePosition, Yaw(normalize(Vector(fOrientationX, fOrientationY, 0.0f))), 1);
+                        vSafePosition, Yaw(normalize(Vector(fOrientationX, fOrientationY, 0.0f))), TRUE);
                 }
                 CServerExoAppInternal* pServer = g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
                 CSWSPlayer* pPlayer = pServer->GetClientObjectByObjectId(m_nId);
@@ -7304,7 +7304,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         {
             Vector vNearest;
             m_pPathfindInformation->SetTargetPosition( pObject->AsSWSTrigger()->m_vPosition);
-            if (pObject->AsSWSTrigger()->GetTrapFlag() != 0)
+            if (pObject->AsSWSTrigger()->GetTrapFlag())
             {
                 pObject->AsSWSTrigger()->CalculateNearestPoint(m_vPosition, &vNearest);
                 vDestination = vNearest + normalize(m_vPosition - vNearest) * NWSCREATURE_MOVE_TRIGGER_OFFSET;

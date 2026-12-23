@@ -788,7 +788,7 @@ CSWMiniGame* CSWCArea::RestartMiniGame()
 CSWCRoom* CSWCArea::GetRoom(const Vector& vPosition)
 {
     CSWCRoom* pRoom = NULL;
-    int nRoom = GetRoomIndex(vPosition, 0);
+    int nRoom = GetRoomIndex(vPosition, FALSE);
     if (nRoom != -1)
     {
         pRoom = &m_pRooms[nRoom];
@@ -855,10 +855,10 @@ void CSWCArea::AddCorpse(OBJECT_ID oidCorpse)
                 {
                     pServerPlaceable->m_bIsBodyBagVisible = TRUE;
                 }
-                pPlaceable->SetDesiredFadeState(CSWCObject::FADE_STATE_VISIBLE, 0, 0, 0);
+                pPlaceable->SetDesiredFadeState(CSWCObject::FADE_STATE_VISIBLE, FALSE, 0, 0);
             }
             pCreature->SetFadeState(CSWCObject::FADE_STATE_VISIBLE);
-            pCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, 1, 0xAFC8, 0x3E8);
+            pCreature->SetDesiredFadeState(CSWCObject::FADE_STATE_HIDDEN, TRUE, 0xAFC8, 0x3E8);
             pCreature->m_bFadeLocked = TRUE;
         }
         m_anCorpseObjectIds[m_nCorpseReadIndex] = OBJECT_INVALID;
@@ -1076,7 +1076,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     }
     int nPartSounds = pMessage->ReadINT(32);
     CExoString* pasSoundRooms = new CExoString[nPartSounds];
-    int* pabLooping = new int[nPartSounds];
+    BOOL* pabLooping = new int[nPartSounds];
     CExoString* pasModelParts = new CExoString[nPartSounds];
     CExoString* pasOmenEvents = new CExoString[nPartSounds];
     CResRef* pacSounds = new CResRef[nPartSounds];

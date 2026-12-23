@@ -256,7 +256,7 @@ inline BOOL CSWGuiUpgradeItemSelect::GetUpgradeItemEquipped()
     {
         return m_pUpgradeItem->m_bShowItemSuffix;
     }
-    return 0;
+    return FALSE;
 }
 
 #endif

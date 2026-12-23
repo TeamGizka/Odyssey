@@ -13,7 +13,7 @@ void CSWGuiInGamePause::Draw(float fElapsed)  // PC 0x006C00B0  Xbox 0x000F51B0
 #endif
 void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x006C00C0  Xbox 0x000F4FD0
 {
-    int bShowPress = TRUE;
+    BOOL bShowPress = TRUE;
     unsigned long nStrRef;
 
     switch (nReason)
@@ -128,15 +128,15 @@ void CSWGuiInGamePause::OnPanelAdded()  // PC 0x006C02F0  Xbox 0x000F5230
 #endif
 void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0x006C0350
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bPausedByCombat =
             g_pAppManager->GetClientExoApp()->GetPausedByCombat();
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(bPausedByCombat == FALSE,
-                                                          4, 0);
-        if (g_pAppManager->GetClientExoApp()->GetAutoPaused() != 0)
+                                                          4, FALSE);
+        if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
         {
-            g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
         }
     }
 }

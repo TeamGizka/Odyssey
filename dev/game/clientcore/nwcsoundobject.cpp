@@ -107,14 +107,14 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
         if (bPositional)
         {
             m_pStreamingSource->SetLooping(TRUE);
-            m_pStreamingSource->Set3D(1);
+            m_pStreamingSource->Set3D(TRUE);
             m_pStreamingSource->SetPriorityGroup(
                 EXOSOUND_PRIORITY_STREAMING_SOUND_OBJECT_3D);
         }
         else
         {
             m_pStreamingSource->SetLooping(TRUE);
-            m_pStreamingSource->Set3D(0);
+            m_pStreamingSource->Set3D(FALSE);
             m_pStreamingSource->SetPriorityGroup(
                 EXOSOUND_PRIORITY_STREAMING_SOUND_OBJECT_2D);
         }
@@ -237,7 +237,7 @@ void CSWCSoundObject::SetIsActive(BOOL bActive)
     {
         m_nIntervalTimer = 0;
         m_bPlaying = bActive;
-        if (bActive != FALSE)
+        if (bActive)
         {
             BOOL bLooping;
 
@@ -547,7 +547,7 @@ void CSWCSoundObject::AIUpdate()
             {
                 m_pStreamingSource->SetVolume(m_nVolume);
                 m_nSoundTimer = m_pStreamingSource->Play(GetNextSound(), 4, FALSE,
-                                                        0, FALSE);
+                                                        FALSE, FALSE);
             }
             if (m_nSoundTimer == 0 && m_bPlaying)
             {
@@ -612,7 +612,7 @@ void CSWCSoundObject::AIUpdate()
     {
         m_pStreamingSource->SetVolume(m_nVolume);
         UpdateVolumeVariation();
-        m_nSoundTimer = m_pStreamingSource->Play(cResRef, RESTYPE_WAV, FALSE, 0, FALSE);
+        m_nSoundTimer = m_pStreamingSource->Play(cResRef, RESTYPE_WAV, FALSE, FALSE, FALSE);
     }
     if (m_nSoundTimer == 0)
     {

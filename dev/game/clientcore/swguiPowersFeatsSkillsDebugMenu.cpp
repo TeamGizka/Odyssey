@@ -85,7 +85,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::OnSkillPicked(CSWGuiControl* pControl)
     {
         AddPrerequisiteFeats(0, NULL);
     }
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         int i;
         for (i = 0; m_lbOptions.GetControl(i) != pControl; i++)
@@ -124,7 +124,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateSkillsSubMenu()
         *ppOption = CreateOption(sText, (PFNGUIEVENT)OnSkillPicked, pProto);
     }
     CSWGuiListBox* pList = &m_lbOptions;
-    pList->AddControls(aControls, 1, 0, 0);
+    pList->AddControls(aControls, TRUE, FALSE, FALSE);
     pList->m_bLooping = 1;
     SetActiveControl(pList, FALSE);
     m_nMenu = MENU_SKILLS;
@@ -133,7 +133,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateSkillsSubMenu()
 // PC 0x006CEF00  Xbox 0x000F60A0
 void CSWGuiPowersFeatsSkillsDebugMenu::OnPowerPicked(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         int nSpell = pControl->m_nIndex;
         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
@@ -149,7 +149,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::OnPowerPicked(CSWGuiControl* pControl)
 // PC 0x006CEF80  Xbox 0x000F6120
 void CSWGuiPowersFeatsSkillsDebugMenu::OnFeatPicked(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         int i;
         for (i = 0; m_lbOptions.GetControl(i) != pControl; i++)
@@ -169,7 +169,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::OnFeatPicked(CSWGuiControl* pControl)
 // PC 0x006CF020
 void CSWGuiPowersFeatsSkillsDebugMenu::OnAddSkillPicked(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CreateSkillsSubMenu();
     }
@@ -198,7 +198,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreatePowersSubMenu()
         }
     }
     CSWGuiListBox* pList = &m_lbOptions;
-    pList->AddControls(aControls, 1, 0, 0);
+    pList->AddControls(aControls, TRUE, FALSE, FALSE);
     pList->m_bLooping = 1;
     SetActiveControl(pList, FALSE);
     m_nMenu = MENU_POWERS;
@@ -227,7 +227,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateFeatsSubMenu()
         *ppOption = CreateOption(sText, (PFNGUIEVENT)OnFeatPicked, pProto);
     }
     CSWGuiListBox* pList = &m_lbOptions;
-    pList->AddControls(aControls, 1, 0, 0);
+    pList->AddControls(aControls, TRUE, FALSE, FALSE);
     pList->m_bLooping = 1;
     SetActiveControl(pList, FALSE);
     m_nMenu = MENU_FEATS;
@@ -236,7 +236,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateFeatsSubMenu()
 // PC 0x006CF3D0  Xbox 0x000F67F0
 void CSWGuiPowersFeatsSkillsDebugMenu::OnAddPowerPicked(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CreatePowersSubMenu();
     }
@@ -244,7 +244,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::OnAddPowerPicked(CSWGuiControl* pControl)
 // PC 0x006CF3F0  Xbox 0x000F6830
 void CSWGuiPowersFeatsSkillsDebugMenu::OnAddFeatPicked(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CreateFeatsSubMenu();
     }
@@ -274,7 +274,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::CreateMainPowersFeatsSkillsMenu()
         CSWGuiControl** ppOption = &aControls.element[2];
         *ppOption = CreateOption(sText, (PFNGUIEVENT)OnAddFeatPicked, pProto);
     }
-    pList->AddControls(aControls, 1, 0, 0);
+    pList->AddControls(aControls, TRUE, FALSE, FALSE);
     pList->m_bLooping = 1;
     SetActiveControl(pList, FALSE);
     m_nMenu = MENU_MAIN;

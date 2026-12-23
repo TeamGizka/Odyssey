@@ -47,14 +47,14 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
 void CSWGuiTitleMovies::OnMoviePicked(CSWGuiControl* pControl)  // PC 0x006DCF10  Xbox 0x00116DF0
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CExoString* psMovie = (CExoString*)pControl->AsButton()->m_nIndex;
         if (psMovie != NULL)
         {
             int nMovieResult = 0;
             g_pAppManager->GetClientExoApp()->PlayMovie(*psMovie, nMovieResult,
-                                                      0, 1);
+                                                      FALSE, TRUE);
         }
         else
         {
@@ -87,7 +87,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x006DD910 
     {
         pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-        pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     }
 
 #ifndef _XBOX
@@ -242,7 +242,7 @@ void CSWGuiTitleMovies::PopulateMovies()
             m_lMovieNames.Insert(sMovie, nInsert);
         }
     }
-    m_lbxMovies.AddControls(lControls, 1, 0, 0);
+    m_lbxMovies.AddControls(lControls, TRUE, FALSE, FALSE);
 }
 
 #ifdef _XBOX

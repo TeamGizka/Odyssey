@@ -24,7 +24,7 @@
 #define AREA_OF_EFFECT_VERTEX_COUNT 4
 // PC 0x00594480  Xbox 0x0023B840
 CSWSAreaOfEffectObject::CSWSAreaOfEffectObject(OBJECT_ID oidObject)
-    : CSWSObject(SW_OBJECT_TYPE_AREA_OF_EFFECT, oidObject, 0)
+    : CSWSObject(SW_OBJECT_TYPE_AREA_OF_EFFECT, oidObject, FALSE)
 {
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
@@ -327,7 +327,7 @@ BOOL CSWSAreaOfEffectObject::LineSegmentIntersectAreaOfEffect(
                 m_pVertices[nCorner].m_fX,
                 m_pVertices[nCorner].m_fY,
                 m_pVertices[nNext].m_fX,
-                m_pVertices[nNext].m_fY, &fHitX, &fHitY) == 1)
+                m_pVertices[nNext].m_fY, &fHitX, &fHitY) == TRUE)
             return TRUE;
     }
     return FALSE;

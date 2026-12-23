@@ -74,12 +74,12 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(
 CExoStreamingSoundSourceInternal::~CExoStreamingSoundSourceInternal()
 {
     EXOLOG("VO stream destroyed");
-    int bPlaying;
+    BOOL bPlaying;
     CExoSoundInternal* pSound;
 
     bPlaying = m_bPlaying;
     pSound = m_pSoundInternal;
-    if (bPlaying != 0)
+    if (bPlaying)
     {
         pSound->RemoveFromStreamingList(this);
     }
@@ -87,7 +87,7 @@ CExoStreamingSoundSourceInternal::~CExoStreamingSoundSourceInternal()
     {
         pSound->RemoveFromNonPlayingStreamingLoopingList(this);
     }
-    if (m_pSoundInternal->m_bInitialized != 0 && m_hStream != NULL)
+    if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
         AIL_close_stream(m_hStream);
         if (m_pFile != NULL)
@@ -327,7 +327,7 @@ void CExoStreamingSoundSourceInternal::Pause()
 
     m_resRef.CopyToString(sResRef);
     if (!sResRef.CompareNoCase("evil_ending") ||
-        g_pAppManager->m_pClientExoApp->GetCreditSequenceInProgress() != 0)
+        g_pAppManager->m_pClientExoApp->GetCreditSequenceInProgress())
     {
         pSound = m_pSoundInternal;
         bInitialized = pSound->m_bInitialized;
@@ -548,7 +548,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
         S32 nDuration;
         float fVolumeScale = m_pSoundInternal->m_fVolumeScale;
         SetVolume(m_nVolume, 1, fVolumeScale);
-        nLoopCount = m_bLooping == 0;
+        nLoopCount = m_bLooping == FALSE;
         Update3DStream();
         AIL_set_stream_loop_count(m_hStream, nLoopCount);
         m_nPausePosition = 0;
@@ -614,13 +614,13 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nGroup)
 // PC 0x005DCDB0  Xbox 0x001565B0
 void CExoStreamingSoundSourceInternal::Resume()
 {
-    int bPlaying;
+    BOOL bPlaying;
     int nLoopCount;
 
     if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
         bPlaying = IsPlaying();
-        if (bPlaying == FALSE)
+        if (!bPlaying)
         {
             SetVolume(m_nVolume, 0, 1.0f);
             if (!m_bLooping)

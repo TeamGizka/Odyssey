@@ -320,7 +320,7 @@ public:
 #ifndef _XBOX
             m_nDisplayFlags |= STATUS_EFFECT_DISPLAYED;
 #else
-            m_bDisplayed = 1;
+            m_bDisplayed = TRUE;
 #endif
         }
         else

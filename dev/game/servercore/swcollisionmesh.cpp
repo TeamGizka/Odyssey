@@ -10,7 +10,7 @@
 // PC 0x005965D0  Xbox 0x00168460
 CSWCollisionMesh::~CSWCollisionMesh()
 {
-    if (m_bBinary != 0)
+    if (m_bBinary)
     {
         m_pVertices = NULL;
         m_pFaces = NULL;
@@ -109,7 +109,7 @@ int CSWCollisionMesh::LoadMesh(int nType)
 BOOL CSWCollisionMesh::LoadMeshText(unsigned char* pData, unsigned long nSize)
 {
     m_bBinary = FALSE;
-    return 1;
+    return TRUE;
 }
 // PC 0x005968A0  Xbox 0x00168720
 BOOL CSWCollisionMesh::LoadMeshString(unsigned char** ppData,
@@ -277,7 +277,7 @@ BOOL CSWCollisionMesh::GetMeshOutline(Vector& vFirst, Vector& vSecond,
 {
     if (m_pVertices == NULL)
     {
-        return 0;
+        return FALSE;
     }
     BOOL bFirst = FALSE;
     Vector vMin;
@@ -675,8 +675,8 @@ BOOL CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
             !(avTriangle[0].m_fY >= vMin.m_fY || avTriangle[1].m_fY >= vMin.m_fY || avTriangle[2].m_fY >= vMin.m_fY))
             continue;
 
-        int abOutside[3];
-        int abTestEdge[3] = { 1, 1, 1 };
+        BOOL abOutside[3];
+        BOOL abTestEdge[3] = { TRUE, TRUE, TRUE };
         for (i = 0; i < 3; i++)
         {
             vFirst = avTriangle[i];
@@ -690,11 +690,11 @@ BOOL CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                 vEndDelta.m_fZ = vFirst.m_fZ - vLocalEnd.m_fZ;
                 if (vEndDelta * vEndDelta <= fRadius * fRadius)
                 {
-                    abOutside[i] = 0;
+                    abOutside[i] = FALSE;
                 }
                 else
                 {
-                    abOutside[i] = 1;
+                    abOutside[i] = TRUE;
                     continue;
                 }
                 if (vFirst.m_fZ >= fBottom && vFirst.m_fZ <= fTop)
@@ -719,10 +719,10 @@ BOOL CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
                 if (!(vDelta * vSide <= fWidth &&
                       vDelta * vSide >= 0.0f))
                 {
-                    abOutside[i] = 1;
+                    abOutside[i] = TRUE;
                     continue;
                 }
-                abOutside[i] = 0;
+                abOutside[i] = FALSE;
                 if (vFirst.m_fZ >= fBottom && vFirst.m_fZ <= fTop)
                 {
                     if (pHitInfo == NULL)
@@ -742,17 +742,17 @@ BOOL CSWCollisionMesh::NoNonWalkPolys(const Vector& vStart,
             }
         }
         if (!abOutside[0] && !abOutside[1])
-            abTestEdge[0] = 0;
+            abTestEdge[0] = FALSE;
         if (!abOutside[1] && !abOutside[2])
-            abTestEdge[1] = 0;
+            abTestEdge[1] = FALSE;
         if (!abOutside[2] && !abOutside[0])
-            abTestEdge[2] = 0;
+            abTestEdge[2] = FALSE;
 
         for (i = 0; i < 3; i++)
         {
             vFirst = avTriangle[i];
             vSecond = avTriangle[(i + 1) % 3];
-            if (abTestEdge[i] == 1)
+            if (abTestEdge[i] == TRUE)
             {
                 for (int j = 0; j < 4; j++)
                 {

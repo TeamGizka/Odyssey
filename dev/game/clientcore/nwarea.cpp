@@ -223,7 +223,7 @@ BOOL CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
     float fDot = ((fY4 - fY3) * (fY2 - fY1) + (fX4 - fX3) * (fX2 - fX1));
     if (fDot / (float)fLength1 / fLength2 == 1.0)
     {
-        return 0;
+        return FALSE;
     }
 
     BOOL bHit = FALSE;
@@ -305,7 +305,7 @@ BOOL CSWArea::IntersectLineSegments(float fX1, float fY1, float fX2, float fY2,
         float fSlope2 = (fY4 - fY3) / (fX4 - fX3);
         if (fSlope2 - fSlope1 == 0.0)
         {
-            return 0;
+            return FALSE;
         }
         float fIntercept2 = fY3 - fX3 * fSlope2;
         float fX = (fIntercept2 - (fY1 - fSlope1 * fX1)) / (fSlope1 - fSlope2);

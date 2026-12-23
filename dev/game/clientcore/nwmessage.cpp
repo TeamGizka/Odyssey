@@ -639,7 +639,7 @@ void CSWMessage::WriteVOIDPtr(void* pValue, int nBytes)
 // PC 0x004D6440  Xbox 0x00095090
 BOOL CSWMessage::GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize)
 {
-    int bRet = TRUE;
+    BOOL bRet = TRUE;
     EXOXBOXASSERT(m_bInWriteMessage);
     m_bInWriteMessage = FALSE;
     *pnSize = m_nWriteIndex;

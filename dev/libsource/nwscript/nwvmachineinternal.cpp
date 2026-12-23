@@ -583,7 +583,7 @@ int CVirtualMachineInternal::SetUpScriptSituation(  // PC 0x005D23E0  Xbox 0x001
             return nResult;
         }
 
-        bLoaded = 0;
+        bLoaded = FALSE;
     }
     else
     {
@@ -767,7 +767,7 @@ BOOL CVirtualMachineInternal::StackPopObject(OBJECT_ID* pnValue)
 int CVirtualMachineInternal::LoadScriptSituation(  // PC 0x005D26F0  Xbox 0x00159460
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cStackStruct;
 
     *ppScript = new CVirtualMachineScript;
@@ -1035,7 +1035,7 @@ int CVirtualMachineInternal::ExecuteCode(int* pnInstructionPtr, char* pCode,
                     oidObject = OBJECT_INVALID;
                 }
                 else if (nObject == 0 &&
-                         m_abValidObjectRunScript[m_nCurrentScript] == 1)
+                         m_abValidObjectRunScript[m_nCurrentScript] == TRUE)
                 {
                     oidObject = m_aoidObjectRunScript[m_nCurrentScript];
                 }
@@ -1982,7 +1982,7 @@ int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)
 int CVirtualMachineInternal::LoadScriptSituation(
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cStackStruct;
 
     *ppScript = new CVirtualMachineScript;

@@ -106,7 +106,7 @@ BOOL CClientExoAppInternal::PerformYMouseMoveAction(int nY)
 #ifndef _XBOX
 void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0061F880
 {
-    int bToggle;
+    BOOL bToggle;
     CClientOptions* pOptions;
     g_bLeftMouseDown = TRUE;
     if (g_pExoInput != NULL)
@@ -130,7 +130,7 @@ void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0061F880
             bToggle = (bToggle == FALSE);
         }
     }
-    if ((bToggle == FALSE && m_nInputClass != 4) || m_nInputClass == 2 ||
+    if ((!bToggle && m_nInputClass != 4) || m_nInputClass == 2 ||
         m_nInputClass == 3)
     {
         if (nArg == 0)
@@ -588,7 +588,7 @@ BOOL CClientExoAppInternal::DismissInGameGUI()  // PC 0x00620320
 #ifndef _XBOX
 void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00620530
 {
-    int bToggle;
+    BOOL bToggle;
     CSWGuiControl* pControl;
     g_bLeftMouseDown = FALSE;
     if (g_pExoInput != NULL)
@@ -611,7 +611,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00620530
             bToggle = (bToggle == FALSE);
         }
     }
-    if ((bToggle == FALSE && m_nInputClass != 4) || m_nInputClass == 2 ||
+    if ((!bToggle && m_nInputClass != 4) || m_nInputClass == 2 ||
         m_nInputClass == 3)
     {
         pControl = m_pSWGuiManager->m_pMouseOverControl;
@@ -624,7 +624,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00620530
                 HandleMouseClickInWorld();
             }
         }
-        else if (g_pGuiMan->HandleLMouseUp() == 0)
+        else if (!g_pGuiMan->HandleLMouseUp())
         {
             if (g_pAppManager->GetServerExoApp() != NULL)
             {
@@ -1051,7 +1051,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             BOOL bPaused = GetPausedByCombat();
             SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
-                g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
+                g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
             if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
                 break;
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
@@ -1075,7 +1075,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             if (m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED &&
                 GetPlayerCreature()->GetServerCreature() != NULL &&
                 (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lQueuedActions.GetHeadPos() == NULL &&
-                g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
+                !g_pAppManager->GetClientExoApp()->GetPausedByCombat())
             {
                 g_bShowIndicator = FALSE;
                 if (g_nHSMode != 1)
@@ -1229,7 +1229,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             BOOL bPaused = GetPausedByCombat();
             SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
-                g_pAppManager->GetClientExoApp()->SetAutoPaused(0, 0);
+                g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
             if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
                 break;
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
@@ -1611,7 +1611,7 @@ inline CSWGuiMainInterface* CGuiInGame::GetMainInterface()
 #ifndef _XBOX
 void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbox 0x00061540
 {
-    int bInputHandled = FALSE;
+    BOOL bInputHandled = FALSE;
     int nEvents;
     CExoString sInput;
     if (m_bInputDisabled)
@@ -2132,7 +2132,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x006227E0  Xbo
                                 {
                                     pCharacter->ClearAllActions();
                                     pCharacter->AbortFireForgetAnimation(FALSE);
-                                    pCharacter->SetLockOrientationToObject(OBJECT_INVALID, 0);
+                                    pCharacter->SetLockOrientationToObject(OBJECT_INVALID, FALSE);
                                     pCharacter->SetEngagedState(0);
                                     CSWCameraOnAStick* pCamera = (CSWCameraOnAStick*)
                                         g_pAppManager->GetClientExoApp()->GetModule()->

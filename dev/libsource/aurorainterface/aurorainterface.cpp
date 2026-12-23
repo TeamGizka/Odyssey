@@ -288,7 +288,7 @@ int CAuroraInterface::ReadRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAuroraTexture texture(szName, 0);
+    CAuroraTexture texture(szName, FALSE);
     return texture.ReadTextureHeader(pnWidth, pnHeight, pnFormat);
 }
 // PC 0x0070CD10  Xbox 0x002F7410
@@ -301,7 +301,7 @@ int CAuroraInterface::ReadProcessedRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAuroraProcessedTexture texture(szName, 0);
+    CAuroraProcessedTexture texture(szName, FALSE);
     return texture.ReadProcessedTextureHeader(
         pnWidth, pnHeight, pnFormat, pnSize, pnTXISize, pfAlpha, pnMips);
 }
@@ -314,7 +314,7 @@ int CAuroraInterface::ReadCompressedRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAuroraCompressedTexture texture(szName, 0);
+    CAuroraCompressedTexture texture(szName, FALSE);
     return texture.ReadTextureHeader(pnWidth, pnHeight, pnFormat, pnSize,
                                      pfAlpha);
 }
@@ -327,7 +327,7 @@ int CAuroraInterface::Get16BitRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAurora16BitTexture texture(szName, 0);
+    CAurora16BitTexture texture(szName, FALSE);
     return texture.ReadTextureHeader(pnWidth, pnHeight, pfAlpha, pnFormat);
 }
 // PC 0x0070CF30

@@ -99,7 +99,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 // PC 0x0058D4A0  Xbox 0x00203A70
 BOOL CSWSTrigger::GetCanFireMineOnObject(OBJECT_ID oidObject, BOOL bForce)
 {
-    int bCanFire = TRUE;
+    BOOL bCanFire = TRUE;
     CSWSCreature* pCreator =
         g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(m_oidCreator);
     CServerExoApp* pServerApp = GetServerExoApp();
@@ -366,7 +366,7 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                     vStart.m_fX, vStart.m_fY, vEnd.m_fX, vEnd.m_fY,
                     m_pvVertices[nPoint].m_fX, m_pvVertices[nPoint].m_fY,
                     m_pvVertices[nNextPoint].m_fX, m_pvVertices[nNextPoint].m_fY,
-                    &fIntersectionY, &fIntersectionX) == 1)
+                    &fIntersectionY, &fIntersectionX) == TRUE)
             {
                 return TRUE;
             }
@@ -376,7 +376,7 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
 }
 // PC 0x0058EAE0  Xbox 0x00205170
 CSWSTrigger::CSWSTrigger(OBJECT_ID oidId)
-    : CSWSObject(CGameObject::OBJECT_TYPE_TRIGGER, oidId, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_TRIGGER, oidId, FALSE)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
     m_nAnimation = ANIMATION_COMBAT_READY;
@@ -726,7 +726,7 @@ BOOL CSWSTrigger::GetClosestPointWithinTrigger(const Vector& vPosition,
 // PC 0x0058DA80  Xbox 0x002040C0
 BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     unsigned short nPortraitId =
         pRes->ReadFieldWORD(pStruct, "PortraitId", bSuccess,
@@ -848,7 +848,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     m_lsLocalizedName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess,
                                                      CExoLocString());
     int nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
-    if (bSuccess != FALSE)
+    if (bSuccess)
     {
         m_nFaction = nFaction;
     }

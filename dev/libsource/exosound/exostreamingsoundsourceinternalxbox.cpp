@@ -444,10 +444,10 @@ CExoStreamingSoundSourceInternal::CExoStreamingSoundSourceInternal(CExoSoundInte
 // PC 0x005DBCA0  Xbox 0x00155E90
 CExoStreamingSoundSourceInternal::~CExoStreamingSoundSourceInternal()
 {
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
 
     m_pSoundInternal->RemoveFromStreamingList(this);
-    if (bPlaying == 0)
+    if (!bPlaying)
     {
         m_pStream->m_nMagic = bPlaying;
         if (m_pStream != NULL)
@@ -467,9 +467,9 @@ CExoStreamingSoundSourceInternal::~CExoStreamingSoundSourceInternal()
 // PC 0x005DC330  Xbox 0x00155FA0
 void CExoStreamingSoundSourceInternal::SetLooping(BOOL bLooping)
 {
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
     m_bLooping = bLooping;
-    if (bPlaying == FALSE)
+    if (!bPlaying)
     {
         m_pStream->SetLooping(bLooping);
         return;
@@ -487,10 +487,10 @@ void CExoStreamingSoundSourceInternal::SetLooping(BOOL bLooping)
 // Xbox 0x001560A0
 void CExoStreamingSoundSourceInternal::Set3D(BOOL b3D)
 {
-    int bStopped = m_pStream->m_bStopped;
+    BOOL bStopped = m_pStream->m_bStopped;
     BOOL bPlaying = m_pStream->m_bPlaying;
 
-    if (bStopped != FALSE)
+    if (bStopped)
     {
         m_b3D = b3D;
         if (!bPlaying)
@@ -502,7 +502,7 @@ void CExoStreamingSoundSourceInternal::Set3D(BOOL b3D)
         CExoXboxStreamCommand cCommand;
         cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_SET_3D;
         cCommand.m_pStream = m_pStream;
-        if (b3D != 0)
+        if (b3D)
         {
             cCommand.m_fParam1 = 1.0f;
         }
@@ -525,13 +525,13 @@ void CExoStreamingSoundSourceInternal::SetDistance(float fMaxVolumeDist, float f
 // PC 0x005DC930  Xbox 0x001561B0
 void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, float fScale)
 {
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
 
     if (nSliderMode == 0)
     {
         m_nVolume = nVolume;
     }
-    if (bPlaying == FALSE)
+    if (!bPlaying)
     {
         m_pStream->SetVolume(nVolume, nSliderMode, fScale, FALSE);
         return;
@@ -551,10 +551,10 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, int nSli
 // PC 0x005DC380  Xbox 0x001562E0
 void CExoStreamingSoundSourceInternal::Stop()
 {
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
 
     m_pSoundInternal->RemoveFromStreamingList(this);
-    if (bPlaying == FALSE)
+    if (!bPlaying)
     {
         m_pStream->Stop(bPlaying);
         return;
@@ -568,8 +568,8 @@ void CExoStreamingSoundSourceInternal::Stop()
 // PC 0x005DC480  Xbox 0x001563D0
 void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nFadeTime)
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying != FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (bPlaying)
     {
         CExoXboxStreamCommand cCommand;
         cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_FADE_AND_STOP;
@@ -582,8 +582,8 @@ void CExoStreamingSoundSourceInternal::FadeAndStop(unsigned long nFadeTime)
 // PC 0x005DC3C0  Xbox 0x001564D0
 void CExoStreamingSoundSourceInternal::Pause()
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (!bPlaying)
     {
         m_pStream->Pause();
         return;
@@ -597,8 +597,8 @@ void CExoStreamingSoundSourceInternal::Pause()
 // PC 0x005DCDB0  Xbox 0x001565B0
 void CExoStreamingSoundSourceInternal::Resume()
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (!bPlaying)
     {
         m_pStream->Resume();
         return;
@@ -612,9 +612,9 @@ void CExoStreamingSoundSourceInternal::Resume()
 // Xbox 0x00156690
 void CExoStreamingSoundSourceInternal::SetPosition(const Vector& vPosition)
 {
-    int bPlaying = m_pStream->m_bPlaying;
+    BOOL bPlaying = m_pStream->m_bPlaying;
     m_vPosition = vPosition;
-    if (bPlaying == FALSE)
+    if (!bPlaying)
     {
         m_pStream->SetPosition(vPosition);
         return;
@@ -631,8 +631,8 @@ void CExoStreamingSoundSourceInternal::SetPosition(const Vector& vPosition)
 // PC 0x004015A0  Xbox 0x001567B0
 void CExoStreamingSoundSourceInternal::DoObstructionWork()
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying != FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (bPlaying)
     {
         CExoXboxStreamCommand cCommand;
         cCommand.m_pStream = m_pStream;
@@ -676,8 +676,8 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityG
 // Xbox 0x001569C0
 void CExoStreamingSoundSourceInternal::SetReverbEnabled(BOOL bEnabled)
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (!bPlaying)
     {
         m_pStream->m_bReverbEnabled = bEnabled;
     }
@@ -697,8 +697,8 @@ int CExoStreamingSoundSourceInternal::GetWithinRangeOfListener()
 // Xbox 0x00156A80
 void CExoStreamingSoundSourceInternal::SetPitchVariance(float fVariance)
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (!bPlaying)
     {
         m_pStream->SetPitchVariance(fVariance);
         return;
@@ -713,8 +713,8 @@ void CExoStreamingSoundSourceInternal::SetPitchVariance(float fVariance)
 // Xbox 0x00156B70
 void CExoStreamingSoundSourceInternal::SetFixedVariance(float fVariance)
 {
-    int bPlaying = m_pStream->m_bPlaying;
-    if (bPlaying == FALSE)
+    BOOL bPlaying = m_pStream->m_bPlaying;
+    if (!bPlaying)
     {
         m_pStream->SetFixedVariance(fVariance);
         return;
@@ -730,7 +730,7 @@ void CExoStreamingSoundSourceInternal::SetFixedVariance(float fVariance)
 BOOL CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned short nResourceType, BOOL bVoice,
                                             BOOL bMusic, BOOL bCached)
 {
-    int bDirect;
+    BOOL bDirect;
 
     if (!cResRef.IsValid())
     {
@@ -791,7 +791,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned sho
         m_sFileName.Format("HD0:STREAMSOUNDS\\%s", m_sFileName.CStr());
     }
     m_sFileName = g_pExoBase->m_pcExoAliasList->ResolveFileName(m_sFileName, nResourceType);
-    if (bDirect != FALSE)
+    if (bDirect)
     {
         bVoice = TRUE;
         bCached = TRUE;

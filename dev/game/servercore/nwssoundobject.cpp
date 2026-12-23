@@ -14,7 +14,7 @@
 
 // PC 0x005C8F30  Xbox 0x002477B0
 CSWSSoundObject::CSWSSoundObject(OBJECT_ID oidObject)
-    : CSWSObject(CGameObject::OBJECT_TYPE_SOUND, oidObject, 0), m_lstSounds(0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_SOUND, oidObject, FALSE), m_lstSounds(0)
 {
     if (NWSSOUNDOBJECT_DEBUG)
     {
@@ -325,7 +325,7 @@ void CSWSSoundObject::ChangePosition(Vector vPosition)
 // PC 0x005C9040  Xbox 0x002478E0
 BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     Vector vPosition;
     CResList lstSounds;
     CResStruct stSound;
@@ -414,7 +414,7 @@ BOOL CSWSSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
 
                 resSound = pRes->ReadFieldCResRef(&stSound, "Sound", bSuccess,
                                                   cDefault);
-                if (bSuccess != FALSE)
+                if (bSuccess)
                 {
                     m_lstSounds.Add(resSound);
                 }
@@ -434,7 +434,7 @@ BOOL CSWSSoundObject::LoadFromTemplate(const CResRef& resTemplate)
     if (!pTemplate->m_bLoaded)
     {
         delete pTemplate;
-        return 0;
+        return FALSE;
     }
     pTemplate->GetTopLevelStruct(&stTop);
     bSuccess = Load(pTemplate, &stTop);

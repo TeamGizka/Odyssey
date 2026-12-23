@@ -54,7 +54,7 @@ void CSWGuiInGameGameplay::HandleInputEvent(int nEvent, int nState)
 // PC 0x006E62A0  Xbox 0x0011F580
 void CSWGuiInGameGameplay::OnAutoLevelUp(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bAutoLevelUp = !g_pAppManager->m_pClientExoApp->GetClientOptions()
                                 ->m_bAutoLevelUpNPCs;
@@ -65,7 +65,7 @@ void CSWGuiInGameGameplay::OnAutoLevelUp(CSWGuiControl* pControl)
 // PC 0x006E62E0  Xbox 0x0011F5C0
 void CSWGuiInGameGameplay::OnAutoSave(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bAutoSave =
             !g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bAutoSave;
@@ -77,7 +77,7 @@ void CSWGuiInGameGameplay::OnAutoSave(CSWGuiControl* pControl)
 // PC 0x006E6330  Xbox 0x0011F610
 void CSWGuiInGameGameplay::OnInvertCam(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bInvertCam =
             !g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook;
@@ -89,7 +89,7 @@ void CSWGuiInGameGameplay::OnInvertCam(CSWGuiControl* pControl)
 // PC 0x006E6380  Xbox 0x0011F660
 void CSWGuiInGameGameplay::OnReverse(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bReverse = !g_pAppManager->m_pClientExoApp->GetClientOptions()
                             ->m_bReverseMinigameYAxis;
@@ -101,7 +101,7 @@ void CSWGuiInGameGameplay::OnReverse(CSWGuiControl* pControl)
 // PC 0x006E63D0  Xbox 0x0011F6B0
 void CSWGuiInGameGameplay::OnCombatMovement(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         BOOL bCombatMovement =
             !g_pAppManager->m_pClientExoApp->GetClientOptions()
@@ -115,8 +115,8 @@ void CSWGuiInGameGameplay::OnCombatMovement(CSWGuiControl* pControl)
 void CSWGuiInGameGameplay::OnKeyMap(CSWGuiControl* pControl)
 {
 #ifndef _XBOX
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiInGameOptKeyMappings* pPanel =
             new CSWGuiInGameOptKeyMappings(GetManager());
@@ -127,8 +127,8 @@ void CSWGuiInGameGameplay::OnKeyMap(CSWGuiControl* pControl)
 // PC 0x006E64A0
 void CSWGuiInGameGameplay::OnMouse(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsMouse* pPanel = new CSWGuiOptionsMouse(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -226,7 +226,7 @@ void CSWGuiInGameGameplay::SetDescription(unsigned long nStrRef)
     CSWGuiObject* pLabel = &m_lblDescription;
     pLabel->SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbxDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbxDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }
@@ -288,7 +288,7 @@ void CSWGuiInGameGameplay::OnEnterSlot(CSWGuiControl* pControl)
 // PC 0x006E68B0
 void CSWGuiInGameGameplay::OnDefault(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->m_pClientExoApp->GetClientOptions()
             ->SetDefaultGameplayOptions();
@@ -298,7 +298,7 @@ void CSWGuiInGameGameplay::OnDefault(CSWGuiControl* pControl)
 // PC 0x006E68E0  Xbox 0x0011FA90
 void CSWGuiInGameGameplay::OnDifficultyLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_nDifficulty > 0)
         {
@@ -316,7 +316,7 @@ void CSWGuiInGameGameplay::OnDifficultyLeft(CSWGuiControl* pControl)
 // PC 0x006E6930  Xbox 0x0011FAF0
 void CSWGuiInGameGameplay::OnDifficultyRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
 #ifdef _XBOX
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;

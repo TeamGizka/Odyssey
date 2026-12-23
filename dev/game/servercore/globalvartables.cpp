@@ -204,7 +204,7 @@ void CSWGlobalVariableTable::GetValueBoolean(const CExoString& sIdentifier,
     int nIdentifier = FindIdentifierIndex(sIdentifier);
     int nValueIndex;
 
-    bValue = 0;
+    bValue = FALSE;
     if (nIdentifier < 0)
     {
         CExoString sError;
@@ -794,7 +794,7 @@ BOOL CSWGlobalVariableTable::Load()
 // PC 0x0052AE50  Xbox 0x00164520
 void CSWGlobalVariableTable::ReadCatalogue(const CResRef& cResRef)
 {
-    C2DA cCatalogue(cResRef, 1);
+    C2DA cCatalogue(cResRef, TRUE);
     CExoString sName;
     CExoString sType;
 

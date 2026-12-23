@@ -104,7 +104,7 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbxItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
 
     CSWGuiListBox* pItems = &m_lbxItems;
     pItems->m_bShowScrollBar = 1;
@@ -248,7 +248,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
     CSWGuiLabel* pDescription = &m_lblDescription;
     pDescription->SetExtent(extent);
     CSWGuiControl* pLabel = pDescription;
-    m_lblItemDescription.AddControls(&pLabel, 1, 0, 0, 0);
+    m_lblItemDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE);
     m_lblItemDescription.SetSelectedControl(pDescription, FALSE);
 #ifdef _XBOX
     m_lblRAnalog.SetVisible(m_lblItemDescription.IsOversized());
@@ -288,7 +288,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
         nIndex++;
     }
 
-    m_lbxItems.AddControls(aControls, 1, 1, 0);
+    m_lbxItems.AddControls(aControls, TRUE, TRUE, FALSE);
     if (m_pLastSelectedItem != NULL)
     {
         m_pLastSelectedItem->SetActive(FALSE);

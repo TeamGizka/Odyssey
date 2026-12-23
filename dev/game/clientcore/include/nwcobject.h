@@ -211,7 +211,7 @@ public:
     // PC 0x0063E7F0
     virtual BOOL ClearQuededAnimationCallback()
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x0063E7B0  Xbox 0x00098D30
     virtual int BarkString(OBJECT_ID oidObject, const CExoString& sText,

@@ -101,7 +101,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
         int nResult = pControl->m_bSelected;
         if (nResult != 0)
 #else
-        if (pControl->m_bSelected != 0)
+        if (pControl->m_bSelected)
 #endif
         {
             CSWGuiPortraitCharGen* pPortrait =
@@ -123,7 +123,7 @@ void CSWGuiCustomPanel::OnSelectPlayButton(CSWGuiControl* pControl)
 {
     if (m_nState >= 5)
     {
-        if (pControl->m_bSelected != 0)
+        if (pControl->m_bSelected)
         {
             ((CSWGuiMainCharGen*)m_pParentPanel)->BeginPlayGame();
         }
@@ -365,7 +365,7 @@ CSWGuiCustomPanel::CSWGuiCustomPanel(CSWGuiManager* pManager,
     {
         sName.Format("LBL_%d", i + 1);
         InitControl(m_aHilights[i], sName, TRUE);
-        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+        m_aHilights[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
         sName.Format("BTN_STEPNAME%d", i + 1);
         InitControl(m_aSteps[i], sName, TRUE);
         sName.Format("LBL_NUM%d", i + 1);

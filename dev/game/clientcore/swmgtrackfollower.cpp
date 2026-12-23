@@ -47,7 +47,7 @@ int EnumGunAttachPoints(CAurPart* pPart)
 void CSWTrackFollower::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
                                    CResStruct& structScripts)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     CSWMiniGameObject::LoadScripts(pGFF, pStruct, structScripts);
     {
@@ -189,7 +189,7 @@ BOOL CSWTrackFollower::GetSoundFrequencyIsRandom(int nSound)
 {
     if (nSound < 0 || nSound >= 2)
     {
-        return 0;
+        return FALSE;
     }
     return m_aSounds[nSound].m_bFrequencyIsRandom;
 }
@@ -1086,7 +1086,7 @@ void CSWTrackFollower::AdjustHitPoints(int nHitPoints)
 void CSWTrackFollower::LoadSounds(CResGFF* pGFF, CResStruct* pStruct,
                                   CResStruct& structSounds)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     {
         CResRef resDefault("");
@@ -1124,7 +1124,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
             if (resRef.IsValid())
             {
                 m_apSoundSources[nSound]->SetResRef(resRef, TRUE);
-                m_apSoundSources[nSound]->Set3D(1);
+                m_apSoundSources[nSound]->Set3D(TRUE);
                 m_apSoundSources[nSound]->SetPosition(GetPosition(), 0.0f);
                 m_apSoundSources[nSound]->SetVolume(m_aSounds[nSound].m_nVolume);
                 if (AsPlayer())
@@ -1149,7 +1149,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
         else if (resRef.IsValid())
         {
             m_apSoundSources[nSound] = new CExoSoundSource(resRef);
-            m_apSoundSources[nSound]->Set3D(1);
+            m_apSoundSources[nSound]->Set3D(TRUE);
             m_apSoundSources[nSound]->SetPosition(GetPosition(), 0.0f);
             m_apSoundSources[nSound]->SetVolume(m_aSounds[nSound].m_nVolume);
             if (AsPlayer())
@@ -1534,7 +1534,7 @@ int CSWMiniPlayer::DoFollowerHitCheck(CExoArrayList<unsigned long>& lstEnemyIds,
 // PC 0x0066F890  Xbox 0x000A8F20
 int CSWMiniPlayer::LoadGun(CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct structBullet;
     CResRef resBullet;
     CResRef resGun;
@@ -1655,7 +1655,7 @@ CSWMGGunBank* CSWMiniPlayer::CreateGunBank(int nBank, const CResRef& sBank,
 // PC 0x0066FB20  Xbox 0x000A91C0
 int CSWMiniEnemy::LoadGun(CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct structBullet;
     CResRef resBullet;
     CResRef resGun;
@@ -1929,7 +1929,7 @@ void CSWTrackFollower::Go()
 // PC 0x006702F0  Xbox 0x000A99D0
 int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     if (!CSWTrackFollower::Load(pGFF, pStruct))
     {
@@ -1990,7 +1990,7 @@ int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
 // PC 0x006705F0  Xbox 0x000A9CE0
 int CSWMiniEnemy::Load(CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     if (!CSWTrackFollower::Load(pGFF, pStruct))
     {

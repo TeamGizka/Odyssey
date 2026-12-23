@@ -101,7 +101,7 @@ CSWGuiButton* CSWGuiCreateItemMenu::CreateOption(const CExoString& sText,
 void CSWGuiCreateItemMenu::Back(CSWGuiControl* pControl)
 {
     TraceCreateItemMenu();
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->HideItemCreateMenu();
         g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowDebugMenu();
@@ -113,7 +113,7 @@ void CSWGuiCreateItemMenu::ItemSubTypeMenu(CSWGuiControl* pControl)
     TraceCreateItemMenu();
     unsigned long nSubType;
 
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->HideItemCreateMenu();
         nSubType = pControl->m_nID - 1;
@@ -178,7 +178,7 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
     }
 
     CSWGuiListBox* pListBox = &m_lbOptions;
-    pListBox->AddControls(aControls, 1, 0, 0);
+    pListBox->AddControls(aControls, TRUE, FALSE, FALSE);
     pListBox->m_bLooping = 1;
     SetActiveControl(pListBox, FALSE);
     CenterPanel();

@@ -213,7 +213,7 @@ BOOL CSWCSpellCastVisual::LoadConjureVisual(
     qOrientation.m_fX = 0.0f;
     qOrientation.m_fW = 1.0f;
     Vector vPosition;
-    CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
     if (pModel == NULL ||
         pModel->GetPartPosition("handconjure", &vPosition, &qOrientation) == 0)
     {

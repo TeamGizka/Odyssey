@@ -321,7 +321,7 @@ void CNetLayerPlayerInfo::Initialize()
 // PC 0x005D5720  Xbox 0x00157A00
 CNetLayer::~CNetLayer()
 {
-    if (m_bInitialized == 1)
+    if (m_bInitialized == TRUE)
     {
         ShutDown();
     }

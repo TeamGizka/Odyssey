@@ -66,7 +66,7 @@ void CSWGuiUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
         pItem->SetIdentified(TRUE);
         int nUpgrades = m_pSelectedItem->m_nUpgrades;
         pItem->m_nUpgrades = nUpgrades;
-        unsigned long bStolen = m_pSelectedItem->m_bStolen;
+        BOOL bStolen = m_pSelectedItem->m_bStolen;
         pItem->m_bStolen = bStolen;
         delete m_pSelectedItem;
         m_pSelectedItem = pItem;
@@ -142,7 +142,7 @@ CSWUpgradeItemEntry* CSWGuiUpgrade::CreateItemEntry(OBJECT_ID oidItem, int nUpgr
     pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiUpgrade::OnControlEntered);
     pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
     pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
-    pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
+    pEntry->SetItem(oidItem, FALSE, OBJECT_INVALID, 0);
     pEntry->m_nUpgradeIndex = nUpgradeIndex;
     return pEntry;
 }
@@ -275,7 +275,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams = &m_cHilite.m_cParams;
     *pParams = cHilite.m_cParams;
     pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
-    pParams->SetPulsingAlpha(TRUE, 1, 0);
+    pParams->SetPulsingAlpha(TRUE, TRUE, FALSE);
     pParams = &m_cIconBorder.m_cParams;
     {
 #ifndef _XBOX
@@ -293,7 +293,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
         *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
 #endif
         pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
-        pParams->SetPulsingAlpha(TRUE, 0, 1);
+        pParams->SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
     SetExtent(CSWGuiExtent(0, 0, nWidth, ENTRY_HEIGHT));
 }
@@ -383,7 +383,7 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager)
         m_aTypeButtons[i].m_nIndex = i;
         m_aTypeButtons[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_aTypeButtons[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-        m_aTypeButtons[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        m_aTypeButtons[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
         m_aTypeLabels[i].SetVisible(FALSE);
     }
 #ifndef _XBOX
@@ -486,12 +486,12 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             OBJECT_ID oidItem = pItem->GetId();
-            pEntry->SetItem(oidItem, 0, OBJECT_INVALID, 0);
+            pEntry->SetItem(oidItem, FALSE, OBJECT_INVALID, 0);
             aItems.Add(pEntry);
         }
     }
     delete pTable;
-    pListBox->AddControls(aItems, 1, 0, 0);
+    pListBox->AddControls(aItems, TRUE, FALSE, FALSE);
 }
 // PC 0x006C5E90  Xbox 0x000FE0E0
 void CSWGuiUpgradeItemSelect::FinishUpgrading()
@@ -508,7 +508,7 @@ void CSWGuiUpgradeItemSelect::FinishUpgrading()
         if (!pCreature->CanEquipItem(pItem, &nSlot, FALSE, FALSE, FALSE))
         {
             pServer->GetPartyTable()->GetPartyItems()->AddItem(&pItem, TRUE, FALSE, FALSE);
-            m_pUpgradeItem->SetItem(pItem->GetId(), 0, OBJECT_INVALID, 0);
+            m_pUpgradeItem->SetItem(pItem->GetId(), FALSE, OBJECT_INVALID, 0);
             bCanEquip = FALSE;
         }
         if (m_bDualWield)
@@ -783,7 +783,7 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
 // PC 0x006C2B60  Xbox 0x000FA650
 void CSWGuiUpgradeSelection::OnTypeSelected(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (pControl->m_nEvent == 45)
         {
@@ -820,7 +820,7 @@ void CSWGuiUpgradeSelection::OnEnter(CSWGuiControl* pControl)
         }
     }
 #else
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiRadioButton* pButton = pControl->AsRadioButton();
         if (pButton != NULL)
@@ -909,7 +909,7 @@ void CSWGuiUpgradeItemSelect::SetDescription(const CExoString& sDescription)
     cExtent.m_nHeight = nHeight;
     m_lblDescription.SetExtent(cExtent);
     pControl = &m_lblDescription;
-    pListBox->AddControls(&pControl, 1, 0, 0, 0);
+    pListBox->AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     pListBox->SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(pListBox->IsOversized());
@@ -942,7 +942,7 @@ void CSWGuiUpgradeItemSelect::HandleInputEvent(int nEvent, int nState)
 // PC 0x006C2DF0  Xbox 0x000FA8B0
 void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (pControl->m_nEvent == GUIEVENT_ACCEPT)
         {
@@ -1037,7 +1037,7 @@ void CSWGuiUpgradeItemSelect::BuildItemList(CSWSCreature* pCreature,
             pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnControlEntered);
             pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            pEntry->SetItem(pItem->GetId(), 1, pCreature->m_nId, nSlot);
+            pEntry->SetItem(pItem->GetId(), TRUE, pCreature->m_nId, nSlot);
             aItems.Add(pEntry);
         }
     }
@@ -1225,7 +1225,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
             m_aUpgradeButtons3[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                           (CSWGuiHandler)&CSWGuiUpgrade::OnEnterSlot);
             m_aUpgradeButtons3[i].m_nIndex = i;
-            m_aUpgradeButtons3[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+            m_aUpgradeButtons3[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
         }
         sControl.Format("LBL_UPGRADE4%d", i + 1);
         InitControl(m_aUpgradeLabels4[i], sControl, TRUE);
@@ -1238,7 +1238,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
         m_aUpgradeButtons4[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                       (CSWGuiHandler)&CSWGuiUpgrade::OnEnterSlot);
         m_aUpgradeButtons4[i].m_nIndex = i;
-        m_aUpgradeButtons4[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+        m_aUpgradeButtons4[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
     StopLoadFromLayout();
     m_cSlotName.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
@@ -1255,7 +1255,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_nItemListMode = 0;
     m_pSelectedItem = NULL;
     m_pSelectedItemCopy = NULL;
@@ -1529,7 +1529,7 @@ void CSWGuiUpgrade::VerifyUpgrade(CSWGuiControl* pControl)
 // PC 0x006C6190  Xbox 0x000FE8D0
 void CSWGuiUpgrade::OnAssemble(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (pControl->m_nEvent == 45)
         {
@@ -1604,7 +1604,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
             m_pUpgradeItem = new CSWUpgradeItemEntry;
             if (nSlot > 0)
             {
-                m_pUpgradeItem->SetItem(m_pPresetItem->GetId(), 1, pCreature->m_nId, nSlot);
+                m_pUpgradeItem->SetItem(m_pPresetItem->GetId(), TRUE, pCreature->m_nId, nSlot);
                 pCreature->UnequipItem(m_pPresetItem);
             }
             else
@@ -1640,7 +1640,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
 // PC 0x006C6500  Xbox 0x000FE360
 void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (pControl->GetEvent() == GUIEVENT_ACCEPT)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -1697,7 +1697,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
 #ifndef _XBOX
             m_pItemListControl = pControl;
 #endif
-            m_lbItems.AddControls(aControls, 1, 0, 0);
+            m_lbItems.AddControls(aControls, TRUE, FALSE, FALSE);
             ShowItems(TRUE);
             SetActiveControl(&m_lbItems, FALSE);
 #ifdef _XBOX
@@ -1834,7 +1834,7 @@ void CSWGuiUpgrade::SetDescription(const CExoString& sDescription)
     cExtent.m_nHeight = nHeight;
     m_cDescription.SetExtent(cExtent);
     pControl = &m_cDescription;
-    pListBox->AddControls(&pControl, 1, 0, 0, 0);
+    pListBox->AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     pListBox->SetSelectedControl(&m_cDescription, FALSE);
 #ifdef _XBOX
     pRanalog->SetVisible(pListBox->IsOversized());

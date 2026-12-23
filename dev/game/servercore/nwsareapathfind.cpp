@@ -580,7 +580,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
         {
             BOOL bRoomClear = FALSE;
             if (pRoom->ClippedLineSegmentWalkable(vFrom, vEnd, vClippedStart,
-                    vClippedEnd, fMinHeight, fMaxHeight, nEdge) == 1)
+                    vClippedEnd, fMinHeight, fMaxHeight, nEdge) == TRUE)
             {
                 fMinHeight -= AREA_DIRECT_LINE_HEIGHT_MARGIN;
                 fMaxHeight += fHeight + AREA_DIRECT_LINE_HEIGHT_MARGIN;
@@ -1077,18 +1077,18 @@ BOOL CSWSArea::ComputeBestCorner(float fX1, float fY1, float fX2, float fY2,
                                float fX3, float fY3, float fRadius, float fWidth,
                                float* pfX1, float* pfY1, float* pfX2, float* pfY2)
 {
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     float fLength2 = (float)sqrt((fY3 - fY2) * (fY3 - fY2) + (fX3 - fX2) * (fX3 - fX2));
     float fLength1 = (float)sqrt((fY2 - fY1) * (fY2 - fY1) + (fX2 - fX1) * (fX2 - fX1));
 
     if (fLength1 < 0.0001f || fLength2 < 0.0001f)
     {
-        return 0;
+        return FALSE;
     }
     if (((fX2 - fX1) * (fX3 - fX2) + (fY2 - fY1) * (fY3 - fY2)) / (fLength1 * fLength2) >=
         SPLINE_COSINE_LIMIT)
     {
-        return 0;
+        return FALSE;
     }
 
     float fLength = fLength1;
@@ -1430,7 +1430,7 @@ BOOL CSWSArea::ComputeNonVisibleLocation(const Vector& vPosition,
 BOOL CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
                                        CExoArrayList<OBJECT_ID>* pObjects)
 {
-    int bIntersecting = FALSE;
+    BOOL bIntersecting = FALSE;
     for (int i = 0; i < m_aSubAreas.num; i++)
     {
         CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(
@@ -1475,7 +1475,7 @@ BOOL CSWSArea::IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
 BOOL CSWSArea::InSubAreas(const Vector& vPosition,
                         CExoArrayList<OBJECT_ID>* pObjects)
 {
-    int bInSubArea = FALSE;
+    BOOL bInSubArea = FALSE;
     OBJECT_ID oidInvalid = OBJECT_INVALID;
     for (int i = 0; i < m_aSubAreas.num; i++)
     {
@@ -1580,7 +1580,7 @@ BOOL CSWSArea::ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,
     vResult = vEnd;
     if (lstCreatures.num == 0)
     {
-        return 0;
+        return FALSE;
     }
     BOOL bShrunk = FALSE;
     BOOL bRepeat;
@@ -1720,7 +1720,7 @@ int CSWSArea::SmoothCornerOptimize(int nPoints, float* pfPoints,
                 pfPoints[nPoint], pfPoints[nPoint + 1],
                 pfPoints[nPoint + 2], pfPoints[nPoint + 3],
                 fWidth, fHalfStep, &fFirstX, &fFirstY,
-                &fSecondX, &fSecondY) == 1)
+                &fSecondX, &fSecondY) == TRUE)
         {
             float fLeftFirstX, fLeftFirstY, fLeftSecondX, fLeftSecondY;
             float fRightFirstX, fRightFirstY, fRightSecondX, fRightSecondY;
@@ -1729,13 +1729,13 @@ int CSWSArea::SmoothCornerOptimize(int nPoints, float* pfPoints,
                     (*ppfResult)[*pnResultCount - 1],
                     fFirstX, fFirstY, fSecondX, fSecondY,
                     fWidth, fHalfStep, &fLeftFirstX, &fLeftFirstY,
-                    &fLeftSecondX, &fLeftSecondY) == 1)
+                    &fLeftSecondX, &fLeftSecondY) == TRUE)
             {
                 if (ComputeBestCorner(
                         fLeftSecondX, fLeftSecondY, fSecondX, fSecondY,
                         pfPoints[nPoint + 2], pfPoints[nPoint + 3],
                         fWidth, fHalfStep, &fRightFirstX, &fRightFirstY,
-                        &fRightSecondX, &fRightSecondY) == 1)
+                        &fRightSecondX, &fRightSecondY) == TRUE)
                 {
                     (*ppfResult)[*pnResultCount] = fLeftFirstX;
                     (*ppfResult)[*pnResultCount + 1] = fLeftFirstY;
@@ -1769,7 +1769,7 @@ int CSWSArea::SmoothCornerOptimize(int nPoints, float* pfPoints,
                         fFirstX, fFirstY, fSecondX, fSecondY,
                         pfPoints[nPoint + 2], pfPoints[nPoint + 3],
                         fWidth, fHalfStep, &fLeftFirstX, &fLeftFirstY,
-                        &fLeftSecondX, &fLeftSecondY) == 1)
+                        &fLeftSecondX, &fLeftSecondY) == TRUE)
                 {
                     (*ppfResult)[*pnResultCount] = fFirstX;
                     (*ppfResult)[*pnResultCount + 1] = fFirstY;
@@ -2087,21 +2087,21 @@ BOOL CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
     }
 
     if (nX == 0 && nY == 0 && nZ == 0)
-        return 1;
+        return TRUE;
 
     int nTolerance = m_pSearchInfo->m_nStepTolerance;
     if (nX * nX + nY * nY + nZ * nZ <=
         nTolerance * nTolerance && nDepth > 0)
-        return 1;
+        return TRUE;
 
     if (nRemainingCost < abs(nX) + abs(nY) - nTolerance)
-        return 0;
+        return FALSE;
 
     int nStoredCost;
     int nStoredRemainingCost;
     if (GridDFSTransTableGet(nX, nY, &nStoredCost, &nStoredRemainingCost) &&
         (nCost > nStoredCost || nStoredRemainingCost >= nRemainingCost))
-        return 0;
+        return FALSE;
 
     if (++m_nGridSearchNodes >= MAX_GRID_DFS_SEARCH_NODES)
         m_bGridSearchAborted = TRUE;
@@ -2152,16 +2152,16 @@ BOOL CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
         m_pSearchInfo->m_nPathPointDFSBestPathLength = nNextDepth;
     }
     if (nPoint == nGoal)
-        return 1;
+        return TRUE;
     if (fRemaining < fDistance)
-        return 0;
+        return FALSE;
 
     float fOldCost, fOldRemaining;
     if (PathPointDFSTransTableGet(vPoint.m_fX, vPoint.m_fY,
                                  &fOldCost, &fOldRemaining))
     {
         if (fCost > fOldCost || fOldRemaining >= fRemaining)
-            return 0;
+            return FALSE;
     }
     if (++m_nPathPointDFSExpansions >= PATH_POINT_DFS_MAX_EXPANSIONS)
         m_bPathPointDFSAborted = TRUE;
@@ -2182,16 +2182,16 @@ BOOL CSWSArea::PathPointDFSearch(int nDepth, float fCost, float fRemaining,
             Vector vSquare[4] = { vPoint, vPoint, vNext, vNext };
             vSquare[0].m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
                 g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-                vSquare[0], 1);
+                vSquare[0], TRUE);
             vSquare[1].m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
                 g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-                vSquare[1], 1);
+                vSquare[1], TRUE);
             vSquare[2].m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
                 g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-                vSquare[2], 1);
+                vSquare[2], TRUE);
             vSquare[3].m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
                 g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-                vSquare[3], 1);
+                vSquare[3], TRUE);
             nRenderDEFLines[nRenderDFSCount] = AurAddDrawableSquare((float*)vSquare, AUR_DRAWABLE_COLOR_WHITE);
             nRenderDFSCount++;
         }
@@ -2274,7 +2274,7 @@ BOOL CSWSArea::ComputeSafeLocationInDirection(const Vector& vPosition,
                 }
                 if (nFlags == 0 ||
                     NoNonWalkPolysInDoors(vPosition, vCandidate, fMinHeight,
-                        fMaxHeight, fStep, OBJECT_INVALID, oidHit, NULL, TRUE, FALSE) == 1)
+                        fMaxHeight, fStep, OBJECT_INVALID, oidHit, NULL, TRUE, FALSE) == TRUE)
                 {
                     *pvLocation = vCandidate;
                     return TRUE;
@@ -2342,18 +2342,18 @@ void CSWSArea::SmoothSelection(int nPoints, float* pfPoints,
     {
         int nCount;
         float* pfResult;
-        SmoothSelectNodes(nPoints, pfPoints, &nCount, &pfResult, 1, 0);
+        SmoothSelectNodes(nPoints, pfPoints, &nCount, &pfResult, TRUE, FALSE);
         nPoints = nCount;
         pfFirst = pfResult;
     }
     {
         int nCount;
         float* pfResult;
-        SmoothSelectNodes(nPoints, pfFirst, &nCount, &pfResult, 1, 1);
+        SmoothSelectNodes(nPoints, pfFirst, &nCount, &pfResult, TRUE, TRUE);
         nPoints = nCount;
         pfSecond = pfResult;
     }
-    SmoothSelectNodes(nPoints, pfSecond, pnResultCount, ppfResult, 0, 1);
+    SmoothSelectNodes(nPoints, pfSecond, pnResultCount, ppfResult, FALSE, TRUE);
     delete[] pfFirst;
     delete[] pfSecond;
 }
@@ -2565,7 +2565,7 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
         nDepth += 2;
         m_nGridSearchNodes = 0;
         m_bGridSearchAborted = FALSE;
-        if (GridDFSearch(0, 0, nDepth, 0, nDistance, 0) == 1)
+        if (GridDFSearch(0, 0, nDepth, 0, nDistance, 0) == TRUE)
             nResult = CSWSObject::ACTION_COMPLETE;
         nElapsed = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() - nStartTime;
         if (pPathfind->m_bGenerateClosestPointPath == TRUE)
@@ -2765,7 +2765,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
             m_nPathPointDFSExpansions = 0;
             m_bPathPointDFSAborted = FALSE;
             m_pActivePathfindInformation = pPathfind;
-            if (PathPointDFSearch(0, 0.0f, fBound, nStartPoint, nEndPoint) == 1)
+            if (PathPointDFSearch(0, 0.0f, fBound, nStartPoint, nEndPoint) == TRUE)
                 nResult = CSWSObject::ACTION_COMPLETE;
             if (m_bPathPointDFSAborted)
             {

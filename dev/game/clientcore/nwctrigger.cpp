@@ -352,7 +352,7 @@ BOOL CSWCTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                     m_pvVertices[i].m_fX, m_pvVertices[i].m_fY,
                     m_pvVertices[nNextPoint].m_fX,
                     m_pvVertices[nNextPoint].m_fY, &fIntersectionY,
-                    &fIntersectionX) == 1)
+                    &fIntersectionX) == TRUE)
             {
                 pvHit->m_fX = fIntersectionY;
                 pvHit->m_fY = fIntersectionX;
@@ -552,7 +552,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
         return;
     }
 
-    CAurObject* pHead = pPlayer->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, 1);
+    CAurObject* pHead = pPlayer->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, TRUE);
     BOOL bVisible = TRUE;
     if (pHead != NULL)
     {

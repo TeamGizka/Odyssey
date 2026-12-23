@@ -880,9 +880,9 @@ void CSWSCreatureStats::UpdateCombatInformation()
     CSWSItem* pOnHand = GetCreature()->GetInventory()->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
     CSWSItem* pOffHand = GetCreature()->GetInventory()->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
     if (pOffHand != NULL && g_pRules->m_pBaseItemArray->GetBaseItem(pOffHand->GetBaseItemType())->m_nWeaponType != 0)
-        m_pCombatInformation->SetOffHandWeaponEquipped(1);
+        m_pCombatInformation->SetOffHandWeaponEquipped(TRUE);
     else if (pOnHand != NULL && g_pRules->m_pBaseItemArray->GetBaseItem(pOnHand->GetBaseItemType())->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
-        m_pCombatInformation->SetOffHandWeaponEquipped(0);
+        m_pCombatInformation->SetOffHandWeaponEquipped(FALSE);
 
     if (pOffHand != NULL)
         m_pCombatInformation->SetLeftEquipped(pOffHand->GetId());
@@ -904,7 +904,7 @@ void CSWSCreatureStats::UpdateCombatInformation()
     else
         m_pCombatInformation->SetRightEquipped(OBJECT_INVALID);
 
-    if (m_pCombatInformation->m_bOffHandWeaponEquipped == 1)
+    if (m_pCombatInformation->m_bOffHandWeaponEquipped == TRUE)
     {
         m_pCombatInformation->SetOffHandAttackMod(GetMeleeAttackBonus(TRUE, FALSE, FALSE, FALSE));
         m_pCombatInformation->SetOffHandDamageMod(GetMeleeDamageBonus(TRUE));
@@ -2986,7 +2986,7 @@ BOOL CSWSCreatureStats::GetCreatureHasTalent(int nTalentType, int nTalent)
 // PC 0x005AABF0  Xbox 0x001A3600
 void CSWSCreatureStats::LevelUp(CSWLevelStats* pLevelStats, BOOL bStoreLevelStats)
 {
-    int bNewClass = TRUE;
+    BOOL bNewClass = TRUE;
     unsigned char nClass = 0;
     m_pCreature->GetMaxHitPoints(TRUE);
     short nOldForcePoints = m_pCreature->GetMaxForcePoints();
@@ -3225,7 +3225,7 @@ BOOL CSWSCreatureStats::CheckPowerSuitability(
     if (m_pCreature->GetArea() != NULL)
     {
         int nCategory = pSpell->m_nCategory;
-        if (CheckPowerSuitability(nCategory, nPowerSuitability) == 0)
+        if (!CheckPowerSuitability(nCategory, nPowerSuitability))
         {
             return FALSE;
         }
@@ -3239,7 +3239,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
     unsigned char& nClass, unsigned char& nCasterLevel,
     int nExclusion, int nExcludedPower)
 {
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     CExoArrayList<int>* pTalents = new CExoArrayList<int>(0);
     CExoArrayList<int>* pLevels = new CExoArrayList<int>(0);
     int nMaxCR = TALENT_INITIAL_MAX_CR;
@@ -3256,7 +3256,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomSpecialAbility(
                     CheckPowerSuitability(nSpell, pSpell, nFilter, nSelection,
                                           0, 0, nExcludedPower, INVALID_TALENT) == 1)
                 {
-                    if (CheckInclusionMatch(CScriptTalent::TALENT_TYPE_SPELL, nSpell, nExclusion) == 1)
+                    if (CheckInclusionMatch(CScriptTalent::TALENT_TYPE_SPELL, nSpell, nExclusion) == TRUE)
                     {
                         if (nSelection == TALENT_SELECTION_RANDOM)
                         {
@@ -3350,7 +3350,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                                     CheckPowerSuitability(nPower, pSpell, nFilter,
                                         nSelection, 0, 0, nExcludedPower, INVALID_TALENT) == 1 &&
                                     CheckInclusionMatch(CScriptTalent::TALENT_TYPE_SPELL,
-                                        nPower, nExclusion) == 1)
+                                        nPower, nExclusion) == TRUE)
                                 {
                                     if (nSelection == TALENT_SELECTION_RANDOM)
                                     {
@@ -3416,7 +3416,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomPowerFromItem(
                                 if (pSpell != NULL)
                                 {
                                     nSlot = pSpell->m_nCategory;
-                                    if (CheckPowerSuitability(nSlot, nFilter) == 1)
+                                    if (CheckPowerSuitability(nSlot, nFilter) == TRUE)
                                     {
                                         if (nSelection == TALENT_SELECTION_RANDOM)
                                         {
@@ -3473,7 +3473,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomFeat(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, int nExclusion, int nExcludedFeat)
 {
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     CExoArrayList<int>* pTalents = new CExoArrayList<int>(0);
     int nMaxCR = TALENT_INITIAL_MAX_CR;
     unsigned short nIndex = 0;
@@ -3567,7 +3567,7 @@ BOOL CSWSCreatureStats::GetCreatureTalentRandomPower(
     int nFilter, int nSelection, int& nTalentType, int& nTalent,
     unsigned char& nClass, int nExclusion, int nExcludedPower)
 {
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     for (int nClassIndex = 0; nClassIndex < m_nNumMultiClasses; nClassIndex++)
     {
             unsigned char nClassType = GetClass((unsigned char)nClassIndex);
@@ -3873,7 +3873,7 @@ inline unsigned char CSWSCreatureStats::GetTattoo2Color()
 int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
                                      CSWSCreatureAppearanceInfo* pAppearance)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CExoLocString lsName;
     lsName = pRes->ReadFieldCExoLocString(pStruct, "FirstName", bSuccess,
                                          CExoLocString());
@@ -4472,10 +4472,10 @@ void CSWSCreatureStats::SaveStats(CResGFF* pRes, CResStruct* pStruct)
     pRes->WriteFieldBYTE(pStruct, !bReorienting, "NotReorienting");
     unsigned char nBodyBag = GetCreature()->m_nBodyBag;
     pRes->WriteFieldBYTE(pStruct, nBodyBag, "BodyBag");
-    short nBaseHitPoints = GetCreature()->CSWSObject::GetMaxHitPoints(1);
+    short nBaseHitPoints = GetCreature()->CSWSObject::GetMaxHitPoints(TRUE);
     pRes->WriteFieldSHORT(pStruct, nBaseHitPoints, "HitPoints");
     short nCurrentHitPoints = GetCreature()->GetCurrentHitPoints(TRUE) -
-        (GetCreature()->GetMaxHitPoints(TRUE) - GetCreature()->CSWSObject::GetMaxHitPoints(1));
+        (GetCreature()->GetMaxHitPoints(TRUE) - GetCreature()->CSWSObject::GetMaxHitPoints(TRUE));
     pRes->WriteFieldSHORT(pStruct, nCurrentHitPoints, "CurrentHitPoints");
     pRes->WriteFieldSHORT(pStruct, m_pCreature->GetMaxHitPoints(TRUE), "MaxHitPoints");
     pRes->WriteFieldSHORT(pStruct, m_pCreature->GetCurrentHitPoints(TRUE), "PregameCurrent");
@@ -4630,7 +4630,7 @@ BOOL CSWSCreatureStats::CanChooseFeat(unsigned short nFeat, unsigned char nNorma
                                   unsigned char nBonus,
                                   CExoArrayList<unsigned short>* pList)
 {
-    int bNormal = FALSE;
+    BOOL bNormal = FALSE;
     BOOL bBonus = FALSE;
     CSWFeat* pFeat = g_pRules->GetFeat(nFeat);
     if (pFeat == NULL)
@@ -5041,7 +5041,7 @@ BOOL CSWSCreatureStats::GetEffectImmunity(unsigned char nImmunityType,
 // PC 0x005A6A90  Xbox 0x0019F5E0
 BOOL CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
 {
-    int bImmune = FALSE;
+    BOOL bImmune = FALSE;
     if (pEffect->GetEffectType() != CSWSEffectListHandler::EFFECT_LINK &&
         pEffect->GetEffectType() != CSWSEffectListHandler::EFFECT_VISUALEFFECT)
     {
@@ -5064,7 +5064,7 @@ BOOL CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
                 if (bApplies)
                 {
                     bImmune = GetEffectImmunity(nImmunity, NULL);
-                    if (bImmune != FALSE)
+                    if (bImmune)
                     {
                         unsigned short nFeedback;
                         if (nImmunity == CSWSEffectListHandler::IMMUNITY_TYPE_MIND_AFFECTING)
@@ -5129,7 +5129,7 @@ BOOL CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
     }
     if (pEffect->m_pLinkLeft != NULL)
         bImmune = GetEffectLinkImmunity(pEffect->m_pLinkLeft);
-    if (pEffect->m_pLinkRight != NULL && bImmune == FALSE)
+    if (pEffect->m_pLinkRight != NULL && !bImmune)
         bImmune |= GetEffectLinkImmunity(pEffect->m_pLinkRight);
     return bImmune;
 }
@@ -5348,8 +5348,8 @@ void CSWSCreatureStats::CalcLevelUpNumberFeats(unsigned char nClass,
 void CSWSCreatureStats::SetNormalBonusFlags(unsigned short nFeat,
                                            BOOL& bNormal, BOOL& bBonus)
 {
-    bNormal = 0;
-    bBonus = 0;
+    bNormal = FALSE;
+    bBonus = FALSE;
 
     if (g_pRules->GetFeat(nFeat) != NULL)
     {
@@ -5358,11 +5358,11 @@ void CSWSCreatureStats::SetNormalBonusFlags(unsigned short nFeat,
         {
             if (pClass->IsNormalFeat(nFeat))
             {
-                bNormal = 1;
+                bNormal = TRUE;
             }
             if (pClass->IsBonusFeat(nFeat))
             {
-                bBonus = 1;
+                bBonus = TRUE;
             }
         }
     }
@@ -5701,7 +5701,7 @@ inline void CSWSCreatureStats_ClassInfo::RemoveKnownSpell(unsigned char nSpellLe
 // Dead code: not in the PC executable
 BOOL CSWSCreatureStats_ClassInfo::HasSpell(unsigned char nSpellLevel, unsigned long nSpell)
 {
-    int bHasSpell = FALSE;
+    BOOL bHasSpell = FALSE;
     for (int nSpellIndex = 0;
          nSpellIndex < (unsigned short)GetNumberKnownSpells(nSpellLevel);
          nSpellIndex++)
@@ -5826,7 +5826,7 @@ unsigned char CSWSCreatureStats::GetSpellUsesLeft(
 // PC 0x005A55C0  Xbox 0x0019DFF0
 BOOL CSWSCreatureStats::UnReadySpell(unsigned long nSpell)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
     if (pSpell != NULL)
     {
@@ -6207,7 +6207,7 @@ void CSWSCreatureStats::AddClass(unsigned char nClass, unsigned char nLevel)
 // Dead code: not in the PC executable
 BOOL CSWSCreatureStats::CheckForCategoryMatch(int nPowerSuitability, int nFilter)
 {
-    int bSuitable = TRUE;
+    BOOL bSuitable = TRUE;
     int nMaskedFilter = nFilter & 0xF000;
 
     if (nMaskedFilter != 0xF000 &&
@@ -6242,7 +6242,7 @@ BOOL CSWSCreatureStats::CheckForCategoryMatch(int nPowerSuitability, int nFilter
 // PC 0x005A5D70  Xbox 0x0019E810
 BOOL CSWSCreatureStats::CheckPowerSuitability(int nPowerSuitability, int nFilter)
 {
-    int bSuitable = TRUE;
+    BOOL bSuitable = TRUE;
     int nMaskedFilter = nFilter & 0xF000;
 
     if (nMaskedFilter != 0xF000 &&
@@ -6277,7 +6277,7 @@ BOOL CSWSCreatureStats::CheckPowerSuitability(int nPowerSuitability, int nFilter
 // PC 0x005A5DF0  Xbox 0x0019E890
 BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
 {
-    int bMatch = TRUE;
+    BOOL bMatch = TRUE;
     int nRowExclusion = 0;
     if (nType == CScriptTalent::TALENT_TYPE_FEAT)
     {

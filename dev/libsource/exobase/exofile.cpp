@@ -171,27 +171,27 @@ inline BOOL CExoFileInternal::FileOpened()
 
 inline BOOL CExoFileInternal::Flush()
 {
-    return m_pFileHandle ? (fflush(m_pFileHandle) == 0) : 0;
+    return m_pFileHandle ? (fflush(m_pFileHandle) == 0) : FALSE;
 }
 
 inline BOOL CExoFileInternal::Seek(int offset, int origin)
 {
-    return m_pFileHandle ? (fseek(m_pFileHandle, offset, origin) == 0) : 0;
+    return m_pFileHandle ? (fseek(m_pFileHandle, offset, origin) == 0) : FALSE;
 }
 
 inline BOOL CExoFileInternal::SeekBeginning()
 {
-    return m_pFileHandle ? (fseek(m_pFileHandle, 0, 0) == 0) : 0;
+    return m_pFileHandle ? (fseek(m_pFileHandle, 0, 0) == 0) : FALSE;
 }
 
 inline BOOL CExoFileInternal::SeekEnd()
 {
-    return m_pFileHandle ? (fseek(m_pFileHandle, 0, 2) == 0) : 0;
+    return m_pFileHandle ? (fseek(m_pFileHandle, 0, 2) == 0) : FALSE;
 }
 
 inline BOOL CExoFileInternal::Eof()
 {
-    return m_pFileHandle ? feof(m_pFileHandle) : 0;
+    return m_pFileHandle ? feof(m_pFileHandle) : FALSE;
 }
 
 #ifdef _XBOX

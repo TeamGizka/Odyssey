@@ -202,7 +202,7 @@ BOOL CTlkTable::OpenFile(const CExoString& sResRef)
     }
 
     CTlkTableToken token;
-    C2DA c2DA("StringTokens", 0);
+    C2DA c2DA("StringTokens", FALSE);
 
     if (!c2DA.Load2DArray())
     {

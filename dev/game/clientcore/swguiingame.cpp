@@ -133,7 +133,7 @@ void CSWGuiInGameMenu::SetActiveControlID(int nControl, BOOL bActive)
 void CSWGuiInGameMenu::OnShoulderLeft(CSWGuiControl* pControl)
 {
     SWGUIINGAME_TRACE();
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->PrevSWInGameGui();
     }
@@ -142,7 +142,7 @@ void CSWGuiInGameMenu::OnShoulderLeft(CSWGuiControl* pControl)
 void CSWGuiInGameMenu::OnShoulderRight(CSWGuiControl* pControl)
 {
     SWGUIINGAME_TRACE();
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->NextSWInGameGui();
     }
@@ -154,21 +154,21 @@ void CSWGuiInGameMenu::Update(float fElapsed)
     if (g_pAppManager->m_pServerExoApp->GetPartyTable()->GetPartyItems()->m_nNewItems > 0)
     {
         if (!m_LblhInv.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+            m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
     else
     {
-        m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+        m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
     }
 
     if (g_pAppManager->GetClientExoApp()->GetQuestJournal()->HasNewEntries())
     {
         if (!m_LblhJou.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+            m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
     else
     {
-        m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+        m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
     }
 }
 // PC 0x00624CF0
@@ -593,7 +593,7 @@ void CSWGuiMessageBox::AddMessageLabel()
         extent.m_nHeight = m_lblMessage.m_cText.GetFontHeight();
     m_lblMessage.SetExtent(extent);
     CSWGuiControl* pControl = &m_lblMessage;
-    pList->AddControls(&pControl, 1, 0, 0, 0);
+    pList->AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     pList->SetSelectedControl(&m_lblMessage, FALSE);
 }
 // PC 0x0041A290  Xbox 0x0004CEC0
@@ -911,7 +911,7 @@ void CSWGuiStatusSummary::HandleInputEvent(int nEvent, int nState)
 #endif
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
             if (!m_bWasPaused)
-                g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 0, 0);
+                g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 0, FALSE);
             break;
         }
     }
@@ -1199,7 +1199,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     CSWGuiLabelHilight* pProto =
         (CSWGuiLabelHilight*)m_lbMessages.m_pProtoItem;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_pMessageLabels = new CSWGuiLabelHilight[64];
     for (unsigned int i = 0; i < 64; i++)
     {
@@ -1208,7 +1208,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 
     pProto = (CSWGuiLabelHilight*)m_lbDialog.m_pProtoItem;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_pDialogLabels = new CSWGuiLabelHilight[64];
     for (unsigned int j = 0; j < 64; j++)
     {
@@ -1276,7 +1276,7 @@ void CSWGuiInGameMessages::AddMessages(CGuiInGameMessage* pMessages, unsigned lo
     }
     if (nMessages)
     {
-        pList->AddControls(aControls, 0, 0, 1);
+        pList->AddControls(aControls, FALSE, FALSE, TRUE);
         pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
@@ -1311,7 +1311,7 @@ void CSWGuiInGameMessages::AddDialogMessages(CGuiInGameDialogMessage* pMessages,
     }
     if (nMessages != 0)
     {
-        pList->AddControls(lControls, 0, 0, 1);
+        pList->AddControls(lControls, FALSE, FALSE, TRUE);
         pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
@@ -1388,7 +1388,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
 void CSWGuiMessageBox::SetAllowCancel(BOOL bAllowCancel)
 {
     m_bAllowCancel = bAllowCancel;
-    m_nOpenSound = bAllowCancel != 0 ? 15 : 2;
+    m_nOpenSound = bAllowCancel ? 15 : 2;
     UpdateControls();
 }
 // PC 0x00627160  Xbox 0x0004E730

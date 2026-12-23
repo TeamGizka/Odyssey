@@ -18,7 +18,7 @@
 static inline void TraceStoreItems();
 // PC 0x005C6AB0  Xbox 0x00213DB0
 CSWSStore::CSWSStore(OBJECT_ID oidStore)
-    : CSWSObject(CGameObject::OBJECT_TYPE_STORE, oidStore, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_STORE, oidStore, FALSE)
 {
     m_nInventoryIndex = 0;
     m_pItemRepository = new CItemRepository(m_nId, FALSE);

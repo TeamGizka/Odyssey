@@ -1625,7 +1625,7 @@ BOOL CTwoDimArrays::Load2DArrays_TexPacks()  // PC 0x005C4670
 // PC 0x005C4730  Xbox 0x0011ACD0
 BOOL CTwoDimArrays::LoadIPRPCostTables()
 {
-    int bClientLoad;
+    BOOL bClientLoad;
     C2DA* pTable = new C2DA("IPRP_COSTTABLE", FALSE);
 
     if (pTable != NULL && pTable->Load2DArray())
@@ -1643,7 +1643,7 @@ BOOL CTwoDimArrays::LoadIPRPCostTables()
             if (g_nClientServerMode == CLIENT_SERVER_MODE_CLIENT)
             {
                 pTable->GetINTEntry(i, "ClientLoad", &bClientLoad);
-                if (bClientLoad == FALSE)
+                if (!bClientLoad)
                 {
                     continue;
                 }

@@ -49,7 +49,7 @@ BOOL CSWSEncounter::LineSegmentIntersectActivateArea(const Vector& vStart,
                     m_pvActivateVertices[nFirst].m_fX,
                     m_pvActivateVertices[nFirst].m_fY,
                     m_pvActivateVertices[nSecond].m_fX,
-                    m_pvActivateVertices[nSecond].m_fY, &fX, &fY) == 1)
+                    m_pvActivateVertices[nSecond].m_fY, &fX, &fY) == TRUE)
             {
                 return TRUE;
             }
@@ -851,7 +851,7 @@ void PrintCreatureList(CEncounterListEntry* pEntries, int nCount)
 BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
                                          BOOL bLoadPosition, Vector* pvPosition)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct stCreature;
     CResStruct stArea;
     CResStruct stSpawn;
@@ -1121,7 +1121,7 @@ void CSWSEncounter::LoadFractionalCRData()
 }
 // PC 0x00593C70  Xbox 0x00242640
 CSWSEncounter::CSWSEncounter(OBJECT_ID oidEncounter)
-    : CSWSObject(SW_OBJECT_TYPE_ENCOUNTER, oidEncounter, 0)
+    : CSWSObject(SW_OBJECT_TYPE_ENCOUNTER, oidEncounter, FALSE)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
 
@@ -1623,7 +1623,7 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
                         continue;
                     }
                     int nLevel = pCreature->m_pStats->GetLevel(FALSE);
-                    if (pCreature->m_bPlayerCharacter == 0)
+                    if (!pCreature->m_bPlayerCharacter)
                     {
                         nLevel /= 2;
                     }
@@ -1686,7 +1686,7 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
         return;
     }
     pCreature->m_oidEncounter = GetId();
-    pCreature->m_bPlayerCharacter = 0;
+    pCreature->m_bPlayerCharacter = FALSE;
 
     BOOL bFoundLocation = FALSE;
     float fX, fY, fZ;

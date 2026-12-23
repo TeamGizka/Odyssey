@@ -180,7 +180,7 @@ void CExoStringList::Delete(CExoString* pString)
 // PC 0x005E95F0  Xbox 0x00135DA0
 void CExoStringList::AddSorted(CExoString* pString)
 {
-    int bDone = FALSE;
+    BOOL bDone = FALSE;
     int nHigh = 0;
     int nLow = 0;
     int nCompare = 0;

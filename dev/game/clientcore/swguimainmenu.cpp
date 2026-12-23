@@ -345,7 +345,7 @@ void CSWGuiMainMenu::ClearListBox()
 
 #ifdef _XBOX
 
-static int s_bSaveSpaceChecked = 0;
+static BOOL s_bSaveSpaceChecked = 0;
 // PC 0x0067B6C0  Xbox 0x000A1880
 inline void CSWGuiMainMenu::OnPanelAdded()
 {
@@ -379,7 +379,7 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
     __int64 nNeededUnits = 3200;
     CExoString sAutoSave;
     sAutoSave.Format("SAVES:%06d - %s", 1, "AUTOSAVE");
-    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == 0;
+    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == FALSE;
     if (!bCreated)
     {
         nNeededUnits = 4800;
@@ -414,8 +414,8 @@ inline void CSWGuiMainMenu::OnPanelAdded()  // PC 0x0067B6C0  Xbox 0x000A1880
 // PC 0x0067B9D0
 void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CExoString sMessage;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -561,7 +561,7 @@ void CSWGuiMainMenu::PopulateModules()
         m_lstModules.Add(sModule);
     }
 
-    m_lbModules.AddControls(lstControls, 1, 0, 0);
+    m_lbModules.AddControls(lstControls, TRUE, FALSE, FALSE);
 }
 // PC 0x0067C3F0
 void CSWGuiMainMenu::OnLoadGamePicked()

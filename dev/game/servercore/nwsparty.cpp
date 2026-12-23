@@ -657,7 +657,7 @@ void CSWSFaction::RemoveMember(OBJECT_ID oidCreature)
     }
     m_lstMembers.Remove(oidCreature);
     BOOL bPlayerCharacter = pCreature->m_bPlayerCharacter;
-    if (bPlayerCharacter == 1)
+    if (bPlayerCharacter == TRUE)
     {
         CSWSFaction* pFaction = new CSWSFaction(oidCreature);
         pFaction->SendFactionUpdateList();
@@ -728,7 +728,7 @@ OBJECT_ID CSWSFaction::GetLeader()
                 pExoApp = g_pAppManager->m_pServerExoApp;
                 pCreature = pExoApp->GetCreatureByGameObjectID(
                     m_lstMembers[i]);
-                if (pCreature != NULL && pCreature->m_bPlayerCharacter != 0)
+                if (pCreature != NULL && pCreature->m_bPlayerCharacter)
                 {
                     return pCreature->m_nId;
                 }
@@ -750,7 +750,7 @@ BOOL CSWSFaction::GetSingletonParty()
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-        if (pCreature != NULL && pCreature->m_bPlayerCharacter != 0)
+        if (pCreature != NULL && pCreature->m_bPlayerCharacter)
         {
             nCount++;
         }

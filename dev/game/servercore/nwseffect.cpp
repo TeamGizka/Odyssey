@@ -576,13 +576,13 @@ void CGameEffect::CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers)
 
         if (pEffect->m_pLinkLeft != NULL)
         {
-            m_pLinkLeft = new CGameEffect(0);
+            m_pLinkLeft = new CGameEffect(FALSE);
             m_pLinkLeft->CopyEffect(pEffect->m_pLinkLeft, FALSE);
         }
 
         if (pEffect->m_pLinkRight != NULL)
         {
-            m_pLinkRight = new CGameEffect(0);
+            m_pLinkRight = new CGameEffect(FALSE);
             m_pLinkRight->CopyEffect(pEffect->m_pLinkRight, FALSE);
         }
 
@@ -630,14 +630,14 @@ CGameEffect& CGameEffect::operator=(const CGameEffect& cEffect)
 
     if (cEffect.m_pLinkLeft != NULL)
     {
-        m_pLinkLeft = new CGameEffect(0);
-        m_pLinkLeft->CopyEffect(cEffect.m_pLinkLeft, 0);
+        m_pLinkLeft = new CGameEffect(FALSE);
+        m_pLinkLeft->CopyEffect(cEffect.m_pLinkLeft, FALSE);
     }
 
     if (cEffect.m_pLinkRight != NULL)
     {
-        m_pLinkRight = new CGameEffect(0);
-        m_pLinkRight->CopyEffect(cEffect.m_pLinkRight, 0);
+        m_pLinkRight = new CGameEffect(FALSE);
+        m_pLinkRight->CopyEffect(cEffect.m_pLinkRight, FALSE);
     }
 
     SetNumIntegers(cEffect.m_nNumIntegers);

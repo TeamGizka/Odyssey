@@ -351,7 +351,7 @@ void CSWGuiInGameOptKeyMappings::FillListBox(int nFilter)
     }
     CSWGuiListBox* pListBox = &m_lstEvents;
     pListBox->ClearItems();
-    pListBox->AddControls(aControls, 0, 1, 0);
+    pListBox->AddControls(aControls, FALSE, TRUE, FALSE);
     pListBox->m_bLooping = 0;
 }
 // PC 0x006ED1E0
@@ -497,7 +497,7 @@ void CSWGuiKeyMapButton::onControlEntered(CSWGuiControl* pControl)
 // PC 0x006ED5E0
 void CSWGuiKeyMapButton::onEventClicked(CSWGuiControl* pControl)
 {
-    if (!m_bUnchangable && pControl->m_bSelected != 0)
+    if (!m_bUnchangable && pControl->m_bSelected)
     {
         m_pParent->SetCaptureEvent(this);
     }

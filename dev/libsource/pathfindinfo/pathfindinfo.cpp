@@ -66,7 +66,7 @@ BOOL CAvoidCreature::FindEntryAndExit(CPathfindInformation* pInfo)
     Vector vTo;
     if (pInfo == NULL || pInfo->m_pWayPoints == NULL || pInfo->m_nWayPointCount == 0)
     {
-        return 0;
+        return FALSE;
     }
     float* pWayPoints = pInfo->m_pWayPoints;
     float* pPoint = pWayPoints;
@@ -241,9 +241,9 @@ void CPathfindInformation::ResetIntraTileSearchData()
     {
         DeleteFirstTileFValueAlternatives();
     }
-    m_bFirstTileSearching = 0;
+    m_bFirstTileSearching = FALSE;
     m_fFirstTileFValue = 0;
-    m_bFirstTileFValueInProgress = 0;
+    m_bFirstTileFValueInProgress = FALSE;
     if (m_pcFirstTileHashTable != NULL)
     {
         delete m_pcFirstTileHashTable;
@@ -553,35 +553,35 @@ void CAvoidCreature::ComputeHexPoints(const Vector& vCenter,
     vPoint = vRadius + vCenter;
     vPoint.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-        vPoint, 1);
+        vPoint, TRUE);
     m_vHexPoints[1] = vPoint;
 
     vRadius = qRotation * vRadius;
     vPoint = vRadius + vCenter;
     vPoint.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-        vPoint, 1);
+        vPoint, TRUE);
     m_vHexPoints[2] = vPoint;
 
     vRadius = qRotation * vRadius;
     vPoint = vRadius + vCenter;
     vPoint.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-        vPoint, 1);
+        vPoint, TRUE);
     m_vHexPoints[3] = vPoint;
 
     vRadius = qRotation * vRadius;
     vPoint = vRadius + vCenter;
     vPoint.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-        vPoint, 1);
+        vPoint, TRUE);
     m_vHexPoints[4] = vPoint;
 
     vRadius = qRotation * vRadius;
     vPoint = vRadius + vCenter;
     vPoint.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
         g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-        vPoint, 1);
+        vPoint, TRUE);
     m_vHexPoints[5] = vPoint;
 }
 // Dead code: not in the PC executable
@@ -662,10 +662,10 @@ BOOL CAvoidCreature::SideClearOfObstructions(OBJECT_ID oidCreature,
         Vector vEnd = vTo;
         vStart.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
             g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-            vStart, 0) + 0.2f;
+            vStart, FALSE) + 0.2f;
         vEnd.m_fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
             g_pAppManager->GetServerExoApp()->GetModule()->GetArea()->GetResRef(),
-            vEnd, 0) + 0.2f;
+            vEnd, FALSE) + 0.2f;
     }
     switch (nResult)
     {
@@ -942,7 +942,7 @@ void CPathfindInformation::ResetInterAreaSearchData()
 void CPathfindInformation::ResetAtEndOfPath()
 {
     m_bUsePlotGridPath = FALSE;
-    m_bTempPoints = 0;
+    m_bTempPoints = FALSE;
     m_fTempPointEndX = 0;
     m_fTempPointEndY = 0;
     m_fTempPointEndZ = 0;
@@ -973,7 +973,7 @@ void CPathfindInformation::Initialize()
     m_bUsePlotGridPath = FALSE;
     m_oidSelf = OBJECT_INVALID;
     m_oidMovingTo = OBJECT_INVALID;
-    m_bTempPoints = 0;
+    m_bTempPoints = FALSE;
     m_fTempPointEndX = 0.0f;
     m_fTempPointEndY = 0.0f;
     m_fTempPointEndZ = 0.0f;
@@ -1009,9 +1009,9 @@ void CPathfindInformation::Initialize()
     m_nTilesToBeExplored = 0;
     m_pTileParent = NULL;
     m_pTileCost = NULL;
-    m_bFirstTileSearching = 0;
+    m_bFirstTileSearching = FALSE;
     m_fFirstTileFValue = 0;
-    m_bFirstTileFValueInProgress = 0;
+    m_bFirstTileFValueInProgress = FALSE;
     m_nFirstTileCount = 0;
     m_pcFirstTileFValueComputedAlternatives = NULL;
     m_pcFirstTileHashTable = NULL;

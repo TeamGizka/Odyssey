@@ -36,7 +36,7 @@ void CSWGuiStartScreen::Draw(float fElapsed)
         {
             BOOL bSkipped = FALSE;
             m_fIdleTime = 0.0f;
-            g_pAppManager->GetClientExoApp()->PlayMovie("sizzle", bSkipped, 1, 0);
+            g_pAppManager->GetClientExoApp()->PlayMovie("sizzle", bSkipped, TRUE, FALSE);
             m_bResetIdleTime = 1;
             if (bSkipped)
             {
@@ -55,7 +55,7 @@ CSWGuiStartScreen::CSWGuiStartScreen(CSWGuiManager* pManager)
     }
 
     StartLoadFromLayout("startscreen");
-    InitControl(m_lblStartText, "LBL_STARTTEXT", 1);
+    InitControl(m_lblStartText, "LBL_STARTTEXT", TRUE);
     StopLoadFromLayout();
 
     CSWGuiTextParams* pParams = &m_lblStartText.m_cText.m_cParams;

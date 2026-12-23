@@ -117,7 +117,7 @@ CSWCCreatureStats::CSWCCreatureStats()
 CSWCStats_SpellLikeAbility::CSWCStats_SpellLikeAbility()
 {
     m_nSpell = 0;
-    m_bReady = 1;
+    m_bReady = TRUE;
     m_nCasterLevel = 0;
 }
 // PC 0x006475E0  Xbox 0x000A9EF0
@@ -247,7 +247,7 @@ void CSWCLevelUpStats::SetCHABase(unsigned char nValue)
 int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
                                                     BOOL bIncrease)
 {
-    int bUseable = FALSE;
+    BOOL bUseable = FALSE;
     BOOL bClassSkill = FALSE;
     int nCost = 0;
 
@@ -639,7 +639,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
     if (bOffHand)
     {
         nNumAttacks = m_pCombatInformation != NULL &&
-                      m_pCombatInformation->m_bOffHandWeaponEquipped == 1;
+                      m_pCombatInformation->m_bOffHandWeaponEquipped == TRUE;
         nAttackMod = m_pCombatInformation->m_nOffHandAttackMod;
     }
     else
@@ -1310,7 +1310,7 @@ void CSWCLevelUpStats::SetReflexSavingThrow()
 // PC 0x00648D50  Xbox 0x000AB7D0
 BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 {
-    int bUseable = FALSE;
+    BOOL bUseable = FALSE;
     BOOL bClassSkill = FALSE;
     CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
@@ -1372,7 +1372,7 @@ BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
                                        unsigned char nMinimum)
 {
-    int bUseable = FALSE;
+    BOOL bUseable = FALSE;
     BOOL bClassSkill = FALSE;
     CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
@@ -1461,8 +1461,8 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
     {
         EXOLOG("CSWCLevelUpStats::SetNormalBonusFlags() INT mod %d\n", GetINTMod());
     }
-    bNormal = 0;
-    bBonus = 0;
+    bNormal = FALSE;
+    bBonus = FALSE;
     if (g_pRules->GetFeat(nFeat) != NULL)
     {
         unsigned char nIndex = m_nClassCount - 1;
@@ -1471,11 +1471,11 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
         {
             if (pClass->IsNormalFeat(nFeat))
             {
-                bNormal = 1;
+                bNormal = TRUE;
             }
             if (pClass->IsBonusFeat(nFeat))
             {
-                bBonus = 1;
+                bBonus = TRUE;
             }
         }
     }
@@ -1703,7 +1703,7 @@ BOOL CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal
                                   unsigned char nBonus,
                                   CExoArrayList<unsigned short>* pList)
 {
-    int bNormal = FALSE;
+    BOOL bNormal = FALSE;
     BOOL bBonus = FALSE;
     CSWFeat* pFeat = g_pRules->GetFeat(nFeat);
     if (pFeat == NULL)

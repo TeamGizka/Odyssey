@@ -443,7 +443,7 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                     oidOriginalLeader = pServerLeader->GetId();
                     if (pOriginalPlayer->GetDeadTemp())
                     {
-                        CGameEffect* pEffect = new CGameEffect(1);
+                        CGameEffect* pEffect = new CGameEffect(TRUE);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -881,7 +881,7 @@ unsigned long CSWSObject::AIActionCloseDoor(CSWSObjectActionNode* pNode)
 // PC 0x0057BEC0  Xbox 0x001E7680
 unsigned long CSWSObject::AIActionLockObject(CSWSObjectActionNode* pNode)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     BOOL bTake20 = FALSE;
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)
@@ -1221,7 +1221,7 @@ BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // 
 BOOL CSWSObject::AddTakeItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // PC 0x0057C980  Xbox 0x001E81C0
                                   BOOL bAddToQueue)
 {
-    int bRun = FALSE;
+    BOOL bRun = FALSE;
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     CGameObject* pGameObject = pServer->GetGameObject(oidTarget);
     if (pGameObject == NULL)
@@ -1401,7 +1401,7 @@ unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)
     pClientExoApp = g_pAppManager->GetClientExoApp();
     oidClientObject = pClientExoApp->ServerToClientObjectId(oidServerObject);
     pClientExoApp = g_pAppManager->GetClientExoApp();
-    pClientExoApp->BarkString(oidClientObject, sBarkString, resSound, 0);
+    pClientExoApp->BarkString(oidClientObject, sBarkString, resSound, FALSE);
     return ACTION_COMPLETE;
 }
 // PC 0x0057CF00  Xbox 0x001E8770
@@ -1724,7 +1724,7 @@ unsigned long CSWSObject::AIActionOpenDoor(CSWSObjectActionNode* pNode)  // PC 0
 // PC 0x0057D9D0  Xbox 0x001E92B0
 unsigned long CSWSObject::AIActionUnlockObject(CSWSObjectActionNode* pNode)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     BOOL bTake20 = FALSE;
     int nDeadTemp = 0;
     if (AsSWSCreature() != NULL)

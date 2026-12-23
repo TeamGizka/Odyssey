@@ -40,7 +40,7 @@ CCombatInformation::~CCombatInformation()
     m_nOnHandDamageMod = 0;
     m_nOffHandAttackMod = 0;
     m_nOffHandDamageMod = 0;
-    m_bOffHandWeaponEquipped = 0;
+    m_bOffHandWeaponEquipped = FALSE;
     m_nForceResistance = 0;
     m_nArcaneSpellFailure = 0;
     m_nArmorCheckPenalty = 0;
@@ -963,7 +963,7 @@ int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL bPCToNPC,
 {
     int nResult;
 
-    if (bPCToNPC == 1)
+    if (bPCToNPC == TRUE)
     {
         if (nChance != 0)
         {
@@ -977,7 +977,7 @@ int CSWRules::GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL bPCToNPC,
         }
         return nMinimum;
     }
-    if (bNPCToPC != 1 || nChance == 0)
+    if (bNPCToPC != TRUE || nChance == 0)
     {
         return nMinimum;
     }
@@ -1004,7 +1004,7 @@ CCombatInformation::CCombatInformation()
     m_nOnHandDamageMod = 0;
     m_nOffHandAttackMod = 0;
     m_nOffHandDamageMod = 0;
-    m_bOffHandWeaponEquipped = 0;
+    m_bOffHandWeaponEquipped = FALSE;
     m_nForceResistance = 0;
     m_nArcaneSpellFailure = 0;
     m_nArmorCheckPenalty = 0;

@@ -41,7 +41,7 @@ void CSWGuiQuestItem::HandleInputEvent(int nEvent, int nState)
 // PC 0x006D2580  Xbox 0x00120F90
 void CSWGuiQuestItem::OnControlEntered(CSWGuiControl* pControl)
 {
-    if (pControl != NULL && pControl->m_bSelected != 0)
+    if (pControl != NULL && pControl->m_bSelected)
     {
         m_pSelectedItemControl = pControl;
 
@@ -70,7 +70,7 @@ void CSWGuiQuestItem::OnControlEntered(CSWGuiControl* pControl)
     m_lblDescription.SetExtent(cExtent);
 
     CSWGuiControl* pLabel = &m_lblDescription;
-    m_lbxDescription.AddControls(&pLabel, 1, 0, 0, 0);
+    m_lbxDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE);
     m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 // PC 0x006D26C0  Xbox 0x00121450
@@ -161,14 +161,14 @@ void CSWGuiQuestItem::PopulateItemListBox()
                 pItemEntry->AddEvent(
                     CSWGuiControl::EVENT_ENTER, this,
                     (PFNGUIEVENT)&CSWGuiQuestItem::OnControlEntered);
-                pItemEntry->SetItem(pItem->GetId(), 0, 0);
+                pItemEntry->SetItem(pItem->GetId(), FALSE, FALSE);
                 m_lstItemEntries.AddTail(pItemEntry);
                 aControls.Add(pItemEntry);
             }
         }
     }
 
-    m_lbxItems.AddControls(aControls, 0, 1, 0);
+    m_lbxItems.AddControls(aControls, FALSE, TRUE, FALSE);
     if (m_pSelectedItemControl != NULL)
     {
         m_pSelectedItemControl->SetActive(FALSE);

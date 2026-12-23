@@ -89,7 +89,7 @@ public:
     // PC 0x0063E7F0
     virtual BOOL GetPlayerWalking()
     {
-        return 0;
+        return FALSE;
     }
 #endif
     // PC 0x004015A0

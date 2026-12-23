@@ -61,7 +61,7 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_bOtherTexture = FALSE;
     m_pVocalization = NULL;
     m_pStreamingSound = NULL;
-    m_bVocalizationFlag = 0;
+    m_bVocalizationFlag = FALSE;
     m_nIdleDay = 0;
     m_nIdleTime = 0;
     m_fHeadHitHeight = 2.1f;
@@ -724,7 +724,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                         if (bDeathVFX)
                         {
                             CExoString sDeathVFXNode;
-                            CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
+                            CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, FALSE);
                             bool bMissingNode;
                             {
                                 CExoString sDeathVFXNodeColumn("DeathVFXNode");
@@ -860,13 +860,13 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 // PC 0x0063D850  Xbox 0x00097D20
 void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
 {
-    int bReEquip = TRUE;
+    BOOL bReEquip = TRUE;
     if (AnimationHideEquippedItems(nAnimation) != 0)
     {
         bReEquip = FALSE;
     }
     if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden
-        && bReEquip != FALSE
+        && bReEquip
         && g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState
             == 0)
     {
@@ -1344,7 +1344,7 @@ void CSWCObject::NewVocalization(const CResRef& cVocalization, BOOL bFlag)
 // PC 0x0063D270  Xbox 0x00097680
 void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
 {
-    CAurObject* pModel = GetModel(MODEL_SLOT_DEFAULT, 0);
+    CAurObject* pModel = GetModel(MODEL_SLOT_DEFAULT, FALSE);
     if (pModel != NULL)
     {
         if (g_pAppManager->GetClientExoApp()->GetActivePauseState() ==
@@ -1556,7 +1556,7 @@ void CSWCObject::SetPosition(const Vector& vPosition)
             m_pArea->GetObjectsAtPositionVisible(vPosition))
         {
             SetFadeState(CSWCObject::FADE_STATE_VISIBLE);
-            SetDesiredFadeState(CSWCObject::FADE_STATE_VISIBLE, 0, 0, 0);
+            SetDesiredFadeState(CSWCObject::FADE_STATE_VISIBLE, FALSE, 0, 0);
         }
     }
 
@@ -1934,12 +1934,12 @@ void CSWCObject::SetObjectVisibilityOnSetArea(CSWCArea* pArea)
             pArea->GetObjectsAtPositionVisible(vPosition))
         {
             SetFadeState(FADE_STATE_VISIBLE);
-            SetDesiredFadeState(FADE_STATE_VISIBLE, 0, 0, 0);
+            SetDesiredFadeState(FADE_STATE_VISIBLE, FALSE, 0, 0);
         }
         else
         {
             SetFadeState(FADE_STATE_HIDDEN);
-            SetDesiredFadeState(FADE_STATE_HIDDEN, 0, 0, 0);
+            SetDesiredFadeState(FADE_STATE_HIDDEN, FALSE, 0, 0);
         }
     }
 }
@@ -2015,7 +2015,7 @@ BOOL CSWCObject::EnableBumpedOutShell(CResRef cShell, float fThickness)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->EnableBumpedOutShell(cShell, fThickness);
 }
@@ -2024,7 +2024,7 @@ BOOL CSWCObject::DisableBumpedOutShell()
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->DisableBumpedOutShell();
 }

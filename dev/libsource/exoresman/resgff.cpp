@@ -1244,18 +1244,18 @@ unsigned char CResGFF::ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == GFF_FIELD_TYPE_BYTE)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             return pField->m_nByte;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1269,18 +1269,18 @@ char CResGFF::ReadFieldCHAR(CResStruct* pStructure, char* szLabel,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == GFF_FIELD_TYPE_CHAR)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             return pField->m_cChar;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1294,18 +1294,18 @@ unsigned short CResGFF::ReadFieldWORD(CResStruct* pStructure, char* szLabel,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == GFF_FIELD_TYPE_WORD)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             return pField->m_nWord;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1319,18 +1319,18 @@ short CResGFF::ReadFieldSHORT(CResStruct* pStructure, char* szLabel,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == GFF_FIELD_TYPE_SHORT)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             return pField->m_nShort;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1344,18 +1344,18 @@ unsigned long CResGFF::ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == GFF_FIELD_TYPE_DWORD)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             return pField->m_nDataOrDataOffset;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1369,18 +1369,18 @@ int CResGFF::ReadFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == GFF_FIELD_TYPE_INT)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             return pField->m_nDataOrDataOffset;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1393,19 +1393,19 @@ int CResGFF::SetFieldINT(CResStruct* pStructure, char* szLabel, BOOL& bSuccess, 
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == 5)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             pField->m_nDataOrDataOffset = nValue;
             return pField->m_nDataOrDataOffset;
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nValue;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nValue;
     }
 }
@@ -1419,7 +1419,7 @@ float CResGFF::ReadFieldFLOAT(CResStruct* pStructure, char* szLabel,
         CResGFFField* pField = GetField(pStructure, nField);
         if (pField != NULL && pField->m_nType == FIELD_FLOAT)
         {
-            bSuccess = 1;
+            bSuccess = TRUE;
             union
             {
                 unsigned long nValue;
@@ -1430,13 +1430,13 @@ float CResGFF::ReadFieldFLOAT(CResStruct* pStructure, char* szLabel,
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return fDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return fDefault;
     }
 }
@@ -1456,24 +1456,24 @@ unsigned __int64 CResGFF::ReadFieldDWORD64(CResStruct* pStructure,
                 (unsigned __int64*)GetDataField(pField, nSize);
             if (pData != NULL && nSize >= 8)
             {
-                bSuccess = 1;
+                bSuccess = TRUE;
                 return *pData;
             }
             else
             {
-                bSuccess = 0;
+                bSuccess = FALSE;
                 return nDefault;
             }
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -1494,15 +1494,15 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
                 unsigned char nLength = *pData;
                 if (nSize < (unsigned long)nLength + 1)
                 {
-                    bSuccess = 0;
+                    bSuccess = FALSE;
                     return cDefault;
                 }
-                bSuccess = 1;
+                bSuccess = TRUE;
                 return CResRef(pData + 1, nLength);
             }
         }
     }
-    bSuccess = 0;
+    bSuccess = FALSE;
     return cDefault;
 }
 // PC 0x00411EC0  Xbox 0x001478B0
@@ -1524,27 +1524,27 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
                 unsigned long nLength = *pData;
                 if (nSize < nLength + 4)
                 {
-                    bSuccess = 0;
+                    bSuccess = FALSE;
                     return sDefault;
                 }
-                bSuccess = 1;
+                bSuccess = TRUE;
                 return CExoString((char*)(pData + 1), nLength);
             }
             else
             {
-                bSuccess = 0;
+                bSuccess = FALSE;
                 return sDefault;
             }
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return sDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return sDefault;
     }
 }
@@ -1557,7 +1557,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
 
     if (pStructure == NULL || szLabel == NULL)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return lsDefault;
     }
 
@@ -1565,7 +1565,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
     CResGFFField* pField = GetField(pStructure, nField);
     if (pField == NULL || pField->m_nType != GFF_FIELD_TYPE_CEXOLOCSTRING)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return lsDefault;
     }
 
@@ -1573,14 +1573,14 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
     unsigned long* pData = (unsigned long*)GetDataField(pField, nSize);
     if (pData == NULL || nSize < 4)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return lsDefault;
     }
 
     unsigned long nRemaining = *pData;
     if (nSize < nRemaining + 4)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return lsDefault;
     }
     pData++;
@@ -1605,10 +1605,10 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
 
     if (nRemaining != 0)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return lsDefault;
     }
-    bSuccess = 1;
+    bSuccess = TRUE;
     return lsResult;
 }
 // PC 0x004121B0  Xbox 0x00147BD0
@@ -1617,7 +1617,7 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return qDefault;
     }
 
@@ -1625,7 +1625,7 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
     CResGFFField* pField = GetField(pStructure, nField);
     if (pField == NULL || pField->m_nType != 16)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return qDefault;
     }
 
@@ -1633,12 +1633,12 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
     Quaternion* pData = (Quaternion*)GetDataField(pField, nSize);
     if (pData != NULL && nSize >= 16)
     {
-        bSuccess = 1;
+        bSuccess = TRUE;
         return *pData;
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return qDefault;
     }
 }
@@ -1648,7 +1648,7 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return vDefault;
     }
 
@@ -1656,7 +1656,7 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
     CResGFFField* pField = GetField(pStructure, nField);
     if (pField == NULL || pField->m_nType != 17)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return vDefault;
     }
 
@@ -1664,12 +1664,12 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
     Vector* pData = (Vector*)GetDataField(pField, nSize);
     if (pData != NULL && nSize >= 12)
     {
-        bSuccess = 1;
+        bSuccess = TRUE;
         return *pData;
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return vDefault;
     }
 }
@@ -1692,10 +1692,10 @@ void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
                 unsigned long nLength = *pData;
                 if (nAvailable < nLength + 4)
                 {
-                    bSuccess = 0;
+                    bSuccess = FALSE;
                     return pDefault;
                 }
-                bSuccess = 1;
+                bSuccess = TRUE;
                 if (nLength >= nSize)
                 {
                     nLength = nSize;
@@ -1705,14 +1705,14 @@ void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
             }
             else
             {
-                bSuccess = 0;
+                bSuccess = FALSE;
                 return pDefault;
             }
         }
-        bSuccess = 0;
+        bSuccess = FALSE;
         return pDefault;
     }
-    bSuccess = 0;
+    bSuccess = FALSE;
     return pDefault;
 }
 // PC 0x00412450  Xbox 0x00147E70
@@ -2100,7 +2100,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
                                       const CExoLocString& lsValue,
                                       char* szLabel)
 {
-    int bResult = TRUE;
+    BOOL bResult = TRUE;
     CExoString sString;
 
     if (pStructure == NULL || szLabel == NULL)
@@ -2393,24 +2393,24 @@ __int64 CResGFF::ReadFieldINT64(CResStruct* pStructure, char* szLabel,
             __int64* pData = (__int64*)GetDataField(pField, nSize);
             if (pData != NULL && nSize >= 8)
             {
-                bSuccess = 1;
+                bSuccess = TRUE;
                 return *pData;
             }
             else
             {
-                bSuccess = 0;
+                bSuccess = FALSE;
                 return nDefault;
             }
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return nDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return nDefault;
     }
 }
@@ -2428,24 +2428,24 @@ double CResGFF::ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel,
             double* pData = (double*)GetDataField(pField, nSize);
             if (pData != NULL && nSize >= 8)
             {
-                bSuccess = 1;
+                bSuccess = TRUE;
                 return *pData;
             }
             else
             {
-                bSuccess = 0;
+                bSuccess = FALSE;
                 return fDefault;
             }
         }
         else
         {
-            bSuccess = 0;
+            bSuccess = FALSE;
             return fDefault;
         }
     }
     else
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
         return fDefault;
     }
 }

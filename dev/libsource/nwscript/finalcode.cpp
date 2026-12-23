@@ -306,7 +306,7 @@ int CScriptCompilerInternal::ResolveLabels()
                                           m_pcIdentifierList[nQueryIdentifier].m_nBinarySourceStart;
 
             BOOL bFoundLabel = FALSE;
-            for (int nCount3 = 0; bFoundLabel == FALSE && nCount3 < m_nSymbolLabelList; nCount3++)
+            for (int nCount3 = 0; !bFoundLabel && nCount3 < m_nSymbolLabelList; nCount3++)
             {
                 if (m_pSymbolQueryList[nCount].m_sSymbolName == m_pSymbolLabelList[nCount3].m_sSymbolName)
                 {

@@ -28,7 +28,7 @@ const int CSWGuiInGameInventory::m_nFilterName[6] =
 #ifndef _XBOX
 void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x006B25E0  Xbox 0x000E80E0
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiControl* pSelected = m_lbxItems.GetSelectedControl();
         if (pSelected != NULL)
@@ -68,7 +68,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
 #endif
 void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)  // PC 0x006B26E0  Xbox 0x000E82B0
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -81,7 +81,7 @@ void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)  // PC 0x006B26E0
 // PC 0x006B2740  Xbox 0x000E8310
 void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -94,7 +94,7 @@ void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
 #ifndef _XBOX
 void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)  // PC 0x006B27A0
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -107,7 +107,7 @@ void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)  // PC 0x0
 #endif
 void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)  // PC 0x006B2800  Xbox 0x000E8370
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -120,7 +120,7 @@ void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)  // PC 0x006B280
 #ifndef _XBOX
 void CSWGuiInGameInventory::SquadFullHealth(CSWGuiControl* pControl)  // PC 0x006B2860
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -159,7 +159,7 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
 
     if (pCreature != NULL)
     {
-        CResRef* pPortrait = &pCreature->GetPortrait(1);
+        CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
         m_lblPort.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         {
             CExoString sDefense(pCreature->GetStats()->GetArmorClass(0));
@@ -210,10 +210,10 @@ void CSWGuiInGameInventory::SetNextFilter()
 BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                                         int nSlot)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (pItem == NULL)
     {
-        return 0;
+        return FALSE;
     }
     switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter)
     {
@@ -250,7 +250,7 @@ BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature
         if (pCreature->GetClientCreature() != NULL)
         {
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot,
-                                                                   0xFF) != 0 &&
+                                                                   0xFF) &&
                 pCreature->CanUseItem(pItem, FALSE))
             {
                 bResult = TRUE;
@@ -273,11 +273,11 @@ void CSWGuiInGameInventory::UpdatePortraits()
     {
         m_btnChange1.m_bVisible = 1;
         {
-            CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
+            CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(TRUE);
             m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
         {
-            CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
+            CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(TRUE);
             m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
     }
@@ -290,11 +290,11 @@ void CSWGuiInGameInventory::UpdatePortraits()
     {
         m_btnChange2.m_bVisible = 1;
         {
-            CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
+            CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(TRUE);
             m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
         {
-            CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
+            CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(TRUE);
             m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
         }
     }
@@ -308,7 +308,7 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
 {
     int nChange = 1;
 
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWServerInfo* pServerInfo =
             (CSWServerInfo*)g_pAppManager->m_pServerExoApp->GetServerInfo();
@@ -353,7 +353,7 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
                 nChange = 2;
             }
             if (g_pAppManager->GetClientExoApp()
-                    ->ChangeCharacterToNextLivingPartyMember(0, 0, nChange) ==
+                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, nChange) ==
                 0)
             {
                 return;
@@ -367,7 +367,7 @@ void CSWGuiInGameInventory::OnChangeCharacter(CSWGuiControl* pControl)
 // PC 0x006B2FD0
 void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         char nFirst = m_btnChange1.m_nIndex;
         BOOL bFound = FALSE;
@@ -384,7 +384,7 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                 if (nNPC != m_nCharacter)
                 {
                     if (g_pAppManager->m_pServerExoApp->GetPartyTable()
-                            ->GetIsNPCAvailable(nNPC) != 0)
+                            ->GetIsNPCAvailable(nNPC))
                     {
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
@@ -396,12 +396,12 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                         if (pCreature != NULL)
                         {
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
@@ -422,7 +422,7 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                         if (nHigh != m_nCharacter)
                         {
                             if (g_pAppManager->m_pServerExoApp->GetPartyTable()
-                                    ->GetIsNPCAvailable(nHigh) != 0)
+                                    ->GetIsNPCAvailable(nHigh))
                             {
                                 CClientExoApp* pClient =
                                     g_pAppManager->GetClientExoApp();
@@ -438,13 +438,13 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                                 {
                                     {
                                         CResRef* pPortrait =
-                                            &pCreature->GetPortrait(1);
+                                            &pCreature->GetPortrait(TRUE);
                                         m_btnChange1.m_cBorder.m_cParams
                                             .SetFillImage(*pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait =
-                                            &pCreature->GetPortrait(1);
+                                            &pCreature->GetPortrait(TRUE);
                                         m_btnChange1.m_cHilite.m_cParams
                                             .SetFillImage(*pPortrait, FALSE);
                                     }
@@ -460,14 +460,14 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
                     {
                         CResRef* pPortrait =
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                                 ->GetPortrait(1);
+                                 ->GetPortrait(TRUE);
                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait =
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                                 ->GetPortrait(1);
+                                 ->GetPortrait(TRUE);
                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
@@ -480,7 +480,7 @@ void CSWGuiInGameInventory::OnSwitchRight(CSWGuiControl* pControl)
 // PC 0x006B3250
 void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         char nSecond = m_btnChange2.m_nIndex;
         BOOL bFound = FALSE;
@@ -497,7 +497,7 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                 if (nNPC != m_nCharacter)
                 {
                     if (g_pAppManager->m_pServerExoApp->GetPartyTable()
-                            ->GetIsNPCAvailable(nNPC) != 0)
+                            ->GetIsNPCAvailable(nNPC))
                     {
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
@@ -509,12 +509,12 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                         if (pCreature != NULL)
                         {
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
@@ -532,14 +532,14 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                     {
                         CResRef* pPortrait =
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                                 ->GetPortrait(1);
+                                 ->GetPortrait(TRUE);
                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
                     {
                         CResRef* pPortrait =
                             &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                                 ->GetPortrait(1);
+                                 ->GetPortrait(TRUE);
                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
@@ -552,7 +552,7 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                         if (nLow != m_nCharacter)
                         {
                             if (g_pAppManager->m_pServerExoApp->GetPartyTable()
-                                    ->GetIsNPCAvailable(nLow) != 0)
+                                    ->GetIsNPCAvailable(nLow))
                             {
                                 CClientExoApp* pClient =
                                     g_pAppManager->GetClientExoApp();
@@ -568,13 +568,13 @@ void CSWGuiInGameInventory::OnSwitchLeft(CSWGuiControl* pControl)
                                 {
                                     {
                                         CResRef* pPortrait =
-                                            &pCreature->GetPortrait(1);
+                                            &pCreature->GetPortrait(TRUE);
                                         m_btnChange2.m_cBorder.m_cParams
                                             .SetFillImage(*pPortrait, FALSE);
                                     }
                                     {
                                         CResRef* pPortrait =
-                                            &pCreature->GetPortrait(1);
+                                            &pCreature->GetPortrait(TRUE);
                                         m_btnChange2.m_cHilite.m_cParams
                                             .SetFillImage(*pPortrait, FALSE);
                                     }
@@ -671,8 +671,8 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
 // PC 0x006B3D10  Xbox 0x000E8E80
 void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         OBJECT_ID oidItem = static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
@@ -702,7 +702,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
             cExtent.m_nHeight = m_lblDescription.m_cText.GetFontHeight();
         m_lblDescription.SetExtent(cExtent);
         CSWGuiControl* pDescription = &m_lblDescription;
-        m_lbxDescription.AddControls(&pDescription, 1, 0, 0, 0);
+        m_lbxDescription.AddControls(&pDescription, 1, FALSE, FALSE, FALSE);
         m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
     }
 }
@@ -723,7 +723,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
         case 206:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             g_pAppManager->GetClientExoApp()
-                ->ChangeCharacterToNextLivingPartyMember(0, 0, 1);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             m_bUpdateItems = 1;
             UpdatePortraits();
             break;
@@ -735,7 +735,7 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
                     ->HideSWInGameGui())
 #else
-                    ->HideSWInGameGui(0) != 0)
+                    ->HideSWInGameGui(FALSE) != 0)
 #endif
             {
 #ifdef _XBOX
@@ -828,7 +828,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
                             (CSWGuiHandler)&CSWGuiInGameInventory::NotUseableOnHawk);
         pItemEntry->m_nIndex = 0;
     }
-    else if (pCreature->IsLeaderUsableItem(pItem, bSquadItem, 0xFF) != 0)
+    else if (pCreature->IsLeaderUsableItem(pItem, bSquadItem, 0xFF))
     {
         int nItemType = pItem->GetBaseItem()->m_nItemType;
         if ((nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
@@ -856,7 +856,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
             {
                 if (pPartyCreature->m_pStats->GetCurrentHitPoints() <
                     pPartyCreature->m_pStats->GetMaxHitPoints())
-                    bNeedsHealing |= 1;
+                    bNeedsHealing |= TRUE;
             }
             pPartyCreature =
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(2);
@@ -864,7 +864,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
             {
                 if (pPartyCreature->m_pStats->GetCurrentHitPoints() <
                     pPartyCreature->m_pStats->GetMaxHitPoints())
-                    bNeedsHealing |= 1;
+                    bNeedsHealing |= TRUE;
             }
             CSWSCreature* pServerCreature = pCreature->GetServerCreature();
             if (!bNeedsHealing || pServerCreature == NULL)
@@ -940,7 +940,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
                 nInventorySlot == INVENTORY_SLOT_NECK ||
                 nInventorySlot == INVENTORY_SLOT_ARMS;
             if (pItem != NULL && !pItem->m_bDeleting &&
-                CheckFilter(pItem, pServerCreature, bSquadItem) != 0)
+                CheckFilter(pItem, pServerCreature, bSquadItem))
             {
                 if (m_oidSelectedItem == pItem->GetId())
                 {
@@ -955,7 +955,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && !pItem->m_bDeleting &&
-            CheckFilter(pItem, pServerCreature, 0) != 0)
+            CheckFilter(pItem, pServerCreature, 0))
         {
             if (m_oidSelectedItem == pItem->GetId())
             {
@@ -966,7 +966,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
         }
     }
 
-    m_lbxItems.AddControls(lControls, 0, 1, 0);
+    m_lbxItems.AddControls(lControls, FALSE, TRUE, FALSE);
     if (lControls.num > 0)
     {
         if (m_bRestoreSelection)
@@ -1374,7 +1374,7 @@ void CSWGuiInGameInventory::UpdatePlayerStats()
 int CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature,
                                        int nSlot)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (pItem == NULL)
     {
         return 0;
@@ -1437,7 +1437,7 @@ inline int CSWGuiListBox::IsOversized()
 // PC 0x006B3D10  Xbox 0x000E8E80
 void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
     if (bSelected != FALSE)
     {
         BOOL bUseItem = FALSE;

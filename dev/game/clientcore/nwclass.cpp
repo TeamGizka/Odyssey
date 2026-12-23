@@ -169,7 +169,7 @@ void CSWClass::LoadAttackBonusTable(const CExoString& sTable)
     for (int i = 0; i < MAX_LEVEL; i++)
     {
         BOOL bFound = p2DA->GetINTEntry(i, "BAB", &nValue);
-        m_lstBaseAttackBonus[i] = (bFound == FALSE) ? 0 : nValue;
+        m_lstBaseAttackBonus[i] = (!bFound) ? 0 : nValue;
     }
 
     delete p2DA;

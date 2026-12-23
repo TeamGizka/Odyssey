@@ -472,7 +472,7 @@ void CSWCVisualEffectOnObject::AttachLight()
     {
         return;
     }
-    CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
     if (pTargetModel == NULL)
     {
         return;
@@ -1134,14 +1134,14 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     }
     if (pSource != NULL)
     {
-        CAurObject* pSourceModel = pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pSourceModel = pSource->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pSourceModel != NULL &&
             pSourceModel->GetPart(m_sBeamTargetNode.CStr()) == NULL)
         {
             m_sBeamTargetNode = "root";
         }
     }
-    CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pTargetModel = pTarget->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
     if (pTargetModel != NULL &&
         pTargetModel->GetPart(m_sBeamSourceNode.CStr()) == NULL)
     {
@@ -1158,7 +1158,7 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     m_bPlayDurationAnimation = bImpactOnly == FALSE;
     if (bProgfxImpact)
         m_anVisualEffect[0] = nProgfxImpact;
-    if (bImpactOnly == FALSE)
+    if (!bImpactOnly)
     {
         if (bProgfxDuration)
             m_anVisualEffect[1] = nProgfxDuration;
@@ -1429,7 +1429,7 @@ void CSWCVisualEffectOnObject::ApplyTextureReplace(unsigned short nVisualEffect)
     default:
         return;
     }
-    pObject->ReplaceTexture("", sTexture, 0);
+    pObject->ReplaceTexture("", sTexture, FALSE);
     CSWCCreature* pCreature = pObject->AsSWCCreature();
     if (pCreature != NULL)
     {
@@ -1440,7 +1440,7 @@ void CSWCVisualEffectOnObject::ApplyTextureReplace(unsigned short nVisualEffect)
         {
             CResRef cItemNew(sTexture);
             CResRef cItemOld("");
-            pItem->ReplaceTexture(cItemOld, cItemNew, 0);
+            pItem->ReplaceTexture(cItemOld, cItemNew, FALSE);
         }
     }
 }
@@ -1453,8 +1453,8 @@ void CSWCVisualEffectOnObject::ApplyEnvironmentMap(unsigned short nVisualEffect)
     {
         nVisualEffect -= 100;
         sEnvMap.Format("vdu_envmap%03u", nVisualEffect);
-        pObject->ReplaceTexture("", "", 0);
-        pObject->SetEnvMap(1, 0, sEnvMap);
+        pObject->ReplaceTexture("", "", FALSE);
+        pObject->SetEnvMap(1, FALSE, sEnvMap);
     }
 }
 // PC 0x006A3740  Xbox 0x000CFD70
@@ -2266,7 +2266,7 @@ void CSWCVisualEffectOnObject::UpdateFOV(
         pObject->GetId() != pPlayerCreature->GetId() ||
         g_pAppManager->GetClientExoApp()->GetPausedByCombat())
     {
-        RemoveFOV(nVisualEffect, 1);
+        RemoveFOV(nVisualEffect, TRUE);
     }
     else if (m_nAlphaState == ALPHA_FADING_OUT)
     {
@@ -2576,7 +2576,7 @@ void CSWCVisualEffectOnObject::RemoveHardCodedVisualEffect(
         else if (nVisualEffect >= VFX_FOV_BEGIN &&
                  nVisualEffect < VFX_FOV_END)
         {
-            RemoveFOV(nVisualEffect, 0);
+            RemoveFOV(nVisualEffect, FALSE);
         }
         else if (nVisualEffect >= VFX_MOTION_BLUR_BEGIN &&
                  nVisualEffect < VFX_MOTION_BLUR_END)
@@ -2870,7 +2870,7 @@ void CSWCVisualEffectOnObject::HideVisualEffect()
 // PC 0x006A5FC0  Xbox 0x000D26C0
 void CSWCVisualEffectOnObject::StartVisualEffect()
 {
-    int bDone = TRUE;
+    BOOL bDone = TRUE;
     float fTime;
     float fLength;
 
@@ -3011,7 +3011,7 @@ void CSWCVisualEffectOnObject::StartVisualEffect()
         m_pSoundSource = new CExoSoundSource(sSoundDuration);
         if (m_pSoundSource != NULL)
         {
-            m_pSoundSource->Set3D(1);
+            m_pSoundSource->Set3D(TRUE);
             m_pSoundSource->SetPriorityGroup(CExoSound::PRIORITY_GROUP_VISUAL_EFFECT);
             m_pSoundSource->SetLooping(TRUE);
             m_pSoundSource->Play();

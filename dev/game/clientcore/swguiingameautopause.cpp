@@ -16,34 +16,34 @@ void CSWGuiInGameAutoPause::SetupOptions()
         g_pAppManager->m_pClientExoApp->GetClientOptions();
     if (pOptions != NULL)
     {
-        unsigned int bEndOfCombatRound = pOptions->m_bAutopauseEndOfCombatRound;
+        BOOL bEndOfCombatRound = pOptions->m_bAutopauseEndOfCombatRound;
         CSWGuiButtonToggle* pToggle0 = m_aCheckboxes[0].AsButtonToggle();
         pToggle0->m_bIsSelected = bEndOfCombatRound;
-        unsigned int bEnemySighted = pOptions->m_bAutopauseEnemySighted;
+        BOOL bEnemySighted = pOptions->m_bAutopauseEnemySighted;
         CSWGuiButtonToggle* pToggle1 = m_aCheckboxes[1].AsButtonToggle();
         pToggle1->m_bIsSelected = bEnemySighted;
 #ifdef _XBOX
-        unsigned int bPartyKilled = pOptions->m_bAutopausePartyKilled;
+        BOOL bPartyKilled = pOptions->m_bAutopausePartyKilled;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
         pToggle2->m_bIsSelected = bPartyKilled;
-        unsigned int bActionMenu = pOptions->m_bAutopauseActionMenu;
+        BOOL bActionMenu = pOptions->m_bAutopauseActionMenu;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
         pToggle3->m_bIsSelected = bActionMenu;
-        unsigned int bVertMenu = pOptions->m_bPauseVertMenu;
+        BOOL bVertMenu = pOptions->m_bPauseVertMenu;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
         pToggle4->m_bIsSelected = bVertMenu;
 #else
-        unsigned int bMineSighted = pOptions->m_bAutopauseMineSighted;
+        BOOL bMineSighted = pOptions->m_bAutopauseMineSighted;
         CSWGuiButtonToggle* pToggle2 = m_aCheckboxes[2].AsButtonToggle();
         pToggle2->m_bIsSelected = bMineSighted;
-        unsigned int bPartyKilled = pOptions->m_bAutopausePartyKilled;
+        BOOL bPartyKilled = pOptions->m_bAutopausePartyKilled;
         CSWGuiButtonToggle* pToggle3 = m_aCheckboxes[3].AsButtonToggle();
         pToggle3->m_bIsSelected = bPartyKilled;
-        unsigned int bActionMenu = pOptions->m_bAutopauseActionMenu;
+        BOOL bActionMenu = pOptions->m_bAutopauseActionMenu;
         CSWGuiButtonToggle* pToggle4 = m_aCheckboxes[4].AsButtonToggle();
         pToggle4->m_bIsSelected = bActionMenu;
 #endif
-        unsigned int bNewTargetSelected =
+        BOOL bNewTargetSelected =
             pOptions->m_bAutopauseNewTargetSelected;
         CSWGuiButtonToggle* pToggle5 = m_aCheckboxes[5].AsButtonToggle();
         pToggle5->m_bIsSelected = bNewTargetSelected;
@@ -144,7 +144,7 @@ void CSWGuiInGameAutoPause::SetDescription(unsigned long nStrRef)
     CSWGuiControl* pControl = &m_lblDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, FALSE);
-    int bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
+    BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
@@ -164,7 +164,7 @@ void CSWGuiInGameAutoPause::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbxDetails.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbxDetails.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbxDetails.SetSelectedControl(&m_lblDescription, FALSE);
 #endif
 }

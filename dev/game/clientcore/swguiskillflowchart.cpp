@@ -530,9 +530,9 @@ void CSWGuiSkillFlow::SetSkillStatus(unsigned char nSkill, unsigned char nStatus
         break;
     }
     if (m_aSkills[nSkill].m_bSelected)
-        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     else
-        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+        m_aSkills[nSkill].m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
 }
 // PC 0x006CD1C0
 unsigned int CSWGuiSkillFlow::SkillHitCheckMouse(int nX, int nY)
@@ -617,7 +617,7 @@ void CSWGuiSkillInfoBox::SetSkillList(const CExoArrayList<unsigned long>& lSkill
         m_aSkillEntries[i].SetSkill(lSkills.element[i], nState);
         lControls.Add(&m_aSkillEntries[i]);
     }
-    m_lbSkills.AddControls(lControls, 0, 0, 0);
+    m_lbSkills.AddControls(lControls, FALSE, FALSE, FALSE);
     SetActiveControl(&m_lbSkills, FALSE);
 }
 // PC 0x006CE0F0  Xbox 0x000F05C0

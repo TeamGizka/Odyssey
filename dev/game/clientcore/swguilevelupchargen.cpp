@@ -89,7 +89,7 @@ CSWGuiLevelUpCharGen::CSWGuiLevelUpCharGen(CSWGuiManager* pManager,
     SetNameString(m_pCreature->GetName());
     AbilitiesChanged();
     {
-        CResRef* pPortrait = &pOriginal->GetPortrait(1);
+        CResRef* pPortrait = &pOriginal->GetPortrait(TRUE);
         m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
     }
     CAurScene* pScene = m_viewModel.m_cScene.m_pScene;
@@ -359,9 +359,9 @@ void CSWGuiLevelUpCharGen::BeginPlayGame()
     m_nExitState = EXITSTATE_DELETE;
     pCharacter->AttachModel();
     if (m_nInputClass == 0 &&
-        g_pAppManager->m_pClientExoApp->GetPausedByCombat() != 0)
+        g_pAppManager->m_pClientExoApp->GetPausedByCombat())
     {
-        g_pAppManager->m_pClientExoApp->SetPausedByCombat(0, 0, 0);
+        g_pAppManager->m_pClientExoApp->SetPausedByCombat(FALSE, 0, FALSE);
     }
     if (!g_bCreateAllGUIs && m_nInputClass != 2)
     {

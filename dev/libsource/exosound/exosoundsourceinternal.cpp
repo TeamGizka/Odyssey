@@ -357,7 +357,7 @@ void CExoSoundSourceInternal::Resume()  // PC 0x005DB1C0  Xbox 0x00154600
 // PC 0x005DB210  Xbox 0x001546C0
 void CExoSoundSourceInternal::ShutDownSource()
 {
-    int bReleaseDemand = TRUE;
+    BOOL bReleaseDemand = TRUE;
 
     EXOSOUNDSOURCE_TRACE();
     if (m_nListType == CEXOSOUND_PLAYINGLIST)
@@ -922,9 +922,9 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         unsigned char nPriorityGroup = m_nPriorityGroup;
         m_pSoundInternal->InterruptPlayingSound(nPriorityGroup);
     }
-    int b3D = m_b3D;
+    BOOL b3D = m_b3D;
     CExoSoundInternal* pSound = m_pSoundInternal;
-    if (b3D != 0)
+    if (b3D)
     {
         unsigned char nPriorityGroup = m_nPriorityGroup;
         C3DVoice* p3DVoice =

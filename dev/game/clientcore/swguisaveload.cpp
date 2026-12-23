@@ -104,7 +104,7 @@ static void ConstructSaveNameEditBox()
 // PC 0x006C9DE0
 inline void KOTOR_AUTOSAVE_PARAMS::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_sLoadMusic = pGFF->ReadFieldCExoString(&cStruct, "LOADMUSIC", bSuccess,
                                             m_sLoadMusic);
@@ -206,7 +206,7 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     CSWGuiButton* pProto = m_lbSaveGames.m_pProtoItem->AsButton();
     pProto->m_cBorder.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
     pProto->m_cHilite.m_cParams.SetColor(CGuiInGame::COLOR_YELLOW);
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
 #ifdef _XBOX
 
     g_pExoBase->m_pcExoAliasList->Add("SAVES", "U:\\");
@@ -322,7 +322,7 @@ void CSWGuiSaveNamePanel::HandleCancelButton(CSWGuiControl* pControl)
 // PC 0x006C8490  Xbox 0x0010F020
 inline int CStatusSummary::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_bDisplaySPending = pGFF->ReadFieldBYTE(&cStruct, "DISPLAYSPENDING",
                                              bSuccess, m_bDisplaySPending);
@@ -543,11 +543,11 @@ void CSWGuiSaveLoad::WriteGame(const CExoString& sSaveName)
 // PC 0x006CAA90  Xbox 0x00115AB0
 void CSWGuiSaveLoad::DeleteGame(CSWGuiControl* pControl)
 {
-    int bSelected;
+    BOOL bSelected;
     CSWGuiMessageBox* pMessageBox;
 
     bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
         pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -1035,7 +1035,7 @@ CSWGuiSaveLoadEntry::CSWGuiSaveLoadEntry()
 #ifndef _XBOX
 void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x006CBB60  Xbox 0x00115680
 {
-    int bSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
     int nOptionsSpace = 0;
     if (bSelected)
     {
@@ -1220,7 +1220,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x006CC160  Xbox 0x00115D50
     CExoString sGameDirectory;
 
     g_pExoBase->GetDirectoryList(&lDirectories, "SAVES:", RESTYPE_INVALID, TRUE, 1);
-    if (g_pExoResMan->CreateDirectory2("TEMP:") == 0)
+    if (!g_pExoResMan->CreateDirectory2("TEMP:"))
     {
         g_pExoResMan->CleanDirectory("TEMP:", FALSE, FALSE);
     }
@@ -1295,7 +1295,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x006CC160  Xbox 0x00115D50
         GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         return;
     }
-    m_lbSaveGames.AddControls(lControls, 1, 0, 0);
+    m_lbSaveGames.AddControls(lControls, TRUE, FALSE, FALSE);
     m_nMaxSaveGame = nNextSlot;
 }
 #endif
@@ -1620,7 +1620,7 @@ void CSWGuiSaveLoad::RemoveGame(CSWGuiControl* pControl)
 // PC 0x006CBB60  Xbox 0x00115680
 void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
     int nOptionsSpace = 0;
     if (bSelected)
     {
@@ -2396,7 +2396,7 @@ void CSWGuiSaveLoad::PopulateGameList()
 // Xbox 0x0010F260
 void KOTOR_LAUNCH_OPTIONS_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResList lstMoviesShown;
     CResStruct stMovieShown;
 
@@ -2442,7 +2442,7 @@ void KOTOR_LAUNCH_OPTIONS_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)
 // Xbox 0x00111970
 void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct stSub;
 
     m_nModuleTrans = pRes->ReadFieldDWORD(&stStruct, "MODULETRANS", bSuccess, m_nModuleTrans);

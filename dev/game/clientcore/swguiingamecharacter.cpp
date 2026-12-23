@@ -324,8 +324,8 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_ACTIVATE:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->GetClientExoApp()
-                        ->GetCharacterChangeInProgress() == 0)
+                !g_pAppManager->GetClientExoApp()
+                        ->GetCharacterChangeInProgress())
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 ShowLevelUpGUI(FALSE);
@@ -350,8 +350,8 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case EVENT_AUTO_LEVELUP:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->GetClientExoApp()
-                        ->GetCharacterChangeInProgress() == 0)
+                !g_pAppManager->GetClientExoApp()
+                        ->GetCharacterChangeInProgress())
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 StartAutoLevelup();
@@ -373,7 +373,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                         break;
                     }
                     if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                            ->GetIsNPCAvailable(nNPC) != 0)
+                            ->GetIsNPCAvailable(nNPC))
                     {
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
@@ -396,7 +396,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             else
             {
                 g_pAppManager->GetClientExoApp()
-                    ->ChangeCharacterToNextLivingPartyMember(0, 0, 1);
+                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             }
             UpdatePortraits();
             break;
@@ -636,7 +636,7 @@ void CSWGuiInGameCharacter::SetStats()
     {
         CCAppearanceInfo aAppearance = *pCreature->GetAppearance();
         aAppearance.m_oidHeadItem = OBJECT_INVALID;
-        m_pCreature->SetPortrait(pCreature->GetPortrait(0));
+        m_pCreature->SetPortrait(pCreature->GetPortrait(FALSE));
         if (g_bDo3DGUIs)
         {
             m_pCreature->SetAppearance(&aAppearance,
@@ -663,15 +663,15 @@ void CSWGuiInGameCharacter::Draw(float fElapsed)
 // PC 0x006B0BB0  Xbox 0x000E66F0
 BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 {
-    int bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
+    BOOL bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
 #ifdef _XBOX
     if (bLevelUpMode == FALSE)
     {
         return FALSE;
     }
 #else
-    if (bLevelUpMode != FALSE &&
-        g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress() == 0)
+    if (bLevelUpMode &&
+        !g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress())
 #endif
     {
         SetStats();
@@ -680,7 +680,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
             g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetObjectId(),
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
-        pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
+        pLevelUp->m_nInputClass = bAutomatic ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
         m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         return TRUE;
     }
@@ -844,7 +844,7 @@ void CSWGuiInGameCharacter::UpdatePortraits()
             if (nNPC != m_nSelectedNPC)
             {
                 if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                        ->GetIsNPCAvailable(nNPC) != 0)
+                        ->GetIsNPCAvailable(nNPC))
                 {
                     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                     OBJECT_ID oidNPC =
@@ -858,12 +858,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                         if (bFirst)
                         {
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
@@ -873,12 +873,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                         else
                         {
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
@@ -896,13 +896,13 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                 {
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                             ->GetPortrait(1);
+                             ->GetPortrait(TRUE);
                     m_btnChange1.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 {
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                             ->GetPortrait(1);
+                             ->GetPortrait(TRUE);
                     m_btnChange1.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 m_btnChange1.m_nIndex = CHARACTER_INDEX_PLAYER;
@@ -913,13 +913,13 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                 {
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                             ->GetPortrait(1);
+                             ->GetPortrait(TRUE);
                     m_btnChange2.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 {
                     CResRef* pPortrait =
                         &g_pAppManager->m_pClientExoApp->GetPlayerCreature()
-                             ->GetPortrait(1);
+                             ->GetPortrait(TRUE);
                     m_btnChange2.m_cHilite.m_cParams.SetFillImage(*pPortrait, FALSE);
                 }
                 m_btnChange2.m_nIndex = CHARACTER_INDEX_PLAYER;
@@ -937,7 +937,7 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                 if (nLow != m_nSelectedNPC)
                 {
                     if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                            ->GetIsNPCAvailable(nLow) != 0)
+                            ->GetIsNPCAvailable(nLow))
                     {
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
@@ -951,12 +951,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                             if (bFirst)
                             {
                                 {
-                                    CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                    CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                     m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                                         *pPortrait, FALSE);
                                 }
                                 {
-                                    CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                    CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                     m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                                         *pPortrait, FALSE);
                                 }
@@ -966,12 +966,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
                             else
                             {
                                 {
-                                    CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                    CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                     m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                                         *pPortrait, FALSE);
                                 }
                                 {
-                                    CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                    CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                     m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                                         *pPortrait, FALSE);
                                 }
@@ -999,12 +999,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         {
             m_btnChange1.SetVisible(TRUE);
             {
-                CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
+                CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(TRUE);
                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                     *pPortrait, FALSE);
             }
             {
-                CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(1);
+                CResRef* pPortrait = &pParty->GetCharacter(1)->GetPortrait(TRUE);
                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                     *pPortrait, FALSE);
             }
@@ -1017,12 +1017,12 @@ void CSWGuiInGameCharacter::UpdatePortraits()
         {
             m_btnChange2.SetVisible(TRUE);
             {
-                CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
+                CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(TRUE);
                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                     *pPortrait, FALSE);
             }
             {
-                CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(1);
+                CResRef* pPortrait = &pParty->GetCharacter(2)->GetPortrait(TRUE);
                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                     *pPortrait, FALSE);
             }
@@ -1037,7 +1037,7 @@ void CSWGuiInGameCharacter::UpdatePortraits()
 void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
 {
     int nMember = 1;
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CSWServerInfo* pInfo =
             (CSWServerInfo*)g_pAppManager->GetServerExoApp()->GetServerInfo();
@@ -1081,7 +1081,7 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
                 nMember = 2;
             }
             if (g_pAppManager->GetClientExoApp()
-                    ->ChangeCharacterToNextLivingPartyMember(0, 0, nMember) == 0)
+                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, nMember) == 0)
             {
                 return;
             }
@@ -1094,7 +1094,7 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
 // PC 0x006AF450
 void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         char nFirst = m_btnChange1.m_nIndex;
         BOOL bFound = FALSE;
@@ -1111,7 +1111,7 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                 if (nNPC != m_nSelectedNPC)
                 {
                     if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                            ->GetIsNPCAvailable(nNPC) != 0)
+                            ->GetIsNPCAvailable(nNPC))
                     {
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
@@ -1123,12 +1123,12 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                         if (pCreature != NULL)
                         {
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
@@ -1149,7 +1149,7 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                         if (nHigh != m_nSelectedNPC)
                         {
                             if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                                    ->GetIsNPCAvailable(nHigh) != 0)
+                                    ->GetIsNPCAvailable(nHigh))
                             {
                                 CClientExoApp* pClient =
                                     g_pAppManager->GetClientExoApp();
@@ -1164,12 +1164,12 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                                 if (pCreature != NULL)
                                 {
                                     {
-                                        CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                        CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                                             *pPortrait, FALSE);
                                     }
                                     {
-                                        CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                        CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                                             *pPortrait, FALSE);
                                     }
@@ -1183,12 +1183,12 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
                 else
                 {
                     {
-                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(1);
+                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(TRUE);
                         m_btnChange1.m_cBorder.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
                     {
-                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(1);
+                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature()->GetPortrait(TRUE);
                         m_btnChange1.m_cHilite.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
@@ -1201,7 +1201,7 @@ void CSWGuiInGameCharacter::OnSwitchLeft(CSWGuiControl* pControl)
 // PC 0x006AF6D0
 void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         char nSecond = m_btnChange2.m_nIndex;
         BOOL bFound = FALSE;
@@ -1218,7 +1218,7 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                 if (nNPC != m_nSelectedNPC)
                 {
                     if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                            ->GetIsNPCAvailable(nNPC) != 0)
+                            ->GetIsNPCAvailable(nNPC))
                     {
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                         OBJECT_ID oidNPC =
@@ -1230,12 +1230,12 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                         if (pCreature != NULL)
                         {
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
                             {
-                                CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                 m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                                     *pPortrait, FALSE);
                             }
@@ -1251,12 +1251,12 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                 if (m_nSelectedNPC != CHARACTER_INDEX_PLAYER)
                 {
                     {
-                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(1);
+                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(TRUE);
                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
                     {
-                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(1);
+                        CResRef* pPortrait = &g_pAppManager->m_pClientExoApp->GetPlayerCreature() ->GetPortrait(TRUE);
                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                             *pPortrait, FALSE);
                     }
@@ -1269,7 +1269,7 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                         if (nLow != m_nSelectedNPC)
                         {
                             if (g_pAppManager->GetServerExoApp()->GetPartyTable()
-                                    ->GetIsNPCAvailable(nLow) != 0)
+                                    ->GetIsNPCAvailable(nLow))
                             {
                                 CClientExoApp* pClient =
                                     g_pAppManager->GetClientExoApp();
@@ -1284,12 +1284,12 @@ void CSWGuiInGameCharacter::OnSwitchRight(CSWGuiControl* pControl)
                                 if (pCreature != NULL)
                                 {
                                     {
-                                        CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                        CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                         m_btnChange2.m_cBorder.m_cParams.SetFillImage(
                                             *pPortrait, FALSE);
                                     }
                                     {
-                                        CResRef* pPortrait = &pCreature->GetPortrait(1);
+                                        CResRef* pPortrait = &pCreature->GetPortrait(TRUE);
                                         m_btnChange2.m_cHilite.m_cParams.SetFillImage(
                                             *pPortrait, FALSE);
                                     }

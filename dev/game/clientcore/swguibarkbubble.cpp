@@ -93,7 +93,7 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
                                ->GetGameObject(oidSpeaker)
                                ->AsSWCObject()
                                ->m_vPosition;
-        m_pSoundSource->Set3D(1);
+        m_pSoundSource->Set3D(TRUE);
         m_pSoundSource->SetReverbEnabled(FALSE);
         m_pSoundSource->SetPosition(vPosition);
     }
@@ -112,7 +112,7 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
         m_pSoundSource->SetFixedVariance(0.75f);
     }
 #else
-    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, TRUE, 0, FALSE);
+    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, TRUE, FALSE, FALSE);
 #endif
 }
 // PC 0x006A9BB0  Xbox 0x000D5F50

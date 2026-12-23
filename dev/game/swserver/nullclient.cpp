@@ -39,12 +39,12 @@ void CClientExoApp::AddFloatyText(OBJECT_ID, unsigned char, int)
 
 BOOL CClientExoApp::AddMoveToModuleMovie(CExoString const&)
 {
-    return 0;
+    return FALSE;
 }
 
 BOOL CClientExoApp::AddMovieToMovieQueue(CExoString const&, int)
 {
-    return 0;
+    return FALSE;
 }
 
 void CClientExoApp::AttachPlayerGameObjectToArea()
@@ -92,7 +92,7 @@ int CClientExoApp::GetAreaNotReadyToDisplay()
 
 BOOL CClientExoApp::GetAutoPaused()
 {
-    return 0;
+    return FALSE;
 }
 
 int CClientExoApp::GetCanSendDialog(OBJECT_ID, OBJECT_ID, CSWSDialog*)
@@ -128,7 +128,7 @@ CSWCCreature* CClientExoApp::GetCreatureByGameObjectID(OBJECT_ID)
 
 BOOL CClientExoApp::GetCreditSequenceInProgress()
 {
-    return 0;
+    return FALSE;
 }
 
 CExoString CClientExoApp::GetGUIString(unsigned long)
@@ -225,7 +225,7 @@ int CClientExoApp::GetNextLoadScreenHintSTRREF(CExoString const&, unsigned char)
 
 BOOL CClientExoApp::GetPausedByCombat()
 {
-    return 0;
+    return FALSE;
 }
 
 int CClientExoApp::GetPazaakResults(int*, int*)
@@ -275,17 +275,17 @@ void CClientExoApp::HideLoadScreen(BOOL, BOOL)
 
 BOOL CClientExoApp::IsMoviePlaying()
 {
-    return 0;
+    return FALSE;
 }
 
 BOOL CClientExoApp::IsSoundPlayingInDialog()
 {
-    return 0;
+    return FALSE;
 }
 
 BOOL CClientExoApp::PlayLoadModuleMovies()
 {
-    return 0;
+    return FALSE;
 }
 
 int CClientExoApp::PlayMovie(CExoString const&, int&, BOOL, BOOL)
@@ -300,7 +300,7 @@ int CClientExoApp::PlayMovieQueue(int)
 
 BOOL CClientExoApp::PlayRumblePattern(int)
 {
-    return 0;
+    return FALSE;
 }
 
 void CClientExoApp::ResetDriveAcceleration()
@@ -342,7 +342,7 @@ void CClientExoApp::SetEndGamePending(BOOL, float, BOOL)
 
 BOOL CClientExoApp::SetGameOver(BOOL)
 {
-    return 0;
+    return FALSE;
 }
 
 void CClientExoApp::SetInputActive(BOOL, BOOL)
@@ -484,7 +484,7 @@ void CGuiInGame::AppendToMsgBuffer(CExoString const&, unsigned long, unsigned ch
 
 BOOL CGuiInGame::CloseDialog()
 {
-    return 0;
+    return FALSE;
 }
 
 int CGuiInGame::GetCurrentEquipScreenNPC()
@@ -1057,7 +1057,7 @@ int CSWTrackFollower::GetSoundFrequency(int)
 
 BOOL CSWTrackFollower::GetSoundFrequencyIsRandom(int)
 {
-    return 0;
+    return FALSE;
 }
 
 int CSWTrackFollower::GetSoundVolume(int)

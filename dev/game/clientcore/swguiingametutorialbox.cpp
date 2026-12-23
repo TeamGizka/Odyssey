@@ -58,7 +58,7 @@ void CSWGuiTutorialBox::MessageBoxUnpause(CSWGuiControl* pControl)
     SWGUIINGAMETUTORIALBOX_TRACE();
     if (!m_bWasPausedByCombat)
     {
-        g_pAppManager->GetClientExoApp()->SetPausedByCombat(0, 2, 0);
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 2, FALSE);
     }
     m_bWasPausedByCombat = FALSE;
 }
@@ -178,7 +178,7 @@ void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
     m_bWasPausedByCombat = bPaused;
     if (!bPaused)
     {
-        g_pAppManager->GetClientExoApp()->SetPausedByCombat(1, 2, 0);
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, 2, FALSE);
     }
 }
 // PC 0x006AA590  Xbox 0x000DD220

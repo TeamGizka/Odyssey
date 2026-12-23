@@ -40,7 +40,7 @@ void CSWGuiDrawable::UpdatePulsing(float fElapsed)
 // PC 0x00414AE0  Xbox 0x00300C40
 void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cCornerImage || bForceReload != 0)
+    if (cImage != m_cCornerImage || bForceReload)
     {
         m_cCornerImage = cImage;
         if (m_pBorder != NULL)
@@ -63,7 +63,7 @@ void CSWGuiBorderParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload
 // PC 0x00414B70  Xbox 0x00300CD0
 void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cEdgeImage || bForceReload != 0)
+    if (cImage != m_cEdgeImage || bForceReload)
     {
         m_cEdgeImage = cImage;
         if (m_pBorder != NULL)
@@ -86,7 +86,7 @@ void CSWGuiBorderParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
 // PC 0x00414C00  Xbox 0x00300D60
 void CSWGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cFillImage || bForceReload != 0)
+    if (cImage != m_cFillImage || bForceReload)
     {
         m_cFillImage = cImage;
         if (m_pBorder != NULL)
@@ -331,7 +331,7 @@ int CSWGuiScene::RemoveModel(int nModel, BOOL bDestroy)
     }
     pModel = m_lModels[nModel];
     m_lModels.DelIndex(nModel);
-    if (bDestroy != 0 && pModel != NULL)
+    if (bDestroy && pModel != NULL)
     {
         delete pModel;
     }
@@ -363,7 +363,7 @@ int CSWGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
         m_lModels.Insert(pModel, nModel);
     }
 
-    if (bAttach != 0)
+    if (bAttach)
     {
         pModel->AttachToScene((Scene*)m_pScene);
     }
@@ -550,7 +550,7 @@ void CSWGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
 
     if (pGFF->GetStructFromStruct(&cBorder, &cStruct, sName.CStr()))
     {
-        int bSuccess;
+        BOOL bSuccess;
 
         m_cParams.SetCornerImage(pGFF->ReadFieldCResRef(&cBorder, "CORNER",
                                   bSuccess, ""));
@@ -874,7 +874,7 @@ void CSWGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
 // PC 0x00415900  Xbox 0x00301900
 void CSWGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cImage || bForceReload != 0)
+    if (cImage != m_cImage || bForceReload)
     {
         m_cImage = cImage;
         if (m_pImage != NULL)
@@ -945,7 +945,7 @@ void CSWGuiImageParams::SetImageObject(CSWGuiImage* pImage)
 }
 // PC 0x00415A30  Xbox 0x00301A40
 CSWGuiImage::CSWGuiImage()
-    : m_cParams(CResRef(), 0, 0, 0.0f,
+    : m_cParams(CResRef(), FALSE, 0, 0.0f,
                 CSWGuiImageParams::ALIGNMENT_DEFAULT, 1.0f,
                 Vector(1.0f, 1.0f, 1.0f))
 {
@@ -967,7 +967,7 @@ void CSWGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
 
     if (pGFF->GetStructFromStruct(&cImage, &cStruct, sName.CStr()))
     {
-        int bSuccess;
+        BOOL bSuccess;
         m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
                                                 ""));
         CSWGuiImageParams& cParams = m_cParams;
@@ -1304,7 +1304,7 @@ void CSWGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
     CResStruct cText;
     if (pGFF->GetStructFromStruct(&cText, &cStruct, sName.CStr()))
     {
-        int bSuccess;
+        BOOL bSuccess;
 #ifndef _XBOX
         m_cParams.SetBaseFont(pGFF->ReadFieldCResRef(&cText, "FONT", bSuccess, "dialogfont16x16"));
 #else
@@ -1315,7 +1315,7 @@ void CSWGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
         cParams.SetText(pGFF->ReadFieldCExoString(&cText, "TEXT", bSuccess, ""));
         cParams.SetStrRef(pGFF->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
         cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess, SWGUI_TEXT_ALIGNMENT_DEFAULT));
-        int bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
+        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
         cParams.m_bPulsing = bPulsing;
         if (m_pString != NULL)
         {

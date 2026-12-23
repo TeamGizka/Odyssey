@@ -32,7 +32,7 @@ BOOL CExoLocString::GetString(unsigned long nIndex, int* pnID,
                               CExoString* psString,
                               unsigned char* pnGender) const
 {
-    int bFound = m_pExoLocStringInternal->GetString(nIndex, pnID, psString);
+    BOOL bFound = m_pExoLocStringInternal->GetString(nIndex, pnID, psString);
     *pnGender = *pnID % 2;
     *pnID /= 2;
     return bFound;

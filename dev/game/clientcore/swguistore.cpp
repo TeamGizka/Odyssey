@@ -53,7 +53,7 @@ void CSWGuiStore::SetDescription(CExoString const& sDescription)
     cExtent.m_nHeight = nHeight;
     m_lblDescription.SetExtent(cExtent);
     pLabel = &m_lblDescription;
-    pListBox->AddControls(&pLabel, 1, 0, 0, 0);
+    pListBox->AddControls(&pLabel, 1, FALSE, FALSE, FALSE);
     pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     m_lblRanalog.SetVisible(pListBox->m_nContentHeight + pListBox->m_nPadding >
             pListBox->m_cItemExtent.m_nHeight &&
@@ -66,7 +66,7 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
     OBJECT_ID oidItem;
     CSWSItem* pItem;
 
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         oidItem = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         pServer = g_pAppManager->GetServerExoApp();
@@ -109,7 +109,7 @@ void CSWGuiStore::SellItemCallback(CSWGuiControl* pControl)
 // PC 0x006C0F40  Xbox 0x000F1E00
 void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (pControl->m_nEvent == CSWGuiControl::EVENT_CONFIRM)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -164,7 +164,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
 // PC 0x006C1130  Xbox 0x000F1FF0
 void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (pControl->m_nEvent != 0)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
@@ -384,7 +384,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
                 if (nCurrentItemClass == nItemClass)
                 {
                     bCreateItem = CreateItemEntry(nEntryIndex, lControls,
-                                                  pItem->GetId(), 1);
+                                                  pItem->GetId(), TRUE);
                     nEntries++;
                 }
                 else if (nCurrentItemClass > nItemClass &&
@@ -397,7 +397,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
         }
         nItemClass = nNextItemClass;
     }
-    m_lbxInventoryItems.AddControls(lControls, 0, 1, 0);
+    m_lbxInventoryItems.AddControls(lControls, FALSE, TRUE, FALSE);
     if (m_lbxInventoryItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
@@ -619,7 +619,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
                     if (nCurrentItemClass == nItemClass)
                     {
                         bCreateItem =
-                            CreateItemEntry(nEntryIndex, lControls, pItem->GetId(), 0);
+                            CreateItemEntry(nEntryIndex, lControls, pItem->GetId(), FALSE);
                         nEntries++;
                     }
                     else if (nCurrentItemClass > nItemClass &&
@@ -635,7 +635,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
 
     }
 
-    m_lbxShopItems.AddControls(lControls, 0, 1, 0);
+    m_lbxShopItems.AddControls(lControls, FALSE, TRUE, FALSE);
     if (m_lbxShopItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
@@ -697,7 +697,7 @@ int CSWGuiStore::CreateItemEntry(int& nEntries,
         pNewEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiStore::OnControlEntered);
     }
-    pEntry->SetItem(oidItem, 0);
+    pEntry->SetItem(oidItem, FALSE);
     pEntry->SetActive(FALSE);
     lControls.Add(pEntry);
     nEntries++;
@@ -757,7 +757,7 @@ void CSWGuiStore::OnControlXButton(CSWGuiControl* pControl)  // PC 0x006C1B00
     CServerExoApp* pServer;
     CSWSStore* pStore;
 
-    if (pControl == NULL || pControl->m_bSelected != 0)
+    if (pControl == NULL || pControl->m_bSelected)
     {
         pServer = g_pAppManager->GetServerExoApp();
         pStore = pServer->GetStoreByGameObjectID(m_nStoreId);

@@ -107,7 +107,7 @@ void CSWParty::InvertFormation()
 // PC 0x00634760  Xbox 0x0006C540
 void CSWParty::SetFormation(int nFormation)
 {
-    int bChanged = FALSE;
+    BOOL bChanged = FALSE;
 
     if (nFormation == m_nFormation || nFormation >= 3)
     {
@@ -470,7 +470,7 @@ void CSWParty::SetLeader(int nIndex)
         oidCreature = GetCharacter(0)->GetServerCreature()->m_oidAttackTarget;
     }
     m_aPartyMemberData[0].m_oidCombatTarget = oidCreature;
-    g_pAppManager->GetClientExoApp()->SetLastTarget(oidCreature, 0);
+    g_pAppManager->GetClientExoApp()->SetLastTarget(oidCreature, FALSE);
 
     while ((oidCreature = m_aPartyMemberData[0].m_oidCreature) != oidLeader)
     {
@@ -583,7 +583,7 @@ void CSWParty::SetLeader(int nIndex)
         }
 
         OBJECT_ID oidCombatTarget = m_aPartyMemberData[0].m_oidCombatTarget;
-        g_pAppManager->GetClientExoApp()->SetLastTarget(oidCombatTarget, 0);
+        g_pAppManager->GetClientExoApp()->SetLastTarget(oidCombatTarget, FALSE);
         if (pLeader != NULL)
         {
             g_pAppManager->GetClientExoApp()->SetCombatMode(pLeader->m_bCombatMode);

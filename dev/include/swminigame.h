@@ -745,7 +745,7 @@ public:
     virtual void Die();
     virtual BOOL IsTargetting()  // PC 0x0063E7F0
     {
-        return 0;
+        return FALSE;
     }
 
     void OnFire();
@@ -782,7 +782,7 @@ public:
     virtual void Die();
     virtual BOOL IsTargetting()  // PC 0x0063E7A0
     {
-        return 1;
+        return TRUE;
     }
 
     float SetSensingRadius(float fRadius);

@@ -127,7 +127,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
             CGuiInGame::COLOR_BLUE;
         pButton->m_cHilite.m_cParams.m_vColor =
             CGuiInGame::COLOR_YELLOW;
-        pButton->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        pButton->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
         pButton->AddEvent(
             GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiClassSelection::OnEnterButton);
