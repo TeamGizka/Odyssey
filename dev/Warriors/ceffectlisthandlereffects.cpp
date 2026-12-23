@@ -230,8 +230,8 @@ int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffe
 }
 
 // Columns of multipleeffects.2da: effect_N, parameter_N and overrideduration_N for five effects
-#define MULTIPLEEFFECTS_COLUMN_PARAMETER_1      2
-#define MULTIPLEEFFECTS_COLUMN_PARAMETER_5      14
+// (effect_N is column 3N - 2)
+#define MULTIPLEEFFECTS_NUM_EFFECTS             5
 #define MULTIPLEEFFECTS_COLUMNS_PER_EFFECT      3
 
 // the managed floaty of an effect made of several effects
@@ -1435,17 +1435,17 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
     }
 
     pCreature->GetCGameObject_Effects()->m_bEffectsChanged = TRUE;
-    for (int nColumn = MULTIPLEEFFECTS_COLUMN_PARAMETER_1; nColumn <= MULTIPLEEFFECTS_COLUMN_PARAMETER_5; nColumn += MULTIPLEEFFECTS_COLUMNS_PER_EFFECT)
+    for (int nIndex = 1; nIndex <= MULTIPLEEFFECTS_NUM_EFFECTS; nIndex++)
     {
         int nEffect = 0;
         int nParameter = 0;
-        pMultipleEffects->GetINTEntry(nRow, nColumn - 1, &nEffect);
+        pMultipleEffects->GetINTEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT - 2, &nEffect);
         if (nEffect > 0)
         {
-            pMultipleEffects->GetINTEntry(nRow, nColumn, &nParameter);
+            pMultipleEffects->GetINTEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT - 1, &nParameter);
             CGameEffect* pNewEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
             float fOverrideDuration;
-            pMultipleEffects->GetFLOATEntry(nRow, nColumn + 1, &fOverrideDuration);
+            pMultipleEffects->GetFLOATEntry(nRow, nIndex * MULTIPLEEFFECTS_COLUMNS_PER_EFFECT, &fOverrideDuration);
             if (fOverrideDuration > 0.0f)
             {
                 pNewEffect->m_fOverrideDuration = fOverrideDuration;
