@@ -1276,10 +1276,11 @@ void CExoSound::DoXACTWork()
             continue;
 
         CSoundBankData* pData = pNotifyBank->m_pData;
+        BOOL bSearching;
         if (nType >= 0)
         {
             // The sound has started
-            BOOL bSearching = TRUE;
+            bSearching = TRUE;
             for (int i = 0; i < m_l2DSoundCues.num && bSearching; i++)
             {
                 CSoundCue* pSoundCue = m_l2DSoundCues[i];
@@ -1320,7 +1321,7 @@ void CExoSound::DoXACTWork()
         }
         else if (nType == SOUND_NOTIFY_STOPPED)
         {
-            BOOL bSearching = TRUE;
+            bSearching = TRUE;
             if (!pNotifyCue->m_bDelayed)
             {
                 for (int i = 0; i < m_l2DSoundCues.num && bSearching; i++)
@@ -1547,7 +1548,6 @@ void CExoSound::DoXACTWork()
         }
     }
 }
-//
 
 // PC 0x00669360
 CSoundCueBank* CExoSound::GetSoundCueBank(const CExoString& sCue)
