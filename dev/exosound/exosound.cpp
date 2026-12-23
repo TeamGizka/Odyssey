@@ -6536,67 +6536,70 @@ void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
         delete pGFF;
         return;
     }
-    if (pGFF->GetTopLevelStruct(&cTopLevel))
+    if (!pGFF->GetTopLevelStruct(&cTopLevel))
     {
-        if (!pGFF->GetList(&cAreas, &cTopLevel, "Areas"))
+        delete pGFF;
+        return;
+    }
+    if (!pGFF->GetList(&cAreas, &cTopLevel, "Areas"))
+    {
+        delete pGFF;
+        return;
+    }
+    for (unsigned int i = 0; i < pGFF->GetListCount(&cAreas); i++)
+    {
+        if (!pGFF->GetListElement(&cArea, &cAreas, i))
         {
             delete pGFF;
             return;
         }
-        for (unsigned int i = 0; i < pGFF->GetListCount(&cAreas); i++)
+        if (sArea == pGFF->ReadFieldCExoString(&cArea, "Name", bSuccess, ""))
         {
-            if (!pGFF->GetListElement(&cArea, &cAreas, i))
+            if (!pGFF->GetList(&cCutscenes, &cArea, "Cutscenes"))
             {
-                break;
+                delete pGFF;
+                return;
             }
-            if (pGFF->ReadFieldCExoString(&cArea, "Name", bSuccess, "") == sArea)
+            m_nNumCutsceneLipLists = pGFF->GetListCount(&cCutscenes);
+            m_pCutsceneLipLists = new CCutsceneLipList[m_nNumCutsceneLipLists];
+            if (m_pCutsceneLipLists == NULL)
             {
-                if (!pGFF->GetList(&cCutscenes, &cArea, "Cutscenes"))
+                delete pGFF;
+                return;
+            }
+            for (unsigned int j = 0; j < m_nNumCutsceneLipLists; j++)
+            {
+                if (!pGFF->GetListElement(&cCutscene, &cCutscenes, j))
                 {
                     delete pGFF;
                     return;
                 }
-                m_nNumCutsceneLipLists = pGFF->GetListCount(&cCutscenes);
-                m_pCutsceneLipLists = new CCutsceneLipList[m_nNumCutsceneLipLists];
-                if (m_pCutsceneLipLists == NULL)
+                m_pCutsceneLipLists[j].m_sName = pGFF->ReadFieldCExoString(&cCutscene, "Name", bSuccess, "");
+                if (!pGFF->GetList(&cLips, &cCutscene, "Lips"))
                 {
                     delete pGFF;
                     return;
                 }
-                for (unsigned int j = 0; j < m_nNumCutsceneLipLists; j++)
+                m_pCutsceneLipLists[j].m_nNumLips = pGFF->GetListCount(&cLips);
+                if (m_pCutsceneLipLists[j].m_nNumLips != 0)
                 {
-                    if (!pGFF->GetListElement(&cCutscene, &cCutscenes, j))
+                    m_pCutsceneLipLists[j].m_pLips = new CCutsceneLip[m_pCutsceneLipLists[j].m_nNumLips];
+                    if (m_pCutsceneLipLists[j].m_pLips == NULL)
                     {
                         delete pGFF;
                         return;
                     }
-                    m_pCutsceneLipLists[j].m_sName = pGFF->ReadFieldCExoString(&cCutscene, "Name", bSuccess, "");
-                    if (!pGFF->GetList(&cLips, &cCutscene, "Lips"))
+                    for (unsigned int k = 0; k < pGFF->GetListCount(&cLips); k++)
                     {
-                        delete pGFF;
-                        return;
-                    }
-                    m_pCutsceneLipLists[j].m_nNumLips = pGFF->GetListCount(&cLips);
-                    if (m_pCutsceneLipLists[j].m_nNumLips != 0)
-                    {
-                        m_pCutsceneLipLists[j].m_pLips = new CCutsceneLip[m_pCutsceneLipLists[j].m_nNumLips];
-                        if (m_pCutsceneLipLists[j].m_pLips == NULL)
+                        if (!pGFF->GetListElement(&cLip, &cLips, k))
                         {
                             delete pGFF;
                             return;
                         }
-                        for (unsigned int k = 0; k < pGFF->GetListCount(&cLips); k++)
-                        {
-                            if (!pGFF->GetListElement(&cLip, &cLips, k))
-                            {
-                                delete pGFF;
-                                return;
-                            }
-                            m_pCutsceneLipLists[j].m_pLips[k].m_nStrRef = pGFF->ReadFieldDWORD(&cLip, "Lip", bSuccess, 0);
-                            m_pCutsceneLipLists[j].m_pLips[k].m_nLanguage = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess, 0) == 1;
-                            m_pCutsceneLipLists[j].m_pLips[k].m_sSpeaker = pGFF->ReadFieldCExoString(&cLip, "Speaker Tag", bSuccess, "");
-                            m_pCutsceneLipLists[j].m_pLips[k].m_fTime = pGFF->ReadFieldFLOAT(&cLip, "Time", bSuccess, 0.0f);
-                        }
+                        m_pCutsceneLipLists[j].m_pLips[k].m_nStrRef = pGFF->ReadFieldDWORD(&cLip, "Lip", bSuccess, 0);
+                        m_pCutsceneLipLists[j].m_pLips[k].m_nLanguage = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess, 0) == 1;
+                        m_pCutsceneLipLists[j].m_pLips[k].m_sSpeaker = pGFF->ReadFieldCExoString(&cLip, "Speaker Tag", bSuccess, "");
+                        m_pCutsceneLipLists[j].m_pLips[k].m_fTime = pGFF->ReadFieldFLOAT(&cLip, "Time", bSuccess, 0.0f);
                     }
                 }
             }
