@@ -871,6 +871,8 @@ public:
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
 
+    static const float BOUNDS_VERTEX_SPACING;
+
     float m_fFriction;
     Vector m_vGravity;
     List<ClothConstraint> m_lMovableConstraints;
