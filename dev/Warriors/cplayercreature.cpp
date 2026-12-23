@@ -1823,18 +1823,18 @@ void CPlayerCreature::Update()
     }
     if (GetPlayerControl())
     {
-        // a badly injured player only walks
-        if (!IsBadlyInjured())
+        CPlayerControlCamRelative* pControl = (CPlayerControlCamRelative*)GetPlayerControl();
+        if (!IsBadlyInjured()) // a badly injured player only walks
         {
             float fSpeed = GetAppearance()->m_fReserved56;
-            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed);
+            pControl->SetMaxSpeed(fSpeed);
         }
         else
         {
             float fCombatRunSpeed = m_pAppearance->m_fCombatRunSpeed;
             float fSpeed = m_pAppearance->m_fReserved56;
             float fBase = m_pAppearance->m_fReserved60;
-            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed / fBase * fCombatRunSpeed);
+            pControl->SetMaxSpeed(fSpeed / fBase * fCombatRunSpeed);
         }
     }
     if (GetStatus(STATUS_FOCUS_MODE) && !GetStatus(STATUS_NO_COMBAT_WALK))
