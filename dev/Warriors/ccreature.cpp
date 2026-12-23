@@ -479,7 +479,7 @@ int CCreature::GetStat(int nStat)
 // PC 0x004B6C20
 BOOL CCreature::IsStatChangeAllowed()
 {
-    return !m_pTriggerList->IsInCombatAreaCutsceneMode(TRUE);
+    return !GetTriggerList()->IsInCombatAreaCutsceneMode(TRUE);
 }
 
 // PC 0x004B6C40
