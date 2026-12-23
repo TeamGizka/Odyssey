@@ -518,7 +518,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
     if (strcmp(szBuffer, "MDL") == 0)
     {
         CExoString sModelName;
-        BOOL bFound = FALSE;
+        BOOL bFound;
         CExoString sLowerName;
         CExoLinkedListNode* pPosition;
         CAuroraModel* pModel;
@@ -527,6 +527,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         sLowerName = sLowerName.LowerCase();
         pPosition = m_lstRequestedModel.GetHeadPos();
         pModel = (CAuroraModel*)m_lstRequestedModel.GetHead();
+        bFound = FALSE;
         while (pPosition != NULL)
         {
             if (pModel != NULL)
@@ -540,6 +541,7 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
                 }
                 if (sModelName > sLowerName)
                 {
+                    bFound = FALSE;
                     break;
                 }
             }
@@ -584,13 +586,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pModelX->Load())
+        if (!pModelX->Load())
         {
-            *pnSize = pModelX->GetModelDataSize();
-            *pnType = RESTYPE_MDX;
-            return pModelX->GetModelDataPtr();
+            delete pModelX;
+            return NULL;
         }
-        delete pModelX;
+        *pnSize = pModelX->GetModelDataSize();
+        *pnType = RESTYPE_MDX;
+        return pModelX->GetModelDataPtr();
     }
     else if (strcmp(szBuffer, "TXI") == 0)
     {
@@ -601,12 +604,13 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
             {
                 return NULL;
             }
-            if (pProcessedTexture->LoadTexture())
+            if (!pProcessedTexture->LoadTexture())
             {
-                *pnSize = -1 - pProcessedTexture->GetProcessedTextureTXISize();
-                return pProcessedTexture->GetProcessedTextureTXIPtr();
+                delete pProcessedTexture;
+                return NULL;
             }
-            delete pProcessedTexture;
+            *pnSize = -1 - pProcessedTexture->GetProcessedTextureTXISize();
+            return pProcessedTexture->GetProcessedTextureTXIPtr();
         }
         else
         {
@@ -615,13 +619,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
             {
                 return NULL;
             }
-            if (pTXI->LoadTXI())
+            if (!pTXI->LoadTXI())
             {
-                *pnSize = pTXI->GetTXIDataSize();
-                *pnType = RESTYPE_TXI;
-                return pTXI->GetTXIDataPtr();
+                delete pTXI;
+                return NULL;
             }
-            delete pTXI;
+            *pnSize = pTXI->GetTXIDataSize();
+            *pnType = RESTYPE_TXI;
+            return pTXI->GetTXIDataPtr();
         }
     }
     else if (strcmp(szBuffer, "MAT") == 0)
@@ -631,13 +636,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pMAT->LoadMAT())
+        if (!pMAT->LoadMAT())
         {
-            *pnSize = pMAT->GetMATDataSize();
-            *pnType = RESTYPE_MAT;
-            return pMAT->GetMATDataPtr();
+            delete pMAT;
+            return NULL;
         }
-        delete pMAT;
+        *pnSize = pMAT->GetMATDataSize();
+        *pnType = RESTYPE_MAT;
+        return pMAT->GetMATDataPtr();
     }
     else if (strcmp(szBuffer, "MAB") == 0)
     {
@@ -646,13 +652,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pMAB->LoadMAB())
+        if (!pMAB->LoadMAB())
         {
-            *pnSize = pMAB->GetMABDataSize();
-            *pnType = RESTYPE_MAB;
-            return pMAB->GetMABDataPtr();
+            delete pMAB;
+            return NULL;
         }
-        delete pMAB;
+        *pnSize = pMAB->GetMABDataSize();
+        *pnType = RESTYPE_MAB;
+        return pMAB->GetMABDataPtr();
     }
     else if (strcmp(szBuffer, "TGA") == 0)
     {
@@ -661,13 +668,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pTexture->LoadTexture())
+        if (!pTexture->LoadTexture())
         {
-            *pnSize = pTexture->GetTextureDataSize();
-            *pnType = RESTYPE_TGA;
-            return pTexture->GetTextureDataPtr();
+            delete pTexture;
+            return NULL;
         }
-        delete pTexture;
+        *pnSize = pTexture->GetTextureDataSize();
+        *pnType = RESTYPE_TGA;
+        return pTexture->GetTextureDataPtr();
     }
     else if (strcmp(szBuffer, "VIS") == 0)
     {
@@ -676,13 +684,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pVisibility->LoadVisibility())
+        if (!pVisibility->LoadVisibility())
         {
-            *pnSize = pVisibility->GetVisibilityDataSize();
-            *pnType = RESTYPE_VIS;
-            return pVisibility->GetVisibilityDataPtr();
+            delete pVisibility;
+            return NULL;
         }
-        delete pVisibility;
+        *pnSize = pVisibility->GetVisibilityDataSize();
+        *pnType = RESTYPE_VIS;
+        return pVisibility->GetVisibilityDataPtr();
     }
     else if (strcmp(szBuffer, "TXB") == 0)
     {
@@ -691,13 +700,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pProcessedTexture->LoadTexture())
+        if (!pProcessedTexture->LoadTexture())
         {
-            *pnSize = pProcessedTexture->GetProcessedTextureDataSize();
-            *pnType = RESTYPE_TXB;
-            return pProcessedTexture->GetProcessedTextureDataPtr();
+            delete pProcessedTexture;
+            return NULL;
         }
-        delete pProcessedTexture;
+        *pnSize = pProcessedTexture->GetProcessedTextureDataSize();
+        *pnType = RESTYPE_TXB;
+        return pProcessedTexture->GetProcessedTextureDataPtr();
     }
     else if (strcmp(szBuffer, "PVD") == 0)
     {
@@ -706,13 +716,14 @@ void* CAuroraInterface::GetResource(char* szName, char* szExtension, int* pnSize
         {
             return NULL;
         }
-        if (pBinaryData->LoadBytes())
+        if (!pBinaryData->LoadBytes())
         {
-            *pnSize = pBinaryData->GetDataSize();
-            *pnType = RESTYPE_PVD;
-            return pBinaryData->GetDataBytes();
+            delete pBinaryData;
+            return NULL;
         }
-        delete pBinaryData;
+        *pnSize = pBinaryData->GetDataSize();
+        *pnType = RESTYPE_PVD;
+        return pBinaryData->GetDataBytes();
     }
     return NULL;
 }
