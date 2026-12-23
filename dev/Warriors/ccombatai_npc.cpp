@@ -3438,7 +3438,8 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                 m_bMoveExecuted = TRUE;
                 m_bMovedAway = FALSE;
                 pCombatAI->m_bCheckLineOfSight = FALSE;
-                m_bClearEvasion = CheckClearEvasion(pCreature, m_lElements[m_lElements.GetSize() - 1].m_nMove);
+                nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
+                m_bClearEvasion = CheckClearEvasion(pCreature, nMove);
             }
             pCombatAI->m_nCombatAIState = COMBATAI_STATE_NONE;
             break;
