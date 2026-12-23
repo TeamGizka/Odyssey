@@ -3378,7 +3378,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             int nAnimation = m_lElements[m_lElements.GetSize() - 1].m_nMove;
             float fTime = m_lElements[m_lElements.GetSize() - 1].m_fDistance;
             fModifier = 0.0f;
-            g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(g_pAppBase->m_pGameOptions->m_nCombatDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
+            g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(g_pAppBase->GetGameOptions()->m_nCombatDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
             fTime = max(fModifier * fTime, 0.0f);
             pCreature->m_nCombatModeTimer = (int)fTime;
             if (nAnimation == ANIMATION_IDLE_READY)

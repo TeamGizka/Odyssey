@@ -1166,7 +1166,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
                 if (sOtherName.Find(sRoomName) >= 0)
                 {
                     CRoom* pRoom = &m_pRooms[nRoom];
-                    pRoom->m_pWalkMeshRoom = m_pRooms[nOther].m_pAuroraRoom;
+                    pRoom->m_pWalkMeshRoom = m_pRooms[nOther].GetAuroraRoom();
                     pRoom->m_pWalkMesh->SetAurRoom(pRoom->m_pWalkMeshRoom);
                     break;
                 }
@@ -1181,7 +1181,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
             m_pRooms[nOther].m_cResRef.CopyToString(sOtherName);
             if (sOtherName.Right(1) == "_")
             {
-                ((Scene*)m_pScene)->LoadRoom(m_pRooms[nOther].m_pAuroraRoom);
+                ((Scene*)m_pScene)->LoadRoom(m_pRooms[nOther].GetAuroraRoom());
                 m_pRooms[nRoom].GetAuroraRoom()->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].GetAuroraRoom());
                 m_pRooms[nOther].GetAuroraRoom()->m_bReservedF2 = TRUE;
             }

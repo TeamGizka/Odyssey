@@ -1966,8 +1966,8 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     {
         return ACTION_FAILED;
     }
-    g_pAppBase->GetCampaign()->m_pPathEngine->ResetCreatureCosts();
-    g_pAppBase->GetCampaign()->m_pPathEngine->ClearPathInfo(&m_cPathInfo);
+    g_pAppBase->GetCampaign()->GetPathEngine()->ResetCreatureCosts();
+    g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(&m_cPathInfo);
     SetPauseAnimation(FALSE);
     Vector vSafe = vPoint;
     if (AsCPlayerCreature())
