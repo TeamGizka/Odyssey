@@ -2849,7 +2849,6 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
         return TRUE;
     }
     BOOL bMoveAction = FALSE;
-    BOOL bMoved = FALSE;
     int nAction = m_pCreature->GetCGameObject_AI()->GetCurrentActionId();
     if (nAction == ACTION_PUSHBACKTOPOINT || nAction == ACTION_MOVETOPOINT)
     {
@@ -2863,6 +2862,7 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
     {
         return FALSE;
     }
+    BOOL bMoved = FALSE;
     if (m_bRotating && fDeltaTime != 0.0f && !m_pCreature->m_pCombatAnimation->IsAnimationPlaying() && !bMoveAction)
     {
         if (IAmBeingDamaged() || m_nMoveState == COMBATAI_MOVE_TO_POSITION || (m_pTarget && m_pTarget->GetIsStunnedOrKnockedDown()))
@@ -2887,83 +2887,92 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
             CleanMovementVariables();
             return FALSE;
         }
-        if (m_vMovePosition.m_fX == 0.0f || m_vMovePosition.m_fY == 0.0f)
+        if (m_vMovePosition.m_fX != 0.0f && m_vMovePosition.m_fY != 0.0f)
         {
-            return bMoved;
-        }
-        if (!m_pCreature->m_bCombatAITargetted && !CheckOrientation())
-        {
-            CleanMovementVariables();
-            return FALSE;
-        }
-        Vector vPosition = m_pCreature->m_cPositional.m_vPosition;
-        float fFraction = 0.05f;
-        m_vMovePosition.m_fZ = 0.0f;
-        vPosition.m_fZ = 0.0f;
-        Vector vMove = m_vMovePosition - vPosition;
-        float fDistance = fastmag(vMove);
-        if (!m_pCreature->m_bCombatAITargetted)
-        {
-            if (fDistance > m_fTargetDistance && m_nMoveState == COMBATAI_MOVE_CLOSER)
-            {
-                fDistance = m_fTargetDistance;
-            }
-            else if (fDistance + m_fTargetDistance > 21.0f && m_nMoveState != COMBATAI_MOVE_CLOSER)
+            if (!m_pCreature->m_bCombatAITargetted && !CheckOrientation())
             {
                 CleanMovementVariables();
                 return FALSE;
             }
-        }
-        if (fDistance < fMinStep)
-        {
-            CleanMovementVariables();
-            return FALSE;
-        }
-        float fStep = fDistance * fFraction;
-        while (fStep < fMinStep && fFraction < 1.0f)
-        {
-            fFraction += 0.05f;
-            fStep = fDistance * fFraction;
-        }
-        if (fStep > fMaxStep)
-        {
-            fStep = fMaxStep;
-        }
-        if (!(fStep >= fMinStep))
-        {
-            CleanMovementVariables();
-            return FALSE;
-        }
-        Vector vNewPosition(0.0f, 0.0f, 0.0f);
-        vMove.FastNormalize();
-        Vector vStep = vMove * fStep * fTimeFactor;
-        vPosition.m_fZ = m_pCreature->m_cPositional.m_vPosition.m_fZ;
-        vNewPosition = vStep + vPosition;
-        vNewPosition.m_fZ = m_pCreature->m_cPositional.m_vPosition.m_fZ;
-        bMoved = TRUE;
-        if (m_pCreature->SetPrecalculatedPosition(vNewPosition, NULL) == TRUE)
-        {
-            float fWanted = fastmag(vPosition - vNewPosition);
-            Vector vReached = m_pCreature->m_cPositional.m_vPosition;
-            Vector vMoved = vPosition - vReached;
-            vMoved.m_fZ = 0.0f;
-            float fMoved = fastmag(vMoved);
-            if (fMoved >= fWanted - 0.01f)
+            Vector vPosition = m_pCreature->m_cPositional.m_vPosition;
+            float fFraction = 0.05f;
+            m_vMovePosition.m_fZ = 0.0f;
+            vPosition.m_fZ = 0.0f;
+            Vector vMove = m_vMovePosition - vPosition;
+            float fDistance = fastmag(vMove);
+            if (!m_pCreature->m_bCombatAITargetted)
             {
-                fMoved = fMoved / fDeltaTime;
-                if (m_pTarget && !m_bScriptedMove)
+                if (fDistance > m_fTargetDistance && m_nMoveState == COMBATAI_MOVE_CLOSER)
                 {
-                    m_pCreature->ReorientToCombatTarget(m_pTarget, TRUE, FALSE);
+                    fDistance = m_fTargetDistance;
                 }
-                m_pCreature->SetAnimationSpeed(fMoved, 0.0f);
-                m_pCreature->m_bMovedByAction = FALSE;
-                m_pCreature->PlayAnimationBySpeed(m_nMoveState, FALSE);
-                m_bMoving = TRUE;
-                return bMoved;
+                else if (fDistance + m_fTargetDistance > 21.0f && m_nMoveState != COMBATAI_MOVE_CLOSER)
+                {
+                    CleanMovementVariables();
+                    return FALSE;
+                }
+            }
+            if (fDistance < fMinStep)
+            {
+                CleanMovementVariables();
+                return FALSE;
+            }
+            float fStep = fDistance * fFraction;
+            while (fStep < fMinStep && fFraction < 1.0f)
+            {
+                fFraction += 0.05f;
+                fStep = fDistance * fFraction;
+            }
+            if (fStep > fMaxStep)
+            {
+                fStep = fMaxStep;
+            }
+            if (fStep >= fMinStep)
+            {
+                Vector vNewPosition(0.0f, 0.0f, 0.0f);
+                vMove.FastNormalize();
+                Vector vStep = vMove * fStep * fTimeFactor;
+                vPosition.m_fZ = m_pCreature->m_cPositional.m_vPosition.m_fZ;
+                vNewPosition = vStep + vPosition;
+                vNewPosition.m_fZ = m_pCreature->m_cPositional.m_vPosition.m_fZ;
+                bMoved = TRUE;
+                if (m_pCreature->SetPrecalculatedPosition(vNewPosition, NULL) == TRUE)
+                {
+                    float fWanted = fastmag(vPosition - vNewPosition);
+                    Vector vReached = m_pCreature->m_cPositional.m_vPosition;
+                    Vector vMoved = vPosition - vReached;
+                    vMoved.m_fZ = 0.0f;
+                    float fMoved = fastmag(vMoved);
+                    if (fMoved < fWanted - 0.01f)
+                    {
+                        AvoidObstacle();
+                        bMoved = FALSE;
+                    }
+                    else
+                    {
+                        fMoved = fMoved / fDeltaTime;
+                        if (m_pTarget && !m_bScriptedMove)
+                        {
+                            m_pCreature->ReorientToCombatTarget(m_pTarget, TRUE, FALSE);
+                        }
+                        m_pCreature->SetAnimationSpeed(fMoved, 0.0f);
+                        m_pCreature->m_bMovedByAction = FALSE;
+                        m_pCreature->PlayAnimationBySpeed(m_nMoveState, FALSE);
+                        m_bMoving = TRUE;
+                    }
+                }
+                else
+                {
+                    AvoidObstacle();
+                    bMoved = FALSE;
+                }
+            }
+            else
+            {
+                CleanMovementVariables();
             }
         }
-        AvoidObstacle();
-        return FALSE;
+        return bMoved;
     }
     BOOL bReady = FALSE;
     int nPriority = g_pRules->m_cAnimations.GetPriorityType(m_pCreature->m_cAnimationController.GetCurrentAnimation(), NULL);
