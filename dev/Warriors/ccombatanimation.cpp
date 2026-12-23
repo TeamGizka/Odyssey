@@ -1595,19 +1595,25 @@ void CCombatAnimation::Update()
                     sprintf(szAnimation, "done%s", szMove);
                     NotifyAnimationDone(szAnimation, FALSE);
                 }
-                else if ((pAnimation = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation("blkl1", &fTime, &fLength)) != NULL ||
-                         (pAnimation = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation("blkr1", &fTime, &fLength)) != NULL)
+                else
                 {
-                    if (!m_pCreature->GetStatus(STATUS_BLOCKING) || (m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons != BLOCK_BUTTON))
+                    if ((pAnimation = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation("blkl1", &fTime, &fLength)) == NULL)
                     {
-                        m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
-                        if (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON))
+                        pAnimation = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation("blkr1", &fTime, &fLength);
+                    }
+                    if (pAnimation != NULL)
+                    {
+                        if (!m_pCreature->GetStatus(STATUS_BLOCKING) || (m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons != BLOCK_BUTTON))
                         {
-                            m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                            m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                            if (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON))
+                            {
+                                m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->PlayAnimation(NULL, 1.0f, 0, 0.0f, -1.0f, NULL);
+                            }
+                            m_pCreature->EndBlockEffects(TRUE);
+                            RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK, TRUE);
+                            m_nReserved828 = 1;
                         }
-                        m_pCreature->EndBlockEffects(TRUE);
-                        RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK, TRUE);
-                        m_nReserved828 = 1;
                     }
                 }
             }
