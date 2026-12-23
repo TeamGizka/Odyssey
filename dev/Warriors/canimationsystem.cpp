@@ -1022,18 +1022,6 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
     if (cAnimation.m_fBlend < 0.0f)
     {
         cAnimation.m_fBlend = g_pRules->m_cAnimations.GetTransTime(cAnimation.m_nAnimation, NULL);
@@ -1048,7 +1036,19 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
         }
     }
 
-    if ((cAnimation.m_nFlags & ANIMATION_FLAG_SYNC) || (!(cAnimation.m_nFlags & ANIMATION_FLAG_NO_SYNC) && GetShouldSync(*pCurrent, cAnimation)))
+    BOOL bSync = TRUE;
+    if (!(cAnimation.m_nFlags & ANIMATION_FLAG_SYNC))
+    {
+        if (cAnimation.m_nFlags & ANIMATION_FLAG_NO_SYNC)
+        {
+            bSync = FALSE;
+        }
+        else
+        {
+            bSync = GetShouldSync(*pCurrent, cAnimation);
+        }
+    }
+    if (bSync)
     {
         CExoString sCurrent = GetAnimationName(pCurrent->m_nAnimation, pCurrent->m_nMode);
         float fTime = 0.0f;
