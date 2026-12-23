@@ -367,7 +367,7 @@ Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
 // PC 0x005C1370
 float Yaw(const Quaternion& quaternion)
 {
-    return (float)atan2(-2.0f * (quaternion.m_fY * quaternion.m_fX - quaternion.m_fZ * quaternion.m_fW), 1.0f - 2.0f * (quaternion.m_fZ * quaternion.m_fZ + quaternion.m_fX * quaternion.m_fX)) *
+    return atan2f(-2.0f * (quaternion.m_fY * quaternion.m_fX - quaternion.m_fZ * quaternion.m_fW), 1.0f - 2.0f * (quaternion.m_fX * quaternion.m_fX + quaternion.m_fZ * quaternion.m_fZ)) *
            RAD_TO_DEG;
 }
 // PC 0x005C13B0
