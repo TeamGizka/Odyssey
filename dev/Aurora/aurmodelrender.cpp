@@ -2133,11 +2133,7 @@ void PartTriMesh::Draw(bool bRenderChildren)
         TransformModelviewMatrix();
     }
     MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
-    CBaseMaterial* pMaterial = m_pLocalMaterial;
-    if (pMaterial == 0)
-    {
-        pMaterial = pNode->m_pNodeMaterial;
-    }
+    CBaseMaterial* pMaterial = m_pLocalMaterial ? m_pLocalMaterial : pNode->m_pNodeMaterial;
     pNode->HasTangentBases();
     TransformTextureMatrix();
     if (pMaterial != 0 && pMaterial->m_bDoublesided)
