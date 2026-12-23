@@ -1531,7 +1531,8 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     Vector vSide;
     vSide = cross(vAxis, vUp) / magnitude(cross(vAxis, vUp));
     float fFraction = GetShotFraction(nShotLength);
-    Vector vTarget = GetBodyPosition(pSpeaker, bAnimated) * fFraction + GetHeadPosition(pSpeaker, bAnimated) * (1.0f - fFraction);
+    Vector vTarget;
+    vTarget = fFraction * GetBodyPosition(pSpeaker, bAnimated) + (1.0f - fFraction) * GetHeadPosition(pSpeaker, bAnimated);
     float fRadius = GetBodyRadius(pSpeaker) * fFraction + GetHeadRadius(pSpeaker) * (1.0f - fFraction);
     float fPlaneLength = GetUnitPlaneLength(nEmphasis);
     float fEmphasisAngle = GetEmphasisAngle(nEmphasis);
