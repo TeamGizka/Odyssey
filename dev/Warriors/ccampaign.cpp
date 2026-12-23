@@ -357,12 +357,11 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
     {
         RenderSystem::Log("--- Loading JadeMaster Campaign.\n");
     }
-    CResList cHistoryList;
     CResStruct cTopStruct;
     CResStruct cMiniGameStruct;
     CResStruct cCampaignStruct;
     CResList cMiniGameList;
-
+    CResList cHistoryList;
     CResStruct cHistoryStruct;
     int bSuccess = TRUE;
 
@@ -398,7 +397,8 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         delete pGFF;
         return FALSE;
     }
-    if (pGFF->ReadFieldDWORD(&cCampaignStruct, "Version", bSuccess, 0) != g_pAppBase->m_nVersion)
+    unsigned long nVersion = g_pAppBase->m_nVersion;
+    if (pGFF->ReadFieldDWORD(&cCampaignStruct, "Version", bSuccess, 0) != nVersion)
     {
         RenderSystem::Log("CCampaign::LoadCampaignData - VERSION FAILED\n");
         m_nLoadErrorStrRef = 17481;
@@ -409,7 +409,7 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
     if (m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
     {
         g_pAppBase->GetGameOptions()->RestoreCombatDifficulty();
-        m_nMinCombatDifficulty = pGFF->ReadFieldDWORD(&cCampaignStruct, "MinCombatDiff", bSuccess, g_pAppBase->GetGameOptions()->m_nCombatDifficulty);
+        m_nMinCombatDifficulty = pGFF->ReadFieldDWORD(&cCampaignStruct, "MinCombatDiff", bSuccess, g_pAppBase->GetGameOptions()->GetCombatDifficulty());
         RenderSystem::Log("Loaded Difficulty: %u\n", m_nMinCombatDifficulty);
         if (m_nLoadType != CAMPAIGN_LOAD_NORMAL || m_nMinCombatDifficulty == 3)
         {
@@ -420,20 +420,20 @@ BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
         }
         else
         {
-            if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty < m_nMinCombatDifficulty)
+            if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() < m_nMinCombatDifficulty)
             {
-                RenderSystem::Log("Global Difficulty Lower Than Game: Global=%u, Game=%u\n", g_pAppBase->GetGameOptions()->m_nCombatDifficulty, m_nMinCombatDifficulty);
-                m_nMinCombatDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
+                RenderSystem::Log("Global Difficulty Lower Than Game: Global=%u, Game=%u\n", g_pAppBase->GetGameOptions()->GetCombatDifficulty(), m_nMinCombatDifficulty);
+                m_nMinCombatDifficulty = g_pAppBase->GetGameOptions()->GetCombatDifficulty();
             }
             g_pAppBase->m_bJadeMasterMode = FALSE;
         }
-
         m_cResRef = pGFF->ReadFieldCResRef(&cCampaignStruct, "ResRef", bSuccess, "");
-        Vector vPosition = pGFF->ReadFieldVector(&cCampaignStruct, "CameraPos", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-        Quaternion qOrientation = pGFF->ReadFieldQuaternion(&cCampaignStruct, "CameraOrient", bSuccess, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
+        Vector vPosition;
+        vPosition = pGFF->ReadFieldVector(&cCampaignStruct, "CameraPos", bSuccess, Vector(0.0f, 0.0f, 0.0f));
+        Quaternion qOrientation;
+        qOrientation = pGFF->ReadFieldQuaternion(&cCampaignStruct, "CameraOrient", bSuccess, Quaternion());
         m_nHintNum = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintNum", bSuccess, 0);
         m_nLoadHintOverride = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintOverride", bSuccess, (unsigned int)-1);
-
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
         g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
