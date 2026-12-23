@@ -1193,7 +1193,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             m_lMapNotes.Add();
             int nNote = m_lMapNotes.num - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-            m_lMapNotes[nNote].m_nUserData = (int)pNote;
+            m_lMapNotes[nNote].SetUserData((int)pNote);
             m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             CResRef cIcon = pWaypoint->GetMapNoteIcon();
             if (cIcon.GetLength() <= 0)
@@ -1216,7 +1216,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             m_lMapNotes.Add();
             int nNote = m_lMapNotes.num - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-            m_lMapNotes[nNote].m_nUserData = (int)pNote;
+            m_lMapNotes[nNote].SetUserData((int)pNote);
             m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             if (!pCreature->m_bPlotGiver || !pCreature->IsActive() || pCreature->GetIsStunnedOrKnockedDown())
                 m_lMapNotes[nNote].SetEnabledFlag(FALSE);
