@@ -3735,11 +3735,11 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
             fFade = 0.0f;
         }
 
-        D3DLOCKED_RECT lock;
         DWORD* pBits;
         unsigned int i;
         if (cm_pInverseRedBrightenCurve == NULL)
         {
+            D3DLOCKED_RECT lock;
             cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
             pBits = (DWORD*)lock.pBits;
             for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
@@ -3770,30 +3770,33 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
             // The new curves are reached: from here on the gamma ramp does the work.
             if (fFade <= 0.0f)
             {
-                cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
-                pBits = (DWORD*)lock.pBits;
-                for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
                 {
-                    pBits[i * (lock.Pitch >> 2)] = cm_pInverseRedBrightenCurve[i] << 16;
+                    D3DLOCKED_RECT lock;
+                    cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
+                    pBits = (DWORD*)lock.pBits;
+                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                    {
+                        pBits[i * (lock.Pitch >> 2)] = cm_pInverseRedBrightenCurve[i] << 16;
+                    }
+                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+                    cm_pBrightenRedTexture->UnlockRect(0);
+                    cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
+                    pBits = (DWORD*)lock.pBits;
+                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                    {
+                        pBits[i] = cm_pInverseGreenBrightenCurve[i] << 8;
+                    }
+                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+                    cm_pBrightenGreenTexture->UnlockRect(0);
+                    cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
+                    pBits = (DWORD*)lock.pBits;
+                    for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
+                    {
+                        pBits[i * (lock.Pitch >> 2)] = cm_pInverseBlueBrightenCurve[i];
+                    }
+                    memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
+                    cm_pBrightenBlueTexture->UnlockRect(0);
                 }
-                memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-                cm_pBrightenRedTexture->UnlockRect(0);
-                cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
-                pBits = (DWORD*)lock.pBits;
-                for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-                {
-                    pBits[i] = cm_pInverseGreenBrightenCurve[i] << 8;
-                }
-                memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-                cm_pBrightenGreenTexture->UnlockRect(0);
-                cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
-                pBits = (DWORD*)lock.pBits;
-                for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
-                {
-                    pBits[i * (lock.Pitch >> 2)] = cm_pInverseBlueBrightenCurve[i];
-                }
-                memcpy(lock.pBits, pBits, BRIGHTEN_CURVE_SIZE * sizeof(DWORD));
-                cm_pBrightenBlueTexture->UnlockRect(0);
 
                 D3DGAMMARAMP ramp;
                 for (i = 0; i < BRIGHTEN_CURVE_SIZE; i++)
@@ -3882,9 +3885,6 @@ void D3DRender::RenderOverlayOverbrighten(IDirect3DTexture9* pTexture)
         }
     }
 }
-//
-//
-//
 //
 //
 //
