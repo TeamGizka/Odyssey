@@ -81,7 +81,7 @@ void CSWVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 if (pRes->GetListElement(&sVariable, &lstVariables, i))
                 {
                     m_nLocalBoolean[i] = pRes->ReadFieldDWORD(
-                        &sVariable, "Variable", bSuccess, 0);
+                        &sVariable, "Variable", bSuccess);
                 }
             }
         }
@@ -103,7 +103,7 @@ void CSWVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 if (pRes->GetListElement(&sVariable, &lstVariables, i))
                 {
                     m_aLocalNumber[i] = pRes->ReadFieldBYTE(
-                        &sVariable, "Variable", bSuccess, 0);
+                        &sVariable, "Variable", bSuccess);
                 }
             }
         }

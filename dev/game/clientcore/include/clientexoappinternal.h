@@ -204,6 +204,7 @@ struct CQueuedAnim
     unsigned short nAnimation;
 };
 
+class CSWGuiStore;
 class CClientExoAppInternal
 {
 public:
@@ -240,6 +241,8 @@ public:
     enum { PLAYBACK_RECORD_LENGTH = 80, PLAYBACK_COMMAND_LENGTH = 64,
            SCREENSHOT_NAME_LENGTH = 16, SCREENSHOT_MAX_INDEX = 99999 };
     void PlayBackInputEvents();
+    BOOL GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBitsPerPixel, unsigned long* pnRefreshRate);
+    CSWGuiStore* GetStorePanel();
 #ifdef _XBOX
     void HandleInputEvent(int nEvent, int nValue);
 #else
@@ -434,9 +437,7 @@ public:
     void ResetCharacterFile();
     void DisplayMainMenu(BOOL bScanContent);
     void DestroyMainMenuPanel();
-#ifdef _XBOX
     void DisplayStartScreen();
-#endif
     void ShutDownLegalScreen();
     void UnloadModule();
     void CleanUpModuleServices();

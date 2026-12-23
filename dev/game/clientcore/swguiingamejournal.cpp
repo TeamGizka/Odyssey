@@ -343,7 +343,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
                 }
                 sText = g_pTlkTable->GetSimpleString(nStrRef) + ":\n" + sText;
             }
-            if (sText.Find('<', 0) != -1 || sText.Find('{', 0) != -1)
+            if (sText.Find('<') != -1 || sText.Find('{') != -1)
             {
                 g_pSWTlkTable->ParseStr(
                     sText,
@@ -398,7 +398,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
             pItem->AddEvent(
                 1, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlExited);
             pEntry->m_lsName.GetString(nLanguage, &sText, 0);
-            if (sText.Find('<', 0) != -1 || sText.Find('{', 0) != -1)
+            if (sText.Find('<') != -1 || sText.Find('{') != -1)
             {
                 g_pSWTlkTable->ParseStr(
                     sText,

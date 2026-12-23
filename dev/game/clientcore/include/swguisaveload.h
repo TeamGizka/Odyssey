@@ -9,8 +9,6 @@ class CResStruct;
 class CSWGuiControl;
 class CSWGuiManager;
 class CSWGuiSaveLoadEntry;
-class CSWGuiLabel_vtbl;
-class CSWGuiSaveGameEditBox_vtbl;
 class CSWGuiSaveLoadEntry;
 
 extern BOOL g_bEnableLiveContentIgnore;

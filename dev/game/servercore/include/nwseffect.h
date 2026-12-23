@@ -13,7 +13,7 @@ class CResStruct;
 class CGameEffect
 {
 public:
-    CGameEffect(BOOL bDynamic);
+    CGameEffect(BOOL bDynamic = TRUE);
     CGameEffect(CGameEffect* pEffect);
     ~CGameEffect();
 
@@ -32,7 +32,7 @@ public:
     void SetCreator(OBJECT_ID oidCreator);
     int GetEffectTypeScriptConstant();
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
-    void CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers);
+    void CopyEffect(CGameEffect* pEffect, BOOL bSkipIntegers = FALSE);
     void UpdateLinked();
     void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);
     CGameEffect& operator=(const CGameEffect& cEffect);

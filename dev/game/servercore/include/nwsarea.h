@@ -83,8 +83,6 @@ public:
     float m_fDistanceToGoal;
 };
 
-extern int g_nAreaGridWidth;
-extern int g_nAreaGridHeight;
 
 extern int DumpRoomBBox;
 extern int RenderTest;
@@ -204,7 +202,7 @@ public:
 
     virtual ~CSWSArea();
     virtual BOOL GetIsIDInExcludeList(OBJECT_ID oidObject,
-                                      CExoArrayList<CGameObject*>* pExcludeList);
+                                      CExoArrayList<CGameObject*>* pExcludeList = NULL);
     virtual CSWSArea* NWAreaAsSWSArea() { return this; }  // PC 0x00698BD0 GOG 0x00698980 Xbox 0x0025DD00
     virtual BOOL HandleTransparentDoors(
         const Vector& vStart, const Vector& vEnd, float fDistance, float fWidth,
@@ -297,6 +295,12 @@ public:
     int GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials);
     int GetRoomForceRating(const Vector& vPosition);
     unsigned char GetRoomDisableWeather(const Vector& vPosition);
+    int PathPointDFSTransTableHash(int nX, int nY);
+    float ComputeZFromLineSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPosition);
+    void SetDirtyARGB(int nLayer, unsigned long nARGB);
+    void SetDirtyFormula(int nLayer, unsigned long nFormula);
+    void SetDirtyFunction(int nLayer, unsigned long nFunction);
+    void SetDirtySize(int nLayer, unsigned long nSize);
     int TestDirectLine(const Vector& vStart, const Vector& vEnd,
                        const float& fDistance, float fWidth, int nFlags,
                        CWalkHitInfo* pWalkHitInfo);
@@ -459,7 +463,7 @@ public:
     void SaveArea(CERFFile* pERFFile, const CExoString& sName);
     void SaveGIT(CERFFile* pERFFile, const CExoString& sName,
                 CExoArrayList<OBJECT_ID>& lstPlayers);
-    BOOL AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame);
+    BOOL AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame = TRUE);
 
     void AddSubArea(CGameObject* pObject)
     {

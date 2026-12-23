@@ -251,14 +251,14 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
     float fValue;
     OBJECT_ID nOID;
 
-    m_nType = pRes->ReadFieldWORD(pStruct, "EventType", bSuccess, 0);
+    m_nType = pRes->ReadFieldWORD(pStruct, "EventType", bSuccess);
 
     if (pRes->GetList(&cList, pStruct, "IntList"))
     {
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            nValue = pRes->ReadFieldINT(&sElement, "Parameter", bSuccess, 0);
+            nValue = pRes->ReadFieldINT(&sElement, "Parameter", bSuccess);
 
             m_lstIntegers.Add(nValue);
         }
@@ -269,7 +269,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            fValue = pRes->ReadFieldFLOAT(&sElement, "Parameter", bSuccess, 0.0);
+            fValue = pRes->ReadFieldFLOAT(&sElement, "Parameter", bSuccess);
 
             m_lstFloats.Add(fValue);
         }
@@ -282,7 +282,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            sValue = pRes->ReadFieldCExoString(&sElement, "Parameter", bSuccess, "");
+            sValue = pRes->ReadFieldCExoString(&sElement, "Parameter", bSuccess);
             m_lstStrings.Add(sValue);
         }
     }
@@ -292,7 +292,7 @@ BOOL CScriptEvent::LoadEvent(CResGFF* pRes, CResStruct* pStruct)
         for (i = 0; i < pRes->GetListCount(&cList); i++)
         {
             pRes->GetListElement(&sElement, &cList, i);
-            nOID = pRes->ReadFieldDWORD(&sElement, "Parameter", bSuccess, 0);
+            nOID = pRes->ReadFieldDWORD(&sElement, "Parameter", bSuccess);
 
             m_lstObjectIDs.Add(nOID);
         }

@@ -1017,7 +1017,7 @@ BOOL CResGFF::WriteGFFFile(char* szFileName)
         return FALSE;
     }
 
-    Pack(0, 0);
+    Pack();
 
     unsigned long nSize = sizeof(CResGFFHeader);
     m_pHeader->m_nStructOffset = nSize;
@@ -2566,7 +2566,7 @@ BOOL CResGFF::WriteGFFFile(const CExoString& sFileName, RESTYPE nResType)
         return FALSE;
     }
 
-    Pack(0, 0);
+    Pack();
     return WriteGFFData(file, (unsigned long&)nResType);
 }
 

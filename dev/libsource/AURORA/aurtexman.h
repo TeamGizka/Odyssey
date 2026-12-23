@@ -195,6 +195,7 @@ public:
         return this;
     }
     virtual void FreeImage();
+    void LoadImageHeader();
     virtual TextureController* GetController()  // Xbox 0x0029A270
     {
         return m_pController;

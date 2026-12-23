@@ -32,8 +32,8 @@ void CSWGuiLevelUpCharGen::DetermineClass()
 {
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
     m_sClass = pStats->GetClassesString(10);
-    m_sClass = m_sClass.Right(m_sClass.GetLength() - 1 - m_sClass.Find(10, 0));
-    m_sClass = m_sClass.Left(m_sClass.Find(40, 0));
+    m_sClass = m_sClass.Right(m_sClass.GetLength() - 1 - m_sClass.Find(10));
+    m_sClass = m_sClass.Left(m_sClass.Find(40));
 }
 // PC 0x00756FE0 GOG 0x007570A0
 void CSWGuiLevelUpCharGen::SetNameString(const CExoString& sName)

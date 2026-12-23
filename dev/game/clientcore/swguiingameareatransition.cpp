@@ -90,7 +90,7 @@ void CSWGuiInGameAreaTransition::SetTransitionObject(OBJECT_ID oidObject,
                 int nDash;
                 {
                     CExoString sDash("-");
-                    nDash = sName.Find(sDash, 0);
+                    nDash = sName.Find(sDash);
                 }
                 if (nDash != -1)
                 {

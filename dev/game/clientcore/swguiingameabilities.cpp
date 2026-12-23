@@ -889,7 +889,7 @@ void CSWGuiInGameAbilities::CreateSkillList()
                 cSkill.m_pSkill = pSkill;
                 cSkill.m_nRank = pCreature->m_pStats->GetSkillRank(i, NULL, TRUE);
                 cSkill.m_nBonus =
-                    pCreature->m_pStats->GetSkillRank(i, NULL, FALSE) - cSkill.m_nRank;
+                    pCreature->m_pStats->GetSkillRank(i, NULL) - cSkill.m_nRank;
                 m_lstSkills.Add(cSkill);
                 pEntry->SetSkill(i, CSWGuiInGameSkillEntry::ABILITY_SKILL);
                 pEntry++;
@@ -916,7 +916,7 @@ void CSWGuiInGameAbilities::SetDescription(unsigned long nStrRef)
     }
     STR_RES strDescription;
 
-    g_pTlkTable->Fetch(nStrRef, strDescription, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nStrRef, strDescription);
     m_lblDescription.m_cText.m_cParams.SetText(strDescription.m_sString);
     UpdateDescriptionListBox(strDescription.m_sString.GetLength() > 0);
 }

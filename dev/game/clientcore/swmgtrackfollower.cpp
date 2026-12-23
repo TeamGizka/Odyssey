@@ -52,21 +52,21 @@ void CSWTrackFollower::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
 
     CSWMiniGameObject::LoadScripts(pGFF, pStruct, structScripts);
     SetScriptName(5, pGFF->ReadFieldCResRef(&structScripts, "OnDamage",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(6, pGFF->ReadFieldCResRef(&structScripts, "OnDeath",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(7, pGFF->ReadFieldCResRef(&structScripts, "OnFire",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(8, pGFF->ReadFieldCResRef(&structScripts, "OnHitObstacle",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(9, pGFF->ReadFieldCResRef(&structScripts, "OnTrackLoop",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(10, pGFF->ReadFieldCResRef(&structScripts, "OnAccelerate",
-                                             bSuccess, ""));
+                                             bSuccess));
     SetScriptName(11, pGFF->ReadFieldCResRef(&structScripts, "OnBrake",
-                                             bSuccess, ""));
+                                             bSuccess));
     SetScriptName(12, pGFF->ReadFieldCResRef(&structScripts, "OnHitWorld",
-                                             bSuccess, ""));
+                                             bSuccess));
 }
 // PC 0x006C1A90 GOG 0x006C1870 Xbox 0x000A5BA0
 float CSWTrackFollower::SetSpeed(float fSpeed)
@@ -704,7 +704,7 @@ void CSWTrackFollower::Update(float fTime)
             vPosition = m_lstModels[0].m_pModel->GetPosition();
         }
         Vector vSoundPosition = vPosition;
-        m_apSoundSources[0]->SetPosition(vSoundPosition, 0.0f);
+        m_apSoundSources[0]->SetPosition(vSoundPosition);
     }
 }
 // PC 0x006C2EA0 GOG 0x006C2CD0 Xbox 0x000A6F50
@@ -1123,14 +1123,13 @@ void CSWTrackFollower::LoadSounds(CResGFF* pGFF, CResStruct* pStruct,
     {
         CExoSoundSource* pSource =
             SetSoundName(SOUND_ENGINE, pGFF->ReadFieldCResRef(&structSounds, "Engine",
-                                                   bSuccess, ""));
+                                                   bSuccess));
         if (pSource != NULL)
         {
             pSource->SetLooping(TRUE);
         }
     }
-    SetSoundName(SOUND_DEATH, pGFF->ReadFieldCResRef(&structSounds, "Death", bSuccess,
-                                           ""));
+    SetSoundName(SOUND_DEATH, pGFF->ReadFieldCResRef(&structSounds, "Death", bSuccess));
 }
 // PC 0x006C35E0 GOG 0x006C3410 Xbox 0x000A7710
 CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
@@ -1151,9 +1150,9 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
             }
             if (resRef.IsValid())
             {
-                m_apSoundSources[nSound]->SetResRef(resRef, TRUE);
+                m_apSoundSources[nSound]->SetResRef(resRef);
                 m_apSoundSources[nSound]->Set3D(TRUE);
-                m_apSoundSources[nSound]->SetPosition(GetPosition(), 0.0f);
+                m_apSoundSources[nSound]->SetPosition(GetPosition());
                 m_apSoundSources[nSound]->SetVolume(m_aSounds[nSound].m_nVolume);
                 if (AsPlayer())
                 {
@@ -1178,7 +1177,7 @@ CExoSoundSource* CSWTrackFollower::SetSoundName(int nSound,
         {
             m_apSoundSources[nSound] = new CExoSoundSource(resRef);
             m_apSoundSources[nSound]->Set3D(TRUE);
-            m_apSoundSources[nSound]->SetPosition(GetPosition(), 0.0f);
+            m_apSoundSources[nSound]->SetPosition(GetPosition());
             m_apSoundSources[nSound]->SetVolume(m_aSounds[nSound].m_nVolume);
             if (AsPlayer())
             {
@@ -1331,7 +1330,7 @@ int CSWMiniPlayer::LoadGun(CResGFF* pGFF, CResStruct* pStruct)
         return 0;
     }
 
-    resGun = pGFF->ReadFieldCResRef(pStruct, "Gun_Model", bSuccess, "");
+    resGun = pGFF->ReadFieldCResRef(pStruct, "Gun_Model", bSuccess);
     if (!resGun.IsValid())
     {
         return 0;
@@ -1353,30 +1352,29 @@ int CSWMiniPlayer::LoadGun(CResGFF* pGFF, CResStruct* pStruct)
         return 0;
     }
 
-    bullet.m_nDamage = pGFF->ReadFieldDWORD(&structBullet, "Damage", bSuccess, 0);
+    bullet.m_nDamage = pGFF->ReadFieldDWORD(&structBullet, "Damage", bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
-    bullet.m_fLifeSpan = pGFF->ReadFieldFLOAT(&structBullet, "Lifespan", bSuccess,
-                                            0.0f);
+    bullet.m_fLifeSpan = pGFF->ReadFieldFLOAT(&structBullet, "Lifespan", bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
     bullet.m_fRateOfFire = pGFF->ReadFieldFLOAT(&structBullet, "Rate_Of_Fire",
-                                              bSuccess, 0.0f);
+                                              bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
-    bullet.m_fSpeed = pGFF->ReadFieldFLOAT(&structBullet, "Speed", bSuccess, 0.0f);
+    bullet.m_fSpeed = pGFF->ReadFieldFLOAT(&structBullet, "Speed", bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
     bullet.m_nTargetType = pGFF->ReadFieldDWORD(&structBullet, "Target_Type",
-                                              bSuccess, 0);
+                                              bSuccess);
     if (!bSuccess)
     {
         return 0;
@@ -1453,32 +1451,31 @@ int CSWMiniEnemy::LoadGun(CResGFF* pGFF, CResStruct* pStruct)
         return 0;
     }
 
-    resGun = pGFF->ReadFieldCResRef(pStruct, "Gun_Model", bSuccess, "");
+    resGun = pGFF->ReadFieldCResRef(pStruct, "Gun_Model", bSuccess);
     if (!resGun.IsValid())
     {
         return 0;
     }
 
     params.m_fSensingRadius = pGFF->ReadFieldFLOAT(pStruct, "Sensing_Radius",
-                                                 bSuccess, 0.0f);
+                                                 bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
     params.m_fHorizontalSpread = pGFF->ReadFieldFLOAT(pStruct, "Horiz_Spread",
-                                                    bSuccess, 0.0f);
+                                                    bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
     params.m_fVerticalSpread = pGFF->ReadFieldFLOAT(pStruct, "Vert_Spread",
-                                                  bSuccess, 0.0f);
+                                                  bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
-    params.m_fInaccuracy = pGFF->ReadFieldFLOAT(pStruct, "Inaccuracy", bSuccess,
-                                              0.0f);
+    params.m_fInaccuracy = pGFF->ReadFieldFLOAT(pStruct, "Inaccuracy", bSuccess);
 
     bSuccess = pGFF->GetStructFromStruct(&structBullet, pStruct, "Bullet");
     if (!bSuccess)
@@ -1496,30 +1493,29 @@ int CSWMiniEnemy::LoadGun(CResGFF* pGFF, CResStruct* pStruct)
         return 0;
     }
 
-    bullet.m_nDamage = pGFF->ReadFieldDWORD(&structBullet, "Damage", bSuccess, 0);
+    bullet.m_nDamage = pGFF->ReadFieldDWORD(&structBullet, "Damage", bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
-    bullet.m_fLifeSpan = pGFF->ReadFieldFLOAT(&structBullet, "Lifespan", bSuccess,
-                                            0.0f);
+    bullet.m_fLifeSpan = pGFF->ReadFieldFLOAT(&structBullet, "Lifespan", bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
     bullet.m_fRateOfFire = pGFF->ReadFieldFLOAT(&structBullet, "Rate_Of_Fire",
-                                              bSuccess, 0.0f);
+                                              bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
-    bullet.m_fSpeed = pGFF->ReadFieldFLOAT(&structBullet, "Speed", bSuccess, 0.0f);
+    bullet.m_fSpeed = pGFF->ReadFieldFLOAT(&structBullet, "Speed", bSuccess);
     if (!bSuccess)
     {
         return 0;
     }
     bullet.m_nTargetType = pGFF->ReadFieldDWORD(&structBullet, "Target_Type",
-                                              bSuccess, 0);
+                                              bSuccess);
     if (!bSuccess)
     {
         return 0;
@@ -1634,12 +1630,12 @@ int CSWTrackFollower::Load(CResGFF* pGFF, CResStruct* pStruct)
     CResList listGunBanks;
     CResStruct structChild;
 
-    SetHitPoints(pGFF->ReadFieldDWORD(pStruct, "Hit_Points", bSuccess, 0));
-    SetMaxHitPoints(pGFF->ReadFieldDWORD(pStruct, "Max_HPs", bSuccess, 0));
+    SetHitPoints(pGFF->ReadFieldDWORD(pStruct, "Hit_Points", bSuccess));
+    SetMaxHitPoints(pGFF->ReadFieldDWORD(pStruct, "Max_HPs", bSuccess));
     SetSphereRadius(pGFF->ReadFieldFLOAT(pStruct, "Sphere_Radius", bSuccess, -1.0f));
     SetLooping(pGFF->ReadFieldINT(pStruct, "Num_Loops", bSuccess, LOOP_UNSPECIFIED));
-    m_nBumpDamage = pGFF->ReadFieldINT(pStruct, "Bump_Damage", bSuccess, 0);
-    SetInvincibility(pGFF->ReadFieldFLOAT(pStruct, "Invince_Period", bSuccess, 0.0f));
+    m_nBumpDamage = pGFF->ReadFieldINT(pStruct, "Bump_Damage", bSuccess);
+    SetInvincibility(pGFF->ReadFieldFLOAT(pStruct, "Invince_Period", bSuccess));
 
     bSuccess = pGFF->GetList(&listGunBanks, pStruct, "Gun_Banks");
     if (bSuccess)
@@ -1703,7 +1699,7 @@ void CSWTrackFollower::Go()
             CExoSoundSource* pSound = m_apSoundSources[i];
             if (pSound != NULL && !pSound->IsHardwarePlayingSoundPleaseDontUseThis())
             {
-                pSound->SetPosition(GetPosition(), 0.0f);
+                pSound->SetPosition(GetPosition());
                 pSound->Play();
             }
         }
@@ -1744,23 +1740,23 @@ int CSWMiniPlayer::Load(CResGFF* pGFF, CResStruct* pStruct)
     }
 
     m_vTunnelPos = Vector(
-        pGFF->ReadFieldFLOAT(pStruct, "TunnelXPos", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "TunnelYPos", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "TunnelZPos", bSuccess, 0.0f));
+        pGFF->ReadFieldFLOAT(pStruct, "TunnelXPos", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "TunnelYPos", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "TunnelZPos", bSuccess));
     m_vTunnelNeg = Vector(
-        pGFF->ReadFieldFLOAT(pStruct, "TunnelXNeg", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "TunnelYNeg", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "TunnelZNeg", bSuccess, 0.0f));
+        pGFF->ReadFieldFLOAT(pStruct, "TunnelXNeg", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "TunnelYNeg", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "TunnelZNeg", bSuccess));
     m_vTunnelInfinite = pGFF->ReadFieldVector(pStruct, "TunnelInfinite", bSuccess,
                                               Vector(0.0f, 0.0f, 0.0f));
     SetOrigin(Vector(
-        pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_X", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_Y", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_Z", bSuccess, 0.0f)));
+        pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_X", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_Y", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "Start_Offset_Z", bSuccess)));
     m_vTargetOffset = Vector(
-        pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_X", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Y", bSuccess, 0.0f),
-        pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Z", bSuccess, 0.0f));
+        pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_X", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Y", bSuccess),
+        pGFF->ReadFieldFLOAT(pStruct, "Target_Offset_Z", bSuccess));
     return 1;
 }
 // PC 0x006C4C20 GOG 0x006C4A50 Xbox 0x000A8CB0
@@ -1773,7 +1769,7 @@ int CSWMiniEnemy::Load(CResGFF* pGFF, CResStruct* pStruct)
         return 0;
     }
 
-    m_bTrigger = pGFF->ReadFieldBYTE(pStruct, "Trigger", bSuccess, 0);
+    m_bTrigger = pGFF->ReadFieldBYTE(pStruct, "Trigger", bSuccess);
     return 1;
 }
 // PC 0x006C4C70 GOG 0x006C4AA0 Xbox 0x000A8D00

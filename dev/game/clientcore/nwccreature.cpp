@@ -264,7 +264,7 @@ void CSWCCreature::GetSelfForcePowers(
     {
         nItemMask = pServerCreature->GetForceItemMask();
         if (pServerCreature->m_bBodyFuel)
-            nForcePoints = pServerCreature->GetCurrentHitPoints(FALSE);
+            nForcePoints = pServerCreature->GetCurrentHitPoints();
         else
             nForcePoints = (short)(pServerCreature->m_pStats->m_nCurrentForcePoints +
                 pServerCreature->m_pStats->m_nTemporaryForcePoints);
@@ -290,7 +290,7 @@ void CSWCCreature::GetSelfForcePowers(
                 break;
             }
         }
-        nHitPoints = pServerCreature->GetCurrentHitPoints(FALSE);
+        nHitPoints = pServerCreature->GetCurrentHitPoints();
         nForm = pServerCreature->m_nCurrentForm;
         nCharismaModifier = pServerCreature->m_pStats->m_nCharismaModifier;
     }
@@ -1139,12 +1139,12 @@ void CSWCCreature::SaveCharGenCreature()
     CExoString sName = GetStats()->GetFirstName() + " " + GetStats()->GetLastName();
     while (!sName.IsEmpty() && sName[sName.GetLength() - 1] == ' ')
         sName = sName.SubString(0, sName.GetLength() - 1);
-    locString.AddString(0, sName, 0);
+    locString.AddString(0, sName);
     pGFF->WriteFieldCExoLocString(&topStruct, locString, "FirstName");
     sName = "";
-    locString.AddString(0, sName, 0);
+    locString.AddString(0, sName);
     pGFF->WriteFieldCExoLocString(&topStruct, locString, "LastName");
-    locString.AddString(0, GetStats()->m_sDescription, 0);
+    locString.AddString(0, GetStats()->m_sDescription);
     pGFF->WriteFieldCExoLocString(&topStruct, locString, "Description");
     pGFF->WriteFieldDWORD(&topStruct, GetGold(), "Gold");
     pGFF->WriteFieldINT(&topStruct, 1, "PlayerCreated");
@@ -2585,14 +2585,14 @@ CExoString CSWCCreature::GetSaveCreatureFilename(const CExoString& sFirstName,
 
     sBaseName = GetStats()->GetFirstName() + GetStats()->GetLastName();
     sBaseName = sBaseName.SubString(0, 16);
-    sBaseName.StripNonAlphaNumeric(TRUE, FALSE, FALSE);
+    sBaseName.StripNonAlphaNumeric();
     if (sBaseName[0] == 0)
         sBaseName = "0";
     sFilename = sBaseName;
 
     while (1)
     {
-        if (!g_pExoResMan->Exists(sFilename.CStr(), RESTYPE_BIC, (unsigned long*)NULL))
+        if (!g_pExoResMan->Exists(sFilename.CStr(), RESTYPE_BIC))
             break;
         sSuffix = CExoString(nSuffix);
         sBaseName = sBaseName.SubString(0, 16 - sSuffix.GetLength());
@@ -5318,7 +5318,7 @@ void CSWCCreature::GetHostileForcePowers(
         unsigned long nItemMask = pServerCreature->GetForceItemMask();
         unsigned long nForcePoints;
         if (pServerCreature->m_bBodyFuel)
-            nForcePoints = pServerCreature->GetCurrentHitPoints(FALSE);
+            nForcePoints = pServerCreature->GetCurrentHitPoints();
         else
             nForcePoints = (short)(pServerCreature->m_pStats->m_nCurrentForcePoints +
                 pServerCreature->m_pStats->m_nTemporaryForcePoints);
@@ -5356,7 +5356,7 @@ void CSWCCreature::GetHostileForcePowers(
                         break;
                     }
                 }
-                nHitPoints = pServerCreature->GetCurrentHitPoints(FALSE);
+                nHitPoints = pServerCreature->GetCurrentHitPoints();
                 nForm = pServerCreature->m_nCurrentForm;
                 nCharismaModifier = pServerCreature->m_pStats->m_nCharismaModifier;
             }
@@ -5551,8 +5551,8 @@ void CSWCCreature::CreateUsableItemEntry(  // PC 0x00667B60 GOG 0x00667900
         {
             sName.Format("%s ", sName.CStr());
         }
-        int nTokenStart = sName.Find('<', 0);
-        int nBraceStart = sName.Find('{', 0);
+        int nTokenStart = sName.Find('<');
+        int nBraceStart = sName.Find('{');
         if (nTokenStart != -1 || nBraceStart != -1)
         {
             g_pSWTlkTable->ParseStr(sName,
@@ -5576,7 +5576,7 @@ void CSWCCreature::CreateUsableItemEntry(  // PC 0x00667B60 GOG 0x00667900
         {
             CSWItemProperty* pProperty;
             pItem->GetPropertyByType(&pProperty,
-                CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0);
+                CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM);
             lstActions[nEntry].m_bEnabled = (unsigned char)pProperty->m_bUseable;
         }
     }
@@ -7450,7 +7450,7 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663
                 pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MINE)
             {
                 bUsable = pItem->GetPropertyByType(&pProperty,
-                         CSWItemProperty::ITEM_PROPERTY_TRAP, 0)
+                         CSWItemProperty::ITEM_PROPERTY_TRAP)
                        ? ((unsigned char)pProperty->m_bUseable
                           ? pCreature->m_pStats->GetCanUseSkill(CSWSkill::SKILL_DEMOLITIONS) : FALSE)
                        : TRUE;
@@ -7461,7 +7461,7 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663
             else
             {
                 if (!pItem->GetPropertyByType(&pProperty,
-                                              CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
+                                              CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
                     return FALSE;
                 pBaseItem = pItem->GetBaseItem();
                 if (pBaseItem != NULL)
@@ -7494,7 +7494,7 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663
                 pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MINE)
             {
                 bUsable = pItem->GetPropertyByType(&pProperty,
-                         CSWItemProperty::ITEM_PROPERTY_TRAP, 0)
+                         CSWItemProperty::ITEM_PROPERTY_TRAP)
                        ? ((unsigned char)pProperty->m_bUseable
                           ? pCreature->m_pStats->GetCanUseSkill(CSWSkill::SKILL_DEMOLITIONS) : FALSE)
                        : TRUE;
@@ -7511,7 +7511,7 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663
                      pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC))
                 {
                     if (pItem->GetPropertyByType(&pProperty,
-                            CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0) &&
+                            CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) &&
                         !(unsigned char)pProperty->m_bUseable)
                         return FALSE;
                     if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC)
@@ -7521,7 +7521,7 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00663
                         CSWRace::CRACE_HUMAN) != 0;
                 }
                 if (!pItem->GetPropertyByType(&pProperty,
-                                              CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0) ||
+                                              CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) ||
                     !(unsigned char)pProperty->m_bUseable)
                     return FALSE;
                 pBaseItem = pItem->GetBaseItem();
@@ -8429,7 +8429,7 @@ void CSWCCreature::PlayRollingFootstepSound(BOOL bRunning)
 {
     if (m_pRollingFootstepSound)
     {
-        m_pRollingFootstepSound->SetPosition(m_vPosition, 0.0f);
+        m_pRollingFootstepSound->SetPosition(m_vPosition);
 
         if (!m_bRollingFootstepPlaying ||
             m_bRollingFootstepRunning != bRunning)
@@ -9415,7 +9415,7 @@ void CSWCCreature::AIUpdate()
     if (m_nCombatState == COMBAT_STATE_ACTIVE)
     {
         CSWSCreature* pServerCreature = GetServerCreature();
-        if (pServerCreature != NULL && pServerCreature->GetCurrentHitPoints(FALSE) > 0)
+        if (pServerCreature != NULL && pServerCreature->GetCurrentHitPoints() > 0)
         {
             CSWInventory* pInventory = pServerCreature->m_pInventory;
             if (pInventory != NULL)
@@ -9652,7 +9652,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
         if (pItem->m_bPlotObject)
         {
             if (!pItem->GetPropertyByType(&pProperty,
-                                          CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
+                                          CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
                 return 0;
             pBaseItem = pItem->GetBaseItem();
             if (pBaseItem != NULL)
@@ -9681,7 +9681,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
                 pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC)
             {
                 if (pItem->GetPropertyByType(&pProperty,
-                        CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0) &&
+                        CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) &&
                     !(unsigned char)pProperty->m_bUseable)
                     return 0;
                 if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC)
@@ -9691,7 +9691,7 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)  // Xbox 0x0004
                     CSWRace::CRACE_HUMAN) != 0;
             }
             if (!pItem->GetPropertyByType(&pProperty,
-                                          CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0) ||
+                                          CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) ||
                 !(unsigned char)pProperty->m_bUseable)
                 return 0;
             pBaseItem = pItem->GetBaseItem();
@@ -9750,8 +9750,8 @@ void CSWCCreature::CreateUsableItemEntry(  // Xbox 0x00046C50
         {
             sName.Format("%s ", sName.CStr());
         }
-        int nTokenStart = sName.Find('<', 0);
-        int nBraceStart = sName.Find('{', 0);
+        int nTokenStart = sName.Find('<');
+        int nBraceStart = sName.Find('{');
         if (nTokenStart != -1 || nBraceStart != -1)
         {
             g_pSWTlkTable->ParseStr(sName,
@@ -9772,7 +9772,7 @@ void CSWCCreature::CreateUsableItemEntry(  // Xbox 0x00046C50
         {
             CSWItemProperty* pProperty;
             pItem->GetPropertyByType(&pProperty,
-                CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0);
+                CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM);
             lstActions[nEntry].m_bEnabled = (unsigned char)pProperty->m_bUseable;
         }
     }

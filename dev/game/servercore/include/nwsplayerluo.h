@@ -198,7 +198,6 @@ public:
     BOOL GetTrapFlagged() { return m_bTrapFlagged; }  // Xbox 0x001FB640
     int m_nFaction;
     BOOL m_bLocked;
-    BOOL GetLocked() { return m_bLocked; }
     BOOL m_bPlotObject;
     unsigned char m_nAIStateReputation;
     BOOL m_bSeen;

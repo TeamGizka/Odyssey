@@ -21,13 +21,13 @@ CSWSkill::~CSWSkill()
 CExoString CSWSkill::GetNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x0061A090 GOG 0x0061A070 Xbox 0x000CF0F0
 CExoString CSWSkill::GetDescriptionText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes);
     return strRes.m_sString;
 }

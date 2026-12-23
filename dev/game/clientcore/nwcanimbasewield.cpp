@@ -527,11 +527,11 @@ void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
             if (pItem != NULL && pItem->GetModel(ITEM_MODEL_MAIN, TRUE) != NULL)
             {
                 m_pTorchSound->SetPosition(
-                    pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPosition(), 0.0f);
+                    pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)->GetPosition());
             }
             else if (m_pModel != NULL)
             {
-                m_pTorchSound->SetPosition(m_pModel->GetPosition(), 0.0f);
+                m_pTorchSound->SetPosition(m_pModel->GetPosition());
             }
         }
     }

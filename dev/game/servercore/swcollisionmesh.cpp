@@ -70,7 +70,7 @@ static char* ConvertRooms(char* szArgs)
 {
     CExoString sLayout;
     CExoString sArgs(szArgs);
-    int nSpace = sArgs.Find(' ', 0);
+    int nSpace = sArgs.Find(' ');
     sLayout = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
     if (ConvertRoomWalkMeshes(CResRef(sLayout), sArgs) == TRUE)
@@ -118,7 +118,7 @@ static char* ConvertDoor(char* szArgs)
 {
     CExoString sDoor;
     CExoString sArgs(szArgs);
-    int nSpace = sArgs.Find(' ', 0);
+    int nSpace = sArgs.Find(' ');
     sDoor = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
     if (ConvertDoorWalkMeshes(CResRef(sDoor), sArgs) == 1)
@@ -159,7 +159,7 @@ static char* ConvertPlaceable(char* szArgs)
 {
     CExoString sPlaceable;
     CExoString sArgs(szArgs);
-    int nSpace = sArgs.Find(' ', 0);
+    int nSpace = sArgs.Find(' ');
     sPlaceable = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
     if (ConvertPlaceableWalkMesh(CResRef(sPlaceable), sArgs) == 1)
@@ -237,7 +237,7 @@ int CSWCollisionMesh::LoadMesh(int nType)
     CResRef cResRef;
 
     GetResourceForBinaryWalkMesh(cResRef);
-    if (g_pExoResMan->Exists(cResRef, m_nBinaryResType, (unsigned long*)NULL))
+    if (g_pExoResMan->Exists(cResRef, m_nBinaryResType))
     {
         CResBWM* pRes =
             (CResBWM*)g_pExoResMan->GetResObject(cResRef, m_nBinaryResType);
@@ -273,7 +273,7 @@ int CSWCollisionMesh::LoadMesh(int nType)
     else
     {
         GetResourceForTextWalkMesh(cResRef);
-        if (g_pExoResMan->Exists(cResRef, m_nTextResType, (unsigned long*)NULL))
+        if (g_pExoResMan->Exists(cResRef, m_nTextResType))
         {
             CResMDL* pRes =
                 (CResMDL*)g_pExoResMan->GetResObject(cResRef, m_nTextResType);

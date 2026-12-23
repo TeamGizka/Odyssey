@@ -749,7 +749,7 @@ BOOL CSWParty::IsPartyHealthy()
     {
         return FALSE;
     }
-    if (pLeader->GetCurrentHitPoints(FALSE) <= 0)
+    if (pLeader->GetCurrentHitPoints() <= 0)
     {
         return FALSE;
     }
@@ -764,7 +764,7 @@ BOOL CSWParty::IsPartyHealthy()
             pMember = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
                 g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
                     pMemberData->m_oidCreature));
-            if (pMember != NULL && pMember->GetCurrentHitPoints(FALSE) <= 0)
+            if (pMember != NULL && pMember->GetCurrentHitPoints() <= 0)
             {
                 return FALSE;
             }

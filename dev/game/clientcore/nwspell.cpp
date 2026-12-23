@@ -632,6 +632,6 @@ int CSWSpell::GetAdjustedForcePoints(unsigned long nLevel, BOOL bAdjust, int nRo
 CExoString CSWSpell::GetSpellNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameStrRef, strRes);
     return strRes.m_sString;
 }

@@ -97,7 +97,7 @@ void CSWGuiPowersFeatsSkillsDebugMenu::OnSkillPicked(CSWGuiControl* pControl)
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            char nLevel = pStats->GetLevel(FALSE);
+            char nLevel = pStats->GetLevel();
             pStats->SetSkillRank(i, nLevel + 3);
         }
         HideMenu();

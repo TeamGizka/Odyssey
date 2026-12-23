@@ -159,7 +159,7 @@ int CScriptCompilerInternal::CleanUpDuringCompile(int nReturnValue)
 int CScriptCompilerInternal::PrintParseSourceError(int nChar, int nError)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(-nError, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(-nError, strRes);
 
     CExoString sFileName = m_pcIncludeFileStack[m_nCompileFileLevel - 1].m_sFileName;
     CExoString sErrorText;

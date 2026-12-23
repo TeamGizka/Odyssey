@@ -1332,13 +1332,13 @@ void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x
     {
         memset(m_aMoviesShown, 0, sizeof(m_aMoviesShown));
     }
-    m_nCurSithLord = pGFF->ReadFieldBYTE(pStruct, "CurSithLord", bSuccess, 0);
-    m_nGameCompleted = pGFF->ReadFieldBYTE(pStruct, "GameCompleted", bSuccess, 0);
-    m_nUnlockedSongs = pGFF->ReadFieldDWORD(pStruct, "UnlockedSongs", bSuccess, 0);
-    m_nPCGender = pGFF->ReadFieldBYTE(pStruct, "PCGender", bSuccess, 0);
-    m_nAppearanceType = pGFF->ReadFieldWORD(pStruct, "AppearanceType", bSuccess, 0);
-    m_nBodyVariation = pGFF->ReadFieldBYTE(pStruct, "BodyVariation", bSuccess, 0);
-    m_nTextureVariation = pGFF->ReadFieldBYTE(pStruct, "TextureVariation", bSuccess, 0);
+    m_nCurSithLord = pGFF->ReadFieldBYTE(pStruct, "CurSithLord", bSuccess);
+    m_nGameCompleted = pGFF->ReadFieldBYTE(pStruct, "GameCompleted", bSuccess);
+    m_nUnlockedSongs = pGFF->ReadFieldDWORD(pStruct, "UnlockedSongs", bSuccess);
+    m_nPCGender = pGFF->ReadFieldBYTE(pStruct, "PCGender", bSuccess);
+    m_nAppearanceType = pGFF->ReadFieldWORD(pStruct, "AppearanceType", bSuccess);
+    m_nBodyVariation = pGFF->ReadFieldBYTE(pStruct, "BodyVariation", bSuccess);
+    m_nTextureVariation = pGFF->ReadFieldBYTE(pStruct, "TextureVariation", bSuccess);
 }
 
 void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x0005E400

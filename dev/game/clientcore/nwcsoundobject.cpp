@@ -133,34 +133,34 @@ void CSWCSoundObject::LoadFromMessage(CSWCMessage* pMessage)
     m_nVolume = pMessage->ReadBYTE(8);
     m_nVolumeVariation = pMessage->ReadBYTE(8);
     m_nTimeOfDay = pMessage->ReadBYTE(8);
-    fValue = pMessage->ReadFLOAT(1.0f, 32);
+    fValue = pMessage->ReadFLOAT();
     m_fPitchVariation = fValue;
-    fValue = pMessage->ReadFLOAT(1.0f, 32);
+    fValue = pMessage->ReadFLOAT();
     m_fFixedVariance = fValue;
-    m_nHourMask = pMessage->ReadDWORD(32);
+    m_nHourMask = pMessage->ReadDWORD();
     m_nGeneratedType = pMessage->ReadBYTE(8);
-    m_nInterval = pMessage->ReadDWORD(32);
-    m_nIntervalVariation = pMessage->ReadDWORD(32);
-    float fMinDistance = pMessage->ReadFLOAT(1.0f, 32);
-    float fMaxDistance = pMessage->ReadFLOAT(1.0f, 32);
+    m_nInterval = pMessage->ReadDWORD();
+    m_nIntervalVariation = pMessage->ReadDWORD();
+    float fMinDistance = pMessage->ReadFLOAT();
+    float fMaxDistance = pMessage->ReadFLOAT();
     SetDistance(fMinDistance, fMaxDistance);
     m_bContinuous = pMessage->ReadBOOL();
     m_bRandomOrder = pMessage->ReadBOOL();
     m_bRandomPosition = pMessage->ReadBOOL();
-    fValue = pMessage->ReadFLOAT(1.0f, 32);
+    fValue = pMessage->ReadFLOAT();
     m_fRandomRangeX = fValue;
-    fValue = pMessage->ReadFLOAT(1.0f, 32);
+    fValue = pMessage->ReadFLOAT();
     m_fRandomRangeY = fValue;
-    vPosition.m_fX = pMessage->ReadFLOAT(1.0f, 32);
-    vPosition.m_fY = pMessage->ReadFLOAT(1.0f, 32);
-    vPosition.m_fZ = pMessage->ReadFLOAT(1.0f, 32);
+    vPosition.m_fX = pMessage->ReadFLOAT();
+    vPosition.m_fY = pMessage->ReadFLOAT();
+    vPosition.m_fZ = pMessage->ReadFLOAT();
     m_fHeight = vPosition.m_fZ;
     SetPosition(vPosition);
 
-    unsigned short nSounds = pMessage->ReadWORD(16);
+    unsigned short nSounds = pMessage->ReadWORD();
     for (unsigned short nSound = 0; nSound < nSounds; nSound++)
     {
-        m_pSounds->Add(pMessage->ReadCResRef(16));
+        m_pSounds->Add(pMessage->ReadCResRef());
     }
     m_bFirstSound = TRUE;
     m_nSoundTimer = 0;
@@ -205,7 +205,7 @@ void CSWCSoundObject::ChangePosition(const Vector& vPosition)
     vSource.m_fZ += m_fHeight;
     if (!m_bStreaming)
     {
-        m_pSoundSource->SetPosition(vSource, 0.0f);
+        m_pSoundSource->SetPosition(vSource);
     }
     else
     {

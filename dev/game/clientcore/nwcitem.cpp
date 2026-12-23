@@ -571,13 +571,13 @@ CExoString CSWCItem::GetName(BOOL bFullName)
 
     int nNameStrRef =
         g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_nName;
-    g_pTlkTable->Fetch(nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nNameStrRef, strRes);
     sName = strRes.m_sString;
 
     if (!m_bIdentified)
     {
 
-        g_pTlkTable->Fetch(0, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(0, strRes);
         CExoString sSpace(" ");
         sName = sName + sSpace + strRes.m_sString;
     }
@@ -689,7 +689,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
             m_pPowerSound = new CExoSoundSource(
                 g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_sPoweredSnd);
             m_pPowerSound->Set3D(TRUE);
-            m_pPowerSound->SetPosition(vPosition, 0.0f);
+            m_pPowerSound->SetPosition(vPosition);
         }
         unsigned short nTransitionAnimation;
         unsigned short nIdleAnimation;
@@ -702,7 +702,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
                 m_pPowerSound->SetPriorityGroup(CExoSound::PRIORITY_GROUP_POWERED_ITEM);
                 m_pPowerSound->SetLooping(TRUE);
                 m_pPowerSound->Set3D(TRUE);
-                m_pPowerSound->SetPosition(vPosition, 0.0f);
+                m_pPowerSound->SetPosition(vPosition);
                 m_pPowerSound->Play();
             }
         }

@@ -61,7 +61,7 @@ CExoString CSWCMessage::ReadCExoLocStringClient(CResRef& cResRef,
     {
         STR_RES strRes;
         unsigned char nGender = ReadBYTE(8);
-        unsigned long nStrRef = ReadDWORD(32);
+        unsigned long nStrRef = ReadDWORD();
 
         if (!g_pTlkTable->Fetch(nStrRef, strRes, nGender))
         {
@@ -76,7 +76,7 @@ CExoString CSWCMessage::ReadCExoLocStringClient(CResRef& cResRef,
         return strRes.m_sString;
     }
 
-    return ReadCExoString(32);
+    return ReadCExoString();
 }
 
 // Dead code: not in the PC executable

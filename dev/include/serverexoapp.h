@@ -49,7 +49,7 @@ public:
     void DestroyExoAppInternal();
 
     virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
-                                  BOOL bGuaranteed);
+                                  BOOL bGuaranteed = FALSE);
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                               unsigned long nSize, BOOL bGuaranteed);
     virtual float GetFPS()  // PC 0x004DC860 GOG 0x004DC520 Xbox 0x00171AB0
@@ -83,9 +83,9 @@ public:
     BOOL SaveGame(unsigned long nSlot, const CExoString& sName,
                   CSWSPlayer* pPlayer, BOOL bAutoSave);
     BOOL LoadGame(unsigned long nSlot, const CExoString& sName,
-                  const CExoString& sModule, CSWSPlayer* pPlayer);
+                  const CExoString& sModule, CSWSPlayer* pPlayer = NULL);
     BOOL LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
-                            CResRef cResRef, void* pData, unsigned long nSize);
+                            CResRef cResRef, void* pData = NULL, unsigned long nSize = 0);
     BOOL LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess);
     CSWSItem* GetItemByGameObjectID(OBJECT_ID oidObject);
     CSWSCreature* GetCreatureByGameObjectID(OBJECT_ID oidObject);
@@ -104,9 +104,9 @@ public:
     void ChangePlayerGameObject(OBJECT_ID oidObject);
     int GetPlayerLanguage(unsigned long nPlayerId);
     int GetModuleLanguage();
-    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
+    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject = OBJECT_INVALID);
     BOOL MainLoop();
-    void Shutdown(BOOL bExit, BOOL bSave);
+    void Shutdown(BOOL bExit, BOOL bSave = FALSE);
     BOOL UnloadModule();
     BOOL LoadModule(const CExoString& sModule, CSWSPlayer* pPlayer);
     BOOL RunModule();

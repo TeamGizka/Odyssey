@@ -202,15 +202,15 @@ void CSWMiniGameObject::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
     BOOL bSuccess;
 
     SetScriptName(0, pGFF->ReadFieldCResRef(&structScripts, "OnCreate",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(1, pGFF->ReadFieldCResRef(&structScripts, "OnHitBullet",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(2, pGFF->ReadFieldCResRef(&structScripts, "OnHitFollower",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(3, pGFF->ReadFieldCResRef(&structScripts, "OnAnimEvent",
-                                            bSuccess, ""));
+                                            bSuccess));
     SetScriptName(4, pGFF->ReadFieldCResRef(&structScripts, "OnHeartbeat",
-                                            bSuccess, ""));
+                                            bSuccess));
 }
 // PC 0x006C16C0 GOG 0x006C14A0 Xbox 0x000B49A0
 CSWMiniGameObject::CSWMiniGameObject(unsigned long nType)

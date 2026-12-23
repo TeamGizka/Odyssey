@@ -179,8 +179,8 @@ void CSWGuiMainMenu::OnNewGamePicked(CSWGuiControl* pControl)
                     g_pExoResMan->CacheResource(sEffects, RESTYPE_ERF);
                 }
                 g_pExoResMan->AddResourceDirectory("MODULES:");
-                if (!g_pExoResMan->Exists(sModule, RESTYPE_MOD, (unsigned long*)0) &&
-                    !g_pExoResMan->Exists(sModule, RESTYPE_RIM, (unsigned long*)0))
+                if (!g_pExoResMan->Exists(sModule, RESTYPE_MOD) &&
+                    !g_pExoResMan->Exists(sModule, RESTYPE_RIM))
                 {
                     sModule = "001ebo";
                 }
@@ -398,10 +398,10 @@ CSWGuiMainMenu::~CSWGuiMainMenu()
     }
     m_lbModules.ClearItems();
 #ifdef _XBOX
-    if (g_pExoResMan->Exists("MAINMENU", RESTYPE_RIM, (unsigned long*)0))
+    if (g_pExoResMan->Exists("MAINMENU", RESTYPE_RIM))
 #else
     CResRef cMainMenu("MAINMENU");
-    if (g_pExoResMan->Exists(cMainMenu, RESTYPE_RIM, (unsigned long*)0))
+    if (g_pExoResMan->Exists(cMainMenu, RESTYPE_RIM))
 #endif
     {
         g_pExoResMan->m_bMainMenuImageLoaded = 1;
@@ -578,7 +578,7 @@ void CSWGuiMainMenu::PopulateModules()
     for (int nPkg = 1; nPkg < CTlkTable::NUM_CONTENT_PKGS; nPkg++)
     {
         sPath.Format("live%d", nPkg);
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sPath, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sPath).GetLength() > 0)
         {
             sPath = sPath + ":modules";
             g_pExoBase->GetDirectoryList(&lstMods, sPath, RESTYPE_MOD, FALSE, 1);
@@ -598,7 +598,7 @@ void CSWGuiMainMenu::PopulateModules()
         else
         {
             sRim = lstRims[nRim];
-            int nFound = sRim.Find(CExoString("_s.rim"), 0);
+            int nFound = sRim.Find(CExoString("_s.rim"));
             if (nFound != -1)
             {
                 nRim++;
@@ -612,7 +612,7 @@ void CSWGuiMainMenu::PopulateModules()
         else
         {
             sMod = lstMods[nMod];
-            int nFound = sMod.Find(CExoString("_s.rim"), 0);
+            int nFound = sMod.Find(CExoString("_s.rim"));
             if (nFound != -1)
             {
                 nMod++;
@@ -708,18 +708,18 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
 #ifdef _XBOX
-    if (g_pExoResMan->Exists("MAINMENU", RESTYPE_RIM, (unsigned long*)0))
+    if (g_pExoResMan->Exists("MAINMENU", RESTYPE_RIM))
     {
         g_pExoResMan->AddResourceImageFile("RIMSXBOX:MAINMENU");
     }
-    if (g_pExoResMan->Exists("MAINMENUDX", RESTYPE_RIM, (unsigned long*)0))
+    if (g_pExoResMan->Exists("MAINMENUDX", RESTYPE_RIM))
     {
         g_pExoResMan->AddResourceImageFile("RIMSXBOX:MAINMENUDX");
     }
 #else
     {
         CResRef cMainMenu("MAINMENU");
-        if (g_pExoResMan->Exists(cMainMenu, RESTYPE_RIM, (unsigned long*)0))
+        if (g_pExoResMan->Exists(cMainMenu, RESTYPE_RIM))
         {
             g_pExoResMan->AddResourceImageFile("RIMS:MAINMENU");
         }

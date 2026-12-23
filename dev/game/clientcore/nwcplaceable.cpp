@@ -191,7 +191,7 @@ BOOL CSWCPlaceable::LoadModel(const CResRef& cModel, unsigned char nModel,
     }
 
     cModel.CopyToString(m_sModel);
-    m_sModel = m_sModel.SubString(4, -1);
+    m_sModel = m_sModel.SubString(4);
 
     Quaternion qOrientation;
     Vector vPosition;
@@ -738,7 +738,7 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,
         CSWItemProperty* pProperty;
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && pItem->m_bPlotObject &&
-            pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
+            pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
         {
             int nSubtype = pProperty->m_nSubtype;
             CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSubtype);
@@ -989,7 +989,7 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,  // Xbox 0x0009C6A0
     {
         CSWSItem* pItem = pRepository->ItemListGetItem(i);
         if (pItem != NULL && pItem->m_bPlotObject &&
-            pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
+            pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
         {
             CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(pProperty->m_nSubtype);
             if (pSpell != NULL && pSpell->m_nItemTargeting == XBOX_ITEM_TARGETING_PLACEABLE)

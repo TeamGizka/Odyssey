@@ -174,7 +174,7 @@ void CheatSetAbility(int nAbility, char* szValue)
                         pStats->SetDEXBase(nValue);
                         break;
                     case 2:
-                        pStats->SetCONBase(nValue, TRUE);
+                        pStats->SetCONBase(nValue);
                         break;
                     case 3:
                         pStats->SetINTBase(nValue);
@@ -254,7 +254,7 @@ void setconstitution(char* szValue)
                 CSWSCreatureStats* pStats = pCreature->m_pStats;
                 if (pStats != NULL)
                 {
-                    pStats->SetCONBase(nValue, TRUE);
+                    pStats->SetCONBase(nValue);
                 }
             }
         }
@@ -719,9 +719,9 @@ void addlevel()
                         bJedi = TRUE;
                     }
                 }
-                if (bJedi || pCreature->m_pStats->GetLevel(FALSE) != 15)
+                if (bJedi || pCreature->m_pStats->GetLevel() != 15)
                 {
-                    if (pCreature->m_pStats->GetLevel(FALSE) != 20)
+                    if (pCreature->m_pStats->GetLevel() != 20)
                     {
                         CSWSCreatureStats* pStats = pCreature->m_pStats;
                         CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;

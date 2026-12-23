@@ -20,7 +20,6 @@ class CSWGuiListBox;
 class CSWGuiSlider;
 class CSWGuiProgressBar;
 class CSWGuiScrollBar;
-class CSWGuiCheckBox;
 class CSWGuiEditbox;
 class CSWGuiPanel;
 class CSWGuiManager;

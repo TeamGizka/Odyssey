@@ -142,9 +142,9 @@ public:
                   CSWSPlayer* pPlayer, BOOL bAutoSave);
     void StallEventSaveGame();
     BOOL LoadGame(unsigned long nSlot, const CExoString& sName,
-                  const CExoString& sModule, CSWSPlayer* pPlayer);
+                  const CExoString& sModule, CSWSPlayer* pPlayer = NULL);
     BOOL LoadCharacterStart(unsigned char nType, CSWSPlayer* pPlayer,
-                            CResRef cResRef, void* pData, unsigned long nSize);
+                            CResRef cResRef, void* pData = NULL, unsigned long nSize = 0);
     BOOL ValidatePlayerLogin(void* pPlayerData);
     BOOL LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess);
     BOOL LoadPrimaryPlayer(CSWSPlayer* pPlayer);
@@ -173,7 +173,7 @@ public:
     int GetModuleLanguage();
     BOOL AddPendingAuthorization(unsigned long nPlayerId);
     BOOL RemovePendingAuthorization(unsigned long nPlayerId);
-    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
+    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject = OBJECT_INVALID);
     int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                       unsigned long nSize, BOOL bGuaranteed);
     BOOL Initialize();
@@ -186,7 +186,7 @@ public:
     void TempDeathUpdate();
     void PlayerListChange(unsigned long nPlayerId, BOOL bAdded, BOOL bGuaranteed);
     BOOL ContinueMessageProcessing();
-    void Shutdown(BOOL bExit, BOOL bSave);
+    void Shutdown(BOOL bExit, BOOL bSave = FALSE);
     BOOL UnloadModule();
     BOOL LoadModule(const CExoString& sModule, CSWSPlayer* pPlayer);
     BOOL RunModule();
@@ -215,7 +215,7 @@ public:
     void UpdateClientGameObjects(BOOL bForce);
     void MarkUpdateClientsForObject(OBJECT_ID oidObject);
     void UpdateClientGameObjectsForPlayer(CSWSPlayer* pPlayer, BOOL bForce,
-                                          unsigned __int64 nTime);
+                                          unsigned __int64 nTime = 0);
     void UpdateClientsForObject(OBJECT_ID oidObject);
     BOOL SendCharacterQuery(CSWSPlayer* pPlayer);
     CSWSPlayer* GetClientObjectByObjectId(OBJECT_ID oidObject);

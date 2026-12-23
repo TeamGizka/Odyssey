@@ -144,10 +144,10 @@ public:
     BOOL SetAILevel(CSWSObject* pObject, int nAILevel);
     BOOL AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long nTimeOfDay,
                      OBJECT_ID oidCaller, OBJECT_ID oidObject,
-                     unsigned long nEventId, void* pEventData);
+                     unsigned long nEventId, void* pEventData = NULL);
     BOOL AddEventDeltaTime(unsigned long nDayDelta, unsigned long nTimeDelta,
                            OBJECT_ID oidCaller, OBJECT_ID oidObject,
-                           unsigned long nEventId, void* pEventData);
+                           unsigned long nEventId, void* pEventData = NULL);
     BOOL SaveEventQueue(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEventQueue(CResGFF* pRes, CResStruct* pStruct);
     void ClearEventQueue();
@@ -162,7 +162,7 @@ public:
     void UpdateState();
     void LoadReputationAdjustments();
     int OnEffectApplied(CSWSObject* pObject, CGameEffect* pEffect,
-                        BOOL bLoadingModule);
+                        BOOL bLoadingModule = FALSE);
     int OnEffectRemoved(CSWSObject* pObject, CGameEffect* pEffect);
     int OnItemPropertyApplied(CSWSItem* pItem, CSWItemProperty* pProperty,
                               CSWSCreature* pCreature, unsigned long nIndex,

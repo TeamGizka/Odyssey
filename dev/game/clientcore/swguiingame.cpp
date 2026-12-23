@@ -168,7 +168,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     CSWSCreatureStats* pStats = pServer->GetStats();
     m_cChar1.SetPortrait(pCreature->GetPortrait(TRUE));
     int nPoisonState = pServer->m_nPoisonState;
-    m_cChar1.SetHealth(pServer->GetCurrentHitPoints(FALSE), pServer->GetMaxHitPoints(TRUE), nPoisonState);
+    m_cChar1.SetHealth(pServer->GetCurrentHitPoints(), pServer->GetMaxHitPoints(), nPoisonState);
 #ifdef _XBOX
     int nCurForce = pStats->m_nCurrentForcePoints + (unsigned short)pStats->m_nTemporaryForcePoints;
     m_cChar1.SetForce((short)nCurForce, pServer->GetMaxForcePoints());
@@ -219,8 +219,8 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
 #endif
     }
     CExoString sName = pCreature->GetName();
-    int nTag = sName.Find('<', 0);
-    int nToken = sName.Find('{', 0);
+    int nTag = sName.Find('<');
+    int nToken = sName.Find('{');
     if (nTag != -1 || nToken != -1)
     {
         g_pSWTlkTable->ParseStr(sName, pCreature, 0, 1);
@@ -488,8 +488,8 @@ void CSWGuiInGameMessages::AddMessages(CGuiInGameMessage* pMessages, unsigned lo
     for (unsigned long i = 0; i < nMessages; i++)
     {
         CExoString sMessage(pMessages[i].m_sMessage);
-        int nToken = sMessage.Find('<', 0);
-        int nCustomToken = sMessage.Find('{', 0);
+        int nToken = sMessage.Find('<');
+        int nCustomToken = sMessage.Find('{');
 #ifdef _XBOX
         if (nToken != -1 || nCustomToken != -1)
 #else
@@ -551,8 +551,8 @@ void CSWGuiInGameMessages::AddDialogMessages(CGuiInGameDialogMessage* pMessages,
     for (unsigned long i = 0; i < nMessages; i++)
     {
         sSpeaker = pMessages[i].m_sSpeaker;
-        int nToken = sSpeaker.Find('<', 0);
-        int nCustomToken = sSpeaker.Find('{', 0);
+        int nToken = sSpeaker.Find('<');
+        int nCustomToken = sSpeaker.Find('{');
         if (nToken != -1 || nCustomToken != -1)
         {
             g_pSWTlkTable->ParseStr(sSpeaker,
@@ -612,8 +612,8 @@ void CSWGuiInGameMessages::AddCombatMessages(CGuiInGameMessage* pMessages, unsig
     for (unsigned long i = 0; i < nMessages; i++)
     {
         CExoString sMessage(pMessages[i].m_sMessage);
-        int nToken = sMessage.Find('<', 0);
-        int nCustomToken = sMessage.Find('{', 0);
+        int nToken = sMessage.Find('<');
+        int nCustomToken = sMessage.Find('{');
         if (nToken != -1 || nCustomToken != -1)
         {
             g_pSWTlkTable->ParseStr(sMessage,
@@ -1680,8 +1680,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
                     sItems = sName + "\n";
                 else
                     sItems.Format("%s%s\n", sItems.CStr(), sName.CStr());
-                int nTokenStart = sItems.Find('<', 0);
-                int nCustomStart = sItems.Find('{', 0);
+                int nTokenStart = sItems.Find('<');
+                int nCustomStart = sItems.Find('{');
                 if (nTokenStart != -1 || nCustomStart != -1)
                     g_pSWTlkTable->ParseStr(sItems,
                         g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter(), 0, 1);
@@ -2260,13 +2260,13 @@ void CSWGuiStatusSummary::PlayPendingSounds()
         m_cStatusSummary.m_bDarkAlignSound = 0;
         if (pServerCreature && pServerCreature->m_bPlayerCreated)
         {
-            CGameEffect* pEffect = new CGameEffect(TRUE);
+            CGameEffect* pEffect = new CGameEffect;
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
             pEffect->SetInteger(0, VFX_IMP_DARK_SIDE);
             pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                 CGameEffect::DURATION_TYPE_INSTANTANEOUS;
             pEffect->SetCreator(pServerCreature->GetId());
-            pServerCreature->ApplyEffect(pEffect, FALSE, FALSE);
+            pServerCreature->ApplyEffect(pEffect);
         }
     }
     if (m_cStatusSummary.m_bLightAlignSound)
@@ -2275,13 +2275,13 @@ void CSWGuiStatusSummary::PlayPendingSounds()
         m_cStatusSummary.m_bLightAlignSound = 0;
         if (pServerCreature && pServerCreature->m_bPlayerCreated)
         {
-            CGameEffect* pEffect = new CGameEffect(TRUE);
+            CGameEffect* pEffect = new CGameEffect;
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
             pEffect->SetInteger(0, VFX_IMP_LIGHT_SIDE);
             pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                 CGameEffect::DURATION_TYPE_INSTANTANEOUS;
             pEffect->SetCreator(pServerCreature->GetId());
-            pServerCreature->ApplyEffect(pEffect, FALSE, FALSE);
+            pServerCreature->ApplyEffect(pEffect);
         }
     }
 }

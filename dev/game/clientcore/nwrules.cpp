@@ -761,7 +761,7 @@ CSWFeat* CSWRules::GetFeat(unsigned short nFeat)
 CExoString CSWRules::GetMasterFeatNameText(char nMasterFeat)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_pMasterFeatStrRefs[nMasterFeat], strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_pMasterFeatStrRefs[nMasterFeat], strRes);
     return strRes.m_sString;
 }
 
@@ -769,7 +769,7 @@ CExoString CSWRules::GetMasterFeatNameText(char nMasterFeat)
 CExoString CSWRules::GetMasterFeatDescriptionText(char nMasterFeat)
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_pMasterFeatDescriptionStrRefs[nMasterFeat], strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_pMasterFeatDescriptionStrRefs[nMasterFeat], strRes);
     return strRes.m_sString;
 }
 
@@ -1096,13 +1096,13 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
     m_oidRightEquipped = pGFF->ReadFieldDWORD(&cCombatStruct, "RightEquip",
                                               bSuccess, GetRightEquipped());
     m_sLeftString =
-        pGFF->ReadFieldCExoString(&cCombatStruct, "LeftString", bSuccess, "");
+        pGFF->ReadFieldCExoString(&cCombatStruct, "LeftString", bSuccess);
     m_sRightString =
-        pGFF->ReadFieldCExoString(&cCombatStruct, "RightString", bSuccess, "");
+        pGFF->ReadFieldCExoString(&cCombatStruct, "RightString", bSuccess);
     m_nDamageDice =
-        pGFF->ReadFieldBYTE(&cCombatStruct, "DamageDice", bSuccess, 0);
+        pGFF->ReadFieldBYTE(&cCombatStruct, "DamageDice", bSuccess);
     m_nDamageDie =
-        pGFF->ReadFieldBYTE(&cCombatStruct, "DamageDie", bSuccess, 0);
+        pGFF->ReadFieldBYTE(&cCombatStruct, "DamageDie", bSuccess);
 
     if (pGFF->GetList(&cList, pStruct, "AttackList") == TRUE)
     {
@@ -1111,11 +1111,11 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
             pGFF->GetListElement(&cListElement, &cList, i);
             CCombatInformationNode* pNode = new CCombatInformationNode;
             pNode->m_nModifier =
-                pGFF->ReadFieldCHAR(&cListElement, "Modifier", bSuccess, 0);
+                pGFF->ReadFieldCHAR(&cListElement, "Modifier", bSuccess);
             pNode->m_nWeaponWield =
-                pGFF->ReadFieldBYTE(&cListElement, "WeaponWield", bSuccess, 0);
+                pGFF->ReadFieldBYTE(&cListElement, "WeaponWield", bSuccess);
             pNode->m_nVersusGoodEvil = pGFF->ReadFieldBYTE(
-                &cListElement, "VersusGoodEvil", bSuccess, 0);
+                &cListElement, "VersusGoodEvil", bSuccess);
             pNode->m_nVersusRace = pGFF->ReadFieldBYTE(
                 &cListElement, "VersusRace", bSuccess, g_pRules->GetNumRaces());
             m_pAttackList.Add(pNode);
@@ -1129,13 +1129,13 @@ BOOL CCombatInformation::LoadData(CResGFF* pGFF, CResStruct* pStruct)
             pGFF->GetListElement(&cListElement, &cList, i);
             CCombatInformationNode* pNode = new CCombatInformationNode;
             pNode->m_nModifier =
-                pGFF->ReadFieldCHAR(&cListElement, "Modifier", bSuccess, 0);
+                pGFF->ReadFieldCHAR(&cListElement, "Modifier", bSuccess);
             pNode->m_nModifierType =
-                pGFF->ReadFieldBYTE(&cListElement, "ModifierType", bSuccess, 0);
+                pGFF->ReadFieldBYTE(&cListElement, "ModifierType", bSuccess);
             pNode->m_nWeaponWield =
-                pGFF->ReadFieldBYTE(&cListElement, "WeaponWield", bSuccess, 0);
+                pGFF->ReadFieldBYTE(&cListElement, "WeaponWield", bSuccess);
             pNode->m_nVersusGoodEvil = pGFF->ReadFieldBYTE(
-                &cListElement, "VersusGoodEvil", bSuccess, 0);
+                &cListElement, "VersusGoodEvil", bSuccess);
             pNode->m_nVersusRace = pGFF->ReadFieldBYTE(
                 &cListElement, "VersusRace", bSuccess, g_pRules->GetNumRaces());
             m_pDamageList.Add(pNode);

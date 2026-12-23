@@ -1331,7 +1331,7 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
                 if (pCreature != NULL)
                 {
                     CSWSCreatureStats* pStats = pCreature->m_pStats;
-                    nConfirmationValue = pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL;
+                    nConfirmationValue = pStats->GetLevel() * CONFIRM_VALUE_PER_LEVEL;
                 }
                 else
                     nConfirmationValue = CONFIRM_VALUE_PER_LEVEL;
@@ -1442,7 +1442,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 CServerExoApp* pPlayerServer = g_pAppManager->GetServerExoApp();
                 CSWSCreature* pPlayer = pPlayerServer->GetPlayerCreature();
                 if (pPlayer != NULL)
-                    nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE);
+                    nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, NULL);
                 CExoString sText;
                 CExoString sSkillName =
                     g_pRules->m_lstSkills[(unsigned short)nBaseSkill].GetNameText();
@@ -1497,8 +1497,8 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
             }
 
             CExoString sDescription = pItem->GetPropertyDescription();
-            int nTag = sDescription.Find('<', 0);
-            int nToken = sDescription.Find('{', 0);
+            int nTag = sDescription.Find('<');
+            int nToken = sDescription.Find('{');
             if (nTag != -1 || nToken != -2)
             {
                 CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
@@ -1600,7 +1600,7 @@ void CSWGuiCreateItem::SetItemList()
     pRepository->ClearItems();
 
     CExoString sLabel;
-    int nLevel = pCreature->m_pStats->GetLevel(FALSE);
+    int nLevel = pCreature->m_pStats->GetLevel();
     int nAlignment = pCreature->m_pStats->GetSimpleAlignmentGoodEvil();
     for (int nRow = 0; nRow < pTable->GetNumRows(); nRow++)
     {
@@ -1615,7 +1615,7 @@ void CSWGuiCreateItem::SetItemList()
         if (!pTable->GetINTEntry(nRow, "base_skill", &nBaseSkill))
             return;
         CSWSCreatureStats* pStats = pCreature->m_pStats;
-        char nRank = pStats->GetSkillRank(nBaseSkill, NULL, FALSE);
+        char nRank = pStats->GetSkillRank(nBaseSkill, NULL);
         if (nSkill <= nRank + 8 &&
             nGroup == m_nCreateFilter &&
             (nLevelRequired == 0 || nLevel >= nLevelRequired) &&
@@ -1787,7 +1787,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
         pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
     m_nCreatureId = pCreature->GetId();
     float fFactor =
-        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_REPAIR, NULL, FALSE) * 0.05f;
+        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_REPAIR, NULL) * 0.05f;
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
@@ -1866,7 +1866,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
         pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
     m_nCreatureId = pCreature->m_nId;
     float fFactor =
-        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_REPAIR, NULL, FALSE) * 0.05f;
+        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_REPAIR, NULL) * 0.05f;
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
@@ -1966,11 +1966,11 @@ void CSWGuiUpgrade::GetArmorModelAndTextureResRef(
     if (bFound)
     {
         sTexture.Format("%s%02d", sTexture.CStr(), nTexture);
-        if (!g_pExoResMan->Exists(sTexture, RESTYPE_TGA, (unsigned long*)0) &&
+        if (!g_pExoResMan->Exists(sTexture, RESTYPE_TGA) &&
 #ifdef _XBOX
-            !g_pExoResMan->Exists(sTexture, 3006, (unsigned long*)0))
+            !g_pExoResMan->Exists(sTexture, 3006))
 #else
-            !g_pExoResMan->Exists(sTexture, RESTYPE_TPC, (unsigned long*)0))
+            !g_pExoResMan->Exists(sTexture, RESTYPE_TPC))
 #endif
         {
             sTexture.Format("%s%02d", sModel.CStr(), 1);
@@ -2110,7 +2110,7 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
                     if (pCreature != NULL)
                     {
                         CSWSCreatureStats* pStats = pCreature->m_pStats;
-                        nConfirmationValue = pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL;
+                        nConfirmationValue = pStats->GetLevel() * CONFIRM_VALUE_PER_LEVEL;
                     }
                     else
                         nConfirmationValue = CONFIRM_VALUE_PER_LEVEL;
@@ -2182,7 +2182,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                 CServerExoApp* pPlayerServer = g_pAppManager->GetServerExoApp();
                 CSWSCreature* pPlayer = pPlayerServer->GetPlayerCreature();
                 if (pPlayer != NULL)
-                    nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE);
+                    nRank = pPlayer->GetStats()->GetSkillRank(nBaseSkill, NULL);
                 CExoString sText;
                 CExoString sSkillName =
                     g_pRules->m_lstSkills[(unsigned short)nBaseSkill].GetNameText();
@@ -2534,8 +2534,8 @@ void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
                 CExoLocString sItemName = m_apItemEntries[nSlot]->m_sLocalizedName;
                 sItemName.GetString(g_pAppManager->GetClientExoApp()->GetClientLanguage(),
                                     &sName, 0);
-                int nTag = sName.Find('<', 0);
-                int nToken = sName.Find('{', 0);
+                int nTag = sName.Find('<');
+                int nToken = sName.Find('{');
                 if (nTag != -1 || nToken != -1)
                 {
                     CSWCCreature* pPlayerCharacter =
@@ -2564,8 +2564,8 @@ void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
                 CExoLocString sItemName = m_apItemEntries[nSlot]->m_sLocalizedName;
                 sItemName.GetString(g_pAppManager->GetClientExoApp()->GetClientLanguage(),
                                     &sName, 0);
-                int nTag = sName.Find('<', 0);
-                int nToken = sName.Find('{', 0);
+                int nTag = sName.Find('<');
+                int nToken = sName.Find('{');
                 if (nTag != -1 || nToken != -1)
                 {
                     CSWCCreature* pPlayerCharacter =
@@ -2866,8 +2866,8 @@ void CSWUpgradeItemEntry::SetItem(OBJECT_ID oidItem, BOOL bShowItemSuffix,
                 sName = sName + " (" +
                         g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_EQUIPPED) +
                         ")";
-            int nTag = sName.Find('<', 0);
-            int nToken = sName.Find('{', 0);
+            int nTag = sName.Find('<');
+            int nToken = sName.Find('{');
             if (nTag != -1 || nToken != -1)
             {
                 CSWCCreature* pPlayerCharacter =
@@ -3559,7 +3559,7 @@ void CSWGuiCreateMedicalItem::SetItemList()
             return;
         if (!pTable->GetINTEntry(nRow, "base_skill", &nBaseSkill))
             return;
-        if (nSkill <= pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE) + 8 &&
+        if (nSkill <= pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL) + 8 &&
             nGroup == m_nCreateFilter)
         {
             CSWSItem* pItem = new CSWSItem(OBJECT_INVALID);
@@ -4135,8 +4135,8 @@ void CSWGuiSwoopUpgrade::OnEnterSlot(CSWGuiControl* pControl)
             CExoLocString sItemName = m_apItemEntries[nSlot]->m_sLocalizedName;
             sItemName.GetString(g_pAppManager->GetClientExoApp()->GetClientLanguage(),
                                 &sName, 0);
-            int nTag = sName.Find('<', 0);
-            int nToken = sName.Find('{', 0);
+            int nTag = sName.Find('<');
+            int nToken = sName.Find('{');
             if (nTag != -1 || nToken != -1)
             {
                 CSWCCreature* pPlayerCharacter =
@@ -4390,7 +4390,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                 return 0;
             CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pServer->GetPlayerCreature();
-            if (nSkill > pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE))
+            if (nSkill > pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL))
             {
                 pEntry->SetColors(CGuiInGame::DISABLED_TEXT, CGuiInGame::DISABLED_TEXT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT,
@@ -4513,10 +4513,10 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
             CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
             unsigned int nConfirmationValue;
-            if (pCreature != NULL && pCreature->m_pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL <= MAX_BREAKDOWN_CONFIRM_VALUE)
+            if (pCreature != NULL && pCreature->m_pStats->GetLevel() * CONFIRM_VALUE_PER_LEVEL <= MAX_BREAKDOWN_CONFIRM_VALUE)
             {
                 CSWSCreatureStats* pStats = pCreature->GetStats();
-                nConfirmationValue = pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL;
+                nConfirmationValue = pStats->GetLevel() * CONFIRM_VALUE_PER_LEVEL;
             }
             else
                 nConfirmationValue = MAX_BREAKDOWN_CONFIRM_VALUE;
@@ -4748,7 +4748,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
         pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
     m_nCreatureId = pCreature->GetId();
     float fFactor =
-        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_TREAT_INJURY, NULL, FALSE) * 0.05f;
+        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_TREAT_INJURY, NULL) * 0.05f;
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
@@ -4823,7 +4823,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
         pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
     m_nCreatureId = pCreature->m_nId;
     float fFactor =
-        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_TREAT_INJURY, NULL, FALSE) * 0.05f;
+        pCreature->GetStats()->GetSkillRank(CSWRules::SKILL_TREAT_INJURY, NULL) * 0.05f;
     if (fFactor >= 1.0f)
         fFactor = 1.0f;
     m_fRepairFactor = fFactor;
@@ -4909,8 +4909,8 @@ void CSWGuiUpgrade::OnPanelAdded()
     CExoString sName;
     CExoLocString& sLocName = m_pSelectedItem->m_sLocalizedName;
     sLocName.GetString(g_pAppManager->GetClientExoApp()->GetClientLanguage(), &sName, 0);
-    int nTag = sName.Find('<', 0);
-    int nToken = sName.Find('{', 0);
+    int nTag = sName.Find('<');
+    int nToken = sName.Find('{');
     if (nTag != -1 || nToken != -1)
     {
         g_pSWTlkTable->ParseStr(
@@ -5136,8 +5136,8 @@ void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
                 ->GetItemByGameObjectID(pEntry->m_oidItem);
             CExoString sDescription;
             sDescription = pItem->GetPropertyDescription();
-            int nTag = sDescription.Find('<', 0);
-            int nToken = sDescription.Find('{', 0);
+            int nTag = sDescription.Find('<');
+            int nToken = sDescription.Find('{');
             if (nTag != -1 || nToken != -1)
             {
                 CSWCCreature* pPlayerCharacter =
@@ -5317,10 +5317,10 @@ void CSWGuiCreateMedicalItem::OnControlInvAButton(CSWGuiControl* pControl)
             CServerExoApp* pCreatureServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pCreatureServer->GetPlayerCreature();
             unsigned int nConfirmationValue;
-            if (pCreature != NULL && pCreature->m_pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL <= MAX_BREAKDOWN_CONFIRM_VALUE)
+            if (pCreature != NULL && pCreature->m_pStats->GetLevel() * CONFIRM_VALUE_PER_LEVEL <= MAX_BREAKDOWN_CONFIRM_VALUE)
             {
                 CSWSCreatureStats* pStats = pCreature->GetStats();
-                nConfirmationValue = pStats->GetLevel(FALSE) * CONFIRM_VALUE_PER_LEVEL;
+                nConfirmationValue = pStats->GetLevel() * CONFIRM_VALUE_PER_LEVEL;
             }
             else
                 nConfirmationValue = MAX_BREAKDOWN_CONFIRM_VALUE;
@@ -5628,7 +5628,7 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                 return 0;
             CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pServer->GetPlayerCreature();
-            if (nSkill > pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL, FALSE))
+            if (nSkill > pCreature->GetStats()->GetSkillRank(nBaseSkill, NULL))
             {
                 pEntry->SetColors(CGuiInGame::DISABLED_TEXT, CGuiInGame::DISABLED_TEXT,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT,

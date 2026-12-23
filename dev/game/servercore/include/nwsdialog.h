@@ -70,9 +70,6 @@ public:
     BOOL m_bDisplayInactive;
 };
 
-class CSWSDialogStartingEntry : public CSWSDialogLinkEntry
-{
-};
 
 class CSWSDialogBase
 {
@@ -216,6 +213,7 @@ public:
     void AddJournalEntry(const CExoString& sPlotID, unsigned long nState,
                          unsigned long nPlayerId);
     BOOL RemovePlayer(OBJECT_ID oidPlayer);
+    void AssignPseudoRandomAlienVOVariation();
 
     void AddPlayer(CSWSDialogPlayer* pPlayer);
     void RunEndConversationScript(CSWSObject* pOwner, BOOL bAborted);

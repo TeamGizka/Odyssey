@@ -165,38 +165,38 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
 {
     CExoString sScript;
     BOOL bSuccess;
-    SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, ""));
-    m_cTemplateResRef = pRes->ReadFieldCResRef(pStruct, "TemplateResRef", bSuccess, "");
-    m_lsLocName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess, CExoLocString());
-    BOOL bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey", bSuccess, 0);
+    SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess));
+    m_cTemplateResRef = pRes->ReadFieldCResRef(pStruct, "TemplateResRef", bSuccess);
+    m_lsLocName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess);
+    BOOL bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey", bSuccess);
     m_bAutoRemoveKey = bAutoRemoveKey;
-    m_nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
+    m_nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess);
     BOOL bInvulnerable = pRes->ReadFieldBYTE(pStruct, "Invulnerable", bSuccess, GetPlotObject());
     if (!bSuccess)
         bInvulnerable = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, GetPlotObject());
     m_bNotBlastable = pRes->ReadFieldBYTE(pStruct, "NotBlastable", bSuccess, GetNotBlastable());
     m_bMin1HP = pRes->ReadFieldBYTE(pStruct, "Min1HP", bSuccess, GetMin1HP());
-    BOOL bPartyInteract = pRes->ReadFieldBYTE(pStruct, "PartyInteract", bSuccess, 0);
+    BOOL bPartyInteract = pRes->ReadFieldBYTE(pStruct, "PartyInteract", bSuccess);
     m_bPartyInteract = bPartyInteract;
-    m_nOpenLockDC = pRes->ReadFieldBYTE(pStruct, "OpenLockDC", bSuccess, 0);
-    m_nOpenLockDiff = pRes->ReadFieldBYTE(pStruct, "OpenLockDiff", bSuccess, 0);
-    m_nOpenLockDiffMod = pRes->ReadFieldCHAR(pStruct, "OpenLockDiffMod", bSuccess, 0);
-    m_sKeyName = pRes->ReadFieldCExoString(pStruct, "KeyName", bSuccess, "");
-    BOOL bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable", bSuccess, 0);
+    m_nOpenLockDC = pRes->ReadFieldBYTE(pStruct, "OpenLockDC", bSuccess);
+    m_nOpenLockDiff = pRes->ReadFieldBYTE(pStruct, "OpenLockDiff", bSuccess);
+    m_nOpenLockDiffMod = pRes->ReadFieldCHAR(pStruct, "OpenLockDiffMod", bSuccess);
+    m_sKeyName = pRes->ReadFieldCExoString(pStruct, "KeyName", bSuccess);
+    BOOL bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable", bSuccess);
     m_bTrapDisarmable = bTrapDisarmable;
-    BOOL bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable", bSuccess, 0);
+    BOOL bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable", bSuccess);
     m_bTrapDetectable = bTrapDetectable;
-    m_nDisarmDC = pRes->ReadFieldBYTE(pStruct, "DisarmDC", bSuccess, 0);
-    m_nTrapDetectDC = pRes->ReadFieldBYTE(pStruct, "TrapDetectDC", bSuccess, 0);
-    m_nOwnerDemolitionsSkill = pRes->ReadFieldINT(pStruct, "OwnerDemolitionsSkill", bSuccess, 0);
-    int nTrapFlag = pRes->ReadFieldBYTE(pStruct, "TrapFlag", bSuccess, 0);
+    m_nDisarmDC = pRes->ReadFieldBYTE(pStruct, "DisarmDC", bSuccess);
+    m_nTrapDetectDC = pRes->ReadFieldBYTE(pStruct, "TrapDetectDC", bSuccess);
+    m_nOwnerDemolitionsSkill = pRes->ReadFieldINT(pStruct, "OwnerDemolitionsSkill", bSuccess);
+    int nTrapFlag = pRes->ReadFieldBYTE(pStruct, "TrapFlag", bSuccess);
     m_nTrapFlag = nTrapFlag;
-    BOOL bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess, 0);
+    BOOL bTrapOneShot = pRes->ReadFieldBYTE(pStruct, "TrapOneShot", bSuccess);
     m_bTrapOneShot = bTrapOneShot;
     m_nTrapType = pRes->ReadFieldBYTE(pStruct, "TrapType", bSuccess, GetTrapType());
-    BOOL bUseableValue = pRes->ReadFieldBYTE(pStruct, "Useable", bSuccess, 0);
+    BOOL bUseableValue = pRes->ReadFieldBYTE(pStruct, "Useable", bSuccess);
     m_bUseable = bUseableValue;
-    BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
+    BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess);
     if (!bSuccess)
     {
         BOOL bUseable = m_bUseable;
@@ -206,68 +206,68 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
         bStatic = FALSE;
     m_bStatic = bStatic;
     m_bPlotObject = bStatic == TRUE ? TRUE : bInvulnerable;
-    m_nAppearance = pRes->ReadFieldDWORD(pStruct, "Appearance", bSuccess, 0);
-    m_bUseTweakColor = pRes->ReadFieldBYTE(pStruct, "UseTweakColor", bSuccess, 0);
-    m_nTweakColor = pRes->ReadFieldDWORD(pStruct, "TweakColor", bSuccess, 0);
-    int nHitPoints = pRes->ReadFieldSHORT(pStruct, "HP", bSuccess, 0);
+    m_nAppearance = pRes->ReadFieldDWORD(pStruct, "Appearance", bSuccess);
+    m_bUseTweakColor = pRes->ReadFieldBYTE(pStruct, "UseTweakColor", bSuccess);
+    m_nTweakColor = pRes->ReadFieldDWORD(pStruct, "TweakColor", bSuccess);
+    int nHitPoints = pRes->ReadFieldSHORT(pStruct, "HP", bSuccess);
     m_nMaxHitPoints = nHitPoints;
-    SetCurrentHitPoints(pRes->ReadFieldSHORT(pStruct, "CurrentHP", bSuccess, 0));
-    m_nHardness = pRes->ReadFieldBYTE(pStruct, "Hardness", bSuccess, 0);
-    m_nFortSave = pRes->ReadFieldBYTE(pStruct, "Fort", bSuccess, 0);
-    m_nWillSave = pRes->ReadFieldBYTE(pStruct, "Will", bSuccess, 0);
-    m_nReflexSave = pRes->ReadFieldBYTE(pStruct, "Ref", bSuccess, 0);
-    BOOL bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess, 0);
+    SetCurrentHitPoints(pRes->ReadFieldSHORT(pStruct, "CurrentHP", bSuccess));
+    m_nHardness = pRes->ReadFieldBYTE(pStruct, "Hardness", bSuccess);
+    m_nFortSave = pRes->ReadFieldBYTE(pStruct, "Fort", bSuccess);
+    m_nWillSave = pRes->ReadFieldBYTE(pStruct, "Will", bSuccess);
+    m_nReflexSave = pRes->ReadFieldBYTE(pStruct, "Ref", bSuccess);
+    BOOL bLockable = pRes->ReadFieldBYTE(pStruct, "Lockable", bSuccess);
     m_bLockable = bLockable;
-    SetLocked(pRes->ReadFieldBYTE(pStruct, "Locked", bSuccess, 0));
-    BOOL bHasInventory = pRes->ReadFieldBYTE(pStruct, "HasInventory", bSuccess, 0);
+    SetLocked(pRes->ReadFieldBYTE(pStruct, "Locked", bSuccess));
+    BOOL bHasInventory = pRes->ReadFieldBYTE(pStruct, "HasInventory", bSuccess);
     m_bHasInventory = bHasInventory;
-    BOOL bKeyRequired = pRes->ReadFieldBYTE(pStruct, "KeyRequired", bSuccess, 0);
+    BOOL bKeyRequired = pRes->ReadFieldBYTE(pStruct, "KeyRequired", bSuccess);
     m_bKeyRequired = bKeyRequired;
-    m_nCloseLockDC = pRes->ReadFieldBYTE(pStruct, "CloseLockDC", bSuccess, 0);
+    m_nCloseLockDC = pRes->ReadFieldBYTE(pStruct, "CloseLockDC", bSuccess);
     unsigned short nPortraitId = pRes->ReadFieldWORD(pStruct, "PortraitId", bSuccess, PORTRAIT_ID_INVALID);
     if (nPortraitId >= PORTRAIT_ID_RESREF_FIRST)
-        SetPortrait(pRes->ReadFieldCResRef(pStruct, "Portrait", bSuccess, ""));
+        SetPortrait(pRes->ReadFieldCResRef(pStruct, "Portrait", bSuccess));
     else
         SetPortraitId(nPortraitId);
-    m_cConversation = pRes->ReadFieldCResRef(pStruct, "Conversation", bSuccess, "");
+    m_cConversation = pRes->ReadFieldCResRef(pStruct, "Conversation", bSuccess);
     m_nBodyBag = pRes->ReadFieldBYTE(pStruct, "BodyBag", bSuccess, GetBodyBag());
-    BOOL bDieWhenEmpty = pRes->ReadFieldBYTE(pStruct, "DieWhenEmpty", bSuccess, 0);
+    BOOL bDieWhenEmpty = pRes->ReadFieldBYTE(pStruct, "DieWhenEmpty", bSuccess);
     m_bDieWhenEmpty = bDieWhenEmpty;
     pRes->ReadFieldBYTE(pStruct, "GroundPile", bSuccess, GetGroundPile());
     m_bGroundPile = TRUE;
     SetLightIsOn(pRes->ReadFieldBYTE(pStruct, "LightState", bSuccess, GetLightIsOn()));
-    m_lsDescription = pRes->ReadFieldCExoLocString(pStruct, "Description", bSuccess, CExoLocString());
-    pRes->ReadFieldCResRef(pStruct, "OnClosed", bSuccess, "").CopyToString(sScript);
+    m_lsDescription = pRes->ReadFieldCExoLocString(pStruct, "Description", bSuccess);
+    pRes->ReadFieldCResRef(pStruct, "OnClosed", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONCLOSED] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnDamaged", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnDamaged", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONDAMAGED] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnDeath", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnDeath", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONDEATH] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnDisarm", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnDisarm", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONDISARM] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnHeartbeat", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnHeartbeat", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONHEARTBEAT] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnInvDisturbed", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnInvDisturbed", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONINVDISTURBED] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnLock", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnLock", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONLOCK] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnMeleeAttacked", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnMeleeAttacked", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONMELEEATTACKED] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnOpen", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnOpen", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONOPEN] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnSpellCastAt", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnSpellCastAt", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONSPELLCASTAT] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnUnlock", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnUnlock", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONUNLOCK] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnUsed", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnUsed", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONUSED] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnUserDefined", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnUserDefined", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONUSERDEFINED] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnDialog", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnDialog", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONDIALOG] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnEndDialogue", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnEndDialogue", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONENDDIALOGUE] = sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnTrapTriggered", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnTrapTriggered", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONTRAPTRIGGERED] = sScript;
     CExoString* pTrapScript = &m_sScripts[SCRIPT_ONTRAPTRIGGERED];
     if (pTrapScript == NULL || pTrapScript->IsEmpty() || *pTrapScript == "default")
@@ -276,7 +276,7 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
         g_pRules->Get2DArrays()->m_pTraps->GetCExoStringEntry(GetTrapType(), "MineScript", &sMineScript);
         m_sScripts[SCRIPT_ONTRAPTRIGGERED] = sMineScript;
     }
-    pRes->ReadFieldCResRef(pStruct, "OnFailToOpen", bSuccess, "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnFailToOpen", bSuccess).CopyToString(sScript);
     m_sScripts[SCRIPT_ONFAILTOOPEN] = sScript;
     BOOL bIsBodyBag = pRes->ReadFieldBYTE(pStruct, "IsBodyBag", bSuccess, GetIsBodyBag());
     m_bIsBodyBag = bIsBodyBag;
@@ -285,17 +285,17 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
         unsigned char nDefault = m_nPCLevelAtSpawn;
         m_nPCLevelAtSpawn = pRes->ReadFieldBYTE(pStruct, "PCLevelAtSpawn", bSuccess, nDefault);
     }
-    m_bOpen = pRes->ReadFieldBYTE(pStruct, "Open", bSuccess, 0);
+    m_bOpen = pRes->ReadFieldBYTE(pStruct, "Open", bSuccess);
     if (m_bOpen)
         SetAnimation(PLACEABLE_ANIMATION_OPEN);
     else
     {
-        int nAnimation = pRes->ReadFieldINT(pStruct, "Animation", bSuccess, 0);
+        int nAnimation = pRes->ReadFieldINT(pStruct, "Animation", bSuccess);
         if (bSuccess)
             SetAnimation(nAnimation);
         else
         {
-            int nState = pRes->ReadFieldBYTE(pStruct, "AnimationState", bSuccess, 0);
+            int nState = pRes->ReadFieldBYTE(pStruct, "AnimationState", bSuccess);
             if (bSuccess)
             {
                 switch (nState)
@@ -327,7 +327,7 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
             {
                 if (bLoadState)
                 {
-                    CResRef cInventoryRes = pRes->ReadFieldCResRef(&itemStruct, "InventoryRes", bSuccess, "");
+                    CResRef cInventoryRes = pRes->ReadFieldCResRef(&itemStruct, "InventoryRes", bSuccess);
                     if (!bSuccess || !pItem->LoadFromTemplate(cInventoryRes))
                     {
                         delete pItem;
@@ -484,14 +484,14 @@ void CSWSPlaceable::PostProcess()
     if (m_nHardness > 0)
     {
         m_bApplyingPostProcessEffects = TRUE;
-        CGameEffect* pEffect = new CGameEffect(TRUE);
+        CGameEffect* pEffect = new CGameEffect;
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
         pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
         pEffect->SetInteger(1, m_nHardness);
         pEffect->m_bExposed = FALSE;
-        ApplyEffect(pEffect, FALSE, FALSE);
+        ApplyEffect(pEffect);
         m_bApplyingPostProcessEffects = FALSE;
     }
 }
@@ -697,7 +697,7 @@ void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
             m_nStaticBoundingBox = pArea->AddStaticBoundingBox(
                 oidObject, vMinimum, vMaximum);
         }
-        GetArea()->AddObjectToArea(m_nId, TRUE);
+        GetArea()->AddObjectToArea(m_nId);
     }
 }
 // PC 0x00589F00 GOG 0x00589F80 Xbox 0x002235B0
@@ -807,7 +807,7 @@ void CSWSPlaceable::CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer)
         {
             m_bUseable = FALSE;
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT);
         }
     }
 }
@@ -874,7 +874,7 @@ void CSWSPlaceable::AIUpdate()
 BOOL CSWSPlaceable::RemoveItem(CSWSItem* pItem)
 {
     CItemRepository* pRepository = m_pcItemRepository;
-    if (pRepository->GetItemInRepository(pItem, FALSE) == 1)
+    if (pRepository->GetItemInRepository(pItem) == 1)
     {
         m_pcItemRepository->RemoveItem(pItem);
         pItem->SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
@@ -1145,7 +1145,7 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
     }
     else
         SpellCastAndImpact(nSpellId, vTarget, oidTarget, CASTING_CLASS_INNATE_FF,
-            CGameObjectArray::INVALIDOBJID, FALSE, FALSE, nProjectilePathType, FALSE);
+            CGameObjectArray::INVALIDOBJID, FALSE, FALSE, nProjectilePathType);
     return ACTION_COMPLETE;
 }
 #ifndef _XBOX
@@ -1306,7 +1306,7 @@ void CSWSPlaceable::ClosePlaceableForAllPlayers()
             if (pPlayerObject != NULL &&
                 pPlayer->m_pContainerGUI->m_oidContainer == m_nId)
             {
-                CloseInventory(pPlayerObject->GetId(), TRUE);
+                CloseInventory(pPlayerObject->GetId());
             }
         }
     }
@@ -1408,7 +1408,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             pAttacker = (CSWSCreature*)oidCaller;
         }
         m_oidLastAttacker = oidCaller;
-        SetLastHostileActor(oidCaller, FALSE);
+        SetLastHostileActor(oidCaller);
         if (pAttacker != NULL)
         {
             pAttacker->BroadcastCombatStateToParty(OBJECT_INVALID);
@@ -1463,7 +1463,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DAMAGED:
             m_oidLastDamager = oidCaller;
-            SetLastHostileActor(oidCaller, FALSE);
+            SetLastHostileActor(oidCaller);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ONDAMAGED], GetId(), 1);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
@@ -1547,7 +1547,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaller);
                 if (m_nTrapFlag == 0)
                     break;
-                int nRoll = pCreature->m_pStats->GetSkillRank(CSWRules::SKILL_DEMOLITIONS, NULL, FALSE) / 20 + 20;
+                int nRoll = pCreature->m_pStats->GetSkillRank(CSWRules::SKILL_DEMOLITIONS, NULL) / 20 + 20;
                 nRoll += pScriptEvent->GetInteger(3);
                 if (nRoll >= GetOpenLockDC())
                 {
@@ -1632,7 +1632,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             m_bLastSpellCastAtMeHarmful = pScriptEvent->GetInteger(1);
             if (m_bLastSpellCastAtMeHarmful)
             {
-                SetLastHostileActor(m_oidLastSpellCaster, FALSE);
+                SetLastHostileActor(m_oidLastSpellCaster);
                 OBJECT_ID oidCaster = m_oidLastSpellCaster;
                 CSWSCreature* pCaster = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
                 if (pCaster != NULL)
@@ -1671,7 +1671,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     {
         if (pEventData != NULL)
         {
-            ApplyEffect((CGameEffect*)pEventData, FALSE, FALSE);
+            ApplyEffect((CGameEffect*)pEventData);
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_REMOVE_EFFECT)
@@ -1695,7 +1695,7 @@ void CSWSPlaceable::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, GetId(), TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, GetId());
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_SPELL_IMPACT)
@@ -1826,13 +1826,13 @@ void CSWSPlaceable::DropItemsIntoArea()
         for (unsigned int i = 0; i < m_pcItemRepository->m_lstItems.num; i++)
         {
             CSWSItem* pItem = m_pcItemRepository->ItemListGetItem(i);
-            if (m_pcItemRepository->GetItemInRepository(pItem, FALSE) == 1)
+            if (m_pcItemRepository->GetItemInRepository(pItem) == 1)
             {
                 m_pcItemRepository->RemoveItem(pItem);
                 pItem->SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
             }
             pItem->AddToArea(GetArea(), vPosition.m_fX, vPosition.m_fY,
-                             vPosition.m_fZ, TRUE);
+                             vPosition.m_fZ);
         }
     }
 }

@@ -433,7 +433,7 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
     CResList lValues;
     CResList* pCatalogue;
 
-    int nAliasEnd = sFileName.Find(":", 0);
+    int nAliasEnd = sFileName.Find(":");
     if (nAliasEnd != -1)
     {
         sAlias = sFileName.Left(nAliasEnd + 1);
@@ -558,7 +558,7 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
         {
             pRes->GetListElement(&sString, &lStrings, i);
             asStrings[i] = pRes->ReadFieldCExoString(&sString, "String",
-                                                     bSuccess, "");
+                                                     bSuccess);
         }
     }
 
@@ -641,7 +641,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
         for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
-            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
+            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess);
             if (bSuccess && sName != "")
             {
                 nIdentifier = FindIdentifierIndex(sName);
@@ -672,7 +672,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
         for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
-            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
+            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess);
             if (bSuccess && sName != "")
             {
                 nIdentifier = FindIdentifierIndex(sName);
@@ -700,7 +700,7 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
         for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
-            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
+            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess);
             if (bSuccess && sName != "")
             {
                 nIdentifier = FindIdentifierIndex(sName);
@@ -728,14 +728,14 @@ void CSWGlobalVariableTable::ReadTableWithCatalogue(CResGFF* pRes,
         {
             pRes->GetListElement(&sString, &lStrings, i);
             asStrings[i] = pRes->ReadFieldCExoString(&sString, "String",
-                                                     bSuccess, "");
+                                                     bSuccess);
         }
 
         pRes->GetList(&lCatalogue, &sStruct, "CatString");
         for (i = 0; i < (int)pRes->GetListCount(&lCatalogue); i++)
         {
             pRes->GetListElement(&sEntry, &lCatalogue, i);
-            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess, "");
+            sName = pRes->ReadFieldCExoString(&sEntry, "Name", bSuccess);
             if (bSuccess && sName != "")
             {
                 nIdentifier = FindIdentifierIndex(sName);

@@ -31,12 +31,12 @@ BOOL CSWSForcedAction::SaveForcedAction(CResGFF* pRes, CResStruct* pStruct)
 BOOL CSWSForcedAction::LoadForcedAction(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
-    m_nActionId = pRes->ReadFieldDWORD(pStruct, "ActionId", bSuccess, 0);
-    m_nGroupId = pRes->ReadFieldWORD(pStruct, "GroupId", bSuccess, 0);
-    m_oidTargetArea = pRes->ReadFieldDWORD(pStruct, "Target_Area", bSuccess, 0);
-    m_oidTargetObject = pRes->ReadFieldDWORD(pStruct, "Target_Object", bSuccess, 0);
-    m_vTargetLocation.m_fX = pRes->ReadFieldFLOAT(pStruct, "Target_LocX", bSuccess, 0.0f);
-    m_vTargetLocation.m_fY = pRes->ReadFieldFLOAT(pStruct, "Target_LocY", bSuccess, 0.0f);
-    m_vTargetLocation.m_fZ = pRes->ReadFieldFLOAT(pStruct, "Target_LocZ", bSuccess, 0.0f);
+    m_nActionId = pRes->ReadFieldDWORD(pStruct, "ActionId", bSuccess);
+    m_nGroupId = pRes->ReadFieldWORD(pStruct, "GroupId", bSuccess);
+    m_oidTargetArea = pRes->ReadFieldDWORD(pStruct, "Target_Area", bSuccess);
+    m_oidTargetObject = pRes->ReadFieldDWORD(pStruct, "Target_Object", bSuccess);
+    m_vTargetLocation.m_fX = pRes->ReadFieldFLOAT(pStruct, "Target_LocX", bSuccess);
+    m_vTargetLocation.m_fY = pRes->ReadFieldFLOAT(pStruct, "Target_LocY", bSuccess);
+    m_vTargetLocation.m_fZ = pRes->ReadFieldFLOAT(pStruct, "Target_LocZ", bSuccess);
     return TRUE;
 }

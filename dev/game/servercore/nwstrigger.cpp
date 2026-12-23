@@ -197,7 +197,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
                 g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ONDISARM], m_nId, 1);
                 CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
                 pServerApp->GetServerAIMaster()->AddEventDeltaTime(
-                    0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                    0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT);
 
             }
             else
@@ -209,7 +209,7 @@ void CSWSTrigger::OnEnterMine(BOOL bForce)
                 {
                     CServerExoApp* pServerApp = g_pAppManager->GetServerExoApp();
                     pServerApp->GetServerAIMaster()->AddEventDeltaTime(
-                        0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                        0, 0, m_nId, m_nId, CServerAIMaster::EVENT_DESTROY_OBJECT);
                 }
             }
         }
@@ -580,7 +580,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     if (nEventId == CServerAIMaster::EVENT_TIMED_EVENT)
     {
         if (pEventData != NULL)
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId);
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
@@ -893,8 +893,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         m_sLinkedTo = sLinkedTo;
     }
-    m_nLinkedToFlags = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess,
-                                           0);
+    m_nLinkedToFlags = pRes->ReadFieldBYTE(pStruct, "LinkedToFlags", bSuccess);
     CResRef cLinkedToModule;
     {
         CResRef cDefault("");
@@ -906,7 +905,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         m_sLinkedToModule = cLinkedToModule.GetResRefStr();
     }
     BOOL bAutoRemoveKey = pRes->ReadFieldBYTE(pStruct, "AutoRemoveKey",
-                                             bSuccess, 0);
+                                             bSuccess);
     if (bSuccess == TRUE)
     {
         m_bAutoRemoveKey = bAutoRemoveKey;
@@ -921,9 +920,8 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         SetTag(sTag);
     }
-    m_lsLocalizedName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess,
-                                                     CExoLocString());
-    int nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
+    m_lsLocalizedName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess);
+    int nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess);
     if (bSuccess)
     {
         m_nFaction = nFaction;
@@ -934,12 +932,12 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
             pRes->ReadFieldCExoString(pStruct, "KeyName", bSuccess, sDefault);
     }
     BOOL bTrapDisarmable = pRes->ReadFieldBYTE(pStruct, "TrapDisarmable",
-                                              bSuccess, 0);
+                                              bSuccess);
     m_bTrapDisarmable = bTrapDisarmable;
     BOOL bTrapDetectable = pRes->ReadFieldBYTE(pStruct, "TrapDetectable",
-                                              bSuccess, 0);
+                                              bSuccess);
     m_bTrapDetectable = bTrapDetectable;
-    m_nOwnerDemolitionsSkill = pRes->ReadFieldINT(pStruct, "OwnerDemolitionsSkill", bSuccess, 0);
+    m_nOwnerDemolitionsSkill = pRes->ReadFieldINT(pStruct, "OwnerDemolitionsSkill", bSuccess);
 
     int nDCMod;
     if (g_pRules->Get2DArrays()->m_pTraps->GetINTEntry(
@@ -953,7 +951,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
         m_nTrapDetectDC = nDCMod;
     }
 
-    m_nCursor = pRes->ReadFieldBYTE(pStruct, "Cursor", bSuccess, 0);
+    m_nCursor = pRes->ReadFieldBYTE(pStruct, "Cursor", bSuccess);
     {
         CResRef cPortrait("");
         SetPortrait(
@@ -962,7 +960,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     m_lsTransitionDestination = pRes->ReadFieldCExoLocString(
         pStruct, "TransitionDestination", bSuccess, m_lsTransitionDestination);
 
-    int nType = pRes->ReadFieldINT(pStruct, "Type", bSuccess, 0);
+    int nType = pRes->ReadFieldINT(pStruct, "Type", bSuccess);
     if (bSuccess == TRUE)
     {
         if (nType == 1)
@@ -987,19 +985,19 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     Vector vPosition;
     BOOL bPositionSuccess = FALSE;
     vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "XPosition",
-                                          bPositionSuccess, 0.0f);
+                                          bPositionSuccess);
     vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "YPosition",
-                                          bPositionSuccess, 0.0f);
+                                          bPositionSuccess);
     vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZPosition",
-                                          bPositionSuccess, 0.0f);
+                                          bPositionSuccess);
     Vector vOrientation;
     BOOL bOrientationSuccess = FALSE;
     vOrientation.m_fX = pRes->ReadFieldFLOAT(pStruct, "XOrientation",
-                                             bOrientationSuccess, 0.0f);
+                                             bOrientationSuccess);
     vOrientation.m_fY = pRes->ReadFieldFLOAT(pStruct, "YOrientation",
-                                             bOrientationSuccess, 0.0f);
+                                             bOrientationSuccess);
     vOrientation.m_fZ = pRes->ReadFieldFLOAT(pStruct, "ZOrientation",
-                                             bOrientationSuccess, 0.0f);
+                                             bOrientationSuccess);
     if (vOrientation.m_fX * vOrientation.m_fX +
             vOrientation.m_fY * vOrientation.m_fY +
             vOrientation.m_fZ * vOrientation.m_fZ !=
@@ -1039,7 +1037,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     {
         LoadTriggerGeometry(pRes, cGeometry);
     }
-    m_nLoadScreenId = pRes->ReadFieldWORD(pStruct, "LoadScreenID", bSuccess, 0);
+    m_nLoadScreenId = pRes->ReadFieldWORD(pStruct, "LoadScreenID", bSuccess);
     BOOL bSetByPlayerParty = m_bSetByPlayerParty;
     m_bSetByPlayerParty = pRes->ReadFieldBYTE(pStruct, "SetByPlayerParty",
                                               bSuccess, bSetByPlayerParty);
@@ -1295,11 +1293,11 @@ void CSWSTrigger::LoadTriggerGeometry(CResGFF* pRes, CResList& list)
             Vector vPoint;
 
             vPoint.m_fX =
-                pRes->ReadFieldFLOAT(&stPoint, "PointX", bSuccess, 0.0f);
+                pRes->ReadFieldFLOAT(&stPoint, "PointX", bSuccess);
             vPoint.m_fY =
-                pRes->ReadFieldFLOAT(&stPoint, "PointY", bSuccess, 0.0f);
+                pRes->ReadFieldFLOAT(&stPoint, "PointY", bSuccess);
             vPoint.m_fZ =
-                pRes->ReadFieldFLOAT(&stPoint, "PointZ", bSuccess, 0.0f);
+                pRes->ReadFieldFLOAT(&stPoint, "PointZ", bSuccess);
             m_pvVertices[i] = vPoint + m_vPosition;
             m_pPolygonPointOrder[i] = i;
         }

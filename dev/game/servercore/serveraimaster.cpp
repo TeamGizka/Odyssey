@@ -747,18 +747,18 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     CResStruct sEventData;
     BOOL bSuccess;
 
-    m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess, 0);
-    m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess, 0);
-    m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess, 0);
-    m_oidCaller = pRes->ReadFieldDWORD(pStruct, "CallerId", bSuccess, 0);
-    m_nEventId = pRes->ReadFieldDWORD(pStruct, "EventId", bSuccess, 0);
+    m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess);
+    m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess);
+    m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess);
+    m_oidCaller = pRes->ReadFieldDWORD(pStruct, "CallerId", bSuccess);
+    m_nEventId = pRes->ReadFieldDWORD(pStruct, "EventId", bSuccess);
 
     switch (m_nEventId)
     {
     case CServerAIMaster::EVENT_APPLY_EFFECT:
     case CServerAIMaster::EVENT_REMOVE_EFFECT:
     {
-        m_pEventData = new CGameEffect(TRUE);
+        m_pEventData = new CGameEffect;
         if (m_pEventData != NULL)
         {
             pRes->GetStructFromStruct(&sEventData, pStruct, "EventData");
@@ -791,7 +791,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
-                (void*)pRes->ReadFieldBYTE(&sEventData, "Value", bSuccess, 0);
+                (void*)pRes->ReadFieldBYTE(&sEventData, "Value", bSuccess);
         }
         return TRUE;
     case CServerAIMaster::EVENT_BROADCAST_AOO:
@@ -799,7 +799,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
-                (void*)pRes->ReadFieldDWORD(&sEventData, "Value", bSuccess, 0);
+                (void*)pRes->ReadFieldDWORD(&sEventData, "Value", bSuccess);
         }
         return TRUE;
     case CServerAIMaster::EVENT_FEEDBACK_MESSAGE:
@@ -816,7 +816,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
-                (void*)pRes->ReadFieldINT(&sEventData, "Value", bSuccess, 0);
+                (void*)pRes->ReadFieldINT(&sEventData, "Value", bSuccess);
         }
         return TRUE;
     case CServerAIMaster::EVENT_SIGNAL_EVENT:
@@ -882,7 +882,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         if (pRes->GetStructFromStruct(&sEventData, pStruct, "EventData"))
         {
             m_pEventData =
-                (void*)pRes->ReadFieldINT(&sEventData, "Value", bSuccess, 0);
+                (void*)pRes->ReadFieldINT(&sEventData, "Value", bSuccess);
         }
         return TRUE;
     }
@@ -903,10 +903,10 @@ BOOL CServerAIBodyBagInfo::LoadBodyBag(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
-    m_nBodyBagId = pRes->ReadFieldDWORD(pStruct, "BodyBagId", bSuccess, 0);
-    m_vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess, 0.0f);
-    m_vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess, 0.0f);
-    m_vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess, 0.0f);
+    m_nBodyBagId = pRes->ReadFieldDWORD(pStruct, "BodyBagId", bSuccess);
+    m_vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess);
+    m_vPosition.m_fY = pRes->ReadFieldFLOAT(pStruct, "PositionY", bSuccess);
+    m_vPosition.m_fZ = pRes->ReadFieldFLOAT(pStruct, "PositionZ", bSuccess);
     return TRUE;
 }
 template <> inline CExoLinkedList<CServerAIEventNode>::~CExoLinkedList()
@@ -1384,7 +1384,7 @@ void CServerAIMaster::UpdateState()
                 {
                     pObject->ReportOverflow(
                         CSWSCreature::FEEDBACK_AI_UPDATE_TIME_OVERFLOW,
-                        nElapsed, AI_UPDATE_OVERFLOW_TIME, FALSE);
+                        nElapsed, AI_UPDATE_OVERFLOW_TIME);
                 }
 
                 nNow = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();

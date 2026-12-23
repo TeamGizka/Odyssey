@@ -136,7 +136,7 @@ BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
         g_pExoResMan->ReleaseResObject(pRes);
         return FALSE;
     }
-    nExperience = pRes->ReadFieldDWORD(&stPlayer, "Experience", bSuccess, 0);
+    nExperience = pRes->ReadFieldDWORD(&stPlayer, "Experience", bSuccess);
     if (pRes->GetList(&lstClasses, &stPlayer, "ClassList") == TRUE)
     {
         nClassCount = (unsigned char)pRes->GetListCount(&lstClasses);
@@ -145,7 +145,7 @@ BOOL CSWSPlayer::GetCharacterInfoFromIFO(unsigned char& nClassCount,
             pRes->GetListElement(&stClass, &lstClasses, i);
             pnClasses[i] = pRes->ReadFieldINT(&stClass, "Class", bSuccess, -1);
             pnClassLevels[i] = (unsigned char)pRes->ReadFieldSHORT(
-                &stClass, "ClassLevel", bSuccess, 0);
+                &stClass, "ClassLevel", bSuccess);
         }
     }
     (pRes)->Release();
@@ -158,7 +158,7 @@ unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreat
     CResGFF* pRes = new CResGFF(RESTYPE_BIC, "BIC ", cResRef);
     if (!pRes->m_bLoaded)
     {
-        pRes->Dump(FALSE);
+        pRes->Dump();
         delete pRes;
         return 0;
     }
@@ -172,32 +172,32 @@ unsigned long CSWSPlayer::LoadCreatureData(CResRef cResRef, CSWSCreature* pCreat
         &pCreature->m_cAppearanceInfo);
     if (nResult != 0)
     {
-        pRes->Dump(FALSE);
+        pRes->Dump();
         delete pRes;
         return nResult;
     }
 
-    pCreature->SetCurrentHitPoints(pCreature->GetMaxHitPoints(TRUE));
+    pCreature->SetCurrentHitPoints(pCreature->GetMaxHitPoints());
     BOOL bSuccess;
-    pRes->ReadFieldBYTE(&cStruct, "DetectMode", bSuccess, 0);
+    pRes->ReadFieldBYTE(&cStruct, "DetectMode", bSuccess);
     pCreature->SetActivity(CSWSCreature::ACTIVITY_DETECT, TRUE, 0);
     int nStealthMode = pRes->ReadFieldBYTE(
-        &cStruct, "StealthMode", bSuccess, 0);
+        &cStruct, "StealthMode", bSuccess);
     pCreature->SetActivity(CSWSCreature::ACTIVITY_STEALTH, nStealthMode, 0);
     pCreature->m_nCreatureSize = pRes->ReadFieldINT(
         &cStruct, "CreatureSize", bSuccess, CREATURE_SIZE_MEDIUM);
     pCreature->m_bPMIsDisguised = pRes->ReadFieldBYTE(
-        &cStruct, "PM_IsDisguised", bSuccess, 0);
+        &cStruct, "PM_IsDisguised", bSuccess);
     if (pCreature->m_bPMIsDisguised)
     {
         pCreature->m_nPMAppearance = pRes->ReadFieldWORD(
-            &cStruct, "PM_Appearance", bSuccess, 0);
+            &cStruct, "PM_Appearance", bSuccess);
     }
     pCreature->ReadScriptsFromGff(pRes, &cStruct);
     pCreature->ReadItemsFromGff(pRes, &cStruct, FALSE, TRUE, FALSE);
     pCreature->GetStats()->ReadSpellsFromGff(pRes, &cStruct);
     pCreature->PostProcess();
-    pRes->Dump(FALSE);
+    pRes->Dump();
     delete pRes;
     return 0;
 }
@@ -317,7 +317,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
                    (pStats->m_nWisdomBase != pUpdate->m_nWisdomBase) |
                    (pStats->m_nCharismaBase != pUpdate->m_nCharismaBase);
         char nDexterityModifierBonus = pUpdate->m_nDexterityModifierBonus;
-        if (pStats->GetDEXMod(TRUE) - pStats->GetDEXMod(FALSE) !=
+        if (pStats->GetDEXMod(TRUE) - pStats->GetDEXMod() !=
             nDexterityModifierBonus)
         {
             nUpdate |= UPDATE_ABILITIES;
@@ -339,11 +339,11 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         char nReflexSave = pUpdate->m_nReflexSave;
         unsigned long nExperience = pStats->m_nExperience;
         long nCachedExperience = pUpdate->m_nExperience;
-        nUpdate |= (pStats->GetFortSavingThrow(FALSE) != nFortitudeSave
+        nUpdate |= (pStats->GetFortSavingThrow() != nFortitudeSave
                         ? UPDATE_FORTITUDE : 0) |
-                   (pStats->GetWillSavingThrow(FALSE) != nWillSave
+                   (pStats->GetWillSavingThrow() != nWillSave
                         ? UPDATE_WILL : 0) |
-                   (pStats->GetReflexSavingThrow(FALSE) != nReflexSave
+                   (pStats->GetReflexSavingThrow() != nReflexSave
                         ? UPDATE_REFLEX : 0) |
                    (nExperience != nCachedExperience
                         ? UPDATE_EXPERIENCE : 0);
@@ -381,7 +381,7 @@ unsigned long CSWSPlayerCharSheetGUI::ComputeCharacterSheetUpdateRequired(CSWSPl
         for (unsigned char nSkill = 0; nSkill < g_pRules->m_nNumSkills; nSkill++)
         {
             unsigned char nCachedRank = pUpdate->m_pSkillRanks[nSkill];
-            if ((unsigned char)pStats->GetSkillRank(nSkill, NULL, FALSE) != nCachedRank)
+            if ((unsigned char)pStats->GetSkillRank(nSkill, NULL) != nCachedRank)
             {
                 pUpdate->m_nSkillUpdateFlag |= CSWCreatureStatsUpdate::SKILL_UPDATE_BIT << nSkill;
             }
@@ -509,7 +509,7 @@ BOOL CSWSPlayer::PackCreatureIntoMessage()
                 pCreature->m_pStats->UpdateCombatInformation();
             }
             pMessage->CreateWriteMessage(CHARACTER_MESSAGE_INITIAL_SIZE,
-                                         CSWMessage::RECIPIENT_UNSPECIFIED, TRUE);
+                                         CSWMessage::RECIPIENT_UNSPECIFIED);
             pCreature->SaveCreature(pGFF, pStruct);
             sFileName = "TEMP:temp_charfile";
             pGFF->WriteGFFFile(sFileName, RESTYPE_BIC);
@@ -521,9 +521,9 @@ BOOL CSWSPlayer::PackCreatureIntoMessage()
                 char* pData = new char[nSize];
                 pFile->Read(pData, 1, nSize);
                 delete pFile;
-                pMessage->WriteCExoLocStringServer(pCreature->GetFirstName(), 0);
-                pMessage->WriteCExoLocStringServer(pCreature->GetLastName(), 0);
-                pMessage->WriteDWORD(nSize, 32);
+                pMessage->WriteCExoLocStringServer(pCreature->GetFirstName());
+                pMessage->WriteCExoLocStringServer(pCreature->GetLastName());
+                pMessage->WriteDWORD(nSize);
                 pMessage->WriteVOIDPtr(pData, nSize);
                 g_pExoResMan->RemoveResourceDirectory("TEMP:");
                 g_pExoResMan->RemoveFile(sFileName, RESTYPE_BIC);
@@ -699,7 +699,7 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
     SetGameObject(pCreature);
     m_oidPCObject = pCreature->GetId();
     OBJECT_ID oidArea = pRes->ReadFieldDWORD(
-        &stPlayer, "AreaId", bSuccess, 0);
+        &stPlayer, "AreaId", bSuccess);
     pCreature->SetInParty(TRUE, TRUE);
     if (pCreature->m_pStats->ReadStatsFromGff(
             pRes, &stPlayer,
@@ -711,10 +711,10 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
     }
 
     pCreature->LoadJournal(pRes, &stPlayer);
-    pRes->ReadFieldBYTE(&stPlayer, "DetectMode", bSuccess, 0);
+    pRes->ReadFieldBYTE(&stPlayer, "DetectMode", bSuccess);
     pCreature->SetActivity(CSWSCreature::ACTIVITY_DETECT, TRUE, 0);
     int nStealthMode = pRes->ReadFieldBYTE(
-        &stPlayer, "StealthMode", bSuccess, 0);
+        &stPlayer, "StealthMode", bSuccess);
     pCreature->SetActivity(CSWSCreature::ACTIVITY_STEALTH, nStealthMode, 0);
     pCreature->m_nCreatureSize = pRes->ReadFieldINT(
         &stPlayer, "CreatureSize", bSuccess, CREATURE_SIZE_MEDIUM);
@@ -730,19 +730,19 @@ int CSWSPlayer::LoadCharacterFromIFO(unsigned long nPlayerIndex,
     CSWSCreatureStats* pStats = pCreature->m_pStats;
     pStats->ReadSpellsFromGff(pRes, &stPlayer);
     pCreature->m_bPMIsDisguised = pRes->ReadFieldBYTE(
-        &stPlayer, "PM_IsDisguised", bSuccess, 0);
+        &stPlayer, "PM_IsDisguised", bSuccess);
     if (pCreature->m_bPMIsDisguised)
     {
         pCreature->m_nPMAppearance = pRes->ReadFieldWORD(
-            &stPlayer, "PM_Appearance", bSuccess, 0);
+            &stPlayer, "PM_Appearance", bSuccess);
     }
     pCreature->ReadScriptsFromGff(pRes, &stPlayer);
-    vPosition.m_fX = pRes->ReadFieldFLOAT(&stPlayer, "XPosition", bSuccess, 0.0f);
-    vPosition.m_fY = pRes->ReadFieldFLOAT(&stPlayer, "YPosition", bSuccess, 0.0f);
-    vPosition.m_fZ = pRes->ReadFieldFLOAT(&stPlayer, "ZPosition", bSuccess, 0.0f);
-    vOrientation.m_fX = pRes->ReadFieldFLOAT(&stPlayer, "XOrientation", bSuccess, 0.0f);
-    vOrientation.m_fY = pRes->ReadFieldFLOAT(&stPlayer, "YOrientation", bSuccess, 0.0f);
-    vOrientation.m_fZ = pRes->ReadFieldFLOAT(&stPlayer, "ZOrientation", bSuccess, 0.0f);
+    vPosition.m_fX = pRes->ReadFieldFLOAT(&stPlayer, "XPosition", bSuccess);
+    vPosition.m_fY = pRes->ReadFieldFLOAT(&stPlayer, "YPosition", bSuccess);
+    vPosition.m_fZ = pRes->ReadFieldFLOAT(&stPlayer, "ZPosition", bSuccess);
+    vOrientation.m_fX = pRes->ReadFieldFLOAT(&stPlayer, "XOrientation", bSuccess);
+    vOrientation.m_fY = pRes->ReadFieldFLOAT(&stPlayer, "YOrientation", bSuccess);
+    vOrientation.m_fZ = pRes->ReadFieldFLOAT(&stPlayer, "ZOrientation", bSuccess);
     pCreature->CSWSObject::SetOrientation(vOrientation);
     if (!bTemporaryCharacter && bLoadModuleCharacter)
     {
@@ -891,7 +891,7 @@ BOOL CSWSPlayer::SaveServerCharacter()
         sDirectory.Format("SERVERVAULT:%s", GetPlayerName().CStr());
         CSWSCreatureStats* pStats = pCreature->GetStats();
         sBaseName = pStats->GetFullName();
-        sBaseName.StripNonAlphaNumeric(TRUE, FALSE, FALSE);
+        sBaseName.StripNonAlphaNumeric();
         if (sBaseName[0] == 0)
             sBaseName = "0";
         else

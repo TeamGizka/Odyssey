@@ -335,14 +335,14 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
             {
                 pRes->GetListElement(&sElement, &lstVars, i);
                 sName =
-                    pRes->ReadFieldCExoString(&sElement, "Name", bSuccess, "");
+                    pRes->ReadFieldCExoString(&sElement, "Name", bSuccess);
 
-                switch (pRes->ReadFieldDWORD(&sElement, "Type", bSuccess, 0))
+                switch (pRes->ReadFieldDWORD(&sElement, "Type", bSuccess))
                 {
                 case SCRIPTVAR_TYPE_FLOAT:
                 {
                     float fValue = pRes->ReadFieldFLOAT(&sElement, "Value",
-                                                        bSuccess, 0.0f);
+                                                        bSuccess);
                     MatchIndex(sName, SCRIPTVAR_TYPE_FLOAT, TRUE)->m_fValue =
                         fValue;
                     break;
@@ -350,7 +350,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 case SCRIPTVAR_TYPE_INT:
                 {
                     int nValue =
-                        pRes->ReadFieldINT(&sElement, "Value", bSuccess, 0);
+                        pRes->ReadFieldINT(&sElement, "Value", bSuccess);
                     SetInt(sName, nValue, TRUE);
                     break;
                 }
@@ -364,7 +364,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 case SCRIPTVAR_TYPE_OBJECT:
                 {
                     OBJECT_ID oidValue =
-                        pRes->ReadFieldDWORD(&sElement, "Value", bSuccess, 0);
+                        pRes->ReadFieldDWORD(&sElement, "Value", bSuccess);
                     MatchIndex(sName, SCRIPTVAR_TYPE_OBJECT, TRUE)->m_oidValue =
                         oidValue;
                     break;
@@ -372,7 +372,7 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
                 case SCRIPTVAR_TYPE_STRING:
                 {
                     sString = pRes->ReadFieldCExoString(&sElement, "Value",
-                                                        bSuccess, "");
+                                                        bSuccess);
                     CSWSScriptVar* pVar =
                         MatchIndex(sName, SCRIPTVAR_TYPE_STRING, TRUE);
                     *pVar->m_psValue = sString;

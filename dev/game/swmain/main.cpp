@@ -2813,7 +2813,7 @@ int main()  // Xbox 0x00012560
                 g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->Load())
             {
                 g_pExoResMan->RemoveResourceDirectory("REBOOTDATA:");
-                g_pExoResMan->NukeDirectory("REBOOTDATA:", FALSE, FALSE);
+                g_pExoResMan->NukeDirectory("REBOOTDATA:");
                 g_pAppManager->GetClientExoApp()->SetLoadFromIFO(TRUE);
                 pClientExoApp->GetNetLayer()->StartConnectToSession(
                     0, pClientExoApp->GetClientName(), "",

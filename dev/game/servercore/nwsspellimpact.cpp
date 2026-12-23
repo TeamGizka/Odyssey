@@ -101,7 +101,7 @@ void CSWSAreaOfEffectObject::LoadAreaEffect(int nAreaEffectId)
     {
         float fRadius;
         pAreaEffects->GetFLOATEntry(m_nAreaEffectId, "RADIUS", &fRadius);
-        SetShape(SHAPE_CIRCLE, fRadius, 0.0f);
+        SetShape(SHAPE_CIRCLE, fRadius);
     }
     else if (sShape == "R")
     {
@@ -147,38 +147,38 @@ BOOL CSWSAreaOfEffectObject::LoadEffect(CResGFF* pRes, CResStruct* pStruct)
     float fWidth;
     float fLength;
 
-    SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, ""));
+    SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess));
 
-    m_nAreaEffectId = pRes->ReadFieldINT(pStruct, "AreaEffectId", bSuccess, 0);
-    m_EffectSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess, 0);
-    nShape = pRes->ReadFieldBYTE(pStruct, "Shape", bSuccess, 0);
-    m_nLastSpellCastMetaType = pRes->ReadFieldBYTE(pStruct, "MetaMagicType", bSuccess, 0);
-    m_nSpellSaveDC = pRes->ReadFieldINT(pStruct, "SpellSaveDC", bSuccess, 0);
-    m_nSpellLevel = pRes->ReadFieldINT(pStruct, "SpellLevel", bSuccess, 0);
+    m_nAreaEffectId = pRes->ReadFieldINT(pStruct, "AreaEffectId", bSuccess);
+    m_EffectSpellId = pRes->ReadFieldDWORD(pStruct, "SpellId", bSuccess);
+    nShape = pRes->ReadFieldBYTE(pStruct, "Shape", bSuccess);
+    m_nLastSpellCastMetaType = pRes->ReadFieldBYTE(pStruct, "MetaMagicType", bSuccess);
+    m_nSpellSaveDC = pRes->ReadFieldINT(pStruct, "SpellSaveDC", bSuccess);
+    m_nSpellLevel = pRes->ReadFieldINT(pStruct, "SpellLevel", bSuccess);
 
     if (nShape == SHAPE_CIRCLE)
     {
-        fRadius = pRes->ReadFieldFLOAT(pStruct, "Radius", bSuccess, 0.0f);
-        SetShape(SHAPE_CIRCLE, fRadius, 0.0f);
+        fRadius = pRes->ReadFieldFLOAT(pStruct, "Radius", bSuccess);
+        SetShape(SHAPE_CIRCLE, fRadius);
     }
     else if (nShape == SHAPE_RECTANGLE)
     {
-        fLength = pRes->ReadFieldFLOAT(pStruct, "Length", bSuccess, 0.0f);
-        fWidth = pRes->ReadFieldFLOAT(pStruct, "Width", bSuccess, 0.0f);
+        fLength = pRes->ReadFieldFLOAT(pStruct, "Length", bSuccess);
+        fWidth = pRes->ReadFieldFLOAT(pStruct, "Width", bSuccess);
         SetShape(SHAPE_RECTANGLE, fWidth, fLength);
     }
 
-    m_oidCreator = pRes->ReadFieldDWORD(pStruct, "CreatorId", bSuccess, 0);
-    m_oidLinkedToObj = pRes->ReadFieldDWORD(pStruct, "LinkedToObject", bSuccess, 0);
+    m_oidCreator = pRes->ReadFieldDWORD(pStruct, "CreatorId", bSuccess);
+    m_oidLinkedToObj = pRes->ReadFieldDWORD(pStruct, "LinkedToObject", bSuccess);
     m_oidLastEntered =
-        pRes->ReadFieldDWORD(pStruct, "LastEntered", bSuccess, 0);
-    m_oidLastLeft = pRes->ReadFieldDWORD(pStruct, "LastLeft", bSuccess, 0);
-    m_nDuration = pRes->ReadFieldDWORD(pStruct, "Duration", bSuccess, 0);
-    m_nDurationType = pRes->ReadFieldBYTE(pStruct, "DurationType", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "LastEntered", bSuccess);
+    m_oidLastLeft = pRes->ReadFieldDWORD(pStruct, "LastLeft", bSuccess);
+    m_nDuration = pRes->ReadFieldDWORD(pStruct, "Duration", bSuccess);
+    m_nDurationType = pRes->ReadFieldBYTE(pStruct, "DurationType", bSuccess);
     m_nLastHeartbeatScriptCalendarDay =
-        pRes->ReadFieldDWORD(pStruct, "LastHrtbtDay", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "LastHrtbtDay", bSuccess);
     m_nLastHeartbeatScriptTimeOfDay =
-        pRes->ReadFieldDWORD(pStruct, "LastHrtbtTime", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "LastHrtbtTime", bSuccess);
 
     return TRUE;
 }
@@ -435,7 +435,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
             CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pServer->GetServerAIMaster()->
                 AddEventDeltaTime(0, 0, oidSelf, oidSelf,
-                                  CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                                  CServerAIMaster::EVENT_DESTROY_OBJECT);
         }
     }
 
@@ -446,7 +446,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
             CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             pServer->GetServerAIMaster()->
                 AddEventDeltaTime(0, 0, m_nId, m_nId,
-                                  CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                                  CServerAIMaster::EVENT_DESTROY_OBJECT);
             return;
         }
         m_nDuration -= nElapsedTime;
@@ -484,7 +484,7 @@ void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
         GetArea()->AddObjectToArea(m_nId, bRunScripts);
         GetArea()->AddSubArea(this);
         SetAnimation(1);
-        UpdateSubAreas(NULL);
+        UpdateSubAreas();
     }
 }
 // PC 0x00572A70 GOG 0x00572BA0 Xbox 0x00279320
@@ -661,10 +661,10 @@ void CSWSAreaOfEffectObject::JumpToPoint(CSWSArea* pArea,
         if (GetArea() == pArea)
         {
             pCreature->m_aInSubAreas.Remove(m_nId);
-            RemoveFromSubAreas(FALSE);
+            RemoveFromSubAreas();
             SetPosition(vPosition, TRUE, TRUE, FALSE);
             pCreature->m_aInSubAreas.AddUnique(m_nId);
-            UpdateSubAreas(NULL);
+            UpdateSubAreas();
         }
     }
 }
@@ -710,7 +710,7 @@ void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId);
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_SIGNAL_EVENT)

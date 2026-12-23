@@ -245,19 +245,19 @@ void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
                                                        bFieldSuccess, sEmpty);
     }
     camera.m_nCameraAngle =
-        pGFF->ReadFieldDWORD(&resStruct, "CameraAngle", bFieldSuccess, 0);
+        pGFF->ReadFieldDWORD(&resStruct, "CameraAngle", bFieldSuccess);
     camera.m_nCameraId =
-        pGFF->ReadFieldINT(&resStruct, "CameraID", bFieldSuccess, 0);
+        pGFF->ReadFieldINT(&resStruct, "CameraID", bFieldSuccess);
     camera.m_fCameraHeightOffset = pGFF->ReadFieldFLOAT(
-        &resStruct, "CamHeightOffset", bFieldSuccess, 0.0f);
+        &resStruct, "CamHeightOffset", bFieldSuccess);
     camera.m_fTargetHeightOffset = pGFF->ReadFieldFLOAT(
-        &resStruct, "TarHeightOffset", bFieldSuccess, 0.0f);
+        &resStruct, "TarHeightOffset", bFieldSuccess);
     camera.m_nCameraAnimation =
-        pGFF->ReadFieldWORD(&resStruct, "CameraAnimation", bFieldSuccess, 0);
+        pGFF->ReadFieldWORD(&resStruct, "CameraAnimation", bFieldSuccess);
     camera.m_nCameraVideoEffect =
         pGFF->ReadFieldINT(&resStruct, "CamVidEffect", bFieldSuccess, -1);
     camera.m_fCameraFieldOfView =
-        pGFF->ReadFieldFLOAT(&resStruct, "CamFieldOfView", bFieldSuccess, 0.0f);
+        pGFF->ReadFieldFLOAT(&resStruct, "CamFieldOfView", bFieldSuccess);
 
     if (!bFieldSuccess || camera.m_fCameraFieldOfView <= 0.0f)
     {
@@ -274,27 +274,27 @@ void CSWSDialog::LoadDialogLinkedNode(CSWSDialogLinkEntry& link, CResGFF* pGFF,
                                       unsigned long nReplies)
 {
     link.m_cActive =
-        pGFF->ReadFieldCResRef(&resStruct, "Active", bSuccess, "");
-    link.m_nParam1 = pGFF->ReadFieldINT(&resStruct, "Param1", bSuccess, 0);
-    link.m_nParam2 = pGFF->ReadFieldINT(&resStruct, "Param2", bSuccess, 0);
-    link.m_nParam3 = pGFF->ReadFieldINT(&resStruct, "Param3", bSuccess, 0);
-    link.m_nParam4 = pGFF->ReadFieldINT(&resStruct, "Param4", bSuccess, 0);
-    link.m_nParam5 = pGFF->ReadFieldINT(&resStruct, "Param5", bSuccess, 0);
+        pGFF->ReadFieldCResRef(&resStruct, "Active", bSuccess);
+    link.m_nParam1 = pGFF->ReadFieldINT(&resStruct, "Param1", bSuccess);
+    link.m_nParam2 = pGFF->ReadFieldINT(&resStruct, "Param2", bSuccess);
+    link.m_nParam3 = pGFF->ReadFieldINT(&resStruct, "Param3", bSuccess);
+    link.m_nParam4 = pGFF->ReadFieldINT(&resStruct, "Param4", bSuccess);
+    link.m_nParam5 = pGFF->ReadFieldINT(&resStruct, "Param5", bSuccess);
     link.m_cActive2 =
-        pGFF->ReadFieldCResRef(&resStruct, "Active2", bSuccess, "");
-    link.m_nParam1b = pGFF->ReadFieldINT(&resStruct, "Param1b", bSuccess, 0);
-    link.m_nParam2b = pGFF->ReadFieldINT(&resStruct, "Param2b", bSuccess, 0);
-    link.m_nParam3b = pGFF->ReadFieldINT(&resStruct, "Param3b", bSuccess, 0);
-    link.m_nParam4b = pGFF->ReadFieldINT(&resStruct, "Param4b", bSuccess, 0);
-    link.m_nParam5b = pGFF->ReadFieldINT(&resStruct, "Param5b", bSuccess, 0);
-    link.m_bNot = pGFF->ReadFieldBYTE(&resStruct, "Not", bSuccess, 0);
-    link.m_bNot2 = pGFF->ReadFieldBYTE(&resStruct, "Not2", bSuccess, 0);
-    link.m_nLogic = pGFF->ReadFieldINT(&resStruct, "Logic", bSuccess, 0);
+        pGFF->ReadFieldCResRef(&resStruct, "Active2", bSuccess);
+    link.m_nParam1b = pGFF->ReadFieldINT(&resStruct, "Param1b", bSuccess);
+    link.m_nParam2b = pGFF->ReadFieldINT(&resStruct, "Param2b", bSuccess);
+    link.m_nParam3b = pGFF->ReadFieldINT(&resStruct, "Param3b", bSuccess);
+    link.m_nParam4b = pGFF->ReadFieldINT(&resStruct, "Param4b", bSuccess);
+    link.m_nParam5b = pGFF->ReadFieldINT(&resStruct, "Param5b", bSuccess);
+    link.m_bNot = pGFF->ReadFieldBYTE(&resStruct, "Not", bSuccess);
+    link.m_bNot2 = pGFF->ReadFieldBYTE(&resStruct, "Not2", bSuccess);
+    link.m_nLogic = pGFF->ReadFieldINT(&resStruct, "Logic", bSuccess);
     link.m_sParamStrA =
-        pGFF->ReadFieldCExoString(&resStruct, "ParamStrA", bSuccess, "");
+        pGFF->ReadFieldCExoString(&resStruct, "ParamStrA", bSuccess);
     link.m_sParamStrB =
-        pGFF->ReadFieldCExoString(&resStruct, "ParamStrB", bSuccess, "");
-    link.m_nIndex = pGFF->ReadFieldDWORD(&resStruct, "Index", bSuccess, 0);
+        pGFF->ReadFieldCExoString(&resStruct, "ParamStrB", bSuccess);
+    link.m_nIndex = pGFF->ReadFieldDWORD(&resStruct, "Index", bSuccess);
     if (link.m_nIndex > nReplies)
     {
         bSuccess = FALSE;
@@ -466,9 +466,9 @@ void CSWSDialog::AddJournalEntry(const CExoString& sPlotID,
     if (pCreature != NULL &&
         pCreature->GetJournal()->GetState(sPlotID) < (int)nState)
     {
-        pCreature->GetJournal()->SetDate(sPlotID, nCalendarDay, FALSE);
-        pCreature->GetJournal()->SetTime(sPlotID, nTimeOfDay, FALSE);
-        pCreature->GetJournal()->SetState(sPlotID, nState, FALSE);
+        pCreature->GetJournal()->SetDate(sPlotID, nCalendarDay);
+        pCreature->GetJournal()->SetTime(sPlotID, nTimeOfDay);
+        pCreature->GetJournal()->SetState(sPlotID, nState);
         int nExperience = pCreature->GetJournal()->GetQuestEntryXP(sPlotID);
         if (nExperience != 0)
         {
@@ -495,9 +495,9 @@ void CSWSDialog::AddJournalEntry(const CExoString& sPlotID,
                 if (pMember != NULL && pMember != pCreature &&
                     pMember->GetJournal()->GetState(sPlotID) < (int)nState)
                 {
-                    pMember->GetJournal()->SetDate(sPlotID, nCalendarDay, FALSE);
-                    pMember->GetJournal()->SetTime(sPlotID, nTimeOfDay, FALSE);
-                    pMember->GetJournal()->SetState(sPlotID, nState, FALSE);
+                    pMember->GetJournal()->SetDate(sPlotID, nCalendarDay);
+                    pMember->GetJournal()->SetTime(sPlotID, nTimeOfDay);
+                    pMember->GetJournal()->SetState(sPlotID, nState);
                     int nExperience = pMember->GetJournal()->GetQuestEntryXP(sPlotID);
                     if (nExperience != 0)
                     {
@@ -647,27 +647,27 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
     BOOL bFadeTypeSuccess = FALSE;
     CResStruct animationStruct;
     dialogBase.m_lsText = pGFF->ReadFieldCExoLocString(
-        &resStruct, "Text", bSuccess, CExoLocString());
+        &resStruct, "Text", bSuccess);
     {
         CResRef cEmpty = "";
         dialogBase.m_cScript = pGFF->ReadFieldCResRef(
             &resStruct, "Script", bFieldSuccess, cEmpty);
     }
-    dialogBase.m_nActionParam1 = pGFF->ReadFieldINT(&resStruct, "ActionParam1", bFieldSuccess, 0);
-    dialogBase.m_nActionParam2 = pGFF->ReadFieldINT(&resStruct, "ActionParam2", bFieldSuccess, 0);
-    dialogBase.m_nActionParam3 = pGFF->ReadFieldINT(&resStruct, "ActionParam3", bFieldSuccess, 0);
-    dialogBase.m_nActionParam4 = pGFF->ReadFieldINT(&resStruct, "ActionParam4", bFieldSuccess, 0);
-    dialogBase.m_nActionParam5 = pGFF->ReadFieldINT(&resStruct, "ActionParam5", bFieldSuccess, 0);
+    dialogBase.m_nActionParam1 = pGFF->ReadFieldINT(&resStruct, "ActionParam1", bFieldSuccess);
+    dialogBase.m_nActionParam2 = pGFF->ReadFieldINT(&resStruct, "ActionParam2", bFieldSuccess);
+    dialogBase.m_nActionParam3 = pGFF->ReadFieldINT(&resStruct, "ActionParam3", bFieldSuccess);
+    dialogBase.m_nActionParam4 = pGFF->ReadFieldINT(&resStruct, "ActionParam4", bFieldSuccess);
+    dialogBase.m_nActionParam5 = pGFF->ReadFieldINT(&resStruct, "ActionParam5", bFieldSuccess);
     {
         CResRef cEmpty = "";
         dialogBase.m_cScript2 = pGFF->ReadFieldCResRef(
             &resStruct, "Script2", bFieldSuccess, cEmpty);
     }
-    dialogBase.m_nActionParam1b = pGFF->ReadFieldINT(&resStruct, "ActionParam1b", bFieldSuccess, 0);
-    dialogBase.m_nActionParam2b = pGFF->ReadFieldINT(&resStruct, "ActionParam2b", bFieldSuccess, 0);
-    dialogBase.m_nActionParam3b = pGFF->ReadFieldINT(&resStruct, "ActionParam3b", bFieldSuccess, 0);
-    dialogBase.m_nActionParam4b = pGFF->ReadFieldINT(&resStruct, "ActionParam4b", bFieldSuccess, 0);
-    dialogBase.m_nActionParam5b = pGFF->ReadFieldINT(&resStruct, "ActionParam5b", bFieldSuccess, 0);
+    dialogBase.m_nActionParam1b = pGFF->ReadFieldINT(&resStruct, "ActionParam1b", bFieldSuccess);
+    dialogBase.m_nActionParam2b = pGFF->ReadFieldINT(&resStruct, "ActionParam2b", bFieldSuccess);
+    dialogBase.m_nActionParam3b = pGFF->ReadFieldINT(&resStruct, "ActionParam3b", bFieldSuccess);
+    dialogBase.m_nActionParam4b = pGFF->ReadFieldINT(&resStruct, "ActionParam4b", bFieldSuccess);
+    dialogBase.m_nActionParam5b = pGFF->ReadFieldINT(&resStruct, "ActionParam5b", bFieldSuccess);
     {
         CExoString sEmpty = "";
         dialogBase.m_sActionParamStrA = pGFF->ReadFieldCExoString(
@@ -679,27 +679,27 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
             &resStruct, "ActionParamStrB", bFieldSuccess, sEmpty);
     }
     dialogBase.m_bNodeUnskippable = pGFF->ReadFieldINT(
-        &resStruct, "NodeUnskippable", bFieldSuccess, 0);
+        &resStruct, "NodeUnskippable", bFieldSuccess);
     {
         CExoString sEmpty = "";
         dialogBase.m_sSpeaker = pGFF->ReadFieldCExoString(
             &resStruct, "Speaker", bFieldSuccess, sEmpty);
     }
     dialogBase.m_nWaitFlags = pGFF->ReadFieldDWORD(
-        &resStruct, "WaitFlags", bFieldSuccess, 0);
+        &resStruct, "WaitFlags", bFieldSuccess);
     {
         CExoString sEmpty = "";
         dialogBase.m_sQuest = pGFF->ReadFieldCExoString(
             &resStruct, "Quest", bFieldSuccess, sEmpty);
     }
     dialogBase.m_nQuestEntry = pGFF->ReadFieldDWORD(
-        &resStruct, "QuestEntry", bFieldSuccess, 0);
+        &resStruct, "QuestEntry", bFieldSuccess);
     dialogBase.m_nPlotIndex = pGFF->ReadFieldINT(
-        &resStruct, "PlotIndex", bFieldSuccess, 0);
+        &resStruct, "PlotIndex", bFieldSuccess);
     dialogBase.m_fPlotXPPercentage = pGFF->ReadFieldFLOAT(
-        &resStruct, "PlotXPPercentage", bFieldSuccess, 0.0f);
+        &resStruct, "PlotXPPercentage", bFieldSuccess);
     dialogBase.m_nDelay = pGFF->ReadFieldDWORD(
-        &resStruct, "Delay", bFieldSuccess, 0);
+        &resStruct, "Delay", bFieldSuccess);
     dialogBase.m_nFadeType = pGFF->ReadFieldBYTE(
         &resStruct, "FadeType", bFadeTypeSuccess, CSWSDialogBase::FADE_TYPE_NONE);
     {
@@ -708,24 +708,24 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
             &resStruct, "FadeColor", bFieldSuccess, vBlack);
     }
     dialogBase.m_fFadeDelay = pGFF->ReadFieldFLOAT(
-        &resStruct, "FadeDelay", bFieldSuccess, 0.0f);
+        &resStruct, "FadeDelay", bFieldSuccess);
     dialogBase.m_fFadeLength = pGFF->ReadFieldFLOAT(
-        &resStruct, "FadeLength", bFieldSuccess, 0.0f);
+        &resStruct, "FadeLength", bFieldSuccess);
     dialogBase.m_nSoundDelay = CSWSDialogBase::DELAY_DEFAULT;
     dialogBase.m_cSoundResRef = "";
     CResRef cVOResRef = pGFF->ReadFieldCResRef(
-        &resStruct, "VO_ResRef", bFieldSuccess, "");
+        &resStruct, "VO_ResRef", bFieldSuccess);
     dialogBase.m_bSoundExists = pGFF->ReadFieldBYTE(
         &resStruct, "SoundExists", bFieldSuccess,
         CSWSDialogBase::SOUND_EXISTS_UNCHECKED);
     if (!dialogBase.m_cSoundResRef.IsValid())
     {
         dialogBase.m_nAlienRaceNode = pGFF->ReadFieldINT(
-            &resStruct, "AlienRaceNode", bFieldSuccess, 0);
+            &resStruct, "AlienRaceNode", bFieldSuccess);
         dialogBase.m_nEmotion = pGFF->ReadFieldINT(
-            &resStruct, "Emotion", bFieldSuccess, 0);
+            &resStruct, "Emotion", bFieldSuccess);
         dialogBase.m_nFacialAnim = pGFF->ReadFieldINT(
-            &resStruct, "FacialAnim", bFieldSuccess, 0);
+            &resStruct, "FacialAnim", bFieldSuccess);
         int nAlienRace = 0;
         if (dialogBase.m_sSpeaker == "")
         {
@@ -834,7 +834,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
                                           bSuccess, sEmpty);
         }
         dialogBase.m_pAnimations[nAnimation].m_nAnimation =
-            pGFF->ReadFieldWORD(&animationStruct, "Animation", bSuccess, 0);
+            pGFF->ReadFieldWORD(&animationStruct, "Animation", bSuccess);
     }
 }
 // PC 0x005E73D0 GOG 0x005E7400 Xbox 0x0019CCC0
@@ -1024,7 +1024,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long nPlayerId)
         else
         {
             OBJECT_ID oidStunt = pOwner->GetNearestObjectByName(
-                m_pStunts[i].m_sParticipant, 0.0f);
+                m_pStunts[i].m_sParticipant);
             pObjectIds[i] = pClient->ServerToClientObjectId(oidStunt);
         }
 
@@ -1068,7 +1068,7 @@ OBJECT_ID CSWSDialog::GetDialogModel(int nStunt, BOOL& bNonDependant)
             {
                 oidModel = pClient->ServerToClientObjectId(
                     pOwner->GetNearestObjectByName(
-                        m_pStunts[nStunt].m_sParticipant, 0.0f));
+                        m_pStunts[nStunt].m_sParticipant));
                 bNonDependant = pClient->GetInGameGui()->IsOnDialogNonDependantList(
                     m_pStunts[nStunt].m_sParticipant);
             }
@@ -1462,20 +1462,20 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     Cleanup();
     pGFF->GetTopLevelStruct(&resTop);
 
-    m_cCameraModel = pGFF->ReadFieldCResRef(&resTop, "CameraModel", bFieldSuccess, "");
-    unsigned long nDelayEntry = pGFF->ReadFieldDWORD(&resTop, "DelayEntry", bSuccess, 0);
-    unsigned long nDelayReply = pGFF->ReadFieldDWORD(&resTop, "DelayReply", bSuccess, 0);
-    m_cEndConversationScript = pGFF->ReadFieldCResRef(&resTop, "EndConversation", bFieldSuccess, "");
-    m_cEndConversationAbortedScript = pGFF->ReadFieldCResRef(&resTop, "EndConverAbort", bFieldSuccess, "");
+    m_cCameraModel = pGFF->ReadFieldCResRef(&resTop, "CameraModel", bFieldSuccess);
+    unsigned long nDelayEntry = pGFF->ReadFieldDWORD(&resTop, "DelayEntry", bSuccess);
+    unsigned long nDelayReply = pGFF->ReadFieldDWORD(&resTop, "DelayReply", bSuccess);
+    m_cEndConversationScript = pGFF->ReadFieldCResRef(&resTop, "EndConversation", bFieldSuccess);
+    m_cEndConversationAbortedScript = pGFF->ReadFieldCResRef(&resTop, "EndConverAbort", bFieldSuccess);
     m_bSkippable = pGFF->ReadFieldBYTE(&resTop, "Skippable", bFieldSuccess, 1);
-    int nConversationType = pGFF->ReadFieldINT(&resTop, "ConversationType", bFieldSuccess, 0);
-    unsigned char nComputerType = pGFF->ReadFieldBYTE(&resTop, "ComputerType", bFieldSuccess, 0);
-    m_cAmbientTrack = pGFF->ReadFieldCResRef(&resTop, "AmbientTrack", bFieldSuccess, "");
-    m_bUnequipItems = pGFF->ReadFieldBYTE(&resTop, "UnequipItems", bFieldSuccess, 0);
-    m_bUnequipHeadItem = pGFF->ReadFieldBYTE(&resTop, "UnequipHItem", bFieldSuccess, 0);
-    BOOL bAnimatedCut = pGFF->ReadFieldBYTE(&resTop, "AnimatedCut", bFieldSuccess, 0);
-    BOOL bOldHitCheck = pGFF->ReadFieldBYTE(&resTop, "OldHitCheck", bFieldSuccess, 0);
-    m_nAlienRaceOwner = pGFF->ReadFieldINT(&resTop, "AlienRaceOwner", bFieldSuccess, 0);
+    int nConversationType = pGFF->ReadFieldINT(&resTop, "ConversationType", bFieldSuccess);
+    unsigned char nComputerType = pGFF->ReadFieldBYTE(&resTop, "ComputerType", bFieldSuccess);
+    m_cAmbientTrack = pGFF->ReadFieldCResRef(&resTop, "AmbientTrack", bFieldSuccess);
+    m_bUnequipItems = pGFF->ReadFieldBYTE(&resTop, "UnequipItems", bFieldSuccess);
+    m_bUnequipHeadItem = pGFF->ReadFieldBYTE(&resTop, "UnequipHItem", bFieldSuccess);
+    BOOL bAnimatedCut = pGFF->ReadFieldBYTE(&resTop, "AnimatedCut", bFieldSuccess);
+    BOOL bOldHitCheck = pGFF->ReadFieldBYTE(&resTop, "OldHitCheck", bFieldSuccess);
+    m_nAlienRaceOwner = pGFF->ReadFieldINT(&resTop, "AlienRaceOwner", bFieldSuccess);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut = bAnimatedCut;
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bOldHitCheck = bOldHitCheck;
     if (nConversationType == 2)
@@ -1528,7 +1528,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
             {
                 pGFF->GetListElement(&resLink, &resLinks, nLink);
                 LoadDialogLinkedNode(m_pEntries[nNode].m_pReplies[nLink], pGFF, resLink, bSuccess, m_nReplies);
-                m_pEntries[nNode].m_pReplies[nLink].m_bDisplayInactive = pGFF->ReadFieldBYTE(&resLink, "DisplayInactive", bFieldSuccess, 0) != 0;
+                m_pEntries[nNode].m_pReplies[nLink].m_bDisplayInactive = pGFF->ReadFieldBYTE(&resLink, "DisplayInactive", bFieldSuccess) != 0;
             }
         }
     }
@@ -1602,7 +1602,7 @@ BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
     for (unsigned long nStunt = 0; nStunt < (unsigned long)m_nStunts && bSuccess; nStunt++)
     {
         pGFF->GetListElement(&resStunt, &resStunts, nStunt);
-        m_pStunts[nStunt].m_sParticipant = pGFF->ReadFieldCExoString(&resStunt, "Participant", bSuccess, "");
+        m_pStunts[nStunt].m_sParticipant = pGFF->ReadFieldCExoString(&resStunt, "Participant", bSuccess);
         CResRef cEmpty = "";
         m_pStunts[nStunt].m_cStuntModel = pGFF->ReadFieldCResRef(&resStunt, "StuntModel", bSuccess, cEmpty);
     }
@@ -1797,7 +1797,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
     {
         STR_RES strRes;
         unsigned long nStrRef = m_pEntries[nEntry].m_lsText.m_dwStringRef;
-        g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+        g_pTlkTable->Fetch(nStrRef, strRes);
         cSound = strRes.m_resSound;
     }
     else if (m_pEntries[nEntry].m_bSoundExists & CSWSDialogBase::SOUND_EXISTS_SKIP)
@@ -1821,7 +1821,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
             else
             {
                 oidSpeaker = pPlayer->AsSWSObject()->GetNearestObjectByName(
-                    m_pEntries->m_sSpeaker, 0.0f);
+                    m_pEntries->m_sSpeaker);
             }
             OBJECT_ID oidClient =
                 g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
@@ -2050,7 +2050,7 @@ int CSWSDialog::SendDialogEntryNode(
         else
         {
             oidAnimationObject = pOwner->GetNearestObjectByName(
-                entry.m_pAnimations[i].m_sParticipant, 0.0f);
+                entry.m_pAnimations[i].m_sParticipant);
             pDependant[i] = !g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->IsOnDialogNonDependantList(entry.m_pAnimations[i].m_sParticipant);
         }
@@ -2648,7 +2648,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
                     oidAnimation = OBJECT_INVALID;
             }
             else
-                oidAnimation = pOwner->GetNearestObjectByName(pReplies[i].m_pAnimations[j].m_sParticipant, 0.0f);
+                oidAnimation = pOwner->GetNearestObjectByName(pReplies[i].m_pAnimations[j].m_sParticipant);
 
             if (g_pAppManager->GetServerExoApp()->GetGameObject(oidAnimation) != NULL)
             {

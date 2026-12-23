@@ -719,7 +719,7 @@ void CSWGuiPowersLevelUp::SetDescription(unsigned long nStrRef)
 {
     STR_RES strRes;
 
-    g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nStrRef, strRes);
     m_lblDescription.m_cText.m_cParams.SetText(strRes.m_sString);
     m_lbDescription.ClearItems();
     CSWGuiExtent cExtent = m_lblDescription.m_cExtent;

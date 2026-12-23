@@ -691,11 +691,11 @@ void CSWCWorldJournal::AddEntryStrRef(STRREF nNameStrRef,
 {
     STR_RES strName;
     STR_RES strText;
-    if (!g_pTlkTable->Fetch(nNameStrRef, strName, CTlkTable::GENDER_MALE))
+    if (!g_pTlkTable->Fetch(nNameStrRef, strName))
     {
         strName.m_sString = "";
     }
-    if (!g_pTlkTable->Fetch(nTextStrRef, strText, CTlkTable::GENDER_MALE))
+    if (!g_pTlkTable->Fetch(nTextStrRef, strText))
     {
         strText.m_sString = "";
     }

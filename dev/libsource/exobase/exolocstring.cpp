@@ -187,8 +187,8 @@ float CExoLocString::GetSpokenTimeEstimate(int nID, unsigned char nGender) const
     nGender = (nID == 0) ? 0 : nGender;
     nStringID = nGender + 2 * nID;
     GetString(nStringID, &sString, 0);
-    int nTokenStart = sString.Find('<', 0);
-    int nCustomStart = sString.Find('{', 0);
+    int nTokenStart = sString.Find('<');
+    int nCustomStart = sString.Find('{');
     if (nTokenStart != -1 || nCustomStart != -1)
     {
         g_pTlkTable->ParseStr(sString);

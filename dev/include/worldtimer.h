@@ -67,7 +67,7 @@ public:
                                        unsigned long* pnSecond,
                                        unsigned long* pnMillisecond);
     void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay,
-                      BOOL bUpdateSnapshot);
+                      BOOL bUpdateSnapshot = FALSE);
     void GetWorldTime(unsigned long* pnCalendarDay, unsigned long* pnTimeOfDay);
     void ResetTimer(CWorldTimer* pTimer);
     unsigned long AddWorldTimes(unsigned long nDay1, unsigned long nTime1,
@@ -100,7 +100,7 @@ public:
     void SetWorldTime(unsigned long nYear, unsigned long nMonth,
                       unsigned long nDay, unsigned long nHour,
                       unsigned long nMinute, unsigned long nSecond,
-                      unsigned long nMillisecond, BOOL bUpdateSnapshot);
+                      unsigned long nMillisecond, BOOL bUpdateSnapshot = FALSE);
     unsigned long SubtractWorldTimes(unsigned long nDay1, unsigned long nTime1,
                            unsigned long nDay2, unsigned long nTime2,
                            unsigned long* pnDay, unsigned long* pnTime);

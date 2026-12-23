@@ -109,10 +109,10 @@ public:
     ~CSWSJournal();
     int GetQuestEntryXP(const CExoString& sName);
     int GetState(const CExoString& sName);
-    void SetState(const CExoString& sName, unsigned long nState, BOOL bLoading);
-    void SetDate(const CExoString& sName, unsigned long nDate, BOOL bLoading);
-    void SetTime(const CExoString& sName, unsigned long nTime, BOOL bLoading);
-    void SetPicture(const CExoString& sName, int nPicture, BOOL bLoading);
+    void SetState(const CExoString& sName, unsigned long nState, BOOL bLoading = FALSE);
+    void SetDate(const CExoString& sName, unsigned long nDate, BOOL bLoading = FALSE);
+    void SetTime(const CExoString& sName, unsigned long nTime, BOOL bLoading = FALSE);
+    void SetPicture(const CExoString& sName, int nPicture, BOOL bLoading = FALSE);
     void Destroy(const CExoString& sName);
 
     CExoArrayList<SJournalEntry> m_lstEntries;

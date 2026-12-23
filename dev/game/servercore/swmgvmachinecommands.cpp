@@ -1337,7 +1337,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetLateralAccelPerSec(
     float fAccel;
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(pServerExoApp->GetPlayerCreatureId());
-    int nDexMod = pCreature->GetStats()->GetDEXMod(FALSE);
+    int nDexMod = pCreature->GetStats()->GetDEXMod();
 
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
     {

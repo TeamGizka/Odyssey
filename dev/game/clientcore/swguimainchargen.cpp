@@ -109,7 +109,7 @@ void CSWGuiMainCharGen::DetermineClass()
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
 
     m_sClass = pStats->GetClassesString(' ');
-    m_sClass = m_sClass.Left(m_sClass.Find('(', 0));
+    m_sClass = m_sClass.Left(m_sClass.Find('('));
 }
 
 #ifndef _XBOX

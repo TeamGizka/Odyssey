@@ -344,8 +344,8 @@ void CSWSCombatRound::EndCombatRound(BOOL bNotify)
         CSWSCreature* pSlave = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(m_oidMasterTarget);
         if (pSlave != NULL)
         {
-            pSlave->m_pcCombatRound->SetRoundPaused(FALSE, OBJECT_INVALID);
-            pSlave->m_pcCombatRound->SetPauseTimer(0, FALSE);
+            pSlave->m_pcCombatRound->SetRoundPaused(FALSE);
+            pSlave->m_pcCombatRound->SetPauseTimer(0);
             pSlave->m_pcCombatRound->m_bEngaged = FALSE;
             pSlave->m_pcCombatRound->m_oidMaster = OBJECT_INVALID;
         }
@@ -688,8 +688,8 @@ BOOL CSWSCombatRound::LoadCombatRound(CResGFF* pRes, CResStruct* pStruct)
     m_nPauseTimer =
         pRes->ReadFieldINT(pStruct, "PauseTimer", bSuccess, m_nPauseTimer);
     m_bInfinitePause = FALSE;
-    m_bEngaged = pRes->ReadFieldINT(pStruct, "Engaged", bSuccess, 0);
-    m_bMaster = pRes->ReadFieldINT(pStruct, "Master", bSuccess, 0);
+    m_bEngaged = pRes->ReadFieldINT(pStruct, "Engaged", bSuccess);
+    m_bMaster = pRes->ReadFieldINT(pStruct, "Master", bSuccess);
     m_oidMaster =
         pRes->ReadFieldDWORD(pStruct, "MasterID", bSuccess, OBJECT_INVALID);
     m_nTimer = pRes->ReadFieldINT(pStruct, "Timer", bSuccess, m_nTimer);
@@ -751,7 +751,7 @@ BOOL CSWSCombatRound::LoadCombatRound(CResGFF* pRes, CResStruct* pStruct)
                 unsigned short* pnSpecialAttack =
                     &m_lstSpecialAttacks[i];
                 *pnSpecialAttack = pRes->ReadFieldWORD(
-                    &resStruct, "SpecialAttack", bSuccess, 0);
+                    &resStruct, "SpecialAttack", bSuccess);
             }
         }
     }
@@ -766,7 +766,7 @@ BOOL CSWSCombatRound::LoadCombatRound(CResGFF* pRes, CResStruct* pStruct)
                 unsigned short* pnSpecialAttackId =
                     &m_lstSpecialAttackIds[i];
                 *pnSpecialAttackId = pRes->ReadFieldWORD(
-                    &resStruct, "SpecialAttackId", bSuccess, 0);
+                    &resStruct, "SpecialAttackId", bSuccess);
             }
         }
     }
@@ -846,19 +846,19 @@ BOOL CSWSCombatRoundAction::LoadData(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess;
 
-    m_nActionTimer = pRes->ReadFieldINT(pStruct, "ActionTimer", bSuccess, 0);
-    m_nAnimation = pRes->ReadFieldWORD(pStruct, "Animation", bSuccess, 0);
+    m_nActionTimer = pRes->ReadFieldINT(pStruct, "ActionTimer", bSuccess);
+    m_nAnimation = pRes->ReadFieldWORD(pStruct, "Animation", bSuccess);
     m_nAnimationTime =
-        pRes->ReadFieldINT(pStruct, "AnimationTime", bSuccess, 0);
-    m_nNumAttacks = pRes->ReadFieldINT(pStruct, "NumAttacks", bSuccess, 0);
-    m_nActionType = pRes->ReadFieldBYTE(pStruct, "ActionType", bSuccess, 0);
-    m_oidTarget = pRes->ReadFieldDWORD(pStruct, "Target", bSuccess, 0);
+        pRes->ReadFieldINT(pStruct, "AnimationTime", bSuccess);
+    m_nNumAttacks = pRes->ReadFieldINT(pStruct, "NumAttacks", bSuccess);
+    m_nActionType = pRes->ReadFieldBYTE(pStruct, "ActionType", bSuccess);
+    m_oidTarget = pRes->ReadFieldDWORD(pStruct, "Target", bSuccess);
     m_bRetargettable =
-        pRes->ReadFieldBYTE(pStruct, "Retargettable", bSuccess, 0);
+        pRes->ReadFieldBYTE(pStruct, "Retargettable", bSuccess);
     m_nInventorySlot =
-        pRes->ReadFieldDWORD(pStruct, "InventorySlot", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "InventorySlot", bSuccess);
     m_oidTargetRepository =
-        pRes->ReadFieldDWORD(pStruct, "TargetRepository", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "TargetRepository", bSuccess);
     return TRUE;
 }
 // PC 0x00527240 GOG 0x005272A0 Xbox 0x0022A480
@@ -1519,12 +1519,12 @@ void CSWSCombatRound::AddAttackAction(OBJECT_ID oidTarget,
         BOOL bValidTarget = TRUE;
         if (pGameObject->AsSWSDoor() != NULL &&
             (pGameObject->AsSWSDoor()->m_nOpenState != CSWSDoor::OPEN_STATE_CLOSED ||
-             pGameObject->AsSWSDoor()->GetCurrentHitPoints(FALSE) < 1))
+             pGameObject->AsSWSDoor()->GetCurrentHitPoints() < 1))
         {
             bValidTarget = FALSE;
         }
         if (pGameObject->AsSWSPlaceable() != NULL &&
-            pGameObject->AsSWSPlaceable()->GetCurrentHitPoints(FALSE) < 1)
+            pGameObject->AsSWSPlaceable()->GetCurrentHitPoints() < 1)
         {
             bValidTarget = FALSE;
         }
@@ -1893,7 +1893,7 @@ void CSWSCombatRound::AddCombatStepAction(unsigned long nTime, OBJECT_ID oidTarg
     pAction->m_nActionTimer = nTime;
     pAction->m_nAnimationTime = 500;
     AddAction(pAction, ACTION_POSITION_BY_TIME);
-    DecrementRoundLength(500, FALSE);
+    DecrementRoundLength(500);
 }
 // PC 0x005292D0 GOG 0x00529350 Xbox 0x0022C4C0
 int CSWSCombatRound::GetWeaponAttackType()
@@ -2076,31 +2076,31 @@ BOOL CSWSCombatAttackData::LoadData(CResGFF* pRes, CResStruct* pStruct)
     CResStruct resStruct;
     CResList resList;
 
-    m_nAttackGroup = pRes->ReadFieldBYTE(pStruct, "AttackGroup", bSuccess, 0);
+    m_nAttackGroup = pRes->ReadFieldBYTE(pStruct, "AttackGroup", bSuccess);
     m_nAnimationLength =
-        pRes->ReadFieldWORD(pStruct, "AnimationLength", bSuccess, 0);
-    m_nMissedBy = pRes->ReadFieldDWORD(pStruct, "MissedBy", bSuccess, 0);
-    m_nAttackResult = pRes->ReadFieldBYTE(pStruct, "AttackResult", bSuccess, 0);
+        pRes->ReadFieldWORD(pStruct, "AnimationLength", bSuccess);
+    m_nMissedBy = pRes->ReadFieldDWORD(pStruct, "MissedBy", bSuccess);
+    m_nAttackResult = pRes->ReadFieldBYTE(pStruct, "AttackResult", bSuccess);
     m_oidReactObject =
-        pRes->ReadFieldDWORD(pStruct, "ReactObject", bSuccess, 0);
-    m_nReactionDelay = pRes->ReadFieldWORD(pStruct, "ReaxnDelay", bSuccess, 0);
+        pRes->ReadFieldDWORD(pStruct, "ReactObject", bSuccess);
+    m_nReactionDelay = pRes->ReadFieldWORD(pStruct, "ReaxnDelay", bSuccess);
     m_nReactionAnimation =
-        pRes->ReadFieldWORD(pStruct, "ReaxnAnimation", bSuccess, 0);
+        pRes->ReadFieldWORD(pStruct, "ReaxnAnimation", bSuccess);
     m_nReactionAnimationLength =
-        pRes->ReadFieldWORD(pStruct, "ReaxnAnimLength", bSuccess, 0);
-    m_nConcealment = pRes->ReadFieldBYTE(pStruct, "Concealment", bSuccess, 0);
-    m_nAttackType = pRes->ReadFieldWORD(pStruct, "AttackType", bSuccess, 0);
-    m_nAttackMode = pRes->ReadFieldBYTE(pStruct, "AttackMode", bSuccess, 0);
-    m_bRangedAttack = pRes->ReadFieldINT(pStruct, "RangedAttack", bSuccess, 0);
-    m_bSneakAttack = pRes->ReadFieldINT(pStruct, "SneakAttack", bSuccess, 0);
+        pRes->ReadFieldWORD(pStruct, "ReaxnAnimLength", bSuccess);
+    m_nConcealment = pRes->ReadFieldBYTE(pStruct, "Concealment", bSuccess);
+    m_nAttackType = pRes->ReadFieldWORD(pStruct, "AttackType", bSuccess);
+    m_nAttackMode = pRes->ReadFieldBYTE(pStruct, "AttackMode", bSuccess);
+    m_bRangedAttack = pRes->ReadFieldINT(pStruct, "RangedAttack", bSuccess);
+    m_bSneakAttack = pRes->ReadFieldINT(pStruct, "SneakAttack", bSuccess);
     m_nWeaponAttackType =
-        pRes->ReadFieldBYTE(pStruct, "WeaponAttackType", bSuccess, 0);
+        pRes->ReadFieldBYTE(pStruct, "WeaponAttackType", bSuccess);
     m_vRangedTarget.m_fX =
-        pRes->ReadFieldFLOAT(pStruct, "RangedTargetX", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "RangedTargetX", bSuccess);
     m_vRangedTarget.m_fY =
-        pRes->ReadFieldFLOAT(pStruct, "RangedTargetY", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "RangedTargetY", bSuccess);
     m_vRangedTarget.m_fZ =
-        pRes->ReadFieldFLOAT(pStruct, "RangedTargetZ", bSuccess, 0.0f);
+        pRes->ReadFieldFLOAT(pStruct, "RangedTargetZ", bSuccess);
 
     if (pRes->GetList(&resList, pStruct, "DamageList") == TRUE)
     {
@@ -2109,18 +2109,18 @@ BOOL CSWSCombatAttackData::LoadData(CResGFF* pRes, CResStruct* pStruct)
             if (pRes->GetListElement(&resStruct, &resList, i) == TRUE)
             {
                 m_nDamage[i] = pRes->ReadFieldSHORT(&resStruct, "DamageValue",
-                                                    bSuccess, 0);
+                                                    bSuccess);
             }
         }
     }
 
-    m_bKillingBlow = pRes->ReadFieldBYTE(pStruct, "KillingBlow", bSuccess, 0);
-    m_bCoupDeGrace = pRes->ReadFieldBYTE(pStruct, "CoupDeGrace", bSuccess, 0);
+    m_bKillingBlow = pRes->ReadFieldBYTE(pStruct, "KillingBlow", bSuccess);
+    m_bCoupDeGrace = pRes->ReadFieldBYTE(pStruct, "CoupDeGrace", bSuccess);
     m_bCriticalThreat =
-        pRes->ReadFieldBYTE(pStruct, "CriticalThreat", bSuccess, 0);
+        pRes->ReadFieldBYTE(pStruct, "CriticalThreat", bSuccess);
     m_bAttackDeflected =
-        pRes->ReadFieldBYTE(pStruct, "AttackDeflected", bSuccess, 0);
-    m_oidAmmoItem = pRes->ReadFieldDWORD(pStruct, "AmmoItem", bSuccess, 0);
+        pRes->ReadFieldBYTE(pStruct, "AttackDeflected", bSuccess);
+    m_oidAmmoItem = pRes->ReadFieldDWORD(pStruct, "AmmoItem", bSuccess);
 
     {
         CExoString sAttackDefault("");
@@ -2532,7 +2532,7 @@ BOOL CSWSCombatRound::GetCombatStepRequired(OBJECT_ID oidTarget)
         return FALSE;
     }
 
-    float fRange = m_pBaseCreature->DesiredAttackRange(oidTarget, FALSE);
+    float fRange = m_pBaseCreature->DesiredAttackRange(oidTarget);
     Vector vDifference = m_pBaseCreature->m_vPosition - pTarget->m_vPosition;
     float fDistanceSquared = vDifference * vDifference;
     if ((fRange - 0.25f) * (fRange - 0.25f) > fDistanceSquared ||

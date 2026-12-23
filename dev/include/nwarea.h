@@ -49,7 +49,7 @@ public:
     CSWArea();
     virtual ~CSWArea();
     virtual BOOL GetIsIDInExcludeList(OBJECT_ID oidObject,  // PC 0x0040A2D0 GOG 0x0040A2A0 Xbox 0x00244220
-                                      CExoArrayList<CGameObject*>* pExcludeList)
+                                      CExoArrayList<CGameObject*>* pExcludeList = NULL)
     {
         return FALSE;
     }

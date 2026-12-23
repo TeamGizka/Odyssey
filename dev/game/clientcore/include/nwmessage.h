@@ -419,37 +419,37 @@ public:
     virtual ~CSWMessage();
 
     void ClearReadMessage();
-    CResRef ReadCResRef(int nLength);
+    CResRef ReadCResRef(int nLength = 16);
     void* ReadVOIDPtr(int nBytes);
     BOOL MessageReadOverflow(int nBytes);
     BOOL MessageReadUnderflow(int nBytes);
     BOOL MessageMoreDataToRead();
     void ExtendWriteBuffer(unsigned long nExtraBytes);
     void WriteBYTE(unsigned char cValue, int nBits);
-    void WriteCHAR(char cValue, int nBits);
-    void WriteWORD(unsigned short nValue, int nBits);
-    void WriteSHORT(short nValue, int nBits);
-    void WriteINT(int nValue, int nBits);
-    void WriteDWORD(unsigned long nValue, int nBits);
-    void WriteCResRef(CResRef cResRef, int nLength);
+    void WriteCHAR(char cValue, int nBits = 8);
+    void WriteWORD(unsigned short nValue, int nBits = 16);
+    void WriteSHORT(short nValue, int nBits = 16);
+    void WriteINT(int nValue, int nBits = 32);
+    void WriteDWORD(unsigned long nValue, int nBits = 32);
+    void WriteCResRef(CResRef cResRef, int nLength = 16);
     void WriteVOIDPtr(void* pValue, int nBytes);
     BOOL GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize);
     void SetReadMessage(unsigned char* pBuffer, unsigned long nSize,
-                        unsigned long nRecipient, BOOL bHighPriority);
+                        unsigned long nRecipient = 0xFFFFFFFF, BOOL bHighPriority = TRUE);
     BOOL ReadBOOL();
     unsigned char ReadBYTE(int nBits);
-    char ReadCHAR(int nBits);
-    unsigned short ReadWORD(int nBits);
-    short ReadSHORT(int nBits);
-    unsigned long ReadDWORD(int nBits);
-    int ReadINT(int nBits);
-    float ReadFLOAT(float fDefault, int nBits);
-    CExoString ReadCExoString(int nBits);
-    void CreateWriteMessage(unsigned long nMsgLen, unsigned long nRecipient,
-                            BOOL bHighPriority);
+    char ReadCHAR(int nBits = 8);
+    unsigned short ReadWORD(int nBits = 16);
+    short ReadSHORT(int nBits = 16);
+    unsigned long ReadDWORD(int nBits = 32);
+    int ReadINT(int nBits = 32);
+    float ReadFLOAT(float fDefault = 1.0f, int nBits = 32);
+    CExoString ReadCExoString(int nBits = 32);
+    void CreateWriteMessage(unsigned long nMsgLen = 128, unsigned long nRecipient = 0xFFFFFFFF,
+                            BOOL bHighPriority = TRUE);
     void WriteBOOL(BOOL bValue);
-    void WriteFLOAT(float fValue, float fDefault, int nBits);
-    void WriteCExoString(const CExoString& sValue, int nBits);
+    void WriteFLOAT(float fValue, float fDefault = 1.0f, int nBits = 32);
+    void WriteCExoString(const CExoString& sValue, int nBits = 32);
     Vector ReadVector();
     void WriteVector(const Vector& vValue);
 
@@ -465,15 +465,15 @@ public:
     void WriteUnsigned(unsigned __int64 nValue, int nBits);
     void ExtendWriteFragmentsBuffer(unsigned long nExtraBytes);
     double ReadDOUBLE(double fLowerRange, double fUpperRange, int nBits);
-    double ReadDOUBLE(double fDefault, int nBits);
-    unsigned __int64 ReadDWORD64(int nBits);
+    double ReadDOUBLE(double fDefault = 1.0, int nBits = 64);
+    unsigned __int64 ReadDWORD64(int nBits = 64);
     float ReadFLOAT(float fLowerRange, float fUpperRange, int nBits);
-    __int64 ReadINT64(int nBits);
+    __int64 ReadINT64(int nBits = 64);
     void WriteDOUBLE(double fValue, double fLowerRange, double fUpperRange, int nBits);
-    void WriteDOUBLE(double fValue, double fDefault, int nBits);
-    void WriteDWORD64(unsigned __int64 nValue, int nBits);
+    void WriteDOUBLE(double fValue, double fDefault = 1.0, int nBits = 64);
+    void WriteDWORD64(unsigned __int64 nValue, int nBits = 64);
     void WriteFLOAT(float fValue, float fLowerRange, float fUpperRange, int nBits);
-    void WriteINT64(__int64 nValue, int nBits);
+    void WriteINT64(__int64 nValue, int nBits = 64);
     unsigned char* m_pnWriteBuffer;
     unsigned long m_nWriteBufferSize;
     unsigned long m_nWriteIndex;
@@ -997,9 +997,9 @@ public:
     BOOL SendServerToPlayerModule_SaveGameStatus(unsigned char nStatus);
     BOOL SendServerToPlayerLoadBar_StartStallEvent(unsigned long nEvent);
     BOOL SendServerToPlayerLoadBar_UpdateStallEvent(unsigned long nEvent,
-                                                    unsigned long nProgress);
+                                                    unsigned long nProgress = 0xFFFFFFFF);
     BOOL SendServerToPlayerLoadBar_EndStallEvent(unsigned long nEvent,
-                                                 unsigned long nResult);
+                                                 unsigned long nResult = 0);
     BOOL HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
                                             unsigned char nMinor);
     BOOL HandlePlayerToServerPlayerDeath(CSWSPlayer* pPlayer,
@@ -1063,8 +1063,8 @@ public:
     BOOL SendServerToPlayerChatMessage(unsigned char nType,
                                        OBJECT_ID oidSpeaker,
                                        CExoString sMessage,
-                                       unsigned long nPlayerId,
-                                       const CExoString& sTargetName);
+                                       unsigned long nPlayerId = 0xFFFFFFFF,
+                                       const CExoString& sTargetName = "");
 
     BOOL SendServerToPlayerChatStrRefMessage(unsigned char nType,
                                              OBJECT_ID oidSpeaker,
@@ -1078,7 +1078,7 @@ public:
     OBJECT_ID ReadOBJECTIDServer();
     void WriteOBJECTIDServer(OBJECT_ID oidObject);
     void WriteCExoLocStringServer(CExoLocString& lsString,
-                                  unsigned char nGender);
+                                  unsigned char nGender = 0);
 
     static BOOL GetLocStringServer(unsigned long nPlayerId,
                                    CExoLocString& lsFirst,
@@ -1450,7 +1450,7 @@ public:
                                                     unsigned long nStrRef);
     BOOL SendServerToPlayerJournalDeleteWorldAll(CSWSPlayer* pPlayer);
     BOOL SendServerToPlayerJournalFullUpdateNotNeeded(CSWSPlayer* pPlayer,
-                                                      BOOL bFullUpdate);
+                                                      BOOL bFullUpdate = FALSE);
     BOOL SendServerToPlayerJournalUpdated(CSWSPlayer* pPlayer, BOOL bAdded,
                                           BOOL bCompleted,
                                           CExoLocString& lsJournalEntry);
@@ -1463,7 +1463,7 @@ public:
                                          OBJECT_ID oidMapPin, BOOL bEnabled);
     BOOL SendServerToPlayerGuiTimingEvent(CSWSPlayer* pPlayer, BOOL bStarted,
                                           unsigned char nEventType,
-                                          unsigned long nEventId);
+                                          unsigned long nEventId = 0);
     BOOL SendServerToPlayerCamera_ChangeLocation(CSWSPlayer* pPlayer,
                                                  int nUpdateMask, float fX,
                                                  float fY, float fZ, int nMode);
@@ -1484,7 +1484,7 @@ public:
                                          BOOL bWaitForHelpButtonEnabled,
                                          int nHelpStringReference,
                                          const CExoString& sHelpString);
-    BOOL HasValidString(CExoLocString& lsString, unsigned char nGender);
+    BOOL HasValidString(CExoLocString& lsString, unsigned char nGender = 0);
 
     void WriteGameObjUpdate_WorkRemaining(CSWSObject* pObject, CSWSArea* pArea,
                                           int nStagesCompleted, int nCompleteStage);
@@ -1509,7 +1509,7 @@ public:
     BOOL SendServerToPlayerDialogReplies(unsigned long nPlayerId, OBJECT_ID oidSpeaker, unsigned char nComputerType, CExoLocString* psText, unsigned long* pnReplyIndex, OBJECT_ID* poidListener, unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight, float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation, float* pfFieldOfView, unsigned char* pnFadeType, Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength, unsigned long nEntries, unsigned long nReplies, unsigned long nReplyContext, unsigned long* pnAnimations, OBJECT_ID** ppnAnimationIDs, unsigned short** ppnAnimationFlags, BOOL bEndOfDialog);
     BOOL SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply, unsigned long nEntry, CExoLocString& sText, OBJECT_ID oidTokenTarget, unsigned char nFlags, BOOL bSelected);
     BOOL SendServerToPlayerInventory_ConfirmDrop(unsigned long nPlayerId, OBJECT_ID oidTarget);
-    BOOL SendServerToPlayerInventory_Equip(unsigned long nPlayerId, OBJECT_ID oidObject, unsigned long nInventorySlot, BOOL bInstant);
+    BOOL SendServerToPlayerInventory_Equip(unsigned long nPlayerId, OBJECT_ID oidObject, unsigned long nInventorySlot, BOOL bInstant = FALSE);
     BOOL SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer, const CExoString& sTag, int nPicture);
     BOOL SendServerToPlayerLogin_Fail(unsigned long nPlayerId, OBJECT_ID nReason);
     BOOL SendServerToPlayerModule_EndGame(unsigned long nPlayerId, const CExoString& sMovie);

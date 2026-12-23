@@ -365,11 +365,11 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
 
             CExoString sSaveName;
             CExoString sSaveDirectory;
-            int nSpace = sParameter.Find(' ', 0);
+            int nSpace = sParameter.Find(' ');
             if (nSpace > 0)
             {
                 int nSlot = sParameter.Left(nSpace).AsINT();
-                sSaveName = sParameter.SubString(nSpace + 1, -1);
+                sSaveName = sParameter.SubString(nSpace + 1);
                 if (nSlot != 1 && nSlot > 0 && sSaveName.GetLength() > 0)
                 {
                     CExoString sSaveGame;
@@ -443,7 +443,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                             ->GetSWSMessage()
                             ->SendServerToPlayerChatMessage(
                                 5, OBJECT_INVALID, sParameter,
-                                pClient->GetPlayerId(), "");
+                                pClient->GetPlayerId());
                         g_pAppManager->GetServerExoApp()
                             ->GetPlayerList()
                             ->GetNext(pPos);

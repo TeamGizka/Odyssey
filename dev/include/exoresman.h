@@ -256,7 +256,7 @@ public:
 
     void CancelRequest();
     void* Demand();
-    void Dump(BOOL bFlag);
+    void Dump(BOOL bFlag = FALSE);
     int GetDemands();
     int GetRequests();
     unsigned long GetID();
@@ -964,6 +964,11 @@ public:
     Vector GetObstaclePosition(int nObstacle);
     BOOL LoadLayout(const CExoString& sLayout);
     BOOL LoadLayout(const CResRef& cResRef);
+    void GetDoorHookName(int nDoorHook, CExoString& sName);
+    void GetDoorHookRoomName(int nDoorHook, CExoString& sRoomName);
+    Vector GetDoorHookPosition(int nDoorHook);
+    Quaternion GetDoorHookOrientation(int nDoorHook);
+    int GetDoorHookUniqueType(int nDoorHook);
 
     unsigned char m_aUnmapped[4];
     BOOL m_bLayoutLoaded;
@@ -1112,10 +1117,10 @@ public:
                        RESTYPE& nType);
     void DestroyTable();
     BOOL LocateBifFile(const CExoString& sFileName);
-    BOOL AddDirectoryContents(BOOL bFlag);
-    BOOL AddEncapsulatedContents(BOOL bFlag);
+    BOOL AddDirectoryContents(BOOL bFlag = TRUE);
+    BOOL AddEncapsulatedContents(BOOL bFlag = TRUE);
     BOOL AddResourceImageContents(BOOL bFlag);
-    BOOL AddKeyTableContents(BOOL bFlag);
+    BOOL AddKeyTableContents(BOOL bFlag = TRUE);
     BOOL BuildNewTable(unsigned long nTableType, const CExoString& sName,
                        unsigned long nId, BOOL bFlag);
     void RebuildTable();
@@ -1390,11 +1395,11 @@ public:
     int CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
                             unsigned long nSize, unsigned long nFlags);
     void* Demand(CRes* pRes);
-    void Dump(CRes* pRes, BOOL bFlag);
+    void Dump(CRes* pRes, BOOL bFlag = FALSE);
     void DumpAll();
     void DumpTable(CExoLinkedList<CExoKeyTable>& lstTables);
     BOOL Exists(const CResRef& cResRef, RESTYPE nType,
-                unsigned long* pnTableType);
+                unsigned long* pnTableType = NULL);
     BOOL Exists(const CResRef& cResRef, RESTYPE nType,
                 unsigned long nTableType);
     BOOL FileCopy(const CExoString& sSource, const CExoString& sDest,
@@ -1433,7 +1438,7 @@ public:
     int GetTableCount(CRes* pRes, BOOL bCountAll);
     unsigned long GetTotalPhysicalMemory();
     BOOL Malloc(CRes* pRes);
-    BOOL NukeDirectory(const CExoString& sPath, BOOL bDeleteFiles, BOOL bRecurse);
+    BOOL NukeDirectory(const CExoString& sPath, BOOL bDeleteFiles = FALSE, BOOL bRecurse = FALSE);
     BOOL ReadRaw(CRes* pRes, int nSize, char* pBuffer);
     int Release(CRes* pRes);
     int ReleaseResObject(CRes* pRes);

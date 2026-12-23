@@ -81,6 +81,9 @@ public:
     CSWMiniGame* GetMiniGame();
     void UpdateCameraFollow(float fTimeDelta);
     BOOL RestoreCamera();
+    void UpdateCameraModeSW(float fTimeStep);
+    int InterpolateDist(float fTarget, float fRate, float fTime);
+    int InterpolateYaw(float fTarget, float fRate, float fTime);
 
     CAurCamera* GetCamera() { return m_pModuleCamera; }
     CSWCArea* GetArea() { return m_pArea; }

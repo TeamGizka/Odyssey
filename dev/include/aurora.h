@@ -555,6 +555,8 @@ public:
                                  unsigned long);
     ~CAuroraInterface();
     static unsigned char* GetCompressedRaster(char*, int*, int*, int*, int*, float*);
+    static int GetVideoModes(CExoArrayList<CExoString>&, CExoArrayList<unsigned long>&, unsigned char);
+    static void ReleaseFontRaster(void*);
     static unsigned char* GetProcessedRaster(char*, int*, int*, char*, int*, int*, int*,
                                   float*, char*);
 

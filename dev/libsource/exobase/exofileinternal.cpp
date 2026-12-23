@@ -69,7 +69,7 @@ CExoString CExoAliasListInternal::ResolveFileName(const CExoString& sName,
                                                   RESTYPE nResType) const
 {
     CExoString sResult;
-    int nPos = sName.Find(':', 0);
+    int nPos = sName.Find(':');
 
     if (nPos <= 0)
     {

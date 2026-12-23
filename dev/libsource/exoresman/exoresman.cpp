@@ -713,11 +713,11 @@ int CExoResMan::Release(CRes* pRes)
 
     if (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE)
     {
-        Dump(pRes, FALSE);
+        Dump(pRes);
         if (pRes->m_pResource != NULL)
         {
             m_lstToBeFreed.AddHead(pRes);
-            Dump(pRes, FALSE);
+            Dump(pRes);
         }
         pRes->m_nFlags &= ~0x100;
 
@@ -849,7 +849,7 @@ BOOL CExoResMan::WipeDirectory(const CExoString& sPath, BOOL bDeleteFiles,
 
             if (nType != 0xFFFF)
             {
-                int nDot = sFile.Find('.', 0);
+                int nDot = sFile.Find('.');
 
                 if (nDot < 0)
                 {
@@ -952,7 +952,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
         int nDownloadedPackage = FindModuleDownloadedPkg(m_sAsyncModuleName);
 
         sPath = m_sAsyncModuleName + CExoString("_a");
-        if (Exists(sPath, RESTYPE_RIM, (unsigned long*)NULL))
+        if (Exists(sPath, RESTYPE_RIM))
         {
             if (nDownloadedPackage == 0)
             {
@@ -979,7 +979,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
         if (bResult)
         {
             sPath = m_sAsyncModuleName + CExoString("_adx");
-            if (Exists(sPath, RESTYPE_RIM, (unsigned long*)NULL))
+            if (Exists(sPath, RESTYPE_RIM))
             {
                 if (nDownloadedPackage == 0)
                 {
@@ -1012,10 +1012,10 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
                     AddKeyTable(sDirectory, TABLE_DIRECTORY, 0);
                 }
 
-                if (!Exists(m_sAsyncModuleName, RESTYPE_MOD, (unsigned long*)NULL))
+                if (!Exists(m_sAsyncModuleName, RESTYPE_MOD))
                 {
                     sPath = m_sAsyncModuleName + CExoString("_s");
-                    if (Exists(sPath, RESTYPE_RIM, (unsigned long*)NULL))
+                    if (Exists(sPath, RESTYPE_RIM))
                     {
                         if (nDownloadedPackage == 0)
                         {
@@ -1089,8 +1089,8 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
             sPath = CExoString("CURRENTGAME:") + m_sAsyncModuleName;
 
             AddKeyTable("CURRENTGAME:", TABLE_DIRECTORY, 0);
-            if (Exists(m_sAsyncModuleName, RESTYPE_RSV, (unsigned long*)NULL) ||
-                Exists(m_sAsyncModuleName, RESTYPE_RIM, (unsigned long*)NULL))
+            if (Exists(m_sAsyncModuleName, RESTYPE_RSV) ||
+                Exists(m_sAsyncModuleName, RESTYPE_RIM))
             {
                 bResult = AddKeyTable(sPath, TABLE_RESOURCE_IMAGE, 0);
 
@@ -1145,7 +1145,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
     else
     {
         sPath = m_sAsyncModuleName + CExoString("_a");
-        if (Exists(sPath, RESTYPE_RIM, (unsigned long*)NULL))
+        if (Exists(sPath, RESTYPE_RIM))
         {
             if (nDownloadedPackage == 0)
             {
@@ -1169,7 +1169,7 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
         if (bResult)
         {
             sPath = m_sAsyncModuleName + CExoString("_adx");
-            if (Exists(sPath, RESTYPE_RIM, (unsigned long*)NULL))
+            if (Exists(sPath, RESTYPE_RIM))
             {
                 if (nDownloadedPackage == 0)
                 {
@@ -1193,10 +1193,10 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
             if (bResult)
             {
                 AddKeyTable("MODULES:", TABLE_DIRECTORY, 0);
-                if (!Exists(m_sAsyncModuleName, RESTYPE_MOD, (unsigned long*)NULL))
+                if (!Exists(m_sAsyncModuleName, RESTYPE_MOD))
                 {
                     sPath = m_sAsyncModuleName + CExoString("_s");
-                    if (Exists(sPath, RESTYPE_RIM, (unsigned long*)NULL))
+                    if (Exists(sPath, RESTYPE_RIM))
                     {
                         if (nDownloadedPackage == 0)
                         {
@@ -1266,8 +1266,8 @@ void CExoResMan::AsyncLoad()  // PC 0x004096E0 GOG 0x004096B0 Xbox 0x00155020
             sPath = CExoString("CURRENTGAME:") + m_sAsyncModuleName;
 
             AddKeyTable("CURRENTGAME:", TABLE_DIRECTORY, 0);
-            if (Exists(m_sAsyncModuleName, RESTYPE_RSV, (unsigned long*)NULL) ||
-                Exists(m_sAsyncModuleName, RESTYPE_RIM, (unsigned long*)NULL))
+            if (Exists(m_sAsyncModuleName, RESTYPE_RSV) ||
+                Exists(m_sAsyncModuleName, RESTYPE_RIM))
             {
                 bResult = AddKeyTable(sPath, TABLE_RESOURCE_IMAGE, 0);
 
@@ -2711,7 +2711,7 @@ void CExoResMan::FreeResourceData(CRes* pRes)
 void CExoResMan::GetResRefFromFile(CResRef& cResRef,
                                    const CExoString& sFileName)
 {
-    int nDot = sFileName.Find('.', 0);
+    int nDot = sFileName.Find('.');
 
     if (nDot <= 0)
     {
@@ -2732,7 +2732,7 @@ unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
 {
     CExoString sExtension;
 
-    int nDot = sFileName.Find('.', 0);
+    int nDot = sFileName.Find('.');
 
     if (nDot < 0)
     {
@@ -3110,7 +3110,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
 
     nResult = 0;
 
-    int nColon = sFileName.Find(":", 0);
+    int nColon = sFileName.Find(":");
     if (nColon == -1)
     {
         sCacheName = sCacheName + sFileName;
@@ -3124,7 +3124,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
     sDest = g_pExoBase->m_pcExoAliasList->ResolveFileName(sCacheName, nType);
 
     CExoString sStampFile;
-    int nDot = sDest.Find('.', 0);
+    int nDot = sDest.Find('.');
     if (nDot < 0)
     {
         CExoString sStampExtension("_v.res");
@@ -3149,7 +3149,7 @@ CExoString CExoResMan::CacheResource(const CExoString& sFileName,  // Xbox 0x001
 
     CreateDirectory2("CACHE:");
 
-    int nSlash = sCacheName.Find("\\", 0);
+    int nSlash = sCacheName.Find("\\");
     if (nSlash != -1)
     {
         sDirectory = sCacheName.Left(nSlash);
@@ -3786,12 +3786,12 @@ int CExoResMan::FindModuleDownloadedPkg(const CExoString& sModuleName)  // Xbox 
     for (nPackage = 1; nPackage < CTlkTable::NUM_CONTENT_PKGS; nPackage++)
     {
         sAlias.Format("LIVE%d", nPackage);
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength())
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength())
         {
             sAlias = sAlias + ":MODULES";
             AddResourceDirectory(sAlias);
-            if (Exists(CResRef(sModuleName), RESTYPE_MOD, (unsigned long*)NULL) ||
-                Exists(CResRef(sModuleName), RESTYPE_RIM, (unsigned long*)NULL))
+            if (Exists(CResRef(sModuleName), RESTYPE_MOD) ||
+                Exists(CResRef(sModuleName), RESTYPE_RIM))
             {
                 RemoveResourceDirectory(sAlias);
                 break;

@@ -643,7 +643,7 @@ void CSWCTrigger::GetMineForcePowers(CSWCCreature* pCreature, int nSpell,
         int nForm = pServerCreature->m_nCurrentForm;
         CSWSCreatureStats* pServerStats = pServerCreature->m_pStats;
         int nCharismaModifier = pServerStats->m_nCharismaModifier;
-        int nHitPoints = pServerCreature->GetCurrentHitPoints(FALSE);
+        int nHitPoints = pServerCreature->GetCurrentHitPoints();
         unsigned long nForcePoints = (short)(pServerCreature->m_pStats->m_nCurrentForcePoints +
             pServerCreature->m_pStats->m_nTemporaryForcePoints);
         lstActions.SetSize(nAction + 1);

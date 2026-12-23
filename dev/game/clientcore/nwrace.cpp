@@ -54,7 +54,7 @@ CSWRace::~CSWRace()
 CExoString CSWRace::GetDescriptionText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes);
     return strRes.m_sString;
 }
 
@@ -62,29 +62,28 @@ CExoString CSWRace::GetDescriptionText()
 CExoString CSWRace::GetDefaultBiographyText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nBiographyStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nBiographyStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x00614DA0 GOG 0x00614D80 Xbox 0x00130580
 CExoString CSWRace::GetNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x00614E40 GOG 0x00614E20 Xbox 0x000CF0F0
 CExoString CSWRace::GetConverNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nConverNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nConverNameStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x00614EE0 GOG 0x00614EC0 Xbox 0x000CF160
 CExoString CSWRace::GetConverNameLowerText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nConverNameLowerStrRef, strRes,
-                       CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nConverNameLowerStrRef, strRes);
     return strRes.m_sString;
 }
 
@@ -92,7 +91,7 @@ CExoString CSWRace::GetConverNameLowerText()
 CExoString CSWRace::GetNamePluralText()  // Xbox 0x000B4390
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNamePluralStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNamePluralStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x00614F80 GOG 0x00614F60 Xbox 0x000CF210

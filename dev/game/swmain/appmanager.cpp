@@ -90,7 +90,7 @@ void CAppManager::DoSaveGameScreenShot(const CExoString& sName)  // PC 0x0040108
 void BuildStatusMessage(CExoLocString& lsMessage, const CExoString& sText)
 {
     lsMessage.ClearLocString();
-    lsMessage.AddString(0, sText, 0);
+    lsMessage.AddString(0, sText);
 }
 #endif
 void CAppManager::AllocLargeTempBuffer()  // PC 0x004010A0 GOG 0x004010A0 Xbox 0x000111A0

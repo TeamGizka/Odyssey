@@ -85,7 +85,6 @@ enum ClientMouseHideFlags
 #define MOUSE_HIDE_ALL 0xffff
 class CNetLayer;
 class CSWCPlayer;
-class CSWGuiInGame;
 class CSWGuiManager;
 class CSWCCreature;
 class CSWCArea;
@@ -112,6 +111,7 @@ class CExoImeUI;
 
 extern float g_fFPS;
 
+class CPathfindInformation;
 class CClientExoApp : public CBaseExoApp
 {
 public:
@@ -144,7 +144,7 @@ public:
     ~CClientExoApp();
 
     virtual void PlayerListChange(unsigned long nPlayerId, BOOL bAdded,
-                                  BOOL bGuaranteed);
+                                  BOOL bGuaranteed = FALSE);
     virtual int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage,
                               unsigned long nSize, BOOL bGuaranteed);
     virtual float GetFPS() { return g_fFPS; }  // PC 0x00639650 GOG 0x00639550 Xbox 0x0001B0C0
@@ -196,6 +196,27 @@ public:
     virtual CConnectionLib* GetConnectionLib();
     virtual CExoLocString* GetModuleDescription();
     virtual unsigned long GetApplicationId();
+    void SetContainerOpened(OBJECT_ID oidContainer);
+    OBJECT_ID GetContainerOpened();
+    BOOL StartMovie(const CResRef& cMovie);
+    void DebugValidatePosition(OBJECT_ID oidArea, OBJECT_ID oidCreature, Vector vPosition);
+    int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
+    int DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint);
+    int DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
+    BOOL GetDisplayEndGameGui();
+    void NextPartyFormation();
+    unsigned char GetCurrentTexturePack();
+    void HandleInputEvent(int nEvent, int nState);
+    void SetCaptureEventPlayBackRate(int nRate);
+    int GetLoadBarProgress();
+    void AddCDKey(const CExoString& sCDKey);
+    int GetNumCDKeys();
+    void ClearAllCDKeys();
+    int GetLoadModulePanel();
+    CSWCObject* SelectNearestObject(BOOL bNext);
+    BOOL GetGuiGameSlow();
+    BOOL CrownFutureLeader();
+    OBJECT_ID GetObjectMouseOver();
 
     CSWCModule* GetModule();
     CSWCMessage* GetSWCMessage();

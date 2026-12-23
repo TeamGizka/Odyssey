@@ -123,6 +123,8 @@ public:
     CExoString GetFilename(int nNPC);
     void SaveJournal(CResGFF* pRes, CResStruct* pStruct);
     void LoadJournal(CResGFF* pRes, CResStruct* pStruct);
+    int GetTotalPotentialLevels();
+    int GetTotalEffectiveCRForPotentialLevels();
 
     int GetSwoopUpgrade(int nSlot)
     {

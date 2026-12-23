@@ -114,15 +114,15 @@ public:
     void AddCreaturesToSpawnList(CEncounterListEntry* pEntries, int& nCount,
                                 int nIndex, CEncounterListEntry cEntry);
     BOOL ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
-                              BOOL bLoadPosition, Vector* pvPosition);
-    void CalculateSpawnPool(float fMultiplier);
+                              BOOL bLoadPosition = FALSE, Vector* pvPosition = NULL);
+    void CalculateSpawnPool(float fMultiplier = -1.0f);
     void LoadFractionalCRData();
-    void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bRunScripts);
+    void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL bRunScripts = TRUE);
     void BuildSpawnList();
     BOOL LoadEncounter(CResGFF* pRes, CResStruct* pStruct);
-    int LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,
-                         Vector* pvPosition);
-    void SpawnIfAppropriate(OBJECT_ID oidObject, float fMultiplier);
+    int LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition = FALSE,
+                         Vector* pvPosition = NULL);
+    void SpawnIfAppropriate(OBJECT_ID oidObject = OBJECT_INVALID, float fMultiplier = -1.0f);
     void SetActive(BOOL bActive);
     virtual void EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                               void* pEventData, unsigned long nCalendarDay,

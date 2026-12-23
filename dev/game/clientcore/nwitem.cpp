@@ -298,7 +298,7 @@ CExoString CSWBaseItem::GetNameText()
 {
     STR_RES strRes;
 
-    g_pTlkTable->Fetch(m_nName, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nName, strRes);
     return strRes.m_sString;
 }
 // PC 0x00600700 GOG 0x006006E0 Xbox 0x00067D80

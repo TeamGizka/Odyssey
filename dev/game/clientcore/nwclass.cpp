@@ -528,21 +528,21 @@ BOOL CSWClass::IsSkillUseable(unsigned short nSkill)
 CExoString CSWClass::GetDescriptionText()  // Xbox 0x000B4390
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nDescriptionStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x0060E400 GOG 0x0060E3E0 Xbox 0x00130580
 CExoString CSWClass::GetNameText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x0060E4A0 GOG 0x0060E480 Xbox 0x000CF0F0
 CExoString CSWClass::GetNameLowerText()
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNameLowerStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNameLowerStrRef, strRes);
     return strRes.m_sString;
 }
 
@@ -550,7 +550,7 @@ CExoString CSWClass::GetNameLowerText()
 CExoString CSWClass::GetNamePluralText()  // Xbox 0x000CF160
 {
     STR_RES strRes;
-    g_pTlkTable->Fetch(m_nNamePluralStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(m_nNamePluralStrRef, strRes);
     return strRes.m_sString;
 }
 // PC 0x0060E540 GOG 0x0060E520 Xbox 0x000D0640

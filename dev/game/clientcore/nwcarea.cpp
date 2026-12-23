@@ -1045,15 +1045,15 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
 
     m_nId = pMessage->ReadOBJECTIDClient();
     CResRef cArea;
-    cArea = pMessage->ReadCResRef(16);
+    cArea = pMessage->ReadCResRef();
     m_cAreaResRef = cArea;
     m_sAreaName = pMessage->ReadCExoLocStringClient(CResRef(), NULL);
-    m_nID = pMessage->ReadINT(32);
-    m_nCreatorID = pMessage->ReadINT(32);
-    m_nVersion = pMessage->ReadINT(32);
-    m_nFlags = pMessage->ReadINT(32);
-    m_nCameraStyle = pMessage->ReadINT(32);
-    m_cDefaultEnvMap = pMessage->ReadCResRef(16);
+    m_nID = pMessage->ReadINT();
+    m_nCreatorID = pMessage->ReadINT();
+    m_nVersion = pMessage->ReadINT();
+    m_nFlags = pMessage->ReadINT();
+    m_nCameraStyle = pMessage->ReadINT();
+    m_cDefaultEnvMap = pMessage->ReadCResRef();
     if (pMessage->ReadBYTE(8))
     {
         m_pMiniGame = new CSWMiniGame(this);
@@ -1062,45 +1062,45 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     else
         AurEnableInterleavedAnimations();
 
-    m_nMoonAmbientColor = pMessage->ReadDWORD(32);
-    m_nMoonDiffuseColor = pMessage->ReadDWORD(32);
+    m_nMoonAmbientColor = pMessage->ReadDWORD();
+    m_nMoonDiffuseColor = pMessage->ReadDWORD();
     m_bMoonFogOn = pMessage->ReadBYTE(8);
-    m_nMoonFogColor = pMessage->ReadDWORD(32);
-    m_fMoonFogNear = pMessage->ReadFLOAT(1.0f, 32);
-    m_fMoonFogFar = pMessage->ReadFLOAT(1.0f, 32);
+    m_nMoonFogColor = pMessage->ReadDWORD();
+    m_fMoonFogNear = pMessage->ReadFLOAT();
+    m_fMoonFogFar = pMessage->ReadFLOAT();
     m_bMoonShadows = pMessage->ReadBOOL();
-    m_nSunAmbientColor = pMessage->ReadDWORD(32);
-    m_nSunDiffuseColor = pMessage->ReadDWORD(32);
+    m_nSunAmbientColor = pMessage->ReadDWORD();
+    m_nSunDiffuseColor = pMessage->ReadDWORD();
     m_bSunFogOn = pMessage->ReadBYTE(8);
-    m_nSunFogColor = pMessage->ReadDWORD(32);
-    m_fSunFogNear = pMessage->ReadFLOAT(1.0f, 32);
-    m_fSunFogFar = pMessage->ReadFLOAT(1.0f, 32);
+    m_nSunFogColor = pMessage->ReadDWORD();
+    m_fSunFogNear = pMessage->ReadFLOAT();
+    m_fSunFogFar = pMessage->ReadFLOAT();
     m_bSunShadows = pMessage->ReadBOOL();
     m_bDayNightCycle = pMessage->ReadBYTE(8);
     m_bIsNight = pMessage->ReadBYTE(8);
-    m_nDynAmbientColor = pMessage->ReadDWORD(32);
+    m_nDynAmbientColor = pMessage->ReadDWORD();
     m_bNoRest = pMessage->ReadBYTE(8);
     m_nShadowOpacity = pMessage->ReadBYTE(8);
     m_pAmbientSound->LoadFromMessage(pMessage);
 
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
     unsigned char nTimeState = pMessage->ReadBYTE(8);
-    unsigned long nTime = pMessage->ReadINT(32);
+    unsigned long nTime = pMessage->ReadINT();
     int nHour = pMessage->ReadBYTE(8);
     int nDay = pMessage->ReadBYTE(8);
     int nMonth = pMessage->ReadBYTE(8);
-    int nYear = pMessage->ReadINT(32);
+    int nYear = pMessage->ReadINT();
     unsigned char nDawnHour = pMessage->ReadBYTE(8);
     unsigned char nDuskHour = pMessage->ReadBYTE(8);
 
-    m_cGrassTexName = pMessage->ReadCResRef(16);
-    m_fGrassDensity = pMessage->ReadFLOAT(1.0f, 32);
-    m_fGrassQuadSize = pMessage->ReadFLOAT(1.0f, 32);
-    m_nGrassDiffuse = pMessage->ReadDWORD(32);
-    m_nGrassAmbient = pMessage->ReadDWORD(32);
-    m_nGrassEmissive = pMessage->ReadDWORD(32);
+    m_cGrassTexName = pMessage->ReadCResRef();
+    m_fGrassDensity = pMessage->ReadFLOAT();
+    m_fGrassQuadSize = pMessage->ReadFLOAT();
+    m_nGrassDiffuse = pMessage->ReadDWORD();
+    m_nGrassAmbient = pMessage->ReadDWORD();
+    m_nGrassEmissive = pMessage->ReadDWORD();
     for (int nProbability = 0; nProbability < GRASS_PROB_COUNT; nProbability++)
-        m_fGrassProbability[nProbability] = pMessage->ReadFLOAT(1.0f, 32);
+        m_fGrassProbability[nProbability] = pMessage->ReadFLOAT();
 
     CAurGrassInfo grassInfo;
     m_cGrassTexName.CopyToString(grassInfo.m_szTextureName);
@@ -1133,12 +1133,12 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     unsigned char nWeather = pMessage->ReadBYTE(8);
     BOOL bWeather = pMessage->ReadBOOL();
     unsigned char nChanceRain = pMessage->ReadBYTE(8);
-    m_fAlphaTest = pMessage->ReadFLOAT(1.0f, 32);
+    m_fAlphaTest = pMessage->ReadFLOAT();
 
     CExoString* pasRoomNames = NULL;
     int* panEnvAudio = NULL;
     float* pafAmbientScale = NULL;
-    int nAudioRooms = pMessage->ReadINT(32);
+    int nAudioRooms = pMessage->ReadINT();
     if (nAudioRooms)
     {
         pasRoomNames = new CExoString[nAudioRooms];
@@ -1147,11 +1147,11 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     }
     for (int nAudioRoom = 0; nAudioRoom < nAudioRooms; nAudioRoom++)
     {
-        pasRoomNames[nAudioRoom] = pMessage->ReadCExoString(32);
-        panEnvAudio[nAudioRoom] = pMessage->ReadINT(32);
-        pafAmbientScale[nAudioRoom] = pMessage->ReadFLOAT(1.0f, 32);
+        pasRoomNames[nAudioRoom] = pMessage->ReadCExoString();
+        panEnvAudio[nAudioRoom] = pMessage->ReadINT();
+        pafAmbientScale[nAudioRoom] = pMessage->ReadFLOAT();
     }
-    int nPartSounds = pMessage->ReadINT(32);
+    int nPartSounds = pMessage->ReadINT();
     CExoString* pasSoundRooms = new CExoString[nPartSounds];
     BOOL* pabLooping = new int[nPartSounds];
     CExoString* pasModelParts = new CExoString[nPartSounds];
@@ -1160,15 +1160,15 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     int i;
     for (i = 0; i < nPartSounds; i++)
     {
-        pasSoundRooms[i] = pMessage->ReadCExoString(32);
+        pasSoundRooms[i] = pMessage->ReadCExoString();
         pabLooping[i] = pMessage->ReadBOOL();
-        pasModelParts[i] = pMessage->ReadCExoString(32);
-        pasOmenEvents[i] = pMessage->ReadCExoString(32);
-        pacSounds[i] = pMessage->ReadCResRef(16);
+        pasModelParts[i] = pMessage->ReadCExoString();
+        pasOmenEvents[i] = pMessage->ReadCExoString();
+        pacSounds[i] = pMessage->ReadCResRef();
     }
-    pMessage->ReadINT(32);
-    m_nWidth = pMessage->ReadINT(32);
-    m_nHeight = pMessage->ReadINT(32);
+    pMessage->ReadINT();
+    m_nWidth = pMessage->ReadINT();
+    m_nHeight = pMessage->ReadINT();
     if (pMessage->MessageReadOverflow(1))
         return FALSE;
 
@@ -1315,36 +1315,36 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     AurTextureSuspendUpdates();
     g_pAppManager->GetClientExoApp()->GetInGameGui();
     Vector vPosition;
-    int nPins = pMessage->ReadINT(32);
+    int nPins = pMessage->ReadINT();
     for (int nPin = 0; nPin < nPins; nPin++)
     {
         CSWCMapPin* pPin = new CSWCMapPin;
         pPin->m_nReference = pMessage->ReadOBJECTIDClient();
-        vPosition.m_fX = pMessage->ReadFLOAT(1.0f, 32);
-        vPosition.m_fY = pMessage->ReadFLOAT(1.0f, 32);
-        vPosition.m_fZ = pMessage->ReadFLOAT(1.0f, 32);
+        vPosition.m_fX = pMessage->ReadFLOAT();
+        vPosition.m_fY = pMessage->ReadFLOAT();
+        vPosition.m_fZ = pMessage->ReadFLOAT();
         pPin->SetPosition(vPosition);
         pPin->m_bEnabled = pMessage->ReadBOOL();
         pPin->m_sText = pMessage->ReadCExoLocStringClient(CResRef(), NULL);
         pPin->m_nType = CSWCMapPin::PIN_TYPE_OBJECT_ID;
         AddMapPin(pPin);
     }
-    int nReferencePins = pMessage->ReadINT(32);
+    int nReferencePins = pMessage->ReadINT();
     for (int nReferencePin = 0; nReferencePin < nReferencePins; nReferencePin++)
     {
         CSWCMapPin* pPin = new CSWCMapPin;
-        pPin->m_nReference = pMessage->ReadINT(32);
-        pPin->m_sText = pMessage->ReadCExoString(32);
-        vPosition.m_fX = pMessage->ReadFLOAT(1.0f, 32);
-        vPosition.m_fY = pMessage->ReadFLOAT(1.0f, 32);
-        vPosition.m_fZ = pMessage->ReadFLOAT(1.0f, 32);
+        pPin->m_nReference = pMessage->ReadINT();
+        pPin->m_sText = pMessage->ReadCExoString();
+        vPosition.m_fX = pMessage->ReadFLOAT();
+        vPosition.m_fY = pMessage->ReadFLOAT();
+        vPosition.m_fZ = pMessage->ReadFLOAT();
         pPin->SetPosition(vPosition);
         pPin->m_bEnabled = TRUE;
         pPin->m_nType = CSWCMapPin::PIN_TYPE_REFERENCE_NUMBER;
         AddMapPin(pPin);
     }
     CGameObjectArray* pObjects = g_pAppManager->GetClientExoApp()->GetGameObjectArray();
-    unsigned short nSoundObjects = pMessage->ReadWORD(16);
+    unsigned short nSoundObjects = pMessage->ReadWORD();
     for (unsigned short nSoundObject = 0; nSoundObject < nSoundObjects;
          nSoundObject++)
     {
@@ -1356,29 +1356,29 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
     int nAppearance;
     Vector vPlaceablePosition;
     Vector vPlaceableOrientation;
-    unsigned short nLights = pMessage->ReadWORD(16);
+    unsigned short nLights = pMessage->ReadWORD();
     for (i = 0; i < nLights; i++)
     {
         oidPlaceable = pMessage->ReadOBJECTIDClient();
-        nAppearance = pMessage->ReadINT(32);
-        vPlaceablePosition.m_fX = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceablePosition.m_fY = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceablePosition.m_fZ = pMessage->ReadFLOAT(1.0f, 32);
+        nAppearance = pMessage->ReadINT();
+        vPlaceablePosition.m_fX = pMessage->ReadFLOAT();
+        vPlaceablePosition.m_fY = pMessage->ReadFLOAT();
+        vPlaceablePosition.m_fZ = pMessage->ReadFLOAT();
         if (pMessage->MessageReadOverflow(1))
             break;
         AddPlaceableObjectLight(oidPlaceable, nAppearance, vPlaceablePosition);
     }
-    unsigned short nStatics = pMessage->ReadWORD(16);
+    unsigned short nStatics = pMessage->ReadWORD();
     for (i = 0; i < nStatics; i++)
     {
         oidPlaceable = pMessage->ReadOBJECTIDClient();
-        nAppearance = pMessage->ReadINT(32);
-        vPlaceablePosition.m_fX = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceablePosition.m_fY = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceablePosition.m_fZ = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceableOrientation.m_fX = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceableOrientation.m_fY = pMessage->ReadFLOAT(1.0f, 32);
-        vPlaceableOrientation.m_fZ = pMessage->ReadFLOAT(1.0f, 32);
+        nAppearance = pMessage->ReadINT();
+        vPlaceablePosition.m_fX = pMessage->ReadFLOAT();
+        vPlaceablePosition.m_fY = pMessage->ReadFLOAT();
+        vPlaceablePosition.m_fZ = pMessage->ReadFLOAT();
+        vPlaceableOrientation.m_fX = pMessage->ReadFLOAT();
+        vPlaceableOrientation.m_fY = pMessage->ReadFLOAT();
+        vPlaceableOrientation.m_fZ = pMessage->ReadFLOAT();
         if (pMessage->MessageReadOverflow(1))
             break;
         AddPlaceableObjectStatic(oidPlaceable, nAppearance,

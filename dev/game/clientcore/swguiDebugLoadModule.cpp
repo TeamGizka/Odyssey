@@ -75,7 +75,7 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
     for (int i = 1; i < CTlkTable::NUM_CONTENT_PKGS; i++)
     {
         sAlias.Format("live%d", i);
-        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias, 0).GetLength() > 0)
+        if (g_pExoBase->m_pcExoAliasList->GetAliasPath(sAlias).GetLength() > 0)
         {
             sAlias = sAlias + ":modules";
             g_pExoBase->GetDirectoryList(&aModules, sAlias, RESTYPE_MOD, FALSE, 1);
@@ -93,7 +93,7 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
         else
         {
             sRim = aRims.element[nRim];
-            int nFound = sRim.Find(CExoString("_s.rim"), 0);
+            int nFound = sRim.Find(CExoString("_s.rim"));
             if (nFound != -1)
             {
                 nRim++;
@@ -107,7 +107,7 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
         else
         {
             sMod = aModules.element[nModule];
-            int nFound = sMod.Find(CExoString("_s.rim"), 0);
+            int nFound = sMod.Find(CExoString("_s.rim"));
             if (nFound != -1)
             {
                 nRim++;

@@ -21,7 +21,6 @@ class CSWGuiSkillFlow;
 class CSWGuiSlider;
 class CSWGuiProgressBar;
 class CSWGuiScrollBar;
-class CSWGuiCheckBox;
 class CSWGuiEditbox;
 class CSWGuiRadioButton;
 class CSWGuiSkillFlow;
@@ -29,8 +28,6 @@ class CSWGuiManager;
 class CSWGuiMessageBox;
 class CSWGuiTimedControl;
 class CSWGuiInterfaceAction;
-class CSWGuiLabel_vtbl;
-class CSWGuiSaveGameEditBox_vtbl;
 typedef void (CSWGuiObject::*PFNGUIEVENT)(CSWGuiControl* pControl);
 
 #define CONTROL_LABEL         4

@@ -182,7 +182,7 @@ public:
     BOOL NoNonWalkPolysInDoor(Vector const&, Vector const&, float const&,
                               float const&, float const&, CWalkHitInfo*);
     Vector GetActionPoint(int, unsigned char);
-    Vector GetNearestActionPoint(const Vector& vPosition, BOOL bClosed);
+    Vector GetNearestActionPoint(const Vector& vPosition, BOOL bClosed = FALSE);
     CSWSObject* GetLinkedObject();
     void SetOpenState(unsigned char, BOOL);
     void MoveToNextOpenState();
@@ -194,7 +194,7 @@ public:
     BOOL LoadDoor(CResGFF*, CResStruct*, BOOL);
     int LoadFromTemplate(CResRef const&);
     void RemoveFromArea();
-    void AddToArea(CSWSArea*, float, float, float, BOOL);
+    void AddToArea(CSWSArea*, float, float, float, BOOL bRunScripts = TRUE);
     BOOL LoadDoorExternal(CResGFF*, CResStruct*, BOOL);
 };
 

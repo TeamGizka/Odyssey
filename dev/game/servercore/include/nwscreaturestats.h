@@ -193,12 +193,12 @@ public:
     {
         return m_nCurrentForcePoints + m_nTemporaryForcePoints;
     }
-    int GetCriticalHitRoll(BOOL bOffHand);
-    int GetCriticalHitMultiplier(BOOL bOffHand);
+    int GetCriticalHitRoll(BOOL bOffHand = FALSE);
+    int GetCriticalHitMultiplier(BOOL bOffHand = FALSE);
     void SetSkillRank(unsigned char nSkill, char nRank);
 
     enum { SKILL_CHECK_TAKE_20 = 20 };
-    char GetSkillRank(unsigned char nSkill, CSWSObject* pTarget, BOOL bBaseRank);
+    char GetSkillRank(unsigned char nSkill, CSWSObject* pTarget, BOOL bBaseRank = FALSE);
     int GetFavoredEnemyBonus(CSWSCreature* pCreature);
     unsigned char GetSpellsPerDayLeft(unsigned char nMultiClass,
                                       unsigned char nSpellLevel);
@@ -227,9 +227,9 @@ public:
         if (nClass < m_nNumMultiClasses)
             m_ClassInfo[nClass].m_nLevel = nLevel;
     }
-    int ResolveSpecialAttackAttackBonus(CSWSCreature* pTarget);
+    int ResolveSpecialAttackAttackBonus(CSWSCreature* pTarget = NULL);
     unsigned char GetIsClass(unsigned char nClass);
-    int ResolveSpecialAttackDamageBonus(CSWSCreature* pTarget);
+    int ResolveSpecialAttackDamageBonus(CSWSCreature* pTarget = NULL);
     unsigned char GetClassLevel(unsigned char nClass,
                                 BOOL bExcludeNegativeLevels);
     unsigned char GetClassNegativeLevels(unsigned char nClass);
@@ -242,7 +242,7 @@ public:
     char GetTotalCHABonus();
     char GetTotalACFeatMod();
     int GetBaseAttackBonus();
-    int GetAttackModifierVersus(CSWSCreature* pTarget);
+    int GetAttackModifierVersus(CSWSCreature* pTarget = NULL);
 
     enum { GOOD_AIM_RANGE_SQUARED = 25, GOOD_AIM_ATTACK_BONUS = 10,
            MELEE_VERSUS_RANGED_ATTACK_BONUS = 10 };
@@ -323,7 +323,7 @@ public:
     char GetINTMod() { return m_nIntelligenceModifier; }
 
     short GetForcePointAbilityMod() { return GetWISMod() + GetCHAMod(); }
-    unsigned char GetLevel(BOOL bExcludeNegativeLevels);
+    unsigned char GetLevel(BOOL bExcludeNegativeLevels = FALSE);
     CSWLevelStats* GetLevelStats(unsigned char nLevel);
     BOOL GetHasLostClassAbilities(unsigned char nMultiClass);
     void SetHasLostClassAbilities(unsigned char nMultiClass, BOOL bLostClassAbilities);
@@ -341,7 +341,7 @@ public:
     void ClearFeats();
     void SetSTRBase(unsigned char nScore);
     void SetDEXBase(unsigned char nScore);
-    void SetCONBase(unsigned char nValue, BOOL bUpdate);
+    void SetCONBase(unsigned char nValue, BOOL bUpdate = TRUE);
     void SetINTBase(unsigned char nScore);
     void SetWISBase(unsigned char nScore);
     void SetCHABase(unsigned char nScore);
@@ -376,14 +376,14 @@ public:
     BOOL GetIsInKnownSpellList(unsigned char nMultiClass, unsigned long nSpell);
     void SetArcaneSpellFailure(unsigned char nFailure);
     void SetForceResistancePenalty(char nPenalty);
-    void SetExperience(unsigned long nExperience, BOOL bUseThreshold);
+    void SetExperience(unsigned long nExperience, BOOL bUseThreshold = TRUE);
 
     char GetDamageBonus(CSWSCreature* pTarget, BOOL bOffHand, BOOL bRecordDamage);
     void LevelDown(CSWLevelStats* pLevelStats);
     void AddExperience(unsigned long nExperience);
     BOOL GetCanUseSkill(unsigned char nSkill);
     int GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand, BOOL bCritical,
-                      BOOL bSneakAttack, BOOL bDeathAttack, BOOL bForceMax);
+                      BOOL bSneakAttack, BOOL bDeathAttack, BOOL bForceMax = FALSE);
     void AddSpellLikeAbilityToList(unsigned long nSpell, unsigned char nReady,
                                    unsigned char nLevel)
     {
@@ -394,7 +394,7 @@ public:
         m_pSpellLikeAbilityList->Add(ability);
     }
     void SetSpellLikeAbilityReady(unsigned long nSpell, unsigned char bReady,
-                                  unsigned char nClass);
+                                  unsigned char nClass = 0xFF);
     void ResetSpellLikeAbilities();
     BOOL UnReadySpell(unsigned long nSpell);
     void DecrementSpellsPerDayLeft(unsigned char nMultiClass, unsigned char nSpellLevel);
@@ -406,18 +406,18 @@ public:
 
     unsigned long GetExperience() { return m_nExperience; }
     char GetTotalACNaturalMod();
-    char GetDEXMod(BOOL bWithEffects);
+    char GetDEXMod(BOOL bWithEffects = FALSE);
     BOOL HasForcePowerRequirments(unsigned long nSpell);
     void SetDialog(const CResRef& cDialog);
     unsigned char GetTotalArcaneSpellFailure();
 
     char GetPrimaryMod(unsigned char nMultiClass);
-    char GetFortSavingThrow(BOOL bBaseOnly);
+    char GetFortSavingThrow(BOOL bBaseOnly = FALSE);
     char GetBaseFortSavingThrow();
-    char GetReflexSavingThrow(BOOL bBaseOnly);
+    char GetReflexSavingThrow(BOOL bBaseOnly = FALSE);
     char GetBaseReflexSavingThrow();
     char GetBaseWillSavingThrow();
-    char GetWillSavingThrow(BOOL bBaseOnly);
+    char GetWillSavingThrow(BOOL bBaseOnly = FALSE);
     unsigned char GetAttacksPerRound();
     void SetMovementRate(int nRate);
 
@@ -443,7 +443,7 @@ public:
     unsigned char GetTattoo2Color();
 
     unsigned char GetNumClasses() { return m_nNumMultiClasses; }
-    short GetArmorClassVersus(CSWSCreature* pTarget, BOOL bTouchAttack);
+    short GetArmorClassVersus(CSWSCreature* pTarget = NULL, BOOL bTouchAttack = FALSE);
 
     BOOL GetIsPC() { return m_bIsPC; }
 

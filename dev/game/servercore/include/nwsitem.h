@@ -226,7 +226,7 @@ public:
                      CExoArrayList<CExoString>& aStrings);
     void SetIdentified(BOOL bIdentified);
     void OpenInventory(OBJECT_ID oidOpener);
-    void CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer);
+    void CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer = TRUE);
     void CloseItemForAllPlayers();
     CExoString GetPropertyDescription();
     CExoString GetPropertiesOnlyDescription();
@@ -280,15 +280,15 @@ public:
     void RemoveUpgrade(CSWSItem* pUpgrade, unsigned long nSlot);
     void RemoveFromArea();
     int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                  BOOL bRunScripts);
+                  BOOL bRunScripts = TRUE);
     BOOL GetPropertyByTypeExists(unsigned short nPropertyType,
-                                 unsigned short nSubtype);
+                                 unsigned short nSubtype = 0);
     BOOL GetExistsHigherValuedProperty(unsigned short nPropertyType,
                                        unsigned short nSubtype,
                                        unsigned short nCostValue);
     BOOL GetPropertyByType(CSWItemProperty** ppProperty,
                            unsigned short nPropertyType,
-                           unsigned short nSubtype);
+                           unsigned short nSubtype = 0);
 
     void GetPropertyChanceDurationDC(unsigned short nCostValue,
                                     unsigned char nParam1Value,
@@ -411,7 +411,7 @@ public:
     BOOL RemoveItem(CSWSItem* pItem);
     BOOL AddItem(CSWSItem** ppItem, BOOL bMergeItem, BOOL bUpdatePossessor, BOOL bNewItem);
     int GetNumItems() { return m_lstItems.num; }
-    BOOL GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers);
+    BOOL GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers = FALSE);
     void InsertItem(CSWSItem* pItem, int nIndex);
 
     OBJECT_ID m_oidOwner;

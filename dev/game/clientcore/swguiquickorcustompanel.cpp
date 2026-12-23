@@ -81,7 +81,7 @@ void CSWGuiQuickOrCustomPanel::SetDescription(unsigned long nStrRef)
     CSWGuiControl* pLabel;
     CSWGuiListBox* pList;
 
-    g_pTlkTable->Fetch(nStrRef, strRes, CTlkTable::GENDER_MALE);
+    g_pTlkTable->Fetch(nStrRef, strRes);
     m_cDescription.m_cText.m_cParams.SetText(strRes.m_sString);
     pList = &m_cDescriptionList;
     pList->ClearItems();

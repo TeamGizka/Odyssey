@@ -250,8 +250,8 @@ void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)  // Xbox 0x000FCFC
 void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)
 {
     CExoString sText(sDescription);
-    int nTokenStart = sText.Find('<', 0);
-    int nTokenEnd = sText.Find('>', 0);
+    int nTokenStart = sText.Find('<');
+    int nTokenEnd = sText.Find('>');
     if (nTokenStart != -1 || nTokenEnd != -1)
     {
         g_pSWTlkTable->ParseStr(
@@ -1584,8 +1584,8 @@ CExoString CSWGuiInGameEquip::GetIcon(int nSlot)
 void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)  // PC 0x007140B0 GOG 0x00713DA0
 {
     CExoString sText(sDescription);
-    int nTokenStart = sText.Find('<', 0);
-    int nTokenEnd = sText.Find('>', 0);
+    int nTokenStart = sText.Find('<');
+    int nTokenEnd = sText.Find('>');
     if (nTokenStart != -1 || nTokenEnd != -1)
     {
         g_pSWTlkTable->ParseStr(
@@ -2292,7 +2292,7 @@ void CSWGuiInGameEquip::OnNextNPCClicked(CSWGuiControl* pControl)
                 break;
             }
             OBJECT_ID oidNPC =
-                g_pAppManager->GetServerExoApp()->GetModule()->FindObjectByTagOrdinal(sTag.LowerCase(), 0);
+                g_pAppManager->GetServerExoApp()->GetModule()->FindObjectByTagOrdinal(sTag.LowerCase());
             CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             pCreature = pClient->GetCreatureByGameObjectID(pClient->ServerToClientObjectId(oidNPC));
             if (pCreature != NULL)
@@ -2505,7 +2505,7 @@ void CSWGuiInGameItemEntry::SetItem(OBJECT_ID oidItem, BOOL bEquipped,
         {
             CExoString sName;
             pItem->m_sLocalizedName.GetString(pClient->GetClientLanguage(), &sName, 0);
-            if (sName.Find('<', 0) != -1 || sName.Find('{', 0) != -1)
+            if (sName.Find('<') != -1 || sName.Find('{') != -1)
             {
                 g_pSWTlkTable->ParseStr(
                     sName,
@@ -3223,8 +3223,8 @@ void CSWGuiInGameEquip::UpdateInventory()  // PC 0x00717070 GOG 0x00716D60
     CExoString sVitality;
     CSWSCreature* pMaxCreature = m_pCreature->GetServerCreature();
     CSWSCreature* pCurrentCreature = m_pCreature->GetServerCreature();
-    sVitality.Format("%d/%d", pCurrentCreature->GetCurrentHitPoints(FALSE),
-                     pMaxCreature->GetMaxHitPoints(TRUE));
+    sVitality.Format("%d/%d", pCurrentCreature->GetCurrentHitPoints(),
+                     pMaxCreature->GetMaxHitPoints());
 
     if (m_nPendingSlot)
     {
@@ -3467,7 +3467,7 @@ void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate, int nCharact
             cIcon = pItem->GetIcon();
             CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
             pItem->m_sLocalizedName.GetString(pClient->GetClientLanguage(), &sName, 0);
-            if (sName.Find('<', 0) != -1 || sName.Find('{', 0) != -1)
+            if (sName.Find('<') != -1 || sName.Find('{') != -1)
             {
                 g_pSWTlkTable->ParseStr(
                     sName,

@@ -33,7 +33,7 @@ public:
     void RemoveFromArea();
     BOOL LoadFromTemplate(const CResRef& cResRef);
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                   BOOL bRunScripts);
+                   BOOL bRunScripts = TRUE);
 
     BOOL m_bHasMapNote;
     BOOL m_bMapNoteEnabled;

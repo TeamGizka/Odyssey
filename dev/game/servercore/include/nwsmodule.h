@@ -180,10 +180,10 @@ public:
     BOOL RemoveObjectFromLookupTable(const CExoString& sTag,
                                      OBJECT_ID oidObject);
     OBJECT_ID FindObjectByTagOrdinal(const CExoString& sTag,
-                                     unsigned long nNth);
+                                     unsigned long nNth = 0);
     OBJECT_ID FindObjectByTagTypeOrdinal(const CExoString& sTag,
                                          int nObjectType,
-                                         unsigned long nNth);
+                                         unsigned long nNth = 0);
     unsigned long GetPrimaryPlayerIndex();
     unsigned long GetPlayerIndexInPlayerList(CSWSPlayer* pPlayer);
     CSWSArea* GetArea();
@@ -207,6 +207,7 @@ public:
                 unsigned long* pnDay, unsigned long* pnTimeOfDay,
                 unsigned char* pnDawnDusk, unsigned long* pnTimeOfDay2);
     CExoString GetModuleResourceName();
+    void TestPathPoint(char* szArgs);
 
     CExoString& GetModuleName() { return m_sModuleResourceName; }
     void SaveModuleStart(CExoString& sPath, CExoString& sName);
@@ -231,7 +232,7 @@ public:
                              CExoArrayList<OBJECT_ID>& lstPlayers);
 
     BOOL SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
-                    unsigned short nResType, BOOL bIsGFF);
+                    unsigned short nResType, BOOL bIsGFF = TRUE);
     void PackModuleIntoMessage(unsigned long nPlayerId);
     void PackPlayerCharacterListIntoMessage(CSWSPlayer* pPlayer,
         CExoArrayList<NWPlayerCharacterList_st*>& lstCharacters);

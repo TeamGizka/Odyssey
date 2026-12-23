@@ -81,7 +81,7 @@ BOOL CSWSStore::GetItemInInventory(OBJECT_ID oidItem)
     pItem = pServerExoApp->GetItemByGameObjectID(oidItem);
 
     return pItem != NULL &&
-           m_pItemRepository->GetItemInRepository(pItem, FALSE) != 0;
+           m_pItemRepository->GetItemInRepository(pItem) != 0;
 }
 // PC 0x00570C20 GOG 0x00570D50 Xbox 0x0025DD10
 CSWSStore::~CSWSStore()
@@ -181,7 +181,7 @@ void CSWSStore::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     {
         if (pEventData != NULL)
         {
-            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId, TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, m_nId);
         }
     }
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
@@ -241,15 +241,13 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
 {
     CResStruct cItemStruct;
     BOOL bSuccess;
-    SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, ""));
-    m_lsName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess,
-                                          CExoLocString());
-    m_nMarkDown = pRes->ReadFieldINT(pStruct, "MarkDown", bSuccess, 0);
-    m_nMarkUp = pRes->ReadFieldINT(pStruct, "MarkUp", bSuccess, 0);
+    SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess));
+    m_lsName = pRes->ReadFieldCExoLocString(pStruct, "LocName", bSuccess);
+    m_nMarkDown = pRes->ReadFieldINT(pStruct, "MarkDown", bSuccess);
+    m_nMarkUp = pRes->ReadFieldINT(pStruct, "MarkUp", bSuccess);
 
     CExoString sScript;
-    pRes->ReadFieldCResRef(pStruct, "OnOpenStore", bSuccess,
-                          "").CopyToString(sScript);
+    pRes->ReadFieldCResRef(pStruct, "OnOpenStore", bSuccess).CopyToString(sScript);
     m_sOnOpenStore[0] = sScript;
     unsigned char nBuySellFlag = m_nBuySellFlag;
     m_nBuySellFlag = pRes->ReadFieldBYTE(pStruct, "BuySellFlag", bSuccess,
@@ -276,7 +274,7 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
                     if (bFromTemplate)
                     {
                         CResRef cInventoryRes = pRes->ReadFieldCResRef(
-                            &cItemStruct, "InventoryRes", bSuccess, "");
+                            &cItemStruct, "InventoryRes", bSuccess);
                         if (!bSuccess || !pItem->LoadFromTemplate(cInventoryRes))
                         {
                             delete pItem;
@@ -291,7 +289,7 @@ BOOL CSWSStore::LoadStore(CResGFF* pRes, CResStruct* pStruct, BOOL bFromTemplate
                     if (pItem != NULL)
                     {
                         BOOL bInfinite = pRes->ReadFieldBYTE(
-                            &cItemStruct, "Infinite", bSuccess, 0);
+                            &cItemStruct, "Infinite", bSuccess);
                         pItem->m_bInfinite = bInfinite;
                         unsigned long nCost = pItem->GetCost();
                         int nInsert = -1;

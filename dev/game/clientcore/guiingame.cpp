@@ -3746,7 +3746,7 @@ CExoString CGuiInGame::DialogNodeSpanningTextParse(const CExoString& sText)
             m_nDialogSpanningTextCount - m_nDialogSpanningTextRemaining--];
     }
 
-    if (sText.Find("##", 0) != -1)
+    if (sText.Find("##") != -1)
     {
         m_nDialogSpanningTextCount = 0;
         BOOL bError = FALSE;

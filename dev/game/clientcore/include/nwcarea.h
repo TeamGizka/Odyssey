@@ -120,6 +120,8 @@ public:
     CSWCRoom* GetRoom(const Vector& vPosition);
     CSWCRoom* GetRoom(const CExoString& sRoomName);
     int GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials);
+    BOOL TestLineWalkable(CSWCCreature* pCreature, Vector vStart, Vector vEnd, float fRadius);
+    int TranslateBitCompressedAddress(int nByte, int nBit, int* pnX, int* pnY);
 
     CResRef m_cAreaResRef;
 

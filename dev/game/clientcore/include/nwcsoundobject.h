@@ -39,7 +39,7 @@ public:
         CSWCObject::SetPosition(vPosition);
         if (!m_bStreaming && m_pSoundSource != NULL)
         {
-            m_pSoundSource->SetPosition(vPosition, 0.0f);
+            m_pSoundSource->SetPosition(vPosition);
         }
         else if (m_pStreamingSource != NULL)
         {

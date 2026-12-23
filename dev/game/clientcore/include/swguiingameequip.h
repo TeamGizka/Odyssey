@@ -10,7 +10,6 @@ class CSWGuiControl;
 class CSWGuiExtent;
 class CSWGuiManager;
 class CSWGuiText;
-class CSWGuiText_vtbl;
 class CSWGuiInGameItemEntry;
 class CSWSItem;
 

@@ -241,7 +241,7 @@ BOOL CNetLayer::HandleBNCSMessage(unsigned long nPlayerId, unsigned char* pData,
         (nClientType == CONNECTTYPE_SERVERADMIN && m_sServerAdminPassword == ""))
     {
         pReply[5] = 'C';
-        m_pExoApp->PlayerListChange(0, TRUE, FALSE);
+        m_pExoApp->PlayerListChange(0, TRUE);
     }
     else
     {

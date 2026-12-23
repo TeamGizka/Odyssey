@@ -1358,7 +1358,7 @@ BOOL CSWSItem::SaveItemProperties(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldBYTE(&propertyStruct, pItemProperty->m_nUsesPerDay,
                              "UsesPerDay");
         pRes->WriteFieldBYTE(&propertyStruct,
-                             (unsigned char)pItemProperty->m_bUseable,
+                             pItemProperty->m_bUseable,
                              "Useable");
         pRes->WriteFieldBYTE(&propertyStruct, pItemProperty->m_nUpgradeType,
                              "UpgradeType");
@@ -1388,7 +1388,7 @@ BOOL CSWSItem::SaveItemProperties(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldBYTE(&propertyStruct, pItemProperty->m_nUsesPerDay,
                              "UsesPerDay");
         pRes->WriteFieldBYTE(&propertyStruct,
-                             (unsigned char)pItemProperty->m_bUseable,
+                             pItemProperty->m_bUseable,
                              "Useable");
         pRes->WriteFieldBYTE(&propertyStruct, pItemProperty->m_nUpgradeType,
                              "UpgradeType");
@@ -1929,7 +1929,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
                 pFeatTable->GetINTEntry(nFeat, sColumn, &nName);
             }
             sFeat = g_pAppManager->GetClientExoApp()->GetGUIString(nName);
-            nColon = sFeat.Find(':', 0);
+            nColon = sFeat.Find(':');
             if (nColon != -1)
             {
                 sFeatType = sFeat.Left(nColon);
@@ -1940,7 +1940,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
         }
     }
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_FEAT, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_FEAT))
     {
         for (i = 0; i < m_nPassiveProperties; i++)
         {
@@ -1970,7 +1970,7 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
                         pFeatTable->GetINTEntry(nFeat, sColumn, &nName);
                     }
                     sFeat = g_pAppManager->GetClientExoApp()->GetGUIString(nName);
-                    nColon = sFeat.Find(':', 0);
+                    nColon = sFeat.Find(':');
                     if (nColon != -1)
                     {
                         sFeatType = sFeat.Left(nColon);
@@ -1999,7 +1999,7 @@ void CSWSItem::AddGenderRequirements(CExoString& sString)
     int nProperty;
     CSWItemProperty* pProperty;
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_GENDER, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_GENDER))
     {
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -2052,8 +2052,8 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
     m_anUpgradeSlot[3] = pRes->ReadFieldINT(pStruct, "UpgradeSlot3", bSuccess, -1);
     m_anUpgradeSlot[4] = pRes->ReadFieldINT(pStruct, "UpgradeSlot4", bSuccess, -1);
     m_anUpgradeSlot[5] = pRes->ReadFieldINT(pStruct, "UpgradeSlot5", bSuccess, -1);
-    SetDropable(pRes->ReadFieldBYTE(pStruct, "Dropable", bSuccess, 0));
-    SetPickpocketable(pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bSuccess, 0));
+    SetDropable(pRes->ReadFieldBYTE(pStruct, "Dropable", bSuccess));
+    SetPickpocketable(pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bSuccess));
     SetNonEquippable(pRes->ReadFieldBYTE(pStruct, "NonEquippable", bSuccess, m_bNonEquippable));
     unsigned char nModelVariation = m_nModelVariation;
     nModelVariation = pRes->ReadFieldBYTE(pStruct, "ModelVariation", bSuccess, nModelVariation);
@@ -2095,7 +2095,7 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
             pRes->GetListElement(&propertyStruct, &lstProperties, nProperty);
             if (pRes->GetFieldCount(&propertyStruct) != 0)
             {
-                unsigned short nPropertyType = pRes->ReadFieldWORD(&propertyStruct, "PropertyName", bSuccess, 0);
+                unsigned short nPropertyType = pRes->ReadFieldWORD(&propertyStruct, "PropertyName", bSuccess);
                 if (bSuccess && ActiveProperty(nPropertyType))
                     nActiveProperties++;
             }
@@ -2108,7 +2108,7 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
             pRes->GetListElement(&propertyStruct, &lstProperties, nProperty);
             if (pRes->GetFieldCount(&propertyStruct) != 0)
             {
-                unsigned short nPropertyType = pRes->ReadFieldWORD(&propertyStruct, "PropertyName", bSuccess, 0);
+                unsigned short nPropertyType = pRes->ReadFieldWORD(&propertyStruct, "PropertyName", bSuccess);
                 switch (nPropertyType)
                 {
                 case CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM:
@@ -2117,22 +2117,22 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
                 case CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE:
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nPropertyName = nPropertyType;
-                    unsigned short nSubtype = pRes->ReadFieldWORD(&propertyStruct, "Subtype", bSuccess, 0);
+                    unsigned short nSubtype = pRes->ReadFieldWORD(&propertyStruct, "Subtype", bSuccess);
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nSubtype = nSubtype;
-                    unsigned char nCostTable = pRes->ReadFieldBYTE(&propertyStruct, "CostTable", bSuccess, 0);
+                    unsigned char nCostTable = pRes->ReadFieldBYTE(&propertyStruct, "CostTable", bSuccess);
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nCostTable = nCostTable;
-                    unsigned short nCostValue = pRes->ReadFieldWORD(&propertyStruct, "CostValue", bSuccess, 0);
+                    unsigned short nCostValue = pRes->ReadFieldWORD(&propertyStruct, "CostValue", bSuccess);
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nCostValue = nCostValue;
-                    unsigned char nParam1 = pRes->ReadFieldBYTE(&propertyStruct, "Param1", bSuccess, 0);
+                    unsigned char nParam1 = pRes->ReadFieldBYTE(&propertyStruct, "Param1", bSuccess);
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nParam1 = nParam1;
-                    unsigned char nParam1Value = pRes->ReadFieldBYTE(&propertyStruct, "Param1Value", bSuccess, 0);
+                    unsigned char nParam1Value = pRes->ReadFieldBYTE(&propertyStruct, "Param1Value", bSuccess);
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nParam1Value = nParam1Value;
-                    unsigned char nChanceAppear = pRes->ReadFieldBYTE(&propertyStruct, "ChanceAppear", bSuccess, 0);
+                    unsigned char nChanceAppear = pRes->ReadFieldBYTE(&propertyStruct, "ChanceAppear", bSuccess);
                     if (bSuccess)
                         GetActiveProperty(nActiveProperty)->m_nChanceAppear = nChanceAppear;
                     unsigned char bUseable = pRes->ReadFieldBYTE(&propertyStruct, "Useable", bSuccess, 1);
@@ -2156,7 +2156,7 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
             pRes->GetListElement(&propertyStruct, &lstProperties, nProperty);
             if (pRes->GetFieldCount(&propertyStruct) != 0)
             {
-                unsigned short nPropertyType = pRes->ReadFieldWORD(&propertyStruct, "PropertyName", bSuccess, 0);
+                unsigned short nPropertyType = pRes->ReadFieldWORD(&propertyStruct, "PropertyName", bSuccess);
                 switch (nPropertyType)
                 {
                 case CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM:
@@ -2167,25 +2167,25 @@ void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
                 default:
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nPropertyName = nPropertyType;
-                    unsigned short nSubtype = pRes->ReadFieldWORD(&propertyStruct, "Subtype", bSuccess, 0);
+                    unsigned short nSubtype = pRes->ReadFieldWORD(&propertyStruct, "Subtype", bSuccess);
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nSubtype = nSubtype;
-                    unsigned char nCostTable = pRes->ReadFieldBYTE(&propertyStruct, "CostTable", bSuccess, 0);
+                    unsigned char nCostTable = pRes->ReadFieldBYTE(&propertyStruct, "CostTable", bSuccess);
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nCostTable = nCostTable;
-                    unsigned short nCostValue = pRes->ReadFieldWORD(&propertyStruct, "CostValue", bSuccess, 0);
+                    unsigned short nCostValue = pRes->ReadFieldWORD(&propertyStruct, "CostValue", bSuccess);
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nCostValue = nCostValue;
-                    unsigned char nParam1 = pRes->ReadFieldBYTE(&propertyStruct, "Param1", bSuccess, 0);
+                    unsigned char nParam1 = pRes->ReadFieldBYTE(&propertyStruct, "Param1", bSuccess);
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nParam1 = nParam1;
-                    unsigned char nParam1Value = pRes->ReadFieldBYTE(&propertyStruct, "Param1Value", bSuccess, 0);
+                    unsigned char nParam1Value = pRes->ReadFieldBYTE(&propertyStruct, "Param1Value", bSuccess);
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nParam1Value = nParam1Value;
-                    unsigned char nChanceAppear = pRes->ReadFieldBYTE(&propertyStruct, "ChanceAppear", bSuccess, 0);
+                    unsigned char nChanceAppear = pRes->ReadFieldBYTE(&propertyStruct, "ChanceAppear", bSuccess);
                     if (bSuccess)
                         GetPassiveProperty(nPassiveProperty)->m_nChanceAppear = nChanceAppear;
-                    unsigned char bUseable = pRes->ReadFieldBYTE(&propertyStruct, "Useable", bSuccess, 0);
+                    unsigned char bUseable = pRes->ReadFieldBYTE(&propertyStruct, "Useable", bSuccess);
                     GetPassiveProperty(nPassiveProperty)->m_bUseable = bUseable;
                     unsigned char nUsesPerDay = pRes->ReadFieldBYTE(&propertyStruct, "UsesPerDay", bSuccess, CSWItemProperty::UPGRADE_TYPE_NONE);
                     GetPassiveProperty(nPassiveProperty)->m_nUsesPerDay = nUsesPerDay;
@@ -2220,7 +2220,7 @@ void CSWSItem::AddSubraceRequirements(CExoString& sString)
     int nProperty;
     CSWItemProperty* pProperty;
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_SUBRACE, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_SUBRACE))
     {
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -2263,7 +2263,7 @@ void CSWSItem::AddPCRequirements(CExoString& sString)
     int nProperty;
     CSWItemProperty* pProperty;
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_PC, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_PC))
     {
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -2316,7 +2316,7 @@ void CSWSItem::AddAttributeRequirements(CExoString& sString)
     int nProperty;
     CSWItemProperty* pProperty;
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_ATTRIBUTE, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_USE_LIMITATION_ATTRIBUTE))
     {
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -2382,7 +2382,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
     int nMinDamage, nMaxDamage;
     int i;
     CSWItemProperty* pProperty;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_NO_DAMAGE, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_NO_DAMAGE))
     {
         sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
             CClientExoApp::GUI_STRREF_DAMAGE) + ": ";
@@ -2397,9 +2397,9 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
         CExoString sDamageType;
         unsigned long nDamageFlags = GetDamageFlags();
         GetDamageTypeString(nDamageFlags, sDamageType);
-        if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_DAMAGE, 0) ||
-            GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS, 0) ||
-            GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS, 0))
+        if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_DAMAGE) ||
+            GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS) ||
+            GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS))
         {
             for (i = 0; i < m_nPassiveProperties; i++)
             {
@@ -2466,7 +2466,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
     CExoString sProperty;
     char sType[32];
     int nBonus;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT_GROUP))
     {
         for (i = 0; i < GetPassiveProperties(); i++)
         {
@@ -2506,7 +2506,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
         bFound = FALSE;
         nMaximum = 0;
         int nMinimum = 0;
-        if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP, 0))
+        if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP))
         {
             for (i = 0; i < m_nPassiveProperties; i++)
             {
@@ -2543,7 +2543,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
             }
         }
     }
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_REDUCTION, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_REDUCTION))
     {
         for (i = 0; i < m_nPassiveProperties; i++)
         {
@@ -2577,7 +2577,7 @@ void CSWSItem::AddDamageProperties(CExoString& sString)
     BOOL bHeadingAdded = FALSE;
     int nMinimum = 0;
     int nMaximum = 0;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS))
     {
         for (i = 0; i < m_nPassiveProperties; i++)
         {
@@ -2670,7 +2670,7 @@ void CSWSItem::AddAttackBonusStrings(int nPropertyType, CExoString& sString)
     CExoString sParam1;
     CExoString sProperty;
 
-    if (GetPropertyByTypeExists(nPropertyType, 0))
+    if (GetPropertyByTypeExists(nPropertyType))
     {
         for (int nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -2731,11 +2731,11 @@ void CSWSItem::AddCriticalThreatProperties(CExoString& sString)
         CClientExoApp::GUI_STRREF_ITEM_CRITICAL_THREAT) + ":\n";
     int nThreat = GetBaseItem()->GetCritThreat();
     int nMultiplier = GetBaseItem()->GetCritHitMult();
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_KEEN, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_KEEN))
         nThreat *= 2;
     int nMinimum = 0;
     int nMaximum = 0;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MASSIVE_CRITICALS, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MASSIVE_CRITICALS))
     {
         for (int i = 0; i < m_nPassiveProperties; i++)
         {
@@ -2768,7 +2768,7 @@ void CSWSItem::AddCriticalThreatProperties(CExoString& sString)
 // PC 0x005633A0 GOG 0x00563510 Xbox 0x001F2450
 void CSWSItem::AddOnHitProperties(CExoString& sString)
 {
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ON_HIT_PROPERTIES, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ON_HIT_PROPERTIES))
     {
         CExoString sProperty;
         CExoString sSubtype;
@@ -2893,7 +2893,7 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
     int nDefenceBonus = GetBaseItem()->m_nBaseAC;
     CSWItemProperty* pProperty;
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS))
     {
         for (int nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -2911,9 +2911,9 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
         }
     }
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_AC, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_AC))
     {
-        GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_DECREASED_AC, 0);
+        GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_DECREASED_AC);
         if (pProperty != NULL &&
             (pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              ((1 << pProperty->m_nUpgradeType) & m_nUpgrades)))
@@ -2939,7 +2939,7 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
     {
         unsigned char nDexBonus = GetBaseItem()->m_nDexBonus;
         int nDexIncrease = 0;
-        if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MAX_DEXTERITY_BONUS, 0))
+        if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MAX_DEXTERITY_BONUS))
         {
             for (int nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
             {
@@ -2971,11 +2971,11 @@ void CSWSItem::AddDefenceProperties(CExoString& sString)
     CExoString sCost;
     CExoString sParam1;
     CExoString sDefence;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMMUNITY_DAMAGE_TYPE, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_RESISTANCE, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_ALIGNMENT_GROUP) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMMUNITY_DAMAGE_TYPE) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DAMAGE_RESISTANCE))
     {
         for (int nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -3031,7 +3031,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
     unsigned short nSubtype;
     unsigned short nCostValue;
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
     {
         for (nProperty = 0; nProperty < m_nActiveProperties; nProperty++)
         {
@@ -3120,7 +3120,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
     }
 
     int nCount = 0;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMMUNITY, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMMUNITY))
     {
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -3149,10 +3149,10 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
     }
 
     nCount = 0;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMPROVED_SAVING_THROW, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_SAVING_THROWS, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMPROVED_SAVING_THROW_SPECIFIC, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_SAVING_THROWS_SPECIFIC, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMPROVED_SAVING_THROW) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_SAVING_THROWS) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_IMPROVED_SAVING_THROW_SPECIFIC) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_SAVING_THROWS_SPECIFIC))
     {
         sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(GUI_STRREF_ITEM_SAVES) + ": ";
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
@@ -3192,8 +3192,8 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
     }
 
     nCount = 0;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_SKILL_BONUS, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_SKILL_BONUS) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_SKILL_MODIFIER))
     {
         sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(GUI_STRREF_ITEM_SKILLS) + ": ";
         for (nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
@@ -3252,8 +3252,8 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
         sString = sString + "\n\n";
     }
 
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_INCREASE, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_DECREASE, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_INCREASE) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_BLASTER_BOLT_DEFLECT_DECREASE))
     {
         BOOL bHeadingAdded = FALSE;
         int nDeflection = 0;
@@ -3275,7 +3275,7 @@ void CSWSItem::AddMiscellaneousProperties(CExoString& sString)
                     bHeadingAdded = TRUE;
                     CExoString sLeft;
                     CExoString sRight;
-                    int nColon = sProperty.Find(':', 0);
+                    int nColon = sProperty.Find(':');
                     if (nColon != -1)
                     {
                         sLeft = sProperty.Left(nColon);
@@ -3418,7 +3418,7 @@ template <> inline void CExoArrayList<CSWSItem*>::Add(CSWSItem* value)
 // PC 0x00567340 GOG 0x00567470 Xbox 0x001F5350
 void CSWSItem::AIUpdate()
 {
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
     {
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
@@ -3601,7 +3601,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
             if ((*ppItem)->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_CREDITS)
             {
                 int nGold = (*ppItem)->m_nStackSize;
-                pOwner->AsSWSCreature()->AddGold(nGold, TRUE);
+                pOwner->AsSWSCreature()->AddGold(nGold);
                 delete *ppItem;
                 *ppItem = NULL;
                 return TRUE;
@@ -3645,7 +3645,7 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
                     {
                         if ((*ppItem)->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_CREDITS)
                         {
-                            pCreature->AddGold((*ppItem)->m_nStackSize, TRUE);
+                            pCreature->AddGold((*ppItem)->m_nStackSize);
                             delete *ppItem;
                             *ppItem = NULL;
                             return TRUE;
@@ -3914,7 +3914,7 @@ void CSWSItem::CloseItemForAllPlayers()
                 if (pPlayerObject != NULL &&
                     pPlayer->m_pContainerGUI->m_oidContainer == m_nId)
                 {
-                    CloseInventory(pPlayerObject->m_nId, TRUE);
+                    CloseInventory(pPlayerObject->m_nId);
                 }
             }
         }
@@ -4140,7 +4140,7 @@ void CSWSItem::DecrementUses(int nPropertyIndex, OBJECT_ID oidUser)
         }
         m_bDeleting = 1;
         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-            0, 0, oidUser, GetId(), CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+            0, 0, oidUser, GetId(), CServerAIMaster::EVENT_DESTROY_OBJECT);
     }
     else
     {
@@ -4352,10 +4352,10 @@ void CSWSItem::AddAttackModifierProperties(CExoString& sString)
     }
     int nAttackModifier = 0;
     CExoString sAttackModifier;
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_PENALTY, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_ATTACK_MODIFIER, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_PENALTY) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_DECREASED_ATTACK_MODIFIER) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS))
     {
         for (int nProperty = 0; nProperty < m_nPassiveProperties; nProperty++)
         {
@@ -4402,10 +4402,10 @@ void CSWSItem::AddAttackModifierProperties(CExoString& sString)
         }
         sString = sString + sAttackModifier;
     }
-    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP, 0) ||
-        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_RACIAL_GROUP, 0))
+    if (GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_ALIGNMENT_GROUP) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ENHANCEMENT_BONUS_VS_RACIAL_GROUP) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_ALIGNMENT_GROUP) ||
+        GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_ATTACK_BONUS_VS_RACIAL_GROUP))
     {
         if (nAttackModifier == 0)
             sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
@@ -4464,7 +4464,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     if (nEventId == CServerAIMaster::EVENT_TIMED_EVENT)
     {
         if (pEventData != NULL)
-            g_pVirtualMachine->RunScriptSituation(pEventData, GetId(), TRUE);
+            g_pVirtualMachine->RunScriptSituation(pEventData, GetId());
     }
     else if (nEventId == CServerAIMaster::EVENT_DECREMENT_STACKSIZE)
     {
@@ -4475,7 +4475,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             m_nStackSize--;
         else
             g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, GetId(), GetId(), CServerAIMaster::EVENT_DESTROY_OBJECT, NULL);
+                0, 0, GetId(), GetId(), CServerAIMaster::EVENT_DESTROY_OBJECT);
 
         if (pCreature != NULL && pCreature->m_pInventory->GetItemInInventory(this))
             pCreature->m_nEquippedWeight -=
@@ -4502,7 +4502,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 else if (pPossessor->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
                 {
                     CSWSItem* pItem = pPossessor->AsSWSItem();
-                    if (pItem->m_pItemRepository->GetItemInRepository(this, FALSE) == 1)
+                    if (pItem->m_pItemRepository->GetItemInRepository(this) == 1)
                         pItem->m_pItemRepository->RemoveItem(this);
                     SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
                 }
@@ -4510,7 +4510,7 @@ void CSWSItem::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 {
                     CSWSPlaceable* pPlaceable = pPossessor->AsSWSPlaceable();
                     if (pPlaceable->m_bHasInventory == TRUE &&
-                        pPlaceable->m_pcItemRepository->GetItemInRepository(this, FALSE) == 1)
+                        pPlaceable->m_pcItemRepository->GetItemInRepository(this) == 1)
                         pPlaceable->m_pcItemRepository->RemoveItem(this);
                     SetPossessor(OBJECT_INVALID, TRUE, TRUE, OBJECT_INVALID);
                 }
@@ -4772,15 +4772,15 @@ BOOL CSWSItem::LoadFromTemplate(const CResRef& cResRef)
 BOOL CSWSItem::LoadItem(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bSuccess = FALSE;
-    CResRef cEquippedRes = pRes->ReadFieldCResRef(pStruct, "EquippedRes", bSuccess, "");
+    CResRef cEquippedRes = pRes->ReadFieldCResRef(pStruct, "EquippedRes", bSuccess);
     if (bSuccess)
     {
         bSuccess = LoadFromTemplate(cEquippedRes);
         BOOL bFieldSuccess;
-        BOOL bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess, 0);
+        BOOL bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess);
         if (bFieldSuccess)
             m_bDropable = bDropable;
-        BOOL bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess, 0);
+        BOOL bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess);
         if (bFieldSuccess)
             m_bPickpocketable = bPickpocketable;
         return bSuccess;
@@ -4788,15 +4788,15 @@ BOOL CSWSItem::LoadItem(CResGFF* pRes, CResStruct* pStruct)
     else
     {
         bSuccess = FALSE;
-        CResRef cInventoryRes = pRes->ReadFieldCResRef(pStruct, "InventoryRes", bSuccess, "");
+        CResRef cInventoryRes = pRes->ReadFieldCResRef(pStruct, "InventoryRes", bSuccess);
         if (bSuccess)
         {
             bSuccess = LoadFromTemplate(cInventoryRes);
             BOOL bFieldSuccess;
-            BOOL bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess, 0);
+            BOOL bDropable = pRes->ReadFieldBYTE(pStruct, "Dropable", bFieldSuccess);
             if (bFieldSuccess)
                 m_bDropable = bDropable;
-            BOOL bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess, 0);
+            BOOL bPickpocketable = pRes->ReadFieldBYTE(pStruct, "Pickpocketable", bFieldSuccess);
             if (bFieldSuccess)
                 m_bPickpocketable = bPickpocketable;
         }

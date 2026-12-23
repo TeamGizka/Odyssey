@@ -192,7 +192,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                 cTemplate = pGFF->ReadFieldCResRef(&cTopLevel, "TemplateResRef",
                                                    bSuccess, cDefault);
 #endif
-                nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess, 0);
+                nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess);
                 if (bSuccess && nItem == nBaseItem)
                 {
                     CExoString sTemplate;
@@ -200,7 +200,7 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                     cTemplate.CopyToString(sTemplate);
                     CExoString sName;
                     CExoLocString cName = pGFF->ReadFieldCExoLocString(
-                        &cTopLevel, "LocalizedName", bSuccess, CExoLocString());
+                        &cTopLevel, "LocalizedName", bSuccess);
                     cName.GetString(
                         g_pAppManager->GetClientExoApp()->GetClientLanguage(),
                         &sName, 0);

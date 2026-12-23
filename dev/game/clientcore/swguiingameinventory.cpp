@@ -551,8 +551,8 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         {
             CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
             CExoString sDescription = pItem->GetPropertyDescription();
-            int nTokenStart = sDescription.Find('<', 0);
-            int nCustomStart = sDescription.Find('{', 0);
+            int nTokenStart = sDescription.Find('<');
+            int nCustomStart = sDescription.Find('{');
             if (nTokenStart != -1 || nCustomStart != -1)
             {
                 g_pSWTlkTable->ParseStr(
@@ -1329,8 +1329,8 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         {
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             CExoString sDescription = pItem->GetPropertyDescription();
-            int nTokenStart = sDescription.Find('<', 0);
-            int nBraceStart = sDescription.Find('{', 0);
+            int nTokenStart = sDescription.Find('<');
+            int nBraceStart = sDescription.Find('{');
             if (nTokenStart != -1 || nBraceStart != -1)
             {
                 g_pSWTlkTable->ParseStr(sDescription,
@@ -1485,7 +1485,7 @@ void CSWGuiInGameInventory::PopulateItemListBox()
                 CreateItemEntry(pCreature, pItem, &cEntry, bSquadItem, TRUE);
                 pItem->m_sLocalizedName.GetString(
                     g_pAppManager->GetClientExoApp()->GetClientLanguage(), &sName, 0);
-                if (sName.Find('<', 0) != -1 || sName.Find('{', 0) != -1)
+                if (sName.Find('<') != -1 || sName.Find('{') != -1)
                 {
                     g_pSWTlkTable->ParseStr(sName, pCreature, 1, 1);
                 }

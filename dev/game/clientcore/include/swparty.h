@@ -141,6 +141,8 @@ public:
     CSWPartyFollowDataArray();
 
     void SmoothFollowPath();
+    int FindClosestPartyMemeber_Target();
+    int FindFurthestPartyMemeber_Target();
     void ProcessPoint(const Vector& vPosition, float fFacing, float fTime);
 };
 
@@ -181,6 +183,12 @@ public:
     void Update(float fTime);
     void Reset(const Vector& vPosition, float fFacing, BOOL bFlag);
     void ResetAllFollowData(const Vector& vPosition, float fFacing, BOOL bFlag);
+    BOOL IsEnabled();
+    void DefineFormation(int nFormation, const Vector& vFirst, const Vector& vSecond);
+    int GetFormation();
+    float GetEscapeRange();
+    BOOL IsPartyMemberAware();
+    BOOL IsPartyMemberStealthed();
 
     void ResetFollowData(int nMember, const Vector& vPosition)
     {

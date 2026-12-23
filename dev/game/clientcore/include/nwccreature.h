@@ -167,6 +167,15 @@ public:
     CSWCCreature();
     virtual ~CSWCCreature();
     int GetPauseReadyAnimation();
+    void SetLightSaberThrowRate(float fRate);
+    BOOL IsFriendlyUsableItem(CSWSItem* pItem);
+    BOOL HasUsableItems(CSWCCreature* pLeader);
+    void ActionInitiateCombatMode(unsigned long nAction, CSWCCreature* pInstigator);
+    BOOL Moving();
+    BOOL IsRangedWeapon(unsigned char nWeaponWield);
+    void ActionMenuUsePassiveFeat(unsigned long nFeat, CSWCCreature* pTarget);
+    void PartyMenuAwareness(OBJECT_ID oidTarget, CSWCCreature* pTarget);
+    void PerformCancelDisguise();
     void GetFriendlyInterfaceActions(CSWCObject* pTarget, int nType,
                                     CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void GetHostileInterfaceActions(CSWCObject* pTarget, int nType,

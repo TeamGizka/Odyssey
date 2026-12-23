@@ -251,9 +251,9 @@ int CFactionManager::LoadFactionsFromSaveGame(CResGFF* pRes, CResList* pList)
                                               bSuccess, sDefault);
         }
         int nParentID =
-            pRes->ReadFieldDWORD(&stFaction, "FactionParentID", bSuccess, 0);
+            pRes->ReadFieldDWORD(&stFaction, "FactionParentID", bSuccess);
         BOOL bGlobal =
-            pRes->ReadFieldWORD(&stFaction, "FactionGlobal", bSuccess, 0);
+            pRes->ReadFieldWORD(&stFaction, "FactionGlobal", bSuccess);
         if (!bSuccess)
         {
             bGlobal = TRUE;
@@ -334,10 +334,10 @@ BOOL CFactionManager::LoadReputationsFromSaveGame(CResGFF* pRes, CResList* pList
     for (int i = 0; bSuccess && i <= nCount; i++)
     {
         pRes->GetListElement(&stRep, pList, i);
-        int nFaction1 = pRes->ReadFieldDWORD(&stRep, "FactionID1", bSuccess, 0);
-        int nFaction2 = pRes->ReadFieldDWORD(&stRep, "FactionID2", bSuccess, 0);
+        int nFaction1 = pRes->ReadFieldDWORD(&stRep, "FactionID1", bSuccess);
+        int nFaction2 = pRes->ReadFieldDWORD(&stRep, "FactionID2", bSuccess);
         int nReputation =
-            pRes->ReadFieldDWORD(&stRep, "FactionRep", bSuccess, 0);
+            pRes->ReadFieldDWORD(&stRep, "FactionRep", bSuccess);
         SetNPCFactionReputation(nFaction1, nFaction2, nReputation);
     }
     return bSuccess;

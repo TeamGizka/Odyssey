@@ -10,7 +10,6 @@ class CExoFile;
 #include "exobase.h"
 #include "exoinput.h"
 
-class CExoInputEventList;
 class CExoRawInputInternal;
 
 class CExoInputEventDesc

@@ -157,7 +157,7 @@ OBJECT_ID CSWSFaction::GetWeakestMember(OBJECT_ID oidSource,
         CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            unsigned char nLevel = pCreature->m_pStats->GetLevel(FALSE);
+            unsigned char nLevel = pCreature->m_pStats->GetLevel();
             if (nLevel < nLowestLevel)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -200,7 +200,7 @@ OBJECT_ID CSWSFaction::GetStrongestMember(OBJECT_ID oidSource,
         CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (pCreature != NULL)
         {
-            unsigned char nLevel = pCreature->m_pStats->GetLevel(FALSE);
+            unsigned char nLevel = pCreature->m_pStats->GetLevel();
             if (nLevel > nHighestLevel)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -244,8 +244,8 @@ OBJECT_ID CSWSFaction::GetMostDamagedMember(OBJECT_ID oidSource,
         if (pCreature != NULL && !pCreature->GetDead() &&
             !pCreature->GetDeadTemp())
         {
-            int nDamage = pCreature->GetMaxHitPoints(TRUE);
-            nDamage -= pCreature->GetCurrentHitPoints(FALSE);
+            int nDamage = pCreature->GetMaxHitPoints();
+            nDamage -= pCreature->GetCurrentHitPoints();
             if (nDamage > nMostDamage)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -288,8 +288,8 @@ OBJECT_ID CSWSFaction::GetLeastDamagedMember(OBJECT_ID oidSource,
         CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
         if (!pCreature->GetDead() && !pCreature->GetDeadTemp())
         {
-            int nDamage = pCreature->GetMaxHitPoints(TRUE);
-            nDamage -= pCreature->GetCurrentHitPoints(FALSE);
+            int nDamage = pCreature->GetMaxHitPoints();
+            nDamage -= pCreature->GetCurrentHitPoints();
             if (nDamage < nLeastDamage)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -405,7 +405,7 @@ int CSWSFaction::GetAverageLevel()
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            nTotalLevel += pStats->GetLevel(FALSE);
+            nTotalLevel += pStats->GetLevel();
         }
     }
     if (m_lstMembers.num > 0)
@@ -494,7 +494,7 @@ OBJECT_ID CSWSFaction::GetWorstAC(OBJECT_ID oidSource,
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            short nAC = pStats->GetArmorClassVersus(NULL, FALSE);
+            short nAC = pStats->GetArmorClassVersus();
             if (nAC < nWorstAC)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -538,7 +538,7 @@ OBJECT_ID CSWSFaction::GetBestAC(OBJECT_ID oidSource,
         if (pCreature != NULL)
         {
             CSWSCreatureStats* pStats = pCreature->m_pStats;
-            short nAC = pStats->GetArmorClassVersus(NULL, FALSE);
+            short nAC = pStats->GetArmorClassVersus();
             if (nAC > nBestAC)
             {
                 if (oidSource != OBJECT_INVALID && bMustBeVisible)
@@ -828,7 +828,7 @@ void CSWSFaction::AttemptJoin(OBJECT_ID oidCreature)
 {
     if (GetIsInvited(oidCreature))
     {
-        AddMember(oidCreature, FALSE);
+        AddMember(oidCreature);
     }
 }
 

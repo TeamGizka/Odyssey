@@ -97,6 +97,8 @@ public:
     char CalcStatModifier(unsigned char nScore);
     unsigned char GetLevel();
     void ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct);
+    int GetMenuInfoCount(unsigned long nType);
+    CExoString GetForceResistanceInfo();
 
     unsigned long GetExperience() { return m_nExperience; }
 

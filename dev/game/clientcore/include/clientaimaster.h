@@ -34,6 +34,7 @@ public:
     ~CClientAIMaster();
 
     void SetExoAppInternal(CClientExoAppInternal* pInternal);
+    BOOL NoCreaturesOnLine(float fStartX, float fStartY, float fEndX, float fEndY, OBJECT_ID oidIgnore, float fRadius);
 
     BOOL AddObject(CSWCObject* pObject);
     BOOL RemoveObject(CSWCObject* pObject);

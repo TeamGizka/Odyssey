@@ -1859,8 +1859,8 @@ CSWGuiMainInterfaceAction::~CSWGuiMainInterfaceAction()  // PC 0x006DF7D0 GOG 0x
 void CSWGuiTargetActionMenu::SetNameLabel(const CExoString& sName)  // PC 0x006DF840 GOG 0x006DD910
 {
     CExoString sText = sName;
-    int nTokenStart = sText.Find('<', 0);
-    int nCustomStart = sText.Find('{', 0);
+    int nTokenStart = sText.Find('<');
+    int nCustomStart = sText.Find('{');
     if (nTokenStart != -1 || nCustomStart != -1)
     {
         g_pSWTlkTable->ParseStr(
@@ -1988,8 +1988,8 @@ void CSWGuiTargetActionMenu::UpdateNameLabel(CSWCObject* pTarget)  // PC 0x006DF
                     }
                 }
             }
-            m_cHealthBar.SetMaxValue(pServerObject->GetMaxHitPoints(TRUE));
-            m_cHealthBar.SetCurValue(pServerObject->GetCurrentHitPoints(FALSE));
+            m_cHealthBar.SetMaxValue(pServerObject->GetMaxHitPoints());
+            m_cHealthBar.SetCurValue(pServerObject->GetCurrentHitPoints());
         }
     }
     SetNameLabel(sName);
@@ -2835,8 +2835,8 @@ void CSWGuiMainInterface::UpdatePortraits()
 #endif
             m_aCharacters[nPortrait].SetPortrait(pCreature->GetPortrait(TRUE));
             int nPoisonState = pServer->m_nPoisonState;
-            m_aCharacters[nPortrait].SetHealth(pServer->GetCurrentHitPoints(FALSE),
-                                 pServer->GetMaxHitPoints(TRUE), nPoisonState);
+            m_aCharacters[nPortrait].SetHealth(pServer->GetCurrentHitPoints(),
+                                 pServer->GetMaxHitPoints(), nPoisonState);
 #ifdef _XBOX
             int nCurForce = pServer->GetStats()->m_nCurrentForcePoints + (unsigned short)pServer->GetStats()->m_nTemporaryForcePoints;
             m_aCharacters[nPortrait].SetForce((short)nCurForce, pServer->GetMaxForcePoints());
@@ -2846,7 +2846,7 @@ void CSWGuiMainInterface::UpdatePortraits()
             m_aCharacters[nPortrait].SetForce(pStats->GetCurrentForcePoints(), nMaxForce);
 #endif
 #ifndef _XBOX
-            m_aCharacters[nPortrait].SetLevel(pServer->GetStats()->GetLevel(FALSE));
+            m_aCharacters[nPortrait].SetLevel(pServer->GetStats()->GetLevel());
             m_aCharacters[nPortrait].SetXPNeeded((int)(pServer->GetStats()->GetExpNeededForLevelUp() -
                                        pServer->GetStats()->GetExperience()) > 0 ?
                                   pServer->GetStats()->GetExpNeededForLevelUp() -
@@ -2960,12 +2960,12 @@ void CSWGuiMainInterface::UpdatePortraits()
 #endif
                 m_cTransitionCharacter.SetPortrait(pCreature->GetPortrait(TRUE));
 #ifdef _XBOX
-                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(FALSE),
-                    pServer->GetMaxHitPoints(TRUE), pServer->m_nPoisonState);
+                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(),
+                    pServer->GetMaxHitPoints(), pServer->m_nPoisonState);
 #else
                 int nTransitionPoisonState = pServer->m_nPoisonState;
-                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(FALSE),
-                    pServer->GetMaxHitPoints(TRUE), nTransitionPoisonState);
+                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(),
+                    pServer->GetMaxHitPoints(), nTransitionPoisonState);
 #endif
 #ifdef _XBOX
                 int nTransitionForce = pServer->GetStats()->m_nCurrentForcePoints + (unsigned short)pServer->GetStats()->m_nTemporaryForcePoints;
@@ -2976,7 +2976,7 @@ void CSWGuiMainInterface::UpdatePortraits()
                 m_cTransitionCharacter.SetForce(pTransitionStats->GetCurrentForcePoints(), nTransitionMaxForce);
 #endif
 #ifndef _XBOX
-                m_cTransitionCharacter.SetLevel(pServer->GetStats()->GetLevel(FALSE));
+                m_cTransitionCharacter.SetLevel(pServer->GetStats()->GetLevel());
                 m_cTransitionCharacter.SetXPNeeded((int)(pServer->GetStats()->GetExpNeededForLevelUp() -
                     pServer->GetStats()->GetExperience()) > 0 ?
                     pServer->GetStats()->GetExpNeededForLevelUp() - pServer->GetStats()->GetExperience() : 0);
@@ -5256,8 +5256,8 @@ enum
 // Xbox 0x000D9210
 void CSWGuiMainInterface::ParseTargetName(CExoString& sName)
 {
-    int nTokenStart = sName.Find('<', 0);
-    int nCustomStart = sName.Find('{', 0);
+    int nTokenStart = sName.Find('<');
+    int nCustomStart = sName.Find('{');
     if (nTokenStart != -1 || nCustomStart != -1)
     {
         g_pSWTlkTable->ParseStr(
@@ -5424,8 +5424,8 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // Xbox 0x000DAC90
             ParseTargetName(sName);
             m_lblName.m_cText.m_cParams.SetText(sName);
             m_lblName.m_cText.m_cParams.m_fAlpha = fAlpha;
-            m_pbHealth.SetMaxValue(pServerObject->GetMaxHitPoints(TRUE));
-            m_pbHealth.SetCurValue(pServerObject->GetCurrentHitPoints(FALSE));
+            m_pbHealth.SetMaxValue(pServerObject->GetMaxHitPoints());
+            m_pbHealth.SetCurValue(pServerObject->GetCurrentHitPoints());
         }
 
         if (bFriendly)
