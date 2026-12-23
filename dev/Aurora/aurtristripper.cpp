@@ -473,13 +473,14 @@ int CreateTriangleListFromStrip(unsigned int nStripIndices, const unsigned short
             {
                 pListIndices[nIndices++] = nVertex1;
                 pListIndices[nIndices++] = nVertex0;
+                pListIndices[nIndices++] = nVertex2;
             }
             else
             {
                 pListIndices[nIndices++] = nVertex0;
                 pListIndices[nIndices++] = nVertex1;
+                pListIndices[nIndices++] = nVertex2;
             }
-            pListIndices[nIndices++] = nVertex2;
         }
     }
     return nIndices;
