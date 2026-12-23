@@ -59,6 +59,16 @@ CResRef CSoundSetList::GetSoundSet(unsigned short nSoundSet)
 }
 
 // Dead code: not in the PC executable
+unsigned char CSoundSetList::GetGender(unsigned short nSoundSet)
+{
+    if (nSoundSet >= m_nCount)
+    {
+        return 0;
+    }
+    return m_pGenders[nSoundSet];
+}
+
+// Dead code: not in the PC executable
 CExoString CSoundSetList::GetName(unsigned short nSoundSet)
 {
     if (nSoundSet >= m_nCount)

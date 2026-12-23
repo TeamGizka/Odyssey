@@ -400,8 +400,8 @@ public:
     float GetVisualEffectAlpha();
     float GetFinalFadeAlpha();
     float GetAlpha();
-    void AnimationDamage(unsigned short nAnimation);
-    void AnimationDodge(unsigned short nAnimation);
+    BOOL AnimationDamage(unsigned short nAnimation);
+    BOOL AnimationDodge(unsigned short nAnimation);
     void ShowPopUpBubble(const Vector& vPosition);
     BOOL FadeObject();
     void SetObjectVisibilityOnSetArea(CSWCArea* pArea);

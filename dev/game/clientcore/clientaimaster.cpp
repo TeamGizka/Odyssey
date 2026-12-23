@@ -4,6 +4,8 @@
 #include "clientexoappinternal.h"
 #include "nwsobject.h"
 #include "nwcmodule.h"
+#include "nwccreature.h"
+#include "nwccreatureappearance.h"
 
 static unsigned __int64 g_starttime;
 static unsigned __int64 g_endtime;

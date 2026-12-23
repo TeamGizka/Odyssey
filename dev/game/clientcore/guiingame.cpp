@@ -454,6 +454,16 @@ void CGuiInGame::ShowDebugMenu()
 void CGuiInGame::DestroyDeathMenuGUI()
 {
 }
+
+// Dead code: not in the PC executable
+void CGuiInGame::UnToggleOff()
+{
+    if (m_bReplyPending)
+    {
+        m_bReplyPending = FALSE;
+    }
+}
+
 // PC 0x0067CD10 GOG 0x0067CAF0 Xbox 0x00052470
 void CGuiInGame::SetConversationType(unsigned long nType,
                                      unsigned char nComputerType)
@@ -4713,6 +4723,16 @@ void CGuiInGame::AppendToDialogBuffer(const CExoString& sMessage,
         m_nDialogBufferSize++;
     }
 }
+
+// Dead code: not in the PC executable
+void CGuiInGame::ToggleOff()
+{
+    if (!m_bReplyPending)
+    {
+        m_bReplyPending = TRUE;
+    }
+}
+
 // PC 0x00682FE0 GOG 0x00682DC0 Xbox 0x0005A690
 void CGuiInGame::ShowDialogEntry(const CExoString& sMessage,
                                  OBJECT_ID oidOwner, OBJECT_ID oidSpeaker)

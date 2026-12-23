@@ -35,11 +35,51 @@ BOOL CAuroraFontTexture::GetFontTextureAttrib(unsigned long* pnWidth,
 }
 
 // Dead code: not in the PC executable
+BOOL CAuroraFontTexture::CopyFontData(unsigned char* pData)
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->CopyFNTData(pData);
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+BOOL CAuroraFontTexture::CopyFontTextureData(unsigned char* pData)
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->CopyTGAData(pData);
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
 unsigned char* CAuroraFontTexture::GetFontTextureDataPtr()
 {
     if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
     {
         return m_pRes->GetTGADataPtr();
+    }
+    return 0;
+}
+
+// Dead code: not in the PC executable
+unsigned long CAuroraFontTexture::GetFontDataSize()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetFNTSize();
+    }
+    return 0;
+}
+
+// Dead code: not in the PC executable
+unsigned long CAuroraFontTexture::GetFontTextureDataSize()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetTGASize();
     }
     return NULL;
 }

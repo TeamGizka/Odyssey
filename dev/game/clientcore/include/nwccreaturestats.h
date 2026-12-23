@@ -40,6 +40,7 @@ public:
     int GetNumberKnownSpells(unsigned char nLevel) { return m_pKnownSpellList[nLevel].num; }
     unsigned long GetKnownSpell(unsigned char nLevel, unsigned char nIndex);
     unsigned char GetSpellsPerDayLeft(unsigned char nLevel);
+    void SetSpellsPerDayLeft(unsigned char nLevel, unsigned char nSpells);
     void AddKnownSpell(unsigned char nLevel, unsigned long nSpell);
     void RemoveKnownSpell(unsigned char nLevel, unsigned long nSpell);
     float GetMinSpellRange(const CExoString& sRange);
@@ -89,11 +90,13 @@ public:
 
     unsigned char GetClass(unsigned char nIndex);
     unsigned char GetClassLevel(unsigned char nIndex);
+    int GetExpNeededForLevelUp();
     unsigned char GetClassLeveledUpIn();
     void SetClass(unsigned char nIndex, unsigned char nClass);
     void SetClassLevel(unsigned char nIndex, unsigned char nLevel);
     char CalcStatModifier(unsigned char nScore);
     unsigned char GetLevel();
+    void ReadStatsFromGff(CResGFF* pGFF, CResStruct* pStruct);
 
     unsigned long GetExperience() { return m_nExperience; }
 
@@ -231,12 +234,16 @@ public:
         STRREF_ALIGNMENT_DARK = 1389
     };
     CExoString GetAlignmentInfo();
+    CExoString GetArcaneSpellFailureInfo();
+    CExoString GetArmorCheckPenaltyInfo();
 
     int GetBaseAttackBonus();
     int GetCombatModeAttackModifier(CSWCCreature* pCreature);
     CExoString GetAttackBonusString(CSWCCreature* pCreature, int nAttack, BOOL bOffHand);
     CExoString GetGeneralDamageBonusString(CSWCCreature* pCreature, BOOL bOffHand);
     int GetCombatModeDamageModifier(CSWCCreature* pCreature);
+    CExoString GetDamageBonusString(CSWCCreature* pCreature, int nDamage, BOOL bOffHand);
+    CExoString GetCriticalHitInfo(BOOL bOffHand);
 
     enum { STRREF_ATTACK_BONUS_VERSUS = 0 };
     unsigned long GetAlignmentStringRef(int nAlignment);
@@ -256,16 +263,24 @@ public:
     int GetCONMod();
     int GetINTMod();
     int GetWISMod();
+    int GetCreatureChallengeRating(CSWCCreature* pCreature);
+    int GetChallengeRatingbyCR(float fChallengeRating);
+    CExoString GetCreatureChallengeRatingColor(CSWCCreature* pCreature);
     int GetCHAMod();
     int GetNumOnHandAttacks();
     int GetNumOffHandAttacks();
+    int GetModifiedAttackValue(int nAttack);
+    CExoString GetGeneralAttackBonusString(CSWCCreature* pCreature, BOOL bOffHand);
     int GetBonusFeat(unsigned short nFeat);
+    int SpontaneousCastUsesLeft(unsigned char nClass, unsigned char nLevel);
     unsigned char GetCasterLevel(unsigned char nClass);
     unsigned char GetFeatRemainingUses(unsigned short nFeat);
     char GetBaseINTMod();
     char GetSkillModifier(unsigned short nSkill);
     unsigned char GetSpellsPerDayLeft(unsigned char nClass,
                                       unsigned char nLevel);
+    BOOL GetSpellMinAbilityMet(unsigned char nClass, unsigned char nLevel);
+    void SetSpellsPerDayLeft(unsigned char nClass, unsigned char nLevel, unsigned char nSpells);
     BOOL HasSpell(unsigned char nClass, unsigned long nSpell);
     BOOL HasFeat(unsigned short nFeat);
     BOOL FeatAcquired(unsigned short nFeat);

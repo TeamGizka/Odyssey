@@ -2,6 +2,7 @@
 
 #include "exobase.h"
 #include "exoresman.h"
+#include "aurfonttexture.h"
 
 #if defined(_WIN32) && !defined(_XBOX)
 #include <windows.h>
@@ -615,6 +616,27 @@ int CAuroraInterface::GetHighestPriorityTextureFormat(
     }
     return 0;
 }
+
+// Dead code: not in the PC executable
+unsigned char* CAuroraInterface::GetFontRaster(char* sFileName, void** ppFontData, int* pWidth,
+                                               int* pHeight, int* pBPP)
+{
+    CAuroraFontTexture* pTexture = GetFontTextureInternal(sFileName);
+    if (pTexture == NULL)
+    {
+        return NULL;
+    }
+    unsigned long nWidth;
+    unsigned long nHeight;
+    unsigned char nBitsPerPixel;
+    *ppFontData = pTexture->GetFontDataPtr();
+    pTexture->GetFontTextureAttrib(&nWidth, &nHeight, &nBitsPerPixel);
+    *pWidth = nWidth;
+    *pHeight = nHeight;
+    *pBPP = nBitsPerPixel >> 3;
+    return pTexture->GetFontTextureDataPtr();
+}
+
 // PC 0x00780BB0 GOG 0x00780980 Xbox 0x0032E740
 unsigned char* CAuroraInterface::GetCompressedRaster(char* szName, int* pnWidth,
                                           int* pnHeight, int* pnBpp,

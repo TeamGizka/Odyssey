@@ -142,6 +142,8 @@ class Vector;
 #define MESSAGE_SOUND_OBJECT_PLAY 2
 #define MESSAGE_SOUND_OBJECT_STOP 3
 #define MESSAGE_SOUND_OBJECT_CHANGE_POSITION 5
+#define MESSAGE_STORE_REQUEST_BUY 1
+#define MESSAGE_STORE_REQUEST_SELL 2
 #define MESSAGE_STORE_CLOSE 5
 #define MESSAGE_STORE 7
 #define MESSAGE_VOICE_CHAT_PLAY 1
@@ -1818,9 +1820,7 @@ public:
     BOOL SendPlayerToServerInput_DoorSaber(OBJECT_ID oidDoor);
     BOOL SendPlayerToServerInput_Dialog(OBJECT_ID oidObject);
     BOOL SendPlayerToServerInventory_Equip(OBJECT_ID oidItem, unsigned long nSlot);
-#ifdef _XBOX
     BOOL SendPlayerToServerInventory_Unequip(OBJECT_ID oidItem, OBJECT_ID oidRepository);
-#endif
     BOOL SendPlayerToServerLogin_LoginLocalCharacter(unsigned char* pData,
                                                      unsigned long nSize,
                                                      BOOL bNewCharacter);
@@ -1855,7 +1855,7 @@ public:
     int SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition, const CExoString& sTemplate);
     int HandleInventoryFindSourceAndUnghost(CSWCItem* pItem);
     int HandleInventoryUnghostSourceItem(CSWCItem* pItem);
-    int HandleSaveLoadErrorPanelExit(int nA);
+    void HandleSaveLoadErrorPanelExit(int nResult);
     int HandleServerToPlayerCharacterList(unsigned char nMinor);
     BOOL HandleServerToPlayerDebugInfo_Area(OBJECT_ID oidObject);
     int HandleServerToPlayerDialog(unsigned char nMinor);

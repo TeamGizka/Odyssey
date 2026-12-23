@@ -658,6 +658,13 @@ int CExoSoundInternal::GetMutable(CExoSoundSourceInternal* pSource)
     return 1;
 }
 
+// Dead code: not in the PC executable
+void CExoSoundInternal::Test2D3DBias()
+{
+    PlayOneShotSound("soundbias_test", CExoSound::PRIORITY_GROUP_GUI, 250, 0, 0.0f, 0.0f);
+    Play3DOneShotSound("soundbias_test", m_vListenerPosition, CExoSound::PRIORITY_GROUP_GUI, 1000, 0, 0.0f, 0.0f);
+}
+
 #ifndef _XBOX
 int CExoSoundInternal::GetMutable(CExoStreamingSoundSourceInternal* pSource)  // PC 0x00651540 GOG 0x006513F0
 {

@@ -1080,6 +1080,8 @@ class CExoMoviePlayer
 public:
     CExoMoviePlayer();
     ~CExoMoviePlayer();
+    void PauseMovie();
+    void UnpauseMovie();
 
 #ifdef _XBOX
     void CancelMovie();
@@ -1205,6 +1207,7 @@ public:
                            unsigned long nOneShotDelay, unsigned char nVolume, float fFixedVariance,
                            float fPitchVariance);
     int GetBestEAXAvailable();
+    float GetEnvironmentEffectLevel();
     void SetMusicVolume(float fVolume, BOOL bFade);
     void SetDialogVolume(float fVolume);
 
@@ -1227,6 +1230,7 @@ public:
     void StopAllOneShots();
     void Set2D3DBias(float fBias);
     float Get2D3DBias();
+    void Test2D3DBias();
     unsigned char GetNumber2DVoices();
     unsigned char GetNumber3DVoices();
     void GetListenerPosition(Vector* pPosition);

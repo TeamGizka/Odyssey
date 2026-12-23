@@ -316,6 +316,48 @@ int CSWCCreatureAppearance::GetArmourClass()
 void CSWCCreatureAppearance::GetPartVariations(unsigned char* pVariations, unsigned char nPart)
 {
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCCreatureAppearance::HeadExists(CCAppearanceInfo* pAppearance)
+{
+    CExoString sModel;
+    CExoString sValue;
+    if (pAppearance->m_nAppearance == 3)
+    {
+        int nHead;
+        if (pAppearance->m_nHeadOverride == HEAD_OVERRIDE_DEFAULT)
+        {
+            C2DA* pTable = g_pRules->m_p2DArrays->m_pAppearance;
+            if (pAppearance->m_bUseBackupHead)
+            {
+                pTable->GetINTEntry(3, CExoString("BACKUPHEAD"), &nHead);
+            }
+            else
+            {
+                pTable->GetINTEntry(3, CExoString("NORMALHEAD"), &nHead);
+            }
+        }
+        else
+        {
+            nHead = pAppearance->m_nHeadOverride;
+            m_bHeadDirty = TRUE;
+        }
+        g_pRules->m_p2DArrays->m_pHeads->GetCExoStringEntry(nHead, CExoString("HEAD"), &sModel);
+        return g_pExoResMan->Exists(CResRef(sModel), RESTYPE_MDL, (unsigned long*)NULL);
+    }
+    sModel = "P";
+    g_pRules->m_p2DArrays->m_pGender->GetCExoStringEntry(
+        pAppearance->m_nGender == CCAppearanceInfo::GENDER_FEMALE, CExoString("GENDER"), &sValue);
+    sModel = sModel + sValue;
+    g_pRules->m_p2DArrays->m_pAppearance->GetCExoStringEntry(
+        pAppearance->m_nAppearance, CExoString("RACE"), &sValue);
+    sModel = sModel + sValue + CExoString("0_HEAD");
+    char szNumber[6];
+    sprintf(szNumber, "%03u", pAppearance->m_nHead);
+    sModel = sModel + CExoString(szNumber);
+    return g_pExoResMan->Exists(CResRef(sModel), RESTYPE_MDL, (unsigned long*)NULL);
+}
+
 // PC 0x006F1BF0 GOG 0x006F17E0 Xbox 0x000C0A70
 BOOL CSWCCreatureAppearance::CreateHeadAppearance(CCAppearanceInfo* pAppearance)
 {

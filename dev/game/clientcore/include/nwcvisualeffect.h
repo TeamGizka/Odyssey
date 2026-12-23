@@ -33,6 +33,8 @@ public:
     virtual void UnloadModel();
     virtual void AttachToScene(CAurScene* pScene);
     virtual void SetPosition(const Vector& vPosition);
+    void SetAnimateWhilePaused(BOOL bAnimateWhilePaused);
+    void Reset();
 
     BOOL LoadEffect(unsigned long nEffect);
     void SetAnimation(unsigned short nAnimation);

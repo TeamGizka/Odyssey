@@ -619,6 +619,21 @@ void CSWCModule::ZoomCamera(float fZoom)
         m_bCameraMoved |= bChanged;
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCModule::AdjustCameraClipRange(float fNearAdjust, float fFarAdjust)
+{
+    if (m_pArea != NULL && m_pArea->m_pScene != NULL)
+    {
+        float fNear;
+        float fFar;
+        m_pModuleCamera->GetClipDist(fNear, fFar);
+        m_pModuleCamera->SetClipDist(fNear, fFar + fFarAdjust);
+        m_pArea->m_pScene->GetFogRange(fNear, fFar);
+        m_pArea->m_pScene->SetFogRange(fNear, fFar + fFarAdjust);
+        m_bCameraMoved = TRUE;
+    }
+}
 // PC 0x00697060 GOG 0x00696E10 Xbox 0x000623D0
 void CSWCModule::ScrollCamera(Vector vScroll)
 {
@@ -757,6 +772,7 @@ void CSWCModule::UpdateCameraModeNormal()  // Xbox 0x00062CF0
         }
     }
 }
+
 // PC 0x00697520 GOG 0x006972D0 Xbox 0x00062960
 void CSWCModule::UpdateCameraModeChaseCam()
 {
@@ -1415,6 +1431,28 @@ void CSWCModule::UpdateCameraBumpAndShake(float fTimeDelta)
         }
     }
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCModule::ReAttachHAKFile()
+{
+    if (m_resHak == "")
+    {
+        return TRUE;
+    }
+    CExoString sHak;
+    sHak = "HAK:";
+    sHak = sHak + CExoString((char*)m_resHak.GetResRef(), 16);
+    if (g_pExoResMan->RemoveEncapsulatedResourceFile(sHak))
+    {
+        if (g_pExoResMan->AddEncapsulatedResourceFile(sHak, 2))
+        {
+            return TRUE;
+        }
+        g_pExoResMan->RemoveEncapsulatedResourceFile(sHak);
+    }
+    return FALSE;
+}
+
 // PC 0x006987A0 GOG 0x00698550 Xbox 0x00063A60
 CSWMiniGame* CSWCModule::GetMiniGame()
 {

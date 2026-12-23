@@ -11,12 +11,15 @@ const unsigned short PORTRAIT_ID_CUSTOM_FEMALE = 0xFFFE;
 
 const unsigned short PORTRAIT_ID_DEFAULT_DOOR = 0x022E;
 
+class CAurObject;
+
 class CSWPortrait : public CResRef
 {
 public:
     CSWPortrait();
     ~CSWPortrait();
     CResRef GetPortrait(unsigned char nSize);
+    BOOL ReplacePortraitTexture(CAurObject* pObject, const CResRef& cResRef);
     BOOL SetPortraitId(unsigned short nPortraitId);
 };
 

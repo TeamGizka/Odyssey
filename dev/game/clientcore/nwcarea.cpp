@@ -11,6 +11,7 @@
 #include "math3d.h"
 #include "clientaimaster.h"
 #include "guiingame.h"
+#include "nwcdoor.h"
 #include "nwcmappin.h"
 #include "nwcmodule.h"
 #include "nwcplaceable.h"
@@ -385,6 +386,48 @@ BOOL CSWCArea::SetWind(unsigned char nWind)
 int CSWCArea::ClearLineOfSightOneWay(Vector vStart, Vector vEnd, Vector* pHit)
 {
     return 1;
+}
+
+// Dead code: not in the PC executable
+void CSWCArea::UnhighlightAreaTransitions()
+{
+    for (int i = m_lstRenderTriggerIds.num - 1; i >= 0; i--)
+    {
+        CSWCTrigger* pTrigger =
+            g_pAppManager->GetClientExoApp()->GetTriggerByGameObjectID(m_lstRenderTriggerIds[i]);
+        if (pTrigger != NULL && !pTrigger->m_bTrap && pTrigger->m_bDisplayed)
+        {
+            if (!g_pAppManager->GetClientExoApp()->GetDebugMode())
+            {
+                pTrigger->DisplayTrigger(FALSE);
+            }
+            continue;
+        }
+
+        CSWCDoor* pDoor =
+            g_pAppManager->GetClientExoApp()->GetDoorByGameObjectID(m_lstRenderTriggerIds[i]);
+        if (pDoor != NULL)
+        {
+            pDoor->GetAnimationBase()->SetOverlayAnimation(10269, FALSE);
+            if (pDoor->GetState() == CSWCDoor::DOOR_STATE_CLOSED)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_CLOSED, 0, 0);
+            }
+            else if (pDoor->GetState() == CSWCDoor::DOOR_STATE_OPEN1)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_OPEN1, 0, 0);
+            }
+            else if (pDoor->GetState() == CSWCDoor::DOOR_STATE_OPEN2)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_OPEN2, 0, 0);
+            }
+            else if (pDoor->GetState() == CSWCDoor::DOOR_STATE_DESTROYED)
+            {
+                pDoor->SetAnimation(DOOR_ANIMATION_DESTROYED, 0, 0);
+            }
+            m_lstRenderTriggerIds.Remove(pDoor->GetId());
+        }
+    }
 }
 
 
@@ -2323,6 +2366,12 @@ void CSWCArea::SetHideFadeGeometryMode(unsigned char nMode)  // Xbox 0x00031B80
         }
         m_pScene->SetGeomFadeProperties(nFade);
     }
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCArea::LoadBorder()
+{
+    return TRUE;
 }
 
 #if defined(_XBOX) && defined(_DEBUG)

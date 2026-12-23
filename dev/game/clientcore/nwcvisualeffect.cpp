@@ -562,3 +562,26 @@ void CSWCVisualEffect::SetPosition(const Vector& vPosition)
         m_pAnimBase->SetOrientation(qOrientation);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCVisualEffect::SetAnimateWhilePaused(BOOL bAnimateWhilePaused)
+{
+    m_bAnimateWhilePaused = bAnimateWhilePaused;
+    if (bAnimateWhilePaused && m_pAnimBase != NULL &&
+        m_pAnimBase->GetModel(MODEL_SLOT_DEFAULT) != NULL)
+    {
+        m_pAnimBase->GetModel(MODEL_SLOT_DEFAULT)->EnableForceAnimations();
+    }
+}
+
+// Dead code: not in the PC executable
+void CSWCVisualEffect::Reset()
+{
+    unsigned long nDay;
+    unsigned long nTime;
+    g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
+    m_nLastUpdateDay = nDay;
+    m_nLastUpdateTime = nTime;
+    m_bDurationActive = FALSE;
+    m_bFinished = FALSE;
+}

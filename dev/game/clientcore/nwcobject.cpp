@@ -400,6 +400,23 @@ int CSWCObject::AnimationDialog(unsigned short nAnimation)
     }
     return 1;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCObject::AnimationDamage(unsigned short nAnimation)
+{
+    int nDamage = 0;
+    if (m_pAnimBase != NULL)
+    {
+        nAnimation = m_pAnimBase->ServerToClientAnimation(nAnimation);
+    }
+    if (g_pRules->m_p2DArrays->m_pAnimations->GetINTEntry(
+            nAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_DAMAGE, &nDamage))
+    {
+        return nDamage != 0;
+    }
+    return FALSE;
+}
+
 // PC 0x00693230 GOG 0x00692FA0 Xbox 0x00091E20
 BOOL CSWCObject::AnimationParry(unsigned short nAnimation)
 {
@@ -421,6 +438,23 @@ BOOL CSWCObject::AnimationParry(unsigned short nAnimation)
     }
     return FALSE;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCObject::AnimationDodge(unsigned short nAnimation)
+{
+    int nDodge = 0;
+    if (m_pAnimBase != NULL)
+    {
+        nAnimation = m_pAnimBase->ServerToClientAnimation(nAnimation);
+    }
+    if (g_pRules->m_p2DArrays->m_pAnimations->GetINTEntry(
+            nAnimation, CTwoDimArrays::COL2DA_ANIMATIONS_DODGE, &nDodge))
+    {
+        return nDodge != 0;
+    }
+    return FALSE;
+}
+
 // PC 0x006932A0 GOG 0x00693010 Xbox 0x00091E90
 BOOL CSWCObject::AnimationAttack(unsigned short nAnimation)
 {
@@ -1103,6 +1137,17 @@ BOOL CSWCObject::SetAlpha(float fAlpha, unsigned char nModel)
     }
     return m_pAnimBase->SetAlpha(fAlpha, nModel);
 }
+
+// Dead code: not in the PC executable
+float CSWCObject::GetAlpha()
+{
+    if (m_pAnimBase == NULL)
+    {
+        return 0.0f;
+    }
+    return m_pAnimBase->m_fAlpha;
+}
+
 // PC 0x006938E0 GOG 0x00693650 Xbox 0x000924C0
 BOOL CSWCObject::SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap)
 {

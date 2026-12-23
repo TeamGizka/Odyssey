@@ -292,6 +292,7 @@ public:
     BOOL GetTextureAttrib(unsigned long* pnWidth, unsigned long* pnHeight, float* pfAlpha,
                           int* pnFormat);
     unsigned char* GetTextureDataPtr();
+    unsigned long GetTextureDataSize();
     int Load();
     void Unload();
     BOOL ReadTextureHeader(int* pnA, int* pnB, float* pfC, int* pnD);

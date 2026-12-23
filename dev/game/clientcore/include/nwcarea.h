@@ -99,7 +99,7 @@ public:
     CSWCMapPin* GetMapPin(OBJECT_ID nReference, int nType);
     void AddMapPin(CSWCMapPin* pMapPin);
     void RemoveMapPin(OBJECT_ID nReference);
-    void LoadBorder();
+    BOOL LoadBorder();
     void AddCorpse(OBJECT_ID oidCorpse);
     int TestDirectLine(OBJECT_ID oidObject, const Vector& vStart,
                        const Vector& vEnd, const float& fDistance, float fWidth,

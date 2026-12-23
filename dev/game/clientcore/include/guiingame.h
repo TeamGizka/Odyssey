@@ -429,6 +429,7 @@ public:
                               unsigned char nColor);
     void AppendToDialogBuffer(const CExoString& sSpeaker,
                               const CExoString& sMessage);
+    void ToggleOff();
     void AppendToDialogBuffer(const CExoString& sMessage,
                               OBJECT_ID oidSpeaker);
     void SetCombatMessage(unsigned long nMessage);
@@ -436,6 +437,7 @@ public:
     void HideItemCreateMenu();
     void CreateDeathMenuGUI();
     void DestroyDeathMenuGUI();
+    void UnToggleOff();
     void ShowSubItemCreateMenu(unsigned long nSubType);
     void ShowDemoScreen(CExoString sImage, int nMinShowTime, int nStrRef, int nLeft, int nTop);
     void HideDemoScreen();

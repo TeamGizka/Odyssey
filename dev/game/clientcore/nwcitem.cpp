@@ -224,6 +224,35 @@ CSWCCreature* CSWCItem::GetEquippedBy()
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     return pClientExoApp->GetCreatureByGameObjectID(nEquippedBy);
 }
+
+// Dead code: not in the PC executable
+void CSWCItem::ToggleContainerState(BOOL bOpen)
+{
+    g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_UseObject(m_nId);
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCItem::BuildUseSubmenu()
+{
+    if (m_nNumActiveProperties > 1)
+    {
+        int nActivateItems = 0;
+        for (int i = 0; i < m_nNumActiveProperties; i++)
+        {
+            if (m_pActiveProperties[i].m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM)
+            {
+                nActivateItems++;
+            }
+        }
+
+        if (nActivateItems > 1)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 // PC 0x006DB7A0 GOG 0x0069CD00 Xbox 0x0009D4B0
 void CSWCItem::UnloadModel()
 {
@@ -261,6 +290,53 @@ CSWItemProperty* CSWCItem::GetActiveProperty(int nIndex)
     }
     return m_pActiveProperties + nIndex;
 }
+
+// Dead code: not in the PC executable
+BOOL CSWCItem::GetActivePropertyByTypeExists(unsigned short nPropertyName, unsigned short nSubtype)
+{
+    for (int i = 0; i < m_nNumActiveProperties; i++)
+    {
+        if (m_pActiveProperties[i].m_nPropertyName == nPropertyName &&
+            (nSubtype == 0 || m_pActiveProperties[i].m_nSubtype == nSubtype))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
+CSWItemProperty* CSWCItem::GetActivePropertyByType(unsigned short nPropertyName, unsigned short nSubtype)
+{
+    for (int i = 0; i < m_nNumActiveProperties; i++)
+    {
+        if (m_pActiveProperties[i].m_nPropertyName == nPropertyName)
+        {
+            if (nSubtype == 0)
+            {
+                return &m_pActiveProperties[i];
+            }
+            if (m_pActiveProperties[i].m_nSubtype == nSubtype)
+            {
+                return &m_pActiveProperties[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+// Dead code: not in the PC executable
+void CSWCItem::ExamineItem()
+{
+    g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_Examine(m_nId);
+}
+
+// Dead code: not in the PC executable
+void CSWCItem::PlayPickupSound()
+{
+    g_pExoSound->PlayOneShotSound("it_pickup", CExoSound::SOUND_TYPE_GUI, 0, 0, 0.0f, 0.0f);
+}
+
 // PC 0x0069CFD0 GOG 0x0069CDB0 Xbox 0x0009F2B0
 void CSWCItem::PlayDropSound()
 {
@@ -564,6 +640,12 @@ void CSWCItem::SetPosition(const Vector& vPosition)
         }
     }
 }
+
+// Dead code: not in the PC executable
+void CSWCItem::ShowFeedbackBubbleText()
+{
+}
+
 // PC 0x0069DAD0 GOG 0x0069D8B0 Xbox 0x0009FD90
 void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
                          BOOL bSilent)

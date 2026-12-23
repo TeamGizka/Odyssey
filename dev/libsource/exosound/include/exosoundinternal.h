@@ -380,6 +380,7 @@ public:
     void MuteSound();
     void UnMuteSound();
     int GetMutable(CExoSoundSourceInternal*);
+    void Test2D3DBias();
 #ifdef _XBOX
     int GetMutable(CExoXboxStream*);
 #else

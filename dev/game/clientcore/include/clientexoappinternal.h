@@ -18,6 +18,7 @@
 #define CLIENT_DEATH_SEQUENCE_DURATION 4.0f
 #define CLIENT_DEATH_SEQUENCE_MIN_SPEED 0.2f
 
+class CCharacterGenerationPanel;
 class CExoImeUI;
 class CExoLinkedListInternal;
 class CExoMoviePlayer;
@@ -595,7 +596,7 @@ public:
     void HandleLoadBarExit(BOOL bExit);
     void HandleCDKeyPanelExit(BOOL bExit);
     void OnPlayModulePanelExit(BOOL bExit);
-    void SendCharacterResponse(int nResponse);
+    BOOL SendCharacterResponse(BOOL bAccept);
     void RenderTilePathNodes(BOOL bRender);
     void RestartMoviesIfNecessary();
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
@@ -829,7 +830,7 @@ public:
     int m_nPageInternet;
     int m_nServerListPanel;
     int m_nSplashPanel;
-    int m_nCharGenPanel;
+    CCharacterGenerationPanel* m_pCharGenPanel;
 
     struct CPazaakData
     {
@@ -1114,6 +1115,9 @@ public:
                      CExoString& sValue);
     BOOL SendSysAdminToServerMessage(const CExoString& sMessage);
     BOOL SendSysAdminToServerBootPlayer(unsigned long nPlayerId);
+    BOOL SendSysAdminToServerBanPlayer(unsigned long nPlayerId);
+    BOOL SendSysAdminToServerChangeSAPassword(const CExoString& sPassword);
+    BOOL SendSysAdminToServerChangeGMPassword(const CExoString& sPassword);
     BOOL HandleServerToSysAdminMessage(unsigned char* pData,
                                        unsigned long nSize);
 };

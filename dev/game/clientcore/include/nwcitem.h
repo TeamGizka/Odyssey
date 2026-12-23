@@ -35,6 +35,7 @@ public:
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
     virtual void SetPosition(const Vector& vPosition);
+    void ShowFeedbackBubbleText();
     virtual void SetOrientation(const Vector& vOrientation);
     virtual void SetArea(CSWCArea* pArea);
 
@@ -43,10 +44,16 @@ public:
 
     void SetEquippedBy(CSWCCreature* pCreature);
     CSWCCreature* GetEquippedBy();
+    void ToggleContainerState(BOOL bOpen);
+    BOOL BuildUseSubmenu();
     int GetArmorClass() { return m_nArmorClass; }
     int GetNumActiveProperties() { return m_nNumActiveProperties; }
     void SetNumActiveProperties(int nNumActiveProperties);
     CSWItemProperty* GetActiveProperty(int nIndex);
+    BOOL GetActivePropertyByTypeExists(unsigned short nPropertyName, unsigned short nSubtype);
+    CSWItemProperty* GetActivePropertyByType(unsigned short nPropertyName, unsigned short nSubtype);
+    void ExamineItem();
+    void PlayPickupSound();
     int GetActivePropertySpellID(int nIndex);
     void SetStackSize(int nStackSize);
     BOOL LoadVisualEffect(unsigned char nEffect);

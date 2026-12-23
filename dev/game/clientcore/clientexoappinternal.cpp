@@ -496,6 +496,16 @@ BOOL CClientExoAppInternal::SendLoadGameRequest(unsigned long nPlayerId,
 }
 
 // Dead code: not in the PC executable
+BOOL CClientExoAppInternal::SendCharacterResponse(BOOL bAccept)
+{
+    if (m_pSWCMessage != NULL)
+    {
+        return m_pSWCMessage->SendPlayerToServerLogin_CharacterResponse(bAccept);
+    }
+    return FALSE;
+}
+
+// Dead code: not in the PC executable
 void CClientExoAppInternal::PlayerListChange(unsigned long nPlayerId, BOOL bAdded, BOOL bGuaranteed)
 {
 }
@@ -3861,7 +3871,7 @@ CClientExoAppInternal::CClientExoAppInternal()
     m_pSWCMessage = NULL;
     m_pQuestJournal = NULL;
     m_pWorldJournal = NULL;
-    m_nCharGenPanel = 0;
+    m_pCharGenPanel = NULL;
     m_bSuppressLoadBar = FALSE;
     m_bLoadBarState = FALSE;
     m_pSWGuiManager = NULL;
@@ -6802,6 +6812,24 @@ void CClientExoAppInternal::SetCharacterFile(unsigned long nDataSize,
 
     m_nCharacterFileSize = nDataSize;
     m_bCharacterFileSubDir = bSubDir;
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::PauseMovie()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->PauseMovie();
+    }
+}
+
+// Dead code: not in the PC executable
+void CClientExoAppInternal::UnpauseMovie()
+{
+    if (m_pMoviePlayer != NULL)
+    {
+        m_pMoviePlayer->UnpauseMovie();
+    }
 }
 // PC 0x0063CD60 GOG 0x0063CC60 Xbox 0x0001CDB0
 void CClientExoAppInternal::FadeAndStopStreamingSoundSource(
@@ -10279,11 +10307,11 @@ void CClientExoAppInternal::InitializeClientOptions()  // Xbox 0x0001D0D0
             cIni.WriteIniEntry(sValue, "d:\\swkotor2.ini", "Video Options", "CreatureWindSetting");
             break;
         }
-        m_pClientOptions->SetWindMode(nWind);
+        m_pClientOptions->SetCreatureWindMode(nWind);
     }
     else
     {
-        m_pClientOptions->SetWindMode(CClientOptions::WIND_PLAYER);
+        m_pClientOptions->SetCreatureWindMode(CClientOptions::WIND_PLAYER);
         sValue.Format("%d", CClientOptions::WIND_PLAYER);
         cIni.WriteIniEntry(sValue, "d:\\swkotor2.ini", "Video Options", "CreatureWindSetting");
     }

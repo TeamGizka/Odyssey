@@ -33,11 +33,14 @@ const unsigned short FEEDBACK_MESSAGE_CHARACTER_EXPORT_FAILED = 217;
 const unsigned short FEEDBACK_MESSAGE_SAVE_GAME_STARTED = 225;
 const unsigned short FEEDBACK_MESSAGE_SAVE_GAME_FINISHED = 226;
 
+class CCharacterGenerationPanel;
 class CClientAIMaster;
+class CClientMsgSysAdmin;
 class CExoFile;
 class CExoStreamingSoundSource;
 class CGuiInGame;
 class CGuiAreaLoadscreen;
+class CSWCVisualEffect;
 class CSWGuiStore;
 class CResRef;
 class CSoundSetList;
@@ -159,6 +162,8 @@ public:
     void DestroyWorldJournal();
     void DestroyMainMenuPanel();
     void InitializeClientOptions();
+    void SetOptionsPanelOpen(BOOL bOpen);
+    void SetPointerToCharGenPanel(CCharacterGenerationPanel* pPanel);
     BOOL GetDebugMode();
     BOOL IsHostingServer();
     BOOL GetViewTriggers();
@@ -167,10 +172,12 @@ public:
     void OnExit();
     void OnGainFocus();
     void OnLostFocus();
+    void OnPlayModulePanelExit(int nResult);
     void OnCDChange();
     void OnVideoChange();
     void PauseMovie();
     void UnpauseMovie();
+    void SetSendAreaLoadedMessageAfterMovie();
     unsigned long GetNearestVideoMode(unsigned long nWidth, unsigned long nHeight,
                                       unsigned char nBitsPerPixel, unsigned long nRefreshRate);
     unsigned long GetVideoMode(unsigned long nWidth, unsigned long nHeight,
@@ -178,6 +185,7 @@ public:
     BOOL GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth, unsigned long* pnHeight,
                           unsigned char* pnBitsPerPixel, unsigned long* pnRefreshRate);
     void ReadAndSetVideoMode(BOOL bStartup, BOOL bFullScreen);
+    unsigned long GetCurrentVideoMode();
     CGuiAreaLoadscreen* StartLoadBar(int nType, char* sImage, BOOL bShow);
     int GetLoadScreenVisible();
     int GetControlledCharacterDead();
@@ -193,6 +201,7 @@ public:
     CSWGuiStore* GetStorePanel();
     CSWGuiManager* GetSWGuiManager();
     CSWCCreature* GetCreatureByGameObjectID(OBJECT_ID nId);
+    CSWCModule* GetModuleByGameObjectID(OBJECT_ID oidObject);
     CSWCAreaOfEffectObject* GetAreaOfEffectByGameObjectID(
         OBJECT_ID oidObject);
     CSWCSoundObject* GetSoundObjectByGameObjectID(OBJECT_ID oidObject);
@@ -282,9 +291,11 @@ public:
     void SetMinGlobalRim(BOOL bMinGlobalRim);
 #endif
     int SetTexturePack(unsigned char nTexturePack);
+    CClientMsgSysAdmin* GetClientSysAdminMessenger();
     void SetMouseMode(unsigned char nMode);
     CSWCJournal* GetQuestJournal();
     int GetClientLanguage();
+    void SetClientLanguage(int nLanguage);
     void ExitProgram();
     void BusyWaitMenuMusic();
     CExoString GetClientName();
@@ -336,6 +347,10 @@ public:
     void EndLoadBar();
     void AddFeedbackMessage(unsigned short nType, CSWCCMessageData* pMessage,
                             const CExoString& sString);
+    unsigned char* GetCharacterFileBuffer();
+    unsigned long GetCharacterFileSize();
+    int GetCharacterFileSubDir();
+    void ResetCharacterFile();
     int GetCaptureEventPlayBack();
 
     void SetCaptureEventPlayBack(const CExoString& sFileName);
@@ -353,6 +368,7 @@ public:
     void SetQuitClicked(BOOL bQuitClicked);
     BOOL GetWMCLOSEQuery();
     void SetWMCLOSEQuery(BOOL bQuery);
+    BOOL GetReachedMainMenu();
     void RestartMoviesIfNecessary();
     BOOL IsClientInitialized();
     void SetEventDescriptions();
@@ -416,14 +432,18 @@ public:
     BOOL SendLoadGameRequest(unsigned long nPlayerId,
                              const CExoString& sSaveName,
                              const CExoString& sSaveDir);
+    BOOL SendCharacterResponse(BOOL bAccept);
+    CExoString GetCDKey(int nKey);
     int GetPlayModulePanel();
     CClientAIMaster* GetClientAIMaster();
     CExoLinkedList<CSWCPlayer>* GetPlayerList();
     CSWCPlayer* GetPlayerByPlayerID(unsigned long nPlayerId);
+    CSWCPlayer* GetPlayerByPlayerName(const CExoString& sPlayerName);
     CServerInfo* GetServerInfo();
     void AttachPlayerGameObjectToArea();
     BOOL InitializeInGameGUI();
     void ServerModeChange(unsigned char nServerMode);
+    short GetServerMode();
     int WalkPlayerToPoint(float fX, float fY, float fZ, BOOL bRun, OBJECT_ID oidTarget);
     void AddObjectToHitcheckIgnoreList(OBJECT_ID oidObject);
     void AddObjectModelDirectlyToIgnoreList(OBJECT_ID oidObject,
@@ -435,7 +455,12 @@ public:
     CSoundSetList* GetSoundSetList();
     CResRef GetItemDropSound(unsigned char nType);
     void SetStartMenuMusicOnMovieEnd(BOOL bValue);
+    void RenderTilePathNodes(BOOL bRender);
+    BOOL GetRenderTilePathNodes();
+    CSWCPlayer* GetPlayerByCreatureName(const CExoString& sCreatureName);
     unsigned char GetActivePauseState();
+    CSWCVisualEffect* GetWalkToRingVFX();
+    BOOL GetShowWalkToRingVFX();
     BOOL IsPlayerCreature(CSWCCreature* pCreature);
     CExoString& GetPlayerCharacterName();
     BOOL GetPlayerCharacterSet();

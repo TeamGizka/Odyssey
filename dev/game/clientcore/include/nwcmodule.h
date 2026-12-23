@@ -56,6 +56,7 @@ public:
     void TurnCamera(float fTurn, float fTimeStep);
     void AcclTurnCamera(float fTurn, float fTimeStep);
     void ZoomCamera(float fZoom);
+    void AdjustCameraClipRange(float fNearAdjust, float fFarAdjust);
     void ScrollCamera(Vector vScroll);
     int GetNextCameraPosition(float fTimeStep, Vector* pPosition);
     void SetTimeOfDayState(unsigned char nState, unsigned long nTime);
@@ -76,6 +77,7 @@ public:
     int ShakeCamera(unsigned long nDelay, unsigned long nDuration);
     int BumpCamera(unsigned long nDelay);
     void UpdateCameraBumpAndShake(float fTimeDelta);
+    BOOL ReAttachHAKFile();
     CSWMiniGame* GetMiniGame();
     void UpdateCameraFollow(float fTimeDelta);
     BOOL RestoreCamera();

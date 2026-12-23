@@ -17,6 +17,8 @@
 #include "nwccreaturestats.h"
 #include "nwccreatureappearance.h"
 #include "nwsvartable.h"
+#include "nwcmodule.h"
+#include "nwcarea.h"
 
 CExoString g_sUnlockedMovie;
 float creaturewindintensity = 2.5f;
@@ -64,6 +66,66 @@ void CClientOptions::SetFullScreenEnabled(BOOL bEnabled)
         m_bFullScreen = bEnabled;
     }
 }
+
+// Dead code: not in the PC executable
+void CClientOptions::SetShadowDetail(unsigned char nDetail)
+{
+    if (nDetail > OBJECT_SHADOWS_ALL || m_nObjectShadowMode == nDetail)
+    {
+        return;
+    }
+
+    m_nObjectShadowMode = nDetail;
+
+    if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
+    {
+        CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
+        if (pArea != NULL)
+        {
+            for (int i = 0; i < pArea->m_lstObjectIds.num; i++)
+            {
+                CGameObject* pGameObject =
+                    g_pAppManager->GetClientExoApp()->GetGameObject(pArea->m_lstObjectIds[i]);
+                if (pGameObject == NULL)
+                {
+                    continue;
+                }
+
+                CSWCObject* pObject = pGameObject->AsSWCObject();
+                if (pObject == NULL)
+                {
+                    continue;
+                }
+
+                if (pObject->AsSWCPlaceable() != NULL ||
+                    (pObject->AsSWCCreature() != NULL &&
+                     pObject->GetId() != g_pAppManager->GetClientExoApp()->GetPlayerCreatureId()))
+                {
+                    pObject->RemoveShadowBlob();
+                    if (nDetail != OBJECT_SHADOWS_ALL)
+                    {
+                        pObject->ApplyShadowBlob();
+                    }
+                }
+                else if (pObject->GetAnimationBase() != NULL)
+                {
+                    pObject->RemoveShadowBlob();
+                }
+            }
+        }
+    }
+
+    CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        pPlayer->RemoveShadowBlob();
+        if (nDetail == 0)
+        {
+            pPlayer->ApplyShadowBlob();
+        }
+    }
+}
+
 // PC 0x0066A710 GOG 0x0066A4B0 Xbox 0x0005E3C0
 void CClientOptions::SetAutoLevelUpNPCs(BOOL bEnabled)
 {
@@ -1535,10 +1597,11 @@ int CClientOptions::GetShinyWaterSupported()  // Xbox 0x00316120
 {
     return 0;
 }
+#endif
 
-void CClientOptions::SetWindMode(unsigned char nMode)  // Xbox 0x0005F170
+// Dead code: not in the PC executable  Xbox 0x0005F170
+void CClientOptions::SetCreatureWindMode(unsigned char nMode)
 {
-    enum { XBOX_CLIENT_OBJECT_TYPE_CREATURE = 5 };
     if (m_nWindMode != nMode)
     {
         CSWCObject* pObject;
@@ -1564,7 +1627,7 @@ void CClientOptions::SetWindMode(unsigned char nMode)  // Xbox 0x0005F170
                     if (pGameObject != NULL)
                     {
                         pObject = pGameObject->AsSWCObject();
-                        if (pObject != NULL && pObject->m_nObjectType == XBOX_CLIENT_OBJECT_TYPE_CREATURE &&
+                        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE &&
                             pObject->m_nFadeState == CSWCObject::FADE_STATE_VISIBLE &&
                             oidPlayer != pObject->GetId())
                         {
@@ -1599,7 +1662,6 @@ void CClientOptions::SetWindMode(unsigned char nMode)  // Xbox 0x0005F170
         m_nWindMode = nMode;
     }
 }
-#endif
 
 #ifdef _XBOX
 
@@ -1677,7 +1739,7 @@ int setcreaturewindmode(char* szArgs)
     {
         if (strlen(szArgs) > 0)
         {
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetWindMode(atoi(szArgs));
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCreatureWindMode(atoi(szArgs));
         }
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nWindMode;

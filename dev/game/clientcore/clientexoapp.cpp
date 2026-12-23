@@ -93,6 +93,37 @@ void CClientExoApp::AddFeedbackMessage(unsigned short nType,
         m_pcExoAppInternal->AddFeedbackMessage(nType, pMessage, sString);
     }
 }
+
+// Dead code: not in the PC executable
+unsigned char* CClientExoApp::GetCharacterFileBuffer()
+{
+    return m_pcExoAppInternal->m_pCharacterFile;
+}
+
+// Dead code: not in the PC executable
+unsigned long CClientExoApp::GetCharacterFileSize()
+{
+    return m_pcExoAppInternal->m_nCharacterFileSize;
+}
+
+// Dead code: not in the PC executable
+int CClientExoApp::GetCharacterFileSubDir()
+{
+    return m_pcExoAppInternal->m_bCharacterFileSubDir;
+}
+
+// Dead code: not in the PC executable
+void CClientExoApp::ResetCharacterFile()
+{
+    if (m_pcExoAppInternal->m_pCharacterFile != NULL)
+    {
+        delete[] m_pcExoAppInternal->m_pCharacterFile;
+        m_pcExoAppInternal->m_pCharacterFile = NULL;
+    }
+    m_pcExoAppInternal->m_nCharacterFileSize = 0;
+    m_pcExoAppInternal->m_bCharacterFileSubDir = FALSE;
+}
+
 // PC 0x00638640 GOG 0x00638530 Xbox 0x0001A290
 void CClientExoApp::SetCharacterFile(unsigned long nDataSize,
                                      unsigned char* pCharacterData,
@@ -167,6 +198,13 @@ int CClientExoApp::GetClientLanguage()
 {
     return m_pcExoAppInternal->m_nClientLanguage;
 }
+
+// Dead code: not in the PC executable
+void CClientExoApp::SetClientLanguage(int nLanguage)
+{
+    m_pcExoAppInternal->m_nClientLanguage = nLanguage;
+}
+
 // PC 0x00638700 GOG 0x006385F0
 BOOL CClientExoApp::IsClientImeUI()
 {
@@ -247,6 +285,13 @@ CSWCCreature* CClientExoApp::GetCreatureByGameObjectID(OBJECT_ID nId)
 {
     return m_pcExoAppInternal->GetCreatureByGameObjectID(nId);
 }
+
+// Dead code: not in the PC executable
+CSWCModule* CClientExoApp::GetModuleByGameObjectID(OBJECT_ID oidObject)
+{
+    return m_pcExoAppInternal->GetModuleByGameObjectID(oidObject);
+}
+
 // PC 0x00638810 GOG 0x00638700 Xbox 0x0001A430
 CSWCArea* CClientExoApp::GetAreaByGameObjectID(OBJECT_ID oidObject)
 {
@@ -356,6 +401,19 @@ BOOL CClientExoApp::SendLoadGameRequest(unsigned long nPlayerId,
     return m_pcExoAppInternal->SendLoadGameRequest(nPlayerId, sSaveName,
                                                    sSaveDir);
 }
+
+// Dead code: not in the PC executable
+BOOL CClientExoApp::SendCharacterResponse(BOOL bAccept)
+{
+    return m_pcExoAppInternal->SendCharacterResponse(bAccept);
+}
+
+// Dead code: not in the PC executable
+CExoString CClientExoApp::GetCDKey(int nKey)
+{
+    return m_pcExoAppInternal->m_aCDKeys[nKey];
+}
+
 // PC 0x006388E0 GOG 0x006387D0 Xbox 0x0001A500
 CGuiInGame* CClientExoApp::GetInGameGui()
 {
@@ -381,6 +439,13 @@ CSWCPlayer* CClientExoApp::GetPlayerByPlayerID(unsigned long nPlayerId)
 {
     return m_pcExoAppInternal->GetPlayerByPlayerID(nPlayerId);
 }
+
+// Dead code: not in the PC executable
+CSWCPlayer* CClientExoApp::GetPlayerByPlayerName(const CExoString& sPlayerName)
+{
+    return m_pcExoAppInternal->GetPlayerByPlayerName(sPlayerName);
+}
+
 // PC 0x00638930 GOG 0x00638820 Xbox 0x0001A550
 CNetLayer* CClientExoApp::GetNetLayer()
 {
@@ -416,6 +481,13 @@ void CClientExoApp::ServerModeChange(unsigned char nServerMode)
 {
     m_pcExoAppInternal->ServerModeChange(nServerMode);
 }
+
+// Dead code: not in the PC executable
+short CClientExoApp::GetServerMode()
+{
+    return m_pcExoAppInternal->m_nServerMode;
+}
+
 // PC 0x006389A0 GOG 0x00638890 Xbox 0x0001A5B0
 void CClientExoApp::AddObjectToHitcheckIgnoreList(OBJECT_ID oidObject)
 {
@@ -496,6 +568,12 @@ void CClientExoApp::OnGainFocus()
 void CClientExoApp::OnLostFocus()
 {
     m_pcExoAppInternal->OnLostFocus();
+}
+
+// Dead code: not in the PC executable
+void CClientExoApp::OnPlayModulePanelExit(int nResult)
+{
+    m_pcExoAppInternal->OnPlayModulePanelExit(nResult);
 }
 
 // Dead code: not in the PC executable
@@ -622,6 +700,12 @@ void CClientExoApp::ReadAndSetVideoMode(BOOL bStartup, BOOL bFullScreen)
 }
 
 // Dead code: not in the PC executable
+unsigned long CClientExoApp::GetCurrentVideoMode()
+{
+    return m_pcExoAppInternal->m_nVideoMode;
+}
+
+// Dead code: not in the PC executable
 unsigned long CClientExoApp::GetNearestVideoMode(unsigned long nWidth, unsigned long nHeight,
                                                  unsigned char nBitsPerPixel, unsigned long nRefreshRate)
 {
@@ -640,6 +724,13 @@ int CClientExoApp::SetTexturePack(unsigned char nTexturePack)
 {
     return m_pcExoAppInternal->SetTexturePack(nTexturePack, TRUE);
 }
+
+// Dead code: not in the PC executable
+CClientMsgSysAdmin* CClientExoApp::GetClientSysAdminMessenger()
+{
+    return m_pcExoAppInternal->m_pClientMsgSysAdmin;
+}
+
 // PC 0x00638B60 GOG 0x00638A50 Xbox 0x0001A6F0
 CSoundSetList* CClientExoApp::GetSoundSetList()
 {
@@ -689,6 +780,24 @@ BOOL CClientExoApp::GetDisableIntroMovies()
 void CClientExoApp::RestartMoviesIfNecessary()  // PC 0x00638BD0 GOG 0x00638AC0
 {
     m_pcExoAppInternal->RestartMoviesIfNecessary();
+}
+
+// Dead code: not in the PC executable
+void CClientExoApp::PauseMovie()
+{
+    m_pcExoAppInternal->PauseMovie();
+}
+
+// Dead code: not in the PC executable
+void CClientExoApp::UnpauseMovie()
+{
+    m_pcExoAppInternal->UnpauseMovie();
+}
+
+// Dead code: not in the PC executable
+void CClientExoApp::SetSendAreaLoadedMessageAfterMovie()
+{
+    m_pcExoAppInternal->m_bSendAreaLoadedMessageAfterMovie = TRUE;
 }
 
 // Dead code: not in the PC executable
@@ -752,10 +861,41 @@ void CClientExoApp::SetStartMenuMusicOnMovieEnd(BOOL bValue)
 {
     m_pcExoAppInternal->m_bStartMenuMusicOnMovieEnd = bValue;
 }
+
+// Dead code: not in the PC executable
+void CClientExoApp::RenderTilePathNodes(BOOL bRender)
+{
+    m_pcExoAppInternal->RenderTilePathNodes(bRender);
+}
+
+// Dead code: not in the PC executable
+BOOL CClientExoApp::GetRenderTilePathNodes()
+{
+    return m_pcExoAppInternal->m_bRenderTilePathNodes;
+}
+
+// Dead code: not in the PC executable
+CSWCPlayer* CClientExoApp::GetPlayerByCreatureName(const CExoString& sCreatureName)
+{
+    return m_pcExoAppInternal->GetPlayerByCreatureName(sCreatureName);
+}
+
 // PC 0x00638C50 GOG 0x00638B40 Xbox 0x0001A7C0
 unsigned char CClientExoApp::GetActivePauseState()
 {
     return m_pcExoAppInternal->GetActivePauseState();
+}
+
+// Dead code: not in the PC executable
+CSWCVisualEffect* CClientExoApp::GetWalkToRingVFX()
+{
+    return m_pcExoAppInternal->m_pWalkToRingVFX;
+}
+
+// Dead code: not in the PC executable
+BOOL CClientExoApp::GetShowWalkToRingVFX()
+{
+    return m_pcExoAppInternal->m_bShowWalkToRingVFX;
 }
 
 #ifndef _XBOX
@@ -787,6 +927,12 @@ void CClientExoApp::SetWMCLOSEQuery(BOOL bQuery)
 {
     m_pcExoAppInternal->m_bExitGamePending = bQuery;
 }
+
+// Dead code: not in the PC executable
+BOOL CClientExoApp::GetReachedMainMenu()
+{
+    return m_pcExoAppInternal->m_bReachedMainMenu;
+}
 #endif
 // PC 0x00638C70 GOG 0x00638B60 Xbox 0x0001A7D0
 void CClientExoApp::SetInputActive(BOOL bActive, BOOL bClearEvents)
@@ -799,6 +945,19 @@ void CClientExoApp::InitializeClientOptions()
 {
     m_pcExoAppInternal->InitializeClientOptions();
 }
+
+// Dead code: not in the PC executable
+void CClientExoApp::SetOptionsPanelOpen(BOOL bOpen)
+{
+    m_pcExoAppInternal->m_bOptionsPanelOpen = bOpen;
+}
+
+// Dead code: not in the PC executable
+void CClientExoApp::SetPointerToCharGenPanel(CCharacterGenerationPanel* pPanel)
+{
+    m_pcExoAppInternal->m_pCharGenPanel = pPanel;
+}
+
 // PC 0x00638C80 GOG 0x00638B70 Xbox 0x0001A7E0
 void CClientExoApp::TurnOffKeyboardModal()
 {

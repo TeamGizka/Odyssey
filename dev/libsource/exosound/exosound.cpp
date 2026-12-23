@@ -117,6 +117,7 @@ void CExoSoundSource::SetPitchVariance(float fVariance)
         pInternal->SetPitchVariance(fVariance);
     }
 }
+
 // PC 0x00621620 GOG 0x006215F0 Xbox 0x001657C0
 void CExoSoundSource::SetLooping(BOOL bLooping)
 {
@@ -142,6 +143,7 @@ void CExoSoundSource::SetPosition(const Vector& vPosition, float fRadius)
         pInternal->SetPosition(vSoundPosition);
     }
 }
+
 // PC 0x00621670 GOG 0x00621640 Xbox 0x00165820
 void CExoSoundSource::Stop()
 {
@@ -633,8 +635,18 @@ void CExoSound::SetEnvironmentEffectLevel(float fLevel)  // Xbox 0x00165C00
         pInternal->SetEnvironmentEffectLevel(fLevel);
     }
 }
-
 #endif
+
+// Dead code: not in the PC executable
+float CExoSound::GetEnvironmentEffectLevel()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        return m_pcExoSoundInternal->m_fReverbLevel;
+    }
+    return 0.0f;
+}
+
 // PC 0x00621AD0 GOG 0x00621AA0
 void CExoSound::ResumeAllStreamingMusicForMovie()
 {
@@ -883,6 +895,15 @@ float CExoSound::Get2D3DBias()
     else
     {
         return 0.5f;
+    }
+}
+
+// Dead code: not in the PC executable
+void CExoSound::Test2D3DBias()
+{
+    if (m_pcExoSoundInternal != NULL)
+    {
+        m_pcExoSoundInternal->Test2D3DBias();
     }
 }
 // PC 0x00622010 GOG 0x00621FE0

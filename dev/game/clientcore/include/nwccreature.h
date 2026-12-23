@@ -220,6 +220,7 @@ public:
     virtual BOOL LoadModel(const CResRef& cModel, unsigned char nModel,
                            unsigned char nFlags);
     virtual void UnloadModel();
+    Vector GetRandomPoint(float fRadius);
     virtual void UnloadModel(unsigned char nModel);
     virtual void SetArea(CSWCArea* pArea);
     virtual void SetPosition(const Vector& vPosition);
@@ -291,9 +292,11 @@ public:
     virtual void ClientServerSyncHandler_Position(const Vector& vPosition,
                                                   int nFlags, float fTime);
     virtual CAurObject* GetModel(unsigned char nModel, BOOL bForceAppearanceUpdate);
+    void ShowFeedbackBubbleText();
     void ResetUpdateTimes(unsigned long nDay, unsigned long nTime);
     void UpdateAreaId();
     virtual void UpdatePopUpBubble();
+    void PerformFeat(int nFeat, OBJECT_ID oidTarget);
     void SetPopUpBubbleDecayTime(float fDecayTime);
     void SetItemUnEquippedByMe(OBJECT_ID oidItem);
     void ResetDesiredPositionTimer();
@@ -428,6 +431,7 @@ public:
     BOOL ResetAnimationState();
     void EquipToInventorySlot(unsigned long nSlot, CSWCItem* pItem, BOOL bSuppressDraw);
     void SetEquippedItemID(unsigned long nSlot, OBJECT_ID oidItem);
+    void HandleItemProperties(CSWCItem* pItem, unsigned long nSlot);
     void SetLastInstant(unsigned long nSlot, int nLastInstant);
     int GetLastInstant(unsigned long nSlot);
     OBJECT_ID GetAttackingWeapon(int nAttackType);
@@ -576,17 +580,23 @@ public:
     void PerformGiveItem(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                          int nStack);
     void PerformAttack(OBJECT_ID oidTarget);
+    void PerformToggleMode(int nMode, OBJECT_ID oidTarget);
     void PerformExamine(OBJECT_ID oidTarget);
     void PerformDialog(OBJECT_ID oidTarget);
     void PerformPickupItem(OBJECT_ID oidItem);
     void PerformDropItem(OBJECT_ID oidItem);
     void PerformEquipItem(OBJECT_ID oidItem, unsigned long nSlot);
     void PerformUnEquipItem(OBJECT_ID oidItem);
+    void PerformToggleEquip(OBJECT_ID oidItem, OBJECT_ID oidSecondaryItem);
     void PerformSkill(unsigned char nSkill, unsigned char nUseType,
                       OBJECT_ID oidTarget);
+    void PerformEmote(int nEmote);
     void PerformCastSpell(unsigned long nSpell, OBJECT_ID oidTarget,
                           const Vector& vTarget, unsigned char nMultiClass,
                           unsigned char nDomainLevel, unsigned char nMetaMagic, BOOL bCheat);
+    void PerformCastSpellLikeAbility(unsigned long nSpell, unsigned char nCasterLevel, OBJECT_ID oidTarget, const Vector& vTarget);
+    void PerformQuickChat(int nQuickChat);
+    unsigned char CanDualWield(CSWCItem* pItem);
     void ComputeZValue(CSWCArea* pArea, Vector* pPosition, float fCurrentZ,
                        Vector* pNormal);
     void PerformUseItem(OBJECT_ID oidItem, int nPropertyIndex, OBJECT_ID oidTarget,
@@ -632,17 +642,21 @@ public:
     void LoadMonkVisuals();
     void UnloadMonkVisuals();
     void LoadSpecialAttacks(unsigned char nType);
+    void PlaySpecialAttacks(unsigned char nAttack);
     void StopSpecialAttacks(unsigned char nType);
 
     void UpdateVisibleWeapons(unsigned long nSlot, CSWCItem* pItem, BOOL bInstant,
                               BOOL bSuppressDraw);
     int RequestAppearance(CCAppearanceInfo* pCAppearanceInfo,
                           unsigned char nParts);
+    BOOL ClientSideWalkCommand(Vector& vTarget, unsigned char nType, unsigned char nFlags);
+    int GetRelativeWeaponSize(CSWCItem* pItem);
     virtual void SetPortraitId(unsigned short nPortraitId);
     CSWCAnimBase* SetSpecialWalkAnimation(unsigned char nSpecialWalkAnimation);
     CSWCAnimBase* SetRunLooksAwful(BOOL bRunLooksAwful);
     void HideEquippedHeadItem();
     void ShowEquippedHeadItem();
+    void HideEquippedItemsForCasting(const CResRef& cResRight, const CResRef& cResLeft);
     void ShowEquippedItems();
     virtual void TurnOnShadows();
     virtual void TurnOffShadows();
@@ -689,6 +703,7 @@ public:
     void ForceAppearanceUpdate();
     void CreateNewSpellLikeAbilityList();
     void DeleteSpellLikeAbilityList();
+    unsigned char GetSpellLikeAbilityUsesLeft(unsigned long nSpell, unsigned char nCasterLevel);
     void SetCombatState(int nValue);
     void SetDisableLookAt(BOOL bDisable);
 

@@ -11,6 +11,7 @@
 #include "swguiingame.h"
 #include "nwccreaturestats.h"
 #include "nwccreature.h"
+#include "nwcitem.h"
 #include "clientexoappinternal.h"
 
 char cheatreturnvalue[256];
@@ -611,6 +612,49 @@ BOOL CSWCMessage::SendPlayerToServerInput_ExportRequest()
 BOOL CSWCMessage::SendPlayerToServerStore_Close()
 {
     return SendPlayerToServerMessage(MESSAGE_STORE, MESSAGE_STORE_CLOSE, NULL, 0);
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::SendPlayerToServerStore_RequestBuy(OBJECT_ID oidItem, unsigned char nX,
+                                                     unsigned char nY)
+{
+    unsigned char* pBuffer;
+    unsigned long nSize = 6;
+
+    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
+    WriteOBJECTIDClient(oidItem);
+    WriteBYTE(nX, 8);
+    WriteBYTE(nY, 8);
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL)
+    {
+        pItem->m_bAttached = TRUE;
+    }
+    if (!GetWriteMessage(&pBuffer, &nSize))
+    {
+        return FALSE;
+    }
+    return SendPlayerToServerMessage(MESSAGE_STORE, MESSAGE_STORE_REQUEST_BUY, pBuffer, nSize);
+}
+
+// Dead code: not in the PC executable
+BOOL CSWCMessage::SendPlayerToServerStore_RequestSell(OBJECT_ID oidItem)
+{
+    unsigned char* pBuffer;
+    unsigned long nSize = 4;
+
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    WriteOBJECTIDClient(oidItem);
+    CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
+    if (pItem != NULL)
+    {
+        pItem->m_bAttached = TRUE;
+    }
+    if (!GetWriteMessage(&pBuffer, &nSize))
+    {
+        return FALSE;
+    }
+    return SendPlayerToServerMessage(MESSAGE_STORE, MESSAGE_STORE_REQUEST_SELL, pBuffer, nSize);
 }
 
 // Dead code: not in the PC executable
@@ -1850,9 +1894,8 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     return SendPlayerToServerMessage(MESSAGE_LEVEL_UP, MESSAGE_LEVEL_UP_CONFIRM, pBuffer, nSize);
 }
 
-#ifdef _XBOX
-
-BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(OBJECT_ID oidItem, OBJECT_ID oidRepository)  // Xbox 0x00051B00
+// Dead code: not in the PC executable  Xbox 0x00051B00
+BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(OBJECT_ID oidItem, OBJECT_ID oidRepository)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
@@ -1866,7 +1909,6 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Unequip(OBJECT_ID oidItem, OBJECT_
     }
     return SendPlayerToServerMessage(MESSAGE_INVENTORY, INVENTORY_UNEQUIP, pBuffer, nSize);
 }
-#endif
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerInventory_Use(OBJECT_ID oidObject)
