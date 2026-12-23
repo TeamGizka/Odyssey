@@ -55,7 +55,7 @@ CConversation::CConversation()
     m_nCurrentEntry = 0;
     m_oidPlayer = OBJECT_INVALID;
     m_oidConversationOwner = OBJECT_INVALID;
-    m_oidCurrentPlayer = OBJECT_INVALID;
+    m_oidLastObject = OBJECT_INVALID;
     m_nCurrentPlayerGender = 0;
     m_oidLastEntrySpeaker = OBJECT_INVALID;
     m_oidLastReplySpeaker = OBJECT_INVALID;
@@ -480,12 +480,12 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
     {
         // The player the conversation is with: there is none in a
         // conversation that is only overheard.
-        if (m_oidCurrentPlayer == OBJECT_INVALID)
+        if (m_oidLastObject == OBJECT_INVALID)
         {
             return NULL;
         }
 
-        oidObject = m_oidCurrentPlayer;
+        oidObject = m_oidLastObject;
     }
     else
     {
@@ -715,7 +715,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
             }
             return TRUE;
         }
-        m_oidCurrentPlayer = m_oidPlayer;
+        m_oidLastObject = m_oidPlayer;
         m_nCurrentPlayerGender = m_nPlayerGender;
     }
     if (nReply >= m_pEntries[m_nCurrentEntry].m_nReplies)
@@ -723,7 +723,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
         return FALSE;
     }
 
-    CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(m_oidCurrentPlayer);
+    CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(m_oidLastObject);
     if (!pPlayer)
     {
         return FALSE;
@@ -732,7 +732,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
     m_nConversationNumber = m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nDesignerNumber;
     if (m_oidPlayer != OBJECT_INVALID)
     {
-        m_oidLastReplySpeaker = m_oidCurrentPlayer;
+        m_oidLastReplySpeaker = m_oidLastObject;
     }
 
     pOwner->SetConversationDelay(0.0f, OBJECT_INVALID);
@@ -809,7 +809,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         //
         //
         //
-        DisplayConversationEntry(pSpeaker->GetId().GetId(), m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender);
+        DisplayConversationEntry(pSpeaker->GetId().GetId(), m_pEntries[nEntry].m_lsText, m_oidLastObject, m_nCurrentPlayerGender);
     }
 
     //
@@ -910,11 +910,11 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     if (m_oidPlayer != OBJECT_INVALID)
     {
         m_oidLastEntrySpeaker = oidSpeaker;
-        DisplayFloatingText(pSpeaker->GetId().GetId(), m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, FALSE, m_pEntries[nEntry].m_bSkippable, TRUE);
+        DisplayFloatingText(pSpeaker->GetId().GetId(), m_pEntries[nEntry].m_lsText, m_oidLastObject, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, FALSE, m_pEntries[nEntry].m_bSkippable, TRUE);
     }
     else
     {
-        DisplayFloatingText(oidSpeaker, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, TRUE, TRUE, TRUE);
+        DisplayFloatingText(oidSpeaker, m_pEntries[nEntry].m_lsText, m_oidLastObject, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, TRUE, TRUE, TRUE);
     }
 
     if (g_pAppBase->GetCampaign()->m_pAnimatedCamera && m_oidPlayer != OBJECT_INVALID)
@@ -952,7 +952,7 @@ void CConversation::Cleanup()
     ClearConversationOwnerInObject(m_oidOwnerForCamera);
     if (m_oidPlayer == OBJECT_INVALID)
     {
-        ClearConversationOwnerInObject(m_oidCurrentPlayer);
+        ClearConversationOwnerInObject(m_oidLastObject);
     }
     else
     {
@@ -974,7 +974,7 @@ void CConversation::Cleanup()
     if (m_oidPlayer != OBJECT_INVALID)
     {
         float fDuration;
-        DisplayFloatingText(m_oidCurrentPlayer, CExoLocString(), m_oidCurrentPlayer, m_nCurrentPlayerGender, "", FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
+        DisplayFloatingText(m_oidLastObject, CExoLocString(), m_oidLastObject, m_nCurrentPlayerGender, "", FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
         g_pAppBase->GetCampaign()->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
     }
 
@@ -1022,7 +1022,7 @@ void CConversation::Cleanup()
     m_bEndOfConversation = FALSE;
     m_nCurrentEntry = 0;
     m_oidConversationOwner = OBJECT_INVALID;
-    m_oidCurrentPlayer = OBJECT_INVALID;
+    m_oidLastObject = OBJECT_INVALID;
     m_nCurrentPlayerGender = 0;
 }
 
@@ -1040,7 +1040,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     }
 
     m_oidListener = m_oidSpeaker;
-    m_oidSpeaker = m_oidCurrentPlayer;
+    m_oidSpeaker = m_oidLastObject;
 
     unsigned long nMaxReplies = m_pEntries[m_nCurrentEntry].m_nReplies + 1;
     CExoLocString* pReplies = new CExoLocString[nMaxReplies];
@@ -1098,12 +1098,12 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
             {
                 m_bEndOfConversation = TRUE;
             }
-            DisplayConversationReplies(pReplies + 1, pReplyIndices + 1, nReplies - 1, m_oidCurrentPlayer);
+            DisplayConversationReplies(pReplies + 1, pReplyIndices + 1, nReplies - 1, m_oidLastObject);
         }
         else
         {
             m_bEndOfConversation = TRUE;
-            DisplayConversationReplies(pReplies, pReplyIndices, 1, m_oidCurrentPlayer);
+            DisplayConversationReplies(pReplies, pReplyIndices, 1, m_oidLastObject);
         }
     }
     else if (nReplies > 1)

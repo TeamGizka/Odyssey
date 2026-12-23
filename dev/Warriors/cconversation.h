@@ -200,8 +200,8 @@ public:
     BOOL m_bEndOfConversation;              // +52
     unsigned long m_nCurrentEntry;          // +56
     unsigned char m_nCurrentPlayerGender;   // +60
-    unsigned long m_oidCurrentPlayer;       // +64
-    unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidCurrentPlayer : 0xFFFFFFFF; }
+    unsigned long m_oidLastObject;       // +64
+    unsigned long GetCurrentPlayer() const { return m_oidPlayer != 0xFFFFFFFF ? m_oidLastObject : 0xFFFFFFFF; }
     unsigned long m_oidConversationOwner;   // +68
     CConversationTag* m_pTags;              // +72
     unsigned long m_nTags;                  // +76

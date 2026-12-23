@@ -3260,7 +3260,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
         m_pConversation->m_oidPlayer = OBJECT_INVALID;
         m_pConversation->m_nPlayerGender = 0;
     }
-    m_pConversation->m_oidCurrentPlayer = oidTarget;
+    m_pConversation->m_oidLastObject = oidTarget;
     m_pConversation->m_nCurrentPlayerGender = pTarget->GetGender();
     m_pConversation->m_bAutoFace = m_bConversationAutoFace;
     m_bConversationAutoFace = TRUE;

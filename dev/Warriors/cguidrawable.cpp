@@ -829,7 +829,7 @@ void CGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
 }
 // PC 0x00527130
 CGuiImageParams::CGuiImageParams(const CResRef& cImage, int bTiled,
-                                 int nDrawStyle, float fRotation,
+                                 int nFlipStyle, float fRotation,
                                  int nAlignment, float fAlpha,
                                  const Vector& vColor)
 {
@@ -838,7 +838,7 @@ CGuiImageParams::CGuiImageParams(const CResRef& cImage, int bTiled,
     m_fAlpha = fAlpha;
     m_bPulsing = 0;
     m_bTiled = bTiled;
-    m_nFlipStyle = nDrawStyle;
+    m_nFlipStyle = nFlipStyle;
     m_nAlignment = nAlignment;
     m_vColor = vColor;
     m_pImage = NULL;
