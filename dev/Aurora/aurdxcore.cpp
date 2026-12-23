@@ -2222,10 +2222,10 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
         pSurface->Release();
         if (bBumpMap)
         {
+            int nLevel = 1;
             int nMipWidth = nWidth / 2;
             int nMipHeight = nHeight / 2;
             Normal* pNormals = (Normal*)new unsigned char[nWidth * nHeight * 4];
-            int nLevel = 1;
             memcpy(pNormals, pSubImage, nWidth * nHeight * 4);
             int nSourceWidth = nWidth;
             int nSourceHeight = nHeight;
@@ -2243,12 +2243,12 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
                 CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
                 pMipSurface->UnlockRect();
                 pMipSurface->Release();
-                nSourceHeight = nMipHeight;
+                nLevel++;
                 nSourceWidth = nMipWidth;
                 nMipWidth /= 2;
-                nMipHeight /= 2;
                 pNormals = pMipNormals;
-                nLevel++;
+                nSourceHeight = nMipHeight;
+                nMipHeight /= 2;
             }
             delete[] pNormals;
         }
