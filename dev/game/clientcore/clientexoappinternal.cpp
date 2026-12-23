@@ -11714,6 +11714,10 @@ ConsoleFunc ConFMarkLog("MarkLog", MarkLog);
 #include "nwsmodule.h"
 #include "nwsarea.h"
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* SpawnChar(char* szArgs)
 {
     CSWSCreature* pPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreature();
@@ -11733,5 +11737,8 @@ char* SpawnChar(char* szArgs)
     }
     return "ERROR: No player creature present.";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFSpawnChar("SpawnChar", SpawnChar);
 #endif

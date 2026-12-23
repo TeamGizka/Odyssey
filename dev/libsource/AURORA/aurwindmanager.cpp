@@ -324,6 +324,24 @@ WindManager::WindManager() : m_lstWindyEmitters(0)
     m_pCurrentNoiseField = m_fNoiseFields[0];
     m_pNextNoiseField = m_fNoiseFields[1];
 }
+
+// Dead code: not in the PC executable
+WindManager::WindManager(Vector vWind, float fMaximumDeviation, float fVariation,
+                         float fNoiseInterval)
+    : m_lstWindyEmitters(0)
+{
+    m_vGlobalWind = vWind;
+
+    m_fMaximumDeviation = fMaximumDeviation;
+    m_fMaximumDeviationVariation = fVariation;
+    m_fNoiseTimer = 0.0f;
+    m_fNoiseInterval = fNoiseInterval;
+
+    fillNoiseField(m_fNoiseFields[0]);
+    fillNoiseField(m_fNoiseFields[1]);
+    m_pCurrentNoiseField = m_fNoiseFields[0];
+    m_pNextNoiseField = m_fNoiseFields[1];
+}
 // PC 0x004D2E10 GOG 0x004D2F50 Xbox 0x0032C720
 WindManager::~WindManager()
 {

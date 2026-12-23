@@ -3147,14 +3147,23 @@ const char* creditsinprogress(char* sCommand)
     return g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress ? "True" : "False";
 }
 
+#endif
+
+// Dead code: not in the PC executable
 const char* showcredits(char* sCommand)
 {
     Vector vColor(0.0f, 0.0f, 0.0f);
     sscanf(sCommand, "%f %f %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ);
     CExoString sMusic("");
+#ifdef _XBOX
     g_pAppManager->GetClientExoApp()->GetInGameGui()->StartCreditSequence(vColor, sMusic);
+#else
+    g_pAppManager->GetClientExoApp()->StartCreditSequence(vColor, sMusic);
+#endif
     return "Success";
 }
+
+#ifdef _XBOX
 
 BOOL CGuiInGame::SetAnimatedCamera(unsigned short nAnimation, float fFieldOfView)  // Xbox 0x00056360
 {

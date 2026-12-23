@@ -622,8 +622,8 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
 
     return 0;
 }
-#ifdef _XBOX
 
+// Dead code: not in the PC executable
 MdlNode* FindMdlNode(MaxTree* pTree, char* sName)
 {
     if (pTree == 0)
@@ -632,7 +632,6 @@ MdlNode* FindMdlNode(MaxTree* pTree, char* sName)
     }
     return FindMdlNode(pTree->m_pRootNode, sName);
 }
-#endif
 // PC 0x0047AD40 GOG 0x0047AEC0 Xbox 0x0030B280
 void CompressQuaternionKey(List<AurGenericKey>& keys)
 {
@@ -2344,10 +2343,15 @@ void Parse(char* sText, unsigned int& nValue)
 int bRecordSuperModel = 0;
 char* sSuperModelRecord = 0;
 
+#endif
+
+// Dead code: not in the PC executable
 void newmodel(char* sName)
 {
     currentmodel = new Model(sName);
 }
+
+#ifdef _XBOX
 
 void ReadTreeFields(char* sCommand, MaxTree* pTree)
 {

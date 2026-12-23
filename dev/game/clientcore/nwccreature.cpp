@@ -10094,6 +10094,10 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,  // Xbox 0x0
 #endif
 #if defined(_XBOX) && defined(_DEBUG)
 #include "aurconsole.h"
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* overrideheadturnbone(char* szArgs)
 {
     static CExoString sResult;
@@ -10101,5 +10105,8 @@ char* overrideheadturnbone(char* szArgs)
     sResult.Format("Overriding head turn bone with '%s'", szArgs);
     return sResult.CStr();
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFoverrideheadturnbone("overrideheadturnbone", overrideheadturnbone);
 #endif

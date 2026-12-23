@@ -59,9 +59,7 @@ public:
     CExoAliasListInternal();
     ~CExoAliasListInternal();
     void Add(const CExoString& sAlias, const CExoString& sPath);
-#ifdef _XBOX
     void ChangePath(const CExoString& sAlias, const CExoString& sPath);
-#endif
     void Clear();
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;

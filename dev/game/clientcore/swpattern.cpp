@@ -95,9 +95,9 @@ BOOL CSWRumblePattern::GetMagnitudes(float fTime, float& fLeftMagnitude,
     return TRUE;
 }
 
-#ifdef _XBOX
 #include "twodimarray.h"
 
+// Dead code: not in the PC executable
 void CSWRumbleMotorData::SetNumSamplePoints(int nSamples)  // Xbox 0x000A1DD0
 {
     if (nSamples <= 1)
@@ -115,6 +115,7 @@ void CSWRumbleMotorData::SetNumSamplePoints(int nSamples)  // Xbox 0x000A1DD0
     }
 }
 
+// Dead code: not in the PC executable
 void CSWRumblePattern::LoadPattern(int nRow, C2DA* p2DA)  // Xbox 0x000A1F60
 {
     if (nRow < p2DA->GetNumRows())
@@ -158,4 +159,4 @@ void CSWRumblePattern::LoadPattern(int nRow, C2DA* p2DA)  // Xbox 0x000A1F60
         }
     }
 }
-#endif
+

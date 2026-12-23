@@ -3369,6 +3369,43 @@ void SetEmitterTarget(CAurObject* pObject, char* sEvent, void* pData)
     pEmitter->m_pAurObject->DeregisterCallback(pEmitter->m_pEmitterTargetCallback);
 }
 
+// Dead code: not in the PC executable
+CAurObject* GetEmitterTarget(CAurObject* pObject, char* sPart)
+{
+    if (pObject == 0 || static_cast<Gob*>(pObject)->m_pRootPart == 0)
+    {
+        return 0;
+    }
+
+    Part* pRoot = static_cast<Gob*>(pObject)->m_pRootPart;
+    if (sPart != 0)
+    {
+        Part* pPart = FindPart(pRoot, sPart);
+        if (pPart != 0 && pPart->AsPartEmitter() != 0)
+        {
+            return pPart->AsPartEmitter()->m_pTarget;
+        }
+        return 0;
+    }
+
+    List<Part*> lstParts;
+    lstParts.Add(pRoot);
+    while (lstParts.m_nCount != 0)
+    {
+        Part* pPart = lstParts[lstParts.m_nCount - 1];
+        lstParts.m_nCount--;
+        if (pPart->AsPartEmitter() != 0)
+        {
+            return pPart->AsPartEmitter()->m_pTarget;
+        }
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+    }
+    return 0;
+}
+
 #ifdef _XBOX
 FountainEmitter::FountainEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
 

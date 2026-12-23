@@ -153,6 +153,7 @@ public:
     void VerifyUpgrade(CSWGuiControl*);
     void OnAssemble(CSWGuiControl*);
     void OnDisabledSelected(CSWGuiControl* pControl);
+    void OnEnterAssemble(CSWGuiControl* pControl);
     void CancelPanel();
     void OnSlotSelected(CSWGuiControl*);
     virtual void HandleInputEvent(int, int);

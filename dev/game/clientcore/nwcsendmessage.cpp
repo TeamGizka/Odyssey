@@ -16,7 +16,7 @@
 
 char cheatreturnvalue[256];
 
-BOOL g_bShowCheatResult = TRUE;
+static BOOL s_bPlayAnimByIndex = TRUE;
 CExoString g_returnCode;
 
 #ifndef _XBOX
@@ -2208,13 +2208,16 @@ char* visualeffect(char* szArgs)
 ConsoleFunc ConFvisualeffect("visualeffect", visualeffect);
 #endif
 
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "nwcarea.h"
 #include "nwcmodule.h"
 #include "nwsobject.h"
 #include "nwscreaturestats.h"
 #include "exotlktable.h"
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 BOOL CSWCMessage::SendPlayerToServerCheat_Resurrect()
 {
@@ -2262,6 +2265,10 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vP
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
                                              const CExoString& sTemplate)
 {
@@ -2281,6 +2288,9 @@ int CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vP
     }
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 char* dm_setrace(char* szArgs)
 {
@@ -2540,6 +2550,84 @@ char* spawnweapon(char* szArgs)
     return cheatreturnvalue;
 }
 
+#endif
+
+// Dead code: not in the PC executable
+char* playanim(char* szArgs)
+{
+    char szAnimation[256];
+    szAnimation[0] = 0;
+    float fSpeed = 0.0f;
+    BOOL bLoop = TRUE;
+    sscanf(szArgs, "%s %f %i", szAnimation, &fSpeed, &bLoop);
+    CSWCCreature* pCreature = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
+    if (!pCreature || !szAnimation[0])
+    {
+        return "Failure";
+    }
+    strlwr(szAnimation);
+    if (s_bPlayAnimByIndex)
+    {
+        unsigned short nAnimation = 0;
+        unsigned short i;
+        for (i = 0; i < 300; i++)
+        {
+            nAnimation = i;
+            if (pCreature->GetAnimationBase()->GetAnimationName(i).LowerCase() == szAnimation)
+            {
+                break;
+            }
+        }
+        if (i == 300)
+        {
+            return "Failure";
+        }
+        if (fSpeed == 0.0f)
+        {
+            if (pCreature->AnimationLooping(nAnimation))
+            {
+                if (!pCreature->SetAnimation(nAnimation, 0, 0))
+                {
+                    return "Failure";
+                }
+            }
+            else
+            {
+                pCreature->AddFireForgetAnimation(nAnimation, NULL);
+            }
+        }
+        else
+        {
+            g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->AddQueuedAnim(
+                "", nAnimation, fSpeed, bLoop);
+        }
+    }
+    else
+    {
+        if (fSpeed == 0.0f)
+        {
+            if (bLoop)
+            {
+                pCreature->GetAnimationBase()->GetModel(255)->PlayAnimation(
+                    szAnimation, 1.0f, 0, 0.0f);
+            }
+            else
+            {
+                pCreature->GetAnimationBase()->GetModel(255)->PlayAnimation(
+                    szAnimation, 1.0f, 1, 0.0f);
+            }
+        }
+        else
+        {
+            g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->AddQueuedAnim(
+                szAnimation, 0xFFFF, fSpeed, bLoop);
+        }
+    }
+    return "Oh boy...";
+}
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* displaystrref(char* szArgs)
 {
     unsigned long nFirst = 0;
@@ -2566,7 +2654,10 @@ char* displaystrref(char* szArgs)
     g_pExoSound->PlayOneShotSound(strRes.m_resSound, 0, 0, 0, 0.0f, 0.0f);
     return g_returnCode.CStr();
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* addpartymember(char* szArgs)
 {
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
@@ -2597,6 +2688,9 @@ char* addpartymember(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 ConsoleFunc ConFspawnitem("spawnitem", spawnitem);
 ConsoleFunc ConFspawnweapon("spawnweapon", spawnweapon);

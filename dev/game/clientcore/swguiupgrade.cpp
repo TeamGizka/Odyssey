@@ -2429,6 +2429,13 @@ void CSWGuiUpgrade::OnDisabledSelected(CSWGuiControl* pControl)
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pMessageBox, 1, TRUE);
     }
 }
+
+// Dead code: not in the PC executable
+void CSWGuiUpgrade::OnEnterAssemble(CSWGuiControl* pControl)
+{
+    m_cSlotName.m_cText.m_cParams.SetText("");
+    m_cProperty.m_cText.m_cParams.SetText("");
+}
 // PC 0x00732400 GOG 0x00732110
 #ifdef _XBOX
 // Xbox 0x0011B8D0

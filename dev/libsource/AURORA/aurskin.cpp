@@ -533,6 +533,39 @@ int FindPartIndexDFS(Part* pPart, char* sPartName)
 
     return -1;
 }
+// Dead code: not in the PC executable
+void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes)
+{
+    lstNodes.Add(pNode);
+
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        MakeInlineNodeList(pNode->m_lChildren[i], lstNodes);
+    }
+}
+
+// Dead code: not in the PC executable
+int FindNodeIndexDFS(MdlNode* pNode, char* sNodeName)
+{
+    List<MdlNode*> lstNodes;
+
+    if (stricmp("root", sNodeName) == 0)
+    {
+        return 0;
+    }
+
+    MakeInlineNodeList(pNode, lstNodes);
+
+    for (int i = 0; i < lstNodes.m_nCount; i++)
+    {
+        if (stricmp(lstNodes.m_pList[i]->TranslateNodeName(), sNodeName) == 0)
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
 // PC 0x004A1980 GOG 0x004A1A40
 void MdlNodeSkin::InternalGenVertices()
 {

@@ -512,6 +512,164 @@ void AurSetSpeedBlurRatio(float fRatio)
     GLRender::m_fAccumulationRatio = fRatio;
 }
 
+void AurAddDependency(char* sFile, List<char*>& lstDependencies);
+void AurAddNodeDependencies(MdlNode& node, List<char*>& lstDependencies);
+
+// Dead code: not in the PC executable
+int AurGetModelDependencies(char* sModel, List<char*>& lstDependencies)
+{
+    disablepostprocessing = 1;
+    Model* pModel = FindModel(sModel);
+    if (pModel == 0)
+    {
+        disablepostprocessing = 0;
+        return 0;
+    }
+
+    pModel->AddRef(pModel);
+    char* sFile = new char[32];
+    strcpy(sFile, pModel->m_sName);
+    strcat(sFile, ".mdl");
+    AurAddDependency(sFile, lstDependencies);
+    Model* pSuperModel = pModel;
+    while (pSuperModel->m_pSuperModel != 0)
+    {
+        sFile = new char[32];
+        strcpy(sFile, pSuperModel->m_pSuperModel->m_sName);
+        strcat(sFile, ".mdl");
+        AurAddDependency(sFile, lstDependencies);
+        pSuperModel = pSuperModel->m_pSuperModel;
+    }
+    if (pSuperModel->m_pRootNode != 0)
+    {
+        AurAddNodeDependencies(*pSuperModel->m_pRootNode, lstDependencies);
+    }
+    disablepostprocessing = 0;
+    pModel->DelRef(pSuperModel);
+    return 1;
+}
+
+// Dead code: not in the PC executable
+void AurAddDependency(char* sFile, List<char*>& lstDependencies)
+{
+    bool bFound = false;
+    for (int i = 0; i < lstDependencies.m_nCount; i++)
+    {
+        if (strcmp(sFile, lstDependencies[i]) == 0)
+        {
+            bFound = true;
+        }
+    }
+    if (!bFound)
+    {
+        lstDependencies.Add(sFile);
+    }
+}
+
+// Dead code: not in the PC executable
+void AurAddNodeDependencies(MdlNode& node, List<char*>& lstDependencies)
+{
+    if (node.IsMdlNodeTriMesh())
+    {
+        MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)&node;
+        char* sFile = new char[32];
+        strcpy(sFile, pMesh->m_sTexture0);
+        strcat(sFile, ".tga");
+        AurAddDependency(sFile, lstDependencies);
+        if (pMesh->m_sTexture1[0] != 0)
+        {
+            sFile = new char[32];
+            strcpy(sFile, pMesh->m_sTexture1);
+            strcat(sFile, ".tga");
+            AurAddDependency(sFile, lstDependencies);
+            sFile = new char[32];
+            strcpy(sFile, pMesh->m_sTexture1);
+            strcat(sFile, ".txi");
+            AurAddDependency(sFile, lstDependencies);
+        }
+        Material material;
+        material.InitializeTextures(pMesh->m_sTexture0, NULL, NULL, NULL);
+        if (material.m_pTexture0->IsTxiLoaded())
+        {
+            sFile = new char[32];
+            strcpy(sFile, pMesh->m_sTexture0);
+            strcat(sFile, ".txi");
+            AurAddDependency(sFile, lstDependencies);
+        }
+        if (material.m_pBumpMap)
+        {
+            sFile = new char[32];
+            strcpy(sFile, material.m_pBumpMap->GetName());
+            strcat(sFile, ".tga");
+            AurAddDependency(sFile, lstDependencies);
+            sFile = new char[32];
+            strcpy(sFile, material.m_pBumpMap->GetName());
+            strcat(sFile, ".txi");
+            AurAddDependency(sFile, lstDependencies);
+        }
+        if (material.m_pEnvMap)
+        {
+            int nFileRange = material.m_pEnvMap->GetFileRange();
+            if (nFileRange != 0)
+            {
+                char sNumber[32];
+                for (int i = 0; i < nFileRange; i++)
+                {
+                    itoa(i, sNumber, 10);
+                    sFile = new char[32];
+                    strcpy(sFile, material.m_pEnvMap->GetName());
+                    strcat(sFile, sNumber);
+                    strcat(sFile, ".tga");
+                    AurAddDependency(sFile, lstDependencies);
+                }
+            }
+            else
+            {
+                sFile = new char[32];
+                strcpy(sFile, material.m_pEnvMap->GetName());
+                strcat(sFile, ".tga");
+                AurAddDependency(sFile, lstDependencies);
+            }
+            sFile = new char[32];
+            strcpy(sFile, material.m_pEnvMap->GetName());
+            strcat(sFile, ".txi");
+            AurAddDependency(sFile, lstDependencies);
+        }
+    }
+    else if (node.IsMdlNodeEmitter())
+    {
+        MdlNodeEmitter* pEmitter = (MdlNodeEmitter*)&node;
+        if (pEmitter->m_sTexture[0] != 0)
+        {
+            char* sFile = new char[32];
+            strcpy(sFile, pEmitter->m_sTexture);
+            strcat(sFile, ".tga");
+            AurAddDependency(sFile, lstDependencies);
+            Material material;
+            material.InitializeTextures(pEmitter->m_sTexture, NULL, NULL, NULL);
+            if (material.m_pTexture0->IsTxiLoaded())
+            {
+                sFile = new char[32];
+                strcpy(sFile, pEmitter->m_sTexture);
+                strcat(sFile, ".txi");
+                AurAddDependency(sFile, lstDependencies);
+            }
+        }
+        if (pEmitter->m_sDepthTextureName[0] != 0)
+        {
+            char* sFile = new char[32];
+            strcpy(sFile, pEmitter->m_sDepthTextureName);
+            strcat(sFile, ".tga");
+            AurAddDependency(sFile, lstDependencies);
+        }
+    }
+
+    for (int i = 0; i < node.m_lChildren.m_nCount; i++)
+    {
+        AurAddNodeDependencies(*node.m_lChildren[i], lstDependencies);
+    }
+}
+
 #ifndef _XBOX
 int AurQueryAntiAliasingMode(int nMode)  // PC 0x00463290 GOG 0x004633A0
 {

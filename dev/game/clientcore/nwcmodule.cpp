@@ -1465,6 +1465,19 @@ CSWMiniGame* CSWCModule::GetMiniGame()
     }
     return NULL;
 }
+
+// Dead code: not in the PC executable
+void DialogCameraCallBack(CAurObject* pObject, char* sEvent, void* pUserData)
+{
+    CGuiInGame* pGuiInGame = (CGuiInGame*)pUserData;
+    CExoString sDone;
+    sDone.Format("done%s", pGuiInGame->GetCameraAnimationName(
+                               pGuiInGame->m_nDialogCameraAnimation).CStr());
+    if (sDone.CompareNoCase(sEvent))
+    {
+        pGuiInGame->m_nDialogCameraAnimation = CREATURE_ANIMATION_NO_IDLE_FALLBACK;
+    }
+}
 // PC 0x006987C0 GOG 0x00698570 Xbox 0x00063A80
 void CSWCModule::UpdateCameraFollow(float fTimeDelta)
 {

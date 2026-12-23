@@ -147,7 +147,7 @@ int countanimatedgobs = 0;
 int doanimateprofile = 0;
 int bspXsize = 0;
 int bspYsize = 0;
-int parttrigger = 0;
+PartTrigger* parttrigger = 0;
 int enablesoftshadows = 1;
 float Scene::cellsize = 10.0f;
 float Scene::binsize = 2.6f;
@@ -3918,7 +3918,6 @@ void AurFlushPostedStrings()  // Xbox 0x002DA520
 
 #ifdef _XBOX
 
-PartTrigger* g_pConsoleTrigger;
 extern List<Gob*> gobs;
 
 char* enableforceanimatins(char* sArguments)
@@ -3953,7 +3952,7 @@ char* disablesaturation(char* sArguments)
 
 char* highlighttrigger(char* sArguments)
 {
-    if (!g_pConsoleTrigger)
+    if (!parttrigger)
         return "Trigger does not exist";
     int bAffectDynamic = 0;
     float fHeight = 10.0f;
@@ -3961,13 +3960,13 @@ char* highlighttrigger(char* sArguments)
     int nRead = sscanf(sArguments, "%d %f %d", &bHighlight, &fHeight, &bAffectDynamic);
     if (nRead != 1 && nRead != 2 && nRead != 3)
         return "Usage: highlighttrigger [0-1] [height] [affect dynamic]";
-    AurPartTriggerSetHighlight(g_pConsoleTrigger, bHighlight != 0, fHeight, bAffectDynamic != 0);
+    AurPartTriggerSetHighlight(parttrigger, bHighlight != 0, fHeight, bAffectDynamic != 0);
     return "Success.";
 }
 
 char* highlightparams(char* sArguments)
 {
-    if (!g_pConsoleTrigger)
+    if (!parttrigger)
         return "Trigger does not exist";
     float fFrequency;
     int bPulse;
@@ -3976,7 +3975,7 @@ char* highlightparams(char* sArguments)
     if (sscanf(sArguments, "%f%f%f %f %d %f", &vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fAlpha, &bPulse,
                &fFrequency) != 6)
         return "Usage: highlightparams color alpha pulse frequency";
-    AurPartTriggerSetHighlightParams(g_pConsoleTrigger, vColor, fAlpha, bPulse != 0, fFrequency, false);
+    AurPartTriggerSetHighlightParams(parttrigger, vColor, fAlpha, bPulse != 0, fFrequency, false);
     return "Success.";
 }
 
@@ -4117,21 +4116,21 @@ void lightstaticmesh()
 
 char* modifytrigger(char* sArguments)
 {
-    if (!g_pConsoleTrigger)
+    if (!parttrigger)
         return "Trigger does not exist";
     float pfColor[4];
     if (sscanf(sArguments, "%f %f %f %f", &pfColor[0], &pfColor[1], &pfColor[2], &pfColor[3]) != 4)
         return "Usage: modifytrigger r g b a";
-    AurPartTriggerSetColor(g_pConsoleTrigger, pfColor);
+    AurPartTriggerSetColor(parttrigger, pfColor);
     return "OK, set the trigger's color";
 }
 
 char* deletetrigger(char* sArguments)
 {
-    if (!g_pConsoleTrigger)
+    if (!parttrigger)
         return "Trigger does not exist";
-    AurPartTriggerDelete(Scenes.m_pList[0], g_pConsoleTrigger, true);
-    g_pConsoleTrigger = 0;
+    AurPartTriggerDelete(Scenes.m_pList[0], parttrigger, true);
+    parttrigger = 0;
     return "OK, deleted the trigger from the scene";
 }
 
@@ -4484,9 +4483,12 @@ char* setscale(char* sArguments)
     return "SUCCESS";
 }
 
+#endif
+
+// Dead code: not in the PC executable
 char* addtrigger(char* sArguments)
 {
-    if (g_pConsoleTrigger)
+    if (parttrigger)
         return "Test trigger already exists";
     Scene* pScene = Scenes.m_pList[0];
     int bHitCheck = 1;
@@ -4502,15 +4504,17 @@ char* addtrigger(char* sArguments)
     lstVertices.Add(Vector(8.2f, 6.2f, 1.0f));
     lstVertices.Add(Vector(4.9f, 9.0f, 1.0f));
     lstVertices.Add(Vector(9.5f, 9.0f, 1.0f));
-    g_pConsoleTrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
+    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
     lstVertices.m_nCount = 0;
     lstVertices.Add(Vector(0.0f, 0.0f, 1.0f));
     lstVertices.Add(Vector(1.0f, 0.0f, 4.0f));
     lstVertices.Add(Vector(6.0f, 7.0f, 5.0f));
     lstVertices.Add(Vector(0.0f, 1.0f, 10.0f));
-    g_pConsoleTrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
+    parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
     return "OK, added the trigger to the scene";
 }
+
+#ifdef _XBOX
 
 extern float ViewAngle;
 extern float clipnear;

@@ -840,13 +840,16 @@ ConsoleFunc ConFToggleMovieNotification("ToggleMovieNotification", ToggleMovieNo
 ConsoleFunc ConFToggleLiveContentIgnore("ToggleLiveContentIgnore", ToggleLiveContentIgnore);
 #endif
 
-#if defined(_XBOX) && defined(_DEBUG)
+#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "worldtimer.h"
 #include "exoinput.h"
 #include "twodimarray.h"
 
 extern BOOL g_bEnableScreenCapture;
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 char* fps(char* szArgs)
 {
@@ -885,6 +888,10 @@ char* fps(char* szArgs)
     return szFPS;
 }
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* MacroRecord(char* szArgs)
 {
     if (*szArgs == 0)
@@ -899,13 +906,19 @@ char* MacroRecord(char* szArgs)
     g_pAppManager->GetClientExoApp()->SetCaptureEvents("");
     return "Finished Macro recording";
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* MacroStop(char* szArgs)
 {
     g_pAppManager->GetClientExoApp()->SetCaptureEvents("");
     return "Finished Macro recording";
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* MacroPlay(char* szArgs)
 {
     if (g_pAppManager->GetClientExoApp()->GetCaptureEvents())
@@ -917,6 +930,9 @@ char* MacroPlay(char* szArgs)
     g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 int keyboardmode(char* szArgs)
 {
@@ -935,6 +951,10 @@ int keyboardmode(char* szArgs)
     return g_pExoInput->GetKeyboardMode() != 0;
 }
 
+#endif
+
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* PlayMovie(char* szArgs)
 {
     if (*szArgs == 0)
@@ -949,7 +969,10 @@ char* PlayMovie(char* szArgs)
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     return "Playing movie...";
 }
+#endif
 
+#if !defined(_XBOX) || defined(_DEBUG)
+// Dead code: not in the PC executable
 char* Binarize2DA(char* szArgs)
 {
     static char szResult[256];
@@ -1005,6 +1028,9 @@ char* Binarize2DA(char* szArgs)
     }
     return szResult;
 }
+#endif
+
+#if defined(_XBOX) && defined(_DEBUG)
 
 ConsoleFunc ConFfps("fps", fps);
 ConsoleFunc ConFMacroRecord("MacroRecord", MacroRecord);
