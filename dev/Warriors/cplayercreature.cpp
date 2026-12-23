@@ -1832,9 +1832,9 @@ void CPlayerCreature::Update()
         else
         {
             float fCombatRunSpeed = m_pAppearance->m_fCombatRunSpeed;
-
             float fSpeed = m_pAppearance->m_fReserved56;
-            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed / GetAppearance()->m_fReserved60 * fCombatRunSpeed);
+            float fBase = m_pAppearance->m_fReserved60;
+            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed / fBase * fCombatRunSpeed);
         }
     }
     if (GetStatus(STATUS_FOCUS_MODE) && !GetStatus(STATUS_NO_COMBAT_WALK))
