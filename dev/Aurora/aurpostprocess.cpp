@@ -1667,11 +1667,10 @@ void PostProcessModel(Model* pModel)
     {
         if (pModel->m_pRootNode != 0)
         {
-            int i;
             if (pModel->m_Classification.m_bAllRooms)
             {
                 PostProcessModelRecursive(pModel->m_pRootNode, 0, pModel, false);
-                for (i = 0; i < pModel->m_pRootNode->m_lChildren.m_nCount; i++)
+                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.m_nCount; i++)
                 {
                     MdlNode* pChild = pModel->m_pRootNode->m_lChildren[i];
                     if (IsNonShadowedRoomGobName(pChild->TranslateNodeName(), pModel->m_sName) ||
@@ -1695,7 +1694,7 @@ void PostProcessModel(Model* pModel)
             }
 
             char sBuffer[512];
-            for (i = 0; i < g_ModelParsingFlags.m_lTransitionSnaps.m_nCount; i++)
+            for (int i = 0; i < g_ModelParsingFlags.m_lTransitionSnaps.m_nCount; i++)
             {
                 TransitionSnap_PostProcess* pParsed = g_ModelParsingFlags.m_lTransitionSnaps[i];
                 MdlNode* pFirst = findnode(pModel->m_pRootNode, pParsed->m_sFirstNode);
@@ -1717,7 +1716,7 @@ void PostProcessModel(Model* pModel)
             }
             if (pModel->m_pSupermodel != 0)
             {
-                for (i = 0; i < pModel->m_pSupermodel->m_lTransitionSnaps.m_nCount; i++)
+                for (int i = 0; i < pModel->m_pSupermodel->m_lTransitionSnaps.m_nCount; i++)
                 {
                     TransitionSnap& super = pModel->m_pSupermodel->m_lTransitionSnaps[i];
                     MdlNode* pFirst = findnode(pModel->m_pRootNode, super.m_pFirstNode->TranslateNodeName());
@@ -1733,7 +1732,7 @@ void PostProcessModel(Model* pModel)
                     }
                 }
             }
-            for (i = pModel->m_lTransitionSnaps.m_nCount - 1; i >= 0; i--)
+            for (int i = pModel->m_lTransitionSnaps.m_nCount - 1; i >= 0; i--)
             {
                 for (int j = 0; j < i; j++)
                 {
@@ -1744,7 +1743,7 @@ void PostProcessModel(Model* pModel)
                     }
                 }
             }
-            for (i = 0; i < pModel->m_lTransitionSnaps.m_nCount; i++)
+            for (int i = 0; i < pModel->m_lTransitionSnaps.m_nCount; i++)
             {
                 TransitionSnap& snap = pModel->m_lTransitionSnaps[i];
                 Vector vFirstPosition;
