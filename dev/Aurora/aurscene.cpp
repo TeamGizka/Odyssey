@@ -2305,7 +2305,7 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
     List<Vector> lstPositions;
     lstPositions.SetSize(lstSingleEmitters.m_nCount);
     for (i = 0; i < lstSingleEmitters.m_nCount; i++)
-        lstPositions.m_pList[i] = lstSingleEmitters.m_pList[i]->GetPosition();
+        lstPositions[i] = lstSingleEmitters[i]->GetPosition();
     List<Vector> lstUniquePositions;
     List<int> lstMap;
     RemoveDuplicatePoints(lstPositions, EMITTER_SAME_POSITION_TOLERANCE, lstUniquePositions, lstMap);
@@ -2314,8 +2314,9 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
         lstMultipleEmitters.Add(new MultipleSingleEmitterContainer(lstUniquePositions.m_pList[lstMap.m_pList[i]]));
     for (i = 0; i < lstSingleEmitters.m_nCount; i++)
     {
-        lstMultipleEmitters.m_pList[lstMap.m_pList[i]]->AddEmitter(*lstSingleEmitters.m_pList[i]->GetEmitterList());
-        delete lstSingleEmitters.m_pList[i];
+        SingleEmitterContainer* pSingle = lstSingleEmitters[i];
+        lstMultipleEmitters[lstMap[i]]->AddEmitter(*pSingle->GetEmitterList());
+        delete pSingle;
     }
     List<ISortEmittersContainer*> lstContainers(lstMultipleEmitters.m_nCount + lstGobEmitters.m_nCount);
     for (i = 0; i < lstMultipleEmitters.m_nCount; i++)
