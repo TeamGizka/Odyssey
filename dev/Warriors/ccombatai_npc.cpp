@@ -3431,10 +3431,10 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             }
             break;
         case COMBATAI_ELEMENT_ATTACK:
-            if (pCombatAI->CanExecuteMove(m_lElements[m_lElements.GetSize() - 1].m_nMove))
+            int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
+            if (pCombatAI->CanExecuteMove(nMove))
             {
-                int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
-                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteMoveByLineNumber(nMove, pCreature);
+                g_pAppBase->m_pCombat->m_pCombatStyles->ExecuteMoveByLineNumber(m_lElements[m_lElements.GetSize() - 1].m_nMove, pCreature);
                 m_bMoveExecuted = TRUE;
                 m_bMovedAway = FALSE;
                 pCombatAI->m_bCheckLineOfSight = FALSE;
