@@ -2389,27 +2389,27 @@ void CPanelWorldMap::PlacePlayerInArea()
     EXOWARNING(pPlayer, "CPanelWorldMap::PlacePlayerInArea - PlayerCreature is NULL");
     Vector vPosition = pPlayer->m_cPositional.m_vPosition;
     CGuiExtent cMap = m_cAreaMapExtent;
-    int nValue;
     int nMinX = m_pWorldMapTable->GetINTEntry(nRow, 3);
     int nMaxY = m_pWorldMapTable->GetINTEntry(nRow, 4);
-    int nMinY = m_pWorldMapTable->GetINTEntry(nRow, 6, &nValue) ? nValue : 0;
-    int nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5)) - nMinX;
-    int nHeight = nMaxY - (m_pWorldMapTable->GetINTEntry(nRow, 6));
-    float fX = (vPosition.m_fX - nMinX) / nWidth;
-    float fY = (vPosition.m_fY - nMinY) / nHeight;
+    int nMinY = m_pWorldMapTable->GetINTEntry(nRow, 6);
+    CGuiExtent cWorld;
+    cWorld.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5)) - nMinX;
+    cWorld.m_nHeight = nMaxY - (m_pWorldMapTable->GetINTEntry(nRow, 6));
+    float fX = (vPosition.m_fX - nMinX) / cWorld.m_nWidth;
+    float fY = (vPosition.m_fY - nMinY) / cWorld.m_nHeight;
     if (m_lAreas[m_nCurrentArea]->m_bFlipped)
     {
         fX = 1.0f - fX;
         fY = 1.0f - fY;
     }
-    CGuiExtent cArea = m_lblPlayerArea.m_cExtent;
     int nX = cMap.m_nLeft + (int)(cMap.m_nWidth * fX);
     int nY = cMap.m_nTop + (int)((1.0f - fY) * cMap.m_nHeight);
+    CGuiExtent cArea = m_lblPlayerArea.m_cExtent;
     cArea.m_nLeft = nX - (cArea.m_nWidth >> 1);
     cArea.m_nTop = nY - (cArea.m_nHeight >> 1);
     CGuiExtent cPlayer = m_lblPlayer.m_cExtent;
-    cPlayer.m_nTop = nY - (cPlayer.m_nHeight >> 1);
     cPlayer.m_nLeft = nX - (cPlayer.m_nWidth >> 1);
+    cPlayer.m_nTop = nY - (cPlayer.m_nHeight >> 1);
     m_lblPlayerArea.SetExtent(cArea);
     m_nPlayerX = nX;
     m_nPlayerY = nY;
