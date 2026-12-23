@@ -1140,8 +1140,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     }
     m_fBallAngle += m_fBallSpeed * fDeltaTime;
 
-    int nBall;
-    for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+    for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
         Vector vOffset;
         vOffset.m_fY = -m_apBalls[nBall]->m_fDistance;
@@ -1156,7 +1155,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
         if (m_fPrepareTime > 5.0f && !m_bFired)
         {
             m_bFired = true;
-            for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+            for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
                 m_apBalls[nBall]->m_bSpinning = false;
                 CMGSpiritBossBall* pBall = m_apBalls[nBall];
@@ -1174,7 +1173,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
         if (m_fPrepareTime > 5.8f && !m_bFinished)
         {
             m_bFinished = true;
-            for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+            for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
                 CMGSpiritBossBall* pBall = m_apBalls[nBall];
                 if (pBall->m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && pBall->IsAlive())
@@ -1186,7 +1185,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
         }
         if (m_fPrepareTime > 8.0f)
         {
-            for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+            for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
                 m_apBalls[nBall]->m_bSpinning = true;
             }
@@ -1203,7 +1202,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
         if (m_fSpawnTime > 2.0f)
         {
             m_fSpawnTime = 0.0f;
-            for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
+            for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
                 if (!m_apBalls[nBall]->IsAlive())
                 {
