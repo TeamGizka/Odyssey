@@ -873,7 +873,8 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
     pGFF->WriteFieldDWORD64(&cCampaignStruct, GetPlayedTime(), "TimePlayed", 0);
     pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
     pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
-    pGFF->WriteFieldDWORD(&cCampaignStruct, g_pExoBase->m_nRandomSeed, "RandomSeed");
+    unsigned long nRandomSeed = g_pExoBase->m_nRandomSeed;
+    pGFF->WriteFieldDWORD(&cCampaignStruct, nRandomSeed, "RandomSeed");
     m_cVarTable.SaveVarTable(pGFF, &cCampaignStruct);
     g_pRules->m_cFactions.SaveOverrideList(pGFF);
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
@@ -931,24 +932,27 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         pGFF->WriteFieldCResRef(&cMiniGameStruct, m_pMiniGames[nMiniGame], "ResRef");
     }
 
-    CResList cHistoryList;
-    CResStruct cHistoryStruct;
-    CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
-    unsigned int nHistory = lHistory.GetSize();
-    if (nHistory > 0 && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
+    // The conversation history
     {
-        CExoLocString lsNoSpeaker;
-        CExoLocString lsNoText;
-        CResRef cNoSoundBank;
-        int nStart = g_pAppBase->GetCampaign()->m_nConversationHistoryStart;
-        for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
+        CResList cHistoryList;
+        CResStruct cHistoryStruct;
+        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+        unsigned int nHistory = lHistory.GetSize();
+        if (nHistory > 0 && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
         {
-            if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
+            CExoLocString lsNoSpeaker;
+            CExoLocString lsNoText;
+            CResRef cNoSoundBank;
+            int nStart = g_pAppBase->GetCampaign()->m_nConversationHistoryStart;
+            for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
             {
-                int nIndex = (nStart + nEntry) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
-                pGFF->WriteFieldCExoLocString(&cHistoryStruct, lHistory[nIndex]->m_lsSpeaker, "Speaker", CExoLocString());
-                pGFF->WriteFieldCExoLocString(&cHistoryStruct, lHistory[nIndex]->m_lsText, "Text", CExoLocString());
-                pGFF->WriteFieldCResRef(&cHistoryStruct, lHistory[nIndex]->m_cSoundBank, "SoundBank", "");
+                if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
+                {
+                    int nIndex = (nStart + nEntry) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+                    pGFF->WriteFieldCExoLocString(&cHistoryStruct, lHistory[nIndex]->m_lsSpeaker, "Speaker", CExoLocString());
+                    pGFF->WriteFieldCExoLocString(&cHistoryStruct, lHistory[nIndex]->m_lsText, "Text", CExoLocString());
+                    pGFF->WriteFieldCResRef(&cHistoryStruct, lHistory[nIndex]->m_cSoundBank, "SoundBank", "");
+                }
             }
         }
     }
@@ -1057,10 +1061,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
 //
 //
 //
