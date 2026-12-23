@@ -9627,10 +9627,6 @@ BOOL CCreature::AttachAreaStuntModel()
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x004BC7F0
 void CCreature::LookAtNearestObject()
@@ -9819,9 +9815,10 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
             nBlocked = nReduction;
         }
     }
+    float fTaken;
     if (nBlocked < fDamage)
     {
-        float fTaken = fDamage;
+        fTaken = fDamage;
         switch (nDamageType)
         {
         case CREATURE_STAT_DRUNK:
@@ -9837,16 +9834,19 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
             }
             break;
         }
-        if (fTaken > 0.0f && AsCPlayerCreature())
-        {
-            fTaken = AsCPlayerCreature()->GetAmulet().AdjustDamage(fTaken, nDamageType);
-            fTaken *= g_pAppBase->GetGameOptions()->m_afDamageTakenModifier[g_pAppBase->GetGameOptions()->m_nCombatDifficulty];
-            return max(fTaken, 1.0f);
-        }
-        return fTaken;
     }
-    bBlocked = TRUE;
-    return 0.0f;
+    else
+    {
+        bBlocked = TRUE;
+        fTaken = 0.0f;
+    }
+    if (fTaken > 0.0f && AsCPlayerCreature())
+    {
+        fTaken = AsCPlayerCreature()->GetAmulet().AdjustDamage(fTaken, nDamageType);
+        fTaken *= g_pAppBase->GetGameOptions()->m_afDamageTakenModifier[g_pAppBase->GetGameOptions()->m_nCombatDifficulty];
+        fTaken = max(fTaken, 1.0f);
+    }
+    return fTaken;
 }
 
 // PC 0x004BD1C0
