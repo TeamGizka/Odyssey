@@ -2030,7 +2030,7 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     }
     else
     {
-        fValue = fMax * 0.5f + (fGamma - 1.0f) * 0.5f * (fMax * 0.5f);
+        fValue = fMax * 0.5f + (((fGamma - 1.0f) * 0.5f) * (fMax * 0.5f));
     }
     fValue = fMax - fValue;
     m_sldBright.SetCurValue((int)fValue);
