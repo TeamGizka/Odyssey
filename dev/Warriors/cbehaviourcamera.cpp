@@ -820,7 +820,7 @@ int CCameraKingdom::Control(float fTimeStep)
         }
         else
         {
-            m_vTargetPosition.m_fZ += m_fTargetHeight + m_fHeightOffset;
+            m_vTargetPosition.m_fZ += (m_fTargetHeight + m_fHeightOffset);
         }
         m_vLastTargetDirection = m_vTargetDirection;
         m_vTargetDirection = m_pTarget->GetOrientation().ydir();
