@@ -2283,16 +2283,18 @@ void CPlayerCreature::PlayReadyToPauseAnimation()
             if (GetMind() > GetBody() && GetMind() > GetSpirit())
             {
                 SetAnimation(ANIMATION_READY_TO_PAUSE_MIND, 0.0f, ANIMATION_PLAY_TRANSITION, 0.0f, NULL);
+                SetAnimation(ANIMATION_PAUSE, 1.0f, ANIMATION_PLAY_LOOPING, 0.0f, NULL);
             }
             else if (GetSpirit() > GetBody() && GetSpirit() > GetMind())
             {
                 SetAnimation(ANIMATION_READY_TO_PAUSE_SPIRIT, 0.0f, ANIMATION_PLAY_TRANSITION, 0.0f, NULL);
+                SetAnimation(ANIMATION_PAUSE, 1.0f, ANIMATION_PLAY_LOOPING, 0.0f, NULL);
             }
             else
             {
                 SetAnimation(ANIMATION_READY_TO_PAUSE_BODY, 0.0f, ANIMATION_PLAY_TRANSITION, 0.0f, NULL);
+                SetAnimation(ANIMATION_PAUSE, 1.0f, ANIMATION_PLAY_LOOPING, 0.0f, NULL);
             }
-            SetAnimation(ANIMATION_PAUSE, 1.0f, ANIMATION_PLAY_LOOPING, 0.0f, NULL);
         }
     }
 }
@@ -4479,8 +4481,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
-//
 //
 //
 //

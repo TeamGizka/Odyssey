@@ -431,15 +431,6 @@ public:
         }
         return m_nBody;
     }
-    // PC 0x00423E00
-    unsigned long GetMind()
-    {
-        if (m_nMind < 1)
-        {
-            return 1;
-        }
-        return m_nMind;
-    }
     // PC 0x00423E20
     unsigned long GetSpirit()
     {
@@ -448,6 +439,15 @@ public:
             return 1;
         }
         return m_nSpirit;
+    }
+    // PC 0x00423E00
+    unsigned long GetMind()
+    {
+        if (m_nMind < 1)
+        {
+            return 1;
+        }
+        return m_nMind;
     }
     int UpdateCheckArea();
     class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
