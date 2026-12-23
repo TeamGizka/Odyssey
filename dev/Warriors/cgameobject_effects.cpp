@@ -319,11 +319,12 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
 {
     CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
     BOOL bRemoved = FALSE;
+    CExoArrayList<CGameEffect*>& lEffects = m_lEffects;
 
     int i = 0;
-    while (i < m_lEffects.num)
+    while (i < lEffects.num)
     {
-        CGameEffect* pEffect = m_lEffects[i];
+        CGameEffect* pEffect = lEffects[i];
         if (pEffect->m_nID == nID)
         {
             CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
@@ -331,14 +332,14 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
             if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
                 int nIndex;
-                for (nIndex = 0; nIndex < m_lEffects.num; nIndex++)
+                for (nIndex = 0; nIndex < lEffects.num; nIndex++)
                 {
-                    if (m_lEffects[nIndex] == pEffect)
+                    if (lEffects[nIndex] == pEffect)
                     {
                         break;
                     }
                 }
-                m_lEffects.DelIndex(nIndex);
+                lEffects.DelIndex(nIndex);
                 delete pEffect;
                 bRemoved = TRUE;
                 if (pCreator && pCreator->GetCGameObject_Effects())
