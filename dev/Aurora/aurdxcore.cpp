@@ -1671,26 +1671,21 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
 //
 //
 //
-//
-//
+        bool bPowerOfTwo = false;
         if (pTexture == NULL && pMaterial == NULL && pD3DTexture == NULL)
         {
             cm_lpd3dDevice->SetTexture(0, NULL);
             cm_nD3DCurrentTID[0] = 0;
         }
-        else if (pD3DTexture != NULL)
-        {
-            // A texture of the device: its size is not known, so it is clamped.
-            hResult = cm_lpd3dDevice->SetTexture(0, pD3DTexture);
-            RenderSystem::LogError(hResult, __FILE__, __LINE__);
-            cm_nD3DCurrentTID[0] = 0;
-            Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
-            Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
-        }
         else
         {
-            bool bPowerOfTwo;
-            if (pTexture != NULL)
+            if (pD3DTexture != NULL)
+            {
+                hResult = cm_lpd3dDevice->SetTexture(0, pD3DTexture);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+                cm_nD3DCurrentTID[0] = 0;
+            }
+            else if (pTexture != NULL)
             {
                 int nWidth = pTexture->GetWidth();
                 int nHeight = pTexture->GetHeight();
@@ -1715,6 +1710,11 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
                 Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
             }
         }
+//
+//
+//
+//
+//
 
 //
 //
