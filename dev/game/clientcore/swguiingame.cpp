@@ -83,7 +83,7 @@ CSWGuiControllerLossBox::CSWGuiControllerLossBox(CSWGuiManager* pManager)  // Xb
 #include "clientexoappinternal.h"
 void ExoXboxLaunch(KOTOR_LAUNCH_DATA* pParams, const char* pszModuleName);
 
-void CSWGuiMessageBox::OnRestart(CSWGuiControl* pControl)  // Xbox 0x0004D1A0
+void CSWGuiMessageBox::OnLoadError(CSWGuiControl* pControl)  // Xbox 0x0004D1A0
 {
     KOTOR_LAUNCH_DATA cParams;
     cParams.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_NONE;
@@ -97,13 +97,13 @@ void CSWGuiMessageBox::OnRestart(CSWGuiControl* pControl)  // Xbox 0x0004D1A0
     ExoXboxLaunch(&cParams, NULL);
 }
 
-void CSWGuiMessageBox::ShowLoadError(unsigned long nStrRef)  // Xbox 0x0004D260
+void CSWGuiMessageBox::DisplayLoadError(unsigned long nStrRef)  // Xbox 0x0004D260
 {
     SetAllowCancel(FALSE);
     SetMessage(nStrRef);
     g_pExoInput->SetActive(FALSE);
     m_pCallbackObject = this;
-    m_pCallback = (CSWGuiHandler)&CSWGuiMessageBox::OnRestart;
+    m_pCallback = (CSWGuiHandler)&CSWGuiMessageBox::OnLoadError;
     m_pCallbackControl = NULL;
 }
 #endif

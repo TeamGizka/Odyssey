@@ -1630,7 +1630,7 @@ void CSWSEncounter::AIUpdate()
     }
     m_nLastUpdateCalendarDay = nNowDay;
     m_nLastUpdateTimeOfDay = nNowTime;
-    m_nElapsedTime = nDiffTime;
+    m_nAIUpdateDifference = nDiffTime;
 
     int nSpawnOption = m_nSpawnOption;
     if (nSpawnOption == SPAWN_OPTION_CONTINUOUS && m_bReset == TRUE &&

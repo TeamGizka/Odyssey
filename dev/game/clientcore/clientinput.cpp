@@ -3000,7 +3000,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
         float fLeft = g_pExoInput->PollInput(35, INPUT_CLASS_MINIGAME);
         float fButtonX = fRight - fLeft;
         float fX = min(1.0f, max(-1.0f, fButtonX + fPadX + fStickX));
-        pMiniGame->UpdateAxis(fX, fY, fTimeStep);
+        pMiniGame->UpdateJoystick(fX, fY, fTimeStep);
         pMiniGame->Control(fTimeStep);
     }
 }

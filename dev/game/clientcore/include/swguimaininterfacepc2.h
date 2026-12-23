@@ -259,7 +259,7 @@ public:
     BOOL m_bToolTipDirty;
 #else
     Vector m_vBackColor;
-    void SetDestination(int nPosition, int nCount, CSWGuiManager* pManager);
+    void SetupGoto(int nPosition, int nCount, CSWGuiManager* pManager);
 #endif
     void Adjust(float);
     void DrawStack(float fElapsed, BOOL bLarge, BOOL bBuff);

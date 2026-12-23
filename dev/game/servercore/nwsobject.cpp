@@ -661,7 +661,7 @@ void CSWSObject::RemoveEffectTarget(OBJECT_ID oidTarget)
 // PC 0x004F9250 GOG 0x00508A40 Xbox 0x001A7440
 BOOL CSWSObject::StartDialog(OBJECT_ID oidTarget,
                              const CExoString& sDialogResRef,
-                             int nConversationType)
+                             BOOL bPrivateConversation)
 {
     CGameObject* pTarget = NULL;
     OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
@@ -712,7 +712,7 @@ BOOL CSWSObject::StartDialog(OBJECT_ID oidTarget,
             }
             delete pGFF;
             CSWSDialog* pDialog = m_pDialog;
-            pDialog->m_nConversationType = nConversationType;
+            pDialog->m_bPrivate = bPrivateConversation;
             g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalDialogState(1);
             CExoString sDialog;
             cDialogResRef.CopyToString(sDialog);
@@ -1584,7 +1584,7 @@ int CSWSObject::DoSpellLevelAbsorption(CSWSObject* pCaster)  // PC 0x004FB4F0 GO
         CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpellId);
         if (pSpell != NULL)
         {
-            BOOL bFromItem = pCaster->AsSWSCreature()->m_bCasterLevelOverride;
+            BOOL bFromItem = pCaster->AsSWSCreature()->m_bLastItemCastSpell;
             int nClass = CSWClass::CCLASS_INVALID;
             if (bFromItem != TRUE)
             {

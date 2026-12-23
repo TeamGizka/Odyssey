@@ -46,7 +46,7 @@ public:
     float m_fYawOffset;
     float m_fPitchOffset;
     int m_nActiveShot;
-    int m_nDialogType;
+    BOOL m_bOldHitCheck;
     int m_nCameraState;
     Vector m_vCameraPosition;
     Quaternion m_qCameraOrientation;
@@ -64,7 +64,7 @@ public:
         return AUR_BEHAVIOR_CAMERA_DIALOG;
     }
 
-    CSWBehaviorCameraDialog(CAurObject* pObject, int nDialogType);
+    CSWBehaviorCameraDialog(CAurObject* pObject, BOOL bOldHitCheck);
     void SetShot(int nShot, Vector vPosition, Quaternion qOrientation,
                  float fCameraYaw);
     void ApplyCameraShot();

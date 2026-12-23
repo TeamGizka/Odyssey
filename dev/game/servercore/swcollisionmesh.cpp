@@ -26,7 +26,7 @@ inline void CSWCollisionMesh::GetFaceVertex(int nIndex, int nCorner,
 #include "nwdoorsurfacemesh.h"
 #include "aurconsole.h"
 
-BOOL ConvertRoomWalkMeshes(const CResRef& cLayout, const CExoString& sDirectory)
+BOOL CSWCollisionMesh::ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory)
 {
     CExoString sLayout;
     CExoString sPath;
@@ -73,14 +73,14 @@ static char* ConvertRooms(char* szArgs)
     int nSpace = sArgs.Find(' ');
     sLayout = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
-    if (ConvertRoomWalkMeshes(CResRef(sLayout), sArgs) == TRUE)
+    if (CSWCollisionMesh::ConvertRooms(CResRef(sLayout), sArgs) == TRUE)
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 
-int ConvertDoorWalkMeshes(const CResRef& cDoor, const CExoString& sDirectory)
+BOOL CSWCollisionMesh::ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory)
 {
     CExoString sFile;
     CExoString sDoor;
@@ -121,14 +121,14 @@ static char* ConvertDoor(char* szArgs)
     int nSpace = sArgs.Find(' ');
     sDoor = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
-    if (ConvertDoorWalkMeshes(CResRef(sDoor), sArgs) == 1)
+    if (CSWCollisionMesh::ConvertDoor(CResRef(sDoor), sArgs) == 1)
     {
         return "SUSSESS";
     }
     return "FAILURE";
 }
 
-int ConvertPlaceableWalkMesh(const CResRef& cPlaceable, const CExoString& sDirectory)
+int CSWCollisionMesh::ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory)
 {
     CExoString sFile;
     CExoString sPlaceable;
@@ -162,7 +162,7 @@ static char* ConvertPlaceable(char* szArgs)
     int nSpace = sArgs.Find(' ');
     sPlaceable = sArgs.Left(nSpace);
     sArgs = sArgs.Right(sArgs.GetLength() - nSpace - 1);
-    if (ConvertPlaceableWalkMesh(CResRef(sPlaceable), sArgs) == 1)
+    if (CSWCollisionMesh::ConvertPlaceable(CResRef(sPlaceable), sArgs) == 1)
     {
         return "SUSSESS";
     }

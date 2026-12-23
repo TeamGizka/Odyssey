@@ -259,7 +259,7 @@ void CSWCAmbientSound::PlayMusic(BOOL bPlay)
 #else
                 if (m_bDaytime)
                 {
-                    if (m_pMusicSource->GetStreamingMusicForMovie())
+                    if (m_pMusicSource->IsStreamingMusicForMovie())
                     {
                         CExoString sFileName;
                         sFileName.Format("HD0:STREAMMUSIC\\%s", m_MusicDay.m_sSound.CStr());
@@ -289,7 +289,7 @@ void CSWCAmbientSound::PlayMusic(BOOL bPlay)
                 }
                 else
                 {
-                    if (m_pMusicSource->GetStreamingMusicForMovie())
+                    if (m_pMusicSource->IsStreamingMusicForMovie())
                     {
                         CExoString sFileName;
                         sFileName.Format("HD0:STREAMMUSIC\\%s", m_MusicNight.m_sSound.CStr());

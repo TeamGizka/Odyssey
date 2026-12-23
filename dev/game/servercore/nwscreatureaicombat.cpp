@@ -166,7 +166,7 @@ void CSWSCreature::InitializeNewAttackTarget(OBJECT_ID oidTarget,
     m_oidCurrentActionTarget = oidTarget;
     SetAttemptedAttackTarget(oidTarget);
     m_pcCombatRound->UpdateAttackTargetForAllActions(oidTarget);
-    m_bNewAttackTarget = TRUE;
+    m_bPassiveAttackBehaviour = TRUE;
 }
 // PC 0x00603500 GOG 0x006034E0 Xbox 0x00204D00
 void CSWSCreature::ResolveSafeProjectile(int nAttack, int nProjectileType,
@@ -2868,7 +2868,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
             if (fDesiredRange * fDesiredRange - NWSCREATURE_ATTACK_RANGE_TOLERANCE_SQUARED > fDistanceSquared ||
                 (pTarget->AsSWSDoor() != NULL && fRetreatDistanceSquared > fDesiredRange * fDesiredRange))
                 bTooClose = TRUE;
-            if (m_bNewAttackTarget)
+            if (m_bPassiveAttackBehaviour)
             {
                 CancelAllCombatModes(1);
                 return ACTION_FAILED;

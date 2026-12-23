@@ -4825,7 +4825,7 @@ BOOL CSWSMessage::SendServerToPlayerInventory_UnequipCancel(
 // PC 0x00594CE0 GOG 0x00594D50 Xbox 0x0026FD80
 BOOL CSWSMessage::SendServerToPlayerLogin_Confirm(unsigned long nPlayerId)
 {
-    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_ACCEPTED, NULL, 0);
+    return SendServerToPlayerMessage(nPlayerId, MESSAGE_LOGIN, CSWCMessage::LOGIN_CONFIRM, NULL, 0);
 }
 
 // Dead code: not in the PC executable
@@ -7880,8 +7880,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     WriteBOOL(pCreature->m_bDriveMode);
                     if (pCreature->m_bDriveMode)
                     {
-                    float fPathTime = (float)(pCreature->m_fClientPathTime * 1.0f);
-                    WriteFLOAT(fPathTime);
+                    float fMoveFactor = (float)(pCreature->m_fDriveModeMoveFactor * 1.0f);
+                    WriteFLOAT(fMoveFactor);
                 }
                 }
                 nPoints += nFirst;

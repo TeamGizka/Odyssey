@@ -620,14 +620,8 @@ void CClientExoApp::SetCaptureEventPlayBack(const CExoString& sFileName)
 {
     m_pcExoAppInternal->SetCaptureEventPlayBack(sFileName);
 }
-
-// Dead code: not in the PC executable
-void CClientExoApp::SetCaptureEventPlayBackRate(int nRate)
-{
-    m_pcExoAppInternal->SetCaptureEventPlayBackRate(nRate);
-}
 // PC 0x00638A90 GOG 0x00638980
-void CClientExoApp::SetCaptureEventPlayBack(int nRate)
+void CClientExoApp::SetCaptureEventPlayBackRate(int nRate)
 {
     m_pcExoAppInternal->SetCaptureEventPlayBackRate(nRate);
 }

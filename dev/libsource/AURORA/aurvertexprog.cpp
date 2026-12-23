@@ -115,10 +115,10 @@ void AurVertexProgramMakeCurrent()
 }
 
 #ifndef _XBOX
-void GLRender::DrawElementsInShadow(unsigned int nProgram,  // PC 0x004CEB40 GOG 0x004CEC80
-                                    unsigned long nLength,
-                                    const char* sProgram,
-                                    unsigned long* pnProgram)
+void GLRender::LoadProgramNV(unsigned int nProgram,  // PC 0x004CEB40 GOG 0x004CEC80
+                             unsigned long nLength,
+                             const char* sProgram,
+                             unsigned long* pnProgram)
 {
     if (usearbvertexprograms != 0)
     {
@@ -180,7 +180,7 @@ static inline void DeleteVertexProgram(unsigned int nProgram, unsigned int* pnPr
 {
     if (GLRender::IsProgramNV(nProgram))
     {
-        GLRender::DeletePrograms(1, pnProgram);
+        GLRender::DeleteProgramsNV(1, pnProgram);
     }
 }
 
@@ -230,9 +230,9 @@ void VertexProgram::Enable(Part* pPart, bool bEnableLights)
     }
     else
     {
-        GLRender::GenPrograms(1, pnProgram);
+        GLRender::GenProgramsNV(1, pnProgram);
     }
-    GLRender::DrawElementsInShadow(*pnProgram, m_pFunction[bEnableLights], m_pDeclaration);
+    GLRender::LoadProgramNV(*pnProgram, m_pFunction[bEnableLights], m_pDeclaration);
 #else
     static char* lastProg;
     static bool wasLit;
@@ -300,9 +300,9 @@ void VertexProgram::Enable(Part* pPart, bool bEnableLights)
                 glBindProgramNV(GL_VERTEX_PROGRAM_NV, nProgram);
             }
 
-            GLRender::DrawElementsInShadow(m_nGLProgram,
-                                           strlen(m_sVertexProgram),
-                                           m_sVertexProgram, m_pProgram);
+            GLRender::LoadProgramNV(m_nGLProgram,
+                                    strlen(m_sVertexProgram),
+                                    m_sVertexProgram, m_pProgram);
             if (usearbvertexprograms)
                 AurGetVertexProgramARBError(m_sVertexProgram);
             if (pPart && bEnableLights && currentscene)

@@ -940,7 +940,7 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
     if (pGuiInGame->GetAreaTransitionObject() == OBJECT_INVALID ||
         vToHit * vToHit < vToTransition * vToTransition)
     {
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateAreaTransitionGUI(GetId(), vHit);
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowAreaTransition(GetId(), vHit);
     }
 #else
     if (pGuiInGame->m_oidAreaTransition == OBJECT_INVALID ||

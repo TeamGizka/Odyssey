@@ -413,7 +413,7 @@ public:
     void CreateHostileItemEntry(CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWSItem* pItem,
                                 CSWCPlaceable* pTarget);
     void GetHostileItems(CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWCPlaceable* pTarget);
-    static const unsigned long ACTION_SWITCH_WEAPONS_SECOND_SET = 0xFFFFFFFF;
+    static const unsigned long ACTION_SWITCH_WEAPONS_INSTANT = 0xFFFFFFFF;
     void CreateHostileItemEntry(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                                CSWSItem* pItem, CSWCCreature* pTarget);
     int CheckFeat(int nFeat1, int nFeat2, int nFeat3);
@@ -441,8 +441,8 @@ public:
     void EquipToInventorySlot(unsigned long nSlot, CSWCItem* pItem, BOOL bSuppressDraw);
     void SetEquippedItemID(unsigned long nSlot, OBJECT_ID oidItem);
     void HandleItemProperties(CSWCItem* pItem, unsigned long nSlot);
-    void SetLastInstant(unsigned long nSlot, int nLastInstant);
-    int GetLastInstant(unsigned long nSlot);
+    void SetLastInstant(unsigned long nSlot, BOOL bLastInstant);
+    BOOL GetLastInstant(unsigned long nSlot);
     OBJECT_ID GetAttackingWeapon(int nAttackType);
     void SetAppearance(CSWCCreatureAppearance* pAppearance, unsigned char nMode,
                        BOOL bUpdate);
@@ -807,7 +807,7 @@ public:
 
     OBJECT_ID m_oidVisibleRightWeapon;
     OBJECT_ID m_oidVisibleLeftWeapon;
-    int m_anLastInstant[EQUIPPED_ITEM_COUNT];
+    BOOL m_abLastInstant[EQUIPPED_ITEM_COUNT];
     CSWCCombatAttackData* m_apAttackData[2];
 
     BOOL m_bConjuringCreature;

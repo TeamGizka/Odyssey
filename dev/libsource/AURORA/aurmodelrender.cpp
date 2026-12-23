@@ -1982,12 +1982,12 @@ static inline void XbBindTexture(Aurora::AuroraEnableEnums nTarget, unsigned lon
         GLRender::BindTexture(nTarget, nTexture);
         return;
     }
-    g_pCurrentTextureState = NULL;
-    g_pCurrentTexture = NULL;
-    g_nCurrentTexture = 0;
+    GLRender::cm_pCurrentProcessingTextureInfo = NULL;
+    GLRender::cm_pCurrentProcessingTexture = NULL;
+    GLRender::cm_nCurrentProcessingTextureIndex = 0;
     GLRender::cm_pCurrentTexture[GLRender::cm_uiCurrentStage] = NULL;
     D3DDevice_SetTexture(GLRender::cm_uiCurrentStage, NULL);
-    GLRender::SetTextureStageFlag(GLRender::cm_uiCurrentStage, 0);
+    GLRender::SetCurrentStageTID(GLRender::cm_uiCurrentStage, 0);
 }
 
 static inline void XbSetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode)

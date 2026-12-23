@@ -68,7 +68,7 @@ int CSWBehaviorCameraDialog::GetLineOfActionSide(OBJECT_ID oidFirst,
 }
 // PC 0x0070FF90 GOG 0x0070FCE0 Xbox 0x00109D70
 CSWBehaviorCameraDialog::CSWBehaviorCameraDialog(CAurObject* pObject,
-                                                 int nDialogType)
+                                                 BOOL bOldHitCheck)
     : CAurBehavior(pObject)
 {
     m_fFirstHeight = 0.0f;
@@ -82,9 +82,9 @@ CSWBehaviorCameraDialog::CSWBehaviorCameraDialog(CAurObject* pObject,
     m_nActiveShot = 0;
     m_fYawOffset = 0.0f;
     m_fPitchOffset = 0.0f;
-    m_nDialogType = nDialogType;
+    m_bOldHitCheck = bOldHitCheck;
 #else
-    m_nDialogType = nDialogType;
+    m_bOldHitCheck = bOldHitCheck;
     m_fYawOffset = 0.0f;
     m_fPitchOffset = 0.0f;
     m_nActiveShot = 0;
@@ -159,7 +159,7 @@ void CSWBehaviorCameraDialog::GetCameraParameters(unsigned long nShot,
     {
         fYaw = -fYaw;
     }
-    if (m_nDialogType)
+    if (m_bOldHitCheck)
     {
         float fFirstHeadHeight = m_fFirstHeight;
         float fSecondHeadHeight = m_fSecondHeight;
@@ -302,7 +302,7 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
     Vector vMiddle = 0.5f * (vSecond - vFirst) + vFirst;
     vMiddle.m_fZ = (m_fFirstHeight - m_fSecondHeight) * 0.5f +
                   m_fFirstHeight + vMiddle.m_fZ;
-    if (!m_nDialogType)
+    if (!m_bOldHitCheck)
     {
         vFirst.m_fZ += m_fFirstHeight;
         vSecond.m_fZ += m_fSecondHeight;
@@ -352,7 +352,7 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
     int nSecondSideHits = m_pObject->GetScene()->HitCheck(
         vMiddle, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
-    if (!m_nDialogType)
+    if (!m_bOldHitCheck)
     {
         nSecondSideHits += m_pObject->GetScene()->HitCheck(
             vFirst, vPosition, &vHit, &hitInfo);
@@ -377,7 +377,7 @@ int CSWBehaviorCameraDialog::GetSideUnobstructed()
     int nFirstSideHits = m_pObject->GetScene()->HitCheck(
         vMiddle, vPosition, &vHit, &hitInfo);
     hitInfo.ClearOutput();
-    if (!m_nDialogType)
+    if (!m_bOldHitCheck)
     {
         nFirstSideHits += m_pObject->GetScene()->HitCheck(
             vFirst, vPosition, &vHit, &hitInfo);
@@ -423,7 +423,7 @@ int CSWBehaviorCameraDialog::AddCalculatedLineOfAction(OBJECT_ID oidFirst,
             (m_aLineOfAction[i].m_oidSecond == oidSecond &&
              m_aLineOfAction[i].m_oidFirst == oidFirst))
         {
-            if (m_nDialogType == 0)
+            if (m_bOldHitCheck == FALSE)
             {
                 return GetLineOfActionSide(oidFirst, oidSecond);
             }
@@ -472,7 +472,7 @@ int CSWBehaviorCameraDialog::Control(float fTimeStep)
         Vector vShotPosition = m_vCameraPosition;
         qOrientation = m_qCameraOrientation;
 
-        if (m_nDialogType)
+        if (m_bOldHitCheck)
         {
             if (m_nShot != FIXED_CAMERA_SHOT)
             {
@@ -665,7 +665,7 @@ void CSWBehaviorCameraDialog::SetShot(OBJECT_ID oidFirst,
     vMiddle.m_fZ = (m_fFirstHeight - m_fSecondHeight) * 0.5f +
                   vMiddle.m_fZ + m_fFirstHeight;
     Quaternion qOrientation;
-    if (m_nDialogType)
+    if (m_bOldHitCheck)
     {
         GetCameraParameters(nShot, nSide,
                             ((CAurObject*)m_pFirstObject)->GetPosition(),
@@ -695,7 +695,7 @@ void CSWBehaviorCameraDialog::SetShot(OBJECT_ID oidFirst,
         nHits = m_pObject->GetScene()->HitCheck(vMiddle, vPosition,
                                                       &vHit, &hitInfo);
         hitInfo.ClearOutput();
-        if (!m_nDialogType)
+        if (!m_bOldHitCheck)
         {
             nHits += m_pObject->GetScene()->HitCheck(vFirst, vPosition,
                                                            &vHit, &hitInfo);

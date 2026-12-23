@@ -419,7 +419,7 @@ public:
 
     void NoLog(...) {}
 
-    CExoString m_sLogDirectory;
+    CExoString m_sLogString;
     CExoDebugInternal* m_pcExoDebugInternal;
     BOOL m_bEnabled;
 };
@@ -1317,8 +1317,8 @@ public:
     BOOL GetHasStartedStreaming();
     BOOL GetPlayFailed();
     BOOL GetLooping();
-    BOOL Play(const CResRef& cResRef, unsigned short nResourceType, BOOL bLooping,
-              BOOL b3D, BOOL bReverb);
+    BOOL Play(const CResRef& cResRef, unsigned short nResourceType, BOOL bVoice,
+              BOOL bMusic, BOOL bCached);
     void Pause();
     void Resume();
     void SetLooping(BOOL bLooping);
@@ -1332,7 +1332,7 @@ public:
     void SetReverbEnabled(BOOL bEnabled);
     CResRef GetFilePlaying();
 #ifdef _XBOX
-    BOOL GetStreamingMusicForMovie();
+    BOOL IsStreamingMusicForMovie();
 
 
     void Set3D(BOOL b3D);

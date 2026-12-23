@@ -1424,7 +1424,7 @@ int CSWMiniGame::ClearObstacles()
 
 #ifdef _XBOX
 
-void CSWMiniGame::UpdateAxis(float fX, float fZ, float fTimeStep)  // Xbox 0x000BB2B0
+void CSWMiniGame::UpdateJoystick(float fX, float fZ, float fTimeStep)  // Xbox 0x000BB2B0
 {
     Vector vAxis(fX, 0.0f, fZ);
     UpdateAxis(vAxis, fTimeStep);

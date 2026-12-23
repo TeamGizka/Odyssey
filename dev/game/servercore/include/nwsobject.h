@@ -713,7 +713,7 @@ public:
     void AddEffectTarget(OBJECT_ID oidTarget);
     BOOL SendDialogReplies();
     BOOL StartDialog(OBJECT_ID oidObject, const CExoString& sDialogResRef,
-                     int nConversationType);
+                     BOOL bPrivateConversation);
     BOOL IsDialogDelay();
     BOOL SendDialogEntry(unsigned long nEntry);
     BOOL UpdateDialog();
@@ -923,7 +923,7 @@ public:
     unsigned long m_nLastAnimationCalendarDay;
     unsigned long m_nLastAnimationTimeOfDay;
 
-    unsigned long m_nElapsedTime;
+    unsigned long m_nAIUpdateDifference;
     unsigned long m_nWalkElapsedTime;
     int m_nAnimation;
     float m_fAnimSpeed;
@@ -965,7 +965,7 @@ public:
     int m_nInventoryDisturbType;
     OBJECT_ID m_oidLastSpeaker;
 
-    int m_nConversationType;
+    BOOL m_bPrivateConversation;
 
 
     CExoString m_sLastListenText;
@@ -1007,7 +1007,7 @@ public:
     BOOL m_bDeleteNoFade;
     BOOL m_bKeepCorpse;
     unsigned long m_nFadeOutTime;
-    unsigned long m_nFadeOutStartTime;
+    BOOL m_bMovedByPowerOrFeat;
     BOOL m_bDialogEnded;
     BOOL m_bPartyInteract;
 
@@ -1407,7 +1407,7 @@ public:
     };
     void ClearActivities(int nActivity);
     BOOL GetActivity(int nActivity);
-    int GetLastInstantEquip(unsigned long nSlot);
+    BOOL GetLastInstantEquip(unsigned long nSlot);
     float GetMovementRateFactor(BOOL bIncludeFeats = TRUE);
     void SetMovementRateFactor(float fMovementRateFactor);
     void PacifyCreature();
@@ -2048,7 +2048,7 @@ public:
 
     int m_nCombatStateTimer;
     BOOL m_bCombatStateHeld;
-    BOOL m_bNewAttackTarget;
+    BOOL m_bPassiveAttackBehaviour;
 
 
     BOOL m_bHasArms;
@@ -2150,9 +2150,9 @@ public:
     BOOL m_bLastSpellUnReadied;
 
 
-    BOOL m_bCasterLevelOverride;
-    int m_nCasterLevelOverride;
-    BOOL GetCasterLevelOverrideEnabled();
+    BOOL m_bLastItemCastSpell;
+    int m_nLastItemCastSpellLevel;
+    BOOL GetLastItemCastSpell();
     BOOL m_bItemCastSpellBroadcastAOO;
     BOOL m_bPickPocketAnimationPlayed;
     BOOL m_bPickPocketTransferStarted;
@@ -2169,7 +2169,7 @@ public:
     int m_nRestStartTime;
     int m_nRestHitPointsGained;
     int m_nRestForcePointsGained;
-    BOOL m_bUnlockObjectFacingSet;
+    BOOL m_bFacingAndAnimationDone;
     BOOL m_bDoorSaberAnimationPlayed;
     int m_nTotalDefenseStartDay;
     int m_nTotalDefenseStartTime;
@@ -2226,7 +2226,7 @@ public:
     unsigned short m_nAIState;
     unsigned char m_nAIStateAction;
     OBJECT_ID m_oidAIStateActee;
-    unsigned char m_nAITargetPriority;
+    unsigned char m_nAIStateOutput;
 
 
     unsigned long m_nActivity;
@@ -2236,7 +2236,7 @@ public:
     BOOL m_bLightsaberThrow;
     float m_fMovementRateFactor;
 
-    float m_fClientPathTime;
+    float m_fDriveModeMoveFactor;
     char m_nSpecialWalkAnimation;
 
     BOOL m_bDriveMode;
@@ -2307,8 +2307,8 @@ public:
     BOOL m_bVisibleListUpdatePending;
 
     int m_nAttackedPartyLeaderState;
-    int m_nLastInstantEquipLeft;
-    int m_nLastInstantEquipRight;
+    BOOL m_bLastInstantEquipLeft;
+    BOOL m_bLastInstantEquipRight;
     int m_nUseItemTimer;
 
 
@@ -2704,7 +2704,7 @@ public:
     void CancelCombat(BOOL bNotify);
     int GetTurnResistanceHD();
     BOOL AddAttackActions(OBJECT_ID oidTarget, unsigned short nSpecialAttack, int nAttackFlags,
-                          BOOL bNewAttackTarget, BOOL bClearActions, BOOL bAddToFront, BOOL bQueueAction, int nActionType,
+                          BOOL bPassive, BOOL bClearActions, BOOL bAddToFront, BOOL bQueueAction, int nActionType,
                           int nAnimation, int nAnimationTime, int nAttacks, BOOL bUseAttackResult,
                           int nAttackResult, int nAttackRollResult, int nDamage);
     BOOL AddStanceActions(int nStance, OBJECT_ID oidTarget, int nAttackFlags,
@@ -2771,7 +2771,7 @@ public:
     void SetPreDialogOrientation(Vector vOrientation);
     void GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                          unsigned char nSpikeType);
-    void SetLastInstantEquip(unsigned long nSlot, int nValue);
+    void SetLastInstantEquip(unsigned long nSlot, BOOL bLastInstant);
     BOOL AddHealActions(OBJECT_ID oidTarget, OBJECT_ID oidItem,
                         int nItemProperty = 0);
     int GetPauseReadyAnimation();
@@ -3109,12 +3109,6 @@ public:
     {
         m_nBodyBag = nBodyBag;
     }
-#ifdef _XBOX
-
-
-
-    void AddPrerequisiteSpells(unsigned long nSpell);
-#endif
 };
 #ifndef _XBOX
 #pragma pack(pop)

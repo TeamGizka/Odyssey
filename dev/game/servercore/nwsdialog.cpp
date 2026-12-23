@@ -224,7 +224,7 @@ void CSWSDialog::Cleanup()
     m_oidLastObject = OBJECT_INVALID;
     m_nCurrentPlayerGender = CTlkTable::GENDER_MALE;
     m_bMultiPCDialogViewOnly = FALSE;
-    m_nConversationType = 0;
+    m_bPrivate = FALSE;
 }
 // PC 0x005E59A0 GOG 0x005E59D0 Xbox 0x0001D080
 CSWSDialogStuntModel::CSWSDialogStuntModel()
@@ -1386,7 +1386,7 @@ CSWSDialog::CSWSDialog()
     m_pSpeakerMap = NULL;
     m_nSpeakerMap = 0;
     m_bMultiPCDialogViewOnly = FALSE;
-    m_nConversationType = 0;
+    m_bPrivate = FALSE;
     m_bEndPending = FALSE;
     m_bUnequipItems = FALSE;
     m_bUnequipHeadItem = FALSE;

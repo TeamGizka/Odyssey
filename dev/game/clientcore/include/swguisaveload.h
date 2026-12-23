@@ -77,8 +77,8 @@ public:
 #ifdef _XBOX
     void UpdateFreeBlocks();
     void ShowSaveError(unsigned long nStrRef);
-    void OnSaveErrorDone(CSWGuiControl* pControl);
-    void OnCorruptGameSelected(CSWGuiControl* pControl);
+    void ReloadGamesList(CSWGuiControl* pControl);
+    void CorruptGame(CSWGuiControl* pControl);
     void LaunchDashboard(CSWGuiControl* pControl);
     void PromptLaunchDashboard(CSWGuiControl* pControl);
     BOOL LoadPCAutoSave();

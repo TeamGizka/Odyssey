@@ -70,7 +70,7 @@ public:
                             OBJECT_ID oidTarget);
     BOOL IsCameraAnimated();
     BOOL CanUpdate();
-    void SetDialogCamera(int nDialogType);
+    void SetDialogCamera(BOOL bOldHitCheck);
     BOOL SetFreeLookCamera(OBJECT_ID oidTarget);
     int SetCombatCamera();
     BOOL SetNavigateCamera();
@@ -118,7 +118,7 @@ public:
     float m_fCameraTilt;
     float m_fCameraTurn;
     float m_fCameraZoom;
-    unsigned char m_nTimeOfDayHour;
+    unsigned char m_nMinutesPerHour;
     int m_nTimeYear;
     int m_nTimeMonth;
     int m_nTimeDay;

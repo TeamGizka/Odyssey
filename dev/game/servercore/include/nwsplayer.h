@@ -106,8 +106,8 @@ public:
 
     enum AreaLoadState
     {
-        AREA_LOAD_PENDING = 1,
-        AREA_LOAD_COMPLETE = 2
+        LOGIN_STATE_LOGIN_CONFIRMED = 1,
+        LOGIN_STATE_IN_GAME = 2
     };
 
     enum { GAME_OBJECT_UPDATE_INTERVAL = 200000 };
@@ -123,8 +123,8 @@ public:
 
     CSWSPlayer(unsigned long nPlayerId);
     BOOL GetIsAllowedToSave();
-    void SetAreaTransitionBMP(int nState, const CExoString& sBMP);
-    int GetAreaTransitionBMP() { return m_nAreaTransitionState; }
+    void SetAreaTransitionBMP(int nAreaTransitionBMP, const CExoString& sBMP);
+    int GetAreaTransitionBMP() { return m_nAreaTransitionBMP; }
     BOOL GetCharacterInfoFromIFO(unsigned char& nClassCount, int* pnClasses,
                                  unsigned char* pnClassLevels,
                                  unsigned long& nExperience);
@@ -148,11 +148,11 @@ public:
 
     CExoLinkedList<CLastUpdateObject>* m_pActiveObjectsLastUpdate;
     CExoLinkedList<CLastUpdatePartyObject>* m_pPartyObjectsLastUpdate;
-    int m_nAreaTransitionState;
-    CExoString m_sAreaTransitionBMP;
+    int m_nAreaTransitionBMP;
+    CExoString m_sAreaTransitionName;
 
     BOOL m_bFloatyEffects;
-    char m_nAreaLoadState;
+    char m_nLoginState;
     OBJECT_ID m_oidNWSObject;
 
 #ifdef _XBOX
@@ -162,7 +162,7 @@ public:
     unsigned long m_anLastGameObjectUpdateTime[2];
     OBJECT_ID m_oidLastControlledObject;
     OBJECT_ID m_oidPCObject;
-    BOOL m_bIsAllowedToSave;
+    BOOL m_bIsPrimaryPlayer;
     BOOL m_bModuleCharacterLoaded;
     int m_nModulePlayerIndex;
     BOOL m_bPlayModuleListingCharacters;

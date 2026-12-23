@@ -37,7 +37,7 @@ void CClientOptions::SetCameraMode(unsigned char nMode)
     m_nCameraMode = nMode;
     if (nMode == CAMERA_MODE_BG || nMode == CAMERA_MODE_CHASE)
     {
-        m_nCameraStyle = nMode;
+        m_nPreviousCameraMode = nMode;
     }
     if (nMode == CAMERA_MODE_DIALOG)
     {
@@ -50,7 +50,7 @@ void CClientOptions::ToggleCameraMode()
 {
     if (m_nCameraMode == CAMERA_MODE_EQ)
     {
-        SetCameraMode(m_nCameraStyle);
+        SetCameraMode(m_nPreviousCameraMode);
     }
     else
     {
@@ -739,7 +739,7 @@ void CClientOptions::SetVSync(unsigned long nVSync)
 // Dead code: not in the PC executable
 void CClientOptions::SetToolTipTimeDelay(float fDelay)
 {
-    m_fGuiScale = fDelay;
+    m_fToolTipDelay = fDelay;
     if (g_pGuiMan != NULL)
     {
         g_pGuiMan->m_fToolTipDelay = fDelay;
@@ -852,24 +852,24 @@ void CClientOptions::SetDefaultOptions()
 CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
 {
     m_nCameraMode = CClientOptions::CAMERA_MODE_ON_A_STICK;
-    m_nCameraStyle = 1;
+    m_nPreviousCameraMode = 1;
     m_nAmbientSoundOptions = DEFAULT_AMBIENT_SOUND_OPTIONS;
     m_nHideFadeGeometryMode = 0;
     m_nGoreLevel = 2;
-    m_bVideoOption = 1;
-    m_bAutoDetectVideo = 0;
+    m_bCameraShake = 1;
+    m_bAlwaysRun = 0;
     m_bFullScreen = 0;
-    m_bPlayMovies = 1;
-    m_bPlaySounds = 1;
+    m_bTimedEventDisplay = 1;
+    m_bScreenEdgeCameraTurn = 1;
     m_nObjectShadowMode = OBJECT_SHADOWS_ALL;
-    m_fCameraDistance = 3.0f;
-    m_fCameraHeight = 1.0f;
+    m_fCameraZoomSpeed = 3.0f;
+    m_fCameraTurnSpeed = 1.0f;
     m_nNumShadowLights = 3;
-    m_nGameSpeed = 2;
-    m_nWindMode = WIND_PLAYER;
+    m_nActionFeedbackMode = 2;
+    m_nCreatureWindMode = WIND_PLAYER;
     m_nFontMode = 2;
     m_fCameraFollowRate = 5.0f;
-    m_fGuiScale = 1.0f;
+    m_fToolTipDelay = 1.0f;
     if (g_pGuiMan != NULL)
     {
 #ifndef _XBOX
@@ -1201,7 +1201,7 @@ static SXboxGammaRange s_aXboxGammaRange[3] =
     { 0.1f, 2.0f, 1.0f }
 };
 
-void CClientOptions::SetDefaultVideoOptions()  // Xbox 0x0005EB90
+void CClientOptions::SetDefaultGamma()  // Xbox 0x0005EB90
 {
     unsigned long nFlags = XGetVideoFlags();
     int nMode;
@@ -1225,7 +1225,7 @@ void CClientOptions::SetDefaultVideoOptions()  // Xbox 0x0005EB90
     m_fGammaMax = fMax;
 }
 
-void CClientOptions::SetDefaults()  // Xbox 0x0005F8F0
+void CClientOptions::SetDefaultOptions()  // Xbox 0x0005F8F0
 {
     m_bAutopauseMineSighted = 0;
     m_bAutopausePartyKilled = 1;
@@ -1247,15 +1247,15 @@ void CClientOptions::SetDefaults()  // Xbox 0x0005F8F0
     m_bTutorialPopups = 1;
     m_bSubtitles = 1;
     m_bMiniMap = 1;
+    m_bRumble = 1;
     m_bFloatingNumbers = 1;
-    m_bShowFloaty = 1;
     m_bStatusSummary = 1;
     m_bAutopauseEndOfCombatRound = 0;
     m_bAutopauseEnemySighted = 1;
     m_nDifficultyLevel = 1;
     m_nCheatFlags = 0;
     m_nDebugFlags = 0;
-    SetDefaultVideoOptions();
+    SetDefaultGamma();
     memset(m_aMoviesShown, 0, sizeof(m_aMoviesShown));
 }
 
@@ -1290,10 +1290,10 @@ void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x
         pGFF->ReadFieldBYTE(pStruct, "ShowSubtitles", bSuccess, m_bSubtitles);
     m_bMiniMap =
         pGFF->ReadFieldBYTE(pStruct, "ShowMiniMap", bSuccess, m_bMiniMap);
+    m_bRumble =
+        pGFF->ReadFieldBYTE(pStruct, "Rumble", bSuccess, m_bRumble);
     m_bFloatingNumbers =
-        pGFF->ReadFieldBYTE(pStruct, "Rumble", bSuccess, m_bFloatingNumbers);
-    m_bShowFloaty =
-        pGFF->ReadFieldBYTE(pStruct, "ShowFloaty", bSuccess, m_bShowFloaty);
+        pGFF->ReadFieldBYTE(pStruct, "ShowFloaty", bSuccess, m_bFloatingNumbers);
     m_bStatusSummary =
         pGFF->ReadFieldBYTE(pStruct, "ShowSummary", bSuccess, m_bStatusSummary);
     m_bAutopauseEndOfCombatRound =
@@ -1355,8 +1355,8 @@ void CClientOptions::SaveToGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x00
     pGFF->WriteFieldBYTE(pStruct, m_bTutorialPopups, "ShowTutorial");
     pGFF->WriteFieldBYTE(pStruct, m_bSubtitles, "ShowSubtitles");
     pGFF->WriteFieldBYTE(pStruct, m_bMiniMap, "ShowMiniMap");
-    pGFF->WriteFieldBYTE(pStruct, m_bFloatingNumbers, "Rumble");
-    pGFF->WriteFieldBYTE(pStruct, m_bShowFloaty, "ShowFloaty");
+    pGFF->WriteFieldBYTE(pStruct, m_bRumble, "Rumble");
+    pGFF->WriteFieldBYTE(pStruct, m_bFloatingNumbers, "ShowFloaty");
     pGFF->WriteFieldBYTE(pStruct, m_bStatusSummary, "ShowSummary");
     pGFF->WriteFieldBYTE(pStruct, m_bAutopauseEndOfCombatRound, "PauseEndRound");
     pGFF->WriteFieldBYTE(pStruct, m_bAutopauseEnemySighted, "PauseEnemy");
@@ -1448,8 +1448,8 @@ void CClientOptions::GetOptionsData(KOTOR_LAUNCH_OPTIONS_DATA* pData)  // Xbox 0
     pData->m_bShowTutorial = m_bTutorialPopups;
     pData->m_bShowSubtitles = m_bSubtitles;
     pData->m_bShowMiniMap = m_bMiniMap;
-    pData->m_bRumble = m_bFloatingNumbers;
-    pData->m_bShowFloaty = m_bShowFloaty;
+    pData->m_bRumble = m_bRumble;
+    pData->m_bShowFloaty = m_bFloatingNumbers;
     pData->m_bShowSummary = m_bStatusSummary;
     pData->m_bEndRound = m_bAutopauseEndOfCombatRound;
     pData->m_bEnemySighted = m_bAutopauseEnemySighted;
@@ -1486,8 +1486,8 @@ void CClientOptions::SetOptionsData(const KOTOR_LAUNCH_OPTIONS_DATA* pData)  // 
     m_bTutorialPopups = pData->m_bShowTutorial;
     m_bSubtitles = pData->m_bShowSubtitles;
     m_bMiniMap = pData->m_bShowMiniMap;
-    m_bFloatingNumbers = pData->m_bRumble;
-    m_bShowFloaty = pData->m_bShowFloaty;
+    m_bRumble = pData->m_bRumble;
+    m_bFloatingNumbers = pData->m_bShowFloaty;
     m_bStatusSummary = pData->m_bShowSummary;
     m_bAutopauseEndOfCombatRound = pData->m_bEndRound;
     m_bAutopauseEnemySighted = pData->m_bEnemySighted;
@@ -1559,7 +1559,7 @@ void CClientOptions::SetAnisotropicFiltering(BOOL bEnabled)  // Xbox 0x0005ECE0
     m_bAnisotropicFiltering = (bEnabled != FALSE);
 }
 
-void CClientOptions::SetShinyWater(BOOL bEnabled)  // Xbox 0x0005ED20
+void CClientOptions::SetEnableShinyWater(BOOL bEnabled)  // Xbox 0x0005ED20
 {
     m_bShinyWater = bEnabled;
 }
@@ -1569,7 +1569,7 @@ void CClientOptions::SetTruform(BOOL bEnabled)  // Xbox 0x0005ED40
     m_bTruform = bEnabled;
 }
 
-void CClientOptions::SetAntiAliasingMode(unsigned char nMode)  // Xbox 0x0005EC90
+void CClientOptions::SetAntiAlias(unsigned char nMode)  // Xbox 0x0005EC90
 {
     switch (nMode)
     {
@@ -1582,18 +1582,18 @@ void CClientOptions::SetAntiAliasingMode(unsigned char nMode)  // Xbox 0x0005EC9
     }
 }
 
-void CClientOptions::SetGrassEnabled(BOOL bEnabled)  // Xbox 0x0005EC40
+void CClientOptions::SetEnableGrass(BOOL bEnabled)  // Xbox 0x0005EC40
 {
     enablegrass = (bEnabled != FALSE);
     m_bGrass = bEnabled;
 }
 
-void CClientOptions::SetFastGrass(BOOL bEnabled)  // Xbox 0x0005EC70
+void CClientOptions::SetEnableFastGrass(BOOL bEnabled)  // Xbox 0x0005EC70
 {
     m_bFastGrass = (bEnabled != FALSE);
 }
 
-BOOL CClientOptions::GetShinyWaterSupported()  // Xbox 0x00316120
+BOOL CClientOptions::GetShinyWaterAvailable()  // Xbox 0x00316120
 {
     return FALSE;
 }
@@ -1602,7 +1602,7 @@ BOOL CClientOptions::GetShinyWaterSupported()  // Xbox 0x00316120
 // Dead code: not in the PC executable  Xbox 0x0005F170
 void CClientOptions::SetCreatureWindMode(unsigned char nMode)
 {
-    if (m_nWindMode != nMode)
+    if (m_nCreatureWindMode != nMode)
     {
         CSWCObject* pObject;
         CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
@@ -1663,7 +1663,7 @@ void CClientOptions::SetCreatureWindMode(unsigned char nMode)
                 break;
             }
         }
-        m_nWindMode = nMode;
+        m_nCreatureWindMode = nMode;
     }
 }
 
@@ -1673,30 +1673,30 @@ CClientOptions::CClientOptions()  // Xbox 0x0005F950
 {
     m_nUnlockedSongs = 0;
     m_nCameraMode = CClientOptions::CAMERA_MODE_ON_A_STICK;
-    m_nCameraStyle = 1;
+    m_nPreviousCameraMode = 1;
     m_nAmbientSoundOptions = DEFAULT_AMBIENT_SOUND_OPTIONS;
     m_nHideFadeGeometryMode = 0;
     m_nGoreLevel = 2;
-    m_nXboxUnmappedBit0 = 1;
-    m_nXboxUnmappedBit1 = 0;
-    m_bAutoDetectVideo = 1;
-    m_bVideoOption = 1;
+    m_bTileBorderEnabled = 1;
+    m_bAlwaysRun = 0;
+    m_bDialogZoom = 1;
+    m_bCameraShake = 1;
     m_bFullScreen = 0;
-    m_bPlayMovies = 1;
-    m_bWindowed = 1;
+    m_bTimedEventDisplay = 1;
+    m_bFloatyFeedback = 1;
     m_nObjectShadowMode = OBJECT_SHADOWS_ALL;
-    m_fCameraDistance = 3.0f;
-    m_fCameraHeight = 1.0f;
+    m_fCameraZoomSpeed = 3.0f;
+    m_fCameraTurnSpeed = 1.0f;
     m_nNumShadowLights = 3;
-    m_nGameSpeed = 2;
-    m_nWindMode = WIND_ALL;
+    m_nActionFeedbackMode = 2;
+    m_nCreatureWindMode = WIND_ALL;
     m_nCurSithLord = 0;
     m_nGameCompleted = 0;
     m_nPCGender = 0;
     m_nAppearanceType = 0;
     m_nBodyVariation = 0;
     m_nTextureVariation = 0;
-    SetDefaults();
+    SetDefaultOptions();
 }
 #endif
 #if defined(_XBOX) && defined(_DEBUG)
@@ -1746,7 +1746,7 @@ int setcreaturewindmode(char* szArgs)
             g_pAppManager->GetClientExoApp()->GetClientOptions()->SetCreatureWindMode(atoi(szArgs));
         }
     }
-    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nWindMode;
+    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCreatureWindMode;
 }
 ConsoleFunc ConFsetcreaturewindmode("setcreaturewindmode", setcreaturewindmode);
 #endif

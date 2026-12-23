@@ -880,10 +880,10 @@ BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSucce
     CScriptEvent* pDeathEvent = NULL;
     int nHead;
 
-    char nAreaLoadState = pPlayer->m_nAreaLoadState;
-    if (nAreaLoadState != 1)
+    char nLoginState = pPlayer->m_nLoginState;
+    if (nLoginState != 1)
     {
-        pPlayer->m_nAreaLoadState = CSWSPlayer::AREA_LOAD_PENDING;
+        pPlayer->m_nLoginState = CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED;
         m_pSWSMessage->SendServerToPlayerLogin_Confirm(pPlayer->GetPlayerId());
         m_pSWSMessage->SendServerToPlayerModule_Info(pPlayer->GetPlayerId());
     }
@@ -1208,7 +1208,7 @@ BOOL CServerExoAppInternal::RunModule()
         {
             CSWSPlayer* pPlayer =
                 (CSWSPlayer*)m_pPlayerList->GetAtPos(pPosition);
-            if (pPlayer->m_nAreaLoadState)
+            if (pPlayer->m_nLoginState)
             {
                 MovePlayerToArea(pPlayer);
             }
@@ -1278,7 +1278,7 @@ BOOL CServerExoAppInternal::UnloadModule()
                 }
             }
             pPlayer->ClearPlayerOnDestroyGame();
-            pPlayer->m_nAreaLoadState = 0;
+            pPlayer->m_nLoginState = 0;
             pPlayer->m_bModuleInfoSucceeded = FALSE;
             pPlayer->m_oidLastControlledObject = OBJECT_INVALID;
             m_pSWSMessage->SendServerToPlayerGameObjUpdate_ObjControl(
@@ -1406,8 +1406,8 @@ void CServerExoAppInternal::UpdateClientGameObjectsForPlayer(
         nUpdateTime = GetHighResolutionTimer();
     }
 
-    if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_COMPLETE ||
-        (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING &&
+    if (pPlayer->m_nLoginState == CSWSPlayer::LOGIN_STATE_IN_GAME ||
+        (pPlayer->m_nLoginState == CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED &&
          pPlayer->m_bModuleInfoSucceeded == TRUE && pPlayer->GetGameObject() != NULL &&
          (pCreature = pPlayer->GetGameObject()->AsSWSCreature()) != NULL &&
          pCreature->m_oidDesiredArea != OBJECT_INVALID))
@@ -1465,9 +1465,9 @@ BOOL CServerExoAppInternal::ValidatePlayerLogin(void* pPlayerData)
 {
     CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerData;
 
-    if (pPlayer->m_nAreaLoadState != CSWSPlayer::AREA_LOAD_PENDING)
+    if (pPlayer->m_nLoginState != CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED)
     {
-        pPlayer->m_nAreaLoadState = CSWSPlayer::AREA_LOAD_PENDING;
+        pPlayer->m_nLoginState = CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED;
         m_pSWSMessage->SendServerToPlayerLogin_Confirm(pPlayer->GetPlayerId());
         m_pSWSMessage->SendServerToPlayerModule_Info(pPlayer->GetPlayerId());
     }
@@ -4413,7 +4413,7 @@ void CServerExoAppInternal::PlayerListChange(unsigned long nPlayerId,
                     m_pPlayerList->Remove(pNode);
                     m_pSWSMessage->SendServerToPlayerPlayerList_Delete(
                         CNetLayer::PLAYERID_ALL_PLAYERS, pPlayer);
-                    bShutdown = pPlayer->m_bIsAllowedToSave;
+                    bShutdown = pPlayer->m_bIsPrimaryPlayer;
                     delete pPlayer;
                     break;
                 }

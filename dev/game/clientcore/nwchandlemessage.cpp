@@ -842,7 +842,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
             {
                 pCreature->EquipToInventorySlot(INVENTORY_SLOT_RIGHTHAND, pRightItem, FALSE);
             }
-            pCreature->SetLastInstant(INVENTORY_SLOT_RIGHTHAND, 0);
+            pCreature->SetLastInstant(INVENTORY_SLOT_RIGHTHAND, FALSE);
         }
         else
         {
@@ -7107,7 +7107,7 @@ int CSWCMessage::HandleServerToPlayerLogin(unsigned char nMinor)
 
     switch (nMinor)
     {
-    case LOGIN_ACCEPTED:
+    case LOGIN_CONFIRM:
         if (MessageReadUnderflow(1))
             return 0;
         g_bLoggedIn = TRUE;
@@ -10708,7 +10708,7 @@ BOOL CSWCMessage::HandleServerToPlayerGuiTimingEvent_Info()
     {
         return FALSE;
     }
-    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bPlayMovies)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bTimedEventDisplay)
     {
         CGuiInGame* pGui =
             g_pAppManager->GetClientExoApp()->GetInGameGui();

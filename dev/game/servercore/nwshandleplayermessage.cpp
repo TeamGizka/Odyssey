@@ -1902,7 +1902,7 @@ BOOL CSWSMessage::HandlePlayerToServerModuleMessage(CSWSPlayer* pPlayer, unsigne
     BOOL bResult = TRUE;
     if (nMinor == MODULE_LOADED)
     {
-        if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING &&
+        if (pPlayer->m_nLoginState == CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED &&
             g_pAppManager->GetServerExoApp()->GetServerMode() == CServerExoAppInternal::SERVER_MODE_RUNNING)
         {
             pPlayer->m_bModuleInfoSucceeded = TRUE;
@@ -1961,9 +1961,9 @@ BOOL CSWSMessage::HandlePlayerToServerAreaMessage(CSWSPlayer* pPlayer,
     BOOL bSuccess = TRUE;
     if (nMinor == MESSAGE_AREA_LOADED)
     {
-        if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING)
+        if (pPlayer->m_nLoginState == CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED)
         {
-            pPlayer->m_nAreaLoadState = CSWSPlayer::AREA_LOAD_COMPLETE;
+            pPlayer->m_nLoginState = CSWSPlayer::LOGIN_STATE_IN_GAME;
         }
         if (g_pAppManager->GetServerExoApp()->GetServerMode() == 2)
         {
@@ -2889,9 +2889,9 @@ BOOL CSWSMessage::HandlePlayerToServerParty(CSWSPlayer* pPlayer,
                         CSWSCreature::FEEDBACK_PARTY_KICKED_YOU, NULL);
                 }
             }
-            if (pTarget->m_bNewAttackTarget)
+            if (pTarget->m_bPassiveAttackBehaviour)
             {
-                pTarget->m_bNewAttackTarget = FALSE;
+                pTarget->m_bPassiveAttackBehaviour = FALSE;
             }
         }
         break;

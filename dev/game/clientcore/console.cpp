@@ -926,7 +926,7 @@ char* MacroPlay(char* szArgs)
         return "Ignoring that one...";
     }
     g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(*szArgs ? szArgs : "inputmacro.default");
-    g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBack(5);
+    g_pAppManager->GetClientExoApp()->SetCaptureEventPlayBackRate(5);
     g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }

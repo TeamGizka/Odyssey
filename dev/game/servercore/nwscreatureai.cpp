@@ -784,10 +784,10 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
         m_vLastSpellTarget = vTarget;
         m_bLastSpellCast = FALSE;
         m_oidLastSpellCastItem = oidItem;
-        m_bCasterLevelOverride = FALSE;
+        m_bLastItemCastSpell = FALSE;
         CalculateLastSpellProjectileTime();
         int nLevel = m_pStats->GetClassLevel(m_pStats->GetNumClasses() - 1, FALSE);
-        m_nCasterLevelOverride = nLevel;
+        m_nLastItemCastSpellLevel = nLevel;
         if (pTargetCreature != NULL &&
             (pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_STIMULANT ||
              pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
@@ -805,10 +805,10 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
         m_vLastSpellTarget = vTarget;
         m_bLastSpellCast = FALSE;
         m_oidLastSpellCastItem = oidItem;
-        m_bCasterLevelOverride = TRUE;
+        m_bLastItemCastSpell = TRUE;
         CalculateLastSpellProjectileTime();
         int nLevel = m_pStats->GetClassLevel(m_pStats->GetNumClasses() - 1, FALSE);
-        m_nCasterLevelOverride = nLevel;
+        m_nLastItemCastSpellLevel = nLevel;
         if (pTargetCreature != NULL &&
             (pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_STIMULANT ||
              pItem->GetBaseItem()->GetItemType() == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
@@ -1581,11 +1581,11 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
                 oidTarget, TRUE, fRange, 0.0f, FALSE, 0, FALSE, FALSE, FALSE, FALSE,
                 vOrientation, 0, 0, FALSE);
         }
-        m_bUnlockObjectFacingSet = TRUE;
+        m_bFacingAndAnimationDone = TRUE;
         return ACTION_COMPLETE;
     }
 
-    if (!m_bUnlockObjectFacingSet)
+    if (!m_bFacingAndAnimationDone)
     {
         AddActionToFront(ACTION_SET_MINE, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidTarget,
@@ -1594,7 +1594,7 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
         AddActionToFront(ACTION_CHANGE_FACING_OBJECT, pAction->m_nGroupActionId,
             ACTION_PARAM_OBJECT, &oidTarget, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-        m_bUnlockObjectFacingSet = TRUE;
+        m_bFacingAndAnimationDone = TRUE;
         return ACTION_COMPLETE;
     }
 
@@ -1888,7 +1888,7 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
     RemoveCombatInvisibilityEffects();
     StopGuiTimingBar();
     m_bMineActionStarted = FALSE;
-    m_bUnlockObjectFacingSet = FALSE;
+    m_bFacingAndAnimationDone = FALSE;
     return ACTION_COMPLETE;
 }
 // PC 0x00550620 GOG 0x00550740 Xbox 0x001D9530
@@ -2806,7 +2806,7 @@ BOOL CSWSCreature::UpdateSubareasOnJumpPosition(const Vector& vPosition,
 // PC 0x00551970 GOG 0x00551A90 Xbox 0x001DA890
 int CSWSCreature::WalkUpdateLocation()
 {
-    if (m_nElapsedTime == 0)
+    if (m_nAIUpdateDifference == 0)
         return CSWSObject::ACTION_IN_PROGRESS;
 
     float fRate;
@@ -2841,18 +2841,18 @@ int CSWSCreature::WalkUpdateLocation()
             fNewSpeedFactor = sqrt(fFactor);
         else
             fNewSpeedFactor = 0.1f;
-        fSpeedFactor = fNewSpeedFactor - m_nElapsedTime * 0.001f;
+        fSpeedFactor = fNewSpeedFactor - m_nAIUpdateDifference * 0.001f;
     }
     if (m_fMovementRate <= 1.0f)
     {
-        float fMaximumSpeedFactor = m_nElapsedTime * 0.001f + m_fMovementRate;
+        float fMaximumSpeedFactor = m_nAIUpdateDifference * 0.001f + m_fMovementRate;
         if (fSpeedFactor >= fMaximumSpeedFactor)
             fSpeedFactor = fMaximumSpeedFactor;
     }
     if (fSpeedFactor <= 0.1f)
         fSpeedFactor = 0.1f;
 
-    fRate = (fSpeedFactor + m_fMovementRate) * m_nElapsedTime * fRate *
+    fRate = (fSpeedFactor + m_fMovementRate) * m_nAIUpdateDifference * fRate *
             0.5f;
     fRate *= 0.000001f;
     m_fMovementRate = fSpeedFactor;
@@ -4901,7 +4901,7 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
     {
         if (pMessage != NULL && pPlayer != NULL)
             pMessage->SendServerToPlayerInventory_DropCancel(pPlayer->m_nPlayerId, oidItem);
-        m_bUnlockObjectFacingSet = FALSE;
+        m_bFacingAndAnimationDone = FALSE;
         return ACTION_FAILED;
     }
 
@@ -4928,7 +4928,7 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
                 {
                     if (pMessage != NULL && pPlayer != NULL)
                         pMessage->SendServerToPlayerInventory_DropCancel(pPlayer->m_nPlayerId, oidItem);
-                    m_bUnlockObjectFacingSet = FALSE;
+                    m_bFacingAndAnimationDone = FALSE;
                     return ACTION_FAILED;
                 }
             }
@@ -4936,7 +4936,7 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
             {
                 if (pMessage != NULL && pPlayer != NULL)
                     pMessage->SendServerToPlayerInventory_DropCancel(pPlayer->m_nPlayerId, oidItem);
-                m_bUnlockObjectFacingSet = FALSE;
+                m_bFacingAndAnimationDone = FALSE;
                 return ACTION_FAILED;
             }
         }
@@ -4967,7 +4967,7 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
         return ACTION_COMPLETE;
     }
 
-    if (!m_bUnlockObjectFacingSet)
+    if (!m_bFacingAndAnimationDone)
     {
         BOOL bWait = TRUE;
         float fSpeed = 1.0f;
@@ -4989,11 +4989,11 @@ unsigned long CSWSCreature::AIActionDropItem(CSWSObjectActionNode* pAction)
             ACTION_PARAM_FLOAT, &vPosition.m_fZ, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
             0, NULL, 0, NULL, 0, NULL);
-        m_bUnlockObjectFacingSet = TRUE;
+        m_bFacingAndAnimationDone = TRUE;
         return ACTION_COMPLETE;
     }
 
-    m_bUnlockObjectFacingSet = FALSE;
+    m_bFacingAndAnimationDone = FALSE;
     if (pRepository != NULL)
     {
         if (bItemOwned == TRUE && !bGold)
@@ -7243,7 +7243,7 @@ void CSWSCreature::AddToInvitationsOffered(OBJECT_ID oidCreature)
 // PC 0x00552B90 GOG 0x00552CB0 Xbox 0x001DBB20
 unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
 {
-    if (m_nElapsedTime == 0)
+    if (m_nAIUpdateDifference == 0)
         return ACTION_IN_PROGRESS;
     if (m_pPathfindInformation->m_pWayPoints == NULL)
         return ACTION_FAILED;
@@ -7253,14 +7253,14 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
     if (GetAnimation() == CREATURE_ANIMATION_FOOTSTEP_MOVE_10078 ||
         GetAnimation() == CREATURE_ANIMATION_FOOTSTEP_MOVE_10079)
         fRate = 1600.0f;
-    float fPathTime = m_fClientPathTime;
-    fRate *= fPathTime;
+    float fMoveFactor = m_fDriveModeMoveFactor;
+    fRate *= fMoveFactor;
     Vector vTarget(m_pPathfindInformation->m_pWayPoints[0],
                    m_pPathfindInformation->m_pWayPoints[1], 0.0f);
     vTarget.m_fZ = GetArea()->ComputeHeight(vTarget, FALSE, NULL);
     Vector vDelta = vTarget - m_vPosition;
     Vector vDirection = normalize(vDelta);
-    float fDistance = m_nElapsedTime * fRate;
+    float fDistance = m_nAIUpdateDifference * fRate;
     fDistance /= 1000000.0f;
     if (fDistance * fDistance >= vDelta * vDelta)
     {
@@ -7932,7 +7932,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
     Vector vDestination = m_vPosition;
     if (bNewPath)
     {
-        m_fClientPathTime = 1.0f;
+        m_fDriveModeMoveFactor = 1.0f;
         pAction->m_pParameter[6] = NULL;
         EXOLOG("AIActionDrive: new path at %f %f %f\n",
             m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
@@ -7993,7 +7993,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
         float fStartY = m_vPosition.m_fY;
         float fRadius = GetPathfindInformation()->m_fPersonalSpace;
         float fWidth = GetPathfindInformation()->m_fHeight;
-        m_fClientPathTime = 1.0f;
+        m_fDriveModeMoveFactor = 1.0f;
         vSafePosition += vMovement * fDistance;
         vSafePosition.m_fZ = GetArea()->ComputeHeight(vSafePosition, FALSE, NULL);
         BOOL bFound = FALSE;
@@ -8108,7 +8108,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
         {
             AurDrawLine(m_vPosition + Vector(0.0f, 0.0f, NWSCREATUREAI_DEBUG_LINE_HEIGHT),
                 vDestination + Vector(0.0f, 0.0f, NWSCREATUREAI_DEBUG_LINE_HEIGHT), 0);
-            m_fClientPathTime = fMovementFactor;
+            m_fDriveModeMoveFactor = fMovementFactor;
             float* pfPath = new float[2];
             pfPath[0] = vDestination.m_fX;
             pfPath[1] = vDestination.m_fY;

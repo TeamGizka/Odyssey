@@ -1612,7 +1612,7 @@ public:
 
     enum LoginSelector
     {
-        LOGIN_ACCEPTED = 5,
+        LOGIN_CONFIRM = 5,
         LOGIN_ACKNOWLEDGED = 6,
         LOGIN_CHARACTER_QUERY = 10,
         LOGIN_NEED_CHARACTER = 16,
@@ -1816,7 +1816,7 @@ public:
     BOOL SendPlayerToServerInput_UseObject(OBJECT_ID oidObject);
     BOOL SendPlayerToServerInput_ChangeDoorState(OBJECT_ID oidDoor, unsigned short nState);
     BOOL SendPlayerToServerInput_UnlockObject(OBJECT_ID oidObject, OBJECT_ID oidKey);
-    BOOL SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature, int nWeaponSet);
+    BOOL SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature, BOOL bInstant);
     BOOL SendPlayerToServerInput_DoorSaber(OBJECT_ID oidDoor);
     BOOL SendPlayerToServerInput_Dialog(OBJECT_ID oidObject);
     BOOL SendPlayerToServerInventory_Equip(OBJECT_ID oidItem, unsigned long nSlot);

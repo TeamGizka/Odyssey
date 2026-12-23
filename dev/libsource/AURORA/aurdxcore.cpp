@@ -99,17 +99,17 @@ DWORD g_hVertexShaderVNT4;
 DWORD g_hVertexShaderVNT4C;
 float g_fBrightness = 0.05f;
 float aquadraticterm = 0.5f;
-D3DTexture* g_pFrameTexture;
+D3DTexture* GLRender::cm_FrameBufTargetTexture;
 bool g_bFrameTextureReleased;
-int g_nFrameBufferMode;
+int GLRender::cm_nAliasingMode;
 int g_bFrameBufferModeChanged = 1;
 int g_bFrameBufferChanged = 1;
 D3DTexture* GLRender::cm_pAttenuationTexture;
 D3DXVECTOR4 g_vShadowLightClip;
 D3DXVECTOR4 g_vShadowLightView;
-int g_nCurrentStencilFail = D3DSTENCILOP_KEEP;
-int g_nCurrentStencilZFail = D3DSTENCILOP_KEEP;
-int g_nCurrentStencilPass = D3DSTENCILOP_KEEP;
+int GLRender::cm_eStencilFailState = D3DSTENCILOP_KEEP;
+int GLRender::cm_eStencilZFailState = D3DSTENCILOP_KEEP;
+int GLRender::cm_eStencilPassState = D3DSTENCILOP_KEEP;
 unsigned int GLRender::cm_uiCurrentStage;
 unsigned int GLRender::cm_nGLCurrentTID[4];
 CAurTexture* GLRender::cm_pFilmNoiseTexture;
@@ -126,15 +126,15 @@ CAurTexture* GLRender::m_pFuryTexture = 0;
 CAurTexture* GLRender::m_pDirtyTexture[3];
 
 LPDIRECT3DDEVICE8 g_pD3DDevice;
-bool g_bVertexProgramEnabled;
+bool GLRender::cm_bEnabledVertexProgram;
 int g_nTexturingDisabled = 1;
 int g_nCurrentBlendSource = -1;
 int g_nCurrentBlendDestination = -1;
-D3DCOLOR g_nClearColor;
-int g_nClearStencil;
+D3DCOLOR GLRender::cm_pfClearColor;
+int GLRender::cm_dwClearStencil;
 float g_fViewPortScaleX = 1.0f;
 float g_fViewPortScaleY = 1.0f;
-List<D3DVIEWPORT8> g_lstViewPorts;
+List<D3DVIEWPORT8> GLRender::cm_listViewPortStack;
 D3DBaseTexture* GLRender::cm_pCurrentTexture[4];
 float* GLRender::cm_pUserShadowData;
 unsigned short GLRender::m_UsedVertices[GLRender::MAX_SHADOW_VERTICES];
@@ -282,7 +282,7 @@ static const DWORD s_aDeclarationV[] =
     D3DVSD_END()
 };
 
-unsigned long TranslatePoolUsage(unsigned long nUsage)
+unsigned long D3DUsageConvert(unsigned long nUsage)
 {
     unsigned long nD3DUsage = 0;
     if (nUsage & 2)
@@ -300,7 +300,7 @@ unsigned long TranslatePoolUsage(unsigned long nUsage)
     return nD3DUsage;
 }
 
-unsigned long TranslatePoolFormat(unsigned long nFormat)  // Xbox 0x0029ABA0
+unsigned long D3DFormatConvert(unsigned long nFormat)  // Xbox 0x0029ABA0
 {
     unsigned long nFVF = 0;
     if (nFormat & 1)
@@ -334,7 +334,7 @@ unsigned long TranslatePoolFormat(unsigned long nFormat)  // Xbox 0x0029ABA0
     return nFVF;
 }
 
-unsigned long TranslatePoolLockFlags(unsigned long nFlags)
+unsigned long D3DLockModeConvert(unsigned long nFlags)
 {
     unsigned long nD3DFlags = 0;
     if (nFlags & 2)
@@ -778,19 +778,19 @@ DWORD GLRender::GetVertexShader(int bSeparateStreams)  // Xbox 0x0029B790
 void GLRender::PushCurrentMatrix()  // Xbox 0x0029B940
 {
     g_nMatrixStackDepth++;
-    switch (g_nMatrixMode)
+    switch (cm_dwCurrentTransformState)
     {
     case 2:
-        g_pWorldMatrixStack->Push();
+        cm_pWorldStack->Push();
         break;
     case 1:
-        g_pViewMatrixStack->Push();
+        cm_pViewStack->Push();
         break;
     case 3:
-        g_pTextureMatrixStack->Push();
+        cm_pTextureStack->Push();
         break;
     case 0:
-        g_pProjectionMatrixStack->Push();
+        cm_pProjectionStack->Push();
         break;
     }
 }
@@ -800,12 +800,13 @@ void GLRender::SetActiveTexture(unsigned long nStage)  // Xbox 0x0029B9A0
     cm_uiCurrentStage = nStage;
 }
 
-void GLRender::SetTextureStageFlag(unsigned long nStage, int nValue)  // Xbox 0x0029B9B0
+int GLRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)  // Xbox 0x0029B9B0
 {
-    cm_nGLCurrentTID[nStage] = nValue;
+    cm_nGLCurrentTID[nStage] = nTID;
+    return nTID;
 }
 
-unsigned int GLRender::GetCurrentStageTID()  // Xbox 0x0029B9C0
+unsigned int GLRender::GetCurrentTID()  // Xbox 0x0029B9C0
 {
     return cm_nGLCurrentTID[cm_uiCurrentStage];
 }
@@ -818,7 +819,7 @@ void GLRender::SetOrthoTransform(double fLeft, double fRight, double fBottom, do
         D3DXMatrixOrthoOffCenterRH(&mProjection, (float)fLeft, (float)fRight, (float)fBottom, (float)fTop,
                                    (float)fNear, (float)fFar);
         g_pD3DDevice->SetTransform(D3DTS_PROJECTION, &mProjection);
-        g_pProjectionMatrixStack->LoadMatrix(&mProjection);
+        cm_pProjectionStack->LoadMatrix(&mProjection);
     }
 }
 
@@ -841,16 +842,16 @@ void GLRender::SetForceDistortionTexture(CAurTexture* pTexture)  // Xbox 0x0029B
 void GLRender::ReleaseFrameTexture()  // Xbox 0x0029BA70
 {
     g_bFrameTextureReleased = true;
-    if (g_pFrameTexture)
+    if (cm_FrameBufTargetTexture)
     {
-        g_pFrameTexture->Release();
+        cm_FrameBufTargetTexture->Release();
     }
-    g_pFrameTexture = NULL;
+    cm_FrameBufTargetTexture = NULL;
 }
 
 void GLRender::SetFrameBufferMode(int nMode)  // Xbox 0x0029BAA0
 {
-    g_nFrameBufferMode = nMode;
+    cm_nAliasingMode = nMode;
     g_bFrameBufferModeChanged = 1;
     g_bFrameBufferChanged = 1;
 }
@@ -891,14 +892,14 @@ void GLRender::SetShadowLightPosition(const Vector& vPosition)  // Xbox 0x0029BB
 {
     Vector vLight = vPosition;
     D3DXMATRIX mViewProjection;
-    D3DXMatrixMultiply(&mViewProjection, g_pViewMatrixStack->GetTop(), g_pProjectionMatrixStack->GetTop());
+    D3DXMatrixMultiply(&mViewProjection, cm_pViewStack->GetTop(), cm_pProjectionStack->GetTop());
     D3DXVECTOR4 vLight4(vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
     D3DXVec4Transform(&g_vShadowLightClip, &vLight4, &mViewProjection);
     vLight4.x = vLight.m_fX;
     vLight4.y = vLight.m_fY;
     vLight4.z = vLight.m_fZ;
     vLight4.w = 1.0f;
-    D3DXVec4Transform(&g_vShadowLightView, &vLight4, g_pViewMatrixStack->GetTop());
+    D3DXVec4Transform(&g_vShadowLightView, &vLight4, cm_pViewStack->GetTop());
 }
 
 char* AllocateShadowMemory(int nSize)  // Xbox 0x0029BCC0
@@ -937,36 +938,36 @@ void GLRender::DisableDreamDistortion()
 
 void GLRender::Rotate(float fAngle, float fX, float fY, float fZ)  // Xbox 0x0029BEB0
 {
-    switch (g_nMatrixMode)
+    switch (cm_dwCurrentTransformState)
     {
     case 3:
-        g_pTextureMatrixStack->RotateAxisLocal(&D3DXVECTOR3(fX, fY, fZ), fAngle);
+        cm_pTextureStack->RotateAxisLocal(&D3DXVECTOR3(fX, fY, fZ), fAngle);
         break;
     case 2:
-        g_pWorldMatrixStack->RotateAxisLocal(&D3DXVECTOR3(fX, fY, fZ), fAngle);
+        cm_pWorldStack->RotateAxisLocal(&D3DXVECTOR3(fX, fY, fZ), fAngle);
         break;
     case 1:
-        g_pViewMatrixStack->RotateAxisLocal(&D3DXVECTOR3(fX, fY, fZ), fAngle);
+        cm_pViewStack->RotateAxisLocal(&D3DXVECTOR3(fX, fY, fZ), fAngle);
         break;
     }
 }
 
 void GLRender::Translate(float fX, float fY, float fZ)  // Xbox 0x0029BF80
 {
-    switch (g_nMatrixMode)
+    switch (cm_dwCurrentTransformState)
     {
     case 0:
-        g_pProjectionMatrixStack->TranslateLocal(fX, fY, fZ);
-        g_pD3DDevice->SetTransform(D3DTS_PROJECTION, g_pProjectionMatrixStack->GetTop());
+        cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
+        g_pD3DDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
         break;
     case 2:
-        g_pWorldMatrixStack->TranslateLocal(fX, fY, fZ);
+        cm_pWorldStack->TranslateLocal(fX, fY, fZ);
         break;
     case 1:
-        g_pViewMatrixStack->TranslateLocal(fX, fY, fZ);
+        cm_pViewStack->TranslateLocal(fX, fY, fZ);
         break;
     case 3:
-        g_pTextureMatrixStack->TranslateLocal(fX, fY, fZ);
+        cm_pTextureStack->TranslateLocal(fX, fY, fZ);
         break;
     }
 }
@@ -974,19 +975,19 @@ void GLRender::Translate(float fX, float fY, float fZ)  // Xbox 0x0029BF80
 void GLRender::MultMatrix(const float* pMatrix)  // Xbox 0x0029C030
 {
     D3DXMATRIX mMatrix(pMatrix);
-    switch (g_nMatrixMode)
+    switch (cm_dwCurrentTransformState)
     {
     case 2:
-        g_pWorldMatrixStack->MultMatrixLocal(&mMatrix);
+        cm_pWorldStack->MultMatrixLocal(&mMatrix);
         break;
     case 1:
-        g_pViewMatrixStack->MultMatrixLocal(&mMatrix);
+        cm_pViewStack->MultMatrixLocal(&mMatrix);
         break;
     case 3:
-        g_pTextureMatrixStack->MultMatrixLocal(&mMatrix);
+        cm_pTextureStack->MultMatrixLocal(&mMatrix);
         break;
     case 0:
-        g_pProjectionMatrixStack->MultMatrixLocal(&mMatrix);
+        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
         break;
     }
 }
@@ -995,19 +996,19 @@ void GLRender::Scale(float fX, float fY, float fZ)  // Xbox 0x0029C0C0
 {
     if (fX != 1.0f || fY != 1.0f || fZ != 1.0f)
     {
-        switch (g_nMatrixMode)
+        switch (cm_dwCurrentTransformState)
         {
         case 2:
-            g_pWorldMatrixStack->ScaleLocal(fX, fY, fZ);
+            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
             break;
         case 1:
-            g_pViewMatrixStack->ScaleLocal(fX, fY, fZ);
+            cm_pViewStack->ScaleLocal(fX, fY, fZ);
             break;
         case 3:
-            g_pTextureMatrixStack->ScaleLocal(fX, fY, fZ);
+            cm_pTextureStack->ScaleLocal(fX, fY, fZ);
             break;
         case 0:
-            g_pProjectionMatrixStack->ScaleLocal(fX, fY, fZ);
+            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
             break;
         }
     }
@@ -1015,20 +1016,20 @@ void GLRender::Scale(float fX, float fY, float fZ)  // Xbox 0x0029C0C0
 
 void GLRender::SetStencilOp(int nFail, int nZFail, int nPass)  // Xbox 0x0029C190
 {
-    if (stencilOpTranslationTable[nFail] != g_nCurrentStencilFail)
+    if (stencilOpTranslationTable[nFail] != cm_eStencilFailState)
     {
         g_pD3DDevice->SetRenderState(D3DRS_STENCILFAIL, stencilOpTranslationTable[nFail]);
-        g_nCurrentStencilFail = stencilOpTranslationTable[nFail];
+        cm_eStencilFailState = stencilOpTranslationTable[nFail];
     }
-    if (stencilOpTranslationTable[nZFail] != g_nCurrentStencilZFail)
+    if (stencilOpTranslationTable[nZFail] != cm_eStencilZFailState)
     {
         g_pD3DDevice->SetRenderState(D3DRS_STENCILZFAIL, stencilOpTranslationTable[nZFail]);
-        g_nCurrentStencilZFail = stencilOpTranslationTable[nZFail];
+        cm_eStencilZFailState = stencilOpTranslationTable[nZFail];
     }
-    if (stencilOpTranslationTable[nPass] != g_nCurrentStencilPass)
+    if (stencilOpTranslationTable[nPass] != cm_eStencilPassState)
     {
         g_pD3DDevice->SetRenderState(D3DRS_STENCILPASS, stencilOpTranslationTable[nPass]);
-        g_nCurrentStencilPass = stencilOpTranslationTable[nPass];
+        cm_eStencilPassState = stencilOpTranslationTable[nPass];
     }
 }
 
@@ -1097,7 +1098,7 @@ void* RequestPoolManager::LockPool(unsigned long nPool, unsigned long nOffset, u
     return pData;
 }
 
-void RequestPoolManager::ReleasePools()  // Xbox 0x0029C4B0
+void RequestPoolManager::ShutdownPool()  // Xbox 0x0029C4B0
 {
     unsigned int nPool;
     for (nPool = 0; nPool < m_nVertexPools; nPool++)
@@ -1134,7 +1135,7 @@ struct DXShapeVertex
     D3DCOLOR color;
 };
 
-void DXBox::Render(D3DDevice* pDevice)
+void LocalDXBox::Render(D3DDevice* pDevice)
 {
     pDevice->SetStreamSource(0, m_pVertexBuffer, sizeof(DXShapeVertex));
     pDevice->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE);
@@ -1143,7 +1144,7 @@ void DXBox::Render(D3DDevice* pDevice)
     pDevice->SetRenderState(D3DRS_COLORVERTEX, FALSE);
 }
 
-DXBox::DXBox(D3DDevice* pDevice)  // Xbox 0x0029C520
+LocalDXBox::LocalDXBox(D3DDevice* pDevice)  // Xbox 0x0029C520
 {
     DXShapeVertex vertices[36];
     vertices[0].x = 0.0f;
@@ -1303,13 +1304,13 @@ DXCircle::DXCircle(D3DDevice* pDevice)  // Xbox 0x0029C910
 
 void GLRender::RestoreVertexPrograms()  // Xbox 0x0029C9A0
 {
-    for (int i = 0; i < g_listVertexPrograms.m_nCount; i++)
+    for (int i = 0; i < cm_listShaderObjects.m_nCount; i++)
     {
-        if (g_listVertexPrograms.m_pList[i])
+        if (cm_listShaderObjects.m_pList[i])
         {
-            g_pD3DDevice->CreateVertexShader(g_listVertexPrograms.m_pList[i]->m_pDeclaration,
-                                             g_listVertexPrograms.m_pList[i]->m_pFunction,
-                                             &g_listVertexPrograms.m_pList[i]->m_hShader, 0);
+            g_pD3DDevice->CreateVertexShader(cm_listShaderObjects.m_pList[i]->m_pDeclaration,
+                                             cm_listShaderObjects.m_pList[i]->m_pFunction,
+                                             &cm_listShaderObjects.m_pList[i]->m_hShader, 0);
         }
     }
 }
@@ -1326,16 +1327,16 @@ void GLRender::Transform(const Vector& vPosition, const Quaternion& qOrientation
         {
             MakeMatrix4x4(m, vPosition, qOrientation);
             mMatrix = D3DXMATRIX(m);
-            switch (g_nMatrixMode)
+            switch (cm_dwCurrentTransformState)
             {
             case 3:
-                g_pTextureMatrixStack->MultMatrixLocal(&mMatrix);
+                cm_pTextureStack->MultMatrixLocal(&mMatrix);
                 break;
             case 2:
-                g_pWorldMatrixStack->MultMatrixLocal(&mMatrix);
+                cm_pWorldStack->MultMatrixLocal(&mMatrix);
                 break;
             case 1:
-                g_pViewMatrixStack->MultMatrixLocal(&mMatrix);
+                cm_pViewStack->MultMatrixLocal(&mMatrix);
                 break;
             }
         }
@@ -1343,19 +1344,19 @@ void GLRender::Transform(const Vector& vPosition, const Quaternion& qOrientation
         {
             D3DXQUATERNION q(qOrientation.m_fX, qOrientation.m_fY, qOrientation.m_fZ, qOrientation.m_fW);
             D3DXMatrixRotationQuaternion(&mMatrix, &q);
-            switch (g_nMatrixMode)
+            switch (cm_dwCurrentTransformState)
             {
             case 3:
-                g_pTextureMatrixStack->TranslateLocal(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
-                g_pTextureMatrixStack->MultMatrixLocal(&mMatrix);
+                cm_pTextureStack->TranslateLocal(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+                cm_pTextureStack->MultMatrixLocal(&mMatrix);
                 break;
             case 2:
-                g_pWorldMatrixStack->TranslateLocal(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
-                g_pWorldMatrixStack->MultMatrixLocal(&mMatrix);
+                cm_pWorldStack->TranslateLocal(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+                cm_pWorldStack->MultMatrixLocal(&mMatrix);
                 break;
             case 1:
-                g_pViewMatrixStack->TranslateLocal(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
-                g_pViewMatrixStack->MultMatrixLocal(&mMatrix);
+                cm_pViewStack->TranslateLocal(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+                cm_pViewStack->MultMatrixLocal(&mMatrix);
                 break;
             }
         }
@@ -1368,12 +1369,12 @@ void GLRender::RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices)
     {
         return;
     }
-    int nMatrixMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMatrixMode;
+    int nMatrixMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMatrixMode;
     g_pD3DDevice->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1);
     if (nVertices > 60000)
     {
@@ -1388,15 +1389,15 @@ void GLRender::RenderObjectsVTQuadUP(RenderVertexVT* pVertices, int nVertices)  
     {
         return;
     }
-    int nMatrixMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMatrixMode;
-    g_pD3DDevice->SetTexture(cm_uiCurrentStage, g_pCurrentTexture);
-    SetTextureStageFlag(cm_uiCurrentStage, 0);
-    static unsigned long nFVF = TranslatePoolFormat(0x1010);
+    int nMatrixMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMatrixMode;
+    g_pD3DDevice->SetTexture(cm_uiCurrentStage, cm_pCurrentProcessingTexture);
+    SetCurrentStageTID(cm_uiCurrentStage, 0);
+    static unsigned long nFVF = D3DFormatConvert(0x1010);
     g_pD3DDevice->SetVertexShader(nFVF);
     if (nVertices > 60000)
     {
@@ -1411,10 +1412,10 @@ void GLRender::CreateTextureImageRaw(int nTarget, int nLevel, int nComponents, i
     D3DTexture* pTexture;
     g_pD3DDevice->CreateTexture(nWidth, nHeight, 1, 0, (D3DFORMAT)textureFormatTranslationTable[nFormat],
                                 D3DPOOL_DEFAULT, &pTexture);
-    g_listTextures.m_pList[g_nCurrentTexture] = pTexture;
-    g_pCurrentTexture = pTexture;
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pTexture;
+    cm_pCurrentProcessingTexture = pTexture;
     cm_pCurrentTexture[cm_uiCurrentStage] = pTexture;
-    g_pCurrentTextureState->m_nComponents = 4;
+    cm_pCurrentProcessingTextureInfo->m_nComponents = 4;
     D3DSurface* pSurface;
     pTexture->GetSurfaceLevel(0, &pSurface);
     D3DLOCKED_RECT lock;
@@ -1430,10 +1431,10 @@ void GLRender::CreateTextureImageRaw3D(int nTarget, int nLevel, int nComponents,
     g_pD3DDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0,
                                       (D3DFORMAT)textureFormatTranslationTable[nFormat], D3DPOOL_DEFAULT,
                                       &pTexture);
-    g_listTextures.m_pList[g_nCurrentTexture] = pTexture;
-    g_pCurrentTexture = pTexture;
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pTexture;
+    cm_pCurrentProcessingTexture = pTexture;
     cm_pCurrentTexture[cm_uiCurrentStage] = pTexture;
-    g_pCurrentTextureState->m_nComponents = 4;
+    cm_pCurrentProcessingTextureInfo->m_nComponents = 4;
     D3DVolume* pVolume;
     pTexture->GetVolumeLevel(0, &pVolume);
     D3DLOCKED_BOX lock;
@@ -1444,7 +1445,7 @@ void GLRender::CreateTextureImageRaw3D(int nTarget, int nLevel, int nComponents,
 
 void GLRender::CreateTexSubImage(int nTarget, int nLevel, int nWidth, int nHeight, int nFormat, void* pImage)
 {
-    D3DTexture* pTexture = (D3DTexture*)g_pCurrentTexture;
+    D3DTexture* pTexture = (D3DTexture*)cm_pCurrentProcessingTexture;
     D3DSurface* pSurface;
     if (nLevel == 0)
     {
@@ -1469,8 +1470,8 @@ void GLRender::CreateCompressedTexImage(int nTarget, int bMipMaps, int nLevel, i
         D3DTexture* pTexture;
         g_pD3DDevice->CreateTexture(nWidth, nHeight, bMipMaps == 0, nLevel,
                                     (D3DFORMAT)textureFormatTranslationTable[nFormat], D3DPOOL_DEFAULT, &pTexture);
-        g_listTextures.m_pList[g_nCurrentTexture] = pTexture;
-        g_pCurrentTexture = pTexture;
+        cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pTexture;
+        cm_pCurrentProcessingTexture = pTexture;
         cm_pCurrentTexture[cm_uiCurrentStage] = pTexture;
         D3DSurface* pSurface;
         pTexture->GetSurfaceLevel(0, &pSurface);
@@ -1480,7 +1481,7 @@ void GLRender::CreateCompressedTexImage(int nTarget, int bMipMaps, int nLevel, i
     }
     else
     {
-        D3DTexture* pTexture = (D3DTexture*)g_pCurrentTexture;
+        D3DTexture* pTexture = (D3DTexture*)cm_pCurrentProcessingTexture;
         D3DSurface* pLevel;
         pTexture->GetSurfaceLevel(nLevel, &pLevel);
         pLevel->LockRect(&lock, NULL, 0);
@@ -1495,12 +1496,12 @@ void GLRender::CreateMipMaps(int nTarget, int nComponents, int nWidth, int nHeig
     g_pD3DDevice->CreateTexture(nWidth, nHeight, 0, 0, (D3DFORMAT)textureFormatTranslationTable[nFormat],
                                 D3DPOOL_DEFAULT, &pTexture);
     cm_pCurrentTexture[cm_uiCurrentStage] = pTexture;
-    g_pCurrentTexture = pTexture;
-    g_pCurrentTextureState->m_nComponents = nComponents;
-    D3DBaseTexture* pOldTexture = g_listTextures.m_pList[g_nCurrentTexture];
+    cm_pCurrentProcessingTexture = pTexture;
+    cm_pCurrentProcessingTextureInfo->m_nComponents = nComponents;
+    D3DBaseTexture* pOldTexture = cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex];
     if (pOldTexture)
     {
-        int nOldType = g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType;
+        int nOldType = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType;
         if (nOldType == 1)
         {
             g_pD3DDevice->SetTexture(0, NULL);
@@ -1514,8 +1515,8 @@ void GLRender::CreateMipMaps(int nTarget, int nComponents, int nWidth, int nHeig
             pOldTexture->Release();
         }
     }
-    g_pCurrentTextureState->m_nType = 0;
-    g_listTextures.m_pList[g_nCurrentTexture] = pTexture;
+    cm_pCurrentProcessingTextureInfo->m_nType = 0;
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pTexture;
     pTexture->GetLevelCount();
     D3DSurface* pSurface;
     pTexture->GetSurfaceLevel(0, &pSurface);
@@ -1526,19 +1527,19 @@ void GLRender::CreateMipMaps(int nTarget, int nComponents, int nWidth, int nHeig
     D3DXFilterTexture(pTexture, NULL, 0, D3DX_FILTER_LINEAR);
 }
 
-int g_nMatrixMode = 2;
+int GLRender::cm_dwCurrentTransformState = 2;
 int g_nMatrixStackDepth;
-LPD3DXMATRIXSTACK g_pProjectionMatrixStack;
-LPD3DXMATRIXSTACK g_pViewMatrixStack;
-LPD3DXMATRIXSTACK g_pWorldMatrixStack;
-LPD3DXMATRIXSTACK g_pTextureMatrixStack;
-List<DXVertexProgram*> g_listVertexPrograms;
-int g_bVertexProgramBound;
-int g_nCurrentTexture;
-List<D3DBaseTexture*> g_listTextures;
-List<DXTextureState*> g_listTextureStates;
-DXTextureState* g_pCurrentTextureState;
-D3DBaseTexture* g_pCurrentTexture;
+LPD3DXMATRIXSTACK GLRender::cm_pProjectionStack;
+LPD3DXMATRIXSTACK GLRender::cm_pViewStack;
+LPD3DXMATRIXSTACK GLRender::cm_pWorldStack;
+LPD3DXMATRIXSTACK GLRender::cm_pTextureStack;
+List<AuroraShaderObject*> GLRender::cm_listShaderObjects;
+int GLRender::cm_bProgramLoaded;
+int GLRender::cm_nCurrentProcessingTextureIndex;
+List<D3DBaseTexture*> GLRender::cm_listTextureList;
+List<TextureInfo*> GLRender::cm_listTextureInfo;
+TextureInfo* GLRender::cm_pCurrentProcessingTextureInfo;
+D3DBaseTexture* GLRender::cm_pCurrentProcessingTexture;
 int g_bMaterialDirty = 1;
 D3DTexture* GLRender::cm_pConvolutionTextureLarge;
 D3DTexture* GLRender::cm_pConvolutionTextureMedium;
@@ -1848,25 +1849,25 @@ void GLRender::CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps,  // Xbox 
     D3DCubeTexture* pCubeTexture;
     g_pD3DDevice->CreateCubeTexture(nWidth, bMipMap ? 0 : 1, 0, D3DFMT_A8R8G8B8,
                                     0, &pCubeTexture);
-    D3DBaseTexture* pOldTexture = g_listTextures.m_pList[g_nCurrentTexture];
-    int nOldType = g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType;
-    g_listTextures.m_pList[g_nCurrentTexture] = pCubeTexture;
-    if (g_listTextureStates.m_pList[g_nCurrentTexture] == NULL)
+    D3DBaseTexture* pOldTexture = cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex];
+    int nOldType = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType;
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pCubeTexture;
+    if (cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] == NULL)
     {
-        g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
     }
-    g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapR = 1;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapS = 1;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapT = 1;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapR = 1;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapS = 1;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapT = 1;
     int nFilterMode = bFilter ? 5 : 4;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMagFilter = nFilterMode;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMinFilter = nFilterMode;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMagFilter = nFilterMode;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nFilterMode;
     if (bMipMap)
     {
         nFilterMode = bFilter ? 6 : 7;
     }
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMipFilter = nFilterMode;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = nFilterMode;
     if (pOldTexture)
     {
         if (nOldType == 1)
@@ -1882,8 +1883,8 @@ void GLRender::CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps,  // Xbox 
             pOldTexture->Release();
         }
     }
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType = 0;
-    g_pCurrentTexture = pCubeTexture;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType = 0;
+    cm_pCurrentProcessingTexture = pCubeTexture;
     cm_pCurrentTexture[cm_uiCurrentStage] = pCubeTexture;
 
     int nFaceHeight = nHeight / 6;
@@ -2049,30 +2050,30 @@ void GLRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage,
         nFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
     }
 
-    D3DBaseTexture* pOldTexture = g_listTextures.m_pList[g_nCurrentTexture];
-    int nOldType = g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType;
+    D3DBaseTexture* pOldTexture = cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex];
+    int nOldType = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType;
     D3DCubeTexture* pCubeTexture = new D3DCubeTexture;
     XGSetCubeTextureHeader(pTexture->GetWidth(), pTexture->GetNumMipMaps(), 0,
                            (D3DFORMAT)textureFormatTranslationTable[nFormat],
                            0, pCubeTexture, 0, 0);
     pCubeTexture->Register(pImage);
-    g_listTextures.m_pList[g_nCurrentTexture] = pCubeTexture;
-    if (g_listTextureStates.m_pList[g_nCurrentTexture] == NULL)
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pCubeTexture;
+    if (cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] == NULL)
     {
-        g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
     }
-    g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapR = 1;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapS = 1;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapT = 1;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapR = 1;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapS = 1;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapT = 1;
     int nFilterMode = bFilter ? 5 : 4;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMagFilter = nFilterMode;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMinFilter = nFilterMode;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMagFilter = nFilterMode;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nFilterMode;
     if (bMipMap)
     {
         nFilterMode = bFilter ? 6 : 7;
     }
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMipFilter = nFilterMode;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = nFilterMode;
     if (pOldTexture)
     {
         if (nOldType == 1)
@@ -2088,8 +2089,8 @@ void GLRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage,
             pOldTexture->Release();
         }
     }
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType = 1;
-    g_pCurrentTexture = pCubeTexture;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
+    cm_pCurrentProcessingTexture = pCubeTexture;
     cm_pCurrentTexture[cm_uiCurrentStage] = pCubeTexture;
 }
 
@@ -2140,12 +2141,12 @@ void GLRender::DrawLightmappedGrass(void* pVertices, int nVertexStride,  // Xbox
                                     void* pIndices, int nStride, int nFirst,
                                     int nQuads)
 {
-    int nMatrixMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMatrixMode;
+    int nMatrixMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMatrixMode;
     if (g_bMaterialDirty)
     {
         g_pD3DDevice->SetMaterial(&g_Material);
@@ -2159,10 +2160,10 @@ void GLRender::DrawLightmappedGrass(void* pVertices, int nVertexStride,  // Xbox
     g_pD3DDevice->SetStreamSource(1, NULL, 0);
 }
 
-void GLRender::DrawElementsInShadow(unsigned int nProgram, const DWORD* pFunction,  // Xbox 0x0029DD80
-                                    const DWORD* pDeclaration)
+void GLRender::LoadProgramNV(unsigned int nProgram, const DWORD* pFunction,  // Xbox 0x0029DD80
+                             const DWORD* pDeclaration)
 {
-    DXVertexProgram* pProgram = g_listVertexPrograms.m_pList[nProgram];
+    AuroraShaderObject* pProgram = cm_listShaderObjects.m_pList[nProgram];
     if (pProgram->m_hShader)
     {
         g_pD3DDevice->DeleteVertexShader(pProgram->m_hShader);
@@ -2171,13 +2172,13 @@ void GLRender::DrawElementsInShadow(unsigned int nProgram, const DWORD* pFunctio
     g_pD3DDevice->SetVertexShader(pProgram->m_hShader);
     pProgram->m_pDeclaration = pDeclaration;
     pProgram->m_pFunction = pFunction;
-    g_bVertexProgramBound = 1;
+    cm_bProgramLoaded = 1;
 }
 
 bool GLRender::IsProgramNV(int nProgram)  // Xbox 0x0029DDD0
 {
-    if (nProgram < g_listVertexPrograms.m_nCount &&
-        g_listVertexPrograms.m_pList[nProgram])
+    if (nProgram < cm_listShaderObjects.m_nCount &&
+        cm_listShaderObjects.m_pList[nProgram])
     {
         return true;
     }
@@ -2188,21 +2189,21 @@ void GLRender::BindVertexProgram(int nProgram)  // Xbox 0x0029DDF0
 {
     if (nProgram == 0)
     {
-        g_bVertexProgramBound = 0;
+        cm_bProgramLoaded = 0;
         return;
     }
-    g_bVertexProgramBound = 1;
-    g_pD3DDevice->SetVertexShader(g_listVertexPrograms.m_pList[nProgram]->m_hShader);
+    cm_bProgramLoaded = 1;
+    g_pD3DDevice->SetVertexShader(cm_listShaderObjects.m_pList[nProgram]->m_hShader);
 }
 
-void GLRender::TrackMatrix()  // Xbox 0x0029DE20
+void GLRender::SetUpMatrixConstantsForShaders()  // Xbox 0x0029DE20
 {
     D3DXMATRIX mWorldView;
     D3DXMATRIX mWorldViewProjection;
-    D3DXMatrixMultiply(&mWorldView, g_pWorldMatrixStack->GetTop(),
-                       g_pViewMatrixStack->GetTop());
+    D3DXMatrixMultiply(&mWorldView, cm_pWorldStack->GetTop(),
+                       cm_pViewStack->GetTop());
     D3DXMatrixMultiply(&mWorldViewProjection, &mWorldView,
-                       g_pProjectionMatrixStack->GetTop());
+                       cm_pProjectionStack->GetTop());
     D3DXMatrixTranspose(&mWorldViewProjection, &mWorldViewProjection);
     g_pD3DDevice->SetVertexShaderConstantFast(0, &mWorldViewProjection, 4);
     D3DXMatrixTranspose(&mWorldView, &mWorldView);
@@ -2634,13 +2635,13 @@ void GLRender::SetPerspectiveTransform(double fFieldOfView, double fAspect,  // 
                                    (float)fAspect, (float)fNearClip,
                                    (float)fFarClip);
         g_pD3DDevice->SetTransform(D3DTS_PROJECTION, &mProjection);
-        g_pProjectionMatrixStack->LoadMatrix(&mProjection);
+        cm_pProjectionStack->LoadMatrix(&mProjection);
     }
 }
 
 void GLRender::SetViewTransform(Vector& vPosition, Quaternion& qOrientation)  // Xbox 0x0029DEC0
 {
-    g_nMatrixMode = 1;
+    cm_dwCurrentTransformState = 1;
     LoadMatrixIdentity();
     if (multmatrix != 0)
     {
@@ -2661,33 +2662,33 @@ void GLRender::SetViewTransform(Vector& vPosition, Quaternion& qOrientation)  //
 void GLRender::PopCurrentMatrix()  // Xbox 0x0029E000
 {
     g_nMatrixStackDepth--;
-    switch (g_nMatrixMode)
+    switch (cm_dwCurrentTransformState)
     {
     case 2:
-        g_pWorldMatrixStack->Pop();
+        cm_pWorldStack->Pop();
         break;
     case 1:
-        g_pViewMatrixStack->Pop();
+        cm_pViewStack->Pop();
         break;
     case 0:
-        g_pProjectionMatrixStack->Pop();
+        cm_pProjectionStack->Pop();
         {
-            int nMatrixMode = g_nMatrixMode;
-            g_nMatrixMode = 0;
+            int nMatrixMode = cm_dwCurrentTransformState;
+            cm_dwCurrentTransformState = 0;
             g_pD3DDevice->SetTransform(D3DTS_PROJECTION,
-                                       g_pProjectionMatrixStack->GetTop());
-            g_nMatrixMode = nMatrixMode;
+                                       cm_pProjectionStack->GetTop());
+            cm_dwCurrentTransformState = nMatrixMode;
         }
         break;
     case 3:
-        g_pTextureMatrixStack->Pop();
+        cm_pTextureStack->Pop();
         break;
     }
 }
 
 void GLRender::MakeNormalizationCubeMap(int nSize)  // Xbox 0x0029E090
 {
-    DXTextureState* pState = g_listTextureStates.m_pList[g_nCurrentTexture];
+    TextureInfo* pState = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
     pState->m_nWrapS = 1;
     pState->m_nWrapT = 1;
     pState->m_nMinFilter = 5;
@@ -2696,11 +2697,11 @@ void GLRender::MakeNormalizationCubeMap(int nSize)  // Xbox 0x0029E090
     D3DCubeTexture* pCubeTexture;
     g_pD3DDevice->CreateCubeTexture(nSize, 1, 0, D3DFMT_X8R8G8B8, 0,
                                     &pCubeTexture);
-    D3DBaseTexture* pOldTexture = g_listTextures.m_pList[g_nCurrentTexture];
-    g_listTextures.m_pList[g_nCurrentTexture] = pCubeTexture;
+    D3DBaseTexture* pOldTexture = cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pCubeTexture;
     if (pOldTexture)
     {
-        if (g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType == 1)
+        if (cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType == 1)
         {
             g_pD3DDevice->SetTexture(0, NULL);
             g_pD3DDevice->SetTexture(1, NULL);
@@ -2708,12 +2709,12 @@ void GLRender::MakeNormalizationCubeMap(int nSize)  // Xbox 0x0029E090
             g_pD3DDevice->SetTexture(3, NULL);
             delete pOldTexture;
         }
-        else if (g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType == 0)
+        else if (cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType == 0)
         {
             pOldTexture->Release();
         }
     }
-    g_pCurrentTexture = pCubeTexture;
+    cm_pCurrentProcessingTexture = pCubeTexture;
 
     DWORD* pSourceBits = new DWORD[nSize * nSize];
     for (DWORD i = 0; i < 6; i++)
@@ -2800,18 +2801,18 @@ void GLRender::ConvertHeightFieldAndLoadNormalMapTexture(  // Xbox 0x0029E3C0
 
     int nLevel = 0;
     D3DTexture* pD3DTexture;
-    if (bUpdate && g_pCurrentTexture)
+    if (bUpdate && cm_pCurrentProcessingTexture)
     {
-        pD3DTexture = (D3DTexture*)g_pCurrentTexture;
+        pD3DTexture = (D3DTexture*)cm_pCurrentProcessingTexture;
     }
     else
     {
         g_pD3DDevice->CreateTexture(nWidth, nHeight, 0, 0, D3DFMT_A8R8G8B8, 0,
                                     &pD3DTexture);
-        g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
     }
-    g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
-    g_listTextures.m_pList[g_nCurrentTexture] = pD3DTexture;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureList.m_pList[cm_nCurrentProcessingTextureIndex] = pD3DTexture;
     D3DSurface* pSurface;
     pD3DTexture->GetSurfaceLevel(0, &pSurface);
     D3DLOCKED_RECT lock;
@@ -2976,7 +2977,7 @@ void GLRender::RenderOverlayConvolution(D3DTexture* pTexture)  // Xbox 0x0029E59
     for (i = 0; i < 4; i++)
     {
         g_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, 0xffffffff);
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             float t = (i == 0 || i == 3) ? 0.0f : (float)g_nScreenHeight;
             float s = (i == 0 || i == 1) ? 0.0f : (float)g_nScreenWidth;
@@ -3127,10 +3128,10 @@ void GLRender::RenderOverlayConvolution(D3DTexture* pTexture)  // Xbox 0x0029E59
     g_pD3DDevice->SetTexture(1, NULL);
     g_pD3DDevice->SetTexture(2, NULL);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(0, 0);
-    SetTextureStageFlag(1, 0);
-    SetTextureStageFlag(2, 0);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
 }
 
 int GetCompressedContactSheetOffset(int nIndex, int nWidth, int nBytesPerPixel);
@@ -3141,12 +3142,12 @@ int totalindexpool;
 int totalindexpool4;
 
 int rerunoverbrighten;
-static D3DTexture* g_pBrightnessBlueTexture;
-static D3DTexture* g_pBrightnessGreenTexture;
-static D3DTexture* g_pBrightnessRedTexture;
+D3DTexture* GLRender::cm_pBrightenBlueTexture;
+D3DTexture* GLRender::cm_pBrightenGreenTexture;
+D3DTexture* GLRender::cm_pBrightenRedTexture;
 static int g_bBrightnessSetUp;
 
-void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x0029F160
+void GLRender::RenderOverlayOverbrighten(unsigned int nTexture)  // Xbox 0x0029F160
 {
     SetBlendFunc(BLEND_ONE, BLEND_ZERO);
     if (!g_bBrightnessSetUp || rerunoverbrighten)
@@ -3156,13 +3157,13 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x002
         rerunoverbrighten = 0;
         g_bBrightnessSetUp = 1;
         g_pD3DDevice->CreateTexture(1, FRAMEBUFFER_LOOKUP_SIZE, 1, 0, D3DFMT_A8R8G8B8, 0,
-                                    &g_pBrightnessRedTexture);
+                                    &cm_pBrightenRedTexture);
         g_pD3DDevice->CreateTexture(FRAMEBUFFER_LOOKUP_SIZE, 1, 1, 0, D3DFMT_A8R8G8B8, 0,
-                                    &g_pBrightnessGreenTexture);
+                                    &cm_pBrightenGreenTexture);
         g_pD3DDevice->CreateTexture(1, FRAMEBUFFER_LOOKUP_SIZE, 1, 0, D3DFMT_A8R8G8B8, 0,
-                                    &g_pBrightnessBlueTexture);
+                                    &cm_pBrightenBlueTexture);
 
-        g_pBrightnessRedTexture->LockRect(0, &lock, NULL, 0);
+        cm_pBrightenRedTexture->LockRect(0, &lock, NULL, 0);
         DWORD* pBits = (DWORD*)lock.pBits;
         for (i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
         {
@@ -3202,7 +3203,7 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x002
         }
         XGSwizzleRect(pBits, 0, NULL, lock.pBits, 1, FRAMEBUFFER_LOOKUP_SIZE, NULL, sizeof(DWORD));
 
-        g_pBrightnessGreenTexture->LockRect(0, &lock, NULL, 0);
+        cm_pBrightenGreenTexture->LockRect(0, &lock, NULL, 0);
         pBits = (DWORD*)lock.pBits;
         for (i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
         {
@@ -3242,7 +3243,7 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x002
         }
         XGSwizzleRect(pBits, 0, NULL, lock.pBits, FRAMEBUFFER_LOOKUP_SIZE, 1, NULL, sizeof(DWORD));
 
-        g_pBrightnessBlueTexture->LockRect(0, &lock, NULL, 0);
+        cm_pBrightenBlueTexture->LockRect(0, &lock, NULL, 0);
         pBits = (DWORD*)lock.pBits;
         for (i = 0; i < FRAMEBUFFER_LOOKUP_SIZE; i++)
         {
@@ -3284,22 +3285,22 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x002
     }
 
     g_pD3DDevice->SetTexture(0, (D3DBaseTexture*)nTexture);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
-    g_pD3DDevice->SetTexture(1, g_pBrightnessRedTexture);
-    SetTextureStageFlag(1, 0);
+    g_pD3DDevice->SetTexture(1, cm_pBrightenRedTexture);
+    SetCurrentStageTID(1, 0);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MIPFILTER, D3DTEXF_NONE);
-    g_pD3DDevice->SetTexture(2, g_pBrightnessGreenTexture);
-    SetTextureStageFlag(2, 0);
+    g_pD3DDevice->SetTexture(2, cm_pBrightenGreenTexture);
+    SetCurrentStageTID(2, 0);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MIPFILTER, D3DTEXF_NONE);
-    g_pD3DDevice->SetTexture(3, g_pBrightnessBlueTexture);
-    SetTextureStageFlag(3, 0);
+    g_pD3DDevice->SetTexture(3, cm_pBrightenBlueTexture);
+    SetCurrentStageTID(3, 0);
     g_pD3DDevice->SetTextureStageState(3, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(3, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(3, D3DTSS_MIPFILTER, D3DTEXF_NONE);
@@ -3308,7 +3309,7 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x002
     for (unsigned int i = 0; i < 4; i++)
     {
         g_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, 0xffffffff);
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             float t = (i == 0 || i == 3) ? 0.0f : 480.0f;
             float s = (i == 0 || i == 1) ? 0.0f : 640.0f;
@@ -3330,17 +3331,17 @@ void GLRender::RenderBrightnessAdjustment(unsigned long nTexture)  // Xbox 0x002
     g_pD3DDevice->SetTexture(1, NULL);
     g_pD3DDevice->SetTexture(2, NULL);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(0, 0);
-    SetTextureStageFlag(1, 0);
-    SetTextureStageFlag(2, 0);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
 }
 
 void GLRender::RenderOverlayOverbrightenATI(unsigned int nTexture)  // Xbox 0x0029F7C0
 {
     SetBlendFunc(BLEND_ONE, BLEND_ZERO);
     g_pD3DDevice->SetTexture(0, (D3DBaseTexture*)nTexture);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetPixelShader(g_ahPixelShader[PIXEL_SHADER_ADD]);
@@ -3350,7 +3351,7 @@ void GLRender::RenderOverlayOverbrightenATI(unsigned int nTexture)  // Xbox 0x00
     for (int i = 0; i < 4; i++)
     {
         g_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, 0xffffffff);
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             float t = (i == 0 || i == 3) ? 0.0f : 480.0f;
             float s = (i == 0 || i == 1) ? 0.0f : 640.0f;
@@ -3377,7 +3378,7 @@ void GLRender::RenderSaturationAdjustment(unsigned int nTexture)  // Xbox 0x0029
 {
     SetBlendFunc(BLEND_ONE, BLEND_ZERO);
     g_pD3DDevice->SetTexture(0, (D3DBaseTexture*)nTexture);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetPixelShader(g_ahPixelShader[PIXEL_SHADER_COLOR_MATRIX]);
@@ -3404,7 +3405,7 @@ void GLRender::RenderSaturationAdjustment(unsigned int nTexture)  // Xbox 0x0029
     for (int i = 0; i < 4; i++)
     {
         g_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, 0xffff0000);
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             float t = (i == 0 || i == 3) ? 0.0f : 480.0f;
             float s = (i == 0 || i == 1) ? 0.0f : 640.0f;
@@ -3427,13 +3428,13 @@ void GLRender::RenderSaturationAdjustment(unsigned int nTexture)  // Xbox 0x0029
 
 void GLRender::FrameBufferModifications2(unsigned long nFlags)  // Xbox 0x0029FC80
 {
-    if (doframebuffer && g_nFrameBufferMode != 4 && visualizepass4 && m_bSaturationEnabled &&
+    if (doframebuffer && cm_nAliasingMode != 4 && visualizepass4 && m_bSaturationEnabled &&
         (nFlags & FRAMEBUFFER_SATURATION))
     {
         g_pD3DDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
         g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
         g_pD3DDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
-        static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VTC);
+        static unsigned long nShader = D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VTC);
         g_pD3DDevice->SetVertexShader(nShader);
         Enable(ENABLE_BLEND);
 
@@ -3450,7 +3451,7 @@ void GLRender::FrameBufferModifications2(unsigned long nFlags)  // Xbox 0x0029FC
         D3DSURFACE_DESC desc;
         pBackBuffer->GetDesc(&desc);
         D3DSurface* pSurface;
-        g_pFrameTexture->GetSurfaceLevel(0, &pSurface);
+        cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
         g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
         g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
         g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
@@ -3459,7 +3460,7 @@ void GLRender::FrameBufferModifications2(unsigned long nFlags)  // Xbox 0x0029FC
         if (visualizepass4 && m_bSaturationEnabled)
         {
             g_pD3DDevice->CopyRects(pBackBuffer, NULL, 1, pSurface, NULL);
-            RenderSaturationAdjustment((unsigned long)g_pFrameTexture);
+            RenderSaturationAdjustment((unsigned long)cm_FrameBufTargetTexture);
         }
         SetBlendFunc(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
         pSurface->Release();
@@ -3471,7 +3472,7 @@ void GLRender::FrameBufferModifications2(unsigned long nFlags)  // Xbox 0x0029FC
         g_pD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
         g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
         g_pD3DDevice->SetRenderState(D3DRS_ZENABLE, TRUE);
-        g_pD3DDevice->SetTransform(D3DTS_PROJECTION, g_pProjectionMatrixStack->GetTop());
+        g_pD3DDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
     }
 }
 
@@ -3527,12 +3528,12 @@ void GLRender::RenderShadowArray(int nVertices, int nEdges, int nPool)  // Xbox 
         }
     }
 
-    int nMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMode;
+    int nMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMode;
 
     g_pD3DDevice->SetVertexShader(D3DFVF_XYZ);
     g_pD3DDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
@@ -3560,7 +3561,7 @@ void GLRender::EnableFury(short nLevel)
         {
             if (m_pFuryTexture != 0)
             {
-                SetCurrentStageTID(3, 0);
+                cm_nGLCurrentTID[3] = 0;
                 AurTextureRelease(m_pFuryTexture);
             }
             switch (nLevel)
@@ -3615,23 +3616,23 @@ void GLRender::EnableLight(unsigned long nLight)  // Xbox 0x002A0250
     g_pD3DDevice->LightEnable(nLight, TRUE);
 }
 
-void GLRender::GenPrograms(int nCount, unsigned int* pnPrograms)  // Xbox 0x002A03B0
+void GLRender::GenProgramsNV(int nCount, unsigned int* pnPrograms)  // Xbox 0x002A03B0
 {
     for (unsigned int i = 0; i < nCount; i++)
     {
         int nProgram;
-        for (nProgram = 1; nProgram < g_listVertexPrograms.m_nCount; nProgram++)
+        for (nProgram = 1; nProgram < cm_listShaderObjects.m_nCount; nProgram++)
         {
-            if (g_listVertexPrograms[nProgram] == NULL)
+            if (cm_listShaderObjects[nProgram] == NULL)
             {
                 pnPrograms[i] = nProgram;
-                g_listVertexPrograms[nProgram] = new DXVertexProgram;
+                cm_listShaderObjects[nProgram] = new AuroraShaderObject;
                 break;
             }
         }
-        if (nProgram == g_listVertexPrograms.m_nCount)
+        if (nProgram == cm_listShaderObjects.m_nCount)
         {
-            g_listVertexPrograms.Add(new DXVertexProgram);
+            cm_listShaderObjects.Add(new AuroraShaderObject);
             pnPrograms[i] = nProgram;
         }
     }
@@ -3921,7 +3922,7 @@ RequestPoolManager::RequestPoolManager() : m_lstFreeVertexPools(0), m_lstFreeInd
     memset(m_pIndexPoolState, 0, m_nIndexPools);
 }
 
-RequestPoolManager* RequestPoolManager::GetInstance()  // Xbox 0x002A0F80
+RequestPoolManager* RequestPoolManager::GetRef()  // Xbox 0x002A0F80
 {
     static RequestPoolManager instance;
     return &instance;
@@ -3935,11 +3936,11 @@ void GLRender::DrawSphereBound(float fRadius, Vector& vCenter, const Vector& vCo
     DXCircle circle(g_pD3DDevice);
     PushCurrentMatrix();
 
-    D3DXMATRIX mWorld = *g_pWorldMatrixStack->GetTop();
-    D3DXMATRIX mView = *g_pViewMatrixStack->GetTop();
+    D3DXMATRIX mWorld = *cm_pWorldStack->GetTop();
+    D3DXMATRIX mView = *cm_pViewStack->GetTop();
     D3DXMATRIX mMatrix;
     D3DXMatrixMultiply(&mMatrix, &mWorld, &mView);
-    g_pWorldMatrixStack->LoadMatrix(&mMatrix);
+    cm_pWorldStack->LoadMatrix(&mMatrix);
 
     float* fMatrix = mMatrix;
     fMatrix[12] = vCenter.m_fX;
@@ -3965,32 +3966,32 @@ void GLRender::DrawSphereBound(float fRadius, Vector& vCenter, const Vector& vCo
         fMatrix[i] = fInverseScale * fMatrix[i];
 #endif
     }
-    g_nMatrixMode = 2;
+    cm_dwCurrentTransformState = 2;
     MultMatrix(fMatrix);
     float fSize = fRadius * fScale;
     Scale(fSize, fSize, fSize);
 
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = 2;
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = 2;
     circle.Render(g_pD3DDevice);
     PopCurrentMatrix();
 }
 
 void GLRender::RenderBox(const Vector& vMinimum, const Vector& vMaximum, const Vector& vColor)  // Xbox 0x002A11F0
 {
-    static DXBox box(g_pD3DDevice);
+    static LocalDXBox box(g_pD3DDevice);
 
     g_pD3DDevice->SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
     g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
-    g_nMatrixMode = 2;
+    cm_dwCurrentTransformState = 2;
     PushCurrentMatrix();
     Translate(vMinimum.m_fX, vMinimum.m_fY, vMinimum.m_fZ);
     Scale(vMaximum.m_fX - vMinimum.m_fX, vMaximum.m_fY - vMinimum.m_fY, vMaximum.m_fZ - vMinimum.m_fZ);
-    int nMode = g_nMatrixMode;
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMode;
+    int nMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMode;
     box.Render(g_pD3DDevice);
     g_pD3DDevice->SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
     g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
@@ -4017,10 +4018,10 @@ unsigned long GLRender::RequestPool(Aurora::AuroraBufferRequestType nType, unsig
                                     unsigned long nUsage, unsigned long nPoolFlags,
                                     unsigned long* pnPool)
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     if (nType == Aurora::POOL_VERTEX)
     {
-        pManager->RequestVertexPool(nSize, TranslatePoolUsage(nUsage), TranslatePoolFormat(nPoolFlags),
+        pManager->RequestVertexPool(nSize, D3DUsageConvert(nUsage), D3DFormatConvert(nPoolFlags),
                                     pnPool, g_pD3DDevice);
     }
     else
@@ -4033,31 +4034,31 @@ unsigned long GLRender::RequestPool(Aurora::AuroraBufferRequestType nType, unsig
 void* GLRender::LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize,  // Xbox 0x002A1420
                          unsigned long nCount)
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
-    return pManager->LockPool(nPool, nOffset, nSize, TranslatePoolLockFlags(nCount));
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
+    return pManager->LockPool(nPool, nOffset, nSize, D3DLockModeConvert(nCount));
 }
 
 unsigned long GLRender::AddVertexPool(D3DVertexBuffer* pBuffer, unsigned long nSize)  // Xbox 0x002A14B0
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     return pManager->AddVertexPool(pBuffer, nSize);
 }
 
 unsigned long GLRender::AddIndexPool(D3DIndexBuffer* pBuffer, unsigned long nSize)  // Xbox 0x002A1520
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     return pManager->AddIndexPool(pBuffer, nSize);
 }
 
 D3DResource* GLRender::GetPool(unsigned long nPool)  // Xbox 0x002A1590
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     return pManager->GetPool(nPool);
 }
 
 void GLRender::UnlockPool(unsigned long nPool)  // Xbox 0x002A1620
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     pManager->UnlockPool(nPool);
 }
 
@@ -4065,20 +4066,20 @@ void GLRender::DeletePool(unsigned long nPool)  // Xbox 0x002A8860
 {
     if (nPool != RequestPoolManager::INVALID_POOL)
     {
-        static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+        static RequestPoolManager* pManager = RequestPoolManager::GetRef();
         pManager->DeletePool(nPool);
     }
 }
 
-void GLRender::ReleasePools()  // Xbox 0x002A1680
+void GLRender::ShutdownPool()  // Xbox 0x002A1680
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
-    pManager->ReleasePools();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
+    pManager->ShutdownPool();
 }
 
 void GLRender::ResizePool(unsigned long nPool, unsigned long nSize)  // Xbox 0x002A16F0
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     pManager->ResizePool(nPool, nSize, g_pD3DDevice);
 }
 
@@ -4086,7 +4087,7 @@ void GLRender::RenderObjectsVTCQuadUPVP(RenderVertexVTC* pVertices, int nVertice
 {
     if (nVertices)
     {
-        TrackMatrix();
+        SetUpMatrixConstantsForShaders();
         if (nVertices > MAX_QUAD_VERTICES)
         {
             nVertices = MAX_QUAD_VERTICES;
@@ -4123,19 +4124,19 @@ void GLRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, 
                               nSubWidth, nSubHeight, nBPP, bSubImage,
                               pTexture->IsNormalMap());
         if (!bSubImage)
-            g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
-        g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
-        g_pCurrentTextureState->m_nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
-        g_pCurrentTextureState->m_nWrapT = g_pCurrentTextureState->m_nWrapS;
+            cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+        cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
+        cm_pCurrentProcessingTextureInfo->m_nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
+        cm_pCurrentProcessingTextureInfo->m_nWrapT = cm_pCurrentProcessingTextureInfo->m_nWrapS;
         int nMagFilter = bFilter ? 5 : 4;
-        g_pCurrentTextureState->m_nMagFilter = nMagFilter;
-        g_pCurrentTextureState->m_nMinFilter = nMagFilter;
+        cm_pCurrentProcessingTextureInfo->m_nMagFilter = nMagFilter;
+        cm_pCurrentProcessingTextureInfo->m_nMinFilter = nMagFilter;
         int nMipFilter;
         if (bMipMap)
             nMipFilter = bFilter ? 6 : 7;
         else
             nMipFilter = nMagFilter;
-        g_pCurrentTextureState->m_nMipFilter = nMipFilter;
+        cm_pCurrentProcessingTextureInfo->m_nMipFilter = nMipFilter;
         return;
     }
 
@@ -4193,7 +4194,7 @@ void GLRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, 
                 int nVolumeHeight = nSubHeight;
                 int nVolumeWidth = nSubWidth;
                 D3DVolume* pVolume;
-                D3DVolumeTexture* pVolumeTexture = (D3DVolumeTexture*)g_pCurrentTexture;
+                D3DVolumeTexture* pVolumeTexture = (D3DVolumeTexture*)cm_pCurrentProcessingTexture;
                 pVolumeTexture->GetVolumeLevel(0, &pVolume);
                 D3DLOCKED_BOX lock;
                 pVolume->LockBox(&lock, NULL, 0);
@@ -4216,22 +4217,22 @@ void GLRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, 
     }
 
     if (!bSubImage)
-        g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
-    g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
     if (bLinear)
-        g_pCurrentTextureState->m_nWrapS = 2;
+        cm_pCurrentProcessingTextureInfo->m_nWrapS = 2;
     else
-        g_pCurrentTextureState->m_nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
-    g_pCurrentTextureState->m_nWrapT = g_pCurrentTextureState->m_nWrapS;
+        cm_pCurrentProcessingTextureInfo->m_nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
+    cm_pCurrentProcessingTextureInfo->m_nWrapT = cm_pCurrentProcessingTextureInfo->m_nWrapS;
     int nMagFilter = bFilter ? 5 : 4;
-    g_pCurrentTextureState->m_nMagFilter = nMagFilter;
-    g_pCurrentTextureState->m_nMinFilter = nMagFilter;
+    cm_pCurrentProcessingTextureInfo->m_nMagFilter = nMagFilter;
+    cm_pCurrentProcessingTextureInfo->m_nMinFilter = nMagFilter;
     int nMipFilter;
     if (bMipMap)
         nMipFilter = bFilter ? 6 : 7;
     else
         nMipFilter = nMagFilter;
-    g_pCurrentTextureState->m_nMipFilter = nMipFilter;
+    cm_pCurrentProcessingTextureInfo->m_nMipFilter = nMipFilter;
     SetTextureParameteri(0, 0, nClamp & TEXTURE_CLAMP_S ? 2 : 3);
     SetTextureParameteri(0, 1, nClamp & TEXTURE_CLAMP_T ? 2 : 3);
     SetTextureParameteri(0, 2, nMagFilter);
@@ -4245,7 +4246,7 @@ void GLRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, 
         delete pSubImage;
 }
 
-#define AUR_REPLACE_CURRENT_TEXTURE(pTexture)     {         D3DBaseTexture* pOldTexture = g_listTextures.m_pList[g_nCurrentTexture];         if (pOldTexture)         {             int nOldType = g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType;             if (nOldType == 1)             {                 g_pD3DDevice->SetTexture(0, NULL);                 g_pD3DDevice->SetTexture(1, NULL);                 g_pD3DDevice->SetTexture(2, NULL);                 g_pD3DDevice->SetTexture(3, NULL);                 delete pOldTexture;             }             else if (nOldType == 0)             {                 pOldTexture->Release();             }         }         g_listTextures.m_pList[g_nCurrentTexture] = (pTexture);         g_pCurrentTexture = (pTexture);         cm_pCurrentTexture[cm_uiCurrentStage] = (pTexture);     }
+#define AUR_REPLACE_CURRENT_TEXTURE(pTexture)     {         D3DBaseTexture* pOldTexture = GLRender::cm_listTextureList.m_pList[GLRender::cm_nCurrentProcessingTextureIndex];         if (pOldTexture)         {             int nOldType = GLRender::cm_listTextureInfo.m_pList[GLRender::cm_nCurrentProcessingTextureIndex]->m_nType;             if (nOldType == 1)             {                 g_pD3DDevice->SetTexture(0, NULL);                 g_pD3DDevice->SetTexture(1, NULL);                 g_pD3DDevice->SetTexture(2, NULL);                 g_pD3DDevice->SetTexture(3, NULL);                 delete pOldTexture;             }             else if (nOldType == 0)             {                 pOldTexture->Release();             }         }         GLRender::cm_listTextureList.m_pList[GLRender::cm_nCurrentProcessingTextureIndex] = (pTexture);         GLRender::cm_pCurrentProcessingTexture = (pTexture);         cm_pCurrentTexture[cm_uiCurrentStage] = (pTexture);     }
 
 void GLRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear)  // Xbox 0x002A1D00
 {
@@ -4302,23 +4303,23 @@ void GLRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int
         }
         if (!bSubImage)
         {
-            if (g_listTextureStates.m_pList[g_nCurrentTexture] == NULL)
-                g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
+            if (cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] == NULL)
+                cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
         }
-        g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType = nType;
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nComponents = 4;
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapT = g_pCurrentTextureState->m_nWrapS;
+        cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType = nType;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nComponents = 4;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapT = cm_pCurrentProcessingTextureInfo->m_nWrapS;
         int nMagFilter = bFilter ? 5 : 4;
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMagFilter = nMagFilter;
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMinFilter = nMagFilter;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMagFilter = nMagFilter;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nMagFilter;
         int nMipFilter;
         if (bMipMap)
             nMipFilter = bFilter ? 6 : 7;
         else
             nMipFilter = nMagFilter;
-        g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMipFilter = nMipFilter;
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = nMipFilter;
         return;
     }
 
@@ -4362,23 +4363,23 @@ void GLRender::CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int
         }
     }
 
-    if (g_listTextureStates.m_pList[g_nCurrentTexture] == NULL)
-        g_listTextureStates.m_pList[g_nCurrentTexture] = new DXTextureState;
-    g_pCurrentTextureState = g_listTextureStates.m_pList[g_nCurrentTexture];
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nType = 1;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nComponents = 4;
+    if (cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] == NULL)
+        cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
+    cm_pCurrentProcessingTextureInfo = cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex];
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nType = 1;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nComponents = 4;
     int nWrapS = nClamp & TEXTURE_CLAMP_S ? 2 : 3;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapS = nWrapS;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nWrapT = g_pCurrentTextureState->m_nWrapS;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapS = nWrapS;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nWrapT = cm_pCurrentProcessingTextureInfo->m_nWrapS;
     int nMagFilter = bFilter ? 5 : 4;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMagFilter = nMagFilter;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMinFilter = nMagFilter;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMagFilter = nMagFilter;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nMagFilter;
     int nMipFilter;
     if (bMipMap)
         nMipFilter = bFilter ? 6 : 7;
     else
         nMipFilter = nMagFilter;
-    g_listTextureStates.m_pList[g_nCurrentTexture]->m_nMipFilter = nMipFilter;
+    cm_listTextureInfo.m_pList[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = nMipFilter;
     SetTextureParameteri(0, 0, nWrapS);
     SetTextureParameteri(0, 1, nClamp & TEXTURE_CLAMP_T ? 2 : 3);
     SetTextureParameteri(0, 2, nMagFilter);
@@ -4394,7 +4395,7 @@ static unsigned int lookup;
 
 void GLRender::MakeLookUpTexture(float fGamma)  // Xbox 0x002A2440
 {
-    if (lookup == 0 || g_listTextures[lookup] == NULL)
+    if (lookup == 0 || cm_listTextureList[lookup] == NULL)
     {
         unsigned char* pPixels = new unsigned char[256 * 256 * 2];
         unsigned char* pPixel = pPixels;
@@ -4411,7 +4412,7 @@ void GLRender::MakeLookUpTexture(float fGamma)  // Xbox 0x002A2440
         GenTextures(1, &lookup);
         BindTexture(ENABLE_TEXTURE_2D, lookup);
         CreateMipMaps(0, 2, 256, 256, 2, pPixels);
-        DXTextureState* pState = g_listTextureStates[lookup];
+        TextureInfo* pState = cm_listTextureInfo[lookup];
         pState->m_nWrapS = 1;
         pState->m_nWrapT = 1;
         pState->m_nMinFilter = 5;
@@ -4423,11 +4424,11 @@ void GLRender::MakeLookUpTexture(float fGamma)  // Xbox 0x002A2440
 
 void GLRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vector>& lstVertices)  // Xbox 0x002A2560
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     static unsigned long nPool;
     static unsigned long nRequest =
         pManager->RequestVertexPool(lstVertices.m_nCount * sizeof(RenderVertexVC), D3DUSAGE_DYNAMIC,
-                                    TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VC), &nPool,
+                                    D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VC), &nPool,
                                     g_pD3DDevice);
     static int nPoolVertices = lstVertices.m_nCount;
     if (lstVertices.m_nCount == 0)
@@ -4503,14 +4504,14 @@ void GLRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vecto
     pManager->UnlockPool(nPool);
     D3DVertexBuffer* pBuffer = (D3DVertexBuffer*)pManager->GetPool(nPool);
 
-    int nMatrixMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMatrixMode;
+    int nMatrixMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMatrixMode;
     g_pD3DDevice->SetStreamSource(0, pBuffer, sizeof(RenderVertexVC));
-    static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VC);
+    static unsigned long nShader = D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VC);
     g_pD3DDevice->SetVertexShader(nShader);
 
     if (nPrimitive == Aurora::PRIMITIVE_TRIANGLE_STRIP)
@@ -4536,15 +4537,15 @@ void GLRender::DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vecto
 
 void GLRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nPrimitive, unsigned long nPool, int nVertices)  // Xbox 0x002A29A0
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
     int nPrimitives = GetPrimitiveCount(nPrimitive, nVertices);
 
-    int nMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMode;
+    int nMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMode;
     if (g_bMaterialDirty)
     {
         g_pD3DDevice->SetMaterial(&g_Material);
@@ -4553,7 +4554,7 @@ void GLRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nPrimitive, unsigned
 
     g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
     g_pD3DDevice->SetStreamSource(0, (D3DVertexBuffer*)pManager->GetPool(nPool), sizeof(RenderVertexVC));
-    static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VC);
+    static unsigned long nShader = D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VC);
     g_pD3DDevice->SetVertexShader(nShader);
     g_pD3DDevice->DrawPrimitive((D3DPRIMITIVETYPE)primTypeTranslationTable[nPrimitive], 0, nPrimitives);
 }
@@ -4577,23 +4578,23 @@ void GLRender::SetInterleavedBuffer(unsigned int nStride, int nFlags, unsigned l
 void GLRender::DrawElements(Aurora::AuroraPrimitiveTypes nPrimitive, unsigned int nCount,  // Xbox 0x002A2BC0
                             unsigned int nOffset, unsigned long nPool)
 {
-    static RequestPoolManager* pManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pManager = RequestPoolManager::GetRef();
 
-    if (usevertexprograms && g_bVertexProgramEnabled && g_bVertexProgramBound)
+    if (usevertexprograms && cm_bEnabledVertexProgram && cm_bProgramLoaded)
     {
-        TrackMatrix();
+        SetUpMatrixConstantsForShaders();
         g_pD3DDevice->SetIndices((D3DIndexBuffer*)pManager->GetPool(nPool), 0);
         g_pD3DDevice->DrawIndexedPrimitive((D3DPRIMITIVETYPE)primTypeTranslationTable[nPrimitive], 0, 0,
                                            nOffset, GetPrimitiveCount(nPrimitive, nCount));
         return;
     }
 
-    int nMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMode;
+    int nMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMode;
     if (g_bMaterialDirty)
     {
         g_pD3DDevice->SetMaterial(&g_Material);
@@ -4624,18 +4625,18 @@ __int64 AurGetHighResolutionTime();
 
 void GLRender::InitRenderSystem()  // Xbox 0x002A2DB0
 {
-    if (FAILED(D3DXCreateMatrixStack(0, &g_pWorldMatrixStack)))
+    if (FAILED(D3DXCreateMatrixStack(0, &cm_pWorldStack)))
         return;
-    if (FAILED(D3DXCreateMatrixStack(0, &g_pViewMatrixStack)))
+    if (FAILED(D3DXCreateMatrixStack(0, &cm_pViewStack)))
         return;
-    if (FAILED(D3DXCreateMatrixStack(0, &g_pProjectionMatrixStack)))
+    if (FAILED(D3DXCreateMatrixStack(0, &cm_pProjectionStack)))
         return;
-    if (FAILED(D3DXCreateMatrixStack(0, &g_pTextureMatrixStack)))
+    if (FAILED(D3DXCreateMatrixStack(0, &cm_pTextureStack)))
         return;
-    g_pWorldMatrixStack->LoadIdentity();
-    g_pViewMatrixStack->LoadIdentity();
-    g_pProjectionMatrixStack->LoadIdentity();
-    g_pTextureMatrixStack->LoadIdentity();
+    cm_pWorldStack->LoadIdentity();
+    cm_pViewStack->LoadIdentity();
+    cm_pProjectionStack->LoadIdentity();
+    cm_pTextureStack->LoadIdentity();
 
     g_Material.Power = 0.0f;
     g_Material.Diffuse.r = 0.8f;
@@ -4655,14 +4656,14 @@ void GLRender::InitRenderSystem()  // Xbox 0x002A2DB0
     g_Material.Emissive.b = 0.0f;
     g_Material.Emissive.a = 1.0f;
 
-    g_listTextureStates.SetSize(0);
-    g_listTextures.SetSize(0);
-    g_listVertexPrograms.SetSize(0);
+    cm_listTextureInfo.SetSize(0);
+    cm_listTextureList.SetSize(0);
+    cm_listShaderObjects.SetSize(0);
     for (int i = 0; i < 16; i++)
     {
-        g_listTextures.Add(NULL);
-        g_listTextureStates.Add(NULL);
-        g_listVertexPrograms.Add(NULL);
+        cm_listTextureList.Add(NULL);
+        cm_listTextureInfo.Add(NULL);
+        cm_listShaderObjects.Add(NULL);
     }
 
     LARGE_INTEGER nFrequency;
@@ -4695,12 +4696,12 @@ void GLRender::SetPoolBufferHeaders(unsigned long nPool, D3DVertexBuffer* pBuffe
 
 static inline void UnbindCurrentTexture()
 {
-    g_pCurrentTextureState = NULL;
-    g_pCurrentTexture = NULL;
-    g_nCurrentTexture = 0;
+    GLRender::cm_pCurrentProcessingTextureInfo = NULL;
+    GLRender::cm_pCurrentProcessingTexture = NULL;
+    GLRender::cm_nCurrentProcessingTextureIndex = 0;
     GLRender::cm_pCurrentTexture[GLRender::cm_uiCurrentStage] = NULL;
     g_pD3DDevice->SetTexture(GLRender::cm_uiCurrentStage, NULL);
-    GLRender::SetTextureStageFlag(GLRender::cm_uiCurrentStage, 0);
+    GLRender::SetCurrentStageTID(GLRender::cm_uiCurrentStage, 0);
 }
 
 void GLRender::DisableCombiners(CAurTexture* pTexture)  // Xbox 0x002A3120
@@ -4729,12 +4730,12 @@ int envmapon;
 int tex1on;
 unsigned long g_ahPixelShader[NUM_PIXEL_SHADERS];
 bool g_bRendererShutDown;
-int g_nLightBackUpDepth;
+int g_nGraphicsBackUpDepth;
 List<D3DLIGHT8> g_lstLightBackUp;
 List<unsigned long> g_lstVisibilityTests;
 List<unsigned long> g_lstLights;
 int g_bInitializeLights = 1;
-D3DVIEWPORT8 g_ViewPort;
+D3DVIEWPORT8 GLRender::cm_D3DViewPort;
 List<char*> g_lstShaderSources;
 List<char*> g_lstShaderBuffers;
 LPDIRECT3D8 g_pD3D;
@@ -4787,10 +4788,10 @@ void GLRender::EnablePixelShaders(int nShader, CAurTexture* pTexture0,  // Xbox 
             g_pD3DDevice->SetTexture(2, NULL);
             g_pD3DDevice->SetTexture(3, NULL);
             g_pD3DDevice->SetTexture(0, NULL);
-            SetTextureStageFlag(1, 0);
-            SetTextureStageFlag(2, 0);
-            SetTextureStageFlag(3, 0);
-            SetTextureStageFlag(0, 0);
+            SetCurrentStageTID(1, 0);
+            SetCurrentStageTID(2, 0);
+            SetCurrentStageTID(3, 0);
+            SetCurrentStageTID(0, 0);
             g_pD3DDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             return;
 
@@ -4812,7 +4813,7 @@ void GLRender::EnablePixelShaders(int nShader, CAurTexture* pTexture0,  // Xbox 
             g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP);
             SetActiveTexture(1);
             g_pD3DDevice->SetTexture(1, cm_pAttenuationTexture);
-            SetTextureStageFlag(cm_uiCurrentStage, 0);
+            SetCurrentStageTID(cm_uiCurrentStage, 0);
             g_pD3DDevice->SetTextureStageState(1, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
             g_pD3DDevice->SetTextureStageState(1, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
             g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -4862,11 +4863,11 @@ void GLRender::EnablePixelShaders(int nShader, CAurTexture* pTexture0,  // Xbox 
         case 33:
             cm_pCurrentTexture[1] = NULL;
             g_pD3DDevice->SetTexture(1, NULL);
-            SetTextureStageFlag(1, 0);
+            SetCurrentStageTID(1, 0);
             cm_pCurrentTexture[2] = NULL;
             g_pD3DDevice->SetTexture(2, NULL);
-            SetTextureStageFlag(2, 0);
-            SetTextureStageFlag(3, 0);
+            SetCurrentStageTID(2, 0);
+            SetCurrentStageTID(3, 0);
             SetActiveTexture(0);
             g_pD3DDevice->SetPixelShader(0);
             g_pD3DDevice->SetTextureStageState(2, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
@@ -4940,16 +4941,16 @@ void GLRender::EnablePixelShaders(int nShader, CAurTexture* pTexture0,  // Xbox 
         case 28:
             SetActiveTexture(1);
             g_pD3DDevice->SetTexture(1, NULL);
-            SetTextureStageFlag(1, 0);
+            SetCurrentStageTID(1, 0);
             g_pD3DDevice->SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
             g_pD3DDevice->SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
             cm_pCurrentTexture[1] = NULL;
             cm_pCurrentTexture[2] = NULL;
             g_pD3DDevice->SetTexture(2, NULL);
-            SetTextureStageFlag(2, 0);
+            SetCurrentStageTID(2, 0);
             cm_pCurrentTexture[3] = NULL;
             g_pD3DDevice->SetTexture(3, NULL);
-            SetTextureStageFlag(3, 0);
+            SetCurrentStageTID(3, 0);
             SetActiveTexture(0);
             tex1on = 0;
             g_pD3DDevice->SetPixelShader(0);
@@ -4959,13 +4960,13 @@ void GLRender::EnablePixelShaders(int nShader, CAurTexture* pTexture0,  // Xbox 
             g_pD3DDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             cm_pCurrentTexture[1] = NULL;
             g_pD3DDevice->SetTexture(1, NULL);
-            SetTextureStageFlag(1, 0);
+            SetCurrentStageTID(1, 0);
             cm_pCurrentTexture[2] = NULL;
             g_pD3DDevice->SetTexture(2, NULL);
-            SetTextureStageFlag(2, 0);
+            SetCurrentStageTID(2, 0);
             cm_pCurrentTexture[3] = NULL;
             g_pD3DDevice->SetTexture(3, NULL);
-            SetTextureStageFlag(3, 0);
+            SetCurrentStageTID(3, 0);
             SetActiveTexture(0);
             g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
             g_pD3DDevice->SetPixelShader(0);
@@ -5771,10 +5772,10 @@ void GLRender::EnablePixelShaders(int nShader, CAurTexture* pTexture0,  // Xbox 
             g_pD3DDevice->SetTextureStageState(2, D3DTSS_TEXCOORDINDEX, 2);
             g_pD3DDevice->SetTextureStageState(3, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP);
             g_pD3DDevice->SetTextureStageState(3, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP);
-            SetTextureStageFlag(1, 0);
-            SetTextureStageFlag(2, 0);
-            SetTextureStageFlag(3, 0);
-            SetTextureStageFlag(0, 0);
+            SetCurrentStageTID(1, 0);
+            SetCurrentStageTID(2, 0);
+            SetCurrentStageTID(3, 0);
+            SetCurrentStageTID(0, 0);
             g_pD3DDevice->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
             return;
 
@@ -6442,59 +6443,59 @@ void GLRender::Shutdown(int bReleaseRenderer)  // Xbox 0x002A7530
         }
         cm_pAttenuationTexture->Release();
         cm_pAttenuationTexture = NULL;
-        if (g_pWorldMatrixStack)
+        if (cm_pWorldStack)
         {
-            g_pWorldMatrixStack->Release();
-            g_pWorldMatrixStack = NULL;
+            cm_pWorldStack->Release();
+            cm_pWorldStack = NULL;
         }
-        if (g_pViewMatrixStack)
+        if (cm_pViewStack)
         {
-            g_pViewMatrixStack->Release();
-            g_pViewMatrixStack = NULL;
+            cm_pViewStack->Release();
+            cm_pViewStack = NULL;
         }
-        if (g_pProjectionMatrixStack)
+        if (cm_pProjectionStack)
         {
-            g_pProjectionMatrixStack->Release();
-            g_pProjectionMatrixStack = NULL;
+            cm_pProjectionStack->Release();
+            cm_pProjectionStack = NULL;
         }
-        if (g_pTextureMatrixStack)
+        if (cm_pTextureStack)
         {
-            g_pTextureMatrixStack->Release();
-            g_pTextureMatrixStack = NULL;
+            cm_pTextureStack->Release();
+            cm_pTextureStack = NULL;
         }
-        ReleasePools();
-        for (i = 0; i < g_listTextures.m_nCount; i++)
+        ShutdownPool();
+        for (i = 0; i < cm_listTextureList.m_nCount; i++)
         {
-            if (g_listTextures.m_pList[i])
+            if (cm_listTextureList.m_pList[i])
             {
-                int nType = g_listTextureStates.m_pList[i]->m_nType;
+                int nType = cm_listTextureInfo.m_pList[i]->m_nType;
                 if (nType == 1)
                 {
                     g_pD3DDevice->SetTexture(0, NULL);
                     g_pD3DDevice->SetTexture(1, NULL);
                     g_pD3DDevice->SetTexture(2, NULL);
                     g_pD3DDevice->SetTexture(3, NULL);
-                    delete g_listTextures.m_pList[i];
+                    delete cm_listTextureList.m_pList[i];
                 }
                 else if (nType == 0)
                 {
-                    g_listTextures.m_pList[i]->Release();
+                    cm_listTextureList.m_pList[i]->Release();
                 }
-                g_listTextures.m_pList[i] = NULL;
+                cm_listTextureList.m_pList[i] = NULL;
             }
-            if (g_listTextureStates.m_pList[i])
+            if (cm_listTextureInfo.m_pList[i])
             {
-                delete g_listTextureStates.m_pList[i];
-                g_listTextureStates.m_pList[i] = NULL;
+                delete cm_listTextureInfo.m_pList[i];
+                cm_listTextureInfo.m_pList[i] = NULL;
             }
         }
-        for (i = 0; i < g_listVertexPrograms.m_nCount; i++)
+        for (i = 0; i < cm_listShaderObjects.m_nCount; i++)
         {
-            if (g_listVertexPrograms.m_pList[i])
+            if (cm_listShaderObjects.m_pList[i])
             {
-                delete g_listVertexPrograms.m_pList[i];
+                delete cm_listShaderObjects.m_pList[i];
             }
-            g_listVertexPrograms.m_pList[i] = NULL;
+            cm_listShaderObjects.m_pList[i] = NULL;
         }
         if (g_pD3DDevice)
         {
@@ -6524,7 +6525,7 @@ void GLRender::AddSquareToRender(unsigned long nPool)  // Xbox 0x002A7740
 
 void GLRender::RenderSquares(unsigned long nPool)  // Xbox 0x002A7790
 {
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
     D3DDevice_SetStreamSource(0, (D3DVertexBuffer*)pPoolManager->GetPool(nPool), 16);
     g_pD3DDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, 4);
 }
@@ -6537,9 +6538,9 @@ void GLRender::RenderDrawableSquares()  // Xbox 0x002A7830
     for (int nStage = 0; nStage < 4; nStage++)
     {
         g_pD3DDevice->SetTexture(nStage, NULL);
-        SetTextureStageFlag(nStage, 0);
+        SetCurrentStageTID(nStage, 0);
     }
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
 
     for (int i = 0; i < cm_listSquaresToRender.m_nCount; i++)
     {
@@ -6549,11 +6550,11 @@ void GLRender::RenderDrawableSquares()  // Xbox 0x002A7830
     g_pD3DDevice->SetRenderState(D3DRS_ZENABLE, TRUE);
 }
 
-void GLRender::BackUpLights()  // Xbox 0x002A78D0
+void GLRender::BackUpGraphics()  // Xbox 0x002A78D0
 {
-    if (g_nLightBackUpDepth++ == 0)
+    if (g_nGraphicsBackUpDepth++ == 0)
     {
-        static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+        static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
         if (g_pD3DDevice)
         {
             g_lstLightBackUp.m_nCount = 0;
@@ -6567,11 +6568,11 @@ void GLRender::BackUpLights()  // Xbox 0x002A78D0
     }
 }
 
-void GLRender::RestoreLights()  // Xbox 0x002A79D0
+void GLRender::RestoreGraphics()  // Xbox 0x002A79D0
 {
-    if (--g_nLightBackUpDepth == 0)
+    if (--g_nGraphicsBackUpDepth == 0)
     {
-        static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+        static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
         if (g_pD3DDevice)
         {
             RestoreVertexPrograms();
@@ -6587,15 +6588,15 @@ void GLRender::RestoreLights()  // Xbox 0x002A79D0
     }
 }
 
-void GLRender::ValidatePool(unsigned long nPool)  // Xbox 0x002A7AA0
+void GLRender::RestoreVertexBuffer(unsigned long nPool)  // Xbox 0x002A7AA0
 {
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
 }
 
-void GLRender::RenderToTexture(int nUnused, D3DTexture* pTarget, D3DBaseTexture* pSource,  // Xbox 0x002A7B00
-                               int nWidth, int nHeight, int nTargetWidth, int nTargetHeight)
+void GLRender::RenderOverlayHelper(int nUnused, D3DTexture* pTarget, D3DBaseTexture* pSource,  // Xbox 0x002A7B00
+                                   int nWidth, int nHeight, int nTargetWidth, int nTargetHeight)
 {
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
     D3DSurface* pSurface;
     pTarget->GetSurfaceLevel(0, &pSurface);
     g_pD3DDevice->SetRenderTarget(pSurface, NULL);
@@ -6604,7 +6605,7 @@ void GLRender::RenderToTexture(int nUnused, D3DTexture* pTarget, D3DBaseTexture*
     g_pD3DDevice->SetTexture(0, pSource);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->Begin(D3DPT_QUADLIST);
     for (int i = 0; i < 4; i++)
     {
@@ -6619,17 +6620,17 @@ void GLRender::RenderToTexture(int nUnused, D3DTexture* pTarget, D3DBaseTexture*
     g_pD3DDevice->End();
 }
 
-void GLRender::CopyFrameBufferTexture(D3DBaseTexture* pSource, D3DTexture* pTarget)  // Xbox 0x002A7C90
+void GLRender::RenderFrameToTexture(D3DBaseTexture* pSource, D3DTexture* pTarget)  // Xbox 0x002A7C90
 {
     D3DSurface* pDepthStencil;
     g_pD3DDevice->GetDepthStencilSurface(&pDepthStencil);
-    if (g_nFrameBufferMode == 0)
+    if (cm_nAliasingMode == 0)
     {
-        RenderToTexture(0, pTarget, pSource, g_nScreenWidth, g_nScreenHeight, 64, 64);
+        RenderOverlayHelper(0, pTarget, pSource, g_nScreenWidth, g_nScreenHeight, 64, 64);
     }
-    else if (g_nFrameBufferMode == 2)
+    else if (cm_nAliasingMode == 2)
     {
-        RenderToTexture(0, pTarget, pSource, g_nScreenWidth, g_nScreenHeight * 2, 64, 64);
+        RenderOverlayHelper(0, pTarget, pSource, g_nScreenWidth, g_nScreenHeight * 2, 64, 64);
     }
     D3DSurface* pBackBuffer;
     g_pD3DDevice->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
@@ -6655,9 +6656,9 @@ void GLRender::RenderForceDistortion(unsigned int nTexture)  // Xbox 0x002A7D10
     g_pD3DDevice->SetVertexShaderConstantFast(DISTORTION_ENV_PARAMETER, fParameter, 1);
     if (!IsProgramNV(cm_pHeatDistortionVertexProg))
     {
-        GenPrograms(1, &cm_pHeatDistortionVertexProg);
-        DrawElementsInShadow(cm_pHeatDistortionVertexProg, dwHeatDistortionVPVertexShader,
-                             g_adwHeatDistortionDeclaration);
+        GenProgramsNV(1, &cm_pHeatDistortionVertexProg);
+        LoadProgramNV(cm_pHeatDistortionVertexProg, dwHeatDistortionVPVertexShader,
+                      g_adwHeatDistortionDeclaration);
     }
     BindVertexProgram(cm_pHeatDistortionVertexProg);
     float fSize = (float)cm_pForceDistortionTexture->GetWidth();
@@ -6690,7 +6691,7 @@ void GLRender::RenderForceDistortion(unsigned int nTexture)  // Xbox 0x002A7D10
         float s = (i == 0 || i == 1) ? 0.0f : fSize;
         g_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, s, t);
         g_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD1, 64.0f, 48.0f);
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             float fScreenT = (i == 0 || i == 3) ? 0.0f : 480.0f;
             float fScreenS = (i == 0 || i == 1) ? 0.0f : 640.0f;
@@ -6715,10 +6716,10 @@ void GLRender::RenderForceDistortion(unsigned int nTexture)  // Xbox 0x002A7D10
     g_pD3DDevice->SetTexture(1, NULL);
     g_pD3DDevice->SetTexture(2, NULL);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(0, 0);
-    SetTextureStageFlag(1, 0);
-    SetTextureStageFlag(2, 0);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
 }
 
 static unsigned long g_adwDreamDistortionDeclaration[] =
@@ -6749,9 +6750,9 @@ void GLRender::RenderDreamDistortion(D3DTexture* pFrame, D3DTexture* pTarget)  /
 {
     if (!IsProgramNV(cm_pDreamDistortionVertexProg))
     {
-        GenPrograms(1, &cm_pDreamDistortionVertexProg);
-        DrawElementsInShadow(cm_pDreamDistortionVertexProg, dwDreamDistortionVPVertexShader,
-                             g_adwDreamDistortionDeclaration);
+        GenProgramsNV(1, &cm_pDreamDistortionVertexProg);
+        LoadProgramNV(cm_pDreamDistortionVertexProg, dwDreamDistortionVPVertexShader,
+                      g_adwDreamDistortionDeclaration);
     }
     g_pD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
     g_pD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
@@ -6764,7 +6765,7 @@ void GLRender::RenderDreamDistortion(D3DTexture* pFrame, D3DTexture* pTarget)  /
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTexture(2, pTarget);
-    SetTextureStageFlag(2, 0);
+    SetCurrentStageTID(2, 0);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -6818,19 +6819,19 @@ void GLRender::RenderDreamDistortion(D3DTexture* pFrame, D3DTexture* pTarget)  /
     g_pD3DDevice->SetTexture(1, NULL);
     g_pD3DDevice->SetTexture(2, NULL);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(0, 0);
-    SetTextureStageFlag(1, 0);
-    SetTextureStageFlag(2, 0);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
 }
 
 void GLRender::RenderFury(D3DTexture* pTarget)  // Xbox 0x002A8490
 {
     if (!IsProgramNV(cm_pDreamDistortionVertexProg))
     {
-        GenPrograms(1, &cm_pDreamDistortionVertexProg);
-        DrawElementsInShadow(cm_pDreamDistortionVertexProg, dwDreamDistortionVPVertexShader,
-                             g_adwFuryDeclaration);
+        GenProgramsNV(1, &cm_pDreamDistortionVertexProg);
+        LoadProgramNV(cm_pDreamDistortionVertexProg, dwDreamDistortionVPVertexShader,
+                      g_adwFuryDeclaration);
     }
     g_pD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
     g_pD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
@@ -6843,7 +6844,7 @@ void GLRender::RenderFury(D3DTexture* pTarget)  // Xbox 0x002A8490
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTexture(2, pTarget);
-    SetTextureStageFlag(2, 0);
+    SetCurrentStageTID(2, 0);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -6897,15 +6898,15 @@ void GLRender::RenderFury(D3DTexture* pTarget)  // Xbox 0x002A8490
     g_pD3DDevice->SetTexture(1, NULL);
     g_pD3DDevice->SetTexture(2, NULL);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(0, 0);
-    SetTextureStageFlag(1, 0);
-    SetTextureStageFlag(2, 0);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
 }
 
 void GLRender::ResetViewPort(int nX, int nY, int nWidth, int nHeight)  // Xbox 0x002A88A0
 {
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
     if (g_pD3DDevice)
     {
         if (g_bInitializeLights)
@@ -6944,7 +6945,7 @@ void GLRender::ResetViewPort(int nX, int nY, int nWidth, int nHeight)  // Xbox 0
             }
             g_bInitializeLights = 0;
         }
-        BackUpLights();
+        BackUpGraphics();
         D3DVIEWPORT8 viewport;
         memset(&viewport, 0, sizeof(viewport));
         viewport.X = nX;
@@ -6953,15 +6954,15 @@ void GLRender::ResetViewPort(int nX, int nY, int nWidth, int nHeight)  // Xbox 0
         viewport.Height = nHeight;
         viewport.MinZ = 0.0f;
         viewport.MaxZ = 1.0f;
-        g_ViewPort = viewport;
+        cm_D3DViewPort = viewport;
         g_pD3DDevice->SetViewport(&viewport);
-        RestoreLights();
+        RestoreGraphics();
         g_pD3DDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
         g_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
         g_pD3DDevice->SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
         g_pD3DDevice->SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
-        g_lstViewPorts.SetSize(0);
-        g_lstViewPorts.Add(viewport);
+        cm_listViewPortStack.SetSize(0);
+        cm_listViewPortStack.Add(viewport);
     }
 }
 
@@ -6980,7 +6981,7 @@ void GLRender::DrawTriangles(int nFaces, List<MaxFace>& lFaces, unsigned long nV
     {
         AurPrintf("GLRender::DrawTriangles() faces %d vertices %d\n", nFaces, nVertexCount);
     }
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
     static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, lFaces.m_nCount * 3 * sizeof(RenderVertexVNC),
                                              RequestPoolManager::POOL_FLARE_USAGE, 0x13, &nPool);
     static int nPoolVertices = lFaces.m_nCount * 3;
@@ -7022,31 +7023,31 @@ void GLRender::DrawTriangles(int nFaces, List<MaxFace>& lFaces, unsigned long nV
     pPoolManager->UnlockPool(nColorPool);
     pPoolManager->UnlockPool(nPool);
     pPoolManager->UnlockPool(nVertexPool);
-    int nMatrixMode = g_nMatrixMode;
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
-    g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
-    g_nMatrixMode = nMatrixMode;
+    int nMatrixMode = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+    cm_dwCurrentTransformState = 2;
+    g_pD3DDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+    cm_dwCurrentTransformState = nMatrixMode;
     D3DDevice_SetStreamSource(0, (D3DVertexBuffer*)pPoolManager->GetPool(nPool), sizeof(RenderVertexVNC));
-    static unsigned long hShader = TranslatePoolFormat(0x13);
+    static unsigned long hShader = D3DFormatConvert(0x13);
     g_pD3DDevice->SetVertexShader(hShader);
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, lFaces.m_nCount);
 }
 
 // Xbox 0x002A9000
-void GLRender::DeletePrograms(int nCount, unsigned int* pnPrograms)
+void GLRender::DeleteProgramsNV(int nCount, unsigned int* pnPrograms)
 {
     for (unsigned int i = 0; i < nCount; i++)
     {
         int nProgram = pnPrograms[i];
-        if (nProgram >= 0 && nProgram < g_listVertexPrograms.m_nCount)
+        if (nProgram >= 0 && nProgram < cm_listShaderObjects.m_nCount)
         {
-            DXVertexProgram* pProgram = g_listVertexPrograms.m_pList[nProgram];
+            AuroraShaderObject* pProgram = cm_listShaderObjects.m_pList[nProgram];
             if (pProgram)
             {
                 delete pProgram;
-                g_listVertexPrograms.m_pList[nProgram] = NULL;
+                cm_listShaderObjects.m_pList[nProgram] = NULL;
             }
         }
     }
@@ -7064,7 +7065,7 @@ void GLRender::RemoveSquareToRender(unsigned long nPool)  // Xbox 0x002A9060
     }
 }
 
-void GLRender::RemoveAllSquaresToRender()
+void GLRender::RemoveAllDrawableSquares()
 {
     int i = cm_listSquaresToRender.m_nCount;
     while (i != 0)
@@ -7097,7 +7098,7 @@ static const DWORD dwDeclaration[] =
 
 void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x002A90B0
 {
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
     static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, 8 * sizeof(ConvolutionVertex),
                                              RequestPoolManager::POOL_COLOR, 0xf011, &nPool);
     static int bSetUp;
@@ -7246,7 +7247,7 @@ void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x
     g_pD3DDevice->Begin(D3DPT_QUADLIST);
     for (i = 0; i < 4; i++)
     {
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             g_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, 0xffffffff);
             float t = (i == 0 || i == 3) ? 0.0f : (float)g_nScreenHeight;
@@ -7256,7 +7257,7 @@ void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x
             float x = (i == 0 || i == 1) ? -1.0f : 1.0f;
             g_pD3DDevice->SetVertexData4f(D3DVSDE_POSITION, x, y, 0.0f, 1.0f);
         }
-        else if (g_nFrameBufferMode == 2)
+        else if (cm_nAliasingMode == 2)
         {
             g_pD3DDevice->SetVertexDataColor(D3DVSDE_DIFFUSE, 0xffffffff);
             float t = (i == 0 || i == 3) ? 0.0f : (float)(g_nScreenHeight * 2);
@@ -7270,12 +7271,12 @@ void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x
     g_pD3DDevice->End();
 
     g_pD3DDevice->SetPixelShader(g_ahPixelShader[PIXEL_SHADER_TEXTURE]);
-    RenderToTexture(4, apTextures[1], apTextures[0], 256, 256, 128, 128);
-    RenderToTexture(8, apTextures[2], apTextures[1], 128, 128, 64, 64);
-    RenderToTexture(12, apTextures[3], apTextures[2], 64, 64, 32, 32);
-    RenderToTexture(16, apTextures[4], apTextures[3], 32, 32, 16, 16);
-    RenderToTexture(20, apTextures[5], apTextures[4], 16, 16, 8, 8);
-    RenderToTexture(24, apTextures[6], apTextures[5], 8, 8, 4, 4);
+    RenderOverlayHelper(4, apTextures[1], apTextures[0], 256, 256, 128, 128);
+    RenderOverlayHelper(8, apTextures[2], apTextures[1], 128, 128, 64, 64);
+    RenderOverlayHelper(12, apTextures[3], apTextures[2], 64, 64, 32, 32);
+    RenderOverlayHelper(16, apTextures[4], apTextures[3], 32, 32, 16, 16);
+    RenderOverlayHelper(20, apTextures[5], apTextures[4], 16, 16, 8, 8);
+    RenderOverlayHelper(24, apTextures[6], apTextures[5], 8, 8, 4, 4);
 
     D3DSurface* pBackBuffer;
     g_pD3DDevice->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
@@ -7285,23 +7286,23 @@ void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x
     g_pD3DDevice->SetPixelShader(g_ahPixelShader[PIXEL_SHADER_TEXTURE]);
     D3DDevice_SetStreamSource(0, (D3DVertexBuffer*)pPoolManager->GetPool(nPool), sizeof(ConvolutionVertex));
     g_pD3DDevice->SetTexture(0, apTextures[0]);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTexture(1, apTextures[1]);
-    SetTextureStageFlag(1, 0);
+    SetCurrentStageTID(1, 0);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTexture(2, apTextures[2]);
-    SetTextureStageFlag(2, 0);
+    SetCurrentStageTID(2, 0);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTexture(3, apTextures[3]);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(3, 0);
     g_pD3DDevice->SetTextureStageState(3, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(3, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(3, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
@@ -7310,30 +7311,30 @@ void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x
     g_pD3DDevice->DrawPrimitive(D3DPT_QUADLIST, 0, 1);
     g_pD3DDevice->SetPixelShader(g_ahPixelShader[PIXEL_SHADER_TEXTURE]);
     g_pD3DDevice->SetTexture(0, apTextures[4]);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTexture(1, apTextures[5]);
-    SetTextureStageFlag(1, 0);
+    SetCurrentStageTID(1, 0);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTexture(2, apTextures[6]);
-    SetTextureStageFlag(2, 0);
+    SetCurrentStageTID(2, 0);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MINFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(2, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(3, 0);
     g_pD3DDevice->DrawPrimitive(D3DPT_QUADLIST, 4, 1);
     g_pD3DDevice->SetTexture(0, NULL);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTexture(1, NULL);
-    SetTextureStageFlag(1, 0);
+    SetCurrentStageTID(1, 0);
     g_pD3DDevice->SetTexture(2, NULL);
-    SetTextureStageFlag(2, 0);
+    SetCurrentStageTID(2, 0);
     g_pD3DDevice->SetPixelShader(0);
     pDepthStencil->Release();
     pBackBuffer->Release();
@@ -7341,18 +7342,18 @@ void GLRender::RenderOverlayConvolutionPyramid(D3DTexture* pTexture)  // Xbox 0x
 
 void GLRender::RenderAccumulationBlur(D3DTexture* pFrame, D3DTexture* pAccumulation)  // Xbox 0x002A9CC0
 {
-    static RequestPoolManager* pPoolManager = RequestPoolManager::GetInstance();
+    static RequestPoolManager* pPoolManager = RequestPoolManager::GetRef();
     static unsigned long nPool = RequestPool(Aurora::POOL_VERTEX, 128, RequestPoolManager::POOL_COLOR, 0x3011,
                                              &nPool);
     SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
     Vector vRatio(m_fAccumulationRatio, m_fAccumulationRatio, m_fAccumulationRatio);
     g_pD3DDevice->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX2);
     g_pD3DDevice->SetTexture(0, pAccumulation);
-    SetTextureStageFlag(0, 0);
+    SetCurrentStageTID(0, 0);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTexture(1, pFrame);
-    SetTextureStageFlag(1, 0);
+    SetCurrentStageTID(1, 0);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MIPFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -7370,7 +7371,7 @@ void GLRender::RenderAccumulationBlur(D3DTexture* pFrame, D3DTexture* pAccumulat
         float t = (i == 0 || i == 3) ? 0.0f : 1.0f;
         float s = (i == 0 || i == 1) ? 0.0f : 1.0f;
         g_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, s, t);
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             float fScreenT = (i == 0 || i == 3) ? 0.0f : 480.0f;
             float fScreenS = (i == 0 || i == 1) ? 0.0f : 640.0f;
@@ -7393,10 +7394,10 @@ void GLRender::RenderAccumulationBlur(D3DTexture* pFrame, D3DTexture* pAccumulat
     g_pD3DDevice->SetTexture(1, NULL);
     g_pD3DDevice->SetTexture(2, NULL);
     g_pD3DDevice->SetTexture(3, NULL);
-    SetTextureStageFlag(0, 0);
-    SetTextureStageFlag(1, 0);
-    SetTextureStageFlag(2, 0);
-    SetTextureStageFlag(3, 0);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
 }
 
 void GLRender::FrameBufferModifications(unsigned long nFlags)  // Xbox 0x002AA070
@@ -7404,25 +7405,25 @@ void GLRender::FrameBufferModifications(unsigned long nFlags)  // Xbox 0x002AA07
     static int bAccumulationCreated;
     static D3DTexture* pAccumulationTexture;
 
-    if (!doframebuffer || g_nFrameBufferMode == 4)
+    if (!doframebuffer || cm_nAliasingMode == 4)
     {
         return;
     }
-    if (g_pFrameTexture == NULL || g_bFrameBufferModeChanged)
+    if (cm_FrameBufTargetTexture == NULL || g_bFrameBufferModeChanged)
     {
-        if (g_pFrameTexture)
+        if (cm_FrameBufTargetTexture)
         {
-            g_pFrameTexture->Release();
+            cm_FrameBufTargetTexture->Release();
         }
-        if (g_nFrameBufferMode == 0)
+        if (cm_nAliasingMode == 0)
         {
             g_pD3DDevice->CreateTexture(g_nScreenWidth, g_nScreenHeight, 1, 0, D3DFMT_LIN_A8R8G8B8, 0,
-                                        &g_pFrameTexture);
+                                        &cm_FrameBufTargetTexture);
         }
-        else if (g_nFrameBufferMode == 2)
+        else if (cm_nAliasingMode == 2)
         {
             g_pD3DDevice->CreateTexture(g_nScreenWidth, g_nScreenHeight * 2, 1, 0, D3DFMT_LIN_A8R8G8B8, 0,
-                                        &g_pFrameTexture);
+                                        &cm_FrameBufTargetTexture);
         }
         g_bFrameBufferModeChanged = 0;
         cm_bFirstFrameBufferFrame = true;
@@ -7443,7 +7444,7 @@ void GLRender::FrameBufferModifications(unsigned long nFlags)  // Xbox 0x002AA07
     g_pD3DDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
     g_pD3DDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
     g_pD3DDevice->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
-    static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VTC);
+    static unsigned long nShader = D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VTC);
     g_pD3DDevice->SetVertexShader(nShader);
     Enable(Aurora::ENABLE_BLEND);
     D3DSurface* pBackBuffer;
@@ -7451,7 +7452,7 @@ void GLRender::FrameBufferModifications(unsigned long nFlags)  // Xbox 0x002AA07
     D3DSURFACE_DESC desc;
     pBackBuffer->GetDesc(&desc);
     D3DSurface* pSurface;
-    g_pFrameTexture->GetSurfaceLevel(0, &pSurface);
+    cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
     g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
@@ -7469,7 +7470,7 @@ void GLRender::FrameBufferModifications(unsigned long nFlags)  // Xbox 0x002AA07
         !cm_bFirstFrameBufferFrame)
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 1, pSurface, NULL);
-        RenderAccumulationBlur(g_pFrameTexture, pAccumulationTexture);
+        RenderAccumulationBlur(cm_FrameBufTargetTexture, pAccumulationTexture);
     }
     if (visualizepass6 && m_bSpeedBlurEnabled && (nFlags & FRAMEBUFFER_SPEED_BLUR) && !g_ForceSight)
     {
@@ -7477,56 +7478,56 @@ void GLRender::FrameBufferModifications(unsigned long nFlags)  // Xbox 0x002AA07
         g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
         g_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
         SetActiveTexture(0);
-        CopyFrameBufferTexture(g_pFrameTexture, pAccumulationTexture);
+        RenderFrameToTexture(cm_FrameBufTargetTexture, pAccumulationTexture);
     }
     if (visualizepass1 && (nFlags & FRAMEBUFFER_OVERBRIGHTEN))
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 1, pSurface, NULL);
-        RenderBrightnessAdjustment((unsigned long)g_pFrameTexture);
+        RenderOverlayOverbrighten((unsigned long)cm_FrameBufTargetTexture);
     }
     if (visualizepass2 && (nFlags & FRAMEBUFFER_CONVOLUTION))
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 1, pSurface, NULL);
         if (dooldflares)
         {
-            RenderOverlayConvolutionPyramid(g_pFrameTexture);
+            RenderOverlayConvolutionPyramid(cm_FrameBufTargetTexture);
         }
         else
         {
-            RenderOverlayConvolution(g_pFrameTexture);
+            RenderOverlayConvolution(cm_FrameBufTargetTexture);
         }
-        static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VTC);
+        static unsigned long nShader = D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VTC);
         g_pD3DDevice->SetVertexShader(nShader);
     }
     if (visualizepass5 && (nFlags & FRAMEBUFFER_FORCE_DISTORTION))
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 1, pSurface, NULL);
-        RenderForceDistortion((unsigned long)g_pFrameTexture);
+        RenderForceDistortion((unsigned long)cm_FrameBufTargetTexture);
     }
     if (visualizepass3 && m_bScanNoiseEnabled && (nFlags & FRAMEBUFFER_NOISE) && cm_pFilmNoiseTexture &&
         !cm_pFilmNoiseTexture->IsNull())
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 0, pSurface, NULL);
-        RenderOverlayOverbrightenATI((unsigned long)g_pFrameTexture);
-        static unsigned long nShader = TranslatePoolFormat(RequestPoolManager::POOL_FORMAT_VTC);
+        RenderOverlayOverbrightenATI((unsigned long)cm_FrameBufTargetTexture);
+        static unsigned long nShader = D3DFormatConvert(RequestPoolManager::POOL_FORMAT_VTC);
         g_pD3DDevice->SetVertexShader(nShader);
     }
     if (m_bDreamDistortEnabled)
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 0, pSurface, NULL);
-        CopyFrameBufferTexture(g_pFrameTexture, pAccumulationTexture);
-        RenderDreamDistortion(g_pFrameTexture, pAccumulationTexture);
+        RenderFrameToTexture(cm_FrameBufTargetTexture, pAccumulationTexture);
+        RenderDreamDistortion(cm_FrameBufTargetTexture, pAccumulationTexture);
     }
     if (m_FuryLevel)
     {
         g_pD3DDevice->CopyRects(pBackBuffer, NULL, 0, pSurface, NULL);
-        CopyFrameBufferTexture(g_pFrameTexture, pAccumulationTexture);
+        RenderFrameToTexture(cm_FrameBufTargetTexture, pAccumulationTexture);
         RenderFury(pAccumulationTexture);
     }
     SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     pSurface->Release();
     pBackBuffer->Release();
-    g_pD3DDevice->SetTransform(D3DTS_PROJECTION, g_pProjectionMatrixStack->GetTop());
+    g_pD3DDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
     if (m_bSpeedBlurEnabled == true)
     {
         cm_bFirstFrameBufferFrame = false;

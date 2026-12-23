@@ -401,7 +401,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
 
     m_nLastUpdateCalendarDay = nNowDay;
     m_nLastUpdateTimeOfDay = nNowTime;
-    m_nElapsedTime = nElapsedTime;
+    m_nAIUpdateDifference = nElapsedTime;
 
     if (nHeartbeatTime >= HEARTBEAT_INTERVAL)
     {

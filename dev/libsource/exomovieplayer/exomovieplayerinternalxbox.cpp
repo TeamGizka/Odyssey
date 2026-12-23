@@ -28,7 +28,7 @@ inline void CExoMoviePlayerInternal::ShutDown()
     }
 }
 
-inline void CExoMoviePlayerInternal::FinishMovie()
+inline void CExoMoviePlayerInternal::StopMovie()
 {
     m_critSect.EnterCriticalSection();
     BinkSetVolume(m_hBink, 0, 0);
@@ -236,7 +236,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
                 }
             }
         }
-        self->FinishMovie();
+        self->StopMovie();
         WaitForSingleObject(self->m_hWakeEvent, INFINITE);
     }
     ExitThread(0);

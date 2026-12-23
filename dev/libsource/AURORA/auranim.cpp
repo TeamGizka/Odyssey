@@ -1847,14 +1847,14 @@ void Gob::Animate(float fTimeStep)  // PC 0x004B75D0 GOG 0x004B76E0 Xbox 0x00327
 
     if (m_bWind && m_pScene && m_pScene->m_pWindManager)
     {
-        float fRadius = m_fWindX == 0.0f ? 1.2f : m_fWindX;
-        float fStrength;
-        if (m_fWindZ == 0.0f)
-            fStrength = magnitude(m_vPosition - m_vPreviousPosition) < 1.0f ?
+        float fRadius = m_fWindRadius == 0.0f ? 1.2f : m_fWindRadius;
+        float fDuration;
+        if (m_fWindDuration == 0.0f)
+            fDuration = magnitude(m_vPosition - m_vPreviousPosition) < 1.0f ?
                 magnitude(m_vPosition - m_vPreviousPosition) : 1.0f;
         else
-            fStrength = m_fWindZ;
-        m_pScene->m_pWindManager->AddPointSourceWind(m_vPosition, fRadius, fStrength, m_fWindY);
+            fDuration = m_fWindDuration;
+        m_pScene->m_pWindManager->AddPointSourceWind(m_vPosition, fRadius, fDuration, m_fWindStrength);
     }
 
     SafePointer<CAurObject> pSafeObject(this);

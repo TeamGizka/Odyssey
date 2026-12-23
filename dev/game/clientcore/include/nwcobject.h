@@ -361,6 +361,9 @@ public:
     unsigned short GetLoopingAnimation();
     BOOL EnableBumpedOutShell(CResRef cShell, float fScale);
     BOOL DisableBumpedOutShell();
+#ifdef _XBOX
+    BOOL SetMotionBlur(BOOL bMotionBlur);
+#endif
     void EnableDistortion();
     void DisableDistortion();
     BOOL RestoreEnvMap();

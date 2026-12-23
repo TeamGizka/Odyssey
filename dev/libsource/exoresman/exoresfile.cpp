@@ -113,7 +113,7 @@ CExoKeyTable::CExoKeyTable()
 {
     m_bLoaded = FALSE;
     m_nPriority = 0;
-    m_bDestroying = FALSE;
+    m_bExcludeFromSearches = FALSE;
     m_nTableEntries = 0;
     m_pEntries = NULL;
     m_nSearchs = 0;
@@ -218,7 +218,7 @@ void CExoKeyTable::DestroyTable()
     CExoKeyTable* pKeyTable = NULL;
     CKeyTableEntry* pKeyEntry = NULL;
 
-    m_bDestroying = TRUE;
+    m_bExcludeFromSearches = TRUE;
 
     for (unsigned long i = 0; i < m_nTableEntries; i++)
     {
@@ -533,7 +533,7 @@ BOOL CExoResFile::Initialize()
     m_sFileName.CStr();
     m_pFile = NULL;
     m_pAsyncFile = NULL;
-    m_nResourceType = 0;
+    m_wDrives = 0;
     m_nFileSize = 0;
     m_nRefCount = 0;
     m_nAsyncRefCount = 0;
@@ -828,7 +828,7 @@ BOOL CExoEncapsulatedFile::Initialize()
 
     m_pFile = NULL;
     m_pAsyncFile = NULL;
-    m_nResourceType = 0;
+    m_wDrives = 0;
     m_nFileSize = 0;
     m_nRefCount = 0;
     m_nAsyncRefCount = 0;
@@ -1246,7 +1246,7 @@ CExoResourceImageFileHeader* CExoResourceImageFile::GetHeader()
 BOOL CExoResourceImageFile::Initialize()
 {
     m_pFile = NULL;
-    m_nResourceType = 0;
+    m_wDrives = 0;
     m_nFileSize = 0;
     m_nRefCount = 0;
     m_bLoaded = FALSE;
@@ -1508,7 +1508,7 @@ CExoResourceImageFile::CExoResourceImageFile()
         void (CExoArrayList<CExoString>::*pfnSetSize)(int) = &CExoArrayList<CExoString>::SetSize;
     }
     m_pFile = NULL;
-    m_nResourceType = 0;
+    m_wDrives = 0;
     m_nFileSize = 0;
     m_nRefCount = 0;
     m_bLoaded = FALSE;
@@ -1641,7 +1641,7 @@ CExoKeyTable::~CExoKeyTable()
         delete[] m_pEntries;
     }
 
-    m_bDestroying = TRUE;
+    m_bExcludeFromSearches = TRUE;
     m_bLoaded = FALSE;
     m_nTableEntries = 0;
     m_pEntries = NULL;
@@ -2042,7 +2042,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
             return FALSE;
         }
 
-        m_pExoPackedFile[i]->m_nResourceType = pEntries[i].nDrives;
+        m_pExoPackedFile[i]->m_wDrives = pEntries[i].nDrives;
         m_pExoPackedFile[i]->m_nFileSize = pEntries[i].nFileSize;
         pEntries[i].nNameOffset -= sHeader.nBifTableOffset;
         sFileName = (char*)(pFileTable + pEntries[i].nNameOffset);
@@ -2090,7 +2090,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bFlag)
         m_pExoPackedFile[i]->m_sFileName =
             sDrive + ":" + sFileName.SubString(0, nDot);
 
-        if (m_pExoPackedFile[i]->m_nResourceType != 1 &&
+        if (m_pExoPackedFile[i]->m_wDrives != 1 &&
             !LocateBifFile(m_pExoPackedFile[i]->m_sFileName))
         {
             sCD = "CD0:";
@@ -2250,7 +2250,7 @@ void CExoKeyTable::RebuildTable()
         m_pEntries = NULL;
         BuildNewTable(m_nTableType, m_sName, m_nId, FALSE);
 
-        m_bDestroying = TRUE;
+        m_bExcludeFromSearches = TRUE;
 
         for (unsigned long i = 0; i < nOldTableSize; i++)
         {
@@ -2340,7 +2340,7 @@ void CExoKeyTable::RebuildTable()
             }
         }
 
-        m_bDestroying = FALSE;
+        m_bExcludeFromSearches = FALSE;
     }
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40

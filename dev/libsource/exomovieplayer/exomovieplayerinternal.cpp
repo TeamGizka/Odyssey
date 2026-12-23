@@ -474,7 +474,7 @@ BOOL CExoMoviePlayerInternal::IsMoviePlaying()
     return m_bMoviePlaying;
 }
 // PC 0x00404D00 GOG 0x00404D00
-void CExoMoviePlayerInternal::FinishMovie()
+void CExoMoviePlayerInternal::StopMovie()
 {
     ShutDown();
     m_bMoviePlaying = FALSE;
@@ -625,7 +625,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
                     Sleep(5);
                     if (!self->m_bDeactivated)
                         self->m_lstMovies[i] = "";
-                    self->FinishMovie();
+                    self->StopMovie();
                 }
                 if (self->m_bSkippable)
                 {

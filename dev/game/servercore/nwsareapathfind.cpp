@@ -764,10 +764,10 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
     }
     else
     {
-        vStart = m_pSearchInfo->m_vGridOrigin +
-                 m_pSearchInfo->m_vGridSide * nX +
-                 m_pSearchInfo->m_vGridStep * nY +
-                 m_pSearchInfo->m_vGridUp * nZ;
+        vStart = m_pSearchInfo->m_vGridSearchZeroLocation +
+                 m_pSearchInfo->m_vGridSearchStepX * nX +
+                 m_pSearchInfo->m_vGridSearchStepY * nY +
+                 m_pSearchInfo->m_vGridSearchStepZ * nZ;
     }
 
     BOOL bFound = FALSE;
@@ -775,7 +775,7 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
         (nRemainingCost > GRID_DIRECT_LINE_BUDGET &&
          nCost % GRID_DIRECT_LINE_COST_INTERVAL == GRID_DIRECT_LINE_COST_PHASE))
     {
-        vEnd = m_pSearchInfo->m_vGridOrigin;
+        vEnd = m_pSearchInfo->m_vGridSearchZeroLocation;
         int nEndX = 0;
         int nEndY = 0;
         int nTolerance = m_pSearchInfo->m_nStepTolerance;
@@ -798,10 +798,10 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
             nEndY = (int)(nTolerance * (nY / fDistance) / AREA_GRID_DIRECT_LINE_SCALE);
             if (fDistanceSquared >= nTolerance * nTolerance)
             {
-                vEnd = m_pSearchInfo->m_vGridOrigin +
-                       m_pSearchInfo->m_vGridSide * nEndX +
-                       m_pSearchInfo->m_vGridStep * nEndY +
-                       m_pSearchInfo->m_vGridUp * 0;
+                vEnd = m_pSearchInfo->m_vGridSearchZeroLocation +
+                       m_pSearchInfo->m_vGridSearchStepX * nEndX +
+                       m_pSearchInfo->m_vGridSearchStepY * nEndY +
+                       m_pSearchInfo->m_vGridSearchStepZ * 0;
                 if (TestDirectLine(vStart, vEnd, fPersonalSpace, fHalfStep, 1, NULL) == DIRECT_LINE_CLEAR)
                 {
                     (*ppSuccessors)[0].m_nCost = abs(nX - nEndX) + abs(nY - nEndY);
@@ -823,9 +823,9 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
             int nTestY = nY + (int)(fFraction * fDeltaY);
             if (nTestX != nX || nTestY != nY)
             {
-                vEnd = m_pSearchInfo->m_vGridOrigin +
-                       m_pSearchInfo->m_vGridSide * nTestX +
-                       m_pSearchInfo->m_vGridStep * nTestY;
+                vEnd = m_pSearchInfo->m_vGridSearchZeroLocation +
+                       m_pSearchInfo->m_vGridSearchStepX * nTestX +
+                       m_pSearchInfo->m_vGridSearchStepY * nTestY;
                 if (TestDirectLine(vStart, vEnd, fPersonalSpace, fHalfStep, 1, NULL) == DIRECT_LINE_CLEAR)
                 {
                     (*ppSuccessors)[0].m_nCost = abs(nX - nTestX) + abs(nY - nTestY);
@@ -855,10 +855,10 @@ int CSWSArea::GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
         {
             if (nDeltaY != 0 || nDeltaX != 0)
             {
-                vEnd = m_pSearchInfo->m_vGridOrigin +
-                       m_pSearchInfo->m_vGridSide * (nDeltaX + nX) +
-                       m_pSearchInfo->m_vGridStep * (nDeltaY + nY) +
-                       m_pSearchInfo->m_vGridUp * nZ;
+                vEnd = m_pSearchInfo->m_vGridSearchZeroLocation +
+                       m_pSearchInfo->m_vGridSearchStepX * (nDeltaX + nX) +
+                       m_pSearchInfo->m_vGridSearchStepY * (nDeltaY + nY) +
+                       m_pSearchInfo->m_vGridSearchStepZ * nZ;
                 if (TestDirectLine(vStart, vEnd, fPersonalSpace, fHalfStep, 1, NULL) == DIRECT_LINE_CLEAR)
                 {
                     (*ppSuccessors)[nSuccessors].m_nCost = abs(nDeltaY) + abs(nDeltaX);
@@ -2282,19 +2282,19 @@ BOOL CSWSArea::SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
 BOOL CSWSArea::GridDFSearch(int nDepth, int nCost, int nRemainingCost,
                           int nX, int nY, int nZ)
 {
-    int* pPath = m_pSearchInfo->m_pGridDFSPath;
+    int* pPath = m_pSearchInfo->m_pnGridStepsArray;
     int nNextDepth = nDepth + 1;
-    m_pSearchInfo->m_nGridDFSDepth = nNextDepth;
+    m_pSearchInfo->m_nGridStepsTaken = nNextDepth;
     pPath[2 * nDepth] = nX;
     pPath[2 * nDepth + 1] = nY;
 
-    if (m_pSearchInfo->m_nGridDFSBestDistance > abs(nX) + abs(nY))
+    if (m_pSearchInfo->m_nPathToClosestPointDistance > abs(nX) + abs(nY))
     {
-        m_pSearchInfo->m_nGridDFSBestDistance = abs(nX) + abs(nY);
-        memcpy(m_pSearchInfo->m_pGridDFSBestPath,
-               m_pSearchInfo->m_pGridDFSPath,
+        m_pSearchInfo->m_nPathToClosestPointDistance = abs(nX) + abs(nY);
+        memcpy(m_pSearchInfo->m_pnPathToClosestPointArray,
+               m_pSearchInfo->m_pnGridStepsArray,
                (2 * nDepth + 2) * sizeof(int));
-        m_pSearchInfo->m_nGridDFSBestPathLength = nNextDepth;
+        m_pSearchInfo->m_nPathToClosestPointSize = nNextDepth;
     }
 
     if (nX == 0 && nY == 0 && nZ == 0)
@@ -2728,22 +2728,22 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     Vector vSide(vStep.m_fY, -vStep.m_fX, 0.0f);
     int nDistance = (int)(magnitude(vStart - vEnd) / fStep + 0.5);
     pPathfind->m_nGridSideDistance = 0;
-    pPathfind->m_nGridDistance = nDistance;
+    pPathfind->m_nGridSearchTargetStepDistance = nDistance;
     pPathfind->m_nGridUpDistance = 0;
-    pPathfind->m_vGridOrigin = vEnd;
-    pPathfind->m_vGridSide = vSide;
-    pPathfind->m_vGridStep = vStep;
-    pPathfind->m_vGridUp = vUp;
+    pPathfind->m_vGridSearchZeroLocation = vEnd;
+    pPathfind->m_vGridSearchStepX = vSide;
+    pPathfind->m_vGridSearchStepY = vStep;
+    pPathfind->m_vGridSearchStepZ = vUp;
     pPathfind->m_bGenerateClosestPointPath = TRUE;
     int nMaxDepth = nDistance + CPathfindInformation::GRID_SEARCH_DEPTH_ALLOWANCE;
     int* pGridPath = new int[2 * nMaxDepth + 4];
-    pPathfind->m_pGridDFSPath = pGridPath;
-    int* pBestPath = pPathfind->m_pGridDFSBestPath;
+    pPathfind->m_pnGridStepsArray = pGridPath;
+    int* pBestPath = pPathfind->m_pnPathToClosestPointArray;
     if (pBestPath == NULL)
     {
         pBestPath = new int[2 * nMaxDepth + 4];
-        pPathfind->m_nGridDFSBestPathLength = 0;
-        pPathfind->m_pGridDFSBestPath = pBestPath;
+        pPathfind->m_nPathToClosestPointSize = 0;
+        pPathfind->m_pnPathToClosestPointArray = pBestPath;
     }
 
     int nDepth;
@@ -2773,9 +2773,9 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     }
     m_nGridSearchNodes = 0;
     m_bGridSearchAborted = FALSE;
-    if (pPathfind->m_nGridDFSBestDistance > nDistance + 1)
-        pPathfind->m_nGridDFSBestDistance = nDistance + 1;
-    int nBestDistance = pPathfind->m_nGridDFSBestDistance;
+    if (pPathfind->m_nPathToClosestPointDistance > nDistance + 1)
+        pPathfind->m_nPathToClosestPointDistance = nDistance + 1;
+    int nBestDistance = pPathfind->m_nPathToClosestPointDistance;
     while (nDepth < nMaxDepth && nResult == CSWSObject::ACTION_IN_PROGRESS &&
            nElapsed < nTimeLimit)
     {
@@ -2788,15 +2788,15 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
         nElapsed = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() - nStartTime;
         if (pPathfind->m_bGenerateClosestPointPath == TRUE)
         {
-            int nBestLength = pPathfind->m_nGridDFSBestPathLength;
+            int nBestLength = pPathfind->m_nPathToClosestPointSize;
             if (nBestLength > 1 && nResult != CSWSObject::ACTION_COMPLETE && nSearches == 1 &&
                 (nElapsed >= 4 * nTimeLimit ||
-                 (nElapsed >= nTimeLimit && nBestDistance == pPathfind->m_nGridDFSBestDistance)))
+                 (nElapsed >= nTimeLimit && nBestDistance == pPathfind->m_nPathToClosestPointDistance)))
             {
                 if (m_bGridSearchAborted != TRUE)
                     nResult = CSWSObject::ACTION_COMPLETE;
-                pPathfind->m_nGridDFSDepth = nBestLength;
-                memcpy(pPathfind->m_pGridDFSPath, pPathfind->m_pGridDFSBestPath, 8 * nBestLength);
+                pPathfind->m_nGridStepsTaken = nBestLength;
+                memcpy(pPathfind->m_pnGridStepsArray, pPathfind->m_pnPathToClosestPointArray, 8 * nBestLength);
             }
         }
         nMaxDepth = nDistance + CPathfindInformation::GRID_SEARCH_DEPTH_ALLOWANCE;
@@ -2807,7 +2807,7 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     {
         if (nDepth >= nMaxDepth ||
             (nSearches == 1 && (nElapsed >= 40 * nTimeLimit ||
-             (nElapsed >= 10 * nTimeLimit && nBestDistance == pPathfind->m_nGridDFSBestDistance))))
+             (nElapsed >= 10 * nTimeLimit && nBestDistance == pPathfind->m_nPathToClosestPointDistance))))
         {
             if (nDepth >= nMaxDepth)
                 pPathfind->HandlePathfindError(2, "Exceeded limits:Max search deapth");
@@ -2815,7 +2815,7 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
             {
                 if (nElapsed >= 40 * nTimeLimit)
                     pPathfind->HandlePathfindError(2, "Exceeded limits:Time limit");
-                if (nElapsed >= 10 * nTimeLimit && nBestDistance == pPathfind->m_nGridDFSBestDistance)
+                if (nElapsed >= 10 * nTimeLimit && nBestDistance == pPathfind->m_nPathToClosestPointDistance)
                     pPathfind->HandlePathfindError(2, "Exceeded limits:Distance to goal");
             }
             nResult = CSWSObject::ACTION_FAILED;
@@ -2841,9 +2841,9 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     }
     if (nResult == CSWSObject::ACTION_COMPLETE)
     {
-        int nLength = pPathfind->m_nGridDFSDepth;
+        int nLength = pPathfind->m_nGridStepsTaken;
         float* pfPoints = new float[2 * nLength];
-        int* pPath = pPathfind->m_pGridDFSPath;
+        int* pPath = pPathfind->m_pnGridStepsArray;
         pfPoints[0] = fStartX;
         pfPoints[1] = fStartY;
         for (int i = 1; i < nLength; i++)
@@ -2859,10 +2859,10 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     if (nResult != CSWSObject::ACTION_IN_PROGRESS)
     {
         delete[] pBestPath;
-        pPathfind->m_pGridDFSBestPath = NULL;
+        pPathfind->m_pnPathToClosestPointArray = NULL;
     }
     delete[] pGridPath;
-    pPathfind->m_pGridDFSPath = NULL;
+    pPathfind->m_pnGridStepsArray = NULL;
     if (nResult == CSWSObject::ACTION_COMPLETE)
         SmoothPointsOnPath();
     return nResult;

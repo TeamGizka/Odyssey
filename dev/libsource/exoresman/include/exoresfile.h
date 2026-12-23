@@ -56,7 +56,7 @@ public:
     virtual BOOL UnloadHeader() = 0;
 
     CExoString m_sFileName;
-    unsigned short m_nResourceType;
+    unsigned short m_wDrives;
     unsigned long m_nFileSize;
     CExoFile* m_pFile;
     CExoFile* m_pAsyncFile;

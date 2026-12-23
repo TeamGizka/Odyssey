@@ -90,7 +90,7 @@ BOOL CSWCVisualEffect::LoadEffect(unsigned long nEffect)
     }
 
     BOOL bModelFound = FALSE;
-    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bHighQualityPersistentVFX == 0)
+    if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bVisualEffectsHigh == 0)
     {
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
         C2DA* p2DA = p2DArrays->m_pVisualEffect;

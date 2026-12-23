@@ -146,7 +146,7 @@ void CSWGuiSaveLoad::UpdateFreeBlocks()  // Xbox 0x000DFCF0
     }
 }
 
-void CSWGuiSaveLoad::OnSaveErrorDone(CSWGuiControl* pControl)
+void CSWGuiSaveLoad::ReloadGamesList(CSWGuiControl* pControl)
 {
     int nSelected = m_lbSaveGames.m_nSelectedItem;
     PopulateGameList();
@@ -164,7 +164,7 @@ void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)  // Xbox 0x000E6510
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
         pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
     pMessageBox->SetCallback(
-        this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
+        this, (CSWGuiHandler)&CSWGuiSaveLoad::ReloadGamesList, NULL);
     g_pExoInput->SetActive(TRUE);
     g_pAppManager->GetClientExoApp()->EnableInput();
     g_pAppManager->GetClientExoApp()->SetInputClass(2);
@@ -543,7 +543,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // Xbox 0x000E4C
     }
 }
 
-void CSWGuiSaveLoad::OnCorruptGameSelected(CSWGuiControl* pControl)  // Xbox 0x000DFB10
+void CSWGuiSaveLoad::CorruptGame(CSWGuiControl* pControl)  // Xbox 0x000DFB10
 {
     if (pControl->m_bSelected)
     {
@@ -554,7 +554,7 @@ void CSWGuiSaveLoad::OnCorruptGameSelected(CSWGuiControl* pControl)  // Xbox 0x0
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
             pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
         pMessageBox->SetCallback(
-            this, (CSWGuiHandler)&CSWGuiSaveLoad::OnSaveErrorDone, NULL);
+            this, (CSWGuiHandler)&CSWGuiSaveLoad::ReloadGamesList, NULL);
         g_pExoInput->SetActive(TRUE);
         g_pAppManager->GetClientExoApp()->EnableInput();
         g_pAppManager->GetClientExoApp()->SetInputClass(2);
@@ -580,7 +580,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                 pEntry->m_bDataLoaded = 1;
                 pEntry->m_bBadSave = 1;
                 pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
-                    (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
+                    (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
             }
         }
         if (pEntry->m_bDataLoaded && !pEntry->m_bBadSave)
@@ -1193,7 +1193,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
                 else
                 {
                     pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
-                        (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
+                        (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
                 }
                 pEntry->AddEvent(XBOX_GUIEVENT_DELETE, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::DeleteGame);
@@ -1222,7 +1222,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
             pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
             pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
-                (CSWGuiEventHandler)&CSWGuiSaveLoad::OnCorruptGameSelected);
+                (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
             int nIndex = 0;
             while (lControls.num > 0 && nIndex < lControls.num &&
                    strcmp(((CSWGuiSaveLoadEntry*)lControls[nIndex])->GetGameDirectory().CStr(),

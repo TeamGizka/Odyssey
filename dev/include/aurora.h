@@ -94,7 +94,7 @@ public:
     virtual bool SetObjectScale(float fScale, bool bBaseScale) = 0;
     virtual void EnableRenderGobBBox(Vector const& vBoundingBox) = 0;
     virtual void DisableRenderGobBBox() = 0;
-    virtual void SetWind(bool bWind, float fWindY, float fWindX, float fWindZ) = 0;
+    virtual void SetWind(bool bWind, float fStrength, float fRadius, float fDuration) = 0;
     virtual void EnableForceAnimations() = 0;
     virtual void DisableForceAnimations() = 0;
     virtual void DisableFog() = 0;

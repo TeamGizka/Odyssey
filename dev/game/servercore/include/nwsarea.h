@@ -463,7 +463,7 @@ public:
     void SaveArea(CERFFile* pERFFile, const CExoString& sName);
     void SaveGIT(CERFFile* pERFFile, const CExoString& sName,
                 CExoArrayList<OBJECT_ID>& lstPlayers);
-    BOOL AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame = TRUE);
+    BOOL AddObjectToArea(OBJECT_ID oidObject, BOOL bRunScripts = TRUE);
 
     void AddSubArea(CGameObject* pObject)
     {

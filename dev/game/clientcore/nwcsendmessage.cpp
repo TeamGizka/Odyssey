@@ -1229,14 +1229,14 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseItem(OBJECT_ID oidItem,
 }
 // PC 0x006CD3E0 GOG 0x006CD0E0 Xbox 0x000517A0
 BOOL CSWCMessage::SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature,
-                                                        int nWeaponSet)
+                                                        BOOL bInstant)
 {
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
     CreateWriteMessage(8, RECIPIENT_UNSPECIFIED);
     WriteOBJECTIDClient(oidCreature);
-    WriteOBJECTIDClient(nWeaponSet);
+    WriteOBJECTIDClient(bInstant);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
         return FALSE;
@@ -2360,7 +2360,7 @@ char* dm_gettime(char* szArgs)
 
     if (g_pAppManager->GetClientExoApp()->GetModule() != NULL)
     {
-        unsigned char nMinutesPerHour = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeOfDayHour;
+        unsigned char nMinutesPerHour = g_pAppManager->GetClientExoApp()->GetModule()->m_nMinutesPerHour;
         int nYear = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeYear;
         int nMonth = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeMonth;
         int nDay = g_pAppManager->GetClientExoApp()->GetModule()->m_nTimeDay;
@@ -2422,7 +2422,7 @@ char* giveforcepowers(char* szArgs)
         unsigned long nSpell = sValue.AsINT();
         if (!pCreature->m_pStats->HasSpell(0, nSpell, TRUE))
         {
-            pCreature->AddPrerequisiteSpells(nSpell);
+            pCreature->AddSpellWithPrerequisites(nSpell);
         }
     }
     if (bFound)

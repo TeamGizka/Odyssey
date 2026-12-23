@@ -294,7 +294,7 @@ CExoSoundInternal::CExoSoundInternal()  // PC 0x00624590 GOG 0x00624510
     m_nMaxCachedObstructionFrameTime = 0;
     m_nOcclusionTime = 0;
     m_nObstructionQueries = 0;
-    m_nOcclusionState = 0;
+    m_bDisplayOcclusionInfo = 0;
     m_nOcclusionList = OCCLUSION_LIST_PLAYING;
     m_nOcclusionTimeBudget = OCCLUSION_TIME_BUDGET;
     g_bSoundPaused = FALSE;
@@ -2878,7 +2878,7 @@ CExoSoundInternal::CExoSoundInternal()  // Xbox 0x00163410
     m_nMaxCachedObstructionFrameTime = 0;
     m_nOcclusionTime = 0;
     m_nObstructionQueries = 0;
-    m_nOcclusionState = 0;
+    m_bDisplayOcclusionInfo = 0;
     m_nOcclusionList = OCCLUSION_LIST_PLAYING;
     m_nOcclusionTimeBudget = OCCLUSION_TIME_BUDGET;
     g_bSoundPaused = FALSE;

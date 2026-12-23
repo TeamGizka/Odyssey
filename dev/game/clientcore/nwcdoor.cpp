@@ -730,7 +730,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xb
         if (pGui->GetAreaTransitionObject() == OBJECT_INVALID ||
             vPrevious * vPrevious < vDelta * vDelta)
         {
-            pGui->UpdateAreaTransitionGUI(m_nId, m_vPosition);
+            pGui->ShowAreaTransition(m_nId, m_vPosition);
         }
 #else
         if (pGui->m_oidAreaTransition == OBJECT_INVALID ||
@@ -755,7 +755,7 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x006DC590 GOG 0x006DC250 Xb
             if (pGui->GetAreaTransitionObject() == OBJECT_INVALID ||
                 vPrevious * vPrevious > fDistanceSquared)
             {
-                pGui->UpdateAreaTransitionGUI(m_nId, m_vPosition);
+                pGui->ShowAreaTransition(m_nId, m_vPosition);
             }
 #else
             if (pGui->m_oidAreaTransition == OBJECT_INVALID ||

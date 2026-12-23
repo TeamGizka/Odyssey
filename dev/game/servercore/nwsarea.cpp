@@ -499,7 +499,7 @@ CSWSArea::CSWSArea(const CResRef& cResRef, int nAreaId, OBJECT_ID oidArea)
     m_pClientArea = NULL;
 }
 // PC 0x004E95C0 GOG 0x004E9690 Xbox 0x001EBD70
-BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame)
+BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bRunScripts)
 {
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
@@ -536,7 +536,7 @@ BOOL CSWSArea::AddObjectToArea(OBJECT_ID oidObject, BOOL bLoadingGame)
         {
             IncrementPlayersInArea();
         }
-        if (bLoadingGame == TRUE)
+        if (bRunScripts == TRUE)
         {
             CScriptEvent* pEvent = new CScriptEvent;
             pEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER;
@@ -3815,7 +3815,7 @@ int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
             Vector vDirection = normalize(vEnd - vStart);
             if (nResult != DIRECT_LINE_CLEAR && nResult != DIRECT_LINE_BLOCKED_CREATURE)
             {
-                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+                g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
                 g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
                 AurPostString("Invalid Path Point conections found, details in error log.", 0, 13, 100.0f);
                 bFailed = TRUE;

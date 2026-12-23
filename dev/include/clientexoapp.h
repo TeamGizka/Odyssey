@@ -379,7 +379,6 @@ public:
     int GetCaptureEventPlayBack();
 
     void SetCaptureEventPlayBack(const CExoString& sFileName);
-    void SetCaptureEventPlayBack(int nRate);
     BOOL IsClientImeUI();
     CExoImeUI* GetImeUI();
     void CancelMovie();

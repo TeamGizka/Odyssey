@@ -598,7 +598,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nInventoryIndex = 0;
     m_nInventoryContainerIndex = 0;
     m_oidInventoryContainer = CGameObjectArray::INVALIDOBJID;
-    m_fClientPathTime = 1.0f;
+    m_fDriveModeMoveFactor = 1.0f;
     m_fMovementRateFactor = 1.0f;
 #ifndef _XBOX
     m_nAIState = AI_STATE_ALL;
@@ -632,7 +632,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_vDesiredAreaLocation = Vector();
     m_bDesiredAreaUpdateComplete = TRUE;
     m_bCreationScriptFired = FALSE;
-    m_nAITargetPriority = 0;
+    m_nAIStateOutput = 0;
     m_nAIStateAction = 0;
 #ifdef _XBOX
     m_oidAIStateActee = OBJECT_INVALID;
@@ -725,7 +725,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nSpecialWalkAnimation = 0;
     m_bInvitedToParty = FALSE;
     m_oidInvitedBy = OBJECT_INVALID;
-    m_bNewAttackTarget = FALSE;
+    m_bPassiveAttackBehaviour = FALSE;
     m_bLastSpellUnReadied = FALSE;
     m_pJournal = NULL;
     m_ScriptVars.m_pCreature = this;
@@ -739,8 +739,8 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nQueuedAnimationSlot = 0xFF;
     m_bQueuedAnimationLooping = 0;
     m_bAlreadyRemovedFromEncounter = FALSE;
-    m_nCasterLevelOverride = -1;
-    m_bCasterLevelOverride = FALSE;
+    m_nLastItemCastSpellLevel = -1;
+    m_bLastItemCastSpell = FALSE;
     m_oidLastSpellCastItem = OBJECT_INVALID;
     m_oidLastMineDetected = OBJECT_INVALID;
     m_bItemCastSpellBroadcastAOO = FALSE;
@@ -758,7 +758,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_bUpdateCombatInformation = FALSE;
     m_nCharacterSheetDisplayCount = 0;
     m_nBodyBag = 0;
-    m_bUnlockObjectFacingSet = FALSE;
+    m_bFacingAndAnimationDone = FALSE;
     m_nLastAttackedDay = 0;
     m_nLastAttackedTime = 0;
     m_pFollowInfo = NULL;
@@ -774,8 +774,8 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nAttackedPartyLeaderState = 0;
     SetActivity(ACTIVITY_DETECT, TRUE, 0);
     m_nJoiningXP = 0;
-    m_nLastInstantEquipLeft = 0;
-    m_nLastInstantEquipRight = 0;
+    m_bLastInstantEquipLeft = FALSE;
+    m_bLastInstantEquipRight = FALSE;
     m_nUseItemTimer = 0;
     m_fLightsaberThrowRate = 37.0f;
     m_bForceEquipClothing = FALSE;
@@ -1302,7 +1302,7 @@ void CSWSCreature::HandleHPRegeneration()
 #ifdef _XBOX
         float fRate = max(0.0001f, 1.0f / fTimePerHP);
 
-        fRate = fRate * (m_nElapsedTime * 0.001f) * fHPBase;
+        fRate = fRate * (m_nAIUpdateDifference * 0.001f) * fHPBase;
         if (fRate != 0.0)
         {
             int nAdjustment = (short)GetStats()->AdjustHPAccumulatorBy(fRate);
@@ -1321,7 +1321,7 @@ void CSWSCreature::HandleHPRegeneration()
             fRate = 0.0001f;
         }
 
-        float fAdjustment = fRate * (m_nElapsedTime * 0.001f) * fHPBase;
+        float fAdjustment = fRate * (m_nAIUpdateDifference * 0.001f) * fHPBase;
         if (fAdjustment != 0.0)
         {
             int nAdjustment = (short)GetStats()->AdjustHPAccumulatorBy(fAdjustment);
@@ -2772,7 +2772,7 @@ BOOL CSWSCreature::AddStanceActions(int nStance, OBJECT_ID oidTarget, int nAttac
 // PC 0x0051FDE0 GOG 0x0051FE40 Xbox 0x00194A10
 BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
                                   unsigned short nSpecialAttack,
-                                  int nAttackFlags, BOOL bNewAttackTarget,
+                                  int nAttackFlags, BOOL bPassive,
                                   BOOL bClearActions, BOOL bAddToFront,
                                   BOOL bQueueAction, int nActionType, int nAnimation,
                                   int nAnimationTime, int nAttacks, BOOL bUseAttackResult,
@@ -2866,7 +2866,7 @@ BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
                 BroadcastBattleCry();
             if (m_oidAttemptedAttackTarget == OBJECT_INVALID)
                 m_oidAttemptedAttackTarget = oidTarget;
-            m_bNewAttackTarget = bNewAttackTarget;
+            m_bPassiveAttackBehaviour = bPassive;
         }
         CSWSDoor* pDoor = g_pAppManager->GetServerExoApp()->GetDoorByGameObjectID(oidTarget);
         if (pDoor != NULL && pDoor->GetPlotObject() == TRUE)
@@ -2921,7 +2921,7 @@ void CSWSCreature::AIUpdate()
     pServer->GetActiveTimer(GetId())->GetWorldTime(&nDay, &nTime);
     pWorldTimer->SubtractWorldTimes(nDay, nTime, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay,
                                   &nElapsedDay, &nElapsedTime);
-    m_nElapsedTime = nElapsedTime;
+    m_nAIUpdateDifference = nElapsedTime;
     UpdateCombatRoundTimer();
     UpdateExcitedStateTimer();
     UpdateEffectList(nDay, nTime);
@@ -2981,14 +2981,14 @@ void CSWSCreature::AIUpdate()
         if (m_nCombatStateTimer <= 0)
             SetCombatState(FALSE, m_nItemUseState, FALSE);
         else if (!m_bCombatStateHeld)
-            m_nCombatStateTimer -= m_nElapsedTime;
+            m_nCombatStateTimer -= m_nAIUpdateDifference;
     }
     if ((unsigned long)m_nUseItemTimer > 0)
     {
-        if (m_nElapsedTime >= (unsigned long)m_nUseItemTimer)
+        if (m_nAIUpdateDifference >= (unsigned long)m_nUseItemTimer)
             m_nUseItemTimer = 0;
         else
-            m_nUseItemTimer -= m_nElapsedTime;
+            m_nUseItemTimer -= m_nAIUpdateDifference;
     }
     if (m_bCombatState == TRUE)
     {
@@ -2998,7 +2998,7 @@ void CSWSCreature::AIUpdate()
                 g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_ROUND], GetId(), TRUE);
             m_nAttackMovementTimer = CREATURE_ATTACK_MOVEMENT_INTERVAL;
         }
-        m_nAttackMovementTimer -= m_nElapsedTime;
+        m_nAttackMovementTimer -= m_nAIUpdateDifference;
     }
 
     if (!GetDead() && !GetDeadTemp() && m_bInParty)
@@ -3045,7 +3045,7 @@ void CSWSCreature::AIUpdate()
             m_nTimedAnimationRemaining = 0;
         }
         else
-            m_nTimedAnimationRemaining -= m_nElapsedTime;
+            m_nTimedAnimationRemaining -= m_nAIUpdateDifference;
     }
     if (m_nAnimation == CREATURE_ANIMATION_RUN ||
         m_nAnimation == CREATURE_ANIMATION_FOOTSTEP_MOVE_10087 ||
@@ -3054,7 +3054,7 @@ void CSWSCreature::AIUpdate()
         if (m_nInjuredAnimationTimer <= 0)
             m_nInjuredAnimationTimer = CREATURE_INJURED_ANIMATION_INTERVAL;
         else
-            m_nInjuredAnimationTimer -= m_nElapsedTime;
+            m_nInjuredAnimationTimer -= m_nAIUpdateDifference;
     }
     if (m_bPlayerCharacter == TRUE)
     {
@@ -3076,16 +3076,16 @@ void CSWSCreature::AIUpdate()
     {
         if (m_anSkillCooldowns[i] > 0)
         {
-            if (m_anSkillCooldowns[i] > m_nElapsedTime)
-                m_anSkillCooldowns[i] -= m_nElapsedTime;
+            if (m_anSkillCooldowns[i] > m_nAIUpdateDifference)
+                m_anSkillCooldowns[i] -= m_nAIUpdateDifference;
             else
                 m_anSkillCooldowns[i] = 0;
         }
     }
     if (g_bEnableMovementSpeedDebugging == TRUE)
     {
-        if (m_nMoveSpeedTimer > m_nElapsedTime)
-            m_nMoveSpeedTimer -= m_nElapsedTime;
+        if (m_nMoveSpeedTimer > m_nAIUpdateDifference)
+            m_nMoveSpeedTimer -= m_nAIUpdateDifference;
         else
             m_nMoveSpeedTimer = CREATURE_MOVEMENT_DEBUG_INTERVAL;
     }
@@ -3113,9 +3113,9 @@ void CSWSCreature::AIUpdate()
         {
             if ((unsigned long)m_nAttackedPartyLeaderState > 0)
             {
-                if ((unsigned long)m_nAttackedPartyLeaderState > m_nElapsedTime && m_nAttackedPartyLeaderState != -1)
+                if ((unsigned long)m_nAttackedPartyLeaderState > m_nAIUpdateDifference && m_nAttackedPartyLeaderState != -1)
                 {
-                    m_nAttackedPartyLeaderState -= m_nElapsedTime;
+                    m_nAttackedPartyLeaderState -= m_nAIUpdateDifference;
                 }
                 else
                 {
@@ -3237,7 +3237,7 @@ void CSWSCreature::HandleFPRegeneration()
             }
 
             float fPerSecond = nMaxForce * (fFPBase / fTimePerFP);
-            float fAdjustment = fPerSecond * (m_nElapsedTime * 0.001f);
+            float fAdjustment = fPerSecond * (m_nAIUpdateDifference * 0.001f);
             if (fAdjustment != 0.0)
             {
                 CSWSCreatureStats* pStats = m_pStats;
@@ -3547,7 +3547,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
         SetAnimation(ANIMATION_IDLE);
         StopGuiTimingBar();
         m_bMineActionStarted = FALSE;
-        m_bUnlockObjectFacingSet = FALSE;
+        m_bFacingAndAnimationDone = FALSE;
     }
     else if (pNode->m_nActionId == ACTION_PICK_POCKET)
     {
@@ -3667,10 +3667,10 @@ void CSWSCreature::UpdateCombatRoundTimer()
                 {
                     CSWSCombatAttackData* pAttack = m_pcCombatRound->GetAttack(
                         m_pcCombatRound->m_nCurrentAttack);
-                    int nTimeRemaining = m_pcCombatRound->m_nPauseTimer - m_nElapsedTime;
+                    int nTimeRemaining = m_pcCombatRound->m_nPauseTimer - m_nAIUpdateDifference;
                     if (nTimeRemaining > 0)
                     {
-                        m_pcCombatRound->DecrementPauseTimer(m_nElapsedTime);
+                        m_pcCombatRound->DecrementPauseTimer(m_nAIUpdateDifference);
                         if (pAttack->m_lstSubAttacks.num > 0)
                         {
                             int nPauseTime = m_pcCombatRound->m_nPauseTimer;
@@ -3714,10 +3714,10 @@ void CSWSCreature::UpdateCombatRoundTimer()
                     }
                 }
                 else
-                    m_pcCombatRound->DecrementPauseTimer(m_nElapsedTime);
+                    m_pcCombatRound->DecrementPauseTimer(m_nAIUpdateDifference);
             }
             else
-                m_pcCombatRound->IncrementTimer(m_nElapsedTime);
+                m_pcCombatRound->IncrementTimer(m_nAIUpdateDifference);
         }
     }
 }
@@ -3934,15 +3934,15 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 m_nSavingThrowSpellId = pSpell->m_nSpellId;
                 if (nEventId == CServerAIMaster::EVENT_ITEM_ON_HIT_SPELL_IMPACT)
                 {
-                    m_bCasterLevelOverride = TRUE;
-                    m_nCasterLevelOverride = pSpell->m_nCasterLevel;
+                    m_bLastItemCastSpell = TRUE;
+                    m_nLastItemCastSpellLevel = pSpell->m_nCasterLevel;
                     CalculateLastSpellProjectileTime();
                 }
                 g_pVirtualMachine->RunScript(&pSpell->m_sScript, GetId(), TRUE);
                 SetEffectSpellId(-1);
                 m_nSavingThrowSpellId = -1;
-                m_bCasterLevelOverride = FALSE;
-                m_nCasterLevelOverride = -1;
+                m_bLastItemCastSpell = FALSE;
+                m_nLastItemCastSpellLevel = -1;
             }
 
             operator delete(pEventData);
@@ -4095,7 +4095,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 m_nMatchedPos = pEvent->GetInteger(1);
                 m_sLastListenText = pEvent->GetString(0);
                 g_pAppManager->GetServerExoApp()->SetLastConversation(pEvent->GetString(0));
-                m_nConversationType = pEvent->GetInteger(2);
+                m_bPrivateConversation = pEvent->GetInteger(2);
                 g_pAppManager->GetServerExoApp()->SetActionConversation(TRUE);
                 g_pAppManager->GetServerExoApp()->SetIgnoreConversationStartRange(pEvent->GetInteger(3));
                 ClearMatchedExpressionStrings();
@@ -6001,7 +6001,7 @@ void CSWSCreature::UpdateExcitedStateTimer()
 
     if (nTimer != 0)
     {
-        unsigned long nElapsed = m_nElapsedTime;
+        unsigned long nElapsed = m_nAIUpdateDifference;
         if (nTimer <= nElapsed)
         {
 
@@ -13169,27 +13169,27 @@ float CSWSCreature::GetListenCheckDistance()
     return fDistance;
 }
 // PC 0x005106E0 GOG 0x00510740 Xbox 0x00185940
-int CSWSCreature::GetLastInstantEquip(unsigned long nSlot)
+BOOL CSWSCreature::GetLastInstantEquip(unsigned long nSlot)
 {
     switch (nSlot)
     {
     case 16:
-        return m_nLastInstantEquipRight;
+        return m_bLastInstantEquipRight;
     case 32:
-        return m_nLastInstantEquipLeft;
+        return m_bLastInstantEquipLeft;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00510710 GOG 0x00510770 Xbox 0x00185970
-void CSWSCreature::SetLastInstantEquip(unsigned long nSlot, int nValue)
+void CSWSCreature::SetLastInstantEquip(unsigned long nSlot, BOOL bLastInstant)
 {
     switch (nSlot)
     {
     case 16:
-        m_nLastInstantEquipRight = nValue;
+        m_bLastInstantEquipRight = bLastInstant;
         break;
     case 32:
-        m_nLastInstantEquipLeft = nValue;
+        m_bLastInstantEquipLeft = bLastInstant;
         break;
     }
 }
@@ -13369,33 +13369,6 @@ void CSWSCreature::SetMovementRateFactor(float fMovementRateFactor)  // Xbox 0x0
     m_fMovementRateFactor = fMovementRateFactor;
 }
 
-
-#ifdef _DEBUG
-void CSWSCreature::AddPrerequisiteSpells(unsigned long nSpell)
-{
-    const int nNoPrerequisiteSpell = -1;
-    CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(nSpell);
-    if (pSpell != NULL)
-    {
-        int* pNext = pSpell->m_aPrerequisites;
-        if (*pNext != nNoPrerequisiteSpell)
-        {
-            int* pPrerequisite = pNext;
-            do
-            {
-                unsigned long nPrerequisite = *pNext;
-                if (!GetStats()->HasSpell(0, nPrerequisite, TRUE))
-                {
-                    AddPrerequisiteSpells(nPrerequisite);
-                }
-                pNext = ++pPrerequisite;
-            }
-            while (*pNext != nNoPrerequisiteSpell);
-        }
-        GetStats()->AddKnownSpell(GetStats()->m_nNumMultiClasses - 1, nSpell);
-    }
-}
-#endif
 
 void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,  // Xbox 0x00198F70
                                    unsigned char nSpikeType)

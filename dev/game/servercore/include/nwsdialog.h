@@ -294,7 +294,7 @@ public:
     unsigned long m_nSpeakerMap;
 
     BOOL m_bMultiPCDialogViewOnly;
-    int m_nConversationType;
+    BOOL m_bPrivate;
 
     OBJECT_ID m_oidLastEntrySpeaker;
     OBJECT_ID m_oidLastReplySpeaker;

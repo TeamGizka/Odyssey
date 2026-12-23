@@ -666,9 +666,9 @@ CExoRawInputInternal::CExoRawInputInternal(HINSTANCE hInstance, HWND hWnd)
     m_pMouse = NULL;
     m_bActive = FALSE;
     m_bKeyboardMode = FALSE;
-    m_bInputEnabled = TRUE;
-    m_nLastKey = 0;
-    m_nMouseButtons = 0;
+    m_bRumbleEnabled = TRUE;
+    m_bRumblePaused = FALSE;
+    m_nRumblePauseTime = 0;
     HRESULT hResult = E_FAIL;
     do
     {

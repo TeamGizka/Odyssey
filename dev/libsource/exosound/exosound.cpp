@@ -280,15 +280,15 @@ BOOL CExoStreamingSoundSource::GetPlayFailed()
 }
 // PC 0x00621760 GOG 0x00621730 Xbox 0x001658C0
 BOOL CExoStreamingSoundSource::Play(CResRef const& pResRef,
-                                    unsigned short nResourceType, BOOL bLooping,
-                                    BOOL b3D, BOOL bReverb)
+                                    unsigned short nResourceType, BOOL bVoice,
+                                    BOOL bMusic, BOOL bCached)
 {
     CExoStreamingSoundSourceInternal* pInternal;
 
     pInternal = m_pcExoStreamingSoundSourceInternal;
     if (pInternal != NULL)
     {
-        return pInternal->Play(pResRef, nResourceType, bLooping, b3D, bReverb);
+        return pInternal->Play(pResRef, nResourceType, bVoice, bMusic, bCached);
     }
     else
     {
@@ -745,7 +745,7 @@ int CExoSound::GetDisplayOcclusionInfo()
 {
     if (m_pcExoSoundInternal != NULL)
     {
-        return m_pcExoSoundInternal->m_nOcclusionState;
+        return m_pcExoSoundInternal->m_bDisplayOcclusionInfo;
     }
     return 0;
 }
@@ -755,7 +755,7 @@ void CExoSound::SetDisplayOcclusionInfo(int nDisplay)
 {
     if (m_pcExoSoundInternal != NULL)
     {
-        m_pcExoSoundInternal->m_nOcclusionState = nDisplay;
+        m_pcExoSoundInternal->m_bDisplayOcclusionInfo = nDisplay;
     }
 }
 void CExoSound::SetSoundMode(int nMode, BOOL bMovie)  // PC 0x00621AE0 GOG 0x00621AB0 Xbox 0x00165C10
@@ -974,7 +974,7 @@ void CExoStreamingSoundSource::SetStreamingMusicForMovie(
     }
 }
 #ifdef _XBOX
-BOOL CExoStreamingSoundSource::GetStreamingMusicForMovie()  // Xbox 0x00165DD0
+BOOL CExoStreamingSoundSource::IsStreamingMusicForMovie()  // Xbox 0x00165DD0
 {
     CExoStreamingSoundSourceInternal* pInternal = m_pcExoStreamingSoundSourceInternal;
     if (pInternal != NULL)

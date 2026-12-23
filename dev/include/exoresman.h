@@ -982,8 +982,8 @@ public:
     Vector* m_pRoomPositions;
     Vector* m_pTrackPositions;
     Vector* m_pObstaclePositions;
+    CExoString* m_pDoorHookRoomNames;
     CExoString* m_pDoorHookNames;
-    CExoString* m_pDoorHookTargets;
     Vector* m_pDoorHookPositions;
     Quaternion* m_pDoorHookOrientations;
     int* m_pDoorHookIds;
@@ -1126,7 +1126,7 @@ public:
     void RebuildTable();
 
     BOOL m_bLoaded;
-    BOOL m_bDestroying;
+    BOOL m_bExcludeFromSearches;
 
 
 

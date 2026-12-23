@@ -3905,11 +3905,11 @@ void AurPostConsoleLine()
 
 void AurFlushPostedStrings()  // Xbox 0x002DA520
 {
-    g_nMatrixMode = 1;
+    GLRender::cm_dwCurrentTransformState = 1;
     GLRender::LoadMatrixIdentity();
-    g_nMatrixMode = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, g_pViewMatrixStack->GetTop());
-    g_nMatrixMode = 2;
+    GLRender::cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, GLRender::cm_pViewStack->GetTop());
+    GLRender::cm_dwCurrentTransformState = 2;
     AurPostConsoleLine();
     AurRenderStrings();
     g_pD3DDevice->Present(NULL, NULL, NULL, NULL);
@@ -4533,10 +4533,10 @@ void AurReshape(int nWidth, int nHeight)
     if (nWidth == 1 || nHeight == 1)
         return;
     GLRender::ResetViewPort(0, 0, nWidth, nHeight);
-    g_nMatrixMode = 0;
+    GLRender::cm_dwCurrentTransformState = 0;
     GLRender::LoadMatrixIdentity();
     GLRender::SetPerspectiveTransform(ViewAngle, (double)nWidth / nHeight, clipnear, clipfar);
-    g_nMatrixMode = 2;
+    GLRender::cm_dwCurrentTransformState = 2;
     GLRender::LoadMatrixIdentity();
 }
 

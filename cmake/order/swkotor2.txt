@@ -142,7 +142,7 @@ WinMain@16
 ?IsMoviePlaying@CExoMoviePlayerInternal@@QAEHXZ
 ?GetNCSDataPtr@CResNCS@@QAEPADXZ
 ?GetVISDataPtr@CResVIS@@QAEPAEXZ
-?FinishMovie@CExoMoviePlayerInternal@@AAEXXZ
+?StopMovie@CExoMoviePlayerInternal@@AAEXXZ
 ?WindowsPosChanging@CExoMoviePlayerInternal@@QAEXPAUtagWINDOWPOS@@@Z
 ?WindowsPosChanged@CExoMoviePlayerInternal@@QAEXPAUtagWINDOWPOS@@@Z
 ?PauseMovie@CExoMoviePlayerInternal@@QAEXXZ
@@ -7550,7 +7550,7 @@ AurSetAntiAliasingMode
 ?Uninitialize@CClientExoApp@@QAEHXZ
 ?SetCaptureEvents@CClientExoApp@@QAEXABVCExoString@@@Z
 ?SetCaptureEventPlayBack@CClientExoApp@@QAEXABVCExoString@@@Z
-?SetCaptureEventPlayBack@CClientExoApp@@QAEXH@Z
+?SetCaptureEventPlayBackRate@CClientExoApp@@QAEXH@Z
 ?SetDebugMode@CClientExoApp@@QAEHH@Z
 ?StartServices@CClientExoApp@@QAEHHABVCExoString@@00K@Z
 ?SetEventDescriptions@CClientExoApp@@QAEXXZ

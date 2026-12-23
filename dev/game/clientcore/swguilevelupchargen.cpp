@@ -308,7 +308,7 @@ void CSWGuiLevelUpCharGen::HandleInputEvent(int nEvent, int nState)
 }
 
 #ifdef _XBOX
-void CSWGuiLevelUpCharGen::SetBackPromptEnabled(BOOL bEnabled)
+void CSWGuiLevelUpCharGen::DisplayBackLabel(BOOL bEnabled)
 {
 }
 #endif

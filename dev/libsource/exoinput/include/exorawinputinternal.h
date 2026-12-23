@@ -98,9 +98,9 @@ public:
     BOOL m_bInitialized;
     BOOL m_bActive;
     BOOL m_bKeyboardMode;
-    BOOL m_bInputEnabled;
-    int m_nLastKey;
-    int m_nMouseButtons;
+    BOOL m_bRumbleEnabled;
+    BOOL m_bRumblePaused;
+    unsigned long m_nRumblePauseTime;
     int m_nJoysticks;
     IDirectInput8* m_pDirectInput;
     IDirectInputDevice8* m_pKeyboard;

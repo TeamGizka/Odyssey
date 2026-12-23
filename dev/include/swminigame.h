@@ -234,7 +234,7 @@ public:
     void UpdateAxis(Vector& vAxis, float fScale);
     void UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep);
 #ifdef _XBOX
-    void UpdateAxis(float fX, float fZ, float fTimeStep);
+    void UpdateJoystick(float fX, float fZ, float fTimeStep);
 #endif
     void Control(float fTimeStep);
     void Go();

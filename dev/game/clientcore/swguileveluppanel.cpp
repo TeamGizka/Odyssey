@@ -347,11 +347,11 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
 #ifdef _XBOX
     if (m_nState == m_nFirstState)
     {
-        m_pParent->SetBackPromptEnabled(FALSE);
+        m_pParent->DisplayBackLabel(FALSE);
     }
     else
     {
-        m_pParent->SetBackPromptEnabled(TRUE);
+        m_pParent->DisplayBackLabel(TRUE);
     }
 #else
     BOOL bEnable = (m_nState != m_nFirstState) || (m_bCanCancel);

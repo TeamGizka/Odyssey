@@ -473,7 +473,7 @@ public:
 #ifndef _XBOX
     void OnOkButtonPressed(CSWGuiControl* pControl); void OnCancelButtonPressed(CSWGuiControl* pControl);
 #else
-    void ShowLoadError(unsigned long nStrRef); void OnRestart(CSWGuiControl* pControl);
+    void DisplayLoadError(unsigned long nStrRef); void OnLoadError(CSWGuiControl* pControl);
 #endif
     void OnDeath(CSWGuiControl* pControl); void DisplayDeathMessage();
 

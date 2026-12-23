@@ -99,7 +99,7 @@ void CSWVirtualMachineCommands::ReportError(CExoString&, int)
 
 inline unsigned char CSWSpell::GetInnateLevel() { return m_nInnateLevel; }
 inline unsigned char CSWSpell::GetUserType() { return m_nUserType; }
-inline BOOL CSWSCreature::GetCasterLevelOverrideEnabled() { return m_bCasterLevelOverride; }
+inline BOOL CSWSCreature::GetLastItemCastSpell() { return m_bLastItemCastSpell; }
 
 // PC 0x005AD8C0 GOG 0x005AD930 Xbox 0x0022E6F0
 inline void CServerAIMaster::AppendToScriptsRun(const CExoString& sScript)
@@ -1962,10 +1962,10 @@ int CSWVirtualMachineCommands::ExecuteCommandApplyEffectOnObject(int, int)
                     CGameObjectArray::SUCCESS &&
                 pCreator != NULL &&
                 pCreator->m_nObjectType == SW_OBJECT_TYPE_CREATURE &&
-                pCreator->AsSWSCreature()->m_bCasterLevelOverride)
+                pCreator->AsSWSCreature()->m_bLastItemCastSpell)
             {
                 pGameEffect->m_nCasterLevel =
-                    pCreator->AsSWSCreature()->m_nCasterLevelOverride;
+                    pCreator->AsSWSCreature()->m_nLastItemCastSpellLevel;
             }
             if (pTarget->AsSWSObject() != NULL)
             {
@@ -2203,12 +2203,12 @@ int CSWVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommand,
                     }
                     if (sResRef.IsEmpty())
                         sResRef = pObject->m_sLastListenText;
-                    int nConversationType = pObject->m_nConversationType;
+                    BOOL bPrivateConversation = pObject->m_bPrivateConversation;
                     CSWSPlayer* pSpeakerPlayer = g_pAppManager->GetServerExoApp()
                         ->GetClientObjectByObjectId(pSpeaker->GetId());
                     if (oidObjectToDialog == pPlayer->m_oidPCObject)
                     {
-                        if (pObject->StartDialog(oidObjectToDialog, sResRef, nConversationType))
+                        if (pObject->StartDialog(oidObjectToDialog, sResRef, bPrivateConversation))
                             bResult = TRUE;
                         else
                         {
@@ -2228,7 +2228,7 @@ int CSWVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommand,
                     }
                     else if (m_oidObject == pPlayer->m_oidPCObject)
                     {
-                        if (pSpeaker->StartDialog(m_oidObject, sResRef, nConversationType))
+                        if (pSpeaker->StartDialog(m_oidObject, sResRef, bPrivateConversation))
                             bResult = TRUE;
                         else
                         {
@@ -2249,7 +2249,7 @@ int CSWVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommand,
                     else if (pObject->AsSWSCreature() != NULL &&
                              pObject->AsSWSCreature()->GetInParty())
                     {
-                        if (pSpeaker->StartDialog(m_oidObject, sResRef, nConversationType))
+                        if (pSpeaker->StartDialog(m_oidObject, sResRef, bPrivateConversation))
                             bResult = TRUE;
                         else
                         {
@@ -2269,7 +2269,7 @@ int CSWVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommand,
                     }
                     else
                     {
-                        if (pObject->StartDialog(oidObjectToDialog, sResRef, nConversationType))
+                        if (pObject->StartDialog(oidObjectToDialog, sResRef, bPrivateConversation))
                             bResult = TRUE;
                         else
                         {
@@ -6388,9 +6388,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetCasterLevel(int nCommand,
 
         if (pCreature != NULL)
         {
-            if (pCreature->m_bCasterLevelOverride)
+            if (pCreature->m_bLastItemCastSpell)
             {
-                nCasterLevel = pCreature->m_nCasterLevelOverride;
+                nCasterLevel = pCreature->m_nLastItemCastSpellLevel;
             }
             else
             {
@@ -8856,7 +8856,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDawn(int nCommand, int nArgs)
     pModule = pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_DAWN)
+        if (pModule->m_nTimeOfDayState == CSWSModule::TIME_DAWN)
         {
             bResult = TRUE;
         }
@@ -8875,7 +8875,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDay(int nCommand, int nArgs)
     pModule = pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_DAY)
+        if (pModule->m_nTimeOfDayState == CSWSModule::TIME_DAY)
         {
             bResult = TRUE;
         }
@@ -8993,7 +8993,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsDusk(int nCommand, int nArgs)
     pModule = pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_DUSK)
+        if (pModule->m_nTimeOfDayState == CSWSModule::TIME_DUSK)
         {
             bResult = TRUE;
         }
@@ -9120,7 +9120,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetIsNight(int nCommand, int nArgs)
     pModule = pServerExoApp->GetModule();
     if (pModule != NULL)
     {
-        if (pModule->m_nTimeDawnDusk == CSWSModule::TIME_NIGHT)
+        if (pModule->m_nTimeOfDayState == CSWSModule::TIME_NIGHT)
         {
             bResult = TRUE;
         }
@@ -14668,17 +14668,17 @@ int CSWVirtualMachineCommands::ExecuteCommandPrintString(int nCommand, int nArgs
     {
         if (!bDisableScriptLogging)
             EXOLOG("PRINTSTRING: %s\n", sString.CStr());
-        g_pExoBase->m_pcExoDebug->m_sLogDirectory.Format("PRINTSTRING: %s\n", sString.CStr());
+        g_pExoBase->m_pcExoDebug->m_sLogString.Format("PRINTSTRING: %s\n", sString.CStr());
     }
     else
     {
         if (!bDisableScriptLogging)
             EXOLOG("%s\n", sString.CStr());
-        g_pExoBase->m_pcExoDebug->m_sLogDirectory.Format("%s\n", sString.CStr());
+        g_pExoBase->m_pcExoDebug->m_sLogString.Format("%s\n", sString.CStr());
     }
     if (!bDisableScriptLogging)
     {
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogDirectory);
+        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString);
         g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
     }
     return 0;
@@ -14946,9 +14946,9 @@ int CSWVirtualMachineCommands::ExecuteCommandResistSpell(int nCommand,
                      CGameObject::OBJECT_TYPE_CREATURE)
             {
                 pCasterCreature = pCasterGameObject->AsSWSCreature();
-                if (pCasterCreature->GetCasterLevelOverrideEnabled() == TRUE)
+                if (pCasterCreature->GetLastItemCastSpell() == TRUE)
                 {
-                    nSpellLevel = pCasterCreature->m_nCasterLevelOverride;
+                    nSpellLevel = pCasterCreature->m_nLastItemCastSpellLevel;
                 }
                 else
                 {

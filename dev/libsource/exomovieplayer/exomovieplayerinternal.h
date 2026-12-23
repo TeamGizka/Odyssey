@@ -33,7 +33,7 @@ public:
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
     void RenderFrame(int nWait);
-    void FinishMovie();
+    void StopMovie();
     void ShutDown();
 
 public:
@@ -96,7 +96,7 @@ private:
 
     BOOL RenderFrame(int nWait);
     void ShowFrame(int nX, int nY, int nWidth, int nHeight);
-    void FinishMovie();
+    void StopMovie();
 
 public:
     BOOL m_bExitRequested;

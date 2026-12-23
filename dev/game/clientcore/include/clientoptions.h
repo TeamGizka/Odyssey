@@ -92,7 +92,6 @@ public:
     void SetDefaultOptions();
 #ifdef _XBOX
 
-    void SetDefaults();
     void LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct);
     void SaveToGFF(CResGFF* pGFF, CResStruct* pStruct);
 
@@ -100,36 +99,34 @@ public:
 
     void GetOptionsData(struct KOTOR_LAUNCH_OPTIONS_DATA* pData);
 
-    void SetDefaultVideoOptions();
 
     void SetHideFadeGeometryMode(unsigned char nMode);
     void SetNumShadowLights(unsigned char nLights);
     void SetVSyncEnabled(BOOL bEnabled);
     void SetAnisotropicFiltering(BOOL bEnabled);
-    void SetShinyWater(BOOL bEnabled);
+    void SetEnableShinyWater(BOOL bEnabled);
     void SetTruform(BOOL bEnabled);
-    void SetAntiAliasingMode(unsigned char nMode);
-    void SetGrassEnabled(BOOL bEnabled);
-    void SetFastGrass(BOOL bEnabled);
+    void SetEnableGrass(BOOL bEnabled);
+    void SetEnableFastGrass(BOOL bEnabled);
     void SetGoreLevel(unsigned char nLevel) { m_nGoreLevel = nLevel; }
-    void SetZoomSpeed(float fSpeed) { m_fCameraDistance = fSpeed; }
-    void SetCameraTurnSpeed(float fSpeed) { m_fCameraHeight = fSpeed; }
-    void SetVisualEffectsHigh(BOOL bEnabled) { m_bHighQualityPersistentVFX = bEnabled; }
-    void SetScreenEdgeCameraTurn(BOOL bEnabled) { m_bPlaySounds = bEnabled; }
-    BOOL GetShinyWaterSupported();
+    void SetZoomSpeed(float fSpeed) { m_fCameraZoomSpeed = fSpeed; }
+    void SetCameraTurnSpeed(float fSpeed) { m_fCameraTurnSpeed = fSpeed; }
+    void SetVisualEffectsHigh(BOOL bEnabled) { m_bVisualEffectsHigh = bEnabled; }
+    void SetScreenEdgeCameraTurn(BOOL bEnabled) { m_bScreenEdgeCameraTurn = bEnabled; }
+    BOOL GetShinyWaterAvailable();
 #endif
 
 #ifdef _XBOX
 
-    unsigned int m_nXboxUnmappedBit0 : 1;
-    unsigned int m_nXboxUnmappedBit1 : 1;
-    unsigned int m_bAutoDetectVideo : 1;
+    unsigned int m_bTileBorderEnabled : 1;
+    unsigned int m_bAlwaysRun : 1;
+    unsigned int m_bDialogZoom : 1;
     unsigned int m_bHardwareMouseCursor : 1;
-    unsigned int m_bVideoOption : 1;
+    unsigned int m_bCameraShake : 1;
     unsigned int m_bFullScreen : 1;
-    unsigned int m_bPlayMovies : 1;
-    unsigned int m_bWindowed : 1;
-    unsigned int m_bPlaySounds : 1;
+    unsigned int m_bTimedEventDisplay : 1;
+    unsigned int m_bFloatyFeedback : 1;
+    unsigned int m_bScreenEdgeCameraTurn : 1;
 
     unsigned int m_bVSync : 1;
     unsigned int m_bTruform : 1;
@@ -137,7 +134,7 @@ public:
     unsigned int m_bShinyWater : 1;
     unsigned int m_bGrass : 1;
     unsigned int m_bFastGrass : 1;
-    unsigned int m_bHighQualityPersistentVFX : 1;
+    unsigned int m_bVisualEffectsHigh : 1;
     unsigned int m_bAutoLevelUpNPCs : 1;
     unsigned int m_bMouseLook : 1;
     unsigned int m_bAutoSave : 1;
@@ -149,8 +146,8 @@ public:
     unsigned int m_bTutorialPopups : 1;
     unsigned int m_bSubtitles : 1;
     unsigned int m_bMiniMap : 1;
+    unsigned int m_bRumble : 1;
     unsigned int m_bFloatingNumbers : 1;
-    unsigned int m_bShowFloaty : 1;
     unsigned int m_bStatusSummary : 1;
     unsigned int m_bAutopauseEndOfCombatRound : 1;
     unsigned int m_bAutopauseEnemySighted : 1;
@@ -168,11 +165,11 @@ public:
     };
     unsigned char m_nObjectShadowMode;
     unsigned char m_nCameraMode;
-    unsigned char m_nCameraStyle;
+    unsigned char m_nPreviousCameraMode;
     unsigned char m_nNumShadowLights;
-    unsigned char m_nGameSpeed;
+    unsigned char m_nActionFeedbackMode;
     enum WindMode { WIND_PLAYER = 1, WIND_ALL = 2 };
-    unsigned char m_nWindMode;
+    unsigned char m_nCreatureWindMode;
     unsigned char m_nGoreLevel;
     unsigned char m_nAmbientSoundOptions;
     unsigned char m_nAntiAliasingMode;
@@ -185,8 +182,8 @@ public:
     unsigned char m_nSoundEffectsVolume;
     unsigned char m_nMovieVolume;
     unsigned char m_aMoviesShown[11];
-    float m_fCameraDistance;
-    float m_fCameraHeight;
+    float m_fCameraZoomSpeed;
+    float m_fCameraTurnSpeed;
 
     int m_nCheatFlags;
     int m_nDebugFlags;
@@ -198,14 +195,14 @@ public:
     unsigned char m_nBodyVariation;
     unsigned char m_nTextureVariation;
 #else
-    unsigned int m_bAutoDetectVideo : 1;
+    unsigned int m_bAlwaysRun : 1;
     unsigned int m_bHardwareMouseCursor : 1;
-    unsigned int m_bVideoOption : 1;
+    unsigned int m_bCameraShake : 1;
     unsigned int m_bFullScreen : 1;
-    unsigned int m_bPlayMovies : 1;
-    unsigned int m_bWindowed : 1;
-    unsigned int m_bPlaySounds : 1;
-    unsigned int m_bHighQualityPersistentVFX : 1;
+    unsigned int m_bTimedEventDisplay : 1;
+    unsigned int m_bFloatyFeedback : 1;
+    unsigned int m_bScreenEdgeCameraTurn : 1;
+    unsigned int m_bVisualEffectsHigh : 1;
     unsigned int m_nDisplayBits : 24;
     unsigned char m_nDifficultyLevel;
     unsigned int m_bAutoLevelUpNPCs : 1;
@@ -215,7 +212,7 @@ public:
     unsigned int m_bReverseIngame : 1;
     unsigned int m_bCombatMovement : 1;
     unsigned int m_nGameplayBits : 26;
-    float m_fGuiScale;
+    float m_fToolTipDelay;
     BOOL m_bMouseTeleporting;
     unsigned char m_nCurSithLord;
     unsigned char m_nGameCompleted;
@@ -274,19 +271,19 @@ public:
     };
     unsigned char m_nObjectShadowMode;
     unsigned char m_nCameraMode;
-    unsigned char m_nCameraStyle;
+    unsigned char m_nPreviousCameraMode;
     unsigned char m_nNumShadowLights;
-    unsigned char m_nGameSpeed;
+    unsigned char m_nActionFeedbackMode;
 
     enum WindMode { WIND_PLAYER = 1, WIND_ALL = 2 };
-    unsigned char m_nWindMode;
+    unsigned char m_nCreatureWindMode;
 
     unsigned char m_nGoreLevel;
 
     unsigned char m_nAmbientSoundOptions;
     unsigned char m_bGUIsInScreenShot;
-    float m_fCameraDistance;
-    float m_fCameraHeight;
+    float m_fCameraZoomSpeed;
+    float m_fCameraTurnSpeed;
     unsigned char m_nFontMode;
     float m_fCameraFollowRate;
     int m_nCheatFlags;
