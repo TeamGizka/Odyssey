@@ -268,8 +268,12 @@ BOOL CStyleDescriptor::LoadWeaponDefinition()
         if (cWeapon.m_nCount <= 0)
         {
             Release();
+            m_cWeapon = cWeapon;
         }
-        m_cWeapon = cWeapon;
+        else
+        {
+            m_cWeapon = cWeapon;
+        }
     }
 
     cWeapon.m_nCount = m_nSecondaryWeaponCount;
@@ -282,20 +286,16 @@ BOOL CStyleDescriptor::LoadWeaponDefinition()
             m_pSecondaryWeapons = NULL;
             delete[] m_pSecondaryWeaponTrees;
             m_pSecondaryWeaponTrees = NULL;
+            m_cSecondaryWeapon = cWeapon;
         }
-        m_cSecondaryWeapon = cWeapon;
+        else
+        {
+            m_cSecondaryWeapon = cWeapon;
+        }
     }
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
