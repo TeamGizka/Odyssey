@@ -558,11 +558,13 @@ void CPanelModelView::RepositionCamera()
     }
 
     Vector vPosition = m_cSceneView.m_pScene->m_pCamera->GetPosition();
-    if (m_pModelData != NULL)
+    CModelViewData* pModelData = m_pModelData;
+    if (pModelData != NULL)
     {
-        float fOffset = m_pModelData->m_fOffset;
-        vPosition.m_fZ += fOffset;
-        ((CAurBehaviorCameraFollow*)m_cSceneView.m_pScene->m_pCamera->GetBehavior(-1))->m_fMinDistance = fOffset;
+        vPosition.m_fZ += pModelData->m_fOffset;
+        CAurCamera* pCamera = m_cSceneView.m_pScene->m_pCamera;
+        float fOffset = pModelData->m_fOffset;
+        ((CAurBehaviorCameraFollow*)pCamera->GetBehavior(-1))->m_fMinDistance = fOffset;
     }
     m_cSceneView.m_pScene->m_pCamera->SetPosition(vPosition);
 }
