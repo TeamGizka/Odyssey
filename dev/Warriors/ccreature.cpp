@@ -1170,35 +1170,37 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
                 SetPauseAnimation(FALSE);
             }
             m_nTurnAnimation = TURN_ANIMATION_NONE;
-            return m_nTurnAnimation == TURN_ANIMATION_NONE;
-        }
-        if ((nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f) || nTurnDirection == TURN_RIGHT)
-        {
-            fAngle = -fAngle;
-        }
-        m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
-        m_vTargetOrientation.m_fZ = 0.0f;
-        m_vTargetOrientation.Normalize();
-        if (fAngle < 0.0f)
-        {
-            if (m_nCombatState)
-            {
-                m_nTurnAnimation = ANIMATION_COMBAT_TURN_RIGHT;
-            }
-            else
-            {
-                m_nTurnAnimation = ANIMATION_TURN_RIGHT;
-            }
         }
         else
         {
-            if (m_nCombatState)
+            if ((nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f) || nTurnDirection == TURN_RIGHT)
             {
-                m_nTurnAnimation = ANIMATION_COMBAT_TURN_LEFT;
+                fAngle = -fAngle;
+            }
+            m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
+            m_vTargetOrientation.m_fZ = 0.0f;
+            m_vTargetOrientation.Normalize();
+            if (fAngle < 0.0f)
+            {
+                if (m_nCombatState)
+                {
+                    m_nTurnAnimation = ANIMATION_COMBAT_TURN_RIGHT;
+                }
+                else
+                {
+                    m_nTurnAnimation = ANIMATION_TURN_RIGHT;
+                }
             }
             else
             {
-                m_nTurnAnimation = ANIMATION_TURN_LEFT;
+                if (m_nCombatState)
+                {
+                    m_nTurnAnimation = ANIMATION_COMBAT_TURN_LEFT;
+                }
+                else
+                {
+                    m_nTurnAnimation = ANIMATION_TURN_LEFT;
+                }
             }
         }
         return m_nTurnAnimation == TURN_ANIMATION_NONE;
@@ -1212,8 +1214,6 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
     return TRUE;
 }
 
-//
-//
 //
 //
 //
