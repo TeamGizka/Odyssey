@@ -283,7 +283,7 @@ BOOL CExoKeyTable::GetTableIndex(unsigned long& nIndex,
 {
     if (m_pEntries == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     for (unsigned long i = 0; i < m_nTableEntries; i++)
@@ -292,11 +292,11 @@ BOOL CExoKeyTable::GetTableIndex(unsigned long& nIndex,
             m_pEntries[i].m_resRef == resRef)
         {
             nIndex = i;
-            return 1;
+            return TRUE;
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0040DE30 GOG 0x0040DDE0 Xbox 0x0015DEB0
 unsigned long CExoKeyTable::Hash(const CResRef& resRef, RESTYPE nType)
@@ -1212,7 +1212,7 @@ BOOL CExoResourceImageFile::CloseFile()
         m_bLoaded = FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040F080 GOG 0x0040F030 Xbox 0x0015EEA0
 void CExoResourceImageFile::DeleteRefCount()
@@ -1252,7 +1252,7 @@ BOOL CExoResourceImageFile::Initialize()
     m_bLoaded = FALSE;
     m_pImageFile = NULL;
 
-    return 1;
+    return TRUE;
 }
 // PC 0x0040F0C0 GOG 0x0040F070 Xbox 0x0015EEE0
 BOOL CExoResourceImageFile::OpenFile()
@@ -1641,8 +1641,8 @@ CExoKeyTable::~CExoKeyTable()
         delete[] m_pEntries;
     }
 
-    m_bDestroying = 1;
-    m_bLoaded = 0;
+    m_bDestroying = TRUE;
+    m_bLoaded = FALSE;
     m_nTableEntries = 0;
     m_pEntries = NULL;
     m_nSearchs = 0;
@@ -2359,7 +2359,7 @@ void CExoResourceImageFile::DeleteAsyncRefCount()
 // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
 BOOL CExoResourceImageFile::OpenAsyncFile()
 {
-    return 1;
+    return TRUE;
 }
 // PC 0x006955A0 GOG 0x00695350 Xbox 0x0031ADD0
 BOOL CExoResourceImageFile::LoadHeader(unsigned char)

@@ -148,7 +148,7 @@ BOOL CSWCAnimBase::ReplaceTexture(unsigned char nModel, const CResRef& sOld,
     strlwr(sOldName);
     strlwr(sNewName);
     m_pModel->ReplaceTexture(sOldName, sNewName, nColor, pnPalette, nOffset);
-    if (bRemember != 0)
+    if (bRemember)
     {
         m_resTexture = sNew;
         m_bPaletteReplaced = TRUE;
@@ -176,7 +176,7 @@ BOOL CSWCAnimBase::ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
     strlwr(sOldName);
     strlwr(sNewName);
     m_pModel->ReplaceTexture(sOldName, sNewName, nColor, pnPalette, nOffset);
-    if (bRemember != 0)
+    if (bRemember)
     {
         m_resTexture = sNew;
         m_bPaletteReplaced = TRUE;
@@ -196,7 +196,7 @@ BOOL CSWCAnimBase::RestoreTexture()
     if (m_bPaletteReplaced)
     {
         ReplaceTexture(MODEL_SLOT_MAIN, "", m_resTexture,
-                       m_nPaletteCount, m_anPalette, 0, m_nPaletteOffset);
+                       m_nPaletteCount, m_anPalette, FALSE, m_nPaletteOffset);
     }
     return TRUE;
 }
@@ -210,7 +210,7 @@ BOOL CSWCAnimBase::RestoreTexture(unsigned char nModel)
     if (m_bPaletteReplaced)
     {
         ReplaceTexture(MODEL_SLOT_MAIN, "", m_resTexture,
-                       m_nPaletteCount, m_anPalette, 0, m_nPaletteOffset);
+                       m_nPaletteCount, m_anPalette, FALSE, m_nPaletteOffset);
         return TRUE;
     }
     m_pModel->RestoreTexture();
@@ -476,7 +476,7 @@ BOOL CSWCAnimBase::SetAnimationInternal(CAurObject* pObject,
                                         unsigned short nAnimation, float fSpeed,
                                         int nFlags, float fBlend)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     CExoString sName = GetAnimationName(nAnimation);
 
     if (pObject != NULL)
@@ -634,7 +634,7 @@ BOOL CSWCAnimBase::SetAlpha(float fAlpha, unsigned char nModel)
     int i;
     for (i = 0; i < 5; i++)
     {
-        if (m_abHiliteActive[i] != 0)
+        if (m_abHiliteActive[i])
         {
             m_pModel->SetColorShifting(m_avHilite[i], fAlpha, 1);
             break;
@@ -725,11 +725,11 @@ void CSWCAnimBase::RefreshHilite()
         int i;
         for (i = 0; i < 5; i++)
         {
-            if (m_abHiliteActive[i] != 0)
+            if (m_abHiliteActive[i])
             {
                 m_pModel->SetIllumination(m_avHilite[i], 1);
                 m_pModel->SetColorShifting(m_avHilite[i], m_fAlpha, 1);
-                if (m_abHilitePulse[i] != 0 &&
+                if (m_abHilitePulse[i] &&
                     g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
                     g_pAppManager->GetClientExoApp()->GetModule()->m_pArea != NULL)
                 {
@@ -1955,8 +1955,8 @@ CSWCAnimBase::CSWCAnimBase()
     memset(m_anPalette, 0, sizeof(m_anPalette));
     for (int i = 0; i < 5; i++)
     {
-        m_abHiliteActive[i] = 0;
-        m_abHilitePulse[i] = 0;
+        m_abHiliteActive[i] = FALSE;
+        m_abHilitePulse[i] = FALSE;
     }
     m_resEnvMap = "";
     m_bEnvMap = FALSE;
@@ -1997,7 +1997,7 @@ BOOL CSWCAnimBase::Hilite(const Vector& vColor, unsigned char nModel, BOOL bPuls
         return FALSE;
     }
     m_avHilite[nModel] = vColor;
-    m_abHiliteActive[nModel] = 1;
+    m_abHiliteActive[nModel] = TRUE;
     m_abHilitePulse[nModel] = bPulse;
     RefreshHilite();
     return TRUE;
@@ -2013,7 +2013,7 @@ BOOL CSWCAnimBase::UnHilite(unsigned char nModel)
     {
         return FALSE;
     }
-    m_abHiliteActive[nModel] = 0;
+    m_abHiliteActive[nModel] = FALSE;
     RefreshHilite();
     return TRUE;
 }

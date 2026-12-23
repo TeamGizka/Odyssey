@@ -20,7 +20,7 @@ CSWSAmbientSound::CSWSAmbientSound(OBJECT_ID oidArea)
 // PC 0x00574220 GOG 0x00574350 Xbox 0x002825E0
 BOOL CSWSAmbientSound::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_nMusicDelay =
         pRes->ReadFieldINT(pStruct, "MusicDelay", bSuccess, m_nMusicDelay);

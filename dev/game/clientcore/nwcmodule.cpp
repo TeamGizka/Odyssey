@@ -135,9 +135,9 @@ BOOL CSWCModule::CanUpdate()
 {
     if (m_pArea != NULL && m_pModuleCamera != NULL)
     {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00696470 GOG 0x00696220 Xbox 0x000619F0
 int CSWCModule::LoadModule()
@@ -275,7 +275,7 @@ void CSWCModule::SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap)
                                 {
                                     pFollow->m_fPitch = g_fMaxPitch;
                                     pFollow->m_fSpring = 750.0f;
-                                    if (lockcamera(NULL) != 0)
+                                    if (lockcamera(NULL))
                                     {
                                         pFollow->m_fClampPitch = 1.0f;
                                         pFollow->m_fClampDistance = 1.0f;
@@ -652,7 +652,7 @@ int CSWCModule::GetNextCameraPosition(float fTimeStep, Vector* pPosition)
     {
         return 0;
     }
-    CAurObject* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
     if (pModel == NULL)
     {
         return 0;
@@ -1451,7 +1451,7 @@ void CSWCModule::UpdateCameraFollow(float fTimeDelta)
         {
             return;
         }
-        CAurObject* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+        CAurObject* pModel = pFollowed->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
         if (pModel == NULL)
         {
             return;

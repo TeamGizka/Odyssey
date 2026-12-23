@@ -2438,7 +2438,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
                     GetArea()->NoNonWalkPolysDetailed(vEye, vTargetEye,
                         vEye.m_fZ - 0.01f, vEye.m_fZ + 0.01f,
                         m_pPathfindInformation->GetStepScale(), OBJECT_INVALID,
-                        oidHit, TRUE, NULL, FALSE, NULL, FALSE) == 1)
+                        oidHit, TRUE, NULL, FALSE, NULL, FALSE) == TRUE)
                 {
                     SetAnimation(GetPauseReadyAnimation());
                     *pvPosition = m_vPosition;
@@ -3357,7 +3357,7 @@ void CSWSCreature::UpdateVisibleList(unsigned char nUpdateType)
         CGameObjectArray* pObjectArray = pServer->GetObjectArray();
         pServer->GetServerAIMaster()->m_nLastEvent[CServerAIMaster::LAST_EVENT_PERCEPTION] = 1;
 
-        if (m_bPlayerCharacter == 0 && GetDead() == TRUE)
+        if (!m_bPlayerCharacter && GetDead() == TRUE)
             return;
 
         float fDistance = (GetSpotCheckDistance() >= GetListenCheckDistance()) ?
@@ -3789,7 +3789,7 @@ unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
 // PC 0x00545090 GOG 0x005451B0 Xbox 0x001CD9D0
 unsigned long CSWSCreature::AIActionAreaWait(CSWSObjectActionNode*)
 {
-    if (m_bPlayerCharacter == 0)
+    if (!m_bPlayerCharacter)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -4628,7 +4628,7 @@ BOOL CSWSCreature::WalkUpdateLocationTestDistance(
     const Vector& vStart, const Vector& vEnd,
     Vector* pvHitPosition, OBJECT_ID* poidHitCreature)
 {
-    int bCanWalk = TRUE;
+    BOOL bCanWalk = TRUE;
     if (GetArea() != NULL)
     {
         OBJECT_ID oidOldTarget = m_pPathfindInformation->m_oidMovingTo;
@@ -5469,7 +5469,7 @@ BOOL CSWSCreature::CheckItemAlignmentRestrictions(CSWSItem* pItem)
 // PC 0x00549450 GOG 0x00549570 Xbox 0x001D2510
 BOOL CSWSCreature::CheckItemRaceRestrictions(CSWSItem* pItem, BOOL bEnforceRace)
 {
-    int bCheckDroidOrHuman = TRUE;
+    BOOL bCheckDroidOrHuman = TRUE;
     if (pItem->GetPropertyByTypeExists(
             CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM, 0))
     {
@@ -5817,7 +5817,7 @@ void CSWSCreature::UnsummonMyself()
 // PC 0x0054D7B0 GOG 0x0054D8D0 Xbox 0x001D6900
 unsigned long CSWSCreature::AIActionStanceMeditative(CSWSObjectActionNode* pNode)
 {
-    int bDeadTemp = GetDeadTemp();
+    BOOL bDeadTemp = GetDeadTemp();
     if (GetDead() || bDeadTemp)
     {
         return CSWSObject::ACTION_FAILED;
@@ -5897,7 +5897,7 @@ void CSWSCreature::AddToVisibleList(OBJECT_ID oidObject, BOOL bSeen, BOOL bHeard
 // PC 0x00551200 GOG 0x00551320 Xbox 0x001DA260
 unsigned long CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
 {
-    if (m_bPlayerCharacter == 1)
+    if (m_bPlayerCharacter == TRUE)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -5993,7 +5993,7 @@ BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag,
             bCanUse = FALSE;
         }
     }
-    if (m_bPlayerCharacter == 1)
+    if (m_bPlayerCharacter == TRUE)
     {
         if (m_pStats->GetLevel(FALSE) < pItem->GetMinEquipLevel() &&
             g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bItemLevelRestrictions)
@@ -8266,7 +8266,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         {
             Vector vNearest;
             m_pPathfindInformation->SetTargetPosition( pObject->AsSWSTrigger()->m_vPosition);
-            if (pObject->AsSWSTrigger()->GetTrapFlag() != 0)
+            if (pObject->AsSWSTrigger()->GetTrapFlag())
             {
                 pObject->AsSWSTrigger()->CalculateNearestPoint(m_vPosition, &vNearest);
                 vDestination = vNearest + normalize(m_vPosition - vNearest) * NWSCREATURE_MOVE_TRIGGER_OFFSET;

@@ -123,7 +123,7 @@ void CSWGuiMainCharGen::SetNameString(const CExoString& sName)  // PC 0x0075B440
 // PC 0x0075B480 GOG 0x0075B2C0 Xbox 0x00137370
 void CSWGuiMainCharGen::PortraitChanged()
 {
-    SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(0));
+    SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(FALSE));
     m_lblPortrait.m_cText.m_cParams.SetText("");
     CAurCamera* pCamera = m_viewModel.m_cScene.m_pCamera;
     CCAppearanceInfo cAppearance = *m_pCreature->m_pAppearance;
@@ -374,7 +374,7 @@ CSWGuiMainCharGen::CSWGuiMainCharGen(CSWGuiManager* pManager,
     m_pCustom->SetParentPanel(this);
     m_nVisiblePanel = 1;
     SetNameString("");
-    SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(0));
+    SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(FALSE));
     CSWGuiScene* pGuiScene = &m_viewModel.m_cScene;
     CAurScene* pScene = pGuiScene->m_pScene;
     CAurCamera* pCamera = pGuiScene->m_pCamera;

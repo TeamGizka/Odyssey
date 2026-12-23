@@ -324,7 +324,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
     {
         m_vVelocity = Vector();
         m_vAcceleration = Vector();
-        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             CGameObjectArray* pArray =
@@ -393,7 +393,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         m_pReferenceObject = NewCAurObject("ref", "", NULL, NULL);
         if (m_pReferenceObject != NULL)
         {
-            CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
             Vector vPosition;
             m_pReferenceObject->SetPosition(vPosition = pModel->GetPosition());
             vPosition.m_fZ += 0.01f;
@@ -1676,7 +1676,7 @@ void CSWCProjectile::MoveProjectileToPosition()
             CSWCObject* pTarget = (CSWCObject*)pGameObject;
             if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) != NULL)
             {
-                CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+                CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
                 if (!pModel->GetPartPosition(m_sImpactHook.CStr(), &vTarget, &qTarget))
                 {
                     if (m_nImpactType == IMPACT_UNATTACHED_3 || m_nImpactType == IMPACT_SHIELD)
@@ -1731,7 +1731,7 @@ void CSWCProjectile::MoveProjectileToPosition()
             CSWCObject* pTarget = (CSWCObject*)pGameObject;
             if (pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) != NULL)
             {
-                CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+                CAurObject* pModel = pTarget->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
                 if (!pModel->GetPartPosition(m_sImpactHook.CStr(), &vTarget, &qTarget))
                 {
                     if (m_nImpactType == IMPACT_UNATTACHED_3 || m_nImpactType == IMPACT_SHIELD)
@@ -1869,7 +1869,7 @@ void CSWCProjectile::AIUpdate()
                     if (m_pSound != NULL)
                     {
                         m_pSound->SetPriorityGroup(CExoSound::PRIORITY_GROUP_PROJECTILE);
-                        m_pSound->Set3D(1);
+                        m_pSound->Set3D(TRUE);
                         m_pSound->SetLooping(TRUE);
                         m_pSound->SetPosition(m_vPosition, 1.5f);
                         m_pSound->Play();
@@ -1958,7 +1958,7 @@ void CSWCProjectile::AIUpdate()
                             pTargetModel = NULL;
                             break;
                         }
-                        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+                        CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
                         if (pTargetModel != NULL && pModel != NULL &&
                             m_nImpactType != IMPACT_UNATTACHED_1 &&
                             m_nImpactType != IMPACT_UNATTACHED_3)

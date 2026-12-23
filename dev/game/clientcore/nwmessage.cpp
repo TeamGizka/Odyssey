@@ -311,7 +311,7 @@ void CSWMessage::WriteVOIDPtr(void* pValue, int nBytes)
 // PC 0x0053F180 GOG 0x0052BA30 Xbox 0x00090AB0
 BOOL CSWMessage::GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize)
 {
-    int bRet = TRUE;
+    BOOL bRet = TRUE;
     EXOXBOXASSERT(m_bInWriteMessage);
     m_bInWriteMessage = FALSE;
     *pnSize = m_nWriteIndex;

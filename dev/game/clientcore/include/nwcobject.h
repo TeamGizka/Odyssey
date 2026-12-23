@@ -212,7 +212,7 @@ public:
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual BOOL ClearQuededAnimationCallback()
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x00695590 GOG 0x00695340 Xbox 0x000940C0
     virtual int BarkString(OBJECT_ID oidObject, const CExoString& sText,

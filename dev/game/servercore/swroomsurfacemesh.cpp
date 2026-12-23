@@ -307,7 +307,7 @@ BOOL CSWRoomSurfaceMesh::CheckAABBLineOfSight(Vector vStart, Vector vEnd,
 {
     if (m_lstAABBNodes.num == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     hitInfo.m_nMaterialMask = m_nLOSMaterialMask;
@@ -325,7 +325,7 @@ BOOL CSWRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd,
 {
     if (m_lstAABBNodes.num == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     hitInfo.m_nMaterialMask = m_nWalkCheckMaterialMask;
@@ -356,7 +356,7 @@ BOOL CSWRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd,
 {
     if (m_lstAABBNodes.num == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     __int64 nStartTime = QueryTimer();
@@ -652,7 +652,7 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
     int anVertices[3];
     int anAdjacent[3];
     float afX[3], afY[3], afZ[3];
-    int abInside[3];
+    BOOL abInside[3];
     int nTriangle = FindTriangle(vPosition, TRUE, vDirection);
     if (nTriangle == -1)
     {
@@ -710,12 +710,12 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
                 if ((afY[i] - afY[nNext]) * (vEnd.m_fX - afX[i]) +
                     (afX[nNext] - afX[i]) * (vEnd.m_fY - afY[i]) >= 0.0)
                 {
-                    abInside[i] = 1;
+                    abInside[i] = TRUE;
                     nInside++;
                 }
                 else
                 {
-                    abInside[i] = 0;
+                    abInside[i] = FALSE;
                 }
             }
             if (nInside == 0)
@@ -864,7 +864,7 @@ int CSWRoomSurfaceMesh::GetSurfaceMaterialWalkCheckOnly(Vector vPosition)
 // PC 0x00576A70 GOG 0x00576AF0 Xbox 0x001FB4E0
 CSWRoomSurfaceMesh::~CSWRoomSurfaceMesh()
 {
-    if (m_bBinary != 0)
+    if (m_bBinary)
     {
         m_pTriangleAdjacency = NULL;
         m_lstAABBNodes.element = NULL;

@@ -121,7 +121,7 @@ BOOL CClientExoAppInternal::PerformYMouseMoveAction(int nY)
 #ifndef _XBOX
 void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0066FD30 GOG 0x0066FAD0
 {
-    int bToggle;
+    BOOL bToggle;
     CClientOptions* pOptions;
     g_bLeftMouseDown = TRUE;
     if (g_pExoInput != NULL)
@@ -145,7 +145,7 @@ void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0066FD30
             bToggle = (bToggle == FALSE);
         }
     }
-    if ((bToggle == FALSE && m_nInputClass != 4) || m_nInputClass == 2 ||
+    if ((!bToggle && m_nInputClass != 4) || m_nInputClass == 2 ||
         m_nInputClass == 3)
     {
         if (nArg == 0)
@@ -607,7 +607,7 @@ BOOL CClientExoAppInternal::DismissInGameGUI()  // PC 0x00670810 GOG 0x006705B0 
 #ifndef _XBOX
 void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00670A20 GOG 0x006707C0
 {
-    int bToggle;
+    BOOL bToggle;
     CSWGuiControl* pControl;
     g_bLeftMouseDown = FALSE;
     if (g_pExoInput != NULL)
@@ -630,7 +630,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00670A20 GOG 0x006
             bToggle = (bToggle == FALSE);
         }
     }
-    if ((bToggle == FALSE && m_nInputClass != 4) || m_nInputClass == 2 ||
+    if ((!bToggle && m_nInputClass != 4) || m_nInputClass == 2 ||
         m_nInputClass == 3)
     {
         pControl = m_pSWGuiManager->m_pMouseOverControl;
@@ -643,7 +643,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00670A20 GOG 0x006
                 HandleMouseClickInWorld();
             }
         }
-        else if (g_pGuiMan->HandleLMouseUp() == 0)
+        else if (!g_pGuiMan->HandleLMouseUp())
         {
             if (g_pAppManager->GetServerExoApp() != NULL)
             {
@@ -1102,7 +1102,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             if (m_pClientOptions->m_nCameraMode != CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED &&
                 GetPlayerCreature()->GetServerCreature() != NULL &&
                 (pServerCreature = GetPlayerCreature()->GetServerCreature())->m_lQueuedActions.GetHeadPos() == NULL &&
-                g_pAppManager->GetClientExoApp()->GetPausedByCombat() == 0)
+                !g_pAppManager->GetClientExoApp()->GetPausedByCombat())
             {
                 g_bShowIndicator = FALSE;
                 if (g_nHSMode != 1)
@@ -1336,7 +1336,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(0, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(0, TRUE);
             }
         }
         break;
@@ -1353,7 +1353,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(1, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(1, TRUE);
             }
         }
         break;
@@ -1370,7 +1370,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(3, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(3, TRUE);
             }
         }
         break;
@@ -1387,7 +1387,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoPersonalAction(2, 1);
+                pGuiInGame->m_pMainInterface->DoPersonalAction(2, TRUE);
             }
         }
         break;
@@ -1404,7 +1404,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoTargetAction(0, 1);
+                pGuiInGame->m_pMainInterface->DoTargetAction(0, TRUE);
             }
         }
         break;
@@ -1421,7 +1421,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoTargetAction(1, 1);
+                pGuiInGame->m_pMainInterface->DoTargetAction(1, TRUE);
             }
         }
         break;
@@ -1438,7 +1438,7 @@ int CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x006
             {
                 CGuiInGame* pGuiInGame =
                     g_pAppManager->GetClientExoApp()->GetInGameGui();
-                pGuiInGame->m_pMainInterface->DoTargetAction(2, 1);
+                pGuiInGame->m_pMainInterface->DoTargetAction(2, TRUE);
             }
         }
         break;
@@ -1659,7 +1659,7 @@ void CClientExoAppInternal::PlayBackInputEvents()
 #ifndef _XBOX
 void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 0x00672A20
 {
-    int bInputHandled = FALSE;
+    BOOL bInputHandled = FALSE;
     CExoString sInput;
     if (m_bInputDisabled)
         return;

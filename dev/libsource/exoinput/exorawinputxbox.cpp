@@ -759,7 +759,7 @@ void CExoRawInputInternal::SetBindEvent(int nPort, int nControl, int nValue,  //
 BOOL CExoRawInputInternal::GetBindEvent(int& nControl, int& nValue,  // Xbox 0x00150A80
                                         int& nSequence, int& nTimeStamp)
 {
-    int bBindEvent = m_bBindEvent;
+    BOOL bBindEvent = m_bBindEvent;
     m_bBindEvent = FALSE;
     nControl = m_nBindControl;
     nValue = m_nBindValue;

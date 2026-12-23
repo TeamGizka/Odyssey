@@ -238,7 +238,7 @@ CSWSDialogAnimation::CSWSDialogAnimation()
 void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
                                   CResStruct& resStruct, BOOL& bSuccess)
 {
-    int bFieldSuccess;
+    BOOL bFieldSuccess;
     {
         CExoString sEmpty = "";
         camera.m_sListener = pGFF->ReadFieldCExoString(&resStruct, "Listener",
@@ -259,7 +259,7 @@ void CSWSDialog::LoadDialogCamera(CSWSDialogCamera& camera, CResGFF* pGFF,
     camera.m_fCameraFieldOfView =
         pGFF->ReadFieldFLOAT(&resStruct, "CamFieldOfView", bFieldSuccess, 0.0f);
 
-    if (bFieldSuccess == FALSE || camera.m_fCameraFieldOfView <= 0.0f)
+    if (!bFieldSuccess || camera.m_fCameraFieldOfView <= 0.0f)
     {
         camera.m_fCameraFieldOfView = -1.0f;
     }
@@ -297,7 +297,7 @@ void CSWSDialog::LoadDialogLinkedNode(CSWSDialogLinkEntry& link, CResGFF* pGFF,
     link.m_nIndex = pGFF->ReadFieldDWORD(&resStruct, "Index", bSuccess, 0);
     if (link.m_nIndex > nReplies)
     {
-        bSuccess = 0;
+        bSuccess = FALSE;
     }
 }
 // PC 0x005E5DE0 GOG 0x005E5E10 Xbox 0x0019BB00
@@ -643,7 +643,7 @@ void CSWSDialog::LoadDialogBase(CSWSDialogBase& dialogBase, CResGFF* pGFF,
                                 CResStruct& resStruct, unsigned long& nDelay,
                                 BOOL& bSuccess)
 {
-    int bFieldSuccess = FALSE;
+    BOOL bFieldSuccess = FALSE;
     BOOL bFadeTypeSuccess = FALSE;
     CResStruct animationStruct;
     dialogBase.m_lsText = pGFF->ReadFieldCExoLocString(
@@ -1045,7 +1045,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long nPlayerId)
 // PC 0x005E7AF0 GOG 0x005E7B20 Xbox 0x0019D390
 OBJECT_ID CSWSDialog::GetDialogModel(int nStunt, BOOL& bNonDependant)
 {
-    bNonDependant = 0;
+    bNonDependant = FALSE;
     if (nStunt >= 0 && nStunt < m_nStunts)
     {
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
@@ -1349,7 +1349,7 @@ void CSWSDialog::ClearAllPlayerHostileActions()
         if (pObjectArray->GetGameObject(oidObject, &pObject) ==
                 CGameObjectArray::SUCCESS &&
             pObject != NULL && pObject->AsSWSCreature() != NULL &&
-            pObject->AsSWSCreature()->GetInParty() == 0)
+            !pObject->AsSWSCreature()->GetInParty())
         {
             CSWSCreature* pCreature = pObject->AsSWSCreature();
 
@@ -1452,7 +1452,7 @@ CSWSDialog::CSWSDialog()
 // PC 0x005EA850 GOG 0x005EA880 Xbox 0x001A03C0
 BOOL CSWSDialog::LoadDialog(CResGFF* pGFF, BOOL bLoadReplies)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     BOOL bFieldSuccess = TRUE;
     CResStruct resTop;
     InitializePsuedoRandomCameraAngles(pGFF);
@@ -1827,7 +1827,7 @@ void CSWSDialog::BarkOneLine(int nEntry)
                 g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
                     oidSpeaker);
             g_pAppManager->GetClientExoApp()->BarkString(oidClient, sText,
-                                                         cSound, 0);
+                                                         cSound, FALSE);
 
             if (g_bLogConversations && oidPlayer != OBJECT_INVALID)
             {
@@ -2291,7 +2291,7 @@ int CSWSDialog::AssignPseudoRandomCameraAngle()
 BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
 {
 
-    int bResult = TRUE;
+    BOOL bResult = TRUE;
     BOOL bFirstPlayer = TRUE;
     if ((unsigned long)m_nCurrentEntry >= m_nEntries)
     {
@@ -2485,7 +2485,7 @@ BOOL CSWSDialog::SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId)
                     pReplies[0].m_nReplyIndex, FALSE, m_nCurrentEntry, FALSE);
             }
         }
-    } while (bResult != FALSE && pPosition != NULL);
+    } while (bResult && pPosition != NULL);
     delete[] pReplies;
 
     if (pOwner->m_pDialog != NULL)
@@ -2526,7 +2526,7 @@ BOOL CSWSDialog::SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlaye
     unsigned char nGender, CSWSDialogReply* pReplies, unsigned long nActive,
     unsigned long nInactive, unsigned long nEntry, BOOL bEndOfDialog)
 {
-    int bText = FALSE;
+    BOOL bText = FALSE;
     BOOL bEmpty = FALSE;
     int nReplies = nActive + nInactive;
     for (int i = 0; i < nReplies; i++)

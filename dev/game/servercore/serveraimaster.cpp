@@ -758,7 +758,7 @@ BOOL CServerAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     case CServerAIMaster::EVENT_APPLY_EFFECT:
     case CServerAIMaster::EVENT_REMOVE_EFFECT:
     {
-        m_pEventData = new CGameEffect(1);
+        m_pEventData = new CGameEffect(TRUE);
         if (m_pEventData != NULL)
         {
             pRes->GetStructFromStruct(&sEventData, pStruct, "EventData");
@@ -901,7 +901,7 @@ BOOL CServerAIBodyBagInfo::SaveBodyBag(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004DD400 GOG 0x004DCAE0 Xbox 0x00172030
 BOOL CServerAIBodyBagInfo::LoadBodyBag(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_nBodyBagId = pRes->ReadFieldDWORD(pStruct, "BodyBagId", bSuccess, 0);
     m_vPosition.m_fX = pRes->ReadFieldFLOAT(pStruct, "PositionX", bSuccess, 0.0f);

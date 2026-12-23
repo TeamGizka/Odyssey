@@ -303,9 +303,9 @@ unsigned int CExoSoundSourceInternal::Play(BOOL bNoInterrupt, BOOL bResume)  // 
         unsigned char nPriorityGroup = m_nPriorityGroup;
         m_pSoundInternal->InterruptPlayingSound(nPriorityGroup);
     }
-    int b3D = m_b3D;
+    BOOL b3D = m_b3D;
     CExoSoundInternal* pSound = m_pSoundInternal;
-    if (b3D != 0)
+    if (b3D)
     {
         unsigned char nPriorityGroup = m_nPriorityGroup;
         C3DVoice* p3DVoice =
@@ -559,7 +559,7 @@ void CExoSoundSourceInternal::Resume()  // PC 0x006277E0 GOG 0x00627780
 
 void CExoSoundSourceInternal::ShutDownSource(bool bForce)  // Xbox 0x00167F70
 {
-    int bReleaseDemand = TRUE;
+    BOOL bReleaseDemand = TRUE;
 
     if (m_nListType == CEXOSOUND_PLAYINGLIST)
     {

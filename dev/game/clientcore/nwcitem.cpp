@@ -178,7 +178,7 @@ BOOL CSWCItem::LoadModel(const CResRef& cModel, unsigned char nModel,
 // PC 0x0069CE80 GOG 0x0069CC30 Xbox 0x0009F150
 void CSWCItem::SetEquippedBy(CSWCCreature* pCreature)
 {
-    CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+    CAurObject* pModel = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
     if (pCreature != NULL)
     {
         m_oidEquippedBy = pCreature->GetId();
@@ -390,10 +390,10 @@ void CSWCItem::ShowVisualEffect()
 {
     if (m_pAnimBase != NULL)
     {
-        CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, 1);
+        CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, TRUE);
         if (pModel != NULL)
         {
-            CAurObject* pHead = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pHead = GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
             if (pHead != NULL)
             {
                 pModel->AttachToObject(pHead, "root", Gob::ATTACH_NORMAL);
@@ -406,7 +406,7 @@ inline void CSWCItem::HideVisualEffect()
 {
     if (m_pAnimBase != NULL)
     {
-        CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, 1);
+        CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_WINGS, TRUE);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
@@ -450,7 +450,7 @@ inline void CSWCItem::ComputeZValue(Vector* pPosition, float fOffset,
     if (m_pArea != NULL)
     {
         fZ = g_pAppManager->GetServerExoApp()->ComputeHeight(
-            m_pArea->m_cAreaResRef, *pPosition, 1);
+            m_pArea->m_cAreaResRef, *pPosition, TRUE);
     }
     pPosition->m_fZ = fZ + fOffset;
 #endif
@@ -606,7 +606,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
         {
             m_pPowerSound = new CExoSoundSource(
                 g_pRules->m_pBaseItemArray->GetBaseItem(GetBaseItemType())->m_sPoweredSnd);
-            m_pPowerSound->Set3D(1);
+            m_pPowerSound->Set3D(TRUE);
             m_pPowerSound->SetPosition(vPosition, 0.0f);
         }
         unsigned short nTransitionAnimation;
@@ -619,7 +619,7 @@ void CSWCItem::PowerItem(BOOL bPower, BOOL bOverride, BOOL bAnimate,
             {
                 m_pPowerSound->SetPriorityGroup(CExoSound::PRIORITY_GROUP_POWERED_ITEM);
                 m_pPowerSound->SetLooping(TRUE);
-                m_pPowerSound->Set3D(1);
+                m_pPowerSound->Set3D(TRUE);
                 m_pPowerSound->SetPosition(vPosition, 0.0f);
                 m_pPowerSound->Play();
             }

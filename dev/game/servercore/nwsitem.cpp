@@ -56,7 +56,7 @@ inline char CSWSItem::GetModelVariation() { return m_nModelVariation; }
 
 // PC 0x0055B6F0 GOG 0x0055B810 Xbox 0x001EC070
 CSWSItem::CSWSItem(OBJECT_ID oidItem)
-    : CSWSObject(CGameObject::OBJECT_TYPE_ITEM, oidItem, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_ITEM, oidItem, FALSE)
 {
     m_pItemRepository = NULL;
     m_bInventoryOpen = 0;
@@ -1631,7 +1631,7 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
             pServerExoApp->GetItemByGameObjectID(m_lstItems[i]);
         if (pItem == pRepositoryItem)
         {
-            return 1;
+            return TRUE;
         }
 
         if (bCheckContainers && pRepositoryItem != NULL)
@@ -1644,13 +1644,13 @@ BOOL CItemRepository::GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers
                 if (pSubRepository != NULL &&
                     pSubRepository->GetItemInRepository(pItem, bCheckContainers) != 0)
                 {
-                    return 1;
+                    return TRUE;
                 }
             }
         }
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x0055F230 GOG 0x0055F3A0 Xbox 0x001EF380
 BOOL CItemRepository::RemoveItem(CSWSItem* pItem)
@@ -1882,7 +1882,7 @@ inline int CSWBaseItem::GetRequiredFeatCount()
 // PC 0x0055F790 GOG 0x0055F900 Xbox 0x001EF850
 void CSWSItem::AddFeatRequirements(CExoString& sString)
 {
-    int bHeadingAdded = FALSE;
+    BOOL bHeadingAdded = FALSE;
     CExoString sFeat;
     CExoString sFeatType;
     CExoString sFeatName;
@@ -2034,7 +2034,7 @@ void CSWSItem::AddGenderRequirements(CExoString& sString)
 // PC 0x0056A6F0 GOG 0x0056A820 Xbox 0x001F7B90
 void CSWSItem::LoadDataFromGff(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_nBaseItem = pRes->ReadFieldINT(pStruct, "BaseItem", bSuccess, GetBaseItemType());
     InitRepository(GetId());
     SetTag(pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, m_sTag));
@@ -4771,7 +4771,7 @@ BOOL CSWSItem::LoadFromTemplate(const CResRef& cResRef)
 // PC 0x0056B4C0 GOG 0x0056B5F0 Xbox 0x001F8E90
 BOOL CSWSItem::LoadItem(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     CResRef cEquippedRes = pRes->ReadFieldCResRef(pStruct, "EquippedRes", bSuccess, "");
     if (bSuccess)
     {

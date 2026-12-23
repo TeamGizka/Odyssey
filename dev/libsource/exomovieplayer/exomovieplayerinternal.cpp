@@ -310,7 +310,7 @@ CExoMoviePlayerInternal::~CExoMoviePlayerInternal()
 {
     DWORD dwExitCode;
 
-    m_bExitRequested = 1;
+    m_bExitRequested = TRUE;
     SetEvent(m_hWakeEvent);
     do
     {

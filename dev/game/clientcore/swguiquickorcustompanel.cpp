@@ -23,7 +23,7 @@ void CSWGuiQuickOrCustomPanel::HandleCancelButton()
 void CSWGuiQuickOrCustomPanel::OnSelectQuickCharacterButton(
     CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_pMainCharGen != NULL)
         {
@@ -35,7 +35,7 @@ void CSWGuiQuickOrCustomPanel::OnSelectQuickCharacterButton(
 void CSWGuiQuickOrCustomPanel::OnSelectCustomCharacterButton(
     CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         if (m_pMainCharGen != NULL)
         {
@@ -96,7 +96,7 @@ void CSWGuiQuickOrCustomPanel::SetDescription(unsigned long nStrRef)
     }
     m_cDescription.SetExtent(extent);
     pLabel = &m_cDescription;
-    pList->AddControls(&pLabel, 1, 0, 0, 0);
+    pList->AddControls(&pLabel, 1, FALSE, FALSE, FALSE);
     pList->SetSelectedControl(&m_cDescription, FALSE);
     m_cRightAnalog.SetShown(pList->m_nContentHeight + pList->m_nPadding >
                                 pList->m_cItemExtent.m_nHeight &&
@@ -143,8 +143,8 @@ CSWGuiQuickOrCustomPanel::CSWGuiQuickOrCustomPanel(CSWGuiManager* pManager,
     m_cCustomButton.AddEvent(
         GUIEVENT_ACCEPT, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnSelectCustomCharacterButton);
-    m_cQuickButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
-    m_cCustomButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    m_cQuickButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
+    m_cCustomButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_cBackButton;
     pBack->m_bFocusable = 0;

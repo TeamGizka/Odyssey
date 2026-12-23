@@ -88,7 +88,7 @@ float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,  // PC 0x0062C09
     float fValue = (float)(int)nValue;
 
     if (!pDesc->IsDetailed() ||
-        ((CExoInputEventDescDetailed*)pDesc)->m_bScaled == FALSE)
+        !((CExoInputEventDescDetailed*)pDesc)->m_bScaled)
     {
         return fValue;
     }

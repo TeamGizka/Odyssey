@@ -165,7 +165,7 @@ BOOL CExoSoundSource::SetFixedVariance(float fVariance)
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 // PC 0x006216A0 GOG 0x00621670 Xbox 0x00165850
@@ -443,7 +443,7 @@ void CExoSound::SetSoundEffectVolume(float fVolume)
     pInternal = m_pcExoSoundInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetSoundEffectVolume(max(0.0f, min(fVolume, 1.0f)), 0);
+        pInternal->SetSoundEffectVolume(max(0.0f, min(fVolume, 1.0f)), FALSE);
         m_pcExoSoundInternal->ApplyNewVolume(0);
     }
 }
@@ -458,7 +458,7 @@ void CExoSound::SetDialogVolume(float fVolume)
 #ifdef _XBOX
         pInternal->SetDialogVolume(max(0.0f, min(fVolume, 1.0f)), 0);
 #else
-        pInternal->SetDialogVolume(max(0.01f, min(fVolume, 1.0f)), 0);
+        pInternal->SetDialogVolume(max(0.01f, min(fVolume, 1.0f)), FALSE);
 #endif
         m_pcExoSoundInternal->ApplyNewVolume(0);
     }
@@ -791,7 +791,7 @@ BOOL CExoStreamingSoundSource::Get3D()
     {
         return pInternal->Get3D();
     }
-    return 0;
+    return FALSE;
 }
 
 #ifdef _XBOX
@@ -1052,7 +1052,7 @@ BOOL CExoSound::GetLostFocusPaused()  // PC 0x00622150 GOG 0x00622120
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 #endif

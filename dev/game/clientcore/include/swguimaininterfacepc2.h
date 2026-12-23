@@ -309,10 +309,10 @@ public:
         m_aBars[0].SetMaxValue(nMaxHealth);
         m_aBars[0].SetCurValue(nCurHealth);
 #ifdef _XBOX
-        m_aBars[0].m_cFill.m_cParams.m_vColor = bAlive != 0 ? CGuiInGame::COLOR_GREEN
+        m_aBars[0].m_cFill.m_cParams.m_vColor = bAlive ? CGuiInGame::COLOR_GREEN
                                                                  : CGuiInGame::COLOR_RED;
 #else
-        m_aBars[0].m_cFill.m_cParams.SetColor(bAlive != 0 ? CGuiInGame::COLOR_GREEN
+        m_aBars[0].m_cFill.m_cParams.SetColor(bAlive ? CGuiInGame::COLOR_GREEN
                                                           : CGuiInGame::COLOR_RED);
         m_nMaxHealth = nMaxHealth;
         m_nCurHealth = nCurHealth;
@@ -359,7 +359,7 @@ public:
 #ifndef _XBOX
             m_nDisplayFlags |= STATUS_EFFECT_DISPLAYED;
 #else
-            m_bDisplayed = 1;
+            m_bDisplayed = TRUE;
 #endif
         }
         else

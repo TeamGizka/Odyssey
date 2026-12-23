@@ -215,8 +215,8 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_ACTIVATE:
             if (pClient->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->GetClientExoApp()
-                        ->GetCharacterChangeInProgress() == 0)
+                !g_pAppManager->GetClientExoApp()
+                        ->GetCharacterChangeInProgress())
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 ShowLevelUpGUI(FALSE);
@@ -225,8 +225,8 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case EVENT_AUTO_LEVELUP:
             if (pClient->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
-                g_pAppManager->GetClientExoApp()
-                        ->GetCharacterChangeInProgress() == 0)
+                !g_pAppManager->GetClientExoApp()
+                        ->GetCharacterChangeInProgress())
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
                 StartAutoLevelup();
@@ -411,7 +411,7 @@ void CSWGuiInGameCharacter::SetStats()
     {
         CCAppearanceInfo aAppearance = *pCreature->GetAppearance();
         aAppearance.m_oidHeadItem = OBJECT_INVALID;
-        m_pCreature->SetPortrait(pCreature->GetPortrait(0));
+        m_pCreature->SetPortrait(pCreature->GetPortrait(FALSE));
         if (g_bDo3DGUIs)
         {
             m_pCreature->SetAppearance(&aAppearance,
@@ -517,9 +517,9 @@ void CSWGuiInGameCharacter::Draw(float fElapsed)
 // PC 0x0071C780 GOG 0x0071D6C0 Xbox 0x000F7240
 BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 {
-    int bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
-    if (bLevelUpMode != FALSE &&
-        g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress() == 0)
+    BOOL bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
+    if (bLevelUpMode &&
+        !g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress())
     {
         SetStats();
         CSWGuiLevelUpCharGen* pLevelUp = new CSWGuiLevelUpCharGen(
@@ -527,7 +527,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
             g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetObjectId(),
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
-        pLevelUp->m_nInputClass = bAutomatic != 0 ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
+        pLevelUp->m_nInputClass = bAutomatic ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
         m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
         return TRUE;
     }

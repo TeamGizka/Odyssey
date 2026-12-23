@@ -12,7 +12,7 @@ DWORD WINAPI AsyncReadThreadProc(LPVOID lpParameter);
 // PC 0x00636F60 GOG 0x00636E60
 CExoFileThread::~CExoFileThread()
 {
-    m_bStop = 1;
+    m_bStop = TRUE;
     ResumeThread(m_hThread);
     if (m_hThread != (HANDLE)-1)
     {

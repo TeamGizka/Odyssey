@@ -105,7 +105,7 @@ CSWCCreatureStats::CSWCCreatureStats(CSWCCreature* pCreature)
 CSWCStats_SpellLikeAbility::CSWCStats_SpellLikeAbility()
 {
     m_nSpell = 0;
-    m_bReady = 1;
+    m_bReady = TRUE;
     m_nCasterLevel = 0;
 }
 // PC 0x006FB5B0 GOG 0x006FB1A0 Xbox 0x000CA380
@@ -650,7 +650,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
     if (bOffHand)
     {
         nNumAttacks = m_pCombatInformation != NULL &&
-                      m_pCombatInformation->m_bOffHandWeaponEquipped == 1;
+                      m_pCombatInformation->m_bOffHandWeaponEquipped == TRUE;
         nAttackMod = m_pCombatInformation->m_nOffHandAttackMod;
     }
     else
@@ -992,7 +992,7 @@ BOOL CSWCCreatureStats::HasClassSkillFeat(unsigned short nSkill)
     {
         return FeatAcquired(nFeat);
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006FC730 GOG 0x006FC320 Xbox 0x000CB290
 unsigned short CSWCCreatureStats::GetFeat(unsigned short nIndex)
@@ -1352,7 +1352,7 @@ void CSWCLevelUpStats::AddSkillPointsPerLevel()
 int CSWCLevelUpStats::GetSkillPointCostForSkillRank(unsigned short nSkill,
                                                     BOOL bIncrease)
 {
-    int bUseable = FALSE;
+    BOOL bUseable = FALSE;
     BOOL bClassSkill = FALSE;
     int nCost = 0;
 
@@ -1437,7 +1437,7 @@ void CSWCLevelUpStats::SetReflexSavingThrow()
 // PC 0x006FCE90 GOG 0x006FCA80 Xbox 0x000CB9C0
 BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 {
-    int bUseable = FALSE;
+    BOOL bUseable = FALSE;
     BOOL bClassSkill = FALSE;
     CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
@@ -1499,7 +1499,7 @@ BOOL CSWCLevelUpStats::IncreaseSkillRank(unsigned short nSkill)
 void CSWCLevelUpStats::DecreaseSkillRank(unsigned short nSkill,
                                        unsigned char nMinimum)
 {
-    int bUseable = FALSE;
+    BOOL bUseable = FALSE;
     BOOL bClassSkill = FALSE;
     CSWSkill* pSkill = &g_pRules->m_lstSkills[nSkill];
     if (pSkill == NULL)
@@ -1593,8 +1593,8 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
     {
         EXOLOG("CSWCLevelUpStats::SetNormalBonusFlags() INT mod %d\n", GetINTMod());
     }
-    bNormal = 0;
-    bBonus = 0;
+    bNormal = FALSE;
+    bBonus = FALSE;
     if (g_pRules->GetFeat(nFeat) != NULL)
     {
         unsigned char nIndex = m_nClassCount - 1;
@@ -1603,11 +1603,11 @@ void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
         {
             if (pClass->IsNormalFeat(nFeat))
             {
-                bNormal = 1;
+                bNormal = TRUE;
             }
             if (pClass->IsBonusFeat(nFeat))
             {
-                bBonus = 1;
+                bBonus = TRUE;
             }
         }
     }
@@ -1993,7 +1993,7 @@ BOOL CSWCLevelUpStats::CanChooseFeat(unsigned short nFeat, unsigned char nNormal
                                   unsigned char nBonus,
                                   CExoArrayList<unsigned short>* pList)
 {
-    int bNormal = FALSE;
+    BOOL bNormal = FALSE;
     BOOL bBonus = FALSE;
     if (nFeat == CSWFeat::FEAT_COMPLEX_UNARMED_ANIMS || nFeat == CSWFeat::FEAT_MINE_IMMUNITY)
     {

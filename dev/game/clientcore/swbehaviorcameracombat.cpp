@@ -166,14 +166,14 @@ Vector CSWBehaviorCameraCombat::GetNextPosition(const Vector& vTarget,
 // PC 0x0073FDC0 GOG 0x0073FC40
 int CSWBehaviorCameraCombat::SetTurn(float fTurn)
 {
-    int bToggle = g_bMouseCameraRotateToggle;
+    BOOL bToggle = g_bMouseCameraRotateToggle;
     CClientOptions* pOptions =
         g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions->m_bMouseLook)
     {
         bToggle = (bToggle == FALSE);
     }
-    if (bToggle != FALSE)
+    if (bToggle)
     {
         m_fTurn = fTurn;
     }

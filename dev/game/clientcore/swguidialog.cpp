@@ -175,7 +175,7 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
     }
     if (bShowReplies)
     {
-        m_lbReplies.AddControls(lReplies, 0, 0, 1);
+        m_lbReplies.AddControls(lReplies, FALSE, FALSE, TRUE);
         m_lbReplies.SetVisible(TRUE);
         SetActiveControl(&m_lbReplies, FALSE);
         m_nSelectedReply = 0;
@@ -690,7 +690,7 @@ BOOL CSWGuiDialogCinematic::SelectReply(int nReply)
             GetManager()->RemovePanel(m_pTop);
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x0070DF20 GOG 0x0070E370 Xbox 0x000E81D0
 void CSWGuiDialogCinematic::Reset()
@@ -978,7 +978,7 @@ void CSWGuiDialogComputer::SetDialogMessage(const CExoString& sMessage)
         cExtent.m_nHeight = nHeight;
         m_lblMessage.SetExtent(cExtent);
         CSWGuiControl* pMessage = &m_lblMessage;
-        m_lbMessage.AddControls(&pMessage, 1, 0, 0, 0);
+        m_lbMessage.AddControls(&pMessage, 1, FALSE, FALSE, FALSE);
         m_lbMessage.SetSelectedControl(&m_lblMessage, FALSE);
     }
 }

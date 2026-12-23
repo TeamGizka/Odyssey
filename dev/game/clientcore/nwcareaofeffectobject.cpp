@@ -441,7 +441,7 @@ int CSWCAreaOfEffectObject::LoadEffect(unsigned long nAreaEffectId)
     if (nAreaEffectId == AOE_PER_WALLBLADE)
     {
         CResRef cEnvMap("DEFAULT");
-        SetEnvMap(1, 1, cEnvMap);
+        SetEnvMap(1, TRUE, cEnvMap);
     }
     m_nAreaEffectId = nAreaEffectId;
     return 1;
@@ -503,7 +503,7 @@ BOOL CSWCAreaOfEffectObject::SetAnimation(unsigned short nAnimation,
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     m_pnAnimation[nInstance] = nAnimation;
     if (nAnimation == 1)
@@ -622,7 +622,7 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
 
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
@@ -638,7 +638,7 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
         }
         if (sEnvMap.GetLength() == 0)
         {
-            return 0;
+            return FALSE;
         }
     }
     else
@@ -651,7 +651,7 @@ BOOL CSWCAreaOfEffectObject::SetEnvMap(int nType, BOOL bRemember,
         CResRef cMap(sEnvMap);
         m_pAnimBase[i].SetEnvMap(nType, bRemember, cMap);
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x007474A0 GOG 0x00747340 Xbox 0x00125240
 BOOL CSWCAreaOfEffectObject::SetEnvMap(unsigned char nModel, int nType,
@@ -917,7 +917,7 @@ void CSWCAreaOfEffectObject::UpdateInstancePosition()
                     {
                         if (SetInstanceRandomPosition(i))
                         {
-                            if (m_pbAttached[i] == 0)
+                            if (!m_pbAttached[i])
                             {
                                 m_pAnimBase[i].AttachToScene(m_pScene);
                                 m_pbAttached[i] = 1;
@@ -1089,7 +1089,7 @@ void CSWCAreaOfEffectObject::AIUpdate()
         m_pSoundSource = new CExoSoundSource(sSoundDuration);
         if (m_pSoundSource != NULL)
         {
-            m_pSoundSource->Set3D(1);
+            m_pSoundSource->Set3D(TRUE);
             m_pSoundSource->SetPriorityGroup(SOUND_PRIORITY_AREA_EFFECT);
             m_pSoundSource->SetLooping(TRUE);
             m_pSoundSource->SetPosition(m_vPosition, 1.5f);

@@ -198,9 +198,9 @@ void CSWGuiTutorialBox::PerformAttack(CSWGuiControl* pControl)
 // Dead code: not in the PC executable
 void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
 {
-    int bPaused = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
+    BOOL bPaused = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
     m_bWasPausedByCombat = bPaused;
-    if (bPaused == FALSE)
+    if (!bPaused)
     {
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, 2, FALSE);
     }

@@ -72,7 +72,7 @@ void CSWGuiInGameCredits::SetText(unsigned long nStrRef, BOOL bLastText)
         m_lblCredit.SetExtent(cExtent);
     }
     CSWGuiControl* pControl = &m_lblCredit;
-    m_lbxCredits.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbxCredits.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbxCredits.SetSelectedControl(&m_lblCredit, FALSE);
     cExtent = m_lbxCredits.m_cExtent;
     m_lbxCredits.m_fScrollStep = (float)cExtent.m_nHeight;
@@ -213,7 +213,7 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager,  // PC 0x006E8
 CSWGuiInGameCredits::~CSWGuiInGameCredits()  // Xbox 0x0011D570
 {
     if (m_pText != NULL) { delete[] m_pText; }
-    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress = 0;
+    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bCreditSequenceInProgress = FALSE;
     g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass);
     g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(0);
     g_pAppManager->GetClientExoApp()->SetInputActive(0, 0);
@@ -242,7 +242,7 @@ void CSWGuiInGameCredits::OnPanelAdded()
     {
         m_pMusic->SetPriorityGroup(4);
         CResRef cResRef(m_sMusic.CStr());
-        m_pMusic->Play(cResRef, 8, FALSE, 1, FALSE);
+        m_pMusic->Play(cResRef, 8, FALSE, TRUE, FALSE);
     }
 #endif
 }
@@ -330,10 +330,10 @@ CSWGuiInGameCredits::~CSWGuiInGameCredits()  // PC 0x006E87E0 GOG 0x006E82C0
         pInGameGui->FadeAndStopDialogAmbientTrack();
     }
     g_pAppManager->GetClientExoApp()->StopCreditSequence();
-    g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass, 1);
+    g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass, TRUE);
     if (pInGameGui != NULL)
     {
-        pInGameGui->SetGlobalUnpauseableState(0);
+        pInGameGui->SetGlobalUnpauseableState(FALSE);
     }
 
     CClientExoAppInternal* pClientExoAppInternal = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal;
@@ -345,7 +345,7 @@ CSWGuiInGameCredits::~CSWGuiInGameCredits()  // PC 0x006E87E0 GOG 0x006E82C0
         g_pGuiMan->SetSize(g_nOldWidth, g_nOldHeight);
 #endif
         pClientExoAppInternal = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal;
-        pClientExoAppInternal->SetEvilEndingHackInProgress(0);
+        pClientExoAppInternal->SetEvilEndingHackInProgress(FALSE);
 #ifndef _XBOX
         RestoreResolutionFromMovie();
 #endif
@@ -356,7 +356,7 @@ CSWGuiInGameCredits::~CSWGuiInGameCredits()  // PC 0x006E87E0 GOG 0x006E82C0
 // PC 0x006E8C10 GOG 0x006E88D0 Xbox 0x0011D630
 void CSWGuiInGameCredits::SetNextText()
 {
-    int bLastText = FALSE;
+    BOOL bLastText = FALSE;
     if (m_nCurrentText >= m_nTextCount - 1)
     {
         m_bFading = FALSE;

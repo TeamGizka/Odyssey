@@ -85,17 +85,17 @@ BOOL CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
             CSWBaseItem* pBaseItem = pRightItem->GetBaseItem();
             if (pBaseItem->m_nItemType != CSWBaseItem::ITEM_TYPE_TORCH)
             {
-                CAurObject* pModel1 = pRightItem->GetModel(MODEL_SLOT_MAIN, 1);
+                CAurObject* pModel1 = pRightItem->GetModel(MODEL_SLOT_MAIN, TRUE);
                 if (pModel1 != NULL)
                 {
                     pModel1->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
-                CAurObject* pModel2 = pRightItem->GetModel(MODEL_SLOT_HEAD, 1);
+                CAurObject* pModel2 = pRightItem->GetModel(MODEL_SLOT_HEAD, TRUE);
                 if (pModel2 != NULL)
                 {
                     pModel2->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
                 }
-                CAurObject* pModel3 = pRightItem->GetModel(MODEL_TAIL, 1);
+                CAurObject* pModel3 = pRightItem->GetModel(MODEL_TAIL, TRUE);
                 if (pModel3 != NULL)
                 {
                     pModel3->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
@@ -104,17 +104,17 @@ BOOL CSWCAnimBaseWield::SetAnimationInternal(CAurObject* pObject,
         }
         if (pLeftItem != NULL)
         {
-            CAurObject* pModel1 = pLeftItem->GetModel(MODEL_SLOT_MAIN, 1);
+            CAurObject* pModel1 = pLeftItem->GetModel(MODEL_SLOT_MAIN, TRUE);
             if (pModel1 != NULL)
             {
                 pModel1->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
-            CAurObject* pModel2 = pLeftItem->GetModel(MODEL_SLOT_HEAD, 1);
+            CAurObject* pModel2 = pLeftItem->GetModel(MODEL_SLOT_HEAD, TRUE);
             if (pModel2 != NULL)
             {
                 pModel2->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
             }
-            CAurObject* pModel3 = pLeftItem->GetModel(MODEL_TAIL, 1);
+            CAurObject* pModel3 = pLeftItem->GetModel(MODEL_TAIL, TRUE);
             if (pModel3 != NULL)
             {
                 pModel3->PlayAnimation(sAnimation.CStr(), fSpeed, nFlags, fBlend);
@@ -365,7 +365,7 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nRightItemId);
     if (pRightItem != NULL)
     {
-        CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
@@ -381,7 +381,7 @@ void CSWCAnimBaseWield::HideWieldedItems(const CResRef& sRight,
         g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(m_nLeftItemId);
     if (pLeftItem != NULL)
     {
-        CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
@@ -460,7 +460,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
                 m_nRightItemId);
         if (pRightItem != NULL)
         {
-            CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pRightItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
             if (pModel != NULL)
             {
                 pModel->AttachToObject(m_pModel, m_sRightAttach.CStr(),
@@ -477,7 +477,7 @@ void CSWCAnimBaseWield::ShowWieldedItems()
                 m_nLeftItemId);
         if (pLeftItem != NULL)
         {
-            CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pLeftItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
             if (pModel != NULL)
             {
                 pModel->AttachToObject(m_pModel, m_sLeftAttach.CStr(),
@@ -513,7 +513,7 @@ void CSWCAnimBaseWield::UpdateSound(BOOL bPlaying)
             {
                 return;
             }
-            m_pTorchSound->Set3D(1);
+            m_pTorchSound->Set3D(TRUE);
             m_pTorchSound->SetPriorityGroup(6);
             m_pTorchSound->SetVolume(10);
             m_pTorchSound->SetLooping(TRUE);

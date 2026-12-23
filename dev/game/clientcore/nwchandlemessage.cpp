@@ -144,7 +144,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
         {
             pObject = pSoundObject->AsSWCObject();
             if (pObject->m_pVocalization != NULL &&
-                pObject->m_bVocalizationFlag != 0)
+                pObject->m_bVocalizationFlag)
                 pObject->m_pVocalization->Stop();
         }
         BOOL bSuppressEmpty = ReadINT(32);
@@ -283,7 +283,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
             pObject->NewVocalization(cVoice, TRUE);
             if (pObject->m_pVocalization != NULL)
             {
-                pObject->m_pVocalization->Set3D(0);
+                pObject->m_pVocalization->Set3D(FALSE);
                 pObject->m_pVocalization->SetPosition(pObject->m_vPosition, 0.0f);
                 if (pCreature != NULL &&
                     g_pAppManager->GetClientExoApp()->GetPlayerCreature() == pCreature)
@@ -635,14 +635,14 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
                             if (pBaseItem->m_nPartEnvMap == 1)
                             {
                                 CResRef cEnvMap("default");
-                                pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, 1, cEnvMap);
+                                pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE, cEnvMap);
                             }
                         }
                     }
                     else if (nSlot == INVENTORY_SLOT_HEAD && !bShowHeadModel)
                     {
                         CResRef cEnvMap("DEFAULT");
-                        pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, 0, 1, cEnvMap);
+                        pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, 0, TRUE, cEnvMap);
                         pItem->UnloadModel(CSWCAnimBase::MODEL_SLOT_MAIN);
                     }
                 }
@@ -784,12 +784,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         if (pLeftItem != NULL)
         {
             BOOL bInLeftHand = FALSE;
-            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, TRUE);
             if (pLeftModel == pLeftItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE))
             {
                 bInLeftHand = TRUE;
             }
-            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, TRUE);
             if (pRightModel != pLeftItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) &&
                 !bInLeftHand)
             {
@@ -819,12 +819,12 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Appearance()
         if (pRightItem != NULL)
         {
             BOOL bInLeftHand = FALSE;
-            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, 1);
+            CAurObject* pLeftModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_LEFTHAND, TRUE);
             if (pLeftModel == pRightItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE))
             {
                 bInLeftHand = TRUE;
             }
-            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, 1);
+            CAurObject* pRightModel = pCreature->GetModel(CSWCAnimBase::MODEL_SLOT_RIGHTHAND, TRUE);
             if (pRightModel != pRightItem->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) &&
                 !bInLeftHand)
             {
@@ -3437,7 +3437,7 @@ int CSWCMessage::HandleServerToPlayerCCMessage(unsigned char nMinor)
 // PC 0x006B90B0 GOG 0x006B8E90 Xbox 0x000851F0
 BOOL CSWCMessage::HandleServerToPlayerSafeProjectile(unsigned char nMinor)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     bSuccess = FALSE;
     if (nMinor == MESSAGE_SAFE_PROJECTILE_SPELL)
@@ -4639,7 +4639,7 @@ BOOL CSWCMessage::HandleServerToPlayerDebugInfo_Creature(OBJECT_ID oidObject)
 // PC 0x006BB4E0 GOG 0x006BB2C0 Xbox 0x00086F90
 BOOL CSWCMessage::HandleServerToPlayerAmbient(unsigned char nMinor)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     switch (nMinor)
     {
@@ -4709,8 +4709,8 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
     unsigned char anAttackType[3];
     unsigned short anAttackFlags[3];
     unsigned short anAttackDamage[3];
-    int abAttackVisual[3];
-    int abAttackImpact[3];
+    BOOL abAttackVisual[3];
+    BOOL abAttackImpact[3];
     unsigned char anAttackWeapon[3];
     OBJECT_ID oidLockTarget;
     unsigned long nSpell;
@@ -5321,7 +5321,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             pUpdatedCreature->GetStats()->m_nForcePointBonus = nBonus;
             pUpdatedCreature->GetStats()->m_nCurrentForcePoints = nCurrent;
             pUpdatedCreature->GetStats()->m_nMaxForcePoints = nMax;
-            CAurObject* pModel = pUpdatedCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+            CAurObject* pModel = pUpdatedCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, FALSE);
             if (pModel != NULL)
                 pModel->SetForcePoints(nMax);
             pModel = pUpdatedCreature->GetModel(CSWCAnimBase::MODEL_SLOT_HEAD, FALSE);
@@ -5663,7 +5663,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                 fGreen = fAlpha * 0.05f + (1.0f - fAlpha) * 0.65f;
                 fBlue = fAlpha * 0.01f + (1.0f - fAlpha) * 0.65f;
             }
-            CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+            CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, FALSE);
             if (pModel != NULL)
             {
                 pModel->SetAlignmentValue(nAlignment);
@@ -5719,7 +5719,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
             CSWCArea* pArea = pModule->GetArea();
             if (pArea != NULL && pCreature->m_oidArea == pArea->GetId())
             {
-                CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 0);
+                CAurObject* pModel = pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, FALSE);
                 if (pModel != NULL)
                 {
                     CAurScene* pScene = pArea->m_pScene;
@@ -6095,7 +6095,7 @@ BOOL CSWCMessage::HandleServerToPlayerDoorUpdate_Add()
         float fRed = (float)(nTweakColor & 0xFF) / 255.0f;
         float fGreen = (float)((nTweakColor >> 8) & 0xFF) / 255.0f;
         float fBlue = (float)((nTweakColor >> 16) & 0xFF) / 255.0f;
-        CAurObject* pModel = pDoor->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pDoor->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             pModel->EnableIllumination(true, fRed, fGreen, fBlue);
@@ -6317,7 +6317,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
             ->AddObjectToHitcheckIgnoreList(pPlaceable->GetId());
     }
     {
-        pPlaceable->SetEnvMap(1, 1, "DEFAULT");
+        pPlaceable->SetEnvMap(1, TRUE, "DEFAULT");
     }
     CSWSPlaceable* pServerPlaceable = pPlaceable->GetServerPlaceable();
     if (pServerPlaceable != NULL && pServerPlaceable->m_bUseTweakColor)
@@ -6326,7 +6326,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Add()
         float fRed = (float)(nTweakColor & 0xFF) / 255.0f;
         float fGreen = (float)((nTweakColor >> 8) & 0xFF) / 255.0f;
         float fBlue = (float)((nTweakColor >> 16) & 0xFF) / 255.0f;
-        CAurObject* pModel = pPlaceable->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pPlaceable->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             pModel->EnableIllumination(true, fRed, fGreen, fBlue);
@@ -6351,7 +6351,7 @@ BOOL CSWCMessage::HandleServerToPlayerPlaceableUpdate_Delete()
     {
         return FALSE;
     }
-    unsigned long nFadeFlags = bInstant != 0 ? 0 : 0xAFC8;
+    unsigned long nFadeFlags = bInstant ? 0 : 0xAFC8;
     if (pObject->AsSWCPlaceable() != NULL)
     {
         CSWCPlaceable* pPlaceable = pObject->AsSWCPlaceable();
@@ -6505,14 +6505,14 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_WorkRemaining()
 // PC 0x006A29E0 GOG 0x006A27C0 Xbox 0x00072810
 BOOL CSWCMessage::HandleServerToPlayerGuiInventory(unsigned char nMinor)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
 
     if (nMinor == MESSAGE_GUI_INVENTORY_STATUS)
     {
         ReadBYTE(8);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
-            return 0;
+            return FALSE;
         }
     }
     return bSuccess;
@@ -7751,7 +7751,7 @@ BOOL CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
                                                  unsigned long nStrRef,
                                                  CExoString& sResult)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     CExoString sText;
 
     if (nToken != 0)
@@ -7770,7 +7770,7 @@ BOOL CSWCMessage::GetSingleCustomTokenStringPart(int nToken,
 BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
 {
 
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     OBJECT_ID oidSource = ReadOBJECTIDClient();
     OBJECT_ID oidTarget = ReadOBJECTIDClient();
     Vector vStart = ReadVector();
@@ -7873,9 +7873,9 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
             if (!pProjectile->LoadModel(sModel, 255, 0))
             {
                 delete pProjectile;
-                return 0;
+                return FALSE;
             }
-            pProjectile->SetEnvMap(255, 1, 0, "DEFAULT");
+            pProjectile->SetEnvMap(255, 1, FALSE, "DEFAULT");
             pProjectile->SetPosition(vPosition);
             pProjectile->SetOrientation(normalize(vEnd - vStart));
             pProjectile->m_nOrientationType =
@@ -9916,7 +9916,7 @@ BOOL CSWCMessage::HandleServerToPlayerModule_StartStartNewModule()
 // PC 0x006A7470 GOG 0x006A7250 Xbox 0x00076EB0
 BOOL CSWCMessage::HandleServerToPlayerModule_EndStartNewModule()
 {
-    int bSuccess = ReadBOOL();
+    BOOL bSuccess = ReadBOOL();
 
     g_pAppManager->GetClientExoApp()->SetInStartNewModule(FALSE);
     if (!(MessageReadOverflow(1) || MessageReadUnderflow(1)))
@@ -10397,7 +10397,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicPlay()
     {
         return FALSE;
     }
-    int bPlay = ReadBOOL();
+    BOOL bPlay = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10432,7 +10432,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientMusicChangeTrack()
     {
         return FALSE;
     }
-    int bDay = ReadBOOL();
+    BOOL bDay = ReadBOOL();
     int nTrack = ReadINT(32);
     bStreamingMusicForMovie = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
@@ -10460,7 +10460,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientBattleMusicPlay()
     {
         return FALSE;
     }
-    int bPlay = ReadBOOL();
+    BOOL bPlay = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10494,7 +10494,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopPlay()
     {
         return FALSE;
     }
-    int bPlay = ReadBOOL();
+    BOOL bPlay = ReadBOOL();
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
         return FALSE;
@@ -10511,7 +10511,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundLoopChange()
     {
         return FALSE;
     }
-    int bDay = ReadBOOL();
+    BOOL bDay = ReadBOOL();
     int nTrack = ReadINT(32);
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
@@ -10538,7 +10538,7 @@ BOOL CSWCMessage::HandleServerToPlayerAmbientSoundVolume()
     {
         return FALSE;
     }
-    int bDay = ReadBOOL();
+    BOOL bDay = ReadBOOL();
     int nVolume = ReadINT(32);
     if (MessageReadOverflow(1) || MessageReadUnderflow(1))
     {
@@ -10579,7 +10579,7 @@ BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
         nDataSize = ReadDWORD(32);
         pCharacterData = (unsigned char*)ReadVOIDPtr(nDataSize);
         g_pAppManager->GetClientExoApp()->SetCharacterFile(
-            nDataSize, pCharacterData, 0);
+            nDataSize, pCharacterData, FALSE);
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
         {
             return FALSE;
@@ -10609,7 +10609,7 @@ BOOL CSWCMessage::HandleServerToPlayerCheat_PonyRide()
 // Dead code: not in the PC executable
 BOOL CSWCMessage::HandleServerToPlayerCheat_DebugMode()
 {
-    int bDebugMode = ReadBOOL();
+    BOOL bDebugMode = ReadBOOL();
     if (MessageReadOverflow(1))
     {
         return FALSE;
@@ -10620,7 +10620,7 @@ BOOL CSWCMessage::HandleServerToPlayerCheat_DebugMode()
 // PC 0x006A9530 GOG 0x006A9310 Xbox 0x000788B0
 BOOL CSWCMessage::HandleServerToPlayerSaveLoad(unsigned char nMinor)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     unsigned char nMode;
 
     switch (nMinor)
@@ -10762,7 +10762,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemScript_Add()
     int nBaseItemType = pItem->GetBaseItemType();
     if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItemType)->m_nPartEnvMap)
     {
-        pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, 1, "default");
+        pItem->SetEnvMap(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE, "default");
     }
     return TRUE;
 }
@@ -10882,14 +10882,14 @@ BOOL CSWCMessage::HandleServerToPlayerMessage(unsigned char* pMessage,
     BOOL bResult = FALSE;
 
     SetReadMessage(pMessage + MESSAGE_HEADER_SIZE, nSize - MESSAGE_HEADER_SIZE,
-                   RECIPIENT_UNSPECIFIED, 1);
+                   RECIPIENT_UNSPECIFIED, TRUE);
     if (MessageReadOverflow(1))
     {
-        return 0;
+        return FALSE;
     }
     if (nMessageType != MESSAGE_PLAYER)
     {
-        return 0;
+        return FALSE;
     }
 
     sMajor.Format("unknown Major (0x%.2X)", nMajor);

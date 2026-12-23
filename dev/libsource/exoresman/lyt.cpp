@@ -133,7 +133,7 @@ BOOL CLYT::LoadLayout(const CExoString& sLayout)
 
     if (m_pRes->Demand() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned char* pData = m_pRes->GetLYTDataPtr();

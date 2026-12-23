@@ -14,7 +14,7 @@ CSWGuiDynamic::CSWGuiDynamic(CSWGuiManager* pManager, const CResRef& cLayout)
     for (int i = 0; i < nControls; i++)
     {
         CResStruct cControl;
-        int bSuccess;
+        BOOL bSuccess;
 
         pGFF->GetListElement(&cControl, &m_lLayoutControls, i);
         unsigned long nType =

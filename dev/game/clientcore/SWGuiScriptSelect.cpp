@@ -65,7 +65,7 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
         m_aScripts[i].m_nAIState = nAIState;
     }
     delete pScripts;
-    m_lbxScripts.AddControls(aControls, 1, 0, 0);
+    m_lbxScripts.AddControls(aControls, TRUE, FALSE, FALSE);
 
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_btnBack;
@@ -198,7 +198,7 @@ CSWGuiControl* CSWGuiScriptSelect::CreateOption(unsigned long nStrRef,
 // Dead code: not in the PC executable
 void CSWGuiScriptSelect::OnEnter(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         SetDescription(
             m_aScripts[pControl->m_nID].m_nDescriptionStrRef);
@@ -224,7 +224,7 @@ void CSWGuiScriptSelect::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbxDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbxDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbxDescription.SetSelectedControl(&m_lblDescription, FALSE);
 }
 

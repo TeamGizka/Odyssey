@@ -289,7 +289,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
 #endif
     SetActiveControl(&m_btnPoints[0], FALSE);
     m_nSelected = 0;
-    SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(0));
+    SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(FALSE));
 }
 // PC 0x00768320 GOG 0x007683A0 Xbox 0x00142F10
 void CSWGuiAbilitiesCharGen::OnPanelAdded()
@@ -697,7 +697,7 @@ void CSWGuiAbilitiesCharGen::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
+    m_lbDescription.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDescription.SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRanalog.SetVisible(m_lbDescription.IsOversized());

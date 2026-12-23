@@ -113,10 +113,10 @@ inline void CSWGuiMainInterfaceChar::SetHealth(int nCurHealth, int nMaxHealth, B
     m_aBars[0].SetMaxValue(nMaxHealth);
     m_aBars[0].SetCurValue(nCurHealth);
 #ifdef _XBOX
-    m_aBars[0].m_cFill.m_cParams.m_vColor = bAlive != 0 ? CGuiInGame::COLOR_GREEN
+    m_aBars[0].m_cFill.m_cParams.m_vColor = bAlive ? CGuiInGame::COLOR_GREEN
                                                              : CGuiInGame::COLOR_RED;
 #else
-    m_aBars[0].m_cFill.m_cParams.SetColor(bAlive != 0 ? CGuiInGame::COLOR_GREEN
+    m_aBars[0].m_cFill.m_cParams.SetColor(bAlive ? CGuiInGame::COLOR_GREEN
                                                       : CGuiInGame::COLOR_RED);
     m_nMaxHealth = nMaxHealth;
     m_nCurHealth = nCurHealth;
@@ -126,7 +126,7 @@ inline void CSWGuiMainInterfaceChar::SetHealth(int nCurHealth, int nMaxHealth, B
 // PC 0x00675430 GOG 0x006751D0
 void CSWGuiInGameMenu::OnShoulderLeft(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->PrevSWInGameGui();
     }
@@ -134,7 +134,7 @@ void CSWGuiInGameMenu::OnShoulderLeft(CSWGuiControl* pControl)
 // PC 0x00675460 GOG 0x00675200
 void CSWGuiInGameMenu::OnShoulderRight(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->NextSWInGameGui();
     }
@@ -166,7 +166,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     }
     CSWSCreature* pServer = pCreature->GetServerCreature();
     CSWSCreatureStats* pStats = pServer->GetStats();
-    m_cChar1.SetPortrait(pCreature->GetPortrait(1));
+    m_cChar1.SetPortrait(pCreature->GetPortrait(TRUE));
     int nPoisonState = pServer->m_nPoisonState;
     m_cChar1.SetHealth(pServer->GetCurrentHitPoints(FALSE), pServer->GetMaxHitPoints(TRUE), nPoisonState);
 #ifdef _XBOX
@@ -249,7 +249,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
 #ifdef _XBOX
     m_cChar1.Show(1, nState, nBuffCount, nDebuffCount, 0);
 #else
-    m_cChar1.Show(1, nState, nBuffCount, nDebuffCount);
+    m_cChar1.Show(TRUE, nState, nBuffCount, nDebuffCount);
 #endif
     CSWGuiPanel::Draw(fElapsed);
     m_cChar1.DrawEffects(fElapsed, TRUE);
@@ -270,7 +270,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     {
         CSWCCreature* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(1);
         CSWSCreature* pMemberServer = pMember->GetServerCreature();
-        m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
+        m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(TRUE));
         m_lblChar2.SetVisible(TRUE);
         m_lblBack2.SetVisible(TRUE);
         if (pMemberServer->GetStats()->CanLevelUp())
@@ -287,7 +287,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     {
         CSWCCreature* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(1);
         CSWSCreature* pMemberServer = pMember->GetServerCreature();
-        m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
+        m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(TRUE));
         m_lblChar2.SetVisible(TRUE);
         m_lblBack2.SetVisible(TRUE);
         if (pMemberServer->GetStats()->CanLevelUp())
@@ -297,7 +297,7 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
         m_btnChange2.SetVisible(TRUE);
         pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(2);
         pMemberServer = pMember->GetServerCreature();
-        m_lblChar3.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
+        m_lblChar3.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(TRUE));
         m_lblChar3.SetVisible(TRUE);
         m_lblBack3.SetVisible(TRUE);
         if (pMemberServer->GetStats()->CanLevelUp())
@@ -314,11 +314,11 @@ void CSWGuiInGameMenu::Update(float fElapsed)
     if (g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems()->m_nNewItems > 0)
     {
         if (!m_LblhInv.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+            m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
     else
     {
-        m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+        m_LblhInv.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
     }
 
     if (g_pAppManager->GetClientExoApp()->GetQuestJournal()->HasNewEntries())
@@ -328,7 +328,7 @@ void CSWGuiInGameMenu::Update(float fElapsed)
             m_LblhMap.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
 #else
         if (!m_LblhJou.m_cBorder.m_cParams.m_bPulsing)
-            m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+            m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
 #endif
     }
     else
@@ -336,7 +336,7 @@ void CSWGuiInGameMenu::Update(float fElapsed)
 #ifdef _XBOX
         m_LblhMap.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
 #else
-        m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+        m_LblhJou.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
 #endif
     }
 }
@@ -407,7 +407,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     CSWGuiLabelHilight* pProto =
         (CSWGuiLabelHilight*)m_lbMessages.m_pProtoItem;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_pMessageLabels = new CSWGuiLabelHilight[64];
     for (unsigned int i = 0; i < 64; i++)
     {
@@ -416,7 +416,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 
     pProto = (CSWGuiLabelHilight*)m_lbDialog.m_pProtoItem;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_pDialogLabels = new CSWGuiLabelHilight[64];
     for (unsigned int j = 0; j < 64; j++)
     {
@@ -424,7 +424,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     }
 
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_pCombatLabels = new CSWGuiLabelHilight[64];
     for (unsigned int k = 0; k < 64; k++)
     {
@@ -534,7 +534,7 @@ void CSWGuiInGameMessages::AddMessages(CGuiInGameMessage* pMessages, unsigned lo
     }
     if (nMessages)
     {
-        pList->AddControls(aControls, 0, 0, 1);
+        pList->AddControls(aControls, FALSE, FALSE, TRUE);
         pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
@@ -593,7 +593,7 @@ void CSWGuiInGameMessages::AddDialogMessages(CGuiInGameDialogMessage* pMessages,
     }
     if (nMessages != 0)
     {
-        pList->AddControls(lControls, 0, 0, 1);
+        pList->AddControls(lControls, FALSE, FALSE, TRUE);
         pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
@@ -658,7 +658,7 @@ void CSWGuiInGameMessages::AddCombatMessages(CGuiInGameMessage* pMessages, unsig
     }
     if (nMessages)
     {
-        pList->AddControls(aControls, 0, 0, 1);
+        pList->AddControls(aControls, FALSE, FALSE, TRUE);
         pList->SetSelectedControl(nMessages - 1, FALSE);
     }
 }
@@ -750,12 +750,12 @@ void CSWGuiInGameMessages::ShowEffects()
     }
     if (aGood.num > 0)
     {
-        pGood->AddControls(aGood, 1, 1, 1);
+        pGood->AddControls(aGood, TRUE, TRUE, TRUE);
         pGood->SetSelectedControl(0, FALSE);
     }
     if (aBad.num > 0)
     {
-        pBad->AddControls(aBad, 1, 1, 1);
+        pBad->AddControls(aBad, TRUE, TRUE, TRUE);
         pBad->SetSelectedControl(0, FALSE);
     }
     g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType =
@@ -899,7 +899,7 @@ void CSWGuiInGameMenu::OnCharButtonPressed(CSWGuiControl* pControl)
 void CSWGuiMessageBox::SetAllowCancel(BOOL bAllowCancel)
 {
     m_bAllowCancel = bAllowCancel;
-    m_nOpenSound = bAllowCancel != 0 ? 15 : 2;
+    m_nOpenSound = bAllowCancel ? 15 : 2;
     UpdateControls();
 }
 // PC 0x00677A50 GOG 0x006777F0 Xbox 0x0004D0B0
@@ -2120,7 +2120,7 @@ void CSWGuiMessageBox::AddMessageLabel()
         extent.m_nHeight = m_lblMessage.m_cText.GetFontHeight();
     m_lblMessage.SetExtent(extent);
     CSWGuiControl* pControl = &m_lblMessage;
-    pList->AddControls(&pControl, 1, 0, 0, 0);
+    pList->AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     pList->SetSelectedControl(&m_lblMessage, FALSE);
 }
 // PC 0x00675E60 GOG 0x00675C00 Xbox 0x00049D60
@@ -2260,7 +2260,7 @@ void CSWGuiStatusSummary::PlayPendingSounds()
         m_cStatusSummary.m_bDarkAlignSound = 0;
         if (pServerCreature && pServerCreature->m_bPlayerCreated)
         {
-            CGameEffect* pEffect = new CGameEffect(1);
+            CGameEffect* pEffect = new CGameEffect(TRUE);
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
             pEffect->SetInteger(0, VFX_IMP_DARK_SIDE);
             pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -2275,7 +2275,7 @@ void CSWGuiStatusSummary::PlayPendingSounds()
         m_cStatusSummary.m_bLightAlignSound = 0;
         if (pServerCreature && pServerCreature->m_bPlayerCreated)
         {
-            CGameEffect* pEffect = new CGameEffect(1);
+            CGameEffect* pEffect = new CGameEffect(TRUE);
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
             pEffect->SetInteger(0, VFX_IMP_LIGHT_SIDE);
             pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -2699,7 +2699,7 @@ CSWGuiInGameMenu::CSWGuiInGameMenu(CSWGuiManager* pManager)
 void CSWGuiInGameMenu::OnChangeCharacter(CSWGuiControl* pControl)
 {
     int nDirection = CHANGE_DIRECTION_NEXT;
-    if (pControl->m_bSelected == 0)
+    if (!pControl->m_bSelected)
         return;
     if (m_bCharacterChangeDisabled)
     {

@@ -15,7 +15,7 @@ template <> void CExoArrayList<CSWGuiPanel*>::Insert(CSWGuiPanel* value, int nIn
 #endif
 
 
-BOOL g_bDrawSafeRegion = 0;
+BOOL g_bDrawSafeRegion = FALSE;
 
 CExoString CSWGuiManager::FULLSCREEN_BGS[5] = {
     "back", "store", "pazaak", "map", "comp"
@@ -64,7 +64,7 @@ void AurGUICloseViewport();
 int CSWGuiExtent::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
     CResStruct cExtent;
-    int bSuccess;
+    BOOL bSuccess;
     int nResult;
 
     nResult = pGFF->GetStructFromStruct(&cExtent, &cStruct, "EXTENT");
@@ -235,7 +235,7 @@ void CSWGuiManager::AddPanel(CSWGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
 {
     if (pPanel != NULL)
     {
-        if (bPlaySound != 0)
+        if (bPlaySound)
         {
             PlayGuiSound(pPanel->m_nOpenSound);
         }
@@ -325,18 +325,18 @@ void CSWGuiManager::PlayGuiSound(char nSound)
 #ifndef _XBOX
 BOOL CSWGuiManager::HandleLMouseUp()  // PC 0x0040A3C0 GOG 0x0040A390
 {
-    int bHandled = 0;
+    BOOL bHandled = FALSE;
 
     if (m_pMouseCapture != NULL)
     {
         if (m_nMouseCaptureType == 1)
         {
             m_pMouseCapture->HandleLMouseUp();
-            bHandled = 1;
+            bHandled = TRUE;
         }
         else
         {
-            bHandled = 0;
+            bHandled = FALSE;
         }
     }
     m_bLeftMouseDown = 0;
@@ -347,18 +347,18 @@ BOOL CSWGuiManager::HandleLMouseUp()  // PC 0x0040A3C0 GOG 0x0040A390
 #ifndef _XBOX
 BOOL CSWGuiManager::HandleRMouseUp()  // PC 0x0040A3F0 GOG 0x0040A3C0
 {
-    int bHandled = 0;
+    BOOL bHandled = FALSE;
 
     if (m_pMouseCapture != NULL)
     {
         if (m_nMouseCaptureType == 4)
         {
             m_pMouseCapture->HandleRMouseUp();
-            bHandled = 1;
+            bHandled = TRUE;
         }
         else
         {
-            bHandled = 0;
+            bHandled = FALSE;
         }
     }
     return bHandled;
@@ -416,7 +416,7 @@ void CSWGuiManager::SetSoftwareMouseCursor(int nCursor, BOOL bCentered,  // PC 0
                                            BOOL bForce)
 {
     m_nMouseCursor = nCursor;
-    if (bForce != 0)
+    if (bForce)
     {
         nCursor += nCursor % 2;
     }
@@ -428,7 +428,7 @@ void CSWGuiManager::SetSoftwareMouseCursor(int nCursor, BOOL bCentered,  // PC 0
         {
             char* sAnimation = "center";
 
-            if (bCentered == 0)
+            if (!bCentered)
             {
                 sAnimation = "default";
             }
@@ -563,7 +563,7 @@ void CSWGuiPanel::SetActiveControl(CSWGuiControl* pControl, BOOL bPlaySound)
         if (pControl != NULL)
         {
             pControl->HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
-            if (bPlaySound != 0 && m_pManager != NULL)
+            if (bPlaySound && m_pManager != NULL)
             {
                 m_pManager->PlayGuiSound(pControl->m_nFocusSound);
             }
@@ -582,7 +582,7 @@ void CSWGuiPanel::StartLoadFromLayout(const CResRef& cLayout, BOOL bScalePositio
         {
             CResStruct cStruct;
             CResStruct cBorder;
-            int bSuccess;
+            BOOL bSuccess;
 
             pGFF->GetTopLevelStruct(&cStruct);
             m_cExtent.Load(pGFF, cStruct);
@@ -794,7 +794,7 @@ int CSWGuiManager::PushModalPanel(CSWGuiPanel* pPanel)
 #ifndef _XBOX
     if (m_pKeyFocus != NULL)
     {
-        m_pKeyFocus->HandleFocusChange(0);
+        m_pKeyFocus->HandleFocusChange(FALSE);
     }
 #endif
     m_lModalPanels.Add(pPanel);
@@ -888,7 +888,7 @@ CSWGuiPanel* CSWGuiManager::PopModalPanel()
         {
             pModalPanels->element[m_lModalPanels.num - 1]
                 ->GetActiveControl()
-                ->HandleFocusChange(1);
+                ->HandleFocusChange(TRUE);
         }
     }
 #endif
@@ -897,7 +897,7 @@ CSWGuiPanel* CSWGuiManager::PopModalPanel()
 // PC 0x0040AED0 GOG 0x0040AEA0 Xbox 0x00332380
 void CSWGuiManager::DetermineNeedToDraw()
 {
-    int bBackgroundFound = 0;
+    BOOL bBackgroundFound = FALSE;
 
     int nModalPanels = m_lModalPanels.num;
 
@@ -909,7 +909,7 @@ void CSWGuiManager::DetermineNeedToDraw()
         {
             if (pPanel->m_bVisible)
             {
-                if (bBackgroundFound != 0)
+                if (bBackgroundFound)
                 {
                     pPanel->m_bNeedsDraw = 0;
                 }
@@ -918,7 +918,7 @@ void CSWGuiManager::DetermineNeedToDraw()
                     pPanel->m_bNeedsDraw = 1;
                     if (pPanel->m_bModal)
                     {
-                        bBackgroundFound = 1;
+                        bBackgroundFound = TRUE;
 #ifndef _XBOX
                         m_sBackground = pPanel->GetFullScreenBG();
 #endif
@@ -936,7 +936,7 @@ void CSWGuiManager::DetermineNeedToDraw()
         {
             if ((pPanel->m_bVisible) && GetPosInModalStack(pPanel) == -1)
             {
-                if (bBackgroundFound != 0)
+                if (bBackgroundFound)
                 {
                     pPanel->m_bNeedsDraw = 0;
                 }
@@ -945,7 +945,7 @@ void CSWGuiManager::DetermineNeedToDraw()
                     pPanel->m_bNeedsDraw = 1;
                     if (pPanel->m_bModal)
                     {
-                        bBackgroundFound = 1;
+                        bBackgroundFound = TRUE;
 #ifndef _XBOX
                         m_sBackground = pPanel->GetFullScreenBG();
 #endif
@@ -1018,7 +1018,7 @@ BOOL CSWGuiManager::IsOnTop(CSWGuiPanel* pPanel)
         }
         nIndex--;
     }
-    return 0;
+    return FALSE;
 }
 
 #ifndef _XBOX
@@ -1387,7 +1387,7 @@ void CSWGuiPanel::OnPanelRemoved()
         if (pFocus == GetActiveControl())
         {
 #ifndef _XBOX
-            g_pGuiMan->m_pKeyFocus->HandleFocusChange(0);
+            g_pGuiMan->m_pKeyFocus->HandleFocusChange(FALSE);
 #endif
         }
     }
@@ -1590,7 +1590,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             {
                 if (pHitPanel->GetActiveControl() != NULL)
                 {
-                    pHitPanel->GetActiveControl()->HandleFocusChange(0);
+                    pHitPanel->GetActiveControl()->HandleFocusChange(FALSE);
                 }
                 m_pMouseOverControl->HandleFocusChange(TRUE);
             }
@@ -1627,7 +1627,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
         pHit = pControl;
     }
     CSWGuiControl* pNow = m_pMouseOverControl;
-    int bHilighted = 0;
+    BOOL bHilighted = FALSE;
 
     if (pPrev != pNow)
     {
@@ -1638,7 +1638,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             if (m_pMouseOverControl->m_bFocusable &&
                 m_pMouseOverControl->m_bEnabled)
             {
-                bHilighted = 1;
+                bHilighted = TRUE;
             }
 #endif
         }
@@ -1884,7 +1884,7 @@ void CSWGuiManager::ResetToolTipTimer()  // PC 0x0040B6D0 GOG 0x0040B6A0
 #ifndef _XBOX
 void CSWGuiManager::SetTemporarilyDisableToolTip(BOOL bDisable)  // PC 0x0040B700 GOG 0x0040B6D0
 {
-    if (bDisable != 0)
+    if (bDisable)
     {
         m_fToolTipTimer = -1.0f;
         if (m_pMouseOverControl != NULL)
@@ -2140,7 +2140,7 @@ void CSWGuiPanel::InitControl(CSWGuiControl& cControl, const CExoString& sName,
     cExtent.m_nLeft = (int)(cExtent.m_nLeft * fScaleX);
     cControl.SetExtent(cExtent);
 #endif
-    if (bRequired != 0)
+    if (bRequired)
     {
         int nIndex = cControl.m_nID;
 
@@ -2519,7 +2519,7 @@ void CSWGuiManager::Draw(float fElapsed)
             RemovePanel(pPanel);
         }
     }
-    if (g_bDrawSafeRegion != 0)
+    if (g_bDrawSafeRegion)
     {
         DrawSafeRegion(fElapsed);
     }

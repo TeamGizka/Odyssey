@@ -361,11 +361,11 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260
         }
     }
     m_oidLastOpener = oidOpener;
-    SetOpenState(nState, 1);
+    SetOpenState(nState, TRUE);
     pLinkedObject = GetLinkedObject();
     if (pLinkedObject != NULL && pLinkedObject->AsSWSDoor() != NULL)
     {
-        pLinkedObject->AsSWSDoor()->SetOpenState(nState, 1);
+        pLinkedObject->AsSWSDoor()->SetOpenState(nState, TRUE);
     }
     return g_pVirtualMachine->RunScript(&m_asScripts[0], m_nId, 1);
 }
@@ -496,7 +496,7 @@ BOOL CSWSDoor::SaveDoor(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00580E50 GOG 0x00580ED0 Xbox 0x00226900
 BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_nAppearanceType = pRes->ReadFieldDWORD(pStruct, "Appearance", bSuccess,
                                            (unsigned char)m_nAppearanceType);
     {
@@ -563,7 +563,7 @@ BOOL CSWSDoor::LoadDoor(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadTemplate)
             bPlot = pRes->ReadFieldBYTE(pStruct, "Plot", bSuccess, nDefault);
         }
         BOOL bStatic = pRes->ReadFieldBYTE(pStruct, "Static", bSuccess, 0);
-        m_bPlotObject = bStatic ? 1 : bPlot;
+        m_bPlotObject = bStatic ? TRUE : bPlot;
         m_bStatic = bStatic;
     }
     {
@@ -824,7 +824,7 @@ void CSWSDoor::PostProcess()
     if (m_nHardness > 0)
     {
         m_bApplyingPostProcessEffects = TRUE;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
@@ -837,7 +837,7 @@ void CSWSDoor::PostProcess()
 
     if (!m_bVisibleModel)
     {
-        SetOpenState(OPEN_STATE_DESTROYED, 1);
+        SetOpenState(OPEN_STATE_DESTROYED, TRUE);
         m_bPlotObject = TRUE;
     }
 
@@ -864,7 +864,7 @@ void CSWSDoor::PostProcess()
 }
 // PC 0x00580B20 GOG 0x00580BA0 Xbox 0x002265B0
 CSWSDoor::CSWSDoor(OBJECT_ID oidSelf)
-    : CSWSObject(CGameObject::OBJECT_TYPE_DOOR, oidSelf, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_DOOR, oidSelf, FALSE)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
     m_nAnimation = DOOR_ANIMATION_CLOSED;
@@ -1681,10 +1681,10 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_CLOSE_OBJECT)
     {
         m_oidLastCloser = oidCaller;
-        SetOpenState(OPEN_STATE_CLOSED, 1);
+        SetOpenState(OPEN_STATE_CLOSED, TRUE);
         CSWSObject* pLinked = GetLinkedObject();
         if (pLinked != NULL && pLinked->AsSWSDoor() != NULL)
-            pLinked->AsSWSDoor()->SetOpenState(OPEN_STATE_CLOSED, 1);
+            pLinked->AsSWSDoor()->SetOpenState(OPEN_STATE_CLOSED, TRUE);
         g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_ON_CLOSED], m_nId, 1);
     }
     else if (nEventId == CServerAIMaster::EVENT_APPLY_EFFECT)
@@ -1705,7 +1705,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             {
                 if (GetArea() != NULL)
                     GetArea()->RemoveStaticBoundingBox(m_nId);
-                SetOpenState(OPEN_STATE_DESTROYED, 1);
+                SetOpenState(OPEN_STATE_DESTROYED, TRUE);
             }
         }
     }
@@ -1719,16 +1719,16 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
 BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
                               BOOL bLoadTemplate)
 {
-    int bSuccess;
+    BOOL bSuccess;
     BOOL bResult = TRUE;
 
     if (bLoadTemplate)
     {
         CResRef cTemplate = pRes->ReadFieldCResRef(
             pStruct, "TemplateResRef", bSuccess, "");
-        if (bSuccess == FALSE || LoadFromTemplate(cTemplate) == 0)
+        if (!bSuccess || LoadFromTemplate(cTemplate) == 0)
         {
-            return 0;
+            return FALSE;
         }
         m_locTransitionDestination = pRes->ReadFieldCExoLocString(
             pStruct, "TransitionDestination", bSuccess,
@@ -1745,7 +1745,7 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
         m_bUseTweakColor = pRes->ReadFieldBYTE(pStruct, "UseTweakColor", bSuccess, 0);
         m_nTweakColor = pRes->ReadFieldDWORD(pStruct, "TweakColor", bSuccess, 0);
         sString = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, "");
-        if (bSuccess != FALSE)
+        if (bSuccess)
             SetTag(sString);
     }
     else

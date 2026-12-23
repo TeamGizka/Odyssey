@@ -267,7 +267,7 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
 // PC 0x006D11C0 GOG 0x006D0F50
 void CSWGuiMainMenu::OnMusicPicked(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
     if (bSelected)
     {
         g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
@@ -416,7 +416,7 @@ void CSWGuiMainMenu::ClearListBox()
 
 #ifdef _XBOX
 
-static int s_bSaveSpaceChecked = 0;
+static BOOL s_bSaveSpaceChecked = 0;
 
 inline void CSWGuiMainMenu::OnPanelAdded()  // Xbox 0x000A1C80
 {
@@ -454,7 +454,7 @@ void CSWGuiMainMenu::OnPanelAdded()  // PC 0x006D14C0 GOG 0x006D13F0
     {
         EXOLOG("CSWGuiMainMenu::OnPanelAdded() module %s\n", m_lstModules[0].CStr());
     }
-    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == 0;
+    BOOL bCreated = g_pExoResMan->CreateDirectory2(sAutoSave) == FALSE;
     if (!bCreated)
     {
         nNeededUnits = 4800;
@@ -489,8 +489,8 @@ void CSWGuiMainMenu::OnPanelAdded()  // PC 0x006D14C0 GOG 0x006D13F0
 // PC 0x006D1A00 GOG 0x006D1700
 void CSWGuiMainMenu::OnModulePicked(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CExoString sMessage;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
@@ -651,7 +651,7 @@ void CSWGuiMainMenu::PopulateModules()
         m_lstModules.Add(sModule);
     }
 
-    m_lbModules.AddControls(lstControls, 1, 0, 0);
+    m_lbModules.AddControls(lstControls, TRUE, FALSE, FALSE);
 }
 // PC 0x006D2500 GOG 0x006D2200
 void CSWGuiMainMenu::OnLoadGamePicked()

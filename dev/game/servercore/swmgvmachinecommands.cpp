@@ -883,7 +883,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_GetTargettingGunBankFloatInfo(
         if (pFollower != NULL)
         {
             pGunBank = pFollower->GetGunBank(nGunBank);
-            if (pGunBank != NULL && pGunBank->IsTargetting() != 0)
+            if (pGunBank != NULL && pGunBank->IsTargetting())
             {
                 switch (nCommand)
                 {
@@ -1075,7 +1075,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSWMG_SetTargettingGunBankFloatInfo(
         return 0;
     }
     pGunBank = pFollower->GetGunBank(nGunBank);
-    if (pGunBank == NULL || pGunBank->IsTargetting() == 0)
+    if (pGunBank == NULL || !pGunBank->IsTargetting())
     {
         return 0;
     }

@@ -480,7 +480,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
         sControl.Format("3D_MODEL%d", i + 1);
         CSWGui3DSceneView* pView = &m_aCharacters[i].m_viewModel;
         InitControl(*pView, sControl, TRUE);
-        pButton->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        pButton->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
         pButton->AddEvent(
             GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiClassSelection::OnEnterButton);

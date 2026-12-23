@@ -324,7 +324,7 @@ void CNetLayerPlayerInfo::Initialize()
 // PC 0x00621370 GOG 0x00621340 Xbox 0x0016A680
 CNetLayer::~CNetLayer()
 {
-    if (m_bInitialized == 1)
+    if (m_bInitialized == TRUE)
     {
         ShutDown();
     }

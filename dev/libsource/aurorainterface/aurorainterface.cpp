@@ -299,7 +299,7 @@ int CAuroraInterface::ReadRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAuroraTexture texture(szName, 0);
+    CAuroraTexture texture(szName, FALSE);
     return texture.ReadTextureHeader(pnWidth, pnHeight, pnFormat);
 }
 // PC 0x007804E0 GOG 0x007802B0 Xbox 0x0032E5A0
@@ -312,7 +312,7 @@ int CAuroraInterface::ReadProcessedRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAuroraProcessedTexture texture(szName, 0);
+    CAuroraProcessedTexture texture(szName, FALSE);
     return texture.ReadProcessedTextureHeader(
         pnWidth, pnHeight, pnFormat, pnSize, pnTXISize, pfAlpha, pnMips);
 }
@@ -325,7 +325,7 @@ int CAuroraInterface::ReadCompressedRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAuroraCompressedTexture texture(szName, 0);
+    CAuroraCompressedTexture texture(szName, FALSE);
     return texture.ReadTextureHeader(pnWidth, pnHeight, pnFormat, pnSize,
                                      pfAlpha);
 }
@@ -338,7 +338,7 @@ int CAuroraInterface::Get16BitRasterHeader(char* szName, int* pnWidth,
     {
         return 0;
     }
-    CAurora16BitTexture texture(szName, 0);
+    CAurora16BitTexture texture(szName, FALSE);
     return texture.ReadTextureHeader(pnWidth, pnHeight, pfAlpha, pnFormat);
 }
 // PC 0x00780700 GOG 0x007804D0
@@ -764,7 +764,7 @@ int CAuroraInterface::SetTexturePack(unsigned char nPack,
 // PC 0x00781100 GOG 0x00780ED0 Xbox 0x0032EB20
 void CAuroraInterface::RequestModel(char* szName)
 {
-    int bNew;
+    BOOL bNew;
     CExoLinkedListNode* pPosition;
     CAuroraModel* pModel;
 
@@ -775,7 +775,7 @@ void CAuroraInterface::RequestModel(char* szName)
     }
     if (pModel != NULL)
     {
-        if (bNew != FALSE)
+        if (bNew)
         {
             if (pPosition != NULL)
             {

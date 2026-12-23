@@ -199,7 +199,7 @@ void CSWMiniGameObject::OnCreate()
 void CSWMiniGameObject::LoadScripts(CResGFF* pGFF, CResStruct* pStruct,
                                     CResStruct& structScripts)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     SetScriptName(0, pGFF->ReadFieldCResRef(&structScripts, "OnCreate",
                                             bSuccess, ""));

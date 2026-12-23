@@ -338,7 +338,7 @@ UINT RestoreMouseTrailsState()  // PC 0x004015F0 GOG 0x004015F0
 #ifndef _XBOX
 BOOL StoreScreenSaverState()  // PC 0x00401610 GOG 0x00401610
 {
-    int bScreenSaverActive = FALSE;
+    BOOL bScreenSaverActive = FALSE;
     BOOL bResult = SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0,
                                         &bScreenSaverActive, 0);
 
@@ -808,7 +808,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
     AurMakeCurrent();
 
     if (!bSkipRender &&
-        g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+        !g_pAppManager->GetClientExoApp()->IsMoviePlaying())
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                 GL_STENCIL_BUFFER_BIT);
@@ -822,7 +822,7 @@ void UpdateScreen(float fElapsed, BOOL bRunWorld, BOOL bSkipRender)  // PC 0x004
     pClientExoApp->GetSWGuiManager()->Draw(fElapsed);
 
     if (!bSkipRender &&
-        g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+        !g_pAppManager->GetClientExoApp()->IsMoviePlaying())
     {
         if (g_cConsole.m_bActive)
         {
@@ -1158,7 +1158,7 @@ BOOL HandleWMKeyDownMessage(HWND hWnd, unsigned int nKey, long nKeyData)  // PC 
         return TRUE;
 
     case VK_PROCESSKEY:
-        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0 &&
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() &&
             g_pAppManager->GetClientExoApp()->GetImeUI()->m_nCompositionActive !=
                 0)
         {
@@ -1191,7 +1191,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_KILLFOCUS:
-        if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+        if (!g_pAppManager->GetClientExoApp()->IsMoviePlaying())
         {
             g_pAppManager->GetClientExoApp()->SetInputActive(FALSE, FALSE);
             g_bKillFocusWorked = TRUE;
@@ -1208,7 +1208,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_WINDOWPOSCHANGING:
-        if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 1)
+        if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == TRUE)
         {
             WINDOWPOS* pPos = (WINDOWPOS*)lParam;
             WINDOWPOS* pCopy = new WINDOWPOS;
@@ -1384,7 +1384,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
     case WM_KEYDOWN:
         if (wParam == VK_ESCAPE && g_pAppManager != NULL &&
             g_pAppManager->GetClientExoApp() != NULL &&
-            g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 1)
+            g_pAppManager->GetClientExoApp()->IsMoviePlaying() == TRUE)
         {
             g_pAppManager->GetClientExoApp()->CancelMovie();
         }
@@ -1408,12 +1408,12 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
     case WM_IME_CONTROL:
     case WM_IME_COMPOSITIONFULL:
     case WM_IME_KEYDOWN:
-        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0)
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI())
             return 0;
         break;
 
     case WM_IME_STARTCOMPOSITION:
-        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0)
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI())
         {
             g_pAppManager->GetClientExoApp()->GetImeUI()->m_nFlags |=
                 CExoImeUI::COMPOSITION_IN_PROGRESS;
@@ -1422,7 +1422,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_IME_ENDCOMPOSITION:
-        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0)
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI())
         {
             g_pAppManager->GetClientExoApp()->GetImeUI()->m_nFlags &=
                 ~CExoImeUI::COMPOSITION_IN_PROGRESS;
@@ -1431,7 +1431,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_IME_COMPOSITION:
-        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0)
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI())
         {
             CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
@@ -1675,7 +1675,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_IME_NOTIFY:
-        if (g_pAppManager->GetClientExoApp()->IsClientImeUI() != 0)
+        if (g_pAppManager->GetClientExoApp()->IsClientImeUI())
         {
             CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
@@ -1685,7 +1685,7 @@ LRESULT CALLBACK WinMessageHandler(HWND hWnd, UINT nMsg, WPARAM wParam,  // PC 0
         break;
 
     case WM_WINDOWPOSCHANGED:
-        if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 1)
+        if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == TRUE)
         {
             WINDOWPOS* pPos = (WINDOWPOS*)lParam;
             WINDOWPOS* pCopy = new WINDOWPOS;
@@ -2067,7 +2067,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
 
         CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
 
-        bStartFailed = pClientExoApp->StartServices(0, sModule, sLoadMusic, sLoadScreen, 0);
+        bStartFailed = pClientExoApp->StartServices(FALSE, sModule, sLoadMusic, sLoadScreen, 0);
     }
     if (bStartFailed)
     {
@@ -2126,7 +2126,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                                  TRUE);
             }
 
-            if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+            if (!g_pAppManager->GetClientExoApp()->IsMoviePlaying())
                 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT |
                         GL_STENCIL_BUFFER_BIT);
             if (g_bHeadLightEnabled)
@@ -2175,14 +2175,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,  // PC 0x004042
                 g_cConsole.m_nCursorPos = 0;
                 g_cConsole.m_bSubmitted = FALSE;
             }
-            if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0)
+            if (!g_pAppManager->GetClientExoApp()->IsMoviePlaying())
                 AurRenderStrings();
             if (g_cConsole.m_bActive)
             {
                 glColor4f(0.7f, 0.7f, 0.3f, 1.0f);
                 AurPrintString("_", g_cConsole.m_nCursorPos + 2, 0);
             }
-            if (g_pAppManager->GetClientExoApp()->IsMoviePlaying() == 0 &&
+            if (!g_pAppManager->GetClientExoApp()->IsMoviePlaying() &&
                 g_nReInitializing == 0)
             {
                 g_bSwappingBuffers = TRUE;

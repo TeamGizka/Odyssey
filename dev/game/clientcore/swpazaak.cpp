@@ -206,7 +206,7 @@ int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
             if (nNew > 20)
             {
                 cPlayer.m_aSideDeck[nCard].m_bFlipped = TRUE;
-                bFlipped = 1;
+                bFlipped = TRUE;
                 nNew = nTotal + cPlayer.m_aSideDeck[nCard].GetCardValue();
                 if (nNew > 20)
                 {
@@ -220,7 +220,7 @@ int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
     {
         cPlayer.m_aSideDeck[nCard].m_nValue = 2;
         cPlayer.m_aSideDeck[nCard].m_bFlipped = TRUE;
-        bFlipped = 1;
+        bFlipped = TRUE;
         nNew = nTotal + cPlayer.m_aSideDeck[nCard].GetCardValue();
     }
     return nNew;
@@ -228,7 +228,7 @@ int CSWPazaak::FindPotentialChangeTotal(CPazaakPlayer& cPlayer, int nCard,
 // PC 0x00755150 GOG 0x00754F60
 void CSWPazaak::LoadInitialSideDeck(int nSideDeck, CPazaakCard* pCards)
 {
-    C2DA c2DA("PazaakDecks", 0);
+    C2DA c2DA("PazaakDecks", FALSE);
     int nCard = 0;
 
     if (!c2DA.Load2DArray())
@@ -444,7 +444,7 @@ int CSWPazaak::DetermineWinner()
 int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
                                           BOOL bLowest)
 {
-    int bFlipped = FALSE;
+    BOOL bFlipped = FALSE;
     int nTotal = cPlayer.GetTotal();
     int nBest = nTotal;
     if (nBest > 20)

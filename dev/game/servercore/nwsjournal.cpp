@@ -255,7 +255,7 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                 nPlayerCreatureId);
             if (pPlayer != NULL)
             {
-                if (pPlayer->m_pJournalGUI->GetFullUpdate() != 0)
+                if (pPlayer->m_pJournalGUI->GetFullUpdate())
                 {
                     pMessage->SendServerToPlayerJournalAddQuest(
                         pPlayer, sName.LowerCase(), nState,
@@ -425,7 +425,7 @@ void CSWSJournal::SetDate(const CExoString& sName, unsigned long nDate,
                 {
                     update.m_sTag = sName.LowerCase();
                     update.m_nQuest =
-                        bFound != 0 ? CSWSPlayerJournalQuestUpdates::QUEST_DATE
+                        bFound ? CSWSPlayerJournalQuestUpdates::QUEST_DATE
                                     : CSWSPlayerJournalQuestUpdates::QUEST_NEW;
                     if (bLoading)
                     {
@@ -508,7 +508,7 @@ void CSWSJournal::SetTime(const CExoString& sName, unsigned long nTime,
                 {
                     update.m_sTag = sName.LowerCase();
                     update.m_nQuest =
-                        bFound != 0 ? CSWSPlayerJournalQuestUpdates::QUEST_TIME
+                        bFound ? CSWSPlayerJournalQuestUpdates::QUEST_TIME
                                     : CSWSPlayerJournalQuestUpdates::QUEST_NEW;
                     if (bLoading)
                     {

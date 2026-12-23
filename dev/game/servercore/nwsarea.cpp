@@ -180,7 +180,7 @@ BOOL CSWSArea::UpdatePositionInObjectsArray(CGameObject* pObject)
             m_aGameObjects[i] = oidSwap;
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x004E22D0 GOG 0x004E23F0 Xbox 0x001E52E0
 BOOL CSWSArea::GetFirstObjectInArea(OBJECT_ID& oidObject)
@@ -861,7 +861,7 @@ void CSWSArea::DecreaseAILevelPriority()
 // PC 0x004E3F20 GOG 0x004E3FF0 Xbox 0x001E6D90
 BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
 {
-    int bFieldRead;
+    BOOL bFieldRead;
     m_pVersionInfo->m_nID = m_pRes->ReadFieldINT(pStruct, "ID", bFieldRead, 0);
     m_pVersionInfo->m_nCreatorID = m_pRes->ReadFieldINT(pStruct, "Creator_ID", bFieldRead, 0);
     m_pVersionInfo->m_nVersion = m_pRes->ReadFieldDWORD(pStruct, "Version", bFieldRead, 0);
@@ -1456,7 +1456,7 @@ BOOL CSWSArea::LoadSounds(CResGFF* pRes, CResStruct* pStruct,
                     CResRef cTemplate = pRes->ReadFieldCResRef(
                         &cStruct, "TemplateResRef", bSuccess, cDefault);
 
-                    if (bSuccess && pSound->LoadFromTemplate(cTemplate) != 0)
+                    if (bSuccess && pSound->LoadFromTemplate(cTemplate))
                     {
                         pSound->m_nGeneratedType = pRes->ReadFieldDWORD(
                             &cStruct, "GeneratedType", bSuccess, 0);
@@ -1775,7 +1775,7 @@ BOOL CSWSArea::LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
             {
                 continue;
             }
-            if (pDoor->LoadDoorExternal(pRes, &cStruct, bUseTemplates) == 0)
+            if (!pDoor->LoadDoorExternal(pRes, &cStruct, bUseTemplates))
             {
                 delete pDoor;
                 continue;
@@ -2482,7 +2482,7 @@ BOOL CSWSArea::PositionWalkable(Vector vPosition)
 // Dead code: not in the PC executable
 BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
-    int bFailed = FALSE;
+    BOOL bFailed = FALSE;
 
     for (unsigned long nPoint = 0; nPoint < (unsigned long)m_nPathPointCount; nPoint++)
     {
@@ -3109,7 +3109,7 @@ BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
         if (!pRes->m_bLoaded)
         {
             delete pRes;
-            return 0;
+            return FALSE;
         }
         pRes->GetTopLevelStruct(&cRoot);
 
@@ -3119,7 +3119,7 @@ BOOL CSWSArea::LoadPathPoints(CResStruct* pStruct)
             if (m_nPathPointCount == 0)
             {
                 delete pRes;
-                return 0;
+                return FALSE;
             }
             m_pPathPoints = new CSWSAreaPathPoint[m_nPathPointCount];
             for (unsigned long i = 0; i < m_nPathPointCount; i++)
@@ -3179,7 +3179,7 @@ BOOL CSWSArea::NoNonWalkPolysDetailed(
     BOOL bWalking, CExoArrayList<CGameObject*>* pExcludeList,
     BOOL bCheckTransparentDoors, CWalkHitInfo* pWalkHitInfo, BOOL bCheckDoors)
 {
-    int bClear = TRUE;
+    BOOL bClear = TRUE;
     if (m_nStaticBoundingBoxesFilled > 0)
     {
         Vector vMinLine, vMaxLine;
@@ -3483,7 +3483,7 @@ int CSWSArea::EnforceNoPCHeadCloning(int nHead)
                         pCreature->m_cAppearanceInfo.m_nAppearance, sColumn, &nNormalHead);
                 }
                 if (nNormalHead == nHead)
-                    pCreature->m_cAppearanceInfo.m_bUseBackupHead = 1;
+                    pCreature->m_cAppearanceInfo.m_bUseBackupHead = TRUE;
             }
         }
     }
@@ -3760,18 +3760,18 @@ BOOL CSWSArea::NoNonWalkPolysInDoors(
                         delete pExcludeList;
                     return bClear;
                 }
-                return 0;
+                return FALSE;
             }
         }
     }
-    return 1;
+    return TRUE;
 }
 
 #if defined(_XBOX) && defined(_DEBUG)
 
 int CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
-    int bFailed = FALSE;
+    BOOL bFailed = FALSE;
 
     for (unsigned long nPoint = 0; nPoint < (unsigned long)m_nPathPointCount; nPoint++)
     {

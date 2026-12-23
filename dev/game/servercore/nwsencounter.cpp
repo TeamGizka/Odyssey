@@ -255,7 +255,7 @@ void CSWSEncounter::TallyEnemyRadiusPoints()
                         continue;
                     }
                     int nLevel = pCreature->m_pStats->GetLevel(FALSE);
-                    if (pCreature->m_bPlayerCharacter == 0)
+                    if (!pCreature->m_bPlayerCharacter)
                     {
                         nLevel /= 2;
                     }
@@ -293,7 +293,7 @@ BOOL CSWSEncounter::LineSegmentIntersectActivateArea(const Vector& vStart,
                     m_pvActivateVertices[nFirst].m_fX,
                     m_pvActivateVertices[nFirst].m_fY,
                     m_pvActivateVertices[nSecond].m_fX,
-                    m_pvActivateVertices[nSecond].m_fY, &fX, &fY) == 1)
+                    m_pvActivateVertices[nSecond].m_fY, &fX, &fY) == TRUE)
             {
                 return TRUE;
             }
@@ -607,7 +607,7 @@ BOOL CSWSEncounter::LoadEncounterGeometry(CResGFF* pRes, CResList& lstGeometry)
 void CSWSEncounter::ReadEncounterScriptsFromGff(CResGFF* pRes,
                                                CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     {
         CResRef cDefault(m_asScripts[0]);
@@ -1064,7 +1064,7 @@ void CSWSEncounter::SpawnCreatureFromSpawnList()
         return;
     }
     pCreature->m_oidEncounter = GetId();
-    pCreature->m_bPlayerCharacter = 0;
+    pCreature->m_bPlayerCharacter = FALSE;
 
     BOOL bFoundLocation = FALSE;
     float fX, fY, fZ;
@@ -1175,7 +1175,7 @@ void CSWSEncounter::BuildSpawnList()
 BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
                                          BOOL bLoadPosition, Vector* pvPosition)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct stCreature;
     CResStruct stArea;
     CResStruct stSpawn;
@@ -1461,7 +1461,7 @@ void CSWSEncounter::SetActive(BOOL bActive)
 }
 // PC 0x0056E5D0 GOG 0x0056E700 Xbox 0x0027CF10
 CSWSEncounter::CSWSEncounter(OBJECT_ID oidEncounter)
-    : CSWSObject(SW_OBJECT_TYPE_ENCOUNTER, oidEncounter, 0)
+    : CSWSObject(SW_OBJECT_TYPE_ENCOUNTER, oidEncounter, FALSE)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
 

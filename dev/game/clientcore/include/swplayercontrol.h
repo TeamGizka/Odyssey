@@ -80,7 +80,7 @@ public:
     // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     virtual BOOL GetPlayerWalking()
     {
-        return 0;
+        return FALSE;
     }
     // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40
     virtual void RunKey()

@@ -59,7 +59,7 @@ CSWCObject::CSWCObject(unsigned char nObjectType)
     m_bOtherTexture = FALSE;
     m_pVocalization = NULL;
     m_pStreamingSound = NULL;
-    m_bVocalizationFlag = 0;
+    m_bVocalizationFlag = FALSE;
     m_nIdleDay = 0;
     m_nIdleTime = 0;
     m_fHeadHitHeight = 2.1f;
@@ -732,7 +732,7 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
                         if (bDeathVFX)
                         {
                             CExoString sDeathVFXNode;
-                            CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 0);
+                            CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, FALSE);
                             bool bMissingNode;
                             {
                                 CExoString sDeathVFXNodeColumn("DeathVFXNode");
@@ -868,13 +868,13 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
 // PC 0x006945E0 GOG 0x00694380 Xbox 0x00093130
 void CSWCObject::TestAndReEquipweapons(int nFlag, unsigned short nAnimation)
 {
-    int bReEquip = TRUE;
+    BOOL bReEquip = TRUE;
     if (AnimationHideEquippedItems(nAnimation) != 0)
     {
         bReEquip = FALSE;
     }
     if (AsSWCCreature() != NULL && AsSWCCreature()->m_bEquippedItemsHidden
-        && bReEquip != FALSE
+        && bReEquip
         && g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState
             == 0)
     {
@@ -1357,7 +1357,7 @@ void CSWCObject::NewVocalization(const CResRef& cVocalization, BOOL bFlag)
 // PC 0x00694000 GOG 0x00693D70 Xbox 0x00092B00
 void CSWCObject::SetWind(BOOL bEnabled, float fStrength)
 {
-    CAurObject* pModel = GetModel(MODEL_SLOT_DEFAULT, 0);
+    CAurObject* pModel = GetModel(MODEL_SLOT_DEFAULT, FALSE);
     if (pModel != NULL)
     {
         if (g_pAppManager->GetClientExoApp()->GetActivePauseState() ==
@@ -2040,7 +2040,7 @@ BOOL CSWCObject::EnableBumpedOutShell(CResRef cShell, float fThickness)
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->EnableBumpedOutShell(cShell, fThickness);
 }
@@ -2049,7 +2049,7 @@ BOOL CSWCObject::DisableBumpedOutShell()
 {
     if (m_pAnimBase == NULL)
     {
-        return 0;
+        return FALSE;
     }
     return m_pAnimBase->DisableBumpedOutShell();
 }

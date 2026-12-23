@@ -125,7 +125,7 @@ void CSWParty::InvertFormation()
 // PC 0x00689FD0 GOG 0x00689D40 Xbox 0x0006ACC0
 void CSWParty::SetFormation(int nFormation)
 {
-    int bChanged = FALSE;
+    BOOL bChanged = FALSE;
 
     if (nFormation == m_nFormation || nFormation >= 3)
     {

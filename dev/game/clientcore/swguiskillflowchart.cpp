@@ -1052,7 +1052,7 @@ void CSWGuiSkillInfoBox::SetSkillList(const CExoArrayList<unsigned long>& lSkill
         m_aSkillEntries[i].SetSkill(lSkills.element[i], nState);
         lControls.Add(&m_aSkillEntries[i]);
     }
-    m_lbSkills.AddControls(lControls, 0, 1, 0);
+    m_lbSkills.AddControls(lControls, FALSE, TRUE, FALSE);
     SetActiveControl(&m_lbSkills, FALSE);
 }
 // PC 0x0073B1A0 GOG 0x0073AA80 Xbox 0x00101D20

@@ -41,7 +41,7 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
 void CSWGuiTitleMovies::OnMoviePicked(CSWGuiControl* pControl)  // PC 0x0074B4A0 GOG 0x0074B2F0
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         CExoString* psMovie = (CExoString*)pControl->AsButton()->m_nIndex;
         if (psMovie != NULL)
@@ -96,7 +96,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x0074BE70 
         pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
         pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
         pProto->m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_TEXT);
-        pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 1);
+        pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, TRUE);
     }
 
 #ifndef _XBOX
@@ -233,7 +233,7 @@ void CSWGuiTitleMovies::PopulateMovies()
     CExoString sUnlocked;
     sUnlocked.Format("%d / %d", nUnlocked, nMovies);
     m_lblUnlockedValue.m_cText.m_cParams.SetText(sUnlocked);
-    m_lbxMovies.AddControls(lControls, 1, 0, 0);
+    m_lbxMovies.AddControls(lControls, TRUE, FALSE, FALSE);
 }
 
 #ifdef _XBOX

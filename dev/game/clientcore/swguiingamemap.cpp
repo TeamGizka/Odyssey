@@ -656,7 +656,7 @@ CSWGuiMapHider::CSWGuiMapHider()
     if (m_pArrow != NULL)
     {
         m_pArrow->Initialize(CSWGuiExtent(0, 0, 32, 32),
-            CSWGuiImageParams("mm_barrow", 0, 0, 0.0f,
+            CSWGuiImageParams("mm_barrow", FALSE, 0, 0.0f,
                               CSWGuiImageParams::ALIGNMENT_DEFAULT, 1.0f,
                               Vector(1.0f, 1.0f, 1.0f)));
         CSWGuiImageParams* pParams = &m_pArrow->m_cParams;
@@ -665,7 +665,7 @@ CSWGuiMapHider::CSWGuiMapHider()
     if (m_pCircle != NULL)
     {
         m_pCircle->Initialize(CSWGuiExtent(0, 0, 16, 16),
-            CSWGuiImageParams("lbl_mapcircle", 0, 0, 0.0f,
+            CSWGuiImageParams("lbl_mapcircle", FALSE, 0, 0.0f,
                               CSWGuiImageParams::ALIGNMENT_DEFAULT, 1.0f,
                               Vector(1.0f, 1.0f, 1.0f)));
         CSWGuiImageParams* pParams = &m_pCircle->m_cParams;
@@ -1097,8 +1097,8 @@ void CSWGuiInGameGalaxyMap::OnPanelAdded()
         int nPlanet = 0;
         while (nPlanet < 16)
         {
-            if (pPartyTable->GetPlanetAvailable(nPlanet) != 0 &&
-                pPartyTable->GetPlanetSelectable(nPlanet) != 0)
+            if (pPartyTable->GetPlanetAvailable(nPlanet) &&
+                pPartyTable->GetPlanetSelectable(nPlanet))
             {
                 pPartyTable->SetSelectedPlanet(nPlanet);
                 break;
@@ -1225,7 +1225,7 @@ void CSWGuiInGameGalaxyMap::NextPlanet()
         {
             nPlanet = 0;
         }
-        if (pPartyTable->GetPlanetAvailable(nPlanet) != 0)
+        if (pPartyTable->GetPlanetAvailable(nPlanet))
         {
             pPartyTable->SetSelectedPlanet(nPlanet);
             break;
@@ -1253,7 +1253,7 @@ void CSWGuiInGameGalaxyMap::PrevPlanet()
         {
             nPlanet = 15;
         }
-        if (pPartyTable->GetPlanetAvailable(nPlanet) != 0)
+        if (pPartyTable->GetPlanetAvailable(nPlanet))
         {
             pPartyTable->SetSelectedPlanet(nPlanet);
             break;
@@ -1333,11 +1333,11 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     m_btnUp.SetFocusable(FALSE);
     m_btnUp.AddEvent(GUIEVENT_ACTIVATE, this,
                          (CSWGuiHandler)&CSWGuiInGameMap::OnUpArrowPressed);
-    m_btnUp.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+    m_btnUp.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
     m_btnDown.SetFocusable(FALSE);
     m_btnDown.AddEvent(GUIEVENT_ACTIVATE, this,
                            (CSWGuiHandler)&CSWGuiInGameMap::OnDownArrowPressed);
-    m_btnDown.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+    m_btnDown.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
 #endif
 }
 // PC 0x006ECE40 GOG 0x006ECA30 Xbox 0x000ECC30

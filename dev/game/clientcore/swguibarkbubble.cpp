@@ -128,12 +128,12 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
             if (pServerArea != NULL)
             {
                 float fHeight = g_pAppManager->GetServerExoApp()->ComputeHeight(
-                    pServerArea->GetResRef(), vPosition, 0);
+                    pServerArea->GetResRef(), vPosition, FALSE);
                 if (vPosition.m_fZ - fHeight < BARK_MIN_SOUND_HEIGHT)
                     vPosition.m_fZ = fHeight + BARK_MIN_SOUND_HEIGHT;
             }
         }
-        m_pSoundSource->Set3D(1);
+        m_pSoundSource->Set3D(TRUE);
         m_pSoundSource->SetReverbEnabled(FALSE);
         m_pSoundSource->SetPosition(vPosition);
     }
@@ -154,9 +154,9 @@ void CSWGuiBarkBubble::SetBark(OBJECT_ID oidSpeaker,
         m_pSoundSource->SetFixedVariance(0.75f);
     }
 #else
-    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, TRUE, 0, FALSE);
+    m_bSoundStarted = m_pSoundSource->Play(cSound, 8, TRUE, FALSE, FALSE);
     if (!m_bSoundStarted)
-        m_bSoundStarted = m_pSoundSource->Play(cSound, 4, TRUE, 0, FALSE);
+        m_bSoundStarted = m_pSoundSource->Play(cSound, 4, TRUE, FALSE, FALSE);
 #endif
 }
 

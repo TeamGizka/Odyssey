@@ -1199,7 +1199,7 @@ void CClientOptions::SetDefaults()  // Xbox 0x0005F8F0
 
 void CClientOptions::LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct)  // Xbox 0x0005F2C0
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     unsigned char nDefault;
     unsigned char nDifficulty = m_nDifficultyLevel;

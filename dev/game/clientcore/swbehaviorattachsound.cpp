@@ -9,7 +9,7 @@ CSWBehaviorAttachSound::CSWBehaviorAttachSound(CAurObject* pObject,
     m_resSound = cResRef;
     m_pSoundSource = new CExoStreamingSoundSource;
     m_pSoundSource->SetLooping(TRUE);
-    m_pSoundSource->Set3D(1);
+    m_pSoundSource->Set3D(TRUE);
     m_pSoundSource->SetPriorityGroup(25);
     m_pSoundSource->SetDistance(20.0f, 150.0f);
 }
@@ -27,7 +27,7 @@ int CSWBehaviorAttachSound::PlaySoundA()
     int nResult = m_pSoundSource->IsPlaying();
     if (nResult == 0)
     {
-        return m_pSoundSource->Play(m_resSound, RESTYPE_WAV, FALSE, 0, FALSE);
+        return m_pSoundSource->Play(m_resSound, RESTYPE_WAV, FALSE, FALSE, FALSE);
     }
     return nResult;
 }

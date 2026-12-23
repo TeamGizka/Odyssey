@@ -215,12 +215,12 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject == NULL)
             return FALSE;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
         pObject->ApplyEffect(pEffect, FALSE, FALSE);
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
         pEffect->SetInteger(0, pObject->GetMaxHitPoints(TRUE));
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -390,12 +390,12 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         CSWSObject* pObject = pPlayer->GetGameObject();
         if (pObject == NULL)
             return FALSE;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_RESURRECTION;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
         pObject->ApplyEffect(pEffect, FALSE, FALSE);
-        pEffect = new CGameEffect(1);
+        pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
         pEffect->SetInteger(0, pObject->GetMaxHitPoints(TRUE));
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
@@ -418,7 +418,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(oidTarget, &pObject) !=
                 CGameObjectArray::SUCCESS || pObject == NULL || pObject->AsSWSObject() == NULL)
             return FALSE;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DEATH;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -548,7 +548,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         unsigned char nResult = g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(oidTarget, &pObject);
         if (nResult != CGameObjectArray::SUCCESS)
             return FALSE;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
         pEffect->SetObjectID(0, oidSource);
         pEffect->SetInteger(0, nVisualEffect);
@@ -562,7 +562,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                 CGameEffect::DURATION_TYPE_TEMPORARY;
             pEffect->m_fDuration = fDuration;
         }
-        static_cast<CSWSObject*>(pObject)->ApplyEffect(pEffect, 0, 0);
+        static_cast<CSWSObject*>(pObject)->ApplyEffect(pEffect, FALSE, FALSE);
         return TRUE;
     }
     if (nMinor == MESSAGE_CHEAT_SUMMON_NASTY)
@@ -588,7 +588,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         {
             CSWSEncounter* pEncounter = new CSWSEncounter;
             pEncounter->AddToArea(pArea, pEncounter->m_vPosition.m_fX,
-                pEncounter->m_vPosition.m_fY, pEncounter->m_vPosition.m_fZ, 1);
+                pEncounter->m_vPosition.m_fY, pEncounter->m_vPosition.m_fZ, TRUE);
             CSWSObject* pPlayerObject = pPlayer->GetGameObject();
             Vector vSearch;
             vSearch.m_fX = pPlayerObject->m_vPosition.m_fX;
@@ -687,7 +687,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                     CSWSCreature* pTarget = pObject->AsSWSCreature();
                     if (pTrigger->InTrigger(pTarget->m_vPosition))
                     {
-                        CGameEffect* pEffect = new CGameEffect(1);
+                        CGameEffect* pEffect = new CGameEffect(TRUE);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -728,7 +728,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
         if (pArea->GetFirstObjectInArea(oidObject))
         {
             Vector vPosition = pCreature->m_vPosition + pCreature->m_vOrientation * 4.0f;
-            CGameEffect* pEffect = new CGameEffect(1);
+            CGameEffect* pEffect = new CGameEffect(TRUE);
             pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
             pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                 CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -743,7 +743,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                 {
                     for (int i = 0; i < rand() % 3; i++)
                     {
-                        pEffect = new CGameEffect(1);
+                        pEffect = new CGameEffect(TRUE);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -754,7 +754,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                             CServerAIMaster::EVENT_APPLY_EFFECT, pEffect);
                         float fDistance = magnitude(pTarget->m_vPosition - pCreature->m_vPosition);
                         nDelay += (int)(fDistance / (logf(fDistance) * 3.0f + 2.0f) * 1000.0f);
-                        pEffect = new CGameEffect(1);
+                        pEffect = new CGameEffect(TRUE);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -762,7 +762,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(0, nDelay,
                             pCreature->GetId(), pTarget->GetId(),
                             CServerAIMaster::EVENT_APPLY_EFFECT, pEffect);
-                        pEffect = new CGameEffect(1);
+                        pEffect = new CGameEffect(TRUE);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_VISUALEFFECT;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -771,7 +771,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(0, nDelay,
                             pCreature->GetId(), pTarget->GetId(),
                             CServerAIMaster::EVENT_APPLY_EFFECT, pEffect);
-                        pEffect = new CGameEffect(1);
+                        pEffect = new CGameEffect(TRUE);
                         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE;
                         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                             CGameEffect::DURATION_TYPE_INSTANTANEOUS;
@@ -829,7 +829,7 @@ BOOL CSWSMessage::HandlePlayerToServerDialogMessage(CSWSPlayer* pPlayer,  // PC 
             {
                 return ((CSWSObject*)pObject)
                     ->ReplyDialog(pPlayer->GetPlayerId(), nReplyIndex, bEscape,
-                                  nEntryId, 0);
+                                  nEntryId, FALSE);
             }
         }
     }
@@ -1026,7 +1026,7 @@ BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // 
             return FALSE;
         OBJECT_ID oidPlayer = pPlayer->GetGameObject() ?
             pPlayer->GetGameObject()->GetId() : OBJECT_INVALID;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SUMMON_CREATURE;
         pEffect->m_nSubType = CGameEffect::DURATION_TYPE_INSTANTANEOUS |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
@@ -1049,7 +1049,7 @@ BOOL CSWSMessage::HandlePlayerToServerGameObjectUpdate(CSWSPlayer* pPlayer,  // 
             return FALSE;
         OBJECT_ID oidPlayer = pPlayer->GetGameObject() ?
             pPlayer->GetGameObject()->GetId() : OBJECT_INVALID;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_SUMMON_PARTY;
         pEffect->m_nSubType = CGameEffect::DURATION_TYPE_INSTANTANEOUS |
             (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
@@ -1958,7 +1958,7 @@ BOOL CSWSMessage::HandlePlayerToServerAreaMessage(CSWSPlayer* pPlayer,
     {
         return FALSE;
     }
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     if (nMinor == MESSAGE_AREA_LOADED)
     {
         if (pPlayer->m_nAreaLoadState == CSWSPlayer::AREA_LOAD_PENDING)
@@ -2210,7 +2210,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         vTarget.m_fZ = ReadFLOAT(1.0f, 32);
         if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) && pCreature)
             pCreature->UseSkill(nSkill, nSubSkill, oidTarget, vTarget,
-                pCreature->GetArea()->GetId(), OBJECT_INVALID, FALSE);
+                pCreature->GetArea()->GetId(), OBJECT_INVALID, 0);
         return FALSE;
     }
     case MESSAGE_INPUT_USE_ITEM:
@@ -2293,7 +2293,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             case SW_OBJECT_TYPE_TRIGGER:
             {
                 pCreature->UseSkill(CSWRules::SKILL_DEMOLITIONS, CSWSkill::SUBSKILL_EXAMINETRAP, oidTarget, Vector(),
-                    pCreature->GetArea()->GetId(), OBJECT_INVALID, FALSE);
+                    pCreature->GetArea()->GetId(), OBJECT_INVALID, 0);
                 return TRUE;
             }
             case SW_OBJECT_TYPE_DOOR:
@@ -2360,9 +2360,9 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                 oidTarget, &pTarget) == CGameObjectArray::SUCCESS)
         {
             if (pTarget->AsSWSDoor() && pTarget->AsSWSDoor()->m_bLocked)
-                pCreature->AddUnlockObjectAction(oidTarget, oidKey, FALSE);
+                pCreature->AddUnlockObjectAction(oidTarget, oidKey, 0);
             if (pTarget->AsSWSPlaceable() && pTarget->AsSWSPlaceable()->m_bLocked)
-                pCreature->AddUnlockObjectAction(oidTarget, oidKey, FALSE);
+                pCreature->AddUnlockObjectAction(oidTarget, oidKey, 0);
         }
         return TRUE;
     }
@@ -3493,7 +3493,7 @@ int CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
     unsigned char nMinor = pMessage[2];
     int nResult = 0;
 
-    SetReadMessage(pMessage + 3, nSize - 3, 0xFFFFFFFF, 1);
+    SetReadMessage(pMessage + 3, nSize - 3, 0xFFFFFFFF, TRUE);
     if (MessageReadOverflow(1))
     {
         return 0;

@@ -142,7 +142,7 @@ void CScriptLocation::CopyScriptLocation(CScriptLocation* pLocation)
 // PC 0x004F4500 GOG 0x00503CF0 Xbox 0x001A2920
 BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     Vector vOrientation;
     Vector vPosition;
 
@@ -232,7 +232,7 @@ BOOL CScriptTalent::SaveTalent(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004F4800 GOG 0x00503FF0 Xbox 0x001A2C30
 BOOL CScriptTalent::LoadTalent(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_nID = pRes->ReadFieldINT(pStruct, "ID", bSuccess, 0);
     m_nType = pRes->ReadFieldINT(pStruct, "Type", bSuccess, 0);
@@ -424,8 +424,8 @@ unsigned char CSWSObject::GetDamageLevel()
     if (AsSWSCreature() != NULL)
     {
         fHitPointRatio =
-            (float)(AsSWSCreature())->GetCurrentHitPoints(0) /
-            (float)(AsSWSCreature())->GetMaxHitPoints(1);
+            (float)(AsSWSCreature())->GetCurrentHitPoints(FALSE) /
+            (float)(AsSWSCreature())->GetMaxHitPoints(TRUE);
     }
     else
     {
@@ -1704,7 +1704,7 @@ void CSWSObject::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame,  // PC 0x0
 // PC 0x004FA640 GOG 0x00509E30 Xbox 0x001A8A80
 BOOL CSWSObject::RemoveEffectById(unsigned __int64 nEffectId)
 {
-    int bRemoved = FALSE;
+    BOOL bRemoved = FALSE;
     CServerAIMaster* pAIMaster =
         g_pAppManager->GetServerExoApp()->GetServerAIMaster();
 
@@ -1880,7 +1880,7 @@ void CSWSObject::UpdateEffectList(unsigned long nDay, unsigned long nTime)
 
                 if (bRegenerate && nElapsedTime > (unsigned long)pEffect->GetInteger(1))
                 {
-                    CGameEffect* pHeal = new CGameEffect(1);
+                    CGameEffect* pHeal = new CGameEffect(TRUE);
                     pHeal->m_nType = CSWSEffectListHandler::EFFECT_HEAL;
                     pHeal->SetInteger(0, pEffect->GetInteger(0));
                     pHeal->SetInteger(1, pEffect->GetInteger(4));
@@ -2007,7 +2007,7 @@ void CSWSObject::LoadEffectList(CResGFF* pRes, CResStruct* pStruct)
         for (unsigned long i = 0; i < pRes->GetListCount(&cEffectList); i++)
         {
             pRes->GetListElement(&cEffectStruct, &cEffectList, i);
-            CGameEffect* pEffect = new CGameEffect(0);
+            CGameEffect* pEffect = new CGameEffect(FALSE);
 
             pEffect->LoadGameEffect(pRes, &cEffectStruct);
             if (pEffect->m_bSkipOnLoad == TRUE ||
@@ -2033,7 +2033,7 @@ void CSWSObject::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004FBE60 GOG 0x0050B650 Xbox 0x001AA1B0
 unsigned char CSWSObject::LoadObjectState(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     unsigned char bCommandable;
 
     LoadEffectList(pRes, pStruct);
@@ -2768,7 +2768,7 @@ BOOL CSWSObject::UpdateDialog()
     if (IsDialogDelay() || !m_bDialogStored)
     {
         if (m_pDialog->m_bEndPending &&
-            IsSoundPlayingInDialog() == 0)
+            !IsSoundPlayingInDialog())
         {
             StopDialog();
         }
@@ -2777,7 +2777,7 @@ BOOL CSWSObject::UpdateDialog()
 
     if (!g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bAnimatedCut &&
         m_bDialogSoundStopped &&
-        IsSoundPlayingInDialog() != 0)
+        IsSoundPlayingInDialog())
     {
         return TRUE;
     }
@@ -3615,14 +3615,14 @@ CScriptLocation CSWSObject::GetScriptLocation()
 BOOL CSWSObject::GetDead()
 {
     if (AsSWSCreature() != NULL &&
-        AsSWSCreature()->m_bPlayerCharacter != 0)
+        AsSWSCreature()->m_bPlayerCharacter)
     {
-        return (AsSWSCreature())->GetCurrentHitPoints(0) <=
+        return (AsSWSCreature())->GetCurrentHitPoints(FALSE) <=
                -10;
     }
     else if (AsSWSCreature() != NULL)
     {
-        return (AsSWSCreature())->GetCurrentHitPoints(0) <=
+        return (AsSWSCreature())->GetCurrentHitPoints(FALSE) <=
                0;
     }
     else

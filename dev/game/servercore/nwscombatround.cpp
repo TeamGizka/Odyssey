@@ -307,7 +307,7 @@ void CSWSCombatAttackData::ResolveTopSubAttackToAttack()
 // PC 0x00529B10 GOG 0x00529BF0 Xbox 0x0022CC10
 BOOL CSWSCombatAttackData::IsSubAttackReady(int nTime)
 {
-    int bReady = FALSE;
+    BOOL bReady = FALSE;
     CSWSCombatSubAttack subAttack = GetTopSubAttack();
 
     if ((unsigned int)(m_nAnimationLength - nTime) > subAttack.m_nAnimationTime)
@@ -657,7 +657,7 @@ CSWSItem* CSWSCombatRound::GetCurrentAttackWeapon(int nAttackType)
 // PC 0x0052A650 GOG 0x0052A730 Xbox 0x0022D6E0
 BOOL CSWSCombatRound::LoadCombatRound(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResList resList;
     CResStruct resStruct;
     int i;
@@ -844,7 +844,7 @@ BOOL CSWSCombatRoundAction::SaveData(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00527150 GOG 0x005271B0 Xbox 0x0022A390
 BOOL CSWSCombatRoundAction::LoadData(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_nActionTimer = pRes->ReadFieldINT(pStruct, "ActionTimer", bSuccess, 0);
     m_nAnimation = pRes->ReadFieldWORD(pStruct, "Animation", bSuccess, 0);
@@ -1346,7 +1346,7 @@ void CSWSCombatRound::RemoveAllActions()
 // PC 0x00528B30 GOG 0x00528BB0 Xbox 0x0022BCD0
 BOOL CSWSCombatRound::RemoveLastAction()
 {
-    int bRemoved = FALSE;
+    BOOL bRemoved = FALSE;
 
     if (m_pScheduledActions != NULL &&
         m_pScheduledActions->GetHeadPos() != NULL)
@@ -1898,7 +1898,7 @@ void CSWSCombatRound::AddCombatStepAction(unsigned long nTime, OBJECT_ID oidTarg
 // PC 0x005292D0 GOG 0x00529350 Xbox 0x0022C4C0
 int CSWSCombatRound::GetWeaponAttackType()
 {
-    int bCreatureWeapons = HasCreatureWeapons();
+    BOOL bCreatureWeapons = HasCreatureWeapons();
     BOOL bOffHand = GetOffHandAttack();
     BOOL bExtraAttack;
 
@@ -1911,7 +1911,7 @@ int CSWSCombatRound::GetWeaponAttackType()
         bExtraAttack = FALSE;
     }
 
-    if (bCreatureWeapons == FALSE)
+    if (!bCreatureWeapons)
     {
         if (!bOffHand && !bExtraAttack)
         {
@@ -2072,7 +2072,7 @@ BOOL CSWSCombatAttackData::SaveData(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00527710 GOG 0x00527770 Xbox 0x0022A8F0
 BOOL CSWSCombatAttackData::LoadData(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct resStruct;
     CResList resList;
 
@@ -2441,7 +2441,7 @@ BOOL CSWSCombatRound::ResolveMasterState(OBJECT_ID oidTarget, BOOL& bMaster)
 {
     BOOL bResult = FALSE;
 
-    if (bMaster != 0)
+    if (bMaster)
     {
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
         CGameObject* pObject = pServer->GetGameObject(oidTarget);
@@ -2532,7 +2532,7 @@ BOOL CSWSCombatRound::GetCombatStepRequired(OBJECT_ID oidTarget)
         return FALSE;
     }
 
-    float fRange = m_pBaseCreature->DesiredAttackRange(oidTarget, 0);
+    float fRange = m_pBaseCreature->DesiredAttackRange(oidTarget, FALSE);
     Vector vDifference = m_pBaseCreature->m_vPosition - pTarget->m_vPosition;
     float fDistanceSquared = vDifference * vDifference;
     if ((fRange - 0.25f) * (fRange - 0.25f) > fDistanceSquared ||

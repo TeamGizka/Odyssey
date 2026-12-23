@@ -56,7 +56,7 @@ CSWGuiStartScreen::CSWGuiStartScreen(CSWGuiManager* pManager)  // Xbox 0x000B4BA
 #else
     StartLoadFromLayout("startscreen");
 #endif
-    InitControl(m_lblStartText, "LBL_STARTTEXT", 1);
+    InitControl(m_lblStartText, "LBL_STARTTEXT", TRUE);
 #ifdef _XBOX
     InitControl(m_lblGameLogo, "LBL_GAMELOGO", 1);
     InitControl(m_lblLegalText, "LEGALTXT", 1);

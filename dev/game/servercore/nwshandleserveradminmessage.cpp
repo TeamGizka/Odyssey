@@ -136,12 +136,12 @@ BOOL CSWSMessage::ParseGetBool(unsigned char* pString, unsigned long nLength,
     {
         if (pString[1] == '0')
         {
-            bValue = 0;
+            bValue = FALSE;
             return TRUE;
         }
         if (pString[1] == '1')
         {
-            bValue = 1;
+            bValue = TRUE;
             return TRUE;
         }
     }

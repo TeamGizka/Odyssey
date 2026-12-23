@@ -43,10 +43,10 @@
 int RenderPlaceableBBox = 0;
 // PC 0x0058A400 GOG 0x0058A480 Xbox 0x00223A40
 CSWSPlaceable::CSWSPlaceable(OBJECT_ID oidSelf)
-    : CSWSObject(CGameObject::OBJECT_TYPE_PLACEABLE, oidSelf, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_PLACEABLE, oidSelf, FALSE)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
-    m_bPickable = 0;
+    m_bPickable = FALSE;
     m_bOpen = FALSE;
     m_nLastHeartbeatScriptCalendarDay = 0;
     m_nLastHeartbeatScriptTimeOfDay = 0;
@@ -87,7 +87,7 @@ CSWSPlaceable::CSWSPlaceable(OBJECT_ID oidSelf)
     m_bLightStateChanged = FALSE;
     m_bDynamic = FALSE;
     if (oidSelf == OBJECT_INVALID)
-        m_bDynamic = 1;
+        m_bDynamic = TRUE;
     m_nBodyBag = 0;
     m_n438 = 0;
     m_nComputerUseBonus = 0;
@@ -205,7 +205,7 @@ BOOL CSWSPlaceable::LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoad
     if (m_bDynamic == TRUE)
         bStatic = FALSE;
     m_bStatic = bStatic;
-    m_bPlotObject = bStatic == TRUE ? 1 : bInvulnerable;
+    m_bPlotObject = bStatic == TRUE ? TRUE : bInvulnerable;
     m_nAppearance = pRes->ReadFieldDWORD(pStruct, "Appearance", bSuccess, 0);
     m_bUseTweakColor = pRes->ReadFieldBYTE(pStruct, "UseTweakColor", bSuccess, 0);
     m_nTweakColor = pRes->ReadFieldDWORD(pStruct, "TweakColor", bSuccess, 0);
@@ -484,7 +484,7 @@ void CSWSPlaceable::PostProcess()
     if (m_nHardness > 0)
     {
         m_bApplyingPostProcessEffects = TRUE;
-        CGameEffect* pEffect = new CGameEffect(1);
+        CGameEffect* pEffect = new CGameEffect(TRUE);
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
@@ -937,7 +937,7 @@ BOOL CSWSPlaceable::AcquireItem(CSWSItem** ppItem, OBJECT_ID oidPossessor,
     {
         pRepository->AddItem(ppItem, TRUE, FALSE, TRUE);
         if (*ppItem != NULL)
-            (*ppItem)->SetPossessor(m_nId, 1, 1, oidPreviousPossessor);
+            (*ppItem)->SetPossessor(m_nId, TRUE, TRUE, oidPreviousPossessor);
         return TRUE;
     }
     return FALSE;

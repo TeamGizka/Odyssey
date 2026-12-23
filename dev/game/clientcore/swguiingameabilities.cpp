@@ -78,7 +78,7 @@ void CSWGuiInGameAbilities::UpdateDescriptionListBox(BOOL bShow)
     m_lblDescription.SetExtent(cExtent);
 
     CSWGuiControl* pControl = &m_lblDescription;
-    pListBox->AddControls(&pControl, 1, 0, 0, 0);
+    pListBox->AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     pListBox->SetSelectedControl(&m_lblDescription, FALSE);
 #ifdef _XBOX
     m_lblRAnalog.SetVisible(m_lbDescription.IsOversized());
@@ -299,7 +299,7 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
         m_lbDescription.SetVisible(FALSE);
         m_lbAbility.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cFeatChart.m_cFlows),
-            0, 0, 0);
+            FALSE, FALSE, FALSE);
         {
             unsigned char nRow = m_cFeatChart.m_nSelectedRow;
             m_lbAbility.SetSelectedControl(nRow, FALSE);
@@ -329,7 +329,7 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
         m_lbDescription.SetVisible(TRUE);
         m_lbAbility.AddControls(
             *reinterpret_cast<CExoArrayList<CSWGuiControl*>*>(&m_cPowerChart.m_cFlows),
-            0, 0, 0);
+            FALSE, FALSE, FALSE);
         {
             unsigned char nRow = m_cPowerChart.m_nSelectedRow;
             m_lbAbility.SetSelectedControl(nRow, FALSE);
@@ -366,7 +366,7 @@ void CSWGuiInGameAbilities::UpdateView()  // PC 0x00737850 GOG 0x007375B0
                 lstControls.Add(&m_aSkillEntries[i]);
             }
         }
-        m_lbAbility.AddControls(lstControls, 0, 1, 0);
+        m_lbAbility.AddControls(lstControls, FALSE, TRUE, FALSE);
         m_lbAbility.SetSelectedControl(m_nSelectedSkill, FALSE);
         g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x24, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
@@ -419,7 +419,7 @@ void CSWGuiInGameSkillEntry::Initialize(CSWGuiText& cText,
 #ifdef _XBOX
     pParams->m_vColor = vHiliteColor;
 #endif
-    pParams->SetPulsingAlpha(TRUE, 1, 0);
+    pParams->SetPulsingAlpha(TRUE, TRUE, FALSE);
     pParams = &m_cNormal.m_cParams;
     {
         *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
@@ -435,7 +435,7 @@ void CSWGuiInGameSkillEntry::Initialize(CSWGuiText& cText,
 #ifdef _XBOX
         pParams->m_vColor = vHiliteColor;
 #endif
-        pParams->SetPulsingAlpha(TRUE, 0, 1);
+        pParams->SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
     {
         CSWGuiExtent cExtent; cExtent.m_nLeft = 0; cExtent.m_nTop = 0; cExtent.m_nWidth = nWidth;
@@ -591,7 +591,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     StopLoadFromLayout();
 
     CSWGuiLabelHilight* pProto = (CSWGuiLabelHilight*)m_lbAbility.m_pProtoItem;
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     int nWidth = m_lbAbility.GetItemWidth();
     for (int i = 0; i < 10; i++)
     {

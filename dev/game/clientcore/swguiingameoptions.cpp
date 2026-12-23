@@ -11,8 +11,8 @@
 
 void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
@@ -23,8 +23,8 @@ void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
 
 void CSWGuiInGameOptions::OnSaveGame(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CClientExoApp* pClientApp = g_pAppManager->m_pClientExoApp;
         pClientApp->SaveOptions();
@@ -35,8 +35,8 @@ void CSWGuiInGameOptions::OnSaveGame(CSWGuiControl* pControl)
 // PC 0x00735730 GOG 0x00735470
 void CSWGuiInGameOptions::OnGameplay(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiInGameGameplay* pPanel = new CSWGuiInGameGameplay(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -45,8 +45,8 @@ void CSWGuiInGameOptions::OnGameplay(CSWGuiControl* pControl)
 // PC 0x007357B0 GOG 0x007354F0
 void CSWGuiInGameOptions::OnFeedback(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsFeedback* pPanel = new CSWGuiOptionsFeedback(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -55,8 +55,8 @@ void CSWGuiInGameOptions::OnFeedback(CSWGuiControl* pControl)
 // PC 0x00735830 GOG 0x00735570
 void CSWGuiInGameOptions::OnAutopause(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiInGameAutoPause* pPanel = new CSWGuiInGameAutoPause(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -66,8 +66,8 @@ void CSWGuiInGameOptions::OnAutopause(CSWGuiControl* pControl)
 #ifndef _XBOX
 void CSWGuiInGameOptions::OnGraphics(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager(), TRUE);
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -77,8 +77,8 @@ void CSWGuiInGameOptions::OnGraphics(CSWGuiControl* pControl)
 // PC 0x00735930 GOG 0x00735670
 void CSWGuiInGameOptions::OnSound(CSWGuiControl* pControl)
 {
-    int bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected)
     {
         CSWGuiOptionsSound* pPanel = new CSWGuiOptionsSound(GetManager());
         m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
@@ -183,7 +183,7 @@ void CSWGuiInGameOptions::OnPanelRemoved()
 // PC 0x00735BB0 GOG 0x00735A30 Xbox 0x000EB400
 void CSWGuiInGameOptions::OnQuit(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->m_pClientExoApp->SaveOptions();
         CSWGuiMessageBox* pMessageBox =
@@ -215,7 +215,7 @@ void CSWGuiInGameOptions::SetDescription(unsigned long nStrRef)
     }
     m_lblDescription.SetExtent(cExtent);
     CSWGuiControl* pControl = &m_lblDescription;
-    pListBox->AddControls(&pControl, 1, 0, 0, 0);
+    pListBox->AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     pListBox->SetSelectedControl(&m_lblDescription, FALSE);
     BOOL bShowScrollIcon = pListBox->m_nContentHeight + pListBox->m_nPadding >
                               pListBox->m_cItemExtent.m_nHeight &&
@@ -412,7 +412,7 @@ CSWGuiInGameOptions::CSWGuiInGameOptions(CSWGuiManager* pManager)
     {
         m_aOptions[i].AddEvent(
             0, this, (CSWGuiHandler)&CSWGuiInGameOptions::OnEnterSlot);
-        m_aOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+        m_aOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     }
     CSWGuiButton* pExit = &m_btnExit;
     pExit->m_bFocusable = 0;

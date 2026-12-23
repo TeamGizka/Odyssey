@@ -267,7 +267,7 @@ BOOL CSWCAnimBaseHead::SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvM
     {
         m_pHeadModel->SetEnvironmentMap("");
     }
-    if (bRemember != 0)
+    if (bRemember)
     {
         m_cEnvMap = cEnvMap;
         m_nEnvMapType = nType;
@@ -294,7 +294,7 @@ BOOL CSWCAnimBaseHead::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember
         {
             m_pHeadModel->SetEnvironmentMap("");
         }
-        if (bRemember != 0)
+        if (bRemember)
         {
             m_cEnvMap = cEnvMap;
             m_nEnvMapType = nType;
@@ -348,7 +348,7 @@ BOOL CSWCAnimBaseHead::EnableBumpedOutShell(const CResRef& cTexture,
 
     if (m_pHeadModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
     cTexture.CopyToString(sTexture);
     strlwr(sTexture);
@@ -360,7 +360,7 @@ BOOL CSWCAnimBaseHead::DisableBumpedOutShell()
 {
     if (m_pHeadModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
     m_pHeadModel->DisableRenderBumpedOut();
     return CSWCAnimBase::DisableBumpedOutShell();
@@ -370,7 +370,7 @@ BOOL CSWCAnimBaseHead::SetMotionBlur(BOOL bBlur)
 {
     if (m_pHeadModel == NULL)
     {
-        return 0;
+        return FALSE;
     }
     m_pHeadModel->SetMotionBlurred(bBlur != FALSE);
     return CSWCAnimBase::SetMotionBlur(bBlur);

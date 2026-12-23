@@ -136,7 +136,7 @@ CSWGuiLoadModuleDebugMenu::CSWGuiLoadModuleDebugMenu(CSWGuiManager* pManager)
         aControls.Add(pOption);
     }
     CSWGuiListBox* pList = &m_lbOptions;
-    pList->AddControls(aControls, 1, 0, 0);
+    pList->AddControls(aControls, TRUE, FALSE, FALSE);
     pList->m_bLooping = 1;
     SetActiveControl(pList, FALSE);
     CenterPanel();

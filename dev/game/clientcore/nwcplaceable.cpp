@@ -306,7 +306,7 @@ BOOL CSWCPlaceable::LoadLight()
     {
         sLightNode = "impact";
     }
-    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
     if (pModel == NULL)
     {
         return FALSE;
@@ -533,7 +533,7 @@ void CSWCPlaceable::SetAppearance(int nAppearance)
         pPlaceables->GetINTEntry(nAppearance, sColumn, &bHitCheck);
     }
 
-    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, 1);
+    CAurObject* pModel = GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE);
     if (pModel != NULL)
     {
         pModel->SetIgnoreHitCheck(bHitCheck == FALSE);
@@ -618,7 +618,7 @@ inline BOOL CSWCPlaceable::IsHostile()
     {
         return GetServerPlaceable()->m_bHostile;
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x006DA900 GOG 0x006DA4F0 Xbox 0x0009C4A0
 CSWCPlaceable::~CSWCPlaceable()
@@ -762,7 +762,7 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,
 void CSWCPlaceable::GetPlaceableInterfaceMines(CSWCCreature* pCreature,
                                                CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
-    int bNotBlastable = m_bNotBlastable;
+    BOOL bNotBlastable = m_bNotBlastable;
     if (bNotBlastable)
     {
         return;

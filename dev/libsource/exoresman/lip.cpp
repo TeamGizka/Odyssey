@@ -58,10 +58,10 @@ CLIP::CLIP()
 // PC 0x0077FCC0 GOG 0x0077FAC0
 CLIP::~CLIP()
 {
-    if (m_bLipLoaded != 0)
+    if (m_bLipLoaded)
     {
         m_pRes->Release();
-        m_bLipLoaded = 0;
+        m_bLipLoaded = FALSE;
     }
 
     m_pLipData = 0;

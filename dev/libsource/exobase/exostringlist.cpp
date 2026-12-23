@@ -186,7 +186,7 @@ void CExoStringList::Delete(CExoString* pString)
 // PC 0x00634EA0 GOG 0x00634D90 Xbox 0x0014A280
 void CExoStringList::AddSorted(CExoString* pString)
 {
-    int bDone = FALSE;
+    BOOL bDone = FALSE;
     int nHigh = 0;
     int nLow = 0;
     int nCompare = 0;

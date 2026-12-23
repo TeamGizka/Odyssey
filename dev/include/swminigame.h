@@ -761,7 +761,7 @@ public:
     virtual void Die();
     virtual BOOL IsTargetting()  // PC 0x004065A0 GOG 0x00406570 Xbox 0x00316120
     {
-        return 0;
+        return FALSE;
     }
 
     void OnFire();
@@ -798,7 +798,7 @@ public:
     virtual void Die();
     virtual BOOL IsTargetting()  // PC 0x0065D0F0 GOG 0x0065CF00 Xbox 0x000A7970
     {
-        return 1;
+        return TRUE;
     }
 
     float SetSensingRadius(float fRadius);

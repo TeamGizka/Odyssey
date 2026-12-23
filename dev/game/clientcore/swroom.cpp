@@ -27,7 +27,7 @@ void CSWRoom::SetRoomEnvAudioProps(int nCount, CExoString* pasEnvAudio,
                                   int* panEnvAudio, float* pafEnvAudioVolume)
 {
     int i = 0;
-    if (GetNoWalkMesh() == 0)
+    if (!GetNoWalkMesh())
     {
         CExoString sRoomName;
         m_cResRef.CopyToString(sRoomName);

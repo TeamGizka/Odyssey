@@ -15,12 +15,12 @@
 #ifndef _XBOX
 void CSWGuiPortraitCharGen::OnLeftArrowPressed(CSWGuiControl* pControl)  // PC 0x006D2FC0 GOG 0x006D2D50
 {
-    HandleInputEvent(GUIEVENT_LEFT, TRUE);
+    HandleInputEvent(GUIEVENT_LEFT, 1);
 }
 // PC 0x006D2FD0 GOG 0x006D2D60
 void CSWGuiPortraitCharGen::OnRightArrowPressed(CSWGuiControl* pControl)
 {
-    HandleInputEvent(GUIEVENT_RIGHT, TRUE);
+    HandleInputEvent(GUIEVENT_RIGHT, 1);
 }
 #endif
 // PC 0x0076AAC0 GOG 0x0076A8E0 Xbox 0x00145830
@@ -91,7 +91,7 @@ void CSWGuiPortraitCharGen::UpdatePortraitButton()
             }
         }
     }
-    CResRef* pPortrait = &m_pCreature->GetPortrait(0);
+    CResRef* pPortrait = &m_pCreature->GetPortrait(FALSE);
     m_lblPortrait.m_cBorder.m_cParams.SetFillImage(*pPortrait, FALSE);
     if (g_bDo3DGUIs)
     {

@@ -400,7 +400,7 @@ void CSWMiniGame::Go()
 #ifdef _XBOX
         m_pImpactSound->Play(m_cMusicResRef, 11, FALSE, 1, FALSE);
 #else
-        m_pImpactSound->Play(m_cMusicResRef, 8, FALSE, 1, FALSE);
+        m_pImpactSound->Play(m_cMusicResRef, 8, FALSE, TRUE, FALSE);
 #endif
     }
 }
@@ -781,7 +781,7 @@ CSWMiniEnemy* CSWMiniGame::AddEnemy(CExoArrayList<CResRef>& lstModels,
             pTrack->SetPosition(pTrackInfo->m_vPosition);
         }
         pTrack->AttachToScene((Scene*)m_pArea->m_pScene);
-        pEnemy->SetTrack(pTrack, FALSE);
+        pEnemy->SetTrack(pTrack, 0);
     }
     m_lstEnemyIds.Add(pEnemy->m_nObjectId);
     return pEnemy;

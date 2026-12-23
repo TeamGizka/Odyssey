@@ -24,7 +24,7 @@ void CSWGuiTitleMusic::OnPlayPicked(CSWGuiControl* pControl)
                 StopMusic();
             }
             CResRef cSong(pInfo->m_sFileName);
-            m_pStreamingSound->Play(cSong, m_nMusicResType, FALSE, 1, FALSE);
+            m_pStreamingSound->Play(cSong, m_nMusicResType, FALSE, TRUE, FALSE);
             m_lblTrackName.m_cText.m_cParams.SetText(
                 m_pSelectedSong->m_cText.m_cParams.m_sText);
         }
@@ -67,7 +67,7 @@ void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
         StopMusic();
     }
     CResRef cSong(pInfo->m_sFileName);
-    m_pStreamingSound->Play(cSong, m_nMusicResType, FALSE, 1, FALSE);
+    m_pStreamingSound->Play(cSong, m_nMusicResType, FALSE, TRUE, FALSE);
     m_lblTrackName.m_cText.m_cParams.SetText(
         m_pSelectedSong->m_cText.m_cParams.m_sText);
     m_bPlaying = TRUE;
@@ -106,15 +106,15 @@ void CSWGuiTitleMusic::OnLoopPicked(CSWGuiControl* pControl)
         {
             m_pStreamingSound->SetLooping(FALSE);
             m_bLooping = FALSE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(FALSE, 0, 0);
+            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
+            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
         }
         else
         {
             m_pStreamingSound->SetLooping(TRUE);
             m_bLooping = TRUE;
-            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
-            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+            m_btnLoop.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
+            m_btnLoop.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
         }
     }
 }
@@ -215,7 +215,7 @@ void CSWGuiTitleMusic::PopulateSongList()
         pButton->SetFocusable(FALSE);
         aControls.Add(pButton);
     }
-    m_lbMusic.AddControls(aControls, 1, 0, 0);
+    m_lbMusic.AddControls(aControls, TRUE, FALSE, FALSE);
 }
 // PC 0x0074CD00 GOG 0x0074CB40
 CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
@@ -293,7 +293,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     {
         m_bPlanetUnlocked[nPlanet] = nUnlocked & (1 << nPlanet);
     }
-    m_bPlanetUnlocked[0] = 1;
+    m_bPlanetUnlocked[0] = TRUE;
 
     PopulateSongList();
     m_nNumSongs = m_lbMusic.GetNumItems();
@@ -315,7 +315,7 @@ CSWGuiTitleMusic::~CSWGuiTitleMusic()
     delete m_pStreamingSound;
     m_lMusic.RemoveAll();
     float fVolume = (float)m_nVolume / m_sldVolume.GetMaxValue();
-    g_pExoSound->SetMusicVolume(fVolume, 0);
+    g_pExoSound->SetMusicVolume(fVolume, FALSE);
     unsigned char nVolume = (unsigned char)m_nVolume;
     g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume = nVolume;
 }
@@ -496,7 +496,7 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
 // Xbox 0x0012C450
 void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
 {
-    int bNoRefresh = FALSE;
+    BOOL bNoRefresh = FALSE;
     if (m_lMusic.num >= 1 && pControl->m_bSelected)
     {
         if (!m_sCurrentSong.IsEmpty())
@@ -610,7 +610,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     {
         m_bPlanetUnlocked[nPlanet] = nUnlocked & (1 << nPlanet);
     }
-    m_bPlanetUnlocked[0] = 1;
+    m_bPlanetUnlocked[0] = TRUE;
 
     PopulateSongList();
     SetActiveControl(&m_btnPlay, FALSE);

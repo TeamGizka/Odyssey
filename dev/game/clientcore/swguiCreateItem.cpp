@@ -78,7 +78,7 @@ void CSWGuiCreateItemMenu::HandleInputEvent(int nEvent, int nState)
 // PC 0x0073E9B0 GOG 0x0073E7D0
 void CSWGuiCreateItemMenu::Back(CSWGuiControl* pControl)
 {
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->HideItemCreateMenu();
         g_pAppManager->m_pClientExoApp->GetInGameGui()->ShowDebugMenu();
@@ -89,7 +89,7 @@ void CSWGuiCreateItemMenu::ItemSubTypeMenu(CSWGuiControl* pControl)
 {
     unsigned long nSubType;
 
-    if (pControl->m_bSelected != 0)
+    if (pControl->m_bSelected)
     {
         g_pAppManager->m_pClientExoApp->GetInGameGui()->HideItemCreateMenu();
         nSubType = pControl->m_nID - 1;
@@ -154,7 +154,7 @@ CSWGuiCreateItemMenu::CSWGuiCreateItemMenu(CSWGuiManager* pManager)
     }
 
     CSWGuiListBox* pListBox = &m_lbOptions;
-    pListBox->AddControls(aControls, 1, 0, 0);
+    pListBox->AddControls(aControls, TRUE, FALSE, FALSE);
     pListBox->m_bLooping = 1;
     SetActiveControl(pListBox, FALSE);
     CenterPanel();

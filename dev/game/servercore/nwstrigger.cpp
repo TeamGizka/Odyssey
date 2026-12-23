@@ -101,7 +101,7 @@ void CSWSTrigger::CreateNewGeometry(float fRadius, const Vector& vPosition,
 // PC 0x00584860 GOG 0x005848E0 Xbox 0x0021D010
 BOOL CSWSTrigger::GetCanFireMineOnObject(OBJECT_ID oidObject, BOOL bForce)
 {
-    int bCanFire = TRUE;
+    BOOL bCanFire = TRUE;
     if (NWSTRIGGER_DEBUG)
     {
         EXOLOG("CSWSTrigger::GetCanFireMineOnObject() target area %d\n", GetTargetArea());
@@ -440,7 +440,7 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
                     vStart.m_fX, vStart.m_fY, vEnd.m_fX, vEnd.m_fY,
                     m_pvVertices[nPoint].m_fX, m_pvVertices[nPoint].m_fY,
                     m_pvVertices[nNextPoint].m_fX, m_pvVertices[nNextPoint].m_fY,
-                    &fIntersectionY, &fIntersectionX) == 1)
+                    &fIntersectionY, &fIntersectionX) == TRUE)
             {
                 return TRUE;
             }
@@ -450,7 +450,7 @@ BOOL CSWSTrigger::LineSegmentIntersectTrigger(const Vector& vStart,
 }
 // PC 0x005862D0 GOG 0x00586350 Xbox 0x0021EA20
 CSWSTrigger::CSWSTrigger(OBJECT_ID oidId)
-    : CSWSObject(CGameObject::OBJECT_TYPE_TRIGGER, oidId, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_TRIGGER, oidId, FALSE)
 {
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
     m_nAnimation = ANIMATION_COMBAT_READY;
@@ -802,7 +802,7 @@ BOOL CSWSTrigger::GetClosestPointWithinTrigger(const Vector& vPosition,
 // PC 0x00584EC0 GOG 0x00584F40 Xbox 0x0021D6B0
 BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     unsigned short nPortraitId =
         pRes->ReadFieldWORD(pStruct, "PortraitId", bSuccess,
@@ -924,7 +924,7 @@ BOOL CSWSTrigger::LoadTrigger(CResGFF* pRes, CResStruct* pStruct)
     m_lsLocalizedName = pRes->ReadFieldCExoLocString(pStruct, "LocalizedName", bSuccess,
                                                      CExoLocString());
     int nFaction = pRes->ReadFieldDWORD(pStruct, "Faction", bSuccess, 0);
-    if (bSuccess != FALSE)
+    if (bSuccess)
     {
         m_nFaction = nFaction;
     }

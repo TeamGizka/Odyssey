@@ -198,10 +198,10 @@ public:
             m_nExitState = EXITSTATE_REMOVE;
         }
     }
-    void StartLoadFromLayout(const CResRef& cLayout, BOOL bScalePosition = 1, BOOL bScaleSize = 1);
+    void StartLoadFromLayout(const CResRef& cLayout, BOOL bScalePosition = TRUE, BOOL bScaleSize = TRUE);
     void StopLoadFromLayout();
     void InitControl(CSWGuiControl& cControl, const CExoString& sName,
-                     BOOL bRequired, BOOL bScale = 1);
+                     BOOL bRequired, BOOL bScale = TRUE);
 
 #ifndef _XBOX
     BOOL m_bUseFont;

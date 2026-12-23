@@ -216,7 +216,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
 // PC 0x00507A30 GOG 0x004FFAE0 Xbox 0x001B64D0
 CSWSModule::~CSWSModule()
 {
-    if (m_bModuleLoadFinished == 0)
+    if (!m_bModuleLoadFinished)
         m_pRes->Release();
 
     while (m_lstPlayers.GetHeadPos() != NULL)
@@ -920,7 +920,7 @@ void CSWSModule::PostProcess()
 BOOL CSWSModule::SaveStatic(CERFFile* pERFFile, const CExoString& sFileType,
                             RESTYPE nResType, BOOL bIsGFF)
 {
-    int bCreated = FALSE;
+    BOOL bCreated = FALSE;
     BOOL bSuccess = TRUE;
     CRes* pModule = g_pExoResMan->GetResObject("Module", RESTYPE_IFO);
     CExoStringList* pResources = g_pExoResMan->GetResOfType(nResType, pModule);
@@ -2522,12 +2522,12 @@ BOOL CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
 // PC 0x00507700 GOG 0x004FF790 Xbox 0x001B63A0
 void CSWSModule::TimeStopSanityCheck()
 {
-    int bTimeStop = FALSE;
+    BOOL bTimeStop = FALSE;
     CExoLinkedList<OBJECT_ID>* pExclusionList =
         g_pAppManager->GetServerExoApp()->GetActiveExclusionList();
     CExoLinkedListNode* pPos = pExclusionList->GetHeadPos();
 
-    while (pPos != NULL && bTimeStop == FALSE)
+    while (pPos != NULL && !bTimeStop)
     {
         CSWSCreature* pCreature =
             g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(
@@ -2545,7 +2545,7 @@ void CSWSModule::TimeStopSanityCheck()
         }
         pExclusionList->GetNext(pPos);
     }
-    if (bTimeStop == FALSE)
+    if (!bTimeStop)
     {
         g_pAppManager->GetServerExoApp()->TogglePauseState(1);
     }

@@ -606,7 +606,7 @@ void CExoSoundInternal::SetMusicVolume(float fVolume, int nTemporary,
 // PC 0x00622650 GOG 0x00622620 Xbox 0x00161660
 void CExoSoundInternal::SetSoundEffectVolume(float fVolume, BOOL bFade)
 {
-    if (bFade == 0)
+    if (!bFade)
     {
         m_fSoundEffectVolume = fVolume;
     }
@@ -615,7 +615,7 @@ void CExoSoundInternal::SetSoundEffectVolume(float fVolume, BOOL bFade)
 // PC 0x00622670 GOG 0x00622640 Xbox 0x00161680
 void CExoSoundInternal::SetDialogVolume(float fVolume, BOOL bFade)
 {
-    if (bFade == 0)
+    if (!bFade)
     {
         m_fDialogVolume = fVolume;
     }
@@ -906,7 +906,7 @@ BOOL CExoSoundInternal::GetClosestRecentSound(
 void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  // PC 0x00622EA0 GOG 0x00622E20
                                             C3DVoice* p3DVoice)
 {
-    int nLoopCount = pSource->m_bLooping == 0;
+    int nLoopCount = pSource->m_bLooping == FALSE;
 
     p3DVoice->m_pSource = pSource;
     pSource->m_p3DVoice = p3DVoice;
@@ -995,7 +995,7 @@ void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  /
     {
         EXOLOG("CExoSoundInternal::PlaySourceOn2DVoice() playing %d\n", m_lstPlayingList.Contains(pSource));
     }
-    int nLoopCount = pSource->m_bLooping == 0;
+    int nLoopCount = pSource->m_bLooping == FALSE;
 
     pSource->m_p2DVoice = p2DVoice;
     p2DVoice->m_pSource = pSource;
@@ -1106,7 +1106,7 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x00623
         if (m_p3DOneShotStream != NULL)
         {
             m_p3DOneShotStream->SetPriorityGroup(nPriorityGroup);
-            m_p3DOneShotStream->Set3D(1);
+            m_p3DOneShotStream->Set3D(TRUE);
             m_p3DOneShotStream->SetPosition(vPosition);
             if (nVolume != 0)
             {
@@ -1116,7 +1116,7 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x00623
             float fMinVolumeDist = pGroup->m_fMinVolumeDist;
             float fMaxVolumeDist = pGroup->m_fMaxVolumeDist;
             m_p3DOneShotStream->SetDistance(fMaxVolumeDist, fMinVolumeDist);
-            nResult = m_p3DOneShotStream->Play(sResRef, RESTYPE_WAV, FALSE, 0, FALSE);
+            nResult = m_p3DOneShotStream->Play(sResRef, RESTYPE_WAV, FALSE, FALSE, FALSE);
         }
         return nResult;
     }
@@ -1125,7 +1125,7 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x00623
         CExoSoundSourceInternal* pSource = new CExoSoundSourceInternal(this);
         pSource->SetResRef(sResRef, FALSE);
         pSource->m_bPlayWhenFree = TRUE;
-        pSource->Set3D(1);
+        pSource->Set3D(TRUE);
         pSource->SetPriorityGroup(nPriorityGroup);
         pSource->SetPosition(vPosition);
         if (nVolume != 0)
@@ -2134,7 +2134,7 @@ void CExoSoundInternal::Render()  // PC 0x00625470 GOG 0x006253F0
         {
             pStreamingSoundSource->Update3DStream();
             pStreamingSoundSource->Play(pStreamingSoundSource->GetResRef(),
-                pStreamingSoundSource->GetResourceType(), 0, 0, 0);
+                pStreamingSoundSource->GetResourceType(), FALSE, FALSE, FALSE);
             pPos = RemoveFromNonPlayingStreamingLoopingList(
                 pStreamingSoundSource);
             if (pPos != NULL)
@@ -2168,9 +2168,9 @@ void CExoSoundInternal::Render()  // PC 0x00625470 GOG 0x006253F0
             float fDialogVolume = GetDialogVolume(FALSE);
             float fSoundEffectVolume = GetSoundEffectVolume(FALSE);
             float fMusicVolume = GetMusicVolume(FALSE);
-            SetDialogVolume(fDialogVolume - fFade * fDialogVolume, 1);
+            SetDialogVolume(fDialogVolume - fFade * fDialogVolume, TRUE);
             SetSoundEffectVolume(
-                fSoundEffectVolume - fFade * fSoundEffectVolume, 1);
+                fSoundEffectVolume - fFade * fSoundEffectVolume, TRUE);
             SetMusicVolume(fMusicVolume - fFade * fMusicVolume, 1, FALSE);
             ApplyNewVolume(1);
             if (fFade == 1.0f)
@@ -2209,8 +2209,8 @@ void CExoSoundInternal::Render()  // PC 0x00625470 GOG 0x006253F0
             float fDialogVolume = GetDialogVolume(FALSE);
             float fSoundEffectVolume = GetSoundEffectVolume(FALSE);
             float fMusicVolume = GetMusicVolume(FALSE);
-            SetDialogVolume(fFade * fDialogVolume, 1);
-            SetSoundEffectVolume(fFade * fSoundEffectVolume, 1);
+            SetDialogVolume(fFade * fDialogVolume, TRUE);
+            SetSoundEffectVolume(fFade * fSoundEffectVolume, TRUE);
             SetMusicVolume(fFade * fMusicVolume, 1, FALSE);
             ApplyNewVolume(1);
             if (fFade == 1.0f)
@@ -2242,7 +2242,7 @@ void CExoSoundInternal::Render()  // PC 0x00625470 GOG 0x006253F0
             {
                 pPos = RemoveFromDelayedOneShotList(pSoundSource);
                 pSoundSource->Play(FALSE, FALSE);
-                if (pSoundSource->GetRetryPlay() != 0)
+                if (pSoundSource->GetRetryPlay())
                 {
                     delete pSoundSource;
                     pSoundSource = NULL;
@@ -2990,7 +2990,7 @@ void CExoSoundInternal::ShutDown()  // Xbox 0x00161970
 void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  // Xbox 0x00161E50
                                             C3DVoice* p3DVoice)
 {
-    int bOneShot = pSource->m_bLooping == 0;
+    BOOL bOneShot = pSource->m_bLooping == 0;
 
     p3DVoice->m_pSource = pSource;
     pSource->m_p3DVoice = p3DVoice;
@@ -3078,7 +3078,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
 void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  // Xbox 0x00162150
                                             C2DVoice* p2DVoice)
 {
-    int bOneShot = pSource->m_bLooping == 0;
+    BOOL bOneShot = pSource->m_bLooping == 0;
 
     pSource->m_p2DVoice = p2DVoice;
     p2DVoice->m_pSource = pSource;

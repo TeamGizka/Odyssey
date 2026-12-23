@@ -145,7 +145,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Party(const CExoString& sMessage)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sMessage, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -160,7 +160,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Shout(const CExoString& sMessage)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sMessage, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -175,7 +175,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Talk(const CExoString& sMessage)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sMessage, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -190,7 +190,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Tell(unsigned long nPlayerId, const CEx
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sMessage.GetLength() + 12, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sMessage.GetLength() + 12, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(FALSE);
     WriteDWORD(nPlayerId, 32);
     WriteCExoString(sMessage, 32);
@@ -208,7 +208,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_TellName(const CExoString& sName,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sName.GetLength() + sMessage.GetLength() + 12, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sName.GetLength() + sMessage.GetLength() + 12, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(TRUE);
     WriteCExoString(sName, 32);
     WriteCExoString(sMessage, 32);
@@ -225,7 +225,7 @@ BOOL CSWCMessage::SendPlayerToServerChat_Whisper(const CExoString& sMessage)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sMessage.GetLength() + 4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sMessage, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -241,7 +241,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_MoveToArea(const CExoString& sArea,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(64, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(64, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sArea, 32);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
@@ -259,7 +259,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayerPathfindRule(unsigned char nRule
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(64, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(64, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nRule, 8);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -285,7 +285,7 @@ BOOL CSWCMessage::SendPlayerToServerModule_SaveGame(unsigned long nSlot,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(0x80, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(0x80, RECIPIENT_UNSPECIFIED, TRUE);
     WriteDWORD(nSlot, 32);
     WriteCExoString(sName, 32);
 #ifndef _XBOX
@@ -305,7 +305,7 @@ BOOL CSWCMessage::SendPlayerToServerModule_LoadGame(unsigned long nSlot,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(0x80, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(0x80, RECIPIENT_UNSPECIFIED, TRUE);
     WriteDWORD(nSlot, 32);
     WriteCExoString(sName, 32);
     WriteCExoString(sPath, 32);
@@ -335,7 +335,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePartVariation(OBJECT_ID oid
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR('V', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nPart, 8);
@@ -354,7 +354,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceHeadVariation(OBJECT_ID oid
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(2, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(2, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR('H', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nHeadVariation, 8);
@@ -372,7 +372,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceGender(OBJECT_ID oidObject,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(2, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(2, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR('G', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nGender, 8);
@@ -389,12 +389,12 @@ BOOL CSWCMessage::SendPlayerToServerGuiContainer_Close(
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidContainer);
     WriteBOOL(bTakeAll);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_GUI_CONTAINER, MESSAGE_GUI_CONTAINER_CLOSE, pBuffer, nSize);
 }
@@ -405,7 +405,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AssociateCommand(OBJECT_ID oidObject, 
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     WriteINT(nCommand, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -423,7 +423,7 @@ BOOL CSWCMessage::SendPlayerToServerSpellMemorize(unsigned char nA, OBJECT_ID oi
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nA, 8);
     WriteDWORD(oidObject, 32);
     WriteBYTE(nB, 8);
@@ -442,7 +442,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_LearnScroll(OBJECT_ID oidObject)
     unsigned char* pBuffer;
     unsigned long nSize = 20;
 
-    CreateWriteMessage(20, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(20, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -458,7 +458,7 @@ BOOL CSWCMessage::SendPlayerToServerSpellUnMemorize(unsigned char nA, unsigned c
     unsigned char* pBuffer;
     unsigned long nSize = 3;
 
-    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nA, 8);
     WriteBYTE(nB, 8);
     WriteBYTE(nC, 8);
@@ -479,7 +479,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpell(
     unsigned long nSize = 4;
     unsigned char* pBuffer;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     if (oidTarget != OBJECT_INVALID)
     {
         nFlags = 1;
@@ -527,7 +527,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CastSpellLikeAbility(OBJECT_ID oidObje
     unsigned long nSize = 4;
     unsigned char* pBuffer;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     if (oidTarget != OBJECT_INVALID)
     {
         nFlags = 1;
@@ -565,7 +565,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_CancelAction(unsigned short nGroupId,
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteWORD(nGroupId, 16);
     WriteWORD(nActionId, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -592,7 +592,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_SetPauseRequest(BOOL bPause)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(bPause);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -619,7 +619,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_MergeItem(OBJECT_ID oidObject, OBJECT_
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     WriteOBJECTIDClient(oidTarget);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -635,7 +635,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_SplitItem(OBJECT_ID oidItem, int nCoun
     unsigned char* pBuffer;
     unsigned long nSize = 6;
 
-    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidItem);
     WriteWORD(nCount, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -651,11 +651,11 @@ BOOL CSWCMessage::SendPlayerToServerInput_CancelDisguise(OBJECT_ID oidObject)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_CANCEL_DISGUISE, pBuffer, nSize);
 }
@@ -675,7 +675,7 @@ BOOL CSWCMessage::SendPlayerToServerGold_TransferGold(OBJECT_ID oidTarget,
     {
         nSize = 10;
     }
-    CreateWriteMessage(nSize, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(nSize, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidTarget);
     WriteINT(nAmount, 32);
     if (oidTarget == OBJECT_INVALID)
@@ -733,7 +733,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_RequestAdd(const CExoString& 
     unsigned char* pBuffer;
     unsigned long nSize = sString.GetLength() + sStringB.GetLength() + 4;
 
-    CreateWriteMessage(nSize, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(nSize, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sString, 32);
     WriteCExoString(sStringB, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -749,7 +749,7 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_RequestDelete(int nIndex, BOO
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteINT(nIndex, 32);
     WriteBOOL(bStrRef);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -767,7 +767,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_Item(unsigned char nA,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(10, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(10, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nA, 8);
     WriteBYTE(1, 8);
     WriteOBJECTIDClient(oidObject);
@@ -796,7 +796,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_Spell(unsigned char nA
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nA, 8);
     WriteBYTE(2, 8);
     WriteBYTE(nB, 8);
@@ -818,7 +818,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiQuickbar_SetButton_SpellLikeAbility(unsig
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(7, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(7, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nA, 8);
     WriteBYTE(44, 8);
     WriteDWORD(oidObject, 32);
@@ -842,7 +842,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinAdded(const Vector& vPosition, const C
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sString.GetLength() + 12, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sString.GetLength() + 12, RECIPIENT_UNSPECIFIED, TRUE);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
@@ -860,7 +860,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinRemoved(int nMapPin)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteINT(nMapPin, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -876,7 +876,7 @@ BOOL CSWCMessage::SendPlayerToServerMapPinChanged(const Vector& vPosition, const
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sNote.GetLength() + 16, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sNote.GetLength() + 16, RECIPIENT_UNSPECIFIED, TRUE);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteFLOAT(vPosition.m_fZ, 1.0f, 32);
@@ -895,7 +895,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_GetObjectDebugInfo(OBJECT_ID oidObject
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -922,7 +922,7 @@ BOOL CSWCMessage::SendPlayerToServerShutDownServer(BOOL bSave)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(bSave);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -951,14 +951,14 @@ BOOL CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(0x10, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(0x10, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidItem);
     WriteOBJECTIDClient(oidTarget);
     WriteOBJECTIDClient(oidOwner);
     WriteINT(nStack, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_GIVE_ITEM, pBuffer, nSize);
 }
@@ -988,7 +988,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oi
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidTarget);
     WriteOBJECTIDClient(oidKiller);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1010,7 +1010,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ToggleCombatDebugging(BOOL bEnable)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(bEnable);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1025,7 +1025,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ToggleMovementSpeedDebugging(BOOL bEna
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(bEnable);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1039,7 +1039,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiInventory_Status(int nStatus)
     unsigned char* pBuffer;
     unsigned long nSize = 1;
 
-    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nStatus == 1, 8);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1054,7 +1054,7 @@ BOOL CSWCMessage::SendPlayerToServerGuiCharacterSheet_Status(char nPanel, OBJECT
     unsigned char* pBuffer;
     unsigned long nSize = 5;
 
-    CreateWriteMessage(5, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(5, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR(nPanel, 8);
     WriteOBJECTIDClient(oidCreature);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1070,7 +1070,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_AlwaysRun(BOOL bAlwaysRun)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(bAlwaysRun);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1085,7 +1085,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Attack(OBJECT_ID oidTarget,
     unsigned char* pBuffer = NULL;
     unsigned long nSize = 6;
 
-    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidTarget);
     WriteWORD(nAction, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1102,7 +1102,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseFeat(unsigned short nFeat, unsigned
     unsigned char* pBuffer;
     unsigned long nSize = 18;
 
-    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, TRUE);
     WriteWORD(nFeat, 16);
     WriteWORD(nAction, 16);
     WriteOBJECTIDClient(oidTarget);
@@ -1121,7 +1121,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseSkill(unsigned char nSkill,
     unsigned char* pBuffer;
     unsigned long nSize = 18;
 
-    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nSkill, 8);
     WriteBYTE(nUseType, 8);
     WriteOBJECTIDClient(oidTarget);
@@ -1144,7 +1144,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseItem(OBJECT_ID oidItem,
     unsigned char* pBuffer;
     unsigned long nSize = 21;
 
-    CreateWriteMessage(21, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(21, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidItem);
     WriteBYTE(nPropertyIndex, 8);
     if (nSubIndex != 0xFF)
@@ -1190,12 +1190,12 @@ BOOL CSWCMessage::SendPlayerToServerInput_SwitchWeapons(OBJECT_ID oidCreature,
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidCreature);
     WriteOBJECTIDClient(nWeaponSet);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_SWITCH_WEAPONS, pBuffer, nSize);
 }
@@ -1206,12 +1206,12 @@ BOOL CSWCMessage::SendPlayerToServerInput_Stance(char nStance, OBJECT_ID oidObje
     unsigned char* pBuffer;
     unsigned long nSize = 5;
 
-    CreateWriteMessage(5, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(5, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR(nStance, 8);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_STANCE, pBuffer, nSize);
 }
@@ -1222,7 +1222,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_ToggleMode(unsigned char nMode, OBJECT
     unsigned char* pBuffer;
     unsigned long nSize = 1;
 
-    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nMode, 8);
     if (nMode == 5)
     {
@@ -1241,7 +1241,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Examine(OBJECT_ID oidObject)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1255,7 +1255,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UseObject(OBJECT_ID oidObject)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1271,7 +1271,7 @@ BOOL CSWCMessage::SendPlayerToServerParty_Action(OBJECT_ID oidTarget,
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidTarget);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1305,7 +1305,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_ChangeDoorState(OBJECT_ID oidDoor,
     unsigned char* pBuffer;
     unsigned long nSize = 6;
 
-    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidDoor);
     WriteWORD(nState, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1321,7 +1321,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_UnlockObject(OBJECT_ID oidObject,
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     WriteOBJECTIDClient(oidKey);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1337,7 +1337,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_LockObject(OBJECT_ID oidObject)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1351,11 +1351,11 @@ BOOL CSWCMessage::SendPlayerToServerInput_DoorSaber(OBJECT_ID oidDoor)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidDoor);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
-        return 0;
+        return FALSE;
     }
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_DOOR_SABER, pBuffer, nSize);
 }
@@ -1368,7 +1368,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_PlayAnimation(OBJECT_ID oidObject,
     unsigned char* pBuffer;
     unsigned long nSize = 18;
 
-    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, TRUE);
     WriteWORD(nAnimation, 16);
     WriteOBJECTIDClient(oidObject);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
@@ -1390,7 +1390,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_DriveControl(const Vector& vPosition,
     unsigned char* pBuffer;
     unsigned long nSize = 11;
 
-    CreateWriteMessage(11, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(11, RECIPIENT_UNSPECIFIED, TRUE);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     WriteWORD(nDirection, 12);
@@ -1436,7 +1436,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_WalkToWayPoint(OBJECT_ID oidArea, floa
     unsigned char* pBuffer;
     unsigned long nSize = 18;
 
-    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(18, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidArea);
     WriteFLOAT(fPositionX, 1.0f, 32);
     WriteFLOAT(fPositionY, 1.0f, 32);
@@ -1459,7 +1459,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_TurnOnSpot(const Vector& vPosition)
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);
     WriteFLOAT(vPosition.m_fY, 1.0f, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1477,7 +1477,7 @@ BOOL CSWCMessage::SendPlayerToServerInput_Dialog(OBJECT_ID oidObject)
         0)
     {
         unsigned long nSize = 4;
-        CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+        CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
         WriteOBJECTIDClient(oidObject);
         if (!GetWriteMessage(&pBuffer, &nSize))
         {
@@ -1507,7 +1507,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Drop(OBJECT_ID oidItem, float fPos
     unsigned char* pBuffer;
     unsigned long nSize = 16;
 
-    CreateWriteMessage(16, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(16, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidItem);
     WriteFLOAT(fPositionX, 1.0f, 32);
     WriteFLOAT(fPositionY, 1.0f, 32);
@@ -1525,7 +1525,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Equip(OBJECT_ID oidItem,
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidItem);
     WriteDWORD(nSlot, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1542,7 +1542,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_EquipToggle(OBJECT_ID oidObject,
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (oidTarget == CGameObjectArray::INVALIDOBJID)
     {
@@ -1567,7 +1567,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Pickup(OBJECT_ID oidObject,
     unsigned char* pBuffer;
     unsigned long nSize = 8;
 
-    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(8, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     WriteOBJECTIDClient(oidTarget);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1587,7 +1587,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     int nResult;
 
     nLength = nSize;
-    CreateWriteMessage(nSize + 4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(nSize + 4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteDWORD(nLength, 32);
     WriteVOIDPtr(pData, nLength);
     nResult = GetWriteMessage(&pBuffer, &nSize);
@@ -1609,7 +1609,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginServerCharacter(const CResRef& cR
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(16, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(16, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCResRef(cResRef, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1637,7 +1637,7 @@ BOOL CSWCMessage::SendPlayerToServerLogin_CharacterResponse(BOOL bSuccess)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(bSuccess);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1659,7 +1659,7 @@ BOOL CSWCMessage::SendPlayerToServer_RequestCharacterListUpdate(unsigned char nR
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(17, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(17, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBYTE(nResponse, 8);
     WriteCResRef(cResRef, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
@@ -1718,7 +1718,7 @@ BOOL CSWCMessage::SendPlayerToServer_LevelUp(CSWCLevelUpStats* pOldStats,
     unsigned char i;
     BOOL bFound;
 
-    CreateWriteMessage(100, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(100, RECIPIENT_UNSPECIFIED, TRUE);
     CSWCLevelUpStats& rNewStats = *pNewStats;
     WriteBYTE(rNewStats.GetClass(rNewStats.m_nClassCount - 1), 8);
     int nLevel = pNewStats->GetLevel();
@@ -1874,7 +1874,7 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Use(OBJECT_ID oidObject)
     unsigned char* pBuffer;
     unsigned long nSize = 4;
 
-    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1935,7 +1935,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget,
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(15, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(15, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidTarget);
     WriteSHORT(nVisualEffect, 16);
     WriteFLOAT(fDuration, 1.0f, 32);
@@ -1954,7 +1954,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_PonyRide()
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(TRUE);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -1969,7 +1969,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RainOfCows()
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(1, RECIPIENT_UNSPECIFIED, TRUE);
     WriteBOOL(TRUE);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -2023,7 +2023,7 @@ ConsoleFunc ConFmakesafe("makesafe", makesafe);
 
 char* DebugMode(char* szArgs)
 {
-    int bDebugMode = atoi(szArgs);
+    BOOL bDebugMode = atoi(szArgs);
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerCheat_DebugMode(bDebugMode);
     sprintf(cheatreturnvalue, "Success");
@@ -2045,7 +2045,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_SummonNasty(OBJECT_ID oidArea, unsigne
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(21, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(21, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidArea);
     WriteBYTE(nCount, 8);
     WriteCResRef(cResRef, 16);
@@ -2065,7 +2065,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_CastSpell(unsigned long nSpellId, cons
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(20, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(20, RECIPIENT_UNSPECIFIED, TRUE);
     if (oidTarget != OBJECT_INVALID)
     {
         nFlags = 1;
@@ -2101,7 +2101,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RunScript(const CExoString& sScript)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sScript.GetLength() + 4, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sScript.GetLength() + 4, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCExoString(sScript, 32);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -2117,7 +2117,7 @@ BOOL CSWCMessage::SendPlayerToServerDialog_Reply(OBJECT_ID oidObject, unsigned l
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(9, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(9, RECIPIENT_UNSPECIFIED, TRUE);
     WriteOBJECTIDClient(oidObject);
     WriteDWORD(nReplyIndex, 32);
     WriteBYTE(bEscape, 8);
@@ -2572,7 +2572,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePhenoType(OBJECT_ID oidObje
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(2, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(2, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR('T', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nPhenoType, 8);
@@ -2591,7 +2591,7 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePLTColor(OBJECT_ID oidObjec
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(3, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR('L', 8);
     WriteOBJECTIDClient(oidObject);
     WriteBYTE(nLayer, 8);
@@ -2609,7 +2609,7 @@ BOOL CSWCMessage::SendPlayerToServerQuickChat(unsigned short nQuickChat)
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(6, RECIPIENT_UNSPECIFIED, TRUE);
     WriteWORD(nQuickChat, 16);
     if (!GetWriteMessage(&pBuffer, &nSize))
     {
@@ -2625,7 +2625,7 @@ BOOL CSWCMessage::SendPlayerToServerCreature_Add(OBJECT_ID oidObject, const Vect
     unsigned char* pBuffer;
     unsigned long nSize;
 
-    CreateWriteMessage(sString.GetLength() + 17, RECIPIENT_UNSPECIFIED, 1);
+    CreateWriteMessage(sString.GetLength() + 17, RECIPIENT_UNSPECIFIED, TRUE);
     WriteCHAR('C', 8);
     WriteOBJECTIDClient(oidObject);
     WriteFLOAT(vPosition.m_fX, 1.0f, 32);

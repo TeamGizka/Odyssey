@@ -523,7 +523,7 @@ BOOL CERFFile::AddResource(char* sResRef, RESTYPE nResType, CRes* pRes)
 // Dead code: not in the PC executable
 BOOL CERFFile::RemoveResource(CExoString& sResRef, unsigned short nResType)
 {
-    int bRemoved = FALSE;
+    BOOL bRemoved = FALSE;
     CExoLinkedListNode* pPos = m_lstKeyList.GetHeadPos();
 
     while (pPos != NULL)
@@ -647,7 +647,7 @@ BOOL CERFFile::Finish()
 // Dead code: not in the PC executable
 BOOL CERFFile::Write(CExoString& sFileName)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     CExoFile file(sFileName, RESTYPE_SAV, "wb");
 
     if (file.FileOpened())

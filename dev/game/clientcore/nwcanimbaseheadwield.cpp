@@ -166,7 +166,7 @@ void CSWCAnimBaseHeadWield::HideHeadItem()
     CSWCItem* pItem = pApp->GetItemByGameObjectID(m_nHeadItem);
     if (pItem != NULL)
     {
-        CAurObject* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+        CAurObject* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
         if (pModel != NULL)
         {
             pModel->AttachToObject(NULL, NULL, Gob::ATTACH_NORMAL);
@@ -184,7 +184,7 @@ void CSWCAnimBaseHeadWield::ShowHeadItem()
         CSWCItem* pItem = pApp->GetItemByGameObjectID(m_nHeadItem);
         if (pItem != NULL)
         {
-            CAurObject* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, 1);
+            CAurObject* pModel = pItem->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
             if (pModel != NULL)
             {
                 pModel->AttachToObject(m_pHeadModel, "GoggleHook", Gob::ATTACH_NORMAL);
@@ -233,7 +233,7 @@ BOOL CSWCAnimBaseHeadWield::SetAnimation(unsigned short nAnimation,
                                                    fSpeed, nFlags, fTime) !=
                0 &&
            CSWCAnimBaseTW::SetAnimationInternal(m_pHeadModel, nAnimation,
-                                                fSpeed, nFlags, fTime) != 0;
+                                                fSpeed, nFlags, fTime);
 }
 // PC 0x006F3D50 GOG 0x006F3800 Xbox 0x000C26F0
 BOOL CSWCAnimBaseHeadWield::SetOverlayAnimation(unsigned short nAnimation,
@@ -276,7 +276,7 @@ BOOL CSWCAnimBaseHeadWield::SetAnimationVisemes(float* pfWeights,
             m_pHeadModel->StopOutOfOrderAnimation("talk");
         }
     }
-    return 1;
+    return TRUE;
 }
 // PC 0x006F3E90 GOG 0x006F3940 Xbox 0x000C2860
 void CSWCAnimBaseHeadWield::SetAlwaysRender(BOOL bAlwaysRender)
@@ -405,12 +405,12 @@ BOOL CSWCAnimBaseHeadWield::GetBoundingRect(CSWGuiExtent& extent)
         extentBody.m_nLeft = extentBody.m_nTop = extentBody.m_nWidth =
             extentBody.m_nHeight = 0;
         if (CSWCAnimBase::GetBoundingRect(m_pHeadModel, extentHead) != 0 &&
-            CSWCAnimBase::GetBoundingRect(extentBody) != 0)
+            CSWCAnimBase::GetBoundingRect(extentBody))
         {
             extent = CSWGuiExtent::Union(extentHead, extentBody);
-            return 1;
+            return TRUE;
         }
-        return 0;
+        return FALSE;
     }
     return CSWCAnimBase::GetBoundingRect(extent);
 }

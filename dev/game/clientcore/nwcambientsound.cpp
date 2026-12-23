@@ -234,7 +234,7 @@ void CSWCAmbientSound::PlayMusic(BOOL bPlay)
                         m_pMusicSource->SetPriorityGroup(
                             CExoStreamingSoundSource::PRIORITY_GROUP_MUSIC);
                     }
-                    else if (!m_pMusicSource->Play(m_MusicDay.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
+                    else if (!m_pMusicSource->Play(m_MusicDay.m_sSound, RESTYPE_BMU, FALSE, TRUE, FALSE))
                     {
                         m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
                     }
@@ -251,7 +251,7 @@ void CSWCAmbientSound::PlayMusic(BOOL bPlay)
                         m_pMusicSource->SetPriorityGroup(
                             CExoStreamingSoundSource::PRIORITY_GROUP_MUSIC);
                     }
-                    else if (!m_pMusicSource->Play(m_MusicNight.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
+                    else if (!m_pMusicSource->Play(m_MusicNight.m_sSound, RESTYPE_BMU, FALSE, TRUE, FALSE))
                     {
                         m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
                     }
@@ -408,7 +408,7 @@ void CSWCAmbientSound::PlayBattleMusic(BOOL bPlay)
             if (!m_pMusicSource->Play(m_BattleMusic.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
 #else
             CResRef cBattleResRef(m_BattleMusic.m_sSound);
-            if (!m_pMusicSource->Play(cBattleResRef, RESTYPE_BMU, FALSE, 1, FALSE))
+            if (!m_pMusicSource->Play(cBattleResRef, RESTYPE_BMU, FALSE, TRUE, FALSE))
 #endif
             {
                 m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
@@ -492,13 +492,13 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
                     {
                         CResRef cResRef(m_AmbientDay.m_sSound);
                         m_bAmbientFallback =
-                            !m_pAmbientSource->Play(cResRef, RESTYPE_MP3, FALSE, 1, FALSE);
+                            !m_pAmbientSource->Play(cResRef, RESTYPE_MP3, FALSE, TRUE, FALSE);
                     }
                     if (m_bAmbientFallback)
                     {
                         CResRef cResRef(m_AmbientDay.m_sSound);
                         m_bAmbientFallback =
-                            !m_pAmbientSource->Play(cResRef, RESTYPE_WAV, FALSE, 1, FALSE);
+                            !m_pAmbientSource->Play(cResRef, RESTYPE_WAV, FALSE, TRUE, FALSE);
                     }
                 }
                 else
@@ -508,13 +508,13 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
                     {
                         CResRef cResRef(m_AmbientNight.m_sSound);
                         m_bAmbientFallback =
-                            !m_pAmbientSource->Play(cResRef, RESTYPE_MP3, FALSE, 1, FALSE);
+                            !m_pAmbientSource->Play(cResRef, RESTYPE_MP3, FALSE, TRUE, FALSE);
                     }
                     if (m_bAmbientFallback)
                     {
                         CResRef cResRef(m_AmbientNight.m_sSound);
                         m_bAmbientFallback =
-                            !m_pAmbientSource->Play(cResRef, RESTYPE_WAV, FALSE, 1, FALSE);
+                            !m_pAmbientSource->Play(cResRef, RESTYPE_WAV, FALSE, TRUE, FALSE);
                     }
                 }
 #endif
@@ -681,9 +681,9 @@ void CSWCAmbientSound::PlayStinger(CSWCAmbientSoundTrack* pTrack)
             m_pStingerSource = new CExoStreamingSoundSource(TRUE);
             m_pStingerSource->SetPriorityGroup(
                 CExoStreamingSoundSource::PRIORITY_GROUP_STINGER);
-            if (!m_pStingerSource->Play(cStinger, RESTYPE_BMU, FALSE, 1, FALSE))
+            if (!m_pStingerSource->Play(cStinger, RESTYPE_BMU, FALSE, TRUE, FALSE))
             {
-                if (!m_pStingerSource->Play(cStinger, RESTYPE_WAV, FALSE, 0, FALSE))
+                if (!m_pStingerSource->Play(cStinger, RESTYPE_WAV, FALSE, FALSE, FALSE))
                 {
                     delete m_pStingerSource;
                     m_pStingerSource = NULL;
@@ -837,7 +837,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
     {
         if (m_bBattlePlaying)
         {
-            if (!m_pMusicSource->Play(m_BattleMusic.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
+            if (!m_pMusicSource->Play(m_BattleMusic.m_sSound, RESTYPE_BMU, FALSE, TRUE, FALSE))
             {
                 m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
             }
@@ -847,7 +847,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
         {
             if (m_bDaytime)
             {
-                if (!m_pMusicSource->Play(m_AmbientDay.m_sSound, RESTYPE_WAV, FALSE, 1, FALSE))
+                if (!m_pMusicSource->Play(m_AmbientDay.m_sSound, RESTYPE_WAV, FALSE, TRUE, FALSE))
                 {
                     m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
                 }
@@ -855,7 +855,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
             }
             else
             {
-                if (!m_pMusicSource->Play(m_AmbientNight.m_sSound, RESTYPE_WAV, FALSE, 1, FALSE))
+                if (!m_pMusicSource->Play(m_AmbientNight.m_sSound, RESTYPE_WAV, FALSE, TRUE, FALSE))
                 {
                     m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
                 }
@@ -866,7 +866,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
         {
             if (m_bDaytime)
             {
-                if (!m_pMusicSource->Play(m_MusicDay.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
+                if (!m_pMusicSource->Play(m_MusicDay.m_sSound, RESTYPE_BMU, FALSE, TRUE, FALSE))
                 {
                     m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
                 }
@@ -874,7 +874,7 @@ void CSWCAmbientSound::PlayTruncated(BOOL bPlay, CSWCAmbientSoundPriority nPrior
             }
             else
             {
-                if (!m_pMusicSource->Play(m_MusicNight.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
+                if (!m_pMusicSource->Play(m_MusicNight.m_sSound, RESTYPE_BMU, FALSE, TRUE, FALSE))
                 {
                     m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
                 }

@@ -251,7 +251,7 @@ void CSWGuiSlider::Initialize(const CSWGuiExtent& cExtent,
     m_cTrack.Initialize(m_cExtent, cTrack);
     m_cThumb.Initialize(m_cExtent, cThumb);
     Vector vColor(1.0f, 1.0f, 1.0f);
-    CSWGuiImageParams cParams(cImage, 0, 0, 0.0f, 18, 1.0f, vColor);
+    CSWGuiImageParams cParams(cImage, FALSE, 0, 0.0f, 18, 1.0f, vColor);
     m_cImage.Initialize(m_cExtent, cParams);
     SetExtent(m_cExtent);
 }
@@ -439,7 +439,7 @@ void CSWGuiEditbox::Load(CResGFF* pGFF, CResStruct& cStruct)
 void CSWGuiNavigable::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
     CResStruct cMoveTo;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pGFF->GetStructFromStruct(&cMoveTo, &cStruct, "MOVETO"))
     {
@@ -565,7 +565,7 @@ CSWGuiNavigable::CSWGuiNavigable()
 // PC 0x0041B2D0 GOG 0x0041B2C0 Xbox 0x00333410
 void CSWGuiControl::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cExtent.Load(pGFF, cStruct);
     SetExtent(m_cExtent);
@@ -606,7 +606,7 @@ CSWGuiSlider::CSWGuiSlider()
 // PC 0x0041B5B0 GOG 0x0041B5A0 Xbox 0x003348E0
 void CSWGuiProgressBar::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cFill.Load(pGFF, cStruct, "PROGRESS");
     SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess, 0));
@@ -617,7 +617,7 @@ void CSWGuiProgressBar::Load(CResGFF* pGFF, CResStruct& cStruct)
 // PC 0x0041B6C0 GOG 0x0041B6B0 Xbox 0x00334F20
 void CSWGuiScrollBar::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cArrow.Load(pGFF, cStruct, "DIR");
@@ -646,7 +646,7 @@ CSWGuiButtonToggle::CSWGuiButtonToggle()
 // PC 0x0041C540 GOG 0x0041C530 Xbox 0x003343C0
 void CSWGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cToggleBorder.Load(pGFF, cStruct, "SELECTED");
     m_cToggleHilite.Load(pGFF, cStruct, "HILIGHTSELECTED");
@@ -656,7 +656,7 @@ void CSWGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
 // PC 0x0041C630 GOG 0x0041C620 Xbox 0x003346C0
 void CSWGuiSlider::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_cTrack.Load(pGFF, cStruct, "BORDER");
     m_cThumb.Load(pGFF, cStruct, "HILIGHT");
@@ -686,7 +686,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
 {
     if (nState)
     {
-        int bChanged = 0;
+        BOOL bChanged = FALSE;
         switch (nEvent)
         {
         case GUIEVENT_UP:
@@ -702,7 +702,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
                 else if (m_lItems.num != 0)
                 {
                     SetSelectedControl(0, FALSE);
-                    bChanged = 1;
+                    bChanged = TRUE;
                 }
             }
             else if (IsOversized())
@@ -714,7 +714,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             else if (m_nSelectedItem > 0)
             {
                 SetSelectedControl(m_nSelectedItem - 1, TRUE);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             else if (m_bLooping)
             {
@@ -722,7 +722,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             break;
 
@@ -739,7 +739,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
                 else if (m_lItems.num != 0)
                 {
                     SetSelectedControl(0, TRUE);
-                    bChanged = 1;
+                    bChanged = TRUE;
                 }
             }
             else if (IsOversized())
@@ -751,7 +751,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             else if (m_nSelectedItem < m_lItems.num - 1)
             {
                 SetSelectedControl(m_nSelectedItem + 1, TRUE);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             else if (m_bLooping)
             {
@@ -759,7 +759,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             break;
 #ifndef _XBOX
@@ -1105,7 +1105,7 @@ void CSWGuiListBox::OrganizeUnequal()  // PC 0x00419830 GOG 0x00419820
     if (m_bTopAnchored)
     {
         int nNext = m_nTopVisibleItem + 1;
-        int bAllFit = 1;
+        BOOL bAllFit = TRUE;
         if (nNext < nItems)
         {
             CSWGuiControl** ppItem = &m_lItems[nNext];
@@ -1116,7 +1116,7 @@ void CSWGuiListBox::OrganizeUnequal()  // PC 0x00419830 GOG 0x00419820
                 if (pExtent->m_nHeight + pExtent->m_nTop > nViewHeight)
                 {
                     m_nBottomVisibleItem = nNext - 1;
-                    bAllFit = 0;
+                    bAllFit = FALSE;
                     break;
                 }
             }
@@ -1285,7 +1285,7 @@ CSWGuiControl* CSWGuiListBox::HitCheckMouseLocal(int* pnIndex)  // PC 0x00419E10
 // PC 0x00419EF0 GOG 0x00419EE0
 int CSWGuiListBox::GetIsSelectable()
 {
-    int bSelectable = 0;
+    BOOL bSelectable = FALSE;
 
 #ifndef _XBOX
     if (!m_bEnabled)
@@ -1304,7 +1304,7 @@ int CSWGuiListBox::GetIsSelectable()
         {
             if (pControl->GetIsSelectable())
             {
-                bSelectable = 1;
+                bSelectable = TRUE;
             }
         }
 #endif
@@ -1789,7 +1789,7 @@ void CSWGuiEditbox::HandleKeyPress(int nKey)
 // PC 0x00417E10 GOG 0x00417E40
 void CSWGuiEditbox::SetFocus()
 {
-    HandleFocusChange(1);
+    HandleFocusChange(TRUE);
 }
 // PC 0x00417E20 GOG 0x00417E50
 int CSWGuiEditbox::GetIsSelectable()
@@ -1809,7 +1809,7 @@ void CSWGuiEditbox::HandleLMouseDown()
     if (m_bEnabled)
     {
         HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
-        HandleFocusChange(1);
+        HandleFocusChange(TRUE);
         g_pGuiMan->CaptureMouse(this, CSWGuiManager::MOUSECAPTURE_LEFT);
     }
 #endif
@@ -2099,7 +2099,7 @@ void CSWGuiControl::Load(CSWGuiObject* pParent, CResGFF* pGFF,
                          CResList& lControls, const CExoString& sName)
 {
     CResStruct cStruct;
-    int bSuccess;
+    BOOL bSuccess;
 
     m_pOwner = pParent;
     int nCount = pGFF->GetListCount(&lControls);
@@ -2265,7 +2265,7 @@ void CSWGuiSlider::HandleInputEvent(int nEvent, int nState)
 {
     if (nState)
     {
-        int bChanged = 0;
+        BOOL bChanged = FALSE;
         if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
             switch (nEvent)
@@ -2521,7 +2521,7 @@ void CSWGuiListBox::Draw(float fElapsed)  // PC 0x0041ADF0 GOG 0x0041ADE0 Xbox 0
 void CSWGuiListBox::LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct)  // PC 0x0041CDF0 GOG 0x0041CDE0
 {
     CResStruct cProtoItem;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (pGFF->GetStructFromStruct(&cProtoItem, &cStruct, "PROTOITEM"))
     {
@@ -2553,13 +2553,13 @@ void CSWGuiListBox::LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct)  // PC 0x0
 // PC 0x0041CFC0 GOG 0x0041CFB0 Xbox 0x00337400
 void CSWGuiListBox::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     m_cBorder.Load(pGFF, cStruct, "BORDER");
     m_cScrollBar.Load(this, pGFF, cStruct, "SCROLLBAR");
     SetScrollBarOnLeft(pGFF->ReadFieldBYTE(&cStruct, "LEFTSCROLLBAR", bSuccess, 1));
     SetPadding(pGFF->ReadFieldINT(&cStruct, "PADDING", bSuccess, 0));
     m_vColor = pGFF->ReadFieldVector(&cStruct, "COLOR", bSuccess, Vector(0.0f, 0.0f, 0.0f));
-    int bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess, 0);
+    BOOL bLooping = pGFF->ReadFieldBYTE(&cStruct, "LOOPING", bSuccess, 0);
     m_bLooping = bLooping;
     CSWGuiNavigable::Load(pGFF, cStruct);
     LoadProtoItem(pGFF, cStruct);
@@ -2737,7 +2737,7 @@ int CSWGuiControl::DisplayToolTip()
             m_nToolTipInputEvent, g_pAppManager->GetClientExoApp()->GetInputClass());
         if (pEvent != NULL)
         {
-            int bFound;
+            BOOL bFound;
             {
                 CExoString sColumn("KeyNameStrRef");
                 unsigned long nControl = pEvent->m_nControl;
@@ -3283,15 +3283,15 @@ void CSWGuiScrollBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418D10 G
 // PC 0x00418F80 GOG 0x00418F70 Xbox 0x00334DB0
 void CSWGuiScrollBar::Draw(float fElapsed)
 {
-    int bTopArrowOn = 0;
-    int bBottomArrowOn = 0;
+    BOOL bTopArrowOn = FALSE;
+    BOOL bBottomArrowOn = FALSE;
     switch (m_bDrawMode)
     {
     case 0:
         m_cBorder.Draw(fElapsed);
         m_cThumb.Draw(fElapsed);
-        bTopArrowOn = 1;
-        bBottomArrowOn = 1;
+        bTopArrowOn = TRUE;
+        bBottomArrowOn = TRUE;
         break;
     case 1:
         bTopArrowOn = GetTopArrowOn();
@@ -3335,7 +3335,7 @@ void CSWGuiScrollBar::Initialize(const CSWGuiExtent& cExtent,
     m_cExtent = cExtent;
     m_cBorder.Initialize(m_cExtent, cBorder);
     Vector vColor(1.0f, 1.0f, 1.0f);
-    CSWGuiImageParams cParams(CResRef(), 0, 0, 0.0f, 18, 1.0f, vColor);
+    CSWGuiImageParams cParams(CResRef(), FALSE, 0, 0.0f, 18, 1.0f, vColor);
     cParams.SetImage(sArrow, FALSE);
     m_cArrow.Initialize(m_cExtent, cParams);
     cParams.SetImage(sThumb, FALSE);
@@ -3629,7 +3629,7 @@ void CSWGuiListBox::OrganizeUnequal()  // Xbox 0x00335410
     if (m_bTopAnchored)
     {
         int nNext = m_nTopVisibleItem + 1;
-        int bAllFit = 1;
+        BOOL bAllFit = TRUE;
         if (nNext < nItems)
         {
             CSWGuiControl** ppItem = &m_lItems[nNext];
@@ -3640,7 +3640,7 @@ void CSWGuiListBox::OrganizeUnequal()  // Xbox 0x00335410
                 if (pExtent->m_nHeight + pExtent->m_nTop > nViewHeight)
                 {
                     m_nBottomVisibleItem = nNext - 1;
-                    bAllFit = 0;
+                    bAllFit = FALSE;
                     break;
                 }
             }
@@ -3798,7 +3798,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
 {
     if (nState)
     {
-        int bChanged = 0;
+        BOOL bChanged = FALSE;
         switch (nEvent)
         {
         case GUIEVENT_DOWN:
@@ -3814,7 +3814,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
                 else if (m_lItems.num != 0)
                 {
                     SetSelectedControl(0, TRUE);
-                    bChanged = 1;
+                    bChanged = TRUE;
                 }
             }
             else if (IsOversized())
@@ -3826,7 +3826,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
             else if (m_nSelectedItem < m_lItems.num - 1)
             {
                 SetSelectedControl(m_nSelectedItem + 1, TRUE);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             else if (m_bLooping)
             {
@@ -3834,7 +3834,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             break;
 
@@ -3851,7 +3851,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
                 else if (m_lItems.num != 0)
                 {
                     SetSelectedControl(0, FALSE);
-                    bChanged = 1;
+                    bChanged = TRUE;
                 }
             }
             else if (IsOversized())
@@ -3863,7 +3863,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
             else if (m_nSelectedItem > 0)
             {
                 SetSelectedControl(m_nSelectedItem - 1, TRUE);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             else if (m_bLooping)
             {
@@ -3871,7 +3871,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
                 if (m_pOwner && m_pOwner->AsSWGuiPanel())
                     g_pExoInput->ClearEventRepeat(
                         m_pOwner->AsSWGuiPanel()->m_pManager->m_nLastInputEvent);
-                bChanged = 1;
+                bChanged = TRUE;
             }
             break;
         }

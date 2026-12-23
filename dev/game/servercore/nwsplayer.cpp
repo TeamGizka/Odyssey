@@ -480,7 +480,7 @@ CLastUpdateObject* CSWSPlayer::GetLastUpdateObject(OBJECT_ID oidObject)
 // PC 0x0059E330 GOG 0x0059E3A0 Xbox 0x001E16C0
 BOOL CSWSPlayer::PackCreatureIntoMessage()
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
     CResGFF* pGFF = new CResGFF;
     CResStruct* pStruct = new CResStruct;
@@ -509,7 +509,7 @@ BOOL CSWSPlayer::PackCreatureIntoMessage()
                 pCreature->m_pStats->UpdateCombatInformation();
             }
             pMessage->CreateWriteMessage(CHARACTER_MESSAGE_INITIAL_SIZE,
-                                         CSWMessage::RECIPIENT_UNSPECIFIED, 1);
+                                         CSWMessage::RECIPIENT_UNSPECIFIED, TRUE);
             pCreature->SaveCreature(pGFF, pStruct);
             sFileName = "TEMP:temp_charfile";
             pGFF->WriteGFFFile(sFileName, RESTYPE_BIC);

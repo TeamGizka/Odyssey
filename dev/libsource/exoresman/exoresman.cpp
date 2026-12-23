@@ -259,7 +259,7 @@ int CExoResMan::FindModuleDownloadedPkg(const CExoString& sModuleName)  // PC 0x
 // PC 0x004088D0 GOG 0x004088A0 Xbox 0x001545B0
 CExoResMan::~CExoResMan()
 {
-    m_bExitAsyncThread = 1;
+    m_bExitAsyncThread = TRUE;
     ResumeThread(m_hAsyncThread);
 
     if (m_hAsyncThread != INVALID_HANDLE_VALUE)
@@ -732,7 +732,7 @@ int CExoResMan::Release(CRes* pRes)
 // PC 0x00408FA0 GOG 0x00408F70 Xbox 0x00154D50
 void CExoResMan::Update(unsigned long nTime)
 {
-    int bStarted;
+    BOOL bStarted;
 
     if (m_bUpdateDisabled)
     {
@@ -806,7 +806,7 @@ void CExoResMan::Update(unsigned long nTime)
 // PC 0x00409090 GOG 0x00409060 Xbox 0x00154E40
 BOOL CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
 {
-    int bResult;
+    BOOL bResult;
 
     switch (pRes->GetID() >> 30)
     {
@@ -2353,12 +2353,12 @@ BOOL CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (pRes->m_nFlags & 0x4)
     {
-        return 0;
+        return FALSE;
     }
 
     CExoKeyTable* pTable;
@@ -2388,7 +2388,7 @@ BOOL CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
         pTable = m_lstResourceImages.GetNext(pPos);
     }
 
-    return 0;
+    return FALSE;
 }
 // PC 0x00408010 GOG 0x00407FE0 Xbox 0x00153C30
 BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
@@ -2828,7 +2828,7 @@ BOOL CExoResMan::CreateDirectory2(const CExoString& sPath)
 
     if (sFullPath.GetLength() == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     return CreateDirectoryA(sFullPath.CStr(), NULL);
@@ -3644,13 +3644,13 @@ BOOL CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
 // PC 0x00408740 GOG 0x00408710 Xbox 0x001542E0
 BOOL CExoResMan::ServiceCurrentAsyncRes()
 {
-    int bServiced = FALSE;
+    BOOL bServiced = FALSE;
 
     CExoKeyTable* pTable = GetTable(m_pCurrentAsyncRes);
 
     if (pTable == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     switch (m_pCurrentAsyncRes->GetID() >> 30)

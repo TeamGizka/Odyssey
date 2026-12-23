@@ -1327,7 +1327,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
 
 void KOTOR_LAUNCH_OPTIONS_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbox 0x000DF1E0
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResList lstMoviesShown;
     CResStruct stMovieShown;
 
@@ -1383,7 +1383,7 @@ void KOTOR_LAUNCH_OPTIONS_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)
 
 void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbox 0x000E19C0
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct stSub;
 
     m_nModuleTrans = pRes->ReadFieldDWORD(&stStruct, "MODULETRANS", bSuccess, m_nModuleTrans);
@@ -1669,7 +1669,7 @@ void CSWGuiSaveLoad::VerifyLoadGame(CSWGuiControl* pControl)
 // PC 0x00708920 GOG 0x00708660
 inline void KOTOR_AUTOSAVE_PARAMS::LoadFromGFF(CResGFF* pGFF, CResStruct& cStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     if (SWGUISAVELOAD_DEBUG)
     {
@@ -1790,7 +1790,7 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     }
 #endif
     CSWGuiButton* pProto = m_lbSaveGames.m_pProtoItem->AsButton();
-    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
+    pProto->m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
 #ifdef _XBOX
 
     g_pExoBase->m_pcExoAliasList->Add("SAVES", "U:\\");
@@ -2083,7 +2083,7 @@ void CSWGuiSaveLoad::PopulateGameLB()
     }
     if (lControls.num > 0)
     {
-        m_lbSaveGames.AddControls(lControls, 1, 0, 0);
+        m_lbSaveGames.AddControls(lControls, TRUE, FALSE, FALSE);
         m_lbSaveGames.SetSelectedControl(m_lbSaveGames.GetControl(0), FALSE);
         SetActiveControl(&m_lbSaveGames, FALSE);
     }
@@ -2236,11 +2236,11 @@ void CSWGuiSaveLoad::LoadPCAutoSave(const CExoString& sModuleName)  // PC 0x0070
 // PC 0x0070B0D0 GOG 0x0070AE10 Xbox 0x000E4980
 void CSWGuiSaveLoad::DeleteGame(CSWGuiControl* pControl)
 {
-    int bSelected;
+    BOOL bSelected;
     CSWGuiMessageBox* pMessageBox;
 
     bSelected = pControl->m_bSelected;
-    if (bSelected != FALSE)
+    if (bSelected)
     {
         pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
@@ -2764,7 +2764,7 @@ BOOL CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x0070B380 GOG 0
 #ifndef _XBOX
 void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x0070B710 GOG 0x0070B450
 {
-    int bSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
     int nOptionsSpace = 0;
     if (bSelected)
     {
@@ -2960,7 +2960,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x0070C600 GOG 0x0070C350
     CExoString sGameDirectory;
 
     g_pExoBase->GetDirectoryList(&lDirectories, "SAVES:", RESTYPE_INVALID, TRUE, 1);
-    if (g_pExoResMan->CreateDirectory2("TEMP:") == 0)
+    if (!g_pExoResMan->CreateDirectory2("TEMP:"))
     {
         g_pExoResMan->CleanDirectory("TEMP:", FALSE, FALSE);
     }

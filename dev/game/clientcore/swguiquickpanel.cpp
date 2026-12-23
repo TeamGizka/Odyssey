@@ -137,7 +137,7 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
         int nResult = pControl->m_bSelected;
         if (nResult != 0)
 #else
-        if (pControl->m_bSelected != 0)
+        if (pControl->m_bSelected)
 #endif
         {
             CSWGuiPortraitCharGen* pPortrait =
@@ -190,7 +190,7 @@ void CSWGuiQuickPanel::OnSelectPlayButton(CSWGuiControl* pControl)
     if (m_nState >= 2)
 #endif
     {
-        if (pControl->m_bSelected != 0)
+        if (pControl->m_bSelected)
         {
             m_pMainCharGen->BeginPlayGame();
         }
@@ -313,7 +313,7 @@ CSWGuiQuickPanel::CSWGuiQuickPanel(CSWGuiManager* pManager,
     {
         sName.Format("LBL_%d", i + 1);
         InitControl(m_lblHilight[i], sName, TRUE);
-        m_lblHilight[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 0, 1);
+        m_lblHilight[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, FALSE, TRUE);
         sName.Format("BTN_STEPNAME%d", i + 1);
         InitControl(m_btnStep[i], sName, TRUE);
         sName.Format("LBL_NUM%d", i + 1);

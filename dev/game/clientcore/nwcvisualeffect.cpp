@@ -391,7 +391,7 @@ void CSWCVisualEffect::SetAnimation(unsigned short nAnimation)
         m_pSoundSource = new CExoSoundSource(sSound);
         if (m_pSoundSource != NULL)
         {
-            m_pSoundSource->Set3D(1);
+            m_pSoundSource->Set3D(TRUE);
             m_pSoundSource->SetPriorityGroup(CExoSound::PRIORITY_GROUP_VISUAL_EFFECT);
             m_pSoundSource->SetLooping(TRUE);
             m_pSoundSource->Play();
@@ -461,7 +461,7 @@ void CSWCVisualEffect::AIUpdate()
             {
                 if (m_bOneShot)
                 {
-                    m_nDuration = m_bNoExpirationDelay != 0 ? 0 : 3000;
+                    m_nDuration = m_bNoExpirationDelay ? 0 : 3000;
                     m_bDurationActive = TRUE;
                 }
                 else

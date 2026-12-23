@@ -18,7 +18,7 @@
 
 // PC 0x00570AE0 GOG 0x00570C10 Xbox 0x0025DC60
 CSWSStore::CSWSStore(OBJECT_ID oidStore)
-    : CSWSObject(CGameObject::OBJECT_TYPE_STORE, oidStore, 0)
+    : CSWSObject(CGameObject::OBJECT_TYPE_STORE, oidStore, FALSE)
 {
     m_nInventoryIndex = 0;
     m_pItemRepository = new CItemRepository(m_nId, FALSE);
