@@ -47,7 +47,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         m_btnRemap.SetMouseEnabled(FALSE);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->m_pGuiManager->IsGameSceneSaved())
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
         pButton->m_cText.SetStrRef(115254);
@@ -78,15 +78,15 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         if (nList != STYLE_LIST_ICONS && !pPlayer->GetLevelUpDisabled())
             m_lbStances[nList].AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
         m_lbStances[nList].SetClickSelectItems(TRUE);
-        m_lbStances[nList].m_bActivateSelection = TRUE;
+        m_lbStances[nList].SetActivateSelection(TRUE);
     }
     StopLoadFromLayout();
-    SetActiveControl(pPlayer->GetLevelUpDisabled() ? &m_btnBack : &m_btnInfo, FALSE);
+    if (pPlayer->GetLevelUpDisabled())
+        SetActiveControl(&m_btnBack, FALSE);
+    else
+        SetActiveControl(&m_btnInfo, FALSE);
     LoadPage();
 }
-
-
-
 // PC 0x0057B670
 void CPanelStyle::OnActionButton(CGuiControl* pControl, long nParam)
 {
