@@ -3166,7 +3166,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_bConversationPaused = FALSE;
     m_bInConversation = 0;
 
-    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+    CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
     if (pTarget == NULL)
     {
         return FALSE;
@@ -3253,7 +3253,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         m_pConversation->m_nPlayerGender = pTarget->GetGender();
         m_pConversation->m_oidPlayer = oidTarget;
-        g_pAppBase->GetCampaign()->StartCutscene(GetParent()->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
+        g_pAppBase->m_pCampaign->StartCutscene(GetParent()->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
     }
     else
     {
@@ -3279,14 +3279,14 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         GetParent()->SoundSource_PlaySoundSet(SOUNDSET_HELLO);
     }
-    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
     if (m_oidOwnerForCamera != CObjectId::INVALID_OID.m_nId)
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanLocationOnConversation(m_oidOwnerForCamera);
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->SetHenchmanLocationOnConversation(m_oidOwnerForCamera);
     }
     else
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanLocationOnConversation(GetParent()->m_oidSelf);
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->SetHenchmanLocationOnConversation(GetParent()->m_oidSelf);
     }
     return bResult;
 }
@@ -3306,7 +3306,7 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->SetVisible(bVisible);
         ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->SetText(m_pParent->m_oidSelf.GetId(), sText, oidListener, nGender, bBark);
     }
-    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.GetId())
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
     }
@@ -3336,11 +3336,11 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
     {
         if (sSound.IsEmpty())
         {
-            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.m_nId, sVoice, FALSE);
+            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.GetId(), sVoice, FALSE);
         }
         else
         {
-            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.m_nId, sSound, TRUE);
+            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.GetId(), sSound, TRUE);
         }
     }
     CObjectId oidOwner(m_oidConversationOwner);

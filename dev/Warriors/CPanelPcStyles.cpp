@@ -47,7 +47,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         m_btnRemap.SetMouseEnabled(FALSE);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    if (g_pAppBase->m_pGuiManager->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
         pButton->m_cText.SetStrRef(115254);

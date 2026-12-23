@@ -269,7 +269,7 @@ void PlayGame()
     g_pAppBase = new CAppBase();
     g_pAppBase->StartServices();
     g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.Load();
-    g_pExoBase->m_pTlkTable->SetEvade(g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD]);
+    g_pExoBase->GetTlkTable()->SetEvade(g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD]);
     g_hWnd = AurCreateWindow("Jade Empire", 1, AurWndProc);
     if (!g_hWnd)
     {

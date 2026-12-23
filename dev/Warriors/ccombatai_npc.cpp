@@ -327,7 +327,7 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
     CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
     BOOL bBoss = m_bBoss;
     int anMoves[COMBATAI_MAX_FAVORED_MOVES];
-    for (int nMove = 0; nMove < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves(); nMove++)
+    for (int nMove = 0; nMove < pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves; nMove++)
     {
         int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)

@@ -641,9 +641,9 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                     {
                         Vector vStart = pPlayer->m_cPositional.m_vPosition;
                         Vector vEnd = pObject->GetPosition();
-                        vStart.m_fZ += pPlayer->m_pAppearance->GetHeight();
-                        vEnd.m_fZ += pPlayer->m_pAppearance->GetHeight();
-                        if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->m_pAppearance->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
+                        vStart.m_fZ += pPlayer->GetAppearance()->GetHeight();
+                        vEnd.m_fZ += pPlayer->GetAppearance()->GetHeight();
+                        if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->GetAppearance()->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
                             cHitInfo.m_oidBlocker != oidParticipant.m_nId)
                         {
                             continue;

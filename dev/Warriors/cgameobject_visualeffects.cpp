@@ -251,7 +251,7 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneSho
     {
         return FALSE;
     }
-    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->m_oidSelf.m_nId, oidCreator, sCreatorNode, sTargetNode, vOffset, Vector(0.0f, 0.0f, 0.0f)))
+    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->m_oidSelf.GetId(), oidCreator, sCreatorNode, sTargetNode, vOffset, Vector(0.0f, 0.0f, 0.0f)))
     {
         delete pEffect;
         return FALSE;
