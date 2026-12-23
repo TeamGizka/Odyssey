@@ -4678,6 +4678,27 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
         if (pTable != NULL &&
             (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
         {
+            if (bAsync)
+            {
+                pTable->m_pExoPackedFile[nFile]->AddRefCount();
+
+                unsigned int nSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
+                    pRes->m_nResId & 0x3FFF);
+
+                pRes->m_nSize = nSize;
+
+                if (!Malloc(pRes))
+                {
+                    pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
+                    return 0;
+                }
+
+                m_pCurrentAsyncFile = pTable->m_pExoPackedFile[nFile]->GetFile();
+                pTable->m_pExoPackedFile[nFile]->ReadResourceAsync(
+                    pRes->m_nResId, pRes->m_pResource, nSize, 0);
+                return 1;
+            }
+
             pTable->m_pExoPackedFile[nFile]->AddRefCount();
 
             unsigned int nSize = pTable->m_pExoPackedFile[nFile]->GetResourceSize(
@@ -4685,17 +4706,7 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
 
             pRes->m_nSize = nSize;
 
-            int bAllocated = Malloc(pRes);
-
-            if (bAsync && bAllocated)
-            {
-                m_pCurrentAsyncFile = pTable->m_pExoPackedFile[nFile]->GetFile();
-                pTable->m_pExoPackedFile[nFile]->ReadResourceAsync(
-                    pRes->m_nResId, pRes->m_pResource, nSize, 0);
-                return 1;
-            }
-
-            if (!bAllocated)
+            if (!Malloc(pRes))
             {
                 pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
                 return 0;
@@ -4704,17 +4715,6 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
             if (pTable->m_pExoPackedFile[nFile]->ReadResource(
                     pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
             {
-                    //
-                    //
-                    //
-                    //
-                    //
-                    //
-                    //
-                    //
-                    //
-                    //
-                    //
                     //
                     //
                     //
