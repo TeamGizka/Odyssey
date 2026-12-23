@@ -229,10 +229,9 @@ unsigned long CWorldTimer::GetTimeOfDayFromSeconds(float fSeconds)
         return (int)(fSeconds * 1000.0f);
     }
     float fTime = fSeconds;
-    float fDay = (float)m_nSecondsPerDay;
-    while (fTime >= fDay)
+    while (fTime >= (float)m_nSecondsPerDay)
     {
-        fTime -= fSecondsPerDay;
+        fTime -= (float)m_nSecondsPerDay;
     }
     return (int)(fTime * 1000.0f);
 }
