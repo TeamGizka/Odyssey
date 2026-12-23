@@ -642,15 +642,15 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     {
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.left - 0.5f, cScreen.top - 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2(1.0f / pBink->Width, 1.0f / pBink->Height);
+        pVertex->m_vTexture = D3DXVECTOR2((double)(1.0f / pBink->Width), (double)(1.0f / pBink->Height));
         pVertex++;
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.right + 0.5f, cScreen.top - 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / pBink->Width, 1.0f / pBink->Height);
+        pVertex->m_vTexture = D3DXVECTOR2(1.0f - 1.0f / pBink->Width, (double)(1.0f / pBink->Height));
         pVertex++;
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.left - 0.5f, cScreen.bottom + 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
-        pVertex->m_vTexture = D3DXVECTOR2(1.0f / pBink->Width, 1.0f - 1.0f / pBink->Height);
+        pVertex->m_vTexture = D3DXVECTOR2((double)(1.0f / pBink->Width), 1.0f - 1.0f / pBink->Height);
         pVertex++;
         pVertex->m_vPosition = D3DXVECTOR4(cScreen.right + 0.5f, cScreen.bottom + 0.5f, 0.0f, 1.0f);
         pVertex->m_nColor = 0xFFFFFFFF;
