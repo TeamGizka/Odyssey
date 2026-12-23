@@ -216,7 +216,7 @@ public:
                                     const Vector& vPosition,
                                     OBJECT_ID oidTarget,
                                     const Vector& vTargetPosition,
-                                    float fDistance, int nFlags, BOOL bCheckSize,
+                                    float fDistance, BOOL bCheckSourceOccluded, BOOL bCheckSize,
                                     OBJECT_ID* poidOverlap);
     int SetHitInfoForCreature(const Vector& vCenter, float fRadius,
                               const Vector& vStart, const Vector& vEnd,
@@ -224,7 +224,7 @@ public:
     int CountAreaTransitionTriggers(OBJECT_ID* poidTriggers, int nCount,
                                     OBJECT_ID* poidExclude);
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
-                           CPathfindInformation* pPathfind, int nFlags,
+                           CPathfindInformation* pPathfind, BOOL bCheckSourceOccluded,
                            BOOL bBumpCreatures, OBJECT_ID* poidOverlap, BOOL bCheckSize,
                            CWalkHitInfo* pWalkHitInfo);
     int GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
@@ -242,7 +242,7 @@ public:
     BOOL TestSafeLocationPoint(const Vector& vPosition,
                                CPathfindInformation* pPathfind);
     BOOL ComputeNonVisibleLocation(const Vector& vPosition,
-                                   CPathfindInformation* pPathfind, int nFlags,
+                                   CPathfindInformation* pPathfind, BOOL bCheckLine,
                                    Vector* pvLocation, float fDistance);
     BOOL IntersectingLineSegment(const Vector& vStart, const Vector& vEnd,
                                  CExoArrayList<OBJECT_ID>* pList);
@@ -263,7 +263,7 @@ public:
                                         const Vector& vDirection,
                                         float fDistance,
                                         CPathfindInformation* pPathfind,
-                                        int nFlags, Vector* pvLocation);
+                                        BOOL bCheckLine, Vector* pvLocation);
     BOOL SmoothSelectionRestartable(int nPoints, float* pfPoints,
                                     int* pnResultCount, float** ppfResult);
     void SmoothSelection(int nPoints, float* pfPoints, int* pnResultCount,

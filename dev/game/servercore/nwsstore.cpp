@@ -173,7 +173,7 @@ void CSWSStore::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OPEN)
         {
             m_oidEventCaller = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sOnOpenStore[0], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sOnOpenStore[0], m_nId, TRUE);
         }
         delete pEvent;
     }

@@ -224,13 +224,13 @@ public:
     void SetEquipableSlots(unsigned long value) { m_nEquipableSlots = value; }  // Xbox 0x00043AB0
 
     unsigned long GetEquipableSlots() { return m_nEquipableSlots; }
-    void SetCanRotateIcon(int value) { m_bCanRotateIcon = value; }
+    void SetCanRotateIcon(BOOL value) { m_bCanRotateIcon = value; }
     void SetModelType(unsigned char value) { m_nModelType = value; }
     void SetGenderSpecific(unsigned char value) { m_nGenderSpecific = value; }
     void SetPartEnvMap(int value) { m_nPartEnvMap = value; }
     void SetDefaultModelResRef(const CResRef& value) { m_resDefaultModel = value; }
     void SetDefaultIconResRef(const CResRef& value) { m_resDefaultIcon = value; }
-    void SetContainer(int value) { m_bContainer = value; }
+    void SetContainer(BOOL value) { m_bContainer = value; }
     void SetWeaponWield(unsigned char value) { m_nWeaponWield = value; }
     unsigned char GetWeaponWield() { return m_nWeaponWield; }
     void SetWeaponType(unsigned char value) { m_nWeaponType = value; }

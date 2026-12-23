@@ -95,7 +95,7 @@ void CExoSoundSource::SetVolume(unsigned char nVolume)
     pInternal = m_pcExoSoundSourceInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetVolume(nVolume, 0, 1.0f);
+        pInternal->SetVolume(nVolume, FALSE, 1.0f);
     }
 }
 // PC 0x006215D0 GOG 0x006215A0 Xbox 0x00165790
@@ -290,7 +290,7 @@ void CExoStreamingSoundSource::SetVolume(unsigned char nVolume)
     pInternal = m_pcExoStreamingSoundSourceInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetVolume(nVolume, 0, 1.0f);
+        pInternal->SetVolume(nVolume, FALSE, 1.0f);
     }
 }
 
@@ -433,8 +433,8 @@ void CExoSound::SetMusicVolume(float fVolume, BOOL bFade)
     pInternal = m_pcExoSoundInternal;
     if (pInternal != NULL)
     {
-        pInternal->SetMusicVolume(max(0.0f, min(fVolume, 1.0f)), 0, bFade);
-        m_pcExoSoundInternal->ApplyNewVolume(0);
+        pInternal->SetMusicVolume(max(0.0f, min(fVolume, 1.0f)), FALSE, bFade);
+        m_pcExoSoundInternal->ApplyNewVolume(FALSE);
     }
 }
 // PC 0x00621920 GOG 0x006218F0 Xbox 0x00165AA0
@@ -446,7 +446,7 @@ void CExoSound::SetSoundEffectVolume(float fVolume)
     if (pInternal != NULL)
     {
         pInternal->SetSoundEffectVolume(max(0.0f, min(fVolume, 1.0f)), FALSE);
-        m_pcExoSoundInternal->ApplyNewVolume(0);
+        m_pcExoSoundInternal->ApplyNewVolume(FALSE);
     }
 }
 // PC 0x006219A0 GOG 0x00621970 Xbox 0x00165AF0
@@ -462,7 +462,7 @@ void CExoSound::SetDialogVolume(float fVolume)
 #else
         pInternal->SetDialogVolume(max(0.01f, min(fVolume, 1.0f)), FALSE);
 #endif
-        m_pcExoSoundInternal->ApplyNewVolume(0);
+        m_pcExoSoundInternal->ApplyNewVolume(FALSE);
     }
 }
 

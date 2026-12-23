@@ -512,7 +512,7 @@ void CSWSpellArray::Load()
         p2DA->GetINTEntry(i, "AltMessage", &nValue);
         { int nAltMessage = nValue; CSWSpell* pSpell = &m_pSpells[i]; pSpell->m_nAltMessage = nAltMessage; }
         p2DA->GetINTEntry(i, "HostileSetting", &nValue);
-        { int nHostileSetting = nValue != 0; CSWSpell* pSpell = &m_pSpells[i]; pSpell->m_bHostileSetting = nHostileSetting; }
+        { BOOL bHostileSetting = nValue != 0; CSWSpell* pSpell = &m_pSpells[i]; pSpell->m_bHostileSetting = bHostileSetting; }
         p2DA->GetINTEntry(i, "FeatID", &nValue);
         { short nFeatID = nValue; CSWSpell* pSpell = &m_pSpells[i]; pSpell->m_nFeatID = nFeatID; }
         p2DA->GetINTEntry(i, "Exclusion", &nValue);

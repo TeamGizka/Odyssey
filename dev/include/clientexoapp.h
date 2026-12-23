@@ -172,7 +172,7 @@ public:
     void OnExit();
     void OnGainFocus();
     void OnLostFocus();
-    void OnPlayModulePanelExit(int nResult);
+    void OnPlayModulePanelExit(BOOL bExit);
     void OnCDChange();
     void OnVideoChange();
     void PauseMovie();

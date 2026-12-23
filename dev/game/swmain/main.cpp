@@ -878,9 +878,9 @@ void DeactivateRenderWindow(BOOL bMovie)  // PC 0x00401DB0 GOG 0x00401DB0
     {
         if (g_pAppManager->m_pServerExoApp != NULL)
         {
-            int nPauseState = g_pAppManager->m_pServerExoApp->GetPauseState(2);
-            g_pAppManager->m_bServerWasPaused = nPauseState;
-            if (nPauseState == 0)
+            BOOL bPauseState = g_pAppManager->m_pServerExoApp->GetPauseState(2);
+            g_pAppManager->m_bServerWasPaused = bPauseState;
+            if (bPauseState == 0)
                 g_pAppManager->m_pServerExoApp->SetPauseState(2, TRUE);
         }
         g_pAppManager->GetClientExoApp()->SetInputActive(FALSE, FALSE);

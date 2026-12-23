@@ -102,7 +102,7 @@ void CSWGuiInGameMap::ReturnToEbonHawk(CSWGuiControl* pControl)
             g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->m_bTransitionScriptRunning = TRUE;
             CExoString sScript("k_sup_gohawk");
-            g_pVirtualMachine->RunScript(&sScript, 0, 0);
+            g_pVirtualMachine->RunScript(&sScript, 0, FALSE);
             g_pAppManager->GetClientExoApp()->GetInGameGui()
                 ->m_bTransitionScriptRunning = FALSE;
         }
@@ -1154,7 +1154,7 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
                         g_pAppManager->GetClientExoApp()->GetInGameGui()
                             ->m_bTransitionScriptRunning = TRUE;
                         CExoString sScript("k_sup_galaxymap");
-                        g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, 0);
+                        g_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, FALSE);
                         g_pAppManager->GetClientExoApp()->GetInGameGui()
                             ->m_bTransitionScriptRunning = FALSE;
                     }

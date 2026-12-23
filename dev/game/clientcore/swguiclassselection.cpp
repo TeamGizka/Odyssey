@@ -66,9 +66,9 @@ void CSWGuiClassSelection::HandleCancelButton()
 // PC 0x00749AE0 GOG 0x00749B50 Xbox 0x001298E0
 void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
 
-    if (nSelected != 0)
+    if (bSelected != 0)
     {
         if (pControl->m_nEvent == 45)
         {
@@ -100,9 +100,9 @@ void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
 // PC 0x00749BA0 GOG 0x00749C10 Xbox 0x00129970
 void CSWGuiClassSelection::OnEnterButton(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
+    BOOL bSelected = pControl->m_bSelected;
 
-    if (nSelected != 0)
+    if (bSelected != 0)
     {
         int i = 0;
         CSWGuiClassSelChar* pCharacter = m_aCharacters;

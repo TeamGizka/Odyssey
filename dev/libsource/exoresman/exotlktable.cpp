@@ -199,21 +199,21 @@ void CTlkTable::SetCustomToken(int nToken, const CExoString& sValue)
 BOOL CTlkTable::Fetch(STRREF nStrRef, STR_RES& pResult,
                       unsigned char nGender)
 {
-    int nResult;
+    BOOL bResult;
 
     m_currentGender = nGender;
     if (nGender > 1)
     {
         m_currentGender = GENDER_MALE;
     }
-    nResult = FetchInternal(nStrRef, pResult, FALSE);
+    bResult = FetchInternal(nStrRef, pResult, FALSE);
 
     if (m_bDebugMode)
     {
         pResult.m_sString.Format("[%d]%s", nStrRef, pResult.m_sString.CStr());
     }
 
-    return nResult;
+    return bResult;
 }
 // PC 0x0041FB10 GOG 0x0041FB20 Xbox 0x00156FB0
 BOOL CTlkTable::OpenFile(const CExoString& sResRef)

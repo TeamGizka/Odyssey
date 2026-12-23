@@ -537,7 +537,7 @@ public:
                                      int nType3Animation, int nType4Animation);
     int StopAmbientPauseAnim();
     void DeleteLoopingCreatureSound();
-    int ResolveAttackIndex(unsigned short nAnimation, int nMode,
+    int ResolveAttackIndex(unsigned short nAnimation, BOOL bInCombat,
                            int nPreviousIndex);
     BOOL IsCreature();
     BOOL InCreatureCombat(CSWCObject* pTarget);
@@ -579,7 +579,7 @@ public:
     void ForceMenuAction(unsigned long nAction, CSWCCreature* pTarget);
     void ForceMenuHostileAction(unsigned long nAction, CSWCCreature* pTarget);
     void PartyMenuUseItem(OBJECT_ID oidItem, CSWCCreature* pTarget);
-    void SetCombatMode(int nMode);
+    void SetCombatMode(BOOL bCombatMode);
     BOOL IsStealthCapable();
     BOOL CanSwapWeapons();
 
@@ -713,7 +713,7 @@ public:
     void CreateNewSpellLikeAbilityList();
     void DeleteSpellLikeAbilityList();
     unsigned char GetSpellLikeAbilityUsesLeft(unsigned long nSpell, unsigned char nCasterLevel);
-    void SetCombatState(int nValue);
+    void SetCombatState(BOOL bState);
     void SetDisableLookAt(BOOL bDisable);
 
     enum { COMBAT_STATE_ACTIVE = 1 };

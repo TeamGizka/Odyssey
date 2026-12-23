@@ -130,14 +130,14 @@ BOOL CSWCMessage::SendPlayerToServerMessage(unsigned char nMajor,
     pMessage[0] = 'p';
     pMessage[1] = nMajor;
     pMessage[2] = nMinor;
-    int nResult =
+    BOOL bResult =
         g_pAppManager->m_pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, pMessage, nLength, 0);
     if (nSize == 0)
     {
         delete[] pMessage;
     }
-    return nResult;
+    return bResult;
 }
 
 // Dead code: not in the PC executable
@@ -745,11 +745,11 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenOpen()
     pMessage[0] = 112;
     pMessage[1] = 28;
     pMessage[2] = 10;
-    int nResult =
+    BOOL bResult =
         g_pAppManager->m_pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, pMessage, 3, 0);
     delete[] pMessage;
-    return nResult;
+    return bResult;
 }
 
 // Dead code: not in the PC executable
@@ -763,11 +763,11 @@ BOOL CSWCMessage::SendPlayerToServerJournalMessage_QuestScreenClosed()
     pMessage[0] = 112;
     pMessage[1] = 28;
     pMessage[2] = 11;
-    int nResult =
+    BOOL bResult =
         g_pAppManager->m_pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, pMessage, 3, 0);
     delete[] pMessage;
-    return nResult;
+    return bResult;
 }
 
 // Dead code: not in the PC executable
@@ -1457,11 +1457,11 @@ BOOL CSWCMessage::SendPlayerToServerInput_AbortDriveControl()
     pMessage[0] = 112;
     pMessage[1] = 6;
     pMessage[2] = 33;
-    int nResult =
+    BOOL bResult =
         g_pAppManager->m_pClientExoApp->GetNetLayer()->SendMessageToPlayer(
             CNetLayer::PLAYERID_SERVER, pMessage, 3, 0);
     delete[] pMessage;
-    return nResult;
+    return bResult;
 }
 
 // Dead code: not in the PC executable
@@ -1628,16 +1628,16 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
 {
     unsigned long nLength;
     unsigned char* pBuffer;
-    int nResult;
+    BOOL bResult;
 
     nLength = nSize;
     CreateWriteMessage(nSize + 4, RECIPIENT_UNSPECIFIED);
     WriteDWORD(nLength);
     WriteVOIDPtr(pData, nLength);
-    nResult = GetWriteMessage(&pBuffer, &nSize);
-    if (nResult == 0)
+    bResult = GetWriteMessage(&pBuffer, &nSize);
+    if (bResult == 0)
     {
-        return nResult;
+        return bResult;
     }
     if (!bNewCharacter)
     {
@@ -1716,7 +1716,7 @@ BOOL CSWCMessage::SendPlayerToServer_RequestCharacterListUpdate(unsigned char nR
 BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     const CResRef& cResRef, BOOL bNewCharacter)
 {
-    int nResult;
+    BOOL bResult;
     CExoString sFileName;
 
     cResRef.CopyToString(sFileName);
@@ -1740,10 +1740,10 @@ BOOL CSWCMessage::SendPlayerToServerLogin_LoginLocalCharacter(
     unsigned char* pData = new unsigned char[nSize + 4];
     pFile->Read(pData, 1, nSize);
     delete pFile;
-    nResult = SendPlayerToServerLogin_LoginLocalCharacter(pData, nSize,
+    bResult = SendPlayerToServerLogin_LoginLocalCharacter(pData, nSize,
                                                           bNewCharacter);
     delete[] pData;
-    return nResult;
+    return bResult;
 }
 
 static inline unsigned char LevelUpAbilityScore(CSWCLevelUpStats* pStats, int nAbility)

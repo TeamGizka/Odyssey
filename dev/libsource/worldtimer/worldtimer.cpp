@@ -419,11 +419,11 @@ unsigned long CWorldTimer::GetWorldTimeMillisecond()
     return nTimeOfDay % MILLISECONDS_IN_SECOND;
 }
 // PC 0x004DB900 GOG 0x004DBA40 Xbox 0x0028E1F0
-void CWorldTimer::SetFixedSnapshotRate(int nFixed, int nRate)
+void CWorldTimer::SetFixedSnapshotRate(BOOL bFixed, int nRate)
 {
     m_nSnapshotTime = 0;
     m_nPreviousSnapshotTime = 0;
-    m_bFixedSnapshotRate = nFixed;
+    m_bFixedSnapshotRate = bFixed;
     m_nFixedSnapshotRate = nRate;
 }
 // PC 0x004DB920 GOG 0x004DBA60 Xbox 0x0028E210

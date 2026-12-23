@@ -24,15 +24,15 @@ BOOL CExoStreamingSoundSourceInternal::GetPlayFailed()
 // PC 0x00627BC0 GOG 0x00627B60
 int CExoStreamingSoundSourceInternal::SetReverbEnabled(BOOL bEnabled)
 {
-    int nResult;
+    BOOL bResult;
 
-    nResult = bEnabled;
+    bResult = bEnabled;
     if (m_bReverbEnabled != bEnabled)
     {
         m_bReverbEnabled = bEnabled;
         m_bReverbChanged = TRUE;
     }
-    return nResult;
+    return bResult;
 }
 // PC 0x00627BE0 GOG 0x00627B80
 inline Vector CExoSoundInternal::GetListenerOrientation()
@@ -525,15 +525,15 @@ void CExoStreamingSoundSourceInternal::Update3DStream()
 }
 // PC 0x00628B60 GOG 0x00628A00
 void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
-                                                int nSliderMode, float fScale)
+                                                BOOL bFade, float fScale)
 {
-    int nSliderVolumeIndex;
+    BOOL bTemporary;
     int nSliderType;
     float fVolumeScale;
     float fVolume;
     int nScaledVolume;
 
-    nSliderVolumeIndex = nSliderMode;
+    bTemporary = bFade;
     nSliderType = m_pSoundInternal->GetSliderType(this);
     if (!IsScalable())
     {
@@ -544,20 +544,20 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume,
         fVolumeScale = fScale;
     }
     nScaledVolume = (int)(nVolume * fVolumeScale);
-    if (nSliderMode == 0)
+    if (bFade == 0)
     {
         m_nVolume = nVolume;
     }
     if (m_pSoundInternal->m_bInitialized && m_hStream != NULL)
     {
-        if (m_pSoundInternal->GetMutable(this) == 0 && nSliderMode == 0)
+        if (m_pSoundInternal->GetMutable(this) == 0 && bFade == 0)
         {
-            fVolume = m_pSoundInternal->GetSliderVolume(nSliderType, 1);
-            nSliderVolumeIndex =
-                m_pSoundInternal->GetSliderVolume(nSliderType, 0) != fVolume;
+            fVolume = m_pSoundInternal->GetSliderVolume(nSliderType, TRUE);
+            bTemporary =
+                m_pSoundInternal->GetSliderVolume(nSliderType, FALSE) != fVolume;
         }
         fVolume =
-            m_pSoundInternal->GetSliderVolume(nSliderType, nSliderVolumeIndex);
+            m_pSoundInternal->GetSliderVolume(nSliderType, bTemporary);
         float fNewVolume = (float)m_nPriorityVolume * fVolume / 127.0f;
         fNewVolume = fNewVolume * nScaledVolume / 127.0f;
         AIL_set_stream_volume_levels(m_hStream, fNewVolume, fNewVolume);
@@ -650,7 +650,7 @@ BOOL CExoStreamingSoundSourceInternal::Play(const CResRef& resRef,
     {
         S32 nDuration;
         float fVolumeScale = m_pSoundInternal->m_fVolumeScale;
-        SetVolume(m_nVolume, 1, fVolumeScale);
+        SetVolume(m_nVolume, TRUE, fVolumeScale);
         nLoopCount = m_bLooping == FALSE;
         Update3DStream();
         AIL_set_stream_loop_count(m_hStream, nLoopCount);
@@ -714,7 +714,7 @@ void CExoStreamingSoundSourceInternal::SetPriorityGroup(unsigned char nGroup)
     }
 
     m_nPriorityVolume = pGroup->m_nVolume;
-    SetVolume(m_nVolume, 0, 1.0f);
+    SetVolume(m_nVolume, FALSE, 1.0f);
     fMinDistance = pGroup->m_fMinVolumeDist;
     fMaxDistance = pGroup->m_fMaxVolumeDist;
     m_fMinDistance = fMaxDistance;
@@ -731,7 +731,7 @@ void CExoStreamingSoundSourceInternal::Resume()
         bPlaying = IsPlaying();
         if (!bPlaying)
         {
-            SetVolume(m_nVolume, 0, 1.0f);
+            SetVolume(m_nVolume, FALSE, 1.0f);
             if (!m_bLooping)
             {
                 nLoopCount = 1;

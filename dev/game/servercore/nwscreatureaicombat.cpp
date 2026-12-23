@@ -2408,7 +2408,7 @@ void CSWSCreature::ResolveRangedAttack(CSWSObject* pTarget, int nAttacks,
         }
         else
         {
-            nRangedAnimation = GetClientRangedAnimation(pAttack->m_nAttackType, 0, 0);
+            nRangedAnimation = GetClientRangedAnimation(pAttack->m_nAttackType, FALSE, 0);
         }
         int nDischargeShots = GetWeaponDischargeShots(nRangedAnimation);
         int nShotsRemaining = nDischargeShots;
@@ -4759,11 +4759,11 @@ CGameEffect* CSWSCreature::CreateLinkedEffect(int nEffectType,
     pLinkEffect->SetLinked(pLeftEffect, pRightEffect);
     return pLinkEffect;
 }
-inline int CSWSCreature::GetClientRangedAnimation(int nAttackType, int nOption1,
+inline int CSWSCreature::GetClientRangedAnimation(int nAttackType, BOOL bOverride,
                                                    int nOption2)
 {
     return g_pAppManager->GetClientExoApp()->GetClientRangedAnimation(
-        GetId(), nAttackType, nOption1, nOption2);
+        GetId(), nAttackType, bOverride, nOption2);
 }
 // PC 0x006048E0 GOG 0x006048C0 Xbox 0x00206040
 CGameEffect* CSWSCreature::CreateLinkedEffect(CGameEffect* pEffect,

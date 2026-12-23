@@ -133,35 +133,35 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_HEARTBEAT:
             m_nLastHeartbeatScriptCalendarDay = nCalendarDay;
             m_nLastHeartbeatScriptTimeOfDay = nTimeOfDay;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_HEARTBEAT], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_HEARTBEAT], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_USER_DEFINED:
             m_nUserDefinedEvent = pData->GetInteger(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_USER_DEFINED], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_USER_DEFINED], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER:
             m_oidClientEnter = pData->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_CLIENT_ENTER], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_CLIENT_ENTER], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_EXIT:
             m_oidClientLeave = pData->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_CLIENT_LEAVE], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_CLIENT_LEAVE], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_START:
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_MODULE_START], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_MODULE_START], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_MODULE_LOAD:
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_MODULE_LOAD], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_MODULE_LOAD], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_ACQUIRE_ITEM:
             m_oidItemAcquirer = pData->GetObjectID(1);
             m_oidAcquiredItem = pData->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ACQUIRE_ITEM], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ACQUIRE_ITEM], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_LOSE_ITEM:
             m_oidUnacquiredItem = pData->GetObjectID(0);
             m_oidItemUnacquirer = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_UNACQUIRE_ITEM], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_UNACQUIRE_ITEM], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_ACTIVATE_ITEM:
             m_oidActivatedItem = pData->GetObjectID(0);
@@ -170,28 +170,28 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             m_oidActivatedTarget2 = pData->GetObjectID(3);
             m_vActivatedLocation = Vector(
                 pData->GetFloat(0), pData->GetFloat(1), pData->GetFloat(2));
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ACTIVATE_ITEM], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ACTIVATE_ITEM], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH:
             m_oidDeadPlayer = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_DEATH], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_DEATH], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_DYING:
             m_oidDyingPlayer = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_DYING], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_DYING], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_RESPAWN_BUTTON_PRESSED:
             m_oidRespawningPlayer = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_SPAWN_BUTTON_DOWN], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_SPAWN_BUTTON_DOWN], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_REST:
             m_oidRestingPlayer = oidCaller;
             m_bRestCancelled = pData->GetInteger(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_REST], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_REST], m_nId, TRUE);
             break;
         case CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_LEVEL_UP:
             m_oidLevelingPlayer = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_LEVEL_UP], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_LEVEL_UP], m_nId, TRUE);
             break;
         case 36:
         {
@@ -207,7 +207,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         }
         case 38:
             m_oidEquippedItem = pData->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_EQUIP_ITEM], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_EQUIP_ITEM], m_nId, TRUE);
             break;
         }
         delete pData;
@@ -997,7 +997,7 @@ BOOL CSWSModule::AIUpdate()
     {
         if (m_nLastHeartbeatScriptTimeOfDay != 0)
         {
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_HEARTBEAT], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_HEARTBEAT], m_nId, TRUE);
         }
         m_nLastHeartbeatScriptCalendarDay = nDay;
         m_nLastHeartbeatScriptTimeOfDay = nTime;
@@ -1133,9 +1133,9 @@ unsigned long CSWSModule::PlotPath(CPathfindInformation* pPathfind, unsigned lon
         }
         else
         {
-            int nSavedField = pPathfind->m_bReversePoints;
+            BOOL bReversePoints = pPathfind->m_bReversePoints;
             pPathfind->ResetInterAreaSearchData();
-            pPathfind->m_bReversePoints = nSavedField;
+            pPathfind->m_bReversePoints = bReversePoints;
         }
         pPathfind->m_nPlotAttempts = 0;
         pPathfind->m_bFullComplete = FALSE;

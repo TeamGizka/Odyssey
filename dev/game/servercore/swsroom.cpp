@@ -127,22 +127,22 @@ BOOL CSWSRoom::ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit,
     return bHit == FALSE;
 }
 // PC 0x0055B3E0 GOG 0x0055B1D0 Xbox 0x001F9060
-float CSWSRoom::ComputeHeight(Vector vPosition, int nFace)
+float CSWSRoom::ComputeHeight(Vector vPosition, BOOL bWalkable)
 {
     float fHeight = 0.0f;
     if (m_pWalkMesh != NULL)
     {
-        fHeight = m_pWalkMesh->ComputeHeight(vPosition, nFace);
+        fHeight = m_pWalkMesh->ComputeHeight(vPosition, bWalkable);
     }
     return fHeight;
 }
 // PC 0x0055B420 GOG 0x0055B210 Xbox 0x001F90A0
-float CSWSRoom::ComputeHeight(int nFace, Vector vPosition)
+float CSWSRoom::ComputeHeight(BOOL bWalkable, Vector vPosition)
 {
     float fHeight = 0.0f;
     if (m_pWalkMesh != NULL)
     {
-        fHeight = m_pWalkMesh->ComputeHeight(nFace, vPosition);
+        fHeight = m_pWalkMesh->ComputeHeight(bWalkable, vPosition);
     }
     return fHeight;
 }

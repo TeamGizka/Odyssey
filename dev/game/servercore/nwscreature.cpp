@@ -432,7 +432,7 @@ BOOL CSWSCreature::AddDriveAction(unsigned short nGroupId,
                                   int nDriveMode, int nFlags, int nRepeat)
 {
     int nArea;
-    int nState;
+    BOOL bForcedWalk;
     char bInterruptable;
 
     nArea = (int)(this)->GetArea();
@@ -441,9 +441,9 @@ BOOL CSWSCreature::AddDriveAction(unsigned short nGroupId,
         return nArea;
     }
 
-    nState = m_bForcedWalk;
+    bForcedWalk = m_bForcedWalk;
     bInterruptable = TRUE;
-    if (nState != 0)
+    if (bForcedWalk != 0)
     {
         nFlags &= 0xFFFDu;
     }
@@ -1322,7 +1322,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
     {
         HandleAutoBalancing();
         CExoString& sSpawn = m_sScripts[SCRIPT_SPAWN];
-        g_pVirtualMachine->RunScript(&sSpawn, m_nId, 1);
+        g_pVirtualMachine->RunScript(&sSpawn, m_nId, TRUE);
     }
     if ((bForce == TRUE && nElapsedTime >= m_nHeartbeatInterval) || !m_bCreationScriptFired)
     {
@@ -1341,7 +1341,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
                     m_bCommandable = FALSE;
                 }
                 CExoString& sHeartbeat = m_sScripts[CREATURE_SCRIPT_HEARTBEAT];
-                g_pVirtualMachine->RunScript(&sHeartbeat, m_nId, 1);
+                g_pVirtualMachine->RunScript(&sHeartbeat, m_nId, TRUE);
                 unsigned char nStateScript = 0;
                 switch (m_nState)
                 {
@@ -1361,7 +1361,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
                     CExoString sScript;
                     g_pRules->Get2DArrays()->GetStateScripts()->GetCExoStringEntry(
                         nStateScript, "SCRIPTNAME", &sScript);
-                    g_pVirtualMachine->RunScript(&sScript, m_nId, 1);
+                    g_pVirtualMachine->RunScript(&sScript, m_nId, TRUE);
                     m_bCommandable = FALSE;
                 }
                 CleanInvitationLists();
@@ -2965,7 +2965,7 @@ void CSWSCreature::AIUpdate()
         if (m_nAttackMovementTimer <= 0)
         {
             if (!GetDead())
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_ROUND], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_ROUND], GetId(), TRUE);
             m_nAttackMovementTimer = CREATURE_ATTACK_MOVEMENT_INTERVAL;
         }
         m_nAttackMovementTimer -= m_nElapsedTime;
@@ -3871,7 +3871,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             ResolveInitiative();
             if (!GetDead() && GetDeadTemp() == 0)
             {
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ATTACKED], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ATTACKED], GetId(), TRUE);
                 RemoveMindTrickEffects();
             }
         }
@@ -3908,7 +3908,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     m_nCasterLevelOverride = pSpell->m_nCasterLevel;
                     CalculateLastSpellProjectileTime();
                 }
-                g_pVirtualMachine->RunScript(&pSpell->m_sScript, GetId(), 1);
+                g_pVirtualMachine->RunScript(&pSpell->m_sScript, GetId(), TRUE);
                 SetEffectSpellId(-1);
                 m_nSavingThrowSpellId = -1;
                 m_bCasterLevelOverride = FALSE;
@@ -4048,16 +4048,16 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 {
                     OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId());
                     if (g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyMember(oidClient))
-                        g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_NOTICE], GetId(), 1);
+                        g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_NOTICE], GetId(), TRUE);
                 }
                 else
-                    g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_NOTICE], GetId(), 1);
+                    g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_NOTICE], GetId(), TRUE);
                 break;
             case CSWSSCRIPTEVENT_EVENTTYPE_ON_PATH_BLOCKED:
                 if (g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(GetId()) == NULL)
                 {
                     m_oidBlockingDoor = oidCaller;
-                    g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_BLOCKED], GetId(), 1);
+                    g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_BLOCKED], GetId(), TRUE);
                 }
                 break;
             case CSWSSCRIPTEVENT_EVENTTYPE_ON_DIALOGUE:
@@ -4074,11 +4074,11 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 if (m_sScripts[SCRIPT_DIALOGUE].IsEmpty() || m_sScripts[SCRIPT_DIALOGUE] == "default")
                     m_sScripts[SCRIPT_DIALOGUE] = "k_hen_dialogue01";
                 m_sScripts[SCRIPT_DIALOGUE].CStr();
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_DIALOGUE], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_DIALOGUE], GetId(), TRUE);
                 break;
             case CSWSSCRIPTEVENT_EVENTTYPE_ON_USER_DEFINED_EVENT:
                 m_nCustomScriptEventId = pEvent->GetInteger(0);
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_USER_DEFINED], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_USER_DEFINED], GetId(), TRUE);
                 break;
             case CSWSSCRIPTEVENT_EVENTTYPE_ON_SPELLCASTAT:
                 {
@@ -4103,7 +4103,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                     if (m_bLastSpellCastAtMeHarmful == TRUE)
                         SetLastHostileActor(m_oidLastSpellCaster);
                     if (!GetDead() && GetDeadTemp() == 0)
-                        g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_SPELL_AT], GetId(), 1);
+                        g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_SPELL_AT], GetId(), TRUE);
                     OBJECT_ID oidCaster = m_oidLastSpellCaster;
                     CSWSCreature* pCaster = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaster);
                     if (pCaster != NULL)
@@ -4133,7 +4133,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 SetLastHostileActor(oidCaller);
                 m_nInventoryDisturbType = pEvent->GetInteger(0);
                 m_oidInventoryDisturbItem = pEvent->GetObjectID(0);
-                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_DISTURBED], GetId(), 1);
+                g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_DISTURBED], GetId(), TRUE);
                 break;
             }
             delete pEvent;
@@ -7114,7 +7114,7 @@ void CSWSCreature::ReadItemsFromGff(CResGFF* pRes, CResStruct* pStruct,
     }
 }
 // PC 0x00522340 GOG 0x005223A0 Xbox 0x00196E00
-BOOL CSWSCreature::LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId)
+BOOL CSWSCreature::LoadCreature(CResGFF* pRes, CResStruct* pStruct, BOOL bIsSaveGame)
 {
     BOOL bSuccess;
     m_oidArea = pRes->ReadFieldDWORD(pStruct, "AreaId", bSuccess);
@@ -7154,11 +7154,11 @@ BOOL CSWSCreature::LoadCreature(CResGFF* pRes, CResStruct* pStruct, int nAreaId)
         pRes->ReadFieldBYTE(pStruct, "CreatnScrptFird", bSuccess);
     if (bSuccess == TRUE)
         m_bCreationScriptFired = bCreationScriptFired;
-    else if (nAreaId == 1)
+    else if (bIsSaveGame == 1)
         m_bCreationScriptFired = TRUE;
 
     ReadScriptsFromGff(pRes, pStruct);
-    BOOL bLoadInventory = nAreaId == 0;
+    BOOL bLoadInventory = bIsSaveGame == 0;
     ReadItemsFromGff(pRes, pStruct, TRUE, bLoadInventory, FALSE);
     m_pStats->ReadSpellsFromGff(pRes, pStruct);
 
@@ -7324,8 +7324,8 @@ BOOL CSWSCreature::SaveCreature(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x00526540 GOG 0x005265A0 Xbox 0x0019AC10
 BOOL CSWSCreature::DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
-                                      BOOL* pnSpotDetected,
-                                      BOOL* pnListenDetected, BOOL bInvisible)
+                                      BOOL* pbSpotDetected,
+                                      BOOL* pbListenDetected, BOOL bInvisible)
 {
     BOOL bSpotDetected;
     CSWSArea* pArea;
@@ -7334,15 +7334,15 @@ BOOL CSWSCreature::DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
     bSpotDetected = FALSE;
     if (pCreature == NULL)
     {
-        *pnSpotDetected = 0;
-        *pnListenDetected = 0;
+        *pbSpotDetected = FALSE;
+        *pbListenDetected = FALSE;
         return FALSE;
     }
     pArea = pCreature->GetArea();
     if (pArea != GetArea())
     {
-        *pnSpotDetected = 0;
-        *pnListenDetected = 0;
+        *pbSpotDetected = FALSE;
+        *pbListenDetected = FALSE;
         return FALSE;
     }
     bListenDetected = DoListenDetection(pCreature, bInvisible);
@@ -7350,8 +7350,8 @@ BOOL CSWSCreature::DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
     {
         bSpotDetected = DoSpotDetection(pCreature, bInvisible);
     }
-    *pnListenDetected = bListenDetected;
-    *pnSpotDetected = bSpotDetected;
+    *pbListenDetected = bListenDetected;
+    *pbSpotDetected = bSpotDetected;
     return bSpotDetected || bListenDetected;
 }
 // PC 0x00522D20 GOG 0x00522D80 Xbox 0x00197820
@@ -7659,7 +7659,7 @@ BOOL CSWSCreature::UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
     CSWItemProperty* pProperty = pItem->GetActiveProperty(nItemProperty);
     if (pProperty == NULL)
         return FALSE;
-    int nResult = FALSE;
+    BOOL bResult = FALSE;
     {
         if ((pProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              (pItem->m_nUpgrades & (1 << pProperty->m_nUpgradeType))) &&
@@ -7678,17 +7678,17 @@ BOOL CSWSCreature::UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
                     ->GetBaseItem(pItem->GetBaseItemType());
                 if (oidTarget == OBJECT_INVALID)
                     bTargetLocation = TRUE;
-                nResult = AddItemCastSpellActions(oidItem, nItemProperty, nItemOption,
+                bResult = AddItemCastSpellActions(oidItem, nItemProperty, nItemOption,
                     vTarget, oidTarget, bItemOption, bTargetLocation,
                     m_bCombatState && GetNodeById(ACTION_PHYSICAL_ATTACKS) != NULL,
                     FALSE);
             }
         }
         else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE)
-            nResult = UseSkill(CSWRules::SKILL_SECURITY, 0, oidTarget, vTarget,
+            bResult = UseSkill(CSWRules::SKILL_SECURITY, 0, oidTarget, vTarget,
                                oidArea, oidItem, nItemProperty);
         else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_TRAP)
-            nResult = AddMineActions(pItem->GetId(), ACTION_SET_MINE,
+            bResult = AddMineActions(pItem->GetId(), ACTION_SET_MINE,
                                      oidTarget, vTarget, oidArea);
     }
     if (m_bInParty)
@@ -7723,7 +7723,7 @@ BOOL CSWSCreature::UseItem(OBJECT_ID oidItem, unsigned char nItemProperty,
             }
         }
     }
-    return nResult;
+    return bResult;
 }
 
 // Dead code: not in the PC executable
@@ -10802,7 +10802,7 @@ void CSWSCreature::CancelCombat(BOOL bNotify)
     pClientCreature = GetClientCreature();
     if (pClientCreature != NULL)
     {
-        pClientCreature->SetCombatMode(0);
+        pClientCreature->SetCombatMode(FALSE);
     }
 }
 
@@ -11093,7 +11093,7 @@ BOOL CSWSCreature::BumpFriends(CSWSCreature* pCreature, const Vector& vStart,
         {
             Vector vSafePosition;
             if (GetArea()->ComputeSafeLocationInDirection(vEnd, -m_vOrientation,
-                4.0f, pCreature->GetPathfindInformation(), 1, &vSafePosition) == TRUE)
+                4.0f, pCreature->GetPathfindInformation(), TRUE, &vSafePosition) == TRUE)
             {
                 pCreature->SetPosition(vSafePosition, TRUE, TRUE, FALSE);
                 if (pCreature->GetInParty())
@@ -11190,14 +11190,14 @@ BOOL CSWSCreature::ApplyDiseasePayload(CGameEffect* pEffect,
         {
             CExoString sScript;
             if (pDisease->GetCExoStringEntry(nDisease, "End_Incu_Script", &sScript))
-                g_pVirtualMachine->RunScript(&sScript, GetId(), 1);
+                g_pVirtualMachine->RunScript(&sScript, GetId(), TRUE);
             pEffect->SetInteger(2, 1);
         }
         else
         {
             CExoString sScript;
             if (pDisease->GetCExoStringEntry(nDisease, "24_Hour_Script", &sScript))
-                g_pVirtualMachine->RunScript(&sScript, GetId(), 1);
+                g_pVirtualMachine->RunScript(&sScript, GetId(), TRUE);
         }
         DisplayFloatyDataToSelf(0);
     }
@@ -12772,7 +12772,7 @@ void CSWSCreature::SetIsPuppet(BOOL bIsPuppet)
 // PC 0x00510090 GOG 0x005100F0 Xbox 0x00185380
 void CSWSCreature::OnEndDialog(CSWSObject* pObject)
 {
-    g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_DIALOGUE], m_nId, 1);
+    g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_END_DIALOGUE], m_nId, TRUE);
     if (m_bPreDialogPositionSaved)
     {
         m_bPreDialogPositionSaved = FALSE;

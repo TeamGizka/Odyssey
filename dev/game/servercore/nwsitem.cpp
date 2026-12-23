@@ -1137,18 +1137,18 @@ BOOL CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
 BOOL CSWSItem::IsLightsaber()
 {
     int nBaseItem;
-    int nResult;
+    BOOL bResult;
 
     nBaseItem = m_nBaseItem;
-    nResult = 0;
+    bResult = FALSE;
     if (nBaseItem == BASE_ITEM_LIGHTSABER ||
         nBaseItem == BASE_ITEM_DOUBLE_BLADED_LIGHTSABER ||
         nBaseItem == BASE_ITEM_SHORT_LIGHTSABER)
     {
-        nResult = 1;
+        bResult = TRUE;
     }
 
-    return nResult;
+    return bResult;
 }
 // PC 0x0055DFE0 GOG 0x0055E100 Xbox 0x001EE310
 CResRef CSWSItem::GetIcon()

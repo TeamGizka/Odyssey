@@ -2521,8 +2521,8 @@ inline CSWGuiSwoopUpgrade* CopySwoopUpgrade(CSWGuiSwoopUpgrade* pPanel)
 // PC 0x00725160 GOG 0x00724E70 Xbox 0x0010DCB0
 void CSWGuiUpgrade::OnEnterSlot(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         int nSlot = pControl->m_nIndex;
         unsigned long nStrRef = SLOT_INFO[m_nItemListMode - 1][nSlot].nStrRef;
@@ -2821,8 +2821,8 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
 // PC 0x0072C000 GOG 0x0072BD10 Xbox 0x00111E10
 void CSWGuiSwoopUpgrade::OnControlEntered(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -4444,8 +4444,8 @@ CSWGuiUpgradeSelection::~CSWGuiUpgradeSelection()
 // PC 0x00727010 GOG 0x00726D20 Xbox 0x001122F0
 void CSWGuiUpgradeSelection::OnItemEntered(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -4545,8 +4545,8 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
 // PC 0x00727210 GOG 0x00726F20 Xbox 0x00112400
 void CSWGuiUpgradeItemSelect::OnControlEntered(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
@@ -5126,8 +5126,8 @@ CSWGuiCreateMedicalItem::~CSWGuiCreateMedicalItem()
 // PC 0x00727DA0 GOG 0x00727AB0 Xbox 0x00112D10
 void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
 {
-    int nSelected = pControl->m_bSelected;
-    if (nSelected != 0)
+    BOOL bSelected = pControl->m_bSelected;
+    if (bSelected != 0)
     {
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)

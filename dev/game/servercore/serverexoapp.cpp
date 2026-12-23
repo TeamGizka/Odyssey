@@ -762,11 +762,11 @@ BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,  // PC 0x004DC6A0 GOG 
 }
 // PC 0x004DC6B0 GOG 0x004DC410 Xbox 0x001719D0
 BOOL CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
-                                        OBJECT_ID oidObject, int nFlags,
+                                        OBJECT_ID oidObject, BOOL bCheckLine,
                                         Vector* pvSafe)
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
-                                                   oidObject, nFlags, pvSafe);
+                                                   oidObject, bCheckLine, pvSafe);
 }
 // PC 0x004DC6C0 GOG 0x004DC970 Xbox 0x00171ED0
 BOOL CServerExoApp::GetLoadFromSaveGame()

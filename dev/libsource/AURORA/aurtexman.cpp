@@ -3484,8 +3484,8 @@ void AurTextureForceControllerUpdate()
 }
 // PC 0x00422660 GOG 0x00422680 Xbox 0x00297880
 int BuildTextureNormalMap(unsigned char* pHeightField, float fScale,
-                          int& nWidth, int& nHeight, int nLevel, int nBPP,
-                          bool bMipMaps)
+                          int& nWidth, int& nHeight, int nBPP, int bUpdate,
+                          bool bNormalMap)
 {
     int nOrigWidth;
     int bBadWidth = 0;
@@ -3519,8 +3519,8 @@ int BuildTextureNormalMap(unsigned char* pHeightField, float fScale,
         return false;
     }
     GLRender::ConvertHeightFieldAndLoadNormalMapTexture(
-        pHeightField, nWidth, nHeight, nOrigWidth, nOrigHeight, fScale, nBPP,
-        bMipMaps);
+        pHeightField, nWidth, nHeight, nOrigWidth, nOrigHeight, fScale, bUpdate,
+        bNormalMap);
     return true;
 }
 

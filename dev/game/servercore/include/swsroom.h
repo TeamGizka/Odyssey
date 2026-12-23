@@ -17,8 +17,8 @@ public:
     void DestroyWalkMesh();
 
     int GetAdjacentRoom(int nEdge);
-    float ComputeHeight(Vector vPosition, int nFace);
-    float ComputeHeight(int nFace, Vector vPosition);
+    float ComputeHeight(Vector vPosition, BOOL bWalkable);
+    float ComputeHeight(BOOL bWalkable, Vector vPosition);
     int LoadWalkMesh(int nType);
     BOOL CheckAABBWalkable(const Vector& vMin, const Vector& vMax,
                            CSWRoomSurfaceMeshHitInfo& hitInfo);

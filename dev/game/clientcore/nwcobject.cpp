@@ -296,12 +296,12 @@ static inline void TraceAttachToScene()
 // PC 0x006945C0 GOG 0x00694360 Xbox 0x00093110
 BOOL CSWCObject::SetLoopingAnimation(unsigned short nAnimation)
 {
-    int nResult = AnimationLooping(nAnimation);
-    if (nResult == 1)
+    BOOL bResult = AnimationLooping(nAnimation);
+    if (bResult == 1)
     {
         m_nLoopingAnimation = nAnimation;
     }
-    return nResult;
+    return bResult;
 }
 // PC 0x00693030 GOG 0x00692DA0 Xbox 0x00091C10
 BOOL CSWCObject::AnimationLooping(unsigned short nAnimation)
@@ -386,16 +386,16 @@ BOOL CSWCObject::AnimationPlayOutOfPlace(unsigned short nAnimation)
 // PC 0x006931E0 GOG 0x00692F50 Xbox 0x00091DD0
 BOOL CSWCObject::AnimationDialog(unsigned short nAnimation)
 {
-    int nResult;
+    BOOL bResult;
 
     if (!g_pAppManager->GetClientExoApp()->GetInGameGui()
             ->IsFireForgetDialogAnimation(nAnimation))
     {
-        nResult = g_pAppManager->GetClientExoApp()->GetInGameGui()
+        bResult = g_pAppManager->GetClientExoApp()->GetInGameGui()
                       ->IsLoopingDialogAnimation(nAnimation);
-        if (nResult == 0)
+        if (bResult == 0)
         {
-            return nResult;
+            return bResult;
         }
     }
     return TRUE;
@@ -891,12 +891,12 @@ BOOL CSWCObject::SetAnimation(unsigned short nAnimation, int nFlags, int nParam)
             fBlend = fTime / fLength * m_pAnimBase->GetAnimationLength(nAnimation) / 1000.0;
         }
         m_nCurrentAnimation = nAnimation;
-        int nResult;
+        BOOL bResult;
         if (bTransformChanged)
-            nResult = m_pAnimBase->SetAnimation(nAnimation, m_fAnimationSpeed, 2, fBlend);
+            bResult = m_pAnimBase->SetAnimation(nAnimation, m_fAnimationSpeed, 2, fBlend);
         else
-            nResult = m_pAnimBase->SetAnimation(nAnimation, m_fAnimationSpeed, 0, fBlend);
-        return nResult;
+            bResult = m_pAnimBase->SetAnimation(nAnimation, m_fAnimationSpeed, 0, fBlend);
+        return bResult;
     }
 }
 // PC 0x006945E0 GOG 0x00694380 Xbox 0x00093130
@@ -1445,7 +1445,7 @@ void CSWCObject::GetFeedbackInfo(CExoString& sFeedback, unsigned long& nTime)
     nTime = m_nFeedbackTime;
 }
 // PC 0x00694700 GOG 0x006944A0 Xbox 0x00093250
-BOOL CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
+BOOL CSWCObject::AddVisualEffect(unsigned short nEffect, BOOL bImpactOnly,
                                OBJECT_ID oidCreator,
                                OBJECT_ID oidTarget,
                                unsigned char nBeamFlag, unsigned char nFlags,
@@ -1458,7 +1458,7 @@ BOOL CSWCObject::AddVisualEffect(unsigned short nEffect, int nNode,
     CSWCVisualEffectOnObject* pEffect = new CSWCVisualEffectOnObject;
     if (pEffect == NULL)
         return FALSE;
-    if (!pEffect->LoadVisualEffect(nEffect, nNode, m_nId, oidCreator,
+    if (!pEffect->LoadVisualEffect(nEffect, bImpactOnly, m_nId, oidCreator,
                                   oidTarget, nBeamFlag, nFlags, vOffset))
     {
         delete pEffect;

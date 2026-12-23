@@ -309,7 +309,7 @@ BOOL CSWSArea::AIUpdate()
     if (nElapsedTime >= HEARTBEAT_INTERVAL)
     {
         if (m_nLastHeartbeatScriptTimeOfDay != 0)
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_HEARTBEAT], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_HEARTBEAT], m_nId, TRUE);
         m_nLastHeartbeatScriptCalendarDay = nCurrentDay;
         m_nLastHeartbeatScriptTimeOfDay = nCurrentTime;
         return TRUE;
@@ -715,12 +715,12 @@ void CSWSArea::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
         {
             m_nLastHeartbeatScriptCalendarDay = nCalendarDay;
             m_nLastHeartbeatScriptTimeOfDay = nTimeOfDay;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_HEARTBEAT], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_HEARTBEAT], GetId(), TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_USER_DEFINED_EVENT)
         {
             m_nCustomScriptEventId = pEvent->GetInteger(0);
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_USER_DEFINED], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_USER_DEFINED], GetId(), TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER)
         {
@@ -729,14 +729,14 @@ void CSWSArea::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                 g_pAppManager->GetServerExoApp()->GetLoadFromSaveGame();
             g_pAppManager->GetServerExoApp()->SetLoadFromSaveGame(
                 pEvent->GetInteger(0));
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_ENTER], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_ENTER], GetId(), TRUE);
             g_pAppManager->GetServerExoApp()->SetLoadFromSaveGame(
                 bLoadFromSaveGame);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT)
         {
             m_oidExitingObject = oidCaller;
-            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_EXIT], GetId(), 1);
+            g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_ON_EXIT], GetId(), TRUE);
         }
         delete pEvent;
     }
@@ -785,7 +785,7 @@ void CSWSArea::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             {
                 Vector vBlack;
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                    0, 0.0f, 0.5f, vBlack);
+                    FALSE, 0.0f, 0.5f, vBlack);
             }
             SetTransitionPending(TRUE, nTransitionId);
         }
@@ -906,8 +906,8 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_bHeaderLoaded = TRUE;
     if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nFollowState == 1)
         g_pAppManager->GetServerExoApp()->GetPartyTable()->SetPartyFollowState(0);
-    int nUnescapableDefault = m_bUnescapable;
-    m_bUnescapable = m_pRes->ReadFieldBYTE(pStruct, "Unescapable", bFieldRead, nUnescapableDefault);
+    BOOL bUnescapableDefault = m_bUnescapable;
+    m_bUnescapable = m_pRes->ReadFieldBYTE(pStruct, "Unescapable", bFieldRead, bUnescapableDefault);
     BOOL bDisableTransit = m_pRes->ReadFieldBYTE(pStruct, "DisableTransit", bFieldRead);
     m_bDisableTransit = bDisableTransit;
     int nRestrictDefault = m_nPlayerRestrictMode;
@@ -950,8 +950,8 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     m_bDayNightCycle = m_pRes->ReadFieldBYTE(pStruct, "DayNightCycle", bFieldRead);
     m_bIsNight = m_pRes->ReadFieldBYTE(pStruct, "IsNight", bFieldRead);
     m_nDynAmbientColor = m_pRes->ReadFieldDWORD(pStruct, "DynAmbientColor", bFieldRead);
-    int nNoRestDefault = m_bNoRest;
-    m_bNoRest = m_pRes->ReadFieldBYTE(pStruct, "NoRest", bFieldRead, nNoRestDefault);
+    BOOL bNoRestDefault = m_bNoRest;
+    m_bNoRest = m_pRes->ReadFieldBYTE(pStruct, "NoRest", bFieldRead, bNoRestDefault);
     unsigned char nShadowOpacityDefault = m_nShadowOpacity;
     m_nShadowOpacity = m_pRes->ReadFieldBYTE(pStruct, "ShadowOpacity", bFieldRead, nShadowOpacityDefault);
     m_nLightingScheme = m_pRes->ReadFieldBYTE(pStruct, "LightingScheme", bFieldRead);
@@ -1054,8 +1054,8 @@ BOOL CSWSArea::LoadAreaHeader(CResStruct* pStruct)
     SetCurrentStealthXP(m_pRes->ReadFieldDWORD(pStruct, "StealthXPCurrent", bFieldRead, m_nStealthXPMax));
     unsigned long nStealthXPLossDefault = m_nStealthXPLoss;
     m_nStealthXPLoss = m_pRes->ReadFieldDWORD(pStruct, "StealthXPLoss", bFieldRead, nStealthXPLossDefault);
-    int nStealthXPEnabledDefault = m_bStealthXPEnabled;
-    m_bStealthXPEnabled = m_pRes->ReadFieldBYTE(pStruct, "StealthXPEnabled", bFieldRead, nStealthXPEnabledDefault);
+    BOOL bStealthXPEnabledDefault = m_bStealthXPEnabled;
+    m_bStealthXPEnabled = m_pRes->ReadFieldBYTE(pStruct, "StealthXPEnabled", bFieldRead, bStealthXPEnabledDefault);
     int nIndex = 0;
     m_nDirtyARGB[nIndex] = m_pRes->ReadFieldINT(pStruct, "DirtyARGBOne", bFieldRead);
     m_nDirtySize[nIndex] = m_pRes->ReadFieldINT(pStruct, "DirtySizeOne", bFieldRead, 16);

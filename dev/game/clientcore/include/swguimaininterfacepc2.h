@@ -321,7 +321,7 @@ public:
     void SetHealth(int nCurHealth, int nMaxHealth, BOOL bAlive);
 #endif
 #ifdef _XBOX
-    void Show(int, unsigned char, unsigned char, unsigned char, int);
+    void Show(BOOL, unsigned char, unsigned char, unsigned char, BOOL);
 #else
     void Show(BOOL, unsigned char, unsigned char, unsigned char);
 #endif

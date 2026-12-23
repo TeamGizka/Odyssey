@@ -129,7 +129,7 @@ BOOL CSWSMessage::HandlePlayerToServerChatMessage(CSWSPlayer* pPlayer,
         return FALSE;
     }
     OBJECT_ID oidSpeaker = pObject->GetId();
-    int nResult;
+    BOOL bResult;
     switch (nMinor)
     {
     case CHAT_TALK:
@@ -139,17 +139,17 @@ BOOL CSWSMessage::HandlePlayerToServerChatMessage(CSWSPlayer* pPlayer,
     case CHAT_PARTY:
     case CHAT_DIALOG_SHOUT:
     {
-        nResult = SendServerToPlayerChatMessage(nMinor, oidSpeaker, sMessage,
+        bResult = SendServerToPlayerChatMessage(nMinor, oidSpeaker, sMessage,
                                                 nTargetPlayerId, sTarget);
         break;
     }
     default:
     {
-        nResult = 0;
+        bResult = FALSE;
         break;
     }
     }
-    return nResult;
+    return bResult;
 }
 
 #define NWSHANDLEPLAYERMESSAGE_DEBUG 0
@@ -529,7 +529,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             CExoString sScript = ReadCExoString();
             if (!MessageReadOverflow(1) && !MessageReadUnderflow(1))
             {
-                g_pVirtualMachine->RunScript(&sScript, pCreature->GetId(), 1);
+                g_pVirtualMachine->RunScript(&sScript, pCreature->GetId(), TRUE);
                 return TRUE;
             }
         }
@@ -596,7 +596,7 @@ BOOL CSWSMessage::HandlePlayerToServerCheatMessage(CSWSPlayer* pPlayer,
             vSearch.m_fZ = pPlayerObject->m_vPosition.m_fZ;
             CExoString sMessage;
             BOOL bHidden = pArea->ComputeNonVisibleLocation(vSearch,
-                pGoon->GetPathfindInformation(), 1, &vSpawn, 30.0f);
+                pGoon->GetPathfindInformation(), TRUE, &vSpawn, 30.0f);
             float fX;
             float fY;
             float fZ;
@@ -1763,7 +1763,7 @@ BOOL CSWSMessage::HandlePlayerToServerInventoryMessage(CSWSPlayer* pPlayer,
         if (MessageReadOverflow(1) || MessageReadUnderflow(1))
             return FALSE;
         CExoString sScript("itemuse");
-        g_pVirtualMachine->RunScript(&sScript, oidItem, 1);
+        g_pVirtualMachine->RunScript(&sScript, oidItem, TRUE);
         return FALSE;
     }
     case MESSAGE_INVENTORY_LEARN_SCROLL:
@@ -3259,7 +3259,7 @@ BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList_Stop(
 BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
                                                      unsigned char nMinor)
 {
-    int nResult = 0;
+    BOOL bResult = FALSE;
 
     if (MessageReadOverflow(1))
     {
@@ -3325,7 +3325,7 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
         {
             delete pLevelStats;
         }
-        nResult = SendServerToPlayerLevelUp_Confirmation(pPlayer->GetPlayerId(),
+        bResult = SendServerToPlayerLevelUp_Confirmation(pPlayer->GetPlayerId(),
                                                          bValid);
         if (pCreature->m_pStats->CanLevelUp())
         {
@@ -3349,7 +3349,7 @@ BOOL CSWSMessage::HandlePlayerToServerLevelUpMessage(CSWSPlayer* pPlayer,
             }
         }
     }
-    return nResult;
+    return bResult;
 }
 // PC 0x005A9160 GOG 0x005A91D0 Xbox 0x0028C180
 BOOL CSWSMessage::HandlePlayerToServerPlayModuleCharacterList(
@@ -3491,7 +3491,7 @@ BOOL CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
     unsigned char nMessageId = pMessage[0];
     unsigned char nMajor = pMessage[1];
     unsigned char nMinor = pMessage[2];
-    int nResult = 0;
+    BOOL bResult = FALSE;
 
     SetReadMessage(pMessage + 3, nSize - 3);
     if (MessageReadOverflow(1))
@@ -3514,107 +3514,107 @@ BOOL CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
     {
     case MESSAGE_SERVER_STATUS:
         sMessageType = "ServerStatus";
-        nResult = HandlePlayerToServerServerStatusMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerServerStatusMessage(pPlayer, nMinor);
         break;
     case MESSAGE_LOGIN:
         sMessageType = "Login";
-        nResult = HandlePlayerToServerLoginMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerLoginMessage(pPlayer, nMinor);
         break;
     case MESSAGE_MODULE:
         sMessageType = "Module";
-        nResult = HandlePlayerToServerModuleMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerModuleMessage(pPlayer, nMinor);
         break;
     case MESSAGE_INPUT_MAJOR:
         sMessageType = "Input";
-        nResult = HandlePlayerToServerInputMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerInputMessage(pPlayer, nMinor);
         break;
     case MESSAGE_GOLD_MAJOR:
         sMessageType = "Gold";
-        nResult = HandlePlayerToServerGoldMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerGoldMessage(pPlayer, nMinor);
         break;
     case MESSAGE_CHAT:
         sMessageType = "Chat";
-        nResult = HandlePlayerToServerChatMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerChatMessage(pPlayer, nMinor);
         break;
     case MESSAGE_SERVER_CHAT_MAJOR:
         sMessageType = "Chat";
-        nResult = 1;
+        bResult = TRUE;
         break;
     case MESSAGE_INVENTORY:
         sMessageType = "Inventory";
-        nResult = HandlePlayerToServerInventoryMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerInventoryMessage(pPlayer, nMinor);
         break;
     case MESSAGE_GUI_INVENTORY:
         sMessageType = "GuiInventory";
-        nResult = HandlePlayerToServerGuiInventoryMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerGuiInventoryMessage(pPlayer, nMinor);
         break;
     case MESSAGE_GUI_CONTAINER:
         sMessageType = "GuiContainer";
-        nResult = HandlePlayerToServerGuiContainerMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerGuiContainerMessage(pPlayer, nMinor);
         break;
     case MESSAGE_PARTY:
         sMessageType = "Party";
-        nResult = HandlePlayerToServerParty(pPlayer, nMinor);
+        bResult = HandlePlayerToServerParty(pPlayer, nMinor);
         break;
     case MESSAGE_CHEAT:
         sMessageType = "Cheat";
-        nResult = HandlePlayerToServerCheatMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerCheatMessage(pPlayer, nMinor);
         break;
     case MESSAGE_CHARACTER_LIST:
         sMessageType = "CharList";
-        nResult = HandlePlayerToServerCharListMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerCharListMessage(pPlayer, nMinor);
         break;
     case MESSAGE_DIALOG:
         sMessageType = "Dialog";
-        nResult = HandlePlayerToServerDialogMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerDialogMessage(pPlayer, nMinor);
         break;
     case MESSAGE_GUI_CHARACTER_SHEET:
         sMessageType = "GuiCharacterSheet";
-        nResult = HandlePlayerToServerCharacterSheetMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerCharacterSheetMessage(pPlayer, nMinor);
         break;
     case MESSAGE_AREA:
         sMessageType = "Area";
-        nResult = HandlePlayerToServerAreaMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerAreaMessage(pPlayer, nMinor);
         break;
     case MESSAGE_QUICK_CHAT:
         sMessageType = "QuickChat";
-        nResult = HandlePlayerToServerQuickChatMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerQuickChatMessage(pPlayer, nMinor);
         break;
     case MESSAGE_LEVEL_UP:
         sMessageType = "LevelUp";
-        nResult = HandlePlayerToServerLevelUpMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerLevelUpMessage(pPlayer, nMinor);
         break;
     case MESSAGE_JOURNAL:
         sMessageType = "Journal";
-        nResult = HandlePlayerToServerJournalMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerJournalMessage(pPlayer, nMinor);
         break;
     case MESSAGE_GUI_QUICKBAR:
         sMessageType = "GuiQuickbar";
-        nResult = 1;
+        bResult = TRUE;
         break;
     case MESSAGE_MAP_PIN:
         sMessageType = "MapPin";
-        nResult = HandlePlayerToServerMapPinMessage(pPlayer, nMinor);
+        bResult = HandlePlayerToServerMapPinMessage(pPlayer, nMinor);
         break;
     case MESSAGE_GAME_OBJECT_UPDATE:
         sMessageType = "GameObjUpdate";
-        nResult = HandlePlayerToServerGameObjectUpdate(pPlayer, nMinor);
+        bResult = HandlePlayerToServerGameObjectUpdate(pPlayer, nMinor);
         break;
     case MESSAGE_DEATH_MAJOR:
         sMessageType = "Death";
-        nResult = HandlePlayerToServerPlayerDeath(pPlayer, nMinor);
+        bResult = HandlePlayerToServerPlayerDeath(pPlayer, nMinor);
         break;
     case MESSAGE_CHARACTER_DOWNLOAD:
         sMessageType = "Character_Download";
-        nResult = HandlePlayerToServerCharacterDownload(pPlayer, nMinor);
+        bResult = HandlePlayerToServerCharacterDownload(pPlayer, nMinor);
         break;
     case MESSAGE_SHUTDOWN_SERVER:
         sMessageType = "ShutDownServer";
-        nResult = HandlePlayerToServerShutDownServer(pPlayer, nMinor);
+        bResult = HandlePlayerToServerShutDownServer(pPlayer, nMinor);
         break;
     case MESSAGE_PLAY_MODULE_CHARACTER_LIST:
         sMessageType = "PlayModuleCharacterList";
-        nResult = HandlePlayerToServerPlayModuleCharacterList(pPlayer, nMinor);
+        bResult = HandlePlayerToServerPlayModuleCharacterList(pPlayer, nMinor);
         break;
     }
 
@@ -3633,7 +3633,7 @@ BOOL CSWSMessage::HandlePlayerToServerMessage(unsigned long nPlayerId,
                       "responsible!",
                       sMessageType.CStr(), nMinor);
     }
-    return nResult;
+    return bResult;
 }
 
 #ifdef _XBOX

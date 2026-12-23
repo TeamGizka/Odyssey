@@ -271,7 +271,7 @@ public:
                             OBJECT_ID oidTarget, unsigned long nActionParam);
     BOOL SetTutorialReason(unsigned char nReason);
     void SetMainInterfaceTarget(OBJECT_ID oidTarget, int nFlags);
-    void StartGlobalFade(int nFade, float fFadeStart, float fFadeLength, const Vector& vColor);
+    void StartGlobalFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, const Vector& vColor);
     void ShowBarkBubble(OBJECT_ID oidObject, const CExoString& sText,
                         const CResRef& cSound, BOOL bForceVisible);
     void RePopulateMainInterface();
@@ -698,7 +698,7 @@ public:
 #ifdef _XBOX
     BOOL m_bPlayCreditsMusic;
 
-    void SetPlayCreditsMusic(int nValue) { m_bPlayCreditsMusic = nValue; }
+    void SetPlayCreditsMusic(BOOL bPlay) { m_bPlayCreditsMusic = bPlay; }
 #endif
     BOOL m_bInputActiveBeforeControllerPause;
 #ifndef _XBOX

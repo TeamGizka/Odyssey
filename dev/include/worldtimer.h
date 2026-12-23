@@ -92,7 +92,7 @@ public:
     unsigned long GetWorldTimeMinute();
     unsigned long GetWorldTimeSecond();
     unsigned long GetWorldTimeMillisecond();
-    void SetFixedSnapshotRate(int nFixed, int nRate);
+    void SetFixedSnapshotRate(BOOL bFixed, int nRate);
     void SetSnapshotScale(float fScale);
     unsigned long GetCalendarDayFromSeconds(float fSeconds);
     unsigned long GetTimeOfDayFromSeconds(float fSeconds);

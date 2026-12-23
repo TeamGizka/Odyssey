@@ -81,7 +81,7 @@ void CSWDemoScreen::HandleInputEvent(int nEvent, int nState)
     if (g_pExoBase->m_pcExoTimers->GetLowResolutionTimer() >= m_nShowTime + m_nMinShowTime)
     {
         m_bShowing = FALSE;
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(1, 0.0f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(TRUE, 0.0f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
         g_pAppManager->GetClientExoApp()->GetInGameGui()->HideDemoScreen();
     }
 }
@@ -94,7 +94,7 @@ void CSWDemoScreen::Update(float fElapsed)
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         m_bShowing = FALSE;
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(1, 0.0f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(TRUE, 0.0f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
         g_pAppManager->GetClientExoApp()->GetInGameGui()->HideDemoScreen();
     }
 }

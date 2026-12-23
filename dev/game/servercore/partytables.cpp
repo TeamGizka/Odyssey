@@ -100,10 +100,10 @@ int CSWPartyTable::SpawnNPC(int nNPC, BOOL bUsePosition, const Vector& vPosition
             pPlayer->GetFaction()->AddMember(pCreature->GetId());
         }
 
-        int nOldValue = pCreature->m_bCommandable;
+        BOOL bOldValue = pCreature->m_bCommandable;
         pCreature->m_bCommandable = TRUE;
         pCreature->ClearAllActions(TRUE);
-        pCreature->m_bCommandable = nOldValue;
+        pCreature->m_bCommandable = bOldValue;
 
         CSWSArea* pArea = pServerExoApp->GetModule()->GetArea();
         Vector vSpawn;
@@ -169,10 +169,10 @@ int CSWPartyTable::SpawnPUP(int nPUP, BOOL bUsePosition, const Vector& vPosition
     CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(oidPUP);
     if (pCreature != NULL)
     {
-        int nOldValue = pCreature->m_bCommandable;
+        BOOL bOldValue = pCreature->m_bCommandable;
         pCreature->m_bCommandable = TRUE;
         pCreature->ClearAllActions(TRUE);
-        pCreature->m_bCommandable = nOldValue;
+        pCreature->m_bCommandable = bOldValue;
 
         CSWSArea* pArea = pServerExoApp->GetModule()->GetArea();
         Vector vSpawn;
@@ -721,7 +721,7 @@ void CSWPartyTable::PositionParty()
                 OBJECT_ID oidNPC = GetNPCObject(*pNPC, FALSE, TRUE);
 #endif
                 g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
-                    vPosition, 10.0f, oidNPC, 0, &vPosition);
+                    vPosition, 10.0f, oidNPC, FALSE, &vPosition);
                 pNPCCreature =
                     pServerExoApp->GetCreatureByGameObjectID(oidNPC);
                 pNPCCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
@@ -746,7 +746,7 @@ void CSWPartyTable::PositionParty()
                 {
                     pServerExoApp->ComputeSafeLocation(
                         pPlayer->m_vPosition, 10.0f,
-                        m_aoidPuppet[m_anPuppets[nMember]], 0, &vPosition);
+                        m_aoidPuppet[m_anPuppets[nMember]], FALSE, &vPosition);
                     pNPCCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
                     pNPCCreature->SetOrientation(pPlayer->m_vOrientation);
                 }
@@ -1582,10 +1582,10 @@ void CSWPartyTable::SetPartyFollowState(int nFollowState)
     g_pAppManager->GetClientExoApp()->GetSWParty()->FollowStateChanged();
 }
 // PC 0x0057A140 GOG 0x0057A1C0 Xbox 0x00177800
-int CSWPartyTable::SetReturnStrref(int nReturnFlag, unsigned long nStrref,
+int CSWPartyTable::SetReturnStrref(BOOL bShow, unsigned long nStrref,
                                    unsigned long nTitleStrref)
 {
-    m_nReturnFlag = nReturnFlag;
+    m_nReturnFlag = bShow;
     m_nReturnStrref = nStrref;
     m_nReturnTitleStrref = nTitleStrref;
     return nTitleStrref;
@@ -1955,13 +1955,13 @@ void CSWPartyTable::TransferInventory(CSWSCreature* pCreature)
     CSWSItem* pItem;
     if (pCreature != NULL)
     {
-        int nOldValue = pCreature->m_bInParty;
+        BOOL bOldValue = pCreature->m_bInParty;
         pCreature->SetInParty(FALSE, FALSE);
         m_nGold += pCreature->GetGold();
         m_nItemComponent += pCreature->GetComponent();
         m_nItemChemical += pCreature->GetChemical();
         CItemRepository* pItems = pCreature->GetItemRepository(TRUE);
-        pCreature->SetInParty(nOldValue, FALSE);
+        pCreature->SetInParty(bOldValue, FALSE);
 
         if (m_pPartyItems == NULL)
         {
@@ -2154,9 +2154,9 @@ BOOL CSWPartyTable::AddNPC(int nNPC, const CExoString& sTemplate)  // PC 0x0057B
         return FALSE;
     }
 
-    int nResult = AddNPC(nNPC, pCreature);
+    BOOL bResult = AddNPC(nNPC, pCreature);
     delete (CSWSObject*)pCreature;
-    return nResult;
+    return bResult;
 }
 // PC 0x0057B840 GOG 0x0057B8C0 Xbox 0x00178B00
 BOOL CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
@@ -2174,9 +2174,9 @@ BOOL CSWPartyTable::AddPUP(int nPUP, const CExoString& sTemplate)
         return FALSE;
     }
 
-    int nResult = AddPUP(nPUP, pCreature);
+    BOOL bResult = AddPUP(nPUP, pCreature);
     delete (CSWSObject*)pCreature;
-    return nResult;
+    return bResult;
 }
 // PC 0x0057B920 GOG 0x0057B9A0 Xbox 0x00178BB0
 BOOL CSWPartyTable::RemoveNPC(int nNPC)

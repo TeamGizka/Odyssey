@@ -571,9 +571,9 @@ void CClientExoApp::OnLostFocus()
 }
 
 // Dead code: not in the PC executable
-void CClientExoApp::OnPlayModulePanelExit(int nResult)
+void CClientExoApp::OnPlayModulePanelExit(BOOL bExit)
 {
-    m_pcExoAppInternal->OnPlayModulePanelExit(nResult);
+    m_pcExoAppInternal->OnPlayModulePanelExit(bExit);
 }
 
 // Dead code: not in the PC executable

@@ -2360,7 +2360,7 @@ void CSWGuiStatusSummary::AddMaxFPLost(int nForcePoints)
 void CSWGuiStatusSummary::HandleAlignmentMovie()
 {
     CExoString sScript("k_align_movie");
-    g_pVirtualMachine->RunScript(&sScript, 0, 0);
+    g_pVirtualMachine->RunScript(&sScript, 0, FALSE);
 }
 // PC 0x006764B0 GOG 0x00676250 Xbox 0x0004B650
 void CSWGuiStatusSummary::HandleLevelUpDLG()
@@ -2381,7 +2381,7 @@ void CSWGuiStatusSummary::HandleLevelUpDLG()
                 g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueNumber(sVariable, 1);
             }
             CExoString sScript("k_level_dlg");
-            g_pVirtualMachine->RunScript(&sScript, 0, 0);
+            g_pVirtualMachine->RunScript(&sScript, 0, FALSE);
         }
     }
 }

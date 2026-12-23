@@ -85,7 +85,7 @@ public:
     BOOL GetIsLeader(OBJECT_ID oidObject);
     void SetLeader(OBJECT_ID oidObject);
     void SetPartyFollowState(int nFollowState);
-    int SetReturnStrref(int nReturnFlag, unsigned long nStrref,
+    int SetReturnStrref(BOOL bShow, unsigned long nStrref,
                         unsigned long nTitleStrref);
     int SetPlanetSelectable(unsigned long nPlanet, BOOL bSelectable);
     BOOL GetPlanetSelectable(unsigned long nPlanet);

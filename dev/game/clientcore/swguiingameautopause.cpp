@@ -35,7 +35,7 @@ void CSWGuiInGameAutoPause::SetupOptions()
         BOOL bVertMenu = pOptions->m_bPauseVertMenu;
         CSWGuiButtonToggle* pToggleVert = m_aCheckboxes[5].AsButtonToggle();
         pToggleVert->m_bIsSelected = bVertMenu;
-        unsigned int bNewTargetSelected =
+        BOOL bNewTargetSelected =
             pOptions->m_bAutopauseNewTargetSelected;
         CSWGuiButtonToggle* pToggle6 = m_aCheckboxes[6].AsButtonToggle();
         pToggle6->m_bIsSelected = bNewTargetSelected;

@@ -3769,10 +3769,10 @@ unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
         (OBJECT_ID)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_ITEM_PARAMETER];
     unsigned long nInventorySlot =
         (unsigned long)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_SLOT_PARAMETER];
-    int nFlags = (int)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_FLAGS_PARAMETER];
+    BOOL bInstant = (int)pAction->m_pParameter[CSWSObjectActionNode::EQUIP_FLAGS_PARAMETER];
     if (!GetDead() && !GetIsPCDying() && !GetDeadTemp())
     {
-        if (RunEquip(oidItem, nInventorySlot, nFlags) == TRUE)
+        if (RunEquip(oidItem, nInventorySlot, bInstant) == TRUE)
             return ACTION_COMPLETE;
     }
 
@@ -7220,7 +7220,7 @@ unsigned long CSWSCreature::DriveUpdateLocation(BOOL bRun)
     else
         vPosition = m_vPosition + vDirection * fDistance;
     if (!GetArea()->NoCreaturesOnLine(m_vPosition, vPosition,
-            GetPathfindInformation(), 1, FALSE, NULL, FALSE, NULL))
+            GetPathfindInformation(), TRUE, FALSE, NULL, FALSE, NULL))
         return ACTION_FAILED;
     AutoCloseGUIPanels();
     UpdateSubareasOnMoveTo(m_vPosition, vPosition, FALSE, NULL, TRUE);
@@ -7949,7 +7949,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
         BOOL bFound = FALSE;
         OBJECT_ID oidBlocker;
         if (!pArea->NoCreaturesOnLine(m_vPosition, vSafePosition,
-                GetPathfindInformation(), 1, FALSE, &oidBlocker, FALSE, NULL) &&
+                GetPathfindInformation(), TRUE, FALSE, &oidBlocker, FALSE, NULL) &&
             oidBlocker != OBJECT_INVALID)
         {
             CSWSCreature* pCreature = g_pAppManager->GetServerExoApp()->

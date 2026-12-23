@@ -116,7 +116,7 @@ BOOL CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     CResList list;
     CResStruct element;
     unsigned int i;
-    int result;
+    BOOL bResult;
 
     unsigned __int64 nID = m_nID;
     pRes->WriteFieldDWORD64(pStruct, nID, "Id");
@@ -181,13 +181,13 @@ BOOL CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
 #ifdef _XBOX
         int nIndex = i;
         EXOXBOXASSERT(nIndex >= 0 && nIndex < 4);
-        result = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[nIndex], "Value");
+        bResult = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[nIndex], "Value");
 #else
-        result = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[i], "Value");
+        bResult = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[i], "Value");
 #endif
     }
 
-    return result;
+    return bResult;
 }
 // PC 0x00541060 GOG 0x00541180 Xbox 0x0020E840
 void CGameEffect::SetCreator(OBJECT_ID oidCreator)

@@ -407,7 +407,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
     {
         if (m_nLastHeartbeatScriptTimeOfDay != 0)
         {
-            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_HEARTBEAT], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[SCRIPT_HEARTBEAT], m_nId, TRUE);
         }
         m_nLastHeartbeatScriptTimeOfDay = nNowTime;
         m_nLastHeartbeatScriptCalendarDay = nNowDay;
@@ -522,7 +522,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
             {
                 CSWSCreature* pCreature = pObject->AsSWSCreature();
                 OBJECT_ID oidSelf = m_nId;
-                int nInSubArea = pCreature->m_aInSubAreas.Contains(oidSelf);
+                BOOL bInSubArea = pCreature->m_aInSubAreas.Contains(oidSelf);
 
                 BOOL bInside;
                 if (m_nShape == SHAPE_CIRCLE)
@@ -542,7 +542,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                             Vector vLast =
                                 pCreature->m_vPosition - *pvLastPosition;
                             if (vLast * vLast > m_fRadius * m_fRadius &&
-                                nInSubArea == 0)
+                                bInSubArea == 0)
                             {
 
                                 pCreature->m_aInSubAreas.AddUnique(m_nId);
@@ -556,7 +556,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                                     AddEventDeltaTime(0, 0, oidCreature, m_nId,
                                                       CServerAIMaster::EVENT_SIGNAL_EVENT,
                                                       pEvent);
-                                nInSubArea = 1;
+                                bInSubArea = TRUE;
                                 bInside = FALSE;
                             }
                             else
@@ -593,7 +593,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                     bInside = FALSE;
                 }
 
-                if (bInside && nInSubArea == 0)
+                if (bInside && bInSubArea == 0)
                 {
                     pCreature->m_aInSubAreas.AddUnique(GetId());
                     CScriptEvent* pEvent = new CScriptEvent;
@@ -607,7 +607,7 @@ void CSWSAreaOfEffectObject::UpdateSubAreas(Vector* pvLastPosition)
                                           pEvent);
                 }
 
-                if (!bInside && nInSubArea != 0)
+                if (!bInside && bInSubArea != 0)
                 {
                     pCreature->m_aInSubAreas.Remove(m_nId);
                     CScriptEvent* pEvent = new CScriptEvent;
@@ -719,12 +719,12 @@ void CSWSAreaOfEffectObject::EventHandler(unsigned long nEventId,
         if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_ENTER)
         {
             m_oidLastEntered = pEvent->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_asScripts[2], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[2], m_nId, TRUE);
         }
         else if (pEvent->m_nType == CSWSSCRIPTEVENT_EVENTTYPE_ON_OBJECT_EXIT)
         {
             m_oidLastLeft = pEvent->GetObjectID(0);
-            g_pVirtualMachine->RunScript(&m_asScripts[3], m_nId, 1);
+            g_pVirtualMachine->RunScript(&m_asScripts[3], m_nId, TRUE);
         }
         delete pEvent;
     }

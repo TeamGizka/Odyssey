@@ -452,7 +452,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
         nBest = -1000000;
     }
     int nBestCard = -1;
-    int nBestFlipped = 0;
+    BOOL bBestFlipped = FALSE;
     BOOL bBestFlippable = FALSE;
 
     for (int nCard = 0; nCard < 4; nCard++)
@@ -476,7 +476,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
             else if (nType == CPazaakCard::CARD_TYPE_PLUS_MINUS_1_2)
             {
                 nNew = FindPotentialChangeTotal(cPlayer, nCard, bFlipped, bLowest);
-                nBestFlipped = bFlipped;
+                bBestFlipped = bFlipped;
                 nTry = 1;
             }
             else
@@ -504,7 +504,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
             {
                 nBest = nNew;
                 nBestCard = nCard;
-                nBestFlipped = bFlipped;
+                bBestFlipped = bFlipped;
                 nType = cPlayer.m_aSideDeck[nCard].m_nType;
                 bBestFlippable = (nType >= 12 && nType < 18);
             }
@@ -519,7 +519,7 @@ int CSWPazaak::FindPotentialSidecardTotal(CPazaakPlayer& cPlayer, int* pnCard,
             nBestType == CPazaakCard::CARD_TYPE_TIEBREAKER ||
             nBestType == CPazaakCard::CARD_TYPE_PLUS_MINUS_1_2)
         {
-            cPlayer.m_aSideDeck[nBestCard].m_bFlipped = nBestFlipped;
+            cPlayer.m_aSideDeck[nBestCard].m_bFlipped = bBestFlipped;
         }
     }
     return nBest;

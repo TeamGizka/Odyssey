@@ -265,12 +265,12 @@ void CExoXboxStreamManager::ProcessCommand(CExoXboxStreamCommand cCommand)  // X
         if (m_lstStreams.Contains(pStream) != 0)
         {
             unsigned char nVolume = (unsigned char)fParam1;
-            int nSliderMode = 0;
+            BOOL bFade = FALSE;
             if (fParam2 == 1.0f)
             {
-                nSliderMode = 1;
+                bFade = TRUE;
             }
-            pStream->SetVolume(nVolume, nSliderMode, fParam3, FALSE);
+            pStream->SetVolume(nVolume, bFade, fParam3, FALSE);
         }
         break;
     case CExoXboxStreamCommand::COMMAND_STOP:
@@ -375,7 +375,7 @@ void CExoXboxStreamManager::Update()  // Xbox 0x00166740
         if (fVolumeScale != fLastVolumeScale)
         {
             unsigned char nVolume = (unsigned char)pStream->m_nVolume;
-            pStream->SetVolume(nVolume, 0, m_fVolumeScale, FALSE);
+            pStream->SetVolume(nVolume, FALSE, m_fVolumeScale, FALSE);
         }
         if (pStream->m_bLooping != TRUE && bActive != TRUE)
         {
@@ -553,17 +553,17 @@ void CExoStreamingSoundSourceInternal::SetDistance(float fMaxVolumeDist, float f
     }
 }
 
-void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, int nSliderMode, float fScale)  // Xbox 0x00168F70
+void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, BOOL bFade, float fScale)  // Xbox 0x00168F70
 {
     BOOL bPlaying = m_pStream->m_bPlaying;
 
-    if (nSliderMode == 0)
+    if (bFade == 0)
     {
         m_nVolume = nVolume;
     }
     if (!bPlaying)
     {
-        m_pStream->SetVolume(nVolume, nSliderMode, fScale, FALSE);
+        m_pStream->SetVolume(nVolume, bFade, fScale, FALSE);
         return;
     }
 
@@ -571,7 +571,7 @@ void CExoStreamingSoundSourceInternal::SetVolume(unsigned char nVolume, int nSli
     cCommand.m_nCommand = CExoXboxStreamCommand::COMMAND_SET_VOLUME;
     cCommand.m_pStream = m_pStream;
     cCommand.m_fParam1 = (float)nVolume;
-    if (nSliderMode != 0)
+    if (bFade != 0)
     {
         cCommand.m_fParam2 = 1.0f;
     }

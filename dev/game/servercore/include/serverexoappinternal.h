@@ -261,7 +261,7 @@ public:
                                 const Vector& vTo);
     BOOL IsActionsPending(OBJECT_ID oidObject);
     BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
-    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, int nFlags, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
+    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, BOOL bCheckLine, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition);
     void ClearLastModuleFound();
     void ClearAreaCache();
     BOOL ShrinkLineByCreatures(const Vector& vStart, const Vector& vEnd,

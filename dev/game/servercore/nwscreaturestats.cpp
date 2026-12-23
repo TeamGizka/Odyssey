@@ -72,16 +72,16 @@ CSWSStats_SpellLikeAbility::CSWSStats_SpellLikeAbility()
 // Dead code: not in the PC executable
 BOOL CSWSCreatureStats::GetWeaponFocus(CSWSItem* pItem)
 {
-    int nBonus = 0;
+    BOOL bFocus = FALSE;
     if (pItem != NULL && pItem->GetBaseItem() != NULL)
     {
         unsigned short nFeat = pItem->GetBaseItem()->m_nFocFeat;
         if (nFeat != 0 && HasFeat(nFeat))
         {
-            nBonus = 1;
+            bFocus = TRUE;
         }
     }
-    return nBonus;
+    return bFocus;
 }
 // PC 0x005F7850 GOG 0x005F7830
 CSWSCreatureStats_ClassInfo::CSWSCreatureStats_ClassInfo()
@@ -3455,7 +3455,7 @@ void CSWSCreatureStats::SetExperience(unsigned long nExperience, BOOL bUseThresh
                         g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueNumber(
                             "000_Level_Dlg_Fired", 1);
                         CExoString sScript("k_level_dlg");
-                        g_pVirtualMachine->RunScript(&sScript, 0, 0);
+                        g_pVirtualMachine->RunScript(&sScript, 0, FALSE);
                     }
                 }
             }
@@ -3891,28 +3891,28 @@ unsigned char CSWSCreatureStats::GetEffectiveCRForPotentialLevel()
 // PC 0x005EEF60 GOG 0x005EEF40 Xbox 0x001BB7F0
 BOOL CSWSCreatureStats::HasFeat(unsigned short nFeat)
 {
-    int nResult = 0;
+    BOOL bResult = FALSE;
     for (int i = 0; i < m_lstFeats.num; i++)
     {
         if (m_lstFeats[i] == nFeat)
         {
-            nResult = 1;
+            bResult = TRUE;
             break;
         }
     }
-    if (nResult == 0)
+    if (bResult == 0)
     {
         CExoArrayList<unsigned short>* pBonusFeats = &m_lstBonusFeats;
         for (int j = 0; j < pBonusFeats->num; j++)
         {
             if ((*pBonusFeats)[j] == nFeat)
             {
-                nResult = 1;
+                bResult = TRUE;
                 break;
             }
         }
     }
-    return nResult;
+    return bResult;
 }
 // PC 0x005EEFB0 GOG 0x005EEF90 Xbox 0x001BB840
 unsigned char CSWSCreatureStats::GetFeatRemainingUses(unsigned short nFeat)

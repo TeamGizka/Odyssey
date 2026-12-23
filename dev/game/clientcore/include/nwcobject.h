@@ -121,7 +121,7 @@ public:
     virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
     virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap);
-    virtual BOOL AddVisualEffect(unsigned short nEffect, int nNode,
+    virtual BOOL AddVisualEffect(unsigned short nEffect, BOOL bImpactOnly,
                                  OBJECT_ID oidCreator,
                                  OBJECT_ID oidTarget,
                                  unsigned char nBeamFlag, unsigned char nFlags,

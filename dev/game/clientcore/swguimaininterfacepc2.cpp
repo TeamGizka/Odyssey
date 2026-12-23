@@ -1525,7 +1525,7 @@ void CSWGuiMainInterface::ClearAllActions()  // PC 0x006DEEA0 GOG 0x006E0CC0
 
     if (pPlayer != NULL)
     {
-        pPlayer->SetCombatMode(0);
+        pPlayer->SetCombatMode(FALSE);
         pPlayer->ClearAllActions();
         m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
         m_fTargetUpdateDelay = -1.0f;
@@ -2324,7 +2324,7 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, BOOL bFromHotKey)  // PC 
                         if (pPlayer->m_bCombatMode == 0)
                         {
                             if (bStartCombat)
-                                pPlayer->SetCombatMode(1);
+                                pPlayer->SetCombatMode(TRUE);
                             if (pPlayer->GetServerCreature() != NULL)
                                 pPlayer->GetServerCreature()->ClearAllActions(FALSE);
                         }
@@ -3880,7 +3880,7 @@ void CSWGuiMainInterface::PopulateMenus(BOOL bForce)  // Xbox 0x000D98C0
         if (nOldTargetType == CSWCCreature::INTERFACE_TARGET_HOSTILE &&
             !g_pAppManager->GetClientExoApp()->GetTargetChanging())
         {
-            pCreature->SetCombatMode(0);
+            pCreature->SetCombatMode(FALSE);
         }
         if (nOldTargetType != 0xff && m_bPersonalActionScrolled)
         {
@@ -5670,7 +5670,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent, BOOL bKeepSelection)
                 {
                     if (bEnterCombat)
                     {
-                        pPlayer->SetCombatMode(1);
+                        pPlayer->SetCombatMode(TRUE);
                     }
                     if (bDoAction && pPlayer->GetServerCreature() != NULL)
                     {
@@ -5725,7 +5725,7 @@ void CSWGuiMainInterface::OnNonCombatXButton()
     {
         CSWCCreature* pPlayer =
             g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
-        pPlayer->SetCombatMode(1);
+        pPlayer->SetCombatMode(TRUE);
         m_pManager->PlayGuiSound(8);
         OnCombatXButton(41, 0);
     }
@@ -5873,7 +5873,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00
                     pClientApp->GetSWParty()->GetPlayerCharacter();
                 if (pLeader != NULL)
                 {
-                    pLeader->SetCombatMode(0);
+                    pLeader->SetCombatMode(FALSE);
                     pLeader->ClearAllActions();
                     m_pManager->PlayGuiSound(0);
                     m_fTargetUpdateDelay = -1.0f;

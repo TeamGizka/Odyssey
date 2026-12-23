@@ -961,7 +961,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_Add()
     }
     if (nObjectType == CGameObject::OBJECT_TYPE_ITEM)
     {
-        return HandleServerToPlayerItemUpdate_Add(0, NULL);
+        return HandleServerToPlayerItemUpdate_Add(FALSE, NULL);
     }
     if (nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
     {
@@ -4093,16 +4093,16 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
         if (fDuration == 0.0f)
         {
             if (oidObject == CGameObjectArray::INVALIDOBJID)
-                pObject->AddVisualEffect(nEffect, 1, oidSource, oidTarget, nSourceNode, nTargetNode, vPosition);
+                pObject->AddVisualEffect(nEffect, TRUE, oidSource, oidTarget, nSourceNode, nTargetNode, vPosition);
             else
-                pObject->AddVisualEffect(nEffect, 1, oidSource, oidTarget, nSourceNode, nTargetNode, Vector());
+                pObject->AddVisualEffect(nEffect, TRUE, oidSource, oidTarget, nSourceNode, nTargetNode, Vector());
         }
         else
         {
             if (oidObject == CGameObjectArray::INVALIDOBJID)
-                pObject->AddVisualEffect(nEffect, 0, oidSource, oidTarget, nSourceNode, nTargetNode, vPosition);
+                pObject->AddVisualEffect(nEffect, FALSE, oidSource, oidTarget, nSourceNode, nTargetNode, vPosition);
             else
-                pObject->AddVisualEffect(nEffect, 0, oidSource, oidTarget, nSourceNode, nTargetNode, Vector());
+                pObject->AddVisualEffect(nEffect, FALSE, oidSource, oidTarget, nSourceNode, nTargetNode, Vector());
         }
     }
     else
@@ -4134,14 +4134,14 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_VisEffect()
             }
             pDummy->SetDesiredFadeState(CSWCObject::FADE_STATE_VISIBLE, TRUE, VISUAL_EFFECT_DUMMY_DELAY, 0);
             pDummy->m_bFadeLocked = TRUE;
-            pDummy->AddVisualEffect(nEffect, 1, OBJECT_INVALID, OBJECT_INVALID, 0, 0, vPosition);
+            pDummy->AddVisualEffect(nEffect, TRUE, OBJECT_INVALID, OBJECT_INVALID, 0, 0, vPosition);
         }
         else
         {
             CSWCObject* pObject = g_pAppManager->GetClientExoApp()->GetGameObject(oidObject);
             if (pObject == NULL)
                 return FALSE;
-            pObject->AddVisualEffect(nEffect, 1, OBJECT_INVALID, OBJECT_INVALID, 0, 0, vPosition);
+            pObject->AddVisualEffect(nEffect, TRUE, OBJECT_INVALID, OBJECT_INVALID, 0, 0, vPosition);
         }
     }
     return TRUE;
@@ -4193,7 +4193,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
             (pApp->GetModule()->GetArea()->m_nFlags & CSWArea::AREA_FLAG_HEAT_SHIMMER))
         {
             Vector vOffset;
-            pCreature->AddVisualEffect(VFX_ARD_HEAT_SHIMMER, 0,
+            pCreature->AddVisualEffect(VFX_ARD_HEAT_SHIMMER, FALSE,
                                       OBJECT_INVALID, OBJECT_INVALID,
                                       0, 0, vOffset);
             if (pOldCreature != NULL)
@@ -4280,7 +4280,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Delete()
             }
         }
         pCreature->KillAllVisualEffects();
-        pCreature->SetCombatState(0);
+        pCreature->SetCombatState(FALSE);
         pCreature->m_bInvisibilityVisualApplied = FALSE;
         if (pServerCreature != NULL || pCreature->m_pArea == NULL)
         {
@@ -6479,7 +6479,7 @@ int CSWCMessage::HandleServerToPlayerUpdateVisualEffects(CSWCObject* pObject)
             if (pObject != NULL)
             {
                 Vector vOffset;
-                pObject->AddVisualEffect(nEffect, 0, oidCreator, OBJECT_INVALID,
+                pObject->AddVisualEffect(nEffect, FALSE, oidCreator, OBJECT_INVALID,
                                          nBeamFlag, 0, vOffset);
             }
         }
@@ -6911,7 +6911,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemAppearance(
     return TRUE;
 }
 // PC 0x006A3370 GOG 0x006A3150 Xbox 0x00073130
-BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppItem)
+BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(BOOL bInventory, CSWCItem** ppItem)
 {
 
     char cGender = 'M';
@@ -6942,7 +6942,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
         {
             g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         }
-        if (nMode == 0)
+        if (bInventory == 0)
         {
             if (pItem->m_oidVisibleOwner == OBJECT_INVALID)
             {
@@ -6986,7 +6986,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
             HandleServerToPlayerActiveItemProperties(oidItem);
             return TRUE;
         }
-        else if (nMode == 1)
+        else if (bInventory == 1)
         {
             pItem->SetArea(NULL);
             *ppItem = pItem;
@@ -7006,7 +7006,7 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_Add(int nMode, CSWCItem** ppIte
         return FALSE;
     }
     pItem->SetId(oidItem);
-    if (nMode == 1)
+    if (bInventory == 1)
     {
         pItem->AttachToScene(NULL);
         pItem->SetArea(NULL);
@@ -7611,7 +7611,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x006A47F0 GO
             return FALSE;
         }
         CSWCItem* pItem;
-        if (!HandleServerToPlayerItemUpdate_Add(1, &pItem))
+        if (!HandleServerToPlayerItemUpdate_Add(TRUE, &pItem))
         {
             return FALSE;
         }
@@ -7664,7 +7664,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x
         {
             return FALSE;
         }
-        HandleServerToPlayerItemUpdate_Add(1, &pNewItem);
+        HandleServerToPlayerItemUpdate_Add(TRUE, &pNewItem);
         return TRUE;
     }
     if (nMode == 85)
@@ -7722,7 +7722,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiContainer()
         {
             return FALSE;
         }
-        HandleServerToPlayerItemUpdate_Add(1, &pNewItem);
+        HandleServerToPlayerItemUpdate_Add(TRUE, &pNewItem);
         pItem = pNewItem;
         pItem->m_nContainerSlot = nSlot;
         pItem->m_nContainerType = nContainerType;

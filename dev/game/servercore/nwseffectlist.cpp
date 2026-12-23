@@ -847,7 +847,7 @@ BOOL CSWSEffectListHandler::OnApplySummonParty(CSWSObject* pObject,
             pCreature->m_bCreationScriptFired = TRUE;
             g_pVirtualMachine->RunScript(
                 &pCreature->m_sScripts[CSWSCreature::SCRIPT_SPAWN],
-                pCreature->GetId(), 1);
+                pCreature->GetId(), TRUE);
             pEffect->SetObjectID(1, pCreature->GetId());
         }
         else
@@ -1864,7 +1864,7 @@ int CSWSEffectListHandler::OnRemoveSetStateInternal(CSWSObject* pObject,  // PC 
         case 18:
         case 19:
             g_pVirtualMachine->RunScript(&pCreature->m_sScripts[CSWSCreature::SCRIPT_END_ROUND],
-                                         pCreature->GetId(), 1);
+                                         pCreature->GetId(), TRUE);
         case 12:
         case 13:
             pCreature->RecomputeAmbientAnimationState();
@@ -2546,7 +2546,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                     {
                         OBJECT_ID oidScriptObject = pCreature->GetId();
                         CExoString* pScript = &pCreature->m_sScripts[CSWSCreature::SCRIPT_DAMAGED];
-                        g_pVirtualMachine->RunScript(pScript, oidScriptObject, 1);
+                        g_pVirtualMachine->RunScript(pScript, oidScriptObject, TRUE);
                     }
                 }
 
@@ -5118,7 +5118,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
             OBJECT_ID oidScriptObject = pCreature->GetId();
             CExoString* psDeathScript =
                 &pCreature->m_sScripts[CSWSCreature::SCRIPT_DEATH];
-            g_pVirtualMachine->RunScript(psDeathScript, oidScriptObject, 1);
+            g_pVirtualMachine->RunScript(psDeathScript, oidScriptObject, TRUE);
             if (pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_BACK &&
                 pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_FRONT &&
                 pCreature->m_nAmbientAnimationState != CSWSCreature::AMBIENT_STATE_DEAD_PRONE)

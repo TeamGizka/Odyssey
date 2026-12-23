@@ -34,9 +34,9 @@ void CVirtualMachine::SetScriptParams(int nParam1, int nParam2, int nParam3,
     m_sScriptStringParameter[0] = sParam;
 }
 // PC 0x0061CC00 GOG 0x0061CBE0 Xbox 0x0016A7C0
-BOOL CVirtualMachine::RunScript(CExoString* psScript, OBJECT_ID nObjectId, int nInstructionLimit)
+BOOL CVirtualMachine::RunScript(CExoString* psScript, OBJECT_ID nObjectId, BOOL bValidObjectRunScript)
 {
-    return m_pVirtualMachineInternal->RunScript(psScript, nObjectId, nInstructionLimit);
+    return m_pVirtualMachineInternal->RunScript(psScript, nObjectId, bValidObjectRunScript);
 }
 // PC 0x0061CC10 GOG 0x0061CBF0 Xbox 0x0016A7D0
 BOOL CVirtualMachine::RunScriptSituation(void* pScript, OBJECT_ID nObjectId, BOOL bOneInstruction)

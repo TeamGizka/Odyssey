@@ -519,7 +519,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
             Vector vSpawnPosition;
             OBJECT_ID oidCreature = pPartyTable->SpawnNPC(
                 nNPC, TRUE, vSpawnPosition, vSpawnOrientation, TRUE);
-            pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, 1, &vPosition);
+            pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, TRUE, &vPosition);
             CSWSCreature* pCreature = pServer->GetCreatureByGameObjectID(oidCreature);
             pClientCreature = pCreature->GetClientCreature();
             Vector vLeaderPosition = pParty->GetCharacter(0)->m_vPosition;
@@ -534,7 +534,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
                 EXOXBOXASSERT(nPartyMember >= 0 && nPartyMember < 3);
                 int nPathIndex = pParty->m_aPartyMemberData[nPartyMember].m_nFormationPathIndex;
                 vPosition = pParty->m_cFollowPaths.GetPathData(nPathIndex)->m_vPosition;
-                pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, 1, &vPosition);
+                pServer->ComputeSafeLocation(vPosition, 5.0f, oidCreature, TRUE, &vPosition);
             }
             pCreature->SetPosition(vPosition, TRUE, TRUE, FALSE);
             pCreature->SetOrientation(vOrientation);
@@ -566,7 +566,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
     {
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bTransitionScriptRunning = TRUE;
         g_nRunScriptVar = bCancelled == FALSE;
-        g_pVirtualMachine->RunScript(&m_sRunScript, 0, 0);
+        g_pVirtualMachine->RunScript(&m_sRunScript, 0, FALSE);
         m_sRunScript = "";
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bTransitionScriptRunning = FALSE;
     }

@@ -682,7 +682,7 @@ BOOL CVirtualMachineInternal::StackPopFloat(float* pfValue)
 BOOL CVirtualMachineInternal::StackPopVector(Vector* pvValue)
 {
     float fValue;
-    int nResult;
+    BOOL bResult;
     int nStackPointer;
 
     nStackPointer = m_cStack.m_nStackPointer;
@@ -700,18 +700,18 @@ BOOL CVirtualMachineInternal::StackPopVector(Vector* pvValue)
     fValue = m_cStack.m_pValues[nStackPointer].m_fFloat;
     m_cStack.SetStackPointer(nStackPointer);
     pvValue->m_fZ = fValue;
-    nResult = StackPopFloat(&fValue);
-    if (nResult == 1)
+    bResult = StackPopFloat(&fValue);
+    if (bResult == 1)
     {
         pvValue->m_fY = fValue;
-        nResult = StackPopFloat(&fValue);
-        if (nResult == 1)
+        bResult = StackPopFloat(&fValue);
+        if (bResult == 1)
         {
             pvValue->m_fX = fValue;
         }
     }
 
-    return nResult;
+    return bResult;
 }
 // PC 0x0061E230 GOG 0x0061E200 Xbox 0x0016BD80
 BOOL CVirtualMachineInternal::StackPopString(CExoString* psValue)

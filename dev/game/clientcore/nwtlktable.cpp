@@ -127,10 +127,10 @@ void CSWTlkTable::GetTokenValue(const CTlkTableToken& token, CExoString& sValue)
                         sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetClassLevel(0);
                         break;
                     case CTlkTableToken::ALIGNMENT_NAME:
-                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetAlignmentString(0);
+                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetAlignmentString(FALSE);
                         break;
                     case CTlkTableToken::ALIGNMENT_NAME_LOWER:
-                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetAlignmentString(1);
+                        sValue = m_pTokenObject->AsSWCCreature()->GetStats()->GetAlignmentString(TRUE);
                         break;
                     case CTlkTableToken::ALIGNMENT_STRING:
                         {

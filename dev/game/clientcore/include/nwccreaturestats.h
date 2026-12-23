@@ -248,8 +248,8 @@ public:
     CExoString GetCriticalHitInfo(BOOL bOffHand);
 
     enum { STRREF_ATTACK_BONUS_VERSUS = 0 };
-    unsigned long GetAlignmentStringRef(int nAlignment);
-    CExoString GetAlignmentString(int nAlignment);
+    unsigned long GetAlignmentStringRef(BOOL bLowerCase);
+    CExoString GetAlignmentString(BOOL bLowerCase);
     CResRef GetPortrait(BOOL bAlternate);
     void GetMenuInfo(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
                      unsigned long nType, unsigned long nForcePoints,
