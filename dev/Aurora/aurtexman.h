@@ -92,7 +92,7 @@ struct CAurFontInfo
     float m_fBaselineHeight;
     float m_fTextureWidth;
     float m_fSpacingR;
-    float m_fLineSpacing;
+    float m_fSpacingB;
     List<Vector> m_lstUpperLeft;
     List<Vector> m_lstLowerRight;
 };
@@ -313,8 +313,8 @@ public:
     int m_nBPP;
     int m_nTextureFormat;
     char m_sName[32];
-    short m_nMaxLevel;
-    short m_nBaseLevel;
+    short m_nDownsampleMax;
+    short m_nDownsampleMin;
     short m_nLevel;
     short m_nUploadedLevels;
     short m_nClamp;

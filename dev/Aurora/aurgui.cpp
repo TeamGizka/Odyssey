@@ -1083,7 +1083,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             DisplayPackedFontTextIfReady(pDevice,
                                          m_cCacheFontManager->GetFontCache(m_nFont),
                                          m_cCacheFontManager->GetMetaFont(m_nFont),
-                                         szTempBuffer, nColor, (float)nX, (float)nY, m_fScale, m_fScale);
+                                         szTempBuffer, nColor, (float)nX, (float)nY, m_fFontScale, m_fFontScale);
             fY += fLineHeight;
             roundToInt(nY, fY);
         }
@@ -1222,7 +1222,7 @@ CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont, Vector 
     m_nPositionY = 0;
     m_nWidth = 0;
     m_nHeight = 0;
-    m_fScale = LTI_GetFontScale();
+    m_fFontScale = LTI_GetFontScale();
     m_cCacheFontManager->CreateInstance(m_nFont);
     m_lstLineWidth.m_nCount = 0;
     m_lstLineLength.m_nCount = 0;
@@ -1270,7 +1270,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     else
                         fFontScale = pMetaFont->m_fEaScale;
                     int nABCWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
-                    float fCharWidth = nABCWidth * m_fScale * fFontScale;
+                    float fCharWidth = nABCWidth * m_fFontScale * fFontScale;
                     if (fCharWidth == 0.0f)
                         fCharWidth = fHeight * 0.5f;
 
@@ -1387,7 +1387,7 @@ int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
         float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
         CharInfo* pInfo = pFontCache->GetChar(cPair);
         if (*pChar != L'\n' && pInfo)
-            fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
+            fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale);
             pChar++;
     }
 
@@ -1424,7 +1424,7 @@ int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
             cPair.m_wChar = *pChar;
             float fFontScale = !pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fScale : pMetaFont->m_fEaScale;
             CharInfo* pInfo = pFontCache->GetChar(cPair);
-            fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
+            fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fFontScale);
         }
 
         int nRestWidth = (int)ceil(fRestWidth);

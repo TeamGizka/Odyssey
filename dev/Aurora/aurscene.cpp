@@ -1163,9 +1163,9 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
                 continue;
             }
             int nFound = 0;
-            for (int k = 0; k < pHitInfo->m_lstHits.m_nCount; k++)
+            for (int k = 0; k < pHitInfo->m_lIgnoreObjects.m_nCount; k++)
             {
-                if (pHitInfo->m_lstHits[k] == pGob)
+                if (pHitInfo->m_lIgnoreObjects[k] == pGob)
                 {
                     nFound++;
                 }
@@ -1212,9 +1212,9 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
                 continue;
             }
             int nFound = 0;
-            for (int k = 0; k < pHitInfo->m_lstHits.m_nCount; k++)
+            for (int k = 0; k < pHitInfo->m_lIgnoreObjects.m_nCount; k++)
             {
-                if (pHitInfo->m_lstHits[k] == pGob)
+                if (pHitInfo->m_lIgnoreObjects[k] == pGob)
                 {
                     nFound++;
                 }
@@ -3370,7 +3370,7 @@ void CHitInfo::Reset(int nType, int nFlags)
 {
     m_nType = nType;
     m_nFlags = nFlags;
-    m_lstHits.m_nCount = 0;
+    m_lIgnoreObjects.m_nCount = 0;
     m_nResult = 0;
     m_bIgnoreCutSceneObjects = 0;
     m_bIgnoreCharacters = 0;

@@ -165,8 +165,8 @@ void WindManager::updateTimer(float fTime)
 
     for (int i = 0; i < m_lstPointSourceWinds.m_nCount; i++)
     {
-        m_lstPointSourceWinds[i].m_fParameter1 -= fTime;
-        if (m_lstPointSourceWinds[i].m_fParameter1 < 0.0f)
+        m_lstPointSourceWinds[i].m_fTimeRemaining -= fTime;
+        if (m_lstPointSourceWinds[i].m_fTimeRemaining < 0.0f)
         {
             m_lstPointSourceWinds.DelIndex(i);
             i--;

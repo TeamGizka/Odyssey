@@ -986,7 +986,7 @@ void CAurTextureBasic::Reset()
     m_nTxiSize = 0;
     m_nNumMipMaps = 0;
     m_nUploadedLevels = 0;
-    m_nLevel = m_nBaseLevel;
+    m_nLevel = m_nDownsampleMin;
     m_bMemoryDirty = 1;
     m_bFullyLoaded = 0;
     m_bProcessed = false;
@@ -1286,7 +1286,7 @@ CAurFontInfo::CAurFontInfo()
     m_fBaselineHeight = 0.0f;
     m_fTextureWidth = 0.0f;
     m_fSpacingR = 0.0f;
-    m_fLineSpacing = 0.0f;
+    m_fSpacingB = 0.0f;
 }
 // PC 0x0059AFB0
 void CAurTextureBasic::RemoveFromOrderedLists()
@@ -1386,8 +1386,8 @@ int CAurTextureBasic::glImage(bool bMipMaps, unsigned char* pImage)
 void CAurTextureBasic::AsNormalizeVectorCubeMap()
 {
     m_nLevel = 0;
-    m_nMaxLevel = 0;
-    m_nBaseLevel = 0;
+    m_nDownsampleMax = 0;
+    m_nDownsampleMin = 0;
     m_bSpecial = 1;
     m_nBPP = 3;
     m_bMipMap = 1;
@@ -1559,7 +1559,7 @@ void CAurFontInfo::ParseField(char* sField)
     }
     if (stricmp("spacingB", firstword(sField)) == 0)
     {
-        Parse(sField + 8, m_fLineSpacing);
+        Parse(sField + 8, m_fSpacingB);
     }
     if (stricmp("upperleftcoords", firstword(sField)) == 0)
     {
@@ -1690,8 +1690,8 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
     m_fAlphaMean = -1.0f;
     m_nDefaultHeight = 2;
     m_fByteMean = -1.0f;
-    m_nMaxLevel = 15;
-    m_nBaseLevel = 0;
+    m_nDownsampleMax = 15;
+    m_nDownsampleMin = 0;
     m_nLevel = 0;
     m_nUploadedLevels = 0;
     m_nBPP = 0;
@@ -1811,11 +1811,11 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("downsamplemax", firstword(sField)) == 0)
     {
-        Parse(sField + 13, m_nMaxLevel);
+        Parse(sField + 13, m_nDownsampleMax);
     }
     if (stricmp("downsamplemin", firstword(sField)) == 0)
     {
-        Parse(sField + 13, m_nBaseLevel);
+        Parse(sField + 13, m_nDownsampleMin);
     }
     if (stricmp("mipmap", firstword(sField)) == 0)
     {
@@ -1914,9 +1914,9 @@ void CAurTextureBasic::ParseField(char* sField)
     {
         m_pController->ParseField(sField);
     }
-    if (m_nBaseLevel > 0)
+    if (m_nDownsampleMin > 0)
     {
-        m_nLevel = m_nBaseLevel;
+        m_nLevel = m_nDownsampleMin;
     }
 }
 //

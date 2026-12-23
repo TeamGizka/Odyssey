@@ -13,7 +13,7 @@ public:
     {
         m_vPosition = Vector(0.0f, 0.0f, 0.0f);
         m_fParameter0 = 0.0f;
-        m_fParameter1 = 0.0f;
+        m_fTimeRemaining = 0.0f;
         m_fParameter2 = 0.0f;
     }
     ~PointSourceWind() {}
@@ -22,7 +22,7 @@ public:
                     float fParameter2)
         : m_vPosition(vPosition),
           m_fParameter0(fParameter0),
-          m_fParameter1(fParameter1),
+          m_fTimeRemaining(fParameter1),
           m_fParameter2(fParameter2)
     {
     }
@@ -32,7 +32,7 @@ private:
 
     Vector m_vPosition;
     float m_fParameter0;
-    float m_fParameter1;
+    float m_fTimeRemaining;
     float m_fParameter2;
 };
 

@@ -81,7 +81,7 @@ public:
            MULTI_TEXTURE = 8, FOUR_COMPONENTS = 16 };
     unsigned char m_nFlags;
     char m_bUnmapped03;
-    float m_fDistance;
+    float m_fMinDistanceSquared;
     float m_fRadius;
     int m_nTriangles;
     int m_nGrassInfo;

@@ -108,7 +108,7 @@ void CAurTriangleBin::UnSetupGrassRender()
 // PC 0x00611410
 void CAurTriangleBin::SetMinDistanceSquared(float fDistanceSquared)
 {
-    m_fDistance = fDistanceSquared;
+    m_fMinDistanceSquared = fDistanceSquared;
 }
 
 // PC 0x00611630
@@ -573,13 +573,13 @@ void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
         float fNear = grass.m_fNearRadiusSquared;
         float fFar = grass.m_fFarRadiusSquared;
         float fAlpha;
-        if (m_fDistance < fNear)
+        if (m_fMinDistanceSquared < fNear)
         {
             fAlpha = 1.0f;
         }
-        else if (m_fDistance < fFar)
+        else if (m_fMinDistanceSquared < fFar)
         {
-            fAlpha = 1.0f - (m_fDistance - fNear) / (fFar - fNear);
+            fAlpha = 1.0f - (m_fMinDistanceSquared - fNear) / (fFar - fNear);
             if (fAlpha <= 0.0f)
             {
                 return;
@@ -589,7 +589,7 @@ void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
         {
             return;
         }
-        if (m_fDistance < m_fNearRadiusSquared)
+        if (m_fMinDistanceSquared < m_fNearRadiusSquared)
         {
             UpdateGrassForWind(pScene);
         }

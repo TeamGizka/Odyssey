@@ -296,12 +296,12 @@ public:
     }
     virtual void SetScale(float fScale)
     {
-        m_fScale = fScale;
+        m_fFontScale = fScale;
     }
     // PC 0x005DBF60
     virtual float GetScale()
     {
-        return m_fScale;
+        return m_fFontScale;
     }
     virtual short GetStringSize()
     {
@@ -395,7 +395,7 @@ public:
     int m_nPositionY;
     int m_nWidth;
     int m_nHeight;
-    float m_fScale;
+    float m_fFontScale;
     wchar_t* m_sString;
     int m_nFont;
     Vector m_vColor;

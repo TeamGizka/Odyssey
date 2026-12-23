@@ -1441,7 +1441,7 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
     Vector vHit;
     m_pHitInfo->ClearOutput();
-    m_pHitInfo->m_lstHits.m_nCount = 0;
+    m_pHitInfo->m_lIgnoreObjects.m_nCount = 0;
     m_pHitInfo->ClearMaterialRequirements();
     m_pHitInfo->SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
     if (pNode->m_sChunkName[0] != 0)
@@ -1449,7 +1449,7 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
         Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
         if (pGob != 0)
         {
-            m_pHitInfo->m_lstHits.Add(pGob);
+            m_pHitInfo->m_lIgnoreObjects.Add(pGob);
         }
     }
 

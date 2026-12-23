@@ -59,7 +59,7 @@ public:
     int m_nRequiredProperties;
     AuroraFaceMaterialProperty m_anExcludedProperties[MAX_MATERIAL_REQUIREMENTS];
     int m_nExcludedProperties;
-    List<CAurObject*> m_lstHits;
+    List<CAurObject*> m_lIgnoreObjects;
     int m_nFlags;
     int m_nOutputFlags;
     Vector m_vOutputPosition;
