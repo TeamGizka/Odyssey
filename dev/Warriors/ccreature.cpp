@@ -11364,7 +11364,8 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
     else
     {
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (m_oidSelf == pPlayer->GetMainCombatTarget())
+        CObjectId oidTarget = pPlayer->GetMainCombatTarget();
+        if (m_oidSelf == oidTarget)
         {
             CFloatyManager().KillElementManaged(pPlayer->GetTargetFloaty(), CObjectId::INVALID_OID);
         }
@@ -11380,10 +11381,12 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
     }
     GetCGameObject_SoundSource()->PlaySoundSet(SOUNDSET_ENTRY_DYING);
 
-    CScriptEvent* pEvent = new CScriptEvent();
-    pEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-    CObjectId oidKiller(m_oidLastTarget.m_nId);
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidKiller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+    {
+        CScriptEvent* pEvent = new CScriptEvent();
+        pEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+        CObjectId oidKiller(m_oidLastTarget.m_nId);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidKiller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+    }
 
     C2DA* pDeath2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_DEATH);
     int nDeactivate = 0;
@@ -12296,9 +12299,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
 //
 //
 //
