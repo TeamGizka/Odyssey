@@ -288,7 +288,7 @@ template <class T> void TightList<T>::allocate(int nCount)
     m_nCount = nCount;
     if (nCount != 0)
     {
-        m_pList = new T[nCount];
+        m_pList = new T[m_nCount];
     }
     else
     {
