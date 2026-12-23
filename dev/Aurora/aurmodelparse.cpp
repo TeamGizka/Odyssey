@@ -323,6 +323,15 @@ void CBaseMaterial::ParseField(char* sField)
     int& nRenderPathID = m_nRenderPathID;
     int& nOpacity1 = m_nOpacity1;
     int& nOpacity2 = m_nOpacity2;
+    float& fCubeMultiplier = m_fCubeMultiplier;
+    float& fFalloff = m_fFalloff;
+    bool& bBumpMapIsSpecular = m_bBumpMapIsSpecular;
+    float& fWaterAlpha = m_fWaterAlpha;
+    bool& bDoublesided = m_bDoublesided;
+    Vector& vDecalMultiplier = m_vDecalMultiplier;
+    Vector& vAmbient = m_vAmbient;
+    float& fBumpCoordMultiplier = m_fBumpCoordMultiplier;
+    float& fTerrainCoordMultiplier = m_fTerrainCoordMultiplier;
     int nBlending = 0;
 
     if (stricmp("RenderPathID", firstword(sField)) == 0)
@@ -332,25 +341,25 @@ void CBaseMaterial::ParseField(char* sField)
     if (stricmp("Opacity2", firstword(sField)) == 0)
         Parse(sField + 8, nOpacity2);
     if (stricmp("CubeMultiplier", firstword(sField)) == 0)
-        Parse(sField + 14, m_fCubeMultiplier);
+        Parse(sField + 14, fCubeMultiplier);
     if (stricmp("Falloff", firstword(sField)) == 0)
-        Parse(sField + 7, m_fFalloff);
+        Parse(sField + 7, fFalloff);
     if (stricmp("BumpMapIsSpecular", firstword(sField)) == 0)
-        Parse(sField + 17, m_bBumpMapIsSpecular);
+        Parse(sField + 17, bBumpMapIsSpecular);
     if (stricmp("WaterAlpha", firstword(sField)) == 0)
-        Parse(sField + 10, m_fWaterAlpha);
+        Parse(sField + 10, fWaterAlpha);
     if (stricmp("DoubleSided", firstword(sField)) == 0)
-        Parse(sField + 11, m_bDoublesided);
+        Parse(sField + 11, bDoublesided);
     if (stricmp("blending", firstword(sField)) == 0)
         Parse(sField + 8, nBlending);
     if (stricmp("Diffuse", firstword(sField)) == 0)
-        Parse(sField + 7, m_vDecalMultiplier);
+        Parse(sField + 7, vDecalMultiplier);
     if (stricmp("Ambient", firstword(sField)) == 0)
-        Parse(sField + 7, m_vAmbient);
+        Parse(sField + 7, vAmbient);
     if (stricmp("BumpCoordMultiplier", firstword(sField)) == 0)
-        Parse(sField + 19, m_fBumpCoordMultiplier);
+        Parse(sField + 19, fBumpCoordMultiplier);
     if (stricmp("TerrainCoordMultiplier", firstword(sField)) == 0)
-        Parse(sField + 22, m_fTerrainCoordMultiplier);
+        Parse(sField + 22, fTerrainCoordMultiplier);
 
     if (nBlending == MATERIAL_BLENDING_ADDITIVE)
     {
