@@ -2478,7 +2478,7 @@ void Scene::RenderShadows()
             D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.0f, fShadowRadiusHack);
             if (gpushadows)
             {
-                Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
+                const Vector& vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
                 D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
             }
             D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
