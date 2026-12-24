@@ -193,7 +193,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             m_oidLevelingPlayer = oidCaller;
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_PLAYER_LEVEL_UP], m_nId, TRUE);
             break;
-        case 36:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_DESTROYPLAYERCREATURE:
         {
             CGameObject* pObject = NULL;
             CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
@@ -205,7 +205,7 @@ void CSWSModule::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             }
             break;
         }
-        case 38:
+        case CSWSSCRIPTEVENT_EVENTTYPE_ON_EQUIP_ITEM:
             m_oidEquippedItem = pData->GetObjectID(0);
             g_pVirtualMachine->RunScript(&m_sScripts[SCRIPT_EQUIP_ITEM], m_nId, TRUE);
             break;
@@ -2489,7 +2489,7 @@ BOOL CSWSModule::SaveModuleFinish(CExoString& sPath, CExoString& sName)
     if (!m_bIsNWMFile)
     {
         CExoString sExtension = "ARE ";
-        SaveStatic(m_pOutFile, sExtension, 2012);
+        SaveStatic(m_pOutFile, sExtension, RESTYPE_ARE);
     }
     SaveModuleIFOFinish(m_pResIFO, m_pERFStruct, m_pOutFile, sPath,
                         *m_apPlayers);
@@ -2528,7 +2528,7 @@ void CSWSModule::TimeStopSanityCheck()
     }
     if (!bTimeStop)
     {
-        g_pAppManager->GetServerExoApp()->TogglePauseState(1);
+        g_pAppManager->GetServerExoApp()->TogglePauseState(CServerExoAppInternal::PAUSE_STATE_PAUSED);
     }
 }
 // PC 0x00505170 GOG 0x004FD250 Xbox 0x001B4110

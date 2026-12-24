@@ -11,9 +11,9 @@ void CSWGuiStartScreen::HandleInputEvent(int nEvent, int nState)  // Xbox 0x000B
 {
     if (nState)
     {
-        if (nEvent == GUIEVENT_ACTIVATE || nEvent == GUIEVENT_ACCEPT)
+        if (nEvent == GUIEVENT_A_BUTTON || nEvent == GUIEVENT_START_BUTTON)
         {
-            m_pManager->PlayGuiSound(0);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             g_pAppManager->m_pClientExoApp->DisplayMainMenu(TRUE);
         }
     }

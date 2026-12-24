@@ -26,6 +26,7 @@ public:
         STATE_ACCEPT,
         STATE_COUNT
     };
+    enum { STRREF_FEATS_GRANTED = 42258, STRREF_POWERS_GRANTED = 111635 };
 
     void CancelledByChild();
     void NewAbilityScores(int nStr, int nDex, int nCon, int nWis, int nInt,

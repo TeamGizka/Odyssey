@@ -72,7 +72,7 @@ void CSWGuiCreateMedicalItem::OnControlXButton(CSWGuiControl* pControl)
 #endif
 {
     m_bAlternateList = !m_bAlternateList;
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     if (m_lbxShopItems.m_bVisible)
         ShowSellGUI();
     else
@@ -166,20 +166,20 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager, OBJECT_I
     {
         m_aTypeButtons[i].m_nIndex = i;
 #ifndef _XBOX
-        m_aTypeButtons[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aTypeButtons[i].AddEvent(GUIEVENT_A_BUTTON, this,
                                    (CSWGuiHandler)&CSWGuiUpgradeSelection::OnFilterPicked);
         m_aTypeButtons[i].SetFocusable(FALSE);
 #endif
     }
 #ifndef _XBOX
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnUpgradeitems.SetFocusable(FALSE);
-    m_btnUpgradeitems.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnUpgradeitems.AddEvent(GUIEVENT_A_BUTTON, this,
                                (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
     m_btnCreateitems.SetFocusable(FALSE);
-    m_btnCreateitems.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnCreateitems.AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiUpgradeSelection::OnCreateItem);
     m_pSelectedType = NULL;
 #endif
@@ -249,41 +249,41 @@ void CSWGuiUpgradeSelection::HandleInputEvent(int nEvent, int nState)
 #ifdef _XBOX
     if (nState != 0)
     {
-        if (nEvent == GUIEVENT_CANCEL || nEvent == GUIEVENT_CANCEL_ALTERNATE)
+        if (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON)
         {
             if (!m_bDisableUpgrade)
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
             pInGame->HideUpgradeScreen();
         }
-        else if (nEvent == GUIEVENT_TOGGLE_MODE)
+        else if (nEvent == GUIEVENT_X_BUTTON)
         {
             if (!m_bDisableItemCreation)
                 OnCreateItem();
         }
-        else if (nEvent == GUIEVENT_RECOMMEND)
+        else if (nEvent == GUIEVENT_Y_BUTTON)
         {
             NextFilter();
         }
-        else if (nEvent == GUIEVENT_ACTIVATE)
+        else if (nEvent == GUIEVENT_A_BUTTON)
         {
             if (m_lbUpgradelist.m_lItems.num > 0 && m_lbUpgradelist.GetSelectedControl() != NULL)
                 OnItemSelected(m_lbUpgradelist.GetSelectedControl());
         }
-        else if (nEvent == 57)
+        else if (nEvent == GUIEVENT_RIGHT_STICK_UP)
         {
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
         }
-        else if (nEvent == 58)
+        else if (nEvent == GUIEVENT_RIGHT_STICK_DOWN)
         {
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
         }
     }
 #else
-    if (nState != 0 && (nEvent == 40 || nEvent == 46))
+    if (nState != 0 && (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON))
     {
         if (!m_bDisableUpgrade)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
         pInGame->HideUpgradeScreen();
     }
@@ -350,11 +350,11 @@ void CSWGuiUpgradeSelection::GetPlayerItems(CSWSCreature* pCreature,
             {
                 CSWUpgradeItemEntry* pEntry = new CSWUpgradeItemEntry;
                 pEntry->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, nWidth, FALSE);
-                pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this,
+                pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemEntered);
-                pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+                pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
-                pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+                pEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
                 pEntry->SetItem(pItem->GetId(), TRUE, pCreature->m_nId, nSlot);
                 aItems.Add(pEntry);
@@ -369,8 +369,8 @@ void CSWGuiUpgradeSelection::OnCreateItem()
 void CSWGuiUpgradeSelection::OnCreateItem(CSWGuiControl* pControl)
 #endif
 {
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-    m_pManager->AddPanel(m_pCreateItems, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
+    m_pManager->AddPanel(m_pCreateItems, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
 }
 // PC 0x00731CF0 GOG 0x00731A00 Xbox 0x0011AFF0
 CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
@@ -388,7 +388,7 @@ CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lbItems, "LB_ITEMS", TRUE);
     InitControl(m_lbDescription, "LB_DESCRIPTION", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #ifdef _XBOX
     InitControl(m_lblA, "LBL_A", TRUE);
     InitControl(m_lblUpgradeitem, "LBL_UPGRADEITEM", TRUE);
@@ -411,9 +411,9 @@ CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
     m_pUpgradePanel->m_pItemSelect = this;
 #ifndef _XBOX
     m_btnUpgradeitem.SetFocusable(FALSE);
-    m_btnUpgradeitem.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
+    m_btnUpgradeitem.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_lbItems.SetSelectOnLeftClick(TRUE);
 #endif
     m_nUpgradeType = 0;
@@ -496,9 +496,9 @@ void CSWGuiUpgradeItemSelect::BuildItemList(CSWSCreature* pCreature,
         {
             CSWUpgradeItemEntry* pEntry = new CSWUpgradeItemEntry;
             pEntry->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, nWidth, FALSE);
-            pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnControlEntered);
-            pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
+            pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnControlEntered);
+            pEntry->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
+            pEntry->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             pEntry->SetItem(pItem->GetId(), TRUE, pCreature->m_nId, nSlot);
             aItems.Add(pEntry);
         }
@@ -531,7 +531,7 @@ void CSWGuiUpgradeSelection::OnItemSelected(CSWGuiControl* pControl)
                 m_pItemSelect->m_nUpgradeType = nType;
                 m_pItemSelect->m_pPresetItem = pItem;
                 m_pItemSelect->m_bExitAfterUpgrade = FALSE;
-                m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+                m_pManager->AddPanel(m_pItemSelect, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
             }
         }
     }
@@ -565,9 +565,9 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
     InitControl(m_lblTitle2, "LBL_TITLE2", TRUE);
     InitControl(m_lbItems, "LB_ITEMS", TRUE);
     InitControl(m_lbDesc, "LB_DESC", TRUE);
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #ifndef _XBOX
     InitControl(m_cDescriptionBackground, "LBL_DESCBG", TRUE);
     InitControl(m_cLightsaberDescriptionBackground, "LBL_DESCBG_LS", TRUE);
@@ -582,12 +582,12 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
     InitControl(m_btnOk, "BTN_OK", TRUE);
 #ifndef _XBOX
     InitControl(m_btnBack, "BTN_BACK", TRUE);
-    m_cAssemble.m_nClickSound = CSWGuiManager::GUISOUND_ASSEMBLE;
-    m_cAssemble.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiUpgrade::OnAssemble);
-    m_cAssemble.AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiUpgrade::OnAssemble);
+    m_cAssemble.m_nClickSound = CSWGuiManager::GUISOUND_UPGRADE;
+    m_cAssemble.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnAssemble);
+    m_cAssemble.AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnAssemble);
     m_cAssemble.SetFocusable(FALSE);
     m_btnOk.SetFocusable(FALSE);
-    m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
+    m_btnOk.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
 #else
     InitControl(m_lblA, "LBL_A", TRUE);
     InitControl(m_lblB, "LBL_B", TRUE);
@@ -607,9 +607,9 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
         InitControl(m_aUpgradeLabels3[i], sControl, TRUE);
         sControl.Format("BTN_UPGRADE3%d", i + 1);
         InitControl(m_aUpgradeButtons3[i], sControl, TRUE);
-        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_A_BUTTON, this,
                                       (CSWGuiHandler)&CSWGuiUpgrade::OnSlotSelected);
-        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_ACCEPT, this,
+        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_START_BUTTON, this,
                                       (CSWGuiHandler)&CSWGuiUpgrade::OnSlotSelected);
         m_aUpgradeButtons3[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                       (CSWGuiHandler)&CSWGuiUpgrade::OnEnterSlot);
@@ -622,9 +622,9 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
         InitControl(m_aUpgradeLabels3Ls[i], sControl, TRUE);
         sControl.Format("BTN_UPGRADE3%d_LS", i + 1);
         InitControl(m_aUpgradeButtons3Ls[i], sControl, TRUE);
-        m_aUpgradeButtons3Ls[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aUpgradeButtons3Ls[i].AddEvent(GUIEVENT_A_BUTTON, this,
                                         (CSWGuiHandler)&CSWGuiUpgrade::OnSlotSelected);
-        m_aUpgradeButtons3Ls[i].AddEvent(GUIEVENT_ACCEPT, this,
+        m_aUpgradeButtons3Ls[i].AddEvent(GUIEVENT_START_BUTTON, this,
                                         (CSWGuiHandler)&CSWGuiUpgrade::OnSlotSelected);
         m_aUpgradeButtons3Ls[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                         (CSWGuiHandler)&CSWGuiUpgrade::OnEnterSlot);
@@ -664,7 +664,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
     }
 #ifndef _XBOX
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
 }
 // PC 0x007292B0 GOG 0x00728FC0 Xbox 0x00112E70
@@ -672,8 +672,8 @@ void CSWGuiUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
 {
     if (!pControl->m_bSelected)
         return;
-    if (pControl->GetEvent() == GUIEVENT_ACCEPT)
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    if (pControl->GetEvent() == GUIEVENT_START_BUTTON)
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     CSWUpgradeItemEntry* pEntry;
     if (pControl == &m_btnOk)
         pEntry = (CSWUpgradeItemEntry*)m_lbItems.GetSelectedControl();
@@ -846,18 +846,18 @@ void CSWGuiUpgradeItemSelect::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             SetToBeRemoved(FALSE);
             m_pManager->PopModalPanel();
             break;
 
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
         }
     }
@@ -873,20 +873,20 @@ CSWUpgradeItemEntry* CSWGuiUpgrade::CreateItemEntry(OBJECT_ID oidItem, int nUpgr
     CSWUpgradeItemEntry* pEntry = new CSWUpgradeItemEntry;
 
     pEntry->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, nWidth, bDisabled);
-    pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiUpgrade::OnControlEntered);
+    pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiUpgrade::OnControlEntered);
     pEntry->m_bDisabled = bDisabled;
     if (!bDisabled)
     {
-        pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
-        pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
+        pEntry->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
+        pEntry->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnUpgradeSelected);
     }
     else
     {
         pEntry->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_DARK_TAN;
         pEntry->m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_DARK_TAN);
 #ifndef _XBOX
-        pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiUpgrade::OnDisabledSelected);
-        pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiUpgrade::OnDisabledSelected);
+        pEntry->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnDisabledSelected);
+        pEntry->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiUpgrade::OnDisabledSelected);
 #endif
     }
     pEntry->SetItem(oidItem, FALSE, OBJECT_INVALID, 0);
@@ -937,9 +937,9 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent == GUIEVENT_ACCEPT)
+        if (pControl->m_nEvent == GUIEVENT_START_BUTTON)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
 #ifndef _XBOX
@@ -1007,7 +1007,7 @@ void CSWGuiUpgradeItemSelect::OnUpgradableSelected(CSWGuiControl* pControl)
         }
         m_pUpgradePanel->m_nItemListMode = m_nUpgradeType;
         m_pUpgradePanel->m_pSelectedItem = pItem;
-        m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(m_pUpgradePanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 void CSWGuiUpgrade::ShowItems(BOOL bShow)  // PC 0x007242E0 GOG 0x00723FF0 Xbox 0x0010D120
@@ -1229,7 +1229,7 @@ void CSWGuiCreateItem::UpdateItemSlots(int nTopItem, int nSelectedItem)
     {
         CItemSlotData cSlot = m_lItemSlots[nTopItem + i];
         m_aItemButtons[i].SetItem(cSlot.m_oidItem, 0, -1);
-        m_aItemButtons[i].AddEvent(GUIEVENT_ACTIVATE, this, cSlot.m_pfnHandler);
+        m_aItemButtons[i].AddEvent(GUIEVENT_A_BUTTON, this, cSlot.m_pfnHandler);
         m_aItemButtons[i].SetVisible(TRUE);
     }
     for (int j = nShown; j < CREATEITEM_NUM_ITEM_SLOTS; j++)
@@ -1301,8 +1301,8 @@ void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent != 0)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->m_nEvent != GUIEVENT_MOUSE_ENTER)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         if (!static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet)
         {
             CSWGuiMessageBox* pMessageBox =
@@ -1544,7 +1544,7 @@ void CSWGuiCreateItem::SellItem(CSWSItem* pItem)
         CItemRepository* pInventory = pCreature->GetItemRepository(TRUE);
         if (pInventory != NULL)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELL_ITEM);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_DROP);
             m_nComponents +=
                 max(1, (int)(GetItemBuyValue(pItem) * m_fRepairFactor));
             pCreature->SetComponent(m_nComponents);
@@ -1741,9 +1741,9 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     for (int i = 0; i < CREATEITEM_NUM_ITEM_SLOTS; i++)
     {
         InitControl(m_aItemButtons[i], CExoString("BTN_ITEM") + CExoString(i + 1), TRUE, FALSE);
-        m_aItemButtons[i].AddEvent(CSWGuiControl::EVENT_ENTER, this,
+        m_aItemButtons[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                    (CSWGuiHandler)&CSWGuiCreateItem::OnControlEntered);
-        m_aItemButtons[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aItemButtons[i].AddEvent(GUIEVENT_A_BUTTON, this,
                                    (CSWGuiHandler)&CSWGuiCreateItem::OnControlInvAButton);
         m_aItemButtons[i].SetColors(CGuiInGame::COLOR_UPGRADE_BORDER, CGuiInGame::COLOR_UPGRADE_TEXT,
                                     CGuiInGame::COLOR_NEW_HIGHLIGHT, CGuiInGame::COLOR_NEW_HIGHLIGHT);
@@ -1754,7 +1754,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     InitControl(m_lblRelatedSkill, "LBL_RELATEDSKILL", TRUE);
     InitControl(m_lbxDescriptionInv, "LB_DESCRIPTIONINV", TRUE);
     InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblCost, "LBL_COST", TRUE);
     InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
     InitControl(m_lblStock, "LBL_STOCK", TRUE);
@@ -1806,9 +1806,9 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     InitControl(m_btnAccept, "BTN_Accept", TRUE);
     InitControl(m_btnCancel, "BTN_Cancel", TRUE);
     InitControl(m_btnExamine, "BTN_Examine", TRUE);
-    m_btnCancel.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnCancel.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiCreateItem::CloseCreateItem);
-    m_btnExamine.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnExamine.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiCreateItem::OnControlXButton);
     InitControl(m_abtnCreateFilters[0], "BTN_CREATE_ARMOR", TRUE);
     InitControl(m_abtnCreateFilters[1], "BTN_CREATE_RANGED", TRUE);
@@ -1828,7 +1828,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     InitControl(m_lblRelatedSkill, "LBL_RELATEDSKILL", TRUE);
     InitControl(m_lbxDescriptionInv, "LB_DESCRIPTIONINV", TRUE);
     InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblCost, "LBL_COST", TRUE);
     InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
     InitControl(m_lblStock, "LBL_STOCK", TRUE);
@@ -1878,10 +1878,10 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     for (int i = 0; i < 5; i++)
     {
         m_abtnCreateFilters[i].AddEvent(
-            CSWGuiControl::EVENT_SELECT, this,
+            GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiCreateItem::OnCreateFilterPicked);
         m_abtnCreateFilters[i].AddEvent(
-            CSWGuiControl::EVENT_CONFIRM, this,
+            GUIEVENT_START_BUTTON, this,
             (CSWGuiHandler)&CSWGuiCreateItem::OnCreateFilterPicked);
         m_abtnCreateFilters[i].SetFocusable(FALSE);
         m_abtnCreateFilters[i].m_nIndex = i;
@@ -1890,16 +1890,16 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     for (int i = 0; i < 5; i++)
     {
         m_abtnBreakdownFilters[i].AddEvent(
-            CSWGuiControl::EVENT_SELECT, this,
+            GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiCreateItem::OnBreakdownFilterPicked);
         m_abtnBreakdownFilters[i].AddEvent(
-            CSWGuiControl::EVENT_CONFIRM, this,
+            GUIEVENT_START_BUTTON, this,
             (CSWGuiHandler)&CSWGuiCreateItem::OnBreakdownFilterPicked);
         m_abtnBreakdownFilters[i].SetFocusable(FALSE);
         m_abtnBreakdownFilters[i].m_nIndex = i;
     }
     CSWGuiButton* pAccept = &m_btnAccept;
-    pAccept->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pAccept->AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiCreateItem::OnAcceptPicked);
     pAccept->SetFocusable(FALSE);
     m_btnExamine.SetFocusable(FALSE);
@@ -2079,8 +2079,8 @@ void CSWGuiCreateMedicalItem::OnControlStoreAButton(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent != 0)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->m_nEvent != GUIEVENT_MOUSE_ENTER)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         if (!static_cast<CSWGuiStoreItemEntry*>(pControl)->m_bSkillRequirementMet)
         {
             CSWGuiMessageBox* pMessageBox =
@@ -2266,7 +2266,7 @@ void CSWGuiCreateMedicalItem::SellItem(CSWSItem* pItem)
         CItemRepository* pInventory = pCreature->GetItemRepository(TRUE);
         if (pInventory != NULL)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELL_ITEM);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_DROP);
             m_nChemicals +=
                 max(1, (int)(GetItemBuyValue(pItem) * m_fRepairFactor));
             pCreature->SetChemical(m_nChemicals);
@@ -2426,7 +2426,7 @@ void CSWGuiUpgrade::OnDisabledSelected(CSWGuiControl* pControl)
         pMessageBox->SetCallback(NULL, 0, NULL);
         pMessageBox->SetMessageColors(CGuiInGame::COLOR_UPGRADE_BORDER,
                                       CGuiInGame::COLOR_NEW_HIGHLIGHT);
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pMessageBox, 1, TRUE);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 
@@ -2595,7 +2595,7 @@ void CSWGuiCreateItem::OnControlXButton(CSWGuiControl* pControl)
 #endif
 {
     m_bAlternateList = !m_bAlternateList;
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     if (m_lbxShopItems.m_bVisible)
         ShowSellGUI();
     else
@@ -2756,7 +2756,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
             }
             m_pUpgradePanel->m_nItemListMode = m_nUpgradeType;
             m_pUpgradePanel->m_pSelectedItem = m_pPresetItem;
-            m_pManager->AddPanel(m_pUpgradePanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(m_pUpgradePanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
         else
         {
@@ -2930,8 +2930,8 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->GetEvent() == GUIEVENT_ACCEPT)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->GetEvent() == GUIEVENT_START_BUTTON)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 
         int nSlot = (int)pControl->GetUserData();
         CItemRepository* pRepository = g_pAppManager->GetServerExoApp()
@@ -3101,7 +3101,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     pMessageBox->SetCallback(this, (CSWGuiHandler)&CSWGuiUpgrade::VerifyUpgrade,
                                              (CSWGuiControl*)pItem);
                     pMessageBox->SetMessage(STRREF_UPGRADE_PREVENTS_REEQUIP);
-                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                     return;
                 }
                 InsertUpgrade(pItem, nSlot);
@@ -3263,8 +3263,8 @@ void CSWGuiSwoopUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
 {
     if (!pControl->m_bSelected)
         return;
-    if (pControl->GetEvent() == GUIEVENT_ACCEPT)
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    if (pControl->GetEvent() == GUIEVENT_START_BUTTON)
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
     if (pEntry == NULL)
         return;
@@ -3353,7 +3353,7 @@ Exit:
 // PC 0x0072C410 GOG 0x0072C120 Xbox 0x001121B0
 void CSWGuiSwoopUpgrade::CloseItems(CSWGuiControl* pControl)
 {
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     if (m_bItemListShown)
     {
         ShowItems(FALSE);
@@ -3377,9 +3377,9 @@ CSWUpgradeItemEntry* CSWGuiSwoopUpgrade::CreateItemEntry(OBJECT_ID oidItem, int 
     CSWUpgradeItemEntry* pEntry = new CSWUpgradeItemEntry;
 
     pEntry->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, nWidth, FALSE);
-    pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnControlEntered);
-    pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnUpgradeSelected);
-    pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnUpgradeSelected);
+    pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnControlEntered);
+    pEntry->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnUpgradeSelected);
+    pEntry->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnUpgradeSelected);
     pEntry->SetItem(oidItem, FALSE, OBJECT_INVALID, 0);
     pEntry->m_nUpgradeIndex = nUpgradeIndex;
     return pEntry;
@@ -3391,9 +3391,9 @@ void CSWGuiUpgrade::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (m_bItemListShown)
             {
                 CloseItems();
@@ -3403,17 +3403,17 @@ void CSWGuiUpgrade::HandleInputEvent(int nEvent, int nState)
                 CancelPanel();
             }
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_TOGGLE_MODE:
+        case GUIEVENT_X_BUTTON:
             OnAssemble(NULL);
             break;
 #ifdef _XBOX
-        case GUIEVENT_ACTIVATE:
+        case GUIEVENT_A_BUTTON:
             if (m_lbItems.m_bVisible)
             {
                 CSWGuiControl* pSelected = m_lbItems.GetSelectedControl();
@@ -3484,19 +3484,19 @@ void CSWGuiCreateItem::CloseCreateItem()
 {
     if (m_pUpgradeSelection != NULL && m_pUpgradeSelection->m_bDisableUpgrade)
     {
-        m_pUpgradeSelection->HandleInputEvent(GUIEVENT_CANCEL, 1);
+        m_pUpgradeSelection->HandleInputEvent(GUIEVENT_B_BUTTON, 1);
     }
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #else
 void CSWGuiCreateItem::CloseCreateItem(CSWGuiControl* pControl)
 {
     if (m_pUpgradeSelection != NULL && m_pUpgradeSelection->m_bDisableUpgrade)
     {
-        m_pUpgradeSelection->HandleInputEvent(GUIEVENT_CANCEL, 1);
+        m_pUpgradeSelection->HandleInputEvent(GUIEVENT_B_BUTTON, 1);
     }
     else
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     }
 #endif
     SetToBeRemoved(FALSE);
@@ -3664,12 +3664,12 @@ void CSWGuiUpgradeSelection::PopulateItemList()
                 CSWUpgradeItemEntry* pEntry = new CSWUpgradeItemEntry;
                 pEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                    pProto->m_cHilite, nWidth, FALSE);
-                pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this,
+                pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemEntered);
 #ifndef _XBOX
-                pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+                pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
-                pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+                pEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                                  (CSWGuiHandler)&CSWGuiUpgradeSelection::OnItemSelected);
 #endif
                 OBJECT_ID oidItem = pItem->GetId();
@@ -3749,11 +3749,11 @@ void CSWGuiUpgradeItemSelect::BuildUpgradeList()
             CSWUpgradeItemEntry* pEntry = new CSWUpgradeItemEntry;
             pEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth, FALSE);
-            pEntry->AddEvent(CSWGuiControl::EVENT_ENTER, this,
+            pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnControlEntered);
-            pEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+            pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
-            pEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+            pEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiUpgradeItemSelect::OnUpgradableSelected);
             OBJECT_ID oidItem = pItem->GetId();
             pEntry->SetItem(oidItem, FALSE, OBJECT_INVALID, 0);
@@ -3994,7 +3994,7 @@ void CSWGuiSwoopUpgrade::ShowItems(BOOL bShow)
         return;
     }
 
-    if (m_nItemListMode == 1)
+    if (m_nItemListMode == CSWGuiUpgrade::ITEMLIST_LIGHTSABER)
     {
         m_3dModel.SetShown(FALSE);
         m_cSlotName.SetShown(FALSE);
@@ -4050,13 +4050,13 @@ void CSWGuiUpgrade::OnAssemble(CSWGuiControl* pControl)
 #ifndef _XBOX
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent == 45)
+        if (pControl->m_nEvent == GUIEVENT_START_BUTTON)
         {
             m_pManager->PlayGuiSound((char)pControl->m_nClickSound);
         }
 #else
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ASSEMBLE);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_UPGRADE);
 #endif
         m_pItemSelect->FinishUpgrading();
         m_bDeferredRemoval = 0;
@@ -4244,24 +4244,24 @@ void CSWGuiSwoopUpgrade::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_SCROLL_DOWN:
-            if (m_nItemListMode == 1)
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            if (m_nItemListMode == CSWGuiUpgrade::ITEMLIST_LIGHTSABER)
             {
-                m_lbDescLs.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbDescLs.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             }
             else
             {
-                m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             }
             break;
-        case GUIEVENT_SCROLL_UP:
-            if (m_nItemListMode == 1)
+        case GUIEVENT_RIGHT_STICK_UP:
+            if (m_nItemListMode == CSWGuiUpgrade::ITEMLIST_LIGHTSABER)
             {
-                m_lbDescLs.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbDescLs.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             }
             else
             {
-                m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             }
             break;
         }
@@ -4273,7 +4273,7 @@ void CSWGuiSwoopUpgrade::OnAssemble(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent == 45)
+        if (pControl->m_nEvent == GUIEVENT_START_BUTTON)
         {
             m_pManager->PlayGuiSound((char)pControl->m_nClickSound);
         }
@@ -4313,7 +4313,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                          2 * m_lbxShopItems.m_nPadding;
             pEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
-            pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateItem::OnControlStoreAButton);
         }
         pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
@@ -4330,7 +4330,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                          2 * m_lbxInventoryItems.m_nPadding;
             pNewEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
-            pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pNewEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateItem::OnControlInvAButton);
         }
         else
@@ -4340,7 +4340,7 @@ int CSWGuiCreateItem::CreateItemEntry(int& nEntries,
                          2 * m_lbxShopItems.m_nPadding;
             pNewEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
-            pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pNewEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateItem::OnControlStoreAButton);
         }
         pNewEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
@@ -4484,8 +4484,8 @@ void CSWGuiCreateItem::OnControlInvAButton(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent == CSWGuiControl::EVENT_CONFIRM)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->m_nEvent == GUIEVENT_START_BUTTON)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
@@ -4710,7 +4710,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     InitControl(m_alblCreateFilters[3], "LBL_CREATE_GRENADES", TRUE);
     InitControl(m_alblCreateFilters[2], "LBL_CREATE_MINES", TRUE);
     InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblCost, "LBL_COST", TRUE);
     InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
     InitControl(m_lblStock, "LBL_STOCK", TRUE);
@@ -4770,9 +4770,9 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     InitControl(m_btnAccept, "BTN_Accept", TRUE);
     InitControl(m_btnCancel, "BTN_Cancel", TRUE);
     InitControl(m_btnExamine, "BTN_Examine", TRUE);
-    m_btnCancel.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnCancel.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiCreateMedicalItem::CloseChemical);
-    m_btnExamine.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnExamine.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnControlXButton);
     InitControl(m_alblBars[0], "LBL_BAR1", TRUE);
     InitControl(m_alblBars[1], "LBL_BAR2", TRUE);
@@ -4783,7 +4783,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     InitControl(m_abtnCreateFilters[3], "BTN_CREATE_GRENADES", TRUE);
     InitControl(m_abtnCreateFilters[2], "BTN_CREATE_MINES", TRUE);
     InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblCost, "LBL_COST", TRUE);
     InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
     InitControl(m_lblStock, "LBL_STOCK", TRUE);
@@ -4832,10 +4832,10 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     for (int i = 0; i < 4; i++)
     {
         m_abtnCreateFilters[i].AddEvent(
-            CSWGuiControl::EVENT_SELECT, this,
+            GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnCreateFilterPicked);
         m_abtnCreateFilters[i].AddEvent(
-            CSWGuiControl::EVENT_CONFIRM, this,
+            GUIEVENT_START_BUTTON, this,
             (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnCreateFilterPicked);
         m_abtnCreateFilters[i].SetFocusable(FALSE);
         m_abtnCreateFilters[i].m_nIndex = i;
@@ -4843,7 +4843,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     m_nCreateFilter = 0;
     UpdateCreateFilters();
     CSWGuiButton* pAccept = &m_btnAccept;
-    pAccept->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pAccept->AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnAcceptPicked);
     pAccept->SetFocusable(FALSE);
     m_btnExamine.SetFocusable(FALSE);
@@ -5203,8 +5203,8 @@ void CSWGuiCreateItem::HandleInputEvent(int nEvent, int nState)
 {
 #ifdef _XBOX
     if (m_bBuyMode ||
-        (nEvent != GUIEVENT_DOWN_ALTERNATE && nEvent != GUIEVENT_UP_ALTERNATE &&
-         nEvent != GUIEVENT_DOWN && nEvent != GUIEVENT_UP))
+        (nEvent != GUIEVENT_LEFT_STICK_DOWN && nEvent != GUIEVENT_LEFT_STICK_UP &&
+         nEvent != GUIEVENT_DPAD_DOWN && nEvent != GUIEVENT_DPAD_UP))
     {
         CSWGuiPanel::HandleInputEvent(nEvent, nState);
     }
@@ -5217,45 +5217,45 @@ void CSWGuiCreateItem::HandleInputEvent(int nEvent, int nState)
         switch (nEvent)
         {
 #ifdef _XBOX
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (!m_bBuyMode)
                 SelectPreviousItem();
             break;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (!m_bBuyMode)
                 SelectNextItem();
             break;
 #endif
-        case GUIEVENT_CANCEL:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifdef _XBOX
             CloseCreateItem();
 #else
             CloseCreateItem(NULL);
 #endif
             break;
-        case 58:
+        case GUIEVENT_RIGHT_STICK_DOWN:
             if (m_bBuyMode)
-                m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             else
-                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
+        case GUIEVENT_RIGHT_STICK_UP:
             if (m_bBuyMode)
-                m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             else
-                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
 #ifdef _XBOX
-        case 42:
+        case GUIEVENT_Y_BUTTON:
             if (m_bBuyMode)
                 OnCreateFilterPicked();
             else
                 OnBreakdownFilterPicked();
             break;
-        case 41:
+        case GUIEVENT_X_BUTTON:
             OnControlXButton();
             break;
 #endif
@@ -5271,7 +5271,7 @@ void CSWGuiCreateItem::BuyItem(CSWSItem* pItem)
 
     if (pCreature != NULL && pCreature->GetItemRepository(TRUE) != NULL && pItem != 0)
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_BUY_ITEM);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_ADD);
         m_nComponents -= GetItemBuyValue(pItem);
         pCreature->SetComponent(m_nComponents);
         pNewItem = new CSWSItem(OBJECT_INVALID);
@@ -5305,8 +5305,8 @@ void CSWGuiCreateMedicalItem::OnControlInvAButton(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent == CSWGuiControl::EVENT_CONFIRM)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->m_nEvent == GUIEVENT_START_BUTTON)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         OBJECT_ID oidItem =
             static_cast<CSWGuiStoreItemEntry*>(pControl)->m_oidItem;
         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
@@ -5401,27 +5401,27 @@ void CSWGuiCreateMedicalItem::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             g_pAppManager->GetClientExoApp()->GetInGameGui()->HideChemicalUpgradeScreen();
             break;
-        case 58:
+        case GUIEVENT_RIGHT_STICK_DOWN:
             if (m_bBuyMode)
-                m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             else
-                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
+        case GUIEVENT_RIGHT_STICK_UP:
             if (m_bBuyMode)
-                m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             else
-                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbxDescriptionInv.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
 #ifdef _XBOX
-        case 41:
+        case GUIEVENT_X_BUTTON:
             OnControlXButton();
             break;
-        case 42:
+        case GUIEVENT_Y_BUTTON:
             if (m_bBuyMode)
                 OnCreateFilterPicked();
             break;
@@ -5438,7 +5438,7 @@ void CSWGuiCreateMedicalItem::BuyItem(CSWSItem* pItem)
 
     if (pCreature != NULL && pCreature->GetItemRepository(TRUE) != NULL && pItem != 0)
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_BUY_ITEM);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_ADD);
         m_nChemicals -= GetItemBuyValue(pItem);
         pCreature->SetChemical(m_nChemicals);
         pNewItem = new CSWSItem(OBJECT_INVALID);
@@ -5580,9 +5580,9 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                          2 * m_lbxInventoryItems.m_nPadding;
             pNewEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
-            pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pNewEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnControlInvAButton);
-            pNewEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+            pNewEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnControlInvAButton);
         }
         else
@@ -5592,9 +5592,9 @@ int CSWGuiCreateMedicalItem::CreateItemEntry(int& nEntries,
                          2 * m_lbxShopItems.m_nPadding;
             pNewEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                pProto->m_cHilite, nWidth);
-            pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pNewEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnControlStoreAButton);
-            pNewEntry->AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+            pNewEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiCreateMedicalItem::OnControlStoreAButton);
         }
         pNewEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
@@ -5677,9 +5677,9 @@ CSWGuiSwoopUpgrade::CSWGuiSwoopUpgrade(CSWGuiManager* pManager)
     InitControl(m_cTitle, "LBL_TITLE", TRUE);
     InitControl(m_lbItems, "LB_ITEMS", TRUE);
     InitControl(m_lbDesc, "LB_DESC", TRUE);
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lbDescLs, "LB_DESC", TRUE);
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_cDescriptionBackground, "LBL_DESCBG", TRUE);
     InitControl(m_cLightsaberDescriptionBackground, "LBL_DESCBG_LS", TRUE);
     InitControl(m_3dModel, "3D_MODEL", TRUE);
@@ -5698,11 +5698,11 @@ CSWGuiSwoopUpgrade::CSWGuiSwoopUpgrade(CSWGuiManager* pManager)
     InitControl(m_cAssemble, "BTN_ASSEMBLE", TRUE);
 #ifndef _XBOX
     InitControl(m_btnBack, "BTN_BACK", TRUE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::CloseItems);
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::CloseItems);
 #endif
-    m_cAssemble.m_nClickSound = CSWGuiManager::GUISOUND_ASSEMBLE;
-    m_cAssemble.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnAssemble);
-    m_cAssemble.AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnAssemble);
+    m_cAssemble.m_nClickSound = CSWGuiManager::GUISOUND_UPGRADE;
+    m_cAssemble.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnAssemble);
+    m_cAssemble.AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnAssemble);
     m_cAssemble.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnEnterAssemble);
     m_cAssemble.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
@@ -5714,9 +5714,9 @@ CSWGuiSwoopUpgrade::CSWGuiSwoopUpgrade(CSWGuiManager* pManager)
         InitControl(m_aUpgradeLabels3[i], sControl, TRUE);
         sControl.Format("BTN_UPGRADE3%d", i + 1);
         InitControl(m_aUpgradeButtons3[i], sControl, TRUE);
-        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_A_BUTTON, this,
                                       (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnSlotSelected);
-        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_ACCEPT, this,
+        m_aUpgradeButtons3[i].AddEvent(GUIEVENT_START_BUTTON, this,
                                       (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnSlotSelected);
         m_aUpgradeButtons3[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                       (CSWGuiHandler)&CSWGuiSwoopUpgrade::OnEnterSlot);
@@ -5805,13 +5805,13 @@ void CSWGuiSwoopUpgrade::OnSlotSelected(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->GetEvent() == GUIEVENT_ACCEPT)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->GetEvent() == GUIEVENT_START_BUTTON)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 
         int nSlot = pControl->m_nIndex;
         CItemRepository* pRepository = g_pAppManager->GetServerExoApp()
             ->GetPartyTable()->GetPartyItems();
-        if (m_nItemListMode == 1)
+        if (m_nItemListMode == CSWGuiUpgrade::ITEMLIST_LIGHTSABER)
         {
             CExoArrayList<CSWGuiControl*> aControls;
             int nGroup = (nSlot == 0 || nSlot == 2) ? 0 : nSlot - 2;
@@ -5976,7 +5976,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
     m_pCreateItems->SetCreateTable(m_sOverride2DA);
     if (m_bDisableUpgrade)
     {
-        m_pManager->AddPanel(m_pCreateItems, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(m_pCreateItems, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
     CSWSItem* pItem;
     if (m_oidItem != OBJECT_INVALID &&
@@ -5990,7 +5990,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
         m_pItemSelect->m_nUpgradeType = nType;
         m_pItemSelect->m_pPresetItem = pItem;
         m_pItemSelect->m_bExitAfterUpgrade = TRUE;
-        m_pManager->AddPanel(m_pItemSelect, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(m_pItemSelect, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
     else
     {
@@ -6071,7 +6071,7 @@ void CSWGuiSwoopUpgrade::SetDescription(const CExoString& sDescription)
     m_cDescription.m_cText.m_cParams.SetText(sDescription);
     pListBox = &m_lbDesc;
     pRanalog = &m_lblRanalog;
-    if (m_nItemListMode == 1)
+    if (m_nItemListMode == CSWGuiUpgrade::ITEMLIST_LIGHTSABER)
     {
         pListBox = &m_lbDescLs;
         pRanalog = &m_lblRanalogLs;

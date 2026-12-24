@@ -24,7 +24,7 @@ CSWSStore::CSWSStore(OBJECT_ID oidStore)
     m_pItemRepository = new CItemRepository(m_nId, FALSE);
     m_nBonusMarkDown = 0;
     m_nBonusMarkUp = 0;
-    m_nBuySellFlag = 3;
+    m_nBuySellFlag = BuySellFlagBoth;
     g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddObject(this, 0);
 }
 // PC 0x004015A0 GOG 0x004015A0 Xbox 0x001A2B40

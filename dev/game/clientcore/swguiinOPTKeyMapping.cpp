@@ -95,7 +95,7 @@ void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
             if (nKey == CExoInput::KEYBOARD_ESC)
             {
                 SetCaptureEvent(NULL);
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             }
             else
             {
@@ -103,7 +103,7 @@ void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
                 {
                 case CSWGuiKeyMapButton::KEY_GOOD:
                     SetCaptureKeyboardMode(FALSE);
-                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                     SetCaptureEvent(NULL);
                     break;
                 case CSWGuiKeyMapButton::KEY_ALREADYUSED:
@@ -120,11 +120,11 @@ void CSWGuiInGameOptKeyMappings::Update(float fElapsed)
 // PC 0x0075DF00 GOG 0x0075E010
 void CSWGuiInGameOptKeyMappings::HandleInputEvent(int nEvent, int nState)
 {
-    if (nState != 0 && (nEvent == 40 || nEvent == 46))
+    if (nState != 0 && (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON))
     {
         m_bCaptureKeyboardMode = FALSE;
         g_pExoInput->SetCaptureKeyboardKeys(FALSE);
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         m_pManager->PopModalPanel();
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
@@ -181,11 +181,11 @@ void CSWGuiKeyMapButton::onEventClicked(CSWGuiControl* pControl)
 // Dead code: not in the PC executable
 void CSWGuiKeyMapButton::SetEvents()
 {
-    AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    AddEvent(GUIEVENT_A_BUTTON, this,
              (CSWGuiHandler)&CSWGuiKeyMapButton::onEventClicked);
-    AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    AddEvent(GUIEVENT_MOUSE_ENTER, this,
              (CSWGuiHandler)&CSWGuiKeyMapButton::onControlEntered);
-    AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    AddEvent(GUIEVENT_MOUSE_EXIT, this,
              (CSWGuiHandler)&CSWGuiKeyMapButton::onControlExit);
 }
 // PC 0x0075FB00 GOG 0x0075F890
@@ -215,26 +215,26 @@ CSWGuiInGameOptKeyMappings::CSWGuiInGameOptKeyMappings(CSWGuiManager* pManager)
     FillListWithEvents();
     FillListBox(m_nFilter);
 
-    m_btnDefault.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnDefault.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnDefaultClick);
-    m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnAcceptClick);
-    m_btnCancel.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnCancel.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 
-    m_btnFilterMove.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFilterMove.AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnFilterMove);
-    m_btnFilterMove.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnFilterMove.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::FixFilterColors);
     m_btnFilterMove.SetFocusable(FALSE);
-    m_btnFilterGame.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFilterGame.AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnFilterGame);
-    m_btnFilterGame.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnFilterGame.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::FixFilterColors);
     m_btnFilterGame.SetFocusable(FALSE);
-    m_btnFilterMini.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFilterMini.AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::OnFilterMini);
-    m_btnFilterMini.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnFilterMini.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameOptKeyMappings::FixFilterColors);
     m_btnFilterMini.SetFocusable(FALSE);
 
@@ -724,7 +724,7 @@ void CSWGuiInGameOptKeyMappings::OnAcceptClick(CSWGuiControl* pControl)
     }
     m_bCaptureKeyboardMode = FALSE;
     g_pExoInput->SetCaptureKeyboardKeys(FALSE);
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     m_pManager->PopModalPanel();
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;

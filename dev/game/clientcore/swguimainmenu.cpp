@@ -187,7 +187,7 @@ void CSWGuiMainMenu::OnNewGamePicked(CSWGuiControl* pControl)
                 g_pExoResMan->RemoveResourceDirectory("MODULES:");
                 CSWGuiClassSelection* pSelection =
                     new CSWGuiClassSelection(m_pManager, sModule);
-                m_pManager->AddPanel(pSelection, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+                m_pManager->AddPanel(pSelection, SWGUI_PANEL_FLAG_MODAL, TRUE);
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
                 m_bDeferredRemoval = 0;
                 m_nExitState = EXITSTATE_DELETE;
@@ -220,7 +220,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
             {
                 m_bIdleTimerDisabled = TRUE;
                 CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), FALSE, TRUE);
-                GetManager()->AddPanel(pSaveLoad, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+                GetManager()->AddPanel(pSaveLoad, SWGUI_PANEL_FLAG_MODAL, TRUE);
                 if (pSaveLoad->m_nExitState != EXITSTATE_DELETE)
                 {
                     m_bDeferredRemoval = 0;
@@ -259,7 +259,7 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
                     pMovies = NULL;
                 }
 #endif
-                m_pManager->AddPanel(pMovies, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+                m_pManager->AddPanel(pMovies, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
             }
         }
     }
@@ -273,7 +273,7 @@ void CSWGuiMainMenu::OnMusicPicked(CSWGuiControl* pControl)
         g_pAppManager->m_pClientExoApp->BusyWaitMenuMusic();
         m_bIdleTimerDisabled = TRUE;
         CSWGuiTitleMusic* pMusic = new CSWGuiTitleMusic(GetManager());
-        m_pManager->AddPanel(pMusic, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pMusic, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006D1250 GOG 0x006D0FE0
@@ -288,7 +288,7 @@ void CSWGuiMainMenu::OnOptionsPicked(CSWGuiControl* pControl)
             {
                 m_bIdleTimerDisabled = TRUE;
                 pOptions = new CSWGuiOptionsMain(GetManager());
-                m_pManager->AddPanel(pOptions, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+                m_pManager->AddPanel(pOptions, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
             }
         }
     }
@@ -303,8 +303,8 @@ void CSWGuiMainMenu::HandleInputEvent(int nEvent, int nState)
 #endif
         switch (nEvent)
         {
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (m_nMenuState == 2)
             {
                 m_lbModules.SetVisible(FALSE);
@@ -327,8 +327,8 @@ void CSWGuiMainMenu::HandleInputEvent(int nEvent, int nState)
                 m_nMenuState = 1;
             }
             break;
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         }
     }
@@ -381,7 +381,7 @@ void CSWGuiMainMenu::OnQuitButtonPressed(CSWGuiControl* pControl)
     {
         if (m_nMenuState == 2)
         {
-            HandleInputEvent(GUIEVENT_CANCEL_ALTERNATE, 1);
+            HandleInputEvent(GUIEVENT_BACK_BUTTON, 1);
             return;
         }
         g_pAppManager->m_pClientExoApp->ExitProgram();
@@ -477,7 +477,7 @@ void CSWGuiMainMenu::OnPanelAdded()  // PC 0x006D14C0 GOG 0x006D13F0
         pMessageBox->SetMessage(sMessage);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiMainMenu::LaunchDashboard, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     else
     {
@@ -643,9 +643,9 @@ void CSWGuiMainMenu::PopulateModules()
         cExtent.m_nHeight = pButton->m_cText.GetIdealHeight() +
                             2 * pButton->m_cBorder.m_cParams.GetBorderDim();
         pButton->SetExtent(cExtent);
-        pButton->AddEvent(39, this,
+        pButton->AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnModulePicked);
-        pButton->AddEvent(45, this,
+        pButton->AddEvent(GUIEVENT_START_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnModulePicked);
         lstControls.Add(pButton);
         m_lstModules.Add(sModule);
@@ -763,63 +763,63 @@ CSWGuiMainMenu::CSWGuiMainMenu(CSWGuiManager* pManager)
 #endif
     m_lblNewContent.SetVisible(FALSE);
     m_lbModules.SetVisible(FALSE);
-    m_btnNewGame.AddEvent(39, this,
+    m_btnNewGame.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnNewGamePicked);
-    m_btnLoadGame.AddEvent(39, this,
+    m_btnLoadGame.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiMainMenu::OnLoadSaveGame);
-    m_btnMovies.AddEvent(39, this,
+    m_btnMovies.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiMainMenu::OnMoviesPicked);
-    m_btnMusic.AddEvent(39, this,
+    m_btnMusic.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiMainMenu::OnMusicPicked);
-    m_btnOptions.AddEvent(39, this,
+    m_btnOptions.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnOptionsPicked);
 #ifndef _XBOX
-    m_btnWarp.AddEvent(39, this,
+    m_btnWarp.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiMainMenu::OnWarpButtonPressed);
-    m_btnExit.AddEvent(39, this,
+    m_btnExit.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiMainMenu::OnQuitButtonPressed);
 #endif
-    m_btnNewGame.AddEvent(45, this,
+    m_btnNewGame.AddEvent(GUIEVENT_START_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnNewGamePicked);
-    m_btnLoadGame.AddEvent(45, this,
+    m_btnLoadGame.AddEvent(GUIEVENT_START_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiMainMenu::OnLoadSaveGame);
-    m_btnMovies.AddEvent(45, this,
+    m_btnMovies.AddEvent(GUIEVENT_START_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiMainMenu::OnMoviesPicked);
-    m_btnMusic.AddEvent(45, this,
+    m_btnMusic.AddEvent(GUIEVENT_START_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiMainMenu::OnMusicPicked);
-    m_btnOptions.AddEvent(45, this,
+    m_btnOptions.AddEvent(GUIEVENT_START_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnOptionsPicked);
 #ifndef _XBOX
-    m_btnWarp.AddEvent(45, this,
+    m_btnWarp.AddEvent(GUIEVENT_START_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiMainMenu::OnWarpButtonPressed);
-    m_btnExit.AddEvent(45, this,
+    m_btnExit.AddEvent(GUIEVENT_START_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiMainMenu::OnQuitButtonPressed);
 #endif
-    m_btnNewGame.AddEvent(0, this,
+    m_btnNewGame.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
-    m_btnLoadGame.AddEvent(0, this,
+    m_btnLoadGame.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                            (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
-    m_btnMovies.AddEvent(0, this,
+    m_btnMovies.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                          (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
-    m_btnMusic.AddEvent(0, this,
+    m_btnMusic.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
-    m_btnOptions.AddEvent(0, this,
+    m_btnOptions.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
 #ifndef _XBOX
     m_btnWarp.AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
     m_btnExit.AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiMainMenu::OnEnterButton);
 #endif
-    m_btnNewGame.AddEvent(1, this,
+    m_btnNewGame.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
-    m_btnLoadGame.AddEvent(1, this,
+    m_btnLoadGame.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                            (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
-    m_btnMovies.AddEvent(1, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
-    m_btnMusic.AddEvent(1, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
-    m_btnOptions.AddEvent(1, this,
+    m_btnMovies.AddEvent(GUIEVENT_MOUSE_EXIT, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
+    m_btnMusic.AddEvent(GUIEVENT_MOUSE_EXIT, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
+    m_btnOptions.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                           (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
 #ifndef _XBOX
-    m_btnWarp.AddEvent(1, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
-    m_btnExit.AddEvent(1, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
+    m_btnWarp.AddEvent(GUIEVENT_MOUSE_EXIT, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
+    m_btnExit.AddEvent(GUIEVENT_MOUSE_EXIT, this, (CSWGuiHandler)&CSWGuiMainMenu::OnExitButton);
 #endif
     CAurCamera* pCamera = m_view3D.m_cScene.m_pCamera;
     CAurScene* pScene = m_view3D.m_cScene.m_pScene;
@@ -939,7 +939,7 @@ void CSWGuiMainMenu::DisplayCurrentErrorMessage()  // Xbox 0x000A0E90
     pMessageBox->SetMessage(pMessage->m_sMessage);
     pMessageBox->SetCallback(
         this, (CSWGuiHandler)&CSWGuiMainMenu::HandleErrorMessageExit, NULL);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 
 void CSWGuiMainMenu::DisplayErrorMessage(const CErrorMessageData& cMessage)  // Xbox 0x000A1C30

@@ -69,7 +69,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
         InitControl(m_aSlotLabels[nSlot],
                     sLabelPrefix + SLOT_INFO[nSlot].sButton, TRUE);
         m_anSlotLocked[nSlot] = 0;
-        m_aSlotButtons[nSlot].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aSlotButtons[nSlot].AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnSelectSlot);
         m_aSlotButtons[nSlot].AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnEnterSlot);
@@ -87,7 +87,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
     InitControl(m_lblAtkr, "LBL_ATKR", TRUE);
     InitControl(m_lblTohitr, "LBL_TOHITR", TRUE);
     InitControl(m_lbDesc, "LB_DESC", TRUE);
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblAttackInfo, "LBL_ATTACK_INFO", TRUE);
     InitControl(m_lblDefInfo, "LBL_DEF_INFO", TRUE);
     InitControl(m_lblDefText, "LBL_DEF_TEXT", TRUE);
@@ -134,9 +134,9 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
             (CSWGuiHandler)&CSWGuiInGameEquip::OnItemSelected);
         m_aItemRows[nRow].AddEvent(GUIEVENT_MOUSE_EXIT, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnItemExited);
-        m_aItemRows[nRow].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+        m_aItemRows[nRow].AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnOKPressed);
-        m_aItemRows[nRow].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+        m_aItemRows[nRow].AddEvent(GUIEVENT_START_BUTTON, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnOKPressed);
         m_aItemRows[nRow].m_nClickSound = CSWGuiControl::GUISOUND_NONE;
         AddControl(&m_aItemRows[nRow]);
@@ -444,7 +444,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
         }
         if (GetSlotLockedBySLOTID(m_nSelectedSlot))
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessage = g_pAppManager->GetClientExoApp()
                 ->GetInGameGui()->m_pMessageBox;
             pMessage->SetAllowCancel(FALSE);
@@ -513,7 +513,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
             g_pAppManager->GetClientExoApp()->GetGUIString(
                 STRREF_SELECT_ITEM_TO_EQUIP));
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-            11, OBJECT_INVALID, OBJECT_INVALID, 0);
+            CClientExoApp::TUTORIAL_PRESS_A_ON_EQUIP_SCREEN, OBJECT_INVALID, OBJECT_INVALID, 0);
     }
 }
 
@@ -524,11 +524,11 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (m_bDescriptionShown)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 CloseDescription();
             }
             else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
@@ -537,7 +537,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_START_BUTTON:
             if (!m_bDescriptionShown)
             {
                 if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
@@ -547,10 +547,10 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case 43:
+        case GUIEVENT_BLACK_BUTTON:
             if (!m_bDescriptionShown)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 if (m_bCanChangeCharacter)
                 {
                     OnNextNPCClicked(NULL);
@@ -566,10 +566,10 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case GUIEVENT_SCROLL_DOWN:
+        case GUIEVENT_RIGHT_STICK_DOWN:
             if (m_bDescriptionShown)
             {
-                m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             }
             else
             {
@@ -577,10 +577,10 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case GUIEVENT_SCROLL_UP:
+        case GUIEVENT_RIGHT_STICK_UP:
             if (m_bDescriptionShown)
             {
-                m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             }
             else
             {
@@ -588,23 +588,23 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (m_bDescriptionShown)
             {
                 SelectNextItem();
             }
             break;
 
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (m_bDescriptionShown)
             {
                 SelectPreviousItem();
             }
             break;
 
-        case GUIEVENT_TOGGLE_MODE:
+        case GUIEVENT_X_BUTTON:
             if (!m_bDescriptionShown && !m_bCanChangeCharacter && m_pCreature != NULL)
             {
                 m_pCreature->ActionMenuSwitchWeapons(0xFFFFFFFF, NULL);
@@ -736,13 +736,13 @@ void CSWGuiContainer::SetItemRows(int nTopItem, int nSelectedItem)  // Xbox 0x00
         {
             cRow.SetItem(m_lContainerItems[nTop + nRow], 0, 0, CGuiInGame::COLOR_NEW_TEXT,
                          CGuiInGame::COLOR_NEW_GREEN, CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            cRow.AddEvent(GUIEVENT_ACTIVATE, this, NULL);
+            cRow.AddEvent(GUIEVENT_A_BUTTON, this, NULL);
         }
         else
         {
             cRow.SetItem(m_lGiveItems[nTop + nRow], 0, 0, CGuiInGame::COLOR_NEW_TEXT,
                          CGuiInGame::COLOR_NEW_GREEN, CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            cRow.AddEvent(GUIEVENT_ACTIVATE, this,
+            cRow.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiContainer::GiveItem);
         }
         cRow.SetVisible(TRUE);
@@ -1304,22 +1304,22 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
         switch (nEvent)
         {
 #ifdef _XBOX
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             SelectPreviousItem();
             return;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             SelectNextItem();
             return;
 #endif
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_START_BUTTON:
             if (!(m_nGiveModeFlags & GIVE_MODE_ACTIVE))
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             }
 
-        case GUIEVENT_ACTIVATE:
+        case GUIEVENT_A_BUTTON:
             if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
             {
                 BOOL bTakeAll = FALSE;
@@ -1327,21 +1327,21 @@ void CSWGuiContainer::HandleInputEvent(int nEvent, int nState)  // PC 0x0071A050
                 {
                     bTakeAll = TRUE;
                 }
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                     SendPlayerToServerGuiContainer_Close(m_oidContainer, bTakeAll);
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->HideContainerGui();
             }
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             g_pAppManager->GetClientExoApp()->GetSWCMessage()->
                 SendPlayerToServerGuiContainer_Close(m_oidContainer, FALSE);
             g_pAppManager->GetClientExoApp()->GetInGameGui()->HideContainerGui();
             break;
-        case GUIEVENT_TOGGLE_MODE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
             {
 #ifdef _XBOX
@@ -1686,16 +1686,16 @@ CSWGuiContainer::CSWGuiContainer(CSWGuiManager* pManager)
 #ifndef _XBOX
     m_lbItems.SetScrollOnly(TRUE);
     m_lbItems.SetEnabled(FALSE);
-    m_lbItems.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbItems.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 
     m_btnOk.SetFocusable(FALSE);
-    m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnOk.AddEvent(GUIEVENT_A_BUTTON, this,
                     (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
     m_btnGiveitems.SetFocusable(FALSE);
-    m_btnGiveitems.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnGiveitems.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     m_btnCancel.SetFocusable(FALSE);
-    m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnCancel.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     m_cExtent.m_nTop = 0;
@@ -1829,9 +1829,9 @@ void CSWGuiContainer::SetupGiveMode(BOOL bRestoreSelection)
             lItems.Add(new CSWGuiInGameItemEntry);
             lItems[nEntry]->Initialize(*pText, *pBorder, *pHilite, nWidth, TRUE);
             lItems[nEntry]->SetItem(oidItem, FALSE, FALSE);
-            lItems[nEntry]->AddEvent(GUIEVENT_ACTIVATE, this,
+            lItems[nEntry]->AddEvent(GUIEVENT_A_BUTTON, this,
                                     (CSWGuiHandler)&CSWGuiContainer::GiveItem);
-            lItems[nEntry]->AddEvent(GUIEVENT_ACCEPT, this,
+            lItems[nEntry]->AddEvent(GUIEVENT_START_BUTTON, this,
                                     (CSWGuiHandler)&CSWGuiContainer::GiveItem);
             nEntry++;
 #endif
@@ -2111,7 +2111,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x0071A1B0 
         InitControl(m_aSlotLabels[nSlot],
                     sLabelPrefix + SLOT_INFO[nSlot].sButton, TRUE);
         m_anSlotLocked[nSlot] = 0;
-        m_aSlotButtons[nSlot].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aSlotButtons[nSlot].AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnSelectSlot);
         m_aSlotButtons[nSlot].AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameEquip::OnEnterSlot);
@@ -2128,7 +2128,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x0071A1B0 
     InitControl(m_lblAtkr, "LBL_ATKR", TRUE);
     InitControl(m_lblTohitr, "LBL_TOHITR", TRUE);
     InitControl(m_lbDesc, "LB_DESC", TRUE);
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblAttackInfo, "LBL_ATTACK_INFO", TRUE);
     InitControl(m_lblDefInfo, "LBL_DEF_INFO", TRUE);
     InitControl(m_lblDefText, "LBL_DEF_TEXT", TRUE);
@@ -2167,10 +2167,10 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x0071A1B0 
                                   (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
     ShowDescription(FALSE);
     m_btnEquip.SetFocusable(FALSE);
-    m_btnEquip.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnEquip.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiInGameEquip::OnOKPressed);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnEquip.SetShown(FALSE);
     m_lbItems.SetEnabled(FALSE);
@@ -2182,17 +2182,17 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)  // PC 0x0071A1B0 
     m_oidCompared = 0;
     m_pComparedCopy = NULL;
     m_btnSwapWeapons.SetFocusable(FALSE);
-    m_btnSwapWeapons.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnSwapWeapons.AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], FALSE);
     m_fSwapWeaponsDelay = 0;
     m_bCanChangeCharacter = FALSE;
     m_nCharacter = CHARACTER_PLAYER;
-    m_btnPrevNpc.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnPrevNpc.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameEquip::OnPrevNPCClicked);
     m_btnPrevNpc.SetFocusable(FALSE);
-    m_btnNextNpc.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnNextNpc.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameEquip::OnNextNPCClicked);
     m_btnNextNpc.SetFocusable(FALSE);
 }
@@ -2619,7 +2619,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
         }
         if (GetSlotLockedBySLOTID(m_nSelectedSlot))
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessage = g_pAppManager->GetClientExoApp()
                 ->GetInGameGui()->m_pMessageBox;
             pMessage->SetAllowCancel(FALSE);
@@ -2682,7 +2682,7 @@ void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
         }
         m_bDescriptionShown = 1;
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-            11, OBJECT_INVALID, OBJECT_INVALID, 0);
+            CClientExoApp::TUTORIAL_PRESS_A_ON_EQUIP_SCREEN, OBJECT_INVALID, OBJECT_INVALID, 0);
         m_lbItems.SetEnabled(TRUE);
     }
 }
@@ -2961,7 +2961,7 @@ void CSWGuiContainer::GiveItem(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent != 0)
+        if (pControl->m_nEvent != GUIEVENT_MOUSE_ENTER)
         {
             m_pManager->PlayGuiSound(pControl->m_nClickSound);
         }
@@ -3658,7 +3658,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
         if (m_lbItems.m_bEnabled && m_pCreature != NULL &&
             m_pCreature->GetServerCreature() != NULL)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             unsigned char nCanUse = pEntry->m_nCanUse;
             if (m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND)
             {
@@ -3740,7 +3740,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
                                 m_pCreature->SetEquippedItemID(INVENTORY_SLOT_LEFTHAND2, OBJECT_INVALID);
                             }
                         }
-                        m_pManager->PlayGuiSound(SWGUI_SOUND_EQUIP_ITEM);
+                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_SELECT);
                         CSWCItem* pClientItem = g_pAppManager->GetClientExoApp()
                             ->GetItemByGameObjectID(oidEquipped);
                         if (pClientItem != NULL)
@@ -3797,7 +3797,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
                     else
                     {
                         BOOL bUnequip = TRUE;
-                        m_pManager->PlayGuiSound(SWGUI_SOUND_UNEQUIP_ITEM);
+                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_DROP);
                         if (m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND &&
                             m_aoidEquippedItems[LEFTHAND_ITEM_INDEX] != OBJECT_INVALID)
                         {
@@ -3874,12 +3874,12 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
         case GUIEVENT_EXIT:
             if (m_bDescriptionShown)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 if (m_oidDescribed != 0)
                 {
                     OBJECT_ID oidEquipped =
@@ -3958,7 +3958,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_START_BUTTON:
             if (!m_bDescriptionShown)
             {
 #ifdef _XBOX
@@ -3979,7 +3979,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_NEXT_CHARACTER:
             if (!m_bDescriptionShown)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 if (m_bCanChangeCharacter)
                 {
                     OnNextNPCClicked(NULL);
@@ -4005,21 +4005,21 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             break;
 
 
-        case GUIEVENT_SCROLL_DOWN:
+        case GUIEVENT_RIGHT_STICK_DOWN:
             if (m_bDescriptionShown)
             {
-                m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
+                m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             }
             break;
 
-        case GUIEVENT_SCROLL_UP:
+        case GUIEVENT_RIGHT_STICK_UP:
             if (m_bDescriptionShown)
             {
-                m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+                m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             }
             break;
 
-        case GUIEVENT_TOGGLE_MODE:
+        case GUIEVENT_X_BUTTON:
             if (!m_bDescriptionShown && !m_bCanChangeCharacter)
             {
                 if (m_pCreature != NULL)
@@ -4048,11 +4048,11 @@ CSWGuiInGameItemEntry* CSWGuiInGameEquip::AddItemEntryToList(int nItem)
                                m_lbItems.m_cItemExtent.m_nWidth -
                                    2 * m_lbItems.m_nPadding,
                                TRUE);
-        pItemEntry->AddEvent(0, this,
+        pItemEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                             (CSWGuiHandler)&CSWGuiInGameEquip::OnItemSelected);
-        pItemEntry->AddEvent(CSWGuiControl::EVENT_EXIT, this,
+        pItemEntry->AddEvent(GUIEVENT_MOUSE_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameEquip::OnItemExited);
-        pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+        pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiInGameEquip::OnOKPressed);
         pItemEntry->m_cBorder.m_cParams.m_fHilightAlpha = 0.0f;
         return pItemEntry;
@@ -4074,7 +4074,7 @@ void CSWGuiInGameEquip::OnOKPressed(CSWGuiControl* pControl)
     CSWGuiInGameItemEntry* pEntry = (CSWGuiInGameItemEntry*)pControl;
     if (pEntry->m_bSelected)
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         OBJECT_ID oidItem = pEntry->GetItem();
         OBJECT_ID oidEquipped = m_pCreature->GetEquippedItemID(m_nSelectedSlot);
         unsigned char nCanUse = pEntry->GetCanUse();
@@ -4137,13 +4137,13 @@ void CSWGuiInGameEquip::OnOKPressed(CSWGuiControl* pControl)
                             m_pCreature->SetEquippedItemID(INVENTORY_SLOT_LEFTHAND2, OBJECT_INVALID);
                         }
                     }
-                    m_pManager->PlayGuiSound(SWGUI_SOUND_EQUIP_ITEM);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_SELECT);
                     g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInventory_Equip(
                         oidItem, m_nSelectedSlot);
                 }
                 else
                 {
-                    m_pManager->PlayGuiSound(SWGUI_SOUND_UNEQUIP_ITEM);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_DROP);
                     g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInventory_Unequip(
                         oidEquipped, OBJECT_INVALID);
                 }

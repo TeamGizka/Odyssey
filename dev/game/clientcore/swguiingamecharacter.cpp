@@ -174,15 +174,15 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     pText->m_bPulsing = 1;
     m_btnAuto.SetFocusable(FALSE);
     m_btnAuto.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnYButtonPressed));
     m_btnLevelUp.SetFocusable(FALSE);
     m_btnLevelUp.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnAButtonPressed));
     m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnBButtonPressed));
     m_sldAlign.SetFocusable(FALSE);
 #endif
@@ -212,29 +212,29 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
+        case GUIEVENT_A_BUTTON:
             if (pClient->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
                 !g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress())
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 ShowLevelUpGUI(FALSE);
             }
             break;
-        case EVENT_AUTO_LEVELUP:
+        case GUIEVENT_Y_BUTTON:
             if (pClient->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
                 !g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress())
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 StartAutoLevelup();
             }
             break;
         case EVENT_NEXT_CHARACTER:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
 #ifdef _XBOX
             pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
 #else
@@ -242,13 +242,13 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
 #endif
             break;
         }
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifdef _XBOX
             if (pClient->GetInGameGui()->HideSWInGameGui())
 #else
-        case EVENT_EXIT:
+        case GUIEVENT_EXIT:
             if (pClient->GetInGameGui()->HideSWInGameGui(
                     FALSE))
 #endif
@@ -260,10 +260,10 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
 #endif
             }
             break;
-        case EVENT_ROTATE_LEFT:
+        case GUIEVENT_RIGHT_STICK_LEFT:
             RotateCharacter(TRUE);
             break;
-        case EVENT_ROTATE_RIGHT:
+        case GUIEVENT_RIGHT_STICK_RIGHT:
             RotateCharacter(FALSE);
             break;
         }
@@ -528,7 +528,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
-        m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pLevelUp, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         return TRUE;
     }
     return FALSE;
@@ -569,7 +569,7 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     pMessageBox->SetCallback(
         this, static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::DoAutoLevelup),
         NULL);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x0071B190 GOG 0x0071AE90 Xbox 0x000F5900
 void CSWGuiBlackenedLabel::Draw(float fElapsed)

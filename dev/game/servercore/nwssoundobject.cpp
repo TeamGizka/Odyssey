@@ -437,7 +437,7 @@ BOOL CSWSSoundObject::LoadFromTemplate(const CResRef& resTemplate)
     CResStruct stTop;
     BOOL bSuccess;
 
-    pTemplate = new CResGFF(2035, "UTS ", (CResRef&)resTemplate);
+    pTemplate = new CResGFF(RESTYPE_UTS, "UTS ", (CResRef&)resTemplate);
     if (!pTemplate->m_bLoaded)
     {
         delete pTemplate;

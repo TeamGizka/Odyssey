@@ -442,7 +442,7 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
                         g_pAppManager->GetServerExoApp()
                             ->GetSWSMessage()
                             ->SendServerToPlayerChatMessage(
-                                5, OBJECT_INVALID, sParameter,
+                                CHAT_SERVER_TELL, OBJECT_INVALID, sParameter,
                                 pClient->GetPlayerId());
                         g_pAppManager->GetServerExoApp()
                             ->GetPlayerList()
@@ -475,10 +475,10 @@ BOOL CSWSMessage::HandleServerAdminToServerMessage(unsigned long nPlayerId,
             SServerOption* pOption = &pServerInfo->m_aOptions[nOption];
             switch (pOption->nType)
             {
-            case 1:
+            case SServerOption::OPTION_BOOLEAN:
                 *pOption->pnValue = sValue[0] == '1';
                 break;
-            case 2:
+            case SServerOption::OPTION_INTEGER:
                 *pOption->pnValue = atoi(sValue.CStr());
                 break;
             }

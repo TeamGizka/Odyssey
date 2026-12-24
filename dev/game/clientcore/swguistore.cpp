@@ -299,7 +299,7 @@ void CSWGuiStore::BuyItem(CSWSItem* pItem)
     if (pCreature != NULL && pStore != NULL &&
         pCreature->GetItemRepository(TRUE) != NULL && pItem != NULL)
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_BUY_ITEM);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_ADD);
         m_nGold -= GetItemBuyValue(pItem);
         pCreature->SetGold(m_nGold);
         pStore->SellItem(pItem, pCreature);
@@ -401,8 +401,8 @@ void CSWGuiStore::OnControlStoreAButton(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (pControl->m_nEvent != 0)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        if (pControl->m_nEvent != GUIEVENT_MOUSE_ENTER)
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #ifndef _XBOX
         if (pControl == &m_btnAccept)
         {
@@ -486,7 +486,7 @@ void CSWGuiStore::SellItem(CSWSItem* pItem)
         CItemRepository* pInventory = pCreature->GetItemRepository(TRUE);
         if (pInventory != NULL)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELL_ITEM);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_DROP);
             m_nGold += GetItemSellValue(pItem);
             pCreature->SetGold(m_nGold);
             if (pItem->m_nStackSize > 1)
@@ -605,7 +605,7 @@ void CSWGuiStore::ShowSellGUI()
 #endif
 #ifndef _XBOX
     m_btnAccept.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiStore::OnControlInvAButton);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiStore::OnControlInvAButton);
 #endif
     m_lblBuySell.m_cText.m_cParams.SetStrRef(32130);
     m_lblExamine.m_cText.m_cParams.SetStrRef(41937);
@@ -666,7 +666,7 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
     InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
     InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblCost, "LBL_COST", TRUE);
     InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
     InitControl(m_lblStock, "LBL_STOCK", TRUE);
@@ -694,7 +694,7 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     for (int i = 0; i < NUM_ITEM_ROWS; i++)
     {
         InitControl(m_aItemRows[i], CExoString("BTN_ITEM") + CExoString(i + 1), TRUE, FALSE);
-        m_aItemRows[i].AddEvent(CSWGuiControl::EVENT_ENTER, this,
+        m_aItemRows[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                 (CSWGuiHandler)&CSWGuiStore::OnControlEntered);
         m_aItemRows[i].SetColors(CGuiInGame::COLOR_DARK_GOLD, CGuiInGame::COLOR_LIGHT_GOLD,
                                  CGuiInGame::COLOR_NEW_HIGHLIGHT,
@@ -721,7 +721,7 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     InitControl(m_lblCredits, "LBL_CREDITS", TRUE);
     InitControl(m_lblCreditsValue, "LBL_CREDITS_VALUE", TRUE);
     InitControl(m_lbxDescription, "LB_DESCRIPTION", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lblCost, "LBL_COST", TRUE);
     InitControl(m_lblCostValue, "LBL_COST_VALUE", TRUE);
     InitControl(m_lblStock, "LBL_STOCK", TRUE);
@@ -759,11 +759,11 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
 
     CSWGuiButton* pCancel = &m_btnCancel;
     pCancel->SetFocusable(FALSE);
-    pCancel->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pCancel->AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pExamine = &m_btnExamine;
     pExamine->SetFocusable(FALSE);
-    pExamine->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pExamine->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiStore::OnControlXButton);
     m_btnAccept.SetFocusable(FALSE);
 
@@ -774,7 +774,7 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     {
         m_abtnFilter[i].SetFocusable(FALSE);
         m_abtnFilter[i].m_nIndex = i;
-        m_abtnFilter[i].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+        m_abtnFilter[i].AddEvent(GUIEVENT_A_BUTTON, this,
                                  (CSWGuiHandler)&CSWGuiStore::OnFilterPressed);
     }
     m_nBackground = 1;
@@ -1012,20 +1012,20 @@ void CSWGuiStore::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 45:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             g_pAppManager->GetClientExoApp()->GetInGameGui()->HideStoreGui();
             break;
-        case 58:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #ifdef _XBOX
             OnControlXButton();
 #else
@@ -1033,15 +1033,15 @@ void CSWGuiStore::HandleInputEvent(int nEvent, int nState)
 #endif
             break;
 #ifdef _XBOX
-        case GUIEVENT_RECOMMEND:
+        case GUIEVENT_Y_BUTTON:
             OnNextFilter();
             break;
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             SelectPreviousItem();
             break;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             SelectNextItem();
             break;
 #endif
@@ -1234,10 +1234,10 @@ int CSWGuiStore::CreateItemEntry(int& nEntries,
                                pProto->m_cHilite,
                                m_lbxInventoryItems.m_cItemExtent.m_nWidth -
                                    2 * m_lbxInventoryItems.m_nPadding);
-            pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pNewEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiStore::OnControlInvAButton);
 #ifdef _XBOX
-            pNewEntry->AddEvent(GUIEVENT_ACCEPT, this,
+            pNewEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiStore::OnControlInvAButton);
 #endif
         }
@@ -1248,10 +1248,10 @@ int CSWGuiStore::CreateItemEntry(int& nEntries,
                                pProto->m_cHilite,
                                m_lbxShopItems.m_cItemExtent.m_nWidth -
                                    2 * m_lbxShopItems.m_nPadding);
-            pNewEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pNewEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiStore::OnControlStoreAButton);
 #ifdef _XBOX
-            pNewEntry->AddEvent(GUIEVENT_ACCEPT, this,
+            pNewEntry->AddEvent(GUIEVENT_START_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiStore::OnControlStoreAButton);
 #endif
         }
@@ -1289,7 +1289,7 @@ void CSWGuiStore::ShowBuyGUI()
 #endif
 #ifndef _XBOX
     m_btnAccept.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiStore::OnControlStoreAButton);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiStore::OnControlStoreAButton);
 #endif
     m_lblBuySell.m_cText.m_cParams.SetStrRef(32132);
     m_lblExamine.m_cText.m_cParams.SetStrRef(41938);
@@ -1438,7 +1438,7 @@ void CSWGuiStore::SetItemRows(int nTopItem, int nSelectedItem)
     {
         ItemListEntry& cEntry = GetItemEntries()[nTopItem + nRow];
         m_aItemRows[nRow].SetItem(cEntry.m_oidItem, 0, cEntry.m_nCharacter);
-        m_aItemRows[nRow].AddEvent(CSWGuiControl::EVENT_SELECT, this, cEntry.m_pHandler);
+        m_aItemRows[nRow].AddEvent(GUIEVENT_A_BUTTON, this, cEntry.m_pHandler);
         m_aItemRows[nRow].SetVisible(TRUE);
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)

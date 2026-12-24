@@ -308,7 +308,7 @@ public:
     {
         if (m_nAlignmentGoodEvil <= 40)
         {
-            return 3;
+            return ALIGNMENT_EVIL;
         }
         unsigned char nAlignment = m_nAlignmentGoodEvil >= 60;
         nAlignment++;

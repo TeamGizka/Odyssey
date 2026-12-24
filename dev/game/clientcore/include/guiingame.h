@@ -381,7 +381,14 @@ public:
     void SetupPauseGuiExtent(CSWGuiExtent* pExtent);
     BOOL IsPauseGUIVisible();
 
-    enum { PAUSE_REASON_ACTION_SELECTED = 10 };
+    enum
+    {
+        PAUSE_REASON_TUTORIAL = 2,
+        PAUSE_REASON_CONTAINER = 3,
+        PAUSE_REASON_INPUT = 4,
+        PAUSE_REASON_STATUS_SUMMARY = 6,
+        PAUSE_REASON_ACTION_SELECTED = 10
+    };
     void SetPaused(BOOL bPaused, unsigned char nReason);
     void SetJournalDone(BOOL bDone);
 

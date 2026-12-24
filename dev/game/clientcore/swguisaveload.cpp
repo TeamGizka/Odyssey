@@ -70,7 +70,7 @@ void CSWGuiSaveLoad::HandleFilterPress(CSWGuiControl* pControl)
 {
     if (pControl == NULL || pControl->m_bSelected)
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         if (++m_nCurrentFilter >= m_lFilterNames.num)
             m_nCurrentFilter = 0;
         PopulateGameLB();
@@ -162,12 +162,12 @@ void CSWGuiSaveLoad::ShowSaveError(unsigned long nStrRef)  // Xbox 0x000E6510
     pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetMessage(nStrRef);
     g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-        pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     pMessageBox->SetCallback(
         this, (CSWGuiHandler)&CSWGuiSaveLoad::ReloadGamesList, NULL);
     g_pExoInput->SetActive(TRUE);
     g_pAppManager->GetClientExoApp()->EnableInput();
-    g_pAppManager->GetClientExoApp()->SetInputClass(2);
+    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
 }
 
 #include "nwreentrantserver.h"
@@ -211,7 +211,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetMessage(sMessage);
             CSWGuiManager* pManager = m_pManager;
-            pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         CSWPartyTable::ResetCurrentSessionStartTime();
@@ -427,7 +427,7 @@ void CSWGuiSaveLoad::PromptLaunchDashboard(CSWGuiControl* pControl)
         pMessageBox->SetMessage(XBOX_STRREF_FREE_BLOCKS_IN_DASHBOARD);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiSaveLoad::LaunchDashboard, pControl);
-        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 
@@ -498,7 +498,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // Xbox 0x000E4C
                 pMessageBox->SetCallback(
                     this, (CSWGuiEventHandler)&CSWGuiSaveLoad::PromptLaunchDashboard,
                     pEntry);
-                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             else
             {
@@ -508,7 +508,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // Xbox 0x000E4C
                 pMessageBox->SetMessage(STRREF_CONFIRM_OVERWRITE);
                 pMessageBox->SetCallback(
                     this, (CSWGuiEventHandler)&CSWGuiSaveLoad::SaveGameToSlot, pEntry);
-                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
         }
         else
@@ -533,7 +533,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // Xbox 0x000E4C
                 pMessageBox->SetCallback(
                     this, (CSWGuiEventHandler)&CSWGuiSaveLoad::PromptLaunchDashboard,
                     pEntry);
-                GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             else
             {
@@ -552,12 +552,12 @@ void CSWGuiSaveLoad::CorruptGame(CSWGuiControl* pControl)  // Xbox 0x000DFB10
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(XBOX_STRREF_SAVE_CORRUPT);
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSaveLoad::ReloadGamesList, NULL);
         g_pExoInput->SetActive(TRUE);
         g_pAppManager->GetClientExoApp()->EnableInput();
-        g_pAppManager->GetClientExoApp()->SetInputClass(2);
+        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
     }
 }
 
@@ -579,7 +579,7 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             {
                 pEntry->m_bDataLoaded = 1;
                 pEntry->m_bBadSave = 1;
-                pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+                pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
             }
         }
@@ -818,7 +818,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetMessage(sMessage);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         pEntry->m_nSaveGame = nSaveGame;
@@ -890,7 +890,7 @@ void CSWGuiSaveLoad::SaveGameToSlot(CSWGuiControl* pControl)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetMessage(sMessage);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         CExoString sGameName;
@@ -1141,8 +1141,6 @@ BOOL CSWGuiSaveLoad::LoadPCAutoSave()  // Xbox 0x000E2610
 
 #define XBOX_SAVE_SLOT_CORRUPT 1000
 
-#define XBOX_GUIEVENT_DELETE GUIEVENT_RECOMMEND
-
 void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
 {
     CExoArrayList<CExoString> lDirectories;
@@ -1182,20 +1180,20 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
             {
                 if (m_bSaveMode)
                 {
-                    pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+                    pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiEventHandler)&CSWGuiSaveLoad::HandleSaveButton);
                 }
                 else if (!pEntry->m_bBadSave)
                 {
-                    pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+                    pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiEventHandler)&CSWGuiSaveLoad::VerifyLoadGame);
                 }
                 else
                 {
-                    pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+                    pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
                 }
-                pEntry->AddEvent(XBOX_GUIEVENT_DELETE, this,
+                pEntry->AddEvent(GUIEVENT_Y_BUTTON, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::DeleteGame);
                 pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
@@ -1217,11 +1215,11 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
             pEntry->m_nSaveGame = XBOX_SAVE_SLOT_CORRUPT;
             pEntry->SetXboxTitle(szSaveName);
             pEntry->m_bBadSave = 1;
-            pEntry->AddEvent(XBOX_GUIEVENT_DELETE, this,
+            pEntry->AddEvent(GUIEVENT_Y_BUTTON, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::DeleteGame);
             pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
-            pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+            pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::CorruptGame);
             int nIndex = 0;
             while (lControls.num > 0 && nIndex < lControls.num &&
@@ -1258,7 +1256,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
         pEntry->m_cText.m_cParams.SetStrRef(STRREF_NEW_SLOT);
         pEntry->m_nSaveGame = max(XBOX_SAVE_SLOT_FIRST_NORMAL, nMaxSlot + 1);
         pEntry->m_bNewSlot = pEntry->m_bEmptySlot = 1;
-        pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+        pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiEventHandler)&CSWGuiSaveLoad::HandleSaveButton);
         pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
@@ -1272,7 +1270,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // Xbox 0x000E5000
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_NO_SAVED_GAMES);
-        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
     int nGames = lControls.num;
@@ -1482,7 +1480,7 @@ void CSWGuiSaveLoad::WriteGame(const CExoString& sSaveName)
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetMessage(sMessage);
-            GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         pEntry->m_nSaveGame = nSaveGame;
@@ -1661,7 +1659,7 @@ void CSWGuiSaveLoad::VerifyLoadGame(CSWGuiControl* pControl)
                 pMessageBox->SetCallback(
                     this, (CSWGuiEventHandler)&CSWGuiSaveLoad::LoadGame,
                     pSelected);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
         }
     }
@@ -1765,27 +1763,27 @@ CSWGuiSaveLoad::CSWGuiSaveLoad(CSWGuiManager* pManager, BOOL bSaveMode,
     m_sResourceDirectory = "";
     m_lbSaveGames.SetSelectOnLeftClick(TRUE);
     m_btnSaveLoad.SetFocusable(FALSE);
-    m_btnSaveLoad.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnSaveLoad.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnDelete.SetFocusable(FALSE);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnDelete.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
-    m_btnDelete.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnDelete.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiSaveLoad::DeleteGame);
     m_btnFilter.SetFocusable(FALSE);
-    m_btnFilter.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnFilter.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiSaveLoad::HandleFilterPress);
     if (bSaveMode)
     {
-        m_btnSaveLoad.AddEvent(GUIEVENT_ACTIVATE, this,
+        m_btnSaveLoad.AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiSaveLoad::HandleSaveButton);
     }
     else
     {
-        m_btnSaveLoad.AddEvent(GUIEVENT_ACTIVATE, this,
+        m_btnSaveLoad.AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiSaveLoad::VerifyLoadGame);
     }
 #endif
@@ -1847,7 +1845,7 @@ void CSWGuiSaveGameEditBox::HandleKeyPress(int nKey)
             CSWGuiPanel* pPanel = m_pOwner->AsSWGuiPanel();
             if (pPanel != NULL)
             {
-                pPanel->HandleInputEvent(GUIEVENT_CANCEL, 1);
+                pPanel->HandleInputEvent(GUIEVENT_B_BUTTON, 1);
             }
         }
         break;
@@ -1858,7 +1856,7 @@ void CSWGuiSaveGameEditBox::HandleKeyPress(int nKey)
             CSWGuiPanel* pPanel = m_pOwner->AsSWGuiPanel();
             if (pPanel != NULL)
             {
-                pPanel->HandleInputEvent(GUIEVENT_ACTIVATE, 1);
+                pPanel->HandleInputEvent(GUIEVENT_A_BUTTON, 1);
             }
         }
         break;
@@ -1978,10 +1976,10 @@ void CSWGuiSaveLoad::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 45:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (!m_bEndGameMode)
             {
                 ExitPanel();
@@ -1999,7 +1997,7 @@ void CSWGuiSaveLoad::HandleInputEvent(int nEvent, int nState)
 #endif
             }
             break;
-        case 41:
+        case GUIEVENT_X_BUTTON:
             HandleFilterPress(NULL);
             break;
         }
@@ -2117,7 +2115,7 @@ void CSWGuiSaveLoad::PromptForSaveName(CSWGuiControl* pControl)  // PC 0x0070AFB
         }
         CSWGuiSaveNamePanel* pPanel = new CSWGuiSaveNamePanel(m_pManager);
         pPanel->SetTextAndPointer(this, sSaveName);
-        g_pGuiMan->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        g_pGuiMan->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 #endif
@@ -2248,7 +2246,7 @@ void CSWGuiSaveLoad::DeleteGame(CSWGuiControl* pControl)
         pMessageBox->SetMessage(1592);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiSaveLoad::RemoveGame, pControl);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 #ifndef _XBOX
@@ -2488,7 +2486,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)  // PC 0x0070BDB0 GOG 0x0
             g_pTlkTable->ParseStr(sMessage);
             pMessageBox->SetMessage(sMessage);
             CSWGuiManager* pManager = m_pManager;
-            pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         CSWPartyTable::ResetCurrentSessionStartTime();
@@ -2641,18 +2639,18 @@ CSWGuiSaveLoadEntry::CSWGuiSaveLoadEntry(CSWGuiSaveLoadEntry* pEntry)
 
     CSWGuiHandler pHandler = 0;
     CSWGuiObject* pObject = NULL;
-    pEntry->GetEvent(GUIEVENT_ACTIVATE, &pObject, &pHandler);
+    pEntry->GetEvent(GUIEVENT_A_BUTTON, &pObject, &pHandler);
     if (pHandler != 0 && pObject != NULL)
-        AddEvent(GUIEVENT_ACTIVATE, pObject, pHandler);
-    pEntry->GetEvent(GUIEVENT_DELETE, &pObject, &pHandler);
+        AddEvent(GUIEVENT_A_BUTTON, pObject, pHandler);
+    pEntry->GetEvent(GUIEVENT_X_BUTTON, &pObject, &pHandler);
     if (pHandler != 0 && pObject != NULL)
-        AddEvent(GUIEVENT_DELETE, pObject, pHandler);
+        AddEvent(GUIEVENT_X_BUTTON, pObject, pHandler);
     pEntry->GetEvent(GUIEVENT_MOUSE_ENTER, &pObject, &pHandler);
     if (pHandler != 0 && pObject != NULL)
         AddEvent(GUIEVENT_MOUSE_ENTER, pObject, pHandler);
-    pEntry->GetEvent(GUIEVENT_RECOMMEND, &pObject, &pHandler);
+    pEntry->GetEvent(GUIEVENT_Y_BUTTON, &pObject, &pHandler);
     if (pHandler != 0 && pObject != NULL)
-        AddEvent(GUIEVENT_RECOMMEND, pObject, pHandler);
+        AddEvent(GUIEVENT_Y_BUTTON, pObject, pHandler);
 }
 #ifdef _XBOX
 #define XBOX_TITLE_TOKEN_NUMBER 0
@@ -2804,7 +2802,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x0070B710
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(sMessage);
                     pMessageBox->SetCallback(this, NULL, NULL);
-                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
                 else
                 {
@@ -2815,7 +2813,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x0070B710
                     pMessageBox->SetCallback(
                         this, (CSWGuiEventHandler)&CSWGuiSaveLoad::PromptForSaveName,
                         pEntry);
-                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
             }
             else
@@ -2839,7 +2837,7 @@ void CSWGuiSaveLoad::HandleSaveButton(CSWGuiControl* pControl)  // PC 0x0070B710
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(sMessage);
                     pMessageBox->SetCallback(this, NULL, NULL);
-                    GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
                 else
                 {
@@ -2916,10 +2914,10 @@ CSWGuiSaveNamePanel::CSWGuiSaveNamePanel(CSWGuiManager* pManager)
     pCancelButton->SetFocusable(FALSE);
     StopLoadFromLayout();
     CenterPanel();
-    m_btnOk.AddEvent(39, this,
+    m_btnOk.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiSaveNamePanel::HandleOkButton);
     m_btnCancel.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiSaveNamePanel::HandleCancelButton);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiSaveNamePanel::HandleCancelButton);
     m_edtSaveName.m_cText.m_nMaxLength = 16;
 }
 #endif
@@ -2980,15 +2978,15 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x0070C600 GOG 0x0070C350
         {
             if (m_bSaveMode)
             {
-                pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+                pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::HandleSaveButton);
             }
             else
             {
-                pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+                pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                     (CSWGuiEventHandler)&CSWGuiSaveLoad::VerifyLoadGame);
             }
-            pEntry->AddEvent(GUIEVENT_DELETE, this,
+            pEntry->AddEvent(GUIEVENT_X_BUTTON, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::DeleteGame);
             pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                 (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
@@ -3019,7 +3017,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x0070C600 GOG 0x0070C350
         pEntry->m_cText.m_cParams.SetStrRef(STRREF_NEW_SLOT);
         pEntry->m_nSaveGame = max(CSWGuiSaveLoadEntry::SAVE_SLOT_FIRST_NORMAL, nMaxSlot + 1);
         pEntry->m_bNewSlot = pEntry->m_bEmptySlot = 1;
-        pEntry->AddEvent(GUIEVENT_ACTIVATE, this,
+        pEntry->AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiEventHandler)&CSWGuiSaveLoad::HandleSaveButton);
         pEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiEventHandler)&CSWGuiSaveLoad::ShowGame);
@@ -3033,7 +3031,7 @@ void CSWGuiSaveLoad::PopulateGameList()  // PC 0x0070C600 GOG 0x0070C350
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(STRREF_NO_SAVED_GAMES);
-        GetManager()->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        GetManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
     SortGamesByTimeStamp(lControls);

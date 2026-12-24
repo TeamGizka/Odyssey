@@ -446,14 +446,14 @@ void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
             CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
             pClient->AddFeedbackMessage(FEEDBACK_MESSAGE_JOURNAL_UPDATED, pData, sEmpty);
         }
-        g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(0, 0);
+        g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_JOURNAL, 0);
         if (bActive)
         {
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(102, 0);
+            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_QUEST_COMPLETE, 0);
         }
         else
         {
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(101, 0);
+            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_NEW_QUEST, 0);
         }
         g_bOverrideJournalSortType = TRUE;
 #ifdef _XBOX
@@ -558,7 +558,7 @@ void CSWCWorldJournal::DeleteAllEntries()
 // Dead code: not in the PC executable
 void CSWCWorldJournal::SetSortBy(int nSortBy)
 {
-    if (nSortBy == 0 || nSortBy == 1)
+    if (nSortBy == CSWCSortedJournalArrayList::SORT_BY_DATE || nSortBy == CSWCSortedJournalArrayList::SORT_BY_NAME)
     {
         m_nSortBy = nSortBy;
         SortList();

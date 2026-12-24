@@ -226,7 +226,7 @@ public:
     {
         m_oidCreatureDisplayed = OBJECT_INVALID;
         m_pLastStatsUpdate = new CSWCreatureStatsUpdate;
-        m_nActivePanel = -1;
+        m_nActivePanel = UPDATE_NONE;
         m_nUpdateRequired = 1;
     }
     ~CSWSPlayerCharSheetGUI()

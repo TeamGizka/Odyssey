@@ -67,7 +67,7 @@ inline CSWSDialogReply::CSWSDialogReply()
 {
     m_nEntries = 0;
     m_pEntries = NULL;
-    m_nReplyIndex = -1;
+    m_nReplyIndex = CSWSDialog::DIALOG_INDEX_INVALID;
 }
 // PC 0x005E56D0 GOG 0x005E5700 Xbox 0x0019B670
 inline CSWSDialogBase::CSWSDialogBase()
@@ -118,7 +118,7 @@ void CSWSDialog::ClearDialogOwnerInObject(OBJECT_ID oidObject)
             pServerObject->SetDialogOwner(OBJECT_INVALID);
             if (pServerObject->AsSWSCreature() != NULL)
             {
-                pServerObject->AsSWSCreature()->SetActivity(4, FALSE, 0);
+                pServerObject->AsSWSCreature()->SetActivity(CSWSCreature::ACTIVITY_DIALOG, FALSE, 0);
             }
         }
     }
@@ -958,7 +958,7 @@ CSWSObject* CSWSDialog::GetSpeaker(CSWSObject* pOwner, const CExoString& sSpeake
         if (pSpeaker->AsSWSCreature() != NULL)
         {
             pSpeaker->AsSWSCreature()->ActionManager(CSWSCreature::ACTION_MANAGER_DIALOG);
-            pSpeaker->AsSWSCreature()->SetActivity(4, TRUE, 0);
+            pSpeaker->AsSWSCreature()->SetActivity(CSWSCreature::ACTIVITY_DIALOG, TRUE, 0);
         }
     }
     return pSpeaker;

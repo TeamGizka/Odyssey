@@ -84,13 +84,13 @@ void CSWGuiMainCharGen::SetVisiblePanel(int nPanel)
             switch (nPanel)
             {
             case 1:
-                m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 break;
             case 2:
-                m_pManager->AddPanel(m_pQuick, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(m_pQuick, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 break;
             case 3:
-                m_pManager->AddPanel(m_pCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(m_pCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 break;
             default:
                 m_nVisiblePanel = 4;
@@ -297,7 +297,7 @@ void CSWGuiMainCharGen::Draw(float fTimeStep)
 #ifndef _XBOX
 void CSWGuiMainCharGen::OnPanelAdded()  // PC 0x0075BEC0 GOG 0x0075B0E0
 {
-    m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     CSWGuiPanel::OnPanelAdded();
 }
 #endif
@@ -399,9 +399,9 @@ CSWGuiMainCharGen::CSWGuiMainCharGen(CSWGuiManager* pManager,
 
 void CSWGuiMainCharGen::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00137C90
 {
-    if (nState && (nEvent == GUIEVENT_CANCEL || nEvent == GUIEVENT_CANCEL_ALTERNATE))
+    if (nState && (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON))
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         m_pManager->PopModalPanel();
         m_bDeferredRemoval = 0;
         m_nExitState = CSWGuiPanel::EXITSTATE_DELETE;
@@ -411,6 +411,6 @@ void CSWGuiMainCharGen::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0013
 
 void CSWGuiMainCharGen::OnPanelAdded()  // Xbox 0x00137C70
 {
-    m_pManager->AddPanel(m_pQuickOrCustom, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 #endif

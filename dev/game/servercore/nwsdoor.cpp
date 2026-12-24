@@ -6,6 +6,7 @@
 #include "resgff.h"
 #include "appmanager.h"
 #include "serverexoapp.h"
+#include "serverexoappinternal.h"
 #include "serveraimaster.h"
 #include "worldtimer.h"
 #include "nwscript.h"
@@ -349,7 +350,7 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260 Xb
     CSWSObject* pLinkedObject;
     int nState;
 
-    nState = 2;
+    nState = OPEN_STATE_OPEN2;
     pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidOpener);
     if (pGameObject != NULL)
     {
@@ -358,7 +359,7 @@ BOOL CSWSDoor::OpenDoor(OBJECT_ID oidOpener)  // PC 0x005801E0 GOG 0x00580260 Xb
         vDelta = pOpener->m_vPosition - m_vPosition;
         if (vDelta * m_vOrientation > 0.0f)
         {
-            nState = 1;
+            nState = OPEN_STATE_OPEN1;
         }
     }
     m_oidLastOpener = oidOpener;
@@ -830,8 +831,8 @@ void CSWSDoor::PostProcess()
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
         pEffect->m_bExposed = FALSE;
-        pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
-        pEffect->SetInteger(1, m_nHardness);
+        pEffect->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_TYPE, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
+        pEffect->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_AMOUNT, m_nHardness);
         ApplyEffect(pEffect);
         m_bApplyingPostProcessEffects = FALSE;
     }
@@ -904,7 +905,7 @@ CSWSDoor::CSWSDoor(OBJECT_ID oidSelf)
     m_bLocked = FALSE;
     m_bLockable = FALSE;
     m_nOpenState = CSWSDoor::OPEN_STATE_CLOSED;
-    m_nTargetOpenState = 0;
+    m_nTargetOpenState = OPEN_STATE_CLOSED;
     m_bVisibleModel = TRUE;
     m_nOpenLockDiffMod = 0;
     m_nOwnerDemolitionsSkill = 0;
@@ -925,20 +926,20 @@ CSWSDoor::CSWSDoor(OBJECT_ID oidSelf)
     m_pTrapTrigger = NULL;
 }
 // PC 0x0057FB60 GOG 0x0057FBE0 Xbox 0x002255B0
-void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bImmediate)
+void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bAnimate)
 {
     unsigned char nState;
 
 #ifdef _XBOX
     if (!m_bVisibleModel)
     {
-        nOpenState = 3;
+        nOpenState = OPEN_STATE_DESTROYED;
     }
     nState = nOpenState;
 #else
     if (!m_bVisibleModel)
     {
-        nState = 3;
+        nState = OPEN_STATE_DESTROYED;
     }
     else
     {
@@ -946,23 +947,23 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bImmediate)
     }
 #endif
     m_nTargetOpenState = nState;
-    if (!bImmediate)
+    if (!bAnimate)
     {
         m_nOpenState = nState;
     }
     switch (nState)
     {
-    case 0:
+    case OPEN_STATE_CLOSED:
         SetAnimation(DOOR_ANIMATION_CLOSED);
         break;
-    case 1:
+    case OPEN_STATE_OPEN1:
         SetAnimation(DOOR_ANIMATION_OPEN1);
         break;
-    case 2:
+    case OPEN_STATE_OPEN2:
         SetAnimation(DOOR_ANIMATION_OPEN2);
         break;
-    case 3:
-        SetAnimation(10072);
+    case OPEN_STATE_DESTROYED:
+        SetAnimation(DOOR_ANIMATION_DESTROYED);
         break;
     default:
         break;
@@ -978,7 +979,7 @@ void CSWSDoor::MoveToNextOpenState()
     nOldState = m_nOpenState;
     nNewState = m_nTargetOpenState;
     m_nOpenState = nNewState;
-    if (nNewState != nOldState && nNewState != 3)
+    if (nNewState != nOldState && nNewState != OPEN_STATE_DESTROYED)
     {
         pArea = GetArea();
         if (pArea != NULL)
@@ -1129,7 +1130,7 @@ BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 
                                 [CSWDoorSurfaceMesh::DOOR_STATE_CLOSED]
                                     ->m_avUsePoints[1]);
                 nRenderDoorBBox = 2;
-                m_apCollisionMesh[0]->RenderMesh(0, 0xFFFF0000, 0xFF00FF00);
+                m_apCollisionMesh[0]->RenderMesh(0, CSWCollisionMesh::RENDER_COLOR_RED, CSWCollisionMesh::RENDER_COLOR_GREEN);
             }
             else if (nMesh == 1)
             {
@@ -1148,7 +1149,7 @@ BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 
                                     ->m_avUsePoints[1]);
                 nRenderDoorBBox = 3;
                 vOpenSecond.m_fZ += 0.2f;
-                m_apCollisionMesh[1]->RenderMesh(0, 0xFFFF0000, 0xFF00FF00);
+                m_apCollisionMesh[1]->RenderMesh(0, CSWCollisionMesh::RENDER_COLOR_RED, CSWCollisionMesh::RENDER_COLOR_GREEN);
             }
             else if (nMesh == 2)
             {
@@ -1167,7 +1168,7 @@ BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 
                                     ->m_avUsePoints[1]);
                 nRenderDoorBBox = 4;
                 vOtherSecond.m_fZ += 0.4f;
-                m_apCollisionMesh[2]->RenderMesh(0, 0xFFFF0000, 0xFF00FF00);
+                m_apCollisionMesh[2]->RenderMesh(0, CSWCollisionMesh::RENDER_COLOR_RED, CSWCollisionMesh::RENDER_COLOR_GREEN);
             }
         }
 
@@ -1199,7 +1200,7 @@ BOOL CSWSDoor::LoadFromTemplate(CResRef const& cResRef)
 {
     BOOL bResult;
     CResStruct topStruct;
-    CResGFF* pRes = new CResGFF(0x7FA, "UTD ", cResRef);
+    CResGFF* pRes = new CResGFF(RESTYPE_UTD, "UTD ", cResRef);
 
     if (!pRes->m_bLoaded)
     {
@@ -1646,7 +1647,7 @@ void CSWSDoor::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                     0, 500, m_nId, m_nId, CServerAIMaster::EVENT_SIGNAL_EVENT, pNextEvent);
                                 g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(FALSE, 0.0f, 0.5f, Vector());
                                 pArea->SetTransitionPending(TRUE, nId);
-                                g_pAppManager->GetServerExoApp()->SetPauseState(2, FALSE);
+                                g_pAppManager->GetServerExoApp()->SetPauseState(CServerExoAppInternal::PAUSE_STATE_COMBAT, FALSE);
                             }
                             else
                             {

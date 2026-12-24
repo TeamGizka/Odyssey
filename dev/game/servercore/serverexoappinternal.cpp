@@ -555,7 +555,7 @@ void CServerExoAppInternal::MovePlayerToArea(void* pData)
             pCreature->AddToArea(pArea, vSafePosition.m_fX, vSafePosition.m_fY,
                                 vSafePosition.m_fZ, FALSE, FALSE);
         }
-        pCreature->UpdateVisibleList(0);
+        pCreature->UpdateVisibleList(CSWSCreature::VISIBLE_LIST_UPDATE_ALL);
         m_partyTable.PositionParty();
         m_bLoadFromSaveGame = FALSE;
     }
@@ -778,7 +778,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
             sPath = sPath + sFileName;
             {
                 CExoString sFile(sPath.CStr());
-                cGFF.WriteGFFFile(sFile, 0x7DE);
+                cGFF.WriteGFFFile(sFile, RESTYPE_IFO);
             }
         }
     }
@@ -2911,7 +2911,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
     CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     {
         int nFillerSize = (1600 - XGetDisplayBlocks(sSavePath.CStr())) << 14;
-        CExoFile cFiller(sDirectory + "Filler", 2057, "wb+");
+        CExoFile cFiller(sDirectory + "Filler", RESTYPE_SAV, "wb+");
         cFiller.Seek(nFillerSize - 1, 0);
         char cZero = 0;
         cFiller.Write(&cZero, 1, 1);
@@ -3094,7 +3094,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // Xbox 0x00254F70
     CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     {
         int nFillerSize = (1600 - XGetDisplayBlocks(sSavePath.CStr())) << 14;
-        CExoFile cFiller(sDirectory + "\\" + "Filler", 2057, "wb+");
+        CExoFile cFiller(sDirectory + "\\" + "Filler", RESTYPE_SAV, "wb+");
         cFiller.Seek(nFillerSize - 1, 0);
         char cZero = 0;
         cFiller.Write(&cZero, 1, 1);
@@ -3841,7 +3841,7 @@ CServerExoAppInternal::CServerExoAppInternal()
     m_nShutdownTimeout = 0;
     m_nDebugMode = 0;
     m_pServerInfo = NULL;
-    m_nServerMode = 0;
+    m_nServerMode = SERVER_MODE_IDLE;
     m_oidModule = CGameObjectArray::INVALIDOBJID;
     m_pPlayerList = new CExoLinkedList<CSWSClient>;
     m_pSysAdminList = new CExoLinkedList<CSWSClient>;
@@ -4731,7 +4731,7 @@ void CServerExoAppInternal::DealWithLoadGameError(unsigned long nLoadErr)
         pStats->m_bOperationActive = FALSE;
         pStats->m_nOperation = 0;
     }
-    m_nServerMode = 0;
+    m_nServerMode = SERVER_MODE_IDLE;
     m_bLoadingModule = FALSE;
     g_pAppManager->GetServerExoApp()->GetSWSMessage()
         ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_LOAD_MODULE, nLoadErr);

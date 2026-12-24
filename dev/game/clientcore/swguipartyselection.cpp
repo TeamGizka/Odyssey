@@ -84,7 +84,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
             pMessageBox->SetMessage(m_nCannotChangeStrRef);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             return;
         }
         if (pControl->GetEvent() == 45)
@@ -166,7 +166,7 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             {
                 pMessageBox->SetMessage(STRREF_UNABLE_TO_JOIN);
             }
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
 }
@@ -179,7 +179,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
             return;
         if (pControl->GetEvent() == 45)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
     }
     if (m_bPlaySound)
@@ -222,7 +222,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
                 this,
                 (CSWGuiEventHandler)&CSWGuiPartySelection::ConfirmPartySelection,
                 NULL);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
     else
@@ -562,7 +562,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
         g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInput_TogglePauseRequest();
     if (m_bPlaySound)
     {
-        GetManager()->PlayGuiSound(CSWGuiManager::GUISOUND_PARTY_ACCEPT);
+        GetManager()->PlayGuiSound(CSWGuiManager::GUISOUND_FULLSCREEN_PANEL_REMOVED);
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
         g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
         SetToBeRemoved(FALSE);
@@ -735,9 +735,9 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if ((!m_bPlaySound && !m_bForcedNPC) || m_bAllowCancel)
             {
                 for (int nNPC = 0; nNPC < 12; nNPC++)
@@ -756,15 +756,15 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, 0, NULL);
                 pMessageBox->SetMessage(STRREF_CANNOT_CANCEL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             break;
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_START_BUTTON:
             OnDone(NULL);
             return;
 #ifdef _XBOX
-        case GUIEVENT_PREVIOUS:
-        case GUIEVENT_NEXT:
+        case GUIEVENT_LEFT_TRIGGER:
+        case GUIEVENT_RIGHT_TRIGGER:
             if (!m_bPlaySound)
             {
                 m_bSwitchingPanel = TRUE;
@@ -1088,11 +1088,11 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
         InitControl(m_aPartyMembers[nNPC].m_lblCharacter, sName, TRUE);
         sName.Format("BTN_NPC%d", nNPC);
         InitControl(m_aPartyMembers[nNPC].m_btnNPC, sName, TRUE);
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnEnter);
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_MOUSE_EXIT, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnExit);
 #ifdef _XBOX
         m_aPartyMembers[nNPC].m_btnNPC.m_nIndex = (int)&m_aPartyMembers[nNPC];
@@ -1169,13 +1169,13 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
     m_bPartyAccepted = FALSE;
     m_bSwitchingPanel = FALSE;
 #else
-    m_btnDone.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnDone.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnDone);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnAccept.SetFocusable(FALSE);
-    m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
     m_pSelectedData = NULL;
     m_btnDone.SetFocusable(FALSE);

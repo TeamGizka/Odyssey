@@ -379,7 +379,7 @@ public:
     void HandleButtonWager(CSWGuiControl* pControl);
     void HandleButtonQuit(CSWGuiControl* pControl)  // PC 0x0040B8A0 GOG 0x0040B860
     {
-        HandleInputEvent(GUIEVENT_CANCEL, 1);
+        HandleInputEvent(GUIEVENT_B_BUTTON, 1);
     }
 
     CSWGuiLabel m_lblTitle;

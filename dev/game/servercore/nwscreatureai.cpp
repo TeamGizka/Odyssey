@@ -45,7 +45,6 @@
 
 #define MOVE_ACTION_PARAMETER_TARGET 4
 #define DRIVE_SLIDE_SEARCHES 15
-#define INVITATION_REPLY_ACCEPT 0
 #define DIFFICULTY_OPTION_NO_ATTACKS_OF_OPPORTUNITY 2
 
 #ifdef _XBOX
@@ -1281,7 +1280,7 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
                 if (pBaseItem->GetIsTwoHanded() == TRUE)
                 {
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                    return 3;
+                    return EQUIP_ITEM_REPLACE_HANDS;
                 }
                 if ((pRightBaseItem->m_nRangedWeapon > 0) ==
                     (pBaseItem->m_nRangedWeapon > 0))
@@ -1289,25 +1288,25 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
                     if (pRightBaseItem->GetIsOneHanded() == TRUE)
                     {
                         if (*pnSlot == INVENTORY_SLOT_LEFTHAND)
-                            return 1;
-                        return 2;
+                            return EQUIP_ITEM_OK;
+                        return EQUIP_ITEM_REPLACE;
                     }
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                    return 2;
+                    return EQUIP_ITEM_REPLACE;
                 }
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                return 2;
+                return EQUIP_ITEM_REPLACE;
             }
             else if (pRightItem != NULL && pLeftItem != NULL)
             {
                 if (pBaseItem->GetIsTwoHanded() == TRUE)
                 {
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                    return 3;
+                    return EQUIP_ITEM_REPLACE_HANDS;
                 }
                 if ((pRightBaseItem->m_nRangedWeapon > 0) ==
                     (pBaseItem->m_nRangedWeapon > 0))
-                    return 2;
+                    return EQUIP_ITEM_REPLACE;
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND;
                 return EQUIP_ITEM_REPLACE_HANDS;
             }
@@ -1346,14 +1345,14 @@ unsigned char CSWSCreature::CanEquipWeapon2(CSWSItem* pItem,
             {
                 if (*pnSlot == INVENTORY_SLOT_LEFTHAND2)
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND2;
-                return 1;
+                return EQUIP_ITEM_OK;
             }
             else if (pRightItem != NULL && pLeftItem == NULL)
             {
                 if (pBaseItem->GetIsTwoHanded() == TRUE)
                 {
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND2;
-                    return 4;
+                    return EQUIP_ITEM_REPLACE_HANDS2;
                 }
                 if ((pRightBaseItem->m_nRangedWeapon > 0) ==
                     (pBaseItem->m_nRangedWeapon > 0))
@@ -1361,27 +1360,27 @@ unsigned char CSWSCreature::CanEquipWeapon2(CSWSItem* pItem,
                     if (pRightBaseItem->GetIsOneHanded() == TRUE)
                     {
                         if (*pnSlot == INVENTORY_SLOT_LEFTHAND2)
-                            return 1;
-                        return 2;
+                            return EQUIP_ITEM_OK;
+                        return EQUIP_ITEM_REPLACE;
                     }
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND2;
-                    return 2;
+                    return EQUIP_ITEM_REPLACE;
                 }
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND2;
-                return 2;
+                return EQUIP_ITEM_REPLACE;
             }
             else if (pRightItem != NULL && pLeftItem != NULL)
             {
                 if (pBaseItem->GetIsTwoHanded() == TRUE)
                 {
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND2;
-                    return 4;
+                    return EQUIP_ITEM_REPLACE_HANDS2;
                 }
                 if ((pRightBaseItem->m_nRangedWeapon > 0) ==
                     (pBaseItem->m_nRangedWeapon > 0))
-                    return 2;
+                    return EQUIP_ITEM_REPLACE;
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND2;
-                return 4;
+                return EQUIP_ITEM_REPLACE_HANDS2;
             }
         }
     }
@@ -1621,27 +1620,27 @@ unsigned long CSWSCreature::AIActionSetMine(CSWSObjectActionNode* pAction)
     int nMineStrength = SET_MINE_STRENGTH_MINOR;
     switch (nTrapType)
     {
-    case 3:
-    case 6:
-    case 14:
+    case TRAP_BASE_TYPE_FRAGMENTATION_MINE_MINOR:
+    case TRAP_BASE_TYPE_LASER_SLICING_MINOR:
+    case TRAP_BASE_TYPE_SONIC_CHARGE_MINOR:
         nMineStrength = SET_MINE_STRENGTH_MINOR;
         break;
-    case 4:
-    case 7:
-    case 15:
+    case TRAP_BASE_TYPE_FRAGMENTATION_MINE_AVERAGE:
+    case TRAP_BASE_TYPE_LASER_SLICING_AVERAGE:
+    case TRAP_BASE_TYPE_SONIC_CHARGE_AVERAGE:
         nMineStrength = SET_MINE_STRENGTH_AVERAGE;
         break;
-    case 5:
-    case 8:
-    case 16:
-    case 19:
-    case 21:
-    case 25:
+    case TRAP_BASE_TYPE_FRAGMENTATION_MINE_DEADLY:
+    case TRAP_BASE_TYPE_LASER_SLICING_DEADLY:
+    case TRAP_BASE_TYPE_SONIC_CHARGE_DEADLY:
+    case TRAP_BASE_TYPE_FRAGMENTATION_MINE_STRONG:
+    case TRAP_BASE_TYPE_LASER_SLICING_STRONG:
+    case TRAP_BASE_TYPE_SONIC_CHARGE_STRONG:
         nMineStrength = SET_MINE_STRENGTH_DEADLY;
         break;
-    case 20:
-    case 22:
-    case 26:
+    case TRAP_BASE_TYPE_FRAGMENTATION_MINE_DEVASTATING:
+    case TRAP_BASE_TYPE_LASER_SLICING_DEVASTATING:
+    case TRAP_BASE_TYPE_SONIC_CHARGE_DEVASTATING:
         nMineStrength = SET_MINE_STRENGTH_DEVASTATING;
         break;
     }
@@ -2045,10 +2044,10 @@ unsigned char CSWSCreature::CanEquipMiscellaneous(CSWSItem* pItem,
         {
             SendFeedbackMessage(FEEDBACK_EQUIPPED_ITEM_SWAPPED, NULL);
         }
-        return 2;
+        return EQUIP_ITEM_REPLACE;
     }
 
-    return 1;
+    return EQUIP_ITEM_OK;
 }
 // PC 0x00544DC0 GOG 0x00544EE0 Xbox 0x001CD700
 BOOL CSWSCreature::CheckProficiencies(CSWSItem* pItem, unsigned long nSlot)
@@ -2548,7 +2547,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
                     "aborted walking, we are totaly blocked. can't get around this creature at all.");
                 *pvPosition = m_vPosition;
                 if (GetId() == g_pAppManager->GetServerExoApp()->GetPlayerCreatureId())
-                    g_pAppManager->GetClientExoApp()->GetInGameGui()->SetCombatMessage(47859);
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->SetCombatMessage(GUI_STRREF_PATH_TO_TARGET_BLOCKED);
                 return TRUE;
             }
             if (m_pcPathfindInformation->m_nAvoidSide != avoidCreature.m_bAvoidLeft)
@@ -3180,7 +3179,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
         float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         float fHalfStep = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, m_vPosition,
-                                      fRadius, fHalfStep, 0, NULL) == 1)
+                                      fRadius, fHalfStep, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
         {
             vCorrection.m_fZ = 0.0f;
             vCorrection.m_fX *= fSpringFactor;
@@ -3199,7 +3198,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
         float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         float fHalfStep = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, m_vPosition,
-                                      fRadius, fHalfStep, 0, NULL) == 1)
+                                      fRadius, fHalfStep, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
             SetPosition(pMember->m_vLastPosition, TRUE, TRUE, FALSE);
     }
     g_pAppManager->GetServerExoApp()->UpdateSubareasOnMoveTo(GetId(), vOldPosition, m_vPosition);
@@ -3316,7 +3315,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
             Vector(), 0, 0, FALSE);
         pMember->m_nCharacterIndex = CSWPartyMemberData::FOLLOW_PATH_WAIT_DEST;
     }
-    m_nAnimationState = -1;
+    m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
     m_bCommandable = bCommandable;
     OBJECT_ID oidLeader = g_pAppManager->GetClientExoApp()->
         GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
@@ -5047,7 +5046,7 @@ unsigned char CSWSCreature::CanUnEquipWeapon(CSWSItem* pItem)
         return CAN_UNEQUIP_MOVE_LEFT_HAND;
     }
 
-    return 1;
+    return CAN_UNEQUIP;
 }
 // PC 0x005488D0 GOG 0x005489F0 Xbox 0x001D1910
 unsigned char CSWSCreature::CanUnEquipWeapon2(CSWSItem* pItem)
@@ -5073,10 +5072,10 @@ unsigned char CSWSCreature::CanUnEquipWeapon2(CSWSItem* pItem)
             pPlayer->m_pInventoryGUI->m_pLastUpdateObject->m_oidSlot[16] =
                 OBJECT_INVALID;
         }
-        return 3;
+        return CAN_UNEQUIP_MOVE_LEFT_HAND2;
     }
 
-    return 1;
+    return CAN_UNEQUIP;
 }
 // PC 0x00548960 GOG 0x00548A80 Xbox 0x001D19A0
 unsigned long CSWSCreature::AIActionUnequipItem(CSWSObjectActionNode* pAction)
@@ -5728,7 +5727,7 @@ BOOL CSWSCreature::CheckItemAttributeRestrictions(CSWSItem* pItem)
                         CExoString sColumn("Value");
                         unsigned short nCostValue =
                             pItem->GetPassiveProperty(i)->m_nCostValue;
-                        g_pRules->Get2DArrays()->GetIPRPCostTable(26)->GetINTEntry(
+                        g_pRules->Get2DArrays()->GetIPRPCostTable(CSWSItem::ATTRIBUTE_REQUIREMENT_COST_TABLE)->GetINTEntry(
                             nCostValue, sColumn, &nRequired);
                     }
                     switch (nAbility)
@@ -6582,7 +6581,7 @@ void CSWSCreature::SetStandardFactionReputation(int nStandardFaction, int nReput
 {
     if (nReputation < 0)
     {
-        nReputation = 0;
+        nReputation = REPUTATION_MIN;
     }
     else if (nReputation > REPUTATION_MAX)
     {
@@ -7311,10 +7310,10 @@ BOOL CSWSCreature::ReplyToInvitation(int nReply, OBJECT_ID oidInviter)
                 bReturn = TRUE;
             }
             break;
-        case 1:
+        case INVITATION_REPLY_REJECT:
             bReturn = TRUE;
             break;
-        case 2:
+        case INVITATION_REPLY_IGNORE:
             AddToInvitationsIgnored(oidInviter);
             bReturn = TRUE;
             break;
@@ -7620,7 +7619,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             forcedAction.m_vTargetLocation = vTarget;
             forcedAction.m_oidTargetObject =
                 GetPathfindInformation()->m_oidMovingTo;
-            m_nAnimationState = 1;
+            m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
             ForceMoveToPoint(&forcedAction);
             CSWSObjectActionNode* pAction = m_lQueuedActions.RemoveHead();
             if (pAction->m_nActionId == ACTION_MOVE_TO_POINT)
@@ -7646,7 +7645,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     m_nLastWalkTime = nTime;
     CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
     float fRate;
-    if (GetActivity(1) && !m_pStats->HasFeat(CSWFeat::FEAT_STEALTH_RUN))
+    if (GetActivity(ACTIVITY_STEALTH) && !m_pStats->HasFeat(CSWFeat::FEAT_STEALTH_RUN))
         fRate = GetWalkRate();
     else if (!m_bRun)
     {
@@ -7791,7 +7790,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                         }
                         if (bSafe)
                         {
-                            m_nAnimationState = -1;
+                            m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
                             GetPathfindInformation()->m_vTargetPosition = vSafePosition;
                             CSWSObjectActionNode* pAction = GetAction(ACTION_MOVE_TO_POINT);
                             if (pAction != NULL)
@@ -7815,7 +7814,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                         *(void**)&vDestination.m_fY = pMoveAction->m_pParameter[1];
                         *(void**)&vDestination.m_fZ = pMoveAction->m_pParameter[2];
                     }
-                    m_nAnimationState = -1;
+                    m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
                     GetPathfindInformation()->m_vTargetPosition = vDestination;
                 }
             }
@@ -7881,7 +7880,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             if (vTargetDifference * vTargetDifference >=
                 NWSCREATURE_WALK_TARGET_REFRESH_DISTANCE_SQUARED)
             {
-                m_nAnimationState = -1;
+                m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
                 GetPathfindInformation()->m_vTargetPosition = vTarget;
                 return ACTION_IN_PROGRESS;
             }
@@ -7890,7 +7889,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     if (bAtEnd == TRUE && m_nAnimationState != ANIMATION_STATE_MOVE_PENDING)
     {
         GetPathfindInformation()->ResetAtEndOfPath();
-        m_nAnimationState = 1;
+        m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
         m_nPathBlockedCount = 0;
         if (m_lQueuedActions.GetHeadPos() != NULL)
         {
@@ -8008,7 +8007,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                 BumpFriends(pCreature, m_vPosition, vSafePosition);
         }
         if (pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f), vSafePosition,
-                fRadius, fWidth, 0, NULL) == 1)
+                fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
         {
             vDestination = vSafePosition;
             bFound = TRUE;
@@ -8022,7 +8021,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
             {
                 vTrial = m_vPosition + (vSafePosition - m_vPosition) * fFraction;
                 if (pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f), vTrial,
-                        fRadius, fWidth, 0, NULL) == 1)
+                        fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
                 {
                     vDestination = vTrial;
                     fFraction += fStep;
@@ -8056,13 +8055,13 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                     {
                         vTrial = m_vPosition + vLeftTrial * fDistance;
                         bLeftClear = pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f),
-                            vTrial, fRadius, fWidth, 0, NULL) == 1;
+                            vTrial, fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR;
                     }
                     if (bSearchRight)
                     {
                         vTrial = m_vPosition + vRightTrial * fDistance;
                         bRightClear = pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f),
-                            vTrial, fRadius, fWidth, 0, NULL) == 1;
+                            vTrial, fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR;
                     }
                     if (bSearchLeft)
                     {
@@ -8101,7 +8100,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                 fMovementFactor = max(fMovementFactor, 0.25f);
                 vDestination = m_vPosition + vSlide * (fDistance * fMovementFactor);
                 bFound = pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f), vDestination,
-                    fRadius, fWidth, 0, NULL) == 1;
+                    fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR;
             }
         }
         if (bFound == TRUE)

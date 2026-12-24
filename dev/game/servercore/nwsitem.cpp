@@ -32,6 +32,7 @@
 #define INVENTORY_DISTURB_TYPE_REMOVED 1
 
 #define NWSITEM_DEBUG 0
+#define NPC_BAO_DUR 1
 
 enum UpgradeItemType
 {
@@ -357,7 +358,7 @@ BOOL CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
     for (nProperty = 0; nProperty < nActiveProperties; nProperty++)
     {
         pItemProperty = GetActiveProperty(nProperty);
-        if ((pItemProperty->m_nUpgradeType == 0xFF ||
+        if ((pItemProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetActiveProperty(nProperty)->m_nPropertyName == nPropertyType)
         {
@@ -382,7 +383,7 @@ BOOL CSWSItem::GetPropertyByType(CSWItemProperty** ppProperty,
     for (nProperty = 0; nProperty < nPassiveProperties; nProperty++)
     {
         pItemProperty = GetPassiveProperty(nProperty);
-        if ((pItemProperty->m_nUpgradeType == 0xFF ||
+        if ((pItemProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetPassiveProperty(nProperty)->m_nPropertyName == nPropertyType)
         {
@@ -461,7 +462,7 @@ void CSWSItem::RemoveItemProperties(CSWSCreature* pCreature,
 // PC 0x0055C3A0 GOG 0x0055C4C0 Xbox 0x001ECC30
 int CSWSItem::ComputeArmorClass()
 {
-    if (GetBaseItem()->m_nModelType != 1)
+    if (GetBaseItem()->m_nModelType != BASEITEM_MODEL_TYPE_BODY_VARIATION)
     {
         return 0;
     }
@@ -676,12 +677,12 @@ unsigned char CSWSItem::GetUpgradableType(C2DA* pTable)
 void CSWSItem::AddCNPCRequirements(CExoString& sString)
 {
     CSWPartyTable* pPartyTable = g_pAppManager->GetServerExoApp()->GetPartyTable();
-    if (pPartyTable != NULL && pPartyTable->GetInfluence(1) != -1)
+    if (pPartyTable != NULL && pPartyTable->GetInfluence(NPC_BAO_DUR) != -1)
     {
         int nBaseItem = m_nBaseItem;
-        if (nBaseItem == 35 || nBaseItem == 36 || nBaseItem == 37 ||
-            nBaseItem == 97 || nBaseItem == 98 || nBaseItem == 99 ||
-            nBaseItem == 102)
+        if (nBaseItem == BASE_ITEM_JEDI_ROBE || nBaseItem == BASE_ITEM_JEDI_KNIGHT_ROBE || nBaseItem == BASE_ITEM_JEDI_MASTER_ROBE ||
+            nBaseItem == BASE_ITEM_SONIC_GRENADE_TYPE2 || nBaseItem == BASE_ITEM_ARMOR_ARMD_FLIGHT_SUIT || nBaseItem == BASE_ITEM_RESTRICTIVE_JEDI_ROBE ||
+            nBaseItem == BASE_ITEM_ARMOR_ZEISON_SHA)
         {
             sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                 GUI_STRREF_CNPC_REQUIRED) + ":\n";
@@ -730,131 +731,131 @@ void CSWSItem::GetDamageTypeString(unsigned long nDamageFlags,
     int nDamageTypes;
 
     nDamageTypes = 0;
-    if (nDamageFlags & 7)
+    if (nDamageFlags & DAMAGE_TYPE_PHYSICAL_MASK)
     {
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = pClientExoApp->GetGUIString(0x9698);
+        sString = pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_PHYSICAL);
         nDamageTypes = 1;
     }
 
-    if (nDamageFlags & 8)
+    if (nDamageFlags & DAMAGE_TYPE_UNIVERSAL)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x9699);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_UNIVERSAL);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x10)
+    if (nDamageFlags & DAMAGE_TYPE_ACID)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x969A);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_ACID);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x20)
+    if (nDamageFlags & DAMAGE_TYPE_COLD)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x969B);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_COLD);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x40)
+    if (nDamageFlags & DAMAGE_TYPE_LIGHT_SIDE)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x969C);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_LIGHT_SIDE);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x80)
+    if (nDamageFlags & DAMAGE_TYPE_ELECTRICAL)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x969D);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_ELECTRICAL);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x100)
+    if (nDamageFlags & DAMAGE_TYPE_FIRE)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x969E);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_FIRE);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x200)
+    if (nDamageFlags & DAMAGE_TYPE_DARK_SIDE)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x969F);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_DARK_SIDE);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x400)
+    if (nDamageFlags & DAMAGE_TYPE_SONIC)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x96A0);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_SONIC);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x800)
+    if (nDamageFlags & DAMAGE_TYPE_ION)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x96A1);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_ION);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x1000)
+    if (nDamageFlags & DAMAGE_TYPE_BLASTER)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0x96A2);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_BLASTER);
         nDamageTypes++;
     }
 
-    if (nDamageFlags & 0x2000)
+    if (nDamageFlags & DAMAGE_TYPE_POISON)
     {
         if (nDamageTypes > 0)
         {
             sString = sString + ", ";
         }
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        sString = sString + pClientExoApp->GetGUIString(0xA3AF);
+        sString = sString + pClientExoApp->GetGUIString(GUI_STRREF_DAMAGE_POISON);
     }
 }
 // PC 0x0055D580 GOG 0x0055D6A0 Xbox 0x001EDA70
@@ -880,27 +881,27 @@ void CSWSItem::GetPropertyStrings(unsigned short nPropertyType,
     {
         switch (nName)
         {
-        case 659:
-        case 678:
-        case 680:
-        case 705:
-        case 48014:
+        case GUI_STRREF_ITEM_PROPERTY_ATTRIBUTE_BONUS:
+        case GUI_STRREF_ITEM_PROPERTY_DAMAGE_RESISTANCE:
+        case GUI_STRREF_ITEM_PROPERTY_ATTRIBUTE_PENALTY:
+        case GUI_STRREF_ITEM_PROPERTY_ALIGNMENT_LIMITATION:
+        case GUI_STRREF_ITEM_PROPERTY_PC_RESTRICTION:
             nName = -1;
             break;
-        case 662:
-            nName = 129935;
+        case GUI_STRREF_ITEM_PROPERTY_DEFENSE_BONUS_VS_DAMAGE_TYPE:
+            nName = GUI_STRREF_ITEM_PROPERTY_DEFENSE_VS_DAMAGE_SHORT;
             break;
-        case 672:
-            nName = 129931;
+        case GUI_STRREF_ITEM_PROPERTY_DAMAGE_BONUS:
+            nName = GUI_STRREF_ITEM_PROPERTY_DAMAGE_SHORT;
             break;
-        case 673:
-            nName = 129933;
+        case GUI_STRREF_ITEM_PROPERTY_DAMAGE_BONUS_VS_ALIGNMENT:
+            nName = GUI_STRREF_ITEM_PROPERTY_DAMAGE_VS_ALIGNMENT_SHORT;
             break;
-        case 675:
-            nName = 686;
+        case GUI_STRREF_ITEM_PROPERTY_DAMAGE_IMMUNITY:
+            nName = GUI_STRREF_ITEM_PROPERTY_IMMUNITY;
             break;
-        case 700:
-            nName = 129930;
+        case GUI_STRREF_ITEM_PROPERTY_ATTACK_BONUS:
+            nName = GUI_STRREF_ITEM_PROPERTY_ATTACK_SHORT;
             break;
         }
     }
@@ -933,25 +934,25 @@ void CSWSItem::GetPropertyStrings(unsigned short nPropertyType,
             case 0:
                 nName = -1;
                 break;
-            case 727:
+            case GUI_STRREF_ITEM_SUBTYPE_LIGHT_SIDE:
                 nName = -1;
                 break;
-            case 728:
+            case GUI_STRREF_ITEM_SUBTYPE_DARK_SIDE:
                 nName = -1;
                 break;
-            case 729:
-            case 796:
+            case GUI_STRREF_ITEM_SUBTYPE_BLUDGEONING:
+            case GUI_STRREF_ITEM_SUBTYPE_COMBAT_BLUDGEONING:
                 nName = -1;
                 sProperty = "";
                 return;
-            case 730:
-            case 797:
+            case GUI_STRREF_ITEM_SUBTYPE_PIERCING:
+            case GUI_STRREF_ITEM_SUBTYPE_COMBAT_PIERCING:
                 nName = -1;
                 sProperty = "";
                 return;
-            case 731:
-            case 798:
-                nName = 38552;
+            case GUI_STRREF_ITEM_SUBTYPE_SLASHING:
+            case GUI_STRREF_ITEM_SUBTYPE_COMBAT_SLASHING:
+                nName = GUI_STRREF_DAMAGE_PHYSICAL;
                 break;
             }
         }
@@ -1121,7 +1122,7 @@ BOOL CSWSItem::GetExistsHigherValuedProperty(unsigned short nPropertyType,
     {
         pItemProperty = GetPassiveProperty(nProperty);
         if (pItemProperty != NULL &&
-            (pItemProperty->m_nUpgradeType == 0xFF ||
+            (pItemProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             pItemProperty->m_nPropertyName == nPropertyType &&
             pItemProperty->m_nSubtype == nSubtype &&
@@ -1472,19 +1473,19 @@ int CSWSItem::RestoreUsedActiveProperties(BOOL bRestoreAll)
         {
             switch (pItemProperty->m_nCostValue)
             {
-            case 8:
+            case CSWItemProperty::ACTIVATE_ITEM_1_USE_PER_DAY:
                 pItemProperty->m_nUsesPerDay = 1;
                 break;
-            case 9:
+            case CSWItemProperty::ACTIVATE_ITEM_2_USES_PER_DAY:
                 pItemProperty->m_nUsesPerDay = 2;
                 break;
-            case 10:
+            case CSWItemProperty::ACTIVATE_ITEM_3_USES_PER_DAY:
                 pItemProperty->m_nUsesPerDay = 3;
                 break;
-            case 11:
+            case CSWItemProperty::ACTIVATE_ITEM_4_USES_PER_DAY:
                 pItemProperty->m_nUsesPerDay = 4;
                 break;
-            case 12:
+            case CSWItemProperty::ACTIVATE_ITEM_5_USES_PER_DAY:
                 pItemProperty->m_nUsesPerDay = 5;
                 break;
             }
@@ -1508,7 +1509,7 @@ BOOL CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
     for (nProperty = 0; nProperty < nActiveProperties; nProperty++)
     {
         pItemProperty = GetActiveProperty(nProperty);
-        if ((pItemProperty->m_nUpgradeType == 0xFF ||
+        if ((pItemProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetActiveProperty(nProperty)->GetPropertyType() == nPropertyType &&
             (nSubtype == 0 ||
@@ -1523,7 +1524,7 @@ BOOL CSWSItem::GetPropertyByTypeExists(unsigned short nPropertyType,
     for (nProperty = 0; nProperty < nPassiveProperties; nProperty++)
     {
         pItemProperty = GetPassiveProperty(nProperty);
-        if ((pItemProperty->m_nUpgradeType == 0xFF ||
+        if ((pItemProperty->m_nUpgradeType == CSWItemProperty::UPGRADE_TYPE_NONE ||
              ((1 << pItemProperty->m_nUpgradeType) & m_nUpgrades)) &&
             GetPassiveProperty(nProperty)->GetPropertyType() == nPropertyType &&
             (nSubtype == 0 ||
@@ -2339,27 +2340,27 @@ void CSWSItem::AddAttributeRequirements(CExoString& sString)
                 }
                 switch (nAttribute)
                 {
-                case 0:
+                case ABILITY_STRENGTH:
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_STRENGTH) + ": ";
                     break;
-                case 1:
+                case ABILITY_DEXTERITY:
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_DEXTERITY) + ": ";
                     break;
-                case 2:
+                case ABILITY_CONSTITUTION:
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_CONSTITUTION) + ": ";
                     break;
-                case 3:
+                case ABILITY_INTELLIGENCE:
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_INTELLIGENCE) + ": ";
                     break;
-                case 4:
+                case ABILITY_WISDOM:
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_WISDOM) + ": ";
                     break;
-                case 5:
+                case ABILITY_CHARISMA:
                     sString = sString + g_pAppManager->GetClientExoApp()->GetGUIString(
                         GUI_STRREF_CHARISMA) + ": ";
                     break;

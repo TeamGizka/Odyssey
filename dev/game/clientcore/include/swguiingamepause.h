@@ -10,6 +10,13 @@ class CSWGuiInGamePause : public CSWGuiPanel
 public:
     enum
     {
+        STRREF_END_OF_COMBAT_ROUND = 42432,
+        STRREF_MENU_USED = 42482,
+        STRREF_TARGET_CHANGED = 42481,
+        STRREF_PARTY_MEMBER_DOWN = 42397
+    };
+    enum
+    {
         STRREF_PAUSED = 1508,
 #ifdef _XBOX
         STRREF_ENEMY_SIGHTED = 41895,

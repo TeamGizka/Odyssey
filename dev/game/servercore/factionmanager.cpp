@@ -6,6 +6,7 @@
 #include "nwsparty.h"
 #include "factionmanager.h"
 #include "nwrules.h"
+#include "nwsobject.h"
 // PC 0x005AD1E0 GOG 0x005AD250 Xbox 0x00265360
 CFactionManager::CFactionManager()
 {
@@ -98,27 +99,27 @@ int CFactionManager::GetFactionIdByName(const CExoString& sName)
 {
     if (sName.CompareNoCase("hostile_1"))
     {
-        return 1;
+        return STANDARD_FACTION_HOSTILE_1;
     }
     if (sName.CompareNoCase("friendly_1"))
     {
-        return 2;
+        return STANDARD_FACTION_FRIENDLY_1;
     }
     if (sName.CompareNoCase("friendly_2"))
     {
-        return 4;
+        return STANDARD_FACTION_FRIENDLY_2;
     }
     if (sName.CompareNoCase("hostile_2"))
     {
-        return 3;
+        return STANDARD_FACTION_HOSTILE_2;
     }
     if (sName.CompareNoCase("neutral"))
     {
-        return 5;
+        return STANDARD_FACTION_NEUTRAL;
     }
     if (sName.CompareNoCase("hostile_2"))
     {
-        return 6;
+        return STANDARD_FACTION_INSANE;
     }
 
     if (m_pFactionList != NULL)
@@ -172,13 +173,13 @@ void CFactionManager::SetNPCFactionReputation(int nFaction1, int nFaction2,
     if (nFaction2 >= 1 && nFaction2 <= m_nNPCFactionCount && nFaction1 >= 0 &&
         nFaction1 <= m_nNPCFactionCount)
     {
-        if (nReputation > 100)
+        if (nReputation > CSWSObject::REPUTATION_MAX)
         {
-            nReputation = 100;
+            nReputation = CSWSObject::REPUTATION_MAX;
         }
         else if (nReputation < 0)
         {
-            nReputation = 0;
+            nReputation = CSWSObject::REPUTATION_MIN;
         }
         int nIndex = nFaction1 * m_nNPCFactionCount + nFaction2 - 1;
         if (nIndex < m_pNPCReputations->num)

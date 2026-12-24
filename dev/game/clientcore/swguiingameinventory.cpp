@@ -19,6 +19,7 @@
 #include "swguiingamecharacter.h"
 #include "swguiingameequip.h"
 #include "nwccreature.h"
+#include "clientexoappinternal.h"
 
 #ifndef _XBOX
 const int CSWGuiInGameInventory::m_nFilterName[FILTER_MISC + 1] =
@@ -68,7 +69,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // PC 0x
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
                     pMessageBox->SetCallback(NULL, 0, NULL);
-                    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
                 else
                 {
@@ -96,7 +97,7 @@ void CSWGuiInGameInventory::CantEquip(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42485);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 // PC 0x00738DF0 GOG 0x00738B50 Xbox 0x000F9060
@@ -109,7 +110,7 @@ void CSWGuiInGameInventory::NotUseable(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42486);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 #ifndef _XBOX
@@ -123,7 +124,7 @@ void CSWGuiInGameInventory::NotUseableOnHawk(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(49145);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 #endif
@@ -137,7 +138,7 @@ void CSWGuiInGameInventory::FullHealth(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(42499);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 #ifndef _XBOX
@@ -151,7 +152,7 @@ void CSWGuiInGameInventory::SquadFullHealth(CSWGuiControl* pControl)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(48731);
         pMessageBox->SetCallback(NULL, 0, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 
@@ -433,7 +434,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     int nFilter = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter;
     m_btnAll.SetFocusable(FALSE);
     m_btnAll.m_nIndex = FILTER_ALL;
-    m_btnAll.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnAll.AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_ALL)
     {
@@ -445,7 +446,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     }
     m_btnDatapads.SetFocusable(FALSE);
     m_btnDatapads.m_nIndex = FILTER_DATAPADS;
-    m_btnDatapads.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnDatapads.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_DATAPADS)
     {
@@ -457,7 +458,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     }
     m_btnWeapons.SetFocusable(FALSE);
     m_btnWeapons.m_nIndex = FILTER_WEAPONS;
-    m_btnWeapons.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnWeapons.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_WEAPONS)
     {
@@ -469,7 +470,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     }
     m_btnArmor.SetFocusable(FALSE);
     m_btnArmor.m_nIndex = FILTER_ARMOR;
-    m_btnArmor.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnArmor.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_ARMOR)
     {
@@ -481,7 +482,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     }
     m_btnUseable.SetFocusable(FALSE);
     m_btnUseable.m_nIndex = FILTER_USEABLE;
-    m_btnUseable.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnUseable.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_USEABLE)
     {
@@ -493,7 +494,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     }
     m_btnQuests.SetFocusable(FALSE);
     m_btnQuests.m_nIndex = FILTER_QUESTS;
-    m_btnQuests.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnQuests.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_QUESTS)
     {
@@ -505,7 +506,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     }
     m_btnMisc.SetFocusable(FALSE);
     m_btnMisc.m_nIndex = FILTER_MISC;
-    m_btnMisc.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnMisc.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiInGameInventory::SetNextFilter);
     if (nFilter == FILTER_MISC)
     {
@@ -534,10 +535,10 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)
     m_lblInv.m_cText.m_cParams.SetStrRef(STRREF_INVENTORY);
 
     m_btnExit.SetFocusable(FALSE);
-    m_btnExit.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnExit.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnUseItem.SetFocusable(FALSE);
-    m_btnUseItem.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnUseItem.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 }
 // PC 0x00739E30 GOG 0x00739B90
@@ -590,22 +591,22 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 58:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 206:
+        case GUIEVENT_NEXT_CHARACTER:
             g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_bUpdateItems = 1;
             break;
-        case 40:
-        case 45:
-        case 46:
-        case 223:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+        case GUIEVENT_EXIT:
             if ((g_pAppManager->GetClientExoApp()->GetInGameGui())
 #ifdef _XBOX
                     ->HideSWInGameGui())
@@ -673,9 +674,9 @@ void CSWGuiInGameInventory::CreateItemEntry(
                                m_lbxItems.m_cItemExtent.m_nWidth -
                                    2 * m_lbxItems.m_nPadding,
                                TRUE);
-        pItemEntry->AddEvent(0, this,
+        pItemEntry->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                             (CSWGuiHandler)&CSWGuiInGameInventory::OnControlEntered);
-        pItemEntry->AddEvent(1, this,
+        pItemEntry->AddEvent(GUIEVENT_MOUSE_EXIT, this,
                             (CSWGuiHandler)&CSWGuiInGameInventory::OnControlExited);
     }
     else
@@ -695,7 +696,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
             CSWSCreature* pServerCreature = pCreature->GetServerCreature();
             if (pServerCreature == NULL || pServerCreature->m_nPoisonState == 0)
             {
-                pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+                pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                     (CSWGuiHandler)&CSWGuiInGameInventory::FullHealth);
                 pItemEntry->m_nIndex = 0;
             }
@@ -726,7 +727,7 @@ void CSWGuiInGameInventory::CreateItemEntry(
             CSWSCreature* pServerCreature = pCreature->GetServerCreature();
             if (!bNeedsHealing || pServerCreature == NULL)
             {
-                pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+                pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                     (CSWGuiHandler)&CSWGuiInGameInventory::SquadFullHealth);
                 pItemEntry->m_nIndex = 0;
             }
@@ -734,20 +735,20 @@ void CSWGuiInGameInventory::CreateItemEntry(
         else if (nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT &&
                  pCreature->m_pStats->m_nRace == CSWRace::CRACE_DROID)
         {
-            pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+            pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiInGameInventory::NotUseable);
             pItemEntry->m_nIndex = 0;
         }
         else if (nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC &&
                  pCreature->m_pStats->m_nRace != CSWRace::CRACE_DROID)
         {
-            pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+            pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiInGameInventory::NotUseable);
             pItemEntry->m_nIndex = 0;
         }
         else
         {
-            pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+            pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiInGameInventory::OnControlSelected);
             pItemEntry->m_nIndex = 1;
         }
@@ -756,13 +757,13 @@ void CSWGuiInGameInventory::CreateItemEntry(
     {
         if (pItem->GetBaseItem()->GetEquipableSlots() != 0)
         {
-            pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+            pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiInGameInventory::CantEquip);
             pItemEntry->m_nIndex = 0;
         }
         else
         {
-            pItemEntry->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+            pItemEntry->AddEvent(GUIEVENT_A_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiInGameInventory::NotUseable);
             pItemEntry->m_nIndex = 0;
         }
@@ -818,7 +819,7 @@ void CSWGuiInGameInventory::OnPanelAdded()
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(20, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_INVENTORY_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 
@@ -894,7 +895,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)  // Xbox 0
         m_aItemRows[nRow].SetExtent(btnItem.m_cExtent);
         m_aItemRows[nRow].AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameInventory::OnControlEntered);
-        m_aItemRows[nRow].AddEvent(CSWGuiControl::EVENT_EXIT, this,
+        m_aItemRows[nRow].AddEvent(GUIEVENT_MOUSE_EXIT, this,
             (CSWGuiHandler)&CSWGuiInGameInventory::OnControlExited);
         AddControl(&m_aItemRows[nRow]);
     }
@@ -952,7 +953,7 @@ void CSWGuiInGameInventory::OnPanelAdded()  // Xbox 0x000FB230
     m_lblBlack.SetShown(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
     m_lblRanalog.SetShown(FALSE);
     PopulateItemListBox();
-    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(20, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_INVENTORY_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 
@@ -970,40 +971,40 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 43:
+        case GUIEVENT_BLACK_BUTTON:
             g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_bUpdateItems = 1;
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
-        case GUIEVENT_RECOMMEND:
+        case GUIEVENT_Y_BUTTON:
             SetNextFilter(0);
             m_lblRanalog.SetShown(FALSE);
             m_bUpdateItems = 1;
             break;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (m_pActiveControl != NULL)
             {
                 SelectNextItem();
             }
             break;
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (m_pActiveControl != NULL)
             {
                 SelectPreviousItem();
@@ -1028,7 +1029,7 @@ void CSWGuiInGameInventory::SetItemRows(int nTopItem, int nSelectedItem)  // Xbo
                                   m_lItems[nTopItem + nRow].m_bEquipped,
                                   m_lItems[nTopItem + nRow].m_bNewItem,
                                   m_vItemTextColor, m_vItemBorderColor, m_vItemHilightColor);
-        m_aItemRows[nRow].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_aItemRows[nRow].AddEvent(GUIEVENT_A_BUTTON, this,
                                    m_lItems[nTopItem + nRow].m_pfnSelect);
         m_aItemRows[nRow].m_nIndex = m_lItems[nTopItem + nRow].m_bUsable;
         m_aItemRows[nRow].SetShown(TRUE);
@@ -1413,7 +1414,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)  // Xbox 
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_ITEM_USED_THIS_ROUND);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             else
             {

@@ -640,8 +640,8 @@ void CSWGuiButton::Load(CResGFF* pGFF, CResStruct& cStruct)
 CSWGuiButtonToggle::CSWGuiButtonToggle()
 {
     m_bIsSelected = 0;
-    m_nToggleEvent = EVENT_SELECT;
-    m_nClickSound = 3;
+    m_nToggleEvent = GUIEVENT_A_BUTTON;
+    m_nClickSound = CSWGuiManager::GUISOUND_CHECKBOX_CHECK;
 }
 // PC 0x0041C540 GOG 0x0041C530 Xbox 0x003343C0
 void CSWGuiButtonToggle::Load(CResGFF* pGFF, CResStruct& cStruct)
@@ -689,8 +689,8 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
         BOOL bChanged = FALSE;
         switch (nEvent)
         {
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (m_nSelectedItem == -1)
             {
                 if (m_bScrollOnly)
@@ -726,8 +726,8 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             }
             break;
 
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (m_nSelectedItem == -1)
             {
                 if (m_bScrollOnly)
@@ -763,7 +763,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             }
             break;
 #ifndef _XBOX
-        case GUIEVENT_SLIDER_DECREMENT:
+        case GUIEVENT_MOUSE_WHEEL_DOWN:
         case GUIEVENT_SCROLLBAR_DOWN:
             if (IsOversized())
             {
@@ -805,7 +805,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
             }
             break;
 
-        case GUIEVENT_SLIDER_INCREMENT:
+        case GUIEVENT_MOUSE_WHEEL_UP:
         case GUIEVENT_SCROLLBAR_UP:
             if (IsOversized())
             {
@@ -915,7 +915,7 @@ void CSWGuiListBox::SetSelectedControl(int nIndex, BOOL bPlaySound)  // PC 0x004
 {
     if (m_nSelectedItem != -1)
     {
-        m_lItems[m_nSelectedItem]->HandleInputEvent(1, 1);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_MOUSE_EXIT, 1);
     }
     if (nIndex >= 0 && nIndex < m_lItems.num)
     {
@@ -1327,7 +1327,7 @@ void CSWGuiListBox::HandleLMouseUp()
         {
             if (m_nPressedItem == nItem)
             {
-                HandleInputEvent(GUIEVENT_ACTIVATE, 1);
+                HandleInputEvent(GUIEVENT_A_BUTTON, 1);
             }
         }
         else if ((m_bSelectOnLeftClick ||
@@ -1335,7 +1335,7 @@ void CSWGuiListBox::HandleLMouseUp()
                    m_lItems[0]->AsRadioButton() != NULL)) &&
                  g_pGuiMan->m_bLeftMouseDown && pHit->AsScrollBar() == NULL)
         {
-            HandleInputEvent(GUIEVENT_ACTIVATE, 1);
+            HandleInputEvent(GUIEVENT_A_BUTTON, 1);
         }
     }
 #endif
@@ -1740,16 +1740,16 @@ void CSWGuiEditbox::HandleKeyPress(int nKey)
     switch (nKey)
     {
     case 28:
-        HandleInputEvent(GUIEVENT_LEFT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_LEFT, 1);
         break;
     case 29:
-        HandleInputEvent(GUIEVENT_UP, 1);
+        HandleInputEvent(GUIEVENT_DPAD_UP, 1);
         break;
     case 30:
-        HandleInputEvent(GUIEVENT_RIGHT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_RIGHT, 1);
         break;
     case 31:
-        HandleInputEvent(GUIEVENT_DOWN, 1);
+        HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
         break;
     case 8:
     case 127:
@@ -1761,7 +1761,7 @@ void CSWGuiEditbox::HandleKeyPress(int nKey)
             CSWGuiPanel* pPanel = m_pOwner->AsSWGuiPanel();
             if (pPanel != NULL)
             {
-                pPanel->HandleInputEvent(GUIEVENT_CANCEL, 1);
+                pPanel->HandleInputEvent(GUIEVENT_B_BUTTON, 1);
             }
         }
         break;
@@ -1772,7 +1772,7 @@ void CSWGuiEditbox::HandleKeyPress(int nKey)
             CSWGuiPanel* pPanel = m_pOwner->AsSWGuiPanel();
             if (pPanel != NULL)
             {
-                pPanel->HandleInputEvent(GUIEVENT_ACTIVATE, 1);
+                pPanel->HandleInputEvent(GUIEVENT_A_BUTTON, 1);
             }
         }
         break;
@@ -1896,13 +1896,13 @@ void CSWGuiNavigable::HandleMouseOver(BOOL bOver)
     {
         if (!m_bActive)
         {
-            HandleInputEvent(EVENT_ENTER, 1);
-            g_pGuiMan->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
+            g_pGuiMan->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
     else
     {
-        HandleInputEvent(EVENT_EXIT, 1);
+        HandleInputEvent(GUIEVENT_MOUSE_EXIT, 1);
     }
     CSWGuiControl::HandleMouseOver(bOver);
 }
@@ -1920,20 +1920,20 @@ void CSWGuiNavigable::HandleInputEvent(int nEvent, int nState)  // PC 0x0041A200
                     pNext->AsNavigable()->m_apMoveToControl;
                 switch (nEvent)
                 {
-                case 50:
-                case 62:
+                case GUIEVENT_DPAD_DOWN:
+                case GUIEVENT_LEFT_STICK_DOWN:
                     pNext = apMoveTo[2];
                     break;
-                case 49:
-                case 61:
+                case GUIEVENT_DPAD_UP:
+                case GUIEVENT_LEFT_STICK_UP:
                     pNext = apMoveTo[0];
                     break;
-                case 47:
-                case 63:
+                case GUIEVENT_DPAD_LEFT:
+                case GUIEVENT_LEFT_STICK_LEFT:
                     pNext = apMoveTo[1];
                     break;
-                case 48:
-                case 64:
+                case GUIEVENT_DPAD_RIGHT:
+                case GUIEVENT_LEFT_STICK_RIGHT:
                     pNext = apMoveTo[3];
                     break;
                 default:
@@ -1973,8 +1973,8 @@ CSWGuiControl::CSWGuiControl()  // PC 0x0041A2B0 GOG 0x0041A2A0 Xbox 0x00335BF0
     m_bVisible = 1;
     m_nIndex = 0;
     m_nID = -1;
-    m_nClickSound = 0;
-    m_nFocusSound = 1;
+    m_nClickSound = CSWGuiManager::GUISOUND_CLICKED_DEFAULT;
+    m_nFocusSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #else
     m_bActive = 0;
     m_bVisible = 1;
@@ -1990,7 +1990,7 @@ CSWGuiControl::CSWGuiControl()  // PC 0x0041A2B0 GOG 0x0041A2A0 Xbox 0x00335BF0
 #endif
     m_pOwner = NULL;
     m_nIndex = 0;
-    m_nClickSound = 0;
+    m_nClickSound = CSWGuiManager::GUISOUND_CLICKED_DEFAULT;
 #ifndef _XBOX
     m_pParent = NULL;
 #endif
@@ -1999,7 +1999,7 @@ CSWGuiControl::CSWGuiControl()  // PC 0x0041A2B0 GOG 0x0041A2A0 Xbox 0x00335BF0
     m_nToolTipInputEvent = 0;
 #endif
     m_nID = -1;
-    m_nFocusSound = 1;
+    m_nFocusSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #endif
 }
 // PC 0x0041A350 GOG 0x0041A340 Xbox 0x00335C70
@@ -2042,11 +2042,11 @@ void CSWGuiControl::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 0:
+        case GUIEVENT_MOUSE_ENTER:
             SetActive(TRUE);
             break;
 
-        case 1:
+        case GUIEVENT_MOUSE_EXIT:
             if (m_bActive)
             {
                 SetActive(FALSE);
@@ -2150,13 +2150,13 @@ void CSWGuiControl::HandleLMouseUp()
 #ifndef _XBOX
         if (g_pGuiMan->m_bLeftMouseDown)
         {
-            HandleInputEvent(505, 1);
+            HandleInputEvent(EVENT_DOUBLE_CLICK, 1);
         }
 #endif
 #ifndef _XBOX
         if (m_bEnabled)
         {
-            HandleInputEvent(GUIEVENT_ACTIVATE, 1);
+            HandleInputEvent(GUIEVENT_A_BUTTON, 1);
         }
 #endif
     }
@@ -2224,7 +2224,7 @@ CSWGuiLabel::CSWGuiLabel()
 // PC 0x0041A570 GOG 0x0041A560 Xbox 0x00335D10
 void CSWGuiButton::HandleInputEvent(int nEvent, int nState)
 {
-    if (nState && nEvent == EVENT_SELECT && m_pOwner != NULL)
+    if (nState && nEvent == GUIEVENT_A_BUTTON && m_pOwner != NULL)
     {
         CSWGuiManager* pManager = NULL;
         if (m_pOwner->AsSWGuiPanel() != NULL)
@@ -2270,15 +2270,15 @@ void CSWGuiSlider::HandleInputEvent(int nEvent, int nState)
         {
             switch (nEvent)
             {
-            case GUIEVENT_UP: case GUIEVENT_UP_ALTERNATE:
+            case GUIEVENT_DPAD_UP: case GUIEVENT_LEFT_STICK_UP:
 #ifndef _XBOX
-            case GUIEVENT_SLIDER_DECREMENT:
+            case GUIEVENT_MOUSE_WHEEL_DOWN:
 #endif
                 bChanged = m_nCurValue != 0; SetCurValue(m_nCurValue - 1);
                 break;
-            case GUIEVENT_DOWN: case GUIEVENT_DOWN_ALTERNATE:
+            case GUIEVENT_DPAD_DOWN: case GUIEVENT_LEFT_STICK_DOWN:
 #ifndef _XBOX
-            case GUIEVENT_SLIDER_INCREMENT:
+            case GUIEVENT_MOUSE_WHEEL_UP:
 #endif
                 bChanged = m_nCurValue != m_nMaxValue; SetCurValue(m_nCurValue + 1);
                 break;
@@ -2288,15 +2288,15 @@ void CSWGuiSlider::HandleInputEvent(int nEvent, int nState)
         {
             switch (nEvent)
             {
-            case GUIEVENT_LEFT: case GUIEVENT_LEFT_ALTERNATE:
+            case GUIEVENT_DPAD_LEFT: case GUIEVENT_LEFT_STICK_LEFT:
 #ifndef _XBOX
-            case GUIEVENT_SLIDER_DECREMENT:
+            case GUIEVENT_MOUSE_WHEEL_DOWN:
 #endif
                 bChanged = m_nCurValue != 0; SetCurValue(m_nCurValue - 1);
                 break;
-            case GUIEVENT_RIGHT: case GUIEVENT_RIGHT_ALTERNATE:
+            case GUIEVENT_DPAD_RIGHT: case GUIEVENT_LEFT_STICK_RIGHT:
 #ifndef _XBOX
-            case GUIEVENT_SLIDER_INCREMENT:
+            case GUIEVENT_MOUSE_WHEEL_UP:
 #endif
                 bChanged = m_nCurValue != m_nMaxValue; SetCurValue(m_nCurValue + 1);
                 break;
@@ -2623,7 +2623,7 @@ void CSWGuiControl::HandleFocusChange(BOOL bFocus)
         {
             if (!m_bActive)
             {
-                g_pGuiMan->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                g_pGuiMan->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             pPanel->SetActiveControl(this, FALSE);
         }
@@ -2882,8 +2882,8 @@ void CSWGuiRadioButton::HandleLMouseUp()
         (pOver == this || pOver->GetSelectableParent() == this) &&
         g_pGuiMan->m_bLeftMouseDown)
     {
-        HandleInputEvent(GUIEVENT_ACTIVATE, 1);
-        HandleInputEvent(505, 1);
+        HandleInputEvent(GUIEVENT_A_BUTTON, 1);
+        HandleInputEvent(EVENT_DOUBLE_CLICK, 1);
     }
     g_pGuiMan->ReleaseMouse(this);
 #endif
@@ -3037,10 +3037,10 @@ void CSWGuiSlider::HandleLMouseDown()
     switch (m_nDragPart)
     {
     case 2:
-        HandleInputEvent(501, 1);
+        HandleInputEvent(GUIEVENT_MOUSE_WHEEL_DOWN, 1);
         break;
     case 3:
-        HandleInputEvent(500, 1);
+        HandleInputEvent(GUIEVENT_MOUSE_WHEEL_UP, 1);
         break;
     }
 #endif
@@ -3448,20 +3448,20 @@ void CSWGuiNavigable::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00335B
         CSWGuiControl* pNext = NULL;
         switch (nEvent)
         {
-        case 50:
-        case 62:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             pNext = m_apMoveToControl[2];
             break;
-        case 49:
-        case 61:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             pNext = m_apMoveToControl[0];
             break;
-        case 47:
-        case 63:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_LEFT_STICK_LEFT:
             pNext = m_apMoveToControl[1];
             break;
-        case 48:
-        case 64:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             pNext = m_apMoveToControl[3];
             break;
         }
@@ -3477,7 +3477,7 @@ void CSWGuiListBox::SetSelectedControl(int nIndex, BOOL bPlaySound)  // Xbox 0x0
 {
     if (m_nSelectedItem != -1)
     {
-        m_lItems[m_nSelectedItem]->HandleInputEvent(1, 1);
+        m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_MOUSE_EXIT, 1);
     }
     if (nIndex >= 0 && nIndex < m_lItems.num)
     {
@@ -3767,8 +3767,8 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
         BOOL bChanged = FALSE;
         switch (nEvent)
         {
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (m_nSelectedItem == -1)
             {
                 if (m_bScrollOnly)
@@ -3804,8 +3804,8 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)
             }
             break;
 
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (m_nSelectedItem == -1)
             {
                 if (m_bScrollOnly)

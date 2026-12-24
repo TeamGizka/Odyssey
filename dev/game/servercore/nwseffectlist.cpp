@@ -2,6 +2,7 @@
 #include "gameobjectarray.h"
 #include "appmanager.h"
 #include "serverexoapp.h"
+#include "serverexoappinternal.h"
 #include "nwseffect.h"
 #include "nwsobject.h"
 #include "nwsmodule.h"
@@ -315,15 +316,15 @@ int CSWSEffectListHandler::OnApplyFury(CSWSObject* pObject,
     {
     case 164:
     case 271:
-        pCreature->m_pStats->m_nFuryVideoEffect = 7;
+        pCreature->m_pStats->m_nFuryVideoEffect = VIDEO_EFFECT_FURY_1;
         break;
     case 165:
     case 272:
-        pCreature->m_pStats->m_nFuryVideoEffect = 8;
+        pCreature->m_pStats->m_nFuryVideoEffect = VIDEO_EFFECT_FURY_2;
         break;
     case 166:
     case 273:
-        pCreature->m_pStats->m_nFuryVideoEffect = 9;
+        pCreature->m_pStats->m_nFuryVideoEffect = VIDEO_EFFECT_FURY_3;
         break;
     }
     return 0;
@@ -380,7 +381,7 @@ BOOL CSWSEffectListHandler::OnApplyFactionModifier(CSWSObject* pObject,
             if (!pObject->GetDead() && !bDeadTemp)
             {
                 pCreature->ClearVisibleList();
-                pCreature->UpdateVisibleList(0);
+                pCreature->UpdateVisibleList(CSWSCreature::VISIBLE_LIST_UPDATE_ALL);
             }
         }
     }
@@ -432,7 +433,7 @@ int CSWSEffectListHandler::OnRemoveFactionModifier(CSWSObject* pObject,
             if (!pObject->GetDead() && !bDeadTemp)
             {
                 pCreature->ClearVisibleList();
-                pCreature->UpdateVisibleList(0);
+                pCreature->UpdateVisibleList(CSWSCreature::VISIBLE_LIST_UPDATE_ALL);
             }
         }
     }
@@ -1371,9 +1372,9 @@ int CSWSEffectListHandler::OnApplyEntangled(CSWSObject* pObject,
         CGameEffect* pAbilityEffect = new CGameEffect(pEffect);
         CGameEffect* pMovementEffect = new CGameEffect(pEffect);
         pAttackEffect->m_nType = EFFECT_ATTACK_DECREASE;
-        pAttackEffect->SetInteger(0, ENTANGLE_ATTACK_PENALTY);
-        pAttackEffect->SetInteger(1, 0);
-        pAttackEffect->SetInteger(2, (unsigned char)g_pRules->m_nNumRaces);
+        pAttackEffect->SetInteger(ATTACK_INTEGER_BONUS, ENTANGLE_ATTACK_PENALTY);
+        pAttackEffect->SetInteger(ATTACK_INTEGER_WEAPON, 0);
+        pAttackEffect->SetInteger(ATTACK_INTEGER_RACIAL_GROUP, (unsigned char)g_pRules->m_nNumRaces);
         pCreature->ApplyEffect(pAttackEffect, bLoadingModule);
         pAbilityEffect->m_nType = EFFECT_ABILITY_DECREASE;
         pAbilityEffect->SetInteger(0, CSWRules::ABILITY_DEXTERITY);
@@ -1396,7 +1397,7 @@ int CSWSEffectListHandler::OnRemoveEntangled(CSWSObject* pObject,
         if (!pCreature->m_bPlayerCharacter)
         {
             pCreature->ClearVisibleList();
-            pCreature->UpdateVisibleList(0);
+            pCreature->UpdateVisibleList(CSWSCreature::VISIBLE_LIST_UPDATE_ALL);
         }
     }
     return 1;
@@ -1873,7 +1874,7 @@ int CSWSEffectListHandler::OnRemoveSetStateInternal(CSWSObject* pObject,  // PC 
         if (!pCreature->m_bPlayerCharacter)
         {
             pCreature->ClearVisibleList();
-            pCreature->UpdateVisibleList(0);
+            pCreature->UpdateVisibleList(CSWSCreature::VISIBLE_LIST_UPDATE_ALL);
         }
     }
     return 1;
@@ -2303,11 +2304,11 @@ int CSWSEffectListHandler::OnApplyForceShield(CSWSObject* pObject,
         pResistanceEffect->m_nSubType =
             (pResistanceEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) |
             SUBTYPE_MAGICAL;
-        pResistanceEffect->SetInteger(0, nDamageFlags);
-        pResistanceEffect->SetInteger(1, nResistance);
-        pResistanceEffect->SetInteger(2, nAmount);
-        pResistanceEffect->SetInteger(3, nVulnerFlags);
-        pResistanceEffect->SetInteger(4, 1);
+        pResistanceEffect->SetInteger(RESISTANCE_INTEGER_TYPE, nDamageFlags);
+        pResistanceEffect->SetInteger(RESISTANCE_INTEGER_AMOUNT, nResistance);
+        pResistanceEffect->SetInteger(RESISTANCE_INTEGER_LIMIT, nAmount);
+        pResistanceEffect->SetInteger(RESISTANCE_INTEGER_VULNERABILITY_TYPE, nVulnerFlags);
+        pResistanceEffect->SetInteger(RESISTANCE_INTEGER_POWER_ATTACK_VULNERABLE, 1);
         pObject->ApplyEffect(pVisualEffect);
         pObject->ApplyEffect(pResistanceEffect);
     }
@@ -2468,7 +2469,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                         pClient->ServerToClientObjectId(oidCreator))
                     {
                         pClient->AddFloatyText(
-                            pClient->ServerToClientObjectId(pCreature->GetId()), 0, nDamage);
+                            pClient->ServerToClientObjectId(pCreature->GetId()), CClientExoApp::FLOATY_TEXT_DAMAGE, nDamage);
                         pCreature->DoDamage(nDamage, TRUE);
                     }
                     else
@@ -2644,7 +2645,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                 CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
                 if (pClient->GetPlayerCreatureId() ==
                     pClient->ServerToClientObjectId(oidCreator))
-                    pClient->AddFloatyText(pClient->ServerToClientObjectId(pObject->GetId()), 0, nDamage);
+                    pClient->AddFloatyText(pClient->ServerToClientObjectId(pObject->GetId()), CClientExoApp::FLOATY_TEXT_DAMAGE, nDamage);
                 pObject->DoDamage(nDamage);
                 if (FALSE)
                 {
@@ -2808,7 +2809,7 @@ int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
             pPoison->GetINTEntry(nPoison, "DC_SAVE", &nDcSave);
             if (pCreature->SavingThrowRoll(CSWSCreature::SAVING_THROW_FORT,
                     nDcSave, CSWSCreature::SAVING_THROW_TYPE_POISON,
-                    pEffect->GetCreator()) != 0)
+                    pEffect->GetCreator()) != CSWSCreature::SAVING_THROW_RESULT_FAILED)
             {
                 if (pEffect->m_nSpellId == FORCE_POWER_AFFLICTION ||
                     pEffect->m_nSpellId == FORCE_POWER_PLAGUE)
@@ -2923,10 +2924,10 @@ int CSWSEffectListHandler::OnApplyHasteInternal(CSWSObject* pObject,
         pMovementEffect->SetInteger(0, 150);
         pObject->ApplyEffect(pMovementEffect, bLoadingModule);
         CGameEffect* pAcEffect = new CGameEffect(pEffect);
-        pAcEffect->SetInteger(0, 0);
-        pAcEffect->SetInteger(1, 4);
-        pAcEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        pAcEffect->SetInteger(5, DAMAGE_FLAG_PHYSICAL);
+        pAcEffect->SetInteger(AC_INTEGER_TYPE, 0);
+        pAcEffect->SetInteger(AC_INTEGER_BONUS, 4);
+        pAcEffect->SetInteger(AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+        pAcEffect->SetInteger(AC_INTEGER_DAMAGE_FLAGS, DAMAGE_FLAG_PHYSICAL);
         pAcEffect->m_nType = EFFECT_AC_INCREASE;
         pObject->ApplyEffect(pAcEffect, bLoadingModule);
         pCreature->m_bSlowed = FALSE;
@@ -2961,17 +2962,17 @@ int CSWSEffectListHandler::OnApplySlowInternal(CSWSObject* pObject,
         pMovementEffect->SetInteger(0, 50);
         pObject->ApplyEffect(pMovementEffect, bLoadingModule);
         CGameEffect* pAcEffect = new CGameEffect(pEffect);
-        pAcEffect->SetInteger(0, 0);
-        pAcEffect->SetInteger(1, 2);
-        pAcEffect->SetInteger(2, g_pRules->m_nNumRaces);
-        pAcEffect->SetInteger(5, DAMAGE_FLAG_PHYSICAL);
+        pAcEffect->SetInteger(AC_INTEGER_TYPE, 0);
+        pAcEffect->SetInteger(AC_INTEGER_BONUS, 2);
+        pAcEffect->SetInteger(AC_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+        pAcEffect->SetInteger(AC_INTEGER_DAMAGE_FLAGS, DAMAGE_FLAG_PHYSICAL);
         pAcEffect->m_nType = EFFECT_AC_DECREASE;
         pObject->ApplyEffect(pAcEffect, bLoadingModule);
         CGameEffect* pAttackEffect = new CGameEffect(pEffect);
         pAttackEffect->m_nType = EFFECT_ATTACK_DECREASE;
-        pAttackEffect->SetInteger(0, 2);
-        pAttackEffect->SetInteger(1, 0);
-        pAttackEffect->SetInteger(2, g_pRules->m_nNumRaces);
+        pAttackEffect->SetInteger(ATTACK_INTEGER_BONUS, 2);
+        pAttackEffect->SetInteger(ATTACK_INTEGER_WEAPON, 0);
+        pAttackEffect->SetInteger(ATTACK_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
         pObject->ApplyEffect(pAttackEffect, bLoadingModule);
         CGameEffect* pSaveEffect = new CGameEffect(pEffect);
         pSaveEffect->SetInteger(0, 2);
@@ -3450,7 +3451,7 @@ int CSWSEffectListHandler::OnApplyTimestop(CSWSObject* pObject,
     {
         g_pAppManager->GetServerExoApp()->AddToExclusionList(pObject->GetId(),
                                                              1);
-        g_pAppManager->GetServerExoApp()->TogglePauseState(1);
+        g_pAppManager->GetServerExoApp()->TogglePauseState(CServerExoAppInternal::PAUSE_STATE_PAUSED);
     }
     else if (g_pAppManager->GetServerExoApp()->GetActivePauseState() == 1)
     {
@@ -3483,7 +3484,7 @@ int CSWSEffectListHandler::OnApplyTimestop(CSWSObject* pObject,
 int CSWSEffectListHandler::OnRemoveTimestop(CSWSObject* pObject,
                                             CGameEffect* pEffect)
 {
-    g_pAppManager->GetServerExoApp()->TogglePauseState(1);
+    g_pAppManager->GetServerExoApp()->TogglePauseState(CServerExoAppInternal::PAUSE_STATE_PAUSED);
     g_pAppManager->GetServerExoApp()->RemoveFromExclusionList(pObject->GetId(),
                                                             1);
     return 1;
@@ -3801,9 +3802,9 @@ int CSWSEffectListHandler::OnApplyNegativeLevel(CSWSObject* pObject,
 
         CGameEffect* pNewEffect = new CGameEffect(pEffect);
         pNewEffect->m_nType = EFFECT_ATTACK_DECREASE;
-        pNewEffect->SetInteger(0, pEffect->GetInteger(0));
-        pNewEffect->SetInteger(1, 0);
-        pNewEffect->SetInteger(2, g_pRules->m_nNumRaces);
+        pNewEffect->SetInteger(ATTACK_INTEGER_BONUS, pEffect->GetInteger(0));
+        pNewEffect->SetInteger(ATTACK_INTEGER_WEAPON, 0);
+        pNewEffect->SetInteger(ATTACK_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
         pCreature->ApplyEffect(pNewEffect, bLoadingModule);
 
         pNewEffect = new CGameEffect(pEffect);
@@ -4840,17 +4841,17 @@ BOOL CSWSEffectListHandler::OnApplyPureEvilPowers(CSWSObject* pObject,
                 {
                     pBonusEffect = new CGameEffect(pEffect);
                     pBonusEffect->m_nType = EFFECT_DAMAGE_INCREASE;
-                    pBonusEffect->SetInteger(0, PURE_EVIL_DAMAGE_BONUS);
-                    pBonusEffect->SetInteger(1, CSWSCreatureStats::ALIGNMENT_EVIL);
-                    pBonusEffect->SetInteger(2, g_pRules->m_nNumRaces);
-                    pBonusEffect->SetInteger(5, DAMAGE_EFFECT_WEAPON_FIRST);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_BONUS, PURE_EVIL_DAMAGE_BONUS);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_TYPE, CSWSCreatureStats::ALIGNMENT_EVIL);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_WEAPON, DAMAGE_EFFECT_WEAPON_FIRST);
                     pCreature->CSWSObject::ApplyEffect(pBonusEffect);
                     pBonusEffect = new CGameEffect(pEffect);
                     pBonusEffect->m_nType = EFFECT_DAMAGE_INCREASE;
-                    pBonusEffect->SetInteger(0, PURE_EVIL_DAMAGE_BONUS);
-                    pBonusEffect->SetInteger(1, CSWSCreatureStats::ALIGNMENT_EVIL);
-                    pBonusEffect->SetInteger(2, g_pRules->m_nNumRaces);
-                    pBonusEffect->SetInteger(5, DAMAGE_EFFECT_WEAPON_SECOND);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_BONUS, PURE_EVIL_DAMAGE_BONUS);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_TYPE, CSWSCreatureStats::ALIGNMENT_EVIL);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->m_nNumRaces);
+                    pBonusEffect->SetInteger(DAMAGE_INTEGER_WEAPON, DAMAGE_EFFECT_WEAPON_SECOND);
                     pCreature->CSWSObject::ApplyEffect(pBonusEffect);
                 }
                 else if (nClass == CSWClass::CCLASS_JEDISENTINEL ||
@@ -6735,7 +6736,7 @@ int CSWSEffectListHandler::OnApplySanctuary(CSWSObject* pObject,
                     {
                         if (pOther->SavingThrowRoll(
                                 CSWSCreature::SAVING_THROW_WILL, nDC, CSWSCreature::SAVING_THROW_TYPE_NONE,
-                                pCreature->GetId()) == 0)
+                                pCreature->GetId()) == CSWSCreature::SAVING_THROW_RESULT_FAILED)
                         {
                             pCreature->PacifyCreature(pOther->GetId());
                             pNode->m_nSanctuary = CSWVisibilityNode::SANCTUARY_SAVE_FAILED;

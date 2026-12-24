@@ -80,6 +80,7 @@ public:
 class CSWGuiCustomPanel : public CSWGuiPanel
 {
 public:
+    static const unsigned long STRREF_CONFIRM_CANCEL = 109863;
     CSWGuiCustomPanel(CSWGuiManager* pManager, CSWCCreature* pCreature);
     void SetParentPanel(CSWGuiPanel* pParent);
     void CancelledByChild();

@@ -15,12 +15,12 @@
 #ifndef _XBOX
 void CSWGuiPortraitCharGen::OnLeftArrowPressed(CSWGuiControl* pControl)  // PC 0x006D2FC0 GOG 0x006D2D50
 {
-    HandleInputEvent(GUIEVENT_LEFT, 1);
+    HandleInputEvent(GUIEVENT_DPAD_LEFT, 1);
 }
 // PC 0x006D2FD0 GOG 0x006D2D60
 void CSWGuiPortraitCharGen::OnRightArrowPressed(CSWGuiControl* pControl)
 {
-    HandleInputEvent(GUIEVENT_RIGHT, 1);
+    HandleInputEvent(GUIEVENT_DPAD_RIGHT, 1);
 }
 #endif
 // PC 0x0076AAC0 GOG 0x0076A8E0 Xbox 0x00145830
@@ -55,11 +55,11 @@ void CSWGuiPortraitCharGen::OnSelectDisplayButton()
     m_pManager->PopModalPanel();
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
-    if (m_nParentType == 1)
+    if (m_nParentType == CSWGuiNameChargen::PARENT_QUICK)
     {
         ((CSWGuiQuickPanel*)m_pParentPanel)->PortraitCreationCompleted();
     }
-    else if (m_nParentType == 2)
+    else if (m_nParentType == CSWGuiNameChargen::PARENT_CUSTOM)
     {
         ((CSWGuiCustomPanel*)m_pParentPanel)->PortraitCreationCompleted();
     }
@@ -181,11 +181,11 @@ void CSWGuiPortraitCharGen::HandleCancelButton()
         m_pManager->PopModalPanel();
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
-        if (m_nParentType == 1)
+        if (m_nParentType == CSWGuiNameChargen::PARENT_QUICK)
         {
             ((CSWGuiQuickPanel*)m_pParentPanel)->CancelledByChild();
         }
-        else if (m_nParentType == 2)
+        else if (m_nParentType == CSWGuiNameChargen::PARENT_CUSTOM)
         {
             ((CSWGuiCustomPanel*)m_pParentPanel)->CancelledByChild();
         }
@@ -227,26 +227,26 @@ void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnSelectDisplayButton();
             break;
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case 47:
-        case 53:
-        case 63:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_LEFT_TRIGGER:
+        case GUIEVENT_LEFT_STICK_LEFT:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             HandleLeftButton();
             break;
-        case 48:
-        case 54:
-        case 64:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_RIGHT_TRIGGER:
+        case GUIEVENT_LEFT_STICK_RIGHT:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             HandleRightButton();
             break;
         }
@@ -397,21 +397,21 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
 #ifndef _XBOX
     CSWGuiButton* pButton = &m_btnBack;
     pButton->m_bFocusable = 0;
-    pButton->AddEvent(39, this,
+    pButton->AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiEventHandler)&CSWGuiPanel::OnBButtonPressed);
     pButton = &m_btnAccept;
     pButton->m_bFocusable = 0;
-    pButton->AddEvent(39, this,
+    pButton->AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiEventHandler)&CSWGuiPanel::OnAButtonPressed);
     pButton = &m_btnRight;
     pButton->m_bFocusable = 0;
     pButton->AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPortraitCharGen::OnRightArrowPressed);
     pButton = &m_btnLeft;
     pButton->m_bFocusable = 0;
     pButton->AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPortraitCharGen::OnLeftArrowPressed);
     UpdatePortraitButton();
 #endif

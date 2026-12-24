@@ -11,11 +11,11 @@ void CSWGuiExamine::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
-        case 40:
-        case 45:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             g_pAppManager->m_pClientExoApp->GetInGameGui()
                 ->HideExamineBox();
             return;

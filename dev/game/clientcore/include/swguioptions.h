@@ -37,6 +37,14 @@ public:
 
     void OnDownload(CSWGuiControl* pControl);
 
+    enum
+    {
+        STRREF_GAMEPLAY_DESCRIPTION = 42273,
+        STRREF_FEEDBACK_DESCRIPTION = 42274,
+        STRREF_AUTOPAUSE_DESCRIPTION = 42275,
+        STRREF_SOUND_DESCRIPTION = 42276,
+        STRREF_REPUBLIC_COMMANDO_DEMO = 136052
+    };
     enum { NUM_OPTIONS = 5 };
     CSWGuiButton m_btnOptions[NUM_OPTIONS];
     CSWGuiLabel m_lblDescription;
@@ -69,6 +77,12 @@ public:
 class CSWGuiOptionsFeedback : public CSWGuiPanel
 {
 public:
+#ifdef _XBOX
+    enum
+    {
+        STRREF_VIBRATION_DESCRIPTION = 42290
+    };
+#endif
 
     enum FeedbackOption
     {
@@ -138,6 +152,12 @@ public:
 class CSWGuiOptionsSound : public CSWGuiPanel
 {
 public:
+#ifdef _XBOX
+    enum
+    {
+        STRREF_BRIGHTNESS_DESCRIPTION = 42310
+    };
+#endif
     enum
     {
         STRREF_MUSIC_VOLUME_DESCRIPTION = 42311,
@@ -278,6 +298,16 @@ public:
 class CSWGuiOptionsGraphics : public CSWGuiPanel
 {
 public:
+#ifndef _XBOX
+    enum
+    {
+        STRREF_BRIGHTNESS_DESCRIPTION = 42310,
+        STRREF_RESOLUTION_DESCRIPTION = 48707,
+        STRREF_SHADOWS_DESCRIPTION = 48708,
+        STRREF_GRASS_DESCRIPTION = 48709,
+        STRREF_ADVANCED_GRAPHICS_DESCRIPTION = 48710
+    };
+#endif
     enum { STRREF_CANNOT_CHANGE_RESOLUTION = 115761 };
     enum { GAMMA_SLIDER_OFFSET = 15, GAMMA_SLIDER_MAX = 100 };
 

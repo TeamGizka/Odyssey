@@ -59,7 +59,7 @@ void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
         int nNext = m_lbMusic.m_nSelectedItem + 1;
         if (nNext >= nNumItems)
         {
-            nNext = 0;
+            nNext = GUIEVENT_MOUSE_ENTER;
         }
         pList->SetSelectedControl(nNext, FALSE);
     }
@@ -81,7 +81,7 @@ void CSWGuiTitleMusic::OnNextPicked(CSWGuiControl* pControl)
 void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
 {
     if (nState != 0 &&
-        (nEvent == GUIEVENT_CANCEL || nEvent == GUIEVENT_CANCEL_ALTERNATE))
+        (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON))
     {
         if (m_pStreamingSound->IsPlaying())
         {
@@ -89,7 +89,7 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
         }
         g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
         g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         m_pManager->PopModalPanel();
         m_pManager->RemovePanel(this);
     }
@@ -214,7 +214,7 @@ void CSWGuiTitleMusic::PopulateSongList()
         pButton->m_nIndex = nIndex;
         cExtent.m_nHeight = 36;
         pButton->SetExtent(cExtent);
-        pButton->AddEvent(GUIEVENT_ACTIVATE, this,
+        pButton->AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
         pButton->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (CSWGuiHandler)&CSWGuiTitleMusic::OnSongPicked);
@@ -247,27 +247,27 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     InitControl(m_sldVolume, "SLI_VOLUME", TRUE);
     StopLoadFromLayout();
 
-    m_btnPlay.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnPlay.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
     m_btnPlay.SetFocusable(FALSE);
     m_btnPlay.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnPlay.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnLoop.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnLoop.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnLoopPicked);
     m_btnLoop.SetFocusable(FALSE);
     m_btnLoop.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnLoop.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnStop.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnStop.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnStopPicked);
     m_btnStop.SetFocusable(FALSE);
     m_btnStop.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnStop.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnNext.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnNext.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnNextPicked);
     m_btnNext.SetFocusable(FALSE);
     m_btnNext.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnNext.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnBack.SetFocusable(FALSE);
     m_btnBack.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
@@ -276,17 +276,17 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     m_nVolume = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nMusicVolume;
     m_sldVolume.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnExitSlider);
-    m_sldVolume.AddEvent(1, this,
+    m_sldVolume.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                          (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldVolume.AddEvent(GUIEVENT_LEFT, this,
+    m_sldVolume.AddEvent(GUIEVENT_DPAD_LEFT, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnMoveVolumeSlider);
-    m_sldVolume.AddEvent(GUIEVENT_RIGHT, this,
+    m_sldVolume.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnMoveVolumeSlider);
-    m_sldVolume.AddEvent(GUIEVENT_LEFT_ALTERNATE, this,
+    m_sldVolume.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnMoveVolumeSlider);
-    m_sldVolume.AddEvent(GUIEVENT_RIGHT_ALTERNATE, this,
+    m_sldVolume.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnMoveVolumeSlider);
-    m_sldVolume.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_sldVolume.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiTitleMusic::OnMoveVolumeSlider);
     m_sldVolume.SetCurValue(m_nVolume);
     OnMoveVolumeSlider(&m_sldVolume);
@@ -444,9 +444,9 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (m_pStreamingSound->IsPlaying())
             {
                 m_pStreamingSound->Stop();
@@ -454,16 +454,16 @@ void CSWGuiTitleMusic::HandleInputEvent(int nEvent, int nState)
             g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
             g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
             g_pAppManager->GetClientExoApp()->EnableMainMenuIdleTimer();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_pManager->RemovePanel(this);
             break;
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             SelectNextSong(FALSE);
             break;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             SelectPreviousSong();
             break;
         }
@@ -546,22 +546,22 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     m_lblDownArrow.SetVisible(FALSE);
 
     m_btnPlay.SetVisible(TRUE);
-    m_btnPlay.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnPlay.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
     m_btnPlay.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
     m_btnPlay.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnPlay.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnLoop.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnLoop.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnLoopPicked);
     m_btnLoop.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
     m_btnLoop.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnLoop.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnStop.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnStop.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnStopPicked);
     m_btnStop.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
     m_btnStop.m_nClickSound = CSWGuiControl::GUISOUND_NONE;
     m_btnStop.m_nFocusSound = CSWGuiControl::GUISOUND_NONE;
-    m_btnNext.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnNext.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnNextPicked);
     m_btnNext.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
     m_btnNext.m_nClickSound = CSWGuiControl::GUISOUND_NONE;

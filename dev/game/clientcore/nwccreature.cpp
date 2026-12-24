@@ -4894,10 +4894,10 @@ void CSWCCreature::ForceMenuAction(unsigned long nAction,
             BOOL bTutorialResult;
             if (bFound)
                 bTutorialResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                    CClientExoApp::TUTORIAL_HOSTILE_FORCE_POWER, GetObjectId(), nClass, nAction);
+                    CClientExoApp::TUTORIAL_USE_HOSTILE_FORCE_POWER, GetObjectId(), nClass, nAction);
             else
                 bTutorialResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                    CClientExoApp::TUTORIAL_FORCE_POWER, GetObjectId(), nClass, nAction);
+                    CClientExoApp::TUTORIAL_USE_FRIENDLY_FORCE_POWER, GetObjectId(), nClass, nAction);
             if (!bTutorialResult)
             {
                 Vector vTarget;
@@ -5029,7 +5029,7 @@ void CSWCCreature::ActionMenuUseAttackFeat(unsigned long nFeat,
     {
         OBJECT_ID oidCreature = m_nId;
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-        if (!pClientExoApp->ShowTutorialWindow(0, oidCreature, OBJECT_INVALID,
+        if (!pClientExoApp->ShowTutorialWindow(TUTORIAL_USE_COMBAT_FEAT, oidCreature, OBJECT_INVALID,
                                                (unsigned short)nFeat))
         {
             PerformCombatFeat((unsigned short)nFeat, pTarget);
@@ -5464,11 +5464,11 @@ void CSWCCreature::ActionMenuSetMine(OBJECT_ID oidItem, CSWCCreature* pTarget)
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetMessage(XBOX_STRREF_CANNOT_SET_MINE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
-        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(pMessageBox, 1, TRUE);
+        g_pAppManager->m_pClientExoApp->GetSWGuiManager()->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
     oidItem &= ~OBJECT_LISTTYPE_MASK;
-    if (!g_pAppManager->m_pClientExoApp->ShowTutorialWindow(2, m_nId, oidItem, 0))
+    if (!g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_SET_MINE, m_nId, oidItem, 0))
     {
         CSWCMessage* pMessage = g_pAppManager->m_pClientExoApp->GetSWCMessage();
         if (pMessage != NULL)
@@ -5686,7 +5686,7 @@ void CSWCCreature::PartyMenuUseHostileItem(OBJECT_ID oidItem,
          pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_HOSTILE_USABLE_49))
     {
         CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-        if (pClientExoApp->ShowTutorialWindow(1, GetObjectId(),
+        if (pClientExoApp->ShowTutorialWindow(TUTORIAL_USE_GRENADE, GetObjectId(),
                                                pTarget->GetObjectId(), oidItem))
         {
             return;
@@ -6236,7 +6236,7 @@ void CSWCCreature::EvaluateNewWayPoints(int nWayPointCount, Vector* pWayPoints,
             }
         }
 
-        if (g_pAppManager->GetClientExoApp()->GetCaptureEvents() == 1)
+        if (g_pAppManager->GetClientExoApp()->GetCaptureEvents() == CClientExoAppInternal::CAPTURE_EVENTS_RECORD)
         {
             CExoString sEvent;
             sEvent.Format("%d %c %x %f %f %f\n",
@@ -7959,7 +7959,7 @@ void CSWCCreature::ActionMenuAttack(unsigned long nAction,
     if (g_pAppManager->GetClientExoApp()->GetAttackMashTutorialTimer() > 0)
     {
         bResult = g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-            CClientExoApp::TUTORIAL_ATTACK_MASH, pInstigator->GetObjectId(), GetObjectId(), 0);
+            CClientExoApp::TUTORIAL_ATTACK_BUTTON_MASH, pInstigator->GetObjectId(), GetObjectId(), 0);
         if (bResult)
         {
             return;

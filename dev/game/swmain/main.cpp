@@ -2882,7 +2882,7 @@ void HandleLoadError(unsigned long nError)  // Xbox 0x00011C30
 {
     CSWGuiMessageBox* pBox = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pBox->DisplayLoadError(nError);
-    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pBox, 1, TRUE);
+    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(pBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     g_pExoInput->SetActive(TRUE);
     g_pAppManager->GetClientExoApp()->EnableInput();
     g_pAppManager->GetClientExoApp()->SetInputClass(2);

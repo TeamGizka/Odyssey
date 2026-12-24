@@ -10,6 +10,10 @@ class CSWGuiManager;
 class CSWGuiInGameOptions : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_CONFIRM_QUIT = 42348
+    };
 #ifdef _XBOX
     CSWGuiButton m_aOptions[7];
 #else
@@ -55,19 +59,25 @@ public:
 #ifndef _XBOX
     void SetActiveButton(int);
 #endif
-#ifndef _XBOX
     enum
     {
         STRREF_DESC_LOAD_GAME = 42300,
         STRREF_DESC_SAVE_GAME = 42301,
         STRREF_DESC_GAMEPLAY = 42273,
+#ifdef _XBOX
+        STRREF_DESC_FEEDBACK = 42274,
+#else
         STRREF_DESC_FEEDBACK = 136314,
+#endif
         STRREF_DESC_AUTOPAUSE = 42275,
+#ifdef _XBOX
+        STRREF_DESC_SOUND = 42276,
+#else
         STRREF_DESC_GRAPHICS = 48687,
         STRREF_DESC_SOUND = 48688,
+#endif
         STRREF_DESC_QUIT = 42302
     };
-#endif
     CSWGuiInGameOptions(CSWGuiManager*);
 };
 

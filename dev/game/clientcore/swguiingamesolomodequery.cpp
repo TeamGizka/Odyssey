@@ -51,10 +51,10 @@ void CSWGuiInGameSoloModeQuery::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
-        case 45:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
 #ifndef _XBOX
-        case 502:
+        case SWGUI_MESSAGEEVENT_OK:
 #endif
         {
             CSWCCreature* pPlayerCreature =
@@ -65,10 +65,10 @@ void CSWGuiInGameSoloModeQuery::HandleInputEvent(int nEvent, int nState)
                 pPlayerCreature->PerformSkill(2, 0, pPlayerCreature->m_nId);
             }
         }
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifndef _XBOX
-        case 503:
+        case SWGUI_MESSAGEEVENT_CANCEL:
 #endif
             (g_pAppManager->m_pClientExoApp->GetInGameGui())
                 ->HideSoloMode();

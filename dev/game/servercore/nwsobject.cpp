@@ -173,15 +173,15 @@ BOOL CScriptLocation::SaveLocation(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004F4660 GOG 0x00503E50 Xbox 0x001A2A80
 BOOL CLoopingVisualEffect::GetIsBeam(unsigned short nVisualEffectId)
 {
-    return nVisualEffectId == 2037 || nVisualEffectId == 2038 ||
-           nVisualEffectId == 6000 || nVisualEffectId == 2026 ||
-           nVisualEffectId == 2027 || nVisualEffectId == 2028 ||
-           nVisualEffectId == 2049 || nVisualEffectId == 2050 ||
-           nVisualEffectId == 2051 || nVisualEffectId == 2052 ||
-           nVisualEffectId == 2053 || nVisualEffectId == 4037 ||
-           nVisualEffectId == 2029 || nVisualEffectId == 2061 ||
-           nVisualEffectId == 2065 || nVisualEffectId == 2066 ||
-           nVisualEffectId == 2068 || nVisualEffectId == 2069;
+    return nVisualEffectId == VFX_BEAM_LIGHTNING_DARK_S || nVisualEffectId == VFX_BEAM_LIGHTNING_DARK_L ||
+           nVisualEffectId == CSWSEffectListHandler::VFX_IMP_MIRV || nVisualEffectId == VFX_BEAM_DEATH_FIELD_TENTACLE ||
+           nVisualEffectId == VFX_BEAM_DROID_DISABLE || nVisualEffectId == VFX_BEAM_DROID_DESTROY ||
+           nVisualEffectId == VFX_BEAM_ION_RAY_01 || nVisualEffectId == VFX_BEAM_ION_RAY_02 ||
+           nVisualEffectId == VFX_BEAM_COLD_RAY || nVisualEffectId == VFX_BEAM_STUN_RAY ||
+           nVisualEffectId == VFX_BEAM_FLAME_SPRAY || nVisualEffectId == VFX_COM_FORCE_RESISTED ||
+           nVisualEffectId == VFX_BEAM_DRAIN_LIFE || nVisualEffectId == VFX_BEAM_FORCE_STORM_ARC ||
+           nVisualEffectId == VFX_BEAM_DROID_STUN || nVisualEffectId == VFX_BEAM_SHOCK ||
+           nVisualEffectId == VFX_BEAM_POISON_SPRAY || nVisualEffectId == VFX_BEAM_PLASMA_SPRAY;
 }
 // PC 0x004F46E0 GOG 0x00503ED0 Xbox 0x001A2B00
 BOOL CLoopingVisualEffect::GetIsBeam()
@@ -333,10 +333,10 @@ void CSWSObject::SetPortraitId(unsigned short nPortraitId)
 // PC 0x004F4B70 GOG 0x00504360 Xbox 0x001A2F20
 BOOL CSWSObject::AnimationStationary(unsigned short nAnimation)
 {
-    return nAnimation != 10002 && nAnimation != 10003 && nAnimation != 10004 &&
-           nAnimation != 10078 && nAnimation != 10079 && nAnimation != 10085 &&
-           nAnimation != 10084 && nAnimation != 10087 && nAnimation != 10086 &&
-           nAnimation != 10093 && nAnimation != 10094 && nAnimation != 10133;
+    return nAnimation != CREATURE_ANIMATION_WALK && nAnimation != CREATURE_ANIMATION_WALK_BACKWARD && nAnimation != CREATURE_ANIMATION_RUN &&
+           nAnimation != CREATURE_ANIMATION_FOOTSTEP_MOVE_10078 && nAnimation != CREATURE_ANIMATION_FOOTSTEP_MOVE_10079 && nAnimation != CREATURE_ANIMATION_FOOTSTEP_MOVE_10085 &&
+           nAnimation != CREATURE_ANIMATION_FOOTSTEP_MOVE_10084 && nAnimation != CREATURE_ANIMATION_FOOTSTEP_MOVE_10087 && nAnimation != CREATURE_ANIMATION_FOOTSTEP_MOVE_10086 &&
+           nAnimation != CREATURE_ANIMATION_INJURED_WALK && nAnimation != CREATURE_ANIMATION_INJURED_RUN && nAnimation != CREATURE_ANIMATION_STEALTH_WALK;
 }
 // PC 0x004F4BD0 GOG 0x005043C0 Xbox 0x001A2F80
 short CSWSObject::GetCurrentHitPoints(BOOL bBaseOnly)
@@ -823,7 +823,7 @@ BOOL CSWSObject::AddOpenDoorAction(OBJECT_ID oidDoor, BOOL bSuccess)
         return FALSE;
     }
 
-    AddAction(0x14, 0xffff, ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bSuccess, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+    AddAction(ACTION_OPEN_DOOR, ACTION_GROUP_NEW, ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bSuccess, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
               0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -835,7 +835,7 @@ BOOL CSWSObject::AddCloseDoorAction(OBJECT_ID oidDoor, BOOL bSuccess)
         return FALSE;
     }
 
-    AddAction(0x15, 0xffff, ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bSuccess, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+    AddAction(ACTION_CLOSE_DOOR, ACTION_GROUP_NEW, ACTION_PARAM_OBJECT, &oidDoor, ACTION_PARAM_INTEGER, &bSuccess, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
               0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -859,7 +859,7 @@ BOOL CSWSObject::AddUnlockObjectAction(OBJECT_ID oidObject,
         return FALSE;
     }
 
-    AddAction(0x26, 0xffff, ACTION_PARAM_OBJECT, &oidObject, ACTION_PARAM_OBJECT, &oidKey, ACTION_PARAM_INTEGER, &nActivePropertyIndex, 0, NULL, 0, NULL,
+    AddAction(ACTION_UNLOCK_OBJECT, ACTION_GROUP_NEW, ACTION_PARAM_OBJECT, &oidObject, ACTION_PARAM_OBJECT, &oidKey, ACTION_PARAM_INTEGER, &nActivePropertyIndex, 0, NULL, 0, NULL,
               0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -881,7 +881,7 @@ BOOL CSWSObject::AddLockObjectAction(OBJECT_ID oidObject)
         return FALSE;
     }
 
-    AddAction(0x27, 0xffff, ACTION_PARAM_OBJECT, &oidObject, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+    AddAction(ACTION_LOCK_OBJECT, ACTION_GROUP_NEW, ACTION_PARAM_OBJECT, &oidObject, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
               0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -893,7 +893,7 @@ BOOL CSWSObject::AddDoorSaberAction(OBJECT_ID oidDoor)
         return FALSE;
     }
 
-    AddAction(ACTION_DOOR_SABER, 0xffff, ACTION_PARAM_OBJECT, &oidDoor, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+    AddAction(ACTION_DOOR_SABER, ACTION_GROUP_NEW, ACTION_PARAM_OBJECT, &oidDoor, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
               0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -916,7 +916,7 @@ BOOL CSWSObject::AddSwitchWeaponsAction(BOOL bInstant)
         if (pCreature->m_bCombatState != TRUE &&
             !pCreature->m_pcCombatRound->GetActionPending())
         {
-            pCreature->ActionManager(4);
+            pCreature->ActionManager(ACTION_MANAGER_COMBAT);
         }
         if (pCreature->m_lQueuedActions.GetHead() != NULL)
         {
@@ -1007,7 +1007,7 @@ CSWSObject::CSWSObject(unsigned char nObjectType, OBJECT_ID oidObject,
     for (int j = 0; j < LAST_DAMAGE_TYPE_COUNT; j++)
         m_pLastDamageAmounts[j] = -1;
     m_nAttackType = 0;
-    m_nAttackMode = 0;
+    m_nAttackMode = SWSOBJECT_COMBAT_MODE_NONE;
     m_oidLastWeaponAttackedWith = OBJECT_INVALID;
     m_bPlotObject = FALSE;
     m_nNextGroupId = 0;
@@ -2052,7 +2052,7 @@ unsigned short CSWSObject::GetActionByGroupId(unsigned short nGroupId,  // PC 0x
 
     if (m_lQueuedActions.GetHeadPos() == NULL)
     {
-        return 0xffff;
+        return ACTION_TYPE_INVALID;
     }
 
     CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
@@ -2459,7 +2459,7 @@ void CSWSObject::ClearAllActions(BOOL bClearAll)
         if (AsSWSCreature() != NULL)
         {
             AsSWSCreature()->m_pcPathfindInformation->ResetAtEndOfPath();
-            AsSWSCreature()->m_nAnimationState = 1;
+            AsSWSCreature()->m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
             AsSWSCreature()->m_oidAttemptedMovementTarget = OBJECT_INVALID;
             AsSWSCreature()->m_pcPathfindInformation->SetBlockingCreature(OBJECT_INVALID);
             if (bClearAll)
@@ -3848,18 +3848,18 @@ void CSWSObject::SetLastHostileActor(OBJECT_ID oidActor, BOOL bForce)
 // Dead code: not in the PC executable
 BOOL CSWSObject::AnimationPause(unsigned short nAnimation)
 {
-    return nAnimation == 10000 || nAnimation == 10092;
+    return nAnimation == CREATURE_ANIMATION_LOOPING_PAUSE || nAnimation == CREATURE_ANIMATION_INJURED_IDLE;
 }
 // PC 0x004F5DB0 GOG 0x005055A0 Xbox 0x001A4180
 BOOL CSWSObject::AnimationWalking(unsigned short nAnimation)
 {
-    return nAnimation == 10002 || nAnimation == 10093 || nAnimation == 10133;
+    return nAnimation == CREATURE_ANIMATION_WALK || nAnimation == CREATURE_ANIMATION_INJURED_WALK || nAnimation == CREATURE_ANIMATION_STEALTH_WALK;
 }
 
 // Dead code: not in the PC executable
 BOOL CSWSObject::AnimationRunning(unsigned short nAnimation)
 {
-    return nAnimation == 10004 || nAnimation == 10094;
+    return nAnimation == CREATURE_ANIMATION_RUN || nAnimation == CREATURE_ANIMATION_INJURED_RUN;
 }
 // PC 0x004F5DE0 GOG 0x005055D0 Xbox 0x001A41B0
 void CSWSObject::SetDirtyFlag(unsigned long nFlag)

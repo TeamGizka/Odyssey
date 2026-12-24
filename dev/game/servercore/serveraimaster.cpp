@@ -559,7 +559,7 @@ BOOL CServerAIMaster::RemoveObject(CSWSObject* pObject)
 {
     int nAILevel = pObject->m_nAILevel;
 
-    if (nAILevel <= 4 && nAILevel >= 0)
+    if (nAILevel <= AI_LEVEL_PARTY_CREATURE && nAILevel >= 0)
     {
         BOOL bRemoved = m_apGameAIList[nAILevel].RemoveObject(pObject->m_nId);
 
@@ -940,7 +940,7 @@ CServerAIMaster::CServerAIMaster()
 // PC 0x004DE0B0 GOG 0x004DE1D0 Xbox 0x001730E0
 BOOL CServerAIMaster::AddObject(CSWSObject* pObject, int nAILevel)
 {
-    if (nAILevel > 4 || nAILevel < 0 || pObject == NULL)
+    if (nAILevel > AI_LEVEL_PARTY_CREATURE || nAILevel < 0 || pObject == NULL)
     {
         return FALSE;
     }
@@ -962,7 +962,7 @@ BOOL CServerAIMaster::SetAILevel(CSWSObject* pObject, int nAILevel)
         return TRUE;
     }
 
-    if (nAILevel <= 4 && nAILevel >= 0)
+    if (nAILevel <= AI_LEVEL_PARTY_CREATURE && nAILevel >= 0)
     {
         return AddObject(pObject, nAILevel);
     }
@@ -1291,7 +1291,7 @@ void CServerAIMaster::UpdateState()
                     if (pObject->AsSWSCreature()->WalkUpdateLocation_QuickWalk(
                             FALSE) == CSWSObject::ACTION_COMPLETE)
                     {
-                        pObject->AsSWSCreature()->m_nAnimationState = 1;
+                        pObject->AsSWSCreature()->m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
                     }
                 }
             }

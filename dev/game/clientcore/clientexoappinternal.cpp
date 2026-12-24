@@ -90,10 +90,6 @@
 
 enum
 {
-    MOVIE_SKIP_EVENT_FIRST = 16,
-    MOVIE_SKIP_EVENT_SECOND = 17,
-    MOVIE_SKIP_EVENT_THIRD = 73,
-    MOVIE_SKIP_EVENT_FOURTH = 74,
     MOVIE_SKIP_COOLDOWN = 250,
     INPUT_CLASS_MOVIE = 5,
     STRREF_MOVIE_LOADING = 47863,
@@ -168,8 +164,8 @@ BOOL CClientExoAppInternal::Initialize()
         m_pGuiInGame->SetGlobalUnpauseableState(TRUE);
         g_pExoInput->ClearEvents();
 #ifdef _XBOX
-        g_pExoInput->CoolDownEvent(16, 250);
-        g_pExoInput->CoolDownEvent(17, 250);
+        g_pExoInput->CoolDownEvent(INPUT_EVENT_MOVIE_BACK_BUTTON, MOVIE_SKIP_COOLDOWN);
+        g_pExoInput->CoolDownEvent(INPUT_EVENT_MOVIE_B_BUTTON, MOVIE_SKIP_COOLDOWN);
 #endif
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL);
     }
@@ -563,117 +559,117 @@ void CClientExoAppInternal::SetCaptureEventPlayBackRate(int nRate)
 void CClientExoAppInternal::SetEventDescriptions()
 {
     g_pExoInput->ClearAllInputEventDescriptions();
-    g_pExoInput->CreateNewEvent(INPUT_KEY_RETURN, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->CreateNewEvent(GUIEVENT_KEY_RETURN, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_RETURN, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_KEY_RETURN, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_KEY_RETURN, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_KEY_RETURN, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_KEY_UP, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(GUIEVENT_KEY_RETURN, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_RETURN, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_RETURN, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(GUIEVENT_KEY_UP, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_UP_ARROW, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_KEY_UP, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_KEY_UP, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(INPUT_KEY_DOWN, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(GUIEVENT_KEY_UP, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_UP, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(GUIEVENT_KEY_DOWN, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_DOWN_ARROW, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_KEY_DOWN, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_KEY_DOWN, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(INPUT_KEY_LEFT, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(GUIEVENT_KEY_DOWN, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_DOWN, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(GUIEVENT_KEY_LEFT, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_LEFT_ARROW, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_KEY_LEFT, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_KEY_LEFT, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(INPUT_KEY_RIGHT, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(GUIEVENT_KEY_LEFT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_LEFT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(GUIEVENT_KEY_RIGHT, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_RIGHT_ARROW, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_KEY_RIGHT, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_KEY_RIGHT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_RIGHT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_RIGHT, INPUT_CONTEXT_DIALOG);
 #ifndef _XBOX
-    g_pExoInput->CreateNewEvent(INPUT_KEY_NUMPADENTER, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->CreateNewEvent(GUIEVENT_KEY_NUMPADENTER, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_NUMPADENTER, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_KEY_NUMPADENTER, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_KEY_NUMPADENTER, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_NUMPADENTER, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_KEY_NUMPADENTER, INPUT_CONTEXT_DIALOG);
 #endif
-    g_pExoInput->CreateNewEvent(INPUT_SCREENSHOT, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_SCREENSHOT, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_PRINTSCREEN, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_SCREENSHOT, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_SCREENSHOT, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_SCREENSHOT, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_SCREENSHOT, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->AddEvent(INPUT_SCREENSHOT, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_Y, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_SCREENSHOT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_SCREENSHOT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_SCREENSHOT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(INPUT_EVENT_SCREENSHOT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->AddEvent(INPUT_EVENT_SCREENSHOT, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_Y, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_Y, INPUT_CONTEXT_PC);
-    g_pExoInput->ScaleEvent(INPUT_JOYSTICK_Y, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_Y_BUTTON, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_Y, INPUT_CONTEXT_PC);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_Y, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_Y_BUTTON, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_Y_BUTTON, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_X, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_Y_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_X, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_X, INPUT_CONTEXT_PC);
-    g_pExoInput->ScaleEvent(INPUT_JOYSTICK_X, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_X_BUTTON, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_X, INPUT_CONTEXT_PC);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_X, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_X_BUTTON, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_X_BUTTON, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_SLIDER0, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_X_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_SLIDER0, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_SLIDER0, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_SLIDER0, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->ScaleEvent(INPUT_JOYSTICK_SLIDER0, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_SLIDER1, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER0, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER0, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_SLIDER0, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_SLIDER1, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_SLIDER1, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_SLIDER1, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->ScaleEvent(INPUT_JOYSTICK_SLIDER1, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(INPUT_JOYSTICK_BUTTON8, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_SLIDER1, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_EXIT, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_BUTTON8, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_JOYSTICK_BUTTON8, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_MINIGAME_MOUSE_X, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_EXIT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_EXIT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_MOUSE_X, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MINIGAME_MOUSE_X, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(INPUT_MINIGAME_MOUSE_Y, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_MOUSE_X, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_MOUSE_Y, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MINIGAME_MOUSE_Y, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(INPUT_MINIGAME_MOUSE_BUTTON0, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_MOUSE_Y, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_FIRE, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MINIGAME_MOUSE_BUTTON0, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(INPUT_MINIGAME_MOUSE_BUTTON1, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_FIRE, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_FIRE_SECONDARY, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MINIGAME_MOUSE_BUTTON1, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(INPUT_MOUSE_X, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_FIRE_SECONDARY, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_X, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MOUSE_X, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_MOUSE_X, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_MOUSE_X, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_MOUSE_X, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_MOUSE_Y, CExoInput::EVENT_TYPE_RELATIVE,
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_X, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_X, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_X, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_X, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_Y, CExoInput::EVENT_TYPE_RELATIVE,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Y, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Y, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Y, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Y, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_MOUSE_BUTTON0, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_Y, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_Y, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_Y, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_Y, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_LEFT, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON0, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON0, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON0, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON0, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_MOUSE_BUTTON1, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_LEFT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_LEFT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_LEFT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_LEFT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_RIGHT, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON1, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON1, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON1, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON1, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(INPUT_MOUSE_BUTTON2, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_RIGHT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_RIGHT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_RIGHT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_RIGHT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_MIDDLE, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_BUTTON2, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON2, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON2, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->AddEvent(INPUT_MOUSE_BUTTON2, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_MIDDLE, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_MIDDLE, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_MIDDLE, INPUT_CONTEXT_PC);
 #ifndef _XBOX
-    g_pExoInput->CreateNewEvent(INPUT_MOUSE_Z, CExoInput::EVENT_TYPE_BUTTON,
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_WHEEL, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_ZAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Z, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Z, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_PC);
 #endif
-    g_pExoInput->AddEvent(INPUT_MOUSE_Z, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(INPUT_MOUSE_Z, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_FREE_LOOK);
 
     CExoIni cIni;
     CExoString sAction;
@@ -1574,7 +1570,7 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseIngame)
         fMouseY *= -1.0f;
 
-    float fTurn = min(1.0f, max(-1.0f, g_pExoInput->PollInput(CAMERA_TURN_INPUT, 0)));
+    float fTurn = min(1.0f, max(-1.0f, g_pExoInput->PollInput(INPUT_EVENT_CAMERA_ROTATE, INPUT_CLASS_GAME)));
     int nWidth = g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth;
     int nBorder = max(CAMERA_EDGE_MIN_PIXELS,
                       (int)(nWidth * ScreenFramePercentage));
@@ -3190,7 +3186,7 @@ void CClientExoAppInternal::DoPassiveSelection(float fDeltaTime)
                                         if (!m_bEnemySighted)
                                         {
                                             g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                                                CClientExoApp::TUTORIAL_ENEMY_SIGHTED, OBJECT_INVALID, OBJECT_INVALID, 0);
+                                                CClientExoApp::TUTORIAL_HOSTILE_CREATURE_ENCOUNTERED, OBJECT_INVALID, OBJECT_INVALID, 0);
                                             CClientOptions* pOptions = m_pClientOptions;
                                             if (pOptions->m_bAutopauseEnemySighted && !m_nCombatMode)
                                                 SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ENEMY_SIGHTED);
@@ -3349,7 +3345,7 @@ void CClientExoAppInternal::DoPassiveSelection(float fDeltaTime)
 CSWCObject* CClientExoAppInternal::SelectNearestObject(BOOL bNext,
                                                        unsigned char nFilter)
 {
-    ShowTutorialWindow(8, OBJECT_INVALID, OBJECT_INVALID, 0);
+    ShowTutorialWindow(TUTORIAL_USE_TRIGGERS_TO_CYCLE_THROUGH_TARGETS, OBJECT_INVALID, OBJECT_INVALID, 0);
 
     if (m_aNearestObjects.num == 0)
     {
@@ -3938,7 +3934,7 @@ CClientExoAppInternal::CClientExoAppInternal()
     m_pGuiLoadScreen = NULL;
     m_pLegalScreen = NULL;
     m_pServerInfo = NULL;
-    m_nInputClass = 0;
+    m_nInputClass = INPUT_CLASS_GAME;
     m_bPlayBackInputEnd = 0;
     m_bInputDisabled = FALSE;
     m_nCombatMode = 0;
@@ -4168,7 +4164,7 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x00648720
     m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+                             SWGUI_PANEL_FLAG_MODAL, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
     if (m_bMainMenuTransition == TRUE)
     {
@@ -4207,7 +4203,7 @@ void CClientExoAppInternal::DisplayStartScreen()  // Xbox 0x00028BC0
     PlayMovie("Trailer", nMovieResult, TRUE, FALSE);
 #endif
     m_pSWGuiManager->AddPanel(m_pStartupPanel,
-                              CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+                              SWGUI_PANEL_FLAG_MODAL, TRUE);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
 }
@@ -5946,8 +5942,8 @@ BOOL CClientExoAppInternal::PlayLoadModuleMovies()
             m_pGuiInGame->SetGlobalUnpauseableState(TRUE);
             g_pExoInput->ClearEvents();
 #ifdef _XBOX
-            g_pExoInput->CoolDownEvent(MOVIE_SKIP_EVENT_FIRST, MOVIE_SKIP_COOLDOWN);
-            g_pExoInput->CoolDownEvent(MOVIE_SKIP_EVENT_SECOND, MOVIE_SKIP_COOLDOWN);
+            g_pExoInput->CoolDownEvent(INPUT_EVENT_MOVIE_BACK_BUTTON, MOVIE_SKIP_COOLDOWN);
+            g_pExoInput->CoolDownEvent(INPUT_EVENT_MOVIE_B_BUTTON, MOVIE_SKIP_COOLDOWN);
 #endif
             g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL);
         }
@@ -6001,7 +5997,7 @@ void CClientExoAppInternal::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSa
                 Vector vBlack(0.0f, 0.0f, 0.0f);
                 m_pGuiInGame->StartGlobalFade(FALSE, 0.0f, 0.0f, vBlack);
             }
-            m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pSWGuiManager->AddPanel(m_pGuiLoadScreen, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
 
         SetInputActive(FALSE, FALSE);
@@ -6216,8 +6212,8 @@ int CClientExoAppInternal::PlayMovie(const CExoString& sMovie, int& nResult,  //
     }
 
     g_pExoInput->ClearEvents();
-    g_pExoInput->CoolDownEvent(MOVIE_SKIP_EVENT_FIRST, MOVIE_SKIP_COOLDOWN);
-    g_pExoInput->CoolDownEvent(MOVIE_SKIP_EVENT_SECOND, MOVIE_SKIP_COOLDOWN);
+    g_pExoInput->CoolDownEvent(INPUT_EVENT_MOVIE_BACK_BUTTON, MOVIE_SKIP_COOLDOWN);
+    g_pExoInput->CoolDownEvent(INPUT_EVENT_MOVIE_B_BUTTON, MOVIE_SKIP_COOLDOWN);
 
     do
     {
@@ -6302,7 +6298,7 @@ void CClientExoAppInternal::BeginIntro()  // PC 0x0064EDA0 GOG 0x0064EC50
                                                    LEGAL_SCREEN_MIN_SHOW_TIME);
         }
 
-        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, TRUE);
+        m_pSWGuiManager->AddPanel(m_pLegalScreen, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_pLegalScreen->SetImage("legal");
         m_pLegalScreen->SetImage("");
         m_pSWGuiManager->RemovePanel(m_pLegalScreen);
@@ -7360,7 +7356,7 @@ void CClientExoAppInternal::SetPausedByCombat(BOOL bPaused,
 #ifndef _XBOX
             m_bTogglePause = bPaused;
 #endif
-            if (nPauseType == PAUSE_REASON_CONTAINER)
+            if (nPauseType == CGuiInGame::PAUSE_REASON_CONTAINER)
                 return;
             if (bPaused == TRUE)
             {
@@ -7779,8 +7775,8 @@ void CClientExoAppInternal::StartPazaakGame(int nSideDeck, const CExoString& sEn
     CSWGuiPazaakStart* pPanel = new CSWGuiPazaakStart(m_pSWGuiManager, nWager, nSideDeck,
                                                    bTutorial, oidOpponent);
     SetInputClass(INPUT_CLASS_GUI, TRUE);
-    m_pSWGuiManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
-    m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_START);
+    m_pSWGuiManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
+    m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_FULLSCREEN_PANEL_ADDED);
 }
 // PC 0x0063EE40 GOG 0x0063ECB0 Xbox 0x000200C0
 void CClientExoAppInternal::EndPazaakGame(int nResult, int nWager,
@@ -7821,7 +7817,7 @@ void CClientExoAppInternal::EndPazaakGame(int nResult, int nWager,
     }
     if (g_pVirtualMachine != NULL && m_PazaakState.m_sEndScript[0] != 0)
         g_pVirtualMachine->RunScript(&m_PazaakState.m_sEndScript, OBJECT_INVALID, FALSE);
-    m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_PAZAAK_END);
+    m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_FULLSCREEN_PANEL_REMOVED);
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
 }
 // PC 0x0063EF70 GOG 0x0063EDE0 Xbox 0x000201F0
@@ -8000,7 +7996,7 @@ void CClientExoAppInternal::SetAutoPaused(BOOL bAuto, unsigned char nPauseType)
                 return;
             }
 
-            if (nPauseType == 9)
+            if (nPauseType == CClientExoApp::AUTOPAUSE_PARTY_MEMBER_KILLED)
             {
                 if (m_fEnemyAutoPauseCooldown > 0.0f)
                 {
@@ -8827,11 +8823,11 @@ void CClientExoAppInternal::StartCreditSequence(const Vector& vColor,  // PC 0x0
             {
                 if (m_bEvilEndingHackInProgress)
                 {
-                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    g_pGuiMan->AddPanel(pCredits, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
                 else
                 {
-                    g_pGuiMan->AddPanel(pCredits, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+                    g_pGuiMan->AddPanel(pCredits, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
                 }
             }
             pCredits->m_vColor = vColor;
@@ -9315,7 +9311,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x0064EF30 GOG 0x0064EDE0
         m_pGuiInGame->UpdateDialog();
         m_pGuiInGame->UpdateAreaTransitionGUI();
     }
-    if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == 4) &&
+    if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == INPUT_CLASS_FREE_LOOK) &&
         !m_nAreaNotReadyToDisplay && !m_pGuiInGame->IsGlobalFading() &&
         !m_pGuiInGame->IsGlobalFadeObscuring())
     {
@@ -9395,7 +9391,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x0064EF30 GOG 0x0064EDE0
 #ifdef _XBOX
             SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ENEMY_SIGHTED);
 #else
-            SetAutoPaused(TRUE, 1);
+            SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ENEMY_SIGHTED);
             SetAutoPaused(TRUE, m_nDelayedAutoPauseType);
             m_nDelayedAutoPauseType = AUTO_PAUSE_TYPE_UNSET;
 #endif
@@ -9552,9 +9548,9 @@ int CClientExoAppInternal::WaitForMovie()  // Xbox 0x00023440
                 {
                     unsigned long nEvent = aEvents[i].m_pDesc->m_nEvent;
                     if (aEvents[i].m_nValue &&
-                        (nEvent == MOVIE_SKIP_EVENT_FIRST || nEvent == MOVIE_SKIP_EVENT_SECOND ||
+                        (nEvent == INPUT_EVENT_MOVIE_BACK_BUTTON || nEvent == INPUT_EVENT_MOVIE_B_BUTTON ||
                          (m_PauseFlags.m_Bits.m_bAnyButtonSkipsMovie &&
-                          (nEvent == MOVIE_SKIP_EVENT_THIRD || nEvent == MOVIE_SKIP_EVENT_FOURTH))))
+                          (nEvent == INPUT_EVENT_MOVIE_A_BUTTON || nEvent == INPUT_EVENT_MOVIE_START_BUTTON))))
                     {
                         m_pMoviePlayer->SetFadeMsg(STRREF_MOVIE_SKIPPING);
                         while (m_pMoviePlayer->IsMoviePlaying())
@@ -9705,7 +9701,7 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,  // Xbox 0x0002DB
         if (g_pExoResMan->Exists("LEGALDX", RESTYPE_RIM))
             g_pExoResMan->AddResourceImageFile("RIMSXBOX:LEGALDX");
         m_pLegalScreen = new CSWGuiLegalScreen(m_pSWGuiManager, nLegalDisplayMinimum);
-        m_pSWGuiManager->AddPanel(m_pLegalScreen, 1, TRUE);
+        m_pSWGuiManager->AddPanel(m_pLegalScreen, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         (m_pLegalScreen)->SetImage("leclogo");
         g_pExoResMan->CacheResource("HD0:DATAXBOX\\dialogs", RESTYPE_BIF);
     }
@@ -9898,172 +9894,172 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,  // Xbox 0x0002DB
 
 void CClientExoAppInternal::SetEventDescriptions()  // Xbox 0x0001BA90
 {
-    g_pExoInput->CreateNewEvent(7, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(7, INPUT_CONTEXT_PC);
-    g_pExoInput->ScaleEvent(7, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(4, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(4, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(8, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(8, INPUT_CONTEXT_PC);
-    g_pExoInput->ScaleEvent(8, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(3, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(3, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(12, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(12, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(12, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->ScaleEvent(12, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(13, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(13, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(13, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->ScaleEvent(13, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(21, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON7, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(21, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(24, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(24, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(25, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(25, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(26, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON2, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(26, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(27, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON3, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(27, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(28, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON6, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(28, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(33, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON12, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(33, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(34, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON13, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(34, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(36, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON11, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(36, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(35, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON10, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(35, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(31, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(31, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->ScaleEvent(31, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(32, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(32, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->ScaleEvent(32, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(22, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(22, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->ScaleEvent(22, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(23, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(23, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->ScaleEvent(23, 1.0f, 1.0f);
-    g_pExoInput->CreateNewEvent(11, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(11, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(11, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(2, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON5, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(2, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(2, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(37, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON5, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(37, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(38, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(38, INPUT_CONTEXT_MINIGAME);
-    g_pExoInput->CreateNewEvent(45, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(45, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(45, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(16, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON9, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(16, INPUT_CONTEXT_MOVIE);
-    g_pExoInput->CreateNewEvent(17, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(17, INPUT_CONTEXT_MOVIE);
-    g_pExoInput->CreateNewEvent(73, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(73, INPUT_CONTEXT_MOVIE);
-    g_pExoInput->CreateNewEvent(74, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(74, INPUT_CONTEXT_MOVIE);
-    g_pExoInput->CreateNewEvent(47, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON10, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(47, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(47, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(47, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(47, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->SetEventRepeatable(47, 500, 20);
-    g_pExoInput->CreateNewEvent(48, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON11, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(48, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(48, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(48, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(48, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->SetEventRepeatable(48, 500, 20);
-    g_pExoInput->CreateNewEvent(49, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON12, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(49, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(49, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(49, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(49, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->SetEventRepeatable(49, 500, 20);
-    g_pExoInput->CreateNewEvent(50, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON13, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(50, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(50, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(50, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(50, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->SetEventRepeatable(50, 500, 20);
-    g_pExoInput->CreateNewEvent(51, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(51, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(51, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->SetEventRepeatable(51, 500, 20);
-    g_pExoInput->CreateNewEvent(52, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(52, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(52, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->SetEventRepeatable(52, 500, 20);
-    g_pExoInput->CreateNewEvent(55, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(55, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(55, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->SetEventRepeatable(55, 250, 20);
-    g_pExoInput->CreateNewEvent(56, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(56, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(56, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->SetEventRepeatable(56, 500, 20);
-    g_pExoInput->CreateNewEvent(39, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(39, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(39, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(39, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(39, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(40, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(40, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(40, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(40, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(40, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(41, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON2, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(41, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(41, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(41, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(41, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(42, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON3, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(42, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(42, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(42, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->AddEvent(42, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(43, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON4, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(43, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(43, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(44, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON5, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(44, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(44, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(46, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON9, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(46, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(46, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->CreateNewEvent(53, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON6, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(53, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(53, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->SetEventRepeatable(53, 500, 40);
-    g_pExoInput->CreateNewEvent(54, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON7, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(54, INPUT_CONTEXT_PC_GUI);
-    g_pExoInput->AddEvent(54, INPUT_CONTEXT_DIALOG);
-    g_pExoInput->SetEventRepeatable(54, 500, 40);
-    g_pExoInput->CreateNewEvent(15, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON14, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->CreateNewEvent(1, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON15, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(1, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(1, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(9, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON4, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(9, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(9, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(10, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON9, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(10, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(10, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->CreateNewEvent(6, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON6, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(6, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(6, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->SetEventRepeatable(6, 500, 60);
-    g_pExoInput->CreateNewEvent(5, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON7, CExoInput::INPUT_CONTROL_NONE);
-    g_pExoInput->AddEvent(5, INPUT_CONTEXT_PC);
-    g_pExoInput->AddEvent(5, INPUT_CONTEXT_FREE_LOOK);
-    g_pExoInput->SetEventRepeatable(5, 500, 60);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_Y, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_Y, INPUT_CONTEXT_PC);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_Y, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_Y_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_Y_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_X, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_X, INPUT_CONTEXT_PC);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_X, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_X_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_X_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_SLIDER0, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER0, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER0, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_SLIDER0, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_JOYSTICK_SLIDER1, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_JOYSTICK_SLIDER1, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_RIGHT_TRIGGER, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON7, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_RIGHT_TRIGGER, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_A_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_A_BUTTON, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_B_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_B_BUTTON, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_X_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON2, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_X_BUTTON, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_Y_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON3, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_Y_BUTTON, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_LEFT_TRIGGER, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON6, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_LEFT_TRIGGER, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_DPAD_UP, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON12, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_DPAD_UP, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_DPAD_DOWN, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON13, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_DPAD_DOWN, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_DPAD_RIGHT, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON11, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_DPAD_RIGHT, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_DPAD_LEFT, CExoInput::EVENT_TYPE_POLLED, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON10, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_DPAD_LEFT, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER1, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER1, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER1, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER0, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER0, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER0, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_JOYSTICK_X, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_JOYSTICK_X, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_MINIGAME_JOYSTICK_X, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_JOYSTICK_Y, CExoInput::EVENT_TYPE_RELATIVE, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_JOYSTICK_Y, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->ScaleEvent(INPUT_EVENT_MINIGAME_JOYSTICK_Y, 1.0f, 1.0f);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_EXIT, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_EXIT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_EXIT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_PAUSE, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON5, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_PAUSE, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_PAUSE, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_WHITE_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON5, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_WHITE_BUTTON, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MINIGAME_START_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MINIGAME_START_BUTTON, INPUT_CONTEXT_MINIGAME);
+    g_pExoInput->CreateNewEvent(GUIEVENT_START_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_START_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_START_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOVIE_BACK_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON9, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOVIE_BACK_BUTTON, INPUT_CONTEXT_MOVIE);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOVIE_B_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOVIE_B_BUTTON, INPUT_CONTEXT_MOVIE);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOVIE_A_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOVIE_A_BUTTON, INPUT_CONTEXT_MOVIE);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_MOVIE_START_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON8, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_MOVIE_START_BUTTON, INPUT_CONTEXT_MOVIE);
+    g_pExoInput->CreateNewEvent(GUIEVENT_DPAD_LEFT, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON10, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_LEFT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_LEFT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_LEFT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_LEFT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_DPAD_LEFT, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_DPAD_RIGHT, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON11, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_RIGHT, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_RIGHT, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_RIGHT, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_RIGHT, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_DPAD_RIGHT, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_DPAD_UP, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON12, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_UP, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_UP, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_UP, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_UP, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_DPAD_UP, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_DPAD_DOWN, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON13, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_DOWN, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_DOWN, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_DOWN, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_DPAD_DOWN, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_DPAD_DOWN, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_LEFT_STICK_Y, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_YAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_LEFT_STICK_Y, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_LEFT_STICK_Y, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_LEFT_STICK_Y, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_LEFT_STICK_X, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_XAXIS, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_LEFT_STICK_X, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_LEFT_STICK_X, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_LEFT_STICK_X, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_RIGHT_STICK_Y, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER0, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_RIGHT_STICK_Y, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_RIGHT_STICK_Y, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_RIGHT_STICK_Y, 250, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_RIGHT_STICK_X, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_SLIDER1, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_RIGHT_STICK_X, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_RIGHT_STICK_X, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_RIGHT_STICK_X, 500, 20);
+    g_pExoInput->CreateNewEvent(GUIEVENT_A_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON0, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_A_BUTTON, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_A_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_A_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_A_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(GUIEVENT_B_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON1, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_B_BUTTON, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_B_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_B_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_B_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(GUIEVENT_X_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON2, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_X_BUTTON, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_X_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_X_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_X_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(GUIEVENT_Y_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON3, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_Y_BUTTON, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(GUIEVENT_Y_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_Y_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->AddEvent(GUIEVENT_Y_BUTTON, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(GUIEVENT_BLACK_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON4, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_BLACK_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_BLACK_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(GUIEVENT_WHITE_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON5, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_WHITE_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_WHITE_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(GUIEVENT_BACK_BUTTON, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON9, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_BACK_BUTTON, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_BACK_BUTTON, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->CreateNewEvent(GUIEVENT_LEFT_TRIGGER, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON6, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_LEFT_TRIGGER, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_LEFT_TRIGGER, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_LEFT_TRIGGER, 500, 40);
+    g_pExoInput->CreateNewEvent(GUIEVENT_RIGHT_TRIGGER, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON7, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(GUIEVENT_RIGHT_TRIGGER, INPUT_CONTEXT_PC_GUI);
+    g_pExoInput->AddEvent(GUIEVENT_RIGHT_TRIGGER, INPUT_CONTEXT_DIALOG);
+    g_pExoInput->SetEventRepeatable(GUIEVENT_RIGHT_TRIGGER, 500, 40);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_RESTORE_CAMERA, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON14, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_FREE_LOOK, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON15, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_FREE_LOOK, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_FREE_LOOK, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_NEXT_CHARACTER, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON4, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_NEXT_CHARACTER, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_NEXT_CHARACTER, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_SOLO_MODE, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON9, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_SOLO_MODE, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_SOLO_MODE, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_PREVIOUS_TARGET, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON6, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_PREVIOUS_TARGET, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_PREVIOUS_TARGET, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->SetEventRepeatable(INPUT_EVENT_PREVIOUS_TARGET, 500, 60);
+    g_pExoInput->CreateNewEvent(INPUT_EVENT_NEXT_TARGET, CExoInput::EVENT_TYPE_BUTTON, CExoInput::INPUTDEVICE_JOYSTICKSTART, CExoInput::JOYSTICK_BUTTON7, CExoInput::INPUT_CONTROL_NONE);
+    g_pExoInput->AddEvent(INPUT_EVENT_NEXT_TARGET, INPUT_CONTEXT_PC);
+    g_pExoInput->AddEvent(INPUT_EVENT_NEXT_TARGET, INPUT_CONTEXT_FREE_LOOK);
+    g_pExoInput->SetEventRepeatable(INPUT_EVENT_NEXT_TARGET, 500, 60);
 }
 
 int CClientExoAppInternal::SetTexturePack(unsigned char nTexturePack, BOOL bApplyNow)  // Xbox 0x0001CCA0
@@ -10813,7 +10809,7 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // Xbox 0x000288
     m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
     SetInputClass(INPUT_CLASS_GUI);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+                             SWGUI_PANEL_FLAG_MODAL, TRUE);
     if (bScanContent)
     {
         MountDownloadedContent(FALSE, bScanContent);
@@ -11212,7 +11208,7 @@ BOOL CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
     }
     if (m_pGuiInGame != NULL)
         m_pGuiInGame->UpdateDialog();
-    if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == 4) &&
+    if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == INPUT_CLASS_FREE_LOOK) &&
         !m_nAreaNotReadyToDisplay && !m_pGuiInGame->IsGlobalFading() &&
         !m_pGuiInGame->IsGlobalFadeObscuring())
     {
@@ -11282,7 +11278,7 @@ BOOL CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
         m_fEnemyAutoPauseTimer -= DeltaT;
         if (m_fEnemyAutoPauseTimer <= 0.0f && !m_nCombatMode)
         {
-            SetAutoPaused(TRUE, 1);
+            SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ENEMY_SIGHTED);
             SetAutoPaused(TRUE, m_nDelayedAutoPauseType);
             m_nDelayedAutoPauseType = AUTO_PAUSE_TYPE_UNSET;
         }
@@ -11307,11 +11303,6 @@ BOOL CClientExoAppInternal::MainLoop()  // Xbox 0x0002F550
 #endif
 #ifdef _XBOX
 
-enum
-{
-    XBOX_CAMERA_TILT_INPUT = 12,
-    XBOX_CAMERA_TURN_INPUT = 13
-};
 #define XBOX_CAMERA_TILT_DEAD_ZONE 0.94f
 void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // Xbox 0x00022840
 {
@@ -11324,7 +11315,7 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // Xbox 0x00022840
     bool bKeepHistory = g_bKeepHistory;
     g_bKeepHistory = false;
     CAurCamera* pCamera = m_pModule->GetCamera();
-    float fTilt = g_pExoInput->PollInput(XBOX_CAMERA_TILT_INPUT, m_nInputClass);
+    float fTilt = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER0, m_nInputClass);
     if (fTilt > -XBOX_CAMERA_TILT_DEAD_ZONE && fTilt < XBOX_CAMERA_TILT_DEAD_ZONE)
         fTilt = 0.0f;
     if (fTilt != 0.0f)
@@ -11332,7 +11323,7 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // Xbox 0x00022840
     else
         m_bCameraTiltActive = FALSE;
     m_pModule->TiltCamera((CameraHorzAxisFlip ? 1 : -1) * fTilt);
-    float fTurn = -g_pExoInput->PollInput(XBOX_CAMERA_TURN_INPUT, m_nInputClass);
+    float fTurn = -g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER1, m_nInputClass);
     m_pModule->TurnCamera((CameraVertAxisFlip ? 1 : -1) * fTurn, fDeltaTime);
 
     if (m_fCameraZoom != 0.0f)

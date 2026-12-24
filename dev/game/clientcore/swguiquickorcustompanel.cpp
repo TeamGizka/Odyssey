@@ -50,24 +50,24 @@ void CSWGuiQuickOrCustomPanel::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case 58:
+        case GUIEVENT_RIGHT_STICK_DOWN:
         {
             CSWGuiControl* pList = &m_cDescriptionList;
-            pList->HandleInputEvent(GUIEVENT_DOWN, 1);
+            pList->HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
         }
         break;
-        case 57:
+        case GUIEVENT_RIGHT_STICK_UP:
         {
             CSWGuiControl* pList = &m_cDescriptionList;
-            pList->HandleInputEvent(GUIEVENT_UP, 1);
+            pList->HandleInputEvent(GUIEVENT_DPAD_UP, 1);
         }
         break;
         }
@@ -117,7 +117,7 @@ CSWGuiQuickOrCustomPanel::CSWGuiQuickOrCustomPanel(CSWGuiManager* pManager,
     InitControl(m_cQuickButton, "QUICK_CHAR_BTN", TRUE);
     InitControl(m_cCustomButton, "CUST_CHAR_BTN", TRUE);
     InitControl(m_cDescriptionList, "LB_DESC", TRUE);
-    m_cDescriptionList.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_cDescriptionList.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_cRightAnalog, "LBL_RANALOG", TRUE);
 #ifndef _XBOX
     InitControl(m_cBackButton, "BTN_BACK", TRUE);
@@ -126,29 +126,29 @@ CSWGuiQuickOrCustomPanel::CSWGuiQuickOrCustomPanel(CSWGuiManager* pManager,
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_cDescriptionList.m_pProtoItem;
     m_cDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_cQuickButton.AddEvent(
-        0, this,
+        GUIEVENT_MOUSE_ENTER, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnEnterQuickCharacterButton);
     m_cCustomButton.AddEvent(
-        0, this,
+        GUIEVENT_MOUSE_ENTER, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnEnterCustomCharacterButton);
     m_cQuickButton.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnSelectQuickCharacterButton);
     m_cCustomButton.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnSelectCustomCharacterButton);
     m_cQuickButton.AddEvent(
-        GUIEVENT_ACCEPT, this,
+        GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnSelectQuickCharacterButton);
     m_cCustomButton.AddEvent(
-        GUIEVENT_ACCEPT, this,
+        GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiQuickOrCustomPanel::OnSelectCustomCharacterButton);
     m_cQuickButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     m_cCustomButton.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_cBackButton;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this,
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
 #endif
     SetActiveControl(&m_cQuickButton, FALSE);

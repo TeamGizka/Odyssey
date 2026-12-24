@@ -13,13 +13,14 @@
 #include "swguiabilitieschargen.h"
 #include "swguiskillschargen.h"
 #include "nwccreature.h"
+#include "clientexoappinternal.h"
 // PC 0x00765CF0 GOG 0x00765CE0 Xbox 0x00140550
 void CSWGuiSkillsCharGen::OnPanelAdded()
 {
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0x11, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_SKILL_SCREEN_CHAR_GEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x00765D20 GOG 0x00765D10 Xbox 0x00140570
@@ -154,7 +155,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(nWarning);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
 
@@ -206,7 +207,7 @@ void CSWGuiSkillsCharGen::OnPlusButton()
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         pMessageBox->SetMessage(sMessage);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
 
@@ -244,10 +245,10 @@ void CSWGuiSkillsCharGen::OnAcceptButton()
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(TRUE);
-        pMessageBox->SetMessage(41815);
+        pMessageBox->SetMessage(STRREF_SKILL_POINTS_REMAINING);
         pMessageBox->SetCallback(
             this, (CSWGuiHandler)&CSWGuiSkillsCharGen::ConfirmAccept, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
     CompletePanel();
@@ -259,35 +260,35 @@ void CSWGuiSkillsCharGen::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case 47:
-        case 63:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_LEFT_STICK_LEFT:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             OnMinusButton();
             break;
-        case 48:
-        case 64:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_LEFT_STICK_RIGHT:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             OnPlusButton();
             break;
-        case 39:
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnAcceptButton();
             break;
-        case 42:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_Y_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnRecommendButton();
             break;
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
         }
     }
@@ -523,7 +524,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     InitControl(m_lblCostPoints, "COST_POINTS_LBL", TRUE);
     InitControl(m_lblClassSkill, "CLASSSKL_LBL", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #ifdef _XBOX
     InitControl(m_lblA, "LBL_A", TRUE);
     InitControl(m_lblB, "LBL_B", TRUE);
@@ -652,8 +653,8 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     m_nSelected = 0;
     for (int i = 0; i < 8; i++)
     {
-        m_btnPoints[i].AddEvent(CSWGuiControl::EVENT_ENTER, this, (CSWGuiHandler)&CSWGuiSkillsCharGen::OnEnterPointsButton);
-        m_btnPoints[i].AddEvent(CSWGuiControl::EVENT_EXIT, this,
+        m_btnPoints[i].AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiSkillsCharGen::OnEnterPointsButton);
+        m_btnPoints[i].AddEvent(GUIEVENT_MOUSE_EXIT, this,
             (CSWGuiHandler)&CSWGuiSkillsCharGen::OnExitPointsButton);
         m_btnPoints[i].m_nIndex = i;
         CSWGuiTextParams* pSkillText;
@@ -715,9 +716,9 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
         m_btnPlus[i].SetVisible(m_pCreature->GetStats()->GetSkillRank(i) != nMaxRank);
         m_btnMinus[i].SetFocusable(FALSE);
         m_btnPlus[i].SetFocusable(FALSE);
-        m_btnMinus[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_btnMinus[i].AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiSkillsCharGen::OnMinusButtonPushed);
-        m_btnPlus[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_btnPlus[i].AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiSkillsCharGen::OnPlusButtonPushed);
 #endif
         if (!m_bAllSkills)
@@ -744,13 +745,13 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     }
 #ifndef _XBOX
     m_btnAccept.SetFocusable(FALSE);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
     m_btnRecommended.SetFocusable(FALSE);
-    m_btnRecommended.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnRecommended.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     m_pCreature->GetStats()->AddSkillPointsPerLevel();

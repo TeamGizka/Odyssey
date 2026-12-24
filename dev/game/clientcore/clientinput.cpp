@@ -5,6 +5,7 @@
 #include "clientexoapp.h"
 #include "clientexoappinternal.h"
 #include "swguicustompanel.h"
+#include "swguidialog.h"
 #include "guiingame.h"
 #include "swguimaininterfacepc2.h"
 #include "clientoptions.h"
@@ -140,13 +141,13 @@ void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0066FD30
     pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions->m_bMouseLook)
     {
-        if (m_nInputClass != 2 && m_nInputClass != 3)
+        if (m_nInputClass != INPUT_CLASS_GUI && m_nInputClass != INPUT_CLASS_DIALOG)
         {
             bToggle = (bToggle == FALSE);
         }
     }
-    if ((!bToggle && m_nInputClass != 4) || m_nInputClass == 2 ||
-        m_nInputClass == 3)
+    if ((!bToggle && m_nInputClass != INPUT_CLASS_FREE_LOOK) || m_nInputClass == INPUT_CLASS_GUI ||
+        m_nInputClass == INPUT_CLASS_DIALOG)
     {
         if (nArg == 0)
         {
@@ -625,13 +626,13 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00670A20 GOG 0x006
     bToggle = g_bMouseCameraRotateToggle;
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook != 0)
     {
-        if (m_nInputClass != 2 && m_nInputClass != 3)
+        if (m_nInputClass != INPUT_CLASS_GUI && m_nInputClass != INPUT_CLASS_DIALOG)
         {
             bToggle = (bToggle == FALSE);
         }
     }
-    if ((!bToggle && m_nInputClass != 4) || m_nInputClass == 2 ||
-        m_nInputClass == 3)
+    if ((!bToggle && m_nInputClass != INPUT_CLASS_FREE_LOOK) || m_nInputClass == INPUT_CLASS_GUI ||
+        m_nInputClass == INPUT_CLASS_DIALOG)
     {
         pControl = m_pSWGuiManager->m_pMouseOverControl;
         if (pControl != NULL &&
@@ -682,7 +683,7 @@ void CClientExoAppInternal::HandleMouseClickInWorld()  // PC 0x00670840 GOG 0x00
                         CSWCObject* pObject = pGameObject->AsSWCObject();
                         if (pObject != NULL)
                         {
-                            m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
+                            m_pSWGuiManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
                             (pObject->*pAction->m_pfnAction)(pAction->m_nAction, pPlayer);
                         }
                     }
@@ -997,11 +998,11 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                 ChangeCharacterToNextLivingPartyMember(FALSE, TRUE, 1);
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->ChangeCharacter();
             }
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
         }
         break;
     case INPUT_EVENT_SOLO_MODE:
-    case INPUT_EVENT_SOLO_TOGGLE:
+    case GUIEVENT_SOLO:
         if (nValue != 0)
         {
             if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -1045,7 +1046,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                              m_pGuiInGame->ShowSWInGameGui(CGuiInGame::SCREEN_OPTIONS))
                     {
                         SetInputClass(INPUT_CLASS_GUI, TRUE);
-                        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_OPTIONS, OBJECT_INVALID, OBJECT_INVALID, 0);
+                        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PRESS_START, OBJECT_INVALID, OBJECT_INVALID, 0);
                         bHandled = TRUE;
                     }
                 }
@@ -1061,11 +1062,11 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, NULL, NULL);
                 pMessageBox->SetMessage(STRREF_PLAYER_DEAD);
-                m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pSWGuiManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
             }
             if (!bHandled && !bRestoredCamera)
-                m_pSWGuiManager->HandleInputEvent(180, 1);
+                m_pSWGuiManager->HandleInputEvent(GUIEVENT_KEY_ESCAPE, 1);
         }
         break;
     case INPUT_EVENT_SCREENSHOT:
@@ -1084,12 +1085,12 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                 SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             BOOL bPaused = GetPausedByCombat();
-            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
+            SetPausedByCombat(!bPaused, CGuiInGame::PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
                 g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
-            if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
+            if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE_GAME, OBJECT_INVALID, OBJECT_INVALID, 0))
                 break;
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
         }
         break;
     case INPUT_EVENT_RESTORE_CAMERA:
@@ -1132,8 +1133,8 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             }
         }
         break;
-    case INPUT_EVENT_MOVE_FORWARD:
-    case INPUT_EVENT_MOVE_BACK:
+    case INPUT_EVENT_JOYSTICK_X_BUTTON:
+    case INPUT_EVENT_JOYSTICK_Y_BUTTON:
     case INPUT_EVENT_CAMERA_LEFT:
     case INPUT_EVENT_CAMERA_RIGHT:
     case INPUT_EVENT_CAMERA_UP:
@@ -1166,7 +1167,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             {
                 SelectNearestObject(TRUE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
@@ -1188,18 +1189,18 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             {
                 SelectNearestObject(FALSE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
-    case INPUT_EVENT_EQUIP:
-    case INPUT_EVENT_INVENTORY:
-    case INPUT_EVENT_CHARACTER:
-    case INPUT_EVENT_ABILITIES:
-    case INPUT_EVENT_MESSAGES:
-    case INPUT_EVENT_JOURNAL:
-    case INPUT_EVENT_MAP:
-    case INPUT_EVENT_OPTIONS:
+    case GUIEVENT_MENU_EQUIPMENT:
+    case GUIEVENT_MENU_INVENTORY:
+    case GUIEVENT_MENU_CHARACTER:
+    case GUIEVENT_MENU_ABILITIES:
+    case GUIEVENT_MENU_MESSAGES:
+    case GUIEVENT_MENU_JOURNAL:
+    case GUIEVENT_MENU_MAP:
+    case GUIEVENT_MENU_OPTIONS:
         if (nValue != 0)
         {
             if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -1212,7 +1213,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             {
                 if (m_pGuiInGame->m_nGlobalDialogState == 0 && m_pSWGuiManager->m_lModalPanels.num == 0)
                 {
-                    int nScreen = nEvent - INPUT_EVENT_EQUIP;
+                    int nScreen = nEvent - GUIEVENT_MENU_EQUIPMENT;
                     if (m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_HIDDEN)
                     {
                         if (m_pGuiInGame->m_nLastGuiPanel == nScreen)
@@ -1231,13 +1232,13 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                 HurryDeathSequence();
         }
         break;
-    case INPUT_EVENT_ACTION_UP:
+    case INPUT_EVENT_MOVE_FORWARD:
         if (m_pGuiInGame != NULL && m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE && m_pGuiInGame->m_pMainInterface != NULL)
-            m_pGuiInGame->m_pMainInterface->HandleInputEvent(GUIEVENT_UP_ALTERNATE, nValue);
+            m_pGuiInGame->m_pMainInterface->HandleInputEvent(GUIEVENT_LEFT_STICK_UP, nValue);
         break;
-    case INPUT_EVENT_ACTION_DOWN:
+    case INPUT_EVENT_MOVE_BACK:
         if (m_pGuiInGame != NULL && m_pGuiInGame->m_nSWGuiState == CGuiInGame::GUISTATE_MAIN_INTERFACE && m_pGuiInGame->m_pMainInterface != NULL)
-            m_pGuiInGame->m_pMainInterface->HandleInputEvent(GUIEVENT_DOWN_ALTERNATE, nValue);
+            m_pGuiInGame->m_pMainInterface->HandleInputEvent(GUIEVENT_LEFT_STICK_DOWN, nValue);
         break;
     case INPUT_EVENT_QUICK_SAVE:
         if (nValue != 0)
@@ -1258,11 +1259,11 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             g_pAppManager->GetClientExoApp()->GetInGameGui()->DoQuickLoad();
         }
         break;
-    case INPUT_EVENT_STEALTH:
+    case GUIEVENT_STEALTH:
         if (nValue != 0 && g_pAppManager->GetClientExoApp()->GetPlayerCreature()->IsStealthCapable())
             m_pSWParty->GetPlayerCharacter()->PartyMenuStealth(0, NULL);
         break;
-    case INPUT_EVENT_COMBAT_PAUSE:
+    case GUIEVENT_PAUSE:
         if (nValue != 0)
         {
             if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -1272,19 +1273,19 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                 SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             BOOL bPaused = GetPausedByCombat();
-            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
+            SetPausedByCombat(!bPaused, CGuiInGame::PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
                 g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
-            if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
+            if (!bPaused && g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE_GAME, OBJECT_INVALID, OBJECT_INVALID, 0))
                 break;
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
         }
         break;
     case INPUT_EVENT_FLOURISH:
         if (nValue != 0)
             g_pAppManager->GetClientExoApp()->PlayerFlourishWeapons();
         break;
-    case INPUT_EVENT_SWAP_WEAPONS:
+    case GUIEVENT_SWITCH_WEAPONS:
         if (nValue != 0)
             g_pAppManager->GetClientExoApp()->GetInGameGui()->GetMainInterface()->OnSwapWeaponsPressed(NULL);
         break;
@@ -1473,7 +1474,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
 #endif
         }
         break;
-    case INPUT_EVENT_CANCEL_COMBAT:
+    case GUIEVENT_CLEAR_ALL:
         if (nValue != 0)
         {
             CSWMiniGame* pMiniGame = g_pAppManager->GetClientExoApp()->GetMiniGame();
@@ -1486,7 +1487,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
                         CExoString sQuitSwoop("GBL_QUIT_SWOOP");
                         g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueBoolean(sQuitSwoop, nAttachType);
                     }
-                    g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, PAUSE_REASON_INPUT, FALSE);
+                    g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, CGuiInGame::PAUSE_REASON_INPUT, FALSE);
                     g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
                 }
             }
@@ -1501,7 +1502,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
             }
         }
         break;
-    case INPUT_EVENT_CLEAR_ACTION:
+    case GUIEVENT_CLEAR_ONE:
     case INPUT_EVENT_CLEAR_ACTION_ALTERNATE:
         if (nValue != 0 && m_pGuiInGame != NULL && m_pGuiInGame->m_pMainInterface != NULL)
             m_pGuiInGame->m_pMainInterface->ClearOneAction();
@@ -1510,7 +1511,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
         if (nValue != 0 && m_pGuiInGame != NULL && m_pGuiInGame->m_pMainInterface != NULL)
             m_pGuiInGame->m_pMainInterface->QueueActiveAction();
         break;
-    case INPUT_EVENT_GUI_ACCEPT:
+    case GUIEVENT_KEY_RETURN:
         if (nValue != 0 && m_nInputClass == INPUT_CLASS_GUI)
             m_pSWGuiManager->HandleInputEvent(nEvent, nValue);
         break;
@@ -1730,10 +1731,10 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                     CExoInputEventDesc* pDesc = aEvents[i].m_pDesc;
                     switch (pDesc->m_nEvent)
                     {
-                    case 1: case 2: case 10: case 11:
-                    case 39: case 40: case 41: case 42:
-                    case 43: case 44: case 45: case 46:
-                    case 53: case 54:
+                    case INPUT_EVENT_FREE_LOOK: case INPUT_EVENT_PAUSE: case INPUT_EVENT_SOLO_MODE: case INPUT_EVENT_EXIT:
+                    case GUIEVENT_A_BUTTON: case GUIEVENT_B_BUTTON: case GUIEVENT_X_BUTTON: case GUIEVENT_Y_BUTTON:
+                    case GUIEVENT_BLACK_BUTTON: case GUIEVENT_WHITE_BUTTON: case GUIEVENT_START_BUTTON: case GUIEVENT_BACK_BUTTON:
+                    case GUIEVENT_LEFT_TRIGGER: case GUIEVENT_RIGHT_TRIGGER:
                         if (bDirection)
                         {
                             aEvents.DelIndex(i);
@@ -1743,8 +1744,8 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                         }
                         bDirection = TRUE;
                     default:
-                        if (aEvents[i].m_pDesc->m_nEvent >= 49 &&
-                            aEvents[i].m_pDesc->m_nEvent <= 50)
+                        if (aEvents[i].m_pDesc->m_nEvent >= GUIEVENT_DPAD_UP &&
+                            aEvents[i].m_pDesc->m_nEvent <= GUIEVENT_DPAD_DOWN)
                         {
                             int nInsert = -1;
                             for (int j = i + 1; j < nEvents; j++)
@@ -1754,7 +1755,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                                 {
                                     CExoInputEventDesc* pNextDesc = aEvents[j].m_pDesc;
                                     unsigned long nNext = pNextDesc->m_nEvent;
-                                    if (nNext >= 47 && nNext <= 48)
+                                    if (nNext >= GUIEVENT_DPAD_LEFT && nNext <= GUIEVENT_DPAD_RIGHT)
                                         nInsert = j + 1;
                                 }
                             }
@@ -1789,14 +1790,14 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
             CGuiInGame* pGuiInGame = g_pAppManager->m_pClientExoApp->GetInGameGui();
             BOOL bGuiEvent = FALSE;
             BOOL bGameEvent = FALSE;
-            if (nEvent >= 39 && nEvent <= 64)
+            if (nEvent >= GUIEVENT_A_BUTTON && nEvent <= GUIEVENT_LEFT_STICK_RIGHT)
                 bGuiEvent = TRUE;
             else
             {
                 if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nSWGuiState != CGuiInGame::GUISTATE_MAIN_INTERFACE &&
-                    ((nEvent >= 180 && nEvent <= 187) || nEvent == 206 ||
-                     nEvent == 223 || nEvent == 243 || nEvent == 244 ||
-                     (nEvent >= 254 && nEvent <= 262)))
+                    ((nEvent >= GUIEVENT_KEY_ESCAPE && nEvent <= GUIEVENT_KEY_NUMPADENTER) || nEvent == GUIEVENT_NEXT_CHARACTER ||
+                     nEvent == GUIEVENT_EXIT || nEvent == GUIEVENT_PREVIOUS_MENU || nEvent == GUIEVENT_NEXT_MENU ||
+                     (nEvent >= CSWGuiDialog::GUIEVENT_REPLY_1 && nEvent <= CSWGuiDialog::GUIEVENT_REPLY_9)))
                     bGuiEvent = TRUE;
             }
             if (bGuiEvent && nValue)
@@ -2150,13 +2151,13 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
             !m_nAreaNotReadyToDisplay &&
             g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode != CClientOptions::CAMERA_MODE_NAVIGATE)
         {
-            fUpDown = g_pExoInput->PollInput(7, INPUT_CLASS_GAME);
-            fLeftRight = g_pExoInput->PollInput(8, INPUT_CLASS_GAME);
-            g_pExoInput->PollInput(13, INPUT_CLASS_GAME);
+            fUpDown = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_Y, INPUT_CLASS_GAME);
+            fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_X, INPUT_CLASS_GAME);
+            g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CLASS_GAME);
             if (fUpDown == 0.0f && fLeftRight == 0.0f)
             {
-                fLeftRight = min(1.0f, max(-1.0f, g_pExoInput->PollInput(281, 0)));
-                fUpDown = min(1.0f, max(-1.0f, g_pExoInput->PollInput(280, 0)));
+                fLeftRight = min(1.0f, max(-1.0f, g_pExoInput->PollInput(INPUT_EVENT_ACTION_LEFT_RIGHT, INPUT_CLASS_GAME)));
+                fUpDown = min(1.0f, max(-1.0f, g_pExoInput->PollInput(INPUT_EVENT_ACTION_UP_DOWN, INPUT_CLASS_GAME)));
             }
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->GetGlobalFadeActive())
             {
@@ -2238,7 +2239,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 fUpDown = -1.0f;
             }
 #ifndef _XBOX
-            if (g_pExoInput->PollInput(268, 0) != 0.0f)
+            if (g_pExoInput->PollInput(INPUT_EVENT_WALK_MODIFY, INPUT_CLASS_GAME) != 0.0f)
                 m_pPlayerControl->SetPlayerWalking(TRUE);
             else
                 m_pPlayerControl->SetPlayerWalking(FALSE);
@@ -2327,20 +2328,20 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
         {
             if (g_pAppManager->GetClientExoApp()->GetClientOptions()->GetCameraMode() == CClientOptions::CAMERA_MODE_NAVIGATE)
             {
-                fUpDown = g_pExoInput->PollInput(7, INPUT_CLASS_GAME);
-                fLeftRight = g_pExoInput->PollInput(8, INPUT_CLASS_GAME);
+                fUpDown = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_Y, INPUT_CLASS_GAME);
+                fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_X, INPUT_CLASS_GAME);
                 if (fUpDown == 0.0f && fLeftRight == 0.0f)
                 {
-                    fLeftRight = g_pExoInput->PollInput(281, INPUT_CLASS_GAME);
-                    fUpDown = g_pExoInput->PollInput(280, INPUT_CLASS_GAME);
+                    fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_ACTION_LEFT_RIGHT, INPUT_CLASS_GAME);
+                    fUpDown = g_pExoInput->PollInput(INPUT_EVENT_ACTION_UP_DOWN, INPUT_CLASS_GAME);
                 }
                 if (g_pAppManager->GetClientExoApp()->GetInGameGui()->GetGlobalFadeActive())
                 {
                     fUpDown = 0.0f;
                     fLeftRight = 0.0f;
                 }
-                float fTilt = g_pExoInput->PollInput(12, INPUT_CLASS_GAME);
-                float fTurn = g_pExoInput->PollInput(13, INPUT_CLASS_GAME);
+                float fTilt = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER0, INPUT_CLASS_GAME);
+                float fTurn = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CLASS_GAME);
                 CSWCameraNavigate* pCamera = (CSWCameraNavigate*)
                     g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->GetBehavior(-1);
                 if (pCamera != NULL && pCamera->GetType() == AUR_BEHAVIOR_CAMERA_NAVIGATE)
@@ -2354,12 +2355,12 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
             }
             if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
             {
-                fUpDown = g_pExoInput->PollInput(7, INPUT_CLASS_GAME);
-                fLeftRight = g_pExoInput->PollInput(8, INPUT_CLASS_GAME);
+                fUpDown = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_Y, INPUT_CLASS_GAME);
+                fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_X, INPUT_CLASS_GAME);
                 if (fUpDown == 0.0f && fLeftRight == 0.0f)
                 {
-                    fLeftRight = g_pExoInput->PollInput(281, INPUT_CLASS_FREE_LOOK);
-                    fUpDown = g_pExoInput->PollInput(280, INPUT_CLASS_FREE_LOOK);
+                    fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_ACTION_LEFT_RIGHT, INPUT_CLASS_FREE_LOOK);
+                    fUpDown = g_pExoInput->PollInput(INPUT_EVENT_ACTION_UP_DOWN, INPUT_CLASS_FREE_LOOK);
                 }
                 if (fUpDown != 0.0f || fLeftRight != 0.0f)
                     g_pAppManager->GetClientExoApp()->GetModule()->AcclTiltCamera(fUpDown);
@@ -2387,11 +2388,11 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
         {
         case CSWMiniGame::ATTACH_PLAYER_MODEL:
             {
-                fX = g_pExoInput->PollInput(23, INPUT_CLASS_MINIGAME) / g_fMouseSensitivity;
+                fX = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_MOUSE_X, INPUT_CLASS_MINIGAME) / g_fMouseSensitivity;
                 fX = min(1.0f, max(-1.0f, fX));
                 if (fX == 0.0)
                     fX = min(1.0f, max(-1.0f,
-                        g_pExoInput->PollInput(283, INPUT_CLASS_MINIGAME) + g_pExoInput->PollInput(286, INPUT_CLASS_MINIGAME)));
+                        g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_LEFT_RIGHT, INPUT_CLASS_MINIGAME) + g_pExoInput->PollInput(INPUT_EVENT_ARROW_LEFT_RIGHT, INPUT_CLASS_MINIGAME)));
                 Vector vAxis(fX, 0.0f, 0.0f);
                 pMiniGame->UpdateAxis(vAxis, fTimeStep);
                 pMiniGame->UpdateMouse(fX, 0.0f, fTimeStep);
@@ -2404,15 +2405,15 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
             break;
         case CSWMiniGame::ATTACH_CAMERA_HOOK:
             fX = min(1.0f, max(-1.0f,
-                g_pExoInput->PollInput(283, INPUT_CLASS_MINIGAME) + g_pExoInput->PollInput(286, INPUT_CLASS_MINIGAME)));
+                g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_LEFT_RIGHT, INPUT_CLASS_MINIGAME) + g_pExoInput->PollInput(INPUT_EVENT_ARROW_LEFT_RIGHT, INPUT_CLASS_MINIGAME)));
             fY = min(1.0f, max(-1.0f,
-                g_pExoInput->PollInput(282, INPUT_CLASS_MINIGAME) + g_pExoInput->PollInput(285, INPUT_CLASS_MINIGAME)));
+                g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_UP_DOWN, INPUT_CLASS_MINIGAME) + g_pExoInput->PollInput(INPUT_EVENT_ARROW_UP_DOWN, INPUT_CLASS_MINIGAME)));
             Vector vAxis(fX, 0.0f,
                 g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
                 g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMinigameYAxis ? -fY : fY);
             pMiniGame->UpdateAxis(vAxis, fTimeStep);
-            fX = g_pExoInput->PollInput(23, INPUT_CLASS_MINIGAME) / g_fMouseSensitivity;
-            fY = g_pExoInput->PollInput(24, INPUT_CLASS_MINIGAME) * (-1.0f / g_fMouseSensitivity);
+            fX = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_MOUSE_X, INPUT_CLASS_MINIGAME) / g_fMouseSensitivity;
+            fY = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_MOUSE_Y, INPUT_CLASS_MINIGAME) * (-1.0f / g_fMouseSensitivity);
             fX = min(1.0f, max(-1.0f, fX));
             fY = min(1.0f, max(-1.0f, fY));
             if (g_pAppManager->GetClientExoApp()->GetClientOptions() != NULL &&
@@ -2454,7 +2455,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
                 if (ChangeCharacterToNextLivingPartyMember(FALSE, TRUE))
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->ChangeCharacter();
             }
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
         }
         break;
     case INPUT_EVENT_SOLO_MODE:
@@ -2492,7 +2493,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
                             m_nInputClass = INPUT_CLASS_GUI;
                             g_pExoInput->ClearEvents();
                         }
-                        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_OPTIONS, OBJECT_INVALID, OBJECT_INVALID, 0);
+                        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PRESS_START, OBJECT_INVALID, OBJECT_INVALID, 0);
                     }
                 }
             }
@@ -2506,18 +2507,18 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
                     pMessageBox->SetAllowCancel(FALSE);
                     pMessageBox->SetCallback(NULL, NULL, NULL);
                     pMessageBox->SetMessage(STRREF_PLAYER_DEAD);
-                    m_pSWGuiManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                    m_pSWGuiManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
                 }
             }
         }
         break;
-    case 75:
+    case INPUT_EVENT_SCREENSHOT:
         if (nValue != 0)
             DoScreenShot();
         break;
     case INPUT_EVENT_PAUSE:
-    case 37:
-    case 38:
+    case INPUT_EVENT_MINIGAME_WHITE_BUTTON:
+    case INPUT_EVENT_MINIGAME_START_BUTTON:
         if (nValue != 0)
         {
             if (m_pClientOptions->m_nCameraMode == CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -2527,11 +2528,11 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
                 SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             BOOL bPaused = GetPausedByCombat();
-            SetPausedByCombat(!bPaused, PAUSE_REASON_INPUT, FALSE);
+            SetPausedByCombat(!bPaused, CGuiInGame::PAUSE_REASON_INPUT, FALSE);
             if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
                 g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
-            if (bPaused || !g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE, OBJECT_INVALID, OBJECT_INVALID, 0))
-                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_WORLD_ACTION);
+            if (bPaused || !g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE_GAME, OBJECT_INVALID, OBJECT_INVALID, 0))
+                g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
         }
         break;
     case INPUT_EVENT_RESTORE_CAMERA:
@@ -2576,8 +2577,8 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             }
         }
         break;
-    case INPUT_EVENT_MOVE_FORWARD:
-    case INPUT_EVENT_MOVE_BACK:
+    case INPUT_EVENT_JOYSTICK_X_BUTTON:
+    case INPUT_EVENT_JOYSTICK_Y_BUTTON:
     case 71:
     case 72:
         if (nValue != 0 && m_nGameOver == 0 &&
@@ -2607,7 +2608,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             {
                 SelectNearestObject(TRUE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
@@ -2628,11 +2629,11 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             {
                 SelectNearestObject(FALSE, m_nCombatMode == 0 ? 0 : 2);
                 if (m_nCombatMode != 0 && m_pClientOptions->m_bAutopauseNewTargetSelected)
-                    SetAutoPaused(TRUE, AUTOPAUSE_NEW_TARGET);
+                    SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_NEW_TARGET);
             }
         }
         break;
-    case INPUT_EVENT_FIRE:
+    case INPUT_EVENT_MINIGAME_B_BUTTON:
         if (nValue != 0 && m_pModule != NULL && m_pModule->GetArea() != NULL && !GetPausedByCombat())
         {
             CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
@@ -2645,10 +2646,10 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             }
         }
         break;
-    case 21:
-    case 24:
-    case INPUT_EVENT_FIRE_SECONDARY:
-    case 27:
+    case INPUT_EVENT_MINIGAME_RIGHT_TRIGGER:
+    case INPUT_EVENT_MINIGAME_A_BUTTON:
+    case INPUT_EVENT_MINIGAME_X_BUTTON:
+    case INPUT_EVENT_MINIGAME_Y_BUTTON:
         if (nValue != 0)
         {
             if (m_pModule != NULL && m_pModule->GetArea() != NULL && !GetPausedByCombat())
@@ -2664,11 +2665,11 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             }
             else if (GetPausedByCombat())
             {
-                m_pSWGuiManager->HandleInputEvent(39, 1);
+                m_pSWGuiManager->HandleInputEvent(GUIEVENT_A_BUTTON, 1);
             }
         }
         break;
-    case 28:
+    case INPUT_EVENT_MINIGAME_LEFT_TRIGGER:
         if (nValue != 0 && m_pModule != NULL && m_pModule->GetArea() != NULL && !GetPausedByCombat())
         {
             CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
@@ -2725,10 +2726,10 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
                     CExoInputEventDesc* pDesc = aEvents[i].m_pDesc;
                     switch (pDesc->m_nEvent)
                     {
-                    case 1: case 2: case 10: case 11:
-                    case 39: case 40: case 41: case 42:
-                    case 43: case 44: case 45: case 46:
-                    case 53: case 54:
+                    case INPUT_EVENT_FREE_LOOK: case INPUT_EVENT_PAUSE: case INPUT_EVENT_SOLO_MODE: case INPUT_EVENT_EXIT:
+                    case GUIEVENT_A_BUTTON: case GUIEVENT_B_BUTTON: case GUIEVENT_X_BUTTON: case GUIEVENT_Y_BUTTON:
+                    case GUIEVENT_BLACK_BUTTON: case GUIEVENT_WHITE_BUTTON: case GUIEVENT_START_BUTTON: case GUIEVENT_BACK_BUTTON:
+                    case GUIEVENT_LEFT_TRIGGER: case GUIEVENT_RIGHT_TRIGGER:
                         if (bDirection)
                         {
                             aEvents.DelIndex(i);
@@ -2738,8 +2739,8 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
                         }
                         bDirection = TRUE;
                     default:
-                        if (aEvents[i].m_pDesc->m_nEvent >= 49 &&
-                            aEvents[i].m_pDesc->m_nEvent <= 50)
+                        if (aEvents[i].m_pDesc->m_nEvent >= GUIEVENT_DPAD_UP &&
+                            aEvents[i].m_pDesc->m_nEvent <= GUIEVENT_DPAD_DOWN)
                         {
                             int nInsert = -1;
                             for (int j = i + 1; j < nEvents; j++)
@@ -2749,7 +2750,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
                                 {
                                     CExoInputEventDesc* pNextDesc = aEvents[j].m_pDesc;
                                     unsigned long nNext = pNextDesc->m_nEvent;
-                                    if (nNext >= 47 && nNext <= 48)
+                                    if (nNext >= GUIEVENT_DPAD_LEFT && nNext <= GUIEVENT_DPAD_RIGHT)
                                         nInsert = j + 1;
                                 }
                             }
@@ -2782,7 +2783,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
             int nEvent = pDesc->m_nEvent;
             int nValue = aEvents[i].m_nValue;
             BOOL bGuiEvent = FALSE;
-            if (nEvent >= 39 && nEvent <= 64)
+            if (nEvent >= GUIEVENT_A_BUTTON && nEvent <= GUIEVENT_LEFT_STICK_RIGHT)
                 bGuiEvent = TRUE;
             if (bGuiEvent)
             {
@@ -2827,8 +2828,8 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
             !m_nAreaNotReadyToDisplay &&
             g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode != CClientOptions::CAMERA_MODE_NAVIGATE)
         {
-            float fUpDown = g_pExoInput->PollInput(7, INPUT_CLASS_GAME);
-            float fLeftRight = g_pExoInput->PollInput(8, INPUT_CLASS_GAME);
+            float fUpDown = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_Y, INPUT_CLASS_GAME);
+            float fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_X, INPUT_CLASS_GAME);
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->GetGlobalFadeActive())
             {
                 fUpDown = 0.0f;
@@ -2945,15 +2946,15 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
         {
             if (g_pAppManager->GetClientExoApp()->GetClientOptions()->GetCameraMode() == CClientOptions::CAMERA_MODE_NAVIGATE)
             {
-                float fUpDown = g_pExoInput->PollInput(7, INPUT_CLASS_GAME);
-                float fLeftRight = g_pExoInput->PollInput(8, INPUT_CLASS_GAME);
+                float fUpDown = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_Y, INPUT_CLASS_GAME);
+                float fLeftRight = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_X, INPUT_CLASS_GAME);
                 if (g_pAppManager->GetClientExoApp()->GetInGameGui()->GetGlobalFadeActive())
                 {
                     fUpDown = 0.0f;
                     fLeftRight = 0.0f;
                 }
-                float fTilt = g_pExoInput->PollInput(12, INPUT_CLASS_GAME);
-                float fTurn = g_pExoInput->PollInput(13, INPUT_CLASS_GAME);
+                float fTilt = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER0, INPUT_CLASS_GAME);
+                float fTurn = g_pExoInput->PollInput(INPUT_EVENT_JOYSTICK_SLIDER1, INPUT_CLASS_GAME);
                 CSWCameraNavigate* pCamera = (CSWCameraNavigate*)
                     g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->GetBehavior(-1);
                 if (pCamera != NULL && pCamera->GetType() == AUR_BEHAVIOR_CAMERA_NAVIGATE)
@@ -2982,10 +2983,10 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
              m_pModule->GetArea()->m_pMiniGame != NULL)
     {
         CSWMiniGame* pMiniGame = m_pModule->GetArea()->m_pMiniGame;
-        float fStickY = g_pExoInput->PollInput(23, INPUT_CLASS_MINIGAME);
-        float fPadY = g_pExoInput->PollInput(32, INPUT_CLASS_MINIGAME);
-        float fDown = g_pExoInput->PollInput(33, INPUT_CLASS_MINIGAME);
-        float fUp = g_pExoInput->PollInput(34, INPUT_CLASS_MINIGAME);
+        float fStickY = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_JOYSTICK_Y, INPUT_CLASS_MINIGAME);
+        float fPadY = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER0, INPUT_CLASS_MINIGAME);
+        float fDown = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_DPAD_UP, INPUT_CLASS_MINIGAME);
+        float fUp = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_DPAD_DOWN, INPUT_CLASS_MINIGAME);
         float fButtonY = fUp - fDown;
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMinigameYAxis)
         {
@@ -2994,10 +2995,10 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // Xbox 0x00060D10
             fButtonY *= -1.0f;
         }
         float fY = min(1.0f, max(-1.0f, fButtonY + fPadY + fStickY));
-        float fStickX = g_pExoInput->PollInput(22, INPUT_CLASS_MINIGAME);
-        float fPadX = g_pExoInput->PollInput(31, INPUT_CLASS_MINIGAME);
-        float fRight = g_pExoInput->PollInput(36, INPUT_CLASS_MINIGAME);
-        float fLeft = g_pExoInput->PollInput(35, INPUT_CLASS_MINIGAME);
+        float fStickX = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_JOYSTICK_X, INPUT_CLASS_MINIGAME);
+        float fPadX = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_JOYSTICK_SLIDER1, INPUT_CLASS_MINIGAME);
+        float fRight = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_DPAD_RIGHT, INPUT_CLASS_MINIGAME);
+        float fLeft = g_pExoInput->PollInput(INPUT_EVENT_MINIGAME_DPAD_LEFT, INPUT_CLASS_MINIGAME);
         float fButtonX = fRight - fLeft;
         float fX = min(1.0f, max(-1.0f, fButtonX + fPadX + fStickX));
         pMiniGame->UpdateJoystick(fX, fY, fTimeStep);

@@ -7,6 +7,10 @@
 class CSWGuiSkillsCharGen : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_SKILL_POINTS_REMAINING = 41815
+    };
 
     enum
     {
@@ -35,11 +39,11 @@ public:
     void OnRecommendButton();
     void OnMinusButtonPushed(CSWGuiControl*)  // PC 0x006D2FC0 GOG 0x006D2D50
     {
-        HandleInputEvent(GUIEVENT_LEFT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_LEFT, 1);
     }
     void OnPlusButtonPushed(CSWGuiControl*)  // PC 0x006D2FD0 GOG 0x006D2D60
     {
-        HandleInputEvent(GUIEVENT_RIGHT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_RIGHT, 1);
     }
     void OnMinusButton();
     void OnPlusButton();

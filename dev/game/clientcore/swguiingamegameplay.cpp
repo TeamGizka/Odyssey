@@ -21,29 +21,29 @@ void CSWGuiInGameGameplay::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
             break;
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_START_BUTTON:
             if (m_pActiveControl != NULL &&
                 m_pActiveControl->AsButtonToggle() != NULL)
             {
-                m_pManager->PlayGuiSound(3);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CHECKBOX_CHECK);
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetSelected(
                     !pToggle->m_bIsSelected);
             }
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         }
     }
@@ -131,7 +131,7 @@ void CSWGuiInGameGameplay::OnKeyMap(CSWGuiControl* pControl)
     {
         CSWGuiInGameOptKeyMappings* pPanel =
             new CSWGuiInGameOptKeyMappings(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 #endif
 }
@@ -143,7 +143,7 @@ void CSWGuiInGameGameplay::OnMouse(CSWGuiControl* pControl)
     if (bSelected)
     {
         CSWGuiOptionsMouse* pPanel = new CSWGuiOptionsMouse(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 #endif
 }
@@ -327,7 +327,7 @@ void CSWGuiInGameGameplay::OnDifficultyLeft(CSWGuiControl* pControl)
 #ifdef _XBOX
             FlashLabel(&m_lblDiffLeft);
 #endif
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -353,7 +353,7 @@ void CSWGuiInGameGameplay::OnDifficultyRight(CSWGuiControl* pControl)
 #ifdef _XBOX
             FlashLabel(&m_lblDiffRight);
 #endif
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -384,63 +384,63 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
     InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
     InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
 
-    m_btnDifficulty.AddEvent(GUIEVENT_LEFT, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_DPAD_LEFT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyLeft);
-    m_btnDifficulty.AddEvent(GUIEVENT_RIGHT, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyRight);
-    m_btnDifficulty.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterDiff);
-    m_btnDifficulty.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnExitDiff);
     m_lblDiffLeft.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
     m_lblDiffRight.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
-    m_cbAutoLevelUp.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbAutoLevelUp.AddEvent(GUIEVENT_A_BUTTON, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoLevelUp);
-    m_cbAutoLevelUp.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbAutoLevelUp.AddEvent(GUIEVENT_START_BUTTON, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoLevelUp);
-    m_cbAutoLevelUp.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbAutoLevelUp.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbInvertCam.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbInvertCam.AddEvent(GUIEVENT_A_BUTTON, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnInvertCam);
-    m_cbInvertCam.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbInvertCam.AddEvent(GUIEVENT_START_BUTTON, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnInvertCam);
-    m_cbInvertCam.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbInvertCam.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbAutoSave.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbAutoSave.AddEvent(GUIEVENT_A_BUTTON, this,
                           (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoSave);
-    m_cbAutoSave.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbAutoSave.AddEvent(GUIEVENT_START_BUTTON, this,
                           (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoSave);
-    m_cbAutoSave.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbAutoSave.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbReverse.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbReverse.AddEvent(GUIEVENT_A_BUTTON, this,
                          (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverse);
-    m_cbReverse.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbReverse.AddEvent(GUIEVENT_START_BUTTON, this,
                          (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverse);
-    m_cbReverse.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbReverse.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                          (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbReverseInGame.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbReverseInGame.AddEvent(GUIEVENT_A_BUTTON, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverseIngame);
-    m_cbReverseInGame.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbReverseInGame.AddEvent(GUIEVENT_START_BUTTON, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverseIngame);
-    m_cbReverseInGame.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbReverseInGame.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbCombatMovement.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbCombatMovement.AddEvent(GUIEVENT_A_BUTTON, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnCombatMovement);
-    m_cbCombatMovement.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbCombatMovement.AddEvent(GUIEVENT_START_BUTTON, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnCombatMovement);
-    m_cbCombatMovement.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbCombatMovement.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbEnableGuiFade.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbEnableGuiFade.AddEvent(GUIEVENT_A_BUTTON, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnableGuiFade);
-    m_cbEnableGuiFade.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbEnableGuiFade.AddEvent(GUIEVENT_START_BUTTON, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnableGuiFade);
-    m_cbEnableGuiFade.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbEnableGuiFade.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
 
     m_cbInvertCam.m_nIndex = STRREF_AUTO_CENTER;
@@ -505,72 +505,72 @@ CSWGuiInGameGameplay::CSWGuiInGameGameplay(CSWGuiManager* pManager)
     InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
     InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
     InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
 
     m_lblDescription.Initialize(m_lbxDescription.m_pProtoItem->m_cExtent,
                                 (CSWGuiLabel*)m_lbxDescription.m_pProtoItem,
                                 1.0f);
 
-    m_btnDifficulty.AddEvent(GUIEVENT_LEFT, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_DPAD_LEFT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyLeft);
-    m_btnDifficulty.AddEvent(GUIEVENT_RIGHT, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyRight);
-    m_btnDifficulty.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterDiff);
-    m_btnDifficulty.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnDifficulty.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnExitDiff);
     m_btnDiffLeft.SetFocusable(FALSE);
-    m_btnDiffLeft.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnDiffLeft.AddEvent(GUIEVENT_A_BUTTON, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyLeft);
     m_btnDiffRight.SetFocusable(FALSE);
-    m_btnDiffRight.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnDiffRight.AddEvent(GUIEVENT_A_BUTTON, this,
                             (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDifficultyRight);
-    m_cbAutoLevelUp.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbAutoLevelUp.AddEvent(GUIEVENT_A_BUTTON, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoLevelUp);
-    m_cbAutoLevelUp.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbAutoLevelUp.AddEvent(GUIEVENT_START_BUTTON, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoLevelUp);
-    m_cbAutoLevelUp.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbAutoLevelUp.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                              (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbInvertCam.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbInvertCam.AddEvent(GUIEVENT_A_BUTTON, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnInvertCam);
-    m_cbInvertCam.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbInvertCam.AddEvent(GUIEVENT_START_BUTTON, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnInvertCam);
-    m_cbInvertCam.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbInvertCam.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                            (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbAutoSave.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbAutoSave.AddEvent(GUIEVENT_A_BUTTON, this,
                           (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoSave);
-    m_cbAutoSave.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbAutoSave.AddEvent(GUIEVENT_START_BUTTON, this,
                           (PFNGUIEVENT)&CSWGuiInGameGameplay::OnAutoSave);
-    m_cbAutoSave.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbAutoSave.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbReverse.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbReverse.AddEvent(GUIEVENT_A_BUTTON, this,
                          (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverse);
-    m_cbReverse.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbReverse.AddEvent(GUIEVENT_START_BUTTON, this,
                          (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverse);
-    m_cbReverse.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbReverse.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                          (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbReverseInGame.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbReverseInGame.AddEvent(GUIEVENT_A_BUTTON, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverseIngame);
-    m_cbReverseInGame.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbReverseInGame.AddEvent(GUIEVENT_START_BUTTON, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnReverseIngame);
-    m_cbReverseInGame.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbReverseInGame.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
-    m_cbCombatMovement.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_cbCombatMovement.AddEvent(GUIEVENT_A_BUTTON, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnCombatMovement);
-    m_cbCombatMovement.AddEvent(GUIEVENT_ACCEPT, this,
+    m_cbCombatMovement.AddEvent(GUIEVENT_START_BUTTON, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnCombatMovement);
-    m_cbCombatMovement.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_cbCombatMovement.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                 (PFNGUIEVENT)&CSWGuiInGameGameplay::OnEnterSlot);
     m_btnKeyMap.SetFocusable(FALSE);
-    m_btnKeyMap.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnKeyMap);
+    m_btnKeyMap.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnKeyMap);
     m_btnMouse.SetFocusable(FALSE);
-    m_btnMouse.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnMouse);
+    m_btnMouse.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnMouse);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                        (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     m_btnDefault.SetFocusable(FALSE);
-    m_btnDefault.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDefault);
+    m_btnDefault.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiInGameGameplay::OnDefault);
 
     m_cbInvertCam.m_nIndex = STRREF_INVERT_CAMERA;
     m_cbAutoLevelUp.m_nIndex = STRREF_AUTO_LEVELUP;

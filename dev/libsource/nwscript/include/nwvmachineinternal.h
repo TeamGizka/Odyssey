@@ -59,14 +59,22 @@ enum VirtualMachineOperandType
 enum VirtualMachineError
 {
     VM_ERROR_TOO_MANY_INSTRUCTIONS = -93,
-    VM_ERROR_INVALID_OPERAND = -97,
-    VM_ERROR_STACK_PUSH = -99,
-    VM_ERROR_STACK_POP = -100,
-    VM_ERROR_INVALID_INSTRUCTION = -101,
+    VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION = -94,
+    VM_ERROR_FILE_NOT_OPENED = -95,
+    VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY = -96,
+    VM_ERROR_INVALID_AUX_CODE = -97,
+    VM_ERROR_NULL_VIRTUAL_MACHINE_NODE = -98,
+    VM_ERROR_STACK_OVERFLOW = -99,
+    VM_ERROR_STACK_UNDERFLOW = -100,
+    VM_ERROR_INVALID_OP_CODE = -101,
+    VM_ERROR_INVALID_EXTRA_DATA_ON_OP_CODE = -102,
+    VM_ERROR_INVALID_COMMAND = -103,
+    VM_ERROR_FAKE_SHORTCUT_LOGICAL_OPERATION = -104,
     VM_ERROR_DIVIDE_BY_ZERO = -105,
-    VM_ERROR_INVALID_CODE = -107,
-    VM_ERROR_NO_COMMAND_IMPLEMENTER = -108,
-    VM_ERROR_INVALID_STACK_TYPE = -109
+    VM_ERROR_FAKE_ABORT_SCRIPT = -106,
+    VM_ERROR_IP_OUT_OF_CODE_SEGMENT = -107,
+    VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET = -108,
+    VM_ERROR_UNKNOWN_TYPE_ON_RUN_TIME_STACK = -109
 };
 
 #define VM_MAX_EXECUTED_INSTRUCTIONS 131072
@@ -155,7 +163,8 @@ public:
     unsigned long m_nCRC;
 };
 
-#define VM_MAX_SCRIPTS 8
+#define VM_MAX_RECURSION_LEVEL 8
+#define VM_MAX_INSTRUCTION_PTR_LEVEL 128
 #define VM_NCS_CODE_START 13
 
 #ifdef _XBOX
@@ -223,14 +232,14 @@ public:
     int m_nCurrentScript;
 #ifdef _XBOX
     unsigned long m_aCRCTable[256];
-    CVirtualMachineFile m_aVMFile[VM_MAX_SCRIPTS];
+    CVirtualMachineFile m_aVMFile[VM_MAX_RECURSION_LEVEL];
 #endif
-    CVirtualMachineScript m_aScripts[VM_MAX_SCRIPTS];
-    BOOL m_abValidObjectRunScript[VM_MAX_SCRIPTS];
-    OBJECT_ID m_aoidObjectRunScript[VM_MAX_SCRIPTS];
+    CVirtualMachineScript m_aScripts[VM_MAX_RECURSION_LEVEL];
+    BOOL m_abValidObjectRunScript[VM_MAX_RECURSION_LEVEL];
+    OBJECT_ID m_aoidObjectRunScript[VM_MAX_RECURSION_LEVEL];
     CVirtualMachineStack m_cStack;
     int m_nReturnStackPointer;
-    int m_anReturnStack[128];
+    int m_anReturnStack[VM_MAX_INSTRUCTION_PTR_LEVEL];
     int m_nSavedInstructionPtr;
     int m_nSavedStackPointer;
     int m_nSavedStackSize;

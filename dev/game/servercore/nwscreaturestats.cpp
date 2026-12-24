@@ -3609,8 +3609,8 @@ char CSWSCreatureStats::GetSkillRank(unsigned char nSkill, CSWSObject* pTarget,
         }
 
         int nCapped = 0;
-        nRank += GetCreature()->GetTotalEffectBonus(5, pTarget, nCapped, FALSE, FALSE, 0,
-                                                  0, nSkill, 0xFF, FALSE);
+        nRank += GetCreature()->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_SKILL, pTarget, nCapped, FALSE, FALSE, 0,
+                                                  0, nSkill, CSWSCreature::EFFECT_BONUS_FILTER_ALL, FALSE);
 
         int nKeyAbility = g_pRules->m_lstSkills[nSkill].m_nKeyAbility;
         if (nKeyAbility == CSWSEffectListHandler::EFFECT_ABILITY_STRENGTH)
@@ -5390,15 +5390,15 @@ int CSWSCreatureStats::ReadStatsFromGff(CResGFF* pRes, CResStruct* pStruct,
             }
         }
 
-        if (m_nNumMultiClasses > 2 && GetClass(2) == CSWClass::CCLASS_INVALID)
-            m_nNumMultiClasses = 2;
+        if (m_nNumMultiClasses > MAX_CLASSES && GetClass(2) == CSWClass::CCLASS_INVALID)
+            m_nNumMultiClasses = MAX_CLASSES;
         if (m_nNumMultiClasses > 1 && GetClass(1) == CSWClass::CCLASS_INVALID)
             m_nNumMultiClasses = 1;
     }
     else if (GetClassLevel(0, FALSE) == 0)
         return LOAD_STATS_MISSING_CLASS;
     if ((m_nNumMultiClasses > 1 && GetClass(0) == GetClass(1)) ||
-        (m_nNumMultiClasses > 2 && (GetClass(0) == GetClass(2) ||
+        (m_nNumMultiClasses > MAX_CLASSES && (GetClass(0) == GetClass(2) ||
                               GetClass(1) == GetClass(2))))
         return LOAD_STATS_INVALID_CLASS;
     m_nWillSaveBonus = pRes->ReadFieldSHORT(pStruct, "willbonus", bSuccess,
@@ -6783,7 +6783,7 @@ unsigned short CSWSCreatureStats::GetFeat(unsigned short nIndex)
 {
     if (nIndex >= m_lstFeats.num)
     {
-        return 0xFFFF;
+        return CSWFeat::FEAT_INVALID;
     }
 
     return m_lstFeats[nIndex];
@@ -6791,7 +6791,7 @@ unsigned short CSWSCreatureStats::GetFeat(unsigned short nIndex)
 // PC 0x005EF6C0 GOG 0x005EF6A0 Xbox 0x001BBF60
 BOOL CSWSCreatureStats::HasClassSkillFeat(unsigned short nSkill)
 {
-    unsigned short nFeat = 0xFFFF;
+    unsigned short nFeat = CSWFeat::FEAT_INVALID;
     switch (nSkill)
     {
     case CSWSkill::SKILL_AWARENESS:
@@ -6838,7 +6838,7 @@ unsigned short CSWSCreatureStats::GetBonusFeat(unsigned short nIndex)
 {
     if (nIndex >= m_lstBonusFeats.num)
     {
-        return 0xFFFF;
+        return CSWFeat::FEAT_INVALID;
     }
 
     return m_lstBonusFeats[nIndex];
@@ -7458,7 +7458,7 @@ int CSWSCreatureStats::GetCriticalHitRoll(BOOL bOffHand)
         CSWSItem* pWeapon = m_pCreature->m_pInventory->GetItemInSlot(
             INVENTORY_SLOT_RIGHTHAND);
         if (bOffHand && pWeapon != NULL &&
-            g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield != 3)
+            g_pRules->m_pBaseItemArray->GetBaseItem(pWeapon->GetBaseItemType())->m_nWeaponWield != CSWBaseItem::WIELD_DOUBLE_WEAPON)
         {
             pWeapon = m_pCreature->m_pInventory->GetItemInSlot(
                 INVENTORY_SLOT_LEFTHAND);
@@ -7820,7 +7820,7 @@ char CSWSCreatureStats::GetTotalSTRBonus()
     CSWSCreature* pCreature = m_pCreature;
     int nBonus = 0;
 
-    int nResult = pCreature->GetTotalEffectBonus(4, NULL, nBonus, FALSE, FALSE, 0, 0, 255, 0,
+    int nResult = pCreature->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_ABILITY, NULL, nBonus, FALSE, FALSE, 0, 0, CSWSCreature::EFFECT_BONUS_FILTER_ALL, 0,
                                             FALSE);
     return nResult;
 }
@@ -7830,7 +7830,7 @@ char CSWSCreatureStats::GetTotalDEXBonus()
     CSWSCreature* pCreature = m_pCreature;
     int nBonus = 0;
 
-    int nResult = pCreature->GetTotalEffectBonus(4, NULL, nBonus, FALSE, FALSE, 0, 0, 255, 1,
+    int nResult = pCreature->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_ABILITY, NULL, nBonus, FALSE, FALSE, 0, 0, CSWSCreature::EFFECT_BONUS_FILTER_ALL, 1,
                                             FALSE);
     return nResult;
 }
@@ -7840,7 +7840,7 @@ char CSWSCreatureStats::GetTotalCONBonus()
     CSWSCreature* pCreature = m_pCreature;
     int nBonus = 0;
 
-    int nResult = pCreature->GetTotalEffectBonus(4, NULL, nBonus, FALSE, FALSE, 0, 0, 255, 2,
+    int nResult = pCreature->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_ABILITY, NULL, nBonus, FALSE, FALSE, 0, 0, CSWSCreature::EFFECT_BONUS_FILTER_ALL, 2,
                                             FALSE);
     return nResult;
 }
@@ -7850,7 +7850,7 @@ char CSWSCreatureStats::GetTotalINTBonus()
     CSWSCreature* pCreature = m_pCreature;
     int nBonus = 0;
 
-    int nResult = pCreature->GetTotalEffectBonus(4, NULL, nBonus, FALSE, FALSE, 0, 0, 255, 3,
+    int nResult = pCreature->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_ABILITY, NULL, nBonus, FALSE, FALSE, 0, 0, CSWSCreature::EFFECT_BONUS_FILTER_ALL, 3,
                                             FALSE);
     return nResult;
 }
@@ -7860,7 +7860,7 @@ char CSWSCreatureStats::GetTotalWISBonus()
     CSWSCreature* pCreature = m_pCreature;
     int nBonus = 0;
 
-    int nResult = pCreature->GetTotalEffectBonus(4, NULL, nBonus, FALSE, FALSE, 0, 0, 255, 4,
+    int nResult = pCreature->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_ABILITY, NULL, nBonus, FALSE, FALSE, 0, 0, CSWSCreature::EFFECT_BONUS_FILTER_ALL, 4,
                                             FALSE);
     return nResult;
 }
@@ -7870,7 +7870,7 @@ char CSWSCreatureStats::GetTotalCHABonus()
     CSWSCreature* pCreature = m_pCreature;
     int nBonus = 0;
 
-    int nResult = pCreature->GetTotalEffectBonus(4, NULL, nBonus, FALSE, FALSE, 0, 0, 255, 5,
+    int nResult = pCreature->GetTotalEffectBonus(CSWSCreature::EFFECT_BONUS_ABILITY, NULL, nBonus, FALSE, FALSE, 0, 0, CSWSCreature::EFFECT_BONUS_FILTER_ALL, 5,
                                             FALSE);
     return nResult;
 }
@@ -8209,7 +8209,7 @@ unsigned char CSWSCreatureStats::GetSpellGainWithBonus(unsigned char nMultiClass
 
         unsigned char nSpellGain = pClass->GetSpellGain(
             GetClassLevel(nMultiClass, FALSE), nSpellLevel);
-        if (nSpellGain != 0xFF)
+        if (nSpellGain != CSWClass::SPELL_GAIN_INVALID)
         {
             return nSpellGain + nBonus;
         }

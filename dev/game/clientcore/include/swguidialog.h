@@ -20,8 +20,7 @@ public:
         GUIEVENT_REPLY_6 = 259,
         GUIEVENT_REPLY_7 = 260,
         GUIEVENT_REPLY_8 = 261,
-        GUIEVENT_REPLY_9 = 262,
-        GUIEVENT_DIALOG_SKIP = 505
+        GUIEVENT_REPLY_9 = 262
     };
 
     enum { MAX_REPLIES = 30, NUMBERED_REPLIES = 9 };

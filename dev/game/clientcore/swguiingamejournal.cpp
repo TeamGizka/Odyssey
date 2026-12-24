@@ -153,30 +153,30 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
 #ifndef _XBOX
     CSWGuiButton* pSwapText = &m_btnSwapText;
     pSwapText->SetFocusable(FALSE);
-    pSwapText->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pSwapText->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     CSWGuiButton* pExit = &m_btnExit;
     pExit->SetFocusable(FALSE);
-    pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pExit->AddEvent(GUIEVENT_A_BUTTON, this,
                    (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 
     pItems->SetSelectOnLeftClick(TRUE);
 
     m_btnFilterTime.SetFocusable(FALSE);
     m_btnFilterTime.m_nIndex = CSWCSortedJournalArrayList::SORT_BY_DATE;
-    m_btnFilterTime.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFilterTime.AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiInGameJournal::OnFilterPressed);
     m_btnFilterName.SetFocusable(FALSE);
     m_btnFilterName.m_nIndex = CSWCSortedJournalArrayList::SORT_BY_NAME;
-    m_btnFilterName.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFilterName.AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiInGameJournal::OnFilterPressed);
     m_btnFilterPlanet.SetFocusable(FALSE);
     m_btnFilterPlanet.m_nIndex = CSWCSortedJournalArrayList::SORT_BY_PLANET;
-    m_btnFilterPlanet.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFilterPlanet.AddEvent(GUIEVENT_A_BUTTON, this,
                                (CSWGuiHandler)&CSWGuiInGameJournal::OnFilterPressed);
     CSWGuiButton* pMessages = &m_btnMessages;
     pMessages->SetFocusable(FALSE);
-    pMessages->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pMessages->AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
 #endif
     SetActiveControl(pItems, FALSE);
@@ -194,13 +194,13 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     unsigned long nSortLabel = (unsigned long)-1;
     switch (g_nJournalSortType)
     {
-    case 0:
+    case CSWCSortedJournalArrayList::SORT_BY_DATE:
         nSortLabel = STRREF_SORTED_BY_DATE;
         break;
-    case 1:
+    case CSWCSortedJournalArrayList::SORT_BY_NAME:
         nSortLabel = STRREF_SORTED_BY_NAME;
         break;
-    case 3:
+    case CSWCSortedJournalArrayList::SORT_BY_PLANET:
         nSortLabel = STRREF_SORTED_BY_PLANET;
         break;
     }
@@ -394,9 +394,9 @@ void CSWGuiInGameJournal::PopulateItemListBox()
             pItem->m_nEntryIndex = nIndex;
             pItem->Initialize(extent, pProto);
             pItem->AddEvent(
-                0, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlEntered);
+                GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlEntered);
             pItem->AddEvent(
-                1, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlExited);
+                GUIEVENT_MOUSE_EXIT, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlExited);
             pEntry->m_lsName.GetString(nLanguage, &sText, 0);
             if (sText.Find('<') != -1 || sText.Find('{') != -1)
             {
@@ -482,7 +482,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
             g_pAppManager->GetClientExoApp()->GetQuestJournal();
         switch (nEvent)
         {
-        case 42:
+        case GUIEVENT_Y_BUTTON:
         {
             MarkNewQuestsObserved();
             BOOL bDone = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bJournalDone;
@@ -529,41 +529,41 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
             unsigned long nSortLabel = (unsigned long)-1;
             switch (g_nJournalSortType)
             {
-            case 0:
+            case CSWCSortedJournalArrayList::SORT_BY_DATE:
                 nSortLabel = STRREF_SORTED_BY_DATE;
                 break;
-            case 1:
+            case CSWCSortedJournalArrayList::SORT_BY_NAME:
                 nSortLabel = STRREF_SORTED_BY_NAME;
                 break;
-            case 3:
+            case CSWCSortedJournalArrayList::SORT_BY_PLANET:
                 nSortLabel = STRREF_SORTED_BY_PLANET;
                 break;
             }
             sTitle = sTitle + " " +
                      g_pAppManager->GetClientExoApp()->GetGUIString(nSortLabel);
             m_lblCurrentView.m_cText.m_cParams.SetText(sTitle);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
         break;
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            m_pManager->AddPanel(m_pMessagesPanel, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
+            m_pManager->AddPanel(m_pMessagesPanel, SWGUI_PANEL_FLAG_MODAL, TRUE);
             m_pManager->SendPanelToBack(m_pMessagesPanel);
             m_pManager->SendPanelToBack(this);
             break;
-        case 40:
-        case 45:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
-        case 57:
-            m_lblItemDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lblItemDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lblItemDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lblItemDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         default:
             break;
@@ -584,7 +584,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
             g_pAppManager->GetClientExoApp()->GetQuestJournal();
         switch (nEvent)
         {
-        case 42:
+        case GUIEVENT_Y_BUTTON:
         {
             MarkNewQuestsObserved();
             BOOL bDone = g_pAppManager->GetClientExoApp()->GetInGameGui()->GetJournalDone();
@@ -602,30 +602,30 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
                 m_btnSwapText.m_cText.m_cParams.SetStrRef(STRREF_COMPLETED_QUESTS_BY);
             }
             PopulateItemListBox();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
         break;
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            m_pManager->AddPanel(m_pMessagesPanel, CSWGuiManager::PANEL_MODE_FOREGROUND, TRUE);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
+            m_pManager->AddPanel(m_pMessagesPanel, SWGUI_PANEL_FLAG_MODAL, TRUE);
             m_pManager->SendPanelToBack(m_pMessagesPanel);
             m_pManager->SendPanelToBack(this);
             break;
-        case 40:
-        case 45:
-        case 46:
-        case 223:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+        case GUIEVENT_EXIT:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
                     FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             break;
-        case 57:
-            m_lblItemDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lblItemDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lblItemDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lblItemDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         default:
             break;

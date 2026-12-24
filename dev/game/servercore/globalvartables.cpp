@@ -103,7 +103,7 @@ int CSWGlobalVariableTable::AddIdentifierBoolean(const CExoString& sIdentifier)
     int nIdentifier = -1;
     if (nIndex < 900)
     {
-        nIdentifier = AddIdentifier(sIdentifier, 0, nIndex);
+        nIdentifier = AddIdentifier(sIdentifier, CSWGlobalVariable::TYPE_BOOLEAN, nIndex);
         m_nBooleanCount++;
     }
     return nIdentifier;
@@ -115,7 +115,7 @@ int CSWGlobalVariableTable::AddIdentifierNumber(const CExoString& sIdentifier)
     int nIdentifier = -1;
     if (nIndex < 1000)
     {
-        nIdentifier = AddIdentifier(sIdentifier, 1, nIndex);
+        nIdentifier = AddIdentifier(sIdentifier, CSWGlobalVariable::TYPE_NUMBER, nIndex);
         m_nNumberCount++;
     }
     return nIdentifier;
@@ -128,7 +128,7 @@ int CSWGlobalVariableTable::AddIdentifierLocation(const CExoString& sIdentifier)
 
     if (nCount < 100)
     {
-        nResult = AddIdentifier(sIdentifier, 2, nCount);
+        nResult = AddIdentifier(sIdentifier, CSWGlobalVariable::TYPE_LOCATION, nCount);
         m_nLocationCount++;
     }
 
@@ -142,7 +142,7 @@ int CSWGlobalVariableTable::AddIdentifierString(const CExoString& sIdentifier)
 
     if (nCount < 5)
     {
-        nResult = AddIdentifier(sIdentifier, 3, nCount);
+        nResult = AddIdentifier(sIdentifier, CSWGlobalVariable::TYPE_STRING, nCount);
         m_nStringCount++;
     }
 
@@ -220,7 +220,7 @@ void CSWGlobalVariableTable::GetValueBoolean(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 0)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_BOOLEAN)
         {
             CExoString sError;
             sError.Format("Script var '%s' is not BOOLEAN!",
@@ -250,7 +250,7 @@ void CSWGlobalVariableTable::GetValueNumber(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 1)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_NUMBER)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a NUMBER!", sIdentifier.CStr());
@@ -275,7 +275,7 @@ void CSWGlobalVariableTable::GetValueLocation(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 2)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_LOCATION)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a LOCATION!",
@@ -301,7 +301,7 @@ void CSWGlobalVariableTable::GetValueString(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 3)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_STRING)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a STRING!", sIdentifier.CStr());
@@ -326,7 +326,7 @@ void CSWGlobalVariableTable::SetValueBoolean(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 0)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_BOOLEAN)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a BOOLEAN!", sIdentifier.CStr());
@@ -352,7 +352,7 @@ void CSWGlobalVariableTable::SetValueNumber(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 1)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_NUMBER)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a NUMBER!", sIdentifier.CStr());
@@ -377,7 +377,7 @@ void CSWGlobalVariableTable::SetValueLocation(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 2)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_LOCATION)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a LOCATION!",
@@ -403,7 +403,7 @@ void CSWGlobalVariableTable::SetValueString(const CExoString& sIdentifier,
     }
     else
     {
-        if (m_aIdentifiers[nIdentifier].m_nType != 3)
+        if (m_aIdentifiers[nIdentifier].m_nType != CSWGlobalVariable::TYPE_STRING)
         {
             CExoString sError;
             sError.Format("Script var '%s' not a STRING!", sIdentifier.CStr());

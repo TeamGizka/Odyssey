@@ -166,7 +166,7 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
             m_lblReply[i].SetExtent(cExtent);
 #ifndef _XBOX
             m_lblReply[i].AddEvent(
-                CSWGuiControl::EVENT_SELECT, this,
+                GUIEVENT_A_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiDialog::HandleSelectReply);
 #endif
             lReplies.Add(&m_lblReply[i]);
@@ -208,8 +208,8 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
             if (m_bDialogActive)
             {
                 if (!m_bDialogWaiting)
@@ -221,7 +221,7 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
             }
             else
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #ifdef _XBOX
                 SelectReply(m_nSelectedReply);
 #else
@@ -239,15 +239,15 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
             }
             break;
 #endif
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (m_nSelectedReply > 0)
             {
                 m_nSelectedReply--;
             }
             break;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (m_nSelectedReply < m_nReplyCount - 1)
             {
                 m_nSelectedReply++;
@@ -267,7 +267,7 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
                 int nReply = nEvent - GUIEVENT_REPLY_1;
                 if (nReply < m_nReplyCount)
                 {
-                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                     SelectReply(nReply);
                 }
             }
@@ -275,12 +275,12 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
 #endif
         }
 #ifdef _XBOX
-        if (!m_bDialogActive || nEvent == CSWGuiControl::EVENT_ENTER ||
-            nEvent == CSWGuiControl::EVENT_EXIT)
+        if (!m_bDialogActive || nEvent == GUIEVENT_MOUSE_ENTER ||
+            nEvent == GUIEVENT_MOUSE_EXIT)
 #else
-        if (nEvent != GUIEVENT_ACTIVATE && nEvent != GUIEVENT_ACCEPT &&
-            (!m_bDialogActive || nEvent == CSWGuiControl::EVENT_ENTER ||
-             nEvent == CSWGuiControl::EVENT_EXIT))
+        if (nEvent != GUIEVENT_A_BUTTON && nEvent != GUIEVENT_START_BUTTON &&
+            (!m_bDialogActive || nEvent == GUIEVENT_MOUSE_ENTER ||
+             nEvent == GUIEVENT_MOUSE_EXIT))
 #endif
         {
             CSWGuiPanel::HandleInputEvent(nEvent, nState);
@@ -290,7 +290,7 @@ void CSWGuiDialog::HandleInputEvent(int nEvent, int nState)
 // PC 0x0070D850 GOG 0x0070D810
 BOOL CSWGuiDialog::HandleSelectReply(CSWGuiControl* pControl)
 {
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     return SelectReply(m_lbReplies.m_nSelectedItem);
 }
 // PC 0x0070D870 GOG 0x0070D830 Xbox 0x000E7980
@@ -772,9 +772,9 @@ CSWGuiDialogCinematic::CSWGuiDialogCinematic(CSWGuiManager* pManager)
         cReplyExtent.m_nWidth = nReplyWidth;
         cReplyExtent.m_nHeight = 20;
         m_lblReply[i].Initialize(cReplyExtent, pProto, 1.0f);
-        m_lblReply[i].AddEvent(0, this,
+        m_lblReply[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                              (CSWGuiHandler)&CSWGuiDialog::SetReplyActive);
-        m_lblReply[i].AddEvent(1, this,
+        m_lblReply[i].AddEvent(GUIEVENT_MOUSE_EXIT, this,
                              (CSWGuiHandler)&CSWGuiDialog::SetReplyInactive);
     }
     m_lblMessage.m_cText.m_cParams.SetColor(m_vReplyColor);
@@ -892,9 +892,9 @@ CSWGuiDialogComputer::CSWGuiDialogComputer(CSWGuiManager* pManager)
             cExtent.m_nWidth = nReplyWidth;
             cExtent.m_nHeight = 20;
             m_lblReply[i].Initialize(cExtent, pProto, 1.0f);
-            m_lblReply[i].AddEvent(CSWGuiControl::EVENT_ENTER, this,
+            m_lblReply[i].AddEvent(GUIEVENT_MOUSE_ENTER, this,
                                  (CSWGuiHandler)&CSWGuiDialog::SetReplyActive);
-            m_lblReply[i].AddEvent(CSWGuiControl::EVENT_EXIT, this,
+            m_lblReply[i].AddEvent(GUIEVENT_MOUSE_EXIT, this,
                                  (CSWGuiHandler)&CSWGuiDialog::SetReplyInactive);
         }
     }
@@ -911,11 +911,11 @@ void CSWGuiDialogComputer::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 57:
-            m_lbMessage.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbMessage.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lbMessage.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbMessage.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         }
     }

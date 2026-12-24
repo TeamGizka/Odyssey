@@ -90,12 +90,12 @@ public:
     // PC 0x006D2FC0 GOG 0x006D2D50
     void OnMinusButtonPushed(CSWGuiControl* pControl)
     {
-        HandleInputEvent(GUIEVENT_LEFT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_LEFT, 1);
     }
     // PC 0x006D2FD0 GOG 0x006D2D60
     void OnPlusButtonPushed(CSWGuiControl* pControl)
     {
-        HandleInputEvent(GUIEVENT_RIGHT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_RIGHT, 1);
     }
 
     int DetermineCostToDecreaseScore(int nScore);

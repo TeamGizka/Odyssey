@@ -161,17 +161,17 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
     {
         switch (nEvent)
         {
-        case 39:
-        case 45:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
             m_pStart->HandleWagerExit(m_nWager);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_pManager->RemovePanel(this);
             break;
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
@@ -181,32 +181,32 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             break;
         }
-        case 47:
-        case 50:
-        case 58:
-        case 59:
-        case 62:
-        case 63:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_RIGHT_STICK_DOWN:
+        case GUIEVENT_RIGHT_STICK_LEFT:
+        case GUIEVENT_LEFT_STICK_DOWN:
+        case GUIEVENT_LEFT_STICK_LEFT:
             if (m_nWager > 1)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 m_nWager--;
                 UpdateWagerText();
                 FlashArrow(&m_lblLess);
             }
             break;
-        case 48:
-        case 49:
-        case 57:
-        case 60:
-        case 61:
-        case 64:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_RIGHT_STICK_UP:
+        case GUIEVENT_RIGHT_STICK_RIGHT:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             if (m_nWager < m_nMaxWager)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 m_nWager++;
                 UpdateWagerText();
                 FlashArrow(&m_lblMore);
@@ -231,17 +231,17 @@ inline int CSWPazaak::AIPlayNPCTurn()
 // PC 0x006D2FC0 GOG 0x006D2D50
 inline void CSWGuiWagerPopup::HandleButtonLess(CSWGuiControl* pControl)
 {
-    HandleInputEvent(GUIEVENT_LEFT, 1);
+    HandleInputEvent(GUIEVENT_DPAD_LEFT, 1);
 }
 // PC 0x006D2FD0 GOG 0x006D2D60
 inline void CSWGuiWagerPopup::HandleButtonMore(CSWGuiControl* pControl)
 {
-    HandleInputEvent(GUIEVENT_RIGHT, 1);
+    HandleInputEvent(GUIEVENT_DPAD_RIGHT, 1);
 }
 // PC 0x006D2FE0 GOG 0x006D2D70
 inline void CSWGuiWagerPopup::HandleButtonWager(CSWGuiControl* pControl)
 {
-    HandleInputEvent(45, 1);
+    HandleInputEvent(GUIEVENT_START_BUTTON, 1);
 }
 #ifdef _XBOX
 // Xbox 0x00095360
@@ -620,7 +620,7 @@ void CSWGuiPazaakCard::DrawDragDrop(int nX, int nY)  // PC 0x006D35C0 GOG 0x006D
 void CSWGuiPazaakCard::HandleInputEvent(int nEvent, int nState)
 {
 #ifndef _XBOX
-    if (nEvent == 39)
+    if (nEvent == GUIEVENT_A_BUTTON)
 #endif
     {
         return CSWGuiNavigable::HandleInputEvent(nEvent, nState);
@@ -660,7 +660,7 @@ void CSWGuiPazaakCard::HandleLMouseUp()
     if (g_pGuiMan->m_pDragControl == this)
     {
         g_pGuiMan->m_pDragControl = NULL;
-        HandleInputEvent(98283, 1);
+        HandleInputEvent(EVENT_CARD_DROP, 1);
         g_pGuiMan->ReleaseMouse(this);
         HandleLoseMouseFocus();
         return;
@@ -1075,7 +1075,7 @@ void CSWGuiPazaakGame::HandleFlipHandCard()
                 m_btnBlack.ActivateLabel(CGuiInGame::COLOR_CYAN);
                 m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped =
                     m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped == FALSE;
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 RefreshDisplay();
             }
         }
@@ -1095,7 +1095,7 @@ void CSWGuiPazaakGame::HandleChangeHandCard()
             {
                 m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_nValue =
                     (cCard.m_nValue == 1 || cCard.m_nValue == 0) ? 2 : 1;
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 RefreshDisplay();
             }
         }
@@ -1131,7 +1131,7 @@ void CSWGuiPazaakGame::HandleChangeButtons(CSWGuiControl* pControl)
 // PC 0x006D4640 GOG 0x006D4410
 void CSWGuiPazaakGame::HandleForfeitButton(CSWGuiControl* pControl)
 {
-    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
     CSWGuiMessageBox* pMessageBox =
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
     pMessageBox->SetAllowCancel(TRUE);
@@ -1140,7 +1140,7 @@ void CSWGuiPazaakGame::HandleForfeitButton(CSWGuiControl* pControl)
     pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                   CGuiInGame::COLOR_NEW_HIGHLIGHT);
     pMessageBox->SetMessage(STRREF_PAZAAK_CONFIRM_FORFEIT);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 #endif
 // PC 0x006D46E0 GOG 0x006D44B0 Xbox 0x000992B0
@@ -1191,13 +1191,13 @@ void CSWGuiTutorial::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
+        case GUIEVENT_A_BUTTON:
 #ifndef _XBOX
-        case 502:
+        case SWGUI_MESSAGEEVENT_OK:
 #endif
             if (m_nHelpIndex < m_lHelp.m_nCount - 1)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 m_nHelpIndex++;
                 SetAllowCancel(TRUE);
                 SetMessage(m_lHelp[m_nHelpIndex]);
@@ -1210,14 +1210,14 @@ void CSWGuiTutorial::HandleInputEvent(int nEvent, int nState)
                 return;
             }
             break;
-        case 40:
+        case GUIEVENT_B_BUTTON:
 #ifndef _XBOX
-        case 46:
-        case 503:
+        case GUIEVENT_BACK_BUTTON:
+        case SWGUI_MESSAGEEVENT_CANCEL:
 #endif
             if (m_nHelpIndex > 0)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 if (--m_nHelpIndex == 0)
                 {
                     SetAllowCancel(FALSE);
@@ -1244,17 +1244,17 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x006D495
     {
         switch (nEvent)
         {
-        case 39:
-        case 45:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
             m_pStart->HandleWagerExit(m_nWager);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_pManager->RemovePanel(this);
             break;
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
@@ -1264,31 +1264,31 @@ void CSWGuiWagerPopup::HandleInputEvent(int nEvent, int nState)  // PC 0x006D495
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             break;
         }
-        case 47:
-        case 50:
-        case 58:
-        case 59:
-        case 62:
-        case 63:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_RIGHT_STICK_DOWN:
+        case GUIEVENT_RIGHT_STICK_LEFT:
+        case GUIEVENT_LEFT_STICK_DOWN:
+        case GUIEVENT_LEFT_STICK_LEFT:
             if (m_nWager > 1)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 m_nWager--;
                 UpdateWagerText();
             }
             break;
-        case 48:
-        case 49:
-        case 57:
-        case 60:
-        case 61:
-        case 64:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_RIGHT_STICK_UP:
+        case GUIEVENT_RIGHT_STICK_RIGHT:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             if (m_nWager < m_nMaxWager)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 m_nWager++;
                 UpdateWagerText();
             }
@@ -1339,7 +1339,7 @@ void CSWGuiTutorial::ShowHelp(unsigned long nHelpStrRef,
 #endif
         }
         SetMessage(nHelpStrRef);
-        m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(this, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 
@@ -1405,9 +1405,9 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
                        (CSWGuiHandler)&CSWGuiWagerPopup::HandleButtonLess);
     m_btnMore.AddEvent(CSWGuiSpeedButton::EVENT_REPEAT_LEFT, this,
                        (CSWGuiHandler)&CSWGuiWagerPopup::HandleButtonMore);
-    m_btnWager.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnWager.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiWagerPopup::HandleButtonWager);
-    m_btnQuit.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnQuit.AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiWagerPopup::HandleButtonQuit);
     m_btnLess.m_fRepeatDelay = 1.0f / 15.0f;
     m_btnMore.m_fRepeatDelay = 1.0f / 15.0f;
@@ -1522,7 +1522,7 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
 #endif
 #ifndef _XBOX
         m_cChosen[i].AddEvent(
-            GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPazaakStart::HandleMoveCard);
+            GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPazaakStart::HandleMoveCard);
 #endif
     }
     char szAvailButton[16];
@@ -1551,7 +1551,7 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
             (CSWGuiHandler)&CSWGuiPazaakStart::HandleAvailCardDrop);
 #endif
 #ifndef _XBOX
-        m_cAvail[i].AddEvent(GUIEVENT_ACTIVATE, this,
+        m_cAvail[i].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiPazaakStart::HandleMoveCard);
 #endif
 #ifndef _XBOX
@@ -1561,10 +1561,10 @@ CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
     InitControl(m_lblHelp, "LBL_HELP", TRUE);
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnAtext.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnAtext.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPazaakStart::HandleAcceptButton);
     m_btnAtext.SetFocusable(FALSE);
-    m_btnClearCards.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnClearCards.AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiPazaakStart::ClearSideDeck);
     m_btnClearCards.SetFocusable(FALSE);
 #endif
@@ -1681,7 +1681,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
     if (m_pWagerPopup != NULL)
     {
         SetActiveControl(NULL, FALSE);
-        m_pManager->AddPanel(m_pWagerPopup, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(m_pWagerPopup, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     CSWPartyTable* pPartyTable =
         g_pAppManager->GetServerExoApp()->GetPartyTable();
@@ -2129,23 +2129,23 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
                 GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiPazaakGame::OnHandCardEntered);
 #else
             m_cPlayerHand[i].AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleHandcardAction);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleHandcardAction);
 #ifndef _XBOX
             m_cPlayerHand[i].AddEvent(
-                98283, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleHandCardDrop);
+                CSWGuiPazaakCard::EVENT_CARD_DROP, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleHandCardDrop);
 #endif
             m_cPlayerHand[i].AddEvent(
-                505, this,
+                CSWGuiControl::EVENT_DOUBLE_CLICK, this,
                 (CSWGuiHandler)&CSWGuiPazaakGame::HandleHandCardDoubleClick);
             m_cPlayerHand[i].AddEvent(
-                68, this,
+                GUIEVENT_RIGHT_CLICK, this,
                 (CSWGuiHandler)&CSWGuiPazaakGame::HandleHandCardRightClick);
             m_cPlayerHand[i].m_bFocusable = 0;
             pNpcCard->m_bIgnoreMouse = 1;
             m_btnFlip[i].AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleFlipButtons);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleFlipButtons);
             pChangeButton->AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleChangeButtons);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleChangeButtons);
             m_btnFlip[i].m_bFocusable = 0;
             pChangeButton->SetFocusable(FALSE);
 #endif
@@ -2168,14 +2168,14 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
 #endif
     StopLoadFromLayout();
 #ifndef _XBOX
-    m_btnContinue.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnContinue.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiPazaakGame::HandleContinue);
-    m_btnStand.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnStand.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiPazaakGame::HandleStand);
-    m_btnX.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleXButton);
-    m_btnBlack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnX.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleXButton);
+    m_btnBlack.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiPazaakGame::HandleBlackButton);
-    m_btnForfeitGame.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnForfeitGame.AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiPazaakGame::HandleForfeitButton);
     m_btnContinue.SetFocusable(FALSE);
     m_btnStand.SetFocusable(FALSE);
@@ -2224,10 +2224,10 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->GetClientExoApp()->GetInGameGui()
                     ->m_pMessageBox;
@@ -2238,10 +2238,10 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
             pMessageBox->SetMessage(STRREF_PAZAAK_CONFIRM_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             break;
         }
-        case 41:
+        case GUIEVENT_X_BUTTON:
             if (m_nState == 3 && m_pActiveControl != NULL)
             {
                 int nIndex = m_pActiveControl->m_nID;
@@ -2254,7 +2254,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                         if (m_cTutorial.m_bEnabled &&
                             m_pPazaak->GetPlayerTotal() <= 12)
                         {
-                            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                             m_cTutorial.ShowHelp(STRREF_PAZAAK_HELP_PLAY_CARD, STRREF_PAZAAK_PLAY_CARD, STRREF_PAZAAK_CANCEL);
                         }
                         else
@@ -2270,7 +2270,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                 }
             }
             break;
-        case 43:
+        case GUIEVENT_BLACK_BUTTON:
             if (m_bShownFlipCardHelp == 0)
             {
                 m_bShownFlipCardHelp = 1;
@@ -2294,13 +2294,13 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                         m_btnBlack.ActivateLabel(CGuiInGame::COLOR_CYAN);
                         m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped =
                             m_pPazaak->m_cPlayer.m_aSideDeck[nCard].m_bFlipped == FALSE;
-                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                         RefreshDisplay();
                     }
                 }
             }
             break;
-        case 44:
+        case GUIEVENT_WHITE_BUTTON:
             if (m_bShownChangeCardHelp == 0)
             {
                 m_bShownChangeCardHelp = 1;
@@ -2322,20 +2322,20 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                         pPazaak->m_cPlayer.m_aSideDeck[nCard].m_nValue =
                             (cCard.m_nValue == 1 || cCard.m_nValue == 0) ? 2 : 1;
                         m_btnWhite.ActivateLabel(CGuiInGame::COLOR_CYAN);
-                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                         RefreshDisplay();
                     }
                 }
             }
             break;
-        case 39:
-        case 45:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
             if (!m_pPazaak->m_cPlayer.m_bStanding)
             {
                 if (m_nState == 3 || m_nState == 4)
                 {
                     m_btnContinue.ActivateLabel(CGuiInGame::COLOR_CYAN);
-                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                     if (m_cTutorial.m_bEnabled &&
                         m_pPazaak->GetPlayerTotal() >= 16)
                     {
@@ -2350,13 +2350,13 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // Xbox 0x00097
                 }
             }
             break;
-        case 42:
+        case GUIEVENT_Y_BUTTON:
             if (!m_pPazaak->m_cPlayer.m_bStanding)
             {
                 if (m_nState == 3 || m_nState == 4)
                 {
                     m_btnStand.ActivateLabel(CGuiInGame::COLOR_CYAN);
-                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                     if (m_cTutorial.m_bEnabled &&
                         m_pPazaak->GetPlayerTotal() <= 13)
                     {
@@ -2381,7 +2381,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // PC 0x006D50F
 {
     if (nState != 0)
     {
-        if (nEvent == 40 || nEvent == 46)
+        if (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON)
         {
             if (m_nHandAction != 0)
             {
@@ -2389,7 +2389,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // PC 0x006D50F
             }
             else
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 CSWGuiMessageBox* pMessageBox =
                     g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_pMessageBox;
@@ -2400,7 +2400,7 @@ void CSWGuiPazaakGame::HandleInputEvent(int nEvent, int nState)  // PC 0x006D50F
                 pMessageBox->SetMessage(STRREF_PAZAAK_CONFIRM_FORFEIT);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
         }
     }
@@ -2548,7 +2548,7 @@ void CSWGuiPazaakGame::HandleContinue(CSWGuiControl* pControl)  // PC 0x006D6940
                 if (m_nHandAction == 0)
                 {
                     m_btnContinue.ActivateLabel(CGuiInGame::COLOR_CYAN);
-                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                     if (m_cTutorial.m_bEnabled)
                     {
                         if (m_pPazaak->GetPlayerTotal() >= 16)
@@ -2582,7 +2582,7 @@ void CSWGuiPazaakGame::HandleStand(CSWGuiControl* pControl)
         {
             if (m_nState == 3 || m_nState == STATE_PLAYER_SIDE_CARD_PLAYED)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 if (m_cTutorial.m_bEnabled &&
                     m_pPazaak->GetPlayerTotal() <= 13)
                 {
@@ -2611,7 +2611,7 @@ void CSWGuiPazaakGame::HandlePlayHandCard(int nIndex)
                 m_pPazaak->GetPlayerTotal() <= 12)
             {
                 m_nPlayedCard = nIndex;
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 m_cTutorial.ShowHelp(STRREF_PAZAAK_HELP_PLAY_CARD, STRREF_PAZAAK_PLAY_CARD, STRREF_PAZAAK_CANCEL);
             }
             else
@@ -2691,7 +2691,7 @@ void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006D6D0
     if (pControl != NULL && pControl->m_bSelected)
     {
         int nIndex = pControl->m_nID;
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         CSWGuiControl* pActive = m_pActiveControl;
         BOOL bChanged;
         if (IsRightSideActive())
@@ -2712,7 +2712,7 @@ void CSWGuiPazaakStart::HandleMoveCard(CSWGuiControl* pControl)  // PC 0x006D6D0
         }
         if (bChanged)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
         ShowDisabledButtons();
     }
@@ -2894,11 +2894,11 @@ BOOL CSWGuiPazaakGame::DoGameSequence()
 #ifdef _XBOX
             m_btnStand.ActivateLabel(CGuiInGame::COLOR_RED);
 #endif
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         case 4:
             m_btnContinue.ActivateLabel(CGuiInGame::COLOR_RED);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         default:
             break;
@@ -2986,7 +2986,7 @@ BOOL CSWGuiPazaakGame::DoGameSequence()
                                        CGuiInGame::COLOR_NEW_HIGHLIGHT);
         m_cMessageBox.SetCallback(
             this, (CSWGuiHandler)&CSWGuiPazaakGame::HandleEndDialog, NULL);
-        m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(&m_cMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         m_nState = 10;
         RefreshDisplay();
         break;
@@ -3054,11 +3054,11 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
     {
         switch (nEvent)
         {
-        case 41:
+        case GUIEVENT_X_BUTTON:
             ClearSideDeck(NULL);
             break;
-        case 39: case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON: case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (m_bSideDeckFull)
             {
                 m_cMessageBox.SetMessage(STRREF_PAZAAK_CONFIRM_SIDEDECK);
@@ -3067,7 +3067,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                     NULL);
                 m_cMessageBox.SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                                CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(&m_cMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             else
             {
@@ -3078,13 +3078,13 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                 pMessageBox->SetMessage(STRREF_PAZAAK_SELECT_TEN_CARDS);
                 pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                               CGuiInGame::COLOR_NEW_HIGHLIGHT);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             break;
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
@@ -3094,13 +3094,13 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             break;
         }
-        case 42:
+        case GUIEVENT_Y_BUTTON:
         {
             int nIndex = m_pActiveControl->m_nID;
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             BOOL bChanged = FALSE;
             if (m_bChosenActive)
             {
@@ -3118,12 +3118,12 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
             }
             if (bChanged)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             }
             ShowDisabledButtons();
             break;
         }
-        case 53:
+        case GUIEVENT_LEFT_TRIGGER:
             if (m_bChosenActive)
             {
                 CSWGuiControl* pActive = m_pActiveControl;
@@ -3131,10 +3131,10 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                 SetActiveControl(m_pChosenCards, FALSE);
                 m_pChosenCards = pActive;
                 m_btnMove.m_cText.m_cParams.SetStrRef(STRREF_PAZAAK_ADD_CARD);
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
-        case 54:
+        case GUIEVENT_RIGHT_TRIGGER:
             if (!m_bChosenActive)
             {
                 CSWGuiControl* pActive = m_pActiveControl;
@@ -3142,7 +3142,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0009
                 SetActiveControl(m_pChosenCards, FALSE);
                 m_pChosenCards = pActive;
                 m_btnMove.m_cText.m_cParams.SetStrRef(STRREF_PAZAAK_REMOVE_CARD);
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
         }
@@ -3159,19 +3159,19 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
         {
             if (IsRightSideActive())
             {
-                nCode = 53;
+                nCode = GUIEVENT_LEFT_TRIGGER;
             }
             else
             {
-                nCode = 54;
+                nCode = GUIEVENT_RIGHT_TRIGGER;
             }
         }
         switch (nCode)
         {
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWGuiMessageBox* pMessageBox =
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(TRUE);
@@ -3181,13 +3181,13 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
             pMessageBox->SetMessage(STRREF_PAZAAK_QUIT_FORFEIT);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             break;
         }
-        case 42:
+        case GUIEVENT_Y_BUTTON:
             HandleMoveCard(m_pActiveControl);
             break;
-        case 53:
+        case GUIEVENT_LEFT_TRIGGER:
             if (IsRightSideActive())
             {
                 m_pChosenCards = m_pActiveControl;
@@ -3197,9 +3197,9 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
                 break;
             }
             SetActiveControl(m_pAvailCards, FALSE);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             break;
-        case 54:
+        case GUIEVENT_RIGHT_TRIGGER:
             if (IsLeftSideActive())
             {
                 m_pAvailCards = m_pActiveControl;
@@ -3209,7 +3209,7 @@ void CSWGuiPazaakStart::HandleInputEvent(int nEvent, int nState)  // PC 0x006D77
                 break;
             }
             SetActiveControl(m_pChosenCards, FALSE);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             break;
         }
     }
@@ -3236,7 +3236,7 @@ void CSWGuiPazaakStart::HandleStartDialog(CSWGuiControl* pControl)
             new CSWGuiPazaakGame(m_pManager, m_pPazaak, m_cTutorial.GetEnabled(),
                                  m_pPazaak->GetOpponent());
         m_pPazaak = NULL;
-        m_pManager->AddPanel(pGame, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pGame, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006D8BE0 GOG 0x006D88D0
@@ -3244,7 +3244,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
 {
     if (pControl != NULL && pControl->m_bSelected)
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         if (m_bSideDeckFull)
         {
             m_cMessageBox.SetMessage(STRREF_PAZAAK_CONFIRM_SIDEDECK);
@@ -3253,7 +3253,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
                 NULL);
             m_cMessageBox.SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                            CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(&m_cMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(&m_cMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
         else
         {
@@ -3264,7 +3264,7 @@ void CSWGuiPazaakStart::HandleAcceptButton(CSWGuiControl* pControl)
             pMessageBox->SetMessage(STRREF_PAZAAK_SELECT_TEN_CARDS);
             pMessageBox->SetMessageColors(CGuiInGame::COLOR_DARK_GOLD,
                                           CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
 }

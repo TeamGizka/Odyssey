@@ -91,16 +91,16 @@ void CSWGuiInGameAutoPause::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             ClosePanel();
             break;
-        case 45:
+        case GUIEVENT_START_BUTTON:
             if (m_pActiveControl != NULL &&
                 m_pActiveControl->AsButtonToggle() != NULL)
             {
-                m_pManager->PlayGuiSound(3);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CHECKBOX_CHECK);
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetSelected(
@@ -194,11 +194,11 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
     InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
     InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
-    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     CSWGuiOptionsCheckbox* pCheckbox = m_aCheckboxes;
     for (int nSlot = 7; nSlot != 0; nSlot--)
     {
-        pCheckbox->AddEvent(0, this,
+        pCheckbox->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                             (PFNGUIEVENT)&CSWGuiInGameAutoPause::OnEnterSlot);
         pCheckbox++;
     }
@@ -234,11 +234,11 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     InitControl(m_alblBar[1], "LBL_BAR2", TRUE);
     InitControl(m_alblBar[2], "LBL_BAR3", TRUE);
     InitControl(m_alblBar[3], "LBL_BAR4", TRUE);
-    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     CSWGuiOptionsCheckbox* pCheckbox = m_aCheckboxes;
     for (int nSlot = 6; nSlot != 0; nSlot--)
     {
-        pCheckbox->AddEvent(0, this,
+        pCheckbox->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                             (PFNGUIEVENT)&CSWGuiInGameAutoPause::OnEnterSlot);
         pCheckbox++;
     }
@@ -254,11 +254,11 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(39, this,
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this,
                        (PFNGUIEVENT)&CSWGuiInGameAutoPause::OnDefault);
     SetupOptions();
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     SetActiveControl(&m_aCheckboxes[0], FALSE);
 #endif
 }

@@ -5264,7 +5264,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_Update(
                     pItem->PowerItem(FALSE, FALSE, TRUE, FALSE);
                 if (g_pAppManager->GetClientExoApp()->GetSWParty()->IsPartyMember(pCreature->GetObjectId()) &&
                     g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1)
-                    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(15, OBJECT_INVALID, OBJECT_INVALID, 0);
+                    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PARTY_MEMBER_DIES, OBJECT_INVALID, OBJECT_INVALID, 0);
             }
         }
         else

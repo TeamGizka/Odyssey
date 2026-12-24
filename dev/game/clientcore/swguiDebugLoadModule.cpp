@@ -15,8 +15,8 @@ CSWGuiControl* CSWGuiLoadModuleDebugMenu::CreateOption(
     CSWGuiButton* pButton = new CSWGuiButton;
     pButton->Initialize(cExtent, pPrototype);
     pButton->m_cText.m_cParams.SetText(sText);
-    pButton->AddEvent(45, this, pHandler);
-    pButton->AddEvent(GUIEVENT_ACTIVATE, this, pHandler);
+    pButton->AddEvent(GUIEVENT_START_BUTTON, this, pHandler);
+    pButton->AddEvent(GUIEVENT_A_BUTTON, this, pHandler);
     return pButton;
 }
 // PC 0x0073DDC0 GOG 0x0073DBE0 Xbox 0x00108EB0
@@ -148,8 +148,8 @@ void CSWGuiLoadModuleDebugMenu::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 49:
-        case 61:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
         {
             int nSelection = m_nSelection;
             if (nSelection > 0)
@@ -162,13 +162,13 @@ void CSWGuiLoadModuleDebugMenu::HandleInputEvent(int nEvent, int nState)
             }
             if (m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
         }
 
-        case 50:
-        case 62:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
         {
             int nSelection = m_nSelection;
             int nOptions = m_nNumOptions;
@@ -182,13 +182,13 @@ void CSWGuiLoadModuleDebugMenu::HandleInputEvent(int nEvent, int nState)
             }
             if (m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
         }
 
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             Back();
             break;
         }

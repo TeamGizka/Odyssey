@@ -21,26 +21,26 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
 
     switch (nReason)
     {
-    case 1:
+    case CClientExoApp::AUTOPAUSE_ENEMY_SIGHTED:
         nStrRef = STRREF_ENEMY_SIGHTED;
         bShowPress = FALSE;
         break;
-    case 5:
-        nStrRef = 42432;
+    case CClientExoApp::AUTOPAUSE_END_OF_COMBAT_ROUND:
+        nStrRef = STRREF_END_OF_COMBAT_ROUND;
         break;
-    case 7:
-        nStrRef = 42482;
+    case CClientExoApp::AUTOPAUSE_ACTION_MENU_USED:
+        nStrRef = STRREF_MENU_USED;
         break;
-    case 8:
-        nStrRef = 42481;
+    case CClientExoApp::AUTOPAUSE_NEW_TARGET:
+        nStrRef = STRREF_TARGET_CHANGED;
         break;
-    case 9:
-        nStrRef = 42397;
+    case CClientExoApp::AUTOPAUSE_PARTY_MEMBER_KILLED:
+        nStrRef = STRREF_PARTY_MEMBER_DOWN;
         break;
-    case 10:
+    case CGuiInGame::PAUSE_REASON_ACTION_SELECTED:
         nStrRef = STRREF_ACTION_QUEUED;
         break;
-    case 11:
+    case CClientExoApp::AUTOPAUSE_MINE_SIGHTED:
         nStrRef = STRREF_MINE_SIGHTED;
         bShowPress = FALSE;
         break;
@@ -138,7 +138,7 @@ void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0
         BOOL bPausedByCombat =
             g_pAppManager->GetClientExoApp()->GetPausedByCombat();
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(bPausedByCombat == FALSE,
-                                                          4, FALSE);
+                                                          CGuiInGame::PAUSE_REASON_INPUT, FALSE);
         if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
         {
             g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
@@ -148,7 +148,7 @@ void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0
 // PC 0x00720B40 GOG 0x00720850 Xbox 0x00107700
 void CSWGuiInGamePause::HandleInputEvent(int nEvent, int nState)
 {
-    if (nState != 0 && nEvent == GUIEVENT_ACTIVATE)
+    if (nState != 0 && nEvent == GUIEVENT_A_BUTTON)
     {
         CSWMiniGame* pMiniGame = g_pAppManager->GetClientExoApp()->GetMiniGame();
         int nAttachType = CSWMiniGame::ATTACH_TRACK;
@@ -160,7 +160,7 @@ void CSWGuiInGamePause::HandleInputEvent(int nEvent, int nState)
                 CExoString sQuitSwoop("GBL_QUIT_SWOOP");
                 g_pAppManager->GetServerExoApp()->GetGlobalVariableTable()->SetValueBoolean(sQuitSwoop, TRUE);
             }
-            g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 4, FALSE);
+            g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, CGuiInGame::PAUSE_REASON_INPUT, FALSE);
             g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
             m_pManager->RemovePanel(this);
         }
@@ -200,10 +200,10 @@ CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
     pPressParams->m_bPulsing = 1;
 #ifndef _XBOX
     m_btnUnpause.SetFocusable(FALSE);
-    m_btnUnpause.AddEvent(39, this,
+    m_btnUnpause.AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiPanel::OnAButtonPressed);
     m_btnUnpause.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiInGamePause::OnUnpauseButtonPressed);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiInGamePause::OnUnpauseButtonPressed);
 #endif
 }
 

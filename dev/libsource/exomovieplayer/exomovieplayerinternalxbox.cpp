@@ -187,7 +187,7 @@ void CExoMoviePlayerInternal::ShowFadePanel()
         m_pFadePanel = new CSWGuiFade(g_pAppManager->GetClientExoApp()->GetSWGuiManager());
         m_pFadePanel->m_vColor = Vector(0.0f, 0.0f, 0.0f);
     }
-    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(m_pFadePanel, CSWGuiManager::PANEL_MODE_MODAL, 1);
+    g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(m_pFadePanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, 1);
     m_pFadePanel->SetAlpha(1.0f);
     UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
     m_critSect.LeaveCriticalSection();

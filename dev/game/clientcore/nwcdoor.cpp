@@ -27,6 +27,7 @@
 #include "nwitem.h"
 #include "serverexoapp.h"
 #include "../../libsource/AURORA/aurpointer.h"
+#include "clientexoappinternal.h"
 
 #include <math.h>
 #ifdef _XBOX
@@ -415,7 +416,7 @@ void CSWCDoor::MenuActionSetDoorMine(OBJECT_ID oidItem, CSWCCreature* pCreature)
         pMessageBox->SetMessage(STRREF_CANNOT_SET_MINES);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
     oidItem &= ~OBJECT_LISTTYPE_MASK;

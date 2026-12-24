@@ -23,6 +23,7 @@
 #include "nwspell.h"
 #include "nwscreature.h"
 #include "nwitem.h"
+#include "clientexoappinternal.h"
 // PC 0x006D9560 GOG 0x006D9250 Xbox 0x0009B320
 CSWCPlaceable::CSWCPlaceable()
     : CSWCObject(CGameObject::OBJECT_TYPE_PLACEABLE)
@@ -503,7 +504,7 @@ void CSWCPlaceable::MenuActionSetPlaceableMine(OBJECT_ID oidItem, CSWCCreature* 
         pMessageBox->SetMessage(STRREF_CANNOT_SET_MINES);
         pMessageBox->SetCallback(NULL, NULL, NULL);
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(
-            pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
     oidItem &= ~OBJECT_LISTTYPE_MASK;

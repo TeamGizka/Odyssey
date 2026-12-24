@@ -239,7 +239,7 @@ CScriptCompilerInternal::CScriptCompilerInternal()
 
     m_sLanguageSource = "";
     m_sOutputAlias = "OVERRIDE";
-    m_nIdentifierListState = 0;
+    m_nIdentifierListState = CSCRIPTCOMPILER_IDENT_STATE_START_OF_LINE;
     m_bOptimizeBinaryCodeLength = TRUE;
 
     m_pSRStack = NULL;
@@ -273,7 +273,7 @@ void CScriptCompilerInternal::Initialize()
     {
         m_pSRStack = new CScriptCompilerStackEntry[m_nSRStackEntries];
     }
-    PushSRStack(0, 0, 0, NULL);
+    PushSRStack(CSCRIPTCOMPILER_GRAMMAR_PROGRAM, 0, 0, NULL);
 
     if (m_pcStructList == NULL)
     {
