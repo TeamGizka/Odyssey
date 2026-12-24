@@ -1932,13 +1932,13 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
 {
     float fOrientationX = m_cPositional.m_vOrientation.m_fX;
     float fOrientationY = m_cPositional.m_vOrientation.m_fY;
-    float fX = *(float*)&pNode->m_apParam[0];
-    float fY = *(float*)&pNode->m_apParam[1];
-    float fZ = *(float*)&pNode->m_apParam[2];
-    float fRange = 3.0f;
     int bIgnoreCreatures = FALSE;
     int bSkipCombatCheck = FALSE;
     int bTestCreatures = TRUE;
+    float fRange = 3.0f;
+    float fX = *(float*)&pNode->m_apParam[0];
+    float fY = *(float*)&pNode->m_apParam[1];
+    float fZ = *(float*)&pNode->m_apParam[2];
     if (pNode->m_nNumParams >= 5)
     {
         bTestCreatures = (int)pNode->m_apParam[4];
@@ -1988,7 +1988,8 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     {
         AsCPlayerCreature()->m_nReserved4828 = FALSE;
     }
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
+    CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
+    pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
     BOOL bOutOfCombatArea = m_nCombatState && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe);
     if (bOutOfCombatArea)
     {
