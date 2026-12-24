@@ -2098,8 +2098,8 @@ void CGuiListBox::ClearItems()
     {
         ClearItem(i);
     }
-    m_lItems.num = 0;
-    m_lItemExtents.num = 0;
+    m_lItems.RemoveAll(FALSE);
+    m_lItemExtents.RemoveAll(FALSE);
     m_nSelectedItem = -1;
     m_nScrollPosition = 1;
     m_bItemsOversized = FALSE;

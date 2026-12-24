@@ -1993,18 +1993,18 @@ public:
     }
 //
 
-    void RemoveAll()
+    void RemoveAll(BOOL bReleaseStorage = TRUE)
     {
-        SetSize(0);
+        if (bReleaseStorage)
+        {
+            SetSize(0);
+        }
+        else
+        {
+            num = 0;
+        }
     }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
