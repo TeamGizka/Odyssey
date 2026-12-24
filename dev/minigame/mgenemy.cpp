@@ -124,7 +124,7 @@ void CMGEnemy::Update(float fDeltaTime)
 void CMGEnemy::FirePrimary()
 {
     CMGWeaponParams* pWeapon = &g_pMiniGame->m_cObjManager.m_pWeaponParams[m_pParams->m_nPrimaryWeapon];
-    CMGPlayerShip* pPlayerShip = g_pMiniGame->m_pPlayerShips;
+    CMGPlayerShip* pPlayerShips = g_pMiniGame->m_pPlayerShips;
     Vector vPosition = m_pModel->GetPosition();
     bool bTargetFound = false;
     Vector vDirection;
@@ -133,15 +133,15 @@ void CMGEnemy::FirePrimary()
 
     if (pWeapon->m_nType != MG_WEAPONTYPE_STRAIGHTROCKET)
     {
-        for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++, pPlayerShip++)
+        for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++)
         {
-            if (!pPlayerShip->m_bInvisible)
+            if (!pPlayerShips[nPlayer].m_bInvisible)
             {
-                Vector vDelta = vPosition - pPlayerShip->GetPosition();
+                Vector vDelta = vPosition - pPlayerShips[nPlayer].GetPosition();
                 if (magnitude(vDelta) < fClosest)
                 {
                     fClosest = magnitude(vDelta);
-                    vTarget = pPlayerShip->GetPosition();
+                    vTarget = pPlayerShips[nPlayer].GetPosition();
                     bTargetFound = true;
                 }
             }
