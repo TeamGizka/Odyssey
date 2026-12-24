@@ -3655,10 +3655,8 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
     for (int nAction = 0; nAction < NUM_PC_ACTIONS; nAction++)
     {
         int nState = pTrigger[nAction].m_nState;
-        if (!nState)
+        if (nState)
         {
-            continue;
-        }
         switch (nAction)
         {
             case PCACTION_EXPLORE:
@@ -3847,7 +3845,14 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     if (m_cFocus.GetStatCur() > 0.0f)
                     {
-                        SetStatus(STATUS_FOCUS_MODE, GetStatus(STATUS_FOCUS_MODE) ? FALSE : TRUE, (unsigned int)-1, 2.0f);
+                        if (GetStatus(STATUS_FOCUS_MODE))
+                        {
+                            SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
+                        }
+                        else
+                        {
+                            SetStatus(STATUS_FOCUS_MODE, TRUE, (unsigned int)-1, 2.0f);
+                        }
                         g_pAppBase->UpdateGlobalSaturationSetting();
                     }
                     else
@@ -3936,8 +3941,9 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                         m_pCamTransitionManager->GetExploreCamera()->m_fOrbitDirection = Yaw(m_cPositional.m_vOrientation);
                     }
                     g_pAppBase->GetGuiManager()->PlayGuiSound(3);
-                    g_pAppBase->m_bPauseRequested = !g_pAppBase->m_bGamePaused;
-                    g_pAppBase->m_bUnpauseRequested = TRUE;
+                    CAppBase* pAppBase = g_pAppBase;
+                    pAppBase->m_bPauseRequested = !pAppBase->m_bGamePaused;
+                    pAppBase->m_bUnpauseRequested = TRUE;
                 }
                 break;
             case PCACTION_SELECT_NEXT:
@@ -4054,6 +4060,7 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             }
+        }
         }
     }
 
@@ -4481,13 +4488,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
