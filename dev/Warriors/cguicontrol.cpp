@@ -3264,6 +3264,11 @@ CGuiLabelScrolling::CGuiLabelScrolling()
     m_nLines = 0;
     m_pDoneHandler = NULL;
     m_pDoneObject = NULL;
+    // [INFERRED] The PC image keeps the unwind frame of a call that folded away after the stores; form: Draw's use.
+    if (m_nScrollDirection)
+    {
+        OnDoneScroll();
+    }
 }
 // PC 0x00521C30
 void CGuiLabelScrolling::Draw(float fElapsed)
@@ -3299,11 +3304,7 @@ void CGuiLabelScrolling::Draw(float fElapsed)
         }
         else if (m_nScrollDirection)
         {
-            m_nScrollDirection = 0;
-            if (m_pDoneObject && m_pDoneHandler)
-            {
-                (m_pDoneObject->*m_pDoneHandler)(this, TRUE);
-            }
+            OnDoneScroll();
         }
     }
     else
@@ -3317,6 +3318,15 @@ void CGuiLabelScrolling::Draw(float fElapsed)
         m_cBorder.Draw(fElapsed);
         m_cText.Draw(fElapsed);
         AurGUICloseViewport();
+    }
+}
+// no PC address: expanded in its callers (Mac 0x10048001E)
+void CGuiLabelScrolling::OnDoneScroll()
+{
+    m_nScrollDirection = 0;
+    if (m_pDoneObject && m_pDoneHandler)
+    {
+        (m_pDoneObject->*m_pDoneHandler)(this, TRUE);
     }
 }
 // PC 0x00520480
@@ -3384,16 +3394,6 @@ void CGui3DSceneView::Draw(float fElapsed)
     doframebuffer = nOldFrameBuffer;
     AurGUIStartLayer();
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
