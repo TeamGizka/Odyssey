@@ -337,7 +337,7 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
         memcpy(&cCreatureData, &cMoveData, sizeof(CMoveDataCreature));
         if (cCreatureData.m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
         {
-            vFacing = cCreatureData.m_vDesiredOrientation;
+            vFacing = cCreatureData.GetDesiredOrientation();
             float fYaw = Yaw(vFacing);
             float fPitch = Pitch(vFacing);
             if (fabs(cCreatureData.m_vInputDirection.m_fY) >= MOVE_INPUT_DEAD_ZONE)
@@ -346,11 +346,15 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
                 float fAngle = (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
                 if (cCreatureData.m_vInputDirection.m_fX >= MOVE_INPUT_DEAD_ZONE)
                 {
-                    fYaw = fYaw - fAngle * RAD_TO_DEG;
+                    fYaw -= fAngle * RAD_TO_DEG;
                 }
-                else if (cCreatureData.m_vInputDirection.m_fX <= -MOVE_INPUT_DEAD_ZONE || (cCreatureData.m_vInputDirection.m_fY != 0.0f && cCreatureData.m_pCreature->AsCPlayerCreature()->m_nCombatState))
+                else if (cCreatureData.m_vInputDirection.m_fX <= -MOVE_INPUT_DEAD_ZONE)
                 {
-                    fYaw = fAngle * RAD_TO_DEG + fYaw;
+                    fYaw += fAngle * RAD_TO_DEG;
+                }
+                else if (cCreatureData.m_vInputDirection.m_fY != 0.0f && cCreatureData.m_pCreature->AsCPlayerCreature()->m_nCombatState)
+                {
+                    fYaw += fAngle * RAD_TO_DEG;
                 }
             }
             Quaternion qFacing;
