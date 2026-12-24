@@ -21,13 +21,13 @@ void CSWGuiInGameMenu::HandleInputEvent(int nEvent, int nState)
 {
     switch (nEvent)
     {
-    case 243:
+    case GUIEVENT_PREVIOUS_MENU:
         if (nState & 1)
-            HandleInputEvent(GUIEVENT_PREVIOUS, 1);
+            HandleInputEvent(GUIEVENT_LEFT_TRIGGER, 1);
         break;
-    case 244:
+    case GUIEVENT_NEXT_MENU:
         if (nState & 1)
-            HandleInputEvent(GUIEVENT_NEXT, 1);
+            HandleInputEvent(GUIEVENT_RIGHT_TRIGGER, 1);
         break;
     }
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);
@@ -321,54 +321,54 @@ CSWGuiInGameMenu::CSWGuiInGameMenu(CSWGuiManager* pManager)
 #endif
     StopLoadFromLayout();
 
-    m_LblhEqu.AddEvent(53, this,
+    m_LblhEqu.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhInv.AddEvent(53, this,
+    m_LblhInv.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhCha.AddEvent(53, this,
+    m_LblhCha.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhMap.AddEvent(53, this,
+    m_LblhMap.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhAbi.AddEvent(53, this,
+    m_LblhAbi.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhJou.AddEvent(53, this,
+    m_LblhJou.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhOpt.AddEvent(53, this,
+    m_LblhOpt.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhMsg.AddEvent(53, this,
+    m_LblhMsg.AddEvent(GUIEVENT_LEFT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderLeft);
-    m_LblhEqu.AddEvent(54, this,
+    m_LblhEqu.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhInv.AddEvent(54, this,
+    m_LblhInv.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhCha.AddEvent(54, this,
+    m_LblhCha.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhMap.AddEvent(54, this,
+    m_LblhMap.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhAbi.AddEvent(54, this,
+    m_LblhAbi.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhJou.AddEvent(54, this,
+    m_LblhJou.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhOpt.AddEvent(54, this,
+    m_LblhOpt.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
-    m_LblhMsg.AddEvent(54, this,
+    m_LblhMsg.AddEvent(GUIEVENT_RIGHT_TRIGGER, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnShoulderRight);
 #ifndef _XBOX
-    m_btnEqu.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnEqu.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnEquipButtonPressed);
-    m_btnInv.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnInv.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnInvButtonPressed);
-    m_btnChar.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnChar.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnCharButtonPressed);
-    m_btnMap.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnMap.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnMapButtonPressed);
-    m_btnAbi.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnAbi.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnAbiButtonPressed);
-    m_btnJou.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnJou.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnJouButtonPressed);
-    m_btnOpt.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnOpt.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnOptButtonPressed);
-    m_btnMsg.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnMsg.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiInGameMenu::OnMsgButtonPressed);
 
     m_btnEqu.SetFocusable(FALSE); m_btnInv.SetFocusable(FALSE);
@@ -382,13 +382,13 @@ CSWGuiInGameMenu::CSWGuiInGameMenu(CSWGuiManager* pManager)
     m_bCenterHorizontal = 1;
     m_bCenterVertical = 1;
 #ifndef _XBOX
-    m_btnEqu.SetToolTip(48219, GUIEVENT_MENU_EQUIPMENT);
-    m_btnInv.SetToolTip(48220, GUIEVENT_MENU_INVENTORY);
-    m_btnChar.SetToolTip(48225, GUIEVENT_MENU_CHARACTER);
-    m_btnMap.SetToolTip(48221, GUIEVENT_MENU_MAP);
-    m_btnAbi.SetToolTip(48224, GUIEVENT_MENU_ABILITIES);
-    m_btnJou.SetToolTip(48218, GUIEVENT_MENU_JOURNAL);
-    m_btnOpt.SetToolTip(48222, GUIEVENT_MENU_OPTIONS); m_btnMsg.SetToolTip(48223, GUIEVENT_MENU_MESSAGES);
+    m_btnEqu.SetToolTip(STRREF_TOOLTIP_EQUIP, GUIEVENT_MENU_EQUIPMENT);
+    m_btnInv.SetToolTip(STRREF_TOOLTIP_INVENTORY, GUIEVENT_MENU_INVENTORY);
+    m_btnChar.SetToolTip(STRREF_TOOLTIP_CHARACTER, GUIEVENT_MENU_CHARACTER);
+    m_btnMap.SetToolTip(STRREF_TOOLTIP_MAP, GUIEVENT_MENU_MAP);
+    m_btnAbi.SetToolTip(STRREF_TOOLTIP_ABILITIES, GUIEVENT_MENU_ABILITIES);
+    m_btnJou.SetToolTip(STRREF_TOOLTIP_JOURNAL, GUIEVENT_MENU_JOURNAL);
+    m_btnOpt.SetToolTip(STRREF_TOOLTIP_OPTIONS, GUIEVENT_MENU_OPTIONS); m_btnMsg.SetToolTip(STRREF_TOOLTIP_MESSAGES, GUIEVENT_MENU_MESSAGES);
 #endif
 }
 // PC 0x00624F70  Xbox 0x0004D0D0
@@ -424,24 +424,24 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
         BOOL bClose = FALSE;
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (m_bAllowCancel != 0)
                 m_bAccepted = 0;
             else
                 m_bAccepted = 1;
             bClose = TRUE;
             break;
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
             m_bAccepted = 1;
             bClose = TRUE;
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbMessage.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbMessage.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbMessage.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbMessage.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         }
         if (bClose)
@@ -452,7 +452,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
         ResetButtonMessage();
         SetModal(FALSE);
         m_pManager->PopModalPanel();
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         if (m_pCallbackObject != NULL && m_pCallback != 0)
             (m_pCallbackObject->*m_pCallback)(m_pCallbackControl);
         }
@@ -467,15 +467,15 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
     {
         switch (nEvent)
         {
-        case GUIEVENT_SCROLL_UP:
-            m_lbMessage.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbMessage.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbMessage.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbMessage.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         case SWGUI_MESSAGEEVENT_CANCEL:
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (m_bAllowCancel != 0)
                 m_bAccepted = 0;
             else
@@ -491,7 +491,7 @@ void CSWGuiMessageBox::HandleInputEvent(int nEvent, int nState)  // PC 0x006250F
             ResetButtonMessage();
             SetModal(FALSE);
             m_pManager->PopModalPanel();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (m_pCallbackObject != NULL && m_pCallback != 0)
                 (m_pCallbackObject->*m_pCallback)(m_pCallbackControl);
             break;
@@ -882,13 +882,13 @@ void CSWGuiMessageBox::OnDeath(CSWGuiControl* pControl)
 void CSWGuiMessageBox::OnOkButtonPressed(CSWGuiControl* pControl)  // PC 0x00625A80
 {
     SWGUIINGAME_TRACE();
-    HandleInputEvent(502, m_btnOk.m_bSelected);
+    HandleInputEvent(SWGUI_MESSAGEEVENT_OK, m_btnOk.m_bSelected);
 }
 // PC 0x00625AA0
 void CSWGuiMessageBox::OnCancelButtonPressed(CSWGuiControl* pControl)
 {
     SWGUIINGAME_TRACE();
-    HandleInputEvent(503, m_btnCancel.m_bSelected);
+    HandleInputEvent(SWGUI_MESSAGEEVENT_CANCEL, m_btnCancel.m_bSelected);
 }
 #endif
 // PC 0x00625AC0  Xbox 0x0004DB20
@@ -899,17 +899,17 @@ void CSWGuiStatusSummary::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             SetModal(FALSE);
 #ifdef _XBOX
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
 #else
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
 #endif
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (!m_bWasPaused)
                 g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 0, FALSE);
             break;
@@ -1155,7 +1155,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
     CSWGuiPanel::OnPanelAdded();
 #endif
     if (bJournal)
-        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(CClientExoApp::TUTORIAL_JOURNAL,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(CClientExoApp::TUTORIAL_RECEIVE_JOURNAL_ENTRY,
                                                           OBJECT_INVALID, OBJECT_INVALID, 0);
 #ifndef _XBOX
     CSWGuiExtent cPanelExtent = m_cExtent;
@@ -1217,11 +1217,11 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
 
     pMessages->m_bClipItems = 1;
 #ifndef _XBOX
-    pShow->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pShow->AddEvent(GUIEVENT_A_BUTTON, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnXButtonPressed);
     pShow->SetFocusable(FALSE);
     CSWGuiButton* pExit = &m_btnExit;
-    pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pExit->AddEvent(GUIEVENT_A_BUTTON, this,
                     (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     pExit->SetFocusable(FALSE);
     pMessages->SetSelectOnLeftClick(TRUE);
@@ -1327,7 +1327,7 @@ void CSWGuiInGameMessages::OnPanelAdded()
         ShowDialogMessages();
     else
         ShowFeedbackMessages();
-    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(0xC, OBJECT_INVALID,
+    g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_MESSAGES_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x00626DF0  Xbox 0x0004E2D0
@@ -1353,12 +1353,12 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
     InitControl(m_lbMessage, "LB_MESSAGE", TRUE);
     StopLoadFromLayout();
-    pOk->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pOk->AddEvent(GUIEVENT_A_BUTTON, this,
                   (CSWGuiHandler)&CSWGuiMessageBox::OnOkButtonPressed);
-    m_btnCancel.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnCancel.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiMessageBox::OnCancelButtonPressed);
 #endif
-    m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     m_lblIcon.SetExtent(CSWGuiExtent(0, 10, 32, 32));
     CSWGuiLabel* pIcon = &m_lblIcon;
     pIcon->SetVisible(FALSE);
@@ -1378,7 +1378,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_pCallback = 0;
     m_pCallbackObject = NULL;
     m_pCallbackControl = NULL;
-    m_nPreviousInputClass = 0;
+    m_nPreviousInputClass = INPUT_CLASS_GAME;
 #ifndef _XBOX
     m_bFocusOk = FALSE;
 #endif
@@ -1429,7 +1429,7 @@ void CSWGuiMessageBox::DisplayDeathMessage()
     m_pCallbackObject = this;
     m_pCallback = (CSWGuiHandler)&CSWGuiMessageBox::OnDeath;
     m_pCallbackControl = NULL;
-    m_pManager->AddPanel(this, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(this, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x00628260  Xbox 0x0004FC40
 void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
@@ -1438,8 +1438,8 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_TOGGLE_MODE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #ifdef _XBOX
             if (m_lbMessages.m_bVisible)
                 ShowDialogMessages();
@@ -1449,9 +1449,9 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
             ToggleMessages();
 #endif
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
@@ -1469,8 +1469,8 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
         }
 
         static int nModeIdx = 0;
-        int nModeSequence[] = { GUIEVENT_TOGGLE_MODE, GUIEVENT_LEFT,
-                                GUIEVENT_ACTIVATE, GUIEVENT_TOGGLE_MODE };
+        int nModeSequence[] = { GUIEVENT_X_BUTTON, GUIEVENT_DPAD_LEFT,
+                                GUIEVENT_A_BUTTON, GUIEVENT_X_BUTTON };
         if (nEvent != nModeSequence[nModeIdx])
             nModeIdx = 0;
         if (nEvent == nModeSequence[nModeIdx])
@@ -1525,7 +1525,7 @@ CSWGuiStatusSummary::CSWGuiStatusSummary(CSWGuiManager* pManager)
     InitControl(*pOk, "BTN_OK", TRUE);
     StopLoadFromLayout();
     pOk->SetFocusable(FALSE);
-    pOk->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pOk->AddEvent(GUIEVENT_A_BUTTON, this,
                   (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
     m_cStatusSummary.m_bDisplaySPending = 0;

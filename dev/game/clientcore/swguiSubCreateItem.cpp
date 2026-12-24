@@ -16,8 +16,8 @@ void CSWGuiCreateItemSubMenu::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 49:
-        case 61:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
         {
             if (m_nSelection == -99)
             {
@@ -34,13 +34,13 @@ void CSWGuiCreateItemSubMenu::HandleInputEvent(int nEvent, int nState)
             }
             if (m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
         }
 
-        case 50:
-        case 62:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
         {
             if (m_nSelection == -99)
             {
@@ -58,13 +58,13 @@ void CSWGuiCreateItemSubMenu::HandleInputEvent(int nEvent, int nState)
             }
             if (m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
         }
 
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             (g_pAppManager->m_pClientExoApp->GetInGameGui())
                 ->HideSubItemCreateMenu();
             break;
@@ -102,8 +102,8 @@ CSWGuiButton* CSWGuiCreateItemSubMenu::CreateOption(const CExoString& sText,
     }
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight() + 2 * nBorderDim;
     pButton->SetExtent(cExtent);
-    pButton->AddEvent(GUIEVENT_ACTIVATE, this, pHandler);
-    pButton->AddEvent(45, this, pHandler);
+    pButton->AddEvent(GUIEVENT_A_BUTTON, this, pHandler);
+    pButton->AddEvent(GUIEVENT_START_BUTTON, this, pHandler);
     return pButton;
 }
 // PC 0x006BDBA0  Xbox 0x000F5640

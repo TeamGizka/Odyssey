@@ -22,15 +22,20 @@ class CSWSCombatRoundAction
 {
 public:
 
-    enum { ACTION_EQUIP_ITEM = 6 };
-
-    enum { ACTION_UNEQUIP_ITEM = 7 };
-
-    enum { ACTION_ATTACK = 1, ACTION_SPECIAL_ATTACK = 11 };
-
-    enum { ACTION_CAST_SPELL = 9, ACTION_ITEM_CAST_SPELL = 10 };
-
-    enum { ACTION_PAUSE = 3, ACTION_CUTSCENE_MOVE = 12 };
+    enum
+    {
+        ACTION_ATTACK = 1,
+        ACTION_SPELL = 2,
+        ACTION_PAUSE = 3,
+        ACTION_COMBAT_STEP = 4,
+        ACTION_EQUIP_ITEM = 6,
+        ACTION_UNEQUIP_ITEM = 7,
+        ACTION_PARRY = 8,
+        ACTION_CAST_SPELL = 9,
+        ACTION_ITEM_CAST_SPELL = 10,
+        ACTION_SPECIAL_ATTACK = 11,
+        ACTION_CUTSCENE_MOVE = 12
+    };
 
     CSWSCombatRoundAction();
     ~CSWSCombatRoundAction();

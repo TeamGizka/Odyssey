@@ -201,12 +201,12 @@ public:
     {
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_ACCEPT:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
             HandleOkButton(NULL);
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             HandleCancelButton(NULL);
             break;
         }

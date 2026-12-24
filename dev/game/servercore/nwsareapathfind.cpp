@@ -44,7 +44,7 @@ CSWSRoom* CSWSArea::GetRoom(const Vector& vPosition, int* pnFace)
 {
     Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
     Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - 1000.0f);
-    CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
+    CSWRoomSurfaceMeshHitInfo hitInfo(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
     CSWSRoom* pRoom = NULL;
 
     if (pnFace != NULL) { *pnFace = -1; }
@@ -81,7 +81,7 @@ int CSWSArea::GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials)
     int nResult = -1;
     Vector vTop(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ + 1000.0f);
     Vector vBottom(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ - 1000.0f);
-    CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
+    CSWRoomSurfaceMeshHitInfo hitInfo(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
 
     for (int nRoom = 0; nRoom < m_nRoomCount; nRoom++)
     {
@@ -304,13 +304,13 @@ BOOL CSWSArea::NoNoneWalkPolysInStaticObject(
 
     switch ((pObject)->m_nObjectType)
     {
-    case 10:
+    case SW_OBJECT_TYPE_DOOR:
     {
         CSWSDoor* pDoor = pObject->AsSWSDoor();
         return pDoor->NoNonWalkPolysInDoor(vStart, vEnd, fDistance, fWidth,
                                            fHeight, pWalkHitInfo);
     }
-    case 9:
+    case SW_OBJECT_TYPE_PLACEABLE:
         return pObject->AsSWSPlaceable()->NoNonWalkPolys(
             vStart, vEnd, fDistance, fWidth, fHeight, pWalkHitInfo);
     }
@@ -2810,7 +2810,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         pPathfind->m_bIgnoreCreatures = nStartPoint != nEndPoint;
         float fRadius = pPathfind->m_fPersonalSpace;
         float fHeight = pPathfind->m_fHeight;
-        if (TestDirectLine(vStart, vPoint, fRadius, fHeight, 1, NULL) != 1)
+        if (TestDirectLine(vStart, vPoint, fRadius, fHeight, 1, NULL) != DIRECT_LINE_CLEAR)
         {
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
             pPathfind->SetNewPointEndX(m_pPathPoints[nStartPoint].m_fX);
@@ -2875,7 +2875,7 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         float fRadius = pPathfind->m_fPersonalSpace;
         float fHeight = pPathfind->m_fHeight;
         int nLineResult = TestDirectLine(vEnd, vPoint, fRadius, fHeight, 1, NULL);
-        if (nLineResult != 1 && nLineResult != DIRECT_LINE_BLOCKED_CREATURE)
+        if (nLineResult != DIRECT_LINE_CLEAR && nLineResult != DIRECT_LINE_BLOCKED_CREATURE)
         {
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
             pPathfind->SetNewPointStartX(m_pPathPoints[nEndPoint].m_fX);

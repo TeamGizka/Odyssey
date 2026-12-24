@@ -32,6 +32,19 @@ public:
 class CSWGuiInGameMenu : public CSWGuiPanel
 {
 public:
+#ifndef _XBOX
+    enum
+    {
+        STRREF_TOOLTIP_EQUIP = 48219,
+        STRREF_TOOLTIP_INVENTORY = 48220,
+        STRREF_TOOLTIP_CHARACTER = 48225,
+        STRREF_TOOLTIP_MAP = 48221,
+        STRREF_TOOLTIP_ABILITIES = 48224,
+        STRREF_TOOLTIP_JOURNAL = 48218,
+        STRREF_TOOLTIP_OPTIONS = 48222,
+        STRREF_TOOLTIP_MESSAGES = 48223
+    };
+#endif
     CSWGuiLabelHilight m_LblhEqu;
     CSWGuiLabelHilight m_LblhInv;
     CSWGuiLabelHilight m_LblhCha;
@@ -135,11 +148,11 @@ public:
     void PlayPendingSounds()
     {
         if (m_cStatusSummary.m_bLevelUpSound)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_LEVELUP);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_LEVEL_UP_NOTIFY);
         if (m_cStatusSummary.m_bNewQuestSound)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_NEWQUEST);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_QUEST_NEW_NOTIFY);
         if (m_cStatusSummary.m_bCompleteSound)
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_QUESTCOMPLETE);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_QUEST_COMPLETE_NOTIFY);
     }
     void DisplayStatus();
     virtual void OnPanelAdded();
@@ -164,6 +177,17 @@ struct CSWGuiSkillStruct
 class CSWGuiInGameAbilities : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_BASE_COST = 37655,
+        STRREF_COST_PER_USE = 41905,
+        STRREF_SKILL_RANK = 1579,
+        STRREF_BONUS = 32129,
+#ifndef _XBOX
+        STRREF_CHANGE_CHARACTER = 38693,
+#endif
+        STRREF_TOTAL_RANK = 41904
+    };
 
     enum
     {

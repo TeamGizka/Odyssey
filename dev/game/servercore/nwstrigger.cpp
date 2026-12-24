@@ -1087,7 +1087,7 @@ void CSWSTrigger::RemoveFromArea()
 {
     if (NWSTRIGGER_DEBUG)
     {
-        EXOLOG("CSWSTrigger::RemoveFromArea() script name %p\n", GetScriptName(0));
+        EXOLOG("CSWSTrigger::RemoveFromArea() script name %p\n", GetScriptName(SCRIPT_HEARTBEAT));
     }
     if (GetArea() != NULL)
     {

@@ -114,7 +114,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
                 (m_pCreature->GetAnimationBase()->GetModel(254))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
             }
-            m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pPortrait, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -146,7 +146,7 @@ void CSWGuiCustomPanel::OnSelectNameButton(CSWGuiControl* pControl)
             pNew = new CSWGuiNameChargen(m_pManager, m_pCreature);
             pPanel = pNew;
             pPanel->SetParentPanel(this, 2);
-            m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -164,7 +164,7 @@ void CSWGuiCustomPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
         {
             pNew = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, FALSE, FALSE);
             pNew->m_pParentPanel = this;
-            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pNew, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -182,7 +182,7 @@ void CSWGuiCustomPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
         {
             pNew = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
-            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pNew, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -200,7 +200,7 @@ void CSWGuiCustomPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
         {
             pNew = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, FALSE);
             pNew->m_pParentPanel = this;
-            m_pManager->AddPanel(pNew, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pNew, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -304,9 +304,9 @@ void CSWGuiCustomPanel::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #ifdef _XBOX
             CancelPanel();
 #else
@@ -324,8 +324,8 @@ void CSWGuiCustomPanel::HandleInputEvent(int nEvent, int nState)
             }
 #endif
             break;
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         }
     }
@@ -339,10 +339,10 @@ void CSWGuiCustomPanel::OnCancelPressed(CSWGuiControl* pControl)
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(TRUE);
-        pMessageBox->SetMessage(48541);
+        pMessageBox->SetMessage(STRREF_CONFIRM_CANCEL);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiCustomPanel::ConfirmCancel, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     else
     {
@@ -380,37 +380,37 @@ CSWGuiCustomPanel::CSWGuiCustomPanel(CSWGuiManager* pManager,
 #endif
     StopLoadFromLayout();
 
-    m_aSteps[0].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_aSteps[0].AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectPortraitButton);
-    m_aSteps[1].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_aSteps[1].AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectAbilitiesButton);
-    m_aSteps[2].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_aSteps[2].AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectSkillsButton);
-    m_aSteps[3].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_aSteps[3].AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectFeatsButton);
-    m_aSteps[4].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_aSteps[4].AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectNameButton);
-    m_aSteps[5].AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_aSteps[5].AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectPlayButton);
-    m_aSteps[0].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_aSteps[0].AddEvent(GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectPortraitButton);
-    m_aSteps[1].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_aSteps[1].AddEvent(GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectAbilitiesButton);
-    m_aSteps[2].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_aSteps[2].AddEvent(GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectSkillsButton);
-    m_aSteps[3].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_aSteps[3].AddEvent(GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectFeatsButton);
-    m_aSteps[4].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_aSteps[4].AddEvent(GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectNameButton);
-    m_aSteps[5].AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_aSteps[5].AddEvent(GUIEVENT_START_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnSelectPlayButton);
 
 #ifndef _XBOX
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     pCancel->m_bFocusable = 0;
-    pCancel->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pCancel->AddEvent(GUIEVENT_A_BUTTON, this,
         (PFNGUIEVENT)&CSWGuiCustomPanel::OnCancelPressed);
 #endif
     SetState(CUSTOM_PANEL_STATE_PORTRAIT);

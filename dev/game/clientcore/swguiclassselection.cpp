@@ -132,10 +132,10 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
             GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiClassSelection::OnEnterButton);
         pButton->AddEvent(
-            GUIEVENT_ACTIVATE, this,
+            GUIEVENT_A_BUTTON, this,
             (CSWGuiHandler)&CSWGuiClassSelection::OnSelectButton);
         pButton->AddEvent(
-            GUIEVENT_ACCEPT, this,
+            GUIEVENT_START_BUTTON, this,
             (CSWGuiHandler)&CSWGuiClassSelection::OnSelectButton);
 
         CAurScene* pScene = pView->m_cScene.m_pScene;
@@ -241,7 +241,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     StopLoadFromLayout();
 #ifndef _XBOX
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     SetActiveControl(&m_aCharacters[0].m_btnSelect, FALSE);
@@ -288,8 +288,8 @@ void CSWGuiClassSelection::OnPanelAdded()
 
         g_pExoResMan->CleanDirectory(sGameInProgress, FALSE, FALSE);
     }
-    g_pExoInput->CoolDownEvent(40, 500);
-    g_pExoInput->CoolDownEvent(46, 500);
+    g_pExoInput->CoolDownEvent(GUIEVENT_B_BUTTON, 500);
+    g_pExoInput->CoolDownEvent(GUIEVENT_BACK_BUTTON, 500);
 #ifdef _XBOX
     g_pAppManager->GetClientExoApp()->HideLoadScreen(TRUE);
 #else
@@ -307,7 +307,7 @@ void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
 
     if (bSelected)
     {
-        if (pControl->m_nEvent == 45)
+        if (pControl->m_nEvent == GUIEVENT_START_BUTTON)
         {
             char nSound = pControl->m_nClickSound;
 
@@ -329,7 +329,7 @@ void CSWGuiClassSelection::OnSelectButton(CSWGuiControl* pControl)
         m_pSelectedCreature = m_aCharacters[i].m_pCreature;
         CSWGuiMainCharGen* pCharGen =
             new CSWGuiMainCharGen(m_pManager, m_pSelectedCreature, this);
-        m_pManager->AddPanel(pCharGen, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pCharGen, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 
 }
@@ -398,16 +398,16 @@ void CSWGuiClassSelection::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case GUIEVENT_PREVIOUS:
-            HandleInputEvent(GUIEVENT_LEFT, nState);
+        case GUIEVENT_LEFT_TRIGGER:
+            HandleInputEvent(GUIEVENT_DPAD_LEFT, nState);
             break;
-        case GUIEVENT_NEXT:
-            HandleInputEvent(GUIEVENT_RIGHT, nState);
+        case GUIEVENT_RIGHT_TRIGGER:
+            HandleInputEvent(GUIEVENT_DPAD_RIGHT, nState);
             break;
         }
     }

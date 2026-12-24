@@ -216,7 +216,7 @@ BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
         {
             if (sName == CMessageServerAdmin_ServerStatus_Idle)
             {
-                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_nServerMode = 0;
+                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_nServerMode = CClientExoApp::SERVER_MODE_RESET;
                 g_pAppManager->GetClientExoApp()->GetServerInfo()
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SERVER_MODE;
                 printf(":: Server mode: Idle.\n");
@@ -224,7 +224,7 @@ BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
             }
             if (sName == CMessageServerAdmin_ServerStatus_ModuleLoaded)
             {
-                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_nServerMode = 1;
+                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_nServerMode = CClientExoApp::SERVER_MODE_RUN_REQUESTED;
                 g_pAppManager->GetClientExoApp()->GetServerInfo()
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SERVER_MODE;
                 printf(":: Server mode: Module Loaded.\n");
@@ -233,7 +233,7 @@ BOOL CClientMsgSysAdmin::HandleServerToSysAdminMessage(unsigned char* pData,
             }
             if (sName == CMessageServerAdmin_ServerStatus_ModuleRunning)
             {
-                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_nServerMode = 2;
+                g_pAppManager->GetClientExoApp()->GetServerInfo()->m_nServerMode = CClientExoApp::SERVER_MODE_CHARACTER_LOGIN;
                 g_pAppManager->GetClientExoApp()->GetServerInfo()
                     ->m_nDataChangedFlags |= CServerInfo::DATA_CHANGED_SERVER_MODE;
                 printf(":: Server mode: Module Running.\n");

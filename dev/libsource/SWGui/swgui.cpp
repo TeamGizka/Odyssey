@@ -581,7 +581,7 @@ void CSWGuiPanel::SetActiveControl(CSWGuiControl* pControl, BOOL bPlaySound)
     {
         if (m_pActiveControl != NULL)
         {
-            m_pActiveControl->HandleInputEvent(1, 1);
+            m_pActiveControl->HandleInputEvent(GUIEVENT_MOUSE_EXIT, 1);
         }
         m_pActiveControl = pControl;
         if (pControl != NULL)
@@ -1658,11 +1658,11 @@ int CSWGuiManager::HandleLMouseDown(BOOL bDown)  // PC 0x0040C570
     {
         return 0;
     }
-    if (g_pAppManager->m_pClientExoApp->GetInputClass() == 3)
+    if (g_pAppManager->m_pClientExoApp->GetInputClass() == INPUT_CLASS_DIALOG)
     {
         for (int i = m_lPanels.num - 1; i >= 0; i--)
         {
-            m_lPanels.element[i]->HandleInputEvent(505, 1);
+            m_lPanels.element[i]->HandleInputEvent(GUIEVENT_DIALOG_SKIP, 1);
         }
     }
     UpdateMouseOverControl();
@@ -1766,7 +1766,7 @@ int CSWGuiManager::HandleZMouse(int nDelta)  // PC 0x0040C650
         }
         if (pParent != NULL && pParent->AsButton() != NULL && nDelta != 0)
         {
-            pParent->HandleInputEvent((nDelta <= 0) + GUIEVENT_MOUSE_WHEEL_UP, 1);
+            pParent->HandleInputEvent(nDelta > 0 ? GUIEVENT_MOUSE_WHEEL_UP : GUIEVENT_MOUSE_WHEEL_DOWN, 1);
         }
     }
     return 1;
@@ -1982,7 +1982,7 @@ void CSWGuiPanel::OnPanelAdded()
                     {
                         if (pOver->AsButton() != NULL && pOver->m_bFocusable)
                         {
-                            m_pActiveControl->HandleInputEvent(1, 1);
+                            m_pActiveControl->HandleInputEvent(GUIEVENT_MOUSE_EXIT, 1);
                         }
                     }
                 }
@@ -2149,23 +2149,6 @@ void CSWGuiPanel::GetLocalMouseCoords(int* pnX, int* pnY)  // PC 0x0040BA20
 }
 #endif
 
-enum SWGuiDispatchEvent
-{
-    GUIEVENT_VERTICAL_AXIS = 51,
-    GUIEVENT_HORIZONTAL_AXIS = 52,
-    GUIEVENT_VERTICAL_SCROLL_AXIS = 55,
-    GUIEVENT_HORIZONTAL_SCROLL_AXIS = 56,
-    GUIEVENT_SCROLL_LEFT = 59,
-    GUIEVENT_SCROLL_RIGHT = 60,
-    GUIEVENT_CANCEL_SHORTCUT = 180,
-    GUIEVENT_ACTIVATE_SHORTCUT = 181,
-    GUIEVENT_UP_SHORTCUT = 182,
-    GUIEVENT_DOWN_SHORTCUT = 183,
-    GUIEVENT_LEFT_SHORTCUT = 184,
-    GUIEVENT_RIGHT_SHORTCUT = 185,
-    GUIEVENT_ACTIVATE_SHORTCUT_ALTERNATE = 187
-};
-
 enum SWGuiInputState
 {
     GUIINPUT_RELEASED = 0,
@@ -2182,44 +2165,44 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_VERTICAL_AXIS:
+        case GUIEVENT_LEFT_STICK_Y:
             if (nState == GUIINPUT_AXIS_POSITIVE)
             {
-                nEvent = GUIEVENT_DOWN_ALTERNATE;
+                nEvent = GUIEVENT_LEFT_STICK_DOWN;
             }
             else if (nState == GUIINPUT_AXIS_NEGATIVE)
             {
-                nEvent = GUIEVENT_UP_ALTERNATE;
+                nEvent = GUIEVENT_LEFT_STICK_UP;
             }
             break;
-        case GUIEVENT_HORIZONTAL_AXIS:
+        case GUIEVENT_LEFT_STICK_X:
             if (nState == GUIINPUT_AXIS_POSITIVE)
             {
-                nEvent = GUIEVENT_RIGHT_ALTERNATE;
+                nEvent = GUIEVENT_LEFT_STICK_RIGHT;
             }
             else if (nState == GUIINPUT_AXIS_NEGATIVE)
             {
-                nEvent = GUIEVENT_LEFT_ALTERNATE;
+                nEvent = GUIEVENT_LEFT_STICK_LEFT;
             }
             break;
-        case GUIEVENT_VERTICAL_SCROLL_AXIS:
+        case GUIEVENT_RIGHT_STICK_Y:
             if (nState == GUIINPUT_AXIS_POSITIVE)
             {
-                nEvent = GUIEVENT_SCROLL_DOWN;
+                nEvent = GUIEVENT_RIGHT_STICK_DOWN;
             }
             else if (nState == GUIINPUT_AXIS_NEGATIVE)
             {
-                nEvent = GUIEVENT_SCROLL_UP;
+                nEvent = GUIEVENT_RIGHT_STICK_UP;
             }
             break;
-        case GUIEVENT_HORIZONTAL_SCROLL_AXIS:
+        case GUIEVENT_RIGHT_STICK_X:
             if (nState == GUIINPUT_AXIS_POSITIVE)
             {
-                nEvent = GUIEVENT_SCROLL_RIGHT;
+                nEvent = GUIEVENT_RIGHT_STICK_RIGHT;
             }
             else if (nState == GUIINPUT_AXIS_NEGATIVE)
             {
-                nEvent = GUIEVENT_SCROLL_LEFT;
+                nEvent = GUIEVENT_RIGHT_STICK_LEFT;
             }
             break;
         default:
@@ -2230,14 +2213,14 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
 
         switch (nEvent)
         {
-        case GUIEVENT_UP:
-        case GUIEVENT_DOWN:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_DPAD_DOWN:
             if (m_nLastDirection == 0)
             {
                 m_nLastDirection = nEvent;
             }
-            else if (m_nLastDirection > GUIEVENT_LEFT - 1 &&
-                     m_nLastDirection <= GUIEVENT_RIGHT)
+            else if (m_nLastDirection > GUIEVENT_DPAD_LEFT - 1 &&
+                     m_nLastDirection <= GUIEVENT_DPAD_RIGHT)
             {
                 if (nTime - m_nLastKeyTime < DIRECTION_CHANGE_DELAY)
                 {
@@ -2247,14 +2230,14 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
             }
             m_nLastKeyTime = nTime;
             break;
-        case GUIEVENT_LEFT:
-        case GUIEVENT_RIGHT:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_RIGHT:
             if (m_nLastDirection == 0)
             {
                 m_nLastDirection = nEvent;
             }
-            else if (m_nLastDirection > GUIEVENT_UP - 1 &&
-                     m_nLastDirection <= GUIEVENT_DOWN)
+            else if (m_nLastDirection > GUIEVENT_DPAD_UP - 1 &&
+                     m_nLastDirection <= GUIEVENT_DPAD_DOWN)
             {
                 if (nTime - m_nLastKeyTime < DIRECTION_CHANGE_DELAY)
                 {
@@ -2271,27 +2254,27 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
     switch (nEvent)
     {
-    case GUIEVENT_CANCEL_SHORTCUT:
+    case GUIEVENT_KEY_ESCAPE:
     case GUIEVENT_EXIT:
         if (nState != GUIINPUT_RELEASED)
         {
-            nEvent = GUIEVENT_CANCEL;
+            nEvent = GUIEVENT_B_BUTTON;
         }
         break;
-    case GUIEVENT_ACTIVATE_SHORTCUT:
-    case GUIEVENT_ACTIVATE_SHORTCUT_ALTERNATE:
-        nEvent = GUIEVENT_ACTIVATE; break;
-    case GUIEVENT_UP_SHORTCUT:
-        nEvent = GUIEVENT_UP_ALTERNATE;
+    case GUIEVENT_KEY_RETURN:
+    case GUIEVENT_KEY_NUMPADENTER:
+        nEvent = GUIEVENT_A_BUTTON; break;
+    case GUIEVENT_KEY_UP:
+        nEvent = GUIEVENT_LEFT_STICK_UP;
         break;
-    case GUIEVENT_DOWN_SHORTCUT:
-        nEvent = GUIEVENT_DOWN_ALTERNATE;
+    case GUIEVENT_KEY_DOWN:
+        nEvent = GUIEVENT_LEFT_STICK_DOWN;
         break;
-    case GUIEVENT_LEFT_SHORTCUT:
-        nEvent = GUIEVENT_LEFT_ALTERNATE;
+    case GUIEVENT_KEY_LEFT:
+        nEvent = GUIEVENT_LEFT_STICK_LEFT;
         break;
-    case GUIEVENT_RIGHT_SHORTCUT:
-        nEvent = GUIEVENT_RIGHT_ALTERNATE;
+    case GUIEVENT_KEY_RIGHT:
+        nEvent = GUIEVENT_LEFT_STICK_RIGHT;
         break;
     default: break;
     }

@@ -129,7 +129,7 @@ CSWGuiInGameCredits::CSWGuiInGameCredits(CSWGuiManager* pManager,  // PC 0x0068F
     m_lblExit.Initialize(cExtent, pProto, 1.0f);
     AddControl(&m_lblExit);
 
-    m_lblExit.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_lblExit.AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
     {
         CResRef cFont("fnt_credits");
@@ -244,10 +244,10 @@ void CSWGuiInGameCredits::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
             break;
@@ -323,7 +323,7 @@ void CSWGuiInGameCredits::UpdateScrolling(float fElapsed)  // PC 0x0068F630  Xbo
     m_fScrollTime += fElapsed;
     while (m_fScrollTime >= m_fScrollInterval)
     {
-        m_lbxCredits.HandleInputEvent(GUIEVENT_DOWN, 1);
+        m_lbxCredits.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
         m_fScrollTime -= m_fScrollInterval;
         if (m_lbxCredits.m_cScrollBar.m_nCurValue ==
             m_lbxCredits.m_cScrollBar.m_nMaxValue)
@@ -339,7 +339,7 @@ void CSWGuiInGameCredits::UpdateScrolling(float fElapsed)  // PC 0x0068F630  Xbo
 {
     if (SWGUIINGAMECREDITS_DEBUG)
     {
-        CSWGuiInGameCredits::HandleInputEvent(GUIEVENT_CANCEL, 1);
+        CSWGuiInGameCredits::HandleInputEvent(GUIEVENT_B_BUTTON, 1);
     }
     if (m_lbxCredits.m_cScrollBar.m_nCurValue ==
         m_lbxCredits.m_cScrollBar.m_nMaxValue)
@@ -355,7 +355,7 @@ void CSWGuiInGameCredits::UpdateScrolling(float fElapsed)  // PC 0x0068F630  Xbo
     m_fScrollTime += fElapsed;
     while (m_fScrollTime >= m_fScrollInterval)
     {
-        m_lbxCredits.HandleInputEvent(GUIEVENT_DOWN, 1);
+        m_lbxCredits.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
         m_fScrollTime -= m_fScrollInterval;
         if (m_lbxCredits.m_cScrollBar.m_nCurValue ==
             m_lbxCredits.m_cScrollBar.m_nMaxValue)

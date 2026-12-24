@@ -20,6 +20,14 @@ class CSWUpgradeItemEntry;
 class CSWGuiUpgrade : public CSWGuiPanel
 {
 public:
+#ifdef _XBOX
+    enum
+    {
+        STRREF_SELECT_CRYSTAL = 36841,
+        STRREF_EQUIP = 31387,
+        STRREF_ASSEMBLE = 42021
+    };
+#endif
 
     static const unsigned long STRREF_NO_DESCRIPTION = 32172;
 

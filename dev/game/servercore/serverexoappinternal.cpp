@@ -386,7 +386,7 @@ BOOL CServerExoAppInternal::StorePlayerCharacters()
             sPath = sPath + sFileName;
             {
                 CExoString sFile(sPath.CStr());
-                cGFF.WriteGFFFile(sFile, 0x7DE);
+                cGFF.WriteGFFFile(sFile, RESTYPE_IFO);
             }
         }
     }
@@ -815,7 +815,7 @@ void CServerExoAppInternal::MovePlayerToArea(void* pData)
             pCreature->AddToArea(pArea, vSafePosition.m_fX, vSafePosition.m_fY,
                                 vSafePosition.m_fZ, FALSE, FALSE);
         }
-        pCreature->UpdateVisibleList(0);
+        pCreature->UpdateVisibleList(CSWSCreature::VISIBLE_LIST_UPDATE_ALL);
         m_partyTable.PositionParty();
         m_bLoadFromSaveGame = FALSE;
     }
@@ -1333,7 +1333,7 @@ void CServerExoAppInternal::MoveCreatureToPosition(OBJECT_ID oidCreature, const 
             pPathfind->m_bTimeout = FALSE;
             pPathfind->m_nTimeoutDay = 0;
             pPathfind->m_nTimeoutTime = 0;
-            pCreature->AddAction(CSWSObject::ACTION_MOVE_TO_POINT, 0xFFFF,
+            pCreature->AddAction(CSWSObject::ACTION_MOVE_TO_POINT, CSWSObject::ACTION_GROUP_NEW,
                                  CSWSObject::ACTION_PARAM_FLOAT, (void*)&vPosition.m_fX,
                                  CSWSObject::ACTION_PARAM_FLOAT, (void*)&vPosition.m_fY,
                                  CSWSObject::ACTION_PARAM_FLOAT, (void*)&vPosition.m_fZ,
@@ -1652,7 +1652,7 @@ CServerExoAppInternal::CServerExoAppInternal()
     m_nShutdownTimeout = 0;
     m_nDebugMode = 0;
     m_pServerInfo = NULL;
-    m_nServerMode = 0;
+    m_nServerMode = SERVER_MODE_IDLE;
     m_oidModule = CGameObjectArray::INVALIDOBJID;
     m_pPlayerList = new CExoLinkedList<CSWSClient>;
     m_pSysAdminList = new CExoLinkedList<CSWSClient>;
@@ -3179,7 +3179,7 @@ void CServerExoAppInternal::DealWithLoadGameError(unsigned long nLoadErr)
         pStats->m_bOperationActive = FALSE;
         pStats->m_nOperation = 0;
     }
-    m_nServerMode = 0;
+    m_nServerMode = SERVER_MODE_IDLE;
     m_bLoadingModule = FALSE;
     g_pAppManager->GetServerExoApp()->GetSWSMessage()
         ->SendServerToPlayerLoadBar_EndStallEvent(CSWSMessage::LOADBAR_STALL_EVENT_LOAD_MODULE, nLoadErr);
@@ -5082,7 +5082,7 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, KOTOR_LAUNCH
     CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     {
         int nFillerSize = (1600 - XGetDisplayBlocks(sSavePath.CStr())) << 14;
-        CExoFile cFiller(sDirectory + "Filler", 2057, "wb+");
+        CExoFile cFiller(sDirectory + "Filler", RESTYPE_SAV, "wb+");
         cFiller.Seek(nFillerSize - 1, 0);
         char cZero = 0;
         cFiller.Write(&cZero, 1, 1);
@@ -5237,7 +5237,7 @@ void CServerExoAppInternal::StallEventSaveGame()
     CExoString sSavePath = g_pExoBase->m_pcExoAliasList->GetAliasPath("SAVES");
     {
         int nFillerSize = (1600 - XGetDisplayBlocks(sSavePath.CStr())) << 14;
-        CExoFile cFiller(sDirectory + "\\" + "Filler", 2057, "wb+");
+        CExoFile cFiller(sDirectory + "\\" + "Filler", RESTYPE_SAV, "wb+");
         cFiller.Seek(nFillerSize - 1, 0);
         char cZero = 0;
         cFiller.Write(&cZero, 1, 1);

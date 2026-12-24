@@ -1817,7 +1817,7 @@ int CScriptCompilerInternal::GenerateParseTree()
                 else if (m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_COMMA)
                 {
 
-                    CScriptParseTreeNode* pNewNode3 = CreateScriptParseTreeNode(0, NULL, NULL);
+                    CScriptParseTreeNode* pNewNode3 = CreateScriptParseTreeNode(CSCRIPTCOMPILER_OPERATION_COMPOUND_STATEMENT, NULL, NULL);
                     if (pTopStackCurrentNode != NULL &&
                         pTopStackCurrentNode->pLeft != NULL &&
                         pTopStackCurrentNode->pLeft->pLeft != NULL)
@@ -1929,7 +1929,7 @@ int CScriptCompilerInternal::GenerateParseTree()
                          (m_nTokenStatus >= CSCRIPTCOMPILER_TOKEN_KEYWORD_ENGINE_STRUCTURE0 &&
                           m_nTokenStatus <= CSCRIPTCOMPILER_TOKEN_KEYWORD_ENGINE_STRUCTURE9))
                 {
-                    CScriptParseTreeNode* pNewNode = CreateScriptParseTreeNode(0, NULL, NULL);
+                    CScriptParseTreeNode* pNewNode = CreateScriptParseTreeNode(CSCRIPTCOMPILER_OPERATION_COMPOUND_STATEMENT, NULL, NULL);
                     if (m_nTokenStatus == CSCRIPTCOMPILER_TOKEN_KEYWORD_INT)
                     {
                         pNewNode->nOperation = CSCRIPTCOMPILER_OPERATION_KEYWORD_INT;

@@ -6,6 +6,7 @@
 #include "nwseffectlist.h"
 #include "nwseffect.h"
 #include "nwsspellimpact.h"
+#include "nwscript.h"
 
 const unsigned short CGameEffect::DURATION_TYPE_INSTANTANEOUS = 0;
 const unsigned short CGameEffect::DURATION_TYPE_EQUIPPED = 3;
@@ -221,255 +222,255 @@ int CGameEffect::GetEffectTypeScriptConstant()
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE)
     {
-        nResult = 1;
+        nResult = EFFECT_TYPE_DAMAGE_RESISTANCE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_REGENERATE)
     {
-        nResult = 3;
+        nResult = EFFECT_TYPE_REGENERATE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_REDUCTION)
     {
-        nResult = 7;
+        nResult = EFFECT_TYPE_DAMAGE_REDUCTION;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_TEMPORARY_HITPOINTS)
     {
-        nResult = 9;
+        nResult = EFFECT_TYPE_TEMPORARY_HITPOINTS;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ENTANGLE)
     {
-        nResult = 11;
+        nResult = EFFECT_TYPE_ENTANGLE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DEAF)
     {
-        nResult = 13;
+        nResult = EFFECT_TYPE_DEAF;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_IMMUNITY)
     {
-        nResult = 15;
+        nResult = EFFECT_TYPE_IMMUNITY;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ENEMY_ATTACK_BONUS)
     {
-        nResult = 17;
+        nResult = EFFECT_TYPE_ENEMY_ATTACK_BONUS;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ARCANE_SPELL_FAILURE)
     {
-        nResult = 18;
+        nResult = EFFECT_TYPE_ARCANE_SPELL_FAILURE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_AREA_OF_EFFECT)
     {
-        nResult = 20;
+        nResult = EFFECT_TYPE_AREA_OF_EFFECT;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_BEAM)
     {
-        nResult = 21;
+        nResult = EFFECT_TYPE_BEAM;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SETSTATE)
     {
         switch (m_nParamInteger[0])
         {
         case 1:
-            nResult = 24;
+            nResult = EFFECT_TYPE_CONFUSED;
             break;
         case 2:
-            nResult = 25;
+            nResult = EFFECT_TYPE_FRIGHTENED;
             break;
         case 5:
-            nResult = 27;
+            nResult = EFFECT_TYPE_PARALYZE;
             break;
         case 4:
-            nResult = 29;
+            nResult = EFFECT_TYPE_STUNNED;
             break;
         case 6:
-            nResult = 30;
+            nResult = EFFECT_TYPE_SLEEP;
             break;
         case 3:
-            nResult = 35;
+            nResult = EFFECT_TYPE_TURNED;
             break;
         }
     }
     else if (nType == CSWSEffectListHandler::EFFECT_POISON)
     {
-        nResult = 31;
+        nResult = EFFECT_TYPE_POISON;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DISEASE)
     {
-        nResult = 32;
+        nResult = EFFECT_TYPE_DISEASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_CURSE)
     {
-        nResult = 33;
+        nResult = EFFECT_TYPE_CURSE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SILENCE)
     {
-        nResult = 34;
+        nResult = EFFECT_TYPE_SILENCE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_HASTE)
     {
-        nResult = 36;
+        nResult = EFFECT_TYPE_HASTE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SLOW)
     {
-        nResult = 37;
+        nResult = EFFECT_TYPE_SLOW;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ABILITY_INCREASE)
     {
-        nResult = 38;
+        nResult = EFFECT_TYPE_ABILITY_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ABILITY_DECREASE)
     {
-        nResult = 39;
+        nResult = EFFECT_TYPE_ABILITY_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ATTACK_INCREASE)
     {
-        nResult = 40;
+        nResult = EFFECT_TYPE_ATTACK_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ATTACK_DECREASE)
     {
-        nResult = 41;
+        nResult = EFFECT_TYPE_ATTACK_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_INCREASE)
     {
-        nResult = 42;
+        nResult = EFFECT_TYPE_DAMAGE_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_DECREASE)
     {
-        nResult = 43;
+        nResult = EFFECT_TYPE_DAMAGE_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_IMMUNITY_INCREASE)
     {
-        nResult = 44;
+        nResult = EFFECT_TYPE_DAMAGE_IMMUNITY_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_IMMUNITY_DECREASE)
     {
-        nResult = 45;
+        nResult = EFFECT_TYPE_DAMAGE_IMMUNITY_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_AC_INCREASE)
     {
-        nResult = 46;
+        nResult = EFFECT_TYPE_AC_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_AC_DECREASE)
     {
-        nResult = 47;
+        nResult = EFFECT_TYPE_AC_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_MOVEMENT_SPEED_INCREASE)
     {
-        nResult = 48;
+        nResult = EFFECT_TYPE_MOVEMENT_SPEED_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_MOVEMENT_SPEED_DECREASE)
     {
-        nResult = 49;
+        nResult = EFFECT_TYPE_MOVEMENT_SPEED_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SAVING_THROW_INCREASE)
     {
-        nResult = 50;
+        nResult = EFFECT_TYPE_SAVING_THROW_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SAVING_THROW_DECREASE)
     {
-        nResult = 51;
+        nResult = EFFECT_TYPE_SAVING_THROW_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_INCREASE)
     {
-        nResult = 52;
+        nResult = EFFECT_TYPE_FORCE_RESISTANCE_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_FORCE_RESISTANCE_DECREASE)
     {
-        nResult = 53;
+        nResult = EFFECT_TYPE_FORCE_RESISTANCE_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SKILL_INCREASE)
     {
-        nResult = 54;
+        nResult = EFFECT_TYPE_SKILL_INCREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SKILL_DECREASE)
     {
-        nResult = 55;
+        nResult = EFFECT_TYPE_SKILL_DECREASE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_INVISIBILITY)
     {
-        nResult = 56;
+        nResult = EFFECT_TYPE_INVISIBILITY;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DARKNESS)
     {
-        nResult = 58;
+        nResult = EFFECT_TYPE_DARKNESS;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DISPEL_ALL_MAGIC)
     {
-        nResult = 59;
+        nResult = EFFECT_TYPE_DISPELMAGICALL;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DAMAGE_SHIELD)
     {
-        nResult = 60;
+        nResult = EFFECT_TYPE_ELEMENTALSHIELD;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_NEGATIVE_LEVEL)
     {
-        nResult = 61;
+        nResult = EFFECT_TYPE_NEGATIVELEVEL;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DISGUISE)
     {
-        nResult = 62;
+        nResult = EFFECT_TYPE_DISGUISE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SANCTUARY)
     {
-        nResult = 63;
+        nResult = EFFECT_TYPE_SANCTUARY;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_TRUESEEING)
     {
-        nResult = 64;
+        nResult = EFFECT_TYPE_TRUESEEING;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SEEINVISIBLE)
     {
-        nResult = 65;
+        nResult = EFFECT_TYPE_SEEINVISIBLE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_TIMESTOP)
     {
-        nResult = 66;
+        nResult = EFFECT_TYPE_TIMESTOP;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_BLINDNESS)
     {
-        nResult = 67;
+        nResult = EFFECT_TYPE_BLINDNESS;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SPELL_LEVEL_ABSORPTION)
     {
-        nResult = 68;
+        nResult = EFFECT_TYPE_SPELLLEVELABSORPTION;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_DISPEL_BEST_MAGIC)
     {
-        nResult = 69;
+        nResult = EFFECT_TYPE_DISPELMAGICBEST;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ULTRAVISION)
     {
-        nResult = 70;
+        nResult = EFFECT_TYPE_ULTRAVISION;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_MISS_CHANCE)
     {
-        nResult = 71;
+        nResult = EFFECT_TYPE_MISS_CHANCE;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_CONCEALMENT)
     {
-        nResult = 72;
+        nResult = EFFECT_TYPE_CONCEALMENT;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_SPELL_IMMUNITY)
     {
-        nResult = 73;
+        nResult = EFFECT_TYPE_SPELL_IMMUNITY;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ASSUREDHIT)
     {
-        nResult = 74;
+        nResult = EFFECT_TYPE_ASSUREDHIT;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_VISUALEFFECT)
     {
-        nResult = 75;
+        nResult = EFFECT_TYPE_VISUAL;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_LIGHTSABERTHROW)
     {
-        nResult = 76;
+        nResult = EFFECT_TYPE_LIGHTSABERTHROW;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_FORCEJUMP)
     {
-        nResult = 77;
+        nResult = EFFECT_TYPE_FORCEJUMP;
     }
     else if (nType == CSWSEffectListHandler::EFFECT_ASSUREDDEFLECTION)
     {
-        nResult = 78;
+        nResult = EFFECT_TYPE_ASSUREDDEFLECTION;
     }
 
     return nResult;
@@ -497,7 +498,7 @@ CGameEffect::CGameEffect(BOOL bDynamic)
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
     m_nCasterLevel = -1;
-    m_nSpellId = -1;
+    m_nSpellId = SPELL_ID_INVALID;
     m_nParamInteger = NULL;
     m_nNumIntegers = 8;
     m_nParamInteger = new int[m_nNumIntegers];
@@ -529,7 +530,7 @@ CGameEffect::CGameEffect(CGameEffect* pEffect)
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
     m_nParamInteger = NULL;
-    m_nSpellId = -1;
+    m_nSpellId = SPELL_ID_INVALID;
     m_nCasterLevel = 0;
     SetNumIntegers(pEffect->m_nNumIntegers);
 

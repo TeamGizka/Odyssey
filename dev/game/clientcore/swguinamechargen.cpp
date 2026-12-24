@@ -23,11 +23,11 @@ void CSWGuiNameChargen::HandleCancelButton()
         m_pParent->SetVisible(TRUE);
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
-        if (m_nParentType == 1)
+        if (m_nParentType == PARENT_QUICK)
         {
             ((CSWGuiQuickPanel*)m_pParent)->CancelledByChild();
         }
-        else if (m_nParentType == 2)
+        else if (m_nParentType == PARENT_CUSTOM)
         {
             ((CSWGuiCustomPanel*)m_pParent)->CancelledByChild();
         }
@@ -46,16 +46,16 @@ CSWGuiNameChargen::CSWGuiNameChargen(CSWGuiManager* pManager, CSWCCreature* pCre
     {
         sName.Format("BTN_INT%d", i + 1);
         InitControl(m_aIntButtons[i], sName, TRUE);
-        m_aIntButtons[i].AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
-        m_aIntButtons[i].AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+        m_aIntButtons[i].AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+        m_aIntButtons[i].AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
         m_aIntButtons[i].m_nIndex = i;
     }
     for (i = 0; i < NUM_KEYS; i++)
     {
         sName.Format("BTN_STD%d", i + 1);
         InitControl(m_aStdButtons[i], sName, TRUE);
-        m_aStdButtons[i].AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
-        m_aStdButtons[i].AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+        m_aStdButtons[i].AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+        m_aStdButtons[i].AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
         m_aStdButtons[i].m_nIndex = i;
     }
     InitControl(m_btnSpace, "SPACE_BTN", TRUE);
@@ -142,16 +142,16 @@ CSWGuiNameChargen::CSWGuiNameChargen(CSWGuiManager* pManager, CSWCCreature* pCre
             m_aIntButtons[i].SetMoveToControl(3, &m_aIntButtons[i + 1]);
         }
     }
-    m_btnSpace.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
-    m_btnSpace.AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnSpace.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnSpace.AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
     m_btnSpace.m_nIndex = -1;
-    m_btnDone.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
-    m_btnDone.AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnDone.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnDone.AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
     m_btnDone.m_nIndex = -1;
-    m_btnBackspace.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
-    m_btnBackspace.AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnBackspace.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnBackspace.AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
     m_btnBackspace.AddEvent(GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiNameChargen::OnEnterBackspace);
-    m_btnBackspace.AddEvent(1, this, (CSWGuiHandler)&CSWGuiNameChargen::OnExitBackspace);
+    m_btnBackspace.AddEvent(GUIEVENT_MOUSE_EXIT, this, (CSWGuiHandler)&CSWGuiNameChargen::OnExitBackspace);
     m_btnBackspace.m_nIndex = -1;
     m_sName = pCreature->GetName();
     m_bRandomName = 0;
@@ -177,16 +177,16 @@ CSWGuiNameChargen::CSWGuiNameChargen(CSWGuiManager* pManager, CSWCCreature* pCre
     CSWGuiButton* pBackButton = &m_btnBack;
     InitControl(*pBackButton, "BTN_BACK", TRUE);
     StopLoadFromLayout();
-    m_btnDone.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
-    m_btnDone.AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnDone.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_btnDone.AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
     m_btnRandom.SetFocusable(FALSE);
-    m_btnRandom.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
+    m_btnRandom.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     pBackButton->SetFocusable(FALSE);
-    pBackButton->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBackButton->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnDone.SetFocusable(FALSE);
     m_bRandomName = 0;
     m_editName.m_cText.m_nMaxLength = MAX_NAME_LENGTH;
-    m_editName.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
+    m_editName.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiNameChargen::HandleDoneButton);
 }
 // PC 0x006FA140  Xbox 0x001321B0
 void CSWGuiNameChargen::OnPanelAdded()
@@ -194,11 +194,11 @@ void CSWGuiNameChargen::OnPanelAdded()
     CExoString sName;
     m_editName.SetFocus();
     CSWGuiPanel::OnPanelAdded();
-    if (m_nParentType == 1)
+    if (m_nParentType == PARENT_QUICK)
     {
         sName = ((CSWGuiQuickPanel*)m_pParent)->GetCurrentName();
     }
-    else if (m_nParentType == 2)
+    else if (m_nParentType == PARENT_CUSTOM)
     {
         sName = ((CSWGuiCustomPanel*)m_pParent)->GetCurrentName();
     }
@@ -219,24 +219,24 @@ void CSWGuiNameChargen::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case 42:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_Y_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleRandomName();
 #ifdef _XBOX
             SetActiveControl(&m_btnDone, FALSE);
 #endif
             break;
 #ifdef _XBOX
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             SetInternational(!m_aIntButtons[0].m_bVisible);
             break;
 #endif
@@ -291,7 +291,7 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // PC 0x006F9
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetCallback(NULL, 0, NULL);
                 pMessageBox->SetMessage(STRREF_NAME_REQUIRED);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             else
             {
@@ -356,7 +356,7 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // PC 0x006F9
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(STRREF_NAME_TOO_LONG);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             m_lblNameBox.m_cText.m_cParams.SetText(m_sName);
         }
@@ -375,7 +375,7 @@ void CSWGuiNameChargen::HandleDoneButton(CSWGuiControl* pControl)  // PC 0x006F9
         pMessageBox->SetAllowCancel(FALSE);
         pMessageBox->SetCallback(NULL, 0, NULL);
         pMessageBox->SetMessage(STRREF_NAME_REQUIRED);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     else
     {
@@ -407,8 +407,8 @@ void CSWGuiNameChargen::OnEnterBackspace(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        g_pExoInput->SetEventRepeatable(39, 500, 20);
-        g_pExoInput->SetEventRepeatable(45, 500, 20);
+        g_pExoInput->SetEventRepeatable(GUIEVENT_A_BUTTON, 500, 20);
+        g_pExoInput->SetEventRepeatable(GUIEVENT_START_BUTTON, 500, 20);
     }
 }
 // Xbox 0x00132330
@@ -416,8 +416,8 @@ void CSWGuiNameChargen::OnExitBackspace(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        g_pExoInput->SetEventNonRepeatable(39);
-        g_pExoInput->SetEventNonRepeatable(45);
+        g_pExoInput->SetEventNonRepeatable(GUIEVENT_A_BUTTON);
+        g_pExoInput->SetEventNonRepeatable(GUIEVENT_START_BUTTON);
     }
 }
 // Xbox 0x00132360

@@ -75,22 +75,22 @@ void CSWGuiOptionsSound::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
             break;
 #ifndef _XBOX
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
 #endif
         }
@@ -150,16 +150,16 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
     switch (m_nEAXMode)
     {
     case 0:
-        m_btnEAX.m_cText.m_cParams.SetStrRef(48573);
+        m_btnEAX.m_cText.m_cParams.SetStrRef(STRREF_EAX_DISABLED);
         break;
     case 2:
-        m_btnEAX.m_cText.m_cParams.SetStrRef(48575);
+        m_btnEAX.m_cText.m_cParams.SetStrRef(STRREF_EAX_2);
         break;
     case 3:
-        m_btnEAX.m_cText.m_cParams.SetStrRef(48576);
+        m_btnEAX.m_cText.m_cParams.SetStrRef(STRREF_EAX_3);
         break;
     default:
-        m_btnEAX.m_cText.m_cParams.SetStrRef(48574);
+        m_btnEAX.m_cText.m_cParams.SetStrRef(STRREF_EAX);
         break;
     }
     CSWGuiButton* pLeft = &m_btnEAXLeft;
@@ -226,13 +226,13 @@ void CSWGuiOptionsSoundAdvanced::OnEnterOption(CSWGuiControl* pControl)
 {
     if (pControl == &m_cbForceSoftware)
     {
-        SetDescription(48577);
+        SetDescription(STRREF_FORCE_SOFTWARE_DESCRIPTION);
         return;
     }
     if (pControl == &m_btnEAX || pControl == &m_btnEAXRight ||
         pControl == &m_btnEAXLeft)
     {
-        SetDescription(48578);
+        SetDescription(STRREF_EAX_DESCRIPTION);
     }
 }
 // PC 0x006DDFF0
@@ -318,7 +318,7 @@ void CSWGuiOptionsMouse::OnEnterSlider(CSWGuiControl* pControl)
 {
     if (pControl == &m_sldMouseSen)
     {
-        SetDescription(48013);
+        SetDescription(STRREF_MOUSE_SENSITIVITY_DESCRIPTION);
     }
     CSWGuiImageParams* pParams = &pControl->AsSlider()->m_cImage.m_cParams;
     pParams->m_bPulsing = 1;
@@ -330,7 +330,7 @@ void CSWGuiOptionsMain::OnGameplayOpt(CSWGuiControl* pControl)
     if (bSelected)
     {
         CSWGuiInGameGameplay* pPanel = new CSWGuiInGameGameplay(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006DE2C0
@@ -340,7 +340,7 @@ void CSWGuiOptionsMain::OnAutopauseOpt(CSWGuiControl* pControl)
     if (bSelected)
     {
         CSWGuiInGameAutoPause* pPanel = new CSWGuiInGameAutoPause(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // Dead code: not in the PC executable
@@ -401,18 +401,18 @@ void CSWGuiOptionsFeedback::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
             break;
-        case 45:
+        case GUIEVENT_START_BUTTON:
             if (m_pActiveControl != NULL &&
                 m_pActiveControl->AsButtonToggle() != NULL)
             {
-                m_pManager->PlayGuiSound(3);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CHECKBOX_CHECK);
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetSelected(
@@ -420,11 +420,11 @@ void CSWGuiOptionsFeedback::HandleInputEvent(int nEvent, int nState)
             }
             break;
 #ifndef _XBOX
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
 #endif
         }
@@ -671,9 +671,9 @@ void CSWGuiOptionsGraphics::HandleInputEvent(int nEvent, int nState)  // PC 0x00
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
@@ -711,8 +711,8 @@ void CSWGuiOptionsGraphics::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                 m_bReInitPending = FALSE;
             }
             break;
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         }
     }
@@ -873,19 +873,19 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
     switch (m_nAntiAlias)
     {
     case 0:
-        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(47996);
+        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(STRREF_ANTIALIAS_OFF);
         break;
     case 2:
-        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(47997);
+        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(STRREF_ANTIALIAS_2X);
         break;
     case 4:
-        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(47999);
+        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(STRREF_ANTIALIAS_4X);
         break;
     case 6:
-        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(49124);
+        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(STRREF_ANTIALIAS_6X);
         break;
     case 8:
-        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(49125);
+        m_btnAntiAlias.m_cText.m_cParams.SetStrRef(STRREF_ANTIALIAS_8X);
         break;
     }
     CSWGuiButton* pLeft = &m_btnAntiAliasLeft;
@@ -932,10 +932,10 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
     StopLoadFromLayout();
     CSWGuiButton* pOk = &m_btnOk;
     pOk->AddEvent(
-        GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsResolution::OnResolutionChosen);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsResolution::OnResolutionChosen);
     pOk->m_bFocusable = 0;
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pCancel->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     pCancel->m_bFocusable = 0;
     CSWGuiListBox* pList = &m_lbResolutions;
     pList->SetSelectOnLeftClick(TRUE);
@@ -972,7 +972,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
                     pButton->m_cText.m_cParams.SetText(sText);
                     pButton->m_nIndex = nMode;
                     pButton->AddEvent(
-                        GUIEVENT_ACTIVATE, this,
+                        GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsResolution::
                             OnResolutionChosen);
                     lstControls.Add(pButton);
@@ -1005,7 +1005,7 @@ CSWGuiOptionsResolution::CSWGuiOptionsResolution(CSWGuiManager* pManager)  // PC
                     pButton->m_cText.m_cParams.SetText(sText);
                     pButton->m_nIndex = nMode;
                     pButton->AddEvent(
-                        GUIEVENT_ACTIVATE, this,
+                        GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsResolution::
                             OnResolutionChosen);
                     lstControls.Add(pButton);
@@ -1037,19 +1037,19 @@ void CSWGuiOptionsGraphicsAdvanced::SetAnisotropyText()
     switch (m_nAnisotropy)
     {
     case 1:
-        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(49079);
+        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_OFF);
         break;
     case 2:
-        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(49080);
+        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_2X);
         break;
     case 4:
-        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(49081);
+        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_4X);
         break;
     case 8:
-        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(49082);
+        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_8X);
         break;
     case 16:
-        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(49083);
+        m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_16X);
         break;
     }
     m_btnAnisotropyLeft.SetVisible(TRUE);
@@ -1152,9 +1152,9 @@ void CSWGuiOptionsResolution::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
@@ -1192,8 +1192,8 @@ void CSWGuiOptionsResolution::HandleInputEvent(int nEvent, int nState)
                 m_bResolutionChanged = FALSE;
             }
             break;
-        case 39:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnResolutionChosen(NULL);
             break;
         }
@@ -1275,27 +1275,27 @@ void CSWGuiOptionsSound::OnEnterSlider(CSWGuiControl* pControl)
     BOOL bSlider = FALSE;
     if (pControl == &m_sldGamma)
     {
-        SetDescription(42310);
+        SetDescription(STRREF_BRIGHTNESS_DESCRIPTION);
         bSlider = TRUE;
     }
     else if (pControl == &m_sldMusic)
     {
-        SetDescription(42311);
+        SetDescription(STRREF_MUSIC_VOLUME_DESCRIPTION);
         bSlider = TRUE;
     }
     else if (pControl == &m_sldVoice)
     {
-        SetDescription(42312);
+        SetDescription(STRREF_VOICE_VOLUME_DESCRIPTION);
         bSlider = TRUE;
     }
     else if (pControl == &m_sldEffects)
     {
-        SetDescription(42313);
+        SetDescription(STRREF_EFFECTS_VOLUME_DESCRIPTION);
         bSlider = TRUE;
     }
     else if (pControl == &m_sldMovie)
     {
-        SetDescription(47921);
+        SetDescription(STRREF_MOVIE_VOLUME_DESCRIPTION);
         bSlider = TRUE;
     }
     m_lblY.SetVisible(bSlider);
@@ -1377,12 +1377,12 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_PANEL_CLICK:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (m_bDiscard)
             {
                 m_bDiscard = FALSE;
@@ -1424,11 +1424,11 @@ void CSWGuiOptionsSoundAdvanced::HandleInputEvent(int nEvent, int nState)
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         }
     }
@@ -1455,7 +1455,7 @@ void CSWGuiOptionsSoundAdvanced::OnEAXLeft(CSWGuiControl* pControl)
         {
             m_nEAXMode--;
             SetEAXText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_bChanged = TRUE;
         }
     }
@@ -1482,7 +1482,7 @@ void CSWGuiOptionsSoundAdvanced::OnEAXRight(CSWGuiControl* pControl)
         {
             m_nEAXMode++;
             SetEAXText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_bChanged = TRUE;
         }
     }
@@ -1552,7 +1552,7 @@ void CSWGuiOptionsMouse::OnRevMouseButtons(CSWGuiControl* pControl)
 // PC 0x006DFE60
 void CSWGuiOptionsMouse::OnEnterRevMouseButtons(CSWGuiControl* pControl)
 {
-    SetDescription(48450);
+    SetDescription(STRREF_REVERSE_BUTTONS_DESCRIPTION);
 }
 // PC 0x006E12B0
 void CSWGuiOptionsMouse::OnDefault(CSWGuiControl* pControl)
@@ -1585,42 +1585,42 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
-    m_aCheckboxes[0].AddEvent(39, this,
+    m_aCheckboxes[0].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnHide);
-    m_aCheckboxes[1].AddEvent(39, this,
+    m_aCheckboxes[1].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnTutorial);
-    m_aCheckboxes[2].AddEvent(39, this,
+    m_aCheckboxes[2].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSubtitles);
-    m_aCheckboxes[3].AddEvent(39, this,
+    m_aCheckboxes[3].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnMiniMap);
-    m_aCheckboxes[4].AddEvent(39, this,
+    m_aCheckboxes[4].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnRumble);
-    m_aCheckboxes[5].AddEvent(39, this,
+    m_aCheckboxes[5].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnFloaty);
-    m_aCheckboxes[6].AddEvent(39, this,
+    m_aCheckboxes[6].AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSummary);
-    m_aCheckboxes[0].AddEvent(45, this,
+    m_aCheckboxes[0].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnHide);
-    m_aCheckboxes[1].AddEvent(45, this,
+    m_aCheckboxes[1].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnTutorial);
-    m_aCheckboxes[2].AddEvent(45, this,
+    m_aCheckboxes[2].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSubtitles);
-    m_aCheckboxes[3].AddEvent(45, this,
+    m_aCheckboxes[3].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnMiniMap);
-    m_aCheckboxes[4].AddEvent(45, this,
+    m_aCheckboxes[4].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnRumble);
-    m_aCheckboxes[5].AddEvent(45, this,
+    m_aCheckboxes[5].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnFloaty);
-    m_aCheckboxes[6].AddEvent(45, this,
+    m_aCheckboxes[6].AddEvent(GUIEVENT_START_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSummary);
     for (int i = 0; i < 7; i++)
     {
         m_aCheckboxes[i].AddEvent(
-            0, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnEnterSlot);
+            GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnEnterSlot);
     }
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aCheckboxes[0], FALSE);
@@ -1655,7 +1655,7 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     InitControl(m_lbOptions, "LB_OPTIONS", TRUE);
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     StopLoadFromLayout();
@@ -1663,14 +1663,14 @@ CSWGuiOptionsFeedback::CSWGuiOptionsFeedback(CSWGuiManager* pManager)
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     CSWGuiButton* pDefault = &m_btnDefault;
-    pDefault->AddEvent(39, this,
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiOptionsFeedback::OnDefault);
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(45, this,
+    pDefault->AddEvent(GUIEVENT_START_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiOptionsFeedback::OnDefault);
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     SetActiveControl(&m_lbOptions, FALSE);
     SetActiveButton(OPTION_HIDE_UNEQUIPPABLE);
     SetUpOptions();
@@ -1685,7 +1685,7 @@ void CSWGuiOptionsGraphics::OnAdvanced(CSWGuiControl* pControl)  // PC 0x006E2CF
     {
         CSWGuiOptionsGraphicsAdvanced* pPanel =
             new CSWGuiOptionsGraphicsAdvanced(GetManager(), this);
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 #endif
@@ -1697,7 +1697,7 @@ void CSWGuiOptionsSound::OnAdvanced(CSWGuiControl* pControl)
     {
         CSWGuiOptionsSoundAdvanced* pPanel =
             new CSWGuiOptionsSoundAdvanced(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006DFE70
@@ -1729,12 +1729,12 @@ void CSWGuiOptionsMain::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
 #ifdef _XBOX
             m_pManager->RemovePanel(this);
@@ -1745,11 +1745,11 @@ void CSWGuiOptionsMain::HandleInputEvent(int nEvent, int nState)
             ClosePanel();
             break;
 #ifndef _XBOX
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
 #endif
         }
@@ -1787,19 +1787,19 @@ void CSWGuiOptionsMain::OnEnterSlot(CSWGuiControl* pControl)
     switch (nSlot)
     {
     case 0:
-        SetDescription(42273);
+        SetDescription(STRREF_GAMEPLAY_DESCRIPTION);
         break;
     case 1:
-        SetDescription(42274);
+        SetDescription(STRREF_FEEDBACK_DESCRIPTION);
         break;
     case 2:
-        SetDescription(42275);
+        SetDescription(STRREF_AUTOPAUSE_DESCRIPTION);
         break;
     case 3:
-        SetDescription(42276);
+        SetDescription(STRREF_SOUND_DESCRIPTION);
         break;
     case 4:
-        SetDescription(42277);
+        SetDescription(STRREF_CONTENT_DOWNLOADER_DESCRIPTION);
         break;
     }
 #else
@@ -1835,79 +1835,79 @@ void CSWGuiOptionsFeedback::PopulateOptionsListbox()  // PC 0x006E1300
         case OPTION_HIDE_UNEQUIPPABLE:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_HIDE_UNEQUIPPABLE_LABEL);
             pCheckbox->m_nIndex = STRREF_HIDE_UNEQUIPPABLE_DESCRIPTION;
-            pCheckbox->AddEvent(GUIEVENT_ACTIVATE, this,
+            pCheckbox->AddEvent(GUIEVENT_A_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnHide);
-            pCheckbox->AddEvent(GUIEVENT_ACCEPT, this,
+            pCheckbox->AddEvent(GUIEVENT_START_BUTTON, this,
                                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnHide);
             break;
         case OPTION_TUTORIAL_POPUPS:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_TUTORIAL_POPUPS_LABEL);
             pCheckbox->m_nIndex = STRREF_TUTORIAL_POPUPS_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnTutorial);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnTutorial);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnTutorial);
+                GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnTutorial);
             break;
         case OPTION_SUBTITLES:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_SUBTITLES_LABEL);
             pCheckbox->m_nIndex = STRREF_SUBTITLES_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSubtitles);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSubtitles);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSubtitles);
+                GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSubtitles);
             break;
         case OPTION_MINI_MAP:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_MINI_MAP_LABEL);
             pCheckbox->m_nIndex = STRREF_MINI_MAP_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnMiniMap);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnMiniMap);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnMiniMap);
+                GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnMiniMap);
             break;
         case OPTION_FLOATING_NUMBERS:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_FLOATING_NUMBERS_LABEL);
             pCheckbox->m_nIndex = STRREF_FLOATING_NUMBERS_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnFloaty);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnFloaty);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnFloaty);
+                GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnFloaty);
             break;
         case OPTION_STATUS_SUMMARY:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_STATUS_SUMMARY_LABEL);
             pCheckbox->m_nIndex = STRREF_STATUS_SUMMARY_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSummary);
+                GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSummary);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSummary);
+                GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsFeedback::OnSummary);
             break;
         case OPTION_HIDE_IN_GAME_GUI:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_HIDE_IN_GAME_GUI_LABEL);
             pCheckbox->m_nIndex = STRREF_HIDE_IN_GAME_GUI_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this,
+                GUIEVENT_A_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnHideInGameGUI);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this,
+                GUIEVENT_START_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnHideInGameGUI);
             break;
         case OPTION_USE_SMALL_FONTS:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_USE_SMALL_FONTS_LABEL);
             pCheckbox->m_nIndex = STRREF_USE_SMALL_FONTS_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this,
+                GUIEVENT_A_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnUseSmallFont);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this,
+                GUIEVENT_START_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnUseSmallFont);
             break;
         case OPTION_ENABLE_TOOLTIPS:
             pCheckbox->m_cText.m_cParams.SetStrRef(STRREF_ENABLE_TOOLTIPS_LABEL);
             pCheckbox->m_nIndex = STRREF_ENABLE_TOOLTIPS_DESCRIPTION;
             pCheckbox->AddEvent(
-                GUIEVENT_ACTIVATE, this,
+                GUIEVENT_A_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnEnableToolTips);
             pCheckbox->AddEvent(
-                GUIEVENT_ACCEPT, this,
+                GUIEVENT_START_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiOptionsFeedback::OnEnableToolTips);
             break;
         }
@@ -1930,7 +1930,7 @@ void CSWGuiOptionsGraphics::OnResolution(CSWGuiControl* pControl)  // PC 0x006E1
         CSWGuiOptionsResolution* pNew = new CSWGuiOptionsResolution(GetManager());
         pPanel = pNew;
         pPanel->CenterPanel();
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
 }
 // PC 0x006E16E0
@@ -1953,19 +1953,19 @@ CSWGuiOptionsGraphicsAdvanced::CSWGuiOptionsGraphicsAdvanced(
     InitControl(m_btnAnisotropyRight, "BTN_ANISOTROPYRIGHT", TRUE);
     InitControl(m_cbSoftShadows, "CB_SOFTSHADOWS", TRUE);
     InitControl(m_cbVSync, "CB_VSYNC", TRUE);
-    m_btnAntiAlias.m_nIndex = 47971;
-    m_btnAntiAliasLeft.m_nIndex = 47971;
-    m_btnAntiAliasRight.m_nIndex = 47971;
-    m_btnTexQual.m_nIndex = 47965;
-    m_btnTexQualLeft.m_nIndex = 47965;
-    m_btnTexQualRight.m_nIndex = 47965;
-    m_cbFrameBuffer.m_nIndex = 47957;
-    m_btnAnisotropy.m_nIndex = 47961;
-    m_btnAnisotropyLeft.m_nIndex = 47961;
-    m_btnAnisotropyRight.m_nIndex = 47961;
-    m_cbSoftShadows.m_nIndex = 47953;
-    m_cbVSync.m_nIndex = 47969;
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_btnAntiAlias.m_nIndex = STRREF_ANTIALIAS_DESCRIPTION;
+    m_btnAntiAliasLeft.m_nIndex = STRREF_ANTIALIAS_DESCRIPTION;
+    m_btnAntiAliasRight.m_nIndex = STRREF_ANTIALIAS_DESCRIPTION;
+    m_btnTexQual.m_nIndex = STRREF_TEXTURE_QUALITY_DESCRIPTION;
+    m_btnTexQualLeft.m_nIndex = STRREF_TEXTURE_QUALITY_DESCRIPTION;
+    m_btnTexQualRight.m_nIndex = STRREF_TEXTURE_QUALITY_DESCRIPTION;
+    m_cbFrameBuffer.m_nIndex = STRREF_FRAME_BUFFER_DESCRIPTION;
+    m_btnAnisotropy.m_nIndex = STRREF_ANISOTROPY_DESCRIPTION;
+    m_btnAnisotropyLeft.m_nIndex = STRREF_ANISOTROPY_DESCRIPTION;
+    m_btnAnisotropyRight.m_nIndex = STRREF_ANISOTROPY_DESCRIPTION;
+    m_cbSoftShadows.m_nIndex = STRREF_SOFT_SHADOWS_DESCRIPTION;
+    m_cbVSync.m_nIndex = STRREF_VSYNC_DESCRIPTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
@@ -1973,64 +1973,64 @@ CSWGuiOptionsGraphicsAdvanced::CSWGuiOptionsGraphicsAdvanced(
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_btnAntiAlias.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnAntiAliasLeft.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnAntiAliasRight.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnTexQual.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnTexQualLeft.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnTexQualRight.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_cbFrameBuffer.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnAnisotropy.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnAnisotropyLeft.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnAnisotropyRight.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_cbSoftShadows.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_cbVSync.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnEnterSlot);
     m_btnAntiAliasLeft.AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnAntiAliasLeft);
     m_btnAntiAliasRight.AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnAntiAliasRight);
     m_btnTexQualLeft.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnTexQualLeft);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnTexQualLeft);
     m_btnTexQualRight.AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnTexQualRight);
     m_btnAnisotropyLeft.AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnAnisotropyLeft);
     m_btnAnisotropyRight.AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnAnisotropyRight);
     m_cbFrameBuffer.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnFrameBuffer);
     m_cbSoftShadows.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnSoftShadows);
-    m_cbVSync.AddEvent(39, this,
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnSoftShadows);
+    m_cbVSync.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnVSync);
     SetUpOptions();
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
     pDefault->AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnDefault);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnDefault);
     CSWGuiButton* pCancel = &m_btnCancel;
     pCancel->m_bFocusable = 0;
     pCancel->AddEvent(
-        39, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiHandler)&CSWGuiOptionsGraphicsAdvanced::OnDiscardChanges);
     SetActiveControl(&m_btnAntiAlias, FALSE);
     if (AurQueryAntiAliasingMode(2) == 0 && AurQueryAntiAliasingMode(4) == 0 &&
@@ -2060,44 +2060,44 @@ CSWGuiOptionsSoundAdvanced::CSWGuiOptionsSoundAdvanced(CSWGuiManager* pManager)
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     InitControl(m_btnCancel, "BTN_CANCEL", TRUE);
-    m_cbForceSoftware.m_nIndex = 48577;
-    m_btnEAX.m_nIndex = 48578;
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_cbForceSoftware.m_nIndex = STRREF_FORCE_SOFTWARE_DESCRIPTION;
+    m_btnEAX.m_nIndex = STRREF_EAX_DESCRIPTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_cbForceSoftware.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnForceSoftware);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnForceSoftware);
     m_cbForceSoftware.AddEvent(
-        45, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnForceSoftware);
+        GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnForceSoftware);
     m_cbForceSoftware.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
     m_btnEAXLeft.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXLeft);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXLeft);
     m_btnEAXLeft.AddEvent(
-        45, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXLeft);
+        GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXLeft);
     m_btnEAXLeft.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
     m_btnEAXRight.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXRight);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXRight);
     m_btnEAXRight.AddEvent(
-        45, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXRight);
+        GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEAXRight);
     m_btnEAXRight.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
     m_btnEAX.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnEnterOption);
     SetUpOptions();
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(39, this,
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnDefault);
     CSWGuiButton* pCancel = &m_btnCancel;
     pCancel->m_bFocusable = 0;
     pCancel->AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnDiscardChanges);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSoundAdvanced::OnDiscardChanges);
     SetActiveControl(&m_cbForceSoftware, FALSE);
     m_bDiscard = FALSE;
 }
@@ -2113,39 +2113,39 @@ CSWGuiOptionsMouse::CSWGuiOptionsMouse(CSWGuiManager* pManager)
     InitControl(m_lbDescription, "LB_DESC", TRUE);
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_cbRevButtons.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnRevMouseButtons);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnRevMouseButtons);
     m_cbRevButtons.AddEvent(
-        45, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnRevMouseButtons);
+        GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnRevMouseButtons);
     m_cbRevButtons.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnEnterRevMouseButtons);
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnEnterRevMouseButtons);
     m_sldMouseSen.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
-    m_sldMouseSen.AddEvent(0, this,
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
+    m_sldMouseSen.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                            (CSWGuiHandler)&CSWGuiOptionsMouse::OnEnterSlider);
-    m_sldMouseSen.AddEvent(1, this,
+    m_sldMouseSen.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                            (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
     m_sldMouseSen.AddEvent(
-        47, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
+        GUIEVENT_DPAD_LEFT, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
     m_sldMouseSen.AddEvent(
-        48, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
+        GUIEVENT_DPAD_RIGHT, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
     m_sldMouseSen.AddEvent(
-        63, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
+        GUIEVENT_LEFT_STICK_LEFT, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
     m_sldMouseSen.AddEvent(
-        64, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
-    m_sldMouseSen.m_nIndex = 48013;
-    m_lblMouseSen.m_nIndex = 48013;
-    m_cbRevButtons.m_nIndex = 48450;
+        GUIEVENT_LEFT_STICK_RIGHT, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnMoveMouseSenSlider);
+    m_sldMouseSen.m_nIndex = STRREF_MOUSE_SENSITIVITY_DESCRIPTION;
+    m_lblMouseSen.m_nIndex = STRREF_MOUSE_SENSITIVITY_DESCRIPTION;
+    m_cbRevButtons.m_nIndex = STRREF_REVERSE_BUTTONS_DESCRIPTION;
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnDefault);
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsMouse::OnDefault);
     SetActiveControl(&m_sldMouseSen, FALSE);
     SetUpOptions();
 }
@@ -2183,25 +2183,25 @@ void CSWGuiOptionsFeedback::OnEnterSlot(CSWGuiControl* pControl)
     switch (nSlot)
     {
     case 0:
-        SetDescription(42286);
+        SetDescription(STRREF_HIDE_UNEQUIPPABLE_DESCRIPTION);
         break;
     case 1:
-        SetDescription(42287);
+        SetDescription(STRREF_TUTORIAL_POPUPS_DESCRIPTION);
         break;
     case 2:
-        SetDescription(42288);
+        SetDescription(STRREF_SUBTITLES_DESCRIPTION);
         break;
     case 3:
-        SetDescription(42289);
+        SetDescription(STRREF_MINI_MAP_DESCRIPTION);
         break;
     case 4:
-        SetDescription(42290);
+        SetDescription(STRREF_VIBRATION_DESCRIPTION);
         break;
     case 5:
-        SetDescription(42291);
+        SetDescription(STRREF_FLOATING_NUMBERS_DESCRIPTION);
         break;
     case 6:
-        SetDescription(42451);
+        SetDescription(STRREF_STATUS_SUMMARY_DESCRIPTION);
         break;
     }
 #else
@@ -2219,7 +2219,7 @@ void CSWGuiOptionsGraphics::OnEnterSlider(CSWGuiControl* pControl)
 {
     if (pControl == &m_sldGamma)
     {
-        SetDescription(42310);
+        SetDescription(STRREF_BRIGHTNESS_DESCRIPTION);
     }
     CSWGuiImageParams* pParams = &pControl->AsSlider()->m_cImage.m_cParams;
     pParams->m_bPulsing = 1;
@@ -2242,11 +2242,11 @@ void CSWGuiOptionsGraphicsAdvanced::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (m_bDiscard)
             {
                 m_bDiscard = FALSE;
@@ -2291,7 +2291,7 @@ void CSWGuiOptionsGraphicsAdvanced::HandleInputEvent(int nEvent, int nState)
                 }
             }
             m_bChanged = FALSE;
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
@@ -2326,7 +2326,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnTexQualLeft(CSWGuiControl* pControl)
         {
             m_nTexQual--;
             SetTexQualText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -2339,7 +2339,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnTexQualRight(CSWGuiControl* pControl)
         {
             m_nTexQual++;
             SetTexQualText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -2380,7 +2380,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAntiAliasLeft(CSWGuiControl* pControl)
                 m_nAntiAlias = 0;
             }
             SetAntiAliasText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -2430,7 +2430,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAntiAliasRight(CSWGuiControl* pControl)
                 m_nAntiAlias = nAntiAlias;
             }
             SetAntiAliasText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -2448,7 +2448,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAnisotropyLeft(CSWGuiControl* pControl)
                 m_nAnisotropy = 1;
             }
             SetAnisotropyText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -2462,7 +2462,7 @@ void CSWGuiOptionsGraphicsAdvanced::OnAnisotropyRight(CSWGuiControl* pControl)
         {
             m_nAnisotropy = 2 * nAnisotropy;
             SetAnisotropyText();
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
     }
 }
@@ -2474,7 +2474,7 @@ void CSWGuiOptionsMain::OnFeedbackOpt(CSWGuiControl* pControl)
     if (bSelected)
     {
         CSWGuiOptionsFeedback* pPanel = new CSWGuiOptionsFeedback(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 
@@ -2504,60 +2504,60 @@ CSWGuiOptionsGraphics::CSWGuiOptionsGraphics(CSWGuiManager* pManager)  // PC 0x0
     InitControl(m_cbShadows, "CB_SHADOWS", TRUE);
     InitControl(m_cbGrass, "CB_GRASS", TRUE);
     InitControl(m_btnAdvanced, "BTN_ADVANCED", TRUE);
-    m_sldGamma.m_nIndex = 42310;
-    m_lblGamma.m_nIndex = 42310;
-    m_btnResolution.m_nIndex = 47967;
-    m_btnResolutionLeft.m_nIndex = 47967;
-    m_btnResolutionRight.m_nIndex = 47967;
-    m_cbShadows.m_nIndex = 47951;
-    m_cbGrass.m_nIndex = 47955;
-    m_btnAdvanced.m_nIndex = 49070;
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_sldGamma.m_nIndex = STRREF_BRIGHTNESS_DESCRIPTION;
+    m_lblGamma.m_nIndex = STRREF_BRIGHTNESS_DESCRIPTION;
+    m_btnResolution.m_nIndex = STRREF_RESOLUTION_DESCRIPTION;
+    m_btnResolutionLeft.m_nIndex = STRREF_RESOLUTION_DESCRIPTION;
+    m_btnResolutionRight.m_nIndex = STRREF_RESOLUTION_DESCRIPTION;
+    m_cbShadows.m_nIndex = STRREF_SHADOWS_DESCRIPTION;
+    m_cbGrass.m_nIndex = STRREF_GRASS_DESCRIPTION;
+    m_btnAdvanced.m_nIndex = STRREF_ADVANCED_GRAPHICS_DESCRIPTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_sldGamma.SetCurValue(57);
-    m_sldGamma.AddEvent(0, this,
+    m_sldGamma.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsGraphics::OnEnterSlider);
-    m_sldGamma.AddEvent(1, this,
+    m_sldGamma.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
     m_sldGamma.AddEvent(
-        47, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
+        GUIEVENT_DPAD_LEFT, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
     m_sldGamma.AddEvent(
-        48, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
+        GUIEVENT_DPAD_RIGHT, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
     m_sldGamma.AddEvent(
-        63, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
+        GUIEVENT_LEFT_STICK_LEFT, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
     m_sldGamma.AddEvent(
-        64, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
-    m_sldGamma.AddEvent(42, this,
+        GUIEVENT_LEFT_STICK_RIGHT, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
+    m_sldGamma.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsGraphics::OnDefault);
     m_sldGamma.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnMoveGammaSlider);
     m_btnResolution.AddEvent(
-        0, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnEnterSlot);
-    m_cbShadows.AddEvent(0, this,
+        GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnEnterSlot);
+    m_cbShadows.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                          (CSWGuiHandler)&CSWGuiOptionsGraphics::OnEnterSlot);
-    m_cbGrass.AddEvent(0, this,
+    m_cbGrass.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                        (CSWGuiHandler)&CSWGuiOptionsGraphics::OnEnterSlot);
     m_btnResolution.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnResolution);
-    m_cbShadows.AddEvent(39, this,
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsGraphics::OnResolution);
+    m_cbShadows.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiOptionsGraphics::OnShadows);
-    m_cbGrass.AddEvent(39, this,
+    m_cbGrass.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiOptionsGraphics::OnGrass);
     SetUpOptions();
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(39, this,
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiOptionsGraphics::OnDefault);
     CSWGuiButton* pAdvanced = &m_btnAdvanced;
     pAdvanced->m_bFocusable = 0;
-    pAdvanced->AddEvent(39, this,
+    pAdvanced->AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsGraphics::OnAdvanced);
     SetActiveControl(&m_sldGamma, FALSE);
     m_bReInitPending = FALSE;
@@ -2586,7 +2586,7 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     InitControl(m_lblDefault, "LBL_DEFAULT", TRUE);
     InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -2595,75 +2595,75 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     m_sldVoice.SetCurValue(50);
     m_sldEffects.SetCurValue(50);
     m_sldMovie.SetCurValue(50);
-    m_sldGamma.AddEvent(0, this,
+    m_sldGamma.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldMusic.AddEvent(0, this,
+    m_sldMusic.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldVoice.AddEvent(0, this,
+    m_sldVoice.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldEffects.AddEvent(0, this,
+    m_sldEffects.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldMovie.AddEvent(0, this,
+    m_sldMovie.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldGamma.AddEvent(1, this,
+    m_sldGamma.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldMusic.AddEvent(1, this,
+    m_sldMusic.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldVoice.AddEvent(1, this,
+    m_sldVoice.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldEffects.AddEvent(1, this,
+    m_sldEffects.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldMovie.AddEvent(1, this,
+    m_sldMovie.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldGamma.AddEvent(47, this,
+    m_sldGamma.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveGammaSlider);
-    m_sldMusic.AddEvent(47, this,
+    m_sldMusic.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(47, this,
+    m_sldVoice.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldEffects.AddEvent(47, this,
+    m_sldEffects.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(47, this,
+    m_sldMovie.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldGamma.AddEvent(48, this,
+    m_sldGamma.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveGammaSlider);
-    m_sldMusic.AddEvent(48, this,
+    m_sldMusic.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(48, this,
+    m_sldVoice.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldEffects.AddEvent(48, this,
+    m_sldEffects.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(48, this,
+    m_sldMovie.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldGamma.AddEvent(63, this,
+    m_sldGamma.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveGammaSlider);
-    m_sldMusic.AddEvent(63, this,
+    m_sldMusic.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(63, this,
+    m_sldVoice.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldEffects.AddEvent(63, this,
+    m_sldEffects.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(63, this,
+    m_sldMovie.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldGamma.AddEvent(64, this,
+    m_sldGamma.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveGammaSlider);
-    m_sldMusic.AddEvent(64, this,
+    m_sldMusic.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(64, this,
+    m_sldVoice.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldEffects.AddEvent(64, this,
+    m_sldEffects.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(64, this,
+    m_sldMovie.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldGamma.AddEvent(42, this,
+    m_sldGamma.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldMusic.AddEvent(42, this,
+    m_sldMusic.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldVoice.AddEvent(42, this,
+    m_sldVoice.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldEffects.AddEvent(42, this,
+    m_sldEffects.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldMovie.AddEvent(42, this,
+    m_sldMovie.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
     m_sldGamma.SetCurValue(
         g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nBrightness);
@@ -2694,12 +2694,12 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     InitControl(m_btnAdvanced, "BTN_ADVANCED", TRUE);
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_sldMusic.m_nIndex = 42311;
-    m_sldVoice.m_nIndex = 42312;
-    m_sldEffects.m_nIndex = 42313;
-    m_sldMovie.m_nIndex = 47921;
-    m_btnAdvanced.m_nIndex = 49073;
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_sldMusic.m_nIndex = STRREF_MUSIC_VOLUME_DESCRIPTION;
+    m_sldVoice.m_nIndex = STRREF_VOICE_VOLUME_DESCRIPTION;
+    m_sldEffects.m_nIndex = STRREF_EFFECTS_VOLUME_DESCRIPTION;
+    m_sldMovie.m_nIndex = STRREF_MOVIE_VOLUME_DESCRIPTION;
+    m_btnAdvanced.m_nIndex = STRREF_ADVANCED_SOUND_DESCRIPTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
     StopLoadFromLayout();
@@ -2709,79 +2709,79 @@ CSWGuiOptionsSound::CSWGuiOptionsSound(CSWGuiManager* pManager)
     m_sldVoice.SetCurValue(50);
     m_sldEffects.SetCurValue(50);
     m_sldMovie.SetCurValue(50);
-    m_sldMusic.AddEvent(0, this,
+    m_sldMusic.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldVoice.AddEvent(0, this,
+    m_sldVoice.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldEffects.AddEvent(0, this,
+    m_sldEffects.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                           (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldMovie.AddEvent(0, this,
+    m_sldMovie.AddEvent(GUIEVENT_MOUSE_ENTER, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnEnterSlider);
-    m_sldMusic.AddEvent(1, this,
+    m_sldMusic.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldVoice.AddEvent(1, this,
+    m_sldVoice.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldEffects.AddEvent(1, this,
+    m_sldEffects.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                           (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldMovie.AddEvent(1, this,
+    m_sldMovie.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnExitSlider);
-    m_sldMusic.AddEvent(47, this,
+    m_sldMusic.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(47, this,
-                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldEffects.AddEvent(
-        47, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(47, this,
-                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMusic.AddEvent(48, this,
-                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(48, this,
+    m_sldVoice.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
     m_sldEffects.AddEvent(
-        48, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(48, this,
+        GUIEVENT_DPAD_LEFT, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMovie.AddEvent(GUIEVENT_DPAD_LEFT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMusic.AddEvent(63, this,
+    m_sldMusic.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(63, this,
-                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldEffects.AddEvent(
-        63, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(63, this,
-                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMusic.AddEvent(64, this,
-                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(64, this,
+    m_sldVoice.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
     m_sldEffects.AddEvent(
-        64, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(64, this,
+        GUIEVENT_DPAD_RIGHT, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMovie.AddEvent(GUIEVENT_DPAD_RIGHT, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMusic.AddEvent(42, this,
+    m_sldMusic.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
+                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldVoice.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
+                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldEffects.AddEvent(
+        GUIEVENT_LEFT_STICK_LEFT, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMovie.AddEvent(GUIEVENT_LEFT_STICK_LEFT, this,
+                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMusic.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
+                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldVoice.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
+                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldEffects.AddEvent(
+        GUIEVENT_LEFT_STICK_RIGHT, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMovie.AddEvent(GUIEVENT_LEFT_STICK_RIGHT, this,
+                        (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMusic.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldVoice.AddEvent(42, this,
+    m_sldVoice.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldEffects.AddEvent(42, this,
+    m_sldEffects.AddEvent(GUIEVENT_Y_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldMovie.AddEvent(42, this,
+    m_sldMovie.AddEvent(GUIEVENT_Y_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
-    m_sldMusic.AddEvent(39, this,
+    m_sldMusic.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldVoice.AddEvent(39, this,
+    m_sldVoice.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
     m_sldEffects.AddEvent(
-        39, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_sldMovie.AddEvent(39, this,
+        GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
+    m_sldMovie.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiOptionsSound::OnMoveVolumeSlider);
-    m_btnAdvanced.AddEvent(39, this,
+    m_btnAdvanced.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiOptionsSound::OnAdvanced);
     SetUpOptions();
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiOptionsSound::OnDefault);
     SetActiveControl(&m_sldMusic, FALSE);
 #endif
 }
@@ -2793,7 +2793,7 @@ void CSWGuiOptionsMain::OnGraphicsOpt(CSWGuiControl* pControl)  // PC 0x006E3D80
     if (bSelected)
     {
         CSWGuiOptionsGraphics* pPanel = new CSWGuiOptionsGraphics(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 #endif
@@ -2804,7 +2804,7 @@ void CSWGuiOptionsMain::OnSoundOpt(CSWGuiControl* pControl)
     if (bSelected)
     {
         CSWGuiOptionsSound* pPanel = new CSWGuiOptionsSound(GetManager());
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 
@@ -2835,34 +2835,34 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
-    m_btnOptions[0].AddEvent(39, this,
+    m_btnOptions[0].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
-    m_btnOptions[1].AddEvent(39, this,
+    m_btnOptions[1].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnFeedbackOpt);
-    m_btnOptions[2].AddEvent(39, this,
+    m_btnOptions[2].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnAutopauseOpt);
-    m_btnOptions[3].AddEvent(39, this,
+    m_btnOptions[3].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnSoundOpt);
-    m_btnOptions[4].AddEvent(39, this,
+    m_btnOptions[4].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnDownload);
-    m_btnOptions[0].AddEvent(45, this,
+    m_btnOptions[0].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
-    m_btnOptions[1].AddEvent(45, this,
+    m_btnOptions[1].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnFeedbackOpt);
-    m_btnOptions[2].AddEvent(45, this,
+    m_btnOptions[2].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnAutopauseOpt);
-    m_btnOptions[3].AddEvent(45, this,
+    m_btnOptions[3].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnSoundOpt);
-    m_btnOptions[4].AddEvent(45, this,
+    m_btnOptions[4].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnDownload);
     for (int i = 0; i < NUM_OPTIONS; i++)
     {
         m_btnOptions[i].AddEvent(
-            0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
+            GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
         m_btnOptions[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_btnOptions[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
         m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
@@ -2887,34 +2887,34 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x006E3E80 
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
-    m_btnOptions[0].AddEvent(39, this,
+    m_btnOptions[0].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
-    m_btnOptions[1].AddEvent(39, this,
+    m_btnOptions[1].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnFeedbackOpt);
-    m_btnOptions[2].AddEvent(39, this,
+    m_btnOptions[2].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnAutopauseOpt);
-    m_btnOptions[3].AddEvent(39, this,
+    m_btnOptions[3].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnSoundOpt);
-    m_btnOptions[4].AddEvent(39, this,
+    m_btnOptions[4].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnDownloadOpt);
-    m_btnOptions[0].AddEvent(45, this,
+    m_btnOptions[0].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
-    m_btnOptions[1].AddEvent(45, this,
+    m_btnOptions[1].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnFeedbackOpt);
-    m_btnOptions[2].AddEvent(45, this,
+    m_btnOptions[2].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnAutopauseOpt);
-    m_btnOptions[3].AddEvent(45, this,
+    m_btnOptions[3].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnSoundOpt);
-    m_btnOptions[4].AddEvent(45, this,
+    m_btnOptions[4].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnDownloadOpt);
     for (int i = 0; i < 5; i++)
     {
         m_btnOptions[i].AddEvent(
-            0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
+            GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
         m_btnOptions[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
         m_btnOptions[i].m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
         m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
@@ -2930,11 +2930,11 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x006E3E80 
     InitControl(m_btnOptions[2], "BTN_AUTOPAUSE", TRUE);
     InitControl(m_btnOptions[3], "BTN_GRAPHICS", TRUE);
     InitControl(m_btnOptions[4], "BTN_SOUND", TRUE);
-    m_btnOptions[0].m_nIndex = 48006;
-    m_btnOptions[1].m_nIndex = 48537;
-    m_btnOptions[2].m_nIndex = 48572;
-    m_btnOptions[3].m_nIndex = 48010;
-    m_btnOptions[4].m_nIndex = 48012;
+    m_btnOptions[0].m_nIndex = STRREF_GAMEPLAY_DESCRIPTION;
+    m_btnOptions[1].m_nIndex = STRREF_FEEDBACK_DESCRIPTION;
+    m_btnOptions[2].m_nIndex = STRREF_AUTOPAUSE_DESCRIPTION;
+    m_btnOptions[3].m_nIndex = STRREF_GRAPHICS_DESCRIPTION;
+    m_btnOptions[4].m_nIndex = STRREF_SOUND_DESCRIPTION;
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     CSWGuiExtent cExtent;
     for (int i = 0; i < 6; i++)
@@ -2943,37 +2943,37 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)  // PC 0x006E3E80 
         cExtent.m_nTop += 20;
         m_btnOptions[i].SetExtent(cExtent);
     }
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiButton* pBack = &m_btnBack;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     pBack->m_bFocusable = 0;
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
-    m_btnOptions[0].AddEvent(39, this,
+    m_btnOptions[0].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
-    m_btnOptions[1].AddEvent(39, this,
+    m_btnOptions[1].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnFeedbackOpt);
-    m_btnOptions[2].AddEvent(39, this,
+    m_btnOptions[2].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnAutopauseOpt);
-    m_btnOptions[3].AddEvent(39, this,
+    m_btnOptions[3].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGraphicsOpt);
-    m_btnOptions[4].AddEvent(39, this,
+    m_btnOptions[4].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnSoundOpt);
-    m_btnOptions[0].AddEvent(45, this,
+    m_btnOptions[0].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
-    m_btnOptions[1].AddEvent(45, this,
+    m_btnOptions[1].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnFeedbackOpt);
-    m_btnOptions[2].AddEvent(45, this,
+    m_btnOptions[2].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnAutopauseOpt);
-    m_btnOptions[3].AddEvent(45, this,
+    m_btnOptions[3].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGraphicsOpt);
-    m_btnOptions[4].AddEvent(45, this,
+    m_btnOptions[4].AddEvent(GUIEVENT_START_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnSoundOpt);
     for (int i = 0; i < 6; i++)
     {
         m_btnOptions[i].AddEvent(
-            0, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
+            GUIEVENT_MOUSE_ENTER, this, (CSWGuiHandler)&CSWGuiOptionsMain::OnEnterSlot);
         m_btnOptions[i].m_cHilite.m_cParams.SetPulsingAlpha(TRUE, TRUE, FALSE);
     }
     CSWGuiPanel* pPanel = this;
@@ -2988,29 +2988,29 @@ void CSWGuiOptionsMouse::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
             break;
-        case 45:
+        case GUIEVENT_START_BUTTON:
             if (m_pActiveControl != NULL &&
                 m_pActiveControl->AsButtonToggle() != NULL)
             {
-                m_pManager->PlayGuiSound(3);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CHECKBOX_CHECK);
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetSelected(
                     !pToggle->m_bIsSelected);
             }
             break;
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         }
     }

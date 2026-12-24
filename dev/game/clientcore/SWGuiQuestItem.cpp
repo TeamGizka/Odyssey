@@ -21,17 +21,17 @@ void CSWGuiQuestItem::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             SetModal(FALSE);
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbxDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbxDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         }
     }
@@ -111,7 +111,7 @@ CSWGuiQuestItem::CSWGuiQuestItem(CSWGuiManager* pManager)
 
 #ifndef _XBOX
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
 
     SetActiveControl(pItems, FALSE);
@@ -159,7 +159,7 @@ void CSWGuiQuestItem::PopulateItemListBox()
                 pItemEntry->Initialize(pProto->m_cText, pProto->m_cBorder,
                                        pProto->m_cHilite, nWidth, FALSE);
                 pItemEntry->AddEvent(
-                    CSWGuiControl::EVENT_ENTER, this,
+                    GUIEVENT_MOUSE_ENTER, this,
                     (PFNGUIEVENT)&CSWGuiQuestItem::OnControlEntered);
                 pItemEntry->SetItem(pItem->GetId(), FALSE, FALSE);
                 m_lstItemEntries.AddTail(pItemEntry);

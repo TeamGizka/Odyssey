@@ -44,7 +44,6 @@
 
 #define MOVE_ACTION_PARAMETER_TARGET 4
 #define DRIVE_SLIDE_SEARCHES 15
-#define INVITATION_REPLY_ACCEPT 0
 
 #define NWSCREATUREAI_DEBUG 0
 
@@ -1219,7 +1218,7 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
                 if (pBaseItem->GetIsTwoHanded() == TRUE)
                 {
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                    return 3;
+                    return EQUIP_ITEM_REPLACE_HANDS;
                 }
                 if ((pRightBaseItem->m_nRangedWeapon > 0) ==
                     (pBaseItem->m_nRangedWeapon > 0))
@@ -1227,25 +1226,25 @@ unsigned char CSWSCreature::CanEquipWeapon(CSWSItem* pItem,
                     if (pRightBaseItem->GetIsOneHanded() == TRUE)
                     {
                         if (*pnSlot == INVENTORY_SLOT_LEFTHAND)
-                            return 1;
-                        return 2;
+                            return EQUIP_ITEM_OK;
+                        return EQUIP_ITEM_REPLACE;
                     }
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                    return 2;
+                    return EQUIP_ITEM_REPLACE;
                 }
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                return 2;
+                return EQUIP_ITEM_REPLACE;
             }
             else if (pRightItem != NULL && pLeftItem != NULL)
             {
                 if (pBaseItem->GetIsTwoHanded() == TRUE)
                 {
                     *pnSlot = INVENTORY_SLOT_RIGHTHAND;
-                    return 3;
+                    return EQUIP_ITEM_REPLACE_HANDS;
                 }
                 if ((pRightBaseItem->m_nRangedWeapon > 0) ==
                     (pBaseItem->m_nRangedWeapon > 0))
-                    return 2;
+                    return EQUIP_ITEM_REPLACE;
                 *pnSlot = INVENTORY_SLOT_RIGHTHAND;
                 return EQUIP_ITEM_REPLACE_HANDS;
             }
@@ -1713,10 +1712,10 @@ unsigned char CSWSCreature::CanEquipMiscellaneous(CSWSItem* pItem,
         {
             SendFeedbackMessage(FEEDBACK_EQUIPPED_ITEM_SWAPPED, NULL);
         }
-        return 2;
+        return EQUIP_ITEM_REPLACE;
     }
 
-    return 1;
+    return EQUIP_ITEM_OK;
 }
 // PC 0x00510E30  Xbox 0x001AE600
 BOOL CSWSCreature::CheckProficiencies(CSWSItem* pItem, unsigned long nSlot)
@@ -2243,7 +2242,7 @@ BOOL CSWSCreature::WalkUpdateLocationDistance(float fDistance, Vector* pvPositio
                     "aborted walking, we are totaly blocked. can't get around this creature at all.");
                 *pvPosition = m_vPosition;
                 if (GetId() == g_pAppManager->GetServerExoApp()->GetPlayerCreatureId())
-                    g_pAppManager->GetClientExoApp()->GetInGameGui()->SetCombatMessage(47859);
+                    g_pAppManager->GetClientExoApp()->GetInGameGui()->SetCombatMessage(GUI_STRREF_PATH_TO_TARGET_BLOCKED);
                 return TRUE;
             }
             if (m_pcPathfindInformation->m_nAvoidSide != avoidCreature.m_bAvoidLeft)
@@ -2863,7 +2862,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
         float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         float fHalfStep = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, m_vPosition,
-                                      fRadius, fHalfStep, 0, NULL) == 1)
+                                      fRadius, fHalfStep, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
         {
             vCorrection *= fSpringFactor;
             vCorrection.m_fZ = 0.0f;
@@ -2881,7 +2880,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
         float fRadius = m_pcPathfindInformation->m_fPersonalSpace;
         float fHalfStep = m_pcPathfindInformation->m_fHeight;
         if (GetArea()->TestDirectLine(pMember->m_vLastPosition, m_vPosition,
-                                      fRadius, fHalfStep, 0, NULL) == 1)
+                                      fRadius, fHalfStep, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
             SetPosition(pMember->m_vLastPosition, TRUE, TRUE, FALSE);
     }
     g_pAppManager->GetServerExoApp()->UpdateSubareasOnMoveTo(GetId(), vOldPosition, m_vPosition);
@@ -2979,7 +2978,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader_FindPath(
             Vector(), 0, 0, FALSE);
         pMember->m_nCharacterIndex = CSWPartyMemberData::FOLLOW_PATH_WAIT_DEST;
     }
-    m_nAnimationState = -1;
+    m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
     m_bCommandable = bCommandable;
     OBJECT_ID oidLeader = g_pAppManager->GetClientExoApp()->
         GetSWParty()->m_aPartyMemberData[0].m_oidCreature;
@@ -4598,7 +4597,7 @@ unsigned char CSWSCreature::CanUnEquipWeapon(CSWSItem* pItem)
         return CAN_UNEQUIP_MOVE_LEFT_HAND;
     }
 
-    return 1;
+    return CAN_UNEQUIP;
 }
 // PC 0x00513EC0  Xbox 0x001B1A20
 unsigned long CSWSCreature::AIActionUnequipItem(CSWSObjectActionNode* pAction)
@@ -5694,7 +5693,7 @@ void CSWSCreature::SetStandardFactionReputation(int nStandardFaction, int nReput
 {
     if (nReputation < 0)
     {
-        nReputation = 0;
+        nReputation = REPUTATION_MIN;
     }
     else if (nReputation > REPUTATION_MAX)
     {
@@ -6370,10 +6369,10 @@ BOOL CSWSCreature::ReplyToInvitation(int nReply, OBJECT_ID oidInviter)
                 bReturn = TRUE;
             }
             break;
-        case 1:
+        case INVITATION_REPLY_REJECT:
             bReturn = TRUE;
             break;
-        case 2:
+        case INVITATION_REPLY_IGNORE:
             AddToInvitationsIgnored(oidInviter);
             bReturn = TRUE;
             break;
@@ -6668,7 +6667,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             forcedAction.m_vTargetLocation = vTarget;
             forcedAction.m_oidTargetObject =
                 GetPathfindInformation()->m_oidMovingTo;
-            m_nAnimationState = 1;
+            m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
             ForceMoveToPoint(&forcedAction);
             CSWSObjectActionNode* pAction = m_lQueuedActions.RemoveHead();
             if (pAction->m_nActionId == ACTION_MOVE_TO_POINT)
@@ -6694,7 +6693,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     m_nLastWalkTime = nTime;
     CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
     float fRate;
-    if (GetActivity(1))
+    if (GetActivity(ACTIVITY_STEALTH))
         fRate = GetWalkRate();
     else if (!m_bRun)
     {
@@ -6844,7 +6843,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
                         }
                         if (bSafe)
                         {
-                            m_nAnimationState = -1;
+                            m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
                             GetPathfindInformation()->m_vTargetPosition = vSafePosition;
                             CSWSObjectActionNode* pAction = GetAction(ACTION_MOVE_TO_POINT);
                             if (pAction != NULL)
@@ -6909,7 +6908,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             if (vTargetDifference * vTargetDifference >=
                 NWSCREATURE_WALK_TARGET_REFRESH_DISTANCE_SQUARED)
             {
-                m_nAnimationState = -1;
+                m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
                 GetPathfindInformation()->m_vTargetPosition = vTarget;
                 return ACTION_IN_PROGRESS;
             }
@@ -6918,7 +6917,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
     if (bAtEnd == TRUE && m_nAnimationState != ANIMATION_STATE_MOVE_PENDING)
     {
         GetPathfindInformation()->ResetAtEndOfPath();
-        m_nAnimationState = 1;
+        m_nAnimationState = ANIMATION_STATE_MOVE_COMPLETE;
         if (m_lQueuedActions.GetHeadPos() != NULL)
         {
             CSWSObjectActionNode* pAction = m_lQueuedActions.RemoveHead();
@@ -7034,7 +7033,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                 BumpFriends(pCreature, m_vPosition, vSafePosition);
         }
         if (pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f), vSafePosition,
-                fRadius, fWidth, 0, NULL) == 1)
+                fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
         {
             vDestination = vSafePosition;
             bFound = TRUE;
@@ -7048,7 +7047,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
             {
                 vTrial = m_vPosition + (vSafePosition - m_vPosition) * fFraction;
                 if (pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f), vTrial,
-                        fRadius, fWidth, 0, NULL) == 1)
+                        fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR)
                 {
                     vDestination = vTrial;
                     fFraction += fStep;
@@ -7082,13 +7081,13 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                     {
                         vTrial = m_vPosition + vLeftTrial * fDistance;
                         bLeftClear = pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f),
-                            vTrial, fRadius, fWidth, 0, NULL) == 1;
+                            vTrial, fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR;
                     }
                     if (bSearchRight)
                     {
                         vTrial = m_vPosition + vRightTrial * fDistance;
                         bRightClear = pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f),
-                            vTrial, fRadius, fWidth, 0, NULL) == 1;
+                            vTrial, fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR;
                     }
                     if (bSearchLeft)
                     {
@@ -7127,7 +7126,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
                 fMovementFactor = max(fMovementFactor, 0.25f);
                 vDestination = m_vPosition + vSlide * (fDistance * fMovementFactor);
                 bFound = pArea->TestDirectLine(Vector(fStartX, fStartY, 0.0f), vDestination,
-                    fRadius, fWidth, 0, NULL) == 1;
+                    fRadius, fWidth, 0, NULL) == CSWSArea::DIRECT_LINE_CLEAR;
             }
         }
         if (bFound == TRUE)

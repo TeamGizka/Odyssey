@@ -92,7 +92,7 @@ void CSWSCreature::CancelAllCombatModes(int)
 {
     SetLockOrientationToObject(OBJECT_INVALID, FALSE);
     (this)->SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
-    SetCombatMode(0, TRUE);
+    SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, TRUE);
     m_pcCombatRound->ClearAllSpecialAttacks();
 }
 // PC 0x005B48F0  Xbox 0x001EBE20
@@ -1412,7 +1412,7 @@ void CSWSCreature::ResolveRangedSpecialAttack(CSWSObject* pTarget,
                     if (!pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect))
                     {
                         if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
-                                                      GetId(), TRUE, 0, TRUE) == 0)
+                                                      GetId(), TRUE, 0, TRUE) == SAVING_THROW_RESULT_FAILED)
                         {
                             pAttack->m_lstEffects.Add(pStunEffect);
                             pAttack->m_EffectBreakdown.m_nState = CSWSEffectListHandler::STATE_STUN;
@@ -1487,7 +1487,7 @@ void CSWSCreature::ResolveMeleeSpecialAttack(int nAttack, int nAttacks,
                     if (!pCreature->m_pStats->GetEffectLinkImmunity(pStunEffect))
                     {
                         if (pCreature->SavingThrowRoll(SAVING_THROW_FORT, nDC, SAVING_THROW_TYPE_NONE,
-                                                      GetId(), TRUE, 0, TRUE) == 0)
+                                                      GetId(), TRUE, 0, TRUE) == SAVING_THROW_RESULT_FAILED)
                         {
                             pAttack->m_lstEffects.Add(pStunEffect);
                             pAttack->m_EffectBreakdown.m_nState = CSWSEffectListHandler::STATE_STUN;
@@ -2117,7 +2117,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
     {
         SetLockOrientationToObject(OBJECT_INVALID, FALSE);
         SetAnimation(CREATURE_ANIMATION_LOOPING_PAUSE);
-        SetCombatMode(0, TRUE);
+        SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, TRUE);
         m_pcCombatRound->ClearAllSpecialAttacks();
         return ACTION_FAILED;
     }
@@ -3185,7 +3185,7 @@ inline int CSWSCreature::SetAttackResult(int nAttackResult)
     {
         m_nAttackResult = 1;
     }
-    else if (nAttackResult >= 8 && nAttackResult <= 10)
+    else if (nAttackResult >= CSWSCombatAttackData::ATTACK_RESULT_PARRIED && nAttackResult <= CSWSCombatAttackData::ATTACK_RESULT_WIDE_MISS)
     {
         m_nAttackResult = 2;
     }
@@ -3349,7 +3349,7 @@ BOOL CSWSCreature::IsAttackSuccessful(int nAttackResult)
         return bHit;
     }
 
-    if (nAttackResult > 0 && nAttackResult <= 3)
+    if (nAttackResult > 0 && nAttackResult <= ATTACK_RESULT_AUTOMATIC_HIT)
     {
         bHit = TRUE;
     }
@@ -3370,7 +3370,7 @@ BOOL CSWSCreature::IsAttackMiss(int nAttackResult)
         return bMiss;
     }
 
-    if (nAttackResult >= 4 && nAttackResult <= 6)
+    if (nAttackResult >= CSWSCombatAttackData::ATTACK_RESULT_MISS && nAttackResult <= ATTACK_RESULT_ATTACK_FAILED)
     {
         bMiss = TRUE;
     }
@@ -3391,7 +3391,7 @@ BOOL CSWSCreature::IsAttackParried(int nAttackResult)
         return bParried;
     }
 
-    if (nAttackResult >= 8 && nAttackResult <= 10)
+    if (nAttackResult >= CSWSCombatAttackData::ATTACK_RESULT_PARRIED && nAttackResult <= CSWSCombatAttackData::ATTACK_RESULT_WIDE_MISS)
     {
         bParried = TRUE;
     }
@@ -3412,7 +3412,7 @@ BOOL CSWSCreature::IsAttackResultHit(int nAttackResult)
         return bHit;
     }
 
-    if (nAttackResult > 0 && nAttackResult <= 3)
+    if (nAttackResult > 0 && nAttackResult <= ATTACK_RESULT_AUTOMATIC_HIT)
     {
         bHit = TRUE;
     }
@@ -3433,7 +3433,7 @@ BOOL CSWSCreature::IsAttackResultMiss(int nAttackResult)
         return bMiss;
     }
 
-    if (nAttackResult >= 4 && nAttackResult <= 6)
+    if (nAttackResult >= CSWSCombatAttackData::ATTACK_RESULT_MISS && nAttackResult <= ATTACK_RESULT_ATTACK_FAILED)
     {
         bMiss = TRUE;
     }
@@ -3454,7 +3454,7 @@ BOOL CSWSCreature::IsAttackResultParried(int nAttackResult)
         return bParried;
     }
 
-    if (nAttackResult >= 8 && nAttackResult <= 10)
+    if (nAttackResult >= CSWSCombatAttackData::ATTACK_RESULT_PARRIED && nAttackResult <= CSWSCombatAttackData::ATTACK_RESULT_WIDE_MISS)
     {
         bParried = TRUE;
     }
@@ -3464,7 +3464,7 @@ BOOL CSWSCreature::IsAttackResultParried(int nAttackResult)
 // PC 0x005B55A0  Xbox 0x001ECBC0
 BOOL CSWSCreature::IsSpellCastingAnimation(unsigned short nAnimation)
 {
-    if ((int)nAnimation == -1)
+    if ((int)nAnimation == CREATURE_ANIMATION_DEFAULT)
     {
         nAnimation = (unsigned short)m_nAnimation;
     }
@@ -3478,13 +3478,13 @@ BOOL CSWSCreature::IsSpellCastingAnimation(unsigned short nAnimation)
         {
             bSpellCastingAnimation = TRUE;
         }
-        else if (nSpellCastingAnimation >= 10015)
+        else if (nSpellCastingAnimation >= CREATURE_ANIMATION_CONJURE_1)
         {
-            if (nSpellCastingAnimation <= 10020)
+            if (nSpellCastingAnimation <= CREATURE_ANIMATION_SPELLCAST_4)
             {
                 bSpellCastingAnimation = TRUE;
             }
-            else if (nSpellCastingAnimation != 10061)
+            else if (nSpellCastingAnimation != CREATURE_ANIMATION_THROW_SABER_LOOP)
             {
                 return bSpellCastingAnimation;
             }
@@ -3494,8 +3494,8 @@ BOOL CSWSCreature::IsSpellCastingAnimation(unsigned short nAnimation)
             }
         }
     }
-    else if (nSpellCastingAnimation == 10401 ||
-             nSpellCastingAnimation == 11000)
+    else if (nSpellCastingAnimation == CREATURE_ANIMATION_SPELLCAST_11 ||
+             nSpellCastingAnimation == CREATURE_ANIMATION_CONJURE_3)
     {
         bSpellCastingAnimation = TRUE;
     }
@@ -3519,8 +3519,8 @@ int CSWSCreature::CalculateMaxElementalDamage(CSWSObject* pObject, BOOL)
 
     int nElementalDamage = 0;
 
-    return GetTotalEffectBonus(EFFECT_BONUS_DAMAGE, pObject, nElementalDamage, TRUE, TRUE, 0, 0, 255,
-                               255, FALSE);
+    return GetTotalEffectBonus(EFFECT_BONUS_DAMAGE, pObject, nElementalDamage, TRUE, TRUE, 0, 0, EFFECT_BONUS_FILTER_ALL,
+                               EFFECT_BONUS_FILTER_ALL, FALSE);
 }
 // PC 0x005B78E0  Xbox 0x001EF000
 BOOL CSWSCreature::IsProjectileParryable(CSWSObject* pTarget, BOOL bRangedAttack,
@@ -3702,7 +3702,7 @@ void CSWSCreature::ResolveDamageShields(CSWSCreature* pAttacker)
                         pDamageEffect->SetInteger(nDamageIndex, nDamage);
                     }
                 }
-                pDamageEffect->SetInteger(16, DAMAGE_SHIELD_ANIMATION_TIME);
+                pDamageEffect->SetInteger(CSWSEffectListHandler::APPLIED_DAMAGE_ANIMATION_DELAY, DAMAGE_SHIELD_ANIMATION_TIME);
                 pAttacker->ApplyEffect(pDamageEffect);
 
                 CGameEffect* pVisualEffect = new CGameEffect;
@@ -3968,27 +3968,27 @@ BOOL CSWSCreature::GetFlatFooted()
     }
     switch (m_nAIStateAction)
     {
-    case 0:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
+    case AI_STATE_ACTION_NONE:
+    case AI_STATE_ACTION_PICK_UP_ITEM:
+    case AI_STATE_ACTION_DROP_ITEM:
+    case AI_STATE_ACTION_EQUIP_ITEM:
+    case AI_STATE_ACTION_UNEQUIP_ITEM:
+    case AI_STATE_ACTION_OPEN_DOOR:
+    case AI_STATE_ACTION_CLOSE_DOOR:
+    case AI_STATE_ACTION_DISARM_MINE:
+    case AI_STATE_ACTION_RECOVER_MINE:
+    case AI_STATE_ACTION_FLAG_MINE:
+    case AI_STATE_ACTION_EXAMINE_MINE:
+    case AI_STATE_ACTION_SET_MINE:
+    case AI_STATE_ACTION_GIVE_ITEM:
+    case AI_STATE_ACTION_TAKE_ITEM:
+    case AI_STATE_ACTION_UNLOCK_OBJECT:
+    case AI_STATE_ACTION_LOCK_OBJECT:
+    case AI_STATE_ACTION_USE_OBJECT:
+    case AI_STATE_ACTION_ANIMAL_EMPATHY:
+    case AI_STATE_ACTION_REST:
+    case AI_STATE_ACTION_PICK_POCKET:
+    case AI_STATE_ACTION_HEAL:
     case 31:
         return TRUE;
     }

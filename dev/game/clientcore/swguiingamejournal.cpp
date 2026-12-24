@@ -112,19 +112,19 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
 #ifndef _XBOX
     CSWGuiButton* pQuestItems = &m_btnQuestItems;
     pQuestItems->SetFocusable(FALSE);
-    pQuestItems->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pQuestItems->AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     CSWGuiButton* pSwapText = &m_btnSwapText;
     pSwapText->SetFocusable(FALSE);
-    pSwapText->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pSwapText->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     CSWGuiButton* pSort = &m_btnSort;
     pSort->SetFocusable(FALSE);
-    pSort->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pSort->AddEvent(GUIEVENT_A_BUTTON, this,
                    (CSWGuiHandler)&CSWGuiPanel::OnBlackButtonPressed);
     CSWGuiButton* pExit = &m_btnExit;
     pExit->SetFocusable(FALSE);
-    pExit->AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    pExit->AddEvent(GUIEVENT_A_BUTTON, this,
                    (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 
     pItems->SetSelectOnLeftClick(TRUE);
@@ -276,7 +276,7 @@ void CSWGuiInGameJournal::PopulateItemListBox()
             pItem->m_nEntryIndex = nIndex;
             pItem->Initialize(extent, pProto);
             pItem->AddEvent(
-                0, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlEntered);
+                GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CSWGuiInGameJournal::OnControlEntered);
             pEntry->m_lsName.GetString(nLanguage, &sText, 0);
             pItem->m_cText.m_cParams.SetText(sText);
             if (pEntry->m_bNew)
@@ -349,7 +349,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
             g_pAppManager->GetClientExoApp()->GetQuestJournal();
         switch (nEvent)
         {
-        case 43:
+        case GUIEVENT_BLACK_BUTTON:
         {
             int (CSWCJournal::*pfnGetSortBy)();
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->GetJournalDone())
@@ -397,10 +397,10 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
                     g_pTlkTable->GetSimpleString(
                         s_pnSortLabels[g_nJournalSortType]);
             m_lblTitle.m_cText.m_cParams.SetText(sSort);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
         break;
-        case 42:
+        case GUIEVENT_Y_BUTTON:
         {
             MarkNewQuestsObserved();
             int (CSWCJournal::*pfnGetSortBy)();
@@ -442,20 +442,20 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
                              s_pnSortLabels[g_nJournalSortType]);
                 m_lblTitle.m_cText.m_cParams.SetText(sTitle);
             }
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
         break;
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            m_pManager->AddPanel(m_pQuestItemPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
+            m_pManager->AddPanel(m_pQuestItemPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
             break;
-        case 40:
-        case 45:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifdef _XBOX
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
 #else
-        case 223:
+        case GUIEVENT_EXIT:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
                     FALSE))
 #endif
@@ -467,11 +467,11 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
 #endif
             }
             break;
-        case 57:
-            m_lblItemDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lblItemDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case 58:
-            m_lblItemDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lblItemDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
         default:
             break;

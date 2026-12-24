@@ -23,11 +23,11 @@ static inline void TraceLevelUpCharGen();
 void CSWGuiLevelUpCharGen::OnPanelAdded()
 {
 #ifdef _XBOX
-    m_pLevelUpPanel->SetCanCancel(m_nInputClass != 0);
-    m_pManager->AddPanel(m_pLevelUpPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pLevelUpPanel->SetCanCancel(m_nInputClass != INPUT_CLASS_GAME);
+    m_pManager->AddPanel(m_pLevelUpPanel, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 #else
     m_pLevelUpPanel->SetCanCancel(FALSE);
-    m_pManager->AddPanel(m_pLevelUpPanel, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(m_pLevelUpPanel, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     CSWGuiPanel::OnPanelAdded();
 #endif
 }
@@ -358,12 +358,12 @@ void CSWGuiLevelUpCharGen::BeginPlayGame()
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
     pCharacter->AttachModel();
-    if (m_nInputClass == 0 &&
+    if (m_nInputClass == INPUT_CLASS_GAME &&
         g_pAppManager->m_pClientExoApp->GetPausedByCombat())
     {
         g_pAppManager->m_pClientExoApp->SetPausedByCombat(FALSE, 0, FALSE);
     }
-    if (!g_bCreateAllGUIs && m_nInputClass != 2)
+    if (!g_bCreateAllGUIs && m_nInputClass != INPUT_CLASS_GUI)
     {
         pPanel = m_pInGameCharacter;
         pPanel->m_bDeferredRemoval = 0;
@@ -461,7 +461,7 @@ void CSWGuiLevelUpCharGen::ClearFeats()
 // PC 0x006E8E20  Xbox 0x00122A70
 void CSWGuiLevelUpCharGen::CancelLevelUp()
 {
-    if (m_nInputClass != 0)
+    if (m_nInputClass != INPUT_CLASS_GAME)
     {
         CClientExoApp* pApp = g_pAppManager->m_pClientExoApp;
         CSWCCreature* pCreature =
@@ -476,7 +476,7 @@ void CSWGuiLevelUpCharGen::CancelLevelUp()
         m_bDeferredRemoval = 0;
         m_nExitState = EXITSTATE_DELETE;
         pCharacter->AttachModel();
-        if (!g_bCreateAllGUIs && m_nInputClass != 2)
+        if (!g_bCreateAllGUIs && m_nInputClass != INPUT_CLASS_GUI)
         {
             pPanel = m_pInGameCharacter;
             pPanel->m_bDeferredRemoval = 0;
@@ -519,9 +519,9 @@ void CSWGuiLevelUpCharGen::HandleCancelButton()
 void CSWGuiLevelUpCharGen::HandleInputEvent(int nEvent, int nState)
 {
     SWGUILEVELUPCHARGEN_TRACE();
-    if (nState != 0 && (nEvent == 40 || nEvent == 46))
+    if (nState != 0 && (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON))
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         HandleCancelButton();
     }
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);

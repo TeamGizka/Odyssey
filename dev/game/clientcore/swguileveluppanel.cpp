@@ -182,7 +182,7 @@ void CSWGuiLevelUpPanel::OnSelectPowersButton(CSWGuiControl* pControl)
         pPanel =
             new CSWGuiPowersLevelUp(m_pManager, m_pCreature->GetObjectId());
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006EE3D0  Xbox 0x00126CE0
@@ -201,7 +201,7 @@ void CSWGuiLevelUpPanel::OnSelectFeatsButton(CSWGuiControl* pControl)
         pPanel = new CSWGuiFeatsCharGen(m_pManager, m_pCreature, TRUE,
                                         nGeneralFeats == 0);
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006EE480  Xbox 0x00126D90
@@ -214,7 +214,7 @@ void CSWGuiLevelUpPanel::OnSelectSkillsButton(CSWGuiControl* pControl)
     {
         pPanel = new CSWGuiSkillsCharGen(m_pManager, m_pCreature, TRUE);
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006EE500  Xbox 0x00126E10
@@ -227,7 +227,7 @@ void CSWGuiLevelUpPanel::OnSelectAbilitiesButton(CSWGuiControl* pControl)
     {
         pPanel = new CSWGuiAbilitiesCharGen(m_pManager, m_pCreature, TRUE);
         pPanel->m_pParentPanel = this;
-        m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
 }
 // PC 0x006EE580  Xbox 0x00126E90
@@ -336,13 +336,13 @@ void CSWGuiLevelUpPanel::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             ChangeState(TRUE);
             break;
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         }
     }
@@ -401,10 +401,10 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     if (m_pCreature->GetStats()->GetLevel() % 4 == 0)
     {
         m_aSteps[0].AddEvent(
-            39, this,
+            GUIEVENT_A_BUTTON, this,
             (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectAbilitiesButton);
         m_aSteps[0].AddEvent(
-            45, this,
+            GUIEVENT_START_BUTTON, this,
             (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectAbilitiesButton);
         m_anStateUsed[0] = 1;
         nNumber = 1;
@@ -424,9 +424,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     if (nSkillPoints > 0)
     {
         m_aSteps[1].AddEvent(
-            39, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectSkillsButton);
+            GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectSkillsButton);
         m_aSteps[1].AddEvent(
-            45, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectSkillsButton);
+            GUIEVENT_START_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectSkillsButton);
         nNumber++;
         m_anStateUsed[1] = 1;
         m_aNumbers[1].m_cText.m_cParams.SetText(nNumber);
@@ -445,9 +445,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     if (nGeneralFeats + nBonusFeats > 0)
     {
         m_aSteps[2].AddEvent(
-            39, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectFeatsButton);
+            GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectFeatsButton);
         m_aSteps[2].AddEvent(
-            45, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectFeatsButton);
+            GUIEVENT_START_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectFeatsButton);
         nNumber++;
         m_anStateUsed[2] = 1;
         m_aNumbers[2].m_cText.m_cParams.SetText(nNumber);
@@ -466,8 +466,8 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
             CSWGuiSkillInfoBox* pInfoBox =
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
             pInfoBox->SetSkillList(lstGrantedFeats, CSWGuiInGameSkillEntry::ABILITY_FEAT);
-            pInfoBox->SetMessage(0xA512);
-            m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pInfoBox->SetMessage(STRREF_FEATS_GRANTED);
+            m_pManager->AddPanel(pInfoBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
 
@@ -475,9 +475,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     if (nSpells > 0)
     {
         m_aSteps[3].AddEvent(
-            39, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectPowersButton);
+            GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectPowersButton);
         m_aSteps[3].AddEvent(
-            45, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectPowersButton);
+            GUIEVENT_START_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectPowersButton);
         nNumber++;
         m_anStateUsed[3] = 1;
         m_aNumbers[3].m_cText.m_cParams.SetText(nNumber);
@@ -491,9 +491,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
 
     m_aSteps[4].AddEvent(
-        39, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectAcceptButton);
+        GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectAcceptButton);
     m_aSteps[4].AddEvent(
-        45, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectAcceptButton);
+        GUIEVENT_START_BUTTON, this, (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnSelectAcceptButton);
     nNumber++;
     m_anStateUsed[4] = 1;
     m_aNumbers[4].m_cText.m_cParams.SetText(nNumber);
@@ -502,10 +502,10 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     m_bCenterVertical = 1;
 #ifndef _XBOX
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(39, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                        (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     m_btnCancel.SetFocusable(FALSE);
-    m_btnCancel.AddEvent(39, this,
+    m_btnCancel.AddEvent(GUIEVENT_A_BUTTON, this,
                          (PFNGUIEVENT)&CSWGuiLevelUpPanel::OnCancelPressed);
 #endif
 }

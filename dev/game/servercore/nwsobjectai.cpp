@@ -53,33 +53,33 @@ BOOL CSWSObject::GetAcceptableAction(unsigned long nActionType)
 
     switch (nActionType)
     {
-    case 1:
-    case 7:
-    case 9:
-    case 12:
-    case 15:
-    case 20:
-    case 21:
+    case ACTION_MOVE_TO_POINT:
+    case ACTION_PICK_UP_ITEM:
+    case ACTION_DROP_ITEM:
+    case ACTION_PHYSICAL_ATTACKS:
+    case ACTION_CAST_SPELL:
+    case ACTION_OPEN_DOOR:
+    case ACTION_CLOSE_DOOR:
     case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
-    case 42:
-    case 43:
-    case 46:
-    case 50:
-    case 54:
-    case 55:
-    case 56:
-    case 61:
-    case 63:
+    case ACTION_DISARM_MINE:
+    case ACTION_RECOVER_MINE:
+    case ACTION_FLAG_MINE:
+    case ACTION_EXAMINE_MINE:
+    case ACTION_SET_MINE:
+    case ACTION_WAIT:
+    case ACTION_UNLOCK_OBJECT:
+    case ACTION_LOCK_OBJECT:
+    case ACTION_USE_OBJECT:
+    case ACTION_ANIMAL_EMPATHY:
+    case ACTION_REST:
+    case ACTION_TAUNT:
+    case ACTION_ITEM_CAST_SPELL:
+    case ACTION_COUNTER_SPELL:
+    case ACTION_PICK_POCKET:
+    case ACTION_FORCE_FOLLOW_OBJECT:
+    case ACTION_HEAL:
+    case ACTION_FOLLOW_LEADER:
+    case ACTION_COMBAT:
     {
         bResult = TRUE;
         break;
@@ -1168,7 +1168,7 @@ BOOL CSWSObject::AddUseObjectAction(OBJECT_ID oidObject)
         return FALSE;
     }
 
-    AddAction(0x28u, 0xffffu, ACTION_PARAM_OBJECT, &oidObject, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
+    AddAction(ACTION_USE_OBJECT, ACTION_GROUP_NEW, ACTION_PARAM_OBJECT, &oidObject, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
               NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -1269,7 +1269,7 @@ BOOL CSWSObject::AddDoCommandAction(void* pScriptSituation)
         return FALSE;
     }
 
-    AddAction(0x25u, 0xffffu, 5u, pScriptSituation, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
+    AddAction(ACTION_DO_COMMAND, ACTION_GROUP_NEW, ACTION_PARAM_SCRIPT_SITUATION, pScriptSituation, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0,
               NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
@@ -1375,17 +1375,17 @@ unsigned char CSWSObject::GetAIStateReputation(OBJECT_ID oidObject)  // PC 0x005
         {
             OBJECT_ID oidSelf = m_nId;
             nReputation = pGameObject->AsSWSObject()->GetReputation(oidSelf, FALSE);
-            if (nReputation >= 90)
+            if (nReputation >= REPUTATION_FRIENDLY_LIMIT)
             {
-                return 1;
+                return AI_STATE_REPUTATION_FRIEND;
             }
-            if (nReputation <= 10)
+            if (nReputation <= REPUTATION_HOSTILE_LIMIT)
             {
-                return 2;
+                return AI_STATE_REPUTATION_ENEMY;
             }
         }
     }
-    return 0;
+    return AI_STATE_REPUTATION_NEUTRAL;
 }
 // PC 0x0057CE00  Xbox 0x001E8670
 unsigned long CSWSObject::AIActionBarkString(CSWSObjectActionNode* pNode)

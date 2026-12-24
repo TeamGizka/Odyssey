@@ -13,6 +13,20 @@
 #define GUI_STRREF_VERSUS 1395
 
 #define GUI_STRREF_DAMAGE_PHYSICAL 38552
+#define GUI_STRREF_DAMAGE_UNIVERSAL 38553
+#define GUI_STRREF_DAMAGE_ACID 38554
+#define GUI_STRREF_DAMAGE_COLD 38555
+#define GUI_STRREF_DAMAGE_LIGHT_SIDE 38556
+#define GUI_STRREF_DAMAGE_ELECTRICAL 38557
+#define GUI_STRREF_DAMAGE_FIRE 38558
+#define GUI_STRREF_DAMAGE_DARK_SIDE 38559
+#define GUI_STRREF_DAMAGE_SONIC 38560
+#define GUI_STRREF_DAMAGE_ION 38561
+#define GUI_STRREF_DAMAGE_BLASTER 38562
+#define GUI_STRREF_DAMAGE_POISON 41903
+#define GUI_STRREF_PATH_TO_TARGET_BLOCKED 47859
+#define GUI_STRREF_RETURN_TO_SPACEPORT 32179
+#define GUI_STRREF_RETURN_TO_EBON_HAWK 42120
 
 #define GUI_STRREF_ITEM_SINGLE_USE 783
 #define GUI_STRREF_ITEM_USES 41899
@@ -122,21 +136,21 @@ public:
         SERVER_MODE_RUN_REQUESTED = 1,
         SERVER_MODE_CHARACTER_LOGIN = 2
     };
-
-    static const unsigned char TUTORIAL_FORCE_POWER = 3;
-    static const unsigned char TUTORIAL_HOSTILE_FORCE_POWER = 4;
-
-    static const unsigned char TUTORIAL_JOURNAL = 14;
-
+    static const unsigned char TUTORIAL_USE_FRIENDLY_FORCE_POWER = 3;
+    static const unsigned char TUTORIAL_USE_HOSTILE_FORCE_POWER = 4;
+    static const unsigned char TUTORIAL_RECEIVE_JOURNAL_ENTRY = 14;
     static const unsigned long TUTORIAL_BASH = 33;
-
     static const unsigned char TUTORIAL_ATTACK = 34;
-    static const unsigned char TUTORIAL_ATTACK_MASH = 35;
+    static const unsigned char TUTORIAL_ATTACK_BUTTON_MASH = 35;
+
+
+
+
     static const unsigned long ATTACK_MASH_TUTORIAL_DELAY = 3000;
-
-    static const unsigned long TUTORIAL_RETURN_TO_EBON_HAWK = 39;
-
+    static const unsigned long TUTORIAL_RETURN_TO_BASE_BUTTON = 39;
     static const unsigned char TUTORIAL_PARTY_SELECTION = 41;
+
+
 
 
     CClientExoApp();
@@ -180,11 +194,12 @@ public:
 
         AUTOPAUSE_ENEMY_SIGHTED = 1,
         AUTOPAUSE_END_OF_COMBAT_ROUND = 5,
-
+        AUTOPAUSE_ACTION_MENU_USED = 7,
+        AUTOPAUSE_NEW_TARGET = 8,
         AUTOPAUSE_PARTY_MEMBER_KILLED = 9,
         AUTOPAUSE_MINE_SIGHTED = 11
     };
-    static const unsigned char TUTORIAL_ENEMY_SIGHTED = 21;
+    static const unsigned char TUTORIAL_HOSTILE_CREATURE_ENCOUNTERED = 21;
     BOOL GetPausedByCombat();
     CSWMiniGame* GetMiniGame();
     BOOL StartMovie(const CResRef& cMovie);
@@ -245,7 +260,6 @@ public:
     void GetGUIString(CExoString* pText, unsigned long nStrRef);
     BOOL GetCharacterChangeInProgress();
 
-    enum { TUTORIAL_MAP = 13 };
     BOOL ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
                             OBJECT_ID oidTarget, unsigned long nActionParam);
     int SaveOptions();

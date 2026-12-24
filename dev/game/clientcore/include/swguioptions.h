@@ -16,6 +16,22 @@ public:
 class CSWGuiOptionsMain : public CSWGuiPanel
 {
 public:
+    enum
+    {
+#ifdef _XBOX
+        STRREF_GAMEPLAY_DESCRIPTION = 42273,
+        STRREF_FEEDBACK_DESCRIPTION = 42274,
+        STRREF_AUTOPAUSE_DESCRIPTION = 42275,
+        STRREF_SOUND_DESCRIPTION = 42276,
+        STRREF_CONTENT_DOWNLOADER_DESCRIPTION = 42277
+#else
+        STRREF_GAMEPLAY_DESCRIPTION = 48006,
+        STRREF_FEEDBACK_DESCRIPTION = 48537,
+        STRREF_AUTOPAUSE_DESCRIPTION = 48572,
+        STRREF_SOUND_DESCRIPTION = 48012,
+        STRREF_GRAPHICS_DESCRIPTION = 48010
+#endif
+    };
     CSWGuiOptionsMain(CSWGuiManager* pManager);
 
     void ClosePanel();
@@ -57,6 +73,12 @@ public:
 class CSWGuiOptionsFeedback : public CSWGuiPanel
 {
 public:
+#ifdef _XBOX
+    enum
+    {
+        STRREF_VIBRATION_DESCRIPTION = 42290
+    };
+#endif
 
     enum FeedbackOption
     {
@@ -127,6 +149,18 @@ public:
 class CSWGuiOptionsSound : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_MUSIC_VOLUME_DESCRIPTION = 42311,
+        STRREF_VOICE_VOLUME_DESCRIPTION = 42312,
+        STRREF_EFFECTS_VOLUME_DESCRIPTION = 42313,
+#ifdef _XBOX
+        STRREF_BRIGHTNESS_DESCRIPTION = 42310,
+#else
+        STRREF_ADVANCED_SOUND_DESCRIPTION = 49073,
+#endif
+        STRREF_MOVIE_VOLUME_DESCRIPTION = 47921
+    };
     CSWGuiOptionsSound(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -158,6 +192,15 @@ public:
 class CSWGuiOptionsSoundAdvanced : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_EAX_DISABLED = 48573,
+        STRREF_EAX_2 = 48575,
+        STRREF_EAX_3 = 48576,
+        STRREF_EAX = 48574,
+        STRREF_FORCE_SOFTWARE_DESCRIPTION = 48577,
+        STRREF_EAX_DESCRIPTION = 48578
+    };
     CSWGuiOptionsSoundAdvanced(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -193,6 +236,11 @@ public:
 class CSWGuiOptionsMouse : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_MOUSE_SENSITIVITY_DESCRIPTION = 48013,
+        STRREF_REVERSE_BUTTONS_DESCRIPTION = 48450
+    };
     CSWGuiOptionsMouse(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -236,6 +284,16 @@ public:
 class CSWGuiOptionsGraphics : public CSWGuiPanel
 {
 public:
+#ifndef _XBOX
+    enum
+    {
+        STRREF_BRIGHTNESS_DESCRIPTION = 42310,
+        STRREF_RESOLUTION_DESCRIPTION = 47967,
+        STRREF_SHADOWS_DESCRIPTION = 47951,
+        STRREF_GRASS_DESCRIPTION = 47955,
+        STRREF_ADVANCED_GRAPHICS_DESCRIPTION = 49070
+    };
+#endif
     CSWGuiOptionsGraphics(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -271,6 +329,27 @@ public:
 class CSWGuiOptionsGraphicsAdvanced : public CSWGuiPanel
 {
 public:
+#ifndef _XBOX
+    enum
+    {
+        STRREF_ANTIALIAS_OFF = 47996,
+        STRREF_ANTIALIAS_2X = 47997,
+        STRREF_ANTIALIAS_4X = 47999,
+        STRREF_ANTIALIAS_6X = 49124,
+        STRREF_ANTIALIAS_8X = 49125,
+        STRREF_ANISOTROPY_OFF = 49079,
+        STRREF_ANISOTROPY_2X = 49080,
+        STRREF_ANISOTROPY_4X = 49081,
+        STRREF_ANISOTROPY_8X = 49082,
+        STRREF_ANISOTROPY_16X = 49083,
+        STRREF_ANTIALIAS_DESCRIPTION = 47971,
+        STRREF_TEXTURE_QUALITY_DESCRIPTION = 47965,
+        STRREF_FRAME_BUFFER_DESCRIPTION = 47957,
+        STRREF_ANISOTROPY_DESCRIPTION = 47961,
+        STRREF_SOFT_SHADOWS_DESCRIPTION = 47953,
+        STRREF_VSYNC_DESCRIPTION = 47969
+    };
+#endif
     CSWGuiOptionsGraphicsAdvanced(CSWGuiManager* pManager,
                                   CSWGuiOptionsGraphics* pGraphics);
 

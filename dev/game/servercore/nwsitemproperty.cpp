@@ -14,6 +14,8 @@
 #define IPRP_COST_TABLE_BONUS 1
 #define IPRP_COST_TABLE_DAMAGE_REDUCTION 6
 #define IPRP_COST_TABLE_DAMAGE_RESISTANCE 7
+#define IPRP_COST_TABLE_SPELL_RESISTANCE 11
+#define IPRP_COST_TABLE_NEGATIVE_MODIFIERS 21
 #define IPRP_COST_TABLE_DAMAGE_VULNERABILITY 22
 #define IP_CONST_SAVEBASETYPE_FORTITUDE 1
 #define IP_CONST_SAVEBASETYPE_WILL 2
@@ -439,9 +441,9 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
         {
             pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, 1 << pProperty->m_nParam1Value);
         }
-        if (nIndex == 16)
+        if (nIndex == INVENTORY_SLOT_RIGHTHAND)
         {
-            pEffect->SetInteger(5, CSWSEffectListHandler::DAMAGE_BONUS_ONHAND);
+            pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_WEAPON, CSWSEffectListHandler::DAMAGE_BONUS_ONHAND);
         }
         else if (nIndex == INVENTORY_SLOT_LEFTHAND)
         {
@@ -477,11 +479,11 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             }
             else if (nSubtype == 2)
             {
-                pEffect->SetInteger(4, 2);
+                pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_ALIGNMENT_GROUP2, 2);
             }
             else if (nSubtype == 3)
             {
-                pEffect->SetInteger(4, 3);
+                pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_ALIGNMENT_GROUP2, 3);
             }
         }
         else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_DAMAGE_BONUS_VS_RACIAL_GROUP)
@@ -489,7 +491,7 @@ int CSWSItemPropertyHandler::ApplyDamageBonus(CSWSItem* pItem,
             pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, pProperty->m_nSubtype);
         }
         nBaseItem = pItem->m_nBaseItem;
-        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
+        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
         {
             CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
 
@@ -669,7 +671,7 @@ int CSWSItemPropertyHandler::ApplyAttackPenalty(CSWSItem* pItem,
         pEffect->SetInteger(CSWSEffectListHandler::ATTACK_INTEGER_WEAPON, CSWSEffectListHandler::ATTACK_BONUS_UNARMED);
     }
     nBaseItem = pItem->m_nBaseItem;
-    if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pEffect);
@@ -772,7 +774,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     if (nAmount != 0)
@@ -800,7 +802,7 @@ int CSWSItemPropertyHandler::ApplyACBonus(CSWSItem* pItem,
         }
         else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_DAMAGE_TYPE)
         {
-            pEffect->SetInteger(5, pProperty->m_nSubtype);
+            pEffect->SetInteger(CSWSEffectListHandler::AC_INTEGER_DAMAGE_FLAGS, pProperty->m_nSubtype);
         }
         else if (pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP)
         {
@@ -824,7 +826,7 @@ int CSWSItemPropertyHandler::ApplyImprovedForceResistance(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(11)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_SPELL_RESISTANCE)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     if (nAmount != 0)
@@ -1161,7 +1163,7 @@ int CSWSItemPropertyHandler::ApplyDamagePenalty(CSWSItem* pItem,
     pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_TYPE, pItem->GetDamageFlags());
     pEffect->SetInteger(CSWSEffectListHandler::DAMAGE_INTEGER_RACIAL_GROUP, g_pRules->GetNumRaces());
     nBaseItem = pItem->m_nBaseItem;
-    if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == 3)
+    if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
     {
         CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
         pOffHandEffect->CopyEffect(pEffect);
@@ -1223,8 +1225,8 @@ int CSWSItemPropertyHandler::ApplyDamageResistance(CSWSItem* pItem,
         p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_RESISTANCE)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
-    pEffect->SetInteger(0, 1 << pProperty->m_nSubtype);
-    pEffect->SetInteger(1, nAmount);
+    pEffect->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_TYPE, 1 << pProperty->m_nSubtype);
+    pEffect->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_AMOUNT, nAmount);
     (pCreature)->ApplyEffect(pEffect, bLoading);
 
     return 0;
@@ -1273,7 +1275,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseAbilityScore(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(21)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_NEGATIVE_MODIFIERS)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     nAmount = -nAmount;
@@ -1361,7 +1363,7 @@ int CSWSItemPropertyHandler::ApplyDecreaseSkillModifier(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(21)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_NEGATIVE_MODIFIERS)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     nAmount = -nAmount;
@@ -2454,7 +2456,7 @@ int CSWSItemPropertyHandler::RemoveAbilityBonus(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     for (i = pCreature->m_pStats->m_nAbilityPtr;
@@ -2545,7 +2547,7 @@ int CSWSItemPropertyHandler::RemoveACBonus(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     nBaseItem = pItem->m_nBaseItem;
@@ -2617,7 +2619,7 @@ int CSWSItemPropertyHandler::RemoveImprovedForceResistance(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(11)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_SPELL_RESISTANCE)->GetINTEntry(nCostValue, sColumn,
                                                      &nValue);
     }
     for (i = pCreature->m_pStats->m_nForceResistancePtr;
@@ -3223,7 +3225,7 @@ int CSWSItemPropertyHandler::RemoveDamageReduction(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(6)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_REDUCTION)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     for (i = pCreature->m_pStats->m_nDamageReductionPtr;
@@ -3269,7 +3271,7 @@ int CSWSItemPropertyHandler::RemoveDamageResistance(CSWSItem* pItem,
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(7)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_RESISTANCE)->GetINTEntry(nCostValue, sColumn,
                                                     &nAmount);
     }
     for (i = pCreature->m_pStats->m_nDamageResistancePtr;
@@ -3311,7 +3313,7 @@ int CSWSItemPropertyHandler::RemoveDamageVulnerability(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(22)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_DAMAGE_VULNERABILITY)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     for (i = 0; i < pCreature->m_appliedEffects.num &&
@@ -3351,7 +3353,7 @@ int CSWSItemPropertyHandler::RemoveDecreaseAbilityScore(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(21)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_NEGATIVE_MODIFIERS)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     nAmount = -nAmount;
@@ -3493,7 +3495,7 @@ int CSWSItemPropertyHandler::RemoveDecreaseSkillModifier(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(21)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_NEGATIVE_MODIFIERS)->GetINTEntry(nCostValue, sColumn,
                                                      &nAmount);
     }
     nAmount = -nAmount;
@@ -3785,7 +3787,7 @@ int CSWSItemPropertyHandler::RemoveImprovedSavingThrow(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nValue);
     }
     if (nValue != 0)
@@ -3807,7 +3809,7 @@ int CSWSItemPropertyHandler::RemoveImprovedSavingThrowVsX(
         unsigned short nCostValue = pProperty->m_nCostValue;
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
 
-        p2DArrays->GetIPRPCostTable(1)->GetINTEntry(nCostValue, sColumn,
+        p2DArrays->GetIPRPCostTable(IPRP_COST_TABLE_BONUS)->GetINTEntry(nCostValue, sColumn,
                                                     &nValue);
     }
     if (nValue != 0)

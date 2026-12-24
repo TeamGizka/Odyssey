@@ -451,11 +451,11 @@ void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
         g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_JOURNAL, 0);
         if (bActive)
         {
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(11, 0);
+            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_QUEST_COMPLETE, 0);
         }
         else
         {
-            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(10, 0);
+            g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_NEW_QUEST, 0);
         }
         g_bOverrideJournalSortType = TRUE;
     }

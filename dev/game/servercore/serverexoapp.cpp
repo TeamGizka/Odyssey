@@ -785,7 +785,7 @@ int CServerExoApp::TestDirectLine(OBJECT_ID oidObject,
                                      pWalkHitInfo);
     }
 
-    return 0;
+    return CSWSArea::DIRECT_LINE_NO_ROOM;
 }
 // PC 0x004AEF10  Xbox 0x0015EDE0
 CPathfindInformation* CServerExoApp::GetCreaturePathfindInformation(

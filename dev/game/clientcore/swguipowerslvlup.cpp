@@ -9,6 +9,7 @@
 #include "swguileveluppanel.h"
 #include "swguipowerslvlup.h"
 #include "nwccreature.h"
+#include "clientexoappinternal.h"
 // PC 0x006F2180  Xbox 0x00129FE0
 CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
                                          OBJECT_ID nCreature)
@@ -41,7 +42,7 @@ CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
 #endif
     InitControl(m_lblDescriptionHeader, "DESC_LBL", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #ifdef _XBOX
     InitControl(m_lblBack, "BACK_LBL", TRUE);
     InitControl(m_lblSelect, "SELECT_LBL", TRUE);
@@ -76,22 +77,22 @@ CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
 
 #ifndef _XBOX
     m_lbPowers.AddEvent(
-        504, this,
+        CSWGuiListBox::EVENT_SELECTION_CHANGED, this,
         (CSWGuiHandler)&CSWGuiPowersLevelUp::OnPowerSelectionChanged);
-    m_lbPowers.AddEvent(505, this,
+    m_lbPowers.AddEvent(CSWGuiListBox::EVENT_DOUBLE_CLICK, this,
                         (CSWGuiHandler)&CSWGuiPowersLevelUp::OnDoubleClick);
     m_lbPowers.SetSelectOnLeftClick(TRUE);
     m_btnRecommended.SetFocusable(FALSE);
-    m_btnRecommended.AddEvent(39, this,
+    m_btnRecommended.AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     m_btnSelect.SetFocusable(FALSE);
-    m_btnSelect.AddEvent(39, this,
+    m_btnSelect.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     m_btnAccept.SetFocusable(FALSE);
-    m_btnAccept.AddEvent(39, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     SetActiveControl(&m_lbPowers, FALSE);
 }
@@ -107,7 +108,7 @@ void CSWGuiPowersLevelUp::OnPanelAdded()
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x13, OBJECT_INVALID,
+    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_FORCE_POWER_SCREEN_CHAR_GEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x006F10F0  Xbox 0x00129040
@@ -136,7 +137,7 @@ void CSWGuiPowersLevelUp::OnAcceptButton()
 #else
         pMessageBox->SetMessage(48210);
 #endif
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     else
     {
@@ -271,11 +272,11 @@ void CSWGuiPowersLevelUp::BuildButtons()
     m_cChart.SetSkillStatusAll(CSWGuiSkillFlow::STATUS_UNAVAILABLE);
     for (i = 0; i < m_lGranted.num; i++)
     {
-        m_cChart.SetSkillStatus(m_lGranted.element[i], 1);
+        m_cChart.SetSkillStatus(m_lGranted.element[i], CSWGuiSkillFlow::STATUS_GRANTED);
     }
     for (j = 0; j < m_lChosen.num; j++)
     {
-        m_cChart.SetSkillStatus(m_lChosen.element[j], 4);
+        m_cChart.SetSkillStatus(m_lChosen.element[j], CSWGuiSkillFlow::STATUS_CHOSEN);
     }
     for (k = 0; k < m_lAvailable.num; k++)
     {
@@ -287,7 +288,7 @@ void CSWGuiPowersLevelUp::BuildButtons()
         }
         else
         {
-            m_cChart.SetSkillStatus(m_lAvailable.element[k], 0);
+            m_cChart.SetSkillStatus(m_lAvailable.element[k], CSWGuiSkillFlow::STATUS_AVAILABLE);
         }
     }
     if (m_nSelectedPower == -1)
@@ -507,7 +508,7 @@ void CSWGuiPowersLevelUp::OnRecommendButton()
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
     pInfoBox->SetSkillList(lRecommended, CSWGuiInGameSkillEntry::ABILITY_POWER);
     pInfoBox->SetMessage(0xA511);
-    m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pInfoBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     BuildButtons();
 }
 // PC 0x006F28C0  Xbox 0x0012A9B0
@@ -517,39 +518,39 @@ void CSWGuiPowersLevelUp::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case 39:
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnAcceptButton();
             break;
-        case 42:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_Y_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnRecommendButton();
             break;
-        case 41:
+        case GUIEVENT_X_BUTTON:
             OnPowerPicked(m_cChart.GetSelected());
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
-        case 47:
-        case 48:
-        case 49:
-        case 50:
-        case 61:
-        case 62:
-        case 63:
-        case 64:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_DOWN:
+        case GUIEVENT_LEFT_STICK_LEFT:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             OnEnterPower(m_cChart.HandleInput(nEvent));
             break;
-        case 58:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case 57:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
         }
     }
@@ -601,7 +602,7 @@ void CSWGuiPowersLevelUp::OnPowerPicked(unsigned long nPower)
     pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetCallback(NULL, NULL, NULL);
     pMessageBox->SetMessage(nMessage);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x006ABA50  Xbox 0x000E2D90
 inline int CSWGuiSkillFlowChart::GetSelected()

@@ -20,6 +20,23 @@ class CSWGuiPazaakStart;
 extern CSWGuiManager* g_pGuiMan;
 extern BOOL g_bPazaakShowNPCSideDeck;
 
+enum
+{
+    STRREF_PAZAAK_CONFIRM_FORFEIT = 42425,
+    STRREF_PAZAAK_CONTINUE = 38623,
+    STRREF_PAZAAK_BACK = 38624,
+    STRREF_PAZAAK_QUIT_FORFEIT = 42424,
+    STRREF_PAZAAK_CONFIRM_SIDEDECK = 32322,
+    STRREF_PAZAAK_SELECT_TEN_CARDS = 38630,
+    STRREF_PAZAAK_ADD_CARD = 38601,
+    STRREF_PAZAAK_REMOVE_CARD = 38602,
+    STRREF_PAZAAK_MATCH_WON = 32336,
+    STRREF_PAZAAK_SET_WON = 32334,
+    STRREF_PAZAAK_MATCH_LOST = 32337,
+    STRREF_PAZAAK_SET_LOST = 32335,
+    STRREF_PAZAAK_SET_TIED = 32338
+};
+
 class CSWGuiPazaakCard : public CSWGuiButton
 {
 public:
@@ -310,7 +327,7 @@ public:
     void HandleButtonWager(CSWGuiControl* pControl);
     void HandleButtonQuit(CSWGuiControl* pControl)  // PC 0x0040B650
     {
-        HandleInputEvent(GUIEVENT_CANCEL, 1);
+        HandleInputEvent(GUIEVENT_B_BUTTON, 1);
     }
 
     CSWGuiLabel m_lblTitle;

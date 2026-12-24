@@ -146,8 +146,8 @@ BOOL CSWSRoom::ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit,
     {
         return TRUE;
     }
-    CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
-    hitInfo.ClearAll(0xFFFFFFFF);
+    CSWRoomSurfaceMeshHitInfo hitInfo(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
+    hitInfo.ClearAll(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
     BOOL bHit = m_pWalkMesh->CheckAABBLineOfSight(vStart, vEnd, hitInfo);
     if (bHit && pvHit != NULL)
     {

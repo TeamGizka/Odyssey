@@ -22,11 +22,11 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             g_pAppManager->GetClientExoApp()->SetStartMenuMusicOnMovieEnd(TRUE);
             g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
 #ifdef _XBOX
             m_pManager->RemovePanel(this);
@@ -36,8 +36,8 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
 #endif
             break;
 
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         }
     }
@@ -93,7 +93,7 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x006DD910 
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this,
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this,
                       (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
 #endif
     PopulateMovies();
@@ -147,8 +147,8 @@ void CSWGuiTitleMovies::PopulateMovies()
     pCredits->m_nIndex = 0;
     cExtent.m_nHeight = 56;
     pCredits->SetExtent(cExtent);
-    pCredits->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
-    pCredits->AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
+    pCredits->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
+    pCredits->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
     lControls.Add(pCredits);
     m_lMovieNames.Add("credits");
 #endif
@@ -203,8 +203,8 @@ void CSWGuiTitleMovies::PopulateMovies()
             pButton->m_nIndex = (int)new CExoString(sMovie);
             cExtent.m_nHeight = 56;
             pButton->SetExtent(cExtent);
-            pButton->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
-            pButton->AddEvent(GUIEVENT_ACCEPT, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
+            pButton->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
+            pButton->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
             {
                 CExoString sColumn("Order");
 #ifdef _XBOX

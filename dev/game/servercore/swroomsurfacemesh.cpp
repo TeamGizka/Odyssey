@@ -973,7 +973,7 @@ int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable,
     Vector vLocal = WorldToLocal(vPosition);
     Vector vTop(vLocal.m_fX, vLocal.m_fY, 1000.0f);
     Vector vBottom(vLocal.m_fX, vLocal.m_fY, -1000.0f);
-    CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
+    CSWRoomSurfaceMeshHitInfo hitInfo(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
 
     if (bWalkable)
     {
@@ -1007,7 +1007,7 @@ int CSWRoomSurfaceMesh::FindTriangle(const Vector& vPosition, BOOL bWalkable,
 int CSWRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
 {
     Vector vLocal = WorldToLocal(vPosition);
-    CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
+    CSWRoomSurfaceMeshHitInfo hitInfo(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
     Vector vStart(vLocal.m_fX, vLocal.m_fY, 1000.0f);
     Vector vEnd(vLocal.m_fX, vLocal.m_fY, -1000.0f);
 
@@ -1023,7 +1023,7 @@ int CSWRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
 int CSWRoomSurfaceMesh::GetSurfaceMaterialWalkCheckOnly(Vector vPosition)
 {
     Vector vLocal = WorldToLocal(vPosition);
-    CSWRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF);
+    CSWRoomSurfaceMeshHitInfo hitInfo(SWROOMSURFACEMESH_ALL_MATERIALS_MASK);
     Vector vStart(vLocal.m_fX, vLocal.m_fY, 1000.0f);
     Vector vEnd(vLocal.m_fX, vLocal.m_fY, -1000.0f);
 

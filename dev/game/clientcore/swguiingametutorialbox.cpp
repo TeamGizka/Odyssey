@@ -17,6 +17,7 @@
 #include "nwrules.h"
 #include "swguiingame.h"
 #include "swguiingame.inl"
+#include "clientexoappinternal.h"
 
 static inline void TraceTutorialMessage();
 #define SWGUIINGAMETUTORIALBOX_TRACE() TraceTutorialMessage()
@@ -58,7 +59,7 @@ void CSWGuiTutorialBox::MessageBoxUnpause(CSWGuiControl* pControl)
     SWGUIINGAMETUTORIALBOX_TRACE();
     if (!m_bWasPausedByCombat)
     {
-        g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 2, FALSE);
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, CGuiInGame::PAUSE_REASON_TUTORIAL, FALSE);
     }
     m_bWasPausedByCombat = FALSE;
 }
@@ -178,7 +179,7 @@ void CSWGuiTutorialBox::MessageBoxPause(CSWGuiControl* pControl)
     m_bWasPausedByCombat = bPaused;
     if (!bPaused)
     {
-        g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, 2, FALSE);
+        g_pAppManager->GetClientExoApp()->SetPausedByCombat(TRUE, CGuiInGame::PAUSE_REASON_TUTORIAL, FALSE);
     }
 }
 // PC 0x006AA590  Xbox 0x000DD220
@@ -198,7 +199,7 @@ void CSWGuiTutorialBox::PerformCombatXButton(CSWGuiControl* pControl)
     MessageBoxUnpause(NULL);
 #ifdef _XBOX
     CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
-    pInGame->m_pMainInterface->OnCombatXButton(GUIEVENT_TOGGLE_MODE);
+    pInGame->m_pMainInterface->OnCombatXButton(GUIEVENT_X_BUTTON);
 #else
     g_pAppManager->GetClientExoApp()->GetInGameGui();
 #endif
@@ -296,12 +297,12 @@ void CSWGuiTutorialBox::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
-        case 40:
-        case 45:
-        case 46:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifndef _XBOX
-        case 502:
+        case SWGUI_MESSAGEEVENT_OK:
 #endif
         {
             int result = SetNextMessage();
@@ -326,24 +327,24 @@ BOOL CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
     }
     switch (nReason)
     {
-    case 0:
+    case TUTORIAL_USE_COMBAT_FEAT:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatFeat, NULL);
         return TRUE;
-    case 1:
+    case TUTORIAL_USE_GRENADE:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformUseGrenade, NULL);
         return TRUE;
-    case 2:
+    case TUTORIAL_SET_MINE:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformSetMine, NULL);
         return TRUE;
-    case 3:
-    case 4:
+    case CClientExoApp::TUTORIAL_USE_FRIENDLY_FORCE_POWER:
+    case CClientExoApp::TUTORIAL_USE_HOSTILE_FORCE_POWER:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformForcePower, NULL);
         return TRUE;
-    case 0x1F:
+    case TUTORIAL_OUT_OF_COMBAT_Y_BUTTON:
         CSWGuiMessageBox::SetCallback(
             this,
             (CSWGuiHandler)&CSWGuiTutorialBox::PerformPlayerFlourishWeapons, NULL);
@@ -352,24 +353,24 @@ BOOL CSWGuiTutorialBox::SetTutorialReason(unsigned char nReason)
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformBash, NULL);
         return TRUE;
-    case 0x22:
+    case CClientExoApp::TUTORIAL_ATTACK:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformAttack, NULL);
         return TRUE;
-    case 0x1D:
+    case TUTORIAL_OUT_OF_COMBAT_X_BUTTON:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformNonCombatXButton,
             NULL);
         return TRUE;
-    case 0x1E:
+    case TUTORIAL_IN_COMBAT_X_BUTTON:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatXButton, NULL);
         return TRUE;
-    case 0x20:
+    case TUTORIAL_IN_COMBAT_Y_BUTTON:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformCombatYButton, NULL);
         return TRUE;
-    case 0x27:
+    case CClientExoApp::TUTORIAL_RETURN_TO_BASE_BUTTON:
         CSWGuiMessageBox::SetCallback(
             this, (CSWGuiHandler)&CSWGuiTutorialBox::PerformReturnToBase, NULL);
         return TRUE;

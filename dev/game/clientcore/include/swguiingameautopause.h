@@ -14,6 +14,21 @@ class CSWGuiManager;
 class CSWGuiInGameAutoPause : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_DESC_END_ROUND = 42445,
+        STRREF_DESC_ENEMY_SIGHTED = 42446,
+#ifdef _XBOX
+        STRREF_DESC_HORIZ_MENU = 42448,
+        STRREF_DESC_VERT_MENU = 42449,
+        STRREF_DESC_TRIGGERS = 42480,
+#else
+        STRREF_DESC_MINE_SIGHTED = 49117,
+        STRREF_DESC_ACTION_MENU = 48416,
+        STRREF_DESC_TARGET_CHANGE = 48214,
+#endif
+        STRREF_DESC_PARTY_KILLED = 42447
+    };
     CSWGuiInGameAutoPause(CSWGuiManager* pManager);
 
     virtual void HandleInputEvent(int nEvent, int nState);

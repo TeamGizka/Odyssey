@@ -59,9 +59,6 @@
 #define ACTION_QUEUE_SIZE 10
 #define CCMESSAGE_TYPE_FEEDBACK_SELF 4
 #define COMBAT_ROUND_STRUCT_ID 0xCADA
-#define DETECT_MODE_ACTIVE 1
-#define DETECT_MODE_AUTOMATIC 2
-#define STEALTH_MODE_ACTIVE 1
 #define NUM_DISEASE_PAYLOADS 4
 #define REPUTATION_ACTION_SPELL_HARMFUL 0
 #define REPUTATION_ACTION_SPELL_FRIENDLY 3
@@ -266,7 +263,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nDisarmable = 1;
     m_nDetectMode = 0;
     m_nStealthMode = 0;
-    m_nCombatMode = 0;
+    m_nCombatMode = SWSOBJECT_COMBAT_MODE_NONE;
     m_nDesiredCombatMode = 0;
     m_nCombatStateTimer = 0;
     m_nLastActionQueueUpdateDay = 0;
@@ -278,7 +275,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_bDesiredAreaUpdateComplete = TRUE;
     m_bCreationScriptFired = FALSE;
     m_nAIStateOutput = 0;
-    m_nAIStateAction = 0;
+    m_nAIStateAction = AI_STATE_ACTION_NONE;
     m_nCurrentAction = ACTION_TYPE_INVALID;
     m_oidAIStateActee = OBJECT_INVALID;
     m_oidCurrentActionTarget = OBJECT_INVALID;
@@ -396,7 +393,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nLastAttackedDay = 0;
     m_nLastAttackedTime = 0;
     m_pFollowInfo = NULL;
-    m_nAnimationState = -1;
+    m_nAnimationState = ANIMATION_STATE_MOVE_UNINITIALIZED;
     m_nNextAttacker = 0;
     m_pAttackerList = NULL;
     SetFadeOutTime(8000);
@@ -529,11 +526,11 @@ void CSWSCreature::ActionManager(unsigned long nAction)
     if (pPlayer != NULL)
     {
         ComputeAIState();
-        if ((nAction == 1 || nAction == 2) && m_nAIStateAction < 10)
+        if ((nAction == ACTION_MANAGER_SPELL || nAction == ACTION_MANAGER_DIALOG) && m_nAIStateAction < 10)
         {
             (this)->ClearAllActions(TRUE);
         }
-        if (nAction == 8 || nAction == 4)
+        if (nAction == ACTION_MANAGER_REST || nAction == ACTION_MANAGER_COMBAT)
         {
             (this)->ClearAllActions(TRUE);
         }
@@ -841,7 +838,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
             {
                 CExoString& sHeartbeat = m_sScripts[CREATURE_SCRIPT_HEARTBEAT];
                 g_pVirtualMachine->RunScript(&sHeartbeat, m_nId, TRUE);
-                unsigned char nStateScript = 0;
+                unsigned char nStateScript = CREATURE_SCRIPT_HEARTBEAT;
                 switch (m_nState)
                 {
                 case CSWSEffectListHandler::STATE_CONFUSION:
@@ -854,7 +851,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
                     nStateScript = CREATURE_STATE_SCRIPT_OTHER;
                     break;
                 }
-                if (nStateScript != 0)
+                if (nStateScript != CREATURE_SCRIPT_HEARTBEAT)
                 {
                     CExoString sScript;
                     g_pRules->Get2DArrays()->GetStateScripts()->GetCExoStringEntry(
@@ -876,7 +873,7 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
         (!m_bInParty && ((m_bPlayerCharacter && bForce == TRUE && nElapsedTime >= m_nVisibilityInterval) ||
                             (!m_bPlayerCharacter && bForce == TRUE && nElapsedTime >= CREATURE_IDLE_PERCEPTION_INTERVAL))))
     {
-        UpdateVisibleList(1);
+        UpdateVisibleList(VISIBLE_LIST_UPDATE_PARTY);
         m_nVisibilityInterval = rand() % CREATURE_VISIBILITY_RANDOM_INTERVAL + CREATURE_VISIBILITY_BASE_INTERVAL;
     }
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->SubtractWorldTimes(
@@ -893,9 +890,9 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
             if (m_nLastVisibleCreaturesCheckTimeOfDay != 0 || !m_bCreationScriptFired)
             {
                 if (m_bInParty)
-                    UpdateVisibleList(0);
+                    UpdateVisibleList(VISIBLE_LIST_UPDATE_ALL);
                 else
-                    UpdateVisibleList(2);
+                    UpdateVisibleList(VISIBLE_LIST_UPDATE_NONPARTY);
             }
             m_nLastVisibleCreaturesCheckCalendarDay = nDay;
             m_nLastVisibleCreaturesCheckTimeOfDay = nTime;
@@ -1196,7 +1193,7 @@ BOOL CSWSCreature::AddHealActions(OBJECT_ID oidTarget, OBJECT_ID oidItem,
     }
     BOOL bFirstAction = TRUE;
     (this)
-        ->AddAction(ACTION_HEAL, 0xFFFF, CSWSObject::ACTION_PARAM_OBJECT, &oidTarget, CSWSObject::ACTION_PARAM_OBJECT, &oidItem, CSWSObject::ACTION_PARAM_INTEGER, &nItemProperty,
+        ->AddAction(ACTION_HEAL, ACTION_GROUP_NEW, CSWSObject::ACTION_PARAM_OBJECT, &oidTarget, CSWSObject::ACTION_PARAM_OBJECT, &oidItem, CSWSObject::ACTION_PARAM_INTEGER, &nItemProperty,
                     CSWSObject::ACTION_PARAM_INTEGER, &bFirstAction, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                     0, NULL, 0, NULL);
     return TRUE;
@@ -1515,7 +1512,7 @@ BOOL CSWSCreature::AddItemCastSpellActions(OBJECT_ID oidItem,
             vTarget, oidTarget, bTargetLocation, bItemOption);
         if (!m_bCombatState && m_pcCombatRound->GetActionPending())
         {
-            ActionManager(4);
+            ActionManager(ACTION_MANAGER_COMBAT);
         }
         if (GetNodeById(ACTION_COMBAT) == NULL)
         {
@@ -1787,7 +1784,7 @@ BOOL CSWSCreature::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
             nProjectilePath, bInstant, nFeat, nSpellLikeClass, nActionFlags);
         if (!m_bCombatState && !m_pcCombatRound->GetActionPending())
         {
-            ActionManager(4);
+            ActionManager(ACTION_MANAGER_COMBAT);
         }
         if (GetNodeById(ACTION_COMBAT) != NULL)
             return TRUE;
@@ -2167,13 +2164,13 @@ int CSWSCreature::AddCutsceneAttackActions(OBJECT_ID oidTarget, int nAnimation,
     m_pcCombatRound->AddCutsceneAttackAction(oidTarget, nAnimation, nAttackResult, nDamage);
     if (!m_bCombatState)
     {
-        ActionManager(4);
+        ActionManager(ACTION_MANAGER_COMBAT);
     }
-    if ((this)->GetNodeById(0x3F) == NULL)
+    if ((this)->GetNodeById(ACTION_COMBAT) == NULL)
     {
         nDamage = 1;
         (this)
-            ->AddAction(0x3F, 0xFFFF, CSWSObject::ACTION_PARAM_INTEGER, &nDamage, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+            ->AddAction(ACTION_COMBAT, ACTION_GROUP_NEW, CSWSObject::ACTION_PARAM_INTEGER, &nDamage, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                         0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     }
     return 1;
@@ -2185,13 +2182,13 @@ int CSWSCreature::AddCutsceneMoveActions(OBJECT_ID oidTarget,
     m_pcCombatRound->AddCutsceneMoveActions(oidTarget, vTarget, bRun);
     if (!m_bCombatState)
     {
-        ActionManager(4);
+        ActionManager(ACTION_MANAGER_COMBAT);
     }
-    if ((this)->GetNodeById(0x3F) == NULL)
+    if ((this)->GetNodeById(ACTION_COMBAT) == NULL)
     {
         bRun = TRUE;
         (this)
-            ->AddAction(0x3F, 0xFFFF, CSWSObject::ACTION_PARAM_INTEGER, &bRun, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
+            ->AddAction(ACTION_COMBAT, ACTION_GROUP_NEW, CSWSObject::ACTION_PARAM_INTEGER, &bRun, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL,
                         0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     }
     return 1;
@@ -2363,7 +2360,7 @@ void CSWSCreature::UpdateMineCheck()
                 if (pObject == NULL)
                     continue;
                 int nRoll;
-                if (GetDetectMode() == 1 || GetDetectMode() == 2)
+                if (GetDetectMode() == DETECT_MODE_ACTIVE || GetDetectMode() == DETECT_MODE_AUTOMATIC)
                     nRoll = g_pRules->RollDice(1, CREATURE_MINE_DETECT_DIE) + CREATURE_MINE_DETECT_BONUS;
                 else
                     nRoll = g_pRules->RollDice(1, CREATURE_MINE_DETECT_DIE);
@@ -2503,7 +2500,7 @@ BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
             nAttackFlags, CSWSCombatRound::ATTACK_ACTION_TIME, 1);
         if (!m_bCombatState)
         {
-            ActionManager(4);
+            ActionManager(ACTION_MANAGER_COMBAT);
         }
         if (GetNodeById(ACTION_COMBAT) == NULL)
         {
@@ -3253,14 +3250,14 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             if (pData == NULL)
                 return;
             CSWSCreature* pCaller = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCaller);
-            if (pData->m_nType == 1)
+            if (pData->m_nType == CSWCCMessageData::DATA_TYPE_SAVING_THROW)
             {
                 BroadcastSavingThrowData(pData);
                 if (pCaller != NULL)
                     pCaller->BroadcastSavingThrowData(pData);
                 delete pData;
             }
-            else if (pData->m_nType == 3)
+            else if (pData->m_nType == CSWCCMessageData::DATA_TYPE_FEEDBACK)
             {
                 if (pCaller != NULL)
                     pCaller->SendFeedbackMessage((unsigned short)pData->GetInteger(0), pData);
@@ -3685,14 +3682,14 @@ float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL bBaseValue)
 void CSWSCreature::ComputeAIState()
 {
 
-    m_nAIStateAction = 0;
+    m_nAIStateAction = AI_STATE_ACTION_NONE;
     m_oidAIStateActee = OBJECT_INVALID;
     CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos();
     while (pPos != NULL)
     {
         CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
         OBJECT_ID oidTarget = OBJECT_INVALID;
-        if (pAction->m_nActionId == 12)
+        if (pAction->m_nActionId == ACTION_PHYSICAL_ATTACKS)
         {
             oidTarget = (OBJECT_ID)pAction->m_pParameter[0];
         }
@@ -3716,7 +3713,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 12;
+            m_nAIStateAction = AI_STATE_ACTION_EQUIP_ITEM;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3724,7 +3721,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 13;
+            m_nAIStateAction = AI_STATE_ACTION_UNEQUIP_ITEM;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3732,7 +3729,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 10;
+            m_nAIStateAction = AI_STATE_ACTION_PICK_UP_ITEM;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3740,7 +3737,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 11;
+            m_nAIStateAction = AI_STATE_ACTION_DROP_ITEM;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3748,7 +3745,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 14;
+            m_nAIStateAction = AI_STATE_ACTION_CAST_SPELL;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3756,7 +3753,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 15;
+            m_nAIStateAction = AI_STATE_ACTION_OPEN_DOOR;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3764,7 +3761,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 16;
+            m_nAIStateAction = AI_STATE_ACTION_CLOSE_DOOR;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3772,7 +3769,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 17;
+            m_nAIStateAction = AI_STATE_ACTION_DISARM_MINE;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3780,7 +3777,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 18;
+            m_nAIStateAction = AI_STATE_ACTION_RECOVER_MINE;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3788,7 +3785,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 19;
+            m_nAIStateAction = AI_STATE_ACTION_FLAG_MINE;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3796,7 +3793,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 20;
+            m_nAIStateAction = AI_STATE_ACTION_EXAMINE_MINE;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3804,7 +3801,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 21;
+            m_nAIStateAction = AI_STATE_ACTION_SET_MINE;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3812,7 +3809,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 22;
+            m_nAIStateAction = AI_STATE_ACTION_GIVE_ITEM;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3820,7 +3817,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 23;
+            m_nAIStateAction = AI_STATE_ACTION_TAKE_ITEM;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3828,7 +3825,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 24;
+            m_nAIStateAction = AI_STATE_ACTION_UNLOCK_OBJECT;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3836,7 +3833,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 25;
+            m_nAIStateAction = AI_STATE_ACTION_LOCK_OBJECT;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3844,7 +3841,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 26;
+            m_nAIStateAction = AI_STATE_ACTION_USE_OBJECT;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3852,7 +3849,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 27;
+            m_nAIStateAction = AI_STATE_ACTION_ANIMAL_EMPATHY;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3860,7 +3857,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 28;
+            m_nAIStateAction = AI_STATE_ACTION_REST;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3868,7 +3865,7 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 29;
+            m_nAIStateAction = AI_STATE_ACTION_PICK_POCKET;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -3876,29 +3873,29 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, OBJECT_ID oidTarget)
     {
         if (m_nAIStateAction < 10)
         {
-            m_nAIStateAction = 30;
+            m_nAIStateAction = AI_STATE_ACTION_HEAL;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
 
     if (nAction == ACTION_PHYSICAL_ATTACKS)
     {
-        if (m_nAIStateAction == 0 || m_nAIStateAction == 1)
+        if (m_nAIStateAction == AI_STATE_ACTION_NONE || m_nAIStateAction == AI_STATE_ACTION_MOVE)
         {
-            m_nAIStateAction = 2;
+            m_nAIStateAction = AI_STATE_ACTION_ATTACK;
             m_oidAIStateActee = oidTarget;
         }
     }
-    if ((nAction == ACTION_MOVE_TO_POINT || nAction == ACTION_DRIVE) && m_nAIStateAction == 0)
+    if ((nAction == ACTION_MOVE_TO_POINT || nAction == ACTION_DRIVE) && m_nAIStateAction == AI_STATE_ACTION_NONE)
     {
-        m_nAIStateAction = 1;
+        m_nAIStateAction = AI_STATE_ACTION_MOVE;
         m_oidAIStateActee = OBJECT_INVALID;
     }
     if (nAction == ACTION_COUNTER_SPELL)
     {
-        if (m_nAIStateAction == 0 || m_nAIStateAction == 1)
+        if (m_nAIStateAction == AI_STATE_ACTION_NONE || m_nAIStateAction == AI_STATE_ACTION_MOVE)
         {
-            m_nAIStateAction = 2;
+            m_nAIStateAction = AI_STATE_ACTION_ATTACK;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -4530,7 +4527,7 @@ void CSWSCreature::BroadcastStealthDetectionData(CSWCCMessageData* pMessageData)
             {
                 nPlayerId = pPlayer->m_nPlayerId;
                 g_pAppManager->GetServerExoApp()->GetSWSMessage()
-                    ->SendServerToPlayerCCMessage(nPlayerId, 16, pMessageData,
+                    ->SendServerToPlayerCCMessage(nPlayerId, CSWMessage::CC_MESSAGE_STEALTH_DETECTION, pMessageData,
                                                   NULL);
             }
         }
@@ -4558,7 +4555,7 @@ void CSWSCreature::BroadcastMineDetectionData(CSWCCMessageData* pMessageData)
             {
                 nPlayerId = pPlayer->m_nPlayerId;
                 g_pAppManager->GetServerExoApp()->GetSWSMessage()
-                    ->SendServerToPlayerCCMessage(nPlayerId, 19, pMessageData,
+                    ->SendServerToPlayerCCMessage(nPlayerId, CSWMessage::CC_MESSAGE_MINE_DETECTION, pMessageData,
                                                   NULL);
             }
         }
@@ -4681,14 +4678,14 @@ void CSWSCreature::BroadcastAttackBreakdown(OBJECT_ID oidTarget,
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
 
-    BroadcastBreakdownMessage(20, pMessageData);
+    BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_ATTACK_BREAKDOWN, pMessageData);
 
     pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
     {
-        pCreature->BroadcastBreakdownMessage(20, pMessageData);
+        pCreature->BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_ATTACK_BREAKDOWN, pMessageData);
     }
 }
 // PC 0x004ECC20  Xbox 0x001702F0
@@ -4698,14 +4695,14 @@ void CSWSCreature::BroadcastThreatBreakdown(OBJECT_ID oidTarget,
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
 
-    BroadcastBreakdownMessage(21, pMessageData);
+    BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_THREAT_BREAKDOWN, pMessageData);
 
     pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
     {
-        pCreature->BroadcastBreakdownMessage(21, pMessageData);
+        pCreature->BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_THREAT_BREAKDOWN, pMessageData);
     }
 }
 // PC 0x004ECC60  Xbox 0x00170330
@@ -4715,14 +4712,14 @@ void CSWSCreature::BroadcastDefenseBreakdown(OBJECT_ID oidTarget,
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
 
-    BroadcastBreakdownMessage(22, pMessageData);
+    BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_DEFENSE_BREAKDOWN, pMessageData);
 
     pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
     {
-        pCreature->BroadcastBreakdownMessage(22, pMessageData);
+        pCreature->BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_DEFENSE_BREAKDOWN, pMessageData);
     }
 }
 // PC 0x004ECCA0  Xbox 0x00170370
@@ -4732,14 +4729,14 @@ void CSWSCreature::BroadcastDamageBreakdown(OBJECT_ID oidTarget,
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
 
-    BroadcastBreakdownMessage(23, pMessageData);
+    BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_DAMAGE_BREAKDOWN, pMessageData);
 
     pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
     {
-        pCreature->BroadcastBreakdownMessage(23, pMessageData);
+        pCreature->BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_DAMAGE_BREAKDOWN, pMessageData);
     }
 }
 
@@ -4761,14 +4758,14 @@ void CSWSCreature::BroadcastEffectApplicationBreakdown(
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
 
-    BroadcastBreakdownMessage(25, pMessageData);
+    BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_EFFECT_APPLICATION_BREAKDOWN, pMessageData);
 
     pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
     {
-        pCreature->BroadcastBreakdownMessage(25, pMessageData);
+        pCreature->BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_EFFECT_APPLICATION_BREAKDOWN, pMessageData);
     }
 }
 // PC 0x004ECD20  Xbox 0x001703F0
@@ -4778,14 +4775,14 @@ void CSWSCreature::BroadcastDeflectBreakdown(OBJECT_ID oidTarget,
     CServerExoApp* pServer;
     CSWSCreature* pCreature;
 
-    BroadcastBreakdownMessage(26, pMessageData);
+    BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_DEFLECT_BREAKDOWN, pMessageData);
 
     pServer = g_pAppManager->GetServerExoApp();
     pCreature = pServer->GetCreatureByGameObjectID(oidTarget);
 
     if (pCreature != NULL)
     {
-        pCreature->BroadcastBreakdownMessage(26, pMessageData);
+        pCreature->BroadcastBreakdownMessage(CSWMessage::CC_MESSAGE_DEFLECT_BREAKDOWN, pMessageData);
     }
 }
 // PC 0x004ECD60  Xbox 0x00170430
@@ -5317,9 +5314,9 @@ void CSWSCreature::UpdateAppearanceDependantInfo(BOOL bUpdateModel)
 // PC 0x004EDAE0  Xbox 0x00171490
 unsigned char CSWSCreature::GetDetectMode()
 {
-    if (GetAnimation() == 10000 && m_nDetectMode != 1)
+    if (GetAnimation() == CREATURE_ANIMATION_LOOPING_PAUSE && m_nDetectMode != DETECT_MODE_ACTIVE)
     {
-        return 2;
+        return DETECT_MODE_AUTOMATIC;
     }
     return m_nDetectMode;
 }
@@ -6089,8 +6086,8 @@ BOOL CSWSCreature::LoadCreature(CResGFF* pRes, CResStruct* pStruct, BOOL bIsSave
     if (nAmbientState == AMBIENT_STATE_DEAD_FRONT ||
         nAmbientState == AMBIENT_STATE_DEAD_BACK)
     {
-        if (m_nAnimation == 0x279b || m_nAnimation == 0x2785 ||
-            m_nAnimation == 0x28a0)
+        if (m_nAnimation == CREATURE_ANIMATION_LOOPING_PRONE || m_nAnimation == CREATURE_ANIMATION_WHIRLWIND ||
+            m_nAnimation == CREATURE_ANIMATION_FORCE_PUSH)
             nAmbientState = AMBIENT_STATE_DEAD_PRONE;
     }
     m_nAmbientAnimationState = nAmbientState;
@@ -6379,7 +6376,7 @@ BOOL CSWSCreature::DoListenDetection(CSWSCreature* pCreature, BOOL bInvisible)
         nCheck -= pCreature->GetStats()->GetSkillRank(CSWSkill::SKILL_STEALTH, AsSWSObject());
         nCheck -= pCreature->m_nMoveSilentlyCheckRoll;
     }
-    if (GetDetectMode() == DETECT_MODE_ACTIVE || GetDetectMode() == 2)
+    if (GetDetectMode() == DETECT_MODE_ACTIVE || GetDetectMode() == DETECT_MODE_AUTOMATIC)
         nCheck += GetStats()->GetSkillRank(CSWSkill::SKILL_AWARENESS,
                                           pCreature->AsSWSObject());
     else
@@ -7433,7 +7430,7 @@ BOOL CSWSCreature::AddUseTalentAtLocationActions(
             }
             AddCastSpellActions(nTalentId, nMultiClass, 0, nSpellOption2, FALSE,
                                 vTarget, OBJECT_INVALID, 0, TRUE, FALSE, FALSE, 0, FALSE,
-                                -1, nSpellOption11, FALSE);
+                                SPELL_ACTION_OPTION10_UNSET, nSpellOption11, FALSE);
         }
         return TRUE;
     }
@@ -7603,7 +7600,7 @@ int CSWSCreature::CalculateDamagePower(CSWSObject* pObject)
 {
     int nDamage = 0;
 
-    return GetTotalEffectBonus(1, pObject, nDamage, FALSE, FALSE, 0, 0, 0xFF, 0xFF, FALSE);
+    return GetTotalEffectBonus(EFFECT_BONUS_ATTACK, pObject, nDamage, FALSE, FALSE, 0, 0, EFFECT_BONUS_FILTER_ALL, EFFECT_BONUS_FILTER_ALL, FALSE);
 }
 // PC 0x004FD730  Xbox 0x00181430
 BOOL CSWSCreature::TransferGold(OBJECT_ID oidTarget,
@@ -7707,9 +7704,9 @@ void CSWSCreature::CancelGoldTransfer(OBJECT_ID oidGold)
 // PC 0x004EDD90  Xbox 0x00171750
 void CSWSCreature::SetGold(int nGold)
 {
-    if (nGold > 999999999)
+    if (nGold > MAX_GOLD)
     {
-        nGold = 999999999;
+        nGold = MAX_GOLD;
     }
 
     if (m_bInParty)
@@ -8988,7 +8985,7 @@ void CSWSCreature::PacifyCreature()
                  pCreature->m_oidSpellTarget == m_nId ||
                  (pCreature)->m_oidLastHostileActor == m_nId))
             {
-                pCreature->SetCombatState(FALSE, 1);
+                pCreature->SetCombatState(FALSE, COMBAT_STATE_NOTIFY);
                 if ((pCreature)->m_oidLastHostileActor == m_nId)
                 {
                     (pCreature)->SetLastHostileActor(OBJECT_INVALID, TRUE);
@@ -9039,13 +9036,13 @@ BOOL CSWSCreature::AddUseTalentOnObjectActions(
                 return TRUE;
             }
             AddCastSpellActions(nTalentId, nMultiClass, 0, nSpellOption2, FALSE,
-                                vTarget, oidTarget, 0, FALSE, FALSE, FALSE, 0, FALSE, -1,
+                                vTarget, oidTarget, 0, FALSE, FALSE, FALSE, 0, FALSE, SPELL_ACTION_OPTION10_UNSET,
                                 nSpellOption11, FALSE);
             return TRUE;
         case CScriptTalent::TALENT_TYPE_FEAT:
             AddAttackActions(oidTarget, nTalentId, 0, FALSE, TRUE, FALSE, FALSE, 1,
-                             10009, CSWSCombatRound::FEAT_ATTACK_TIME,
-                             1, FALSE, 0, 4, 0);
+                             CSWSCombatRound::ATTACK_ANIMATION_DEFAULT, CSWSCombatRound::FEAT_ATTACK_TIME,
+                             1, FALSE, 0, CSWSCombatRound::ATTACK_ACTION_OPTION_DEFAULT, 0);
             return TRUE;
         case CScriptTalent::TALENT_TYPE_SKILL:
             UseSkill(nTalentId, 0, oidTarget, vTarget, oidArea);
@@ -9136,7 +9133,7 @@ BOOL CSWSCreature::EquipMostDamagingMeleeWeapon(OBJECT_ID oidTarget,
                 nEquipSlot = nSlot;
                 int nWeaponSize = GetRelativeWeaponSize(pItem);
                 if ((!bOffHand && CanEquipItem(pItem, &nEquipSlot, FALSE, FALSE, TRUE)) ||
-                    (bOffHand && CanEquipItem(pItem, &nEquipSlot, FALSE, FALSE, TRUE) == 1))
+                    (bOffHand && CanEquipItem(pItem, &nEquipSlot, FALSE, FALSE, TRUE) == EQUIP_ITEM_OK))
                 {
                     if (pBaseItem->m_nRangedWeapon <= 0 && pBaseItem->m_nWeaponType != 0 &&
                         (!bOffHand || (nWeaponSize < 1 && nWeaponSize != -10)))
@@ -9479,7 +9476,7 @@ void CSWSCreature::PacifyCreature(OBJECT_ID oidCreature)
          pCreature->m_oidSpellTarget == m_nId ||
          (pCreature)->m_oidLastHostileActor == m_nId))
     {
-        pCreature->SetCombatState(FALSE, 1);
+        pCreature->SetCombatState(FALSE, COMBAT_STATE_NOTIFY);
         if ((pCreature)->m_oidLastHostileActor == m_nId)
         {
             (pCreature)->SetLastHostileActor(OBJECT_INVALID, TRUE);
@@ -9493,7 +9490,7 @@ void CSWSCreature::CancelCombat(BOOL bNotify)
     CSWCCreature* pClientCreature;
 
     (this)->ClearAllActions(TRUE);
-    SetCombatState(FALSE, 1);
+    SetCombatState(FALSE, COMBAT_STATE_NOTIFY);
     (this)->SetLastHostileActor(OBJECT_INVALID,
                                              TRUE);
     ClearHostileActionsVersus(NULL);
@@ -9702,7 +9699,7 @@ BOOL CSWSCreature::ApplyDiseasePayload(CGameEffect* pEffect,
     int nSubsequentSave;
     pDisease->GetINTEntry(nDisease, "Subs_Save", &nSubsequentSave);
     if (SavingThrowRoll(SAVING_THROW_FORT, (unsigned short)nSubsequentSave,
-                         SAVING_THROW_TYPE_DISEASE, pEffect->GetCreator()) != 0)
+                         SAVING_THROW_TYPE_DISEASE, pEffect->GetCreator()) != SAVING_THROW_RESULT_FAILED)
     {
         if (pEffect->GetInteger(1) == 1)
         {
@@ -9781,7 +9778,7 @@ BOOL CSWSCreature::ApplyDiseasePayload(CGameEffect* pEffect,
 void CSWSCreature::ComputeModifiedMovementRate()
 {
     BOOL bStealthMode = FALSE;
-    if (m_nStealthMode == 1)
+    if (m_nStealthMode == STEALTH_MODE_ACTIVE)
         bStealthMode = TRUE;
     int nEffect = GetStats()->m_nLimitMovementSpeedPtr;
     int nNumEffects = m_appliedEffects.num;
@@ -10113,7 +10110,7 @@ BOOL CSWSCreature::GetCurrentlyFollowingLeader()
     if (m_lQueuedActions.GetHeadPos() != NULL)
     {
         pAction = m_lQueuedActions.GetAtPos(m_lQueuedActions.GetHeadPos());
-        if (pAction != NULL && pAction->m_nActionId == 61)
+        if (pAction != NULL && pAction->m_nActionId == ACTION_FOLLOW_LEADER)
         {
             return TRUE;
         }
@@ -10235,7 +10232,7 @@ void CSWSCreature::AddPureGoodPowers()
         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     pEffect->SetCreator(m_nId);
     pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MASK;
-    pEffect->m_nSpellId = -1;
+    pEffect->m_nSpellId = CGameEffect::SPELL_ID_INVALID;
     CSWSObject::ApplyEffect(pEffect);
 }
 // PC 0x004F77E0
@@ -10327,7 +10324,7 @@ void CSWSCreature::AddPureEvilPowers()
         (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
     pEffect->SetCreator(m_nId);
     pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MASK;
-    pEffect->m_nSpellId = -1;
+    pEffect->m_nSpellId = CGameEffect::SPELL_ID_INVALID;
     CSWSObject::ApplyEffect(pEffect);
 }
 // PC 0x004F7830
@@ -10707,12 +10704,12 @@ void CSWSCreature::DoPerceptionUpdateOnCreature(CSWSCreature* pCreature)
         m_nLastStealthCheckCalendarDay, m_nLastStealthCheckTimeOfDay, &nElapsedDays, &nElapsedTime);
     if (nElapsedTime >= 20000)
     {
-        if (GetStealthMode() == 1)
+        if (GetStealthMode() == STEALTH_MODE_ACTIVE)
         {
             m_nHideCheckRoll = rand() % 10 + 11;
             m_nMoveSilentlyCheckRoll = rand() % 10 + 11;
         }
-        if (GetDetectMode() == 1 || GetDetectMode() == 2)
+        if (GetDetectMode() == DETECT_MODE_ACTIVE || GetDetectMode() == DETECT_MODE_AUTOMATIC)
         {
             m_nSpotCheckRoll = rand() % 20 + 1;
             m_nListenCheckRoll = rand() % 20 + 1;
@@ -10876,7 +10873,7 @@ void CSWSCreature::DoPerceptionUpdateOnCreature(CSWSCreature* pCreature)
         pVisible = GetVisibleListElement(oidTarget);
         if (pVisible == NULL)
         {
-            AddToVisibleList(oidTarget, bSeen, bHeard, 0, bInvisible);
+            AddToVisibleList(oidTarget, bSeen, bHeard, CSWVisibilityNode::SANCTUARY_SAVE_NOT_ROLLED, bInvisible);
             if (bHeard && !m_bVisibleListUpdatePending)
             {
                 CScriptEvent* pEvent = new CScriptEvent;
@@ -11735,9 +11732,9 @@ BOOL CSWSCreature::GetLastInstantEquip(unsigned long nSlot)
 {
     switch (nSlot)
     {
-    case 16:
+    case INVENTORY_SLOT_RIGHTHAND:
         return m_bLastInstantEquipRight;
-    case 32:
+    case INVENTORY_SLOT_LEFTHAND:
         return m_bLastInstantEquipLeft;
     }
     return FALSE;
@@ -11747,10 +11744,10 @@ void CSWSCreature::SetLastInstantEquip(unsigned long nSlot, BOOL bLastInstant)
 {
     switch (nSlot)
     {
-    case 16:
+    case INVENTORY_SLOT_RIGHTHAND:
         m_bLastInstantEquipRight = bLastInstant;
         break;
-    case 32:
+    case INVENTORY_SLOT_LEFTHAND:
         m_bLastInstantEquipLeft = bLastInstant;
         break;
     }
@@ -11785,11 +11782,11 @@ void CSWSCreature::InstantUseItem(OBJECT_ID oidItem)
 // PC 0x004EFEF0  Xbox 0x00173910
 void CSWSCreature::SetAmbientAnimationState(unsigned char nState)
 {
-    if ((nState == 4 || nState == 3) &&
-        (m_nAnimation == 10139 || m_nAnimation == 10117 ||
-         m_nAnimation == 10400))
+    if ((nState == AMBIENT_STATE_DEAD_FRONT || nState == AMBIENT_STATE_DEAD_BACK) &&
+        (m_nAnimation == CREATURE_ANIMATION_LOOPING_PRONE || m_nAnimation == CREATURE_ANIMATION_WHIRLWIND ||
+         m_nAnimation == CREATURE_ANIMATION_FORCE_PUSH))
     {
-        nState = 14;
+        nState = AMBIENT_STATE_DEAD_PRONE;
     }
     m_nAmbientAnimationState = nState;
 }

@@ -94,16 +94,16 @@ void CSWGuiInGameAutoPause::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             ClosePanel();
             break;
-        case 45:
+        case GUIEVENT_START_BUTTON:
             if (m_pActiveControl != NULL &&
                 m_pActiveControl->AsButtonToggle() != NULL)
             {
-                m_pManager->PlayGuiSound(3);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CHECKBOX_CHECK);
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
                 m_pActiveControl->AsButtonToggle()->SetSelected(
@@ -192,20 +192,20 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lblRAnalog, "LBL_RANALOG", TRUE);
     InitControl(m_lbxDetails, "LB_DETAILS", TRUE);
-    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     CSWGuiOptionsCheckbox* pCheckbox = m_aCheckboxes;
     for (int nSlot = 6; nSlot != 0; nSlot--)
     {
-        pCheckbox->AddEvent(0, this,
+        pCheckbox->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                             (PFNGUIEVENT)&CSWGuiInGameAutoPause::OnEnterSlot);
         pCheckbox++;
     }
-    m_aCheckboxes[0].m_nIndex = 42445;
-    m_aCheckboxes[1].m_nIndex = 42446;
-    m_aCheckboxes[2].m_nIndex = 42447;
-    m_aCheckboxes[3].m_nIndex = 42448;
-    m_aCheckboxes[4].m_nIndex = 42449;
-    m_aCheckboxes[5].m_nIndex = 42480;
+    m_aCheckboxes[0].m_nIndex = STRREF_DESC_END_ROUND;
+    m_aCheckboxes[1].m_nIndex = STRREF_DESC_ENEMY_SIGHTED;
+    m_aCheckboxes[2].m_nIndex = STRREF_DESC_PARTY_KILLED;
+    m_aCheckboxes[3].m_nIndex = STRREF_DESC_HORIZ_MENU;
+    m_aCheckboxes[4].m_nIndex = STRREF_DESC_VERT_MENU;
+    m_aCheckboxes[5].m_nIndex = STRREF_DESC_TRIGGERS;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDetails.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
@@ -225,33 +225,33 @@ CSWGuiInGameAutoPause::CSWGuiInGameAutoPause(CSWGuiManager* pManager)
     InitControl(m_lblTitle, "LBL_TITLE", TRUE);
     InitControl(m_lbxDetails, "LB_DETAILS", TRUE);
     InitControl(m_btnDefault, "BTN_DEFAULT", TRUE);
-    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDetails.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     CSWGuiButton* pBack = &m_btnBack;
     InitControl(*pBack, "BTN_BACK", TRUE);
     CSWGuiOptionsCheckbox* pCheckbox = m_aCheckboxes;
     for (int nSlot = 6; nSlot != 0; nSlot--)
     {
-        pCheckbox->AddEvent(0, this,
+        pCheckbox->AddEvent(GUIEVENT_MOUSE_ENTER, this,
                             (PFNGUIEVENT)&CSWGuiInGameAutoPause::OnEnterSlot);
         pCheckbox++;
     }
-    m_aCheckboxes[0].m_nIndex = 42445;
-    m_aCheckboxes[1].m_nIndex = 42446;
-    m_aCheckboxes[2].m_nIndex = 49117;
-    m_aCheckboxes[3].m_nIndex = 42447;
-    m_aCheckboxes[4].m_nIndex = 48416;
-    m_aCheckboxes[5].m_nIndex = 48214;
+    m_aCheckboxes[0].m_nIndex = STRREF_DESC_END_ROUND;
+    m_aCheckboxes[1].m_nIndex = STRREF_DESC_ENEMY_SIGHTED;
+    m_aCheckboxes[2].m_nIndex = STRREF_DESC_MINE_SIGHTED;
+    m_aCheckboxes[3].m_nIndex = STRREF_DESC_PARTY_KILLED;
+    m_aCheckboxes[4].m_nIndex = STRREF_DESC_ACTION_MENU;
+    m_aCheckboxes[5].m_nIndex = STRREF_DESC_TARGET_CHANGE;
     StopLoadFromLayout();
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDetails.m_pProtoItem;
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     CSWGuiButton* pDefault = &m_btnDefault;
     pDefault->m_bFocusable = 0;
-    pDefault->AddEvent(39, this,
+    pDefault->AddEvent(GUIEVENT_A_BUTTON, this,
                        (PFNGUIEVENT)&CSWGuiInGameAutoPause::OnDefault);
     SetupOptions();
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     SetActiveControl(&m_aCheckboxes[0], FALSE);
 #endif
 }

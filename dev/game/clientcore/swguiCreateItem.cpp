@@ -17,8 +17,8 @@ void CSWGuiCreateItemMenu::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
             if (m_nSelectedSubType > 0)
             {
                 m_nSelectedSubType--;
@@ -29,12 +29,12 @@ void CSWGuiCreateItemMenu::HandleInputEvent(int nEvent, int nState)
             }
             if (m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
 
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
         {
             int nBaseItems = g_pRules->m_pBaseItemArray->m_nNumBaseItems;
             int nSelection = m_nSelectedSubType;
@@ -48,13 +48,13 @@ void CSWGuiCreateItemMenu::HandleInputEvent(int nEvent, int nState)
             }
             if (m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
             break;
         }
 
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             g_pAppManager->m_pClientExoApp->GetInGameGui()->HideItemCreateMenu();
             break;
         }
@@ -93,8 +93,8 @@ CSWGuiButton* CSWGuiCreateItemMenu::CreateOption(const CExoString& sText,
     }
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight() + 2 * nMaxDim;
     pButton->SetExtent(cExtent);
-    pButton->AddEvent(GUIEVENT_ACTIVATE, this, pHandler);
-    pButton->AddEvent(GUIEVENT_ACCEPT, this, pHandler);
+    pButton->AddEvent(GUIEVENT_A_BUTTON, this, pHandler);
+    pButton->AddEvent(GUIEVENT_START_BUTTON, this, pHandler);
     return pButton;
 }
 // PC 0x006D05A0

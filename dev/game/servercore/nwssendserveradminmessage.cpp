@@ -138,14 +138,14 @@ void CSWSMessage::SendServerToServerAdminServerStatus(unsigned long nPlayerId)
     unsigned short nServerMode =
         g_pAppManager->m_pServerExoApp->GetServerMode();
 
-    if (nServerMode == 0)
+    if (nServerMode == CServerExoAppInternal::SERVER_MODE_IDLE)
     {
         sMessage.Format("%s.%s", CMessageServerAdmin_ServerStatus,
                         CMessageServerAdmin_ServerStatus_Idle);
         SendServerToServerAdminMessage(nPlayerId, sMessage);
     }
 
-    if (nServerMode != 0)
+    if (nServerMode != CServerExoAppInternal::SERVER_MODE_IDLE)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
         sModuleName = pServerExoApp->GetModuleName();

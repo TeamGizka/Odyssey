@@ -1125,7 +1125,7 @@ void CSWGuiTargetActionMenu::SelectPrevAction(int nMenu)  // PC 0x00686680
                              .element[m_aActionLists[nMenu].num - 1];
             }
             m_aSelectedActions[m_nTargetType][nMenu] = pPrev->m_nAction;
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(7);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_SCROLL);
         }
     }
 }
@@ -1271,7 +1271,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         {
             if (m_nStatusEffect != 0)
             {
-                g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateStatus(10,
+                g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateStatus(GUI_STATUS_NEW_QUEST,
                                                                              0);
             }
 #ifdef _XBOX
@@ -1491,7 +1491,7 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, BOOL bFromHotKey)  // PC 
                                 TRUE, CGuiInGame::PAUSE_REASON_ACTION_SELECTED);
                         }
                         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(
-                            CSWGuiManager::GUISOUND_WORLD_ACTION);
+                            CSWGuiManager::GUISOUND_ACTION_MENU_USE);
                         (pObject->*pAction->m_pfnAction)(pAction->m_nAction, pPlayer);
                         m_aActions[nMenu].Pulse();
                         if (pPlayer->m_bCombatMode == 0)
@@ -1530,7 +1530,7 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, BOOL bFromHotKey)  // PC 
                             m_fFeedbackTimer = 5.0f;
                         }
                         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(
-                            CSWGuiManager::GUISOUND_ACTION_DISABLED);
+                            CSWGuiManager::GUISOUND_ERROR_DEFAULT);
                     }
                 }
             }
@@ -1584,7 +1584,7 @@ void CSWGuiMainInterfaceChar::Initialize(CSWGuiMainInterface* pMainInterface,
 #ifndef _XBOX
     m_cCharButton.m_nIndex = nCharacter;
     m_cCharButton.SetFocusable(FALSE);
-    m_cCharButton.AddEvent(GUIEVENT_ACTIVATE, pMainInterface,
+    m_cCharButton.AddEvent(GUIEVENT_A_BUTTON, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::OnCharacterClicked);
     m_cCharButton.AddEvent(GUIEVENT_RIGHT_CLICK, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::OnCharacterRightClicked);
@@ -3144,15 +3144,15 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     ShowActionQueue(FALSE);
     m_nCombatMessage = STRREF_COMBAT_MODE_ENGAGED;
     m_bToolTipShown = FALSE;
-    m_btnEqu.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnInv.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnChar.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnAbi.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnJou.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnMsg.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnMap.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnOpt.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
-    m_btnMinimap.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnEqu.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnInv.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnChar.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnAbi.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnJou.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnMsg.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnMap.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnOpt.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
+    m_btnMinimap.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnMenuButtonPressed);
     m_btnEqu.SetFocusable(FALSE);
     m_btnInv.SetFocusable(FALSE);
     m_btnChar.SetFocusable(FALSE);
@@ -3162,17 +3162,17 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
     m_btnMap.SetFocusable(FALSE);
     m_btnOpt.SetFocusable(FALSE);
     m_btnMinimap.SetFocusable(FALSE);
-    m_btnClearone.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearOneButtonPressed);
-    m_btnClearone2.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearOneButtonPressed);
-    m_btnClearall.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearAllButtonPressed);
+    m_btnClearone.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearOneButtonPressed);
+    m_btnClearone2.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearOneButtonPressed);
+    m_btnClearall.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnClearAllButtonPressed);
     m_btnClearone.SetFocusable(FALSE);
     m_btnClearone2.SetFocusable(FALSE);
     m_btnClearall.SetFocusable(FALSE);
     m_lblArrowMargin.SetVisible(FALSE);
     m_lblArrowMargin.SetFocusable(FALSE);
-    m_tbPause.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnPauseButtonPressed);
-    m_tbSolo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnSoloButtonPressed);
-    m_tbStealth.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnStealthButtonPressed);
+    m_tbPause.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnPauseButtonPressed);
+    m_tbSolo.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnSoloButtonPressed);
+    m_tbStealth.AddEvent(GUIEVENT_A_BUTTON, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnStealthButtonPressed);
     m_tbPause.SetFocusable(FALSE);
     m_tbSolo.SetFocusable(FALSE);
     m_tbStealth.SetFocusable(FALSE);
@@ -3502,9 +3502,9 @@ void CSWGuiMainInterface::OnTargetUpArrowPressed(CSWGuiControl* pControl)  // PC
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
         }
-        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_USE_VERTICAL_MENU, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         m_cTargetActionMenu.SelectPrevAction(nIndex - 4);
     }
@@ -3520,9 +3520,9 @@ void CSWGuiMainInterface::OnTargetDownArrowPressed(CSWGuiControl* pControl)  // 
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
         }
-        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_USE_VERTICAL_MENU, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         m_cTargetActionMenu.SelectNextAction(nIndex - 4);
     }
@@ -3538,12 +3538,12 @@ void CSWGuiMainInterface::OnPauseButtonPressed(CSWGuiControl* pControl)  // PC 0
             g_pAppManager->GetClientExoApp()->GetPausedByCombat();
 
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(bPausedByCombat == FALSE,
-                                                          4, FALSE);
+                                                          CGuiInGame::PAUSE_REASON_INPUT, FALSE);
         if (g_pAppManager->GetClientExoApp()->GetAutoPaused())
         {
             g_pAppManager->GetClientExoApp()->SetAutoPaused(FALSE, 0);
         }
-        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(6, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_PAUSE_GAME, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
     }
 }
@@ -3756,7 +3756,7 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
     }
 
     m_btnIcon.SetFocusable(FALSE);
-    m_btnIcon.AddEvent(GUIEVENT_ACTIVATE, pMainInterface,
+    m_btnIcon.AddEvent(GUIEVENT_A_BUTTON, pMainInterface,
         (PFNGUIEVENT)&CSWGuiMainInterface::OnDefaultActionLeft);
     m_btnIcon.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
     m_btnIcon.AddEvent(GUIEVENT_MOUSE_WHEEL_UP, pMainInterface, pUp);
@@ -3770,14 +3770,14 @@ void CSWGuiMainInterfaceAction::Initialize(CSWGuiMainInterface* pMainInterface, 
     m_btnAction.m_nIndex = nAction;
 
     m_btnUp.SetFocusable(FALSE);
-    m_btnUp.AddEvent(GUIEVENT_ACTIVATE, pMainInterface, pUp);
+    m_btnUp.AddEvent(GUIEVENT_A_BUTTON, pMainInterface, pUp);
     m_btnUp.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
     m_btnUp.AddEvent(GUIEVENT_MOUSE_WHEEL_UP, pMainInterface, pUp);
     m_btnUp.AddEvent(GUIEVENT_MOUSE_WHEEL_DOWN, pMainInterface, pDown);
     m_btnUp.m_nIndex = nAction;
 
     m_btnDown.SetFocusable(FALSE);
-    m_btnDown.AddEvent(GUIEVENT_ACTIVATE, pMainInterface, pDown);
+    m_btnDown.AddEvent(GUIEVENT_A_BUTTON, pMainInterface, pDown);
     m_btnDown.AddEvent(GUIEVENT_MOUSE_ENTER, pMainInterface, pFocus);
     m_btnDown.AddEvent(GUIEVENT_MOUSE_WHEEL_UP, pMainInterface, pUp);
     m_btnDown.AddEvent(GUIEVENT_MOUSE_WHEEL_DOWN, pMainInterface, pDown);
@@ -3887,11 +3887,11 @@ void CSWGuiMainInterface::DoPersonalAction(int nMenu, BOOL bFromHotKey)  // PC 0
                             {
                                 pPlayer->ClearAllQueuedCombatActions();
                                 m_pManager->PlayGuiSound(
-                                    CSWGuiManager::GUISOUND_WORLD_ACTION);
+                                    CSWGuiManager::GUISOUND_ACTION_MENU_USE);
                             }
                             else if (pClientApp->GetAutoPaused())
                             {
-                                pClientApp->GetInGameGui()->SetPaused(TRUE, 10);
+                                pClientApp->GetInGameGui()->SetPaused(TRUE, CGuiInGame::PAUSE_REASON_ACTION_SELECTED);
                             }
                             (pObject->*pAction->m_pfnAction)(pAction->m_nAction,
                                                              pPlayer);
@@ -3930,7 +3930,7 @@ void CSWGuiMainInterface::DoPersonalAction(int nMenu, BOOL bFromHotKey)  // PC 0
                                 }
                                 m_fActionDescriptionTimer = 5.0f;
                             }
-                            m_pManager->PlayGuiSound(2);
+                            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ERROR_DEFAULT);
                         }
                     }
                 }
@@ -3949,9 +3949,9 @@ void CSWGuiMainInterface::OnActionUpArrowPressed(CSWGuiControl* pControl)  // PC
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
         }
-        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_USE_VERTICAL_MENU, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         SelectPrevPersonalAction(nIndex);
     }
@@ -3967,9 +3967,9 @@ void CSWGuiMainInterface::OnActionDownArrowPressed(CSWGuiControl* pControl)  // 
         if (g_pAppManager->GetClientExoApp()->GetClientOptions()
                 ->m_bAutopauseActionMenu != 0)
         {
-            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, 7);
+            g_pAppManager->GetClientExoApp()->SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
         }
-        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(5, OBJECT_INVALID,
+        g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_USE_VERTICAL_MENU, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         SelectNextPersonalAction(nIndex);
     }
@@ -3992,7 +3992,7 @@ void CSWGuiMainInterface::ClearOneAction()  // PC 0x00688790
     if (m_btnClearone.m_bVisible != 0)
     {
         if (!g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                32, OBJECT_INVALID, OBJECT_INVALID, 0))
+                TUTORIAL_IN_COMBAT_Y_BUTTON, OBJECT_INVALID, OBJECT_INVALID, 0))
         {
             OnCombatYButton();
         }
@@ -4019,7 +4019,7 @@ void CSWGuiMainInterface::ClearAllActions()  // PC 0x006887D0
     {
         pPlayer->SetCombatMode(FALSE);
         pPlayer->ClearAllActions();
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         m_fTargetUpdateDelay = -1.0f;
         m_fActionDescriptionTimer = -1.0f;
     }
@@ -4064,7 +4064,7 @@ void CSWGuiMainInterface::SelectNextPersonalAction(int nMenu)  // PC 0x00688820
                 pNext = &m_aPersonalActionLists[nMenu].element[1];
             }
             m_aSelectedPersonalActions[nMenu] = pNext->m_nAction;
-            m_pManager->PlayGuiSound(CSWGuiManager::ACTION_CYCLE_SOUND);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_SCROLL);
         }
     }
 }
@@ -4111,7 +4111,7 @@ void CSWGuiMainInterface::SelectPrevPersonalAction(int nMenu)  // PC 0x006888E0
                              [m_aPersonalActionLists[nMenu].num - 1];
             }
             m_aSelectedPersonalActions[nMenu] = pPrev->m_nAction;
-            m_pManager->PlayGuiSound(CSWGuiManager::ACTION_CYCLE_SOUND);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_SCROLL);
         }
     }
 }
@@ -4729,7 +4729,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
             {
                 BOOL bEnterCombat = FALSE;
                 BOOL bDoAction = TRUE;
-                if (nEvent == GUIEVENT_ACTIVATE)
+                if (nEvent == GUIEVENT_A_BUTTON)
                 {
                     if (!pClientApp->GetCombatMode() && m_nTargetType == 4)
                     {
@@ -4770,7 +4770,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                             m_cActionDescriptionState.m_bTargetChanged &&
                             m_nQueuedAction == pAction->m_nAction)
                         {
-                            m_pManager->PlayGuiSound(2);
+                            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ERROR_DEFAULT);
                             SetCombatMessage(XBOX_STRREF_ATTACK_ALREADY_QUEUED);
                             bDoAction = FALSE;
                         }
@@ -4779,7 +4779,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                             m_cActionDescriptionState.m_bTargetChanged = 1;
                             m_nQueuedAction = pAction->m_nAction;
                             m_cActionDescriptionState.m_bAttackJustQueued = 1;
-                            m_pManager->PlayGuiSound(6);
+                            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
                             m_fCombatMessageTime = -1.0f;
                             SetCombatMessage(XBOX_STRREF_ATTACK_QUEUED);
                         }
@@ -4787,7 +4787,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                     else
                     {
                         m_cActionDescriptionState.m_bTargetChanged = 0;
-                        m_pManager->PlayGuiSound(6);
+                        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
                     }
                 }
                 else
@@ -4809,7 +4809,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                         pAction->m_nAction, pPlayer);
                 }
                 m_aPersonalActions[m_aSelectedMenu[m_nTargetType]].Pulse();
-                if (nEvent == GUIEVENT_ACTIVATE)
+                if (nEvent == GUIEVENT_A_BUTTON)
                 {
                     if (bEnterCombat)
                     {
@@ -4850,7 +4850,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                     }
                     m_fActionDescriptionTimer = 5.0f;
                 }
-                m_pManager->PlayGuiSound(2);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ERROR_DEFAULT);
             }
         }
     }
@@ -4863,8 +4863,8 @@ void CSWGuiMainInterface::OnNonCombatXButton()
         CSWCCreature* pPlayer =
             g_pAppManager->GetClientExoApp()->GetSWParty()->GetPlayerCharacter();
         pPlayer->SetCombatMode(TRUE);
-        m_pManager->PlayGuiSound(8);
-        OnCombatXButton(41);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_QUEUE);
+        OnCombatXButton(GUIEVENT_X_BUTTON);
     }
 }
 // Xbox 0x000DB720
@@ -4884,12 +4884,12 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
         int nCount;
         switch (nEvent)
         {
-        case 41:
+        case GUIEVENT_X_BUTTON:
             if (!bDead)
             {
                 if (!pClientApp->GetCombatMode())
                 {
-                    if (!pClientApp->ShowTutorialWindow(29, OBJECT_INVALID,
+                    if (!pClientApp->ShowTutorialWindow(TUTORIAL_OUT_OF_COMBAT_X_BUTTON, OBJECT_INVALID,
                                                         OBJECT_INVALID, 0))
                     {
                         OnNonCombatXButton();
@@ -4897,8 +4897,8 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 }
                 else
                 {
-                    m_pManager->PlayGuiSound(8);
-                    if (!pClientApp->ShowTutorialWindow(30, OBJECT_INVALID,
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_QUEUE);
+                    if (!pClientApp->ShowTutorialWindow(TUTORIAL_IN_COMBAT_X_BUTTON, OBJECT_INVALID,
                                                         OBJECT_INVALID, 0))
                     {
                         OnCombatXButton(nEvent);
@@ -4906,13 +4906,13 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 }
             }
             break;
-        case GUIEVENT_ACTIVATE:
+        case GUIEVENT_A_BUTTON:
             if (!bDead)
             {
                 OnCombatXButton(nEvent);
             }
             break;
-        case GUIEVENT_CANCEL:
+        case GUIEVENT_B_BUTTON:
             if (pClientApp->GetCombatMode())
             {
                 CSWCCreature* pLeader =
@@ -4921,7 +4921,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 {
                     pLeader->SetCombatMode(FALSE);
                     pLeader->ClearAllActions();
-                    m_pManager->PlayGuiSound(0);
+                    m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                     m_fTargetUpdateDelay = -1.0f;
                     m_fActionDescriptionTimer = -1.0f;
                     m_cActionDescriptionState.m_bTargetChanged = 0;
@@ -4932,13 +4932,13 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 pClientApp->GetInGameGui()->StopBarkBubble(FALSE);
             }
             break;
-        case 42:
+        case GUIEVENT_Y_BUTTON:
             if (!bDead)
             {
-                m_pManager->PlayGuiSound(0);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 if (pClientApp->GetCombatMode())
                 {
-                    if (!pClientApp->ShowTutorialWindow(32, OBJECT_INVALID,
+                    if (!pClientApp->ShowTutorialWindow(TUTORIAL_IN_COMBAT_Y_BUTTON, OBJECT_INVALID,
                                                         OBJECT_INVALID, 0))
                     {
                         OnCombatYButton();
@@ -4946,7 +4946,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 }
                 else
                 {
-                    if (!pClientApp->ShowTutorialWindow(31, OBJECT_INVALID,
+                    if (!pClientApp->ShowTutorialWindow(TUTORIAL_OUT_OF_COMBAT_Y_BUTTON, OBJECT_INVALID,
                                                         OBJECT_INVALID, 0))
                     {
                         pClientApp->PlayerFlourishWeapons();
@@ -4954,7 +4954,7 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 }
             }
             break;
-        case GUIEVENT_LEFT:
+        case GUIEVENT_DPAD_LEFT:
             if (!bDead && m_aSelectedMenu[m_nTargetType] != 0xff)
             {
                 nOldMenu = m_aSelectedMenu[m_nTargetType];
@@ -4975,15 +4975,15 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 {
                     m_fActionDescriptionTimer = -1.0f;
                 }
-                m_pManager->PlayGuiSound(1);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 if (pClientApp->GetClientOptions()->m_bAutopauseActionMenu &&
                     m_nTargetType == 4)
                 {
-                    pClientApp->SetAutoPaused(1, 7);
+                    pClientApp->SetAutoPaused(1, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
                 }
             }
             break;
-        case GUIEVENT_RIGHT:
+        case GUIEVENT_DPAD_RIGHT:
             if (!bDead && m_aSelectedMenu[m_nTargetType] != 0xff)
             {
                 nOldMenu = m_aSelectedMenu[m_nTargetType];
@@ -4998,15 +4998,15 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                 {
                     m_fActionDescriptionTimer = -1.0f;
                 }
-                m_pManager->PlayGuiSound(1);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 if (pClientApp->GetClientOptions()->m_bAutopauseActionMenu &&
                     m_nTargetType == 4)
                 {
-                    pClientApp->SetAutoPaused(1, 7);
+                    pClientApp->SetAutoPaused(1, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
                 }
             }
             break;
-        case GUIEVENT_UP:
+        case GUIEVENT_DPAD_UP:
             if (!bDead && m_aSelectedMenu[m_nTargetType] != 0xff &&
                 m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]].num > 1)
             {
@@ -5027,17 +5027,17 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                         [m_nSelectedAction].m_bEnabled,
                     2);
                 m_fActionDescriptionTimer = -1.0f;
-                m_pManager->PlayGuiSound(7);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_SCROLL);
                 if (pClientApp->GetClientOptions()->m_bPauseVertMenu &&
                     m_nTargetType == 4)
                 {
-                    pClientApp->SetAutoPaused(1, 7);
+                    pClientApp->SetAutoPaused(1, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
                 }
-                pClientApp->ShowTutorialWindow(5, OBJECT_INVALID,
+                pClientApp->ShowTutorialWindow(TUTORIAL_USE_VERTICAL_MENU, OBJECT_INVALID,
                                                OBJECT_INVALID, 0);
             }
             break;
-        case GUIEVENT_DOWN:
+        case GUIEVENT_DPAD_DOWN:
             if (!bDead && m_aSelectedMenu[m_nTargetType] != 0xff &&
                 (nCount = m_aPersonalActionLists[m_aSelectedMenu[m_nTargetType]]
                               .num) > 1)
@@ -5061,13 +5061,13 @@ void CSWGuiMainInterface::HandleInputEvent(int nEvent, int nState)
                         [m_nSelectedAction].m_bEnabled,
                     1);
                 m_fActionDescriptionTimer = -1.0f;
-                m_pManager->PlayGuiSound(7);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_SCROLL);
                 if (pClientApp->GetClientOptions()->m_bPauseVertMenu &&
                     m_nTargetType == 4)
                 {
-                    pClientApp->SetAutoPaused(1, 7);
+                    pClientApp->SetAutoPaused(1, CClientExoApp::AUTOPAUSE_ACTION_MENU_USED);
                 }
-                pClientApp->ShowTutorialWindow(5, OBJECT_INVALID,
+                pClientApp->ShowTutorialWindow(TUTORIAL_USE_VERTICAL_MENU, OBJECT_INVALID,
                                                OBJECT_INVALID, 0);
             }
             break;

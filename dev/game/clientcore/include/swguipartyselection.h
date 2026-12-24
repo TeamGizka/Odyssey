@@ -43,6 +43,15 @@ public:
 class CSWGuiPartySelection : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_CANNOT_CANCEL = 42405,
+        STRREF_MUST_BE_MEMBER = 42406,
+        STRREF_UNABLE_TO_JOIN = 42376,
+        STRREF_CONFIRM_PARTY = 38328,
+        STRREF_CONFIRM_SMALL_PARTY = 38329,
+        STRREF_ACCEPT = 1073
+    };
     CSWGuiPartySelection(CSWGuiManager* pManager);
 
     enum { MAX_SELECTED_NPCS = 2 };

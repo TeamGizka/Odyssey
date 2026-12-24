@@ -7,6 +7,7 @@
 #include "swguiabilitieschargen.h"
 #include "swguifeatschargen.h"
 #include "nwccreature.h"
+#include "clientexoappinternal.h"
 
 #define SWGUIFEATSCHARGEN_DEBUG 0
 
@@ -38,7 +39,7 @@ CSWGuiFeatsCharGen::CSWGuiFeatsCharGen(CSWGuiManager* pManager,
     InitControl(m_lblStdSelectionsRemaining, "STD_SELECTIONS_REMAINING_LBL", TRUE);
     InitControl(m_lblDesc, "DESC_LBL", TRUE);
     InitControl(m_lbDesc, "LB_DESC", TRUE);
-    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDesc.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lbFeats, "LB_FEATS", TRUE);
 #ifdef _XBOX
     InitControl(m_lblA, "LBL_A", TRUE);
@@ -85,16 +86,16 @@ CSWGuiFeatsCharGen::CSWGuiFeatsCharGen(CSWGuiManager* pManager,
 #endif
     m_lbFeats.SetSelectOnLeftClick(TRUE);
     m_btnAccept.SetFocusable(FALSE);
-    m_btnAccept.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     m_btnRecommended.SetFocusable(FALSE);
-    m_btnRecommended.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnRecommended.AddEvent(GUIEVENT_A_BUTTON, this,
                               (CSWGuiHandler)&CSWGuiPanel::OnYButtonPressed);
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnSelect.SetFocusable(FALSE);
-    m_btnSelect.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnSelect.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
     SetActiveControl(&m_lbFeats, FALSE);
@@ -114,7 +115,7 @@ void CSWGuiFeatsCharGen::OnPanelAdded()
     if (m_bShowGrantedTutorial)
     {
         if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(
-                0x12, OBJECT_INVALID, OBJECT_INVALID, 0))
+                TUTORIAL_ENTER_FEAT_SCREEN_CHAR_GEN, OBJECT_INVALID, OBJECT_INVALID, 0))
         {
             CGuiInGame* pGui =
                 g_pAppManager->m_pClientExoApp->GetInGameGui();
@@ -125,7 +126,7 @@ void CSWGuiFeatsCharGen::OnPanelAdded()
         {
             CGuiInGame* pGui =
                 g_pAppManager->m_pClientExoApp->GetInGameGui();
-            m_pManager->AddPanel(pGui->m_pSkillInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pGui->m_pSkillInfoBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
 }
@@ -134,7 +135,7 @@ void CSWGuiFeatsCharGen::ShowGranted(CSWGuiControl* pControl)
 {
     SWGUIFEATSCHARGEN_TRACE();
     CGuiInGame* pGui = g_pAppManager->m_pClientExoApp->GetInGameGui();
-    m_pManager->AddPanel(pGui->m_pSkillInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pGui->m_pSkillInfoBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x006F2C70  Xbox 0x0012AB70
 void CSWGuiFeatsCharGen::HandleCancelButton()
@@ -520,7 +521,7 @@ void CSWGuiFeatsCharGen::OnRecommendButton()
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pSkillInfoBox;
     pInfoBox->SetSkillList(lFeatInfo, CSWGuiInGameSkillEntry::ABILITY_FEAT);
     pInfoBox->SetMessage(42256);
-    m_pManager->AddPanel(pInfoBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pInfoBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     BuildButtons();
 }
 // PC 0x006F3C20  Xbox 0x0012C660
@@ -563,7 +564,7 @@ void CSWGuiFeatsCharGen::OnFeatPicked(unsigned short nFeat)
     pMessageBox->SetAllowCancel(FALSE);
     pMessageBox->SetCallback(NULL, NULL, NULL);
     pMessageBox->SetMessage(nStrRef);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x006ABA50  Xbox 0x000E2D90
 inline int CSWGuiSkillFlowChart::GetSelected()
@@ -606,7 +607,7 @@ void CSWGuiFeatsCharGen::OnAcceptButton()
 #else
         pMessageBox->SetMessage(48215);
 #endif
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
 
@@ -632,7 +633,7 @@ void CSWGuiFeatsCharGen::OnAcceptButton()
         CSWGuiFeatsCharGen* pBonusPanel =
             new CSWGuiFeatsCharGen(m_pManager, m_pCreature, m_bLevelUp, TRUE);
         pBonusPanel->m_pParentPanel = m_pParentPanel;
-        m_pManager->AddPanel(pBonusPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pBonusPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
     }
     else if (m_bLevelUp)
     {
@@ -652,39 +653,39 @@ void CSWGuiFeatsCharGen::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             HandleCancelButton();
             break;
-        case GUIEVENT_CONFIRM_SELECTION:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnAcceptButton();
             break;
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_ACCEPT:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnFeatPicked(m_cChart.GetSelected());
             break;
-        case GUIEVENT_RECOMMEND:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_Y_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             OnRecommendButton();
             break;
-        case GUIEVENT_LEFT:
-        case GUIEVENT_RIGHT:
-        case GUIEVENT_UP:
-        case GUIEVENT_DOWN:
-        case GUIEVENT_UP_ALTERNATE:
-        case GUIEVENT_DOWN_ALTERNATE:
-        case GUIEVENT_LEFT_ALTERNATE:
-        case GUIEVENT_RIGHT_ALTERNATE:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_DOWN:
+        case GUIEVENT_LEFT_STICK_LEFT:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             OnEnterFeat(m_cChart.HandleInput(nEvent));
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDesc.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
         }
     }

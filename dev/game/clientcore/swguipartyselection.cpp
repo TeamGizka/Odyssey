@@ -116,13 +116,13 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
 #ifdef _XBOX
         m_aPartyMembers[nNPC].m_btnNPC.m_nToggleEvent = -1;
 #endif
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_A_BUTTON, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_START_BUTTON, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnEnter);
-        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+        m_aPartyMembers[nNPC].m_btnNPC.AddEvent(GUIEVENT_MOUSE_EXIT, this,
             (CSWGuiEventHandler)&CSWGuiPartySelection::OnExit);
 #ifdef _XBOX
         m_aPartyMembers[nNPC].m_btnNPC.m_nIndex = (int)&m_aPartyMembers[nNPC];
@@ -168,19 +168,19 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
     m_btnDone.m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
     m_btnDone.m_cHilite.m_cParams.SetPulsingAlpha(TRUE, 1, 0);
 #endif
-    m_btnDone.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnDone.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnDone);
-    m_btnDone.AddEvent(CSWGuiControl::EVENT_CONFIRM, this,
+    m_btnDone.AddEvent(GUIEVENT_START_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnDone);
 #ifdef _XBOX
-    m_btnDone.AddEvent(CSWGuiControl::EVENT_ENTER, this,
+    m_btnDone.AddEvent(GUIEVENT_MOUSE_ENTER, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnEnterDone);
 #else
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnAccept.SetFocusable(FALSE);
-    m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiPartySelection::OnToggled);
     m_pSelectedControl = NULL;
     m_btnDone.SetFocusable(FALSE);
@@ -190,9 +190,9 @@ CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
 // PC 0x006BEDE0  Xbox 0x000F3430
 void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
 {
-    if (nState != 0 && (nEvent == 40 || nEvent == 46))
+    if (nState != 0 && (nEvent == GUIEVENT_B_BUTTON || nEvent == GUIEVENT_BACK_BUTTON))
     {
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         if (!m_bPlaySound && !m_bForcedNPC)
         {
 #ifdef _XBOX
@@ -222,8 +222,8 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pMessageBox;
             pMessageBox->SetAllowCancel(FALSE);
             pMessageBox->SetCallback(NULL, 0, NULL);
-            pMessageBox->SetMessage(42405);
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            pMessageBox->SetMessage(STRREF_CANNOT_CANCEL);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
     return CSWGuiPanel::HandleInputEvent(nEvent, nState);
@@ -487,7 +487,7 @@ void CSWGuiPartySelection::AcceptParty()
         g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 0, FALSE);
     if (m_bPlaySound)
     {
-        GetManager()->PlayGuiSound(CSWGuiManager::GUISOUND_PARTY_ACCEPT);
+        GetManager()->PlayGuiSound(CSWGuiManager::GUISOUND_FULLSCREEN_PANEL_REMOVED);
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     }
     g_pAppManager->GetClientExoApp()->SetInputClass(m_nInputClass, TRUE);
@@ -562,13 +562,13 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
             pMessageBox->SetCallback(NULL, 0, NULL);
             if (pData->m_bForced != 0)
             {
-                pMessageBox->SetMessage(42406);
+                pMessageBox->SetMessage(STRREF_MUST_BE_MEMBER);
             }
             else
             {
-                pMessageBox->SetMessage(42376);
+                pMessageBox->SetMessage(STRREF_UNABLE_TO_JOIN);
             }
-            m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+            m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         }
     }
 }
@@ -579,7 +579,7 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
     {
         if (pControl->GetEvent() == 45)
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
         }
         if (m_bPlaySound)
         {
@@ -614,15 +614,15 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
                         ->m_pMessageBox;
                 pMessageBox->SetAllowCancel(TRUE);
                 if (nSelectable <= 1 || nSelected >= 2)
-                    pMessageBox->SetMessage(38328);
+                    pMessageBox->SetMessage(STRREF_CONFIRM_PARTY);
                 else
-                    pMessageBox->SetMessage(38329);
+                    pMessageBox->SetMessage(STRREF_CONFIRM_SMALL_PARTY);
                 pMessageBox->SetCallback(
                     this,
                     (CSWGuiEventHandler)&CSWGuiPartySelection::
                         ConfirmPartySelection,
                     NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
         }
         else
@@ -766,5 +766,5 @@ void CSWGuiPartySelection::OnEnterDone(CSWGuiControl* pControl)  // Xbox 0x000F2
     m_lblNPCName.SetShown(FALSE);
     m_lblNPCLevel.SetShown(FALSE);
     m_aLabels[2].m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
-    m_aLabels[2].m_cText.m_cParams.SetStrRef(1073);
+    m_aLabels[2].m_cText.m_cParams.SetStrRef(STRREF_ACCEPT);
 }

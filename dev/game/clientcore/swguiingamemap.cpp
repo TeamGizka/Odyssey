@@ -25,6 +25,7 @@
 #include "nwcmodule.h"
 #include "nwcarea.h"
 #include "clientoptions.h"
+#include "clientexoappinternal.h"
 #include <float.h>
 
 
@@ -33,12 +34,12 @@ BOOL g_bShowFogOfWar = TRUE;
 // PC 0x006927B0
 void CSWGuiInGameMap::OnUpArrowPressed(CSWGuiControl* pControl)
 {
-    HandleInputEvent(GUIEVENT_UP, 1);
+    HandleInputEvent(GUIEVENT_DPAD_UP, 1);
 }
 // PC 0x006927C0
 void CSWGuiInGameMap::OnDownArrowPressed(CSWGuiControl* pControl)
 {
-    HandleInputEvent(GUIEVENT_DOWN, 1);
+    HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
 }
 // PC 0x006927D0  Xbox 0x000DF320
 void CSWGuiInGameGalaxyMap::OnPanelRemoved()
@@ -174,7 +175,7 @@ void CSWGuiInGameMap::OnXButton(CSWGuiControl* pControl)
         pMessageBox->SetMessage(m_nMessageStrRef);
         pMessageBox->SetCallback(NULL, 0, NULL);
     }
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x00693650  Xbox 0x000DF550
 void CSWGuiInGameMap::OnPanelAdded()
@@ -328,7 +329,7 @@ void CSWGuiInGameMap::OnPanelAdded()
     CSWGuiPanel::OnPanelAdded();
 #endif
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-        CClientExoApp::TUTORIAL_MAP, OBJECT_INVALID, OBJECT_INVALID, 0);
+        TUTORIAL_ENTER_MAP_SCREEN, OBJECT_INVALID, OBJECT_INVALID, 0);
 }
 // PC 0x00692C70  Xbox 0x000DED50
 CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
@@ -453,17 +454,17 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_TOGGLE_MODE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (!g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
-                    CClientExoApp::TUTORIAL_RETURN_TO_EBON_HAWK,
+                    CClientExoApp::TUTORIAL_RETURN_TO_BASE_BUTTON,
                     OBJECT_INVALID, OBJECT_INVALID, 0))
             {
                 OnXButton(NULL);
             }
             break;
-        case GUIEVENT_ACTIVATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (m_bPartySelection)
             {
                 CExoString sExitScript("");
@@ -477,12 +478,12 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
                 pMessageBox->SetAllowCancel(FALSE);
                 pMessageBox->SetMessage(m_nMessageStrRef);
                 pMessageBox->SetCallback(NULL, 0, NULL);
-                m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+                m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
             }
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
@@ -499,14 +500,14 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
 #endif
             }
             break;
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             SetMapNote(m_cMapHider.GetPrevMapNote());
             break;
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             SetMapNote(m_cMapHider.GetNextMapNote());
             break;
         }
@@ -874,7 +875,7 @@ void CSWGuiMapHider::Draw(float fElapsed)
                                 m_aControls[nButton]->SetFocusable(FALSE);
 #ifndef _XBOX
                                 m_aControls[nButton]->AddEvent(
-                                    CSWGuiControl::EVENT_SELECT, m_pOwner,
+                                    GUIEVENT_A_BUTTON, m_pOwner,
                                     (CSWGuiHandler)&CSWGuiInGameMap::OnMapNoteClicked);
 #endif
                             }
@@ -979,7 +980,7 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
 #ifndef _XBOX
             m_aPlanetButtons[i].SetFocusable(FALSE);
             m_aPlanetButtons[i].AddEvent(
-                CSWGuiControl::EVENT_SELECT, this,
+                GUIEVENT_A_BUTTON, this,
                 (CSWGuiHandler)&CSWGuiInGameGalaxyMap::OnPlanetClicked);
             m_aPlanetButtons[i].m_nIndex = i;
 #endif
@@ -988,10 +989,10 @@ CSWGuiInGameGalaxyMap::CSWGuiInGameGalaxyMap(CSWGuiManager* pManager)
     StopLoadFromLayout();
 #ifndef _XBOX
     m_btnBack.SetFocusable(FALSE);
-    m_btnBack.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnAccept.SetFocusable(FALSE);
-    m_btnAccept.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnAccept.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
 
@@ -1122,9 +1123,9 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
-        case GUIEVENT_ACCEPT:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (g_pVirtualMachine != NULL)
             {
                 g_pAppManager->GetClientExoApp()->GetInGameGui()
@@ -1136,26 +1137,26 @@ void CSWGuiInGameGalaxyMap::HandleInputEvent(int nEvent, int nState)
             }
             g_pAppManager->GetClientExoApp()->GetInGameGui()->HideGalaxyMapGui();
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             g_pAppManager->GetClientExoApp()->GetInGameGui()->HideGalaxyMapGui();
             break;
-        case GUIEVENT_LEFT:
-        case GUIEVENT_UP:
-        case GUIEVENT_UP_ALTERNATE:
-        case GUIEVENT_LEFT_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_LEFT:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             PrevPlanet();
             break;
-        case GUIEVENT_RIGHT:
-        case GUIEVENT_DOWN:
-        case GUIEVENT_DOWN_ALTERNATE:
-        case GUIEVENT_RIGHT_ALTERNATE:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_DOWN:
+        case GUIEVENT_LEFT_STICK_RIGHT:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             NextPlanet();
             break;
         }
@@ -1235,19 +1236,19 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
 
     CSWGuiButton* pReturn = &m_btnReturn;
     pReturn->SetFocusable(FALSE);
-    pReturn->AddEvent(GUIEVENT_ACTIVATE, this,
+    pReturn->AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnXButtonPressed);
     m_btnPrtySlct.SetFocusable(FALSE);
-    m_btnPrtySlct.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnPrtySlct.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
     m_btnExit.SetFocusable(FALSE);
-    m_btnExit.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnExit.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     m_btnUp.SetFocusable(FALSE);
-    m_btnUp.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnUp.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameMap::OnUpArrowPressed);
     m_btnDown.SetFocusable(FALSE);
-    m_btnDown.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnDown.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiInGameMap::OnDownArrowPressed);
 #endif
 }

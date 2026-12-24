@@ -16,6 +16,7 @@
 #include "guiingame.h"
 #include "nwccreature.h"
 #include "swguiingamecharacter.h"
+#include "clientexoappinternal.h"
 
 static inline void TraceEnterFeat();
 static inline void TraceAbilitiesPanel();
@@ -88,7 +89,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     StartLoadFromLayout("abilities");
     InitControl(m_lblPortrait, "LBL_PORTRAIT", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lbAbility, "LB_ABILITY", TRUE);
     InitControl(m_lblX, "LBL_X", TRUE);
     InitControl(m_lblY, "LBL_Y", TRUE);
@@ -120,7 +121,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
         m_aSkillEntries[i].Initialize(pProto->m_cText, pProto->m_cBorder,
                                       pProto->m_cHilite, nWidth);
         m_aSkillEntries[i].AddEvent(
-            CSWGuiControl::EVENT_ENTER, this,
+            GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameAbilities::OnEnterSkill);
     }
 
@@ -140,7 +141,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     StartLoadFromLayout("abilities");
     InitControl(m_lblPortrait, "LBL_PORTRAIT", TRUE);
     InitControl(m_lbDescription, "LB_DESC", TRUE);
-    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     InitControl(m_lbAbility, "LB_ABILITY", TRUE);
     InitControl(m_lblBonus, "LBL_BONUS", TRUE);
     InitControl(m_lblBonusValue, "LBL_BONUSVAL", TRUE);
@@ -161,10 +162,10 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     StopLoadFromLayout();
 
     m_btnCharLeft.SetFocusable(FALSE);
-    m_btnCharLeft.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnCharLeft.AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiInGameAbilities::OnSwitchLeft);
     m_btnCharRight.SetFocusable(FALSE);
-    m_btnCharRight.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnCharRight.AddEvent(GUIEVENT_A_BUTTON, this,
                             (CSWGuiHandler)&CSWGuiInGameAbilities::OnSwitchRight);
     m_btnCharRight.m_cBorder.m_cParams.m_fRotation = 180.0f;
     m_btnCharRight.m_cHilite.m_cParams.m_fRotation = 180.0f;
@@ -178,7 +179,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
         m_aSkillEntries[i].Initialize(pProto->m_cText, pProto->m_cBorder,
                                       pProto->m_cHilite, nWidth);
         m_aSkillEntries[i].AddEvent(
-            CSWGuiControl::EVENT_ENTER, this,
+            GUIEVENT_MOUSE_ENTER, this,
             (CSWGuiHandler)&CSWGuiInGameAbilities::OnEnterSkill);
     }
 
@@ -190,23 +191,23 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
         (CSWGuiHandler)&CSWGuiInGameAbilities::OnAbilitySelectionChanged);
     m_lbAbility.SetSelectOnLeftClick(TRUE);
 
-    m_btnFeats.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnFeats.AddEvent(GUIEVENT_A_BUTTON, this,
                         (CSWGuiHandler)&CSWGuiInGameAbilities::OnFeatsButtonPressed);
-    m_btnFeats.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnFeats.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                         (CSWGuiHandler)&CSWGuiInGameAbilities::SetButtonColor);
-    m_btnPowers.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnPowers.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameAbilities::OnPowersButtonPressed);
-    m_btnPowers.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnPowers.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                          (CSWGuiHandler)&CSWGuiInGameAbilities::SetButtonColor);
-    m_btnSkills.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnSkills.AddEvent(GUIEVENT_A_BUTTON, this,
                          (CSWGuiHandler)&CSWGuiInGameAbilities::OnSkillsButtonPressed);
-    m_btnSkills.AddEvent(CSWGuiControl::EVENT_EXIT, this,
+    m_btnSkills.AddEvent(GUIEVENT_MOUSE_EXIT, this,
                          (CSWGuiHandler)&CSWGuiInGameAbilities::SetButtonColor);
-    m_btnExit.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnExit.AddEvent(GUIEVENT_A_BUTTON, this,
                        (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
-    m_btnChange1.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnChange1.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiInGameAbilities::OnChangeCharacter);
-    m_btnChange2.AddEvent(CSWGuiControl::EVENT_SELECT, this,
+    m_btnChange2.AddEvent(GUIEVENT_A_BUTTON, this,
                           (CSWGuiHandler)&CSWGuiInGameAbilities::OnChangeCharacter);
 
     m_btnFeats.SetFocusable(FALSE);
@@ -216,7 +217,7 @@ CSWGuiInGameAbilities::CSWGuiInGameAbilities(CSWGuiManager* pManager)  // PC 0x0
     m_btnChange1.SetFocusable(FALSE);
     m_btnChange2.SetFocusable(FALSE);
 
-    m_btnChange1.SetToolTip(38693, GUIEVENT_NEXT_CHARACTER);
+    m_btnChange1.SetToolTip(STRREF_CHANGE_CHARACTER, GUIEVENT_NEXT_CHARACTER);
 #ifndef _XBOX
     m_btnChange2.m_nToolTipStrRef = 38693;
 #endif
@@ -1056,7 +1057,7 @@ void CSWGuiInGameAbilities::UpdateView()
             m_lbAbility.SetSelectedControl(nRow, FALSE);
         }
         OnEnterFeat(m_cFeatChart.GetSelected());
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x25, OBJECT_INVALID,
+        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_FEAT_SCREEN, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     case 1:
@@ -1078,8 +1079,8 @@ void CSWGuiInGameAbilities::UpdateView()
 #ifdef _XBOX
         m_lblNextPage.m_cText.m_cParams.SetText(m_lblFeats.m_cText.m_cParams.m_sText);
 #endif
-        m_lblSkillRank.m_cText.m_cParams.SetStrRef(37655);
-        m_lblTotal.m_cText.m_cParams.SetStrRef(41905);
+        m_lblSkillRank.m_cText.m_cParams.SetStrRef(STRREF_BASE_COST);
+        m_lblTotal.m_cText.m_cParams.SetStrRef(STRREF_COST_PER_USE);
         m_lblInfoBackground.SetVisible(TRUE);
         m_lblSkillRank.SetVisible(TRUE);
         m_lblRankValue.SetVisible(TRUE);
@@ -1095,7 +1096,7 @@ void CSWGuiInGameAbilities::UpdateView()
             m_lbAbility.SetSelectedControl(nRow, FALSE);
         }
         OnEnterPower(m_cPowerChart.GetSelected());
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x26, OBJECT_INVALID,
+        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_FORCE_POWER_SCREEN, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     case 0:
@@ -1120,9 +1121,9 @@ void CSWGuiInGameAbilities::UpdateView()
         else
             m_lblNextPage.m_cText.m_cParams.SetText(m_lblFeats.m_cText.m_cParams.m_sText);
 #endif
-        m_lblSkillRank.m_cText.m_cParams.SetStrRef(1579);
-        m_lblBonus.m_cText.m_cParams.SetStrRef(32129);
-        m_lblTotal.m_cText.m_cParams.SetStrRef(41904);
+        m_lblSkillRank.m_cText.m_cParams.SetStrRef(STRREF_SKILL_RANK);
+        m_lblBonus.m_cText.m_cParams.SetStrRef(STRREF_BONUS);
+        m_lblTotal.m_cText.m_cParams.SetStrRef(STRREF_TOTAL_RANK);
         m_lblInfoBackground.SetVisible(TRUE);
         m_lblSkillRank.SetVisible(TRUE);
         m_lblRankValue.SetVisible(TRUE);
@@ -1144,7 +1145,7 @@ void CSWGuiInGameAbilities::UpdateView()
         }
         m_lbAbility.AddControls(lstControls, FALSE, TRUE, FALSE);
         m_lbAbility.SetSelectedControl(m_nSelectedSkill, FALSE);
-        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0x24, OBJECT_INVALID,
+        g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_SKILL_SCREEN, OBJECT_INVALID,
                                                            OBJECT_INVALID, 0);
         break;
     }
@@ -1226,14 +1227,14 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
     {
         switch (nEvent)
         {
-        case 43:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_BLACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             g_pAppManager->GetClientExoApp()
                 ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
             break;
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             switch (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode)
             {
             case 0:
@@ -1255,32 +1256,32 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             }
             UpdateView();
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
-        case GUIEVENT_LEFT:
-        case GUIEVENT_RIGHT:
-        case 63:
-        case 64:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_LEFT_STICK_LEFT:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode != 0)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
-        case GUIEVENT_UP:
-        case GUIEVENT_DOWN:
-        case GUIEVENT_UP_ALTERNATE:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode == 1)
             {
                 OnEnterPower(m_cPowerChart.HandleInput(nEvent));
@@ -1301,9 +1302,9 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
     {
         switch (nEvent)
         {
-        case 206:
+        case GUIEVENT_NEXT_CHARACTER:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             CSWServerInfo* pInfo =
                 (CSWServerInfo*)g_pAppManager->m_pServerExoApp->GetServerInfo();
             if (pInfo->m_bPartyPicking)
@@ -1347,8 +1348,8 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             UpdatePortraits();
             break;
         }
-        case 41:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        case GUIEVENT_X_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             switch (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode)
             {
             case 0:
@@ -1370,33 +1371,33 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             }
             UpdateView();
             break;
-        case GUIEVENT_SCROLL_DOWN:
-            m_lbDescription.HandleInputEvent(GUIEVENT_DOWN, 1);
+        case GUIEVENT_RIGHT_STICK_DOWN:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_DOWN, 1);
             break;
-        case GUIEVENT_SCROLL_UP:
-            m_lbDescription.HandleInputEvent(GUIEVENT_UP, 1);
+        case GUIEVENT_RIGHT_STICK_UP:
+            m_lbDescription.HandleInputEvent(GUIEVENT_DPAD_UP, 1);
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
-        case 223:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+        case GUIEVENT_EXIT:
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
             }
             break;
-        case GUIEVENT_LEFT:
-        case GUIEVENT_RIGHT:
-        case 63:
-        case 64:
+        case GUIEVENT_DPAD_LEFT:
+        case GUIEVENT_DPAD_RIGHT:
+        case GUIEVENT_LEFT_STICK_LEFT:
+        case GUIEVENT_LEFT_STICK_RIGHT:
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode != 0)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             }
-        case GUIEVENT_UP:
-        case GUIEVENT_DOWN:
-        case GUIEVENT_UP_ALTERNATE:
-        case GUIEVENT_DOWN_ALTERNATE:
+        case GUIEVENT_DPAD_UP:
+        case GUIEVENT_DPAD_DOWN:
+        case GUIEVENT_LEFT_STICK_UP:
+        case GUIEVENT_LEFT_STICK_DOWN:
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode == 1)
             {
                 OnEnterPower(m_cPowerChart.HandleInput(nEvent));
@@ -1526,7 +1527,7 @@ void CSWGuiInGameAbilities::OnChangeCharacter(CSWGuiControl* pControl)  // PC 0x
             if (g_pAppManager->m_pClientExoApp
                     ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, nPartyMember))
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
                 SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
                                  ->GetPlayerCharacter());
             }

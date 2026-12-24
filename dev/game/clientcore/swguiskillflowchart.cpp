@@ -386,8 +386,8 @@ int CSWGuiSkillFlowChart::HandleInput(int nEvent)
 
     switch (nEvent)
     {
-    case GUIEVENT_DOWN:
-    case GUIEVENT_DOWN_ALTERNATE:
+    case GUIEVENT_DPAD_DOWN:
+    case GUIEVENT_LEFT_STICK_DOWN:
         if (m_nSelectedRow == m_cFlows.num - 1)
             m_nSelectedRow = 0;
         else
@@ -396,8 +396,8 @@ int CSWGuiSkillFlowChart::HandleInput(int nEvent)
             m_nSelectedCol--;
         break;
 
-    case GUIEVENT_UP:
-    case GUIEVENT_UP_ALTERNATE:
+    case GUIEVENT_DPAD_UP:
+    case GUIEVENT_LEFT_STICK_UP:
         if (m_nSelectedRow > 0)
             m_nSelectedRow--;
         else
@@ -406,21 +406,21 @@ int CSWGuiSkillFlowChart::HandleInput(int nEvent)
             m_nSelectedCol--;
         break;
 
-    case GUIEVENT_RIGHT:
-    case GUIEVENT_RIGHT_ALTERNATE:
+    case GUIEVENT_DPAD_RIGHT:
+    case GUIEVENT_LEFT_STICK_RIGHT:
         if (m_nSelectedCol < 2 &&
             m_cFlows[m_nSelectedRow]->m_aSkills[(unsigned char)(m_nSelectedCol + 1)].m_nSkill != CSWGuiSkillFlow::SKILL_INVALID)
         {
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_nSelectedCol++;
         }
         break;
 
-    case GUIEVENT_LEFT:
-    case GUIEVENT_LEFT_ALTERNATE:
+    case GUIEVENT_DPAD_LEFT:
+    case GUIEVENT_LEFT_STICK_LEFT:
         if (m_nSelectedCol > 0)
         {
-            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_nSelectedCol--;
         }
         break;
@@ -460,7 +460,7 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
     StopLoadFromLayout();
 
     m_lbSkills.SetScrollOnly(TRUE);
-    m_lbSkills.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbSkills.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #ifndef _XBOX
     m_lbSkills.SetEnabled(FALSE);
 #endif
@@ -473,7 +473,7 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
     }
 #ifndef _XBOX
     m_btnOk.SetFocusable(FALSE);
-    m_btnOk.AddEvent(GUIEVENT_ACTIVATE, this,
+    m_btnOk.AddEvent(GUIEVENT_A_BUTTON, this,
                      (CSWGuiHandler)&CSWGuiPanel::OnAButtonPressed);
 #endif
     CenterPanel();
@@ -910,11 +910,11 @@ void CSWGuiSkillInfoBox::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
-        case 40:
-        case 45:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             SetModal(FALSE);
             break;
         }

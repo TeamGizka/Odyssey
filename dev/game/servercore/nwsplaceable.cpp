@@ -461,8 +461,8 @@ void CSWSPlaceable::PostProcess()
         pEffect->m_nType = CSWSEffectListHandler::EFFECT_DAMAGE_RESISTANCE;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                               CGameEffect::DURATION_TYPE_PERMANENT;
-        pEffect->SetInteger(0, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
-        pEffect->SetInteger(1, m_nHardness);
+        pEffect->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_TYPE, CSWSEffectListHandler::DAMAGE_FLAG_ALL);
+        pEffect->SetInteger(CSWSEffectListHandler::RESISTANCE_INTEGER_AMOUNT, m_nHardness);
         pEffect->m_bExposed = FALSE;
         ApplyEffect(pEffect);
         m_bApplyingPostProcessEffects = FALSE;

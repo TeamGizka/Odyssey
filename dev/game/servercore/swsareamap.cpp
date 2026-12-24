@@ -133,11 +133,11 @@ float CSWSAreaMap::GetMapRotateCCWFromWorldOrientation(Vector vOrientation)
     float fAngle = Yaw(vOrientation);
     switch (m_nOrientation)
     {
-    case 1:
+    case ORIENTATION_HALF_TURN:
         fAngle += 180.0f; break;
-    case 2:
+    case ORIENTATION_CLOCKWISE:
         fAngle += 90.0f; break;
-    case 3:
+    case ORIENTATION_COUNTERCLOCKWISE:
         fAngle += 270.0f; break;
     }
     return fAngle;

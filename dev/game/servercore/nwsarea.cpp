@@ -325,7 +325,7 @@ void CSWSArea::IncreaseAILevelPriority()
                     pGameObject->AsSWSAreaOfEffectObject() != NULL ||
                     pGameObject->AsSWSTrigger() != NULL)
                 {
-                    pAIMaster->SetAILevel(pObject, 1);
+                    pAIMaster->SetAILevel(pObject, CServerAIMaster::AI_LEVEL_OCCUPIED_AREA_CREATURE);
                 }
                 else if (pGameObject->AsSWSDoor() != NULL)
                 {
@@ -334,7 +334,7 @@ void CSWSArea::IncreaseAILevelPriority()
                                 .GetLength() > 0 &&
                         !pDoor->m_bStatic)
                     {
-                        pAIMaster->SetAILevel(pObject, 1);
+                        pAIMaster->SetAILevel(pObject, CServerAIMaster::AI_LEVEL_OCCUPIED_AREA_CREATURE);
                     }
                 }
                 else if (pGameObject->AsSWSPlaceable() != NULL)
@@ -342,7 +342,7 @@ void CSWSArea::IncreaseAILevelPriority()
                     CSWSPlaceable* pPlaceable = pGameObject->AsSWSPlaceable();
                     if (!pPlaceable->m_bStatic)
                     {
-                        pAIMaster->SetAILevel(pObject, 1);
+                        pAIMaster->SetAILevel(pObject, CServerAIMaster::AI_LEVEL_OCCUPIED_AREA_CREATURE);
                     }
                 }
             }

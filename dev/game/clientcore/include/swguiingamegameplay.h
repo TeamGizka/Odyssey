@@ -9,6 +9,13 @@
 class CSWGuiInGameGameplay : public CSWGuiPanel
 {
 public:
+#ifdef _XBOX
+    enum
+    {
+        STRREF_AUTO_CENTER = 42268,
+        STRREF_REVERSE_MINIGAME = 42453
+    };
+#endif
 
     enum DescriptionStringRef
     {

@@ -157,11 +157,11 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     StopLoadFromLayout();
     m_btnCharLeft.SetFocusable(FALSE);
     m_btnCharLeft.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnSwitchLeft));
     m_btnCharRight.SetFocusable(FALSE);
     m_btnCharRight.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnSwitchRight));
     m_btnCharRight.m_cBorder.m_cParams.m_fRotation = 180.0f;
     m_btnCharRight.m_cHilite.m_cParams.m_fRotation = 180.0f;
@@ -197,27 +197,27 @@ CSWGuiInGameCharacter::CSWGuiInGameCharacter(CSWGuiManager* pManager)
     pText->m_bPulsing = 1;
     m_btnAuto.SetFocusable(FALSE);
     m_btnAuto.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnYButtonPressed));
     m_btnLevelUp.SetFocusable(FALSE);
     m_btnLevelUp.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnAButtonPressed));
     m_btnChange1.SetFocusable(FALSE);
     m_btnChange1.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnChangeCharacter));
     m_btnChange2.SetFocusable(FALSE);
     m_btnChange2.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::OnChangeCharacter));
     m_btnExit.SetFocusable(FALSE);
     m_btnExit.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnBButtonPressed));
     m_btnScripts.SetFocusable(FALSE);
     m_btnScripts.AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         reinterpret_cast<CSWGuiHandler>(&CSWGuiPanel::OnXButtonPressed));
     m_sldAlign.SetFocusable(FALSE);
     m_btnChange1.SetToolTip(STRREF_CHANGE_CHARACTER, EVENT_NEXT_CHARACTER);
@@ -257,16 +257,16 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         pClient = g_pAppManager->GetClientExoApp();
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
+        case GUIEVENT_A_BUTTON:
             if (pClient->GetInGameGui()->m_LevelUpMode != 0)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 ShowLevelUpGUI(FALSE);
             }
             break;
-        case EVENT_SCRIPT_SELECT:
+        case GUIEVENT_X_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWCCreature* pLeader =
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
             if (pLeader != NULL)
@@ -276,7 +276,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                                 ->ClientToServerObjectId(oidLeader);
                 m_pScriptSelect->SetCreatureID(oidLeader);
                 m_pManager->AddPanel(m_pScriptSelect,
-                                     CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+                                     SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
             }
             else
             {
@@ -284,29 +284,29 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             }
             break;
         }
-        case EVENT_AUTO_LEVELUP:
+        case GUIEVENT_Y_BUTTON:
             if (pClient->GetInGameGui()->m_LevelUpMode != 0)
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 StartAutoLevelup();
             }
             break;
         case EVENT_NEXT_CHARACTER:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
             break;
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
             if (pClient->GetInGameGui()->HideSWInGameGui())
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
             break;
-        case EVENT_ROTATE_LEFT:
+        case GUIEVENT_RIGHT_STICK_LEFT:
             RotateCharacter(TRUE);
             break;
-        case EVENT_ROTATE_RIGHT:
+        case GUIEVENT_RIGHT_STICK_RIGHT:
             RotateCharacter(FALSE);
             break;
         }
@@ -321,19 +321,19 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
     {
         switch (nEvent)
         {
-        case GUIEVENT_ACTIVATE:
+        case GUIEVENT_A_BUTTON:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
                 !g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress())
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 ShowLevelUpGUI(FALSE);
             }
             break;
-        case EVENT_SCRIPT_SELECT:
+        case GUIEVENT_X_BUTTON:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             CSWCCreature* pLeader =
                 g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0);
             if (pLeader != NULL)
@@ -343,23 +343,23 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
                                 ->ClientToServerObjectId(oidLeader);
                 m_pScriptSelect->SetCreatureID(oidLeader);
                 m_pManager->AddPanel(m_pScriptSelect,
-                                     CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+                                     SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
             }
             break;
         }
-        case EVENT_AUTO_LEVELUP:
+        case GUIEVENT_Y_BUTTON:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()
                         ->m_LevelUpMode != 0 &&
                 !g_pAppManager->GetClientExoApp()
                         ->GetCharacterChangeInProgress())
             {
-                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+                m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 StartAutoLevelup();
             }
             break;
         case EVENT_NEXT_CHARACTER:
         {
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             CServerInfo* pInfo =
                 g_pAppManager->GetServerExoApp()->GetServerInfo();
             if (pInfo->m_bPartyPicking)
@@ -401,10 +401,10 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             UpdatePortraits();
             break;
         }
-        case GUIEVENT_CANCEL:
-        case GUIEVENT_ACCEPT:
-        case GUIEVENT_CANCEL_ALTERNATE:
-        case EVENT_EXIT:
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_START_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+        case GUIEVENT_EXIT:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
                     FALSE))
             {
@@ -415,10 +415,10 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
 #endif
             }
             break;
-        case EVENT_ROTATE_LEFT:
+        case GUIEVENT_RIGHT_STICK_LEFT:
             RotateCharacter(TRUE);
             break;
-        case EVENT_ROTATE_RIGHT:
+        case GUIEVENT_RIGHT_STICK_RIGHT:
             RotateCharacter(FALSE);
             break;
         }
@@ -681,7 +681,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
             m_pCreature);
         pLevelUp->m_pInGameCharacter = this;
         pLevelUp->m_nInputClass = bAutomatic ? INPUT_CLASS_GAME : INPUT_CLASS_GUI;
-        m_pManager->AddPanel(pLevelUp, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+        m_pManager->AddPanel(pLevelUp, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         return TRUE;
     }
 #ifndef _XBOX
@@ -724,7 +724,7 @@ void CSWGuiInGameCharacter::StartAutoLevelup()
     pMessageBox->SetCallback(
         this, static_cast<CSWGuiHandler>(&CSWGuiInGameCharacter::DoAutoLevelup),
         NULL);
-    m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+    m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 // PC 0x006AEAC0  Xbox 0x000E5160
 void CSWGuiBlackenedLabel::Draw(float fElapsed)
@@ -1085,9 +1085,9 @@ void CSWGuiInGameCharacter::OnChangeCharacter(CSWGuiControl* pControl)
             {
                 return;
             }
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         }
-        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
+        m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
         UpdatePortraits();
     }
 }

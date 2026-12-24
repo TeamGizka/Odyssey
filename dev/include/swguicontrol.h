@@ -118,12 +118,7 @@ class CSWGuiControl : public CSWGuiObject
 {
 public:
 
-    static const int EVENT_SELECT = 39;
-
-    static const int EVENT_CONFIRM = 45;
-
-    static const int EVENT_ENTER = 0;
-    static const int EVENT_EXIT = 1;
+    static const int EVENT_DOUBLE_CLICK = 505;
 
     static const unsigned char GUISOUND_NONE = 0xff;
 
@@ -582,8 +577,7 @@ public:
 
     enum Event
     {
-        EVENT_SELECTION_CHANGED = 504,
-        EVENT_DOUBLE_CLICK = 505
+        EVENT_SELECTION_CHANGED = 504
     };
 
     void SetScrollOnly(BOOL bScrollOnly)

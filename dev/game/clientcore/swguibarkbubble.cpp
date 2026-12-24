@@ -141,7 +141,7 @@ void CSWGuiBarkBubble::Resume()
 #ifdef _XBOX
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, TRUE);
 #else
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, SWGUI_PANEL_MODE_OVERLAY, TRUE);
+        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, SWGUI_PANEL_FLAG_OVERLAY, TRUE);
 #endif
     }
 }

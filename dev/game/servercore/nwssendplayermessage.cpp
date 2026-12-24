@@ -1707,7 +1707,7 @@ unsigned long CSWSMessage::ComputeUpdateRequired(CSWSPlayer* pPlayer,
             pLastUpdateObject->m_nAnimation != pCreature->m_nAnimation)
             nUpdateMask |= OBJECT_UPDATE_ANIMATION;
 
-        if ((pCreature->m_nAnimation == 10009 || pCreature->m_nAnimation == 10109) &&
+        if ((pCreature->m_nAnimation == 10009 || pCreature->m_nAnimation == CREATURE_ANIMATION_MELEE_SEQUENCE) &&
             pCreature->m_oidAttackTarget != OBJECT_INVALID &&
             pCreature->m_oidAttackTarget != pLastUpdateObject->m_oidAttackTarget)
             nUpdateMask |= OBJECT_UPDATE_ORIENTATION | OBJECT_UPDATE_ANIMATION;
@@ -2962,7 +2962,7 @@ void CSWSMessage::DeleteLastUpdateObjectsInOtherAreas(CSWSPlayer* pPlayer)
 
         if (!bKeep)
         {
-            WriteCHAR(0x44);
+            WriteCHAR(GAME_OBJECT_RECORD_DELETE);
             WriteBYTE(pLastUpdateObject->m_nObjectType, 8);
             WriteOBJECTIDServer(pLastUpdateObject->m_oidObject);
             if (pLastUpdateObject->m_nObjectType ==
@@ -3176,7 +3176,7 @@ void CSWSMessage::AddItemAppearanceToMessage(CSWSItem* pItem)
 #endif
     {
         WriteBYTE(pItem->m_nModelVariation, 8);
-        if (pBaseItem->m_nModelType == 1)
+        if (pBaseItem->m_nModelType == BASEITEM_MODEL_TYPE_BODY_VARIATION)
         {
             WriteBYTE(pItem->m_nBodyVariation, 8);
             WriteBYTE(pItem->m_nTextureVar, 8);
@@ -3536,10 +3536,10 @@ unsigned char CSWSMessage::ComputeLastUpdate_AssociateState(
 void CSWSMessage::WriteGameObjUpdate_WriteInventorySlotAdd(
     CSWSCreature* pCreature, CSWSItem* pItem, unsigned long nSlot)
 {
-    WriteCHAR(0x41);
+    WriteCHAR(GAME_OBJECT_RECORD_ADD);
     WriteOBJECTIDServer(pItem->GetId());
     WriteDWORD(nSlot);
-    if (nSlot == 16 || nSlot == 32)
+    if (nSlot == INVENTORY_SLOT_RIGHTHAND || nSlot == INVENTORY_SLOT_LEFTHAND)
     {
         WriteBOOL(pCreature->GetLastInstantEquip(nSlot));
     }
@@ -3761,11 +3761,11 @@ BOOL CSWSMessage::SendServerToPlayerSafeProjectileSpell(
     WriteBYTE(nSpellType, 8);
     WriteDWORD(nDelay);
     WriteINT(nVisualEffect);
-    if (nSpellType == 6)
+    if (nSpellType == CSWSObject::SPELL_PROJECTILE_TYPE_NORMAL)
     {
         WriteDWORD(nSpellId);
     }
-    else if (nSpellType == 7)
+    else if (nSpellType == CSWSObject::SPELL_PROJECTILE_TYPE_CUSTOM_PATH)
     {
         WriteDWORD(nSpellId);
         WriteBYTE(nCasterLevel, 8);
@@ -3809,7 +3809,7 @@ void CSWSMessage::TestPartyObjectUpdateDifferences(CSWSPlayer* pPlayer,
             }
             else
             {
-                nAIStateReputation = 2;
+                nAIStateReputation = CSWSObject::AI_STATE_REPUTATION_DEFAULT;
             }
 
             if ((*ppLastUpdateObject)->m_nAIState != pCreature->m_nAIState ||
@@ -5004,8 +5004,8 @@ BOOL CSWSMessage::SendServerToPlayerModule_Info(unsigned long nPlayerId)  // PC 
     unsigned char* pMessage;
 
     pModule = g_pAppManager->GetServerExoApp()->GetModule();
-    if ((g_pAppManager->GetServerExoApp()->GetServerMode() == 1 ||
-         g_pAppManager->GetServerExoApp()->GetServerMode() == 2) &&
+    if ((g_pAppManager->GetServerExoApp()->GetServerMode() == CServerExoAppInternal::SERVER_MODE_LOADING ||
+         g_pAppManager->GetServerExoApp()->GetServerMode() == CServerExoAppInternal::SERVER_MODE_RUNNING) &&
         pModule != NULL)
     {
         CreateWriteMessage(128, RECIPIENT_UNSPECIFIED);
@@ -6181,7 +6181,7 @@ BOOL CSWSMessage::SendServerToPlayerModuleUpdate_Time(
     if (nUpdateMask & 1)
     {
         WriteBYTE(nTimeOfDayState, 8);
-        if (nTimeOfDayState == 3 || nTimeOfDayState == 4)
+        if (nTimeOfDayState == CSWSModule::TIME_DAWN || nTimeOfDayState == CSWSModule::TIME_DUSK)
         {
             WriteDWORD(nTimeOfDayTime);
         }
@@ -7330,7 +7330,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         {
             CSWSCreature* pCreature = pObject->AsSWSCreature();
 
-            if (nAnimation == 10009 || nAnimation == 10109)
+            if (nAnimation == CSWSCombatRound::ATTACK_ANIMATION_DEFAULT || nAnimation == CREATURE_ANIMATION_MELEE_SEQUENCE)
             {
 #ifdef _XBOX
                 int nCurrentAttack = pCreature->GetCombatRound()->m_nCurrentAttack;
@@ -7364,9 +7364,9 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     WriteBYTE(nWeaponType, 4);
                 }
             }
-            if (nAnimation == 10015 || nAnimation == 10016 || nAnimation == 11000 ||
-                nAnimation == 10017 || nAnimation == 10018 || nAnimation == 10019 ||
-                nAnimation == 10020 || nAnimation == 10061 || nAnimation == 10401)
+            if (nAnimation == CREATURE_ANIMATION_CONJURE_1 || nAnimation == CREATURE_ANIMATION_CONJURE_2 || nAnimation == CREATURE_ANIMATION_CONJURE_3 ||
+                nAnimation == CREATURE_ANIMATION_SPELLCAST_1 || nAnimation == CREATURE_ANIMATION_SPELLCAST_2 || nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
+                nAnimation == CREATURE_ANIMATION_SPELLCAST_4 || nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP || nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
             {
                 int nSpell = pCreature->m_nLastSpellId;
                 WriteDWORD(nSpell);
@@ -7384,8 +7384,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
                     WriteOBJECTIDServer(oidItem);
                 }
             }
-            if (nAnimation == 10017 || nAnimation == 10018 || nAnimation == 10019 ||
-                nAnimation == 10020 || nAnimation == 10061 || nAnimation == 10401)
+            if (nAnimation == CREATURE_ANIMATION_SPELLCAST_1 || nAnimation == CREATURE_ANIMATION_SPELLCAST_2 || nAnimation == CREATURE_ANIMATION_SPELLCAST_3 ||
+                nAnimation == CREATURE_ANIMATION_SPELLCAST_4 || nAnimation == CREATURE_ANIMATION_THROW_SABER_LOOP || nAnimation == CREATURE_ANIMATION_SPELLCAST_11)
             {
                 if (pCreature->m_oidLastSpellTarget != OBJECT_INVALID)
                 {
@@ -7635,7 +7635,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
             pPlayer->GetGameObject()->AsSWSCreature() != NULL)
             nReputation = pPlayer->GetGameObject()->AsSWSCreature()->GetAIStateReputation(pObject->GetId());
         else
-            nReputation = 2;
+            nReputation = CSWSObject::AI_STATE_REPUTATION_DEFAULT;
         WriteWORD(nFlags);
         WriteBYTE(nState, 8);
         WriteWORD(nActivity);
@@ -7643,7 +7643,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         WriteBYTE(nStealth, 8);
         WriteBOOL(nStealthValue);
         WriteBOOL(bCombat);
-        if (nState == 2)
+        if (nState == AI_STATE_ACTION_ATTACK)
             WriteOBJECTIDServer(pCreature->m_oidAIStateActee);
     }
     if (nUpdateMask & OBJECT_UPDATE_MOVEMENT_RATES)
@@ -7730,8 +7730,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
     if (nUpdateMask & OBJECT_UPDATE_ASSOCIATE_STATE)
     {
         unsigned char nModes = 0;
-        if (pCreature->GetDetectMode() == 1) nModes |= CREATURE_MODE_DETECT;
-        if (pCreature->m_nStealthMode == 1) nModes |= CREATURE_MODE_STEALTH;
+        if (pCreature->GetDetectMode() == DETECT_MODE_ACTIVE) nModes |= CREATURE_MODE_DETECT;
+        if (pCreature->m_nStealthMode == STEALTH_MODE_ACTIVE) nModes |= CREATURE_MODE_STEALTH;
         unsigned char nCombatMode = pCreature->m_nCombatMode;
         if (nCombatMode == SWSOBJECT_COMBAT_MODE_PARRY) nModes |= CREATURE_MODE_PARRY;
         if (nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK) nModes |= CREATURE_MODE_POWER_ATTACK;

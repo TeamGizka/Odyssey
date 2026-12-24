@@ -127,7 +127,7 @@ void CSWGuiQuickPanel::OnSelectNameButton(CSWGuiControl* pControl)
             pNew = new CSWGuiNameChargen(m_pManager, m_pCreature);
             pPanel = pNew;
             pPanel->SetParentPanel(this, 1);
-            m_pManager->AddPanel(pPanel, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pPanel, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -155,7 +155,7 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
                 (m_pCreature->GetAnimationBase()->GetModel(254))
                     ->PlayAnimation("pause2", 1.0f, 0, 0);
             }
-            m_pManager->AddPanel(pPortrait, CSWGuiManager::PANEL_MODE_MODAL, TRUE);
+            m_pManager->AddPanel(pPortrait, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         }
     }
 }
@@ -243,9 +243,9 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
 #ifdef _XBOX
             CancelPanel();
 #else
@@ -260,8 +260,8 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
             }
 #endif
             break;
-        case 45:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_START_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             break;
         }
     }
@@ -280,10 +280,10 @@ void CSWGuiQuickPanel::OnCancelPressed(CSWGuiControl* pControl)
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
         pMessageBox->SetAllowCancel(TRUE);
-        pMessageBox->SetMessage(48541);
+        pMessageBox->SetMessage(CSWGuiCustomPanel::STRREF_CONFIRM_CANCEL);
         pMessageBox->SetCallback(
             this, (CSWGuiEventHandler)&CSWGuiQuickPanel::ConfirmCancel, NULL);
-        m_pManager->AddPanel(pMessageBox, CSWGuiManager::PANEL_MODE_BACKGROUND, TRUE);
+        m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     }
     else
     {
@@ -319,28 +319,28 @@ CSWGuiQuickPanel::CSWGuiQuickPanel(CSWGuiManager* pManager,
     StopLoadFromLayout();
 
     m_btnStep[0].AddEvent(
-        GUIEVENT_ACTIVATE, this,
+        GUIEVENT_A_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectPortraitButton);
     m_btnStep[1].AddEvent(
-        GUIEVENT_ACTIVATE, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectNameButton);
+        GUIEVENT_A_BUTTON, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectNameButton);
     m_btnStep[2].AddEvent(
-        GUIEVENT_ACTIVATE, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectPlayButton);
+        GUIEVENT_A_BUTTON, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectPlayButton);
     m_btnStep[0].AddEvent(
-        GUIEVENT_ACCEPT, this,
+        GUIEVENT_START_BUTTON, this,
         (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectPortraitButton);
     m_btnStep[1].AddEvent(
-        GUIEVENT_ACCEPT, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectNameButton);
+        GUIEVENT_START_BUTTON, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectNameButton);
 #ifdef _XBOX
     m_btnStep[2].AddEvent(
-        GUIEVENT_ACCEPT, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectPlayButton);
+        GUIEVENT_START_BUTTON, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnSelectPlayButton);
 #else
     m_btnStep[2].AddEvent(
-        GUIEVENT_ACCEPT, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnCancelPressed);
+        GUIEVENT_START_BUTTON, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnCancelPressed);
     pBackButton->m_bFocusable = 0;
-    pBackButton->AddEvent(GUIEVENT_ACTIVATE, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
+    pBackButton->AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
     pCancelButton->m_bFocusable = 0;
     pCancelButton->AddEvent(
-        GUIEVENT_ACTIVATE, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnCancelPressed);
+        GUIEVENT_A_BUTTON, this, (CSWGuiEventHandler)&CSWGuiQuickPanel::OnCancelPressed);
 #endif
     SetState(0);
     m_bCenterHorizontal = 1;

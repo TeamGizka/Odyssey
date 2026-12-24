@@ -68,6 +68,16 @@ struct CSWGuiAbilitiesArrowHilight
 class CSWGuiAbilitiesCharGen : public CSWGuiPanel
 {
 public:
+    enum
+    {
+        STRREF_SCORE_BELOW_MINIMUM = 42180,
+#ifdef _XBOX
+        STRREF_SPEND_ALL_POINTS_XBOX = 41816,
+#else
+        STRREF_SPEND_ALL_POINTS = 48217,
+#endif
+        STRREF_SCORE_ABOVE_MAXIMUM = 42181
+    };
     CSWGuiAbilitiesCharGen(CSWGuiManager* pManager, CSWCCreature* pCreature,
                            BOOL bLevelUp);
     virtual ~CSWGuiAbilitiesCharGen();
@@ -77,12 +87,12 @@ public:
     // PC 0x0067CB40
     void OnMinusButtonPushed(CSWGuiControl* pControl)
     {
-        HandleInputEvent(GUIEVENT_LEFT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_LEFT, 1);
     }
     // PC 0x0067CB50
     void OnPlusButtonPushed(CSWGuiControl* pControl)
     {
-        HandleInputEvent(GUIEVENT_RIGHT, 1);
+        HandleInputEvent(GUIEVENT_DPAD_RIGHT, 1);
     }
 
     int DetermineCostToDecreaseScore(int nScore);

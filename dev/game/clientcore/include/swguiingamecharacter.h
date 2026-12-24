@@ -30,14 +30,14 @@ public:
     {
         m_bIncrease = 1;
         CSWGuiControl::HandleLMouseDown();
-        HandleInputEvent(90710, 1);
+        HandleInputEvent(EVENT_REPEAT_LEFT, 1);
         m_fTimeToRepeat = m_fRepeatRate;
     }
     SWGUI_PCVIRTUAL void HandleRMouseDown()  // PC 0x0067E830
     {
         m_bIncrease = 0;
         CSWGuiControl::HandleRMouseDown();
-        HandleInputEvent(90711, 1);
+        HandleInputEvent(EVENT_REPEAT_RIGHT, 1);
         m_fTimeToRepeat = m_fRepeatRate;
     }
     virtual void Draw(float fElapsed)  // PC 0x0067E860
@@ -118,15 +118,10 @@ public:
 
     enum
     {
-        EVENT_SCRIPT_SELECT = 41,
-        EVENT_AUTO_LEVELUP = 42,
-        EVENT_ROTATE_LEFT = 59,
-        EVENT_ROTATE_RIGHT = 60,
 #ifdef _XBOX
-        EVENT_NEXT_CHARACTER = 43
+        EVENT_NEXT_CHARACTER = GUIEVENT_BLACK_BUTTON
 #else
-        EVENT_NEXT_CHARACTER = 206,
-        EVENT_EXIT = 223
+        EVENT_NEXT_CHARACTER = GUIEVENT_NEXT_CHARACTER
 #endif
     };
 

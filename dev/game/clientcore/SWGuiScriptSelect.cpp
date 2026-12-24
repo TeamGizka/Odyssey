@@ -28,7 +28,7 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
 #endif
     InitControl(m_lbxScripts, "LST_AIState", TRUE);
     InitControl(m_lbxDescription, "LB_DESC", TRUE);
-    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
+    m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
 #ifdef _XBOX
     InitControl(m_lblAImg, "LBL_AImg", TRUE);
     InitControl(m_lblAccept, "LBL_Accept", TRUE);
@@ -69,11 +69,11 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
 #ifndef _XBOX
     CSWGuiButton* pBack = &m_btnBack;
     pBack->m_bFocusable = 0;
-    pBack->AddEvent(GUIEVENT_ACTIVATE, this,
+    pBack->AddEvent(GUIEVENT_A_BUTTON, this,
                        (PFNGUIEVENT)&CSWGuiPanel::OnBButtonPressed);
     CSWGuiButton* pAccept = &m_btnAccept;
     pAccept->m_bFocusable = 0;
-    pAccept->AddEvent(GUIEVENT_ACTIVATE, this,
+    pAccept->AddEvent(GUIEVENT_A_BUTTON, this,
                          (PFNGUIEVENT)&CSWGuiPanel::OnAButtonPressed);
 #endif
 
@@ -92,7 +92,7 @@ void CSWGuiScriptSelect::OnPanelAdded()
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
 #endif
-    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(0xA, OBJECT_INVALID,
+    g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_PARTY_SCRIPT_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
 // PC 0x006E9BC0  Xbox 0x00123860
@@ -103,8 +103,8 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
     {
         switch (nEvent)
         {
-        case 39:
-        case 45:
+        case GUIEVENT_A_BUTTON:
+        case GUIEVENT_START_BUTTON:
         {
             OBJECT_ID oid = m_oidCreature;
             CSWGuiScriptCreature* pCreature =
@@ -122,14 +122,14 @@ void CSWGuiScriptSelect::HandleInputEvent(int nEvent, int nState)
                 EXOXBOXASSERT(0);
             }
 #endif
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             SetModal(FALSE);
             break;
         }
-        case 40:
-        case 46:
-            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
+        case GUIEVENT_B_BUTTON:
+        case GUIEVENT_BACK_BUTTON:
+            m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
             SetModal(FALSE);
             break;
@@ -192,7 +192,7 @@ CSWGuiControl* CSWGuiScriptSelect::CreateOption(unsigned long nStrRef,
     pOption->SetExtent(cExtent);
     pOption->AddEvent(GUIEVENT_MOUSE_ENTER, this, pHandler);
 #ifndef _XBOX
-    pOption->AddEvent(GUIEVENT_ACTIVATE, this,
+    pOption->AddEvent(GUIEVENT_A_BUTTON, this,
                       (PFNGUIEVENT)&CSWGuiScriptSelect::OnScriptSelected);
 #endif
     return pOption;
