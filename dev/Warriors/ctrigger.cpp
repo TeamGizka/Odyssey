@@ -1894,10 +1894,10 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
         pCreature->m_fTimeFactor = fFactor * pCreature->m_fTimeFactor;
         pCreature->m_cAI.m_fTimeFactor = pCreature->m_fTimeFactor;
     }
-    float fPlayerFactor = fFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fTimeFactor;
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    pPlayer->m_fTimeFactor = fPlayerFactor;
-    pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTimeFactor(fFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTimeFactor());
+    //
+    //
+    //
     if (bStop)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned int)-1, 2.0f);

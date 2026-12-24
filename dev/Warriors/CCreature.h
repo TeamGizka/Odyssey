@@ -151,7 +151,7 @@ public:
     virtual int GetIntimidate() { return m_nIntimidate; }
     virtual int GetIntuition() { return m_nIntuition; }
     virtual void UpdateIsAllowedToFade(bool bAllowed);
-
+    void SetTimeFactor(float fTimeFactor) { m_fTimeFactor = fTimeFactor; m_cAI.m_fTimeFactor = fTimeFactor; }
     int GetAppearanceType();
     int GetRank();
     int GetHeadType();

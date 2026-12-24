@@ -28096,10 +28096,10 @@ int CVirtualMachineCommands::ExecuteCommandSetGameSpeed(int nCommandId, int nPar
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(nCreature);
         pCreature->m_cAI.m_fTimeFactor = pCreature->m_fTimeFactor = fTimeFactor * pCreature->m_fTimeFactor;
     }
-    float fPlayerTimeFactor = fTimeFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fTimeFactor;
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    pPlayer->m_cAI.m_fTimeFactor = fPlayerTimeFactor;
-    pPlayer->m_fTimeFactor = fPlayerTimeFactor;
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetTimeFactor(fTimeFactor * g_pAppBase->GetCampaign()->GetPlayerCreature()->GetTimeFactor());
+    //
+    //
+    //
     g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->MultiplySceneSpeed(fTimeFactor, 3, true);
     float fCurrentTimeFactor = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_fTimeFactor;
     if (fCurrentTimeFactor < 1.0f)
