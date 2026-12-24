@@ -1012,6 +1012,10 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     DWORD nScreenWidth = g_nScreenWidth;
     DWORD nScreenHeight = g_nScreenHeight;
     D3DVIEWPORT9 viewport;
+    viewport.X = 0;
+    viewport.Y = 0;
+    viewport.Width = nScreenWidth;
+    viewport.Height = nScreenHeight;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
     DWORD nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
