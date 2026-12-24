@@ -2987,32 +2987,33 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
                                            Aurora::AuroraTextureFormats nFormat)
 {
     char szMessage[256];
+    const unsigned char* pSource = (const unsigned char*)pImage;
     if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE)
     {
+        int nBytes = 1;
         for (int y = 0; y < nHeight; y++)
         {
-            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, (const unsigned char*)pImage + y * nWidth, nWidth);
+            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
         }
     }
     else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA)
     {
+        int nBytes = 2;
         for (int y = 0; y < nHeight; y++)
         {
-            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, (const unsigned char*)pImage + y * nWidth * 2,
-                   nWidth * 2);
+            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
         }
     }
     else if (nFormat == Aurora::TEXTURE_FORMAT_RGBA)
     {
+        int nBytes = 4;
         for (int y = 0; y < nHeight; y++)
         {
-            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, (const unsigned char*)pImage + y * nWidth * 4,
-                   nWidth * 4);
+            memcpy((unsigned char*)pLock->pBits + y * pLock->Pitch, pSource + y * nWidth * nBytes, nWidth * nBytes);
         }
     }
     else if (nFormat == Aurora::TEXTURE_FORMAT_BGRA)
     {
-        const unsigned char* pSource = (const unsigned char*)pImage;
         for (int y = 0; y < nHeight; y++)
         {
             for (int x = 0; x < nWidth; x++)
@@ -3026,7 +3027,6 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
     }
     else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
     {
-        const unsigned char* pSource = (const unsigned char*)pImage;
         for (int y = 0; y < nHeight; y++)
         {
             for (int x = 0; x < nWidth; x++)
