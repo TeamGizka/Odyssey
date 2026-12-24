@@ -3170,7 +3170,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_bConversationPaused = FALSE;
     m_bInConversation = 0;
 
-    CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pTarget == NULL)
     {
         return FALSE;
@@ -3251,14 +3251,12 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
 
     if (pTarget->AsCPlayerCreature())
     {
-        m_pConversation->m_nPlayerGender = pTarget->GetGender();
-        m_pConversation->m_oidPlayer = oidTarget;
-        g_pAppBase->m_pCampaign->StartCutscene(GetParent()->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
+        m_pConversation->SetPlayer(oidTarget, pTarget->GetGender());
+        g_pAppBase->GetCampaign()->StartCutscene(GetParent()->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
     }
     else
     {
-        m_pConversation->m_oidPlayer = OBJECT_INVALID;
-        m_pConversation->m_nPlayerGender = 0;
+        m_pConversation->SetPlayer(OBJECT_INVALID, 0);
     }
     m_pConversation->m_oidLastObject = oidTarget;
     m_pConversation->m_nCurrentPlayerGender = pTarget->GetGender();
@@ -3279,17 +3277,19 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         GetParent()->SoundSource_PlaySoundSet(SOUNDSET_HELLO);
     }
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
     if (m_oidOwnerForCamera != CObjectId::INVALID_OID.m_nId)
     {
-        g_pAppBase->m_pCampaign->GetPlayerCreature()->SetHenchmanLocationOnConversation(m_oidOwnerForCamera);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanLocationOnConversation(m_oidOwnerForCamera);
     }
     else
     {
-        g_pAppBase->m_pCampaign->GetPlayerCreature()->SetHenchmanLocationOnConversation(GetParent()->m_oidSelf);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanLocationOnConversation(GetParent()->m_oidSelf);
     }
     return bResult;
 }
+//
+//
 
 // PC 0x004DD0E0
 void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip)

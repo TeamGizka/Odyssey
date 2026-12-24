@@ -635,8 +635,7 @@ int CConversation::GetStartEntry(CGameObject* pOwner)
             if (m_pEntries[m_pStartingEntries[i].m_nIndex].m_nReplies == 0 && m_oidPlayer != OBJECT_INVALID)
             {
                 g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
-                m_oidPlayer = OBJECT_INVALID;
-                m_nPlayerGender = 0;
+                SetPlayer(OBJECT_INVALID, 0);
             }
             return m_pStartingEntries[i].m_nIndex;
         }
@@ -644,6 +643,7 @@ int CConversation::GetStartEntry(CGameObject* pOwner)
 
     return -1;
 }
+//
 
 // PC 0x0044E8F0
 BOOL CConversation::GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations)
