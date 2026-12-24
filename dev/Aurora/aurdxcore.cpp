@@ -3935,8 +3935,8 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     unsigned char* pImage = pTexture->GetImage();
     int nDepth = pTexture->GetFileRange();
     int nWidth = pTexture->GetWidth();
-    int nBPP = pTexture->GetBPP();
     int nHeight = pTexture->GetHeight();
+    int nBPP = pTexture->GetBPP();
     pTexture->GetNumX();
     pTexture->GetNumY();
     pTexture->GetMipMap();
@@ -3962,7 +3962,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     else if (nFormat == Aurora::TEXTURE_FORMAT_DXT5)
         nBytes /= 4;
 
-    { IDirect3DVolumeTexture9* pVolumeTexture;
+    IDirect3DVolumeTexture9* pVolumeTexture;
     if (FAILED(cm_lpd3dDevice->CreateVolumeTexture(nWidth, nHeight, nDepth, 1, 0, eFormat, D3DPOOL_MANAGED,
                                                    &pVolumeTexture, NULL)))
     {
@@ -3983,24 +3983,22 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
         if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_ALPHA)
         {
             char* pUntwiddled = PVR_ConvertTwiddledToBMP8(nWidth, nHeight, (const char*)pImage, false);
-            char* pRow = pUntwiddled;
             for (int y = 0; y < nHeight; y++)
             {
                 for (int x = 0; x < nWidth; x++)
                 {
-                    pBits[0] = pBits[1] = pBits[2] = pBits[3] = pRow[x];
+                    pBits[0] = pBits[1] = pBits[2] = pBits[3] = pUntwiddled[y * nWidth + x];
                     pBits += 4;
                 }
-                pRow += nWidth;
             }
-            delete pUntwiddled;
+            delete[] pUntwiddled;
         }
         else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
                  nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
         {
             unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nWidth, nHeight, (const char*)pImage, false);
             memcpy(pBits, pUntwiddled, nBytes);
-            delete pUntwiddled;
+            delete[] pUntwiddled;
         }
         else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
         {
@@ -4010,7 +4008,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
         {
             unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nWidth, nHeight, (const char*)pImage, false);
             memcpy(pBits, pUntwiddled, nBytes);
-            delete pUntwiddled;
+            delete[] pUntwiddled;
         }
         else
         {
@@ -4019,7 +4017,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
         pImage += nBytes;
         pBits += lock.SlicePitch;
     }
-    pVolumeTexture->UnlockBox(0); }
+    pVolumeTexture->UnlockBox(0);
     if (cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] == NULL)
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex] = new TextureInfo;
     cm_pCurrentTextureInfo = cm_listTextureInfo[cm_nCurrentProcessingTextureIndex];
@@ -4033,6 +4031,8 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
     cm_pCurrentTextureInfo->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
     cm_pCurrentTextureInfo->m_nMagFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
 }
+//
+//
 // PC 0x005CD710
 void D3DRender::RenderSaturationAdjustment(IDirect3DTexture9* pTexture)
 {
