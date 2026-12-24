@@ -777,12 +777,12 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
     {
         return;
     }
-
     lsText.m_nTlkFlags = 0;
     BOOL bFound = FALSE;
     int nEntry = 0;
-    if (lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF)
+    if (GetStringRef(lsSpeaker) == TUTORIAL_SPEAKER_STRREF)
     {
+        bFound = FALSE;
         while (nEntry < m_aConversationHistory.GetSize() && !bFound)
         {
             CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
