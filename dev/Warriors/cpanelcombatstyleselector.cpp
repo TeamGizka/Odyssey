@@ -595,7 +595,7 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     {
         return;
     }
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nDirection];
     int nCombatState = pPlayer->m_nCombatState;
     int nCurrentStyle = pPlayer->GetCurrentStyle();
@@ -632,8 +632,8 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     else
     {
         pLabel->m_bEnabled = FALSE;
-        CResRef cEmpty("");
-        pLabel->m_cBorder.m_cParams.SetFillImage(cEmpty, FALSE);
+        pLabel->m_cBorder.m_cParams.SetFillImage("");
+        //
         if (!m_showingCross)
         {
             CGuiLabel* pHotKey = &m_lHotKeys[nDirection];
