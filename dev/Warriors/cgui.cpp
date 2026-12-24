@@ -47,7 +47,7 @@ int g_nMaxDebugHitNames;
 int CGuiExtent::Load(CResGFF* pGFF, CResStruct& cStruct)
 {
     CResStruct cExtent;
-    int bSuccess;
+    BOOL bSuccess;
     int nResult;
 
     nResult = pGFF->GetStructFromStruct(&cExtent, &cStruct, "EXTENT");
@@ -141,8 +141,8 @@ CGuiPanel::CGuiPanel(CGuiManager* pManager)
     m_pActiveControl = NULL;
     m_pLayout = NULL;
     m_nFullScreenBG = 0;
-    m_bStopsGameDrawing = 0;
-    m_bWantsInput = 0;
+    m_bStopsGameDrawing = FALSE;
+    m_bWantsInput = FALSE;
     m_pGameDrawBlock = NULL;
     m_pInputTypeManager = NULL;
     m_nTutorial = 0;
@@ -156,7 +156,7 @@ CGuiPanel::CGuiPanel(CGuiManager* pManager)
     m_bGrabsInput = 0;
     m_fAlpha = 1.0f;
     m_nOpenSound = -1;
-    m_bDrawControls = 1;
+    m_bDrawControls = TRUE;
 }
 // PC 0x0051D390
 void CGuiPanel::StopLoadFromLayout()
@@ -341,7 +341,7 @@ CGuiObject* CGuiPanel::HitCheckMouse(int nX, int nY)
         nY -= m_cExtent.m_nTop;
         for (int i = m_lControls.num - 1; i >= 0; i--)
         {
-            if (m_lControls[i] != NULL && m_lControls[i]->m_bEnabled)
+            if (m_lControls[i] != NULL && m_lControls[i]->GetEnabled())
             {
                 m_pMouseOver = m_lControls[i]->HitCheckMouse(nX, nY);
                 if (m_pMouseOver != NULL)
@@ -405,7 +405,7 @@ void CGuiPanel::ResChangeUpdate()
     }
 }
 // PC 0x0051C970
-void CGuiPanel::SetActiveControl(CGuiControl* pControl, int bPlaySound)
+void CGuiPanel::SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
 {
     if (m_pActiveControl != pControl)
     {
@@ -417,9 +417,9 @@ void CGuiPanel::SetActiveControl(CGuiControl* pControl, int bPlaySound)
         if (pControl != NULL)
         {
             pControl->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
-            if (bPlaySound != 0 && m_pManager != NULL)
+            if (bPlaySound && m_pManager != NULL)
             {
-                m_pManager->PlayGuiSound(pControl->m_nFocusSound);
+                m_pManager->PlayGuiSound(pControl->GetFocusSound());
             }
         }
     }
@@ -705,7 +705,7 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
     {
         CResStruct cStruct;
         CResStruct cBorder;
-        int bSuccess;
+        BOOL bSuccess;
 
         {
             CExoString sLayout(cLayout.GetResRefStr());
@@ -756,7 +756,7 @@ void CGuiPanel::StartLoadFromLayout(const CResRef& cLayout)
 // PC 0x0051BC70
 void CGuiPanel::SetBackground(const CResRef& cBackground)
 {
-    m_pBackground->m_cParams.SetFillImage(cBackground, FALSE);
+    m_pBackground->GetParams().SetFillImage(cBackground, FALSE);
 }
 // PC 0x0051CAD0
 void CGuiPanel::ConnectControlMoves()
@@ -790,11 +790,11 @@ void CGuiPanel::ConnectControlMoves()
 }
 // PC 0x0051D3D0
 void CGuiPanel::InitControl(CGuiControl& cControl, const CExoString& sTag,
-                            int bAdd)
+                            BOOL bAdd)
 {
     cControl.Load(this, m_pLayout, m_lLayoutControls, sTag);
     cControl.m_sTag = sTag;
-    if (bAdd != 0)
+    if (bAdd)
     {
         int nIndex = cControl.m_nID;
 
@@ -952,7 +952,7 @@ void CGuiPanel::SendControlToBack(CGuiControl* pControl)
     m_lControls.Insert(pControl, 0);
 }
 // PC 0x0051D5A0
-void CGuiPanel::SetVisible(int bVisible)
+void CGuiPanel::SetVisible(BOOL bVisible)
 {
     m_bVisible = bVisible;
     if (m_pManager != NULL)
@@ -1081,7 +1081,7 @@ CGuiManager::~CGuiManager()
     UnloadGuiSounds();
 }
 // PC 0x0051D6E0
-void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, int bPlaySound)
+void CGuiManager::AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound)
 {
     if (pPanel == NULL)
     {
@@ -1563,7 +1563,7 @@ void CGuiMouseInfo::Update(const CActionTrigger* pTrigger)
     MouseY = cPoint.y - cInfo.rcClient.top;
     m_nX = (int)(MouseX * fScaleX);
     m_nY = (int)(MouseY * fScaleY);
-    if (m_nCursor == 0 && WindowActive && !g_pAppBase->m_bGamePaused)
+    if (m_nCursor == 0 && WindowActive && !g_pAppBase->GetGamePaused())
     {
         SetCursorPos(m_nLastX, m_nLastY);
     }
@@ -1623,7 +1623,7 @@ void CGuiMouseInfo::Update(const CActionTrigger* pTrigger)
         }
         else
         {
-            g_pAppBase->m_pGuiManager->HitCheckMouse(m_nX, m_nY, (CGuiPanel**)&m_pMouseOver);
+            g_pAppBase->GetGuiManager()->HitCheckMouse(m_nX, m_nY, (CGuiPanel**)&m_pMouseOver);
         }
     }
 }

@@ -101,7 +101,7 @@ static D3DFORMAT s_eMovieFormat = D3DFMT_YUY2;
 static int s_nSurfaceType;
 static IDirect3DVertexBuffer9* s_pMovieVertices;
 static IDirect3DTexture9* s_pMovieTexture;
-int CExoMoviePlayer::m_bRenderedFrame;
+BOOL CExoMoviePlayer::m_bRenderedFrame;
 
 static inline void DestroyMovieResources()
 {
@@ -522,7 +522,7 @@ int CExoMoviePlayer::StopBink()
     Sleep(MOVIE_SOUND_DELAY);
     if (m_pBink && m_bPlaying)
     {
-        g_pAppBase->m_pControllerRumble->StopMovieRumblePatterns();
+        g_pAppBase->GetControllerRumble()->StopMovieRumblePatterns();
         BinkClose(m_pBink);
         DestroyMovieResources();
         m_pBink = NULL;
@@ -681,12 +681,12 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
         if (pPlayer->CheckRenderSubtitle(pBink->FrameNum))
         {
             pPlayer = g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_pMoviePlayer;
-            g_pAppBase->m_pGuiManager->GetLoadingScreen()->SetSubtitle(pPlayer->m_pSubtitles[pPlayer->m_nSubtitle].m_sText);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSubtitle(pPlayer->m_pSubtitles[pPlayer->m_nSubtitle].m_sText);
         }
         else
         {
             CExoString sEmpty("");
-            g_pAppBase->m_pGuiManager->GetLoadingScreen()->SetSubtitle(sEmpty);
+            g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSubtitle(sEmpty);
         }
     }
     Dx9State::SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -699,7 +699,7 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     D3DRender::cm_lpd3dDevice->SetPixelShader(NULL);
 }
 // PC 0x0067F060
-int CExoMoviePlayer::UpdateBink(int bLoop, int nLeft, int nTop, int nWidth, int nHeight)
+int CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight)
 {
     if (!BinkWait(m_pBink))
     {
@@ -717,7 +717,7 @@ int CExoMoviePlayer::UpdateBink(int bLoop, int nLeft, int nTop, int nWidth, int 
 }
 
 // PC 0x0067F0E0
-int CExoMoviePlayer::RenderFrame(int bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
+int CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
 {
     if (m_bPlaying)
     {
@@ -747,7 +747,7 @@ int CExoMoviePlayer::ProcessInput()
     CActionTrigger* pInput = g_pAppBase->m_cXbInput.GetMovieInput();
     if (g_ShuttingDown == true)
         return FALSE;
-    int bUpdated = g_pAppBase->m_cXbInput.UpdateGamepads();
+    BOOL bUpdated = g_pAppBase->m_cXbInput.UpdateGamepads();
     CAppBase* pAppBase = g_pAppBase;
     if (!bUpdated && !pAppBase->m_cXbInput.m_nNumGamepads)
     {
@@ -811,9 +811,9 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     if (p2DA->Load2DArray())
     {
         // The movie may depend on the look of the player
-        if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetPlayerCreature() && g_pAppBase->m_pCampaign->GetPlayerCreature()->GetAppearanceType() != -1)
+        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature() && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAppearanceType() != -1)
         {
-            if (!p2DA->GetCExoStringEntry(cMovie.GetResRefStr(), CExoString("Appearance") + g_pAppBase->m_pCampaign->GetPlayerCreature()->GetAppearanceType(), &sMovie))
+            if (!p2DA->GetCExoStringEntry(cMovie.GetResRefStr(), CExoString("Appearance") + g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAppearanceType(), &sMovie))
                 cMovie.CopyToString(sMovie);
         }
 
@@ -838,8 +838,8 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
                     m_nNumSubtitles--;
                     continue;
                 }
-                if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetPlayerCreature())
-                    m_pSubtitles[nSubtitle].m_sText = g_pExoBase->GetTlkTable()->GetSimpleString(nStrRef, FALSE, g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
+                if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
+                    m_pSubtitles[nSubtitle].m_sText = g_pExoBase->GetTlkTable()->GetSimpleString(nStrRef, FALSE, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
                 else
                     m_pSubtitles[nSubtitle].m_sText = g_pExoBase->GetTlkTable()->GetSimpleString(nStrRef, FALSE, 0);
                 if (!p2DA->GetINTEntry(cMovie.GetResRefStr(), CExoString("Subtitle") + i + "FrameStart", &m_pSubtitles[nSubtitle].m_nFrameStart) || m_pSubtitles[nSubtitle].m_nFrameStart < 0)
@@ -879,8 +879,8 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
     if (m_pBink)
     {
         m_bPlaying = TRUE;
-        CGameOptions* pGameOptions = g_pAppBase->m_pGameOptions;
-        unsigned int nMovieVolume = pGameOptions->m_nMovieVolume;
+        CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
+        unsigned int nMovieVolume = pGameOptions->GetMovieVolume();
         int nFullVolume = BINK_FULL_VOLUME;
         float fVolume = nMovieVolume * 0.01f;
         if (fVolume > MOVIE_VOLUME_LOUD)
@@ -893,7 +893,7 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
         CreateMovieResources(m_pBink->Width, m_pBink->Height);
         if (s_pMovieTexture)
         {
-            g_pAppBase->m_pControllerRumble->PlayMovieRumblePatterns(cMovie.GetResRefStr());
+            g_pAppBase->GetControllerRumble()->PlayMovieRumblePatterns(cMovie.GetResRefStr());
             return -1;
         }
     }

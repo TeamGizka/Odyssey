@@ -101,7 +101,7 @@ void CGroundPile::PickUp(CCreature* pCreature)
         ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("pickedup", 1.0f, 1, 0.0f, -1.0f, NULL);
         for (CInventorySlot* pSlot = m_cInventory.GetFirst(); pSlot; pSlot = m_cInventory.GetNext())
         {
-            int nItem = pSlot->m_nItemId;
+            int nItem = pSlot->GetItemId();
             unsigned short nCount = pSlot->m_nCount;
             pCreature->AcquireItem(nItem, nCount, FALSE);
         }
@@ -131,7 +131,7 @@ BOOL CGroundPile::Init(CGameObject_Inventory* pInventory, const Vector& vPositio
     {
         CExoString sValue;
         CInventorySlot* pSlot = m_cInventory.GetFirst();
-        g_pRules->m_p2DArrays->GetItemsTable()->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_MODEL, &sValue);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_MODEL, &sValue);
         if (sValue != "")
         {
             m_sModel = sValue;
@@ -140,22 +140,22 @@ BOOL CGroundPile::Init(CGameObject_Inventory* pInventory, const Vector& vPositio
         {
             m_sModel = GROUNDPILE_DEFAULT_MODEL;
         }
-        g_pRules->m_p2DArrays->GetItemsTable()->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_TABLE, &sValue);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(pSlot->GetItemId(), ITEMS_COLUMN_TABLE, &sValue);
         if (sValue == "powerups")
         {
             int nPowerUp;
-            g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ROW, &nPowerUp);
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &m_bUseableByNPC);
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetFLOATEntry(nPowerUp, "GravityRange", &m_fGravityRange);
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "CanUseTransformed", &m_bCanUseTransformed);
+            g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_ROW, &nPowerUp);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &m_bUseableByNPC);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetFLOATEntry(nPowerUp, "GravityRange", &m_fGravityRange);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "CanUseTransformed", &m_bCanUseTransformed);
             int nValue = 0;
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "DurationType", &nValue);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "DurationType", &nValue);
             m_nDurationType = (unsigned char)nValue;
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "Duration", &nValue);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "Duration", &nValue);
             m_nDuration = nValue;
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &nValue);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &nValue);
             m_bUseableByNPC = nValue;
-            g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "CombatOnly", &nValue);
+            g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "CombatOnly", &nValue);
             m_bCombatOnly = nValue;
         }
     }
@@ -171,7 +171,7 @@ BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vec
     m_nDurationType = nDurationType;
     m_nDuration = nDuration;
     m_cInventory.AddItem(nItem, nCount, FALSE);
-    g_pRules->m_p2DArrays->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_MODEL, &sValue);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_MODEL, &sValue);
     if (sValue == "")
     {
         m_sModel = GROUNDPILE_DEFAULT_MODEL;
@@ -180,22 +180,22 @@ BOOL CGroundPile::Init(int nItem, int nCount, const Vector& vPosition, const Vec
     {
         m_sModel = sValue;
     }
-    g_pRules->m_p2DArrays->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TABLE, &sValue);
+    g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, ITEMS_COLUMN_TABLE, &sValue);
     if (sValue == "powerups")
     {
         int nPowerUp;
-        g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ROW, &nPowerUp);
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &m_bUseableByNPC);
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetFLOATEntry(nPowerUp, "GravityRange", &m_fGravityRange);
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "CanUseTransformed", &m_bCanUseTransformed);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_ROW, &nPowerUp);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &m_bUseableByNPC);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetFLOATEntry(nPowerUp, "GravityRange", &m_fGravityRange);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "CanUseTransformed", &m_bCanUseTransformed);
         int nValue = 0;
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "DurationType", &nValue);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "DurationType", &nValue);
         m_nDurationType = (unsigned char)nValue;
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "Duration", &nValue);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "Duration", &nValue);
         m_nDuration = nValue;
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &nValue);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "UseableByNPC", &nValue);
         m_bUseableByNPC = nValue;
-        g_pRules->m_p2DArrays->GetPowerUpTable()->GetINTEntry(nPowerUp, "CombatOnly", &nValue);
+        g_pRules->Get2DArrays()->GetPowerUpTable()->GetINTEntry(nPowerUp, "CombatOnly", &nValue);
         m_bCombatOnly = nValue;
     }
     m_cPositional.SetPosition(vPosition);
@@ -390,7 +390,7 @@ void CGroundPile::Update()
             m_bActive = FALSE;
             ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("disappear", 1.0f, 1, 0.0f, -1.0f, NULL);
         }
-        else if (m_bActive && m_bCombatOnly && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+        else if (m_bActive && m_bCombatOnly && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
         {
             m_bActive = FALSE;
             ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("disappear", 1.0f, 1, 0.0f, -1.0f, NULL);
@@ -412,7 +412,7 @@ void CGroundPile::Update()
                     CMoveDataGroundPile cMoveData(this);
                     cMoveData.m_vDesiredPosition = pPlayer->m_cPositional.m_vPosition;
                     cMoveData.SetDesiredVelocity(fastnormalize(vDirection) * (GROUNDPILE_GRAVITY_SPEED - fastmag(vDirection)));
-                    cMoveData.m_fTime = g_pAppBase->m_fFrameTime;
+                    cMoveData.m_fTime = g_pAppBase->GetFrameTime();
                     cMoveData.m_pArea = pPlayer->GetArea();
                     cMoveData.m_nMoveFlags |= MOVE_FLAG_ALL;
                     CMovementSystem().Move(cMoveData);

@@ -75,7 +75,7 @@ void CCutsceneStuntModelManager::Update(CGameObject* pConversationObject)
     {
         if (m_lStuntModels[i]->m_fAnimationLength > 0.0f)
         {
-            m_lStuntModels[i]->m_fAnimationLength -= g_pAppBase->m_fFrameTime;
+            m_lStuntModels[i]->m_fAnimationLength -= g_pAppBase->GetFrameTime();
         }
         if (m_lStuntModels[i]->m_fAnimationLength < 0.0f && m_lStuntModels[i]->m_bPausingConversation && !m_lStuntModels[i]->m_bProp)
         {
@@ -432,8 +432,8 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
 int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
 {
     CCutsceneStuntModel* pStuntModel = NULL;
-    int bResult = FALSE;
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    BOOL bResult = FALSE;
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         return FALSE;
     }
@@ -480,7 +480,7 @@ int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
 // PC 0x004533F0
 int CCutsceneStuntModelManager::UnloadProp(CExoString& sPropTag)
 {
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         return FALSE;
     }
@@ -524,7 +524,7 @@ int CCutsceneStuntModelManager::UnloadProp(CExoString& sPropTag)
 // PC 0x00453410
 int CCutsceneStuntModelManager::AttachProp(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
     {
         return FALSE;
@@ -566,8 +566,8 @@ int CCutsceneStuntModelManager::AttachProp(CExoString& sPropTag, CExoString& sAt
 // PC 0x00453630
 int CCutsceneStuntModelManager::DetachProp(CExoString& sPropTag)
 {
-    int bResult = FALSE;
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    BOOL bResult = FALSE;
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         return FALSE;
     }
@@ -584,8 +584,8 @@ int CCutsceneStuntModelManager::DetachProp(CExoString& sPropTag)
 // PC 0x004536A0
 int CCutsceneStuntModelManager::SetPropPosition(CExoString& sPropTag, Vector vPosition)
 {
-    int bResult = FALSE;
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    BOOL bResult = FALSE;
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         return FALSE;
     }
@@ -601,8 +601,8 @@ int CCutsceneStuntModelManager::SetPropPosition(CExoString& sPropTag, Vector vPo
 // PC 0x00453720
 int CCutsceneStuntModelManager::SetPropOrientation(CExoString& sPropTag, const Quaternion& qOrientation)
 {
-    int bResult = FALSE;
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    BOOL bResult = FALSE;
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         return FALSE;
     }
@@ -616,10 +616,10 @@ int CCutsceneStuntModelManager::SetPropOrientation(CExoString& sPropTag, const Q
 }
 
 // PC 0x00453770
-int CCutsceneStuntModelManager::PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping)
+int CCutsceneStuntModelManager::PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping)
 {
-    int bResult = FALSE;
-    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    BOOL bResult = FALSE;
+    if (!(g_pAppBase->GetCampaign()->GetHexGridSize() > 0))
     {
         return FALSE;
     }

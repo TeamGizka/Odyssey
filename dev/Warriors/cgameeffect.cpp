@@ -117,13 +117,13 @@ CGameEffect::CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility)
         {
             m_bShowIcon = pParent->m_bShowIcon;
         }
-        m_nID = pParent->m_nID;
+        m_nID = pParent->GetID();
         m_nSubType = pParent->m_nSubType;
-        m_fDuration = pParent->m_fDuration;
+        m_fDuration = pParent->GetDuration();
         m_nExpiryCalendarDay = pParent->m_nExpiryCalendarDay;
         m_nExpiryTimeOfDay = pParent->m_nExpiryTimeOfDay;
-        m_oidCreator = pParent->m_oidCreator;
-        m_nSpellId = pParent->m_nSpellId;
+        m_oidCreator = pParent->GetCreator();
+        m_nSpellId = pParent->GetSpellId();
         m_nEffectiveDamage = pParent->m_nEffectiveDamage;
         m_bScripted = pParent->m_bScripted;
         m_bImmediatePulse = pParent->m_bImmediatePulse;
@@ -440,17 +440,17 @@ void CGameEffect::GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTim
 }
 
 // PC 0x0050FAC0
-void CGameEffect::AddToExpiryTime(float fSeconds, int bShortLimit)
+void CGameEffect::AddToExpiryTime(float fSeconds, BOOL bShortLimit)
 {
     unsigned long nExpiryTimeOfDay = m_nExpiryTimeOfDay;
     CWorldTimer* pTimer;
     if (m_bScripted)
     {
-        pTimer = g_pAppBase->m_pWorldTimer;
+        pTimer = g_pAppBase->GetWorldTimer();
     }
     else
     {
-        pTimer = g_pAppBase->m_pGameTimer;
+        pTimer = g_pAppBase->GetGameTimer();
     }
 
     unsigned long nCalendarDay = 0;
@@ -514,23 +514,23 @@ void CGameEffect::CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists)
     {
         if (m_nID == 0)
         {
-            m_nID = pEffect->m_nID;
+            m_nID = pEffect->GetID();
         }
 
         m_nType = pEffect->m_nType;
         m_nSubType = pEffect->m_nSubType;
         m_bExpose = pEffect->m_bExpose;
         m_bShowIcon = pEffect->m_bShowIcon;
-        m_fDuration = pEffect->m_fDuration;
+        m_fDuration = pEffect->GetDuration();
         m_nExpiryCalendarDay = pEffect->m_nExpiryCalendarDay;
         m_nExpiryTimeOfDay = pEffect->m_nExpiryTimeOfDay;
-        m_oidCreator = pEffect->m_oidCreator;
+        m_oidCreator = pEffect->GetCreator();
         m_nSpellId = pEffect->m_nSpellId;
         m_nEffectiveDamage = pEffect->m_nEffectiveDamage;
         m_bScripted = pEffect->m_bScripted;
         m_bImmediatePulse = pEffect->m_bImmediatePulse;
         m_bKeepBlockEffect = pEffect->m_bKeepBlockEffect;
-        m_fHeartbeatInterval = pEffect->m_fHeartbeatInterval;
+        m_fHeartbeatInterval = pEffect->GetHeartbeatInterval();
         m_nHeartbeatCalendarDay = pEffect->m_nHeartbeatCalendarDay;
         m_nHeartbeatTimeOfDay = pEffect->m_nHeartbeatTimeOfDay;
         m_n2DAEffect = pEffect->m_n2DAEffect;
@@ -585,7 +585,7 @@ BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
     {
         if (pObject && pObject->AsCCreature())
         {
-            if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->m_nCombatState)
+            if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->GetCombatState())
             {
                 bShowFloaties = FALSE;
             }
@@ -752,7 +752,7 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldDWORD(pStruct, m_nEffectiveDamage, "EffectiveDamage");
     }
-    if (m_bExpose != 0)
+    if (m_bExpose)
     {
         pRes->WriteFieldINT(pStruct, m_bExpose, "Exposed");
     }
@@ -773,7 +773,7 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldINT(pStruct, TRUE, "ShowFloaties");
     }
-    if (m_bScripted != 0)
+    if (m_bScripted)
     {
         pRes->WriteFieldINT(pStruct, m_bScripted, "Scripted");
     }
@@ -782,7 +782,7 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldFLOAT(pStruct, fValue, "OverrideDuration");
     }
-    if (m_bImmediatePulse != 0)
+    if (m_bImmediatePulse)
     {
         pRes->WriteFieldINT(pStruct, m_bImmediatePulse, "ImmediatePulse");
     }
@@ -790,7 +790,7 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldDWORD(pStruct, m_nManagedFloatyID, "ManagedFloatyID");
     }
-    if (m_bKeepBlockEffect != 0)
+    if (m_bKeepBlockEffect)
     {
         pRes->WriteFieldINT(pStruct, m_bKeepBlockEffect, "KeepBlockEffect");
     }

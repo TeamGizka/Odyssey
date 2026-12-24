@@ -75,7 +75,7 @@ int CMGObjManager::LoadParams()
     CExoString sBombReticle;
     CExoString sReticle;
     CExoString sShip;
-    int bResult;
+    BOOL bResult;
 
     C2DA* pModels = new C2DA("mgmodels", FALSE);
 
@@ -139,7 +139,7 @@ int CMGObjManager::LoadParams()
 // PC 0x0068F400
 int CMGObjManager::LoadEnemyParams(C2DA* pModels)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     C2DA* pEnemies = new C2DA("mgenemies", FALSE);
 
     if (pEnemies != NULL)
@@ -235,7 +235,7 @@ int CMGObjManager::LoadEnemyParams(C2DA* pModels)
 // PC 0x0068EB70
 int CMGObjManager::LoadWeaponParams(C2DA* pModels)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     CExoString sEntry;
     C2DA* pWeapons = new C2DA("mgweapons", FALSE);
 
@@ -2296,7 +2296,7 @@ bool CMGObjManager::DoDamage(CMGObject* pAttacker, CMGObject* pTarget)
     int nDamage = pAttacker->m_nHitDamage;
     bool bDestroyed = pTarget->TakeDamage(nDamage);
 
-    if (bDestroyed && pTarget->IsPlayerShip() && ((CMGPlayerShip*)pTarget)->m_nLives <= 0)
+    if (bDestroyed && pTarget->IsPlayerShip() && ((CMGPlayerShip*)pTarget)->GetLives() <= 0)
     {
         g_pMiniGame->StopGracefully();
     }

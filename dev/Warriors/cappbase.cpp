@@ -121,8 +121,8 @@ void LtiDebug_CheckMemory();
 extern int WindowActive;
 extern HWND g_hWnd;
 extern CRules* g_pRules;
-extern int g_bBeginScene;
-extern int g_bDrawThisFrame;
+extern BOOL g_bBeginScene;
+extern BOOL g_bDrawThisFrame;
 extern bool g_ShuttingDown;
 extern CAurScene* g_pScene;
 
@@ -150,7 +150,7 @@ const float focusmodesat2 = 0.4f;
 extern const int focusmodefuzzyness = 4;
 static int s_nDemoReboot = 0;
 bool g_bRebootRecovery = false;
-int g_bUseStartWaypoint = 0;
+BOOL g_bUseStartWaypoint = FALSE;
 static float s_fHenchmenRimTime = 0.0f;
 
 // PC 0x00408F90
@@ -179,7 +179,7 @@ void CAppBase::AttachPlayerCreatureToArea(CAurCamera* pCamera)
     if (pPlayer)
     {
         if (pPlayer->GetPlayerControl() == NULL)
-            pPlayer->SetPlayerControl(new CPlayerControlCamRelative(pPlayer->m_oidSelf, pCamera));
+            pPlayer->SetPlayerControl(new CPlayerControlCamRelative(pPlayer->GetId(), pCamera));
         pPlayer->GetPlayerControl()->SetEnabled(TRUE);
         if (m_pGameInput == NULL)
             m_pGameInput = new CInputTypeManager((eInputType)2);
@@ -219,7 +219,7 @@ void CAppBase::DeactivateCombatGUI()
     {
         GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(TRUE);
     }
-    if (GetGuiManager()->m_pPanel100 == NULL)
+    if (GetGuiManager()->GetPanel100() == NULL)
         GetGuiManager()->NewCurrentSelectedObject();
     if (GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) == NULL)
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
@@ -231,7 +231,7 @@ BOOL CAppBase::IsPlayerInCombatState()
 {
     BOOL bInCombatState = FALSE;
     if (m_pCampaign && m_pCampaign->GetPlayerCreature())
-        bInCombatState = m_pCampaign->GetPlayerCreature()->m_nCombatState;
+        bInCombatState = m_pCampaign->GetPlayerCreature()->GetCombatState();
     return bInCombatState;
 }
 
@@ -299,23 +299,23 @@ void CAppBase::GetGlobalSaturation(Vector& vColor, float& fSaturation)
 }
 
 // PC 0x004094C0
-void CAppBase::SetCombatPaused(int bPaused, int bUnpause)
+void CAppBase::SetCombatPaused(BOOL bPaused, BOOL bUnpause)
 {
     m_bCombatPaused = bPaused;
-    if (GetCampaign()->m_pCamera->GetBehavior(-1))
+    if (GetCampaign()->GetCamera()->GetBehavior(-1))
     {
-        if (GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA ||
-            GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+        if (GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA ||
+            GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
         {
             if (bPaused)
             {
-                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera)->m_pObject->SetForceAnimate(true);
-                GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager->m_pFirstPersonCamera->m_pObject->SetForceAnimate(true);
+                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera())->m_pObject->SetForceAnimate(true);
+                GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->m_pFirstPersonCamera->m_pObject->SetForceAnimate(true);
             }
             else
             {
-                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera)->m_pObject->SetForceAnimate(false);
-                GetCampaign()->GetPlayerCreature()->m_pCamTransitionManager->m_pFirstPersonCamera->m_pObject->SetForceAnimate(false);
+                ((CAurBehavior*)GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->GetCombatCamera())->m_pObject->SetForceAnimate(false);
+                GetCampaign()->GetPlayerCreature()->GetCamTransitionManager()->m_pFirstPersonCamera->m_pObject->SetForceAnimate(false);
             }
         }
     }
@@ -333,7 +333,7 @@ void CAppBase::SetCombatPaused(int bPaused, int bUnpause)
 }
 
 // PC 0x00409600
-void CAppBase::SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate)
+void CAppBase::SetRebootInfo(CRebootInfo* pRebootInfo, BOOL bImmediate)
 {
     if (m_pRebootInfo)
         delete m_pRebootInfo;
@@ -392,10 +392,10 @@ void CAppBase::CheckForRebootInfoFromXBox()
             CRebootInfoLoadGame* pLoadGame = new CRebootInfoLoadGame;
             pLoadGame->SetSaveName(sSaveName);
             pLoadGame->m_nBuildType = 0;
-            pLoadGame->m_nGamepad = 0;
+            pLoadGame->SetGamepad(0);
             pLoadGame->m_nLoadMovie = -1;
-            pLoadGame->m_nScreenIndex = 1;
-            pLoadGame->m_nMovieIndex = -1;
+            pLoadGame->SetScreenIndex(1);
+            pLoadGame->SetMovieIndex(-1);
             pLoadGame->m_nMessage = -1;
             SetRebootInfo(pLoadGame, FALSE);
         }
@@ -496,7 +496,7 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
 }
 
 // PC 0x00409EE0
-void CAppBase::StopCombatInput(int bStop)
+void CAppBase::StopCombatInput(BOOL bStop)
 {
     if (IsPlayerInCombatState())
     {
@@ -523,7 +523,7 @@ void CAppBase::StopCombatInput(int bStop)
 }
 
 // PC 0x00409FF0
-void CAppBase::EnableCombatInput(int bEnable)
+void CAppBase::EnableCombatInput(BOOL bEnable)
 {
     if (!bEnable && m_pCombatInput)
     {
@@ -623,7 +623,7 @@ int CAppBase::ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, u
 }
 
 // PC 0x0040A760
-void CAppBase::HideLoad(float fTime, int bFadeIn, int bShowLoadScreen)
+void CAppBase::HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen)
 {
     CPanelHideLoad* pPanel = (CPanelHideLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HIDE_LOAD);
     if (fTime >= 0.0f)
@@ -644,7 +644,7 @@ void CAppBase::HideLoad(float fTime, int bFadeIn, int bShowLoadScreen)
 }
 
 // PC 0x0040A7F0
-void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int bUnused)
+void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, BOOL bUnused)
 {
     float fTimeRate = 1.0f;
     if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
@@ -779,7 +779,7 @@ void CAppBase::UpdateCombatPaused()
         CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
         if (pPlayer->m_nReserved4480 && !pPlayer->m_pCamTransitionManager->GetOrbitCamera()->m_bActive)
         {
-            pPlayer->m_pCamTransitionManager->EndTransition();
+            pPlayer->GetCamTransitionManager()->EndTransition();
             pPlayer->m_nReserved4480 = 0;
         }
 
@@ -788,7 +788,7 @@ void CAppBase::UpdateCombatPaused()
         unsigned int nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
-            if (pCreature->m_nCombatState && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(255))
+            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(255))
             {
                 pCreature->GetAnimBase()->GetModel(255)->SetForceAnimate(false);
                 if (pCreature->GetAnimBase()->GetModel(254))
@@ -819,7 +819,7 @@ void CAppBase::UpdateGamePaused()
     m_nReserved76 = 0;
     if (RenderSystem::CheckDevice())
     {
-        CAurCamera* pCamera = GetCampaign()->m_pCamera;
+        CAurCamera* pCamera = GetCampaign()->GetCamera();
         HandleInputPanic();
         ProcessInput();
         while (g_lControlsToDelete.num)
@@ -870,8 +870,8 @@ void CAppBase::PlayBlockingMovie(const CExoString& sMovie, const CExoString& sCo
     }
     else
     {
-        if (GetCampaign()->m_pCamera)
-            GetCampaign()->m_pCamera->FinishMultistageRender();
+        if (GetCampaign()->GetCamera())
+            GetCampaign()->GetCamera()->FinishMultistageRender();
         if (g_bBeginScene)
         {
             D3DRender::EndScene(TRUE);
@@ -895,7 +895,7 @@ void CAppBase::HandlePotentialReboot()
 {
     if (m_pRebootInfo)
     {
-        int bPresent = !CPreventGameFromDrawing::m_nReferences;
+        BOOL bPresent = !CPreventGameFromDrawing::m_nReferences;
         PreRebootCleanup();
         if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
             UpdateScreen(FALSE, bPresent);
@@ -1043,7 +1043,7 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
 //
 //
 // PC 0x0040CA50
-void CAppBase::Update(int bDrawScene)
+void CAppBase::Update(BOOL bDrawScene)
 {
     if (m_pAIMaster)
         m_pAIMaster->UpdateState();
@@ -1065,7 +1065,7 @@ void CAppBase::Update(int bDrawScene)
                 pPlayer->GetPlayerControl()->Control(m_fFrameTime);
             if (pPlayer->GetPlayerControl())
             {
-                if (pCampaign->m_nHexGridSize > 0 && pCampaign->GetActiveArea()->ShouldCutsceneUpdateRooms())
+                if (pCampaign->GetHexGridSize() > 0 && pCampaign->GetActiveArea()->ShouldCutsceneUpdateRooms())
                 {
                     if (pCampaign->GetActiveArea()->m_nRoom >= 0)
                     {
@@ -1079,7 +1079,7 @@ void CAppBase::Update(int bDrawScene)
                     }
                     else
                     {
-                        int nRoom = pCampaign->GetActiveArea()->GetRoomIndex(g_pAppBase->GetCampaign()->m_pCamera->GetPosition());
+                        int nRoom = pCampaign->GetActiveArea()->GetRoomIndex(g_pAppBase->GetCampaign()->GetCamera()->GetPosition());
                         if (nRoom >= 0)
                         {
                             pCampaign->GetActiveArea()->m_nRoom = nRoom;
@@ -1091,7 +1091,7 @@ void CAppBase::Update(int bDrawScene)
                         }
                     }
                 }
-                else if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                else if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
                 {
                     if (pPlayer->GetRoom() >= 0)
                     {
@@ -1120,7 +1120,7 @@ void CAppBase::Update(int bDrawScene)
     if (!IsPaused() && pCampaign)
         pCampaign->UpdateCamera();
     if (bDrawScene && g_bDrawThisFrame && pCampaign)
-        GetCampaign()->m_pCamera->RenderSceneStage(1);
+        GetCampaign()->GetCamera()->RenderSceneStage(1);
     if (pPlayer && pPlayer->m_bUseAreaTransitions && !pCampaign->m_pMiniGame)
     {
         pPlayer->DetermineRoom();
@@ -1140,7 +1140,7 @@ void CAppBase::Update(int bDrawScene)
         unsigned int nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
-            if (pCreature->m_nCombatState)
+            if (pCreature->GetCombatState())
                 pCreature->UpdateCombatPosition(m_fFrameTime);
         }
         if (pPlayer->m_bCombatAITargetted)
@@ -1176,7 +1176,7 @@ void CAppBase::Update(int bDrawScene)
         CGameObject* pCenter = GetCampaign()->GetGameObject(m_oidDepthOfFieldCenter);
         if (pCenter && pCenter->GetPositional())
         {
-            CAurCamera* pCamera = GetCampaign()->m_pCamera;
+            CAurCamera* pCamera = GetCampaign()->GetCamera();
             CGameObject_Positional* pPositional = pCenter->GetCGameObject_Positional();
             Vector vToCenter = pPositional->GetPosition() - pCamera->GetPosition();
             float fDistance = vToCenter * pCamera->GetLookDir();
@@ -1284,13 +1284,13 @@ void CAppBase::StartServices()
 }
 
 // PC 0x0040BE70
-void CAppBase::SetGamePaused(int bPaused, int bCombatPause)
+void CAppBase::SetGamePaused(BOOL bPaused, BOOL bCombatPause)
 {
     if (m_bCombatPaused)
     {
         if (!bPaused)
         {
-            if (m_pCampaign && m_pCampaign->GetPlayerCreature() && !m_pCampaign->GetPlayerCreature()->m_nCombatState)
+            if (m_pCampaign && m_pCampaign->GetPlayerCreature() && !m_pCampaign->GetPlayerCreature()->GetCombatState())
                 SetCombatPaused(FALSE, FALSE);
             return;
         }
@@ -1486,7 +1486,7 @@ CAppBase::CAppBase()
     m_fEnvironmentSpeed = 1.0f;
     m_bCombatInputEnabled = TRUE;
     m_bThreadedMovie = FALSE;
-    m_bMiniGameScriptRun = 0;
+    m_bMiniGameScriptRun = FALSE;
     m_afReserved60432[0] = 1.0f;
     m_afReserved60432[1] = 1.0f;
     m_afReserved60432[2] = 1.0f;
@@ -2677,9 +2677,9 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
             if (pCreature->m_cFocus.m_fStatCur <= 0.0)
             {
                 // Without focus the creature only shows that it has none
-                if (!CCrustEffect::IsEffectActive(pCreature->m_oidSelf, CRUST_EFFECT_NO_FOCUS, FALSE))
+                if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->m_oidSelf, (EffectLodability)0, -1, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(CRUST_EFFECT_NO_FOCUS, pCreature->GetId(), (EffectLodability)0, -1, TRUE, FALSE, TRUE);
                     CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_FOCUS, TLK_STRREF_NO_FOCUS);
                 }
             }
@@ -2691,7 +2691,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 m_oidFocusCreature = oidCreature;
                 CCreature* pFocusCreature = NULL;
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                if (pPlayer->m_oidSelf == m_oidFocusCreature)
+                if (pPlayer->GetId() == m_oidFocusCreature)
                 {
                     pFocusCreature = pPlayer;
                     pPlayer->m_fFocusTimeFactor = fTimeFactor;
@@ -2706,7 +2706,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
                 for (int i = 0; i < nNumCreatures; i++)
                 {
                     CCreature* pOther = pCampaign->GetTotalCreature(i);
-                    if (pOther->m_oidSelf == m_oidFocusCreature)
+                    if (pOther->GetId() == m_oidFocusCreature)
                     {
                         pFocusCreature = pOther;
                     }
@@ -2838,7 +2838,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
 //
 //
 // PC 0x0040BBC0
-void CAppBase::DeactivateFocusMode(int bInstant, int bForce)
+void CAppBase::DeactivateFocusMode(BOOL bInstant, BOOL bForce)
 {
     if (m_oidFocusCreature != CObjectId::INVALID_ID)
     {
@@ -4314,9 +4314,9 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->CCreature::m_nAppearance = pNewGame->GetAppearance();
                     pPlayer->m_nAppearance = pNewGame->GetAppearance();
                     pPlayer->m_nGender = pNewGame->GetGender();
-                    pPlayer->m_nBody = pNewGame->GetBody();
-                    pPlayer->m_nMind = pNewGame->GetMind();
-                    pPlayer->m_nSpirit = pNewGame->GetSpirit();
+                    pPlayer->SetBody(pNewGame->GetBody());
+                    pPlayer->SetMind(pNewGame->GetMind());
+                    pPlayer->SetSpirit(pNewGame->GetSpirit());
                     pPlayer->SetHealthBase(pNewGame->GetHealth());
                     pPlayer->SetFocusBase(pNewGame->GetFocus());
                     pPlayer->SetChiBase(pNewGame->GetChi());
@@ -4335,7 +4335,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->m_cStyleMapping.m_nCurrentSlot = 0;
                     CExoString sSoundSet;
                     g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
-                    pPlayer->m_sSoundSet = sSoundSet;
+                    pPlayer->SetSoundSet(sSoundSet);
                     E3 = pNewGame->GetBuildType();
                     break;
                 }
@@ -4428,9 +4428,9 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
                     pPlayer->CCreature::m_nAppearance = pQuickStart->GetAppearance();
                     pPlayer->m_nGender = pQuickStart->GetGender();
-                    pPlayer->m_nBody = pQuickStart->GetBody();
-                    pPlayer->m_nMind = pQuickStart->GetMind();
-                    pPlayer->m_nSpirit = pQuickStart->GetSpirit();
+                    pPlayer->SetBody(pQuickStart->GetBody());
+                    pPlayer->SetMind(pQuickStart->GetMind());
+                    pPlayer->SetSpirit(pQuickStart->GetSpirit());
                     pPlayer->SetHealthBase(pQuickStart->GetHealth());
                     pPlayer->SetFocusBase(pQuickStart->GetFocus());
                     pPlayer->SetChiBase(pQuickStart->GetChi());
@@ -4449,7 +4449,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->m_cStyleMapping.m_nCurrentSlot = 0;
                     CExoString sSoundSet;
                     g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
-                    pPlayer->m_sSoundSet = sSoundSet;
+                    pPlayer->SetSoundSet(sSoundSet);
                     E3 = pQuickStart->m_nReserved172;
                     break;
                 }
@@ -4475,7 +4475,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             {
                 if (g_bUseStartWaypoint && sWaypoint.IsEmpty())
                     sWaypoint = "start";
-                pCampaign->SetActiveArea(pPlayer->m_oidSelf.GetArea(), sWaypoint.LowerCase(), pStartGame->GetMovieIndex());
+                pCampaign->SetActiveArea(pPlayer->GetId().GetArea(), sWaypoint.LowerCase(), pStartGame->GetMovieIndex());
             }
             g_pExoSound->SetMusicVolume(g_pAppBase->GetGameOptions()->GetMusicVolume() * 0.01f);
             break;
@@ -4487,7 +4487,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                 GetXbInput()->SetActiveGamepad(pMiniGame->m_nReserved104, 0);
             if (m_pCampaign)
             {
-                m_pCampaign->LaunchMiniGame(pMiniGame->m_nMissionGroup, pMiniGame->m_nScreenIndex, pMiniGame->m_nMovieIndex, pMiniGame->m_bReserved112,
+                m_pCampaign->LaunchMiniGame(pMiniGame->m_nMissionGroup, pMiniGame->GetScreenIndex(), pMiniGame->GetMovieIndex(), pMiniGame->m_bReserved112,
                                             pMiniGame->m_nReserved108, pMiniGame->m_bFromMenu, &pMiniGame->m_nWeapon1, pMiniGame->m_bReturnToGame);
                 if (m_pCampaign->m_pMiniGame)
                     m_pCampaign->m_pMiniGame->SetSaveName(pMiniGame->m_sScratchPath);
