@@ -16858,9 +16858,9 @@ void CCreature::CleanTemporaryStyle(int bForce)
 int CCreature::VerifyDyingIndex(CGameEffect* pEffect)
 {
     int nIndex = pEffect->m_nRowIndex;
-    if (g_pAppBase->m_pCampaign->m_nHexGridSize <= 0 || nIndex == 0 || nIndex == 1 || (!AsCPlayerCreature() && m_bIsHenchman != TRUE))
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 || nIndex == 0 || nIndex == 1 || (!AsCPlayerCreature() && GetIsHenchman() != TRUE))
     {
-        if (AsCPlayerCreature() || m_bIsHenchman == TRUE)
+        if (AsCPlayerCreature() || GetIsHenchman() == TRUE)
         {
             nIndex = 9;
             pEffect->m_nRowIndex = 9;

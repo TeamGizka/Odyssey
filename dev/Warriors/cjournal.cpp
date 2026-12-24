@@ -760,13 +760,13 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
     }
 
     pQuest = new CQuest();
-    pQuest->m_nIndex = m_lstQuests.num;
+    pQuest->m_nIndex = m_lstQuests.GetSize();
     pQuest->m_bMainQuest = pGFF->ReadFieldINT(pStruct, "QuestType", bSuccess, 0);
     lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess, CExoLocString());
     pQuest->m_lsName = lsText;
     lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess, CExoLocString());
     pQuest->m_lsDescription = lsText;
-    cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess, CResRef(""));
+    cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess, "");
     pQuest->m_cResRef = cResRef;
     pQuest->m_bActive = pGFF->ReadFieldINT(pStruct, "QuestActive", bSuccess, 0);
     pQuest->m_bComplete = pGFF->ReadFieldINT(pStruct, "QuestComplete", bSuccess, 0);
@@ -777,10 +777,10 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
     if (!pQuest->m_bComplete)
     {
         int nIndex;
-
+        int nCount;
         pGFF->GetList(&lTaskList, pStruct, "TaskList");
-        int nTasks = pGFF->GetListCount(&lTaskList);
-        for (nIndex = 0; nIndex < nTasks; nIndex++)
+        nCount = pGFF->GetListCount(&lTaskList);
+        for (nIndex = 0; nIndex < nCount; nIndex++)
         {
             pGFF->GetListElement(&cTaskStruct, &lTaskList, nIndex);
 
@@ -818,7 +818,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
             pGFF->GetListElement(&cTaskGroupStruct, &lTaskGroupList, nIndex);
 
             pGFF->GetList(&lTaskIndexList, &cTaskGroupStruct, "TaskIndexList");
-            int nCount = pGFF->GetListCount(&lTaskIndexList);
+            nCount = pGFF->GetListCount(&lTaskIndexList);
 
             CTaskGroup* pTaskGroup = pQuest->AddNewTaskGroup();
             EXOASSERT(pTaskGroup != NULL);
@@ -832,13 +832,13 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
             pTaskGroup->m_pQuest = pQuest;
             pTaskGroup->SetActive(pGFF->ReadFieldINT(&cTaskGroupStruct, "Active", bSuccess, 0));
             pTaskGroup->m_bANDGroup = pGFF->ReadFieldINT(&cTaskGroupStruct, "ANDGroup", bSuccess, 0);
-            pTaskGroup->SetOnComplete(pGFF->ReadFieldCResRef(&cTaskGroupStruct, "OnComplete", bSuccess, CResRef("")));
+            pTaskGroup->SetOnComplete(pGFF->ReadFieldCResRef(&cTaskGroupStruct, "OnComplete", bSuccess, ""));
             pTaskGroup->m_nIdentifier = (short)pGFF->ReadFieldINT(&cTaskGroupStruct, "Identifier", bSuccess, 0);
         }
     }
 
     pQuest->m_bUpdated = pGFF->ReadFieldINT(pStruct, "QuestUpdated", bSuccess, 0);
-    m_lstQuests.Insert(pQuest, m_lstQuests.num);
+    m_lstQuests.Insert(pQuest, m_lstQuests.GetSize());
     return pQuest;
 }
 
