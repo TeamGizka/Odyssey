@@ -2275,9 +2275,10 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
     }
 
     int nAnimation = -1;
+    int nNextMove;
     if (pMoves->GetNumRows() > m_nMaxMoves || pMoves->GetNumRows() < 0)
     {
-        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
+        g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
         return FALSE;
     }
     if (pTarget == NULL || pTarget->GetIsStunnedOrKnockedDown())
@@ -2286,9 +2287,9 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
     }
     else
     {
-        if (pPerformer->GetMainCombatTarget() != pTarget->m_oidSelf)
+        if (pPerformer->GetMainCombatTarget() != pTarget->GetId())
         {
-            pPerformer->SetMainCombatTarget(pTarget->m_oidSelf, TRUE);
+            pPerformer->SetMainCombatTarget(pTarget->GetId(), TRUE);
         }
         pPerformer->ReorientToCombatTarget(pTarget, TRUE, TRUE);
         if (!pCutsceneMove->m_bInterrupts)
@@ -2297,16 +2298,17 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         }
     }
 
+    BOOL bInRange = TRUE;
     if (bInterruptible && pTarget)
     {
         float fDistance = fastmag(pPerformer->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition);
         pMoves->GetINTEntry(nLineNumber, CUTSCENEMOVES_COLUMN_ANIMATION, &nAnimation);
         if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
         {
-            nAnimation += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
+            nAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
         }
-        pPerformer->m_pCombatAI->SetCreatureVariables(pPerformer->m_oidSelf, pTarget->m_oidSelf, TRUE);
-        float fMaxRange = pPerformer->m_pCombatAI->GetMoveMaxRange(nAnimation, nStyle);
+        pPerformer->GetCombatAI()->SetCreatureVariables(pPerformer->GetId(), pTarget->GetId(), TRUE);
+        float fMaxRange = pPerformer->GetCombatAI()->GetMoveMaxRange(nAnimation, nStyle);
         if (fDistance > fMaxRange)
         {
             float fMoveDistance = fDistance - fMaxRange;
@@ -2318,59 +2320,60 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
                     pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE, -1, 2.0f);
                     nSpeed = 3;
                 }
-                pPerformer->m_pCombatAI->m_nCombatSpeed = nSpeed;
+                pPerformer->GetCombatAI()->m_nCombatSpeed = nSpeed;
                 pPerformer->m_bCombatAITargetted = TRUE;
-                pPerformer->m_pCombatAI->MoveCloser(fMoveDistance);
+                pPerformer->GetCombatAI()->MoveCloser(fMoveDistance);
                 pCutsceneMove->m_bWaiting = TRUE;
                 pCutsceneMove->m_bInterruptible = FALSE;
             }
-            delete pMoves;
-            return nAnimation;
+            bInRange = FALSE;
         }
     }
 
-    int anMoves[MOVE_MAX_CHAIN];
-    int nNumMoves = 0;
-    int nNextMove;
-    anMoves[0] = nLineNumber;
-    pMoves->GetINTEntry(nLineNumber, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
-    while (nNextMove != MOVE_ANY && nNextMove != -1)
+    if (bInRange)
     {
-        nNumMoves++;
-        if (nNumMoves >= MOVE_MAX_CHAIN)
+        int anMoves[MOVE_MAX_CHAIN];
+        int nNumMoves = 0;
+        anMoves[0] = nLineNumber;
+        pMoves->GetINTEntry(nLineNumber, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
+        while (nNextMove != MOVE_ANY && nNextMove != -1)
         {
-            break;
+            nNumMoves++;
+            if (nNumMoves >= MOVE_MAX_CHAIN)
+            {
+                break;
+            }
+            anMoves[nNumMoves] = nNextMove;
+            pMoves->GetINTEntry(nNextMove, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
         }
-        anMoves[nNumMoves] = nNextMove;
-        pMoves->GetINTEntry(nNextMove, CUTSCENEMOVES_COLUMN_NEXTMOVE, &nNextMove);
-    }
 
-    BOOL bCombo = FALSE;
-    if (nNumMoves > 0)
-    {
-        bCombo = TRUE;
-    }
-    CCombatAnimationElement cElement;
-    for (; nNumMoves >= 0; nNumMoves--)
-    {
-        pMoves->GetINTEntry(anMoves[nNumMoves], CUTSCENEMOVES_COLUMN_ANIMATION, &nAnimation);
-        if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
+        BOOL bCombo = FALSE;
+        if (nNumMoves > 0)
         {
-            nAnimation += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
+            bCombo = TRUE;
         }
-        cElement.m_nAnimation = nAnimation;
-        cElement.m_bCombo = bCombo;
-        cElement.m_nStyle = nStyle;
-        cElement.m_nStyleLevel = nStyleLevel;
-        cElement.m_nInput = 0;
-        if (!pPerformer->GetCombatAnimation()->QueueCombatAnimation(cElement, TRUE))
+        CCombatAnimationElement cElement;
+        for (; nNumMoves >= 0; nNumMoves--)
         {
-            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
-            break;
-        }
-        if (nNumMoves == 0)
-        {
-            pCutsceneMove->m_nReserved28 = GetLastMoveAnimation(nAnimation, pPerformer);
+            pMoves->GetINTEntry(anMoves[nNumMoves], CUTSCENEMOVES_COLUMN_ANIMATION, &nAnimation);
+            if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
+            {
+                nAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
+            }
+            cElement.m_nAnimation = nAnimation;
+            cElement.m_nStyle = nStyle;
+            cElement.m_nStyleLevel = nStyleLevel;
+            cElement.m_nInput = 0;
+            cElement.m_bCombo = bCombo;
+            if (!pPerformer->GetCombatAnimation()->QueueCombatAnimation(cElement, TRUE))
+            {
+                g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
+                break;
+            }
+            if (nNumMoves == 0)
+            {
+                pCutsceneMove->m_nReserved28 = GetLastMoveAnimation(nAnimation, pPerformer);
+            }
         }
     }
     delete pMoves;

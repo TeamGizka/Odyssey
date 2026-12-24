@@ -123,6 +123,7 @@ public:
 
     CAnimMoveStorage* GetMoveByIndex(int nIndex);
     int LoadAnimArrayImage(unsigned char* pImage);
+    int GetNumMoves() const { return m_nNumMoves; }
 
     CAnimMoveStorage* m_pMoves;             // +0
     int m_nNumMoves;                        // +4
