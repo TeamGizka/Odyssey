@@ -175,10 +175,7 @@ public:
     virtual void DisableVisibilityGraph();
     virtual int SaveVisibility(char* sLayout, char* sVisibility);
     virtual int LoadVisibility(char* sName);
-#ifdef _XBOX
-
     void ClearVisibility();
-#endif
 
     virtual void RenderGobFirst(CAurObject* pObject);
     virtual void RenderGobLast(CAurObject* pObject);
@@ -305,6 +302,7 @@ public:
     List<Gob*> m_lstAnimatedObjects;
 
     Gob m_SceneRoot;
+    void RenderFogOfWarBoxes();
 };
 
 CAurScene* NewCAurScene(char* sName);

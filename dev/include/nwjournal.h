@@ -116,6 +116,7 @@ public:
     void Destroy(const CExoString& sName);
 
     CExoArrayList<SJournalEntry> m_lstEntries;
+    void CopyEntries(CSWSJournal*);
 };
 
 extern int g_nJournalSortType;

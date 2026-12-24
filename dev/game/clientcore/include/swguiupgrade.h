@@ -244,6 +244,7 @@ public:
     CSWGuiSwoopUpgrade(CSWGuiManager*);
 
     static const CSWGuiUpgrade::SlotInfo SWOOP_SLOT_INFO[NUM_SWOOP_SLOTS];
+    void OnCloseSwoopUpgrade(CSWGuiControl*);
 };
 
 class CSWGuiUpgradeItemSelect : public CSWGuiPanel
@@ -513,6 +514,7 @@ public:
 #endif
     CSWGuiCreateItem(CSWGuiManager*, OBJECT_ID);
     virtual void OnPanelAdded();
+    int GetItemSellValue(CSWSItem*);
 };
 
 class CSWGuiCreateMedicalItem : public CSWGuiPanel
@@ -620,6 +622,7 @@ public:
     void InitializeStoreType();
     CSWGuiCreateMedicalItem(CSWGuiManager*, OBJECT_ID);
     virtual void OnPanelAdded();
+    int GetItemSellValue(CSWSItem*);
 };
 
 class CSWUpgradeItemEntry : public CSWGuiButton

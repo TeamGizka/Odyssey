@@ -237,6 +237,7 @@ public:
 
     BOOL m_bInventoryOpening;
     CSWSTrigger* m_pTrapTrigger;
+    void ApplyComputerSpikeBonus(unsigned long);
 };
 
 #endif

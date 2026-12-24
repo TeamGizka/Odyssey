@@ -233,9 +233,7 @@ public:
     void AxisAcceleration(const Vector& vAxis, float fScale);
     void UpdateAxis(Vector& vAxis, float fScale);
     void UpdateMouse(float fDeltaX, float fDeltaY, float fTimeStep);
-#ifdef _XBOX
     void UpdateJoystick(float fX, float fZ, float fTimeStep);
-#endif
     void Control(float fTimeStep);
     void Go();
     int GetEnemy(int nIndex);
@@ -311,6 +309,11 @@ public:
     C2DA* m_pSwoopUpgrade2DA;
     int m_anSwoopUpgrades[6];
     float m_fJumpSpeed;
+    void RemoveBullet(CAurObject*);
+    void Resume();
+    void SetupSwoopUpgrades();
+    void Stop();
+    void UpdateBulletParent(CSWTrackFollower*);
 };
 
 #include <aurpointer.h>
@@ -621,6 +624,8 @@ public:
 
     CSWMGBullet m_lastBulletFired;
     int m_nDamage;
+    void ClearModels();
+    void Resume();
 };
 
 class CSWMGObstacle : public CSWMiniGameObject
@@ -784,6 +789,7 @@ public:
     CExoArrayList<CAurObject*> m_lstGuns;
     CSWMGBullet m_bullet;
     CSWTrackFollower* m_pFollower;
+    CAurObject* GetGun(int);
 };
 
 class CSWMGTargettingGunBank : public CSWMGGunBank

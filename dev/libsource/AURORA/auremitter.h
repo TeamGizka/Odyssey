@@ -327,8 +327,8 @@ public:
     bool IsRandom();
     bool IsTinted();
     unsigned char UsesDepthTexture();
-#ifdef _XBOX
     bool IsSplat();
+#ifdef _XBOX
     unsigned char IsDepthTexture();
 #endif
 

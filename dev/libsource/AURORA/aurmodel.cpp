@@ -4804,7 +4804,6 @@ const char* purgemodels(char* sCommand)
 }
 #endif
 
-#ifdef _XBOX
 void MdlNodeTriMesh::InternalDestructor()  // Xbox 0x002B3FE0
 {
     MdlNode::InternalDestructor();
@@ -4829,7 +4828,6 @@ void MdlNodeAABB::InternalDestructor()  // Xbox 0x002B3FE0
 {
     MdlNodeTriMesh::InternalDestructor();
 }
-#endif
 
 // Dead code: not in the PC executable
 int MdlNode::IsMdlNodeAABB()

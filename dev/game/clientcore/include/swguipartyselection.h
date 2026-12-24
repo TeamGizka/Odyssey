@@ -156,6 +156,7 @@ public:
     BOOL m_bCanChangeParty;
     unsigned long m_nCannotChangeStrRef;
 #endif
+    void OnEnterDone(CSWGuiControl*);
 };
 
 #endif

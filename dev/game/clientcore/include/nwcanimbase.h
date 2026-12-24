@@ -275,6 +275,7 @@ public:
     float m_fLean;
     int m_nPoweredAnimations;
     Quaternion m_qGroundTilt;
+    Vector GetCutsceneDummyPosition();
 };
 
 class CAurObject;

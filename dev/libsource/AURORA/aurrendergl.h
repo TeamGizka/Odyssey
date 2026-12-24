@@ -1401,6 +1401,28 @@ public:
         glEnd();
     }
 
+    static void BloomFilterFromTextureATI(HDC, HGLRC, float, float, unsigned int, float, float);
+    static PBUFFERARB* CreatePBufferRectangle(int, int);
+    static void DrawElementStreamQuads(Aurora::AuroraPrimitiveTypes, unsigned int, unsigned int, bool);
+    static void DrawElementsInShadow(int, unsigned long, int);
+    static void FinishUpSkinnedVertexArrays(unsigned long, unsigned long, unsigned long, unsigned long);
+    static int GetPoolSize(unsigned long);
+    static void GetStencilBits(int*);
+    static void GetVertexArraysInfoRef(void*);
+    static void RefreshTemporary(unsigned long, unsigned long);
+    static void RenderObjectsV(Aurora::AuroraPrimitiveTypes, unsigned int, unsigned int, unsigned long);
+    static void RenderObjectsVCQuads(unsigned long, int, int);
+    static void RenderObjectsVNTCQuad(unsigned long, unsigned long, unsigned long, unsigned long, int);
+    static void RenderObjectsVTN(Aurora::AuroraPrimitiveTypes, unsigned long, int);
+    static void RenderObjectsVTNQuadStrip(unsigned long, int);
+    static void RenderObjectsVTQuadStrip(unsigned long, int);
+    static void SetFogModef(Aurora::AuroraEnableEnums, float);
+    static void SetFogModev(Aurora::AuroraEnableEnums, Vector&);
+    static void SetupGrassBuffers(unsigned int, int);
+    static void SwapBuffers(HDC);
+    static void UpdateFogValuesBumped(unsigned long, const Vector&, float, MdlNodeTriMesh*);
+    static void UpdateHalfAngleVectorsBumped(unsigned long, const Vector&, const Vector&, MdlNodeTriMesh*);
+    static void UpdateLightVectorsBumped(unsigned long, const Vector&, MdlNodeTriMesh*);
 };
 
 inline void GLRender::Clear(unsigned long nFlags)

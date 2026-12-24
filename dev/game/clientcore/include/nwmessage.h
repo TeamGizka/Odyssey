@@ -1069,9 +1069,6 @@ public:
     BOOL SendServerToPlayerChatStrRefMessage(unsigned char nType,
                                              OBJECT_ID oidSpeaker,
                                              unsigned long nStrRef);
-    BOOL SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
-                                             OBJECT_ID oidObject,
-                                             CExoString* pSound);
     BOOL SendServerToPlayerQuickChatMessage(OBJECT_ID oidSpeaker,
                                             unsigned short nQuickChat);
 

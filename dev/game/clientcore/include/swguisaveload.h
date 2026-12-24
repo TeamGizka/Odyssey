@@ -74,10 +74,10 @@ public:
     void ShowTooManyCloudSavesDialog();
     void SwapSteamCloudSaves();
 #endif
+    void ReloadGamesList(CSWGuiControl* pControl);
 #ifdef _XBOX
     void UpdateFreeBlocks();
     void ShowSaveError(unsigned long nStrRef);
-    void ReloadGamesList(CSWGuiControl* pControl);
     void CorruptGame(CSWGuiControl* pControl);
     void LaunchDashboard(CSWGuiControl* pControl);
     void PromptLaunchDashboard(CSWGuiControl* pControl);
@@ -131,6 +131,7 @@ public:
     static const unsigned long STRREF_SAVE_GAME = 1588;
     static const unsigned long STRREF_LOAD = 1589;
     static const unsigned long STRREF_LOAD_GAME = 1585;
+    void FinishSave(CSWGuiControl*);
 };
 
 #ifndef _XBOX

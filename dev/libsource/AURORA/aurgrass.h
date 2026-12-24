@@ -81,6 +81,7 @@ public:
     void BuildGrassPolys();
     void ReloadColor();
     void SetMinDistanceSquared(float fDistanceSquared);
+    void CreateTriangleGrass(const Vector&, const Vector&, const Vector&, int, int, RenderVertexV*, float*);
 };
 
 class CAurTriangleListElem

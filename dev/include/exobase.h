@@ -115,6 +115,8 @@ public:
     CExoString SubString(int nStart, int nCount = -1) const;
     CExoString LowerCase() const;
     CExoString UpperCase() const;
+    BOOL operator<(const char* szString) const;
+    BOOL operator>(const char* szString) const;
 };
 
 class CSWSObjectActionNode;
@@ -448,9 +450,7 @@ public:
     unsigned long Read(CExoString& text, unsigned long count);
     void ReadAsync(void* data, unsigned long size, unsigned long count);
     BOOL ReadAsyncComplete();
-#ifdef _XBOX
     unsigned long ReadAsyncBytesRead();
-#endif
     unsigned long Write(const void* data, unsigned long size,
                         unsigned long count);
     unsigned long Write(const char* text);
@@ -581,10 +581,7 @@ public:
     CExoAliasList();
     ~CExoAliasList();
     void Add(const CExoString& sAlias, const CExoString& sPath);
-#ifdef _XBOX
-
     void ChangePath(const CExoString& sAlias, const CExoString& sPath);
-#endif
     void Clear();
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength = 0) const;
@@ -1197,6 +1194,7 @@ public:
     };
     CExoSound(unsigned char n2DVoices, unsigned char n3DVoices, int nEAXMode,
               BOOL bA3D);
+    void SetEnvironmentEffectLevel(float fLevel);
 #ifdef _XBOX
 
 
@@ -1205,7 +1203,6 @@ public:
     void SetRollOffFactor(float fFactor);
     void SetSpeakerType(char nSpeakerType);
     void EnableEnvironmentEffects(BOOL bEnabled);
-    void SetEnvironmentEffectLevel(float fLevel);
 #endif
     ~CExoSound();
     int Play3DOneShotSound(const CResRef& cResRef, Vector vPosition,
@@ -1263,15 +1260,13 @@ public:
     static const int CEXOSOUND_MODE_LOSTFOCUS;
     static const int CEXOSOUND_MODE_GAINFOCUS;
     static const int CEXOSOUND_MODE_GENERIC;
-    static const int CEXOSOUND_MODE_NORMAL;
-    static const int CEXOSOUND_MODE_PAUSED;
-    static const int CEXOSOUND_MODE_FADEOUT;
-    static const int CEXOSOUND_MODE_FADEIN;
     static const int CEXOSOUND_MODE_MUTE;
     static const int CEXOSOUND_MODE_PAUSE;
     static const int CEXOSOUND_MODE_PAUSE_ALL;
     static const int CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC;
     static const unsigned char CMAX_VOLUME;
+    void StartDuckingMusicAndAmbientSounds();
+    void StopDuckingMusicAndAmbientSounds();
 };
 
 extern CExoSound* g_pExoSound;
@@ -1325,8 +1320,8 @@ public:
     unsigned char GetPriorityGroup();
     void SetReverbEnabled(BOOL bEnabled);
     CResRef GetFilePlaying();
-#ifdef _XBOX
     BOOL IsStreamingMusicForMovie();
+#ifdef _XBOX
 
 
     void SetPitchVariance(float fVariance);

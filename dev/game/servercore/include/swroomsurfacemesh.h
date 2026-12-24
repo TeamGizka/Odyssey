@@ -105,7 +105,6 @@ public:
     BOOL SetEdgeVertex(int nEdge, Vector& vVertex);
     BOOL GetEdgeVertices(int nEdge, Vector& vFirst, Vector& vSecond);
     int FindTriangle(const Vector& vPosition, BOOL bWalkable, Vector vDirection);
-    int GetSurfaceMaterial(float fX, float fY, float fZ);
     int GetSurfaceMaterial(Vector vPosition);
     int GetSurfaceMaterialWalkCheckOnly(Vector vPosition);
     void SetOrientation(const Quaternion& qOrientation);
@@ -160,6 +159,7 @@ public:
     int m_nWalkableMaterialMask;
     int m_nWalkCheckMaterialMask;
     int m_nAllMaterialsMask;
+    int GetAdjacentEdge(int);
 };
 
 class CSWRoomSurfaceMeshAABBNode

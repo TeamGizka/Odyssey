@@ -41,6 +41,7 @@ public:
     unsigned long m_nLanguageId;
     unsigned long m_nSize;
     char* m_pText;
+    void AddToSig(void*);
 };
 
 class CERFKey
@@ -66,6 +67,7 @@ public:
     unsigned long m_nID;
     unsigned short m_nType;
     unsigned short m_nUnused;
+    void AddToSig(void*);
 };
 
 class CERFRes
@@ -89,6 +91,7 @@ public:
     unsigned long m_nOffset;
     unsigned long m_nSize;
     unsigned char* m_pData;
+    void AddToSig(void*);
 };
 
 class CERFFile
@@ -158,6 +161,8 @@ public:
     unsigned long m_nCurEntry;
     unsigned long m_nFileSize;
     CExoString m_sFileName;
+    BOOL ExportFiles(const CExoString&, void*, int (*)(int, int, int, int), int, int);
+    BOOL ReadData(const CExoString&);
 };
 
 #endif

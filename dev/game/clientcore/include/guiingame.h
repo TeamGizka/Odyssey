@@ -458,9 +458,9 @@ public:
                           float fHeight, unsigned long nWaitFlags, int nVideoEffect);
     BOOL IsInDialog(OBJECT_ID oidObject);
     void EndDialogCamera();
+    void ShowAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
 #ifdef _XBOX
 
-    void ShowAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     OBJECT_ID GetAreaTransitionObject();
 
 #else
@@ -731,6 +731,17 @@ public:
     BOOL IsFadingInDialog();
     void AddReceivedItemToList(const CExoLocString& sName) { m_aItemsReceived.Add(sName); }  // Xbox 0x00203660
     void SetKeepStealthInDialog(BOOL bKeep) { m_bKeepStealthInDialog = bKeep; }
+    BOOL IsCameraAnimationPlayingInDialog();
+    BOOL GetAreaTransitionVisible();
+    CGuiInGameMessage* GetCombatMessage();
+    void HideBarkBubble();
+    void HideDebugMenu();
+    void IncrementStartConversation();
+    void PreloadMaps();
+    void SetGuiInGameInventoryDirty(int);
+    void ShowLoadModuleDebugMenu();
+    void ShowPowersFeatsSkillsDebugMenu();
+    void ToggleSWGui();
 };
 
 #include "swgui.h"

@@ -196,6 +196,7 @@ public:
     void RemoveFromArea();
     void AddToArea(CSWSArea*, float, float, float, BOOL bRunScripts = TRUE);
     BOOL LoadDoorExternal(CResGFF*, CResStruct*, BOOL);
+    CSWCDoor* GetClientDoor();
 };
 
 #endif

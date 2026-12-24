@@ -144,6 +144,7 @@ public:
     int FindClosestPartyMemeber_Target();
     int FindFurthestPartyMemeber_Target();
     void ProcessPoint(const Vector& vPosition, float fFacing, float fTime);
+    void SetPathData(int, const Vector&, float);
 };
 
 class CSWParty

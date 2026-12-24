@@ -90,6 +90,8 @@ public:
     void SetDefaultGamma();
     void SetDefaultMouseSen();
     void SetDefaultOptions();
+    void SetHideFadeGeometryMode(unsigned char nMode);
+    void SetNumShadowLights(unsigned char nLights);
 #ifdef _XBOX
 
     void LoadFromGFF(CResGFF* pGFF, CResStruct* pStruct);
@@ -100,8 +102,6 @@ public:
     void GetOptionsData(struct KOTOR_LAUNCH_OPTIONS_DATA* pData);
 
 
-    void SetHideFadeGeometryMode(unsigned char nMode);
-    void SetNumShadowLights(unsigned char nLights);
     void SetVSyncEnabled(BOOL bEnabled);
     void SetAnisotropicFiltering(BOOL bEnabled);
     void SetEnableShinyWater(BOOL bEnabled);
@@ -293,6 +293,10 @@ public:
     float m_fKeyboardCameraAcceleration;
     float m_fKeyboardCameraDeceleration;
 #endif
+    void SetActionFeedbackMode(unsigned char nMode);
+    void SetAllMoviesShown();
+    void SetScreenRes(unsigned char);
+    void SetTexCon(unsigned long);
 };
 
 extern CSWGuiManager* g_pGuiMan;

@@ -183,6 +183,8 @@ public:
 
     SafePointer<CAurTexture> m_pReferenced;
     int m_bEnvironmentMapped;
+    void SetAlphaMean(float);
+    void SetFilter(bool);
 };
 
 class CAurTextureBasic : public CAurTexture
@@ -279,10 +281,10 @@ public:
     int m_nMemorySize;
     bool m_b3D;
 
+    void CalculateHashID();
 #ifdef _XBOX
 
     void ReduceToLevel();
-    void CalculateHashID();
 #endif
     void CheckAttributes();
     int CanDownSampleFurther();

@@ -94,9 +94,9 @@ public:
     BOOL IsModalKeyDown_Ctrl();
     BOOL IsModalKeyDown_Alt();
     int GetLastCapturedKeyboardKey();
+    void SetEventNonRepeatable(unsigned long nEvent);
 #ifdef _XBOX
 
-    void SetEventNonRepeatable(unsigned long nEvent);
     int GetAutoCalInfo();
     int GetPortBinding();
     int SetAutoCalInfo(unsigned long nFlags);
@@ -256,6 +256,12 @@ public:
     static const int JOYSTICK_BUTTON13;
     static const int JOYSTICK_BUTTON14;
     static const int JOYSTICK_BUTTON15;
+    int GetNumberJoysticks();
+    BOOL IsJoystickActive();
+    void CreateNewEventInClass(unsigned long, int, unsigned long, int, unsigned long, unsigned long);
+    void ClearKeyboardEvents();
+    void ClearMouseEvents();
+    void DumpEventsToFile(CExoFile*);
 };
 
 #endif

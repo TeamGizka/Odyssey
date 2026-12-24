@@ -237,6 +237,9 @@ public:
     BOOL m_bCaptureKeyboardKeys;
     int m_nLastSetMouseDownState;
 #endif
+    void ClearKeyboardEvents();
+    void ClearMouseEvents();
+    void DumpEventsToFile(CExoFile*);
 };
 
 #endif

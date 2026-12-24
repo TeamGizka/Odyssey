@@ -109,6 +109,7 @@ public:
     float m_fFadeLength;
     float m_fFadeTime;
     BOOL m_bFadeIn;
+    void Reset();
 };
 
 class CSWGuiDialogTop : public CSWGuiPanel
@@ -120,6 +121,8 @@ public:
     void SetReply(const CExoString& sReply);
 
     CSWGuiLabel m_lblReply;
+    void HandleButtonChoice(CSWGuiControl*);
+    void SetReplies(int, CExoString*);
 };
 
 class CSWGuiDialogCinematic : public CSWGuiDialog
@@ -182,6 +185,7 @@ public:
     CSWGuiLabel m_lblBar[10];
 #endif
     CExoSoundSource* m_pSound;
+    void HandleButtonChoice(CSWGuiControl*);
 };
 
 class CSWGuiDialogComputerCamera : public CSWGuiDialog

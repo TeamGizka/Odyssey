@@ -361,9 +361,7 @@ public:
     unsigned short GetLoopingAnimation();
     BOOL EnableBumpedOutShell(CResRef cShell, float fScale);
     BOOL DisableBumpedOutShell();
-#ifdef _XBOX
     BOOL SetMotionBlur(BOOL bMotionBlur);
-#endif
     void EnableDistortion();
     void DisableDistortion();
     BOOL RestoreEnvMap();
@@ -410,6 +408,8 @@ public:
     void SetObjectVisibilityOnSetArea(CSWCArea* pArea);
 
     void MenuActionUseSecuritySpike(OBJECT_ID oidItem, CSWCCreature* pCreature);
+    Vector GetCutsceneDummyPosition();
+    void RemoveAnimation(unsigned short);
 };
 
 #endif

@@ -750,10 +750,9 @@ public:
 #endif
 
     unsigned long m_nVertexDataOffset;
+    void InternalDestructor();
 #ifndef _XBOX
     Vector* m_pVertexPositions;
-#else
-    void InternalDestructor();
 #endif
     void BuildNeighborLists();
     void InternalGenVertices();
@@ -781,9 +780,7 @@ public:
     float m_fTightness;
     float m_fPeriod;
     Vector* m_pVertexPositions;
-#ifdef _XBOX
     void InternalDestructor();
-#endif
     void InternalGenVertices();
     void InternalRemoveTemporaryArrays();
     void InternalPostProcess();
@@ -1092,9 +1089,7 @@ public:
     AABB* m_pAABB; Part* InternalCreateInstance(Gob*);
     ~MdlNodeAABB(); MdlNodeAABB(char*);
     void InternalParseField(char*);
-#ifdef _XBOX
     void InternalDestructor();
-#endif
 };
 class MdlNodeAnimMesh : public MdlNodeTriMesh
 {
@@ -1111,9 +1106,7 @@ public:
     void InternalGenVertices(); void InternalRemoveTemporaryArrays();
     Part* InternalCreateInstance(Gob*);
     ~MdlNodeAnimMesh(); MdlNodeAnimMesh(char*);
-#ifdef _XBOX
     void InternalDestructor();
-#endif
     MdlNode* InternalConJoin();
     void InternalParseField(char*);
     void InternalControl(Part*, float, float, float);
@@ -1206,8 +1199,8 @@ public:
     int m_nSkinWeightOffset;
     int m_nBoneIndexOffset;
 
-#ifdef _XBOX
     void InternalDestructor();
+#ifdef _XBOX
     short* m_pfBoneMap;
 #else
     float* m_pfBoneMap;

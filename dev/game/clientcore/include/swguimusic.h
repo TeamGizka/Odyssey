@@ -97,6 +97,7 @@ public:
     int m_nVolume;
     BOOL m_bPlanetUnlocked[TITLEMUSIC_NUM_PLANETS];
 #endif
+    void OnEnterSlider(CSWGuiControl*);
 };
 
 #endif

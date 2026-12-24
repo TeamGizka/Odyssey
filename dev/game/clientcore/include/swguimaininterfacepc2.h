@@ -160,6 +160,7 @@ public:
 #else
     void Initialize(CSWGuiMainInterface* pMainInterface, int nAction);
 #endif
+    void SetSelected(bool);
 };
 
 #ifndef _XBOX
@@ -255,11 +256,11 @@ public:
     short m_nEndX;
     unsigned char m_nBuffCount;
     unsigned char m_nDebuffCount;
+    void SetupGoto(int nPosition, int nCount, CSWGuiManager* pManager);
 #ifndef _XBOX
     BOOL m_bToolTipDirty;
 #else
     Vector m_vBackColor;
-    void SetupGoto(int nPosition, int nCount, CSWGuiManager* pManager);
 #endif
     void Adjust(float);
     void DrawStack(float fElapsed, BOOL bLarge, BOOL bBuff);
@@ -705,6 +706,14 @@ public:
 #else
     void ResetPartyMemberItemUse();
 #endif
+    void CombatEffectivenessIncreased(CSWSCreature*);
+    void CombatEffectivenessReduced(CSWSCreature*);
+    void Quicksave(CSWGuiControl*);
+    int GetActionByIndex(int);
+    int GetActionsFromActionIndex(int, int&, unsigned long*);
+    void HandleButtonAction(CSWGuiControl*);
+    void HandleButtonAction(int, int);
+    BOOL HasForceResistance(CSWSCreature*);
 };
 
 #endif

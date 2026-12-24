@@ -174,6 +174,7 @@ public:
         MESSAGE_DISPLAY_COMBAT = 2,
         MESSAGE_DISPLAY_EFFECTS = 3
     };
+    void SetNewFilter();
 };
 
 class CSWGuiStatusSummary : public CSWGuiPanel
@@ -497,6 +498,7 @@ public:
     unsigned long m_bRestoreSelection : 1;
     unsigned long m_bUpdateUseItem : 1;
     unsigned long m_bUpdateItems : 1;
+    void UpdatePlayerStats();
 };
 #endif
 

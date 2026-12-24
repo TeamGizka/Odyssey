@@ -139,6 +139,7 @@ public:
     unsigned long m_nLastUpdateDay;
     unsigned long m_nLastUpdateTime;
     BOOL m_bStreaming;
+    CSWSSoundObject* GetServerSoundObject();
 };
 
 #endif

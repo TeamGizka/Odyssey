@@ -53,6 +53,7 @@ public:
     short m_nArmorClass;
     CCombatInformation* m_pCombatInformation;
     unsigned char* m_pSkillRanks;
+    BOOL HasFeat(unsigned short);
 };
 
 #endif

@@ -230,6 +230,12 @@ public:
     Vector m_vColor;
     CSWGuiBorder* m_pBorder;
     char m_nOpenSound;
+    void BringControlForward(CSWGuiControl*);
+    void BringControlToFront(CSWGuiControl*);
+    void ClearControls();
+    void RemoveControl(CSWGuiControl*);
+    void SendControlBack(CSWGuiControl*);
+    void SendControlToBack(CSWGuiControl*);
 };
 
 class CSWGuiDynamic : public CSWGuiPanel
@@ -434,6 +440,12 @@ public:
     void Draw(float fElapsed);
     void Update(float fElapsed);
     void SetGuiScale(float fScale);
+    void StoreMouseForMouseTeleportingToButtons();
+    void RestoreMouseForMouseTeleportingToButtons();
+    void BringPanelForward(CSWGuiPanel*);
+    void BringPanelToFront(CSWGuiPanel*);
+    void SendPanelBack(CSWGuiPanel*);
+    void ShowAllPanels();
 };
 
 #define SWGUI_MESSAGEEVENT_OK 502
@@ -504,6 +516,7 @@ public:
     BOOL m_bFocusOk;
 #endif
     BOOL m_bPausedGame;
+    void SetAllowDismissal(int);
 };
 
 struct CSWGuiTimedControl

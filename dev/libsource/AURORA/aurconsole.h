@@ -36,6 +36,7 @@ public:
     int m_nDataLeft;
     int m_nBufferSize;
     void* m_pResource;
+    void SetupReadBuffer();
 };
 
 extern char returnvalue[];

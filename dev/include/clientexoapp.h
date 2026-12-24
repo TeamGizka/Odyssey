@@ -334,8 +334,6 @@ public:
         GUI_STRING_SEARCH = 48182
     };
     CExoString GetGUIString(unsigned long nStrRef);
-    void GetGUIString(CExoString& sText, unsigned long nStrRef);
-    void GetGUIString(CExoString* pText, unsigned long nStrRef);
     BOOL GetCharacterChangeInProgress();
 
     BOOL ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
@@ -445,11 +443,11 @@ public:
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
     void BeginIntro();
     void DisplayMainMenu(BOOL bScanContent);
+    void DisplayStartScreen();
+    void ShutDownLegalScreen();
 #ifdef _XBOX
 
     void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
-    void DisplayStartScreen();
-    void ShutDownLegalScreen();
 #endif
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
     void StopMenuMusic();
@@ -615,10 +613,8 @@ public:
     void SetSoundPausedByCombat(int nPaused);
     void ClearMainMenuPointer();
     void EnableMainMenuIdleTimer();
-#ifdef _XBOX
     unsigned char GetSuperModelSet();
     void SetSuperModelSet(unsigned char nSuperModelSet);
-#endif
     BOOL DontUseThisSetPlayerCreature(OBJECT_ID oidObject);
     void HandleExitGameButton();
     void RemoveMoveToModuleMovies();
@@ -628,6 +624,8 @@ public:
     }
     CClientExoAppInternal* m_pcExoAppInternal;
     int SetDebugMode(int nDebugMode);
+    void InformMoviePlayerOfWindowsPosChanged();
+    void InformMoviePlayerOfWindowsPosChanging(long);
 };
 
 char* SetFramesPerSecond(char* szFrameRate);

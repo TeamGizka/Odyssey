@@ -275,6 +275,7 @@ public:
     short m_nCursorIndex;
     unsigned char m_nAlignmentBits : 8;
 
+    void LoadAlternateFonts(const char*);
 };
 
 CAurGUIImageInternal* NewCAurGUIImage(char* sTexture);

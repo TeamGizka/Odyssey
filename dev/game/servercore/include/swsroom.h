@@ -41,6 +41,7 @@ public:
     CSWRoomSurfaceMesh* m_pWalkMesh;
     CSWRoomSurfaceMesh* GetWalkMesh();
     char m_aUnmapped40[0xC];
+    BOOL ComputeClippedLineSegment(Vector, Vector, Vector&, Vector&, int&);
 };
 
 #endif

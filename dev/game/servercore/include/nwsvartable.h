@@ -192,6 +192,7 @@ public:
     int m_nCollisions;
     int m_nCollisionSteps;
     int m_nMaximumCollisionSteps;
+    void RegressionTest();
 };
 
 #endif

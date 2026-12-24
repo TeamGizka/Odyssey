@@ -444,8 +444,6 @@ public:
     void SetLastInstant(unsigned long nSlot, BOOL bLastInstant);
     BOOL GetLastInstant(unsigned long nSlot);
     OBJECT_ID GetAttackingWeapon(int nAttackType);
-    void SetAppearance(CSWCCreatureAppearance* pAppearance, unsigned char nMode,
-                       BOOL bUpdate);
     void UpdateLookAt();
     virtual unsigned char GetReticlePoint(Vector& vPoint);
     void RotateCreatureToOrientation(const Vector& vOrientation);
@@ -495,7 +493,6 @@ public:
         CG_GESTURE_COUNT = 6
     };
     void CGPauseCycle(float fTimeStep, BOOL bInitialize);
-    void SetInParty(BOOL bInParty, BOOL bFlag);
     int SetInParty(BOOL bInParty);
     void SetOverrideLightsaberState(BOOL bOverride, BOOL bPowered,
                                     BOOL bShowTransition);

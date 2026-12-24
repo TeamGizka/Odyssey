@@ -65,6 +65,10 @@ public:
     CSWGuiLabel m_alblBar[4];
     int m_nDifficulty;
 #endif
+    void OnAutoRun(CSWGuiControl*);
+    void OnEnterSlider(CSWGuiControl*);
+    void OnExitSlider(CSWGuiControl*);
+    void OnMoveMouseSenSlider(CSWGuiControl*);
 };
 
 #endif

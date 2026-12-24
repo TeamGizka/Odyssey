@@ -194,6 +194,7 @@ public:
     CSWGuiButton m_btnBack; CSWGuiButton m_btnDefault; CSWGuiButton m_btnAdvanced;
     CSWGuiLabel m_alblBar[4];
 #endif
+    void OnEnterDefault(CSWGuiControl*);
 };
 
 class CSWGuiOptionsSoundAdvanced : public CSWGuiPanel
@@ -242,6 +243,7 @@ public:
     BOOL m_bForceSoftware;
     BOOL m_bChanged;
     BOOL m_bDiscard;
+    void OnEnterDefault(CSWGuiControl*);
 };
 
 #ifndef _XBOX
@@ -276,6 +278,7 @@ public:
     CSWGuiLabel m_lblMouseSen;
     CSWGuiOptionsCheckbox m_cbRevButtons;
     CSWGuiLabel m_alblBar[4];
+    void OnEnterSlot(CSWGuiControl*);
 };
 #endif
 
@@ -343,6 +346,8 @@ public:
     CSWGuiLabel m_alblBar[4];
     BOOL m_bReInitPending;
     BOOL m_bInGame;
+    void OnEnterDefault(CSWGuiControl*);
+    void OnForceSpeed(CSWGuiControl*);
 };
 
 class CSWGuiOptionsGraphicsAdvanced : public CSWGuiPanel
@@ -423,6 +428,7 @@ public:
     BOOL m_bDiscard;
     BOOL m_bChanged;
     CSWGuiOptionsGraphics* m_pGraphics;
+    void OnEnterDefault(CSWGuiControl*);
 };
 
 #endif

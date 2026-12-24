@@ -238,6 +238,7 @@ public:
     float m_fDesiredPitch;
 
 #endif
+    void SetCombatCamera(CAurObject*);
 };
 
 class CSWCameraFreeLook : public CSWBehaviorCamera
@@ -277,6 +278,8 @@ public:
 #ifndef _XBOX
     CSWRK4Acceleration m_integrator;
 #endif
+    void ChangeTarget(CAurObject*, int);
+    void SaveCameraSettings(CCameraSettings&);
 };
 
 class CSWCameraDeath : public CSWBehaviorCamera

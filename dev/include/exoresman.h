@@ -179,6 +179,7 @@ public:
 
     static char RETURN_BUFFERS[4][17];
     static int s_nCurBufferIndex;
+    BOOL operator==(const CExoString& sString) const;
 };
 
 
@@ -1531,6 +1532,7 @@ public:
 
 
     unsigned char m_nAsyncLoadedFlags;
+    unsigned long SpaceUsedBySaveGames();
 };
 
 

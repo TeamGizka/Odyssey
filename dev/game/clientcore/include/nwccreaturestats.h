@@ -54,6 +54,8 @@ public:
     unsigned char m_nDomain2;
     unsigned char m_nClass;
     unsigned char m_nLevel;
+    int GetMenuInfoCount(unsigned long);
+    BOOL GetMenuInfo(CExoArrayList<CSWGuiInterfaceAction>&, unsigned long, unsigned long, unsigned long, int, unsigned long, float, int, int, int, int, int, int, char);
 };
 
 class CSWCCreatureStats

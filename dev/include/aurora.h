@@ -181,6 +181,7 @@ public:
     virtual bool IsRenderingEnabled() = 0;
     void AnimateExternal(float);
 
+    void DieWithoutParent();
 };
 
 class Vector;
@@ -606,6 +607,8 @@ public:
     static CAuroraModelX* GetModelX(CExoString const&);
     static CExoLinkedList<CAuroraModel> m_lstRequestedModel;
     static CExoString m_pCurrentTexturePack[4];
+    BOOL IsSupportedResolution(unsigned long, unsigned long);
+    BOOL IsValidResolution(unsigned long, unsigned long);
 };
 
 class PostedString

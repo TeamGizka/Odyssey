@@ -386,6 +386,11 @@ public:
 #ifndef _XBOX
     CExoString m_sSaveGameName;
 #endif
+    void ChangePlayerGameObject(unsigned long);
+    void DebugValidatePosition(unsigned long, unsigned long, const Vector&);
+    BOOL GetLoadMinGlobalRim();
+    void KillActiveCharacter();
+    void MoveCreatureToPosition(unsigned long, const Vector&, unsigned long);
 };
 
 #ifndef _XBOX

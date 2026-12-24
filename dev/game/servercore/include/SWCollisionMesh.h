@@ -127,10 +127,8 @@ public:
     void GetVertex(int nVertex, Vector* pvVertex);
     void GetFaceVertex(int nIndex, int nCorner, Vector& vVertex);
     int RenderMesh(int nFlag, unsigned long nColor, unsigned long nMask);
-#ifdef _XBOX
-    static int ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory);
     static BOOL ConvertDoor(const CResRef& cDoor, const CExoString& sDirectory);
-#endif
+    static int ConvertPlaceable(const CResRef& cPlaceable, const CExoString& sDirectory);
     static BOOL ConvertRooms(const CResRef& cLayout, const CExoString& sDirectory);
     float ZLocalToZWorld(float fZ); void SetMesh(const CResRef& cResRef);
     BOOL NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, float fMinHeight,

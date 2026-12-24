@@ -56,6 +56,7 @@ public:
     BOOL m_bAnimateWhilePaused;
 
     static CExoLinkedList<CAurObject> m_lstCachedVFX;
+    void LoadCachedVFX();
 };
 
 #endif

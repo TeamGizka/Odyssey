@@ -1608,6 +1608,8 @@ public:
     int ExecuteCommandSetAssociateListenPatterns(int nCommand, int nArgs);
     int ExecuteCommandSetDislike(int nCommand, int nArgs);
     int ExecuteCommandGetFactionNthNearestMember(int nCommand, int nArgs);
+    int ExecuteCommandDeleteMe(int, int);
+    int ExecuteCommandGetPartyLeader(int, int);
 };
 
 #endif

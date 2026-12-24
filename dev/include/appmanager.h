@@ -46,6 +46,7 @@ public:
 #ifdef _XBOX
     unsigned char GetCodeWord();
 #endif
+    void TakeScreenShot(const CExoString& sFileName);
 };
 
 extern "C" CAppManager* g_pAppManager;
