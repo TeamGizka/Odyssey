@@ -17559,11 +17559,11 @@ int CVirtualMachineCommands::ExecuteCommandIsCreatureInViewVolume(int nCommandId
         BOOL bInView;
         if (pCreature != NULL && pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
         {
-            bInView = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->m_pCamera);
+            bInView = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
         }
         else
         {
-            bInView = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->m_pCamera);
+            bInView = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->CheckPositionInView(pLocation->m_vPosition, g_pAppBase->GetCampaign()->GetCamera());
         }
         //
         return pVirtualMachine->StackPushInteger(bInView) ? 0 : VM_ERROR_STACK_PUSH;

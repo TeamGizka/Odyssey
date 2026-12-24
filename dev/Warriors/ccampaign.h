@@ -218,6 +218,7 @@ public:
     int GetDialogShotConstraintMinLength();
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
     unsigned long GetActiveAreaIndex() { return m_oidActiveArea.GetIndex(); }
+    CAurCamera* GetCamera() { return m_pCamera; }
     unsigned int GetTotalCreatureCount()
     {
         unsigned int nArea = m_oidActiveArea.GetArea();

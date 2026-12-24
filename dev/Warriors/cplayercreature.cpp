@@ -2930,7 +2930,7 @@ void CPlayerCreature::UpdateHenchman()
             }
             if (pHenchman->GetAnimBase() &&
                 (pHenchman->GetAnimBase()->GetModel(255)->IsInViewVolume() ||
-                 pHenchman->GetAnimBase()->GetModel(255)->CheckPositionInView(*pBreadcrumb, g_pAppBase->GetCampaign()->m_pCamera)))
+                 pHenchman->GetAnimBase()->GetModel(255)->CheckPositionInView(*pBreadcrumb, g_pAppBase->GetCampaign()->GetCamera())))
             {
                 if (m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable)
                 {
