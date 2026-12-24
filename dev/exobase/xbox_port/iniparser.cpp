@@ -180,8 +180,9 @@ char* CIniParser::LoadResource(const char* szResName, unsigned short nResType)
 char* CIniParser::GetNextLine(char* szLine)
 {
     char* pLine = szLine;
+    BOOL bFound = FALSE;
 
-    while (szLine != NULL)
+    while (!bFound && szLine != NULL)
     {
         while (pLine < m_pBufferEnd && isspace(*pLine))
         {
@@ -193,11 +194,14 @@ char* CIniParser::GetNextLine(char* szLine)
         }
         if (*pLine != INI_COMMENT_CHARACTER)
         {
-            break;
+            bFound = TRUE;
         }
-        while (pLine < m_pBufferEnd && *pLine != '\n')
+        else
         {
-            pLine++;
+            while (pLine < m_pBufferEnd && *pLine != '\n')
+            {
+                pLine++;
+            }
         }
     }
     return pLine;
