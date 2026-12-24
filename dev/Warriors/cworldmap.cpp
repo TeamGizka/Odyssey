@@ -241,8 +241,8 @@ void CPanelWorldMap::OnSetDefaultArea(CGuiControl* pControl, long nParam)
             {
                 if (m_lMapNotes[nIndex].m_bEnabled)
                 {
-                    if (m_nCurrentMapNote >= 0 && m_nCurrentMapNote < m_lMapNotes.num &&
-                        m_lMapNotes.element[m_nCurrentMapNote].m_bEnabled)
+                    BOOL bValid = m_nCurrentMapNote >= 0 && m_nCurrentMapNote < m_lMapNotes.num;
+                    if (bValid && m_lMapNotes[m_nCurrentMapNote].m_bEnabled)
                     {
                         nIndex = m_nCurrentMapNote;
                     }
