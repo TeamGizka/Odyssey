@@ -475,7 +475,9 @@ void PartCloth::Move(Vector& vPosition, Quaternion& qOrientation)
     Vector vVertex;
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
-        vVertex = pNode->m_pVertexPositions[i];
+        vVertex.m_fX = pNode->m_pVertexPositions[i].m_fX;
+        vVertex.m_fY = pNode->m_pVertexPositions[i].m_fY;
+        vVertex.m_fZ = pNode->m_pVertexPositions[i].m_fZ;
         vVertex = qOrientation * vVertex + vPosition;
         m_pPositions[i] = vVertex;
         m_pNormals[i] = Vector(0.0f, 0.0f, 1.0f);
