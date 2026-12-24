@@ -671,7 +671,7 @@ public:
     unsigned short m_nNextMusicState;       // +682
     int m_nReserved684;                     // +684, not named yet
     CSoundCueBank* m_pSoundCues;            // +688
-    int m_nNumSoundCues;                    // +692
+    unsigned int m_nNumSoundCues;           // +692
     CSoundBank* m_pSoundBanks;              // +696
     CWaveBank* m_pWaveBanks;                // +700
     CWaveBank* m_pBlankWaveBank;            // +704

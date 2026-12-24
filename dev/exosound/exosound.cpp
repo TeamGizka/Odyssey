@@ -1134,7 +1134,7 @@ void CExoSound::StopCombatMusic(int bVictory)
 // PC 0x0066A950
 BOOL CExoSound::LoadSoundCueList()
 {
-    unsigned int nCue;
+    int nCue;
     char szSeparator[2] = { ',', 0 };
     char szLineEnd[2] = { '\r', 0 };
     CExoString sLine;
@@ -1169,10 +1169,10 @@ BOOL CExoSound::LoadSoundCueList()
 
     m_pSoundBanks = new CSoundBank[m_nNumSoundBanks];
     if (m_pSoundBanks == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
-
+    int bSuccess = TRUE;
     // The names of the banks, one on each line
     unsigned int nBank;
-    for (nBank = 0; nBank < m_nNumSoundBanks; nBank++)
+    for (nBank = 0; bSuccess && nBank < m_nNumSoundBanks; nBank++)
     {
         char* szBank = strtok(NULL, szLineEnd) + 1;
         if (szBank == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
@@ -1181,10 +1181,10 @@ BOOL CExoSound::LoadSoundCueList()
         m_pWaveBanks[nBank].SetName(CExoString(szBank));
 
         // The sound bank plays the waves of its wave bank
-        m_pSoundBanks[nBank].m_pData->m_pWaveBankData = m_pWaveBanks[nBank].m_pData;
+        CSoundBankData* pData = m_pSoundBanks[nBank].GetData();
+        pData->m_pWaveBankData = m_pWaveBanks[nBank].GetData();
         m_pSoundBanks[nBank].m_nIndex = nBank;
     }
-
 
 
 
