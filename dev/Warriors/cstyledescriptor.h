@@ -71,6 +71,17 @@ public:
         }
         return (m_nChoices & (31i64 << ((nLevel - 1) * STYLE_CHOICES_PER_LEVEL))) >> ((nLevel - 1) * STYLE_CHOICES_PER_LEVEL);
     }
+    // [INFERRED] no PC address: expanded in CCreature::ApplyStyleLevelUp, which stores the choices of a level into a
+    // local of the function in two halves, the zero of a level out of range apart from the value.
+    void GetChoices(unsigned int nLevel, unsigned __int64* pnChoices)
+    {
+        if (nLevel > STYLE_MAX_LEVELS)
+        {
+            *pnChoices = 0;
+            return;
+        }
+        *pnChoices = (m_nChoices & (31i64 << ((nLevel - 1) * STYLE_CHOICES_PER_LEVEL))) >> ((nLevel - 1) * STYLE_CHOICES_PER_LEVEL);
+    }
 
     unsigned __int64 m_nChoices;
 };

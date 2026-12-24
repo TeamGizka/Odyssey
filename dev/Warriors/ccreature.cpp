@@ -18698,6 +18698,7 @@ void CCreature::SurrenderToEnemies()
 void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescriptorSimple* pNewStyle, C2DA* pLevelUp, int nLevel)
 {
     int nLevelsGained = 0;
+    unsigned __int64 nChoices;
     for (int i = 0; i < STYLE_MAX_LEVELS; i++)
     {
         for (int j = 0; j < STYLE_CHOICES_PER_LEVEL; j++)
@@ -18711,7 +18712,10 @@ void CCreature::ApplyStyleLevelUp(CStyleDescriptorSimple* pStyle, CStyleDescript
             }
             else
             {
-                pNewStyle->m_cLevelInfo.GetChoices(i + 1);
+                // [INFERRED] The image stores the choices of the level here and never reads them: the store stays only
+                // when the address of the local goes to a call that is compiled out. The text of the line is not recoverable.
+                pNewStyle->m_cLevelInfo.GetChoices(i + 1, &nChoices);
+                EXOLOG("ApplyStyleLevelUp: style %d level %d choice %d is not new (%p)\n", pStyle->m_nStyle, i + 1, j, &nChoices);
             }
         }
     }
