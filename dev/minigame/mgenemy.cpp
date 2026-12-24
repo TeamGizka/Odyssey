@@ -1105,6 +1105,7 @@ int CMGSpiritBoss::Spawn(int nType, Vector& vPosition, Vector& vTarget, float fS
     m_bPreparing = false;
     m_nNumBalls = MG_SPIRITBOSS_BALLS;
     m_pParams = &g_pMiniGame->m_cObjManager.m_pEnemyParams[nType];
+    int nResult;
     if (CMGObject::Spawn("MG_095_SpiritS", vPosition, fSpeed, 5000, 1000, 0, MG_ELEMENT_NONE))
     {
         m_vVelocity = normalize(vTarget - vPosition);
@@ -1120,9 +1121,13 @@ int CMGSpiritBoss::Spawn(int nType, Vector& vPosition, Vector& vTarget, float fS
         m_bFinished = false;
         m_fBallSpeed = 50.0f;
         m_pModel->SetObjectScale(1.0f, true);
-        return 1;
+        nResult = 1;
     }
-    return 0;
+    else
+    {
+        nResult = 0;
+    }
+    return nResult;
 }
 
 // PC 0x0068CFD0
