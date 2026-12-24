@@ -1464,47 +1464,50 @@ void CProjectile::Update()
     BOOL bExpired = FALSE;
     CObjectId oidImpact;
     Vector vImpact(0.0f, 0.0f, 0.0f);
-    if (m_nRoom < 0)
+    if (m_nRoom >= 0)
     {
-        bDone = TRUE;
-        bExpired = TRUE;
-    }
-    else if (m_lstBehaviors.num > 0)
-    {
-        CProjectileBehavior* pBehavior = m_lstBehaviors[0];
-        if (pBehavior)
+        if (m_lstBehaviors.num > 0)
         {
-            float fFrameTime = g_pAppBase->m_fFrameTime;
-            BOOL bImpact = pBehavior->Update(fFrameTime);
-            if (!pBehavior->m_bHit)
+            CProjectileBehavior* pBehavior = m_lstBehaviors[0];
+            if (pBehavior)
             {
-                SetPositionFar(pBehavior->m_vPosition);
-            }
-            if (!bImpact)
-            {
-                if (pBehavior->m_bHit)
+                float fFrameTime = g_pAppBase->m_fFrameTime;
+                BOOL bImpact = pBehavior->Update(fFrameTime);
+                if (!pBehavior->m_bHit)
                 {
-                    bDone = TRUE;
-                    bExpired = TRUE;
+                    SetPositionFar(pBehavior->m_vPosition);
                 }
-            }
-            else
-            {
-                oidImpact = pBehavior->GetImpactTarget();
-                vImpact = pBehavior->GetImpactPoint();
-                CCreature* pImpact = g_pAppBase->GetCampaign()->GetCreature(oidImpact);
-                CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_oidCreator);
-                if (pImpact && pCreator && !pImpact->SameCombatArea(pCreator))
+                if (!bImpact)
                 {
-                    int nMinimumHealth = pCreator->m_nMinimumHealth;
-                    if (pCreator->GetHealth() > nMinimumHealth)
+                    if (pBehavior->m_bHit)
                     {
-                        m_bExpired = FALSE;
-                        return;
+                        bDone = TRUE;
+                        bExpired = TRUE;
+                    }
+                }
+                else
+                {
+                    oidImpact = pBehavior->GetImpactTarget();
+                    vImpact = pBehavior->GetImpactPoint();
+                    CCreature* pImpact = g_pAppBase->GetCampaign()->GetCreature(oidImpact);
+                    CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_oidCreator);
+                    if (pImpact && pCreator && !pImpact->SameCombatArea(pCreator))
+                    {
+                        int nMinimumHealth = pCreator->m_nMinimumHealth;
+                        if (pCreator->GetHealth() > nMinimumHealth)
+                        {
+                            m_bExpired = FALSE;
+                            return;
+                        }
                     }
                 }
             }
         }
+    }
+    else
+    {
+        bDone = TRUE;
+        bExpired = TRUE;
     }
 
     if (oidImpact != CObjectId::INVALID_OID)
@@ -1555,37 +1558,38 @@ void CProjectile::Update()
             }
         }
     }
-    if (!bDone)
+    if (bDone)
     {
-        m_bExpired = FALSE;
-        return;
-    }
-
-    if (bExpired)
-    {
-        m_bExpired = TRUE;
+        if (bExpired)
+        {
+            m_bExpired = TRUE;
+        }
+        else
+        {
+            m_bExpired = FALSE;
+        }
+        CScriptEvent* pScriptEvent = new CScriptEvent();
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+        EventHandler(CAIMaster::EVENT_SIGNAL_EVENT, m_oidSelf, pScriptEvent, 0, 0);
+        EndCurrentBehavior();
+        if (m_bExpired)
+        {
+            int nTargetEffect = 0;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(GetBehavior(), "TargetEffect", &nTargetEffect);
+            if (nTargetEffect > 0 && GetArea())
+            {
+                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.m_vPosition, 0, 0);
+            }
+        }
+        if (m_pBeamModel)
+        {
+            delete m_pBeamModel;
+            m_pBeamModel = NULL;
+        }
     }
     else
     {
         m_bExpired = FALSE;
-    }
-    CScriptEvent* pScriptEvent = new CScriptEvent();
-    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-    EventHandler(CAIMaster::EVENT_SIGNAL_EVENT, m_oidSelf, pScriptEvent, 0, 0);
-    EndCurrentBehavior();
-    if (m_bExpired)
-    {
-        int nTargetEffect = 0;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(GetBehavior(), "TargetEffect", &nTargetEffect);
-        if (nTargetEffect > 0 && GetArea())
-        {
-            GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.m_vPosition, 0, 0);
-        }
-    }
-    if (m_pBeamModel)
-    {
-        delete m_pBeamModel;
-        m_pBeamModel = NULL;
     }
 }
 
