@@ -1397,7 +1397,8 @@ void CPanelControlDisplay::OnLeft(CGuiControl* pControl, long nParam)
     {
         if (m_nShowMode == CONTROL_MODE_SELECT && m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
-            int nColumn = m_nColumn == 0;
+            int& nOldColumn = m_nColumn;
+            int nColumn = nOldColumn == 0;
             m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].m_nSelectedItem, FALSE);
             m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
             m_nColumn = nColumn;
@@ -1412,7 +1413,8 @@ void CPanelControlDisplay::OnRight(CGuiControl* pControl, long nParam)
     {
         if (m_nShowMode == CONTROL_MODE_SELECT && m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
-            int nColumn = m_nColumn == 0;
+            int& nOldColumn = m_nColumn;
+            int nColumn = nOldColumn == 0;
             m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].m_nSelectedItem, FALSE);
             m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
             m_nColumn = nColumn;
@@ -1856,8 +1858,6 @@ void CPanelControllerDisplay::SetWaitTimer()
     m_nWaitStart = GetTickCount();
 }
 
-//
-//
 //
 //
 //
