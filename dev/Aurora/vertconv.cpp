@@ -155,8 +155,11 @@ int GetStreamUsage(MdlNodeTriMesh* pNode, eModelStream eStream)
     {
         return 2;
     }
-    return (pNode->AsMdlNodeCloth() != NULL && eStream == MODEL_STREAM_MESH) ||
-           (pNode->HasUVAnimInfo() && eStream == MODEL_STREAM_2);
+    if (pNode->AsMdlNodeCloth() != NULL && eStream == MODEL_STREAM_MESH)
+    {
+        return 1;
+    }
+    return pNode->HasUVAnimInfo() && eStream == MODEL_STREAM_2;
 }
 
 // PC 0x00618C60
@@ -190,7 +193,7 @@ void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
             {
                 unsigned int nPad = nPcSize - nCopied % nPcSize;
                 g_modelVertexDataPtr[i][nUsage] += nPad;
-                g_modelVertexDataCopied[i][nUsage] = nPad + nCopied;
+                g_modelVertexDataCopied[i][nUsage] += nPad;
             }
         }
     }
