@@ -91,7 +91,7 @@ public:
         return (m_aBitArray[nBit >> 5] >> (nBit & 31)) & 1;
     }
     void SetBit(unsigned long nBit) { m_aBitArray[nBit >> 5] |= 1 << (nBit & 31); }
-    void ClearBit(unsigned long nBit) { m_aBitArray[nBit >> 5] &= ~(1 << (nBit & 31)); }
+    void ClearBit(unsigned long nBit) { m_aBitArray[nBit >> 5] &= ~(1 << nBit); }
 
     CGameObject();
     virtual ~CGameObject();

@@ -6282,7 +6282,7 @@ void CPlayerCreature::ActivateHenchmenCombatMode(int nHenchman)
     {
         // in some modes another henchman takes the place of this one
         int nNewHenchman;
-        C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+        C2DA* pHenchmen = g_pRules->Get2DArrays()->Get2DA(TWODA_HENCHMEN);
         if (m_aHenchmen[m_nCurrentHenchman].m_nSubtype == 0)
         {
             pHenchmen->GetINTEntry(m_nCurrentHenchman, "CombatSubType0", &nNewHenchman);
@@ -6352,7 +6352,7 @@ void CPlayerCreature::ActivateHenchmenCombatMode(int nHenchman)
     int nFaction;
     int nAvoidState;
     int nStatus;
-    C2DA* pCombatModes = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATMODES);
+    C2DA* pCombatModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
     pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_TEMPLATE, &nTemplate);
     pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_TARGETCLASS, &nTargetClass);
     pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_FAVOREDMOVE, &nFavoredMove);
