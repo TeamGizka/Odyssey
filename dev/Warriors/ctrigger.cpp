@@ -120,27 +120,18 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
     BOOL bCombatArea = m_pCombatAreaInfo != NULL;
-    if ((unsigned char)bCombatArea)
-    {
-        pRes->WriteFieldBYTE(pStruct, bCombatArea, "CombatArea");
-    }
+    pRes->WriteFieldBYTE(pStruct, bCombatArea, "CombatArea", 0);
     if (bCombatArea)
     {
         if (GetCombatAreaInfo()->m_bStartActive)
         {
             int bActive = GetCombatAreaInfo()->m_bStartActive;
-            if ((unsigned char)bActive)
-            {
-                pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive");
-            }
+            pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive", 0);
         }
         else
         {
             int bActive = GetCombatAreaInfo()->m_bActive;
-            if ((unsigned char)bActive)
-            {
-                pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive");
-            }
+            pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive", 0);
         }
         pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->GetCombatMusicState(), "CombatMusicState");
         CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
@@ -308,6 +299,15 @@ void CTrigger::Deactivate(int bKeepActive)
     m_cGeometry.RemoveFromRender();
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
