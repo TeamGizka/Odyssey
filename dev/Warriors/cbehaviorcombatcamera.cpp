@@ -1301,12 +1301,11 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
 
 
 
-
-
 // PC 0x00417DE0
 int CCameraCombat::SetCameraPosition(float fTimeStep)
 {
-    if (!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused)
+    BOOL bPaused = g_pAppBase->GetGamePaused();
+    if ((!bPaused && !g_pAppBase->m_bPauseRequested) || g_pAppBase->m_bCombatPaused)
     {
         if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
         {
@@ -1327,7 +1326,8 @@ int CCameraCombat::SetCameraPosition(float fTimeStep)
         return TRUE;
     }
     SetMemberVariables(pPlayer);
-    if (AdjustOrbitAngle(g_pAppBase->m_cXbInput.m_cCombatInput.m_aActions))
+    const CActionTrigger* pActions = g_pAppBase->m_cXbInput.m_cCombatInput.m_aActions;
+    if (AdjustOrbitAngle(pActions))
     {
         return TRUE;
     }
