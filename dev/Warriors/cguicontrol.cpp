@@ -1288,6 +1288,11 @@ void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
                     {
                         nNewValue = m_nDragStartValue;
                     }
+                    if (m_nCurValue != nNewValue)
+                    {
+                        SetCurValue(nNewValue);
+                        bChanged = TRUE;
+                    }
                 }
                 else
                 {
@@ -1300,11 +1305,11 @@ void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
                     {
                         nNewValue = m_nDragStartValue;
                     }
-                }
-                if (m_nCurValue != nNewValue)
-                {
-                    SetCurValue(nNewValue);
-                    bChanged = TRUE;
+                    if (m_nCurValue != nNewValue)
+                    {
+                        SetCurValue(nNewValue);
+                        bChanged = TRUE;
+                    }
                 }
                 if (m_nCurValue != nValue)
                 {
@@ -1391,11 +1396,6 @@ void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
     }
     CGuiNavigable::HandleInputEvent(nEvent, nParam);
 }
-//
-//
-//
-//
-//
 //
 //
 //
