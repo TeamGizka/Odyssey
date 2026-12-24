@@ -459,7 +459,8 @@ void CCombatAnimation::GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, 
         pCombat->GetReadyAnimInfo(READY_ANIMATION_DEFAULT, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
     }
     // A model without the animation takes the next one of the table
-    while (TRUE)
+    int bFound = FALSE;
+    while (!bFound)
     {
         if (m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimationInfo(sAnimation.CStr(), NULL, NULL))
         {
