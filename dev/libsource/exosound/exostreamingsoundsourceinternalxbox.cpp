@@ -783,7 +783,22 @@ BOOL CExoStreamingSoundSourceInternal::Play(CResRef const& cResRef, unsigned sho
         }
         else
         {
-            m_sFileName.Format("HD0:STREAMWAVES\\%s", m_sFileName.CStr());
+            char szPrefix[12];
+            int nChar;
+
+            for (nChar = 0; nChar < 8; nChar++)
+            {
+                szPrefix[nChar] = m_sFileName[nChar];
+            }
+            szPrefix[nChar] = '\0';
+            if (_stricmp(szPrefix, "n_gtrand") == 0)
+            {
+                m_sFileName.Format("Live1:Sound\\%s", m_sFileName.CStr());
+            }
+            else
+            {
+                m_sFileName.Format("HD0:STREAMWAVES\\%s", m_sFileName.CStr());
+            }
         }
     }
     else

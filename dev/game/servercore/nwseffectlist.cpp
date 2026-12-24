@@ -158,11 +158,7 @@ const int CSWSEffectListHandler::EFFECT_FORCEFIZZLE = 106;
 const int CSWSEffectListHandler::EFFECT_FORCESHIELD = 107;
 const int CSWSEffectListHandler::EFFECT_PUREGOODPOWERS = 108;
 const int CSWSEffectListHandler::EFFECT_PUREEVILPOWERS = 109;
-#ifdef _XBOX
-const int CSWSEffectListHandler::MAX_EFFECTS = 108;
-#else
 const int CSWSEffectListHandler::MAX_EFFECTS = 110;
-#endif
 const int CSWSEffectListHandler::EFFECT_ABILITY_INVALID = -1;
 const int CSWSEffectListHandler::EFFECT_ABILITY_STRENGTH = 0;
 const int CSWSEffectListHandler::EFFECT_ABILITY_DEXTERITY = 1;
@@ -7191,10 +7187,8 @@ void CSWSEffectListHandler::InitializeEffects()
     m_pEffectApplied[EFFECT_FORCEFIZZLE] = &CSWSEffectListHandler::OnApplyForceFizzle;
     m_pEffectApplied[EFFECT_FORCESHIELD] = &CSWSEffectListHandler::OnApplyForceShield;
     m_pEffectRemoved[EFFECT_FORCESHIELD] = &CSWSEffectListHandler::OnRemoveForceShield;
-#ifndef _XBOX
     m_pEffectApplied[EFFECT_PUREGOODPOWERS] = &CSWSEffectListHandler::OnApplyPureGoodPowers; m_pEffectRemoved[EFFECT_PUREGOODPOWERS] = &CSWSEffectListHandler::OnRemovePureGoodPowers;
     m_pEffectApplied[EFFECT_PUREEVILPOWERS] = &CSWSEffectListHandler::OnApplyPureEvilPowers; m_pEffectRemoved[EFFECT_PUREEVILPOWERS] = &CSWSEffectListHandler::OnRemovePureEvilPowers;
-#endif
 }
 // PC 0x004DDF20
 int CSWSEffectListHandler::OnRemoveWhirlWind(CSWSObject* pObject,

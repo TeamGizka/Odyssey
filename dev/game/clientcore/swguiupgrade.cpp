@@ -19,6 +19,9 @@
 #include "aurmodel.h"
 #include "aurscene.h"
 #include "nwscript.h"
+#ifdef _XBOX
+#include "exotlktable.h"
+#endif
 #include "swmain.h"
 // PC 0x006C5510  Xbox 0x000FD4A0
 void CSWGuiUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
@@ -1271,6 +1274,9 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x006C6B60  Xbox 0x
         pScene->m_pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         pScene->AddModel("upgitem_light", -1);
     }
+#ifdef _XBOX
+    m_pItemListControl = NULL;
+#endif
 #ifndef _XBOX
     m_btnBack.SetFocusable(FALSE);
     m_btnBack.AddEvent(GUIEVENT_A_BUTTON, this, (CSWGuiHandler)&CSWGuiPanel::OnBButtonPressed);
@@ -1488,11 +1494,39 @@ void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
             sItemDescription.GetString(g_pAppManager->GetClientExoApp()->GetClientLanguage(),
                                        &sDescription, 0);
 #ifdef _XBOX
-            if (sDescription != "")
-                SetDescription(sDescription);
-            else
-                SetDescription(g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_NO_DESCRIPTION));
-#else
+            CExoString sLive("LIVE1");
+            if (m_nItemListMode == ITEMLIST_LIGHTSABER &&
+                (int)m_pItemListControl->GetUserData() != UPGRADE_SLOT_COLOR_CRYSTAL &&
+                g_pExoBase->m_pcExoAliasList->GetAliasPath(sLive).GetLength() != 0)
+            {
+                STRREF nStrRef = CTlkTable::STRREF_INVALID;
+                switch ((unsigned char)pEntry->m_nUpgradeIndex)
+                {
+                case 0: nStrRef = 49249; break;
+                case 1: nStrRef = 49250; break;
+                case 2: nStrRef = 49251; break;
+                case 3: nStrRef = 49252; break;
+                case 4: nStrRef = 49253; break;
+                case 5: nStrRef = 49254; break;
+                case 6: nStrRef = 49255; break;
+                case 7: nStrRef = 49256; break;
+                case 8: nStrRef = 49257; break;
+                case 9: nStrRef = 49258; break;
+                case 10: nStrRef = 49259; break;
+                case 11: nStrRef = 49260; break;
+                case 12: nStrRef = 49261; break;
+                case 22: nStrRef = 49262; break;
+                case 23: nStrRef = 49264; break;
+                case 24: nStrRef = 49263; break;
+                }
+                if (nStrRef != CTlkTable::STRREF_INVALID)
+                {
+                    STR_RES cString;
+                    g_pTlkTable->Fetch(nStrRef, cString);
+                    sDescription = cString.m_sString;
+                }
+            }
+#endif
             if (sDescription == "")
                 sDescription = g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_NO_DESCRIPTION);
             int nSlot = (int)m_pItemListControl->GetUserData();
@@ -1502,7 +1536,6 @@ void CSWGuiUpgrade::OnControlEntered(CSWGuiControl* pControl)
                 sDescription = m_pSelectedItem->GetKeyedPropertyString(nUpgradeIndex) + sDescription;
             }
             SetDescription(sDescription);
-#endif
         }
         else
             SetDescription("");
@@ -1674,11 +1707,7 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     ? UPGRADE_SLOT_POWER_CRYSTAL_2 : UPGRADE_SLOT_POWER_CRYSTAL_1;
                 aControls.Add(CreateItemEntry(OBJECT_INVALID, -1));
                 if (m_apItemEntries[nSlot] != NULL)
-#ifdef _XBOX
-                    aControls.Add(CreateItemEntry(m_apItemEntries[nSlot]->GetId(), -1));
-#else
                     aControls.Add(CreateItemEntry(m_apItemEntries[nSlot]->GetId(), m_anUpgradeProperties[nSlot]));
-#endif
                 for (int i = 0; i < m_pUpgradeTable->GetNumRows(); i++)
                 {
                     int nUpgradeType;
@@ -1694,15 +1723,10 @@ void CSWGuiUpgrade::OnSlotSelected(CSWGuiControl* pControl)
                     }
                 }
             }
-#ifndef _XBOX
             m_pItemListControl = pControl;
-#endif
             m_lbItems.AddControls(aControls, TRUE, FALSE, FALSE);
             ShowItems(TRUE);
             SetActiveControl(&m_lbItems, FALSE);
-#ifdef _XBOX
-            m_pItemListControl = pControl;
-#endif
             m_bItemListShown = 1;
         }
         else

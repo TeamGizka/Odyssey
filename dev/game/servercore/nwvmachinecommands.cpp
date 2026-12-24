@@ -114,11 +114,7 @@ int CSWVirtualMachineCommands::ExecuteCommand(int nCommand, int nArgs)
 {
     int (CSWVirtualMachineCommands::*pCommand)(int, int);
 
-#ifdef _XBOX
-    if (nCommand < COMMAND_IS_MOVIE_PLAYING && (pCommand = m_pCommands[nCommand]) != NULL)
-#else
     if (nCommand < COMMAND_COUNT && (pCommand = m_pCommands[nCommand]) != NULL)
-#endif
     {
         return (this->*pCommand)(nCommand, nArgs);
     }
@@ -18257,12 +18253,8 @@ int CSWVirtualMachineCommands::ExecuteCommandSetGoodEvilValue(int nCommand,
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-#ifndef _XBOX
         pCreature->m_pStats->ModifyAlignment(
             nAlignment - pCreature->m_pStats->m_nAlignmentGoodEvil);
-#else
-        pCreature->m_pStats->SetGoodEvilAlignment(nAlignment);
-#endif
     }
     return 0;
 }
@@ -18546,7 +18538,9 @@ int CSWVirtualMachineCommands::ExecuteCommandQueueMovie(int nCommand, int nArgs)
         return VM_COMMAND_ERROR_STACK_UNDERFLOW;
     }
     pClientExoApp = g_pAppManager->GetClientExoApp();
-#ifndef _XBOX
+#ifdef _XBOX
+    pClientExoApp->AddMoveToModuleMovie(sMovie);
+#else
     pClientExoApp->AddMovieToMovieQueue(sMovie, nSkippable);
 #endif
     nResult = -1;
@@ -18563,8 +18557,14 @@ int CSWVirtualMachineCommands::ExecuteCommandPlayMovieQueue(int nCommand,
     {
         return VM_COMMAND_ERROR_STACK_UNDERFLOW;
     }
+#ifdef _XBOX
+    int nMovieResult = 0;
+    CExoString sMovie("XXX_PLAYMOVIEQUEUE");
+#endif
     pClientExoApp = g_pAppManager->GetClientExoApp();
-#ifndef _XBOX
+#ifdef _XBOX
+    pClientExoApp->PlayMovie(sMovie, nMovieResult, FALSE, FALSE);
+#else
     pClientExoApp->PlayMovieQueue(nAllowSeparateSkips);
 #endif
     return 0;

@@ -1079,7 +1079,7 @@ void CExoBaseInternal::LoadAliases(const CExoString& sFile)
     }
 
     {
-        CExoString sXboxPath("t:\\override");
+        CExoString sXboxPath("d:\\override");
         CExoString sDefault(".\\override");
         CExoString sAlias("OVERRIDE");
 

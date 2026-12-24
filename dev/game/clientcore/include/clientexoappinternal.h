@@ -1057,6 +1057,8 @@ public:
     int m_nMouseY;
     int m_nMouseHidden;
     float m_fMouseHideTime;
+    BOOL m_bCharacterChangeInProgress;
+    int m_nSoundPausedByCombat;
 
 #endif
 };

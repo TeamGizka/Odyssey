@@ -2267,14 +2267,7 @@ CExoString CServerExoAppInternal::GetModuleName()
 {
     if (GetModule() != NULL)
     {
-#ifdef _XBOX
-
-        CExoString sModuleName;
-        sModuleName = m_pServerInfo->m_sModuleList;
-        return sModuleName;
-#else
         return m_pServerInfo->m_sModuleName;
-#endif
     }
     return CExoString();
 }
@@ -2335,13 +2328,11 @@ BOOL CServerExoAppInternal::UnloadModule()
     CSWSModule* pModule = GetModule();
     CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
-#ifndef _XBOX
     if (g_pAppManager->GetClientExoApp() != NULL &&
         g_pAppManager->GetClientExoApp()->GetSoundPausedByCombat())
     {
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     }
-#endif
     SetPauseState(PAUSE_STATE_COMBAT, FALSE);
     SetPauseState(PAUSE_STATE_PAUSED, FALSE);
 

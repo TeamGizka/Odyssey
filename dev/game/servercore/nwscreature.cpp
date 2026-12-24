@@ -11365,7 +11365,6 @@ int CSWSCreature::UpdateSpecialAttacks()
 {
     return 0;
 }
-#ifndef _XBOX
 CItemRepository* CSWSCreature::GetItemRepository(BOOL bParty)  // PC 0x004EF770  Xbox 0x00173190
 {
     if (bParty)
@@ -11388,7 +11387,6 @@ CItemRepository* CSWSCreature::GetItemRepository(BOOL bParty)  // PC 0x004EF770 
 
     return m_pcItemRepository;
 }
-#endif
 BOOL CSWSCreature::GetDead()  // PC 0x004EF820  Xbox 0x001731D0
 {
     int nCharacters;
@@ -11810,15 +11808,6 @@ static inline void TracePartyFollowInfo()
 {
 }
 
-#ifdef _XBOX
-// PC 0x004EF770  Xbox 0x00173190
-CItemRepository* CSWSCreature::GetItemRepository(BOOL bParty)
-{
-    if (m_bInParty && bParty)
-        return g_pAppManager->GetServerExoApp()->GetPartyTable()->GetPartyItems();
-    return m_pcItemRepository;
-}
-#endif
 
 // Dead code: not in the PC executable
 // Xbox 0x0016F9D0

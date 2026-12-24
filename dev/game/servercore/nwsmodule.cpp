@@ -2202,12 +2202,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
         "Mod_Creator_ID", bSuccess);
     m_pModuleInfo->m_nVersion = m_pRes->ReadFieldDWORD(&cModuleStruct,
         "Mod_Version", bSuccess);
-#ifdef _XBOX
-
-    g_pAppManager->GetServerExoApp()->GetServerInfo()->m_sModuleList = sModule;
-#else
     g_pAppManager->GetServerExoApp()->GetServerInfo()->SetModuleName(sModule);
-#endif
     m_lsName = m_pRes->ReadFieldCExoLocString(&cModuleStruct,
         "Mod_Name", bSuccess);
     m_sDescription = m_pRes->ReadFieldCExoLocString(&cModuleStruct,
@@ -2605,12 +2600,22 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
     CExoString sLipsName;
     sLipsName.Format("LIPS:%s_loc", sResourceName.CStr());
 #ifdef _XBOX
-    g_pExoResMan->AddEncapsulatedResourceFile(
+    CExoString sLiveLipsName;
+    BOOL bLipsAdded = g_pExoResMan->AddEncapsulatedResourceFile(
         g_pExoResMan->CacheResource(sLipsName, XB7_RESTYPE_MOD), CExoResMan::PRIORITY_MODULE);
     {
         CExoString sLocalization("LIPS:localization");
         g_pExoResMan->AddEncapsulatedResourceFile(
             g_pExoResMan->CacheResource(sLocalization, XB7_RESTYPE_MOD), CExoResMan::PRIORITY_MODULE);
+    }
+    for (int nPackage = 1; nPackage < CTlkTable::NUM_CONTENT_PKGS && !bLipsAdded; nPackage++)
+    {
+        sLipsName.Format("Live%d:Lips\\%s_loc", nPackage, sResourceName.CStr());
+        sLiveLipsName.Format("Live%d:Lips\\Live%d_loc", nPackage, nPackage);
+        bLipsAdded = g_pExoResMan->AddEncapsulatedResourceFile(
+            g_pExoResMan->CacheResource(sLipsName, XB7_RESTYPE_MOD), CExoResMan::PRIORITY_MODULE);
+        g_pExoResMan->AddEncapsulatedResourceFile(
+            g_pExoResMan->CacheResource(sLiveLipsName, XB7_RESTYPE_MOD), CExoResMan::PRIORITY_MODULE);
     }
 #else
     g_pExoResMan->AddEncapsulatedResourceFile(

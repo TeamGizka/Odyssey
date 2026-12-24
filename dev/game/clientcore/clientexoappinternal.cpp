@@ -1855,17 +1855,21 @@ void CClientExoAppInternal::UnloadModule()
         CleanUpModuleServices();
         m_pGameObjectArray = new CGameObjectArray(TRUE);
         g_pAppManager->GetClientExoApp()->SetAreaNotReadyToDisplay(TRUE);
-#ifndef _XBOX
         m_fEnemyAutoPauseDelay = 0.0f;
         m_fEnemyAutoPauseTimer = 0.0f;
         m_fCombatAutoPauseTimer = 0.0f;
+#ifndef _XBOX
         m_fMineSightedTime = 0;
         m_nDelayedAutoPauseType = AUTO_PAUSE_TYPE_UNSET;
         m_AutoPauseFlags.m_Bits.m_bAutoPaused = 0;
-        m_bEnemySighted = FALSE;
-        m_bMineSighted = FALSE;
-        m_nCombatMode = 0;
+#else
+        m_PauseFlags.m_Bits.m_bAutoPaused = 0;
 #endif
+        m_bEnemySighted = FALSE;
+#ifndef _XBOX
+        m_bMineSighted = FALSE;
+#endif
+        m_nCombatMode = 0;
     }
 }
 // PC 0x005F8470  Xbox 0x00026E10
@@ -2686,9 +2690,7 @@ void CClientExoAppInternal::ChangeCharacter(int nCharacter, BOOL bPlaySound)
         {
             m_pPlayerControl->ResetDriveAcceleration();
         }
-#ifndef _XBOX
         m_bCharacterChangeInProgress = TRUE;
-#endif
     }
 }
 
@@ -3896,10 +3898,14 @@ CClientExoAppInternal::CClientExoAppInternal()
     m_pEvilEndingHackSound = NULL;
 #ifndef _XBOX
     m_oidMouseOverTarget = OBJECT_INVALID;
+#endif
     m_bCharacterChangeInProgress = FALSE;
+#ifndef _XBOX
     m_bCreditSequenceInProgress = FALSE;
     m_bEvilEndingHackInProgress = FALSE;
+#endif
     m_nSoundPausedByCombat = 0;
+#ifndef _XBOX
 #endif
 }
 // PC 0x005FC6F0  Xbox 0x0002A920
@@ -5953,7 +5959,7 @@ int CClientExoAppInternal::PlayMovie(const CExoString& sMovie, int& nResult,
         m_pGuiInGame->SetPlayCreditsMusic(FALSE);
     }
 
-    if (!AddMoveToModuleMovie(sMovie))
+    if (!sMovie.CompareNoCase("XXX_PLAYMOVIEQUEUE") && !AddMoveToModuleMovie(sMovie))
     {
         return 0;
     }
@@ -7220,17 +7226,13 @@ void CClientExoAppInternal::SetPausedByCombat(BOOL bPaused,
             {
                 g_pExoInput->PauseRumble();
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE);
-#ifndef _XBOX
                 m_nSoundPausedByCombat = 1;
-#endif
             }
             else
             {
                 g_pExoInput->UnpauseRumble();
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-#ifndef _XBOX
                 m_nSoundPausedByCombat = 0;
-#endif
             }
         }
     }
@@ -10317,6 +10319,18 @@ void CClientExoAppInternal::MountDownloadedContent(BOOL bRemove, BOOL bShowProgr
                                     }
                                     CExoString sLive = CExoString("Live") + sDirectory.Right(1);
                                     g_pExoBase->m_pcExoAliasList->Add(sLive, szPath);
+                                    if (bShowProgress)
+                                    {
+                                        CExoString sResourceName;
+                                        CExoString sTlkAlias;
+                                        int nContentPkg = sDirectory.Right(1).AsINT();
+                                        sResourceName.Format("live%d", nContentPkg);
+                                        if (g_pExoResMan->Exists(sResourceName, RESTYPE_TLK))
+                                        {
+                                            sTlkAlias.Format("LIVE%d:live%d", nContentPkg, nContentPkg);
+                                            g_pTlkTable->AddFile(sTlkAlias, nContentPkg);
+                                        }
+                                    }
                                 }
                             }
                         }

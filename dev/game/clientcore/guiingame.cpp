@@ -5307,12 +5307,10 @@ BOOL CGuiInGame::ShowLevelUpGUI(BOOL bAutomatic)
             }
             g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC);
         }
-#ifndef _XBOX
         else if (g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress())
         {
             return FALSE;
         }
-#endif
         if (m_apScreenPanels[SCREEN_CHARACTER] == NULL)
         {
             m_apScreenPanels[SCREEN_CHARACTER] = new CSWGuiInGameCharacter(m_pGuiManager);
@@ -6727,7 +6725,6 @@ BOOL CGuiInGame::CopyQuickSaveGameToFutureGame(unsigned long nSaveGame,
     delete pERF;
     return TRUE;
 }
-#ifndef _XBOX
 int CGuiInGame::GetCurrentEquipScreenNPC()  // PC 0x0062FEA0
 {
     if (GUIINGAME_DEBUG)
@@ -6742,7 +6739,6 @@ int CGuiInGame::GetCurrentEquipScreenNPC()  // PC 0x0062FEA0
     }
     return nNPC;
 }
-#endif
 
 #include "swguiingame.inl"
 // PC 0x00632720  Xbox 0x00055F40

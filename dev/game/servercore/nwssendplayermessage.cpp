@@ -7028,7 +7028,6 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
             }
             else
             {
-#ifndef _XBOX
                 BOOL bNPCInventory = FALSE;
                 OBJECT_ID oidPlayerObject = pPlayer->m_oidNWSObject;
                 CSWSObject* pPlayerObject = pObject;
@@ -7046,7 +7045,6 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
                         pObject = pPlayerObject;
                     }
                 }
-#endif
                 for (int nSlot = 0; nSlot < CSWInventory::TOTAL_SLOT_COUNT; nSlot++)
                 {
                     if (ComputeInventoryUpdateRequired(pPlayer, nSlot) == TRUE)
@@ -7079,11 +7077,9 @@ void CSWSMessage::WriteGameObjUpdate_MajorGUIPanels(CSWSPlayer* pPlayer)
                     AddItemAppearanceToMessage(pItem);
                     AddActiveItemPropertiesToMessage(pItem, pObject->AsSWSCreature());
                 }
-#ifndef _XBOX
                 if (bNPCInventory)
                 {   pPlayer->m_oidNWSObject = oidPlayerObject;
                     pObject = pPlayerObject; }
-#endif
             }
             CItemRepository* pRepository = pObject->AsSWSCreature()->GetItemRepository(TRUE);
             CSWSPlayerLUOInventory* pLastUpdate = pPlayer->GetInventoryGUIInfo()->m_pLastUpdateObject;

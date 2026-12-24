@@ -6677,19 +6677,3 @@ static BOOL IsActivatePowerProperty(CSWSItem* pItem, int nProperty, int nPower, 
     return FALSE;
 }
 
-#ifdef _XBOX
-// Xbox 0x0019D6A0
-void CSWSCreatureStats::SetGoodEvilAlignment(short nAlignment)
-{
-    int nValue;
-    if (nAlignment < 0)
-        nValue = 0;
-    else
-    {
-        nValue = nAlignment;
-        if (nValue > 100)
-            nValue = 100;
-    }
-    m_nAlignmentGoodEvil = nValue;
-}
-#endif

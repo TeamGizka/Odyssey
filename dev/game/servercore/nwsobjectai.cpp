@@ -1172,7 +1172,6 @@ BOOL CSWSObject::AddUseObjectAction(OBJECT_ID oidObject)
               NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
     return TRUE;
 }
-#ifndef _XBOX
 BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // PC 0x0057C870  Xbox 0x001E80B0
                                   int nQuantity, BOOL bAddToQueue)
 {
@@ -1217,7 +1216,6 @@ BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // 
     }
     return FALSE;
 }
-#endif
 BOOL CSWSObject::AddTakeItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,  // PC 0x0057C980  Xbox 0x001E81C0
                                   BOOL bAddToQueue)
 {
@@ -2843,49 +2841,3 @@ static inline CServerExoApp* GetServerExoApp()
     return g_pAppManager->GetServerExoApp();
 }
 
-#ifdef _XBOX
-// PC 0x0057C870  Xbox 0x001E80B0
-BOOL CSWSObject::AddGiveItemActions(OBJECT_ID oidItem, OBJECT_ID oidTarget,
-                                  int nQuantity, BOOL bAddToQueue)
-{
-    CGameObject* pGameObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidTarget);
-    if (pGameObject == NULL)
-    {
-        return FALSE;
-    }
-    if (pGameObject->AsSWSObject() == NULL)
-    {
-        return FALSE;
-    }
-
-    CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
-    if (pItem != NULL)
-    {
-        CSWSCreature* pCreature = AsSWSCreature();
-        OBJECT_ID oidPossessor = pItem->GetPossessor();
-        CSWSCreature* pPossessor =
-            g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPossessor);
-        if ((!pPossessor->m_bInParty || !pCreature->m_bInParty) &&
-            pItem->GetPossessor() != GetId())
-        {
-            return FALSE;
-        }
-
-        if (m_bCommandable)
-        {
-            int nStackSize = pItem->m_nStackSize;
-            if (nQuantity > nStackSize)
-            {
-                nQuantity = nStackSize;
-            }
-            AddAction(ACTION_GIVE_ITEM, ACTION_GROUP_LAST,
-                      ACTION_PARAM_OBJECT, &oidItem, ACTION_PARAM_OBJECT, &oidTarget,
-                      ACTION_PARAM_INTEGER, &nQuantity, ACTION_PARAM_INTEGER, &bAddToQueue,
-                      0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL);
-            return TRUE;
-        }
-        return FALSE;
-    }
-    return FALSE;
-}
-#endif

@@ -814,16 +814,24 @@ void SetupOpenGL()
 
 #ifdef _XBOX
 extern void AurSetFrameBufferMode(int nMode);
+
+enum { MAX_VISIBILITY_TEST_TRIES = 1000000 };
 // Xbox 0x000127A0
 void messagepump(int nUnused)
 {
     UINT nResult;
     for (int i = 0; i < g_lstVisibilityTests.m_nCount; i++)
     {
-        while (g_pD3DDevice->GetVisibilityTestResult(
-                   g_lstVisibilityTests.m_pList[i], &nResult, NULL) ==
-               D3DERR_TESTINCOMPLETE)
-            ;
+        int nTries = 0;
+        HRESULT hResult;
+        do
+        {
+            if (nTries >= MAX_VISIBILITY_TEST_TRIES)
+                break;
+            hResult = g_pD3DDevice->GetVisibilityTestResult(
+                g_lstVisibilityTests.m_pList[i], &nResult, NULL);
+            nTries++;
+        } while (hResult == D3DERR_TESTINCOMPLETE);
     }
     g_lstVisibilityTests.m_nCount = 0;
     g_nStreamBufferIndex = -1;

@@ -3981,9 +3981,7 @@ BOOL CSWCMessage::HandleServerToPlayerCreatureUpdate_ControlObject(
     OBJECT_ID oidObject)
 {
     CClientExoApp* pApp = g_pAppManager->GetClientExoApp();
-#ifndef _XBOX
     pApp->SetCharacterChangeInProgress(FALSE);
-#endif
     CSWCCreature* pOldCreature = pApp->GetPlayerCreature();
     pApp->SetPlayerCreature(oidObject);
     if (pOldCreature != NULL)
@@ -7281,7 +7279,6 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiQuickbarItemUseCount()
     }
     return TRUE;
 }
-#ifndef _XBOX
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  Xbox 0x000753B0
 {
 
@@ -7352,7 +7349,6 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()  // PC 0x0064FC10  X
         g_pAppManager->GetClientExoApp()->DontUseThisSetPlayerCreature(oidPlayer);
     return FALSE;
 }
-#endif
 BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiRepository(BOOL bBank)  // PC 0x0064FDF0  Xbox 0x00075480
 {
     unsigned char nMode = ReadCHAR();
@@ -10763,49 +10759,4 @@ static inline void TraceJournalMessage()
     TraceServerMessage();
 }
 
-#ifdef _XBOX
-// PC 0x0064FC10  Xbox 0x000753B0
-BOOL CSWCMessage::HandleServerToPlayerUpdate_GuiInventory()
-{
-    unsigned char nMode = ReadBYTE(8);
-    if (MessageReadOverflow(1))
-    {
-        return FALSE;
-    }
-
-    if (nMode == GUI_INVENTORY_RECORD_ADD)
-    {
-        unsigned long nSlot = ReadDWORD();
-        if (MessageReadOverflow(1))
-        {
-            return FALSE;
-        }
-        CSWCItem* pItem;
-        if (!HandleServerToPlayerItemUpdate_Add(TRUE, &pItem))
-        {
-            return FALSE;
-        }
-        pItem->m_nEquipSlot = nSlot;
-        pItem->m_nInventorySlot = INVENTORY_SLOT_INVALID;
-        CSWCCreature* pCreature =
-            g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-        if (pCreature != NULL)
-        {
-            if (pCreature->GetEquippedItemID(nSlot) != pItem->GetId())
-                pCreature->EquipToInventorySlot(nSlot, pItem);
-        }
-        return TRUE;
-    }
-    else if (nMode == GUI_INVENTORY_RECORD_DELETE)
-    {
-        ReadDWORD();
-        if (MessageReadOverflow(1))
-        {
-            return FALSE;
-        }
-        return TRUE;
-    }
-    return FALSE;
-}
-#endif
 

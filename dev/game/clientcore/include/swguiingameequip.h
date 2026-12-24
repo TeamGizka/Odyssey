@@ -339,6 +339,7 @@ public:
     short m_nSelectedItem;
     OBJECT_ID m_aoidEquippedItems[NUM_EQUIPMENT_SLOTS];
     CSWGuiControl* m_pDescribedControl;
+    char m_nCharacter;
     CSWGuiInGameEquip(CSWGuiManager*);
     ~CSWGuiInGameEquip();
     virtual void Draw(float);
@@ -347,6 +348,8 @@ public:
     virtual void OnPanelRemoved();
     CExoString GetIcon(int);
     void SetDescription(CExoString const&);
+    BOOL EquipItem(OBJECT_ID, int, BOOL);
+    void UnequipItem(OBJECT_ID, BOOL);
     void SetCharacter(CSWCCreature*);
     void ShowDescription(BOOL bShow);
     void OnItemSelected(CSWGuiControl*);

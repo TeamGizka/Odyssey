@@ -1161,6 +1161,7 @@ void CSWGuiInGameEquip::SetDescription(const CExoString& sDescription)  // PC 0x
     m_lbDesc.AddControls(&pControl, 1, FALSE, FALSE, FALSE);
     m_lbDesc.SetSelectedControl(&m_cDescriptionText, FALSE);
 }
+#endif
 // PC 0x006B5760
 BOOL CSWGuiInGameEquip::EquipItem(OBJECT_ID oidItem, int nSlot,
                                   BOOL bClearActions)
@@ -1205,6 +1206,7 @@ BOOL CSWGuiInGameEquip::EquipItem(OBJECT_ID oidItem, int nSlot,
 
     return FALSE;
 }
+#ifndef _XBOX
 // PC 0x006B5890
 BOOL CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, BOOL bClearActions)
 {
@@ -1225,6 +1227,7 @@ BOOL CSWGuiInGameEquip::EquipItem(CSWSItem* pItem, int nSlot, BOOL bClearActions
 
     return FALSE;
 }
+#endif
 // PC 0x006B5910
 void CSWGuiInGameEquip::UnequipItem(OBJECT_ID oidItem, BOOL bClearActions)
 {
@@ -1261,6 +1264,7 @@ void CSWGuiInGameEquip::UnequipItem(OBJECT_ID oidItem, BOOL bClearActions)
         }
     }
 }
+#ifndef _XBOX
 // PC 0x006B59F0
 void CSWGuiInGameEquip::ShowCantEquipMessage(BOOL bShow, unsigned long nStrRef)
 {
@@ -2539,6 +2543,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
     m_pCreature = NULL;
     m_bDescriptionShown = 0;
     m_bResetItems = 0;
+    m_nCharacter = CHARACTER_PLAYER;
     CSWGuiButton btnItem;
     StartLoadFromLayout("equip");
     CExoString sButtonPrefix("BTN_");
@@ -2634,7 +2639,10 @@ CSWGuiInGameEquip::~CSWGuiInGameEquip()
 // PC 0x006BB510  Xbox 0x000ED8E0
 void CSWGuiInGameEquip::Draw(float fElapsed)
 {
-    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
+    if (m_nCharacter == CHARACTER_PLAYER)
+    {
+        SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
+    }
     if (!m_bDescriptionShown)
     {
         UpdateInventory();
@@ -2644,8 +2652,10 @@ void CSWGuiInGameEquip::Draw(float fElapsed)
 // PC 0x006BB530  Xbox 0x000ED920
 void CSWGuiInGameEquip::OnPanelAdded()
 {
+    m_nCharacter = CHARACTER_PLAYER;
     SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetPlayerCharacter());
-    m_lblBlack.SetShown(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+    m_lblBlack.SetShown(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1 ||
+                        g_pAppManager->m_pServerExoApp->GetServerInfo()->m_bPartyPicking);
     OnEnterSlot(m_pActiveControl);
 }
 // PC 0x006B8E10  Xbox 0x000ED980
@@ -2937,10 +2947,45 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             if (!m_bDescriptionShown)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
-                g_pAppManager->m_pClientExoApp
-                    ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
-                SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
-                                 ->GetPlayerCharacter());
+                CServerInfo* pInfo = g_pAppManager->m_pServerExoApp->GetServerInfo();
+                if (pInfo->m_bPartyPicking)
+                {
+                    BOOL bFound = FALSE;
+                    for (int nCharacter = m_nCharacter + 1;
+                         nCharacter < CSWPartyTable::MAX_NPCS && !bFound;
+                         nCharacter++)
+                    {
+                        if (g_pAppManager->m_pServerExoApp->GetPartyTable()
+                                ->GetIsNPCAvailable(nCharacter))
+                        {
+                            CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;
+                            OBJECT_ID oidNPC =
+                                g_pAppManager->m_pServerExoApp->GetPartyTable()
+                                    ->GetNPCObject(nCharacter, FALSE, TRUE);
+                            CSWCCreature* pCreature = pClient->GetCreatureByGameObjectID(
+                                pClient->ServerToClientObjectId(oidNPC));
+                            if (pCreature != NULL)
+                            {
+                                SetCharacter(pCreature);
+                                m_nCharacter = nCharacter;
+                                bFound = TRUE;
+                            }
+                        }
+                    }
+                    if (!bFound)
+                    {
+                        m_nCharacter = CHARACTER_PLAYER;
+                        SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
+                                         ->GetPlayerCharacter());
+                    }
+                }
+                else
+                {
+                    g_pAppManager->m_pClientExoApp
+                        ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+                    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
+                                     ->GetPlayerCharacter());
+                }
                 OnEnterSlot(m_pActiveControl);
             }
 
@@ -3438,7 +3483,8 @@ void CSWGuiInGameEquip::OnOKPressed(CSWGuiControl* pControl)
             {
                 if (oidItem != OBJECT_INVALID)
                 {
-                    if (m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND)
+                    if (m_nCharacter == CHARACTER_PLAYER &&
+                        m_nSelectedSlot == INVENTORY_SLOT_RIGHTHAND)
                     {
                         CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
                         CSWSItem* pItem = pServer->GetItemByGameObjectID(pServer->ClientToServerObjectId(oidItem));
@@ -3451,14 +3497,28 @@ void CSWGuiInGameEquip::OnOKPressed(CSWGuiControl* pControl)
                         }
                     }
                     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_SELECT);
-                    g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInventory_Equip(
-                        oidItem, m_nSelectedSlot);
+                    if (m_nCharacter != CHARACTER_PLAYER)
+                    {
+                        EquipItem(oidItem, m_nSelectedSlot, TRUE);
+                    }
+                    else
+                    {
+                        g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInventory_Equip(
+                            oidItem, m_nSelectedSlot);
+                    }
                 }
                 else
                 {
                     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_INVENTORY_DROP);
-                    g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInventory_Unequip(
-                        oidEquipped, OBJECT_INVALID);
+                    if (m_nCharacter != CHARACTER_PLAYER)
+                    {
+                        UnequipItem(oidEquipped, TRUE);
+                    }
+                    else
+                    {
+                        g_pAppManager->GetClientExoApp()->GetSWCMessage()->SendPlayerToServerInventory_Unequip(
+                            oidEquipped, OBJECT_INVALID);
+                    }
                 }
             }
             CloseDescription();

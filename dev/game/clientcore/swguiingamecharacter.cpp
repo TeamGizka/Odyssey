@@ -258,7 +258,8 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         switch (nEvent)
         {
         case GUIEVENT_A_BUTTON:
-            if (pClient->GetInGameGui()->m_LevelUpMode != 0)
+            if (pClient->GetInGameGui()->m_LevelUpMode != 0 &&
+                !pClient->GetCharacterChangeInProgress())
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 ShowLevelUpGUI(FALSE);
@@ -285,7 +286,8 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             break;
         }
         case GUIEVENT_Y_BUTTON:
-            if (pClient->GetInGameGui()->m_LevelUpMode != 0)
+            if (pClient->GetInGameGui()->m_LevelUpMode != 0 &&
+                !pClient->GetCharacterChangeInProgress())
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 StartAutoLevelup();
@@ -664,15 +666,8 @@ void CSWGuiInGameCharacter::Draw(float fElapsed)
 BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
 {
     BOOL bLevelUpMode = g_pAppManager->GetClientExoApp()->GetInGameGui()->m_LevelUpMode;
-#ifdef _XBOX
-    if (bLevelUpMode == FALSE)
-    {
-        return FALSE;
-    }
-#else
     if (bLevelUpMode &&
         !g_pAppManager->GetClientExoApp()->GetCharacterChangeInProgress())
-#endif
     {
         SetStats();
         CSWGuiLevelUpCharGen* pLevelUp = new CSWGuiLevelUpCharGen(
@@ -684,9 +679,7 @@ BOOL CSWGuiInGameCharacter::ShowLevelUpGUI(BOOL bAutomatic)
         m_pManager->AddPanel(pLevelUp, SWGUI_PANEL_FLAG_PUSH_MODAL | SWGUI_PANEL_FLAG_MODAL, TRUE);
         return TRUE;
     }
-#ifndef _XBOX
     return FALSE;
-#endif
 }
 // PC 0x006B0CB0  Xbox 0x000E67D0
 void CSWGuiInGameCharacter::StartAutoLevelup()

@@ -1748,7 +1748,6 @@ void CClientExoApp::ShowMouse(int nFlags)
 {
     m_pcExoAppInternal->ShowMouse(nFlags);
 }
-#ifndef _XBOX
 BOOL CClientExoApp::GetCharacterChangeInProgress()  // PC 0x005EE190
 {
     return m_pcExoAppInternal->m_bCharacterChangeInProgress;
@@ -1758,7 +1757,6 @@ void CClientExoApp::SetCharacterChangeInProgress(BOOL bInProgress)
 {
     m_pcExoAppInternal->m_bCharacterChangeInProgress = bInProgress;
 }
-#endif
 void CClientExoApp::FadeAndStopStreamingSoundSource(  // PC 0x005EE1B0
     CExoStreamingSoundSource* pSource, unsigned long nFadeTime)
 {
@@ -1866,7 +1864,6 @@ BOOL CClientExoApp::GetAllowHighMonitorFrequency()  // PC 0x005EE2C0
 void CClientExoApp::PlayerListChange(unsigned long, BOOL, BOOL)  // PC 0x005C5630
 {
 }
-#ifndef _XBOX
 int CClientExoApp::GetSoundPausedByCombat()  // PC 0x005EE2D0
 {
     return m_pcExoAppInternal->m_nSoundPausedByCombat;
@@ -1876,7 +1873,6 @@ void CClientExoApp::SetSoundPausedByCombat(int nPaused)
 {
     m_pcExoAppInternal->m_nSoundPausedByCombat = nPaused;
 }
-#endif
 BOOL CClientExoApp::DontUseThisSetPlayerCreature(OBJECT_ID oidObject)  // PC 0x005EE2E0
 {
     return m_pcExoAppInternal->DontUseThisSetPlayerCreature(oidObject);
