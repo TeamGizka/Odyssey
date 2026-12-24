@@ -406,10 +406,14 @@ BOOL CGameObject_Inventory::GetItemActive(int nIndex) const
     }
 
     int nCondVariable = pSlot->m_nCondVariable;
+    BOOL bActive;
     if (nCondVariable < 0)
     {
-        return TRUE;
+        bActive = TRUE;
     }
-    return (pVarTable->GetInt((nCondVariable / SCRIPTVAR_BOOLEANS_PER_INT) | SCRIPTVAR_GLOBAL_OBJECT, 0) &
-            (1 << (nCondVariable % SCRIPTVAR_BOOLEANS_PER_INT))) != 0;
+    else
+    {
+        bActive = (pVarTable->GetInt((nCondVariable / SCRIPTVAR_BOOLEANS_PER_INT) | SCRIPTVAR_GLOBAL_OBJECT, 0) & (1 << (nCondVariable % SCRIPTVAR_BOOLEANS_PER_INT))) != 0;
+    }
+    return bActive;
 }
