@@ -160,29 +160,6 @@ int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes)
 // Xbox 0x002B8E80
 char* GetToken(char** psLine)
 {
-#ifdef _XBOX
-    char* sToken = *psLine;
-    while (**psLine == ' ')
-    {
-        (*psLine)++;
-    }
-    if (**psLine == 0)
-    {
-        return NULL;
-    }
-    while (**psLine != ' ')
-    {
-        if (**psLine == 0)
-            break;
-        (*psLine)++;
-    }
-    if (**psLine == ' ')
-    {
-        **psLine = 0;
-    }
-    (*psLine)++;
-    return sToken;
-#else
     char* sLine = *psLine;
     while (*sLine == ' ')
     {
@@ -203,7 +180,6 @@ char* GetToken(char** psLine)
         ++*psLine;
     }
     return sToken;
-#endif
 }
 
 #ifdef _XBOX
@@ -709,15 +685,9 @@ void ClearSceneRooms(Scene* pScene)
     for (int i = 0; i < pScene->m_lstRooms.m_nCount; i++)
     {
         nodedata* pNodeData = pScene->m_lstRooms[i]->m_pData;
-#ifdef _XBOX
-        pNodeData->ClearMovingLights();
-        pNodeData->ClearMovingObjects();
-        pNodeData->ClearMovingEmitters();
-#else
         pNodeData->m_lstMovingLights.m_nCount = 0;
         pNodeData->m_lstMovingObjects.m_nCount = 0;
         pNodeData->m_lstMovingEmitters.m_nCount = 0;
-#endif
     }
 }
 // PC 0x0046BC80
@@ -1123,15 +1093,6 @@ void CollectBins(BSPNode* pNode, const Vector& vPosition, float fRangeSquared)
         {
             fDistance = 0.0f;
         }
-#ifdef _XBOX
-        fDistance *= fDistance;
-        if (fDistance < fRangeSquared)
-        {
-            countactivebins++;
-            g_pActiveBins.Add(pBin);
-            pBin->SetMinDistanceSquared(fDistance);
-        }
-#else
         float fDistanceSquared = fDistance * fDistance;
         if (fDistanceSquared < fRangeSquared)
         {
@@ -1139,7 +1100,6 @@ void CollectBins(BSPNode* pNode, const Vector& vPosition, float fRangeSquared)
             g_pActiveBins.Add(pBin);
             pBin->SetMinDistanceSquared(fDistanceSquared);
         }
-#endif
     }
 }
 // PC 0x0046CC00  Xbox 0x002BB030
@@ -1154,11 +1114,7 @@ void AddLightToRooms(Scene* pScene, PartLight* pLight)
             pLight->m_vWorldPosition.m_fX <= pRoom->m_vMaximum.m_fX &&
             pLight->m_vWorldPosition.m_fY <= pRoom->m_vMaximum.m_fY)
         {
-#ifdef _XBOX
-            pRoom->m_pData->AddMovingLight(pLight);
-#else
             pRoom->m_pData->m_lstMovingLights.Add(pLight);
-#endif
             nRooms++;
         }
     }
@@ -1166,11 +1122,7 @@ void AddLightToRooms(Scene* pScene, PartLight* pLight)
     {
         for (int i = 0; i < pScene->m_lstRooms.m_nCount; i++)
         {
-#ifdef _XBOX
-            pScene->m_lstRooms.m_pList[i]->m_pData->AddMovingLight(pLight);
-#else
             pScene->m_lstRooms.m_pList[i]->m_pData->m_lstMovingLights.Add(pLight);
-#endif
         }
     }
 }
@@ -1252,11 +1204,7 @@ void AddObjectToRooms(Scene* pScene, Gob* pGob)
     {
         for (int i = 0; i < pScene->m_lstRooms.m_nCount; i++)
         {
-#ifdef _XBOX
-            pScene->m_lstRooms.m_pList[i]->m_pData->AddMovingObject(pGob);
-#else
             pScene->m_lstRooms.m_pList[i]->m_pData->m_lstMovingObjects.Add(pGob);
-#endif
         }
         crap = AUR_ROOM_INDEX_ALL;
     }
@@ -1279,9 +1227,6 @@ void CollectActiveRooms(Scene* pScene, List<CAurRoom*>& lstRooms)
         for (int i = 0;
              i < pScene->m_pCurrentRoom->m_lstVisibleRooms.m_nCount; i++)
         {
-#ifdef _XBOX
-            lstRooms.Add(pScene->m_pCurrentRoom->m_lstVisibleRooms.m_pList[i]);
-#else
             CAurRoom* pRoom =
                 pScene->m_pCurrentRoom->m_lstVisibleRooms.m_pList[i];
             if (lstRooms.m_nCount == lstRooms.m_nAllocated)
@@ -1292,7 +1237,6 @@ void CollectActiveRooms(Scene* pScene, List<CAurRoom*>& lstRooms)
             }
             lstRooms.m_pList[lstRooms.m_nCount] = pRoom;
             lstRooms.m_nCount++;
-#endif
 
         }
     }
@@ -1374,9 +1318,6 @@ void SceneBSPRemoveTiledata(Scene* pScene, const Vector& vPosition)
     pNodeData->m_pTileData = 0;
 }
 
-#ifdef _XBOX
-static void AddVisibleTriMeshes(nodedata* pNodeData, List<Plane>& planes);
-#endif
 // PC 0x0046D3B0  Xbox 0x002BB5D0
 static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
 {
@@ -1415,17 +1356,10 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
         }
     }
 
-#ifdef _XBOX
-    List<Gob*> lstStaticGobs(pNodeData->GetMovingObjects());
-#else
     List<Gob*> lstStaticGobs(pNodeData->m_lstMovingObjects);
-#endif
     for (int i = 0; i < lstStaticGobs.m_nCount; i++)
     {
         Gob* pGob = lstStaticGobs[i];
-#ifdef _XBOX
-        pGob->IsInViewVolume();
-#endif
         if (!GobOutside(pGob, planes))
 
         {
@@ -1449,11 +1383,7 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
         }
     }
 
-#ifdef _XBOX
-    List<PartEmitter*> lstStaticEmitters(pNodeData->GetMovingEmitters());
-#else
     List<PartEmitter*> lstStaticEmitters(pNodeData->m_lstMovingEmitters);
-#endif
     for (int i = 0; i < lstStaticEmitters.m_nCount; i++)
     {
         PartEmitter* pEmitter = lstStaticEmitters[i];
@@ -1475,9 +1405,6 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
 
     if (!renderaabb)
     {
-#ifdef _XBOX
-        AddVisibleTriMeshes(pNodeData, planes);
-#else
         for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
         {
             PartTriMesh* pTriMesh = pNodeData->m_lstTriMeshes[i];
@@ -1486,7 +1413,6 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
                 AddPartToMeshBuckets(pTriMesh);
             }
         }
-#endif
     }
 
     for (int i = 0; i < pNodeData->m_lstShadowProjections.m_nCount; i++)
@@ -1658,11 +1584,7 @@ void LightManager::CollectLightsForGivenRoom(CAurRoom* pRoom)
             }
         }
 
-#ifdef _XBOX
-        List<PartLight*> lstRoomLights(pNodeData->GetMovingLights());
-#else
         List<PartLight*> lstRoomLights(pNodeData->m_lstMovingLights);
-#endif
         for (int k = 0; k < lstRoomLights.m_nCount; k++)
         {
             PartLight* pLight = lstRoomLights[k];
@@ -1969,20 +1891,6 @@ static inline void TraceCameraFade()
 {
 }
 
-#ifdef _XBOX
-// Xbox 0x002BAE40
-static void AddVisibleTriMeshes(nodedata* pNodeData, List<Plane>& planes)
-{
-    for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
-    {
-        PartTriMesh* pTriMesh = pNodeData->m_lstTriMeshes[i];
-        if (!PartOutside(pTriMesh, planes))
-        {
-            AddPartToMeshBuckets(pTriMesh);
-        }
-    }
-}
-#endif
 
 Scene* FindScene(char* sName);
 // Dead code: not in the PC executable
@@ -2020,3 +1928,8 @@ int TwoDBoxAbovePlane(const Vector& vMinimum, const Vector& vMaximum, const Plan
            fMinX + fMaxY + plane.m_fDistance > 0.0f &&
            fMaxX + fMinY + plane.m_fDistance > 0.0f;
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFsetbsphere("setbsphere", setbsphere);
+ConsoleFunc ConFsetfadetoalways("setfadetoalways", setfadetoalways);
+#endif

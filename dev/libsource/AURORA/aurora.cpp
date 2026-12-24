@@ -54,10 +54,6 @@ void sleep(long nMilliseconds)
 // PC 0x0044ED90  Xbox 0x002A24A0
 int AurMakeCurrent()
 {
-#ifdef _XBOX
-    if (sleepseconds != 0.0f)
-        sleep((long)(sleepseconds * 1000.0f));
-#else
     if (sleepseconds != 0.0f)
     {
         int nSleepTime = (int)(sleepseconds * 1000.0f);
@@ -65,7 +61,6 @@ int AurMakeCurrent()
         while (nEndTime > clock())
             ;
     }
-#endif
 
     MEMORYSTATUS msStatus;
 
@@ -486,12 +481,7 @@ void AurDisableFilmNoise()
 // PC 0x0044F100  Xbox 0x002A2880
 void AurSetSaturationParams(Vector vColor, float fSaturation)
 {
-#ifdef _XBOX
-
     GLRender::m_vSaturationMultiplier = vColor;
-#else
-    GLRender::m_vSaturationMultiplier = vColor;
-#endif
     GLRender::m_fSaturation = fSaturation;
 }
 // PC 0x0044F130  Xbox 0x002A28B0
@@ -800,19 +790,10 @@ void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged)
 {
     Scene* pScene = FindScene("mainscene");
     BSPNode* pNode = BSPSearch(pScene->m_pBSPRoot, vPosition, NodeHasTileData, 0);
-#ifdef _XBOX
-    nodedata* pData = pNode->m_pData;
-    pData->m_pTileData->m_bFade = bFogged;
-#else
     pNode->m_pData->m_pTileData->m_bFade = bFogged;
-#endif
     if (bFogged)
     {
-#ifdef _XBOX
-        pData->m_pTileData->m_fFadeAlpha = 0.0f;
-#else
         pNode->m_pData->m_pTileData->m_fFadeAlpha = 0.0f;
-#endif
 
         pScene->m_lstPendingObjects.Add(pNode);
     }
@@ -821,3 +802,24 @@ void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged)
         pScene->m_lstPendingObjects.Remove(pNode);
     }
 }
+// Dead code: not in the PC executable
+// Xbox 0x002A2960
+char* setfogofwar(char* sArguments)
+{
+    float pfPosition[3];
+    pfPosition[0] = (float)atof(GetToken(&sArguments));
+    pfPosition[1] = (float)atof(GetToken(&sArguments));
+    pfPosition[2] = (float)atof(GetToken(&sArguments));
+    int nFogged = atoi(GetToken(&sArguments));
+    AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
+    return "FOGGED";
+}
+
+#ifdef _XBOX
+ConsoleFunc ConFaddsquaretorender("addsquaretorender", addsquaretorender);
+ConsoleFunc ConFremovesquaretorender("removesquaretorender", removesquaretorender);
+ConsoleFunc ConFsetfogofwar("setfogofwar", setfogofwar);
+ConsoleFunc ConFtestsetpausecolor("testsetpausecolor", testsetpausecolor);
+ConsoleFunc ConFstartblur("startblur", startblur);
+ConsoleFunc ConFendblur("endblur", endblur);
+#endif

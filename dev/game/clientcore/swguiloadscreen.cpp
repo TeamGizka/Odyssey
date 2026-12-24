@@ -11,13 +11,8 @@ static inline void TraceLoadScreenHint();
 // PC 0x0067A6D0  Xbox 0x00099B70
 void CSWGuiLoadScreen::SetImage(const CResRef& cImage)
 {
-#ifdef _XBOX
-    if (g_pExoResMan->Exists(cImage, RESTYPE_TGA) ||
-        g_pExoResMan->Exists(cImage, 3006))
-#else
     if (g_pExoResMan->Exists(cImage, RESTYPE_TGA) ||
         g_pExoResMan->Exists(cImage, RESTYPE_TPC))
-#endif
     {
         SetBackground(cImage);
     }
@@ -26,14 +21,10 @@ void CSWGuiLoadScreen::SetImage(const CResRef& cImage)
 CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-#ifdef _XBOX
-    StartLoadFromLayout("loadscreen");
-#else
     {
         CResRef cLayout("loadscreen");
         StartLoadFromLayout(cLayout);
     }
-#endif
     InitControl(m_pbProgress, "PB_PROGRESS", TRUE);
     InitControl(m_lblHint, "LBL_HINT", TRUE);
     InitControl(m_lblLogo, "LBL_LOGO", TRUE);

@@ -250,13 +250,8 @@ void CSWCameraFreeLook::UpdateCamraStyle()
     }
     CSWCArea* pArea = g_pAppManager->m_pClientExoApp->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
-#ifdef _XBOX
-    p2DA->GetFLOATEntry(nRow, "FL_TiltSpeed", &m_fRotateSpeed);
-    p2DA->GetFLOATEntry(nRow, "FL_RotateSpeed", &m_fTiltSpeed);
-#else
     p2DA->GetFLOATEntry(nRow, "FL_TiltSpeed", &m_fTiltSpeed);
     p2DA->GetFLOATEntry(nRow, "FL_RotateSpeed", &m_fRotateSpeed);
-#endif
     p2DA->GetFLOATEntry(nRow, "FL_LOOKUP", &m_fLookUp);
     p2DA->GetFLOATEntry(nRow, "FL_LOOKDOWN", &m_fLookDown);
 #ifndef _XBOX
@@ -535,18 +530,14 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     {
         if (!m_bMouseCameraRotateToggle)
         {
-#ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
-#endif
             m_bMouseCameraRotateToggle = bToggle;
             g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
     else if (m_bMouseCameraRotateToggle)
     {
-#ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
-#endif
         m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
@@ -1278,7 +1269,6 @@ int CSWCameraOnAStick::Control(float fTimeStep)
             m_pObject->GetPosition(), vDesiredPosition, fTimeStep);
         vDesiredPosition = Control_HitCheckCamera(Control_ComputeNewCameraPosition(
             vDesiredPosition, vPosition, vTargetPosition, fTimeStep));
-#ifndef _XBOX
         if (RenderQA && m_pObject)
         {
             SW_CAMERA_QA_REPORT("Camera position (%f, %f, %f), target distance %f",
@@ -1287,7 +1277,6 @@ int CSWCameraOnAStick::Control(float fTimeStep)
                 m_pObject->GetPosition().m_fZ,
                 magnitude(m_pObject->GetPosition() - vTargetPosition));
         }
-#endif
         m_pObject->SetPosition(vDesiredPosition);
         m_pObject->SetOrientation(Control_SetCameraOrientation(fTimeStep));
         if (m_bResetToTargetOrientation)

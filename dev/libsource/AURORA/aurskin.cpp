@@ -15,6 +15,9 @@
 #include "aurcamera.h"
 #include "aurlightmanager.h"
 #include "swmain.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 // PC 0x00471430  Xbox 0x002AD8A0
 inline Vector Material::GetBumpMapSpecularColor()
 {
@@ -195,17 +198,8 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,
                 nVertex * pNode->m_nVertexStride + pNode->m_nPositionOffset);
             Vector* pNormal = (Vector*)(pVertices + pNode->m_nVertexDataOffset +
                 nVertex * pNode->m_nVertexStride + pNode->m_nNormalOffset);
-#ifdef _XBOX
-            coord.m_fX = pPosition->m_fX;
-            coord.m_fY = pPosition->m_fY;
-            coord.m_fZ = pPosition->m_fZ;
-            normal.m_fX = pNormal->m_fX;
-            normal.m_fY = pNormal->m_fY;
-            normal.m_fZ = pNormal->m_fZ;
-#else
             coord = *pPosition;
             normal = *pNormal;
-#endif
             newcoord.m_fX = newcoord.m_fY = newcoord.m_fZ = 0.0f;
             newnormal.m_fX = newnormal.m_fY = newnormal.m_fZ = 0.0f;
             for (int k = 0; k < 4; k++)
@@ -249,17 +243,8 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,
             nVertex * pNode->m_nVertexStride + pNode->m_nPositionOffset);
         Vector* pNormal = (Vector*)(pVertices + pNode->m_nVertexDataOffset +
             nVertex * pNode->m_nVertexStride + pNode->m_nNormalOffset);
-#ifdef _XBOX
-        coord.m_fX = pPosition->m_fX;
-        coord.m_fY = pPosition->m_fY;
-        coord.m_fZ = pPosition->m_fZ;
-        normal.m_fX = pNormal->m_fX;
-        normal.m_fY = pNormal->m_fY;
-        normal.m_fZ = pNormal->m_fZ;
-#else
         coord = *pPosition;
         normal = *pNormal;
-#endif
         newcoord.m_fX = newcoord.m_fY = newcoord.m_fZ = 0.0f;
         newnormal.m_fX = newnormal.m_fY = newnormal.m_fZ = 0.0f;
         for (int k = 0; k < 4; k++)
@@ -1797,15 +1782,9 @@ void RenderSkinnedVPBlur(VertexPrimitiveSkinned* pPrimitive)
                     AurSetVertexProgramParameter4f(++nBone,
                         mRotation.m_vFirst.m_fY, mRotation.m_vSecond.m_fY,
                         mRotation.m_vThird.m_fY, vBoneTranslation.m_fY);
-#ifdef _XBOX
-                    AurSetVertexProgramParameter4f(nBone + 1,
-                        mRotation.m_vFirst.m_fZ, mRotation.m_vSecond.m_fZ,
-                        mRotation.m_vThird.m_fZ, vBoneTranslation.m_fZ);
-#else
                     AurSetVertexProgramParameter4f(++nBone,
                         mRotation.m_vFirst.m_fZ, mRotation.m_vSecond.m_fZ,
                         mRotation.m_vThird.m_fZ, vBoneTranslation.m_fZ);
-#endif
                 }
             }
 
@@ -2154,3 +2133,9 @@ char* usebumpspecularanddiffuse(char* sArguments)
     usebumpspecular = 1;
     return "Displaying both specular and diffuse highlights on bumpmapped objects.";
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFusebumpdiffuseonly("usebumpdiffuseonly", usebumpdiffuseonly);
+ConsoleFunc ConFusebumpspecularonly("usebumpspecularonly", usebumpspecularonly);
+ConsoleFunc ConFusebumpspecularanddiffuse("usebumpspecularanddiffuse", usebumpspecularanddiffuse);
+#endif

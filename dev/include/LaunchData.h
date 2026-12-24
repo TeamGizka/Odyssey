@@ -144,9 +144,7 @@ public:
     CExoString GetMovie4() { return CExoString(m_szMovie4); }  // Xbox 0x00012410
     CExoString GetMovie5() { return CExoString(m_szMovie5); }  // Xbox 0x00012440
     CExoString GetMovie6() { return CExoString(m_szMovie6); }  // Xbox 0x00012470
-#ifdef _XBOX
     unsigned long GetModuleTrans() { return m_nModuleTrans; }
-#endif
 
     BOOL SaveToGFF(class CResGFF* pRes, class CResStruct& stStruct);
     void LoadFromGFF(class CResGFF* pRes, class CResStruct& stStruct);

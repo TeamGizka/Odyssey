@@ -1239,11 +1239,7 @@ void CSWGuiOptionsSound::OnMoveVolumeSlider(CSWGuiControl* pControl)
 {
     int nMax = pControl->AsSlider()->m_nMaxValue;
     int nValue = pControl->AsSlider()->m_nCurValue;
-#ifdef _XBOX
-    float fVolume = (float)nValue / (float)nMax;
-#else
     float fVolume = (double)nValue / (double)nMax;
-#endif
     if (pControl == &m_sldMusic)
     {
         g_pExoSound->SetMusicVolume(fVolume, FALSE);
@@ -1736,12 +1732,8 @@ void CSWGuiOptionsMain::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_BACK_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
-#ifdef _XBOX
-            m_pManager->RemovePanel(this);
-#else
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
-#endif
             ClosePanel();
             break;
 #ifndef _XBOX

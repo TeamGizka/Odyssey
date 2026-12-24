@@ -399,11 +399,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
                     CClientExoApp::GUI_STRING_BASH);
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_BASH;
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCDoor::MenuActionBash;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = GetId();
-#endif
             lstActions[nAction].m_resIcon = "i_attack";
         }
         break;
@@ -416,11 +412,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 0x006
                 g_pAppManager->GetClientExoApp()->GetGUIString(
                     CClientExoApp::GUI_STRING_SECURITY);
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCDoor::MenuActionSecurity;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = GetId();
-#endif
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
             lstActions[nAction].m_resIcon =
                 g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
@@ -536,19 +528,11 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x00684660  Xbox 0x000C0890
         Vector vPrevious =
             pGui->GetAreaTranstionPosition() - pPlayer->m_vPosition;
         Vector vDelta = vStart - vIntersection;
-#ifdef _XBOX
-        if (pGui->GetAreaTransitionObject() == OBJECT_INVALID ||
-            vPrevious * vPrevious < vDelta * vDelta)
-        {
-            pGui->ShowAreaTransition(m_nId, m_vPosition);
-        }
-#else
         if (pGui->m_oidAreaTransition == OBJECT_INVALID ||
             vPrevious * vPrevious < vDelta * vDelta)
         {
             pGui->SetAreaTransition(m_nId, m_vPosition);
         }
-#endif
     }
     else
     {
@@ -558,19 +542,11 @@ void CSWCDoor::UpdateAreaTransitionDisplay()  // PC 0x00684660  Xbox 0x000C0890
         {
             Vector vPrevious =
                 pGui->GetAreaTranstionPosition() - pPlayer->m_vPosition;
-#ifdef _XBOX
-            if (pGui->GetAreaTransitionObject() == OBJECT_INVALID ||
-                vPrevious * vPrevious > fDistanceSquared)
-            {
-                pGui->ShowAreaTransition(m_nId, m_vPosition);
-            }
-#else
             if (pGui->m_oidAreaTransition == OBJECT_INVALID ||
                 vPrevious * vPrevious > fDistanceSquared)
             {
                 pGui->SetAreaTransition(m_nId, m_vPosition);
             }
-#endif
         }
     }
 }
@@ -648,7 +624,7 @@ void CSWCDoor::GetUseItems(CSWCCreature* pCreature,
         {
             lstActions[i].m_pfnAction =
                 (PFNMENUACTION)&CSWCObject::MenuActionUseSecuritySpike;
-            lstActions[i].m_oidTarget = (unsigned long)this;
+            lstActions[i].m_oidTarget = GetId();
         }
     }
 }
@@ -675,7 +651,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                     CClientExoApp::GUI_STRING_OPEN);
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_OPEN_DOOR;
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCDoor::ToggleDoorState;
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
+            lstActions[nAction].m_oidTarget = GetId();
             lstActions[nAction].m_resIcon = "i_opendoor";
             nAction++;
             if (!m_bLocked && !nRestrictMode && m_bLockable)
@@ -686,7 +662,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                         CClientExoApp::GUI_STRING_BASH);
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_BASH;
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCDoor::MenuActionBash;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_resIcon = "i_attack";
             }
         }
@@ -700,7 +676,7 @@ void CSWCDoor::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                 g_pAppManager->GetClientExoApp()->GetGUIString(
                     CClientExoApp::GUI_STRING_SECURITY);
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCDoor::MenuActionSecurity;
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
+            lstActions[nAction].m_oidTarget = GetId();
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
             lstActions[nAction].m_resIcon =
                 g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;

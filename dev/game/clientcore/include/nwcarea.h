@@ -197,9 +197,7 @@ public:
     unsigned char m_nCorpseWriteIndex;
     unsigned char m_aCorpseIndexAlignment[0x2];
     CSWSArea* m_pServerArea;
-#ifndef _XBOX
     CExoLinkedList<CSWBehaviorAttachSound> m_lstRoomSounds;
-#endif
 };
 
 #endif

@@ -64,24 +64,14 @@ void CSWGuiControl::HideToolTip()
 #endif
 }
 // PC 0x004176E0  Xbox 0x002FCB20
-#ifdef _XBOX
-void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent,
-                             const CSWGuiTextParams& cText,
-                             const CSWGuiBorderParams& cBorder)
-#else
 void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent,
                              const CSWGuiTextParams& cText,
                              const CSWGuiBorderParams& cBorder, float fScale)
-#endif
 {
     m_cExtent = cExtent;
     m_cBorder.Initialize(m_cExtent, cBorder);
     CSWGuiExtent cInner = m_cBorder.GetInnerExtent();
-#ifdef _XBOX
-    m_cText.Initialize(cInner, cText);
-#else
     m_cText.Initialize(cInner, cText, fScale);
-#endif
 }
 // PC 0x00417750  Xbox 0x002FCB80
 void CSWGuiLabel::Draw(float fElapsed)
@@ -1507,6 +1497,19 @@ void CSWGuiProgressBar::SetStartFromLeft(BOOL bDrawMode)
         SetExtent(m_cExtent);
     }
 }
+#ifdef _XBOX
+// Xbox 0x002FD4D0
+void CSWGuiProgressBarReveal::Draw(float fElapsed)
+{
+    m_cBorder.Draw(fElapsed);
+    if (AurGUISetupViewport(m_cStartExtent.m_nLeft, m_cStartExtent.m_nTop, m_cStartExtent.m_nWidth, m_cStartExtent.m_nHeight,
+                            CSWGuiDrawable::NO_COLOURING, false, 1.0f) != 0)
+    {
+        m_cFill.Draw(fElapsed);
+        AurGUICloseViewport();
+    }
+}
+#endif
 // PC 0x00418010  Xbox 0x002FD530
 BOOL CSWGuiScrollBar::GetTopArrowOn()
 {
@@ -2241,12 +2244,10 @@ void CSWGuiButton::HandleInputEvent(int nEvent, int nState)
             CSWGuiPanel* pPanel = pListBox->m_pOwner->AsSWGuiPanel();
             pManager = pPanel->m_pManager;
         }
-#ifdef _XBOX
         else
         {
             EXOXBOXASSERT(0);
         }
-#endif
         if (pManager != NULL)
         {
             pManager->PlayGuiSound(m_nClickSound);
@@ -2718,19 +2719,12 @@ BOOL CSWGuiControl::DisplayToolTip()
     return TRUE;
 }
 
-#ifdef _XBOX
-void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto)  // Xbox 0x002FDA20
-{
-    Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams);
-}
-#else
 void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto,  // PC 0x00418CD0
                              float fScale)
 {
     Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams,
                fScale);
 }
-#endif
 // PC 0x00418D00
 void CSWGuiLabel::SetEnabled(BOOL bEnabled)
 {
@@ -3076,6 +3070,43 @@ void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00419300
     }
     m_cFill.SetExtent(cFill);
 }
+
+#ifdef _XBOX
+// Xbox 0x002FE230
+void CSWGuiProgressBarReveal::SetExtent(const CSWGuiExtent& cExtent)
+{
+    CSWGuiExtent cFill = cExtent;
+
+    m_cExtent = cExtent;
+    m_cStartExtent = cExtent;
+    cFill.m_nLeft = cFill.m_nTop = 0;
+    m_cBorder.SetExtent(cExtent);
+    if (m_nMaxValue > 0)
+    {
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+        {
+            int nHeight = (int)((float)m_nCurValue / (float)m_nMaxValue * m_cStartExtent.m_nHeight);
+            if (!m_bStartFromLeft)
+            {
+                m_cStartExtent.m_nTop += m_cStartExtent.m_nHeight - nHeight;
+                cFill.m_nTop += nHeight - m_cStartExtent.m_nHeight;
+            }
+            m_cStartExtent.m_nHeight = nHeight;
+        }
+        else
+        {
+            int nWidth = (int)((float)m_nCurValue / (float)m_nMaxValue * m_cStartExtent.m_nWidth);
+            if (!m_bStartFromLeft)
+            {
+                m_cStartExtent.m_nLeft += m_cStartExtent.m_nWidth - nWidth;
+                cFill.m_nLeft += nWidth - m_cStartExtent.m_nWidth;
+            }
+            m_cStartExtent.m_nWidth = nWidth;
+        }
+    }
+    m_cFill.SetExtent(cFill);
+}
+#endif
 
 void CSWGuiScrollBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x004193F0  Xbox 0x002FE3F0
 {

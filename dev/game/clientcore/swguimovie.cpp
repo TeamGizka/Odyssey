@@ -28,12 +28,8 @@ void CSWGuiTitleMovies::HandleInputEvent(int nEvent, int nState)
             g_pAppManager->GetClientExoApp()->StartMenuMusic(TRUE, 127, 2);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             m_pManager->PopModalPanel();
-#ifdef _XBOX
-            m_pManager->RemovePanel(this);
-#else
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
-#endif
             break;
 
         case GUIEVENT_START_BUTTON:
@@ -160,25 +156,15 @@ void CSWGuiTitleMovies::PopulateMovies()
         int nAlwaysShow;
         {
             CExoString sColumn("AlwaysShow");
-#ifdef _XBOX
-            CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pXbox2DArrays->m_pMovies2DA);
-            C2DA* pMovies = pXbox2DArrays->m_pMovies2DA;
-#else
             C2DA* pMovies = g_pRules->Get2DArrays()->m_pMovies2DA;
-#endif
+            EXOXBOXASSERT(pMovies);
             pMovies->GetINTEntry(sMovie, sColumn, &nAlwaysShow);
         }
         if (nAlwaysShow != 1)
         {
-#ifdef _XBOX
-            if (!g_pAppManager->GetClientExoApp()->GetClientOptions()->GetMovieShown(sMovie))
-                continue;
-#else
             CResRef cMovie(sMovie);
             if (!g_pAppManager->GetClientExoApp()->GetClientOptions()->GetMovieShown(cMovie))
                 continue;
-#endif
         }
         {
             CSWGuiButton* pButton = new CSWGuiButton;
@@ -186,13 +172,8 @@ void CSWGuiTitleMovies::PopulateMovies()
             unsigned long nStrrefName = 0;
             {
                 CExoString sColumn("StrrefName");
-#ifdef _XBOX
-                CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-                EXOXBOXASSERT(pXbox2DArrays->m_pMovies2DA);
-                C2DA* pMovies = pXbox2DArrays->m_pMovies2DA;
-#else
                 C2DA* pMovies = g_pRules->Get2DArrays()->m_pMovies2DA;
-#endif
+                EXOXBOXASSERT(pMovies);
                 pMovies->GetINTEntry(sMovie, sColumn, (int*)&nStrrefName);
             }
             if (nStrrefName != 0)
@@ -207,13 +188,8 @@ void CSWGuiTitleMovies::PopulateMovies()
             pButton->AddEvent(GUIEVENT_START_BUTTON, this, (CSWGuiHandler)&CSWGuiTitleMovies::OnMoviePicked);
             {
                 CExoString sColumn("Order");
-#ifdef _XBOX
-                CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-                EXOXBOXASSERT(pXbox2DArrays->m_pMovies2DA);
-                C2DA* pMovies = pXbox2DArrays->m_pMovies2DA;
-#else
                 C2DA* pMovies = g_pRules->Get2DArrays()->m_pMovies2DA;
-#endif
+                EXOXBOXASSERT(pMovies);
                 pMovies->GetINTEntry(sMovie, sColumn, &nOrder);
             }
 #ifdef _XBOX
@@ -226,13 +202,8 @@ void CSWGuiTitleMovies::PopulateMovies()
                 int nOtherOrder = 0;
                 {
                     CExoString sColumn("Order");
-#ifdef _XBOX
-                    CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-                    EXOXBOXASSERT(pXbox2DArrays->m_pMovies2DA);
-                    C2DA* pMovies = pXbox2DArrays->m_pMovies2DA;
-#else
                     C2DA* pMovies = g_pRules->Get2DArrays()->m_pMovies2DA;
-#endif
+                    EXOXBOXASSERT(pMovies);
                     pMovies->GetINTEntry(m_lMovieNames[nInsert], sColumn, &nOtherOrder);
                 }
                 if (nOtherOrder > nOrder)

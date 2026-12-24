@@ -153,11 +153,7 @@ CSWSpellArray::~CSWSpellArray()
 void CSWSpellArray::Load()
 {
     C2DA* p2DA = new C2DA("SPELLS", FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(p2DA->Load2DArray());
-#else
-    p2DA->Load2DArray();
-#endif
+    EXOXBOXVERIFY(p2DA->Load2DArray());
     m_nNumSpells = p2DA->m_nNumRows;
     m_pSpells = new CSWSpell[m_nNumSpells];
 
@@ -520,27 +516,15 @@ int CSWSpell::GetAdjustedForcePoints(unsigned long nLevel, BOOL bAdjust)
         float fMultiplier = 1.0f;
         if (m_cGoodEvil == 'G')
         {
-#ifdef _XBOX
-            CTwoDimArrays* pXbox2DArrays = g_pRules->m_p2DArrays;
-            EXOXBOXASSERT(pXbox2DArrays->m_pForcePointAdjust);
-            pXbox2DArrays->m_pForcePointAdjust->GetFLOATEntry(
-                nRow, CTwoDimArrays::COL2DA_FORCEADJUST_GOODCOST, &fMultiplier);
-#else
+            EXOXBOXASSERT(g_pRules->m_p2DArrays->m_pForcePointAdjust);
             g_pRules->m_p2DArrays->m_pForcePointAdjust->GetFLOATEntry(
                 nRow, CTwoDimArrays::COL2DA_FORCEADJUST_GOODCOST, &fMultiplier);
-#endif
         }
         else if (m_cGoodEvil == 'E')
         {
-#ifdef _XBOX
-            CTwoDimArrays* pXbox2DArrays = g_pRules->m_p2DArrays;
-            EXOXBOXASSERT(pXbox2DArrays->m_pForcePointAdjust);
-            pXbox2DArrays->m_pForcePointAdjust->GetFLOATEntry(
-                nRow, CTwoDimArrays::COL2DA_FORCEADJUST_EVILCOST, &fMultiplier);
-#else
+            EXOXBOXASSERT(g_pRules->m_p2DArrays->m_pForcePointAdjust);
             g_pRules->m_p2DArrays->m_pForcePointAdjust->GetFLOATEntry(
                 nRow, CTwoDimArrays::COL2DA_FORCEADJUST_EVILCOST, &fMultiplier);
-#endif
         }
         return (int)(nForcePoints * fMultiplier);
     }

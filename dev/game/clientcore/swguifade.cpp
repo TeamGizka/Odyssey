@@ -140,14 +140,10 @@ CSWGuiFade::CSWGuiFade(CSWGuiManager* pManager)
     {
         m_pManager = g_pAppManager->m_pClientExoApp->GetSWGuiManager();
     }
-#ifdef _XBOX
-    StartLoadFromLayout("fade");
-#else
     {
         CResRef cLayout("fade");
         StartLoadFromLayout(cLayout);
     }
-#endif
     InitControl(m_lblMessage, "LBL_MSG", TRUE);
     StopLoadFromLayout();
     m_cExtent.m_nTop = 0;

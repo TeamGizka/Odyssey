@@ -1625,13 +1625,8 @@ void CSWGuiMainInterface::Update(float fElapsed)
 {
     for (int nText = m_lFloatyText.num - 1; nText >= 0; nText--)
     {
-#ifdef _XBOX
-        if (m_lFloatyText[nText] != NULL)
-            m_lFloatyText[nText]->Update(fElapsed);
-#else
         if (m_lFloatyText.element[nText] != NULL)
             m_lFloatyText.element[nText]->Update(fElapsed);
-#endif
     }
 
     if (m_fCombatMessageTime != -1.0f)
@@ -2376,14 +2371,9 @@ void CSWGuiMainInterface::UpdatePortraits()
             int nPoisonState = pServer->m_nPoisonState;
             m_aCharacters[nPortrait].SetHealth(pServer->GetCurrentHitPoints(),
                                  pServer->GetMaxHitPoints(), nPoisonState);
-#ifdef _XBOX
-            short nCurForce = pServer->GetStats()->GetCurrentForcePoints();
-            m_aCharacters[nPortrait].SetForce(nCurForce, pServer->GetMaxForcePoints());
-#else
             CSWSCreatureStats* pStats = pServer->GetStats();
             int nMaxForce = pServer->GetMaxForcePoints();
             m_aCharacters[nPortrait].SetForce(pStats->GetCurrentForcePoints(), nMaxForce);
-#endif
 #ifndef _XBOX
             m_aCharacters[nPortrait].SetLevel(pServer->GetStats()->GetLevel());
             m_aCharacters[nPortrait].SetXPNeeded((int)(pServer->GetStats()->GetExpNeededForLevelUp() -
@@ -2463,22 +2453,12 @@ void CSWGuiMainInterface::UpdatePortraits()
                 m_cTransitionCharacter.m_sDescription = pCreature->GetStats()->m_sLastName;
 #endif
                 m_cTransitionCharacter.SetPortrait(pCreature->GetPortrait(TRUE));
-#ifdef _XBOX
-                m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(),
-                    pServer->GetMaxHitPoints(), pServer->m_nPoisonState);
-#else
                 int nTransitionPoisonState = pServer->m_nPoisonState;
                 m_cTransitionCharacter.SetHealth(pServer->GetCurrentHitPoints(),
                     pServer->GetMaxHitPoints(), nTransitionPoisonState);
-#endif
-#ifdef _XBOX
-                short nTransitionForce = pServer->GetStats()->GetCurrentForcePoints();
-                m_cTransitionCharacter.SetForce(nTransitionForce, pServer->GetMaxForcePoints());
-#else
                 CSWSCreatureStats* pTransitionStats = pServer->GetStats();
                 int nTransitionMaxForce = pServer->GetMaxForcePoints();
                 m_cTransitionCharacter.SetForce(pTransitionStats->GetCurrentForcePoints(), nTransitionMaxForce);
-#endif
 #ifndef _XBOX
                 m_cTransitionCharacter.SetLevel(pServer->GetStats()->GetLevel());
                 m_cTransitionCharacter.SetXPNeeded((int)(pServer->GetStats()->GetExpNeededForLevelUp() -
@@ -2509,16 +2489,11 @@ void CSWGuiMainInterface::InitializeMap()
     {
         float fScale = pModule->m_pAreaMap->m_fInverseZoom;
         CSWGuiBorderParams* pBorder;
-#ifdef _XBOX
-        pBorder = &m_lblMap.m_cBorder.m_cParams;
-        pBorder->SetFillImage(CResRef(sMap), FALSE);
-#else
         {
             CResRef cMap(sMap);
             pBorder = &m_lblMap.m_cBorder.m_cParams;
             pBorder->SetFillImage(cMap, FALSE);
         }
-#endif
         pBorder->m_nFillStyle = CSWGuiBorderParams::FILL_STYLE_MAP;
         {
             CSWGuiExtent cExtent(0, 0, (int)(m_nMapWidth * fScale),
@@ -2914,7 +2889,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x0068C
         CSWGuiTextParams(42475, "fnt_d16x16", CGuiInGame::COLOR_RED,
                          CSWGuiTextParams::ALIGNMENT_CENTER, 1.0f),
         CSWGuiBorderParams(CResRef(), CResRef(), CResRef(), 0, 0, 1.0f,
-                           Vector(1.0f, 1.0f, 1.0f), 0));
+                           Vector(1.0f, 1.0f, 1.0f), 0), 1.0f);
     m_cActionDescriptionState.m_bTargetChanged = 0;
     m_cActionDescriptionState.m_bAttackJustQueued = 0;
     m_nInterfaceOffset = 0;
@@ -3473,11 +3448,7 @@ void CSWGuiMainInterface::OnMenuButtonPressed(CSWGuiControl* pControl)  // PC 0x
         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowSWInGameGui(
                 nMenu) != 0)
         {
-#ifdef _XBOX
-            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
-#else
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
-#endif
         }
     }
 }
@@ -4246,14 +4217,10 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
     m_cText.m_cParams.SetText(sText);
     m_cText.m_cParams.SetColor(vColor);
     m_cText.m_cParams.m_fAlpha = 1.0f;
-#ifdef _XBOX
-    m_cText.m_cParams.SetFont("fnt_d16x16");
-#else
     {
         CResRef cFont("fnt_d16x16");
         m_cText.m_cParams.SetBaseFont(cFont);
     }
-#endif
 
     Vector vPosition;
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
@@ -4273,9 +4240,6 @@ void CSWGuiFloatyText::CreateEntry(OBJECT_ID oidObject,
             if (pObject->AsSWCCreature() != NULL)
             {
                 CAurObject* pModel = pObject->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE);
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->GetModuleCamera();
-#endif
                 Vector vScreen =
                     g_pAppManager->GetClientExoApp()->GetModuleCamera()
                         ->MapToScreen(pModel->GetPosition(), true);
@@ -4727,6 +4691,14 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
         {
             if (pAction->m_bEnabled && pAction->m_pfnAction != NULL)
             {
+                CSWCObject* pGameObject =
+                    pClientApp->GetGameObject(pAction->m_oidTarget);
+                CSWCObject* pObject =
+                    pGameObject != NULL ? pGameObject->AsSWCObject() : NULL;
+                if (pObject == NULL)
+                {
+                    return;
+                }
                 BOOL bEnterCombat = FALSE;
                 BOOL bDoAction = TRUE;
                 if (nEvent == GUIEVENT_A_BUTTON)
@@ -4805,8 +4777,7 @@ void CSWGuiMainInterface::OnCombatXButton(int nEvent)
                 }
                 if (bDoAction)
                 {
-                    (((CSWCObject*)pAction->m_oidTarget)->*pAction->m_pfnAction)(
-                        pAction->m_nAction, pPlayer);
+                    (pObject->*pAction->m_pfnAction)(pAction->m_nAction, pPlayer);
                 }
                 m_aPersonalActions[m_aSelectedMenu[m_nTargetType]].Pulse();
                 if (nEvent == GUIEVENT_A_BUTTON)
@@ -5121,51 +5092,6 @@ void CSWGuiMainInterface::StartRotation()
         for (int nPortrait = 0; nPortrait < 3; nPortrait++)
             m_aCharacters[nPortrait].SetupGoto(nPortrait, nCount, m_pManager);
         m_cTransitionCharacter.SetupGoto(3, nCount, m_pManager);
-    }
-}
-// Xbox 0x002FE230
-void CSWGuiCharBar::SetExtent(const CSWGuiExtent& cExtent)
-{
-    CSWGuiExtent cFill = cExtent;
-
-    m_cExtent = cExtent;
-    m_cStartExtent = cExtent;
-    cFill.m_nLeft = cFill.m_nTop = 0;
-    m_cBorder.SetExtent(cExtent);
-    if (m_nMaxValue > 0)
-    {
-        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
-        {
-            int nHeight = (int)((float)m_nCurValue / (float)m_nMaxValue * m_cStartExtent.m_nHeight);
-            if (!m_bStartFromLeft)
-            {
-                m_cStartExtent.m_nTop += m_cStartExtent.m_nHeight - nHeight;
-                cFill.m_nTop += nHeight - m_cStartExtent.m_nHeight;
-            }
-            m_cStartExtent.m_nHeight = nHeight;
-        }
-        else
-        {
-            int nWidth = (int)((float)m_nCurValue / (float)m_nMaxValue * m_cStartExtent.m_nWidth);
-            if (!m_bStartFromLeft)
-            {
-                m_cStartExtent.m_nLeft += m_cStartExtent.m_nWidth - nWidth;
-                cFill.m_nLeft += nWidth - m_cStartExtent.m_nWidth;
-            }
-            m_cStartExtent.m_nWidth = nWidth;
-        }
-    }
-    m_cFill.SetExtent(cFill);
-}
-// Xbox 0x002FD4D0
-void CSWGuiCharBar::Draw(float fElapsed)
-{
-    m_cBorder.Draw(fElapsed);
-    if (AurGUISetupViewport(m_cStartExtent.m_nLeft, m_cStartExtent.m_nTop, m_cStartExtent.m_nWidth, m_cStartExtent.m_nHeight,
-                            CSWGuiDrawable::NO_COLOURING, false, 1.0f) != 0)
-    {
-        m_cFill.Draw(fElapsed);
-        AurGUICloseViewport();
     }
 }
 #endif

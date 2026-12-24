@@ -861,7 +861,6 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
             CGameObjectArray::INVALIDOBJID, FALSE, FALSE, nProjectilePathType);
     return ACTION_COMPLETE;
 }
-#ifndef _XBOX
 void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // PC 0x00585080  Xbox 0x00207910
 {
     if (m_bLightIsOn != bLightIsOn)
@@ -882,7 +881,6 @@ void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // PC 0x00585080  Xbox 0x0020
         }
     }
 }
-#endif
 BOOL CSWSPlaceable::GetLightIsOn()  // PC 0x00585130  Xbox 0x002079E0
 {
     int nLightColor;
@@ -1579,17 +1577,3 @@ static inline CServerExoApp* GetServerExoApp()
     return g_pAppManager->GetServerExoApp();
 }
 
-#ifdef _XBOX
-// PC 0x00585080  Xbox 0x00207910
-void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)
-{
-    int nLightColor;
-    if (m_bLightIsOn == bLightIsOn ||
-        !g_pRules->m_p2DArrays->m_pPlaceables->GetINTEntry(m_nAppearance, CExoString("LightColor"), &nLightColor))
-    {
-        return;
-    }
-    m_bLightStateChanged = TRUE;
-    m_bLightIsOn = bLightIsOn;
-}
-#endif

@@ -74,12 +74,7 @@ void CSWGuiMainMenu::OnNewGamePicked(CSWGuiControl* pControl)
         if (m_bReady)
 #endif
         {
-#ifdef _XBOX
-            BOOL bSelected = pControl->m_bSelected;
-            if (bSelected)
-#else
             if (pControl->m_bSelected)
-#endif
             {
                 CSWPartyTable::ResetCurrentSessionStartTime();
                 CExoIni cIni;
@@ -128,12 +123,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
         if (m_bReady)
 #endif
         {
-#ifdef _XBOX
-            BOOL bSelected = pControl->m_bSelected;
-            if (bSelected)
-#else
             if (pControl->m_bSelected)
-#endif
             {
                 CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), FALSE, TRUE);
                 GetManager()->AddPanel(pSaveLoad, SWGUI_PANEL_FLAG_MODAL, TRUE);
@@ -160,12 +150,7 @@ void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
         if (m_bReady)
 #endif
         {
-#ifdef _XBOX
-            BOOL bSelected = pControl->m_bSelected;
-            if (bSelected)
-#else
             if (pControl->m_bSelected)
-#endif
             {
 #ifdef _XBOX
                 g_pAppManager->GetClientExoApp()->BusyWaitMenuMusic();
@@ -210,11 +195,7 @@ void CSWGuiMainMenu::OnOptionsPicked(CSWGuiControl* pControl)
             if (pClickedControl->m_bSelected)
 #endif
             {
-#ifdef _XBOX
-                pNewOptions = new CSWGuiOptionsMain(GetManager());
-#else
                 pNewOptions = new CSWGuiOptionsMain(m_pManager);
-#endif
                 if (pNewOptions != NULL)
                 {
                     pOptions = pNewOptions;
@@ -327,12 +308,8 @@ void CSWGuiMainMenu::OnQuitButtonPressed(CSWGuiControl* pControl)
 CSWGuiMainMenu::~CSWGuiMainMenu()
 {
     m_lbModules.ClearItems();
-#ifdef _XBOX
-    if (g_pExoResMan->Exists("MAINMENU", RESTYPE_RIM))
-#else
     CResRef cMainMenu("MAINMENU");
     if (g_pExoResMan->Exists(cMainMenu, RESTYPE_RIM))
-#endif
     {
         g_pExoResMan->m_bMainMenuImageLoaded = 1;
     }

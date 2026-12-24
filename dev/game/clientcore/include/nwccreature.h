@@ -631,11 +631,7 @@ public:
 
     BOOL m_bCombatReady;
     unsigned long m_nGold;
-#ifdef _XBOX
-    float m_fInventoryUpdateTime;
-#else
     int m_nInventoryUpdateTime;
-#endif
 
     BOOL m_bWeaponDrawBlocked;
     int m_nWeaponDrawState;
@@ -802,14 +798,6 @@ public:
     unsigned short m_nDrawAnimation;
 #ifndef _XBOX
     float m_fFreeLookTurn;
-#endif
-#ifdef _XBOX
-
-    BOOL IsLeaderUsableItem(CSWSItem* pItem, int nSlot);
-
-    void CreateUsableItemEntry(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
-                               CSWSItem* pItem, BOOL bEquipped);
-    void GetUsableItems(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
 #endif
     void GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions);

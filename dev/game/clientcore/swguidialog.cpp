@@ -48,17 +48,13 @@ BOOL CSWGuiDialogLetterbox::IsFadeDone()
 void CSWGuiDialogComputer::OnPanelAdded()
 {
     m_pSound->Play();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006A6E00  Xbox 0x000D4530
 void CSWGuiDialogComputer::OnPanelRemoved()
 {
     m_pSound->Stop();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006A6E20
 CExoString CSWGuiDialogComputer::GetFullScreenBG()
@@ -317,16 +313,11 @@ void CSWGuiDialogLetterbox::SetTop()
         m_pManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
     }
     CSWGuiManager* pManager = m_pManager;
-#ifdef _XBOX
-    int nBarHeight =
-        (int)((int)(pManager->m_nHeight - (int)(pManager->m_nWidth * 0.42857149f)) * 0.5f);
-#else
     unsigned long nBarHeight =
         (unsigned long)((int)(pManager->m_nHeight -
                               (unsigned long)(pManager->m_nWidth *
                                               0.42857149f)) *
                         0.5f);
-#endif
     m_cStart.m_nHeight = 0;
     m_cTarget.m_nTop = 0;
     m_cTarget.m_nLeft = 0;
@@ -348,16 +339,11 @@ void CSWGuiDialogLetterbox::SetBottom()
     }
     CSWGuiManager* pManager = m_pManager;
     int nScreenHeight = pManager->m_nHeight;
-#ifdef _XBOX
-    int nBarHeight =
-        (int)((int)(nScreenHeight - (int)(pManager->m_nWidth * 0.42857149f)) * 0.5f);
-#else
     unsigned long nBarHeight =
         (unsigned long)((int)(nScreenHeight -
                               (unsigned long)(pManager->m_nWidth *
                                               0.42857149f)) *
                         0.5f);
-#endif
     m_cStart.m_nTop = nScreenHeight;
     m_cTarget.m_nTop = pManager->m_nHeight - nBarHeight;
     m_cTarget.m_nLeft = 0;
@@ -418,25 +404,6 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
         if (m_fFadeTime > m_fFadeDelay)
         {
             float fAlpha;
-#ifdef _XBOX
-            float fFraction = (m_fFadeTime - m_fFadeDelay) / m_fFadeLength;
-            if (m_bFadeIn)
-            {
-                fAlpha = 1.0f - fFraction;
-                if (0.0f > fAlpha)
-                {
-                    fAlpha = 0.0f;
-                }
-            }
-            else if (1.0f < fFraction)
-            {
-                fAlpha = 1.0f;
-            }
-            else
-            {
-                fAlpha = fFraction;
-            }
-#else
             if (m_bFadeIn)
             {
                 fAlpha = max(0.0f, 1.0f - (m_fFadeTime - m_fFadeDelay) / m_fFadeLength);
@@ -445,7 +412,6 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
             {
                 fAlpha = min(1.0f, (m_fFadeTime - m_fFadeDelay) / m_fFadeLength);
             }
-#endif
             SetAlpha(fAlpha);
         }
     }
@@ -589,13 +555,8 @@ CSWGuiDialogCinematic::CSWGuiDialogCinematic(CSWGuiManager* pManager)
     int nMarginX, nMarginY;
     m_pManager->GetSafeMargin(nMarginX, nMarginY);
     CSWGuiExtent cExtent;
-#ifdef _XBOX
-    cExtent.m_nTop = cExtent.m_nWidth = cExtent.m_nHeight = 0;
-    cExtent.m_nLeft = nMarginX;
-#else
     cExtent.m_nLeft = nMarginX;
     cExtent.m_nTop = cExtent.m_nWidth = cExtent.m_nHeight = 0;
-#endif
     cExtent.m_nTop =
         (m_pManager->m_nHeight - (int)(m_pManager->m_nWidth / -2.333333f)) / 2;
     cExtent.m_nWidth = m_pManager->m_nWidth - 2 * nMarginX;
@@ -1019,9 +980,7 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
     cExtent.m_nLeft = cExtent.m_nTop = cExtent.m_nWidth = cExtent.m_nHeight =
         0;
     CExoArrayList<CSWGuiControl*> lReplies;
-#ifndef _XBOX
     CExoString sNumber;
-#endif
     if (nCount >= MAX_REPLIES)
     {
         nCount = MAX_REPLIES;
@@ -1082,17 +1041,10 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
 CSWGuiDialogLetterbox::CSWGuiDialogLetterbox(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-#ifdef _XBOX
-    m_vColor = CGuiInGame::COLOR_BLACK;
-    ResetFade();
-    m_nPosition = 0;
-    m_bDone = FALSE;
-#else
     m_nPosition = 0;
     m_bDone = FALSE;
     m_vColor = CGuiInGame::COLOR_BLACK;
     ResetFade();
-#endif
 }
 
 #include "nwrules.h"

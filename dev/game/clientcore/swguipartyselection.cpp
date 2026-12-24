@@ -94,9 +94,7 @@ void CSWGuiPartySelection::OnPanelRemoved()
             pPartyTable->KillNPCObject(nNPC, TRUE);
         }
     }
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006BFA40  Xbox 0x000F4020
 CSWGuiPartySelection::CSWGuiPartySelection(CSWGuiManager* pManager)
@@ -205,11 +203,7 @@ void CSWGuiPartySelection::HandleInputEvent(int nEvent, int nState)
             int nCount = 9;
             do
             {
-#ifdef _XBOX
-                pData->m_btnNPC.m_bIsSelected = pData->m_nPartyIndex != -1;
-#else
                 pData->m_btnNPC.SetSelected(pData->m_nPartyIndex != -1);
-#endif
                 pData++;
                 nCount--;
             } while (nCount != 0);
@@ -532,20 +526,12 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
 #endif
             {
                 m_nSelectedCount--;
-#ifdef _XBOX
-                pButton->m_bIsSelected = 0;
-#else
                 pButton->SetSelected(FALSE);
-#endif
             }
             else if (m_nSelectedCount < 2)
             {
                 m_nSelectedCount++;
-#ifdef _XBOX
-                pButton->m_bIsSelected = 1;
-#else
                 pButton->SetSelected(TRUE);
-#endif
             }
 #ifdef _XBOX
             SetAddRemoveLabel(pButton->m_bIsSelected == 0);
@@ -602,10 +588,8 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
             if (nSelectable == 0 || nForced == 2)
             {
                 AcceptParty();
-#ifndef _XBOX
                 g_pAppManager->GetClientExoApp()->GetInGameGui()
                     ->m_pPartySelection = 0;
-#endif
             }
             else if (nSelectable > 0)
             {
@@ -661,11 +645,7 @@ void CSWGuiPartySelection::OnEnter(CSWGuiControl* pControl)
             {
                 CExoString sEvilPortrait = sPortrait + "e";
                 if (g_pExoResMan->Exists(sEvilPortrait, RESTYPE_TGA) ||
-#ifdef _XBOX
-                    g_pExoResMan->Exists(sEvilPortrait, RESTYPE_TXB,
-#else
                     g_pExoResMan->Exists(sEvilPortrait, RESTYPE_TPC,
-#endif
                                        (unsigned long*)0))
                     sPortrait = sEvilPortrait;
             }

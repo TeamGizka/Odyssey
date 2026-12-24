@@ -880,13 +880,8 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
             }
             {
                 CExoString sColumn("NAME");
-#ifdef _XBOX
-                CTwoDimArrays* pArraysForFeat = g_pRules->Get2DArrays();
-                EXOXBOXASSERT(pArraysForFeat->m_pFeat);
-                C2DA* pFeatTable = pArraysForFeat->m_pFeat;
-#else
+                EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFeat);
                 C2DA* pFeatTable = g_pRules->Get2DArrays()->m_pFeat;
-#endif
                 pFeatTable->GetINTEntry(nFeat, sColumn, &nName);
             }
             sFeat = g_pAppManager->GetClientExoApp()->GetGUIString(nName);
@@ -921,13 +916,8 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
                     }
                     {
                         CExoString sColumn("NAME");
-#ifdef _XBOX
-                        CTwoDimArrays* pArraysForFeat = g_pRules->Get2DArrays();
-                        EXOXBOXASSERT(pArraysForFeat->m_pFeat);
-                        C2DA* pFeatTable = pArraysForFeat->m_pFeat;
-#else
+                        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFeat);
                         C2DA* pFeatTable = g_pRules->Get2DArrays()->m_pFeat;
-#endif
                         pFeatTable->GetINTEntry(nFeat, sColumn, &nName);
                     }
                     sFeat = g_pAppManager->GetClientExoApp()->GetGUIString(nName);
@@ -1327,17 +1317,10 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
                     }
                 }
 
-#ifdef _XBOX
-
-                if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
-                    pItem->GetModelVariation() == (*ppItem)->GetModelVariation() &&
-                    (pItem->m_nId != (*ppItem)->m_nId || (ExoXboxRestart(), 1)) &&
-                    pItem->MergeItem(*ppItem) == TRUE)
-#else
+                EXOXBOXASSERT(pItem->m_nId != (*ppItem)->m_nId);
                 if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
                     pItem->GetModelVariation() == (*ppItem)->GetModelVariation() &&
                     pItem->MergeItem(*ppItem) == TRUE)
-#endif
                 {
                     if (pOwner != NULL)
                     {
@@ -3120,11 +3103,7 @@ int CSWSItem::GetCost()
         return 0;
     }
 
-#ifdef _XBOX
-    if ((unsigned int)(m_nAddCost * GetBaseItem()->m_fCostMultiplier) > 1) return (unsigned int)(m_nAddCost * GetBaseItem()->m_fCostMultiplier);
-#else
     if ((unsigned int)(GetBaseItem()->m_fCostMultiplier * (double)m_nAddCost) > 1) { return (int)(GetBaseItem()->m_fCostMultiplier * (double)m_nAddCost); }
-#endif
 
     return 1;
 }

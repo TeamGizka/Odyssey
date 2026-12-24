@@ -112,23 +112,6 @@ void MdlNodeTriMesh::BuildNeighborLists()
                 }
             }
         }
-#ifdef _XBOX
-        if (stricmp(m_pModel->m_sName, "P_HK47") == 0)
-        {
-            int nOpenEdges = 0;
-            for (int nSide = 0; nSide < 3; nSide++)
-            {
-                if (m_lFaces[nFace].m_anAdjacentFaces[nSide] == -1)
-                    nOpenEdges++;
-            }
-            if (nOpenEdges == 1)
-                countcrappyfaces1++;
-            else if (nOpenEdges == 2)
-                countcrappyfaces2++;
-            else if (nOpenEdges == 3)
-                countcrappyfaces3++;
-        }
-#endif
     }
 }
 // PC 0x004388A0  Xbox 0x00290230
@@ -210,9 +193,6 @@ void MdlNode::ProcessSkinSeams()
     Vector vOtherPosition;
     Vector vLocalNormal;
     Vector vNormal;
-#ifdef _XBOX
-    Vector vDifference;
-#endif
 
     int nNode;
     for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
@@ -251,13 +231,7 @@ void MdlNode::ProcessSkinSeams()
                 lstNodes[nNode]->m_nVertexDataOffset + lstNodes[nNode]->m_nPositionOffset +
                 nVertex * lstNodes[nNode]->m_nVertexStride);
             Vector& vVertexPosition = lstPositions[nNode];
-#ifdef _XBOX
-            vPosition.m_fX = pPosition->position.m_fX;
-            vPosition.m_fY = pPosition->position.m_fY;
-            vPosition.m_fZ = pPosition->position.m_fZ;
-#else
             vPosition = pPosition->position;
-#endif
             vPosition = lstOrientations[nNode] * vPosition + vVertexPosition;
             lstNormals.SetSize(0);
             lstNormalNodes.SetSize(0);
@@ -290,19 +264,9 @@ void MdlNode::ProcessSkinSeams()
                             lstNodes[nOther]->m_nVertexDataOffset +
                             lstNodes[nOther]->m_nPositionOffset +
                             nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-#ifdef _XBOX
-                        vOtherPosition.m_fX = pOtherPosition->position.m_fX;
-                        vOtherPosition.m_fY = pOtherPosition->position.m_fY;
-                        vOtherPosition.m_fZ = pOtherPosition->position.m_fZ;
-#else
                         vOtherPosition = pOtherPosition->position;
-#endif
                         vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
-#ifdef _XBOX
-                        vDifference = vOtherPosition - vPosition;
-#else
                         Vector vDifference = vOtherPosition - vPosition;
-#endif
                         if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.m_fX) < MDL_SKIN_SEAM_TOLERANCE &&
                             (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
                             (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
@@ -533,13 +497,8 @@ void MdlNodeTriMesh::BuildVertexIndices()
             delete[] m_lstIndexArrays[nStrip];
         }
         m_lstIndexArrays.SetSize(0);
-#ifdef _XBOX
-        m_nAuxIndexPool = RequestPoolManager::INVALID_POOL;
-        m_nAuxIndexCount = 0;
-#else
         m_nAuxIndexCount = 0;
         m_nAuxIndexPool = RequestPoolManager::INVALID_POOL;
-#endif
     }
 }
 // PC 0x00439DF0  Xbox 0x002910F0
@@ -551,22 +510,6 @@ void MdlNodeTriMesh::InternalGenVertices()
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
-#ifdef _XBOX
-            Vector* pPosition = &m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nFace].m_pFaces[nCorner]];
-            Vector* pTexCoord0 = m_pPostProcess->m_lTextureCoordinates0.m_nCount != 0
-                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[nFace].m_pFaceIndices[nCorner]] : 0;
-            Vector* pTexCoord1 = m_pPostProcess->m_lTextureCoordinates1.m_nCount != 0
-                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[nFace].m_pFaceIndices[nCorner + 3]] : 0;
-            Vector* pTexCoord2 = m_pPostProcess->m_lTextureCoordinates2.m_nCount != 0
-                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[nFace].m_pFaceIndices[nCorner + 6]] : 0;
-            Vector* pTexCoord3 = m_pPostProcess->m_lTextureCoordinates3.m_nCount != 0
-                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[nFace].m_pFaceIndices[nCorner + 9]] : 0;
-            Vector* pNormal = &m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[nFace].m_pFaceRemap[nCorner]];
-            Vector* pColor = 0;
-            if (m_pPostProcess->m_lColors.m_nCount > 0)
-                pColor = &m_pPostProcess->m_lColors[m_pPostProcess->m_lFaces[nFace].m_pFaces[nCorner]];
-
-#else
             MaxFace_PostProcess* pFace = &m_pPostProcess->m_lFaces[nFace];
             Vector* pPosition = &m_pPostProcess->m_lPositions[pFace->m_pFaces[nCorner]];
             Vector* pTexCoord0 = m_pPostProcess->m_lTextureCoordinates0.m_nCount != 0
@@ -582,7 +525,6 @@ void MdlNodeTriMesh::InternalGenVertices()
             if (m_pPostProcess->m_lColors.m_nCount > 0)
                 pColor = &m_pPostProcess->m_lColors[pFace->m_pFaces[nCorner]];
 
-#endif
             NodeVertex* pVertex = new NodeVertex(pPosition, pTexCoord0, pTexCoord1,
                                                pTexCoord2, pTexCoord3, pNormal, pColor);
             bool bFound = false;
@@ -620,9 +562,6 @@ void MdlNodeTriMesh::InternalGenVertices()
     }
 }
 
-#ifdef _XBOX
-int __fastcall FindFaceCorner(MaxFace_PostProcess& face, int nPosition);
-#endif
 
 void MdlNodeTriMesh::ProcessVerts()
 {
@@ -665,17 +604,6 @@ void MdlNodeTriMesh::ProcessVerts()
             Vector vNormal;
             for (int nOtherFace = 0; nOtherFace < m_pPostProcess->m_lFaces.m_nCount; nOtherFace++)
             {
-#ifdef _XBOX
-                MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
-                MaxFace_PostProcess& otherFace = pPostProcess->m_lFaces[nOtherFace];
-                int nOtherCorner = FindFaceCorner(otherFace, nPosition);
-                if (nOtherCorner >= 0 &&
-                    (nOtherFace == nFace || (nSmoothingGroup & otherFace.m_nSmoothGroup)))
-                {
-                    Vector vFirst = pPostProcess->m_lPositions[otherFace.m_pFaces[0]];
-                    Vector vSecond = pPostProcess->m_lPositions[otherFace.m_pFaces[1]];
-                    Vector vThird = pPostProcess->m_lPositions[otherFace.m_pFaces[2]];
-#else
                 int nOtherCorner;
                 for (nOtherCorner = 3; nOtherCorner--;)
                 {
@@ -688,7 +616,6 @@ void MdlNodeTriMesh::ProcessVerts()
                     Vector vFirst = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[0]];
                     Vector vSecond = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[1]];
                     Vector vThird = m_pPostProcess->m_lPositions[m_pPostProcess->m_lFaces[nOtherFace].m_pFaces[2]];
-#endif
                     vNormal = vNormal + cross(vSecond - vFirst, vThird - vSecond);
                     if (nFace > nOtherFace && m_pPostProcess->m_lFaces[nOtherFace].m_nSmoothGroup == nSmoothingGroup)
                     {
@@ -1014,11 +941,9 @@ void MdlNodeSkin::InternalPostProcess()
     if (m_nVertexCount <= 0)
     {
         ProcessVerts();
-#ifndef _XBOX
         MaxFace_PostProcess::texindices1.m_nCount = 0;
         MaxFace_PostProcess::texindices2.m_nCount = 0;
         MaxFace_PostProcess::texindices3.m_nCount = 0;
-#endif
     }
 }
 // PC 0x0043B380  Xbox 0x00292620

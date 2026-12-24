@@ -26,9 +26,6 @@ int CSWRoomSurfaceMesh::CheckAABBNode(int nNode, const Vector& vStart, Vector& v
 {
     const Vector& vMinimum = m_lstAABBNodes[nNode].m_vMin;
     const Vector& vMaximum = m_lstAABBNodes[nNode].m_vMax;
-#ifdef _XBOX
-    extern int DumpRoomBBox; if (DumpRoomBBox) { g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString); g_pExoBase->m_pcExoDebug->FlushScriptLogFile(); }
-#endif
     if (!BoxIntersect(vStart, vEnd, vMinimum, vMaximum))
     {
         return 0;
@@ -1482,9 +1479,6 @@ BOOL CSWRoomSurfaceMesh::ClippedLineSegmentWalkable(
         {
             CExoString sResRef; m_cModelName.CopyToString(sResRef);
             EXOLOG("ERROR!\n This tile is crapped out.  %s\n ERROR!\n", sResRef.CStr()); EXOLOG("ERROR!\n This tile is crapped out.  %s\n ERROR!\n", sResRef.CStr());
-#ifdef _XBOX
-            g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString); g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
-#endif
             return FALSE;
         }
     }

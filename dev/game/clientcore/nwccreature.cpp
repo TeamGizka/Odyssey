@@ -11,9 +11,6 @@
 #include "exobase.h"
 #include <stdlib.h>
 #include <math.h>
-#ifdef _XBOX
-#include <float.h>
-#endif
 #include <string.h>
 #include <stdio.h>
 #include "appmanager.h"
@@ -1694,11 +1691,7 @@ CSWCCreature::CSWCCreature()
     m_pBloodEffect = NULL;
     m_pHitEffect = NULL;
     m_pDeathEffect = NULL;
-#ifdef _XBOX
-    m_fInventoryUpdateTime = 0.0f;
-#else
     m_nInventoryUpdateTime = 0;
-#endif
     m_bWetFootstep = FALSE;
     m_fFootstepGroundHeight = 0.0f;
     for (int k = 0; k < 4; k++)
@@ -4615,11 +4608,7 @@ void CSWCCreature::EnableFeatForMenu(
         nFeat |= CSWGuiInterfaceAction::FEAT_ACTION_MASK;
         lstActions[nAction].m_sName = sName;
         lstActions[nAction].m_pfnAction = pfnAction;
-#ifdef _XBOX
-        lstActions[nAction].m_oidTarget = (unsigned long)pTarget;
-#else
         lstActions[nAction].m_oidTarget = pTarget->GetObjectId();
-#endif
         lstActions[nAction].m_nAction = nFeat;
         lstActions[nAction].m_resIcon = pFeat->m_cIcon;
     }
@@ -4768,11 +4757,7 @@ void CSWCCreature::GetHostileForcePowers(
         for (int i = nFirstAction; i < lstActions.num; i++)
         {
             lstActions[i].m_pfnAction = (PFNMENUACTION)&CSWCCreature::ForceMenuHostileAction;
-#ifdef _XBOX
-            lstActions[i].m_oidTarget = (unsigned long)pTarget;
-#else
             lstActions[i].m_oidTarget = pTarget->GetId();
-#endif
         }
     }
 }
@@ -4796,16 +4781,10 @@ void CSWCCreature::CreateUsableItemEntry(  // PC 0x006193A0
         lstActions[nEntry].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
         lstActions[nEntry].m_pfnAction =
             static_cast<PFNMENUACTION>(&CSWCCreature::PartyMenuUseItem);
-#ifdef _XBOX
-        lstActions[nEntry].m_oidTarget = (unsigned long)this;
-#else
         lstActions[nEntry].m_oidTarget = GetObjectId();
-#endif
         lstActions[nEntry].m_resIcon = pItem->GetIcon();
-#ifndef _XBOX
         int nStackSize = pItem->m_nStackSize;
         lstActions[nEntry].m_nStackSize = nStackSize;
-#endif
 
         int nItemType = pItem->GetBaseItem()->m_nItemType;
         if ((nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
@@ -4877,11 +4856,7 @@ void CSWCCreature::CreateHostileItemEntry(
         lstActions[nEntry].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
         lstActions[nEntry].m_pfnAction =
             static_cast<PFNMENUACTION>(&CSWCCreature::PartyMenuUseHostileItem);
-#ifdef _XBOX
-        lstActions[nEntry].m_oidTarget = (unsigned long)pTarget;
-#else
         lstActions[nEntry].m_oidTarget = pTarget->GetObjectId();
-#endif
         lstActions[nEntry].m_resIcon = pItem->GetIcon();
 #ifndef _XBOX
         int nStackSize = pItem->m_nStackSize;
@@ -6430,14 +6405,9 @@ void CSWCCreature::FollowAnimationUpdate()
     int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidCreature);
     if (nIndex == 1 || nIndex == 2)
     {
-#ifdef _XBOX
-        CSWParty* pXboxParty = g_pAppManager->GetClientExoApp()->GetSWParty();
         EXOXBOXASSERT(nIndex >= 0 && nIndex < 3);
-        CSWPartyMemberData* pFollowData = &pXboxParty->m_aPartyMemberData[nIndex];
-#else
         CSWPartyMemberData* pFollowData =
             &g_pAppManager->GetClientExoApp()->GetSWParty()->m_aPartyMemberData[nIndex];
-#endif
         float fSpeed = pFollowData->m_fSpeed;
         float fWalkThreshold = m_fDriveSpeed;
         fWalkThreshold *= DriveWalkThreshold;
@@ -6559,11 +6529,7 @@ void CSWCCreature::GetSelfForcePowers(
     for (int i = nFirstAction; i < lstActions.num; i++)
     {
         lstActions[i].m_pfnAction = (PFNMENUACTION)&CSWCCreature::ForceMenuAction;
-#ifdef _XBOX
-        lstActions.element[i].m_oidTarget = (unsigned long)this;
-#else
         lstActions.element[i].m_oidTarget = m_nId;
-#endif
     }
 }
 
@@ -6644,7 +6610,6 @@ int CSWCCreature::BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
                                                   bForceVisible);
     return 1;
 }
-#ifndef _XBOX
 BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00616520
                                     unsigned char nMask)
 {
@@ -6766,7 +6731,6 @@ BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x00616
     }
     return FALSE;
 }
-#endif
 void CSWCCreature::PerformUseHostileItem(OBJECT_ID oidItem,  // PC 0x006167D0  Xbox 0x00046C70
                                         CSWCCreature* pTarget)
 {
@@ -7309,13 +7273,8 @@ int CSWCCreature::LoadRollingFootstepSound()
             CTwoDimArrays::COL2DA_APPEARANCETABLE_FOOTSTEPTYPE, &nFootstepType))
         return 0;
 
-#ifdef _XBOX
-    CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pXbox2DArrays->m_pFootstepSounds);
-    C2DA* pFootstepSounds = pXbox2DArrays->m_pFootstepSounds;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFootstepSounds);
     C2DA* pFootstepSounds = g_pRules->Get2DArrays()->m_pFootstepSounds;
-#endif
     if (!pFootstepSounds->GetCExoStringEntry(
             nFootstepType, CTwoDimArrays::COL2DA_FOOTSTEPSOUNDS_ROLLING,
             &sSound))
@@ -7546,7 +7505,6 @@ BOOL CSWCCreature::IsStealthCapable()
     }
     return FALSE;
 }
-#ifndef _XBOX
 void CSWCCreature::GetUsableItems(  // PC 0x006197D0
     CExoArrayList<CSWGuiInterfaceAction>& lstActions, unsigned char nActionMask)
 {
@@ -7588,7 +7546,6 @@ void CSWCCreature::GetUsableItems(  // PC 0x006197D0
         }
     }
 }
-#endif
 void CSWCCreature::GetHostileItems(  // PC 0x006198E0  Xbox 0x0004A430
     CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWCCreature* pTarget)
 {
@@ -7656,11 +7613,7 @@ void CSWCCreature::GetFriendlyInterfaceActions(
         g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_DIALOG);
     lstActions[nAction].m_pfnAction =
         (PFNMENUACTION)&CSWCCreature::ActionInitiateDialog;
-#ifdef _XBOX
-    lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
     lstActions[nAction].m_oidTarget = m_nId;
-#endif
     lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_DIALOG;
     lstActions[nAction].m_resIcon = "i_dialog";
     OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
@@ -7693,11 +7646,7 @@ void CSWCCreature::GetHostileInterfaceActions(  // PC 0x00619B10  Xbox 0x0004AB0
             g_pAppManager->GetClientExoApp()->GetGUIString(CSWGuiInterfaceAction::STRREF_ATTACK);
         lstActions[nAction].m_pfnAction =
             (PFNMENUACTION)&CSWCCreature::ActionMenuAttack;
-#ifdef _XBOX
-        lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
         lstActions[nAction].m_oidTarget = m_nId;
-#endif
         lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_ATTACK;
         lstActions[nAction].m_resIcon = "i_attack";
     }
@@ -8230,16 +8179,11 @@ void CSWCCreature::AIUpdate()
     else if (m_bInParty)
     {
         int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(GetId());
-#ifdef _XBOX
         if (nIndex == 1 || nIndex == 2)
         {
             g_pAppManager->GetClientExoApp()->GetSWParty();
             EXOXBOXASSERT(nIndex >= 0 && nIndex < 3);
         }
-#else
-        if (nIndex == 1 || nIndex == 2)
-            g_pAppManager->GetClientExoApp()->GetSWParty();
-#endif
         CSWSCreature* pFollowingCreature;
         if (m_bInParty && (pFollowingCreature = GetServerCreature()) != NULL &&
             pFollowingCreature->GetCurrentlyFollowingLeader())
@@ -8437,80 +8381,6 @@ BOOL CSWCCreature::LoadModel(const CResRef& cModel, unsigned char nModel,
 }
 
 #ifdef _XBOX
-// Xbox 0x00046AC0
-BOOL CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot)
-{
-    if (pItem != NULL)
-    {
-        CSWSCreature* pCreature = GetServerCreature();
-        int nRestrictMode = m_pArea->GetServerArea()->GetPlayerRestrictMode();
-        if (pCreature != NULL)
-        {
-
-        CSWItemProperty* pProperty;
-        CSWBaseItem* pBaseItem;
-        BOOL bUsable;
-        if (pItem->m_bPlotObject)
-        {
-            if (!pItem->GetPropertyByType(&pProperty,
-                                          CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM))
-                return FALSE;
-            pBaseItem = pItem->GetBaseItem();
-            if (pBaseItem != NULL)
-            {
-                switch (pBaseItem->m_nItemType)
-                {
-                case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_12:
-                case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_13:
-                case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_20:
-                    if (!pCreature->m_pInventory->GetItemInInventory(pItem))
-                        return FALSE;
-                    break;
-                }
-            }
-            CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(pProperty->m_nSubtype);
-            if (pSpell != NULL && pSpell->m_nItemTargeting == CSWSpell::ITEM_TARGETING_PERSONAL)
-                return pCreature->CanUseItem(pItem, TRUE);
-        }
-        else
-        {
-            if (nRestrictMode)
-                return FALSE;
-            if (pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_STIMULANT ||
-                pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_REPAIR_KIT ||
-                pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_MEDPAC)
-            {
-                bUsable = !pItem->GetPropertyByType(&pProperty,
-                         CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) ||
-                       (unsigned char)pProperty->m_bUseable;
-                return bUsable ? pCreature->CanUseItem(pItem, TRUE) : FALSE;
-            }
-            if (!pItem->GetPropertyByType(&pProperty,
-                                          CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM) ||
-                !(unsigned char)pProperty->m_bUseable)
-                return FALSE;
-            pBaseItem = pItem->GetBaseItem();
-            if (pBaseItem != NULL)
-            {
-                switch (pBaseItem->m_nItemType)
-                {
-                case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_12:
-                case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_13:
-                case CSWBaseItem::ITEM_TYPE_EQUIPPED_ACTIVATION_20:
-                    if (!pCreature->m_pInventory->GetItemInInventory(pItem))
-                        return FALSE;
-                    break;
-                }
-            }
-            CSWSpell* pSpell = g_pRules->m_pSpellArray->GetSpell(pProperty->m_nSubtype);
-            if (pSpell != NULL && pSpell->m_nItemTargeting == CSWSpell::ITEM_TARGETING_PERSONAL)
-                return pCreature->CanUseItem(pItem, TRUE);
-        }
-        }
-    }
-    return FALSE;
-}
-
 enum
 {
     XBOX_TARGET_MENU_DEFAULT = 0,
@@ -8592,7 +8462,7 @@ void CSWCCreature::GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions)
                 lstActions[nEntry].m_sName = sName;
                 lstActions[nEntry].m_pfnAction =
                     static_cast<PFNMENUACTION>(&CSWCCreature::ActionMenuSetMine);
-                lstActions[nEntry].m_oidTarget = (unsigned long)this;
+                lstActions[nEntry].m_oidTarget = GetId();
                 lstActions[nEntry].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
                 lstActions[nEntry].m_resIcon = pItem->GetIcon();
                 nEntry++;
@@ -8603,10 +8473,11 @@ void CSWCCreature::GetMines(CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 #ifdef _XBOX
 // Xbox 0x00049F70
 void CSWCCreature::CreateUsableItemEntry(
-    CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWSItem* pItem, BOOL bEquipped)
+    CExoArrayList<CSWGuiInterfaceAction>& lstActions, CSWSItem* pItem, BOOL bEquipped,
+    unsigned char nActionMask)
 {
     int nEntry = lstActions.num;
-    if (IsLeaderUsableItem(pItem, bEquipped))
+    if (IsLeaderUsableItem(pItem, bEquipped, nActionMask))
     {
         CExoString sName;
         pItem->m_sLocalizedName.GetString(
@@ -8626,7 +8497,7 @@ void CSWCCreature::CreateUsableItemEntry(
         lstActions[nEntry].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
         lstActions[nEntry].m_pfnAction =
             static_cast<PFNMENUACTION>(&CSWCCreature::PartyMenuUseItem);
-        lstActions[nEntry].m_oidTarget = (unsigned long)this;
+        lstActions[nEntry].m_oidTarget = GetId();
         lstActions[nEntry].m_resIcon = pItem->GetIcon();
 
         int nItemType = pItem->GetBaseItem()->m_nItemType;
@@ -8649,47 +8520,6 @@ void CSWCCreature::CreateUsableItemEntry(
             pItem->GetPropertyByType(&pProperty,
                 CSWItemProperty::ITEM_PROPERTY_ACTIVATE_ITEM);
             lstActions[nEntry].m_bEnabled = (unsigned char)pProperty->m_bUseable;
-        }
-    }
-}
-// Xbox 0x0004A320
-void CSWCCreature::GetUsableItems(CExoArrayList<CSWGuiInterfaceAction>& lstActions)
-{
-    CSWSCreature* pServerCreature = GetServerCreature();
-    if (pServerCreature != NULL)
-    {
-        if (pServerCreature->GetArea()->GetPlayerRestrictMode() == 0)
-        {
-            OBJECT_ID oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_RIGHTRING];
-            CSWCItem* pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
-            if (pItem != NULL)
-            {
-                CSWSItem* pServerItem = pItem->GetServerItem();
-                CreateUsableItemEntry(lstActions, pServerItem, TRUE);
-            }
-
-            oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_NECK];
-            pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
-            if (pItem != NULL)
-            {
-                CSWSItem* pServerItem = pItem->GetServerItem();
-                CreateUsableItemEntry(lstActions, pServerItem, TRUE);
-            }
-
-            oidItem = m_aoidEquippedItems[EQUIPPED_ITEM_ARMS];
-            pItem = g_pAppManager->GetClientExoApp()->GetItemByGameObjectID(oidItem);
-            if (pItem != NULL)
-            {
-                CSWSItem* pServerItem = pItem->GetServerItem();
-                CreateUsableItemEntry(lstActions, pServerItem, TRUE);
-            }
-        }
-
-        CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
-        for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
-        {
-            CSWSItem* pItem = pRepository->ItemListGetItem(i);
-            CreateUsableItemEntry(lstActions, pItem, FALSE);
         }
     }
 }
@@ -8733,11 +8563,7 @@ void CSWCCreature::GetNonCombatFeatsSkills(CExoArrayList<CSWGuiInterfaceAction>&
                 lstActions[nEntry].m_sName = sName;
                 lstActions[nEntry].m_pfnAction =
                     static_cast<PFNMENUACTION>(&CSWCCreature::PartyMenuStealth);
-#ifdef _XBOX
-                lstActions[nEntry].m_oidTarget = (unsigned long)this;
-#else
                 lstActions[nEntry].m_oidTarget = GetId();
-#endif
                 lstActions[nEntry].m_nAction = XBOX_ACTION_STEALTH;
                 lstActions[nEntry].m_resIcon =
                     g_pRules->m_lstSkills[CSWSkill::SKILL_STEALTH].m_sIcon;
@@ -8762,7 +8588,7 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
             lActions[0].m_sName =
                 g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_NO_ACTION);
             lActions[0].m_pfnAction = NULL;
-            lActions[0].m_oidTarget = 0;
+            lActions[0].m_oidTarget = OBJECT_INVALID;
             lActions[0].m_nAction = CSWGuiInterfaceAction::ACTION_NO_ACTION;
             lActions[0].m_resIcon = "i_noaction";
             break;
@@ -8773,7 +8599,8 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
             GetMines(lActions);
             break;
         case XBOX_TARGET_MENU_USABLE_ITEMS:
-            GetUsableItems(lActions);
+            GetUsableItems(lActions, USABLE_ITEM_ACTION_MASK_MEDICAL |
+                                     USABLE_ITEM_ACTION_MASK_OTHER);
             break;
         case XBOX_TARGET_MENU_SELF_FORCE_POWERS:
             GetSelfForcePowers(lActions);
@@ -8804,7 +8631,8 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
                 pTarget->AsSWCPlaceable()->GetTargetActions(this, 5, lActions);
             else if (pTarget->AsSWCDoor() != NULL)
                 pTarget->AsSWCDoor()->GetTargetActions(this, 5, lActions);
-            GetUsableItems(lActions);
+            GetUsableItems(lActions, USABLE_ITEM_ACTION_MASK_MEDICAL |
+                                     USABLE_ITEM_ACTION_MASK_OTHER);
             break;
         case XBOX_TARGET_MENU_SELF_FORCE_POWERS:
             GetSelfForcePowers(lActions);
@@ -8827,7 +8655,8 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
             GetMines(lActions);
             break;
         case XBOX_TARGET_MENU_USABLE_ITEMS:
-            GetUsableItems(lActions);
+            GetUsableItems(lActions, USABLE_ITEM_ACTION_MASK_MEDICAL |
+                                     USABLE_ITEM_ACTION_MASK_OTHER);
             break;
         case XBOX_TARGET_MENU_SELF_FORCE_POWERS:
             GetSelfForcePowers(lActions);
@@ -8858,7 +8687,8 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
             GetMines(lActions);
             break;
         case XBOX_TARGET_MENU_USABLE_ITEMS:
-            GetUsableItems(lActions);
+            GetUsableItems(lActions, USABLE_ITEM_ACTION_MASK_MEDICAL |
+                                     USABLE_ITEM_ACTION_MASK_OTHER);
             break;
         case XBOX_TARGET_MENU_SELF_FORCE_POWERS:
             GetSelfForcePowers(lActions);
@@ -8879,7 +8709,8 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
             GetMines(lActions);
             break;
         case XBOX_TARGET_MENU_USABLE_ITEMS:
-            GetUsableItems(lActions);
+            GetUsableItems(lActions, USABLE_ITEM_ACTION_MASK_MEDICAL |
+                                     USABLE_ITEM_ACTION_MASK_OTHER);
             break;
         case XBOX_TARGET_MENU_FORCE_POWERS:
             GetHostileForcePowers(pTarget, lActions);

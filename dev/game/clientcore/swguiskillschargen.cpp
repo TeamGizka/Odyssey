@@ -165,11 +165,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     InitControl(m_btnPlus[7], "TRE_PLUS_BTN", TRUE);
 #endif
     StopLoadFromLayout();
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, static_cast<CSWGuiLabel*>(m_lbDescription.m_pProtoItem), 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, static_cast<CSWGuiLabel*>(m_lbDescription.m_pProtoItem));
-#endif
     m_nSelected = 0;
     for (int i = 0; i < 8; i++)
     {
@@ -263,9 +259,7 @@ CSWGuiSkillsCharGen::~CSWGuiSkillsCharGen()
 // PC 0x006F49A0  Xbox 0x0012C890
 void CSWGuiSkillsCharGen::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_SKILL_SCREEN_CHAR_GEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
@@ -635,13 +629,9 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
         }
         {
             CExoString sRank(m_pCreature->GetStats()->GetSkillRank(i));
-#ifdef _XBOX
-            m_btnPoints[i].m_cText.m_cParams.SetText(sRank);
-#else
             CSWGuiButton* pButton = &m_btnPoints[i];
             CSWGuiTextParams* pParams = &pButton->m_cText.m_cParams;
             pParams->SetText(sRank);
-#endif
         }
 #ifdef _XBOX
         if (m_bLevelUp != 0)

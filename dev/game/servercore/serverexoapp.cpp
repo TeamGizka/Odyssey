@@ -441,37 +441,23 @@ BOOL CServerExoApp::CreatureAcquireItem(OBJECT_ID oidObject,
 }
 
 // PC 0x004AEB50  Xbox 0x0015E9C0
-#ifdef _XBOX
-BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject, Vector vPosition)
-#else
 BOOL CServerExoApp::TestSafeLocation(OBJECT_ID oidObject,
                                      const Vector& vPosition)
-#endif
 {
     return m_pcExoAppInternal->TestSafeLocation(oidObject, vPosition);
 }
 
 // PC 0x004AEB60  Xbox 0x0015E9F0
-#ifdef _XBOX
-BOOL CServerExoApp::ComputeSafeLocation(Vector vPosition, float fRadius,
-                                        OBJECT_ID oidObject, BOOL bCheckLine,
-                                        Vector* pvSafe)
-#else
 BOOL CServerExoApp::ComputeSafeLocation(const Vector& vPosition, float fRadius,
                                         OBJECT_ID oidObject, BOOL bCheckLine,
                                         Vector* pvSafe)
-#endif
 {
     return m_pcExoAppInternal->ComputeSafeLocation(vPosition, fRadius,
                                                    oidObject, bCheckLine, pvSafe);
 }
 
 // PC 0x004AEB70  Xbox 0x0015EA30
-#ifdef _XBOX
-Vector CServerExoApp::GetNormalOfPoint(Vector vPosition)
-#else
 Vector CServerExoApp::GetNormalOfPoint(const Vector& vPosition)
-#endif
 {
     return m_pcExoAppInternal->GetNormalOfPoint(vPosition);
 }
@@ -838,12 +824,10 @@ void CServerExoApp::SetLastConversation(const CExoString& sConversation)
 {
     m_pcExoAppInternal->m_sLastConversation = sConversation;
 }
-#ifndef _XBOX
 CExoString CServerExoApp::GetLastConversation()  // PC 0x004AEFE0  Xbox 0x0015EEB0
 {
     return m_pcExoAppInternal->m_sLastConversation;
 }
-#endif
 void CServerExoApp::SetActionConversation(BOOL bActionConversation)  // PC 0x004AF010  Xbox 0x0015EED0
 {
     m_pcExoAppInternal->m_nActionConversation = bActionConversation;
@@ -943,11 +927,6 @@ unsigned long CServerExoApp::GetApplicationId()
 CExoString CServerExoAppInternal::GetLastConversation()
 {
     return m_sLastConversation;
-}
-// PC 0x004AEFE0  Xbox 0x0015EEB0
-CExoString CServerExoApp::GetLastConversation()
-{
-    return m_pcExoAppInternal->GetLastConversation();
 }
 
 // Xbox 0x0015EFA0

@@ -337,9 +337,7 @@ BOOL CExoResFile::CloseFile()
 {
     if (m_bLoaded)
     {
-#ifndef _XBOX
         m_sFileName.CStr();
-#endif
         if (m_pFile)
         {
             delete m_pFile;
@@ -445,9 +443,7 @@ unsigned long CExoResFile::GetResourceSize(unsigned long nId)
 // PC 0x0040D6B0  Xbox 0x0014BB50
 BOOL CExoResFile::Initialize()
 {
-#ifndef _XBOX
     m_sFileName.CStr();
-#endif
     m_pFile = NULL;
     m_pAsyncFile = NULL;
     m_wDrives = 0;
@@ -481,9 +477,7 @@ BOOL CExoResFile::OpenFile()
         m_pFile = NULL;
         return FALSE;
     }
-#ifndef _XBOX
     m_sFileName.CStr();
-#endif
     m_bLoaded = TRUE;
     return TRUE;
 }
@@ -525,9 +519,7 @@ BOOL CExoResFile::LoadHeader(unsigned char nType)
             m_nRefCount--;
             return FALSE;
         }
-#ifndef _XBOX
         m_sFileName.CStr();
-#endif
         m_nFileSize = m_pFile->GetSize();
         m_pHeader = new CExoResFileHeader;
         m_pFile->Read(m_pHeader, sizeof(CExoResFileHeader), 1);
@@ -1303,12 +1295,10 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& resRef,
 // PC 0x0040EE80  Xbox 0x0014D3E0
 CExoResFile::CExoResFile()
 {
-#ifndef _XBOX
     if (EXORESFILE_DEBUG)
     {
         EXOLOG("CExoResFile::CExoResFile() files %d\n", CExoArrayList<CExoString>().num);
     }
-#endif
     m_nRefCount = 0;
     Initialize();
 }
@@ -1434,11 +1424,7 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bFlag)
     int nFiles = lstFiles.num;
 
     EXOXBOXASSERT(m_pEntries == NULL);
-#ifdef _XBOX
-    m_nTableEntries = 2 * nFiles + 1;
-#else
     m_nTableEntries = 2 * lstFiles.num + 1;
-#endif
     m_pEntries = AllocateTable(m_nTableEntries);
 
     if (m_pEntries == NULL)
@@ -2028,7 +2014,6 @@ void CExoKeyTable::RebuildTable()
     else
     {
         unsigned long nOldTableSize = m_nTableEntries;
-#ifndef _XBOX
         if (m_nTableType == 4)
         {
             if (m_pExoPackedFile != NULL)
@@ -2036,7 +2021,6 @@ void CExoKeyTable::RebuildTable()
                 m_pExoPackedFile[0]->CloseFile();
             }
         }
-#endif
         m_nTableEntries = 0;
         m_pEntries = NULL;
         BuildNewTable(m_nTableType, m_sName, m_nId, FALSE);

@@ -174,7 +174,6 @@ public:
     void Stripify(const NvIndexList& lstIndices, int nCacheSize,
                   int nMinStripLength, MyFaceList& lstFaces,
                   NvStripInfoList& lstStrips, NvFaceInfoList& lstFaceInfos);
-#ifndef _XBOX
     static int GetUniqueVertexInB(NvFaceInfo* pFaceA, NvFaceInfo* pFaceB)  // Xbox 0x002D1FA0
     {
         if (pFaceB->m_nVertex0 != pFaceA->m_nVertex0 &&
@@ -239,21 +238,14 @@ public:
             bIsCW = (pFace->m_nVertex0 == nVertex1); }
         return bIsCW;
     }
-#else
-    static int GetUniqueVertexInB(NvFaceInfo* pFaceA, NvFaceInfo* pFaceB); static int GetSharedVertex(NvFaceInfo* pFaceA, NvFaceInfo* pFaceB); bool IsCW(NvFaceInfo* pFace, int nVertex0, int nVertex1);
-#endif
 
     static int GetNextIndex(const NvIndexList& lstIndices, NvFaceInfo* pFace);
     static NvEdgeInfo* FindEdgeInfo(NvEdgeInfoList& lstEdges, int nVertex0,
                                     int nVertex1);
-#ifndef _XBOX
     static NvFaceInfo* FindOtherFace(NvEdgeInfoList& lstEdges, int nVertex0, int nVertex1, NvFaceInfo* pFace)
     {
         NvEdgeInfo* pEdge = FindEdgeInfo(lstEdges, nVertex0, nVertex1); return (pEdge->m_pFace0 == pFace ? pEdge->m_pFace1 : pEdge->m_pFace0);
     }
-#else
-    static NvFaceInfo* FindOtherFace(NvEdgeInfoList& lstEdges, int nVertex0, int nVertex1, NvFaceInfo* pFace);
-#endif
     int FindStartPoint(NvFaceInfoList& lstFaces, NvEdgeInfoList& lstEdges);
     int NumNeighbors(NvFaceInfo* pFace, NvEdgeInfoList& lstEdges);
     float AvgStripSize(const NvStripInfoList& lstStrips);

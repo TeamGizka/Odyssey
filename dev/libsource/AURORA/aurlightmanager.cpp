@@ -13,6 +13,9 @@
 #include "aurinternal.h"
 #include "aurlightmanager.h"
 #include "aurrendergl.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 
 #define AURLIGHTMANAGER_DEBUG 0
 
@@ -236,13 +239,6 @@ void LightManager::EnableHighestPriorityLights(int nMaxLights)
         for (i = 0; i < nMaxLights; i++)
         {
             GLRender_EnableLight(i + 1);
-#ifdef _XBOX
-            PartLight*& pLight = m_lstEnabledLights[i];
-            Vector vColor = pLight->m_vColor * pLight->m_fColorMultiplier;
-            SetLightGL(i, pLight->m_vWorldPosition, vColor,
-                       pLight->m_fRadius,
-                       pLight->m_bAmbientOnly);
-#else
             float fMultiplier = m_lstEnabledLights[i]->m_fColorMultiplier;
             Vector vColor(fMultiplier * m_lstEnabledLights[i]->m_vColor.m_fX,
                           fMultiplier * m_lstEnabledLights[i]->m_vColor.m_fY,
@@ -250,7 +246,6 @@ void LightManager::EnableHighestPriorityLights(int nMaxLights)
             SetLightGL(i, m_lstEnabledLights[i]->m_vWorldPosition, vColor,
                        m_lstEnabledLights[i]->m_fRadius,
                        m_lstEnabledLights[i]->m_bAmbientOnly);
-#endif
         }
         for (int j = i; j < MAX_ENABLED_LIGHTS; j++)
             GLRender_DisableLight(j + 1);
@@ -493,14 +488,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(
             pLight->m_vColor.m_fZ == 0.0f)
             continue;
 
-#ifdef _XBOX
-        float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
-        fDistX = (fDistX < 0.0f ? -fDistX : fDistX) - pLight->m_fRadius;
-        float fDistY = pLight->m_vWorldPosition.m_fY - vPosition.m_fY;
-        fDistY = (fDistY < 0.0f ? -fDistY : fDistY) - pLight->m_fRadius;
-        if (fDistX < fRadius * 2.0f && fDistY < fRadius * 2.0f)
-            AddRenderLight(pLight);
-#else
         float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
         if (fDistX < 0.0f)
             fDistX = -fDistX;
@@ -511,7 +498,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(
         fDistY -= pLight->m_fRadius;
         if (fDistX < fRadius * 2.0f && fDistY < fRadius * 2.0f)
             AddRenderLight(pLight);
-#endif
     }
 }
 // PC 0x004A36B0  Xbox 0x002F36C0
@@ -526,14 +512,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(const Vector& vPosition,
             (!pLight->m_bFlare && !pLight->m_nLightType))
             continue;
 
-#ifdef _XBOX
-        float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
-        fDistX = (fDistX < 0.0f ? -fDistX : fDistX) - pLight->m_fRadius;
-        float fDistY = pLight->m_vWorldPosition.m_fY - vPosition.m_fY;
-        fDistY = (fDistY < 0.0f ? -fDistY : fDistY) - pLight->m_fRadius;
-        if (fDistX < fRadius && fDistY < fRadius)
-            AddRenderLight(pLight);
-#else
         float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
         if (fDistX < 0.0f)
             fDistX = -fDistX;
@@ -544,7 +522,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(const Vector& vPosition,
         fDistY -= pLight->m_fRadius;
         if (fDistX < fRadius && fDistY < fRadius)
             AddRenderLight(pLight);
-#endif
     }
 }
 // PC 0x004A3770  Xbox 0x002F5770
@@ -737,12 +714,8 @@ void LightManager::EnableHighestPriorityLightsFade(
 {
     List<PartLight*>& lstLights = pContainer->m_lstLights;
     List<float>& lstIntensities = pContainer->m_lstFadeIntensities;
-#ifdef _XBOX
-    List<PartLight*> listHighestPriorityLights;
-#else
     static List<PartLight*> listHighestPriorityLights(0);
     listHighestPriorityLights.m_nCount = 0;
-#endif
 
     int i;
     for (i = 0; i < nMaxLights; i++)
@@ -798,12 +771,7 @@ void LightManager::EnableHighestPriorityLightsFade(
     for (i = 0; i < m_lstEnabledLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstEnabledLights[i];
-#ifdef _XBOX
-        int bShadow = pLight->m_bShadow;
-        if (bShadow)
-#else
         if (pLight->m_bShadow)
-#endif
         {
             float fShadowFade;
 
@@ -929,11 +897,7 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
         {
             if (lstLights.IndexOf(pLight) >= nMaxLights)
             {
-#ifdef _XBOX
-                fFade -= DeltaT;
-#else
                 fFade -= (float)(DeltaT * 1.0);
-#endif
                 if (fFade < 0.0f)
                 {
                     fFade = 0.0f;
@@ -947,11 +911,7 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
         }
         else if (m_lstLights.Contains(pLight))
         {
-#ifdef _XBOX
-            fFade -= DeltaT;
-#else
             fFade -= (float)(DeltaT * 1.0);
-#endif
             if (fFade < 0.0f)
             {
                 fFade = 0.0f;
@@ -1138,12 +1098,7 @@ int LightManager::DisableThisLight(PartLight* pLight)
         lstLights = m_lstEnabledLights;
     if (!lstLights.Contains(pLight))
         return 0;
-#ifdef _XBOX
-    int nLight = lstLights.IndexOf(pLight);
-    GLRender_DisableLight(nLight + 1);
-#else
     GLRender_DisableLight(lstLights.IndexOf(pLight) + 1);
-#endif
     return 1;
 }
 // PC 0x004A4FF0  Xbox 0x002F4F60
@@ -1222,17 +1177,10 @@ void LightManager::SetUpVertexProgramLightShaderConstants(int nLights,
             Vector vAmbient;
             Vector vDiffuse;
             float fMultiplier = bWorldSpace ? 1.0f : lstLights[i]->m_fMultiplier;
-#ifdef _XBOX
-            if (lstLights[i]->m_bAmbientOnly)
-                vAmbient = lstLights[i]->m_vColor * fMultiplier;
-            else
-                vDiffuse = lstLights[i]->m_vColor * fMultiplier;
-#else
             if (lstLights[i]->m_bAmbientOnly)
                 vAmbient = fMultiplier * lstLights[i]->m_vColor;
             else
                 vDiffuse = fMultiplier * lstLights[i]->m_vColor;
-#endif
 
             AurSetVertexProgramParameter4f(nParameter--,
                 lstLights[i]->m_vWorldPosition.m_fX,
@@ -1244,16 +1192,10 @@ void LightManager::SetUpVertexProgramLightShaderConstants(int nLights,
                 vDiffuse.m_fX, vDiffuse.m_fY, vDiffuse.m_fZ, 1.0f);
             GLRender_SetVertexProgramParameter4f(nParameter, 0.0f, 0.0f, 0.0f, 1.0f);
             nParameter--;
-#ifdef _XBOX
-            float fRadius = lstLights[i]->m_fRadius;
-            GLRender_SetVertexProgramParameter4f(nParameter, 1.0f, 0.0f,
-                AUR_LIGHT_ATTENUATION_SCALE / (fRadius * fRadius + fRadius * fRadius), 1.0f);
-#else
             float fRadius = lstLights[i]->m_fRadius;
             float fAttenuation = AUR_LIGHT_ATTENUATION_SCALE /
                 (fRadius * fRadius + fRadius * fRadius);
             GLRender_SetVertexProgramParameter4f(nParameter, 1.0f, 0.0f, fAttenuation, 1.0f);
-#endif
 
             nParameter--;
         }
@@ -1276,11 +1218,7 @@ void LightManager::SetUpVertexProgramLightShaderConstants(int nLights,
 // PC 0x004A5680  Xbox 0x002F58D0
 void LightManager::DisableBumpMapLights()
 {
-#ifdef _XBOX
-    List<PartLight*> lstLights(*GetBumpMapLights());
-#else
     List<PartLight*> lstLights(m_lstBumpMapLights);
-#endif
 
     for (int i = 0; i < lstLights.m_nCount; i++)
     {
@@ -1292,11 +1230,7 @@ void LightManager::DisableBumpMapLights()
 // PC 0x004A5710  Xbox 0x002F5960
 void LightManager::EnableBumpMapLights()
 {
-#ifdef _XBOX
-    List<PartLight*> lstLights(*GetBumpMapLights());
-#else
     List<PartLight*> lstLights(m_lstBumpMapLights);
-#endif
 
     for (int i = 0; i < lstLights.m_nCount; i++)
     {
@@ -1483,3 +1417,11 @@ char* setmaxlights(char* sArguments)
     AurSetMaxLights(nLights);
     return "Success";
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFnumbershadowlights("numbershadowlights", numbershadowlights);
+ConsoleFunc ConFenableheadlight("enableheadlight", enableheadlight);
+ConsoleFunc ConFdisableheadlight("disableheadlight", disableheadlight);
+ConsoleFunc ConFsetheadlightproperties("setheadlightproperties", setheadlightproperties);
+ConsoleFunc ConFsetmaxlights("setmaxlights", setmaxlights);
+#endif

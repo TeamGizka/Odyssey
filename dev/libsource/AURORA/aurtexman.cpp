@@ -117,12 +117,7 @@ static int InitCounterStepBeforeTextureLists()
     static int s_nStep = atoi("");
     return s_nStep;
 }
-#ifdef _XBOX
-
-SafePointer<CAurTexture> CAurTextureBasic::m_pNullTexture((CAurTexture*)NULL);
-#else
 SafePointer<CAurTexture> CAurTextureBasic::m_pNullTexture;
-#endif
 List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_DynamicTextureList;
@@ -145,32 +140,11 @@ int texturecmp(const void* pFirst, const void* pSecond)
     return -1;
 }
 
-#ifdef _XBOX
-// Xbox 0x0027D480
-void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
-{
-    CAurTextureBasic* pTemp = pFirst;
-    pFirst = pSecond;
-    pSecond = pTemp;
-}
-#endif
 // PC 0x0041E9C0  Xbox 0x0027D4A0
 void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
 {
     for (int i = 1; i < nCount; i++)
     {
-#ifdef _XBOX
-        CAurTextureBasic* pTexture = ppTextures[i];
-        int j = i - 1;
-        while (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean)
-        {
-            SwapTextures(ppTextures[j + 1], ppTextures[j]);
-            if (--j < 0)
-            {
-                break;
-            }
-        }
-#else
         CAurTextureBasic* pTexture = ppTextures[i];
         int j = i - 1;
         if (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean)
@@ -188,7 +162,6 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
                 }
             } while (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean);
         }
-#endif
     }
 }
 // PC 0x0041EA20  Xbox 0x0027D510
@@ -1109,9 +1082,7 @@ void CAurTextureBasic::FreeImage()  // PC 0x0041F570  Xbox 0x0027E410
 }
 #endif
 // Xbox 0x0027D720
-#ifndef _XBOX
 inline
-#endif
 void AurTextureFreeImage(unsigned char* pImage, int nWidth, int nHeight,
                          int nBPP, int nCompressedSize, int nDataSize,
                          int nTxiSize, bool* pbAllocated, bool bProcessed,
@@ -1132,11 +1103,7 @@ void AurTextureFreeImage(unsigned char* pImage, int nWidth, int nHeight,
     }
     else
     {
-#ifdef _XBOX
-        operator delete(pImage);
-#else
         delete[] pImage;
-#endif
     }
 }
 
@@ -2106,7 +2073,7 @@ inline CAurFontInfo::~CAurFontInfo()
 }
 // Dead code: not in the PC executable
 // Xbox 0x002807D0
-const char* savegamesnapshot(char* sCommand)
+char* savegamesnapshot(char* sCommand)
 {
     char sName[64];
 #ifdef _XBOX
@@ -2126,7 +2093,7 @@ const char* savegamesnapshot(char* sCommand)
 Gob* FindGob(char* sName);
 // Dead code: not in the PC executable
 // Xbox 0x0027F5B0
-const char* replacetexture(char* sCommand)
+char* replacetexture(char* sCommand)
 {
     char sNew[64];
     unsigned short aParts[256];
@@ -2542,18 +2509,6 @@ void CAurTexture::Bind()
 void CAurTextureBasic::AddToOrderedLists()
 {
     int i = 0;
-#ifdef _XBOX
-    int nCount = m_OrderedTextureList.m_nCount;
-    CAurTextureBasic** ppList = m_OrderedTextureList.m_pList;
-    while (i < nCount && m_nOrder > ppList[i]->m_nOrder)
-    {
-        i++;
-    }
-    while (i < nCount && ppList[i]->m_nOrder == m_nOrder)
-    {
-        i++;
-    }
-#else
     if (m_OrderedTextureList.m_nCount > 0)
     {
         while (i < m_OrderedTextureList.m_nCount &&
@@ -2567,19 +2522,7 @@ void CAurTextureBasic::AddToOrderedLists()
             i++;
         }
     }
-#endif
     m_OrderedTextureList.Insert(this, i);
-#ifdef _XBOX
-
-    if (m_bDynamic)
-    {
-        m_DynamicTextureList.Add(this);
-    }
-    else
-    {
-        m_StaticTextureList.Add(this);
-    }
-#else
     if (m_bDynamic)
     {
         if (m_DynamicTextureList.m_nCount == m_DynamicTextureList.m_nAllocated)
@@ -2604,7 +2547,6 @@ void CAurTextureBasic::AddToOrderedLists()
         m_StaticTextureList.m_pList[m_StaticTextureList.m_nCount] = this;
         m_StaticTextureList.m_nCount++;
     }
-#endif
 }
 // PC 0x00421650  Xbox 0x00280EB0
 void CAurTextureBasic::RemoveFromOrderedLists()
@@ -2684,12 +2626,8 @@ void AurTextureSetLayered(CAurTexture* pTexture, char* sExtra, int* pTXI,
     }
     pBasic->SetScheme(pTXI, nNumTXI);
     pBasic->m_nBPP = 4;
-#ifdef _XBOX
-    pBasic->CalculateHashID();
-#else
     pBasic->m_nOrder = AurTextureCalculateHashID(
         pBasic->m_sFileName, pBasic->m_nSchemeSize, pBasic->m_pScheme);
-#endif
     pBasic->RemoveFromOrderedLists();
     pBasic->AddToOrderedLists();
     RefreshTextures.AddUnique(pBasic);
@@ -2722,58 +2660,18 @@ void AurTextureEnableLowEndEnvMapping(Vector vColor)
 {
     CAurTextureBasic::m_vLowEndEnvMapColor = vColor;
     CAurTextureBasic::m_bLowEndEnvMapEnabled = true;
-#ifdef _XBOX
-    int i;
-    for (i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
-    {
-        if (CAurTextureBasic::m_StaticTextureList[i]->m_bEnvMapped)
-        {
-            CAurTextureBasic::m_StaticTextureList[i]->Reset();
-            RefreshTextures.Add(CAurTextureBasic::m_StaticTextureList[i]);
-        }
-    }
-    for (i = 0; i < CAurTextureBasic::m_DynamicTextureList.m_nCount; i++)
-    {
-        if (CAurTextureBasic::m_DynamicTextureList[i]->m_bEnvMapped)
-        {
-            CAurTextureBasic::m_DynamicTextureList[i]->Reset();
-            RefreshTextures.Add(CAurTextureBasic::m_DynamicTextureList[i]);
-        }
-    }
-#else
     AurTextureRefreshLowEndEnvMapped();
-#endif
 }
 // Dead code: not in the PC executable
 // Xbox 0x00281500
 void AurTextureDisableLowEndEnvMapping()
 {
     CAurTextureBasic::m_bLowEndEnvMapEnabled = false;
-#ifdef _XBOX
-    int i;
-    for (i = 0; i < CAurTextureBasic::m_StaticTextureList.m_nCount; i++)
-    {
-        if (CAurTextureBasic::m_StaticTextureList[i]->m_bEnvMapped)
-        {
-            CAurTextureBasic::m_StaticTextureList[i]->Reset();
-            RefreshTextures.Add(CAurTextureBasic::m_StaticTextureList[i]);
-        }
-    }
-    for (i = 0; i < CAurTextureBasic::m_DynamicTextureList.m_nCount; i++)
-    {
-        if (CAurTextureBasic::m_DynamicTextureList[i]->m_bEnvMapped)
-        {
-            CAurTextureBasic::m_DynamicTextureList[i]->Reset();
-            RefreshTextures.Add(CAurTextureBasic::m_DynamicTextureList[i]);
-        }
-    }
-#else
     AurTextureRefreshLowEndEnvMapped();
-#endif
 }
 // Dead code: not in the PC executable
 // Xbox 0x002815A0
-const char* enablelowendenvmapping(char* sCommand)
+char* enablelowendenvmapping(char* sCommand)
 {
     Vector vColor;
 
@@ -2786,7 +2684,7 @@ const char* enablelowendenvmapping(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00281610
-const char* disablelowendenvmapping(char* sCommand)
+char* disablelowendenvmapping(char* sCommand)
 {
     AurTextureDisableLowEndEnvMapping();
     return "Success.";
@@ -2808,7 +2706,7 @@ int sorttexturelist(const void* pFirstName, const void* pSecondName)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00280820
-const char* listalltextures(char* sCommand)
+char* listalltextures(char* sCommand)
 {
     char sLines[1000][50];
     char sSpaces[33];
@@ -3024,12 +2922,7 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
 {
     AurTextureCalculateNewTexMem(lstTextures, pStats);
     int nMemory = pStats->m_nTotal;
-#ifdef _XBOX
-    float fLimit = (float)nBudget * fRatio;
-#define fRatio fLimit
-#else
     fRatio = (float)nBudget * fRatio;
-#endif
     bool bOverflow = false;
     if ((float)nMemory > fRatio)
     {
@@ -3055,14 +2948,10 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
             for (int i = 0; i < lstTextures.m_nCount; i++)
             {
                 CAurTextureBasic* pTexture = lstTextures[i];
-#ifdef _XBOX
-                if (pTexture->CanReduceLevel())
-#else
                 int nShift = pTexture->m_nLevel - pTexture->m_nUploadedLevels;
                 if (pTexture->m_nLevel < pTexture->m_nDownsampleMax &&
                     (pTexture->m_nWidth >> nShift) > 2 &&
                     (pTexture->m_nHeight >> nShift) > 2)
-#endif
                 {
                     int nLevelsLeft = pTexture->m_nDownsampleMax - pTexture->m_nLevel;
                     pTexture->GetMemoryUsage(&stats);
@@ -3086,9 +2975,6 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
             pStats->m_nCubeMap -= stats.m_nCubeMap;
             pStats->m_nInterface -= stats.m_nInterface;
             pStats->m_nTotal -= stats.m_nTotal;
-#ifdef _XBOX
-            pWorst->RaiseLevel(1);
-#else
             pWorst->m_nLevel =
                 min(pWorst->m_nLevel + 1, pWorst->m_nDownsampleMax);
             if (pWorst->m_nLevel != pWorst->m_nUploadedLevels)
@@ -3096,7 +2982,6 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
                 pWorst->m_bMemoryDirty = true;
                 RefreshTextures.AddUnique(pWorst);
             }
-#endif
             pWorst->GetMemoryUsage(&stats);
             nMemory += stats.m_nTotal;
             pStats->m_nBumpMap += stats.m_nBumpMap;
@@ -3106,9 +2991,6 @@ void AurTextureMemCheck(List<CAurTextureBasic*>& lstTextures, int nBudget,
             pStats->m_nTotal += stats.m_nTotal;
         }
     }
-#ifdef _XBOX
-#undef fRatio
-#endif
 }
 // PC 0x00421D50
 int AurTextureResetAll()
@@ -3250,20 +3132,6 @@ void CAurTextureBasic::Reset()
     m_bFullyLoaded = false;
     m_bProcessed = 0;
     m_bTxiLoaded = 0;
-#ifdef _XBOX
-    if (m_pTxiData != NULL)
-    {
-        operator delete(m_pTxiData);
-        m_pTxiData = NULL;
-    }
-    if (m_pTextureIDs != NULL)
-    {
-        GLRender_DeleteTextures(m_nNumX * m_nNumY, m_pTextureIDs);
-        operator delete(m_pTextureIDs);
-        m_pTextureIDs = NULL;
-        m_nTIDIndex = 0;
-    }
-#else
     if (m_pTxiData != NULL)
     {
         delete[] m_pTxiData;
@@ -3276,7 +3144,6 @@ void CAurTextureBasic::Reset()
         m_pTextureIDs = NULL;
         m_nTIDIndex = 0;
     }
-#endif
 }
 
 List<int> TextureIndices;
@@ -3507,13 +3374,9 @@ char* AurTextureFind(char* sName, char* sExtra, int* pTXI, int nNumTXI)
 // PC 0x00420BF0  Xbox 0x00280200
 unsigned int AurTextureGetTID(CAurTexture* pTexture)
 {
-#ifdef _XBOX
-    if (pTexture == NULL || pTexture->IsNull())
-#else
     if (pTexture == NULL ||
         pTexture->GetReferencedTexture() ==
             CAurTextureBasic::m_pNullTexture.m_pObject)
-#endif
     {
         return 0;
     }
@@ -4055,11 +3918,7 @@ CAurTextureBasic::CAurTextureBasic(char* sName, char* sExtra)
     m_pScheme = NULL;
     m_pTxiData = NULL;
     m_nOrder = 0;
-#ifdef _XBOX
-    CalculateHashID();
-#else
     m_nOrder = AurTextureCalculateHashID(m_sFileName, m_nSchemeSize, NULL);
-#endif
     AddToOrderedLists();
     countbasictextures++;
     m_nMemorySize = -1;
@@ -4197,11 +4056,7 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
     bool bEnvMapped = pTexture->IsEnvironmentMapped();
     if (!pBasic->m_bDynamic)
     {
-#ifdef _XBOX
-        AurTextureSetModeStatic();
-#else
         g_bModeIsDynamic = false;
-#endif
     }
     bool bReleased = false;
     CAurTexture* pNew;
@@ -4236,11 +4091,7 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
         }
         else
         {
-#ifdef _XBOX
-            AurTextureSetModeDynamic();
-#else
             g_bModeIsDynamic = true;
-#endif
             return 0;
         }
     }
@@ -4250,11 +4101,7 @@ int AurTextureReplaceSingleReference(CAurTexture* pTexture, char* sName,
     }
     pNew->SetIsEnvironmentMapped(bEnvMapped);
     CAurTextureBasic* pNewBasic = pNew->AsCAurTextureBasic();
-#ifdef _XBOX
-    AurTextureSetModeDynamic();
-#else
     g_bModeIsDynamic = true;
-#endif
     if (!bReleased && pNewBasic == pBasic->AsCAurTextureBasic())
     {
         return 0;
@@ -4287,18 +4134,10 @@ int AurTextureReplaceTileReferences(CAurScene* pScene, const Vector& vPos,
     CAurTextureBasic* pOld = pFound->AsCAurTextureBasic();
     if (!pOld->m_bDynamic)
     {
-#ifdef _XBOX
-        AurTextureSetModeStatic();
-#else
         g_bModeIsDynamic = false;
-#endif
     }
     CAurTexture* pNew = AurTextureGet(sOldName, NULL, NULL, NULL, 0);
-#ifdef _XBOX
-    AurTextureSetModeDynamic();
-#else
     g_bModeIsDynamic = true;
-#endif
     if (pNew->IsInvalid())
     {
         AurTextureRelease(pNew);
@@ -4405,7 +4244,7 @@ Vector CAurTextureBasic::m_vLowEndEnvMapColor(0.0f, 0.0f, 0.0f);
 
 #ifdef _XBOX
 // Xbox 0x00280780
-const char* snapshot(char* sCommand)
+char* snapshot(char* sCommand)
 {
     char sName[64];
 
@@ -4420,13 +4259,13 @@ const char* snapshot(char* sCommand)
 #endif
 // Dead code: not in the PC executable
 // Xbox 0x00281EE0
-const char* settexturemem(char* sCommand)
+char* settexturemem(char* sCommand)
 {
     return AurTextureSetMem(atoi(sCommand)) ? "Success" : "Failure";
 }
 #ifdef _XBOX
 // Xbox 0x00282970
-const char* refreshalltextures(char* sCommand)
+char* refreshalltextures(char* sCommand)
 {
     AurTextureRefreshAll();
     return "refreshed textures";
@@ -4434,7 +4273,7 @@ const char* refreshalltextures(char* sCommand)
 #endif
 // Dead code: not in the PC executable
 // Xbox 0x00282980
-const char* texmessage(char* sCommand)
+char* texmessage(char* sCommand)
 {
     char sName[64];
     int nRead;
@@ -4524,9 +4363,9 @@ void CAurTextureBasic::ReduceToLevel()
             }
             AurTextureFreeImage(pImage, m_nWidth, m_nHeight, m_nBPP, nSize, m_nDataSize, m_nTxiSize,
                                 &m_bRasterAllocated, m_bProcessed, false);
-            m_nNumMipMaps -= m_nLevel;
-            m_nHeight >>= m_nLevel;
             m_nWidth >>= m_nLevel;
+            m_nHeight >>= m_nLevel;
+            m_nNumMipMaps -= m_nLevel;
             nHeight = m_nHeight;
             nWidth = m_nWidth;
             m_nCompressedSize = ((nHeight + 3) / 4) * ((nWidth + 3) / 4) * nBlockSize;
@@ -4688,7 +4527,7 @@ int AurSetPalette(int nIndex, char* sName)
 
 // Dead code: not in the PC executable
 // Xbox 0x0027F500
-const char* addpalette(char* sCommand)
+char* addpalette(char* sCommand)
 {
     char sName[64];
     int nIndex = 0;
@@ -4708,7 +4547,7 @@ const char* addpalette(char* sCommand)
 
 // Dead code: not in the PC executable
 // Xbox 0x0027F560
-const char* setpalettes(char* sCommand)
+char* setpalettes(char* sCommand)
 {
     AurSetPalette(0, "pal_skin01");
     AurSetPalette(1, "pal_skin01");
@@ -4746,3 +4585,17 @@ void InsertionSort(void* pBase, unsigned int nCount, unsigned int nSize, int (*p
         }
     }
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFrefreshtextures("refreshtextures", refreshalltextures);
+ConsoleFunc ConFaddpalette("addpalette", addpalette);
+ConsoleFunc ConFsnapshot("snapshot", snapshot);
+ConsoleFunc ConFsavegamesnapshot("savegamesnapshot", savegamesnapshot);
+ConsoleFunc ConFsettexturemem("settexturemem", settexturemem);
+ConsoleFunc ConFsetpalettes("setpalettes", setpalettes);
+ConsoleFunc ConFtexmessage("texmessage", texmessage);
+ConsoleFunc ConFreplacetexture("replacetexture", replacetexture);
+ConsoleFunc ConFenablelowendenvmapping("enablelowendenvmapping", enablelowendenvmapping);
+ConsoleFunc ConFdisablelowendenvmapping("disablelowendenvmapping", disablelowendenvmapping);
+ConsoleFunc ConFlistalltextures("listalltextures", listalltextures);
+#endif

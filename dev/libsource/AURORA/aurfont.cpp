@@ -18,6 +18,9 @@
 #include "aurora.h"
 #include "aurparse.h"
 #include "aurString.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 
 static unsigned int g_nFontNum = -1;
 static bool g_bUseTexturedFont = true;
@@ -42,20 +45,14 @@ public:
     ~TraceString();
 };
 
-List<TraceString*> TraceStrings;
-#else
-List<char*> TraceStrings;
 #endif
+List<char*> TraceStrings;
 CStringColor g_cDefCol(1.0f, 1.0f, 1.0f, 1.0f);
 CStringColor g_cDefCol2(1.0f, 1.0f, 1.0f, 1.0f);
 
-int countreset();
+void countreset();
 
-#ifdef _XBOX
-static StringGob* g_pStringObj;
-#else
 static CAurString* g_pStringObj;
-#endif
 #ifdef _XBOX
 // PC 0x00404B60  Xbox 0x0029F880
 void AurOrtho(double dLeft, double dRight, double dBottom, double dTop,
@@ -248,7 +245,7 @@ void AurPrintString(char* szString, int nColumn, int nRow)
 #endif
 // Dead code: not in the PC executable
 // Xbox 0x0029F8C0
-int SetConsoleFont(char* szFontName)
+void SetConsoleFont(char* szFontName)
 {
 #ifndef _XBOX
     if (initialized == 0)
@@ -274,7 +271,6 @@ int SetConsoleFont(char* szFontName)
     {
         g_bUseTexturedFont = false;
     }
-    return g_nFontNum;
 }
 void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
 {
@@ -299,7 +295,6 @@ void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
         (1.0f - fElapsedRatio) * m_fStartGreen + fElapsedRatio * m_fEndGreen;
     float fRed = fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
     GLRender_SetColor4f(fRed, fGreen, fBlue, fAlpha);
-#ifndef _XBOX
     cOldColor = g_cSavedCol;
     g_cSavedCol.m_fRed =
         fElapsedRatio * m_fEndRed + (1.0f - fElapsedRatio) * m_fStartRed;
@@ -311,7 +306,6 @@ void PostedString::Post()  // PC 0x0044D010  Xbox 0x0029FBF0
         fElapsedRatio * m_fEndAlpha + (1.0f - fElapsedRatio) * m_fStartAlpha;
     AurPrintString(m_szString, m_nColumn, m_nRow);
     g_cSavedCol = cOldColor;
-#endif
     m_fTimeRemaining -= DeltaT;
     if (m_fDuration > 0.0f)
     {
@@ -348,25 +342,6 @@ char* untrace(char* szPrefix)
     static char buf[256];
     int i;
     int nDeleted;
-#ifdef _XBOX
-    TraceString* pTrace;
-
-    i = TraceStrings.m_nCount;
-    nDeleted = 0;
-    while (i != 0)
-    {
-        pTrace = TraceStrings.m_pList[--i];
-        if (szPrefix != NULL && *szPrefix != 0)
-        {
-            if (strncmp(pTrace->m_szCommand, szPrefix, strlen(szPrefix)) != 0)
-            {
-                continue;
-            }
-        }
-        delete pTrace;
-        nDeleted++;
-    }
-#else
 
     i = TraceStrings.m_nCount;
     nDeleted = 0;
@@ -387,7 +362,6 @@ char* untrace(char* szPrefix)
         }
         nDeleted++;
     }
-#endif
     sprintf(buf, "deleted %d trace commands", nDeleted);
     return buf;
 }
@@ -417,17 +391,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     while (i != 0)
     {
         pPostedString = posts.m_pList[--i];
-#ifdef _XBOX
-
-        PostedString* pOther = posts.m_pList[i];
-        if ((pOther->m_nColumn <= m_nColumn &&
-             posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >=
-                 m_nColumn) ||
-            (m_nColumn <= pOther->m_nColumn &&
-             m_nColumn + m_nLength >= pOther->m_nColumn))
-        {
-            if (pOther->m_nRow == m_nRow)
-#else
         if ((posts.m_pList[i]->m_nColumn <= m_nColumn &&
              posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >=
                  m_nColumn) ||
@@ -435,7 +398,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
              m_nColumn + m_nLength >= posts.m_pList[i]->m_nColumn))
         {
             if (posts.m_pList[i]->m_nRow == m_nRow)
-#endif
             {
                 if (pPostedString != NULL)
                 {
@@ -494,20 +456,6 @@ void PostTraceStrings()
 {
     char szBuffer[512];
     bool bKeepHistory;
-#ifdef _XBOX
-    TraceString** ppTrace;
-    int i;
-
-    bKeepHistory = g_bKeepHistory;
-    i = 0;
-    g_bKeepHistory = false;
-    for (; i < TraceStrings.m_nCount; i++)
-    {
-        ppTrace = &TraceStrings.m_pList[i];
-        sprintf(szBuffer, "%s: %s", (*ppTrace)->m_szCommand, FuncInterp((*ppTrace)->m_szCommand));
-        AurPostString(szBuffer, 4, -4 - i, 0.0f);
-    }
-#else
     char** ppTrace;
     int i;
 
@@ -520,7 +468,6 @@ void PostTraceStrings()
         sprintf(szBuffer, "%s: %s", *ppTrace, FuncInterp(*ppTrace));
         AurPostString(szBuffer, 0, -1 - i, 0.0f);
     }
-#endif
     g_bKeepHistory = bKeepHistory;
 }
 // PC 0x0044D6A0  Xbox 0x002A0010
@@ -544,19 +491,19 @@ int g_bEnableAurPrintf = 0;
 TraceString::TraceString(char* szCommand)
 {
     strcpy(m_szCommand, szCommand);
-    TraceStrings.Add(this);
+    TraceStrings.Add(m_szCommand);
 }
 // Xbox 0x0029FB00
 TraceString::~TraceString()
 {
-    TraceStrings.Remove(this);
+    TraceStrings.Remove(m_szCommand);
 }
 // Xbox 0x0029FB10
 char* trace(char* szCommand)
 {
     for (int i = 0; i < TraceStrings.m_nCount; i++)
     {
-        if (strcmp(TraceStrings.m_pList[i]->m_szCommand, szCommand) == 0)
+        if (strcmp(TraceStrings.m_pList[i], szCommand) == 0)
         {
             return "already being traced";
         }
@@ -583,4 +530,11 @@ PostedString::~PostedString()  // Xbox 0x0029FAC0
 {
     posts.Remove(this);
 }
+#endif
+
+#ifdef _XBOX
+ConsoleFunc ConFSetConsoleFont("SetConsoleFont", SetConsoleFont);
+ConsoleFunc ConFSetConsoleFontColor("SetConsoleFontColor", SetConsoleFontColor);
+ConsoleFunc ConFtrace("trace", trace);
+ConsoleFunc ConFuntrace("untrace", untrace);
 #endif

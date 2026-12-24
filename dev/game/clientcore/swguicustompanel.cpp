@@ -97,12 +97,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
     if (m_nState >= 0)
 #endif
     {
-#ifdef _XBOX
-        BOOL bSelected = pControl->m_bSelected;
-        if (bSelected)
-#else
         if (pControl->m_bSelected)
-#endif
         {
             CSWGuiPortraitCharGen* pPortrait =
                 new CSWGuiPortraitCharGen(m_pManager, m_pCreature);
@@ -243,15 +238,11 @@ void CSWGuiCustomPanel::FeatCreationCompleted()
 // PC 0x006EF540
 void CSWGuiCustomPanel::ClearAbilities()
 {
-#ifdef _XBOX
-    ((CSWGuiMainCharGen*)m_pParentPanel)->ClearAbilities();
-#else
     CSWGuiMainCharGen* pMainCharGen = (CSWGuiMainCharGen*)m_pParentPanel;
     if (pMainCharGen != NULL)
     {
         pMainCharGen->ClearAbilities();
     }
-#endif
     m_pCreature->m_pStats->m_nCreationStage = 30;
 }
 // Dead code: not in the PC executable
@@ -262,21 +253,6 @@ void CSWGuiCustomPanel::PlayGame()
 // PC 0x006EF570  Xbox 0x00127B00
 void CSWGuiCustomPanel::CancelPanel()
 {
-#ifdef _XBOX
-    if (m_nState == 0 && m_pParentPanel != NULL)
-    {
-        ((CSWGuiMainCharGen*)m_pParentPanel)->SetVisiblePanel(1);
-    }
-    else
-    {
-        m_nState--;
-        SetState(m_nState);
-        if (m_nState - 1 == 0)
-        {
-            ClearAbilities();
-        }
-    }
-#else
     CSWGuiMainCharGen* pMainCharGen = (CSWGuiMainCharGen*)m_pParentPanel;
     if (pMainCharGen != NULL)
     {
@@ -284,7 +260,6 @@ void CSWGuiCustomPanel::CancelPanel()
         ClearAbilities();
     }
     SetState(0);
-#endif
 }
 // PC 0x006EF5B0
 void CSWGuiCustomPanel::ConfirmCancel(CSWGuiControl* pControl)
@@ -307,9 +282,6 @@ void CSWGuiCustomPanel::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_BACK_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
-#ifdef _XBOX
-            CancelPanel();
-#else
             nCurrent = m_nState;
             if (nCurrent == 0)
             {
@@ -322,7 +294,6 @@ void CSWGuiCustomPanel::HandleInputEvent(int nEvent, int nState)
             {
                 ClearAbilities();
             }
-#endif
             break;
         case GUIEVENT_START_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);

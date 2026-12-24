@@ -235,17 +235,8 @@ public:
 
     void WrapString();
     CSWGuiExtent GetIdealWidthAndHeight();
-#ifdef _XBOX
-
-    void Initialize(const CSWGuiExtent& cExtent, const CSWGuiTextParams& cParams);
-    void Initialize(const CSWGuiExtent& cExtent, const CSWGuiTextParams& cParams, float)  // PC 0x00417310
-    {
-        Initialize(cExtent, cParams);
-    }
-#else
     void Initialize(const CSWGuiExtent& cExtent, const CSWGuiTextParams& cParams,
                    float fScale);
-#endif
 
     CAurGUIStringInternal* m_pString;
     CSWGuiTextParams m_cParams;

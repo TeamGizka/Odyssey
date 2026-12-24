@@ -18,14 +18,10 @@ CSWGuiScriptSelect::CSWGuiScriptSelect(CSWGuiManager* pManager)
 
     m_nSelectedScript = 0;
 
-#ifdef _XBOX
-    StartLoadFromLayout("ScriptSelect");
-#else
     {
         CResRef cLayout("ScriptSelect");
         StartLoadFromLayout(cLayout);
     }
-#endif
     InitControl(m_lbxScripts, "LST_AIState", TRUE);
     InitControl(m_lbxDescription, "LB_DESC", TRUE);
     m_lbxDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
@@ -89,9 +85,7 @@ CSWGuiScriptSelect::~CSWGuiScriptSelect()
 void CSWGuiScriptSelect::OnPanelAdded()
 {
     TraceScriptSelect();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_PARTY_SCRIPT_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
@@ -182,11 +176,7 @@ CSWGuiControl* CSWGuiScriptSelect::CreateOption(unsigned long nStrRef,
     cExtent.m_nLeft = 0;
 
     CSWGuiButtonToggle* pOption = new CSWGuiButtonToggle;
-#ifdef _XBOX
-    pOption->Initialize(cExtent, pProto);
-#else
     pOption->Initialize(pProto->m_cExtent, pProto);
-#endif
     pOption->m_cText.m_cParams.SetStrRef(nStrRef);
     cExtent.m_nHeight = pProto->GetIdealHeight();
     pOption->SetExtent(cExtent);

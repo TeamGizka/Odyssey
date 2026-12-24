@@ -16,6 +16,9 @@
 #include "aurprimitive.h"
 #include "aurrendergl.h"
 #include "aurwindmanager.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 
 #define AURANIM_DEBUG 0
 
@@ -1105,13 +1108,6 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
 {
     float fScale = 1.0f;
 
-#ifdef _XBOX
-    while (!pModel->m_lAnimations.Contains(pAnimation))
-    {
-        fScale *= pModel->m_fAnimationScale;
-        pModel = pModel->m_pSuperModel;
-    }
-#else
     while (1)
     {
         int nFound = 0;
@@ -1131,7 +1127,6 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
         fScale *= pModel->m_fAnimationScale;
         pModel = pModel->m_pSuperModel;
     }
-#endif
 
     return fScale;
 }
@@ -1928,11 +1923,7 @@ void Gob::Animate(float fTimeStep)  // PC 0x00486670  Xbox 0x002DB8A0
                     if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
                     {
                         OOAnimRun* pOutOfOrder = (OOAnimRun*)pRun;
-#ifdef _XBOX
-                        delete pOutOfOrder;
-#else
                         delete[] pOutOfOrder->m_pDeltaValues; delete[] pOutOfOrder->m_pStartValues; pOutOfOrder->m_pDeltaValues = 0; pOutOfOrder->m_pStartValues = 0; delete pRun;
-#endif
                     }
                     else
                         delete pRun;
@@ -2149,7 +2140,7 @@ static inline void TraceAnimation()
 Gob* FindGob(char* sName);
 // Dead code: not in the PC executable
 // Xbox 0x002D7310
-const char* beginlookatanimate(char* sCommand)
+char* beginlookatanimate(char* sCommand)
 {
     char sLookingGob[32];
     char sLookAtGob[32];
@@ -2175,7 +2166,7 @@ const char* beginlookatanimate(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002D73D0
-const char* endlookatanimate(char* sCommand)
+char* endlookatanimate(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
     if (pGob == 0)
@@ -2199,7 +2190,7 @@ int animremove(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002D7980
-const char* addflag(char* sCommand)
+char* addflag(char* sCommand)
 {
     int nFlag;
     char sName[64];
@@ -2218,7 +2209,7 @@ const char* addflag(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002D79E0
-const char* play(char* sCommand)
+char* play(char* sCommand)
 {
     float fSpeed = 1.0f;
     float fStartTime;
@@ -2246,7 +2237,7 @@ const char* play(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002D7AA0
-const char* getanim(char* sCommand)
+char* getanim(char* sCommand)
 {
     static char sResult[128];
     float fTime;
@@ -2272,7 +2263,7 @@ const char* getanim(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002D9FE0
-const char* animadvance(char* sCommand)
+char* animadvance(char* sCommand)
 {
     static char sResult[128];
     float fAdvance = 0.0f;
@@ -2331,7 +2322,7 @@ void Gob::ResetAnimationScales()
     AnimateHierarchy(m_pRootPart, m_pRootPart->m_pMdlNode, 0.0f, 0.0f, 1.0f, false);
 }
 // Xbox 0x002DA0C0
-const char* resetgob(char* sCommand)
+char* resetgob(char* sCommand)
 {
     char sName[64];
 
@@ -2359,14 +2350,6 @@ bool Gob::CheckEventCallBack(float fDelay, bool bRepeat)  // Xbox 0x002D7680
 }
 #endif
 
-#ifdef _XBOX
-CustomAnimation::CustomAnimation()  // Xbox 0x002D72B0
-{
-    m_pTree = 0;
-    m_pOutOfOrderRun = 0;
-    m_bDeactivated = false;
-}
-#endif
 
 #ifdef _XBOX
 void Gob::DoEvent(char* sEvent, void* pData)  // PC 0x00486560  Xbox 0x002DB7E0
@@ -2387,4 +2370,16 @@ void Gob::DoEvent(char* sEvent, void* pData)  // PC 0x00486560  Xbox 0x002DB7E0
         nIndex--;
     }
 }
+#endif
+
+#ifdef _XBOX
+ConsoleFunc ConFbeginlookatanimate("beginlookatanimate", beginlookatanimate);
+ConsoleFunc ConFendlookatanimate("endlookatanimate", endlookatanimate);
+ConsoleFunc ConFanimqueue("animqueue", animqueue);
+ConsoleFunc ConFanimremove("animremove", animremove);
+ConsoleFunc ConFaddflag("addflag", addflag);
+ConsoleFunc ConFanimadvance("animadvance", animadvance);
+ConsoleFunc ConFplay("play", play);
+ConsoleFunc ConFgetanim("getanim", getanim);
+ConsoleFunc ConFresetgob("resetgob", resetgob);
 #endif

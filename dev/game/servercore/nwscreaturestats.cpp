@@ -1423,10 +1423,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                     if (pProperty != NULL && pProperty->m_nCostValue != 0)
                     {
                         int nRow = pProperty->m_nCostValue;
-#ifdef _XBOX
-                        { CExoString sColumn("NumDice"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nNumDice); }
-                        { CExoString sColumn("Die"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nDie); }
-#else
                         { CExoString sColumn("NumDice");
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nNumDice);
@@ -1435,7 +1431,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nDie);
                         }
-#endif
                         short nMaximum = nNumDice * nDie;
                         if (bCritical)
                         {
@@ -1485,10 +1480,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                     if (pProperty != NULL && pProperty->m_nCostValue != 0)
                     {
                         int nRow = pProperty->m_nCostValue;
-#ifdef _XBOX
-                        { CExoString sColumn("NumDice"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nNumDice); }
-                        { CExoString sColumn("Die"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nDie); }
-#else
                         { CExoString sColumn("NumDice");
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nNumDice);
@@ -1497,7 +1488,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nDie);
                         }
-#endif
                     }
                 }
             }
@@ -3073,27 +3063,12 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
     }
 
     unsigned char nNumClasses = GetNumClasses();
-#ifdef _XBOX
-    if (GetClassLevel(nClass, FALSE) < 1)
-    {
-        if (nClass == CLASS_TYPE_INVALID)
-        {
-            m_nNumMultiClasses--;
-            SetClass(nClass, 0);
-        }
-        else
-        {
-            EXOXBOXASSERT(0);
-        }
-    }
-#else
     if ((GetClassLevel(nClass, FALSE) < 1 && nClass == CLASS_TYPE_INVALID) ||
         GetNumClasses() != nNumClasses)
     {
         m_nNumMultiClasses--;
         SetClass(nClass, 0);
     }
-#endif
     m_pCreature->m_nMaxHitPoints =
         (short)m_pCreature->m_nMaxHitPoints - pLevelStats->m_nHitDie;
 
@@ -5051,13 +5026,8 @@ BOOL CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
                  nImmunity++)
             {
                 BOOL bApplies;
-#ifdef _XBOX
-                CTwoDimArrays* pArraysForGameEffects = g_pRules->Get2DArrays();
-                EXOXBOXASSERT(pArraysForGameEffects->m_pGameEffects);
-                C2DA* pGameEffects = pArraysForGameEffects->m_pGameEffects;
-#else
+                EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pGameEffects);
                 C2DA* pGameEffects = g_pRules->Get2DArrays()->m_pGameEffects;
-#endif
                 pGameEffects->GetINTEntry(nEffectId, nImmunity + 1, &bApplies);
                 if (bApplies)
                 {
@@ -6282,13 +6252,8 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
         bool bRead;
         {
             CExoString sColumn("Exclusion");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForFeat = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForFeat->m_pFeat);
-            C2DA* pTable = pArraysForFeat->m_pFeat;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFeat);
             C2DA* pTable = g_pRules->Get2DArrays()->m_pFeat;
-#endif
             bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
@@ -6301,13 +6266,8 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
         bool bRead;
         {
             CExoString sColumn("Exclusion");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForSpells = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForSpells->m_pSpells);
-            C2DA* pTable = pArraysForSpells->m_pSpells;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pSpells);
             C2DA* pTable = g_pRules->Get2DArrays()->m_pSpells;
-#endif
             bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
@@ -6677,3 +6637,19 @@ static BOOL IsActivatePowerProperty(CSWSItem* pItem, int nProperty, int nPower, 
     return FALSE;
 }
 
+#ifdef _XBOX
+// Xbox 0x0019D6A0
+void CSWSCreatureStats::SetGoodEvilAlignment(short nAlignment)
+{
+    int nValue;
+    if (nAlignment < 0)
+        nValue = 0;
+    else
+    {
+        nValue = nAlignment;
+        if (nValue > 100)
+            nValue = 100;
+    }
+    m_nAlignmentGoodEvil = nValue;
+}
+#endif

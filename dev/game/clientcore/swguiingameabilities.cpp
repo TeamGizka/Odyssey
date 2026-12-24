@@ -845,22 +845,14 @@ void CSWGuiInGameSkillEntry::Initialize(CSWGuiText& cText,
     pParams->SetPulsingAlpha(TRUE, TRUE, FALSE);
     pParams = &m_cNormal.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("lbl_hex_3"); CResRef cEdge(""); CResRef cCorner("");
         *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_BLUE;
     }
     pParams = &m_cHilite.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("lbl_hex_3"); CResRef cEdge(""); CResRef cCorner("");
         *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
         pParams->SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
@@ -1230,7 +1222,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_BLACK_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             g_pAppManager->GetClientExoApp()
-                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
             break;
         case GUIEVENT_X_BUTTON:
@@ -1265,7 +1257,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }

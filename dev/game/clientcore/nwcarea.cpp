@@ -1250,9 +1250,7 @@ BOOL CSWCArea::LoadArea(CAurCamera* pCamera, CGuiAreaLoadscreen* pLoadScreen,
                             9999.0f, false);
                     else
                         pBehavior->PlaySoundA();
-#ifndef _XBOX
                     m_lstRoomSounds.AddHead(pBehavior);
-#endif
                 }
             }
         }
@@ -1542,7 +1540,6 @@ void CSWCArea::UnloadArea()
         delete m_pScene;
         m_pScene = NULL;
     }
-#ifndef _XBOX
     while (m_lstRoomSounds.GetHeadPos() != NULL)
     {
         CSWBehaviorAttachSound* pBehavior = m_lstRoomSounds.RemoveHead();
@@ -1551,7 +1548,6 @@ void CSWCArea::UnloadArea()
             delete pBehavior;
         }
     }
-#endif
     EmptyCAurObjectToHitCheckIgnoreList();
     for (int j = m_lstPlaceableLights.num - 1; j >= 0; j--)
     {

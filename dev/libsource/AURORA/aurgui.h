@@ -31,18 +31,12 @@ class CAurGUIDraw
 {
 public:
     virtual void Draw() = 0;
-#ifndef _XBOX
     CAurGUIDraw()  // Xbox 0x002C8700
     {
     }
-#endif
-#ifdef _XBOX
-    CAurGUIDraw(); ~CAurGUIDraw();
-#else
     ~CAurGUIDraw()  // Xbox 0x002C8710
     {
     }
-#endif
 
     static short cm_nCurrentViewport;
     static float cm_fViewportAlpha[10];
@@ -68,13 +62,9 @@ public:
         GUI_IMAGE_MAPPING_MASK = 12
     };
 
-#ifdef _XBOX
-    CAurGUIImage();
-#else
     CAurGUIImage()
     {
     }
-#endif
 
     virtual ~CAurGUIImage();
 
@@ -172,12 +162,8 @@ public:
 class CAurGUIStringInternal : public CAurGUIString
 {
 public:
-#ifdef _XBOX
-    CAurGUIStringInternal(char* sString, char* sFont, Vector vColor);
-#else
     CAurGUIStringInternal(char* sString, char* sFont, Vector vColor,
                           float fScale);
-#endif
     virtual ~CAurGUIStringInternal();
     virtual Vector GetColor()  // PC 0x0045BAE0  Xbox 0x002CB360
     {
@@ -271,13 +257,8 @@ public:
 };
 
 CAurGUIImageInternal* NewCAurGUIImage(char* sTexture);
-#ifdef _XBOX
-CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont,
-                                        const Vector& vColor);
-#else
 CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont,
                                         const Vector& vColor, float fScale);
-#endif
 void AurGUIStartLayer();
 void AurGUIStopLayer();
 int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,

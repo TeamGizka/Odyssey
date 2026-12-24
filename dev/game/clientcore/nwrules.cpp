@@ -311,11 +311,7 @@ CSWRules::CSWRules()
     delete pRanges;
 
     m_p2DArrays = new CTwoDimArrays;
-#ifdef _XBOX
-    EXOXBOXASSERT(m_p2DArrays->Load2DArrays());
-#else
-    m_p2DArrays->Load2DArrays();
-#endif
+    EXOXBOXVERIFY(m_p2DArrays->Load2DArrays());
     m_pSpellArray = new CSWSpellArray;
     m_pSpellArray->Load();
     LoadFeatInfo();
@@ -323,11 +319,7 @@ CSWRules::CSWRules()
     m_pBaseItemArray->Load();
 
     C2DA* pExperience = new C2DA(RULES_EXPERIENCE_TABLE, FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(pExperience->Load2DArray());
-#else
-    pExperience->Load2DArray();
-#endif
+    EXOXBOXVERIFY(pExperience->Load2DArray());
     int nExperience;
     for (int i = 0; i <= RULES_MAX_LEVEL; i++)
     {
@@ -805,11 +797,7 @@ void CSWRules::LoadDifficultyInfo()
 void CSWRules::LoadFeatInfo()
 {
     C2DA* p2DA = new C2DA("Feat", FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(p2DA->Load2DArray());
-#else
-    p2DA->Load2DArray();
-#endif
+    EXOXBOXVERIFY(p2DA->Load2DArray());
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumFeats = nNumRows;
@@ -931,11 +919,7 @@ void CSWRules::LoadFeatInfo()
     delete p2DA;
 
     p2DA = new C2DA("MasterFeats", FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(p2DA->Load2DArray());
-#else
-    p2DA->Load2DArray();
-#endif
+    EXOXBOXVERIFY(p2DA->Load2DArray());
 
     nNumRows = p2DA->m_nNumRows;
     m_nNumMasterFeats = nNumRows;

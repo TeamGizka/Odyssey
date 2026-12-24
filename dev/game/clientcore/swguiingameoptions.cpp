@@ -12,9 +12,7 @@
 void CSWGuiInGameOptions::OnPanelRemoved()
 {
     SetActiveControl(NULL, FALSE);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006AAAF0  Xbox 0x000DD870
 void CSWGuiInGameOptions::OnLoadGame(CSWGuiControl* pControl)
@@ -114,18 +112,10 @@ void CSWGuiInGameOptions::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
-#ifdef _XBOX
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(
                     FALSE))
-#endif
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
         case GUIEVENT_LEFT_TRIGGER:
         case GUIEVENT_RIGHT_TRIGGER:
@@ -167,9 +157,7 @@ void CSWGuiInGameOptions::SetDescription(unsigned long nStrRef)
 // PC 0x006AB140
 void CSWGuiInGameOptions::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 #ifndef _XBOX
     CSWGuiControl* pControl = m_pManager->m_pMouseOverControl;
 #endif

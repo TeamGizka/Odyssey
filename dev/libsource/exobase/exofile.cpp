@@ -143,24 +143,14 @@ BOOL CExoFile::SeekEnd()
     return m_pcExoFileInternal->SeekEnd();
 }
 
-#ifndef _XBOX
 inline unsigned long CExoFileInternal::Write(const char* text)  // Xbox 0x00138AB0
 {
     return Write(text, 1, strlen(text));
 }
-#endif
 
 inline unsigned long CExoFileInternal::Write(const CExoString& text)
 {
-#ifdef _XBOX
-    if (m_pFileHandle != NULL)
-    {
-        return fwrite(text.CStr(), 1, text.GetLength(), m_pFileHandle);
-    }
-    return 0;
-#else
     return Write(text.CStr(), 1, text.GetLength());
-#endif
 }
 
 inline BOOL CExoFileInternal::FileOpened()

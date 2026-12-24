@@ -3165,15 +3165,8 @@ void CSWSMessage::AddItemAppearanceToMessage(CSWSItem* pItem)
     nBaseItem = pItem->m_nBaseItem;
     WriteDWORD(nBaseItem);
     pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
-#ifdef _XBOX
-    if (pBaseItem == NULL)
-    {
-        EXOXBOXASSERT(0);
-    }
-    else
-#else
+    EXOXBOXASSERT(pBaseItem);
     if (pBaseItem != NULL)
-#endif
     {
         WriteBYTE(pItem->m_nModelVariation, 8);
         if (pBaseItem->m_nModelType == BASEITEM_MODEL_TYPE_BODY_VARIATION)
@@ -7328,13 +7321,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
 
             if (nAnimation == CSWSCombatRound::ATTACK_ANIMATION_DEFAULT || nAnimation == CREATURE_ANIMATION_MELEE_SEQUENCE)
             {
-#ifdef _XBOX
-                int nCurrentAttack = pCreature->GetCombatRound()->m_nCurrentAttack;
-                EXOXBOXASSERT(nCurrentAttack >= 0);
-                int nAttacks = nCurrentAttack + 1;
-#else
+                EXOXBOXASSERT(pCreature->GetCombatRound()->m_nCurrentAttack >= 0);
                 int nAttacks = pCreature->GetCombatRound()->m_nCurrentAttack + 1;
-#endif
                 WriteBYTE(nAttacks, 2);
                 for (int i = 0; i < nAttacks; i++)
                 {

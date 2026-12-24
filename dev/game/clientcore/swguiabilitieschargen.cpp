@@ -158,24 +158,6 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
 #endif
     m_aDescriptionStrRef[5] = 227;
     StopLoadFromLayout();
-#ifdef _XBOX
-    unsigned char nStrength = m_pCreature->GetStats()->m_aAbilities[0];
-    m_aScore[0] = nStrength;
-    m_aScore[1] = m_pCreature->GetStats()->m_aAbilities[1];
-    m_aScore[2] = m_pCreature->GetStats()->m_aAbilities[2];
-    m_aScore[3] = m_pCreature->GetStats()->m_aAbilities[4];
-    m_aScore[4] = m_pCreature->GetStats()->m_aAbilities[3];
-    m_aScore[5] = m_pCreature->GetStats()->m_aAbilities[5];
-    if (m_bLevelUp)
-    {
-        m_aMinimumScore[0] = m_pCreature->GetStats()->m_aAbilities[0];
-        m_aMinimumScore[1] = m_pCreature->GetStats()->m_aAbilities[1];
-        m_aMinimumScore[2] = m_pCreature->GetStats()->m_aAbilities[2];
-        m_aMinimumScore[3] = m_pCreature->GetStats()->m_aAbilities[4];
-        m_aMinimumScore[4] = m_pCreature->GetStats()->m_aAbilities[3];
-        m_aMinimumScore[5] = m_pCreature->GetStats()->m_aAbilities[5];
-    }
-#else
     if (m_bLevelUp)
     {
         CSWSCreature* pServerCreature = m_pCreature->GetServerCreature();
@@ -222,7 +204,6 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
         m_aScore[4] = m_pCreature->GetStats()->m_aAbilities[3];
         m_aScore[5] = m_pCreature->GetStats()->m_aAbilities[5];
     }
-#endif
     for (int i = 0; i < 6; i++)
     {
         m_btnPoints[i].AddEvent(
@@ -288,11 +269,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
         m_nPointsRemaining = pStats->m_nCreationStage;
     }
     m_lblRemainingSelections.m_cText.m_cParams.SetText(m_nPointsRemaining);
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDescription.m_pProtoItem, 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDescription.m_pProtoItem);
-#endif
     SetActiveControl(&m_btnPoints[0], FALSE);
     m_nSelected = 0;
 }
@@ -304,9 +281,7 @@ CSWGuiAbilitiesCharGen::~CSWGuiAbilitiesCharGen()
 // PC 0x006F6DB0  Xbox 0x0012EEB0
 void CSWGuiAbilitiesCharGen::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_ATTRIBUTE_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }

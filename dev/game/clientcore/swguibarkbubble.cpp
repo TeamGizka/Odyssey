@@ -22,14 +22,10 @@ static inline void TraceBarkBubble();
 CSWGuiBarkBubble::CSWGuiBarkBubble(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-#ifdef _XBOX
-    StartLoadFromLayout("barkbubble");
-#else
     {
         CResRef cLayout("barkbubble");
         StartLoadFromLayout(cLayout);
     }
-#endif
     InitControl(m_lblBarkText, "LBL_BARKTEXT", TRUE);
     StopLoadFromLayout();
 
@@ -257,9 +253,7 @@ void CSWGuiBarkBubble::OnPanelAdded()
     m_nStartTime = (__int64)g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
                        ->m_pPauseTimer->GetSnapshotTime() /
                    1000;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006A9FD0  Xbox 0x000D6340
 void CSWGuiBarkBubble::SetExtent(const CSWGuiExtent& cExtent)

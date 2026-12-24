@@ -21,9 +21,7 @@
 void CSWGuiInGameCharacter::OnPanelRemoved()
 {
     m_pShownCreature = NULL;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006AE990  Xbox 0x000E5030
 inline void CSWGuiInGameCharacter::SetModText(CSWGuiLabel& lblMod, int nMod)
@@ -242,9 +240,7 @@ void CSWGuiInGameCharacter::OnPanelAdded()
     SetStats();
     UpdatePortraits();
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 
 #ifdef _XBOX
@@ -295,12 +291,12 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             break;
         case EVENT_NEXT_CHARACTER:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
-            pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+            pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             break;
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
-            if (pClient->GetInGameGui()->HideSWInGameGui())
+            if (pClient->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
@@ -410,11 +406,7 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
                     FALSE))
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
             break;
         case GUIEVENT_RIGHT_STICK_LEFT:

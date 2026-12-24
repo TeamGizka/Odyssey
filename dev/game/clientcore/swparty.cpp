@@ -377,13 +377,8 @@ float CSWPartyFollowDataArray::PointOnLineDistanceFromLeader(int nMember,
 {
     CSWCCreature* pLeader = m_pParty->GetCharacter(0);
     Vector vDelta;
-#ifdef _XBOX
-    vDelta = m_pParty->GetMemberData(nMember)->m_vFollowPosition -
-                    pLeader->m_vPosition;
-#else
     vDelta = m_pParty->m_aPartyMemberData[nMember].m_vFollowPosition -
                     pLeader->m_vPosition;
-#endif
     float fDistanceSquared = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fX * vDelta.m_fX +
                              vDelta.m_fY * vDelta.m_fY;
 
@@ -838,15 +833,10 @@ void CSWPartyFollowDataArray::SmoothFollowPath()
         return;
     }
 
-#ifdef _XBOX
     int nClosestMember = FindClosestPartyMemeber_Current();
     CSWParty* pXboxParty = m_pParty;
     EXOXBOXASSERT(nClosestMember >= 0 && nClosestMember < 3);
     int nStartIndex = pXboxParty->m_aPartyMemberData[nClosestMember].m_nFollowPathIndex;
-#else
-    int nStartIndex =
-        m_pParty->m_aPartyMemberData[FindClosestPartyMemeber_Current()].m_nFollowPathIndex;
-#endif
     if (nStartIndex >= 100 || nStartIndex < 0)
     {
         nStartIndex = 0;
@@ -1218,36 +1208,15 @@ BOOL CSWParty::TestAndResetPath()
     Vector vForward(0.0f, 1.0f, 0.0f);
     Vector vPathFacing = Quaternion(Vector(0.0f, 0.0f, 1.0f),
                                     DegToRad(fFacing)) * vForward;
-#ifdef _XBOX
     int nClosestMember = m_cFollowPaths.FindClosestPartyMemeber_Current();
     EXOXBOXASSERT(nClosestMember >= 0 && nClosestMember < 3);
     Vector vMemberFacing = m_aPartyMemberData[nClosestMember].m_vFacing;
-#else
-    Vector vMemberFacing = m_aPartyMemberData[
-        m_cFollowPaths.FindClosestPartyMemeber_Current()].m_vFacing;
-#endif
 
     if (vPathFacing * vMemberFacing < 0.0f)
     {
         RecaulateFollowPoint();
         for (int nMember = 1; nMember <= 2; nMember++)
         {
-#ifdef _XBOX
-            if (GetCharacter(nMember) != NULL)
-            {
-                if (GetMemberData(nMember)->m_nCharacterIndex != CSWPartyMemberData::FOLLOW_UNINITIALIZED &&
-                    GetMemberData(nMember)->m_nCharacterIndex != CSWPartyMemberData::FOLLOW_FIND_PATH &&
-                    GetMemberData(nMember)->m_nCharacterIndex != CSWPartyMemberData::FOLLOW_WAITING_FOR_PATH &&
-                    GetMemberData(nMember)->m_nCharacterIndex != CSWPartyMemberData::FOLLOW_OFFSET_WAIT_DEST &&
-                    GetMemberData(nMember)->m_nCharacterIndex != CSWPartyMemberData::FOLLOW_PATH_WAIT_DEST)
-                {
-                    int nFormationPathIndex = GetMemberData(nMember)->m_nFormationPathIndex;
-                    GetMemberData(nMember)->m_nFollowPathIndex = nFormationPathIndex;
-                    GetMemberData(nMember)->m_vFollowPosition = GetMemberData(nMember)->m_vFormationPosition;
-                    GetMemberData(nMember)->m_nCharacterIndex = CSWPartyMemberData::MOVING_TO_OFFSET;
-                }
-            }
-#else
             if (GetCharacter(nMember) != NULL)
             {
                 CSWPartyMemberData* pMember = &m_aPartyMemberData[nMember];
@@ -1262,7 +1231,6 @@ BOOL CSWParty::TestAndResetPath()
                     pMember->m_nCharacterIndex = CSWPartyMemberData::MOVING_TO_OFFSET;
                 }
             }
-#endif
         }
         InvertFormation();
         return TRUE;

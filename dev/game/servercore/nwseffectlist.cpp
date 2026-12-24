@@ -1958,13 +1958,8 @@ int CSWSEffectListHandler::OnApplyForceShield(CSWSObject* pObject,
         }
 
         CExoString sRow(pEffect->GetInteger(0));
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForForceShields = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForForceShields->m_pForceShields);
-        C2DA* pForceShields = pArraysForForceShields->m_pForceShields;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pForceShields);
         C2DA* pForceShields = g_pRules->Get2DArrays()->m_pForceShields;
-#endif
         int nShieldAppearance = 0;
         int nVisualEffect = 0;
         CExoString sVisualEffectColumn("VisualEffectDef");
@@ -2425,11 +2420,7 @@ int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
                         &nCalendarDay, &nTimeOfDay);
                     pEffect->SetInteger(1, nCalendarDay);
                     pEffect->SetInteger(2, nTimeOfDay);
-#ifdef _XBOX
-                    C2DA* pPoison = g_pRules->Get2DArrays()->GetPoison();
-#else
                     C2DA* pPoison = g_pRules->Get2DArrays()->m_pPoison;
-#endif
                     if (pPoison == NULL)
                     {
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
@@ -2682,10 +2673,7 @@ int CSWSEffectListHandler::OnRemoveModifyNumAttacks(CSWSObject* pObject,
     CSWSCreature* pCreature = pObject->AsSWSCreature();
     if (pCreature != NULL)
     {
-#ifdef _XBOX
-        nCurrent = pCreature->m_pcCombatRound->m_nEffectAttacks;
-        EXOXBOXASSERT(nCurrent - pEffect->GetInteger(0) >= 0);
-#endif
+        EXOXBOXASSERT(pCreature->m_pcCombatRound->m_nEffectAttacks - pEffect->GetInteger(0) >= 0);
         CSWSCombatRound* pCombatRound = pCreature->m_pcCombatRound;
         nCurrent = pCombatRound->m_nEffectAttacks;
         pCombatRound->m_nEffectAttacks = nCurrent - pEffect->GetInteger(0);
@@ -5729,13 +5717,8 @@ int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                     CGameEffect::DURATION_TYPE_PERMANENT;
             }
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForDisease = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForDisease->m_pDisease);
-            C2DA* pDisease = pArraysForDisease->m_pDisease;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pDisease);
             C2DA* pDisease = g_pRules->Get2DArrays()->m_pDisease;
-#endif
             CWorldTimer* pWorldTimer = g_pAppManager->GetServerExoApp()->GetWorldTimer();
             int nDisease = pEffect->GetInteger(0);
             if (pObject->AsSWSCreature()->m_bPlotObject)

@@ -18,7 +18,6 @@
 #include <stdio.h>
 #include <time.h>
 void SetWindowTitle();
-extern int g_nReInitializing;
 
 const int LARGE_TEMP_BUFFER_SIZE = 0x40000;
 
@@ -203,25 +202,19 @@ CAppManager::~CAppManager()
     if (m_pObjectTableManager)
     {
         delete m_pObjectTableManager;
-#ifndef _XBOX
         m_pObjectTableManager = NULL;
-#endif
     }
 
     if (m_pServerObjectTableManager)
     {
         delete m_pServerObjectTableManager;
-#ifndef _XBOX
         m_pServerObjectTableManager = NULL;
-#endif
     }
 
     if (m_pReentrantServerStats)
     {
         delete m_pReentrantServerStats;
-#ifndef _XBOX
         m_pReentrantServerStats = NULL;
-#endif
     }
 
     if (m_pLargeTempBuffer)
@@ -249,41 +242,6 @@ void CAppManager::CreateServer(int nServices)
     m_pServerExoApp = new CServerExoApp;
     m_pServerExoApp->StartServices(nServices);
     m_pServerExoApp->Initialize();
-}
-
-// Dead code: not in the PC executable
-// Xbox 0x000115E0
-const char* SetResolution(char* sCommand)
-{
-    static char sBuffer[80];
-    int nWidth = 0;
-    int nHeight = 0;
-
-    sscanf(sCommand, "%d%d", &nWidth, &nHeight);
-    if (nWidth == 0 || nHeight == 0)
-    {
-        sprintf(sBuffer,
-                "Screen resolution is %d x %d.  Usage:  SetResolution nWidth nHeight",
-                g_nScreenWidth, g_nScreenHeight);
-        return sBuffer;
-    }
-
-    g_nScreenWidth = nWidth;
-    g_nScreenHeight = nHeight;
-    if (g_pAurora->FullScreen())
-    {
-        unsigned long nRefreshRate = g_nDesiredFullScreenRefreshRate;
-        g_nReInitializing = 2;
-        g_pAurora->GetValidMode((unsigned long*)&nWidth, (unsigned long*)&nHeight,
-                                &g_nBitsPerPixel, &nRefreshRate, true);
-        sprintf(sBuffer, "Setting %d x %d, %d bpp, %d refresh...", nWidth, nHeight,
-                g_nBitsPerPixel, nRefreshRate);
-        return sBuffer;
-    }
-
-    g_nReInitializing = 1;
-    sprintf(sBuffer, "Setting %d x %d windowed...", nWidth, nHeight);
-    return sBuffer;
 }
 
 #ifdef _XBOX

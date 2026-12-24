@@ -42,13 +42,9 @@ void CSWGuiPortraitCharGen::SetParentPanel(CSWGuiPanel* pParent,
 // PC 0x006F8A20  Xbox 0x00130E90
 void CSWGuiPortraitCharGen::OnSelectDisplayButton()
 {
-#ifdef _XBOX
-    m_pCreature->SetPortrait("");
-#else
     CResRef cPortrait("");
 
     m_pCreature->SetPortrait(cPortrait);
-#endif
     m_pCreature->SetPortraitId(m_lstPortraits[m_nPortraitIndex]);
     m_pCreature->m_pStats->m_nAppearance =
         m_lstAppearances[m_nPortraitIndex];
@@ -257,11 +253,7 @@ void CSWGuiPortraitCharGen::HandleInputEvent(int nEvent, int nState)
 void CSWGuiPortraitCharGen::GetPortraitsList(int nGender)
 {
     C2DA* p2DA = new C2DA("PORTRAITS", FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(p2DA->Load2DArray());
-#else
-    p2DA->Load2DArray();
-#endif
+    EXOXBOXVERIFY(p2DA->Load2DArray());
     int nRows = p2DA->m_nNumRows;
     CExoString sBaseResRef;
     CResRef cResRef;

@@ -22,13 +22,14 @@ inline void AurPchListPartLightPtr_Allocate() { (void)&List<PartLight*>::allocat
 #include "auremitter.h"
 #include "aurmaterial.h"
 #include "aurlightmanager.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 
 static inline void TracePartMaterial();
 #define AURMODELRENDER_TRACE() TracePartMaterial()
 
-#ifndef _XBOX
 #pragma inline_recursion(on)
-#endif
 
 int rendermaxdepth = 999999;
 
@@ -277,7 +278,7 @@ public:
     short m_anVertexIndices[3];
 };
 // PC 0x0046EE00  Xbox 0x002AD3D0
-int countreset()
+void countreset()
 {
     countbinds = 0;
     countgobs = 0;
@@ -287,7 +288,6 @@ int countreset()
     counttrans = 0;
     countcullpart = 0;
     countdisplaycreates = 0;
-    return 0;
 }
 // PC 0x0046EE30  Xbox 0x002AD400
 void PartTriMesh::RotateTexture(float fAngle)
@@ -295,9 +295,6 @@ void PartTriMesh::RotateTexture(float fAngle)
     m_fTextureAngle = fAngle;
 }
 // PC 0x0046EE40
-#ifdef _XBOX
-inline
-#endif
 int IsTriMeshRenderable(PartTriMesh* pPart)
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
@@ -519,14 +516,10 @@ void PartAnimMesh::Draw(bool bRenderChildren)
     if (m_pAurObject == 0)
     {
         GLRender_PushCurrentMatrix();
-#ifdef _XBOX
-        Transform(m_vPosition, m_qOrientation, 0);
-#else
         if (enabletransform != 0)
         {
             GLRender::Transform(m_vPosition, m_qOrientation, 0);
         }
-#endif
     }
 
     m_pVertexPrimitive->SetupVertexArraysStandard();
@@ -612,12 +605,8 @@ void PartAABB::Draw(bool bRenderChildren)
     }
 }
 
-#ifdef _XBOX
-static inline void SetVertexData4f(Aurora::AuroraStreamMode nStream, float fX, float fY, float fZ, float fW);
-#else
 static void SetVertexData4f(Aurora::AuroraStreamMode nStream,
                             float fX, float fY, float fZ, float fW);
-#endif
 void PartLightsaber::Draw(bool bRenderChildren)  // PC 0x00471860  Xbox 0x002AF210
 {
     if (lightsaberrender != 0)
@@ -1046,17 +1035,10 @@ void PartTriMesh::Mat()
                                          fAlpha);
     }
 
-#ifdef _XBOX
-    if ((bLastNeedsMat || bNeedsMat) &&
-        (!equal(vLastDiffuse, vDiffuse) || !equal(vLastAmbient, vAmbient) ||
-         !equal(vLastIllumination, vIllumination) || fLastAlpha != fAlpha ||
-         m_bMaterialHasChanged))
-#else
     if (((bLastNeedsMat || bNeedsMat) &&
          (!equal(vLastDiffuse, vDiffuse) || !equal(vLastAmbient, vAmbient) ||
           !equal(vLastIllumination, vIllumination) || fLastAlpha != fAlpha ||
           m_bMaterialHasChanged)) || alwaysmat)
-#endif
     {
         if ((usevertexprograms || enablebumpyshiny) && AurVertexProgramsAvailable())
         {
@@ -1201,14 +1183,10 @@ void PartTriMesh::TransformModelviewMatrix()
     if (m_pAurObject == 0)
     {
         GLRender_PushCurrentMatrix();
-#ifdef _XBOX
-        Transform(m_vPosition, m_qOrientation, 0);
-#else
         if (enabletransform != 0)
         {
             GLRender::Transform(m_vPosition, m_qOrientation, 0);
         }
-#endif
     }
 }
 
@@ -1382,12 +1360,10 @@ void RenderFlat(VertexPrimitiveFlat* pPrimitive)
 
 void RenderLightMapped(VertexPrimitiveFlat* pPrimitive)
 {
-#ifndef _XBOX
     if (enablerenderlightmapped == 0)
     {
         return;
     }
-#endif
 
     if (currentscene == 0)
     {
@@ -1779,12 +1755,6 @@ void RenderEMLM(VertexPrimitiveFlat* pPrimitive)
         pEnvMap = pPart->m_pMaterial->m_pEnvMap.m_pObject;
     }
 
-#ifdef _XBOX
-    if (enableonepassenvmap == 0)
-    {
-        return;
-    }
-#endif
     GLRender_Disable(ENABLE_ALPHA_TEST);
     GLRender::ActivateTextureStage(1);
     GLRender_EnableClientState(CLIENT_STATE_TEXTURE_COORD);
@@ -2435,12 +2405,8 @@ void Gob::PartDraw(Part* pPart, bool bRenderLast)
     {
         Vector vSavedColor = currentcolor;
         PushMatrix();
-#ifdef _XBOX
-        Transform(pPart->m_vPosition, pPart->m_qOrientation, 0);
-#else
         if (enabletransform)
             GLRender::Transform(pPart->m_vPosition, pPart->m_qOrientation, 0);
-#endif
         float fScale = pPart->m_fScale;
         GLRender::Scale(fScale, fScale, fScale);
         PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
@@ -2598,12 +2564,8 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance,
         GLRender_PushCurrentMatrix();
         if (pPart == m_pRootPart)
         {
-#ifdef _XBOX
-            Transform(m_vPosition, m_qOrientation, 1);
-#else
             if (enabletransform)
                 GLRender::Transform(m_vPosition, m_qOrientation, 1);
-#endif
             if (!systemmemoryshadows)
             {
                 vPoint = -m_qOrientation * (vPoint - m_vPosition);
@@ -2619,12 +2581,8 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance,
             localPlane = Plane(plane.m_vNormal, plane.m_fDistance);
             localPlane.Transform(pPart->m_vPosition, pPart->m_qOrientation);
         }
-#ifdef _XBOX
-        Transform(pPart->m_vPosition, pPart->m_qOrientation, 0);
-#else
         if (enabletransform)
             GLRender::Transform(pPart->m_vPosition, pPart->m_qOrientation, 0);
-#endif
         counttrans++;
         if (pPart->m_fScale != 1.0f)
             GLRender::Scale(pPart->m_fScale, pPart->m_fScale, pPart->m_fScale);
@@ -2712,14 +2670,10 @@ inline void Gob::ProxyPartDraw(Part* pPart, bool bRenderLast)
 void Gob::RenderBlur()
 {
     GLRender_PushCurrentMatrix();
-#ifdef _XBOX
-    Transform(m_vPosition, m_qOrientation, 1);
-#else
     if (enabletransform != 0)
     {
         GLRender::Transform(m_vPosition, m_qOrientation, 1);
     }
-#endif
 
     if (m_fScale != 1.0f)
     {
@@ -3282,11 +3236,7 @@ void RenderBumpMapped(VertexPrimitiveFlat* pPrimitive)
 
     int bAlphaTestEnabled = GLRender_IsEnabled(ENABLE_ALPHA_TEST);
     GLRender_Disable(ENABLE_ALPHA_TEST);
-#ifdef _XBOX
-    if (useonepasssolution)
-#else
     if (AurPixelShadersAvailable() && useonepasssolution)
-#endif
     {
 #ifdef _XBOX
         GLRender_EnablePixelShaders(MODEL_SHADER_DISABLE, 0, 0, 0, 0);
@@ -4124,12 +4074,8 @@ void Gob::Render(bool bRenderLast)
     countgobs++;
     m_bRendered = true;
     GLRender_PushCurrentMatrix();
-#ifdef _XBOX
-    Transform(m_vPosition, m_qOrientation, 1);
-#else
     if (enabletransform)
         GLRender::Transform(m_vPosition, m_qOrientation, 1);
-#endif
     if (m_fScale != 1.0f)
         GLRender::Scale(m_fScale, m_fScale, m_fScale);
     if (m_bSingleTexture)
@@ -4179,14 +4125,10 @@ void Gob::RenderBoundingBox()
 {
     GLRender_Disable(ENABLE_CULL_FACE);
     GLRender_PushCurrentMatrix();
-#ifdef _XBOX
-    Transform(m_vPosition, m_qOrientation, 1);
-#else
     if (enabletransform != 0)
     {
         GLRender::Transform(m_vPosition, m_qOrientation, 1);
     }
-#endif
     if (m_fScale != 1.0f)
     {
         GLRender::Scale(m_fScale, m_fScale, m_fScale);
@@ -4365,4 +4307,17 @@ char* setenvironmentmap(char* sArguments)
             pGob->m_pEnvironmentMap.m_pObject);
     return sResult;
 }
+#endif
+
+#ifdef _XBOX
+ConsoleFunc ConFcountreset("countreset", countreset);
+ConsoleFunc ConFsetspecularexponent("setspecularexponent", setspecularexponent);
+ConsoleFunc ConFsetenvironmentmap("setenvironmentmap", setenvironmentmap);
+ConsoleFunc ConFturnoffshadows("turnoffshadows", turnoffshadows);
+ConsoleFunc ConFturnonshadows("turnonshadows", turnonshadows);
+ConsoleFunc ConFsetpersonalradius("setpersonalradius", setpersonalradius);
+ConsoleFunc ConFsetcreatureradius("setcreatureradius", setcreatureradius);
+ConsoleFunc ConFsetpath("setpath", setpath);
+ConsoleFunc ConFsetalpha("setalpha", setalpha);
+ConsoleFunc ConFsetseparatespecular("setseparatespecular", setseparatespecular);
 #endif

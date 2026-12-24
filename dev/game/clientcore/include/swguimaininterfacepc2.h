@@ -57,14 +57,6 @@ public:
 };
 #endif
 
-#ifdef _XBOX
-class CSWGuiCharBar : public CSWGuiProgressBar
-{
-public:
-    CSWGuiExtent m_cStartExtent; virtual void SetExtent(const CSWGuiExtent& cExtent); virtual void Draw(float fElapsed);
-};
-#endif
-
 #define SWGUI_FLOATY_TEXT_MAX_LINES 5
 
 class CSWGuiFloatyText : public CSWGuiBlackenedLabel
@@ -228,7 +220,7 @@ public:
 #ifndef _XBOX
     CSWGuiProgressBar m_aBars[2];
 #else
-    CSWGuiCharBar m_aBars[2];
+    CSWGuiProgressBarReveal m_aBars[2];
 #endif
     CSWGuiLabel m_cBuffLabel;
     CSWGuiLabel m_cDebuffLabel;

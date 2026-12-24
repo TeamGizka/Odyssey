@@ -646,11 +646,7 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize)
         return 0;
     }
 
-#ifdef _XBOX
-    OpenResource* pOpenResource = new OpenResource(0);
-#else
     OpenResource* pOpenResource = new OpenResource(0x2000);
-#endif
 
     pOpenResource->m_pResource = pData;
     pOpenResource->m_pData = (char*)pData;
@@ -841,9 +837,6 @@ void AurResFree(void* pResource, int nSize)
             Resources.Remove(pOpenResource);
         }
 
-#ifdef _XBOX
-        delete pOpenResource;
-#else
         if (pOpenResource->m_pBuffer != 0)
         {
             delete pOpenResource->m_pBuffer;
@@ -851,7 +844,6 @@ void AurResFree(void* pResource, int nSize)
         }
 
         delete pOpenResource;
-#endif
     }
 }
 
@@ -1194,11 +1186,7 @@ char* outputmodel(char* sArguments)
 
     IODispatcher* pDispatcher = IODispatcher::GetRef();
 
-#ifdef _XBOX
     if (!pDispatcher->Write(pModel, NULL))
-#else
-    if (!pDispatcher->Write(pModel, NULL))
-#endif
     {
         return "FAILURE";
     }
@@ -1219,7 +1207,7 @@ char* bload(char* sArguments)
 
     return "SUCCESS";
 }
-const char* spawn(char* sArguments);
+char* spawn(char* sArguments);
 // Dead code: not in the PC executable
 // Xbox 0x002A0B90
 char* converttobinary(char* sArguments)

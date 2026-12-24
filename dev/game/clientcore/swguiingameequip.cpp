@@ -359,22 +359,14 @@ void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams->SetPulsingAlpha(bPulsing, TRUE, FALSE);
     pParams = &m_cIconBorder.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("lbl_hex_3"); CResRef cEdge(""); CResRef cCorner("");
         *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_BLUE;
     }
     pParams = &m_cIconHilite.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("lbl_hex_3"); CResRef cEdge(""); CResRef cCorner("");
         *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
         pParams->SetPulsingAlpha(bPulsing, FALSE, TRUE);
     }
@@ -630,9 +622,7 @@ void CSWGuiContainer::OnPanelAdded()
         cButton.m_nLeft + cPanel.m_nLeft + cButton.m_nWidth / 2,
         cPanel.m_nTop + cButton.m_nTop + cButton.m_nHeight / 2);
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006B5250
 void CSWGuiContainer::OnPanelRemoved()
@@ -640,9 +630,7 @@ void CSWGuiContainer::OnPanelRemoved()
 #ifndef _XBOX
     g_pGuiMan->RestoreOldMousePosition();
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006B5270
 void CSWGuiStoreItemEntry::SetExtent(const CSWGuiExtent& cExtent)
@@ -714,20 +702,12 @@ void CSWGuiStoreItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams->SetPulsingAlpha(TRUE, TRUE, FALSE);
     pParams = &m_cIconBorder.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("lbl_hex_3"); CResRef cEdge(""); CResRef cCorner(""); *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_BLUE;
     }
     pParams = &m_cIconHilite.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("lbl_hex_3"); CResRef cEdge(""); CResRef cCorner(""); *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "lbl_hex_3", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_YELLOW;
         pParams->SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
@@ -1032,9 +1012,7 @@ void CSWGuiInGameEquip::OnPanelAdded()
     SetCharacter(pCreature);
     UpdatePortraits(TRUE);
     OnEnterSlot(m_pActiveControl);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 #endif
 void CSWGuiStoreItemEntry::SetItem(OBJECT_ID oidItem, BOOL bUpdate)  // PC 0x006B7270  Xbox 0x000EB590
@@ -1310,9 +1288,7 @@ void CSWGuiInGameEquip::OnPanelRemoved()
     m_lItemEntries.RemoveAll();
     m_nPendingSlot = 0;
     m_oidPendingItem = OBJECT_INVALID;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006B8EB0  Xbox 0x000ED9D0
 void CSWGuiInGameEquip::OnSelectSlot(CSWGuiControl* pControl)
@@ -2329,17 +2305,9 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             else
             {
-#ifdef _XBOX
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
-#else
                 if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
-#endif
                 {
-#ifdef _XBOX
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
-#else
                     g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
                 }
             }
             break;
@@ -2347,17 +2315,9 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_START_BUTTON:
             if (!m_bDescriptionShown)
             {
-#ifdef _XBOX
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
-#else
                 if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
-#endif
                 {
-#ifdef _XBOX
-                    g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
-#else
                     g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
                 }
             }
             break;
@@ -2625,7 +2585,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
     }
     m_lblDownarrow.m_cBorder.m_cParams.m_fRotation = 180.0f;
     m_cDescriptionText.Initialize(m_lbDesc.m_pProtoItem->m_cExtent,
-                                  (CSWGuiLabel*)m_lbDesc.m_pProtoItem);
+                                  (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
     ShowDescription(FALSE);
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], FALSE);
@@ -2927,7 +2887,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 CloseDescription();
             }
-            else if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+            else if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
             }
@@ -2936,7 +2896,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_START_BUTTON:
             if (!m_bDescriptionShown)
             {
-                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui())
+                if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(FALSE))
                 {
                     g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME);
                 }
@@ -2982,7 +2942,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 else
                 {
                     g_pAppManager->m_pClientExoApp
-                        ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+                        ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
                     SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()
                                      ->GetPlayerCharacter());
                 }

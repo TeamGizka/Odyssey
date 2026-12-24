@@ -216,13 +216,8 @@ void CSWSJournal::SetState(const CExoString& sName, unsigned long nState,
                     {
                         int nPlotXP = 0;
                         CTwoDimArrays*& p2DArrays = g_pRules->m_p2DArrays;
-#ifdef _XBOX
-                        CTwoDimArrays* pArraysForPlotXP = g_pRules->Get2DArrays();
-                        EXOXBOXASSERT(pArraysForPlotXP->m_pPlotXP);
-                        C2DA* pPlotXP = pArraysForPlotXP->m_pPlotXP;
-#else
+                        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pPlotXP);
                         C2DA* pPlotXP = g_pRules->Get2DArrays()->m_pPlotXP;
-#endif
                         EXOLOG("CSWSJournal::SetState: plot XP table %p, flag %p",
                                p2DArrays, &bLoading);
                         pPlotXP->GetINTEntry(

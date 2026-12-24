@@ -2102,11 +2102,7 @@ void CSWSArea::SaveGIT(CERFFile* pERFFile, const CExoString& sName,
     CGameObject* pGameObject;
 
     CResGFF* pRes = new CResGFF;
-#ifdef _XBOX
-    CResStruct* pStruct = new CResStruct();
-#else
     CResStruct* pStruct = new CResStruct;
-#endif
     pRes->CreateGFFFile(pStruct, "GIT ", "V2.0");
 
     while (i < m_aGameObjects.num)

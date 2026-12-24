@@ -1305,14 +1305,10 @@ int Scene::LoadVisibility(char* sName)
     CAurRoom* pRoom;
     CAurRoom* pVisibleRoom;
 
-#ifdef _XBOX
-    ClearVisibility();
-#else
     for (i = 0; i < m_lstRooms.m_nCount; i++)
     {
         m_lstRooms.m_pList[i]->m_lstVisibleRooms.m_nCount = 0;
     }
-#endif
 
     pVisibility = AurResGet(sName, ".vis", 0, true);
     if (pVisibility == 0)
@@ -1407,9 +1403,6 @@ Gob* SpawnPartsForTile(char* sName, const Vector& vPosition,
 }
 bool ProcessTilePart(TileData* pTile, Part* pPart, char* sName);
 void ComputePartBBox(PartTriMesh* pTriMesh);
-#ifdef _XBOX
-Vector Round(const Vector& vValue, float fRoundTo);
-#endif
 // PC 0x00454B80  Xbox 0x002A8810
 void ProcessStaticParts(List<Part*>& lstParts, Scene* pScene,
                         TileData* pTile, char* sName, int bMeshesOnly)
@@ -1644,13 +1637,9 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum,
         vCenter.m_fZ += pVertex->m_fZ;
         vCenter = vCenter / 3.0f;
         vCenter = vPosition + qOrientation * vCenter;
-#ifdef _XBOX
-        vCenter = Round(vCenter, 0.001f);
-#else
         vCenter = Vector(Round(vCenter.m_fX, 0.001f),
                          Round(vCenter.m_fY, 0.001f),
                          Round(vCenter.m_fZ, 0.001f));
-#endif
 
         int nX;
         int nY;
@@ -1854,9 +1843,6 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit,
               !pGob->HasHitFilterOverride())))
             continue;
 
-#ifdef _XBOX
-        if (!pHitInfo->m_lIgnoreObjects.Contains(pGob))
-#else
         int nFound = 0;
         for (int j = 0; j < pHitInfo->m_lIgnoreObjects.m_nCount; j++)
         {
@@ -1864,7 +1850,6 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit,
                 nFound++;
         }
         if (!nFound)
-#endif
         {
             CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
 
@@ -2085,14 +2070,8 @@ void Scene::DoGobShadowsForThisLight(PartLight& light)
         {
             if (i >= gobbucket.m_nCount)
                 continue;
-#ifdef _XBOX
-            Gob* pAnimated = gobbucket.m_pList[i];
-            if (pAnimated->m_pBehavior)
-                pAnimated->Animate(DeltaT);
-#else
             if (gobbucket.m_pList[i]->m_pBehavior)
                 gobbucket.m_pList[i]->Animate(DeltaT);
-#endif
             if (i >= gobbucket.m_nCount)
                 continue;
         }
@@ -2157,14 +2136,8 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fAlpha,
     }
     else
     {
-#ifdef _XBOX
-        float fRadiusSquared = fRadius * fRadius;
-        fRadius = (float)fabs(light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
-        fRadius = fRadiusSquared - fRadius * fRadius;
-#else
         float fHeight = (float)fabs(light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
         fRadius = fRadius * fRadius - fHeight * fHeight;
-#endif
         if (fRadius < 0.0f)
             fRadius = 0.0f;
         fRadius = (float)sqrt(fRadius);
@@ -2313,20 +2286,14 @@ void Scene::RenderStaticGeometry()
     SetMaterialParameter(FACING_FRONT, MATERIAL_EMISSION, afBlack);
 
     DoMeshBuckets();
-#ifndef _XBOX
 
     g_endtime = QueryTimer();
     g_RenderStaticTime = (int)(g_endtime - g_starttime) * 0.001f;
     g_starttime = QueryTimer();
-#endif
     DoBinBucket();
-#ifndef _XBOX
     g_endtime = QueryTimer();
-#ifndef _XBOX
     g_RenderGrassTime = (int)(g_endtime - g_starttime) * 0.001f;
     g_starttime = QueryTimer();
-#endif
-#endif
 }
 // PC 0x00450D60  Xbox 0x002A4EB0
 int Scene::RenderOnlyGobs()
@@ -2670,9 +2637,7 @@ void Scene::Render()  // PC 0x004512D0  Xbox 0x002A53D0
     AurATIValidate();
 #endif
     g_pLastScene = this;
-#ifndef _XBOX
     g_starttime2 = QueryTimer();
-#endif
     if (m_nAnimationFrame == 0)
         UpdateEmitters();
     if (!interleaveanimations || !g_bEnableInterleavedAnimations)
@@ -2719,10 +2684,8 @@ void Scene::Render()  // PC 0x004512D0  Xbox 0x002A53D0
                 maxappendtime = appendtime;
             appendtime = 0;
             IsAnimating();
-#ifndef _XBOX
             g_endtime2 = QueryTimer();
             g_RenderTotalTime = (int)(g_endtime2 - g_starttime2) * 0.001f;
-#endif
         }
     }
     if (interleaveanimations && g_bEnableInterleavedAnimations)
@@ -2755,9 +2718,7 @@ void Scene::RenderSinglePass()
     GLRender_Disable(ENABLE_STENCIL_TEST);
     GLRender_DisableClientState(CLIENT_STATE_COLOR);
     GLRender_DisableColorMaterial();
-#ifndef _XBOX
     g_starttime = QueryTimer();
-#endif
     GLRender_SetLightModel(Homogenize(Vector(), 1.0f));
     GLRender_SetDepthMask(GL_TRUE);
     if (enablerenderstatic)
@@ -2779,11 +2740,9 @@ void Scene::RenderSinglePass()
         DoTriggerBucket();
         DoHighlightTriggers(false);
     }
-#ifndef _XBOX
     g_endtime = QueryTimer();
     g_RenderTriggersTime = (int)(g_endtime - g_starttime) * 0.001f;
     g_starttime = QueryTimer();
-#endif
 
 #ifdef _XBOX
     ClearStencilBuffer();
@@ -2802,26 +2761,20 @@ void Scene::RenderSinglePass()
     if (m_pCurrentRoom && enableshadows)
         RenderShadows(0, 1, 1, 0);
 #endif
-#ifndef _XBOX
     g_endtime = QueryTimer();
     g_RenderShadowsTime = (int)(g_endtime - g_starttime) * 0.001f;
 
     g_starttime = QueryTimer();
-#endif
     if (enablerenderdynamic)
         RenderDynamicGeometry();
-#ifndef _XBOX
     g_endtime = QueryTimer();
     g_RenderDynamicTime = (int)(g_endtime - g_starttime) * 0.001f;
     g_starttime = QueryTimer();
-#endif
     RenderPersonalSpace(this);
     RenderPaths(this);
-#ifndef _XBOX
     g_endtime = QueryTimer();
     g_RenderDebugTime = (int)(g_endtime - g_starttime) * 0.001f;
     g_starttime = QueryTimer();
-#endif
     if (enablerendertriggers)
     {
 #ifdef _XBOX
@@ -2835,29 +2788,20 @@ void Scene::RenderSinglePass()
 #endif
         DoHighlightTriggers(true);
     }
-#ifndef _XBOX
     g_endtime = QueryTimer();
     g_RenderTriggersTime = (int)(g_endtime - g_starttime) * 0.001f +
         g_RenderTriggersTime;
     g_starttime = QueryTimer();
-#endif
     DoEmitterBucket();
     DoLightSaberBucket();
     GLRender::RenderDrawableSquares();
-#ifndef _XBOX
     g_endtime = QueryTimer();
     g_RenderEmittersFlaresTime = (int)(g_endtime - g_starttime) * 0.001f;
     g_starttime = QueryTimer();
-#endif
     RenderMotionBlur();
     DoDistortionBuckets();
     GLRender::SetFilmNoiseTexture(m_pFilmNoiseTexture);
-#ifdef _XBOX
-
-    GLRender::SetForceDistortionTexture(m_pDistortionTexture);
-#else
     GLRender::cm_pForceDistortionTexture = m_pDistortionTexture;
-#endif
     unsigned long nFrameBufferFlags = GLRender::FRAMEBUFFER_OVERBRIGHTEN |
         GLRender::FRAMEBUFFER_CONVOLUTION | GLRender::FRAMEBUFFER_NOISE |
         GLRender::FRAMEBUFFER_SATURATION | GLRender::FRAMEBUFFER_SPEED_BLUR;
@@ -3150,13 +3094,9 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                                  + i * pNode->m_nVertexStride + pNode->m_nPositionOffset);
         Vector vLocal(pVertex[0], pVertex[1], pVertex[2]);
         Vector vTransformed = pTriMesh->m_vPosition + pTriMesh->m_qOrientation * vLocal;
-#ifdef _XBOX
-        Vector vRounded = Round(vTransformed, 0.001f);
-#else
         Vector vRounded(Round(vTransformed.m_fX, 0.001f),
                         Round(vTransformed.m_fY, 0.001f),
                         Round(vTransformed.m_fZ, 0.001f));
-#endif
         vMin = VectorMin(vMin, vRounded);
         vMax = VectorMax(vMax, vRounded);
     }
@@ -3614,9 +3554,7 @@ bool Gob::VisibilityCheck()  // PC 0x004579C0
 // PC 0x00457B90  Xbox 0x002A9910
 void Scene::DoGobBuckets()
 {
-#ifndef _XBOX
     countvisibilityculls = 0;
-#endif
     Vector vPosition;
     qsort(gobbucket.m_pList, gobbucket.m_nCount, sizeof(Gob*), GobOrderCmp);
     numgobs = gobbucket.m_nCount;
@@ -3736,9 +3674,7 @@ void Scene::DoGobBuckets()
 // PC 0x00457EC0  Xbox 0x002AB5E0
 void Scene::RenderLensFlares()
 {
-#ifndef _XBOX
     if (renderlensflares)
-#endif
     {
         List<PartLight*> lights(*m_pLightManager->GetLensFlareLights());
 #ifdef _XBOX
@@ -3785,16 +3721,6 @@ void Scene::RenderLensFlares()
                         HitCheck(pLight->m_vWorldPosition, CurrentCamera->m_vPosition,
                                  &impact, pHitInfo);
                     delete pHitInfo;
-#ifdef _XBOX
-                    if (nHit)
-                    {
-                        pLight->m_fFlareFade = max(pLight->m_fFlareFade - flarespeed * DeltaT, 0.0f);
-                        if (pLight->m_fFlareFade == 0.0f)
-                            continue;
-                    }
-                    else
-                        pLight->m_fFlareFade = min(pLight->m_fFlareFade + flarespeed * DeltaT, 1.0f);
-#else
                     float fStep = DeltaT * flarespeed;
                     if (nHit)
                     {
@@ -3804,7 +3730,6 @@ void Scene::RenderLensFlares()
                     }
                     else
                         pLight->m_fFlareFade = min(pLight->m_fFlareFade + fStep, 1.0f);
-#endif
 
                 }
 
@@ -3960,42 +3885,6 @@ void Scene::ClearVisibility()
         m_lstRooms.m_pList[i]->m_lstVisibleRooms.m_nCount = 0;
     }
 }
-#ifdef _XBOX
-// Xbox 0x002A2EB0
-Vector Round(const Vector& vValue, float fRoundTo)
-{
-    return Vector(Round(vValue.m_fX, fRoundTo), Round(vValue.m_fY, fRoundTo), Round(vValue.m_fZ, fRoundTo));
-}
-#endif
-
-#ifdef _XBOX
-
-int g_bConsoleLineVisible;
-char g_sConsoleLine[512];
-// Xbox 0x002ACBC0
-void AurPostConsoleLine()
-{
-    char sLine[1024];
-    sLine[0] = 0;
-    if (g_bConsoleLineVisible)
-    {
-        sprintf(sLine, "> %s", g_sConsoleLine);
-        AurPostString(sLine, 0, 0, -5.0f);
-    }
-}
-// Xbox 0x002AD0A0
-void AurFlushPostedStrings()
-{
-    GLRender::cm_dwCurrentTransformState = 1;
-    GLRender::LoadMatrixIdentity();
-    GLRender::cm_dwCurrentTransformState = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, GLRender::cm_pViewStack->GetTop());
-    GLRender::cm_dwCurrentTransformState = 2;
-    AurPostConsoleLine();
-    AurRenderStrings();
-    g_pD3DDevice->Present(NULL, NULL, NULL, NULL);
-}
-#endif
 
 extern List<Gob*> gobs;
 // Dead code: not in the PC executable
@@ -4247,20 +4136,7 @@ char* setonlygob(char* sArguments)
     pScene->SetBlindLights(pGob);
     return "success";
 }
-void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged);
 char* bload(char* sArguments);
-// Dead code: not in the PC executable
-// Xbox 0x002A2960
-char* setfogofwar(char* sArguments)
-{
-    float pfPosition[3];
-    pfPosition[0] = (float)atof(GetToken(&sArguments));
-    pfPosition[1] = (float)atof(GetToken(&sArguments));
-    pfPosition[2] = (float)atof(GetToken(&sArguments));
-    int nFogged = atoi(GetToken(&sArguments));
-    AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
-    return "FOGGED";
-}
 // Dead code: not in the PC executable
 // Xbox 0x002A5FC0
 void SetShadows(Part* pPart, int bShadow)
@@ -4629,49 +4505,6 @@ char* addtrigger(char* sArguments)
     return "OK, added the trigger to the scene";
 }
 
-extern float ViewAngle;
-extern float clipnear;
-extern float clipfar;
-extern int g_nScreenWidth;
-extern int g_nScreenHeight;
-// Dead code: not in the PC executable
-// Xbox 0x002ACC40
-void Reshape(int nWidth, int nHeight)
-{
-    g_nScreenWidth = nWidth;
-    g_nScreenHeight = nHeight;
-    if (nWidth < 1)
-        nWidth = 1;
-    if (nHeight < 1)
-        nHeight = 1;
-    if (nWidth == 1 || nHeight == 1)
-        return;
-#ifdef _XBOX
-    GLRender::ResetViewPort(0, 0, nWidth, nHeight);
-    GLRender::cm_dwCurrentTransformState = 0;
-    GLRender::LoadMatrixIdentity();
-    GLRender::SetPerspectiveTransform(ViewAngle, (double)nWidth / nHeight, clipnear, clipfar);
-    GLRender::cm_dwCurrentTransformState = 2;
-    GLRender::LoadMatrixIdentity();
-#else
-    glViewport(0, 0, nWidth, nHeight);
-    glMatrixMode(transformTranslationTable[0]);
-    glLoadIdentity();
-    gluPerspective(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
-    glMatrixMode(transformTranslationTable[2]);
-    glLoadIdentity();
-#endif
-}
-// Dead code: not in the PC executable
-// Xbox 0x002ACCE0
-char* reshape(char* sArguments)
-{
-    static char sResult[256];
-    Reshape(g_nScreenWidth, g_nScreenHeight);
-    sprintf(sResult, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight, ViewAngle, clipnear, clipfar);
-    return sResult;
-}
-
 // Dead code: not in the PC executable
 Vector CubePoint(Vector& vMinimum, Vector& vMaximum, int nCorner)
 {
@@ -4679,3 +4512,46 @@ Vector CubePoint(Vector& vMinimum, Vector& vMaximum, int nCorner)
                   (nCorner / 2) % 2 ? vMaximum.m_fY : vMinimum.m_fY,
                   nCorner / 4 ? vMaximum.m_fZ : vMinimum.m_fZ);
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFsetonlygob("setonlygob", setonlygob);
+ConsoleFunc ConFenabletransparentcharacters("enabletransparentcharacters", enabletransparentcharacters);
+ConsoleFunc ConFdisabletransparentcharacters("disabletransparentcharacters", disabletransparentcharacters);
+ConsoleFunc ConFdisableanimations("disableanimations", disableanimations);
+ConsoleFunc ConFenableanimations("enableanimations", enableanimations);
+ConsoleFunc ConFenableforceanimatins("enableforceanimatins", enableforceanimatins);
+ConsoleFunc ConFdisableforceanimatins("disableforceanimatins", disableforceanimatins);
+ConsoleFunc ConFdogantest("dogantest", dogantest);
+ConsoleFunc ConFenablesaturation("enablesaturation", enablesaturation);
+ConsoleFunc ConFdisablesaturation("disablesaturation", disablesaturation);
+ConsoleFunc ConFdisablefog("disablefog", disablefog);
+ConsoleFunc ConFsetcurrentroom("setcurrentroom", setcurrentroom);
+ConsoleFunc ConFvisibilityload("visibilityload", visibilityload);
+ConsoleFunc ConFvisibilitysave("visibilitysave", visibilitysave);
+ConsoleFunc ConFvisibilityset("visibilityset", visibilityset);
+ConsoleFunc ConFreplacetilereferences("replacetilereferences", replacetilereferences);
+ConsoleFunc ConFenableshadowing("enableshadowing", enableshadowing);
+ConsoleFunc ConFdisableshadowing("disableshadowing", disableshadowing);
+ConsoleFunc ConFinitscenebsp("initscenebsp", initscenebsp);
+ConsoleFunc ConFspawntile("spawntile", spawntile);
+ConsoleFunc ConFfinishscenegeometry("finishscenegeometry", finishscenegeometry);
+ConsoleFunc ConFspawnbinarytile("spawnbinarytile", spawnbinarytile);
+ConsoleFunc ConFspawnbordertile("spawnbordertile", spawnbordertile);
+ConsoleFunc ConFspawnrooms("spawnrooms", spawnrooms);
+ConsoleFunc ConFdeletetile("deletetile", deletetile);
+ConsoleFunc ConFsettilelights("settilelights", settilelights);
+ConsoleFunc ConFsettileflames("settileflames", settileflames);
+ConsoleFunc ConFlightstaticmesh("lightstaticmesh", lightstaticmesh);
+ConsoleFunc ConFaddtrigger("addtrigger", addtrigger);
+ConsoleFunc ConFhighlighttrigger("highlighttrigger", highlighttrigger);
+ConsoleFunc ConFhighlightparams("highlightparams", highlightparams);
+ConsoleFunc ConFmodifytrigger("modifytrigger", modifytrigger);
+ConsoleFunc ConFdeletetrigger("deletetrigger", deletetrigger);
+ConsoleFunc ConFhittrigger("hittrigger", hittrigger);
+ConsoleFunc ConFsetglobalwind("setglobalwind", setglobalwind);
+ConsoleFunc ConFsetglobalwindvariation("setglobalwindvariation", setglobalwindvariation);
+ConsoleFunc ConFsetpointwind("setpointwind", setpointwind);
+ConsoleFunc ConFgetgobpos("getgobpos", getgobpos);
+ConsoleFunc ConFsetscale("setscale", setscale);
+ConsoleFunc ConFsetgeomfade("setgeomfade", setgeomfade);
+#endif

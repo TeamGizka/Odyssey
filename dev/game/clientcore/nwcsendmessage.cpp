@@ -1053,7 +1053,6 @@ BOOL CSWCMessage::SendPlayerToServerCheat_ShowServerMem()
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_SHOW_SERVER_MEM, NULL, 0);
 }
-#ifndef _XBOX
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oidKiller)
@@ -1070,7 +1069,6 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oi
     }
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_KILL, pBuffer, nSize);
 }
-#endif
 BOOL CSWCMessage::SendPlayerToServerCheat_Invulnerability()  // PC 0x006779D0
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_INVULNERABILITY, NULL, 0);
@@ -2377,7 +2375,6 @@ char* setheadvariation(char* szArgs)
     }
     return "Failure";
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 char* setalwaysrun(char* szArgs)
 {
@@ -2385,7 +2382,6 @@ char* setalwaysrun(char* szArgs)
     g_pAppManager->GetClientExoApp()->GetClientOptions()->SetAlwaysRun(bAlwaysRun);
     return "Success";
 }
-#endif
 
 // Dead code: not in the PC executable
 // Xbox 0x00052120

@@ -22,14 +22,10 @@ CSWGuiPowersLevelUp::CSWGuiPowersLevelUp(CSWGuiManager* pManager,
         m_pCreature->GetServerCreature()->m_pStats;
     m_bIsPC = pServerStats->m_bIsPC;
     m_nSelectedPower = -1;
-#ifdef _XBOX
-    StartLoadFromLayout("pwrlvlup");
-#else
     {
         CResRef cLayout("pwrlvlup");
         StartLoadFromLayout(cLayout);
     }
-#endif
 
     InitControl(m_lblTitle, "MAIN_TITLE_LBL", TRUE);
     InitControl(m_lblSubTitle, "SUB_TITLE_LBL", TRUE);
@@ -105,9 +101,7 @@ CSWGuiPowersLevelUp::~CSWGuiPowersLevelUp()
 // PC 0x006F10C0  Xbox 0x00129020
 void CSWGuiPowersLevelUp::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_FORCE_POWER_SCREEN_CHAR_GEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }

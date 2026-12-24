@@ -82,7 +82,7 @@ extern int RyanStartParts;
 extern int RyanEndParts;
 extern int RyanLevelTotalParts;
 extern char* g_szProcessModuleMemName;
-extern const char* spawn(char* sCommand);
+extern char* spawn(char* sCommand);
 extern int AurTextureMakeCurrent();
 
 HWND g_hWnd = NULL;
@@ -193,6 +193,40 @@ const int XBOX_LEVEL_MEMORY_CAP = 0xd00000;
 #ifndef _XBOX
 #include "keeperfill_main.inc"
 #endif
+// Dead code: not in the PC executable
+// Xbox 0x000115E0
+char* SetResolution(char* sCommand)
+{
+    static char sBuffer[80];
+    int nWidth = 0;
+    int nHeight = 0;
+
+    sscanf(sCommand, "%d%d", &nWidth, &nHeight);
+    if (nWidth == 0 || nHeight == 0)
+    {
+        sprintf(sBuffer,
+                "Screen resolution is %d x %d.  Usage:  SetResolution nWidth nHeight",
+                g_nScreenWidth, g_nScreenHeight);
+        return sBuffer;
+    }
+
+    g_nScreenWidth = nWidth;
+    g_nScreenHeight = nHeight;
+    if (g_pAurora->FullScreen())
+    {
+        unsigned long nRefreshRate = g_nDesiredFullScreenRefreshRate;
+        g_nReInitializing = 2;
+        g_pAurora->GetValidMode((unsigned long*)&nWidth, (unsigned long*)&nHeight,
+                                &g_nBitsPerPixel, &nRefreshRate, true);
+        sprintf(sBuffer, "Setting %d x %d, %d bpp, %d refresh...", nWidth, nHeight,
+                g_nBitsPerPixel, nRefreshRate);
+        return sBuffer;
+    }
+
+    g_nReInitializing = 1;
+    sprintf(sBuffer, "Setting %d x %d windowed...", nWidth, nHeight);
+    return sBuffer;
+}
 // Dead code: not in the PC executable
 // Xbox 0x00011770
 char* Buffers(char* sBuffer)
@@ -387,7 +421,6 @@ char* DumpLogCounters(char* sBuffer)
     return "NOT ENABLED";
 }
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 void LogLevelStats()
 {
@@ -413,7 +446,6 @@ void LogLevelStats()
     fprintf(pFile, "\n");
     fclose(pFile);
 }
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x00011D40
 char* tc(char* sBuffer)
@@ -820,9 +852,9 @@ enum { MAX_VISIBILITY_TEST_TRIES = 1000000 };
 void messagepump(int nUnused)
 {
     UINT nResult;
+    int nTries = 0;
     for (int i = 0; i < g_lstVisibilityTests.m_nCount; i++)
     {
-        int nTries = 0;
         HRESULT hResult;
         do
         {
@@ -832,6 +864,7 @@ void messagepump(int nUnused)
                 g_lstVisibilityTests.m_pList[i], &nResult, NULL);
             nTries++;
         } while (hResult == D3DERR_TESTINCOMPLETE);
+        nTries = 0;
     }
     g_lstVisibilityTests.m_nCount = 0;
     g_nStreamBufferIndex = -1;
@@ -1079,12 +1112,8 @@ void DoConsole(char cChar)
         if (lstCompletions.m_nCount > 1)
         {
             float fDuration = 4.0f;
-#ifdef _XBOX
-            fDuration = (lstCompletions.m_nCount > 15) ? 4.0f : 1.0f; if (lstCompletions.m_nCount < 15) nOffset = 0;
-#else
             if (lstCompletions.m_nCount <= 15) { fDuration = 1.0f;
                 if (lstCompletions.m_nCount < 15) nOffset = 0; }
-#endif
 
             for (int i = 0; i < lstCompletions.m_nCount; i++)
             {
@@ -2477,6 +2506,9 @@ char* Sound(char* sBuffer)
             g_fSoundNonPlayingTime);
     return sResult;
 }
+ConsoleFunc ConFSetResolution("SetResolution", SetResolution);
+ConsoleFunc ConFSetClearColor("SetClearColor", SetClearColor);
+ConsoleFunc ConFSaveCreature("SaveCreature", SaveCreature);
 ConsoleFunc ConFSound("Sound", Sound);
 ConsoleFunc ConFBuffers("Buffers", Buffers);
 ConsoleFunc ConFC_Stats("C_Stats", C_Stats);

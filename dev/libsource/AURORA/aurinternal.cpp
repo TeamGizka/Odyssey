@@ -231,15 +231,9 @@ inline CAurora::~CAurora()
 // Xbox 0x002A1D60
 CAurInternal::CAurInternal()
 {
-#ifdef _XBOX
-    m_fGamma = 1.0f;
-    m_bDisplayModeChanged = 0;
-    m_bFullScreen = 0;
-#else
     m_bDisplayModeChanged = 0;
     m_bFullScreen = 0;
     m_fGamma = 1.0f;
-#endif
     m_nColorDepth = 0;
 }
 // PC 0x0044DA60  Xbox 0x002A23B0
@@ -965,9 +959,7 @@ CAurInternalGL* CAurInternalGL::NewCAuroraInstance()
 // Xbox 0x002A2200
 CAurInternalGL::CAurInternalGL()
 {
-#ifndef _XBOX
     m_nGLContext = 0;
-#endif
 }
 // PC 0x0044EC60  Xbox 0x002A22B0
 CAurInternalGL::~CAurInternalGL()

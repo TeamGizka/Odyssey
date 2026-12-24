@@ -645,7 +645,6 @@ BOOL CClientExoApp::GetViewTriggers()
 {
     return m_pcExoAppInternal->GetViewTriggers();
 }
-#ifndef _XBOX
 BOOL CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // PC 0x005ED860
                                   const CExoString& sLoadMusic,
                                   const CExoString& sLoadScreen, unsigned long nPlayerId)
@@ -653,7 +652,6 @@ BOOL CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule
     return m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen,
                                              nPlayerId);
 }
-#endif
 void CClientExoApp::SetEventDescriptions()  // PC 0x005ED870
 {
     m_pcExoAppInternal->SetEventDescriptions();
@@ -1078,12 +1076,6 @@ void CClientExoApp::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving)
     m_pcExoAppInternal->ShowLoadScreen(bFade, bPlayMusic, bSaving);
 }
 
-#ifdef _XBOX
-void CClientExoApp::HideLoadScreen(BOOL bFade)  // Xbox 0x0001B8E0
-{
-    m_pcExoAppInternal->HideLoadScreen(bFade);
-}
-#else
 
 // Dead code: not in the PC executable
 BOOL CClientExoApp::GetLoadScreenVisible()
@@ -1100,7 +1092,6 @@ void CClientExoApp::HideLoadScreen(BOOL bFade, BOOL bUpdateScreen)  // PC 0x005E
 {
     m_pcExoAppInternal->HideLoadScreen(bFade, bUpdateScreen);
 }
-#endif
 // PC 0x005EDAA0  Xbox 0x0001B8F0
 CExoString& CClientExoApp::SetPlayerCharacterName(const CExoString& sName)
 {
@@ -1904,12 +1895,6 @@ void CClientExoApp::RemoveMoveToModuleMovies()
     m_pcExoAppInternal->m_aMoveToModuleMovies.RemoveAll(FALSE);
 }
 
-#ifdef _XBOX
-BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound)  // Xbox 0x0001BE20
-{
-    return m_pcExoAppInternal->ChangeCharacterToNextLivingPartyMember(bCheckDead, bPlaySound);
-}
-#endif
 
 #ifdef _XBOX
 // Xbox 0x0001C040
@@ -1919,12 +1904,3 @@ void CClientExoApp::SetMissingFilePending(BOOL bPending)
 }
 #endif
 
-#ifdef _XBOX
-// Xbox 0x0001B710
-void CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
-                                  const CExoString& sLoadMusic,
-                                  const CExoString& sLoadScreen, unsigned long nPlayerId)
-{
-    m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen, nPlayerId);
-}
-#endif

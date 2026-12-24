@@ -87,12 +87,10 @@ void CSWSAreaMap::Initialize(BOOL bEnabled, int nMapWidth, unsigned long nNorthA
             m_fOffsetX = fWorldX1 - nMapX1 * m_fScaleX;
             m_fOffsetY = fWorldY1 - nMapY1 * m_fScaleY;
         }
-#ifdef _XBOX
         else
         {
             EXOXBOXASSERT(0);
         }
-#endif
     }
 }
 // PC 0x00578E00  Xbox 0x0020F490

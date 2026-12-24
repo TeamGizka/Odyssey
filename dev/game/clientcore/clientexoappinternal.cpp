@@ -90,8 +90,14 @@ enum
     MOVIE_SKIP_COOLDOWN = 250,
     INPUT_CLASS_MOVIE = 5,
     STRREF_MOVIE_LOADING = 47863,
-    STRREF_MOVIE_SKIPPING = 47864
+    STRREF_MOVIE_SKIPPING = 47864,
+    STRREF_XBOX_MAIN_MENU_MESSAGE = 0xBAF4,
+    STRREF_XBOX_CORRUPT_CONTENT = 0xBB02
 };
+#include "LaunchData.h"
+void AurPersistDisplay();
+void ExoXboxLaunch(KOTOR_LAUNCH_DATA* pParams, const char* pszModuleName);
+#define XBOX_END_GAME_INPUT_LOCK_MS 500
 #endif
 
 FILE* eventDumpFile = NULL;
@@ -128,12 +134,10 @@ extern CExoString g_sErrorString;
 // PC 0x005F51C0  Xbox 0x00023A50
 BOOL CClientExoAppInternal::Initialize()
 {
-#ifndef _XBOX
     if (m_pGuiLoadScreen == NULL)
     {
         m_pGuiLoadScreen = new CSWGuiLoadScreen(m_pSWGuiManager);
     }
-#endif
 
     if (g_pRules == NULL)
     {
@@ -274,14 +278,10 @@ void CSWCPlayer::SetPrimaryPCPortraitId(unsigned short nPortraitId)
             pPortraits->GetCExoStringEntry(nPortraitId, sColumn, &sBaseResRef);
         }
         sBaseResRef = sPrefix + sBaseResRef;
-#ifdef _XBOX
-        SetPrimaryPCPortrait(sBaseResRef.CStr());
-#else
         {
             CResRef cPortrait(sBaseResRef.CStr());
             m_cPrimaryPCPortrait.CResRef::operator=(cPortrait);
         }
-#endif
     }
 
     m_nPrimaryPCPortraitId = nPortraitId;
@@ -368,13 +368,8 @@ void CClientExoAppInternal::UpdateRoom(const Vector& vPosition)
                     return;
                 }
 
-#ifdef _XBOX
-                int nXboxRoomIndex = pRoom->m_nRoomIndex;
-                EXOXBOXASSERT(nXboxRoomIndex >= 0);
-                pScene->SetCurrentRoom(nXboxRoomIndex);
-#else
+                EXOXBOXASSERT(pRoom->m_nRoomIndex >= 0);
                 pScene->SetCurrentRoom(pRoom->m_nRoomIndex);
-#endif
                 if (pRoom != NULL)
                 {
                     g_pExoSound->SetDesiredEnvironment(pRoom->m_nEnvAudio);
@@ -581,12 +576,10 @@ void CClientExoAppInternal::SetEventDescriptions()
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_RIGHT_ARROW, CExoInput::INPUT_CONTROL_NONE);
     g_pExoInput->AddEvent(GUIEVENT_KEY_RIGHT, INPUT_CONTEXT_PC_GUI);
     g_pExoInput->AddEvent(GUIEVENT_KEY_RIGHT, INPUT_CONTEXT_DIALOG);
-#ifndef _XBOX
     g_pExoInput->CreateNewEvent(GUIEVENT_KEY_NUMPADENTER, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_KEYBOARD, CExoInput::KEYBOARD_NUMPADENTER, CExoInput::INPUT_CONTROL_NONE);
     g_pExoInput->AddEvent(GUIEVENT_KEY_NUMPADENTER, INPUT_CONTEXT_PC_GUI);
     g_pExoInput->AddEvent(GUIEVENT_KEY_NUMPADENTER, INPUT_CONTEXT_DIALOG);
-#endif
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bEnableScreenShot)
     {
         g_pExoInput->CreateNewEvent(INPUT_EVENT_SCREENSHOT, CExoInput::EVENT_TYPE_BUTTON,
@@ -661,12 +654,10 @@ void CClientExoAppInternal::SetEventDescriptions()
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_MIDDLE, INPUT_CONTEXT_PC_GUI);
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_MIDDLE, INPUT_CONTEXT_FREE_LOOK);
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_MIDDLE, INPUT_CONTEXT_PC);
-#ifndef _XBOX
     g_pExoInput->CreateNewEvent(INPUT_EVENT_MOUSE_WHEEL, CExoInput::EVENT_TYPE_BUTTON,
         CExoInput::INPUTDEVICE_MOUSE, CExoInput::MOUSE_ZAXIS, CExoInput::INPUT_CONTROL_NONE);
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_PC_GUI);
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_PC);
-#endif
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_DIALOG);
     g_pExoInput->AddEvent(INPUT_EVENT_MOUSE_WHEEL, INPUT_CONTEXT_FREE_LOOK);
 
@@ -900,7 +891,6 @@ CResRef CClientExoAppInternal::GetItemDropSound(unsigned char nType)
     }
     return CResRef("");
 }
-#ifndef _XBOX
 // PC 0x005F5370  Xbox 0x00023C00
 void CClientExoAppInternal::UpdateSoundEngine()
 {
@@ -966,7 +956,6 @@ RenderSound:
 
     g_pExoSound->Render();
 }
-#endif
 // PC 0x005F0C60
 BOOL CClientExoAppInternal::IsValidResolution(unsigned long nWidth,
                                           unsigned long nHeight)
@@ -1238,7 +1227,6 @@ void CClientExoAppInternal::ReadAndSetVideoMode(BOOL bStartup, BOOL bFullScreen)
     }
 }
 #endif
-#ifndef _XBOX
 void CClientExoAppInternal::StopServices()  // PC 0x00604130  Xbox 0x00034000
 {
 #ifndef _XBOX
@@ -1362,14 +1350,28 @@ void CClientExoAppInternal::StopServices()  // PC 0x00604130  Xbox 0x00034000
         g_pExoResMan->RemoveResourceDirectory("PORTRAITS:");
         g_pExoResMan->RemoveResourceDirectory("SERVERVAULT:");
         g_pExoResMan->RemoveFixedKeyTableFile("HD0:CHITIN");
+#ifdef _XBOX
+        MountDownloadedContent(TRUE, FALSE);
+#endif
         g_pExoResMan->RemoveResourceDirectory("OVERRIDE:");
         g_pExoResMan->RemoveResourceDirectory("HD0:MOVIES");
         g_pExoResMan->RemoveResourceDirectory("HD0:STREAMMUSIC");
         g_pExoResMan->RemoveResourceDirectory("HD0:STREAMWAVES");
         g_pExoResMan->RemoveResourceDirectory("TEMPCLIENT:");
         if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM))
+#ifdef _XBOX
+            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:GLOBAL");
+        if (g_pExoResMan->Exists("GLOBALDX", RESTYPE_RIM))
+            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:GLOBALDX");
+        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
+            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:SUBGLOBAL");
+        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
+            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:SUBGLOBALDX");
+        g_pExoResMan->RemoveResourceDirectory("RIMSXBOX:");
+#else
             g_pExoResMan->RemoveResourceImageFile("RIMS:GLOBAL");
         g_pExoResMan->RemoveResourceDirectory("RIMS:");
+#endif
         if (g_pExoResMan != NULL)
         {
             delete g_pExoResMan;
@@ -1424,7 +1426,6 @@ void CClientExoAppInternal::StopServices()  // PC 0x00604130  Xbox 0x00034000
     m_nCharacterFileSize = 0;
     m_bCharacterFileSubDir = FALSE;
 }
-#endif
 
 CSWCPlayer* CClientExoAppInternal::GetPlayerByPlayerID(unsigned long nPlayerId)  // PC 0x005F5C70  Xbox 0x00024820
 {
@@ -1532,9 +1533,7 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)
         g_pAppManager->GetClientExoApp()->GetClientOptions()->GetMouseSenSetting();
     float fMouseX = 0.0f;
     float fMouseY = 0.0f;
-#ifndef _XBOX
     g_pExoInput->GetMouseDelta(&fMouseX, &fMouseY);
-#endif
     m_pModule->TiltCamera((CameraVertAxisFlip ? 1 : -1) *
                          (fMouseY * fMouseSensitivity));
 
@@ -1542,10 +1541,8 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)
     int nWidth = g_pAppManager->GetClientExoApp()->GetSWGuiManager()->m_nWidth;
     int nBorder = max(CAMERA_EDGE_MIN_PIXELS,
                       (int)(nWidth * ScreenFramePercentage));
-#ifndef _XBOX
     BOOL bLeft = g_pGuiMan->m_nMouseX <= nBorder;
     BOOL bRight = g_pGuiMan->m_nMouseX >= nWidth - nBorder;
-#endif
     BOOL bMouseTurn = g_bMouseCameraRotateToggle;
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
         bMouseTurn = (bMouseTurn == FALSE);
@@ -1553,13 +1550,11 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)
     if (fTurn != 0.0f)
         m_pModule->AcclTurnCamera((CameraHorzAxisFlip ? 1 : -1) * (0.0f - fTurn),
                                  fDeltaTime);
-#ifndef _XBOX
     else if ((bLeft || bRight) && !bMouseTurn &&
              g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode !=
                  CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
         m_pModule->AcclTurnCamera((bLeft ? 1 : -1) *
                                  (CameraHorzAxisFlip ? 1 : -1), fDeltaTime);
-#endif
     else if (!bMouseTurn &&
              g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode !=
                  CClientOptions::CAMERA_MODE_WORLD_CLICK_DISABLED)
@@ -2062,9 +2057,7 @@ BOOL CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,  // PC 0x005F8550
         LoadItemDropSoundList();
         InitializeClientOptions();
         m_pSWGuiManager = new CSWGuiManager;
-#ifndef _XBOX
         m_pSWGuiManager->SetSize(g_nScreenWidth, g_nScreenHeight);
-#endif
         if (g_pExoInput != NULL)
         {
             g_pExoInput->SetMousePos(g_nScreenWidth / 2, g_nScreenHeight / 2);
@@ -2357,22 +2350,7 @@ void CClientExoAppInternal::StopMenuMusic()
 {
     if (m_pMenuMusic != NULL)
     {
-#ifdef _XBOX
-        unsigned long nStart =
-            (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() /
-                            1000);
-        m_pMenuMusic->FadeAndStop(500);
-        do
-        {
-            g_pExoSound->Render();
-        } while ((unsigned long)(g_pExoBase->m_pcExoTimers
-                                     ->GetHighResolutionTimer() /
-                                 1000) -
-                     nStart <
-                 500);
-#else
         FadeAndStopStreamingSoundSource(m_pMenuMusic, 500);
-#endif
         delete m_pMenuMusic;
         m_pMenuMusic = NULL;
     }
@@ -2380,14 +2358,7 @@ void CClientExoAppInternal::StopMenuMusic()
 // PC 0x005F6480  Xbox 0x0001E1B0
 void CClientExoAppInternal::StartLoadMusic()
 {
-#ifdef _XBOX
-    if (m_pMenuMusic != NULL)
-    {
-        StopMenuMusic();
-    }
-#else
     StopMenuMusic();
-#endif
 
     if (g_pExoSound != NULL && m_aMoveToModuleMovies.num == 0)
     {
@@ -2569,11 +2540,7 @@ void CClientExoAppInternal::QueryExitProgram()  // PC 0x005F6960
         }
     }
 
-#ifdef _XBOX
-    if (m_PauseFlags.m_Bits.m_bAutoPaused == 0)
-#else
     if (m_AutoPauseFlags.m_Bits.m_bAutoPaused == 0)
-#endif
     {
         if (m_pGuiInGame->m_nGlobalDialogState == 0)
         {
@@ -2668,23 +2635,7 @@ void CClientExoAppInternal::ChangeCharacter(int nCharacter, BOOL bPlaySound)
         m_pModule->SetCameraFollow(pCharacter->GetId(), TRUE);
         if (bPlaySound)
         {
-#ifdef _XBOX
-            int nRoll = rand() % 3;
-            if (nRoll == 0)
-            {
-                pCharacter->PlaySoundSetSound(7, 1);
-            }
-            else if (nRoll == 1)
-            {
-                pCharacter->PlaySoundSetSound(8, 1);
-            }
-            else
-            {
-                pCharacter->PlaySoundSetSound(9, 1);
-            }
-#else
             PlayCharacterSelectSound(pCharacter);
-#endif
         }
         if (m_pPlayerControl != NULL)
         {
@@ -2818,18 +2769,11 @@ void CClientExoAppInternal::ShowObject(CSWCObject* pObject, BOOL bLookAt,
                 if (pCreature->m_bInParty)
                 {
                     OBJECT_ID oidCreature = pCreature->GetId();
-#ifdef _XBOX
-                    int nXboxIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(
+                    int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(
                         g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
                             oidCreature));
                     g_pAppManager->GetClientExoApp()->GetSWParty();
-                    EXOXBOXASSERT(nXboxIndex >= 0 && nXboxIndex < 3);
-#else
-                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(
-                        g_pAppManager->GetClientExoApp()->ServerToClientObjectId(
-                            oidCreature));
-                    g_pAppManager->GetClientExoApp()->GetSWParty();
-#endif
+                    EXOXBOXASSERT(nIndex >= 0 && nIndex < 3);
                 }
             }
             CSWSPlaceable* pPlaceable = pServer->AsSWSPlaceable();
@@ -3530,11 +3474,7 @@ void CClientExoAppInternal::LookUpAndPerformRumbleWithCutOff(
     switch (nTable)
     {
     case CClientExoApp::RUMBLE_TABLE_FOOTSTEPSOUNDS:
-#ifdef _XBOX
-        p2DA = g_pRules->Get2DArrays()->GetFootstepSounds();
-#else
         p2DA = g_pRules->Get2DArrays()->m_pFootstepSounds;
-#endif
         bUseRowLabel = FALSE;
         nRow = nEntry;
         break;
@@ -3905,8 +3845,6 @@ CClientExoAppInternal::CClientExoAppInternal()
     m_bEvilEndingHackInProgress = FALSE;
 #endif
     m_nSoundPausedByCombat = 0;
-#ifndef _XBOX
-#endif
 }
 // PC 0x005FC6F0  Xbox 0x0002A920
 CClientExoAppInternal::~CClientExoAppInternal()
@@ -3931,11 +3869,11 @@ CClientExoAppInternal::~CClientExoAppInternal()
         m_pEvilEndingHackSound = NULL;
     }
 }
-#ifndef _XBOX
 void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x005FCA30  Xbox 0x0002ABE0
 {
     if (m_pMainMenu != NULL && m_pSWGuiManager->PanelExists(m_pMainMenu))
     {
+        EXOXBOXASSERT(m_pMainMenu->m_nExitState != CSWGuiPanel::EXITSTATE_DELETE);
         return;
     }
 
@@ -3958,14 +3896,45 @@ void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)  // PC 0x005FCA30
     SetInputClass(INPUT_CLASS_GUI, TRUE);
     m_pSWGuiManager->AddPanel(m_pMainMenu,
                              SWGUI_PANEL_FLAG_MODAL, TRUE);
+#ifdef _XBOX
+    if (bScanContent)
+    {
+        MountDownloadedContent(FALSE, bScanContent);
+        unsigned char nCorrupt = 0;
+        CExoString sCorruptContent;
+        for (int nPackage = 1; nPackage < CTlkTable::NUM_CONTENT_PKGS; nPackage++)
+        {
+            if (g_pAppManager->GetClientExoApp()->GetLiveContentExists(nPackage) &&
+                g_pAppManager->GetClientExoApp()->GetLiveContentCorrupt(nPackage))
+            {
+                if (nCorrupt)
+                {
+                    sCorruptContent = sCorruptContent + ", ";
+                }
+                sCorruptContent = sCorruptContent + g_pAppManager->GetClientExoApp()->GetLiveContentName(nPackage);
+                nCorrupt++;
+            }
+        }
+        if (nCorrupt > 0)
+        {
+            CSWGuiMainMenu::CErrorMessageData cMessage;
+            g_pTlkTable->SetCustomToken(0, sCorruptContent);
+            cMessage.m_sMessage = g_pTlkTable->GetSimpleString(STRREF_XBOX_CORRUPT_CONTENT);
+            g_pTlkTable->ParseStr(cMessage.m_sMessage);
+            m_pMainMenu->DisplayErrorMessage(cMessage);
+        }
+    }
+#endif
     StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
     if (m_bMainMenuTransition == TRUE)
     {
+#ifdef _XBOX
+        AddCorruptContentMessage();
+#endif
         m_bMainMenuTransition = FALSE;
     }
     m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
 }
-#endif
 // Dead code: not in the PC executable
 // Xbox 0x0002AEF0
 void CClientExoAppInternal::DisplayStartScreen()
@@ -5670,17 +5639,10 @@ FeedbackDone:
 // PC 0x00602650  Xbox 0x00030D80
 BOOL CClientExoAppInternal::PlayLoadModuleMovies()
 {
-#ifdef _XBOX
-    if (m_pMoviePlayer == NULL)
-    {
-        return FALSE;
-    }
-#else
     if (m_pMoviePlayer == NULL || m_bMovieDisabled)
     {
         return FALSE;
     }
-#endif
 
     CExoArrayList<CExoString> lstMovies(
         *g_pAppManager->GetClientExoApp()->GetMoveToModuleMovies());
@@ -5733,12 +5695,8 @@ void CClientExoAppInternal::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSa
         if (m_pGuiLoadScreen == NULL)
             m_pGuiLoadScreen = new CSWGuiLoadScreen(m_pSWGuiManager);
 
-#ifdef _XBOX
-        m_pGuiLoadScreen->SetImage(m_sLoadScreenImage);
-#else
         CResRef cImage(m_sLoadScreenImage);
         m_pGuiLoadScreen->SetImage(cImage);
-#endif
         m_pGuiLoadScreen->SetSaving(bSaving);
 
         if (m_pSWGuiManager != NULL && !m_pSWGuiManager->PanelExists(m_pGuiLoadScreen))
@@ -5761,12 +5719,9 @@ void CClientExoAppInternal::ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSa
     }
 }
 
-#ifdef _XBOX
-void CClientExoAppInternal::HideLoadScreen(BOOL bFade)
-{
-#else
 void CClientExoAppInternal::HideLoadScreen(BOOL bFade, BOOL bUpdateScreen)  // PC 0x005F6E20  Xbox 0x000254D0
 {
+#ifndef _XBOX
     ShowMouse(CLIENT_MOUSE_HIDE_LOAD_SCREEN);
 #endif
 
@@ -5779,25 +5734,17 @@ void CClientExoAppInternal::HideLoadScreen(BOOL bFade, BOOL bUpdateScreen)  // P
         }
 
         m_pSWGuiManager->PopModalPanel();
-#ifdef _XBOX
-        m_pSWGuiManager->RemovePanel(m_pGuiLoadScreen);
-#else
         if (m_pSWGuiManager->RemovePanel(m_pGuiLoadScreen))
         {
             m_pGuiLoadScreen->AddHintToMessageBuffer();
         }
-#endif
 
         m_pGuiLoadScreen->m_pbProgress.SetCurValue(0);
         m_pGuiLoadScreen->SetBackground("");
         SetInputActive(TRUE, FALSE);
         StopLoadMusic();
 
-#ifdef _XBOX
-        if (!bFade)
-#else
         if (!bFade && bUpdateScreen)
-#endif
         {
             UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
         }
@@ -5987,7 +5934,7 @@ int CClientExoAppInternal::PlayMovie(const CExoString& sMovie, int& nResult,
         }
         m_pMoviePlayer->PlayMoviesAsync(m_aMoveToModuleMovies, bPlayMusic);
         m_pMoviePlayer->ShowFadePanel();
-        nResult = WaitForMovie();
+        nResult = WaitForMovie(1);
     } while (sRepeat == sCurrent);
 
     if (!bInputActive)
@@ -6026,7 +5973,6 @@ int CClientExoAppInternal::PlayMovie(const CExoString& sMovie, int& nResult, BOO
     return PlayMoviesInExoArrayList(m_aMoveToModuleMovies, nResult, 1, 0, NULL);
 }
 
-#ifndef _XBOX
 int CClientExoAppInternal::PlayMovieQueue(int nFlags)  // PC 0x00602D40
 {
     if (m_aMovieQueue.Contains(".\\movies\\55.bik"))
@@ -6049,7 +5995,6 @@ int CClientExoAppInternal::PlayMovieQueue(int nFlags)  // PC 0x00602D40
 void CClientExoAppInternal::HandleIntroDelete()
 {
 }
-#endif
 // PC 0x00602AF0
 int CClientExoAppInternal::PlayMoviesInExoArrayList(
     CExoArrayList<CExoString>& lstMovies, int& nResult, int nWait, int nMode,
@@ -6219,7 +6164,6 @@ void CClientExoAppInternal::RunDeathSequence()
     m_pGuiInGame->StartGlobalFade(FALSE, 12.0f, 1.0f, vZero);
 }
 
-#ifndef _XBOX
 void CClientExoAppInternal::UpdateDeathSequence()  // PC 0x005F7330  Xbox 0x00030F10
 {
     unsigned long nTime = (unsigned long)(
@@ -6247,6 +6191,34 @@ void CClientExoAppInternal::UpdateDeathSequence()  // PC 0x005F7330  Xbox 0x0003
         }
         SetGameSpeed(fSpeed);
 
+#ifdef _XBOX
+        if (!m_pGuiInGame->IsGlobalFading() && m_fEndGamePendingDelay == 0.0f)
+        {
+            KOTOR_LAUNCH_DATA cParams;
+            cParams.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_NONE;
+            cParams.m_nAutoCalInfo = g_pExoInput->GetAutoCalInfo();
+            cParams.m_nPortBinding = g_pExoInput->GetPortBinding();
+            cParams.m_bRenderQA = RenderQA;
+
+            KOTOR_LAUNCH_OPTIONS_DATA cOptionsData;
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetOptionsData(&cOptionsData);
+            cParams.SetOptionsData(cOptionsData);
+
+            SetLoadScreenByModuleName("default");
+            m_sLoadMusic = CExoString("");
+            SetLoadBarProgress(0, TRUE);
+            if (m_pGuiLoadScreen != NULL)
+            {
+                m_pGuiLoadScreen->SetHint(0);
+            }
+            ShowLoadScreen(TRUE, TRUE, FALSE);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
+
+            cParams.SetLoadScreen("load_default");
+            cParams.m_nLoadScreenHint = 0;
+            AurPersistDisplay();
+            ExoXboxLaunch(&cParams, g_pAppManager->GetServerExoApp()->GetModuleName().CStr());
+#else
         if ((!m_pGuiInGame->IsGlobalFading() || m_bEndGamePending) &&
             m_fEndGamePendingDelay <= 0.0f)
         {
@@ -6260,10 +6232,10 @@ void CClientExoAppInternal::UpdateDeathSequence()  // PC 0x005F7330  Xbox 0x0003
             CSWGuiPanel* pPanel = m_pGuiInGame->m_pMessageBox;
             g_pGuiMan->PopModalPanel();
             g_pGuiMan->RemovePanel(pPanel);
+#endif
         }
     }
 }
-#endif
 // PC 0x005F74B0  Xbox 0x00025920
 int CClientExoAppInternal::StopRumblePattern(int nPattern)
 {
@@ -6278,12 +6250,17 @@ int CClientExoAppInternal::StopRumblePattern(int nPattern)
 
     return 0;
 }
-#ifndef _XBOX
 void CClientExoAppInternal::UpdateRumble(float fDeltaTime)  // PC 0x005F7500  Xbox 0x00025970
 {
     float fLeftMagnitude = 0.0f;
     float fRightMagnitude = 0.0f;
+#ifdef _XBOX
+    CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
+    if (pOptions != NULL && pOptions->m_bRumble &&
+        fDeltaTime > 0.0f && !m_nAreaNotReadyToDisplay &&
+#else
     if (fDeltaTime > 0.0f && !m_nAreaNotReadyToDisplay &&
+#endif
         !m_pGuiInGame->IsGlobalFadeObscuring() &&
         !m_pGuiInGame->IsGlobalFading() && !GetLoadScreenVisible())
     {
@@ -6310,7 +6287,6 @@ void CClientExoAppInternal::UpdateRumble(float fDeltaTime)  // PC 0x005F7500  Xb
     g_pExoInput->SetRumble(0, fLeftMagnitude, fRightMagnitude,
                           CLIENT_RUMBLE_DURATION);
 }
-#endif
 void CClientExoAppInternal::UpdateHostileHilite(float fElapsedTime)  // PC 0x005F7640  Xbox 0x00025AD0
 {
     for (int i = m_aHostileHilites.num - 1; i >= 0; i--)
@@ -6944,7 +6920,6 @@ void CClientExoAppInternal::InitializeSoundOptions()  // PC 0x005F1F70  Xbox 0x0
     cIni.WriteIniEntry(sValue, ".\\swkotor.ini", "Sound Options", "Sound Init");
 }
 #endif
-#ifndef _XBOX
 void CClientExoAppInternal::TurnOffKeyboardModal()  // PC 0x005F2980  Xbox 0x00020BF0
 {
     for (unsigned int i = 0; i < 7; i++)
@@ -6965,7 +6940,6 @@ void CClientExoAppInternal::TurnOffKeyboardModal()  // PC 0x005F2980  Xbox 0x000
         m_pModule->m_pArea->HiliteAreaObjects(FALSE);
     }
 }
-#endif
 void CClientExoAppInternal::ShutDownLoadGameLoadBar()  // PC 0x005F29F0  Xbox 0x00020C70
 {
     if (m_bLoadBarState)
@@ -7508,13 +7482,9 @@ void CClientExoAppInternal::SetLoadScreenByModuleName(const CExoString& sModule)
         bResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TGA);
         if (!bResourceExists)
         {
-#ifdef _XBOX
-            bResourceExists = g_pExoResMan->Exists(sBMPResRef, RESTYPE_TPC);
-#else
             CResRef cImage(sBMPResRef);
             CExoResMan* pResMan = g_pExoResMan;
             bResourceExists = pResMan->Exists(cImage, RESTYPE_TPC);
-#endif
         }
         if (!bResourceExists)
         {
@@ -7532,7 +7502,6 @@ void CClientExoAppInternal::SetLoadScreenByModuleName(const CExoString& sModule)
         m_bShowLoadScreen = TRUE;
     }
 }
-#ifndef _XBOX
 // PC 0x005F3650  Xbox 0x00021970
 CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sModule)
 {
@@ -7568,7 +7537,6 @@ CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sMo
     }
     return sMusicResRef;
 }
-#endif
 void CClientExoAppInternal::SetLoadScreenHint(unsigned long nHint)  // PC 0x005F37F0  Xbox 0x00021A50
 {
     if (m_pGuiLoadScreen != NULL)
@@ -8512,11 +8480,7 @@ void CClientExoAppInternal::StartCreditSequence(const Vector& vColor,  // PC 0x0
 {
     if (!m_bCreditSequenceInProgress)
     {
-#ifdef _XBOX
-        CSWGuiInGameCredits* pCredits = new CSWGuiInGameCredits(g_pGuiMan);
-#else
         CSWGuiInGameCredits* pCredits = new CSWGuiInGameCredits(g_pGuiMan, sMusic);
-#endif
         if (pCredits != NULL)
         {
             if (!g_pGuiMan->PanelExists(pCredits))
@@ -8675,7 +8639,6 @@ inline CClientOptions* CClientExoAppInternal::GetClientOptions()
 {
     return m_pClientOptions;
 }
-#ifndef _XBOX
 BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
 {
     BOOL bAreaReady = FALSE;
@@ -8704,7 +8667,8 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
             EnableInput();
             m_pModule->GetModuleTitle();
 #ifdef _XBOX
-            WaitForMovie();
+            WaitForMovie(1);
+            HideLoadScreen(TRUE, TRUE);
 #else
             if (IsMoviePlaying() ||
                 g_bRenderWindowActive)
@@ -8717,12 +8681,10 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
                 ShowMouse(MOUSE_HIDE_MINIGAME);
             RestoreResolutionFromMovie();
             m_pMoviePlayer->HideFadePanel();
-#endif
             if (g_bRenderWindowActive)
+#endif
             {
-#ifdef _XBOX
-                HideLoadScreen(TRUE);
-#else
+#ifndef _XBOX
                 HideLoadScreen(TRUE, TRUE);
 #endif
                 m_pCombatTimer->PauseWorldTimer();
@@ -8795,7 +8757,9 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
              g_pAppManager->m_pReentrantServerStats->m_nOperation == CSWReentrantServerStats::OPERATION_LOAD_GAME))
         {
             m_nAreaNotReadyToDisplay = 1;
+#ifndef _XBOX
             UpdateScreen(1.0f / 30.0f, FALSE, TRUE);
+#endif
             if (g_pAppManager->m_pReentrantServerStats->m_nError == 4)
             {
                 DeltaT = (int)m_pWorldTimer->GetSnapshotTimeDifference() / 1000000.0f;
@@ -8811,7 +8775,30 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     AurMakeCurrent();
     ProcessInput(DeltaT);
     UpdateDeathSequence();
+#ifdef _XBOX
+    BOOL bEndGameReady = TRUE;
+    if (m_bEndGamePending && m_fEndGamePendingDelay <= 0.0f)
+    {
+        if (!m_bEndGameInputLocked)
+        {
+            m_bEndGameInputLocked = TRUE;
+            g_pExoInput->SetActive(FALSE);
+            bEndGameReady = FALSE;
+            g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_MUTE);
+            m_nEndGameInputLockTime = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
+        }
+        else
+        {
+            bEndGameReady = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000) -
+                            m_nEndGameInputLockTime > XBOX_END_GAME_INPUT_LOCK_MS;
+            g_pExoInput->UpdateJoysticks();
+            g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateControllerPauseState();
+        }
+    }
+    if (m_bEndGamePending && bEndGameReady == TRUE &&
+#else
     if (m_bEndGamePending &&
+#endif
         !g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bControllerPauseActive)
     {
         if (m_fEndGamePendingDelay > 0.0f)
@@ -8825,11 +8812,38 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
                 pGui->m_pMessageBox->DisplayDeathMessage();
             }
         }
+#ifdef _XBOX
+        else
+        {
+            KOTOR_LAUNCH_DATA cParams;
+            cParams.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_NONE;
+            cParams.m_nAutoCalInfo = g_pExoInput->GetAutoCalInfo();
+            cParams.m_nPortBinding = g_pExoInput->GetPortBinding();
+            cParams.m_bRenderQA = RenderQA;
+
+            KOTOR_LAUNCH_OPTIONS_DATA cOptionsData;
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetOptionsData(&cOptionsData);
+            cParams.SetOptionsData(cOptionsData);
+
+            SetLoadScreenByModuleName("default");
+            m_sLoadMusic = CExoString("");
+            SetLoadBarProgress(0, TRUE);
+            if (m_pGuiLoadScreen != NULL)
+            {
+                m_pGuiLoadScreen->SetHint(0);
+            }
+            ShowLoadScreen(TRUE, TRUE, FALSE);
+            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
+
+            cParams.SetLoadScreen("load_default");
+            cParams.m_nLoadScreenHint = 0;
+            AurPersistDisplay();
+            ExoXboxLaunch(&cParams, g_pAppManager->GetServerExoApp()->GetModuleName().CStr());
+        }
+#else
         else if (!m_nGameOver)
         {
-#ifndef _XBOX
             m_pGuiInGame->HideSWInGameGui(FALSE);
-#endif
             if (g_pAppManager->GetServerExoApp() != NULL)
                 g_pAppManager->GetServerExoApp()->UnloadModule();
             g_pAppManager->DestroyServer();
@@ -8843,6 +8857,7 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
             StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
             m_pGuiInGame->SetSWGuiStatus(CGuiInGame::GUISTATUS_DIALOG, TRUE);
         }
+#endif
     }
     BOOL bSlowMotion = m_bGuiGameSlow;
     if (bSlowMotion || SlowGame)
@@ -9032,15 +9047,19 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     m_pSWGuiManager->Update(DeltaT);
     m_pSWGuiManager->SetGuiScale(DeltaT);
     DeltaT = (__int64)g_pAppManager->GetClientExoApp()->GetExoAppInternal()->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f;
+#ifndef _XBOX
     if (m_fMouseHideTime > 0.0f)
     {
         m_fMouseHideTime -= DeltaT;
         if (m_fMouseHideTime <= 0.0f)
             ShowMouse(0);
     }
+#endif
     m_pSWGuiManager->Draw(DeltaT);
+#ifndef _XBOX
     if (!m_pSWGuiManager->PanelExists(m_pGuiInGame->GetMainInterface()))
         m_pGuiInGame->RePopulateMainInterface();
+#endif
     DeltaT = m_pSWGuiManager->m_fGuiScale;
     g_endtime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     g_GuiUpdateTime = (int)(g_endtime - g_starttime) * 0.001f;
@@ -9061,10 +9080,10 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
     g_SndUpdateTime = (int)(g_endtime - g_starttime) * 0.001f;
     if (m_bScreenShot && g_bEnableScreenCapture)
     {
-#ifndef _XBOX
+#ifdef _XBOX
+        AurSnapshot(m_szScreenShot);
+#else
         bool bShowGui = GetClientOptions()->m_bGUIsInScreenShot || m_pSWGuiManager->m_nCountedPanels != 0;
-#endif
-#ifndef _XBOX
         AurSnapshot(m_szScreenShot, bShowGui);
 #endif
         m_bScreenShot = FALSE;
@@ -9090,20 +9109,17 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
         m_fEnemyAutoPauseCooldown -= DeltaT;
     if (m_PauseFlags.m_Bits.m_bTogglePauseAtEndOfFrame)
     {
-#ifdef _XBOX
-        m_pSWCMessage->SendPlayerToServerInput_TogglePauseRequest();
-        m_pGuiInGame->SetPaused(GetPausedByCombat(), m_nTogglePauseType);
-#else
         CSWSArea* pServerArea;
         if (m_pModule == NULL || m_pModule->m_pArea == NULL ||
             (pServerArea = m_pModule->m_pArea->GetServerArea()) == NULL ||
             !pServerArea->m_bTransitionPending)
         {
+#ifndef _XBOX
             if (GetPausedByCombat() != m_bTogglePause)
+#endif
                 m_pSWCMessage->SendPlayerToServerInput_TogglePauseRequest();
             m_pGuiInGame->SetPaused(GetPausedByCombat(), m_nTogglePauseType);
         }
-#endif
         m_PauseFlags.m_Bits.m_bTogglePauseAtEndOfFrame = 0;
     }
     if (m_nTutorialReason != TUTORIAL_REASON_UNSET)
@@ -9134,7 +9150,6 @@ BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
 #endif
     return m_bExitGame && m_bExitGamePending;
 }
-#endif
 // Dead code: not in the PC executable
 void CClientExoAppInternal::DestroyQuestJournal()
 {
@@ -9161,62 +9176,10 @@ const char* playcredits(char* sCommand)
 }
 #endif
 
-#ifdef _XBOX
-// Xbox 0x00022E90
-BOOL CClientExoAppInternal::ChangeCharacterToNextLivingPartyMember(
-    BOOL bCheckDead, BOOL bPlaySound)
-{
-    OBJECT_ID oidPlayerCreature =
-        g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
-    CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()
-                              ->GetClientObjectByObjectId(oidPlayerCreature);
-    BOOL bFoundLiving = FALSE;
-    if (pPlayer != NULL)
-    {
-        if (bCheckDead)
-        {
-            OBJECT_ID oidPCObject = pPlayer->m_oidPCObject;
-            CSWSCreature* pPlayerServerCreature =
-                g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
-                    oidPCObject);
-            if (pPlayerServerCreature != NULL &&
-                !pPlayerServerCreature->GetDead() &&
-                !pPlayerServerCreature->GetDeadTemp())
-            {
-                bFoundLiving = TRUE;
-            }
-        }
-
-        for (unsigned char nMember = 0;
-             nMember < m_pSWParty->GetNumCharacters(); nMember++)
-        {
-            ChangeCharacter(CSWParty::LEADER_NEXT, bPlaySound);
-            CSWCCreature* pCharacter = m_pSWParty->GetPlayerCharacter();
-            if (pCharacter != NULL)
-            {
-                OBJECT_ID oidServer =
-                    g_pAppManager->GetServerExoApp()->ClientToServerObjectId(
-                        pCharacter->GetObjectId());
-                CSWSCreature* pServerCreature =
-                    g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
-                        oidServer);
-                if (!pServerCreature->GetDead() &&
-                    !pServerCreature->GetDeadTemp() &&
-                    (!bFoundLiving ||
-                     pServerCreature->GetId() == pPlayer->m_oidPCObject))
-                {
-                    return TRUE;
-                }
-            }
-        }
-    }
-    return FALSE;
-}
-#endif
 
 #ifdef _XBOX
 // Xbox 0x000255B0
-int CClientExoAppInternal::WaitForMovie()
+int CClientExoAppInternal::WaitForMovie(int nFlags)
 {
     int nPumpCount = 0;
     BOOL bInputActive = g_pExoInput->GetActive();
@@ -9303,7 +9266,7 @@ inline void XboxSetGuiManagerSize(CSWGuiManager* pManager, int nWidth, int nHeig
     pManager->m_nHeight = nHeight;
 }
 // Xbox 0x000315C0
-void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
+BOOL CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
                                         const CExoString& sModule,
                                         const CExoString& sLoadMusic,
                                         const CExoString& sLoadScreen,
@@ -9565,6 +9528,7 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,
         }
     }
 
+    return FALSE;
 }
 // PC 0x005EEB10  Xbox 0x0001CCD0
 void CClientExoAppInternal::SetEventDescriptions()
@@ -10107,7 +10071,6 @@ void CClientExoAppInternal::InitializeClientOptions()
 }
 
 #include "aurconsole.h"
-#include "LaunchData.h"
 #define KOTOR_XBOX_TITLE_ID 0x4c410003
 #define CONTENT_SIGNATURE_SIZE 20
 #define STRREF_CHECKING_CONTENT 47939
@@ -10298,8 +10261,11 @@ void CClientExoAppInternal::MountDownloadedContent(BOOL bRemove, BOOL bShowProgr
 
                                         LPBYTE pExtraSignature = NULL;
                                         DWORD nExtraSignatureSize = CONTENT_SIGNATURE_SIZE;
-                                        nFailed = XLocateSignatureByIndex(hSignatures, nVerified, &pExtraSignature,
-                                                                          &nExtraSignatureSize);
+                                        if (XLocateSignatureByIndex(hSignatures, nVerified, &pExtraSignature,
+                                                                    &nExtraSignatureSize))
+                                        {
+                                            nFailed = 1;
+                                        }
                                     }
                                 }
                                 if (nFailed && !g_bAcceptCorruptDownloads)
@@ -10323,7 +10289,8 @@ void CClientExoAppInternal::MountDownloadedContent(BOOL bRemove, BOOL bShowProgr
                                     {
                                         CExoString sResourceName;
                                         CExoString sTlkAlias;
-                                        int nContentPkg = sDirectory.Right(1).AsINT();
+                                        CExoString sNumber = sDirectory.Right(1);
+                                        int nContentPkg = sNumber.AsINT();
                                         sResourceName.Format("live%d", nContentPkg);
                                         if (g_pExoResMan->Exists(sResourceName, RESTYPE_TLK))
                                         {
@@ -10368,7 +10335,7 @@ void CClientExoAppInternal::MountDownloadedContent(BOOL bRemove, BOOL bShowProgr
             CloseHandle(hFind);
             if (bShowProgress)
             {
-                HideLoadScreen(TRUE);
+                HideLoadScreen(TRUE, TRUE);
             }
         }
     }
@@ -10418,75 +10385,8 @@ void CClientExoAppInternal::InitializeSoundOptions()  // PC 0x005F1F70  Xbox 0x0
         g_pExoSound->Set2D3DBias(s2D3DBias.AsFLOAT());
 }
 
-#include "LaunchData.h"
-void AurPersistDisplay();
-void ExoXboxLaunch(KOTOR_LAUNCH_DATA* pParams, const char* pszModuleName);
-
-#define XBOX_DEATH_SEQUENCE_SPEED_RANGE 0.8f
-void CClientExoAppInternal::UpdateDeathSequence()  // PC 0x005F7330  Xbox 0x00030F10
-{
-    unsigned long nTime = (unsigned long)(
-        g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
-    unsigned long nElapsed = nTime - m_nDeathSequenceLastTime;
-    m_nDeathSequenceLastTime = nTime;
-
-    if (m_nGameOver)
-    {
-        m_fDeathSequenceElapsed += nElapsed * 0.001f;
-        float fElapsed = m_fDeathSequenceElapsed;
-        float fScale = m_fDeathSequenceScale;
-        float fSpeed = CLIENT_DEATH_SEQUENCE_MIN_SPEED;
-        if (m_bGameOverPending)
-        {
-            m_bGameOverPending = FALSE;
-            fScale = m_fDeathSequenceScale =
-                (float)-(log(fElapsed / CLIENT_DEATH_SEQUENCE_DURATION) / XBOX_DEATH_SEQUENCE_SPEED_RANGE);
-        }
-        if (m_fDeathSequenceElapsed <= CLIENT_DEATH_SEQUENCE_DURATION)
-        {
-            fSpeed = -(float)log(fElapsed / CLIENT_DEATH_SEQUENCE_DURATION);
-            fSpeed /= fScale;
-            fSpeed += CLIENT_DEATH_SEQUENCE_MIN_SPEED;
-        }
-        SetGameSpeed(fSpeed);
-
-        if (!m_pGuiInGame->IsGlobalFading() && m_fEndGamePendingDelay == 0.0f)
-        {
-            KOTOR_LAUNCH_DATA cParams;
-            cParams.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_NONE;
-            cParams.m_nAutoCalInfo = g_pExoInput->GetAutoCalInfo();
-            cParams.m_nPortBinding = g_pExoInput->GetPortBinding();
-            cParams.m_bRenderQA = RenderQA;
-
-            KOTOR_LAUNCH_OPTIONS_DATA cOptionsData;
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetOptionsData(&cOptionsData);
-            cParams.SetOptionsData(cOptionsData);
-
-            SetLoadScreenByModuleName("default");
-            SetLoadMusic("");
-            SetLoadBarProgress(0, TRUE);
-            if (m_pGuiLoadScreen != NULL)
-            {
-                m_pGuiLoadScreen->SetHint(0);
-            }
-            ShowLoadScreen(TRUE, TRUE, FALSE);
-            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
-
-            cParams.SetLoadScreen("load_default");
-            cParams.m_nLoadScreenHint = 0;
-            AurPersistDisplay();
-            ExoXboxLaunch(&cParams, g_pAppManager->GetServerExoApp()->GetModuleName().CStr());
-        }
-    }
-}
 #endif
 #ifdef _XBOX
-
-enum
-{
-    STRREF_XBOX_MAIN_MENU_MESSAGE = 0xBAF4,
-    STRREF_XBOX_CORRUPT_CONTENT = 0xBB02
-};
 // Xbox 0x00022FC0
 void CClientExoAppInternal::AddCorruptContentMessage()
 {
@@ -10494,515 +10394,6 @@ void CClientExoAppInternal::AddCorruptContentMessage()
     CSWGuiMainMenu::CErrorMessageData cMessage;
     cMessage.m_sMessage = g_pTlkTable->GetSimpleString(STRREF_XBOX_MAIN_MENU_MESSAGE);
     m_pMainMenu->DisplayErrorMessage(cMessage);
-}
-// PC 0x005FCA30  Xbox 0x0002ABE0
-void CClientExoAppInternal::DisplayMainMenu(BOOL bScanContent)
-{
-    if (m_pMainMenu != NULL && m_pSWGuiManager->PanelExists(m_pMainMenu))
-    {
-        EXOXBOXASSERT(m_pMainMenu->m_nExitState != CSWGuiPanel::EXITSTATE_DELETE);
-        return;
-    }
-
-    if (m_pStartupPanel != NULL)
-    {
-        if (m_pSWGuiManager->PanelExists(m_pStartupPanel))
-        {
-            CSWGuiPanel* pPanel = m_pStartupPanel;
-            pPanel->m_bDeferredRemoval = 0;
-            pPanel->m_nExitState = CSWGuiPanel::EXITSTATE_DELETE;
-        }
-        else
-        {
-            delete m_pStartupPanel;
-        }
-        m_pStartupPanel = NULL;
-    }
-
-    m_pMainMenu = new CSWGuiMainMenu(m_pSWGuiManager);
-    SetInputClass(INPUT_CLASS_GUI);
-    m_pSWGuiManager->AddPanel(m_pMainMenu,
-                             SWGUI_PANEL_FLAG_MODAL, TRUE);
-    if (bScanContent)
-    {
-        MountDownloadedContent(FALSE, bScanContent);
-        unsigned char nCorrupt = 0;
-        CExoString sCorruptContent;
-        for (int nPackage = 1; nPackage < CTlkTable::NUM_CONTENT_PKGS; nPackage++)
-        {
-            if (g_pAppManager->GetClientExoApp()->GetLiveContentExists(nPackage) &&
-                g_pAppManager->GetClientExoApp()->GetLiveContentCorrupt(nPackage))
-            {
-                if (nCorrupt)
-                {
-                    sCorruptContent = sCorruptContent + ", ";
-                }
-                sCorruptContent = sCorruptContent + g_pAppManager->GetClientExoApp()->GetLiveContentName(nPackage);
-                nCorrupt++;
-            }
-        }
-        if (nCorrupt > 0)
-        {
-            CSWGuiMainMenu::CErrorMessageData cMessage;
-            g_pTlkTable->SetCustomToken(0, sCorruptContent);
-            cMessage.m_sMessage = g_pTlkTable->GetSimpleString(STRREF_XBOX_CORRUPT_CONTENT);
-            g_pTlkTable->ParseStr(cMessage.m_sMessage);
-            m_pMainMenu->DisplayErrorMessage(cMessage);
-        }
-    }
-    StartMenuMusic(TRUE, MENU_MUSIC_VOLUME, MENU_MUSIC_PRIORITY_GROUP);
-    if (m_bMainMenuTransition == TRUE)
-    {
-        AddCorruptContentMessage();
-        m_bMainMenuTransition = FALSE;
-    }
-    m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
-}
-#endif
-#ifdef _XBOX
-// PC 0x005F2980  Xbox 0x00020BF0
-void CClientExoAppInternal::TurnOffKeyboardModal()
-{
-    for (unsigned int i = 0; i < 7; i++)
-    {
-        if (m_anKeyboardModal[i] != 0)
-        {
-            for (unsigned int j = 0; j < 7; j++)
-                m_anKeyboardModal[j] = 0;
-            m_bDriveAborted = TRUE;
-            m_nDriveInputTimeLow = 0;
-            m_nDriveInputTimeHigh = 0;
-            m_pSWCMessage->SendPlayerToServerInput_AbortDriveControl();
-            break;
-        }
-    }
-
-    if (m_pModule != NULL && m_pModule->m_pArea != NULL)
-    {
-        m_pModule->m_pArea->HiliteAreaObjects(FALSE);
-    }
-}
-#endif
-#ifdef _XBOX
-// PC 0x005F3650  Xbox 0x00021970
-CExoString CClientExoAppInternal::GetLoadMusicByModuleName(const CExoString& sModule)
-{
-    CExoString sMusicResRef;
-    {
-        CExoString sColumn("MusicResRef");
-        CExoString sDefault("DEFAULT");
-        CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
-        C2DA* pLoadscreens = p2DArrays->m_pAreaTransition;
-        pLoadscreens->GetCExoStringEntry(sDefault, sColumn, &sMusicResRef);
-    }
-    return sMusicResRef;
-}
-#endif
-#ifdef _XBOX
-
-#define XBOX_END_GAME_INPUT_LOCK_MS 500
-BOOL CClientExoAppInternal::MainLoop()  // PC 0x00602EB0  Xbox 0x00032DB0
-{
-    BOOL bAreaReady = FALSE;
-    static int a;
-
-    if (m_pGuiInGame != NULL)
-        m_pGuiInGame->HideAreaTransition();
-
-    if (GetAreaNotReadyToDisplay() != 0 && m_pModule != NULL && GetPlayerCreature() != NULL)
-    {
-        if (!m_pModule->GetMiniGame() && m_oidFutureLeader != OBJECT_INVALID)
-            CrownFutureLeader();
-        else
-        {
-            if (m_pModule->GetMiniGame())
-                SetInputClass(INPUT_CLASS_MINIGAME, TRUE);
-            else
-            {
-                SetInputClass(INPUT_CLASS_GAME, TRUE);
-                if (m_pPlayerControl != NULL)
-                    m_pPlayerControl->SetEnabled(TRUE);
-                if (m_pGuiInGame != NULL)
-                    m_pGuiInGame->SetSWGuiStatus(CGuiInGame::GUISTATUS_SHOW_MAIN_INTERFACE, TRUE);
-                m_pGuiInGame->InitializeMap();
-            }
-            EnableInput();
-            m_pModule->GetModuleTitle();
-            WaitForMovie();
-            HideLoadScreen(TRUE);
-            m_pCombatTimer->PauseWorldTimer();
-            m_pPauseTimer->PauseWorldTimer();
-            m_pAnimationTimer->PauseWorldTimer();
-            m_pCombatTimer->ResetTimer(GetWorldTimer());
-            m_pPauseTimer->ResetTimer(GetWorldTimer());
-            m_pAnimationTimer->ResetTimer(GetWorldTimer());
-            m_pWorldTimer->SetSnapshotTime();
-            m_pCombatTimer->SetSnapshotTime();
-            m_pPauseTimer->SetSnapshotTime();
-            m_pAnimationTimer->SetSnapshotTime();
-            CWorldTimer* pTimer = m_pPauseTimer;
-            pTimer->m_nPreviousSnapshotTime = pTimer->GetSnapshotTime();
-            pTimer = m_pAnimationTimer;
-            pTimer->m_nPreviousSnapshotTime = pTimer->GetSnapshotTime();
-            pTimer = m_pCombatTimer;
-            pTimer->m_nPreviousSnapshotTime = pTimer->GetSnapshotTime();
-            pTimer = m_pWorldTimer;
-            pTimer->m_nPreviousSnapshotTime = pTimer->GetSnapshotTime();
-            m_pWorldTimer->UnpauseWorldTimer();
-            m_pCombatTimer->UnpauseWorldTimer();
-            m_pPauseTimer->UnpauseWorldTimer();
-            m_pAnimationTimer->UnpauseWorldTimer();
-            g_pAppManager->GetServerExoApp()->GetWorldTimer()->SetSnapshotTime();
-            g_pAppManager->GetServerExoApp()->GetWorldTimer()->UnpauseWorldTimer();
-            if (!g_pAppManager->GetServerExoApp()->GetAutoSavePending())
-            {
-                m_pModule->m_pArea->StartSounds();
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState ||
-                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog)
-                    g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bHoldWorldFadeInForDialog = TRUE;
-                else
-                    g_pAppManager->GetClientExoApp()->GetInGameGui()->StartGlobalFade(
-                        TRUE, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
-                SetCanSendDialog(TRUE);
-                g_pExoInput->EndAttemptedBind();
-                m_pGuiInGame->SetGlobalUnpauseableState(FALSE);
-                g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-            }
-            bAreaReady = TRUE;
-            DumpLogCounters(NULL);
-        }
-    }
-
-    if (GetActivePauseState() == 0)
-        m_pWorldTimer->SetSnapshotTime();
-    if (GetActivePauseState() != PAUSE_STATE_COMBAT)
-        m_pCombatTimer->SetSnapshotTime();
-    m_pPauseTimer->SetSnapshotTime();
-    CSWReentrantServerStats* pStats = g_pAppManager->m_pReentrantServerStats;
-    if (pStats->m_bOperationActive == TRUE)
-    {
-        if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack())
-        {
-            m_pNetLayer->ProcessReceivedFrames();
-            m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_CLIENT);
-        }
-        StallServerCode();
-        pStats = g_pAppManager->m_pReentrantServerStats;
-        if (pStats->m_bOperationActive &&
-            (pStats->m_nOperation == CSWReentrantServerStats::OPERATION_LOAD_MODULE ||
-             pStats->m_nOperation == CSWReentrantServerStats::OPERATION_LOAD_GAME))
-        {
-            m_nAreaNotReadyToDisplay = 1;
-            if (g_pAppManager->m_pReentrantServerStats->m_nError == 4)
-            {
-                DeltaT = (int)m_pWorldTimer->GetSnapshotTimeDifference() / 1000000.0f;
-                ProcessInput(DeltaT);
-            }
-            return m_bExitGame && m_bExitGamePending;
-        }
-    }
-    DeltaT = (int)m_pWorldTimer->GetSnapshotTimeDifference() / 1000000.0f;
-    g_pExoResMan->Update(0);
-    if (m_pSWParty != NULL && m_pModule != NULL && m_pModule->m_pArea != NULL)
-        m_pSWParty->Update(DeltaT);
-    AurMakeCurrent();
-    ProcessInput(DeltaT);
-    UpdateDeathSequence();
-    BOOL bEndGameReady = TRUE;
-    if (m_bEndGamePending && m_fEndGamePendingDelay <= 0.0f)
-    {
-        if (!m_bEndGameInputLocked)
-        {
-            m_bEndGameInputLocked = TRUE;
-            g_pExoInput->SetActive(FALSE);
-            bEndGameReady = FALSE;
-            g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_MUTE);
-            m_nEndGameInputLockTime = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000);
-        }
-        else
-        {
-            bEndGameReady = (unsigned long)(g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000) -
-                            m_nEndGameInputLockTime > XBOX_END_GAME_INPUT_LOCK_MS;
-            g_pExoInput->UpdateJoysticks();
-            g_pAppManager->GetClientExoApp()->GetInGameGui()->UpdateControllerPauseState();
-        }
-    }
-    if (m_bEndGamePending && bEndGameReady == TRUE &&
-        !g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bControllerPauseActive)
-    {
-        if (m_fEndGamePendingDelay > 0.0f)
-        {
-            if (m_pSWGuiManager->PanelExists(m_pGuiInGame->m_pMessageBox) ||
-                !m_bShowEndGameDeathMessage)
-                m_fEndGamePendingDelay -= DeltaT;
-            else
-            {
-                CGuiInGame* pGui = m_pGuiInGame;
-                pGui->m_pMessageBox->DisplayDeathMessage();
-            }
-        }
-        else
-        {
-            KOTOR_LAUNCH_DATA cParams;
-            cParams.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_NONE;
-            cParams.m_nAutoCalInfo = g_pExoInput->GetAutoCalInfo();
-            cParams.m_nPortBinding = g_pExoInput->GetPortBinding();
-            cParams.m_bRenderQA = RenderQA;
-
-            KOTOR_LAUNCH_OPTIONS_DATA cOptionsData;
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->GetOptionsData(&cOptionsData);
-            cParams.SetOptionsData(cOptionsData);
-
-            SetLoadScreenByModuleName("default");
-            SetLoadMusic("");
-            SetLoadBarProgress(0, TRUE);
-            if (m_pGuiLoadScreen != NULL)
-            {
-                m_pGuiLoadScreen->SetHint(0);
-            }
-            ShowLoadScreen(TRUE, TRUE, FALSE);
-            UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
-
-            cParams.SetLoadScreen("load_default");
-            cParams.m_nLoadScreenHint = 0;
-            AurPersistDisplay();
-            ExoXboxLaunch(&cParams, g_pAppManager->GetServerExoApp()->GetModuleName().CStr());
-        }
-    }
-    BOOL bSlowMotion = m_bGuiGameSlow;
-    if (bSlowMotion || SlowGame)
-        SetGameSpeed(0.25f);
-    else
-        SetGameSpeed(1.0f);
-    if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack())
-    {
-        m_pNetLayer->ProcessReceivedFrames();
-        m_pNetLayer->UpdateStatusLoop(CNetLayer::APPLICATION_CLIENT);
-    }
-    if (m_bRunScript)
-    {
-        g_pVirtualMachine->RunScript(&m_sRunScript, 0, FALSE);
-        m_bRunScript = FALSE;
-    }
-    if (GetPlayerCreature() != NULL &&
-        GetPlayerCreature()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE) != NULL)
-    {
-        if (m_fPlayerAnimationTime <= DeltaT)
-        {
-            m_fPlayerAnimationTime = 0.0f;
-            if (m_lstPlayerAnimations.GetHeadPos() == NULL)
-                a = 0;
-            else
-            {
-                CExoString sAnimation;
-                CQueuedAnim* pAnimation = m_lstPlayerAnimations.RemoveHead();
-                float fTime;
-                float fLength;
-                if (pAnimation != NULL)
-                {
-                    if (pAnimation->sAnimation.GetLength() > 0)
-                        GetPlayerCreature()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->GetAnimation(
-                            pAnimation->sAnimation.CStr(), &fTime, &fLength);
-                    else
-                    {
-                        sAnimation = GetPlayerCreature()->GetAnimationBase()->GetAnimationName(pAnimation->nAnimation);
-                        GetPlayerCreature()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->GetAnimation(
-                            sAnimation.CStr(), &fTime, &fLength);
-                    }
-                    while (m_lstPlayerAnimations.GetHeadPos() != NULL &&
-                           fLength == Gob::ANIMATION_LENGTH_NOT_FOUND)
-                    {
-                        pAnimation = m_lstPlayerAnimations.RemoveHead();
-                        if (pAnimation != NULL)
-                            GetPlayerCreature()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->GetAnimation(
-                                pAnimation->sAnimation.CStr(), &fTime, &fLength);
-                    }
-                    if (pAnimation != NULL)
-                    {
-                        if (printanimqueue)
-                        {
-                            CExoString sMessage;
-                            if (pAnimation->sAnimation.GetLength() > 0)
-                                sMessage.Format("Playing next anim in queue: %s", pAnimation->sAnimation.CStr());
-                            else
-                                sMessage.Format("Playing next anim in queue: %s", sAnimation.CStr());
-                            AurPostString(sMessage.CStr(), 0, a++ % 5 + printanimqueueoffset, printanimqueuestringlife);
-                        }
-                        if (pAnimation->sAnimation.GetLength() > 0)
-                        {
-                            if (fLength > 0.0f)
-                            {
-                                if (pAnimation->bLooping)
-                                {
-                                    GetPlayerCreature()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->PlayAnimation(
-                                        pAnimation->sAnimation.CStr(), 1.0f, 0, 0.0f);
-                                    m_fPlayerAnimationTime = pAnimation->fDuration;
-                                }
-                                else
-                                {
-                                    GetPlayerCreature()->GetModel(CSWCAnimBase::MODEL_SLOT_MAIN, TRUE)->PlayAnimation(
-                                        pAnimation->sAnimation.CStr(), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f);
-                                    m_fPlayerAnimationTime = fLength;
-                                }
-                            }
-                        }
-                        else if (GetPlayerCreature()->AnimationLooping(pAnimation->nAnimation))
-                        {
-                            GetPlayerCreature()->SetAnimation(pAnimation->nAnimation, 0, 0);
-                            m_fPlayerAnimationTime = pAnimation->fDuration;
-                        }
-                        else
-                        {
-                            GetPlayerCreature()->AddFireForgetAnimation(pAnimation->nAnimation, NULL);
-                            m_fPlayerAnimationTime = GetPlayerCreature()->GetAnimationBase()->GetAnimationLength(
-                                pAnimation->nAnimation) * 0.001f;
-                        }
-                    }
-                }
-            }
-        }
-        else
-            m_fPlayerAnimationTime -= DeltaT;
-    }
-
-    CSWCCreature* pCharacter = m_pSWParty->GetCharacter(0);
-    CSWCModule* pModule = m_pModule;
-    unsigned long nDay;
-    unsigned long nTime;
-    g_pAppManager->GetClientExoApp()->GetWorldTimer()->GetWorldTime(&nDay, &nTime);
-    if (pModule != NULL && pModule->m_pArea != NULL)
-    {
-        CSWCArea* pArea = pModule->m_pArea;
-        if (!m_bAreaSoundsHeld && m_bSuppressLoadBar)
-            m_bAreaSoundsHeld = TRUE;
-        else if (m_bAreaSoundsHeld && !m_bSuppressLoadBar)
-        {
-            pArea->StartSounds();
-            m_bAreaSoundsHeld = FALSE;
-        }
-        CAurScene* pScene = pArea->m_pScene;
-        if (pScene != NULL && pCharacter != NULL)
-        {
-            if (!m_pGuiInGame->m_nGlobalDialogState)
-                pScene->SetSceneFocus(pCharacter->m_vPosition);
-            else
-                pScene->SetSceneFocus(m_pGuiInGame->GetDialogCameraPosition(TRUE));
-        }
-        if (!g_pAppManager->GetClientExoApp()->GetCaptureEventPlayBack() &&
-            m_nInputClass != INPUT_CLASS_MINIGAME &&
-            !m_pSWGuiManager->PanelExists(m_pGuiInGame->m_pTutorialBox))
-            UpdateCamera(DeltaT);
-        g_starttime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-        m_pClientAIMaster->UpdateState();
-        g_endtime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-        g_AIUpdateTime = (int)(g_endtime - g_starttime) * 0.001f;
-        if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCameraMode == CClientOptions::CAMERA_MODE_NAVIGATE &&
-            g_pAppManager->GetClientExoApp()->GetModule() != NULL &&
-            g_pAppManager->GetClientExoApp()->GetModule()->GetCamera() != NULL)
-            UpdateRoom(g_pAppManager->GetClientExoApp()->GetModule()->GetCamera()->GetPosition());
-        else if (pCharacter != NULL)
-        {
-            if (!m_pGuiInGame->m_nGlobalDialogState)
-                UpdateRoom(pCharacter->m_vDesiredPosition);
-            else
-                UpdateRoom(m_pGuiInGame->GetDialogCameraPosition(FALSE));
-        }
-    }
-    if (m_pGuiInGame != NULL && m_pGuiInGame->m_oidCameraAnimationObject != OBJECT_INVALID)
-    {
-        OBJECT_ID oidServerObject =
-            g_pAppManager->GetServerExoApp()->ClientToServerObjectId(m_pGuiInGame->m_oidCameraAnimationObject);
-        CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidServerObject);
-        if (pObject != NULL && pObject->AsSWSObject() != NULL)
-        {
-            pObject->AsSWSObject()->UpdateDialog();
-            if (pObject->AsSWSObject()->m_bDialogEnded)
-                pObject->AsSWSObject()->DeleteDialog();
-        }
-    }
-    if (m_pGuiInGame != NULL)
-        m_pGuiInGame->UpdateDialog();
-    if ((m_nInputClass == INPUT_CLASS_GAME || m_nInputClass == INPUT_CLASS_FREE_LOOK) &&
-        !m_nAreaNotReadyToDisplay && !m_pGuiInGame->IsGlobalFading() &&
-        !m_pGuiInGame->IsGlobalFadeObscuring())
-    {
-        DoPassiveSelection(DeltaT);
-        UpdateCombatMode();
-    }
-    UpdateHostileHilite((__int64)g_pAppManager->GetClientExoApp()->GetExoAppInternal()->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f);
-    g_starttime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-    if (m_pGuiInGame->GetPendingStatusSummary() && m_nInputClass == INPUT_CLASS_GAME &&
-        !m_nAreaNotReadyToDisplay && !m_pGuiInGame->m_bHoldWorldFadeInForDialog &&
-        !m_pGuiInGame->m_nGlobalDialogState && !m_pGuiInGame->IsGlobalFading() &&
-        !m_pGuiInGame->IsGlobalFadeObscuring())
-    {
-        if (m_fStatusSummaryDelay == 0.0f)
-            m_fStatusSummaryDelay = 0.25f;
-        else
-        {
-            if (DeltaT < 0.25f)
-                m_fStatusSummaryDelay -= DeltaT;
-            if (m_fStatusSummaryDelay <= 0.0f)
-            {
-                m_fStatusSummaryDelay = 0.0f;
-                m_pGuiInGame->ShowStatusSummary();
-            }
-        }
-    }
-    else if (m_fStatusSummaryDelay != 0.0f)
-        m_fStatusSummaryDelay = 0.0f;
-    m_pSWGuiManager->Update(DeltaT);
-    m_pSWGuiManager->SetGuiScale(DeltaT);
-    DeltaT = (__int64)g_pAppManager->GetClientExoApp()->GetExoAppInternal()->m_pPauseTimer->GetSnapshotTimeDifference() / 1000000.0f;
-    m_pSWGuiManager->Draw(DeltaT);
-    DeltaT = m_pSWGuiManager->m_fGuiScale;
-    g_endtime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-    g_GuiUpdateTime = (int)(g_endtime - g_starttime) * 0.001f;
-    g_starttime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-    UpdateRumble(DeltaT);
-    m_pGuiInGame->UpdateControllerPauseState();
-    if (m_nAttackMashTutorialTimer > 0)
-    {
-        unsigned long nElapsed = (unsigned long)(DeltaT * 1000.0f);
-        if (m_nAttackMashTutorialTimer <= nElapsed)
-            m_nAttackMashTutorialTimer = 0;
-        else
-            m_nAttackMashTutorialTimer -= nElapsed;
-    }
-    if (g_pExoSound != NULL)
-        UpdateSoundEngine();
-    g_endtime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
-    g_SndUpdateTime = (int)(g_endtime - g_starttime) * 0.001f;
-    if (m_bScreenShot && g_bEnableScreenCapture)
-    {
-
-        AurSnapshot(m_szScreenShot);
-        m_bScreenShot = FALSE;
-    }
-    if (bAreaReady)
-        m_nAreaNotReadyToDisplay = 0;
-    if (m_fEnemyAutoPauseTimer > 0.0f)
-    {
-        m_fEnemyAutoPauseTimer -= DeltaT;
-        if (m_fEnemyAutoPauseTimer <= 0.0f && !m_nCombatMode)
-            SetAutoPaused(TRUE, CClientExoApp::AUTOPAUSE_ENEMY_SIGHTED);
-    }
-    else if (m_fEnemyAutoPauseDelay > 0.0f)
-        m_fEnemyAutoPauseDelay -= DeltaT;
-    if (m_fEnemyAutoPauseCooldown > 0.0f)
-        m_fEnemyAutoPauseCooldown -= DeltaT;
-    if (m_PauseFlags.m_Bits.m_bTogglePauseAtEndOfFrame)
-    {
-        m_pSWCMessage->SendPlayerToServerInput_TogglePauseRequest();
-        m_pGuiInGame->SetPaused(GetPausedByCombat(), m_nTogglePauseType);
-        m_PauseFlags.m_Bits.m_bTogglePauseAtEndOfFrame = 0;
-    }
-    if (m_nTutorialReason != TUTORIAL_REASON_UNSET)
-    {
-        m_pGuiInGame->ShowTutorialWindow(m_nTutorialReason, m_oidTutorialInstigator, m_oidTutorialTarget, m_nTutorialActionParam);
-        m_nTutorialReason = TUTORIAL_REASON_UNSET;
-    }
-    return m_bExitGame && m_bExitGamePending;
 }
 #endif
 #ifdef _XBOX
@@ -11071,304 +10462,6 @@ void CClientExoAppInternal::UpdateCamera(float fDeltaTime)  // PC 0x005F5E10  Xb
     m_fCameraYawDelta = 0.0f;
     m_fCameraPitchDelta = 0.0f;
     m_pModule->m_bCameraMoved = FALSE;
-}
-#endif
-#ifdef _XBOX
-// PC 0x005F7500  Xbox 0x00025970
-void CClientExoAppInternal::UpdateRumble(float fDeltaTime)
-{
-    float fLeftMagnitude = 0.0f;
-    float fRightMagnitude = 0.0f;
-    CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
-    if (fDeltaTime > 0.0f && pOptions != NULL && pOptions->m_bRumble &&
-        !m_nAreaNotReadyToDisplay &&
-        !m_pGuiInGame->IsGlobalFadeObscuring() &&
-        !m_pGuiInGame->IsGlobalFading() && !GetLoadScreenVisible())
-    {
-        for (int i = m_aRumbleInstances.num - 1; i >= 0; i--)
-        {
-            CSWRumbleInstance& cInstance = m_aRumbleInstances[i];
-            if (cInstance.m_bFirstUpdate)
-                cInstance.m_bFirstUpdate = FALSE;
-            else
-                cInstance.m_fTime += fDeltaTime;
-
-            float fLeft;
-            float fRight;
-            if (!m_aRumblePatterns[cInstance.m_nPattern].GetMagnitudes(
-                    cInstance.m_fTime, fLeft, fRight))
-                m_aRumbleInstances.DelIndex(i);
-            else
-            {
-                fLeftMagnitude = fLeftMagnitude > fLeft ? fLeftMagnitude : fLeft;
-                fRightMagnitude = fRightMagnitude > fRight ? fRightMagnitude : fRight;
-            }
-        }
-    }
-    g_pExoInput->SetRumble(0, fLeftMagnitude, fRightMagnitude,
-                          CLIENT_RUMBLE_DURATION);
-}
-#endif
-#ifdef _XBOX
-// PC 0x00604130  Xbox 0x00034000
-void CClientExoAppInternal::StopServices()
-{
-#ifndef _XBOX
-    ShutDownMoviePlayer();
-#endif
-    if (m_pSWGuiManager->PanelExists(m_pMainMenu))
-        delete m_pMainMenu;
-    m_pMainMenu = NULL;
-    if (m_pStartupPanel != NULL)
-    {
-        delete m_pStartupPanel;
-        m_pStartupPanel = NULL;
-    }
-    if (m_pSoundSetList != NULL)
-    {
-        delete m_pSoundSetList;
-        m_pSoundSetList = NULL;
-    }
-    if (m_pItemDropSounds != NULL)
-    {
-        delete m_pItemDropSounds;
-        m_pItemDropSounds = NULL;
-    }
-    if (m_pModule != NULL)
-    {
-        delete m_pModule;
-        m_pModule = NULL;
-    }
-    if (m_pGameObjectArray != NULL)
-    {
-        delete m_pGameObjectArray;
-        m_pGameObjectArray = NULL;
-    }
-    DestroyWorldJournal();
-    if (m_pImeUI != NULL)
-    {
-
-        m_pImeUI = NULL;
-    }
-    if (m_pGuiInGame != NULL)
-    {
-        m_pGuiInGame->ShutDown();
-        delete m_pGuiInGame;
-        m_pGuiInGame = NULL;
-    }
-    if (m_pSWGuiManager != NULL)
-    {
-        delete m_pSWGuiManager;
-        m_pSWGuiManager = NULL;
-    }
-    if (m_pClientAIMaster != NULL)
-    {
-        delete m_pClientAIMaster;
-        m_pClientAIMaster = NULL;
-    }
-    while (m_lstPlayerList.m_pcExoLinkedListInternal->m_pHead != NULL)
-    {
-        CSWCPlayer* pPlayer = m_lstPlayerList.RemoveHead();
-        if (pPlayer != NULL)
-            delete pPlayer;
-    }
-    if (m_pServerInfo != NULL)
-    {
-        delete m_pServerInfo;
-        m_pServerInfo = NULL;
-    }
-    if (m_pNetLayer != NULL)
-    {
-        m_pNetLayer->ShutDown();
-        delete m_pNetLayer;
-        m_pNetLayer = NULL;
-    }
-    if (g_pExoInput != NULL)
-    {
-        delete g_pExoInput;
-        g_pExoInput = NULL;
-    }
-    if (m_pMenuMusic != NULL)
-    {
-        delete m_pMenuMusic;
-        m_pMenuMusic = NULL;
-    }
-    if (m_pLoadMusic != NULL)
-    {
-        delete m_pLoadMusic;
-        m_pLoadMusic = NULL;
-    }
-    if (g_pExoSound != NULL)
-    {
-        delete g_pExoSound;
-        g_pExoSound = NULL;
-    }
-    if (m_pSWCMessage != NULL)
-    {
-        delete m_pSWCMessage;
-        m_pSWCMessage = NULL;
-    }
-    if (g_pTlkTable != NULL)
-    {
-        delete g_pTlkTable;
-        g_pTlkTable = NULL;
-    }
-    if (m_pSoundSetList != NULL)
-    {
-        delete m_pSoundSetList;
-        m_pSoundSetList = NULL;
-    }
-    if (g_pAuroraInterface != NULL)
-    {
-        delete g_pAuroraInterface;
-        g_pAuroraInterface = NULL;
-    }
-    if (g_pAurora != NULL)
-    {
-        DestroyCAurora();
-        g_pAurora = NULL;
-    }
-    if (g_pExoResMan != NULL)
-    {
-        g_pExoResMan->RemoveResourceDirectory("PORTRAITS:");
-        g_pExoResMan->RemoveResourceDirectory("SERVERVAULT:");
-        g_pExoResMan->RemoveFixedKeyTableFile("HD0:CHITIN");
-        MountDownloadedContent(TRUE, FALSE);
-        g_pExoResMan->RemoveResourceDirectory("OVERRIDE:");
-        g_pExoResMan->RemoveResourceDirectory("HD0:MOVIES");
-        g_pExoResMan->RemoveResourceDirectory("HD0:STREAMMUSIC");
-        g_pExoResMan->RemoveResourceDirectory("HD0:STREAMWAVES");
-        g_pExoResMan->RemoveResourceDirectory("TEMPCLIENT:");
-        if (g_pExoResMan->Exists("GLOBAL", RESTYPE_RIM))
-            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:GLOBAL");
-        if (g_pExoResMan->Exists("GLOBALDX", RESTYPE_RIM))
-            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:GLOBALDX");
-        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
-            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:SUBGLOBAL");
-        if (g_pExoResMan->Exists("SUBGLOBAL", RESTYPE_RIM))
-            g_pExoResMan->RemoveResourceImageFile("RIMSXBOX:SUBGLOBALDX");
-        g_pExoResMan->RemoveResourceDirectory("RIMSXBOX:");
-        if (g_pExoResMan != NULL)
-        {
-            delete g_pExoResMan;
-            g_pExoResMan = NULL;
-        }
-    }
-    if (m_pWorldTimer != NULL)
-    {
-        delete m_pWorldTimer;
-        m_pWorldTimer = NULL;
-    }
-    if (m_pCombatTimer != NULL)
-    {
-        delete m_pCombatTimer;
-        m_pCombatTimer = NULL;
-    }
-    if (m_pPauseTimer != NULL)
-    {
-        delete m_pPauseTimer;
-        m_pPauseTimer = NULL;
-    }
-    if (m_pAnimationTimer != NULL)
-    {
-        delete m_pAnimationTimer;
-        m_pAnimationTimer = NULL;
-    }
-    if (m_pClientOptions != NULL)
-    {
-        delete m_pClientOptions;
-        m_pClientOptions = NULL;
-    }
-    if (m_pClientMsgSysAdmin != NULL)
-    {
-        delete m_pClientMsgSysAdmin;
-        m_pClientMsgSysAdmin = NULL;
-    }
-    if (m_pPlayerControl != NULL)
-        delete m_pPlayerControl;
-#ifdef _XBOX
-    if (m_pMoviePlayer != NULL)
-    {
-        delete m_pMoviePlayer;
-        m_pMoviePlayer = NULL;
-    }
-#endif
-    DestroyQuestJournal();
-    if (m_pCharacterFile != NULL)
-    {
-        delete[] m_pCharacterFile;
-        m_pCharacterFile = NULL;
-    }
-    m_nCharacterFileSize = 0;
-    m_bCharacterFileSubDir = FALSE;
-}
-#endif
-#ifdef _XBOX
-// PC 0x005F5370  Xbox 0x00023C00
-void CClientExoAppInternal::UpdateSoundEngine()
-{
-    if (m_pModule != NULL)
-    {
-        CAurCamera* pCamera = m_pModule->GetCamera();
-        CSWCCreature* pCreature = GetPlayerCreature();
-        if (pCamera != NULL)
-        {
-            CSWMiniGame* pMiniGame = m_pModule->GetMiniGame();
-            if (pMiniGame != NULL && pMiniGame->GetPlayer() != NULL)
-            {
-                Vector vPlayerPosition = pMiniGame->GetPlayer()->GetPosition();
-            }
-            else if (pCreature == NULL)
-                goto RenderSound;
-
-            Vector vPosition;
-            Vector vDirection;
-            Quaternion qOrientation;
-            vPosition = pCamera->GetPosition();
-            qOrientation = pCamera->GetOrientation();
-
-            if (g_fMicPosFromCam < 0.0f)
-                g_fMicPosFromCam = 0.0f;
-            else if (g_fMicPosFromCam > 1.0f)
-                g_fMicPosFromCam = 1.0f;
-
-            if (pCamera != NULL)
-            {
-                CSWCameraOnAStick* pCameraOnAStick =
-                    (CSWCameraOnAStick*)pCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_ONASTICK);
-                if (pCameraOnAStick != NULL)
-                {
-                    Vector vTarget;
-                    vTarget = pCameraOnAStick->GetTargetHeadPosition();
-                    vPosition += g_fMicPosFromCam * (vTarget - vPosition);
-                }
-                else if (pCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_COMBAT) != NULL)
-                {
-                    CSWCCreature* pCharacter = m_pSWParty->GetCharacter(0);
-                    Vector vTarget = pCharacter->m_vPosition;
-                    vTarget.m_fZ += pCharacter->GetHeadHeightOffset();
-                    vPosition += (vTarget - vPosition) * g_fMicPosFromCam;
-                }
-                else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState &&
-                         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_bComputerCameraShot)
-                {
-                    float fMicRange =
-                        g_pAppManager->GetClientExoApp()->GetInGameGui()->m_fComputerCameraMicRange;
-                    vPosition -= qOrientation.zdir() * fMicRange;
-                }
-            }
-
-            g_pExoSound->SetListenerPosition(vPosition);
-            vDirection = qOrientation.zdir();
-            vDirection.m_fX *= -1.0f;
-            vDirection.m_fY *= -1.0f;
-            vDirection.m_fZ *= -1.0f;
-            g_pExoSound->SetListenerOrientation(vDirection, qOrientation.ydir());
-        }
-    }
-RenderSound:
-
-    g_pExoSound->Render();
 }
 #endif
 

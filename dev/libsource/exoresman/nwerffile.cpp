@@ -682,9 +682,7 @@ BOOL CERFFile::WriteHeader()
         time_t tTime = time(NULL);
         struct tm* pTime = localtime(&tTime);
 
-#ifndef _XBOX
         if (pTime != NULL)
-#endif
         {
             m_nBuildYear = pTime->tm_year;
             m_nBuildDay = pTime->tm_yday;
@@ -1042,15 +1040,10 @@ int CERFString::SetText(CExoString& sText)
     }
 
     m_nSize = sText.GetLength();
-#ifdef _XBOX
-    m_pText = new char[m_nSize + 1];
-    EXOXBOXASSERT(m_pText);
-    int nLength = m_nSize;
-#else
     char* pText = new char[m_nSize + 1];
     int nLength = m_nSize;
     m_pText = pText;
-#endif
+    EXOXBOXASSERT(m_pText);
     memcpy(m_pText, sText.CStr(), nLength);
     m_pText[m_nSize] = 0;
     return nLength;

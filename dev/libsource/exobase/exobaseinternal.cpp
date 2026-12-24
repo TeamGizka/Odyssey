@@ -85,11 +85,7 @@ void GetGameVersionInfo()  // PC 0x005E6B10
 // PC 0x005E6D20  Xbox 0x001362B0
 void CExoBaseInternal::CreateResourceExtensionTable()
 {
-#ifdef _XBOX
-    m_nResTypes = 87;
-#else
     m_nResTypes = 88;
-#endif
     m_pnResTypes = new unsigned short[m_nResTypes];
     m_psResTypeNames = new CExoString[m_nResTypes];
 
@@ -265,15 +261,10 @@ void CExoBaseInternal::CreateResourceExtensionTable()
     m_psResTypeNames[84] = "xmv";
     m_pnResTypes[85] = 3011;
     m_psResTypeNames[85] = "xbx";
-#ifdef _XBOX
-    m_pnResTypes[86] = 65535;
-    m_psResTypeNames[86] = "";
-#else
     m_pnResTypes[86] = 14;
     m_psResTypeNames[86] = "log";
     m_pnResTypes[87] = 65535;
     m_psResTypeNames[87] = "";
-#endif
 }
 #ifndef _XBOX
 void CExoBaseInternal::AddAlias(const CExoString& sFile,  // PC 0x005E7760  Xbox 0x00136CD0
@@ -345,11 +336,7 @@ const CExoString& CExoBaseInternal::GetResourceExtension(
         if (m_pnResTypes[i] == resourceType)
             return m_psResTypeNames[i];
     }
-#ifdef _XBOX
-    return m_psResTypeNames[86];
-#else
     return m_psResTypeNames[87];
-#endif
 }
 // PC 0x005E7A40  Xbox 0x00136DD0
 unsigned short CExoBaseInternal::GetResTypeFromExtension(
@@ -360,11 +347,7 @@ unsigned short CExoBaseInternal::GetResTypeFromExtension(
         if (m_psResTypeNames[i].CompareNoCase(extension))
             return m_pnResTypes[i];
     }
-#ifdef _XBOX
-    return m_pnResTypes[86];
-#else
     return m_pnResTypes[87];
-#endif
 }
 #ifndef _XBOX
 void CExoBaseInternal::LoadAliases(const CExoString& sFile)  // PC 0x005E7A90  Xbox 0x00136E20

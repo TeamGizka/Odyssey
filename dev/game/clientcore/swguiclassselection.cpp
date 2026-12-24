@@ -44,12 +44,8 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     g_pAppManager->GetClientExoApp()->ShowLoadScreen(TRUE, FALSE, FALSE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
     {
-#ifdef _XBOX
-        if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM))
-#else
         CResRef cCharGen("CHARGEN");
         if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM))
-#endif
         {
 #ifdef _XBOX
             CExoString sImage("RIMSXBOX:CHARGEN");
@@ -75,11 +71,7 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     StartLoadFromLayout("ClassSel");
 
     C2DA* pPortraits = new C2DA("PORTRAITS", FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(pPortraits->Load2DArray());
-#else
-    pPortraits->Load2DArray();
-#endif
+    EXOXBOXVERIFY(pPortraits->Load2DArray());
     int nRows = pPortraits->GetNumRows();
     CExoArrayList<unsigned long> aFemalePortraits;
     CExoArrayList<unsigned long> aMalePortraits;
@@ -246,15 +238,9 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
 #endif
     SetActiveControl(&m_aCharacters[0].m_btnSelect, FALSE);
     m_sModule = sModule;
-#ifdef _XBOX
-    float fProgress = (float)(nProgress + 1) / LOAD_STEPS;
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-        (int)(fProgress * 100.0f), TRUE);
-#else
     float fProgress = (float)++nProgress / LOAD_STEPS;
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
         (int)(fProgress * 100.0f), TRUE);
-#endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
     delete pPortraits;
 }
@@ -270,12 +256,8 @@ CSWGuiClassSelection::~CSWGuiClassSelection()
         m_aCharacters[i].m_pCreature = NULL;
     }
 
-#ifdef _XBOX
-    if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM))
-#else
     CResRef cCharGen("CHARGEN");
     if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM))
-#endif
     {
         g_pExoResMan->m_bCharGenImageLoaded = 1;
     }
@@ -290,14 +272,8 @@ void CSWGuiClassSelection::OnPanelAdded()
     }
     g_pExoInput->CoolDownEvent(GUIEVENT_B_BUTTON, 500);
     g_pExoInput->CoolDownEvent(GUIEVENT_BACK_BUTTON, 500);
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->HideLoadScreen(TRUE);
-#else
     g_pAppManager->GetClientExoApp()->HideLoadScreen(TRUE, TRUE);
-#endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->GetClientExoApp()->StartMenuMusic(FALSE, CClientExoAppInternal::MENU_MUSIC_VOLUME, CClientExoAppInternal::MENU_MUSIC_PRIORITY_GROUP);
 }
 // PC 0x006DB9B0  Xbox 0x0010D5D0

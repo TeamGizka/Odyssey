@@ -263,11 +263,7 @@ public:
     enum { PLAYBACK_RECORD_LENGTH = 80, PLAYBACK_COMMAND_LENGTH = 64,
            SCREENSHOT_NAME_LENGTH = 16 };
     void PlayBackInputEvents();
-#ifdef _XBOX
-    void HandleInputEvent(int nEvent, int nValue);
-#else
     BOOL HandleInputEvent(int nEvent, int nValue);
-#endif
 
     enum InputEvent
     {
@@ -547,13 +543,9 @@ public:
            CAMERA_EDGE_MIN_PIXELS = 2, CAPTURE_EVENTS_RECORD = 1 };
     void AddDownloadedResources();
     BOOL AttachPatchFiles(BOOL bAttach);
-#ifndef _XBOX
     BOOL StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                        const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                        unsigned long nPlayerId);
-#else
-    void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
-#endif
     void SetEventDescriptions();
     void StopServices();
     enum DoDLResDirParam { DLRESDIR_ADD = 0, DLRESDIR_REMOVE = 1 };
@@ -596,11 +588,7 @@ public:
     BOOL IsPlayerCreature(CSWCCreature* pCreature);
     BOOL StartMovie(const CResRef& cMovie);
     void ShowLoadScreen(BOOL bFade, BOOL bPlayMusic, BOOL bSaving);
-#ifdef _XBOX
-    void HideLoadScreen(BOOL bFade);
-#else
     void HideLoadScreen(BOOL bFade, BOOL bUpdateScreen);
-#endif
     BOOL GetLoadScreenVisible();
     CExoString& SetPlayerCharacterName(const CExoString& sName);
     CExoString& GetPlayerCharacterName();
@@ -608,11 +596,7 @@ public:
     BOOL PlayLoadModuleMovies();
     int PlayMovie(const CExoString& sMovie, int& nResult, BOOL bAnyButtonSkips, BOOL bNoMusic);
     void StallServerCode();
-#ifdef _XBOX
-    int WaitForMovie();
-#else
     int WaitForMovie(int nFlags);
-#endif
     void StopMovie();
     BOOL IsOnExclusionList(OBJECT_ID oidObject);
     void InitializeMoviePlayer();
@@ -660,10 +644,6 @@ public:
 
     void MountDownloadedContent(BOOL bRemove, BOOL bShowProgress);
     void AddCorruptContentMessage();
-#endif
-#ifdef _XBOX
-    void SetLoadMusic(const CExoString& sMusic) { m_sLoadMusic = sMusic; }
-#else
 #endif
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
     void DisplayOptionsLoadError();
@@ -718,9 +698,6 @@ public:
     void DoQuickSave();
     BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                 unsigned char nPartyMembers);
-#ifdef _XBOX
-    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
-#endif
     void HideMovieFadePanel();
     ~CClientExoAppInternal();
     CClientExoAppInternal();

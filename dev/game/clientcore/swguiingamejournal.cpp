@@ -66,14 +66,10 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     m_pLastSelectedItem = NULL;
     m_pQuestItemPanel = new CSWGuiQuestItem(m_pManager);
 
-#ifdef _XBOX
-    StartLoadFromLayout("journal");
-#else
     {
         CResRef cLayout("journal");
         StartLoadFromLayout(cLayout);
     }
-#endif
 #ifdef _XBOX
     InitControl(m_lblSwapText, "LBL_SWAPTEXT", TRUE);
     InitControl(m_lblSwapButton, "LBL_SWAPBUTTON", TRUE);
@@ -452,19 +448,11 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
-#ifdef _XBOX
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
         case GUIEVENT_EXIT:
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(
                     FALSE))
-#endif
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
             break;
         case GUIEVENT_RIGHT_STICK_UP:
@@ -521,9 +509,7 @@ void CSWGuiInGameJournal::OnPanelAdded()
 #ifndef _XBOX
     m_btnExit.HandleMouseOver(FALSE);
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x00646070
 void CSWGuiInGameJournal::OnPanelRemoved()

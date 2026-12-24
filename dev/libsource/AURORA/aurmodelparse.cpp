@@ -333,7 +333,7 @@ void classification(char* sType)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002C0920
-const char* setanimationscale(char* sCommand)
+char* setanimationscale(char* sCommand)
 {
     float fScale = 1.0f;
 
@@ -473,10 +473,8 @@ Model* BinarySearchModel(char* sName, int nFirst, int nLast)
 
 int countnewcontrollers = 0;
 
-#ifndef _XBOX
 int uselastsupermodelname = 0;
 char* lastsupermodelname = 0;
-#endif
 // PC 0x00464880  Xbox 0x002C1E60
 template <> void Parse<char*>(char* sText, List<char*>& lstValues)
 {
@@ -699,13 +697,8 @@ void AddGenericControllerSingle(char* sName, char* sText,
     }
 
     float* pFields = (float*)&key;
-#ifdef _XBOX
-    for (int i = key.m_nValues - 1; i >= 0; i--)
-        ((float*)&key)[i + 1] = ((float*)&key)[i];
-#else
     for (int i = key.m_nValues - 1; i >= 0; i--)
         pFields[i + 1] = pFields[i];
-#endif
     key.m_nValues++;
     key.m_fTime = 0.0f;
 
@@ -877,15 +870,11 @@ void MdlNode::InternalParseField(char* sField)  // PC 0x00465560  Xbox 0x002C276
         }
         else
         {
-#ifdef _XBOX
-            MdlNode* pParent = FindMdlNode(m_pModel, sParent);
-#else
             MdlNode* pParent;
             if (m_pModel == 0)
                 pParent = 0;
             else
                 pParent = FindMdlNode(m_pModel->m_pRootNode, sParent);
-#endif
             m_pParentNode = pParent;
             if (pParent != 0)
                 pParent->m_lChildren.Add(this);
@@ -963,13 +952,9 @@ void MdlNodeEmitter::InternalParseField(char* sField)
 
         if (stricmp("renderorder", firstword(sField)) == 0)
         {
-#ifdef _XBOX
-            Parse(sField + 11, m_nRenderOrder);
-#else
             int nRenderOrder;
             sscanf(sField + 11, "%d", &nRenderOrder);
             m_nRenderOrder = nRenderOrder;
-#endif
         }
         if (stricmp("spawntype", firstword(sField)) == 0)
             Parse(sField + 9, m_nSpawnType);
@@ -990,25 +975,13 @@ void MdlNodeEmitter::InternalParseField(char* sField)
         if (stricmp("loop", firstword(sField)) == 0)
             Parse(sField + 4, m_nLoop);
         if (stricmp("deadspace", firstword(sField)) == 0)
-#ifdef _XBOX
-            Parse(sField + 9, m_fDeadSpace);
-#else
             sscanf(sField + 9, "%f", &m_fDeadSpace);
-#endif
         if (stricmp("twosidedtex", firstword(sField)) == 0)
             Parse(sField + 11, m_nTwoSidedTex);
         if (stricmp("blastRadius", firstword(sField)) == 0)
-#ifdef _XBOX
-            Parse(sField + 11, m_fBlastRadius);
-#else
             sscanf(sField + 11, "%f", &m_fBlastRadius);
-#endif
         if (stricmp("blastLength", firstword(sField)) == 0)
-#ifdef _XBOX
-            Parse(sField + 11, m_fBlastLength);
-#else
             sscanf(sField + 11, "%f", &m_fBlastLength);
-#endif
         if (stricmp("m_bFrameBlending", firstword(sField)) == 0)
             Parse(sField + 16, m_bFrameBlending);
         if (stricmp("m_sDepthTextureName", firstword(sField)) == 0)
@@ -1824,11 +1797,6 @@ int Model::InternalParseField(char* sField)
         Parse(sField + 4, m_vBoundingMax);
     }
 
-#ifdef _XBOX
-    return MaxTree::InternalParseField(sField);
-}
-
-#else
     int nResult = strncmp(sField, "node", 4);
     if (nResult == 0)
     {
@@ -1837,7 +1805,6 @@ int Model::InternalParseField(char* sField)
     return nResult;
 }
 
-#endif
 // PC 0x00469150  Xbox 0x002C6130
 void MdlNodeLight::InternalParseField(char* sField)
 {
@@ -1969,11 +1936,7 @@ void MdlNodeLight::InternalParseField(char* sField)
         }
         if (stricmp("flareradius", firstword(sField)) == 0)
         {
-#ifdef _XBOX
-            Parse(sField + 11, m_fFlareRadius);
-#else
             sscanf(sField + 11, "%f", &m_fFlareRadius);
-#endif
         }
         if (stricmp("fadingLight", firstword(sField)) == 0)
         {
@@ -2173,27 +2136,15 @@ void MdlNodeDanglyMesh::InternalParseField(char* sField)
     {
         if (stricmp("displacement", firstword(sField)) == 0)
         {
-#ifdef _XBOX
-            Parse(sField + 12, m_fDisplacement);
-#else
             sscanf(sField + 12, "%f", &m_fDisplacement);
-#endif
         }
         if (stricmp("period", firstword(sField)) == 0)
         {
-#ifdef _XBOX
-            Parse(sField + 6, m_fPeriod);
-#else
             sscanf(sField + 6, "%f", &m_fPeriod);
-#endif
         }
         if (stricmp("tightness", firstword(sField)) == 0)
         {
-#ifdef _XBOX
-            Parse(sField + 9, m_fTightness);
-#else
             sscanf(sField + 9, "%f", &m_fTightness);
-#endif
         }
         if (stricmp("constraints", firstword(sField)) == 0)
         {
@@ -2210,11 +2161,7 @@ void MdlNodeAnimMesh::InternalParseField(char* sField)
     {
         if (stricmp("sampleperiod", firstword(sField)) == 0)
         {
-#ifdef _XBOX
-            Parse(sField + 12, m_fSamplePeriod);
-#else
             sscanf(sField + 12, "%f", &m_fSamplePeriod);
-#endif
         }
         if (stricmp("animverts", firstword(sField)) == 0)
         {
@@ -2358,11 +2305,6 @@ template <> void List<AurKey<char[32]> >::Insert(AurKey<char[32]> item, int nInd
 }
 #endif
 
-#ifdef _XBOX
-
-int uselastsupermodelname = 0;
-char* lastsupermodelname = 0;
-#endif
 
 // Dead code: not in the PC executable
 // Xbox 0x002C08B0
@@ -2435,7 +2377,7 @@ void ignorefog(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002C1650
-const char* setsupermodel(char* sCommand)
+char* setsupermodel(char* sCommand)
 {
     char sSuperModel[64];
     char sName[64];
@@ -2520,4 +2462,15 @@ Model* FindModel(char* sName)
     }
     return pModel;
 }
+#endif
+
+#ifdef _XBOX
+ConsoleFunc ConFnewanim("newanim", newanim);
+ConsoleFunc ConFnewmodel("newmodel", newmodel);
+ConsoleFunc ConFbeginmodelgeom("beginmodelgeom", beginmodelgeom);
+ConsoleFunc ConFclassification("classification", classification);
+ConsoleFunc ConFsecondaryclassification("secondaryclassification", secondaryclassification);
+ConsoleFunc ConFignorefog("ignorefog", ignorefog);
+ConsoleFunc ConFsetsupermodel("setsupermodel", setsupermodel);
+ConsoleFunc ConFsetanimationscale("setanimationscale", setanimationscale);
 #endif

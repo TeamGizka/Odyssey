@@ -2729,11 +2729,9 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                 if (nObjectType == SW_OBJECT_TYPE_CREATURE)
                     nResult = AsSWSCreature()->AIActionSurrenderToEnemies(pNode);
                 break;
-#ifdef _XBOX
             default:
                 EXOXBOXASSERT(0);
                 break;
-#endif
             }
             if (RenderCombat && AsSWSCreature() != NULL && AsSWSCreature()->GetInParty())
             {

@@ -13,25 +13,12 @@
 // Dead code: not in the PC executable
 void CSWGuiQuickPanel::CancelPanel()
 {
-#ifdef _XBOX
-    if (m_nState == 0 && m_pMainCharGen != NULL)
-    {
-        m_pMainCharGen->SetVisiblePanel(1);
-        m_pMainCharGen->ClearAbilities();
-    }
-    else
-    {
-        m_nState--;
-        SetState(m_nState);
-    }
-#else
     if (m_pMainCharGen != NULL)
     {
         m_pMainCharGen->SetVisiblePanel(1);
         m_pMainCharGen->ClearAbilities();
     }
     SetState(0);
-#endif
 }
 // PC 0x006EFC10  Xbox 0x00127FC0
 void CSWGuiQuickPanel::SetState(int nState)
@@ -138,12 +125,7 @@ void CSWGuiQuickPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
     if (m_nState >= 0)
 #endif
     {
-#ifdef _XBOX
-        BOOL bSelected = pControl->m_bSelected;
-        if (bSelected)
-#else
         if (pControl->m_bSelected)
-#endif
         {
             CSWGuiPortraitCharGen* pPortrait =
                 new CSWGuiPortraitCharGen(m_pManager, m_pCreature);
@@ -232,9 +214,7 @@ void CSWGuiQuickPanel::OnPanelAdded()
 {
     DoQuickStats();
     m_pMainCharGen->AbilitiesChanged();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006F0280  Xbox 0x00128860
 void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
@@ -246,9 +226,6 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_BACK_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
-#ifdef _XBOX
-            CancelPanel();
-#else
             if (m_nState == 0)
             {
                 CancelPanel();
@@ -258,7 +235,6 @@ void CSWGuiQuickPanel::HandleInputEvent(int nEvent, int nState)
                 m_nState--;
                 SetState(m_nState);
             }
-#endif
             break;
         case GUIEVENT_START_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);

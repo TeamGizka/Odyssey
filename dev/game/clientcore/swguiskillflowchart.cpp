@@ -38,34 +38,21 @@ CSWGuiSkillFlow::CSWGuiSkillFlow()
 
     for (i = 0; i < 3; i++)
     {
-#ifdef _XBOX
-        m_aSkills[i].m_cBorder.m_cParams.SetCornerImage("border2d", FALSE);
-        m_aSkills[i].m_cBorder.m_cParams.SetEdgeImage("border1d", FALSE);
-#else
         CResRef cCorner("border2d");
         m_aSkills[i].m_cBorder.m_cParams.SetCornerImage(cCorner, FALSE);
         CResRef cEdge("border1d");
         m_aSkills[i].m_cBorder.m_cParams.SetEdgeImage(cEdge, FALSE);
-#endif
         m_aSkills[i].m_cLeftImage.m_cParams.SetDrawStyle(1);
         m_aSkills[i].m_cLeftImage.m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
-#ifdef _XBOX
-        m_aSkills[i].m_cRightImage.m_cParams.SetImage("lbl_indent", FALSE);
-#else
         CResRef cIndent("lbl_indent");
         m_aSkills[i].m_cRightImage.m_cParams.SetImage(cIndent, FALSE);
-#endif
     }
     for (i = 0; i < 2; i++)
     {
         m_aArrows[i].m_cParams.SetDrawStyle(1);
         m_aArrows[i].m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
-#ifdef _XBOX
-        m_aArrows[i].m_cParams.SetImage("lbl_skarr", FALSE);
-#else
         CResRef cArrow("lbl_skarr");
         m_aArrows[i].m_cParams.SetImage(cArrow, FALSE);
-#endif
     }
     for (i = 0; i < 3; i++)
     {
@@ -441,14 +428,10 @@ CSWGuiSkillInfoBox::CSWGuiSkillInfoBox(CSWGuiManager* pManager)
     {
         EXOLOG("CSWGuiSkillInfoBox::CSWGuiSkillInfoBox() manager %p\n", pManager);
     }
-#ifdef _XBOX
-    StartLoadFromLayout("skillinfo");
-#else
     {
         CResRef resLayout("skillinfo");
         StartLoadFromLayout(resLayout);
     }
-#endif
     InitControl(m_lbSkills, "LB_SKILLS", TRUE);
     InitControl(m_lblMessage, "LBL_MESSAGE", TRUE);
 #ifdef _XBOX

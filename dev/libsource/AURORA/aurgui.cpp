@@ -601,11 +601,6 @@ void CAurGUIStringInternal::SetSizeBoundingRect(float fWidth, float fHeight)
               fHeight);
 }
 
-#ifdef _XBOX
-CAurGUIImage::CAurGUIImage()
-{
-}
-#endif
 
 inline CAurGUIImage::~CAurGUIImage()  // PC 0x00459140  Xbox 0x002C8750
 {
@@ -931,44 +926,6 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         cm_fAlpha = fAlpha;
     }
 
-#ifdef _XBOX
-    unsigned char nCorner0, nCorner1, nCorner2, nCorner3;
-    unsigned char nRotated[4];
-    switch (nFlags & GUI_IMAGE_MAPPING_MASK)
-    {
-    case GUI_IMAGE_MAPPING_MIRRORED:
-        nCorner0 = 1; nCorner1 = 0; nCorner2 = 3; nCorner3 = 2;
-        break;
-    case GUI_IMAGE_MAPPING_REVERSED:
-        nCorner0 = 3; nCorner1 = 2; nCorner2 = 1; nCorner3 = 0;
-        break;
-    case GUI_IMAGE_MAPPING_NORMAL:
-        nCorner0 = 0; nCorner1 = 1; nCorner2 = 2; nCorner3 = 3;
-        break;
-    }
-
-    if (fRotation < 0.0f)
-        fRotation += 360.0f;
-    switch ((int)((fRotation + 45.0f) / 90.0f))
-    {
-    case 0:
-        nRotated[0] = nCorner0; nRotated[1] = nCorner1;
-        nRotated[2] = nCorner2; nRotated[3] = nCorner3;
-        break;
-    case 1:
-        nRotated[nCorner0] = 1; nRotated[nCorner1] = 2;
-        nRotated[nCorner2] = 3; nRotated[nCorner3] = 0;
-        break;
-    case 2:
-        nRotated[nCorner0] = 2; nRotated[nCorner1] = 3;
-        nRotated[nCorner2] = 0; nRotated[nCorner3] = 1;
-        break;
-    case 3:
-        nRotated[nCorner0] = 3; nRotated[nCorner1] = 0;
-        nRotated[nCorner2] = 1; nRotated[nCorner3] = 2;
-        break;
-    }
-#else
     unsigned char nCorner[4];
     unsigned char nRotated[4];
     switch (nFlags & GUI_IMAGE_MAPPING_MASK)
@@ -1005,7 +962,6 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         nRotated[nCorner[2]] = 1; nRotated[nCorner[3]] = 2;
         break;
     }
-#endif
 
 #ifdef _XBOX
     float fHalfU = 0.5f / AsTexture(m_pMaterial->m_pTexture0)->GetWidth();
@@ -1064,14 +1020,10 @@ void CAurGUIImageInternal::DrawBuffered(float fX, float fY, float fWidth,
         roundToInt(nRed, vColor.m_fX * 255.0f);
         roundToInt(nGreen, vColor.m_fY * 255.0f);
         roundToInt(nBlue, vColor.m_fZ * 255.0f);
-#ifdef _XBOX
-        roundToInt(nAlpha, GetViewportAlpha() * fAlpha * 255.0f);
-#else
         float fViewportAlpha = 1.0f;
         for (int i = 0; i <= CAurGUIDraw::cm_nCurrentViewport; i++)
             fViewportAlpha *= CAurGUIDraw::cm_fViewportAlpha[i];
         roundToInt(nAlpha, fViewportAlpha * fAlpha * 255.0f);
-#endif
 #ifdef _XBOX
         int nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
 #else
@@ -1493,13 +1445,8 @@ void CAurGUIImageInternal::Draw(float fAlpha)
          Vector(-1.0f, -1.0f, -1.0f), fAlpha);
 }
 // PC 0x0045B990  Xbox 0x002CB240
-#ifdef _XBOX
-CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont,
-                                             Vector vColor)
-#else
 CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont,
                                              Vector vColor, float fScale)
-#endif
 {
     if (sFont == 0)
     {
@@ -1622,26 +1569,9 @@ void CAurGUIStringInternal::SetFontTexture(char* sFont)
     }
 }
 
-#ifdef _XBOX
-CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont,  // Xbox 0x002CB640
-                                        const Vector& vColor)
-{
-    return new CAurGUIStringInternal(sString, sFont, vColor);
-}
-#else
 CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont,  // PC 0x0045BDF0
                                         const Vector& vColor, float fScale)
 {
     return new CAurGUIStringInternal(sString, sFont, vColor, fScale);
 }
-#endif
 
-#ifdef _XBOX
-CAurGUIDraw::~CAurGUIDraw()  // Xbox 0x002C8710
-{
-}
-// Xbox 0x002C8700
-CAurGUIDraw::CAurGUIDraw()
-{
-}
-#endif

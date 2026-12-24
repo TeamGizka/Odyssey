@@ -51,9 +51,6 @@ CSWSRoom* CSWSArea::GetRoom(const Vector& vPosition, int* pnFace)
 
     for (int nRoom = 0; nRoom < m_nRoomCount; nRoom++)
     {
-#ifdef _XBOX
-        if (DumpRoomBBox) { g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString); g_pExoBase->m_pcExoDebug->FlushScriptLogFile(); }
-#endif
         if (m_pRooms[nRoom].CheckAABBWalkable(vTop, vBottom, hitInfo))
         {
             pRoom = &m_pRooms[nRoom];
@@ -116,7 +113,6 @@ float CSWSArea::ComputePathDistance(int nPoints, float* pfPoints)
 
     return fDistance;
 }
-#ifndef _XBOX
 int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // PC 0x004BB8B0  Xbox 0x0018D8F0
 {
     OBJECT_ID oidObject;
@@ -164,7 +160,6 @@ int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)  // 
     }
     return nCount;
 }
-#endif
 BOOL CSWSArea::EvaluateOverlappingTargets(CPathfindInformation* pPathfind,  // PC 0x004BBA40  Xbox 0x0018DAA0
                                         const Vector& vPosition,
                                         OBJECT_ID oidTarget,
@@ -558,15 +553,9 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
     Vector vFrom = vStart;
     Vector vClippedStart;
     Vector vClippedEnd;
-#ifdef _XBOX
-    if (DumpRoomBBox) { g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString); g_pExoBase->m_pcExoDebug->FlushScriptLogFile(); }
-#endif
     CSWSRoom* pRoom = GetRoom(vFrom, NULL);
     if (DumpRoomBBox)
     {
-#ifdef _XBOX
-        g_pExoBase->m_pcExoDebug->WriteToScriptLogFile(g_pExoBase->m_pcExoDebug->m_sLogString); g_pExoBase->m_pcExoDebug->FlushScriptLogFile();
-#endif
         DumpRoomBBox = 0;
     }
     float fMinHeight = 0.0f;
@@ -621,10 +610,6 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                 else
                 {
                     equal(vClippedStart, vClippedEnd);
-#ifdef _XBOX
-                    CSWSRoom* pNextRoom = &m_pRooms[nRoom]; CResRef cNextRoom = pNextRoom->m_cResRef; CResRef cRoom = pRoom->m_cResRef;
-                    if (cRoom != cNextRoom) {}
-#endif
                     pRoom = &m_pRooms[nRoom];
                     vFrom = vClippedEnd;
                 }
@@ -3136,54 +3121,3 @@ BOOL CSWSArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
     return TRUE;
 }
 
-#ifdef _XBOX
-// PC 0x004BB8B0  Xbox 0x0018D8F0
-int CSWSArea::CountVisibleToPlayers(const Vector& vPosition, int nMaxCount)
-{
-    OBJECT_ID oidObject;
-    int nCount = 0;
-    int nLimit = nMaxCount;
-
-    if (GetFirstObjectInArea(oidObject) == TRUE)
-    {
-        Vector vStart = vPosition;
-        do
-        {
-            if (nCount >= nLimit)
-            {
-                break;
-            }
-            CGameObject* pObject;
-            CServerExoApp* pExoApp = g_pAppManager->GetServerExoApp();
-            if (pExoApp->GetObjectArray()->GetGameObject(oidObject, &pObject) ==
-                    CGameObjectArray::SUCCESS &&
-                pObject->AsSWSCreature() != NULL)
-            {
-                OBJECT_ID oidOwner = m_nId;
-                CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-                if (pServer->GetClientObjectByObjectId(oidOwner) != NULL)
-                {
-                    Vector vEnd = pObject->AsSWSCreature()->m_vPosition;
-                    float fX = vStart.m_fX - vEnd.m_fX;
-                    float fY = vStart.m_fY - vEnd.m_fY;
-                    float fZ = vStart.m_fZ - vEnd.m_fZ;
-                    if (fX * fX + fY * fY + fZ * fZ <= 900.0f)
-                    {
-                        Vector vHit;
-                        vStart.m_fZ += 1.5f;
-                        vEnd.m_fZ += 1.5f;
-                        OBJECT_ID oidHit;
-                        if (ClearLineOfSight(vStart, vEnd, &vHit, &oidHit,
-                                             OBJECT_INVALID, OBJECT_INVALID, FALSE, FALSE) == TRUE)
-                        {
-                            nCount++;
-                        }
-                    }
-                }
-            }
-        } while (GetNextObjectInArea(oidObject) == TRUE);
-        return nCount;
-    }
-    return nCount;
-}
-#endif

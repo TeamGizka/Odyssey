@@ -36,20 +36,6 @@ extern "C" void(__stdcall* glVertexAttribPointerNV)(unsigned int nIndex, int nSi
 #endif
 #ifndef _XBOX
 #include <GL/gl.h>
-#else
-typedef unsigned int GLenum;
-typedef unsigned char GLboolean;
-typedef unsigned int GLbitfield;
-typedef int GLint;
-typedef unsigned int GLuint;
-typedef float GLfloat;
-typedef float GLclampf;
-#define GL_FALSE 0
-#define GL_TRUE 1
-#define GL_LINE_STRIP 0x0003
-#define GL_TRIANGLES 0x0004
-#define GL_LIGHTING_BIT 0x00000040
-#define GL_TEXTURE_BIT 0x00040000
 #endif
 #include <aurlist.h>
 
@@ -74,72 +60,7 @@ int AurMultiTextureAvailable();
 class Vector;
 class Quaternion;
 class CAurTexture;
-#ifdef _XBOX
-
-enum AuroraModelShader
-{
-
-    MODEL_SHADER_BUMP_RESET = 11,
-    MODEL_SHADER_EMLM = 19,
-    MODEL_SHADER_EMLM_DISABLE = 33,
-
-    MODEL_SHADER_NV1X_LIGHTMAP = 22,
-
-    MODEL_SHADER_NV1X_DISABLE = 28,
-
-    MODEL_SHADER_DISABLE = 0,
-    MODEL_SHADER_TEXTURE_FOG = 1,
-    MODEL_SHADER_FOG = 2,
-
-    MODEL_SHADER_ATTENUATED_NORMAL = 3,
-    MODEL_SHADER_DIFFUSE_BUMP = 4,
-    MODEL_SHADER_BUMP = 5,
-
-    MODEL_SHADER_BUMP_LIGHTMAP = 6,
-    MODEL_SHADER_NORMAL_LIGHTMAP = 7,
-    MODEL_SHADER_BUMP_ENVIRONMENT = 8,
-    MODEL_SHADER_BUMP_ENVIRONMENT_LIGHTMAP = 9,
-    MODEL_SHADER_BUMP_DISABLE = 11,
-    MODEL_SHADER_DIFFUSE_BUMP_FOG = 12,
-    MODEL_SHADER_DIFFUSE_BUMP_FOG_ALPHA = 13,
-    MODEL_SHADER_SPECULAR = 14,
-    MODEL_SHADER_SPECULAR_SQUARED = 15,
-    MODEL_SHADER_SPECULAR_FOG = 16,
-    MODEL_SHADER_ENVIRONMENT_FOG = 17,
-
-    MODEL_SHADER_ENVIRONMENT_ONLY = 20,
-    MODEL_SHADER_BUMP_MODULATE = 21,
-    MODEL_SHADER_LIGHTMAP_ONLY = 23,
-    MODEL_SHADER_TEXTURE_SHADER_DISABLE = 24,
-    MODEL_SHADER_TEXTURE_SHADER_BUMP = 25,
-    MODEL_SHADER_TEXTURE_SHADER_LOOKUP = 26,
-    MODEL_SHADER_PRIMARY_COLOR = 27,
-    MODEL_SHADER_TEXTURE_COLOR_FOG = 30,
-
-    MODEL_SHADER_SKIN_BLUR = 30,
-
-    MODEL_SHADER_ENVIRONMENT = 17,
-    MODEL_SHADER_ATI_ENVIRONMENT_FOG = 18,
-
-    MODEL_SHADER_BUMPY_SHINY_ENABLE = 20,
-    MODEL_SHADER_BUMPY_SHINY_DISABLE = 24,
-    MODEL_SHADER_BUMPY_SHINY = 25,
-
-    MODEL_SHADER_BUMP_DIFFUSE = 13,
-
-    MODEL_SHADER_BUMP_SPECULAR = 16,
-
-    MODEL_SHADER_BUMP_MAPPED = 5,
-
-    MODEL_SHADER_LIGHTMAPPED_BUMP_DIFFUSE = 6,
-
-    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR1 = 7,
-    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR2 = 8,
-    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR4 = 9,
-    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR8 = 10
-};
-#else
-
+#ifndef _XBOX
 enum AuroraModelShader
 {
 
@@ -618,9 +539,6 @@ extern const float combinationModeTranslationTable[];
 extern const unsigned int texParamTranslationTable[];
 #ifndef _XBOX
 extern unsigned int enableTranslationTable[];
-#else
-
-extern const unsigned int enableTranslationTable[];
 #endif
 extern const unsigned int fogModeTranslationTable[];
 extern const unsigned int queryTranslationTable[];
@@ -803,14 +721,6 @@ public:
                                 const Plane& plane, const Vector& vNearCap,
                                 const Vector& vFarCap, int nVertices,
                                 RenderVertexV* pVertices);
-#ifdef _XBOX
-
-    static int BuildShadowArray(const Vector& vLight, const float& fRadius,
-                                const Plane& plane, const Vector& vNearCap,
-                                const Vector& vFarCap, int nVertices,
-                                unsigned long nVertexPool, unsigned long nVertexDataOffset,
-                                int nVertexStride);
-#endif
     static void RenderShadowArray(int nVertices, int nEdges, int nPool);
     static void InitExtensions();
     static void RenderGammaCorrection();
@@ -820,12 +730,6 @@ public:
     static void DrawFromVerts(Aurora::AuroraPrimitiveTypes nPrimitive, List<Vector>& lstVertices);
     static void DrawTriangles(List<MaxFace>& lFaces, RenderVertexV* pVertices,
                               RenderVertexC* pColors);
-#ifdef _XBOX
-
-    static void DrawTriangles(int nFaces, List<MaxFace>& lFaces, unsigned long nVertexPool,
-                              int nVertexStride, int nPositionOffset, short nVertices,
-                              RenderVertexC* pColors, unsigned long nVertexDataOffset);
-#endif
     static void RenderObjectsVTQuadUP(RenderVertexVT* pVertices, int nVertices);
     static void RenderObjectsVTQuad(unsigned long nPool, int nVertices);
     static void RenderObjectsVCUP(Aurora::AuroraPrimitiveTypes nPrimitive,
@@ -1754,36 +1658,6 @@ int AurVertexProgramsNVAvailable();
 extern unsigned long* cStandardVP2Declaration;
 extern unsigned long* cBumpyShinyRegularVPDeclaration;
 extern unsigned long* cBumpyShinyLightMappedVPDeclaration;
-#endif
-#ifdef _XBOX
-extern unsigned long cBumpyShinyLightMappedVPDeclaration[];
-extern unsigned long cBumpyShinyRegularVPDeclaration[];
-extern unsigned long cBumpMapVPDeclaration[];
-extern unsigned long cStandardVPDeclaration[];
-extern unsigned long cStandardVP2Declaration[];
-extern unsigned long cEmitterVPDeclaration[];
-extern unsigned long cMotionBlurredVPDeclaration[];
-extern unsigned long cBumpedOutVPDeclaration[];
-extern unsigned long cFogTestVPDeclaration[];
-extern unsigned long cLightProjectionVPDeclaration[];
-extern unsigned long cFogOutputVPDeclaration[];
-extern unsigned long cBumpyShinySkinVPDeclaration[];
-extern unsigned long cSkinVPDeclaration[];
-extern unsigned long cSkinBumpedOutVPDeclaration[];
-extern unsigned long cSkinMotionBlurVPDeclaration[];
-extern unsigned long cSkin3BoneVPDeclaration[];
-extern unsigned long cSkinBumpyVPDeclaration[];
-extern unsigned long cSkinSphereMapVPDeclaration[];
-extern unsigned long cSkinCubeMapVPDeclaration[];
-extern unsigned long cBumpMapOnePassVPDeclaration[];
-extern unsigned long cBumpMapDiffuseVPDeclaration[];
-extern unsigned long cBumpMapSpecularVPDeclaration[];
-extern unsigned long cSkinFogOutputVPDeclaration[];
-extern unsigned long cBlurVPDeclaration[];
-extern unsigned long cShadowTriMeshVariantVPDeclaration[];
-extern unsigned long cSkinShadowVPDeclaration[];
-extern char cEmitterVP[];
-extern char cShadowTriMeshVP[];
 #endif
 
 extern VertexProgram* g_pBumpyShinyPass1;

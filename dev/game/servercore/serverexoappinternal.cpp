@@ -524,15 +524,10 @@ BOOL CServerExoAppInternal::SendCharacterQuery(CSWSPlayer* pPlayer)
 // PC 0x004B30D0  Xbox 0x00216F60
 int UpdateLoadScreen(int nCurrent, int nTotal, int nBase, int nRange)
 {
-#ifdef _XBOX
-    GetClientExoApp()->SetLoadBarProgress(
-        (int)((float)nCurrent / (float)nTotal * (float)nRange) + nBase, FALSE);
-#else
     GetClientExoApp()->SetLoadBarProgress(
         nBase + (unsigned __int64)((double)nCurrent / (double)nTotal *
                                    (double)nRange),
         FALSE);
-#endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
     return 0;
 }
@@ -599,11 +594,9 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
     pGFF->WriteFieldCExoString(&stSaveInfo, sAreaName, "AREANAME");
     pGFF->WriteFieldCExoString(&stSaveInfo, sModuleName, "LASTMODULE");
     pGFF->WriteFieldDWORD(&stSaveInfo, m_partyTable.GetTotalPlayedSeconds(), "TIMEPLAYED");
-#ifndef _XBOX
     BOOL bCheatUsed = m_partyTable.m_bCheatUsed;
     pGFF->WriteFieldBYTE(&stSaveInfo, bCheatUsed, "CHEATUSED");
     pGFF->WriteFieldCExoString(&stSaveInfo, m_sSaveGameName, "SAVEGAMENAME");
-#endif
     pGFF->WriteFieldBYTE(&stSaveInfo,
         g_pAppManager->GetClientExoApp()->GetGamePlayHint(), "GAMEPLAYHINT");
     pGFF->WriteFieldBYTE(&stSaveInfo,
@@ -664,11 +657,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004B3110  Xbox 0x00216
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(100, FALSE);
     UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE);
-#else
     g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE, FALSE);
-#endif
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection == 0)
     {
         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState != 0)
@@ -745,13 +734,8 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004B3A
         }
         else
         {
-#ifdef _XBOX
-            OBJECT_ID oidArea = pCreature->m_oidDesiredArea;
-            pArea = g_pAppManager->GetServerExoApp()->GetAreaByGameObjectID(oidArea);
-#else
             pArea = g_pAppManager->m_pServerExoApp->GetAreaByGameObjectID(
                 pCreature->m_oidDesiredArea);
-#endif
         }
     }
 
@@ -1367,7 +1351,6 @@ BOOL CServerExoAppInternal::IsActionsPending(OBJECT_ID oidObject)
     }
     return FALSE;
 }
-#ifndef _XBOX
 BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
     OBJECT_ID oidObject, const Vector& vPosition)
 {
@@ -1398,18 +1381,11 @@ BOOL CServerExoAppInternal::TestSafeLocation(  // PC 0x004B4D70
     return GetAreaByGameObjectID(oidArea)
         ->TestSafeLocationPoint(vPosition, pPathfind);
 }
-#endif
 
 // PC 0x004B4DF0  Xbox 0x00219BC0
-#ifdef _XBOX
-BOOL CServerExoAppInternal::ComputeSafeLocation(
-    Vector vPosition, float fRadius, OBJECT_ID oidObject,
-    BOOL bCheckLine, Vector* pvSafe)
-#else
 BOOL CServerExoAppInternal::ComputeSafeLocation(
     const Vector& vPosition, float fRadius, OBJECT_ID oidObject,
     BOOL bCheckLine, Vector* pvSafe)
-#endif
 {
     CGameObjectArray* pObjectArray = m_pObjectArray;
     CGameObject* pObject = NULL;
@@ -1498,11 +1474,7 @@ void CServerExoAppInternal::ForceRunAreaOnExitScripts()
 }
 
 // PC 0x004B4FF0  Xbox 0x00219DC0
-#ifdef _XBOX
-Vector CServerExoAppInternal::GetNormalOfPoint(Vector vPosition)
-#else
 Vector CServerExoAppInternal::GetNormalOfPoint(const Vector& vPosition)
-#endif
 {
     CSWSModule* pModule;
     CSWSRoom* pRoom;
@@ -1778,6 +1750,7 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // PC 0x004B58A0  Xbo
     m_bAutoSaveTimerExpired = FALSE;
     return TRUE;
 }
+#endif
 // PC 0x004B5C50  Xbox 0x0021C010
 BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess)
 {
@@ -1860,7 +1833,6 @@ BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSucce
     }
     return TRUE;
 }
-#endif
 BOOL CServerExoAppInternal::LoadPrimaryPlayer(CSWSPlayer* pPlayer)  // PC 0x004B5F50  Xbox 0x0021C360
 {
 
@@ -2150,15 +2122,9 @@ void CServerExoAppInternal::TempDeathUpdate()
                     Vector vDistance = pMember->m_vPosition - vLeader;
                     if (vDistance * vDistance > SERVER_TEMP_DEATH_MAX_DISTANCE_SQUARED)
                     {
-#ifdef _XBOX
-                        CSWParty* pMemberParty = g_pAppManager->GetClientExoApp()->GetSWParty();
                         EXOXBOXASSERT(nMember >= 0 && nMember < 3);
-                        Vector vPosition = pMemberParty
-                            ->m_aPartyMemberData[nMember].m_vFormationPosition;
-#else
                         Vector vPosition = g_pAppManager->GetClientExoApp()->GetSWParty()
                             ->m_aPartyMemberData[nMember].m_vFormationPosition;
-#endif
                         g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
                             vPosition, SERVER_TEMP_DEATH_SAFE_RADIUS,
                             pMember->GetId(), FALSE, &vPosition);
@@ -2234,15 +2200,10 @@ CSWSModule* CServerExoAppInternal::GetModule()
     oidModule = m_oidModule;
     if (m_oidLastModuleFound != oidModule)
     {
-#ifdef _XBOX
-        pFoundObject = NULL;
-        EXOXBOXASSERT(m_pObjectArray);
-        m_pObjectArray->GetGameObject(m_oidModule, &pFoundObject);
-#else
         pObjectArray = m_pObjectArray;
         pFoundObject = NULL;
+        EXOXBOXASSERT(pObjectArray);
         pObjectArray->GetGameObject(oidModule, &pFoundObject);
-#endif
         pObject = pFoundObject;
         if (pFoundObject != NULL)
         {
@@ -2768,13 +2729,6 @@ void CServerExoAppInternal::StopServices()
     EXOLOG("[%s] Server Shutting Down\n", sTimestamp.CStr());
     Shutdown(FALSE);
 
-#ifdef _XBOX
-    if (m_pVirtualMachineCommands != NULL)
-    {
-        delete m_pVirtualMachineCommands;
-        m_pVirtualMachineCommands = NULL;
-    }
-#endif
     if (m_pObjectArray != NULL)
     {
         delete m_pObjectArray;
@@ -2807,13 +2761,11 @@ void CServerExoAppInternal::StopServices()
         delete g_pVirtualMachine;
         g_pVirtualMachine = NULL;
     }
-#ifndef _XBOX
     if (m_pVirtualMachineCommands != NULL)
     {
         delete m_pVirtualMachineCommands;
         m_pVirtualMachineCommands = NULL;
     }
-#endif
     if (g_pScriptCompiler != NULL)
     {
         delete g_pScriptCompiler;
@@ -2918,12 +2870,8 @@ void CServerExoAppInternal::ReprocessExclusionListActions(unsigned char nPauseTy
     }
 }
 // PC 0x004B95B0  Xbox 0x0021EB30
-#ifdef _XBOX
-BOOL CServerExoAppInternal::LoadModule(CExoString sModule, CSWSPlayer* pPlayer)
-#else
 BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
                                      CSWSPlayer* pPlayer)
-#endif
 {
     unsigned __int64 nFreeBytes;
     CSWSModule* pModule = GetModule();
@@ -2939,11 +2887,7 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
 
         g_pExoBase->m_pcExoDebug->GetCurrentTimestamp(sTimestamp);
 
-#ifdef _XBOX
-        EXOLOG("[%s] Loading Module: %s\n", sTimestamp.CStr(), sModule.CStr());
-#else
         EXOLOG("Loading Module: %s [%s]\n", sModule.CStr(), sTimestamp.CStr());
-#endif
 
         if (m_bLoadingModule != TRUE)
         {
@@ -3112,15 +3056,9 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
             if (nFileSize > nFreeBytes)
             {
                 CSWSMessage* pMessage = m_pSWSMessage;
-#ifdef _XBOX
-                EXOXBOXASSERT(pMessage->SendServerToPlayerSaveLoad_Status(
-                    pPlayer, CSWSMessage::SAVELOAD_STATUS_LOAD_FAILED,
-                    CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE));
-#else
                 pMessage->SendServerToPlayerSaveLoad_Status(
                     pPlayer, CSWSMessage::SAVELOAD_STATUS_LOAD_FAILED,
                     CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE);
-#endif
                 return FALSE;
             }
         }
@@ -4367,10 +4305,8 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
     pGFF->WriteFieldCExoString(&cRoot, sAreaName, "AREANAME");
     pGFF->WriteFieldCExoString(&cRoot, sModule, "LASTMODULE");
     pGFF->WriteFieldDWORD(&cRoot, m_partyTable.GetTotalPlayedSeconds(), "TIMEPLAYED");
-#ifndef _XBOX
     BOOL bCheatUsed = m_partyTable.m_bCheatUsed;
     pGFF->WriteFieldBYTE(&cRoot, bCheatUsed, "CHEATUSED");
-#endif
     pGFF->WriteFieldBYTE(&cRoot, 1, "PCAUTOSAVE");
     pGFF->WriteFieldCExoString(&cRoot, sBMPResRef, "SCREENSHOT");
     pGFF->WriteFieldBYTE(&cRoot, g_pAppManager->GetClientExoApp()->GetGamePlayHint(),
@@ -5241,7 +5177,7 @@ void CServerExoAppInternal::StallEventSaveGame()
         Sleep(3000 - (nEndTime - nStartTime));
     }
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-    g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE);
+    g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE, TRUE);
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection == 0)
     {
         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState != 0)
@@ -5345,99 +5281,6 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,
     return TRUE;
 }
 
-#include "nwsparty.h"
-// PC 0x004B5C50  Xbox 0x0021C010
-BOOL CServerExoAppInternal::LoadCharacterFinish(CSWSPlayer* pPlayer, BOOL bSuccess)
-{
-    CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
-    CScriptEvent* pEnterEvent = new CScriptEvent;
-    CScriptEvent* pDeathEvent = NULL;
-    int nHead;
-
-    char nLoginState = pPlayer->m_nLoginState;
-    if (nLoginState != 1)
-    {
-        pPlayer->m_nLoginState = CSWSPlayer::LOGIN_STATE_LOGIN_CONFIRMED;
-        m_pSWSMessage->SendServerToPlayerLogin_Confirm(pPlayer->GetPlayerId());
-        m_pSWSMessage->SendServerToPlayerModule_Info(pPlayer->GetPlayerId());
-    }
-    if (bSuccess && pPlayer->m_nModulePlayerIndex != -1)
-    {
-        if (g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bOnePartyOnly == TRUE &&
-            pPlayer->GetGameObject() != NULL)
-        {
-            CSWSCreature* pOldCreature = pPlayer->GetGameObject()->AsSWSCreature();
-            if (pOldCreature != NULL && pOldCreature->GetFaction() != NULL)
-            {
-                pOldCreature->GetFaction()->RemoveMember(pOldCreature->GetId());
-            }
-        }
-        CSWSObject* pObject = pPlayer->GetGameObject();
-        if (pObject != NULL)
-            delete pObject;
-        pPlayer->LoadCharacterFromIFO(pPlayer->m_nModulePlayerIndex, TRUE, TRUE);
-    }
-
-    pEnterEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_PLAYER_ENTER;
-    if (pPlayer->GetGameObject() != NULL)
-    {
-        if (pPlayer->GetGameObject()->AsSWSCreature()->GetDead() == TRUE ||
-            pPlayer->GetGameObject()->AsSWSCreature()->GetDeadTemp() == TRUE)
-        {
-            pDeathEvent = new CScriptEvent;
-            pDeathEvent->m_nType = CSWSSCRIPTEVENT_EVENTTYPE_ON_DEATH;
-        }
-        pEnterEvent->SetObjectID(0, pPlayer->GetGameObject()->GetId());
-
-        CSWSMessage* pMessage =
-            g_pAppManager->GetServerExoApp()->GetSWSMessage();
-        CExoLinkedList<CSWSClient>* pPlayers =
-            g_pAppManager->GetServerExoApp()->GetPlayerList();
-        CSWSCreature* pCreature =
-            pPlayer->GetGameObject()->AsSWSCreature();
-        CExoLinkedListNode* pNode = pPlayers->GetHeadPos();
-        while (pNode != NULL)
-        {
-            CSWSPlayer* pOtherPlayer = (CSWSPlayer*)pPlayers->GetAtPos(pNode);
-            if (pOtherPlayer != NULL &&
-                pOtherPlayer->m_bPlayModuleListingCharacters &&
-                pMessage != NULL)
-                pMessage->SendServerToPlayerPlayModuleCharacterListResponse(
-                    pOtherPlayer->GetPlayerId(), pCreature->GetId(), TRUE);
-            pPlayers->GetNext(pNode);
-        }
-    }
-    else
-    {
-        pEnterEvent->SetObjectID(0, OBJECT_INVALID);
-    }
-
-    if (pModule != NULL)
-    {
-        g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-            0, 0, pPlayer->GetPlayerId(), pModule->GetId(),
-            CServerAIMaster::EVENT_SIGNAL_EVENT, pEnterEvent);
-        if (pDeathEvent != NULL)
-            g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
-                0, 0, pPlayer->GetGameObject()->GetId(), pModule->GetId(),
-                CServerAIMaster::EVENT_SIGNAL_EVENT, pDeathEvent);
-
-        OBJECT_ID oidPC = pPlayer->m_oidPCObject;
-        CSWSCreature* pCreature =
-            g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidPC);
-        if (pCreature != NULL)
-        {
-            if (&pCreature->m_cAppearanceInfo != NULL)
-            {
-                g_pRules->Get2DArrays()->GetAppearance()->GetINTEntry(
-                    pCreature->m_cAppearanceInfo.m_nAppearance, "NORMALHEAD", &nHead);
-                pModule->GetArea()->EnforceNoPCHeadCloning(nHead);
-            }
-        }
-    }
-    return TRUE;
-}
-
 #include <stdlib.h>
 #include "aurconsole.h"
 
@@ -5493,37 +5336,6 @@ static char* warpforward(char* szValue)
 }
 #ifdef _XBOX
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
-// Xbox 0x00219B40
-BOOL CServerExoAppInternal::TestSafeLocation(
-    OBJECT_ID oidObject, Vector vPosition)
-{
-    CGameObjectArray* pObjectArray = m_pObjectArray;
-    CGameObject* pObject = NULL;
-    CSWSCreature* pCreature;
-
-    if (pObjectArray->GetGameObject(oidObject, &pObject) !=
-        CGameObjectArray::SUCCESS)
-    {
-        return FALSE;
-    }
-    if (pObject == NULL)
-    {
-        return FALSE;
-    }
-    if (pObject->m_nObjectType != CGameObject::OBJECT_TYPE_CREATURE)
-    {
-        return FALSE;
-    }
-    pCreature = pObject->AsSWSCreature();
-    if (pCreature == NULL)
-    {
-        return FALSE;
-    }
-    CPathfindInformation* pPathfind = pCreature->GetPathfindInformation();
-    OBJECT_ID oidArea = pCreature->m_oidArea;
-    return GetAreaByGameObjectID(oidArea)
-        ->TestSafeLocationPoint(vPosition, pPathfind);
-}
 #endif
 // Dead code: not in the PC executable
 void CServerExoAppInternal::UpdateClientsForObject(OBJECT_ID oidObject)

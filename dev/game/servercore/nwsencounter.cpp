@@ -57,7 +57,6 @@ BOOL CSWSEncounter::LineSegmentIntersectActivateArea(const Vector& vStart,
     }
     return FALSE;
 }
-#ifndef _XBOX
 BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // PC 0x00590090  Xbox 0x0023E8B0
 {
     int nIntersections = 0;
@@ -121,7 +120,6 @@ BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)  // PC 0x00590090
 
     return nIntersections % 2 == 1;
 }
-#endif
 CEncounterListEntry& CEncounterListEntry::operator=(  // PC 0x00590250  Xbox 0x0023EA80
     const CEncounterListEntry& other)
 {
@@ -353,13 +351,8 @@ void CSWSEncounter::SetDifficulty(int nDifficulty)
 {
     NWSENCOUNTER_TRACE();
     float fDifficulty = 0.0f;
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForEncounterDifficulty = g_pRules->m_p2DArrays;
-    EXOXBOXASSERT(pArraysForEncounterDifficulty->m_pEncounterDifficulty);
-    C2DA* pDifficulty = pArraysForEncounterDifficulty->m_pEncounterDifficulty;
-#else
+    EXOXBOXASSERT(g_pRules->m_p2DArrays->m_pEncounterDifficulty);
     C2DA* pDifficulty = g_pRules->m_p2DArrays->m_pEncounterDifficulty;
-#endif
 
     if (pDifficulty != NULL)
     {
@@ -868,13 +861,8 @@ BOOL CSWSEncounter::ReadEncounterFromGff(CResGFF* pRes, CResStruct* pStruct,
     m_nDifficultyIndex = pRes->ReadFieldINT(pStruct, "DifficultyIndex", bSuccess, -1);
     EXOXBOXASSERT(m_nDifficultyIndex != -1);
 
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForEncounterDifficulty = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForEncounterDifficulty->m_pEncounterDifficulty);
-    C2DA* pDifficulty = pArraysForEncounterDifficulty->m_pEncounterDifficulty;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pEncounterDifficulty);
     C2DA* pDifficulty = g_pRules->Get2DArrays()->m_pEncounterDifficulty;
-#endif
     if (pDifficulty != NULL)
     {
         pDifficulty->GetINTEntry(m_nDifficultyIndex, "VALUE", &m_nDifficulty);
@@ -1099,13 +1087,8 @@ void CSWSEncounter::CalculateSpawnPool(float fChallengeRating)
 // PC 0x00593270  Xbox 0x00241BE0
 void CSWSEncounter::LoadFractionalCRData()
 {
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForFractionalCR = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForFractionalCR->m_pFractionalCR);
-    C2DA* pFractionalCR = pArraysForFractionalCR->m_pFractionalCR;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFractionalCR);
     C2DA* pFractionalCR = g_pRules->Get2DArrays()->m_pFractionalCR;
-#endif
 
     if (pFractionalCR != NULL)
     {
@@ -1824,67 +1807,3 @@ void CSWSEncounter::SetActive(BOOL bActive)
     }
 }
 
-#ifdef _XBOX
-// PC 0x00590090  Xbox 0x0023E8B0
-BOOL CSWSEncounter::GetInActivateArea(const Vector& vPosition)
-{
-    int nIntersections = 0;
-    int nIndex = 0;
-    int nLast = m_nActivateAreaVertexCount - 1;
-
-    for (nIndex = 0; nIndex < m_nActivateAreaVertexCount; nIndex++)
-    {
-        int nFirst = m_pActivateAreaIndices[nIndex];
-        int nSecond = m_pActivateAreaIndices[nIndex != nLast ? nIndex + 1 : 0];
-
-        if (m_pvActivateVertices[nSecond].m_fX != m_pvActivateVertices[nFirst].m_fX)
-        {
-            float fY = m_pvActivateVertices[nFirst].m_fY;
-            fY = fY - (m_pvActivateVertices[nFirst].m_fX - vPosition.m_fX) *
-                ((m_pvActivateVertices[nSecond].m_fY - fY) /
-                 (m_pvActivateVertices[nSecond].m_fX - m_pvActivateVertices[nFirst].m_fX));
-
-            if (fY > vPosition.m_fY)
-            {
-                float fX = vPosition.m_fX;
-                if (fabs(m_pvActivateVertices[nSecond].m_fY - m_pvActivateVertices[nFirst].m_fY) >
-                    fabs(m_pvActivateVertices[nSecond].m_fX - m_pvActivateVertices[nFirst].m_fX))
-                {
-                    if (m_pvActivateVertices[nSecond].m_fY > m_pvActivateVertices[nFirst].m_fY)
-                    {
-                        if (fY >= m_pvActivateVertices[nFirst].m_fY && fY < m_pvActivateVertices[nSecond].m_fY)
-                            nIntersections++;
-                    }
-                    else if (m_pvActivateVertices[nFirst].m_fY > m_pvActivateVertices[nSecond].m_fY &&
-                             fY > m_pvActivateVertices[nSecond].m_fY && fY <= m_pvActivateVertices[nFirst].m_fY)
-                    {
-                        nIntersections++;
-                    }
-                }
-                else
-                {
-                    if (m_pvActivateVertices[nSecond].m_fX > m_pvActivateVertices[nFirst].m_fX)
-                    {
-                        if (fX >= m_pvActivateVertices[nFirst].m_fX && fX < m_pvActivateVertices[nSecond].m_fX)
-                            nIntersections++;
-                    }
-                    else if (m_pvActivateVertices[nFirst].m_fX > m_pvActivateVertices[nSecond].m_fX &&
-                             fX > m_pvActivateVertices[nSecond].m_fX && fX <= m_pvActivateVertices[nFirst].m_fX)
-                    {
-                        nIntersections++;
-                    }
-                }
-            }
-        }
-
-        if (m_pvActivateVertices[nSecond].m_fX == vPosition.m_fX &&
-            (m_pvActivateVertices[nSecond].m_fY > vPosition.m_fY ||
-             m_pvActivateVertices[nFirst].m_fY >= vPosition.m_fY))
-        {
-            nIntersections++;
-        }
-    }
-
-    return nIntersections % 2 == 1;
-}
-#endif

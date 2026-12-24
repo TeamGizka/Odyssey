@@ -1447,11 +1447,7 @@ CExoArrayList<CExoInputEvent> CExoInputInternal::GetEvents(int& nEvents, int nEv
         return CExoArrayList<CExoInputEvent>();
     if (nEventClass >= 6)
     {
-#ifdef _XBOX
-        g_pExoBase->m_pcExoDebug->Warning(1381, "exoinputinternal.cpp",
-#else
         g_pExoBase->m_pcExoDebug->Warning(1483, "exoinputinternal.cpp",
-#endif
             "CExoInputInternal::GetEvents() Invalid InputClass parameter");
         return CExoArrayList<CExoInputEvent>();
     }
@@ -1875,9 +1871,7 @@ void CExoInputInternal::EndAttemptedBind()
 {
     m_pRawInput->m_bBindEnded = TRUE;
 }
-#endif
 
-#ifdef _XBOX
 // PC 0x005DFD80  Xbox 0x0013A670
 float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,
                                      unsigned long nControl,
@@ -1899,9 +1893,7 @@ float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,
 
     return fResult;
 }
-#endif
 
-#ifdef _XBOX
 // Xbox 0x0013B1B0
 CExoInputInternal::CExoInputInternal()
 {

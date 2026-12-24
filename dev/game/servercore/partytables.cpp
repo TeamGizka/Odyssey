@@ -626,7 +626,6 @@ void CSWPartyTable::Save(const CExoString& sAlias, BOOL bSaveMembers)
 // PC 0x00563200  Xbox 0x001648F0
 void CSWPartyTable::ClearTable()
 {
-#ifndef _XBOX
     m_nGold = 0;
     m_nGameInProgress = 0;
     m_nControlledNPC = NPC_PLAYER;
@@ -654,7 +653,6 @@ void CSWPartyTable::ClearTable()
         delete m_pPartyItems;
         m_pPartyItems = NULL;
     }
-#endif
 
     m_nNumMembers = 0;
     m_nAIState = 0;
@@ -669,16 +667,6 @@ void CSWPartyTable::ClearTable()
         m_aoidNPC[i] = OBJECT_INVALID;
     }
 
-#ifdef _XBOX
-    for (int i = 0; i < 5; i++)
-    {
-        m_anPazaakCards[i] = 2;
-    }
-    for (int i = 5; i < 18; i++)
-    {
-        m_anPazaakCards[i] = 0;
-    }
-#else
     m_anPazaakCards[0] = 2;
     m_anPazaakCards[1] = 2;
     m_anPazaakCards[2] = 2;
@@ -688,7 +676,6 @@ void CSWPartyTable::ClearTable()
     {
         m_anPazaakCards[i] = 0;
     }
-#endif
     for (int i = 0; i < 10; i++)
     {
         m_anPazaakSideDeck[i] = -1;
@@ -1120,26 +1107,6 @@ CSWPartyTable::CSWPartyTable()
 {
     m_pPartyItems = NULL;
     m_pPartyJournal = NULL;
-#ifdef _XBOX
-    m_nGold = 0;
-    m_nGameInProgress = 0;
-    m_nControlledNPC = NPC_PLAYER;
-    m_nXPPool = 0;
-    m_nReturnFlag = 1;
-    m_nReturnStrref = GUI_STRREF_RETURN_TO_SPACEPORT;
-    m_nReturnTitleStrref = GUI_STRREF_RETURN_TO_EBON_HAWK;
-    m_nPlayedSeconds = 0;
-    m_bSkipPartyPositioning = FALSE;
-
-    for (int i = 0; i < 16; i++)
-    {
-        m_abPlanetAvailable[i] = 0;
-        m_abPlanetSelectable[i] = 0;
-    }
-
-    m_nSelectedPlanet = -1;
-    m_bSoloMode = FALSE;
-#endif
     ClearTable();
 }
 // PC 0x00563D40  Xbox 0x00165480

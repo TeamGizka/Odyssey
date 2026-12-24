@@ -107,11 +107,7 @@ void CAuroraInterface::ReleaseRaster(void* pRaster, int nWidth, int nHeight,
                                                        nDataSize + nTXISize +
                                                        sizeof(unsigned long));
         }
-#ifdef _XBOX
-        if (pTrailer->nType == 3006)
-#else
         if (pTrailer->nType == RESTYPE_TPC)
-#endif
         {
             ReleaseProcessedTextureInternal(pTrailer->pOwner);
             return;
@@ -275,11 +271,7 @@ void CAuroraInterface::ReleaseResource(void* pResource, int nSize)
         pData += 3;
         nTextureType = *(unsigned short*)pData;
         pData += sizeof(unsigned short);
-#ifdef _XBOX
-        if (nTextureType >= 3006 && nTextureType <= 3007)
-#else
         if (nTextureType >= 3006 && nTextureType <= RESTYPE_TPC)
-#endif
         {
             ReleaseProcessedTextureInternal(*(CAuroraProcessedTexture**)pData);
         }

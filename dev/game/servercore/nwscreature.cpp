@@ -1423,9 +1423,6 @@ BOOL CSWSCreature::AddMoveToPointActionToFront(
     float fRange, float fTimeout, BOOL bUsePath, int nMovementRate, int nMovementOption, BOOL bClientMoving, BOOL bStraightLine, BOOL bUsePoint,
     const Vector& vOrientation, unsigned long nForceDay, unsigned long nForceTime, BOOL bStopAtUseRange)
 {
-#ifdef _XBOX
-    m_nMoveToPointElapsed = -1;
-#endif
     int nMoveFlags = bRun | (bUsePath << MOVE_USE_PATH_SHIFT);
     if (fTimeout != 0.0f)
     {
@@ -1469,9 +1466,6 @@ BOOL CSWSCreature::AddMoveToPointAction(
     unsigned short nGroupId, const Vector& vPosition, OBJECT_ID oidArea, OBJECT_ID oidTarget, BOOL bRun, float fRange, float fTimeout,
     BOOL bUsePath, int nMovementRate, int nMovementOption, BOOL bClientMoving, BOOL bStraightLine, BOOL bUsePoint, const Vector& vOrientation, unsigned long nForceDay, unsigned long nForceTime, BOOL bStopAtUseRange)
 {
-#ifdef _XBOX
-    m_nMoveToPointElapsed = -1;
-#endif
     CPathfindInformation* pPathfind;
 
     int nFlags = bRun | (bUsePath << 1);
@@ -1755,11 +1749,7 @@ BOOL CSWSCreature::AddItemCastSpellActions(OBJECT_ID oidItem,
                     pClient->ServerToClientObjectId(GetId()));
                 if (nIndex >= 0)
                 {
-#ifdef _XBOX
-                    CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nIndex); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#else
                     CSWParty* pParty = pClient->GetSWParty(); pParty->m_aPartyMemberData[nIndex].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#endif
                 }
             }
         }
@@ -2087,11 +2077,7 @@ BOOL CSWSCreature::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
                 int nIndex = pClient->GetSWParty()->GetIndex(oidClient);
                 if (nIndex >= 0)
                 {
-#ifdef _XBOX
-                    CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nIndex); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#else
                     CSWParty* pParty = pClient->GetSWParty(); pParty->m_aPartyMemberData[nIndex].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#endif
                 }
             }
         }
@@ -2696,13 +2682,8 @@ void CSWSCreature::AIUpdate()
     {
         BOOL bRegenerate = !m_bCombatState || m_nItemUseState == COMBAT_STATE_EQUIPMENT;
         float fHealthRate = 0.0f;
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForRegeneration = g_pRules->m_p2DArrays;
-        EXOXBOXASSERT(pArraysForRegeneration->m_pRegeneration);
-        pArraysForRegeneration->m_pRegeneration->GetFLOATEntry(bRegenerate,
-#else
+        EXOXBOXASSERT(g_pRules->m_p2DArrays->m_pRegeneration);
         g_pRules->m_p2DArrays->m_pRegeneration->GetFLOATEntry(bRegenerate,
-#endif
             CTwoDimArrays::COL2DA_REGENERATION_HEALTHREGEN, &fHealthRate);
         float fHealthRegen = max(NWSCREATURE_REGEN_MINIMUM,
                                  GetMaxHitPoints() * (fHealthRate * NWSCREATURE_REGEN_PERCENT_SCALE));
@@ -3033,11 +3014,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
         {
             OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId()); int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
             if (nIndex >= 0 && nIndex <= 2) {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(nIndex)->Reset();
-#else
                 CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty(); EXOLOG("CSWSCreature::ClearAction: party %p", &pParty); pParty->m_aPartyMemberData[nIndex].Reset();
-#endif
             }
         }
     }
@@ -4126,13 +4103,8 @@ void CSWSCreature::ApplyDeathExperience()
 
     int nPercentXP = 0;
     float fExperience = CalculateDeathExperience();
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForNPC = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForNPC->m_pNPC);
-    C2DA* pNPCTable = pArraysForNPC->m_pNPC;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pNPC);
     C2DA* pNPCTable = g_pRules->Get2DArrays()->m_pNPC;
-#endif
     pNPCTable->GetINTEntry(10, "PercentXP", &nPercentXP);
     if (nPercentXP > 0)
     {
@@ -4250,24 +4222,14 @@ float CSWSCreature::CalculateDeathExperience()
 
         int nChallengeRating = (int)m_pStats->m_fChallengeRating;
         float fExperience = 0.0f;
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForXpBase = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForXpBase->m_pXpBase);
-        pArraysForXpBase->m_pXpBase->GetFLOATEntry(
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pXpBase);
         g_pRules->Get2DArrays()->m_pXpBase->GetFLOATEntry(
-#endif
             nLevel - 1, nChallengeRating + 1, &fExperience);
         float fPercentXP = 0.0f;
         {
             CExoString sColumn("PercentXP");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForNPC = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForNPC->m_pNPC);
-            C2DA* pNPCTable = pArraysForNPC->m_pNPC;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pNPC);
             C2DA* pNPCTable = g_pRules->Get2DArrays()->m_pNPC;
-#endif
             pNPCTable->GetFLOATEntry(
                 CSWPartyTable::PARTY_XP_ROW, sColumn, &fPercentXP);
         }
@@ -9661,11 +9623,7 @@ BOOL CSWSCreature::BumpFriends(CSWSCreature* pCreature, const Vector& vStart,
                 if (pCreature->GetInParty())
                 {
                     int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(g_pAppManager->GetClientExoApp()->ServerToClientObjectId(pCreature->GetId()));
-#ifdef _XBOX
-                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(nMember)->m_nCharacterIndex = CSWPartyMemberData::FOLLOW_FIND_PATH;
-#else
                     CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty(); pParty->m_aPartyMemberData[nMember].m_nCharacterIndex = CSWPartyMemberData::FOLLOW_FIND_PATH;
-#endif
                 }
                 sDebug.Format("Bumped %x ends up at %f,%f\n", pCreature->GetId(),
                               vSafePosition.m_fX, vSafePosition.m_fY);
@@ -9688,13 +9646,8 @@ BOOL CSWSCreature::ApplyDiseasePayload(CGameEffect* pEffect,
     BOOL bDamageApplied = TRUE;
     CWorldTimer* pActiveTimer =
         g_pAppManager->GetServerExoApp()->GetActiveTimer(GetId());
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForDisease = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForDisease->m_pDisease);
-    C2DA* pDisease = pArraysForDisease->m_pDisease;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pDisease);
     C2DA* pDisease = g_pRules->Get2DArrays()->m_pDisease;
-#endif
     int nDisease = pEffect->GetInteger(0);
     int nSubsequentSave;
     pDisease->GetINTEntry(nDisease, "Subs_Save", &nSubsequentSave);
@@ -11025,13 +10978,8 @@ BOOL CSWSCreature::ApplyPoisonDamage(int nPoison, CGameEffect* pEffect,
 {
     int nDamageMultiplier = (int)fDamage;
     unsigned long nSpellId = pEffect->GetSpellId();
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForPoison = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForPoison->m_pPoison);
-    C2DA* pPoison = pArraysForPoison->m_pPoison;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pPoison);
     C2DA* pPoison = g_pRules->Get2DArrays()->m_pPoison;
-#endif
     if (pPoison == NULL)
         return FALSE;
 
@@ -11216,13 +11164,8 @@ unsigned char CSWSCreature::GetBodyBagAppearance()
     bool bFailed;
     {
         CExoString sColumn("Appearance");
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForBodyBag = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForBodyBag->m_pBodyBag);
-        C2DA* pTable = pArraysForBodyBag->m_pBodyBag;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pBodyBag);
         C2DA* pTable = g_pRules->Get2DArrays()->m_pBodyBag;
-#endif
         bFailed = !pTable->GetINTEntry(m_nBodyBag, sColumn, &nAppearance);
     }
     if (bFailed)
@@ -11237,13 +11180,8 @@ unsigned char CSWSCreature::GetBodyBagAppearance()
             nBodyBag = CTwoDimArrays::BODY_BAG_DEFAULT_ROW;
         {
             CExoString sColumn("Appearance");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForBodyBag = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForBodyBag->m_pBodyBag);
-            C2DA* pTable = pArraysForBodyBag->m_pBodyBag;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pBodyBag);
             C2DA* pTable = g_pRules->Get2DArrays()->m_pBodyBag;
-#endif
             bFailed = !pTable->GetINTEntry(nBodyBag, sColumn, &nAppearance);
         }
         if (bFailed)
@@ -11546,13 +11484,8 @@ void CSWSCreature::ReceiveExperience(int nExperience)  // PC 0x004EF930  Xbox 0x
     int nPartyPercentXP = 100;
     float fPercent = 1.0f;
     CSWPartyTable* pParty = g_pAppManager->GetServerExoApp()->GetPartyTable();
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForNPC = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForNPC->m_pNPC);
-    C2DA* pNPCTable = pArraysForNPC->m_pNPC;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pNPC);
     C2DA* pNPCTable = g_pRules->Get2DArrays()->m_pNPC;
-#endif
     if (pParty != NULL)
     {
         int nNPC = pParty->GetNPCID(GetId());

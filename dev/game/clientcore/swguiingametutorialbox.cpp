@@ -256,11 +256,7 @@ int CSWGuiTutorialBox::SetNextMessage()
             bFound = pTutorial->GetCExoStringEntry(
                 m_nTutorialReason, sIconColumn, &sIconResRef);
         }
-#ifndef _XBOX
         if (bFound) { CResRef cIcon(sIconResRef); SetIcon(cIcon); }
-#else
-        if (bFound) SetIcon(sIconResRef);
-#endif
         SetAllowCancel(FALSE);
         SetMessage(nStrRef);
     }

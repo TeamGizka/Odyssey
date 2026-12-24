@@ -94,11 +94,7 @@ void CSWGuiInterfaceAction::Clear()
     m_sName = "";
     m_nAction = -1;
     m_pfnAction = NULL;
-#ifdef _XBOX
-    m_oidTarget = 0;
-#else
     m_oidTarget = OBJECT_INVALID;
-#endif
     m_resIcon = "";
     m_bEnabled = 1;
     m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_NONE;

@@ -24,14 +24,10 @@ CSWGuiFeatsCharGen::CSWGuiFeatsCharGen(CSWGuiManager* pManager,
     m_bLevelUp = bLevelUp;
     m_bBonusFeatSelection = bBonusFeatSelection;
     m_nSelectedFeat = FEAT_INVALID;
-#ifdef _XBOX
-    StartLoadFromLayout("FTCHRGEN");
-#else
     {
         CResRef cLayout("FTCHRGEN");
         StartLoadFromLayout(cLayout);
     }
-#endif
     InitControl(m_lblMainTitle, "MAIN_TITLE_LBL", TRUE);
     InitControl(m_lblSubTitle, "SUB_TITLE_LBL", TRUE);
     InitControl(m_lblRemainingBox, "REMAINING_BOX_LBL", TRUE);
@@ -73,11 +69,7 @@ CSWGuiFeatsCharGen::CSWGuiFeatsCharGen(CSWGuiManager* pManager,
     {
         m_lblSubTitle.m_cText.m_cParams.SetStrRef(STRREF_BONUS_FEATS);
     }
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDesc.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDesc.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDesc.m_pProtoItem);
-#endif
     InitiateFeats();
 #ifndef _XBOX
     m_lbFeats.AddEvent(CSWGuiListBox::EVENT_SELECTION_CHANGED, this, (CSWGuiHandler)&CSWGuiFeatsCharGen::OnFeatSelectionChanged);
@@ -109,9 +101,7 @@ CSWGuiFeatsCharGen::~CSWGuiFeatsCharGen()
 // PC 0x006F2F30  Xbox 0x0012B040
 void CSWGuiFeatsCharGen::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     if (m_bShowGrantedTutorial)
     {
         if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(

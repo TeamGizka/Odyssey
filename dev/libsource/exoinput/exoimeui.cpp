@@ -1,6 +1,5 @@
 #include "exoimeui.h"
 
-#if defined(_WIN32) && !defined(_XBOX)
 #include <imm.h>
 #include <stdio.h>
 // PC 0x005DF740
@@ -268,4 +267,3 @@ void CExoImeUI::TurnImeOn(HWND hWnd)
         m_sResult = "";
     }
 }
-#endif

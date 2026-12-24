@@ -67,57 +67,47 @@ void CSWGuiMainCharGen::SetVisiblePanel(int nPanel)
         }
     }
 }
-#ifndef _XBOX
 void CSWGuiMainCharGen::OnPanelAdded()  // PC 0x006EA810  Xbox 0x00125200
 {
     m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     CSWGuiPanel::OnPanelAdded();
 }
-#endif
 void CSWGuiMainCharGen::RemoveSubPanels()  // PC 0x006EA830  Xbox 0x00124620
 {
     m_pManager->PopModalPanel();
-#ifndef _XBOX
     if (m_pManager->PanelExists(m_pCustom))
-#endif
     {
         CSWGuiPanel* pPanel = m_pCustom;
         pPanel->m_bDeferredRemoval = 0;
         pPanel->m_nExitState = EXITSTATE_DELETE;
     }
-#ifndef _XBOX
     else
     {
         delete m_pCustom;
         m_pCustom = NULL;
     }
     if (m_pManager->PanelExists(m_pQuickOrCustom))
-#endif
     {
         CSWGuiPanel* pPanel = m_pQuickOrCustom;
         pPanel->m_bDeferredRemoval = 0;
         pPanel->m_nExitState = EXITSTATE_DELETE;
     }
-#ifndef _XBOX
     else
     {
         delete m_pQuickOrCustom;
         m_pQuickOrCustom = NULL;
     }
     if (m_pManager->PanelExists(m_pQuick))
-#endif
     {
         CSWGuiPanel* pPanel = m_pQuick;
         pPanel->m_bDeferredRemoval = 0;
         pPanel->m_nExitState = EXITSTATE_DELETE;
     }
-#ifndef _XBOX
     else
     {
         delete m_pQuick;
         m_pQuick = NULL;
     }
-#endif
     m_pManager->PopModalPanel();
     m_bDeferredRemoval = 0;
     m_nExitState = EXITSTATE_DELETE;
@@ -396,10 +386,5 @@ void CSWGuiMainCharGen::HandleInputEvent(int nEvent, int nState)
         m_nExitState = CSWGuiPanel::EXITSTATE_DELETE;
     }
     CSWGuiPanel::HandleInputEvent(nEvent, nState);
-}
-// PC 0x006EA810  Xbox 0x00125200
-void CSWGuiMainCharGen::OnPanelAdded()
-{
-    m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 #endif

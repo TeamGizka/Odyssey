@@ -235,22 +235,14 @@ void* MaxTree::operator new(size_t nSize)
 // PC 0x0043E1C0  Xbox 0x00294900
 Model* MaxTree::AsModel()
 {
-#ifdef _XBOX
-    return (unsigned char)GetType() == MAXTREE_MODEL_ID ? (Model*)this : 0;
-#else
     return (m_nType & TYPE_MASK) == MAXTREE_MODEL_ID ? (Model*)this : 0;
-#endif
 }
 
 void InsertModel(Model* pModel);
 // PC 0x0043E1D0  Xbox 0x00294910
 Animation* MaxTree::AsAnimation()
 {
-#ifdef _XBOX
-    return (unsigned char)GetType() == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
-#else
     return (m_nType & TYPE_MASK) == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
-#endif
 }
 // PC 0x0043E1E0  Xbox 0x00294920
 int ModelParseField(void* pModel, char* szField)
@@ -311,16 +303,8 @@ void Model::InternalDestructor()
         m_lAnimations[i]->m_pfnDestructor(m_lAnimations[i]);
     }
 
-#ifdef _XBOX
-
-    strcpy(sFuncPrefix, m_sName);
-    strcat(sFuncPrefix, ".");
-    DeleteFuncWithPrefix(sFuncPrefix);
-    MaxTree::InternalDestructor();
-#else
     if (m_pRootNode)
         m_pRootNode->DestructorDispatch();
-#endif
 }
 // PC 0x00438A00  Xbox 0x0028FB30
 inline char* MdlNode::TranslateNodeName()
@@ -373,11 +357,6 @@ void MdlNode::ControlDispatch(Part* pPart, float fTime,
 {
     switch (m_nNodeType)
     {
-#ifdef _XBOX
-    case MDL_NODE_HEADER:
-        InternalControl(pPart, fTime, fPreviousTime, fBlend);
-        break;
-#endif
     case MDL_NODE_HEADER | MDL_NODE_LIGHT:
         AsMdlNodeLight()->InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
@@ -408,11 +387,9 @@ void MdlNode::ControlDispatch(Part* pPart, float fTime,
     case MDL_NODE_HEADER | MDL_NODE_TRIGGER:
         AsMdlNodeTrigger()->InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
-#ifndef _XBOX
     case MDL_NODE_HEADER:
         InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
-#endif
     case MDL_NODE_HEADER | MDL_NODE_TRIMESH | MDL_NODE_LIGHTSABER:
         AsMdlNodeLightsaber()->InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
@@ -583,15 +560,9 @@ void MaxTree::ResetFreeLists()
 MdlNode::MdlNode(char* sName)
     : m_lChildren(0), m_lstControllers(0), m_lstControllerData(0)
 {
-#ifdef _XBOX
-    m_nNodeType = MDL_NODE_HEADER;
-    m_pParentNode = 0;
-    m_nNodeID = 0;
-#else
     m_pParentNode = 0;
     m_nNodeID = 0;
     m_nNodeType = MDL_NODE_HEADER;
-#endif
     countnode++;
     m_vPosition = Vector(0.0f, 0.0f, 0.0f);
     m_qOrientation = Quaternion();
@@ -605,11 +576,7 @@ void MdlNode::AddToFreeList(MdlNode* pNode)
 // PC 0x00445310  Xbox 0x0029A2C0
 void MdlNode::AddToFreeTokenList(unsigned long nPool)
 {
-#ifdef _XBOX
-    m_pModel->AddToFreeTokenList(nPool);
-#else
     m_pModel->m_lFreeTokens.Add(nPool);
-#endif
 }
 // PC 0x00445350  Xbox 0x0029A2D0
 MdlNode* MdlNode::InternalConJoin()
@@ -928,12 +895,8 @@ Part* FindPart(Part* pPart, char* sName)
 
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
-#ifdef _XBOX
-        Part* pFound = FindPart(pPart->m_lstChildren[i], sName);
-#else
         Part* pChild = pPart->m_lstChildren[i];
         Part* pFound = FindPart(pChild, sName);
-#endif
         if (pFound)
             return pFound;
     }
@@ -1687,30 +1650,8 @@ Gob* FindGob(char* sName)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00296540
-const char* setmirrorimage(char* sCommand)
+char* setmirrorimage(char* sCommand)
 {
-#ifdef _XBOX
-    Gob* pGob = FindGob(GetToken(&sCommand));
-    if (pGob == 0)
-    {
-        return "FAILURE";
-    }
-    char* sImposters = GetToken(&sCommand);
-    int nImposters = atoi(sImposters);
-    float* pfValues = new float[3 * nImposters];
-    if (nImposters == 0)
-    {
-        nImposters = 1;
-    }
-    for (int i = 0; i < nImposters; i++)
-    {
-        pfValues[3 * i] = 3.0f * (float)sin(TWO_PI / nImposters);
-        pfValues[3 * i + 1] = 3.0f * (float)cos(TWO_PI / nImposters);
-        pfValues[3 * i + 2] = 0.0f;
-    }
-    pGob->SetUpImposters(atoi(sImposters), pfValues);
-    return "SUCCESS";
-#else
     char sName[64];
     int nImposters;
 
@@ -1737,7 +1678,6 @@ const char* setmirrorimage(char* sCommand)
     }
     pGob->SetUpImposters(nImposters, pfValues);
     return "SUCCESS";
-#endif
 }
 // PC 0x004404B0  Xbox 0x00296620
 void Gob::SetUpImposters(int nImposterType, float* pfImposterValues)
@@ -1835,16 +1775,6 @@ MdlNodeSkin* MdlNode::AsMdlNodeSkin()
     else
         return 0;
 }
-#ifdef _XBOX
-// Xbox 0x00294AD0
-MdlNodeTrigger* MdlNode::AsMdlNodeTrigger()
-{
-    if ((m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_TRIGGER)) ==
-        (MDL_NODE_HEADER | MDL_NODE_TRIGGER))
-        return (MdlNodeTrigger*)this;
-    return 0;
-}
-#endif
 // PC 0x004404D0  Xbox 0x00296640
 Vector Gob::GetCutsceneDummyPosition()
 {
@@ -1880,7 +1810,7 @@ void Gob::EnableFog()
 }
 // Dead code: not in the PC executable
 // Xbox 0x002967A0
-const char* loadaddin(char* sCommand)
+char* loadaddin(char* sCommand)
 {
     char sName[64];
     char sModel[64];
@@ -1968,7 +1898,7 @@ void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScal
 }
 // Dead code: not in the PC executable
 // Xbox 0x00297440
-const char* setillumination(char* sCommand)
+char* setillumination(char* sCommand)
 {
     char sName[64];
     float fRed;
@@ -2862,13 +2792,8 @@ int PartHasMaterial(CAurPart* pPart)
 void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
 {
     m_vColor = vColor;
-#ifdef _XBOX
-    m_bColorShifting = 1;
-    m_fAlpha = fAlpha;
-#else
     m_fAlpha = fAlpha;
     m_bColorShifting = 1;
-#endif
     if (nFlags)
     {
         DoEvent("propagatecolorshift", 0);
@@ -2952,18 +2877,11 @@ CAurBehavior* Gob::GetBehavior(int nIndex)
 {
     if (nIndex != -1)
     {
-#ifdef _XBOX
-        if (!m_pBehavior || m_pBehavior->GetType() != nIndex)
-        {
-            return 0;
-        }
-#else
         CAurBehavior* pBehavior = m_pBehavior;
         if (!pBehavior || pBehavior->GetType() != nIndex)
         {
             return 0;
         }
-#endif
     }
 
     return m_pBehavior;
@@ -3312,7 +3230,7 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299690
-const char* append(char* sCommand)
+char* append(char* sCommand)
 {
     char sName[64];
     char sPart[64];
@@ -3350,7 +3268,7 @@ const char* append(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299760
-const char* amputate(char* sCommand)
+char* amputate(char* sCommand)
 {
     char sName[64];
     char sPart[64];
@@ -3415,7 +3333,7 @@ TileData::~TileData()
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299D40
-const char* setgobwind(char* sCommand)
+char* setgobwind(char* sCommand)
 {
     char sName[64];
     float fIntensity;
@@ -3471,7 +3389,6 @@ float Gob::GetMaximumLightRadius()
     }
     return fMaximumRadius;
 }
-#ifndef _XBOX
 // PC 0x00447FA0  Xbox 0x00064C20
 template <> inline SafePointer<CAurObject>& SafePointer<CAurObject>::operator=(CAurObject* pObject)
 {
@@ -3482,7 +3399,6 @@ template <> inline SafePointer<CAurObject>& SafePointer<CAurObject>::operator=(C
     SetPointer(pObject);
     return *this;
 }
-#endif
 void Gob::RemoveAddInAnimations()  // PC 0x0044B2C0  Xbox 0x0029F2B0
 {
     if (m_pAnimationModel != NULL)
@@ -3518,11 +3434,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew)
         if (m_pEnvironmentMap)
             (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // PC 0x00446660  Xbox 0x0029AC20
@@ -3567,11 +3479,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew, int nCount,  // PC 0x00446720  X
         if (m_pEnvironmentMap)
             (lParts[i]->m_pMaterial->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // PC 0x00446910  Xbox 0x0029AE60
@@ -3602,11 +3510,7 @@ int Gob::ReplaceTextureSubtree(char* sPart, char* sTexture, int nNumTXI,
         if (m_pEnvironmentMap)
             (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // PC 0x00446AB0  Xbox 0x0029AFE0
@@ -3641,7 +3545,6 @@ int Gob::SetTextureAttributes(char* sTexture, char* sAttributes)
     }
     return 0;
 }
-#ifndef _XBOX
 // PC 0x00446EE0  Xbox 0x0029B120
 void Gob::ReattachReference(CAurObject* pObject, char* sPart)
 {
@@ -3671,7 +3574,6 @@ void Gob::ReattachReference(CAurObject* pObject, char* sPart)
         }
     }
 }
-#endif
 // PC 0x00447180  Xbox 0x0029B360
 void Gob::CollectLights(List<PartLight*>& lstLights)
 {
@@ -3928,18 +3830,14 @@ int Gob::Append(char* sModel, char* sPart)
     pParent->m_lstChildren.Add(pPart);
     pPart->m_pParent = pParent;
     PartInitMaterial(this, pPart, "");
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     CreateReferenceObjects(this, pPart);
     DoEvent("_EmitterTarget", 0);
     return 1;
 }
 // Dead code: not in the PC executable
 // Xbox 0x0029DB00
-const char* spinmodels(char* sCommand)
+char* spinmodels(char* sCommand)
 {
     for (int i = 0; i < 1000; i++)
     {
@@ -4035,11 +3933,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
         PartInitMaterial(pGob, pGob->m_pRootPartZ, "");
     g_bKeepHistory = bKeepHistory;
     pGob->GetMinimumBoundingBox();
-#ifdef _XBOX
-    pGob->SetProcessFlag();
-#else
     pGob->m_bProcessFlag = true;
-#endif
     pGob->Animate(0.0f);
     return pGob;
 }
@@ -4393,11 +4287,7 @@ int Gob::Amputate(char* sPart)
     pPart->m_pParent->m_lstChildren.Remove(pPart);
     pPart->m_pParent = 0;
     delete pPart;
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // Dead code: not in the PC executable
@@ -4422,27 +4312,6 @@ bool AurControlPart(char* sCommand)
 
     sPart[0] = 0;
     sGob[0] = 0;
-#ifdef _XBOX
-    if (sscanf(sCommand, "%s%s%n", sGob, sPart, &nChars) < 2 || sGob[0] == 0 || sPart[0] == 0)
-    {
-        return false;
-    }
-    pGob = FindGob(sGob);
-    if (pGob == 0)
-    {
-        return false;
-    }
-    pPart = pGob->GetPart(sPart);
-    if (pPart == 0)
-    {
-        return false;
-    }
-    MdlNode* pNode = pPart->m_pMdlNode->ConJoinDispatch();
-    pNode->ParseFieldDispatch(skipspace(sCommand + nChars));
-    pNode->ControlDispatch(pPart, 0.0f, 0.0f, 1.0f);
-    delete pNode;
-    return true;
-#else
     if (sscanf(sCommand, "%s%s%n", sGob, sPart, &nChars) >= 2 &&
         sGob[0] && sPart[0] &&
         (pGob = FindGob(sGob)) != 0 &&
@@ -4455,7 +4324,6 @@ bool AurControlPart(char* sCommand)
         return true;
     }
     return false;
-#endif
 }
 // PC 0x0044B140  Xbox 0x0029F190
 MdlNode* MdlNode::ConJoinDispatch()
@@ -4491,7 +4359,7 @@ MdlNode* MdlNode::ConJoinDispatch()
 }
 // Dead code: not in the PC executable
 // Xbox 0x0029D880
-const char* spawn(char* sCommand)
+char* spawn(char* sCommand)
 {
     char sModel[128];
     char sName[128];
@@ -4526,14 +4394,14 @@ bool Gob::IsVisibilityTested()
 
 // Dead code: not in the PC executable
 // Xbox 0x00295220
-const char* lasthitpart(char* sCommand)
+char* lasthitpart(char* sCommand)
 {
     return hitpartname ? hitpartname : "NULL";
 }
 
 // Dead code: not in the PC executable
 // Xbox 0x002953B0
-const char* spewpltnames(char* sCommand)
+char* spewpltnames(char* sCommand)
 {
     spewpltfp = fopen("D:\\override\\filenamesofplts", "wb");
     return "SPEWING";
@@ -4541,20 +4409,20 @@ const char* spewpltnames(char* sCommand)
 
 // Dead code: not in the PC executable
 // Xbox 0x002953D0
-const char* quitspewing(char* sCommand)
+char* quitspewing(char* sCommand)
 {
     fclose(spewpltfp);
     return "CLOSESD";
 }
 // Dead code: not in the PC executable
 // Xbox 0x002958F0
-const char* lastspawned(char* sCommand)
+char* lastspawned(char* sCommand)
 {
     return lastspawnedobject;
 }
 // Dead code: not in the PC executable
 // Xbox 0x00296740
-const char* gobdisablefog(char* sCommand)
+char* gobdisablefog(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
     if (pGob == 0)
@@ -4566,7 +4434,7 @@ const char* gobdisablefog(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00296770
-const char* gobenablefog(char* sCommand)
+char* gobenablefog(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
     if (pGob == 0)
@@ -4578,7 +4446,7 @@ const char* gobenablefog(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00296830
-const char* removeaddin(char* sCommand)
+char* removeaddin(char* sCommand)
 {
     char sName[64];
 
@@ -4598,7 +4466,7 @@ const char* removeaddin(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00296EA0
-const char* enablebumpout(char* sCommand)
+char* enablebumpout(char* sCommand)
 {
     static char sResult[128];
     float fDistance = 0.0f;
@@ -4640,7 +4508,7 @@ const char* disablebumpout(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00296F40
-const char* getmaximumlightradius(char* sCommand)
+char* getmaximumlightradius(char* sCommand)
 {
     static char sResult[128];
     char sName[64];
@@ -4659,7 +4527,7 @@ const char* getmaximumlightradius(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00297340
-const char* setcolorshifting(char* sCommand)
+char* setcolorshifting(char* sCommand)
 {
     char sName[64];
     float fRed;
@@ -4689,7 +4557,7 @@ const char* setcolorshifting(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00298DB0
-const char* rt(char* sCommand)
+char* rt(char* sCommand)
 {
     char sName[32];
     char sOldTexture[32];
@@ -4706,7 +4574,7 @@ const char* rt(char* sCommand)
 }
 #ifdef _XBOX
 // Xbox 0x00298EC0
-const char* setgobshit(char* sCommand)
+char* setgobshit(char* sCommand)
 {
     char sName[64];
     char sTexture[64];
@@ -4746,7 +4614,7 @@ void exportparts(Gob* pGob, Part* pPart)
     }
 }
 // Xbox 0x00299360
-const char* exposeparts(char* sCommand)
+char* exposeparts(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
     if (pGob == 0)
@@ -4759,7 +4627,7 @@ const char* exposeparts(char* sCommand)
 #endif
 // Dead code: not in the PC executable
 // Xbox 0x00299990
-const char* behaviormessage(char* sCommand)
+char* behaviormessage(char* sCommand)
 {
     char sName[64];
     int nLength;
@@ -4781,7 +4649,7 @@ const char* behaviormessage(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299A10
-const char* attach(char* sCommand)
+char* attach(char* sCommand)
 {
     static char sResult[128];
     char sTarget[64];
@@ -4827,7 +4695,7 @@ const char* attach(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299B60
-const char* setgobscheme(char* sCommand)
+char* setgobscheme(char* sCommand)
 {
     char sTexture[64];
     char sPalette[64];
@@ -4851,7 +4719,7 @@ const char* setgobscheme(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299C20
-const char* setprimarygob(char* sCommand)
+char* setprimarygob(char* sCommand)
 {
     int nPriority = 0;
     char sName[64];
@@ -4870,7 +4738,7 @@ const char* setprimarygob(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x00299C90
-const char* setbboxongob(char* sCommand)
+char* setbboxongob(char* sCommand)
 {
     int bOn = 0;
     Vector vColor(0.0f, 0.0f, 0.0f);
@@ -4898,7 +4766,7 @@ const char* setbboxongob(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x0029A070
-const char* message(char* sCommand)
+char* message(char* sCommand)
 {
     int nLength;
     char sName[64];
@@ -4921,7 +4789,7 @@ const char* message(char* sCommand)
 }
 #ifdef _XBOX
 // Xbox 0x0029A140
-const char* purgemodels(char* sCommand)
+char* purgemodels(char* sCommand)
 {
     static char sResult[128];
     int nDeleted = 0;
@@ -4946,7 +4814,7 @@ const char* purgemodels(char* sCommand)
 char* bload(char* sArguments);
 // Dead code: not in the PC executable
 // Xbox 0x0029D920
-const char* spawnbload(char* sCommand)
+char* spawnbload(char* sCommand)
 {
     char sModel[128];
     char sName[128];
@@ -4965,7 +4833,7 @@ const char* spawnbload(char* sCommand)
 }
 #ifdef _XBOX
 // Xbox 0x0029F670
-const char* controlpart(char* sCommand)
+char* controlpart(char* sCommand)
 {
     char sGob[64];
     char sPart[64];
@@ -4995,15 +4863,11 @@ const char* controlpart(char* sCommand)
 }
 #endif
 
-#ifdef _XBOX
-
 // Xbox 0x0029DC50
-#endif
-
 #define DOGANMODELS_ITERATIONS 500
 
 // Dead code: not in the PC executable
-const char* doganmodels(char* sCommand)
+char* doganmodels(char* sCommand)
 {
     unsigned short anColors[10] = {2, 0x104, 0x200, 0x200, 0x400, 0x500, 0x500, 0x624, 0x629, 0x629};
 
@@ -5046,35 +4910,6 @@ const char* doganmodels(char* sCommand)
     return "SUCKY-SUCKY?  FIVE DOLLAR!";
 }
 
-#ifdef _XBOX
-void Gob::ReattachReference(CAurObject* pObject, char* sPart)  // PC 0x00446EE0  Xbox 0x0029B120
-{
-    List<Part*> lstParts;
-    lstParts.Add(m_pRootPart);
-    while (lstParts.m_nCount)
-    {
-        Part* pPart = lstParts[0];
-        PartReference* pReference = pPart->AsPartReference();
-        MdlNodeReference* pReferenceNode;
-        if (pReference && (pReferenceNode = pReference->m_pMdlNode->AsMdlNodeReference()) != 0 &&
-            pReferenceNode->m_bReattachable &&
-            pReference->m_pReferenceObject)
-        {
-            if (pObject)
-                pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL);
-            if (!pObject)
-                pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL);
-            m_qOrientation = RotationArc(m_qOrientation.zdir(),
-                pReference->m_pReferenceObject->GetPosition() - m_vPosition) * m_qOrientation;
-        }
-        lstParts.DelIndex(0);
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        {
-            lstParts.Add(pPart->m_lstChildren[i]);
-        }
-    }
-}
-#endif
 
 #ifdef _XBOX
 void MdlNodeLightsaber::InternalDestructor()  // PC 0x0043FD10  Xbox 0x00296130
@@ -5179,3 +5014,37 @@ CAurObject* VoidToCAurObject(void* pObject)
 {
     return (CAurObject*)pObject;
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFmessage("message", message);
+ConsoleFunc ConFpurgemodels("purgemodels", purgemodels);
+ConsoleFunc ConFspinmodels("spinmodels", spinmodels);
+ConsoleFunc ConFdoganmodels("doganmodels", doganmodels);
+ConsoleFunc ConFsetmirrorimage("setmirrorimage", setmirrorimage);
+ConsoleFunc ConFgobdisablefog("gobdisablefog", gobdisablefog);
+ConsoleFunc ConFgobenablefog("gobenablefog", gobenablefog);
+ConsoleFunc ConFloadaddin("loadaddin", loadaddin);
+ConsoleFunc ConFremoveaddin("removeaddin", removeaddin);
+ConsoleFunc ConFenablebumpout("enablebumpout", enablebumpout);
+ConsoleFunc ConFgetmaximumlightradius("getmaximumlightradius", getmaximumlightradius);
+ConsoleFunc ConFsetcolorshifting("setcolorshifting", setcolorshifting);
+ConsoleFunc ConFsetillumination("setillumination", setillumination);
+ConsoleFunc ConFlasthitpart("lasthitpart", lasthitpart);
+ConsoleFunc ConFrt("rt", rt);
+ConsoleFunc ConFspewpltnames("spewpltnames", spewpltnames);
+ConsoleFunc ConFquitspewing("quitspewing", quitspewing);
+ConsoleFunc ConFsetgobshit("setgobshit", setgobshit);
+ConsoleFunc ConFexposeparts("exposeparts", exposeparts);
+ConsoleFunc ConFappend("append", append);
+ConsoleFunc ConFamputate("amputate", amputate);
+ConsoleFunc ConFbehaviormessage("behaviormessage", behaviormessage);
+ConsoleFunc ConFcontrolpart("controlpart", controlpart);
+ConsoleFunc ConFattach("attach", attach);
+ConsoleFunc ConFlastspawned("lastspawned", lastspawned);
+ConsoleFunc ConFspawn("spawn", spawn);
+ConsoleFunc ConFspawnbload("spawnbload", spawnbload);
+ConsoleFunc ConFsetgobscheme("setgobscheme", setgobscheme);
+ConsoleFunc ConFsetprimarygob("setprimarygob", setprimarygob);
+ConsoleFunc ConFsetbboxongob("setbboxongob", setbboxongob);
+ConsoleFunc ConFsetgobwind("setgobwind", setgobwind);
+#endif

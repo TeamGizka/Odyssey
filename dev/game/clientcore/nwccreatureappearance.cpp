@@ -836,16 +836,12 @@ BOOL CSWCCreatureAppearance::RequestSimple(CCAppearanceInfo* pAppearance)
 
     unsigned char nAnimType = GetAnimType(sModelType);
 
-#ifdef _XBOX
-    m_pCreature->RequestModel(sResRef, "", nAnimType);
-#else
     {
         CResRef cTexture("");
         CResRef cModel(sResRef);
 
         m_pCreature->RequestModel(cModel, cTexture, nAnimType);
     }
-#endif
     return TRUE;
 }
 // PC 0x00696F60  Xbox 0x000C2800

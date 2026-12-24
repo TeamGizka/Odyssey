@@ -76,13 +76,8 @@ void CSWMiniGame::SetClipDist(float fNear, float fFar)
 {
     if (fNear > fFar)
     {
-#ifdef _XBOX
-        m_fNearClip = fFar;
-        m_fFarClip = fNear;
-#else
         m_fFarClip = fNear;
         m_fNearClip = fFar;
-#endif
     }
     else if (fNear < fFar)
     {

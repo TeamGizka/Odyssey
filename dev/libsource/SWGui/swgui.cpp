@@ -759,9 +759,7 @@ CSWGuiManager::~CSWGuiManager()
     }
 #endif
     UnloadGuiSounds();
-#ifndef _XBOX
     g_pGuiMan = NULL;
-#endif
 }
 // PC 0x0040AB70  Xbox 0x002FBAC0
 int CSWGuiManager::GetPosInModalStack(CSWGuiPanel* pPanel)
@@ -2302,11 +2300,7 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
             }
         }
     }
-#ifdef _XBOX
-    for (nIndex = m_lPanels.num - 1; nIndex >= 0; nIndex--)
-#else
     int nPanels = m_lPanels.num; for (nIndex = nPanels - 1; nIndex >= 0; nIndex--)
-#endif
     {
         CSWGuiPanel* pPanel = m_lPanels.element[nIndex];
         if (pPanel->m_nExitState == CSWGuiPanel::EXITSTATE_DELETE)

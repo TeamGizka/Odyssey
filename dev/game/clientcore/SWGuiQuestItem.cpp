@@ -79,14 +79,10 @@ CSWGuiQuestItem::CSWGuiQuestItem(CSWGuiManager* pManager)
 {
     m_pSelectedItemControl = NULL;
 
-#ifdef _XBOX
-    StartLoadFromLayout("QuestItem");
-#else
     {
         CResRef cLayout("QuestItem");
         StartLoadFromLayout(cLayout);
     }
-#endif
     CSWGuiListBox* pItems = &m_lbxItems;
     InitControl(*pItems, "LB_ITEMS", TRUE);
 #ifdef _XBOX
@@ -131,9 +127,7 @@ CSWGuiQuestItem::~CSWGuiQuestItem()
 void CSWGuiQuestItem::OnPanelAdded()
 {
     PopulateItemListBox();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006D29F0  Xbox 0x00121240
 void CSWGuiQuestItem::PopulateItemListBox()

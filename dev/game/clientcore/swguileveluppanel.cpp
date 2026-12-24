@@ -18,19 +18,6 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
 {
     int nStep;
 
-#ifdef _XBOX
-    if (bBack && m_bCanCancel && m_nState == m_nFirstState)
-    {
-        m_pParent->CancelLevelUp();
-        CSWGuiSkillInfoBox* pInfoBox =
-            g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pSkillInfoBox;
-        if (m_pManager->PanelExists(pInfoBox))
-        {
-            m_pManager->RemovePanel(pInfoBox);
-        }
-        return;
-    }
-#else
     if (bBack)
     {
         if (m_nState == m_nFirstState)
@@ -49,7 +36,6 @@ void CSWGuiLevelUpPanel::ChangeState(BOOL bBack)
             return;
         }
     }
-#endif
 
     BOOL bSearching = TRUE;
     if (bBack)

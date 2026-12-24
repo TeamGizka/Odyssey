@@ -135,9 +135,7 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     CExoLinkedList<CExoKeyTable>* pList;
     unsigned long nIdBase;
     unsigned long nTableId = 0;
-#ifndef _XBOX
     unsigned long anUsedIds[2];
-#endif
     CExoKeyTable* pTable;
 
     switch (nType)
@@ -162,10 +160,8 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
         return FALSE;
     }
 
-#ifndef _XBOX
     anUsedIds[0] = 0;
     anUsedIds[1] = 0;
-#endif
 
     CExoLinkedListNode* pPos = pList->GetHeadPos();
 
@@ -180,7 +176,6 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
         {
             if (pTable->m_sName == sFileName)
             {
-#ifndef _XBOX
                 CExoString sMessage;
 
                 if (nType == 4)
@@ -189,33 +184,20 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
                         "Table being rebuilt, this RIM is being leaked: %s",
                         sFileName);
                 }
-#endif
 
                 pTable->RebuildTable();
 
                 return TRUE;
             }
 
-#ifdef _XBOX
-            if (pTable->m_nId > nTableId)
-            {
-                nTableId = pTable->m_nId;
-            }
-#else
             unsigned long nUsedId = pTable->m_nId & 0x0FFFFFFF;
 
             anUsedIds[nUsedId >> 5] |= 1 << (nUsedId & 0x1F);
-#endif
         }
 
         pTable = pList->GetNext(pPos);
     }
 
-#ifdef _XBOX
-    EXOXBOXASSERT((nTableId & 0x0FFFFFFF) < 0x0FFFFFFF);
-
-    nTableId = ((nTableId + 1) & 0x0FFFFFFF) | nIdBase;
-#else
     for (int i = 1; i < 64; i++)
     {
         if (!(anUsedIds[i >> 5] & (1 << (i & 0x1F))))
@@ -226,7 +208,6 @@ BOOL CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned long nType,
     }
 
     nTableId |= nIdBase;
-#endif
 
     CExoKeyTable* pNewTable = new CExoKeyTable;
     CExoLinkedListNode* pNode = pList->AddHead(pNewTable);
@@ -367,7 +348,6 @@ void* CExoResMan::Demand(CRes* pRes)
 
         if ((nFlags & 0x4) && pRes->m_pResource != NULL)
         {
-#ifndef _XBOX
             if (pRes->m_nDemands == 0 && (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE))
             {
                 pPos = m_lstToBeFreed.GetHeadPos();
@@ -385,7 +365,6 @@ void* CExoResMan::Demand(CRes* pRes)
                     pCurrent = m_lstToBeFreed.GetNext(pPos);
                 }
             }
-#endif
 
             pRes->m_nDemands++;
             return pRes->m_pResource;
@@ -562,13 +541,11 @@ int CExoResMan::Release(CRes* pRes)
     if (nFlags & RES_STATUS_DEMANDED_IN_OLD_TABLE)
     {
         Dump(pRes);
-#ifndef _XBOX
         if (pRes->m_pResource != NULL)
         {
             m_lstToBeFreed.AddHead(pRes);
             Dump(pRes);
         }
-#endif
         pRes->m_nFlags &= ~0x100;
 
         return 0;
@@ -1546,17 +1523,10 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, RESTYPE nType)
                 sExtension = g_pExoBase->GetResourceExtension(pEntry->m_nType);
                 cResRef.CopyToString(sResRef);
 
-#ifdef _XBOX
-                pTable->m_sName.CStr();
-                sTableType.CStr();
-                sExtension.CStr();
-                sResRef.CStr();
-#else
                 sResRef.CStr();
                 sExtension.CStr();
                 sTableType.CStr();
                 pTable->m_sName.CStr();
-#endif
             }
         }
 
@@ -2068,15 +2038,9 @@ BOOL CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
             {
 
                 pRes->m_pKeyEntry->m_resRef.GetResRefStr();
-#ifdef _XBOX
-                pTable->m_pExoPackedFile[nFile]->m_sFileName.CStr();
-                g_pExoBase->GetResourceExtension(pRes->m_pKeyEntry->m_nType)
-                    .CStr();
-#else
                 g_pExoBase->GetResourceExtension(pRes->m_pKeyEntry->m_nType)
                     .CStr();
                 pTable->m_pExoPackedFile[nFile]->m_sFileName.CStr();
-#endif
                 pRes->m_pKeyEntry->m_resRef.GetResRefStr();
             }
 
@@ -2717,9 +2681,7 @@ void CExoResMan::ReportMissingFile(const CExoString& sFileName,
         }
     }
 }
-#endif
 
-#ifdef _XBOX
 
 #define SIGNATURE_BUFFER_SIZE 0x10000
 // Xbox 0x0013ED90
@@ -3477,9 +3439,7 @@ int CExoResMan::FindModuleDownloadedPkg(const CExoString& sModuleName)
 
     return nPackage < CTlkTable::NUM_CONTENT_PKGS ? nPackage : 0;
 }
-#endif
 
-#ifdef _XBOX
 // PC 0x004094A0  Xbox 0x00142430
 void CExoResMan::AsyncLoad()
 {

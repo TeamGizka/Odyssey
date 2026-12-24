@@ -204,15 +204,9 @@ void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
         for (i = 0; i < nSize; i++)
         {
             float fInverse = 1.0f / fGamma;
-#ifdef _XBOX
-            pImage[i] =
-                (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
-                                255.0f);
-#else
             pImage[i] =
                 (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
                                 255.0);
-#endif
         }
     }
 }
@@ -649,15 +643,6 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     {
         return 1.0f;
     }
-#ifdef _XBOX
-
-    nPixels = nWidth * nHeight;
-    fSum = 0.0f;
-    for (i = 0; i < nPixels; i++)
-    {
-        fSum += pImage[nBPP * i + 3] / 255.0f;
-    }
-#else
     fSum = 0.0f;
     nPixels = nWidth * nHeight;
     i = 0;
@@ -676,7 +661,6 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     {
         fSum += pImage[nBPP * i + 3] / 255.0f;
     }
-#endif
     return fSum / nPixels;
 }
 // PC 0x0045E8B0  Xbox 0x002CC820
@@ -844,13 +828,7 @@ void ImageFillAlpha(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
                 vPixel.m_fY = fPixelGreen / 255.0f;
                 vPixel.m_fZ = fPixelBlue / 255.0f;
                 float fAlpha = fPixelAlpha / 255.0f;
-#ifdef _XBOX
-
-                Vector vResult;
-                vResult = fAlpha * vPixel + (1.0f - fAlpha) * vColor;
-#else
                 Vector vResult = fAlpha * vPixel + (1.0f - fAlpha) * vColor;
-#endif
                 int nRed, nGreen, nBlue;
                 roundToInt(nRed, vResult.m_fX * 255.0f);
                 roundToInt(nGreen, vResult.m_fY * 255.0f);
@@ -888,19 +866,11 @@ void ImageWriteTGA(char* sFileName, int nWidth, int nHeight, int nBPP,
 
     FILE* pFile = fopen(sFileName, "wb");
     fwrite(&header, 0x12, 1, pFile);
-#ifdef _XBOX
-
-    pBuffer = ImageDup(pImage, nWidth, nHeight, nBPP, FALSE);
-    ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
-    ImageDup(pBuffer, nWidth, nHeight, nBPP);
-    nSize = nWidth * nHeight * nBPP;
-#else
     nSize = nBPP * nHeight * nWidth;
     pBuffer = (unsigned char*)operator new(nSize);
     memcpy(pBuffer, pImage, nSize);
     ImageFlipY(pBuffer, nWidth, nHeight, nBPP);
     ImageDup(pBuffer, nWidth, nHeight, nBPP);
-#endif
     fwrite(pBuffer, 1, nSize, pFile);
     operator delete(pBuffer);
     fclose(pFile);

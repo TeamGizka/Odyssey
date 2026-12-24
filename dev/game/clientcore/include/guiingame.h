@@ -239,11 +239,7 @@ public:
     int GetTutorialWindowHasBeenShown(unsigned char nReason);
     void SetTutorialWindowHasBeenShown(unsigned char nReason, BOOL bShown);
 
-#ifdef _XBOX
-    enum { TUTORIAL_WINDOW_COUNT = 42 };
-#else
     enum { TUTORIAL_WINDOW_COUNT = 43 };
-#endif
     BOOL ShowTutorialWindow(unsigned char nReason, OBJECT_ID oidInstigator,
                             OBJECT_ID oidTarget, unsigned long nActionParam);
     BOOL GetAreaTransitionVisible();
@@ -275,9 +271,6 @@ public:
     BOOL GetPendingStatusSummary();
     void ShowStatusSummary();
     BOOL HideSWInGameGui(BOOL bHide);
-#ifdef _XBOX
-    BOOL HideSWInGameGui();
-#endif
     void NextSWInGameGui();
     void PrevSWInGameGui();
     void ResetInterfaceFont();
@@ -432,10 +425,9 @@ public:
 
     OBJECT_ID GetAreaTransitionObject();
 
-#else
+#endif
     void SetAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     void UpdateAreaTransitionGUI();
-#endif
     void HideAreaTransition();
     void ShowAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     Vector GetAreaTranstionPosition();
@@ -675,10 +667,10 @@ public:
     void SetPlayCreditsMusic(BOOL bPlay) { m_bPlayCreditsMusic = bPlay; }
 #endif
     BOOL m_bInputActiveBeforeControllerPause;
-#ifndef _XBOX
     Vector m_vAreaTransition;
     OBJECT_ID m_oidAreaTransition;
 
+#ifndef _XBOX
     BOOL m_bCameraRelativeAreaTransition;
     BOOL m_bDanceDanceMalak;
 #endif

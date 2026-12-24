@@ -456,7 +456,6 @@ void CVirtualMachineStack::SetStackPointer(int nStackPointer)
         m_nStackPointer = nStackPointer;
     }
 }
-#ifndef _XBOX
 int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // PC 0x005D2260  Xbox 0x00158DE0
 {
     char* pNCSData;
@@ -564,7 +563,6 @@ int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // PC 0x005D2
 #endif
     return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
 }
-#endif
 int CVirtualMachineInternal::SetUpScriptSituation(  // PC 0x005D23E0  Xbox 0x00158F10
     CVirtualMachineScript* pScript)
 {
@@ -1909,71 +1907,6 @@ int CVirtualMachineFile::LoadFile(CExoString* psFileName, char** ppData, unsigne
     *pnSize = m_pRes->GetNCSSize();
     return 0;
 }
-#endif
-
-#ifdef _XBOX
-void AurPostString(char* szString, int nColumn, int nRow, float fDuration);
-
-// PC 0x005D2260  Xbox 0x00158DE0
-int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)
-{
-    char* pNCSData;
-    unsigned long nNCSSize;
-    char cVersion;
-    char cRevision;
-    int nVersion;
-
-    m_nCurrentScript++;
-    if (m_nCurrentScript >= VM_MAX_RECURSION_LEVEL)
-    {
-        m_nCurrentScript--;
-        return VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION;
-    }
-
-    int nResult = m_aVMFile[m_nCurrentScript].LoadFile(psScript, &pNCSData,
-                                                       &nNCSSize);
-    if (nResult < 0)
-    {
-        m_nCurrentScript--;
-        return nResult;
-    }
-
-    m_aScripts[m_nCurrentScript].m_sName = *psScript;
-    if (pNCSData[0] == 'N' && pNCSData[1] == 'C' && pNCSData[2] == 'S' &&
-        pNCSData[3] == ' ' && pNCSData[4] == 'V' && pNCSData[6] == '.')
-    {
-        cVersion = pNCSData[5];
-        nVersion = 0;
-        if (cVersion >= '1' && cVersion <= '9')
-        {
-            nVersion = 10 * (cVersion - '0');
-        }
-
-        cRevision = pNCSData[7];
-        if (cRevision >= '1' && cRevision <= '9')
-        {
-            nVersion += cRevision - '0';
-        }
-
-        if (nVersion != 10)
-        {
-            m_aVMFile[m_nCurrentScript].m_pRes->Release();
-            m_nCurrentScript--;
-            return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
-        }
-
-        if (pNCSData[8] == 'B')
-        {
-            InitializeScript(&m_aScripts[m_nCurrentScript], pNCSData + VM_NCS_CODE_START,
-                             nNCSSize - VM_NCS_CODE_START);
-            return 0;
-        }
-    }
-
-    m_aVMFile[m_nCurrentScript].m_pRes->Release();
-    m_nCurrentScript--;
-    return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
-}
 
 // PC 0x005D26F0  Xbox 0x00159460
 BOOL CVirtualMachineInternal::LoadScriptSituation(
@@ -2118,10 +2051,6 @@ BOOL CVirtualMachineInternal::RunScriptSituation(
             return nResult == 0;
         }
 
-        AurPostString("ERROR: TRYING TO RUN WITH 64 MB CAP, BUT SCRIPTS HAVE CHANGED.", 2, 4, 15.0f);
-        AurPostString("ERROR: PLOTS COULD BE BROKEN.", 2, 6, 15.0f);
-        AurPostString("ERROR: REPORT THIS BUG IMMEDIATELY IF YOU THINK THIS IS IN ERROR.", 2, 8, 15.0f);
-        AurPostString("ERROR: STOP TESTING IMMEDIATELY!", 2, 10, 15.0f);
         DeleteScript(&m_aScripts[m_nCurrentScript]);
         m_aVMFile[m_nCurrentScript].m_pRes->Release();
         m_nCurrentScript--;

@@ -115,20 +115,11 @@ CExoFileInternal::CExoFileInternal(const CExoString& path,
                                    RESTYPE resourceType,
                                    const CExoString& mode)
 {
-#ifdef _XBOX
-    CExoString sFileName;
-
-    m_pFileHandle = NULL;
-    sFileName =
-        g_pExoBase->m_pcExoAliasList->ResolveFileName(path, resourceType);
-    m_pFileHandle = fopen(sFileName.CStr(), mode.CStr());
-#else
     m_pFileHandle = NULL;
     m_sMode = mode;
     m_sFileName =
         g_pExoBase->m_pcExoAliasList->ResolveFileName(path, resourceType);
     m_pFileHandle = fopen(m_sFileName.CStr(), mode.CStr());
-#endif
 }
 // PC 0x005EB900  Xbox 0x00138930
 CExoFileInternal::~CExoFileInternal()
@@ -183,13 +174,6 @@ unsigned long CExoFileInternal::Read(CExoString* text, unsigned long count)
 unsigned long CExoFileInternal::Read(void* data, unsigned long size,
                                      unsigned long count)
 {
-#ifdef _XBOX
-    if (m_pFileHandle != NULL)
-    {
-        return size * fread(data, size, count, m_pFileHandle);
-    }
-    return 0;
-#else
     int nAttempt = 0;
     if (m_pFileHandle != NULL)
     {
@@ -241,7 +225,6 @@ unsigned long CExoFileInternal::Read(void* data, unsigned long size,
         return nBytesRead;
     }
     return 0;
-#endif
 }
 // PC 0x005EBBF0  Xbox 0x00138A50
 void CExoFileInternal::ReadAsync(void* data, unsigned long size,
@@ -255,17 +238,6 @@ BOOL CExoFileInternal::ReadAsyncComplete()
     return g_AsyncFileThread.m_bComplete;
 }
 
-#ifdef _XBOX
-// Xbox 0x00138AB0
-unsigned long CExoFileInternal::Write(const char* text)
-{
-    if (m_pFileHandle != NULL)
-    {
-        return fwrite(text, 1, strlen(text), m_pFileHandle);
-    }
-    return 0;
-}
-#else
 unsigned long CExoFileInternal::Write(const void* data, unsigned long size,  // PC 0x005EBC60
                                       unsigned long count)
 {
@@ -323,7 +295,6 @@ unsigned long CExoFileInternal::Write(const void* data, unsigned long size,  // 
     }
     return 0;
 }
-#endif
 // PC 0x005EBE10  Xbox 0x00138AF0
 DWORD WINAPI AsyncReadThreadProc(LPVOID lpParameter)
 {

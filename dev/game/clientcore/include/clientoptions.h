@@ -54,11 +54,7 @@ public:
     int SaveOptions();
     BOOL LoadOptions();
     void ApplySoundOptions();
-#ifdef _XBOX
-    void SetMovieShown(const CResRef& sMovie, BOOL bShown);
-#else
     void SetMovieShown(const CExoString& sMovie, BOOL bShown);
-#endif
     int GetMovieShown(const CResRef& sMovie);
     void SetDefaultGameplayOptions();
     void SetDefaultAutopauseOptions();

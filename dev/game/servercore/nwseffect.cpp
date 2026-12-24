@@ -153,20 +153,12 @@ BOOL CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     }
 
     pRes->AddList(&list, pStruct, "FloatList");
-#ifdef _XBOX
-    for (unsigned int nFloat = 0; nFloat < 4; nFloat++)
-    {
-        pRes->AddListElement(&element, &list, 4);
-        pRes->WriteFieldFLOAT(&element, GetFloat(nFloat), "Value");
-    }
-#else
     float* pFloat = m_nParamFloat;
     for (int nFloat = 4; nFloat != 0; nFloat--)
     {
         pRes->AddListElement(&element, &list, 4);
         pRes->WriteFieldFLOAT(&element, *pFloat++, "Value");
     }
-#endif
 
     pRes->AddList(&list, pStruct, "StringList");
     for (i = 0; i < 6; i++)
@@ -179,11 +171,7 @@ BOOL CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (i = 0; i < 4; i++)
     {
         pRes->AddListElement(&element, &list, 6);
-#ifdef _XBOX
-        bResult = pRes->WriteFieldDWORD(&element, GetObjectID(i), "Value");
-#else
         bResult = pRes->WriteFieldDWORD(&element, m_oidParamObjectID[i], "Value");
-#endif
     }
 
     return bResult;
@@ -826,24 +814,15 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                     if (nElement < pRes->GetListCount(&list))
                     {
                         pRes->GetListElement(&element, &list, nElement);
-#ifdef _XBOX
-                        SetInteger(nElement,
-                            pRes->ReadFieldINT(&element, "Value", bSuccess));
-#else
                         m_nParamInteger[nElement] =
                             pRes->ReadFieldINT(&element, "Value", bSuccess);
-#endif
                         nElement++;
                         nIndex++;
                     }
                 }
                 else if (nIndex < 15)
                 {
-#ifdef _XBOX
-                    SetInteger(nElement, 0);
-#else
                     m_nParamInteger[nElement] = 0;
-#endif
                     nIndex++;
                 }
                 else
@@ -851,13 +830,8 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                     if (nElement < pRes->GetListCount(&list))
                     {
                         pRes->GetListElement(&element, &list, nElement);
-#ifdef _XBOX
-                        SetInteger(nElement,
-                            pRes->ReadFieldINT(&element, "Value", bSuccess));
-#else
                         m_nParamInteger[nElement] =
                             pRes->ReadFieldINT(&element, "Value", bSuccess);
-#endif
                         nElement++;
                         nIndex++;
                     }
@@ -874,13 +848,8 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
             for (unsigned int i = 0; i < pRes->GetListCount(&list); i++)
             {
                 pRes->GetListElement(&element, &list, i);
-#ifdef _XBOX
-                SetInteger(i,
-                    pRes->ReadFieldINT(&element, "Value", bSuccess));
-#else
                 m_nParamInteger[i] =
                     pRes->ReadFieldINT(&element, "Value", bSuccess);
-#endif
             }
         }
     }
@@ -892,11 +861,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         for (; j < 4; j++, pFloat++)
         {
             pRes->GetListElement(&element, &list, j);
-#ifdef _XBOX
-            SetFloat(j, pRes->ReadFieldFLOAT(&element, "Value", bSuccess));
-#else
             *pFloat = pRes->ReadFieldFLOAT(&element, "Value", bSuccess);
-#endif
         }
     }
 
@@ -912,11 +877,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
                 sValue = pRes->ReadFieldCExoString(&element, "Value", bSuccess,
                                                    sDefault);
             }
-#ifdef _XBOX
-            SetString(k, sValue);
-#else
             *pString = sValue;
-#endif
         }
     }
 
@@ -927,11 +888,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
         for (; m < 4; m++, pObject++)
         {
             pRes->GetListElement(&element, &list, m);
-#ifdef _XBOX
-            SetObjectID(m, pRes->ReadFieldDWORD(&element, "Value", bSuccess));
-#else
             *pObject = pRes->ReadFieldDWORD(&element, "Value", bSuccess);
-#endif
         }
     }
 }

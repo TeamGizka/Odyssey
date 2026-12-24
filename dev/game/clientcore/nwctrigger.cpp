@@ -602,11 +602,7 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
             lstActions[nAction].m_sName =
                 g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_DISABLE_MINE);
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCTrigger::ActionMenuDisableMine;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = m_nId;
-#endif
             lstActions[nAction].m_nAction = 1012;
             lstActions[nAction].m_resIcon = "i_disablemine";
         }
@@ -619,11 +615,7 @@ void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
             lstActions[nAction].m_sName =
                 g_pAppManager->GetClientExoApp()->GetGUIString(CClientExoApp::GUI_STRING_RECOVER_MINE);
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCTrigger::ActionMenuRecoverMine;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = m_nId;
-#endif
             lstActions[nAction].m_nAction = 1026;
             lstActions[nAction].m_resIcon = "i_recovermine";
         }
@@ -702,19 +694,11 @@ void CSWCTrigger::UpdateAreaTransitionDisplay()
     Vector vToTransition =
         pGuiInGame->GetAreaTranstionPosition() - pPlayer->m_vPosition;
     Vector vToHit = vHit - vStart;
-#ifdef _XBOX
-    if (pGuiInGame->GetAreaTransitionObject() == OBJECT_INVALID ||
-        vToHit * vToHit < vToTransition * vToTransition)
-    {
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowAreaTransition(m_nId, vHit);
-    }
-#else
     if (pGuiInGame->m_oidAreaTransition == OBJECT_INVALID ||
         vToHit * vToHit < vToTransition * vToTransition)
     {
         pGuiInGame->SetAreaTransition(m_nId, vHit);
     }
-#endif
 }
 // PC 0x00692410  Xbox 0x000BA710
 void CSWCTrigger::AIUpdate()

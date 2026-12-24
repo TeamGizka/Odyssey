@@ -612,11 +612,7 @@ BOOL CSWSModule::SaveModuleFAC()
     CServerExoAppInternal* pInternal = pExoApp->m_pcExoAppInternal;
     CFactionManager* pFactionManager = pInternal->m_pFactionManager;
     CResGFF* pGFF = new CResGFF;
-#ifdef _XBOX
-    CResStruct* pStruct = new CResStruct();
-#else
     CResStruct* pStruct = new CResStruct;
-#endif
     CResList cList;
     BOOL bSuccess = pGFF->CreateGFFFile(pStruct, "FAC ", "V2.0");
 
@@ -670,11 +666,7 @@ void CSWSModule::SavePrimaryPlayerInfo(CSWSCreature* pCreature,
     CSWSPlayer* pPlayer = g_pAppManager->GetServerExoApp()->
         GetClientObjectByObjectId(pCreature->GetId());
     CResGFF* pGFF = new CResGFF;
-#ifdef _XBOX
-    CResStruct* pStruct = new CResStruct();
-#else
     CResStruct* pStruct = new CResStruct;
-#endif
     BOOL bSuccess = pGFF->CreateGFFFile(pStruct, "BIC ", "V2.0");
 
     if (bSuccess)
@@ -1160,11 +1152,7 @@ void CSWSModule::SaveModuleStart(CExoString& sPath, CExoString& sName)
     m_nResourceCount = 3;
     m_pOutFile->SetNumEntries(3);
     m_pResIFO = new CResGFF;
-#ifdef _XBOX
-    m_pERFStruct = new CResStruct();
-#else
     m_pERFStruct = new CResStruct;
-#endif
     if (m_pResIFO->CreateGFFFile(m_pERFStruct, "IFO ", "V2.0"))
     {
         SaveModuleIFOStart(m_pResIFO, m_pERFStruct);
@@ -2171,9 +2159,7 @@ int CSWSModule::LoadModuleStart(const CExoString& sModule, BOOL bLoadModuleTime)
     unsigned short nMinute, nSecond, nMillisecond;
     unsigned long nPauseTime, nPauseDay;
 
-#ifndef _XBOX
     g_pExoResMan->FreeChunk();
-#endif
     CGameObjectArray* pObjectArray =
         g_pAppManager->GetServerExoApp()->GetObjectArray();
     sModuleName = CExoString("CURRENTGAME:") + sModule;
@@ -2585,12 +2571,8 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
     g_pExoResMan->AddResourceDirectory("CURRENTGAME:");
     {
         CResRef cModuleResRef(sResourceName);
-#ifdef _XBOX
-        if (g_pExoResMan->Exists(cModuleResRef, RESTYPE_SAV))
-#else
         CExoResMan* pResMan = g_pExoResMan;
         if (pResMan->Exists(cModuleResRef, RESTYPE_SAV))
-#endif
         {
             m_bIsSaveGame = TRUE;
         }
@@ -2624,12 +2606,8 @@ void CSWSModule::AddModuleResources(const CExoString& sModuleName)  // PC 0x004C
         "LIPS:localization", CExoResMan::PRIORITY_MODULE);
 #endif
     BOOL bIsSaveGame = m_bIsSaveGame;
-#ifdef _XBOX
-    g_pExoResMan->AddResourceImageFilesAsync(sResourceName, TRUE, bIsSaveGame);
-#else
     CExoResMan* pResMan = g_pExoResMan;
     pResMan->AddResourceImageFilesAsync(sResourceName, TRUE, bIsSaveGame);
-#endif
 
     while (g_pExoResMan->m_nAsyncState == CExoResMan::ASYNC_LOAD_REQUESTED)
     {

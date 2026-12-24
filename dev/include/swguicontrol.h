@@ -123,11 +123,9 @@ public:
     static const unsigned char GUISOUND_NONE = 0xff;
 
     CSWGuiControl();
-#ifndef _XBOX
     virtual ~CSWGuiControl()  // PC 0x00419A20  Xbox 0x0004CF00
     {
     }
-#endif
     SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver);
     SWGUI_PCVIRTUAL void HandleLMouseDown();
     SWGUI_PCVIRTUAL void HandleLMouseUp();
@@ -318,11 +316,9 @@ public:
 class CSWGui3DSceneView : public CSWGuiControl
 {
 public:
-#ifndef _XBOX
     virtual ~CSWGui3DSceneView()  // PC 0x0067AC50  Xbox 0x000A0D00
     {
     }
-#endif
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed)  // PC 0x0067ACB0  Xbox 0x000A0CF0
     {
@@ -337,11 +333,9 @@ class CSWGuiNavigable : public CSWGuiControl
 public:
     CSWGuiNavigable();
 
-#ifndef _XBOX
     virtual ~CSWGuiNavigable()  // PC 0x00419CE0  Xbox 0x0009AE90
     {
     }
-#endif
 
     SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver);
     virtual void HandleInputEvent(int nEvent, int nState);
@@ -362,11 +356,9 @@ class CSWGuiLabel : public CSWGuiControl
 {
 public:
     CSWGuiLabel();
-#ifndef _XBOX
     virtual ~CSWGuiLabel()  // PC 0x00419D10  Xbox 0x0004DC80
     {
     }
-#endif
     using CSWGuiObject::SetExtent;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -379,28 +371,11 @@ public:
 
     SWGUI_PCVIRTUAL void SetEnabled(BOOL bEnabled);
     SWGUI_PCVIRTUAL void ReSetFont();
-#ifdef _XBOX
-
-    virtual void Initialize(const CSWGuiExtent& cExtent,
-                            const CSWGuiTextParams& cText,
-                            const CSWGuiBorderParams& cBorder);
-    virtual void Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto);
-    void Initialize(const CSWGuiExtent& cExtent, const CSWGuiTextParams& cText,
-                    const CSWGuiBorderParams& cBorder, float)
-    {
-        Initialize(cExtent, cText, cBorder);
-    }
-    void Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto, float)
-    {
-        Initialize(cExtent, pProto);
-    }
-#else
     virtual void Initialize(const CSWGuiExtent& cExtent,
                             const CSWGuiTextParams& cText,
                             const CSWGuiBorderParams& cBorder, float fScale);
     virtual void Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto,
                             float fScale);
-#endif
 
     CSWGuiBorder m_cBorder;
     CSWGuiText m_cText;
@@ -409,11 +384,9 @@ public:
 class CSWGuiLabelHilight : public CSWGuiLabel
 {
 public:
-#ifndef _XBOX
     virtual ~CSWGuiLabelHilight()  // PC 0x0041B610  Xbox 0x0004F7A0
     {
     }
-#endif
     using CSWGuiLabel::Initialize;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -439,11 +412,9 @@ class CSWGuiButton : public CSWGuiNavigable
 public:
     using CSWGuiObject::SetExtent;
 
-#ifndef _XBOX
     virtual ~CSWGuiButton()  // PC 0x00419DA0  Xbox 0x0009C520
     {
     }
-#endif
     // PC 0x0041C0F0  Xbox 0x0009C4B0
     CSWGuiButton()
     {
@@ -476,11 +447,9 @@ class CSWGuiButtonToggle : public CSWGuiButton
 {
 public:
     CSWGuiButtonToggle();
-#ifndef _XBOX
     virtual ~CSWGuiButtonToggle()  // PC 0x0041CAD0  Xbox 0x000F33D0
     {
     }
-#endif
     using CSWGuiObject::SetExtent;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -526,11 +495,9 @@ public:
     };
 
     CSWGuiScrollBar();
-#ifndef _XBOX
     virtual ~CSWGuiScrollBar()  // PC 0x00419E40  Xbox 0x002FE370
     {
     }
-#endif
     using CSWGuiObject::SetExtent;
     using CSWGuiControl::Load;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
@@ -748,11 +715,9 @@ public:
     };
 
     CSWGuiSlider();
-#ifndef _XBOX
     virtual ~CSWGuiSlider()  // PC 0x0041BB40  Xbox 0x000E5440
     {
     }
-#endif
     using CSWGuiObject::SetExtent;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     SWGUI_PCVIRTUAL int HandleMouseCapturedMovement(int nX, int nY);
@@ -791,11 +756,9 @@ class CSWGuiProgressBar : public CSWGuiControl
 {
 public:
     CSWGuiProgressBar();
-#ifndef _XBOX
     virtual ~CSWGuiProgressBar()  // PC 0x0041AF70  Xbox 0x00099C80
     {
     }
-#endif
     using CSWGuiObject::SetExtent;
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -825,6 +788,17 @@ public:
     CSWGuiBorder m_cFill;
 };
 
+#ifdef _XBOX
+class CSWGuiProgressBarReveal : public CSWGuiProgressBar
+{
+public:
+    virtual void SetExtent(const CSWGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+
+    CSWGuiExtent m_cStartExtent;
+};
+#endif
+
 class CSWGuiEditbox : public CSWGuiNavigable
 {
 public:
@@ -842,11 +816,9 @@ public:
     SWGUI_PCVIRTUAL void ReSetFont();
     SWGUI_PCVIRTUAL void HandleFocusChange(BOOL);
     CSWGuiEditbox();
-#ifndef _XBOX
     virtual ~CSWGuiEditbox()  // PC 0x0041C740
     {
     }
-#endif
     virtual void Load(CResGFF*, CResStruct&);
     // PC 0x00641DB0
     SWGUI_PCVIRTUAL CSWGuiEditbox* AsEditBox()
@@ -861,11 +833,9 @@ public:
 class CSWGuiRadioButton : public CSWGuiButton
 {
 public:
-#ifndef _XBOX
     virtual ~CSWGuiRadioButton()  // PC 0x006BE360
     {
     }
-#endif
 
     SWGUI_PCVIRTUAL void HandleMouseOver(BOOL bOver);
     SWGUI_PCVIRTUAL void HandleLMouseDown();

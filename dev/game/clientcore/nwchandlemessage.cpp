@@ -7592,13 +7592,8 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
             CExoString sImpactSoundColumn;
             CExoString sImpactSound;
             CExoString sMuzzleFlash;
-#ifdef _XBOX
-            CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pXbox2DArrays->m_pAmmunitionTypes);
-            C2DA* pAmmunitionTypes = pXbox2DArrays->m_pAmmunitionTypes;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pAmmunitionTypes);
             C2DA* pAmmunitionTypes = g_pRules->Get2DArrays()->m_pAmmunitionTypes;
-#endif
             CSWCProjectile* pProjectile = new CSWCProjectile;
 
             sModelColumn.Format("Model%d", nVariation);

@@ -471,7 +471,6 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
             }
         }
     }
-#ifndef _XBOX
     else if (m_nCameraType == CAMERA_NAVIGATE)
     {
         CSWCameraNavigate* pNavigate = reinterpret_cast<CSWCameraNavigate*>(
@@ -481,7 +480,6 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
             pNavigate->m_fTurn = fTurn * -60.0f;
         }
     }
-#endif
     else
     {
         if (m_pModuleCamera != NULL)

@@ -701,9 +701,16 @@ public:
         COMMAND_SET_FIXED_VARIANCE = 23
     };
 
-    CExoXboxStreamCommand();
-
-    ~CExoXboxStreamCommand();
+    CExoXboxStreamCommand()  // Xbox 0x001554E0
+    {
+        m_nCommand = COMMAND_NONE;
+        m_pStream = NULL;
+        m_fParam1 = 0.0f;
+        m_fParam2 = 0.0f;
+        m_fParam3 = 0.0f;
+        m_fParam4 = 0.0f;
+        m_sFileName = "";
+    }
 
     int m_nCommand;
     CExoXboxStream* m_pStream;
@@ -889,33 +896,5 @@ extern BOOL g_bSoundPaused;
 
 template void CResHelper<CResWave, RESTYPE_WAV>::SetResRef(const CResRef&, int);
 
-#ifdef _XBOX
-
-// PC 0x00675DD0
-inline BOOL CExoStreamingSoundSourceInternal::GetLooping()
-{
-    return m_bLooping;
-}
-// PC 0x005D6000
-inline BOOL CExoStreamingSoundSourceInternal::Get3D() { return m_b3D; }
-// PC 0x005A4C50
-inline BOOL CExoSoundSourceInternal::GetLooping() { return m_bLooping; }
-
-// PC 0x005D6010
-inline float CExoSoundInternal::GetMusicVolume(BOOL bTemporary)
-{
-    return bTemporary ? m_fTempMusicVolume : m_fMusicVolume;
-}
-// PC 0x005D6030
-inline float CExoSoundInternal::GetSoundEffectVolume(BOOL bTemporary)
-{
-    return bTemporary ? m_fTempSoundEffectVolume : m_fSoundEffectVolume;
-}
-// PC 0x005D6050
-inline float CExoSoundInternal::GetDialogVolume(BOOL bTemporary)
-{
-    return bTemporary ? m_fTempDialogVolume : m_fDialogVolume;
-}
-#endif
 
 #endif

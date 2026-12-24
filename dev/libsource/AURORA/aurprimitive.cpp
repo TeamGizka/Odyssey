@@ -238,11 +238,7 @@ VertexPrimitiveFlat::VertexPrimitiveFlat(PartTriMesh* pPart)
     {
         AurPrintf("VertexPrimitiveFlat::VertexPrimitiveFlat() part %p\n", pPart);
     }
-#ifdef _XBOX
-    m_pNode = (MdlNodeTriMesh*)m_pPart->m_pMdlNode;
-#else
     m_pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
-#endif
     short nVertices = m_pNode->m_nVertexCount;
     if (nVertices == 0)
     {

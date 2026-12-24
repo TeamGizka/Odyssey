@@ -7,6 +7,9 @@
 #include "aurmodel.h"
 #include "aurscene.h"
 #include "../math3d/math3d.h"
+#ifdef _XBOX
+#include "aurconsole.h"
+#endif
 
 extern int ParseInteger(char* sText, int* pnValue);
 extern int ParseFloat(char* sText, float* pfValue);
@@ -303,9 +306,6 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
         if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
         {
             delete m_lstDependencies.m_pList[nIndex];
-#ifdef _XBOX
-            m_lstDependencies.DelIndex(nIndex);
-#else
             int i = nIndex;
             m_lstDependencies.m_nCount--;
             for (; i < m_lstDependencies.m_nCount; i++)
@@ -313,7 +313,6 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
                 m_lstDependencies.m_pList[i] =
                     m_lstDependencies.m_pList[i + 1];
             }
-#endif
             break;
         }
     }
@@ -325,18 +324,6 @@ int CAurBehavior::Control(float fTimeStep)
 
     for (int i = m_lstDependencies.m_nCount - 1; i >= 0; i--)
     {
-#ifdef _XBOX
-        Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
-        if (pDependent)
-        {
-            pDependent->Animate(fTimeStep);
-        }
-        else
-        {
-            delete m_lstDependencies.m_pList[i];
-            m_lstDependencies.DelIndex(i);
-        }
-#else
         if (m_lstDependencies.m_pList[i]->m_pObject)
         {
             ((Gob*)m_lstDependencies.m_pList[i]->m_pObject)->Animate(fTimeStep);
@@ -346,7 +333,6 @@ int CAurBehavior::Control(float fTimeStep)
             delete m_lstDependencies.m_pList[i];
             m_lstDependencies.DelIndex(i);
         }
-#endif
     }
 
     if (!pObject.m_pObject)
@@ -723,7 +709,7 @@ CAurBehaviorNavigate::~CAurBehaviorNavigate()
 #endif
 // Dead code: not in the PC executable
 // Xbox 0x002BEBD0
-const char* nullscene(char* sCommand)
+char* nullscene(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
     if (pGob == 0)
@@ -735,7 +721,7 @@ const char* nullscene(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002BEC00
-const char* setscene(char* sCommand)
+char* setscene(char* sCommand)
 {
     char sGob[64];
     char sScene[64];
@@ -759,7 +745,7 @@ const char* setscene(char* sCommand)
 }
 // Dead code: not in the PC executable
 // Xbox 0x002C03D0
-const char* navigate(char* sCommand)
+char* navigate(char* sCommand)
 {
     Gob* pGob = FindGob(sCommand);
     if (pGob == 0)
@@ -771,3 +757,9 @@ const char* navigate(char* sCommand)
     pGob->SetScene(pScene);
     return "OK";
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFnullscene("nullscene", nullscene);
+ConsoleFunc ConFsetscene("setscene", setscene);
+ConsoleFunc ConFnavigate("navigate", navigate);
+#endif

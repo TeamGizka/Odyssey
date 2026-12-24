@@ -543,13 +543,12 @@ void CSWCAmbientSound::ResetLastUpdate()
 void CSWCAmbientSound::Update()
 {
 
-#ifdef _XBOX
-    if (!m_pMusicSource->IsPlaying())
-#else
-    if (!m_pMusicSource->IsPlaying() &&
-        g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL &&
-        !g_pExoSound->GetLostFocusPaused())
+    if (!m_pMusicSource->IsPlaying()
+        && g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL
+#ifndef _XBOX
+        && !g_pExoSound->GetLostFocusPaused()
 #endif
+        )
     {
         if (m_nTimeRemaining > 0)
         {
@@ -600,21 +599,17 @@ void CSWCAmbientSound::Update()
         }
     }
 
-#ifdef _XBOX
-    if (!m_bSoundEnabled &&
-        !m_pAmbientSource->IsPlaying() &&
-        m_bSoundPlaying &&
-        !m_bAmbientFallback)
-#else
     if (!m_bSoundEnabled &&
         !m_pAmbientSource->IsPlaying() &&
         g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL &&
         g_pExoSound->GetSoundMode() !=
             CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC &&
         m_bSoundPlaying &&
-        !m_bAmbientFallback &&
-        !g_pExoSound->GetLostFocusPaused())
+        !m_bAmbientFallback
+#ifndef _XBOX
+        && !g_pExoSound->GetLostFocusPaused()
 #endif
+        )
     {
         PlayAmbientSound(TRUE);
     }

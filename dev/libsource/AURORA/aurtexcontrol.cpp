@@ -520,13 +520,8 @@ void RingDistortTextureController::Control()
         nWidth = m_pTexture->GetWidth();
         nHeight = m_pTexture->GetHeight();
         m_pTexture->GetBPP();
-#ifdef _XBOX
-        nPixel = 0;
-        fScale = 1.0f / nWidth;
-#else
         fScale = 1.0f / nWidth;
         nPixel = 0;
-#endif
         for (i = 0; i < nHeight; i++)
         {
             float fY = ((float)i + 1.0f) * fScale;
@@ -1391,15 +1386,9 @@ void ArturoTextureController::ParseField(char* sField)
 CycleTIDTextureController::CycleTIDTextureController(CAurTexture* pTexture)
     : TextureController(pTexture)
 {
-#ifdef _XBOX
-    m_fCycleRate = 1.0f;
-    m_nLastTID = 0;
-    m_fElapsed = 0.0f;
-#else
     m_nLastTID = 0;
     m_fElapsed = 0.0f;
     m_fCycleRate = 1.0f;
-#endif
 }
 // PC 0x004015A0
 void CycleTIDTextureController::Init()

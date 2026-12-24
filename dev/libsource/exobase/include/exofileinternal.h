@@ -36,25 +36,10 @@ public:
     BOOL Eof();
 
     FILE* m_pFileHandle;
-#ifndef _XBOX
     CExoString m_sFileName;
     CExoString m_sMode;
-#endif
 };
 
-#ifdef _XBOX
-// PC 0x005EBC60
-inline unsigned long CExoFileInternal::Write(const void* data,
-                                             unsigned long size,
-                                             unsigned long count)
-{
-    if (m_pFileHandle != NULL)
-    {
-        return size * fwrite(data, size, count, m_pFileHandle);
-    }
-    return 0;
-}
-#endif
 
 class CExoAliasListInternal
 {

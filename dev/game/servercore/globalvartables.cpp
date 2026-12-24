@@ -67,12 +67,10 @@ int CSWGlobalVariableTable::AddIdentifier(const CExoString& sIdentifier,
             {
                 nIdentifier = nNextIdentifier;
             }
-#ifdef _XBOX
             else
             {
                 EXOXBOXASSERT(0);
             }
-#endif
         }
 
         nMaximumCollisionSteps = m_nMaximumCollisionSteps;
@@ -485,11 +483,9 @@ void CSWGlobalVariableTable::WriteTable(const CExoString& sFileName,
                 pCatalogue = &lStrings;
                 nString++;
                 break;
-#ifdef _XBOX
             default:
                 EXOXBOXASSERT(0);
                 break;
-#endif
             }
 
             if (bWriteCatalogue)
@@ -587,11 +583,9 @@ void CSWGlobalVariableTable::ReadTableWithoutCatalogue(CResGFF* pRes,
                 m_asStrings[m_aIdentifiers[i].m_nIndex] =
                     asStrings[nString++];
                 break;
-#ifdef _XBOX
             default:
                 EXOXBOXASSERT(0);
                 break;
-#endif
             }
         }
     }

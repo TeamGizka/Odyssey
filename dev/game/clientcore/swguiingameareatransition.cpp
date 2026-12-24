@@ -16,11 +16,7 @@ static inline void TraceAreaTransition();
 CSWGuiInGameAreaTransition::CSWGuiInGameAreaTransition(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-#ifndef _XBOX
     { CResRef cLayout("areatransition"); StartLoadFromLayout(cLayout); }
-#else
-    StartLoadFromLayout("areatransition");
-#endif
     InitControl(m_lblTextBackground, "LBL_TEXTBG", TRUE);
     InitControl(m_lblIcon, "LBL_ICON", TRUE);
     InitControl(m_lblDescription, "LBL_DESCRIPTION", TRUE);

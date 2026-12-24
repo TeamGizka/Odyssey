@@ -807,18 +807,12 @@ void CSWGuiMessageBox::OnPanelAdded()
 {
     SWGUIINGAME_TRACE();
     int nClass = g_pAppManager->GetClientExoApp()->GetInputClass();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     m_nPreviousInputClass = -1;
     if (nClass != INPUT_CLASS_GUI)
     {
         m_nPreviousInputClass = nClass;
-#ifdef _XBOX
-        g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
-#else
         g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, FALSE);
-#endif
     }
 #ifndef _XBOX
     SetActiveControl(NULL, FALSE);
@@ -849,15 +843,9 @@ void CSWGuiMessageBox::OnPanelAdded()
 void CSWGuiMessageBox::OnPanelRemoved()
 {
     SWGUIINGAME_TRACE();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
     if (m_nPreviousInputClass >= 0)
-#ifdef _XBOX
-        g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass);
-#else
         g_pAppManager->GetClientExoApp()->SetInputClass(m_nPreviousInputClass, TRUE);
-#endif
 #ifndef _XBOX
     g_pGuiMan->RestoreOldMousePosition();
 #endif
@@ -904,11 +892,7 @@ void CSWGuiStatusSummary::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
             SetModal(FALSE);
-#ifdef _XBOX
-            g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             if (!m_bWasPaused)
                 g_pAppManager->GetClientExoApp()->SetPausedByCombat(FALSE, 0, FALSE);
@@ -1151,9 +1135,7 @@ void CSWGuiStatusSummary::OnPanelAdded()
     m_cStatusSummary.m_nDarkShift = 0;
     m_cStatusSummary.m_nExperience = 0;
     m_cStatusSummary.m_nStealthExperience = 0;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     if (bJournal)
         g_pAppManager->GetClientExoApp()->ShowTutorialWindow(CClientExoApp::TUTORIAL_RECEIVE_JOURNAL_ENTRY,
                                                           OBJECT_INVALID, OBJECT_INVALID, 0);
@@ -1318,9 +1300,7 @@ void CSWGuiInGameMessages::AddDialogMessages(CGuiInGameDialogMessage* pMessages,
 // PC 0x00626D90  Xbox 0x0004E270
 void CSWGuiInGameMessages::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     CGuiInGame* pInGame = g_pAppManager->GetClientExoApp()->GetInGameGui();
     pInGame->UpdateMessageGUI();
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nMessageType == CGuiInGame::MESSAGE_TYPE_DIALOG)
@@ -1455,16 +1435,8 @@ void CSWGuiInGameMessages::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
-#ifdef _XBOX
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
-#endif
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             break;
         }
 

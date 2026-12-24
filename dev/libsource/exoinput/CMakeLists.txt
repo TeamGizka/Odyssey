@@ -12,7 +12,7 @@ if(KOTOR_PLATFORM STREQUAL "pc")
 elseif(KOTOR_PLATFORM STREQUAL "xbox")
   # PC only
   list(REMOVE_ITEM sources
-    exorawinputwin32.cpp)
+    exoimeui.cpp exorawinputwin32.cpp)
 endif()
 kotor_library(exoinput ${sources})
 

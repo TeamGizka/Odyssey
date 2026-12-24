@@ -299,9 +299,6 @@ public:
     BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                 unsigned char nPartyMembers);
 #ifdef _XBOX
-    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
-#endif
-#ifdef _XBOX
 
     void SetInputClass(int nClass);
     void SetInputClass(int nClass, BOOL) { SetInputClass(nClass); }  // PC 0x005EDA60
@@ -373,11 +370,9 @@ public:
     void SetEventDescriptions();
     BOOL Initialize();
     int Uninitialize();
-#ifndef _XBOX
     BOOL StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                        const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                        unsigned long nPlayerId);
-#endif
     void StopServices();
     void CleanUpModuleServices();
     void SetContainerOpened(OBJECT_ID oidContainer);
@@ -388,22 +383,12 @@ public:
     void BeginIntro();
     void DisplayMainMenu(BOOL bScanContent);
     void DestroyMainMenuPanel();
-#ifdef _XBOX
-
-    void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
-#endif
     void DisplayStartScreen();
     void ShutDownLegalScreen();
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
     void StopMenuMusic();
     void StopLoadMusic();
-#ifdef _XBOX
-
-    void HideLoadScreen(BOOL bFade);
-    void HideLoadScreen(BOOL bFade, BOOL bUpdateScreen) { HideLoadScreen(bFade); }  // PC 0x005EDA90
-#else
     void HideLoadScreen(BOOL bFade, BOOL bUpdateScreen);
-#endif
     BOOL MainLoop();
     void EnableMouseAtEndOfLoadModuleMovie();
 

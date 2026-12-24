@@ -209,9 +209,6 @@ Camera::Camera(char* sName)
 {
     m_fViewAngle = 45.0f;
     m_fNearClip = 0.1f;
-#ifdef _XBOX
-    m_pViewAngleAnimation = 0;
-#endif
     m_fFarClip = 100.0f;
     m_fViewPlaneScale = 1.0f;
 #ifdef _XBOX
@@ -219,12 +216,7 @@ Camera::Camera(char* sName)
     AUR_OBJECT_CONSOLE_VAR(m_sName, "viewsize", &m_fViewPlaneScale);
     AUR_OBJECT_CONSOLE_VAR(m_sName, "clipnear", &m_fNearClip);
     AUR_OBJECT_CONSOLE_VAR(m_sName, "clipfar", &m_fFarClip);
-    m_nViewPortHeight = 0;
-    m_nViewPortWidth = 0;
-    m_nViewPortY = 0;
-    m_nViewPortX = 0;
-    m_lstViewVolume.SetSize(6);
-#else
+#endif
     m_pViewAngleAnimation = 0;
     m_nViewPortHeight = 0;
     m_nViewPortWidth = 0;
@@ -234,7 +226,6 @@ Camera::Camera(char* sName)
     List<Plane>& lstViewVolume = m_lstViewVolume;
     lstViewVolume.allocate(6);
     lstViewVolume.m_nCount = 6;
-#endif
 }
 // PC 0x0045C330  Xbox 0x002BCC80
 Camera::~Camera()
@@ -680,3 +671,8 @@ char* endviewangleanim(char* sArguments)
     pCamera->EndViewAngleAnimation(true);
     return "success";
 }
+
+#ifdef _XBOX
+ConsoleFunc ConFbeginviewangleanim("beginviewangleanim", beginviewangleanim);
+ConsoleFunc ConFendviewangleanim("endviewangleanim", endviewangleanim);
+#endif

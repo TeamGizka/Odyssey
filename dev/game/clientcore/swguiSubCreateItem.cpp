@@ -182,12 +182,8 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
             {
                 pGFF = new CResGFF;
                 strncpy(pGFF->m_szFileType, "UTI ", 4);
-#ifdef _XBOX
-                g_pExoResMan->SetResObject(pName->CStr(), RESTYPE_UTI, pGFF);
-#else
                 CResRef cNewResource(pName->CStr());
                 g_pExoResMan->SetResObject(cNewResource, RESTYPE_UTI, pGFF);
-#endif
                 bCreated = TRUE;
             }
 
@@ -197,14 +193,9 @@ void CSWGuiCreateItemSubMenu::LoadItems(int nBaseItem)
                 int nItem;
 
                 pGFF->GetTopLevelStruct(&cTopLevel);
-#ifdef _XBOX
-                cTemplate = pGFF->ReadFieldCResRef(&cTopLevel, "TemplateResRef",
-                                                   bSuccess, "BAD_BLUEPRINT");
-#else
                 CResRef cDefault("BAD_BLUEPRINT");
                 cTemplate = pGFF->ReadFieldCResRef(&cTopLevel, "TemplateResRef",
                                                    bSuccess, cDefault);
-#endif
                 nItem = pGFF->ReadFieldINT(&cTopLevel, "BaseItem", bSuccess);
                 if (bSuccess && nItem == nBaseItem)
                 {

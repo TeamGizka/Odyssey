@@ -218,14 +218,8 @@ void CSWGuiInGameCredits::OnPanelAdded()
 #endif
     g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(TRUE);
     m_nPreviousInputClass = g_pAppManager->GetClientExoApp()->GetInputClass();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI);
-#else
     g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GUI, TRUE);
-#endif
 #ifndef _XBOX
     m_pMusic = new CExoStreamingSoundSource;
     if (m_pMusic != NULL)

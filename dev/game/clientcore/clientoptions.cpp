@@ -53,7 +53,6 @@ void CClientOptions::ToggleCameraMode()
         SetCameraMode(CAMERA_MODE_EQ);
     }
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientOptions::SetAlwaysRun(BOOL bAlwaysRun)
 {
@@ -66,7 +65,6 @@ void CClientOptions::SetAlwaysRun(BOOL bAlwaysRun)
         }
     }
 }
-#endif
 // PC 0x0061B710  Xbox 0x0005F030
 void CClientOptions::SetFullScreenEnabled(BOOL bEnabled)
 {
@@ -197,11 +195,7 @@ void CClientOptions::SetCreatureWindMode(unsigned char nMode)
                     if (pGameObject != NULL)
                     {
                         pObject = pGameObject->AsSWCObject();
-#ifdef _XBOX
-                        if (pObject != NULL && pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE &&
-#else
                         if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE &&
-#endif
                             pObject->m_nFadeState == CSWCObject::FADE_STATE_VISIBLE &&
                             oidPlayer != pObject->GetId())
                         {
@@ -397,7 +391,6 @@ void CClientOptions::ApplySoundOptions()
     }
 }
 
-#ifndef _XBOX
 void CClientOptions::SetMovieShown(const CExoString& sMovie, BOOL bShown)  // PC 0x0061D230
 {
     CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -441,7 +434,6 @@ void CClientOptions::SetMovieShown(const CExoString& sMovie, BOOL bShown)  // PC
     }
     g_pAppManager->m_pClientExoApp->SaveOptions();
 }
-#endif
 // PC 0x0061D3D0  Xbox 0x0005F740
 int CClientOptions::GetMovieShown(const CResRef& sMovie)
 {
@@ -891,9 +883,7 @@ CClientOptions::CClientOptions()  // PC 0x0061DB60  Xbox 0x00060270
     m_fToolTipDelay = 1.0f;
     if (g_pGuiMan != NULL)
     {
-#ifndef _XBOX
         g_pGuiMan->m_fToolTipDelay = 1.0f;
-#endif
     }
     m_bEnableTooltips = 1;
     m_bMouseTeleporting = TRUE;
@@ -1385,33 +1375,6 @@ void CClientOptions::SetOptionsData(const KOTOR_LAUNCH_OPTIONS_DATA* pData)
         g_pExoSound->SetSoundEffectVolume(m_nSoundEffectsVolume * 0.01f);
     }
     memcpy(m_aMoviesShown, pData->m_aMoviesShown, sizeof(m_aMoviesShown));
-}
-// Xbox 0x0005F650
-void CClientOptions::SetMovieShown(const CResRef& sMovie, BOOL bShown)
-{
-    CExoString sName;
-    sMovie.CopyToString(sName);
-    CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
-    EXOXBOXASSERT(p2DArrays->m_pMovies2DA);
-    C2DA* const pMovies = p2DArrays->m_pMovies2DA;
-    int nRow = pMovies->GetRowIndex(sName);
-    if (nRow >= 0)
-    {
-        unsigned char nByte = nRow / 8;
-        if (nByte < 11)
-        {
-            unsigned char nBit = nRow - 8 * nByte;
-            if (bShown)
-            {
-                m_aMoviesShown[nByte] |= (1 << nBit);
-            }
-            else
-            {
-                m_aMoviesShown[nByte] &= ~(1 << nBit);
-            }
-            g_pAppManager->GetClientExoApp()->SaveOptions();
-        }
-    }
 }
 #endif
 

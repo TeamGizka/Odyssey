@@ -144,14 +144,10 @@ void CSWGuiInGamePause::OnUnpauseButtonPressed(CSWGuiControl* pControl)  // PC 0
 CSWGuiInGamePause::CSWGuiInGamePause(CSWGuiManager* pManager)
     : CSWGuiPanel(pManager)
 {
-#ifdef _XBOX
-    StartLoadFromLayout("pause");
-#else
     {
         CResRef cLayout("pause");
         StartLoadFromLayout(cLayout);
     }
-#endif
     InitControl(m_lblPauseReason, "LBL_PAUSEREASON", TRUE);
     InitControl(m_lblPress, "LBL_PRESS", TRUE);
 #ifndef _XBOX

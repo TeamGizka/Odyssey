@@ -486,13 +486,8 @@ void CSWGuiSaveLoad::LoadPCAutoSave(const CExoString& sModuleName)  // PC 0x006C
 #endif
 int LoadScreenUpdate(int nStep, int nSteps, int nStart, int nRange)  // PC 0x006C8750  Xbox 0x0010FB50
 {
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-        nStart + (int)((float)nStep / (float)nSteps * (float)nRange), TRUE);
-#else
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
         nStart + (int)((double)nStep / (double)nSteps * (double)nRange), TRUE);
-#endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
     return 0;
 }
@@ -958,11 +953,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)  // PC 0x006CB0E0  Xbox 0
                     {
                         m_pManager->PopModalPanel();
                     }
-#ifdef _XBOX
-                    pClient->GetInGameGui()->HideSWInGameGui();
-#else
                     pClient->GetInGameGui()->HideSWInGameGui(TRUE);
-#endif
                     g_pAppManager->GetServerExoApp()->SetLoadFromSaveGame(TRUE);
                     g_pAppManager->GetClientExoApp()->SetLoadingSaveGame(TRUE);
                     g_pAppManager->GetClientExoApp()->SendLoadGameRequest(
@@ -1163,11 +1154,7 @@ BOOL CSWGuiSaveLoad::UnpackGame(unsigned long nSaveGame,  // PC 0x006CAAF0  Xbox
     }
     sFileName = "SAVES:";
     sFileName = sFileName + sDirectory;
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE);
-#else
     g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE, TRUE);
-#endif
 #ifdef _XBOX
     ShowSaveError(42027);
 #endif
@@ -1434,7 +1421,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
             {
                 g_pAppManager->m_pReentrantServerStats->m_bOperationActive = FALSE;
                 g_pAppManager->m_pReentrantServerStats->m_nOperation = 0;
-                pClientExoApp->HideLoadScreen(FALSE);
+                pClientExoApp->HideLoadScreen(FALSE, TRUE);
                 ShowSaveError(XBOX_STRREF_SAVE_CORRUPT);
             }
         }
@@ -1532,7 +1519,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                 m_bDeferredRemoval = 0;
                 m_nExitState = EXITSTATE_DELETE;
                 m_pManager->PopModalPanel();
-                pClient->GetInGameGui()->HideSWInGameGui();
+                pClient->GetInGameGui()->HideSWInGameGui(TRUE);
                 KOTOR_LAUNCH_DATA cLaunchData;
                 cLaunchData.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_LOADGAME;
                 cLaunchData.m_nAutoCalInfo = g_pExoInput->GetAutoCalInfo();

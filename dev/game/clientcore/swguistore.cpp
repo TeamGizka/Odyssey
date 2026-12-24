@@ -532,9 +532,7 @@ void CSWGuiStore::OnPanelAdded()
 {
     InitializeStoreType();
     PopulateStore();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     ShowBuyGUI();
 }
 // PC 0x006C2190  Xbox 0x000F29B0
@@ -577,9 +575,7 @@ CSWGuiStore::~CSWGuiStore()
 void CSWGuiStore::OnPanelRemoved()
 {
     DeleteItemEntries();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006C1840  Xbox 0x000F2630
 void CSWGuiStore::PopulateStoreItemListBox()
@@ -708,15 +704,9 @@ void CSWGuiStore::ShowBuyGUI()
 {
     CSWGuiListBox* pActiveList;
 
-#ifdef _XBOX
-    m_lbxInventoryItems.SetVisible(FALSE);
-    pActiveList = &m_lbxShopItems;
-    pActiveList->SetVisible(TRUE);
-#else
     pActiveList = &m_lbxShopItems;
     m_lbxInventoryItems.SetVisible(FALSE);
     pActiveList->SetVisible(TRUE);
-#endif
     m_lblAccept.m_cText.m_cParams.SetStrRef(32132);
 #ifndef _XBOX
     m_btnAccept.m_cText.m_cParams.SetStrRef(32132);

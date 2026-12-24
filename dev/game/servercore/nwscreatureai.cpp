@@ -520,15 +520,7 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
         int nIndex = pClient->GetSWParty()->GetIndex(
             pClient->ServerToClientObjectId(GetId()));
         if (nIndex >= 0)
-#ifdef _XBOX
-        {
-            CSWParty* pMemberParty = pClient->GetSWParty();
-
-            pMemberParty->GetMemberData(nIndex)->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_ENGAGED);
-        }
-#else
             pClient->GetSWParty()->GetMemberData(nIndex)->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_ENGAGED);
-#endif
     }
     m_nAttackMovementTimer = ITEM_CAST_AI_DELAY;
     if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
@@ -1148,12 +1140,8 @@ unsigned long CSWSCreature::AIActionCheckMoveToFollowRadius(CSWSObjectActionNode
         if (nIndex >= 0)
         {
 
-#ifdef _XBOX
-            CSWPartyMemberData* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(nIndex); pMember->m_nCharacterIndex = CSWPartyMemberData::FOLLOW_FIND_PATH; pMember->m_nCharacterIndex = CSWPartyMemberData::FOLLOW_WAITING_FOR_PATH;
-#else
             CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty(); pParty->m_aPartyMemberData[nIndex].m_nCharacterIndex = CSWPartyMemberData::FOLLOW_FIND_PATH;
             pParty->m_aPartyMemberData[nIndex].m_nCharacterIndex = CSWPartyMemberData::FOLLOW_WAITING_FOR_PATH;
-#endif
         }
     }
     return ACTION_COMPLETE;
@@ -2788,15 +2776,9 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk_FollowLeader()
         nOtherMember = 2;
     else if (nMember == 2)
         nOtherMember = 1;
-#ifdef _XBOX
-    CSWParty* pOtherParty = g_pAppManager->m_pClientExoApp->GetSWParty();
     EXOXBOXASSERT(nOtherMember >= 0 && nOtherMember < 3);
     g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
-        pOtherParty->m_aPartyMemberData[nOtherMember].m_oidCreature);
-#else
-    g_pAppManager->m_pServerExoApp->ClientToServerObjectId(
         g_pAppManager->m_pClientExoApp->GetSWParty()->m_aPartyMemberData[nOtherMember].m_oidCreature);
-#endif
     m_pcPathfindInformation->m_oidIgnoreCreature = OBJECT_INVALID;
     GetArea()->m_pSearchInfo = GetPathfindInformation();
     pMember->m_fOffsetScale = 1.0f;
@@ -3266,23 +3248,15 @@ unsigned long CSWSCreature::AIActionHeal(CSWSObjectActionNode* pAction)
         {
             int nPoison = pAffliction->GetInteger(0);
             CExoString sColumn("Save_DC");
-#ifdef _XBOX
-            g_pRules->Get2DArrays()->GetPoison()->GetINTEntry(nPoison, sColumn, &nSaveDC);
-#else
             C2DA* pPoison = g_pRules->Get2DArrays()->m_pPoison;
             pPoison->GetINTEntry(nPoison, sColumn, &nSaveDC);
-#endif
         }
         else if (pAffliction->GetEffectType() == CSWSEffectListHandler::EFFECT_DISEASE)
         {
             int nDisease = pAffliction->GetInteger(0);
             CExoString sColumn("Subs_Save");
-#ifdef _XBOX
-            g_pRules->Get2DArrays()->GetDisease()->GetINTEntry(nDisease, sColumn, &nSaveDC);
-#else
             C2DA* pDisease = g_pRules->Get2DArrays()->m_pDisease;
             pDisease->GetINTEntry(nDisease, sColumn, &nSaveDC);
-#endif
         }
         if (nSaveDC < 1)
             nSaveDC = 1;
@@ -4655,16 +4629,10 @@ CSWSFaction* CSWSCreature::GetFaction()
 {
     CFactionManager* pFactionManager;
 
-#ifdef _XBOX
-    CServerExoAppInternal* pInternal =
-        g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
-    EXOXBOXASSERT(pInternal);
-    pFactionManager = pInternal->m_pFactionManager;
-    EXOXBOXASSERT(pFactionManager);
-#else
+    EXOXBOXASSERT(g_pAppManager->GetServerExoApp()->m_pcExoAppInternal);
     pFactionManager =
         g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
-#endif
+    EXOXBOXASSERT(pFactionManager);
     return pFactionManager->GetFaction(m_pStats->m_nFactionId);
 }
 // PC 0x00513FF0  Xbox 0x001B1B60
@@ -4694,13 +4662,8 @@ int CSWSCreature::GetCreatureReputation(OBJECT_ID oidCreature, int nFaction)
     {
         nFaction2 = 0;
     }
-#ifdef _XBOX
-    CServerExoAppInternal* pInternal = g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
-    EXOXBOXASSERT(pInternal);
-    return pInternal->m_pFactionManager
-#else
+    EXOXBOXASSERT(g_pAppManager->GetServerExoApp()->m_pcExoAppInternal);
     return g_pAppManager->m_pServerExoApp->m_pcExoAppInternal->m_pFactionManager
-#endif
         ->GetNPCFactionReputation(nFaction2, nFaction1);
 }
 // PC 0x00514070  Xbox 0x001B1BF0
@@ -4708,16 +4671,10 @@ void CSWSCreature::AdjustReputation(int nFaction, int nAdjustment)
 {
     CFactionManager* pFactionManager;
 
-#ifdef _XBOX
-    CServerExoAppInternal* pInternal =
-        g_pAppManager->GetServerExoApp()->m_pcExoAppInternal;
-    EXOXBOXASSERT(pInternal);
-    pFactionManager = pInternal->m_pFactionManager;
-    EXOXBOXASSERT(pFactionManager);
-#else
+    EXOXBOXASSERT(g_pAppManager->GetServerExoApp()->m_pcExoAppInternal);
     pFactionManager =
         g_pAppManager->GetServerExoApp()->m_pcExoAppInternal->m_pFactionManager;
-#endif
+    EXOXBOXASSERT(pFactionManager);
     if (pFactionManager->GetIsNPCFaction(nFaction))
     {
         int nFactionId = m_pStats->m_nFactionId;
@@ -5378,15 +5335,7 @@ unsigned long CSWSCreature::AIActionCastSpell(CSWSObjectActionNode* pAction)
         int nIndex = pClient->GetSWParty()->GetIndex(
             pClient->ServerToClientObjectId(GetId()));
         if (nIndex >= 0)
-#ifdef _XBOX
-        {
-            CSWParty* pMemberParty = pClient->GetSWParty();
-
-            pMemberParty->GetMemberData(nIndex)->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_ENGAGED);
-        }
-#else
             pClient->GetSWParty()->GetMemberData(nIndex)->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_ENGAGED);
-#endif
     }
     m_nAttackMovementTimer = 3000;
     if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
@@ -6714,23 +6663,10 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(GetClientCreature()->GetId());
         if (nMember >= 0)
         {
-#ifdef _XBOX
-            CSWPartyMemberData* pMember = pParty->GetMemberData(nMember);
-#else
             CSWPartyMemberData* pMember = &pParty->m_aPartyMemberData[nMember];
-#endif
             Vector vDifference = pMember->m_vFollowPosition - pMember->m_vFormationPosition;
             float fSquaredDistance = vDifference * vDifference;
             float fFollowRate;
-#ifdef _XBOX
-            if (fSquaredDistance >= 0.001f)
-            {
-                fFollowRate = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0)->GetSWAnimationSpeed();
-                if (GetRunRate() > fFollowRate * 1000.0f) fRate = GetRunRate();
-                else fRate = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0)->GetSWAnimationSpeed() * 1000.0f;
-            }
-            if (fSquaredDistance <= 1.0f) fRate *= 0.9f; else if (fSquaredDistance <= 225.0f) fRate *= 1.2f; else fRate *= 1.5f;
-#else
             if (fSquaredDistance >= 0.001f)
             {
                 fRate = g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0)->GetSWAnimationSpeed();
@@ -6739,7 +6675,6 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             else fFollowRate = fRate;
             if (fSquaredDistance <= 1.0f) fRate = fFollowRate * 0.9f; else if (fSquaredDistance <= 225.0f) fRate = fFollowRate * 1.2f; else fRate = fFollowRate * 1.5f;
 
-#endif
         }
     }
     float fSpeedFactor = ComputeSpeedFactor(fRate, m_nWalkElapsedTime);
@@ -6770,11 +6705,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
         if (nMember != -1)
         {
-#ifdef _XBOX
-            CSWParty* pCurrentParty = g_pAppManager->GetClientExoApp()->GetSWParty(); CSWPartyMemberData* pMember = pCurrentParty->GetMemberData(nMember);
-#else
             CSWParty* pCurrentParty = g_pAppManager->GetClientExoApp()->GetSWParty(); CSWPartyMemberData* pMember = &pCurrentParty->m_aPartyMemberData[nMember];
-#endif
             if (pMember != NULL)
                 pMember->m_vLastPosition = vPosition;
         }
@@ -6805,11 +6736,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             if (nMember != -1)
             {
                 CSWParty* pCurrentParty = g_pAppManager->GetClientExoApp()->GetSWParty();
-#ifdef _XBOX
-                CSWPartyMemberData* pMember = pCurrentParty->GetMemberData(nMember);
-#else
                 CSWPartyMemberData* pMember = &pCurrentParty->m_aPartyMemberData[nMember];
-#endif
                 CSWPartyFollowDataArray* pFollowPaths = &pCurrentParty->m_cFollowPaths;
                 OBJECT_ID oidLeaderClient = pCurrentParty->m_aPartyMemberData[0].m_oidCreature;
                 OBJECT_ID oidLeader = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidLeaderClient);
@@ -7211,12 +7138,7 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
     return nResult;
 }
 
-#ifdef _XBOX
-static __int64 QueryTimer();
-#define AIACTIONMOVETOPOINT_RETURN(nValue) { m_fMoveToPointTime += (float)(int)(QueryTimer() - nStartTime) * 0.001f; return nValue; }
-#else
 #define AIACTIONMOVETOPOINT_RETURN(nValue) return nValue
-#endif
 unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  // PC 0x0051F4F0  Xbox 0x001BDDE0
 {
     if (GetDead() == TRUE || GetIsPCDying() == TRUE || GetDeadTemp() == TRUE)
@@ -7233,20 +7155,6 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
 
     if (GetPathfindInformation() == NULL)
         return ACTION_FAILED;
-#ifdef _XBOX
-    if (m_nMoveToPointElapsed == -1)
-    {
-        m_fMoveToPointTime = 0.0f;
-        m_nMoveToPointElapsed = 0;
-        m_nMoveToPointCalls = 1;
-    }
-    else
-    {
-        m_nMoveToPointElapsed += m_nAIUpdateDifference;
-        m_nMoveToPointCalls++;
-    }
-    __int64 nStartTime = QueryTimer();
-#endif
 
     float fX;
     float fY;
@@ -7782,16 +7690,3 @@ ConsoleFunc ConFLocateNearestPathPoint("LocateNearestPathPoint", LocateNearestPa
 ConsoleFunc ConFValidateCreaturePath("ValidateCreaturePath", ValidateCreaturePath);
 #endif
 
-#ifdef _XBOX
-// Xbox 0x001AE9A0
-static __int64 QueryTimer()
-{
-    LARGE_INTEGER nFrequency;
-    LARGE_INTEGER nCount;
-    static __int64 performanceFrequency =
-        (QueryPerformanceFrequency(&nFrequency), nFrequency.QuadPart);
-
-    QueryPerformanceCounter(&nCount);
-    return 1000000 * nCount.QuadPart / performanceFrequency;
-}
-#endif

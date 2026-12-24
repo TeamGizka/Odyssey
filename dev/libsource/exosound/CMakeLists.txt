@@ -5,11 +5,12 @@ set(sources
   exosoundsourceinternal.cpp
   exostreamingsoundsourceinternal.cpp
   exoxboxstream.cpp
+  exoxboxstreammanager.cpp
   exostreamingsoundsourceinternalxbox.cpp)
 if(KOTOR_PLATFORM STREQUAL "pc")
   # Xbox only
   list(REMOVE_ITEM sources
-    exosound.cpp exoxboxstream.cpp exostreamingsoundsourceinternalxbox.cpp)
+    exosound.cpp exoxboxstream.cpp exoxboxstreammanager.cpp exostreamingsoundsourceinternalxbox.cpp)
 elseif(KOTOR_PLATFORM STREQUAL "xbox")
   # PC only
   list(REMOVE_ITEM sources
