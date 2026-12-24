@@ -1989,7 +1989,8 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
         AsCPlayerCreature()->m_nReserved4828 = FALSE;
     }
     g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
-    if (m_nCombatState && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe))
+    BOOL bOutOfCombatArea = m_nCombatState && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe);
+    if (bOutOfCombatArea)
     {
         m_pCombatAnimation->Reset(FALSE, FALSE);
         g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
