@@ -1889,18 +1889,18 @@ void CPathEngine::ResetCreatureCosts()
 // PC 0x00477B90
 unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
 {
+    CPathNode* pNode = NULL;
     BOOL bTimeLimit = FALSE;
     unsigned char nResult = PATHFIND_FAILED;
     CExoString sDebug;
     unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     unsigned __int64 nEndTime = nStartTime;
-    if (pPathInfo->m_nTimeLimit != (unsigned long)-1)
+    if (pPathInfo->m_nTimeLimit != PATHFIND_NO_TIME_LIMIT)
     {
-        nEndTime = nStartTime + 1000 * pPathInfo->m_nTimeLimit;
+        nEndTime = nStartTime + pPathInfo->m_nTimeLimit * MICROSECONDS_PER_MILLISECOND;
         bTimeLimit = TRUE;
     }
 
-    CPathNode* pNode = NULL;
     if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
     {
         pPathInfo->m_bPathFound = TRUE;
@@ -1908,7 +1908,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
     else
     {
         ComputeCreatureCosts(pPathInfo);
-        unsigned short nEndCost = (unsigned char)m_pGrid->GetCost(pPathInfo->m_nEndCell);
+        unsigned short nEndCost = (unsigned char)m_pGrid->GetCost(pPathInfo->GetEndCell());
         if (nEndCost == PATH_COST_BLOCKED || nEndCost == PATH_COST_INVALID)
         {
             pPathInfo->m_bSearching = FALSE;
@@ -1925,109 +1925,120 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
         }
     }
 
-    while (!pPathInfo->m_bPathFound && pPathInfo->m_bSearching)
+    while (!pPathInfo->GetPathFound() && pPathInfo->m_bSearching)
     {
         pNode = pPathInfo->m_pOpenList->PopNode();
-        if (pNode == NULL)
+        if (pNode)
+        {
+            if (pNode->m_nCell != pPathInfo->GetEndCell())
+            {
+                if ((unsigned char)m_pGrid->GetCost(pNode->m_nCell) == PATH_COST_CREATURE && pNode->m_nCell != pPathInfo->m_nStartCell)
+                {
+                    m_pNodePool->ReturnNode(pNode);
+                    continue;
+                }
+
+                for (int nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
+                {
+                    unsigned long nCell = m_pGrid->GetNeighbourOfCell(pNode->m_nCell, nDirection);
+                    if (nCell == GRID_CELL_INVALID)
+                    {
+                        continue;
+                    }
+                    unsigned short nCost = (unsigned char)m_pGrid->GetCost(nCell);
+                    if (nCost == PATH_COST_BLOCKED || nCost == PATH_COST_INVALID)
+                    {
+                        continue;
+                    }
+
+                    BOOL bOpen;
+                    CPathNode* pNeighbour = pPathInfo->m_pOpenList->GetNode(nCell);
+                    if (pNeighbour == NULL)
+                    {
+                        bOpen = FALSE;
+                        pNeighbour = pPathInfo->m_pClosedList->GetNode(nCell);
+                    }
+                    else
+                    {
+                        bOpen = TRUE;
+                    }
+                    if (pNeighbour)
+                    {
+                        unsigned short nNewCost = pNode->m_nCost + nCost;
+                        if (nNewCost < pNeighbour->m_nCost)
+                        {
+                            pNeighbour->m_nCost = nNewCost;
+                            pNeighbour->m_pParent = pNode;
+                            pNeighbour->m_nEstimate = m_pGrid->EstimateCost(nCell, pPathInfo->GetEndCell());
+                            if (!bOpen)
+                            {
+                                pPathInfo->m_pClosedList->RemoveNode(nCell);
+                                pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
+                            }
+                            else
+                            {
+                                pPathInfo->m_pOpenList->RemoveNode(nCell);
+                                pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        pNeighbour = m_pNodePool->GetNode();
+                        if (pNeighbour == NULL)
+                        {
+                            pPathInfo->m_bSearching = FALSE;
+                            break;
+                        }
+                        unsigned long nUsedNodes = m_pNodePool->m_nUsedNodes;
+                        if (nUsedNodes == pPathInfo->m_nMaxNodes)
+                        {
+                            pPathInfo->m_bSearching = FALSE;
+                        }
+                        pNeighbour->m_nCell = nCell;
+                        pNeighbour->m_pParent = pNode;
+                        unsigned short nNewCost;
+                        if (nCost != PATH_COST_CREATURE)
+                        {
+                            nNewCost = pNode->m_nCost + nCost;
+                        }
+                        else
+                        {
+                            nNewCost = pNode->m_nCost + 1;
+                        }
+                        pNeighbour->m_nCost = nNewCost;
+                        pNeighbour->m_nEstimate = m_pGrid->EstimateCost(nCell, pPathInfo->GetEndCell());
+                        pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
+                    }
+                }
+
+                pPathInfo->m_pClosedList->AddNode(pNode, FALSE);
+                if (!bTimeLimit)
+                {
+                    continue;
+                }
+                if (g_pExoBase->GetExoTimers()->GetHighResolutionTimer() < nEndTime)
+                {
+                    continue;
+                }
+                pPathInfo->m_bPathFound = TRUE;
+                nResult = PATHFIND_TIMEOUT;
+                break;
+            }
+            else
+            {
+                pPathInfo->m_bPathFound = TRUE;
+                break;
+            }
+        }
+        else
         {
             pPathInfo->m_bSearching = FALSE;
             break;
         }
-        if (pNode->m_nCell == pPathInfo->m_nEndCell)
-        {
-            pPathInfo->m_bPathFound = TRUE;
-            break;
-        }
-        if (m_pGrid->GetCost(pNode->m_nCell) == PATH_COST_CREATURE && pNode->m_nCell != pPathInfo->m_nStartCell)
-        {
-            m_pNodePool->ReturnNode(pNode);
-            continue;
-        }
-
-        for (int nDirection = 0; nDirection < 6; nDirection++)
-        {
-            unsigned long nCell = m_pGrid->GetNeighbourOfCell(pNode->m_nCell, nDirection);
-            if (nCell == (unsigned long)-1)
-            {
-                continue;
-            }
-            unsigned short nCost = (unsigned char)m_pGrid->GetCost(nCell);
-            if (nCost == PATH_COST_BLOCKED || nCost == PATH_COST_INVALID)
-            {
-                continue;
-            }
-
-            BOOL bOpen;
-            CPathNode* pNeighbour = pPathInfo->m_pOpenList->GetNode(nCell);
-            if (pNeighbour == NULL)
-            {
-                bOpen = FALSE;
-                pNeighbour = pPathInfo->m_pClosedList->GetNode(nCell);
-            }
-            else { bOpen = TRUE; }
-            if (pNeighbour)
-            {
-                unsigned short nNewCost = pNode->m_nCost + nCost;
-                if (nNewCost < pNeighbour->m_nCost)
-                {
-                    pNeighbour->m_nCost = nNewCost;
-                    pNeighbour->m_pParent = pNode;
-                    pNeighbour->m_nEstimate = m_pGrid->EstimateCost(nCell, pPathInfo->m_nEndCell);
-                    if (!bOpen)
-                    {
-                        pPathInfo->m_pClosedList->RemoveNode(nCell);
-                    }
-                    else
-                    {
-                        pPathInfo->m_pOpenList->RemoveNode(nCell);
-                    }
-                    pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
-                }
-            }
-            else
-            {
-                pNeighbour = m_pNodePool->GetNode();
-                if (pNeighbour == NULL)
-                {
-                    pPathInfo->m_bSearching = FALSE;
-                    break;
-                }
-                if (m_pNodePool->m_nUsedNodes == pPathInfo->m_nMaxNodes)
-                {
-                    pPathInfo->m_bSearching = FALSE;
-                }
-                pNeighbour->m_nCell = nCell;
-                pNeighbour->m_pParent = pNode;
-                unsigned short nNewCost = pNode->m_nCost;
-                if (nCost != PATH_COST_CREATURE)
-                {
-                    nNewCost += nCost;
-                }
-                else
-                {
-                    nNewCost += 1;
-                }
-                pNeighbour->m_nCost = nNewCost;
-                pNeighbour->m_nEstimate = m_pGrid->EstimateCost(nCell, pPathInfo->m_nEndCell);
-                pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
-            }
-        }
-
-        pPathInfo->m_pClosedList->AddNode(pNode, FALSE);
-        if (!bTimeLimit)
-        {
-            continue;
-        }
-        if (g_pExoBase->GetExoTimers()->GetHighResolutionTimer() < nEndTime)
-        {
-            continue;
-        }
-        pPathInfo->m_bPathFound = TRUE;
-        nResult = PATHFIND_TIMEOUT;
-        break;
     }
 
-    if (pPathInfo->m_bPathFound == TRUE)
+    if (pPathInfo->GetPathFound() == TRUE)
     {
         for (CPathNode* pPathNode = pNode; pPathNode != NULL; pPathNode = pPathNode->m_pParent)
         {
@@ -2052,17 +2063,6 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
     return PATHFIND_FAILED;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -59,8 +59,8 @@
 #define JUMP_VISUAL_EFFECT                  8020
 #define RANDOM_WALK_SHORTEN                 0.75f
 #define RANDOM_WALK_MIN_DISTANCE            0.5f
-#define GRID_CELL_INVALID                   0xFFFFFFFF
-#define GRID_CELL_NEIGHBOURS                6
+//
+//
 #define PATH_MAX_NODES_HENCHMAN             200
 #define MOVE_TO_POINT_JUMP_RANGE            1000.0f
 #define MOVE_TO_POINT_NEIGHBOUR_RANGE       0.25f

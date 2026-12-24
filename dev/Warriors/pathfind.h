@@ -26,6 +26,14 @@ class CGameObject;
 #define PATHFIND_FAILED             3
 #define PATHFIND_TIMEOUT            4
 
+// A cell outside the hex grid, and the sides of a cell
+#define GRID_CELL_INVALID           0xFFFFFFFF
+#define GRID_CELL_NEIGHBOURS        6
+
+// A search without a time limit
+#define PATHFIND_NO_TIME_LIMIT      0xFFFFFFFF
+#define MICROSECONDS_PER_MILLISECOND 1000
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CGridPatch
 //
@@ -198,6 +206,9 @@ public:
     ~CPathInfo();
 
     void SetNonSearchDestination(Vector& vDestination);
+    // [INFERRED] names after CPathfindInformation::GetFullComplete: FindPath takes these fields as inline return values
+    unsigned long GetEndCell() { return m_nEndCell; }
+    BOOL GetPathFound() { return m_bPathFound; }
 
     CPathList* m_pOpenList;                 // +0
     CPathList* m_pClosedList;               // +4
@@ -210,7 +221,7 @@ public:
     int m_bPathFound;                       // +40
     int m_bSearching;                       // +44
     unsigned long m_nMaxNodes;              // +48
-    unsigned long m_nTimeLimit;             // +52, in seconds
+    unsigned long m_nTimeLimit;             // +52, in milliseconds
     float m_fArriveDistance;                // +56
     int m_bKeepOrientation;                 // +60, does not turn to its path
     float m_fMoveSpeed;                     // +64, 0: by its animation
