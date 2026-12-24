@@ -1282,7 +1282,10 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
         vPosition.m_fZ = m_pObject->GetPosition().m_fZ;
         vTarget.m_fZ = (fHeight - m_vReserved108.m_fZ) * 0.25f + m_vReserved108.m_fZ;
         m_vReserved108.m_fZ = vTarget.m_fZ;
-        Vector vOffset = vPosition - vTarget;
+        Vector vOffset;
+        vOffset.m_fX = vPosition.m_fX - vTarget.m_fX;
+        vOffset.m_fY = vPosition.m_fY - vTarget.m_fY;
+        vOffset.m_fZ = vPosition.m_fZ - vTarget.m_fZ;
         Vector vCamera = qRotation * vOffset + vTarget;
         vCamera = ClipCamera(vCamera, vTarget);
         CreatureHitCheck(vCamera);
@@ -1297,9 +1300,6 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
     }
     return m_nReserved200;
 }
-
-
-
 
 // PC 0x00417DE0
 int CCameraCombat::SetCameraPosition(float fTimeStep)
