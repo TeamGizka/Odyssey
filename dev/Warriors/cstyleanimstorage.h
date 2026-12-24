@@ -28,6 +28,7 @@ public:
     void SetHitSound(int nValue) { m_nHitSound = nValue; }
     void SetActiveParts(int nValue) { m_nActiveParts = nValue; }
     void SetAIMoveType(int nValue) { m_nAIMoveType = nValue; }
+    int GetAIMoveType() { return m_nAIMoveType; }  // name inferred: getter of SetAIMoveType, no symbol in the Android or Mac builds
     void SetContinueAnim(int nValue) { m_nContinueAnim = nValue; }
     void SetRefractTime(int nValue) { m_nRefractTime = nValue; }
     void SetTimeBuffer(int nValue) { m_nTimeBuffer = nValue; }
@@ -36,6 +37,7 @@ public:
     const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
     void SetReserved100(const CExoString& sValue) { m_sReserved100 = sValue; }
     void SetNextMove(int nValue) { m_nNextMove = nValue; }
+    int GetNextMove() { return m_nNextMove; }  // name inferred: getter of SetNextMove, no symbol in the Android or Mac builds
     void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }
     void SetEffectParameter(int nValue) { m_nEffectParameter = nValue; }
     void SetImpactCrust(int nValue) { m_nImpactCrust = nValue; }
@@ -58,6 +60,7 @@ public:
     void SetCameraBehavior(int nValue) { m_nCameraBehavior = nValue; }
     void SetDamageReaction(int nValue) { m_nDamageReaction = nValue; }
     void SetKnockback(int nValue) { m_nKnockback = nValue; }
+    int GetKnockback() { return m_nKnockback; }  // name inferred: getter of SetKnockback, no symbol in the Android or Mac builds
     // PC 0x0046A510
     ~CAnimMoveStorage() {}
 

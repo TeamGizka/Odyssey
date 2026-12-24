@@ -5084,7 +5084,7 @@ void CCampaign::StartPlayerIsDeadTimer()
 CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle)
 {
     int n2DAEffect = g_pAppBase->GetCombat()->GetMove2DAEffect(nAnimation, nStyle);
-    CGameEffect* pEffect = NULL;
+    CGameEffect* pEffect;
     if (n2DAEffect > 0)
     {
         pEffect = Create2DAEffect(n2DAEffect, g_pAppBase->GetCombat()->GetMoveEffectParameter(nAnimation, nStyle));
@@ -5102,6 +5102,10 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int 
         {
             pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
         }
+    }
+    else
+    {
+        pEffect = NULL;
     }
     return pEffect;
 }
@@ -5142,10 +5146,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 return pEffect;
 }
 
-//
-//
-//
-//
 //
 //
 //

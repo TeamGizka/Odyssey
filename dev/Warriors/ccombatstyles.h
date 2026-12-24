@@ -128,12 +128,7 @@ public:
     }
     int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
     {
-        if (m_cStyleTree.GetStyleStorage(nStyle))
-        {
-            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
-            return pMove->m_nAIMoveType;
-        }
-        return 0;
+        return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->GetAIMoveType() : 0;
     }
     float GetMoveMinRange(int nAnimation, unsigned int nStyle)
     {
@@ -182,12 +177,7 @@ public:
     }
     int GetMove2DAEffect(int nAnimation, unsigned int nStyle)
     {
-        if (m_cStyleTree.GetStyleStorage(nStyle))
-        {
-            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
-            return pMove->m_nNextMove;
-        }
-        return 0;
+        return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->GetNextMove() : 0;
     }
     float GetMoveEffectDuration(int nAnimation, unsigned int nStyle)
     {
@@ -308,12 +298,7 @@ public:
     }
     int GetMoveKnockback(int nAnimation, unsigned int nStyle)
     {
-        if (m_cStyleTree.GetStyleStorage(nStyle))
-        {
-            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
-            return pMove->m_nKnockback;
-        }
-        return 0;
+        return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->GetKnockback() : 0;
     }
     const char* GetMoveImpactScript(int nAnimation, unsigned int nStyle)
     {
