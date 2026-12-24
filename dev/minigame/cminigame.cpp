@@ -173,11 +173,13 @@ void CMiniGame::UnloadResources()
 // PC 0x006825C0
 void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
 {
-    if (g_pAppBase->m_bGamePaused)
+    BOOL bPaused = FALSE;
+
+    if (g_pAppBase->GetGamePaused())
     {
         if (ppTriggers[0][MGACTION_OPTIONS].m_nState == TRIGGER_PRESSED)
         {
-            CManagerWarriors* pGuiManager = g_pAppBase->m_pGuiManager;
+            CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
 
             pGuiManager->GetPanel(PANEL_PAUSED)->SetVisible(FALSE);
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
@@ -190,90 +192,93 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
             pAppBase->m_bUnpauseRequested = TRUE;
         }
 
-        return;
+        bPaused = TRUE;
     }
 
-    for (int nPlayer = 0; nPlayer < m_nNumPlayers; nPlayer++)
+    if (!bPaused)
     {
-        if (((m_pPlayerShips[nPlayer].IsAlive() && m_pPlayerShips[nPlayer].m_nState == MGOBJECT_STATE_ACTIVE) || m_pPlayerShips[nPlayer].IsInvulnerable()) && ppTriggers[nPlayer] != NULL)
+        for (int nPlayer = 0; nPlayer < m_nNumPlayers; nPlayer++)
         {
-            m_pPlayerShips[nPlayer].HandleInputEvent(ppTriggers[nPlayer]);
-
-            Vector vPosition = m_pPlayerShips[nPlayer].GetPosition();
-
-            if (!m_bExiting)
+            if (((m_pPlayerShips[nPlayer].IsAlive() && m_pPlayerShips[nPlayer].m_nState == MGOBJECT_STATE_ACTIVE) || m_pPlayerShips[nPlayer].IsInvulnerable()) && ppTriggers[nPlayer] != NULL)
             {
-                ClampToScreen(vPosition, m_pPlayerShips[nPlayer].m_fRadius);
-            }
+                m_pPlayerShips[nPlayer].HandleInputEvent(ppTriggers[nPlayer]);
 
-            m_pPlayerShips[nPlayer].SetPosition(vPosition);
+                Vector vPosition = m_pPlayerShips[nPlayer].GetPosition();
 
-            if (!m_bExiting)
-            {
-                if (ppTriggers[nPlayer][MGACTION_FIRE_AIR].m_nState == TRIGGER_PRESSED)
+                if (!m_bExiting)
                 {
-                    m_pPlayerShips[nPlayer].FireAir();
+                    ClampToScreen(vPosition, m_pPlayerShips[nPlayer].m_fRadius);
                 }
 
-                if (ppTriggers[nPlayer][MGACTION_FIRE_AIR].m_nState == TRIGGER_HELD)
-                {
-                    CMGWeaponParams* pWeaponParams = m_cObjManager.m_pWeaponParams;
+                m_pPlayerShips[nPlayer].SetPosition(vPosition);
 
-                    if (pWeaponParams[m_pPlayerShips[nPlayer].m_cWeaponStyle.GetWeapon(m_pPlayerShips[nPlayer].m_nAirLevel, MGWEAPONSTYLE_AIR)].m_nPositionType != 0)
+                if (!m_bExiting)
+                {
+                    if (ppTriggers[nPlayer][MGACTION_FIRE_AIR].m_nState == TRIGGER_PRESSED)
                     {
                         m_pPlayerShips[nPlayer].FireAir();
                     }
-                }
 
-                if (ppTriggers[nPlayer][MGACTION_FIRE_GROUND].m_nState == TRIGGER_PRESSED && CMGBomb::m_ReticleResRef != "" && m_pPlayerShips->m_cReticleResRef != "")
-                {
-                    m_pPlayerShips[nPlayer].FireGround();
-                }
-
-                if (ppTriggers[nPlayer][MGACTION_FIRE_SPECIAL].m_nState == TRIGGER_PRESSED)
-                {
-                    m_pPlayerShips[nPlayer].FireSpecial();
-                }
-
-                if (ppTriggers[nPlayer][MGACTION_PREVIOUS_SPECIAL].m_nState == TRIGGER_PRESSED)
-                {
-                    m_pPlayerShips[nPlayer].SwitchSpecial(-1);
-
-                    if (m_pSpecials != NULL)
+                    if (ppTriggers[nPlayer][MGACTION_FIRE_AIR].m_nState == TRIGGER_HELD)
                     {
-                        m_pSpecials->Cycle(-1);
+                        CMGWeaponParams* pWeaponParams = m_cObjManager.m_pWeaponParams;
+
+                        if (pWeaponParams[m_pPlayerShips[nPlayer].m_cWeaponStyle.GetWeapon(m_pPlayerShips[nPlayer].m_nAirLevel, MGWEAPONSTYLE_AIR)].m_nPositionType != 0)
+                        {
+                            m_pPlayerShips[nPlayer].FireAir();
+                        }
                     }
-                }
 
-                if (ppTriggers[nPlayer][MGACTION_NEXT_SPECIAL].m_nState == TRIGGER_PRESSED)
-                {
-                    m_pPlayerShips[nPlayer].SwitchSpecial(1);
-
-                    if (m_pSpecials != NULL)
+                    if (ppTriggers[nPlayer][MGACTION_FIRE_GROUND].m_nState == TRIGGER_PRESSED && CMGBomb::m_ReticleResRef != "" && m_pPlayerShips->m_cReticleResRef != "")
                     {
-                        m_pSpecials->Cycle(1);
+                        m_pPlayerShips[nPlayer].FireGround();
                     }
-                }
 
-                if (ppTriggers[nPlayer][MGACTION_PAUSE].m_nState == TRIGGER_PRESSED)
-                {
-                    CAppBase* pAppBase = g_pAppBase;
-
-                    if (pAppBase->m_bGamePaused)
+                    if (ppTriggers[nPlayer][MGACTION_FIRE_SPECIAL].m_nState == TRIGGER_PRESSED)
                     {
-                        pAppBase->m_bPauseRequested = FALSE;
-                        pAppBase->m_bUnpauseRequested = TRUE;
+                        m_pPlayerShips[nPlayer].FireSpecial();
                     }
-                    else
-                    {
-                        pAppBase->m_bPauseRequested = TRUE;
-                        pAppBase->m_bUnpauseRequested = TRUE;
-                    }
-                }
 
-                if (ppTriggers[nPlayer][MGACTION_OPTIONS].m_nState == TRIGGER_PRESSED)
-                {
-                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+                    if (ppTriggers[nPlayer][MGACTION_PREVIOUS_SPECIAL].m_nState == TRIGGER_PRESSED)
+                    {
+                        m_pPlayerShips[nPlayer].SwitchSpecial(-1);
+
+                        if (m_pSpecials != NULL)
+                        {
+                            m_pSpecials->Cycle(-1);
+                        }
+                    }
+
+                    if (ppTriggers[nPlayer][MGACTION_NEXT_SPECIAL].m_nState == TRIGGER_PRESSED)
+                    {
+                        m_pPlayerShips[nPlayer].SwitchSpecial(1);
+
+                        if (m_pSpecials != NULL)
+                        {
+                            m_pSpecials->Cycle(1);
+                        }
+                    }
+
+                    if (ppTriggers[nPlayer][MGACTION_PAUSE].m_nState == TRIGGER_PRESSED)
+                    {
+                        CAppBase* pAppBase = g_pAppBase;
+
+                        if (pAppBase->GetGamePaused())
+                        {
+                            pAppBase->m_bPauseRequested = FALSE;
+                            pAppBase->m_bUnpauseRequested = TRUE;
+                        }
+                        else
+                        {
+                            pAppBase->m_bPauseRequested = TRUE;
+                            pAppBase->m_bUnpauseRequested = TRUE;
+                        }
+                    }
+
+                    if (ppTriggers[nPlayer][MGACTION_OPTIONS].m_nState == TRIGGER_PRESSED)
+                    {
+                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
+                    }
                 }
             }
         }
@@ -329,11 +334,6 @@ void CMiniGame::ClampToScreen(Vector& vPosition, float fRadius)
     }
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
