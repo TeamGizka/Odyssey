@@ -139,8 +139,10 @@ void PartCloth::PushPrimitives()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
     unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
-    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(m_nVertexPool, m_nVertexOffset,
-                                                                    nStride * pNode->m_nVertexCount, D3DLOCK_NOOVERWRITE);
+    int nOffset = m_nVertexOffset;
+    int nSize = pNode->m_nVertexCount * nStride;
+    unsigned long nPool = m_nVertexPool;
+    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nPool, nOffset, nSize, D3DLOCK_NOOVERWRITE);
     for (int i = 0; i < pNode->m_nVertexCount; ++i)
     {
         Vector* pPosition = &m_pPositions[i];
