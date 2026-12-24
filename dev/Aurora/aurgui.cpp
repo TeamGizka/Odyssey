@@ -1245,9 +1245,9 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
 {
     if (m_nPositionX != 0 || m_nWidth != 0)
     {
-        wchar_t* pChar = m_sString;
-        if (pChar && *pChar)
+        if (m_sString && *m_sString)
         {
+            wchar_t* pChar = m_sString;
             m_lstLineWidth.m_nCount = 0;
             m_lstLineLength.m_nCount = 0;
             if (ForceLoad())
@@ -1263,8 +1263,8 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 int nWrapWidth = nWidth < 0 ? m_nWidth : nWidth;
                 float fWidth = (float)nWrapWidth;
                 float fHeight = pMetaFont->GetHeight();
-                m_lstLineLength.Add(nLastBreak);
-                do
+                m_lstLineLength.Add(0);
+                while (pChar)
                 {
                     if (*pChar == 0)
                         break;
@@ -1288,7 +1288,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
 
                     BOOL bNewLine = *pChar == L'\n';
                     if (bNewLine ||
-                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.GetSize() - 1]))
+                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.m_nCount - 1]))
                     {
                         nBreak = nIndex;
                         nLastBreak = nIndex;
@@ -1341,9 +1341,9 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     fWordWidth += fCharWidth;
                     if (!pChar)
                         break;
-                    nIndex++;
                     pChar++;
-                } while (pChar);
+                    nIndex++;
+                }
 
                 int nLineWidth = (int)fLineWidth;
                 m_lstLineWidth.Add(nLineWidth);
