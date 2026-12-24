@@ -2022,11 +2022,11 @@ BOOL CCrowdObject::Save(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
-// inferred helper, inlined at its one site: the by-value Vector is the copy of the point the image and the Mac take before the area calls
-static BOOL IsUnwalkable(Vector vPosition)
-{
-    return g_pAppBase->m_pCampaign->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE)) == GRID_COST_NOT_WALKABLE;
-}
+//
+//
+//
+//
+//
 
 // PC 0x004D6840
 void CCrowdObject::SetRandomSpawnPoint()
@@ -2061,8 +2061,13 @@ void CCrowdObject::SetRandomSpawnPoint()
             if (pRoom)
             {
                 vPoint.m_fZ = pRoom->ComputeHeight(vPoint, FALSE, FALSE);
-                if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid() == NULL ||
-                    IsUnwalkable(vPoint))
+                int nCost = GRID_COST_NOT_WALKABLE;
+                if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid())
+                {
+                    Vector vCell = vPoint;
+                    nCost = g_pAppBase->m_pCampaign->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vCell.m_fX, vCell.m_fY, FALSE));
+                }
+                if (nCost == GRID_COST_NOT_WALKABLE)
                 {
                     vPoint = m_vCentre;
                 }
@@ -2072,11 +2077,6 @@ void CCrowdObject::SetRandomSpawnPoint()
                 }
                 bSafe = TRUE;
             }
-//
-//
-//
-//
-//
 //
 //
 //
