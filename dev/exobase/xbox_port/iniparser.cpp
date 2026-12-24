@@ -60,7 +60,7 @@ char* CIniParser::LoadFile(const char* szFileName)
                 m_pBufferEnd = m_pBuffer + nSize + 1;
                 BOOL bRead = ReadFile(hFile, m_pBuffer, nSize, &nBytesRead, NULL);
 
-                if (bRead == FALSE || nSize != nBytesRead)
+                if (hFile != INVALID_HANDLE_VALUE && (bRead == FALSE || nSize != nBytesRead))
                 {
                     free(m_pBuffer);
                     m_pBuffer = NULL;
@@ -68,15 +68,9 @@ char* CIniParser::LoadFile(const char* szFileName)
                 else
                 {
                     m_pBuffer[nSize] = 0;
-                    for (unsigned int nLast = nSize - 1;; nLast--)
+                    for (unsigned int nLast = nSize - 1; m_pBuffer[nLast] == '\n' || m_pBuffer[nLast] == '\r'; nLast--)
                     {
-                        char* pLast = m_pBuffer + nLast;
-
-                        if (*pLast != '\n' && *pLast != '\r')
-                        {
-                            break;
-                        }
-                        *pLast = 0;
+                        m_pBuffer[nLast] = 0;
                     }
 
                     char* pText = m_pBuffer;
@@ -93,8 +87,11 @@ char* CIniParser::LoadFile(const char* szFileName)
                     }
                     while (pEnd != NULL)
                     {
-                        *pEnd = 0;
-                        pEnd++;
+                        if (pEnd != NULL)
+                        {
+                            *pEnd = 0;
+                            pEnd++;
+                        }
                         if (m_bNewLineOnly)
                         {
                             pEnd = strchr(pEnd, '\n');
