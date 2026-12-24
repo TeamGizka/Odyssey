@@ -178,6 +178,7 @@ public:
     void LoadAnimBase(const CResRef& cModel, unsigned char nType);
     void EndCurrentBehavior();
     float GetTimeFactor() { return m_fTimeFactor; }
+    int GetBehavior() { return m_nBehavior; }
     // PC 0x004F6A10
     void AddBehavior(CProjectileBehavior* pBehavior) { m_lstBehaviors.Add(pBehavior); }
     int ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
