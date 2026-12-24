@@ -109,6 +109,14 @@ bool CAurTextureBasic::m_bLowEndEnvMapEnabled;
 Vector CAurTextureBasic::m_vLowEndEnvMapColor;
 List<CAurTextureBasic*> RefreshTextures;
 List<int> TextureIndices;
+
+inline void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
+{
+    CAurTextureBasic* pTemp = pFirst;
+    pFirst = pSecond;
+    pSecond = pTemp;
+}
+
 // PC 0x00598D90
 void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
 {
@@ -116,16 +124,13 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
     {
         CAurTextureBasic* pTexture = ppTextures[i];
         int j = i - 1;
-        if (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean)
+        while (pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean)
         {
-            do
+            SwapTextures(ppTextures[j + 1], ppTextures[j]);
+            if (--j < 0)
             {
-                CAurTextureBasic* pFirst = ppTextures[j];
-                CAurTextureBasic* pSecond = ppTextures[j + 1];
-                ppTextures[j + 1] = pFirst;
-                ppTextures[j] = pSecond;
-                j--;
-            } while (j >= 0 && pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean);
+                break;
+            }
         }
     }
 }
