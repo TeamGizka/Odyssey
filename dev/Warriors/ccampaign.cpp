@@ -4471,7 +4471,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
         Vector vToCamera = normalize(m_pCamera->GetPosition() - pPlayer->m_cPositional.m_vPosition);
         fSnapAngle = fSnapAngle * DEG_TO_RAD;
         Vector vSnap = normalize(Vector((float)cos(fSnapAngle), (float)sin(fSnapAngle), 0.0f));
-        fSnapAngle = vSnap * vToCamera;
+        fSnapAngle = vToCamera * vSnap;
         if (fabs(acos(fSnapAngle) * RAD_TO_DEG) >= fSnapRange * 0.5f)
         {
             CPlayerCreature* pCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -4619,7 +4619,7 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
     GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
     GetCutsceneCameraBehavior()->m_fViewAngle = m_fViewAngle;
     GetActiveArea()->ShowAllGroundPiles(FALSE);
-    int nCreatures = GetTotalCreatureCount();
+    int nCreatures = GetListSize(m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) + GetListSize(m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE);
     for (int nIndex = 0; nIndex < nCreatures; nIndex++)
     {
         CCreature* pCreature = GetTotalCreature(nIndex);
