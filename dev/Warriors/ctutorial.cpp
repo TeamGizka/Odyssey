@@ -412,19 +412,20 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
     CExoString sVoiceOver;
     if (!sConversation.IsEmpty())
     {
-        CExoString sScriptEntry;
-        CExoLocString lsText;
         CConversation cConversation;
+        CExoLocString lsText;
+        CExoString sScriptEntry;
         CExoString sScript;
 
         CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
-        if (!pGFF->m_bLoaded)
+        BOOL bLoaded = pGFF->m_bLoaded;
+        if (!bLoaded)
         {
             delete pGFF;
             return FALSE;
         }
-
-        if (!cConversation.LoadConversation(pGFF, 0))
+        bLoaded = cConversation.LoadConversation(pGFF, FALSE);
+        if (!bLoaded)
         {
             delete pGFF;
             return FALSE;
