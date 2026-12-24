@@ -301,8 +301,9 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     {
         InitControl(m_lblNoAmulet, "LabelNoAmulet", TRUE);
     }
-    m_nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
-    m_pGemSlots = new CFlashingGem[m_nNumSlots];
+    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
+    m_nNumSlots = nNumSlots;
+    m_pGemSlots = new CFlashingGem[nNumSlots];
     CExoString sSlot("LabelSlot_");
     CExoString sTag;
     for (int nSlot = 0; nSlot < m_nNumSlots; nSlot++)
@@ -358,8 +359,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num;
-    int nNumSlots = m_pAmulet->GetMaxNumOpenSlots();
-    if (nNumGems + nNumSlots <= 0)
+    if (nNumGems + m_pAmulet->GetMaxNumOpenSlots() <= 0)
     {
         SetIgnoreMouse(m_btnSelect, TRUE);
         m_btnSelect.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
