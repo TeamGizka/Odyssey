@@ -316,6 +316,7 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     {
         pVertices[0].position[0] = m_vSceneFocus.m_fX;
         pVertices[0].position[1] = m_vSceneFocus.m_fY;
+        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
         fRadius = STENCIL_SHADOW_MAXIMUM_RADIUS;
     }
     else
@@ -328,9 +329,9 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
         }
         pVertices[0].position[0] = light.m_vWorldPosition.m_fX;
         pVertices[0].position[1] = light.m_vWorldPosition.m_fY;
+        pVertices[0].position[2] = m_vSceneFocus.m_fZ;
         fRadius = (float)sqrt(fRadiusSquared);
     }
-    pVertices[0].position[2] = m_vSceneFocus.m_fZ;
 
     D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencil - 1), 0xFFFFFFFF);
     D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
