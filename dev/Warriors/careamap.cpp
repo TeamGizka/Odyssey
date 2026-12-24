@@ -820,40 +820,39 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
 {
     m_eMode = eMode;
     CGuiExtent cFrom = m_cExtent;
-    CGuiExtent cMode;
+    CGuiExtent cTo;
     float fDelay = 0.0f;
     switch (eMode)
     {
     case MAP_MODE_OFF:
-        cMode = s_cMapExtentOff;
+        cTo = s_cMapExtentOff;
         fDelay = 0.0f;
         break;
     case MAP_MODE_SMALL:
-        cMode = s_cMapExtentSmall;
+        cTo = s_cMapExtentSmall;
         fDelay = 0.0f;
         break;
     case MAP_MODE_LARGE:
         cFrom = s_cMapExtentSmall;
-        cMode = s_cMapExtentLarge;
+        cTo = s_cMapExtentLarge;
         fDelay = 0.25f;
         break;
     }
-    CGuiExtent cTo = m_lblMapImage.m_cExtent;
-    if (cMode.m_nWidth > cTo.m_nWidth)
+    CGuiExtent cImageExtent = m_lblMapImage.m_cExtent;
+    if (cTo.m_nWidth > cImageExtent.m_nWidth)
     {
-        cMode.m_nLeft += cMode.m_nWidth;
-        cMode.m_nWidth = cTo.m_nWidth;
-        cMode.m_nLeft -= cMode.m_nWidth;
+        int nRight = cTo.GetRight();
+        cTo.m_nWidth = cImageExtent.m_nWidth;
+        cTo.m_nLeft = nRight - cTo.m_nWidth;
     }
-    if (cMode.m_nHeight > cTo.m_nHeight)
+    if (cTo.m_nHeight > cImageExtent.m_nHeight)
     {
-        cMode.m_nHeight = cTo.m_nHeight;
+        cTo.m_nHeight = cImageExtent.m_nHeight;
     }
-    cMode.m_nTop += 1;
-    cMode.m_nLeft += 1;
-    cMode.m_nWidth -= 3;
-    cMode.m_nHeight -= 3;
-    cTo = cMode;
+    cTo.m_nWidth -= 3;
+    cTo.m_nHeight -= 3;
+    cTo.m_nTop += 1;
+    cTo.m_nLeft += 1;
     m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
     HideMapNotes(FALSE, 0.0f);
     RepositionMapNotes(cTo, fDelay);
@@ -868,6 +867,7 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
     m_bMoving = TRUE;
     g_pAppBase->GetGameOptions()->m_nMiniMapMode = m_eMode;
 }
+//
 
 // PC 0x00516500
 void CPanelAreaMiniMap::NextMapMode()
