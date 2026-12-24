@@ -1743,30 +1743,32 @@ void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPositio
         m_vBoneDirection = qWorld.xdir();
         m_qOrientation = pNode->m_qOrientation;
         SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
-        return;
     }
-    float fRatio = m_fTimeStep / m_fAngularSpeed;
-    Vector vStart = m_vPreviousPosition;
-    Vector vAxis;
-    Vector vEnd = pNode->m_qOrientation.xdir();
-    float fCosine = vStart * vEnd;
-    if (fCosine != 0.0f)
+    else
     {
-        fCosine /= sqrtf((vStart * vStart) * (vEnd * vEnd));
-        if (fCosine < -1.0f)
+        float fRatio = m_fTimeStep / m_fAngularSpeed;
+        Vector vStart = m_vPreviousPosition;
+        Vector vAxis;
+        Vector vEnd = pNode->m_qOrientation.xdir();
+        float fCosine = vStart * vEnd;
+        if (fCosine != 0.0f)
         {
-            fCosine = -1.0f;
+            fCosine /= sqrtf((vStart * vStart) * (vEnd * vEnd));
+            if (fCosine < -1.0f)
+            {
+                fCosine = -1.0f;
+            }
+            else if (fCosine > 1.0f)
+            {
+                fCosine = 1.0f;
+            }
         }
-        else if (fCosine > 1.0f)
-        {
-            fCosine = 1.0f;
-        }
+        normalizedcross(vAxis, vStart, vEnd);
+        m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
+        Quaternion qRotation = RotationArc(xaxis, m_vBoneDirection);
+        m_qOrientation = -qOrientation * qRotation;
+        m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
     }
-    normalizedcross(vAxis, vStart, vEnd);
-    m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
-    Quaternion qRotation = RotationArc(xaxis, m_vBoneDirection);
-    m_qOrientation = -qOrientation * qRotation;
-    m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
 }
 
 // PC 0x00607190
@@ -2463,8 +2465,6 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
         }
     }
 }
-//
-//
 //
 //
 //
