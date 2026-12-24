@@ -317,8 +317,8 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 // PC 0x004E09C0
 BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLinked)
 {
-    CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
     BOOL bRemoved = FALSE;
+    CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
     CExoArrayList<CGameEffect*>& lEffects = m_lEffects;
 
     int i = 0;
