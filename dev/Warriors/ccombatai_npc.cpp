@@ -2067,8 +2067,8 @@ void CCombatAI::FleeFromClosestCreature()
     CCreature* pClosest = GetClosestCreature(COMBATAI_FLEE_RANGE);
     if (pClosest)
     {
-        float fDistance = fastmag(pClosest->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition);
-        fDistance = fDistance * (rand() * RAND_SCALE) + COMBATAI_FLEE_RANGE + m_pCreature->GetPersonalSpace();
+        float fClosestDistance = fastmag(pClosest->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition);
+        float fDistance = (rand() * RAND_SCALE) * fClosestDistance + COMBATAI_FLEE_RANGE + m_pCreature->GetPersonalSpace();
         if (GetIsMoving(TRUE))
         {
             CleanMovementVariables();
@@ -2106,8 +2106,8 @@ void CCombatAI::FleeFromClosestCreature()
         m_bScriptedMove = TRUE;
         CCombatAIElement cElement;
         cElement.m_nMove = -1;
-        cElement.m_fDistance = 0.0f;
         cElement.m_nType = COMBATAI_ELEMENT_MOVE;
+        cElement.m_fDistance = 0.0f;
         cElement.m_vPosition = vPosition;
         m_pCombatQueue->m_lElements.Add(cElement);
         m_nMoveDirection = 1;
