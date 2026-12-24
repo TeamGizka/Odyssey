@@ -752,7 +752,10 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 else
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->AddMovie("creditmovie");
+                    {
+                        CExoString sMovie("creditmovie");
+                        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->AddMovie(sMovie);
+                    }
                     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
                     g_pAppBase->m_bPlayingMovie = TRUE;
                     UpdateScreen(FALSE, TRUE);
@@ -778,59 +781,58 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            if (m_bMenuShown)
+            if (!m_bMenuShown)
             {
-                return;
-            }
-            m_pManager->PlayGuiSound(0);
-            if (Kiosk)
-            {
-                ShowMenu(TRUE, 0.25f);
-                return;
-            }
-            WIN32_FIND_DATA cFindData;
-            HANDLE hFind = FindFirstFile("C:\\test\\JadeEmpire\\SavedGames\\*", &cFindData);
-            int nFiles = 0;
-            if (hFind != INVALID_HANDLE_VALUE)
-            {
-                do
+                m_pManager->PlayGuiSound(0);
+                if (Kiosk)
                 {
-                    nFiles++;
+                    ShowMenu(TRUE, 0.25f);
+                    return;
                 }
-                while (FindNextFile(hFind, &cFindData));
-                FindClose(hFind);
-            }
-            ULARGE_INTEGER nFreeBytes;
-            GetDiskFreeSpaceEx("C:\\", &nFreeBytes, NULL, NULL);
-            if (!m_bDiskSpaceChecked && nFreeBytes.QuadPart < MENU_MIN_FREE_DISK_SPACE)
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                int nNeeded = MENU_FREE_DISK_SPACE_NEEDED - nFreeBytes.LowPart;
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
-                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pConfirmation->SetTextLabel(122686);
-                pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
-                m_bDiskSpaceChecked = TRUE;
-                return;
-            }
-            else if (!m_bDiskSpaceChecked && nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 > MENU_MAX_SAVE_FILES)
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 - MENU_MAX_SAVE_FILES));
-                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
-                pConfirmation->SetTextLabel(104773);
-                pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
-                m_bDiskSpaceChecked = TRUE;
-                return;
-            }
-            else if (E3)
-            {
-                g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
-                ShowTitleControls(FALSE);
-            }
-            else
-            {
-                ShowMenu(TRUE, 0.25f);
+                WIN32_FIND_DATA cFindData;
+                HANDLE hFind = FindFirstFile("C:\\test\\JadeEmpire\\SavedGames\\*", &cFindData);
+                int nFiles = 0;
+                if (hFind != INVALID_HANDLE_VALUE)
+                {
+                    do
+                    {
+                        nFiles++;
+                    }
+                    while (FindNextFile(hFind, &cFindData));
+                    FindClose(hFind);
+                }
+                ULARGE_INTEGER nFreeBytes;
+                GetDiskFreeSpaceEx("C:\\", &nFreeBytes, NULL, NULL);
+                if (!m_bDiskSpaceChecked && nFreeBytes.QuadPart < MENU_MIN_FREE_DISK_SPACE)
+                {
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    int nNeeded = MENU_FREE_DISK_SPACE_NEEDED - nFreeBytes.LowPart;
+                    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nNeeded));
+                    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    pConfirmation->SetTextLabel(122686);
+                    pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
+                    m_bDiskSpaceChecked = TRUE;
+                    return;
+                }
+                else if (!m_bDiskSpaceChecked && nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 > MENU_MAX_SAVE_FILES)
+                {
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 - MENU_MAX_SAVE_FILES));
+                    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    pConfirmation->SetTextLabel(104773);
+                    pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
+                    m_bDiskSpaceChecked = TRUE;
+                    return;
+                }
+                else if (E3)
+                {
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
+                    ShowTitleControls(FALSE);
+                }
+                else
+                {
+                    ShowMenu(TRUE, 0.25f);
+                }
             }
         }
     }
@@ -881,8 +883,6 @@ void CPanelMenu::InitMenuItems()
     }
 }
 
-//
-//
 //
 //
 //
