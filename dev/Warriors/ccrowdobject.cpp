@@ -656,12 +656,12 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     BOOL bBlocked = TRUE;
     if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid)
     {
-        Vector vNext = m_vPosition + m_vVelocity;
-        CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+        Vector vNext = m_vVelocity + m_vPosition;
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
         if (nCell != (unsigned long)-1)
         {
-            CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+            pArea = g_pAppBase->GetCampaign()->GetActiveArea();
             int nCost = pArea->m_cGrid.m_pCosts[nCell];
             if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
             {
