@@ -1747,7 +1747,7 @@ void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPositio
     }
     float fRatio = m_fTimeStep / m_fAngularSpeed;
     Vector vStart = m_vPreviousPosition;
-    Vector vAxis(0.0f, 0.0f, 0.0f);
+    Vector vAxis;
     Vector vEnd = pNode->m_qOrientation.xdir();
     float fCosine = vStart * vEnd;
     if (fCosine != 0.0f)
@@ -1764,7 +1764,8 @@ void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPositio
     }
     normalizedcross(vAxis, vStart, vEnd);
     m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
-    m_qOrientation = -qOrientation * RotationArc(xaxis, m_vBoneDirection);
+    Quaternion qRotation = RotationArc(xaxis, m_vBoneDirection);
+    m_qOrientation = -qOrientation * qRotation;
     m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
 }
 
