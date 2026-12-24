@@ -2290,104 +2290,104 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
     if (pObject != NULL && pObject->AsCCreature() != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
-        if (!pCreature->GetStatus(STATUS_NO_TRANSFORMATION) && !pCreature->GetStatus(STATUS_TRANSFORMED) && pCreature->m_pAppearance->m_bKnockbackValid &&
-            !pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS) && (!pCreature->GetStatus(STATUS_HELPLESS) || !pCreature->GetStatus(STATUS_POISONED)) &&
-            (!pCreature->GetIsStunnedOrKnockedDown() || !(pCreature->GetPersonalSpace() >= KNOCKBACK_LARGE_PERSONAL_SPACE)))
+        if (pCreature->GetStatus(STATUS_NO_TRANSFORMATION) || pCreature->GetStatus(STATUS_TRANSFORMED) || !pCreature->GetAppearance()->m_bKnockbackValid ||
+            pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS) || (pCreature->GetStatus(STATUS_HELPLESS) && pCreature->GetStatus(STATUS_POISONED)) ||
+            (pCreature->GetIsStunnedOrKnockedDown() && pCreature->GetPersonalSpace() >= KNOCKBACK_LARGE_PERSONAL_SPACE))
         {
-            if (pCreature->m_pCombatAnimation && pCreature->m_pCombatAnimation->IsAnimationPlaying() == TRUE)
+            return nResult;
+        }
+        if (pCreature->GetCombatAnimation() != NULL && pCreature->GetCombatAnimation()->IsAnimationPlaying() == TRUE)
+        {
+            int nAnimation = pCreature->GetCombatAnimation()->GetCurrentAnimationIndex();
+            if (nAnimation != -1 && g_pAppBase->GetCombat()->GetMoveUninterruptible(nAnimation, pCreature->GetCurrentStyle()))
             {
-                int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
-                if (nAnimation != -1 && g_pAppBase->GetCombat()->GetMoveUninterruptible(nAnimation, pCreature->GetCurrentStyle()))
-                {
-                    return nResult;
-                }
+                return nResult;
             }
-            if (pEffect != NULL)
+        }
+        if (pEffect == NULL)
+        {
+            return nResult;
+        }
+        pCreature->ResolveSound(CREATURE_SOUND_KNOCKBACK);
+        int nRow = pEffect->GetRowIndex();
+        C2DA* pKnockBackInfo = g_pRules->Get2DArrays()->GetKnockBackInfoTable();
+        if (pEffect->GetInteger(2) && pCreature->GetStatus(STATUS_BLOCKING))
+        {
+            nRow = KNOCKBACK_KEEP_REACTION;
+        }
+        if (nRow > 0 && nRow < pKnockBackInfo->GetNumRows())
+        {
+            CKnockbackInfo* pInfo = pCreature->GetKnockbackInfo();
+            pInfo->Clean();
+            if (pEffect->GetCreator() == pCreature->GetId())
             {
-                pCreature->ResolveSound(CREATURE_SOUND_KNOCKBACK);
-                int nRow = pEffect->GetRowIndex();
-                C2DA* pKnockBackInfo = g_pRules->m_p2DArrays->GetKnockBackInfoTable();
-                if (pEffect->GetInteger(2) && pCreature->GetStatus(STATUS_BLOCKING))
+                pInfo->m_oidKnockbackSource = pEffect->GetObjectID(0);
+            }
+            else
+            {
+                pInfo->m_oidKnockbackSource = pEffect->GetCreator();
+            }
+            int nGetUpAnimation = -1;
+            BOOL bMove = FALSE;
+            int nLandAnimation = -1;
+            float fDistance = 0.0f;
+            float fSpeed = 0.0f;
+            int nGetUpType = GETUP_TYPE_BACK;
+            int nDirection = 0;
+            BOOL bNotPlayer = FALSE;
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_MOVE, &bMove);
+            pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_DISTANCE, &fDistance);
+            pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_SPEED, &fSpeed);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_ANIMATION, &nGetUpAnimation);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_GETUPTYPE, &nGetUpType);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_DIRECTION, &nDirection);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_NOTPLAYER, &bNotPlayer);
+            pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_LANDANIMATION, &nLandAnimation);
+            if (!bNotPlayer || !pObject->AsCPlayerCreature())
+            {
+                pInfo->m_nGetUpAnimation = -1;
+                if (pCreature->GetStatus(STATUS_HELPLESS))
                 {
-                    nRow = KNOCKBACK_KEEP_REACTION;
+                    nGetUpAnimation = -1;
+                    fSpeed = KNOCKBACK_HELPLESS_SPEED;
                 }
-                if (nRow > 0 && nRow < pKnockBackInfo->GetNumRows())
+                if (nGetUpAnimation == 0)
                 {
-                    CKnockbackInfo* pInfo = pCreature->m_pKnockbackInfo;
-                    pInfo->Clean();
-                    pInfo->m_oidKnockbackSource = (pEffect->m_oidCreator == pCreature->GetId()) ? pEffect->GetObjectID(0) : pEffect->m_oidCreator;
-
-
-
-
-
-
-
-                    int nGetUpAnimation = -1;
-                    int bMove = 0;
-                    int nLandAnimation = -1;
-                    float fDistance = 0.0f;
-                    float fSpeed = 0.0f;
-                    int nGetUpType = GETUP_TYPE_BACK;
-                    int nDirection = 0;
-                    int bNotPlayer = 0;
-                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_MOVE, &bMove);
-                    pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_DISTANCE, &fDistance);
-                    pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_SPEED, &fSpeed);
-                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_ANIMATION, &nGetUpAnimation);
-                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_GETUPTYPE, &nGetUpType);
-                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_DIRECTION, &nDirection);
-                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_NOTPLAYER, &bNotPlayer);
-                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_LANDANIMATION, &nLandAnimation);
-                    if (!bNotPlayer || !pObject->AsCPlayerCreature())
-                    {
-                        pInfo->m_nGetUpAnimation = -1;
-                        if (pCreature->GetStatus(STATUS_HELPLESS))
-                        {
-                            nGetUpAnimation = -1;
-                            fSpeed = KNOCKBACK_HELPLESS_SPEED;
-                            nGetUpType = GETUP_TYPE_NONE;
-                            pInfo->m_nGetUpType = nGetUpType;
-                            pInfo->m_nDirection = nDirection;
-                        }
-                        else if (nGetUpAnimation == 0)
-                        {
-                            pInfo->ResolveKnockbackAnimation(pEffect->GetInteger(1));
-                        }
-                        else if (nGetUpAnimation != -1)
-                        {
-                            pInfo->m_nGetUpAnimation = nGetUpAnimation;
-                            pInfo->m_nGetUpType = nGetUpType;
-                            pInfo->m_nDirection = nDirection;
-                        }
-                        else
-                        {
-                            nGetUpType = GETUP_TYPE_NONE;
-                            pInfo->m_nGetUpType = nGetUpType;
-                            pInfo->m_nDirection = nDirection;
-                        }
-                        if (pInfo->m_nDirection == -1)
-                        {
-                            pInfo->ResolveKnockbackDirection(pEffect->GetInteger(1));
-                        }
-                        pInfo->m_bMove = bMove;
-                        if (bMove)
-                        {
-                            pInfo->m_fDistance = fDistance;
-                            pInfo->m_fSpeed = fSpeed;
-                        }
-                        pInfo->m_pCreature = pCreature;
-                        pInfo->m_vStartPosition = pCreature->m_cPositional.m_vPosition;
-                        pInfo->m_nRow = nRow;
-                        pInfo->m_nLandAnimation = nLandAnimation;
-                        pInfo->SetMoving(TRUE);
-                    }
+                    pInfo->ResolveKnockbackAnimation(pEffect->GetInteger(1));
                 }
+                else if (nGetUpAnimation != -1)
+                {
+                    pInfo->m_nGetUpAnimation = nGetUpAnimation;
+                    pInfo->m_nGetUpType = nGetUpType;
+                    pInfo->m_nDirection = nDirection;
+                }
+                else
+                {
+                    nGetUpType = GETUP_TYPE_NONE;
+                    pInfo->m_nGetUpType = nGetUpType;
+                    pInfo->m_nDirection = nDirection;
+                }
+                if (pInfo->m_nDirection == -1)
+                {
+                    pInfo->ResolveKnockbackDirection(pEffect->GetInteger(1));
+                }
+                pInfo->m_bMove = bMove;
+                if (bMove)
+                {
+                    pInfo->m_fDistance = fDistance;
+                    pInfo->m_fSpeed = fSpeed;
+                }
+                pInfo->m_pCreature = pCreature;
+                pInfo->m_vStartPosition = pCreature->m_cPositional.m_vPosition;
+                pInfo->m_nRow = nRow;
+                pInfo->m_nLandAnimation = nLandAnimation;
+                pInfo->SetMoving(TRUE);
             }
         }
     }
     return nResult;
 }
+
 
 int CEffectListHandler::OnRemoveEffectKnockback(CGameObject* pObject, CGameEffect* pEffect)
 {
