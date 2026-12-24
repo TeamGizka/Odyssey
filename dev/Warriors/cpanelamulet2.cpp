@@ -262,7 +262,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     InitControl(m_btnStats, "ButtonStats", TRUE);
     InitControl(m_btnOrganize, "ButtonOrganize", TRUE);
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
         pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
@@ -351,7 +351,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblStatsText.m_cEventScheduler.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    if (!m_pAmulet->GetState() || g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+    if (!m_pAmulet->GetState() || g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
     {
         m_lblStats.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblStatsText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -545,7 +545,7 @@ void CPanelAmuletBase::HandleInputEvent(int nEvent, long nParam)
 }
 
 // PC 0x00536D30
-void CPanelAmuletBase::Refresh(int bSelectNext)
+void CPanelAmuletBase::Refresh(BOOL bSelectNext)
 {
     CGuiListBox::COrganizationInfo cInfo = m_lbGems.GetOrganizationInfo();
     LoadGemList();
@@ -969,7 +969,7 @@ void CPanelAmuletBase::LoadGemList()
         if (m_pAmulet->m_pGems[i] != NULL)
         {
             CGuiControl* pControl = CreateGemControl(m_pAmulet->m_pGems[i], TRUE);
-            pControl->m_nUserData = i + 1;
+            pControl->SetUserData(i + 1);
             lControls.Add(pControl);
         }
     }
@@ -979,7 +979,7 @@ void CPanelAmuletBase::LoadGemList()
         CGem* pGem = pPlayer->m_lGemRepository[i];
         EXOASSERT(pGem);
         CGuiControl* pControl = CreateGemControl(pGem, FALSE);
-        pControl->m_nUserData = -i;
+        pControl->SetUserData(-i);
         lControls.Add(pControl);
     }
     for (i = 0; i < m_lbGems.GetNumItems(); i++)
@@ -1006,19 +1006,19 @@ void CPanelAmuletBase::LoadGemList()
 //
 //
 // PC 0x005357E0
-CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, int bEquipped)
+CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEquipped)
 {
     EXOASSERT(pGem);
     CGuiEquipableGemButton* pButton = new CGuiEquipableGemButton;
     CGuiButton* pProto = (CGuiButton*)m_lbGems.m_pProtoItem;
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite,
                         m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight, 0);
-    pButton->m_cText.SetStrRef(pGem->m_nNameStrRef);
+    pButton->m_cText.SetStrRef(pGem->GetNameStrRef());
     CResRef cIcon = pGem->m_cIcon;
     CResRef cIconHilite = pGem->m_cIcon;
     cIconHilite += "h";
-    pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", 1, 2);
-    pButton->m_bFixedIconSize = 1;
+    pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", TRUE, 2);
+    pButton->m_bFixedIconSize = TRUE;
     CGuiExtent cExtent = pButton->m_cExtent;
     int nHeight = pButton->m_cText.GetIdealHeight(-1);
     if (cExtent.m_nHeight < nHeight)
@@ -1241,11 +1241,11 @@ void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_lbGems.m_nSelectedItem >= 0)
     {
         CGuiControl* pSelected = m_lbGems.GetSelectedControl();
-        int bEquipped = FALSE;
+        BOOL bEquipped = FALSE;
         CGem* pGem = GetGemFromListboxControl(pSelected, &bEquipped);
         EXOASSERT(pGem);
         int nGemId = pGem->m_nGemId;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
         {
             if (bEquipped || m_pAmulet->GetState())
             {

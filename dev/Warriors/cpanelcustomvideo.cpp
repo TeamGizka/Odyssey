@@ -119,7 +119,7 @@ void CPanelCustomVideo::OnExitNoSave(CGuiControl* pControl, long nParam)
 {
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
@@ -142,13 +142,13 @@ void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
         RenderSystem::ApplySettings(&m_cSettings);
         m_cSettings.Save();
     }
-    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
+    if (m_pManager->AsWarriorsManager()->GetPanel100() != NULL)
     {
-        m_pManager->AsWarriorsManager()->m_pPanel100->ResChangeUpdate();
+        m_pManager->AsWarriorsManager()->GetPanel100()->ResChangeUpdate();
     }
-    if (m_pManager->AsWarriorsManager()->m_pPanel108 != NULL)
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
     {
-        m_pManager->AsWarriorsManager()->m_pPanel108->ResChangeUpdate();
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->ResChangeUpdate();
     }
     for (int nPanel = 0; nPanel < NUM_PANEL_TYPES; nPanel++)
     {
@@ -159,7 +159,7 @@ void CPanelCustomVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
     }
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CUSTOM_VIDEO);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-    if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
@@ -188,7 +188,7 @@ CGuiButton* CPanelCustomVideo::GetVideoValueButton(int nOption)
 }
 
 // PC 0x0054D880
-void CPanelCustomVideo::SetDefaults(int bKeepAdapter)
+void CPanelCustomVideo::SetDefaults(BOOL bKeepAdapter)
 {
     if (!bKeepAdapter)
     {
@@ -293,9 +293,9 @@ void CPanelCustomVideo::OnDown(CGuiControl* pControl, long nParam)
 void CPanelCustomVideo::OnLeft(CGuiControl* pControl, long nParam)
 {
     CGuiListBox* pListBox = pControl->AsCGuiListBox();
-    if (pListBox != NULL && pListBox->m_nSelectedItem >= 0 && nParam == -1)
+    if (pListBox != NULL && pListBox->GetSelectedItem() >= 0 && nParam == -1)
     {
-        int nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->m_nSelectedItem)->AsButton());
+        int nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->GetSelectedItem())->AsButton());
         RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
         BOOL bAspectChanged = FALSE;
         unsigned int nTried = 0;
@@ -412,9 +412,9 @@ void CPanelCustomVideo::OnLeft(CGuiControl* pControl, long nParam)
 void CPanelCustomVideo::OnRight(CGuiControl* pControl, long nParam)
 {
     CGuiListBox* pListBox = pControl->AsCGuiListBox();
-    if (pListBox != NULL && pListBox->m_nSelectedItem >= 0 && nParam == 1)
+    if (pListBox != NULL && pListBox->GetSelectedItem() >= 0 && nParam == 1)
     {
-        int nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->m_nSelectedItem)->AsButton());
+        int nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->GetSelectedItem())->AsButton());
         RenderDevice* pDevice = &RenderSystem::pDevices[m_cSettings.m_nAdapter];
         BOOL bAspectChanged = FALSE;
         unsigned int nTried = 0;
@@ -531,8 +531,8 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
 {
     CGuiLabel* pArrowLeft = &m_lblArrowLeft;
     CGuiLabel* pArrowRight = &m_lblArrowRight;
-    pArrowLeft->m_bEnabled = FALSE;
-    pArrowRight->m_bEnabled = FALSE;
+    pArrowLeft->SetEnabledFlag(FALSE);
+    pArrowRight->SetEnabledFlag(FALSE);
     if (pControl == &m_btnAccept)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
@@ -564,9 +564,9 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
             pOther = &m_lbOptions;
         }
         int nOption;
-        if (pListBox->m_nSelectedItem >= 0)
+        if (pListBox->GetSelectedItem() >= 0)
         {
-            nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->m_nSelectedItem)->AsButton());
+            nOption = GetVideoButtonValue(m_lbOptions.GetControl(pListBox->GetSelectedItem())->AsButton());
         }
         else
         {
@@ -574,8 +574,8 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
         }
         if (pOther != NULL)
         {
-            pOther->m_nTopVisibleItem = pListBox->m_nTopVisibleItem;
-            pOther->SetSelectedControl(pListBox->m_nSelectedItem, FALSE);
+            pOther->SetTopVisibleItem(pListBox->m_nTopVisibleItem);
+            pOther->SetSelectedControl(pListBox->GetSelectedItem(), FALSE);
         }
         if (nOption >= 0)
         {
@@ -591,10 +591,10 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
                 cArrow.m_nLeft = cItem.m_nLeft + cList.m_nLeft;
                 cArrow.m_nTop = cItem.m_nTop + cList.m_nTop;
                 pArrowLeft->SetExtent(cArrow);
-                pArrowLeft->m_bEnabled = TRUE;
+                pArrowLeft->SetEnabledFlag(TRUE);
                 cArrow.m_nLeft = cList.m_nLeft + cItem.m_nLeft + cItem.m_nWidth - cArrow.m_nWidth;
                 pArrowRight->SetExtent(cArrow);
-                pArrowRight->m_bEnabled = TRUE;
+                pArrowRight->SetEnabledFlag(TRUE);
             }
             switch (nOption)
             {

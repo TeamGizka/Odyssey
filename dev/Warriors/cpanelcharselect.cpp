@@ -301,7 +301,7 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
         {
             CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
             nDescription = pPlayer->m_nDescriptionStrRef;
-            CCombat* pCombat = g_pAppBase->m_pCombat;
+            CCombat* pCombat = g_pAppBase->GetCombat();
             int nStyle1 = pPlayer->m_nStyle1;
             nStyle1Description = pCombat->GetStyleDescriptionStrRef(nStyle1);
             int nStyle2 = pPlayer->m_nStyle2;
@@ -317,7 +317,7 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
             nStyle1Name = 0;
             nStyle2Name = 0;
         }
-        CTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         sText = pTlkTable->GetSimpleString(nDescription, TRUE, FALSE);
         if (nStyle1Description != 0)
         {
@@ -1487,7 +1487,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
         p2DA = new C2DA("players", FALSE);
     }
     p2DA->Load2DArray();
-    C2DA* pAppearance = g_pRules->m_p2DArrays->GetAppearanceTable();
+    C2DA* pAppearance = g_pRules->Get2DArrays()->GetAppearanceTable();
     int nRows = p2DA->GetNumRows();
     for (int nRow = 0; nRow < nRows; nRow++)
     {
@@ -1516,7 +1516,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
             p2DA->GetCExoStringEntry(nRow, PLAYERS_IDLE_ANIMATION, &pPlayer->m_sIdleAnimation);
             p2DA->GetCExoStringEntry(nRow, PLAYERS_RARE_ANIMATION, &pPlayer->m_sRareAnimation);
             p2DA->GetINTEntry(nRow, PLAYERS_TYPE, &pPlayer->m_nTypeStrRef);
-            int bHideInKiosk;
+            BOOL bHideInKiosk;
             pPlayer->m_bHideInKiosk = p2DA->GetINTEntry(nRow, PLAYERS_HIDE_IN_KIOSK, &bHideInKiosk) ? bHideInKiosk : 0;
             int nStyle;
             if (p2DA->GetINTEntry(nRow, PLAYERS_STYLE1, &nStyle))
@@ -1558,7 +1558,7 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
         unsigned int nStyle2StrRef;
         if (m_pCustomData != NULL)
         {
-            CCombat* pCombat = g_pAppBase->m_pCombat;
+            CCombat* pCombat = g_pAppBase->GetCombat();
             nStyle1StrRef = pCombat->GetStyleNameStrRef(m_pCustomData->m_nStyle1);
             nStyle2StrRef = pCombat->GetStyleNameStrRef(m_pCustomData->m_nStyle2);
         }
@@ -1599,7 +1599,7 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
 }
 
 // PC 0x0053E2C0
-void CPanelCharacterSelect::SetToPlayerIndex(int nAppearance, int bForce)
+void CPanelCharacterSelect::SetToPlayerIndex(int nAppearance, BOOL bForce)
 {
     int nCount = m_lPlayers.num;
     for (int nPlayer = 0; nPlayer < nCount; nPlayer++)

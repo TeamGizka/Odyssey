@@ -834,7 +834,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     unsigned int nNameStrRef = pStyle->m_nNameStrRef;
 
     C2DA* pStyleData = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
-    int bUseExcel = FALSE;
+    BOOL bUseExcel = FALSE;
     pStyleData->GetINTEntry(nStyleDataRow, "UseExcel", &bUseExcel);
 
     m_pLevelUp2DA = new C2DA();
@@ -1153,7 +1153,7 @@ void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
             {
                 bChosen = TRUE;
             }
-            C2DA* pAdvance = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEADVANCE);
+            C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
             int nAdvanceRow;
             int nCost;
             m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
@@ -1223,7 +1223,7 @@ void CPanelStyleLevelUp::SetupListFromCurrentRow()
             {
                 bBlocked = TRUE;
             }
-            C2DA* pAdvance = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEADVANCE);
+            C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
             int nAdvanceRow;
             unsigned int nCost;
             m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
@@ -1284,13 +1284,13 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
                 delete m_pLevelUp2DA;
                 m_pLevelUp2DA = NULL;
             }
-            CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+            CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
             if (pManager->m_pPanel96 != NULL)
             {
                 pManager->m_pPanel96->SetToBeDeleted(FALSE);
                 pManager->m_pPanel96 = NULL;
             }
-            pManager = g_pAppBase->m_pGuiManager;
+            pManager = g_pAppBase->GetGuiManager();
             if (pManager->m_pPanel112 != NULL)
             {
                 pManager->m_pPanel112->SetToBeDeleted(FALSE);
@@ -1322,7 +1322,7 @@ void CPanelStyleLevelUp::SetCostText(int nColumn, int nRow)
     int nState = GetState(nRow, nColumn);
     if (nState != 2)
     {
-        C2DA* pAdvance = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEADVANCE);
+        C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
         int nAdvanceRow;
         m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
         CExoString sCost;
@@ -1436,11 +1436,11 @@ void CPanelStyleLevelUp::SetupDescription()
     pListBox->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
     if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
     {
-        pListBox->m_bItemsOversized = TRUE;
+        pListBox->SetItemsOversized(TRUE);
     }
     else
     {
-        pListBox->m_bItemsOversized = FALSE;
+        pListBox->SetItemsOversized(FALSE);
     }
 }
 
@@ -1480,13 +1480,13 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
             m_pLevelUp2DA = NULL;
         }
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
         if (pManager->m_pPanel96 != NULL)
         {
             pManager->m_pPanel96->SetToBeDeleted(FALSE);
             pManager->m_pPanel96 = NULL;
         }
-        pManager = g_pAppBase->m_pGuiManager;
+        pManager = g_pAppBase->GetGuiManager();
         if (pManager->m_pPanel112 != NULL)
         {
             pManager->m_pPanel112->SetToBeDeleted(FALSE);
@@ -1513,13 +1513,13 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
             m_pLevelUp2DA = NULL;
         }
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
         if (pManager->m_pPanel96 != NULL)
         {
             pManager->m_pPanel96->SetToBeDeleted(FALSE);
             pManager->m_pPanel96 = NULL;
         }
-        pManager = g_pAppBase->m_pGuiManager;
+        pManager = g_pAppBase->GetGuiManager();
         if (pManager->m_pPanel112 != NULL)
         {
             pManager->m_pPanel112->SetToBeDeleted(FALSE);
@@ -1535,7 +1535,7 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
 // PC 0x00587670
 void CPanelStyleLevelUp::SetDescription(int nColumn, int nRow)
 {
-    C2DA* pAdvance = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEADVANCE);
+    C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
     int nAdvanceRow;
     int nStrRef;
     m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);
@@ -1584,7 +1584,7 @@ int CPanelStyleLevelUp::CanToggleState(unsigned int& nStrRef)
             nStrRef = 22621;
             return FALSE;
         }
-        C2DA* pAdvance = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEADVANCE);
+        C2DA* pAdvance = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEADVANCE);
         int nAdvanceRow;
         unsigned int nCost;
         m_pLevelUp2DA->GetINTEntry(m_nRow, m_nColumn + LEVELUP_COLUMN_FIRST_CHOICE, &nAdvanceRow);

@@ -112,7 +112,7 @@ void CPanelPcStyleMap::OnControlUp(CGuiControl* pControl, long nParam)
             {
                 pList = pControl->m_pParent->AsCGuiListBox();
             }
-            if (pList != NULL && pList->m_nSelectedItem == 0)
+            if (pList != NULL && pList->GetSelectedItem() == 0)
             {
                 pList->SetSelectedControl(-1, FALSE);
                 SetActiveControl(&m_btnDone, FALSE);
@@ -147,7 +147,7 @@ void CPanelPcStyleMap::OnControlDown(CGuiControl* pControl, long nParam)
             {
                 pList = pControl->m_pParent->AsCGuiListBox();
             }
-            if (pList != NULL && pList->m_nSelectedItem == pList->GetNumItems() - 1)
+            if (pList != NULL && pList->GetSelectedItem() == pList->GetNumItems() - 1)
             {
                 pList->SetSelectedControl(-1, FALSE);
                 SetActiveControl(&m_btnDone, FALSE);
@@ -175,7 +175,7 @@ void CPanelPcStyleMap::OnControlLeft(CGuiControl* pControl, long nParam)
     }
     if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
     {
-        int nItem = pList->m_nSelectedItem;
+        int nItem = pList->GetSelectedItem();
         if (pList != &m_lbStyleIcons && pList != &m_lbStyleNames)
         {
             if (nItem >= m_lbStyleNames.GetNumItems())
@@ -224,7 +224,7 @@ void CPanelPcStyleMap::OnControlRight(CGuiControl* pControl, long nParam)
     }
     if (m_nSelectedStyle < 0 && m_nSelectedSlot < 0)
     {
-        int nItem = pList->m_nSelectedItem;
+        int nItem = pList->GetSelectedItem();
         if (pList != &m_lbStyleIcons && pList != &m_lbStyleNames)
         {
             if (nItem >= m_lbStyleNames.GetNumItems())
@@ -310,13 +310,13 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
             if (m_nSelectedStyle >= 0)
             {
                 m_pManager->AsWarriorsManager()->SetHelpBarText(130061);
-                pList->m_nTopVisibleItem = pOther->m_nTopVisibleItem;
-                pList->SetSelectedControl(pOther->m_nSelectedItem, FALSE);
+                pList->SetTopVisibleItem(pOther->m_nTopVisibleItem);
+                pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
             }
             else
             {
-                pOther->m_nTopVisibleItem = pList->m_nTopVisibleItem;
-                pOther->SetSelectedControl(pList->m_nSelectedItem, FALSE);
+                pOther->SetTopVisibleItem(pList->m_nTopVisibleItem);
+                pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
                 if (m_nSelectedSlot >= 0)
                 {
                     m_pManager->AsWarriorsManager()->SetHelpBarText(130062);
@@ -352,15 +352,15 @@ void CPanelPcStyleMap::OnEnter(CGuiControl* pControl, long nParam)
             if (m_nSelectedSlot >= 0)
             {
                 m_pManager->AsWarriorsManager()->SetHelpBarText(130064);
-                pList->m_nTopVisibleItem = pOther->m_nTopVisibleItem;
-                pList->SetSelectedControl(pOther->m_nSelectedItem, FALSE);
+                pList->SetTopVisibleItem(pOther->m_nTopVisibleItem);
+                pList->SetSelectedControl(pOther->GetSelectedItem(), FALSE);
             }
             else
             {
-                pOther->m_nTopVisibleItem = pList->m_nTopVisibleItem;
-                pOther->SetSelectedControl(pList->m_nSelectedItem, FALSE);
-                pThird->m_nTopVisibleItem = pList->m_nTopVisibleItem;
-                pThird->SetSelectedControl(pList->m_nSelectedItem, FALSE);
+                pOther->SetTopVisibleItem(pList->m_nTopVisibleItem);
+                pOther->SetSelectedControl(pList->GetSelectedItem(), FALSE);
+                pThird->SetTopVisibleItem(pList->m_nTopVisibleItem);
+                pThird->SetSelectedControl(pList->GetSelectedItem(), FALSE);
                 if (m_nSelectedStyle >= 0)
                 {
                     m_pManager->AsWarriorsManager()->SetHelpBarText(130065);
@@ -404,7 +404,7 @@ void CPanelPcStyleMap::FillStyleLists()
             if (pStyle->IsValid())
             {
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
-                int bDisplay;
+                BOOL bDisplay;
                 if (pGroup && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     m_lStyles.Add(pStyle);
@@ -546,7 +546,7 @@ void CPanelPcStyleMap::OnStyleActivate(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_nSelectedStyle = pControl->m_pParent->AsCGuiListBox()->m_nSelectedItem;
+        m_nSelectedStyle = pControl->m_pParent->AsCGuiListBox()->GetSelectedItem();
         if (m_nSelectedSlot >= 0)
         {
             DoStyleRemap();
@@ -567,7 +567,7 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nSlot = pControl->m_pParent->AsCGuiListBox()->m_nSelectedItem;
+        int nSlot = pControl->m_pParent->AsCGuiListBox()->GetSelectedItem();
         m_nSelectedSlot = nSlot;
         if (m_nSelectedStyle >= 0)
         {
@@ -923,13 +923,13 @@ void CPanelPcStyleMap::DoStyleRemap()
 }
 
 // PC 0x00579C50
-void CPanelPcStyleMap::FadeList(CGuiListBox* pList, int bEnable)
+void CPanelPcStyleMap::FadeList(CGuiListBox* pList, BOOL bEnable)
 {
     float fAlpha = bEnable ? 1.0f : 0.3f;
     for (int nItem = 0; nItem < pList->GetNumItems(); nItem++)
     {
         CGuiButton* pButton = pList->GetControl(nItem)->AsButton();
-        if (nItem == pList->m_nSelectedItem)
+        if (nItem == pList->GetSelectedItem())
         {
             if (pButton)
             {
@@ -943,7 +943,7 @@ void CPanelPcStyleMap::FadeList(CGuiListBox* pList, int bEnable)
             pButton->m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
         }
     }
-    int bFaded = !bEnable;
+    BOOL bFaded = !bEnable;
     pList->m_bIgnoreMouse = bFaded;
     if (bFaded)
     {

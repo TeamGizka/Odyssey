@@ -21,7 +21,7 @@
 int CPanelStyle::m_nNumReminderCountdown = 4;
 int CPanelStyle::cm_nStyleRowHeight = 25;
 // PC 0x0057D070
-CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
+CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     : CGuiPanel(pManager)
 {
     m_bInGame = bInGame;
@@ -120,7 +120,7 @@ void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
     {
         bSyncing = TRUE;
         CGuiListBox* pList = pControl->m_pParent->AsCGuiListBox();
-        int nSelected = pList->m_nSelectedItem;
+        int nSelected = pList->GetSelectedItem();
         for (int nList = 0; nList < STYLE_NUM_LISTS; nList++)
         {
             if (pList != &m_lbStances[nList])
@@ -192,7 +192,7 @@ int CPanelStyle::LoadPage()
     }
     else
     {
-        C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
+        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
         int nValue;
         nFilterStrRef = pStyleTypes->GetINTEntry(nSortMode, STYLETYPES_COLUMN_FILTERTEXT, &nValue) ? nValue : 0;
     }
@@ -258,7 +258,7 @@ void CPanelStyle::PostCreation()
 {
     CGuiPanel::PostCreation();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->m_bLevelUpDisabled)
+    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->GetLevelUpDisabled())
     {
         if (--m_nNumReminderCountdown <= 0)
             ReportStylePoints();
@@ -285,8 +285,8 @@ void CPanelStyle::ReportStylePoints()
 // PC 0x0057B9C0
 void CPanelStyle::PopulateListWithStyleID()
 {
-    int bDisplay;
-    C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
+    BOOL bDisplay;
+    C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
@@ -335,7 +335,7 @@ void CPanelStyle::SortListByName()
     int nNumStyles = m_lStyles.num;
     if (nNumStyles > 0)
     {
-        CTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         CExoArrayList<CExoString> lNames;
         lNames.SetSize(nNumStyles);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
@@ -354,8 +354,8 @@ void CPanelStyle::SortListBySchool()
         SortListByName();
         CExoArrayList<CExoString> lSchools;
         lSchools.SetSize(nNumStyles);
-        C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
-        CTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
+        CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
             CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(m_lStyles[nStyle]->m_nStyle);
@@ -498,7 +498,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
         {
             nType = pGroup->m_nType;
         }
-        g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES)->GetCExoStringEntry(nType, STYLETYPES_COLUMN_ICON, &sIcon);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetCExoStringEntry(nType, STYLETYPES_COLUMN_ICON, &sIcon);
         cBorder.SetFillImage(sIcon);
         cHilite.SetFillImage(sIcon);
 
@@ -548,7 +548,7 @@ void CPanelStyle::MapCurrentStyle(unsigned char nSlot)
         CStyleDescriptor* pStyle = m_lStyles[nIndex];
         if (pPlayer->m_cStyleMapping.m_anStyle[nSlot] == pPlayer->GetCurrentStyle())
         {
-            if (pPlayer->m_nCombatState && pPlayer->CanAffordStyleSwitch(pStyle->m_nStyle, TRUE) &&
+            if (pPlayer->GetCombatState() && pPlayer->CanAffordStyleSwitch(pStyle->m_nStyle, TRUE) &&
                 !pPlayer->GetStatus(STATUS_TRANSFORMATION_DONE))
             {
                 pPlayer->StartStyleSwitch(pStyle->m_nStyle, FALSE, TRUE);

@@ -96,7 +96,7 @@ void CPanelStyleSelectQuick2::ResyncIcons()
         CGuiExtent cExtent = pButton->m_cExtent;
         if (cExtent.m_nTop + cExtent.m_nHeight > 0)
         {
-            m_lblIcons[nIcon].m_cBorder.m_cParams.SetFillImage(m_lData[pButton->m_nUserData]->m_sIcon, 0);
+            m_lblIcons[nIcon].m_cBorder.m_cParams.SetFillImage(m_lData[pButton->GetUserData()]->m_sIcon, 0);
             CExoString sLevel;
             if (m_lData[nItem]->m_nLevel >= 0)
             {
@@ -115,7 +115,7 @@ void CPanelStyleSelectQuick2::OnA(CGuiControl* pControl, long nParam)
     CGuiControl* pSelected = m_lbStyles.GetSelectedControl();
     if (pSelected != NULL)
     {
-        int nData = pSelected->m_nUserData;
+        int nData = pSelected->GetUserData();
         int nStyle = m_lData[nData]->m_nStyle;
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         pPlayer->m_cStyleMapping.m_anStyle[m_nSlot] = nStyle;
@@ -123,7 +123,7 @@ void CPanelStyleSelectQuick2::OnA(CGuiControl* pControl, long nParam)
         {
             m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(FALSE);
             int nCurrent = nData > 0 ? m_lData[nData]->m_nStyle : pPlayer->GetCurrentStyle();
-            if (pPlayer->m_nCombatState)
+            if (pPlayer->GetCombatState())
             {
                 m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->PerformAction((unsigned char)m_nSlot, TRUE);
             }
@@ -154,7 +154,7 @@ BOOL CPanelStyleSelectQuick2::SetCurrentStyleID(int nStyle)
     for (int nItem = 0; nItem < nNumItems; nItem++)
     {
         CGuiControl* pControl = m_lbStyles.GetControl(nItem);
-        if (pControl != NULL && m_lData[pControl->m_nUserData]->m_nStyle == nStyle)
+        if (pControl != NULL && m_lData[pControl->GetUserData()]->m_nStyle == nStyle)
         {
             m_lbStyles.SetActiveControl(pControl, FALSE);
         }
@@ -239,7 +239,7 @@ void CPanelStyleSelectQuick2::LoadListBox()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnEnter);
         pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnA);
         pButton->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStyleSelectQuick2::OnA);
-        pButton->m_nUserData = nData;
+        pButton->SetUserData(nData);
     }
     m_lbStyles.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
 }
@@ -252,14 +252,14 @@ void CPanelStyleSelectQuick2::InitData()
     {
         PurgeDataList();
         int nNumStyles = pPlayer->m_lStyles.num;
-        C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
+        C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->m_nDuration <= 0)
+            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->GetDuration() <= 0)
             {
                 int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
-                int bDisplay;
+                BOOL bDisplay;
                 if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     CQuickChangeData* pData = new CQuickChangeData;
