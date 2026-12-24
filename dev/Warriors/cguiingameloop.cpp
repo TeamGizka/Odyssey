@@ -118,6 +118,16 @@ CPanelInGameLoop::~CPanelInGameLoop()
     }
 }
 
+static inline void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
+{
+    cControl.m_bHilightOnOver = bHilight;
+}
+
+static inline void SetSelectable(CGuiControl& cControl, BOOL bSelectable)
+{
+    cControl.m_bSelectable = bSelectable;
+}
+
 // PC 0x0052CF60
 void CPanelInGameLoop::CreatePanel()
 {
@@ -143,8 +153,8 @@ void CPanelInGameLoop::CreatePanel()
 
         sprintf(szButton, "ButtonColl%i", nTab + 1);
         InitControl(m_abtnTabs[nTab], szButton, TRUE);
-        m_abtnTabs[nTab].m_bHilightOnOver = FALSE;
-        m_abtnTabs[nTab].m_bSelectable = FALSE;
+        SetHilightOnOver(m_abtnTabs[nTab], FALSE);
+        SetSelectable(m_abtnTabs[nTab], FALSE);
         m_abtnTabs[nTab].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInGameLoop::OnMouseMove);
     }
 
@@ -179,6 +189,7 @@ void CPanelInGameLoop::CreatePanel()
     CheckJournalTab();
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
 }
+//
 //
 
 // PC 0x0052D2A0
@@ -223,17 +234,6 @@ void CPanelInGameLoop::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
