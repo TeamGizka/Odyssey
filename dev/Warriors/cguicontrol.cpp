@@ -1885,16 +1885,16 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
         nX = pMouse->m_nX;
         nY = pMouse->m_nY;
-        CGuiObject* pFrame;
         if (GetParent()->AsCGuiControl())
         {
-            pFrame = GetParent()->AsCGuiControl()->GetParent();
+            pMouse->GetGUILocalCoords(GetParent()->AsCGuiControl()->GetParent(), nX, nY);
         }
         else
         {
-            pFrame = GetParent();
+            pMouse->GetGUILocalCoords(GetParent(), nX, nY);
         }
-        pMouse->GetGUILocalCoords(pFrame, nX, nY);
+        //
+        //
 
         CGuiObject* pCapture = GetParent()->m_pMouseCapture;
         if (pCapture && pCapture->AsCGuiControl() && m_nDragOffset >= 0)
@@ -1914,6 +1914,10 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                     {
                         nNewValue = m_nDragStartValue;
                     }
+                    if (m_nCurValue != nNewValue)
+                    {
+                        SetCurValue(nNewValue);
+                    }
                 }
                 else
                 {
@@ -1926,10 +1930,10 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                     {
                         nNewValue = m_nDragStartValue;
                     }
-                }
-                if (m_nCurValue != nNewValue)
-                {
-                    SetCurValue(nNewValue);
+                    if (m_nCurValue != nNewValue)
+                    {
+                        SetCurValue(nNewValue);
+                    }
                 }
                 if (m_nCurValue != nValue)
                 {
@@ -2144,10 +2148,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     CGuiScrollBar* pScrollBar = &pProto->m_cScrollBar;
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
-//
-//
-//
-//
 //
 //
 //
