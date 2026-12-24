@@ -1697,14 +1697,14 @@ void PartCloth::CalculateBounds()
 void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset)
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    Vector vBonePosition = qOrientation * pNode->m_vPosition + vPosition;
+    Vector vBonePosition = vPosition + qOrientation * pNode->m_vPosition;
     switch (nState)
     {
     case DANGLY_BONE_STATE_PHYSICAL:
+        m_fAngularSpeed = 0.0f;
         m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
         m_vPreviousPosition = vBonePosition;
         m_vLastPosition = vBonePosition;
-        m_fAngularSpeed = 0.0f;
         m_qLastOrientation = qOrientation;
         m_fTimeStep = 0.05f;
         break;
@@ -1719,7 +1719,7 @@ void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const 
     m_nState = nState;
     if (bReset)
     {
-        Vector vEnd = m_vBoneDirection * pNode->m_fLength + vBonePosition;
+        Vector vEnd = vBonePosition + m_vBoneDirection * pNode->m_fLength;
         Quaternion qWorld = qOrientation * m_qOrientation;
         for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
         {
