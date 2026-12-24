@@ -488,12 +488,12 @@ public:
     CJournal* m_pJournal;               // +2032
     CExoLocString m_lsFullName;         // +2036
 //
-//
     unsigned long m_nExperience;        // +2056
     unsigned char m_nSkinColor, m_nHairColor, m_nTatoo1Color, m_nTatoo2Color; // +2060
     CStyleMapping m_cStyleMapping;      // +2064
     unsigned char m_pReserved2112[6];   // +2112, not named yet
     unsigned char m_nLevel;             // +2118
+    unsigned char GetLevel() const { return m_nLevel; }
     unsigned char m_nClass;             // +2119
     unsigned char m_nDriveState;        // +2120
     unsigned char m_pReserved2121[243]; // +2121, not named yet

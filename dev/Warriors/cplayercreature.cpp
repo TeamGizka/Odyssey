@@ -6049,14 +6049,14 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
     CExoString sResRef;
     Vector vSafe(0.0f, 0.0f, 0.0f);
     if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN ||
-        (m_nCurrentHenchman != 255 && m_bLockCurrentHenchman && !bIgnoreLock) ||
+        (IsCurrentHenchmanLocked() && !bIgnoreLock) ||
         !m_aHenchmen[nHenchman].m_pAvailable[nSubtype])
     {
         return FALSE;
     }
     sResRef = GetHenchmanResref(nHenchman);
     CCreature* pHenchman;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(m_aHenchmen[nHenchman].m_sTag.CStr()), 0, 0));
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_aHenchmen[nHenchman].m_sTag.CStr(), 0, 0));
     if (pObject)
     {
         if (pObject->m_oidSelf.GetPersistant())
@@ -6073,7 +6073,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
     else
     {
         pObject = g_pAppBase->GetCampaign()->CreateDynamicGameObject(sResRef.CStr(), OBJECT_TYPE_CREATURE);
-        pObject->m_sTag = CExoString(m_aHenchmen[nHenchman].m_sTag.CStr());
+        pObject->SetTag(m_aHenchmen[nHenchman].m_sTag.CStr());
         if (!pObject)
         {
             return FALSE;
@@ -6111,7 +6111,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
     if (bCheckLine && pTarget->AsCPlayerCreature())
     {
         float fWidth = GetPersonalSpace();
-        if (GetArea()->TestDirectLine(pTarget->GetCGameObject_Positional()->GetPosition(), vPosition, fWidth, 0.5f, NULL, CObjectId::INVALID_ID, FALSE) <= 0)
+        if (GetArea()->TestDirectLine(pTarget->GetCGameObject_Positional()->GetPosition(), vPosition, fWidth, 0.5f, NULL, CObjectId::INVALID_OID, FALSE) <= 0)
         {
             Vector vOffset = normalize(-pTarget->GetCGameObject_Positional()->GetOrientation()) * HENCHMAN_PLACE_DISTANCE_CLOSE;
             vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
@@ -6153,7 +6153,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
     }
     m_aHenchmen[nHenchman].m_oidHenchman = pHenchman->m_oidSelf;
     m_aHenchmen[nHenchman].m_nSubtype = nSubtype;
-    SetHenchmanLevel(nHenchman, m_nLevel, FALSE);
+    SetHenchmanLevel(nHenchman, GetLevel(), FALSE);
     RemoveBreadcrumbs();
     int nAppearance = m_aHenchmen[nHenchman].m_nAppearance;
     if (nAppearance != -1)
