@@ -81,7 +81,7 @@ int WindowPaused = 0;
 int g_bInConversation = FALSE;
 
 // Set while a transition of the music is prepared
-bool bSettingUpTransition = false;
+static bool bSettingUpTransition = false;
 bool EnvironmentalFXEnabled = true;
 // PC 0x0066C0B0
 CExoSound::CExoSound()
@@ -907,7 +907,8 @@ void CExoSound::SetInteractiveAudioVariable(unsigned int nVariable, unsigned sho
             {
                 if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed)
                 {
-                    SOUNDAPI_Stop(pCue->m_nNotification);
+                    unsigned long nSound = pCue->m_nNotification;
+                    SOUNDAPI_Stop(nSound);
                     SOUNDAPI_Unload(pCue->m_nNotification);
                 }
                 pCue->m_nNotification = SOUND_INVALID;
@@ -1019,7 +1020,6 @@ void CExoSound::StopCombatMusic(int bVictory)
     }
 }
 
-//
 //
 //
 //
