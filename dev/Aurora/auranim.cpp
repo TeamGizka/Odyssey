@@ -3961,10 +3961,10 @@ void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float 
         pNode->Control(pPart, bReportKeys, fTime, fPreviousTime, fBlend);
     }
 
-    Part** ppParts = pPart->m_lstChildren.m_pList;
     int nParts = pPart->m_lstChildren.m_nCount;
-    MdlNode** ppNodes = pNode->m_lChildren.m_pList;
     int nNodes = pNode->m_lChildren.m_nCount;
+    Part** ppParts = pPart->m_lstChildren.m_pList;
+    MdlNode** ppNodes = pNode->m_lChildren.m_pList;
     int nNodeIndex = nNodes;
     for (int nPart = 0; nPart < nParts; ++nPart)
     {
@@ -3993,8 +3993,8 @@ void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float 
         }
         if (bFound)
         {
+            AnimateHierarchyR(pChild, (MdlNodeAnim*)ppNodes[nIndex], bReportKeys, fTime, fPreviousTime, fBlend);
             nNodeIndex = nIndex;
-            AnimateHierarchyR(pChild, (MdlNodeAnim*)ppNodes[nNodeIndex], bReportKeys, fTime, fPreviousTime, fBlend);
         }
     }
 }
