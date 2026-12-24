@@ -811,9 +811,9 @@ TokenDone:
 BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache)
 {
     CExoString sText;
+    BOOL bFound = FALSE;
     CExoString sError;
     sError.Format("Invalid STRREF %d passed to Fetch", strId);
-
     if (strId == STRREF_INVALID || m_currentGender >= TLK_NUM_GENDERS)
     {
         strRes.m_sString = "";
@@ -858,42 +858,43 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
         EXOWARNING(FALSE, (CExoString("Invalid strref passed to talk table fetch: ") + CExoString(strId)).CStr());
         return FALSE;
     }
-
-    if (bCache && m_pCache[m_currentGender] != NULL)
+    if (!bFound)
     {
-        unsigned short nLow = 0;
-        unsigned short nHigh = m_nCacheEntries[m_currentGender];
-        while (nHigh > nLow)
+        if (bCache && m_pCache[m_currentGender] != NULL)
         {
-            unsigned short nMiddle = (nLow + nHigh) >> 1;
-            if (m_pCache[m_currentGender][nMiddle].nStrRef > strId)
+            unsigned short nLow = 0;
+            unsigned short nHigh = m_nCacheEntries[m_currentGender];
+            while (nHigh > nLow)
             {
-                nHigh = nMiddle;
-            }
-            else if (m_pCache[m_currentGender][nMiddle].nStrRef < strId)
-            {
-                nLow = nMiddle + 1;
-            }
-            else
-            {
-                sText = CExoString(m_pCache[m_currentGender][nMiddle].pText, m_pCache[m_currentGender][nMiddle].nLength);
-                if (bParse)
+                unsigned short nMiddle = (nLow + nHigh) >> 1;
+                if (m_pCache[m_currentGender][nMiddle].nStrRef > strId)
                 {
-                    ParseStrInternal(sText);
+                    nHigh = nMiddle;
                 }
-                if (STRREF_ON && !sText.IsEmpty())
+                else if (m_pCache[m_currentGender][nMiddle].nStrRef < strId)
                 {
-                    CExoString sNumbered;
-                    sNumbered.Format("%ld : %s", strId, sText.CStr());
-                    sText = sNumbered;
+                    nLow = nMiddle + 1;
                 }
-                strRes.m_sString = sText;
-                strRes.m_nSound = m_pCache[m_currentGender][nMiddle].nSound;
-                return TRUE;
+                else
+                {
+                    sText = CExoString(m_pCache[m_currentGender][nMiddle].pText, m_pCache[m_currentGender][nMiddle].nLength);
+                    if (bParse)
+                    {
+                        ParseStrInternal(sText);
+                    }
+                    if (STRREF_ON && !sText.IsEmpty())
+                    {
+                        CExoString sNumbered;
+                        sNumbered.Format("%ld : %s", strId, sText.CStr());
+                        sText = sNumbered;
+                    }
+                    strRes.m_sString = sText;
+                    strRes.m_nSound = m_pCache[m_currentGender][nMiddle].nSound;
+                    return TRUE;
+                }
             }
         }
     }
-
     if (strId == m_nLastStrRef)
     {
         strRes.m_nSound = m_nLastSound;
@@ -919,7 +920,6 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
         }
         strRes.m_sString = "";
         strRes.m_nSound = -1;
-        //
         //
         //
         //
