@@ -302,13 +302,15 @@ void COleReader::Initialize()
             bReadOk &= fread(m_pBBD + i * OLE_SECTOR_SIZE, 1, OLE_SECTOR_SIZE, m_pFile) == OLE_SECTOR_SIZE;
         }
     }
+    // Two counters: the image keeps the test of bReadOk on the empty-table path, so one of them is set before it (names inferred).
+    int nSBDCurrent = 0;
     if (!bReadOk)
     {
         return;
     }
 
     m_nSBDNumber = 0;
-    int nSBDCurrent = 0;
+    int nSBDCount = 0;
     int nSBDMaxLength = 10;
     long nSBDStart = GetLong(0x3C);
     if (nSBDStart > 0)
@@ -322,7 +324,8 @@ void COleReader::Initialize()
         {
             fseek(m_pFile, (nSBDStart + 1) * OLE_SECTOR_SIZE, SEEK_SET);
             fread(m_pSBD + nSBDCurrent * OLE_SECTOR_SIZE, 1, OLE_SECTOR_SIZE, m_pFile);
-            if (++nSBDCurrent > nSBDMaxLength)
+            nSBDCurrent++;
+            if (++nSBDCount > nSBDMaxLength)
             {
                 nSBDMaxLength += 5;
                 unsigned char* pNewSBD = (unsigned char*)realloc(m_pSBD, nSBDMaxLength * OLE_SECTOR_SIZE);
@@ -334,7 +337,7 @@ void COleReader::Initialize()
             }
             nSBDStart = GetLong(nSBDStart * 4, m_pBBD);
         } while (nSBDStart >= 0 && nSBDStart < m_nFileLength / OLE_SECTOR_SIZE);
-        m_nSBDNumber = (nSBDCurrent * OLE_SECTOR_SIZE) / OLE_SHORT_SECTOR_SIZE;
+        m_nSBDNumber = (nSBDCount * OLE_SECTOR_SIZE) / OLE_SHORT_SECTOR_SIZE;
     }
 
     m_nPropNumber = 0;
