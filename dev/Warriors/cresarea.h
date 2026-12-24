@@ -50,6 +50,7 @@ public:
         }
         return NULL;
     }
+    int GetNumAmbientSounds() { return m_nAmbientSounds; } // name inferred
 
     CExoString m_sRoomName;                 // +0
     int m_nMusicState;                      // +12

@@ -171,6 +171,15 @@ CAreaAmbients::~CAreaAmbients()
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004B5A40
 void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
 {
@@ -185,12 +194,11 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
     }
 
     // The area's own cues take the attenuation of its environment
-    unsigned int nCue;
     CSoundEnvironment* pAreaEnvironment = m_pArea->GetSoundEnvironment(0);
     if (pAreaEnvironment)
     {
         float fAttenuation = pAreaEnvironment->m_fAttenuation;
-        for (nCue = 0; nCue < m_nAreaCues; nCue++)
+        for (unsigned int nCue = 0; nCue < m_nAreaCues; nCue++)
         {
             CAmbientSound* pSound = pAreaEnvironment->GetAmbientSound(nCue);
             if (pSound->m_bAttenuate)
@@ -200,12 +208,11 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
         }
     }
 
-    for (nCue = 0; nCue < m_nRoomCues; nCue++)
+    for (unsigned int nCue = 0; nCue < m_nRoomCues; nCue++)
     {
-        CAmbientSound* pSound;
-        if (pRoomEnvironment && (pSound = pRoomEnvironment->GetAmbientSound(nCue)) != NULL && pSound->m_bActive)
+        if (pRoomEnvironment && pRoomEnvironment->GetAmbientSound(nCue) && pRoomEnvironment->GetAmbientSound(nCue)->m_bActive)
         {
-            m_ppRoomCueBanks[nCue] = g_pExoSound->GetSoundCueBank(pSound->GetSoundCue());
+            m_ppRoomCueBanks[nCue] = g_pExoSound->GetSoundCueBank(pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue());
         }
         else
         {
@@ -220,24 +227,19 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
     {
         CSoundCue* pCue = &m_pRoomCues[nPlaying];
         BOOL bKept = FALSE;
-        if (pCue->m_bPlaying)
+        if (pCue->IsPlaying())
         {
-            nCue = 0;
-            if (pRoomEnvironment)
+            for (unsigned int nCue = 0; pRoomEnvironment && !bKept && nCue < (unsigned int)pRoomEnvironment->m_nAmbientSounds; nCue++)
             {
-                while (!bKept && nCue < (unsigned int)pRoomEnvironment->m_nAmbientSounds)
+                CSoundCueBank* pCueBank = m_ppRoomCueBanks[nCue];
+                if (pCueBank && pCue->GetCue() == pCueBank->m_nCue)
                 {
-                    CSoundCueBank* pCueBank = m_ppRoomCueBanks[nCue];
-                    if (pCueBank && pCue->m_nCue == pCueBank->m_nCue)
+                    CSoundBank* pSoundBank = g_pExoSound->GetSoundBank(pCueBank->m_nSoundBank);
+                    if (pSoundBank && pSoundBank == pCue->m_pSoundBank)
                     {
-                        CSoundBank* pSoundBank = g_pExoSound->GetSoundBank(pCueBank->m_nSoundBank);
-                        if (pSoundBank && pSoundBank == pCue->m_pSoundBank)
-                        {
-                            bKept = TRUE;
-                            m_pbRoomCueKept[nCue] = TRUE;
-                        }
+                        bKept = TRUE;
+                        m_pbRoomCueKept[nCue] = TRUE;
                     }
-                    nCue++;
                 }
             }
             if (!bKept)
@@ -248,19 +250,16 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
     }
     // The new environment's other cues start in free slots
     unsigned int nSlot = 0;
-    if (pRoomEnvironment)
+    for (unsigned int nCue = 0; pRoomEnvironment && nCue < (unsigned int)pRoomEnvironment->GetNumAmbientSounds(); nCue++)
     {
-        for (nCue = 0; nCue < (unsigned int)pRoomEnvironment->m_nAmbientSounds; nCue++)
+        if (pRoomEnvironment->GetAmbientSound(nCue)->m_bActive && !m_pbRoomCueKept[nCue])
         {
-            if (pRoomEnvironment->m_pAmbientSounds[nCue].m_bActive && !m_pbRoomCueKept[nCue])
+            while (m_pRoomCues[nSlot].m_bPlaying)
             {
-                while (m_pRoomCues[nSlot].m_bPlaying)
-                {
-                    nSlot++;
-                    EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->m_nAmbientSounds);
-                }
-                g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE, FALSE);
+                nSlot++;
+                EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->m_nAmbientSounds);
             }
+            g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE, FALSE);
         }
     }
 }

@@ -526,6 +526,8 @@ public:
     void GetNextCutsceneLip();
     int GetCutsceneNotification() { return m_bCutsceneNotification; } // name inferred
     unsigned int GetCutsceneLip() { return m_nCutsceneLip; } // name inferred
+    unsigned int GetCue() { return m_nCue; } // name inferred
+    BOOL IsPlaying() { return m_bPlaying; } // name inferred
 
     CSoundSource* m_pSource;                // +0
     CSoundBank* m_pSoundBank;               // +4
