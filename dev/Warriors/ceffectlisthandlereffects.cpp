@@ -1071,15 +1071,16 @@ int CEffectListHandler::OnPulseEffectDamageOverTime(CGameObject* pObject, CGameE
 // PC 0x005071B0
 int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGameEffect* pEffect)
 {
-    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    if (pObject && pObject->AsCCreature())
     {
-        if (pEffect != NULL)
+        if (pEffect)
         {
             CCreature* pCreature = pObject->AsCCreature();
             int nRow = pEffect->GetRowIndex();
             for (int nStat = 0; nStat < DAMAGEOVERTIME_NUM_STATS; nStat++)
             {
-                if (pEffect->GetInteger(nStat + 1) > 0)
+                int nDamage = pEffect->GetInteger(nStat + 1);
+                if (nDamage > 0)
                 {
                     int nStatus = 0;
                     switch (nStat)
@@ -1092,6 +1093,9 @@ int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGame
                             break;
                         case 2:
                             nStatus = STATUS_POISON_FOCUS;
+                            break;
+                        case 3:
+                            EXOLOG("OnRemoveEffectDamageOverTime: drunk damage %d\n", nDamage);
                             break;
                     }
                     pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
@@ -1117,18 +1121,18 @@ int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGame
             {
                 pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
             }
-            if (pCreature->GetStatus(STATUS_POISON_HELPLESS, nRow) || pCreature->AsCPlayerCreature() != NULL)
+            if (pCreature->GetStatus(STATUS_POISON_HELPLESS, nRow) || pCreature->AsCPlayerCreature())
             {
                 pCreature->SetStatus(STATUS_POISON_HELPLESS, FALSE, nRow, 2.0f);
-                if (pCreature->m_pCombatAnimation != NULL)
+                if (pCreature->GetCombatAnimation())
                 {
-                    pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                    pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
                 }
             }
 
             if (pCreature->GetIsSelectedHenchman())
             {
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
                 {
                     ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->GetManagedFloatyID(), FALSE);
                 }
@@ -1479,10 +1483,6 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
     }
     return DELETE_EFFECT;
 }
-//
-//
-//
-//
 //
 //
 //
