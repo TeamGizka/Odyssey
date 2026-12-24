@@ -41,9 +41,9 @@ public:
     void OnStyleActivate(CGuiControl* pControl, long nParam);
     void OnQuickActivate(CGuiControl* pControl, long nParam);
     void DoStyleRemap();
-    void FadeList(CGuiListBox* pList, int bEnable);
+    void FadeList(CGuiListBox* pList, BOOL bEnable);
 
-    int m_bInOnEnter;                       // +212, OnEnter is running
+    BOOL m_bInOnEnter;                       // +212, OnEnter is running
     CGuiLabel m_lblTitle;                   // +216
     CGuiLabel m_lblAvailable;               // +712
     CGuiLabel m_lblMapped;                  // +1208

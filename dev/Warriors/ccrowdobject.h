@@ -94,9 +94,9 @@ public:
     void UnloadAppearance();
     void Clean();
     void LoadAppearance(const CCrowdAttribute& cAttribute);
-    void UpdateModel(CResCrowdObject* pRes, int bFlat);
-    Vector SteerBoundary(Vector vCentre, float fRadius, CCrowdObject* pCrowd, int bReverse);
-    Vector SteerContainment(int bReverse);
+    void UpdateModel(CResCrowdObject* pRes, BOOL bFlat);
+    Vector SteerBoundary(Vector vCentre, float fRadius, CCrowdObject* pCrowd, BOOL bReverse);
+    Vector SteerContainment(BOOL bReverse);
     Vector SteerSeperationPlayer(Vector vPlayer, Vector vFollower);
     Vector SteerSeperation(CCrowdVehicle* pVehicles, int nVehicles);
     Vector SteerStop(int nReason);
@@ -119,7 +119,7 @@ public:
     unsigned char m_nActivity;              // +72
     unsigned char m_nState;                 // +73, CROWDVEHICLE_STATE_
     float m_fStateTime;                     // +76, the seconds left in the state
-    int m_bNearPlayer;                      // +80
+    BOOL m_bNearPlayer;                      // +80
     unsigned char m_nActivityLevel;         // +84
     int m_nAnimation;                       // +88
     CCrowdGoal* m_pGoal;                    // +92
@@ -150,7 +150,7 @@ public:
     virtual void CreateStaticCResObject();
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();
-    virtual void Deactivate(int bKeepActive);
+    virtual void Deactivate(BOOL bKeepActive);
     virtual float GetPersonalSpace();
 
     int GetAppearanceType();
@@ -183,7 +183,7 @@ public:
     float m_fMinY;                          // +8012
     float m_fMaxX;                          // +8016
     float m_fMaxY;                          // +8020
-    int m_bFlat;                            // +8024, on flat ground: no height tests
+    BOOL m_bFlat;                            // +8024, on flat ground: no height tests
 };
 
 #endif

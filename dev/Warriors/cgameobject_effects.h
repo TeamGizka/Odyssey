@@ -20,7 +20,7 @@ public:
     CGameObject* m_pParent;
     CGameObject* GetParent() const { return m_pParent; }
     int m_nApplyDepth;
-    int m_bUpdatingEffects;
+    BOOL m_bUpdatingEffects;
     int m_nCurrentEffect;
     CExoArrayList<CGameEffect*> m_lEffects;
     CExoArrayList<CGameEffect*>* GetEffectList() { return &m_lEffects; }  // name inferred: no symbol in the Android or Mac builds
@@ -28,7 +28,7 @@ public:
     CExoArrayList<CGameEffect*> m_lPendingEffects;
     CExoArrayList<CGameEffect*> m_lDelayedEffects;
     unsigned short m_nEffectListPosition;
-    int m_bEffectsChanged;
+    BOOL m_bEffectsChanged;
 
     CGameObject_Effects();
     void Clean();
@@ -48,13 +48,13 @@ public:
     void RemoveEffectTarget(unsigned long nTarget);
     void AddEffectTarget(unsigned long nTarget);
     void RemoveEffect(CGameEffect* pEffect);
-    BOOL RemoveEffectById(unsigned __int64 nID, int bRemoveLinked);
+    BOOL RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLinked);
     void RemoveEffectByCreator(unsigned long nCreator);
     void RemoveSomeEffectsOfDurationType(unsigned short nDurationType);
     void ClearSpellEffectsOnOthers();
     BOOL UpdateHeartbeatEffect(CGameEffect* pEffect);
     void PulseHeartbeatEffect(CGameEffect* pEffect);
-    BOOL ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bLinked);
+    BOOL ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bLinked);
     void UpdateEffectList(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void Activate();
 };

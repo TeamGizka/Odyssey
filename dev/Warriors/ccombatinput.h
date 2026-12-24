@@ -72,7 +72,7 @@ public:
     void FlushInput();
     void AddEvent(int nEvent, int nButton);
     void CheckYButtonPounding();
-    void SetButtonActiveState(int nButton, int bActive);
+    void SetButtonActiveState(int nButton, BOOL bActive);
     int GetButtonActiveState(int nButton);
 
     unsigned int m_nButtons;                // +0, the buttons held
@@ -82,7 +82,7 @@ public:
     int m_nMoveY;                           // +16
     unsigned int m_nActiveButtons;          // +20, a bit for each button
     int m_nReserved24;                      // +24, not named yet
-    int m_bReleasePending;                  // +28
+    BOOL m_bReleasePending;                  // +28
     int m_nInputDelay;                      // +32
     CCombatInputEventStorage m_aPressEvents[COMBATINPUT_EVENT_COUNT]; // +36
     CCombatInputEventStorage m_aReleaseEvents[COMBATINPUT_EVENT_COUNT]; // +92

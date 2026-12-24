@@ -76,8 +76,8 @@ public:
     unsigned char m_nGender;                // +10812
     CExoArrayList<int> m_lViewedQuests;     // +10816
     CAutoFullscreenGuiRimLoader m_cRimLoader; // +10828
-    int m_bTasksChanged;                    // +10832
-    int m_bLoaded;                          // +10836
+    BOOL m_bTasksChanged;                    // +10832
+    BOOL m_bLoaded;                          // +10836
 };
 
 #endif

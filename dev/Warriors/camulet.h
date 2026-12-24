@@ -34,7 +34,7 @@ public:
     void AddPermanentGem(CGem* pGem);
     int GetMaxNumOpenSlots();
     int GetNumEmptySlots();
-    void ResolveCombatGems(int bEquip);
+    void ResolveCombatGems(BOOL bEquip);
     void SetState(int nState);
     unsigned char GetState() { return m_nType; }
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);

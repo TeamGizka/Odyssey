@@ -61,7 +61,7 @@ public:
     Vector GetPosition();
     void ReportEffectLodability();
     void SetDeletedByLod();
-    BOOL LoadVisualEffect(unsigned short nVisualEffect, int bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
+    BOOL LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition);
     void UnloadVisualEffect();
     void ApplyTextureReplace();
     void ApplyEnvironmentMap();
@@ -73,9 +73,9 @@ public:
     void RemoveHardCodedVisualEffect();
     void ReAttachVisualEffect();
     void UpdateMotionBlur();
-    BOOL ShowVisualEffect(int bForce);
+    BOOL ShowVisualEffect(BOOL bForce);
     void StartVisualEffect();
-    void StopVisualEffect(int bRemoveAll);
+    void StopVisualEffect(BOOL bRemoveAll);
     void KillVisualEffect();
     void Update();
 
@@ -94,11 +94,11 @@ public:
     CAurObject* m_pEffectModel;             // +80, the beam
     unsigned long m_nFadeTime;              // +84
     unsigned long m_nHardCodedEffectTime;   // +88
-    int m_bVisualEffectShown;               // +92
-    int m_bVisualEffectDone;                // +96
-    int m_bFading;                   // +100
-    int m_bVisualEffectStopped;             // +104
-    int m_bHardCodedEffectDone;             // +108
+    BOOL m_bVisualEffectShown;               // +92
+    BOOL m_bVisualEffectDone;                // +96
+    BOOL m_bFading;                   // +100
+    BOOL m_bVisualEffectStopped;             // +104
+    BOOL m_bHardCodedEffectDone;             // +108
     unsigned short m_nVisualEffect;         // +112, a row label of visualeffects.2da
     unsigned char m_nHardCodedEffectState;  // +114, HARDCODED_STATE_
     unsigned char m_nReserved115;           // +115, not named yet
@@ -107,13 +107,13 @@ public:
     int m_nReserved128;                     // +128, not named yet
     unsigned char m_nBumpedOutAlpha;        // +132, name inferred: set with the bumped out shell
     unsigned char m_nHardCodedEffectClass;  // +133, HARDCODED_EFFECT_
-    int m_bAttached;                        // +136
+    BOOL m_bAttached;                        // +136
     unsigned char m_pReserved140[4];        // +140, not named yet
     int m_nReserved144;                     // +144, not named yet
     CExoString m_sSound;                    // +148
     CSoundCue m_cSoundCue;                  // +160
-    int m_bRumblePerformed;                 // +252
-    int m_bHardCodedEffectApplied;          // +256
+    BOOL m_bRumblePerformed;                 // +252
+    BOOL m_bHardCodedEffectApplied;          // +256
     unsigned char m_pReserved260[4];        // +260, not named yet
     unsigned long m_nFrameTime;             // +264, the last frame, in milliseconds
     int m_nShakeType;                       // +268
@@ -122,9 +122,9 @@ public:
     int m_nRumblePattern;                   // +280
     float m_fRumbleCutOff;                  // +284
     float m_fRumbleRadius;                  // +288
-    int m_bLodReported;                     // +292
-    int m_bInLodList;                       // +296
-    int m_bDeletedByLod;                    // +300
+    BOOL m_bLodReported;                     // +292
+    BOOL m_bInLodList;                       // +296
+    BOOL m_bDeletedByLod;                    // +300
     CAnimBaseVisualEffect* m_pAnimBase;     // +304, the model of an effect of an area
     CArea* m_pArea;                         // +308
     unsigned int m_nDuration;               // +312

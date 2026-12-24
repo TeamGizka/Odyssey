@@ -84,7 +84,7 @@ public:
     Vector m_vDirection;                    // +68
     unsigned long m_oidBlocker;             // +80
     int m_nIntersectionType;                // +84
-    int m_bIgnoreHeight;                    // +88
+    BOOL m_bIgnoreHeight;                    // +88
     float m_fHitDistance;                   // +92
     int m_nCheckType;                       // +96
     int m_nReserved100;                     // +100, not named yet
@@ -220,7 +220,7 @@ public:
     CAurRoom* m_pAurRoom;                   // +76
     Vector m_vBoundingBoxMin;               // +80
     Vector m_vBoundingBoxMax;               // +92
-    int m_bBinary;                          // +104
+    BOOL m_bBinary;                          // +104
     int m_nAdjacencyCount;                  // +108
     int* m_pFaceMaterials;                  // +112
     Vector m_avUsePoints[2];                // +116

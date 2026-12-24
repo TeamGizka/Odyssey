@@ -608,7 +608,7 @@ class CExoFile
 {
 public:
     CExoFile(const CExoString& sFileName, unsigned short nResourceType,
-             unsigned int nAccess, int bSequential, int bAsync);
+             unsigned int nAccess, BOOL bSequential, BOOL bAsync);
     ~CExoFile();
     int FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
     int Flush();
@@ -619,7 +619,7 @@ public:
     unsigned long Read(CExoString& sText, unsigned long nCount);
     void ReadAsync(void* pData);
     void ReadAsync(void* pData, unsigned int nSize, unsigned int nCount);
-    int ReadAsyncComplete(int bWait);
+    int ReadAsyncComplete(BOOL bWait);
     unsigned long ReadAsyncBytesRead();
     int CloseAsync();
     unsigned int Write(const void* pData, unsigned int nSize, unsigned int nCount);
@@ -634,7 +634,7 @@ public:
     static const int ACCESSMODE_WRITEAPPEND;
     static const int ACCESSMODE_READWRITE;
 
-    int m_bReadOnly;
+    BOOL m_bReadOnly;
     HANDLE m_hFile;
     unsigned int m_nWriteAccess;
     CExoFileAsyncData* m_pAsyncData;
@@ -819,7 +819,7 @@ class CExoIni
 public:
     static int ReadIniEntry(CExoString& sValue, const CExoString& sFile,
                      const CExoString& sSection, const CExoString& sEntry,
-                     int bCreate);
+                     BOOL bCreate);
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -832,8 +832,8 @@ public:
     unsigned long GetLowResolutionTimer();
     unsigned __int64 GetHighResolutionTimer();
 
-    int m_bHighResolution;
-    int m_bLowFrequency;
+    BOOL m_bHighResolution;
+    BOOL m_bLowFrequency;
     unsigned __int64 m_nFrequency;
     unsigned __int64 m_nFrequencyMHz;
     double m_dMicrosecondsPerTick;
@@ -1026,7 +1026,7 @@ public:
     void Delete(const CExoString& sAlias);
     const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
     CExoString ResolveFileName(const CExoString& sAlias,
-                               unsigned short nResType, int bUseDefault) const;
+                               unsigned short nResType, BOOL bUseDefault) const;
 
     CExoAlias* m_pAliases;
     CExoString m_sDefaultPath;
@@ -2131,7 +2131,7 @@ public:
     void Warning(int nLine, char* sFile, const char* sMessage);
     void CloseLogFiles();
     void FlushLogFile(int nFile);
-    void OpenLogFiles(const CExoString& sPath, int bAppend);
+    void OpenLogFiles(const CExoString& sPath, BOOL bAppend);
     void WriteToLogFile(const CExoString& sText, int nFile);
     CExoString GetCurrentTimeStamp(const CExoString& sFormat);
     unsigned long GetCurrentAllocatedMemory();
@@ -2155,8 +2155,8 @@ public:
     static const int MAX_LOG_FILES;
 
     CExoString m_sLogDirectory;
-    int m_bFilesOpen;
-    int m_bEnabled;
+    BOOL m_bFilesOpen;
+    BOOL m_bEnabled;
     CExoArrayList<CExoFile*> m_aLogFiles;
 };
 
@@ -2175,8 +2175,8 @@ public:
     void AddAlias(CIniParser& iniFile, const CExoString& sAlias);
     void GetDirectoryList(CExoArrayList<CExoString>* pList,
                           const CExoString& sPath, unsigned short nResType,
-                          int bDirectories, int nSortMode);
-    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, int bSorted);
+                          BOOL bDirectories, int nSortMode);
+    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, BOOL bSorted);
     const CExoString& GetResourceExtension(unsigned short nResType);
     unsigned short GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);

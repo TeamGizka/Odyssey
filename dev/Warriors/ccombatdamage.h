@@ -85,11 +85,11 @@ public:
     void ResolveOrientation(int nDirection);
     float GetTotalAnimLength();
     BOOL UseShortKnockback();
-    void SetMoving(int bMoving);
+    void SetMoving(BOOL bMoving);
     void ResolveKnockbackDirection(int nDirection);
     int GetKnockbackDirection(Vector vOrientation, Vector vDirection);
     void ResolveKnockbackAnimation(int nDirection);
-    int ApplyKnockbackInRadius(float fRadius, int nDamage, int bAllies);
+    int ApplyKnockbackInRadius(float fRadius, int nDamage, BOOL bAllies);
 
     int m_nRow;                             // +0, the row of knockbackinfo.2da
     int m_nReserved4;                       // +4, not named yet
@@ -101,13 +101,13 @@ public:
     Vector m_vDirection;                    // +44
     CCreature* m_pCreature;                 // +56
     CObjectId m_oidKnockbackSource;         // +60
-    int m_bMove;                            // +64
+    BOOL m_bMove;                            // +64
     int m_nGetUpAnimation;                  // +68
     int m_nGetUpType;                       // +72
     int m_nLandAnimation;                   // +76
     int m_nDirection;                       // +80, KNOCKBACK_DIRECTION_
     float m_fAnimLength;                    // +84
-    int m_bMoving;                          // +88
+    BOOL m_bMoving;                          // +88
     float m_fWallFactor;                    // +92
     float GetWallFactor() const { return m_fWallFactor; }
 };

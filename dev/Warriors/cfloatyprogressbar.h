@@ -17,7 +17,7 @@ public:
     CFloatyProgressBarObject(CFloatyProgressBar& cConfig);
     virtual ~CFloatyProgressBarObject();
     virtual void Update(unsigned __int64 nTime);
-    virtual void SetVisible(int bVisible);
+    virtual void SetVisible(BOOL bVisible);
     virtual CGuiExtent& GetExtent();
     virtual void SetExtent(CGuiExtent& cExtent)
     {

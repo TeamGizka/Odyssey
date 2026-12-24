@@ -104,7 +104,7 @@ public:
     {
         return m_pCombatStyles->GetMoveCameraBehavior(nAnimation, nStyle);
     }
-    void DisableCombatAI(int bDisable);
+    void DisableCombatAI(BOOL bDisable);
 
     // PC 0x0043F620
     void CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel) { m_pCombatCD->CollisionCheckAllInRange(oidAttacker, nAnimation, nMove, nStyle, nStyleLevel); }
@@ -121,7 +121,7 @@ public:
         return m_pCombatStyles->GetMoveNextMove(nAnimation, nStyle);
     }
     int GetMoveType(int nAnimation, unsigned int nStyle);
-    void DeactivatePlayerCombatAreas(int bStopFight);
+    void DeactivatePlayerCombatAreas(BOOL bStopFight);
     unsigned short GetCombatState();
     // PC 0x004367B0
     int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
@@ -184,8 +184,8 @@ public:
     CResRef& GetStyleIcon(unsigned int nStyle) { return m_pCombatStyles->GetStyleIcon(nStyle); }  // PC 0x0046B420
     int GetStyleDuration(unsigned int nStyle) { return m_pCombatStyles->GetStyleDuration(nStyle); }
     void CombatCameraUpdate();
-    void SelectNextCombatTarget(int bLeft);
-    int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange);
+    void SelectNextCombatTarget(BOOL bLeft);
+    int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, BOOL bWideRange);
     float GetStyleHealRate(unsigned int nStyle)
     {
         return m_pCombatStyles->GetStyleHealRate(nStyle);
@@ -284,7 +284,7 @@ public:
     CExoString m_sReserved24;               // +24, not named yet
     int m_nReserved36;                      // +36, not named yet
     int m_nMonitoredButton;                 // +40
-    int m_bSignalBlockBroken;               // +44
+    BOOL m_bSignalBlockBroken;               // +44
     CProbabilityModifiers m_cProbabilityModifiers; // +48
 };
 

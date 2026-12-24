@@ -23,7 +23,7 @@ struct CWorldMapAreaStorage
     CExoString m_sTag;                      // +760
     int m_nRow;                             // +772, the row of worldmapinfo.2da
     int m_nReserved776;                     // +776, not named yet
-    int m_bFlipped;                         // +780, the area map is turned 180 degrees
+    BOOL m_bFlipped;                         // +780, the area map is turned 180 degrees
     float m_fExploreThreshold;              // +784
     BOOL IsExplored() const { return m_fExploreThreshold > 0.95f; }
 };
@@ -43,7 +43,7 @@ class CPanelWorldMap : public CGuiPanel
 public:
     CPanelWorldMap(CManagerWarriors* pManager);
     virtual ~CPanelWorldMap();
-    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound);
+    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound);
     virtual void Draw(float fElapsed);
     virtual void DrawBeforeAllControls(float fElapsed);
     virtual void DrawAfterAllControls(float fElapsed);
@@ -58,9 +58,9 @@ public:
     void AreaUpdate();
     CGuiExtent GetMaxScreenSize(int nArea);
     void GetAreaMapNotes(CExoString sArea);
-    void DisplayAreaMap(int bShow, int bAnimate, int nArea);
-    void DisplayWorldMap(int bShow, int bAnimate);
-    void MovePlayerIcon(int nX, int nY, int bAbsolute);
+    void DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea);
+    void DisplayWorldMap(BOOL bShow, BOOL bAnimate);
+    void MovePlayerIcon(int nX, int nY, BOOL bAbsolute);
     void OnSetDefaultButton(CGuiControl* pControl, long nParam);
     void SetCurrentMapNote(int nMapNote);
     void SetCurrentArea(int nArea);
@@ -77,7 +77,7 @@ public:
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     void PlacePlayerInArea();
     BOOL IsMapNoteExploredTo(int nMapNote);
-    void FadeWorldMapAreas(int bShow, float fDelay);
+    void FadeWorldMapAreas(BOOL bShow, float fDelay);
     void SetToArea(CExoString sArea);
     void SetToArea(int nArea);
     void ShowWorldMap();
@@ -102,14 +102,14 @@ public:
     bool m_bMoveCursor;                     // +5860
     bool m_bTravelFromRing;                 // +5861
     CGuiLabel m_lblText;                    // +5864
-    int m_bDrawText;                        // +6360
+    BOOL m_bDrawText;                        // +6360
     CGuiLabel m_lblPlayerArea;              // +6364
     CGuiLabel m_lblMapNote;                 // +6860
     CGuiLabel m_lblCloud;                   // +7356
     CGuiLabel m_lblLegendBar;               // +7852
     CGuiLabel m_lblWorld;                   // +8348
     CGuiLabel m_lblTextNA;                  // +8844
-    int m_bFlipped;                         // +9340
+    BOOL m_bFlipped;                         // +9340
     int m_nAreaMapShown;                    // +9344
     int m_nCurrentArea;                     // +9348
     int m_nCurrentMapNote;                  // +9352
@@ -118,7 +118,7 @@ public:
     C2DA* m_pWorldMapTable;                 // +9364
     int m_nPlayerX;                         // +9368
     int m_nPlayerY;                         // +9372
-    int m_bUpdateSelection;                 // +9376
+    BOOL m_bUpdateSelection;                 // +9376
     int m_nPlayerArea;                      // +9380
     CGuiExtent m_cAreaMapExtent;            // +9384
     int m_nNumWaypointNotes;                // +9400

@@ -48,7 +48,7 @@ public:
     void ResizeToFit();
 
     CGuiLabel m_lblPanic;                   // +212
-    int m_bWasPaused;                       // +708
+    BOOL m_bWasPaused;                       // +708
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -133,7 +133,7 @@ public:
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void OnRStickDown(CGuiControl* pControl, long nParam);
     void SetEntry(const CExoString& sEntry, unsigned long oidOwner);
-    void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, int bEndOfConversation);
+    void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     int GetPanelSizeHeight()
@@ -157,16 +157,16 @@ public:
     CGuiListBox m_lbReplies;
     CGuiLabel m_lblArrowLeft;               // +1568
     CGuiLabel m_lblArrowRight;              // +2064
-    int m_bNoReplies;                       // +2560
+    BOOL m_bNoReplies;                       // +2560
     unsigned long m_oidOwner;               // +2564
     unsigned long m_oidPlayer;              // +2568
     unsigned long m_nEntry;                 // +2572
-    int m_bEndOfConversation;               // +2576
+    BOOL m_bEndOfConversation;               // +2576
     int m_nSelectedReply;                   // +2580
     int m_nListTop;                         // +2584
     int m_nListBottomMargin;                // +2588
     ePanelSize m_nPanelSize;                // +2592
-    int m_bReplying;                        // +2596
+    BOOL m_bReplying;                        // +2596
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -180,7 +180,7 @@ public:
     CPanelFloatingText(CManagerWarriors* pManager);
 
     void ResizeForCurrentText();
-    void SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, int bBark);
+    void SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, BOOL bBark);
 
     CGuiLabel m_lblText;                    // +212
     CGuiLabel m_lblClose;                   // +708
@@ -229,7 +229,7 @@ public:
     void SetCurrentSelectedObject(CGameObject* pObject);
 
     CGuiLabel m_lblName;                    // +212, m_nUserData holds the object's id
-    int m_bFadedOut;                        // +708
+    BOOL m_bFadedOut;                        // +708
 };
 
 ///////////////////////////////////////////////////////////////////////////////

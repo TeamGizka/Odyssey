@@ -41,8 +41,8 @@ public:
     float m_fMaxHeight;                 // +24, not named yet
     int m_nBlendType;                    // +28, CAMERA_BLEND_
     int m_nBlendOutType;                   // +32, not named yet
-    int m_bGroundFollow;                   // +36, not named yet
-    int m_bAllowFirstPerson;                   // +40, not named yet
+    BOOL m_bGroundFollow;                   // +36, not named yet
+    BOOL m_bAllowFirstPerson;                   // +40, not named yet
 };
 
 #endif

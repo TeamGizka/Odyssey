@@ -19,7 +19,7 @@ public:
 
     void UpdateStats(int nChi, int nHealth);
     void SetLives(int nLives);
-    void SetChiIsPulsing(int bPulsing);
+    void SetChiIsPulsing(BOOL bPulsing);
 
     CGuiLabel m_albShip[MGSTATS_MAX_SHIPS]; // +212, the ships left
     CGuiProgressBar m_pbHealth;             // +1204

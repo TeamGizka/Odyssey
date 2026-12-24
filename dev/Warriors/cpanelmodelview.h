@@ -26,7 +26,7 @@ struct CModelViewData
     BOOL m_bValid;                          // +0
     int m_nRow;                             // +4
     CExoString m_sModel;                    // +8
-    int m_bFemale;                          // +20
+    BOOL m_bFemale;                          // +20
     float m_fOffset;                        // +24
 };
 
@@ -60,7 +60,7 @@ public:
     void SetBorder(CExoString sBorder);
     void SetOffsetOfModel();
     void RepositionCamera();
-    void ShowDisable(int bShow);
+    void ShowDisable(BOOL bShow);
     void SetModel(CExoString sModel);
     void SetModel(int nModel);
     void GetModelData(int nModel);
@@ -81,11 +81,11 @@ public:
     CAurObject* m_pModel;                   // +4080
     CRoom* m_pRoom;                         // +4084
     CModelViewData* m_pModelData;           // +4088
-    int m_bNoIdle;                          // +4092
+    BOOL m_bNoIdle;                          // +4092
     int m_nModelType;                       // +4096
     CExoArrayList<CGuiPanel*> m_lParents;   // +4100
-    int m_bAlignmentRoom;                   // +4112
-    int m_bModelChanged;                    // +4116
+    BOOL m_bAlignmentRoom;                   // +4112
+    BOOL m_bModelChanged;                    // +4116
     CExoString m_sRoom;                     // +4120
     float m_fDelay;                         // +4132
 };

@@ -145,11 +145,11 @@ public:
         ALIGNMENT_VERTICAL = 0x38
     };
 
-    CGuiImageParams(const CResRef& cImage, int bTiled = FALSE, int nFlipStyle = 0,
+    CGuiImageParams(const CResRef& cImage, BOOL bTiled = FALSE, int nFlipStyle = 0,
                     float fRotation = 0.0f, int nAlignment = ALIGNMENT_DEFAULT, float fAlpha = 1.0f,
                     const Vector& vColor = Vector(1.0f, 1.0f, 1.0f));
     CGuiImageParams& operator=(const CGuiImageParams& cParams);
-    void SetImage(const CResRef& cImage, int bForceReload);
+    void SetImage(const CResRef& cImage, BOOL bForceReload);
     // PC 0x00513D10
     void SetImage(const CResRef& cImage)
     {
@@ -189,22 +189,22 @@ public:
     CGuiBorderParams(const CGuiBorderParams& cParams);
     int GetBorderDim() const;
     CGuiBorderParams& operator=(const CGuiBorderParams& cParams);
-    void SetCornerImage(const CResRef& cImage, int bForceReload);
+    void SetCornerImage(const CResRef& cImage, BOOL bForceReload);
     // PC 0x0051E720
     void SetCornerImage(const CResRef& cImage) { SetCornerImage(cImage, 0); }
     void SetAlpha(float fAlpha) { m_fHilightAlpha = fAlpha; }
 
-    void SetEdgeImage(const CResRef& cImage, int bForceReload);
+    void SetEdgeImage(const CResRef& cImage, BOOL bForceReload);
     // PC 0x0051E730
     void SetEdgeImage(const CResRef& cImage) { SetEdgeImage(cImage, 0); }
 
 
-    void SetFillImage(const CResRef& cImage, int bForceReload);
+    void SetFillImage(const CResRef& cImage, BOOL bForceReload);
     void SetFillImage(const CResRef& cImage)
     {
         SetFillImage(cImage, 0);
     }
-    void SetPulsingAlpha(int bPulsing, int bLowAlpha, int bHighAlpha);
+    void SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha, BOOL bHighAlpha);
     void SetBorder(CGuiBorder* pBorder)
     {
         m_pBorder = pBorder;
@@ -270,7 +270,7 @@ public:
     static void UpdatePulsing(float fElapsed);
     static float m_fPulsingAlpha;
     static float m_fAlphaPulseTimer;
-    static int m_bAlphaPulsingUp;
+    static BOOL m_bAlphaPulsingUp;
     static Vector NO_COLOURING;
 
     CGuiExtent m_cExtent;
@@ -308,7 +308,7 @@ public:
     void SetFillImage(const CResRef& cImage) { m_cParams.SetFillImage(cImage); }
     int GetBorderDim() { return m_cParams.GetBorderDim(); }
     CGuiBorderParams m_cParams;
-    int m_bShrinkFill;
+    BOOL m_bShrinkFill;
     CAurGUIImageInternal* m_pCornerImage;
     CAurGUIImageInternal* m_pEdgeImage;
     CAurGUIImageInternal* m_pFillImage;
@@ -431,8 +431,8 @@ public:
 
     void DereferenceLayout(CExoString& sLayout);
     CAurObject* AddModel(const CExoString& sModel, int nModel);
-    int AddModel(CAurObject* pModel, int nModel, int bAttach);
-    int RemoveModel(int nModel, int bDestroy);
+    int AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
+    int RemoveModel(int nModel, BOOL bDestroy);
     int FindLayout(CExoString& sLayout);
     int GetFreeLayoutIndex();
     void ReferenceLayout(CExoString& sLayout);

@@ -48,7 +48,7 @@ public:
     static int m_nNumReminderCountdown;
     static int cm_nStyleRowHeight;
 
-    CPanelStyle(CManagerWarriors* pManager, int bInGame);
+    CPanelStyle(CManagerWarriors* pManager, BOOL bInGame);
     ~CPanelStyle();
     virtual void PostCreation();
 
@@ -115,7 +115,7 @@ public:
     CGuiButton m_btnBack;                   // +12872
     CGuiLabel m_lblLegend;                  // +13580
     CGuiLabel m_lblStance;                  // +14076
-    int m_bInGame;                          // +14572
+    BOOL m_bInGame;                          // +14572
     int m_nReserved14576;                   // +14576, not named yet
     Vector m_vNormalColor;                  // +14580
     Vector m_vMappedColor;                  // +14592

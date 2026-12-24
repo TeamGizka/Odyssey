@@ -43,8 +43,8 @@ public:
     int m_nMove;                            // +12
     unsigned int m_nStyle;                  // +16
     unsigned char m_nStyleLevel;            // +20
-    int m_bActive;                          // +24
-    int m_bEnabled;                         // +28
+    BOOL m_bActive;                          // +24
+    BOOL m_bEnabled;                         // +28
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -66,11 +66,11 @@ public:
     void ResolvePendingPlayerCollisions();
     void ResolvePendingCreatureCollisions();
     void DoImpact(int nIndex, int nPart, CCombatCDElement* pElements);
-    static void ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, const Vector& vPosition, int bFacing, int nPart);
-    static void ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, int bDamage, const Vector& vPosition, int bFacing, int nPart, int nDamageReaction, int nUnused, int bNoArmor);
+    static void ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, const Vector& vPosition, BOOL bFacing, int nPart);
+    static void ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CObjectId& oidTarget, int nAnimation, int nStyle, int nMove, BOOL bDamage, const Vector& vPosition, BOOL bFacing, int nPart, int nDamageReaction, int nUnused, BOOL bNoArmor);
     static BOOL CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle, int nMove);
     static void ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle);
-    static void PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, int bUnblockable);
+    static void PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, BOOL bUnblockable);
     static void PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned int nStyle);
 
     CCombatCDElement m_aPlayerElements[COMBATCD_PLAYER_ENTRIES]; // +0

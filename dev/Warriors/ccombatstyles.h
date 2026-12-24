@@ -27,7 +27,7 @@ public:
     CCombatStyles(CCombat* pCombat);
 
     int ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
-    int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, int bInterruptible);
+    int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, BOOL bInterruptible);
 
     // PC 0x00436740
     int GetMoveAnimation(int nMove, unsigned int nStyle)
@@ -347,10 +347,10 @@ public:
     CResRef& GetStyleWeapon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cWeapon : m_cDefaultResRef; }
     int GetStyleSecondaryWeaponCount(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nSecondaryWeaponCount : 0; }
     CResRef& GetStyleSecondaryWeapon(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_cSecondaryWeaponModel : m_cDefaultResRef; }
-    int DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature);
+    int DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, BOOL bRelease, int* pnAnimation, CPlayerCreature* pCreature);
     void UpdateCombo(int nButton);
     void ActivateBlocking(int nAnimation, CCreature* pCreature);
-    void DeactivateBlocking(int nAnimation, CCreature* pCreature, int bInstant);
+    void DeactivateBlocking(int nAnimation, CCreature* pCreature, BOOL bInstant);
     void FireMonitoredButtonEvent(int nEvent);
     int GetContinuingAnimation(int nAnimation, unsigned int nStyle);
     void ExecuteMovement(float fSideways, float fForward, CPlayerCreature* pCreature);
@@ -358,7 +358,7 @@ public:
     int GetLastMoveAnimation(int nAnimation, CCreature* pCreature);
     void CheckMonitoredCombo(int nMove);
     void ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature);
-    int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, int bUnused);
+    int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused);
     void ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature);
 
     unsigned int m_nInput;                  // +0, the buttons held
@@ -368,7 +368,7 @@ public:
     CStyleTreeStorage m_cStyleTree;         // +76
     int m_nMaxMoves;                        // +88
     int m_anReserved92[7];                  // +92, not named yet, 0 to 6
-    int m_bActivatingBlock;                 // +120
+    BOOL m_bActivatingBlock;                 // +120
     CResRef m_cDefaultResRef;               // +124, for a style without a group
 };
 

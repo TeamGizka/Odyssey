@@ -27,11 +27,11 @@ public:
     void SetCurrentCurve(int nCurve);
     void BezierGetPointOnCurve(int nCurve, float fPosition, Vector* pPoint);
     void ProjectPointToTrackLine(Vector& vPoint, Vector& vProjected);
-    void ProjectPointToCurve(Vector& vPoint, Vector& vProjected, int bSearchCurves);
+    void ProjectPointToCurve(Vector& vPoint, Vector& vProjected, BOOL bSearchCurves);
     void ComputeTrackDirection();
 
     Vector m_vCurves[BEZIERTRACK_MAX_CURVES][BEZIERCURVE_NUM_POINTS];   // +0
-    int m_bStationary;                     // +384, not named yet
+    BOOL m_bStationary;                     // +384, not named yet
     int m_nTargetType;                     // +388, not named yet
     Vector m_vTrackDirection;               // +392, from the first point to the last
     Vector m_vCurveDirection;               // +404, of the current curve

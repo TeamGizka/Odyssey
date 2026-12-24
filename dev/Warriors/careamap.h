@@ -27,9 +27,9 @@ public:
     virtual ~CPanelAreaMap();
     virtual void Draw(float fElapsed);
 
-    void SetMiniMapMode(int bMiniMap);
+    void SetMiniMapMode(BOOL bMiniMap);
     void Update();
-    void WayPointUpdate(int bFillList);
+    void WayPointUpdate(BOOL bFillList);
     void WorldSpaceToMapSpace(const Vector& vWorld, Vector& vMap);
     void WorldSpaceToWindowSpace(const Vector& vWorld, Vector& vWindow);
     int GetFOWCell(int nX, int nY);
@@ -48,7 +48,7 @@ public:
     CPlayerCreature* m_pPlayer;             // +4656
     unsigned int m_anFOWCells[AREAMAP_NUM_FOW_WORDS];   // +4660
     float m_fScale;                         // +4744
-    int m_bMiniMap;                         // +4748
+    BOOL m_bMiniMap;                         // +4748
     int m_nNumPoints;                       // +4752
     int m_nMapWidth;                        // +4756
     int m_nMapHeight;                       // +4760
@@ -109,7 +109,7 @@ public:
     void SetArea(int nRow);
     void SetArea(CExoString sAreaTag);
     void LoadMapNotes(CExoString sAreaTag);
-    void HideMapNotes(int bShow, float fDelay);
+    void HideMapNotes(BOOL bShow, float fDelay);
 
     static eMapMode m_eMode;
 
@@ -119,7 +119,7 @@ public:
     CGuiLabel m_lblNorth;                   // +1700
     CGuiLabel m_lblMapNote;                 // +2196
     CExoArrayList<CGuiLabel> m_lMapNotes;   // +2692
-    int m_bFlipped;                         // +2704, the map is turned 180 degrees
+    BOOL m_bFlipped;                         // +2704, the map is turned 180 degrees
     CAurGUIBitfield* m_pFogOfWar;           // +2708
     CGuiExtent m_cMapExtent;                // +2712
     float m_fFogOfWarAlpha;                 // +2728
@@ -127,8 +127,8 @@ public:
     int m_nWorldTop;                        // +2736
     float m_fScale;                         // +2740
     int m_nReserved2744;                    // +2744, not named yet
-    int m_bMoving;                          // +2748
-    int m_bFollowPlayer;                    // +2752
+    BOOL m_bMoving;                          // +2748
+    BOOL m_bFollowPlayer;                    // +2752
     int m_nNumWaypointNotes;                // +2756
 };
 

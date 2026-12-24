@@ -39,7 +39,7 @@ public:
     virtual BOOL UseOwnRules() { return FALSE; }
     // PC 0x0045BF10
     virtual int GetTestTriggers() { return m_bTestTriggers; }
-    virtual void SetTestTriggers(int bTestTriggers) { m_bTestTriggers = TRUE; }
+    virtual void SetTestTriggers(BOOL bTestTriggers) { m_bTestTriggers = TRUE; }
     // PC 0x0045BF30
     virtual void SetBlockingMaterialMask(int nMask) { m_nBlockingMaterialMask = nMask; }
     virtual void SetNonBlockingMaterialMask(int nMask) { m_nNonBlockingMaterialMask = nMask; }
@@ -58,11 +58,11 @@ public:
     Vector GetVelocity() { return m_vVelocity; }
     Vector GetDesiredVelocity() { return m_vDesiredVelocity; }
 
-    int m_bValid;                           // +4
+    BOOL m_bValid;                           // +4
     CArea* m_pArea;                         // +8
     CPathInfo* m_pPathInfo;                 // +12
     unsigned long m_nMoveFlags;             // +16, MOVE_FLAG_
-    int m_bUseRungeKutta;                   // +20
+    BOOL m_bUseRungeKutta;                   // +20
     unsigned int m_nCombatState;            // +24
     CObjectId m_oidSelf;                    // +28
     float m_fMaxVelocity;                   // +32
@@ -80,7 +80,7 @@ public:
     Vector m_vDesiredOrientation;           // +120
     int m_nBlockingMaterialMask;            // +132
     int m_nNonBlockingMaterialMask;         // +136
-    int m_bTestTriggers;                    // +140
+    BOOL m_bTestTriggers;                    // +140
 };
 
 ///////////////////////////////////////////////////////////////////////////////

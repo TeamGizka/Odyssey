@@ -28,7 +28,7 @@ public:
     void AddToRender(CAurScene* pScene, float fRed, float fGreen, float fBlue, float fAlpha);
     void RemoveFromRender();
     BOOL CalculateNearestPoint(Vector vPoint, Vector* pvNearest);
-    void UpdateTriggerColor(int bHilited, int bDetectable, int bTrap, int bAreaTransition);
+    void UpdateTriggerColor(BOOL bHilited, BOOL bDetectable, BOOL bTrap, BOOL bAreaTransition);
 
     PartTrigger* m_pPartTrigger;            // +0
     Vector* m_pVertices;                    // +4

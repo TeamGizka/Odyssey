@@ -145,7 +145,7 @@ public:
     CGuiLabel m_lblTrigText;                                    // +19860
     CGameOptions* m_pGameOptions;                               // +20356
     int m_nMode;                                                // +20360
-    int m_bCustomizing;                                         // +20364
+    BOOL m_bCustomizing;                                         // +20364
     CInputTypeManager m_cInputTypeManager;                      // +20368
     CPanelNewButton* m_pNewButton;                              // +20372
 };

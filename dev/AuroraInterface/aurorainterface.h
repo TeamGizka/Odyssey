@@ -165,7 +165,7 @@ public:
     static int GetResourceImageFileState(char* szFileName);
     static int ResourceImageFileExists(char* szFileName);
     static int RemoveResourceImageFile(char* szFileName);
-    static int AddResourceImageFile(char* szFileName, int bBackgroundLoad);
+    static int AddResourceImageFile(char* szFileName, BOOL bBackgroundLoad);
     static unsigned int GetResourceImageFileSize(char* szFileName);
     static unsigned char* GetProcessedRaster(char* szName, int* pnWidth, int* pnHeight, char* pnEncoding,
                                              int* pnCompressedSize, int* pnDataSize, int* pnTXISize,

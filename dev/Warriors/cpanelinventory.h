@@ -40,7 +40,7 @@ public:
     void CheckFilterButton();
     CGuiControl* CreateListControl(CInventorySlot* pSlot);
     void BuildItemList();
-    void ApplyFilter(int bNext);
+    void ApplyFilter(BOOL bNext);
     void AddFilter(eFilter nFilter);
 
     eFilter m_nFilter;                      // +212

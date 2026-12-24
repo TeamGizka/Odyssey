@@ -24,14 +24,14 @@ public:
     virtual ~CFloatyStorage();
 
     void Update();
-    void SetVisible(int bVisible);
+    void SetVisible(BOOL bVisible);
     void Remove(unsigned int nID, CObjectId oidObject);
     CFloatyStorageElement* Get(unsigned int nID, CObjectId oidObject);
     BOOL IsDuplicate(CFloatyConfigBase& cConfig);
     void Add(CFloatyConfigBase& cConfig, unsigned int nID);
 
     CExoArrayList<CFloatyStorageElement*> m_lElements; // +4
-    int m_bVisible;                         // +16
+    BOOL m_bVisible;                         // +16
 };
 
 #endif

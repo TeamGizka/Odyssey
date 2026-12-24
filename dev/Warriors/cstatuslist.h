@@ -135,9 +135,9 @@ public:
         }
         return pStatus;
     }
-    void ClearStatus(int nIndex, int bNotify);
-    void ClearAllStatuses(int bNotify);
-    void AddStatus(CStatus* pStatus, int bUnique)
+    void ClearStatus(int nIndex, BOOL bNotify);
+    void ClearAllStatuses(BOOL bNotify);
+    void AddStatus(CStatus* pStatus, BOOL bUnique)
     {
         unsigned short nStatus = pStatus->m_nStatus;
         if (!bUnique || (bUnique & (FindStatus(nStatus) == -1)))
@@ -149,11 +149,11 @@ public:
             delete pStatus;
         }
     }
-    void AddStatus(unsigned short nStatus, unsigned long nFloatyElement, unsigned long nFlag, int bUnique);
+    void AddStatus(unsigned short nStatus, unsigned long nFloatyElement, unsigned long nFlag, BOOL bUnique);
     BOOL HasStatus(unsigned short nStatus);
     BOOL HasStatus(unsigned short nStatus, unsigned long nFlag);
-    void RemoveStatus(unsigned short nStatus, int bNotify, int bAll);
-    void RemoveStatus(unsigned short nStatus, unsigned long nFlag, int bNotify, int bAll);
+    void RemoveStatus(unsigned short nStatus, BOOL bNotify, BOOL bAll);
+    void RemoveStatus(unsigned short nStatus, unsigned long nFlag, BOOL bNotify, BOOL bAll);
     void NotifyFloatyManager(CStatus* pStatus);
 
     CExoArrayList<CStatus*> m_lStatuses;    // +0
@@ -163,7 +163,7 @@ class CDurationStatusList : public CStatusList
 {
 public:
     void Update();
-    void AddStatus(CDurationStatus* pStatus, int bUnique)
+    void AddStatus(CDurationStatus* pStatus, BOOL bUnique)
     {
         unsigned short nStatus = pStatus->m_nStatus;
         if (!bUnique || (bUnique & (FindStatus(nStatus) == -1)))
@@ -171,7 +171,7 @@ public:
             m_lStatuses.Add(pStatus);
         }
     }
-    void AddStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag, int bUnique);
+    void AddStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag, BOOL bUnique);
 };
 
 #endif

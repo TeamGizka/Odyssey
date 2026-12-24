@@ -45,7 +45,7 @@ public:
     void StopBlocking();
     void Reset();
     void Initialize(CObjectId oidCreature);
-    int SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, int bInitial);
+    int SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, BOOL bInitial);
     void SetInitialProbabilities();
     int SetAttackPattern(int nPattern);
     void SetCreature(unsigned long oidCreature, CCreature* pCreature)
@@ -53,18 +53,18 @@ public:
         m_oidCreature.m_nId = oidCreature;
         m_pCreature = pCreature;
     }
-    int SetAvoidState(int nState, int bAvoid);
-    BOOL GetIsMoving(int bIncludeRotate);
+    int SetAvoidState(int nState, BOOL bAvoid);
+    BOOL GetIsMoving(BOOL bIncludeRotate);
     void CleanMovementVariables();
     BOOL ShouldMoveToPowerUp();
-    int FindTargetOrientation(Vector vTarget, Vector vPosition, int bSideOnly);
+    int FindTargetOrientation(Vector vTarget, Vector vPosition, BOOL bSideOnly);
     void MoveCloser(float fDistance);
     void MoveAway(float fDistance);
-    void Rotate(float fDistance, int bLeft);
+    void Rotate(float fDistance, BOOL bLeft);
     BOOL GetNeutralStatus(unsigned short nStatus);
     unsigned long GetNeutralStatusFlag(unsigned short nStatus);
     void ClearNeutralStatus();
-    void SetNeutralStatus(unsigned short nStatus, int bSet, unsigned int nFlag);
+    void SetNeutralStatus(unsigned short nStatus, BOOL bSet, unsigned int nFlag);
     void BuildCDF(float* pfProbabilities, float* pfCDF, int nCount);
     int SelectIndexUsingCDF(float* pfCDF, int nCount);
     BOOL DoFastAttack();
@@ -82,7 +82,7 @@ public:
     int SelectState();
     void GetStateProbabilities(float* pfProbabilities);
     void UpdateProbabilities(float* pfProbabilities);
-    int DoBlock(int bMoveAway);
+    int DoBlock(BOOL bMoveAway);
     int DoIdle();
     void FleeFromClosestCreature();
     BOOL MoveAwayFromClosestCreature();
@@ -125,7 +125,7 @@ public:
     CCreature* m_pCreature;                 // +4
     CObjectId m_oidTarget;                  // +8
     CCreature* m_pTarget;                   // +12
-    int m_bInitial;                         // +16
+    BOOL m_bInitial;                         // +16
     float m_fTargetDistance;                // +20
     CExoArrayList<int> m_lHealAnimations;   // +24
     CExoArrayList<int> m_lIdleAnimations;   // +36
@@ -142,7 +142,7 @@ public:
     int m_nDamageRangeHigh;                 // +148
     float m_fMinAttackRange;                // +152
     float m_fMaxAttackRange;                // +156
-    int m_bCheckChi;                        // +160
+    BOOL m_bCheckChi;                        // +160
     int m_nChiThreshold;                    // +164
     Vector m_vDesiredOrientation;           // +168
     void SetDesiredOrientation(Vector vOrientation) { m_vDesiredOrientation = vOrientation; }
@@ -151,13 +151,13 @@ public:
     int m_nCombatAIState;                   // +196
     int m_anFavoredInputs[4];               // +200, the button combination of each favored move
 
-    int m_bScriptedMove;                    // +216
+    BOOL m_bScriptedMove;                    // +216
     int m_nForcedState;                     // +220
-    int m_bStatusChanged;                   // +224
+    BOOL m_bStatusChanged;                   // +224
     float m_fReactionDelay;                 // +228
-    int m_bRotating;                        // +232
-    int m_bMoving;                          // +236
-    int m_bMovingToPosition;                // +240
+    BOOL m_bRotating;                        // +232
+    BOOL m_bMoving;                          // +236
+    BOOL m_bMovingToPosition;                // +240
     int m_nCombatSpeed;                     // +244
     int m_nMoveDirection;                   // +248
     int m_nRotateDirection;                 // +252
@@ -173,14 +173,14 @@ public:
     int m_nReserved308;                     // +308, not named yet
     CExoArrayList<int> m_lReserved312;      // +312, not named yet
     int m_nReserved324;                     // +324, not named yet
-    int m_bFastAttackDisabled;              // +328
-    int m_bFastBlockDisabled;               // +332
-    int m_bCheckLineOfSight;                // +336
+    BOOL m_bFastAttackDisabled;              // +328
+    BOOL m_bFastBlockDisabled;               // +332
+    BOOL m_bCheckLineOfSight;                // +336
     int m_nTurnFrames;                      // +340, frames spent turning
-    int m_bBoss;                            // +344, rank.2da columns from here
-    int m_bFocusMode;                       // +348
+    BOOL m_bBoss;                            // +344, rank.2da columns from here
+    BOOL m_bFocusMode;                       // +348
     int m_nEvasion;                         // +352
-    int m_bBossEffects;                     // +356
+    BOOL m_bBossEffects;                     // +356
     int m_nIntelligence;                    // +360
     int m_nSlamChance;                      // +364
     int m_nAdvancedEvasionChance;           // +368

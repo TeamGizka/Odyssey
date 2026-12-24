@@ -41,7 +41,7 @@ public:
 
     int GetVideoButtonValue(CGuiButton* pButton);
     CGuiButton* GetVideoValueButton(int nOption);
-    void SetDefaults(int bKeepAdapter);
+    void SetDefaults(BOOL bKeepAdapter);
     void ConfirmCancelChanges();
 
     void OnBrightness(CGuiControl* pControl, long nParam);
@@ -61,7 +61,7 @@ public:
     }
 
     CGamePause m_cGamePause;                // +212
-    int m_bBothAspectRatios;                // +216
+    BOOL m_bBothAspectRatios;                // +216
     CGuiListBox m_lbOptions;                // +220
     CGuiListBox m_lbValues;                 // +1576
     CGuiLabel m_lblTitle;                   // +2932

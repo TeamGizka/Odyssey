@@ -20,7 +20,7 @@ public:
 
     void Resize(int nWidth, int nHeight);
     void Move(int nLeft, int nTop, int nWidth, int nHeight);
-    void SetText(const CExoString& sText, Vector vColor, int bResize, int nWidth);
+    void SetText(const CExoString& sText, Vector vColor, BOOL bResize, int nWidth);
     void SetIcon(const CResRef& cIcon);
 
     CGuiIconTextButton m_btnText;           // +216

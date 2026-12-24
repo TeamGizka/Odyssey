@@ -71,8 +71,8 @@ class CTransformationList
 {
 public:
     CTemporaryStyle* GetCurrentTransformation();
-    void ClearAllTransformations(int bKeepFirst);
-    void AddTransformation(CTemporaryStyle* pStyle, int bKeepStyle);
+    void ClearAllTransformations(BOOL bKeepFirst);
+    void AddTransformation(CTemporaryStyle* pStyle, BOOL bKeepStyle);
 
     CExoArrayList<CTemporaryStyle*> m_lTransformations; // +0
 };

@@ -20,7 +20,7 @@ public:
     virtual void Update(float fElapsed);
 
     void RebuildStatusList(CExoArrayList<unsigned int>& lStatuses);
-    void SetHenchmanStatus(unsigned int nStatus, int bAdd);
+    void SetHenchmanStatus(unsigned int nStatus, BOOL bAdd);
     void SetCurrentSelectedHenchman(unsigned char nHenchman, unsigned char nSubtype);
 
     CGuiLabel m_lblCurSelHench;             // +212, the portrait

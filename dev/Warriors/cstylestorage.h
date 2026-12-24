@@ -70,7 +70,7 @@ public:
 class CStyleStorage
 {
 public:
-    CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSoundSet);
+    CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSoundSet);
     ~CStyleStorage();
 
     int LoadMoveArrayImage(unsigned char* pImage);
@@ -599,7 +599,7 @@ public:
     int m_nStyle;                           // +8
     CStyleAnimStorage* m_pAnimStorage;      // +12
     CExoString m_sSoundSet;                 // +16
-    int m_bUseDefault;                      // +28
+    BOOL m_bUseDefault;                      // +28
 };
 
 #endif

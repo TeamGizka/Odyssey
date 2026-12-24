@@ -39,31 +39,31 @@ public:
 
     void Init(CCreature* pCreature);
     int VerifyTarget();
-    int SelectCombatTarget(int bCheckArea);
+    int SelectCombatTarget(BOOL bCheckArea);
     BOOL UnlockTarget();
     BOOL HasLockedPlayer();
     CObjectId GetMainCombatTarget();
     CObjectId GetBackgroundCombatTarget();
-    int GetCombatTargetValidity(CCreature* pTarget, int bCheckArea);
+    int GetCombatTargetValidity(CCreature* pTarget, BOOL bCheckArea);
     BOOL LockTarget(CObjectId oidTarget);
-    void SetMainCombatTarget(CObjectId oidTarget, int bForce);
+    void SetMainCombatTarget(CObjectId oidTarget, BOOL bForce);
     void SetBackgroundCombatTarget(CObjectId oidTarget);
     void SetHasCombatCookie(CObjectId oidTarget);
     void SetFavoredTargetClass(unsigned int nTargetClass);
-    void VerifyTargetClass(int bClearTarget);
+    void VerifyTargetClass(BOOL bClearTarget);
     void CheckForChangesInStatus();
     void CheckCombatCookie();
     BOOL IsValidTargetClass(CCreature* pTarget);
     BOOL ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond);
-    int IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckArea);
+    int IsValidSubAreaCombatTarget(CCreature* pTarget, BOOL bCheckArea);
     void ResolveTargettingChanges();
     void FindNewTargetForPlayer(class CPlayerCreature* pPlayer);
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4
-    int m_bStealthed;                       // +8
+    BOOL m_bStealthed;                       // +8
     int m_nReserved12;                      // +12, not named yet
-    int m_bCombatCookie;                    // +16
+    BOOL m_bCombatCookie;                    // +16
     int m_nReserved20;                      // +20, not named yet
     CObjectId m_oidLastTarget;              // +24
     unsigned int m_nFavoredTargetClass;     // +28, TARGET_CLASS_

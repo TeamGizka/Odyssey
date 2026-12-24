@@ -19,7 +19,7 @@ public:
     virtual ~CGameEffectApplierRemover() {}
 
     virtual void InitializeEffects() = 0;
-    virtual int OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, int bLoadingGame) = 0;
+    virtual int OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame) = 0;
     virtual int OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect) = 0;
     virtual int OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect) = 0;
 };

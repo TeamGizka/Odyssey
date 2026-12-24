@@ -66,8 +66,8 @@ public:
     CResRef m_cAmpEffect;                   // +32
     CResRef m_cModel;                       // +48
     CExoString m_sNode;                     // +64
-    int m_bOrientWithGround;                // +76
-    int m_bHasSound;                        // +80
+    BOOL m_bOrientWithGround;                // +76
+    BOOL m_bHasSound;                        // +80
     CExoString m_sSound;                    // +84
     CSoundCue m_cSoundCue;                  // +96
 };
@@ -78,19 +78,19 @@ public:
     CCrustEffect();
     ~CCrustEffect();
 
-    static CCrustEffect* IsEffectActive(CObjectId oidTarget, int nEffect, int bAny);
+    static CCrustEffect* IsEffectActive(CObjectId oidTarget, int nEffect, BOOL bAny);
     static BOOL IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect);
     static void FinishAllEffects(CObjectId oidTarget);
-    static void Finish(CObjectId oidTarget, int nEffect, int bInstant);
-    static void Finish(CCrustEffect* pEffect, int bInstant);
-    static void FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, int bInstant);
+    static void Finish(CObjectId oidTarget, int nEffect, BOOL bInstant);
+    static void Finish(CCrustEffect* pEffect, BOOL bInstant);
+    static void FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, BOOL bInstant);
     static void PostponeAllEffects(CObjectId oidTarget);
     static void RestorePostponedEffects(CObjectId oidTarget);
     static void DestroyAllEffects(CObjectId oidTarget);
     static void Destroy(CCrustEffect* pEffect);
     static void UpdateCrustEffects(float fFrameTime);
     static void Clean();
-    static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach);
+    static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, BOOL bLoop, BOOL bInstant, BOOL bAttach);
     static CCrustEffect* CreateFireAndForget(CResRef cResRef, Vector& vPosition, EffectLodability nLod, int nDuration, Vector vOrientation);
     static void InitializeColumnIndexLUTs();
 
@@ -106,7 +106,7 @@ public:
         }
     }
     void SetDeletedByLod();
-    CCrustVisualEffect* LoadVisualEffect(int nVisualEffect, int nMaterial, int bSound);
+    CCrustVisualEffect* LoadVisualEffect(int nVisualEffect, int nMaterial, BOOL bSound);
     CCrustVisualEffect* LoadVisualEffect(CResRef& cResRef, int nMaterial);
     void PlaySoundA();
     void PlayAnimation();
@@ -119,8 +119,8 @@ public:
     void DeleteVisualEffects();
     BOOL AddVisualEffect(CCreature* pCreature, int nVisualEffect, int nMaterial, CExoString& sNode);
     BOOL AddVisualEffectPositional(CResRef& cResRef, int nMaterial, Vector& vPosition, Vector& vOrientation);
-    BOOL AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, int bSound);
-    void Activate(int bRealTime);
+    BOOL AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, BOOL bSound);
+    void Activate(BOOL bRealTime);
     void Deactivate();
 
     static int m_nNumActive;
@@ -135,10 +135,10 @@ public:
     CObjectId m_oidTarget;                  // +24
     int m_nReserved28;                      // +28, not named yet
     int m_nReserved32;                      // +32, not named yet
-    int m_bTargetGone;                      // +36
-    int m_bPostponeable;                    // +40
-    int m_bPositional;                      // +44, placed in the area rather than on the model
-    int m_bDurationFromAnimation;           // +48
+    BOOL m_bTargetGone;                      // +36
+    BOOL m_bPostponeable;                    // +40
+    BOOL m_bPositional;                      // +44, placed in the area rather than on the model
+    BOOL m_bDurationFromAnimation;           // +48
     EffectLodability m_eLod;                // +52
     CGameEffect* m_pCessationEffect;        // +56
     CGameEffect* m_pImpactEffect;           // +60
@@ -148,8 +148,8 @@ public:
     int m_nAttachFlags;                     // +84
     CExoString m_sSound;                    // +88
     CSoundCue m_cSoundCue;                  // +100
-    int m_bInLodList;                       // +192
-    int m_bDeletedByLod;                    // +196
+    BOOL m_bInLodList;                       // +192
+    BOOL m_bDeletedByLod;                    // +196
 };
 
 #endif

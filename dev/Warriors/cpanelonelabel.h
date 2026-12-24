@@ -15,7 +15,7 @@ public:
     CPanelOneLabel(CManagerWarriors* pManager);
 
     void Resize(int nWidth, int nHeight);
-    void SetText(const CExoString& sText, Vector vColor, int bResize, int nWidth);
+    void SetText(const CExoString& sText, Vector vColor, BOOL bResize, int nWidth);
     void SetImage(const CResRef& cImage, int nWidth, int nHeight);
     void Move(int nLeft, int nTop, int nWidth, int nHeight);
 

@@ -54,7 +54,7 @@ public:
     float m_fSpeed;                         // +20
     float m_fEndSpeed;                      // +24
     CProjectile* m_pProjectile;             // +28
-    int m_bHit;                             // +32
+    BOOL m_bHit;                             // +32
     CObjectId m_oidOwner;                   // +36
 };
 
@@ -136,12 +136,12 @@ public:
     float UpdatePosition_Freaky(Vector& vTarget);
 
     Vector m_vLinePosition;                 // +52
-    int m_bFreaky;                          // +64
+    BOOL m_bFreaky;                          // +64
     float m_fAngle;                         // +68
     float m_fRadius;                        // +72
     int m_nAngleDrift;                      // +76
     int m_nRadiusDrift;                     // +80
-    int m_bExpanding;                       // +84
+    BOOL m_bExpanding;                       // +84
     Vector m_vDirection;                    // +88
     float m_fRadiusStep;                    // +100
 };
@@ -171,7 +171,7 @@ public:
     virtual void CreateStaticCResObject() {}
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();
-    virtual void Deactivate(int bKeepActive);
+    virtual void Deactivate(BOOL bKeepActive);
 
     void SetPositionFar(const Vector& vPosition);
     void SetOrientation(const Vector& vOrientation);
@@ -187,7 +187,7 @@ public:
     CGameObject_Positional m_cPositional;   // +64
     CGameObject_AI m_cAI;                   // +104
     CGameObject_SoundSource m_cSoundSource; // +392
-    int m_bInFlight;                        // +744
+    BOOL m_bInFlight;                        // +744
     int m_nSpellId;                         // +748, a row of spells.2da
     Vector m_vDesiredPosition;              // +752
     CObjectId m_oidTarget;                  // +764
@@ -199,13 +199,13 @@ public:
     CObjectId m_oidCreator;                 // +884
     int m_nStyle;                           // +888
     int m_nMove;                            // +892
-    int m_bFakeResource;                    // +896
+    BOOL m_bFakeResource;                    // +896
     int m_nReserved900;                     // +900, not named yet
     CGameEffect* m_pImpactEffect;           // +904
     CExoString m_sSound;                    // +908
-    int m_bExpired;                         // +920
+    BOOL m_bExpired;                         // +920
     CAurObject* m_pBeamModel;               // +924
-    int m_bOwnerInChiMode;                  // +928
+    BOOL m_bOwnerInChiMode;                  // +928
     float m_fTimeFactor;                    // +932
     int m_n2DAEffect;                       // +936
     int m_n2DAEffectRow;                    // +940

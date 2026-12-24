@@ -103,7 +103,7 @@ public:
     float m_fYaw;                           // +68
     float m_fLastTurn;                      // +72, the input of the last frame
     float m_fLastLook;                      // +76
-    int m_bActive;                          // +80
+    BOOL m_bActive;                          // +80
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -131,7 +131,7 @@ public:
     CAurObject* m_pCamera;                  // +60
     float m_fPitch;                         // +64
     float m_fYaw;                           // +68
-    int m_bMoveVertical;                    // +72
+    BOOL m_bMoveVertical;                    // +72
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -193,7 +193,7 @@ public:
 
     void Deactivate();
     float GetBlendFactor(float fTimeStep);
-    void SetTransitionToHeadCam(int bHeadCam);
+    void SetTransitionToHeadCam(BOOL bHeadCam);
     void PointToTarget(float fTimeStep);
     void Activate(Vector vPosition, CCameraParameters* pParameters, Vector& vTargetPosition, CAurObject* pCamera, CAurObject* pTarget);
 
@@ -206,7 +206,7 @@ public:
     CAurObject* m_pCamera;                  // +60
     CCameraParameters* m_pParameters;       // +64
     Vector m_vPosition;                     // +68, where the camera goes
-    int m_bActive;                          // +80
+    BOOL m_bActive;                          // +80
     int m_nReserved84;                      // +84, not named yet
     int m_nBlendType;                       // +88, CAMERA_BLEND_
     float m_fElapsed;                       // +92
@@ -217,8 +217,8 @@ public:
     float m_fTargetHeight;                  // +136
     float m_fYaw;                           // +140
     float m_fPitch;                         // +144
-    int m_bToHeadCam;                       // +148, the camera looks as the player does
-    int m_bFadeTarget;                      // +152, hide the target when the camera reaches it
+    BOOL m_bToHeadCam;                       // +148, the camera looks as the player does
+    BOOL m_bFadeTarget;                      // +152, hide the target when the camera reaches it
     CBezierTrack* m_pTrack;                 // +156
 };
 
@@ -255,7 +255,7 @@ public:
 
 struct CCutsceneMove
 {
-    int m_bSmooth;                          // +0
+    BOOL m_bSmooth;                          // +0
     float m_fTimeLeft;                      // +4
     float m_fTime;                          // +8
     float m_fAcceleration;                  // +12, of a smooth move
@@ -268,7 +268,7 @@ struct CCutsceneTurn
 {
     float m_fTimeLeft;                      // +0
     float m_fSpeed;                         // +4
-    int m_bSmooth;                          // +8
+    BOOL m_bSmooth;                          // +8
     float m_fTime;                          // +12
     float m_fAcceleration;                  // +16, of a smooth turn
     float m_fTurned;                        // +20
@@ -350,14 +350,14 @@ public:
     Vector GetIdealTargetPosition(CGameObject* pTarget, CGameObject* pTarget2, float fOffset);
     float GetHeadRadius(CGameObject* pObject);
     float GetBodyRadius(CGameObject* pObject);
-    Vector GetHeadPosition(CGameObject* pObject, int bAnimated);
-    Vector GetBodyPosition(CGameObject* pObject, int bAnimated);
+    Vector GetHeadPosition(CGameObject* pObject, BOOL bAnimated);
+    Vector GetBodyPosition(CGameObject* pObject, BOOL bAnimated);
     float GetEmphasisAngle(unsigned char nEmphasis);
     float GetUnitPlaneLength(unsigned char nEmphasis);
     float GetShotFraction(unsigned char nShotLength);
     float GetShotScale(unsigned char nShotLength);
-    void PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, Vector& vTarget);
-    void SetPseudoRandomParametersAlternate(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, int bNewConversation, CGameObject* pListener);
+    void PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, Vector& vTarget);
+    void SetPseudoRandomParametersAlternate(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, BOOL bNewConversation, CGameObject* pListener);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, CGameObject* pSpeaker, CGameObject* pListener, CObjectId oidTarget);
     BOOL ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, unsigned int nCheck);
     void Reset(CAurObject* pCamera, CObjectId oidOwner);
@@ -372,27 +372,27 @@ public:
         m_nState &= ~nState;
     }
 
-    void TargetPosition(Vector vPosition, float fTime, int bPauseConversation);
-    bool TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, int bPauseConversation);
-    bool TargetObject(CObjectId oidTarget, float fTime, float fOffset, int nTrackStyle, int bPauseConversation);
-    void ClearTarget(int bInstant);
-    void MoveToPosition(Vector vPosition, float fOffset, float fTime, int bPauseConversation, int bSmooth);
-    bool MoveToObject(CObjectId oidTarget, float fOffset, float fTime, int bPauseConversation, int bSmooth);
+    void TargetPosition(Vector vPosition, float fTime, BOOL bPauseConversation);
+    bool TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, BOOL bPauseConversation);
+    bool TargetObject(CObjectId oidTarget, float fTime, float fOffset, int nTrackStyle, BOOL bPauseConversation);
+    void ClearTarget(BOOL bInstant);
+    void MoveToPosition(Vector vPosition, float fOffset, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    bool MoveToObject(CObjectId oidTarget, float fOffset, float fTime, BOOL bPauseConversation, BOOL bSmooth);
     void OrbitPosition(Vector vPosition, float fSpeed);
     bool OrbitObject(CObjectId oidTarget, float fSpeed);
     void StopOrbit();
-    void Truck(float fDistance, float fTime, int bPauseConversation, int bSmooth);
-    void Dolly(float fDistance, float fTime, int bPauseConversation, int bSmooth);
-    void Boom(float fDistance, float fTime, int bPauseConversation, int bSmooth);
-    void Pan(float fDegrees, float fTime, int bPauseConversation, int bInstant, int bSmooth);
-    void Tilt(float fDegrees, float fTime, int bPauseConversation, int bSmooth);
-    void Bank(float fDegrees, float fTime, int bPauseConversation, int bSmooth);
-    void Zoom(float fAmount, float fTime, int bPauseConversation, int bSmooth);
-    void SetZoom(float fValue, float fTime, int bPauseConversation, int bSmooth);
+    void Truck(float fDistance, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    void Dolly(float fDistance, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    void Boom(float fDistance, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    void Pan(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bInstant, BOOL bSmooth);
+    void Tilt(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    void Bank(float fDegrees, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    void Zoom(float fAmount, float fTime, BOOL bPauseConversation, BOOL bSmooth);
+    void SetZoom(float fValue, float fTime, BOOL bPauseConversation, BOOL bSmooth);
     void Stop();
-    void SetOrientation(Quaternion qOrientation, float fTime, int bPauseConversation);
-    void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, int bQueued, int bSmooth);
-    int DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
+    void SetOrientation(Quaternion qOrientation, float fTime, BOOL bPauseConversation);
+    void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, BOOL bQueued, BOOL bSmooth);
+    int DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
     Vector GetYawPitchRoll();
     // PC 0x0047A150
     CObjectId GetSpeaker()
@@ -435,8 +435,8 @@ public:
     CCutsceneMove m_cBoom;                  // +300
     float m_fPanTimeLeft;                   // +344
     float m_fPanSpeed;                      // +348
-    int m_bPanRelative;                     // +352
-    int m_bPanSmooth;                       // +356
+    BOOL m_bPanRelative;                     // +352
+    BOOL m_bPanSmooth;                       // +356
     float m_fPanTime;                       // +360
     float m_fPanAcceleration;               // +364
     float m_fPanTurned;                     // +368
@@ -459,15 +459,15 @@ public:
     unsigned char m_nLastShotType;          // +512
     unsigned char m_nLastShotLength;        // +513
     unsigned char m_nLastEmphasis;          // +514
-    int m_bLastReactive;                     // +516, the last shot showed the listener
+    BOOL m_bLastReactive;                     // +516, the last shot showed the listener
     int m_nRepeatedShots;                     // +520, times the last shot was kept
     int m_nShotSide;                     // +524, side of the axis, 1 or 2
     int m_nDialogSide;                      // +528
     CObjectId m_oidSideSpeaker;             // +532, the speaker the side was chosen for
     Vector m_vShotAxis;                  // +536, from the speaker to the listener
     Vector m_vCurrentTarget;                // +548
-    int m_bTargetValid;                     // +560
-    int m_bFallbackShot;                     // +564, a plain shot replaces a blocked one
+    BOOL m_bTargetValid;                     // +560
+    BOOL m_bFallbackShot;                     // +564, a plain shot replaces a blocked one
     Vector m_vStartPosition;                // +568
     Quaternion m_qStartPose;                // +580
     CCutsceneSmoothPath m_cSmoothPath;      // +596

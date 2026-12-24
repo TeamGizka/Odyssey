@@ -75,7 +75,7 @@ public:
         }
     }
 
-    CObjectId(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDeleted, int bPersistant, unsigned long nWrap)
+    CObjectId(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, BOOL bDeleted, BOOL bPersistant, unsigned long nWrap)
     {
         m_nId = INVALID_ID;
         Set(nArea, nObjectType, nIndex, bDeleted, bPersistant, nWrap);
@@ -154,7 +154,7 @@ public:
         }
     }
 
-    void SetDeleted(int bDeleted)
+    void SetDeleted(BOOL bDeleted)
     {
         if (m_nId == INVALID_ID)
         {
@@ -170,7 +170,7 @@ public:
         }
     }
 
-    void SetPersistant(int bPersistant)
+    void SetPersistant(BOOL bPersistant)
     {
         if (m_nId == INVALID_ID)
         {
@@ -199,7 +199,7 @@ public:
         }
     }
 
-    void Set(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDeleted, int bPersistant, unsigned long nWrap)
+    void Set(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, BOOL bDeleted, BOOL bPersistant, unsigned long nWrap)
     {
         SetArea(nArea);
         SetObjectType(nObjectType);

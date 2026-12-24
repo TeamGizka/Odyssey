@@ -73,8 +73,8 @@ public:
     CGuiLabel m_lblReserved17264;           // +17264
     int m_nAppearance;                      // +17760
     int m_nGender;                          // +17764
-    int m_bCustomCharacter;                 // +17768
-    int m_bStarting;                        // +17772, the game starts when the screen is black
+    BOOL m_bCustomCharacter;                 // +17768
+    BOOL m_bStarting;                        // +17772, the game starts when the screen is black
 };
 
 #endif

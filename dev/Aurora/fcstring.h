@@ -8,7 +8,7 @@ struct IDirect3DDevice9;
 class CFCStringBase
 {
 public:
-    static void SetRenderStates(IDirect3DDevice9* pDevice, int bAlphaBlend);
+    static void SetRenderStates(IDirect3DDevice9* pDevice, BOOL bAlphaBlend);
     static void RestoreRenderStates(IDirect3DDevice9* pDevice);
 
     static unsigned long ms_adwSavedState[FCSTRING_SAVED_STATES];

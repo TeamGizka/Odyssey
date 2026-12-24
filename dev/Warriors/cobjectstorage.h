@@ -71,12 +71,12 @@ public:
     CGameObject* GetTotalGameObject(unsigned int nIndex);
     void Update();
     void CalculateRoom();
-    void GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, int bSelectable);
-    int GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int bUpdateable, int bFlat);
+    void GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, BOOL bSelectable);
+    int GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, BOOL bUpdateable, BOOL bFlat);
     CGameObject* GetNext(unsigned int& nIterator);
     CGameObject* GetElementAt(unsigned int nIndex);
     unsigned char GetGameObject(const CObjectId& oid, CGameObject** ppObject);
-    CObjectId GetNearest(const Vector& vPosition, float fRange, unsigned char nNth, int bSelectable);
+    CObjectId GetNearest(const Vector& vPosition, float fRange, unsigned char nNth, BOOL bSelectable);
     CGameObject* GetNextAvailGameObject();
     unsigned char DeleteGameObject(const CObjectId& oid);
     CGameObject* GetFirst(unsigned int& nIterator);
@@ -124,7 +124,7 @@ public:
     unsigned int GetTotalListSize(unsigned int nArea, unsigned int nObjectType);
     void Update(unsigned int nArea);
     void CalculateRoom(unsigned int nArea);
-    int GetAllInRange(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, CObjectId** ppList, int bUpdateable, int bFlat);
+    int GetAllInRange(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, CObjectId** ppList, BOOL bUpdateable, BOOL bFlat);
     void InitStorageList(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize);
     void DestroyStorageLists();
     unsigned char GetGameObject(const CObjectId& oid, CGameObject** ppObject);
@@ -138,7 +138,7 @@ public:
     CGameObject* CreateDynamicGameObject(CResRef cResRef, unsigned int nObjectType);
     CProjectile* CreateDynamicProjectile();
     CGameObject* GetGameObject(const CObjectId& oid);
-    CObjectId GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious);
+    CObjectId GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, BOOL bPrevious);
     BOOL LoadAreaSave(CResGFF* pRes, const CExoString& sArea);
 
     CObjectStorageLists m_lPlayerCreatures; // +0

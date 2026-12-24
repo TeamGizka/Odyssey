@@ -22,10 +22,10 @@ public:
 
     void Load(int nStyleData, unsigned int nNameStrRef, unsigned int nDescriptionStrRef, const CResRef& cIcon,
               int nRows, int nWeaponCount, const CResRef& cWeapon, int nDuration, float fHealRate,
-              float fChiHealCost, const CResRef& cStuntModel, int bUseDefault, int nDefaultCombatAI,
+              float fChiHealCost, const CResRef& cStuntModel, BOOL bUseDefault, int nDefaultCombatAI,
               int nChargeQuanta, int nResistanceId, float fCombatWalkSpeed, int nType, int nStyleVFXCrust,
-              int nReadyVFX, int nMoveVFX, const CExoString& sSoundSet, int bEvasionAllowed,
-              float fTargetingRange, int bShowOpponentChi, int nDeathEffect, int nDeathEffectParameter,
+              int nReadyVFX, int nMoveVFX, const CExoString& sSoundSet, BOOL bEvasionAllowed,
+              float fTargetingRange, BOOL bShowOpponentChi, int nDeathEffect, int nDeathEffectParameter,
               int nSecondaryWeaponCount, const CResRef& cSecondaryWeaponModel, const CResRef& cModelRims,
               const CResRef& cVFXRims);
     void Clean();
@@ -42,7 +42,7 @@ public:
     float m_fHealRate;                      // +72
     float m_fChiHealCost;                   // +76
     CResRef m_cStuntModel;                  // +80
-    int m_bUseDefault;                      // +96
+    BOOL m_bUseDefault;                      // +96
     int m_nDefaultCombatAI;                 // +100
     int m_nChargeQuanta;                    // +104
     int m_nResistanceId;                    // +108
@@ -52,9 +52,9 @@ public:
     int m_nStyleVFXCrust;                   // +120
     int m_nReadyVFX;                        // +124
     int m_nMoveVFX;                         // +128
-    int m_bEvasionAllowed;                  // +132
+    BOOL m_bEvasionAllowed;                  // +132
     float m_fTargetingRange;                // +136
-    int m_bShowOpponentChi;                 // +140
+    BOOL m_bShowOpponentChi;                 // +140
     int m_nDeathEffect;                     // +144
     int m_nDeathEffectParameter;            // +148
     int m_nStuntModelCount;                 // +152, how many creatures hold the stunt model

@@ -27,12 +27,12 @@ public:
     Gob* m_pModel;                          // +8
     Gob* m_pHeadModel;                      // +12
     float m_fAnimationLength;               // +16
-    int m_bPausingConversation;             // +20
+    BOOL m_bPausingConversation;             // +20
     CExoString m_sStuntTag;                 // +24
     CExoString m_sAttachPart;               // +36
     CExoString m_sModel;                    // +48
-    int m_bProp;                            // +60
-    int m_bKeepActive;                      // +64
+    BOOL m_bProp;                            // +60
+    BOOL m_bKeepActive;                      // +64
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -59,7 +59,7 @@ public:
     CCutsceneStuntModel* FindStuntModelByOwner(CObjectId oidOwner);
     CCutsceneStuntModel* FindStuntModelByStuntTag(CExoString& sStuntTag);
     int DeleteStuntModelByStuntTag(CExoString& sStuntTag);
-    int PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping);
+    int PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping);
 
     CExoArrayList<CCutsceneStuntModel*> m_lStuntModels; // +0
 };

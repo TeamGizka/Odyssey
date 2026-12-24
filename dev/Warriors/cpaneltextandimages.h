@@ -16,14 +16,14 @@ public:
     CPanelTextAndImages(CManagerWarriors* pManager);
 
     void MakeHeightOptimal();
-    void SetText(CExoString sText, int bResize);
+    void SetText(CExoString sText, BOOL bResize);
     int GetOptimalHeight();
 
     CGuiLabel m_lblImage1;                  // +212
     CGuiLabel m_lblImage2;                  // +708
     CGuiLabel m_lblText;                    // +1204
     CGuiLabel m_lblReserved1700;            // +1700, not in the layout
-    int m_bTextSet;                         // +2196
+    BOOL m_bTextSet;                         // +2196
 };
 
 #endif

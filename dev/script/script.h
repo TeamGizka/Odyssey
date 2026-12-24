@@ -148,13 +148,13 @@ public:
     char* m_pCode;
     int m_nCodeSize;
     CExoString m_sName;
-    int m_bLoaded;
+    BOOL m_bLoaded;
 };
 
 class CVirtualMachineCmdImplementer
 {
 public:
-    int m_bValidObjectRunScript;
+    BOOL m_bValidObjectRunScript;
     unsigned int m_oidObjectRunScript;
 
     virtual ~CVirtualMachineCmdImplementer() {}
@@ -407,9 +407,9 @@ public:
     void Test_RunAllScriptsInDirectory(CExoString& sDirectory);
 
     int RunScript(CExoString* psScript, unsigned int nObjectId,
-                  int bValidObjectRunScript);
+                  BOOL bValidObjectRunScript);
     int RunScriptSituation(CVirtualMachineScript* pScript,
-                           unsigned int nObjectId, int bOneInstruction);
+                           unsigned int nObjectId, BOOL bOneInstruction);
     int GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetDebugGUIFlag(BOOL bValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
@@ -466,8 +466,8 @@ public:
     int m_nSavedStackPointer;
     int m_nSavedStackSize;
     CVirtualMachineCmdImplementer* m_pCommandImplementer;
-    int m_bDebugGUIRequired;
-    int m_bDebuggerSpawned;
+    BOOL m_bDebugGUIRequired;
+    BOOL m_bDebuggerSpawned;
     CVirtualMachineFile m_cVMFile;
     CVirtualMachineCache* m_pCache;
 };

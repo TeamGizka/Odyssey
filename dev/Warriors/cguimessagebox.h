@@ -28,7 +28,7 @@ public:
     void OnBackButton(CGuiControl* pControl, long nParam);
     void InitSize();
     void RecenterButtons();
-    void HideCancelButton(int bHide);
+    void HideCancelButton(BOOL bHide);
     void DoAutoPause();
     void SetTextLabel(unsigned int nStrRef);
     void SetTextLabel(CExoString sText);
@@ -52,7 +52,7 @@ public:
     CExoString m_sMGWaypoint;               // +2156
     int m_nMGGroupId;                       // +2168
     CTrigger* m_pTransitionTrigger;         // +2172
-    int m_bMGConfirmation;                  // +2176
+    BOOL m_bMGConfirmation;                  // +2176
 };
 
 #endif

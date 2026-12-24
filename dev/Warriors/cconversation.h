@@ -143,7 +143,7 @@ public:
     virtual ~CConversation() { Cleanup(); }
 
     void ClearConversationOwnerInObject(unsigned long oidObject);
-    BOOL LoadConversation(CResGFF* pGFF, int bLoadReplies);
+    BOOL LoadConversation(CResGFF* pGFF, BOOL bLoadReplies);
     BOOL RemovePlayer(unsigned long oidPlayer);
     BOOL HasPlayer() { return m_oidPlayer != 0xFFFFFFFF; }
     void SetPlayer(unsigned long oidPlayer, unsigned char nGender)
@@ -152,8 +152,8 @@ public:
         m_nPlayerGender = nGender;
     }
     void SetOwnerForCamera(unsigned long oidOwner);
-    CGameObject* GetObject(CGameObject* pOwner, int nIndex, int bSpeaker);
-    BOOL CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber);
+    CGameObject* GetObject(CGameObject* pOwner, int nIndex, BOOL bSpeaker);
+    BOOL CheckScript(CGameObject* pObject, const CExoString& sScript, BOOL bReverseCond, int nDesignerNumber);
     void RunScript(CGameObject* pObject, const CExoString& sScript);
     // PC 0x004D8E10
     void RunEndConversationScript(CGameObject* pOwner)
@@ -182,13 +182,13 @@ public:
     int GetStartEntry(CGameObject* pOwner);
     BOOL GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations);
     static float CalculateTextDuration(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender, unsigned long nMinimum);
-    BOOL HandleReply(int bPlayer, CGameObject* pOwner, unsigned long nReply, int bEscape, unsigned long nEntry);
+    BOOL HandleReply(BOOL bPlayer, CGameObject* pOwner, unsigned long nReply, BOOL bEscape, unsigned long nEntry);
     void DisplayConversationEntry(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender);
-    void DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, unsigned long oidLastSpeaker, float& fDuration, int bBark, int bSkippable, int bClear);
-    static void ModifyNonConversationGUIs(int bVisible);
+    void DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, BOOL bQueue, unsigned long oidLastSpeaker, float& fDuration, BOOL bBark, BOOL bSkippable, BOOL bClear);
+    static void ModifyNonConversationGUIs(BOOL bVisible);
     void SetPlayerReplyEmotion(unsigned long nReply);
     void SetPlayerReplyAnimation(unsigned long nReply);
-    BOOL SendConversationEntry(CGameObject* pOwner, unsigned long nEntry, int bOneLiner);
+    BOOL SendConversationEntry(CGameObject* pOwner, unsigned long nEntry, BOOL bOneLiner);
     void DisplayConversationReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer);
     void Cleanup();
     BOOL SendConversationReplies(CGameObject* pOwner);

@@ -343,9 +343,9 @@ public:
     char m_cFlags;
     char m_szFileType[4];
     unsigned char m_aPad91[3];
-    int m_bLoaded;
-    int m_bResourceLoaded;
-    int m_bSelfDemanded;
+    BOOL m_bLoaded;
+    BOOL m_bResourceLoaded;
+    BOOL m_bSelfDemanded;
 };
 
 #endif

@@ -55,21 +55,21 @@ public:
     int PlayBink(const CResRef& cMovie);
     int MapBinkError();
     int StopBink();
-    int UpdateBink(int bLoop, int nLeft, int nTop, int nWidth, int nHeight);
+    int UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
     int CheckRenderSubtitle(int nFrame);
     int ProcessInput();
     int CanSkip() { return m_bSeenBefore && m_bCanSkip; }
     void RemoveInputClass();
-    int RenderFrame(int bLoop, int nLeft, int nTop, int nWidth, int nHeight);
+    int RenderFrame(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
     void PauseMovie();
     void ResumeMovie();
     void StopMovie();
     BOOL IsMoviePlaying();
 
-    static int m_bRenderedFrame;
+    static BOOL m_bRenderedFrame;
 
-    int m_bSeenBefore;                      // +0, the player has seen the movie
-    int m_bCanSkip;                         // +4
+    BOOL m_bSeenBefore;                      // +0, the player has seen the movie
+    BOOL m_bCanSkip;                         // +4
     CMovieSubtitle* m_pSubtitles;           // +8
     int m_nNumSubtitles;                    // +12
     int m_nSubtitle;                        // +16, the one shown now or next
@@ -80,7 +80,7 @@ public:
     int m_nReserved52;                      // +52, not named yet
     unsigned char m_pReserved56[8];         // +56, not named yet
     float m_fFrameTime;                     // +64
-    int m_bPlaying;                         // +68
+    BOOL m_bPlaying;                         // +68
     BINK* m_pBink;                          // +72
     int m_nFrameParity;                     // +76
 };

@@ -24,7 +24,7 @@ public:
     unsigned char GetObjectGender();
 
     CGameObject* m_pObject;                 // +80
-    int m_bUseObject;                       // +84, not named yet
+    BOOL m_bUseObject;                       // +84, not named yet
     int m_nReserved88;                      // +88, not named yet
 };
 

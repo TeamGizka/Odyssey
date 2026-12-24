@@ -75,7 +75,7 @@ PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
 void AurPartTriggerSetHighlight(PartTrigger* pTrigger, bool bHighlighted,
                                float fOffset, bool bReverse);
 PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
-                                  int nVertices, int bHitCheck, float* pfColor,
+                                  int nVertices, BOOL bHitCheck, float* pfColor,
                                   void* pHitData);
 
 #endif

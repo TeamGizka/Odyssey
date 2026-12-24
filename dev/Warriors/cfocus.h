@@ -67,8 +67,8 @@ public:
 
     void SetOwner(CObjectId oidOwner) { m_oidOwner = oidOwner; }
 
-    void LowerTimeRemaining(float fTime, int bForce);
-    void SetStat(float fStat, int bForce);
+    void LowerTimeRemaining(float fTime, BOOL bForce);
+    void SetStat(float fStat, BOOL bForce);
     virtual void SetStatMax(float fStat);
     CCreature* GetParentCreature();
     void RemoveSwingCost(int nCost);
@@ -81,8 +81,8 @@ public:
     float m_fDamage;                        // +28
     float m_fSwing;                         // +32
     float m_fDazed;                         // +36
-    int m_bInvulnerable;                    // +40
-    int m_bVulnerable;                      // +44
+    BOOL m_bInvulnerable;                    // +40
+    BOOL m_bVulnerable;                      // +44
 };
 
 #endif

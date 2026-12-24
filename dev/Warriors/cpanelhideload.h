@@ -18,7 +18,7 @@ class CPanelHideLoad : public CGuiPanel
 public:
     CPanelHideLoad(CManagerWarriors* pManager);
 
-    void Run(float fDelay, int bDelete);
+    void Run(float fDelay, BOOL bDelete);
 
     CGuiProgressBar m_pbMain;               // +212
     CGuiLabel m_lblLLoading;                // +768

@@ -27,12 +27,12 @@ public:
     int m_nEffectParam;                     // +20
     float m_fEffectDuration;                // +24
     int m_nReserved28;                      // +28, not named yet, starts as -1
-    int m_bWaiting;                         // +32
-    int m_bInterruptible;                   // +36
-    int m_bInterrupts;                      // +40
-    int m_bStarted;                         // +44
+    BOOL m_bWaiting;                         // +32
+    BOOL m_bInterruptible;                   // +36
+    BOOL m_bInterrupts;                      // +40
+    BOOL m_bStarted;                         // +44
     unsigned __int64 m_nStartTime;          // +48
-    int m_bReactionPlayed;                  // +56
+    BOOL m_bReactionPlayed;                  // +56
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -46,11 +46,11 @@ class CCutsceneMoveSystem
 public:
     CCutsceneMoveSystem();
 
-    void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, int bInterruptible, int bInterrupts);
+    void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, BOOL bInterruptible, BOOL bInterrupts);
     CCutsceneStyleMove* GetCutsceneMove(int nIndex);
     void CleanCreatures();
-    void RemoveCutsceneMove(int nIndex, int bResetCreatures, int bUnused);
-    void ExecuteNextCutsceneMove(int nIndex, int bInterruptible);
+    void RemoveCutsceneMove(int nIndex, BOOL bResetCreatures, BOOL bUnused);
+    void ExecuteNextCutsceneMove(int nIndex, BOOL bInterruptible);
     void ExecuteReactionParameters(CCutsceneStyleMove* pMove);
     void SelectNextMove();
     void PostMessage(int nMessage, CCutsceneStyleMove* pMove);

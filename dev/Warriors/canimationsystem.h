@@ -147,7 +147,7 @@ public:
     static CExoArrayList<CAnimationList*> m_lAnimationLists;
     static CExoArrayList<C2DA*> m_2daArray;
 
-    int m_bUpdating;                        // +4
+    BOOL m_bUpdating;                        // +4
     float m_fLength;                        // +8
     CExoArrayList<int> m_lTypes;            // +12
     CExoArrayList<int> m_lBlockedBy;        // +24

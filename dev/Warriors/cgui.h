@@ -101,7 +101,7 @@ public:
     CGuiPanel(CGuiManager* pManager);
     virtual ~CGuiPanel();
     virtual void SetExtent(const CGuiExtent& cExtent);
-    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound);
+    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound);
     virtual CGuiPanel* AsCGuiPanel()
     {
         return this;
@@ -127,12 +127,12 @@ public:
     virtual void OnPanelRemoved()
     {
     }
-    virtual void SetVisible(int bVisible);
+    virtual void SetVisible(BOOL bVisible);
     virtual BOOL GetVisible()
     {
         return m_bVisible;
     }
-    virtual void SetToBeDeleted(int bToBeDeleted)
+    virtual void SetToBeDeleted(BOOL bToBeDeleted)
     {
         m_bToBeDeleted = bToBeDeleted;
         m_nExitState = m_nDefaultExitState;
@@ -164,7 +164,7 @@ public:
     CGuiControl* GetControl(int nIndex) { return m_lControls[nIndex]; }
     void ConnectControlMoves();
     void InitControl(CGuiControl& cControl, const CExoString& sTag,
-                     int bAdd);
+                     BOOL bAdd);
     void AddControl(CGuiControl* pControl);
     void RemoveControl(CGuiControl* pControl);
     void BringControlToFront(CGuiControl* pControl);
@@ -198,17 +198,17 @@ public:
         m_bToBeDeleted = FALSE;
         m_nExitState = 0;
     }
-    void SetStopsGameDrawing(int bStopsGameDrawing)
+    void SetStopsGameDrawing(BOOL bStopsGameDrawing)
     {
         m_bStopsGameDrawing = bStopsGameDrawing;
         SetVisible(m_bVisible);
     }
-    void SetWantsInput(int bWantsInput)
+    void SetWantsInput(BOOL bWantsInput)
     {
         m_bWantsInput = bWantsInput;
         SetVisible(m_bVisible);
     }
-    void SetModal(int bModal)
+    void SetModal(BOOL bModal)
     {
         m_bModal = bModal;
     }
@@ -238,13 +238,13 @@ public:
     char m_nOpenSound;
     CExoArrayList<CGuiControlEvent> m_lEvents;
     float m_fDeleteTimer;
-    int m_bDrawControls;
+    BOOL m_bDrawControls;
     unsigned int m_nTutorial;
     CGuiEventScheduler m_cEventScheduler;
     CPreventGameFromDrawing* m_pGameDrawBlock;
-    int m_bStopsGameDrawing;
+    BOOL m_bStopsGameDrawing;
     CInputTypeManager* m_pInputTypeManager;
-    int m_bWantsInput;
+    BOOL m_bWantsInput;
 };
 
 #define GUI_FULLSCREEN_BG_COUNT 5
@@ -281,7 +281,7 @@ public:
     int GetPosInPanelList(CGuiPanel* pPanel);
     BOOL HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel);
     void DetermineNeedToDraw();
-    void AddPanel(CGuiPanel* pPanel, int nFlags, int bPlaySound);
+    void AddPanel(CGuiPanel* pPanel, int nFlags, BOOL bPlaySound);
     void BringPanelToFront(CGuiPanel* pPanel);
     void SendPanelToBack(CGuiPanel* pPanel);
     int PushModalPanel(CGuiPanel* pPanel);
@@ -304,7 +304,7 @@ public:
     static CGuiPanel* m_pMousePanel;
 
     int m_nUnused4;
-    int m_bNeedToDraw;
+    BOOL m_bNeedToDraw;
     int m_nUnused12;
     short m_nScreenWidth;
     short m_nScreenHeight;

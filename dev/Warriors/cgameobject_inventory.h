@@ -83,10 +83,10 @@ public:
     BOOL GetItemActive(int nIndex) const;
     void Add(CInventorySlot& cSlot);
     void AddItem(CInventorySlot& cSlot);
-    void AddItem(unsigned short nItemId, unsigned char nCount, int bSilent);
-    void MoveAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
+    void AddItem(unsigned short nItemId, unsigned char nCount, BOOL bSilent);
+    void MoveAllTo(CGameObject_Inventory* pInventory, BOOL bPlotItems);
     void MoveItemTo(CGameObject_Inventory* pInventory, unsigned short nItemId, unsigned char nCount);
-    void CopyAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
+    void CopyAllTo(CGameObject_Inventory* pInventory, BOOL bPlotItems);
     void DisplayInventory();
     int GetNumOfType(unsigned char nType);
     int GetNumSlots() const { return m_lSlots.num; }

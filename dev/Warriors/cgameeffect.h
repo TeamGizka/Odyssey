@@ -83,7 +83,7 @@ public:
 
     int GetInteger(int nStorageLocation);
     void SetInteger(int nStorageLocation, int nValue);
-    void SetUnblockable(int bUnblockable) // PC 0x00423B00
+    void SetUnblockable(BOOL bUnblockable) // PC 0x00423B00
     {
         if (bUnblockable)
         {
@@ -103,7 +103,7 @@ public:
 
     void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry);
     void GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
-    void AddToExpiryTime(float fSeconds, int bFromNow);
+    void AddToExpiryTime(float fSeconds, BOOL bFromNow);
     void GetNextHeartbeatTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     void SetNextHeartbeatTime(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void GetDelayTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);

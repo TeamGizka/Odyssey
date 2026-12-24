@@ -93,10 +93,10 @@ public:
     int m_nReserved192;                     // +192, not named yet
     int m_nSubtitles;                       // +196
     int m_nReserved200;                     // +200, not named yet
-    int m_bRumble;                          // +204
+    BOOL m_bRumble;                          // +204
     int m_nMiniMapMode;                     // +208
-    int m_bGore;                            // +212
-    int m_bHideStats;                       // +216
+    BOOL m_bGore;                            // +212
+    BOOL m_bHideStats;                       // +216
     int m_nReserved220;                     // +220, not named yet
     int m_nReserved224;                     // +224, not named yet
     int m_nReserved228;                     // +228, not named yet
@@ -108,7 +108,7 @@ public:
     int m_nExploreControlScheme;            // +388
     int m_nReserved392;                     // +392, not named yet
     int m_nShellChapter;                    // +396
-    int m_bSaveGameSortAscending;           // +400
+    BOOL m_bSaveGameSortAscending;           // +400
     unsigned int m_nMGStatus;               // +404
     int m_anMGSpecial[GAMEOPTIONS_NUM_MG_SPECIALS];         // +408
     int m_anMGUnlocked[GAMEOPTIONS_NUM_MG_WEAPONS];         // +420

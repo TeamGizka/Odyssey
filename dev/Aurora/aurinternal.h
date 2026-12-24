@@ -16,7 +16,7 @@ public:
     virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                            unsigned int nWidth, unsigned int nHeight,
                            unsigned char nBitsPerPixel,
-                           unsigned int nRefreshRate, int bFullScreen,
+                           unsigned int nRefreshRate, BOOL bFullScreen,
                            int nColorDepth, int nDepthBits) = 0;
     virtual bool GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
                               unsigned char* pnBitsPerPixel,
@@ -24,12 +24,12 @@ public:
     virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
                            unsigned int nWidth, unsigned int nHeight,
                            unsigned char nBitsPerPixel,
-                           unsigned int nRefreshRate, int bFullScreen) = 0;
+                           unsigned int nRefreshRate, BOOL bFullScreen) = 0;
     virtual void Reshape(int nWidth, int nHeight) = 0;
     virtual void RestoreDesktopDisplayMode() = 0;
     virtual void RestoreAuroraDisplayMode() = 0;
-    virtual void ShutDown(int bReleaseRenderer) = 0;
-    virtual int ResetGammaRamp(float fGamma, int bSaveGamma) = 0;
+    virtual void ShutDown(BOOL bReleaseRenderer) = 0;
+    virtual int ResetGammaRamp(float fGamma, BOOL bSaveGamma) = 0;
 };
 
 class CAurInternal : public CAurora
@@ -51,7 +51,7 @@ public:
                               unsigned int* pnRefreshRate, bool bSetMode);
     virtual void RestoreDesktopDisplayMode();
     virtual void RestoreAuroraDisplayMode();
-    virtual int ResetGammaRamp(float fGamma, int bSaveGamma);
+    virtual int ResetGammaRamp(float fGamma, BOOL bSaveGamma);
     virtual int GetGLContext()
     {
         return 0;
@@ -69,8 +69,8 @@ protected:
     char m_cDisplayMode[156];
     int m_nWidth;
     int m_nHeight;
-    int m_bDisplayModeChanged;
-    int m_bFullScreen;
+    BOOL m_bDisplayModeChanged;
+    BOOL m_bFullScreen;
     float m_fGamma;
 };
 
@@ -85,13 +85,13 @@ public:
     virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                            unsigned int nWidth, unsigned int nHeight,
                            unsigned char nBitsPerPixel, unsigned int nRefreshRate,
-                           int bFullScreen, int nColorDepth, int nDepthBits);
+                           BOOL bFullScreen, int nColorDepth, int nDepthBits);
     virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
                            unsigned int nWidth, unsigned int nHeight,
                            unsigned char nBitsPerPixel, unsigned int nRefreshRate,
-                           int bFullScreen);
+                           BOOL bFullScreen);
     virtual void Reshape(int nWidth, int nHeight);
-    virtual void ShutDown(int bReleaseRenderer);
+    virtual void ShutDown(BOOL bReleaseRenderer);
     virtual void MakeCurrentGLContext(HDC hDeviceContext, HGLRC hRenderContext)
     {
     }

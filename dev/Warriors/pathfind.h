@@ -74,7 +74,7 @@ public:
     Vector GetCenterOfCell(unsigned long nCell);
     Vector GetVertexOfCell(unsigned long nCell, int nVertex);
     BOOL CellContainsPoint(unsigned long nCell, float fX, float fY);
-    unsigned long GetCellAtPoint(float fX, float fY, int bClamp);
+    unsigned long GetCellAtPoint(float fX, float fY, BOOL bClamp);
     unsigned long GetNeighbourOfCell(unsigned long nCell, int nDirection);
     BOOL IsNeighbour(unsigned long nCell, unsigned long nOtherCell);
     int ApplyGridPatch(CGridPatch* pPatch);
@@ -161,7 +161,7 @@ public:
         m_nNodes = 0;
         m_pHead = NULL;
     }
-    void AddNode(CPathNode* pNode, int bAtHead);
+    void AddNode(CPathNode* pNode, BOOL bAtHead);
     void RemoveNode(unsigned long nCell);
     CPathNode* PopNode();
     CPathNode* GetNode(unsigned long nCell);
@@ -220,12 +220,12 @@ public:
     Vector m_vDestination;                  // +20
     CObjectId m_oidIgnore;                  // +32
     unsigned char m_bInitialised;           // +36
-    int m_bPathFound;                       // +40
-    int m_bSearching;                       // +44
+    BOOL m_bPathFound;                       // +40
+    BOOL m_bSearching;                       // +44
     unsigned long m_nMaxNodes;              // +48
     unsigned long m_nTimeLimit;             // +52, in milliseconds
     float m_fArriveDistance;                // +56
-    int m_bKeepOrientation;                 // +60, does not turn to its path
+    BOOL m_bKeepOrientation;                 // +60, does not turn to its path
     float m_fMoveSpeed;                     // +64, 0: by its animation
     float m_fArriveDistanceSquared;         // +68
     CGameObject* m_pCreature;               // +72

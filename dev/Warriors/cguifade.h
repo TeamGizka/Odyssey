@@ -20,7 +20,7 @@ public:
     virtual void Draw(float fElapsed);
     virtual void Update(float fElapsed);
 
-    void SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
+    void SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
     void FadeOutAndIn(float fFadeStart, float fFadeLength, Vector vColor);
     int IsFadeDone();
     void ResetFade();
@@ -28,8 +28,8 @@ public:
     float m_fFadeStart;
     float m_fFadeLength;
     float m_fFadeElapsed;
-    int m_bFadeIn;
-    int m_bFadeOutAndIn;
+    BOOL m_bFadeIn;
+    BOOL m_bFadeOutAndIn;
     unsigned long m_nFadeTime;
 };
 

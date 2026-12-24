@@ -44,7 +44,7 @@ public:
     unsigned char m_pReserved6428[4];       // +6428, not named yet
     double m_fTimerFinishSeconds;           // +6432
     CResRef m_cTimerScript;                 // +6440
-    int m_bStatsChanged;                    // +6456, the player's base stats changed
+    BOOL m_bStatsChanged;                    // +6456, the player's base stats changed
     int m_nCombatCounter;                   // +6460
 };
 

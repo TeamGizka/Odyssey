@@ -40,7 +40,7 @@ public:
     int LoadWalkMesh();
     int CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     int CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
-                          int bWalkable, int bDrivable);
+                          BOOL bWalkable, BOOL bDrivable);
     int NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
                              const float& fMinHeight, const float& fMaxHeight,
                              const float& fRadius, CWalkHitInfo* pHitInfo);
@@ -48,13 +48,13 @@ public:
     BOOL IsLoaded();
     BOOL IsLoading();
     BOOL ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit);
-    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
+    float ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable);
     void CalculateBoundingBox();
     void CalculateBoundingData();
     void OnRoomLoadStateChange(CAurRoom* pAuroraRoom);
     void SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene);
     void SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom,
-                         int bCamera, int bFade) const;
+                         BOOL bCamera, BOOL bFade) const;
 
     CAurObject* GetEnvironmentModel() const { return m_pEnvironmentModel; }
     BOOL GetOcean() const { return m_bOcean; }
@@ -110,7 +110,7 @@ public:
     float m_fFogNear;                       // +96
     float m_fFogFar;                        // +100
     Vector m_vFogColour;                    // +104
-    int m_bFog;                             // +116
+    BOOL m_bFog;                             // +116
     Vector m_vWindDirection;                // +120
     float m_fPixelFlareThresholdAlpha;      // +132
     Vector m_vPixelFlareThreshold;          // +136

@@ -29,13 +29,13 @@ public:
     BOOL HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo);
     float Get2DDistance(Vector& vFrom, Vector& vTo);
     Vector ClipCamera(Vector& vPosition);
-    float GetDesiredCameraHeight(Vector vPosition, int bFollow);
-    Vector GetCameraPosition(Vector vPosition, int bInstant);
+    float GetDesiredCameraHeight(Vector vPosition, BOOL bFollow);
+    Vector GetCameraPosition(Vector vPosition, BOOL bInstant);
     void OrbitCam(float fTurn, float fLook);
     void FinishOrbitCam(float fDegrees);
-    void SetDefaultCamPosition(int bInstant);
+    void SetDefaultCamPosition(BOOL bInstant);
     void HandleInput(float fMoveX, float fMoveY, const CActionTrigger* pTrigger, float fTimeStep);
-    void Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget, int bReset);
+    void Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget, BOOL bReset);
 
     // PC 0x004F2090
     void SetTarget(CAurObject* pTarget)
@@ -53,7 +53,7 @@ public:
     Vector m_vTargetDirection;              // +108
     Vector m_vLastTargetDirection;          // +120
     int m_nReserved132;                     // +132, not named yet
-    int m_bFixedHeight;                     // +136, the camera keeps to the ground, not to the target
+    BOOL m_bFixedHeight;                     // +136, the camera keeps to the ground, not to the target
     float m_fDesiredHeight;                 // +140
     float m_fHeight;                        // +144
     float m_fDesiredDistance;               // +148
@@ -73,10 +73,10 @@ public:
     float m_fMinDistance;                   // +204
     Vector m_vCameraOffset;                 // +208, from the target to the camera
     float m_fClipDistance;                  // +220
-    int m_bOrbiting;                        // +224
-    int m_bTargetMoving;                    // +228
-    int m_bClipped;                         // +232
-    int m_bTargetStrafing;                  // +236
+    BOOL m_bOrbiting;                        // +224
+    BOOL m_bTargetMoving;                    // +228
+    BOOL m_bClipped;                         // +232
+    BOOL m_bTargetStrafing;                  // +236
     int m_nReserved240;                     // +240, not named yet
     CCameraParameters* m_pParameters;       // +244
     int m_nReserved248;                     // +248, not named yet

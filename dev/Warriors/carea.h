@@ -90,15 +90,15 @@ public:
 
     void DeactivateArea();
     void DeallocFogOfWar();
-    void DeactivateObjects(unsigned long nObjectType, int bKeepActive);
+    void DeactivateObjects(unsigned long nObjectType, BOOL bKeepActive);
     void ActivateArea(CAurScene* pScene, const CExoString& sWaypoint);
     static void LoadGlobalPerformanceSettings(const CExoString& sAreaTag);
     void LoadRooms(const CResRef& cLayout);
     BOOL LoadHexGrid();
     void ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint);
-    void ActivateObjects(unsigned long nObjectType, int bActivate);
+    void ActivateObjects(unsigned long nObjectType, BOOL bActivate);
     void InitFogOfWar();
-    void ShowAllGroundPiles(int bShow);
+    void ShowAllGroundPiles(BOOL bShow);
     void UnloadRooms();
     static void DotArtLoadScene(CIniParser& cParser);
     static void DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom);
@@ -111,11 +111,11 @@ public:
     BOOL SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType);
     void SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes);
     BOOL ShouldCutsceneUpdateRooms();
-    void OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade);
+    void OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, BOOL bFade);
     void CalculateRoom();
     CObjectId GetNearest(const Vector& vPosition, unsigned long nObjectType, float fRange, unsigned char nNth);
-    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable);
-    CObjectId GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile);
+    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, BOOL bSelectable);
+    CObjectId GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, BOOL bHostile);
     CGameObject* GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator);
     CGameObject* GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator);
     void OnCreate();
@@ -147,18 +147,18 @@ public:
     CExoArrayList<CGroundPile*>& GetGroundPiles() { return m_lGroundPiles; }
     BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
 
-    BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo);
+    BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, BOOL bIgnorePlayer, BOOL bIgnoreHenchmen, CObjectId* pBlocker, BOOL bTestOnly, CWalkHitInfo* pHitInfo);
     CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint);
     BOOL NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo);
-    BOOL NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, int bTestOnly, CObjectId oidIgnore);
-    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
-    BOOL TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, int bWalkable, int bDrivable, int bCreatures);
-    BOOL ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, int bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bWalkable, int bDrivable, int bCreatures);
-    BOOL InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll);
-    BOOL IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, int bAll);
-    BOOL TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, int bTestOnly);
+    BOOL NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, BOOL bTestOnly, CObjectId oidIgnore);
+    float ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable);
+    BOOL TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, BOOL bWalkable, BOOL bDrivable, BOOL bCreatures);
+    BOOL ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, BOOL bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bWalkable, BOOL bDrivable, BOOL bCreatures);
+    BOOL InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll);
+    BOOL IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, BOOL bAll);
+    BOOL TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, BOOL bTestOnly);
     Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
-    BOOL ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, int bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bWalkable, int bDrivable, int bCreatures);
+    BOOL ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, BOOL bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, BOOL bWalkable, BOOL bDrivable, BOOL bCreatures);
     BOOL ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
     BOOL ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
 
@@ -207,13 +207,13 @@ public:
     CExoLocString m_lsName;                 // +432
     CRoom* m_pRooms;                        // +452
     CAurScene* m_pScene;                    // +456
-    int m_bArtSettingsLoaded;               // +460, the layout's .art file gave the room settings
+    BOOL m_bArtSettingsLoaded;               // +460, the layout's .art file gave the room settings
     Vector m_vFogColour;                    // +464
     CGrid m_cGrid;                          // +476
     int m_nRooms;                           // +524
     int m_nReserved528;                     // +528, not named yet
     int m_nReserved532;                     // +532, not named yet
-    int m_bOceanOverride;                   // +536
+    BOOL m_bOceanOverride;                   // +536
     Vector m_vLastPosition;                 // +540, the listener position of the last update
     CRoom* m_pCurrentRoom;                  // +552, the room of the listener
     CExoArrayList<CGroundPile*> m_lGroundPiles; // +556
@@ -222,7 +222,7 @@ public:
     C2DA* m_pRewardsTable;                  // +584
     C2DA* GetRewardsTable() { return m_pRewardsTable; }
     C2DA* m_pTreasureTable;                 // +588
-    int m_bMusicOverride;                   // +592
+    BOOL m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
 };
 //
@@ -300,7 +300,7 @@ public:
 //
 //
 //
-extern int g_bArtistOverride;
+extern BOOL g_bArtistOverride;
 extern CResRef g_cOverrideLayout;
 // PC 0x00423B60
 inline CResRef* CArea::GetLayout()

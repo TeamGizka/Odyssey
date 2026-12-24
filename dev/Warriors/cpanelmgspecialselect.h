@@ -59,7 +59,7 @@ public:
     CGuiLabel m_lblDescription;             // +5180
     CGuiListBox m_lbDescription;            // +5676
     CGuiIconTextButton m_btnSpecial[MG_SPECIAL_SLOTS];      // +7032
-    int m_bSlotUsed[MG_SPECIAL_SLOTS];      // +10932
+    BOOL m_bSlotUsed[MG_SPECIAL_SLOTS];      // +10932
     int m_nNextSlot;                        // +10944, -1 when every slot is used
     CExoArrayList<CGuiControl*> m_lWeapons; // +10948
     C2DA* m_pWeapons2DA;                    // +10960

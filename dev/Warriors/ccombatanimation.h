@@ -17,21 +17,21 @@ class CCombatAnimation
 {
 public:
     void RemoveStuntModel(int nStyle);
-    void NotifyAnimationDone(char* szAnimation, int bTransition);
-    BOOL StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, int bInstant);
-    void ResetExcludingMeta(int bResetQueue, int bResetMeta);
-    void Reset(int bResetQueue, int bResetMeta);
-    int QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);
+    void NotifyAnimationDone(char* szAnimation, BOOL bTransition);
+    BOOL StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, BOOL bInstant);
+    void ResetExcludingMeta(BOOL bResetQueue, BOOL bResetMeta);
+    void Reset(BOOL bResetQueue, BOOL bResetMeta);
+    int QueueCombatAnimation(CCombatAnimationElement& cElement, BOOL bInstant);
     int QueueMetaAnimation(CCombatAnimationElement& cElement);
-    int CheckEligibleForQueuing(int nType, int bCombo);
+    int CheckEligibleForQueuing(int nType, BOOL bCombo);
     BOOL CheckStyleLoadStatus();
     BOOL IsAnimationPlaying();
-    void PlayGetUpAnimation(int bInstant, int nAnimation);
+    void PlayGetUpAnimation(BOOL bInstant, int nAnimation);
     int GetCurrentAnimationIndex();
     int GetCurrentAnimationType();
     int GetCurrentMoveIndex();
     void PlayReadyAnimation(float fBlend);
-    BOOL RemoveAllOfType(int nType, int bNoAdvance);
+    BOOL RemoveAllOfType(int nType, BOOL bNoAdvance);
     void SoftReset();
     BOOL IsMovementAllowed();
     // PC 0x00436990
@@ -41,26 +41,26 @@ public:
     BOOL RemoveLastInputBasedMoveAndFollowUp();
     void CancelPendingStyleSwitches();
     int PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
-    void AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, int bShared, int nMove);
+    void AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, BOOL bShared, int nMove);
     void AddFakeTransitionAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel);
     int GetMoveType(int nMove, int nAnimation, int nStyle);
     void GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, float* pfBlendTime);
-    void HandleLastAnimationOnQueue(int nAnimation, int bTransition, int bBlend);
+    void HandleLastAnimationOnQueue(int nAnimation, BOOL bTransition, BOOL bBlend);
     void FinishCurrentCrustEffects();
     void PlayDeadAnimation();
     void FinishStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel);
     void FinishKnockdownAnimation();
     void PlayMetaAnimation();
     void Update();
-    void PlayNextAnimationInQueue(int bTransition, float fBlend);
+    void PlayNextAnimationInQueue(BOOL bTransition, float fBlend);
     void PlayDeathAnimation(int nAnimation);
-    void CountDownDelay(int bCancel);
+    void CountDownDelay(BOOL bCancel);
     void PlayBlockingAnimation(CCombatAnimationElement& cElement);
     void ResetAndRemoveAllOfType(int nType);
     int GetTypeOnQueue(int nType) { return m_cAdvAnimQueue.GetTypeOnQueue(nType); }
     // PC 0x004369B0
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
-    void PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop);
+    void PlayDamageAnimation(int nAnimation, int nType, BOOL bInstant, BOOL bLoop);
 
     CCreature* m_pCreature;                 // +0
     int m_nDelayLeft;                       // +4
@@ -75,7 +75,7 @@ public:
     unsigned char m_nNewStyleLevel;         // +808
     int m_nReserved812;                     // +812, not named yet
     int m_nReserved816;                     // +816, not named yet
-    int m_bMovementAllowed;                 // +820
+    BOOL m_bMovementAllowed;                 // +820
     int m_nNeutralAnimation;                // +824
     int GetNeutralAnimation() const { return m_nNeutralAnimation; }
     int m_nReserved828;                     // +828, not named yet

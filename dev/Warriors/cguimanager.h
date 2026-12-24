@@ -165,8 +165,8 @@ public:
 
     int m_nCurrent;                         // +212, the row shown
     unsigned __int64 m_nEndUpdate;          // +216, the update it is shown until
-    int m_bSkippable;                       // +224
-    int m_bMusicStopped;                    // +228
+    BOOL m_bSkippable;                       // +224
+    BOOL m_bMusicStopped;                    // +228
     C2DA* m_p2DA;                           // +232
 };
 
@@ -225,14 +225,14 @@ public:
         return (ePanelTypes)nType;
     }
     void ClearPanelsTransition();
-    void SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
+    void SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
     int IsFadeDone();
     void EndFade();
     void SaveGameScene();
     void RestoreGameScene();
     void SetHelpBarText(const CExoString& sText);
     void SetHelpBarText(unsigned int nStrRef);
-    void ShowAllInGameGUIs(int bShow, int nReason);
+    void ShowAllInGameGUIs(BOOL bShow, int nReason);
     void ShowSplashScreens(const CResRef& c2DA);
     void ShowMGInGameStats();
     void ShowMessagePanel();
@@ -287,7 +287,7 @@ public:
     void NewKeyBoard(unsigned int nTitleStrRef);
     void DeleteKeyBoard();
     void ShowScoreBoard(int nBoard);
-    void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui);
+    void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bOverrideGUI, CResRef cGui);
     void ShowWorldMap(CExoString sArea);
     void NewCombatStyleSelector();
     void NewCurrentSelectedObject();
@@ -323,7 +323,7 @@ public:
             m_pPanels[PANEL_MODEL_VIEW] = NULL;
         }
     }
-    int m_bGameSceneSaved;                  // +136
+    BOOL m_bGameSceneSaved;                  // +136
     CGuiPanel** m_pPanels;                  // +140, NUM_PANEL_TYPES entries
     CInputTypeManager* m_pInputTypeManager; // +144
     CGuiHideReasons m_cHiddenInGameGUIs;    // +148

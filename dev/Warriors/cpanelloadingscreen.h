@@ -34,13 +34,13 @@ public:
     C2DA* GetLoading2DA();
     C2DA* GetMovie2DA();
     void SetBackground(const CExoString& sImage);
-    int GetNextLoadScreenHint(int bTechnical);
-    void UpdateLabel(unsigned int nStrRef, int bTechnical);
+    int GetNextLoadScreenHint(BOOL bTechnical);
+    void UpdateLabel(unsigned int nStrRef, BOOL bTechnical);
     void SetSubtitle(const CExoString& sText);
     void InitializeThreadedMovie();
     void StartThreadedMovie();
     void SetScreenIndex(int nScreenIndex);
-    void SetMovieIndex(int nMovieIndex, int bThreaded);
+    void SetMovieIndex(int nMovieIndex, BOOL bThreaded);
     void SetScreenSet(int nScreenSet);
     void FinishThreadedMovie();
     void UpdateThreadedMovie(float fElapsed);
@@ -60,7 +60,7 @@ public:
     CGuiLabel m_lblReserved2752;            // +2752, in no layout
     CGuiLabel m_lblLoading;                 // +3248
     CGuiLabel m_lblSubtitle;                // +3744
-    int m_bThreadedMovie;                   // +4240
+    BOOL m_bThreadedMovie;                   // +4240
     int m_nReserved4244;                    // +4244, not named yet
     int m_nScreenIndex;                     // +4248
     int GetScreenIndex() { return m_nScreenIndex; }
@@ -70,7 +70,7 @@ public:
     unsigned long m_nHintsUsed;             // +4280
     CExoString m_sAreaTag;                  // +4284
     int m_nReserved4296;                    // +4296, not named yet
-    int m_bSkipped;                         // +4300
+    BOOL m_bSkipped;                         // +4300
     CGamePause* m_pGamePause;               // +4304
     void* m_hMovieThread;                   // +4308
     void* m_hMovieDone;                     // +4312, the event set when the movie ends
@@ -78,6 +78,6 @@ public:
     unsigned __int64 m_nLastHintTime;       // +4320
 };
 
-void UpdateScreen(int bClear, int bPresent);
+void UpdateScreen(BOOL bClear, BOOL bPresent);
 
 #endif

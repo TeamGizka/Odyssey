@@ -49,11 +49,11 @@ public:
     void ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude);
     void DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect);
     BOOL HasVisualEffectApplied(unsigned long nVisualEffect);
-    BOOL Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset);
-    BOOL CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle);
+    BOOL Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset);
+    BOOL CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle);
     BOOL Destroy(unsigned short nVisualEffect);
     void UpdateVisualEffectsList();
-    void RefreshVisualEffects(int bForce);
+    void RefreshVisualEffects(BOOL bForce);
     void FireAndForget(CResRef& cResRef, const Vector& vPosition);
 };
 

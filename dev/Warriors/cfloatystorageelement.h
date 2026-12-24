@@ -30,7 +30,7 @@ public:
     virtual void Update(unsigned __int64 nTime)
     {
     }
-    virtual void SetVisible(int bVisible)
+    virtual void SetVisible(BOOL bVisible)
     {
     }
     CExoString GetHook()
@@ -80,7 +80,7 @@ public:
 
     int Remove(unsigned int nID);
     void CycleFunction(void (*pfnFunction)(CFloatyObject*));
-    void SetVisible(int bVisible);
+    void SetVisible(BOOL bVisible);
     void CleanseList();
     void PreventOverlaps();
     BOOL CheckForDuplicateID(int nID);
@@ -88,7 +88,7 @@ public:
     void Update();
 
     CObjectId m_oidObject;                  // +4
-    int m_bPreventOverlaps;                 // +8
+    BOOL m_bPreventOverlaps;                 // +8
     CExoArrayList<CFloatyObject*> m_lObjects; // +12
 };
 

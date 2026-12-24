@@ -46,9 +46,9 @@ public:
     BOOL VerifyNextMovePosition(CCreature* pCreature);
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0
-    int m_bMoveExecuted;                    // +12
-    int m_bMovedAway;                       // +16
-    int m_bClearEvasion;                    // +20
+    BOOL m_bMoveExecuted;                    // +12
+    BOOL m_bMovedAway;                       // +16
+    BOOL m_bClearEvasion;                    // +20
 };
 
 #endif

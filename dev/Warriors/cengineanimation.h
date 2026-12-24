@@ -66,7 +66,7 @@ public:
     unsigned long m_nEndCalendarDay;        // +16
     unsigned long m_nEndTimeOfDay;          // +20
     unsigned short m_nType;                 // +24
-    int m_bFinished;                        // +28
+    BOOL m_bFinished;                        // +28
 };
 
 class CAnimateFloat : public CEngineAnimation

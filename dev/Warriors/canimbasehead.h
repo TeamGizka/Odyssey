@@ -18,15 +18,15 @@ public:
 
     virtual void AttachToScene(CAurScene* pScene);
     virtual char* GetAnimationName(unsigned short nAnimation);
-    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
+    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
     virtual void LoadModelAnimState(CReplayAnimState* pState);
     virtual int LoadModel(CResRef cResRef, unsigned char nType);
-    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel);
+    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
     virtual int RestoreTexture();
     virtual void UnloadModel(unsigned char nSlot);
-    virtual int SetEnvMap(int nMap, int bAll, CResRef cResRef, unsigned char nModel);
+    virtual int SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
     virtual int RestoreEnvMap();
     virtual int EnableBumpedOutShell(const CResRef& cShell, float fScale);
     virtual int DisableBumpedOutShell();

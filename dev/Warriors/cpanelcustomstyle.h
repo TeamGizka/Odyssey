@@ -18,7 +18,7 @@ struct CustomStyleData
     CExoString m_sSelectedIcon;             // +0
     CExoString m_sIcon;                     // +12
     int m_nStyle;                           // +24
-    int m_bLocked;                          // +28, every character has the style
+    BOOL m_bLocked;                          // +28, every character has the style
     int m_nNameStrRef;                      // +32
 };
 

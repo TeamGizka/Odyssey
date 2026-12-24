@@ -46,7 +46,7 @@ public:
     {
         return m_sHook;
     }
-    void UseFanX(int bFan);
+    void UseFanX(BOOL bFan);
     // PC 0x0046F100
     void SetHook(CExoString sHook) { m_sHook = sHook; }
 
@@ -132,7 +132,7 @@ public:
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, int nStrRef);
     BOOL ResolveFloatyDisplayed(const CObjectId& oidSource, const CObjectId& oidTarget);
     void Update();
-    void ShowAllElements(int bShow, int nReason);
+    void ShowAllElements(BOOL bShow, int nReason);
     void AddElementFireAndForget(CFloatyConfigBase& cConfig);
     unsigned int AddElementManaged(CFloatyConfigBase& cConfig);
     void PurgeAllMemory(bool bFinal);

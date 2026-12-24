@@ -47,7 +47,7 @@ public:
     CGuiLabelScrolling* m_pScrollingLabel;  // +216
     CGuiLabel m_lblLegal;                   // +220
     float m_fPanelTime;                     // +716, the seconds left for the panel
-    int m_bCanSkip;                         // +720
+    BOOL m_bCanSkip;                         // +720
 };
 
 #endif

@@ -67,8 +67,8 @@ public:
     CGamePause m_cGamePause;                            // +6740
     CExoArrayList<CQuickChangeData*> m_lData;           // +6744
     int m_nSlot;                                        // +6756, the style slot being changed
-    int m_bResync;                                      // +6760, ResyncIcons on the next Draw
-    int m_bFaded;                                       // +6764, the style selector was faded in
+    BOOL m_bResync;                                      // +6760, ResyncIcons on the next Draw
+    BOOL m_bFaded;                                       // +6764, the style selector was faded in
 };
 
 #endif

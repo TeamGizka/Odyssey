@@ -35,10 +35,10 @@ public:
     CAurObject* GetCameraFollowPart();
     float GetHeight();
     void SetSkeletonType(const CExoString& sSkeleton);
-    BOOL CreateSpawnCrust(int bCreate);
-    int InitShadowSets(int bFull);
+    BOOL CreateSpawnCrust(BOOL bCreate);
+    int InitShadowSets(BOOL bFull);
     int CreateBodyAppearance(int nAppearance);
-    int CreateHeadAppearance(int nHead, int bRandom);
+    int CreateHeadAppearance(int nHead, BOOL bRandom);
     float GetHeadHeightOffset();
     CAnimBaseHead* GetAnimBase() { return m_pAnimBase; }
     int GetAppearance() { return m_nAppearance; }
@@ -50,7 +50,7 @@ public:
     int m_nReserved12;                      // +12, not named yet
     float m_fVisualEffectScale;             // +16
     CResRef m_cSkeleton;                    // +20
-    int m_bFullShadows;                     // +36
+    BOOL m_bFullShadows;                     // +36
     int m_nSkeletonRow;                     // +40, the row of the bone names
     int GetSkeletonRow() { return m_nSkeletonRow; }
     int m_nSpawnCrust;                      // +44, -1 without one
@@ -69,10 +69,10 @@ public:
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     float m_fAnimationScale;                // +96
-    int m_bKnockbackValid;                  // +100
+    BOOL m_bKnockbackValid;                  // +100
     CExoString GetFloatyHook() { return m_sFloatyHook; } // PC 0x0046F0C0
     CExoString m_sFloatyHook;               // +104
-    int m_bCanSkipBlock;                    // +116
+    BOOL m_bCanSkipBlock;                    // +116
 };
 
 #endif

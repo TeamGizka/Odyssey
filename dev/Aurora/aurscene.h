@@ -121,7 +121,7 @@ public:
 
     virtual ~CAurScene() {}
     virtual CAurRenderOptions* GetRenderOptions() = 0;
-    virtual void SetFog(int bFog) = 0;
+    virtual void SetFog(BOOL bFog) = 0;
     virtual Vector GetFogColor() = 0;
     virtual void SetFogColor(const Vector& vColor) = 0;
     virtual CAurObject* GetObjectA(char* sName) = 0;
@@ -212,7 +212,7 @@ class Scene : public CAurScene
 public:
     virtual ~Scene();
     virtual CAurRenderOptions* GetRenderOptions();
-    virtual void SetFog(int bFog);
+    virtual void SetFog(BOOL bFog);
     virtual Vector GetFogColor();
     virtual void SetFogColor(const Vector& vColor);
     virtual CAurObject* GetObjectA(char* sName);
@@ -323,8 +323,8 @@ public:
     void UnloadRoom(CAurRoom* pRoom);
     void ClearWalkability();
     void ClearVisibility();
-    void SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, int bVisible);
-    void SetWalkability(CAurRoom* pRoom, CAurRoom* pWalkableRoom, int bWalkable);
+    void SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, BOOL bVisible);
+    void SetWalkability(CAurRoom* pRoom, CAurRoom* pWalkableRoom, BOOL bWalkable);
     void SetupOceanVerts();
     void SetOceanUVDir(float fDirX, float fDirY)
     {
@@ -378,7 +378,7 @@ public:
     char m_sName[64];
     int m_nFrameCount;
     List<Gob*> m_alstObjects[NUM_OBJECT_LISTS];
-    int m_bFog;
+    BOOL m_bFog;
     float m_fFogNear;
     float m_fFogFar;
     int m_nFogMode;

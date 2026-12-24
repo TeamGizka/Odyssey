@@ -17,7 +17,7 @@ public:
     CPanelFloaty(CManagerWarriors* pManager);
     virtual void Draw(float fElapsed);
 
-    int m_bDrawOverInGameLoop;              // +212
+    BOOL m_bDrawOverInGameLoop;              // +212
 };
 
 #endif

@@ -89,20 +89,20 @@ public:
     int m_nImpactEffect;                    // +124
     int m_nImpactCrust;                     // +128
     int m_nCrustEffect;                     // +132
-    int m_bBreaksSlam;                      // +136
+    BOOL m_bBreaksSlam;                      // +136
     int m_nWeaponStreak;                    // +140, the streak of the weapon during the move
     float m_fReserved144;                   // +144, not named yet
     int m_nReserved148;                     // +148, not named yet
     int m_nReserved152;                     // +152, not named yet
-    int m_bUninterruptible;                 // +156, no damage animation cuts it off
-    int m_bFixedSpeed;                      // +160, the style does not change the speed
+    BOOL m_bUninterruptible;                 // +156, no damage animation cuts it off
+    BOOL m_bFixedSpeed;                      // +160, the style does not change the speed
     int m_nReserved164;                     // +164, not named yet
     int m_nReserved168;                     // +168, not named yet
     int m_nHarmonicFinish;                  // +172
     int m_nHarmonicSetup;                   // +176
     float m_fHarmonicDuration;              // +180
     int m_nReserved184;                     // +184, not named yet
-    int m_bIgnoreTimeFactor;                // +188
+    BOOL m_bIgnoreTimeFactor;                // +188
     int m_nCameraBehavior;                  // +192
     int m_nDamageReaction;                  // +196
     int m_nKnockback;                       // +200
@@ -118,7 +118,7 @@ public:
 class CStyleAnimStorage
 {
 public:
-    CStyleAnimStorage(int nStyle, int bUseShared);
+    CStyleAnimStorage(int nStyle, BOOL bUseShared);
     ~CStyleAnimStorage();
 
     CAnimMoveStorage* GetMoveByIndex(int nIndex);
@@ -128,7 +128,7 @@ public:
     CAnimMoveStorage* m_pMoves;             // +0
     int m_nNumMoves;                        // +4
     int m_nStyle;                           // +8
-    int m_bUseShared;                       // +12
+    BOOL m_bUseShared;                       // +12
 };
 
 #endif

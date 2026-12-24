@@ -28,7 +28,7 @@ public:
     int m_nMaterialMask;                    // +0
     RequirementListCombinationType m_nCombination; // +4
     int m_nTraversalMask;                   // +8
-    int m_bHit;                             // +12
+    BOOL m_bHit;                             // +12
     int m_nHitFace;                         // +16
     Vector m_vHitPosition;                  // +20
     int m_nHitMaterialMask;                 // +32
@@ -56,9 +56,9 @@ public:
     int CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     int CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     int GetSurfaceMaterial(Vector vPosition);
-    int FindTriangle(const Vector& vPosition, int bWalkable, int bDrivable, Vector vDirection,
+    int FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL bDrivable, Vector vDirection,
                      CCollisionMesh** ppMesh, RequirementListCombinationType nCombination);
-    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
+    float ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable);
 };
 
 #endif

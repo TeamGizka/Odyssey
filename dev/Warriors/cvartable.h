@@ -41,7 +41,7 @@ class CScriptVarTable : public CExoArrayList<CScriptVar>
 public:
     ~CScriptVarTable();
 
-    CScriptVar* MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, int bCreate);
+    CScriptVar* MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, BOOL bCreate);
     void DeleteIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType);
     int GetInt(unsigned long oidObject, unsigned short nIndex);
     float GetFloat(unsigned long oidObject, unsigned short nIndex);

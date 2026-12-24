@@ -35,8 +35,8 @@ public:
     unsigned int m_nFileSize;
     CExoFile* m_pExoFile;
     int m_nRefCount;
-    int m_bLoaded;
-    int m_bHeaderLoaded;
+    BOOL m_bLoaded;
+    BOOL m_bHeaderLoaded;
 };
 
 struct CExoResFileHeader

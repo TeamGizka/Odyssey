@@ -196,7 +196,7 @@ public:
     CSoundTransition* m_pTransitions;       // +36, between the variations of the music
     CExoString m_sName;                     // +40
     float m_fMaxDistance;                   // +52
-    int m_bLooping;                         // +56
+    BOOL m_bLooping;                         // +56
 };
 
 struct CWaveData;
@@ -294,7 +294,7 @@ public:
     CWaveBank();
     ~CWaveBank();
 
-    BOOL Activate(int bStreamed, const CExoString& sPath, int bVoiceOver);
+    BOOL Activate(BOOL bStreamed, const CExoString& sPath, BOOL bVoiceOver);
     void SetName(const CExoString& sName) { m_sName = sName; }
     CWaveBankData* GetData() { return m_pData; }
     void ShutDown();
@@ -304,8 +304,8 @@ public:
     FILE* m_pFile;                          // +8
     CExoString m_sName;                     // +12
     int m_nReserved24;                      // +24, not named yet
-    int m_bVoiceOver;                       // +28
-    int m_bPrepared;                        // +32, the voice data is ready to play
+    BOOL m_bVoiceOver;                       // +28
+    BOOL m_bPrepared;                        // +32, the voice data is ready to play
 };
 
 class CSoundBank
@@ -314,7 +314,7 @@ public:
     CSoundBank();
     ~CSoundBank();
 
-    BOOL Activate(const CExoString& sPath, int bVoiceOver);
+    BOOL Activate(const CExoString& sPath, BOOL bVoiceOver);
     void SetName(const CExoString& sName) { m_sName = sName; }
     CSoundBankData* GetData() { return m_pData; }
     // PC 0x00668C90
@@ -328,8 +328,8 @@ public:
 
     BOOL ActivateSoundAndWaveBanks();
     BOOL SelectSoundVariation(unsigned int nCue, unsigned int nVariation);
-    BOOL PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned int& nResult);
-    BOOL PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsigned int nVariation, int bSlowMode, unsigned int& nResult);
+    BOOL PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, BOOL bMusic, BOOL bSlowMode, unsigned int& nResult);
+    BOOL PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsigned int nVariation, BOOL bSlowMode, unsigned int& nResult);
     void StopCue(_PCSoundCue* pCue);
     BOOL RegisterCutsceneNotification(unsigned int nCue);
     void UnRegisterCutsceneNotification(unsigned int nCue);
@@ -347,13 +347,13 @@ public:
         return -1;
     }
 
-    int m_bActive;                          // +0
+    BOOL m_bActive;                          // +0
     int m_nIndex;                           // +4
     CSoundBankData* m_pData;                // +8
-    int m_bLoaded;                          // +12
+    BOOL m_bLoaded;                          // +12
     CExoString m_sName;                     // +16
     int m_nReserved28;                      // +28, not named yet
-    int m_bVoiceOver;                       // +32
+    BOOL m_bVoiceOver;                       // +32
 };
 class CVOSoundBank
 {
@@ -424,7 +424,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue);
 void SOUNDAPI_Stop(unsigned long nSound);
 void SOUNDAPI_StopAll();
 void SOUNDAPI_Shutdown();
-void SOUNDAPI_SetNoSound(int bNoSound);
+void SOUNDAPI_SetNoSound(BOOL bNoSound);
 void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
 void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
@@ -509,11 +509,11 @@ public:
     ~CSoundCue();
 
     void Init();
-    void Stop(int bImmediate);
+    void Stop(BOOL bImmediate);
     float GetMaxDistance(int* pOutOfRange);
     void Mute();
     void SetPosition(Vector vPosition);
-    BOOL LoadLip(int bNext);
+    BOOL LoadLip(BOOL bNext);
     void SetLip(unsigned long nSpeakerId, const CExoString& sLip, int nLanguage) // PC 0x004D8E80
     {
         m_nSpeakerId = nSpeakerId;
@@ -533,9 +533,9 @@ public:
     CSoundBank* m_pSoundBank;               // +4
     _PCSoundCue* m_pCue;                    // +8
     unsigned int m_nCue;                    // +12
-    int m_bStarting;                        // +16, name inferred: tested with m_bPlaying before a cue is played
-    int m_bMuted;                           // +20
-    int m_bPlaying;                         // +24
+    BOOL m_bStarting;                        // +16, name inferred: tested with m_bPlaying before a cue is played
+    BOOL m_bMuted;                           // +20
+    BOOL m_bPlaying;                         // +24
     unsigned int m_nSourceIndex;            // +28, its place in the cues of its source
     CVOSoundBank* m_pVOSoundBank;           // +32
     float m_fVolume;                        // +36
@@ -543,13 +543,13 @@ public:
     unsigned long m_nSpeakerId;             // +44
     CExoString m_sLip;                      // +48
     int m_nLanguage;                        // +60, name inferred: goes with the name of the lip data
-    int m_bCutsceneNotification;            // +64
+    BOOL m_bCutsceneNotification;            // +64
     unsigned int m_nCutsceneLip;            // +68
     CLIP* m_pLip;                           // +72
     CBIP* m_pBip;                           // +76
     CLIP* m_pNextLip;                       // +80
     CBIP* m_pNextBip;                       // +84
-    int m_bNextLip;                         // +88
+    BOOL m_bNextLip;                         // +88
 };
 
 // An environment of the sound card (48 bytes)
@@ -583,7 +583,7 @@ public:
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     void AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
     void DoXACTWork();
-    void Update(CAurCamera* pCamera, int bPaused);
+    void Update(CAurCamera* pCamera, BOOL bPaused);
     void ActivateUpdateThread();
     void DeactivateUpdateThread();
     void SetListenerPosition(Vector vPosition);
@@ -592,21 +592,21 @@ public:
     CSoundCueBank* GetSoundCueBank(const CExoString& sCue);
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
     CSoundBank* GetSoundBank(unsigned int nSoundBank);
-    void InitMusic(int bMiniGame);
-    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nFlags, int bPaused, int bLooping);
+    void InitMusic(BOOL bMiniGame);
+    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nFlags, BOOL bPaused, BOOL bLooping);
     BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned int nFlags);
     void LoadCutsceneLipList(const CExoString& sArea);
-    void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
-    BOOL ActivateSoundBank(const CExoString& sBank, int bActivate);
-    BOOL ActivateWaveBank(const CExoString& sBank, int bActivate);
-    void DeactivateSlowMode(int bFade, int bImmediate);
-    void Pause(int bAll);
+    void ActivateSlowMode(float fPitch, BOOL bFade, BOOL bImmediate);
+    BOOL ActivateSoundBank(const CExoString& sBank, BOOL bActivate);
+    BOOL ActivateWaveBank(const CExoString& sBank, BOOL bActivate);
+    void DeactivateSlowMode(BOOL bFade, BOOL bImmediate);
+    void Pause(BOOL bAll);
     void Resume();
-    void HeadphoneSupport(int bHeadphones);
+    void HeadphoneSupport(BOOL bHeadphones);
     BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void SetMusicVariation(int nVariation) { m_nMusicVariation = nVariation; }
-    void SetMusicState(unsigned short nState, int bImmediate, int bForce);
+    void SetMusicState(unsigned short nState, BOOL bImmediate, BOOL bForce);
     void SetNormalMusicState(unsigned short nState);
     void SetCombatMusicState(unsigned short nState);
     // PC 0x004E5FA0
@@ -623,7 +623,7 @@ public:
     BOOL GetSlowMode() { return m_bSlowMode; } // name inferred
     BOOL LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip);
     void GetCutsceneLip(unsigned int nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker);
-    void Stop2DCue(CSoundCue* pCue, int bImmediate);
+    void Stop2DCue(CSoundCue* pCue, BOOL bImmediate);
     void RemoveFromMutedLoopingList(CSoundSource* pSource);
     void AddToMutedLoopingList(CSoundSource* pSource);
     CSoundVoice* GetFreeVoice();
@@ -639,14 +639,14 @@ public:
     }
     void PauseAmbient_Combat();
     void ResumeAmbient_Combat();
-    void StopCombatMusic(int bVictory);
+    void StopCombatMusic(BOOL bVictory);
     void SetInteractiveAudioVariable(unsigned int nVariable, unsigned short nValue);
     // PC 0x004E5FC0
     void StartCombatMusic() { SetMusicState(m_nCombatMusicState, FALSE, FALSE); }
     // PC 0x00676770
     Vector GetListenerPosition() { return m_vListenerPosition; }
 
-    int m_bUpdateThreadStopped;             // +0
+    BOOL m_bUpdateThreadStopped;             // +0
     CSoundVoice m_aVoices[SOUND_NUM_VOICES]; // +4
     CExoArrayList<CSoundSource*> m_lMutedLoopingSources; // +516
     CExoArrayList<_PCSoundWait*> m_lInterruptedCues; // +528, name inferred: played again when the audio starts
@@ -657,7 +657,7 @@ public:
     CExoArrayList<CSoundBank*> m_lReserved572; // +572, not named yet: the banks of the cues in m_lReserved560
     CExoArrayList<CSoundSource*> m_lOneShotSources; // +584
     CExoArrayList<CSoundFade*> m_lSoundFades; // +596
-    int m_bAudioStarted;                    // +608
+    BOOL m_bAudioStarted;                    // +608
     unsigned char m_pReserved612[4];        // +612, not named yet
     Vector m_vListenerPosition;             // +616
     Vector m_vListenerFront;                // +628
@@ -679,24 +679,24 @@ public:
     CWaveBank* m_pBlankWaveBank;            // +704
     unsigned int m_nNumSoundBanks;          // +708
     unsigned int m_nNumWaveBanks;           // +712
-    int m_bSlowModeStarting;                // +716
-    int m_bSlowModeEnding;                  // +720
-    int m_bSlowMode;                        // +724
+    BOOL m_bSlowModeStarting;                // +716
+    BOOL m_bSlowModeEnding;                  // +720
+    BOOL m_bSlowMode;                        // +724
     unsigned long m_nSlowModeCalendarDay;   // +728
     unsigned long m_nSlowModeTimeOfDay;     // +732
     unsigned long m_nSlowModeTime;          // +736, the milliseconds the change takes
     float m_fSlowModePitch;                 // +740
     float m_fSlowModeTargetPitch;           // +744
-    int m_bSlowModeFade;                    // +748
+    BOOL m_bSlowModeFade;                    // +748
     unsigned short m_nMusicState;           // +752
     unsigned short m_nCombatMusicState;     // +754
     int m_nMusicVariation;                  // +756
     unsigned char m_pReserved760[4];        // +760, not named yet
     int m_nPauseCount;                      // +764
-    int m_bAmbientPaused;                   // +768
+    BOOL m_bAmbientPaused;                   // +768
     int m_nMusicPauseCount;                 // +772
-    int m_bForceMusicState;                 // +776
-    int m_bDisableMusicStateChanges;        // +780
+    BOOL m_bForceMusicState;                 // +776
+    BOOL m_bDisableMusicStateChanges;        // +780
     int m_nEnvironment;                     // +784
     int m_nAreaEnvironment;                 // +788, of the trigger the player stands in
     int m_nReserved792;                     // +792, not named yet
@@ -709,7 +709,7 @@ public:
     unsigned int m_nObstructionTime;        // +820, spent on the obstruction in this update
     unsigned int m_nObstructionVoice;       // +824, the voice the next update starts with
     int m_nObstructionStep;                 // +828
-    int m_bReserved832;                     // +832, not named yet: the sounds stay paused while it is set
+    BOOL m_bReserved832;                     // +832, not named yet: the sounds stay paused while it is set
     CExoArrayList<CSoundCue*> m_l2DSoundCues; // +836
     CSoundCue m_cMusicCue;                  // +848
     unsigned long m_nFadeOutSound;          // +940, the music that fades out
@@ -723,7 +723,7 @@ public:
     unsigned long m_nFadeInEnd;             // +972
     CSoundCue m_cCutsceneCue;               // +976
     unsigned int m_nNumCutsceneLipLists;    // +1068
-    int m_bCutsceneSoundReady;              // +1072
+    BOOL m_bCutsceneSoundReady;              // +1072
     float m_fCutsceneSoundTime;             // +1076
     CCutsceneLipList* m_pCutsceneLipLists;  // +1080
     CCutsceneLipList* m_pCutsceneLipList;   // +1084, of the cutscene playing
@@ -749,30 +749,30 @@ public:
     // PC 0x006767E0
     virtual CSoundCue* GetSoundCue(unsigned long nCue) { return m_pSoundCue; }
     virtual void RemoveSoundCue(unsigned long nCue);
-    virtual void StopAllCues(int bImmediate);
+    virtual void StopAllCues(BOOL bImmediate);
     virtual ~CSoundSource();
     virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
-    virtual void HandleMute(int bMute);
+    virtual void HandleMute(BOOL bMute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual BOOL IsGameObject() { return FALSE; }
     virtual void SlowModePitchShift();
     virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
 
-    void ClearVoice(int bStop);
+    void ClearVoice(BOOL bStop);
     BOOL GetWithinRangeOfListener();
     BOOL GetCueWithinRangeOfListener(CSoundCue* pCue);
     BOOL CheckNotication(const _PCSoundCue* pCue, long nNotification, CSoundCue* pSoundCue);
     void SetParameterControl(CSoundCue* pCue, CExoString sParameter, float fValue);
     void UpdatePosition(Vector vPosition);
     void CleanUp();
-    void CalculateObstruction(int bForce);
+    void CalculateObstruction(BOOL bForce);
     BOOL AssignVoice();
-    BOOL PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, float fVolume, int bLoop);
+    BOOL PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, float fVolume, BOOL bLoop);
     void PlayOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void UnMuteSoundCue(CSoundCue* pCue);
-    void StopCue(CSoundCue* pCue, int bImmediate);
+    void StopCue(CSoundCue* pCue, BOOL bImmediate);
 
-    int m_bMuted;                           // +4
+    BOOL m_bMuted;                           // +4
     CSoundVoice* m_pVoice;                  // +8
     float m_fMaxDistance;                   // +12
     int m_nVoice;                           // +16
@@ -787,6 +787,6 @@ extern CExoSound* g_pExoSound;
 extern bool g_bMuteAllSounds;
 extern bool EnvironmentalFXEnabled;
 extern bool bPlayingWaitSounds;
-extern int g_bInConversation;
+extern BOOL g_bInConversation;
 
 #endif

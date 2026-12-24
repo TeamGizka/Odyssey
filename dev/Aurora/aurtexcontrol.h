@@ -43,7 +43,7 @@ public:
 
     CAurTexture* m_pTexture;
     int m_nLastUpdate;
-    int m_bDistort;
+    BOOL m_bDistort;
     int m_nDistortAngle;
     float m_fDistortAmplitude;
     float m_fDistortSpeed;

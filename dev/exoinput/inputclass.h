@@ -79,8 +79,8 @@ public:
         float m_fValue;                     // +0, an axis
     };
     int m_nHoldTime;                        // +4, the milliseconds it is held
-    int m_bReleased;                        // +8, let go after a short time
-    int m_bOpposite;                        // +12, both keys of the axis were down
+    BOOL m_bReleased;                        // +8, let go after a short time
+    BOOL m_bOpposite;                        // +12, both keys of the axis were down
     unsigned long m_nReleaseTime;           // +16
     int m_nNumTaps;                         // +20, the taps in a row
     int m_nLastValue;                       // +24, of the control when it was let go

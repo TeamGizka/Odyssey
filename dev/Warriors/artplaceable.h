@@ -147,11 +147,11 @@ public:
     virtual ~CArtPlaceable();
 
     virtual void CreateStaticCResObject();
-    virtual BOOL LabelCanActivate(int bCanActivate);
+    virtual BOOL LabelCanActivate(BOOL bCanActivate);
     virtual void Hilite();
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    virtual void Deactivate(int bKeepActive);
+    virtual void Deactivate(BOOL bKeepActive);
     virtual void Unhilite();
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects();
     virtual CGameObject_Effects* GetCGameObject_Effects();
@@ -179,7 +179,7 @@ public:
     int CanUse(char* sUse);
     const CExoString& GetState();
     const CExoString& GetPreviousState();
-    const CExoString& GetUse(int bFirst);
+    const CExoString& GetUse(BOOL bFirst);
     int Use(char* sUse, unsigned long oidUser, bool bForce);
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
     CWalkToPoint* GetNearestWalkTo(Vector vPosition);
@@ -188,7 +188,7 @@ public:
     void HandleOnUse();
     void AnimateCreature(CCreature* pCreature, int nUse);
     BOOL SameCombatArea(CArtPlaceable* pPlaceable);
-    BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect);
+    BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, BOOL bNoIntersect);
     BOOL GetDisableAutoUse();
     static void SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused);
     static void AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused);
@@ -233,7 +233,7 @@ public:
     int m_nNextUse;                         // +968, the use GetUse gives next
     CResArtPlaceable* m_pResArtPlaceable;   // +972, the state machine resource GetIsOpen reads
     CResRef m_cFSM;                         // +976, the state machine of the placeable
-    int m_bPowerUpsSpawned;                 // +992
+    BOOL m_bPowerUpsSpawned;                 // +992
     int m_nCanActivate;                     // +996, which floating image LabelCanActivate shows, or CAN_ACTIVATE_NOT_SET
     int m_nHiliteFloaty;                    // +1000
     int m_nNearestWalkTo;                   // +1004
@@ -246,7 +246,7 @@ public:
     CObjectId m_oidLastHostile;             // +1056
     CObjectId m_oidLastDisarmed;            // +1060
     CObjectId m_oidKiller;                  // +1064
-    int m_bHasPowerUps;                     // +1068
+    BOOL m_bHasPowerUps;                     // +1068
     int m_nGold;                            // +1072
     unsigned int m_nUniqueId;               // +1076
     int m_nKeyItemId;                       // +1080, the item that unlocks it
@@ -254,8 +254,8 @@ public:
     CExoLocString m_lsFullName;             // +1088
     CWalkToPoint* m_pWalkToPoint;           // +1108, the point the floating text stands at
     CGameObject_Inventory m_cInventory;     // +1112
-    int m_bLocked;                          // +1132
-    int m_bTrapped;                         // +1136
+    BOOL m_bLocked;                          // +1132
+    BOOL m_bTrapped;                         // +1136
     CObjectId m_oidLastLockedBy;            // +1140
     CObjectId m_oidLastUnlockedBy;          // +1144
     CObjectId m_oidOwner;                   // +1148
@@ -263,18 +263,18 @@ public:
     CSoundCue m_cStateSound;                // +1164
     CExoLocString m_lsAreaTransition;       // +1256, the text of the area the placeable leads to
     CTriggerList* m_pTriggerList;           // +1276
-    int m_bTransparent;                     // +1280
-    int m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
-    int m_bFlashOnSelected;                 // +1288
+    BOOL m_bTransparent;                     // +1280
+    BOOL m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
+    BOOL m_bFlashOnSelected;                 // +1288
     bool m_bSignalStateChange;              // +1292, Use is to signal the state it ends in
     int m_nPreviousState;                   // +1296
     bool m_bHilited;                        // +1300
     float m_fPowerUpTime;                   // +1304, the seconds until its items lie on the ground
-    int m_bInUseRange;                      // +1308
+    BOOL m_bInUseRange;                      // +1308
     Vector m_vGlowColor;                    // +1312
     int m_nGlowDirection;                   // +1324
     class CGridPatch* m_pBackupPatch;       // +1328, what the hex grid costs while the patch is off
-    int m_bAutoUsePending;                  // +1332, a door waits until nobody stands in it
+    BOOL m_bAutoUsePending;                  // +1332, a door waits until nobody stands in it
     float m_fAutoUseTime;                   // +1336
     CSoundCue m_cLockedSound;               // +1340
     float GetDefaultAlpha() { return m_fDefaultAlpha; }
@@ -285,7 +285,7 @@ public:
             m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha();
         }
     }
-    int m_bStatueEye;                       // +1432, the tag is j08p_righteye or j08p_lefteye
+    BOOL m_bStatueEye;                       // +1432, the tag is j08p_righteye or j08p_lefteye
     float m_fDefaultAlpha;                  // +1436
     CCrustEffect* m_pCrustEffect;           // +1440
     unsigned char m_pReserved1444[4];       // +1444, not named yet

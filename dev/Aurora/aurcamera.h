@@ -223,7 +223,7 @@ public:
     int m_nViewPortY;
     int m_nViewPortWidth;
     int m_nViewPortHeight;
-    int m_bViewVolumeSet;
+    BOOL m_bViewVolumeSet;
     List<Plane> m_lstViewVolume;
 
     Plane m_planeFadePerpendicular;

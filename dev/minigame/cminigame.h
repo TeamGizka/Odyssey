@@ -161,7 +161,7 @@ public:
     CVOSoundBank* m_pVOSoundBank;           // +134624
     CSoundCue m_cVOCue;                     // +134628
     CAurObject* m_pCameraTracker;           // +134720
-    int m_bTwoPlayers;                      // +134724
+    BOOL m_bTwoPlayers;                      // +134724
     float m_fCameraAngle;                   // +134728
     float m_fPlaneHeight;                   // +134732
     float m_fTargetPlaneHeight;             // +134736
@@ -184,7 +184,7 @@ public:
     unsigned char m_pReserved175016[8];     // +175016, not named yet
     CMiniGameStats m_cStats;                // +175024
     CResRef m_cEndMovie;                    // +175104
-    int m_bEndMovieStarted;                 // +175120
+    BOOL m_bEndMovieStarted;                 // +175120
     CMGSpecials* m_pSpecials;               // +175124
     List<CMGDamageBark> m_lstDamageBarks;   // +175128
     int m_nCombatMusic;                     // +175140

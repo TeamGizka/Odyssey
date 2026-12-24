@@ -181,8 +181,8 @@ public:
     float m_fDurationMod;                   // +176, GFF DurationMult
     float m_fRangeMod;                      // +180, scales the range of a move's spell
     float m_fAreaMod;                       // +184, GFF AOEMult
-    int m_bFillByChoices;                   // +188, GFF FillByChoices
-    int m_bFirstLoad;                       // +192, GFF FirstLoad
+    BOOL m_bFillByChoices;                   // +188, GFF FillByChoices
+    BOOL m_bFirstLoad;                       // +192, GFF FirstLoad
     int GetFirstLoad() const { return m_bFirstLoad; }
 };
 
@@ -248,7 +248,7 @@ public:
     BOOL LoadWeapon();
     BOOL FreeWeapon();
     float* GetStatRef(int nStat);
-    void ModStat(int nStat, float fAmount, int bBase);
+    void ModStat(int nStat, float fAmount, BOOL bBase);
     void ModifyResistanceBasedOnAppearance(int nAppearance);
     int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
     BOOL LoadWeaponDefinition();

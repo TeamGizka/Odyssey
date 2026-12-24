@@ -29,8 +29,8 @@ public:
 
     int Build(CAnimBase* pAnimBase);
     int BuildUnknown(PartCollision* pPart);
-    int BuildUnknown(Gob* pModel, int bSort);
-    int BuildUnknown(CAnimBase* pAnimBase, int bSort);
+    int BuildUnknown(Gob* pModel, BOOL bSort);
+    int BuildUnknown(CAnimBase* pAnimBase, BOOL bSort);
     void FreeWeapons();
     void SetAppendages(CCdTree* pTrees, int nTrees);
     void AddAppendages(CCdTree* pTrees, int nTrees);

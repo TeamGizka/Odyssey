@@ -13,19 +13,19 @@
 class CAutoRimLoader
 {
 public:
-    CAutoRimLoader(CExoString sFileName, int bBackgroundLoad);
+    CAutoRimLoader(CExoString sFileName, BOOL bBackgroundLoad);
     ~CAutoRimLoader();
 
     void CompleteLoad();
 
-    int m_bBackgroundLoad;                  // +0
+    BOOL m_bBackgroundLoad;                  // +0
     CExoString m_sFileName;                 // +4
 };
 
 class CAutoFullscreenGuiRimLoader
 {
 public:
-    CAutoFullscreenGuiRimLoader(int bBackgroundLoad);
+    CAutoFullscreenGuiRimLoader(BOOL bBackgroundLoad);
     ~CAutoFullscreenGuiRimLoader();
 
     void CompleteLoad();

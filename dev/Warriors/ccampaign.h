@@ -141,7 +141,7 @@ public:
     CCampaign();
     ~CCampaign();
     int Load(const CExoString& sName);
-    static int CopyToInProgress(const CExoString& sName, int bCopy);
+    static int CopyToInProgress(const CExoString& sName, BOOL bCopy);
     BOOL LoadCampaignData(CResGFF* pGFF, const CExoString& sName);
     void SetMostRecentSavegame(char* sName);
     int LoadJadeMaster(const CExoString& sName);
@@ -168,9 +168,9 @@ public:
     void UpdateCamera();
     void CutsceneUnloadAnimatedCamera();
     void Update();
-    void CutsceneWaitOnSoundReady(int bWait);
+    void CutsceneWaitOnSoundReady(BOOL bWait);
     int GetAreaNumberByTag(const CExoString& sTag);
-    void EndCutscene(int bClearActions, int bConversation, int bKeepCamera);
+    void EndCutscene(BOOL bClearActions, BOOL bConversation, BOOL bKeepCamera);
     void SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef);
     unsigned long GetHintsUsedByTag(const CExoString& sTag);
     void CreateStaticCResObjects(unsigned int nObjectType);
@@ -184,13 +184,13 @@ public:
     void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission);
     void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     int GetLoadMovieID();
-    void GetSavedGameImage(int bFullScreen, int bNow);
+    void GetSavedGameImage(BOOL bFullScreen, BOOL bNow);
     void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
     void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
     void ClearTagLookup();
     unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType);
-    void StartCutscene(CObjectId oidConversationOwner, int bConversation, int bScript, float fSnapAngle, float fSnapRange, int bEnableInput);
+    void StartCutscene(CObjectId oidConversationOwner, BOOL bConversation, BOOL bScript, float fSnapAngle, float fSnapRange, BOOL bEnableInput);
     CCutsceneCamera* GetCutsceneCameraBehavior();
     void CutscenePauseConversation();
     void CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation);
@@ -208,8 +208,8 @@ public:
     void CutscenePropDetach(CExoString& sPropTag);
     void CutscenePropSetPosition(CExoString& sPropTag, Vector vPosition);
     void CutscenePropSetOrientation(CExoString& sPropTag, const Quaternion& qOrientation);
-    void CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping);
-    void CutsceneEnableAllTriggers(int bEnable);
+    void CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, BOOL bLooping);
+    void CutsceneEnableAllTriggers(BOOL bEnable);
     void SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint);
     int PolymorphPlayerToHenchman(int nHenchman);
     int ImportPlayer(CExoString& sFileName, int nPolymorph);
@@ -248,16 +248,16 @@ public:
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
     int m_nReserved364;                     // +364, not named yet
-    int m_bAutoSavePlotPoint;               // +368
-    int m_bAutoSave;                        // +372
-    int m_bPendingNewArea;                  // +376
+    BOOL m_bAutoSavePlotPoint;               // +368
+    BOOL m_bAutoSave;                        // +372
+    BOOL m_bPendingNewArea;                  // +376
     CExoLocString m_lsAutoSavePlotPointName;    // +380
     CResRef m_cAutoSaveImage;               // +400
     int m_nReserved416;                     // +416, the chapter (GetChapter/SetChapter)
     int m_nPendingArea;                     // +420
     CExoString m_sPendingAreaTag;           // +424
     CExoString m_sPendingWayPoint;          // +436
-    int m_bLoadedFromAreaTransition;        // +448
+    BOOL m_bLoadedFromAreaTransition;        // +448
     int m_nLoadSteps;                       // +452
     int m_nLoadStep;                        // +456
     int m_nReserved460;                     // +460, not named yet
@@ -277,9 +277,9 @@ public:
     Part* m_pAnimatedCameraHook;            // +520
     CExoString m_sAnimatedCameraModel;      // +524
     float m_fAnimatedCameraTime;            // +536
-    int m_bAnimatedCameraPausedConversation;    // +540
+    BOOL m_bAnimatedCameraPausedConversation;    // +540
     CExoArrayList<CAreaCache> m_aAreaCache; // +544
-    int m_bPlayerIsDeadTimer;               // +556
+    BOOL m_bPlayerIsDeadTimer;               // +556
     unsigned __int64 m_nPlayerIsDeadTime;   // +560
     CInputTypeManager* m_pMiniGameInput;    // +568
     CInputTypeManager* m_pCutsceneInput;    // +572
@@ -293,19 +293,19 @@ public:
     int m_nRunningRegisteredScript;         // +780
     CCutsceneStuntModelManager* m_pStuntModelManager;   // +784
     CCombatRetryData* m_pCombatRetryData;   // +788
-    int m_bCombatStyleShoutOverride;        // +792
+    BOOL m_bCombatStyleShoutOverride;        // +792
     int m_nCountYPound;                     // +796
     int m_nInGameLoopTab;                   // +800
     unsigned long m_oidLastConversationSpeaker; // +804
     CExoString m_sMostRecentSavePath;       // +808
     CExoString m_sMostRecentSave;           // +820
     int m_nDialogShotConstraint;            // +832
-    int m_bWaitOnSoundReady;                // +836
+    BOOL m_bWaitOnSoundReady;                // +836
     unsigned __int64 m_nWaitOnSoundReadyTime;   // +840
     int m_nLoadType;                        // +848, CAMPAIGN_LOAD_
-    int m_bImportedPlayer;                  // +852
+    BOOL m_bImportedPlayer;                  // +852
 };
 
-extern int g_bInHenchmanPolymorph;
+extern BOOL g_bInHenchmanPolymorph;
 
 #endif

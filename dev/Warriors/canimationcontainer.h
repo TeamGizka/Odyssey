@@ -24,18 +24,18 @@ struct CAnimationStruct
     int m_nNeutralVersion;                  // +20, what plays instead in the neutral combat walk
     int m_nInjuredVersion;                  // +24, what plays instead when badly injured
     int m_nPriorityType;                    // +28
-    int m_bLooping;                         // +32
-    int m_bNoLookAt;                        // +36
-    int m_bReserved40;                      // +40, not named yet
-    int m_bReserved44;                      // +44, not named yet
+    BOOL m_bLooping;                         // +32
+    BOOL m_bNoLookAt;                        // +36
+    BOOL m_bReserved40;                      // +40, not named yet
+    BOOL m_bReserved44;                      // +44, not named yet
     int m_nReserved48;                      // +48, not named yet
     int m_nModFlags;                        // +52
     int m_nNextModification;                // +56
     int m_nNextTwitchAnim;                  // +60
     float m_fTwitchWeight;                  // +64
-    int m_bTwitchOverplayed;                // +68
+    BOOL m_bTwitchOverplayed;                // +68
     float m_fMoveSpeedFactor;               // +72
-    int m_bIgnoreWalkmesh;                  // +76
+    BOOL m_bIgnoreWalkmesh;                  // +76
 };
 
 struct CTwitchGroupStruct
@@ -54,7 +54,7 @@ public:
     void Load();
 
     int GetTwitchOverplayed(int nAnimation);
-    void SetTwitchOverplayed(int nAnimation, int bOverplayed);
+    void SetTwitchOverplayed(int nAnimation, BOOL bOverplayed);
 
     int ConvertAnimVersion(int nAnimation, CCreature* pCreature);
     CExoString& GetAnimName(int nAnimation, CCreature* pCreature);

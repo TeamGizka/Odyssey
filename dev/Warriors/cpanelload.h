@@ -65,7 +65,7 @@ public:
 
     CGuiLabel m_lblPicture;                 // +5404
     CGuiButton m_btnReverse;                // +5900
-    int m_bSortAscending;                   // +6608
+    BOOL m_bSortAscending;                   // +6608
     CGuiButton m_btnLoad;                   // +6612
     CGuiButton m_btnBack;                   // +7320
     CGuiButton m_btnDelete;                 // +8028
@@ -117,7 +117,7 @@ public:
     void OnBackButton(CGuiControl* pControl, long nParam);
     void CreateNewSaveName();
     void LoadGames(CGuiListBox* pListBox);
-    static int ValidateFile(const CExoString& sFileName, int bWriteImage);
+    static int ValidateFile(const CExoString& sFileName, BOOL bWriteImage);
 
     CGuiButton m_btnSave;                   // +212
     CGuiButton m_btnDelete;                 // +920
@@ -138,8 +138,8 @@ public:
     CExoString m_sOldSaveName;              // +6880
     const wchar_t* m_sFileName;             // +6892
     CExoString m_sNewSaveName;              // +6896
-    int m_bSortAscending;                   // +6908
-    int m_bWarnFull;                        // +6912
+    BOOL m_bSortAscending;                   // +6908
+    BOOL m_bWarnFull;                        // +6912
 };
 
 #endif

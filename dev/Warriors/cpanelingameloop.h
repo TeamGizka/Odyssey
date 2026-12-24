@@ -60,7 +60,7 @@ public:
     CGuiPanel* GetCurrentPage();
     void CheckIfScrollingIsNeeded();
     void MoveAndShowTabName(int nTab);
-    void LockCurrentPage(int bLock);
+    void LockCurrentPage(BOOL bLock);
     static void SetCurrentTab(int nTab);
     int GetIndexOfPage(unsigned long nStrRef);
     void SetUpJournalPulse();
@@ -94,10 +94,10 @@ public:
     int m_nSelectedTab;                     // +212
     float m_fScrollTime;                    // +216
     float m_fScrollDelay;                   // +220
-    int m_bLocked;                          // +224
+    BOOL m_bLocked;                          // +224
     CGamePause m_cGamePause;                // +228
     CExoString m_sExitScript;               // +232
-    int m_bWaitingForFade;                  // +244
+    BOOL m_bWaitingForFade;                  // +244
     CAutoFullscreenGuiRimLoader m_cRimLoader;   // +248
     CExoString m_sWorldMapArea;             // +252
     CGuiLabel m_lblUnused264;               // +264

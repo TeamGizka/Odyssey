@@ -26,7 +26,7 @@ struct COleRecord
     long m_nType;
     long m_nNumBlocks;
     long* m_pBlocks;
-    int m_bBigBlock;
+    BOOL m_bBigBlock;
 };
 
 class COleReader

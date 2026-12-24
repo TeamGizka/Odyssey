@@ -117,7 +117,7 @@ public:
         m_nReserved104 = 0;
     }
 
-    int m_bFromMiniGame;                    // +100
+    BOOL m_bFromMiniGame;                    // +100
     int m_nReserved104;                     // +104, not named yet
 };
 

@@ -54,10 +54,10 @@ public:
     virtual void AddSoundCue(CSoundCue* pCue);
     virtual CSoundCue* GetSoundCue(unsigned long nCue);
     virtual void RemoveSoundCue(unsigned long nCue);
-    virtual void StopAllCues(int bFade);
+    virtual void StopAllCues(BOOL bFade);
     virtual ~CGameObject_SoundSource();
     virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
-    virtual void HandleMute(int bUnmute);
+    virtual void HandleMute(BOOL bUnmute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual void SlowModePitchShift();
     virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
@@ -68,7 +68,7 @@ public:
     void UpdatePosition();
     BOOL SetSoundSet(const CExoString& sSoundSet);
     void DisableSoundSet(unsigned long nDisable);
-    void PlaySoundSet(const CExoString& sEntry, int bInterrupt, int nPriority);
+    void PlaySoundSet(const CExoString& sEntry, BOOL bInterrupt, int nPriority);
     void PlaySoundSet(int nEntry);
     BOOL PlayVOCue(CVOSoundBank* pBank, CSoundCue* pCue, const CExoString& sCue, int* pPlaying);
     CSoundCue* PublicGetSoundCue(unsigned long nCue);

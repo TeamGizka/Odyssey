@@ -34,17 +34,17 @@ public:
     virtual void OnUp(CGuiControl* pControl, long nParam) = 0;
     virtual void OnDown(CGuiControl* pControl, long nParam) = 0;
     virtual void OnStyleKey(CGuiControl* pControl, long nParam) = 0;
-    virtual void SetupIcons(int bForce) = 0;
-    virtual void SetToStyleId(unsigned int nStyleId, int bInstant) = 0;
+    virtual void SetupIcons(BOOL bForce) = 0;
+    virtual void SetToStyleId(unsigned int nStyleId, BOOL bInstant) = 0;
     virtual void SetActiveToFirst() = 0;
-    virtual void PerformAction(unsigned char nSlot, int bForce);
+    virtual void PerformAction(unsigned char nSlot, BOOL bForce);
     virtual CGuiExtent* GetStyleNameExtent() = 0;
-    virtual void ShowStyleName(int bShow) = 0;
-    virtual void SetChiStyleGood(int bGood) {}
-    virtual void SetFocusStyleGood(int bGood) {}
+    virtual void ShowStyleName(BOOL bShow) = 0;
+    virtual void SetChiStyleGood(BOOL bGood) {}
+    virtual void SetFocusStyleGood(BOOL bGood) {}
     virtual int GetTopOfStyleName() = 0;
     virtual void ResyncToPlayer() = 0;
-    virtual void SetToImprovWeaponMode(int bImprovWeapon) = 0;
+    virtual void SetToImprovWeaponMode(BOOL bImprovWeapon) = 0;
 };
 
 // What a style of the panel costs, and whether the player is short of it.
@@ -60,8 +60,8 @@ struct CStyleRequirement
 
     int m_nFocus;
     int m_nChi;
-    int m_bLowChi;
-    int m_bLowFocus;
+    BOOL m_bLowChi;
+    BOOL m_bLowFocus;
 };
 
 class CPanelCombatStyleSelector1 : public CPanelCombatStyleSelector
@@ -76,15 +76,15 @@ public:
     virtual void OnUp(CGuiControl* pControl, long nParam);
     virtual void OnDown(CGuiControl* pControl, long nParam);
     virtual void OnStyleKey(CGuiControl* pControl, long nParam);
-    virtual void SetupIcons(int bForce);
-    virtual void SetToStyleId(unsigned int nStyleId, int bInstant);
+    virtual void SetupIcons(BOOL bForce);
+    virtual void SetToStyleId(unsigned int nStyleId, BOOL bInstant);
     virtual void SetActiveToFirst();
-    virtual void PerformAction(unsigned char nSlot, int bForce);
+    virtual void PerformAction(unsigned char nSlot, BOOL bForce);
     virtual CGuiExtent* GetStyleNameExtent();
-    virtual void ShowStyleName(int bShow);
+    virtual void ShowStyleName(BOOL bShow);
     virtual int GetTopOfStyleName();
     virtual void ResyncToPlayer();
-    virtual void SetToImprovWeaponMode(int bImprovWeapon);
+    virtual void SetToImprovWeaponMode(BOOL bImprovWeapon);
 
     int DirectionOfStyle(unsigned int nStyleId);
     BOOL IsIconDisabled(int nStyleId);
@@ -95,12 +95,12 @@ public:
     CGuiLabel* GetDirectionLabel(int nDirection);
     void ActivateDirectionCombat(int nDirection);
     void ActivateDirectionExplore(int nDirection);
-    void ShowCross(int bShow);
+    void ShowCross(BOOL bShow);
     void ActivateDirection(int nDirection);
     void SetupDirection(int nDirection);
     void SetAllControlsAlpha(float fAlpha);
     void HandleDirectionPress(int nDirection);
-    void OnLeftWork(CGuiControl* pControl, long nParam, int bForce);
+    void OnLeftWork(CGuiControl* pControl, long nParam, BOOL bForce);
 
     CGuiLabel m_lblStyleName;               // +212
     CGuiLabel m_lblFlash;                   // +708
@@ -116,14 +116,14 @@ public:
     CGuiLabel m_lblUp;                      // +4700
     CGuiLabel m_lblDown;                    // +5196
     CGuiLabel m_lblExploreDir;              // +5692
-    int m_bSetupPending;                    // +6188, the icons are set up when the panel is seen
+    BOOL m_bSetupPending;                    // +6188, the icons are set up when the panel is seen
     int m_nPendingName;                     // +6192, the style to name once there is a player
     float m_fHeldTime;                      // +6196
     float m_fActionDelay;                   // +6200
-    int m_bHeld;                            // +6204
+    BOOL m_bHeld;                            // +6204
     int m_nDirection;                       // +6208
     int m_nCurrentStyle;                    // +6212
-    int m_bIconsChanged;                    // +6216
+    BOOL m_bIconsChanged;                    // +6216
     CStyleRequirement m_aRequirements[STYLEMAPPING_NUM_SLOTS]; // +6220
     float m_fControlsAlpha;                 // +6380
 

@@ -44,7 +44,7 @@ public:
         unsigned int m_nHelpStrRef;
     };
 
-    CPanelMenu(CManagerWarriors* pManager, int bSkipIntro);
+    CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro);
     virtual ~CPanelMenu();
     virtual void PostCreation();
     virtual void Update(float fElapsed);
@@ -53,13 +53,13 @@ public:
     void OnQuitConfirmation(CGuiControl* pControl, long nParam);
     void OnNewGameConfirmation(CGuiControl* pControl, long nParam);
     void StartNewGame();
-    void ShowTitleControls(int bShow);
+    void ShowTitleControls(BOOL bShow);
     void OnDiskFullConfirm(CGuiControl* pControl, long nParam);
     CExoString GetRoomToLoad();
     void ReloadRoomParameters();
     void Exit(CGuiControl* pControl, long nParam);
     void OnControlSelect(CGuiControl* pControl, long nParam);
-    void ShowMenu(int bShow, float fDelay);
+    void ShowMenu(BOOL bShow, float fDelay);
     void LoadRoom();
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void InitMenuItems();
@@ -76,11 +76,11 @@ public:
     CGuiLabel m_lblUnused4048;              // +4048, never loaded
     CGui3DSceneView m_cSceneView;           // +4544
     CRoom* m_pRoom;                         // +4700
-    int m_bMenuShown;                       // +4704
-    int m_bDiskSpaceChecked;                // +4708
-    int m_bStartingNewGame;                 // +4712
+    BOOL m_bMenuShown;                       // +4704
+    BOOL m_bDiskSpaceChecked;                // +4708
+    BOOL m_bStartingNewGame;                 // +4712
     CResRef m_cListBackground;              // +4716
-    int m_bSkipIntro;                       // +4732
+    BOOL m_bSkipIntro;                       // +4732
 };
 
 #endif

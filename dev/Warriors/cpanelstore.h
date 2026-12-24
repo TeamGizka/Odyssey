@@ -62,7 +62,7 @@ public:
     void OnY(CGuiControl* pControl, long nParam);
     void OnB(CGuiControl* pControl, long nParam);
 
-    int m_bMadeHelpBar;                     // +212
+    BOOL m_bMadeHelpBar;                     // +212
     CGuiButton m_btnPurchase;               // +216
     CGuiButton m_btnD;                      // +924
     CGuiButton m_btnInv;                    // +1632

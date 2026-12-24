@@ -110,7 +110,7 @@ public:
     {
         m_cExtent = cExtent;
     }
-    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound)
+    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
     {
     }
     virtual CGuiPanel* AsCGuiPanel()
@@ -184,7 +184,7 @@ public:
     }
     virtual void Draw(float fElapsed);
     virtual void Update(float fElapsed);
-    virtual void SetActive(int bActive)
+    virtual void SetActive(BOOL bActive)
     {
         m_bActive = bActive;
     }
@@ -245,20 +245,20 @@ public:
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
     int GetEnabled() { return m_bEnabled; }
-    void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; }
-    void SetMouseFlags(int bIgnoreMouse, int bMouseClicks)
+    void SetEnabledFlag(BOOL bEnabled) { m_bEnabled = bEnabled; }
+    void SetMouseFlags(BOOL bIgnoreMouse, BOOL bMouseClicks)
     {
         m_bIgnoreMouse = bIgnoreMouse;
         m_bMouseClicks = bMouseClicks;
     }
-    void SetMouseEnabled(int bEnabled)
+    void SetMouseEnabled(BOOL bEnabled)
     {
         m_bIgnoreMouse = !bEnabled;
         m_bMouseClicks = bEnabled;
         m_bHilightOnOver = FALSE;
         m_bSelectable = bEnabled;
     }
-    void SetHilightFlags(int bIgnoreMouse, int bHilightOnOver, int bSelectable)
+    void SetHilightFlags(BOOL bIgnoreMouse, BOOL bHilightOnOver, BOOL bSelectable)
     {
         m_bIgnoreMouse = bIgnoreMouse;
         m_bHilightOnOver = bHilightOnOver;
@@ -582,7 +582,7 @@ public:
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue, float fTime);
 
-    void SetStartFromLeft(int bStartFromLeft)
+    void SetStartFromLeft(BOOL bStartFromLeft)
     {
         if (m_bStartFromLeft != bStartFromLeft)
         {
@@ -689,13 +689,13 @@ public:
         short m_nSelectedItem;
         short m_nTopVisibleItem;
         short m_nBottomVisibleItem;
-        int m_bTopAnchored;
+        BOOL m_bTopAnchored;
     };
 
     CGuiListBox();
     virtual ~CGuiListBox();
     virtual void SetExtent(const CGuiExtent& cExtent);
-    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound)
+    virtual void SetActiveControl(CGuiControl* pControl, BOOL bPlaySound)
     {
         SetSelectedControl(pControl, bPlaySound);
     }
@@ -706,7 +706,7 @@ public:
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
     virtual void Draw(float fElapsed);
-    virtual void SetActive(int bActive);
+    virtual void SetActive(BOOL bActive);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
     virtual CGuiListBox* AsListBox()
     {
@@ -722,11 +722,11 @@ public:
     virtual void InitializeScrollBar(CGuiExtent& cExtent,
                                      const CGuiBorderParams& cBorder,
                                      const CResRef& sUpArrow,
-                                     const CResRef& sDownArrow, int bLeft);
+                                     const CResRef& sDownArrow, BOOL bLeft);
 
     static void UpdateArrowPulsing(float fElapsed);
-    void SetScrollBarExtent(int nWidth, int bUpdate);
-    void SetScrollBarOnLeft(int bLeft)
+    void SetScrollBarExtent(int nWidth, BOOL bUpdate);
+    void SetScrollBarOnLeft(BOOL bLeft)
     {
         if (m_bScrollBarOnLeft != bLeft)
         {
@@ -765,16 +765,16 @@ public:
     CGuiControl* GetSelectedControl();
     void ClearItems();
     void ClearItem(int nIndex);
-    void SetOwnsItems(int bOwnsItems) { m_bOwnsItems = bOwnsItems; }
-    void AddControls(CExoArrayList<CGuiControl*>& lControls, int bOwnsItems,
-                     int bRestoreExtents, int bUnequalItems,
-                     int bCheckDuplicates);
-    void AddControls(CGuiControl** pControls, int nCount, int bOwnsItems,
-                     int bRestoreExtents, int bUnequalItems,
-                     int bCheckDuplicates);
-    void SetSelectedControl(CGuiControl* pControl, int bPlaySound);
-    void SetSelectedControl(int nIndex, int bPlaySound);
-    void SetClickSelectItems(int bClickSelect);
+    void SetOwnsItems(BOOL bOwnsItems) { m_bOwnsItems = bOwnsItems; }
+    void AddControls(CExoArrayList<CGuiControl*>& lControls, BOOL bOwnsItems,
+                     BOOL bRestoreExtents, BOOL bUnequalItems,
+                     BOOL bCheckDuplicates);
+    void AddControls(CGuiControl** pControls, int nCount, BOOL bOwnsItems,
+                     BOOL bRestoreExtents, BOOL bUnequalItems,
+                     BOOL bCheckDuplicates);
+    void SetSelectedControl(CGuiControl* pControl, BOOL bPlaySound);
+    void SetSelectedControl(int nIndex, BOOL bPlaySound);
+    void SetClickSelectItems(BOOL bClickSelect);
     int GetSelectedItem()
     {
         return m_nSelectedItem;
@@ -784,11 +784,11 @@ public:
         m_bShowScrollBar = TRUE;
         m_bItemsOversized = TRUE;
     }
-    void SetItemsOversized(int bItemsOversized)
+    void SetItemsOversized(BOOL bItemsOversized)
     {
         m_bItemsOversized = bItemsOversized;
     }
-    void SetActivateSelection(int bActivateSelection)
+    void SetActivateSelection(BOOL bActivateSelection)
     {
         m_bActivateSelection = bActivateSelection;
     }
@@ -803,7 +803,7 @@ public:
         return m_cItemExtent.m_nWidth - 2 * m_nPadding;
     }
     void SetPadding(int nPadding);
-    void SetClipItems(int bClipItems) { m_bClipItems = bClipItems; }
+    void SetClipItems(BOOL bClipItems) { m_bClipItems = bClipItems; }
     void SetAutoScroll(float fDelay, float fRepeat)
     {
         m_fAutoScrollRepeat = fRepeat;
@@ -815,8 +815,8 @@ public:
         m_fAutoScrollSpeed = fSpeed;
     }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
-    int m_bMouseScrolling;
-    int m_bMouseSelecting;
+    BOOL m_bMouseScrolling;
+    BOOL m_bMouseSelecting;
     CGuiBorder m_cBorder;
     CGuiBorder m_cHilite;
     CGuiScrollBar m_cScrollBar;
@@ -1064,16 +1064,16 @@ public:
     { EXOASSERTMSG(FALSE, "CGuiInGameItemEntry::Initialize - don't call this"); }
     virtual void Initialize(CGuiText& cText, CGuiBorder& cBorder,
                             CGuiBorder& cHilite, int nWidth, int nHeight,
-                            int bPulsing);
+                            BOOL bPulsing);
 
-    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, int bPulsing);
+    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, BOOL bPulsing);
     void InitializeIcon(CResRef cIconImage, CResRef cIconHilite, CResRef cIcon,
-                        int bPulsing, int nFillMode);
+                        BOOL bPulsing, int nFillMode);
 
     CGuiBorder m_cIcon;                     // +708
     CGuiBorder m_cIconHilite;               // +904
     CGuiBorder m_cIconImage;                // +1100
-    int m_bFixedIconSize;                   // +1296
+    BOOL m_bFixedIconSize;                   // +1296
 };
 
 #endif

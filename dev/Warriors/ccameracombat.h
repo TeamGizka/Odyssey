@@ -35,7 +35,7 @@ public:
 
     BOOL GetInStairs();
     void GetRectangleUpdateSpeed(Vector* pRectangle, float& fSpeed, float& fHeightSpeed);
-    Vector GetCameraHookPosition(CGameObject* pObject, int bGroundHeight);
+    Vector GetCameraHookPosition(CGameObject* pObject, BOOL bGroundHeight);
     void RepositionEdge();
     int GetBehavior() { return m_nBehavior; }
     BOOL IsFreeBehavior() { return m_nBehavior == 0 || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_NO_FOCUS || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_CLOSE; }
@@ -57,9 +57,9 @@ public:
     Vector m_vRectangle[COMBAT_CAMERA_RECTANGLE_POINTS]; // +56
     float m_fHeight;                        // +104, of the shorter target
     int m_nReserved108;                     // +108, not named yet
-    int m_bFollowPlayer;                    // +112
+    BOOL m_bFollowPlayer;                    // +112
     Vector m_vReserved116;                  // +116, not named yet
-    int m_bResetEdges;                      // +128
+    BOOL m_bResetEdges;                      // +128
     int m_nReserved132;                     // +132, not named yet
 };
 
@@ -81,29 +81,29 @@ public:
 
     BOOL IsOrbiting();
     BOOL IsPlayerDoingCombatMove(CPlayerCreature* pPlayer);
-    float FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, int bLimit);
+    float FindNewAngle(Vector vFirst, Vector vSecond, int nMethod, BOOL bLimit);
     void AdjustCameraFocusFactors(CPlayerCreature* pPlayer);
     float CheckHeight(Vector vPosition);
     BOOL FindIntersection(Vector vStart1, Vector vDirection1, Vector vStart2, Vector vDirection2, Vector& vIntersection);
     Vector Rotate2D(Vector& vDirection, float fDegrees);
-    int FindTarget1Orientation(Vector& vDirection, Vector& vTarget1, Vector& vTarget2, int bSideOnly);
+    int FindTarget1Orientation(Vector& vDirection, Vector& vTarget1, Vector& vTarget2, BOOL bSideOnly);
     void CleanPlaceableTransparencyFlag();
     int SetPlaceableTransparency();
     int CreatureHitCheck(Vector vPosition);
     void ResetAlpha();
     void SetCameraOrientation(Vector vPosition, Vector vTarget, float fTimeStep, CPlayerCreature* pPlayer);
     void SetMemberVariables(CPlayerCreature* pPlayer);
-    float ConstraintAngle(int bInstant);
-    void SetBehaviorParameters(int bInstant);
-    void SetCombatCameraBehavior(int nBehavior, int bInstant);
+    float ConstraintAngle(BOOL bInstant);
+    void SetBehaviorParameters(BOOL bInstant);
+    void SetCombatCameraBehavior(int nBehavior, BOOL bInstant);
     int PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pHitInfo);
-    void UpdateAngle(int nMethod, int bInstant, int bLimit);
+    void UpdateAngle(int nMethod, BOOL bInstant, BOOL bLimit);
     Vector ClipCamera(Vector& vStart, Vector& vEnd);
     int AdjustCameraAngle(float fDistance);
     int AdjustOrbitAngle(const CActionTrigger* pTrigger);
-    void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, int bInstant);
-    void Activate(int bInstant);
+    void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, BOOL bInstant);
+    void Activate(BOOL bInstant);
     void GetCameraPosition(Vector& vPosition, Vector& vTarget);
     int SetCameraPosition(float fTimeStep);
     float GetAngle() { return m_fAngle; }
@@ -137,7 +137,7 @@ public:
     float m_fReserved192;                    // +192, not named yet
     CCombatMoveCamera* m_pMoveCamera;       // +196
     int m_nReserved200;                     // +200, not named yet
-    int m_bKeepFocus;                       // +204
+    BOOL m_bKeepFocus;                       // +204
     int m_nReserved208;                     // +208, not named yet
     int m_nReserved212;                     // +212, not named yet
     float m_fTargetRadius;                  // +216, the room the two targets need

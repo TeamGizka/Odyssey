@@ -55,32 +55,32 @@ public:
     void ActivateSubCombatEnd();
     BOOL IsParticipant(const CObjectId& oidObject);
     void AddParticipant(const CObjectId& oidParticipant);
-    BOOL IsHostileInCombatArea(int bCheckTargets);
-    void SetExitable(int bExitable);
+    BOOL IsHostileInCombatArea(BOOL bCheckTargets);
+    void SetExitable(BOOL bExitable);
     BOOL IsPlayerInCombatArea();
     void RemoveParticipant(const CObjectId& oidParticipant);
     BOOL ShouldBeInCombat();
-    void SetCombatOverride(int bOverride);
+    void SetCombatOverride(BOOL bOverride);
     CObjectId GetParticipant(int nIndex);
     void RunCombatAreaScript(int nScript);
     BOOL HasScript(int nScript);
     void ActivateParticipantsCombat();
-    void SetParticipantsCombatAI(int bEnable);
+    void SetParticipantsCombatAI(BOOL bEnable);
     void CalculateCombatAreaRewards();
     void DeactivateParticipantsCombat();
 
-    int m_bActive;                          // +0
-    int m_bSubCombatActive;                 // +4
+    BOOL m_bActive;                          // +0
+    BOOL m_bSubCombatActive;                 // +4
     int GetSubCombatActive() { return m_bSubCombatActive; }
-    int m_bEnterable;                       // +8
-    int m_bExitable;                        // +12
-    int m_bInvulnerable;                    // +16
-    int m_bCutsceneMode;                    // +20
+    BOOL m_bEnterable;                       // +8
+    BOOL m_bExitable;                        // +12
+    BOOL m_bInvulnerable;                    // +16
+    BOOL m_bCutsceneMode;                    // +20
     CObjectId m_oidTrigger;                 // +24
     int m_nCombatOverride;                  // +28
-    int m_bStartActive;                     // +32
+    BOOL m_bStartActive;                     // +32
     void SetStartActive(BOOL bStartActive) { m_bStartActive = bStartActive; }
-    int m_bSubCombat;                       // +36
+    BOOL m_bSubCombat;                       // +36
     int GetSubCombat() { return m_bSubCombat; }
     CExoArrayList<CObjectId> m_lParticipants; // +40
     CResRef m_cEnterScript;                 // +52
@@ -90,7 +90,7 @@ public:
     int m_nCombatMusicState;                // +156
     int GetCombatMusicState() { return m_nCombatMusicState; }
     void SetCombatMusicState(int nCombatMusicState) { m_nCombatMusicState = nCombatMusicState; }
-    int m_bFlatCombat;                      // +160, from isflat_combat.2da
+    BOOL m_bFlatCombat;                      // +160, from isflat_combat.2da
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -117,14 +117,14 @@ public:
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData,
                               unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual void Activate();
-    virtual void Deactivate(int bKeepActive);
+    virtual void Deactivate(BOOL bKeepActive);
     virtual void Hilite();
     virtual void Unhilite();
     virtual CResRef* GetScript(int nScript);
 
     void AddToRender();
     void OnEnterAreaTransition();
-    void OnEnterTrap(int bForce);
+    void OnEnterTrap(BOOL bForce);
     int GetMissionGroup(const CExoString& sFromArea, const CExoString& sToArea);
     BOOL IsExitable(const CObjectId& oidObject);
     BOOL IsEnterable(const CObjectId& oidObject);
@@ -169,7 +169,7 @@ public:
     CObjectId m_oidLastEntered;             // +392
     CObjectId m_oidLastExited;              // +396
     CObjectId m_oidLastDisarmed;            // +400
-    int m_bHilited;                         // +404
+    BOOL m_bHilited;                         // +404
     CTriggerGeometry m_cGeometry;           // +408
     CCombatAreaInfo* m_pCombatAreaInfo;     // +440
     CCombatAreaInfo* GetCombatAreaInfo() const { return m_pCombatAreaInfo; }
@@ -187,19 +187,19 @@ class CTriggerList
 public:
     CTriggerList(CObjectId oidOwner = CObjectId()) : m_oidOwner(oidOwner) {}
 
-    BOOL IsParticipant(int bActiveOnly);
+    BOOL IsParticipant(BOOL bActiveOnly);
     int HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);
-    void AddToCombatAreas(int bActiveOnly);
-    CTrigger* GetCombatArea(int nIndex, int bActiveOnly);
-    void RemoveFromCombatAreas(int bActiveOnly);
-    void DoCombatAreaRewards(CGameObject* pObject, int bActiveOnly);
+    void AddToCombatAreas(BOOL bActiveOnly);
+    CTrigger* GetCombatArea(int nIndex, BOOL bActiveOnly);
+    void RemoveFromCombatAreas(BOOL bActiveOnly);
+    void DoCombatAreaRewards(CGameObject* pObject, BOOL bActiveOnly);
     CObjectId GetTriggerAtIndex(int nIndex);
-    CTrigger* GetFirstCombatArea(int bActiveOnly);
-    BOOL IsInCombatArea(int bActiveOnly);
-    BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
-    int GetCombatAreaCount(int bActiveOnly);
+    CTrigger* GetFirstCombatArea(BOOL bActiveOnly);
+    BOOL IsInCombatArea(BOOL bActiveOnly);
+    BOOL IsInCombatAreaCutsceneMode(BOOL bCheckAll);
+    int GetCombatAreaCount(BOOL bActiveOnly);
     int GetCombatActiveAreaCount(CObjectId oidExclude);
-    void TimeStopAllCombatAreas(int bStop);
+    void TimeStopAllCombatAreas(BOOL bStop);
     void SetOwner(const CObjectId& oidOwner) { m_oidOwner.m_nId = oidOwner.m_nId; }
     void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
 

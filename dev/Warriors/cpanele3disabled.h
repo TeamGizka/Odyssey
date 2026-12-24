@@ -17,7 +17,7 @@ class CPanelE3Disabled : public CGuiPanel
 public:
     CPanelE3Disabled(CManagerWarriors* pManager);
 
-    void SetDescription(unsigned int nStrRef, int bShow);
+    void SetDescription(unsigned int nStrRef, BOOL bShow);
 
     CGuiLabel m_lblText;                    // +212
     CGuiLabel m_lblDescription;             // +708

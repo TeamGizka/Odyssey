@@ -51,12 +51,12 @@ public:
     unsigned char m_nDurationType;          // +100
     unsigned long m_nGravityDay;            // +104
     unsigned long m_nGravityTime;           // +108
-    int m_bActive;                          // +112
-    int m_bAnimationDone;                   // +116
-    int m_bUseableByNPC;                    // +120
-    int m_bCombatOnly;                      // +124
+    BOOL m_bActive;                          // +112
+    BOOL m_bAnimationDone;                   // +116
+    BOOL m_bUseableByNPC;                    // +120
+    BOOL m_bCombatOnly;                      // +124
     float m_fGravityRange;                  // +128
-    int m_bCanUseTransformed;               // +132
+    BOOL m_bCanUseTransformed;               // +132
 };
 
 #endif

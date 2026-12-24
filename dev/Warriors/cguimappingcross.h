@@ -65,7 +65,7 @@ public:
     void OnAction(CGuiControl* pControl, long nParam);
     void OnMappingReplaceConfirmation(CGuiControl* pControl, long nParam);
     void SetDefaultData();
-    void Hilight(int nDirection, int bShowReplace);
+    void Hilight(int nDirection, BOOL bShowReplace);
     BOOL SetData(CStyleMapInfo* pInfo, int nStyle);
     void SetupIcons();
 

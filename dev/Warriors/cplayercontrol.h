@@ -36,11 +36,11 @@ public:
     virtual void Turn(float fValue) {}
     virtual void Look(float fValue) {}
     virtual int Control(float fTime) = 0;
-    void SetEnabled(int bEnabled);
+    void SetEnabled(BOOL bEnabled);
 
     CCreature* m_pPlayer;                   // +4
     CAurCamera* m_pCamera;                  // +8
-    int m_bEnabled;                         // +12
+    BOOL m_bEnabled;                         // +12
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -101,8 +101,8 @@ public:
     CObjectId m_oidPlayer;                  // +128
     Vector m_vLastInput;                    // +132
     Vector m_vLastFacing;                   // +144, where the camera looked for the last input
-    int m_bCameraTransition;                // +156, the camera moves to its next behaviour
-    int m_bKeepFacing;                      // +160, name inferred: the input stays relative to m_vLastFacing
+    BOOL m_bCameraTransition;                // +156, the camera moves to its next behaviour
+    BOOL m_bKeepFacing;                      // +160, name inferred: the input stays relative to m_vLastFacing
 };
 
 #endif

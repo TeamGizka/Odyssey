@@ -45,8 +45,8 @@ public:
     int m_nRefresh;                         // +48
     int m_nVictoryAnimation;                // +52
     int m_nVictoryMusic;                    // +56
-    int m_bWeightOverride;                  // +60
-    int m_bActive;                          // +64
+    BOOL m_bWeightOverride;                  // +60
+    BOOL m_bActive;                          // +64
 };
 
 #endif

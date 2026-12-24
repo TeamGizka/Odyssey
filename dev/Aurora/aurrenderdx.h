@@ -234,7 +234,7 @@ struct TextureInfo
     int m_nComponents;
     int m_nType;
     int m_nTarget;
-    int m_bVolume;
+    BOOL m_bVolume;
     int m_nWrapS;
     int m_nWrapT;
     int m_nWrapR;
@@ -342,7 +342,7 @@ public:
     static void SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode);
     static void SetStencilMask(unsigned int nMask);
     static void SetDepthFunc(Aurora::AuroraCompareFuncs nFunc);
-    static void SetDepthMask(int bWrite);
+    static void SetDepthMask(BOOL bWrite);
     static void SetColorMask(unsigned char bRed, unsigned char bGreen, unsigned char bBlue, unsigned char bAlpha);
     static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
     static void SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask);
@@ -355,7 +355,7 @@ public:
     static void BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType);
     static void EndImmediatePrimitive(unsigned int nFlags);
     static void BeginScene();
-    static void EndScene(int bPresent);
+    static void EndScene(BOOL bPresent);
     static void* BeginSoftwareSkinning();
     static void EndSoftwareSkinning();
     static void SetMultiSampleType(D3DMULTISAMPLE_TYPE nType);
@@ -497,7 +497,7 @@ public:
     static void DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices, CBaseMaterial* pMaterial,
                                CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture);
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
-    static void Shutdown(int bReleaseRenderer);
+    static void Shutdown(BOOL bReleaseRenderer);
     static void GetViewPort(int* pViewPort);
     static void Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil);
     static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);

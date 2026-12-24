@@ -963,12 +963,12 @@ public:
     List<Vector> m_lstFlareColorShifts;
     List<char*> m_lstTextureNames;
     int m_nPriority;
-    int m_bAmbientOnly;
+    BOOL m_bAmbientOnly;
     int m_nAffectType;
-    int m_bShadow;
-    int m_bFlareHitCheck;
-    int m_bFadingLight;
-    int m_bSceneAmbientOnly;
+    BOOL m_bShadow;
+    BOOL m_bFlareHitCheck;
+    BOOL m_bFadingLight;
+    BOOL m_bSceneAmbientOnly;
     Vector m_vColor;
     Vector m_vShadowColor;
     Vector m_vRimLightColor;
@@ -999,7 +999,7 @@ public:
     static Gob* CreateReferenceObject(MdlNode* pNode);
 
     char m_sRefModel[32];
-    int m_bReattachable;
+    BOOL m_bReattachable;
     char m_sStartAnimation[32];
     float m_fRandomSpeed;
     float m_fRandomStartTime;
@@ -1180,12 +1180,12 @@ public:
 
     Vector m_vColor;
     float m_fRadius;
-    int m_bShadow;
+    BOOL m_bShadow;
     float m_fShadowRadius;
     Vector m_vShadowColor;
     float m_fShadowAlpha;
     float m_fVerticalDisplacement;
-    int m_bAmbientOnly;
+    BOOL m_bAmbientOnly;
     int m_nAffectType;
     int m_nPriority;
     float m_fFadeAlpha;
@@ -1194,7 +1194,7 @@ public:
     int m_nReserved88;
     float m_nReserved8C;
     float m_fMultiplier;
-    int m_bSceneAmbientOnly;
+    BOOL m_bSceneAmbientOnly;
     Vector m_vWorldPosition;
     Vector m_vRimLightColor;
     float m_fShadowFadeStart;
@@ -1549,7 +1549,7 @@ public:
     void BillBoard(Camera* pCamera);
     void ProcessGob();
     bool IsInCutscene();
-    void SetMotionTrail(int bEnable);
+    void SetMotionTrail(BOOL bEnable);
     bool IsSelector();
     bool ShouldWeCheckVisibilityHACK();
     bool IsAllRooms();
@@ -1596,7 +1596,7 @@ public:
     Vector m_vMotionTrailPosition[4];
     Quaternion m_qMotionTrailOrientation[4];
     int m_nMotionTrailFrame;
-    int m_bHasLights;
+    BOOL m_bHasLights;
     char m_bCanDownSample;
     char m_bDeleteBehavior;
     short m_nShadowMode;

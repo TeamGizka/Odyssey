@@ -17,15 +17,15 @@ public:
 
     virtual BOOL ParseFile(void* pData);
 
-    int m_bOneShot;                         // +160
-    int m_bTrap;                            // +164
-    int m_bAreaTransition;                  // +168
-    int m_bDetectable;                      // +172
-    int m_bDisarmable;                      // +176
-    int m_bFlagged;                         // +180
+    BOOL m_bOneShot;                         // +160
+    BOOL m_bTrap;                            // +164
+    BOOL m_bAreaTransition;                  // +168
+    BOOL m_bDetectable;                      // +172
+    BOOL m_bDisarmable;                      // +176
+    BOOL m_bFlagged;                         // +180
     unsigned char m_pReserved184[4];        // +184, not named yet
-    int m_bAutoRemoveKey;                   // +188
-    int m_bHenchmanData;                    // +192, the trigger places the henchmen in conversations
+    BOOL m_bAutoRemoveKey;                   // +188
+    BOOL m_bHenchmanData;                    // +192, the trigger places the henchmen in conversations
     unsigned short m_nLoadScreen;           // +196
     unsigned char m_nLinkedToFlags;         // +198
     CExoString m_sLinkedToTag;              // +200

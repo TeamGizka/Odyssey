@@ -162,7 +162,7 @@ public:
 
     int m_anKeys[NUM_KEY_ACTIONS][NUM_KEY_SETTINGS];    // +0
     int m_anOptions[NUM_INPUT_OPTIONS];     // +432
-    int m_bJoystickLoaded;                  // +460
+    BOOL m_bJoystickLoaded;                  // +460
     char m_szJoystick[260];                 // +464
     int m_anJoystick[NUM_JOYSTICK_ACTIONS]; // +724
     int m_nLastDevice;                      // +804, INPUT_DEVICE_*
@@ -172,8 +172,8 @@ public:
     DIMOUSESTATE m_cLastMouseState;         // +1336
     DIJOYSTATE m_cJoyState;                 // +1352
     DIJOYSTATE m_cLastJoyState;             // +1432
-    int m_bMouseUpdated;                    // +1512
-    int m_bJoystickUpdated;                 // +1516
+    BOOL m_bMouseUpdated;                    // +1512
+    BOOL m_bJoystickUpdated;                 // +1516
     char m_aszButtonNames[NUM_JOYSTICK_SETTINGS][260];  // +1520
 };
 

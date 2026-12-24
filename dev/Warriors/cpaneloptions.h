@@ -197,8 +197,8 @@ public:
     CGuiLabel m_lblDescription;             // +6536
     CGuiLabel m_lblLegend;                  // +7032
     CGamePause m_cGamePause;                // +7528
-    int m_bDifficultyLocked;                // +7532
-    int m_bDebugJadeMaster;                 // +7536
+    BOOL m_bDifficultyLocked;                // +7532
+    BOOL m_bDebugJadeMaster;                 // +7536
 };
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -29,13 +29,13 @@ public:
 class CScoreList
 {
 public:
-    BOOL Load(const CResRef& cResRef, int bAscending);
+    BOOL Load(const CResRef& cResRef, BOOL bAscending);
     BOOL Save(const CResRef& cResRef);
     void Clear();
     int GetPosition(int nScore);
 
     CExoArrayList<CScoreEntry*> m_lEntries; // +0
-    int m_bAscending;                       // +12
+    BOOL m_bAscending;                       // +12
 };
 
 ///////////////////////////////////////////////////////////////////////////////

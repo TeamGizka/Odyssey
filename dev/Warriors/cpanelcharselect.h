@@ -67,7 +67,7 @@ public:
     CExoString m_sIdleAnimation;            // +84
     CExoString m_sRareAnimation;            // +96
     int m_nTypeStrRef;                      // +108
-    int m_bHideInKiosk;                     // +112
+    BOOL m_bHideInKiosk;                     // +112
     int m_nRow;                             // +116
 };
 
@@ -113,7 +113,7 @@ public:
     void ShowKeyboard(CExoString sName, int nGender);
     void CreatePlayersFrom2DA();
     void SetToPlayer(int nPlayer);
-    void SetToPlayerIndex(int nAppearance, int bForce);
+    void SetToPlayerIndex(int nAppearance, BOOL bForce);
     void StartKeyboard();
     void UpdateStats(int nDirection);
 

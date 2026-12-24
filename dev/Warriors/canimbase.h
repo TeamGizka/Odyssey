@@ -42,7 +42,7 @@ class CAnimBase
 public:
     CAnimBase();
 
-    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
+    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
     // PC 0x004F5E10
     virtual ~CAnimBase() { UnloadModel(255); }
     virtual void AttachToScene(CAurScene* pScene);
@@ -50,25 +50,25 @@ public:
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
     virtual void LoadModelAnimState(CReplayAnimState* pState);
     virtual int LoadModel(CResRef cResRef, unsigned char nType);
-    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel);
+    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
     virtual int RestoreTexture();
     virtual float GetAnimationLength(unsigned short nAnimation);
     virtual char* GetAnimationName(unsigned short nAnimation);
-    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend);
-    virtual int SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, unsigned char nBlend);
+    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend);
+    virtual int SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend);
     virtual int SetOrientationFar(Vector vOrientation);
     virtual int SetOrientation(Vector vOrientation);
-    virtual int SetPosition(Vector vPosition, int bHeightCheck);
+    virtual int SetPosition(Vector vPosition, BOOL bHeightCheck);
     virtual int SetPositionFar(Vector& vPosition);
     virtual Vector GetPosition();
     virtual Vector GetOrientation();
     virtual void UnloadModel(unsigned char nSlot);
-    virtual int Hilite(Vector vColor, int bLock);
-    virtual int UnHilite(int bLock);
+    virtual int Hilite(Vector vColor, BOOL bLock);
+    virtual int UnHilite(BOOL bLock);
     virtual int SetAlpha(float fAlpha);
     virtual void LockHilite();
     virtual void UnlockHilite();
-    virtual int SetEnvMap(int nMap, int bAll, CResRef cResRef, unsigned char nModel);
+    virtual int SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
     virtual int RestoreEnvMap();
     virtual int EnableBumpedOutShell(const CResRef& cShell, float fScale);
     virtual int DisableBumpedOutShell();
@@ -100,7 +100,7 @@ public:
 class CAnimBaseCreature : public CAnimBase
 {
 public:
-    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel);
+    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
     virtual int Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot);
     virtual int SetSpeedOrAccel(int nType, float fValue);
 

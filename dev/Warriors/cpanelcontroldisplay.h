@@ -152,7 +152,7 @@ public:
     InputSettings m_cSettings;                  // +11648
     int m_nConflictAction;                      // +24608, the action that has the new button
     int m_nNewButton;                           // +24612
-    int m_bJoystickLoaded;                      // +24616
+    BOOL m_bJoystickLoaded;                      // +24616
     int m_nReserved24620;                       // +24620, not named yet
     CInputTypeManager m_cInputType;             // +24624
     CGamePause m_cGamePause;                    // +24628

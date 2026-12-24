@@ -17,7 +17,7 @@ class CPanelRingScrolling : public CGuiPanel
 public:
     CPanelRingScrolling(CManagerWarriors* pManager);
 
-    int m_bScrolling;                       // +212
+    BOOL m_bScrolling;                       // +212
     CGuiLabel m_lblLeft;                    // +216
     CGuiLabel m_lblRight;                   // +712
 };

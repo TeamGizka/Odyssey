@@ -45,10 +45,10 @@ public:
     virtual ~CPanelAmuletBase();
     virtual void HandleInputEvent(int nEvent, long nParam);
 
-    void Refresh(int bSelectNext);
+    void Refresh(BOOL bSelectNext);
     void LoadGemList();
     void LoadAmulet();
-    CGuiEquipableGemButton* CreateGemControl(CGem* pGem, int bEquipped);
+    CGuiEquipableGemButton* CreateGemControl(CGem* pGem, BOOL bEquipped);
     CGem* GetGemFromListboxControl(CGuiControl* pControl, int* pbEquipped);
     void SetDescription(unsigned int nStrRef);
     void SetTotalGemsText();

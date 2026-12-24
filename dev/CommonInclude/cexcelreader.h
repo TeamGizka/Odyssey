@@ -67,7 +67,7 @@ protected:
     void FreeSheet();
     void FreeSST();
     void ParseTable(COleRecord* pRecord, char* szSheetName, C2DA* p2DA);
-    BOOL CheckReadingCurrentSheet(int bExact);
+    BOOL CheckReadingCurrentSheet(BOOL bExact);
     void InitializeSheet();
     BOOL BooleanRead(int nSize, int nCount, COleRecord* pRecord, unsigned char* pBuffer = NULL);
     int GetShort(int nOffset, const unsigned char* pBuffer = NULL) const;

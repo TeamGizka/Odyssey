@@ -25,7 +25,7 @@ public:
 
     void SetNumSamplePoints(int nNumSamplePoints);
     int GetNumSamplePoints() { return m_nNumSamplePoints; }
-    float GetMagnitude(float fTime, int bLooping);
+    float GetMagnitude(float fTime, BOOL bLooping);
 
     void SetSamplePoint(int nSample, float fMagnitude, float fTime)
     {
@@ -71,7 +71,7 @@ public:
 
     CRumbleMotorData m_cLeftMotor;          // +0
     CRumbleMotorData m_cRightMotor;         // +16
-    int m_bLooping;                         // +32
+    BOOL m_bLooping;                         // +32
     CExoString m_sMovie;                    // +36
 };
 
@@ -86,8 +86,8 @@ class CRumbleInstance
 public:
     int m_nPattern;                         // +0
     float m_fTime;                          // +4
-    int m_bJustStarted;                     // +8, the first update does not advance the time
-    int m_bRealTime;                        // +12, advances with the real frame time
+    BOOL m_bJustStarted;                     // +8, the first update does not advance the time
+    BOOL m_bRealTime;                        // +12, advances with the real frame time
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -102,7 +102,7 @@ public:
     CControllerRumble();
     ~CControllerRumble();
 
-    BOOL PlayRumblePattern(int nPattern, int bRealTime, int bForce);
+    BOOL PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bForce);
     BOOL StopRumblePattern(int nPattern);
     void UpdateRumble(float fFrameTime, float fRealFrameTime);
     void Disable(bool bKeepRumble);
@@ -111,8 +111,8 @@ public:
 
     CExoArrayList<CRumblePattern> m_lPatterns;      // +0
     CExoArrayList<CRumbleInstance> m_lInstances;    // +12
-    int m_bEnabled;                         // +24
-    int m_bMovieRumble;                     // +28, the movie patterns play, the game ones stop
+    BOOL m_bEnabled;                         // +24
+    BOOL m_bMovieRumble;                     // +28, the movie patterns play, the game ones stop
     int m_nNumGamePatterns;                 // +32, the rows of rumble.2da; movierumble.2da follows
 };
 

@@ -18,7 +18,7 @@ public:
     CPanelHint(CManagerWarriors* pManager);
 
     void SetHintText(unsigned int nStrRef);
-    void Fade(int bFadeIn, float fDelay);
+    void Fade(BOOL bFadeIn, float fDelay);
 
     CGuiLabel m_lblBack;                    // +212
     CGuiLabel m_lblIcon;                    // +708

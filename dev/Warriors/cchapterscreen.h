@@ -23,13 +23,13 @@ public:
     unsigned int m_nText;                   // +4
     CExoString m_sSound;                    // +8
     float m_fScrollSpeed;                   // +20
-    int m_bSkippable;                       // +24
+    BOOL m_bSkippable;                       // +24
     CResRef m_cBackground;                  // +28
-    int m_bOverrideTitleColor;              // +44
+    BOOL m_bOverrideTitleColor;              // +44
     Vector m_vTitleColor;                   // +48
-    int m_bOverrideTextColor;               // +60
+    BOOL m_bOverrideTextColor;               // +60
     Vector m_vTextColor;                    // +64
-    int m_bCenter;                          // +76
+    BOOL m_bCenter;                          // +76
 };
 
 class CGuiChapterScreen : public CGuiPanel
@@ -46,7 +46,7 @@ public:
     void OnPageUp(CGuiControl* pControl, long nParam);
     void OnPageDown(CGuiControl* pControl, long nParam);
     void OnMouseMove(CGuiControl* pControl, long nParam);
-    void Display(unsigned int nTitle, unsigned int nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bCenter);
+    void Display(unsigned int nTitle, unsigned int nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bCenter);
 
     CGuiButton m_btnDone;                   // +212
     CGuiListBox m_lbText;                   // +920
@@ -56,7 +56,7 @@ public:
     CResRef m_cReserved3272;                // +3272, not named yet
     unsigned char m_pReserved3288[16];      // +3288, not named yet
     int m_nReserved3304;                    // +3304, not named yet
-    int m_bSkippable;                       // +3308
+    BOOL m_bSkippable;                       // +3308
     int m_nReserved3312;                    // +3312, not named yet
     CExoLinkedList m_lChapters;             // +3316, the screens still to show
 };

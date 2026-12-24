@@ -79,15 +79,15 @@ public:
     float m_fSpeed;                         // +16
     int m_nRefractTime;                     // +20
     int m_nTimeBuffer;                      // +24
-    int m_bHold;                            // +28
+    BOOL m_bHold;                            // +28
     int m_nType;                            // +32
-    int m_bInputBased;                      // +36
-    int m_bTransition;                      // +40
+    BOOL m_bInputBased;                      // +36
+    BOOL m_bTransition;                      // +40
     int m_nInput;                           // +44
-    int m_bCombo;                           // +48
+    BOOL m_bCombo;                           // +48
     float m_fBlendTime;                     // +52
-    int m_bFollowUp;                        // +56
-    int m_bRemoved;                         // +60
+    BOOL m_bFollowUp;                        // +56
+    BOOL m_bRemoved;                         // +60
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -108,10 +108,10 @@ public:
     void Reset();
     void AdvanceQueue();
     void AddToQueue(const CCombatAnimationElement& cElement);
-    void RemoveAllExceptHead(int bTransitions);
-    void RemoveAllExceptHeadAndFollowUps(int bTransitions, int bUnused);
+    void RemoveAllExceptHead(BOOL bTransitions);
+    void RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bUnused);
     void RemoveAllOfTypeButHead(int nType);
-    void RemoveAllNotOfType(int nType, int bAdvance, int bKeepFollowUps, int bKeepTransitions);
+    void RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFollowUps, BOOL bKeepTransitions);
     void RemoveAllNonComboNonBlockExceptHead();
     BOOL RemoveLastInputBasedMoveAndFollowUpButNotHead();
     void RemoveAllButFirstInputBasedMoveAndFollowUp();

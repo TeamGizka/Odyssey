@@ -49,7 +49,7 @@ public:
     unsigned long ConvertToCalendarDay(unsigned long nYear, unsigned long nMonth, unsigned long nDay);
     unsigned long ConvertToTimeOfDay(unsigned long nHour, unsigned long nMinute, unsigned long nSecond,
                                      unsigned long nMillisecond);
-    void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, int bUpdateSnapshot);
+    void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot);
     void GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, unsigned long* pCalendarDay,
                                       unsigned long* pTimeOfDay);
     int AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
@@ -70,12 +70,12 @@ public:
     BOOL IsDusk();
     BOOL IsNight();
 
-    int m_bFixedSnapshotRate;                   // +0
+    BOOL m_bFixedSnapshotRate;                   // +0
     int m_nFixedSnapshotRate;                   // +4
     unsigned __int64 m_nSnapshotTime;           // +8
     unsigned __int64 m_nLastTimer;              // +16
     unsigned __int64 m_nPreviousSnapshotTime;   // +24
-    int m_bPaused;                              // +32
+    BOOL m_bPaused;                              // +32
     unsigned long m_nPausedCalendarDay;         // +36
     unsigned long m_nPausedTimeOfDay;           // +40
     unsigned long m_nCalendarDayAdjustment;         // +44
