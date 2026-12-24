@@ -4046,14 +4046,16 @@ PartDanglyBone::PartDanglyBone(MdlNode* pNode)
     m_qOrientation = m_pNode->m_qOrientation;
     float fDampening = m_pNode->AsMdlNodeDanglyBone()->m_fDampening;
     float fVariance = m_pNode->AsMdlNodeDanglyBone()->m_fDampeningVariance;
-    m_fDampening = fDampening + 2.0f * ((float)rand() / RAND_MAX - 0.5f) * fVariance;
+    float fRandom = (float)rand() / RAND_MAX;
+    float fOffset = 2.0f * (fRandom - 0.5f) * fVariance;
+    m_fDampening = fDampening + fOffset;
     m_vBoneDirection = m_pNode->m_qOrientation.xdir();
     m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
+    m_fAngularSpeed = 0.0f;
     m_vPreviousPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vLastPosition = Vector(0.0f, 0.0f, 0.0f);
-    m_qLastOrientation = Quaternion();
+    m_qLastOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
     m_fTimeStep = 0.05f;
-    m_fAngularSpeed = 0.0f;
     m_nState = DANGLY_BONE_STATE_PHYSICAL;
 }
 // PC 0x005B0C50
