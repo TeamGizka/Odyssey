@@ -894,7 +894,11 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
         {
             lstLocalRooms = *m_plstRooms;
         }
-        else if (pRoom != 0 && m_bNodeCullingEnabled)
+        else if (pRoom == 0 || !m_bNodeCullingEnabled)
+        {
+            lstLocalRooms = *m_plstRooms;
+        }
+        else
         {
             m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
             for (i = 0; i < pRoom->m_lstVisibleRooms.m_nCount; i++)
@@ -922,10 +926,6 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
                     }
                 }
             }
-        }
-        else
-        {
-            lstLocalRooms = *m_plstRooms;
         }
         if (m_pScene->m_bAllowRoomLoading)
         {
