@@ -79,6 +79,7 @@ public:
     CObjectId m_oidTrigger;                 // +24
     int m_nCombatOverride;                  // +28
     int m_bStartActive;                     // +32
+    void SetStartActive(BOOL bStartActive) { m_bStartActive = bStartActive; }
     int m_bSubCombat;                       // +36
     int GetSubCombat() { return m_bSubCombat; }
     CExoArrayList<CObjectId> m_lParticipants; // +40
@@ -88,6 +89,7 @@ public:
     CRandomRewards m_cRandomRewards;        // +88
     int m_nCombatMusicState;                // +156
     int GetCombatMusicState() { return m_nCombatMusicState; }
+    void SetCombatMusicState(int nCombatMusicState) { m_nCombatMusicState = nCombatMusicState; }
     int m_bFlatCombat;                      // +160, from isflat_combat.2da
 };
 
@@ -204,8 +206,6 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
-//
 //
 //
 //

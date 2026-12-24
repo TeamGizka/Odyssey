@@ -80,8 +80,8 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
     if (bCombatArea)
     {
         m_pCombatAreaInfo = new CCombatAreaInfo(m_oidSelf);
-        m_pCombatAreaInfo->m_bStartActive = pRes->ReadFieldBYTE(pStruct, "CombatActive", bSuccess, 0);
-        m_pCombatAreaInfo->m_nCombatMusicState = pRes->ReadFieldINT(pStruct, "CombatMusicState", bSuccess, 0);
+        m_pCombatAreaInfo->SetStartActive(pRes->ReadFieldBYTE(pStruct, "CombatActive", bSuccess, 0));
+        m_pCombatAreaInfo->SetCombatMusicState(pRes->ReadFieldINT(pStruct, "CombatMusicState", bSuccess, 0));
         CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
         pInfo->m_cRandomRewards.m_nXP = pRes->ReadFieldINT(pStruct, "RRewardXP", bSuccess, 0);
         pInfo->m_cRandomRewards.m_nSilver = pRes->ReadFieldINT(pStruct, "RRewardSilver", bSuccess, 0);
