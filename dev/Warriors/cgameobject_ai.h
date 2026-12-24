@@ -281,6 +281,7 @@ public:
     int m_nAILevel;                         // +4
     int GetAILevel() { return m_nAILevel; }
     int m_nFaction;                         // +8
+    int GetFaction() const { return m_nFaction; }
     unsigned long m_nPriorActivation;       // +12
     CAIActionNode* m_pCurrentActionNode;    // +16
     CExoLinkedList m_lActionQueue;          // +20

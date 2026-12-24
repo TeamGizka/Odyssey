@@ -332,7 +332,7 @@ BOOL CCombat::CheckSelectNewTarget()
                 }
                 return TRUE;
             }
-            if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->m_nFaction == STANDARD_FACTION_NEUTRAL)
+            if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->GetFaction() == STANDARD_FACTION_NEUTRAL)
             {
                 return TRUE;
             }
@@ -670,7 +670,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                         {
                             continue;
                         }
-                        int nFaction = pObject->GetCGameObject_AI()->m_nFaction;
+                        int nFaction = pObject->GetCGameObject_AI()->GetFaction();
                         if (!pObject->AsCArtPlaceable() && !pObject->AsCCreature()->IsValidCombatTarget(pPlayer) && nFaction != STANDARD_FACTION_LAST)
                         {
                             continue;

@@ -2502,7 +2502,7 @@ int CEffectListHandler::OnApplyEffectDying(CGameObject* pObject, CGameEffect* pE
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        if (g_pRules->GetReputation(pCreature->GetCGameObject_AI()->m_nFaction, pPlayer->GetCGameObject_AI()->m_nFaction) == 0)
+        if (g_pRules->GetReputation(pCreature->GetCGameObject_AI()->GetFaction(), pPlayer->GetCGameObject_AI()->GetFaction()) == 0)
         {
             int nAppearance = -1;
             if (pCreature->m_pAppearance != NULL)
@@ -4587,7 +4587,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                 pTable->GetINTEntry(nRow, "ChangeFaction", &bChangeFaction);
                 if (bChangeFaction)
                 {
-                    int nFaction = pCreature->GetCGameObject_AI()->m_nFaction;
+                    int nFaction = pCreature->GetCGameObject_AI()->GetFaction();
                     if (nFaction != STANDARD_FACTION_LAST)
                     {
                         pCreature->GetCombatAI()->m_nPreviousFaction = nFaction;

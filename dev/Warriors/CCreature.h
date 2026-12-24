@@ -282,6 +282,7 @@ public:
     BOOL GetHasStyle(int);
     int GetStyleIndex(int);
     int GetStyle(int);
+    CExoArrayList<CStyleDescriptor*>& GetStyleList() { return m_lStyles; }
     float GetFocusMax() { return m_cFocus.m_fStatMax; }
     void SetAppearanceType(int nAppearance) { m_nAppearance = nAppearance; }
     void RemoveStyle(int);
@@ -645,7 +646,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
 //
 //
 //

@@ -3264,7 +3264,7 @@ void CCreature::SetCombatTemplate(unsigned short nTemplate)
 BOOL CCreature::GetIsNeutral()
 {
     BOOL bNeutral = FALSE;
-    int nFaction = GetCGameObject_AI()->m_nFaction;
+    int nFaction = GetCGameObject_AI()->GetFaction();
     if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
     {
         bNeutral = TRUE;
@@ -3275,7 +3275,7 @@ BOOL CCreature::GetIsNeutral()
 // PC 0x004B8870
 void CCreature::DeactivateNeutralBehavior()
 {
-    int nFaction = GetCGameObject_AI()->m_nFaction;
+    int nFaction = GetCGameObject_AI()->GetFaction();
     if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
     {
         if (m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_BEHAVIOR))
@@ -3292,7 +3292,7 @@ void CCreature::DeactivateNeutralBehavior()
 BOOL CCreature::GetNeutralCombatWalk()
 {
     BOOL bCombatWalk = TRUE;
-    int nFaction = GetCGameObject_AI()->m_nFaction;
+    int nFaction = GetCGameObject_AI()->GetFaction();
     if ((nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST) &&
         m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_COMBAT_WALK))
     {
@@ -17888,7 +17888,7 @@ void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
 // PC 0x004CAF70
 void CCreature::ActivateNeutralBehavior()
 {
-    int nFaction = GetCGameObject_AI()->m_nFaction;
+    int nFaction = GetCGameObject_AI()->GetFaction();
     if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
     {
         C2DA* pNeutral2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATNEUTRALS);
@@ -18223,7 +18223,7 @@ void CCreature::SetCombatNeutralBehavior(int nBehavior)
 {
     if (m_nCombatState)
     {
-        int nFaction = GetCGameObject_AI()->m_nFaction;
+        int nFaction = GetCGameObject_AI()->GetFaction();
         if (nFaction == FACTION_HOSTILE || nFaction < 0 || nFaction > FACTION_LAST)
         {
             DeactivateNeutralBehavior();
@@ -18232,7 +18232,7 @@ void CCreature::SetCombatNeutralBehavior(int nBehavior)
     m_nNeutralBehavior = nBehavior;
     if (m_nCombatState)
     {
-        int nFaction = GetCGameObject_AI()->m_nFaction;
+        int nFaction = GetCGameObject_AI()->GetFaction();
         if (nFaction == FACTION_HOSTILE || nFaction < 0 || nFaction > FACTION_LAST)
         {
             ActivateNeutralBehavior();
@@ -18680,8 +18680,8 @@ void CCreature::SurrenderToEnemies()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer && m_oidSelf != pPlayer->m_oidSelf && g_pRules)
     {
-        int nPlayerFaction = pPlayer->GetCGameObject_AI()->m_nFaction;
-        int nFaction = GetCGameObject_AI()->m_nFaction;
+        int nPlayerFaction = pPlayer->GetCGameObject_AI()->GetFaction();
+        int nFaction = GetCGameObject_AI()->GetFaction();
         if (g_pRules->m_cFactions.GetReputation(nFaction, nPlayerFaction) <= REPUTATION_NEUTRAL)
         {
             pPlayer->CancelCombat(FALSE);

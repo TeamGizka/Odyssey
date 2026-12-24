@@ -4797,7 +4797,7 @@ int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nPa
             return 0;
         }
         CGameObject_AI* pAI = pObject->GetCGameObject_AI();
-        nFaction = pAI->m_nFaction;
+        nFaction = pAI->GetFaction();
     }
     else if (nCommandId == COMMAND_CHANGE_TO_STANDARD_FACTION)
     {
@@ -8313,7 +8313,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEmotions(int nCommandId, int nPara
         int nTargetFaction;
         if (g_pAppBase->GetCampaign()->GetGameObject(oidTarget, &pObject) == CObjectStorage::RC_SUCCESS && pObject->GetCGameObject_AI() != NULL)
         {
-            nTargetFaction = pObject->GetCGameObject_AI()->m_nFaction;
+            nTargetFaction = pObject->GetCGameObject_AI()->GetFaction();
         }
         else
         {
@@ -8322,7 +8322,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEmotions(int nCommandId, int nPara
         int nSourceFaction;
         if (g_pAppBase->GetCampaign()->GetGameObject(oidSource, &pObject) == CObjectStorage::RC_SUCCESS && pObject->GetCGameObject_AI() != NULL)
         {
-            nSourceFaction = pObject->GetCGameObject_AI()->m_nFaction;
+            nSourceFaction = pObject->GetCGameObject_AI()->GetFaction();
         }
         else
         {
@@ -8431,7 +8431,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFaction(int nCommandId, int nParam
     int nFaction;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS && pObject->GetCGameObject_AI() != NULL)
     {
-        nFaction = pObject->GetCGameObject_AI()->m_nFaction;
+        nFaction = pObject->GetCGameObject_AI()->GetFaction();
     }
     else
     {
@@ -8632,8 +8632,8 @@ int CVirtualMachineCommands::ExecuteCommandGetIsLastParticipantInCombatArea(int 
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && pPlayer->GetNumberOfHostilesInCombatArea() <= 0)
         {
-            int nPlayerFaction = pPlayer->GetCGameObject_AI()->m_nFaction;
-            int nCreatureFaction = pCreature->GetCGameObject_AI()->m_nFaction;
+            int nPlayerFaction = pPlayer->GetCGameObject_AI()->GetFaction();
+            int nCreatureFaction = pCreature->GetCGameObject_AI()->GetFaction();
             if (g_pRules->m_cFactions.GetReputation(nCreatureFaction, nPlayerFaction) == 0 &&
                 pCreature->SameCombatArea(pPlayer))
             {

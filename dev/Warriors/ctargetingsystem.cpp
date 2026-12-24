@@ -121,7 +121,7 @@ void CTargetingSystem::SetFavoredTargetClass(unsigned int nTargetClass)
         case TARGET_CLASS_PLAYER_TARGET:
         case TARGET_CLASS_OTHER:
         {
-            m_nFavoredTargetClass = g_pRules->GetReputation(m_pCreature->GetCGameObject_AI()->m_nFaction, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_AI()->m_nFaction) == REPUTATION_FRIENDLY ? nTargetClass : 0;
+            m_nFavoredTargetClass = g_pRules->GetReputation(m_pCreature->GetCGameObject_AI()->GetFaction(), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_AI()->GetFaction()) == REPUTATION_FRIENDLY ? nTargetClass : 0;
             break;
         }
         }
@@ -183,7 +183,7 @@ int CTargetingSystem::GetCombatTargetValidity(CCreature* pTarget, int bCheckArea
         pObserved = m_pCreature;
     }
     CGameObject_AI* pAI = pObserved->GetCGameObject_AI();
-    unsigned char nReputation = g_pRules->GetReputation(pObserver->GetCGameObject_AI()->m_nFaction, pAI->m_nFaction);
+    unsigned char nReputation = g_pRules->GetReputation(pObserver->GetCGameObject_AI()->GetFaction(), pAI->GetFaction());
     if (nReputation == REPUTATION_FRIENDLY)
     {
         return TARGET_VALIDITY_FRIENDLY;
@@ -198,7 +198,7 @@ BOOL CTargetingSystem::LockTarget(CObjectId oidTarget)
     CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
     if (pTarget && !m_pCreature->AsCPlayerCreature())
     {
-        if (g_pRules->GetReputation(m_pCreature->GetCGameObject_AI()->m_nFaction, pTarget->GetCGameObject_AI()->m_nFaction) == REPUTATION_HOSTILE)
+        if (g_pRules->GetReputation(m_pCreature->GetCGameObject_AI()->GetFaction(), pTarget->GetCGameObject_AI()->GetFaction()) == REPUTATION_HOSTILE)
         {
             m_oidLastTarget = oidTarget;
             bLocked = TRUE;

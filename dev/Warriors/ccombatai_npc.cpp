@@ -963,7 +963,7 @@ CCreature* CCombatAI::GetClosestCreature(float fDistance)
     {
         if (pCreature != m_pCreature &&
             m_pCreature->SameCombatArea(pCreature) &&
-            pCreature->GetCGameObject_AI()->m_nFaction != STANDARD_FACTION_NEUTRAL)
+            pCreature->GetCGameObject_AI()->GetFaction() != STANDARD_FACTION_NEUTRAL)
         {
             if (fastmag(vPosition - pCreature->m_cPositional.m_vPosition) <= fDistance)
             {
@@ -1930,11 +1930,11 @@ int CCombatAI::DoSwitchStyle()
             int nBestResistance = -100;
             for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
             {
-                if (m_pCreature->m_lStyles[nStyle]->IsValid())
+                if (m_pCreature->GetStyleList()[nStyle]->IsValid())
                 {
-                    int nStyleId = m_pCreature->m_lStyles[nStyle]->m_nStyle;
-                    int nStyleLevel = m_pCreature->m_lStyles[nStyle]->m_nLevel;
-                    int nResistance = m_pCreature->m_lStyles[nStyle]->GetResistances(nTargetStyle, m_pTarget->m_oidSelf);
+                    int nStyleId = m_pCreature->GetStyleList()[nStyle]->m_nStyle;
+                    int nStyleLevel = m_pCreature->GetStyleList()[nStyle]->m_nLevel;
+                    int nResistance = m_pCreature->GetStyleList()[nStyle]->GetResistances(nTargetStyle, m_pTarget->GetId());
                     if (nResistance >= nBestResistance &&
                         nStyleId != m_pCreature->GetCurrentStyle() &&
                         m_pCreature->CanAffordStyleSwitch(nStyleId, FALSE) &&

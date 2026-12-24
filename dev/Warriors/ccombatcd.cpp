@@ -653,7 +653,7 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
 BOOL CCombatCD::CheckFactionValidity(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle, int nMove)
 {
     BOOL bValid = TRUE;
-    int nFaction = pAttacker->GetCGameObject_AI()->m_nFaction;
+    int nFaction = pAttacker->GetCGameObject_AI()->GetFaction();
     if (pAttacker != pTarget && (nFaction == FACTION_DEFAULT || nFaction == FACTION_HOSTILE || nFaction == FACTION_FRIENDLY || nFaction == FACTION_NEUTRAL || nFaction == FACTION_PASSIVE))
     {
         int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pAttacker, FALSE);
