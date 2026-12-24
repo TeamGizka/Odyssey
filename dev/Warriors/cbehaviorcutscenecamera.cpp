@@ -1052,21 +1052,30 @@ void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotTyp
     int nConstraint = g_pAppBase->GetCampaign()->m_nDialogShotConstraint;
     if ((nConstraint && (nConstraint & 2)) || (nConstraint & 5))
     {
-        if (!(nShot == 2 && (nConstraint & nShot)) && nSeed % 3 == 0 && (nConstraint & 1))
+        // [INFERRED] no debug name for the flag: the image writes shot 3 before it tests the constraint, then chooses again when it does not fit
+        BOOL bFound = FALSE;
+        if (!(nShot == 2 && (nConstraint & nShot)) && nSeed % 3 == 0)
         {
             nShot = 3;
+            if (nConstraint & 1)
+            {
+                bFound = TRUE;
+            }
         }
-        else if (nSeed % 3 == 0)
+        if (!bFound)
         {
-            nShot = 2;
-            if (!(nConstraint & nShot))
+            if (nSeed % 3 == 0)
+            {
+                nShot = 2;
+                if (!(nConstraint & nShot))
+                {
+                    nShot = 0;
+                }
+            }
+            else
             {
                 nShot = 0;
             }
-        }
-        else
-        {
-            nShot = 0;
         }
     }
     if (bShotType)
