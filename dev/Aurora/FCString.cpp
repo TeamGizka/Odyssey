@@ -1683,19 +1683,19 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
                                   wchar_t* sText, unsigned int nColor, float fX, float fY, float fScaleX,
                                   float fScaleY)
 {
-    int bNotReady = FALSE;
     if (pFontCache != NULL)
     {
         if (sText == NULL || *sText == 0)
         {
             return;
         }
-        int nCount = 0;
         wchar_t* pChar;
         pChar = sText;
+        int nCount = 0;
+        int bNotReady = FALSE;
+        CharPair cPair;
         while (pChar != NULL && *pChar != 0)
         {
-            CharPair cPair;
             cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
             cPair.m_wChar = *pChar;
             CharInfo* pInfo = pFontCache->GetChar(cPair);
@@ -1718,7 +1718,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         {
             return;
         }
-        nCount = 0;
+        int nVertices = 0;
         FCStringVertex* pVertices;
         HRESULT hResult;
         D3DRender::SetQuadIndexBuffer(FCSTRING_MAX_QUADS);
@@ -1741,11 +1741,10 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         pMetaFont->GetHeight();
         for (pChar = sText; *pChar != 0; pChar++)
         {
-            if (nCount >= FCSTRING_MAX_VERTICES)
+            if (nVertices >= FCSTRING_MAX_VERTICES)
             {
                 break;
             }
-            CharPair cPair;
             cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
             cPair.m_wChar = *pChar;
             float fScale;
@@ -1800,7 +1799,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
             pVertices->m_fU = fLeftU;
             pVertices->m_fV = fBottomV;
             pVertices++;
-            nCount += 4;
+            nVertices += 4;
 
             CharPair cNext;
             cNext.m_wChar = pChar[1];
@@ -1913,7 +1912,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
     //
     //
     //
-        if (RenderSystem::LogError(hResult = pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nCount, 0, nCount >> 1), __FILE__, __LINE__))
+    //
+        if (RenderSystem::LogError(hResult = pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices >> 1), __FILE__, __LINE__))
         {
             DebugBreak();
         }
