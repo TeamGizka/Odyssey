@@ -372,7 +372,7 @@ inline float operator*(const Vector& left, const Vector& right)
     return left.m_fX * right.m_fX + left.m_fY * right.m_fY +
            left.m_fZ * right.m_fZ;
 }
-inline Vector& Vector::operator+=(const Vector& other)
+__forceinline Vector& Vector::operator+=(const Vector& other)
 {
     m_fX += other.m_fX;
     m_fY += other.m_fY;
