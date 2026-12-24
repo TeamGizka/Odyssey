@@ -335,6 +335,7 @@ public:
         }
         return FALSE;
     }
+    CCombat* GetCombat() { return m_pCombat; }
     CStyleTreeStorage* GetStyleTree() { return &m_cStyleTree; }
     unsigned int GetStyleNameStrRef(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0; }
     unsigned int GetStyleDescriptionStrRef(unsigned int nStyle) { return m_cStyleTree.GetStyleGroup(nStyle) ? m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0; }

@@ -2388,12 +2388,12 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
         pCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
     }
 
-    if (!m_pCombat->m_pCombatInput->GetButtonActiveState(COMBAT_BUTTON_POWER) && (nInput & MOVE_INPUT_HEAVY))
+    if (!GetCombat()->m_pCombatInput->GetButtonActiveState(COMBAT_BUTTON_POWER) && (nInput & MOVE_INPUT_HEAVY))
     {
         m_cMove.m_nInput = MOVE_INPUT_LIGHT;
         m_nInput = MOVE_INPUT_LIGHT;
     }
-    else if (!m_pCombat->m_pCombatInput->GetButtonActiveState(COMBAT_BUTTON_AREA) && (nInput & MOVE_INPUT_AREA) == MOVE_INPUT_AREA)
+    else if (!GetCombat()->m_pCombatInput->GetButtonActiveState(COMBAT_BUTTON_AREA) && (nInput & MOVE_INPUT_AREA) == MOVE_INPUT_AREA)
     {
         m_cMove.m_nInput = MOVE_INPUT_LIGHT;
         m_nInput = MOVE_INPUT_LIGHT;
@@ -2406,12 +2406,13 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
 
     int nAnimation;
     m_cMove.m_nCharge = 0;
-    int nMove = MOVE_BLOCK;
-    m_pCombat->m_pCombatInput->m_nReserved4 = 0;
+    int nMove;
+    GetCombat()->m_pCombatInput->m_nReserved4 = 0;
     unsigned int nType = m_cMove.m_nInput & MOVE_INPUT_ALL;
     int nLastMove = m_cMove.m_nPreviousMove;
     if (nType == MOVE_INPUT_BLOCK)
     {
+        nMove = MOVE_BLOCK;
         pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
         nAnimation = ANIMATION_BLOCK;
     }
@@ -2471,9 +2472,9 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
     case MOVE_BLOCK:
         m_cMove.m_nPreviousMove = MOVE_ANY;
         ActivateBlocking(nAnimation, pCreature);
-        if (m_pCombat->m_bSignalBlockBroken && m_pCombat->m_nMonitoredButton != MONITORED_NONE)
+        if (GetCombat()->m_bSignalBlockBroken && GetCombat()->m_nMonitoredButton != MONITORED_NONE)
         {
-            if (m_pCombat->m_nMonitoredButton == COMBAT_BUTTON_BLOCK)
+            if (GetCombat()->m_nMonitoredButton == COMBAT_BUTTON_BLOCK)
             {
                 FireMonitoredButtonEvent(COMBAT_EVENT_BLOCK);
             }
