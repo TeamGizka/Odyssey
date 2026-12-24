@@ -507,18 +507,27 @@ PartEmitter** SingleEmitterContainer::GetEmitterList()
 #define SHADOW_FADE_MAXIMUM_RADIUS 45.0f
 #define SHADOW_OPACITY_SCALE 0.65f
 #define EXTEND_BOX(vMinimum, vMaximum, vPoint) \
-    if (!(vMinimum.m_fX < vPoint.m_fX)) \
+    if (vMinimum.m_fX < vPoint.m_fX) \
+    { \
+        if (!(vPoint.m_fX < vMaximum.m_fX)) \
+            vMaximum.m_fX = vPoint.m_fX; \
+    } \
+    else \
         vMinimum.m_fX = vPoint.m_fX; \
-    else if (!(vPoint.m_fX < vMaximum.m_fX)) \
-        vMaximum.m_fX = vPoint.m_fX; \
-    if (!(vMinimum.m_fY < vPoint.m_fY)) \
+    if (vMinimum.m_fY < vPoint.m_fY) \
+    { \
+        if (!(vPoint.m_fY < vMaximum.m_fY)) \
+            vMaximum.m_fY = vPoint.m_fY; \
+    } \
+    else \
         vMinimum.m_fY = vPoint.m_fY; \
-    else if (!(vPoint.m_fY < vMaximum.m_fY)) \
-        vMaximum.m_fY = vPoint.m_fY; \
-    if (!(vMinimum.m_fZ < vPoint.m_fZ)) \
-        vMinimum.m_fZ = vPoint.m_fZ; \
-    else if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
-        vMaximum.m_fZ = vPoint.m_fZ
+    if (vMinimum.m_fZ < vPoint.m_fZ) \
+    { \
+        if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
+            vMaximum.m_fZ = vPoint.m_fZ; \
+    } \
+    else \
+        vMinimum.m_fZ = vPoint.m_fZ;
 static bool g_bShadowBlurThisFrame;
 static bool g_SaveShadowStencil;
 extern const int wireframe;
@@ -1652,43 +1661,55 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
     pNode = (MdlNodeTriMesh*)pTriMesh->m_pNode;
     if (!pPartAABB)
     {
-        unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(
-            pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]], 0, 0, D3DLOCK_READONLY);
+        int nVertexPool = pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]];
+        unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
         unsigned long nOffset = pNode->m_pVertexData->m_anOffset[0];
         unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
         if (pNode->m_nVertexCount > 0)
         {
-
-            float fAngle = 2.0f * (float)atan2(sqrt(pTriMesh->m_qOrientation.m_fX * pTriMesh->m_qOrientation.m_fX + pTriMesh->m_qOrientation.m_fY * pTriMesh->m_qOrientation.m_fY +
-                                                    pTriMesh->m_qOrientation.m_fZ * pTriMesh->m_qOrientation.m_fZ), pTriMesh->m_qOrientation.m_fW);
+            Quaternion& qOrientation = pTriMesh->m_qOrientation;
+            float fAngle = 2.0f * (float)atan2(sqrt(qOrientation.m_fX * qOrientation.m_fX + qOrientation.m_fY * qOrientation.m_fY +
+                                                    qOrientation.m_fZ * qOrientation.m_fZ), qOrientation.m_fW);
             if (fAngle < BOX_ROTATION_THRESHOLD)
             {
                 // A part that is hardly turned gets the turned box of its vertices.
-                vTransformed = *(Vector*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                float* pFirst = (float*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                vTransformed.m_fX = pFirst[0];
+                vTransformed.m_fY = pFirst[1];
+                vTransformed.m_fZ = pFirst[2];
                 vMin = vTransformed;
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
-                    vTransformed = *(Vector*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    float* pVertex = (float*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    vTransformed.m_fX = pVertex[0];
+                    vTransformed.m_fY = pVertex[1];
+                    vTransformed.m_fZ = pVertex[2];
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
-                Vector vNewMinimum(0.0f, 0.0f, 0.0f);
-                Vector vNewMaximum(0.0f, 0.0f, 0.0f);
-                GetRotatedAABB(pTriMesh->m_qOrientation.getmatrix(), vMin, vMax, vNewMinimum, vNewMaximum);
-                vMin = vNewMinimum + pTriMesh->m_vPosition;
-                vMax = vNewMaximum + pTriMesh->m_vPosition;
+                vVertex.m_fX = vVertex.m_fY = vVertex.m_fZ = 0.0f;
+                vTransformed.m_fX = vTransformed.m_fY = vTransformed.m_fZ = 0.0f;
+                GetRotatedAABB(pTriMesh->m_qOrientation.getmatrix(), vMin, vMax, vVertex, vTransformed);
+                vMin = vVertex + pTriMesh->m_vPosition;
+                vMax = vTransformed + pTriMesh->m_vPosition;
                 vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
                 vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
             }
             else
             {
-                vVertex = *(Vector*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                float* pFirst = (float*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                vVertex.m_fX = pFirst[0];
+                vVertex.m_fY = pFirst[1];
+                vVertex.m_fZ = pFirst[2];
                 vTransformed = pTriMesh->m_qOrientation * vVertex;
                 vMin = vTransformed;
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
-                    vVertex = *(Vector*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    float* pVertex = (float*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    vVertex.m_fX = pVertex[0];
+                    vVertex.m_fY = pVertex[1];
+                    vVertex.m_fZ = pVertex[2];
                     vTransformed = pTriMesh->m_qOrientation * vVertex;
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
@@ -1729,7 +1750,6 @@ MdlNode* findnode(MdlNode* pNode, char* sName)
     {
         return pNode;
     }
-
     MdlNode* pFound = 0;
     int i = 0;
     while (i < pNode->m_lChildren.m_nCount)
@@ -1756,7 +1776,6 @@ CAurRoom::CAurRoom(char* sName)
 CAurRoom::~CAurRoom()
 {
     int i;
-
     for (i = 0; i < m_lstShadowedGobs.m_nCount; i++)
     {
         delete m_lstShadowedGobs[i];
@@ -1786,19 +1805,16 @@ CAurRoom* Scene::FindRoom(char* sName)
 int Scene::SaveVisibility(char* sPath, char* sName)
 {
     char sFileName[256];
-
     if (sPath == 0 || *sPath == 0)
     {
         sPath = ".";
     }
-
     sprintf(sFileName, "%s/%s.VIS", sPath, sName);
     FILE* pFile = fopen(sFileName, "w");
     if (pFile == 0)
     {
         return pFile != 0;
     }
-
     for (int i = 0; i < m_lstRooms.m_nCount; i++)
     {
         fprintf(pFile, "%s %d\n", m_lstRooms[i]->m_sName,
@@ -1808,7 +1824,6 @@ int Scene::SaveVisibility(char* sPath, char* sName)
             fprintf(pFile, "  %s\n", m_lstRooms[i]->m_lstVisibleRooms[j]->m_sName);
         }
     }
-
     fclose(pFile);
     return 1;
 }
@@ -1846,7 +1861,6 @@ Gob* CAurRoom::GetRoomGob(int nIndex)
 bool AurSetGlobalWind(Vector vWind)
 {
     Scene* pScene = FindScene("mainscene");
-
     if (pScene == 0)
     {
         pScene = FindScene("scene");
@@ -1854,7 +1868,6 @@ bool AurSetGlobalWind(Vector vWind)
     if (pScene != 0)
     {
         Vector vGlobalWind = vWind;
-
         pScene->m_pWindManager->SetGlobalWind(vGlobalWind);
         return true;
     }
@@ -1864,7 +1877,6 @@ bool AurSetGlobalWind(Vector vWind)
 Vector AurGetGlobalWind()
 {
     Scene* pScene = currentscene;
-
     if (pScene == 0)
     {
         pScene = FindScene("mainscene");
@@ -1883,7 +1895,6 @@ Vector AurGetGlobalWind()
 bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
 {
     Scene* pScene = FindScene("mainscene");
-
     if (pScene == 0)
     {
         pScene = FindScene("scene");
@@ -1899,7 +1910,6 @@ bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
 Vector AurGetGlobalWindVariation()
 {
     Scene* pScene = currentscene;
-
     if (pScene == 0)
     {
         pScene = FindScene("mainscene");
@@ -1919,7 +1929,6 @@ Vector AurGetGlobalWindVariation()
 bool AurSetGlobalWindNoiseInterval(float fInterval)
 {
     Scene* pScene = currentscene;
-
     if (pScene == 0)
     {
         pScene = FindScene("mainscene");
@@ -1939,7 +1948,6 @@ bool AurSetGlobalWindNoiseInterval(float fInterval)
 bool AurSetGlobalWindGustMax(float fGustMax)
 {
     Scene* pScene = currentscene;
-
     if (pScene == 0)
     {
         pScene = FindScene("mainscene");
@@ -1959,7 +1967,6 @@ bool AurSetGlobalWindGustMax(float fGustMax)
 void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
 {
     int i;
-
     if (nChannel & 2)
     {
         SetEnvironmentSpeed(fSpeed);
@@ -1997,11 +2004,9 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
     {
         SetEnvironmentSpeed(GetEnvironmentSpeed() * fMultiplier);
     }
-
     if (nChannels & SCENE_SPEED_OBJECTS)
     {
         m_fSceneSpeed *= fMultiplier;
-
         if (bAllGobs)
         {
             for (int i = 0; i < gobs.m_nCount; i++)
@@ -2030,7 +2035,6 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
 {
     bool bPlayed = true;
     int i;
-
     for (i = 0; i < m_lstNonShadowedGobs.m_nCount; i++)
     {
         int nResult = m_lstNonShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, 0);
@@ -2081,9 +2085,7 @@ void Scene::ChildAdd(Gob* pGob, int nList, int nFlags)
     {
         m_pSceneManager->AddGob(pGob);
     }
-
     m_alstObjects[nList].Add(pGob);
-
     if (pGob->AsCamera() != 0)
     {
         m_lstCameras.Add(pGob);
@@ -2100,7 +2102,6 @@ void Scene::ChildRemove(Gob* pGob)
     {
         m_pSceneManager->RemoveGob(pGob);
     }
-
     for (int nList = 0; nList < NUM_OBJECT_LISTS; nList++)
     {
         int nIndex = m_alstObjects[nList].IndexOf(pGob);
@@ -2110,7 +2111,6 @@ void Scene::ChildRemove(Gob* pGob)
             break;
         }
     }
-
     if (pGob->AsCamera() != 0)
     {
         m_lstCameras.Remove(pGob);
