@@ -995,6 +995,10 @@ void CSWGuiStore::OnPanelAdded()
 {
     InitializeStoreType();
     m_nFilter = 0;
+#ifdef _XBOX
+    m_nTopItem = 0;
+    m_nSelectedItem = 0;
+#endif
     UpdateFilters();
     PopulateStore();
 #ifndef _XBOX

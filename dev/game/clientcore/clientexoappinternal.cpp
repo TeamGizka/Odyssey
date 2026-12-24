@@ -1896,17 +1896,19 @@ void CClientExoAppInternal::UnloadModule()
         CleanUpModuleServices();
         m_pGameObjectArray = new CGameObjectArray(TRUE);
         g_pAppManager->GetClientExoApp()->SetAreaNotReadyToDisplay(TRUE);
-#ifndef _XBOX
         m_fEnemyAutoPauseDelay = 0.0f;
         m_fEnemyAutoPauseTimer = 0.0f;
         m_fCombatAutoPauseTimer = 0.0f;
         m_fMineSightedTime = 0;
         m_nDelayedAutoPauseType = AUTO_PAUSE_TYPE_UNSET;
+#ifdef _XBOX
+        m_PauseFlags.m_Bits.m_bAutoPaused = 0;
+#else
         m_AutoPauseFlags.m_Bits.m_bAutoPaused = 0;
+#endif
         m_bEnemySighted = FALSE;
         m_bMineSighted = FALSE;
         m_nCombatMode = 0;
-#endif
     }
 }
 // PC 0x00643FE0 GOG 0x00643E90 Xbox 0x00024710
@@ -4104,6 +4106,7 @@ CClientExoAppInternal::CClientExoAppInternal()
 #else
     m_bCharacterChangeInProgress = FALSE;
     m_nSuperModelSet = 1;
+    m_nSoundPausedByCombat = 0;
 #endif
 }
 // PC 0x006483D0 GOG 0x00648280 Xbox 0x00028720
@@ -7362,17 +7365,13 @@ void CClientExoAppInternal::SetPausedByCombat(BOOL bPaused,
             {
                 g_pExoInput->PauseRumble();
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_PAUSE);
-#ifndef _XBOX
                 m_nSoundPausedByCombat = 1;
-#endif
             }
             else
             {
                 g_pExoInput->UnpauseRumble();
                 g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-#ifndef _XBOX
                 m_nSoundPausedByCombat = 0;
-#endif
             }
         }
     }
@@ -9816,6 +9815,17 @@ void CClientExoAppInternal::StartServices(BOOL bPlayLoadMusic,  // Xbox 0x0002DB
             SetTexturePack(nTexturePack, FALSE);
         else
             SetTexturePack(3, TRUE);
+
+        WIN32_FIND_DATA cFindData;
+        memset(&cFindData, 0, sizeof(cFindData));
+        HANDLE hFind = FindFirstFile("d:\\guilocal.erf", &cFindData);
+        if (hFind != INVALID_HANDLE_VALUE)
+        {
+            g_pExoResMan->AddEncapsulatedResourceFile(
+                g_pExoResMan->CacheResource("HD0:guilocal", RESTYPE_ERF), 2);
+        }
+        FindClose(hFind);
+
         AddPatchFiles(FALSE);
 
         BOOL bFullScreen;

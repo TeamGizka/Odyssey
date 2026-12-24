@@ -1119,6 +1119,7 @@ public:
     BOOL m_bCharacterChangeInProgress;
     unsigned char m_nSuperModelSet;
     int m_nMissingFileType;
+    int m_nSoundPausedByCombat;
 
 #endif
 };

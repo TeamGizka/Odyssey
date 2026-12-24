@@ -192,9 +192,7 @@ public:
     unsigned char m_nCorpseReadIndex;
     unsigned char m_nCorpseWriteIndex;
     CSWSArea* m_pServerArea;
-#ifndef _XBOX
     CExoLinkedList<CSWBehaviorAttachSound> m_lstRoomSounds;
-#endif
     List<CAurObject*> m_lstToBeDeletedEmitters;
     void AddToBeDeletedEmitter(CAurObject* pEmitter);
     void AddCAurObjectToHitCheckIgnoreList(CAurObject* pObject);

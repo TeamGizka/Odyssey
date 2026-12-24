@@ -2867,16 +2867,13 @@ void CSWGuiMainInterface::UpdatePortraits()
                 nState = CSWGuiMainInterfaceChar::PORTRAIT_DEAD;
 #ifdef _XBOX
             else if (pServer->GetStats()->CanLevelUp() && !m_bActionBarHidden)
-            {
-                if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoLevelUpNPCs &&
-                    pCreature->GetId() != g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetId())
 #else
             else if (pServer->GetStats()->CanLevelUp())
+#endif
             {
                 if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutoLevelUpNPCs &&
                     pCreature->GetId() != g_pAppManager->GetClientExoApp()->GetPlayerCreature()->m_nId &&
                     !pServer->m_bPlayerCreated)
-#endif
                 {
                     pServer->GetStats()->AutoLevelup(TRUE);
                 }

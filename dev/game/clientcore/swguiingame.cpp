@@ -1835,15 +1835,11 @@ void CSWGuiStatusSummary::OnPanelAdded()
                 g_pAppManager->GetClientExoApp()->GetInGameGui()->ShowFlashingStatus(nStatus);
             if (nStatus == GUI_STATUS_ITEM_RECEIVED)
             {
-#ifdef _XBOX
-                nTop += m_aStatusDescriptions[GUI_STATUS_ITEM_RECEIVED].m_cText.GetIdealHeight();
-#else
                 int nIdealHeight = m_aStatusDescriptions[GUI_STATUS_ITEM_RECEIVED].m_cText.GetIdealHeight();
                 if (nIdealHeight < STATUS_ROW_HEIGHT)
                     nTop += STATUS_ROW_HEIGHT;
                 else
                     nTop += nIdealHeight;
-#endif
             }
             else
                 nTop += STATUS_ROW_HEIGHT;
@@ -2511,9 +2507,7 @@ void CSWGuiDeathDisplay::OnQuitPressed(CSWGuiControl* pControl)
     if (m_fFadeTime > 0.0)
         return;
     g_pAppManager->GetClientExoApp()->SetEndGamePending(TRUE, 0.0f, TRUE);
-#ifndef _XBOX
     g_pAppManager->GetClientExoApp()->SetGameOver(FALSE);
-#endif
     g_pAppManager->GetClientExoApp()->GetInGameGui()->RemoveDeathMessage(1);
 }
 #ifndef _XBOX

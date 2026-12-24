@@ -5733,12 +5733,12 @@ void CGuiInGame::SetGlobalDialogState(int nState)
         m_bAnimatedCut = FALSE;
         g_pAppManager->GetServerExoApp()->SetIgnoreConversationStartRange(FALSE);
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
-#ifndef _XBOX
         if (m_bHoldWorldFadeInForDialog)
         {
             m_bHoldWorldFadeInForDialog = FALSE;
             StartGlobalFade(TRUE, 0.0f, 1.0f, Vector());
         }
+#ifndef _XBOX
         g_pAppManager->GetClientExoApp()->m_pcExoAppInternal->ShowMouse(16);
 #endif
     }

@@ -1887,7 +1887,6 @@ BOOL CClientExoApp::IsValidResolution(unsigned long nWidth,
 void CClientExoApp::PlayerListChange(unsigned long, BOOL, BOOL)  // PC 0x006009E0 GOG 0x006009C0 Xbox 0x0021F550
 {
 }
-#ifndef _XBOX
 int CClientExoApp::GetSoundPausedByCombat()  // PC 0x006395A0 GOG 0x006394A0
 {
     return m_pcExoAppInternal->m_nSoundPausedByCombat;
@@ -1898,7 +1897,6 @@ void CClientExoApp::SetSoundPausedByCombat(int nPaused)
 {
     m_pcExoAppInternal->m_nSoundPausedByCombat = nPaused;
 }
-#endif
 // PC 0x006395B0 GOG 0x006394B0 Xbox 0x0001B000
 void CClientExoApp::ClearMainMenuPointer()
 {

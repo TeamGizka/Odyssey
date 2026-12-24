@@ -193,10 +193,8 @@ void CSWGuiMainMenu::OnNewGamePicked(CSWGuiControl* pControl)
                 m_nExitState = EXITSTATE_DELETE;
                 g_pAppManager->m_pClientExoApp->ClearMainMenuPointer();
             }
-#ifndef _XBOX
             if (g_pAppManager->m_pClientExoApp->GetInGameGui() != NULL)
                 g_pAppManager->m_pClientExoApp->GetInGameGui()->ResetTutorialWindowTracker();
-#endif
         }
     }
 }

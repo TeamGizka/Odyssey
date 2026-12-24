@@ -209,9 +209,7 @@ void CSWCDoor::MenuActionSecurity(OBJECT_ID oidDoor,
     }
     CSWCMessage* pMessage = g_pAppManager->GetClientExoApp()->GetSWCMessage();
     pMessage->SendPlayerToServerInput_UnlockObject(m_nId, OBJECT_INVALID);
-#ifndef _XBOX
     g_pAppManager->GetClientExoApp()->DelayNextEnemyAutoPause();
-#endif
 }
 // PC 0x006DB860 GOG 0x006DB520 Xbox 0x0009D580
 void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
@@ -227,9 +225,7 @@ void CSWCDoor::MenuActionBash(OBJECT_ID oidDoor, CSWCCreature* pCreature)
         {
             pCreature->ClearAllActions();
             pCreature->PerformAttack(m_nId);
-#ifndef _XBOX
             g_pAppManager->GetClientExoApp()->DelayNextEnemyAutoPause();
-#endif
         }
     }
 }
