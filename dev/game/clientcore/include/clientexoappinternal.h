@@ -270,11 +270,7 @@ public:
     void PlayBackInputEvents();
     BOOL GetVideoModeSpec(unsigned long nVideoMode, unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnBitsPerPixel, unsigned long* pnRefreshRate);
     CSWGuiStore* GetStorePanel();
-#ifdef _XBOX
-    void HandleInputEvent(int nEvent, int nValue);
-#else
     BOOL HandleInputEvent(int nEvent, int nValue);
-#endif
 
     enum InputEvent
     {
@@ -603,13 +599,9 @@ public:
            CAMERA_EDGE_MIN_PIXELS = 2, CAPTURE_EVENTS_RECORD = 1 };
     void AddDownloadedResources();
     BOOL AttachPatchFiles(BOOL bAttach);
-#ifndef _XBOX
     BOOL StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                        const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                        unsigned long nPlayerId);
-#else
-    void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
-#endif
     void SetEventDescriptions();
     void ReloadDynamicEventDescriptions();
     void StopServices();
@@ -664,19 +656,10 @@ public:
     BOOL GetViewTriggers();
     void SetViewTriggers(BOOL bViewTriggers);
     BOOL PlayLoadModuleMovies();
-#ifdef _XBOX
-    int PlayMovie(const CExoString& sMovie, int& nResult, BOOL bAnyButtonSkips, BOOL bNoMusic,
-                  int nSoundModeFlags = 0);
-#else
     int PlayMovie(const CExoString& sMovie, int& nResult, BOOL bAnyButtonSkips, BOOL bNoMusic,
                   int nSoundModeFlags);
-#endif
     void StallServerCode();
-#ifdef _XBOX
-    int WaitForMovie();
-#else
     int WaitForMovie(int nFlags);
-#endif
     void StopMovie();
     void PauseMovie();
     void UnpauseMovie();
@@ -734,10 +717,6 @@ public:
     void MountDownloadedContent(BOOL bRemove, BOOL bShowProgress);
     void AddCorruptContentMessage();
 #endif
-#ifdef _XBOX
-    void SetLoadMusic(const CExoString& sMusic) { m_sLoadMusic = sMusic; }
-#else
-#endif
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
     void DisplayOptionsLoadError();
     void UpdateLoadingScreenHint();
@@ -794,9 +773,6 @@ public:
     void DoQuickSave();
     BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                 unsigned char nPartyMembers);
-#ifdef _XBOX
-    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
-#endif
     void HideMovieFadePanel();
     void PauseAllSoundsForMovieLostFocus();
     void ResumeStreamMusicForMovie();

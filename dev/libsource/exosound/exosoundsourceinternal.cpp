@@ -1258,38 +1258,7 @@ BOOL CExoSoundSourceInternal::SetFixedVariance(float fVariance)  // PC 0x006279C
 }
 #endif
 
-#ifdef _XBOX
-
-void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  // Xbox 0x00168B00
-{
-    if (m_pSoundInternal->m_bInitialized)
-    {
-        CPriorityGroup* pGroup =
-            m_pSoundInternal->GetPriorityGroup(nPriorityGroup);
-        if (pGroup != NULL)
-        {
-            m_nPriorityGroup = nPriorityGroup;
-        }
-        else
-        {
-            pGroup = m_pSoundInternal->GetPriorityGroup(m_nPriorityGroup);
-            if (pGroup == NULL)
-            {
-                return;
-            }
-        }
-        m_nGroupVolume = pGroup->m_nVolume;
-        SetVolume(m_nVolume, FALSE, 1.0f);
-        float fPitchVariance = pGroup->m_fPlaybackVariance;
-        SetPitchVariance(fPitchVariance);
-        float fMinVolumeDist = pGroup->m_fMinVolumeDist;
-        float fMaxVolumeDist = pGroup->m_fMaxVolumeDist;
-        m_fMaxVolumeDist = fMaxVolumeDist;
-        m_fMinVolumeDist = fMinVolumeDist;
-    }
-}
-#else
-void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  // PC 0x00627B60 GOG 0x00627B00
+void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  // PC 0x00627B60 GOG 0x00627B00 Xbox 0x00168B00
 {
     CExoSoundInternal* pSound = m_pSoundInternal;
     if (pSound->m_bInitialized)
@@ -1310,7 +1279,6 @@ void CExoSoundSourceInternal::SetPriorityGroup(unsigned char nPriorityGroup)  //
         }
     }
 }
-#endif
 
 #ifdef _XBOX
 void CExoSoundSourceInternal::SetPitchVariance(float fVariance)  // Xbox 0x00168640
@@ -1395,13 +1363,7 @@ void CExoSoundSourceInternal::CalculatePitchVarianceFrequency()
     }
 }
 
-#ifdef _XBOX
-void CExoSoundSourceInternal::CalculateFixedVarianceFrequency()  // Xbox 0x00168310
-{
-    m_nFixedRate = (unsigned long)((float)m_nSampleRate * m_fFixedVariance);
-}
-#else
-void CExoSoundSourceInternal::CalculateFixedVarianceFrequency()  // PC 0x00627410 GOG 0x006273B0
+void CExoSoundSourceInternal::CalculateFixedVarianceFrequency()  // PC 0x00627410 GOG 0x006273B0 Xbox 0x00168310
 {
     if (EXOSOUNDSOURCEINTERNAL_DEBUG)
     {
@@ -1410,4 +1372,3 @@ void CExoSoundSourceInternal::CalculateFixedVarianceFrequency()  // PC 0x0062741
     double dVariance = m_fFixedVariance;
     m_nFixedRate = (unsigned long)(dVariance * (float)m_nSampleRate);
 }
-#endif

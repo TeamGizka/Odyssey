@@ -155,9 +155,7 @@ void CSWGuiInGameGameplay::SetDifficultyText()
     {
         CExoString sColumn("NAME");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
-#ifdef _XBOX
         EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
-#endif
         C2DA* pDifficulty = p2DArrays->m_pDifficultyOptions;
         bFound = pDifficulty->GetINTEntry(m_nDifficulty, sColumn, &nNameStrRef);
     }
@@ -336,14 +334,9 @@ void CSWGuiInGameGameplay::OnDifficultyRight(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-#ifdef _XBOX
-        CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
-        EXOXBOXASSERT(p2DArrays->m_pDifficultyOptions != NULL);
-        if (m_nDifficulty != p2DArrays->m_pDifficultyOptions->GetNumRows() - 2)
-#else
+        EXOXBOXASSERT(g_pRules->m_p2DArrays->m_pDifficultyOptions != NULL);
         if (m_nDifficulty !=
             g_pRules->m_p2DArrays->m_pDifficultyOptions->m_nNumRows - 2)
-#endif
         {
             m_nDifficulty++;
             CClientExoApp* pClient = g_pAppManager->m_pClientExoApp;

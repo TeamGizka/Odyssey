@@ -1,6 +1,252 @@
 #ifndef AURRENDERDX_H
 #define AURRENDERDX_H
 
+typedef unsigned int GLenum;
+typedef unsigned char GLboolean;
+typedef unsigned int GLbitfield;
+typedef int GLint;
+typedef unsigned int GLuint;
+typedef float GLfloat;
+typedef float GLclampf;
+#define GL_FALSE 0
+#define GL_TRUE 1
+#define GL_LINE_STRIP 0x0003
+#define GL_TRIANGLES 0x0004
+#define GL_LIGHTING_BIT 0x00000040
+#define GL_TEXTURE_BIT 0x00040000
+
+enum AuroraModelShader
+{
+
+    MODEL_SHADER_BUMP_RESET = 11,
+    MODEL_SHADER_EMLM = 19,
+    MODEL_SHADER_EMLM_DISABLE = 33,
+
+    MODEL_SHADER_NV1X_LIGHTMAP = 22,
+
+    MODEL_SHADER_NV1X_DISABLE = 28,
+
+    MODEL_SHADER_DISABLE = 0,
+    MODEL_SHADER_TEXTURE_FOG = 1,
+    MODEL_SHADER_FOG = 2,
+
+    MODEL_SHADER_ATTENUATED_NORMAL = 3,
+    MODEL_SHADER_DIFFUSE_BUMP = 4,
+    MODEL_SHADER_BUMP = 5,
+
+    MODEL_SHADER_BUMP_LIGHTMAP = 6,
+    MODEL_SHADER_NORMAL_LIGHTMAP = 7,
+    MODEL_SHADER_BUMP_ENVIRONMENT = 8,
+    MODEL_SHADER_BUMP_ENVIRONMENT_LIGHTMAP = 9,
+    MODEL_SHADER_BUMP_DISABLE = 11,
+    MODEL_SHADER_DIFFUSE_BUMP_FOG = 12,
+    MODEL_SHADER_DIFFUSE_BUMP_FOG_ALPHA = 13,
+    MODEL_SHADER_SPECULAR = 14,
+    MODEL_SHADER_SPECULAR_SQUARED = 15,
+    MODEL_SHADER_SPECULAR_FOG = 16,
+    MODEL_SHADER_ENVIRONMENT_FOG = 17,
+
+    MODEL_SHADER_ENVIRONMENT_ONLY = 20,
+    MODEL_SHADER_BUMP_MODULATE = 21,
+    MODEL_SHADER_LIGHTMAP_ONLY = 23,
+    MODEL_SHADER_TEXTURE_SHADER_DISABLE = 24,
+    MODEL_SHADER_TEXTURE_SHADER_BUMP = 25,
+    MODEL_SHADER_TEXTURE_SHADER_LOOKUP = 26,
+    MODEL_SHADER_PRIMARY_COLOR = 27,
+    MODEL_SHADER_TEXTURE_COLOR_FOG = 30,
+
+    MODEL_SHADER_SKIN_BLUR = 30,
+
+    MODEL_SHADER_ENVIRONMENT = 17,
+    MODEL_SHADER_ATI_ENVIRONMENT_FOG = 18,
+
+    MODEL_SHADER_BUMPY_SHINY_ENABLE = 20,
+    MODEL_SHADER_BUMPY_SHINY_DISABLE = 24,
+    MODEL_SHADER_BUMPY_SHINY = 25,
+
+    MODEL_SHADER_BUMP_DIFFUSE = 13,
+
+    MODEL_SHADER_BUMP_SPECULAR = 16,
+
+    MODEL_SHADER_BUMP_MAPPED = 5,
+
+    MODEL_SHADER_LIGHTMAPPED_BUMP_DIFFUSE = 6,
+
+    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR1 = 7,
+    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR2 = 8,
+    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR4 = 9,
+    MODEL_SHADER_LIGHTMAPPED_BUMP_SPECULAR8 = 10,
+
+    MODEL_SHADER_NOISE_SUBTRACT = 34,
+    MODEL_SHADER_NOISE_ADD = 35,
+    MODEL_SHADER_NOISE_MODULATE = 36,
+    MODEL_SHADER_NOISE_EM_SUBTRACT = 37,
+    MODEL_SHADER_NOISE_EM_ADD = 38,
+    MODEL_SHADER_NOISE_EM_MODULATE = 39,
+    MODEL_SHADER_NOISE_LM_SUBTRACT = 40,
+    MODEL_SHADER_NOISE_LM_ADD = 41,
+    MODEL_SHADER_NOISE_LM_MODULATE = 42,
+    MODEL_SHADER_NOISE_EMLM_SUBTRACT = 43,
+    MODEL_SHADER_NOISE_EMLM_ADD = 44,
+    MODEL_SHADER_NOISE_EMLM_MODULATE = 45,
+    MODEL_SHADER_FGLOW = 46,
+    MODEL_SHADER_FGLOW_LM = 47,
+    MODEL_SHADER_FGLOW_EM = 48,
+    MODEL_SHADER_FGLOW_EM_TEXGEN = 49,
+    MODEL_SHADER_FGLOW_EMLM = 50,
+    MODEL_SHADER_FGLOW_BUMPMAP = 52,
+    MODEL_SHADER_FGLOW_BUMPY_SHINY = 53,
+    MODEL_SHADER_DESAT = 54,
+    MODEL_SHADER_DESAT_LM = 55,
+    MODEL_SHADER_DESAT_EM = 56,
+    MODEL_SHADER_DESAT_EM_TEXGEN = 57,
+    MODEL_SHADER_DESAT_EMLM = 58,
+    MODEL_SHADER_DESAT_BUMPMAP = 60,
+    MODEL_SHADER_DESAT_BUMPY_SHINY = 61,
+    MODEL_SHADER_DESAT_NOISE_SUB = 62,
+    MODEL_SHADER_DESAT_NOISE_ADD = 63,
+    MODEL_SHADER_DESAT_NOISE_MOD = 64,
+    MODEL_SHADER_DESAT_NOISE_SUB_EM = 65,
+    MODEL_SHADER_DESAT_NOISE_ADD_EM = 66,
+    MODEL_SHADER_DESAT_NOISE_MOD_EM = 67,
+    MODEL_SHADER_DESAT_NOISE_SUB_LM = 68,
+    MODEL_SHADER_DESAT_NOISE_ADD_LM = 69,
+    MODEL_SHADER_DESAT_NOISE_MOD_LM = 70,
+    MODEL_SHADER_DESAT_NOISE_SUB_EMLM = 71,
+    MODEL_SHADER_DESAT_NOISE_ADD_EMLM = 72,
+    MODEL_SHADER_DESAT_NOISE_MOD_EMLM = 73,
+    MODEL_SHADER_NOISE_DISABLE = 74,
+    MODEL_SHADER_HOLO = 75,
+    MODEL_SHADER_HOLO_DESAT = 76,
+    MODEL_SHADER_HOLO_DISABLE = 77,
+    MODEL_SHADER_ILLUM = 78,
+    MODEL_SHADER_ILLUM_ENV = 79,
+    MODEL_SHADER_ILLUM_ENV_TEXGEN = 80,
+    MODEL_SHADER_ILLUM_NOISE_SUBTRACT = 81,
+    MODEL_SHADER_ILLUM_NOISE_ADD = 82,
+    MODEL_SHADER_ILLUM_NOISE_MODULATE = 83,
+    MODEL_SHADER_ILLUM_NOISE_EM_SUBTRACT = 84,
+    MODEL_SHADER_ILLUM_NOISE_EM_ADD = 85,
+    MODEL_SHADER_ILLUM_NOISE_EM_MODULATE = 86,
+    MODEL_SHADER_ILLUM_NOISE_LM_SUBTRACT = 87,
+    MODEL_SHADER_ILLUM_NOISE_LM_ADD = 88,
+    MODEL_SHADER_ILLUM_NOISE_LM_MODULATE = 89,
+    MODEL_SHADER_ILLUM_NOISE_EMLM_SUBTRACT = 90,
+    MODEL_SHADER_ILLUM_NOISE_EMLM_ADD = 91,
+    MODEL_SHADER_ILLUM_NOISE_EMLM_MODULATE = 92,
+    MODEL_SHADER_ILLUM_DESAT = 93,
+    MODEL_SHADER_ILLUM_DESAT_LM = 94,
+    MODEL_SHADER_ILLUM_DESAT_EM = 95,
+    MODEL_SHADER_ILLUM_DESAT_EMLM = 97,
+    MODEL_SHADER_ILLUM_DESAT_BUMPMAP = 99,
+    MODEL_SHADER_ILLUM_DESAT_BUMPY_SHINY = 100,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_SUB = 101,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_ADD = 102,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_MOD = 103,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_SUB_EM = 104,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_ADD_EM = 105,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_MOD_EM = 106,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_SUB_LM = 107,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_ADD_LM = 108,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_MOD_LM = 109,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_SUB_EMLM = 110,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_ADD_EMLM = 111,
+    MODEL_SHADER_ILLUM_DESAT_NOISE_MOD_EMLM = 112
+};
+
+extern const unsigned int enableTranslationTable[];
+
+extern unsigned long dwBumpyShinyVPVertexShader[];
+extern unsigned long dwBumpMapVPVertexShader[];
+extern unsigned long dwStandardVPVertexShader[];
+extern unsigned long dwStandardLitVPVertexShader[];
+extern unsigned long dwStandardDirtyVPVertexShader[];
+extern unsigned long dwStandardDirtyEMVPVertexShader[];
+extern unsigned long dwStandardDirtyEMLitVPVertexShader[];
+extern unsigned long dwStandardDirtyEMLMVPVertexShader[];
+extern unsigned long dwStandardDirtyEMLMLitVPVertexShader[];
+extern unsigned long dwStandardDirtyLitVPVertexShader[];
+extern unsigned long dwStandardDirtyLMVPVertexShader[];
+extern unsigned long dwStandardDirtyLMLitVPVertexShader[];
+extern unsigned long dwStandardDirtyLSVPVertexShader[];
+extern unsigned long dwStandardDirtyLSEMVPVertexShader[];
+extern unsigned long dwStandardDirtyLSEMLitVPVertexShader[];
+extern unsigned long dwStandardDirtyLSEMLMVPVertexShader[];
+extern unsigned long dwStandardDirtyLSEMLMLitVPVertexShader[];
+extern unsigned long dwStandardDirtyLSLitVPVertexShader[];
+extern unsigned long dwStandardDirtyLSLMVPVertexShader[];
+extern unsigned long dwStandardDirtyLSLMLitVPVertexShader[];
+extern unsigned long dwEmitterVPVertexShader[];
+extern unsigned long dwMotionBlurredVPVertexShader[];
+extern unsigned long dwMotionBlurredLitVPVertexShader[];
+extern unsigned long dwBumpedOutVPVertexShader[];
+extern unsigned long dwBumpedOutLitVPVertexShader[];
+extern unsigned long dwFogTestVPVertexShader[];
+extern unsigned long dwHeatDistortionVPVertexShader[];
+extern unsigned long dwDreamDistortionVPVertexShader[];
+extern unsigned long dwLightProjectionVPVertexShader[];
+extern unsigned long dwHoloVPVertexShader[];
+extern unsigned long dwHoloLitVPVertexShader[];
+extern unsigned long dwHoloSkinVPVertexShader[];
+extern unsigned long dwHoloSkinLitVPVertexShader[];
+extern unsigned long dwFogOutputVPVertexShader[];
+extern unsigned long dwBumpyShinySkinVPVertexShader[];
+extern unsigned long dwSkinVPVertexShader[];
+extern unsigned long dwSkinLitVPVertexShader[];
+extern unsigned long dwSkinBumpedOutVPVertexShader[];
+extern unsigned long dwSkinBumpedOutLitVPVertexShader[];
+extern unsigned long dwSkinMotionBlurVPVertexShader[];
+extern unsigned long dwSkinMotionBlurLitVPVertexShader[];
+extern unsigned long dwSkin3BoneVPVertexShader[];
+extern unsigned long dwSkin3BoneLitVPVertexShader[];
+extern unsigned long dwSkinBumpyVPVertexShader[];
+extern unsigned long dwSkinBumpyLitVPVertexShader[];
+extern unsigned long dwNewSkinBumpyVPVertexShader[];
+extern unsigned long dwSkinSphereMapVPVertexShader[];
+extern unsigned long dwSkinSphereMapLitVPVertexShader[];
+extern unsigned long dwSkinCubeMapVPVertexShader[];
+extern unsigned long dwSkinCubeMapLitVPVertexShader[];
+extern unsigned long dwBumpMapOnePassVPVertexShader[];
+extern unsigned long dwBumpMapOnePassLitVPVertexShader[];
+extern unsigned long dwBumpMapDiffuseVPVertexShader[];
+extern unsigned long dwBumpMapDiffuseLitVPVertexShader[];
+extern unsigned long dwBumpMapSpecularVPVertexShader[];
+extern unsigned long dwBumpMapSpecularLitVPVertexShader[];
+extern unsigned long dwBlurVPVertexShader[];
+extern unsigned long dwPhongVPVertexShader[];
+extern unsigned long dwShadowTriMeshVPVertexShader[];
+extern unsigned long dwShadowTriMeshVariantVPVertexShader[];
+extern unsigned long dwSkinShadowVariantVPVertexShader[];
+
+extern unsigned long cBumpyShinyLightMappedVPDeclaration[];
+extern unsigned long cBumpyShinyRegularVPDeclaration[];
+extern unsigned long cBumpMapVPDeclaration[];
+extern unsigned long cStandardVPDeclaration[];
+extern unsigned long cStandardVP2Declaration[];
+extern unsigned long cEmitterVPDeclaration[];
+extern unsigned long cMotionBlurredVPDeclaration[];
+extern unsigned long cBumpedOutVPDeclaration[];
+extern unsigned long cFogTestVPDeclaration[];
+extern unsigned long cLightProjectionVPDeclaration[];
+extern unsigned long cFogOutputVPDeclaration[];
+extern unsigned long cBumpyShinySkinVPDeclaration[];
+extern unsigned long cSkinVPDeclaration[];
+extern unsigned long cSkinBumpedOutVPDeclaration[];
+extern unsigned long cSkinMotionBlurVPDeclaration[];
+extern unsigned long cSkin3BoneVPDeclaration[];
+extern unsigned long cSkinBumpyVPDeclaration[];
+extern unsigned long cSkinSphereMapVPDeclaration[];
+extern unsigned long cSkinCubeMapVPDeclaration[];
+extern unsigned long cBumpMapOnePassVPDeclaration[];
+extern unsigned long cBumpMapDiffuseVPDeclaration[];
+extern unsigned long cBumpMapSpecularVPDeclaration[];
+extern unsigned long cSkinFogOutputVPDeclaration[];
+extern unsigned long cBlurVPDeclaration[];
+extern unsigned long cShadowTriMeshVariantVPDeclaration[];
+extern unsigned long cSkinShadowVPDeclaration[];
+extern char cEmitterVP[];
+extern char cShadowTriMeshVP[];
+
 extern LPDIRECT3DDEVICE8 g_pD3DDevice;
 
 extern int g_nMatrixStackDepth;

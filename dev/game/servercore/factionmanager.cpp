@@ -302,13 +302,8 @@ BOOL CFactionManager::LoadReputations()
     }
     m_pNPCReputations->SetSize(m_pNPCReputations->num);
 
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForRepute = g_pRules->m_p2DArrays;
-    EXOXBOXASSERT(pArraysForRepute->m_pRepute);
-    C2DA* pRepute = pArraysForRepute->m_pRepute;
-#else
+    EXOXBOXASSERT(g_pRules->m_p2DArrays->m_pRepute);
     C2DA* pRepute = g_pRules->m_p2DArrays->m_pRepute;
-#endif
     int nNumRows = pRepute->m_nNumRows;
     int nNumColumns = pRepute->m_nNumColumns;
     int nReputation;

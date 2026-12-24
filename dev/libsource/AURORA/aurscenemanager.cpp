@@ -81,29 +81,6 @@ extern int countculledbeams;
 // Dead code: not in the PC executable
 char* GetToken(char** psLine)
 {
-#ifdef _XBOX
-    char* sToken = *psLine;
-    while (**psLine == ' ')
-    {
-        (*psLine)++;
-    }
-    if (**psLine == 0)
-    {
-        return NULL;
-    }
-    while (**psLine != ' ')
-    {
-        if (**psLine == 0)
-            break;
-        (*psLine)++;
-    }
-    if (**psLine == ' ')
-    {
-        **psLine = 0;
-    }
-    (*psLine)++;
-    return sToken;
-#else
     char* sLine = *psLine;
     while (*sLine == ' ')
     {
@@ -124,7 +101,6 @@ char* GetToken(char** psLine)
         ++*psLine;
     }
     return sToken;
-#endif
 }
 
 #ifdef _XBOX
@@ -457,12 +433,7 @@ void LightPartTriMesh(PartTriMesh* pPart, List<PartLight*> lstLights, Scene* pSc
             }
             int bAmbientOnly = pLightNode->m_bAmbientOnly;
             Vector vMaterialColor = bAmbientOnly ? pMesh->m_vAmbient : pMesh->m_vDiffuse;
-#ifdef _XBOX
-            float fScale = fIntensity * fAttenuation;
-            Vector vLightColor = pLight->m_vColor * fScale;
-#else
             Vector vLightColor = pLight->m_vColor * (fIntensity * fAttenuation);
-#endif
             Vector vContribution = vLightColor;
             vContribution.m_fX *= vMaterialColor.m_fX;
             vContribution.m_fY *= vMaterialColor.m_fY;
@@ -489,12 +460,7 @@ void LightPartTriMesh(PartTriMesh* pPart, List<PartLight*> lstLights, Scene* pSc
     }
     nColorPool = pPart->m_nColorPool;
     GLRender::UnlockPool(nColorPool);
-#ifdef _XBOX
-    nVertexPool = pMesh->m_pModel->AsModel()->m_nVertexPool;
-    GLRender::UnlockPool(nVertexPool);
-#else
     GLRender::UnlockPool(pMesh->m_pModel->AsModel()->m_nVertexPool);
-#endif
 #ifdef _XBOX
 
     if (checkprimitive)
@@ -780,15 +746,9 @@ void ClearSceneRooms(Scene* pScene)
     for (int i = 0; i < pScene->m_lstRooms.m_nCount; i++)
     {
         nodedata* pNodeData = pScene->m_lstRooms[i]->m_pData;
-#ifdef _XBOX
-        pNodeData->ClearMovingLights();
-        pNodeData->ClearMovingObjects();
-        pNodeData->ClearMovingEmitters();
-#else
         pNodeData->m_lstMovingLights.m_nCount = 0;
         pNodeData->m_lstMovingObjects.m_nCount = 0;
         pNodeData->m_lstMovingEmitters.m_nCount = 0;
-#endif
     }
 }
 // PC 0x00482450 GOG 0x004825B0 Xbox 0x00302780
@@ -1167,19 +1127,6 @@ void DeleteNonGobParts(BSPNode* pNode, void* pData)
     delete pNodeData;
 }
 
-#ifdef _XBOX
-static void AddVisibleTriMeshes(nodedata* pNodeData, List<Plane>& planes)
-{
-    for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
-    {
-        PartTriMesh* pTriMesh = pNodeData->m_lstTriMeshes[i];
-        if (!PartOutside(pTriMesh, planes))
-        {
-            AddPartToMeshBuckets(pTriMesh);
-        }
-    }
-}
-#endif
 // PC 0x00483AC0 GOG 0x00483B80 Xbox 0x003042A0
 static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
 {
@@ -1218,11 +1165,7 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
         }
     }
 
-#ifdef _XBOX
-    List<Gob*> lstStaticGobs(pNodeData->GetMovingObjects());
-#else
     List<Gob*> lstStaticGobs(pNodeData->m_lstMovingObjects);
-#endif
     for (int i = 0; i < lstStaticGobs.m_nCount; i++)
     {
         Gob* pGob = lstStaticGobs[i];
@@ -1257,11 +1200,7 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
         }
     }
 
-#ifdef _XBOX
-    List<PartEmitter*> lstStaticEmitters(pNodeData->GetMovingEmitters());
-#else
     List<PartEmitter*> lstStaticEmitters(pNodeData->m_lstMovingEmitters);
-#endif
     for (int i = 0; i < lstStaticEmitters.m_nCount; i++)
     {
         PartEmitter* pEmitter = lstStaticEmitters[i];
@@ -1284,9 +1223,6 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
 
     if (!renderaabb)
     {
-#ifdef _XBOX
-        AddVisibleTriMeshes(pNodeData, planes);
-#else
         for (int i = 0; i < pNodeData->m_lstTriMeshes.m_nCount; i++)
         {
             PartTriMesh* pTriMesh = pNodeData->m_lstTriMeshes[i];
@@ -1295,7 +1231,6 @@ static void ProcessParts(BSPNode* pNode, void* pData, List<Plane>& planes)
                 AddPartToMeshBuckets(pTriMesh);
             }
         }
-#endif
     }
 
     for (int i = 0; i < pNodeData->m_lstShadowProjections.m_nCount; i++)
@@ -1465,15 +1400,6 @@ void CollectBins(BSPNode* pNode, const Vector& vPosition, float fRangeSquared)
         {
             fDistance = 0.0f;
         }
-#ifdef _XBOX
-        fDistance *= fDistance;
-        if (fDistance < fRangeSquared)
-        {
-            countactivebins++;
-            g_pActiveBins.Add(pBin);
-            pBin->SetMinDistanceSquared(fDistance);
-        }
-#else
         float fDistanceSquared = fDistance * fDistance;
         if (fDistanceSquared < fRangeSquared)
         {
@@ -1481,7 +1407,6 @@ void CollectBins(BSPNode* pNode, const Vector& vPosition, float fRangeSquared)
             g_pActiveBins.Add(pBin);
             pBin->SetMinDistanceSquared(fDistanceSquared);
         }
-#endif
     }
 }
 // PC 0x00484BC0 GOG 0x00484C80 Xbox 0x00303550

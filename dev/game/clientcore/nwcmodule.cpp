@@ -338,7 +338,6 @@ void CSWCModule::TiltCamera(float fTilt)
             reinterpret_cast<CSWCameraFreeLook*>(pResult)->m_fTiltInput = fTilt;
         }
     }
-#ifndef _XBOX
     else if (m_nCameraType == 7)
     {
         pResult = m_pModuleCamera->GetBehavior(AUR_BEHAVIOR_CAMERA_NAVIGATE);
@@ -348,7 +347,6 @@ void CSWCModule::TiltCamera(float fTilt)
                 fTilt * -60.0f;
         }
     }
-#endif
     else
     {
         if (m_pModuleCamera != NULL)
@@ -482,7 +480,6 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
             }
         }
     }
-#ifndef _XBOX
     else if (m_nCameraType == CAMERA_NAVIGATE)
     {
         CSWCameraNavigate* pNavigate = reinterpret_cast<CSWCameraNavigate*>(
@@ -492,7 +489,6 @@ void CSWCModule::TurnCamera(float fTurn, float fTimeStep)
             pNavigate->m_fTurn = fTurn * -60.0f;
         }
     }
-#endif
     else
     {
         if (m_pModuleCamera != NULL)
@@ -2530,7 +2526,6 @@ BOOL CSWCModule::FindClearView(float fTimeDelta, float* pfYaw, float* pfPitch)
     return FALSE;
 }
 
-#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "aurconsole.h"
 #include <stdio.h>
@@ -2558,7 +2553,7 @@ char* viewmindist(char* szArgs)
     }
     return "Failure";
 }
-#ifdef _XBOX
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFviewmindist("viewmindist", viewmindist);
 #endif
 
@@ -2582,7 +2577,7 @@ char* viewmaxdist(char* szArgs)
     }
     return "Failure";
 }
-#ifdef _XBOX
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFviewmaxdist("viewmaxdist", viewmaxdist);
 #endif
 
@@ -2606,7 +2601,7 @@ char* viewminpitch(char* szArgs)
     }
     return "Failure";
 }
-#ifdef _XBOX
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFviewminpitch("viewminpitch", viewminpitch);
 #endif
 
@@ -2630,9 +2625,8 @@ char* viewmaxpitch(char* szArgs)
     }
     return "Failure";
 }
-#ifdef _XBOX
+#if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFviewmaxpitch("viewmaxpitch", viewmaxpitch);
-#endif
 #endif
 
 #if defined(_XBOX) && defined(_DEBUG)
@@ -2653,10 +2647,9 @@ char* viewfollowoffset(char* szArgs)
     return "Failure";
 }
 ConsoleFunc ConFviewfollowoffset("viewfollowoffset", viewfollowoffset);
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
+
 // Dead code: not in the PC executable
 char* setcameramode(char* szArgs)
 {
@@ -2670,8 +2663,8 @@ char* setcameramode(char* szArgs)
     }
     return "Failure";
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFsetcameramode("setcameramode", setcameramode);
 #endif
+

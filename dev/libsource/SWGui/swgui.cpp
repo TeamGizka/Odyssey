@@ -748,9 +748,7 @@ CSWGuiManager::~CSWGuiManager()
     }
 #endif
     UnloadGuiSounds();
-#ifndef _XBOX
     g_pGuiMan = NULL;
-#endif
 }
 // PC 0x0040AD80 GOG 0x0040AD50
 int CSWGuiManager::GetPosInModalStack(CSWGuiPanel* pPanel)
@@ -1454,12 +1452,7 @@ BOOL CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)
     {
         return FALSE;
     }
-#ifdef _XBOX
-    int nPos = GetPosInPanelList(pPanel);
-    if (nPos == -1)
-#else
     if (GetPosInPanelList(pPanel) == -1)
-#endif
     {
         return FALSE;
     }
@@ -1477,14 +1470,12 @@ BOOL CSWGuiManager::RemovePanel(CSWGuiPanel* pPanel)
         }
     }
     pPanel->OnPanelRemoved();
-#ifndef _XBOX
     int nPos = GetPosInPanelList(pPanel);
 
     if (nPos == -1)
     {
         return FALSE;
     }
-#endif
     m_lPanels.DelIndex(nPos);
     if (pPanel->m_bModal)
     {
@@ -2367,11 +2358,7 @@ void CSWGuiManager::HandleInputEvent(int nEvent, int nState)
             }
         }
     }
-#ifdef _XBOX
-    for (nIndex = m_lPanels.num - 1; nIndex >= 0; nIndex--)
-#else
     int nPanels = m_lPanels.num; for (nIndex = nPanels - 1; nIndex >= 0; nIndex--)
-#endif
     {
         CSWGuiPanel* pPanel = m_lPanels.element[nIndex];
         if (pPanel->m_nExitState == CSWGuiPanel::EXITSTATE_DELETE)

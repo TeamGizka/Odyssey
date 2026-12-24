@@ -72,11 +72,7 @@ static inline void DeleteMessageData(CSWCCMessageData* pData)
 }
 
 int g_nRunScriptVar = 0;
-#ifdef _XBOX
-BOOL bDisableScriptLogging = TRUE;
-#else
 BOOL bDisableScriptLogging = FALSE;
-#endif
 BOOL bShipBuild = FALSE;
 int CSWVirtualMachineCommands::ExecuteCommandExploreAreaForPlayer(int, int)  // PC 0x0040A2D0 GOG 0x0040A2A0 Xbox 0x00244220
 {
@@ -500,16 +496,10 @@ int CSWVirtualMachineCommands::ExecuteCommandActionFollowObject(
                     GetIndex(oidPartyMember);
                 if (nIndex >= 0)
                 {
-#ifdef _XBOX
-                    vDestination = *g_pAppManager->GetClientExoApp()->GetSWParty()->
-                        GetMemberFormationOffset(nIndex);
-                    CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
-#else
                     CSWParty* pParty =
                         g_pAppManager->GetClientExoApp()->GetSWParty();
                     vDestination = pParty->m_aPartyMemberData[nIndex].m_vFormationOffset;
                     pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
-#endif
                     float fRange = pParty->m_fFormationRange[pParty->m_nFormation];
                     vDestination += Vector(0.0f, -fRange, 0.0f);
                 }
@@ -1080,17 +1070,10 @@ int CSWVirtualMachineCommands::ExecuteCommandActionStartConversation(
                     }
                 }
             }
-#ifdef _XBOX
-            unsigned char nAILevel = (unsigned char)pObject->m_nAILevel;
-            if (nAILevel < 3)
-            {
-                pObject->m_nSavedAILevel = nAILevel;
-#else
             int nAILevel = pObject->m_nAILevel;
             if ((unsigned char)nAILevel < 3)
             {
                 pObject->m_nSavedAILevel = (unsigned char)nAILevel;
-#endif
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()
                     ->SetAILevel(pObject, 3);
             }
@@ -5850,11 +5833,7 @@ int CSWVirtualMachineCommands::ExecuteCommandFloatToInt(int nCommand, int nArgs)
         return VM_COMMAND_ERROR_STACK_UNDERFLOW;
     }
 
-#ifdef _XBOX
-    int nValue = (int)fValue; if (!g_pVirtualMachine->StackPushInteger(nValue)) return VM_COMMAND_ERROR_STACK_OVERFLOW;
-#else
     if (!g_pVirtualMachine->StackPushInteger((int)fValue)) { return VM_COMMAND_ERROR_STACK_OVERFLOW; }
-#endif
     return 0;
 }
 // PC 0x005B87D0 GOG 0x005B8840 Xbox 0x00237B70
@@ -7341,27 +7320,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageGoodEvilAlignment(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 pFaction = pFactionManager->GetFaction(nFactionId);
                 nResult = pFaction->GetAverageGoodEvilAlignment();
@@ -7396,27 +7361,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageLevel(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 pFaction = pFactionManager->GetFaction(nFactionId);
                 nResult = pFaction->GetAverageLevel();
@@ -7455,27 +7406,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageReputation(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 nResult =
                     pFactionManager->GetFaction(nFactionId)->GetAverageReputation(
@@ -7515,27 +7452,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionAverageXP(int nCommand,
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 pFaction = pFactionManager->GetFaction(nFactionId);
                 nResult = pFaction->GetAverageXP();
@@ -7575,27 +7498,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionBestAC(int nCommand,
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 oidResult = pFactionManager->GetFaction(nFactionId)->GetBestAC(
                     oidFactionMember, bMustBeVisible);
@@ -7672,27 +7581,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionGold(int nCommand,
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 pFaction = pFactionManager->GetFaction(nFactionId);
                 nResult = pFaction->GetGold();
@@ -7732,27 +7627,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionLeastDamagedMember(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 oidResult = pFactionManager->GetFaction(nFactionId)
                                 ->GetLeastDamagedMember(oidFactionMember, bMustBeVisible);
@@ -7876,27 +7757,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostDamagedMember(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 oidResult =
                     pFactionManager->GetFaction(nFactionId)->GetMostDamagedMember(
@@ -7936,27 +7803,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionMostFrequentClass(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 pFaction = pFactionManager->GetFaction(nFactionId);
                 nResult = pFaction->GetMostFrequentClass();
@@ -7996,27 +7849,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionStrongestMember(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 oidResult =
                     pFactionManager->GetFaction(nFactionId)->GetStrongestMember(
@@ -8061,27 +7900,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWeakestMember(
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 oidResult =
                     pFactionManager->GetFaction(nFactionId)->GetWeakestMember(
@@ -8126,27 +7951,13 @@ int CSWVirtualMachineCommands::ExecuteCommandGetFactionWorstAC(int nCommand,
         nFactionId = pCreature->m_pStats->m_nFactionId;
         pServerExoApp = g_pAppManager->GetServerExoApp();
         pServerExoAppInternal = pServerExoApp->m_pcExoAppInternal;
-#ifdef _XBOX
-        if (pServerExoAppInternal == NULL)
-        {
-            EXOXBOXASSERT(0);
-        }
-        else
-#else
+        EXOXBOXASSERT(pServerExoAppInternal);
         if (pServerExoAppInternal != NULL)
-#endif
         {
             pFactionManager =
                 pServerExoAppInternal->m_pFactionManager;
-#ifdef _XBOX
-            if (pFactionManager == NULL)
-            {
-                EXOXBOXASSERT(0);
-            }
-            else
-#else
+            EXOXBOXASSERT(pFactionManager);
             if (pFactionManager != NULL)
-#endif
             {
                 oidResult = pFactionManager->GetFaction(nFactionId)->GetWorstAC(
                     oidFactionMember, bMustBeVisible);
@@ -8269,11 +8080,9 @@ int CSWVirtualMachineCommands::ExecuteCommandGetGlobalNumber(int nCommand,
             pServerExoApp->GetGlobalVariableTable()->GetValueNumber(sIdentifier,
                                                                   cValue);
             break;
-#ifdef _XBOX
         default:
             EXOXBOXASSERT(0);
             break;
-#endif
     }
     if (!g_pVirtualMachine->StackPushInteger(cValue))
     {
@@ -9424,21 +9233,6 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemPossessedBy(int nCommand,
         if (pGameObject->AsSWSCreature() != NULL)
         {
             CSWSCreature* pCreature = pGameObject->AsSWSCreature();
-#ifdef _XBOX
-            oidItem =
-                pCreature->GetItemRepository(TRUE)->FindItemWithTag(sLowerTag);
-            BOOL bFound = oidItem != OBJECT_INVALID;
-            CSWInventory* pInventory = pCreature->m_pInventory;
-            for (int nSlot = 0; nSlot < CSWInventory::TOTAL_SLOT_COUNT && !bFound; nSlot++)
-            {
-                CSWSItem* pItem = pInventory->GetItemInSlot(1 << nSlot);
-                if (pItem != NULL && pItem->m_sTag == sLowerTag)
-                {
-                    oidItem = pItem->GetId();
-                    bFound = TRUE;
-                }
-            }
-#else
             OBJECT_ID oidFoundItem =
                 pCreature->GetItemRepository(TRUE)->FindItemWithTag(sLowerTag);
             BOOL bFound = oidFoundItem != OBJECT_INVALID;
@@ -9453,7 +9247,6 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemPossessedBy(int nCommand,
                 }
             }
             oidItem = oidFoundItem;
-#endif
         }
         else if (pGameObject->AsSWSPlaceable() != NULL)
         {
@@ -15300,11 +15093,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetCameraLocation(int nCommand,
     {
         return VM_COMMAND_ERROR_STACK_UNDERFLOW;
     }
-#ifdef _XBOX
-    fFacing *= RAD_TO_DEG; nCameraMode = 1; fPitch = 0.0f; fDistance = 0.0f; bTransition = FALSE;
-#else
     nCameraMode = 1; fPitch = 0.0f; fFacing *= RAD_TO_DEG; fDistance = 0.0f; bTransition = FALSE;
-#endif
     if (m_nCommandContext == COMMAND_CONTEXT_SERVER)
     {
         CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
@@ -15581,11 +15370,9 @@ int CSWVirtualMachineCommands::ExecuteCommandSetGlobalNumber(int nCommand,
             pServerExoApp->GetGlobalVariableTable()->SetValueNumber(sIdentifier,
                                                                   nValue);
             break;
-#ifdef _XBOX
         default:
             EXOXBOXASSERT(0);
             break;
-#endif
     }
     return 0;
 }
@@ -17602,25 +17389,15 @@ int CSWVirtualMachineCommands::ExecuteCommandSetPartyLeader(int nCommand,
     }
     if (nNPC == NPC_PLAYER)
     {
-#ifdef _XBOX
-        for (int nMember = 0; nMember < pParty->m_nCharacters; nMember++)
-#else
         int nMember = 0;
         if (pParty->m_nCharacters > 0)
         for (; nMember < pParty->m_nCharacters; nMember++)
-#endif
         {
             EXOXBOXASSERT(nMember >= 0 && nMember < 3);
-#ifdef _XBOX
-            CSWCCreature* pCreature =
-                g_pAppManager->m_pClientExoApp->GetCreatureByGameObjectID(
-                    pParty->m_aPartyMemberData[nMember].m_oidCreature);
-#else
             OBJECT_ID oidCreature = pParty->m_aPartyMemberData[nMember].m_oidCreature;
             CSWCCreature* pCreature =
                 g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
                     oidCreature);
-#endif
             if (pCreature != NULL && pCreature->GetServerCreature() != NULL)
             {
                 CSWSCreature* pServerCreature = pCreature->GetServerCreature();
@@ -19012,13 +18789,10 @@ int CSWVirtualMachineCommands::ExecuteCommandStartCreditSequence(
     return 0;
 }
 
-#if !defined(_XBOX) || defined(_DEBUG)
 #include <stdio.h>
 #include "aurconsole.h"
 
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 void runscript(char* szArgs)
 {
@@ -19028,7 +18802,6 @@ void runscript(char* szArgs)
     sScript = szScript;
     g_pVirtualMachine->RunScript(&sScript, 0, FALSE);
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 
@@ -19036,6 +18809,7 @@ ConsoleFunc ConVbDisableScriptLogging("bDisableScriptLogging", &bDisableScriptLo
 ConsoleFunc ConFrunscript("runscript", runscript);
 ConsoleFunc ConVbShipBuild("bShipBuild", &bShipBuild);
 #endif
+
 
 // Dead code: not in the PC executable
 int CSWVirtualMachineCommands::ExecuteCommandSetDislike(int, int)
@@ -21746,13 +21520,8 @@ int CSWVirtualMachineCommands::ExecuteCommandGetNearestMine(int nCommand, int nA
                 fDistanceSquared += fY * fY;
                 if (fDistanceSquared < fNearestDistanceSquared)
                 {
-#ifdef _XBOX
-                    oidNearest = (*pTrapList)[nTrap];
-                    fNearestDistanceSquared = fDistanceSquared;
-#else
                     fNearestDistanceSquared = fDistanceSquared;
                     oidNearest = (*pTrapList)[nTrap];
-#endif
                 }
             }
         }
@@ -22977,9 +22746,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSpawnMine(int nCommand, int nArgs)
     pTraps->GetINTEntry(nMineType, "TrapName", &nTrapName);
     pTrigger->m_lsLocalizedName.m_dwStringRef = nTrapName;
     CSWSArea* pArea = g_pAppManager->GetServerExoApp()->GetModule()->GetArea();
-#ifdef _XBOX
     EXOXBOXASSERT(pArea);
-#endif
     pTrigger->CreateNewGeometry(2.0f, pLocation->m_vPosition, pArea);
     pTrigger->AddToArea(pArea, pLocation->m_vPosition.m_fX, pLocation->m_vPosition.m_fY, pLocation->m_vPosition.m_fZ);
     pArea->m_pTrapList.Add(pTrigger->GetId());

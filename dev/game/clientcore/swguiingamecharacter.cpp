@@ -199,9 +199,7 @@ void CSWGuiInGameCharacter::OnPanelAdded()
 #else
     SetStats();
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 
 void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x0071DC70 GOG 0x0071D960 Xbox 0x000F89F0
@@ -235,29 +233,21 @@ void CSWGuiInGameCharacter::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case EVENT_NEXT_CHARACTER:
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
-#ifdef _XBOX
-            pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
-#else
             pClient->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
-#endif
             break;
         }
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
 #ifdef _XBOX
-            if (pClient->GetInGameGui()->HideSWInGameGui())
+            if (pClient->GetInGameGui()->HideSWInGameGui(FALSE))
 #else
         case GUIEVENT_EXIT:
             if (pClient->GetInGameGui()->HideSWInGameGui(
                     FALSE))
 #endif
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
             break;
         case GUIEVENT_RIGHT_STICK_LEFT:
@@ -281,11 +271,7 @@ void CSWGuiInGameCharacter::SetStats()
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     m_nPartySize = pClient->GetSWParty()->GetNumCharacters();
     CSWCCreature* pCreature;
-#ifdef _XBOX
     pCreature = pClient->GetSWParty()->GetCharacter(0);
-#else
-    pCreature = pClient->GetSWParty()->GetCharacter(0);
-#endif
     CSWCCreatureStats* pStats = pCreature->m_pStats;
     CSWSCreature* pServerCreature = pCreature->GetServerCreature();
     CSWSCreatureStats* pServerStats = pServerCreature->m_pStats;
@@ -416,11 +402,7 @@ void CSWGuiInGameCharacter::SetStats()
         {
             m_pCreature->SetAppearance(&aAppearance,
                 CSWCCreature::APPEARANCE_PART_BODY | CSWCCreature::APPEARANCE_PART_HEAD, TRUE);
-#ifdef _XBOX
-            short nAlignment = pCreature->m_pStats->m_nAlignmentGoodEvil;
-#else
             int nAlignment = pCreature->GetStats()->m_nAlignmentGoodEvil;
-#endif
             m_pCreature->GetAppearance()->SetAppearanceAlignment(nAlignment);
             CAurScene* pScene = m_viewCharacter.m_cScene.m_pScene;
             m_pCreature->AttachToScene(pScene);
@@ -453,11 +435,7 @@ void CSWGuiInGameCharacter::SetStats()
                 break;
             default:
                 m_lblForceMastery.SetVisible(FALSE);
-#ifdef _XBOX
-                goto MasteryDone;
-#else
                 return;
-#endif
             }
             m_lblForceMastery.SetVisible(TRUE);
             m_lblForceMastery.m_cText.m_cParams.SetStrRef(nMasteryStrRef);
@@ -483,11 +461,7 @@ void CSWGuiInGameCharacter::SetStats()
                 break;
             default:
                 m_lblForceMastery.SetVisible(FALSE);
-#ifdef _XBOX
-                goto MasteryDone;
-#else
                 return;
-#endif
             }
             m_lblForceMastery.SetVisible(TRUE);
             m_lblForceMastery.m_cText.m_cParams.SetStrRef(nMasteryStrRef);
@@ -496,10 +470,6 @@ void CSWGuiInGameCharacter::SetStats()
         {
             m_lblForceMastery.SetVisible(FALSE);
         }
-#ifdef _XBOX
-MasteryDone:
-        ;
-#endif
     }
 }
 
@@ -601,9 +571,7 @@ void CSWGuiBlackenedLabel::Draw(float fElapsed)
 void CSWGuiInGameCharacter::OnPanelRemoved()
 {
     m_pShownCreature = NULL;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x0071B2D0 GOG 0x0071B3A0 Xbox 0x000F5A40
 void CSWGuiInGameCharacter::AttachModel()

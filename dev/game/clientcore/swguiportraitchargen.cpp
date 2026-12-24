@@ -42,13 +42,9 @@ void CSWGuiPortraitCharGen::SetParentPanel(CSWGuiPanel* pParent,
 // PC 0x0076AB10 GOG 0x0076A930 Xbox 0x00145330
 void CSWGuiPortraitCharGen::OnSelectDisplayButton()
 {
-#ifdef _XBOX
-    m_pCreature->SetPortrait("");
-#else
     CResRef cPortrait("");
 
     m_pCreature->SetPortrait(cPortrait);
-#endif
     m_pCreature->SetPortraitId(m_lstPortraits[m_nPortraitIndex]);
     m_pCreature->m_pStats->m_nAppearance =
         m_lstAppearances[m_nPortraitIndex];
@@ -363,14 +359,8 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
     unsigned char nGender = m_pCreature->GetStats()->m_nGender;
     GetPortraitsList(nGender);
 
-#ifdef _XBOX
-    CSWGuiScene* pHeadScene = &m_viewHead.m_cScene;
-    CAurCamera* pCamera = pHeadScene->m_pCamera;
-    CAurScene* pScene = pHeadScene->m_pScene;
-#else
     CAurScene* pScene = m_viewHead.m_cScene.m_pScene;
     CAurCamera* pCamera = m_viewHead.m_cScene.m_pCamera;
-#endif
     if (pCamera != NULL)
     {
         pCamera->SetViewAngle(65.0f);
@@ -382,11 +372,7 @@ CSWGuiPortraitCharGen::CSWGuiPortraitCharGen(CSWGuiManager* pManager,
                            m_pCreature->GetStats()->m_nGender == 0 ? 'm' : 'f');
         pScene->SpawnRoom("gui3D_room", Vector(), Quaternion(0, 0, 0, 1));
         CAurObject* pLight;
-#ifdef _XBOX
-        pLight = pHeadScene->AddModel("cghead_light", -1);
-#else
         pLight = m_viewHead.m_cScene.AddModel("cghead_light", -1);
-#endif
         if (pLight != NULL)
         {
             pLight->PlayAnimation("default", 1.0f, 0, 0);

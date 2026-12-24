@@ -353,7 +353,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)
                 {
                     m_pManager->PopModalPanel();
                 }
-                pClient->GetInGameGui()->HideSWInGameGui();
+                pClient->GetInGameGui()->HideSWInGameGui(TRUE);
                 KOTOR_LAUNCH_DATA cLaunchData;
                 cLaunchData.m_nModuleTrans = KOTOR_LAUNCH_DATA::MODULETRANS_LOADGAME;
                 cLaunchData.m_nAutoCalInfo = g_pExoInput->GetAutoCalInfo();
@@ -1452,13 +1452,8 @@ void KOTOR_LAUNCH_DATA::LoadFromGFF(CResGFF* pRes, CResStruct& stStruct)  // Xbo
 #endif
 int LoadScreenUpdate(int nStep, int nSteps, int nStart, int nRange)  // PC 0x007074D0 GOG 0x007070C0 Xbox 0x000DFC30
 {
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-        nStart + (int)((float)nStep / (float)nSteps * (float)nRange), TRUE);
-#else
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
         nStart + (int)((double)nStep / (double)nSteps * (double)nRange), TRUE);
-#endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
     return 0;
 }
@@ -2049,11 +2044,6 @@ void CSWGuiSaveLoad::PopulateGameLB()
     for (int i = 0; i < m_lEntries.num; i++)
     {
         CSWGuiSaveLoadEntry* pEntry = new CSWGuiSaveLoadEntry(m_lEntries[i]);
-#ifdef _XBOX
-        bool bShow = m_lFilterNames.num <= 0 ||
-                     pEntry->GetPCName() == m_lFilterNames[m_nCurrentFilter] ||
-                     pEntry->GetPCName().IsEmpty();
-#else
         BOOL bShow = TRUE;
         if (m_lFilterNames.num > 0)
         {
@@ -2066,7 +2056,6 @@ void CSWGuiSaveLoad::PopulateGameLB()
                 }
             }
         }
-#endif
         if (bShow)
         {
             if (pEntry->m_bNewSlot)
@@ -2305,11 +2294,6 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
             }
             else
             {
-#ifdef _XBOX
-                CExoString sPlanet = pEntry->m_sAreaName.Left(nSeparator - 1);
-                CExoString sArea = pEntry->m_sAreaName.Right(
-                    pEntry->m_sAreaName.GetLength() - nSeparator - 2);
-#else
                 CExoString sAreaName = pEntry->m_sAreaName;
                 CExoString sPlanet;
                 CExoString sArea;
@@ -2329,7 +2313,6 @@ void CSWGuiSaveLoad::ShowGame(CSWGuiControl* pControl)
                 {
                     sArea = sAreaName.Right(sAreaName.GetLength() - nSeparator - 1);
                 }
-#endif
                 m_lblPlanetName.m_cText.m_cParams.SetText(sPlanet);
                 m_lblAreaName.m_cText.m_cParams.SetText(sArea);
             }
@@ -2584,11 +2567,7 @@ void CSWGuiSaveLoad::LoadGame(CSWGuiControl* pControl)  // PC 0x0070BDB0 GOG 0x0
                     {
                         m_pManager->PopModalPanel();
                     }
-#ifdef _XBOX
-                    pClient->GetInGameGui()->HideSWInGameGui();
-#else
                     pClient->GetInGameGui()->HideSWInGameGui(TRUE);
-#endif
                     g_pAppManager->GetServerExoApp()->SetLoadFromSaveGame(TRUE);
                     g_pAppManager->GetClientExoApp()->SetLoadingSaveGame(TRUE);
                     g_pAppManager->GetClientExoApp()->SendLoadGameRequest(
@@ -2928,9 +2907,7 @@ void CSWGuiSaveLoad::SortGamesByTimeStamp(CExoArrayList<CSWGuiControl*>& lContro
     {
         int nNewest = i;
         unsigned __int64 nNewestTime = ((CSWGuiSaveLoadEntry*)lControls[i])->m_nTimeStamp;
-#ifndef _XBOX
         CSWGuiControl* pControl = lControls[i];
-#endif
         for (int j = i + 1; j < lControls.num; j++)
         {
             unsigned __int64 nTime = ((CSWGuiSaveLoadEntry*)lControls[j])->m_nTimeStamp;
@@ -2940,9 +2917,6 @@ void CSWGuiSaveLoad::SortGamesByTimeStamp(CExoArrayList<CSWGuiControl*>& lContro
                 nNewestTime = nTime;
             }
         }
-#ifdef _XBOX
-        CSWGuiControl* pControl = lControls[i];
-#endif
         lControls[i] = lControls[nNewest];
         lControls[nNewest] = pControl;
     }

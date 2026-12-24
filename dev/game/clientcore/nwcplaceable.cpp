@@ -831,11 +831,7 @@ void CSWCPlaceable::GetPlaceableInterfaceMines(CSWCCreature* pCreature,
             lstActions[nAction].m_sName = sName;
             lstActions[nAction].m_pfnAction =
                 (PFNMENUACTION)&CSWCPlaceable::MenuActionSetPlaceableMine;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = GetId();
-#endif
             lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
             lstActions[nAction].m_resIcon = pItem->GetIcon();
             nAction++;
@@ -865,11 +861,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
                         CClientExoApp::GUI_STRING_BASH);
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_BASH;
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::BashPlaceable;
-#ifdef _XBOX
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
                 lstActions[nAction].m_oidTarget = GetId();
-#endif
                 lstActions[nAction].m_resIcon = "i_attack";
 
                 OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
@@ -899,11 +891,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
                     CClientExoApp::GUI_STRING_BASH);
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_BASH;
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::BashPlaceable;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = GetId();
-#endif
             lstActions[nAction].m_resIcon = "i_attack";
         }
         break;
@@ -922,11 +910,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // PC 
                 g_pAppManager->GetClientExoApp()->GetGUIString(
                     CClientExoApp::GUI_STRING_SECURITY);
             lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::ActionMenuSecurity;
-#ifdef _XBOX
-            lstActions[nAction].m_oidTarget = (unsigned long)this;
-#else
             lstActions[nAction].m_oidTarget = GetId();
-#endif
             lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
             lstActions[nAction].m_resIcon = g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
         }
@@ -973,7 +957,7 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,  // Xbox 0x0009C6A0
         {
             lstActions[i].m_pfnAction =
                 (PFNMENUACTION)&CSWCObject::MenuActionUseSecuritySpike;
-            lstActions[i].m_oidTarget = (unsigned long)this;
+            lstActions[i].m_oidTarget = GetId();
         }
     }
     CItemRepository* pRepository = pServerCreature->GetItemRepository(TRUE);
@@ -999,7 +983,7 @@ void CSWCPlaceable::GetUseItems(CSWCCreature* pCreature,  // Xbox 0x0009C6A0
                 lstActions[nAction].m_sName = sName;
                 lstActions[nAction].m_pfnAction =
                     (PFNMENUACTION)&CSWCPlaceable::MenuActionUseItem;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
                 lstActions[nAction].m_resIcon = pItem->GetIcon();
                 nAction++;
@@ -1031,7 +1015,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                     g_pAppManager->GetClientExoApp()->GetGUIString(
                         CClientExoApp::GUI_STRING_SECURITY);
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::ActionMenuSecurity;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_SECURITY;
                 lstActions[nAction].m_resIcon = g_pRules->m_lstSkills[CSWRules::SKILL_SECURITY].m_sIcon;
                 nAction++;
@@ -1045,7 +1029,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                         CClientExoApp::GUI_STRING_BASH);
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_BASH;
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::BashPlaceable;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_resIcon = "i_attack";
 
                 OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
@@ -1090,7 +1074,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                     g_pAppManager->GetClientExoApp()->GetGUIString(nStrRef);
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_USE_PLACEABLE;
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::UsePlaceable;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_resIcon = "i_openplace";
 
                 OBJECT_ID oidPlayer = g_pAppManager->GetServerExoApp()->GetPlayerCreatureId();
@@ -1122,7 +1106,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                         CClientExoApp::GUI_STRING_USE);
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_USE_PLACEABLE;
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::UsePlaceable;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_resIcon = "i_useplace";
                 nAction++;
             }
@@ -1134,7 +1118,7 @@ void CSWCPlaceable::GetTargetActions(CSWCCreature* pCreature, int nMenu,  // Xbo
                         CClientExoApp::GUI_STRING_BASH);
                 lstActions[nAction].m_nAction = CSWGuiInterfaceAction::ACTION_BASH;
                 lstActions[nAction].m_pfnAction = (PFNMENUACTION)&CSWCPlaceable::BashPlaceable;
-                lstActions[nAction].m_oidTarget = (unsigned long)this;
+                lstActions[nAction].m_oidTarget = GetId();
                 lstActions[nAction].m_resIcon = "i_attack";
             }
         }

@@ -128,12 +128,7 @@ void CSWGuiCustomPanel::OnSelectPortraitButton(CSWGuiControl* pControl)
 {
     if (m_nState >= 0)
     {
-#ifdef _XBOX
-        BOOL bSelected = pControl->m_bSelected;
-        if (bSelected)
-#else
         if (pControl->m_bSelected)
-#endif
         {
             CSWGuiPortraitCharGen* pPortrait =
                 new CSWGuiPortraitCharGen(m_pManager, m_pCreature);
@@ -281,26 +276,6 @@ void CSWGuiCustomPanel::PlayGame()  // Xbox 0x0013A220
 // PC 0x00760680 GOG 0x007604F0 Xbox 0x0013B400
 void CSWGuiCustomPanel::CancelPanel()
 {
-#ifdef _XBOX
-    if (m_nState == 0 && m_pParentPanel != NULL)
-    {
-        ((CSWGuiMainCharGen*)m_pParentPanel)->SetVisiblePanel(1);
-    }
-    else
-    {
-        m_nState--;
-        SetState(m_nState);
-        switch (m_nState)
-        {
-        case 1:
-            ClearAbilities();
-            break;
-        case 2:
-            ClearFeats();
-            break;
-        }
-    }
-#else
     CSWGuiMainCharGen* pMainCharGen = (CSWGuiMainCharGen*)m_pParentPanel;
     if (pMainCharGen != NULL)
     {
@@ -308,7 +283,6 @@ void CSWGuiCustomPanel::CancelPanel()
         ClearAbilities();
     }
     SetState(0);
-#endif
 }
 // PC 0x007606C0 GOG 0x00760170 Xbox 0x0013B1B0
 void CSWGuiCustomPanel::OnSelectPlayButton(CSWGuiControl* pControl)
@@ -342,9 +316,6 @@ void CSWGuiCustomPanel::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_BACK_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
-#ifdef _XBOX
-            CancelPanel();
-#else
             nCurrent = m_nState;
             if (nCurrent == 0)
             {
@@ -365,7 +336,6 @@ void CSWGuiCustomPanel::HandleInputEvent(int nEvent, int nState)
                 }
                 break;
             }
-#endif
             break;
         case GUIEVENT_START_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);

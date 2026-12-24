@@ -2994,9 +2994,7 @@ void CExoResMan::ReportMissingFile(const CExoString& sFileName,  // Xbox 0x00152
         }
     }
 }
-#endif
 
-#ifdef _XBOX
 
 #define SIGNATURE_BUFFER_SIZE 0x10000
 
@@ -3804,9 +3802,6 @@ int CExoResMan::FindModuleDownloadedPkg(const CExoString& sModuleName)  // Xbox 
 }
 #endif
 
-#ifdef _XBOX
-
-#endif
 
 // Dead code: not in the PC executable
 const char* RIMStartTracking(char* szFileName)

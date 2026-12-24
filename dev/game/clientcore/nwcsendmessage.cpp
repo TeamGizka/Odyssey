@@ -303,7 +303,6 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceGender(OBJECT_ID oidObject,
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature, unsigned short nRace)
 {
@@ -320,7 +319,6 @@ BOOL CSWCMessage::SendPlayerToServerUpdate_AppearanceRace(OBJECT_ID oidCreature,
     }
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
-#endif
 // PC 0x006CCD00 GOG 0x006CCA00 Xbox 0x000511A0
 BOOL CSWCMessage::SendPlayerToServerGuiContainer_Close(
     OBJECT_ID oidContainer, BOOL bTakeAll)
@@ -945,7 +943,6 @@ BOOL CSWCMessage::SendPlayerToServerInput_GiveItem(OBJECT_ID oidItem,
     return SendPlayerToServerMessage(MESSAGE_INPUT_MAJOR, MESSAGE_INPUT_GIVE_ITEM, pBuffer, nSize);
 }
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* dm_setrace(char* szArgs)
 {
@@ -997,7 +994,6 @@ char* dm_setrace(char* szArgs)
     }
     return "Success";
 }
-#endif
 
 #ifndef _XBOX
 // Dead code: not in the PC executable
@@ -1064,12 +1060,10 @@ BOOL CSWCMessage::SendPlayerToServerCheat_Kill(OBJECT_ID oidTarget, OBJECT_ID oi
     }
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_KILL, pBuffer, nSize);
 }
-#if !defined(_XBOX) || defined(_DEBUG)
 BOOL CSWCMessage::SendPlayerToServerCheat_Invulnerability()  // PC 0x006CD0A0 GOG 0x006CCDA0
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_INVULNERABILITY, NULL, 0);
 }
-#endif
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ToggleCombatDebugging(BOOL bEnable)
@@ -1952,7 +1946,6 @@ BOOL CSWCMessage::SendPlayerToServerInventory_Use(OBJECT_ID oidObject)
 #include "aurconsole.h"
 #include "nwrules.h"
 #endif
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* NetProfile(char* szArgs)
 {
@@ -1960,7 +1953,6 @@ char* NetProfile(char* szArgs)
         sprintf(cheatreturnvalue, "Failure");
     return cheatreturnvalue;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFNetProfile("NetProfile", NetProfile);
@@ -1986,6 +1978,7 @@ XBOX_DICE_COMMAND(12)
 XBOX_DICE_COMMAND(20)
 XBOX_DICE_COMMAND(100)
 #else
+
 // Dead code: not in the PC executable
 char* RollDice(char* szArgs, int nSides)
 {
@@ -2045,13 +2038,11 @@ char* d100(char* szArgs)
 }
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 int CSWCMessage::SendPlayerToServerCheat_ComputeSafeLocation()
 {
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_COMPUTE_SAFE_LOCATION, NULL, 0);
 }
-#endif
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_PlayVisualEffect(OBJECT_ID oidTarget,
@@ -2105,7 +2096,6 @@ BOOL CSWCMessage::SendPlayerToServerCheat_RainOfCows()
     }
     return SendPlayerToServerMessage(MESSAGE_CHEAT, MESSAGE_CHEAT_RAIN_OF_COWS, pBuffer, nSize);
 }
-#if !defined(_XBOX) || defined(_DEBUG)
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(BOOL bDebugMode)
@@ -2121,9 +2111,7 @@ BOOL CSWCMessage::SendPlayerToServerCheat_DebugMode(BOOL bDebugMode)
     }
     return SendPlayerToServerMessage(MESSAGE_CHEAT, CHEAT_DEBUG_MODE, pBuffer, nSize);
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* dm_heal(char* szArgs)
 {
@@ -2137,14 +2125,12 @@ char* dm_heal(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFdm_heal("dm_heal", dm_heal);
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
+
 // Dead code: not in the PC executable
 char* makesafe(char* szArgs)
 {
@@ -2158,14 +2144,12 @@ char* makesafe(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFmakesafe("makesafe", makesafe);
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
+
 // Dead code: not in the PC executable
 char* DebugMode(char* szArgs)
 {
@@ -2175,11 +2159,11 @@ char* DebugMode(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFDebugMode("DebugMode", DebugMode);
 #endif
+
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerCheat_ToggleFloatyEffects()
@@ -2427,7 +2411,6 @@ char* setheadvariation(char* szArgs)
     }
     return "Failure";
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 char* setalwaysrun(char* szArgs)
 {
@@ -2435,7 +2418,6 @@ char* setalwaysrun(char* szArgs)
     g_pAppManager->GetClientExoApp()->GetClientOptions()->SetAlwaysRun(bAlwaysRun);
     return "Success";
 }
-#endif
 
 // Dead code: not in the PC executable
 char* visualeffect(char* szArgs)
@@ -2474,19 +2456,14 @@ char* visualeffect(char* szArgs)
 ConsoleFunc ConFvisualeffect("visualeffect", visualeffect);
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "nwcarea.h"
 #include "nwcmodule.h"
 #include "nwsobject.h"
 #include "nwscreaturestats.h"
 #include "exotlktable.h"
-#endif
 
-#if defined(_XBOX) && defined(_DEBUG)
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vPosition,
@@ -2513,9 +2490,7 @@ BOOL CSWCMessage::SendPlayerToServerItem_Add(OBJECT_ID oidArea, const Vector& vP
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
 
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& vPosition,
                                               const CExoString& sTemplate)
@@ -2536,9 +2511,7 @@ BOOL CSWCMessage::SendPlayerToServerParty_Add(OBJECT_ID oidArea, const Vector& v
     }
     return SendPlayerToServerMessage(MESSAGE_GAME_OBJECT_UPDATE, PLAYER_OBJECT_UPDATE, pBuffer, nSize);
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* dm_gettime(char* szArgs)
 {
@@ -2586,9 +2559,7 @@ char* dm_gettime(char* szArgs)
     }
     return "Failure";
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* giveforcepowers(char* szArgs)
 {
@@ -2624,9 +2595,7 @@ char* giveforcepowers(char* szArgs)
     }
     return cheatreturnvalue;
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* spawnitem(char* szArgs)
 {
@@ -2694,9 +2663,7 @@ char* spawnitem(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* spawnweapon(char* szArgs)
 {
@@ -2755,7 +2722,6 @@ char* spawnweapon(char* szArgs)
     }
     return cheatreturnvalue;
 }
-#endif
 
 // Dead code: not in the PC executable
 char* playanim(char* szArgs)
@@ -2831,7 +2797,6 @@ char* playanim(char* szArgs)
     return "Oh boy...";
 }
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* displaystrref(char* szArgs)
 {
@@ -2859,9 +2824,7 @@ char* displaystrref(char* szArgs)
     g_pExoSound->PlayOneShotSound(strRes.m_resSound, 0, 0, 0, 0.0f, 0.0f);
     return g_returnCode.CStr();
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* addpartymember(char* szArgs)
 {
@@ -2893,7 +2856,6 @@ char* addpartymember(char* szArgs)
     sprintf(cheatreturnvalue, "Success");
     return cheatreturnvalue;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 
@@ -2905,6 +2867,7 @@ ConsoleFunc ConFdisplaystrref("displaystrref", displaystrref);
 ConsoleFunc ConFaddpartymember("addpartymember", addpartymember);
 ConsoleFunc ConFgiveforcepowers("giveforcepowers", giveforcepowers);
 #endif
+
 
 // Dead code: not in the PC executable
 BOOL CSWCMessage::SendPlayerToServerUpdate_AppearancePhenoType(OBJECT_ID oidObject,

@@ -608,17 +608,9 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_BACK_BUTTON:
         case GUIEVENT_EXIT:
             if ((g_pAppManager->GetClientExoApp()->GetInGameGui())
-#ifdef _XBOX
-                    ->HideSWInGameGui())
-#else
                     ->HideSWInGameGui(FALSE))
-#endif
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
             break;
         }
@@ -816,9 +808,7 @@ void CSWGuiInGameInventory::OnPanelAdded()
 {
     PopulateItemListBox();
     m_btnExit.HandleMouseOver(FALSE);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_INVENTORY_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
@@ -910,7 +900,7 @@ CSWGuiInGameInventory::CSWGuiInGameInventory(CSWGuiManager* pManager)  // Xbox 0
     m_nSelectedItem = 0;
     m_nPreviousSelectedItem = -1;
     m_lblDescription.Initialize(m_lbxDescription.m_pProtoItem->m_cExtent,
-                              (CSWGuiLabel*)m_lbxDescription.m_pProtoItem);
+                              (CSWGuiLabel*)m_lbxDescription.m_pProtoItem, 1.0f);
 
     int nCurrentFilter =
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nInventoryFilter;
@@ -979,14 +969,14 @@ void CSWGuiInGameInventory::HandleInputEvent(int nEvent, int nState)
             break;
         case GUIEVENT_BLACK_BUTTON:
             g_pAppManager->GetClientExoApp()
-                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             m_bUpdateItems = 1;
             break;
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
@@ -1085,7 +1075,9 @@ void CSWGuiInGameInventory::CreateItemEntry(CSWCCreature* pCreature, CSWSItem* p
     pEntry->m_oidItem = pItem->GetId();
     pEntry->m_bNewItem = pItem->m_bNewItem;
     pEntry->m_bEquipped = bEquipped;
-    if (pCreature->IsLeaderUsableItem(pItem, bSquadItem))
+    if (pCreature->IsLeaderUsableItem(pItem, bSquadItem,
+            CSWCCreature::USABLE_ITEM_ACTION_MASK_MEDICAL |
+            CSWCCreature::USABLE_ITEM_ACTION_MASK_OTHER))
     {
         CSWBaseItem* pBaseItem = pItem->GetBaseItem();
         int nItemType = pBaseItem->m_nItemType;
@@ -1231,7 +1223,9 @@ BOOL CSWGuiInGameInventory::CheckFilter(CSWSItem* pItem, CSWSCreature* pCreature
     case 5:
         if (pCreature->GetClientCreature() != NULL)
         {
-            if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot) &&
+            if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot,
+                    CSWCCreature::USABLE_ITEM_ACTION_MASK_MEDICAL |
+                    CSWCCreature::USABLE_ITEM_ACTION_MASK_OTHER) &&
                 pCreature->CanUseItem(pItem, FALSE))
             {
                 bResult = TRUE;

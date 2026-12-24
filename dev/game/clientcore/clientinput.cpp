@@ -127,9 +127,7 @@ void CClientExoAppInternal::PerformLButtonDownAction(int nArg)  // PC 0x0066FD30
     g_bLeftMouseDown = TRUE;
     if (g_pExoInput != NULL)
     {
-#ifndef _XBOX
         g_pExoInput->RefreshMouseCursor(TRUE);
-#endif
     }
     if (m_pSWGuiManager != NULL)
     {
@@ -219,9 +217,7 @@ void CClientExoAppInternal::HideMouse(int nFlags)
     {
         if (g_pExoInput != NULL)
         {
-#ifndef _XBOX
             g_pExoInput->HideMouse();
-#endif
         }
         if (m_pSWGuiManager != NULL)
         {
@@ -245,19 +241,13 @@ void CClientExoAppInternal::ShowMouse(int nFlags)
         }
         if (m_fMouseHideTime <= 0.0f)
         {
-#ifndef _XBOX
             g_pExoInput->ShowMouse();
-#endif
             if (m_pSWGuiManager != NULL &&
                 m_pClientOptions->m_bHardwareMouseCursor == 0)
             {
-#ifndef _XBOX
                 m_pSWGuiManager->ShowSoftwareMouse();
-#endif
             }
-#ifndef _XBOX
             g_pExoInput->RefreshMouseCursor(g_bLeftMouseDown);
-#endif
         }
     }
 }
@@ -593,11 +583,7 @@ void CClientExoAppInternal::SetInputClass(int nClass, BOOL bHideInterface)
 #endif
 BOOL CClientExoAppInternal::DismissInGameGUI()  // PC 0x00670810 GOG 0x006705B0 Xbox 0x00060190
 {
-#ifdef _XBOX
-    if (m_pGuiInGame->HideSWInGameGui())
-#else
     if (m_pGuiInGame->HideSWInGameGui(FALSE))
-#endif
     {
         SetInputClass(INPUT_CLASS_GAME, TRUE);
         return TRUE;
@@ -613,9 +599,7 @@ void CClientExoAppInternal::PerformLButtonUpAction()  // PC 0x00670A20 GOG 0x006
     g_bLeftMouseDown = FALSE;
     if (g_pExoInput != NULL)
     {
-#ifndef _XBOX
         g_pExoInput->RefreshMouseCursor(FALSE);
-#endif
     }
     if (m_pSWGuiManager != NULL)
     {
@@ -954,12 +938,10 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
         bResult = PerformYMouseMoveAction(nValue);
         break;
     case INPUT_EVENT_MOUSE_LEFT:
-#ifndef _XBOX
         if (nValue != 0)
             PerformLButtonDownAction(nValue == CExoInput::MOUSE_BUTTON_DOUBLE_CLICK);
         else
             PerformLButtonUpAction();
-#endif
         break;
     case INPUT_EVENT_MOUSE_RIGHT:
         if (nValue != 0)
@@ -979,9 +961,7 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
         }
         break;
     case INPUT_EVENT_MOUSE_WHEEL:
-#ifndef _XBOX
         g_pGuiMan->HandleZMouse(nValue);
-#endif
         break;
     case INPUT_EVENT_NEXT_CHARACTER:
     case GUIEVENT_NEXT_CHARACTER:
@@ -1325,12 +1305,10 @@ BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // PC 0x00
         g_bShiftActionState = nValue;
         break;
     case INPUT_EVENT_TOOLTIPS:
-#ifndef _XBOX
         if (nValue != 0)
             SetToolTipInstantMode(TRUE);
         else
             SetToolTipInstantMode(FALSE);
-#endif
         break;
     case GUIEVENT_ACTIVATE_FRIENDLY_POWER:
         if (nValue != 0)
@@ -1535,11 +1513,7 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006728
         return;
     }
 
-#ifndef _XBOX
     CSWGuiControl* pMouseOverControl = g_pGuiMan->m_pMouseOverControl;
-#else
-    CSWGuiControl* pMouseOverControl = NULL;
-#endif
     if (!bForceUpdate &&
         (oidObject == OBJECT_INVALID || m_nLastTarget == OBJECT_INVALID ||
          oidObject == g_pAppManager->GetClientExoApp()->GetPlayerCreatureId() ||
@@ -1553,12 +1527,8 @@ void CClientExoAppInternal::HandleMouseOver(OBJECT_ID oidObject,  // PC 0x006728
             SetMouseCursor(CSWGuiManager::CURSOR_UNSELECTED_TARGET, FALSE, FALSE);
             return;
         }
-#ifdef _XBOX
-        SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, FALSE, FALSE);
-#else
         SetMouseCursor(CSWGuiManager::CURSOR_DEFAULT, FALSE,
                        g_pExoInput->GetLastSetMouseDownState());
-#endif
     }
     else
     {
@@ -1685,9 +1655,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
     }
 
     float fMouseTime = (int)m_pPauseTimer->GetSnapshotTimeDifference() * 0.000001f;
-#ifndef _XBOX
     g_pExoInput->UpdateMouseDelta(fMouseTime);
-#endif
     CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
     BOOL bPeragusDialog = FALSE;
     if (pClientExoApp->GetModule() != NULL &&
@@ -1824,25 +1792,19 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 m_nInputClass != INPUT_CLASS_FREE_LOOK)
             {
                 bInputHandled = FALSE;
-#ifndef _XBOX
                 m_pSWGuiManager->HandleMouseMove(m_nMouseX, m_nMouseY);
-#endif
             }
-#ifndef _XBOX
             else if (bInputHandled && g_pGuiMan != NULL)
                 g_pGuiMan->ResetToolTipTimer();
-#endif
         }
 
         if (GetModule() != NULL && GetModule()->GetCamera() != NULL &&
             !bMouseCameraRotate)
         {
             char nTargetControl = 0;
-#ifndef _XBOX
             if (m_pSWGuiManager->m_pMouseOverControl != NULL)
                 nTargetControl = m_pGuiInGame->m_pMainInterface->
                     IsTargetActionMenuControl(m_pSWGuiManager->m_pMouseOverControl);
-#endif
             if (nTargetControl)
             {
                 if (nTargetControl == 1)
@@ -1863,17 +1825,11 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
             else
             {
                 CHitInfo hitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
-#ifndef _XBOX
                 hitInfo.m_bHitEmitterBounds = 1;
-#endif
                 Vector vHitPosition;
-#ifndef _XBOX
                 int nMouseX = g_pGuiMan->m_nMouseX;
                 int nScreenMouseY = g_pGuiMan->m_nMouseY;
-#endif
-#ifndef _XBOX
                 int nMouseY = g_pGuiMan->m_nHeight - nScreenMouseY;
-#endif
                 EmptyHitcheckIgnoreList();
                 OBJECT_ID oidPlayer = m_nPlayerCreatureId;
                 AddObjectToHitcheckIgnoreList(oidPlayer);
@@ -1883,10 +1839,8 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 {
                     bRetry = FALSE;
                     SetHitcheckIgnoreList(&hitInfo.m_lIgnoreObjects);
-#ifndef _XBOX
                     GetModule()->GetCamera()->HitCheck(
                         nMouseX, nMouseY, &vHitPosition, &hitInfo);
-#endif
                     if (hitInfo.m_pOutputObject != NULL && hitInfo.m_pOutputObject->GetExternalData() != NULL)
                     {
                         switch (hitInfo.m_pOutputObject->GetExternalDataType())
@@ -1985,11 +1939,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                     if (vToObject.m_fX * vToPlayer.m_fX + vToObject.m_fY * vToPlayer.m_fY >= 0.0f &&
                         !bTooFar)
                     {
-#ifndef _XBOX
                         if (m_pSWGuiManager->m_pMouseOverControl != NULL)
-#else
-                        if (0)
-#endif
                         {
                             CSWGuiMainInterface* pMainInterface = m_pGuiInGame->m_pMainInterface;
                             pMainInterface->m_oidStickyTarget = OBJECT_INVALID;
@@ -2010,13 +1960,9 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 else
                 {
                     Vector vScreen;
-#ifndef _XBOX
                     int nY = g_pGuiMan->m_nMouseY;
                     int nX = g_pGuiMan->m_nMouseX;
-#endif
-#ifndef _XBOX
                     Vector vMouse((float)nX, (float)nY, 0.0f);
-#endif
                     float fNearest = FLT_MAX;
                     CSWCObject* pNearest = NULL;
                     CSWCCreature* pPlayer = GetPlayerCreature();
@@ -2030,12 +1976,8 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                             if (m_aNearestObjects[j].m_nCanSee)
                             {
                                 pObject->AsSWCObject()->GetReticlePoint(vScreen);
-#ifndef _XBOX
                                 Vector vOffset = vScreen - vMouse;
-#endif
-#ifndef _XBOX
                                 float fDistance = vOffset * vOffset;
-#endif
                                 Vector vCamera = GetModule()->GetCamera()->GetPosition();
                                 Vector vPlayer = pPlayer->m_vPosition;
                                 Vector vObject = pObject->AsSWCObject()->m_vPosition;
@@ -2051,14 +1993,12 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                                     EXOLOG("ProcessInput: nearest object too far %p", &bTooFar);
                                     BOOL bInFront = vToObject.m_fX * vToPlayer.m_fX +
                                                    vToObject.m_fY * vToPlayer.m_fY >= 0.0f;
-#ifndef _XBOX
                                     if (pObject->AsSWCObject()->GetStickyMouseThreshhold() >= fDistance &&
                                         fDistance < fNearest && bInFront && !bTooFar)
                                     {
                                         pNearest = pObject->AsSWCObject();
                                         fNearest = fDistance;
                                     }
-#endif
                                 }
                             }
                         }
@@ -2067,11 +2007,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                     {
                         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->GetMainInterface()->m_aPersonalActionLists[0].num <= 0 ||
                             g_pAppManager->GetClientExoApp()->GetInGameGui()->GetMainInterface()->m_aPersonalActionLists[0].element == NULL ||
-#ifndef _XBOX
                             m_pSWGuiManager->m_pMouseOverControl != NULL)
-#else
-                            0)
-#endif
                         {
                             CSWGuiMainInterface* pMainInterface = m_pGuiInGame->m_pMainInterface;
                             pMainInterface->m_oidStickyTarget = OBJECT_INVALID;
@@ -2079,11 +2015,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                         else
                             m_pGuiInGame->GetMainInterface()->m_oidStickyTarget = pNearest->GetId();
                     }
-#ifndef _XBOX
                     else if (m_pSWGuiManager->m_pMouseOverControl != NULL)
-#else
-                    else if (0)
-#endif
                         m_pGuiInGame->GetMainInterface()->m_oidStickyTarget = OBJECT_INVALID;
                     else
                         m_pGuiInGame->GetMainInterface()->m_oidStickyTarget =
@@ -2104,10 +2036,7 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
 
     if (bMouseCameraRotate)
     {
-#ifndef _XBOX
         CSWGuiControl* pControl = m_pSWGuiManager->m_pMouseOverControl;
-#endif
-#ifndef _XBOX
         if (pControl != NULL)
         {
             CSWGuiControl* pParent = pControl->GetSelectableParent();
@@ -2119,11 +2048,8 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 pParent->HandleFocusChange(FALSE);
             }
             CSWGuiManager* pSWGuiManager = m_pSWGuiManager;
-#ifndef _XBOX
             pSWGuiManager->m_pMouseOverControl = NULL;
-#endif
         }
-#endif
     }
 
     CExoString sCapture;
@@ -2238,12 +2164,10 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                     pCamera->m_fTiltSpeed = pCamera->m_fDefaultTiltSpeed;
                 fUpDown = -1.0f;
             }
-#ifndef _XBOX
             if (g_pExoInput->PollInput(INPUT_EVENT_WALK_MODIFY, INPUT_CLASS_GAME) != 0.0f)
                 m_pPlayerControl->SetPlayerWalking(TRUE);
             else
                 m_pPlayerControl->SetPlayerWalking(FALSE);
-#endif
             if (pCharacter != NULL)
             {
                 if (pCharacter->IsDriveAnimationBlocked() == TRUE)
@@ -2396,11 +2320,9 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 Vector vAxis(fX, 0.0f, 0.0f);
                 pMiniGame->UpdateAxis(vAxis, fTimeStep);
                 pMiniGame->UpdateMouse(fX, 0.0f, fTimeStep);
-#ifndef _XBOX
                 if (!GetPausedByCombat() && g_pAppManager->GetClientExoApp()->GetInputClass())
                     g_pExoInput->SetMousePos(m_pSWGuiManager->m_nWidth / 2,
                                             m_pSWGuiManager->m_nHeight / 2, true);
-#endif
             }
             break;
         case CSWMiniGame::ATTACH_CAMERA_HOOK:
@@ -2420,11 +2342,9 @@ void CClientExoAppInternal::ProcessInput(float fTimeStep)  // PC 0x00672C80 GOG 
                 g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bReverseMinigameYAxis)
                 fY = -fY;
             pMiniGame->UpdateMouse(fX, fY, fTimeStep);
-#ifndef _XBOX
             if (!GetPausedByCombat() && g_pAppManager->GetClientExoApp()->GetInputClass())
                 g_pExoInput->SetMousePos(m_pSWGuiManager->m_nWidth / 2,
                                         m_pSWGuiManager->m_nHeight / 2, true);
-#endif
             break;
         }
         pMiniGame->Control(fTimeStep);
@@ -2437,7 +2357,7 @@ static inline void TraceInputEvent()
 
 #ifdef _XBOX
 
-void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x00060280
+BOOL CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x00060280
 {
     switch (nEvent)
     {
@@ -2452,7 +2372,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
             }
             else
             {
-                if (ChangeCharacterToNextLivingPartyMember(FALSE, TRUE))
+                if (ChangeCharacterToNextLivingPartyMember(FALSE, TRUE, 1))
                     g_pAppManager->GetClientExoApp()->GetInGameGui()->ChangeCharacter();
             }
             g_pAppManager->GetClientExoApp()->GetSWGuiManager()->PlayGuiSound(CSWGuiManager::GUISOUND_ACTION_MENU_USE);
@@ -2678,6 +2598,7 @@ void CClientExoAppInternal::HandleInputEvent(int nEvent, int nValue)  // Xbox 0x
         }
         break;
     }
+    return FALSE;
 }
 #endif
 

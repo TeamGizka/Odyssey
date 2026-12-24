@@ -158,14 +158,12 @@ public:
     CExoString GetMovie4() { return CExoString(m_szMovie4); }
     CExoString GetMovie5() { return CExoString(m_szMovie5); }
     CExoString GetMovie6() { return CExoString(m_szMovie6); }
-#ifdef _XBOX
     void SetRenderQA(BOOL bRenderQA);
     unsigned long GetModuleTrans() { return m_nModuleTrans; }
     bool GetLoadingSave() { return m_bLoadingSave; }
     bool GetLoadAutoSave() { return m_bLoadAutoSave; }
     unsigned char GetOptionsDataValid() { return m_bOptionsDataValid; }
     unsigned char GetStoryHint(unsigned char nArea) { return m_anStoryHint[nArea]; }
-#endif
 
     BOOL SaveToGFF(class CResGFF* pRes, class CResStruct& stStruct);
     void LoadFromGFF(class CResGFF* pRes, class CResStruct& stStruct);
@@ -218,12 +216,10 @@ extern BOOL g_bLowDiskMode;
 extern unsigned char g_nBootFlags;
 extern __int64 g_nCurrentSessionStartFILETIME;
 
-#ifdef _XBOX
 inline void KOTOR_LAUNCH_DATA::SetRenderQA(BOOL bRenderQA)
 {
     m_bRenderQA = bRenderQA;
 }
-#endif
 
 inline void KOTOR_LAUNCH_DATA::Clear()  // Xbox 0x00011990
 {

@@ -529,7 +529,6 @@ void givemed(char* szValue)
 {
     int nCount = 0;
 
-#if !defined(_XBOX) || defined(_DEBUG)
     if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
@@ -546,14 +545,12 @@ void givemed(char* szValue)
                                          cResRef);
         }
     }
-#endif
 }
 // PC 0x00656FF0 GOG 0x00656EA0 Xbox 0x001A2B40
 void giverepair(char* szValue)
 {
     int nCount = 0;
 
-#if !defined(_XBOX) || defined(_DEBUG)
     if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
@@ -570,14 +567,12 @@ void giverepair(char* szValue)
                                          cResRef);
         }
     }
-#endif
 }
 // PC 0x00657080 GOG 0x00656F30 Xbox 0x001A2B40
 void givecomspikes(char* szValue)
 {
     int nCount = 0;
 
-#if !defined(_XBOX) || defined(_DEBUG)
     if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
@@ -594,14 +589,12 @@ void givecomspikes(char* szValue)
                                          cResRef);
         }
     }
-#endif
 }
 // PC 0x00657110 GOG 0x00656FC0 Xbox 0x001A2B40
 void givesecspikes(char* szValue)
 {
     int nCount = 0;
 
-#if !defined(_XBOX) || defined(_DEBUG)
     if (GetCheatsTurnedOn())
     {
         sscanf(szValue, "%d", &nCount);
@@ -618,12 +611,10 @@ void givesecspikes(char* szValue)
                                          cResRef);
         }
     }
-#endif
 }
 // PC 0x006571A0 GOG 0x00657050 Xbox 0x001A2B40
 void givesitharmour()
 {
-#if !defined(_XBOX) || defined(_DEBUG)
     if (GetCheatsTurnedOn())
     {
         CResRef cResRef("ptar_sitharmor");
@@ -631,7 +622,6 @@ void givesitharmour()
 
         pClient->CreatureAcquireItem(pClient->GetPlayerCreatureId(), cResRef);
     }
-#endif
 }
 // PC 0x006571E0 GOG 0x00657090 Xbox 0x00036CE0
 void warp(char* szValue)
@@ -781,7 +771,6 @@ BOOL lockcamera(char* szValue)
     return bLockcamera;
 }
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 void ToggleMovieNotification()
 {
@@ -793,7 +782,6 @@ void ToggleLiveContentIgnore()
 {
     g_bEnableLiveContentIgnore = !g_bEnableLiveContentIgnore;
 }
-#endif
 
 ConsoleFunc ConFheal("heal", heal);
 ConsoleFunc ConFsetcomputeruse("setcomputeruse", setcomputeruse);
@@ -835,14 +823,13 @@ ConsoleFunc ConFToggleMovieNotification("ToggleMovieNotification", ToggleMovieNo
 ConsoleFunc ConFToggleLiveContentIgnore("ToggleLiveContentIgnore", ToggleLiveContentIgnore);
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "worldtimer.h"
 #include "exoinput.h"
 #include "twodimarray.h"
 
 extern BOOL g_bEnableScreenCapture;
-#endif
+
 
 #if defined(_XBOX) && defined(_DEBUG)
 
@@ -882,10 +869,8 @@ char* fps(char* szArgs)
             1.0f / fAverageFrameTime, fFrameTime);
     return szFPS;
 }
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* MacroRecord(char* szArgs)
 {
@@ -901,18 +886,14 @@ char* MacroRecord(char* szArgs)
     g_pAppManager->GetClientExoApp()->SetCaptureEvents("");
     return "Finished Macro recording";
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* MacroStop(char* szArgs)
 {
     g_pAppManager->GetClientExoApp()->SetCaptureEvents("");
     return "Finished Macro recording";
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* MacroPlay(char* szArgs)
 {
@@ -925,9 +906,7 @@ char* MacroPlay(char* szArgs)
     g_bEnableScreenCapture = FALSE;
     return "Playing Macro...";
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 int keyboardmode(char* szArgs)
 {
@@ -945,9 +924,7 @@ int keyboardmode(char* szArgs)
     }
     return g_pExoInput->GetKeyboardMode() != FALSE;
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* PlayMovie(char* szArgs)
 {
@@ -963,9 +940,7 @@ char* PlayMovie(char* szArgs)
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     return "Playing movie...";
 }
-#endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 char* Binarize2DA(char* szArgs)
 {
@@ -1022,7 +997,6 @@ char* Binarize2DA(char* szArgs)
     }
     return szResult;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 
@@ -1036,3 +1010,4 @@ ConsoleFunc ConFPlayMovie("PlayMovie", PlayMovie);
 ConsoleFunc ConFAurSnapshot("AurSnapshot", AurSnapshot);
 ConsoleFunc ConFBinarize2DA("Binarize2DA", Binarize2DA);
 #endif
+

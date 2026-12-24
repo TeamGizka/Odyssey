@@ -354,11 +354,7 @@ CAuroraProcessedTexture* CAuroraInterface::GetProcessedTextureInternal(
         {
             pTrailer = (SProcessedTextureDataTrailer*)
                 pTexture->GetPtrToResHelperInfo();
-#ifdef _XBOX
-            if (pTrailer != NULL && pTrailer->nType == 3006)
-#else
             if (pTrailer != NULL && pTrailer->nType == RESTYPE_TPC)
-#endif
             {
                 pOwner = pTrailer->pOwner;
                 if (pOwner != NULL)
@@ -641,11 +637,7 @@ void CAuroraInterface::ReleaseProcessedTextureInternal(
     {
         pTrailer = (SProcessedTextureDataTrailer*)
             pTexture->GetPtrToResHelperInfo();
-#ifdef _XBOX
-        if (pTrailer != NULL && pTrailer->nType == 3006 &&
-#else
         if (pTrailer != NULL && pTrailer->nType == RESTYPE_TPC &&
-#endif
             pTrailer->pOwner == pTexture)
         {
             pTexture->Unload();

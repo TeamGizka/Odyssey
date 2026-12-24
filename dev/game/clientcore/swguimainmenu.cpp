@@ -209,12 +209,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
                 CExoString sEffects("HD0:effects");
                 g_pExoResMan->CacheResource(sEffects, RESTYPE_ERF);
             }
-#ifdef _XBOX
-            BOOL bSelected = pControl->m_bSelected;
-            if (bSelected)
-#else
             if (pControl->m_bSelected)
-#endif
             {
                 m_bIdleTimerDisabled = TRUE;
                 CSWGuiSaveLoad* pSaveLoad = new CSWGuiSaveLoad(GetManager(), FALSE, TRUE);
@@ -233,9 +228,7 @@ void CSWGuiMainMenu::OnLoadSaveGame(CSWGuiControl* pControl)
 void CSWGuiMainMenu::OnMoviesPicked(CSWGuiControl* pControl)
 {
     CSWGuiTitleMovies* pMovies;
-#ifndef _XBOX
     CSWGuiTitleMovies* pNewMovies;
-#endif
     if (m_nExitState != EXITSTATE_DELETE)
     {
         if (m_bReady)
@@ -395,12 +388,8 @@ CSWGuiMainMenu::~CSWGuiMainMenu()
         m_pCreature = NULL;
     }
     m_lbModules.ClearItems();
-#ifdef _XBOX
-    if (g_pExoResMan->Exists("MAINMENU", RESTYPE_RIM))
-#else
     CResRef cMainMenu("MAINMENU");
     if (g_pExoResMan->Exists(cMainMenu, RESTYPE_RIM))
-#endif
     {
         g_pExoResMan->m_bMainMenuImageLoaded = 1;
     }

@@ -74,12 +74,7 @@ unsigned char MdlNodeEmitter::IsAffectedByWind()
 // Dead code: not in the PC executable
 bool MdlNodeEmitter::IsRandom()
 {
-#ifdef _XBOX
-    unsigned char bRandom = m_EmitterFlags.m_bRandom;
-    return bRandom;
-#else
     return (unsigned char)m_EmitterFlags.m_bRandom;
-#endif
 }
 // PC 0x004B82C0 GOG 0x004B83D0 Xbox 0x002ED3D0
 void MdlNodeEmitter::EnablePointToPoint()
@@ -265,13 +260,8 @@ void PartEmitter::chkRandom(Particle* pParticle)
 
         if (nRange != 0)
         {
-#ifdef _XBOX
-            pParticle->m_nFrame =
-                (int)((float)(rand() % nRange) + m_fFrameStart);
-#else
             pParticle->m_nFrame =
                 (int)((double)(rand() % nRange) + m_fFrameStart);
-#endif
         }
     }
 }
@@ -715,11 +705,7 @@ void PartEmitter::RenderStandard()  // PC 0x004B9D00 GOG 0x004B9E10
     Vector vDirection;
     Vector vRight;
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pMdlNode);
-#ifdef _XBOX
-    unsigned char bSplat = pNode->IsSplat();
-#else
     bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
-#endif
     Quaternion qRotation;
     Quaternion qCamera;
     float fFrameTime = m_fFramesPerSecond;
@@ -810,13 +796,9 @@ void PartEmitter::RenderStandard()  // PC 0x004B9D00 GOG 0x004B9E10
     float fTileAlpha = GetTileAlpha();
     float fAlpha = 0.0f;
     float fFrameAlpha = 0.0f;
-#ifdef _XBOX
-    float fObjectAlpha = GetObjectAlpha();
-#else
     float fObjectAlpha = 1.0f;
     if (m_pAurObject)
         fObjectAlpha = m_pAurObject->m_fAlpha;
-#endif
     int nNextFrame;
     int nPreviousFrame;
     for (; nPass < nPasses; nPass++)
@@ -1200,13 +1182,9 @@ void PartEmitter::RenderMotionBlurred()  // PC 0x004BB630 GOG 0x004BB740
     float fTileAlpha = GetTileAlpha();
     float fAlpha = 0.0f;
     float fTailAlpha = 0.0f;
-#ifdef _XBOX
-    float fObjectAlpha = GetObjectAlpha();
-#else
     float fObjectAlpha = 1.0f;
     if (m_pAurObject)
         fObjectAlpha = m_pAurObject->m_fAlpha;
-#endif
 
     int i = m_lstActive.m_nCount;
     while (i != 0)
@@ -1786,12 +1764,6 @@ void PartEmitter::moveParticleP2PBezier(float fTimeStep)
     EXOLOG("moveParticleP2PBezier: %f %f %f %f %f %f\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ,
         vTarget.m_fX, vTarget.m_fY, vTarget.m_fZ);
 }
-#ifdef _XBOX
-static inline void EmitterDebugInheritLocal(const Particle* pParticle, const Vector& vPosition,
-    const Vector& vTranslation, int nIndex)
-{
-}
-#endif
 // PC 0x004BF280 GOG 0x004BF390 Xbox 0x002F55B0
 void PartEmitter::moveParticleP2PGrav(float fTimeStep)
 {
@@ -1823,11 +1795,7 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
             vRandom.m_fZ = -(nRandom % (int)(m_fTargetSize * 50.0f)) * 0.01f;
         vTarget += vRandom;
     }
-#ifdef _XBOX
-    unsigned char bBouncing = pNode->IsBouncing();
-#else
     unsigned char bBouncing = pNode->m_EmitterFlags.m_bBouncing;
-#endif
     for (int i = 0; i < m_lstActive.m_nCount; i++)
     {
         Particle* pParticle = m_lstActive[i];
@@ -1850,9 +1818,6 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
             Vector vTranslation = m_pAurObject->m_vPosition - m_vInheritPosition;
             vPosition += vTranslation;
             pParticle->m_vOrigin += vTranslation;
-#ifdef _XBOX
-            EmitterDebugInheritLocal(pParticle, vPosition, vTranslation, i);
-#endif
             vPosition += m_vInheritPosition;
             pParticle->m_vDrift = m_pAurObject->m_qOrientation *
                 (-m_qInheritOrientation * pParticle->m_vDrift);
@@ -1869,9 +1834,6 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
                 (-m_qInheritOrientation * pParticle->m_vOrigin);
             pParticle->m_vOrigin = pParticle->m_vOrigin + m_pAurObject->m_vPosition;
             vPosition += m_vInheritPosition;
-#ifdef _XBOX
-            AurDrawLine(vPosition + vNext, vPosition + vTarget);
-#endif
             pParticle->m_vDrift = m_pAurObject->m_qOrientation *
                 (-m_qInheritOrientation * pParticle->m_vDrift);
         }
@@ -1879,11 +1841,7 @@ void PartEmitter::moveParticleP2PGrav(float fTimeStep)
         if (pNode->IsAffectedByWind())
             vNext += currentscene->GetWindVector(vPosition, fTimeStep);
         vDelta = vTarget - vPosition;
-#ifdef _XBOX
-        float fThresholdSquared = (m_fThreshold * m_fThreshold);
-#else
         float fThresholdSquared = m_fThreshold * m_fThreshold;
-#endif
         if (vDelta * vDelta <= fThresholdSquared)
         {
             pParticle->m_fAge = m_fLifeTime;
@@ -3404,14 +3362,6 @@ CAurObject* GetEmitterTarget(CAurObject* pObject, char* sPart)
     return 0;
 }
 
-#ifdef _XBOX
-FountainEmitter::FountainEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
-
-ExplosionEmitter::ExplosionEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
-
-SingleEmitter::SingleEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
-
-#endif
 LightningEmitter::LightningEmitter(MdlNode* pNode)  // PC 0x004CA3C0 GOG 0x004CA4D0 Xbox 0x00300560
     : PartEmitter(pNode),
       m_lstControlPoints(0),
@@ -4029,12 +3979,7 @@ PartEmitter::~PartEmitter()
 // Dead code: not in the PC executable
 bool MdlNodeEmitter::IsInheritingVelocity()
 {
-#ifdef _XBOX
-    unsigned char bInheritingVelocity = m_EmitterFlags.m_bInheritingVelocity;
-    return bInheritingVelocity;
-#else
     return (unsigned char)m_EmitterFlags.m_bInheritingVelocity;
-#endif
 }
 
 #ifdef _XBOX
@@ -4049,30 +3994,6 @@ float PartEmitter::GetObjectAlpha()
 #endif
 
 #ifdef _XBOX
-
-unsigned char MdlNodeEmitter::IsRandomOrder()
-{
-    unsigned char bRandomOrder = m_EmitterFlags.m_bRandomOrder;
-    return bRandomOrder;
-}
-
-unsigned char MdlNodeEmitter::IsInheriting()
-{
-    unsigned char bInheriting = m_EmitterFlags.m_bInheriting;
-    return bInheriting;
-}
-
-unsigned char MdlNodeEmitter::IsInheritingLocal()
-{
-    unsigned char bInheritingLocal = m_EmitterFlags.m_bInheritingLocal;
-    return bInheritingLocal;
-}
-
-unsigned char MdlNodeEmitter::IsInheritingPart()
-{
-    unsigned char bInheritingPart = m_EmitterFlags.m_bInheritingPart;
-    return bInheritingPart;
-}
 
 bool MdlNodeEmitter::IsSplat()
 {
@@ -4455,13 +4376,9 @@ void PartEmitter::RenderMotionBlurred()  // Xbox 0x002F1030
     float fTileAlpha = GetTileAlpha();
     float fAlpha = 0.0f;
     float fTailAlpha = 0.0f;
-#ifdef _XBOX
-    float fObjectAlpha = GetObjectAlpha();
-#else
     float fObjectAlpha = 1.0f;
     if (m_pAurObject)
         fObjectAlpha = m_pAurObject->m_fAlpha;
-#endif
 
     int i = m_lstActive.m_nCount;
     while (i != 0)
@@ -4797,13 +4714,9 @@ void PartEmitter::RenderStandard()  // Xbox 0x002EF170
     float fTileAlpha = GetTileAlpha();
     float fAlpha = 0.0f;
     float fFrameAlpha = 0.0f;
-#ifdef _XBOX
-    float fObjectAlpha = GetObjectAlpha();
-#else
     float fObjectAlpha = 1.0f;
     if (m_pAurObject)
         fObjectAlpha = m_pAurObject->m_fAlpha;
-#endif
     int nNextFrame;
     int nPreviousFrame;
     for (; nPass < nPasses; nPass++)

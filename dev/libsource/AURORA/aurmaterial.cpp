@@ -124,9 +124,7 @@ void Material::ParseField(char* sField)
     }
 }
 
-#ifndef _XBOX
 inline
-#endif
 void Material::PurgeBadTexture(SafePointer<CAurTexture>& pTexture)
 {
     CAurTexture* pResolved = AsTexture(pTexture)->GetReferencedTexture();
@@ -481,16 +479,6 @@ static inline bool IsTextureName(char* sName)
 void Material::InitializeTextures(char* sTexture0, char* sTexture1,
                                   char* sTexture2, char* sTexture3)
 {
-#ifdef _XBOX
-    m_pTexture0 = LoadTexture(sTexture0);
-    if (IsTextureName(sTexture0))
-    {
-        Init(sTexture0);
-    }
-    m_pTexture1 = LoadTexture(sTexture1);
-    m_pTexture2 = LoadTexture(sTexture2);
-    m_pTexture3 = LoadTexture(sTexture3);
-#else
     CAurTexture* pTexture;
 
     if (IsTextureName(sTexture0))
@@ -536,7 +524,6 @@ void Material::InitializeTextures(char* sTexture0, char* sTexture1,
         pTexture = AurTextureGetNULL();
     }
     m_pTexture3 = pTexture;
-#endif
 
     if (m_sBumpMapName != 0)
     {

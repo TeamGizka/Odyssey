@@ -306,18 +306,14 @@ int CSWBehaviorCameraCombat::Control(float fTimeStep)
     {
         if (!m_bMouseCameraRotateToggle)
         {
-#ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
-#endif
             m_bMouseCameraRotateToggle = bToggle;
             g_pAppManager->GetClientExoApp()->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
     else if (m_bMouseCameraRotateToggle)
     {
-#ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
-#endif
         m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->GetClientExoApp()->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }

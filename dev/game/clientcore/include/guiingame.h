@@ -296,9 +296,6 @@ public:
     BOOL GetPendingStatusSummary();
     void ShowStatusSummary();
     BOOL HideSWInGameGui(BOOL bHide);
-#ifdef _XBOX
-    BOOL HideSWInGameGui();
-#endif
     void NextSWInGameGui();
     void PrevSWInGameGui();
     void ResetInterfaceFont();
@@ -463,10 +460,9 @@ public:
 
     OBJECT_ID GetAreaTransitionObject();
 
-#else
+#endif
     void SetAreaTransition(OBJECT_ID oidArea, const Vector& vPosition);
     void UpdateAreaTransitionGUI();
-#endif
     void HideAreaTransition();
     Vector GetAreaTranstionPosition();
     BOOL SetDialogSelection(int nReply, int nReplyCount, BOOL bSelected);
@@ -704,10 +700,10 @@ public:
     void SetPlayCreditsMusic(BOOL bPlay) { m_bPlayCreditsMusic = bPlay; }
 #endif
     BOOL m_bInputActiveBeforeControllerPause;
-#ifndef _XBOX
     Vector m_vAreaTransition;
     OBJECT_ID m_oidAreaTransition;
 
+#ifndef _XBOX
     BOOL m_bCameraRelativeAreaTransition;
     BOOL m_bDanceDanceMalak;
 #endif

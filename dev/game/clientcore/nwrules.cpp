@@ -354,9 +354,7 @@ BOOL CCombatInformationNode::operator!=(CCombatInformationNode& cNode)
 void CSWRules::LoadClassInfo()
 {
     int nStrRef;
-#ifndef _XBOX
     int nDie;
-#endif
     int nValue;
 
     C2DA* p2DA = new C2DA("CLASSES", FALSE);
@@ -369,9 +367,6 @@ void CSWRules::LoadClassInfo()
     for (int i = 0; i < m_nNumClasses; i++)
     {
         CExoString sValue;
-#ifdef _XBOX
-        int nDie;
-#endif
         BOOL bFound;
         short nSkillPointBase;
 
@@ -804,11 +799,7 @@ void CSWRules::LoadDifficultyInfo()
 void CSWRules::LoadFeatInfo()
 {
     C2DA* p2DA = new C2DA("Feat", FALSE);
-#ifdef _XBOX
-    EXOXBOXASSERT(p2DA->Load2DArray());
-#else
     EXOXBOXVERIFY(p2DA->Load2DArray());
-#endif
 
     int nNumRows = p2DA->m_nNumRows;
     m_nNumFeats = nNumRows;
@@ -839,12 +830,8 @@ void CSWRules::LoadFeatInfo()
 
             if (p2DA->GetCExoStringEntry(i, "Icon", &sIcon))
             {
-#ifdef _XBOX
-                m_lstFeats[i].SetIcon(sIcon.CStr());
-#else
                 CResRef cIcon(sIcon.CStr());
                 m_lstFeats[i].SetIcon(cIcon);
-#endif
             }
 
             p2DA->GetINTEntry(i, "Category", &nValue);

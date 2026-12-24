@@ -676,17 +676,10 @@ void CSWGuiBorder::Draw(float fElapsed)
 
     int nX = m_cExtent.m_nLeft;
     int nY = m_cExtent.m_nTop;
-#ifdef _XBOX
-    int nCornerHeight = 0;
-    int nBottomHeight = 0;
-    int nCornerWidth = 0;
-    int nRightWidth = 0;
-#else
     int nCornerHeight = 0;
     int nCornerWidth = 0;
     int nBottomHeight = 0;
     int nRightWidth = 0;
-#endif
     if (m_pCornerImage != NULL)
     {
         int nImageCornerWidth;
@@ -1140,11 +1133,7 @@ void CSWGuiTextParams::SetFontRename()
 #ifndef _XBOX
 CSWGuiTextParams::CSWGuiTextParams()  // PC 0x00416860 GOG 0x00416890
 {
-#ifndef _XBOX
     m_vColor = m_vOriginalColor = Vector(1.0f, 1.0f, 1.0f);
-#else
-    m_vColor = Vector(1.0f, 1.0f, 1.0f);
-#endif
     m_pText = NULL;
     m_nStrRef = -1;
     m_fAlpha = 1.0f;
@@ -1161,18 +1150,10 @@ CSWGuiTextParams::CSWGuiTextParams(const CExoString& sText,
 {
     m_pText = NULL;
     m_sText = sText;
-#ifndef _XBOX
     m_vOriginalColor = vColor;
-#endif
     SetBaseFont(cFont);
-#ifndef _XBOX
     m_nStrRef = -1;
     m_vColor = m_vOriginalColor;
-#else
-    m_vOriginalColor = vColor;
-    m_vColor = vColor;
-    m_nStrRef = -1;
-#endif
     m_fAlpha = fAlpha;
     m_nAlignment = nAlignment;
     m_bPulsing = 0;
@@ -1247,9 +1228,7 @@ CSWGuiTextParams& CSWGuiTextParams::operator=(const CSWGuiTextParams& cParams)
 #ifndef _XBOX
     strcpy(m_szBaseFont, cParams.m_szBaseFont);
 #endif
-#ifndef _XBOX
     m_vOriginalColor = cParams.m_vColor;
-#endif
     m_vColor = cParams.m_vColor;
     m_nAlignment = cParams.m_nAlignment;
     float fAlpha = cParams.m_fAlpha;
@@ -1268,13 +1247,8 @@ void CSWGuiTextParams::SetTextObject(CSWGuiText* pText)
         {
             char szFont[20];
             m_cFont.CopyToString(szFont);
-#ifdef _XBOX
-            m_pText->m_pString = NewCAurGUIString(m_sText.CStr(),
-                                                 szFont, m_vColor);
-#else
             m_pText->m_pString = NewCAurGUIString(m_sText.CStr(),
                                                  szFont, m_vColor, 1.0f);
-#endif
         }
         int nStrRef = m_nStrRef;
         SetFontRename();
@@ -1433,13 +1407,8 @@ void CSWGuiEditText::SetCaretVisible(BOOL bVisible)
     }
 }
 // PC 0x00416B20 GOG 0x00416B50
-#ifdef _XBOX
-void CSWGuiText::Initialize(const CSWGuiExtent& cExtent,  // Xbox 0x00339B50
-                            const CSWGuiTextParams& cParams)
-#else
 void CSWGuiText::Initialize(const CSWGuiExtent& cExtent,
                             const CSWGuiTextParams& cParams, float fScale)
-#endif
 {
     char szFont[17];
 
@@ -1448,13 +1417,8 @@ void CSWGuiText::Initialize(const CSWGuiExtent& cExtent,
         delete m_pString;
     }
     cParams.m_cFont.CopyToString(szFont);
-#ifdef _XBOX
-    m_pString = NewCAurGUIString(cParams.m_sText.CStr(), szFont,
-                                cParams.m_vColor, 1.0f);
-#else
     m_pString = NewCAurGUIString(cParams.m_sText.CStr(), szFont,
                                 cParams.m_vColor, fScale);
-#endif
     m_cParams = cParams;
     m_cExtent = cExtent;
     if (m_pString != NULL)

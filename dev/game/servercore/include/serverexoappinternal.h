@@ -249,11 +249,7 @@ public:
     OBJECT_ID GetFirstPCObject();
     OBJECT_ID GetNextPCObject();
     OBJECT_ID ClientToServerObjectId(OBJECT_ID oidClient);
-#ifdef _XBOX
-    BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); BOOL DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, Vector vStart, Vector vEnd);
-#else
     BOOL DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); BOOL DebugValidatePath_Point(CSWSArea* pArea, const Vector& vPoint); BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind, const Vector& vStart, const Vector& vEnd);
-#endif
     int GetPlayerCreatureId();
     void UpDatePlayerPosition(OBJECT_ID oidObject, const Vector& vPosition,
                               const Vector& vOrientation);

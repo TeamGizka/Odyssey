@@ -456,17 +456,6 @@ void CSWCJournal::JournalUpdated(BOOL bFromServer, BOOL bActive,
             g_pAppManager->m_pClientExoApp->GetInGameGui()->UpdateStatus(GUI_STATUS_NEW_QUEST, 0);
         }
         g_bOverrideJournalSortType = TRUE;
-#ifdef _XBOX
-        CExoIni cIni;
-        CExoString sJournalPage;
-        sJournalPage.Format("%d", bActive);
-        {
-            CExoString sKey("JournalPage");
-            CExoString sSection("Profile");
-            CExoString sFileName("d:\\swplayer.ini");
-            cIni.WriteIniEntry(sJournalPage, sFileName, sSection, sKey);
-        }
-#endif
     }
 }
 

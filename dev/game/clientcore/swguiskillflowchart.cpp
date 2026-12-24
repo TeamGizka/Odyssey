@@ -20,23 +20,15 @@ CSWGuiSkillFlow::CSWGuiSkillFlow()
     {
         m_aSkills[i].m_cLeftImage.m_cParams.SetDrawStyle(1);
         m_aSkills[i].m_cLeftImage.m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
-#ifdef _XBOX
-        m_aSkills[i].m_cRightImage.m_cParams.SetImage("UIBIT_ABI_BACK", FALSE);
-#else
         CResRef cIndent("UIBIT_ABI_BACK");
         m_aSkills[i].m_cRightImage.m_cParams.SetImage(cIndent, FALSE);
-#endif
     }
     for (i = 0; i < 2; i++)
     {
         m_aArrows[i].m_cParams.SetDrawStyle(1);
         m_aArrows[i].m_cParams.SetAlignment(CSWGuiTextParams::ALIGNMENT_CENTER);
-#ifdef _XBOX
-        m_aArrows[i].m_cParams.SetImage("UIBIT_ABI_ARROW", FALSE);
-#else
         CResRef cArrow("UIBIT_ABI_ARROW");
         m_aArrows[i].m_cParams.SetImage(cArrow, FALSE);
-#endif
     }
     for (i = 0; i < 3; i++)
     {

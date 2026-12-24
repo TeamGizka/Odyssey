@@ -970,7 +970,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // Xbox 0x
         case GUIEVENT_BLACK_BUTTON:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_ENTERED_DEFAULT);
             g_pAppManager->GetClientExoApp()
-                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+                ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
             SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
             break;
         case GUIEVENT_Y_BUTTON:
@@ -1005,7 +1005,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // Xbox 0x
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }

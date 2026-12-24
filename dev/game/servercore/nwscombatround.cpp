@@ -160,9 +160,6 @@ CSWSCombatRound::CSWSCombatRound(CSWSCreature* pCreature)
     m_pScheduledActions = new CExoLinkedList<CSWSCombatRoundAction>;
     m_nNumAOOs = 1;
     m_nNumCleaves = 1;
-#ifdef _XBOX
-    m_oidNewAttackTarget = OBJECT_INVALID;
-#endif
     m_pBaseCreature = pCreature;
     m_nNumActionsTaken = 0;
     m_nCurrentAttack = 0;
@@ -182,9 +179,7 @@ CSWSCombatRound::CSWSCombatRound(CSWSCreature* pCreature)
     m_nBleedTimer = 0;
     m_nOverlapAmount = 0;
     m_nParryActions = 0;
-#ifndef _XBOX
     m_oidNewAttackTarget = OBJECT_INVALID;
-#endif
     m_nAttackId = 0;
     m_oidDodgeTarget = OBJECT_INVALID;
     m_bEngaged = FALSE;
@@ -1107,14 +1102,9 @@ void CSWSCombatAttackData::ClearAttackData()
     m_EffectBreakdown.m_nSavingThrowBonus = 0;
     m_EffectBreakdown.m_nSavingThrowTotal = 0;
     m_EffectBreakdown.m_nSavingThrowDC = 0;
-#ifndef _XBOX
     m_EffectBreakdown.m_nSavingThrowResult = 0xFF;
-#endif
     m_EffectBreakdown.m_bStateImmune = FALSE;
     m_EffectBreakdown.m_bEffectApplied = FALSE;
-#ifdef _XBOX
-    m_EffectBreakdown.m_nSavingThrowResult = 0xFF;
-#endif
     m_DeflectBreakdown.Clear();
 }
 // PC 0x00528670 GOG 0x005286F0 Xbox 0x0022B800
@@ -1827,19 +1817,11 @@ void CSWSCombatRound::AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot,
         pAction->m_nInventorySlot = nSlot;
         pAction->m_nEquipFlags = nEquipFlags;
 
-#ifdef _XBOX
-        CExoLinkedListNode* pHead = m_pScheduledActions->GetHeadPos();
-        if (pHead != NULL)
-        {
-            m_pScheduledActions->AddBefore(pAction, pHead);
-        }
-#else
         if (m_pScheduledActions->GetHeadPos() != NULL)
         {
             m_pScheduledActions->AddBefore(pAction,
                                            m_pScheduledActions->GetHeadPos());
         }
-#endif
         else
         {
             m_pScheduledActions->AddTail(pAction);
@@ -1864,19 +1846,11 @@ void CSWSCombatRound::AddUnequipAction(OBJECT_ID oidItem,
         pAction->m_oidTargetRepository = oidTargetRepository;
         pAction->m_nEquipFlags = nEquipFlags;
 
-#ifdef _XBOX
-        CExoLinkedListNode* pHead = m_pScheduledActions->GetHeadPos();
-        if (pHead != NULL)
-        {
-            m_pScheduledActions->AddBefore(pAction, pHead);
-        }
-#else
         if (m_pScheduledActions->GetHeadPos() != NULL)
         {
             m_pScheduledActions->AddBefore(pAction,
                                            m_pScheduledActions->GetHeadPos());
         }
-#endif
         else
         {
             m_pScheduledActions->AddTail(pAction);

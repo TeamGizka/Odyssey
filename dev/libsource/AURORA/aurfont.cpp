@@ -42,10 +42,8 @@ public:
     ~TraceString();
 };
 
-List<TraceString*> TraceStrings;
-#else
-List<char*> TraceStrings;
 #endif
+List<char*> TraceStrings;
 CStringColor g_cDefCol(1.0f, 1.0f, 1.0f, 1.0f);
 CStringColor g_cDefCol2(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -259,25 +257,6 @@ char* untrace(char* szPrefix)
     static char buf[256];
     int i;
     int nDeleted;
-#ifdef _XBOX
-    TraceString* pTrace;
-
-    i = TraceStrings.m_nCount;
-    nDeleted = 0;
-    while (i != 0)
-    {
-        pTrace = TraceStrings.m_pList[--i];
-        if (szPrefix != NULL && *szPrefix != 0)
-        {
-            if (strncmp(pTrace->m_szCommand, szPrefix, strlen(szPrefix)) != 0)
-            {
-                continue;
-            }
-        }
-        delete pTrace;
-        nDeleted++;
-    }
-#else
 
     i = TraceStrings.m_nCount;
     nDeleted = 0;
@@ -298,7 +277,6 @@ char* untrace(char* szPrefix)
         }
         nDeleted++;
     }
-#endif
     sprintf(buf, "deleted %d trace commands", nDeleted);
     return buf;
 }
@@ -328,17 +306,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,  // Xbox 0x002
     while (i != 0)
     {
         pPostedString = posts.m_pList[--i];
-#ifdef _XBOX
-
-        PostedString* pOther = posts.m_pList[i];
-        if ((pOther->m_nColumn <= m_nColumn &&
-             posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >=
-                 m_nColumn) ||
-            (m_nColumn <= pOther->m_nColumn &&
-             m_nColumn + m_nLength >= pOther->m_nColumn))
-        {
-            if (pOther->m_nRow == m_nRow)
-#else
         if ((posts.m_pList[i]->m_nColumn <= m_nColumn &&
              posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >=
                  m_nColumn) ||
@@ -346,7 +313,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,  // Xbox 0x002
              m_nColumn + m_nLength >= posts.m_pList[i]->m_nColumn))
         {
             if (posts.m_pList[i]->m_nRow == m_nRow)
-#endif
             {
                 if (pPostedString != NULL)
                 {
@@ -405,20 +371,6 @@ void PostTraceStrings()
 {
     char szBuffer[512];
     bool bKeepHistory;
-#ifdef _XBOX
-    TraceString** ppTrace;
-    int i;
-
-    bKeepHistory = g_bKeepHistory;
-    i = 0;
-    g_bKeepHistory = false;
-    for (; i < TraceStrings.m_nCount; i++)
-    {
-        ppTrace = &TraceStrings.m_pList[i];
-        sprintf(szBuffer, "%s: %s", (*ppTrace)->m_szCommand, FuncInterp((*ppTrace)->m_szCommand));
-        AurPostString(szBuffer, 4, -4 - i, 0.0f);
-    }
-#else
     char** ppTrace;
     int i;
 
@@ -431,7 +383,6 @@ void PostTraceStrings()
         sprintf(szBuffer, "%s: %s", *ppTrace, FuncInterp(*ppTrace));
         AurPostString(szBuffer, 0, -1 - i, 0.0f);
     }
-#endif
     g_bKeepHistory = bKeepHistory;
 }
 // PC 0x00461700 GOG 0x00461810 Xbox 0x002CDC10
@@ -455,19 +406,19 @@ int g_bEnableAurPrintf = 0;
 TraceString::TraceString(char* szCommand)
 {
     strcpy(m_szCommand, szCommand);
-    TraceStrings.Add(this);
+    TraceStrings.Add(m_szCommand);
 }
 
 TraceString::~TraceString()
 {
-    TraceStrings.Remove(this);
+    TraceStrings.Remove(m_szCommand);
 }
 
 char* trace(char* szCommand)
 {
     for (int i = 0; i < TraceStrings.m_nCount; i++)
     {
-        if (strcmp(TraceStrings.m_pList[i]->m_szCommand, szCommand) == 0)
+        if (strcmp(TraceStrings.m_pList[i], szCommand) == 0)
         {
             return "already being traced";
         }

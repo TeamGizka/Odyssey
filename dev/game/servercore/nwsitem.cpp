@@ -198,11 +198,7 @@ void CSWSItem::SetPossessor(OBJECT_ID oidPossessor, BOOL bRunScripts,
             CGameObject* pNewObject;
             if (g_pAppManager->GetServerExoApp()->GetObjectArray()->GetGameObject(
                     oidNewCreature, &pNewObject) == CGameObjectArray::SUCCESS &&
-#ifdef _XBOX
-                pNewObject != NULL && pNewObject->AsSWSCreature()->m_pStats->m_bIsPC)
-#else
                 pNewObject != NULL && pNewObject->AsSWSCreature()->m_pStats->GetIsPC())
-#endif
             {
                 SetDropable(TRUE);
                 m_bPickpocketable = 1;
@@ -578,11 +574,7 @@ int CSWSItem::GetCost()
         return 0;
     }
 
-#ifdef _XBOX
-    if ((unsigned int)(m_nAddCost * GetBaseItem()->m_fCostMultiplier) > 1) return (unsigned int)(m_nAddCost * GetBaseItem()->m_fCostMultiplier);
-#else
     if ((unsigned int)(GetBaseItem()->m_fCostMultiplier * (double)m_nAddCost) > 1) { return (int)(GetBaseItem()->m_fCostMultiplier * (double)m_nAddCost); }
-#endif
 
     return 1;
 }
@@ -699,15 +691,9 @@ void CSWSItem::AddRangeProperties(CExoString& sString)
     BOOL bRanged = GetBaseItem()->m_nRangedWeapon > 0;
     if (bRanged > 0)
     {
-#ifdef _XBOX
-        float fRange = GetBaseItem()->m_fMaxAttackRange;
-        sRange.Format("%s: %dm\n", g_pAppManager->GetClientExoApp()->GetGUIString(
-            GUI_STRREF_ITEM_RANGE).CStr(), (int)fRange);
-#else
         int nRange = (int)GetBaseItem()->m_fMaxAttackRange;
         sRange.Format("%s: %dm\n", g_pAppManager->GetClientExoApp()->GetGUIString(
             GUI_STRREF_ITEM_RANGE).CStr(), nRange);
-#endif
         sString = sString + sRange + "\n";
     }
 }
@@ -1920,13 +1906,8 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
             }
             {
                 CExoString sColumn("NAME");
-#ifdef _XBOX
-                CTwoDimArrays* pArraysForFeat = g_pRules->Get2DArrays();
-                EXOXBOXASSERT(pArraysForFeat->m_pFeat);
-                C2DA* pFeatTable = pArraysForFeat->m_pFeat;
-#else
+                EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFeat);
                 C2DA* pFeatTable = g_pRules->Get2DArrays()->m_pFeat;
-#endif
                 pFeatTable->GetINTEntry(nFeat, sColumn, &nName);
             }
             sFeat = g_pAppManager->GetClientExoApp()->GetGUIString(nName);
@@ -1961,13 +1942,8 @@ void CSWSItem::AddFeatRequirements(CExoString& sString)
                     }
                     {
                         CExoString sColumn("NAME");
-#ifdef _XBOX
-                        CTwoDimArrays* pArraysForFeat = g_pRules->Get2DArrays();
-                        EXOXBOXASSERT(pArraysForFeat->m_pFeat);
-                        C2DA* pFeatTable = pArraysForFeat->m_pFeat;
-#else
+                        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFeat);
                         C2DA* pFeatTable = g_pRules->Get2DArrays()->m_pFeat;
-#endif
                         pFeatTable->GetINTEntry(nFeat, sColumn, &nName);
                     }
                     sFeat = g_pAppManager->GetClientExoApp()->GetGUIString(nName);
@@ -3695,17 +3671,10 @@ BOOL CItemRepository::AddItem(CSWSItem** ppItem, BOOL bMergeItem,
                     }
                 }
 
-#ifdef _XBOX
-
-                if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
-                    pItem->GetModelVariation() == (*ppItem)->GetModelVariation() &&
-                    (pItem->m_nId != (*ppItem)->m_nId || (ExoXboxRestart(), 1)) &&
-                    pItem->MergeItem(*ppItem) == TRUE)
-#else
+                EXOXBOXASSERT(pItem->m_nId != (*ppItem)->m_nId);
                 if (pItem->GetBaseItemType() == (*ppItem)->GetBaseItemType() &&
                     pItem->GetModelVariation() == (*ppItem)->GetModelVariation() &&
                     pItem->MergeItem(*ppItem) == TRUE)
-#endif
                 {
                     if (pOwner != NULL)
                     {
@@ -4549,9 +4518,7 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
     CResStruct itemStruct;
     BOOL bObjectIdSuccess;
     BOOL bFieldSuccess;
-#ifndef _XBOX
     CSWSItem* pNewItem;
-#endif
 
     if (m_pItemRepository == NULL)
     {
@@ -4568,20 +4535,6 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
         pRes->GetListElement(&itemStruct, &list, i);
         OBJECT_ID oidItem = pRes->ReadFieldDWORD(&itemStruct, "ObjectId", bObjectIdSuccess,
                                        OBJECT_INVALID);
-#ifdef _XBOX
-        {
-            CSWSItem* pItem = new CSWSItem(oidItem);
-            if (pItem == NULL)
-            {
-                continue;
-            }
-
-            if (!pItem->LoadItem(pRes, &itemStruct))
-            {
-                delete pItem;
-                continue;
-            }
-#else
         pNewItem = new CSWSItem(oidItem);
         {
             CSWSItem* pItem = pNewItem;
@@ -4595,7 +4548,6 @@ void CSWSItem::ReadContainerItemsFromGff(CResGFF* pRes, CResStruct* pStruct)
                 delete pNewItem;
                 continue;
             }
-#endif
 
             pRes->ReadFieldBYTE(&itemStruct, "Repos_PosX", bFieldSuccess, CSWItemProperty::UPGRADE_TYPE_NONE);
             pRes->ReadFieldBYTE(&itemStruct, "Repos_Posy", bFieldSuccess, CSWItemProperty::UPGRADE_TYPE_NONE);

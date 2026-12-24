@@ -160,10 +160,9 @@ public:
     BOOL CreatureAcquireItem(OBJECT_ID oidObject, const CResRef& cResRef);
     BOOL DebugValidatePath_Segment(CSWSArea* pArea, CPathfindInformation* pPathfind,
                                    const Vector& vStart, const Vector& vEnd);
-#ifdef _XBOX
-    BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, BOOL bCheckLine, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints); void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
-#else
     BOOL TestSafeLocation(OBJECT_ID oidObject, const Vector& vPosition); BOOL ComputeSafeLocation(const Vector& vPosition, float fRadius, OBJECT_ID oidObject, BOOL bCheckLine, Vector* pvSafe); Vector GetNormalOfPoint(const Vector& vPosition); int DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints);
+#ifdef _XBOX
+    void SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2);
 #endif
     int MoveCreatureToPosition(OBJECT_ID oidCreature, const Vector& vPosition, OBJECT_ID oidArea);
     int DebugValidatePosition(OBJECT_ID oidCreature, OBJECT_ID oidArea, const Vector& vPosition);

@@ -2503,34 +2503,21 @@ CSWCVisualEffectOnObject::~CSWCVisualEffectOnObject()
 // PC 0x00705950 GOG 0x007041E0 Xbox 0x000D4270
 void CSWCVisualEffectOnObject::ApplyChunk(unsigned short nVisualEffect)
 {
-#ifdef _XBOX
-    Vector vPosition;
-#endif
     if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nGoreLevel >=
         CClientOptions::GORE_LEVEL_FULL)
     {
         CSWCObject* pObject = GetTargetCSWCObject();
-#ifdef _XBOX
-        if (pObject != NULL && pObject->m_pArea != NULL)
-#else
         if (pObject->m_pArea != NULL)
-#endif
         {
             CSWCCreature* pCreature = pObject->AsSWCCreature();
             if (pCreature != NULL)
             {
-#ifdef _XBOX
-                vPosition = pObject->m_vPosition;
-#endif
                 if (pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE) != NULL)
                 {
                     Quaternion qOrientation;
                     Vector vImpact;
                     pCreature->GetModel(CSWCObject::MODEL_SLOT_DEFAULT, TRUE)
                         ->GetPartLocalPosition("impact", &vImpact, &qOrientation);
-#ifdef _XBOX
-                    vPosition += vImpact;
-#endif
                 }
                 CExoString sBloodColor;
                 {

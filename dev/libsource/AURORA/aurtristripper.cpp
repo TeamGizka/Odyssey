@@ -1175,13 +1175,6 @@ void AurStripify(List<int>& lstIndices, List<List<int> >& lstStrips)
     for (i = 0; i < lstStripInfos.size(); i++)
         delete lstStripInfos[i];
 }
-#ifdef _XBOX
-NvFaceInfo* NvStripifier::FindOtherFace(NvEdgeInfoList& lstEdges, int nVertex0, int nVertex1, NvFaceInfo* pFace)
-{
-    NvEdgeInfo* pEdge = FindEdgeInfo(lstEdges, nVertex0, nVertex1);
-    return (pEdge->m_pFace0 == pFace ? pEdge->m_pFace1 : pEdge->m_pFace0);
-}
-#endif
 
 #ifdef _XBOX
 int NvStripifier::NumNeighbors(NvFaceInfo* pFace, NvEdgeInfoList& lstEdges)  // Xbox 0x0031D660
@@ -1319,68 +1312,6 @@ int NvStripifier::FindStartPoint(NvFaceInfoList& lstFaces,  // Xbox 0x0031D1F0
         {
             return i;
         }
-    }
-
-    return -1;
-}
-#endif
-#ifdef _XBOX
-bool NvStripifier::IsCW(NvFaceInfo* pFace, int nVertex0, int nVertex1)
-{
-    if (pFace->m_nVertex0 == nVertex0)
-        return (pFace->m_nVertex1 == nVertex1);
-    else if (pFace->m_nVertex1 == nVertex0)
-        return (pFace->m_nVertex2 == nVertex1);
-    else
-        return (pFace->m_nVertex0 == nVertex1);
-}
-#endif
-#ifdef _XBOX
-int NvStripifier::GetUniqueVertexInB(NvFaceInfo* pFaceA, NvFaceInfo* pFaceB)
-{
-    if (pFaceB->m_nVertex0 != pFaceA->m_nVertex0 &&
-        pFaceB->m_nVertex0 != pFaceA->m_nVertex1 &&
-        pFaceB->m_nVertex0 != pFaceA->m_nVertex2)
-    {
-        return pFaceB->m_nVertex0;
-    }
-    if (pFaceB->m_nVertex1 != pFaceA->m_nVertex0 &&
-        pFaceB->m_nVertex1 != pFaceA->m_nVertex1 &&
-        pFaceB->m_nVertex1 != pFaceA->m_nVertex2)
-    {
-        return pFaceB->m_nVertex1;
-    }
-    if (pFaceB->m_nVertex2 != pFaceA->m_nVertex0 &&
-        pFaceB->m_nVertex2 != pFaceA->m_nVertex1 &&
-        pFaceB->m_nVertex2 != pFaceA->m_nVertex2)
-    {
-        return pFaceB->m_nVertex2;
-    }
-    return -1;
-}
-
-int NvStripifier::GetSharedVertex(NvFaceInfo* pFaceA, NvFaceInfo* pFaceB)
-{
-    int nVertex = pFaceB->m_nVertex0;
-
-    if (nVertex == pFaceA->m_nVertex0 || nVertex == pFaceA->m_nVertex1 ||
-        nVertex == pFaceA->m_nVertex2)
-    {
-        return nVertex;
-    }
-
-    nVertex = pFaceB->m_nVertex1;
-    if (nVertex == pFaceA->m_nVertex0 || nVertex == pFaceA->m_nVertex1 ||
-        nVertex == pFaceA->m_nVertex2)
-    {
-        return nVertex;
-    }
-
-    nVertex = pFaceB->m_nVertex2;
-    if (nVertex == pFaceA->m_nVertex0 || nVertex == pFaceA->m_nVertex1 ||
-        nVertex == pFaceA->m_nVertex2)
-    {
-        return nVertex;
     }
 
     return -1;

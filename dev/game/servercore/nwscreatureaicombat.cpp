@@ -2697,17 +2697,9 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
     {
         CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
         int nMember = pClient->GetSWParty()->GetIndex(pClient->ServerToClientObjectId(GetId()));
-#ifdef _XBOX
-        if (0 <= nMember)
-#else
         if (nMember >= 0)
-#endif
         {
-#ifdef _XBOX
-            CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nMember); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_ENGAGED);
-#else
             CSWParty* pParty = pClient->GetSWParty(); EXOXBOXASSERT(nMember >= 0 && nMember < 3); pParty->m_aPartyMemberData[nMember].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_ENGAGED);
-#endif
         }
     }
 
@@ -2959,11 +2951,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp(); int nMember = pClient->GetSWParty()->GetIndex(pClient->ServerToClientObjectId(GetId()));
                         if (nMember >= 0)
                         {
-#ifdef _XBOX
-                            CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nMember); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_CLOSING_TO_ATTACK);
-#else
                             CSWParty* pParty = pClient->GetSWParty(); pParty->m_aPartyMemberData[nMember].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_CLOSING_TO_ATTACK);
-#endif
                         }
                     }
                 }
@@ -2991,11 +2979,7 @@ unsigned long CSWSCreature::AIActionPhysicalAttacks(CSWSObjectActionNode* pActio
                         CClientExoApp* pClient = g_pAppManager->GetClientExoApp(); int nMember = pClient->GetSWParty()->GetIndex(pClient->ServerToClientObjectId(GetId()));
                         if (nMember >= 0)
                         {
-#ifdef _XBOX
-                            CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nMember); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_CLOSING_TO_ATTACK);
-#else
                             CSWParty* pParty = pClient->GetSWParty(); pParty->m_aPartyMemberData[nMember].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_CLOSING_TO_ATTACK);
-#endif
                         }
                     }
                 }

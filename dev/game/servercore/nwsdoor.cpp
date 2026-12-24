@@ -241,10 +241,7 @@ void CSWSDoor::DoDamage(int nDamage)
         CSWSObject::DoDamage(nDamage);
     }
 }
-#ifdef _XBOX  // PC 0x0057F710 GOG 0x0057F790
-__forceinline
-#endif
-Vector CSWSDoor::GetActionPoint(int nAnimation, unsigned char nPoint)
+Vector CSWSDoor::GetActionPoint(int nAnimation, unsigned char nPoint)  // PC 0x0057F710 GOG 0x0057F790
 {
     const float fInvalidActionPoint = -9999999.0f;
 
@@ -930,13 +927,6 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bAnimate)
 {
     unsigned char nState;
 
-#ifdef _XBOX
-    if (!m_bVisibleModel)
-    {
-        nOpenState = OPEN_STATE_DESTROYED;
-    }
-    nState = nOpenState;
-#else
     if (!m_bVisibleModel)
     {
         nState = OPEN_STATE_DESTROYED;
@@ -945,7 +935,6 @@ void CSWSDoor::SetOpenState(unsigned char nOpenState, BOOL bAnimate)
     {
         nState = nOpenState;
     }
-#endif
     m_nTargetOpenState = nState;
     if (!bAnimate)
     {
@@ -1018,8 +1007,7 @@ void CSWSDoor::SetOrientation(Quaternion qOrientation)
 
 int nRenderDoorBBox = 0;
 
-#ifndef _XBOX
-BOOL CSWSDoor::InDoor(Vector vPoint)  // PC 0x0057FD30 GOG 0x0057FDB0
+BOOL CSWSDoor::InDoor(Vector vPoint)  // PC 0x0057FD30 GOG 0x0057FDB0 Xbox 0x002257A0
 {
     int nCrossings;
     int nVertex;
@@ -1088,7 +1076,6 @@ BOOL CSWSDoor::InDoor(Vector vPoint)  // PC 0x0057FD30 GOG 0x0057FDB0
     }
     return nCrossings % 2 == 1;
 }
-#endif
 BOOL CSWSDoor::GetMeshBoundingBox(Vector vPosition, Vector vOrientation,  // PC 0x0057FEF0 GOG 0x0057FF70 Xbox 0x00225910
                                   Vector& vMinimum, Vector& vMaximum)
 {
@@ -1762,70 +1749,3 @@ BOOL CSWSDoor::LoadDoorExternal(CResGFF* pRes, CResStruct* pStruct,
     return bResult;
 }
 
-#ifdef _XBOX
-BOOL CSWSDoor::InDoor(Vector vPoint)  // Xbox 0x002257A0
-{
-    int nCrossings;
-    int nVertex;
-    int nNext;
-    float fIntersectY;
-
-    nCrossings = 0;
-    for (nVertex = 0; nVertex < m_nOutlineVertices; nVertex++)
-    {
-        nNext = nVertex != m_nOutlineVertices - 1 ? nVertex + 1 : 0;
-        if (m_avOutline[nNext].m_fX != m_avOutline[nVertex].m_fX)
-        {
-            fIntersectY = m_avOutline[nVertex].m_fY;
-            fIntersectY = fIntersectY - (m_avOutline[nVertex].m_fX - vPoint.m_fX) *
-                ((m_avOutline[nNext].m_fY - fIntersectY) /
-                 (m_avOutline[nNext].m_fX - m_avOutline[nVertex].m_fX));
-            if (fIntersectY > vPoint.m_fY)
-            {
-                if (fabs(m_avOutline[nNext].m_fY - m_avOutline[nVertex].m_fY) >
-                    fabs(m_avOutline[nNext].m_fX - m_avOutline[nVertex].m_fX))
-                {
-                    if (m_avOutline[nNext].m_fY > m_avOutline[nVertex].m_fY)
-                    {
-                        if (fIntersectY >= m_avOutline[nVertex].m_fY &&
-                            fIntersectY < m_avOutline[nNext].m_fY)
-                        {
-                            nCrossings++;
-                        }
-                    }
-                    else if (m_avOutline[nVertex].m_fY > m_avOutline[nNext].m_fY &&
-                             fIntersectY > m_avOutline[nNext].m_fY &&
-                             fIntersectY <= m_avOutline[nVertex].m_fY)
-                    {
-                        nCrossings++;
-                    }
-                }
-                else
-                {
-                    if (m_avOutline[nNext].m_fX > m_avOutline[nVertex].m_fX)
-                    {
-                        if (vPoint.m_fX >= m_avOutline[nVertex].m_fX &&
-                            vPoint.m_fX < m_avOutline[nNext].m_fX)
-                        {
-                            nCrossings++;
-                        }
-                    }
-                    else if (m_avOutline[nVertex].m_fX > m_avOutline[nNext].m_fX &&
-                             vPoint.m_fX > m_avOutline[nNext].m_fX &&
-                             vPoint.m_fX <= m_avOutline[nVertex].m_fX)
-                    {
-                        nCrossings++;
-                    }
-                }
-            }
-        }
-        if (m_avOutline[nNext].m_fX == vPoint.m_fX &&
-            (m_avOutline[nNext].m_fY > vPoint.m_fY ||
-             m_avOutline[nVertex].m_fY >= vPoint.m_fY))
-        {
-            nCrossings++;
-        }
-    }
-    return nCrossings % 2 == 1;
-}
-#endif

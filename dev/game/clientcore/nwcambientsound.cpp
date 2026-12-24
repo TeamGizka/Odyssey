@@ -401,15 +401,8 @@ void CSWCAmbientSound::PlayBattleMusic(BOOL bPlay)
         else
         {
             m_pMusicSource->SetPriorityGroup(2);
-#ifdef _XBOX
-            m_pMusicSource->SetLooping(TRUE);
-#endif
-#ifdef _XBOX
-            if (!m_pMusicSource->Play(m_BattleMusic.m_sSound, RESTYPE_BMU, FALSE, 1, FALSE))
-#else
             CResRef cBattleResRef(m_BattleMusic.m_sSound);
             if (!m_pMusicSource->Play(cBattleResRef, RESTYPE_BMU, FALSE, TRUE, FALSE))
-#endif
             {
                 m_nTimeRemaining = STREAM_DOESNT_EXIST_DELAY;
             }
@@ -459,32 +452,6 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
         {
             if (!m_pAmbientSource->IsPlaying())
             {
-#ifdef _XBOX
-                if (m_bDaytime)
-                {
-                    m_pAmbientSource->SetVolume(m_nDayVolume);
-                    m_pAmbientSource->SetPriorityGroup(SOUND_PRIORITY_GROUP_AMBIENT);
-                    m_bAmbientFallback =
-                        !m_pAmbientSource->Play(m_AmbientDay.m_sSound, RESTYPE_MP3, FALSE, 1, FALSE);
-                    if (m_bAmbientFallback)
-                    {
-                        m_bAmbientFallback =
-                            !m_pAmbientSource->Play(m_AmbientDay.m_sSound, RESTYPE_WAV, FALSE, 1, FALSE);
-                    }
-                }
-                else
-                {
-                    m_pAmbientSource->SetVolume(m_nNightVolume);
-                    m_pAmbientSource->SetPriorityGroup(SOUND_PRIORITY_GROUP_AMBIENT);
-                    m_bAmbientFallback =
-                        !m_pAmbientSource->Play(m_AmbientNight.m_sSound, RESTYPE_MP3, FALSE, 1, FALSE);
-                    if (m_bAmbientFallback)
-                    {
-                        m_bAmbientFallback =
-                            !m_pAmbientSource->Play(m_AmbientNight.m_sSound, RESTYPE_WAV, FALSE, 1, FALSE);
-                    }
-                }
-#else
                 if (m_bDaytime)
                 {
                     m_pAmbientSource->SetVolume(m_nDayVolume);
@@ -517,7 +484,6 @@ void CSWCAmbientSound::PlayAmbientSound(BOOL bPlay)
                             !m_pAmbientSource->Play(cResRef, RESTYPE_WAV, FALSE, TRUE, FALSE);
                     }
                 }
-#endif
             }
             m_bSoundPlaying = TRUE;
         }
@@ -705,13 +671,12 @@ void CSWCAmbientSound::ResetLastUpdate()
 void CSWCAmbientSound::Update()
 {
 
-#ifdef _XBOX
-    if (!m_pMusicSource->IsPlaying())
-#else
-    if (!m_pMusicSource->IsPlaying() &&
-        g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL &&
-        !g_pExoSound->GetLostFocusPaused())
+    if (!m_pMusicSource->IsPlaying()
+        && g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL
+#ifndef _XBOX
+        && !g_pExoSound->GetLostFocusPaused()
 #endif
+        )
     {
         if (m_nTimeRemaining > 0)
         {
@@ -762,21 +727,17 @@ void CSWCAmbientSound::Update()
         }
     }
 
-#ifdef _XBOX
-    if (!m_bSoundEnabled &&
-        !m_pAmbientSource->IsPlaying() &&
-        m_bSoundPlaying &&
-        !m_bAmbientFallback)
-#else
     if (!m_bSoundEnabled &&
         !m_pAmbientSource->IsPlaying() &&
         g_pExoSound->GetSoundMode() != CExoSound::CEXOSOUND_MODE_PAUSE_ALL &&
         g_pExoSound->GetSoundMode() !=
             CExoSound::CEXOSOUND_MODE_PAUSE_ALL_BUT_MUSIC &&
         m_bSoundPlaying &&
-        !m_bAmbientFallback &&
-        !g_pExoSound->GetLostFocusPaused())
+        !m_bAmbientFallback
+#ifndef _XBOX
+        && !g_pExoSound->GetLostFocusPaused()
 #endif
+        )
     {
         PlayAmbientSound(TRUE);
     }

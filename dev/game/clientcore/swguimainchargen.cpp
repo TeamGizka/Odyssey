@@ -294,13 +294,11 @@ void CSWGuiMainCharGen::Draw(float fTimeStep)
     }
     return CSWGuiPanel::Draw(fTimeStep);
 }
-#ifndef _XBOX
 void CSWGuiMainCharGen::OnPanelAdded()  // PC 0x0075BEC0 GOG 0x0075B0E0
 {
     m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
     CSWGuiPanel::OnPanelAdded();
 }
-#endif
 // PC 0x0075BEE0 GOG 0x0075BD00 Xbox 0x00137CE0
 CSWGuiMainCharGen::CSWGuiMainCharGen(CSWGuiManager* pManager,
                                      CSWCCreature* pCreature,
@@ -407,10 +405,5 @@ void CSWGuiMainCharGen::HandleInputEvent(int nEvent, int nState)  // Xbox 0x0013
         m_nExitState = CSWGuiPanel::EXITSTATE_DELETE;
     }
     CSWGuiPanel::HandleInputEvent(nEvent, nState);
-}
-
-void CSWGuiMainCharGen::OnPanelAdded()  // Xbox 0x00137C70
-{
-    m_pManager->AddPanel(m_pQuickOrCustom, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
 }
 #endif

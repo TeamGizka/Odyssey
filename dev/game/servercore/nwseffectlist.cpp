@@ -2135,9 +2135,7 @@ BOOL CSWSEffectListHandler::OnApplyForceResistanceIncrease(CSWSObject* pObject,
         {
             pStats->SetForceResistance(nResistance);
         }
-#ifndef _XBOX
         return FALSE;
-#endif
     }
     return FALSE;
 }
@@ -2160,29 +2158,6 @@ BOOL CSWSEffectListHandler::OnApplyForceResistanceDecrease(CSWSObject* pObject,
         pCreator =
             g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 oidCreator);
-#ifdef _XBOX
-        if (pStats->GetEffectImmunity(IMMUNITY_TYPE_FORCE_RESISTANCE_DECREASE, pCreator))
-        {
-            return TRUE;
-        }
-        nPenalty = pEffect->GetInteger(0);
-        if (nPenalty < 0 || pObject->m_bPlotObject)
-        {
-            return TRUE;
-        }
-        if (nPenalty > 128)
-        {
-            nPenalty = 128;
-        }
-        if (pObject->AsSWSCreature() != NULL)
-        {
-            pObject->AsSWSCreature()->m_bUpdateCombatInformation = TRUE;
-        }
-        if (pStats->m_nForceResistancePenalty <= nPenalty)
-        {
-            pStats->SetForceResistancePenalty(nPenalty);
-        }
-#else
         if (!pStats->GetEffectImmunity(IMMUNITY_TYPE_FORCE_RESISTANCE_DECREASE, pCreator))
         {
             nPenalty = pEffect->GetInteger(0);
@@ -2204,7 +2179,6 @@ BOOL CSWSEffectListHandler::OnApplyForceResistanceDecrease(CSWSObject* pObject,
             }
         }
         return TRUE;
-#endif
     }
     return FALSE;
 }
@@ -2259,13 +2233,8 @@ int CSWSEffectListHandler::OnApplyForceShield(CSWSObject* pObject,
         }
 
         CExoString sRow(pEffect->GetInteger(0));
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForForceShields = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForForceShields->m_pForceShields);
-        C2DA* pForceShields = pArraysForForceShields->m_pForceShields;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pForceShields);
         C2DA* pForceShields = g_pRules->Get2DArrays()->m_pForceShields;
-#endif
         int nShieldAppearance = 0;
         int nVisualEffect = 0;
         CExoString sVisualEffectColumn("VisualEffectDef");
@@ -2793,11 +2762,7 @@ int CSWSEffectListHandler::OnApplyPoison(CSWSObject* pObject,
                 &nCalendarDay, &nTimeOfDay);
             pEffect->SetInteger(1, nCalendarDay);
             pEffect->SetInteger(2, nTimeOfDay);
-#ifdef _XBOX
-            C2DA* pPoison = g_pRules->Get2DArrays()->GetPoison();
-#else
             C2DA* pPoison = g_pRules->Get2DArrays()->m_pPoison;
-#endif
             if (pPoison == NULL)
             {
                 g_pAppManager->GetServerExoApp()->GetServerAIMaster()->AddEventDeltaTime(
@@ -6198,13 +6163,8 @@ int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
                     (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) |
                     CGameEffect::DURATION_TYPE_PERMANENT;
             }
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForDisease = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForDisease->m_pDisease);
-            C2DA* pDisease = pArraysForDisease->m_pDisease;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pDisease);
             C2DA* pDisease = g_pRules->Get2DArrays()->m_pDisease;
-#endif
             CWorldTimer* pWorldTimer = g_pAppManager->GetServerExoApp()->GetWorldTimer();
             int nDisease = pEffect->GetInteger(0);
             if (pObject->AsSWSCreature()->m_bPlotObject)
@@ -6256,14 +6216,6 @@ int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
             pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
             int nIncubationHours;
             pDisease->GetINTEntry(nDisease, "Incu_Hours", &nIncubationHours);
-#ifdef _XBOX
-            CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
-            unsigned long nIncubationDay;
-            unsigned long nIncubationTime;
-            pWorldTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, 0,
-                nIncubationHours * CWorldTimer::MILLISECONDS_IN_MINUTE * pModule->m_nMinutesPerHour,
-                &nIncubationDay, &nIncubationTime);
-#else
             unsigned long nIncubationMilliseconds =
                 nIncubationHours * CWorldTimer::MILLISECONDS_IN_MINUTE *
                 g_pAppManager->GetServerExoApp()->GetModule()->m_nMinutesPerHour;
@@ -6271,7 +6223,6 @@ int CSWSEffectListHandler::OnApplyDisease(CSWSObject* pObject,
             unsigned long nIncubationTime;
             pWorldTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, 0,
                 nIncubationMilliseconds, &nIncubationDay, &nIncubationTime);
-#endif
             pEffect->SetInteger(3, nIncubationDay);
             pEffect->SetInteger(4, nIncubationTime);
         }

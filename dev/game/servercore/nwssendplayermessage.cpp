@@ -2378,15 +2378,9 @@ BOOL CSWSMessage::SendServerToPlayerArea_ClientArea(
     int nTransition = pPlayer->GetAreaTransitionBMP();
     if (nTransition == CSWSPlayer::AREA_TRANSITION_RANDOM)
     {
-#ifdef _XBOX
-        CExoString sAreaTileSet;
-        int nImage = 0;
-        int nRows = g_pRules->Get2DArrays()->GetAreaTransition()->GetNumRows();
-#else
         CExoString sAreaTileSet;
         int nRows = g_pRules->Get2DArrays()->GetAreaTransition()->m_nNumRows;
         int nImage = 0;
-#endif
         CExoString sTileSet;
         int nMatches = 0;
         for (int nRow = CTwoDimArrays::AREA_TRANSITION_FIRST_IMAGE;
@@ -3218,15 +3212,8 @@ void CSWSMessage::AddItemAppearanceToMessage(CSWSItem* pItem)
     nBaseItem = pItem->m_nBaseItem;
     WriteDWORD(nBaseItem);
     pBaseItem = g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem);
-#ifdef _XBOX
-    if (pBaseItem == NULL)
-    {
-        EXOXBOXASSERT(0);
-    }
-    else
-#else
+    EXOXBOXASSERT(pBaseItem);
     if (pBaseItem != NULL)
-#endif
     {
         WriteBYTE(pItem->m_nModelVariation, 8);
         if (pBaseItem->m_nModelType == BASEITEM_MODEL_TYPE_BODY_VARIATION)
@@ -3721,19 +3708,10 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
                     pObject->m_nObjectType > CGameObject::OBJECT_TYPE_AREA)
                 {
                     CSWSObject* pServerObject = (CSWSObject*)pObject;
-#ifdef _XBOX
-                    float fX = pServerObject->m_vPosition.m_fX - vPlayerPosition.m_fX;
-                    float fY = pServerObject->m_vPosition.m_fY - vPlayerPosition.m_fY;
-                    BOOL bInclude = FALSE;
-                    float fDistanceSquared = fX * fX + fY * fY;
-#else
                     float fY = pServerObject->m_vPosition.m_fY - vPlayerPosition.m_fY;
                     float fX = pServerObject->m_vPosition.m_fX - vPlayerPosition.m_fX;
-#endif
-#ifndef _XBOX
                     float fDistanceSquared = fX * fX + fY * fY;
                     BOOL bInclude = FALSE;
-#endif
                     float fVisibleDistance = DEFAULT_OBJECT_VISIBLE_DISTANCE;
                     if (pPlayerObject->AsSWSCreature() != NULL)
                     {
@@ -3784,17 +3762,10 @@ CSWSPlayerLUOSortedObjectList* CSWSMessage::SortObjectsForGameObjectUpdate(
                         int nInsert;
                         for (nInsert = nObjectCount - 1; nInsert >= 0; nInsert--)
                         {
-#ifdef _XBOX
-                            float fDistance;
-                            if (nCategory < pObjects[nInsert].m_nCategory ||
-                                (nCategory == pObjects[nInsert].m_nCategory &&
-                                 fDistanceSquared < (fDistance = pObjects[nInsert].m_fDistance) * fDistance))
-#else
                             if (nCategory < pObjects[nInsert].m_nCategory ||
                                 (nCategory == pObjects[nInsert].m_nCategory &&
                                  fDistanceSquared < pObjects[nInsert].m_fDistance *
                                                     pObjects[nInsert].m_fDistance))
-#endif
                             {
                                 pObjects[nInsert + 1].m_fDistance = pObjects[nInsert].m_fDistance;
                                 pObjects[nInsert + 1].m_nCategory = pObjects[nInsert].m_nCategory;
@@ -4972,17 +4943,10 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_All(CSWSPlayer* pRecipient)
             {
                 oidCharacter = pCreature->GetId();
             }
-#ifdef _XBOX
-            CExoLocString lsFirstName;
-            CExoLocString lsLastName;
-            CResRef cPortrait;
-            BOOL bCharacter = FALSE;
-#else
             BOOL bCharacter = FALSE;
             CExoLocString lsFirstName;
             CExoLocString lsLastName;
             CResRef cPortrait;
-#endif
             pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
                 oidCharacter);
             if (pCreature != NULL)
@@ -5242,17 +5206,10 @@ BOOL CSWSMessage::SendServerToPlayerPlayerList_Add(unsigned long nPlayerId,
     {
         oidCharacter = pCreature->GetId();
     }
-#ifdef _XBOX
-    CExoLocString lsFirstName;
-    CExoLocString lsLastName;
-    CResRef cPortrait;
-    BOOL bCharacter = FALSE;
-#else
     BOOL bCharacter = FALSE;
     CExoLocString lsFirstName;
     CExoLocString lsLastName;
     CResRef cPortrait;
-#endif
     pCreature = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(
         oidCharacter);
     if (pCreature != NULL)
@@ -7610,13 +7567,8 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
 
             if (nAnimation == CSWSCombatRound::ATTACK_ANIMATION_DEFAULT || nAnimation == CREATURE_ANIMATION_MELEE_SEQUENCE)
             {
-#ifdef _XBOX
-                int nCurrentAttack = pCreature->GetCombatRound()->m_nCurrentAttack;
-                EXOXBOXASSERT(nCurrentAttack >= 0);
-                int nAttacks = nCurrentAttack + 1;
-#else
+                EXOXBOXASSERT(pCreature->GetCombatRound()->m_nCurrentAttack >= 0);
                 int nAttacks = pCreature->GetCombatRound()->m_nCurrentAttack + 1;
-#endif
                 WriteBYTE(nAttacks, 2);
                 for (int i = 0; i < nAttacks; i++)
                 {
@@ -7965,12 +7917,7 @@ void CSWSMessage::WriteGameObjUpdate_UpdateObject(CSWSPlayer* pPlayer,
         if (pCreature->m_bInvitedToParty)
         {
             WriteOBJECTIDServer(pCreature->m_oidInvitedBy);
-#ifdef _XBOX
-            OBJECT_ID oidInviter = pCreature->m_oidInvitedBy;
-            CSWSCreature* pInviter = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidInviter);
-#else
             CSWSCreature* pInviter = g_pAppManager->m_pServerExoApp->GetCreatureByGameObjectID(pCreature->m_oidInvitedBy);
-#endif
             WriteCExoLocStringServer(pInviter->m_pStats->m_lsFirstName);
             WriteCExoLocStringServer(pInviter->m_pStats->m_lsLastName);
         }

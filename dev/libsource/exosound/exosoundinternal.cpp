@@ -74,9 +74,7 @@ void CExoSoundInternal::SetListenerOrientation(const Vector& vOrientation,  // P
         }
     }
 }
-#endif
 
-#ifndef _XBOX
 void CExoSoundInternal::SetListenerPosition(const Vector& vPosition)  // PC 0x00622220 GOG 0x006221F0
 {
     if (equal(m_vListenerPosition, vPosition) == 0)
@@ -95,9 +93,7 @@ void CExoSoundInternal::SetListenerPosition(const Vector& vPosition)  // PC 0x00
         }
     }
 }
-#endif
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 int CExoSoundInternal::GetLatency()
 {
@@ -219,9 +215,7 @@ inline void CExoSoundInternal::SetRollOffFactor(float fFactor)
         AIL_set_3D_rolloff_factor(m_h3DProvider, fFactor);
     }
 }
-#endif
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 void CExoSoundInternal::SetSpeakerType(char nSpeakerType)
 {
@@ -244,9 +238,7 @@ char CExoSoundInternal::GetSpeakerType()
     }
     return -1;
 }
-#endif
 
-#ifndef _XBOX
 CExoSoundInternal::CExoSoundInternal()  // PC 0x00624590 GOG 0x00624510
 {
     m_p3DVoices = NULL;
@@ -975,9 +967,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
         g_pExoBase->m_pcExoTimers->GetHighResolutionTimer() / 1000) - nTime;
     AIL_resume_3D_sample(p3DVoice->m_hSample);
 }
-#endif
 
-#ifndef _XBOX
 void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  // PC 0x00623160 GOG 0x006230E0
                                             C2DVoice* p2DVoice)
 {
@@ -1150,9 +1140,7 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // PC 0x00623
     }
     return nResult;
 }
-#endif
 
-#ifndef _XBOX
 CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x006235F0 GOG 0x00623570
     CExoSoundSourceInternal* pSource)
 {
@@ -1192,9 +1180,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // PC 0x006235F0 
     pGroup->m_nPlaying--;
     return pPosition;
 }
-#endif
 
-#ifndef _XBOX
 CExoLinkedListNode* CExoSoundInternal::RemoveFromNonPlayingLoopingList(  // PC 0x006236C0 GOG 0x00623640
     CExoSoundSourceInternal* pSource)
 {
@@ -1243,9 +1229,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromDelayedOneShotList(  // PC 0x00
     pSource->m_pListNode = NULL;
     return pNext;
 }
-#endif
 
-#ifndef _XBOX
 CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // PC 0x006237B0 GOG 0x00623730
     CExoStreamingSoundSourceInternal* pSource)
 {
@@ -1356,9 +1340,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // PC
     }
     return NULL;
 }
-#endif
 
-#ifndef _XBOX
 C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // PC 0x00624EC0 GOG 0x00624E40
 {
     unsigned char nPriority = 0;
@@ -1595,9 +1577,7 @@ void CExoSoundInternal::InterruptPlayingStream(unsigned char nPriorityGroup)  //
         pCurrent = m_lstStreamingList.GetNext(pPosition);
     }
 }
-#endif
 
-#ifndef _XBOX
 void CExoSoundInternal::ApplyNewVolume(BOOL bFade)  // PC 0x00623E20 GOG 0x00623DA0
 {
     CExoSoundSourceInternal* pSource;
@@ -1891,9 +1871,7 @@ int CExoSoundInternal::AddToStreamingList(  // PC 0x006242F0 GOG 0x00624270
     }
     return 1;
 }
-#endif
 
-#ifndef _XBOX
 void CExoSoundInternal::SetSoundMode(int nMode, BOOL bMovie)  // PC 0x00624400 GOG 0x00624380
 {
     if (nMode == CExoSound::CEXOSOUND_MODE_LOSTFOCUS ||
@@ -1981,9 +1959,7 @@ void CExoSoundInternal::SetSoundMode(int nMode, BOOL bMovie)  // PC 0x00624400 G
         }
     }
 }
-#endif
 
-#ifndef _XBOX
 void CExoSoundInternal::LoadProviderPreferences()  // PC 0x00625020 GOG 0x00624FA0
 {
     C2DA* pTable = new C2DA("SoundProvider", FALSE);
@@ -2021,9 +1997,7 @@ void CExoSoundInternal::LoadProviderPreferences()  // PC 0x00625020 GOG 0x00624F
     pTable->Unload2DArray();
     delete pTable;
 }
-#endif
 
-#ifndef _XBOX
 CExoSoundInternal::~CExoSoundInternal()  // PC 0x006252E0 GOG 0x00625260
 {
     ShutDown();
@@ -2042,21 +2016,9 @@ CExoSoundInternal::~CExoSoundInternal()  // PC 0x006252E0 GOG 0x00625260
     }
     m_aProviderConfigurations.num = 0;
 }
-#endif
 
-
-
-
-#ifndef _XBOX
 #pragma optimize("", off)
-#endif
 
-
-
-
-
-
-#ifndef _XBOX
 void CExoSoundInternal::Render()  // PC 0x00625470 GOG 0x006253F0
 {
     unsigned long nRenderMS = (unsigned long)
@@ -2443,13 +2405,9 @@ void CExoSoundInternal::Render()  // PC 0x00625470 GOG 0x006253F0
     }
     OcclusionRender(nRenderDeltaMS);
 }
-#endif
 
-#ifndef _XBOX
 #pragma optimize("", on)
-#endif
 
-#ifndef _XBOX
 void CExoSoundInternal::Enumerate3DProviders()  // PC 0x006265C0 GOG 0x00626540
 {
     HPROENUM hEnum = HPROENUM_FIRST;
@@ -2491,9 +2449,7 @@ void CExoSoundInternal::Enumerate3DProviders()  // PC 0x006265C0 GOG 0x00626540
 
     LoadProviderPreferences();
 }
-#endif
 
-#ifndef _XBOX
 BOOL CExoSoundInternal::Initialize(unsigned char n2DVoices,  // PC 0x00626790 GOG 0x00626710
                                    unsigned char n3DVoices,
                                    int nEAXMode, BOOL bHardware)
@@ -2769,9 +2725,7 @@ const DSI3DL2LISTENER CExoSoundInternal::CEXOSOUND_PRESETS[24] =
 
 
 float g_fSoundRenderTime;
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::SetListenerOrientation(const Vector& vOrientation,  // Xbox 0x00162260
                                                const Vector& vUp)
 {
@@ -2784,9 +2738,7 @@ void CExoSoundInternal::SetListenerOrientation(const Vector& vOrientation,  // X
                                        vUp.m_fX, vUp.m_fZ, vUp.m_fY, DS3D_IMMEDIATE);
     }
 }
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::SetListenerPosition(const Vector& vPosition)  // Xbox 0x001622F0
 {
     if (equal(m_vListenerPosition, vPosition) == 0)
@@ -2795,9 +2747,7 @@ void CExoSoundInternal::SetListenerPosition(const Vector& vPosition)  // Xbox 0x
         m_pDirectSound->SetPosition(vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY, DS3D_IMMEDIATE);
     }
 }
-#endif
 
-#ifdef _XBOX
 
 void CExoSoundInternal::SetRollOffFactor(float fFactor)
 {
@@ -2815,9 +2765,7 @@ void CExoSoundInternal::EnableEnvironmentEffects(BOOL bEnabled)  // Xbox 0x00171
 {
     m_bEnvironmentEffects = bEnabled;
 }
-#endif
 
-#ifdef _XBOX
 CExoSoundInternal::CExoSoundInternal()  // Xbox 0x00163410
 {
     m_p3DVoices = NULL;
@@ -2868,9 +2816,7 @@ CExoSoundInternal::CExoSoundInternal()  // Xbox 0x00163410
     m_anSoundMode[0] = CExoSound::CEXOSOUND_MODE_GENERIC;
     m_nSoundMode = 0;
 }
-#endif
 
-#ifdef _XBOX
 inline void CExoSoundInternal::SetEnvironment(unsigned char nEnvironment)  // Xbox 0x00162DB0
 {
     m_nCurrentEnvironment = nEnvironment;
@@ -2883,16 +2829,12 @@ inline void CExoSoundInternal::SetEnvironment(unsigned char nEnvironment)  // Xb
         m_pDirectSound->SetI3DL2Listener(&CEXOSOUND_PRESETS[nEnvironment], DS3D_DEFERRED);
     }
 }
-#endif
 
-#ifdef _XBOX
 BOOL CExoSoundInternal::GetMutable(CExoXboxStream* pSource)  // Xbox 0x001500F0
 {
     return TRUE;
 }
-#endif
 
-#ifdef _XBOX
 int CExoSoundInternal::GetSliderType(CExoXboxStream* pSource)  // Xbox 0x00163290
 {
     unsigned char nGroup = pSource->m_nPriorityGroup;
@@ -2908,9 +2850,7 @@ int CExoSoundInternal::GetSliderType(CExoXboxStream* pSource)  // Xbox 0x0016329
     }
     return 1;
 }
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::ShutDown()  // Xbox 0x00161970
 {
     delete m_pStreamManager;
@@ -2956,9 +2896,7 @@ void CExoSoundInternal::ShutDown()  // Xbox 0x00161970
         }
     }
 }
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  // Xbox 0x00161E50
                                             C3DVoice* p3DVoice)
 {
@@ -3044,9 +2982,7 @@ void CExoSoundInternal::PlaySourceOn3DVoice(CExoSoundSourceInternal* pSource,  /
         p3DVoice->m_pBuffer->Play(0, 0, bOneShot ? 0 : DSBPLAY_LOOPING);
     }
 }
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  // Xbox 0x00162150
                                             C2DVoice* p2DVoice)
 {
@@ -3088,9 +3024,7 @@ void CExoSoundInternal::PlaySourceOn2DVoice(CExoSoundSourceInternal* pSource,  /
         p2DVoice->m_pBuffer->Play(0, 0, bOneShot ? 0 : DSBPLAY_LOOPING);
     }
 }
-#endif
 
-#ifdef _XBOX
 
 int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // Xbox 0x00162430
                                          Vector vPosition,
@@ -3144,9 +3078,7 @@ int CExoSoundInternal::Play3DOneShotSound(CResRef const& sResRef,  // Xbox 0x001
     }
     return nResult;
 }
-#endif
 
-#ifdef _XBOX
 CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // Xbox 0x00162560
     CExoSoundSourceInternal* pSource)
 {
@@ -3186,9 +3118,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromPlayingList(  // Xbox 0x0016256
     pGroup->m_nPlaying--;
     return pPosition;
 }
-#endif
 
-#ifdef _XBOX
 CExoLinkedListNode* CExoSoundInternal::RemoveFromNonPlayingLoopingList(  // Xbox 0x00162640
     CExoSoundSourceInternal* pSource)
 {
@@ -3201,9 +3131,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromNonPlayingLoopingList(  // Xbox
     pSource->m_pListNode = NULL;
     return pNext;
 }
-#endif
 
-#ifdef _XBOX
 CExoLinkedListNode* CExoSoundInternal::RemoveFromDelayedOneShotList(  // Xbox 0x00162700
     CExoSoundSourceInternal* pSource)
 {
@@ -3216,9 +3144,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromDelayedOneShotList(  // Xbox 0x
     pSource->m_pListNode = NULL;
     return pNext;
 }
-#endif
 
-#ifdef _XBOX
 
 CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // Xbox 0x00162750
     CExoStreamingSoundSourceInternal* pSource)
@@ -3265,9 +3191,7 @@ CExoLinkedListNode* CExoSoundInternal::RemoveFromStreamingList(  // Xbox 0x00162
     }
     return NULL;
 }
-#endif
 
-#ifdef _XBOX
 C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // Xbox 0x00163F30
 {
     unsigned char nPriority = 0;
@@ -3331,9 +3255,7 @@ C3DVoice* CExoSoundInternal::GetFree3DVoice(unsigned char nPriorityGroup)  // Xb
     }
     return NULL;
 }
-#endif
 
-#ifdef _XBOX
 C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // Xbox 0x00164090
 {
     unsigned char nPriority = 0;
@@ -3398,9 +3320,7 @@ C2DVoice* CExoSoundInternal::GetFree2DVoice(unsigned char nPriorityGroup)  // Xb
     }
     return NULL;
 }
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::ApplyNewVolume(BOOL bFade)  // Xbox 0x00162E80
 {
     CExoSoundSourceInternal* pSource;
@@ -3427,9 +3347,7 @@ void CExoSoundInternal::ApplyNewVolume(BOOL bFade)  // Xbox 0x00162E80
         pSource = m_lstPlayingList.GetNext(pPosition);
     }
 }
-#endif
 
-#ifdef _XBOX
 int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00164230
 {
     CExoLinkedListNode* pPosition;
@@ -3462,9 +3380,7 @@ int CExoSoundInternal::PauseAllSounds()  // Xbox 0x00164230
     }
     return 1;
 }
-#endif
 
-#ifdef _XBOX
 void CExoSoundInternal::AddToStreamingList(  // Xbox 0x00162FA0
     CExoStreamingSoundSourceInternal* pSource)
 {
@@ -3679,9 +3595,7 @@ void CExoSoundInternal::SetSoundMode(int nMode, BOOL bMovie)  // Xbox 0x00164480
         }
     }
 }
-#endif
 
-#ifdef _XBOX
 CExoSoundInternal::~CExoSoundInternal()  // Xbox 0x00163680
 {
     ShutDown();
@@ -3691,9 +3605,7 @@ CExoSoundInternal::~CExoSoundInternal()  // Xbox 0x00163680
         m_pPriorityGroups = NULL;
     }
 }
-#endif
 
-#ifdef _XBOX
 
 
 
@@ -4093,9 +4005,7 @@ void CExoSoundInternal::Render()  // Xbox 0x001645E0
     g_fSoundRenderTime = (float)(int)(nEndTime - nBeginTime) * 0.001f;
 }
 #pragma optimize("", on)
-#endif
 
-#ifdef _XBOX
 
 
 BOOL CExoSoundInternal::Initialize(const CExoString& s3DProvider, unsigned char n2DVoices, unsigned char n3DVoices)  // Xbox 0x00163760
@@ -4146,9 +4056,7 @@ BOOL CExoSoundInternal::Initialize(const CExoString& s3DProvider, unsigned char 
     SetEnvironment(m_nCurrentEnvironment);
     return TRUE;
 }
-#endif
 
-#ifdef _XBOX
 
 
 
@@ -4223,9 +4131,7 @@ DWORD CExoSoundInternal::ParseWaveData(void* pWaveFile, XBOXADPCMWAVEFORMAT* pFo
     return nDataSize;
 }
 
-#endif
 
-#ifdef _XBOX
 
 
 HRESULT CExoSoundInternal::LoadEffectsImage(const char* pszFileName)  // Xbox 0x00162CC0
@@ -4269,9 +4175,7 @@ HRESULT CExoSoundInternal::LoadEffectsImage(const char* pszFileName)  // Xbox 0x
     return hr;
 }
 
-#endif
 
-#ifdef _XBOX
 
 
 void CExoSoundInternal::DeleteStoppedStreams()  // Xbox 0x00161AD0
@@ -4287,9 +4191,7 @@ void CExoSoundInternal::DeleteStoppedStreams()  // Xbox 0x00161AD0
     }
 }
 
-#endif
 
-#ifdef _XBOX
 
 
 float g_fSoundStreamingTime;

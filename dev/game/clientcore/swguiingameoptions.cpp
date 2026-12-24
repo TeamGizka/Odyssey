@@ -106,18 +106,10 @@ void CSWGuiInGameOptions::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
-#ifdef _XBOX
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
             if (g_pAppManager->m_pClientExoApp->GetInGameGui()->HideSWInGameGui(
                     FALSE))
-#endif
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->m_pClientExoApp->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
         case GUIEVENT_LEFT_TRIGGER:
         case GUIEVENT_RIGHT_TRIGGER:
@@ -141,9 +133,7 @@ void CSWGuiInGameOptions::HandleInputEvent(int nEvent, int nState)
 // PC 0x00735B20 GOG 0x007359C0
 void CSWGuiInGameOptions::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 #ifndef _XBOX
     CSWGuiControl* pControl = m_pManager->m_pMouseOverControl;
 #endif
@@ -175,9 +165,7 @@ void CSWGuiInGameOptions::OnPanelAdded()
 void CSWGuiInGameOptions::OnPanelRemoved()
 {
     SetActiveControl(NULL, FALSE);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 #endif
 // PC 0x00735BB0 GOG 0x00735A30 Xbox 0x000EB400
@@ -342,7 +330,7 @@ CSWGuiInGameOptions::CSWGuiInGameOptions(CSWGuiManager* pManager)
     InitControl(m_alblBar[5], "LBL_BAR6", TRUE);
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
-    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
+    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_aOptions[0].AddEvent(GUIEVENT_A_BUTTON, this,
                            (CSWGuiHandler)&CSWGuiInGameOptions::OnLoadGame);
     m_aOptions[1].AddEvent(GUIEVENT_A_BUTTON, this,

@@ -7,10 +7,6 @@ public:
 
     enum { INITIAL_ALLOCATION = 16 };
 
-#ifdef _XBOX
-
-    List(int nAllocated = 0);
-#else
     List(T* pList = 0)
     {
         m_nCount = 0;
@@ -19,13 +15,9 @@ public:
     }
 
     List(int nAllocated);
-#endif
 
     ~List();
 
-#ifdef _XBOX
-    List(List<T>& other);
-#else
     List(List<T>& other)
     {
         m_nCount = 0;
@@ -36,7 +28,6 @@ public:
             Add(other.m_pList[i]);
         }
     }
-#endif
     void Remove(T item);
     void allocate(int nAllocated);
     void SetSize(int nSize);
@@ -46,9 +37,6 @@ public:
     void Insert(T item, int nIndex);
     void DelIndex(int nIndex);
 
-#ifdef _XBOX
-    int IndexOf(T item);
-#else
     int IndexOf(T item)
     {
         for (int i = 0; i < m_nCount; i++)
@@ -61,7 +49,6 @@ public:
 
         return -1;
     }
-#endif
 
     T& operator[](int nIndex)  // Xbox 0x002AA9A0
     {
@@ -91,17 +78,6 @@ public:
 };
 
 #ifdef _XBOX
-template <class T> List<T>::List(List<T>& other)
-{
-    m_nCount = 0;
-    m_nAllocated = 0;
-    m_pList = 0;
-    for (int i = 0; i < other.m_nCount; i++)
-    {
-        Add(other.m_pList[i]);
-    }
-}
-
 template <class T> int List<T>::Contains(T item)
 {
     int nFound = 0;
@@ -113,19 +89,6 @@ template <class T> int List<T>::Contains(T item)
         }
     }
     return nFound;
-}
-
-template <class T> int List<T>::IndexOf(T item)
-{
-    for (int i = 0; i < m_nCount; i++)
-    {
-        if (m_pList[i] == item)
-        {
-            return i;
-        }
-    }
-
-    return -1;
 }
 #endif
 template <class T> List<T>::List(int nAllocated)
@@ -212,15 +175,11 @@ template <class T> void List<T>::AddUnique(T item)
 {
     if (!Contains(item))
     {
-#ifdef _XBOX
-        Add(item);
-#else
         if (m_nCount == m_nAllocated)
         {
             allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
         }
         m_pList[m_nCount++] = item;
-#endif
     }
 }
 

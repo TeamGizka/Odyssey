@@ -181,11 +181,7 @@ void CSWGuiBarkBubble::Resume()
         {
             m_pSoundSource->Resume();
         }
-#ifdef _XBOX
         g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, TRUE);
-#else
-        g_pAppManager->GetClientExoApp()->GetSWGuiManager()->AddPanel(this, 0, TRUE);
-#endif
     }
 }
 // PC 0x007127C0 GOG 0x00712A60 Xbox 0x000E9CF0
@@ -301,9 +297,7 @@ void CSWGuiBarkBubble::OnPanelAdded()
     m_nStartTime = (__int64)g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
                        ->m_pPauseTimer->GetSnapshotTime() /
                    1000;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x00712B50 GOG 0x00712DF0 Xbox 0x000EA080
 void CSWGuiBarkBubble::SetExtent(const CSWGuiExtent& cExtent)

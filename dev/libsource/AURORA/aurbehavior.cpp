@@ -295,9 +295,6 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
         if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
         {
             delete m_lstDependencies.m_pList[nIndex];
-#ifdef _XBOX
-            m_lstDependencies.DelIndex(nIndex);
-#else
             int i = nIndex;
             m_lstDependencies.m_nCount--;
             for (; i < m_lstDependencies.m_nCount; i++)
@@ -305,7 +302,6 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
                 m_lstDependencies.m_pList[i] =
                     m_lstDependencies.m_pList[i + 1];
             }
-#endif
             break;
         }
     }
@@ -317,18 +313,6 @@ int CAurBehavior::Control(float fTimeStep)
 
     for (int i = m_lstDependencies.m_nCount - 1; i >= 0; i--)
     {
-#ifdef _XBOX
-        Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
-        if (pDependent)
-        {
-            pDependent->Animate(fTimeStep);
-        }
-        else
-        {
-            delete m_lstDependencies.m_pList[i];
-            m_lstDependencies.DelIndex(i);
-        }
-#else
         if (m_lstDependencies.m_pList[i]->m_pObject)
         {
             ((Gob*)m_lstDependencies.m_pList[i]->m_pObject)->Animate(fTimeStep);
@@ -338,7 +322,6 @@ int CAurBehavior::Control(float fTimeStep)
             delete m_lstDependencies.m_pList[i];
             m_lstDependencies.DelIndex(i);
         }
-#endif
     }
 
     if (!pObject.m_pObject)

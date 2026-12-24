@@ -262,13 +262,8 @@ void CSWGuiActivatedButton::Draw(float fElapsed)
 {
     if (m_fFlashTimer >= 0.0f)
     {
-#ifdef _XBOX
-        Vector vColor = CGuiInGame::DISABLED_TEXT;
-        float fTime = m_fFlashTimer - fElapsed;
-#else
         float fTime = m_fFlashTimer - fElapsed;
         Vector vColor = CGuiInGame::DISABLED_TEXT;
-#endif
         m_fFlashTimer = fTime;
         if (fTime < 0.0f)
         {
@@ -288,16 +283,9 @@ void CSWGuiActivatedButton::Draw(float fElapsed)
         {
             float fSin = (float)sin(fTime * 23.561945f);
             float fBlend = (fSin + 1.0f) * 0.5f;
-#ifdef _XBOX
-            float fInverse = 1.0f - fBlend;
-            Vector vDim(vColor.m_fX * fInverse,
-                        vColor.m_fY * fInverse,
-                        (1.0f - fBlend) * vColor.m_fZ);
-#else
             Vector vDim(vColor.m_fX * (1.0f - fBlend),
                         vColor.m_fY * (1.0f - fBlend),
                         (1.0f - fBlend) * vColor.m_fZ);
-#endif
             Vector vFlash(m_vFlashColor.m_fX * fBlend,
                           m_vFlashColor.m_fY * fBlend,
                           m_vFlashColor.m_fZ * fBlend);
@@ -899,31 +887,15 @@ int CSWGuiPazaakGame::RefreshDisplay()
         int nPlayerWin = GetPazaak()->m_cPlayer.m_nWins - 1;
         if (nPlayerWin >= 0 && nPlayerWin < 3)
         {
-#ifdef _XBOX
-#ifdef _XBOX
-            m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage("pz_rounds_on", FALSE);
-#else
-            m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage("lbl_winmark02", FALSE);
-#endif
-#else
             CResRef cMark("pz_rounds_on");
             m_lblPlayerScore[nPlayerWin].m_cBorder.m_cParams.SetFillImage(cMark,
                                                                           FALSE);
-#endif
         }
         int nNpcWin = GetPazaak()->m_cOpponent.m_nWins - 1;
         if (nNpcWin >= 0 && nNpcWin < 3)
         {
-#ifdef _XBOX
-#ifdef _XBOX
-            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage("pz_rounds_on", FALSE);
-#else
-            m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage("lbl_winmark02", FALSE);
-#endif
-#else
             CResRef cMark("pz_rounds_on");
             m_lblNpcScore[nNpcWin].m_cBorder.m_cParams.SetFillImage(cMark, FALSE);
-#endif
         }
     }
 #ifdef _XBOX
@@ -1166,8 +1138,6 @@ CSWGuiPazaakCard::~CSWGuiPazaakCard()  // PC 0x006D47A0 GOG 0x006D4570
     }
 #endif
 }
-#endif
-#ifndef _XBOX
 #endif
 
 
@@ -1432,8 +1402,6 @@ CSWGuiWagerPopup::CSWGuiWagerPopup(CSWGuiManager* pManager,
                        "\n" + g_pTlkTable->GetSimpleString(STRREF_CREDITS) + " " + nGold;
     m_lblMaximum.m_cText.m_cParams.SetText(sText);
 }
-#ifndef _XBOX
-#endif
 // PC 0x006D8CD0 GOG 0x006D89C0
 CSWGuiPazaakStart::CSWGuiPazaakStart(CSWGuiManager* pManager, int nWager,
                                      int nSideDeck, BOOL bTutorial,
@@ -1603,8 +1571,6 @@ void CSWGuiPazaakStart::ShowDisabledButtons()  // PC 0x006D4C50 GOG 0x006D4B40
     }
 }
 #endif
-#ifndef _XBOX
-#endif
 
 // PC 0x006D4CE0 GOG 0x006D4BD0 Xbox 0x00095C00
 void CSWGuiPazaakStart::UpdateHelpText(int nCardType)
@@ -1699,17 +1665,6 @@ void CSWGuiPazaakStart::OnPanelAdded()
     {
         m_aChosen[i] = CPazaakCard(pPartyTable->m_anPazaakSideDeck[i]);
         int nCard = m_aChosen[i].m_nType;
-#ifdef _XBOX
-        int* pAvailCount = &m_anAvailCount[nCard];
-        if (*pAvailCount > 0)
-        {
-            *pAvailCount = *pAvailCount - 1;
-        }
-        else
-        {
-            m_aChosen[i] = CPazaakCard(-1);
-        }
-#else
         if (nCard < 0 || m_anAvailCount[nCard] <= 0)
         {
             m_aChosen[i] = CPazaakCard(-1);
@@ -1718,7 +1673,6 @@ void CSWGuiPazaakStart::OnPanelAdded()
         {
             m_anAvailCount[nCard]--;
         }
-#endif
         m_cChosen[i].SetCard(m_aChosen[i]);
         if (m_aChosen[i].m_nType < 0)
         {
@@ -1778,9 +1732,7 @@ void CSWGuiPazaakStart::OnPanelAdded()
     aHelp[1] = STRREF_PAZAAK_HELP_BASIC_DECK;
     aHelp[2] = STRREF_PAZAAK_HELP_SELECT_SIDEDECK;
     m_cTutorial.ShowMultipleHelp(aHelp, 3);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 #ifndef _XBOX
 BOOL CSWGuiPazaakStart::AddChosenCard(int nAvail, int nSlot)  // PC 0x006D6190 GOG 0x006D6540
@@ -1923,8 +1875,6 @@ void CSWGuiPazaakStart::HandleChosenCardDrop(CSWGuiControl* pControl)  // PC 0x0
     }
 }
 #endif
-#ifndef _XBOX
-#endif
 // PC 0x006D6600 GOG 0x006D69B0 Xbox 0x00097330
 void CSWGuiPazaakStart::ClearSideDeck(CSWGuiControl* pControl)
 {
@@ -1977,16 +1927,11 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
       m_cMessageBox(pManager),
       m_cTutorial(pManager)
 {
-#ifndef _XBOX
     m_pPazaak = pPazaak;
-#endif
     m_szStartTurnSound = "mgs_startturn";
     m_szDrawMainSound = "mgs_drawmain";
     m_szPlaySideSound = "mgs_playside";
     m_szWarnBustSound = "mgs_warnbust";
-#ifdef _XBOX
-    m_pPazaak = pPazaak;
-#endif
     m_nState = STATE_START_GAME;
     m_fTimer = -1.0f;
     m_bShownFlipCardHelp = 0;
@@ -2050,9 +1995,7 @@ CSWGuiPazaakGame::CSWGuiPazaakGame(CSWGuiManager* pManager, CSWPazaak* pPazaak,
         strcpy(szNpcLabel, "LBL_NPCx       ");
         for (i = 0; i < 9; i++)
         {
-#ifndef _XBOX
             CSWGuiPazaakCard* pNpcCard = &m_cNpcBoard[i];
-#endif
             sprintf(&szPlayerButton[7], "%d", i);
             sprintf(&szNpcButton[7], "%d", i);
             sprintf(&szPlayerLabel[7], "%d", i);
@@ -2731,9 +2674,7 @@ void CSWGuiPazaakGame::OnPanelAdded()
     CSWSCreatureStats* pStats = pCreature->m_pStats;
     m_lblPlayerName.m_cText.m_cParams.SetText(pStats->GetFullName());
     ReconnectSidedeckButtons();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006D6E50 GOG 0x006D6A80 Xbox 0x000989B0
 BOOL CSWGuiPazaakGame::DoGameSequence()

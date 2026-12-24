@@ -76,26 +76,10 @@ public:
         void ResetAABBTree(AABB* pNode, unsigned char* pModelData,
                            unsigned char* pVertexData);
 #ifdef _XBOX
-
-        void ResetBase(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData);
-        void ResetCamera(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData);
-        void ResetEmitter(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData);
-        void ResetReference(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData);
-        void ResetTrigger(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData);
-        void ResetTriMesh(MdlNodeTriMesh* pNode, unsigned char* pModelData,
-                          unsigned char* pVertexData);
-        void ResetAABBLite(MdlNodeAABB* pNode, unsigned char* pModelData,
-                           unsigned char* pVertexData);
-        void ResetAnimLite(MdlNodeAnimMesh* pNode, unsigned char* pModelData,
-                           unsigned char* pVertexData);
-        void ResetDanglyLite(MdlNodeDanglyMesh* pNode, unsigned char* pModelData,
-                             unsigned char* pVertexData);
-        void ResetSkinLite(MdlNodeSkin* pNode, unsigned char* pModelData,
-                           unsigned char* pVertexData);
-        void ResetTriMeshLite(MdlNodeTriMesh* pNode, unsigned char* pModelData,
-                              unsigned char* pVertexData);
         void ResetAnimationLite(Animation* pAnimation, unsigned char* pModelData,
                                 unsigned char* pVertexData);
+        void ResetTriMesh(MdlNodeTriMesh* pNode, unsigned char* pModelData,
+                          unsigned char* pVertexData);
 #endif
     };
 
@@ -453,11 +437,6 @@ void Input::InputBinary::ResetDangly(MdlNodeDanglyMesh* pNode,  // Xbox 0x0032CA
 void Input::InputBinary::ResetBaseLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
-#ifdef _XBOX
-{
-    ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-}
-#else
 {
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
@@ -469,7 +448,6 @@ void Input::InputBinary::ResetBaseLite(MdlNode* pNode,  // Xbox 0x0032CAA0
         }
     }
 }
-#endif
 
 void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,  // Xbox 0x0032CB50
                                    unsigned char* pModelData,
@@ -542,11 +520,6 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
                                    unsigned char* pModelData,
                                    unsigned char* pVertexData)
 {
-#ifdef _XBOX
-    pNode->m_pAABB =
-        (AABB*)(pModelData + (unsigned int)pNode->m_pAABB);
-    ResetAABBTree(pNode->m_pAABB, pModelData, pVertexData);
-#endif
     pNode->m_pfnGenVertices = MdlNodeTriMeshGenVertices;
     pNode->m_pfnRemoveTemporaryArrays = MdlNodeTriMeshRemoveTemporaryArrays;
     ResetTriMeshParts(pNode, pModelData, pVertexData);
@@ -864,67 +837,6 @@ void Input::InputBinary::ResetLightLite(MdlNodeLight* pNode,  // Xbox 0x0032D170
     pNode->AddToFreeList(pNode);
 }
 
-#ifdef _XBOX
-void Input::InputBinary::ResetMdlNode(MdlNode* pNode,  // Xbox 0x0032D330
-                                     unsigned char* pModelData,
-                                     unsigned char* pVertexData)
-{
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_AABB_ID)
-        return ResetAABB((MdlNodeAABB*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_ANIM_ID)
-        return ResetAnim((MdlNodeAnimMesh*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_BASE_ID)
-        return ResetBase(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_CAMERA_ID)
-        return ResetCamera(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_DANGLY_ID)
-        return ResetDangly((MdlNodeDanglyMesh*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_EMITTER_ID)
-        return ResetEmitter(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_LIGHT_ID)
-        return ResetLight((MdlNodeLight*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_REFERENCE_ID)
-        return ResetReference(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_SKIN_ID)
-        return ResetSkin((MdlNodeSkin*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_TRIGGER_ID)
-        return ResetTrigger(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_LIGHTSABER_ID)
-        return ResetLightsaber((MdlNodeLightsaber*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_TRIMESH_ID)
-        return ResetTriMesh((MdlNodeTriMesh*)pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetMdlNodeLite(MdlNode* pNode,  // Xbox 0x0032D4C0
-                                       unsigned char* pModelData,
-                                       unsigned char* pVertexData)
-{
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_AABB_ID)
-        return ResetAABBLite((MdlNodeAABB*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_ANIM_ID)
-        return ResetAnimLite((MdlNodeAnimMesh*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_BASE_ID)
-        return ResetBaseLite(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_CAMERA_ID)
-        return ResetCameraLite(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_DANGLY_ID)
-        return ResetDanglyLite((MdlNodeDanglyMesh*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_EMITTER_ID)
-        return ResetEmitterLite(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_LIGHT_ID)
-        return ResetLightLite((MdlNodeLight*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_REFERENCE_ID)
-        return ResetReferenceLite(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_SKIN_ID)
-        return ResetSkinLite((MdlNodeSkin*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_TRIGGER_ID)
-        return ResetTriggerLite(pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_LIGHTSABER_ID)
-        return ResetLightsaberLite((MdlNodeLightsaber*)pNode, pModelData, pVertexData);
-    if (pNode->m_nNodeType == MdlNode::MDLNODE_TRIMESH_ID)
-        return ResetTriMeshLite((MdlNodeTriMesh*)pNode, pModelData, pVertexData);
-}
-#else
 void Input::InputBinary::ResetMdlNode(MdlNode* pNode,
                                      unsigned char* pModelData,
                                      unsigned char* pVertexData)
@@ -1013,43 +925,11 @@ void Input::InputBinary::ResetMdlNodeLite(MdlNode* pNode,
     if (pNode->m_nNodeType == MdlNode::MDLNODE_TRIMESH_ID)
         return ResetTriMeshPartsLite((MdlNodeTriMesh*)pNode, pModelData, pVertexData);
 }
-#endif
 
-#ifdef _XBOX
-void Input::InputBinary::ResetBase(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData)
-{
-    ResetMdlNodeParts(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetCamera(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData)
-{
-    ResetMdlNodeParts(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetEmitter(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData)
-{
-    ResetMdlNodeParts(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetReference(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData)
-{
-    ResetMdlNodeParts(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetTrigger(MdlNode* pNode, unsigned char* pModelData, unsigned char* pVertexData)
-{
-    ResetMdlNodeParts(pNode, pModelData, pVertexData);
-}
-#endif
 
 void Input::InputBinary::ResetCameraLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
-#ifdef _XBOX
-{
-    ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-}
-#else
 {
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
@@ -1061,16 +941,10 @@ void Input::InputBinary::ResetCameraLite(MdlNode* pNode,  // Xbox 0x0032CAA0
         }
     }
 }
-#endif
 
 void Input::InputBinary::ResetEmitterLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
-#ifdef _XBOX
-{
-    ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-}
-#else
 {
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
@@ -1082,16 +956,10 @@ void Input::InputBinary::ResetEmitterLite(MdlNode* pNode,  // Xbox 0x0032CAA0
         }
     }
 }
-#endif
 
 void Input::InputBinary::ResetReferenceLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
-#ifdef _XBOX
-{
-    ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-}
-#else
 {
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
@@ -1103,16 +971,10 @@ void Input::InputBinary::ResetReferenceLite(MdlNode* pNode,  // Xbox 0x0032CAA0
         }
     }
 }
-#endif
 
 void Input::InputBinary::ResetTriggerLite(MdlNode* pNode,  // Xbox 0x0032CAA0
                                     unsigned char* pModelData,
                                     unsigned char* pVertexData)
-#ifdef _XBOX
-{
-    ResetMdlNodePartsLite(pNode, pModelData, pVertexData);
-}
-#else
 {
     int nChildren = pNode->m_lChildren.m_nCount;
     if (nChildren != 0)
@@ -1124,7 +986,6 @@ void Input::InputBinary::ResetTriggerLite(MdlNode* pNode,  // Xbox 0x0032CAA0
         }
     }
 }
-#endif
 
 
 void Input::InputBinary::ResetMdlNodeParts(MdlNode* pNode,  // Xbox 0x0032D590
@@ -1472,37 +1333,6 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,  // Xbox 0
     RyanTotalLevelVertSize += pNode->m_nVertexCount * pNode->m_nVertexStride;
 }
 
-#ifdef _XBOX
-void Input::InputBinary::ResetAABBLite(MdlNodeAABB* pNode, unsigned char* pModelData,
-                                       unsigned char* pVertexData)
-{
-    ResetTriMeshPartsLite(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetAnimLite(MdlNodeAnimMesh* pNode, unsigned char* pModelData,
-                                       unsigned char* pVertexData)
-{
-    ResetTriMeshPartsLite(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetDanglyLite(MdlNodeDanglyMesh* pNode, unsigned char* pModelData,
-                                         unsigned char* pVertexData)
-{
-    ResetTriMeshPartsLite(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetSkinLite(MdlNodeSkin* pNode, unsigned char* pModelData,
-                                       unsigned char* pVertexData)
-{
-    ResetTriMeshPartsLite(pNode, pModelData, pVertexData);
-}
-
-void Input::InputBinary::ResetTriMeshLite(MdlNodeTriMesh* pNode, unsigned char* pModelData,
-                                          unsigned char* pVertexData)
-{
-    ResetTriMeshPartsLite(pNode, pModelData, pVertexData);
-}
-#endif
 
 }
 

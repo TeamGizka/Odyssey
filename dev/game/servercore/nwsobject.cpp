@@ -2120,15 +2120,10 @@ CExoLinkedListNode* CSWSObject::GetPositionByGroupIndex(int nIndex)
 
 CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x004F6220 GOG 0x00505A10 Xbox 0x001A4590
 {
-#ifdef _XBOX
-    if (m_lQueuedActions.GetHeadPos() == NULL) return NULL;
-    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos(); CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-#else
     CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     if (pNode == NULL) { return NULL; }
     CExoLinkedListNode* pPos = pNode;
     CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
-#endif
 
     while (pPos != NULL)
     {
@@ -2143,15 +2138,10 @@ CSWSObjectActionNode* CSWSObject::GetNodeById(unsigned short nNodeId)  // PC 0x0
 // PC 0x004F6280 GOG 0x00505A70 Xbox 0x001A45F0
 int CSWSObject::GetNumActionGroups()
 {
-#ifdef _XBOX
-    if (m_lQueuedActions.GetHeadPos() == NULL) return 0;
-    CExoLinkedListNode* pPos = m_lQueuedActions.GetHeadPos(); CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pPos);
-#else
     CExoLinkedListNode* pNode = m_lQueuedActions.GetHeadPos();
     if (pNode == NULL) { return 0; }
     CExoLinkedListNode* pPos = pNode;
     CSWSObjectActionNode* pAction = m_lQueuedActions.GetAtPos(pNode);
-#endif
     int nGroups = pAction != NULL;
     unsigned short nGroupId = pAction->m_nGroupActionId;
 
@@ -2474,15 +2464,9 @@ void CSWSObject::ClearAllActions(BOOL bClearAll)
                 OBJECT_ID oidClient = pClient->ServerToClientObjectId(oidServer);
                 int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
                 if (nIndex != -1)
-#ifdef _XBOX
-                    g_pAppManager->GetClientExoApp()->GetSWParty()
-                        ->GetMemberData(nIndex)->m_nCharacterIndex =
-                            CSWPartyMemberData::FOLLOW_UNINITIALIZED;
-#else
                     g_pAppManager->GetClientExoApp()->GetSWParty()
                         ->m_aPartyMemberData[nIndex].m_nCharacterIndex =
                             CSWPartyMemberData::FOLLOW_UNINITIALIZED;
-#endif
             }
         }
     }
@@ -2504,14 +2488,9 @@ int CSWSObject::DoSpellImmunity(CSWSObject* pCaster)
     int nSpellId = pCaster->m_nLastSpellId;
     if (AsSWSCreature() != NULL && m_appliedEffects.num > 0)
     {
-#ifdef _XBOX
-        for (int i = AsSWSCreature()->m_pStats->m_nSpellImmunityPtr;
-             i < m_appliedEffects.num; i++)
-#else
         CSWSCreatureStats* pStats = AsSWSCreature()->m_pStats;
         for (int i = pStats->m_nSpellImmunityPtr;
              i < m_appliedEffects.num; i++)
-#endif
         {
             CGameEffect* pEffect = m_appliedEffects[i];
             if (m_appliedEffects[i]->m_nType > CSWSEffectListHandler::EFFECT_SPELL_IMMUNITY)
@@ -3864,42 +3843,21 @@ BOOL CSWSObject::AnimationRunning(unsigned short nAnimation)
 // PC 0x004F5DE0 GOG 0x005055D0 Xbox 0x001A41B0
 void CSWSObject::SetDirtyFlag(unsigned long nFlag)
 {
-#ifdef _XBOX
-    unsigned long nWord = nFlag >> 5;
-    unsigned long nBit = nFlag - 32 * nWord;
-    EXOXBOXASSERT(nWord <= 0);
-    EXOXBOXASSERT(nBit <= 31);
-    m_aDirtyFlags[nWord] |= 1 << nBit;
-#else
+    EXOXBOXASSERT((nFlag >> 5) <= 0);
     m_aDirtyFlags[nFlag >> 5] |= 1 << (nFlag - 32 * (nFlag >> 5));
-#endif
 }
 // PC 0x004F5E10 GOG 0x00505600 Xbox 0x001A4200
 BOOL CSWSObject::IsDirtyFlagSet(unsigned long nFlag)
 {
-#ifdef _XBOX
-    unsigned long nWord = nFlag >> 5;
-    unsigned long nBit = nFlag - 32 * nWord;
-    EXOXBOXASSERT(nWord <= 0);
-    EXOXBOXASSERT(nBit <= 31);
-    return (m_aDirtyFlags[nWord] & (1 << nBit)) != 0;
-#else
+    EXOXBOXASSERT((nFlag >> 5) <= 0);
     return (m_aDirtyFlags[nFlag >> 5] & (1 << (nFlag - 32 * (nFlag >> 5)))) !=
            0;
-#endif
 }
 // PC 0x004F5E40 GOG 0x00505630 Xbox 0x001A4250
 void CSWSObject::ClearDirtyFlag(unsigned long nFlag)
 {
-#ifdef _XBOX
-    unsigned long nWord = nFlag >> 5;
-    unsigned long nBit = nFlag - 32 * nWord;
-    EXOXBOXASSERT(nWord <= 0);
-    EXOXBOXASSERT(nBit <= 31);
-    m_aDirtyFlags[nWord] &= -1 - (1 << nBit);
-#else
+    EXOXBOXASSERT((nFlag >> 5) <= 0);
     m_aDirtyFlags[nFlag >> 5] &= -1 - (1 << (nFlag - 32 * (nFlag >> 5)));
-#endif
 }
 // PC 0x004F5E70 GOG 0x00505660 Xbox 0x001A42A0
 void CSWSObject::SetCurrentHitPoints(int nHitPoints)

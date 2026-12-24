@@ -1,6 +1,5 @@
 #include "exoimeui.h"
 
-#if defined(_WIN32) && !defined(_XBOX)
 #include <imm.h>
 #include <stdio.h>
 // PC 0x0062BA50 GOG 0x0062B940
@@ -228,4 +227,3 @@ BOOL CExoImeUI::HandleImeNotify(HWND hWnd, unsigned int nMsg, long nParam)
         return FALSE;
     }
 }
-#endif

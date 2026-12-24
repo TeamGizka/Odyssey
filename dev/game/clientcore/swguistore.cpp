@@ -76,11 +76,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                         static_cast<CSWGuiStoreItemEntry*>(pControl)->m_nCharacter);
                 if (pCharacter != NULL)
                 {
-#ifdef _XBOX
-                    unsigned short nAppearance = pCharacter->GetAppearance()->m_nAppearance;
-#else
                     int nAppearance = pCharacter->GetAppearance()->m_nAppearance;
-#endif
                     int nSlotsLocked = 0;
                     {
                         CExoString sColumn("EquipSlotsLocked");
@@ -143,12 +139,7 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                         g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nCharacter);
                     if (pCharacter != NULL)
                     {
-#ifdef _XBOX
-                        int nSlot = 0;
-                        while (nSlot < NUM_INVENTORY_SLOTS)
-#else
                         for (int nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; nSlot++)
-#endif
                         {
                             unsigned long nSlotMask = 1 << nSlot;
                             if (nSlotMask == INVENTORY_SLOT_CREATUREWEAPON1 ||
@@ -156,9 +147,6 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                                 nSlotMask == INVENTORY_SLOT_CREATUREWEAPON3 ||
                                 nSlotMask == INVENTORY_SLOT_CREATUREARMOUR)
                             {
-#ifdef _XBOX
-                                nSlot++;
-#endif
                                 continue;
                             }
                             if (pCharacter->GetEquippedItemID(nSlotMask) ==
@@ -166,9 +154,6 @@ void CSWGuiStore::OnControlInvAButton(CSWGuiControl* pControl)
                             {
                                 pCharacter->SetEquippedItemID(nSlotMask, OBJECT_INVALID);
                             }
-#ifdef _XBOX
-                            nSlot++;
-#endif
                         }
                         CSWSCreature* pServerCreature = pCharacter->GetServerCreature();
                         if (pServerCreature != NULL)
@@ -266,13 +251,8 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
                     }
                     if (static_cast<CSWGuiStoreItemEntry*>(pControl)->m_nCharacter != -1)
                         nOnHand += pRepository->GetMatchingItemCount(pItem) - 1;
-#ifdef _XBOX
-                    int nTotal = pItem->m_nStackSize + nOnHand;
-                    m_lblOnHandValue.m_cText.m_cParams.SetText(CExoString(nTotal));
-#else
                     nOnHand += pItem->m_nStackSize;
                     m_lblOnHandValue.m_cText.m_cParams.SetText(CExoString(nOnHand));
-#endif
                 }
             }
             CExoString sDescription = pItem->GetPropertyDescription();
@@ -1001,9 +981,7 @@ void CSWGuiStore::OnPanelAdded()
 #endif
     UpdateFilters();
     PopulateStore();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     ShowBuyGUI();
     m_bInventoryDirty = 0;
 }
@@ -1061,9 +1039,7 @@ CSWGuiStore::~CSWGuiStore()
 void CSWGuiStore::OnPanelRemoved()
 {
     DeleteItemEntries();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x00722370 GOG 0x00722080 Xbox 0x001050D0
 void CSWGuiStore::DeleteItemEntries()

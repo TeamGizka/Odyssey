@@ -669,8 +669,6 @@ inline void SetColor4fv(const float* pColor)
     GLRender_SetColorv(pColor);
 }
 
-#ifndef _XBOX
-#endif
 
 int Scene::GetNumRooms()  // Xbox 0x002C2770
 {
@@ -1317,14 +1315,10 @@ int Scene::LoadVisibility(char* sName)
     CAurRoom* pRoom;
     CAurRoom* pVisibleRoom;
 
-#ifdef _XBOX
-    ClearVisibility();
-#else
     for (i = 0; i < m_lstRooms.m_nCount; i++)
     {
         m_lstRooms.m_pList[i]->m_lstVisibleRooms.m_nCount = 0;
     }
-#endif
 
     pVisibility = AurResGet(sName, ".vis", 0, true);
     if (pVisibility == 0)
@@ -1419,9 +1413,6 @@ Gob* SpawnPartsForTile(char* sName, const Vector& vPosition,
 }
 bool ProcessTilePart(TileData* pTile, Part* pPart, char* sName);
 void ComputePartBBox(PartTriMesh* pTriMesh);
-#ifdef _XBOX
-Vector Round(const Vector& vValue, float fRoundTo);
-#endif
 // PC 0x00469380 GOG 0x00469440 Xbox 0x002C8CC0
 void ProcessStaticParts(List<Part*>& lstParts, Scene* pScene,
                         TileData* pTile, char* sName, int bMeshesOnly)
@@ -1661,13 +1652,9 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vMinimum,
         vCenter.m_fZ += pVertex->m_fZ;
         vCenter = vCenter / 3.0f;
         vCenter = vPosition + qOrientation * vCenter;
-#ifdef _XBOX
-        vCenter = Round(vCenter, 0.001f);
-#else
         vCenter = Vector(Round(vCenter.m_fX, 0.001f),
                          Round(vCenter.m_fY, 0.001f),
                          Round(vCenter.m_fZ, 0.001f));
-#endif
 
         int nX;
         int nY;
@@ -1860,9 +1847,6 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit,
               !pGob->HasHitFilterOverride())))
             continue;
 
-#ifdef _XBOX
-        if (!pHitInfo->m_lIgnoreObjects.Contains(pGob))
-#else
         int nFound = 0;
         for (int j = 0; j < pHitInfo->m_lIgnoreObjects.m_nCount; j++)
         {
@@ -1870,7 +1854,6 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit,
                 nFound++;
         }
         if (!nFound)
-#endif
         {
             CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
 
@@ -2105,14 +2088,8 @@ void Scene::DoGobShadowsForThisLight(PartLight& light)
         {
             if (i >= gobbucket.m_nCount)
                 continue;
-#ifdef _XBOX
-            Gob* pAnimated = gobbucket.m_pList[i];
-            if (pAnimated->m_pBehavior)
-                pAnimated->Animate(DeltaT);
-#else
             if (gobbucket.m_pList[i]->m_pBehavior)
                 gobbucket.m_pList[i]->Animate(DeltaT);
-#endif
             if (i >= gobbucket.m_nCount)
                 continue;
         }
@@ -2706,12 +2683,7 @@ void Scene::RenderSinglePass()
     RenderMotionBlur();
     DoDistortionBuckets();
     GLRender::SetFilmNoiseTexture(m_pFilmNoiseTexture);
-#ifdef _XBOX
-
-    GLRender::SetForceDistortionTexture(m_pDistortionTexture);
-#else
     GLRender::cm_pForceDistortionTexture = m_pDistortionTexture;
-#endif
     GLRender::m_pDreamDistortTexture = m_pClairTexture;
     GLRender_SetAlphaFunc(CMP_GREATER, 0.0f);
     unsigned long nFrameBufferFlags = GLRender::FRAMEBUFFER_OVERBRIGHTEN |
@@ -2953,13 +2925,9 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                                  + i * pNode->m_nVertexStride + pNode->m_nPositionOffset);
         Vector vLocal(pVertex[0], pVertex[1], pVertex[2]);
         Vector vTransformed = pTriMesh->m_vPosition + pTriMesh->m_qOrientation * vLocal;
-#ifdef _XBOX
-        Vector vRounded = Round(vTransformed, 0.001f);
-#else
         Vector vRounded(Round(vTransformed.m_fX, 0.001f),
                         Round(vTransformed.m_fY, 0.001f),
                         Round(vTransformed.m_fZ, 0.001f));
-#endif
         vMin = VectorMin(vMin, vRounded);
         vMax = VectorMax(vMax, vRounded);
     }
@@ -3774,16 +3742,6 @@ void Scene::RenderLensFlares()
                         HitCheck(pLight->m_vWorldPosition, CurrentCamera->m_vPosition,
                                  &impact, pHitInfo);
                     delete pHitInfo;
-#ifdef _XBOX
-                    if (nHit)
-                    {
-                        pLight->m_fFlareFade = max(pLight->m_fFlareFade - flarespeed * DeltaT, 0.0f);
-                        if (pLight->m_fFlareFade == 0.0f)
-                            continue;
-                    }
-                    else
-                        pLight->m_fFlareFade = min(pLight->m_fFlareFade + flarespeed * DeltaT, 1.0f);
-#else
                     float fStep = DeltaT * flarespeed;
                     if (nHit)
                     {
@@ -3793,7 +3751,6 @@ void Scene::RenderLensFlares()
                     }
                     else
                         pLight->m_fFlareFade = min(pLight->m_fFlareFade + fStep, 1.0f);
-#endif
 
                 }
 
@@ -3815,13 +3772,6 @@ void Scene::RenderLensFlares()
                         pNode->m_lstTextures.m_pList[j]->Bind();
                         float fPosition = pNode->m_lstFlarePositions.m_pList[j];
                         Vector vPosition = vDirection * fPosition;
-#ifdef _XBOX
-                        if (AURSCENE_DEBUG)
-                        {
-                            AurPrintf("RenderLensFlares() flare %d height %f\n", j, vToLight.m_fZ);
-                            AurDrawLine(vDirection, vPosition);
-                        }
-#endif
                         Vector vColor = (pNode->m_lstFlareColorShifts.m_pList[j] + pLight->m_vColor) *
                                         pLight->m_fFlareFade * fFacing *
                                         (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
@@ -3932,35 +3882,6 @@ void Scene::ClearVisibility()
 Vector Round(const Vector& vValue, float fRoundTo)
 {
     return Vector(Round(vValue.m_fX, fRoundTo), Round(vValue.m_fY, fRoundTo), Round(vValue.m_fZ, fRoundTo));
-}
-#endif
-
-#ifdef _XBOX
-
-int g_bConsoleLineVisible;
-char g_sConsoleLine[512];
-
-void AurPostConsoleLine()
-{
-    char sLine[1024];
-    sLine[0] = 0;
-    if (g_bConsoleLineVisible)
-    {
-        sprintf(sLine, "> %s", g_sConsoleLine);
-        AurPostString(sLine, 0, 0, -5.0f);
-    }
-}
-
-void AurFlushPostedStrings()  // Xbox 0x002DA520
-{
-    GLRender::cm_dwCurrentTransformState = 1;
-    GLRender::LoadMatrixIdentity();
-    GLRender::cm_dwCurrentTransformState = 1;
-    g_pD3DDevice->SetTransform(D3DTS_VIEW, GLRender::cm_pViewStack->GetTop());
-    GLRender::cm_dwCurrentTransformState = 2;
-    AurPostConsoleLine();
-    AurRenderStrings();
-    g_pD3DDevice->Present(NULL, NULL, NULL, NULL);
 }
 #endif
 
@@ -4194,20 +4115,8 @@ char* setonlygob(char* sArguments)
     pScene->SetBlindLights(pGob);
     return "success";
 }
-void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged);
 char* bload(char* sArguments);
 
-// Dead code: not in the PC executable
-char* setfogofwar(char* sArguments)
-{
-    float pfPosition[3];
-    pfPosition[0] = (float)atof(GetToken(&sArguments));
-    pfPosition[1] = (float)atof(GetToken(&sArguments));
-    pfPosition[2] = (float)atof(GetToken(&sArguments));
-    int nFogged = atoi(GetToken(&sArguments));
-    AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
-    return "FOGGED";
-}
 // Dead code: not in the PC executable
 void SetShadows(Part* pPart, int bShadow)
 {
@@ -4556,49 +4465,6 @@ char* addtrigger(char* sArguments)
     lstVertices.Add(Vector(0.0f, 1.0f, 10.0f));
     parttrigger = AurPartTriggerCreate(pScene, lstVertices.m_pList, lstVertices.m_nCount, bHitCheck, afColor, 0);
     return "OK, added the trigger to the scene";
-}
-
-extern float ViewAngle;
-extern float clipnear;
-extern float clipfar;
-extern int g_nScreenWidth;
-extern int g_nScreenHeight;
-
-// Dead code: not in the PC executable
-void Reshape(int nWidth, int nHeight)
-{
-    g_nScreenWidth = nWidth;
-    g_nScreenHeight = nHeight;
-    if (nWidth < 1)
-        nWidth = 1;
-    if (nHeight < 1)
-        nHeight = 1;
-    if (nWidth == 1 || nHeight == 1)
-        return;
-#ifdef _XBOX
-    GLRender::ResetViewPort(0, 0, nWidth, nHeight);
-    GLRender::cm_dwCurrentTransformState = 0;
-    GLRender::LoadMatrixIdentity();
-    GLRender::SetPerspectiveTransform(ViewAngle, (double)nWidth / nHeight, clipnear, clipfar);
-    GLRender::cm_dwCurrentTransformState = 2;
-    GLRender::LoadMatrixIdentity();
-#else
-    glViewport(0, 0, nWidth, nHeight);
-    glMatrixMode(transformTranslationTable[0]);
-    glLoadIdentity();
-    gluPerspective(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
-    glMatrixMode(transformTranslationTable[2]);
-    glLoadIdentity();
-#endif
-}
-
-// Dead code: not in the PC executable
-char* reshape(char* sArguments)
-{
-    static char sResult[256];
-    Reshape(g_nScreenWidth, g_nScreenHeight);
-    sprintf(sResult, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight, ViewAngle, clipnear, clipfar);
-    return sResult;
 }
 
 // Dead code: not in the PC executable

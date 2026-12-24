@@ -70,17 +70,9 @@ public:
     unsigned char GetNPCSelectability(int nNPC);
     int SetNPCSelectability(int nNPC, unsigned char nSelectability);
     int GetNPCID(OBJECT_ID oidObject);
-#ifdef _XBOX
-    void AddGameInProgress();
-#else
     int AddGameInProgress();
-#endif
     void RemoveGameInProgress();
-#ifdef _XBOX
-    void ClearMembers();
-#else
     int ClearMembers();
-#endif
     int ClearMember(int nNPC);
     BOOL GetIsLeader(OBJECT_ID oidObject);
     void SetLeader(OBJECT_ID oidObject);

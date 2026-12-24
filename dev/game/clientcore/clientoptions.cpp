@@ -57,7 +57,6 @@ void CClientOptions::ToggleCameraMode()
         SetCameraMode(CAMERA_MODE_EQ);
     }
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientOptions::SetAlwaysRun(BOOL bAlwaysRun)
 {
@@ -70,7 +69,6 @@ void CClientOptions::SetAlwaysRun(BOOL bAlwaysRun)
         }
     }
 }
-#endif
 // PC 0x0066A6E0 GOG 0x0066A480 Xbox 0x0005E350
 void CClientOptions::SetFullScreenEnabled(BOOL bEnabled)
 {
@@ -414,12 +412,8 @@ void CClientOptions::SetMovieShown(const CExoString& sMovie, BOOL bShown)  // PC
         CExoString sName = sMovie.Right(nLength - nSlash);
         sName = sName.Left(nDot - nSlash - 1);
         p2DArrays = g_pRules->m_p2DArrays;
-#ifdef _XBOX
-        nRow = (unsigned char)p2DArrays->GetMovies2DA()->GetRowIndex(sName);
-#else
         pMovies = p2DArrays->m_pMovies2DA;
         nRow = (unsigned char)pMovies->GetRowIndex(sName);
-#endif
         if (nRow < 0)
         {
             return;
@@ -668,13 +662,11 @@ void CClientOptions::SetGrass(unsigned long nGrass)
     }
 }
 
-#ifndef _XBOX
 void CClientOptions::SetAntiAlias(unsigned char nAntiAlias)  // PC 0x0066D490 GOG 0x0066D230
 {
     m_nAntiAlias = nAntiAlias;
     AurSetAntiAliasingMode(nAntiAlias);
 }
-#endif
 // PC 0x0066D4B0 GOG 0x0066D250
 int CClientOptions::SetTexQual(unsigned char nTexQual)
 {
@@ -682,7 +674,6 @@ int CClientOptions::SetTexQual(unsigned char nTexQual)
     return g_pAppManager->m_pClientExoApp->SetTexturePack(nTexQual);
 }
 
-#ifndef _XBOX
 void CClientOptions::SetFrameBuffer(unsigned long nFrameBuffer)  // PC 0x0066D4D0 GOG 0x0066D270
 {
     CSWParty* pParty = g_pAppManager->m_pClientExoApp->GetSWParty();
@@ -759,7 +750,6 @@ void CClientOptions::SetToolTipTimeDelay(float fDelay)
         g_pGuiMan->m_fToolTipDelay = fDelay;
     }
 }
-#endif
 
 // Dead code: not in the PC executable
 void CClientOptions::SetUseSmallFonts(BOOL bSmallFonts)
@@ -768,9 +758,7 @@ void CClientOptions::SetUseSmallFonts(BOOL bSmallFonts)
     m_nFontMode = (bSmallFonts == FALSE) + 1;
     if (g_pGuiMan != NULL)
     {
-#ifndef _XBOX
         g_pGuiMan->UpdateAllFonts();
-#endif
     }
 }
 // PC 0x0066D690 GOG 0x0066D430
@@ -862,7 +850,6 @@ void CClientOptions::SetDefaultOptions()
     m_nCheatFlags = 0;
     m_nDebugFlags = 0;
 }
-#ifndef _XBOX
 CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
 {
     m_nCameraMode = CClientOptions::CAMERA_MODE_ON_A_STICK;
@@ -886,9 +873,7 @@ CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
     m_fToolTipDelay = 1.0f;
     if (g_pGuiMan != NULL)
     {
-#ifndef _XBOX
         g_pGuiMan->m_fToolTipDelay = 1.0f;
-#endif
     }
     m_bEnableTooltips = 1;
     m_nCurSithLord = 0;
@@ -900,7 +885,6 @@ CClientOptions::CClientOptions()  // PC 0x0066D8A0 GOG 0x0066D640
     m_bMouseTeleporting = TRUE;
     SetDefaultOptions();
 }
-#endif
 BOOL CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x0066D6D0
 {
     SetDefaultOptions();
@@ -1064,12 +1048,10 @@ BOOL CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Graphics Options",
                           "AllowSoftShadows"))
     {
-#ifndef _XBOX
         if (sValue.AsINT() == 1)
         {
             AurATIUnlockSoftShadowsForHotFix();
         }
-#endif
     }
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Graphics Options",
                           "Soft Shadows"))
@@ -1098,9 +1080,7 @@ BOOL CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Graphics Options",
                           "Frame Buffer"))
     {
-#ifndef _XBOX
         SetFrameBuffer(sValue.AsINT());
-#endif
     }
     if (bSetAntiAliasing &&
         cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Graphics Options",
@@ -1111,9 +1091,7 @@ BOOL CClientOptions::LoadOptions(BOOL bSetAntiAliasing)  // PC 0x0066D930 GOG 0x
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Graphics Options",
                           "V-Sync"))
     {
-#ifndef _XBOX
         SetVSync(sValue.AsINT());
-#endif
     }
     if (cIni.ReadIniEntry(sValue, ".\\swkotor2.ini", "Sound Options",
                           "Music Volume"))
@@ -1641,11 +1619,7 @@ void CClientOptions::SetCreatureWindMode(unsigned char nMode)
                     if (pGameObject != NULL)
                     {
                         pObject = pGameObject->AsSWCObject();
-#ifdef _XBOX
-                        if (pObject != NULL && pObject->m_nObjectType == SW_OBJECT_TYPE_CREATURE &&
-#else
                         if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE &&
-#endif
                             pObject->m_nFadeState == CSWCObject::FADE_STATE_VISIBLE &&
                             oidPlayer != pObject->GetId())
                         {
@@ -1713,20 +1687,17 @@ CClientOptions::CClientOptions()  // Xbox 0x0005F950
     SetDefaultOptions();
 }
 #endif
-#if defined(_XBOX) && defined(_DEBUG)
 
+#if defined(_XBOX) && defined(_DEBUG)
 #include "aurconsole.h"
 #include <stdlib.h>
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 void UnlockMovie(char* szArgs)
 {
     g_sUnlockedMovie = szArgs;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFUnlockMovie("UnlockMovie", UnlockMovie);
@@ -1745,10 +1716,9 @@ int setnumshadowlights(char* szArgs)
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nNumShadowLights;
 }
 ConsoleFunc ConFsetnumshadowlights("setnumshadowlights", setnumshadowlights);
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
+
 // Dead code: not in the PC executable
 char* showallmovies(char* szArgs)
 {
@@ -1759,14 +1729,12 @@ char* showallmovies(char* szArgs)
     }
     return "Success";
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFshowallmovies("showallmovies", showallmovies);
-
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
+
 // Dead code: not in the PC executable
 int setcreaturewindmode(char* szArgs)
 {
@@ -1780,8 +1748,8 @@ int setcreaturewindmode(char* szArgs)
     }
     return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCreatureWindMode;
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFsetcreaturewindmode("setcreaturewindmode", setcreaturewindmode);
 #endif
+

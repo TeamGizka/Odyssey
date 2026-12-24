@@ -197,11 +197,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
         RequestPoolManager::POOL_LOCK_WRITE);
     Vector* pNormals = (Vector*)GLRender::LockPool(normalToken, 0, 0,
         RequestPoolManager::POOL_LOCK_WRITE);
-#ifdef _XBOX
-    unsigned long nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
-#else
     unsigned long nPool = pNode->m_pModel->AsModel()->GetVertexPool();
-#endif
 #ifdef _XBOX
     unsigned char* pVertices = (unsigned char*)GLRender::LockPool(nPool, 0, 0,
         RequestPoolManager::POOL_LOCK_WRITE);
@@ -249,11 +245,7 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
     Vector newcoord;
     Vector newnormal;
     unsigned short* pIndices;
-#ifdef _XBOX
-    for (int i = 0; i < pPrimitive->m_pNode->m_lstIndexPools.m_nCount; i++)
-#else
     for (int i = 0; i < pPrimitive->GetNode()->m_lstIndexPools.m_nCount; i++)
-#endif
     {
         nPool = pPrimitive->m_pNode->m_lstIndexPools[i];
         pIndices = (unsigned short*)GLRender::LockPool(
@@ -266,31 +258,16 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
                 nVertex * pNode->m_nVertexStride + pNode->m_nPositionOffset);
             Vector* pNormal = (Vector*)(pVertices + pNode->m_nVertexDataOffset +
                 nVertex * pNode->m_nVertexStride + pNode->m_nNormalOffset);
-#ifdef _XBOX
-            coord.m_fX = pPosition->m_fX;
-            coord.m_fY = pPosition->m_fY;
-            coord.m_fZ = pPosition->m_fZ;
-            normal.m_fX = pNormal->m_fX;
-            normal.m_fY = pNormal->m_fY;
-            normal.m_fZ = pNormal->m_fZ;
-#else
             coord = *pPosition;
             normal = *pNormal;
-#endif
             newcoord.m_fX = newcoord.m_fY = newcoord.m_fZ = 0.0f;
             newnormal.m_fX = newnormal.m_fY = newnormal.m_fZ = 0.0f;
             for (int k = 0; k < 4; k++)
             {
-#ifdef _XBOX
-                float fWeight = ((float*)(pVertices +
-                    pNode->m_nVertexDataOffset + nVertex * pNode->m_nVertexStride +
-                    pNode->m_nSkinWeightOffset))[k];
-#else
                 float* pWeights = (float*)(pVertices +
                     pNode->m_nVertexDataOffset + nVertex * pNode->m_nVertexStride +
                     pNode->m_nSkinWeightOffset);
                 float fWeight = pWeights[k];
-#endif
                 if (fWeight != 0.0f)
                 {
 #ifdef _XBOX
@@ -326,17 +303,8 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones,  // Xbox 0x
             nVertex * pNode->m_nVertexStride + pNode->m_nPositionOffset);
         Vector* pNormal = (Vector*)(pVertices + pNode->m_nVertexDataOffset +
             nVertex * pNode->m_nVertexStride + pNode->m_nNormalOffset);
-#ifdef _XBOX
-        coord.m_fX = pPosition->m_fX;
-        coord.m_fY = pPosition->m_fY;
-        coord.m_fZ = pPosition->m_fZ;
-        normal.m_fX = pNormal->m_fX;
-        normal.m_fY = pNormal->m_fY;
-        normal.m_fZ = pNormal->m_fZ;
-#else
         coord = *pPosition;
         normal = *pNormal;
-#endif
         newcoord.m_fX = newcoord.m_fY = newcoord.m_fZ = 0.0f;
         newnormal.m_fX = newnormal.m_fY = newnormal.m_fZ = 0.0f;
         for (int k = 0; k < 4; k++)
@@ -636,25 +604,11 @@ void PartSkin::PostProcess(Part* pRoot)
             List<Quaternion> qbones;
             List<Vector> tbones;
 
-#ifdef _XBOX
-            int nCount = pNode->m_lstTBoneRefInv.m_nCount;
-            if (nCount != 0)
-#else
             if (pNode->m_lstTBoneRefInv.m_nCount != 0)
-#endif
             {
                 return;
             }
 
-#ifdef _XBOX
-            AurDrawLine(m_vPosition, m_vPosition + m_vPosition);
-            AurDrawLine(m_vPosition, m_vPosition, 1);
-            AurDrawLine(m_vPosition, m_vPosition, 1);
-            AurDrawLine(m_vPosition, m_vPosition, 1);
-            AurDrawLine(m_vPosition, m_vPosition, 1);
-            AurDrawLine(m_vPosition, m_vPosition, 1);
-            AurDrawLine(m_vPosition, m_vPosition, 1);
-#endif
             Part* pPart = this;
             Vector vTranslation = -pPart->m_qOrientation * -pPart->m_vPosition;
             Quaternion qRotation = -pPart->m_qOrientation;
@@ -786,12 +740,8 @@ void PartSkin::PostProcess(Part* pRoot)
             m_vPosition = m_vPosition;
             pNode->m_nBoneIndexOffset = nOffset;
 
-#ifdef _XBOX
-            int nPadding = pNode->m_pModel->AsModel()->m_nVertexDataSize & 15;
-#else
             Model* pModel = pNode->m_pModel->AsModel();
             int nPadding = pModel->m_nVertexDataSize & 15;
-#endif
             int nSize = pNode->m_pModel->AsModel()->m_nVertexDataSize +
                 (pNode->m_nVertexCount + 1) * pNode->m_nVertexStride + nPadding;
             unsigned long nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
@@ -1125,9 +1075,6 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
         Quaternion qRotation = -pPart->m_qOrientation;
         SkinDebugSetup();
         SkinDebugBone();
-#ifdef _XBOX
-        AurDrawLine(vTranslation, qRotation * vTranslation);
-#endif
         while (pPart->m_pParent != 0)
         {
             pPart = pPart->m_pParent;
@@ -1137,10 +1084,6 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
             SkinDebugValue(vRotated.m_fY);
             qRotation = qRotation * -pPart->m_qOrientation;
         }
-#ifdef _XBOX
-        AurDrawLine(vTranslation, qRotation * vTranslation, 0);
-        AurDrawLine(pPart->m_vPosition, qRotation * vTranslation, 0);
-#endif
         for (int i = 0; i < pNode->m_nBoneMap; i++)
         {
             int nBone = (int)pNode->m_pfBoneMap[i];
@@ -1154,13 +1097,8 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
                 if (!pNode)
                     continue;
                 Vector vRotated = qRotation * vBoneTranslation;
-#ifdef _XBOX
-                Vector vSkinned = vTranslation + vRotated + vBone;
-                AurDrawLine(vSkinned, qRotation * vBoneTranslation, 0);
-#else
                 vBone = vTranslation + vRotated + vBone;
                 AurDrawLine(vBone, vBoneTranslation);
-#endif
                 SkinDebugValue(vRotated.m_fY);
                 if (!pSkin || !pPrimitive || !pPart)
                     continue;
@@ -1171,15 +1109,15 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
                 afBone[0] = pAxes[0].m_fX;
                 afBone[1] = pAxes[1].m_fX;
                 afBone[2] = vThird.m_fX;
-                afBone[3] = vSkinned.m_fX;
+                afBone[3] = vBone.m_fX;
                 afBone[4] = pAxes[0].m_fY;
                 afBone[5] = pAxes[1].m_fY;
                 afBone[6] = vThird.m_fY;
-                afBone[7] = vSkinned.m_fY;
+                afBone[7] = vBone.m_fY;
                 afBone[8] = pAxes[0].m_fZ;
                 afBone[9] = pAxes[1].m_fZ;
                 afBone[10] = vThird.m_fZ;
-                afBone[11] = vSkinned.m_fZ;
+                afBone[11] = vBone.m_fZ;
                 g_pD3DDevice->SetVertexShaderConstantFast(PartSkin::SKIN_VP_BONES + 3 * nBone, afBone, 3);
 #else
                 nBone = PartSkin::SKIN_VP_BONES + 3 * nBone;
@@ -1380,17 +1318,12 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
 #endif
                 if (!g_ForceSight)
                 {
-#ifdef _XBOX
-                    Vector& vAmbient = currentscene->m_vAmbient;
-#endif
                     GLRender_EnablePixelShaders(MODEL_SHADER_BUMP,
                         pSkin->m_pMaterial->m_pBumpMap,
                         currentscene->m_pNormalizationCubeMap,
                         currentscene->m_pNormalizationCubeMap,
                         pSkin->m_pMaterial->m_pTexture0);
-#ifndef _XBOX
                     Vector& vAmbient = currentscene->m_vAmbient;
-#endif
                     GLRender_SetPixelShaderAmbientColor(vAmbient, 1.0f);
                     Quaternion qOrientation;
                     Vector vPosition;
@@ -1407,15 +1340,6 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
                         Vector& vColor = lstLights.m_pList[nLight]->m_vColor;
                         vLight = -qOrientation * (vLight - vPosition);
                         Vector vLightColor = cmul(vColor, vDiffuse * diffuseintensity);
-#ifdef _XBOX
-                        if (usebumpdiffuse)
-                            GLRender_SetBumpLightColor(vLightColor, 1.0f);
-                        else
-                        {
-                            Vector vBlack;
-                            GLRender_SetBumpLightColor(vBlack, 1.0f);
-                        }
-#else
                         if (usebumpdiffuse)
                             SetBumpLightColor(vLightColor);
                         else
@@ -1423,7 +1347,6 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
                             Vector vBlack;
                             SetBumpLightColor(vBlack);
                         }
-#endif
                         vLightColor = cmul(lstLights.m_pList[nLight]->m_vColor,
                             (vSpecular * specularintensity) *
                             pSkin->m_pMaterial->GetBumpMapIntensity());
@@ -1464,11 +1387,7 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
                     if (lstLights.m_nCount == 0)
                     {
                         skinvp->Enable(pSkin, false);
-#ifdef _XBOX
-                        GLRender_SetBumpLightColor(Vector(), 1.0f);
-#else
                         SetBumpLightColor(Vector());
-#endif
                         GLRender_SetPixelShaderAmbientColor(Vector(), 1.0f);
                         RenderFlat(pPrimitive);
                     }
@@ -2024,9 +1943,7 @@ void RenderSkinnedVP(VertexPrimitiveSkinned* pPrimitive)
         else
 #endif
             GLRender_Disable(ENABLE_VERTEX_PROGRAM);
-#ifndef _XBOX
         SkinDebugEnd((int)pNode->m_pfBoneMap[pNode->m_nBoneMap - 1]);
-#endif
     }
 }
 // PC 0x004A8DE0 GOG 0x004A8EA0 Xbox 0x002D77A0
@@ -2067,12 +1984,7 @@ void RenderSkinnedVPBlur(VertexPrimitiveSkinned* pPrimitive)
                 int nBone = (int)pNode->m_pfBoneMap[i];
                 if (nBone != -1)
                 {
-#ifdef _XBOX
-                    Quaternion& qBone = qbones[i];
-                    tbones[i] = tbones[i] + qBone * pNode->m_lstTBoneRefInv[i];
-#else
                     tbones[i] = tbones[i] + qbones[i] * pNode->m_lstTBoneRefInv[i];
-#endif
                     qbones[i] = qbones[i] * pNode->m_lstQBoneRefInv[i];
                     mRotation = qbones[i].getmatrix();
                     Vector& vBoneTranslation = tbones[i];
@@ -2209,9 +2121,7 @@ void PartSkin::DrawBumpedOutShellVP()  // PC 0x004AA490 GOG 0x004AA550
         Part* pPart = pSkin;
         Vector vTranslation = -pPart->m_qOrientation * -pPart->m_vPosition;
         Quaternion qRotation = -pPart->m_qOrientation;
-#ifndef _XBOX
         AurDrawLine(vTranslation, vTranslation * 2.0f);
-#endif
         while (pPart->m_pParent != 0)
         {
             pPart = pPart->m_pParent;
@@ -2220,19 +2130,12 @@ void PartSkin::DrawBumpedOutShellVP()  // PC 0x004AA490 GOG 0x004AA550
             vTranslation = vTranslation + vRotated;
             qRotation = qRotation * -pPart->m_qOrientation;
         }
-#ifdef _XBOX
-        SkinDebugEnd((int)pNode->m_pfBoneMap[pNode->m_nBoneMap - 1]);
-        SkinDebugBone();
-#endif
         GatherBones(pPart, tbones, qbones, vTranslation, qRotation);
         for (int i = 0; i < pNode->m_nBoneMap; i++)
         {
             int nBone = (int)pNode->m_pfBoneMap[i];
             if (nBone != -1)
             {
-#ifdef _XBOX
-                tbones[i] = tbones[i];  // Dead code: not in the PC executable
-#endif
                 tbones[i] = tbones[i] + qbones[i] * pNode->m_lstTBoneRefInv[i];
                 qbones[i] = qbones[i] * pNode->m_lstQBoneRefInv[i];
                 mRotation = qbones[i].getmatrix();

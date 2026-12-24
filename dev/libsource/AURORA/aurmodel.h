@@ -1515,13 +1515,9 @@ public:
     bool m_bDeactivated;
     MaxTree* m_pTree;
     OOAnimRun* m_pOutOfOrderRun;
-#ifndef _XBOX
     CustomAnimation()
     { m_pTree = 0; m_pOutOfOrderRun = 0; m_bDeactivated = false;
     }
-#else
-    CustomAnimation();
-#endif
     virtual ~CustomAnimation();
     virtual unsigned char IsActive() = 0;
     virtual void Deactivate() = 0;

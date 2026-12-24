@@ -320,15 +320,10 @@ CSWSModule* CServerExoAppInternal::GetModule()
     oidModule = m_oidModule;
     if (m_oidLastModuleFound != oidModule)
     {
-#ifdef _XBOX
-        pFoundObject = NULL;
-        EXOXBOXASSERT(m_pObjectArray);
-        m_pObjectArray->GetGameObject(m_oidModule, &pFoundObject);
-#else
         pObjectArray = m_pObjectArray;
         pFoundObject = NULL;
+        EXOXBOXASSERT(pObjectArray);
         pObjectArray->GetGameObject(oidModule, &pFoundObject);
-#endif
         pObject = pFoundObject;
         if (pFoundObject != NULL)
         {
@@ -429,15 +424,10 @@ BOOL CServerExoAppInternal::CopyModuleToCurrentGame(
 // PC 0x004EA470 GOG 0x004EB710 Xbox 0x00254F20
 int UpdateLoadScreen(int nCurrent, int nTotal, int nBase, int nRange)
 {
-#ifdef _XBOX
-    GetClientExoApp()->SetLoadBarProgress(
-        (int)((float)nCurrent / (float)nTotal * (float)nRange) + nBase, FALSE);
-#else
     GetClientExoApp()->SetLoadBarProgress(
         nBase + (unsigned __int64)((double)nCurrent / (double)nTotal *
                                    (double)nRange),
         FALSE);
-#endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
     return 0;
 }
@@ -485,13 +475,8 @@ void CServerExoAppInternal::InitiateModuleForPlayer(void* pData)  // PC 0x004EA4
         }
         else
         {
-#ifdef _XBOX
-            OBJECT_ID oidArea = pCreature->m_oidDesiredArea;
-            pArea = g_pAppManager->GetServerExoApp()->GetAreaByGameObjectID(oidArea);
-#else
             pArea = g_pAppManager->m_pServerExoApp->GetAreaByGameObjectID(
                 pCreature->m_oidDesiredArea);
-#endif
         }
     }
 
@@ -1057,11 +1042,9 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB75
     pGFF->WriteFieldCExoString(&stSaveInfo, sAreaName, "AREANAME");
     pGFF->WriteFieldCExoString(&stSaveInfo, sModuleName, "LASTMODULE");
     pGFF->WriteFieldDWORD(&stSaveInfo, m_partyTable.GetTotalPlayedSeconds(), "TIMEPLAYED");
-#ifndef _XBOX
     BOOL bCheatUsed = m_partyTable.m_bCheatUsed;
     pGFF->WriteFieldBYTE(&stSaveInfo, bCheatUsed, "CHEATUSED");
     pGFF->WriteFieldCExoString(&stSaveInfo, m_sSaveGameName, "SAVEGAMENAME");
-#endif
     {
         SYSTEMTIME stLocalTime;
         FILETIME ftTimeStamp;
@@ -1153,11 +1136,7 @@ void CServerExoAppInternal::StallEventSaveGame()  // PC 0x004ED2D0 GOG 0x004EB75
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(100, FALSE);
     UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
     g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
-#ifdef _XBOX
-    g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE, TRUE);
-#else
     g_pAppManager->GetClientExoApp()->HideLoadScreen(FALSE, TRUE, FALSE);
-#endif
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection == 0)
     {
         if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nGlobalDialogState != 0)
@@ -1238,13 +1217,11 @@ BOOL CServerExoAppInternal::UnloadModule()
     CSWSModule* pModule = GetModule();
     CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
-#ifndef _XBOX
     if (g_pAppManager->GetClientExoApp() != NULL &&
         g_pAppManager->GetClientExoApp()->GetSoundPausedByCombat())
     {
         g_pExoSound->SetSoundMode(CExoSound::CEXOSOUND_MODE_GENERIC);
     }
-#endif
     SetPauseState(PAUSE_STATE_COMBAT, FALSE);
     SetPauseState(PAUSE_STATE_PAUSED, FALSE);
 
@@ -2407,7 +2384,6 @@ void CServerExoAppInternal::InitializeNetLayer()
 {
     m_pNetLayer->Initialize(g_pAppManager->GetServerExoApp());
 }
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
                                              BOOL bTempWayPoints)
@@ -2468,15 +2444,10 @@ BOOL CServerExoAppInternal::DebugValidatePath(OBJECT_ID oidCreature,
     }
     return bValid;
 }
-#endif
 
 // Dead code: not in the PC executable
 BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
-#ifdef _XBOX
-                                                    Vector vPoint)
-#else
                                                     const Vector& vPoint)
-#endif
 {
     BOOL bValid = TRUE;
 
@@ -2494,11 +2465,7 @@ BOOL CServerExoAppInternal::DebugValidatePath_Point(CSWSArea* pArea,
 // Dead code: not in the PC executable
 BOOL CServerExoAppInternal::DebugValidatePath_Segment(
     CSWSArea* pArea, CPathfindInformation* pPathfind,
-#ifdef _XBOX
-    Vector vStart, Vector vEnd)
-#else
     const Vector& vStart, const Vector& vEnd)
-#endif
 {
     BOOL bValid = FALSE;
     CWalkHitInfo cHitInfo;
@@ -3212,10 +3179,8 @@ BOOL CServerExoAppInternal::SaveGame(unsigned long nSlot,  // Xbox 0x00259080
 }
 
 #endif
+
 #if defined(_XBOX) && defined(_DEBUG)
-#include "nwsparty.h"
-
-
 #include <stdlib.h>
 #include "aurconsole.h"
 
@@ -3230,7 +3195,6 @@ ConsoleFunc ConVEnablePathValidation("EnablePathValidation", &EnablePathValidati
 
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 static char* warpforward(char* szValue)
 {
@@ -3271,11 +3235,11 @@ static char* warpforward(char* szValue)
     }
     return "Failure!";
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFwarpforward("warpforward", warpforward);
 #endif
+
 // PC 0x004EE510 GOG 0x004EF290 Xbox 0x00259DF0
 void CServerExoAppInternal::UpdateClientGameObjects(BOOL bForce)
 {
@@ -3740,15 +3704,9 @@ void CServerExoAppInternal::TempDeathUpdate()
                     Vector vDistance = pMember->m_vPosition - vLeader;
                     if (vDistance * vDistance > SERVER_TEMP_DEATH_MAX_DISTANCE_SQUARED)
                     {
-#ifdef _XBOX
-                        CSWParty* pMemberParty = g_pAppManager->GetClientExoApp()->GetSWParty();
                         EXOXBOXASSERT(nMember >= 0 && nMember < 3);
-                        Vector vPosition = pMemberParty
-                            ->m_aPartyMemberData[nMember].m_vFormationPosition;
-#else
                         Vector vPosition = g_pAppManager->GetClientExoApp()->GetSWParty()
                             ->m_aPartyMemberData[nMember].m_vFormationPosition;
-#endif
                         g_pAppManager->GetServerExoApp()->ComputeSafeLocation(
                             vPosition, SERVER_TEMP_DEATH_SAFE_RADIUS,
                             pMember->GetId(), FALSE, &vPosition);
@@ -4673,15 +4631,9 @@ BOOL CServerExoAppInternal::LoadModule(const CExoString& sModule,
             if (nFileSize > nFreeBytes)
             {
                 CSWSMessage* pMessage = m_pSWSMessage;
-#ifdef _XBOX
-                EXOXBOXASSERT(pMessage->SendServerToPlayerSaveLoad_Status(
-                    pPlayer, CSWSMessage::SAVELOAD_STATUS_LOAD_FAILED,
-                    CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE));
-#else
                 pMessage->SendServerToPlayerSaveLoad_Status(
                     pPlayer, CSWSMessage::SAVELOAD_STATUS_LOAD_FAILED,
                     CSWSMessage::SAVELOAD_FAILURE_DISK_SPACE);
-#endif
                 return FALSE;
             }
         }
@@ -5477,10 +5429,8 @@ void CServerExoAppInternal::DoPCAutosave(const CExoString& sModule, C2DA* p2DA)
     pGFF->WriteFieldCExoString(&cRoot, sAreaName, "AREANAME");
     pGFF->WriteFieldCExoString(&cRoot, sModule, "LASTMODULE");
     pGFF->WriteFieldDWORD(&cRoot, m_partyTable.GetTotalPlayedSeconds(), "TIMEPLAYED");
-#ifndef _XBOX
     BOOL bCheatUsed = m_partyTable.m_bCheatUsed;
     pGFF->WriteFieldBYTE(&cRoot, bCheatUsed, "CHEATUSED");
-#endif
     pGFF->WriteFieldBYTE(&cRoot, 1, "PCAUTOSAVE");
     pGFF->WriteFieldCExoString(&cRoot, sBMPResRef, "SCREENSHOT");
     {

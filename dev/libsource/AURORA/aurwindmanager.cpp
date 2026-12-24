@@ -271,16 +271,12 @@ void WindManager::updateTimer(float fTime)
         m_lstPointSourceWinds[i].m_fTimeRemaining -= fTime;
         if (m_lstPointSourceWinds[i].m_fTimeRemaining < 0.0f)
         {
-#ifdef _XBOX
-            m_lstPointSourceWinds.DelIndex(i);
-#else
             int j = i;
             m_lstPointSourceWinds.m_nCount--;
             for (; j < m_lstPointSourceWinds.m_nCount; j++)
             {
                 m_lstPointSourceWinds[j] = m_lstPointSourceWinds[j + 1];
             }
-#endif
             i--;
         }
     }
@@ -302,12 +298,8 @@ void WindManager::DeregisterWindyEmitter(PartEmitter* pEmitter)
 void WindManager::AddPointSourceWind(Vector vPosition, float fRadius,
                                     float fDuration, float fStrength)
 {
-#ifdef _XBOX
-    m_lstPointSourceWinds.Add(PointSourceWind(vPosition, fRadius, fDuration, fStrength));
-#else
     PointSourceWind wind(vPosition, fRadius, fDuration, fStrength);
     m_lstPointSourceWinds.Add(wind);
-#endif
 }
 // PC 0x004D2D40 GOG 0x004D2E80 Xbox 0x0032C640
 WindManager::WindManager() : m_lstWindyEmitters(0)
@@ -347,13 +339,3 @@ WindManager::~WindManager()
 {
 }
 
-#ifdef _XBOX
-PointSourceWind::PointSourceWind(Vector vPosition, float fRadius, float fDuration,
-                                 float fStrength)
-{
-    m_vPosition = vPosition;
-    m_fRadius = fRadius;
-    m_fTimeRemaining = fDuration;
-    m_fStrength = fStrength;
-}
-#endif

@@ -1854,9 +1854,7 @@ void CExoInputInternal::StartAttemptedBind()  // Xbox 0x0014E350
         m_pRawInput->m_bAttemptingBind = TRUE;
     }
 }
-#endif
 
-#ifdef _XBOX
 
 float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,  // Xbox 0x0014E100
                                      unsigned long nControl,
@@ -1878,9 +1876,7 @@ float CExoInputInternal::ScaledValue(CExoInputEventDesc* pDesc,  // Xbox 0x0014E
 
     return fResult;
 }
-#endif
 
-#ifdef _XBOX
 
 CExoInputInternal::CExoInputInternal()  // Xbox 0x0014EB30
 {

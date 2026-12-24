@@ -74,11 +74,7 @@ CSWGuiFeatsCharGen::CSWGuiFeatsCharGen(CSWGuiManager* pManager,
     {
         m_lblSubTitle.m_cText.m_cParams.SetStrRef(STRREF_BONUS_FEATS);
     }
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDesc.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDesc.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDesc.m_pProtoItem);
-#endif
     InitiateFeats();
 #ifndef _XBOX
     m_lbFeats.AddEvent(CSWGuiListBox::EVENT_SELECTION_CHANGED, this, (CSWGuiHandler)&CSWGuiFeatsCharGen::OnFeatSelectionChanged);
@@ -111,9 +107,7 @@ CSWGuiFeatsCharGen::~CSWGuiFeatsCharGen()
 // PC 0x00764200 GOG 0x00764230 Xbox 0x0013EE60
 void CSWGuiFeatsCharGen::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     if (m_bShowGrantedTutorial)
     {
         if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(
@@ -197,8 +191,6 @@ void CSWGuiFeatsCharGen::Draw(float fElapsed)  // PC 0x00763F60 GOG 0x00763FB0
     return CSWGuiPanel::Draw(fElapsed);
 }
 
-#endif
-#ifndef _XBOX
 #endif
 // PC 0x00764470 GOG 0x00764290 Xbox 0x0013EEC0
 void CSWGuiFeatsCharGen::OnEnterFeat(unsigned short nFeat)

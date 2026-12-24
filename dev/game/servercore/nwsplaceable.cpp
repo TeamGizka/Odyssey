@@ -62,13 +62,8 @@ CSWSPlaceable::CSWSPlaceable(OBJECT_ID oidSelf)
     m_bTrapDetectable = TRUE;
     m_bTrapDisarmable = TRUE;
     m_bTrapOneShot = TRUE;
-#ifdef _XBOX
-    m_nOpenLockDC = 0;
-    m_nOpenLockDiff = 1;
-#else
     m_nOpenLockDiff = 1;
     m_nOpenLockDC = 0;
-#endif
     m_nOpenLockDiffMod = 0;
     m_nOwnerDemolitionsSkill = 0;
     m_bUseTweakColor = 0;
@@ -1148,8 +1143,7 @@ unsigned long CSWSPlaceable::AIActionCastSpell(CSWSObjectActionNode* pNode)
             CGameObjectArray::INVALIDOBJID, FALSE, FALSE, nProjectilePathType);
     return ACTION_COMPLETE;
 }
-#ifndef _XBOX
-void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // PC 0x005879B0 GOG 0x00587A30
+void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // PC 0x005879B0 GOG 0x00587A30 Xbox 0x002212C0
 {
     if (m_bLightIsOn != bLightIsOn)
     {
@@ -1169,7 +1163,6 @@ void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // PC 0x005879B0 GOG 0x00587A
         }
     }
 }
-#endif
 BOOL CSWSPlaceable::GetLightIsOn()  // PC 0x00587A60 GOG 0x00587AE0 Xbox 0x00221350
 {
     int nLightColor;
@@ -1837,17 +1830,3 @@ void CSWSPlaceable::DropItemsIntoArea()
     }
 }
 
-#ifdef _XBOX
-
-void CSWSPlaceable::SetLightIsOn(BOOL bLightIsOn)  // Xbox 0x002212C0
-{
-    int nLightColor;
-    if (m_bLightIsOn == bLightIsOn ||
-        !g_pRules->m_p2DArrays->GetPlaceables()->GetINTEntry(GetAppearance(), "LightColor", &nLightColor))
-    {
-        return;
-    }
-    m_bLightStateChanged = TRUE;
-    m_bLightIsOn = bLightIsOn;
-}
-#endif

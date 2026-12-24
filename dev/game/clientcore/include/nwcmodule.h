@@ -45,11 +45,7 @@ public:
 
     void UnloadModule();
     int LoadModule();
-#ifdef _XBOX
-    CExoString GetModuleTitle() { return m_sModuleTitle; }
-#else
     CExoString GetModuleTitle();
-#endif
     void SetCameraFollow(OBJECT_ID oidTarget, BOOL bSnap);
     void TiltCamera(float fTilt);
     void AcclTiltCamera(float fTilt);

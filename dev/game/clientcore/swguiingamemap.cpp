@@ -163,9 +163,7 @@ void CSWGuiInGameGalaxyMap::OnPanelRemoved()
         pButton++;
     }
     m_nSelectedPlanet = -1;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006EC6B0 GOG 0x006EC2A0
 void CSWGuiInGameGalaxyMap::Draw(float fElapsed)
@@ -265,14 +263,9 @@ void CSWGuiInGameMap::OnPanelAdded()
         int i;
         for (i = 0; i < g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters(); i++)
         {
-#ifdef _XBOX
-            CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
-            EXOXBOXASSERT(i >= 0 && i < CSWParty::MAX_MEMBERS);
-            OBJECT_ID oidMember = pParty->m_aPartyMemberData[i].m_oidCreature;
-#else
             OBJECT_ID oidMember = g_pAppManager->GetClientExoApp()->GetSWParty()
                                           ->m_aPartyMemberData[i].m_oidCreature;
-#endif
+            EXOXBOXASSERT(i >= 0 && i < CSWParty::MAX_MEMBERS);
             oidMember = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidMember);
             CSWSCreature* pMember =
                 g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidMember);
@@ -294,14 +287,9 @@ void CSWGuiInGameMap::OnPanelAdded()
             {
                 for (i = 0; i < g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters(); i++)
                 {
-#ifdef _XBOX
-                    CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
-                    EXOXBOXASSERT(i >= 0 && i < CSWParty::MAX_MEMBERS);
-                    OBJECT_ID oidMember = pParty->m_aPartyMemberData[i].m_oidCreature;
-#else
                     OBJECT_ID oidMember = g_pAppManager->GetClientExoApp()->GetSWParty()
                                                   ->m_aPartyMemberData[i].m_oidCreature;
-#endif
+                    EXOXBOXASSERT(i >= 0 && i < CSWParty::MAX_MEMBERS);
                     oidMember = g_pAppManager->GetServerExoApp()->ClientToServerObjectId(oidMember);
                     CSWSCreature* pMember =
                         g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidMember);
@@ -338,10 +326,8 @@ void CSWGuiInGameMap::OnPanelAdded()
         m_lblX.SetShown(FALSE);
     }
 #endif
-#ifndef _XBOX
     g_pAppManager->GetClientExoApp()->GetClientOptions();
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(
         TUTORIAL_ENTER_MAP_SCREEN, OBJECT_INVALID, OBJECT_INVALID, 0);
 }
@@ -389,9 +375,7 @@ CExoString CSWGuiMapHider::InitializeMapNotes(int nMapMode)
 void CSWGuiInGameMap::OnPanelRemoved()
 {
     m_cMapHider.ClearMapNotes();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006EC8B0 GOG 0x006EC4A0 Xbox 0x000EC840
 void CSWGuiMapHider::ClearMapNotes()
@@ -494,17 +478,9 @@ void CSWGuiInGameMap::HandleInputEvent(int nEvent, int nState)
 #ifndef _XBOX
         case GUIEVENT_EXIT:
 #endif
-#ifdef _XBOX
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
             if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
-#endif
             {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
             }
             break;
         case GUIEVENT_DPAD_UP:
@@ -1117,9 +1093,7 @@ void CSWGuiInGameGalaxyMap::OnPanelAdded()
     {
         m_aPlanetButtons[i].SetVisible(pPartyTable->GetPlanetAvailable(i));
     }
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 
 // PC 0x006EF780 GOG 0x006EF370 Xbox 0x000EEA80

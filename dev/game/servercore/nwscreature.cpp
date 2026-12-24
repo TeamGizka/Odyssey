@@ -644,17 +644,12 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_oidInventoryContainer = CGameObjectArray::INVALIDOBJID;
     m_fDriveModeMoveFactor = 1.0f;
     m_fMovementRateFactor = 1.0f;
-#ifndef _XBOX
     m_nAIState = AI_STATE_ALL;
-#endif
     m_nActivity = 0;
     m_nActivitiesLocked = 0;
     m_bJumpedRecently = FALSE;
     m_bLightsaberThrow = FALSE;
     m_bDriveMode = FALSE;
-#ifdef _XBOX
-    m_nAIState = AI_STATE_ALL;
-#endif
     m_nState = 0;
     m_nLastMineCheckCalendarDay = 0;
     m_nLastMineCheckTimeOfDay = 0;
@@ -678,13 +673,8 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_bCreationScriptFired = FALSE;
     m_nAIStateOutput = 0;
     m_nAIStateAction = AI_STATE_ACTION_NONE;
-#ifdef _XBOX
-    m_oidAIStateActee = OBJECT_INVALID;
-    m_nCurrentAction = ACTION_TYPE_INVALID;
-#else
     m_nCurrentAction = ACTION_TYPE_INVALID;
     m_oidAIStateActee = OBJECT_INVALID;
-#endif
     m_oidCurrentActionTarget = OBJECT_INVALID;
     unsigned long nDay;
     unsigned long nTime;
@@ -1033,19 +1023,11 @@ BOOL CSWSCreature::ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
     return bReplaced;
 }
 // PC 0x00511390 GOG 0x005113F0 Xbox 0x001864B0
-#ifdef _XBOX
-BOOL CSWSCreature::AddEquipItemActions(CSWSItem* pItem,  // Xbox 0x001864B0
-                                     unsigned long nInventorySlot,
-                                     BOOL bAddToFront, BOOL bIgnoreCombatRound,
-                                     int nEquipFlags, int nAttackFlags,
-                                     BOOL bSkipInventoryCheck)
-#else
 BOOL CSWSCreature::AddEquipItemActions(CSWSItem* pItem,
                                      unsigned long nInventorySlot,
                                      BOOL bAddToFront, BOOL bIgnoreCombatRound,
                                      int nEquipFlags, int nAttackFlags,
                                      BOOL bSkipReplace, BOOL bSkipInventoryCheck)
-#endif
 {
     if (m_pInventory != NULL && !bSkipInventoryCheck &&
         (nInventorySlot == INVENTORY_SLOT_ARMOUR ||
@@ -1080,14 +1062,9 @@ BOOL CSWSCreature::AddEquipItemActions(CSWSItem* pItem,
         SendFeedbackMessage(FEEDBACK_CANNOT_EQUIP_ARMOUR_IN_COMBAT, NULL);
         return FALSE;
     }
-#ifdef _XBOX
-    if (ReplaceEquipItemActions(pItem, nInventorySlot, bIgnoreCombatRound,
-                                nEquipFlags))
-#else
     if (!bSkipReplace &&
         ReplaceEquipItemActions(pItem, nInventorySlot, bIgnoreCombatRound,
                                 nEquipFlags))
-#endif
     {
         return TRUE;
     }
@@ -1292,13 +1269,8 @@ void CSWSCreature::HandleHPRegeneration()
         float fTimePerHP = 0.0f;
         float fConModBonus = 0.0f;
         float fSkillRankBonus = 0.0f;
-#ifdef _XBOX
-        CTwoDimArrays* pArrays = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArrays->m_pRegeneration);
-        C2DA* pRegeneration = pArrays->m_pRegeneration;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pRegeneration);
         C2DA* pRegeneration = g_pRules->Get2DArrays()->m_pRegeneration;
-#endif
         CExoString sValue("VALUE");
 
         pRegeneration->GetFLOATEntry("TimePerHP", sValue, &fTimePerHP);
@@ -1343,22 +1315,6 @@ void CSWSCreature::HandleHPRegeneration()
         {
             fTimePerHP = 0.0001f;
         }
-#ifdef _XBOX
-        float fRate = max(0.0001f, 1.0f / fTimePerHP);
-
-        fRate = fRate * (m_nAIUpdateDifference * 0.001f) * fHPBase;
-        if (fRate != 0.0)
-        {
-            int nAdjustment = (short)GetStats()->AdjustHPAccumulatorBy(fRate);
-            nAdjustment += GetCurrentHitPoints(TRUE);
-            int nNewHitPoints = (int)min(GetMaxHitPoints(), (float)nAdjustment);
-            if (nNewHitPoints < 1)
-            {
-                nNewHitPoints = 1;
-            }
-            SetCurrentHitPoints(nNewHitPoints);
-        }
-#else
         float fRate = 1.0f / fTimePerHP;
         if (0.0001f > fRate)
         {
@@ -1378,7 +1334,6 @@ void CSWSCreature::HandleHPRegeneration()
             }
             SetCurrentHitPoints(nNewHitPoints);
         }
-#endif
     }
 }
 // PC 0x00511CC0 GOG 0x00511D20 Xbox 0x00186DA0
@@ -1969,11 +1924,7 @@ BOOL CSWSCreature::AddItemCastSpellActions(OBJECT_ID oidItem,
                     pClient->ServerToClientObjectId(GetId()));
                 if (nIndex >= 0)
                 {
-#ifdef _XBOX
-                    CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nIndex); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#else
                     CSWParty* pParty = pClient->GetSWParty(); pParty->m_aPartyMemberData[nIndex].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#endif
                 }
             }
         }
@@ -2301,11 +2252,7 @@ BOOL CSWSCreature::AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
                 int nIndex = pClient->GetSWParty()->GetIndex(oidClient);
                 if (nIndex >= 0)
                 {
-#ifdef _XBOX
-                    CSWPartyMemberData* pMember = pClient->GetSWParty()->GetMemberData(nIndex); pMember->SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#else
                     CSWParty* pParty = pClient->GetSWParty(); pParty->m_aPartyMemberData[nIndex].SetCombatMessage(CSWPartyMemberData::COMBAT_MESSAGE_APPROACH_TARGET);
-#endif
                 }
             }
         }
@@ -2991,11 +2938,7 @@ void CSWSCreature::AIUpdate()
                 int nIndex = pClient->GetSWParty()->GetIndex(oidClient);
                 if (nIndex != -1)
                 {
-#ifdef _XBOX
-                    CSWPartyMemberData* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(nIndex);
-#else
                     CSWPartyMemberData* pMember = &g_pAppManager->GetClientExoApp()->GetSWParty()->m_aPartyMemberData[nIndex];
-#endif
                     if (pMember != NULL)
                     {
                         vPosition = pMember->m_vFollowPosition;
@@ -3190,13 +3133,8 @@ void CSWSCreature::HandleFPRegeneration()
         {
             int nMaxForce = GetStats()->m_nTemporaryForcePoints + nMaxForcePoints;
             int nRoomForceRating = pArea->GetRoomForceRating(m_vPosition);
-#ifdef _XBOX
-            CTwoDimArrays* pArrays = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArrays->m_pRegeneration);
-            C2DA* pRegeneration = pArrays->m_pRegeneration;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pRegeneration);
             C2DA* pRegeneration = g_pRules->Get2DArrays()->m_pRegeneration;
-#endif
             CExoString sValue("VALUE");
             float fTimePerFP = 0.0f;
             float fFPBase = 0.0f;
@@ -3223,18 +3161,6 @@ void CSWSCreature::HandleFPRegeneration()
             }
             pRegeneration->GetFLOATEntry("WisModBonus", sValue, &fWisModBonus);
 
-#ifdef _XBOX
-            unsigned char nAlignmentBand;
-            CSWSCreatureStats* pStats = m_pStats;
-            if (pStats->GetGoodEvilAlignment() <= 40)
-            {
-                nAlignmentBand = 3;
-            }
-            else
-            {
-                nAlignmentBand = (pStats->GetGoodEvilAlignment() >= 60) + 1;
-            }
-#else
             unsigned char nAlignmentBand;
             if (m_pStats->GetGoodEvilAlignment() <= 40)
             {
@@ -3244,7 +3170,6 @@ void CSWSCreature::HandleFPRegeneration()
             {
                 nAlignmentBand = (m_pStats->GetGoodEvilAlignment() >= 60) + 1;
             }
-#endif
 
             fFPBase += GetStats()->m_nWisdomModifier * fWisModBonus;
             if (GetStats()->HasFeat(CSWFeat::FEAT_REGENERATE_FORCE_POINTS))
@@ -3649,11 +3574,7 @@ BOOL CSWSCreature::ClearAction(CSWSObjectActionNode* pNode, BOOL bRemove)
         {
             OBJECT_ID oidClient = g_pAppManager->GetClientExoApp()->ServerToClientObjectId(GetId()); int nIndex = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(oidClient);
             if (nIndex >= 0 && nIndex <= 2) {
-#ifdef _XBOX
-                g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(nIndex)->Reset();
-#else
                 CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty(); EXOLOG("CSWSCreature::ClearAction: party %p", &pParty); pParty->m_aPartyMemberData[nIndex].Reset();
-#endif
             }
         }
     }
@@ -5048,22 +4969,13 @@ void CSWSCreature::ApplyDeathExperience()
 
     int nPercentXP = 0;
     float fExperience = CalculateDeathExperience();
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForNPC = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForNPC->m_pNPC);
-    C2DA* pNPCTable = pArraysForNPC->m_pNPC;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pNPC);
     C2DA* pNPCTable = g_pRules->Get2DArrays()->m_pNPC;
-#endif
     pNPCTable->GetINTEntry(14, "PercentXP", &nPercentXP);
     if (nPercentXP > 0)
     {
         int nMembers = pParty->m_nNumMembers;
-#ifdef _XBOX
-        float fBonus = 1.0f + (nPercentXP / 100.0f) * nMembers;
-#else
         double fBonus = 1.0f + (nPercentXP / 100.0f) * nMembers;
-#endif
         fExperience *= fBonus;
     }
     int nExperience = (int)ceil(fExperience);
@@ -5195,11 +5107,6 @@ float CSWSCreature::CalculateDeathExperience()
                 nChallengeRating = 0;
             }
         }
-#ifdef _XBOX
-        float fExperience = 0.0f;
-        int nRow = nLevel - 1 > 30 ? 30 : nLevel - 1;
-        int nColumn = nChallengeRating + 1 > 31 ? 31 : nChallengeRating + 1;
-#else
         int nRow = nLevel - 1;
         float fExperience = 0.0f;
         if (nRow > 30)
@@ -5211,26 +5118,15 @@ float CSWSCreature::CalculateDeathExperience()
         {
             nColumn = 31;
         }
-#endif
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForXp = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForXp->m_pXpBase);
-        C2DA* pXpBase = pArraysForXp->m_pXpBase;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pXpBase);
         C2DA* pXpBase = g_pRules->Get2DArrays()->m_pXpBase;
-#endif
         pXpBase->GetFLOATEntry(
             nRow, nColumn, &fExperience);
         float fPercentXP = 0.0f;
         {
             CExoString sColumn("PercentXP");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForNPC = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForNPC->m_pNPC);
-            C2DA* pNPCTable = pArraysForNPC->m_pNPC;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pNPC);
             C2DA* pNPCTable = g_pRules->Get2DArrays()->m_pNPC;
-#endif
             pNPCTable->GetFLOATEntry(
                 CSWPartyTable::PARTY_XP_ROW, sColumn, &fPercentXP);
         }
@@ -5374,16 +5270,6 @@ float CSWSCreature::GetMovementRateFactor(BOOL bIncludeFeats)  // PC 0x0050CAC0 
             fMovementRateFactor += 0.1f;
         }
     }
-#ifdef _XBOX
-    if (fMovementRateFactor < 0.125f)
-    {
-        fMovementRateFactor = 0.125f;
-    }
-    else if (fMovementRateFactor > 1.5f)
-    {
-        fMovementRateFactor = 1.5f;
-    }
-#else
     if (fMovementRateFactor < 0.125f)
     {
         return 0.125f;
@@ -5393,7 +5279,6 @@ float CSWSCreature::GetMovementRateFactor(BOOL bIncludeFeats)  // PC 0x0050CAC0 
     {
         return 1.5f;
     }
-#endif
 
     return fMovementRateFactor;
 }
@@ -8460,14 +8345,9 @@ void CSWSCreature::DoDamage(int nDamage, BOOL bSuppressFeedback)
 {
     int nDamageAmount;
     CSWPartyTable* pParty = g_pAppManager->GetServerExoApp()->GetPartyTable();
-#ifndef _XBOX
     float fMultiplier;
-#endif
     if ((pParty != NULL && pParty->GetIsMember(GetId())) || GetPlayerCharacter())
     {
-#ifdef _XBOX
-        float fMultiplier;
-#endif
         int nDifficulty = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;
         BOOL bFound;
         {
@@ -8499,15 +8379,9 @@ void CSWSCreature::DoDamage(int nDamage, BOOL bSuppressFeedback)
     short nTemporaryHitPoints = m_nTemporaryHitPoints;
     if (nTemporaryHitPoints > 0)
     {
-#ifdef _XBOX
-        int nRemainingHitPoints = 0;
-        int i;
-        CExoArrayList<CGameEffect*>* pEffects = &AsSWSCreature()->m_appliedEffects;
-#else
         int nRemainingHitPoints = 0;
         int i = 0;
         CExoArrayList<CGameEffect*>* pEffects = &AsSWSCreature()->m_appliedEffects;
-#endif
         if (pEffects->num > 0)
         {
             for (i = m_pStats->m_nTempHitpointsPtr;
@@ -10835,9 +10709,8 @@ BOOL CSWSCreature::GetInvisible(CSWSObject* pObject)
     }
     return FALSE;
 }
-#ifndef _XBOX
 
-void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,
+void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,  // Xbox 0x00198F70
                                    unsigned char nSpikeType)
 {
     CItemRepository* pRepository = GetItemRepository(TRUE);
@@ -10868,15 +10741,23 @@ void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActi
             {
                 lstActions.SetSize(nAction + 1);
                 pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
+#ifdef _XBOX
+                if (pItem->m_nStackSize > 1)
+                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nStackSize);
+                else if (pItem->m_nCharges > 1)
+                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nCharges);
+#endif
                 lstActions[nAction].m_sName = sName;
                 lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
                 lstActions[nAction].m_resIcon = pItem->GetIcon();
+#ifndef _XBOX
                 int nStackSize = pItem->m_nStackSize;
                 if (nStackSize <= pItem->m_nCharges)
                 {
                     nStackSize = pItem->m_nCharges;
                 }
                 lstActions[nAction].m_nStackSize = nStackSize;
+#endif
                 nAction++;
             }
         }
@@ -10896,7 +10777,6 @@ void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActi
         }
     }
 }
-#endif
 // PC 0x0051F880 GOG 0x0051F8E0 Xbox 0x00194550
 void CSWSCreature::PacifyCreature(OBJECT_ID oidCreature)
 {
@@ -11230,11 +11110,7 @@ BOOL CSWSCreature::BumpFriends(CSWSCreature* pCreature, const Vector& vStart,
                 if (pCreature->GetInParty())
                 {
                     int nMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetIndex(g_pAppManager->GetClientExoApp()->ServerToClientObjectId(pCreature->GetId()));
-#ifdef _XBOX
-                    g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(nMember)->m_nCharacterIndex = CSWPartyMemberData::FOLLOW_FIND_PATH;
-#else
                     CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty(); pParty->m_aPartyMemberData[nMember].m_nCharacterIndex = CSWPartyMemberData::FOLLOW_FIND_PATH;
-#endif
                 }
                 sDebug.Format("Bumped %x ends up at %f,%f\n", pCreature->GetId(),
                               vSafePosition.m_fX, vSafePosition.m_fY);
@@ -11257,11 +11133,7 @@ BOOL CSWSCreature::ApplyDiseasePayload(CGameEffect* pEffect,
     BOOL bDamageApplied = TRUE;
     CWorldTimer* pActiveTimer =
         g_pAppManager->GetServerExoApp()->GetActiveTimer(GetId());
-#ifdef _XBOX
-    C2DA* pDisease = g_pRules->Get2DArrays()->GetDisease();
-#else
     C2DA* pDisease = g_pRules->Get2DArrays()->m_pDisease;
-#endif
     int nDisease = pEffect->GetInteger(0);
     int nSubsequentSave;
     pDisease->GetINTEntry(nDisease, "Subs_Save", &nSubsequentSave);
@@ -11677,16 +11549,9 @@ BOOL CSWSCreature::GetCurrentlyFollowingLeader()
 {
     CSWSObjectActionNode* pAction;
 
-#ifdef _XBOX
-    CExoLinkedListNode* pPosition = m_lQueuedActions.GetHeadPos();
-    if (pPosition != NULL)
-    {
-        pAction = m_lQueuedActions.GetAtPos(pPosition);
-#else
     if (m_lQueuedActions.GetHeadPos() != NULL)
     {
         pAction = m_lQueuedActions.GetAtPos(m_lQueuedActions.GetHeadPos());
-#endif
         if (pAction != NULL && pAction->m_nActionId == ACTION_FOLLOW_LEADER)
         {
             return TRUE;
@@ -12560,13 +12425,8 @@ BOOL CSWSCreature::ApplyPoisonDamage(int nPoison, CGameEffect* pEffect,
 {
     int nDamageMultiplier = (int)fDamage;
     unsigned long nSpellId = pEffect->GetSpellId();
-#ifdef _XBOX
-    CTwoDimArrays* pArraysForPoison = g_pRules->Get2DArrays();
-    EXOXBOXASSERT(pArraysForPoison->m_pPoison);
-    C2DA* pPoison = pArraysForPoison->m_pPoison;
-#else
+    EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pPoison);
     C2DA* pPoison = g_pRules->Get2DArrays()->m_pPoison;
-#endif
     if (pPoison == NULL)
         return FALSE;
 
@@ -12751,13 +12611,8 @@ int CSWSCreature::GetBodyBagAppearance()
     bool bFailed;
     {
         CExoString sColumn("Appearance");
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForBodyBag = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForBodyBag->m_pBodyBag);
-        C2DA* pTable = pArraysForBodyBag->m_pBodyBag;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pBodyBag);
         C2DA* pTable = g_pRules->Get2DArrays()->m_pBodyBag;
-#endif
         bFailed = !pTable->GetINTEntry(m_nBodyBag, sColumn, &nAppearance);
     }
     if (bFailed)
@@ -12772,13 +12627,8 @@ int CSWSCreature::GetBodyBagAppearance()
             nBodyBag = CTwoDimArrays::BODY_BAG_DEFAULT_ROW;
         {
             CExoString sColumn("Appearance");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForBodyBag = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForBodyBag->m_pBodyBag);
-            C2DA* pTable = pArraysForBodyBag->m_pBodyBag;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pBodyBag);
             C2DA* pTable = g_pRules->Get2DArrays()->m_pBodyBag;
-#endif
             bFailed = !pTable->GetINTEntry(nBodyBag, sColumn, &nAppearance);
         }
         if (bFailed)
@@ -12996,13 +12846,8 @@ void CSWSCreature::ReceiveExperience(int nExperience)  // PC 0x00510130 GOG 0x00
     if (!m_sTag.CompareNoCase("204_b4d4") && !m_sTag.CompareNoCase("remote"))
     {
         CSWPartyTable* pParty = g_pAppManager->GetServerExoApp()->GetPartyTable();
-#ifdef _XBOX
-        CTwoDimArrays* pArraysForNPC = g_pRules->Get2DArrays();
-        EXOXBOXASSERT(pArraysForNPC->m_pNPC);
-        C2DA* pNPCTable = pArraysForNPC->m_pNPC;
-#else
+        EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pNPC);
         C2DA* pNPCTable = g_pRules->Get2DArrays()->m_pNPC;
-#endif
         if (pParty != NULL)
         {
             int nNPC = pParty->GetNPCID(GetId());
@@ -13300,18 +13145,10 @@ BOOL CSWSCreature::IsInjured()
 {
     extern float g_fInjuredLevel;
 
-#ifdef _XBOX
-    if (m_bDisableInjuredAnim)
-        return FALSE;
-    float fCurrent = (float)(this)->GetCurrentHitPoints();
-    float fRatio = fCurrent / (float)(this)->GetMaxHitPoints();
-    if (fRatio < g_fInjuredLevel)
-#else
     if (!m_bDisableInjuredAnim &&
         (float)(this)->GetCurrentHitPoints() /
                 (float)(this)->GetMaxHitPoints() <
             g_fInjuredLevel)
-#endif
     {
         return TRUE;
     }
@@ -13397,62 +13234,3 @@ CResRef CSWSCreature::GetPortraitBasedOnAlignment()
     return CResRef(sResRef);
 }
 
-#ifdef _XBOX
-void CSWSCreature::GetSpikeDetails(CExoArrayList<CSWGuiInterfaceAction>& lstActions,  // Xbox 0x00198F70
-                                   unsigned char nSpikeType)
-{
-    CItemRepository* pRepository = GetItemRepository(TRUE);
-    CExoString sName;
-    int nLanguage = g_pAppManager->GetClientExoApp()->GetClientLanguage();
-    int nAction = lstActions.num;
-
-    if (pRepository == NULL)
-    {
-        return;
-    }
-
-    for (unsigned long i = 0; i < pRepository->m_lstItems.num; i++)
-    {
-        CSWSItem* pItem = pRepository->ItemListGetItem(i);
-        if (pItem != NULL &&
-            pItem->GetBaseItem()->GetItemType() != CSWBaseItem::ITEM_TYPE_SPIKE)
-        {
-            continue;
-        }
-
-        CSWItemProperty* pProperty;
-        if (nSpikeType == 1)
-        {
-            if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE) &&
-                pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_SECURITY_SPIKE) &&
-                pProperty != NULL)
-            {
-                lstActions.SetSize(nAction + 1);
-                pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
-                if (pItem->m_nStackSize > 1)
-                    sName.Format("%s (%d)", sName.CStr(), pItem->GetStackSize());
-                else if (pItem->m_nCharges > 1)
-                    sName.Format("%s (%d)", sName.CStr(), pItem->m_nCharges);
-                lstActions[nAction].m_sName = sName;
-                lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
-                lstActions[nAction].m_resIcon = pItem->GetIcon();
-                nAction++;
-            }
-        }
-        else if (nSpikeType == 0)
-        {
-            if (pItem->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
-                pItem->GetPropertyByType(&pProperty, CSWItemProperty::ITEM_PROPERTY_COMPUTER_SPIKE) &&
-                pProperty != NULL)
-            {
-                lstActions.SetSize(nAction + 1);
-                pItem->m_sLocalizedName.GetString(nLanguage, &sName, 0);
-                lstActions[nAction].m_sName = sName;
-                lstActions[nAction].m_nAction = pItem->GetId() | OBJECT_LISTTYPE_MASK;
-                lstActions[nAction].m_resIcon = pItem->GetIcon();
-                nAction++;
-            }
-        }
-    }
-}
-#endif

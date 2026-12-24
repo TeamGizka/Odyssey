@@ -381,12 +381,8 @@ CSWGuiClassSelection::~CSWGuiClassSelection()
         m_aCharacters[i].m_pCreature = NULL;
     }
 
-#ifdef _XBOX
-    if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM))
-#else
     CResRef cCharGen("CHARGEN");
     if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM))
-#endif
     {
         g_pExoResMan->m_bCharGenImageLoaded = 1;
     }
@@ -411,12 +407,8 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
     g_pAppManager->GetClientExoApp()->ShowLoadScreen(TRUE, TRUE, FALSE);
     UpdateScreen(0.033333335f, FALSE, FALSE);
     {
-#ifdef _XBOX
-        if (g_pExoResMan->Exists("CHARGEN", RESTYPE_RIM))
-#else
         CResRef cCharGen("CHARGEN");
         if (g_pExoResMan->Exists(cCharGen, RESTYPE_RIM))
-#endif
         {
 #ifdef _XBOX
             CExoString sImage("RIMSXBOX:CHARGEN");
@@ -601,16 +593,10 @@ CSWGuiClassSelection::CSWGuiClassSelection(CSWGuiManager* pManager,
 #endif
     SetActiveControl(&m_aCharacters[0].m_btnSelect, FALSE);
     m_sModule = sModule;
-#ifdef _XBOX
-    float fProgress = (float)(nProgress + 1) / LOAD_STEPS;
-    g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
-        (int)(fProgress * 100.0f), TRUE);
-#else
     float fProgress = (float)++nProgress / LOAD_STEPS;
     float fPercent = fProgress * 100.0f;
     g_pAppManager->GetClientExoApp()->SetLoadBarProgress(
         (int)fPercent, TRUE);
-#endif
     UpdateScreen(0.033333335f, FALSE, FALSE);
     delete pPortraits;
 }

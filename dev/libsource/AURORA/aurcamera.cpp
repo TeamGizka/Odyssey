@@ -213,9 +213,6 @@ Camera::Camera(char* sName)
 {
     m_fViewAngle = 45.0f;
     m_fNearClip = 0.1f;
-#ifdef _XBOX
-    m_pViewAngleAnimation = 0;
-#endif
     m_fFarClip = 100.0f;
     m_fViewPlaneScale = 1.0f;
     m_pViewAngleAnimation = 0;
@@ -266,22 +263,14 @@ void Camera::RenderScene()
                                   m_nViewPortWidth, m_nViewPortHeight);
             float fWidth = (float)m_nViewPortWidth;
             float fHeight = (float)m_nViewPortHeight;
-#ifdef _XBOX
-            fAspect = (fWidth / fHeight);
-#else
             fAspect = fWidth / fHeight;
-#endif
             m_fViewPlaneScale = m_nViewPortHeight * 0.01f;
         }
         else
         {
             float fWidth = (float)aViewport[2];
             float fHeight = (float)aViewport[3];
-#ifdef _XBOX
-            fAspect = (fWidth / fHeight);
-#else
             fAspect = fWidth / fHeight;
-#endif
             m_fViewPlaneScale = aViewport[3] * 0.01f;
         }
 
@@ -335,10 +324,6 @@ void Camera::RenderScene()
         {
             GLRender::SetViewTransform(m_vPosition, m_qOrientation);
         }
-#ifdef _XBOX
-        AurDrawLine(m_vPosition, m_vPosition + m_vPosition);
-        AurDrawLine(m_vPosition, m_vPosition);
-#endif
         for (int i = 0; i < VIEW_PLANE_COUNT; i++)
         {
             m_lstViewVolume[i].m_vNormal =
@@ -415,12 +400,6 @@ Vector Camera::MouseDir(int nX, int nY)
     if (AURCAMERA_DEBUG)
     {
         AurPrintf("Camera::MouseDir() hit check %d\n", Camera::HitCheck(nX, nY, NULL, NULL));
-#ifdef _XBOX
-        for (int j = 0; j < 4; j++)
-        {
-            AurPrintf("Camera::MouseDir() viewport %d\n", (&m_nViewPortX)[j]);
-        }
-#endif
     }
     GLint aViewport[4];
     for (int i = 0; i < 4; i++)

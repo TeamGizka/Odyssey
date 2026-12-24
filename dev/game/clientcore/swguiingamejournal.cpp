@@ -137,11 +137,7 @@ CSWGuiInGameJournal::CSWGuiInGameJournal(CSWGuiManager* pManager)
     m_vHighlightColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
 #endif
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lblItemDescription.m_pProtoItem;
-#ifdef _XBOX
-    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
-#else
     m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
-#endif
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbxItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
@@ -554,7 +550,7 @@ void CSWGuiInGameJournal::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_B_BUTTON:
         case GUIEVENT_START_BUTTON:
         case GUIEVENT_BACK_BUTTON:
-            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }

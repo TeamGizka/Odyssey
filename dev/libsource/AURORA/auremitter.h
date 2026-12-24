@@ -276,9 +276,6 @@ public:
     int IsMdlNodeTriMesh();
     int IsMdlNodeAABB();
     int IsMdlNodeTrigger();
-#ifdef _XBOX
-    MdlNodeTrigger* AsMdlNodeTrigger();
-#else
     MdlNodeTrigger* AsMdlNodeTrigger()
     {
         if ((m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_TRIGGER)) ==
@@ -286,7 +283,6 @@ public:
             return (MdlNodeTrigger*)this;
         return 0;
     }
-#endif
     Part* InternalCreateInstance(Gob* pGob);
     Part* CreateInstanceDispatch(Gob* pGob);
 
@@ -332,28 +328,12 @@ public:
     unsigned char IsDepthTexture();
 #endif
 
-#ifdef _XBOX
-    unsigned char IsInheriting();
-#else
     unsigned char IsInheriting() { return (unsigned char)m_EmitterFlags.m_bInheriting; }
-#endif
     unsigned char IsBouncing();
-#ifdef _XBOX
-    unsigned char IsInheritingLocal();
-#else
     unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
-#endif
-#ifdef _XBOX
-    unsigned char IsInheritingPart();
-#else
     unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
-#endif
 
-#ifdef _XBOX
-    unsigned char IsRandomOrder();
-#else
     unsigned char IsRandomOrder() { return (unsigned char)m_EmitterFlags.m_bRandomOrder; }
-#endif
 
     void EnablePointToPoint();
     void EnablePointToPointSel();
@@ -615,22 +595,14 @@ void SetEmitterTarget(CAurObject* pObject, char* sEvent, void* pData);
 class FountainEmitter : public PartEmitter
 {
 public:
-#ifdef _XBOX
-    FountainEmitter(MdlNode* pNode);
-#else
     FountainEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
-#endif
     virtual void Update(float);
 };
 
 class ExplosionEmitter : public PartEmitter
 {
 public:
-#ifdef _XBOX
-    ExplosionEmitter(MdlNode* pNode);
-#else
     ExplosionEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
-#endif
     virtual void Update(float);
 };
 
@@ -669,11 +641,7 @@ public:
 class SingleEmitter : public PartEmitter
 {
 public:
-#ifdef _XBOX
-    SingleEmitter(MdlNode* pNode);
-#else
     SingleEmitter(MdlNode* pNode) : PartEmitter(pNode) {}
-#endif
     virtual void Update(float);
 };
 

@@ -734,10 +734,6 @@ BOOL CServerAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
         pRes->AddStructToStruct(&sEventData, pStruct, "EventData", 0xFFFF);
         pRes->WriteFieldINT(&sEventData, (int)m_pEventData, "Value");
         break;
-#ifdef _XBOX
-    case CServerAIMaster::EVENT_ENTERED_TRIGGER: case CServerAIMaster::EVENT_LEFT_TRIGGER: case CServerAIMaster::EVENT_CLOSE_OBJECT: case CServerAIMaster::EVENT_OPEN_OBJECT:
-    case CServerAIMaster::EVENT_DESTROY_OBJECT: case CServerAIMaster::EVENT_UNLOCK_OBJECT: case CServerAIMaster::EVENT_LOCK_OBJECT: case CServerAIMaster::EVENT_DECREMENT_STACKSIZE: return TRUE;
-#endif
     }
     return TRUE;
 }
@@ -1027,11 +1023,7 @@ BOOL CServerAIMaster::LoadEventQueue(CResGFF* pRes, CResStruct* pStruct)
     {
         for (unsigned int i = 0; i < pRes->GetListCount(&lstEvents); i++)
         {
-#ifdef _XBOX
-            CServerAIEventNode* pNode = new CServerAIEventNode();
-#else
             CServerAIEventNode* pNode = new CServerAIEventNode;
-#endif
 
             pRes->GetListElement(&sEvent, &lstEvents, i);
 
@@ -1146,8 +1138,7 @@ void CServerAIMaster::LoadReputationAdjustments()
         }
     }
 }
-#ifndef _XBOX
-void CServerAIMaster::DeleteEventData(unsigned long nEventId, void* pEventData)  // PC 0x004DEF60 GOG 0x004DF080
+void CServerAIMaster::DeleteEventData(unsigned long nEventId, void* pEventData)  // PC 0x004DEF60 GOG 0x004DF080 Xbox 0x001742B0
 {
     if (pEventData != NULL)
     {
@@ -1174,59 +1165,7 @@ void CServerAIMaster::DeleteEventData(unsigned long nEventId, void* pEventData) 
         }
     }
 }
-#endif
 
-#ifdef _XBOX
-
-
-void CServerAIMaster::DeleteEventData(unsigned long nEventId, void* pEventData)  // Xbox 0x001742B0
-{
-    if (pEventData != NULL)
-    {
-        switch (nEventId)
-        {
-        case EVENT_BROADCAST_SAFE_PROJECTILE:
-            delete (CSWSCombatAttackData*)pEventData;
-            return;
-        case EVENT_FEEDBACK_MESSAGE:
-            delete (CSWCCMessageData*)pEventData;
-            return;
-        case EVENT_SPELL_IMPACT:
-        case EVENT_ITEM_ON_HIT_SPELL_IMPACT:
-            delete (CSWSSpellScriptData*)pEventData;
-            return;
-        case EVENT_TIMED_EVENT:
-            g_pVirtualMachine->DeleteScriptSituation(pEventData);
-            return;
-        case EVENT_SIGNAL_EVENT:
-        case EVENT_SUMMON_CREATURE:
-        case EVENT_AREA_TRANSITION:
-            delete (CScriptEvent*)pEventData;
-            return;
-        case EVENT_ENTERED_TRIGGER:
-        case EVENT_LEFT_TRIGGER:
-        case EVENT_REMOVE_FROM_AREA:
-        case EVENT_APPLY_EFFECT:
-        case EVENT_CLOSE_OBJECT:
-        case EVENT_OPEN_OBJECT:
-        case EVENT_PLAY_ANIMATION:
-        case EVENT_DESTROY_OBJECT:
-        case EVENT_UNLOCK_OBJECT:
-        case EVENT_LOCK_OBJECT:
-        case EVENT_REMOVE_EFFECT:
-        case EVENT_ON_MELEE_ATTACKED:
-        case EVENT_DECREMENT_STACKSIZE:
-        case EVENT_SPAWN_BODY_BAG:
-        case EVENT_FORCED_ACTION:
-        case EVENT_BROADCAST_AOO:
-        case EVENT_ABILITY_EFFECT_APPLIED:
-        case EVENT_ACQUIRE_ITEM:
-        case EVENT_CONTROLLER_RUMBLE:
-            return;
-        }
-    }
-}
-#endif
 // PC 0x004DF020 GOG 0x004DF140 Xbox 0x00174370
 void CServerAIMaster::UpdateState()
 {

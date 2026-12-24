@@ -69,24 +69,14 @@ void CSWGuiControl::HideToolTip()
 #endif
 }
 // PC 0x00416EF0 GOG 0x00416F20
-#ifdef _XBOX
-void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent,  // Xbox 0x00333450
-                             const CSWGuiTextParams& cText,
-                             const CSWGuiBorderParams& cBorder)
-#else
 void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent,
                              const CSWGuiTextParams& cText,
                              const CSWGuiBorderParams& cBorder, float fScale)
-#endif
 {
     m_cExtent = cExtent;
     m_cBorder.Initialize(m_cExtent, cBorder);
     CSWGuiExtent cInner = m_cBorder.GetInnerExtent();
-#ifdef _XBOX
-    m_cText.Initialize(cInner, cText);
-#else
     m_cText.Initialize(cInner, cText, fScale);
-#endif
 }
 // PC 0x00416F60 GOG 0x00416F90 Xbox 0x003334B0
 void CSWGuiLabel::Draw(float fElapsed)
@@ -856,9 +846,7 @@ void CSWGuiListBox::HandleInputEvent(int nEvent, int nState)  // PC 0x0041C830 G
 CSWGuiListBox::CSWGuiListBox() : m_lItems(0), m_lItemExtents(0)  // PC 0x0041B830 GOG 0x0041B820 Xbox 0x00336790
 {
     m_nSelectedItem = -1;
-#ifndef _XBOX
     m_nSelectSound = (char)GUISOUND_NONE;
-#endif
     m_nPadding = 0;
     m_pProtoItem = NULL;
 #ifndef _XBOX
@@ -1499,8 +1487,7 @@ void CSWGuiProgressBar::SetStartFromLeft(BOOL bDrawMode)
         SetExtent(m_cExtent);
     }
 }
-#ifndef _XBOX
-// PC 0x00417830 GOG 0x00417860
+// PC 0x00417830 GOG 0x00417860 Xbox 0x00333D60
 void CSWGuiProgressBarReveal::Draw(float fElapsed)
 {
     m_cBorder.Draw(fElapsed);
@@ -1511,7 +1498,6 @@ void CSWGuiProgressBarReveal::Draw(float fElapsed)
         AurGUICloseViewport();
     }
 }
-#endif
 // PC 0x00417890 GOG 0x004178C0
 BOOL CSWGuiScrollBar::GetTopArrowOn()
 {
@@ -2238,12 +2224,10 @@ void CSWGuiButton::HandleInputEvent(int nEvent, int nState)
             CSWGuiPanel* pPanel = pListBox->m_pOwner->AsSWGuiPanel();
             pManager = pPanel->m_pManager;
         }
-#ifdef _XBOX
         else
         {
             EXOXBOXASSERT(0);
         }
-#endif
         if (pManager != NULL)
         {
             pManager->PlayGuiSound(m_nClickSound);
@@ -2765,19 +2749,12 @@ BOOL CSWGuiControl::DisplayToolTip()
     return TRUE;
 }
 
-#ifdef _XBOX
-void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto)  // Xbox 0x00334210
-{
-    Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams);
-}
-#else
 void CSWGuiLabel::Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto,  // PC 0x00418480 GOG 0x004184B0
                              float fScale)
 {
     Initialize(cExtent, pProto->m_cText.m_cParams, pProto->m_cBorder.m_cParams,
                fScale);
 }
-#endif
 // PC 0x004184B0 GOG 0x004184E0
 void CSWGuiLabel::SetEnabled(BOOL bEnabled)
 {
@@ -3140,8 +3117,7 @@ void CSWGuiProgressBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418AF0
     m_cFill.SetExtent(cFill);
 }
 
-#ifndef _XBOX
-// PC 0x00418BE0 GOG 0x00418BD0
+// PC 0x00418BE0 GOG 0x00418BD0 Xbox 0x00334A20
 void CSWGuiProgressBarReveal::SetExtent(const CSWGuiExtent& cExtent)
 {
     CSWGuiExtent cFill = cExtent;
@@ -3176,7 +3152,6 @@ void CSWGuiProgressBarReveal::SetExtent(const CSWGuiExtent& cExtent)
     }
     m_cFill.SetExtent(cFill);
 }
-#endif
 void CSWGuiScrollBar::SetExtent(const CSWGuiExtent& cExtent)  // PC 0x00418D10 GOG 0x00418D00 Xbox 0x00334B60
 {
     m_cExtent = cExtent;

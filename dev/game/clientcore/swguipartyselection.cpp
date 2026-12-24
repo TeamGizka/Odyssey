@@ -121,20 +121,12 @@ void CSWGuiPartySelection::OnToggled(CSWGuiControl* pControl)
 #endif
             {
                 m_nSelectedCount--;
-#ifdef _XBOX
-                pButton->m_bIsSelected = 0;
-#else
                 pButton->SetSelected(FALSE);
-#endif
             }
             else if (m_nSelectedCount < MAX_SELECTED_NPCS)
             {
                 m_nSelectedCount++;
-#ifdef _XBOX
-                pButton->m_bIsSelected = 1;
-#else
                 pButton->SetSelected(TRUE);
-#endif
             }
 #ifdef _XBOX
             SetAddRemoveLabel(pButton->m_bIsSelected == 0);
@@ -204,10 +196,8 @@ void CSWGuiPartySelection::OnDone(CSWGuiControl* pControl)
         {
             AcceptParty(FALSE);
             g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#ifndef _XBOX
             g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection = 0;
             SetToBeRemoved(TRUE);
-#endif
         }
         else if (nSelectable > 0)
         {
@@ -371,9 +361,7 @@ void CSWGuiPartySelection::OnPanelRemoved()
 #endif
     m_bPlaySound = FALSE;
     m_bAllowCancel = FALSE;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 
 // PC 0x0071E000 GOG 0x0071DDB0 Xbox 0x000F07E0
@@ -545,7 +533,7 @@ void CSWGuiPartySelection::AcceptParty(BOOL bCancelled)
     m_bForcedNPC = FALSE;
 #ifdef _XBOX
     if (!m_bSwitchingPanel &&
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+        g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
 #else
     if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
 #endif
@@ -576,9 +564,7 @@ void CSWGuiPartySelection::ConfirmPartySelection(CSWGuiControl*)
     {
         AcceptParty(FALSE);
         g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#ifndef _XBOX
         g_pAppManager->GetClientExoApp()->GetInGameGui()->m_pPartySelection = 0;
-#endif
         SetToBeRemoved(TRUE);
     }
 }

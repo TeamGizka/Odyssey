@@ -7,8 +7,8 @@
 #include "clientoptions.h"
 #include "nwrules.h"
 #include "twodimarrays.h"
-#include "swguioptions.h"
 #include "guiingame.h"
+#include "swguioptions.h"
 #ifndef _XBOX
 // PC 0x0074C680 GOG 0x0074C4C0
 void CSWGuiTitleMusic::OnPlayPicked(CSWGuiControl* pControl)

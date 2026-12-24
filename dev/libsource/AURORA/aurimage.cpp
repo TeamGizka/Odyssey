@@ -206,15 +206,9 @@ void ImageGammaCorrect(int nWidth, int nHeight, int nBPP, unsigned char* pImage,
         for (i = 0; i < nSize; i++)
         {
             float fInverse = 1.0f / fGamma;
-#ifdef _XBOX
-            pImage[i] =
-                (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
-                                255.0f);
-#else
             pImage[i] =
                 (unsigned char)(pow(pImage[i] / 255.0f, fInverse) *
                                 255.0);
-#endif
         }
     }
 }
@@ -668,15 +662,6 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     {
         return 1.0f;
     }
-#ifdef _XBOX
-
-    nPixels = nWidth * nHeight;
-    fSum = 0.0f;
-    for (i = 0; i < nPixels; i++)
-    {
-        fSum += pImage[nBPP * i + 3] / 255.0f;
-    }
-#else
     fSum = 0.0f;
     nPixels = nWidth * nHeight;
     i = 0;
@@ -695,7 +680,6 @@ float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight,
     {
         fSum += pImage[nBPP * i + 3] / 255.0f;
     }
-#endif
     return fSum / nPixels;
 }
 // PC 0x00474640 GOG 0x004747D0 Xbox 0x003163B0
@@ -863,13 +847,7 @@ void ImageFillAlpha(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
                 vPixel.m_fY = fPixelGreen / 255.0f;
                 vPixel.m_fZ = fPixelBlue / 255.0f;
                 float fAlpha = fPixelAlpha / 255.0f;
-#ifdef _XBOX
-
-                Vector vResult;
-                vResult = fAlpha * vPixel + (1.0f - fAlpha) * vColor;
-#else
                 Vector vResult = fAlpha * vPixel + (1.0f - fAlpha) * vColor;
-#endif
                 int nRed, nGreen, nBlue;
                 roundToInt(nRed, vResult.m_fX * 255.0f);
                 roundToInt(nGreen, vResult.m_fY * 255.0f);

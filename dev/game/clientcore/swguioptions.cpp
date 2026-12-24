@@ -107,7 +107,7 @@ CSWGuiOptionsMain::CSWGuiOptionsMain(CSWGuiManager* pManager)
     m_lbDescription.m_nSelectSound = CSWGuiManager::GUISOUND_ENTERED_DEFAULT;
     StopLoadFromLayout();
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbDescription.m_pProtoItem;
-    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
+    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     m_btnOptions[0].AddEvent(GUIEVENT_A_BUTTON, this,
                              (CSWGuiHandler)&CSWGuiOptionsMain::OnGameplayOpt);
     m_btnOptions[1].AddEvent(GUIEVENT_A_BUTTON, this,
@@ -1141,11 +1141,7 @@ void CSWGuiOptionsSound::OnMoveVolumeSlider(CSWGuiControl* pControl)  // Xbox 0x
 {
     int nMax = pControl->AsSlider()->m_nMaxValue;
     int nValue = pControl->AsSlider()->m_nCurValue;
-#ifdef _XBOX
-    float fVolume = (float)nValue / (float)nMax;
-#else
     float fVolume = (double)nValue / (double)nMax;
-#endif
     if (pControl == &m_sldMusic)
     {
         g_pExoSound->SetMusicVolume(fVolume, FALSE);
@@ -1867,12 +1863,8 @@ void CSWGuiOptionsMain::HandleInputEvent(int nEvent, int nState)
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
             g_pAppManager->GetClientExoApp()->EnableMainMenuIdleTimer();
             m_pManager->PopModalPanel();
-#ifdef _XBOX
-            m_pManager->RemovePanel(this);
-#else
             m_bDeferredRemoval = 0;
             m_nExitState = EXITSTATE_DELETE;
-#endif
             ClosePanel();
             break;
         case GUIEVENT_RIGHT_STICK_UP:

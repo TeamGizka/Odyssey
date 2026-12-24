@@ -17,9 +17,7 @@
 // PC 0x00765CF0 GOG 0x00765CE0 Xbox 0x00140550
 void CSWGuiSkillsCharGen::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->GetClientExoApp()->ShowTutorialWindow(TUTORIAL_ENTER_SKILL_SCREEN_CHAR_GEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
@@ -71,14 +69,6 @@ void CSWGuiSkillsCharGen::OnExitPointsButton(CSWGuiControl* pControl)
 // PC 0x00767AF0 GOG 0x00767910 Xbox 0x00142700
 void CSWGuiSkillsCharGen::OnMinusButton()
 {
-#ifdef _XBOX
-    if (m_pCreature->m_pStats->GetSkillRank((unsigned short)m_nSelected) ==
-        m_aStartRank[m_nSelected])
-    {
-        return;
-    }
-    CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
-#else
     CSWCLevelUpStats* pStats = m_pCreature->m_pStats;
 
     if (pStats->GetSkillRank((unsigned short)m_nSelected) ==
@@ -86,7 +76,6 @@ void CSWGuiSkillsCharGen::OnMinusButton()
     {
         return;
     }
-#endif
     pStats->DecreaseSkillRank((unsigned short)m_nSelected,
                               m_aStartRank[m_nSelected]);
     CSWCLevelUpStats* pCurrentStats = m_pCreature->m_pStats;
@@ -417,13 +406,9 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
         }
         {
             CExoString sRank(m_pCreature->GetStats()->GetSkillRank(i));
-#ifdef _XBOX
-            m_btnPoints[i].m_cText.m_cParams.SetText(sRank);
-#else
             CSWGuiButton* pButton = &m_btnPoints[i];
             CSWGuiTextParams* pParams = &pButton->m_cText.m_cParams;
             pParams->SetText(sRank);
-#endif
         }
 #ifdef _XBOX
         if (m_bLevelUp != 0)
@@ -488,20 +473,12 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
 {
     m_pCreature = pCreature;
     m_bLevelUp = bLevelUp;
-#ifdef _XBOX
-    m_bAllSkills = !bLevelUp ||
-        (pCreature->GetServerCreature()->m_pStats->m_bIsPC &&
-         g_pAppManager->GetServerExoApp() &&
-         g_pAppManager->GetServerExoApp()->GetPartyTable() &&
-         g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == NPC_PLAYER);
-#else
     CAppManager* pAppManager;
     m_bAllSkills = !bLevelUp ||
         (pCreature->GetServerCreature()->m_pStats->m_bIsPC &&
          (pAppManager = g_pAppManager)->GetServerExoApp() &&
          pAppManager->GetServerExoApp()->GetPartyTable() &&
          g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nControlledNPC == NPC_PLAYER);
-#endif
     m_bDroid = m_pCreature->m_pStats->m_nRace == CSWRace::CRACE_DROID;
     unsigned char nClass = m_pCreature->m_pStats->GetClass(
         m_pCreature->m_pStats->GetNumClasses() - 1);
@@ -645,11 +622,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
     m_sDescription[7] = g_pRules->m_lstSkills[7].GetDescriptionText();
 #endif
     StopLoadFromLayout();
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, static_cast<CSWGuiLabel*>(m_lbDescription.m_pProtoItem), 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, static_cast<CSWGuiLabel*>(m_lbDescription.m_pProtoItem));
-#endif
     m_nSelected = 0;
     for (int i = 0; i < 8; i++)
     {

@@ -70,13 +70,8 @@ void CSWMiniGame::SetClipDist(float fNear, float fFar)
 {
     if (fNear > fFar)
     {
-#ifdef _XBOX
-        m_fNearClip = fFar;
-        m_fFarClip = fNear;
-#else
         m_fFarClip = fNear;
         m_fNearClip = fFar;
-#endif
     }
     else if (fNear < fFar)
     {
@@ -1285,13 +1280,8 @@ BOOL CSWMiniGame::HitCheckBullet(CAurObject* pBullet, CAurObject* pTarget,
         pHit->m_vSoundPosition = DefaultHitInfo.m_vOutputPosition;
         pHit->OnHitBullet(FALSE);
 
-#ifdef _XBOX
-        if (!g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("505OND") &&
-            !g_pAppManager->m_pClientExoApp->GetModule()->GetModuleTitle().CompareNoCase("module000"))
-#else
         if (!g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("505OND") &&
             !g_pAppManager->GetClientExoApp()->GetModule()->GetModuleTitle().CompareNoCase("module000"))
-#endif
         {
             if (pBullet->PlayAnimation("explode", 1.0f, 3, 0.0f))
             {

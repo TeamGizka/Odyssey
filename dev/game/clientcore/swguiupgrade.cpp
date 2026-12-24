@@ -145,7 +145,7 @@ CSWGuiUpgradeSelection::CSWGuiUpgradeSelection(CSWGuiManager* pManager, OBJECT_I
     InitControl(m_lblY, "LBL_Y", TRUE);
     StopLoadFromLayout();
     m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent,
-                                (CSWGuiLabel*)m_lbDescription.m_pProtoItem);
+                                (CSWGuiLabel*)m_lbDescription.m_pProtoItem, 1.0f);
 #else
     InitControl(m_btnBack, "BTN_BACK", TRUE);
     InitControl(m_btnUpgradeitems, "BTN_UPGRADEITEMS", TRUE);
@@ -402,11 +402,7 @@ CSWGuiUpgradeItemSelect::CSWGuiUpgradeItemSelect(CSWGuiManager* pManager)
     InitControl(m_btnBack, "BTN_BACK", TRUE);
 #endif
     StopLoadFromLayout();
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDescription.m_pProtoItem, 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDescription.m_pProtoItem);
-#endif
     m_pUpgradePanel = new CSWGuiUpgrade(pManager);
     m_pUpgradePanel->m_pItemSelect = this;
 #ifndef _XBOX
@@ -520,11 +516,7 @@ void CSWGuiUpgradeSelection::OnItemSelected(CSWGuiControl* pControl)
         CSWUpgradeItemEntry* pEntry = (CSWUpgradeItemEntry*)pControl;
         if (pEntry->m_oidItem != OBJECT_INVALID)
         {
-#ifdef _XBOX
             CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEntry->m_oidItem);
-#else
-            CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(pEntry->m_oidItem);
-#endif
             if (pItem != NULL)
             {
                 int nType = pItem->GetUpgradableType(pTable);
@@ -536,14 +528,7 @@ void CSWGuiUpgradeSelection::OnItemSelected(CSWGuiControl* pControl)
         }
     }
 }
-#ifdef _XBOX
-static inline CAurScene* GetAurScene(CSWGuiScene* pGuiScene)
-{
-    return pGuiScene->m_pScene;
-}
-#else
 #define GetAurScene(pGuiScene) ((pGuiScene)->m_pScene)
-#endif
 CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00730970 Xbox 0x00119B00
     : CSWGuiPanel(pManager)
 {
@@ -638,11 +623,7 @@ CSWGuiUpgrade::CSWGuiUpgrade(CSWGuiManager* pManager)  // PC 0x00730C60 GOG 0x00
     m_cSlotName.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_UPGRADE_BORDER;
     m_cProperty.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_UPGRADE_BORDER;
     m_lbItems.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_UPGRADE_BORDER;
-#ifndef _XBOX
     m_cDescription.Initialize(m_lbDesc.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
-#else
-    m_cDescription.Initialize(m_lbDesc.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDesc.m_pProtoItem);
-#endif
     CSWGuiButton* pProto = (CSWGuiButton*)m_lbItems.m_pProtoItem;
     pProto->m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_BLUE;
     pProto->m_cHilite.m_cParams.m_vColor = CGuiInGame::COLOR_YELLOW;
@@ -708,14 +689,10 @@ void CSWGuiUpgrade::OnUpgradeSelected(CSWGuiControl* pControl)
         int nCrystalRow = pEntry->m_nUpgradeIndex;
         m_pCrystalTable->GetCExoStringEntry(nCrystalRow, sColumn, &sTemplate);
         CSWSItem* pItem = new CSWSItem(OBJECT_INVALID);
-#ifndef _XBOX
         {
             CResRef resTemplate(sTemplate);
             pItem->LoadFromTemplate(resTemplate);
         }
-#else
-        pItem->LoadFromTemplate(sTemplate);
-#endif
         pItem->SetPossessor(pServer->GetPlayerCreatureId(), FALSE, FALSE, OBJECT_INVALID);
         pItem->SetIdentified(TRUE);
         int nUpgrades = m_pSelectedItem->m_nUpgrades;
@@ -1292,9 +1269,7 @@ void CSWGuiUpgrade::OnPanelRemoved()
         }
     }
     m_aItemsTaken.num = 0; m_aItemsAdded.num = 0;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x00729E50 GOG 0x00729B60 Xbox 0x00113880
 void CSWGuiCreateItem::OnControlStoreAButton(CSWGuiControl* pControl)
@@ -1763,7 +1738,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     StopLoadFromLayout();
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
-    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
+    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     CSWGuiListBox* pStoreItems = &m_lbxShopItems;
     pStoreItems->m_bShowScrollBar = 1;
     SetActiveControl(pStoreItems, FALSE);
@@ -1967,11 +1942,7 @@ void CSWGuiUpgrade::GetArmorModelAndTextureResRef(
     {
         sTexture.Format("%s%02d", sTexture.CStr(), nTexture);
         if (!g_pExoResMan->Exists(sTexture, RESTYPE_TGA) &&
-#ifdef _XBOX
-            !g_pExoResMan->Exists(sTexture, 3006))
-#else
             !g_pExoResMan->Exists(sTexture, RESTYPE_TPC))
-#endif
         {
             sTexture.Format("%s%02d", sModel.CStr(), 1);
         }
@@ -2763,9 +2734,7 @@ void CSWGuiUpgradeItemSelect::OnPanelAdded()
             BuildUpgradeList();
             m_lbItems.SetSelectedControl(0, FALSE);
             SetActiveControl(&m_lbItems, FALSE);
-#ifndef _XBOX
             CSWGuiPanel::OnPanelAdded();
-#endif
         }
     }
     else
@@ -2793,11 +2762,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams->SetPulsingAlpha(TRUE, TRUE, FALSE);
     pParams = &m_cIconBorder.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("UIBIT_EQP_ITM1"); CResRef cEdge(""); CResRef cCorner(""); *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         if (!bSlotEntry)
             pParams->m_vColor = CGuiInGame::COLOR_UPGRADE_BORDER;
         else
@@ -2805,11 +2770,7 @@ void CSWUpgradeItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     }
     pParams = &m_cIconHilite.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("UIBIT_EQP_ITM1"); CResRef cEdge(""); CResRef cCorner(""); *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         if (!bSlotEntry)
             pParams->m_vColor = CGuiInGame::COLOR_UPGRADE_TEXT;
         else
@@ -3192,12 +3153,8 @@ BOOL CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
     case 3:
         if (pCreature->GetClientCreature() != NULL)
         {
-#ifdef _XBOX
-            if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot) &&
-#else
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot,
                                                                   0xFF) &&
-#endif
                 pCreature->CanUseItem(pItem, FALSE, TRUE))
                 bResult = TRUE;
             else
@@ -3215,12 +3172,8 @@ BOOL CSWGuiCreateItem::CheckBreakdownFilter(CSWSItem* pItem,
         }
         if (pCreature->GetClientCreature() != NULL)
         {
-#ifdef _XBOX
-            if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot) &&
-#else
             if (pCreature->GetClientCreature()->IsLeaderUsableItem(pItem, nSlot,
                                                                   0xFF) &&
-#endif
                 pCreature->CanUseItem(pItem, FALSE, TRUE))
                 bResult = FALSE;
         }
@@ -3253,9 +3206,7 @@ void CSWGuiCreateItem::OnPanelAdded()
     InitializeStoreType();
     SetItemList();
     PopulateStore();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     ShowBuyGUI();
 }
 // PC 0x0072C130 GOG 0x0072BE40 Xbox 0x00111F10
@@ -3967,9 +3918,7 @@ void CSWGuiCreateItem::OnPanelRemoved()
     }
     if (m_pUpgradeSelection != NULL)
         m_pUpgradeSelection->PopulateItemList();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 
 // PC 0x007263D0 GOG 0x007260E0 Xbox 0x0010C8E0
@@ -4089,9 +4038,7 @@ void CSWGuiSwoopUpgrade::OnPanelRemoved()
         }
     }
     m_aItemsTaken.num = 0; m_aItemsAdded.num = 0;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x007266C0 GOG 0x007263D0 Xbox 0x0010F000
 void CSWGuiSwoopUpgrade::UpdateItems()
@@ -4719,7 +4666,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     StopLoadFromLayout();
 
     CSWGuiLabel* pProtoLabel = (CSWGuiLabel*)m_lbxDescription.m_pProtoItem;
-    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel);
+    m_lblDescription.Initialize(pProtoLabel->m_cExtent, pProtoLabel, 1.0f);
     CSWGuiListBox* pStoreItems = &m_lbxShopItems;
     CSWGuiListBox* pInventoryItems = &m_lbxInventoryItems;
     pStoreItems->m_bShowScrollBar = 1;
@@ -4888,14 +4835,12 @@ void CSWGuiCreateItem::DeleteItemEntries()
         lStoreEntries[i] = NULL;
     }
     lStoreEntries.num = 0;
-#ifndef _XBOX
     for (int i = 0; i < lInventoryEntries.num; i++)
     {
         delete lInventoryEntries[i];
         lInventoryEntries[i] = NULL;
     }
     lInventoryEntries.num = 0;
-#endif
 }
 // PC 0x007275A0 GOG 0x007272B0 Xbox 0x00112620
 void CSWGuiUpgrade::OnPanelAdded()
@@ -4957,7 +4902,6 @@ void CSWGuiUpgrade::OnPanelAdded()
         }
         for (int i = 0; i < m_pCrystalTable->GetNumRows(); i++)
         {
-#ifndef _XBOX
             if (m_pCrystalTable->GetCExoStringEntry(i, sColumn, &sModel)
                 && sModel.CompareNoCase(m_pSelectedItem->m_sTag)
                 && m_pCrystalTable->GetCExoStringEntry(i, "Template", &sTemplate))
@@ -4967,18 +4911,6 @@ void CSWGuiUpgrade::OnPanelAdded()
                 m_apItemEntries[UPGRADE_SLOT_COLOR_CRYSTAL]->LoadFromTemplate(cTemplate);
                 break;
             }
-#else
-            if (m_pCrystalTable->GetCExoStringEntry(i, sColumn, &sModel)
-                && sModel.CompareNoCase(m_pSelectedItem->m_sTag))
-            {
-                if (m_pCrystalTable->GetCExoStringEntry(i, "Template", &sTemplate))
-                {
-                    m_apItemEntries[UPGRADE_SLOT_COLOR_CRYSTAL] = new CSWSItem(OBJECT_INVALID);
-                    m_apItemEntries[UPGRADE_SLOT_COLOR_CRYSTAL]->LoadFromTemplate(sTemplate);
-                    break;
-                }
-            }
-#endif
         }
         pLabels = m_aUpgradeLabels3Ls;
         break;
@@ -5012,12 +4944,8 @@ void CSWGuiUpgrade::OnPanelAdded()
     }
     int nSlots = nSlotCount;
     CExoString sTemplate;
-#ifdef _XBOX
-    BOOL abAvailable[NUM_UPGRADE_SLOTS] = {0, 0, 0, 0, 0, 0};
-#else
     BOOL abAvailable[NUM_UPGRADE_SLOTS];
     memset(abAvailable, 0, sizeof(abAvailable));
-#endif
     int nSlot;
     for (nSlot = 0; nSlot < nSlots; nSlot++)
     {
@@ -5040,12 +4968,8 @@ void CSWGuiUpgrade::OnPanelAdded()
             if (m_pSelectedItem->m_anUpgradeSlot[nSlot] == i)
             {
                 m_apItemEntries[nSlot] = new CSWSItem(OBJECT_INVALID);
-#ifndef _XBOX
                 CResRef cTemplate(sTemplate);
                 m_apItemEntries[nSlot]->LoadFromTemplate(cTemplate);
-#else
-                m_apItemEntries[nSlot]->LoadFromTemplate(sTemplate);
-#endif
                 CSWSItem* pUpgradeItem = m_apItemEntries[nSlot];
                 pUpgradeItem->m_anUpgradeSlot[nSlot] = i;
             }
@@ -5054,12 +4978,8 @@ void CSWGuiUpgrade::OnPanelAdded()
                      m_pSelectedItem->m_anUpgradeSlot[UPGRADE_SLOT_POWER_CRYSTAL_2] == i)
             {
                 m_apItemEntries[UPGRADE_SLOT_POWER_CRYSTAL_2] = new CSWSItem(OBJECT_INVALID);
-#ifndef _XBOX
                 CResRef cTemplate(sTemplate);
                 m_apItemEntries[UPGRADE_SLOT_POWER_CRYSTAL_2]->LoadFromTemplate(cTemplate);
-#else
-                m_apItemEntries[UPGRADE_SLOT_POWER_CRYSTAL_2]->LoadFromTemplate(sTemplate);
-#endif
                 CSWSItem* pUpgradeItem = m_apItemEntries[UPGRADE_SLOT_POWER_CRYSTAL_2];
                 pUpgradeItem->m_anUpgradeSlot[UPGRADE_SLOT_POWER_CRYSTAL_2] = i;
             }
@@ -5072,12 +4992,8 @@ void CSWGuiUpgrade::OnPanelAdded()
                     CGameObject* pObject = g_pAppManager->GetServerExoApp()->GetGameObject(oidItem);
                     CSWSItem* pItem = pObject != NULL ? pObject->AsSWSItem() : 0;
                     EXOXBOXASSERT(pItem);
-#ifdef _XBOX
-                    if (pObject->AsSWSItem()->m_nUpgradeLevel <= m_pSelectedItem->m_nUpgradeLevel)
-#else
                     int nUpgradeLevel = pObject->AsSWSItem()->m_nUpgradeLevel;
                     if (nUpgradeLevel <= m_pSelectedItem->m_nUpgradeLevel)
-#endif
                     {
                         pLabels[nSlot].m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
                         abAvailable[nSlot] = TRUE;
@@ -5388,9 +5304,7 @@ void CSWGuiCreateMedicalItem::OnPanelRemoved()
         if (pItem != NULL)
             delete pItem;
     }
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x007283A0 GOG 0x007280B0 Xbox 0x0011D250
 void CSWGuiCreateMedicalItem::HandleInputEvent(int nEvent, int nState)
@@ -5964,9 +5878,7 @@ void CSWGuiSwoopUpgrade::OnPanelAdded()
     }
     UpdateItems();
     SetActiveControl(&m_cAssemble, FALSE);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x0072E0B0 GOG 0x0072DDC0
 void CSWGuiUpgradeSelection::OnPanelAdded()
@@ -5980,11 +5892,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
     }
     CSWSItem* pItem;
     if (m_oidItem != OBJECT_INVALID &&
-#ifdef _XBOX
         (pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(m_oidItem)) != 0)
-#else
-        (pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(m_oidItem)) != 0)
-#endif
     {
         int nType = pItem->GetUpgradableType(pTable);
         m_pItemSelect->m_nUpgradeType = nType;
@@ -6006,9 +5914,7 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
         m_btnCreateitems.SetVisible(FALSE);
 #endif
     }
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 #ifndef _XBOX
 // PC 0x0072E200 GOG 0x0072DF10
@@ -6105,8 +6011,6 @@ void CSWGuiCreateMedicalItem::OnPanelAdded()
         g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nItemChemical = 0;
     InitializeStoreType();
     PopulateStore();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     ShowBuyGUI();
 }

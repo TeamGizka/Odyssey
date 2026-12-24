@@ -3,6 +3,10 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#ifndef _XBOX
+#include <GL/glu.h>
+#endif
+#include "aurrendergl.h"
 
 float DeltaT = 0.1f;
 
@@ -151,6 +155,63 @@ char* keysdown()
 #endif
     return sKeys;
 }
+
+#ifdef _XBOX
+int g_bConsoleLineVisible;
+char g_sConsoleLine[512];
+
+void AurPostConsoleLine()
+{
+    char sLine[1024];
+    sLine[0] = 0;
+    if (g_bConsoleLineVisible)
+    {
+        sprintf(sLine, "> %s", g_sConsoleLine);
+        AurPostString(sLine, 0, 0, -5.0f);
+    }
+}
+#endif
+
+extern int g_nScreenWidth;
+extern int g_nScreenHeight;
+
+// Dead code: not in the PC executable
+void Reshape(int nWidth, int nHeight)
+{
+    g_nScreenWidth = nWidth;
+    g_nScreenHeight = nHeight;
+    if (nWidth < 1)
+        nWidth = 1;
+    if (nHeight < 1)
+        nHeight = 1;
+    if (nWidth == 1 || nHeight == 1)
+        return;
+#ifdef _XBOX
+    GLRender::ResetViewPort(0, 0, nWidth, nHeight);
+    GLRender::cm_dwCurrentTransformState = 0;
+    GLRender::LoadMatrixIdentity();
+    GLRender::SetPerspectiveTransform(ViewAngle, (double)nWidth / nHeight, clipnear, clipfar);
+    GLRender::cm_dwCurrentTransformState = 2;
+    GLRender::LoadMatrixIdentity();
+#else
+    glViewport(0, 0, nWidth, nHeight);
+    glMatrixMode(transformTranslationTable[0]);
+    glLoadIdentity();
+    gluPerspective(ViewAngle, (float)nWidth / nHeight, clipnear, clipfar);
+    glMatrixMode(transformTranslationTable[2]);
+    glLoadIdentity();
+#endif
+}
+
+// Dead code: not in the PC executable
+char* reshape(char* sArguments)
+{
+    static char sResult[256];
+    Reshape(g_nScreenWidth, g_nScreenHeight);
+    sprintf(sResult, "win=%dx%d fov=%2.0f clip=%4.3f,%4.1f", g_nScreenWidth, g_nScreenHeight, ViewAngle, clipnear, clipfar);
+    return sResult;
+}
+
 class Binding
 {
 public:
@@ -167,9 +228,7 @@ class TimeTrigger
 {
 public:
     TimeTrigger(float fTime, char* sCommand);
-#ifndef _XBOX
     ~TimeTrigger();
-#endif
 
     float m_fTime;
     char m_sCommand[256];
@@ -215,7 +274,6 @@ TimeTrigger::TimeTrigger(float fTime, char* sCommand)
     }
     timetriggers.Insert(this, i);
 }
-#ifndef _XBOX
 // Dead code: not in the PC executable
 TimeTrigger::~TimeTrigger()
 {
@@ -231,7 +289,6 @@ void DoTimeTriggers()
         delete timetriggers[0];
     }
 }
-#endif
 
 // Dead code: not in the PC executable
 char* at(char* sArguments)
@@ -282,6 +339,18 @@ char* at(char* sArguments)
 }
 
 #ifdef _XBOX
+void AurFlushPostedStrings()  // Xbox 0x002DA520
+{
+    GLRender::cm_dwCurrentTransformState = 1;
+    GLRender::LoadMatrixIdentity();
+    GLRender::cm_dwCurrentTransformState = 1;
+    g_pD3DDevice->SetTransform(D3DTS_VIEW, GLRender::cm_pViewStack->GetTop());
+    GLRender::cm_dwCurrentTransformState = 2;
+    AurPostConsoleLine();
+    AurRenderStrings();
+    g_pD3DDevice->Present(NULL, NULL, NULL, NULL);
+}
+
 char* bind(char* sArguments)
 {
     static char sResult[256];

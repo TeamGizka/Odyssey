@@ -1113,13 +1113,6 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
 {
     float fScale = 1.0f;
 
-#ifdef _XBOX
-    while (!pModel->m_lAnimations.Contains(pAnimation))
-    {
-        fScale *= pModel->m_fAnimationScale;
-        pModel = pModel->m_pSuperModel;
-    }
-#else
     while (1)
     {
         int nFound = 0;
@@ -1139,7 +1132,6 @@ float FindAnimScale(Model* pModel, Animation* pAnimation)
         fScale *= pModel->m_fAnimationScale;
         pModel = pModel->m_pSuperModel;
     }
-#endif
 
     return fScale;
 }
@@ -1948,11 +1940,7 @@ void Gob::Animate(float fTimeStep)  // PC 0x004B75D0 GOG 0x004B76E0 Xbox 0x00327
                     if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
                     {
                         OOAnimRun* pOutOfOrder = (OOAnimRun*)pRun;
-#ifdef _XBOX
-                        delete pOutOfOrder;
-#else
                         delete[] pOutOfOrder->m_pDeltaValues; delete[] pOutOfOrder->m_pStartValues; pOutOfOrder->m_pDeltaValues = 0; pOutOfOrder->m_pStartValues = 0; delete pRun;
-#endif
                     }
                     else
                         delete pRun;
@@ -2359,14 +2347,6 @@ bool Gob::CheckEventCallBack(float fDelay, bool bRepeat)
 }
 #endif
 
-#ifdef _XBOX
-CustomAnimation::CustomAnimation()
-{
-    m_pTree = 0;
-    m_pOutOfOrderRun = 0;
-    m_bDeactivated = false;
-}
-#endif
 
 #ifdef _XBOX
 void Gob::DoEvent(char* sEvent, void* pData)  // Xbox 0x00327A90

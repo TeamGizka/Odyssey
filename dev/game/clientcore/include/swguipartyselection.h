@@ -112,12 +112,7 @@ public:
     void OnToggled(CSWGuiControl* pControl);
     void OnDone(CSWGuiControl* pControl);
     void OnEnter(CSWGuiControl* pControl);
-#ifdef _XBOX
-    // PC 0x005EE1C0 GOG 0x005EE1A0
     void OnExit(CSWGuiControl* pControl);
-#else
-    void OnExit(CSWGuiControl* pControl);
-#endif
 
     int m_nInputClass;
     int m_nSelectedCount;

@@ -648,7 +648,6 @@ BOOL CClientExoApp::GetViewTriggers()
 {
     return m_pcExoAppInternal->GetViewTriggers();
 }
-#ifndef _XBOX
 BOOL CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // PC 0x00638AB0 GOG 0x006389A0
                                   const CExoString& sLoadMusic,
                                   const CExoString& sLoadScreen, unsigned long nPlayerId)
@@ -656,7 +655,6 @@ BOOL CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule
     return m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen,
                                              nPlayerId);
 }
-#endif
 void CClientExoApp::SetEventDescriptions()  // PC 0x00638AC0 GOG 0x006389B0
 {
     m_pcExoAppInternal->SetEventDescriptions();
@@ -836,7 +834,6 @@ void CClientExoApp::RestartMoviesIfNecessary()  // PC 0x00638BD0 GOG 0x00638AC0
     m_pcExoAppInternal->RestartMoviesIfNecessary();
 }
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 void CClientExoApp::PauseMovie()
 {
@@ -848,7 +845,6 @@ void CClientExoApp::UnpauseMovie()
 {
     m_pcExoAppInternal->UnpauseMovie();
 }
-#endif
 
 // Dead code: not in the PC executable
 void CClientExoApp::SetSendAreaLoadedMessageAfterMovie()
@@ -1035,13 +1031,11 @@ OBJECT_ID CClientExoApp::ServerToClientObjectId(OBJECT_ID oidServer)
     return m_pcExoAppInternal->ServerToClientObjectId(oidServer);
 }
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 int CClientExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return g_pAppManager->GetServerExoApp()->DebugValidatePath(oidCreature, bTempWayPoints);
 }
-#endif
 
 // Dead code: not in the PC executable
 int CClientExoApp::DebugValidatePath_Point(CSWSArea* pArea, Vector vPoint)
@@ -1964,12 +1958,6 @@ void CClientExoApp::RemoveMoveToModuleMovies()
     m_pcExoAppInternal->m_aMoveToModuleMovies.RemoveAll(FALSE);
 }
 
-#ifdef _XBOX
-BOOL CClientExoApp::ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound)  // Xbox 0x0001AD80
-{
-    return m_pcExoAppInternal->ChangeCharacterToNextLivingPartyMember(bCheckDead, bPlaySound);
-}
-#endif
 
 #ifdef _XBOX
 
@@ -1979,12 +1967,3 @@ void CClientExoApp::SetMissingFilePending(BOOL bPending)  // Xbox 0x0001AFC0
 }
 #endif
 
-#ifdef _XBOX
-
-void CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // Xbox 0x0001A680
-                                  const CExoString& sLoadMusic,
-                                  const CExoString& sLoadScreen, unsigned long nPlayerId)
-{
-    m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen, nPlayerId);
-}
-#endif

@@ -456,12 +456,8 @@ void CSWGuiKeyMapButton::SetDescription(const CExoString& sDescription)
         C2DA* pTable = p2DArrays->m_pKeymap;
         pTable->GetINTEntry(sDescription, sColumn, &m_nDescStrRef);
     }
-#ifndef _XBOX
     m_nToolTipStrRef = m_nDescStrRef;
-#endif
-#ifndef _XBOX
     m_btnKey.m_nToolTipStrRef = m_nDescStrRef;
-#endif
     {
         CExoString sColumn("Page");
         CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
@@ -763,8 +759,6 @@ CSWGuiKeyMapButton::CSWGuiKeyMapButton(CSWGuiInGameOptKeyMappings* pParent)
     m_nFilterFlags = 0;
     m_nSortPos = -1;
     m_btnKey.m_pOwner = pParent;
-#ifndef _XBOX
     m_btnKey.m_pParent = this;
-#endif
     AddChildControl(m_btnKey.AsButton());
 }

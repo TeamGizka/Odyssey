@@ -481,8 +481,7 @@ void CVirtualMachineStack::SetStackPointer(int nStackPointer)
         m_nStackPointer = nStackPointer;
     }
 }
-#ifndef _XBOX
-int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // PC 0x0061DEB0 GOG 0x0061DE80
+int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // PC 0x0061DEB0 GOG 0x0061DE80 Xbox 0x0016BA20
 {
     char* pNCSData;
     unsigned long nNCSSize;
@@ -590,7 +589,6 @@ int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // PC 0x0061D
 #endif
     return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
 }
-#endif
 int CVirtualMachineInternal::SetUpScriptSituation(  // PC 0x0061E030 GOG 0x0061E000 Xbox 0x0016BB50
     CVirtualMachineScript* pScript)
 {
@@ -1938,76 +1936,6 @@ int CVirtualMachineFile::LoadFile(CExoString* psFileName, char** ppData, unsigne
     *ppData = m_pRes->GetNCSDataPtr();
     *pnSize = m_pRes->GetNCSSize();
     return 0;
-}
-#endif
-
-#ifdef _XBOX
-void AurPostString(char* szString, int nColumn, int nRow, float fDuration);
-
-
-int CVirtualMachineInternal::ReadScriptFile(CExoString* psScript)  // Xbox 0x0016BA20
-{
-    char* pNCSData;
-    unsigned long nNCSSize;
-    char cVersion;
-    char cRevision;
-    int nVersion;
-
-    m_nCurrentScript++;
-    if (m_nCurrentScript >= VM_MAX_RECURSION_LEVEL)
-    {
-        m_nCurrentScript--;
-        return VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION;
-    }
-
-    int nResult = m_aVMFile[m_nCurrentScript].LoadFile(psScript, &pNCSData,
-                                                       &nNCSSize);
-    if (nResult < 0)
-    {
-        m_nCurrentScript--;
-        return nResult;
-    }
-
-    m_aScripts[m_nCurrentScript].m_sName = *psScript;
-    if (pNCSData[0] == 'N' && pNCSData[1] == 'C' && pNCSData[2] == 'S' &&
-        pNCSData[3] == ' ' && pNCSData[4] == 'V' && pNCSData[6] == '.')
-    {
-        cVersion = pNCSData[5];
-        nVersion = 0;
-        if (cVersion >= '1' && cVersion <= '9')
-        {
-            nVersion = 10 * (cVersion - '0');
-        }
-
-        cRevision = pNCSData[7];
-        if (cRevision >= '1' && cRevision <= '9')
-        {
-            nVersion += cRevision - '0';
-        }
-
-        if (nVersion != 10)
-        {
-            m_aVMFile[m_nCurrentScript].m_pRes->Release();
-            m_nCurrentScript--;
-            return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
-        }
-
-        if (pNCSData[8] != 'B')
-        {
-            m_aVMFile[m_nCurrentScript].m_pRes->Release();
-            m_nCurrentScript--;
-            return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
-        }
-
-        pNCSData += VM_NCS_CODE_START;
-        nNCSSize -= VM_NCS_CODE_START;
-        InitializeScript(&m_aScripts[m_nCurrentScript], pNCSData, nNCSSize);
-        return 0;
-    }
-
-    m_aVMFile[m_nCurrentScript].m_pRes->Release();
-    m_nCurrentScript--;
-    return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
 }
 
 

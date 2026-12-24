@@ -14,10 +14,6 @@ public:
     PointSourceWind();
     ~PointSourceWind();
 
-#ifdef _XBOX
-    PointSourceWind(Vector vPosition, float fRadius, float fDuration,
-                    float fStrength);
-#else
     PointSourceWind(Vector vPosition, float fRadius, float fDuration,
                     float fStrength)
         : m_vPosition(vPosition),
@@ -26,7 +22,6 @@ public:
           m_fStrength(fStrength)
     {
     }
-#endif
 
 private:
     friend class WindManager;

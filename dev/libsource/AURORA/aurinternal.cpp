@@ -235,15 +235,9 @@ inline CAurora::~CAurora()
 // Dead code: not in the PC executable
 CAurInternal::CAurInternal()
 {
-#ifdef _XBOX
-    m_fGamma = 1.0f;
-    m_bDisplayModeChanged = 0;
-    m_bFullScreen = 0;
-#else
     m_bDisplayModeChanged = 0;
     m_bFullScreen = 0;
     m_fGamma = 1.0f;
-#endif
     m_nColorDepth = 0;
 }
 // PC 0x00461AF0 GOG 0x00461C00 Xbox 0x002CF3C0
@@ -1014,9 +1008,7 @@ CAurInternalGL* CAurInternalGL::NewCAuroraInstance()
 // Dead code: not in the PC executable
 CAurInternalGL::CAurInternalGL()
 {
-#ifndef _XBOX
     m_nGLContext = 0;
-#endif
 }
 // PC 0x00462D20 GOG 0x00462E30
 CAurInternalGL::~CAurInternalGL()

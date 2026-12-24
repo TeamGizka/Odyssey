@@ -425,17 +425,10 @@ void CTlkTable::ParseStr(CExoString& sText)
 {
     CExoString sParsed;
     CExoString sValue;
-#ifdef _XBOX
-    int nStart = 0;
-    m_bRemove = FALSE;
-    const char* pText = sText.CStr();
-    int nPos = 0;
-#else
     m_bRemove = FALSE;
     int nStart = 0;
     const char* pText = sText.CStr();
     int nPos = 0;
-#endif
     while (pText[nPos] != '\0')
     {
         if (pText[nPos] == '<')

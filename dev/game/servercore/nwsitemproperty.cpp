@@ -108,15 +108,10 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
         p2DArrays->m_pIPRPMelee
             ->GetINTEntry(nCostValue, sColumn, &nAmount);
     }
-#ifdef _XBOX
-    if (nAmount != 0)
-    {
-#else
     if (nAmount == 0)
     {
         return 0;
     }
-#endif
     pAttackEffect->m_nType = CSWSEffectListHandler::EFFECT_ATTACK_INCREASE;
     pAttackEffect->m_nSubType = CGameEffect::DURATION_TYPE_EQUIPPED |
         (pAttackEffect->m_nSubType & ~CGameEffect::DURATION_MASK);
@@ -284,9 +279,6 @@ int CSWSItemPropertyHandler::ApplyEnhancementBonus(CSWSItem* pItem,
     }
     pCreature->ApplyEffect(pDamageEffect, bLoading);
 
-#ifdef _XBOX
-    }
-#endif
     return 0;
 }
 // PC 0x00539860 GOG 0x0053B5C0 Xbox 0x0025ECE0
@@ -518,15 +510,9 @@ int CSWSItemPropertyHandler::ApplyAttackBonus(CSWSItem* pItem,
                 CSWSEffectListHandler::ATTACK_INTEGER_RACIAL_GROUP,
                 nRacialGroup);
         }
-#ifdef _XBOX
-        nBaseItem = pItem->GetBaseItemType();
-        if (g_pRules->m_pBaseItemArray->GetBaseItem(nBaseItem)
-                ->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
-#else
         nBaseItem = pItem->m_nBaseItem;
         if (g_pRules->GetBaseItemArray()->GetBaseItem(nBaseItem)
                 ->m_nWeaponWield == CSWBaseItem::WIELD_DOUBLE_WEAPON)
-#endif
         {
             CGameEffect* pOffHandEffect = new CGameEffect(FALSE);
 
@@ -981,20 +967,6 @@ int CSWSItemPropertyHandler::ApplyBonusFeat(CSWSItem* pItem,
                                             CSWSCreature* pCreature,
                                             unsigned long nIndex, BOOL bLoading)
 {
-#ifdef _XBOX
-    if (pCreature->m_pStats == NULL)
-        return 0;
-    CGameEffect* pEffect = new CGameEffect;
-    if (pEffect == NULL)
-        return 0;
-    pEffect->m_nType = CSWSEffectListHandler::EFFECT_BONUSFEAT;
-    pEffect->m_nSubType =
-        (pEffect->m_nSubType & ~CGameEffect::DURATION_MASK) | CGameEffect::DURATION_EQUIPPED;
-    pEffect->SetInteger(0, pProperty->m_nSubtype);
-    pEffect->SetCreator(pItem->GetId());
-    (pCreature)->ApplyEffect(pEffect, bLoading, bLoading);
-    return 0;
-#else
     CGameEffect* pEffect;
 
     if (pCreature->m_pStats != NULL)
@@ -1012,7 +984,6 @@ int CSWSItemPropertyHandler::ApplyBonusFeat(CSWSItem* pItem,
     }
 
     return 0;
-#endif
 }
 // PC 0x0053ABD0 GOG 0x0053C930 Xbox 0x0025FCD0
 int CSWSItemPropertyHandler::ApplyDamageImmunity(CSWSItem* pItem,

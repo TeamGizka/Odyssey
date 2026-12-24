@@ -646,11 +646,7 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize)
         return 0;
     }
 
-#ifdef _XBOX
-    OpenResource* pOpenResource = new OpenResource(0);
-#else
     OpenResource* pOpenResource = new OpenResource(0x2000);
-#endif
 
     pOpenResource->m_pResource = pData;
     pOpenResource->m_pData = (char*)pData;
@@ -841,9 +837,6 @@ void AurResFree(void* pResource, int nSize)
             Resources.Remove(pOpenResource);
         }
 
-#ifdef _XBOX
-        delete pOpenResource;
-#else
         if (pOpenResource->m_pBuffer != 0)
         {
             delete pOpenResource->m_pBuffer;
@@ -851,7 +844,6 @@ void AurResFree(void* pResource, int nSize)
         }
 
         delete pOpenResource;
-#endif
     }
 }
 

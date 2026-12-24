@@ -255,13 +255,8 @@ void CSWCameraFreeLook::UpdateCamraStyle()
         m_fRotateSpeed = 60.0f;
         m_fTiltSpeed = 60.0f;
     }
-#ifdef _XBOX
-    CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
-    int nRow = pModule->GetArea()->m_nCameraStyle;
-#else
     CSWCArea* pArea = g_pAppManager->GetClientExoApp()->GetModule()->m_pArea;
     int nRow = pArea->m_nCameraStyle;
-#endif
 #ifdef _XBOX
     p2DA->GetFLOATEntry(nRow, "FL_XBox_TiltSpeed", &m_fTiltSpeed);
     p2DA->GetFLOATEntry(nRow, "FL_XBox_RotateSpeed", &m_fRotateSpeed);
@@ -569,18 +564,14 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
     {
         if (!m_bMouseCameraRotateToggle)
         {
-#ifndef _XBOX
             g_pGuiMan->StoreCurrentMousePosition();
-#endif
             m_bMouseCameraRotateToggle = bToggle;
             g_pAppManager->m_pClientExoApp->HideMouse(MOUSE_HIDE_CAMERA_ROTATE);
         }
     }
     else if (m_bMouseCameraRotateToggle)
     {
-#ifndef _XBOX
         g_pGuiMan->RestoreOldMousePosition();
-#endif
         m_bMouseCameraRotateToggle = FALSE;
         g_pAppManager->m_pClientExoApp->ShowMouse(MOUSE_HIDE_CAMERA_ROTATE);
     }
@@ -1375,21 +1366,12 @@ int CSWCameraOnAStick::Control(float fTimeStep)
 #ifdef _XBOX
 
 #include "swplayercontrol.h"
-#ifdef _XBOX
-#include "aurdraw.h"
-#endif
 Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0x000AFE80
     Quaternion qOrientation, float fTimeStep)
 {
     Vector vTargetMove =
         m_pTarget.m_pObject->GetPosition() - m_vInitialPosition;
     Quaternion qResult = qOrientation;
-#ifdef _XBOX
-    AurDrawLine(m_vInitialPosition, m_vInitialPosition + vTargetMove);
-    AurDrawLine(m_vInitialPosition, m_vInitialPosition + vTargetMove);
-    AurDrawLine(m_vInitialPosition, m_vInitialPosition + vTargetMove);
-    AurDrawLine(m_vInitialPosition, m_vInitialPosition + vTargetMove);
-#endif
     if (fabs(m_fTurn) > 1.0f)
     {
         m_fTurn *= 0.013333334f;
@@ -1413,9 +1395,6 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
                 g_pAppManager->m_pClientExoApp->GetGameObject(m_oidLookAt);
             if (pTarget != NULL)
             {
-#ifdef _XBOX
-                AurDrawLine(pTarget->m_vPosition, pTarget->m_vPosition + pTarget->m_vPosition);
-#endif
                 Vector vDirection = pTarget->m_vPosition -
                     m_pTarget.m_pObject->GetPosition();
                 Vector vSide = cross(zaxis, qResult.ydir());
@@ -1556,7 +1535,6 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // Xbox 0
     return qResult;
 }
 #endif
-#if !defined(_XBOX) || defined(_DEBUG)
 
 #include "aurconsole.h"
 #include "nwccreature.h"
@@ -1580,8 +1558,8 @@ char* DeathCamera(char* szArgs)
     }
     return "Success";
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 ConsoleFunc ConFDeathCamera("DeathCamera", DeathCamera);
 #endif
+

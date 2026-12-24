@@ -251,22 +251,14 @@ void* MaxTree::operator new(size_t nSize)
 // PC 0x0044FE50 GOG 0x0044FF90 Xbox 0x002B1CB0
 Model* MaxTree::AsModel()
 {
-#ifdef _XBOX
-    return (unsigned char)GetType() == MAXTREE_MODEL_ID ? (Model*)this : 0;
-#else
     return (m_nType & TYPE_MASK) == MAXTREE_MODEL_ID ? (Model*)this : 0;
-#endif
 }
 
 void InsertModel(Model* pModel);
 // PC 0x0044FE60 GOG 0x0044FFA0 Xbox 0x002B1CC0
 Animation* MaxTree::AsAnimation()
 {
-#ifdef _XBOX
-    return (unsigned char)GetType() == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
-#else
     return (m_nType & TYPE_MASK) == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
-#endif
 }
 // PC 0x0044FE70 GOG 0x0044FFB0 Xbox 0x002B1CD0
 int ModelParseField(void* pModel, char* szField)
@@ -335,16 +327,6 @@ int MdlNodeAffectedByWind(MdlNode* pNode)
     return pEmitter != 0 && pEmitter->IsAffectedByWind();
 }
 
-#ifdef _XBOX
-
-MdlNodeTrigger* MdlNode::AsMdlNodeTrigger()
-{
-    if ((m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_TRIGGER)) ==
-        (MDL_NODE_HEADER | MDL_NODE_TRIGGER))
-        return (MdlNodeTrigger*)this;
-    return 0;
-}
-#endif
 
 inline void DebugValidatePartMaterial(Part* pPart, char* sName)
 {
@@ -721,11 +703,6 @@ void MdlNode::ControlDispatch(Part* pPart, float fTime,
 {
     switch (m_nNodeType)
     {
-#ifdef _XBOX
-    case MDL_NODE_HEADER:
-        InternalControl(pPart, fTime, fPreviousTime, fBlend);
-        break;
-#endif
     case MDL_NODE_HEADER | MDL_NODE_LIGHT:
         AsMdlNodeLight()->InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
@@ -756,11 +733,9 @@ void MdlNode::ControlDispatch(Part* pPart, float fTime,
     case MDL_NODE_HEADER | MDL_NODE_TRIGGER:
         AsMdlNodeTrigger()->InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
-#ifndef _XBOX
     case MDL_NODE_HEADER:
         InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
-#endif
     case MDL_NODE_HEADER | MDL_NODE_TRIMESH | MDL_NODE_LIGHTSABER:
         AsMdlNodeLightsaber()->InternalControl(pPart, fTime, fPreviousTime, fBlend);
         break;
@@ -894,15 +869,9 @@ void MaxTree::ResetFreeLists()
 MdlNode::MdlNode(char* sName)
     : m_lChildren(0), m_lstControllers(0), m_lstControllerData(0)
 {
-#ifdef _XBOX
-    m_nNodeType = MDL_NODE_HEADER;
-    m_pParentNode = 0;
-    m_nNodeID = 0;
-#else
     m_pParentNode = 0;
     m_nNodeID = 0;
     m_nNodeType = MDL_NODE_HEADER;
-#endif
     countnode++;
     m_vPosition = Vector(0.0f, 0.0f, 0.0f);
     m_qOrientation = Quaternion();
@@ -916,11 +885,7 @@ void MdlNode::AddToFreeList(MdlNode* pNode)
 // PC 0x00459510 GOG 0x004596B0 Xbox 0x002BC2B0
 void MdlNode::AddToFreeTokenList(unsigned long nPool)
 {
-#ifdef _XBOX
-    m_pModel->AddToFreeTokenList(nPool);
-#else
     m_pModel->m_lFreeTokens.Add(nPool);
-#endif
 }
 // PC 0x00459550 GOG 0x004596F0
 MdlNode* MdlNode::InternalConJoin()
@@ -2255,9 +2220,6 @@ inline void DebugValidatePartMaterial(Part* pPart, char* sName);
 int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale)
 {
     countboxes++;
-#ifdef _XBOX
-    AurDrawLine(vStart, vEnd);
-#endif
     if (fScale == 1.0f)
     {
         if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum, pNode->m_vMaximum))
@@ -2373,10 +2335,6 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
             aabb_hitinfo->m_vOutputVector = vEnd;
             aabb_hitinfo->m_vOutputPosition = vEnd;
             aabb_test = nFace;
-#ifdef _XBOX
-            AurDrawLine(aabb_hitinfo->m_vOutputPosition,
-                        aabb_hitinfo->m_vOutputPosition + aabb_hitinfo->m_vOutputNormal);
-#endif
         }
         return nHit;
     }
@@ -2894,13 +2852,8 @@ int PartHasMaterial(CAurPart* pPart)
 void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
 {
     m_vColor = vColor;
-#ifdef _XBOX
-    m_bColorShifting = 1;
-    m_fAlpha = fAlpha;
-#else
     m_fAlpha = fAlpha;
     m_bColorShifting = 1;
-#endif
     if (nFlags)
     {
         DoEvent("propagatecolorshift", 0);
@@ -2980,18 +2933,11 @@ CAurBehavior* Gob::GetBehavior(int nIndex)
 {
     if (nIndex != -1)
     {
-#ifdef _XBOX
-        if (!m_pBehavior || m_pBehavior->GetType() != nIndex)
-        {
-            return 0;
-        }
-#else
         CAurBehavior* pBehavior = m_pBehavior;
         if (!pBehavior || pBehavior->GetType() != nIndex)
         {
             return 0;
         }
-#endif
     }
 
     return m_pBehavior;
@@ -3578,7 +3524,6 @@ float Gob::GetMaximumLightRadius()
     }
     return fMaximumRadius;
 }
-#ifndef _XBOX
 // PC 0x0045C230 GOG 0x00423BB0
 template <> inline SafePointer<CAurObject>& SafePointer<CAurObject>::operator=(CAurObject* pObject)
 {
@@ -3593,7 +3538,6 @@ template <> inline SafePointer<CAurObject>& SafePointer<CAurObject>::operator=(C
     }
     return *this;
 }
-#endif
 void Gob::RemoveAddInAnimations()  // PC 0x0045F820 GOG 0x0045F930 Xbox 0x002C1C60
 {
     if (m_pAnimationModel != NULL)
@@ -3629,11 +3573,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew)
         if (m_pEnvironmentMap)
             (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // PC 0x0045A860 GOG 0x0045AA00 Xbox 0x002BD230
@@ -3678,11 +3618,7 @@ int Gob::ReplaceTexture(char* sOld, char* sNew, int nCount,  // PC 0x0045A920 GO
         if (m_pEnvironmentMap)
             (lParts[i]->m_pMaterial->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // PC 0x0045AB10 GOG 0x0045ACB0 Xbox 0x002BD470
@@ -3713,11 +3649,7 @@ int Gob::ReplaceTextureSubtree(char* sPart, char* sTexture, int nNumTXI,
         if (m_pEnvironmentMap)
             (lMaterials[i]->m_pTexture0.m_pObject)->SetIsEnvironmentMapped(true);
     }
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 // PC 0x0045ACB0 GOG 0x0045AE50 Xbox 0x002BD5D0
@@ -3870,11 +3802,9 @@ Gob::Gob(char* sName)
       m_lstAppendModels(0), m_lstAppendParts(0), m_lCallBacks(0),
       m_lstLights(0), m_lstAttachments(0)
 {
-#ifndef _XBOX
     m_fIlluminationBlue = 0.5f;
     m_fIlluminationGreen = 0.5f;
     m_fIlluminationRed = 0.5f;
-#endif
     m_nForcePoints = 0;
     m_nAlignmentValue = 50;
     m_bNonForceBlending = 0;
@@ -3884,11 +3814,6 @@ Gob::Gob(char* sName)
     m_fForceGlowRed = 0.0f;
     m_bHologram = 0;
     m_bPerObjectIllumination = 0;
-#ifdef _XBOX
-    m_fIlluminationBlue = 0.5f;
-    m_fIlluminationGreen = 0.5f;
-    m_fIlluminationRed = 0.5f;
-#endif
     m_bRenderingEnabled = 1;
     m_bFirstAnimate = 1;
     m_bAnimateUV = 0;
@@ -4051,11 +3976,7 @@ int Gob::Append(char* sModel, char* sPart)
     pParent->m_lstChildren.Add(pPart);
     pPart->m_pParent = pParent;
     PartInitMaterial(this, pPart, "");
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     CreateReferenceObjects(this, pPart);
     DoEvent("_EmitterTarget", 0);
     return 1;
@@ -4132,11 +4053,7 @@ CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVe
         PartInitMaterial(pGob, pGob->m_pRootPartZ, "");
     g_bKeepHistory = bKeepHistory;
     pGob->GetMinimumBoundingBox();
-#ifdef _XBOX
-    pGob->SetProcessFlag();
-#else
     pGob->m_bProcessFlag = true;
-#endif
     pGob->Animate(0.0f);
     return pGob;
 }
@@ -4410,18 +4327,6 @@ MdlNodeAnimMesh::MdlNodeAnimMesh(char* sName)
       m_lAnimTVerts(0),
       m_lAnimNormals(0)
 {
-#ifdef _XBOX
-    m_sTexture0[0] = 0;
-    m_sTexture1[0] = 0;
-    m_nAnimVertFrames = 0;
-    m_nAnimTVertFrames = 0;
-    m_pAnimVertData = 0;
-    m_pAnimTVertData = 0;
-    m_pfnGenVertices = MdlNodeAnimMeshGenVertices;
-    m_pfnRemoveTemporaryArrays = MdlNodeAnimMeshRemoveTemporaryArrays;
-    m_nNodeType = MDL_NODE_HEADER | MDL_NODE_TRIMESH | MDL_NODE_ANIMMESH;
-    m_fSamplePeriod = 0.0f;
-#else
     m_fSamplePeriod = 0.0f;
     m_sTexture0[0] = 0;
     m_sTexture1[0] = 0;
@@ -4432,7 +4337,6 @@ MdlNodeAnimMesh::MdlNodeAnimMesh(char* sName)
     m_pfnGenVertices = MdlNodeAnimMeshGenVertices;
     m_pfnRemoveTemporaryArrays = MdlNodeAnimMeshRemoveTemporaryArrays;
     m_nNodeType = MDL_NODE_HEADER | MDL_NODE_TRIMESH | MDL_NODE_ANIMMESH;
-#endif
 }
 // PC 0x0045F1C0 GOG 0x0045F2D0 Xbox 0x002C16E0
 MdlNodeSkin::MdlNodeSkin(char* sName)
@@ -4499,11 +4403,7 @@ int Gob::Amputate(char* sPart)
     pPart->m_pParent->m_lstChildren.Remove(pPart);
     pPart->m_pParent = 0;
     delete pPart;
-#ifdef _XBOX
-    SetProcessFlag();
-#else
     m_bProcessFlag = true;
-#endif
     return 1;
 }
 
@@ -4529,27 +4429,6 @@ bool AurControlPart(char* sCommand)
 
     sPart[0] = 0;
     sGob[0] = 0;
-#ifdef _XBOX
-    if (sscanf(sCommand, "%s%s%n", sGob, sPart, &nChars) < 2 || sGob[0] == 0 || sPart[0] == 0)
-    {
-        return false;
-    }
-    pGob = FindGob(sGob);
-    if (pGob == 0)
-    {
-        return false;
-    }
-    pPart = pGob->GetPart(sPart);
-    if (pPart == 0)
-    {
-        return false;
-    }
-    MdlNode* pNode = pPart->m_pMdlNode->ConJoinDispatch();
-    pNode->ParseFieldDispatch(skipspace(sCommand + nChars));
-    pNode->ControlDispatch(pPart, 0.0f, 0.0f, 1.0f);
-    delete pNode;
-    return true;
-#else
     if (sscanf(sCommand, "%s%s%n", sGob, sPart, &nChars) >= 2 &&
         sGob[0] && sPart[0] &&
         (pGob = FindGob(sGob)) != 0 &&
@@ -4562,7 +4441,6 @@ bool AurControlPart(char* sCommand)
         return true;
     }
     return false;
-#endif
 }
 // PC 0x0045F6A0 GOG 0x0045F7B0 Xbox 0x002C1AB0
 MdlNode* MdlNode::ConJoinDispatch()

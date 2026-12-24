@@ -142,9 +142,7 @@ CSWGuiPowersLevelUp::~CSWGuiPowersLevelUp()
 // PC 0x007622D0 GOG 0x007623E0 Xbox 0x0013CFE0
 void CSWGuiPowersLevelUp::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     if (m_bShowGrantedTutorial)
     {
         if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(
@@ -195,8 +193,6 @@ void CSWGuiPowersLevelUp::OnAcceptButton()
         m_pParentPanel->PowersSelectionCompleted();
     }
 }
-#ifndef _XBOX
-#endif
 // PC 0x00762640 GOG 0x00762460 Xbox 0x0013D060
 void CSWGuiPowersLevelUp::OnEnterPower(unsigned long nPower)
 {

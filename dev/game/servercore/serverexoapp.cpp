@@ -736,12 +736,10 @@ void CServerExoApp::SetLastConversation(const CExoString& sConversation)
 {
     m_pcExoAppInternal->m_sLastConversation = sConversation;
 }
-#ifndef _XBOX
-CExoString CServerExoApp::GetLastConversation()  // PC 0x004DC640 GOG 0x004DC910
+CExoString CServerExoApp::GetLastConversation()  // PC 0x004DC640 GOG 0x004DC910 Xbox 0x00171E80
 {
     return m_pcExoAppInternal->m_sLastConversation;
 }
-#endif
 void CServerExoApp::SetActionConversation(BOOL bActionConversation)  // PC 0x004DC670 GOG 0x004DC940 Xbox 0x00171EA0
 {
     m_pcExoAppInternal->m_nActionConversation = bActionConversation;
@@ -959,26 +957,11 @@ BOOL CServerExoApp::IsInjured(OBJECT_ID oidObject)
     return m_pcExoAppInternal->IsInjured(oidServer);
 }
 
-#ifdef _XBOX
-
-CExoString CServerExoAppInternal::GetLastConversation()
-{
-    return m_sLastConversation;
-}
-
-CExoString CServerExoApp::GetLastConversation()  // Xbox 0x00171E80
-{
-    return m_pcExoAppInternal->GetLastConversation();
-}
-
-#endif
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 BOOL CServerExoApp::DebugValidatePath(OBJECT_ID oidCreature, BOOL bTempWayPoints)
 {
     return m_pcExoAppInternal->DebugValidatePath(oidCreature, bTempWayPoints);
 }
-#endif
 #ifdef _XBOX
 
 void CServerExoApp::SetHintTimers(unsigned long nHintTimer1, unsigned long nHintTimer2)  // Xbox 0x00171F60

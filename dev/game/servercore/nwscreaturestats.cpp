@@ -1554,11 +1554,7 @@ int CSWSCreatureStats::GetAttackModifierVersus(CSWSCreature* pTarget)
         int nCharacters = g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters();
         for (int i = 0; i < nCharacters; i++)
         {
-#ifdef _XBOX
-            CSWPartyMemberData* pMember = g_pAppManager->GetClientExoApp()->GetSWParty()->GetMemberData(i);
-#else
             CSWPartyMemberData* pMember = &g_pAppManager->GetClientExoApp()->GetSWParty()->m_aPartyMemberData[i];
-#endif
             if (pMember != NULL)
             {
                 OBJECT_ID oidClient = pMember->m_oidCreature;
@@ -2198,15 +2194,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
 {
     int nNumDice, nDie;
     nNumDice = nDie = 0;
-#ifdef _XBOX
-    short nDamage = 0;
-    short nMaximum;
-    int nDifficulty = 100;
-    int nAttack = GetCreature()->GetCombatRound()->GetCurrentAttack();
-    CSWSCombatAttackData* pAttack = GetCreature()->GetCombatRound()->GetAttack(nAttack);
-    CSWItemProperty* pProperty;
-    CSWSItem* pWeapon = NULL;
-#else
     int nAttack = GetCreature()->GetCombatRound()->GetCurrentAttack();
     short nDamage = 0;
     short nMaximum;
@@ -2214,7 +2201,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
     CSWSCombatAttackData* pAttack = GetCreature()->GetCombatRound()->GetAttack(nAttack);
     CSWItemProperty* pProperty;
     CSWSItem* pWeapon = NULL;
-#endif
     if (bOffHand)
     {
         pWeapon = GetCreature()->GetInventory()->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
@@ -2244,11 +2230,7 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
     {
         if (!bMaxDamage)
         {
-#ifdef _XBOX
-            if (m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 || m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 || m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
-#else
             if (GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 || GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 || GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
-#endif
             {
                 if (pWeapon->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MONSTER_DAMAGE))
                 {
@@ -2257,10 +2239,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                     if (pProperty != NULL && pProperty->m_nCostValue != 0)
                     {
                         int nRow = pProperty->m_nCostValue;
-#ifdef _XBOX
-                        { CExoString sColumn("NumDice"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nNumDice); }
-                        { CExoString sColumn("Die"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nDie); }
-#else
                         { CExoString sColumn("NumDice");
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nNumDice);
@@ -2269,7 +2247,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nDie);
                         }
-#endif
                         nMaximum = nNumDice * nDie;
                         C2DA* pAutoBalance = g_pRules->Get2DArrays()->m_pAutoBalance;
                         float fDamageMult = 0.0f;
@@ -2353,15 +2330,9 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
         }
         else
         {
-#ifdef _XBOX
-            if (m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 ||
-                m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 ||
-                m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
-#else
             if (GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE1 ||
                 GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE2 ||
                 GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_CREATURE3)
-#endif
             {
                 if (pWeapon->GetPropertyByTypeExists(CSWItemProperty::ITEM_PROPERTY_MONSTER_DAMAGE))
                 {
@@ -2369,10 +2340,6 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                     if (pProperty != NULL && pProperty->m_nCostValue != 0)
                     {
                         int nRow = pProperty->m_nCostValue;
-#ifdef _XBOX
-                        { CExoString sColumn("NumDice"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nNumDice); }
-                        { CExoString sColumn("Die"); g_pRules->Get2DArrays()->GetIPRPMonsterDamage()->GetINTEntry(nRow, sColumn, &nDie); }
-#else
                         { CExoString sColumn("NumDice");
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nNumDice);
@@ -2381,17 +2348,11 @@ int CSWSCreatureStats::GetDamageRoll(CSWSObject* pTarget, BOOL bOffHand,
                             C2DA* pTable = g_pRules->Get2DArrays()->m_pIPRPMonsterDamage;
                             pTable->GetINTEntry(nRow, sColumn, &nDie);
                         }
-#endif
                     }
                 }
             }
-#ifdef _XBOX
-            else if (m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_UNARMED ||
-                m_pCreature->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_EXTRA_UNARMED)
-#else
             else if (GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_UNARMED ||
                 GetCreature()->GetCombatRound()->GetWeaponAttackType() == CSWSCombatRound::WEAPON_ATTACK_EXTRA_UNARMED)
-#endif
             {
                 nNumDice = GetUnarmedDamageDice();
                 nDie = GetUnarmedDamageDie();
@@ -4251,22 +4212,6 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
         }
     }
 
-#ifdef _XBOX
-    unsigned char nNumClasses = GetNumClasses();
-    if (GetClassLevel(nClass, FALSE) < 1)
-    {
-        BOOL bRemoveClass = nClass == CLASS_TYPE_INVALID || GetNumClasses() != nNumClasses;
-        if (bRemoveClass)
-        {
-            m_nNumMultiClasses--;
-            SetClass(nClass, 0);
-        }
-        else
-        {
-            ExoXboxRestart();
-        }
-    }
-#else
     unsigned char nNumClasses = GetNumClasses();
     if ((GetClassLevel(nClass, FALSE) < 1 && nClass == CLASS_TYPE_INVALID) ||
         GetNumClasses() != nNumClasses)
@@ -4274,7 +4219,6 @@ void CSWSCreatureStats::LevelDown(CSWLevelStats* pLevelStats)
         m_nNumMultiClasses--;
         SetClass(nClass, 0);
     }
-#endif
     m_pCreature->m_nMaxHitPoints =
         (short)m_pCreature->m_nMaxHitPoints - pLevelStats->m_nHitDie;
 
@@ -6752,16 +6696,6 @@ BOOL CSWSCreatureStats::GetIsInSpellLikeAbilityList(unsigned long nSpell)
     int i = 0;
 
     pAbilities = m_pSpellLikeAbilityList;
-#ifdef _XBOX
-    for (; i < pAbilities->num; i++)
-    {
-        if ((*pAbilities)[i].m_nSpell == nSpell &&
-            (*pAbilities)[i].m_nSpellFlags == 1)
-        {
-            return TRUE;
-        }
-    }
-#else
     if (pAbilities->num > 0)
     {
         while ((*pAbilities)[i].m_nSpell != nSpell ||
@@ -6775,7 +6709,6 @@ BOOL CSWSCreatureStats::GetIsInSpellLikeAbilityList(unsigned long nSpell)
         }
         return TRUE;
     }
-#endif
     return FALSE;
 }
 // PC 0x005EF6A0 GOG 0x005EF680 Xbox 0x001BBF40
@@ -6897,13 +6830,8 @@ BOOL CSWSCreatureStats::GetEffectLinkImmunity(CGameEffect* pEffect)
                  nImmunity++)
             {
                 BOOL bApplies;
-#ifdef _XBOX
-                CTwoDimArrays* pArraysForGameEffects = g_pRules->Get2DArrays();
-                EXOXBOXASSERT(pArraysForGameEffects->m_pGameEffects);
-                C2DA* pGameEffects = pArraysForGameEffects->m_pGameEffects;
-#else
+                EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pGameEffects);
                 C2DA* pGameEffects = g_pRules->Get2DArrays()->m_pGameEffects;
-#endif
                 pGameEffects->GetINTEntry(nEffectId, nImmunity + 1, &bApplies);
                 if (bApplies)
                 {
@@ -8150,13 +8078,8 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
         bool bRead;
         {
             CExoString sColumn("Exclusion");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForFeat = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForFeat->m_pFeat);
-            C2DA* pTable = pArraysForFeat->m_pFeat;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pFeat);
             C2DA* pTable = g_pRules->Get2DArrays()->m_pFeat;
-#endif
             bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))
@@ -8169,13 +8092,8 @@ BOOL CSWSCreatureStats::CheckInclusionMatch(int nType, int nRow, int nExclusion)
         bool bRead;
         {
             CExoString sColumn("Exclusion");
-#ifdef _XBOX
-            CTwoDimArrays* pArraysForSpells = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pArraysForSpells->m_pSpells);
-            C2DA* pTable = pArraysForSpells->m_pSpells;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pSpells);
             C2DA* pTable = g_pRules->Get2DArrays()->m_pSpells;
-#endif
             bRead = pTable->GetINTEntry(nRow, sColumn, &nRowExclusion) != FALSE;
         }
         if (bRead && nRowExclusion && (nRowExclusion | nExclusion))

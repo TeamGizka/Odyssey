@@ -283,11 +283,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
         m_nPointsRemaining = pStats->m_nCreationStage;
     }
     m_lblRemainingSelections.m_cText.m_cParams.SetText(m_nPointsRemaining);
-#ifndef _XBOX
     m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDescription.m_pProtoItem, 1.0f);
-#else
-    m_lblDescription.Initialize(m_lbDescription.m_pProtoItem->m_cExtent, (CSWGuiLabel*)m_lbDescription.m_pProtoItem);
-#endif
     SetActiveControl(&m_btnPoints[0], FALSE);
     m_nSelected = 0;
     SetPortraitImage(&m_lblPortrait, m_pCreature->GetPortrait(FALSE));
@@ -295,9 +291,7 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
 // PC 0x00768320 GOG 0x007683A0 Xbox 0x00142F10
 void CSWGuiAbilitiesCharGen::OnPanelAdded()
 {
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
     g_pAppManager->m_pClientExoApp->ShowTutorialWindow(TUTORIAL_ENTER_ATTRIBUTE_SCREEN, OBJECT_INVALID,
                                                        OBJECT_INVALID, 0);
 }
@@ -370,13 +364,6 @@ int CSWGuiAbilitiesCharGen::DetermineCostToIncreaseScore(int nScore)
 // PC 0x0076A350 GOG 0x0076A170 Xbox 0x00144E20
 void CSWGuiAbilitiesCharGen::OnMinusButton()
 {
-#ifdef _XBOX
-    if (m_bLevelUp && m_aScore[m_nSelected] == m_aMinimumScore[m_nSelected])
-    {
-        return;
-    }
-    if (!m_bLevelUp && m_aScore[m_nSelected] == 8)
-#else
     int nScore = m_aScore[m_nSelected];
 
     if (m_bLevelUp && nScore == m_aMinimumScore[m_nSelected])
@@ -384,7 +371,6 @@ void CSWGuiAbilitiesCharGen::OnMinusButton()
         return;
     }
     if (!m_bLevelUp && nScore == 8)
-#endif
     {
         CSWGuiMessageBox* pMessageBox =
             g_pAppManager->m_pClientExoApp->GetInGameGui()->m_pMessageBox;
@@ -394,19 +380,11 @@ void CSWGuiAbilitiesCharGen::OnMinusButton()
         m_pManager->AddPanel(pMessageBox, SWGUI_PANEL_FLAG_PUSH_MODAL, TRUE);
         return;
     }
-#ifdef _XBOX
-    if (m_aScore[m_nSelected] > 8)
-    {
-        m_nPointsRemaining -= DetermineCostToDecreaseScore(m_aScore[m_nSelected]);
-        m_aScore[m_nSelected]--;
-    }
-#else
     if (nScore > 8)
     {
         m_nPointsRemaining -= DetermineCostToDecreaseScore(nScore);
         m_aScore[m_nSelected]--;
     }
-#endif
 
     CExoString sScore(m_aScore[m_nSelected]);
     m_btnPoints[m_nSelected].m_cText.m_cParams.SetText(sScore);

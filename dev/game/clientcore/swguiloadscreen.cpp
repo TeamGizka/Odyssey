@@ -73,18 +73,14 @@ CSWGuiLoadScreen::CSWGuiLoadScreen(CSWGuiManager* pManager)
 void CSWGuiLoadScreen::OnPanelAdded()
 {
     m_lblLogo.m_cBorder.m_cParams.SetFillImage(m_resLogo, FALSE);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x006D0270 GOG 0x006D0310 Xbox 0x00094ED0
 void CSWGuiLoadScreen::OnPanelRemoved()
 {
     CResRef cNoLogo("");
     m_lblLogo.m_cBorder.m_cParams.SetFillImage(cNoLogo, FALSE);
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x006D02B0 GOG 0x006D0350 Xbox 0x00094F00
 void CSWGuiLoadScreen::SetHint(unsigned long nStrRef)
@@ -113,13 +109,8 @@ void CSWGuiLoadScreen::AddHintToMessageBuffer()
 // PC 0x006D03F0 GOG 0x006CFF50 Xbox 0x00094E70
 void CSWGuiLoadScreen::SetImage(const CResRef& cImage)
 {
-#ifdef _XBOX
-    if (g_pExoResMan->Exists(cImage, RESTYPE_TGA) ||
-        g_pExoResMan->Exists(cImage, 3006))
-#else
     if (g_pExoResMan->Exists(cImage, RESTYPE_TGA) ||
         g_pExoResMan->Exists(cImage, RESTYPE_TPC))
-#endif
     {
         SetBackground(cImage);
     }

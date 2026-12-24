@@ -32,18 +32,12 @@ class CAurGUIDraw
 {
 public:
     virtual void Draw() = 0;
-#ifndef _XBOX
     CAurGUIDraw()
     {
     }
-#endif
-#ifdef _XBOX
-    CAurGUIDraw(); ~CAurGUIDraw();
-#else
     ~CAurGUIDraw()
     {
     }
-#endif
 
     static short cm_nCurrentViewport;
     static float cm_fViewportAlpha[10];
@@ -69,13 +63,9 @@ public:
         GUI_IMAGE_MAPPING_MASK = 12
     };
 
-#ifdef _XBOX
-    CAurGUIImage();
-#else
     CAurGUIImage()
     {
     }
-#endif
 
     virtual ~CAurGUIImage();
 

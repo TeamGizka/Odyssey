@@ -160,7 +160,7 @@ CSWGuiInGameEquip::CSWGuiInGameEquip(CSWGuiManager* pManager)
         }
     }
     m_cDescriptionText.Initialize(m_lbDesc.m_pProtoItem->m_cExtent,
-                                  (CSWGuiLabel*)m_lbDesc.m_pProtoItem);
+                                  (CSWGuiLabel*)m_lbDesc.m_pProtoItem, 1.0f);
     ShowDescription(FALSE);
     CSWGuiPanel* pPanel = this;
     pPanel->SetActiveControl(&m_aSlotButtons[ARMOUR_ITEM_INDEX], FALSE);
@@ -531,7 +531,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICKED_DEFAULT);
                 CloseDescription();
             }
-            else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+            else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
             {
                 g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
             }
@@ -540,7 +540,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_START_BUTTON:
             if (!m_bDescriptionShown)
             {
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
+                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
                 {
                     g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
                 }
@@ -558,7 +558,7 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
                 else
                 {
                     g_pAppManager->GetClientExoApp()
-                        ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE);
+                        ->ChangeCharacterToNextLivingPartyMember(FALSE, FALSE, 1);
                     SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()
                                      ->GetPlayerCharacter());
                     OnEnterSlot(m_pActiveControl);
@@ -1550,8 +1550,6 @@ void CSWGuiInGameEquip::UpdateSlotLocks()
         }
     }
 }
-#ifndef _XBOX
-#endif
 // PC 0x00713F10 GOG 0x00713C00 Xbox 0x000FB2A0
 int CSWGuiInGameEquip::GetSlotLockedBySLOTID(int nSlot)
 {
@@ -2345,8 +2343,6 @@ void CSWGuiInGameEquip::Draw(float fElapsed)
 #endif
 
 
-#ifndef _XBOX
-#endif
 void CSWGuiInGameItemEntry::Draw(float fElapsed)  // PC 0x00714810 GOG 0x00714500 Xbox 0x000FB390
 {
     if (m_bActive)
@@ -2411,12 +2407,8 @@ void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams->SetPulsingAlpha(bPulsing, TRUE, FALSE);
     pParams = &m_cIconBorder.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("UIBIT_EQP_ITM1"); CResRef cEdge(""); CResRef cCorner("");
         *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
 #ifndef _XBOX
         pParams->m_vColor = CGuiInGame::COLOR_NEW_GREEN;
 #else
@@ -2425,12 +2417,8 @@ void CSWGuiInGameItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     }
     pParams = &m_cIconHilite.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("UIBIT_EQP_ITM1"); CResRef cEdge(""); CResRef cCorner("");
         *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
 #ifndef _XBOX
         pParams->m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
 #else
@@ -3285,9 +3273,7 @@ void CSWGuiContainer::OnPanelAdded()
         cButton.m_nLeft + cPanel.m_nLeft + cButton.m_nWidth / 2,
         cPanel.m_nTop + cButton.m_nTop + cButton.m_nHeight / 2);
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 // PC 0x007154C0 GOG 0x007151B0
 void CSWGuiContainer::OnPanelRemoved()
@@ -3295,9 +3281,7 @@ void CSWGuiContainer::OnPanelRemoved()
 #ifndef _XBOX
     g_pGuiMan->RestoreOldMousePosition();
 #endif
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x007154E0 GOG 0x007151D0 Xbox 0x000FC7E0
 void CSWGuiStoreItemEntry::SetExtent(const CSWGuiExtent& cExtent)
@@ -3359,9 +3343,7 @@ void CSWGuiInGameEquip::OnPanelRemoved()
     m_lItemEntries.RemoveAll();
     m_nPendingSlot = 0;
     m_oidPendingItem = OBJECT_INVALID;
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 #endif
 // PC 0x00715660 GOG 0x00715350 Xbox 0x000FC960
@@ -3378,20 +3360,12 @@ void CSWGuiStoreItemEntry::Initialize(CSWGuiText& cText, CSWGuiBorder& cBorder,
     pParams->SetPulsingAlpha(TRUE, TRUE, FALSE);
     pParams = &m_cIconBorder.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("UIBIT_EQP_ITM1"); CResRef cEdge(""); CResRef cCorner(""); *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_DARK_GOLD;
     }
     pParams = &m_cIconHilite.m_cParams;
     {
-#ifndef _XBOX
         CResRef cFill("UIBIT_EQP_ITM1"); CResRef cEdge(""); CResRef cCorner(""); *pParams = CSWGuiBorderParams(cCorner, cEdge, cFill, 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#else
-        *pParams = CSWGuiBorderParams("", "", "UIBIT_EQP_ITM1", 0, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
-#endif
         pParams->m_vColor = CGuiInGame::COLOR_NEW_HIGHLIGHT;
         pParams->SetPulsingAlpha(TRUE, FALSE, TRUE);
     }
@@ -3540,8 +3514,6 @@ void CSWGuiInGameEquip::SetCharacter(CSWCCreature* pCreature)  // PC 0x00715DA0 
     }
 }
 #endif
-#ifndef _XBOX
-#endif
 // PC 0x00715E50 GOG 0x00715B40
 void CSWGuiInGameEquip::OnPrevNPCClicked(CSWGuiControl* pControl)
 {
@@ -3598,11 +3570,7 @@ void CSWGuiInGameEquip::OnPrevNPCClicked(CSWGuiControl* pControl)
         g_pAppManager->GetClientExoApp()->GetInGameGui()->SetTopMenuOverrideCharacter(m_nCharacter);
     }
 }
-#ifndef _XBOX
-#endif
 
-#ifndef _XBOX
-#endif
 #ifndef _XBOX
 // PC 0x00717D30 GOG 0x00717A20
 void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
@@ -3845,10 +3813,6 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
 }
 #endif
 #ifndef _XBOX
-#endif
-#ifndef _XBOX
-#endif
-#ifndef _XBOX
 
 
 // PC 0x00718450 GOG 0x00718140
@@ -3863,9 +3827,7 @@ void CSWGuiInGameEquip::CloseDescription()
 }
 #endif
 
-#ifndef _XBOX
 
-#endif
 #ifndef _XBOX
 // PC 0x00719AA0 GOG 0x00719790
 void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
@@ -3943,17 +3905,9 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
             }
             else
             {
-#ifdef _XBOX
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
                 if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
-#endif
                 {
-#ifdef _XBOX
-                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                     g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
                 }
             }
             break;
@@ -3961,17 +3915,9 @@ void CSWGuiInGameEquip::HandleInputEvent(int nEvent, int nState)
         case GUIEVENT_START_BUTTON:
             if (!m_bDescriptionShown)
             {
-#ifdef _XBOX
-                if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui())
-#else
                 if (g_pAppManager->GetClientExoApp()->GetInGameGui()->HideSWInGameGui(FALSE))
-#endif
                 {
-#ifdef _XBOX
-                    g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME);
-#else
                     g_pAppManager->GetClientExoApp()->SetInputClass(INPUT_CLASS_GAME, TRUE);
-#endif
                 }
             }
             break;

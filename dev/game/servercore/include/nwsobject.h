@@ -2708,15 +2708,9 @@ public:
                                   unsigned char nSaveVsType = 0,
                                   OBJECT_ID oidSaveVersus = OBJECT_INVALID,
                                   BOOL bSendFeedback = TRUE, unsigned short nFeat = 0, BOOL bFromCombat = FALSE);
-#ifdef _XBOX
-    BOOL AddEquipItemActions(CSWSItem* pItem, unsigned long nSlot, BOOL bAddToFront,
-                             BOOL bIgnoreCombatRound, int nEquipFlags, int nAttackFlags,
-                             BOOL bSkipInventoryCheck);
-#else
     BOOL AddEquipItemActions(CSWSItem* pItem, unsigned long nSlot, BOOL bAddToFront,
                              BOOL bIgnoreCombatRound, int nEquipFlags, int nAttackFlags, BOOL bSkipReplace,
                              BOOL bSkipInventoryCheck = FALSE);
-#endif
     void ProcessPendingCombatActions();
     BOOL ReplaceEquipItemActions(CSWSItem* pItem, unsigned long nSlot,
                                BOOL bInstant, int nEquipFlags);

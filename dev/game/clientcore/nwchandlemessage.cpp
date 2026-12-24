@@ -7888,13 +7888,8 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
             CExoString sImpactSoundColumn;
             CExoString sImpactSound;
             CExoString sMuzzleFlash;
-#ifdef _XBOX
-            CTwoDimArrays* pXbox2DArrays = g_pRules->Get2DArrays();
-            EXOXBOXASSERT(pXbox2DArrays->m_pAmmunitionTypes);
-            C2DA* pAmmunitionTypes = pXbox2DArrays->m_pAmmunitionTypes;
-#else
+            EXOXBOXASSERT(g_pRules->Get2DArrays()->m_pAmmunitionTypes);
             C2DA* pAmmunitionTypes = g_pRules->Get2DArrays()->m_pAmmunitionTypes;
-#endif
             CSWCProjectile* pProjectile = new CSWCProjectile;
 
             sModelColumn.Format("Model%d", nVariation);
@@ -7917,14 +7912,10 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
             pAmmunitionTypes->GetCExoStringEntry(nAmmunitionType,
                                                  sImpactSoundColumn,
                                                  &sImpactSound);
-#ifdef _XBOX
-            pProjectile->m_cImpactSound = static_cast<const CResRef&>(sImpactSound.CStr());
-#else
             {
                 CResRef cImpactSound(sImpactSound.CStr());
                 pProjectile->m_cImpactSound = cImpactSound;
             }
-#endif
 
             switch (nAttackResult)
             {
@@ -7970,23 +7961,13 @@ BOOL CSWCMessage::HandleServerToPlayerSafeProjectileProjectile()
                         while (nShieldAppearance != nAppearance && ++nShield <= 4)
                         {
                             sColumn.Format("Appearance_0%d", nShield);
-#ifdef _XBOX
-                            g_pRules->Get2DArrays()->GetForceShields()->GetINTEntry(
-                                nForceShield, sColumn, &nShieldAppearance);
-#else
                             C2DA* pForceShields = g_pRules->Get2DArrays()->m_pForceShields;
                             pForceShields->GetINTEntry(nForceShield, sColumn,
                                                        &nShieldAppearance);
-#endif
                         }
                         sColumn.Format("Radius_0%d", nShield);
-#ifdef _XBOX
-                        g_pRules->Get2DArrays()->GetForceShields()->GetFLOATEntry(
-                            nForceShield, sColumn, &fRadius);
-#else
                         C2DA* pForceShields = g_pRules->Get2DArrays()->m_pForceShields;
                         pForceShields->GetFLOATEntry(nForceShield, sColumn, &fRadius);
-#endif
                     }
                     pProjectile->m_fSourceDistance = fRadius;
                     pProjectile->SetSourcePosition(vEnd);
@@ -8551,9 +8532,6 @@ BOOL CSWCMessage::HandleServerToPlayerItemUpdate_DestroyItem()
     {
         return FALSE;
     }
-#ifdef _XBOX
-    CSWCItem* pDeletedItem = pGameObject->AsSWCItem();
-#endif
     delete pItem;
     return TRUE;
 }

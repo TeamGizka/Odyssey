@@ -328,16 +328,6 @@ void CPathfindInformation::FlipTempEndPoints()
 // PC 0x0061A250 GOG 0x0061A230 Xbox 0x0016E550
 void CPathfindInformation::ComputeStepTolerance()
 {
-#ifdef _XBOX
-    if (m_fPersonalSpace == 0.0f)
-    {
-        m_nStepTolerance = (int)m_fPointTolerance;
-    }
-    else
-    {
-        m_nStepTolerance = (int)(m_fPointTolerance / m_fPersonalSpace);
-    }
-#else
     if (m_fPersonalSpace != 0.0f)
     {
         m_nStepTolerance = (int)(m_fPointTolerance / m_fPersonalSpace);
@@ -346,7 +336,6 @@ void CPathfindInformation::ComputeStepTolerance()
     {
         m_nStepTolerance = (int)m_fPointTolerance;
     }
-#endif
 }
 // PC 0x0061A280 GOG 0x0061A260 Xbox 0x0016E820
 void CPathfindInformation::Shutdown()

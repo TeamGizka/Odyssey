@@ -56,10 +56,6 @@ void sleep(long nMilliseconds)
 // PC 0x00462E50 GOG 0x00462F60 Xbox 0x002CF4D0
 int AurMakeCurrent()
 {
-#ifdef _XBOX
-    if (sleepseconds != 0.0f)
-        sleep((long)(sleepseconds * 1000.0f));
-#else
     if (sleepseconds != 0.0f)
     {
         int nSleepTime = (int)(sleepseconds * 1000.0f);
@@ -67,7 +63,6 @@ int AurMakeCurrent()
         while (nEndTime > clock())
             ;
     }
-#endif
 
     MEMORYSTATUS msStatus;
 
@@ -511,12 +506,7 @@ void AurEnableForceFury(short nLevel)
 // PC 0x00463250 GOG 0x00463360 Xbox 0x002CF800
 void AurSetSaturationParams(Vector vColor, float fSaturation)
 {
-#ifdef _XBOX
-
     GLRender::m_vSaturationMultiplier = vColor;
-#else
-    GLRender::m_vSaturationMultiplier = vColor;
-#endif
     GLRender::m_fSaturation = fSaturation;
 }
 // PC 0x00463280 GOG 0x00463390 Xbox 0x002CF830
@@ -864,4 +854,16 @@ void AuroraSetTileFoggedByWar(Vector& vPosition, bool bFogged)
     {
         pScene->m_lstPendingObjects.Remove(pNode);
     }
+}
+
+// Dead code: not in the PC executable
+char* setfogofwar(char* sArguments)
+{
+    float pfPosition[3];
+    pfPosition[0] = (float)atof(GetToken(&sArguments));
+    pfPosition[1] = (float)atof(GetToken(&sArguments));
+    pfPosition[2] = (float)atof(GetToken(&sArguments));
+    int nFogged = atoi(GetToken(&sArguments));
+    AuroraSetTileFoggedByWar(*(Vector*)pfPosition, nFogged == 1);
+    return "FOGGED";
 }

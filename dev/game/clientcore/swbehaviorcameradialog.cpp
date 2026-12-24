@@ -78,17 +78,10 @@ CSWBehaviorCameraDialog::CSWBehaviorCameraDialog(CAurObject* pObject,
     m_fCameraYaw = 0.0f;
     m_pFirstObject = 0;
     m_pSecondObject = 0;
-#ifdef _XBOX
-    m_nActiveShot = 0;
-    m_fYawOffset = 0.0f;
-    m_fPitchOffset = 0.0f;
-    m_bOldHitCheck = bOldHitCheck;
-#else
     m_bOldHitCheck = bOldHitCheck;
     m_fYawOffset = 0.0f;
     m_fPitchOffset = 0.0f;
     m_nActiveShot = 0;
-#endif
 
     for (int i = 0; i < 4; i++)
     {

@@ -199,8 +199,7 @@ CScriptLocation CSWSScriptVarTable::GetLocation(const CExoString& sName)
 
     return lLocation;
 }
-#ifndef _XBOX
-void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // PC 0x005A01F0 GOG 0x005A0260
+void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // PC 0x005A01F0 GOG 0x005A0260 Xbox 0x0027E530
 {
     CSWSScriptVar* pVar = MatchIndex(sName, SCRIPTVAR_TYPE_INT, TRUE);
     pVar->m_nValue = nValue;
@@ -235,7 +234,6 @@ void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoadi
         }
     }
 }
-#endif
 
 // PC 0x005A03D0 GOG 0x005A0440 Xbox 0x0027E700
 void CSWSScriptVarTable::SetFloat(const CExoString& sName, float fValue)
@@ -388,40 +386,3 @@ void CSWSScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
     }
 }
 
-#ifdef _XBOX
-
-void CSWSScriptVarTable::SetInt(const CExoString& sName, int nValue, BOOL bLoading)  // Xbox 0x0027E530
-{
-    MatchIndex(sName, SCRIPTVAR_TYPE_INT, TRUE)->m_nValue = nValue;
-
-    if (m_pCreature != NULL)
-    {
-        if (sName.GetLength() > 10)
-        {
-            if (m_pCreature->GetJournal() != NULL && sName.Left(10) == "NW_JOURNAL")
-            {
-                if (sName[11] == 'E')
-                {
-                    m_pCreature->GetJournal()->SetState(
-                        sName.SubString(16, 128), nValue, bLoading);
-                }
-                else if (sName[11] == 'D')
-                {
-                    m_pCreature->GetJournal()->SetDate(sName.SubString(15, 128),
-                                                       nValue, bLoading);
-                }
-                else if (sName[11] == 'T')
-                {
-                    m_pCreature->GetJournal()->SetTime(sName.SubString(15, 128),
-                                                       nValue, bLoading);
-                }
-                else if (sName[11] == 'P')
-                {
-                    m_pCreature->GetJournal()->SetPicture(
-                        sName.SubString(18, 128), nValue, bLoading);
-                }
-            }
-        }
-    }
-}
-#endif

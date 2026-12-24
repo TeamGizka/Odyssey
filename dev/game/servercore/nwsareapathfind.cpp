@@ -617,9 +617,7 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
     float fMaxHeight = 0.0f;
     int nEdge;
     OBJECT_ID oidHit;
-#ifndef _XBOX
     int nSteps = 0;
-#endif
     while (nResult == DIRECT_LINE_CLEAR && !bFinished)
     {
         if (pRoom != NULL)
@@ -633,50 +631,6 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
                 bRoomClear = pRoom->NoNonWalkPolysOnRoom(vClippedStart, vClippedEnd,
                     fMinHeight, fMaxHeight, fRadius, pWalkHitInfo);
             }
-#ifdef _XBOX
-            if (!bRoomClear)
-            {
-                nResult = DIRECT_LINE_BLOCKED_ROOM;
-                break;
-            }
-            OBJECT_ID oidObject = m_pSearchInfo->m_oidIgnoreDoor;
-            float fObjectMinHeight = fMinHeight - AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE;
-            float fObjectMaxHeight = fMaxHeight + AREA_DIRECT_LINE_OBJECT_HEIGHT_RANGE;
-            if (!NoNonWalkPolysDetailed(vClippedStart, vClippedEnd, fObjectMinHeight, fObjectMaxHeight, fRadius, oidObject, oidHit, FALSE, NULL, FALSE, pWalkHitInfo, FALSE))
-            {
-                nResult = DIRECT_LINE_BLOCKED_OBJECT;
-                break;
-            }
-            if (m_pSearchInfo == NULL || (!m_pSearchInfo->m_bIgnoreCreatures && (!(fRadius > 0.0f) || !NoCreaturesOnLine(vClippedStart, vClippedEnd, m_pSearchInfo, TRUE, FALSE, NULL, TRUE, pWalkHitInfo))))
-            {
-                nResult = DIRECT_LINE_BLOCKED_CREATURE;
-                break;
-            }
-            if (vEnd.m_fX - EPSILON <= vClippedEnd.m_fX &&
-                EPSILON + vEnd.m_fX >= vClippedEnd.m_fX &&
-                vEnd.m_fY - EPSILON <= vClippedEnd.m_fY &&
-                EPSILON + vEnd.m_fY >= vClippedEnd.m_fY)
-            {
-                bFinished = TRUE;
-            }
-            else
-            {
-                int nRoom = pRoom->GetAdjacentRoom(nEdge);
-                if (nRoom == -1 || m_pRooms[nRoom].m_bNoWalkMesh)
-                {
-                    nResult = DIRECT_LINE_NO_ROOM;
-                }
-                else
-                {
-                    equal(vClippedStart, vClippedEnd);
-                    if (pRoom->GetResRef() != m_pRooms[nRoom].GetResRef())
-                    {
-                    }
-                    pRoom = &m_pRooms[nRoom];
-                    vFrom = vClippedEnd;
-                }
-            }
-#else
             if (bRoomClear)
             {
                 OBJECT_ID oidObject = m_pSearchInfo->m_oidIgnoreDoor;
@@ -720,20 +674,17 @@ int CSWSArea::TestDirectLine(const Vector& vStart, const Vector& vEnd,
             {
                 nResult = DIRECT_LINE_BLOCKED_ROOM;
             }
-#endif
         }
         else
         {
             return DIRECT_LINE_NO_ROOM;
         }
-#ifndef _XBOX
         if (nSteps >= AREA_DIRECT_LINE_MAX_ROOM_STEPS)
         {
             nResult = DIRECT_LINE_NO_ROOM;
             break;
         }
         nSteps++;
-#endif
     }
 
     if (!RenderTest)
@@ -1233,9 +1184,7 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
 {
     m_pSearchInfo = pPathfind;
     float fRadius = pPathfind->m_fPersonalSpace;
-#ifndef _XBOX
     BOOL bFinished = FALSE;
-#endif
     Vector vStart = vPosition - Vector(AREA_SAFE_LOCATION_HORIZONTAL_RADIUS,
                                        AREA_SAFE_LOCATION_HORIZONTAL_RADIUS,
                                        AREA_SAFE_LOCATION_VERTICAL_RADIUS);
@@ -1247,9 +1196,6 @@ BOOL CSWSArea::TestSafeLocationPoint(const Vector& vPosition,
     float fMaxHeight = pPathfind->m_fHeight;
     fMaxHeight += fMinHeight;
     fMaxHeight += AREA_SAFE_LOCATION_VERTICAL_RADIUS;
-#ifdef _XBOX
-    BOOL bFinished = FALSE;
-#endif
     CSWSRoom* pRoom = GetRoom(vStart, NULL);
     if (pRoom == NULL)
     {

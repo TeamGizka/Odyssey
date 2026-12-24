@@ -377,9 +377,6 @@ public:
     BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound,
                                                 unsigned char nPartyMembers);
 #ifdef _XBOX
-    BOOL ChangeCharacterToNextLivingPartyMember(BOOL bCheckDead, BOOL bPlaySound);
-#endif
-#ifdef _XBOX
 
     void SetInputClass(int nClass);
     void SetInputClass(int nClass, BOOL) { SetInputClass(nClass); }
@@ -433,11 +430,9 @@ public:
     void SetEventDescriptions();
     BOOL Initialize();
     int Uninitialize();
-#ifndef _XBOX
     BOOL StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                        const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                        unsigned long nPlayerId);
-#endif
     void StopServices();
     void SetLoadStep(int nStep, unsigned char cValue);
     void SetLoadBarProgress(int nProgress, BOOL bUpdateHint);
@@ -445,10 +440,6 @@ public:
     void DisplayMainMenu(BOOL bScanContent);
     void DisplayStartScreen();
     void ShutDownLegalScreen();
-#ifdef _XBOX
-
-    void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
-#endif
     void StartMenuMusic(BOOL bCultTheme, int nVolume, int nPriorityGroup);
     void StopMenuMusic();
     void StopLoadMusic();

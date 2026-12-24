@@ -249,7 +249,6 @@ char* DumpLogCounters(char* sBuffer)
     return "NOT ENABLED";
 }
 
-#ifndef _XBOX
 // Dead code: not in the PC executable
 void LogLevelStats()
 {
@@ -259,7 +258,6 @@ void LogLevelStats()
     fprintf(pFile, "\n");
     fclose(pFile);
 }
-#endif
 #ifdef _XBOX
 
 void ExoXboxRestart()  // Xbox 0x000114A0
@@ -749,12 +747,7 @@ DWORD WINAPI SpawnBlackScreen(LPVOID pArg)  // PC 0x00401A50 GOG 0x00401A50
 // PC 0x00401BD0 GOG 0x00401BD0 Xbox 0x00011BE0
 void SetupOpenGL()
 {
-#ifdef _XBOX
-    float fClearColor[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    GLRender_SetClearColor(fClearColor[0], fClearColor[1], fClearColor[2], fClearColor[3]);
-#else
     GLRender_SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-#endif
     GLRender_Enable(ENABLE_CULL_FACE);
     GLRender_Enable(ENABLE_DEPTH_TEST);
     GLRender_Enable(ENABLE_LIGHTING);
@@ -773,9 +766,9 @@ enum { MAX_VISIBILITY_TEST_TRIES = 1000000 };
 void messagepump(int nUnused)  // Xbox 0x00011CA0
 {
     UINT nResult;
+    int nTries = 0;
     for (int i = 0; i < g_lstVisibilityTests.m_nCount; i++)
     {
-        int nTries = 0;
         HRESULT hResult;
         do
         {
@@ -785,6 +778,7 @@ void messagepump(int nUnused)  // Xbox 0x00011CA0
                 g_lstVisibilityTests.m_pList[i], &nResult, NULL);
             nTries++;
         } while (hResult == D3DERR_TESTINCOMPLETE);
+        nTries = 0;
     }
     g_lstVisibilityTests.m_nCount = 0;
     visibilitytestindex = 0;
@@ -1033,12 +1027,8 @@ void DoConsole(char cChar)
         if (lstCompletions.m_nCount > 1)
         {
             float fDuration = 4.0f;
-#ifdef _XBOX
-            fDuration = (lstCompletions.m_nCount > 15) ? 4.0f : 1.0f; if (lstCompletions.m_nCount < 15) nOffset = 0;
-#else
             if (lstCompletions.m_nCount <= 15) { fDuration = 1.0f;
                 if (lstCompletions.m_nCount < 15) nOffset = 0; }
-#endif
 
             for (int i = 0; i < lstCompletions.m_nCount; i++)
             {

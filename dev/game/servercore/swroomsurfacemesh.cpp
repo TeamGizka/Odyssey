@@ -97,18 +97,12 @@ static __int64 QueryTimer()
     return 1000000 * nCount.QuadPart / performanceFrequency;
 }
 // PC 0x00574D50 GOG 0x005751C0 Xbox 0x001F9960
-#ifdef _XBOX
-void CSWRoomSurfaceMeshHitInfo::ClearOutput()  // Xbox 0x001F9960
-#else
 int CSWRoomSurfaceMeshHitInfo::ClearOutput()
-#endif
 {
     m_bHit = FALSE;
     m_nHitMaterialMask = 0;
     m_vHitPosition = Vector(0.0f, 0.0f, 0.0f);
-#ifndef _XBOX
     return 0;
-#endif
 }
 // PC 0x00574D80 GOG 0x005751F0 Xbox 0x001F99A0
 void CSWRoomSurfaceMeshHitInfo::ClearAll(unsigned long nMask)
@@ -1097,14 +1091,12 @@ void CSWRoomSurfaceMesh::TransformToWorld(const Vector& vPosition)
     }
 }
 
-#ifndef _XBOX
 template <>
 inline CExoStaticArrayList<CSWRoomSurfaceExternalEdge>::CExoStaticArrayList(
     BOOL bStatic)
 {
     m_bStatic = bStatic;
 }
-#endif
 // PC 0x00577550 GOG 0x005775D0 Xbox 0x001FBF20
 CSWRoomSurfaceMesh::CSWRoomSurfaceMesh()
     : CSWCollisionMesh(RESTYPE_MDL, RESTYPE_WOK)

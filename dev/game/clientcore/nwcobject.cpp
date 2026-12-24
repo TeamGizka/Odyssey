@@ -92,11 +92,7 @@ void CSWGuiInterfaceAction::Clear()
     m_sName = "";
     m_nAction = -1;
     m_pfnAction = NULL;
-#ifdef _XBOX
-    m_oidTarget = 0;
-#else
     m_oidTarget = OBJECT_INVALID;
-#endif
     m_resIcon = "";
     m_bEnabled = 1;
     m_nDisabledReason = CSWGuiInterfaceAction::DISABLED_REASON_NONE;
@@ -2099,17 +2095,6 @@ BOOL CSWCObject::DisableBumpedOutShell()
     return m_pAnimBase->DisableBumpedOutShell();
 }
 
-#ifdef _XBOX
-// Dead code: not in the PC executable
-BOOL CSWCObject::SetMotionBlur(BOOL bMotionBlur)
-{
-    if (m_pAnimBase != NULL)
-    {
-        return m_pAnimBase->SetMotionBlur(bMotionBlur);
-    }
-    return FALSE;
-}
-#endif
 // PC 0x00694200 GOG 0x00693FA0 Xbox 0x00092D30
 void CSWCObject::ClearAllActions()
 {

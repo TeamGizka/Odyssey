@@ -1045,9 +1045,7 @@ void CExoSound::ReInitialize(int nEAXMode, BOOL bA3D)  // PC 0x00622060 GOG 0x00
             bA3D);
     }
 }
-#endif
 
-#ifndef _XBOX
 CExoSoundInternal* CExoSound::EnableStreamingEnvironmentEffects(BOOL bEnabled)  // PC 0x006220A0 GOG 0x00622070
 {
     CExoSoundInternal* pInternal;
@@ -1059,9 +1057,7 @@ CExoSoundInternal* CExoSound::EnableStreamingEnvironmentEffects(BOOL bEnabled)  
     }
     return pInternal;
 }
-#endif
 
-#ifndef _XBOX
 CExoSoundInternal* CExoSound::EnableNonStreamingEnvironmentEffects(BOOL bEnabled)  // PC 0x006220B0 GOG 0x00622080
 {
     CExoSoundInternal* pInternal;
@@ -1234,12 +1230,10 @@ BOOL CExoStreamingSoundSource::GetHasStartedStreaming()  // PC 0x0065D0F0 GOG 0x
 }
 #endif
 
-#ifndef _XBOX
 inline BOOL CExoSoundSourceInternal::GetLooping()  // PC 0x005ED200 GOG 0x005ED1E0
 {
     return m_bLooping;
 }
-#endif
 inline void CExoSoundSourceInternal::SetDistance(float fMaxDistance,
                                                  float fMinDistance)
 {
@@ -1251,29 +1245,24 @@ inline CResRef CExoStreamingSoundSourceInternal::GetFilePlaying()
 {
     return m_resRef;
 }
-#ifndef _XBOX
 inline BOOL CExoStreamingSoundSourceInternal::GetLooping()  // PC 0x006CB4A0 GOG 0x006CB1A0
 {
     return m_bLooping;
 }
-#endif
 #ifndef _XBOX
+
 inline void CExoStreamingSoundSourceInternal::Set3D(BOOL b3D)
 {
     m_b3D = b3D;
 }
-#endif
 
-#ifndef _XBOX
 inline void CExoStreamingSoundSourceInternal::SetDistance(float fMinDistance,
                                                           float fMaxDistance)
 {
     m_fMinDistance = fMinDistance;
     m_fMaxDistance = fMaxDistance;
 }
-#endif
 
-#ifndef _XBOX
 inline void CExoStreamingSoundSourceInternal::SetPosition(Vector vPosition)
 {
     m_vPosition = vPosition;
@@ -1289,7 +1278,6 @@ inline unsigned char CExoStreamingSoundSourceInternal::GetPriorityGroup()
 {
     return m_nPriorityGroup;
 }
-#ifndef _XBOX
 inline BOOL CExoStreamingSoundSourceInternal::Get3D()  // PC 0x0046DD00 GOG 0x0046DE60
 {
     return m_b3D;
@@ -1309,7 +1297,6 @@ inline float CExoSoundInternal::GetDialogVolume(BOOL bTemporary)
 {
     return bTemporary ? m_fTempDialogVolume : m_fDialogVolume;
 }
-#endif
 inline void CExoSoundInternal::Set2D3DBias(float fBias)
 {
     m_f2D3DBias = fBias;
@@ -1340,9 +1327,7 @@ inline void CExoSoundInternal::EnableStreamingEnvironmentEffects(BOOL bEnabled)
 {
     m_bStreamingEnvironmentEffects = bEnabled;
 }
-#endif
 
-#ifndef _XBOX
 inline void CExoSoundInternal::EnableNonStreamingEnvironmentEffects(BOOL bEnabled)
 {
     m_bNonStreamingEnvironmentEffects = bEnabled;

@@ -236,11 +236,7 @@ NodeVertexAnim::NodeVertexAnim(Vector* pPosition, Vector* pTexCoord0,
 VertexPrimitiveFlat::VertexPrimitiveFlat(PartTriMesh* pPart)
     : VertexPrimitive(pPart)
 {
-#ifdef _XBOX
-    m_pNode = (MdlNodeTriMesh*)m_pPart->m_pMdlNode;
-#else
     m_pNode = (MdlNodeTriMesh*)pPart->m_pMdlNode;
-#endif
     short nVertices = m_pNode->m_nVertexCount;
     if (nVertices == 0)
     {

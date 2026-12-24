@@ -230,13 +230,6 @@ void LightManager::EnableHighestPriorityLights(int nMaxLights)
         for (i = 0; i < nMaxLights; i++)
         {
             GLRender_EnableLight(i + 1);
-#ifdef _XBOX
-            PartLight*& pLight = m_lstEnabledLights[i];
-            Vector vColor = pLight->m_vColor * pLight->m_fColorMultiplier;
-            SetLightGL(i, pLight->m_vWorldPosition, vColor,
-                       pLight->m_fRadius,
-                       pLight->m_bAmbientOnly);
-#else
             float fMultiplier = m_lstEnabledLights[i]->m_fColorMultiplier;
             Vector vColor(fMultiplier * m_lstEnabledLights[i]->m_vColor.m_fX,
                           fMultiplier * m_lstEnabledLights[i]->m_vColor.m_fY,
@@ -244,7 +237,6 @@ void LightManager::EnableHighestPriorityLights(int nMaxLights)
             SetLightGL(i, m_lstEnabledLights[i]->m_vWorldPosition, vColor,
                        m_lstEnabledLights[i]->m_fRadius,
                        m_lstEnabledLights[i]->m_bAmbientOnly);
-#endif
         }
         for (int j = i; j < MAX_ENABLED_LIGHTS; j++)
             GLRender_DisableLight(j + 1);
@@ -589,14 +581,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(
             pLight->m_vColor.m_fZ == 0.0f)
             continue;
 
-#ifdef _XBOX
-        float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
-        fDistX = (fDistX < 0.0f ? -fDistX : fDistX) - pLight->m_fRadius;
-        float fDistY = pLight->m_vWorldPosition.m_fY - vPosition.m_fY;
-        fDistY = (fDistY < 0.0f ? -fDistY : fDistY) - pLight->m_fRadius;
-        if (fDistX < fRadius * 2.0f && fDistY < fRadius * 2.0f)
-            AddRenderLight(pLight);
-#else
         float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
         if (fDistX < 0.0f)
             fDistX = -fDistX;
@@ -607,7 +591,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(
         fDistY -= pLight->m_fRadius;
         if (fDistX < fRadius * 2.0f && fDistY < fRadius * 2.0f)
             AddRenderLight(pLight);
-#endif
     }
 }
 // PC 0x004D0350 GOG 0x004D0490 Xbox 0x00329540
@@ -622,14 +605,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(const Vector& vPosition,
             (!pLight->m_bFlare && !pLight->m_nLightType))
             continue;
 
-#ifdef _XBOX
-        float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
-        fDistX = (fDistX < 0.0f ? -fDistX : fDistX) - pLight->m_fRadius;
-        float fDistY = pLight->m_vWorldPosition.m_fY - vPosition.m_fY;
-        fDistY = (fDistY < 0.0f ? -fDistY : fDistY) - pLight->m_fRadius;
-        if (fDistX < fRadius && fDistY < fRadius)
-            AddRenderLight(pLight);
-#else
         float fDistX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
         if (fDistX < 0.0f)
             fDistX = -fDistX;
@@ -640,7 +615,6 @@ void LightManager::SetupLightsForThisPositionAndRadius(const Vector& vPosition,
         fDistY -= pLight->m_fRadius;
         if (fDistX < fRadius && fDistY < fRadius)
             AddRenderLight(pLight);
-#endif
     }
 }
 // PC 0x004D0410 GOG 0x004D0550 Xbox 0x0032B3A0
@@ -996,9 +970,6 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
         return;
 
     int nMaxLights = m_nMaxLights;
-#ifdef _XBOX
-    float* pfFade = NULL;
-#endif
     int i;
     if (m_pOnlyGob)
     {
@@ -1012,29 +983,16 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
         nMaxLights = min(nMaxLights, nGobLights);
     }
 
-#ifdef _XBOX
-    float fFadeRate = 1.0f;
-#endif
     for (i = lstFadeIn.m_nCount; i--;)
     {
         PartLight* pLight = lstFadeIn[i];
-#ifdef _XBOX
-        pfFade = bDynamicOnly ? &pLight->m_fDynamicMultiplier
-                              : &pLight->m_fMultiplier;
-        float& fFade = *pfFade;
-#else
         float& fFade = bDynamicOnly ? pLight->m_fDynamicMultiplier
                                    : pLight->m_fMultiplier;
-#endif
         if (lstLights.Contains(pLight))
         {
             if (lstLights.IndexOf(pLight) >= nMaxLights)
             {
-#ifdef _XBOX
-                fFade -= (float)(DeltaT * fFadeRate);
-#else
                 fFade -= (float)(DeltaT * 1.0);
-#endif
                 if (fFade < 0.0f)
                 {
                     fFade = 0.0f;
@@ -1043,20 +1001,12 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
             }
             else if (fFade < 1.0f)
             {
-#ifdef _XBOX
-                fFade = min(1.0f, fFade + (float)(DeltaT * fFadeRate));
-#else
                 fFade = min(1.0f, fFade + DeltaT);
-#endif
             }
         }
         else if (m_lstLights.Contains(pLight))
         {
-#ifdef _XBOX
-            fFade -= (float)(DeltaT * fFadeRate);
-#else
             fFade -= (float)(DeltaT * 1.0);
-#endif
             if (fFade < 0.0f)
             {
                 fFade = 0.0f;
@@ -1125,11 +1075,7 @@ void LightManager::ControlLightsFade(List<PartLight*>& lstFadeIn,
                     fFade = 0.0f;
             }
         }
-#ifdef _XBOX
-        fFade = min(1.0f, fFade + (float)(DeltaT * fFadeRate));
-#else
         fFade = min(1.0f, fFade + DeltaT);
-#endif
     }
 
     qsort(lstFadeIn.m_pList, lstFadeIn.m_nCount, sizeof(PartLight*), lightcmp);
@@ -1247,12 +1193,7 @@ int LightManager::DisableThisLight(PartLight* pLight)
         lstLights = m_lstEnabledLights;
     if (!lstLights.Contains(pLight))
         return 0;
-#ifdef _XBOX
-    int nLight = lstLights.IndexOf(pLight);
-    GLRender_DisableLight(nLight + 1);
-#else
     GLRender_DisableLight(lstLights.IndexOf(pLight) + 1);
-#endif
     return 1;
 }
 // PC 0x004D1C90 GOG 0x004D1DD0 Xbox 0x0032B2F0
@@ -1271,11 +1212,7 @@ int LightManager::EnableThisLight(PartLight* pLight)
 // PC 0x004D1D70 GOG 0x004D1EB0 Xbox 0x0032B500
 void LightManager::DisableBumpMapLights()
 {
-#ifdef _XBOX
-    List<PartLight*> lstLights(*GetBumpMapLights());
-#else
     List<PartLight*> lstLights(m_lstBumpMapLights);
-#endif
 
     for (int i = 0; i < lstLights.m_nCount; i++)
     {
@@ -1287,11 +1224,7 @@ void LightManager::DisableBumpMapLights()
 // PC 0x004D1E00 GOG 0x004D1F40 Xbox 0x0032B560
 void LightManager::EnableBumpMapLights()
 {
-#ifdef _XBOX
-    List<PartLight*> lstLights(*GetBumpMapLights());
-#else
     List<PartLight*> lstLights(m_lstBumpMapLights);
-#endif
 
     for (int i = 0; i < lstLights.m_nCount; i++)
     {

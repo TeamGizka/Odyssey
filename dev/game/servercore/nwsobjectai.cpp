@@ -286,19 +286,6 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
     int nCharacters = g_pAppManager->GetClientExoApp()->GetSWParty()->m_nCharacters;
     if (nCharacters > 0)
     {
-#ifdef _XBOX
-        for (int nCharacter = 0; nCharacter < nCharacters; nCharacter++)
-        {
-            CSWCCreature* pCharacter =
-                g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(nCharacter);
-            if (pCharacter != NULL && pCharacter->GetServerCreature() != NULL &&
-                !pCharacter->GetServerCreature()->GetDeadTemp())
-                goto FoundCharacter;
-        }
-        SetLockOrientationToObject(CGameObjectArray::INVALIDOBJID);
-        g_pAppManager->GetClientExoApp()->GetInGameGui()->SetGlobalDialogState(0);
-        return ACTION_FAILED;
-#else
         int nCharacter = 0;
         while (1)
         {
@@ -314,12 +301,8 @@ unsigned long CSWSObject::AIActionDialogObject(CSWSObjectActionNode* pNode)
                 return ACTION_FAILED;
             }
         }
-#endif
     }
 
-#ifdef _XBOX
-FoundCharacter:
-#endif
     if (oidOriginalLeader == OBJECT_INVALID)
     {
         CGameObject* pGameObject;
@@ -479,15 +462,9 @@ FoundCharacter:
                                 AurDrawLine(vLeaderPosition + Vector(0.0f, 0.0f, NWSOBJECTAI_DEBUG_LINE_HIGH),
                                                      pMember->m_vPosition + Vector(0.0f, 0.0f, NWSOBJECTAI_DEBUG_LINE_HIGH), 1);
                                 CSWParty* pParty = g_pAppManager->GetClientExoApp()->GetSWParty();
-#ifdef _XBOX
-                                Vector vOffset = *pParty->GetMemberFormationOffset(nMember);
-                                Vector vFollow = pParty->GetMemberData(nMember)->m_vFormationPosition;
-                                int nPathIndex = pParty->GetMemberData(nMember)->m_nFormationPathIndex;
-#else
                                 Vector vOffset = pParty->m_aPartyMemberData[nMember].m_vFormationOffset;
                                 Vector vFollow = pParty->m_aPartyMemberData[nMember].m_vFormationPosition;
                                 int nPathIndex = pParty->m_aPartyMemberData[nMember].m_nFormationPathIndex;
-#endif
                                 CSWPartyFollowData* pPathData = pParty->m_cFollowPaths.GetPathData(nPathIndex);
                                 float fFacing = pPathData->m_fFacing;
                                 Vector vAxis(0.0f, 0.0f, 1.0f);
@@ -3074,11 +3051,9 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
                 if (nObjectType == SW_OBJECT_TYPE_CREATURE)
                     nResult = AsSWSCreature()->AIActionStanceMeditative(pNode);
                 break;
-#ifdef _XBOX
             default:
                 EXOXBOXASSERT(0);
                 break;
-#endif
             }
             if (RenderCombat && AsSWSCreature() != NULL && AsSWSCreature()->GetInParty())
             {

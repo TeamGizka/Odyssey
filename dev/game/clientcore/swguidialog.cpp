@@ -356,16 +356,11 @@ void CSWGuiDialogLetterbox::SetTop()
         m_pManager = g_pAppManager->GetClientExoApp()->GetSWGuiManager();
     }
     CSWGuiManager* pManager = m_pManager;
-#ifdef _XBOX
-    int nBarHeight =
-        (int)((int)(pManager->m_nHeight - (int)(pManager->m_nWidth * 0.42857149f)) * 0.5f);
-#else
     unsigned long nBarHeight =
         (unsigned long)((int)(pManager->m_nHeight -
                               (unsigned long)(pManager->m_nWidth *
                                               0.42857149f)) *
                         0.5f);
-#endif
     m_cStart.m_nHeight = 0;
     m_cTarget.m_nTop = 0;
     m_cTarget.m_nLeft = 0;
@@ -387,16 +382,11 @@ void CSWGuiDialogLetterbox::SetBottom()
     }
     CSWGuiManager* pManager = m_pManager;
     int nScreenHeight = pManager->m_nHeight;
-#ifdef _XBOX
-    int nBarHeight =
-        (int)((int)(nScreenHeight - (int)(pManager->m_nWidth * 0.42857149f)) * 0.5f);
-#else
     unsigned long nBarHeight =
         (unsigned long)((int)(nScreenHeight -
                               (unsigned long)(pManager->m_nWidth *
                                               0.42857149f)) *
                         0.5f);
-#endif
     m_cStart.m_nTop = nScreenHeight;
     m_cTarget.m_nTop = pManager->m_nHeight - nBarHeight;
     m_cTarget.m_nLeft = 0;
@@ -550,22 +540,6 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
         {
             m_fFadeTime += fElapsed;
         }
-#ifdef _XBOX
-        float fFadeTime = m_fFadeTime;
-        if (fFadeTime > m_fFadeDelay)
-        {
-            float fAlpha;
-            if (m_bFadeIn)
-            {
-                fAlpha = max(0.0f, 1.0f - (fFadeTime - m_fFadeDelay) / m_fFadeLength);
-            }
-            else
-            {
-                fAlpha = min(1.0f, (fFadeTime - m_fFadeDelay) / m_fFadeLength);
-            }
-            SetAlpha(fAlpha);
-        }
-#else
         if (m_fFadeTime > m_fFadeDelay)
         {
             float fAlpha;
@@ -579,7 +553,6 @@ void CSWGuiDialogLetterbox::Draw(float fElapsed)
             }
             SetAlpha(fAlpha);
         }
-#endif
     }
     if (!m_bDone)
     {
@@ -665,14 +638,9 @@ CSWGuiDialogTop::CSWGuiDialogTop(CSWGuiManager* pManager,
             CSWGuiExtent(0, 0, m_cExtent.m_nWidth, m_cExtent.m_nHeight),
             CSWGuiTextParams(sReply, cFont, vColor,
                              CSWGuiTextParams::ALIGNMENT_DIALOG_REPLY, 1.0f),
-#ifdef _XBOX
-            CSWGuiBorderParams(CResRef(), CResRef(), CResRef(), 0, 0, 1.0f,
-                               Vector(1.0f, 1.0f, 1.0f), 0));
-#else
             CSWGuiBorderParams(CResRef(), CResRef(), CResRef(), 0, 0, 1.0f,
                                Vector(1.0f, 1.0f, 1.0f), 0),
             1.0f);
-#endif
     }
     AddControl(&m_lblReply);
 #ifndef _XBOX
@@ -939,18 +907,14 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
 void CSWGuiDialogComputer::OnPanelAdded()
 {
     m_pSound->Play();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
-#endif
 }
 
 // PC 0x0070E100 GOG 0x0070D220 Xbox 0x000E84F0
 void CSWGuiDialogComputer::OnPanelRemoved()
 {
     m_pSound->Stop();
-#ifndef _XBOX
     CSWGuiPanel::OnPanelRemoved();
-#endif
 }
 // PC 0x0070FBF0 GOG 0x0070F940
 void CSWGuiDialogComputer::SetDialogMessage(const CExoString& sMessage)

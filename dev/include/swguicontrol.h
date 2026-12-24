@@ -404,28 +404,11 @@ public:
 
     SWGUI_PCVIRTUAL void SetEnabled(BOOL bEnabled);
     SWGUI_PCVIRTUAL void ReSetFont();
-#ifdef _XBOX
-
-    virtual void Initialize(const CSWGuiExtent& cExtent,
-                            const CSWGuiTextParams& cText,
-                            const CSWGuiBorderParams& cBorder);
-    virtual void Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto);
-    void Initialize(const CSWGuiExtent& cExtent, const CSWGuiTextParams& cText,
-                    const CSWGuiBorderParams& cBorder, float)
-    {
-        Initialize(cExtent, cText, cBorder);
-    }
-    void Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto, float)
-    {
-        Initialize(cExtent, pProto);
-    }
-#else
     virtual void Initialize(const CSWGuiExtent& cExtent,
                             const CSWGuiTextParams& cText,
                             const CSWGuiBorderParams& cBorder, float fScale);
     virtual void Initialize(const CSWGuiExtent& cExtent, CSWGuiLabel* pProto,
                             float fScale);
-#endif
 
     CSWGuiBorder m_cBorder;
     CSWGuiText m_cText;
@@ -872,19 +855,19 @@ public:
     CSWGuiBorder m_cFill;
 };
 
-#ifndef _XBOX
 class CSWGuiProgressBarReveal : public CSWGuiProgressBar
 {
 public:
+#ifndef _XBOX
     virtual ~CSWGuiProgressBarReveal()  // PC 0x00676920 GOG 0x006766C0
     {
     }
+#endif
     virtual void SetExtent(const CSWGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
     CSWGuiExtent m_cStartExtent;
 };
-#endif
 
 class CSWGuiEditbox : public CSWGuiNavigable
 {

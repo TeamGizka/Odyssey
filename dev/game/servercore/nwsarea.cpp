@@ -2301,11 +2301,7 @@ void CSWSArea::SaveGIT(CERFFile* pERFFile, const CExoString& sName,
     CGameObject* pGameObject;
 
     CResGFF* pRes = new CResGFF;
-#ifdef _XBOX
-    CResStruct* pStruct = new CResStruct();
-#else
     CResStruct* pStruct = new CResStruct;
-#endif
     pRes->CreateGFFFile(pStruct, "GIT ", "V2.0");
 
     while (i < m_aGameObjects.num)
@@ -2316,12 +2312,7 @@ void CSWSArea::SaveGIT(CERFFile* pERFFile, const CExoString& sName,
         {
             if (pGameObject->AsSWSCreature() != NULL)
             {
-#ifdef _XBOX
-                CSWSCreature* pCreature = pGameObject->AsSWSCreature();
-                if (pCreature->m_pStats->GetIsPC())
-#else
                 if (pGameObject->AsSWSCreature()->m_pStats->GetIsPC())
-#endif
                     lstPlayers.Add(m_aGameObjects[i]);
                 else
                     lstCreatures.Add(m_aGameObjects[i]);
@@ -2507,7 +2498,6 @@ OBJECT_ID CSWSArea::GetDoorCrossed(const Vector& vStart, const Vector& vEnd)  //
     }
     return OBJECT_INVALID;
 }
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
 {
@@ -2551,7 +2541,6 @@ BOOL CSWSArea::TestPathPoint(float fPersonalSpace, BOOL bVerbose)
     }
     return bFailed;
 }
-#endif
 // PC 0x004E25B0 GOG 0x004E26D0 Xbox 0x001E5580
 BOOL CSWSArea::LoadProperties(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -3789,6 +3778,7 @@ int CSWSArea::PathPointDFSTransTableHash(int nX, int nY)
     return (17 * nX + 23 * nY + 6000) % 256;
 }
 
+
 #if defined(_XBOX) && defined(_DEBUG)
 
 void AurRemoveAllDrawableSquares();
@@ -3806,14 +3796,12 @@ static char* TestPathPoints(char* szArgs)
 
 #endif
 
-#if !defined(_XBOX) || defined(_DEBUG)
 // Dead code: not in the PC executable
 static char* ClearPathPoints(char* szArgs)
 {
     AurRemoveAllDrawableSquares();
     return "SUSSESS";
 }
-#endif
 
 #if defined(_XBOX) && defined(_DEBUG)
 
@@ -3822,3 +3810,4 @@ ConsoleFunc ConVg_nBSPHeight("g_nBSPHeight", &g_nBSPHeight);
 ConsoleFunc ConFTestPathPoints("TestPathPoints", TestPathPoints);
 ConsoleFunc ConFClearPathPoints("ClearPathPoints", ClearPathPoints);
 #endif
+
