@@ -17650,11 +17650,11 @@ BOOL CCreature::ExecuteScriptedMoveEffect()
 // PC 0x004CA550
 void CCreature::StyleSwitchProgression(int nIndex, unsigned long nStyle, int bForce)
 {
-    if (m_nCurrentStyleIndex != nIndex)
+    if (nIndex != m_nCurrentStyleIndex)
     {
-        if (m_nTemporaryStyleDuration == 0)
+        if (nIndex != m_nCurrentStyleIndex && m_nTemporaryStyleDuration == 0)
         {
-            m_nPreviousStyle = m_lStyles[GetCurrentStyleIndex()]->m_nStyle;
+            m_nPreviousStyle = m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
         }
         if (m_nCurrentStyleIndex >= 0 && m_lStyles[m_nCurrentStyleIndex]->IsValid())
         {
