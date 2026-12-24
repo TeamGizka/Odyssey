@@ -390,16 +390,8 @@ unsigned short CGameObject_Inventory::GetItemId(const CExoString& sTag)
 // PC 0x004E1EF0
 BOOL CGameObject_Inventory::GetItemActive(int nIndex) const
 {
-    CScriptVarTable* pVarTable = &g_pAppBase->GetCampaign()->m_cVarTable;
-    const CInventorySlot* pSlot;
-    if (nIndex < m_lSlots.num && nIndex >= 0)
-    {
-        pSlot = &m_lSlots[nIndex];
-    }
-    else
-    {
-        pSlot = NULL;
-    }
+    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
+    const CInventorySlot* pSlot = GetSlot(nIndex);
     if (pVarTable == NULL || pSlot == NULL)
     {
         return FALSE;
