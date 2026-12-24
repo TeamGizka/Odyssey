@@ -164,17 +164,10 @@ void CCombatAdvAnimQueue::RemoveAllExceptHead(int bTransitions)
     int nIndex = WrapIndex(m_nHead + 1);
     while (nIndex != m_nHead)
     {
-        if (bTransitions || m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+        if (nIndex != m_nHead && (bTransitions || m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION))
         {
             m_aQueue[nIndex].SetRemoved(TRUE);
-            if (++nIndex < 0)
-            {
-                nIndex = COMBAT_ANIM_QUEUE_SIZE - 1;
-            }
-            else if (nIndex >= COMBAT_ANIM_QUEUE_SIZE)
-            {
-                nIndex = 0;
-            }
+            nIndex = WrapIndex(nIndex + 1);
         }
     }
 }
