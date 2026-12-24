@@ -426,11 +426,13 @@ BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecon
             }
         }
         lDifference.num = 0;
-        pSecond->m_pTriggerList->m_lTriggers.Difference(pFirst->m_pTriggerList->m_lTriggers, lDifference);
+        pFirstList = pFirst->m_pTriggerList;
+        pSecondList = pSecond->m_pTriggerList;
+        pSecondList->m_lTriggers.Difference(pFirstList->m_lTriggers, lDifference);
         for (int i = 0; i < lDifference.num; i++)
         {
             CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(lDifference[i]);
-            if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo && pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+            if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->GetCombatAreaInfo() && pObject->AsCTrigger()->GetCombatAreaInfo()->m_bActive)
             {
                 return FALSE;
             }
