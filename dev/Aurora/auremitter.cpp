@@ -1389,6 +1389,12 @@ void LightningEmitter::UpdateBranches()
     }
 }
 
+// A random value from -0.5 to 0.5.
+static inline float RandomOffset()
+{
+    return (((float)rand()) / (float)RAND_MAX) - 0.5f;
+}
+
 // PC 0x00634F00
 void LightningEmitter::UpdateEndControlPoints()
 {
@@ -1396,16 +1402,13 @@ void LightningEmitter::UpdateEndControlPoints()
     if (!bBranch)
     {
         Particle particle(this, 0.0f);
-        Vector vRandom((float)rand() / 32767.0f - 0.5f, (float)rand() / 32767.0f - 0.5f,
-                       (float)rand() / 32767.0f - 0.5f);
-        Vector vJitter(vRandom.m_fX * m_fTargetSize, vRandom.m_fY * m_fTargetSize, vRandom.m_fZ * m_fTargetSize);
+        Vector vJitter(RandomOffset() * m_fTargetSize, RandomOffset() * m_fTargetSize, RandomOffset() * m_fTargetSize);
         particle.SetRandomPosition(m_fXSize, m_fYSize);
         m_lstControlPoints[0] = particle.m_vPosition;
         List<Vector>& lstControlPoints = m_lstControlPoints;
         lstControlPoints[lstControlPoints.m_nCount - 1] = vJitter + m_pTarget->GetPosition();
-        Quaternion& qOrientation = m_qOrientation;
-        m_lstTangents[0] = m_fTangentLength * qOrientation.zdir();
-        m_lstTangents[m_lstTangents.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
+        m_lstTangents[0] = m_qOrientation.zdir() * m_fTangentLength;
+        m_lstTangents[m_lstTangents.GetSize() - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
     }
 }
 // PC 0x006351B0
