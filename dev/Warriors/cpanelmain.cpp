@@ -2468,7 +2468,8 @@ void CManagerWarriors::SaveGameScene()
         }
         if (m_pSavedRoom != NULL)
         {
-            m_pSavedRoom->m_vFogColour = pScene->GetFogColor();
+            Vector vFogColour = pScene->GetFogColor();
+            m_pSavedRoom->SetFogColour(vFogColour.m_fX, vFogColour.m_fY, vFogColour.m_fZ);
             float fNear;
             float fFar;
             pScene->GetFogRange(fNear, fFar);
@@ -2477,7 +2478,6 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
-//
 //
 //
 // PC 0x00560FF0

@@ -75,6 +75,14 @@ public:
     void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
     void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; }
     void SetFog(BOOL bFog) { m_bFog = bFog != FALSE; }
+    // [INFERRED] no PC address: expanded in CManagerWarriors::SaveGameScene, which stores the first of three float
+    // arguments through an integer register and the others through the FPU, as SetColor4f does in D3DRender::SetColorv.
+    void SetFogColour(float fRed, float fGreen, float fBlue)
+    {
+        m_vFogColour.m_fX = fRed;
+        m_vFogColour.m_fY = fGreen;
+        m_vFogColour.m_fZ = fBlue;
+    }
     void SetOcean(BOOL bOcean) { m_bOcean = bOcean != FALSE; }
     void SetAmpFile(CResRef cAmpFile) { m_cAmpFile = cAmpFile; }
     void SetCameraParameters(CCameraParameters* pParameters)
