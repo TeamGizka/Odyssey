@@ -1078,10 +1078,18 @@ void CAurGUIImageInternal::DrawBuffered(int nX, int nY, int nWidth, int nHeight,
     if (noguirender == 0)
     {
         DrawBuffered(
+#ifdef _XBOX
+            ((float)nX - 0.5f) /
+#else
             (float)nX /
+#endif
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport]
                                               [VIEWPORT_WIDTH],
+#ifdef _XBOX
+            ((float)nY - 0.5f) /
+#else
             (float)nY /
+#endif
                 CAurGUIDraw::cm_nViewportStack[CAurGUIDraw::cm_nCurrentViewport]
                                               [VIEWPORT_HEIGHT],
             (float)nWidth /
