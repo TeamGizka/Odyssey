@@ -5283,10 +5283,10 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
     CExoString sImage;
     CExoLocString lsName;
     int nStrRef;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
     if (nCommandId == COMMAND_DO_AUTO_SAVE_PLOT_POINT)
     {
-        CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
         if (nParameters == 3)
         {
             if (!pVirtualMachine->StackPopString(&sPlotPointName))
@@ -5297,13 +5297,6 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
             {
                 return VM_ERROR_STACK_POP;
             }
-        }
-        else if (!pVirtualMachine->StackPopString(&sImage))
-        {
-            return VM_ERROR_STACK_POP;
-        }
-        if (nParameters > 2)
-        {
             if (!pVirtualMachine->StackPopInteger(&nStrRef))
             {
                 return VM_ERROR_STACK_POP;
@@ -5313,10 +5306,26 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
         }
         else
         {
-            lsName.m_dwStringRef = STRREF_INVALID;
-            lsName.m_sString = sPlotPointName;
+            if (!pVirtualMachine->StackPopString(&sImage))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (nParameters > 2)
+            {
+                if (!pVirtualMachine->StackPopInteger(&nStrRef))
+                {
+                    return VM_ERROR_STACK_POP;
+                }
+                lsName.m_dwStringRef = nStrRef;
+                lsName.m_sString = "";
+            }
+            else
+            {
+                lsName.m_dwStringRef = STRREF_INVALID;
+                lsName.m_sString = sPlotPointName;
+            }
         }
-        g_pAppBase->m_pCampaign->m_bAutoSavePlotPoint = TRUE;
+        g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint = TRUE;
         g_pAppBase->GetCampaign()->m_lsAutoSavePlotPointName = lsName;
         g_pAppBase->GetCampaign()->m_cAutoSaveImage = sImage;
     }
@@ -5630,15 +5639,6 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
