@@ -440,25 +440,27 @@ void CPanelOptionsController::SetupDefaultControls()
     ResetActionButtons();
     if (m_nMode == CONTROL_MODE_COMBAT)
     {
-        SetAction(CONTROL_MODE_COMBAT, 0, 0);
-        SetAction(CONTROL_MODE_COMBAT, 1, 2);
-        SetAction(CONTROL_MODE_COMBAT, 2, 1);
-        SetAction(CONTROL_MODE_COMBAT, 3, 5);
-        SetAction(CONTROL_MODE_COMBAT, 6, 7);
-        SetAction(CONTROL_MODE_COMBAT, 7, 6);
-        SetAction(CONTROL_MODE_COMBAT, 5, 3);
-        SetAction(CONTROL_MODE_COMBAT, 4, 4);
+        int nMode = CONTROL_MODE_COMBAT;
+        SetAction(nMode, 0, 0);
+        SetAction(nMode, 1, 2);
+        SetAction(nMode, 2, 1);
+        SetAction(nMode, 3, 5);
+        SetAction(nMode, 6, 7);
+        SetAction(nMode, 7, 6);
+        SetAction(nMode, 5, 3);
+        SetAction(nMode, 4, 4);
     }
     else
     {
-        SetAction(CONTROL_MODE_EXPLORE, 0, 0);
-        SetAction(CONTROL_MODE_EXPLORE, 1, 2);
-        SetAction(CONTROL_MODE_EXPLORE, 2, 9);
-        SetAction(CONTROL_MODE_EXPLORE, 3, 7);
-        SetAction(CONTROL_MODE_EXPLORE, 6, 5);
-        SetAction(CONTROL_MODE_EXPLORE, 7, 6);
-        SetAction(CONTROL_MODE_EXPLORE, 5, 1);
-        SetAction(CONTROL_MODE_EXPLORE, 4, 3);
+        int nMode = CONTROL_MODE_EXPLORE;
+        SetAction(nMode, 0, 0);
+        SetAction(nMode, 1, 2);
+        SetAction(nMode, 2, 9);
+        SetAction(nMode, 3, 7);
+        SetAction(nMode, 6, 5);
+        SetAction(nMode, 7, 6);
+        SetAction(nMode, 5, 1);
+        SetAction(nMode, 4, 3);
     }
     DrawButtons();
 }
@@ -544,25 +546,27 @@ void CPanelOptionsController::SetupAlternateControls()
 {
     if (m_nMode == CONTROL_MODE_COMBAT)
     {
-        SetAction(CONTROL_MODE_COMBAT, 0, 0);
-        SetAction(CONTROL_MODE_COMBAT, 1, 2);
-        SetAction(CONTROL_MODE_COMBAT, 2, 1);
-        SetAction(CONTROL_MODE_COMBAT, 3, 3);
-        SetAction(CONTROL_MODE_COMBAT, 6, 7);
-        SetAction(CONTROL_MODE_COMBAT, 7, 6);
-        SetAction(CONTROL_MODE_COMBAT, 5, 5);
-        SetAction(CONTROL_MODE_COMBAT, 4, 4);
+        int nMode = CONTROL_MODE_COMBAT;
+        SetAction(nMode, 0, 0);
+        SetAction(nMode, 1, 2);
+        SetAction(nMode, 2, 1);
+        SetAction(nMode, 3, 3);
+        SetAction(nMode, 6, 7);
+        SetAction(nMode, 7, 6);
+        SetAction(nMode, 5, 5);
+        SetAction(nMode, 4, 4);
     }
     else
     {
-        SetAction(CONTROL_MODE_EXPLORE, 0, 0);
-        SetAction(CONTROL_MODE_EXPLORE, 1, 2);
-        SetAction(CONTROL_MODE_EXPLORE, 2, 9);
-        SetAction(CONTROL_MODE_EXPLORE, 3, 7);
-        SetAction(CONTROL_MODE_EXPLORE, 6, 5);
-        SetAction(CONTROL_MODE_EXPLORE, 7, 6);
-        SetAction(CONTROL_MODE_EXPLORE, 5, 1);
-        SetAction(CONTROL_MODE_EXPLORE, 4, 3);
+        int nMode = CONTROL_MODE_EXPLORE;
+        SetAction(nMode, 0, 0);
+        SetAction(nMode, 1, 2);
+        SetAction(nMode, 2, 9);
+        SetAction(nMode, 3, 7);
+        SetAction(nMode, 6, 5);
+        SetAction(nMode, 7, 6);
+        SetAction(nMode, 5, 1);
+        SetAction(nMode, 4, 3);
     }
     DrawButtons();
 }
