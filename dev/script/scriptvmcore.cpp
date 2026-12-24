@@ -38,12 +38,12 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
             memcpy(pTypes, m_pTypes, m_nStackPointer);
         }
 
-        if (m_pTypes != 0)
+        if (m_pTypes != NULL)
         {
             delete[] m_pTypes;
         }
 
-        if (m_pValues != 0)
+        if (m_pValues != NULL)
         {
             delete[] m_pValues;
         }
@@ -61,17 +61,17 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
     m_pTypes[m_nStackPointer] = (char)nType;
     if (nType == VM_STACK_STRING)
     {
-        m_pValues[m_nStackPointer++].m_pString = 0;
+        m_pValues[m_nStackPointer++].m_pString = NULL;
     }
     else if (nType >= VM_STACK_ENGINE_STRUCTURE_FIRST &&
              nType <= VM_STACK_ENGINE_STRUCTURE_LAST)
     {
-        if (m_pVirtualMachine == 0)
+        if (m_pVirtualMachine == NULL)
         {
             VM_DEBUG_PRINTF("VM_ERROR: Undefined Virtual Machine Stack Callback Pointer\n");
             return;
         }
-        m_pValues[m_nStackPointer++].m_pEngineStructure = 0;
+        m_pValues[m_nStackPointer++].m_pEngineStructure = NULL;
     }
     else if (nType == VM_STACK_INTEGER)
     {
@@ -115,7 +115,7 @@ void CVirtualMachineStack::AssignLocationToLocation(int nSource, int nDestinatio
         {
             if (m_pValues[nDestination].m_pEngineStructure != NULL)
             {
-                m_pVirtualMachine->m_pCommandImplementer->DestroyGameDefinedStructure(
+                m_pVirtualMachine->GetCmdImplementer()->DestroyGameDefinedStructure(
                     m_pTypes[nDestination] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                     m_pValues[nDestination].m_pEngineStructure);
             }
@@ -133,7 +133,7 @@ void CVirtualMachineStack::AssignLocationToLocation(int nSource, int nDestinatio
                  m_pTypes[nSource] <= VM_STACK_ENGINE_STRUCTURE_LAST)
         {
             m_pValues[nDestination].m_pEngineStructure =
-                m_pVirtualMachine->m_pCommandImplementer->CopyGameDefinedStructure(
+                m_pVirtualMachine->GetCmdImplementer()->CopyGameDefinedStructure(
                     m_pTypes[nSource] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                     m_pValues[nSource].m_pEngineStructure);
         }
@@ -217,7 +217,7 @@ int CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
                 }
                 break;
             default:
-                m_pVirtualMachine->m_pCommandImplementer->SaveGameDefinedStructure(
+                m_pVirtualMachine->GetCmdImplementer()->SaveGameDefinedStructure(
                     m_pTypes[nLocation] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                     m_pValues[nLocation].m_pEngineStructure, pGFF, &cElement);
                 break;
@@ -233,7 +233,7 @@ int CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cElement;
     CResList cStackList;
-    int bSuccess;
+    BOOL bSuccess;
     CExoString* pString;
 
     m_nBasePointer = pGFF->ReadFieldINT(pStruct, "BasePointer", bSuccess, 0);
@@ -274,7 +274,7 @@ int CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
                     pGFF->ReadFieldDWORD(&cElement, "Value", bSuccess, 0);
                 break;
             default:
-                m_pVirtualMachine->m_pCommandImplementer->LoadGameDefinedStructure(
+                m_pVirtualMachine->GetCmdImplementer()->LoadGameDefinedStructure(
                     m_pTypes[nLocation] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                     &m_pValues[nLocation].m_pEngineStructure, pGFF, &cElement);
                 break;
@@ -300,7 +300,7 @@ void CVirtualMachineStack::ClearStack()
             else if (m_pTypes[nLocation] >= VM_STACK_ENGINE_STRUCTURE_FIRST &&
                      m_pTypes[nLocation] <= VM_STACK_ENGINE_STRUCTURE_LAST)
             {
-                m_pVirtualMachine->m_pCommandImplementer->DestroyGameDefinedStructure(
+                m_pVirtualMachine->GetCmdImplementer()->DestroyGameDefinedStructure(
                     m_pTypes[nLocation] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                     m_pValues[nLocation].m_pEngineStructure);
             }
@@ -345,7 +345,7 @@ void CVirtualMachineStack::SetStackPointer(int nStackPointer)
         else if (m_pTypes[nLocation] >= VM_STACK_ENGINE_STRUCTURE_FIRST &&
                  m_pTypes[nLocation] <= VM_STACK_ENGINE_STRUCTURE_LAST)
         {
-            m_pVirtualMachine->m_pCommandImplementer->DestroyGameDefinedStructure(
+            m_pVirtualMachine->GetCmdImplementer()->DestroyGameDefinedStructure(
                 m_pTypes[nLocation] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                 m_pValues[nLocation].m_pEngineStructure);
         }
@@ -410,18 +410,18 @@ BOOL CVirtualMachine::StackPopInteger(int* pnValue)
     nStackPointer = m_cStack.m_nStackPointer;
     if (nStackPointer <= 0)
     {
-        return 0;
+        return FALSE;
     }
 
     nStackPointer--;
     if (m_cStack.m_pTypes[nStackPointer] != VM_STACK_INTEGER)
     {
-        return 0;
+        return FALSE;
     }
 
     *pnValue = m_cStack.m_pValues[nStackPointer].m_nInteger;
     m_cStack.SetStackPointer(nStackPointer);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694940
 BOOL CVirtualMachine::StackPushInteger(int nValue)
@@ -431,7 +431,7 @@ BOOL CVirtualMachine::StackPushInteger(int nValue)
     pStack = &m_cStack;
     pStack->AddToTopOfStack(VM_STACK_INTEGER);
     m_cStack.m_pValues[m_cStack.m_nStackPointer - 1].m_nInteger = nValue;
-    return 1;
+    return TRUE;
 }
 // PC 0x00694970
 BOOL CVirtualMachine::StackPopFloat(float* pfValue)
@@ -465,7 +465,7 @@ BOOL CVirtualMachine::StackPushFloat(float fValue)
     nStackPointer = m_cStack.m_nStackPointer - 1;
     memcpy(&m_cStack.m_pValues[nStackPointer].m_nInteger, &fValue,
            sizeof(fValue));
-    return 1;
+    return TRUE;
 }
 // PC 0x006949F0
 BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
@@ -477,13 +477,13 @@ BOOL CVirtualMachine::StackPopVector(Vector* pvValue)
     nStackPointer = m_cStack.m_nStackPointer;
     if (nStackPointer <= 0)
     {
-        return 0;
+        return FALSE;
     }
 
     nStackPointer--;
     if (m_cStack.m_pTypes[nStackPointer] != VM_STACK_FLOAT)
     {
-        return 0;
+        return FALSE;
     }
 
     fValue = m_cStack.m_pValues[nStackPointer].m_fFloat;
@@ -513,7 +513,7 @@ BOOL CVirtualMachine::StackPushVector(Vector vValue)
     StackPushFloat(fValue);
     fValue = vValue.m_fZ;
     StackPushFloat(fValue);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694AF0
 BOOL CVirtualMachine::StackPopString(CExoString* psValue)
@@ -523,18 +523,18 @@ BOOL CVirtualMachine::StackPopString(CExoString* psValue)
     nStackPointer = m_cStack.m_nStackPointer;
     if (nStackPointer <= 0)
     {
-        return 0;
+        return FALSE;
     }
 
     nStackPointer--;
     if (m_cStack.m_pTypes[nStackPointer] != VM_STACK_STRING)
     {
-        return 0;
+        return FALSE;
     }
 
     *psValue = *m_cStack.m_pValues[nStackPointer].m_pString;
     m_cStack.SetStackPointer(nStackPointer);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694B40
 BOOL CVirtualMachine::StackPushString(const CExoString& sValue)
@@ -544,7 +544,7 @@ BOOL CVirtualMachine::StackPushString(const CExoString& sValue)
     pString = new CExoString(sValue.CStr());
     m_cStack.AddToTopOfStack(VM_STACK_STRING);
     m_cStack.m_pValues[m_cStack.m_nStackPointer - 1].m_pString = pString;
-    return 1;
+    return TRUE;
 }
 // PC 0x00694BD0
 BOOL CVirtualMachine::StackPopEngineStructure(int nType, void** ppValue)
@@ -557,25 +557,25 @@ BOOL CVirtualMachine::StackPopEngineStructure(int nType, void** ppValue)
     nStackPointer = pStack->m_nStackPointer;
     if (nStackPointer <= 0)
     {
-        return 0;
+        return FALSE;
     }
 
     nStackPointer--;
     if (m_cStack.m_pTypes[nStackPointer] !=
         nType + VM_STACK_ENGINE_STRUCTURE_FIRST)
     {
-        return 0;
+        return FALSE;
     }
 
     pStructure = m_cStack.m_pValues[nStackPointer].m_pEngineStructure;
     if (m_pCommandImplementer == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     *ppValue = m_pCommandImplementer->CopyGameDefinedStructure(nType, pStructure);
     pStack->SetStackPointer(nStackPointer);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694C40
 BOOL CVirtualMachine::StackPushEngineStructure(int nType, void* pValue)
@@ -584,14 +584,14 @@ BOOL CVirtualMachine::StackPushEngineStructure(int nType, void* pValue)
 
     if (m_pCommandImplementer == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     pStructure = m_pCommandImplementer->CopyGameDefinedStructure(nType, pValue);
     m_cStack.AddToTopOfStack(nType + VM_STACK_ENGINE_STRUCTURE_FIRST);
     m_cStack.m_pValues[m_cStack.m_nStackPointer - 1].m_pEngineStructure =
         pStructure;
-    return 1;
+    return TRUE;
 }
 // PC 0x00694CA0
 BOOL CVirtualMachine::StackPopObject(unsigned int* pnValue)
@@ -628,7 +628,7 @@ int CVirtualMachine::StackPushObject(unsigned int nValue)
 int CVirtualMachine::LoadScriptSituation_Internal(
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cStackStruct;
 
     *ppScript = new CVirtualMachineScript;
@@ -640,7 +640,7 @@ int CVirtualMachine::LoadScriptSituation_Internal(
     }
     else
     {
-        (*ppScript)->m_pCode = 0;
+        (*ppScript)->m_pCode = NULL;
     }
 
     pGFF->ReadFieldVOID(pStruct, (*ppScript)->m_pCode,
@@ -743,7 +743,7 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
                      m_pTypes[nLocation] <= VM_STACK_ENGINE_STRUCTURE_LAST)
             {
                 m_pValues[nLocation].m_pEngineStructure =
-                    m_pVirtualMachine->m_pCommandImplementer->CopyGameDefinedStructure(
+                    m_pVirtualMachine->GetCmdImplementer()->CopyGameDefinedStructure(
                         pStack->m_pTypes[nSource] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                         pStack->m_pValues[nSource].m_pEngineStructure);
             }
@@ -767,7 +767,7 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
                      m_pTypes[m_nBasePointer + nLocation] <= VM_STACK_ENGINE_STRUCTURE_LAST)
             {
                 m_pValues[m_nBasePointer + nLocation].m_pEngineStructure =
-                    m_pVirtualMachine->m_pCommandImplementer->CopyGameDefinedStructure(
+                    m_pVirtualMachine->GetCmdImplementer()->CopyGameDefinedStructure(
                         pStack->m_pTypes[nSource] - VM_STACK_ENGINE_STRUCTURE_FIRST,
                         pStack->m_pValues[nSource].m_pEngineStructure);
             }
@@ -802,7 +802,7 @@ void CVirtualMachineCache::ClearAllFiles()
     while (m_lstFiles.num > 0)
     {
         CVirtualMachineFile* pFile = m_lstFiles[m_lstFiles.num - 1];
-        if (pFile != 0)
+        if (pFile != NULL)
         {
             pFile->UnloadFile();
             delete pFile;
@@ -931,7 +931,7 @@ int CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppCommand)
     if (m_aScripts[m_nCurrentScript].m_bLoaded == 0)
     {
         (*ppCommand)->m_nCodeSize = 0;
-        (*ppCommand)->m_pCode = 0;
+        (*ppCommand)->m_pCode = NULL;
     }
     else
     {
@@ -967,7 +967,7 @@ void CVirtualMachine::Debugger(int* pnInstructionPtr)
         pDebugger->ShutDownDebugger();
     }
     pDebugger->m_pnInstructionPointer = 0;
-    pDebugger->m_pVMachine = 0;
+    pDebugger->m_pVMachine = NULL;
     delete pDebugger;
 }
 // PC 0x00695B20
@@ -1006,7 +1006,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
     if (pDebuggingContext != NULL && pDebuggingContext->m_pDebuggerInstance != NULL &&
         (pDebuggingContext->m_bStepInto == TRUE || pDebuggingContext->m_bStepOver == TRUE))
     {
-        nDebugLineNumber = pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr, FALSE);
+        nDebugLineNumber = pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr);
         nDebugInstructPtrLevel = m_nReturnStackPointer;
     }
     BOOL bAlwaysTrue = TRUE;
@@ -3531,7 +3531,7 @@ int CVirtualMachine::SaveScriptSituation_Internal(
     int nCodeSize;
     char* pCode;
 
-    if (pScript->m_pCode != 0 && pScript->m_nCodeSize != 0)
+    if (pScript->m_pCode != NULL && pScript->m_nCodeSize != 0)
     {
         pGFF->WriteFieldINT(pStruct, pScript->m_nCodeSize, "CodeSize");
         pGFF->WriteFieldVOID(pStruct, pScript->m_pCode,
@@ -3546,7 +3546,7 @@ int CVirtualMachine::SaveScriptSituation_Internal(
         }
         nCodeSize = m_aScripts[m_nCurrentScript].m_nCodeSize;
         pCode = m_aScripts[m_nCurrentScript].m_pCode;
-        if (nCodeSize != 0 && pCode != 0)
+        if (nCodeSize != 0 && pCode != NULL)
         {
             pGFF->WriteFieldVOID(pStruct, pCode, nCodeSize, "Code");
         }
@@ -3589,7 +3589,7 @@ CVirtualMachine::CVirtualMachine()
     m_pCommandImplementer = NULL;
     m_cStack.ClearStack();
     m_cStack.m_pVirtualMachine = this;
-    m_bDebugGUIRequired = 0;
+    m_bDebugGUIRequired = FALSE;
     m_pCache = new CVirtualMachineCache;
 }
 // PC 0x00697730
@@ -3600,10 +3600,10 @@ CVirtualMachine::~CVirtualMachine()
         DeleteScript(&m_aScripts[nScript]);
     }
 
-    if (m_pCache != 0)
+    if (m_pCache != NULL)
     {
         delete m_pCache;
-        m_pCache = 0;
+        m_pCache = NULL;
     }
 }
 
@@ -3632,7 +3632,7 @@ int CVirtualMachineStack::GetStackPointer()
 // PC 0x00697840
 int CVirtualMachine::RunScript(CExoString* psScript,
                               unsigned int nObjectId,
-                              int bValidObjectRunScript)
+                              BOOL bValidObjectRunScript)
 {
     int nStackPointer;
     int nResult;
@@ -3649,7 +3649,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
     {
         m_abValidObjectRunScript[m_nCurrentScript] = bValidObjectRunScript;
         m_aoidObjectRunScript[m_nCurrentScript] = nObjectId;
-        if (m_pCommandImplementer != 0)
+        if (m_pCommandImplementer != NULL)
         {
             m_pCommandImplementer->RunScriptCallback(*psScript);
             m_pCommandImplementer->m_bValidObjectRunScript =
@@ -3662,7 +3662,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
         nResult = RunScriptFile(0);
         DeleteScript(&m_aScripts[m_nCurrentScript]);
         m_nCurrentScript--;
-        if (m_nCurrentScript != -1 && m_pCommandImplementer != 0)
+        if (m_nCurrentScript != -1 && m_pCommandImplementer != NULL)
         {
             m_pCommandImplementer->m_bValidObjectRunScript =
                 m_abValidObjectRunScript[m_nCurrentScript];
@@ -3736,7 +3736,7 @@ void CVirtualMachine::DeleteScriptSituation(void* pScript)
 // PC 0x00697A60
 BOOL CVirtualMachine::RunScriptSituation(
     CVirtualMachineScript* pScript, unsigned int nObjectId,
-    int bOneInstruction)
+    BOOL bOneInstruction)
 {
     int nResult;
 

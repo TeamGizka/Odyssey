@@ -127,13 +127,13 @@ int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial*
 CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
 {
     void* pResource = AurResGet(sName, ".mat", 0, true);
-    if (pResource == 0)
+    if (pResource == NULL)
         return 0;
     CNodeMaterial* pMaterial = new CNodeMaterial;
     for (;;)
     {
         char* pLine = AurResGetNextLine(pResource);
-        if (pLine == 0)
+        if (pLine == NULL)
         {
             break;
         }
@@ -200,7 +200,7 @@ int CAurMaterialLibrary::FindMaterial(CNodeMaterial* pMaterial, bool& bFound)
 // PC 0x005D8420
 int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound, bool& bInMaterials)
 {
-    if (pMaterial == 0)
+    if (pMaterial == NULL)
         return 0;
     if (pMaterial->m_nMaterialID == AUR_MATERIAL_ID_NONE)
     {
@@ -273,7 +273,7 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
 {
     bool bFound = false;
     bool bInMaterials = false;
-    if (pMaterial == 0)
+    if (pMaterial == NULL)
         return;
     int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
     if (!bFound)
@@ -301,10 +301,10 @@ CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
 {
     CNodeMaterial* pMaterial = 0;
     void* pResource = AurResGet(sName, ".mab", 0, true);
-    if (pResource == 0)
+    if (pResource == NULL)
         return LoadLocalASCIIMaterial(sName);
     unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
-    if (pData != 0)
+    if (pData != NULL)
     {
         unsigned int nSize = *(unsigned int*)pData;
         AurResFreeDataBytes(pResource, pData);
@@ -318,7 +318,7 @@ CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
         }
         pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
     }
-    if (pData == 0)
+    if (pData == NULL)
     {
         AurResFree(pResource, 0);
         return 0;
@@ -460,7 +460,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
     bool bInMaterials = false;
     if (m_lstMaterialsByID.m_nCount > 0)
     {
-        if (pMaterial == 0)
+        if (pMaterial == NULL)
         {
             CNodeMaterial* pSearch = new CNodeMaterial;
             pSearch->m_nMaterialID = nID;
@@ -485,7 +485,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
     else
     {
         CNodeMaterial* pNew;
-        if (pMaterial != 0)
+        if (pMaterial != NULL)
         {
             pNew = new CNodeMaterial;
             *pNew = *pMaterial;
@@ -496,10 +496,10 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
             char sName[32];
             safesprintf(sName, 32, "%d", nID);
             void* pResource = AurResGet(sName, ".mab", 0, true);
-            if (pResource == 0)
+            if (pResource == NULL)
                 return 0;
             unsigned char* pSize = AurResGetDataBytes(sizeof(unsigned int), pResource);
-            if (pSize == 0)
+            if (pSize == NULL)
             {
                 AurResFree(pResource, 0);
                 return 0;
@@ -507,7 +507,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
             unsigned int nSize = *(unsigned int*)pSize;
             AurResFreeDataBytes(pResource, pSize);
             unsigned char* pData = AurResGetDataBytes(nSize, pResource);
-            if (pData == 0)
+            if (pData == NULL)
             {
                 AurResFree(pResource, 0);
                 return 0;
@@ -543,7 +543,7 @@ CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMat
     CNodeMaterial* pExisting = Exists(pMaterial);
     CNodeMaterial* pNew = 0;
     CNodeMaterial* pAdded = 0;
-    if (pExisting == 0)
+    if (pExisting == NULL)
     {
         pNew = new CNodeMaterial;
         *pNew = *pMaterial;
@@ -582,7 +582,7 @@ CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMat
 CNodeMaterial* CAurMaterialLibrary::GetLocalMaterial(unsigned int nID)
 {
     List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.m_nCount - 1];
-    if (pList == 0)
+    if (pList == NULL)
         return 0;
     if ((unsigned int)pList->m_nCount <= nID)
     {

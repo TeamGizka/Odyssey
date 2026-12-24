@@ -42,8 +42,8 @@ int CResTGA::OnResourceFreed()
         delete m_pTGAData;
     }
 
-    m_bDataOwned = 0;
-    m_bColorMapped = 0;
+    m_bDataOwned = FALSE;
+    m_bColorMapped = FALSE;
     m_bCompressed = 0;
     m_bLoaded = 0;
     m_nDataSize = 0;
@@ -96,7 +96,7 @@ int CResTGA::ReadColorMappedRLETGA()
         }
     }
 
-    m_bDataOwned = 1;
+    m_bDataOwned = TRUE;
     return 1;
 Overrun:
     delete[] m_pTGAData;
@@ -107,7 +107,7 @@ Overrun:
 // PC 0x00660010
 int CResTGA::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return 0;
     }
@@ -117,15 +117,15 @@ int CResTGA::OnResourceServiced()
         return 1;
     }
 
-    if (m_pHeader != 0)
+    if (m_pHeader != NULL)
     {
         return 0;
     }
-    if (m_pTGAData != 0)
+    if (m_pTGAData != NULL)
     {
         return 0;
     }
-    if (m_pColorMap != 0)
+    if (m_pColorMap != NULL)
     {
         return 0;
     }
@@ -143,26 +143,26 @@ int CResTGA::OnResourceServiced()
         return 0;
     }
     m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
-    int bResult;
+    BOOL bResult;
     switch (m_pHeader->nImageType)
     {
     case TGA_IMAGE_COLOR_MAPPED:
         m_nDataSize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bColorMapped = 1;
-        bResult = 1;
+        m_bColorMapped = TRUE;
+        bResult = TRUE;
         break;
     case TGA_IMAGE_TRUE_COLOR:
     case TGA_IMAGE_GRAYSCALE:
         m_nDataSize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        bResult = 1;
+        bResult = TRUE;
         break;
     case TGA_IMAGE_RLE_COLOR_MAPPED:
         m_nRLESize = m_nSize - nMapLength * (m_pHeader->nColorMapDepth >> 3) - m_pHeader->nIDLength - 18;
         m_nDataSize = (m_pHeader->nBitsPerPixel >> 3) * m_pHeader->nHeight * m_pHeader->nWidth;
         m_pTGAData = m_pColorMap + nMapLength * (m_pHeader->nColorMapDepth >> 3);
-        m_bColorMapped = 1;
+        m_bColorMapped = TRUE;
         m_bCompressed = 1;
         bResult = ReadColorMappedRLETGA();
         break;
@@ -174,13 +174,13 @@ int CResTGA::OnResourceServiced()
         bResult = ReadUnmappedRLETGA();
         break;
     default:
-        m_pColorMap = 0;
-        m_pHeader = 0;
-        bResult = 0;
+        m_pColorMap = NULL;
+        m_pHeader = NULL;
+        bResult = FALSE;
         break;
     }
 
-    if (bResult == 0)
+    if (!bResult)
     {
         OnResourceFreed();
         return 0;
@@ -300,7 +300,7 @@ int CResTGA::ReadUnmappedRLETGA()
         return 0;
     }
 
-    m_bDataOwned = 1;
+    m_bDataOwned = TRUE;
     return 1;
 Overrun:
     delete[] m_pTGAData;

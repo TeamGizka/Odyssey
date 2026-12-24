@@ -20,7 +20,7 @@ unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource)
 {
     OpenResource* pOpenResource = (OpenResource*)pResource;
 
-    if (pOpenResource->m_pFile == 0)
+    if (pOpenResource->m_pFile == NULL)
     {
         char* pData = pOpenResource->m_pData;
         pOpenResource->m_nDataLeft -= nBytes;
@@ -33,7 +33,7 @@ unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource)
     if (fread(pData, 1, nBytes, pOpenResource->m_pFile) < nBytes)
     {
         delete[] pData;
-        pData = 0;
+        pData = NULL;
     }
     return pData;
 }
@@ -42,7 +42,7 @@ void AurResFreeDataBytes(void* pResource, unsigned char* pData)
 {
     OpenResource* pOpenResource = (OpenResource*)pResource;
 
-    if (pOpenResource->m_pFile != 0 && pData != 0)
+    if (pOpenResource->m_pFile != NULL && pData != NULL)
     {
         delete[] pData;
     }
@@ -52,7 +52,7 @@ OpenResource* GetResource(void* pResource)
 {
     int i;
 
-    if (pResource == 0)
+    if (pResource == NULL)
     {
         return Resources.m_pList[Resources.m_nCount - 1];
     }
@@ -74,7 +74,7 @@ static char* getnextline_file(void* pResource)
 
     pOpenResource->m_nLines++;
 
-    if (pOpenResource->m_pBuffer == 0)
+    if (pOpenResource->m_pBuffer == NULL)
     {
         pOpenResource->m_pBuffer = new char[pOpenResource->m_nBufferSize];
         pOpenResource->m_pBuffer[0] = 0;
@@ -94,7 +94,7 @@ static char* getnextline_res(void* pResource)
         return 0;
     }
 
-    if (pOpenResource->m_pBuffer == 0)
+    if (pOpenResource->m_pBuffer == NULL)
     {
         pOpenResource->m_pBuffer = new char[pOpenResource->m_nBufferSize];
         pOpenResource->m_pBuffer[0] = 0;
@@ -129,7 +129,7 @@ char* GetDataFromFile(int nBytes)
 {
     OpenResource* pOpenResource = Resources.m_pList[Resources.m_nCount - 1];
 
-    if (pOpenResource->m_pBuffer == 0)
+    if (pOpenResource->m_pBuffer == NULL)
     {
         pOpenResource->m_pBuffer = new char[pOpenResource->m_nBufferSize];
         pOpenResource->m_pBuffer[0] = 0;
@@ -146,7 +146,7 @@ static char* GetDataFromResource(int nBytes)
     char* pData = pOpenResource->m_pData;
     int i = 0;
 
-    if (pOpenResource->m_pBuffer == 0)
+    if (pOpenResource->m_pBuffer == NULL)
     {
         pOpenResource->m_pBuffer = new char[pOpenResource->m_nBufferSize];
         pOpenResource->m_pBuffer[0] = 0;
@@ -178,7 +178,7 @@ char* AurResGetNextLine()
         return 0;
     }
 
-    if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != 0)
+    if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != NULL)
     {
         return getnextline_file(0);
     }
@@ -190,12 +190,12 @@ char* AurResGetNextLine(void* pResource)
 {
     OpenResource* pOpenResource = GetResource(pResource);
 
-    if (pOpenResource == 0)
+    if (pOpenResource == NULL)
     {
         return 0;
     }
 
-    if (pOpenResource->m_pFile != 0)
+    if (pOpenResource->m_pFile != NULL)
     {
         return getnextline_file(pOpenResource);
     }
@@ -210,7 +210,7 @@ void* AurResGetData(int nBytes)
         return 0;
     }
 
-    if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != 0)
+    if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != NULL)
     {
         return GetDataFromFile(nBytes);
     }
@@ -224,7 +224,7 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize,
     unsigned short nResType;
     void* pData = AurGetResource(sName, sExtension, &nSize, &nResType);
 
-    if (pData == 0)
+    if (pData == NULL)
     {
         return 0;
     }
@@ -270,7 +270,7 @@ void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw)
     {
         OpenResource* pResource = GetOpenResource(sName, sExtension, pnSize, 0);
 
-        if (pResource != 0)
+        if (pResource != NULL)
         {
             return pResource;
         }
@@ -308,7 +308,7 @@ void AurResRemove(void* pResource)
 // PC 0x00613E20
 void AurResFree(void* pResource, int nSize)
 {
-    if (pResource != 0)
+    if (pResource != NULL)
     {
         OpenResource* pOpenResource = (OpenResource*)pResource;
         if (nSize == 0)
@@ -316,15 +316,15 @@ void AurResFree(void* pResource, int nSize)
             nSize = pOpenResource->m_nBytesRead;
         }
 
-        if (pOpenResource->m_pFile != 0)
+        if (pOpenResource->m_pFile != NULL)
         {
             fclose(pOpenResource->m_pFile);
-            pOpenResource->m_pFile = 0;
+            pOpenResource->m_pFile = NULL;
         }
         else
         {
             AurReleaseResource(pOpenResource->m_pResource, nSize, pOpenResource->m_nResType);
-            pOpenResource->m_pResource = 0;
+            pOpenResource->m_pResource = NULL;
         }
 
         if (Resources.Contains(pOpenResource))
@@ -336,10 +336,10 @@ void AurResFree(void* pResource, int nSize)
             }
         }
 
-        if (pOpenResource->m_pBuffer != 0)
+        if (pOpenResource->m_pBuffer != NULL)
         {
             delete pOpenResource->m_pBuffer;
-            pOpenResource->m_pBuffer = 0;
+            pOpenResource->m_pBuffer = NULL;
         }
 
         delete pOpenResource;

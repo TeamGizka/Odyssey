@@ -1134,7 +1134,7 @@ int CRes::ReadRaw(int nSize, char* pBuffer)
 //
 //
 // PC 0x00657D10
-void CRes::Dump(int bFlag)
+void CRes::Dump(BOOL bFlag)
 {
     if (g_pExoResMan == NULL)
     {
@@ -1775,13 +1775,13 @@ void CExoResMan::AddFixedKeyTableFile(const CExoString& sFileName)
 //
 // PC 0x00656D00
 int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
-                            int bBackgroundLoad, unsigned int nPriority,
-                            int bAutoRemove, int bReserved)
+                            BOOL bBackgroundLoad, unsigned int nPriority,
+                            BOOL bAutoRemove, BOOL bReserved)
 {
     CExoLinkedList* pList;
     unsigned int nIdBase;
     unsigned int nTableId = 0;
-    int bDirectory = FALSE;
+    BOOL bDirectory = FALSE;
     unsigned int anUsedIds[2];
     unsigned int nUsedCount;
     CExoKeyTable* pTable = NULL;
@@ -1918,11 +1918,11 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
         pNode = pList->AddHead(pNewTable);
     }
 
-    int bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, bDirectory,
+    BOOL bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, bDirectory,
                                            bBackgroundLoad, bAutoRemove, bReserved);
     pNewTable->m_nPriority = nPriority;
 
-    if (bResult == 0)
+    if (!bResult)
     {
         pList->Remove(pNode);
         delete pNewTable;
@@ -1939,8 +1939,8 @@ void CExoResMan::AddResourceDirectory(const CExoString& sFileName)
 
 // PC 0x00657A00
 int CExoResMan::AddResourceImageFile(const CExoString& sFileName,
-                                     int bBackgroundLoad, int bAutoRemove,
-                                     int bReserved)
+                                     BOOL bBackgroundLoad, BOOL bAutoRemove,
+                                     BOOL bReserved)
 {
     if (GetResourceImageFileState(sFileName) != 3)
     {
@@ -2163,7 +2163,7 @@ void* CExoResMan::Demand(CRes* pRes)
             m_pCurrentAsyncRes->m_nDemands = m_pCurrentAsyncRes->m_nRequestCount;
             m_pCurrentAsyncRes->m_nRequestCount = 0;
 
-            int bServiced = m_pCurrentAsyncRes->OnResourceServiced();
+            BOOL bServiced = m_pCurrentAsyncRes->OnResourceServiced();
 
             m_lstRequests.RemoveHead();
 
@@ -2217,7 +2217,7 @@ void* CExoResMan::Demand(CRes* pRes)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
 
-    int bServiced;
+    BOOL bServiced;
 
     switch (pRes->m_nResId >> 30)
     {
@@ -2278,7 +2278,7 @@ void* CExoResMan::Demand(CRes* pRes)
 }
 
 // PC 0x00657AA0
-void CExoResMan::Dump(CRes* pRes, int bFlag)
+void CExoResMan::Dump(CRes* pRes, BOOL bFlag)
 {
     if (pRes != NULL)
     {
@@ -2311,7 +2311,7 @@ int CExoResMan::Exists(const CResRef& cResRef, unsigned short nType,
     CExoKeyTable* pTable = NULL;
     CKeyTableEntry* pEntry;
 
-    int bExists = GetKeyEntry(cResRef, nType, &pTable, &pEntry);
+    BOOL bExists = GetKeyEntry(cResRef, nType, &pTable, &pEntry);
 
     if (bExists && pnTableType != NULL)
     {
@@ -2650,7 +2650,7 @@ unsigned int CExoResMan::GetResourceImageFileSize(const CExoString& sFileName)
 //
 //
 // PC 0x00657580
-int CExoResMan::Free(CRes* pRes, int bFreeData)
+int CExoResMan::Free(CRes* pRes, BOOL bFreeData)
 {
     if (pRes == NULL || pRes->m_pResource == NULL)
     {
@@ -3004,10 +3004,10 @@ BOOL CExoResMan::Malloc(CRes* pRes)
     if (pRes->m_pResource == NULL)
     {
         m_nAvailableMemory += pRes->m_nSize;
-        return 0;
+        return FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 
 // PC 0x00657C70
@@ -4205,7 +4205,7 @@ BOOL CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
         {
             if (RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE))
             {
-                return 0;
+                return FALSE;
             }
             return -1;
         }
@@ -4264,7 +4264,7 @@ int CExoResMan::Request(CRes* pRes)
 
 //
 // PC 0x00655FB0
-int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
+int CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
 {
     CExoString sFullPath;
     CExoString sResRef;
@@ -4437,7 +4437,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
 //
 //
 // PC 0x00656320
-int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
+int CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
@@ -4580,7 +4580,7 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
 //
 //
 // PC 0x006564C0
-int CExoResMan::ServiceFromImage(CRes* pRes, int bAsync)
+int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
@@ -4650,7 +4650,7 @@ int CExoResMan::ServiceFromImage(CRes* pRes, int bAsync)
 //
 //
 // PC 0x00656580
-int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
+int CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 {
     if (pRes == NULL)
     {
@@ -5914,7 +5914,7 @@ CExoResMan::CExoResMan()
     MEMORYSTATUS msStatus;
 
     m_pCurrentAsyncRes = NULL;
-    m_bUpdateDisabled = 0;
+    m_bUpdateDisabled = FALSE;
     m_pCurrentAsyncFile = NULL;
 
     GlobalMemoryStatus(&msStatus);

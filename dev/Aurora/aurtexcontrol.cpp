@@ -59,7 +59,7 @@ void TextureController::SetImage()
 void PerlinTextureController::Init()
 {
 
-    if (m_bDistort != 0)
+    if (m_bDistort)
     {
         SetImage();
     }
@@ -116,7 +116,7 @@ void WaterTextureController::Init()
 
     m_nUpdateCount = 0;
     int nPixels = m_nWaterWidth * nHeight;
-    if (m_bDistort != 0)
+    if (m_bDistort)
     {
         SetImage();
     }
@@ -147,7 +147,7 @@ void WaveTextureController::Init()
     int nHeight = m_pTexture->GetHeight();
     int nPixels = nHeight * nWidth;
 
-    if (m_bDistort != 0)
+    if (m_bDistort)
     {
         SetImage();
     }
@@ -302,7 +302,7 @@ void ArturoTextureController::Init()
     int nImageSize = nImageHeight * nImageWidth;
 
     m_fArturoFrame = 0;
-    if (m_bDistort != 0)
+    if (m_bDistort)
     {
         SetImage();
     }
@@ -419,7 +419,7 @@ void RandomTextureController::Init()
     int nHeight = m_pTexture->GetHeight();
     int nBPP = m_pTexture->GetBPP();
 
-    if (m_bDistort != 0)
+    if (m_bDistort)
     {
         SetImage();
     }
@@ -597,7 +597,7 @@ void PerlinTextureController::Control()
 
         m_pTexture->GetImage();
         bDeleteResult = false;
-        if (m_bDistort != 0)
+        if (m_bDistort)
         {
             pResult = Distort(pImage);
         }
@@ -771,7 +771,7 @@ void WaterTextureController::Control()
         bool bDeleteResult = false;
         if (m_pTexture->GetBPP() != 1)
         {
-            if (m_bDistort != 0)
+            if (m_bDistort)
             {
                 pResult = Distort(m_pWaterImage);
             }
@@ -873,7 +873,7 @@ void WaveTextureController::Control()
 
     bool bDeleteResult = false;
     unsigned char* pResult;
-    if (m_bDistort != 0)
+    if (m_bDistort)
     {
         pResult = Distort(pHeight);
     }
@@ -920,7 +920,7 @@ void ArturoTextureController::Control()
                 }
             }
 
-            if (m_bDistort != 0 &&
+            if (m_bDistort &&
                 (framemod < ARTURO_UPLOAD || framemod == ARTURO_FIRST_HALF))
             {
                 float fStepX = (float)m_nArturoWidth / nWidth;
@@ -955,7 +955,7 @@ void ArturoTextureController::Control()
                 bool bDeleteImage = false;
                 if (!m_pTexture->IsBumpMap() && !m_pTexture->IsNormalMap())
                 {
-                    if (m_bDistort != 0)
+                    if (m_bDistort)
                     {
                         pImage = Distort(m_pArturoIndex);
                     }
@@ -998,7 +998,7 @@ void RandomTextureController::Control()
                 }
             }
 
-            if (m_bDistort != 0)
+            if (m_bDistort)
             {
                 pImage = Distort(m_pRandomImage);
                 m_pTexture->glImage(true, pImage);
@@ -1078,9 +1078,9 @@ TextureController::TextureController(CAurTexture* pTexture)
     : m_lstChannelScale(), m_lstChannelTranslate(0)
 {
     m_pTexture = pTexture;
-    m_pImage = 0;
+    m_pImage = NULL;
     m_nLastUpdate = 0;
-    m_bDistort = 0;
+    m_bDistort = FALSE;
     m_nDistortAngle = 1;
     m_fDistortAmplitude = 5.0f;
     m_fDistortSpeed = 1.0f;
@@ -1094,8 +1094,8 @@ WaterTextureController::WaterTextureController(CAurTexture* pTexture)
     m_pfVelocity = 0;
     m_pfNextHeight = 0;
     m_nWaterHeight = m_nWaterWidth = 31;
-    m_pWaterImage = 0;
-    m_pDistortImage = 0;
+    m_pWaterImage = NULL;
+    m_pDistortImage = NULL;
     m_nWaveType = 2;
 }
 // PC 0x0061CA00
@@ -1111,7 +1111,7 @@ ArturoTextureController::ArturoTextureController(CAurTexture* pTexture)
 {
     m_nArturoWidth = 15;
     m_nArturoHeight = 15;
-    m_pArturoIndex = 0;
+    m_pArturoIndex = NULL;
     m_pfArturoNext = 0;
     m_pfArturoCurrent = 0;
     m_pfArturoPrevious = 0;

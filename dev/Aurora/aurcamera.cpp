@@ -33,7 +33,7 @@ void Camera::SetViewAngle(float fViewAngle)
 // PC 0x005DF0F0
 void Camera::BeginViewAngleAnimation(float fTarget, float fDuration, int nType)
 {
-    if (m_pViewAngleAnimation != 0)
+    if (m_pViewAngleAnimation != NULL)
     {
         delete m_pViewAngleAnimation;
         m_fViewAngle = 45.0f;
@@ -50,7 +50,7 @@ void Camera::BeginViewAngleAnimation(float fTarget, float fDuration, int nType)
 void Camera::EndViewAngleAnimation(bool bReset)
 {
     delete m_pViewAngleAnimation;
-    m_pViewAngleAnimation = 0;
+    m_pViewAngleAnimation = NULL;
 
     if (bReset)
     {
@@ -80,7 +80,7 @@ void Camera::SetViewPort(int nX, int nY, int nWidth, int nHeight)
 // PC 0x005DF1E0
 void Camera::RenderScene()
 {
-    if (m_pScene != 0)
+    if (m_pScene != NULL)
     {
         if (!SetupRenderTransforms())
         {
@@ -97,7 +97,7 @@ void Camera::RenderScene()
 // PC 0x005DF230
 void Camera::RenderSceneStage(int nStage)
 {
-    if (m_pScene != 0)
+    if (m_pScene != NULL)
     {
         if (nStage == 0)
         {
@@ -132,7 +132,7 @@ void Camera::RenderSceneStage(int nStage)
 // PC 0x005DF2D0
 void Camera::FinishMultistageRender()
 {
-    if (m_pScene != 0)
+    if (m_pScene != NULL)
     {
         m_pScene->FinishMultistageRender(m_nRenderStage);
     }
@@ -151,7 +151,7 @@ void Camera::FinishMultistageRender()
 // PC 0x005DF310
 int Camera::HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo)
 {
-    if (m_pScene == 0)
+    if (m_pScene == NULL)
     {
         return 0;
     }
@@ -216,7 +216,7 @@ Vector Camera::MouseDir(int nX, int nY)
 void Camera::DrawSphere(float fRadius, const Vector& vCenter,
                         const Vector& vColor, bool bWireframe)
 {
-    int bOldSolids = rendervolumesassolids;
+    BOOL bOldSolids = rendervolumesassolids;
     CurrentCamera = this;
     rendervolumesassolids = !bWireframe;
     D3DRender::DrawSphere(fRadius, vCenter, vColor, Aurora::FILL_SOLID);
@@ -292,7 +292,7 @@ void Camera::AnimateExternal(float fTimeStep)
 // PC 0x005DFE30
 void Camera::Animate(float fTimeStep)
 {
-    if (m_pViewAngleAnimation != 0)
+    if (m_pViewAngleAnimation != NULL)
     {
         m_pViewAngleAnimation->m_fElapsed =
             fTimeStep + m_pViewAngleAnimation->m_fElapsed;
@@ -301,7 +301,7 @@ void Camera::Animate(float fTimeStep)
             m_pViewAngleAnimation->m_fDuration)
         {
             delete m_pViewAngleAnimation;
-            m_pViewAngleAnimation = 0;
+            m_pViewAngleAnimation = NULL;
         }
         else
         {
@@ -373,7 +373,7 @@ int Camera::AttachToScene(CAurScene* pScene, int nFlags)
 // PC 0x005E0020
 void Camera::SetFollow(CAurObject* pObject)
 {
-    if (pObject != 0)
+    if (pObject != NULL)
     {
         SetBehavior(new CAurBehaviorCameraFollow(this, pObject), true);
     }
@@ -390,7 +390,7 @@ void Camera::BehaviorMessage(char* sMessage)
 // PC 0x005E00E0
 float Camera::GetYaw()
 {
-    if (m_pBehavior != 0 && m_pBehavior->AsBehaviorCameraFollow() != 0)
+    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != 0)
     {
         return ((CAurBehaviorCameraFollow*)m_pBehavior)->m_fYaw;
     }
@@ -400,7 +400,7 @@ float Camera::GetYaw()
 // PC 0x005E0110
 float Camera::GetPitch()
 {
-    if (m_pBehavior != 0 && m_pBehavior->AsBehaviorCameraFollow() != 0)
+    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != 0)
     {
         return ((CAurBehaviorCameraFollow*)m_pBehavior)->m_fPitch;
     }
@@ -410,7 +410,7 @@ float Camera::GetPitch()
 // PC 0x005E0140
 float Camera::GetDist()
 {
-    if (m_pBehavior != 0 && m_pBehavior->AsBehaviorCameraFollow() != 0)
+    if (m_pBehavior != NULL && m_pBehavior->AsBehaviorCameraFollow() != 0)
     {
         return ((CAurBehaviorCameraFollow*)m_pBehavior)->m_fDistance;
     }
@@ -566,7 +566,7 @@ Camera::Camera(char* sName)
     m_fNearClip = 0.1f;
     m_fFarClip = 100.0f;
     m_fViewPlaneScale = 1.0f;
-    m_pViewAngleAnimation = 0;
+    m_pViewAngleAnimation = NULL;
     m_nViewPortHeight = 0;
     m_nViewPortWidth = 0;
     m_nViewPortY = 0;
