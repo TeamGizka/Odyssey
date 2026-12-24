@@ -186,6 +186,7 @@ public:
 
     CPathNode* GetNode();
     void ReturnNode(CPathNode* pNode);
+    unsigned long GetUsedNodes() { return m_nUsedNodes; }
 
     unsigned long m_nNodes;                 // +0
     CPathNode* m_pNodes;                    // +4
@@ -209,6 +210,7 @@ public:
     // [INFERRED] names after CPathfindInformation::GetFullComplete: FindPath takes these fields as inline return values
     unsigned long GetEndCell() { return m_nEndCell; }
     BOOL GetPathFound() { return m_bPathFound; }
+    BOOL GetSearching() { return m_bSearching; }
 
     CPathList* m_pOpenList;                 // +0
     CPathList* m_pClosedList;               // +4

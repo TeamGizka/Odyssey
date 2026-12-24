@@ -1913,7 +1913,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
         {
             pPathInfo->m_bSearching = FALSE;
         }
-        if (pPathInfo->m_bSearching)
+        if (pPathInfo->GetSearching())
         {
             CObjectId oidIgnore;
             oidIgnore = pPathInfo->m_oidIgnore;
@@ -1925,7 +1925,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
         }
     }
 
-    while (!pPathInfo->GetPathFound() && pPathInfo->m_bSearching)
+    while (!pPathInfo->GetPathFound() && pPathInfo->GetSearching())
     {
         pNode = pPathInfo->m_pOpenList->PopNode();
         if (pNode)
@@ -1990,8 +1990,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
                             pPathInfo->m_bSearching = FALSE;
                             break;
                         }
-                        unsigned long nUsedNodes = m_pNodePool->m_nUsedNodes;
-                        if (nUsedNodes == pPathInfo->m_nMaxNodes)
+                        if (m_pNodePool->GetUsedNodes() == pPathInfo->m_nMaxNodes)
                         {
                             pPathInfo->m_bSearching = FALSE;
                         }
@@ -2062,6 +2061,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
     ClearPathInfo(pPathInfo);
     return PATHFIND_FAILED;
 }
+//
 
 //
 //
