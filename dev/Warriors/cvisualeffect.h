@@ -45,6 +45,7 @@ public:
     void Construct();
     // PC 0x004E3750
     CExoString GetTargetNode() { return m_sTargetNode; }
+    unsigned short GetVisualEffect() const { return m_nVisualEffect; }
     BOOL IsDone();
     void RemoveBeam();
     BOOL LoadBeam();
