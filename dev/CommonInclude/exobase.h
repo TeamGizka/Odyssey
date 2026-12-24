@@ -2182,8 +2182,8 @@ public:
     void LoadAliases(CIniParser& iniFile);
     int Random()
     {
-        unsigned long nSeed = m_nRandomSeed * 22695477 + 1;
-        m_nRandomSeed = nSeed;
+        unsigned long& nSeed = m_nRandomSeed;
+        nSeed = nSeed * 22695477 + 1;
         return (nSeed >> 16) & 0x7FFF;
     }
     CExoDebug* GetExoDebug() { return m_pExoDebug; }
