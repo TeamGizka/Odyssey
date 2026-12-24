@@ -1415,12 +1415,16 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
         return m_InputBinary.Read(pModelResource, pVertexResource, false, 0);
     }
     g_pMaterialLibrary->AddASCIIList();
-    char* pLine;
     if (pMaterialFile != 0)
     {
         void* pMaterialResource = AurResGet(pMaterialFile);
-        for (pLine = AurResGetNextLine(); pLine != 0; pLine = AurResGetNextLine())
+        for (;;)
         {
+            char* pLine = AurResGetNextLine();
+            if (pLine == 0)
+            {
+                break;
+            }
             while (*pLine == ' ' || *pLine == '\t')
             {
                 ++pLine;
@@ -1441,8 +1445,13 @@ MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
         AurResFree(pMaterialResource, 0);
     }
     AurResFreeDataBytes(pModelResource, pData);
-    for (pLine = AurResGetNextLine(); pLine != 0; pLine = AurResGetNextLine())
+    for (;;)
     {
+        char* pLine = AurResGetNextLine();
+        if (pLine == 0)
+        {
+            break;
+        }
         while (*pLine == ' ' || *pLine == '\t')
         {
             ++pLine;
