@@ -95,23 +95,22 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
              m_pParent)
     {
         CGuiObject* pCapture = m_pParent->m_pMouseCapture;
-        if (pCapture && pCapture->AsCGuiControl())
+        CGuiControl* pControl = pCapture ? pCapture->AsCGuiControl() : NULL;
+        if (pControl)
         {
             if (nEvent == GUIEVENT_MOUSE_UP && m_bMouseClicks)
             {
                 m_pParent->ReleaseMouse(this);
-                int nY = pMouse->m_nY;
                 int nX = pMouse->m_nX;
-                CGuiObject* pFrame;
+                int nY = pMouse->m_nY;
                 if (AsScrollBar())
                 {
-                    pFrame = m_pParent->AsCGuiControl()->m_pParent;
+                    pMouse->GetGUILocalCoords(m_pParent->AsCGuiControl()->GetParent(), nX, nY);
                 }
                 else
                 {
-                    pFrame = m_pParent;
+                    pMouse->GetGUILocalCoords(m_pParent, nX, nY);
                 }
-                pMouse->GetGUILocalCoords(pFrame, nX, nY);
                 if (HitCheckMouse(nX, nY))
                 {
                     HandleInputEvent(GUIEVENT_SELECT, nParam);
@@ -120,8 +119,8 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
                 {
                     if (m_pParent->AsCGuiControl())
                     {
-                        nY = pMouse->m_nY;
                         nX = pMouse->m_nX;
+                        nY = pMouse->m_nY;
                         pMouse->GetGUILocalCoords(
                             m_pParent->AsCGuiControl()->GetParent(), nX, nY);
                         m_pParent->AsCGuiControl()->HitCheckMouse(nX, nY);
@@ -586,6 +585,7 @@ void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
         }
     }
 }
+//
 //
 //
 //
