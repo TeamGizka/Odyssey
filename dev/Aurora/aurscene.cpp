@@ -4014,11 +4014,12 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
 
     AurTextureSetModeStatic();
     int nLength = strlen(pRoom->m_sName);
-    char cFirst = tolower(pRoom->m_sName[0]);
-    char cSecond = tolower(pRoom->m_sName[1]);
-    char cThird = tolower(pRoom->m_sName[2]);
-    if (pRoom->m_sName[nLength - 1] != '_' && !(cFirst == 'a' && cSecond == 'e' && cThird == 'g') &&
-        !(cFirst == 'a' && cSecond == 'u' && cThird == 'i'))
+    char sPrefix[3];
+    sPrefix[0] = tolower(pRoom->m_sName[0]);
+    sPrefix[1] = tolower(pRoom->m_sName[1]);
+    sPrefix[2] = tolower(pRoom->m_sName[2]);
+    if (pRoom->m_sName[nLength - 1] != '_' && !(sPrefix[0] == 'a' && sPrefix[1] == 'e' && sPrefix[2] == 'g') &&
+        !(sPrefix[0] == 'a' && sPrefix[1] == 'u' && sPrefix[2] == 'i'))
     {
         char sName[64];
         sprintf(sName, "%s-a", pRoom->m_sName);
@@ -4049,21 +4050,24 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
-        pRoom->m_lstShadowedGobs.m_pList[i] = new Gob(lstShadowed.m_pList[i]->TranslateNodeName());
-        pRoom->m_lstShadowedGobs.m_pList[i]->m_pModel = pModel;
-        pModel->AddRef(pRoom->m_lstShadowedGobs.m_pList[i]);
+        Gob* pGob = new Gob(lstShadowed.m_pList[i]->TranslateNodeName());
+        pRoom->m_lstShadowedGobs.m_pList[i] = pGob;
+        pGob->m_pModel = pModel;
+        pModel->AddRef(pGob);
     }
     LoadRoom(pRoom, pModel, pRootPart, this, pRoom->m_lstNonShadowedGobs, lstNonShadowed, pRoom->m_lstShadowedGobs,
              lstShadowed);
     for (i = 0; i < lstNonShadowed.m_nCount; i++)
     {
-        PostProcessGob(pRoom->m_lstNonShadowedGobs.m_pList[i]);
-        pRoom->m_lstNonShadowedGobs.m_pList[i]->SetScene(this, 1, 3);
+        Gob* pGob = pRoom->m_lstNonShadowedGobs.m_pList[i];
+        PostProcessGob(pGob);
+        pGob->SetScene(this, 1, 3);
     }
     for (i = 0; i < lstShadowed.m_nCount; i++)
     {
-        PostProcessGob(pRoom->m_lstShadowedGobs.m_pList[i]);
-        pRoom->m_lstShadowedGobs.m_pList[i]->SetScene(this, 0, 3);
+        Gob* pGob = pRoom->m_lstShadowedGobs.m_pList[i];
+        PostProcessGob(pGob);
+        pGob->SetScene(this, 0, 3);
     }
     for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
     {
