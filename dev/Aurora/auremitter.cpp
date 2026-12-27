@@ -2055,12 +2055,12 @@ void LightningEmitter::UpdateControlPoints()
 // PC 0x00637EB0
 void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
 {
-    int nSegments = m_lstControlPoints.m_nCount;
-    nSegments = nSegments - 1;
+    int i;
+    int nPoints = m_lstControlPoints.m_nCount;
     float fStart = 0.0f;
     int nPoint = 0;
-    float fStep = 1.0f / (float)nSegments;
-    float fEnd = fStep;
+    float fEnd = 1.0f / (float)(nPoints - 1);
+    float fStep = 1.0f / (float)(nPoints - 1);
     float fPrevious = 1.0f - fBlend;
     int nParticles = (int)(magnitude(m_pTarget->GetPosition() - m_vOrigin) * m_fLightningSubDivisions);
     if (nParticles < 2)
@@ -2083,13 +2083,11 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
     }
     if (m_lstActive.m_nCount == nParticles)
     {
-        Particle* pActive = m_lstActive[0];
-        pActive->m_vPosition = m_lstPreviousPoints[0] * fPrevious + m_lstControlPoints[0] * fBlend;
-        m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition =
-            m_lstPreviousPoints[m_lstControlPoints.m_nCount - 1] * fPrevious +
-            m_lstControlPoints[m_lstControlPoints.m_nCount - 1] * fBlend;
-        nParticles = nParticles - 1;
-        for (int i = 1; i < nParticles; ++i)
+        Vector vFirst = m_lstPreviousPoints[0] * (1.0f - fBlend) + m_lstControlPoints[0] * fBlend;
+        m_lstActive[0]->m_vPosition = vFirst;
+        Vector vLast = m_lstPreviousPoints[m_lstControlPoints.m_nCount - 1] * (1.0f - fBlend) + m_lstControlPoints[m_lstControlPoints.m_nCount - 1] * fBlend;
+        m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition = vLast;
+        for (i = 1; i < nParticles - 1; ++i)
         {
             float fPosition = (float)i / (float)(m_lstActive.m_nCount - 1);
             while (fPosition > fEnd + LIGHTNING_POSITION_TOLERANCE)
@@ -2105,28 +2103,36 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             }
             float fInverse = 1.0f - fTime;
 
+            float fStartWeight = fInverse * fInverse * fInverse;
             float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
-
+            float fEndControlWeight = fInverse * fTime * fTime * 3.0f;
             float fEndWeight = fTime * fTime * fTime;
-            m_lstActive[i]->m_vPosition =
-                (m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) * (fInverse * fInverse * fInverse) +
-                ((m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) +
-                 (m_lstPreviousTangents[nPoint] * fPrevious + m_lstTangents[nPoint] * fBlend)) * fStartControlWeight +
-                ((m_lstPreviousPoints[nPoint + 1] * fPrevious + m_lstControlPoints[nPoint + 1] * fBlend) -
-                 (m_lstPreviousTangents[nPoint + 1] * fPrevious + m_lstTangents[nPoint + 1] * fBlend)) * (fInverse * fTime * fTime * 3.0f) +
-                (m_lstPreviousPoints[nPoint + 1] * fPrevious + m_lstControlPoints[nPoint + 1] * fBlend) * fEndWeight;
+            Vector& vPoint0Current = m_lstControlPoints[nPoint];
+            Vector& vTangent0Current = m_lstTangents[nPoint];
+            Vector& vPoint0Previous = m_lstPreviousPoints[nPoint];
+            Vector& vTangent0Previous = m_lstPreviousTangents[nPoint];
+            Vector& vPoint1Current = m_lstControlPoints[nPoint + 1];
+            Vector& vTangent1Current = m_lstTangents[nPoint + 1];
+            Vector& vPoint1Previous = m_lstPreviousPoints[nPoint + 1];
+            Vector& vTangent1Previous = m_lstPreviousTangents[nPoint + 1];
+            Vector vPosition = (vPoint0Previous * fPrevious + vPoint0Current * fBlend) * fStartWeight + ((vPoint0Previous * fPrevious + vPoint0Current * fBlend) + (vTangent0Previous * fPrevious + vTangent0Current * fBlend)) * fStartControlWeight +
+                ((vPoint1Previous * fPrevious + vPoint1Current * fBlend) - (vTangent1Previous * fPrevious + vTangent1Current * fBlend)) * fEndControlWeight + (vPoint1Previous * fPrevious + vPoint1Current * fBlend) * fEndWeight;
+            m_lstActive[i]->m_vPosition = vPosition;
         }
 
         Vector vDistance;
-        vDistance = pActive->m_vPosition - m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition;
-        int nZero = vDistance.IsZero();
-        if (!nZero)
+        vDistance = m_lstActive[0]->m_vPosition - m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition;
+        if (!vDistance.IsZero())
         {
-            float fRange = magnitude(vDistance) * 0.5f / (float)m_lstActive.m_nCount * m_fScale * m_fLightningScale;
-            Vector vLongitudinal = normalize(vDistance) * fRange;
+            float fRange = magnitude(vDistance) * 0.5f / (float)m_lstActive.m_nCount;
+            fRange *= m_fLightningScale * m_fScale;
+            Vector vLongitudinal;
+            vLongitudinal = normalize(vDistance) * fRange;
+            Vector vDirection;
+            Vector vJitterDirection;
+            vJitterDirection = m_qOrientation * Orth(vDistance);
             float fZigZag = m_fLightningZigZag;
-            Vector vJitterDirection = m_qOrientation * Orth(vDistance);
-            for (int i = 1; i < m_lstActive.m_nCount - 1; ++i)
+            for (i = 1; i < m_lstActive.m_nCount - 1; ++i)
             {
                 if (fZigZag != 0.0f)
                 {
@@ -2138,18 +2144,21 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
                 {
                     fPosition = 1.0f - fPosition;
                 }
-                float fRandom = fPosition * 2.0f * m_fLightningRadius * ((float)rand() * (1.0f / 32768.0f));
-                Vector vOffset = vLongitudinal * (((float)rand() / 32767.0f - 0.5f) * 2.0f);
-                m_lstActive[i]->m_vPosition = vJitterDirection * fRandom + vOffset + m_lstActive[i]->m_vPosition;
+                float fRandom = (float)rand() / 32768.0f;
+                float fOffset = fRandom * (m_fLightningRadius * (fPosition * 2.0f));
+                float fAlong = ((float)rand() / 32767.0f - 0.5f) * 2.0f;
+                Vector vOffset;
+                vOffset = vLongitudinal * fAlong;
+                m_lstActive[i]->m_vPosition += vJitterDirection * fOffset + vOffset;
             }
             // Each branch starts at the particle nearest to its first control point.
             float fLength = magnitude(vDistance);
-            Vector vDirection = fLength == 0.0f ? vDistance : vDistance / fLength;
+            vDirection = vDistance / fLength;
             for (int nBranch = 0; nBranch < m_nBranches; ++nBranch)
             {
                 LightningEmitter* pBranch = m_lstBranches[nBranch];
                 Vector vPoint = pBranch->m_lstControlPoints[0];
-                float fPosition = (vPoint - pActive->m_vPosition) * vDirection / fLength;
+                float fPosition = (vPoint - m_lstActive[0]->m_vPosition) * vDirection / fLength;
                 if (fPosition < 0.0f)
                 {
                     fPosition = 0.0f;
