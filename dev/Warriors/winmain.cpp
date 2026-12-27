@@ -403,7 +403,8 @@ Failed:
     cScreen.right = RenderSystem::r_settings.m_nWidth;
     cScreen.bottom = RenderSystem::r_settings.m_nHeight;
     RenderSystem::Log("WinMain.cpp SET #1!!!\n");
-    if (!ClipCursor(&cScreen))
+    BOOL bClipped = ClipCursor(&cScreen);
+    if (!bClipped)
         RenderSystem::Log("Unable to clip rect: (%i)", GetLastError());
 
     while (AurWindowUp() && !g_ShuttingDown)
@@ -619,7 +620,7 @@ Failed:
         {
             if (!g_pAppBase->IsPlayerInCombatState())
             {
-                char szDrive[12];
+                char szDrive[8];
                 ULARGE_INTEGER nFreeBytes;
                 SettingsSerializer::GetGameDrive(szDrive);
                 if (GetDiskFreeSpaceEx(szDrive, &nFreeBytes, NULL, NULL) && nFreeBytes.QuadPart >= SAVE_DISK_SPACE)
