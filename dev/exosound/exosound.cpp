@@ -1514,6 +1514,7 @@ void CExoSound::DoXACTWork()
                     _PCSoundCue* pDelayedCue = pDelay->m_pCue;
                     if (pDelayedCue != NULL)
                     {
+                        unsigned int nHalf;
                         if (pDelayedCue->m_nNotification == SOUND_INVALID)
                         {
                             if (pDelay->m_pSoundBank->PlayCue(pDelay->m_pSource, pDelayedCue->m_pCueData->m_nCue, &pDelayedCue, FALSE, FALSE, nResult))
@@ -1521,7 +1522,7 @@ void CExoSound::DoXACTWork()
                                 pDelay->m_nLength = SOUNDAPI_GetParam(pDelayedCue->m_nNotification, SOUND_PARAM_LENGTH);
                                 SOUNDAPI_SetNotification(pDelayedCue->m_nNotification, SOUND_NOTIFY_STOPPED, pDelayedCue, pDelay->m_pSoundBank);
                                 pDelay->m_nStart = nNow;
-                                unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
+                                nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
                                 unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
                                 pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
                             }
@@ -1529,7 +1530,7 @@ void CExoSound::DoXACTWork()
                         else
                         {
                             pDelay->m_nStart = nNow;
-                            unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
+                            nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
                             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
                             pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
                         }
@@ -2547,7 +2548,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
 //
 //
 //
