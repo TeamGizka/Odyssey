@@ -1081,11 +1081,21 @@ int CCameraTransition::Control(float fTimeStep)
             }
             vPosition = (vChange + m_vMove) * fBlend + m_pCamera->GetPosition();
         }
-        if (m_fElapsed >= m_fDuration && !(m_pTrack && m_pTrack->m_bStationary == 0))
+        if (m_fElapsed >= m_fDuration)
         {
-            vPosition = m_vPosition;
+            if (m_pTrack && m_pTrack->m_bStationary == 0)
+            {
+                m_pCamera->SetPosition(vPosition);
+            }
+            else
+            {
+                m_pCamera->SetPosition(m_vPosition);
+            }
         }
-        m_pCamera->SetPosition(vPosition);
+        else
+        {
+            m_pCamera->SetPosition(vPosition);
+        }
         if (m_pTrack && m_pTrack->m_nTargetType)
         {
             Vector vPoint = vTarget;
