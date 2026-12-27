@@ -452,6 +452,7 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
 {
     int nRow;
     int nColumn;
+    const unsigned char* pData;
 
     switch (nType)
     {
@@ -509,7 +510,8 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
         }
         else
         {
-            *pCell = m_cMemory.Strdup(FormatDouble(6, GetShort(4)));
+            int nFormat = GetShort(4);
+            *pCell = m_cMemory.Strdup(FormatDouble(6, nFormat));
         }
         break;
     }
@@ -518,15 +520,17 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
     {
         m_pFormulaCell = NULL;
 
+        nRow = GetShort(0);
         nColumn = GetShort(2);
         int nLastColumn = GetShort(nSize - 2);
-
-        nRow = GetShort(0);
-        for (int nOffset = 4; nColumn <= nLastColumn; nOffset += 6)
+        int nOffset = 4;
+        for (int i = nColumn; i <= nLastColumn; i++)
         {
-            AllocateSpace(nRow, nColumn);
-            *GetCellPointer(nRow, nColumn) = m_cMemory.Strdup(ResolveRK(nOffset + 2, GetShort(nOffset)));
-            nColumn++;
+            AllocateSpace(nRow, i);
+            char** pCell = GetCellPointer(nRow, i);
+            int nFormat = GetShort(nOffset);
+            *pCell = m_cMemory.Strdup(ResolveRK(nOffset + 2, nFormat));
+            nOffset += 6;
         }
         break;
     }
@@ -539,40 +543,50 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
     case EXCEL_RECORD_BLANK:
         if ((unsigned int)nSize >= 4)
         {
-            AllocateSpace(GetShort(0), GetShort(2));
+            nRow = GetShort(0);
+            nColumn = GetShort(2);
+            AllocateSpace(nRow, nColumn);
         }
         break;
 
     case EXCEL_RECORD_LABEL:
         m_pFormulaCell = NULL;
+        pData = &m_aRecord[6];
         nRow = GetShort(0);
         nColumn = GetShort(2);
         AllocateSpace(nRow, nColumn);
-        *GetCellPointer(nRow, nColumn) = m_cMemory.Strdup(ResolveUnicodeString(&m_aRecord[6]));
+        *GetCellPointer(nRow, nColumn) = m_cMemory.Strdup(ResolveUnicodeString(pData));
         break;
 
     case EXCEL_RECORD_INTEGER:
-        AllocateSpace(GetShort(0), GetShort(2));
+        nRow = GetShort(0);
+        nColumn = GetShort(2);
+        AllocateSpace(nRow, nColumn);
         break;
 
     case EXCEL_RECORD_STRING:
+        pData = m_aRecord;
         if (m_pFormulaCell != NULL)
         {
             if (*m_pFormulaCell != NULL)
             {
                 m_cMemory.Free(*m_pFormulaCell);
             }
-            *m_pFormulaCell = m_cMemory.Strdup(ResolveUnicodeString(m_aRecord));
+            *m_pFormulaCell = m_cMemory.Strdup(ResolveUnicodeString(pData));
         }
         break;
 
     case EXCEL_RECORD_RK:
+    {
         m_pFormulaCell = NULL;
         nRow = GetShort(0);
         nColumn = GetShort(2);
         AllocateSpace(nRow, nColumn);
-        *GetCellPointer(nRow, nColumn) = m_cMemory.Strdup(ResolveRK(6, GetShort(4)));
+        char** pCell = GetCellPointer(nRow, nColumn);
+        int nFormat = GetShort(4);
+        *pCell = m_cMemory.Strdup(ResolveRK(6, nFormat));
         break;
+    }
 
     case EXCEL_RECORD_NUMBER2:
     case EXCEL_RECORD_NUMBER_FMT2:
@@ -583,7 +597,8 @@ void CExcelReader::ParseSheetRecord(int nType, int nSize)
         nColumn = GetShort(2);
         AllocateSpace(nRow, nColumn);
         char** pCell = GetCellPointer(nRow, nColumn);
-        *pCell = m_cMemory.Strdup(FormatDouble(6, GetShort(4)));
+        int nFormat = GetShort(4);
+        *pCell = m_cMemory.Strdup(FormatDouble(6, nFormat));
         break;
     }
     }
