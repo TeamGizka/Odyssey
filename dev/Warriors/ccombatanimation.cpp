@@ -577,13 +577,14 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
         {
             if ((g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
             {
-                m_pCreature->m_nBlockAnimation = BLOCK_ANIMATION;
-                g_pAppBase->GetCombat()->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
+                m_pCreature->SetBlockAnimation(BLOCK_ANIMATION);
+                g_pAppBase->m_pCombat->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
             }
         }
         else if (!(g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTON))
         {
-            g_pAppBase->GetCombat()->m_pCombatStyles->DeactivateBlocking(0, m_pCreature, FALSE);
+            CCreature* pCreature = m_pCreature;
+            g_pAppBase->GetCombat()->m_pCombatStyles->DeactivateBlocking(0, pCreature, FALSE);
         }
     }
     if (!m_pCreature->GetIsStunnedOrKnockedDown() && (!m_pCreature->GetStatus(STATUS_HELPLESS) || m_pCreature->GetStatus(STATUS_PARALYZED_READY) || m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION)) && !m_pCreature->GetStatus(STATUS_BLOCKING) && !m_pCreature->GetStatus(STATUS_EVASION) && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_TRANSITION || (!m_pCreature->m_bCombatAITargetted && m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 0)))
@@ -593,13 +594,13 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
         float fCreatureSpeed = 1.0f;
         if (!m_pCreature->AsCPlayerCreature())
         {
-            fCreatureSpeed = m_pCreature->m_pCombatAI->m_fReactionDelay;
+            fCreatureSpeed = m_pCreature->GetCombatAI()->m_fReactionDelay;
         }
         if (m_nNeutralAnimation != -1)
         {
             if (m_pCreature->GetCurrentAnimation() != m_nNeutralAnimation)
             {
-                m_pCreature->SetAnimation(GetNeutralAnimation(), 1.0f, 0, 0.0f, NULL);
+                m_pCreature->SetAnimation(m_nNeutralAnimation, 1.0f, 0, 0.0f, NULL);
             }
         }
         else
