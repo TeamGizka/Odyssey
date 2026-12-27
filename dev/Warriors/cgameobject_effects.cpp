@@ -132,11 +132,11 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
     CWorldTimer* pTimer;
     if (pEffect->m_bScripted)
     {
-        pTimer = g_pAppBase->m_pWorldTimer;
+        pTimer = g_pAppBase->GetWorldTimer();
     }
     else
     {
-        pTimer = g_pAppBase->m_pGameTimer;
+        pTimer = g_pAppBase->GetGameTimer();
     }
     pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
 
@@ -144,13 +144,13 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 
     BOOL bCanResist = FALSE;
     BOOL bResisted = FALSE;
-    if (GetParent()->GetId() != pEffect->m_oidCreator)
+    if (GetParent()->GetId() != pEffect->GetCreator())
     {
         if ((pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted)
         {
             bCanResist = TRUE;
         }
-        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->m_oidCreator.GetId(), nResisted);
+        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->GetCreator().GetId(), nResisted);
     }
 
     if (GetParent()->AsCCreature())
@@ -163,7 +163,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
             }
         }
 
-        if (bCanResist && !bResisted && (pEffect->m_nType != EFFECT_TYPE_KNOCKBACK || !pEffect->GetInteger(2)) && !pEffect->m_bKeepBlockEffect)
+        if (bCanResist && !bResisted && (pEffect->GetType() != EFFECT_TYPE_KNOCKBACK || !pEffect->GetInteger(2)) && !pEffect->m_bKeepBlockEffect)
         {
             if (GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING))
             {
@@ -175,7 +175,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
     BOOL bKnockedDown = FALSE;
     if (GetParent()->AsCCreature() && GetParent()->AsCCreature()->GetStatus(STATUS_KNOCKED_DOWN))
     {
-        if (pEffect->m_nType != EFFECT_TYPE_RESURRECTION && pEffect->m_nType != EFFECT_TYPE_DEATH)
+        if (pEffect->GetType() != EFFECT_TYPE_RESURRECTION && pEffect->GetType() != EFFECT_TYPE_DEATH)
         {
             bKnockedDown = TRUE;
         }
@@ -183,11 +183,11 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 
     if (!g_boForceAllowEffects && (!GetParent()->IsActive() || bResisted || bKnockedDown))
     {
-        if (pEffect->m_nType == CEffectListHandler::EFFECT_LINKEFFECTS && bLinked == TRUE)
+        if (pEffect->GetType() == CEffectListHandler::EFFECT_LINKEFFECTS && bLinked == TRUE)
         {
             if (m_bUpdatingEffects == TRUE)
             {
-                RemoveEffectById(pEffect->m_nID, FALSE);
+                RemoveEffectById(pEffect->GetID(), FALSE);
                 return FALSE;
             }
         }
@@ -202,7 +202,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
             if (GetParent()->AsCCreature())
             {
                 CCrustEffect::Create(nCrustEffect, GetParent()->GetId(), EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
-                CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
+                CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(pEffect->GetCreator());
                 if (pCreator && pCreator->AsCPlayerCreature() && pCreator->IsValidCombatTarget(GetParent()->AsCCreature()))
                 {
                     pCreator->SoundSource_PlaySoundSet(SOUNDSET_RESIST);
@@ -220,29 +220,29 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         return FALSE;
     }
 
-    if (pEffect->m_fDelay > 0.0f)
+    if (pEffect->GetDelay() > 0.0f)
     {
         DelayEffect(pEffect);
         return TRUE;
     }
 
     if (pEffect->HasExpiryTime() &&
-        !m_bEffectsChanged && pEffect->m_nType != EFFECT_TYPE_LINK)
+        !m_bEffectsChanged && pEffect->GetType() != EFFECT_TYPE_LINK)
     {
         int i = 0;
-        while (i < m_lEffects.num)
+        while (i < m_lEffects.GetSize())
         {
             CGameEffect* pOther = m_lEffects[i];
             if (pOther == NULL ||
                 !pOther->HasExpiryTime() ||
                 (GetParent()->AsCPlayerCreature() &&
-                 (pOther->m_nType == EFFECT_TYPE_RELEASEPOWERUP || pOther->m_nType == EFFECT_TYPE_MODSTATOVERTIME || pOther->m_nType == EFFECT_TYPE_MODSTYLETYPEDAMAGE)))
+                 (pOther->GetType() == EFFECT_TYPE_RELEASEPOWERUP || pOther->GetType() == EFFECT_TYPE_MODSTATOVERTIME || pOther->GetType() == EFFECT_TYPE_MODSTYLETYPEDAMAGE)))
             {
                 i++;
             }
             else
             {
-                RemoveEffectById(pOther->m_nID, FALSE);
+                RemoveEffectById(pOther->GetID(), FALSE);
             }
         }
     }
@@ -252,19 +252,19 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         m_bUpdatingEffects = FALSE;
         if (pEffect->IsTemporaryDuration())
         {
-            float fDuration = pEffect->m_fOverrideDuration;
+            float fDuration = pEffect->GetOverrideDuration();
             if (fDuration <= 0.0f)
             {
-                fDuration = pEffect->m_fDuration;
+                fDuration = pEffect->GetDuration();
             }
 
             if (pEffect->m_bScripted)
             {
-                pTimer = g_pAppBase->m_pWorldTimer;
+                pTimer = g_pAppBase->GetWorldTimer();
             }
             else
             {
-                pTimer = g_pAppBase->m_pGameTimer;
+                pTimer = g_pAppBase->GetGameTimer();
             }
             unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(fDuration);
             unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(fDuration);
@@ -288,7 +288,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         }
 
         int nPosition;
-        for (nPosition = 0; nPosition < m_lEffects.num; nPosition++)
+        for (nPosition = 0; nPosition < m_lEffects.GetSize(); nPosition++)
         {
             if (pEffect->GetType() < m_lEffects[nPosition]->GetType())
             {
@@ -297,15 +297,15 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         }
         m_lEffects.Insert(pEffect, nPosition);
 
-        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
+        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->GetCreator());
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
             pCreator->GetCGameObject_Effects()->AddEffectTarget(GetParent()->GetId().GetId());
         }
     }
-    else if (pEffect->m_nType == CEffectListHandler::EFFECT_LINKEFFECTS && bLinked == TRUE && m_bUpdatingEffects == TRUE)
+    else if (pEffect->GetType() == CEffectListHandler::EFFECT_LINKEFFECTS && bLinked == TRUE && m_bUpdatingEffects == TRUE)
     {
-        RemoveEffectById(pEffect->m_nID, FALSE);
+        RemoveEffectById(pEffect->GetID(), FALSE);
     }
     else
     {

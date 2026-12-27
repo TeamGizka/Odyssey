@@ -816,7 +816,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
         if (pTimedScript)
         {
-            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.GetId(), TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, GetId().GetId(), TRUE);
             cData.SetNull();
         }
     }
@@ -838,7 +838,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             if (pScript)
             {
                 pScript->CopyToString(sScript);
-                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().GetId(), TRUE);
             }
             GetCGameObject_AI()->m_nPriorActivation = TRUE;
             break;
@@ -869,7 +869,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                     CScriptEvent* pDestroy = new CScriptEvent();
                     pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
                     pDestroy->SetObjectID(0, oidCaller.GetId());
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pDestroy);
+                    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pDestroy);
                 }
             }
             break;
@@ -903,13 +903,13 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     if (GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
                     {
-                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         return;
                     }
                 }
                 else if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
                 {
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     return;
                 }
                 SetLockOrientation(FALSE);
@@ -930,8 +930,8 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     sDialogueScript = "W_G0_Conversat";
                 }
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
-                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().GetId(), sDialogueScript.CStr());
+                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().GetId(), TRUE);
                 delete pEvent;
                 return;
             }
@@ -939,11 +939,11 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             if (GetCGameObject_AI()->m_pVOSoundBank &&
                 (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
             {
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
             }
             SetLockOrientation(FALSE);
-            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
+            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.GetId(), pEvent->GetInteger(0));
             break;
         case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
             pScript = GetScript(SCRIPT_PLACEABLE_ON_TRAP_TRIGGERED);
@@ -961,19 +961,19 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         if (pScript)
         {
             CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
-            if ((pObject && pObject->AsCPlayerCreature() && pObject->AsCPlayerCreature()->GetIsInUseRange(m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
+            if ((pObject && pObject->AsCPlayerCreature() && pObject->AsCPlayerCreature()->GetIsInUseRange(GetId().GetId(), 0.0f, FALSE, FALSE))
                 || nType != SCRIPTEVENT_TYPE_CLICKED)
             {
                 pScript->CopyToString(sScript);
-                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().GetId(), TRUE);
             }
             else if (pObject)
             {
-                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Not in range or User not CPlayerCreature(%08X).\n", m_sTag.CStr(), pObject->AsCPlayerCreature());
+                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Not in range or User not CPlayerCreature(%08X).\n", GetTag().CStr(), pObject->AsCPlayerCreature());
             }
             else
             {
-                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Caller Object ID not found.\n", m_sTag.CStr());
+                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Caller Object ID not found.\n", GetTag().CStr());
             }
         }
         delete pEvent;

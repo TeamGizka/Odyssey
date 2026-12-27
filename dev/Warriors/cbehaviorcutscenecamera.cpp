@@ -1700,9 +1700,9 @@ int CCutsceneCamera::Control(float fTimeStep)
     {
         return 0;
     }
-    if ((!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused) && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
+    if ((!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused) && g_pAppBase->m_pCampaign->m_nHexGridSize <= 0 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
         !g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE_SELECT_QUICK) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_RESERVED20) &&
-        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))
+        !g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))
     {
         CGuiManager::m_MouseInfo.HideMouseCursor();
         if (WindowActive && RenderSystem::pCurDev->m_cPresent.Windowed)

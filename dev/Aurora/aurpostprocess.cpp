@@ -1366,7 +1366,7 @@ void MdlNode::ProcessSkinSeams()
             lstCenters.Add(lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode]);
         }
 
-        if (lstNodes.m_nCount >= 1)
+        if (lstNodes.GetSize() >= 1)
         {
             pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool(), 0, 0,
                                                           D3DLOCK_DISCARD);
@@ -1397,7 +1397,7 @@ void MdlNode::ProcessSkinSeams()
 
                 if (lstNodes.m_nCount > 1)
                 {
-                    for (int nOther = 0; nOther < lstNodes.m_nCount; nOther++)
+                    for (int nOther = 0; nOther < lstNodes.GetSize(); nOther++)
                     {
                         if (nNode != nOther)
                         {
@@ -1409,12 +1409,12 @@ void MdlNode::ProcessSkinSeams()
                                     Vector* pOtherPosition = (Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
                                                                        lstNodes[nOther]->m_nVertexOffset +
                                                                        nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-                                    vOtherPosition.m_fX = pOtherPosition->m_fX;
+                                    vOtherPosition.m_fX = pOtherPosition->GetX();
                                     vOtherPosition.m_fY = pOtherPosition->m_fY;
                                     vOtherPosition.m_fZ = pOtherPosition->m_fZ;
                                     vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
                                     vDifference = vOtherPosition - vPosition;
-                                    if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.m_fX) < MDL_SKIN_SEAM_TOLERANCE &&
+                                    if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.GetX()) < MDL_SKIN_SEAM_TOLERANCE &&
                                         (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
                                         (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
                                     {
@@ -1458,11 +1458,11 @@ void MdlNode::ProcessSkinSeams()
                     {
                         continue;
                     }
-                    vNormal = vNormal / (float)lstNormals.m_nCount;
+                    vNormal = vNormal / (float)lstNormals.GetSize();
                 }
                 vNormal.Normalize();
                 int i;
-                for (i = 0; i < lstNormals.m_nCount; i++)
+                for (i = 0; i < lstNormals.GetSize(); i++)
                 {
                     if (!bExternal)
                     {
@@ -1472,7 +1472,7 @@ void MdlNode::ProcessSkinSeams()
                     {
                         vLocalNormal = -lstOrientations[nNode] * vNormal;
                     }
-                    lstNormals[i]->normal.m_fX = vLocalNormal.m_fX;
+                    lstNormals[i]->normal.m_fX = vLocalNormal.GetX();
                     lstNormals[i]->normal.m_fY = vLocalNormal.m_fY;
                     lstNormals[i]->normal.m_fZ = vLocalNormal.m_fZ;
                 }
@@ -1483,7 +1483,7 @@ void MdlNode::ProcessSkinSeams()
             }
         }
 
-        if (lstNodes.m_nCount >= 1)
+        if (lstNodes.GetSize() >= 1)
         {
             D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
         }
