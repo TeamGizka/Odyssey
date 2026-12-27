@@ -3847,7 +3847,8 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
     List<Part*> lstParts;
     lstParts.Add(pRootPart);
     pRootPart->m_vPosition = pRoom->m_qOrientation * pRootPart->m_vPosition + pRoom->m_vPosition;
-    pRootPart->m_qOrientation = pRoom->m_qOrientation * pRootPart->m_qOrientation;
+    Quaternion qRootOrientation = pRoom->m_qOrientation * pRootPart->m_qOrientation;
+    pRootPart->m_qOrientation = qRootOrientation;
 
     // The tree is taken apart: every part becomes a part of the room, or the root of one of its objects.
     for (nPart = 0; nPart < lstParts.GetSize(); nPart++)
@@ -3886,7 +3887,8 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
             }
             else
             {
-                pChild->m_vPosition = pPart->m_qOrientation * pChild->m_vPosition + pPart->m_vPosition;
+                Vector vChildPosition = pPart->m_qOrientation * pChild->m_vPosition + pPart->m_vPosition;
+                pChild->m_vPosition = vChildPosition;
                 pChild->m_qOrientation = pPart->m_qOrientation * pChild->m_qOrientation;
                 lstParts.Add(pChild);
             }
