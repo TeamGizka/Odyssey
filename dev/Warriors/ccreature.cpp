@@ -7292,7 +7292,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                         sDialogueScript = "W_G0_Conversat";
                     }
                     g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
-                    pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.m_nId, TRUE);
+                    pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
                 }
                 break;
             case SCRIPTEVENT_TYPE_ONELINER:
@@ -7336,7 +7336,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 }
                 break;
             case SCRIPTEVENT_TYPE_DESTROY:
-                m_oidLastAttacker = oidCaller;
+                m_oidLastAttacker = oidCaller.GetId();
                 if (!AsCPlayerCreature() && GetCGameObject_Inventory()->m_lSlots.num > 0)
                 {
                     CGroundPile* pGroundPile = new CGroundPile();
@@ -7375,8 +7375,8 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                         CDeathType* pDeathType = g_pAppBase->m_cDyingEffects.GetDeathType(nDeathType);
                         if (!pDeathType->m_bKeepBody && !pDeathType->m_nOnDie)
                         {
-                            m_nFadeStartTime = pDeathType->m_nFadeStart + (unsigned long)(g_pAppBase->GetWorldTimer()->GetSnapshotTime() / 1000);
                             m_nReserved1868 = TRUE;
+                            m_nFadeStartTime = pDeathType->m_nFadeStart + (unsigned long)(g_pAppBase->GetWorldTimer()->GetSnapshotTime() / 1000);
                             m_nFadeEndTime = pDeathType->m_nFadeTime + m_nFadeStartTime;
                         }
                     }
