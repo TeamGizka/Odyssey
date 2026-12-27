@@ -1150,7 +1150,8 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float 
     {
         for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; nIndex--)
         {
-            if (pAnimation->m_lEvents[nIndex].m_fTime >= fTime && pAnimation->m_lEvents[nIndex].m_fTime < fPreviousTime)
+            const EventKey& cEvent = pAnimation->m_lEvents[nIndex];
+            if (cEvent.m_fTime >= fTime && cEvent.m_fTime < fPreviousTime)
             {
                 pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
             }
@@ -1160,7 +1161,8 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float 
     {
         for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; nIndex++)
         {
-            if (pAnimation->m_lEvents[nIndex].m_fTime <= fTime && pAnimation->m_lEvents[nIndex].m_fTime > fPreviousTime)
+            const EventKey& cEvent = pAnimation->m_lEvents[nIndex];
+            if (cEvent.m_fTime <= fTime && cEvent.m_fTime > fPreviousTime)
             {
                 pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
             }
