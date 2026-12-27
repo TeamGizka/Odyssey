@@ -114,6 +114,17 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
     m_lMoves.Add(cMove);
 }
 
+// [INFERRED] The bounds check through the list's own operator that RemoveCutsceneMove and SelectNextMove hold
+static inline CCutsceneStyleMove* FindCutsceneMove(CExoArrayList<CCutsceneStyleMove>& lMoves, int nIndex)
+{
+    CCutsceneStyleMove* pMove = NULL;
+    if (nIndex >= 0 && lMoves.num > nIndex)
+    {
+        pMove = &lMoves[nIndex];
+    }
+    return pMove;
+}
+
 // PC 0x00451AD0
 CCutsceneStyleMove* CCutsceneMoveSystem::GetCutsceneMove(int nIndex)
 {
@@ -162,11 +173,7 @@ void CCutsceneMoveSystem::CleanCreatures()
 // PC 0x00451BF0
 void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, int bSelectNext)
 {
-    CCutsceneStyleMove* pMove = NULL;
-    if (nIndex >= 0 && m_lMoves.num > nIndex)
-    {
-        pMove = &m_lMoves[nIndex];
-    }
+    CCutsceneStyleMove* pMove = FindCutsceneMove(m_lMoves, nIndex);
     if (pMove)
     {
         if (!bResetCreatures)
@@ -266,7 +273,7 @@ void CCutsceneMoveSystem::SelectNextMove()
     {
         return;
     }
-    if (m_lMoves.num > 0 && &m_lMoves[0] != NULL && GetCutsceneMove(0)->m_bStarted)
+    if (FindCutsceneMove(m_lMoves, 0) && FindCutsceneMove(m_lMoves, 0)->m_bStarted)
     {
         return;
     }
@@ -276,7 +283,7 @@ void CCutsceneMoveSystem::SelectNextMove()
     BOOL bContinue = TRUE;
     for (int i = 0; bContinue; i++)
     {
-        CCutsceneStyleMove* pMove = GetCutsceneMove(i);
+        CCutsceneStyleMove* pMove = FindCutsceneMove(m_lMoves, i);
         if (pMove == NULL)
         {
             break;
@@ -300,7 +307,8 @@ void CCutsceneMoveSystem::SelectNextMove()
         {
             bContinue = FALSE;
         }
-        pMove->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        pMove->m_nStartTime = nTime;
         ExecuteNextCutsceneMove(i, TRUE);
     }
 }
