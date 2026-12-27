@@ -6372,6 +6372,7 @@ int CCreature::WalkUpdateLocation()
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
     Vector vDirection;
     int nResult;
+    BOOL bTurned;
 
     if (m_cPathInfo.m_fMoveSpeed != 0.0f)
     {
@@ -6414,7 +6415,6 @@ int CCreature::WalkUpdateLocation()
     unsigned long nCell = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->GetCellAtPoint(vAhead.m_fX, vAhead.m_fY, TRUE);
     unsigned char nPlayerCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
     unsigned char nCost;
-
     CPathNode* pNode = m_cPathInfo.m_pPath->m_pHead;
     if (pNode)
     {
@@ -6429,7 +6429,8 @@ int CCreature::WalkUpdateLocation()
             }
             else
             {
-                fHeight = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPosition().m_fZ;
+                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                fHeight = pPlayer->GetPosition().m_fZ;
             }
         }
         vCenter.m_fZ = fHeight;
@@ -6453,7 +6454,7 @@ int CCreature::WalkUpdateLocation()
         }
         else
         {
-            BOOL bTurned = TRUE;
+            bTurned = TRUE;
             if (!m_cPathInfo.m_bKeepOrientation)
             {
                 if (GetCGameObject_AI()->GetLockOnTarget() != (unsigned long)-1)
@@ -6487,7 +6488,6 @@ int CCreature::WalkUpdateLocation()
                                 if (nAction != ACTION_MOVETOPOINT && nAction != ACTION_JUMPTOOBJECT)
                                 {
                                     Vector vToPlayer = vAhead - pPlayer->GetPosition();
-
                                     EXOWARNING(!(vToPlayer * vToPlayer <= pPlayer->GetPersonalSpace() * pPlayer->GetPersonalSpace()), "Pivot point on NPC path is within stationary PC's personal space");
                                 }
                             }
@@ -6535,7 +6535,7 @@ int CCreature::WalkUpdateLocation()
             }
             else
             {
-                int bTurned = TRUE;
+                bTurned = TRUE;
                 if (!m_cPathInfo.m_bKeepOrientation)
                 {
                     if (GetCGameObject_AI()->GetLockOnTarget() != (unsigned long)-1)
