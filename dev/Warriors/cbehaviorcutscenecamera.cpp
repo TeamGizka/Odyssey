@@ -1694,6 +1694,8 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
 int CCutsceneCamera::Control(float fTimeStep)
 {
     Vector vMove(0.0f, 0.0f, 0.0f);
+    float fPosition;
+    Quaternion qCamera;
     if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_INPUT_PANIC))
     {
         return 0;
@@ -1851,7 +1853,7 @@ int CCutsceneCamera::Control(float fTimeStep)
     vMove *= fTimeStep;
     if (!(m_nState & CUTSCENE_CAMERA_SMOOTH_PATH))
     {
-        m_pCamera->SetPosition(vMove + m_pCamera->GetPosition());
+        m_pCamera->SetPosition(m_pCamera->GetPosition() + vMove);
     }
 
     // The rooms around the target, or around the object nearest to the camera, are drawn
@@ -1862,9 +1864,10 @@ int CCutsceneCamera::Control(float fTimeStep)
     }
     else
     {
-        Vector vCamera = m_pCamera->GetPosition();
         Vector vFocus;
-        vFocus = m_pCamera->AsCAurObject()->GetScene()->GetClosestVisibleObjectToObject(m_pCamera->AsCAurObject())->GetPosition();
+        vFocus = m_pCamera->GetPosition();
+        CAurObject* pObject = m_pCamera->AsCAurObject()->GetScene()->GetClosestVisibleObjectToObject(m_pCamera->AsCAurObject());
+        vFocus = pObject->GetPosition();
         m_pCamera->AsCAurObject()->GetScene()->SetSceneFocus(vFocus);
     }
 
@@ -1882,14 +1885,13 @@ int CCutsceneCamera::Control(float fTimeStep)
         }
         else
         {
-            Quaternion qPan;
             if (m_bPanRelative)
             {
-                qPan = m_pCamera->GetOrientation();
+                qCamera = m_pCamera->GetOrientation();
             }
             else
             {
-                qPan = YawPitchRoll(0.0f, 90.0f, 0.0f);
+                qCamera = YawPitchRoll(0.0f, 90.0f, 0.0f);
             }
             if (!m_bPanSmooth)
             {
@@ -1903,7 +1905,7 @@ int CCutsceneCamera::Control(float fTimeStep)
             {
                 m_fPanTurned += fTimeStep * m_fPanAcceleration;
             }
-            m_pCamera->SetOrientation(LocalYawPitchRoll(qPan, fTimeStep * m_fPanTurned, 0.0f, 0.0f) * m_pCamera->GetOrientation());
+            m_pCamera->SetOrientation(LocalYawPitchRoll(qCamera, fTimeStep * m_fPanTurned, 0.0f, 0.0f) * m_pCamera->GetOrientation());
         }
     }
     if (m_nState & CUTSCENE_CAMERA_TILT)
@@ -1919,7 +1921,6 @@ int CCutsceneCamera::Control(float fTimeStep)
         }
         else
         {
-            Quaternion qCamera;
             qCamera = m_pCamera->GetOrientation();
             if (!m_cTilt.m_bSmooth)
             {
@@ -1949,7 +1950,6 @@ int CCutsceneCamera::Control(float fTimeStep)
         }
         else
         {
-            Quaternion qCamera;
             qCamera = m_pCamera->GetOrientation();
             if (!m_cBank.m_bSmooth)
             {
@@ -1973,7 +1973,7 @@ int CCutsceneCamera::Control(float fTimeStep)
         {
             m_fTargetElapsed = m_fTargetTime;
         }
-        float fPosition = m_fTargetElapsed / m_fTargetTime;
+        fPosition = m_fTargetElapsed / m_fTargetTime;
         m_pCamera->SetOrientation(slerp(m_qStartOrientation, m_qDesiredOrientation, fPosition));
         if (fPosition >= 1.0f)
         {
@@ -1999,7 +1999,7 @@ int CCutsceneCamera::Control(float fTimeStep)
             m_vTargetPosition = GetIdealTargetPosition(pTarget, pTarget2, m_fTargetOffset);
         }
         SetDesiredTargetOrientation(m_vTargetPosition, m_nTrackStyle);
-        float fPosition = m_fTargetElapsed / m_fTargetTime;
+        fPosition = m_fTargetElapsed / m_fTargetTime;
         if (fPosition < 1.0)
         {
             m_pCamera->SetOrientation(slerp(m_qStartOrientation, m_qDesiredOrientation, fPosition));
