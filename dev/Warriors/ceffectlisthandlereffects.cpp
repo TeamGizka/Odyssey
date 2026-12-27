@@ -4591,7 +4591,8 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
                     if (nFaction != STANDARD_FACTION_LAST)
                     {
                         pCreature->GetCombatAI()->m_nPreviousFaction = nFaction;
-                        pCreature->m_pCombatAI->m_nPreviousAggressiveness = pCreature->m_pCombatAI->m_nAggressiveness;
+                        int nAggressiveness = pCreature->GetCombatAI()->m_nAggressiveness;
+                        pCreature->GetCombatAI()->m_nPreviousAggressiveness = nAggressiveness;
                         pCreature->GetCGameObject_AI()->SetFaction(STANDARD_FACTION_LAST);
                         pCreature->GetCombatAI()->m_nAggressiveness = 9;
                     }
@@ -4958,7 +4959,6 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-//
 //
 //
 //
