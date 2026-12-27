@@ -31,7 +31,7 @@ bool PartCollision::CollideSphere(const Vector& vCenter, float fRadius) const
 // PC 0x005E1610
 int PartCollision::SetState(char nState)
 {
-    int bResult = 1;
+    BOOL bResult = TRUE;
     switch (nState)
     {
     case COLLISION_STATE_NONE:
@@ -47,7 +47,7 @@ int PartCollision::SetState(char nState)
         m_nState = COLLISION_STATE_ALL;
         break;
     default:
-        bResult = 0;
+        bResult = FALSE;
         break;
     }
     return bResult;
@@ -55,7 +55,7 @@ int PartCollision::SetState(char nState)
 // PC 0x005E1660
 int PartCollision::AddState(char nState)
 {
-    int bResult = TRUE;
+    BOOL bResult = TRUE;
     switch (nState)
     {
     case COLLISION_STATE_CLOTH:
@@ -171,7 +171,7 @@ void PartCollisionSphere::UpdatePos()
 int PartCollisionSphere::IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
                                                 PartCollisionSphere* pSphere2, float fRadius2)
 {
-    int bIntersects;
+    BOOL bIntersects;
     float fTotal = fRadius1 + fRadius2;
     Vector vOffset;
     vOffset = pSphere2->GetCenter() - pSphere1->GetCenter();
@@ -341,7 +341,7 @@ void PartCollisionCapsule::UpdatePos()
 int PartCollisionCapsule::IntersectSphereCapsule(PartCollisionSphere* pSphere, float fSphereRadius,
                                                   PartCollisionCapsule* pCapsule, float fCapsuleRadius)
 {
-    int bIntersects;
+    BOOL bIntersects;
     float fTotal = fSphereRadius + fCapsuleRadius;
     Vector vClosest(0.0f, 0.0f, 0.0f);
     if (DistPointSeg(pSphere->GetCenter(), pCapsule->m_vCenter, pCapsule->m_vEnd2, &vClosest) <= fTotal * fTotal)
@@ -362,7 +362,7 @@ int PartCollisionCapsule::IntersectSphereCapsule(PartCollisionSphere* pSphere, f
 int PartCollisionCapsule::IntersectCapsuleCapsule(PartCollisionCapsule* pCapsule1, float fRadius1,
                                                    PartCollisionCapsule* pCapsule2, float fRadius2)
 {
-    int bIntersects;
+    BOOL bIntersects;
     float fTotal = fRadius1 + fRadius2;
     Vector vClosest1(0.0f, 0.0f, 0.0f);
     Vector vClosest2(0.0f, 0.0f, 0.0f);
@@ -537,7 +537,7 @@ const Vector* PartCollisionLozenge::GetNormal() const
 int PartCollisionLozenge::IntersectSphereLozenge(PartCollisionSphere* pSphere, float fSphereRadius,
                                                   PartCollisionLozenge* pLozenge, float fLozengeRadius)
 {
-    int bIntersects;
+    BOOL bIntersects;
     float fTotal = fSphereRadius + fLozengeRadius;
     Vector vClosest(0.0f, 0.0f, 0.0f);
     if (DistPointParallelogram(pSphere->GetCenter(), pLozenge->m_Parallelogram,
@@ -559,7 +559,7 @@ int PartCollisionLozenge::IntersectSphereLozenge(PartCollisionSphere* pSphere, f
 int PartCollisionLozenge::IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule, float fCapsuleRadius,
                                                    PartCollisionLozenge* pLozenge, float fLozengeRadius)
 {
-    int bIntersects;
+    BOOL bIntersects;
     float fTotal = fCapsuleRadius + fLozengeRadius;
     Vector vClosest1(0.0f, 0.0f, 0.0f);
     Vector vClosest2(0.0f, 0.0f, 0.0f);
@@ -580,8 +580,8 @@ int PartCollisionLozenge::IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule
 // PC 0x005E3D80
 int PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherRadius)
 {
-    int bResult = FALSE;
-    if (pOther == 0)
+    BOOL bResult = FALSE;
+    if (pOther == NULL)
     {
         return FALSE;
     }

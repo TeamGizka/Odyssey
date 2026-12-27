@@ -346,7 +346,7 @@ void* CExoLinkedList::RemoveHead()
     if (!m_pHead)
         m_pTail = m_pHead;
     else
-        m_pHead->m_pPrev = 0;
+        m_pHead->m_pPrev = NULL;
     delete pNode;
     m_nCount--;
     return pData;

@@ -131,7 +131,7 @@ int CResLTR::OnResourceServiced()
     unsigned char* pData;
     unsigned char i;
     unsigned char j;
-    if (pHeader == 0)
+    if (pHeader == NULL)
     {
         return 0;
     }

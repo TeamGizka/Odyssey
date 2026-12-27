@@ -787,7 +787,7 @@ CExoString CExoLocString::GetString(unsigned char nGender) const
     if (m_dwStringRef != 0xFFFFFFFF)
     {
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(m_dwStringRef, strRes, nGender, TRUE, m_nTlkFlags);
 
         return strRes.m_sString;

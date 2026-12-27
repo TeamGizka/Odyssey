@@ -793,7 +793,7 @@ void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
     CExoString sCallStackView = GenerateCallStackView(nFunctionID, *m_pnInstructionPointer, nStackPointer);
     nStackPointer -= nStackSize >> 2;
 
-    int nInstructPtrLevel = GetVMachine()->m_nReturnStackPointer - 1;
+    int nInstructPtrLevel = GetVMachine()->GetInstructPtrLevel() - 1;
 
     m_pDebugOutputMessageBuffer[0] = 'G';
     m_pDebugOutputMessageBuffer[1] = '2';
@@ -1357,7 +1357,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
     }
 }
 // PC 0x0069AF40
-template void CResHelper<CResNDB, 2065>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResNDB, 2065>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x0069B1D0
 BOOL CVirtualMachineDebugLoader::DemandDebugInfo(CExoString* psFileName)
@@ -1818,7 +1818,7 @@ int CVirtualMachineDebuggerInstance::SpawnDebugger()
 BOOL CVirtualMachineDebuggerInstance::DebuggerSingleStep(BOOL bStepOver)
 {
     BOOL bStepInto = (bStepOver != TRUE);
-    CVirtualMachineScript* pScript = &GetVMachine()->m_aScripts[GetVMachine()->m_nCurrentScript];
+    CVirtualMachineScript* pScript = &GetVMachine()->m_aScripts[GetVMachine()->GetCurrentScript()];
     CVirtualMachineDebuggingContext* pDebuggingContext = new CVirtualMachineDebuggingContext;
     pDebuggingContext->m_bStepInto = bStepInto;
     pDebuggingContext->m_bStepOver = bStepOver;
@@ -1903,7 +1903,7 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
                 if (m_pDebugInputMessageBuffer[*pnSize + 3] == 'e')
                 {
                     *pnSize += 4;
-                    return DebuggerSingleStep(FALSE);
+                    return DebuggerSingleStep();
                 }
             }
             else if (m_pDebugInputMessageBuffer[*pnSize + 2] == '3')

@@ -15,7 +15,7 @@
 #define WAVE_FORMAT_SIZE            18
 #define ALIGN_SAMPLES(nSize)        (((nSize) + 3) & ~3)
 
-extern int g_bNoSound;
+extern BOOL g_bNoSound;
 
 // PC 0x0067DEB0
 void DSoundPrint(const char* szFormat, ...)

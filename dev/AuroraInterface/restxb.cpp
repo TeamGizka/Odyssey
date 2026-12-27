@@ -7,10 +7,10 @@ CResTXB::CResTXB()
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
-    m_pData = 0;
-    m_pHeader = 0;
-    m_pEnd = 0;
-    m_bAllocSuffix = 1;
+    m_pData = NULL;
+    m_pHeader = NULL;
+    m_pEnd = NULL;
+    m_bAllocSuffix = TRUE;
 }
 // PC 0x0064F9C0
 CResTXB::~CResTXB()
@@ -23,7 +23,7 @@ int CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
                           float* pfAlphaBlending, float* pfBumpMapScale,
                           char* pnMipMapCount)
 {
-    if (m_pHeader == 0)
+    if (m_pHeader == NULL)
     {
         return 0;
     }
@@ -84,9 +84,9 @@ int CResTXB::OnResourceFreed()
     m_nUncompressedSize = 0;
     m_nCompressedSize = 0;
     m_nRemainingSize = 0;
-    m_pData = 0;
-    m_pHeader = 0;
-    m_pEnd = 0;
+    m_pData = NULL;
+    m_pHeader = NULL;
+    m_pEnd = NULL;
     return 1;
 }
 //
@@ -260,7 +260,7 @@ int CResTXB::OnResourceServiced()
     TXBHeader* pTXB;
 
     pTXB = (TXBHeader*)m_pResource;
-    if (pTXB == 0)
+    if (pTXB == NULL)
     {
         return 0;
     }
@@ -268,11 +268,11 @@ int CResTXB::OnResourceServiced()
     {
         return 1;
     }
-    if (m_pHeader != 0)
+    if (m_pHeader != NULL)
     {
         return 0;
     }
-    if (m_pData != 0)
+    if (m_pData != NULL)
     {
         return 0;
     }

@@ -72,7 +72,7 @@ void FCString_Clean()
 }
 
 // PC 0x006404D0
-void CFCStringBase::SetRenderStates(IDirect3DDevice9* pDevice, int bSaveStates)
+void CFCStringBase::SetRenderStates(IDirect3DDevice9* pDevice, BOOL bSaveStates)
 {
     if (bSaveStates == TRUE)
     {
@@ -1692,7 +1692,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         wchar_t* pChar;
         pChar = sText;
         int nCount = 0;
-        int bNotReady = FALSE;
+        BOOL bNotReady = FALSE;
         CharPair cPair;
         while (pChar != NULL && *pChar != 0)
         {

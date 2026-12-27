@@ -36,7 +36,7 @@ BOOL CAuroraModel::LoadModel()
 template CResHelper<CResMDL, 2002>::~CResHelper();
 
 // PC 0x0064FE20
-template void CResHelper<CResMDL, 2002>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResMDL, 2002>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x0064FFE0
 CAuroraModel::CAuroraModel(const CResRef& cResRef, BOOL bAutoRequest)

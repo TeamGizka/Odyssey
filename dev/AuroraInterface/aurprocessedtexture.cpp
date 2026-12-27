@@ -162,7 +162,7 @@ CAuroraProcessedTexture::~CAuroraProcessedTexture()
 }
 
 // PC 0x006415B0
-template void CResHelper<CResTXB, 3017>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResTXB, 3017>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641770
 CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, BOOL bAutoRequest)

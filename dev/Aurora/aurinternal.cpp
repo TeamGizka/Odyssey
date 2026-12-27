@@ -106,8 +106,8 @@ bool CAurInternal::GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
 // PC 0x005FF460
 void CAurInternal::RestoreDesktopDisplayMode()
 {
-    ResetGammaRamp(1.0f, 1);
-    if (m_bDisplayModeChanged == 0)
+    ResetGammaRamp(1.0f, TRUE);
+    if (!m_bDisplayModeChanged)
     {
         return;
     }
@@ -116,8 +116,8 @@ void CAurInternal::RestoreDesktopDisplayMode()
 // PC 0x005FF490
 void CAurInternal::RestoreAuroraDisplayMode()
 {
-    ResetGammaRamp(m_fGamma, 1);
-    if (m_bDisplayModeChanged != 0)
+    ResetGammaRamp(m_fGamma, TRUE);
+    if (m_bDisplayModeChanged)
     {
         DEVMODEA* pDisplayMode = (DEVMODEA*)&m_cDisplayMode[0];
         if (ChangeDisplaySettingsA(pDisplayMode, CDS_TEST) == DISP_CHANGE_SUCCESSFUL)
@@ -135,7 +135,7 @@ void CAurInternalDX::SwapBuffers()
 int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned int nWidth, unsigned int nHeight,
                                unsigned char nBitsPerPixel, unsigned int nRefreshRate,
-                               int bFullScreen, int nColorDepth, int nDepthBits)
+                               BOOL bFullScreen, int nColorDepth, int nDepthBits)
 {
     static int initialized = 1;
 
@@ -170,7 +170,7 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
 int CAurInternalDX::InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned int nWidth, unsigned int nHeight,
                                unsigned char nBitsPerPixel, unsigned int nRefreshRate,
-                               int bFullScreen)
+                               BOOL bFullScreen)
 {
     return 0;
 }
@@ -196,7 +196,7 @@ void CAurInternalDX::Reshape(int nWidth, int nHeight)
 //
 //
 // PC 0x005FF630
-void CAurInternalDX::ShutDown(int bReleaseRenderer)
+void CAurInternalDX::ShutDown(BOOL bReleaseRenderer)
 {
     if (bReleaseRenderer)
     {
@@ -205,7 +205,7 @@ void CAurInternalDX::ShutDown(int bReleaseRenderer)
     D3DRender::Shutdown(bReleaseRenderer);
     if (bReleaseRenderer)
     {
-        ResetGammaRamp(1.0f, 0);
+        ResetGammaRamp(1.0f, FALSE);
     }
 }
 // PC 0x005FF670
@@ -223,10 +223,10 @@ CAurInternalDX::~CAurInternalDX()
         delete[] g_rgbFaceMaterialsTable;
         g_rgbFaceMaterialsTable = 0;
     }
-    ShutDown(1);
+    ShutDown(TRUE);
 }
 // PC 0x005FF720
-int CAurInternal::ResetGammaRamp(float fGamma, int bSaveGamma)
+int CAurInternal::ResetGammaRamp(float fGamma, BOOL bSaveGamma)
 {
     unsigned short* pRamp;
     int nChannel;
@@ -234,7 +234,7 @@ int CAurInternal::ResetGammaRamp(float fGamma, int bSaveGamma)
     unsigned short nHighByte;
     unsigned short ramp[768];
 
-    if (bSaveGamma == 0)
+    if (!bSaveGamma)
     {
         m_fGamma = fGamma;
     }

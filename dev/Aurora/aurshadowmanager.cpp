@@ -15,11 +15,11 @@ bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecon
     Model* pFirstSuper = pFirst->m_pSupermodel;
     do
     {
-        if (pFirstSuper == 0)
+        if (pFirstSuper == NULL)
         {
             break;
         }
-        for (Model* pSecondSuper = pSecond->m_pSupermodel; !bFound && pSecondSuper != 0;
+        for (Model* pSecondSuper = pSecond->m_pSupermodel; !bFound && pSecondSuper != NULL;
              pSecondSuper = pSecondSuper->m_pSupermodel)
         {
             if (pSecondSuper == pFirstSuper)
@@ -37,7 +37,7 @@ bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecon
 CShadowGraft::~CShadowGraft()
 {
     delete m_pObject;
-    m_pObject = 0;
+    m_pObject = NULL;
 }
 // PC 0x0062F5F0
 Part* CShadowGraft::GetShadowPart(int nNodeID)
@@ -54,7 +54,7 @@ int CAurShadowGraftManager::FindShadowGraft(char* sName)
     for (int i = 0; i < m_lstShadowGrafts.m_nCount; i++)
     {
         Gob* pGob = (Gob*)m_lstShadowGrafts[i]->m_pObject;
-        if (pGob != 0 && stricmp(sName, pGob->m_pModel->m_sName) == 0)
+        if (pGob != NULL && stricmp(sName, pGob->m_pModel->m_sName) == 0)
         {
             return i;
         }
@@ -66,7 +66,7 @@ void CShadowGraft::CreateInlineList()
 {
     List<Part*> lstParts;
     Gob* pGob = (Gob*)m_pObject;
-    if (pGob != 0)
+    if (pGob != NULL)
     {
         lstParts.Add(pGob->m_pRootPart);
         int nParts = lstParts.m_nCount;
@@ -108,7 +108,7 @@ CAurShadowGraftManager* g_pShadowGraftManager = CAurShadowGraftManager::CreateCA
 // PC 0x0062F850
 void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
 {
-    if (pGraft != 0)
+    if (pGraft != NULL)
     {
         if (--pGraft->m_nReferences == 0)
         {
@@ -149,11 +149,11 @@ CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
     else
     {
         pGraft = new CShadowGraft(sName);
-        if (pGraft == 0)
+        if (pGraft == NULL)
         {
             return 0;
         }
-        if (pGraft->m_pObject != 0)
+        if (pGraft->m_pObject != NULL)
         {
             m_lstShadowGrafts.Add(pGraft);
         }
@@ -163,11 +163,11 @@ CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
             return 0;
         }
     }
-    if (pGraft != 0 && pGraft->m_pObject != 0)
+    if (pGraft != NULL && pGraft->m_pObject != NULL)
     {
         if (!VerifyCommonSupermodel(pGob->m_pModel, ((Gob*)pGraft->m_pObject)->m_pModel))
         {
-            pGraft = 0;
+            pGraft = NULL;
         }
         else
         {

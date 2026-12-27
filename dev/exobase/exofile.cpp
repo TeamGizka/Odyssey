@@ -287,7 +287,7 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
 //
 // PC 0x0065B4C0
 CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned short nResType,
-                                          int bUseDefault) const
+                                          BOOL bUseDefault) const
 {
     CExoString sResolved;
     int nColon = sFileName.Find(':');
@@ -382,7 +382,7 @@ const int CExoFile::ACCESSMODE_READWRITE = GENERIC_READ | GENERIC_WRITE;
 //
 // PC 0x0065BBD0
 CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
-                   unsigned int nAccess, int bSequential, int bAsync)
+                   unsigned int nAccess, BOOL bSequential, BOOL bAsync)
 {
     m_bReadOnly = FALSE;
     BOOL bAppend = FALSE;
@@ -874,7 +874,7 @@ void CExoFile::ReadAsync(void* pData, unsigned int nSize, unsigned int nCount)
 }
 
 // PC 0x0065B930
-int CExoFile::ReadAsyncComplete(int bWait)
+int CExoFile::ReadAsyncComplete(BOOL bWait)
 {
     if (m_pAsyncData == NULL)
     {

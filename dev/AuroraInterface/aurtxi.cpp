@@ -46,7 +46,7 @@ void CAuroraTXI::UnloadTXI()
 template CResHelper<CResTXI, 2022>::~CResHelper();
 
 // PC 0x00642390
-template void CResHelper<CResTXI, 2022>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResTXI, 2022>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00642550
 CAuroraTXI::CAuroraTXI(CResRef cResRef, BOOL bAutoRequest)

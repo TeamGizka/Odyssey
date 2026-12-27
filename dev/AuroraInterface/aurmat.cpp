@@ -87,13 +87,13 @@ void CAuroraMAB::UnloadMAB()
 template CResHelper<CResMAT, 3010>::~CResHelper();
 
 // PC 0x00641CC0
-template void CResHelper<CResMAT, 3010>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResMAT, 3010>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641E20
 template CResHelper<CResMAB, 3011>::~CResHelper();
 
 // PC 0x00641E70
-template void CResHelper<CResMAB, 3011>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResMAB, 3011>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00642090
 CAuroraMAT::CAuroraMAT(CResRef cResRef, BOOL bAutoRequest)

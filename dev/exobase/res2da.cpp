@@ -22,7 +22,7 @@ int CRes2DA::OnResourceFreed()
     m_n2DASize = 0;
     m_p2DAData = NULL;
     m_p2DAHeader = 0;
-    m_bPacked = 0;
+    m_bPacked = FALSE;
     return 1;
 }
 
@@ -30,7 +30,7 @@ int CRes2DA::OnResourceFreed()
 int CRes2DA::OnResourceServiced()
 {
     unsigned int* pData = (unsigned int*)m_pResource;
-    if (pData == 0)
+    if (pData == NULL)
     {
         return 0;
     }
@@ -50,7 +50,7 @@ int CRes2DA::OnResourceServiced()
 
     if (pData[1] == 0x622E3256)
     {
-        m_bPacked = 1;
+        m_bPacked = TRUE;
     }
     else if (pData[1] != 0x302E3256)
     {

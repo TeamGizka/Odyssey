@@ -5,7 +5,7 @@ CResMDX::CResMDX()
     m_bLoaded = 0;
     m_nMDXSize = 0;
     m_pMDXData = NULL;
-    m_bAllocSuffix = 1;
+    m_bAllocSuffix = TRUE;
 }
 CResMDX::~CResMDX()
 {

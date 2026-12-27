@@ -4,8 +4,8 @@ CResMAT::CResMAT()
 {
     m_bServiced = 0;
     m_nMATSize = 0;
-    m_pMATData = 0;
-    m_bAllocPrefix = 1;
+    m_pMATData = NULL;
+    m_bAllocPrefix = TRUE;
 }
 // PC 0x0064FC50
 CResMAT::~CResMAT()
@@ -16,8 +16,8 @@ CResMAB::CResMAB()
 {
     m_bServiced = 0;
     m_nMABSize = 0;
-    m_pMABData = 0;
-    m_bAllocPrefix = 1;
+    m_pMABData = NULL;
+    m_bAllocPrefix = TRUE;
 }
 // PC 0x0064FC90
 CResMAB::~CResMAB()
@@ -39,12 +39,12 @@ int CResMAT::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMATSize = 0;
-    m_pMATData = 0;
+    m_pMATData = NULL;
     return 1;
 }
 int CResMAT::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return 0;
     }
@@ -73,12 +73,12 @@ int CResMAB::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMABSize = 0;
-    m_pMABData = 0;
+    m_pMABData = NULL;
     return 1;
 }
 int CResMAB::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return 0;
     }

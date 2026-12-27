@@ -53,7 +53,7 @@ void CAurFont::ForceAsynchReadsToFinish()
 // PC 0x005D9A60
 bool CAurFont::CreateCFCString(bool bForce)
 {
-    if (m_pStringInfo == 0)
+    if (m_pStringInfo == NULL)
     {
         m_pStringInfo = new CFCStringInfo();
         m_pStringInfo->m_nColor = AURFONT_DEFAULT_COLOR;
@@ -179,7 +179,7 @@ CAurFont::~CAurFont()
     {
         delete m_pStringInfo;
     }
-    m_pStringInfo = 0;
+    m_pStringInfo = NULL;
 }
 
 // PC 0x005D9EF0
@@ -198,7 +198,7 @@ CAurFont::CAurFont(char* sFontName)
     }
     m_nPasswordFontIndex = 0;
     m_nRefCount = 0;
-    m_pStringInfo = 0;
+    m_pStringInfo = NULL;
     m_nLoadedFontIndex = s_LoadedFontList.m_nCount;
     s_LoadedFontList.Add(this);
 }
@@ -216,7 +216,7 @@ CAurFont::CAurFont(int nFont, char cPassword)
         m_nFontID = nFont;
         safestrcpy(m_sFontName, m_cCacheFontManager.GetFontName(nFont), sizeof(m_sFontName));
     }
-    m_pStringInfo = 0;
+    m_pStringInfo = NULL;
     m_nRefCount = 0;
     m_nLoadedFontIndex = s_LoadedFontList.m_nCount;
     s_LoadedFontList.Add(this);

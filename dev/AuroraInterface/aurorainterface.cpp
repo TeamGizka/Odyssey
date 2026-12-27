@@ -410,7 +410,7 @@ int CAuroraInterface::RemoveResourceImageFile(char* szFileName)
 }
 
 // PC 0x005D7040
-int CAuroraInterface::AddResourceImageFile(char* szFileName, int bBackgroundLoad)
+int CAuroraInterface::AddResourceImageFile(char* szFileName, BOOL bBackgroundLoad)
 {
     CExoString sFileName;
     sFileName = AURORAINTERFACE_RESOURCE_IMAGE_DIRECTORY;
@@ -427,7 +427,7 @@ unsigned int CAuroraInterface::GetResourceImageFileSize(char* szFileName)
     return g_pExoResMan->GetResourceImageFileSize(sFileName);
 }
 
-static int GetHighestPriorityTextureFormat(CResRef resRef, int bTGA, int bTXB)
+static int GetHighestPriorityTextureFormat(CResRef resRef, BOOL bTGA, BOOL bTXB)
 {
     unsigned int nTGA = CExoResMan::TABLE_NONE;
     unsigned int nTXB = CExoResMan::TABLE_NONE;

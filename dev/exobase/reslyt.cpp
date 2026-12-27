@@ -38,7 +38,7 @@ int CResLYT::OnResourceFreed()
 
 int CResLYT::OnResourceServiced()
 {
-    if (m_pResource == 0)
+    if (m_pResource == NULL)
     {
         return 0;
     }

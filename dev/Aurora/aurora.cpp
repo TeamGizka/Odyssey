@@ -175,27 +175,27 @@ VertexData::VertexData(const Vector& vPosition, const Vector& vNormal, const Vec
     m_vColor = Vector(1.0f, 1.0f, 1.0f);
     m_vPosition = vPosition;
     m_vNormal = vNormal;
-    if (pTexture0 != 0)
+    if (pTexture0 != NULL)
     {
         m_vTexture0 = *pTexture0;
         m_nTextureFlags = 1;
     }
-    if (pTexture1 != 0)
+    if (pTexture1 != NULL)
     {
         m_vTexture1 = *pTexture1;
         m_nTextureFlags |= 2;
     }
-    if (pTexture2 != 0)
+    if (pTexture2 != NULL)
     {
         m_vTexture2 = *pTexture2;
         m_nTextureFlags |= 4;
     }
-    if (pTexture3 != 0)
+    if (pTexture3 != NULL)
     {
         m_vTexture3 = *pTexture3;
         m_nTextureFlags |= 8;
     }
-    if (pColor != 0)
+    if (pColor != NULL)
     {
         m_vColor = *pColor;
     }

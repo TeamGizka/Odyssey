@@ -18,7 +18,7 @@ CResBIP::CResBIP()
 {
     m_bServiced = 0;
     m_nBIPSize = 0;
-    m_pBIPData = 0;
+    m_pBIPData = NULL;
 }
 
 // PC 0x00664E20
@@ -81,6 +81,6 @@ int CResBIP::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nBIPSize = 0;
-    m_pBIPData = 0;
+    m_pBIPData = NULL;
     return 1;
 }

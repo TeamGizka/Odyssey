@@ -4,7 +4,7 @@
 // PC 0x0065E6B0
 int CExoIni::ReadIniEntry(CExoString& sValue, const CExoString& sFile,
                           const CExoString& sSection, const CExoString& sEntry,
-                          int bCreate)
+                          BOOL bCreate)
 {
     char szValue[256];
     memset(szValue, 0, sizeof(szValue));

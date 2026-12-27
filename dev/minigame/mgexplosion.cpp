@@ -41,7 +41,7 @@ void CMGExplosion::DoneImpact(CAurObject* pObject, char* sEvent, void* pData, vo
 
     if (pThis->m_pModel != NULL)
     {
-        pThis->m_cSoundCue.Stop(1);
+        pThis->m_cSoundCue.Stop(TRUE);
         g_pExoSound->Play3DCue(&pThis->m_cSoundCue, pThis->m_sDeathSound, pThis->GetPosition(), 0xFFFFFFFF);
 
         if (pThis->m_pDoneSpawnCallBack != NULL)

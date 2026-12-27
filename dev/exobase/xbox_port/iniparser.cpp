@@ -225,7 +225,7 @@ char* CIniParser::GetNextLineRaw(char* szLine)
 }
 
 // PC 0x0065C2D0
-char* CIniParser::FindSection(const char* szSection, int bIgnoreCase)
+char* CIniParser::FindSection(const char* szSection, BOOL bIgnoreCase)
 {
     char szLowerSection[INI_MAX_LINE_LENGTH];
     char szLowerLine[INI_MAX_LINE_LENGTH];
@@ -257,7 +257,7 @@ char* CIniParser::FindSection(const char* szSection, int bIgnoreCase)
 }
 
 // PC 0x0065C3F0
-char* CIniParser::FindEntry(char* szSection, char* szEntry, int bKeepCase)
+char* CIniParser::FindEntry(char* szSection, char* szEntry, BOOL bKeepCase)
 {
     static char sCaseEntry[INI_MAX_ENTRY_LENGTH];
     char* szLine = szSection;
@@ -323,7 +323,7 @@ char* CIniParser::FindEntry(char* szSection, char* szEntry, int bKeepCase)
 }
 
 // PC 0x0065C550
-int CIniParser::ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, int bKeepCase)
+int CIniParser::ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, BOOL bKeepCase)
 {
     int nResult = FALSE;
 
@@ -344,7 +344,7 @@ int CIniParser::ReadIniEntryFromSection(char* szValue, char* szSection, char* sz
 }
 
 // PC 0x0065C5B0
-int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, int bKeepCase, int bLoadFile)
+int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, BOOL bKeepCase, BOOL bLoadFile)
 {
     int nResult = FALSE;
 
@@ -379,7 +379,7 @@ int CIniParser::ReadIniEntry(char* szValue, char* szFile, char* szSection, char*
 }
 
 // PC 0x0065C650
-int CIniParser::GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, int bLoadFile)
+int CIniParser::GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, BOOL bLoadFile)
 {
     int nLine = 0;
 
@@ -425,7 +425,7 @@ int CIniParser::GetNextSectionHeader(char* szHeader, char* szFile, int nStartLin
 }
 
 // PC 0x0065C7D0
-int CIniParser::CountSectionHeaders(char* szFile, int bLoadFile)
+int CIniParser::CountSectionHeaders(char* szFile, BOOL bLoadFile)
 {
     int nSections = 0;
 

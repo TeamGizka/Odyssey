@@ -21,7 +21,7 @@ CStringColor g_cDefCol(1.0f, 1.0f, 1.0f, 1.0f);
 CStringColor g_cDefCol2(1.0f, 1.0f, 1.0f, 1.0f);
 static StringGob* g_pStringObj;
 int initialized = 0;
-int g_bEnableAurPostString;
+BOOL g_bEnableAurPostString;
 List<char*> TraceStrings;
 List<PostedString*> posts;
 
@@ -54,8 +54,8 @@ void AurFreeFont()
 // PC 0x005E4540
 void SetConsoleFontColor(char* szColors)
 {
-    g_cDefCol = CStringColor(1.0f, 1.0f, 1.0f, 1.0f);
-    g_cDefCol2 = CStringColor(1.0f, 1.0f, 1.0f, 1.0f);
+    g_cDefCol = CStringColor();
+    g_cDefCol2 = CStringColor();
     if (sscanf(szColors, "%f %f %f %f %f %f %f %f",
                &g_cDefCol.m_fRed, &g_cDefCol.m_fGreen, &g_cDefCol.m_fBlue, &g_cDefCol.m_fAlpha,
                &g_cDefCol2.m_fRed, &g_cDefCol2.m_fGreen, &g_cDefCol2.m_fBlue, &g_cDefCol2.m_fAlpha) < 5)

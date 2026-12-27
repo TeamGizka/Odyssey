@@ -126,7 +126,7 @@ void RoomSceneManager::SetScene(Scene* pScene)
     m_pScene = pScene;
     m_lstLocalRooms.m_nCount = 0;
     m_lstVisibleRooms.m_nCount = 0;
-    m_pLocalNode = 0;
+    m_pLocalNode = NULL;
     for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
     {
         for (int i = 0; i < pScene->m_alstObjects[nList].m_nCount; i++)
@@ -139,7 +139,7 @@ void RoomSceneManager::SetScene(Scene* pScene)
 // PC 0x006141A0
 bool RoomSceneManager::ClothInLocalRoom(PartCloth* pCloth)
 {
-    if (pCloth->m_pAurObject == 0)
+    if (pCloth->m_pAurObject == NULL)
     {
         return false;
     }
@@ -183,7 +183,7 @@ bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
     {
         return RoomGobInLocalRoom(pGob);
     }
-    if (pModel != 0 && ((char)pModel->m_Classification.m_bCharacter || (char)pModel->m_Classification.m_bHitFilterOverride ||
+    if (pModel != NULL && ((char)pModel->m_Classification.m_bCharacter || (char)pModel->m_Classification.m_bHitFilterOverride ||
                         (char)pModel->m_Classification.m_bNoSceneAmbient))
     {
         vPosition = pGob->m_vPosition;
@@ -215,7 +215,7 @@ SceneNode::~SceneNode()
 int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHit, CHitInfo& hitInfo)
 {
     hit_ground_zero = 0;
-    if (pNode->m_pWalkMesh != 0 && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
+    if (pNode->m_pWalkMesh != NULL && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
     {
         return 1;
     }
@@ -321,8 +321,8 @@ int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
 // PC 0x00614A40
 RoomSceneManager::RoomSceneManager()
 {
-    m_pScene = 0;
-    m_pLocalNode = 0;
+    m_pScene = NULL;
+    m_pLocalNode = NULL;
     m_nLocalNodeFrames = -1;
     m_plstRooms = &cm_lstRoomsEmpty;
     m_bNodeCullingEnabled = true;
@@ -382,8 +382,8 @@ void RoomSceneManager::ClearAll()
     m_lstDynamicCloths.SetSize(0);
     m_lstLocalRooms.SetSize(0);
     m_lstVisibleRooms.SetSize(0);
-    m_pLocalNode = 0;
-    if (m_pScene != 0)
+    m_pLocalNode = NULL;
+    if (m_pScene != NULL)
     {
         for (int i = 0; i < m_plstRooms->m_nCount; i++)
         {
@@ -391,7 +391,7 @@ void RoomSceneManager::ClearAll()
         }
     }
     m_plstRooms = &cm_lstRoomsEmpty;
-    m_pScene = 0;
+    m_pScene = NULL;
     g_qbones.SetSize(0);
     g_tbones.SetSize(0);
 }
@@ -403,7 +403,7 @@ void RoomSceneManager::AddStaticPart(Part* pPart)
     for (int i = 0; i < m_plstRooms->m_nCount; i++)
     {
         CAurRoom* pRoom = (*m_plstRooms)[i];
-        if (pTrigger != 0)
+        if (pTrigger != NULL)
         {
             const Vector& vMaximum = pTrigger->m_vMaximum;
             Vector vCenter;
@@ -424,7 +424,7 @@ void RoomSceneManager::RemoveStaticPart(Part* pPart)
     for (int i = 0; i < m_plstRooms->m_nCount; i++)
     {
         CAurRoom* pRoom = (*m_plstRooms)[i];
-        if (pTrigger != 0 && pRoom->m_lstTriggers.Contains(pTrigger))
+        if (pTrigger != NULL && pRoom->m_lstTriggers.Contains(pTrigger))
         {
             pRoom->m_lstTriggers.Remove(pTrigger);
         }
@@ -438,15 +438,15 @@ void RoomSceneManager::AddSpecialDynamicPart(Part* pPart)
     PartLight* pLight = pPart->AsPartLight();
     PartCloth* pCloth = pPart->AsPartCloth();
 
-    if (pEmitter != 0)
+    if (pEmitter != NULL)
     {
         m_lstDynamicEmitters.Add(pEmitter);
     }
-    else if (pLight != 0)
+    else if (pLight != NULL)
     {
         m_lstDynamicLights.Add(pLight);
     }
-    else if (pCloth != 0)
+    else if (pCloth != NULL)
     {
         m_lstDynamicCloths.Add(pCloth);
     }
@@ -463,19 +463,19 @@ void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
     PartLight* pLight = pPart->AsPartLight();
     PartCloth* pCloth = pPart->AsPartCloth();
 
-    if (pEmitter != 0)
+    if (pEmitter != NULL)
     {
         m_lstDynamicEmitters.RemoveAny(pEmitter);
     }
-    else if (pLight != 0)
+    else if (pLight != NULL)
     {
-        if (m_pScene != 0)
+        if (m_pScene != NULL)
         {
             m_pScene->m_pLightManager->RemoveLight(pLight, 0);
         }
         m_lstDynamicLights.RemoveAny(pLight);
     }
-    else if (pCloth != 0)
+    else if (pCloth != NULL)
     {
         m_lstDynamicCloths.RemoveAny(pCloth);
     }
@@ -551,7 +551,7 @@ int RoomSceneManager::StaticGeometryHitCheck(Vector& vStart, Vector& vEnd, Scene
         {
             hitInfo.m_nOutputFlags = CHitInfo::HIT_STATIC;
             hitInfo.m_vOutputPosition = vHit;
-            if (pHit != 0)
+            if (pHit != NULL)
             {
                 *pHit = vHit;
             }
@@ -566,7 +566,7 @@ int RoomSceneManager::StaticGeometryHitCheck(Vector& vStart, Vector& vEnd, Scene
 bool RoomSceneManager::PartInLocalRoom(Part* pPart)
 {
     Gob* pGob = pPart->m_pAurObject;
-    if (pGob == 0)
+    if (pGob == NULL)
     {
         return false;
     }
@@ -599,11 +599,11 @@ void RoomSceneManager::ProcessLocalTriMesh(PartTriMesh* pTriMesh, List<Plane>& l
         else
         {
             CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-            if (pMaterial == 0)
+            if (pMaterial == NULL)
             {
                 pMaterial = pNode->m_pNodeMaterial;
             }
-            if (pMaterial != 0)
+            if (pMaterial != NULL)
             {
                 int nBucket = pMaterial->GetTextureTID();
                 g_meshbuckets[nBucket].Add(pTriMesh);
@@ -619,10 +619,10 @@ void RoomSceneManager::ProcessLocalTriMesh(PartTriMesh* pTriMesh, List<Plane>& l
 // PC 0x00615EB0
 void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& lstPlanes)
 {
-    if (pEmitter->m_pAurObject == 0 || pEmitter->m_pAurObject->GetTotalAlpha() != 0.0f)
+    if (pEmitter->m_pAurObject == NULL || pEmitter->m_pAurObject->GetTotalAlpha() != 0.0f)
     {
         if (((Model*)pEmitter->m_pNode->m_pModel)->m_Classification.m_bEmitterBounds ||
-            (pEmitter->m_pAurObject != 0 && pEmitter->m_pAurObject->IsAlwaysRendering()) ||
+            (pEmitter->m_pAurObject != NULL && pEmitter->m_pAurObject->IsAlwaysRendering()) ||
             !PartOutside(pEmitter, lstPlanes))
         {
             MdlNodeEmitter* pNode = (MdlNodeEmitter*)pEmitter->m_pNode;
@@ -667,7 +667,7 @@ void RoomSceneManager::ProcessGlobalCloth(PartCloth* pCloth, List<Plane>& lstPla
     Vector vPosition;
     Quaternion qOrientation;
 
-    if (((m_pLocalNode == 0 || ClothInLocalRoom(pCloth)) && !PartOutside(pCloth, lstPlanes)) ||
+    if (((m_pLocalNode == NULL || ClothInLocalRoom(pCloth)) && !PartOutside(pCloth, lstPlanes)) ||
         pCloth->m_pAurObject->GetObjectFlags(Gob::GOB_FLAG_IN_VIEW_VOLUME))
     {
         if (!pCloth->m_bWorldSpace)
@@ -812,7 +812,7 @@ SceneManager* CreateSceneManager()
 // PC 0x006165E0
 SceneNode::SceneNode()
 {
-    m_pWalkMesh = 0;
+    m_pWalkMesh = NULL;
 }
 
 // PC 0x00616650
@@ -843,7 +843,7 @@ RoomSceneManager::~RoomSceneManager()
 // PC 0x00616AF0
 void RoomSceneManager::AddGob(Gob* pGob)
 {
-    if (pGob->m_pRootPart != 0)
+    if (pGob->m_pRootPart != NULL)
     {
         AddSpecialDynamicPart(pGob->m_pRootPart);
     }
@@ -852,7 +852,7 @@ void RoomSceneManager::AddGob(Gob* pGob)
 // PC 0x00616B10
 void RoomSceneManager::RemoveGob(Gob* pGob)
 {
-    if (pGob->m_pRootPart != 0)
+    if (pGob->m_pRootPart != NULL)
     {
         RemoveSpecialDynamicPart(pGob->m_pRootPart);
     }
@@ -876,7 +876,7 @@ inline void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins
 void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
 {
     CAurRoom* pRoom = (CAurRoom*)pNode;
-    if (pRoom == 0 || m_pLocalNode == 0 || pRoom != m_pLocalNode || !m_bNodeCullingEnabled || nForceVGUpdate != 0)
+    if (pRoom == NULL || m_pLocalNode == NULL || pRoom != m_pLocalNode || !m_bNodeCullingEnabled || nForceVGUpdate != 0)
     {
         int i;
         int j;
@@ -888,13 +888,13 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
         List<CAurRoom*> lstVisibleRooms;
         List<CAurRoom*> lstLocalRooms;
         nForceVGUpdate = 0;
-        if (pRoom != 0 &&
+        if (pRoom != NULL &&
             (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
             (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0))
         {
             lstLocalRooms = *m_plstRooms;
         }
-        else if (pRoom == 0 || !m_bNodeCullingEnabled)
+        else if (pRoom == NULL || !m_bNodeCullingEnabled)
         {
             lstLocalRooms = *m_plstRooms;
         }
@@ -1054,7 +1054,7 @@ void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
     for (i = 0; i < m_lstDynamicLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstDynamicLights[i];
-        if (m_pLocalNode == 0 || PartInLocalRoom(pLight))
+        if (m_pLocalNode == NULL || PartInLocalRoom(pLight))
         {
             g_lightbucket.Add(pLight);
         }
@@ -1064,7 +1064,7 @@ void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
 // PC 0x006172A0
 void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
 {
-    if (m_pScene == 0)
+    if (m_pScene == NULL)
     {
         return;
     }
@@ -1086,8 +1086,8 @@ void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
             Gob* pGob = m_pScene->m_alstObjects[nList][i];
             pGob->CalculateDistance(CurrentCamera);
             pGob->CalculateLOD();
-            if (pGob->m_pModel != 0 &&
-                (m_pLocalNode == 0 || pGob->IsAlwaysRendering() ||
+            if (pGob->m_pModel != NULL &&
+                (m_pLocalNode == NULL || pGob->IsAlwaysRendering() ||
                  (char)pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck || GobInLocalRoom(pGob)))
             {
                 ProcessLocalGob(pGob, nList, lstPlanes, CurrentCamera->m_vPosition);
@@ -1098,8 +1098,8 @@ void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
     for (i = 0; i < m_lstDynamicEmitters.m_nCount; i++)
     {
         PartEmitter* pEmitter = m_lstDynamicEmitters[i];
-        if (m_pLocalNode == 0 || PartInLocalRoom(pEmitter) ||
-            (pEmitter->m_pAurObject != 0 && pEmitter->m_pAurObject->IsAlwaysRendering()))
+        if (m_pLocalNode == NULL || PartInLocalRoom(pEmitter) ||
+            (pEmitter->m_pAurObject != NULL && pEmitter->m_pAurObject->IsAlwaysRendering()))
         {
             ProcessLocalEmitter(pEmitter, lstPlanes);
         }

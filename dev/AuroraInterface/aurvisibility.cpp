@@ -38,7 +38,7 @@ BOOL CAuroraVisibility::LoadVisibility()
 template CResHelper<CResVIS, 3001>::~CResHelper();
 
 // PC 0x006418E0
-template void CResHelper<CResVIS, 3001>::SetResRef(const CResRef& cResRef, int bRequest);
+template void CResHelper<CResVIS, 3001>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641AA0
 CAuroraVisibility::CAuroraVisibility(CResRef cResRef, BOOL bAutoRequest)

@@ -91,7 +91,7 @@ void (*AurReleaseRaster)(void*, int, int, bool, bool, bool) = 0;
 unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*, char*) = NoProcessedRaster;
 int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, float*, float*, char*) = NoProcessedRasterHeader;
 }
-int g_bNoMipMaps = 0;
+BOOL g_bNoMipMaps = FALSE;
 int countbinds = 0;
 int countbasictextures = 0;
 int basictexturecount = 0;
@@ -138,7 +138,7 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
 unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, int* pnBPP,
                        int* pnCompressedSize, int* pnDataSize, int* pnTxiSize, int* pnMipMaps,
                        Aurora::AuroraTextureFormats* pFormat, float* pfAlphaMean, float* pfByteMean,
-                       bool* pbProcessed, short* pnNumMipMaps, int bAllowCompression)
+                       bool* pbProcessed, short* pnNumMipMaps, BOOL bAllowCompression)
 {
     char nNumMipMaps;
     char nBPP;
@@ -823,7 +823,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare)
     doframebuffer = 0;
     D3DRender::BeginScene();
     pCamera->RenderScene();
-    D3DRender::EndScene(0);
+    D3DRender::EndScene(FALSE);
     skippauseplaneforscreenshot = 0;
     visualizepass6 = 1;
     enableshadowblur = nShadowBlur;
@@ -900,13 +900,13 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
     {
         IDirect3DBaseTexture9* pTexture = cm_listTextureList.m_pList[pTextures[i]];
         cm_listTextureList.m_pList[pTextures[i]] = 0;
-        if (pTexture != 0)
+        if (pTexture != NULL)
         {
             for (int nStage = 0; nStage < 4; nStage++)
             {
                 IDirect3DBaseTexture9* pBound = 0;
                 cm_lpd3dDevice->GetTexture(nStage, &pBound);
-                if (pBound != 0)
+                if (pBound != NULL)
                 {
                     if (pBound == pTexture)
                     {
@@ -1051,12 +1051,12 @@ unsigned char* CAurTextureBasic::LoadImageA()
             ppImages[i] = NULL;
             sprintf(sBuffer, "%s%d", m_sName, i);
             ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
-                                             (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, 0);
+                                             (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
             if (ppImages[i] == NULL)
             {
                 sprintf(sBuffer, "%s0%d", m_sName, i);
                 ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
-                                                 (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, 0);
+                                                 (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, FALSE);
             }
             if (i == 0)
             {
@@ -1112,7 +1112,7 @@ unsigned char* CAurTextureBasic::LoadImageA()
         int nCompressedSize;
         int nDataSize;
         m_pImage = AurGetImageWrapper(m_sName, &m_nWidth, &m_nHeight, &m_nBPP, &nCompressedSize, &nDataSize, &m_nTxiSize, &nFileRange,
-                                      (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, 1);
+                                      (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, TRUE);
         m_nFileRange = nFileRange;
         if (nCompressedSize != 0)
         {

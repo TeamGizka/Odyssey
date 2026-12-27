@@ -649,7 +649,7 @@ void CTlkTable::ParseStrInternal(CExoString& sText)
             if (pText[nPos + 1] == '<')
             {
                 ++nPos;
-                int bRemove = m_bRemove;
+                BOOL bRemove = m_bRemove;
                 if (!bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
@@ -658,7 +658,7 @@ void CTlkTable::ParseStrInternal(CExoString& sText)
             }
             else
             {
-                int bRemove = m_bRemove;
+                BOOL bRemove = m_bRemove;
                 if (!bRemove)
                 {
                     sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);

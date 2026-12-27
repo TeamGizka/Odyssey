@@ -104,7 +104,7 @@ void CMGEnemy::Update(float fDeltaTime)
     if (m_pParams->m_sAmbientSound != "")
     {
         Vector vPosition = GetPosition();
-        Vector vListener = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+        Vector vListener = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
         if (magnitude(vListener - vPosition) > MGENEMY_AMBIENT_SOUND_DISTANCE)
         {
             m_cAmbientSound.Stop(TRUE);
@@ -1051,7 +1051,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             lsText.m_dwStringRef = TLK_STRREF_MG_VICTORY;
             lsText.m_sString = "";
             pPanel->SetAreaTransitionText(lsText);
-            pPanel->m_fDeleteTimer = 5.0f;
+            pPanel->SetDeleteTimer(5.0f);
             pPanel->SetAlpha(0.5f);
 
             int nBorder = pPanel->m_lblAreaTrans.m_cBorder.m_cParams.GetBorderDim() + MGENDBOSS_TEXT_BORDER;

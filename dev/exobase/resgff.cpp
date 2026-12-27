@@ -48,8 +48,8 @@ CResGFF::CResGFF()
     m_nDataLayoutListWasted = 0;
     m_cFlags = 0;
     m_bLoaded = 0;
-    m_bResourceLoaded = 0;
-    m_bSelfDemanded = 0;
+    m_bResourceLoaded = FALSE;
+    m_bSelfDemanded = FALSE;
     m_nStructAllocInc = STRUCT_STARTSIZE;
     m_nFieldAllocInc = FIELD_STARTSIZE;
     m_nLabelAllocInc = LABEL_STARTSIZE;
@@ -86,8 +86,8 @@ CResGFF::CResGFF(unsigned short nResType, char* szFileType,
     m_nDataFieldAllocInc = DATAFIELD_STARTSIZE;
     m_cFlags = 0;
     m_bLoaded = 0;
-    m_bResourceLoaded = 0;
-    m_bSelfDemanded = 0;
+    m_bResourceLoaded = FALSE;
+    m_bSelfDemanded = FALSE;
     memset(m_szFileType, 0, 4);
     strncpy(m_szFileType, szFileType, 4);
 
@@ -99,7 +99,7 @@ CResGFF::CResGFF(unsigned short nResType, char* szFileType,
     }
     else
     {
-        m_bSelfDemanded = 1;
+        m_bSelfDemanded = TRUE;
     }
 }
 
@@ -263,7 +263,7 @@ int CResGFF::OnResourceServiced()
         m_pDataLayoutList = pData + m_pHeader->m_nDataLayoutListOffset;
     }
 
-    m_bResourceLoaded = 1;
+    m_bResourceLoaded = TRUE;
     m_bLoaded = 1;
     return 1;
 }
@@ -281,7 +281,7 @@ int CResGFF::OnResourceFreed()
         m_pField = NULL;
         m_pStruct = NULL;
         m_pHeader = NULL;
-        m_bResourceLoaded = 0;
+        m_bResourceLoaded = FALSE;
     }
     return 1;
 }
@@ -1157,7 +1157,7 @@ int CResGFF::GetFileData(char* szFileName)
         m_pDataLayoutList = pData + m_pHeader->m_nDataLayoutListOffset;
     }
 
-    m_bResourceLoaded = 1;
+    m_bResourceLoaded = TRUE;
     InitializeForWriting();
     delete[] pData;
     return 0;
@@ -2778,7 +2778,7 @@ BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bResourceLoaded)
@@ -2973,7 +2973,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
 {
     if (pStructure == NULL || szLabel == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bResourceLoaded)
@@ -2984,7 +2984,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
     CResGFFField* pField = AddField(pStructure, szLabel, 17);
     if (pField == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     Vector* pData = (Vector*)AddDataField(0xFFFFFFFF, 0, 12);
@@ -2993,9 +2993,9 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
         Vector vTemp = vValue;
         pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pDataField;
         *pData = vTemp;
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00652E70

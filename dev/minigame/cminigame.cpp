@@ -59,8 +59,8 @@
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-int g_bMiniGameLoaded = FALSE;
-int g_bMiniGameRunning = FALSE;
+BOOL g_bMiniGameLoaded = FALSE;
+BOOL g_bMiniGameRunning = FALSE;
 
 CMiniGame* g_pMiniGame = NULL;
 float g_fMiniGameShipSpeedBase = 0.0f;
@@ -468,14 +468,14 @@ void CMiniGame::Stop()
         {
             CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame();
 
-            m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
+            m_cStats.m_nScore = m_pPlayerShips->GetScorePoints();
             m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
             pRebootInfo->m_cMiniGameStats = m_cStats;
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             MG_LOADING_SCREEN->SetScreenSet(0);
-            pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
+            pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
             MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
-            pRebootInfo->m_nMovieIndex = MG_LOADING_SCREEN->m_nMovieIndex;
+            pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
@@ -485,15 +485,15 @@ void CMiniGame::Stop()
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame();
 
             pRebootInfo->SetSaveName(m_sSaveName.CStr());
-            pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
-            m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
+            pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_anActiveGamepads[0]);
+            m_cStats.m_nScore = m_pPlayerShips->GetScorePoints();
             m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
             pRebootInfo->SetMiniGameStats(m_cStats);
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             MG_LOADING_SCREEN->SetScreenSet(0);
-            pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
+            pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
             MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
-            pRebootInfo->m_nMovieIndex = MG_LOADING_SCREEN->m_nMovieIndex;
+            pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             MG_LOADING_SCREEN->SetSteps(1);
             MG_LOADING_SCREEN->SetCurrentStep(0);
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
@@ -516,8 +516,8 @@ void CMiniGame::Stop()
 
             CRebootInfoEndGame* pRebootInfo = new CRebootInfoEndGame();
 
-            pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
-            pRebootInfo->m_nMovieIndex = MG_LOADING_SCREEN->m_nMovieIndex;
+            pRebootInfo->SetScreenIndex(MG_LOADING_SCREEN->GetScreenIndex());
+            pRebootInfo->SetMovieIndex(MG_LOADING_SCREEN->m_nMovieIndex);
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
             g_pAppBase->GetGuiManager()->SetFade(TRUE, 0.0f, 0.0f, Vector(1.0f, 1.0f, 1.0f));
@@ -790,11 +790,11 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
 
         m_asRims[nRoom + 2] = sRoom;
 
-        if (sRoom.Right(1).CompareNoCase("_") == 0)
+        if (!sRoom.Right(1).CompareNoCase("_"))
         {
             if (g_pExoResMan->GetResourceImageFileState(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a")) != RIM_STATE_LOADED)
             {
-                if (!g_pExoResMan->AddResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a"), 0, 0, TRUE))
+                if (!g_pExoResMan->AddResourceImageFile(CExoString("HD0:\\Data\\") + sRoom + CExoString("-a"), FALSE, FALSE, TRUE))
                 {
                     CExoString sWarning;
 
@@ -909,7 +909,7 @@ void CMiniGame::Update()
         return;
     }
 
-    float fDeltaTime = g_pAppBase->m_fFrameTime;
+    float fDeltaTime = g_pAppBase->GetFrameTime();
 
     if (m_bFrozen)
     {
@@ -954,7 +954,7 @@ void CMiniGame::Update()
 
     if (m_bFromMenu)
     {
-        m_pSpecials->SetScore(m_pPlayerShips->m_nScorePoints);
+        m_pSpecials->SetScore(m_pPlayerShips->GetScorePoints());
     }
 
     Vector vCamera = m_vCameraPosition;
@@ -1118,7 +1118,7 @@ void CMiniGame::FadeOut(float fDeltaTime)
     {
         if (m_cEndMovie != "" && !m_bEndMovieStarted)
         {
-            m_bEndMovieStarted = g_pAppBase->m_pMoviePlayer->StartMovie(m_cEndMovie) == -1;
+            m_bEndMovieStarted = g_pAppBase->GetMoviePlayer()->StartMovie(m_cEndMovie) == -1;
 
             if (!m_bEndMovieStarted)
             {
@@ -1408,12 +1408,12 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     CResStruct cLevel;
     CResList lstDamageBarks;
     CResStruct cDamageBark;
-    int bSuccess;
-    int bReticle;
+    BOOL bSuccess;
+    BOOL bReticle;
     unsigned short nType;
     int i;
 
-    g_pExoResMan->AddResourceImageFile("HD0:\\Data\\Minigame-a", 0, 0, TRUE);
+    g_pExoResMan->AddResourceImageFile("HD0:\\Data\\Minigame-a", FALSE, FALSE, TRUE);
 
     CResGFF* pGFF = new CResGFF(RESTYPE_MINIGAME, "MIN ", "FlyerMinigame");
 
@@ -1554,12 +1554,12 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     m_asRims[0] = CExoString("HD0:\\Data\\") + CExoString(cLayout.GetResRefStr());
     m_asRims[1] = CExoString("HD0:\\Data\\") + CExoString(cLayout.GetResRefStr()) + CExoString("-a");
 
-    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[0]) && !g_pExoResMan->AddResourceImageFile(m_asRims[0], 0, 0, TRUE))
+    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[0]) && !g_pExoResMan->AddResourceImageFile(m_asRims[0], FALSE, FALSE, TRUE))
     {
         EXOWARNING(FALSE, "CMiniGame::Load(): Could not find layout RIM");
     }
 
-    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[1]) && !g_pExoResMan->AddResourceImageFile(m_asRims[1], 0, 0, TRUE))
+    if (!g_pExoResMan->ResourceImageFileExists(m_asRims[1]) && !g_pExoResMan->AddResourceImageFile(m_asRims[1], FALSE, FALSE, TRUE))
     {
         EXOWARNING(FALSE, "CMiniGame::Load(): Could not find layout -a RIM");
     }

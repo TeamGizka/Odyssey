@@ -30,14 +30,14 @@ void CSoundCue::Init()
 // PC 0x00676150
 void CSoundCue::SetPosition(Vector vPosition)
 {
-    if (g_pExoSound->m_bAudioStarted && m_pSource != NULL)
+    if (g_pExoSound->IsAudioStarted() && m_pSource != NULL)
     {
         m_pSource->UpdatePosition(vPosition);
     }
 }
 
 // PC 0x00676190
-BOOL CSoundCue::LoadLip(int bNext)
+BOOL CSoundCue::LoadLip(BOOL bNext)
 {
     CExoString sLip(m_sLip);
     if (bNext)
@@ -139,13 +139,13 @@ CSoundCue::CSoundCue()
 }
 
 // PC 0x00676460
-void CSoundCue::Stop(int bImmediate)
+void CSoundCue::Stop(BOOL bImmediate)
 {
     m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
     m_sLip = "";
     m_nLanguage = 0;
     DeleteLip();
-    if (g_pExoSound != NULL && g_pExoSound->m_bAudioStarted)
+    if (g_pExoSound != NULL && g_pExoSound->IsAudioStarted())
     {
         if (m_bCutsceneNotification)
         {
@@ -171,10 +171,10 @@ void CSoundCue::Stop(int bImmediate)
 float CSoundCue::GetMaxDistance(int* pOutOfRange)
 {
     *pOutOfRange = TRUE;
-    if (g_pExoSound->m_bAudioStarted && m_pSoundBank != NULL && m_pSoundBank->m_pData != NULL && (unsigned long)m_pSoundBank->m_pData != FREED_MEMORY)
+    if (g_pExoSound->IsAudioStarted() && m_pSoundBank != NULL && m_pSoundBank->GetData() != NULL && (unsigned long)m_pSoundBank->GetData() != FREED_MEMORY)
     {
         int nCue = m_nCue;
-        _PCSoundCue* pCue = m_pSoundBank->m_pData->m_lCues[nCue];
+        _PCSoundCue* pCue = m_pSoundBank->GetData()->m_lCues[nCue];
         if (pCue != NULL && pCue->m_pCueData != NULL && pCue->m_pCueData->m_nNumVariations != 0)
         {
             CSoundProperties* pProperties = pCue->m_pCueData->m_pVariations->m_pProperties;

@@ -14,7 +14,7 @@ public:
     virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
                            unsigned long nWidth, unsigned long nHeight,
                            unsigned char nBitsPerPixel,
-                           unsigned long nRefreshRate, int bFullScreen,
+                           unsigned long nRefreshRate, BOOL bFullScreen,
                            int nColorDepth, int nDepthBits) = 0;
     virtual bool GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
                               unsigned char* pnBitsPerPixel,
@@ -22,11 +22,11 @@ public:
     virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
                            unsigned long nWidth, unsigned long nHeight,
                            unsigned char nBitsPerPixel,
-                           unsigned long nRefreshRate, int bFullScreen) = 0;
+                           unsigned long nRefreshRate, BOOL bFullScreen) = 0;
     virtual void Reshape(int nWidth, int nHeight) = 0;
     virtual void RestoreDesktopDisplayMode();
     virtual void RestoreAuroraDisplayMode();
-    virtual void ShutDown(int bReleaseRenderer) = 0;
+    virtual void ShutDown(BOOL bReleaseRenderer) = 0;
 };
 
 struct RenderSettings
@@ -83,8 +83,8 @@ class Binding
 public:
     char m_cKey;
     char m_sCommand[256];
-    int m_bRepeat;
-    int m_bDown;
+    BOOL m_bRepeat;
+    BOOL m_bDown;
 };
 
 class TimeTrigger;
@@ -218,14 +218,14 @@ LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lPara
             char bFullScreen = g_pLiteAurora->FullScreen();
             g_bReInitializing = true;
             ReleaseDC(hWindow, hDC);
-            g_pLiteAurora->ShutDown(1);
+            g_pLiteAurora->ShutDown(TRUE);
             if (bFullScreen)
             {
-                g_pLiteAurora->Initialize(hWindow, hWindow, g_nScreenWidth, g_nScreenHeight, 32, 60, 0, 32, 32);
+                g_pLiteAurora->Initialize(hWindow, hWindow, g_nScreenWidth, g_nScreenHeight, 32, 60, FALSE, 32, 32);
             }
             else
             {
-                g_pLiteAurora->Initialize(hWindow, hWindow, g_nScreenWidth, g_nScreenHeight, 32, 60, 1, 32, 32);
+                g_pLiteAurora->Initialize(hWindow, hWindow, g_nScreenWidth, g_nScreenHeight, 32, 60, TRUE, 32, 32);
             }
             AurTextureRefreshAll();
             hDC = GetDC(hWindow);
@@ -316,7 +316,7 @@ HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc)
         return NULL;
     }
     g_pLiteAurora = NewCAurora();
-    g_pLiteAurora->Initialize(hWnd, hWnd, g_nScreenWidth, g_nScreenHeight, 32, 60, 0, 32, 32);
+    g_pLiteAurora->Initialize(hWnd, hWnd, g_nScreenWidth, g_nScreenHeight, 32, 60, FALSE, 32, 32);
     hDC = GetDC(hWnd);
     aurlite = 1;
     return hWnd;

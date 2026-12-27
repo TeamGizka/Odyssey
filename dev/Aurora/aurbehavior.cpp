@@ -70,7 +70,7 @@ void CAurBehaviorAttach::AttachCallback(CAurObject* pObject, AuroraEvent nEvent,
         if (pBehavior->m_nDieWithoutParent != 0)
         {
             delete pBehavior->m_pObject;
-            pBehavior->m_pObject = 0;
+            pBehavior->m_pObject = NULL;
         }
         break;
     case AURORA_EVENT_UPDATE_POSITION:
@@ -214,7 +214,7 @@ void CAurBehaviorCameraFollow::Message(char* sMessage)
 void CAurBehaviorAttach::SetScene(int nFlags)
 {
     Gob* pParent = (Gob*)(CAurObject*)m_pParent;
-    if (pParent != 0)
+    if (pParent != NULL)
     {
         Gob* pGob = (Gob*)m_pObject;
         pGob->SetScene(pParent->m_pScene, pParent->GetSceneBucket(), nFlags);
@@ -293,7 +293,7 @@ int CAurBehaviorAttach::Control(float fTimeStep)
     {
         return 1;
     }
-    if (m_pParent == 0)
+    if (m_pParent == NULL)
     {
         if (m_nDieWithoutParent)
         {
@@ -410,9 +410,9 @@ CAurBehavior::~CAurBehavior()
         delete pDependency;
     }
     m_lstDependencies.SetSize(0);
-    if (m_pObject != 0 && ((Gob*)m_pObject)->m_pBehavior == this)
+    if (m_pObject != NULL && ((Gob*)m_pObject)->m_pBehavior == this)
     {
-        ((Gob*)m_pObject)->m_pBehavior = 0;
+        ((Gob*)m_pObject)->m_pBehavior = NULL;
     }
 }
 // PC 0x005DEB80
@@ -423,7 +423,7 @@ CAurBehaviorAttach::CAurBehaviorAttach(CAurObject* pObject, CAurObject* pParent,
     AddDependency(pParent);
     m_pParent = pParent;
     m_pPart = pPart;
-    m_pCallBack = 0;
+    m_pCallBack = NULL;
     m_nReserved1C = 0;
     m_nDieWithoutParent = 0;
     Gob* pGob = (Gob*)m_pObject;

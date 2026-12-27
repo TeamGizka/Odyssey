@@ -16,17 +16,17 @@ CExoString CNameGen::GetRandomName()
     int nSecond;
     int nThird;
     int nCount;
-    int bNewName;
+    BOOL bNewName;
     int nLetterCount;
-    int bDone;
+    BOOL bDone;
     float fRandom;
 
-    bNewName = 1;
+    bNewName = TRUE;
     nLetterCount = m_pRes->GetLTRHeaderPtr()->m_nLetterCount;
     nFirst = 0;
     nThird = 0;
     nCount = 0;
-    bDone = 0;
+    bDone = FALSE;
     nSecond = 0;
 
     do
@@ -81,7 +81,7 @@ CExoString CNameGen::GetRandomName()
             szName[nCount++] = NAMEGEN_LETTER_TO_CHAR(nFirst);
             szName[nCount++] = NAMEGEN_LETTER_TO_CHAR(nSecond);
             szName[nCount++] = NAMEGEN_LETTER_TO_CHAR(nThird);
-            bNewName = 0;
+            bNewName = FALSE;
         }
 
         if (nThird < nLetterCount)
@@ -100,7 +100,7 @@ CExoString CNameGen::GetRandomName()
                 {
                     if (fRandom < m_pRes->GetEndTripleLetterProb()[nFirst][nSecond][nThird])
                     {
-                        bDone = 1;
+                        bDone = TRUE;
                         break;
                     }
                     ++nThird;
@@ -136,7 +136,7 @@ CExoString CNameGen::GetRandomName()
         }
         else
         {
-            bNewName = 1;
+            bNewName = TRUE;
         }
     } while (!bDone);
 
@@ -158,14 +158,14 @@ CExoString CNameGen::GetRandomName()
     }
 
     int i;
-    int bAllowed = 1;
+    BOOL bAllowed = TRUE;
     for (i = 0; i < pFilter->GetNumRows(); ++i)
     {
         if (pFilter->GetCExoStringEntry(i, "Name", &sName))
         {
             if (sName.CompareNoCase(sFilterName))
             {
-                bAllowed = 0;
+                bAllowed = FALSE;
                 break;
             }
         }

@@ -391,7 +391,7 @@ void CXbInput::SetAction(CActionTrigger* pAction, int nPort, int nControl, int n
         }
     }
     else
-        pAction->m_nHoldTime += (int)(g_pAppBase->m_fFrameTime * 1000.0f);
+        pAction->m_nHoldTime += (int)(g_pAppBase->GetFrameTime() * 1000.0f);
 
     switch (nMode)
     {

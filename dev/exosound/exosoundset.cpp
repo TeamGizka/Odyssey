@@ -66,7 +66,7 @@ BOOL CSoundSet::Init(const CExoString& sSoundSet)
         return FALSE;
     }
 
-    CSoundBankData* pData = m_pSoundBank->m_pData;
+    CSoundBankData* pData = m_pSoundBank->GetData();
     if (pData != NULL)
     {
         for (unsigned int i = 0; i < pData->m_nNumCategories; i++)
