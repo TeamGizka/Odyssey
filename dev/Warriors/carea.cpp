@@ -1069,10 +1069,10 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
 //
 //
 //
-//
 // PC 0x004B3610
 void CArea::LoadRooms(const CResRef& cLayout)
 {
+    int nRooms;
     CLYT* pLayout = new CLYT();
     CExoString sLayout;
     CExoString sValue;
@@ -1115,7 +1115,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         DotArtLoadScene(cParser);
     }
 
-    int nRooms = pLayout->GetRoomCount();
+    nRooms = pLayout->GetRoomCount();
     m_pRooms = new CRoom[nRooms];
     m_nRooms = nRooms;
 
@@ -1124,8 +1124,8 @@ void CArea::LoadRooms(const CResRef& cLayout)
     CExoString sRoomFile;
     for (nRoom = 0; nRoom < nRooms; nRoom++)
     {
-        m_pRooms[nRoom].m_cResRef = pLayout->GetRoomName(nRoom);
-        m_pRooms[nRoom].m_vPosition = pLayout->GetRoomPosition(nRoom);
+        m_pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
+        m_pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
         EXOASSERT(m_pRooms[nRoom].LoadWalkMesh() == 1);
         m_pRooms[nRoom].TransformToWorld();
         m_pRooms[nRoom].SpawnRoom(pLayout->GetRoomName(nRoom), pLayout->GetRoomPosition(nRoom), m_pScene);
@@ -1133,7 +1133,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         {
             DotArtLoadRoom(cParser, m_pRooms[nRoom]);
         }
-        sRoomFile = sPath + CExoString(m_pRooms[nRoom].m_cResRef.GetResRefStr());
+        sRoomFile = sPath + m_pRooms[nRoom].m_cResRef.GetResRefStr();
         if (sRoomFile.Right(1) != "_")
         {
             sRoomFile = sRoomFile + "-a";
@@ -1150,9 +1150,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
         if (sRoomName.Right(1) == "_")
         {
-            CRoom* pRoom = &m_pRooms[nRoom];
-            pRoom->m_pWalkMeshRoom = pRoom->GetAuroraRoom();
-            pRoom->m_pWalkMesh->SetAurRoom(pRoom->m_pWalkMeshRoom);
+            m_pRooms[nRoom].SetWalkMeshRoom(m_pRooms[nRoom].GetAuroraRoom());
         }
         else
         {
@@ -1165,9 +1163,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
                 }
                 if (sOtherName.Find(sRoomName) >= 0)
                 {
-                    CRoom* pRoom = &m_pRooms[nRoom];
-                    pRoom->m_pWalkMeshRoom = m_pRooms[nOther].GetAuroraRoom();
-                    pRoom->m_pWalkMesh->SetAurRoom(pRoom->m_pWalkMeshRoom);
+                    m_pRooms[nRoom].SetWalkMeshRoom(m_pRooms[nOther].GetAuroraRoom());
                     break;
                 }
             }
@@ -1188,7 +1184,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         }
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
         m_pRooms[nRoom].GetWalkMesh()->SetTriangleCount(m_pRooms[nRoom].GetWalkMesh()->GetNumTriangles());
-        m_pRooms[nRoom].m_pWalkMesh->CreateNewMaterialIDs();
+        m_pRooms[nRoom].GetWalkMesh()->CreateNewMaterialIDs();
     }
 
     for (nRoom = 0; nRoom < nRooms; nRoom++)
@@ -1199,6 +1195,10 @@ void CArea::LoadRooms(const CResRef& cLayout)
     pLayout->UnloadLayout();
     delete pLayout;
 }
+//
+//
+//
+//
 // PC 0x004AD2D0
 BOOL CArea::LoadHexGrid()
 {
