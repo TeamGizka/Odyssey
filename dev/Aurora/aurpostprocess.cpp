@@ -1711,7 +1711,7 @@ void PostProcessModel(Model* pModel)
                 else
                 {
                     sprintf(sBuffer, "Could not find transitionsnap node %s.",
-                            pFirst != 0 ? pParsed->m_sSecondNode : pParsed->m_sFirstNode);
+                            pFirst == 0 ? pParsed->m_sFirstNode : pParsed->m_sSecondNode);
                 }
             }
             if (pModel->m_pSupermodel != 0)
