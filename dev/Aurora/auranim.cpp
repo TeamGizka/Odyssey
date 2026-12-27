@@ -429,9 +429,10 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
     {
         vDirection = vStart;
     }
+    Vector vProjected;
+    vProjected = vDirection - (vDirection * vEnd) * vEnd;
     Vector vOut;
-    vOut = vDirection - (vDirection * vEnd) * vEnd;
-    vOut = vOut * fBoneLength + vPosition;
+    vOut = vProjected * fBoneLength + vPosition;
     if (magnitudesqr(vOut - vCenter) >= fRadiusSquared)
     {
         Vector vBone = vStart;
@@ -470,7 +471,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
             fRoot = sqrtf(fRoot);
             for (int nRoot = 0; nRoot < 2; ++nRoot)
             {
-                float fCos = (fSign * fPerpendicular * fRoot + fTarget * fBone) / (fPerpendicular * fPerpendicular + fBone * fBone);
+                float fCos = (fRoot * (fSign * fPerpendicular) + fTarget * fBone) / (fPerpendicular * fPerpendicular + fBone * fBone);
                 if (-1.01f < fCos && fCos < 1.01f)
                 {
                     if (fCos < -1.0f)
@@ -481,11 +482,7 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
                     {
                         fCos = 1.0f;
                     }
-                    float fSin = sqrtf(1.0f - fCos * fCos);
-                    if ((fTarget - fCos * fBone) / fPerpendicular < 0.0f)
-                    {
-                        fSin = -fSin;
-                    }
+                    float fSin = (fTarget - fCos * fBone) / fPerpendicular >= 0.0f ? sqrtf(1.0f - fCos * fCos) : -sqrtf(1.0f - fCos * fCos);
                     float fRootAngle = atan2f(fSin, fCos);
                     if (fRootAngle < 0.0f)
                     {
@@ -503,36 +500,42 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
         {
             return 2;
         }
-        vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
+        float fCosine = cosf(fAngle);
+        float fSine = sinf(fAngle);
+        vBoneEnd = fCosine * vBone + fSine * vPerpendicular;
         vDistance = vBoneEnd - vCenter;
-        if (!(vDistance * vDistance <= fRadiusSquared))
+        if (vDistance * vDistance <= fRadiusSquared)
         {
-            *pfAngle = fAngle;
-            return 0;
-        }
-        float fHigh = fAngle + 0.0087266462f < fLength ? fAngle + 0.0087266462f : fLength;
-        vBoneEnd = cosf(fHigh) * vBone + sinf(fHigh) * vPerpendicular;
-        vDistance = vBoneEnd - vCenter;
-        if (!(vDistance * vDistance <= fRadiusSquared))
-        {
+            float fHigh = fAngle + 0.0087266462f < fLength ? fAngle + 0.0087266462f : fLength;
+            fCosine = cosf(fHigh);
+            fSine = sinf(fHigh);
+            vBoneEnd = fCosine * vBone + fSine * vPerpendicular;
+            vDistance = vBoneEnd - vCenter;
+            if (vDistance * vDistance <= fRadiusSquared)
+            {
+                return 2;
+            }
             float fLow = fAngle;
             while (fLow + 0.00017453292f < fHigh)
             {
                 fAngle = (fLow + fHigh) * 0.5f;
-                vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
+                fCosine = cosf(fAngle);
+                fSine = sinf(fAngle);
+                vBoneEnd = fCosine * vBone + fSine * vPerpendicular;
                 vDistance = vBoneEnd - vCenter;
-                if (!(vDistance * vDistance <= fRadiusSquared))
-                {
-                    fHigh = fAngle;
-                }
-                else
+                if (vDistance * vDistance <= fRadiusSquared)
                 {
                     fLow = fAngle;
                 }
+                else
+                {
+                    fHigh = fAngle;
+                }
             }
-            *pfAngle = fHigh;
-            return 0;
+            fAngle = fHigh;
         }
+        *pfAngle = fAngle;
+        return 0;
     }
     return 2;
 }
