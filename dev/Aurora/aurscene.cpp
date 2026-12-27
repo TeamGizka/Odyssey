@@ -914,7 +914,6 @@ int Scene::SpawnRooms(char* sName)
     {
         return 0;
     }
-
     nRoomCount = 0;
     nTrackCount = 0;
     Vector vPosition;
@@ -924,7 +923,6 @@ int Scene::SpawnRooms(char* sName)
         {
             sLine++;
         }
-
         if (nRoomCount > 0)
         {
             sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.m_fX,
@@ -932,12 +930,10 @@ int Scene::SpawnRooms(char* sName)
             SpawnRoom(sObjectName, vPosition, Quaternion());
             nRoomCount--;
         }
-
         if (_stricmp("roomcount", firstword(sLine)) == 0)
         {
             Parse(sLine + 9, nRoomCount);
         }
-
         if (nTrackCount > 0)
         {
             CAurObject* pObject;
@@ -952,13 +948,11 @@ int Scene::SpawnRooms(char* sName)
             }
             nTrackCount--;
         }
-
         if (_stricmp("trackcount", firstword(sLine)) == 0)
         {
             Parse(sLine + 10, nTrackCount);
         }
     }
-
     AurResFree(pLayout, 0);
     LoadVisibility(sName);
     return m_lstRooms.m_nCount;
@@ -1001,7 +995,6 @@ int CAurRoom::RoomGobCount()
 bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
 {
     int nLength = strlen(sModelName);
-
     if (strlen(sGobName) <= (unsigned int)nLength)
     {
         return false;
@@ -1012,7 +1005,6 @@ bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
 bool IsShadowedRoomGobName(char* sGobName, char* sModelName)
 {
     int nLength = strlen(sModelName);
-
     if (strlen(sGobName) <= (unsigned int)nLength)
     {
         return false;
@@ -1038,7 +1030,6 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
     {
         return;
     }
-
     char* sRoomName = pRoom->m_sName;
     if (sRoomName != 0 && _stricmp(sRoomName, "NULL") != 0 &&
         pRoom->m_sName[strlen(pRoom->m_sName) - 1] != '_')
@@ -1060,7 +1051,6 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
 void Scene::SetNeedRoomType(RoomAdjacencyType nType, bool bNeed)
 {
     unsigned int nMask = 1 << nType;
-
     if (bNeed)
     {
         m_nNeedRoomTypes |= nMask;
@@ -1362,11 +1352,9 @@ void Scene::EnableDesignerCutScene(bool bEnable)
 void Scene::DoPreRendering(List<int>* pVisible)
 {
     int i;
-
     totalrenderedparticles = 0;
     totalanimatedparticles = 0;
     totaldeferedparticles = 0;
-
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
         for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
@@ -1374,18 +1362,15 @@ void Scene::DoPreRendering(List<int>* pVisible)
             g_sortedrenderbuckets[i][j]->ISRDoPreRendering(this, DeltaT);
         }
     }
-
     for (i = 0; i < g_emitterbucket.m_nCount; i++)
     {
         g_emitterbucket[i]->DoPreRendering(this, DeltaT);
     }
-
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
         qsort(g_sortedrenderbuckets[i].m_pList, g_sortedrenderbuckets[i].m_nCount,
               sizeof(ISortedRenderable*), SortedRenderableCmp);
     }
-
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
         DoVisibilityTests(&g_sortedrenderbuckets[i], pVisible[i]);
@@ -1665,15 +1650,24 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
         unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
         unsigned long nOffset = pNode->m_pVertexData->m_anOffset[0];
         unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
-        if (pNode->m_nVertexCount > 0)
+        // NOTE: DEBT inferred locals: the offset is read in place at every use, the counts and lengths fit the order of the products.
+        const int& nPositionOffset = pNode->m_nPositionOffset;
+        int nVertexCount = pNode->m_nVertexCount;
+        if (nVertexCount > 0)
         {
             Quaternion& qOrientation = pTriMesh->m_qOrientation;
-            float fAngle = 2.0f * (float)atan2(sqrt(qOrientation.m_fX * qOrientation.m_fX + qOrientation.m_fY * qOrientation.m_fY +
-                                                    qOrientation.m_fZ * qOrientation.m_fZ), qOrientation.m_fW);
+            float fW = qOrientation.m_fW;
+            Vector vAxis;
+            vAxis.m_fZ = qOrientation.m_fZ;
+            vAxis.m_fY = qOrientation.m_fY;
+            vAxis.m_fX = qOrientation.m_fX;
+            float fLengthSquared = vAxis * vAxis;
+            float fLength = (float)sqrt(fLengthSquared);
+            float fAngle = 2.0f * (float)atan2(fLength, fW);
             if (fAngle < BOX_ROTATION_THRESHOLD)
             {
                 // A part that is hardly turned gets the turned box of its vertices.
-                float* pFirst = (float*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                float* pFirst = (float*)(pVertices + nOffset + nPositionOffset);
                 vTransformed.m_fX = pFirst[0];
                 vTransformed.m_fY = pFirst[1];
                 vTransformed.m_fZ = pFirst[2];
@@ -1682,7 +1676,7 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
                     unsigned long nVertexOffset = nOffset + i * nStride;
-                    float* pVertex = (float*)(pVertices + nVertexOffset + pNode->m_nPositionOffset);
+                    float* pVertex = (float*)(pVertices + nVertexOffset + nPositionOffset);
                     vTransformed.m_fX = pVertex[0];
                     vTransformed.m_fY = pVertex[1];
                     vTransformed.m_fZ = pVertex[2];
@@ -1698,20 +1692,26 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
             }
             else
             {
-                float* pFirst = (float*)(pVertices + nOffset + pNode->m_nPositionOffset);
-                vVertex.m_fX = pFirst[0];
-                vVertex.m_fY = pFirst[1];
-                vVertex.m_fZ = pFirst[2];
+                float* pFirst = (float*)(pVertices + nOffset + nPositionOffset);
+                float fX = pFirst[0];
+                float fY = pFirst[1];
+                float fZ = pFirst[2];
+                vVertex.m_fX = fX;
+                vVertex.m_fY = fY;
+                vVertex.m_fZ = fZ;
                 vTransformed = pTriMesh->m_qOrientation * vVertex;
                 vMin = vTransformed;
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
                     unsigned long nVertexOffset = nOffset + i * nStride;
-                    float* pVertex = (float*)(pVertices + nVertexOffset + pNode->m_nPositionOffset);
-                    vVertex.m_fX = pVertex[0];
-                    vVertex.m_fY = pVertex[1];
-                    vVertex.m_fZ = pVertex[2];
+                    float* pVertex = (float*)(pVertices + nVertexOffset + nPositionOffset);
+                    float fX = pVertex[0];
+                    float fY = pVertex[1];
+                    float fZ = pVertex[2];
+                    vVertex.m_fX = fX;
+                    vVertex.m_fY = fY;
+                    vVertex.m_fZ = fZ;
                     vTransformed = pTriMesh->m_qOrientation * vVertex;
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
