@@ -1448,7 +1448,7 @@ CPanelCharacterRecord::~CPanelCharacterRecord()
     if (m_pManager->AsWarriorsManager()->GetModelViewPanel())
     {
         m_pManager->AsWarriorsManager()->GetModelViewPanel()->RemoveParentPanel(this);
-        m_pManager->AsWarriorsManager()->HideModelView();
+        m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MODEL_VIEW);
     }
 }
 

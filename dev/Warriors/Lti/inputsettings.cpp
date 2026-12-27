@@ -462,6 +462,10 @@ char* InputSettings::GetKeyName(int nKey, char* szName)
         strcpy(szName, strRes.m_sString.CStr());
         return szName;
     }
+    if (INPUTSETTINGS_DEBUG)
+    {
+        OutputDebugString(CExoString(nKey).CStr());
+    }
     strcpy(szName, "INVALID");
     return szName;
 }

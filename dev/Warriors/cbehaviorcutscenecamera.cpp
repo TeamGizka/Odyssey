@@ -375,7 +375,7 @@ void CCutsceneCamera::PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* p
     CExoString sSide;
     if (CUTSCENE_SHOT_DEBUG)
     {
-        sSide = CExoString(bReactive ? "reactive" : "");
+        sSide = bReactive ? "reactive" : "";
     }
 }
 

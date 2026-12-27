@@ -26,6 +26,7 @@
 #define INVENTORY_ITEM_SPACING      7
 #define INVENTORY_LIST_SPACING      4
 #define INVENTORY_ICON_SIZE         25
+#define INVENTORY_DEBUG             0
 
 #define STRREF_HELP_INVENTORY       130072
 
@@ -230,6 +231,13 @@ void CPanelInventory::BuildItemList()
         }
         if (bShow)
         {
+            // [INFERRED] The exception map holds two string temporaries of a compiled-out block that filled both names.
+            if (INVENTORY_DEBUG)
+            {
+                C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
+                pItems->GetCExoStringEntry(pSlot->GetItemId(), "Name", &sName);
+                pItems->GetCExoStringEntry(pSlot->GetItemId(), "Icon", &sIcon);
+            }
             lControls.Add(CreateListControl(pSlot));
         }
         pSlot = pPlayer->GetCGameObject_Inventory()->GetNext();

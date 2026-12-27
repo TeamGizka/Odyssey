@@ -31,6 +31,11 @@ CGuiControl::CGuiControl()
     m_nClickSound = 0;
     m_nID = -1;
     m_nFocusSound = 4;
+    // [INFERRED] The exception map guards the event scheduler here: a call that folded away. Form: the destructor's.
+    if (m_pParent)
+    {
+        m_pParent->ReleaseMouse(this);
+    }
 }
 // PC 0x00524120
 void CGuiNavigable::HandleInputEvent(int nEvent, long nParam)
@@ -585,11 +590,6 @@ void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
         }
     }
 }
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1556,6 +1556,7 @@ CGuiScrollBar::CGuiScrollBar()
     m_nCurValue = 0;
     m_nVisibleValue = 0;
     m_nTopValue = 0;
+    SetMaxValue(0);
 }
 // PC 0x0051F960
 void CGuiScrollBar::SetExtent(const CGuiExtent& cExtent)
@@ -1817,7 +1818,6 @@ int CGuiScrollBar::GetValueFromPosition(int nPosition)
     }
     return 0;
 }
-//
 //
 //
 //
