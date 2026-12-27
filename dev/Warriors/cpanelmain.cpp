@@ -2789,11 +2789,20 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     }
     GrabModelView();
 
-    CTransformation* pTransformation;
-    if ((pPlayer->GetStatus(STATUS_TRANSFORMED) || pPlayer->GetStatus(STATUS_NO_TRANSFORMATION)) &&
-        (pTransformation = (CTransformation*)pPlayer->m_cTransformations.GetCurrentTransformation()) != NULL)
+    BOOL bTransformed = FALSE;
+    int nAppearance;
+    if (pPlayer->GetStatus(STATUS_TRANSFORMED) || pPlayer->GetStatus(STATUS_NO_TRANSFORMATION))
     {
-        AddPlayerModel(pTransformation->m_nPreviousAppearance);
+        CTransformation* pTransformation = (CTransformation*)pPlayer->m_cTransformations.GetCurrentTransformation();
+        if (pTransformation != NULL)
+        {
+            nAppearance = pTransformation->m_nPreviousAppearance;
+            bTransformed = TRUE;
+        }
+    }
+    if (bTransformed)
+    {
+        AddPlayerModel(nAppearance);
     }
     else
     {
@@ -2810,15 +2819,6 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
