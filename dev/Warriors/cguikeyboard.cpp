@@ -30,23 +30,23 @@ void CGuiKeyBoard::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnBack)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC0B);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
     }
     else if (pControl == &m_btnDone)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC4E);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130126);
     }
     else if (pControl == &m_btnClear)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDD);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130269);
     }
     else if (pControl == &m_btnDefault)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDE);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130270);
     }
     else if (pControl == &m_btnRandom)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDF);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130271);
     }
 }
 
@@ -167,11 +167,11 @@ void CGuiKeyBoardSymbols::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnCancel)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC0B);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130059);
     }
     else if (pControl == &m_btnBackspace)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x12E);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(302);
     }
     else if (pControl == &m_btnAlpha)
     {
@@ -180,31 +180,31 @@ void CGuiKeyBoardSymbols::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_btnDone)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC4E);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130126);
     }
     else if (pControl == &m_btnSpace)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x101A1);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(65953);
     }
     else if (pControl == &m_btnClear)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDD);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130269);
     }
     else if (pControl == &m_btnDefault)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCDE);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130270);
     }
 }
 
 void CGuiKeyBoard::OnExit(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCE0);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
 }
 
 // PC 0x0052FD90
 void CGuiKeyBoardSymbols::OnExit(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCE0);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
 }
 
 // PC 0x0052FDB0
@@ -620,7 +620,7 @@ CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, unsigned int nTitleStrRef
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoard::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
-    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCE0);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
     InitControl(m_lblTitle, "TitleLabel", TRUE);
     m_lblTitle.m_cText.m_cParams.SetStrRef(nTitleStrRef);
     InitControl(m_lblText, "LabelText", TRUE);
@@ -686,7 +686,7 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     m_btnAlpha.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnBackButton);
     m_btnAlpha.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnEnter);
     m_btnAlpha.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnExit);
-    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCE0);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(130272);
     InitControl(m_btnSpace, "SpaceButton", TRUE);
     m_btnSpace.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSpaceBar);
     m_btnSpace.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSpaceBar);

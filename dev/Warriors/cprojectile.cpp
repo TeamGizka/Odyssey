@@ -1193,11 +1193,11 @@ void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIV
             {
                 if (m_bExpired && !m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("expire", NULL, NULL))
                 {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, 1, 0.0f, -1.0f, NULL);
+                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("expire", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
                 }
                 else if (!m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetAnimation("cessation", NULL, NULL))
                 {
-                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, 1, 0.0f, -1.0f, NULL);
+                    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
                 }
             }
 

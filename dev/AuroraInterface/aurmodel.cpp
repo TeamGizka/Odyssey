@@ -33,10 +33,10 @@ BOOL CAuroraModel::LoadModel()
 }
 
 // PC 0x0064FDD0
-template CResHelper<CResMDL, 2002>::~CResHelper();
+template CResHelper<CResMDL, RESTYPE_MDL>::~CResHelper();
 
 // PC 0x0064FE20
-template void CResHelper<CResMDL, 2002>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResMDL, RESTYPE_MDL>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x0064FFE0
 CAuroraModel::CAuroraModel(const CResRef& cResRef, BOOL bAutoRequest)

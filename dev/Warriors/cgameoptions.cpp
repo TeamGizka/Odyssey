@@ -306,26 +306,26 @@ void CGameOptions::SetDefaults()
     {
         m_anButtonActions0[i] = -1;
     }
-    SetActionForButton(0, 0, 0);
-    SetActionForButton(0, 1, 2);
-    SetActionForButton(0, 2, 9);
-    SetActionForButton(0, 3, 7);
-    SetActionForButton(0, 5, 1);
-    SetActionForButton(0, 9, 3);
-    SetActionForButton(0, 6, 5);
-    SetActionForButton(0, 7, 6);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 0, GAMEOPTIONS_EXPLORE_EXPLORE);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 1, GAMEOPTIONS_EXPLORE_STAND_STILL);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 2, GAMEOPTIONS_EXPLORE_PAUSE);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 3, GAMEOPTIONS_EXPLORE_FOCUS);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 5, GAMEOPTIONS_EXPLORE_CHI_HEAL);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 9, 3);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 6, GAMEOPTIONS_EXPLORE_TARGET_LEFT);
+    SetActionForButton(GAMEOPTIONS_TYPE_EXPLORE, 7, GAMEOPTIONS_EXPLORE_TARGET_RIGHT);
     for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
     {
         m_anButtonActions1[i] = -1;
     }
-    SetActionForButton(1, 0, 0);
-    SetActionForButton(1, 1, 2);
-    SetActionForButton(1, 2, 1);
-    SetActionForButton(1, 3, 5);
-    SetActionForButton(1, 5, 3);
-    SetActionForButton(1, 4, 4);
-    SetActionForButton(1, 6, 7);
-    SetActionForButton(1, 7, 6);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 0, GAMEOPTIONS_COMBAT_ATTACK);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 1, GAMEOPTIONS_COMBAT_BLOCK);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 3, GAMEOPTIONS_COMBAT_FOCUS);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 5, GAMEOPTIONS_COMBAT_CHI_HEAL);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
+    SetActionForButton(GAMEOPTIONS_TYPE_COMBAT, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
     m_nMGStatus = 0;
     for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
     {
@@ -360,7 +360,7 @@ void CGameOptions::SaveToDisk()
         return;
     }
 
-    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, 0xFFFF, FALSE);
+    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, RESTYPE_INVALID, FALSE);
 
     BOOL bJadeMaster = FALSE;
     if (m_nCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)

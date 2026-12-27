@@ -537,19 +537,19 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
         m_lbOptions.SetSelectedControl(-1, FALSE);
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC2D);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130093);
     }
     else if (pControl == &m_btnDefaults)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
         m_lbOptions.SetSelectedControl(-1, FALSE);
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC2E);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130094);
     }
     else if (pControl == &m_btnCancel)
     {
         m_lbValues.SetSelectedControl(-1, FALSE);
         m_lbOptions.SetSelectedControl(-1, FALSE);
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC2F);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130095);
     }
     else
     {
@@ -599,31 +599,31 @@ void CPanelCustomVideo::OnEnter(CGuiControl* pControl, long nParam)
             switch (nOption)
             {
                 case VIDEO_OPTION_ASPECT_RATIO:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC9D);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130205);
                     break;
                 case VIDEO_OPTION_RESOLUTION:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC31);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130097);
                     break;
                 case VIDEO_OPTION_REFRESH_RATE:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FE8A);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130698);
                     break;
                 case VIDEO_OPTION_BRIGHTNESS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC34);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130100);
                     break;
                 case VIDEO_OPTION_SOFT_SHADOWS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCAA);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130218);
                     break;
                 case VIDEO_OPTION_ANTIALIASING:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCAB);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130219);
                     break;
                 case VIDEO_OPTION_BLOOM_LIGHTING:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCAC);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130220);
                     break;
                 case VIDEO_OPTION_FRAME_BUFFER_EFFECTS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCAD);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130221);
                     break;
                 case VIDEO_OPTION_MOTION_TRAILS:
-                    m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FCAE);
+                    m_pManager->AsWarriorsManager()->SetHelpBarText(130222);
                     break;
             }
         }

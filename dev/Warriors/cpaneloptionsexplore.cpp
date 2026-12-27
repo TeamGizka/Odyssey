@@ -246,28 +246,28 @@ unsigned long CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
     {
         switch (nAction)
         {
-            case 2:
+            case GAMEOPTIONS_COMBAT_BLOCK:
                 nStrRef = 235;
                 break;
-            case 0:
+            case GAMEOPTIONS_COMBAT_ATTACK:
                 nStrRef = 191;
                 break;
-            case 1:
+            case GAMEOPTIONS_COMBAT_STRONG_ATTACK:
                 nStrRef = 190;
                 break;
-            case 3:
+            case GAMEOPTIONS_COMBAT_CHI_HEAL:
                 nStrRef = 378;
                 break;
-            case 4:
+            case GAMEOPTIONS_COMBAT_CHI_STRIKE:
                 nStrRef = 236;
                 break;
-            case 5:
+            case GAMEOPTIONS_COMBAT_FOCUS:
                 nStrRef = 237;
                 break;
-            case 6:
+            case GAMEOPTIONS_COMBAT_TARGET_RIGHT:
                 nStrRef = 177;
                 break;
-            case 7:
+            case GAMEOPTIONS_COMBAT_TARGET_LEFT:
                 nStrRef = 184;
                 break;
             default:
@@ -396,15 +396,15 @@ void CPanelOptionsController::OnControlSchemeSelect(CGuiControl* pControl, long 
         switch (((CGuiLabel*)pControl)->m_cText.m_cParams.m_nStrRef)
         {
         case CONTROL_SCHEME_DEFAULT:
-            nDescription = 0xB5;
+            nDescription = 181;
             SetupDefaultControls();
             break;
         case CONTROL_SCHEME_ALTERNATE:
-            nDescription = 0xB7;
+            nDescription = 183;
             SetupAlternateControls();
             break;
         case CONTROL_SCHEME_CUSTOM:
-            nDescription = 0xB9;
+            nDescription = 185;
             SetupCustomControls();
             break;
         default:
@@ -441,14 +441,14 @@ void CPanelOptionsController::SetupDefaultControls()
     if (m_nMode == CONTROL_MODE_COMBAT)
     {
         int nMode = CONTROL_MODE_COMBAT;
-        SetAction(nMode, 0, 0);
-        SetAction(nMode, 1, 2);
-        SetAction(nMode, 2, 1);
-        SetAction(nMode, 3, 5);
-        SetAction(nMode, 6, 7);
-        SetAction(nMode, 7, 6);
-        SetAction(nMode, 5, 3);
-        SetAction(nMode, 4, 4);
+        SetAction(nMode, 0, GAMEOPTIONS_COMBAT_ATTACK);
+        SetAction(nMode, 1, GAMEOPTIONS_COMBAT_BLOCK);
+        SetAction(nMode, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
+        SetAction(nMode, 3, GAMEOPTIONS_COMBAT_FOCUS);
+        SetAction(nMode, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
+        SetAction(nMode, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
+        SetAction(nMode, 5, GAMEOPTIONS_COMBAT_CHI_HEAL);
+        SetAction(nMode, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
     }
     else
     {
@@ -493,14 +493,14 @@ void CPanelOptionsController::ResetActionButtons()
     m_aExploreActions[8].m_nStrRef = 190;
     m_aExploreActions[9].m_nStrRef = 74363;
 
-    m_aCombatActions[0].m_nStrRef = 191;
-    m_aCombatActions[1].m_nStrRef = 190;
-    m_aCombatActions[2].m_nStrRef = 235;
-    m_aCombatActions[3].m_nStrRef = 378;
-    m_aCombatActions[4].m_nStrRef = 236;
-    m_aCombatActions[5].m_nStrRef = 237;
-    m_aCombatActions[6].m_nStrRef = 177;
-    m_aCombatActions[7].m_nStrRef = 184;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_ATTACK].m_nStrRef = 191;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_STRONG_ATTACK].m_nStrRef = 190;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_BLOCK].m_nStrRef = 235;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_CHI_HEAL].m_nStrRef = 378;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_CHI_STRIKE].m_nStrRef = 236;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_FOCUS].m_nStrRef = 237;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_TARGET_RIGHT].m_nStrRef = 177;
+    m_aCombatActions[GAMEOPTIONS_COMBAT_TARGET_LEFT].m_nStrRef = 184;
 }
 
 // PC 0x00578010
@@ -547,14 +547,14 @@ void CPanelOptionsController::SetupAlternateControls()
     if (m_nMode == CONTROL_MODE_COMBAT)
     {
         int nMode = CONTROL_MODE_COMBAT;
-        SetAction(nMode, 0, 0);
-        SetAction(nMode, 1, 2);
-        SetAction(nMode, 2, 1);
-        SetAction(nMode, 3, 3);
-        SetAction(nMode, 6, 7);
-        SetAction(nMode, 7, 6);
-        SetAction(nMode, 5, 5);
-        SetAction(nMode, 4, 4);
+        SetAction(nMode, 0, GAMEOPTIONS_COMBAT_ATTACK);
+        SetAction(nMode, 1, GAMEOPTIONS_COMBAT_BLOCK);
+        SetAction(nMode, 2, GAMEOPTIONS_COMBAT_STRONG_ATTACK);
+        SetAction(nMode, 3, GAMEOPTIONS_COMBAT_CHI_HEAL);
+        SetAction(nMode, 6, GAMEOPTIONS_COMBAT_TARGET_LEFT);
+        SetAction(nMode, 7, GAMEOPTIONS_COMBAT_TARGET_RIGHT);
+        SetAction(nMode, 5, GAMEOPTIONS_COMBAT_FOCUS);
+        SetAction(nMode, 4, GAMEOPTIONS_COMBAT_CHI_STRIKE);
     }
     else
     {

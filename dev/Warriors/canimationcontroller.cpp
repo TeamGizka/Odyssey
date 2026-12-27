@@ -155,9 +155,9 @@ int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, 
         if (nAnimation == 244 || nAnimation == 245 || nAnimation == 247 || nAnimation == 246 ||
             nAnimation == 269 || nAnimation == 271)
         {
-            if (m_pCreature->GetStatus(27))
+            if (m_pCreature->GetStatus(STATUS_EVASION))
             {
-                m_pCreature->SetStatus(27, FALSE, -1, 2.0f);
+                m_pCreature->SetStatus(STATUS_EVASION, FALSE, -1, 2.0f);
             }
         }
     }

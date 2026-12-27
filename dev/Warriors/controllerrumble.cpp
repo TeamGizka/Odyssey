@@ -211,7 +211,7 @@ void CControllerRumble::UpdateRumble(float fFrameTime, float fRealFrameTime)
             }
         }
     }
-    g_pAppBase->m_cXbInput.SetRumble(1, fLeft > fRight ? fLeft : fRight, RUMBLE_DURATION, -1);
+    g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, fLeft > fRight ? fLeft : fRight, RUMBLE_DURATION, -1);
 }
 
 // PC 0x00511300
@@ -223,8 +223,8 @@ void CControllerRumble::Disable(bool bKeepRumble)
     }
     if (!bKeepRumble)
     {
-        g_pAppBase->m_cXbInput.SetRumble(1, 0.0f, RUMBLE_DURATION, -1);
-        g_pAppBase->m_cXbInput.SetRumble(2, 0.0f, RUMBLE_DURATION, -1);
+        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, 0.0f, RUMBLE_DURATION, -1);
+        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, 0.0f, RUMBLE_DURATION, -1);
     }
     m_bEnabled = FALSE;
 }

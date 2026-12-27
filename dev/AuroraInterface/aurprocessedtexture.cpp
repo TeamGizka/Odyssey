@@ -75,7 +75,7 @@ BOOL CAuroraProcessedTexture::LoadTexture()
     }
     m_pRes->GetTXBAttrib(&nWidth, &nHeight, &nEncoding, &nCompressedSize, &nDataSize, &nTXISize, &nTextureType,
                          &fAlphaBlending, &fBumpMapScale, &nMipMapCount);
-    if (nEncoding != 1 && nEncoding != 3 && nEncoding != 4)
+    if (nEncoding != CResTPC::TPC_ENCODING_SINGLE_CHANNEL && nEncoding != CResTPC::TPC_ENCODING_RGB && nEncoding != CResTPC::TPC_ENCODING_RGBA)
     {
         m_pRes->Release();
         return FALSE;
@@ -133,15 +133,15 @@ BOOL CAuroraProcessedTexture::ReadProcessedTextureHeader(int* pnWidth, int* pnHe
     *pnMipMapCount = pHeader->m_nMipMapCount;
     if (pHeader->m_bEncodingGray)
     {
-        *pnEncoding = 1;
+        *pnEncoding = CResTPC::TPC_ENCODING_SINGLE_CHANNEL;
     }
     else if (pHeader->m_bEncodingRGB)
     {
-        *pnEncoding = 3;
+        *pnEncoding = CResTPC::TPC_ENCODING_RGB;
     }
     else if (pHeader->m_bEncodingRGBA)
     {
-        *pnEncoding = 4;
+        *pnEncoding = CResTPC::TPC_ENCODING_RGBA;
     }
     if (!pHeader->m_bCompressed)
     {
@@ -162,7 +162,7 @@ CAuroraProcessedTexture::~CAuroraProcessedTexture()
 }
 
 // PC 0x006415B0
-template void CResHelper<CResTXB, 3017>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResTXB, RESTYPE_TXB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641770
 CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, BOOL bAutoRequest)

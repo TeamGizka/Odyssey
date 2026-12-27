@@ -70,10 +70,10 @@ unsigned int BinaryDataResource::GetDataSize()
 }
 
 // PC 0x005F53B0
-template CResHelper<CResPVD, 11>::~CResHelper();
+template CResHelper<CResPVD, RESTYPE_PVD>::~CResHelper();
 
 // PC 0x005F5400
-template void CResHelper<CResPVD, 11>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResPVD, RESTYPE_PVD>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x005F55C0
 BinaryDataResource::BinaryDataResource(const CResRef& cResRef)

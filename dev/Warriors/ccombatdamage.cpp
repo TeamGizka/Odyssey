@@ -105,12 +105,12 @@ float CKnockbackInfo::GetTotalAnimLength()
     float fTotalLength = 0.0f;
     float fLength = 0.0f;
     unsigned int nStyle = m_pCreature->GetCurrentStyle();
-    if (!m_pCreature->GetAnimBase() || !m_pCreature->GetAnimBase()->GetModel(255))
+    if (!m_pCreature->GetAnimBase() || !m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
     {
         return 0.0f;
     }
     const char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
-    m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
+    m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
     fTotalLength += fLength;
     int nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(m_nGetUpAnimation, nStyle);
     if (nAnimation != -1)
@@ -118,7 +118,7 @@ float CKnockbackInfo::GetTotalAnimLength()
         while (nAnimation != -1)
         {
             szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
-            m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
+            m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
             fTotalLength += fLength;
             nAnimation = g_pAppBase->GetCombat()->GetContinuingAnimation(nAnimation, nStyle);
         }
@@ -225,7 +225,7 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
         m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, -1, 2.0f);
         m_pCreature->GetCGameObject_AI()->ClearAllActions();
         m_fWallFactor = m_fDistance;
-        if (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(255))
+        if (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
             if (m_bMove)
             {

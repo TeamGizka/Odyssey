@@ -93,10 +93,10 @@ BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnBytes
 }
 
 // PC 0x00640F00
-template CResHelper<CResTGA, 3>::~CResHelper<CResTGA, 3>();
+template CResHelper<CResTGA, RESTYPE_TGA>::~CResHelper<CResTGA, RESTYPE_TGA>();
 
 // PC 0x00640F50
-template void CResHelper<CResTGA, 3>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResTGA, RESTYPE_TGA>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641100
 CAuroraTexture::CAuroraTexture(CResRef cResRef, BOOL bAutoRequest)

@@ -363,7 +363,7 @@ void CVirtualMachine::InitializeScript(CVirtualMachineScript* pScript,
     pScript->m_bLoaded = FALSE;
     pScript->m_pStack = NULL;
     pScript->m_nStackSize = 0;
-    pScript->m_nInstructionPtr = 13;
+    pScript->m_nInstructionPtr = VM_NCS_CODE_START;
     pScript->m_nSecondaryPtr = 0;
     pNewCode = new char[nCodeSize];
     pScript->m_pCode = pNewCode;
@@ -387,7 +387,7 @@ int CVirtualMachine::PushInstructionPtr(int nInstructionPtr)
 {
     m_anReturnStack[m_nReturnStackPointer] = nInstructionPtr;
     m_nReturnStackPointer++;
-    return m_nReturnStackPointer < 128;
+    return m_nReturnStackPointer < VM_MAX_INSTRUCTION_PTR_LEVEL;
 }
 // PC 0x006948C0
 int CVirtualMachine::GetRunScriptReturnValue(int* pnType,
@@ -866,8 +866,8 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
             pFile->UnloadFile();
             return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
         }
-        pNCSData += 13;
-        nNCSSize -= 13;
+        pNCSData += VM_NCS_CODE_START;
+        nNCSSize -= VM_NCS_CODE_START;
         InitializeScript(&m_aScripts[m_nCurrentScript], pNCSData, nNCSSize);
         pFile->UnloadFile();
         return 0;
@@ -900,10 +900,10 @@ int CVirtualMachine::SetUpScriptSituation(
     else
     {
         m_nCurrentScript++;
-        if (m_nCurrentScript >= 8)
+        if (m_nCurrentScript >= VM_MAX_SCRIPTS)
         {
             m_nCurrentScript--;
-            return -94;
+            return VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION;
         }
     }
 
@@ -989,7 +989,7 @@ int CVirtualMachine::DeleteScript(CVirtualMachineScript* pScript)
     }
 
     pScript->m_nStackSize = 0;
-    pScript->m_nInstructionPtr = 13;
+    pScript->m_nInstructionPtr = VM_NCS_CODE_START;
     pScript->m_nSecondaryPtr = 0;
     pScript->m_nCodeSize = 0;
 

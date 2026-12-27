@@ -39,21 +39,21 @@ int CResTXB::GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
     *pnTextureType = m_pHeader->m_nTextureType;
     if (m_pHeader->m_bEncodingGray)
     {
-        *pnFormat = 1;
+        *pnFormat = CResTPC::TPC_ENCODING_SINGLE_CHANNEL;
         return 1;
     }
     else
     {
         if (m_pHeader->m_bEncodingRGB)
         {
-            *pnFormat = 3;
+            *pnFormat = CResTPC::TPC_ENCODING_RGB;
             return 1;
         }
         else
         {
             if (m_pHeader->m_bEncodingRGBA)
             {
-                *pnFormat = 4;
+                *pnFormat = CResTPC::TPC_ENCODING_RGBA;
             }
             return 1;
         }

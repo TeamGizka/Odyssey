@@ -98,7 +98,7 @@ void CGroundPile::PickUp(CCreature* pCreature)
     {
         CExoString sLabel;
         m_bActive = FALSE;
-        ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("pickedup", 1.0f, 1, 0.0f, -1.0f, NULL);
+        ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("pickedup", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
         for (CInventorySlot* pSlot = m_cInventory.GetFirst(); pSlot; pSlot = m_cInventory.GetNext())
         {
             int nItem = pSlot->GetItemId();
@@ -344,13 +344,13 @@ BOOL CGroundPile::Activate()
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     CExoString sLabel;
-    LoadAnimBase(m_sModel.CStr(), 255);
+    LoadAnimBase(m_sModel.CStr(), ANIMBASE_MODEL_BODY);
     GetAnimBase()->AttachToScene(pArea->GetScene());
     SetPositionFar(m_cPositional.GetPosition());
     m_cPositional.SetOrientation(m_cPositional.GetOrientation());
-    EXOASSERTMSG(m_pAnimBase->GetModel(255), "No model for this ground pile. Missing resource?");
-    ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("appear", 1.0f, 1, 0.0f, -1.0f, NULL);
-    ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("default", 1.0f, 32, 0.0f, -1.0f, NULL);
+    EXOASSERTMSG(m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY), "No model for this ground pile. Missing resource?");
+    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("appear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
+    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_QUEUE, 0.0f, -1.0f, NULL);
     pArea->AddGroundPile(this);
     g_pAppBase->GetWorldTimer()->GetWorldTime(&m_nStartDay, &m_nStartTime);
     if (m_nDurationType == GROUNDPILE_DURATION_TEMPORARY)
@@ -364,8 +364,8 @@ BOOL CGroundPile::Activate()
     }
     g_pAppBase->GetWorldTimer()->AddWorldTimes(m_nStartDay, m_nStartTime, 0, GROUNDPILE_GRAVITY_DELAY, &m_nGravityDay, &m_nGravityTime);
     m_bActive = TRUE;
-    ((CAurObject*)m_pAnimBase->GetModel(255))->RegisterStringCallBack(GroundPileAnimationDone, "donepickedup", this, 10.0f, TRUE);
-    ((CAurObject*)m_pAnimBase->GetModel(255))->RegisterStringCallBack(GroundPileAnimationDone, "donedisappear", this, 10.0f, TRUE);
+    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donepickedup", this, 10.0f, TRUE);
+    ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->RegisterStringCallBack(GroundPileAnimationDone, "donedisappear", this, 10.0f, TRUE);
     return TRUE;
 }
 
@@ -388,12 +388,12 @@ void CGroundPile::Update()
         if (m_bActive && m_nExpireDay != (unsigned long)-1 && m_nExpireTime != (unsigned long)-1 && g_pAppBase->GetWorldTimer()->CompareWorldTimes(nDay, nTime, m_nExpireDay, m_nExpireTime) >= 0)
         {
             m_bActive = FALSE;
-            ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("disappear", 1.0f, 1, 0.0f, -1.0f, NULL);
+            ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("disappear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
         }
         else if (m_bActive && m_bCombatOnly && !g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
         {
             m_bActive = FALSE;
-            ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("disappear", 1.0f, 1, 0.0f, -1.0f, NULL);
+            ((CAurObject*)m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))->PlayAnimation("disappear", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
         }
         else
         {
@@ -403,7 +403,7 @@ void CGroundPile::Update()
             {
                 PickUp(pPlayer);
             }
-            if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() < 2)
+            if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() < GAME_DIFFICULTY_HARD)
             {
                 float fGravityRange = m_fGravityRange / (g_pAppBase->GetGameOptions()->GetCombatDifficulty() + 1);
                 if (fDistance < fGravityRange && m_bActive && g_pAppBase->GetWorldTimer()->CompareWorldTimes(nDay, nTime, m_nGravityDay, m_nGravityTime) > 0)

@@ -702,7 +702,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
         if (!CellContainsPoint(nCell, fX, fY))
         {
             int nDirection;
-            for (nDirection = 0; nDirection < 6; nDirection++)
+            for (nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
             {
                 if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
                 {
@@ -717,7 +717,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
                 {
                     return nCell;
                 }
-                for (nDirection = 0; nDirection < 6; nDirection++)
+                for (nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
                 {
                     if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
                     {
@@ -732,7 +732,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
                 {
                     return nCell;
                 }
-                for (nDirection = 0; nDirection < 6; nDirection++)
+                for (nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
                 {
                     if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
                     {
@@ -748,7 +748,7 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
 
 
 
-    for (int nDirection = 0; nDirection < 6; nDirection++)
+    for (int nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
     {
         if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
         {
@@ -878,7 +878,7 @@ BOOL CGrid::IsNeighbour(unsigned long nCell, unsigned long nOtherCell)
     {
         return FALSE;
     }
-    for (int nDirection = 0; nDirection < 6; nDirection++)
+    for (int nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
     {
         if (GetNeighbourOfCell(nCell, nDirection) == nOtherCell)
         {
@@ -3062,7 +3062,7 @@ void CPathEngine::AddObjectToCosts(unsigned long nCell, unsigned char nCost, uns
         }
     }
 
-    for (int nDirection = 0; nDirection < 6; nDirection++)
+    for (int nDirection = 0; nDirection < GRID_CELL_NEIGHBOURS; nDirection++)
     {
         unsigned long nNeighbour = m_pGrid->GetNeighbourOfCell(nCell, nDirection);
         if (nNeighbour != (unsigned long)-1)

@@ -1357,7 +1357,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
     }
 }
 // PC 0x0069AF40
-template void CResHelper<CResNDB, 2065>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResNDB, RESTYPE_NDB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x0069B1D0
 BOOL CVirtualMachineDebugLoader::DemandDebugInfo(CExoString* psFileName)

@@ -76,7 +76,7 @@ CAnimation::CAnimation()
     m_nType = 0;
     m_nBlockedBy = 0;
     m_fRepeatDelay = -1.0f;
-    m_nDefaultAnimation = 8;
+    m_nDefaultAnimation = ANIMATION_PAUSE;
 }
 
 //
@@ -129,7 +129,7 @@ CAnimation::CAnimation(unsigned long nAnimation, CObjectId oidObject, eAnimation
     m_nFlags = 0;
     m_nType = 0;
     m_nBlockedBy = 0;
-    m_nDefaultAnimation = 8;
+    m_nDefaultAnimation = ANIMATION_PAUSE;
     m_nAnimation = nAnimation;
     m_nMode = nMode;
     CAnimationSystem* pSystem = g_pAppBase->m_pAnimationSystem;

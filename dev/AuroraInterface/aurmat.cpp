@@ -84,16 +84,16 @@ void CAuroraMAB::UnloadMAB()
 }
 
 // PC 0x00641C70
-template CResHelper<CResMAT, 3010>::~CResHelper();
+template CResHelper<CResMAT, RESTYPE_MAT>::~CResHelper();
 
 // PC 0x00641CC0
-template void CResHelper<CResMAT, 3010>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResMAT, RESTYPE_MAT>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641E20
-template CResHelper<CResMAB, 3011>::~CResHelper();
+template CResHelper<CResMAB, RESTYPE_MAB>::~CResHelper();
 
 // PC 0x00641E70
-template void CResHelper<CResMAB, 3011>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResMAB, RESTYPE_MAB>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00642090
 CAuroraMAT::CAuroraMAT(CResRef cResRef, BOOL bAutoRequest)

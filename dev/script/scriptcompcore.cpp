@@ -3,7 +3,7 @@
 #define STRREF_CSCRIPTCOMPILER_ERROR_FILE_NOT_FOUND -44
 
 // PC 0x0069C2A0
-template void CResHelper<CResNSS, 2009>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResNSS, RESTYPE_NSS>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x0069C400
 CScriptSourceFile::CScriptSourceFile()

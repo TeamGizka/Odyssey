@@ -756,7 +756,7 @@ int CExoLocString::QuickCompare(const CExoLocString& lsString) const
 {
     if (m_dwStringRef == lsString.m_dwStringRef)
     {
-        if (m_dwStringRef != 0xFFFFFFFF)
+        if (m_dwStringRef != STRREF_INVALID)
         {
             return TRUE;
         }
@@ -769,7 +769,7 @@ int CExoLocString::QuickCompare(const CExoLocString& lsString) const
 CExoString CExoLocString::GetSound(unsigned char nGender) const
 {
     CExoString sSound;
-    if (m_dwStringRef != 0xFFFFFFFF)
+    if (m_dwStringRef != STRREF_INVALID)
     {
         STR_RES strRes;
         g_pExoBase->GetTlkTable()->Fetch(m_dwStringRef, strRes, nGender, FALSE, m_nTlkFlags);
@@ -784,7 +784,7 @@ CExoString CExoLocString::GetSound(unsigned char nGender) const
 // PC 0x00654960
 CExoString CExoLocString::GetString(unsigned char nGender) const
 {
-    if (m_dwStringRef != 0xFFFFFFFF)
+    if (m_dwStringRef != STRREF_INVALID)
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();

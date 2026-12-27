@@ -784,7 +784,7 @@ void CVisualEffect::StartVisualEffect()
         if (m_pModel)
         {
             bDone = FALSE;
-            if (m_pModel->PlayAnimation("impact", 1.0f, 1, 0.0f, -1.0f, NULL))
+            if (m_pModel->PlayAnimation("impact", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
             {
                 m_nAnimationState = VISUAL_EFFECT_IMPACT;
                 m_pModel->GetAnimation("impact", &fTime, &fLength);
@@ -910,7 +910,7 @@ void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
         if (m_pModel)
         {
             m_pModel->GetAnimation("cessation", &fTime, &fLength);
-            if (m_pModel->PlayAnimation("cessation", 1.0f, 1, 0.0f, -1.0f, NULL))
+            if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
             {
                 m_nAnimationState = VISUAL_EFFECT_CESSATION;
                 m_nAnimationTime = (int)(fLength * MILLISECONDS);
@@ -1061,7 +1061,7 @@ void CVisualEffect::Update()
                 if (m_nReferenceCount == 0)
                 {
                     m_pModel->GetAnimation("cessation", &fTime, &fLength);
-                    if (m_pModel->PlayAnimation("cessation", 1.0f, 1, 0.0f, -1.0f, NULL))
+                    if (m_pModel->PlayAnimation("cessation", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
                     {
                         m_nAnimationState = VISUAL_EFFECT_CESSATION;
                         m_nAnimationTime = (int)(fLength * MILLISECONDS);

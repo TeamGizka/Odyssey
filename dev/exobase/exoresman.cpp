@@ -1862,7 +1862,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
                 return TRUE;
             }
 
-            unsigned int nUsedId = pTable->m_nTableID & 0x0FFFFFFF;
+            unsigned int nUsedId = pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK;
             nUsedCount++;
             anUsedIds[nUsedId >> 5] |= 1 << (nUsedId & 0x1F);
         }
@@ -2099,7 +2099,7 @@ void* CExoResMan::Demand(CRes* pRes)
         return NULL;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         if (pRes->m_pResource != NULL)
         {
@@ -2135,7 +2135,7 @@ void* CExoResMan::Demand(CRes* pRes)
         }
 
         m_pCurrentAsyncRes->m_nFlags &= ~0x10;
-        m_pCurrentAsyncRes->m_nFlags |= 0x4;
+        m_pCurrentAsyncRes->m_nFlags |= CRes::FLAG_SERVICED;
 
         CExoKeyTable* pTable = GetTable(m_pCurrentAsyncRes);
 
@@ -2928,7 +2928,7 @@ unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
 
     if (nDot < 0)
     {
-        return 0xFFFF;
+        return RESTYPE_INVALID;
     }
 
     sExtension = sFileName.SubString(nDot + 1, 3);
@@ -2968,7 +2968,7 @@ CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             return pTable;
         }
@@ -4222,7 +4222,7 @@ int CExoResMan::Request(CRes* pRes)
     {
         return 0;
     }
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         return 0;
     }
@@ -4274,7 +4274,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
         return 0;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
@@ -4302,7 +4302,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             pRes->m_pKeyEntry->m_resRef.CopyToString(sResRef);
             sFullPath = pTable->m_sName + "\\" + sResRef;
@@ -4405,7 +4405,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, BOOL bAsync)
                 g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectory(): Failed to read entire resource data.");
             }
 
-            pRes->m_nFlags |= 0x4;
+            pRes->m_nFlags |= CRes::FLAG_SERVICED;
 
             return pRes->OnResourceServiced();
         }
@@ -4444,7 +4444,7 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
         return 0;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
@@ -4461,7 +4461,7 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             if (bAsync)
             {
@@ -4554,7 +4554,7 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, BOOL bAsync)
 
             pTable->m_pExoPackedFile[0]->DeleteRefCount();
 
-            pRes->m_nFlags |= 0x4;
+            pRes->m_nFlags |= CRes::FLAG_SERVICED;
 
             return pRes->OnResourceServiced();
         }
@@ -4587,7 +4587,7 @@ int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
         return 0;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
@@ -4604,7 +4604,7 @@ int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             unsigned int nIndex = pRes->m_nResId & 0x3FFF;
 
@@ -4612,7 +4612,7 @@ int CExoResMan::ServiceFromImage(CRes* pRes, BOOL bAsync)
             pRes->m_pResource =
                 ((CExoResourceImageFile*)pTable->m_pExoPackedFile[0])
                     ->GetResource(nIndex);
-            pRes->m_nFlags |= 0x4;
+            pRes->m_nFlags |= CRes::FLAG_SERVICED;
 
             return pRes->OnResourceServiced();
         }
@@ -4657,7 +4657,7 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
         return 0;
     }
 
-    if (pRes->m_nFlags & 0x4)
+    if (pRes->m_nFlags & CRes::FLAG_SERVICED)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
@@ -4676,7 +4676,7 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             if (bAsync)
             {
@@ -4769,7 +4769,7 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, BOOL bAsync)
 
             pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
 
-            pRes->m_nFlags |= 0x4;
+            pRes->m_nFlags |= CRes::FLAG_SERVICED;
 
             return pRes->OnResourceServiced();
         }
@@ -5214,7 +5214,7 @@ int CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             pRes->m_pKeyEntry->m_resRef.CopyToString(sResRef);
             sFullPath = pTable->m_sName + "\\" + sResRef;
@@ -5288,7 +5288,7 @@ int CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             pTable->m_pExoPackedFile[0]->AddRefCount();
 
@@ -5356,7 +5356,7 @@ int CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             pTable->m_pExoPackedFile[0]->GetResourceSize(pRes->m_nResId & 0x3FFF);
 
@@ -5418,7 +5418,7 @@ int CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
     while (pPos != NULL)
     {
         if (pTable != NULL &&
-            (pTable->m_nTableID & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+            (pTable->m_nTableID & CExoKeyTable::TABLE_ID_MASK) == ((pRes->m_nResId >> CRes::RESID_TABLE_SHIFT) & CRes::RESID_TABLE_MASK))
         {
             pTable->m_pExoPackedFile[nFile]->OpenFile();
 

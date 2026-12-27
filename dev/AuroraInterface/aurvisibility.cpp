@@ -35,10 +35,10 @@ BOOL CAuroraVisibility::LoadVisibility()
 }
 
 // PC 0x00641890
-template CResHelper<CResVIS, 3001>::~CResHelper();
+template CResHelper<CResVIS, RESTYPE_VIS>::~CResHelper();
 
 // PC 0x006418E0
-template void CResHelper<CResVIS, 3001>::SetResRef(const CResRef& cResRef, BOOL bRequest);
+template void CResHelper<CResVIS, RESTYPE_VIS>::SetResRef(const CResRef& cResRef, BOOL bRequest);
 
 // PC 0x00641AA0
 CAuroraVisibility::CAuroraVisibility(CResRef cResRef, BOOL bAutoRequest)

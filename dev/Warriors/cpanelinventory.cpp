@@ -152,11 +152,11 @@ void CPanelInventory::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnFilter)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x11858);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(71768);
     }
     else if (pControl == &m_btnBack)
     {
-        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC17);
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130071);
     }
     else if (pControl->AsButton() != NULL)
     {

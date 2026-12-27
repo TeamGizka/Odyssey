@@ -916,7 +916,7 @@ void CMiniGame::Update()
         if (m_fFreezeTime >= m_fFreezeDuration)
         {
             m_bFrozen = false;
-            g_pScene->SetSceneSpeed(1.0f, 3, TRUE);
+            g_pScene->SetSceneSpeed(1.0f, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, TRUE);
         }
         else
         {
@@ -928,7 +928,7 @@ void CMiniGame::Update()
                 m_fFreezeFactor = 0.01f;
             }
 
-            g_pScene->SetSceneSpeed(m_fFreezeFactor, 3, TRUE);
+            g_pScene->SetSceneSpeed(m_fFreezeFactor, Scene::SCENE_SPEED_OBJECTS | Scene::SCENE_SPEED_ENVIRONMENT, TRUE);
             fDeltaTime *= m_fFreezeFactor;
         }
     }
@@ -1152,8 +1152,8 @@ void CMiniGame::SetCameraShake(float fDuration, float fStrength)
 
     for (int i = 0; i < m_nNumPlayers; i++)
     {
-        g_pAppBase->m_cXbInput.SetRumble(2, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
-        g_pAppBase->m_cXbInput.SetRumble(1, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
+        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
+        g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, fStrength / 30.0f, (unsigned long)(fDuration * 1000.0f), m_pPlayerShips[i].m_nGamepad);
     }
 }
 
@@ -1718,7 +1718,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
         {
             m_pCameraTracker->AttachToScene(g_pScene, 3);
 
-            if (!m_pCameraTracker->PlayAnimation("default", 1.0f, 1, 0.0f, -1.0f, NULL))
+            if (!m_pCameraTracker->PlayAnimation("default", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL))
             {
                 EXOWARNING(FALSE, "MINIGAME - Camera tracker has no \"default\" animation");
             }

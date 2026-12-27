@@ -598,7 +598,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     m_lblTabName.m_cText.m_cParams.SetStrRef(g_TabButtons[m_iCurrentTab].m_nStrRef);
 
     BOOL bDisabled = FALSE;
-    unsigned int nDescription = 0xFFFFFFFF;
+    unsigned int nDescription = STRREF_INVALID;
 
     switch (g_TabButtons[m_iCurrentTab].m_nStrRef)
     {

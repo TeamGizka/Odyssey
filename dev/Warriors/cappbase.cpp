@@ -128,7 +128,7 @@ extern CAurScene* g_pScene;
 
 CExoBase* g_pExoBase = NULL;
 CExoResMan* g_pExoResMan = NULL;
-int E3 = 0;
+int E3 = BUILDTYPE_NORMAL;
 int Kiosk = 0;
 int CoverMount = 0;
 int gUsingDVD = 0;
@@ -355,7 +355,7 @@ void CAppBase::CheckForRebootInfoFromXBox()
     CExoString sDirectory("SAVE:");
     CExoString sFile;
     CExoString sSaveName;
-    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, 0xFFFF, NULL);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, NULL);
     sFile = sDirectory + "*";
     WIN32_FIND_DATA cFindData;
     HANDLE hFind = FindFirstFile(sFile.CStr(), &cFindData);
@@ -745,8 +745,8 @@ void CAppBase::SetPlaceablesNonTransparent()
     {
         if (pPlaceable->m_bBlocksLine)
         {
-            if (pPlaceable->GetAnimBase() && pPlaceable->GetAnimBase()->GetModel(255))
-                pPlaceable->GetAnimBase()->GetModel(255)->SetModAlpha(1.0f);
+            if (pPlaceable->GetAnimBase() && pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                pPlaceable->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
             pPlaceable->m_bBlocksLine = FALSE;
         }
     }
@@ -788,16 +788,16 @@ void CAppBase::UpdateCombatPaused()
         unsigned int nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
-            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(255))
+            if (pCreature->GetCombatState() && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
             {
-                pCreature->GetAnimBase()->GetModel(255)->SetForceAnimate(false);
-                if (pCreature->GetAnimBase()->GetModel(254))
-                    pCreature->GetAnimBase()->GetModel(254)->SetForceAnimate(false);
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(false);
+                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(false);
                 if (pCreature->GetCGameObject_VisualEffects())
                     pCreature->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
-                pCreature->GetAnimBase()->GetModel(255)->SetForceAnimate(true);
-                if (pCreature->GetAnimBase()->GetModel(254))
-                    pCreature->GetAnimBase()->GetModel(254)->SetForceAnimate(true);
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
+                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(true);
             }
         }
 

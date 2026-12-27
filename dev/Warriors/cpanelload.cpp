@@ -67,7 +67,7 @@
 #define STRREF_TOO_MANY_FILES       122691
 #define STRREF_MASTER_SAVE          130660
 
-extern int g_bNoMipMaps;
+extern BOOL g_bNoMipMaps;
 void AurDumpDelayFreedTexture(char* sName);
 
 // The order the saves are sorted in, by their time.
@@ -102,7 +102,7 @@ void CPanelLoad::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_btnBack)
     {
-        if (m_pManager->AsWarriorsManager()->m_bGameSceneSaved)
+        if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
         {
             m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_RETURN);
         }
@@ -340,7 +340,7 @@ void CPanelSave::OnSaveGameConfirmation(CGuiControl* pControl, long nParam)
             Sleep(250);
             OutputDebugString("Post Pause\n");
         }
-        CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
         if (!m_sOldSaveName.IsEmpty())
         {
             pCampaign->Delete(m_sFileName);
@@ -448,7 +448,7 @@ void CPanelSave::CreateNewSaveName()
     g_pAppBase->GetCampaign()->GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
     g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->GetTlkTable()->SetCustomToken(1, CExoString(nMinutes));
-    g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nLevel));
+    g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevel()));
     g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_PLAYED_TIME, cPlayedTime, 0, TRUE, TRUE);
     m_sNewSaveName = m_sNewSaveName + " " + cPlayedTime.m_sString;
 }
@@ -456,8 +456,8 @@ void CPanelSave::CreateNewSaveName()
 // PC 0x00556B50
 int CompareSaves(const void* pFirst, const void* pSecond)
 {
-    unsigned int nFirst = (*(CGuiControl**)pFirst)->m_nUserData;
-    unsigned int nSecond = (*(CGuiControl**)pSecond)->m_nUserData;
+    unsigned int nFirst = (*(CGuiControl**)pFirst)->GetUserData();
+    unsigned int nSecond = (*(CGuiControl**)pSecond)->GetUserData();
     if (nFirst < nSecond)
     {
         return s_bSortAscending ? -1 : 1;
@@ -470,7 +470,7 @@ int CompareSaves(const void* pFirst, const void* pSecond)
 }
 
 // PC 0x005579A0
-void SortSaves(CExoArrayList<CGuiControl*>& lSaves, int bSkipFirst, int bAscending)
+void SortSaves(CExoArrayList<CGuiControl*>& lSaves, BOOL bSkipFirst, BOOL bAscending)
 {
     s_bSortAscending = bAscending;
     if (bSkipFirst)
@@ -484,7 +484,7 @@ void SortSaves(CExoArrayList<CGuiControl*>& lSaves, int bSkipFirst, int bAscendi
 }
 
 // PC 0x00556B90
-int CPanelSave::ValidateFile(const CExoString& sFileName, int bWriteImage)
+int CPanelSave::ValidateFile(const CExoString& sFileName, BOOL bWriteImage)
 {
     unsigned char* pData = NULL;
     unsigned int nSize;
@@ -539,7 +539,7 @@ void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSav
         g_pExoBase->GetTlkTable()->SetCustomToken(0, sSaveName);
         switch (nError)
         {
-            case 1:
+            case SAVE_ERROR_NO_IMAGE_FILE:
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
             case 2:
@@ -548,7 +548,7 @@ void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSav
             case 3:
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
-            case 4:
+            case SAVE_ERROR_WRITE_IMAGE:
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
         }
@@ -627,7 +627,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
         }
         if (pControl->AsButton() != NULL)
         {
-            if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+            if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState())
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -721,7 +721,7 @@ void CPanelSave::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nSelected = m_lbGames.m_nSelectedItem;
+        int nSelected = m_lbGames.GetSelectedItem();
         nSelected = min(nSelected, m_lbGames.GetNumItems() - 2);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         g_pAppBase->GetCampaign()->Delete(m_sFileName);
@@ -743,7 +743,7 @@ void CPanelSave::OnSortButton(CGuiControl* pControl, long nParam)
         if (pControl->AsButton() != NULL)
         {
             int nNumItems = m_lbGames.GetNumItems();
-            int nSelected = m_lbGames.m_nSelectedItem;
+            int nSelected = m_lbGames.GetSelectedItem();
             if (nNumItems != SAVE_MAX_GAMES)
             {
                 if (nSelected != 0)
@@ -828,7 +828,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             bool bJadeMaster = m_bJadeMaster;
             pRebootInfo->m_bJadeMaster = bJadeMaster;
             pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-            pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex);
+            pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
             pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
             ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
@@ -936,7 +936,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         int nNumSaves = 0;
         HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
         cExtent = m_lbGames.m_cItemExtent;
-        CGuiButton* pProto = (CGuiButton*)m_lbGames.m_pProtoItem;
+        CGuiButton* pProto = (CGuiButton*)m_lbGames.GetProtoItem();
         if (hFind != INVALID_HANDLE_VALUE)
         {
             BOOL bFound = TRUE;
@@ -1080,7 +1080,7 @@ void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
             }
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             BOOL bPlaying = pPlayer != NULL && !pPlayer->GetStatus(STATUS_KNOCKED_DOWN) && !pPlayer->GetStatus(STATUS_STUNNED);
-            if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved && bPlaying)
+            if (g_pAppBase->GetGuiManager()->IsGameSceneSaved() && bPlaying)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -1105,7 +1105,7 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
     {
         CExoArrayList<CGuiControl*> lSaves;
         CGuiExtent cExtent = pListBox->m_cItemExtent;
-        CGuiButton* pProto = (CGuiButton*)pListBox->m_pProtoItem;
+        CGuiButton* pProto = (CGuiButton*)pListBox->GetProtoItem();
         CExoString sFileName;
         CExoString sSearch("SAVE:\\*");
         WIN32_FIND_DATA cFindData;
@@ -1126,7 +1126,7 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
                 pEntry->Initialize(cExtent, pProto);
                 sFileName = CExoString(cFindData.cFileName);
                 int nLength = strlen(cFindData.cFileName);
-                pEntry->m_nUserData = packFileTime(cFindData.ftCreationTime);
+                pEntry->SetUserData(packFileTime(cFindData.ftCreationTime));
                 CGuiText* pText = &pEntry->m_cText;
                 if (pText != NULL)
                 {
@@ -1206,7 +1206,7 @@ CPanelSave::CPanelSave(CManagerWarriors* pManager)
     InitControl(m_btnDelete, "ButtonDelete", TRUE);
     InitControl(m_btnReverse, "ButtonRevOrder", TRUE);
     InitControl(m_btnReturn, "ButtonRtnToGame", TRUE);
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiControl* pReturn = &m_btnReturn;
         CGuiButton* pButton = pReturn->AsButton();
@@ -1244,7 +1244,7 @@ CPanelSave::CPanelSave(CManagerWarriors* pManager)
     StopLoadFromLayout();
 
     SetActiveControl(&m_lbGames, FALSE);
-    int bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
+    BOOL bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
     m_bSortAscending = bSortAscending;
     m_bWarnFull = TRUE;
     if (Kiosk)
@@ -1266,20 +1266,20 @@ void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         int nSelected;
         int nLast;
-        if (m_lbPlots.m_bEnabled)
+        if (m_lbPlots.GetEnabled())
         {
-            nSelected = m_lbPlots.m_nSelectedItem;
+            nSelected = m_lbPlots.GetSelectedItem();
             nLast = m_lbPlots.GetNumItems();
         }
         else
         {
-            nSelected = m_lbGames.m_nSelectedItem;
+            nSelected = m_lbGames.GetSelectedItem();
             nLast = m_lbGames.GetNumItems();
         }
         nSelected = min(nSelected, nLast - 2);
         g_pAppBase->GetCampaign()->Delete(m_sFileName);
         LoadGames(&m_lbGames, 0);
-        if (m_lbPlots.m_bEnabled)
+        if (m_lbPlots.GetEnabled())
         {
             m_lbPlots.SetSelectedControl(nSelected, FALSE);
         }
@@ -1308,7 +1308,7 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
         {
             if (pControl == &m_btnDelete)
             {
-                CGuiListBox* pList = m_lbPlots.m_bEnabled ? &m_lbPlots : &m_lbGames;
+                CGuiListBox* pList = m_lbPlots.GetEnabled() ? &m_lbPlots : &m_lbGames;
                 pControl = pList->GetSelectedControl();
             }
             if (pControl != NULL)
@@ -1364,7 +1364,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    CManagerWarriors* pGuiManager = g_pAppBase->m_pGuiManager;
+    CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
     if (pGuiManager->IsGameSceneSaved())
     {
         CGuiControl* pBack = &m_btnBack;

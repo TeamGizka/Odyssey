@@ -1064,7 +1064,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             g_pAppBase->GetTlkTable()->Fetch(TLK_STRREF_MG_VICTORY, strRes, 0, FALSE, FALSE);
             g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
             g_pExoSound->Play2DOneShotCue("mg_success", 0xFFFFFFFF);
-            g_pMiniGame->m_cObjManager.DamageAll(0x40000000, true);
+            g_pMiniGame->m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, true);
             g_pMiniGame->m_cTimeLine.Reset();
             g_pMiniGame->SetFreezeDuration(0.0f);
         }
@@ -1183,7 +1183,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
                 CMGSpiritBossBall* pBall = m_apBalls[nBall];
                 if (pBall->m_fDistance == MGSPIRITBOSS_BALL_DISTANCE && pBall->IsAlive())
                 {
-                    pBall->m_pModel->PlayAnimation("preend", 1.0f, 1, 0.0f, -1.0f, NULL);
+                    pBall->m_pModel->PlayAnimation("preend", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
                     m_apBalls[nBall]->FirePrimary();
                 }
             }
@@ -1244,7 +1244,7 @@ bool CMGSpiritBoss::TakeDamage(int nDamage)
         {
             for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
             {
-                m_apBalls[nBall]->TakeDamage(0x40000000);
+                m_apBalls[nBall]->TakeDamage(MG_DESTROY_DAMAGE);
             }
         }
     }
@@ -1260,7 +1260,7 @@ void CMGSpiritBoss::FirePrimary()
     m_fTargetBallSpeed = 0.0f;
     for (int nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
-        m_apBalls[nBall]->m_pModel->PlayAnimation("pre", 1.0f, 1, 0.0f, -1.0f, NULL);
+        m_apBalls[nBall]->m_pModel->PlayAnimation("pre", 1.0f, Gob::ANIMATION_FLAG_NO_LOOP, 0.0f, -1.0f, NULL);
     }
 }
 
@@ -1388,7 +1388,7 @@ void CMGSpiritBossBall::FireSecondary()
             pProjectile->m_nTeam = 0;
             if (!pProjectile->IsOnScreen())
             {
-                pProjectile->TakeDamage(0x40000000);
+                pProjectile->TakeDamage(MG_DESTROY_DAMAGE);
             }
         }
     }

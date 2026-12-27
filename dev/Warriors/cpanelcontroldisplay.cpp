@@ -1743,7 +1743,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
         }
         cActionExtent.m_nHeight = ScaleToGui(15);
         pLabel->SetExtent(cActionExtent);
-        if (nAction >= 6 && nAction <= 9)
+        if (nAction >= JOYACTION_FIGHT_STYLE_1 && nAction <= JOYACTION_FIGHT_STYLE_4)
         {
             continue;
         }
@@ -1761,21 +1761,21 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
         pButton->SetActive(FALSE);
         if (m_cSettings.m_bJoystickLoaded)
         {
-            if (nAction == 18)
+            if (nAction == JOYACTION_NO_TARGET)
             {
                 char szText[128];
                 memset(szText, 0, sizeof(szText));
-                if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                    stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
+                if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
+                    stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
                 {
-                    strcpy(szText, m_cSettings.GetJoystickSettingName(18));
+                    strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
                 }
                 else
                 {
                     STR_RES cFormat;
                     g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
-                    sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(18),
-                            m_cSettings.GetJoystickSettingName(17), m_cSettings.GetJoystickSettingName(16));
+                    sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
+                            m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
                 }
                 pButton->m_cText.m_cParams.SetText(szText);
             }
@@ -1796,7 +1796,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
         }
         cBoundExtent.m_nHeight = cActionExtent.m_nHeight - nPadding;
         pButton->SetExtent(cBoundExtent);
-        if (nAction >= 6 && nAction <= 9)
+        if (nAction >= JOYACTION_FIGHT_STYLE_1 && nAction <= JOYACTION_FIGHT_STYLE_4)
         {
             continue;
         }
@@ -2488,17 +2488,17 @@ void CPanelControllerDisplay::SetNextShowMode()
                     {
                         char szText[128];
                         memset(szText, 0, sizeof(szText));
-                        if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                            stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
+                        if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
+                            stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
                         {
-                            strcpy(szText, m_cSettings.GetJoystickSettingName(18));
+                            strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
                         }
                         else
                         {
                             STR_RES cFormat;
                             g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
-                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(18),
-                                    m_cSettings.GetJoystickSettingName(17), m_cSettings.GetJoystickSettingName(16));
+                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
+                                    m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
                         }
                         pButton->m_cText.m_cParams.SetText(szText);
                     }
@@ -2534,17 +2534,17 @@ void CPanelControllerDisplay::SetNextShowMode()
                     {
                         char szText[128];
                         memset(szText, 0, sizeof(szText));
-                        if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                            stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
+                        if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
+                            stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
                         {
-                            strcpy(szText, m_cSettings.GetJoystickSettingName(18));
+                            strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
                         }
                         else
                         {
                             STR_RES cFormat;
                             g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
-                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(18),
-                                    m_cSettings.GetJoystickSettingName(17), m_cSettings.GetJoystickSettingName(16));
+                            sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
+                                    m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
                         }
                         pButton->m_cText.m_cParams.SetText(szText);
                     }
@@ -2619,7 +2619,7 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
                     SetHilightOnOver(m_btnDefault, FALSE);
                     SetMouseClicks(m_btnDefault, TRUE);
                 }
-                else if (nAction == 4 || nAction == 5 || (nAction >= 10 && nAction <= 18))
+                else if (nAction == JOYACTION_MENU || nAction == JOYACTION_COMBAT_PAUSE || (nAction >= JOYACTION_ATTACK && nAction <= JOYACTION_NO_TARGET))
                 {
                     m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_BUTTON);
                     SetWaitTimer();
@@ -3220,10 +3220,10 @@ void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
     if (g_nJoystick != -1)
     {
-        m_cSettings.m_anJoystick[6] = g_aJoysticks[g_nJoystick].m_anSettings[6];
-        m_cSettings.m_anJoystick[7] = g_aJoysticks[g_nJoystick].m_anSettings[7];
-        m_cSettings.m_anJoystick[8] = g_aJoysticks[g_nJoystick].m_anSettings[8];
-        m_cSettings.m_anJoystick[9] = g_aJoysticks[g_nJoystick].m_anSettings[9];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_1] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_1];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_2] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_2];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_3] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_3];
+        m_cSettings.m_anJoystick[JOYACTION_FIGHT_STYLE_4] = g_aJoysticks[g_nJoystick].m_anSettings[JOYACTION_FIGHT_STYLE_4];
     }
     m_cSettings.Save();
     g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
@@ -3442,17 +3442,17 @@ void CPanelControllerDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
         {
             char szText[128];
             memset(szText, 0, sizeof(szText));
-            if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
+            if (stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT), "-") == 0 ||
+                stricmp(m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), "-") == 0 || bIs360Controller)
             {
-                strcpy(szText, m_cSettings.GetJoystickSettingName(18));
+                strcpy(szText, m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET));
             }
             else
             {
                 STR_RES cFormat;
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_BUTTON_OR_TRIGGERS, cFormat, 0, FALSE, TRUE);
-                sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(18),
-                        m_cSettings.GetJoystickSettingName(17), m_cSettings.GetJoystickSettingName(16));
+                sprintf(szText, cFormat.m_sString.CStr(), m_cSettings.GetJoystickSettingName(JOYACTION_NO_TARGET),
+                        m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_RIGHT), m_cSettings.GetJoystickSettingName(JOYACTION_TARGET_LEFT));
             }
             CExoString sText(szText);
             CGuiButton* pButton = m_lbBound.GetControl(nRow)->AsButton();

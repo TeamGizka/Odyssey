@@ -1726,7 +1726,7 @@ void CGuiManager::DrawPCBG(float fElapsed)
             m_pFullScreenBG = new CGuiLabel;
             m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
                                         CGuiTextParams(),
-                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", 2, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
         }
         m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG, 0);
         m_pFullScreenBG->Draw(fElapsed);

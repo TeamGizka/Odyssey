@@ -79,7 +79,7 @@ void CMGPlayerShip::Reset()
     m_fDeathTime = 0.0f;
     m_fReticleScale = 1.0f;
     m_nNumDeaths = 0;
-    m_nChi = 1000;
+    m_nChi = MGSHIP_MAX_CHI;
     m_nReserved656 = 0;
     m_fModelScale = 1.0f;
     m_nLives = 1;
@@ -521,12 +521,12 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
         {
             if (nDamage < 200)
             {
-                g_pAppBase->m_cXbInput.SetRumble(2, 0.7f, 200, m_nGamepad);
+                g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, 0.7f, 200, m_nGamepad);
             }
             else
             {
-                g_pAppBase->m_cXbInput.SetRumble(2, 0.5f, 200, m_nGamepad);
-                g_pAppBase->m_cXbInput.SetRumble(1, 0.5f, 200, m_nGamepad);
+                g_pAppBase->m_cXbInput.SetRumble(RUMBLE_RIGHT_MOTOR, 0.5f, 200, m_nGamepad);
+                g_pAppBase->m_cXbInput.SetRumble(RUMBLE_LEFT_MOTOR, 0.5f, 200, m_nGamepad);
             }
         }
 
