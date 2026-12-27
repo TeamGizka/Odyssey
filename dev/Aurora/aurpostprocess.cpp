@@ -1262,60 +1262,88 @@ void MdlNodeTriMesh::InternalRemoveTemporaryArrays()
 void MdlNode::ProcessSkinSeams()
 {
     List<MdlNodeTriMesh*> lstNodes;
-    if (CreateSkinNodeList(lstNodes) != 0)
+    if (CreateSkinNodeList(lstNodes) == 0)
     {
-        char sBuffer[256];
-        char sModelName[64];
-        char sNodeName[64];
-        unsigned char* pBuffer = 0;
-        List<RenderVertexN*> lstNormals;
-        List<Vector> lstCenters;
-        List<Vector> lstPositions;
-        List<Quaternion> lstOrientations;
-        List<int> lstNormalNodes;
-        List<float*> lstAlphas;
-        Vector vPosition;
-        Vector vOtherPosition;
-        Vector vLocalNormal;
-        Vector vNormal;
-        Vector vDifference;
-        List<MdlNodeTriMesh*> lstStumpNodes;
-        Vector vStumpPosition;
-        Quaternion qStumpOrientation;
-        Model* pStumpModel = 0;
-        MdlNode* pStumpNode = 0;
-        MdlNode* pAttachNode = 0;
-        bool bStumpNode = false;
-        bool bExternal = false;
+        return;
+    }
 
-        if (strlen(g_ModelParsingFlags.m_sSkinStumpModel) != 0)
+    char sBuffer[256];
+    char sModelName[64];
+    char sNodeName[64];
+    unsigned char* pBuffer = 0;
+    List<RenderVertexN*> lstNormals;
+    List<Vector> lstCenters;
+    List<Vector> lstPositions;
+    List<Quaternion> lstOrientations;
+    List<int> lstNormalNodes;
+    List<float*> lstAlphas;
+    Vector vPosition;
+    Vector vOtherPosition;
+    Vector vLocalNormal;
+    Vector vNormal;
+    Vector vDifference;
+    List<MdlNodeTriMesh*> lstStumpNodes;
+    Vector vStumpPosition;
+    Quaternion qStumpOrientation;
+    Model* pStumpModel = 0;
+    MdlNode* pStumpNode = 0;
+    MdlNode* pAttachNode = 0;
+    bool bStumpNode = false;
+    bool bExternal = false;
+
+    if (strlen(g_ModelParsingFlags.m_sSkinStumpModel) != 0)
+    {
+        strcpy(sModelName, g_ModelParsingFlags.m_sSkinStumpModel);
+        pStumpModel = FindModel(sModelName);
+        if (pStumpModel == 0)
         {
-            strcpy(sModelName, g_ModelParsingFlags.m_sSkinStumpModel);
-            pStumpModel = FindModel(sModelName);
-            if (pStumpModel == 0)
+            sprintf(sBuffer, "WARNING: Skinstump Model %s was not found!\n", g_ModelParsingFlags.m_sSkinStumpModel);
+        }
+        else
+        {
+            pStumpModel->AddRef((Gob*)m_pModel);
+            pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
+        }
+    }
+    MdlNode* pNode;
+    if (strlen(g_ModelParsingFlags.m_sSkinStumpAttachNode) != 0 &&
+        stricmp(g_ModelParsingFlags.m_sSkinStumpAttachNode, "NULL") != 0)
+    {
+        strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpAttachNode);
+        pNode = findnode(m_pModel->m_pRootNode, sNodeName);
+        pAttachNode = pNode;
+        if (pNode == 0)
+        {
+            sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
+                    g_ModelParsingFlags.m_sSkinStumpAttachNode, m_pModel->m_sName);
+        }
+        else
+        {
+            while (pNode != 0)
             {
-                sprintf(sBuffer, "WARNING: Skinstump Model %s was not found!\n", g_ModelParsingFlags.m_sSkinStumpModel);
-            }
-            else
-            {
-                pStumpModel->AddRef((Gob*)m_pModel);
-                pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
+                vStumpPosition = pNode->m_qOrientation * vStumpPosition;
+                vStumpPosition = pNode->m_vPosition + vStumpPosition;
+                qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
+                pNode = pNode->m_pParentNode;
             }
         }
-        MdlNode* pNode;
-        if (strlen(g_ModelParsingFlags.m_sSkinStumpAttachNode) != 0 &&
-            stricmp(g_ModelParsingFlags.m_sSkinStumpAttachNode, "NULL") != 0)
+    }
+    if (pStumpModel != 0)
+    {
+        if (strlen(g_ModelParsingFlags.m_sSkinStumpNode) != 0 &&
+            stricmp(g_ModelParsingFlags.m_sSkinStumpNode, "NULL") != 0)
         {
-            strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpAttachNode);
-            pNode = findnode(m_pModel->m_pRootNode, sNodeName);
-            pAttachNode = pNode;
+            strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpNode);
+            pNode = findnode(pStumpModel->m_pRootNode, sNodeName);
+            pStumpNode = pNode;
             if (pNode == 0)
             {
                 sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
-                        g_ModelParsingFlags.m_sSkinStumpAttachNode, m_pModel->m_sName);
+                        g_ModelParsingFlags.m_sSkinStumpNode, m_pModel->m_sName);
             }
             else
             {
+                bStumpNode = true;
                 while (pNode != 0)
                 {
                     vStumpPosition = pNode->m_qOrientation * vStumpPosition;
@@ -1325,176 +1353,151 @@ void MdlNode::ProcessSkinSeams()
                 }
             }
         }
-        if (pStumpModel != 0)
+    }
+
+    int nNode;
+    for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
+    {
+        pNode = lstNodes[nNode];
+        Vector vTranslation;
+        Quaternion qOrientation;
+        while (pNode != 0)
         {
-            if (strlen(g_ModelParsingFlags.m_sSkinStumpNode) != 0 &&
-                stricmp(g_ModelParsingFlags.m_sSkinStumpNode, "NULL") != 0)
+            vTranslation = pNode->m_qOrientation * vTranslation;
+            vTranslation = pNode->m_vPosition + vTranslation;
+            qOrientation = pNode->m_qOrientation * qOrientation;
+            pNode = pNode->m_pParentNode;
+        }
+        lstPositions.Add(vTranslation);
+        lstOrientations.Add(qOrientation);
+        lstCenters.Add(lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode]);
+    }
+
+    if (lstNodes.GetSize() >= 1)
+    {
+        pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool(), 0, 0,
+                                                      D3DLOCK_DISCARD);
+    }
+
+    for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
+    {
+        for (int nVertex = 0; nVertex < lstNodes[nNode]->m_nVertexCount; nVertex++)
+        {
+            Vector* pPosition = (Vector*)(pBuffer + lstNodes[nNode]->m_nPositionOffset + lstNodes[nNode]->m_nVertexOffset +
+                                          nVertex * lstNodes[nNode]->m_nVertexStride);
+            vPosition.m_fX = pPosition->m_fX;
+            vPosition.m_fY = pPosition->m_fY;
+            vPosition.m_fZ = pPosition->m_fZ;
+            vPosition = lstOrientations[nNode] * vPosition + lstPositions[nNode];
+            lstNormals.SetSize(0);
+            lstNormalNodes.SetSize(0);
+            lstAlphas.SetSize(0);
+            RenderVertexN* pNormal = (RenderVertexN*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
+                                                      lstNodes[nNode]->m_nVertexOffset +
+                                                      nVertex * lstNodes[nNode]->m_nVertexStride);
+            lstNormals.Add(pNormal);
+            lstNormalNodes.Add(nNode);
+            vLocalNormal.m_fX = pNormal->normal.m_fX;
+            vLocalNormal.m_fY = pNormal->normal.m_fY;
+            vLocalNormal.m_fZ = pNormal->normal.m_fZ;
+            vNormal = lstOrientations[nNode] * vLocalNormal;
+
+            if (lstNodes.m_nCount > 1)
             {
-                strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpNode);
-                pNode = findnode(pStumpModel->m_pRootNode, sNodeName);
-                pStumpNode = pNode;
-                if (pNode == 0)
+                for (int nOther = 0; nOther < lstNodes.GetSize(); nOther++)
                 {
-                    sprintf(sBuffer, "WARNING: Node %s was not found on model %s!\n",
-                            g_ModelParsingFlags.m_sSkinStumpNode, m_pModel->m_sName);
-                }
-                else
-                {
-                    bStumpNode = true;
-                    while (pNode != 0)
+                    if (nNode != nOther)
                     {
-                        vStumpPosition = pNode->m_qOrientation * vStumpPosition;
-                        vStumpPosition = pNode->m_vPosition + vStumpPosition;
-                        qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
-                        pNode = pNode->m_pParentNode;
-                    }
-                }
-            }
-        }
-
-        int nNode;
-        for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
-        {
-            pNode = lstNodes[nNode];
-            Vector vTranslation;
-            Quaternion qOrientation;
-            while (pNode != 0)
-            {
-                vTranslation = pNode->m_qOrientation * vTranslation;
-                vTranslation = pNode->m_vPosition + vTranslation;
-                qOrientation = pNode->m_qOrientation * qOrientation;
-                pNode = pNode->m_pParentNode;
-            }
-            lstPositions.Add(vTranslation);
-            lstOrientations.Add(qOrientation);
-            lstCenters.Add(lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode]);
-        }
-
-        if (lstNodes.GetSize() >= 1)
-        {
-            pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool(), 0, 0,
-                                                          D3DLOCK_DISCARD);
-        }
-
-        for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
-        {
-            for (int nVertex = 0; nVertex < lstNodes[nNode]->m_nVertexCount; nVertex++)
-            {
-                Vector* pPosition = (Vector*)(pBuffer + lstNodes[nNode]->m_nPositionOffset + lstNodes[nNode]->m_nVertexOffset +
-                                              nVertex * lstNodes[nNode]->m_nVertexStride);
-                vPosition.m_fX = pPosition->m_fX;
-                vPosition.m_fY = pPosition->m_fY;
-                vPosition.m_fZ = pPosition->m_fZ;
-                vPosition = lstOrientations[nNode] * vPosition + lstPositions[nNode];
-                lstNormals.SetSize(0);
-                lstNormalNodes.SetSize(0);
-                lstAlphas.SetSize(0);
-                RenderVertexN* pNormal = (RenderVertexN*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
-                                                          lstNodes[nNode]->m_nVertexOffset +
-                                                          nVertex * lstNodes[nNode]->m_nVertexStride);
-                lstNormals.Add(pNormal);
-                lstNormalNodes.Add(nNode);
-                vLocalNormal.m_fX = pNormal->normal.m_fX;
-                vLocalNormal.m_fY = pNormal->normal.m_fY;
-                vLocalNormal.m_fZ = pNormal->normal.m_fZ;
-                vNormal = lstOrientations[nNode] * vLocalNormal;
-
-                if (lstNodes.m_nCount > 1)
-                {
-                    for (int nOther = 0; nOther < lstNodes.GetSize(); nOther++)
-                    {
-                        if (nNode != nOther)
+                        float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
+                        if (magnitude(lstCenters[nOther] - vPosition) > fRadius * 1.5f)
                         {
-                            float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
-                            if (!(magnitude(lstCenters[nOther] - vPosition) > fRadius * 1.5f))
+                            continue;
+                        }
+
+                        for (int nOtherVertex = 0; nOtherVertex < lstNodes[nOther]->m_nVertexCount; nOtherVertex++)
+                        {
+                            Vector* pOtherPosition = (Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
+                                                               lstNodes[nOther]->m_nVertexOffset +
+                                                               nOtherVertex * lstNodes[nOther]->m_nVertexStride);
+                            vOtherPosition.m_fX = pOtherPosition->GetX();
+                            vOtherPosition.m_fY = pOtherPosition->m_fY;
+                            vOtherPosition.m_fZ = pOtherPosition->m_fZ;
+                            vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
+                            vDifference = vOtherPosition - vPosition;
+                            if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.GetX()) < MDL_SKIN_SEAM_TOLERANCE &&
+                                (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
+                                (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
                             {
-                                for (int nOtherVertex = 0; nOtherVertex < lstNodes[nOther]->m_nVertexCount; nOtherVertex++)
-                                {
-                                    Vector* pOtherPosition = (Vector*)(pBuffer + lstNodes[nOther]->m_nPositionOffset +
-                                                                       lstNodes[nOther]->m_nVertexOffset +
-                                                                       nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-                                    vOtherPosition.m_fX = pOtherPosition->GetX();
-                                    vOtherPosition.m_fY = pOtherPosition->m_fY;
-                                    vOtherPosition.m_fZ = pOtherPosition->m_fZ;
-                                    vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
-                                    vDifference = vOtherPosition - vPosition;
-                                    if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.GetX()) < MDL_SKIN_SEAM_TOLERANCE &&
-                                        (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
-                                        (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
-                                    {
-                                        pNormal = (RenderVertexN*)(pBuffer + lstNodes[nOther]->m_nNormalOffset +
-                                                                   lstNodes[nOther]->m_nVertexOffset +
-                                                                   nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-                                        lstNormals.Add(pNormal);
-                                        lstNormalNodes.Add(nOther);
-                                        vLocalNormal.m_fX = pNormal->normal.m_fX;
-                                        vLocalNormal.m_fY = pNormal->normal.m_fY;
-                                        vLocalNormal.m_fZ = pNormal->normal.m_fZ;
-                                        vNormal += lstOrientations[nOther] * vLocalNormal;
-                                    }
-                                }
+                                pNormal = (RenderVertexN*)(pBuffer + lstNodes[nOther]->m_nNormalOffset +
+                                                           lstNodes[nOther]->m_nVertexOffset +
+                                                           nOtherVertex * lstNodes[nOther]->m_nVertexStride);
+                                lstNormals.Add(pNormal);
+                                lstNormalNodes.Add(nOther);
+                                vLocalNormal.m_fX = pNormal->normal.m_fX;
+                                vLocalNormal.m_fY = pNormal->normal.m_fY;
+                                vLocalNormal.m_fZ = pNormal->normal.m_fZ;
+                                vNormal += lstOrientations[nOther] * vLocalNormal;
                             }
                         }
                     }
                 }
+            }
 
-                if (pStumpModel != 0 && (pStumpNode != 0 || pAttachNode != 0))
+            if (pStumpModel != 0 && (pStumpNode != 0 || pAttachNode != 0))
+            {
+                if (ProcessExternalSkinSeams(lstStumpNodes, vStumpPosition, qStumpOrientation, vPosition, vNormal,
+                                             bStumpNode))
                 {
-                    if (ProcessExternalSkinSeams(lstStumpNodes, vStumpPosition, qStumpOrientation, vPosition, vNormal,
-                                                 bStumpNode))
+                    bExternal = true;
+                    if (lstNodes[nNode]->m_nVertexFormat & VERTEX_FORMAT_ALPHA)
                     {
-                        bExternal = true;
-                        MdlNodeTriMesh* pMesh = lstNodes[nNode];
-                        if (pMesh->m_nVertexFormat & VERTEX_FORMAT_ALPHA)
-                        {
-                            lstAlphas.Add((float*)(pBuffer + pMesh->m_nAlphaOffset + pMesh->m_nVertexOffset +
-                                                   nVertex * pMesh->m_nVertexStride));
-                        }
-                    }
-                    else
-                    {
-                        bExternal = false;
+                        lstAlphas.Add((float*)(pBuffer + lstNodes[nNode]->m_nAlphaOffset + lstNodes[nNode]->m_nVertexOffset +
+                                               nVertex * lstNodes[nNode]->m_nVertexStride));
                     }
                 }
-                if (!bExternal)
+                else
                 {
-                    if (lstNormals.m_nCount == 1)
-                    {
-                        continue;
-                    }
-                    vNormal = vNormal / (float)lstNormals.GetSize();
-                }
-                vNormal.Normalize();
-                int i;
-                for (i = 0; i < lstNormals.GetSize(); i++)
-                {
-                    if (!bExternal)
-                    {
-                        vLocalNormal = -lstOrientations[lstNormalNodes[i]] * vNormal;
-                    }
-                    else
-                    {
-                        vLocalNormal = -lstOrientations[nNode] * vNormal;
-                    }
-                    lstNormals[i]->normal.m_fX = vLocalNormal.GetX();
-                    lstNormals[i]->normal.m_fY = vLocalNormal.m_fY;
-                    lstNormals[i]->normal.m_fZ = vLocalNormal.m_fZ;
-                }
-                for (i = 0; i < lstAlphas.m_nCount; i++)
-                {
-                    *lstAlphas[i] = 1.0f;
+                    bExternal = false;
                 }
             }
+            if (!bExternal)
+            {
+                if (lstNormals.m_nCount == 1)
+                {
+                    continue;
+                }
+                vNormal = vNormal / (float)lstNormals.GetSize();
+            }
+            vNormal.Normalize();
+            int i;
+            for (i = 0; i < lstNormals.GetSize(); i++)
+            {
+                if (!bExternal)
+                {
+                    vLocalNormal = -lstOrientations[lstNormalNodes[i]] * vNormal;
+                }
+                else
+                {
+                    vLocalNormal = -lstOrientations[nNode] * vNormal;
+                }
+                lstNormals[i]->normal.m_fX = vLocalNormal.GetX();
+                lstNormals[i]->normal.m_fY = vLocalNormal.m_fY;
+                lstNormals[i]->normal.m_fZ = vLocalNormal.m_fZ;
+            }
+            for (i = 0; i < lstAlphas.m_nCount; i++)
+            {
+                *lstAlphas[i] = 1.0f;
+            }
         }
+    }
 
-        if (lstNodes.GetSize() >= 1)
-        {
-            D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
-        }
-        if (pStumpModel != 0)
-        {
-            pStumpModel->DelRef((Gob*)m_pModel);
-        }
+    if (lstNodes.GetSize() >= 1)
+    {
+        D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
+    }
+    if (pStumpModel != 0)
+    {
+        pStumpModel->DelRef((Gob*)m_pModel);
     }
 }
 
