@@ -2623,7 +2623,7 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
 unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
 {
     CExoString sDialog;
-    if (m_pParent->GetDead() || !m_pParent->IsActive())
+    if (GetParent()->GetDead() || !GetParent()->IsActive())
     {
         SetLockOrientationToObject(CObjectId::INVALID_ID);
         return CGameObject::ACTION_FAILED;
@@ -2639,7 +2639,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     int nFlags = (int)pNode->m_apParam[7];
     if (bZoom)
     {
-        g_pAppBase->GetCampaign()->m_pCamera->SetViewAngle(CONVERSATION_VIEW_ANGLE);
+        g_pAppBase->GetCampaign()->GetCamera()->SetViewAngle(CONVERSATION_VIEW_ANGLE);
     }
     if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetStatus(STATUS_EVASION))
     {
@@ -2658,18 +2658,18 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         return CGameObject::ACTION_FAILED;
     }
 
-    m_pParent->StopConversation();
-    if (m_pParent->AsCCreature())
+    GetParent()->StopConversation();
+    if (GetParent()->AsCCreature())
     {
         float fUseRange = max(nUseRange, 1.0f);
-        if (!m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, fUseRange, FALSE, bNoLineOfSight))
+        if (!GetParent()->AsCCreature()->GetIsInUseRange(oidTarget, fUseRange, FALSE, bNoLineOfSight))
         {
             Vector vPosition;
-            m_pParent->AsCCreature()->GetUseRange(oidTarget, vPosition, fUseRange);
+            GetParent()->AsCCreature()->GetUseRange(oidTarget, vPosition, fUseRange);
             fUseRange += 1.0f;
-            if (m_pParent->AsCPlayerCreature())
+            if (GetParent()->AsCPlayerCreature())
             {
-                if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
                 {
                     if (nUseRange > fUseRange)
                     {
@@ -2709,7 +2709,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
                                  ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &bPrivate,
                                  ACTION_PARAMETER_TYPE_INT, &bZoom, ACTION_PARAMETER_TYPE_INT, &nFlags);
             }
-            m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
+            GetParent()->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
             return CGameObject::ACTION_COMPLETE;
         }
     }
@@ -2720,7 +2720,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
         if (pOwner && pOwner->GetConversationOwner() == pTarget->GetConversationOwner() &&
             (pOwner->HasConversationPlayer() || !pOwner->GetConversationInterruptable() || !pTarget->GetConversationInterruptable()))
         {
-            m_pParent->AsCPlayerCreature();
+            GetParent()->AsCPlayerCreature();
             return CGameObject::ACTION_FAILED;
         }
         pTarget->StopConversation();
@@ -2734,7 +2734,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     pTarget->SetLockOrientation(TRUE);
     CScriptEvent* pEvent = new CScriptEvent;
     pEvent->m_nType = SCRIPTEVENT_TYPE_CONVERSATION;
-    if (m_pParent->AsCPlayerCreature())
+    if (GetParent()->AsCPlayerCreature())
     {
         if (sDialog.IsEmpty())
         {
@@ -2763,7 +2763,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     }
     pEvent->SetString(0, sDialog);
     pEvent->SetInteger(1, bPrivate);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, nDelay, m_pParent->m_oidSelf, CObjectId(oidTarget), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, nDelay, GetParent()->GetId(), oidTarget, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
     return CGameObject::ACTION_COMPLETE;
 }
 // PC 0x004D99A0
