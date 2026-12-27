@@ -22,10 +22,10 @@ struct CWorldMapAreaStorage
     unsigned int m_nNameStrRef;             // +756
     CExoString m_sTag;                      // +760
     int m_nRow;                             // +772, the row of worldmapinfo.2da
-    int m_nReserved776;                     // +776, not named yet
+    BOOL m_bAllowQuickTravel;               // +776
     BOOL m_bFlipped;                         // +780, the area map is turned 180 degrees
-    float m_fExploreThreshold;              // +784
-    BOOL IsExplored() const { return m_fExploreThreshold > 0.95f; }
+    float m_fFogOfWarAlpha;                 // +784
+    BOOL IsExplored() const { return m_fFogOfWarAlpha > 0.95f; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -73,7 +73,7 @@ BOOL CGameObject_Effects::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cEffectList;
     CResStruct cEffect;
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
 
     m_nEffectListPosition = pRes->ReadFieldWORD(pStruct, "EffectListPosition", bSuccess, 0);
     if (pRes->GetList(&cEffectList, pStruct, "EffectList"))
@@ -122,7 +122,7 @@ void CGameObject_Effects::Activate()
 }
 
 // PC 0x004E0D90
-BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bLinked)
+BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, BOOL bLoadingGame, BOOL bLinked)
 {
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
@@ -312,19 +312,19 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 }
 
 // PC 0x004E09C0
-BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLinked)
+BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, BOOL bRemoveLinked)
 {
     BOOL bRemoved = FALSE;
-    CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
+    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
     CExoArrayList<CGameEffect*>& lEffects = m_lEffects;
 
     int i = 0;
     while (i < lEffects.num)
     {
         CGameEffect* pEffect = lEffects[i];
-        if (pEffect->m_nID == nID)
+        if (pEffect->GetID() == nID)
         {
-            CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
+            CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->GetCreator());
             pEffect->m_bBeingRemoved = TRUE;
             if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
@@ -355,7 +355,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
         for (int j = 0; j < m_lDelayedEffects.num; j++)
         {
             CGameEffect* pDelayed = m_lDelayedEffects[j];
-            if (pDelayed->m_nID == nID)
+            if (pDelayed->GetID() == nID)
             {
                 delete pDelayed;
                 m_lDelayedEffects.DelIndex(j);
@@ -374,11 +374,11 @@ void CGameObject_Effects::DelayEffect(CGameEffect* pEffect)
         CWorldTimer* pTimer;
         if (pEffect->m_bScripted)
         {
-            pTimer = g_pAppBase->m_pWorldTimer;
+            pTimer = g_pAppBase->GetWorldTimer();
         }
         else
         {
-            pTimer = g_pAppBase->m_pGameTimer;
+            pTimer = g_pAppBase->GetGameTimer();
         }
 
         unsigned long nTimeOfDay = 0;
@@ -399,13 +399,13 @@ void CGameObject_Effects::DelayEffect(CGameEffect* pEffect)
 // PC 0x004E0900
 void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
 {
-    CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
+    CAIMaster* pAIMaster = g_pAppBase->GetAIMaster();
     pEffect->m_bBeingRemoved = TRUE;
     if (pAIMaster->OnEffectRemoved(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
     {
         m_lEffects.DelIndex(m_lEffects.IndexOf(pEffect));
 
-        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
+        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->GetCreator());
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
             pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().GetId());
@@ -428,7 +428,7 @@ void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
         BOOL bFound = FALSE;
         for (unsigned int i = 0; i < (unsigned int)lEffects.num && !bFound; i++)
         {
-            if (lEffects[i]->m_oidCreator == GetParent()->m_oidSelf)
+            if (lEffects[i]->GetCreator() == GetParent()->GetId())
             {
                 bFound = TRUE;
             }
@@ -454,7 +454,7 @@ void CGameObject_Effects::RemoveEffectByCreator(unsigned long oidCreator)
     {
         for (int i = 0; i < m_lEffects.num; i++)
         {
-            if (m_lEffects[i]->m_oidCreator.m_nId == oidCreator)
+            if (m_lEffects[i]->GetCreator().GetId() == oidCreator)
             {
                 RemoveEffect(m_lEffects[i]);
             }
@@ -479,7 +479,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         {
             if (HasEffectExpired(pEffect))
             {
-                RemoveEffectById(pEffect->m_nID, FALSE);
+                RemoveEffectById(pEffect->GetID(), FALSE);
             }
         }
         else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
@@ -516,7 +516,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
 BOOL CGameObject_Effects::HasEffectExpired(CGameEffect* pEffect)
 {
     BOOL bExpired = FALSE;
-    if (pEffect->m_fDuration != -1.0f)
+    if (pEffect->GetDuration() != -1.0f)
     {
         CWorldTimer* pTimer;
         unsigned long nCalendarDay = 0;
@@ -525,11 +525,11 @@ BOOL CGameObject_Effects::HasEffectExpired(CGameEffect* pEffect)
         unsigned long nExpiryTimeOfDay = 0;
         if (pEffect->m_bScripted)
         {
-            pTimer = g_pAppBase->m_pWorldTimer;
+            pTimer = g_pAppBase->GetWorldTimer();
         }
         else
         {
-            pTimer = g_pAppBase->m_pGameTimer;
+            pTimer = g_pAppBase->GetGameTimer();
         }
 
         pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
@@ -548,18 +548,18 @@ BOOL CGameObject_Effects::UpdateHeartbeatEffect(CGameEffect* pEffect)
     BOOL bPulse = FALSE;
     if (HasEffectExpired(pEffect))
     {
-        RemoveEffectById(pEffect->m_nID, FALSE);
+        RemoveEffectById(pEffect->GetID(), FALSE);
     }
     else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
     {
         CWorldTimer* pTimer;
         if (pEffect->m_bScripted)
         {
-            pTimer = g_pAppBase->m_pWorldTimer;
+            pTimer = g_pAppBase->GetWorldTimer();
         }
         else
         {
-            pTimer = g_pAppBase->m_pGameTimer;
+            pTimer = g_pAppBase->GetGameTimer();
         }
 
         unsigned long nCalendarDay = 0;
@@ -594,11 +594,11 @@ BOOL CGameObject_Effects::HasDelayExpired(CGameEffect* pEffect)
     CWorldTimer* pTimer;
     if (pEffect->m_bScripted)
     {
-        pTimer = g_pAppBase->m_pWorldTimer;
+        pTimer = g_pAppBase->GetWorldTimer();
     }
     else
     {
-        pTimer = g_pAppBase->m_pGameTimer;
+        pTimer = g_pAppBase->GetGameTimer();
     }
 
     pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
@@ -617,7 +617,7 @@ BOOL CGameObject_Effects::HasSpellEffectApplied(unsigned long nSpellId)
     {
         for (int i = 0; i < m_lEffects.num; i++)
         {
-            if (m_lEffects[i]->m_nSpellId == nSpellId)
+            if (m_lEffects[i]->GetSpellId() == nSpellId)
             {
                 return TRUE;
             }
@@ -643,7 +643,7 @@ CGameEffect* CGameObject_Effects::FindEffect(int nType, int nRowIndex)
     CGameEffect* pEffect = NULL;
     for (int i = 0; i < m_lEffects.num; i++)
     {
-        if (m_lEffects[i]->m_nType == nType && (nRowIndex == -1 || m_lEffects[i]->m_nRowIndex == nRowIndex))
+        if (m_lEffects[i]->m_nType == nType && (nRowIndex == -1 || m_lEffects[i]->GetRowIndex() == nRowIndex))
         {
             pEffect = m_lEffects[i];
             break;

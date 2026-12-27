@@ -1058,7 +1058,7 @@ void IODispatcher::Clean()
     if (g_pIODispatcher != 0)
     {
         delete g_pIODispatcher;
-        g_pIODispatcher = 0;
+        g_pIODispatcher = NULL;
     }
 }
 
@@ -1146,7 +1146,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     }
     else
     {
-        pModel->m_lAnimations.m_pList = 0;
+        pModel->m_lAnimations.m_pList = NULL;
     }
     for (i = 0; i < pModel->m_lAnimations.m_nCount; i++)
     {

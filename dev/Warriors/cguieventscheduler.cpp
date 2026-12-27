@@ -401,7 +401,7 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
                     pControl->m_bEnabled = TRUE;
                 }
                 int nNumItems = pControl->AsListBox()->m_lItems.num;
-                int nSelected = pControl->AsListBox()->m_nSelectedItem;
+                int nSelected = pControl->AsListBox()->GetSelectedItem();
                 for (int nItem = 0; nItem < nNumItems; nItem++)
                 {
                     CGuiControl* pItem = pControl->AsListBox()->GetControl(nItem);

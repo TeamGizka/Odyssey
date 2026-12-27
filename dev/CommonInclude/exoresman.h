@@ -1115,9 +1115,9 @@ public:
     void GetAPLModelName(int nAPL, CExoString& sModelName);
     Vector GetAPLPosition(int nAPL);
     Quaternion GetAPLOrientation(int nAPL);
-    int LoadLayout(const CExoString& sLayout);
-    int LoadLayout(const CResRef& cResRef);
-    int LoadLayout(const CExoString& sLayout, char** ppData, int* pnSize);
+    BOOL LoadLayout(const CExoString& sLayout);
+    BOOL LoadLayout(const CResRef& cResRef);
+    BOOL LoadLayout(const CExoString& sLayout, char** ppData, int* pnSize);
 
     unsigned char m_aUnmapped[4];
     BOOL m_bLayoutLoaded;

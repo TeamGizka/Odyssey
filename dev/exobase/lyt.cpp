@@ -82,9 +82,9 @@ CLYT::CLYT()
     m_pDoorHookOrientations = NULL;
     m_pDoorHookIds = NULL;
     m_nAPLCount = 0;
-    m_pAPLModelNames = 0;
-    m_pAPLPositions = 0;
-    m_pAPLOrientations = 0;
+    m_pAPLModelNames = NULL;
+    m_pAPLPositions = NULL;
+    m_pAPLOrientations = NULL;
     m_bLayoutLoaded = FALSE;
 }
 
@@ -99,45 +99,45 @@ CLYT::~CLYT()
 void CLYT::ClearParsedData()
 {
     delete[] m_pAPLModelNames;
-    m_pAPLModelNames = 0;
+    m_pAPLModelNames = NULL;
     delete[] m_pAPLPositions;
-    m_pAPLPositions = 0;
+    m_pAPLPositions = NULL;
     delete[] m_pAPLOrientations;
-    m_pAPLOrientations = 0;
+    m_pAPLOrientations = NULL;
     m_nAPLCount = 0;
 
     delete[] m_pDoorHookNames;
-    m_pDoorHookNames = 0;
+    m_pDoorHookNames = NULL;
     delete[] m_pDoorHookTargets;
-    m_pDoorHookTargets = 0;
+    m_pDoorHookTargets = NULL;
     delete[] m_pDoorHookPositions;
-    m_pDoorHookPositions = 0;
+    m_pDoorHookPositions = NULL;
     delete[] m_pDoorHookOrientations;
-    m_pDoorHookOrientations = 0;
+    m_pDoorHookOrientations = NULL;
     delete[] m_pDoorHookIds;
-    m_pDoorHookIds = 0;
+    m_pDoorHookIds = NULL;
     m_nDoorHookCount = 0;
 
     delete[] m_pObstacleNames;
-    m_pObstacleNames = 0;
+    m_pObstacleNames = NULL;
     delete[] m_pObstaclePositions;
-    m_pObstaclePositions = 0;
+    m_pObstaclePositions = NULL;
     m_nObstacleCount = 0;
 
     delete[] m_pTrackNames;
-    m_pTrackNames = 0;
+    m_pTrackNames = NULL;
     delete[] m_pTrackPositions;
-    m_pTrackPositions = 0;
+    m_pTrackPositions = NULL;
     m_nTrackCount = 0;
 
     delete[] m_pRoomNames;
-    m_pRoomNames = 0;
+    m_pRoomNames = NULL;
     delete[] m_pRoomPositions;
-    m_pRoomPositions = 0;
+    m_pRoomPositions = NULL;
     m_nRoomCount = 0;
 }
 
-int CLYT::LoadLayout(const CResRef& cResRef)
+BOOL CLYT::LoadLayout(const CResRef& cResRef)
 {
     CExoString sLayout;
     cResRef.CopyToString(sLayout);
@@ -372,11 +372,11 @@ Vector CLYT::GetObstaclePosition(int nObstacle)
 //
 //
 // PC 0x0065EBF0
-int CLYT::LoadLayout(const CExoString& sLayout)
+BOOL CLYT::LoadLayout(const CExoString& sLayout)
 {
     {
         CResRef cResRef(sLayout);
-        SetResRef(cResRef, 0);
+        SetResRef(cResRef, FALSE);
     }
     if (m_pRes == NULL || !m_pRes->Demand())
     {

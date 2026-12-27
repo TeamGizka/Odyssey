@@ -401,9 +401,9 @@ void CNodeMaterial::ParseField(char* sField)
 MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
 {
 
-    if (pNode == 0)
+    if (pNode == NULL)
     {
-        return 0;
+        return NULL;
     }
 
     if (stricmp(sName, pNode->TranslateNodeName()) == 0)
@@ -415,13 +415,13 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
     for (int i = 0; i < nChildren; i++)
     {
         MdlNode* pFound = FindMdlNode(pNode->m_lChildren.m_pList[i], sName);
-        if (pFound != 0)
+        if (pFound != NULL)
         {
             return pFound;
         }
     }
 
-    return 0;
+    return NULL;
 }
 // PC 0x005B77D0
 void CompressQuaternionKey64Bit(List<AurGenericKey>& keys)
@@ -522,7 +522,7 @@ Model* BinarySearchModel(char* sName, int nFirst, int nLast)
         }
     }
 
-    return 0;
+    return NULL;
 }
 // PC 0x005B7E10
 Model* BinaryFindModel(char* sName)
@@ -669,18 +669,18 @@ void MdlNode::InternalParseField(char* sField)
         sscanf(sField + 6, "%s", sParent);
         if (stricmp(sParent, "NULL") == 0)
         {
-            m_pParentNode = 0;
+            m_pParentNode = NULL;
             m_pModel->m_pRootNode = this;
         }
         else
         {
             MdlNode* pParent;
-            if (m_pModel == 0 || m_pModel->m_pRootNode == 0)
-                pParent = 0;
+            if (m_pModel == NULL || m_pModel->m_pRootNode == NULL)
+                pParent = NULL;
             else
                 pParent = FindMdlNode(m_pModel->m_pRootNode, sParent);
             m_pParentNode = pParent;
-            if (pParent != 0)
+            if (pParent != NULL)
                 pParent->m_lChildren.Add(this);
         }
     }
@@ -818,9 +818,9 @@ void RemoveModel(Model* pModel)
 // PC 0x005B8B70
 void ModelParsingFlags::Clear()
 {
-    m_pModel = 0;
-    m_pNode = 0;
-    m_pAnimation = 0;
+    m_pModel = NULL;
+    m_pNode = NULL;
+    m_pAnimation = NULL;
     m_bMergeAsciiVertices = 0;
     m_nSensitive = -1;
     m_sNodeName[0] = 0;
@@ -1621,13 +1621,13 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
         }
     }
 
-    if (pNode->m_pParentNode == 0 && pTree->m_pRootNode != pNode)
+    if (pNode->m_pParentNode == NULL && pTree->m_pRootNode != pNode)
         throw 0;
     pNode->m_nNodeID = (short)pTree->m_nNodeCount;
     pTree->m_nNodeCount++;
     if (disablepostprocessing == 0)
         pNode->PostProcessDispatch(0, 0);
-    g_ModelParsingFlags.m_pNode = 0;
+    g_ModelParsingFlags.m_pNode = NULL;
     g_ModelParsingFlags.m_sNodeName[0] = 0;
     return pNode;
 }
@@ -1735,7 +1735,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
 
     if (disablepostprocessing == 0)
     {
-        if (m_pPostProcess == 0)
+        if (m_pPostProcess == NULL)
             m_pPostProcess = new MdlNodeTriMesh_PostProcess;
         List<Vector>& lstPositions = m_pPostProcess->m_lPositions;
         List<Vector>& lstTextureCoordinates1 = m_pPostProcess->m_lTextureCoordinates1;
@@ -1753,10 +1753,10 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
             Parse<Vector>(sField + 5, lstPositions);
         if (stricmp("tverts", firstword(sField)) == 0)
             Parse<Vector>(sField + 6, lstTextureCoordinates0);
-        int bAnimateUV = 0;
+        BOOL bAnimateUV = FALSE;
         if (stricmp("animateuv", firstword(sField)) == 0)
             Parse(sField + 9, bAnimateUV);
-        if (bAnimateUV != 0)
+        if (bAnimateUV)
             SetHasUVAnimInfo(true);
         if (HasUVAnimInfo())
         {
@@ -1797,7 +1797,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
         {
             char* sPreviousField = sField;
             void* pLightMap = AurResGet(s_sLightMapName, ".lmt", 0, true);
-            if (pLightMap != 0)
+            if (pLightMap != NULL)
             {
                 List<int> lstOffsets;
                 sField = AurResGetNextLine();
@@ -1951,27 +1951,27 @@ ModelParsingFlags::ModelParsingFlags(const ModelParsingFlags& other)
 Model* FindModel(char* sName)
 {
     if (sName == 0 || stricmp(sName, "NULL") == 0 || *sName == 0)
-        return 0;
+        return NULL;
 
     int nLast = Models.m_nCount - 1;
     Model* pModel = BinarySearchModel(sName, 0, nLast);
-    if (pModel == 0)
+    if (pModel == NULL)
     {
         ModelParsingFlags savedFlags(g_ModelParsingFlags);
         g_ModelParsingFlags.Clear();
         IODispatcher* pDispatcher = IODispatcher::GetRef();
         MaxTree* pTree = pDispatcher->ReadSync(sName);
-        if (pTree != 0)
+        if (pTree != NULL)
         {
             pModel = pTree->AsModel();
-            if (pModel != 0)
+            if (pModel != NULL)
             {
                 if (stricmp(pModel->m_sName, sName) != 0)
                 {
                     char sBuffer[512];
                     sprintf(sBuffer, "Model name is different from file name: filename=%s, modelname=%s",
                             sName, pModel->m_sName);
-                    pModel = 0;
+                    pModel = NULL;
                 }
                 else
                 {
@@ -1986,17 +1986,17 @@ Model* FindModel(char* sName)
 // PC 0x005C0110
 Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile)
 {
-    if (pModelFile == 0)
-        return 0;
+    if (pModelFile == NULL)
+        return NULL;
 
     Model* pModel = 0;
     ModelParsingFlags savedFlags(g_ModelParsingFlags);
     g_ModelParsingFlags.Clear();
     IODispatcher* pDispatcher = IODispatcher::GetRef();
     MaxTree* pTree = pDispatcher->ReadSync(pModelFile, pVertexFile, pExtraFile);
-    if (pTree != 0)
+    if (pTree != NULL)
         pModel = pTree->AsModel();
-    if (pModel != 0)
+    if (pModel != NULL)
     {
         for (int i = 0; i < Models.m_nCount; i++)
         {

@@ -135,7 +135,7 @@ BOOL CCrowdGoal::Save(CResGFF* pRes, CResStruct* pStruct)
 BOOL CCrowdGoal::LoadActionList(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cActionList;
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
 
     memset(m_nActions, 1, sizeof(m_nActions));
     bSuccess = pRes->GetList(&cActionList, pStruct, "ActionList");
@@ -201,7 +201,7 @@ void CCrowdVehicle::LoadAppearance(const CCrowdAttribute& cAttribute)
     m_pAnimBase = new CAnimBaseHead();
     m_pAppearance = new CCreatureAppearance(m_pAnimBase);
     m_pAppearance->CreateBodyAppearance(cAttribute.m_nAppearance);
-    m_pAppearance->CreateHeadAppearance(-1, 1);
+    m_pAppearance->CreateHeadAppearance(-1, TRUE);
     m_pAppearance->InitShadowSets(cAttribute.m_nAppearance);
 
     if (cAttribute.m_lPalette.num > 0)
@@ -238,7 +238,7 @@ void CCrowdVehicle::Clean()
 }
 
 // PC 0x004D4650
-void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, int bFlat)
+void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, BOOL bFlat)
 {
     int nAnimation = CROWD_ANIMATION_STAND;
     float fSpeed = magnitude(m_vVelocity);
@@ -316,7 +316,7 @@ void CCrowdVehicle::UpdateModel(CResCrowdObject* pRes, int bFlat)
     {
         return;
     }
-    if (m_pAnimBase->GetModel(255) && nAnimation != m_nAnimation)
+    if (m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY) && nAnimation != m_nAnimation)
     {
         m_pAnimBase->SetAnimation(nAnimation, 1.0f, FALSE, 0.0f);
         m_nAnimation = nAnimation;
@@ -360,7 +360,7 @@ void CCrowdVehicle::SetPosition(Vector vPosition)
 //
 
 // PC 0x004D6340
-Vector CCrowdVehicle::SteerBoundary(Vector vCentre, float fRadius, CCrowdObject* pCrowd, int bReverse)
+Vector CCrowdVehicle::SteerBoundary(Vector vCentre, float fRadius, CCrowdObject* pCrowd, BOOL bReverse)
 {
     Vector vSteer(0.0f, 0.0f, 0.0f);
     Vector vOffset;
@@ -381,7 +381,7 @@ Vector CCrowdVehicle::SteerBoundary(Vector vCentre, float fRadius, CCrowdObject*
 }
 
 // PC 0x004D6470
-Vector CCrowdVehicle::SteerContainment(int bReverse)
+Vector CCrowdVehicle::SteerContainment(BOOL bReverse)
 {
     int nCost = GRID_COST_NOT_WALKABLE;
     Vector vSteer(0.0f, 0.0f, 0.0f);
@@ -527,7 +527,7 @@ Vector CCrowdVehicle::SteerStop(int nReason)
     }
     if (m_fStateTime > 0.0f)
     {
-        m_fStateTime -= g_pAppBase->m_fElapsed;
+        m_fStateTime -= g_pAppBase->GetElapsed();
     }
     Vector vSteer;
     vSteer = Vector(0.0f, 0.0f, 0.0f);
@@ -1651,7 +1651,7 @@ void CCrowdObject::LoadAppearance()
     }
 
     CResStruct cTopLevelStruct;
-    int bSuccess;
+    BOOL bSuccess;
     if (!pRes->GetTopLevelStruct(&cTopLevelStruct))
     {
         // Nothing to read
@@ -1726,7 +1726,7 @@ void CCrowdObject::UnloadAppearance()
 // PC 0x004D51A0
 BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
 
     if (!CGameObject::Load(pRes, pStruct))
     {
@@ -1849,7 +1849,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
         m_nVehicles = 0;
     }
 
-    int bFlat;
+    BOOL bFlat;
     m_bFlat = g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, 0, &bFlat) ? bFlat : 0;
     return TRUE;
 }
@@ -2137,7 +2137,7 @@ void CCrowdObject::SetRandomSpawnPoint()
         if (m_cVehicles[i].m_pAnimBase)
         {
             m_cVehicles[i].m_pAnimBase->SetPositionFar(m_cVehicles[i].m_vPosition);
-            m_cVehicles[i].m_pAnimBase->SetOrientation(m_cVehicles[i].m_vOrientation);
+            m_cVehicles[i].m_pAnimBase->SetOrientation(m_cVehicles[i].GetOrientation());
         }
         m_cVehicles[i].SetOrientation(vForward);
         m_cVehicles[i].m_nState = CROWDVEHICLE_STATE_SEEK;
@@ -2155,7 +2155,7 @@ void CCrowdObject::Update()
     {
         float fNear;
         float fFar;
-        float fDistance = fastmag(m_vCentre - g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) - m_fRadius;
+        float fDistance = fastmag(m_vCentre - g_pAppBase->GetCampaign()->GetCamera()->GetPosition()) - m_fRadius;
         CAurRenderOptions::GetCharacterFadeDistance(&fNear, &fFar);
         if (fDistance < fFar * 2.0f)
         {
@@ -2289,7 +2289,7 @@ void CCrowdObject::UpdateVehicles(bool bThink)
     Vector vPosition = pPlayerCreature->m_cPositional.GetPosition();
     m_vPlayerPosition = vPosition;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->m_nCurrentHenchman);
+    CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->GetCurrentHenchman());
 
     for (int i = 0; i < m_nVehicles; i++)
     {
@@ -2360,7 +2360,7 @@ void CCrowdObject::Activate()
 }
 
 // PC 0x004D5FA0
-void CCrowdObject::Deactivate(int bKeepActive)
+void CCrowdObject::Deactivate(BOOL bKeepActive)
 {
     CGameObject::Deactivate(bKeepActive);
     UnloadAppearance();

@@ -112,7 +112,7 @@ CCreature* CCrustEffect::GetTargetCreature()
 // PC 0x00501AB0
 void CCrustEffect::InitializeColumnIndexLUTs()
 {
-    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_VISUALEFFECTS);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS);
     s_nModelColumn = p2DA->GetColumnIndex("Model");
     s_nRumblePatternColumn = p2DA->GetColumnIndex("RumblePattern");
     s_nRumbleCutOffColumn = p2DA->GetColumnIndex("RumbleCutOff");
@@ -125,7 +125,7 @@ void CCrustEffect::InitializeColumnIndexLUTs()
     s_nOrientWithGroundColumn = p2DA->GetColumnIndex("OrientWithGround");
     s_nLowGoreModelColumn = p2DA->GetColumnIndex("LowGoreModel");
 
-    p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_AMPEFFECTS);
+    p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
     s_nAmpEffectFileColumn = p2DA->GetColumnIndex("File");
     s_nAmpEffectBlendTimeColumn = p2DA->GetColumnIndex("BlendTime");
 }
@@ -166,7 +166,7 @@ void CCrustEffect::ReportEffectLodability()
 }
 
 // PC 0x00501F30
-CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMaterial, int bSound)
+CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMaterial, BOOL bSound)
 {
     CExoString sModel;
     CCrustVisualEffect* pEffect = NULL;
@@ -266,7 +266,7 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(CResRef& cResRef, int nMateri
         return NULL;
     }
 
-    C2DA* pMaterials = g_pRules->m_p2DArrays->GetEffectsMaterialsTable();
+    C2DA* pMaterials = g_pRules->Get2DArrays()->GetEffectsMaterialsTable();
     if (nMaterial >= 0 && pMaterials)
     {
         CExoString sMaterial;
@@ -324,7 +324,7 @@ void CCrustEffect::PlaySoundA()
                 }
                 break;
             case CRUST_STATE_DURATION:
-                if (pEffect->m_cSoundCue.m_bPlaying)
+                if (pEffect->m_cSoundCue.IsPlaying())
                 {
                     pEffect->m_cSoundCue.SetPosition(pEffect->m_pModel->GetPosition());
                 }
@@ -524,8 +524,8 @@ BOOL CCrustEffect::ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWi
 {
     if (pCreature && pBoneName)
     {
-        C2DA* pSkeletons = g_pRules->m_p2DArrays->GetSkeletonTable();
-        if (pSkeletons && pCreature->m_pAppearance && pSkeletons->GetCExoStringEntry(pCreature->m_pAppearance->GetSkeletonRow(), sWildCard, pBoneName))
+        C2DA* pSkeletons = g_pRules->Get2DArrays()->GetSkeletonTable();
+        if (pSkeletons && pCreature->GetAppearance() && pSkeletons->GetCExoStringEntry(pCreature->GetAppearance()->GetSkeletonRow(), sWildCard, pBoneName))
         {
             if (pBoneName->CompareNoCase("OmenBase"))
             {
@@ -538,7 +538,7 @@ BOOL CCrustEffect::ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWi
 }
 
 // PC 0x00502E30
-CCrustEffect* CCrustEffect::IsEffectActive(CObjectId oidTarget, int nEffect, int bAny)
+CCrustEffect* CCrustEffect::IsEffectActive(CObjectId oidTarget, int nEffect, BOOL bAny)
 {
     for (int i = 0; i < m_lstActiveEffects.num; i++)
     {
@@ -584,7 +584,7 @@ void CCrustEffect::UpdateCamShake(int nFrameTime)
         CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
         if (pEffect->m_nShakeType)
         {
-            CBehaviourCamera* pCamera = (CBehaviourCamera*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(AUR_BEHAVIOR_CAMERA);
+            CBehaviourCamera* pCamera = (CBehaviourCamera*)g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(AUR_BEHAVIOR_CAMERA);
             if (pCamera && !pCamera->IsShakeTimed())
             {
                 pCamera->Shake(pEffect->m_nShakeType, pEffect->m_nShakeDelay, pEffect->m_nShakeDuration);
@@ -650,7 +650,7 @@ BOOL CCrustEffect::AddVisualEffectPositional(CResRef& cResRef, int nMaterial, Ve
 }
 
 // PC 0x00503480
-void CCrustEffect::Activate(int bRealTime)
+void CCrustEffect::Activate(BOOL bRealTime)
 {
     m_cSoundCue.Stop(TRUE);
     for (int i = 0; i < m_lstVisualEffects.num; i++)
@@ -710,7 +710,7 @@ void CCrustEffect::Deactivate()
 }
 
 // PC 0x005037C0
-void CCrustEffect::FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, int bInstant)
+void CCrustEffect::FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, BOOL bInstant)
 {
     if (nEffect >= 0)
     {
@@ -745,7 +745,7 @@ void CCrustEffect::FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoStr
 }
 
 // PC 0x005039C0
-void CCrustEffect::Finish(CObjectId oidTarget, int nEffect, int bInstant)
+void CCrustEffect::Finish(CObjectId oidTarget, int nEffect, BOOL bInstant)
 {
     if (nEffect >= 0)
     {
@@ -808,7 +808,7 @@ CCrustEffect::~CCrustEffect()
 }
 
 // PC 0x00503CD0
-void CCrustEffect::Finish(CCrustEffect* pEffect, int bInstant)
+void CCrustEffect::Finish(CCrustEffect* pEffect, BOOL bInstant)
 {
     if (pEffect)
     {
@@ -1787,7 +1787,7 @@ void CCrustEffect::PostponeAllEffects(CObjectId oidTarget)
     }
 }
 // PC 0x00504020
-BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, int bSound)
+BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, BOOL bSound)
 {
     CCrustVisualEffect* pEffect = LoadVisualEffect(nVisualEffect, nMaterial, bSound);
     if (pEffect == NULL) return FALSE;
@@ -1952,7 +1952,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
     return FALSE;
 }
 // PC 0x00504C20
-CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach)
+CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, BOOL bLoop, BOOL bInstant, BOOL bAttach)
 {
     int nAttachFlags = ATTACH_FLAGS;
     if (!bLoop) nAttachFlags = ATTACH_FLAG_REFERENCE;
@@ -1960,7 +1960,7 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
     if (!enable_crusteffects) return NULL;
     if (m_nNumActive >= MAX_CRUST_EFFECTS) return NULL;
     if (nEffect < FIRST_CRUST_EFFECT) return NULL;
-    C2DA* p2DA = g_pRules->m_p2DArrays->GetCrustEffectsTable();
+    C2DA* p2DA = g_pRules->Get2DArrays()->GetCrustEffectsTable();
     if (p2DA == NULL)
     {
         EXOWARNING(FALSE, "CCrustEffect::Create(): Could Not load visualcrusts.2da");
@@ -2089,7 +2089,7 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
                 else
                 {
                     CExoString sLowGoreModel;
-                    C2DA* pVisualEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_VISUALEFFECTS);
+                    C2DA* pVisualEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS);
                     int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
                     pVisualEffects->GetCExoStringEntry(nRow, s_nLowGoreModelColumn, &sLowGoreModel);
                     if (!g_pAppBase->GetGameOptions()->m_bGore && !sLowGoreModel.IsEmpty())

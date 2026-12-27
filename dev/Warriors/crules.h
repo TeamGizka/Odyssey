@@ -100,6 +100,27 @@
 #define TWODA_MODELOFFSETS      175
 #define TWODA_FLOATY            59
 
+// Columns of worldmapinfo.2da.
+#define WORLDMAPINFO_COLUMN_TAG                     1
+#define WORLDMAPINFO_COLUMN_MAP                     2
+#define WORLDMAPINFO_COLUMN_LEFT                    3
+#define WORLDMAPINFO_COLUMN_TOP                     4
+#define WORLDMAPINFO_COLUMN_RIGHT                   5
+#define WORLDMAPINFO_COLUMN_BOTTOM                  6
+#define WORLDMAPINFO_COLUMN_IMAGE_INVISIBLE         7
+#define WORLDMAPINFO_COLUMN_IMAGE_INACTIVE          8
+#define WORLDMAPINFO_COLUMN_IMAGE_VISITED           9
+#define WORLDMAPINFO_COLUMN_IMAGE_NOT_VISITED       10
+#define WORLDMAPINFO_COLUMN_POSITION_X              11
+#define WORLDMAPINFO_COLUMN_POSITION_Y              12
+#define WORLDMAPINFO_COLUMN_AREA_NAME               13
+#define WORLDMAPINFO_COLUMN_SHOW_ON_WORLD           14
+#define WORLDMAPINFO_COLUMN_SCALE                   15
+#define WORLDMAPINFO_COLUMN_FLIPPED                 17
+#define WORLDMAPINFO_COLUMN_ALLOW_QUICK_TRAVEL      18
+#define WORLDMAPINFO_COLUMN_FOLLOW_PLAYER           19
+#define WORLDMAPINFO_COLUMN_FOG_ALPHA               20
+
 class CTwoDimArrays
 {
 public:

@@ -126,7 +126,7 @@ int TriStripper::CreateStrip(int nTriangle, int nVertex, int nMaxLength, int* pn
     *pnSwaps = 0;
     if (m_pnUsed[nTriangle])
     {
-        return 0;
+        return FALSE;
     }
 
     m_pnUsed[nTriangle] = 1;
