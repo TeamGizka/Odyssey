@@ -1819,32 +1819,34 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     }
     if (bCollide)
     {
-        vForce = Vector(0.0f, 0.0f, 0.0f);
+        vForce.m_fX = 0.0f;
+        vForce.m_fY = 0.0f;
+        vForce.m_fZ = 0.0f;
     }
 
     Vector vTangent(0.0f, 0.0f, 0.0f);
     Vector vTorque = cross(vDirection, vForce);
     float fTorque = magnitude(vTorque);
-    float fAcceleration = fTorque * fLength / (fLength * pNode->m_fMass);
+    float fAcceleration = (fTorque * fLength) / (fLength * pNode->m_fMass);
     vTorque /= fTorque;
     fAngle *= 1.0f - fTimeStep * m_fDampening;
     if (fAngle > 0.0f)
     {
-        Vector vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
-
+        Vector vOldTangent;
         Vector vNewTangent;
+        vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
         vNewTangent = fAcceleration * fTimeStep * cross(vTorque, vDirection);
         vTangent = vOldTangent + vNewTangent;
         vVelocity = cross(vDirection, vTangent);
         fAngle = magnitude(vVelocity) / fLength;
-        if (fAngle <= 0.000001f)
+        if (fAngle >= 0.000001f)
         {
-            vVelocity = xaxis;
-            fAngle = 0.0f;
+            vVelocity /= fAngle * fLength;
         }
         else
         {
-            vVelocity /= fAngle * fLength;
+            vVelocity = xaxis;
+            fAngle = 0.0f;
         }
     }
     else
@@ -1865,16 +1867,16 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     {
         vVelocity = xaxis;
         fAngle = 0.0f;
-        vDirection = qOrientation * (-m_qLastOrientation * vDirection);
     }
     else if (fAngle > 0.000001f)
     {
         float fRotation = fTimeStep * fAngle;
-        if (fRotation <= 0.0f)
-        {
-            fRotation = 0.0f;
-        }
+        fRotation = fRotation > 0.0f ? fRotation : 0.0f;
         vDirection = RobustRotation(vDirection, vVelocity, fRotation);
+    }
+    if (bCollide)
+    {
+        vDirection = qOrientation * (-m_qLastOrientation * vDirection);
     }
     vDirection /= magnitude(vDirection);
 }
