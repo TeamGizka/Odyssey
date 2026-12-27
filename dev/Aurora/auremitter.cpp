@@ -81,6 +81,15 @@ static inline DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlph
     return nColor;
 }
 
+// The alpha of the object the emitter hangs on, or 1 when it has none
+static inline float GetObjectAlpha(CAurObject* pObject)
+{
+    float fAlpha = 1.0f;
+    if (pObject)
+        fAlpha = ((Gob*)pObject)->GetTotalAlpha();
+    return fAlpha;
+}
+
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 // PC 0x0062FA40
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
@@ -2410,21 +2419,18 @@ void PartEmitter::RenderStandard()
     int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
     float fUScale = 1.0f / (float)nXGrid;
     float fVScale = 1.0f / (float)nYGrid;
-    float fObjectAlpha = 1.0f;
-    if (m_pAurObject)
-        fObjectAlpha = ((Gob*)m_pAurObject)->GetTotalAlpha();
+    float fObjectAlpha = GetObjectAlpha(m_pAurObject);
     GetRenderTypeNormal(vNormal, qOrientation, vUp);
     unsigned char bSorted = (unsigned char)pNode->m_EmitterFlags.m_bSortedAsParticle;
     bool bRestore;
     if (!bSorted)
         SetupRenderProperties(&bRestore);
     updateParticleFrame(fFrameTime);
-    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
     Vector vYAxis(0.0f, 0.0f, 0.0f);
     Vector vColor(0.0f, 0.0f, 0.0f);
     Vector vXAxis(0.0f, 0.0f, 0.0f);
     bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
-    float fFrameAlpha = 0.0f;
+    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
     for (int nPass = 0; nPass < nPasses; nPass++)
     {
         float fPassAlpha;
@@ -2457,6 +2463,7 @@ void PartEmitter::RenderStandard()
             vYAxis.m_fX *= fHalfY;
             vYAxis.m_fY *= fHalfY;
             vYAxis.m_fZ *= fHalfY;
+            float fFrameAlpha;
             int nFrame;
             int nRow;
             int nColumn;
@@ -2736,9 +2743,7 @@ void PartEmitter::RenderMotionBlurred()
     int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
     float fUScale = 1.0f / (float)nXGrid;
     float fVScale = 1.0f / (float)nYGrid;
-    float fObjectAlpha = 1.0f;
-    if (m_pAurObject)
-        fObjectAlpha = ((Gob*)m_pAurObject)->GetTotalAlpha();
+    float fObjectAlpha = GetObjectAlpha(m_pAurObject);
     Vector vCameraX;
     Vector vCameraY;
     Vector vCameraZ;
@@ -2779,8 +2784,8 @@ void PartEmitter::RenderMotionBlurred()
         int nRow = nFrame / nXGrid;
         int nColumn = nFrame - nXGrid * nRow;
         int nVertex = 4 * i;
-        DWORD nColor = (((((((DWORD)(fObjectAlpha * fAlpha * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
-        DWORD nTailColor = (((((((DWORD)(fObjectAlpha * fTailAlpha * fAlpha * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nColor = (((((((DWORD)((fObjectAlpha * fAlpha) * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nTailColor = (((((((DWORD)((fObjectAlpha * fAlpha * fTailAlpha) * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
         int j;
         for (j = 0; j < 2; j++)
             pBuffer[4 * i + j].color = nColor;
@@ -2822,14 +2827,20 @@ void PartEmitter::RenderMotionBlurred()
             particle.m_pEmitter = this;
             memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
         }
-        totaldeferedparticles += m_lstActive.m_nCount;
     }
     else
     {
         D3DRender::RenderObjectsVTCQuadUP(pBuffer, 4 * m_lstActive.m_nCount - 4);
+    }
+    if (!bSorted)
+    {
         RestoreRenderProperties(bRestore);
         totalrenderedparticles += m_lstActive.m_nCount;
         countfaces += nPasses * m_lstActive.m_nCount;
+    }
+    else
+    {
+        totaldeferedparticles += m_lstActive.m_nCount;
     }
 }
 // PC 0x0063CC20
