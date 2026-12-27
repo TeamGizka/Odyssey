@@ -5683,8 +5683,15 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
     C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
     int nRow = pEffect->GetRowIndex();
     CCreature* pCreature = pObject->AsCCreature();
-    int nSubType = pEffect->m_nSubType;
-    int bUnblockable = (nSubType & CGameEffect::SUBTYPE_MAGICAL) != 0;
+    BOOL bUnblockable;
+    if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+    {
+        bUnblockable = TRUE;
+    }
+    else
+    {
+        bUnblockable = FALSE;
+    }
     int bScaled = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
     int bDamage = 0;
@@ -5776,13 +5783,13 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                 if (bDamage)
                 {
                     pCreature->SetLastDamageAmount(nStat, -(int)fModified);
-                    pCreature->m_nLastHitStyle = pEffect->m_nSpellId;
+                    pCreature->m_nLastHitStyle = pEffect->GetSpellId();
                     if (bDamagedEvent > 0 && !bEventSent)
                     {
                         CScriptEvent* pEvent = new CScriptEvent;
                         pEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
                         pEvent->SetObjectID(0, pEffect->m_oidCreator.m_nId);
-                        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         bEventSent = TRUE;
                     }
                 }
