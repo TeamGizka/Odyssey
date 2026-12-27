@@ -3128,6 +3128,8 @@ void CCombatAI::TakeCombatDecision()
     }
     if (m_nForcedState == 0)
     {
+        BOOL bPatternDone = FALSE;
+        int nDuration = 0;
         if (m_nAttackPattern > 0 && m_bInitial == TRUE && m_lAttackPattern.num > 0)
         {
             if (m_nAttackPatternCount < m_lAttackPattern[m_nAttackPatternIndex])
@@ -3137,21 +3139,13 @@ void CCombatAI::TakeCombatDecision()
             else
             {
                 m_nAttackPatternCount = 0;
-                int nDuration = m_lAttackPattern[m_nAttackPatternIndex + 1];
+                nDuration = m_lAttackPattern[m_nAttackPatternIndex + 1];
                 m_nAttackPatternIndex += 2;
                 if (m_nAttackPatternIndex >= m_lAttackPattern.num)
                 {
                     m_nAttackPatternIndex = 0;
                 }
-                if (m_afBaseProbabilities[1] == 1.0f)
-                {
-                    DoBlock(TRUE);
-                }
-                else
-                {
-                    InsertPatternIdle(nDuration);
-                }
-                return;
+                bPatternDone = TRUE;
             }
         }
         else
@@ -3159,29 +3153,43 @@ void CCombatAI::TakeCombatDecision()
             m_nAttackPatternCount = 0;
             m_nAttackPatternIndex = 0;
         }
-        switch (SelectState())
+        if (bPatternDone)
         {
-        case 5:
-            DoIdle();
-            break;
-        case 0:
-            DoAttack(-1);
-            break;
-        case 1:
-            DoBlock(TRUE);
-            break;
-        case 2:
-            if (m_bInitial == TRUE)
+            if (m_afBaseProbabilities[1] == 1.0f)
             {
-                DoHeal();
+                DoBlock(TRUE);
             }
-            break;
-        case 3:
-            DoMove();
-            break;
-        case 4:
-            DoSwitchStyle();
-            break;
+            else
+            {
+                InsertPatternIdle(nDuration);
+            }
+        }
+        else
+        {
+            switch (SelectState())
+            {
+            case 5:
+                DoIdle();
+                break;
+            case 0:
+                DoAttack(-1);
+                break;
+            case 1:
+                DoBlock(TRUE);
+                break;
+            case 2:
+                if (m_bInitial == TRUE)
+                {
+                    DoHeal();
+                }
+                break;
+            case 3:
+                DoMove();
+                break;
+            case 4:
+                DoSwitchStyle();
+                break;
+            }
         }
     }
     else
