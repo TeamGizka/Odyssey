@@ -1336,7 +1336,7 @@ void CExoSound::DoXACTWork()
                         {
                             if (pSoundCue->m_bCutsceneNotification)
                             {
-                                pSoundCue->m_pSoundBank->UnRegisterCutsceneNotification(pSoundCue->m_nCue);
+                                pSoundCue->m_pSoundBank->UnRegisterCutsceneNotification(pSoundCue->GetCue());
                                 m_bCutsceneSoundReady = FALSE;
                             }
                             m_l2DSoundCues[i]->DeleteLip();
