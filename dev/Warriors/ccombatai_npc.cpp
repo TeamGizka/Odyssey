@@ -2937,8 +2937,11 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
             {
                 fStep = fMaxStep;
             }
+            float fMoved = 0.0f;
+            BOOL bFinished = TRUE;
             if (fStep >= fMinStep)
             {
+                bFinished = FALSE;
                 Vector vNewPosition(0.0f, 0.0f, 0.0f);
                 vMove.FastNormalize();
                 Vector vStep = vMove * fStep * fTimeFactor;
@@ -2950,23 +2953,11 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
                     bMoved = TRUE;
                     float fWanted = fastmag(vPosition - vNewPosition);
                     Vector vReached = m_pCreature->m_cPositional.m_vPosition;
-                    float fMoved = fastmag(Vector(vPosition.m_fX - vReached.m_fX, vPosition.m_fY - vReached.m_fY, 0.0f));
+                    fMoved = fastmag(Vector(vPosition.m_fX - vReached.m_fX, vPosition.m_fY - vReached.m_fY, 0.0f));
                     if (fMoved < fWanted - 0.01f)
                     {
                         AvoidObstacle();
                         bMoved = FALSE;
-                    }
-                    else
-                    {
-                        fMoved = fMoved / fDeltaTime;
-                        if (m_pTarget && !m_bScriptedMove)
-                        {
-                            m_pCreature->ReorientToCombatTarget(m_pTarget, TRUE, FALSE);
-                        }
-                        m_pCreature->SetAnimationSpeed(fMoved, 0.0f);
-                        m_pCreature->m_bMovedByAction = FALSE;
-                        m_pCreature->PlayAnimationBySpeed(m_nMoveState, FALSE);
-                        m_bMoving = TRUE;
                     }
                 }
                 else
@@ -2975,9 +2966,21 @@ BOOL CCombatAI::UpdateCombatPosition(float fDeltaTime)
                     bMoved = FALSE;
                 }
             }
-            else
+            if (bFinished)
             {
                 CleanMovementVariables();
+            }
+            else if (bMoved)
+            {
+                fMoved = fMoved / fDeltaTime;
+                if (m_pTarget && !m_bScriptedMove)
+                {
+                    m_pCreature->ReorientToCombatTarget(m_pTarget, TRUE, FALSE);
+                }
+                m_pCreature->SetAnimationSpeed(fMoved, 0.0f);
+                m_pCreature->m_bMovedByAction = FALSE;
+                m_pCreature->PlayAnimationBySpeed(m_nMoveState, FALSE);
+                m_bMoving = TRUE;
             }
         }
         return bMoved;
