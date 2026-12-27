@@ -600,16 +600,16 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         cTriggerInfo = *pHitInfo;
     }
     BOOL bNoTriggers = FALSE;
-    cPlaceableInfo.m_oidBlocker = 0xFFFFFFFF;
-    cCreatureInfo.m_oidBlocker = 0xFFFFFFFF;
-    cTriggerInfo.m_oidBlocker = 0xFFFFFFFF;
+    cPlaceableInfo.m_oidBlocker = CObjectId::INVALID_ID;
+    cCreatureInfo.m_oidBlocker = CObjectId::INVALID_ID;
+    cTriggerInfo.m_oidBlocker = CObjectId::INVALID_ID;
     cPlaceableInfo.m_fHitDistance = FLT_MAX;
     cCreatureInfo.m_fHitDistance = FLT_MAX;
     cTriggerInfo.m_fHitDistance = FLT_MAX;
     vFrom = vStart;
     vTo = vEnd;
-    BOOL bNoPlaceables = fWidth >= 0.0f && NoPlaceablesOnLine(vFrom, vTo, fWidth, &cPlaceableInfo, FALSE, oidIgnore);
     BOOL bNoCreatures = FALSE;
+    BOOL bNoPlaceables = fWidth >= 0.0f && NoPlaceablesOnLine(vFrom, vTo, fWidth, &cPlaceableInfo, FALSE, oidIgnore);
     if (oidIgnore != CObjectId::INVALID_OID)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidIgnore);
@@ -650,7 +650,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     {
         if (pHitInfo)
             cRoomInfo = *pHitInfo;
-        cRoomInfo.m_oidBlocker = 0xFFFFFFFF;
+        cRoomInfo.m_oidBlocker = CObjectId::INVALID_ID;
         cRoomInfo.m_fHitDistance = FLT_MAX;
         bNoRoom = pRoom->NoNonWalkPolysOnRoom(vFrom, vTo, fMinHeight, fMaxHeight, fWidth, &cRoomInfo);
         if (!bNoRoom)
