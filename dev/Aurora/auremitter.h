@@ -286,6 +286,7 @@ public:
     void AddToFreeList(MdlNode* pNode);
     void AddToFreeTokenList(unsigned long nPool);
     void ReorderChildren();
+    int IsMdlNodeTrigger();
 
     unsigned int m_nNodeType;
     short m_nNodeID;
@@ -340,6 +341,15 @@ public:
     void EnableAlwaysAnimating();
     void EnableSortedAsRenderable(bool bEnable);
     void EnableSortedAsParticle(bool bEnable);
+    void EnableRandomStart();
+    unsigned char IsAffectedByWind();
+    unsigned char IsBouncing();
+    unsigned char IsInheriting();
+    int IsNodeInheritingLocal();
+    bool IsPointToPoint();
+    bool IsPointToPointSel();
+    int IsRandomStart();
+    bool IsTinted();
 
     float m_fDeadSpace;
     float m_fBlastRadius;
@@ -585,6 +595,15 @@ public:
     virtual bool ISRIsTransparent() { return true; }
     // PC 0x00632AC0
     virtual float ISRGetDistance();
+    float GetGobAlpha();
+    int IsInheritingLocal();
+    void MoveFunc(float fTimeStep);
+    void RenderBoundingSphere();
+    void chkParticleLife(float fTimeStep);
+    void moveParticleInheritLocal(Particle*);
+    void moveParticlesP2PBezier(float, List<int>&);
+    void moveParticlesP2PGrav(float, List<int>&);
+    void moveParticlesStandard(float, List<int>&);
 
     enum BlendMode
     {

@@ -60,6 +60,7 @@ public:
     int TextOutA(char* sText, int nLength, int nX, int nY);
     void CalculateVisibleStringLengthAndWidth(CStringItem* pItem, float fMaxWidth, bool bWrap);
     void UpdateCaret(CCaret* pCaret, char* sText, float fPosition, bool bWrap);
+    void CleanFontManager();
 
     static List<CAurFont*> s_LoadedFontList;
     static CCacheFontManager m_cCacheFontManager;
@@ -97,6 +98,7 @@ public:
     void AppendString(char* sString, int nLength);
     void InsertString(char* sString, int nLength, int nPosition);
     void DeleteChars(int nPosition, int nCount);
+    void PrependString(char* sString, int nLength);
 
     char* m_sString;
     int m_nLength;
@@ -127,6 +129,7 @@ struct CAurStringDisplayInfo
 class CAurString
 {
 public:
+    void DieWithoutParent();
     CAurString() {}
     virtual ~CAurString() {}
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags) = 0;

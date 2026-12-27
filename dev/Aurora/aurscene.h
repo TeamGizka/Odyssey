@@ -53,6 +53,7 @@ public:
     void ClearMaterialRequirements();
     void SetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired);
     bool MatchesMaterialRequirements(int nMaterial);
+    int GetMaterialRequirement(AuroraFaceMaterialProperty, bool);
 
     int m_nType;
     AuroraFaceMaterialProperty m_anRequiredProperties[MAX_MATERIAL_REQUIREMENTS];
@@ -112,6 +113,7 @@ public:
 class CAurScene : public SafePointerList<CAurScene>
 {
 public:
+    void SetAmbient(Vector vAmbient);
     enum
     {
         ENABLE_FADE = 1,
@@ -326,6 +328,9 @@ public:
     void SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, BOOL bVisible);
     void SetWalkability(CAurRoom* pRoom, CAurRoom* pWalkableRoom, BOOL bWalkable);
     void SetupOceanVerts();
+    int QueryVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom);
+    void RenderRoomBBoxes();
+    void SetOceanTesselation(int, int);
     void SetOceanUVDir(float fDirX, float fDirY)
     {
         m_fOceanUVDirX = fDirX;

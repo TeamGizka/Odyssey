@@ -42,6 +42,7 @@ enum AuroraEvent
 class CAurObject : public SafePointerList<CAurObject>
 {
 public:
+    void DieWithoutParent();
     CAurObject() {}
     virtual ~CAurObject() {}
     virtual CAurCamera* AsCAurCamera() = 0;
@@ -284,6 +285,20 @@ public:
     static void GetCharacterFadeDistanceDefault(float* pfNear, float* pfFar);
     static void GetCharacterFadeDistance(float* pfNear, float* pfFar);
     static void SetCharacterFadeDistance(float fNear, float fFar);
+    int Get2PassOcean();
+    float GetAnimateHierarchyLODFar();
+    void GetBrightenCurves(unsigned char*, unsigned char*, unsigned char*);
+    float GetClothLODFar();
+    float GetDanglyBoneLODFar();
+    float GetGrassBinSize();
+    float GetGrassFarClip();
+    float GetGrassNearClip();
+    float GetShadowLODFar();
+    float GetWindUpdateLODFar();
+    void SetBrightenCurves(const unsigned char*, const unsigned char*, const unsigned char*, float);
+    void SetBrightenDefault(float fBrightenDefault);
+    void SetGrassFarClip(float fGrassFarClip);
+    void SetGrassNearClip(float fGrassNearClip);
 
     static float m_fAccumulationRatio;
 };

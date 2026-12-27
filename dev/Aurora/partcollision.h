@@ -37,6 +37,7 @@ public:
     MdlNodeCollisionSphere(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 };
 
 class MdlNodeCollisionCapsule : public MdlNodeCollision
@@ -45,6 +46,7 @@ public:
     MdlNodeCollisionCapsule(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector m_vPointB;
 };
@@ -55,6 +57,7 @@ public:
     MdlNodeCollisionLozenge(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector m_vPointB;
     Vector m_vPointC;

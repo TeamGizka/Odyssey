@@ -126,6 +126,8 @@ struct ListNode
 class CList
 {
 public:
+    void InsertNode(ListNode*);
+    void MoveNodeToBack(ListNode*);
     CList()
     {
         m_pTail = NULL;
@@ -255,6 +257,7 @@ public:
     static void UnRegisterFont(unsigned char nFontID);
     static FontInfo* GetFontInfo(unsigned char nFontID);
     static CMetaFont* GetMetaFont(unsigned char nMetaFontID);
+    int GetFontHeight(const CharPair&);
 
     static char* GetFontInfoLocation(const CharPair& cPair)
     {
@@ -307,6 +310,10 @@ public:
     CharInfo* GetChar(const CharPair& cPair);
     CharInfo* PutInCache(const CharPair& cPair);
     int PreloadChars(wchar_t* sChars, const CMetaFont* pMetaFont);
+    void AddRef();
+    int FindFontInfoOffset(const CharPair&);
+    int IsCharInCache(const CharPair&);
+    void MoveCharToBack(CharPair&);
 
     unsigned int m_nWidth;
     unsigned int m_nHeight;
@@ -401,6 +408,7 @@ public:
     static void ResourceQueueInit();
     static void ResourceQueueClose();
     static void ProcessRequests();
+    void ResourceRequest(unsigned long, unsigned long, Callback*);
 
     static ResourceMap* m_pResourceMap;
     static int m_iMaxLoad;

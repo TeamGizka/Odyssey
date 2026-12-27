@@ -71,6 +71,7 @@ public:
     void FreeTheFreeList();
     static void operator delete(void* pMemory);
     void InternalParseField(char* szField);
+    void SynchronizeTree(MaxTree*);
     static const char MAXTREE_BASE_ID;
     static const char MAXTREE_MODEL_ID;
     static const char MAXTREE_ANIMATION_ID;
@@ -186,6 +187,10 @@ public:
     static void Clean();
     MaxTree* ReadSync(char* sFileName);
     MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile);
+    void* PreSpawnAsync(char* sFileName);
+    MaxTree* RetreiveAsync(void* pRequest);
+    bool Write(MaxTree* pTree, char* sFileName);
+    bool Write(MaxTree* pTree, FILE* pModelFile, FILE* pVertexFile);
 
     List<void*> m_lDispatchEntries;
 };
@@ -552,6 +557,7 @@ public:
     ~MaxFace_PostProcess();
     MaxFace_PostProcess& operator=(const MaxFace_PostProcess& other);
     void SetTexIndices(int nChannel, const int* pIndices);
+    void SetTexIndices(int, const Vector&);
     enum { INDEX_COUNT = 18 };
 
     int* m_pVertexIndices;
@@ -656,6 +662,7 @@ public:
     void CalculatePlaneValues();
     void CalculateTangentSpaceBasis();
     void RemoveTemporaryArraysDispatch();
+    void ComputeLocalSurfaceArea(List<MaxFace>& lFaces, float& fArea);
 
     List<MaxFace> m_lFaces;
     Vector m_vMinimum;
@@ -723,6 +730,7 @@ public:
     ~SkinVertexWeight();
     SkinVertexWeight& operator=(const SkinVertexWeight& other);
     void CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3);
+    void CopyStrings(const SkinVertexWeight&);
 
     char* m_apBones[4];
     float m_afWeights[4];
@@ -760,6 +768,8 @@ public:
     bool InternalVerifyValidTriMeshData();
     void InternalCreateMergedAsciiPositions(const List<int>& lstMerged);
     void InternalCreateProcessedVertices();
+    void InternalDestructor();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     List<SkinVertexWeight> m_lstSkinWeights;
     int m_nSkinWeightOffset;
@@ -815,6 +825,8 @@ public:
                                float fRadius, List<int>& lstTriangles);
     void InternalParseField(char* szField);
     void CreateCPUData();
+    void InternalDestructor();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     AABB* m_pAABBTree;
     List<Vector> m_lVertices;
@@ -870,6 +882,9 @@ public:
     void InternalCreateProcessedVertices();
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
+    void InternalDestructor();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
+    void ReleaseVertexBuffer(unsigned long);
 
     static const float cm_fBBoxOverflow;
 
@@ -907,6 +922,8 @@ public:
     void EnableSplines(bool bEnable);
     bool IsAdditiveBlend();
     bool IsSplines();
+    void InternalDestructor();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     Vector* m_pVertexPositions;
     float* m_pTextureCoordinates;
@@ -927,6 +944,7 @@ public:
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     float m_fLength;
     float m_fMass;
@@ -987,6 +1005,7 @@ public:
     MdlNodeCamera(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
 };
 
@@ -997,6 +1016,7 @@ public:
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
     static Gob* CreateReferenceObject(MdlNode* pNode);
+    void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
 
     char m_sRefModel[32];
     BOOL m_bReattachable;
@@ -1035,6 +1055,8 @@ public:
     void ControlBase(Part* pPart, float fTime, float fPreviousTime, float fBlend);
     void ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
     void Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
+    void ControlMdlNodeEmitter(Part*, float, float, float);
+    void InternalDestructor();
 
     int m_nAnimatedNodeType;
     List<GenericController> m_lControllers;
@@ -1113,6 +1135,8 @@ public:
     virtual bool IsRenderable();
     virtual void Draw(bool bRenderChildren) {}
     virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
+    void BeginVertexAccess();
+    void EndVertexAccess();
 
 };
 
@@ -1292,6 +1316,7 @@ public:
     void AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep);
     void AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce);
     static void AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation);
+    void SortColliders(List<PartCollision*>&, const Vector&);
 
     List<PartCollision*> m_lColliders;
     float m_fDampening;
@@ -1574,6 +1599,14 @@ public:
     void RemoveAddInAnimationModel(int nIndex);
     void AnimateAnimRuns(float fTimeStep, bool bAnimateRuns, bool bAnimateHierarchy);
     bool HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLensFlare, CHitInfo* pInfo);
+    bool CheckEvent(float fTime, bool bForce);
+    void DoFirstAnimation();
+    int MaterialInUse(Part*, CBaseMaterial*);
+    void Reset();
+    float SetAnimationPercentage(char* sName, float fPercentage);
+    float SetAnimationTime(char* sName, float fTime);
+    void SetProcessFlag();
+    int UpdateAnimationCaches(bool, bool);
 
     unsigned int m_nObjectFlags;
     float m_fDistance;

@@ -63,6 +63,7 @@ public:
 
     void SetHighlighted(bool bHighlighted, float fOffset, bool bReverse);
     void Decompose(List<int> lstIndices);
+    void SetHighlightColor(const Vector& vColor, float fAlpha);
 };
 
 extern MdlNodeTrigger global_nodetrigger;

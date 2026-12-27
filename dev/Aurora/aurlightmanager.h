@@ -59,6 +59,7 @@ public:
     Vector GetAmbientLightAtPosition(const Vector& vPosition, BOOL bDynamicOnly);
     void GetDiffuseLightColors(int nLights, Vector* pColors);
     void SetupVertexProgramLightShaderConstants(int nLights, bool bWorldSpace, bool bSkipAmbient);
+    static char* SetupVertexProgramLights(char* sProgram, int nLights, bool bWorldSpace);
 
     float m_fFadeRate;
     bool m_bChanged;

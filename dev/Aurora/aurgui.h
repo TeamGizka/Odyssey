@@ -143,6 +143,7 @@ public:
     void SetupDrawingVertices(RenderVertexVT* pVertices, int& nVertices, int* pnCorners,
                               float fX, float fY, float fWidth, float fHeight,
                               float fTilesX, float fTilesY, bool bSplitHalves, bool bBuffered);
+    void FinishDrawingTransforms();
 
     CBaseMaterial m_cMaterial;
     int m_nImageWidth;
@@ -388,6 +389,8 @@ public:
     static void CleanFontManager();
     static void ForceAsynchReadsToFinish();
     bool ForceLoad();
+    int GetCharacterWidth(wchar_t, int);
+    int GetSubStringPixelWidth(wchar_t*, wchar_t*);
 
     static CCacheFontManager* m_cCacheFontManager;
 

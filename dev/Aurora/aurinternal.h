@@ -52,6 +52,7 @@ public:
     virtual void RestoreDesktopDisplayMode();
     virtual void RestoreAuroraDisplayMode();
     virtual int ResetGammaRamp(float fGamma, BOOL bSaveGamma);
+    static void DestroyCAuroraInstance();
     virtual int GetGLContext()
     {
         return 0;

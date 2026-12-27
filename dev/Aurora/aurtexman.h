@@ -281,6 +281,13 @@ public:
     unsigned char* LoadImageA();
     void ParseField(char* sField);
     void Init(char* sName);
+    void AsShadowMap();
+    void CalculateHashID();
+    int CanDownSampleFurther();
+    void CheckAttributes();
+    void DownSample();
+    void GetMemoryUsage(TEXTUREMEMORYSTATS* pStats);
+    void SetNewDownSampleLevel(int nLevels);
 
     static List<CAurTextureBasic*> m_OrderedTextureList;
     static List<CAurTextureBasic*> m_StaticTextureList;

@@ -24,6 +24,10 @@ public:
     void Enable();
     bool CreateDeviceShaderFromAssembled(void* pData, int nSize);
     void DestroyDeviceShader();
+    void CreateDeviceShaderFromAscii();
+    void FindNumberOfAllowedLights(bool);
+    int GetBoneNumberForStartingConstant(int);
+    void SetScreenSpaceTransformConstants(const float*, const float*);
 
     static bool cm_bScreenSpaceShaders;
     static bool cm_bAllowVertexProgramCaching;
@@ -140,6 +144,11 @@ public:
     VertexProgram* GetFixedFunctionShader(MdlNodeTriMesh* pNode);
     void DestroyShaders();
     void Initialize();
+    void CalculateChecksums(const char*, List<int>&);
+    int GetVersionNumber();
+    void ResetShaders();
+    int VersionNumberMatches(int);
+    int WriteShaders(const char*);
 
     VertexProgram* m_apPrograms[NUM_VERTEX_PROGRAMS];
     bool m_bInitialized;
