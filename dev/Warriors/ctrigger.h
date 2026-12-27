@@ -125,6 +125,7 @@ public:
     void AddToRender();
     void OnEnterAreaTransition();
     void OnEnterTrap(BOOL bForce);
+    void OnExitTrap(CObjectId oidExited) {}
     int GetMissionGroup(const CExoString& sFromArea, const CExoString& sToArea);
     BOOL IsExitable(const CObjectId& oidObject);
     BOOL IsEnterable(const CObjectId& oidObject);
@@ -206,7 +207,6 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
 //
 //
 //
