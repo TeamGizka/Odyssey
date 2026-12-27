@@ -1962,7 +1962,7 @@ void Gob::Render()
                                            m_vRimLightPosition.m_fZ, 1.0f);
         float fExternalSpeed = TextureController::externalspeed;
         TextureController::externalspeed = m_fAnimationSpeed;
-        if (m_nMotionTrailFrame > 0)
+        if (m_nMotionTrailFrame >= 0 && m_nMotionTrailFrame > 0)
         {
             float fModAlpha = m_fModAlpha;
             D3DRender::SetDepthMask(FALSE);
