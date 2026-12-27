@@ -1045,30 +1045,30 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
                 lCreatures.Add(nIndex);
         }
     }
-//
     m_bFlipped = m_lAreas[m_nPlayerArea]->m_bFlipped;
+    int nNumNotes = lWaypoints.GetSize() + lCreatures.GetSize();
     m_nNumWaypointNotes = lWaypoints.GetSize();
-    m_lMapNotes.SetSize(lWaypoints.GetSize() + lCreatures.GetSize());
+    m_lMapNotes.SetSize(nNumNotes);
     unsigned int nNote;
     for (nNote = 0; nNote < (unsigned int)lWaypoints.GetSize(); nNote++)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
-        if (pObject->AsCWaypoint()->GetMapNoteDisplay())
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
+        if (!pObject->AsCWaypoint()->GetMapNoteDisplay())
         {
-//
-            m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-            m_lMapNotes[nNote].SetUserData(lWaypoints[nNote]);
-            CGuiExtent cExtent = m_lblMapNote.m_cExtent;
-            cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fX;
-            cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fY;
-            cExtent = ConvertAreaToScreen(cExtent);
-            m_lMapNotes[nNote].SetExtent(cExtent);
-            CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
-            if (cIcon.GetLength() <= 0)
-                cIcon = "ui_mp_reg";
-            m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage(cIcon);
-            AddControl(&m_lMapNotes[nNote]);
+            continue;
         }
+        m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
+        m_lMapNotes[nNote].SetUserData(lWaypoints[nNote]);
+        CGuiExtent cExtent = m_lblMapNote.m_cExtent;
+        cExtent.m_nLeft = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fX;
+        cExtent.m_nTop = (int)pObject->AsCWaypoint()->m_cPositional.m_vPosition.m_fY;
+        cExtent = ConvertAreaToScreen(cExtent);
+        m_lMapNotes[nNote].SetExtent(cExtent);
+        CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
+        if (cIcon.GetLength() <= 0)
+            cIcon = "ui_mp_reg";
+        m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage(cIcon);
+        AddControl(&m_lMapNotes[nNote]);
     }
     for (nNote = 0; nNote < (unsigned int)lCreatures.GetSize(); nNote++)
     {
