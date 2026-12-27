@@ -406,63 +406,63 @@ Vector& CMGObject::GetWeaponHook(CMGWeaponId eWeaponId, int nHook)
 // PC 0x00685FC0
 bool CMGObject::TakeDamage(int nDamage)
 {
+    bool bResult;
     if (m_nMaxDamage == MGOBJECT_INDESTRUCTIBLE)
     {
-        return false;
+        bResult = false;
     }
-
-    m_nDamage += nDamage;
-    if (m_nDamage >= m_nMaxDamage)
+    else
     {
-        m_cSoundCue.Stop(TRUE);
-        g_pExoSound->Play3DCue(&m_cSoundCue, m_sDeathSound, GetPosition(), 0xFFFFFFFF);
-        if (m_pDoneSpawnCallBack != NULL)
+        m_nDamage += nDamage;
+        if (m_nDamage >= m_nMaxDamage)
         {
-            m_pModel->DeregisterStringCallback(m_pDoneSpawnCallBack);
-            m_pDoneSpawnCallBack = NULL;
-        }
-        if (m_cResRef == "C_SiegeSAM_")
-        {
-            m_pModel->PlayAnimation("die", 0.66f, 1, 0.0f, -1.0f, NULL);
-            m_nState = MGOBJECT_STATE_DYING;
-        }
-        else
-        {
-            m_pModel->DeleteLocalMaterial();
-            if (!m_pModel->PlayAnimation("die", 1.0f, 1, 0.0f, -1.0f, NULL))
+            m_cSoundCue.Stop(TRUE);
+            g_pExoSound->Play3DCue(&m_cSoundCue, m_sDeathSound, GetPosition(), 0xFFFFFFFF);
+            if (m_pDoneSpawnCallBack != NULL)
             {
-                Deactivate();
+                m_pModel->DeregisterStringCallback(m_pDoneSpawnCallBack);
+                m_pDoneSpawnCallBack = NULL;
+            }
+            if (m_cResRef == "C_SiegeSAM_")
+            {
+                m_pModel->PlayAnimation("die", 0.66f, 1, 0.0f, -1.0f, NULL);
+                m_nState = MGOBJECT_STATE_DYING;
             }
             else
             {
-                m_nState = MGOBJECT_STATE_DYING;
+                m_pModel->DeleteLocalMaterial();
+                if (!m_pModel->PlayAnimation("die", 1.0f, 1, 0.0f, -1.0f, NULL))
+                {
+                    Deactivate();
+                }
+                else
+                {
+                    m_nState = MGOBJECT_STATE_DYING;
+                }
             }
+            bResult = true;
         }
-        return true;
-    }
+        else
+        {
+            int nDamageLevel = (int)((float)m_nDamage / (float)m_nMaxDamage * 100.0f) / 25;
+            if (nDamageLevel != m_nDamageLevel)
+            {
+                s_sDamageAnimation[7] = '0' + nDamageLevel;
+                m_pModel->PlayAnimation(s_sDamageAnimation, 1.0f, 1, 0.0f, -1.0f, NULL);
+                m_nDamageLevel = nDamageLevel;
+            }
 
-    int nDamageLevel = (int)((float)m_nDamage / (float)m_nMaxDamage * 100.0f) / 25;
-    if (nDamageLevel != m_nDamageLevel)
-    {
-        s_sDamageAnimation[7] = '0' + nDamageLevel;
-        m_pModel->PlayAnimation(s_sDamageAnimation, 1.0f, 1, 0.0f, -1.0f, NULL);
-        m_nDamageLevel = nDamageLevel;
+            if ((!IsProjectile() || IsShield()) && !(m_cResRef == "MG_095_SpiritS"))
+            {
+                m_nFlashTime = 2;
+                m_pModel->SetLocalMaterial("om_MGFlash");
+            }
+            bResult = false;
+        }
     }
-
-    if ((!IsProjectile() || IsShield()) && !(m_cResRef == "MG_095_SpiritS"))
-    {
-        m_nFlashTime = 2;
-        m_pModel->SetLocalMaterial("om_MGFlash");
-    }
-    return false;
+    return bResult;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
