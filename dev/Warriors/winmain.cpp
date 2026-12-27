@@ -253,6 +253,11 @@ void SetAurora2daData()
     delete[] pbWalkable;
 }
 
+static inline BOOL GetPauseRequested(CAppBase* pAppBase)
+{
+    return pAppBase->m_bPauseRequested;
+}
+
 // PC 0x004A3A40
 void PlayGame()
 {
@@ -487,10 +492,11 @@ Failed:
             continue;
         }
 
-        if (g_pAppBase->m_bPauseRequested != g_pAppBase->m_bGamePaused)
+        if (GetPauseRequested(g_pAppBase) != g_pAppBase->GetGamePaused())
         {
-            g_pAppBase->SetGamePaused(g_pAppBase->m_bPauseRequested, g_pAppBase->m_bUnpauseRequested);
-            g_pAppBase->m_bPauseRequested = g_pAppBase->m_bGamePaused;
+            BOOL bUnpause = g_pAppBase->m_bUnpauseRequested;
+            g_pAppBase->SetGamePaused(g_pAppBase->m_bPauseRequested, bUnpause);
+            g_pAppBase->m_bPauseRequested = g_pAppBase->GetGamePaused();
         }
         AurIncrementGlobalFrameCounter();
         BOOL bDrawScene = CPreventGameFromDrawing::m_nReferences == 0;
@@ -522,7 +528,7 @@ Failed:
         {
             if (!WindowActive)
             {
-                if ((g_pAppBase->m_pGuiManager->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->m_bGamePaused)
+                if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->m_bGamePaused)
                 {
                     OutputDebugString("SETTING COMBAT PAUSE BECAUSE WINDOW ISN'T ACTIVE!\n");
                     g_pAppBase->SetCombatPaused(TRUE, FALSE);
