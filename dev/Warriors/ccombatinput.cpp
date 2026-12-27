@@ -453,28 +453,22 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     {
         BOOL bMoveX = FALSE;
         BOOL bMoveY = FALSE;
-        if (bTurnedCamera)
+        if (bTurnedCamera && nAction == COMBATACTION_MOVE_X)
         {
-            if (nAction == COMBATACTION_MOVE_X)
-            {
-                bMoveY = TRUE;
-            }
-            else if (nAction == COMBATACTION_MOVE_Y)
-            {
-                pTrigger[nAction].m_fValue = -pTrigger[nAction].m_fValue;
-                bMoveX = TRUE;
-            }
+            bMoveY = TRUE;
         }
-        else
+        else if (!bTurnedCamera && nAction == COMBATACTION_MOVE_Y)
         {
-            if (nAction == COMBATACTION_MOVE_Y)
-            {
-                bMoveY = TRUE;
-            }
-            else if (nAction == COMBATACTION_MOVE_X)
-            {
-                bMoveX = TRUE;
-            }
+            bMoveY = TRUE;
+        }
+        else if (!bTurnedCamera && nAction == COMBATACTION_MOVE_X)
+        {
+            bMoveX = TRUE;
+        }
+        else if (bTurnedCamera && nAction == COMBATACTION_MOVE_Y)
+        {
+            pTrigger[nAction].m_fValue = -pTrigger[nAction].m_fValue;
+            bMoveX = TRUE;
         }
         if (bMoveX)
         {
@@ -865,8 +859,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 if (nState > 0 && E3 != 1 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) && g_bDebugPanel)
                 {
                     g_pAppBase->GetGuiManager()->OpenDebugPanel(NULL);
-                    g_pAppBase->m_bPauseRequested = TRUE;
-                    g_pAppBase->m_bUnpauseRequested = FALSE;
+                    g_pAppBase->RequestPause();
                 }
                 break;
             case COMBATACTION_FIRST_PERSON:
@@ -921,14 +914,14 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     case CHI_MODE_FOCUS:
                         if (nState == COMBATINPUT_PRESS)
                         {
-                            int nQuanta = m_pCombat->m_pCombatStyles->GetStyleTree()->GetStyleGroup(pPlayer->GetCurrentStyle())->m_nChargeQuanta;
+                            int nQuanta = m_pCombat->GetCombatStyles()->GetStyleTree()->GetStyleGroup(pPlayer->GetCurrentStyle())->m_nChargeQuanta;
                             if (pPlayer->GetStatus(STATUS_FOCUS_START))
                             {
                                 if (pPlayer->GetChi() >= nQuanta * 2)
                                 {
                                     pPlayer->SetStatus(STATUS_FOCUS_START, FALSE, -1, 2.0f);
                                     pPlayer->SetStatus(STATUS_FOCUS_LOOP, TRUE, -1, 2.0f);
-                                    pPlayer->m_fChiCharge = (float)(pPlayer->GetChiCharge() + nQuanta);
+                                    pPlayer->m_fChiCharge = (float)pPlayer->GetChiCharge() + nQuanta;
                                 }
                             }
                             else if (pPlayer->GetStatus(STATUS_FOCUS_LOOP))
@@ -937,7 +930,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                                 {
                                     pPlayer->SetStatus(STATUS_FOCUS_LOOP, FALSE, -1, 2.0f);
                                     pPlayer->SetStatus(STATUS_FOCUS_END, TRUE, -1, 2.0f);
-                                    pPlayer->m_fChiCharge = (float)(pPlayer->GetChiCharge() + nQuanta);
+                                    pPlayer->m_fChiCharge = (float)pPlayer->GetChiCharge() + nQuanta;
                                 }
                             }
                             else if (!pPlayer->GetStatus(STATUS_FOCUS_END))
