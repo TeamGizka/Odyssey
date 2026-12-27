@@ -1255,6 +1255,13 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
     InsertModel(pModel);
     return pModel;
 }
+static inline void ReadDataSize(void* pModelResource, unsigned int& nSize)
+{
+    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
+    nSize = *(unsigned int*)pData;
+    AurResFreeDataBytes(pModelResource, pData);
+}
+
 // PC 0x00628D30
 MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
                                   bool bLite, const char* sName)
@@ -1266,15 +1273,9 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     }
     m_nModelDataSize = *(unsigned int*)pData;
     AurResFreeDataBytes(pModelResource, pData);
-    pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    m_nVertexDataSize = *(unsigned int*)pData;
-    AurResFreeDataBytes(pModelResource, pData);
-    pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    m_nPushBufferDataSize = *(unsigned int*)pData;
-    AurResFreeDataBytes(pModelResource, pData);
-    pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
-    m_nExtraDataSize = *(unsigned int*)pData;
-    AurResFreeDataBytes(pModelResource, pData);
+    ReadDataSize(pModelResource, m_nVertexDataSize);
+    ReadDataSize(pModelResource, m_nPushBufferDataSize);
+    ReadDataSize(pModelResource, m_nExtraDataSize);
 
     pData = AurResGetDataBytes(m_nModelDataSize, pModelResource);
     unsigned char* pModelData = new unsigned char[m_nModelDataSize];
