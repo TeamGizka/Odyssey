@@ -951,10 +951,10 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
         {
             CSoundProperties* pProperties = m_pData->m_lProperties[k];
             unsigned int nFlags = pProperties->m_b3D ? 2 : 1;
-            for (int j = 0; j < pProperties->m_nNumWaves; j++)
+            for (i = 0; (int)i < pProperties->m_nNumWaves; i++)
             {
-                CWaveBankData* pWaveBankData = pProperties->m_pWaves[j].m_pWaveBankData;
-                unsigned int nWave = pProperties->m_pWaves[j].m_nWave;
+                CWaveBankData* pWaveBankData = pProperties->m_pWaves[i].m_pWaveBankData;
+                unsigned int nWave = pProperties->m_pWaves[i].m_nWave;
                 if (pWaveBankData->m_bStreamed != true && pWaveBankData->m_nNumWaves > nWave && pWaveBankData->m_pWaves[nWave].m_nSound == SOUND_INVALID)
                 {
                     pWaveBankData->m_pWaves[nWave].m_nSound = SOUNDAPI_Load(pWaveBankData->m_pWaves[nWave].m_szFileName, nFlags, BANK_SOUND_DUPLICATES, true);
