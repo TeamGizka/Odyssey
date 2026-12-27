@@ -197,9 +197,9 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
     int nFace = hitInfo.m_nHitFace;
     if (nFace == -1)
     {
-        Vector vOffset = normalize(vDirection);
-
-        vOffset *= 0.001f;
+        Vector vNormal = normalize(vDirection);
+        vNormal *= 0.001f;
+        const Vector& vOffset = vNormal;
         vTop += vOffset;
         vBottom += vOffset;
         if (bWalkable || bDrivable)
@@ -261,7 +261,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
                             if (s_cWalkHitInfo.m_vHitPosition.m_fZ > hitInfo.m_vHitPosition.m_fZ &&
                                 pPlaceable->m_pPlaceableMesh->GetActiveMesh()->TriangleIsWalkable(s_cWalkHitInfo.m_nFace))
                             {
-                                *ppMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
+                                *ppMesh = pPlaceable->GetSurfaceMesh()->GetActiveMesh();
                                 nFace = s_cWalkHitInfo.m_nFace;
                                 bFound = true;
                             }
@@ -269,7 +269,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
                         else
                         {
                             nFace = s_cWalkHitInfo.m_nFace;
-                            *ppMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
+                            *ppMesh = pPlaceable->GetSurfaceMesh()->GetActiveMesh();
                             bFound = true;
                         }
                     }
