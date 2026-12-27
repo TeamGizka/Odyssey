@@ -715,7 +715,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
 // PC 0x00411380
 Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover)
 {
-    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
+    CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
     Vector vDifference = vAwayFrom - vStart;
     float fOriginalDistance = magnitude(vDifference);
     vDifference.m_fZ = 0.0f;
@@ -725,15 +725,12 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
     for (int nDirection = 0; nDirection < AWAY_DIRECTION_COUNT; nDirection++)
     {
         float fAngle = nDirection * AREA_AWAY_ANGLE_STEP;
-        double fSin = sin(fAngle);
-        double fCos = cos(fAngle);
-        Vector vRotated(fCos * vDirection.m_fX + fSin * vDirection.m_fY, fCos * vDirection.m_fY - fSin * vDirection.m_fX, 0.0f);
-        Vector vMove = vRotated * fRange;
+        Vector vRotated((float)(cos(fAngle) * vDirection.m_fX + sin(fAngle) * vDirection.m_fY), (float)(cos(fAngle) * vDirection.m_fY - sin(fAngle) * vDirection.m_fX), 0.0f);
 
-        Vector vCandidate = vStart + vMove;
+        Vector vCandidate = vStart + vRotated * fRange;
 
         if (magnitude(vAwayFrom - vCandidate) < fRange)
-            vCandidate = vCandidate + vMove;
+            vCandidate = vCandidate + vRotated * fRange;
 
         int nCell = pGrid->GetCellAtPoint(vCandidate.m_fX, vCandidate.m_fY, FALSE);
         if (nCell == -1 || pGrid->m_pCosts[nCell] == PATH_COST_INVALID || pGrid->m_pCosts[nCell] == PATH_COST_BLOCKED ||
