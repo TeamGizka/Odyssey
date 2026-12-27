@@ -139,8 +139,7 @@ void CAurTriangleBin::CreateArrays()
         m_pVertices = 0;
         D3DRender::DeletePool(GetVertexPool());
         m_nVertexPool = (unsigned long)-1;
-        unsigned long nTexturePool = m_nTexturePool;
-        D3DRender::DeletePool(nTexturePool);
+        D3DRender::DeletePool(GetTexturePool());
         m_nTexturePool = (unsigned long)-1;
         return;
     }
@@ -236,12 +235,10 @@ void CAurTriangleBin::CreateArrays()
             if (m_nFlags & MULTI_TEXTURE)
             {
                 RenderVertexT* pLightMap = (RenderVertexT*)pNode->m_lTextureCoordinates.m_pList;
-                vLightMap = Vector(pLightMap[pFace->m_anVertexIndices[0]].u, pLightMap[pFace->m_anVertexIndices[0]].v, 0.0f) *
-                                vBarycentric.m_fX +
-                            Vector(pLightMap[pFace->m_anVertexIndices[1]].u, pLightMap[pFace->m_anVertexIndices[1]].v, 0.0f) *
-                                vBarycentric.m_fY +
-                            Vector(pLightMap[pFace->m_anVertexIndices[2]].u, pLightMap[pFace->m_anVertexIndices[2]].v, 0.0f) *
-                                vBarycentric.m_fZ;
+                Vector vLight0(pLightMap[pFace->m_anVertexIndices[0]].u, pLightMap[pFace->m_anVertexIndices[0]].v, 0.0f);
+                Vector vLight1(pLightMap[pFace->m_anVertexIndices[1]].u, pLightMap[pFace->m_anVertexIndices[1]].v, 0.0f);
+                Vector vLight2(pLightMap[pFace->m_anVertexIndices[2]].u, pLightMap[pFace->m_anVertexIndices[2]].v, 0.0f);
+                vLightMap = vLight0 * vBarycentric.m_fX + vLight1 * vBarycentric.m_fY + vLight2 * vBarycentric.m_fZ;
             }
             float fRandom = rand() * (1.0f / 32768.0f);
             int nKind = 0;
@@ -346,8 +343,7 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
         }
     }
-    unsigned long nTexturePool = m_nTexturePool;
-    D3DRender::UnlockPool(nTexturePool);
+    D3DRender::UnlockPool(GetTexturePool());
     m_nFlags |= GRASS_POLYS_BUILT;
     memcpy(D3DRender::LockPool(m_nVertexPool, 0, 0, D3DLOCK_DISCARD), m_pVertices, m_nTriangles * 6 * sizeof(Vector));
     D3DRender::UnlockPool(m_nVertexPool);
