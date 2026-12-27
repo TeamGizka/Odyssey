@@ -593,17 +593,17 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                 pSource = this;
             }
 
-            if (pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bSlowMode, nResult))
+            if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bSlowMode, nResult))
+            {
+                pCue->Init();
+            }
+            else
             {
                 pCue->m_pCue = pPCCue;
                 SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
                 AddSoundCue(pCue);
                 pCue->m_bPlaying = TRUE;
                 pVOSoundBank->m_nReferences++;
-            }
-            else
-            {
-                pCue->Init();
             }
         }
         }
