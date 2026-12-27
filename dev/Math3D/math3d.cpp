@@ -119,10 +119,7 @@ bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadiu
 // PC 0x005C0960
 float fastmag(const Vector& vector)
 {
-    float fX = vector.m_fX;
-    float fY = vector.m_fY;
-    float fZ = vector.m_fZ;
-    return (float)fastsqrt(fX * fX + fY * fY + fZ * fZ);
+    return (float)fastsqrt(magnitudesqr(vector));
 }
 // PC 0x005C09A0
 float magnitude(const Vector& vector)
