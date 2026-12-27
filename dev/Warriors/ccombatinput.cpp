@@ -51,6 +51,8 @@
 #define ACTIVE_BUTTON_SPECIAL           0x1
 #define ACTIVE_BUTTON_START             0x2
 #define ACTIVE_BUTTON_ATTACK            0x4
+#define ACTIVE_BUTTON_HEAL              0x8
+#define ACTIVE_BUTTON_CHI               0x10
 
 // The bits of the moves the buttons ask for
 #define MOVE_INPUT_SPECIAL              0x1
@@ -665,7 +667,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case COMBATACTION_HEAL:
-                if (GetButtonActiveState(ACTIVE_HEAL))
+                if (m_nActiveButtons & ACTIVE_BUTTON_HEAL)
                 {
                     if (nState == COMBATINPUT_PRESS || nState == COMBATINPUT_HOLD || nState == -COMBATINPUT_HOLD)
                     {
@@ -886,7 +888,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
                 break;
             case COMBATACTION_CHI:
-                if (GetButtonActiveState(ACTIVE_CHI) && !pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED) && !g_pAppBase->m_bCombatPaused)
+                if ((m_nActiveButtons & ACTIVE_BUTTON_CHI) && !pPlayer->GetStatus(STATUS_STUNT_MODEL_LOADED) && !g_pAppBase->m_bCombatPaused)
                 {
                     switch (pPlayer->m_nChiMode)
                     {
