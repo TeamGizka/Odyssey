@@ -7240,7 +7240,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                     CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
                     if (!pEvent->GetInteger(0))
                     {
-                        if (GetCGameObject_AI()->m_pVOSoundBank && !GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
+                        if (GetVOSoundBank() && !GetVOSoundBank()->IsPrepared())
                         {
                             if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
                             {
@@ -7261,7 +7261,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 //
                     else if (pCaller)
                     {
-                        if (pCaller->GetCGameObject_AI()->m_pVOSoundBank && !pCaller->GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
+                        if (pCaller->GetVOSoundBank() && !pCaller->GetVOSoundBank()->IsPrepared())
                         {
                             if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
                             {
@@ -7296,7 +7296,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 }
                 break;
             case SCRIPTEVENT_TYPE_ONELINER:
-                if (GetCGameObject_AI()->m_pVOSoundBank && !GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
+                if (GetVOSoundBank() && !GetVOSoundBank()->IsPrepared())
                 {
                     if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
                     {
