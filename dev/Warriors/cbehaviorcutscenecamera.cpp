@@ -1628,7 +1628,10 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
         fPan = -fPan;
     }
     float fHalfAngle = (fAngle * DEG_TO_RAD) * 0.5f;
-    vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * sin(fHalfAngle), vUp.m_fY * sin(fHalfAngle), vUp.m_fZ * sin(fHalfAngle)) * vOffset;
+    float fY = (float)sin(fHalfAngle);
+    float fX = (float)sin(fHalfAngle);
+    float fZ = (float)sin(fHalfAngle);
+    vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * fX, vUp.m_fY * fY, vUp.m_fZ * fZ) * vOffset;
     if (nShotType == 0)
     {
         if (nShotLength < 3)

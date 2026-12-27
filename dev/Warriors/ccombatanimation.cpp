@@ -575,10 +575,13 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
         }
         if (!m_pCreature->GetStatus(STATUS_BLOCKING))
         {
-            if ((g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
+            unsigned int nButtons = g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons;
+            if ((nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
             {
                 m_pCreature->SetBlockAnimation(BLOCK_ANIMATION);
-                g_pAppBase->m_pCombat->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
+                CCombat* pCombat = g_pAppBase->GetCombat();
+                CCreature* pCreature = m_pCreature;
+                pCombat->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, pCreature);
             }
         }
         else if (!(g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTON))
