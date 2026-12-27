@@ -1737,18 +1737,17 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
     {
         if (m_pPostProcess == 0)
             m_pPostProcess = new MdlNodeTriMesh_PostProcess;
-        MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
-        List<Vector>& lstPositions = pPostProcess->m_lPositions;
-        List<Vector>& lstTextureCoordinates0 = pPostProcess->m_lTextureCoordinates0;
-        List<Vector>& lstTextureCoordinates1 = pPostProcess->m_lTextureCoordinates1;
-        List<Vector>& lstTextureCoordinates2 = pPostProcess->m_lTextureCoordinates2;
-        List<Vector>& lstTextureCoordinates3 = pPostProcess->m_lTextureCoordinates3;
-        List<Vector>& lstColors = pPostProcess->m_lColors;
-        List<float>& lstVertexAlphas = pPostProcess->m_lVertexAlphas;
-        List<MaxFace_PostProcess>& lstFaces = pPostProcess->m_lFaces;
-        List<Vector>& lstTexIndices1 = pPostProcess->m_lTexIndices1;
-        List<Vector>& lstTexIndices2 = pPostProcess->m_lTexIndices2;
-        List<Vector>& lstTexIndices3 = pPostProcess->m_lTexIndices3;
+        List<Vector>& lstPositions = m_pPostProcess->m_lPositions;
+        List<Vector>& lstTextureCoordinates1 = m_pPostProcess->m_lTextureCoordinates1;
+        List<Vector>& lstTextureCoordinates0 = m_pPostProcess->m_lTextureCoordinates0;
+        List<Vector>& lstTextureCoordinates2 = m_pPostProcess->m_lTextureCoordinates2;
+        List<Vector>& lstTextureCoordinates3 = m_pPostProcess->m_lTextureCoordinates3;
+        List<Vector>& lstColors = m_pPostProcess->m_lColors;
+        List<float>& lstVertexAlphas = m_pPostProcess->m_lVertexAlphas;
+        List<MaxFace_PostProcess>& lstFaces = m_pPostProcess->m_lFaces;
+        List<Vector>& lstTexIndices1 = m_pPostProcess->m_lTexIndices1;
+        List<Vector>& lstTexIndices2 = m_pPostProcess->m_lTexIndices2;
+        List<Vector>& lstTexIndices3 = m_pPostProcess->m_lTexIndices3;
 
         if (stricmp("verts", firstword(sField)) == 0)
             Parse<Vector>(sField + 5, lstPositions);
@@ -1819,8 +1818,8 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
                     for (int i = 0; i < lstTextureCoordinates1.m_nCount; ++i)
                     {
                         lstTextureCoordinates1[i] = (float)lstOffsets[i * 4] * lstTextureCoordinates1[i];
-                        lstTextureCoordinates1[i].m_fX = lstTextureCoordinates1[i].m_fX + lstOffsets[i * 4 + 1];
-                        lstTextureCoordinates1[i].m_fY = lstTextureCoordinates1[i].m_fY + lstOffsets[i * 4 + 2];
+                        lstTextureCoordinates1[i].m_fX += lstOffsets[i * 4 + 1];
+                        lstTextureCoordinates1[i].m_fY += lstOffsets[i * 4 + 2];
                         lstTextureCoordinates1[i] /= (float)lstOffsets[i * 4 + 3];
                     }
                 }
