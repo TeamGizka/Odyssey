@@ -414,16 +414,11 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
 //
 //
 //
-//
-//
-//
-//
-//
 // PC 0x0045F7B0
 int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
 {
     int nCount = 0;
-    float fRangeSquared = (fRange * fRange);
+    float fRangeSquared = fRange * fRange;
 
     if (!ppList)
     {
@@ -435,7 +430,12 @@ int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CO
     for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
     {
         CGameObject* pObject = m_pObjects[nObject];
+        BOOL bValid = TRUE;
         if ((pObject->GetId().m_nId & CObjectId::MASK_DELETED) || (bUpdateable && !pObject->IsActive()))
+        {
+            bValid = FALSE;
+        }
+        if (!bValid)
         {
             continue;
         }
