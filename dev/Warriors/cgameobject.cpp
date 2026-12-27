@@ -166,7 +166,7 @@ void CGameObject::DefaultUpdate()
         if (GetPositional())
         {
             CGameObject_Positional* pPositional = GetCGameObject_Positional();
-            pPositional->m_vLastPosition = pPositional->m_vPosition;
+            pPositional->m_vLastPosition = pPositional->GetPosition();
         }
     }
 }
@@ -678,8 +678,8 @@ void CGameObject::ClearAllEffects()
 
         // The effects a henchman puts on the player stay
         if (AsCPlayerCreature() && pEffect->GetCreator() == AsCPlayerCreature()->GetCurrentHenchmenObjectId() &&
-            (pEffect->m_nType == EFFECT_TYPE_RELEASEPOWERUP || pEffect->m_nType == EFFECT_TYPE_MODSTATOVERTIME ||
-             pEffect->m_nType == EFFECT_TYPE_MODSTYLETYPEDAMAGE))
+            (pEffect->GetType() == EFFECT_TYPE_RELEASEPOWERUP || pEffect->GetType() == EFFECT_TYPE_MODSTATOVERTIME ||
+             pEffect->GetType() == EFFECT_TYPE_MODSTYLETYPEDAMAGE))
         {
             continue;
         }

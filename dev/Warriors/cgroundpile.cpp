@@ -86,7 +86,7 @@ void CGroundPile::SetPositionFar(const Vector& vPosition)
     m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
     if (m_pAnimBase)
     {
-        Vector vNewPosition = m_cPositional.m_vPosition;
+        Vector vNewPosition = m_cPositional.GetPosition();
         m_pAnimBase->SetPositionFar(vNewPosition);
     }
 }
@@ -102,7 +102,7 @@ void CGroundPile::PickUp(CCreature* pCreature)
         for (CInventorySlot* pSlot = m_cInventory.GetFirst(); pSlot; pSlot = m_cInventory.GetNext())
         {
             int nItem = pSlot->GetItemId();
-            unsigned short nCount = pSlot->m_nCount;
+            unsigned short nCount = pSlot->GetCount();
             pCreature->AcquireItem(nItem, nCount, FALSE);
         }
         m_cInventory.RemoveAll();
@@ -346,7 +346,7 @@ BOOL CGroundPile::Activate()
     CExoString sLabel;
     LoadAnimBase(m_sModel.CStr(), 255);
     GetAnimBase()->AttachToScene(pArea->GetScene());
-    SetPositionFar(m_cPositional.m_vPosition);
+    SetPositionFar(m_cPositional.GetPosition());
     m_cPositional.SetOrientation(m_cPositional.GetOrientation());
     EXOASSERTMSG(m_pAnimBase->GetModel(255), "No model for this ground pile. Missing resource?");
     ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("appear", 1.0f, 1, 0.0f, -1.0f, NULL);
@@ -398,7 +398,7 @@ void CGroundPile::Update()
         else
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            float fDistance = magnitude(pPlayer->m_cPositional.m_vPosition - m_cPositional.m_vPosition);
+            float fDistance = magnitude(pPlayer->m_cPositional.GetPosition() - m_cPositional.GetPosition());
             if (m_bActive && pPlayer->GetPersonalSpace() > fDistance)
             {
                 PickUp(pPlayer);
@@ -408,9 +408,9 @@ void CGroundPile::Update()
                 float fGravityRange = m_fGravityRange / (g_pAppBase->GetGameOptions()->GetCombatDifficulty() + 1);
                 if (fDistance < fGravityRange && m_bActive && g_pAppBase->GetWorldTimer()->CompareWorldTimes(nDay, nTime, m_nGravityDay, m_nGravityTime) > 0)
                 {
-                    Vector vDirection = pPlayer->m_cPositional.m_vPosition - m_cPositional.m_vPosition;
+                    Vector vDirection = pPlayer->m_cPositional.GetPosition() - m_cPositional.GetPosition();
                     CMoveDataGroundPile cMoveData(this);
-                    cMoveData.m_vDesiredPosition = pPlayer->m_cPositional.m_vPosition;
+                    cMoveData.m_vDesiredPosition = pPlayer->m_cPositional.GetPosition();
                     cMoveData.SetDesiredVelocity(fastnormalize(vDirection) * (GROUNDPILE_GRAVITY_SPEED - fastmag(vDirection)));
                     cMoveData.m_fTime = g_pAppBase->GetFrameTime();
                     cMoveData.m_pArea = pPlayer->GetArea();

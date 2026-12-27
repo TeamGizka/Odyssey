@@ -958,7 +958,7 @@ bool CMGTrackingProjectile::TakeDamage(int nDamage)
 void CMGTrackingProjectile::FireSideCar(int nWeapon)
 {
     Vector vDirection(0.0f, 1.0f, 0.0f);
-    for (int nHook = 0; nHook < m_lstPrimWeapHooks.m_nCount; nHook++)
+    for (int nHook = 0; nHook < m_lstPrimWeapHooks.GetSize(); nHook++)
     {
         Vector vPosition = ((Part*)m_lstPrimWeapHooks[nHook])->m_vPosition + m_pOwner->GetPosition();
         CMGProjectile* pProjectile = g_pMiniGame->m_cObjManager.AddWeapon(nWeapon, vPosition, MG_TEAM_PLAYER, MG_ELEMENT_NONE);

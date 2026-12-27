@@ -169,7 +169,7 @@ CAurFont::~CAurFont()
 {
     if (m_nLoadedFontIndex >= 0)
     {
-        for (int i = m_nLoadedFontIndex + 1; i < s_LoadedFontList.m_nCount; i++)
+        for (int i = m_nLoadedFontIndex + 1; i < s_LoadedFontList.GetSize(); i++)
         {
             s_LoadedFontList[i]->m_nLoadedFontIndex--;
         }
@@ -199,7 +199,7 @@ CAurFont::CAurFont(char* sFontName)
     m_nPasswordFontIndex = 0;
     m_nRefCount = 0;
     m_pStringInfo = NULL;
-    m_nLoadedFontIndex = s_LoadedFontList.m_nCount;
+    m_nLoadedFontIndex = s_LoadedFontList.GetSize();
     s_LoadedFontList.Add(this);
 }
 
@@ -218,14 +218,14 @@ CAurFont::CAurFont(int nFont, char cPassword)
     }
     m_pStringInfo = NULL;
     m_nRefCount = 0;
-    m_nLoadedFontIndex = s_LoadedFontList.m_nCount;
+    m_nLoadedFontIndex = s_LoadedFontList.GetSize();
     s_LoadedFontList.Add(this);
 }
 
 // PC 0x005DA020
 void AurDeleteAllFonts()
 {
-    for (int i = CAurFont::s_LoadedFontList.m_nCount - 1; i >= 0; i--)
+    for (int i = CAurFont::s_LoadedFontList.GetSize() - 1; i >= 0; i--)
     {
         if (CAurFont::s_LoadedFontList[i])
         {

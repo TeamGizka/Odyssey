@@ -169,7 +169,7 @@ void CPanelModelView::Draw(float fElapsed)
     {
         m_cSceneView.SetEnabledFlag(TRUE);
 
-        CGuiScene* pScene = m_cSceneView.m_pScene;
+        CGuiScene* pScene = m_cSceneView.GetScene();
         if (pScene->GetRooms() == NULL)
         {
             LoadRoom();
@@ -270,14 +270,14 @@ void CPanelModelView::LoadRoom()
         int nAlignment = pPlayer->GetAlignment();
         pPlayer->GetAlignmentGuiRoom(nAlignment).CopyToString(sRoom);
     }
-    m_cSceneView.m_pScene->LoadLayout(sRoom);
+    m_cSceneView.GetScene()->LoadLayout(sRoom);
     m_sRoom = sRoom;
 }
 //
 // PC 0x0056D7E0
 void CPanelModelView::SetupModelInRoom(CExoString sModel)
 {
-    CGuiScene* pScene = m_cSceneView.m_pScene;
+    CGuiScene* pScene = m_cSceneView.GetScene();
 
     m_pRoom = pScene->ActivateCameraParms();
     EXOWARNING(m_pRoom != NULL, "No room with valid camera params (Bad Art)");
@@ -554,19 +554,19 @@ void CPanelModelView::RepositionCamera()
 {
     if (m_pRoom != NULL)
     {
-        m_cSceneView.m_pScene->ActivateCameraParms(m_pRoom);
+        m_cSceneView.GetScene()->ActivateCameraParms(m_pRoom);
     }
 
-    Vector vPosition = m_cSceneView.m_pScene->m_pCamera->GetPosition();
+    Vector vPosition = m_cSceneView.GetScene()->m_pCamera->GetPosition();
     CModelViewData* pModelData = m_pModelData;
     if (pModelData != NULL)
     {
         vPosition.m_fZ += pModelData->m_fOffset;
-        CAurCamera* pCamera = m_cSceneView.m_pScene->m_pCamera;
+        CAurCamera* pCamera = m_cSceneView.GetScene()->m_pCamera;
         float fOffset = pModelData->m_fOffset;
         ((CAurBehaviorCameraFollow*)pCamera->GetBehavior(-1))->m_fMinDistance = fOffset;
     }
-    m_cSceneView.m_pScene->m_pCamera->SetPosition(vPosition);
+    m_cSceneView.GetScene()->m_pCamera->SetPosition(vPosition);
 }
 
 // PC 0x0056DD30

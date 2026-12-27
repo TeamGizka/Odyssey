@@ -1336,7 +1336,7 @@ bool CMGSpiritBossBall::TakeDamage(int nDamage)
 // PC 0x0068D670
 void CMGSpiritBossBall::FirePrimary()
 {
-    for (int nHook = 0; nHook < m_lstPrimWeapHooks.m_nCount; nHook++)
+    for (int nHook = 0; nHook < m_lstPrimWeapHooks.GetSize(); nHook++)
     {
         CMGProjectile* pProjectile = Fire(m_pParams->m_nPrimaryWeapon, MG_WEAPON_PRIMARY, nHook);
         if (pProjectile != NULL)

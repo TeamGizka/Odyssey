@@ -224,7 +224,7 @@ void AurRenderStrings()
         D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
         D3DRender::LoadMatrixIdentity();
         CFCStringBase::SetRenderStates(D3DRender::cm_lpd3dDevice, TRUE);
-        int i = posts.m_nCount;
+        int i = posts.GetSize();
         while (i != 0)
         {
             posts.m_pList[--i]->Post();
@@ -246,7 +246,7 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     m_fTimeRemaining = fDuration;
     m_nColumn = nColumn;
     m_nRow = nRow;
-    int i = posts.m_nCount;
+    int i = posts.GetSize();
     m_nLength = strlen(szString);
     while (i != 0)
     {

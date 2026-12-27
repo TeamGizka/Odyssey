@@ -231,7 +231,7 @@ void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned int nPool)
 
 inline int FindPoolLock(unsigned int nPool)
 {
-    for (int i = 0; i < g_listPoolLock.m_nCount; i++)
+    for (int i = 0; i < g_listPoolLock.GetSize(); i++)
     {
         if (g_listPoolLock[i].m_nPool == nPool)
         {
@@ -402,14 +402,14 @@ int AurDirectX::RequestPoolManager::RequestVertexPool(unsigned int nSize, unsign
             return AUR_POOL_NONE;
         }
     }
-    if (m_lstFreeVertexPools.m_nCount > 0)
+    if (m_lstFreeVertexPools.GetSize() > 0)
     {
-        unsigned int nPool = m_lstFreeVertexPools[m_lstFreeVertexPools.m_nCount - 1];
+        unsigned int nPool = m_lstFreeVertexPools[m_lstFreeVertexPools.GetSize() - 1];
         m_ppVertexPools[nPool] = pBuffer;
         m_ppVertexPoolData[nPool] = (unsigned char*)_aligned_malloc(nSize, 16);
         *pnPool = nPool | AUR_POOL_VERTEX_FLAG;
         m_pnVertexPoolSizes[nPool] = nSize;
-        m_lstFreeVertexPools.DelIndex(m_lstFreeVertexPools.m_nCount - 1);
+        m_lstFreeVertexPools.DelIndex(m_lstFreeVertexPools.GetSize() - 1);
         return *pnPool;
     }
 
@@ -470,10 +470,10 @@ int AurDirectX::RequestPoolManager::RequestIndexPool(unsigned int nSize, unsigne
             return AUR_POOL_NONE;
         }
     }
-    if (m_lstFreeIndexPools.m_nCount > 0)
+    if (m_lstFreeIndexPools.GetSize() > 0)
     {
-        unsigned int nPool = m_lstFreeIndexPools[m_lstFreeIndexPools.m_nCount - 1];
-        m_lstFreeIndexPools.DelIndex(m_lstFreeIndexPools.m_nCount - 1);
+        unsigned int nPool = m_lstFreeIndexPools[m_lstFreeIndexPools.GetSize() - 1];
+        m_lstFreeIndexPools.DelIndex(m_lstFreeIndexPools.GetSize() - 1);
         m_ppIndexPools[nPool] = pBuffer;
         m_pnIndexPoolSizes[nPool] = nSize;
         m_pnMinIndex[nPool] = 0;
@@ -581,7 +581,7 @@ void AurDirectX::RequestPoolManager::DeletePool(unsigned int nPool)
         return;
     }
     int nLock = -1;
-    for (int i = 0; i < g_listPoolLock.m_nCount; i++)
+    for (int i = 0; i < g_listPoolLock.GetSize(); i++)
     {
         if (g_listPoolLock[i].m_nPool == nPool)
         {

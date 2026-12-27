@@ -2789,7 +2789,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_DRIVE)
         {
-            unsigned long nCell = m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.m_vPosition.m_fX, pPlayer->m_cPositional.m_vPosition.m_fY, FALSE);
+            unsigned long nCell = m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.GetPosition().m_fX, pPlayer->m_cPositional.GetPosition().m_fY, FALSE);
             AddObjectToCosts(nCell, PATH_COST_CREATURE, PATH_COST_PLAYER_NEIGHBOUR);
         }
     }
@@ -2809,7 +2809,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                     pCreature->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
                     !pCreature->GetBit(GAMEOBJECT_BIT_NO_COLLIDE))
                 {
-                    unsigned long nCell = m_pGrid->GetCellAtPoint(pCreature->m_cPositional.m_vPosition.m_fX, pCreature->m_cPositional.m_vPosition.m_fY, FALSE);
+                    unsigned long nCell = m_pGrid->GetCellAtPoint(pCreature->m_cPositional.GetPosition().m_fX, pCreature->m_cPositional.GetPosition().m_fY, FALSE);
                     AddObjectToCosts(nCell, PATH_COST_CREATURE_CELL, PATH_COST_CREATURE_NEIGHBOUR);
                 }
             }

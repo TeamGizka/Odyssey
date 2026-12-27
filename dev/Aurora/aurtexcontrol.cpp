@@ -510,9 +510,9 @@ unsigned char* TextureController::Height2Channel(unsigned char* pHeight,
                     int nOffset = nPixel * CHANNEL_BYTE_COUNT + k;
                     fScale = 1.0f;
                     fTranslate = 0.0f;
-                    if (m_lstChannelScale.m_nCount > k)
+                    if (m_lstChannelScale.GetSize() > k)
                         fScale = m_lstChannelScale[k];
-                    if (m_lstChannelTranslate.m_nCount > k)
+                    if (m_lstChannelTranslate.GetSize() > k)
                         fTranslate = m_lstChannelTranslate[k];
                     pResult[nOffset] = 0;
                     if (fScale > 0.0f)
@@ -531,9 +531,9 @@ unsigned char* TextureController::Height2Channel(unsigned char* pHeight,
                     int nOffset = nPixel * nBPP + k;
                     fScale = 1.0f;
                     fTranslate = 0.0f;
-                    if (m_lstChannelScale.m_nCount > k * 2)
+                    if (m_lstChannelScale.GetSize() > k * 2)
                         fScale = m_lstChannelScale[k * 2];
-                    if (m_lstChannelTranslate.m_nCount > k * 2)
+                    if (m_lstChannelTranslate.GetSize() > k * 2)
                         fTranslate = m_lstChannelTranslate[k * 2];
                     pResult[nOffset] = 0;
                     if (fScale > 0.0f)
@@ -545,9 +545,9 @@ unsigned char* TextureController::Height2Channel(unsigned char* pHeight,
                              (unsigned char)(fTranslate * CHANNEL_NIBBLE_MAX)) & CHANNEL_LOW_MASK;
                     fScale = 1.0f;
                     fTranslate = 0.0f;
-                    if (m_lstChannelScale.m_nCount > k * 2 + 1)
+                    if (m_lstChannelScale.GetSize() > k * 2 + 1)
                         fScale = m_lstChannelScale[k * 2 + 1];
-                    if (m_lstChannelTranslate.m_nCount > k * 2 + 1)
+                    if (m_lstChannelTranslate.GetSize() > k * 2 + 1)
                         fTranslate = m_lstChannelTranslate[k * 2 + 1];
                     if (fScale > 0.0f)
                         pResult[nOffset] =
@@ -1164,7 +1164,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelScale.m_nCount == 0)
+            if (m_lstChannelScale.GetSize() == 0)
             {
                 m_lstChannelScale.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1184,7 +1184,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelScale.m_nCount == 0)
+            if (m_lstChannelScale.GetSize() == 0)
             {
                 m_lstChannelScale.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1204,7 +1204,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelScale.m_nCount == 0)
+            if (m_lstChannelScale.GetSize() == 0)
             {
                 m_lstChannelScale.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1224,7 +1224,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelScale.m_nCount == 0)
+            if (m_lstChannelScale.GetSize() == 0)
             {
                 m_lstChannelScale.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1244,7 +1244,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelTranslate.m_nCount == 0)
+            if (m_lstChannelTranslate.GetSize() == 0)
             {
                 m_lstChannelTranslate.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1264,7 +1264,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelTranslate.m_nCount == 0)
+            if (m_lstChannelTranslate.GetSize() == 0)
             {
                 m_lstChannelTranslate.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1284,7 +1284,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelTranslate.m_nCount == 0)
+            if (m_lstChannelTranslate.GetSize() == 0)
             {
                 m_lstChannelTranslate.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)
@@ -1304,7 +1304,7 @@ void TextureController::ParseField(char* sField)
         }
         if (fValue >= 0.0f)
         {
-            if (m_lstChannelTranslate.m_nCount == 0)
+            if (m_lstChannelTranslate.GetSize() == 0)
             {
                 m_lstChannelTranslate.SetSize(DEFAULT_CHANNEL_COUNT);
                 for (int i = 0; i < DEFAULT_CHANNEL_COUNT; i++)

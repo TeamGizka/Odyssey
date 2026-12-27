@@ -78,7 +78,7 @@ void CPanelESRB::ShowLegal()
     m_lblLegal.m_cText.m_cParams.SetStrRef(STRREF_LEGAL);
     m_fPanelTime = 5.0f;
     m_bCanSkip = TRUE;
-    if (g_pAppBase->m_pRebootInfo != NULL && g_pAppBase->m_pRebootInfo->m_nType == REBOOT_TYPE_MINIGAME)
+    if (g_pAppBase->m_pRebootInfo != NULL && g_pAppBase->m_pRebootInfo->GetType() == REBOOT_TYPE_MINIGAME)
     {
         g_pAppBase->RequestCacheList("minigame", NULL);
         g_pExoSound->InitMusic(TRUE);

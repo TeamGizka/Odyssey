@@ -164,7 +164,7 @@ CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
 int CAurMaterialLibrary::FindMaterial(CNodeMaterial* pMaterial, bool& bFound)
 {
     int nLow = 0;
-    int nHigh = m_lstMaterials.m_nCount - 1;
+    int nHigh = m_lstMaterials.GetSize() - 1;
     int nMid = 0;
     while (nLow < nHigh)
     {
@@ -208,7 +208,7 @@ int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound
         return FindMaterial(pMaterial, bFound);
     }
     int nLow = 0;
-    int nHigh = m_lstMaterialsByID.m_nCount - 1;
+    int nHigh = m_lstMaterialsByID.GetSize() - 1;
     int nMid = 0;
     bInMaterials = false;
     while (nLow < nHigh)
@@ -245,7 +245,7 @@ CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
 {
     bool bFound = false;
     bool bInMaterials = false;
-    if (m_lstMaterialsByID.m_nCount > 0 && pMaterial)
+    if (m_lstMaterialsByID.GetSize() > 0 && pMaterial)
     {
         int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
         if (bFound)
@@ -352,8 +352,8 @@ void CAurMaterialLibrary::AddASCIIList()
 // PC 0x005D8900
 void CAurMaterialLibrary::ClearTempASCIIMaterials()
 {
-    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.m_nCount - 1];
-    int i = pList->m_nCount;
+    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.GetSize() - 1];
+    int i = pList->GetSize();
     while (i > 0)
     {
         delete (*pList)[--i];
@@ -372,7 +372,7 @@ CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
 // PC 0x005D8A00
 void CAurMaterialLibrary::RemoveASCIIList()
 {
-    int nLast = m_lstASCIILists.m_nCount;
+    int nLast = m_lstASCIILists.GetSize();
     ClearTempASCIIMaterials();
     delete m_lstASCIILists[nLast - 1];
     m_lstASCIILists.DelIndex(nLast - 1);
@@ -381,7 +381,7 @@ void CAurMaterialLibrary::RemoveASCIIList()
 void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
 {
     int nLow = 0;
-    int nHigh = m_lstMaterials.m_nCount - 1;
+    int nHigh = m_lstMaterials.GetSize() - 1;
     while (nLow < nHigh)
     {
         int nMid = (nLow + nHigh) >> 1;
@@ -408,7 +408,7 @@ void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
 void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
 {
     int nLow = 0;
-    int nHigh = m_lstMaterialsByID.m_nCount - 1;
+    int nHigh = m_lstMaterialsByID.GetSize() - 1;
     while (nLow < nHigh)
     {
         int nMid = (nLow + nHigh) >> 1;
@@ -549,7 +549,7 @@ CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMat
         *pNew = *pMaterial;
         if (GetLocalBinarizeID == 0)
         {
-            unsigned int nID = m_lstMaterialsByID.m_nCount;
+            unsigned int nID = m_lstMaterialsByID.GetSize();
             pNew->m_nMaterialID = nID;
             pAdded = AddByID(pNew, nID);
         }
@@ -581,10 +581,10 @@ CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMat
 // PC 0x005D9140
 CNodeMaterial* CAurMaterialLibrary::GetLocalMaterial(unsigned int nID)
 {
-    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.m_nCount - 1];
+    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.GetSize() - 1];
     if (pList == NULL)
         return NULL;
-    if ((unsigned int)pList->m_nCount <= nID)
+    if ((unsigned int)pList->GetSize() <= nID)
     {
         char sError[512];
         safesprintf(sError, 512, "Node %s references materialid %d, which was not found in the .mat file.",

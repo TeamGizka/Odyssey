@@ -154,12 +154,12 @@ int CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 {
     BOOL bFound = TRUE;
     BOOL bSuccess;
-    if (pModel && pModel->m_lstCollisions.m_nCount > 0)
+    if (pModel && pModel->m_lstCollisions.GetSize() > 0)
     {
-        m_ppParts = new PartCollision*[pModel->m_lstCollisions.m_nCount];
+        m_ppParts = new PartCollision*[pModel->m_lstCollisions.GetSize()];
         if (m_ppParts)
         {
-            m_nParts = pModel->m_lstCollisions.m_nCount;
+            m_nParts = pModel->m_lstCollisions.GetSize();
             for (int i = 0; i < m_nParts && bFound; i++)
             {
                 m_ppParts[i] = pModel->m_lstCollisions.m_pList[i];
@@ -314,7 +314,7 @@ PartCollision* CCdTree::FindCollider(Gob* pModel, char* szName)
     bool bFound = false;
     int i = 0;
     int nLength = strlen(szName);
-    for (; !bFound && i < pModel->m_lstCollisions.m_nCount; i++)
+    for (; !bFound && i < pModel->m_lstCollisions.GetSize(); i++)
     {
         if (strncmp(pModel->m_lstCollisions.m_pList[i]->Name(), szName, nLength) == 0)
         {

@@ -231,7 +231,7 @@ void CAurBehavior::AddDependency(CAurObject* pObject)
 void CAurBehavior::RemoveDependency(CAurObject* pObject)
 {
     int nIndex;
-    int nCount = m_lstDependencies.m_nCount;
+    int nCount = m_lstDependencies.GetSize();
     for (nIndex = 0; nIndex < nCount; ++nIndex)
     {
         if (m_lstDependencies.m_pList[nIndex]->m_pObject == pObject)
@@ -246,7 +246,7 @@ void CAurBehavior::RemoveDependency(CAurObject* pObject)
 int CAurBehavior::Control(float fTimeStep)
 {
     SafePointer<CAurObject> pObject(m_pObject);
-    for (int i = m_lstDependencies.m_nCount - 1; i >= 0; i--)
+    for (int i = m_lstDependencies.GetSize() - 1; i >= 0; i--)
     {
         Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
         if (pDependent)
@@ -403,7 +403,7 @@ CAurBehavior::~CAurBehavior()
     int i;
     int nCount;
     SafePointer<CAurObject>* pDependency;
-    nCount = m_lstDependencies.m_nCount;
+    nCount = m_lstDependencies.GetSize();
     for (i = 0; i < nCount; i++)
     {
         pDependency = m_lstDependencies.m_pList[i];

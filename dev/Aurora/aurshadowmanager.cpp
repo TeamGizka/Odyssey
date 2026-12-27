@@ -42,7 +42,7 @@ CShadowGraft::~CShadowGraft()
 // PC 0x0062F5F0
 Part* CShadowGraft::GetShadowPart(int nNodeID)
 {
-    if (nNodeID < m_lstShadowParts.m_nCount)
+    if (nNodeID < m_lstShadowParts.GetSize())
     {
         return m_lstShadowParts[nNodeID];
     }
@@ -51,7 +51,7 @@ Part* CShadowGraft::GetShadowPart(int nNodeID)
 // PC 0x0062F610
 int CAurShadowGraftManager::FindShadowGraft(char* sName)
 {
-    for (int i = 0; i < m_lstShadowGrafts.m_nCount; i++)
+    for (int i = 0; i < m_lstShadowGrafts.GetSize(); i++)
     {
         Gob* pGob = (Gob*)m_lstShadowGrafts[i]->m_pObject;
         if (pGob != NULL && stricmp(sName, pGob->m_pModel->m_sName) == 0)
@@ -69,27 +69,27 @@ void CShadowGraft::CreateInlineList()
     if (pGob != NULL)
     {
         lstParts.Add(pGob->m_pRootPart);
-        int nParts = lstParts.m_nCount;
+        int nParts = lstParts.GetSize();
         while (nParts != 0)
         {
             Part* pPart = lstParts[0];
             int nNodeID = pPart->m_pNode->m_nNodeID;
-            int nCount = m_lstShadowParts.m_nCount;
+            int nCount = m_lstShadowParts.GetSize();
             if (nNodeID >= nCount)
             {
                 m_lstShadowParts.SetSize(nNodeID + 8);
-                for (int i = nCount; i < m_lstShadowParts.m_nCount; i++)
+                for (int i = nCount; i < m_lstShadowParts.GetSize(); i++)
                 {
                     m_lstShadowParts[i] = 0;
                 }
             }
             m_lstShadowParts[nNodeID] = pPart;
-            for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; nChild++)
+            for (int nChild = 0; nChild < pPart->m_lstChildren.GetSize(); nChild++)
             {
                 lstParts.Add(pPart->m_lstChildren[nChild]);
             }
             lstParts.DelIndex(0);
-            nParts = lstParts.m_nCount;
+            nParts = lstParts.GetSize();
         }
     }
 }
@@ -112,7 +112,7 @@ void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
     {
         if (--pGraft->m_nReferences == 0)
         {
-            int i = m_lstShadowGrafts.m_nCount;
+            int i = m_lstShadowGrafts.GetSize();
             while (i > 0)
             {
                 i--;
@@ -122,7 +122,7 @@ void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
                 }
             }
             delete pGraft;
-            if (m_lstShadowGrafts.m_nCount == 0)
+            if (m_lstShadowGrafts.GetSize() == 0)
             {
                 m_lstShadowGrafts.SetSize(0);
             }

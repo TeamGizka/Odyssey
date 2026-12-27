@@ -23,8 +23,8 @@ CMoveDataGroundPile::CMoveDataGroundPile(CGroundPile* pGroundPile)
     }
     else
     {
-        m_vPosition = m_pGroundPile->m_cPositional.m_vPosition;
-        m_vDesiredPosition = m_pGroundPile->m_cPositional.m_vPosition;
+        m_vPosition = m_pGroundPile->m_cPositional.GetPosition();
+        m_vDesiredPosition = m_pGroundPile->m_cPositional.GetPosition();
         m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
         m_vDesiredOrientation = m_vOrientation;
         bValid = TRUE;

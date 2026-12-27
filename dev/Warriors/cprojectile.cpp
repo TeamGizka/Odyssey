@@ -1526,7 +1526,7 @@ void CProjectile::Update()
                 int nImpactEffect = g_pAppBase->GetCombat()->GetMoveImpactEffect(m_nMove, m_nStyle);
                 if (nImpactEffect >= 0 && GetArea())
                 {
-                    GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.m_vPosition, 0, 0);
+                    GetArea()->VisualEffect_CreateInArea(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
                 }
                 int nImpactCrust = g_pAppBase->GetCombat()->GetMoveImpactCrust(m_nMove, m_nStyle);
                 if (nImpactCrust >= 0 && GetArea())
@@ -1578,7 +1578,7 @@ void CProjectile::Update()
             g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(GetBehavior(), "TargetEffect", &nTargetEffect);
             if (nTargetEffect > 0 && GetArea())
             {
-                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.m_vPosition, 0, 0);
+                GetArea()->VisualEffect_CreateInArea(nTargetEffect, TRUE, EFFECT_LOD_ALWAYS, m_cPositional.GetPosition(), 0, 0);
             }
         }
         if (m_pBeamModel)
@@ -1984,7 +1984,7 @@ int CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId
             Vector vOrientation = normalize(pOwner->GetCGameObject_Positional()->GetOrientation());
             if (pTarget)
             {
-                Vector vTarget = pTarget->GetCGameObject_Positional()->m_vPosition;
+                Vector vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
                 vTarget.m_fZ += TARGET_CHEST_HEIGHT;
                 vDirection = normalize(vTarget - vPosition);
             }

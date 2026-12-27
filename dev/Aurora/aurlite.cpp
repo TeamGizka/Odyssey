@@ -324,7 +324,7 @@ HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc)
 // PC 0x005D97B0
 void DoBindings()
 {
-    for (int i = 0; i < bindings.m_nCount; i++)
+    for (int i = 0; i < bindings.GetSize(); i++)
     {
         GetAsyncKeyState(bindings[i]->m_cKey);
         if (GetAsyncKeyState(bindings[i]->m_cKey))

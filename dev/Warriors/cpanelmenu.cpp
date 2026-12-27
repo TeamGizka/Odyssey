@@ -843,7 +843,7 @@ void CPanelMenu::LoadRoom()
 {
     CExoString sRoom = GetRoomToLoad();
     m_pRoom = NULL;
-    CGuiScene* pScene = m_cSceneView.m_pScene;
+    CGuiScene* pScene = m_cSceneView.GetScene();
     if (pScene->LoadLayout(sRoom))
     {
         for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)
@@ -1140,8 +1140,8 @@ void CPanelMenu::Update(float fElapsed)
 // PC 0x00569E60
 void CPanelMenu::ReloadRoomParameters()
 {
-    if (m_pRoom == NULL || !m_cSceneView.m_pScene->ActivateCameraParms(m_pRoom))
+    if (m_pRoom == NULL || !m_cSceneView.GetScene()->ActivateCameraParms(m_pRoom))
     {
-        m_pRoom = m_cSceneView.m_pScene->ActivateCameraParms();
+        m_pRoom = m_cSceneView.GetScene()->ActivateCameraParms();
     }
 }

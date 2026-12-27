@@ -142,7 +142,7 @@ CPanelAmuletStats::CPanelAmuletStats(CManagerWarriors* pManager)
         m_pGemSlots[nSlot].m_cFlash.SetExtent(m_pGemSlots[nSlot].m_cBorder.m_cExtent);
         m_pGemSlots[nSlot].m_cFlash.m_cParams.SetFillImage("ui_impact");
     }
-    switch (m_pAmulet->m_nType)
+    switch (m_pAmulet->GetState())
     {
     case 1:
         m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");
@@ -325,7 +325,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_btnOrganize.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletBase::OnReorderButtonPress);
         m_btnOrganize.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelAmuletBase::OnReorderButtonPress);
     }
-    switch (m_pAmulet->m_nType)
+    switch (m_pAmulet->GetState())
     {
     case 1:
         m_lblAmulet.m_cBorder.m_cParams.SetFillImage("ui_amulet_1");

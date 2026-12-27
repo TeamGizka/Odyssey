@@ -1088,7 +1088,7 @@ void CPanelCharacterModelSelect::RepositionModel()
 {
     if (m_pModel != NULL)
     {
-        CGuiScene* pScene = m_cRoomView.m_pScene;
+        CGuiScene* pScene = m_cRoomView.GetScene();
         CRoom* pRoom = pScene->GetRooms();
         EXOASSERT(pRoom);
         m_pModel->SetPositionFar(pScene->GetModelAttachPoint(pRoom));
@@ -1644,7 +1644,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
     LoadRIMs();
     {
         CExoString sRoom("AUI0");
-        CGuiScene* pScene = m_cRoomView.m_pScene;
+        CGuiScene* pScene = m_cRoomView.GetScene();
         pScene->LoadLayout(sRoom);
     }
     SendControlToBack(&m_cRoomView);

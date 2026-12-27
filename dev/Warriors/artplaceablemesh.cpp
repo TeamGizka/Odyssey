@@ -1263,7 +1263,7 @@ float CStateMesh::GetWaterPlaneHeight(int nTriangle)
     float fHeight = -1.0f;
     if (nTriangle >= 0 && nTriangle < GetNumTriangles())
     {
-        if (GetWalkMeshNode()->m_lPuddleFaces.m_nCount > 0)
+        if (GetWalkMeshNode()->m_lPuddleFaces.GetSize() > 0)
         {
             fHeight = m_pWaterPlaneHeights[nTriangle];
         }

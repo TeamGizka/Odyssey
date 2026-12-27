@@ -78,7 +78,7 @@ CFloatyProgressBarObject::~CFloatyProgressBarObject()
 // PC 0x0051A4C0
 void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
 {
-    Vector vPosition = m_pObject->GetCGameObject_Positional()->m_vPosition;
+    Vector vPosition = m_pObject->GetCGameObject_Positional()->GetPosition();
     vPosition.m_fZ += m_fHeight;
     if (m_pObject->AsCCreature())
     {

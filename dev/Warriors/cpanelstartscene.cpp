@@ -15,7 +15,7 @@
 void CPanelStartScene::LoadRoom()
 {
     CExoString sRoom("aui1");
-    CGuiScene* pScene = m_cSceneView.m_pScene;
+    CGuiScene* pScene = m_cSceneView.GetScene();
     if (pScene->LoadLayout(sRoom))
     {
         for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)

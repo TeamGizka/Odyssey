@@ -32,7 +32,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
 {
     BOOL bVisible = FALSE;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    Vector vPosition = pPlayer->m_cPositional.m_vPosition;
+    Vector vPosition = pPlayer->m_cPositional.GetPosition();
     vPosition.m_fZ += pPlayer->GetAppearance()->GetHeight();
 
     Vector vLook = g_pAppBase->GetCampaign()->GetCamera()->GetLookDir();

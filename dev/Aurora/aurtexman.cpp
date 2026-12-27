@@ -929,7 +929,7 @@ inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* p
 CAurTextureBasic* BinaryFindTexture(const char* sName)
 {
     int nLow = 0;
-    int nHigh = CAurTextureBasic::m_OrderedTextureList.m_nCount - 1;
+    int nHigh = CAurTextureBasic::m_OrderedTextureList.GetSize() - 1;
     int nHash = (unsigned short)AurTextureCalculateHashID(sName);
     int nMiddle;
     int i;
@@ -1191,7 +1191,7 @@ void CAurTextureBasic::ConstructImage()
 // PC 0x0059ABB0
 void AurTextureForceControllerUpdate()
 {
-    for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.m_nCount; i++)
+    for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
     {
         CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
         if (pTexture->m_bControllerDirty && pTexture->m_pController != NULL)
@@ -1254,7 +1254,7 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
     for (unsigned int i = 0; i < nCount; i++)
     {
         int nTexture;
-        for (nTexture = 1; nTexture < cm_listTextureInfo.m_nCount; nTexture++)
+        for (nTexture = 1; nTexture < cm_listTextureInfo.GetSize(); nTexture++)
         {
             if (cm_listTextureInfo.m_pList[nTexture] == NULL)
             {
@@ -1263,7 +1263,7 @@ inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
                 break;
             }
         }
-        if (nTexture == cm_listTextureInfo.m_nCount)
+        if (nTexture == cm_listTextureInfo.GetSize())
         {
             cm_listTextureInfo.Add(new TextureInfo);
             cm_listTextureList.Add(NULL);
@@ -1421,7 +1421,7 @@ void AurTextureFreeAll()
     {
         AurUpdateDelayFreedTextures();
         AurUpdateDelayFreedTextures();
-        while (CAurTextureBasic::m_OrderedTextureList.m_nCount > 0)
+        while (CAurTextureBasic::m_OrderedTextureList.GetSize() > 0)
         {
             delete CAurTextureBasic::m_OrderedTextureList[0];
         }
@@ -1438,7 +1438,7 @@ void AurTextureFreeAll()
     }
     else
     {
-        for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.m_nCount; i++)
+        for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
         {
             CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
             if (pTexture->m_pTextureIDs != NULL)
@@ -1455,7 +1455,7 @@ void AurTextureFreeAll()
 void InsertTexture(CAurTextureBasic* pTexture)
 {
     int nLow = 0;
-    int nHigh = CAurTextureBasic::m_OrderedTextureList.m_nCount - 1;
+    int nHigh = CAurTextureBasic::m_OrderedTextureList.GetSize() - 1;
     int nHash = pTexture->m_nHashID;
 
     while (nHigh >= nLow)
@@ -1660,7 +1660,7 @@ int AurTextureSetMem(int nMemory)
     int i;
 
     RefreshTextures = CAurTextureBasic::m_OrderedTextureList;
-    for (i = 0; i < RefreshTextures.m_nCount; i++)
+    for (i = 0; i < RefreshTextures.GetSize(); i++)
     {
         RefreshTextures[i]->Reset();
     }
@@ -1671,7 +1671,7 @@ int AurTextureSetMem(int nMemory)
 // PC 0x0059BE10
 void AurTextureMakeCurrent()
 {
-    if (!g_bIsSuspended && RefreshTextures.m_nCount != 0)
+    if (!g_bIsSuspended && RefreshTextures.GetSize() != 0)
     {
         AurTextureBuildAndStoreAll();
     }
@@ -1985,7 +1985,7 @@ void CAurTextureBasic::Init(char* sName)
                 }
             }
             AurResFree(pRes, nResourceSize);
-            if (m_pFontInfo != NULL && m_pFontInfo->m_lstUpperLeft.m_nCount == 0)
+            if (m_pFontInfo != NULL && m_pFontInfo->m_lstUpperLeft.GetSize() == 0)
             {
                 delete m_pFontInfo;
                 m_pFontInfo = NULL;

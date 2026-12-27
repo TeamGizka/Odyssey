@@ -63,7 +63,7 @@ int CCombatAdvAnimQueue::GetTypeOnQueue(int nType)
 {
     for (int i = 0; i < COMBAT_ANIM_QUEUE_SIZE; i++)
     {
-        if (m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_nType == nType &&
+        if (m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].GetType() == nType &&
             !m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bRemoved)
         {
             return (m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE;
@@ -164,7 +164,7 @@ void CCombatAdvAnimQueue::RemoveAllExceptHead(BOOL bTransitions)
     int nIndex = WrapIndex(m_nHead + 1);
     while (nIndex != m_nHead)
     {
-        if (nIndex != m_nHead && (bTransitions || m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION))
+        if (nIndex != m_nHead && (bTransitions || m_aQueue[nIndex].GetType() != COMBAT_ANIM_TYPE_TRANSITION))
         {
             m_aQueue[nIndex].SetRemoved(TRUE);
             nIndex = WrapIndex(nIndex + 1);
@@ -192,7 +192,7 @@ void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOO
         {
             bRemove = TRUE;
         }
-        if (m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION)
+        if (m_aQueue[nIndex].GetType() == COMBAT_ANIM_TYPE_TRANSITION)
         {
             if (bTransitions)
             {
@@ -216,7 +216,7 @@ void CCombatAdvAnimQueue::RemoveAllOfTypeButHead(int nType)
 {
     for (int nIndex = WrapIndex(m_nHead + 1); nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
-        if (m_aQueue[nIndex].m_nType == nType)
+        if (m_aQueue[nIndex].GetType() == nType)
         {
             m_aQueue[nIndex].SetRemoved(TRUE);
         }
@@ -233,8 +233,8 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKee
     {
         if (bPastFollowUps)
         {
-            nLastType = m_aQueue[nIndex].m_nType;
-            if (m_aQueue[nIndex].m_nType != nType &&
+            nLastType = m_aQueue[nIndex].GetType();
+            if (m_aQueue[nIndex].GetType() != nType &&
                 (!bKeepTransitions || nLastType != COMBAT_ANIM_TYPE_TRANSITION))
             {
                 m_aQueue[nIndex].SetRemoved(TRUE);
@@ -243,7 +243,7 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKee
         else if (!m_aQueue[nIndex].m_bFollowUp)
         {
             bPastFollowUps = TRUE;
-            if (m_aQueue[nIndex].m_nType != nType &&
+            if (m_aQueue[nIndex].GetType() != nType &&
                 (!bKeepTransitions || nLastType != COMBAT_ANIM_TYPE_TRANSITION))
             {
                 m_aQueue[nIndex].SetRemoved(TRUE);
@@ -251,7 +251,7 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKee
         }
     }
 
-    if (bAdvance && m_aQueue[m_nHead].m_nType != nType)
+    if (bAdvance && m_aQueue[m_nHead].GetType() != nType)
     {
         AdvanceQueue();
     }
@@ -266,7 +266,7 @@ void CCombatAdvAnimQueue::RemoveAllNonComboNonBlockExceptHead()
     {
         if (bPastCombo)
         {
-            if (m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+            if (m_aQueue[nIndex].GetType() != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].GetType() != COMBAT_ANIM_TYPE_TRANSITION)
             {
                 m_aQueue[nIndex].SetRemoved(TRUE);
             }
@@ -274,7 +274,7 @@ void CCombatAdvAnimQueue::RemoveAllNonComboNonBlockExceptHead()
         else if (!m_aQueue[nIndex].GetCombo())
         {
             bPastCombo = TRUE;
-            if (m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+            if (m_aQueue[nIndex].GetType() != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].GetType() != COMBAT_ANIM_TYPE_TRANSITION)
             {
                 m_aQueue[nIndex].SetRemoved(TRUE);
             }

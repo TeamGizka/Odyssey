@@ -407,7 +407,7 @@ int CAppBase::HandlePotentialRebootLoadScreen()
 {
     if (m_pRebootInfo)
     {
-        switch (m_pRebootInfo->m_nType)
+        switch (m_pRebootInfo->GetType())
         {
             case REBOOT_TYPE_NEW_GAME:
             case REBOOT_TYPE_LOAD_GAME:
@@ -905,7 +905,7 @@ void CAppBase::HandlePotentialReboot()
             m_pCampaign->GetActiveArea()->UnloadRooms();
         LtiDebug_CheckMemory();
         g_pExoSound->ActivateUpdateThread();
-        if (m_pRebootInfo->m_nType == REBOOT_TYPE_AUTO_LOAD)
+        if (m_pRebootInfo->GetType() == REBOOT_TYPE_AUTO_LOAD)
         {
             RenderSystem::Log("Leave Kiosk on Potential Reboot - Shutdown\n");
             g_ShuttingDown = true;
@@ -1383,7 +1383,7 @@ void CAppBase::PreRebootCleanup()
     AurSetSaturationParams(Vector(1.0f, 1.0f, 1.0f), 0.0f, Vector(1.0f, 1.0f, 1.0f), 0.0f);
     SOUNDAPI_StopAll();
     CAmpEffect::m_pInterpNode = NULL;
-    if (m_pGameOptions && m_pRebootInfo && m_pRebootInfo->m_nType != REBOOT_TYPE_MINIGAME)
+    if (m_pGameOptions && m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
         m_pGameOptions->RestoreCombatDifficulty();
     if (m_pAIMaster)
         m_pAIMaster->NoSeriously_ClearALLEvents();
@@ -1391,7 +1391,7 @@ void CAppBase::PreRebootCleanup()
     {
         if (m_pCampaign->m_pMiniGame && !m_pCampaign->GetActiveArea())
         {
-            if (m_pRebootInfo && m_pRebootInfo->m_nType != REBOOT_TYPE_MINIGAME)
+            if (m_pRebootInfo && m_pRebootInfo->GetType() != REBOOT_TYPE_MINIGAME)
             {
                 m_pCampaign->DeactivateMiniGame();
             }
@@ -4312,7 +4312,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     }
                     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
                     pPlayer->CCreature::m_nAppearance = pNewGame->GetAppearance();
-                    pPlayer->m_nAppearance = pNewGame->GetAppearance();
+                    pPlayer->SetAppearance(pNewGame->GetAppearance());
                     pPlayer->m_nGender = pNewGame->GetGender();
                     pPlayer->SetBody(pNewGame->GetBody());
                     pPlayer->SetMind(pNewGame->GetMind());

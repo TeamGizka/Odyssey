@@ -1688,7 +1688,7 @@ void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
 
     do
     {
-        if (pEnemy->IsAlive() && pEnemy->IsOnScreen() && pEnemy->m_lstPrimWeapHooks.m_nCount > 0)
+        if (pEnemy->IsAlive() && pEnemy->IsOnScreen() && pEnemy->m_lstPrimWeapHooks.GetSize() > 0)
         {
             pEnemy->FireWeaponAt(nProjectile, pShip);
             pEnemy->TakeDamage(m_pWeaponParams[nWeapon].m_nHitDamage);

@@ -362,7 +362,7 @@ void CPanelStyle::SortListBySchool()
             int nType = 0;
             if (pGroup)
             {
-                nType = pGroup->m_nType;
+                nType = pGroup->GetType();
             }
             int nNameStrRef;
             unsigned int nStrRef = pStyleTypes->GetINTEntry(nType, STYLETYPES_COLUMN_NAME, &nNameStrRef) ? nNameStrRef : 0;
@@ -496,7 +496,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
         CExoString sIcon;
         if (pGroup)
         {
-            nType = pGroup->m_nType;
+            nType = pGroup->GetType();
         }
         g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetCExoStringEntry(nType, STYLETYPES_COLUMN_ICON, &sIcon);
         cBorder.SetFillImage(sIcon);

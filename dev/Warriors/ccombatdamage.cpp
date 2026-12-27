@@ -161,9 +161,9 @@ void CRingOutInfo::ControlRingOut()
         m_pCreature->GetCGameObject_AI()->ClearAllActions();
         if (m_nSteps < 1)
         {
-            Vector vPosition = m_pCreature->m_cPositional.m_vPosition - m_pCreature->GetKnockbackInfo()->m_vStartPosition;
+            Vector vPosition = m_pCreature->m_cPositional.GetPosition() - m_pCreature->GetKnockbackInfo()->m_vStartPosition;
             vPosition.Normalize();
-            vPosition = m_pCreature->m_cPositional.m_vPosition + vPosition * RINGOUT_DISTANCE;
+            vPosition = m_pCreature->m_cPositional.GetPosition() + vPosition * RINGOUT_DISTANCE;
             m_pCreature->SetPosition(vPosition, TRUE);
             m_nSteps++;
             m_vPosition = vPosition;
@@ -364,7 +364,7 @@ void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
         CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidSource);
         if (pSource && pSource != m_pCreature)
         {
-            m_vDirection = m_pCreature->m_cPositional.m_vPosition - (pSource->m_cPositional.m_vPosition - pSource->m_cPositional.GetOrientation() * KNOCKBACK_SOURCE_OFFSET);
+            m_vDirection = m_pCreature->m_cPositional.GetPosition() - (pSource->m_cPositional.GetPosition() - pSource->m_cPositional.GetOrientation() * KNOCKBACK_SOURCE_OFFSET);
         }
         else
         {

@@ -54,10 +54,10 @@ OpenResource* GetResource(void* pResource)
 
     if (pResource == NULL)
     {
-        return Resources.m_pList[Resources.m_nCount - 1];
+        return Resources.m_pList[Resources.GetSize() - 1];
     }
 
-    for (i = 0; i < Resources.m_nCount; i++)
+    for (i = 0; i < Resources.GetSize(); i++)
     {
         if (pResource == Resources.m_pList[i])
         {
@@ -127,7 +127,7 @@ static char* getnextline_res(void* pResource)
 // PC 0x00613A90
 char* GetDataFromFile(int nBytes)
 {
-    OpenResource* pOpenResource = Resources.m_pList[Resources.m_nCount - 1];
+    OpenResource* pOpenResource = Resources.m_pList[Resources.GetSize() - 1];
 
     if (pOpenResource->m_pBuffer == NULL)
     {
@@ -142,7 +142,7 @@ char* GetDataFromFile(int nBytes)
 static char* GetDataFromResource(int nBytes)
 {
     OpenResource* pOpenResource =
-        Resources.m_pList[Resources.m_nCount - 1];
+        Resources.m_pList[Resources.GetSize() - 1];
     char* pData = pOpenResource->m_pData;
     int i = 0;
 
@@ -173,12 +173,12 @@ static char* GetDataFromResource(int nBytes)
 // PC 0x00613B50
 char* AurResGetNextLine()
 {
-    if (Resources.m_nCount == 0)
+    if (Resources.GetSize() == 0)
     {
         return NULL;
     }
 
-    if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != NULL)
+    if (Resources.m_pList[Resources.GetSize() - 1]->m_pFile != NULL)
     {
         return getnextline_file(0);
     }
@@ -205,12 +205,12 @@ char* AurResGetNextLine(void* pResource)
 // PC 0x00613BB0
 void* AurResGetData(int nBytes)
 {
-    if (Resources.m_nCount == 0)
+    if (Resources.GetSize() == 0)
     {
         return NULL;
     }
 
-    if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != NULL)
+    if (Resources.m_pList[Resources.GetSize() - 1]->m_pFile != NULL)
     {
         return GetDataFromFile(nBytes);
     }
@@ -292,12 +292,12 @@ void* AurResGet(FILE* pFile)
 // PC 0x00613DA0
 void AurResRemove(void* pResource)
 {
-    for (int nIndex = 0; nIndex < Resources.m_nCount; nIndex++)
+    for (int nIndex = 0; nIndex < Resources.GetSize(); nIndex++)
     {
         if (pResource == Resources.m_pList[nIndex])
         {
             Resources.DelIndex(nIndex);
-            if (Resources.m_nCount == 0)
+            if (Resources.GetSize() == 0)
             {
                 Resources.SetSize(0);
             }
@@ -330,7 +330,7 @@ void AurResFree(void* pResource, int nSize)
         if (Resources.Contains(pOpenResource))
         {
             Resources.Remove(pOpenResource);
-            if (Resources.m_nCount == 0)
+            if (Resources.GetSize() == 0)
             {
                 Resources.SetSize(0);
             }

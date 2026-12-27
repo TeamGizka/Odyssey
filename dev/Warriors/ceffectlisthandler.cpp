@@ -224,7 +224,7 @@ void CEffectListHandler::InitializeEffects()
 // PC 0x00505920
 int CEffectListHandler::OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
-    int nEffectID = pEffect->m_nType;
+    int nEffectID = pEffect->GetType();
     if (nEffectID > EFFECT_INVALIDEFFECT && nEffectID < MAX_EFFECTS && m_pEffectApplied[nEffectID] != NULL)
     {
         return (this->*m_pEffectApplied[nEffectID])(pObject, pEffect, bLoadingGame);
@@ -235,7 +235,7 @@ int CEffectListHandler::OnEffectApplied(CGameObject* pObject, CGameEffect* pEffe
 // PC 0x00505960
 int CEffectListHandler::OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect)
 {
-    int nEffectID = pEffect->m_nType;
+    int nEffectID = pEffect->GetType();
     if (nEffectID > EFFECT_INVALIDEFFECT && nEffectID < MAX_EFFECTS && m_pEffectRemoved[nEffectID] != NULL)
     {
         return (this->*m_pEffectRemoved[nEffectID])(pObject, pEffect);
@@ -246,7 +246,7 @@ int CEffectListHandler::OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffe
 // PC 0x00505990
 int CEffectListHandler::OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect)
 {
-    int nEffectID = pEffect->m_nType;
+    int nEffectID = pEffect->GetType();
     if (nEffectID > EFFECT_INVALIDEFFECT && nEffectID < MAX_EFFECTS && m_pEffectPulsed[nEffectID] != NULL)
     {
         return (this->*m_pEffectPulsed[nEffectID])(pObject, pEffect);

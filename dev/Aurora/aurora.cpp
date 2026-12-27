@@ -300,7 +300,7 @@ void AurDumpDelayFreedTexture(char* sName)
 {
     for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
     {
-        for (int i = s_lstDelayFreedTextures[nFrame].m_nCount - 1; i >= 0; i--)
+        for (int i = s_lstDelayFreedTextures[nFrame].GetSize() - 1; i >= 0; i--)
         {
             if (_stricmp(sName, s_lstDelayFreedTextures[nFrame][i]->GetName()) == 0)
             {
@@ -320,7 +320,7 @@ void AurAddTextureToDelayFree(CAurTexture* pTexture)
 void AurUpdateDelayFreedTextures()
 {
     int nFrame = 1 - s_nDelayFreeFrame;
-    int nCount = s_lstDelayFreedTextures[nFrame].m_nCount;
+    int nCount = s_lstDelayFreedTextures[nFrame].GetSize();
     for (int i = 0; i < nCount; i++)
     {
         AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
@@ -334,7 +334,7 @@ void AurDumpAllDelayFreedTextures()
     for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
     {
         List<CAurTexture*>& lstTextures = s_lstDelayFreedTextures[nFrame];
-        int nCount = lstTextures.m_nCount;
+        int nCount = lstTextures.GetSize();
         for (int i = 0; i < nCount; i++)
         {
             AurTextureRelease(lstTextures[i]);

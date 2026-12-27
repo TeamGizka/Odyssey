@@ -373,7 +373,7 @@ void CStore::CopyStore(CStore* pStore)
 {
     m_fMarkUp = pStore->GetMarkUp();
     m_fMarkDown = pStore->GetMarkDown();
-    m_cPositional.SetPositionWithHeightCheck(pStore->m_cPositional.m_vPosition, GetArea());
+    m_cPositional.SetPositionWithHeightCheck(pStore->m_cPositional.GetPosition(), GetArea());
     m_cPositional.SetOrientation(pStore->m_cPositional.GetOrientation());
     pStore->GetCGameObject_Inventory()->MoveAllTo(&m_cInventory, FALSE);
     m_lBuyPriceOverrides = pStore->GetBuyPriceOverrides();
