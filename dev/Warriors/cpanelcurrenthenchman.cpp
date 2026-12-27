@@ -119,15 +119,19 @@ void CPanelCurrentSelectedHenchman::SetHenchmanStatus(unsigned int nStatus, int 
     }
     if (bAdd)
     {
+        if (nFound >= 0)
+        {
+            return;
+        }
+        lStatuses.Add(nStatus);
+    }
+    else
+    {
         if (nFound < 0)
         {
-            lStatuses.Add(nStatus);
-            RebuildStatusList(lStatuses);
+            return;
         }
-    }
-    else if (nFound >= 0)
-    {
         lStatuses.DelIndex(nFound);
-        RebuildStatusList(lStatuses);
     }
+    RebuildStatusList(lStatuses);
 }
