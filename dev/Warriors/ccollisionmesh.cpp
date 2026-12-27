@@ -548,6 +548,13 @@ float CCollisionMesh::DistTrianglePoint(Vector* pTriangle, const Vector& vNormal
     return (float)sqrt(fDistance * fDistance + fBest);
 }
 
+// Absolute value through the bits of the float
+static inline float FastAbs(float fValue)
+{
+    unsigned long nValue = *(unsigned long*)&fValue & 0x7FFFFFFF;
+    return *(float*)&nValue;
+}
+
 // PC 0x00431720
 int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNormal, Vector& vStart,
                                                   float fRadius, float fLength, Vector& vDirection,
@@ -562,9 +569,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
 
     if (fNormalDotVelocity == 0.0f)
     {
-        float fDistance = fSignedDistance;
-        unsigned long nDistance = *(unsigned long*)&fDistance & 0x7FFFFFFF;
-        if (*(float*)&nDistance >= fRadius)
+        if (FastAbs(fSignedDistance) >= fRadius)
         {
             return 0;
         }
@@ -599,7 +604,8 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     int bFound = FALSE;
     if (fT0 == 0.0f)
     {
-        if (DistTrianglePoint(pTriangle, vNormal, vStart, &vCollision) <= fRadius)
+        float fDistance = DistTrianglePoint(pTriangle, vNormal, vStart, &vCollision);
+        if (fDistance <= fRadius)
         {
             fFoundT = fT0;
             bFound = TRUE;
@@ -609,7 +615,8 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     {
         Vector vPlanePoint = vStart + vVelocity * fT0;
         vPlanePoint -= vNormal * fRadius;
-        if (PointInTriangle(pTriangle, vNormal, vPlanePoint))
+        int bInside = PointInTriangle(pTriangle, vNormal, vPlanePoint);
+        if (bInside)
         {
             fFoundT = fT0;
             vCollision = vPlanePoint;
@@ -621,13 +628,19 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
     {
         float fA = vVelocity * vVelocity;
         float fNewT;
+        Vector vEdge;
+        Vector vBaseCross;
+        Vector vVelocityCross;
+        Vector vBaseToStart;
         for (int nVertex = 0; nVertex < 3; nVertex++)
         {
             Vector vToStart;
             vToStart = vStart - pTriangle[nVertex];
-            float fC = vToStart * vToStart - fRadiusSquared;
+            float fDistanceSquared = vToStart * vToStart;
+            float fC = fDistanceSquared - fRadiusSquared;
             float fB = 2.0f * (vToStart * vVelocity);
-            if (GetLowestRoot(fA, fB, fC, fFoundT, &fNewT))
+            int bRoot = GetLowestRoot(fA, fB, fC, fFoundT, &fNewT);
+            if (bRoot)
             {
                 fFoundT = fNewT;
                 bFound = TRUE;
@@ -635,10 +648,6 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
             }
         }
 
-        Vector vEdge;
-        Vector vBaseCross;
-        Vector vVelocityCross;
-        Vector vBaseToStart;
         for (int nEdge = 0; nEdge < 3; nEdge++)
         {
             int nNext = (nEdge == 2) ? 0 : nEdge + 1;
@@ -666,12 +675,14 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                 {
 
                     Vector vOffset = vBaseToStart - vEdge * fF;
-                    if (vOffset * vOffset < fRadiusSquared)
+                    float fDistanceSquared = vOffset * vOffset;
+                    if (fDistanceSquared < fRadiusSquared)
                     {
                         vCollision = (vEdge * fF) + vBase;
                         // From the point on the edge to the sphere
                         vOffset = vStart - vCollision;
-                        if (vOffset * vDirection <= 0.0f)
+                        float fDot = vOffset * vDirection;
+                        if (fDot <= 0.0f)
                         {
                             fFoundT = 0.0f;
                             bFound = TRUE;
@@ -954,17 +965,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
