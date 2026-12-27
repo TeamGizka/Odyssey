@@ -171,9 +171,11 @@ inline int GetHenchmenINT(int nHenchman, int nColumn);
 
 // the actions of the player outside of the combat (CXbInput::GetPCInput)
 #define PCACTION_EXPLORE             0
+#define PCACTION_RESERVED_4          4
 #define PCACTION_PAUSED_PANEL        5
 #define PCACTION_FIRST_PERSON        6
 #define PCACTION_HEAL                7
+#define PCACTION_RESERVED_8          8
 #define PCACTION_TAUNT               9
 #define PCACTION_MOVE_X              10
 #define PCACTION_PAUSE               11
@@ -853,8 +855,6 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
 
 //
 
-//
-//
 //
 //
 //
@@ -3661,6 +3661,9 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
         {
         switch (nAction)
         {
+            case PCACTION_RESERVED_4:
+            case PCACTION_RESERVED_8:
+                continue;
             case PCACTION_EXPLORE:
                 if (nState == 1)
                 {
@@ -3778,10 +3781,10 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                     CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
                     pRebootInfo->SetSaveName(sDirectory);
                     pRebootInfo->m_nBuildType = E3;
-                    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
+                    pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
                     pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
-                    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-                    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+                    pRebootInfo->SetScreenIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->GetScreenIndex());
+                    pRebootInfo->SetMovieIndex(((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex);
                     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
                     ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
                     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
@@ -4810,9 +4813,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
-//
-//
 //
 //
 //
