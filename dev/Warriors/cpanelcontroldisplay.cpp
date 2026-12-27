@@ -1382,7 +1382,7 @@ void CPanelControlDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam
         else
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
-            if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
             }
@@ -1431,7 +1431,7 @@ void CPanelControlDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
         m_pManager->AsWarriorsManager()->PlayGuiSound(1);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-        if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
         }
@@ -1573,7 +1573,7 @@ void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
 {
     if (pControl->AsCGuiListBox() != NULL)
     {
-        int nSelected = pControl->AsCGuiListBox()->m_nSelectedItem;
+        int nSelected = pControl->AsCGuiListBox()->GetSelectedItem();
         if (pControl == &m_lbKeys[0])
         {
             SetActiveControl(&m_lbAction, FALSE);
@@ -3123,7 +3123,7 @@ void CPanelControllerDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nPa
         else
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
-            if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
             }
@@ -3207,7 +3207,7 @@ void CPanelControllerDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->PlayGuiSound(1);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
-            if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+            if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
             }
@@ -3237,7 +3237,7 @@ void CPanelControllerDisplay::OnPageUp(CGuiControl* pControl, long nParam)
     m_lbBound.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
     CGuiListBox* pAction = &m_lbAction;
     short nTopItem = m_lbBound.m_nTopVisibleItem;
-    pAction->m_nTopVisibleItem = nTopItem;
+    pAction->SetTopVisibleItem(nTopItem);
     pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
     if (m_lbBound.m_nSelectedItem == ROW_DPAD)
     {
@@ -3258,7 +3258,7 @@ void CPanelControllerDisplay::OnPageDown(CGuiControl* pControl, long nParam)
     m_lbBound.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     CGuiListBox* pAction = &m_lbAction;
     short nTopItem = m_lbBound.m_nTopVisibleItem;
-    pAction->m_nTopVisibleItem = nTopItem;
+    pAction->SetTopVisibleItem(nTopItem);
     pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
     if (m_lbBound.m_nSelectedItem == ROW_DPAD)
     {
@@ -3300,7 +3300,7 @@ void CPanelControllerDisplay::OnUp(CGuiControl* pControl, long nParam)
                 m_lbBound.HandleInputEvent(GUIEVENT_UP, nParam);
                 CGuiListBox* pAction = &m_lbAction;
                 short nTopItem = m_lbBound.m_nTopVisibleItem;
-                pAction->m_nTopVisibleItem = nTopItem;
+                pAction->SetTopVisibleItem(nTopItem);
                 pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
             }
         }
@@ -3352,7 +3352,7 @@ void CPanelControllerDisplay::OnDown(CGuiControl* pControl, long nParam)
                 m_lbBound.HandleInputEvent(GUIEVENT_DOWN, nParam);
                 CGuiListBox* pAction = &m_lbAction;
                 short nTopItem = m_lbBound.m_nTopVisibleItem;
-                pAction->m_nTopVisibleItem = nTopItem;
+                pAction->SetTopVisibleItem(nTopItem);
                 pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
             }
         }
@@ -3384,7 +3384,7 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
         if (pControl->AsCGuiListBox() != NULL)
         {
             CGuiListBox* pListBox = pControl->AsCGuiListBox();
-            int nSelected = pListBox->m_nSelectedItem;
+            int nSelected = pListBox->GetSelectedItem();
             SetActiveControl(&m_lbBound, FALSE);
             if (nSelected == ROW_DPAD)
             {

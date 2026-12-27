@@ -170,7 +170,7 @@ void CPanelModelView::Draw(float fElapsed)
         m_cSceneView.SetEnabledFlag(TRUE);
 
         CGuiScene* pScene = m_cSceneView.m_pScene;
-        if (pScene->m_pRooms == NULL)
+        if (pScene->GetRooms() == NULL)
         {
             LoadRoom();
             SetOffsetOfModel();
@@ -214,7 +214,7 @@ void CPanelModelView::Draw(float fElapsed)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             EXOASSERT(pPlayer != NULL);
-            int nAlignment = pPlayer->m_nAlignment;
+            int nAlignment = pPlayer->GetAlignment();
 
             CExoString sIdle;
             if (nAlignment < MODELVIEW_ALIGNMENT_CLOSED_FIST)
@@ -267,7 +267,7 @@ void CPanelModelView::LoadRoom()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (m_bAlignmentRoom && pPlayer != NULL)
     {
-        int nAlignment = pPlayer->m_nAlignment;
+        int nAlignment = pPlayer->GetAlignment();
         pPlayer->GetAlignmentGuiRoom(nAlignment).CopyToString(sRoom);
     }
     m_cSceneView.m_pScene->LoadLayout(sRoom);
@@ -529,7 +529,7 @@ void CPanelModelView::SetOffsetOfModel()
         }
         else
         {
-            C2DA* pOffsets = g_pRules->m_p2DArrays->Get2DA(TWODA_MODELOFFSETS);
+            C2DA* pOffsets = g_pRules->Get2DArrays()->Get2DA(TWODA_MODELOFFSETS);
             EXOASSERT(pOffsets != NULL);
 
             CExoString sRowModel;
@@ -570,7 +570,7 @@ void CPanelModelView::RepositionCamera()
 }
 
 // PC 0x0056DD30
-void CPanelModelView::ShowDisable(int bShow)
+void CPanelModelView::ShowDisable(BOOL bShow)
 {
     m_lblDisable.m_bEnabled = bShow;
     m_lblDisableText.m_bEnabled = bShow;
@@ -622,7 +622,7 @@ void CPanelModelView::GetModelData(int nModel)
 
     CExoString sModel;
     int nAppearance = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_APPEARANCE);
-    g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(nAppearance, APPEARANCE_COLUMN_MODEL, &sModel);
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(nAppearance, APPEARANCE_COLUMN_MODEL, &sModel);
     m_pModelData->m_nRow = nModel;
     m_pModelData->m_bFemale = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_FEMALE);
     m_pModelData->m_sModel = sModel;

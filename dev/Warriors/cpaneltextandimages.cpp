@@ -66,7 +66,7 @@ void CPanelTextAndImages::MakeHeightOptimal()
 }
 
 // PC 0x0058B120
-void CPanelTextAndImages::SetText(CExoString sText, int bResize)
+void CPanelTextAndImages::SetText(CExoString sText, BOOL bResize)
 {
     m_lblText.m_cText.m_cParams.SetText(sText);
     m_bTextSet = TRUE;

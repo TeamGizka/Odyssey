@@ -29,7 +29,7 @@ void CWaypoint::Init()
 // PC 0x004FE960
 BOOL CWaypoint::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     if (!CGameObject::Load(pRes, pStruct))
     {
         return FALSE;
@@ -81,7 +81,7 @@ CExoString CWaypoint::GetMapNoteString()
 // PC 0x004FEBD0
 CResRef CWaypoint::GetMapNoteIcon()
 {
-    C2DA* pMapPins = g_pRules->m_p2DArrays->Get2DA(TWODA_MAPPINS);
+    C2DA* pMapPins = g_pRules->Get2DArrays()->Get2DA(TWODA_MAPPINS);
     CResRef cIcon;
     CExoString sIcon;
     if (!pMapPins->GetCExoStringEntry(m_nMapNoteType, 1, &sIcon))

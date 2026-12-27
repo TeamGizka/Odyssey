@@ -129,21 +129,21 @@ inline BYTE stencil_bpp(D3DFORMAT eFormat)
 // PC 0x005930F0
 int DisplayMode::NodeCompare(DisplayMode* pOther)
 {
-    if (pOther->m_nWidth < m_nWidth)
+    if (pOther->GetWidth() < m_nWidth)
         return -1;
-    else if (pOther->m_nWidth > m_nWidth)
+    else if (pOther->GetWidth() > m_nWidth)
         return 1;
-    if (pOther->m_nHeight < m_nHeight)
+    if (pOther->GetHeight() < m_nHeight)
         return -1;
-    else if (pOther->m_nHeight > m_nHeight)
+    else if (pOther->GetHeight() > m_nHeight)
         return 1;
-    if (pOther->m_nBitsPerPixel < m_nBitsPerPixel)
+    if (pOther->GetBitsPerPixel() < m_nBitsPerPixel)
         return -1;
-    else if (pOther->m_nBitsPerPixel > m_nBitsPerPixel)
+    else if (pOther->GetBitsPerPixel() > m_nBitsPerPixel)
         return 1;
-    if (pOther->m_nRefreshRate < m_nRefreshRate)
+    if (pOther->GetRefreshRate() < m_nRefreshRate)
         return -1;
-    if (pOther->m_nRefreshRate > m_nRefreshRate)
+    if (pOther->GetRefreshRate() > m_nRefreshRate)
     {
         return TRUE;
     }

@@ -443,7 +443,7 @@ const char* InputSettings::GetKeySettingName(int nAction, int nSetting, char* sz
             OutputDebugString(CExoString(nKey).CStr());
         }
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
         return strRes.m_sString.CStr();
@@ -457,7 +457,7 @@ char* InputSettings::GetKeyName(int nKey, char* szName)
     if (nKey >= 0 && nKey < NUM_KEYS)
     {
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
         return szName;
@@ -472,7 +472,7 @@ void InputSettings::GetActionName(int nAction, char* szName)
     if (nAction < NUM_KEY_ACTIONS)
     {
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(s_anActionStrRefs[nAction][0], strRes, 0, TRUE, TRUE);
         strcpy(szName, strRes.m_sString.CStr());
     }
@@ -733,10 +733,10 @@ void InputSettings::Save()
                 OutputDebugString(szBuffer);
             }
             STR_RES strKey;
-            CTlkTable* pKeyTable = g_pExoBase->m_pTlkTable;
+            CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
             pKeyTable->Fetch(s_anKeyStrRefs[m_anKeys[i][1]], strKey, 0, TRUE, TRUE);
             STR_RES strAction;
-            CTlkTable* pActionTable = g_pExoBase->m_pTlkTable;
+            CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
             pActionTable->Fetch(s_anActionStrRefs[i][1], strAction, 0, TRUE, TRUE);
             SettingsSerializer::WriteSetting(s_aszKeySections[1], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
         }
@@ -747,10 +747,10 @@ void InputSettings::Save()
                 OutputDebugString(szBuffer);
             }
             STR_RES strAction;
-            CTlkTable* pActionTable = g_pExoBase->m_pTlkTable;
+            CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
             pActionTable->Fetch(s_anActionStrRefs[i][2], strAction, 0, TRUE, TRUE);
             STR_RES strKey;
-            CTlkTable* pKeyTable = g_pExoBase->m_pTlkTable;
+            CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
             pKeyTable->Fetch(s_anKeyStrRefs[m_anKeys[i][2]], strKey, 0, TRUE, TRUE);
             SettingsSerializer::WriteSetting(s_aszKeySections[2], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
         }
@@ -758,7 +758,7 @@ void InputSettings::Save()
     for (i = 0; i < NUM_INPUT_OPTIONS; i++)
     {
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(g_aInputOptions[i].m_nStrRef, strRes, 0, FALSE, TRUE);
         SettingsSerializer::WriteSetting("InputOptions", strRes.m_sString.CStr(), m_anOptions[i], false);
     }
@@ -788,10 +788,10 @@ void InputSettings::Load()
             {
                 STR_RES strSetting;
                 STR_RES strAction;
-                CTlkTable* pActionTable = g_pExoBase->m_pTlkTable;
+                CTlkTable* pActionTable = g_pExoBase->GetTlkTable();
                 pActionTable->Fetch(s_anActionStrRefs[i][nSetting], strAction, 0, TRUE, TRUE);
                 STR_RES strKey;
-                CTlkTable* pKeyTable = g_pExoBase->m_pTlkTable;
+                CTlkTable* pKeyTable = g_pExoBase->GetTlkTable();
                 pKeyTable->Fetch(s_anKeyStrRefs[s_anDefaultKeys[i][nSetting]], strKey, 0, TRUE, TRUE);
                 szSetting = SettingsSerializer::GetSetting(s_aszKeySections[nSetting], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false, false);
             }
@@ -817,7 +817,7 @@ void InputSettings::Load()
             for (nKey = 0; nKey < 256; nKey++)
             {
                 STR_RES strRes;
-                CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+                CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
                 pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
                 if (szSetting && stricmp(strRes.m_sString.CStr(), szSetting) == 0)
                 {
@@ -845,7 +845,7 @@ KeyFound:
     for (i = 0; i < NUM_INPUT_OPTIONS; i++)
     {
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(g_aInputOptions[i].m_nStrRef, strRes, 0, FALSE, TRUE);
         m_anOptions[i] = SettingsSerializer::GetSetting("InputOptions", strRes.m_sString.CStr(), g_aInputOptions[i].m_nDefault, false, false);
         m_anOptions[i] = m_anOptions[i] < g_aInputOptions[i].m_nMin ? g_aInputOptions[i].m_nMin :

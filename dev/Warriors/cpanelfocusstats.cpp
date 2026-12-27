@@ -46,7 +46,7 @@ void CPanelFocusStats::OnB(CGuiControl* pControl, long nParam)
 // PC 0x00551500
 void CPanelFocusStats::OnStatButton(CGuiControl* pControl, long nParam)
 {
-    unsigned int nStrRef = pControl->m_nUserData;
+    unsigned int nStrRef = pControl->GetUserData();
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
     CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
     pConfirmation->SetTextLabel(nStrRef);

@@ -22,9 +22,9 @@ void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_REWARD);
         if (m_sScript.GetLength() > 0)
         {
-            CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
+            CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            pVirtualMachine->RunScript(&m_sScript, pPlayer->m_oidSelf.m_nId, TRUE);
+            pVirtualMachine->RunScript(&m_sScript, pPlayer->GetId().m_nId, TRUE);
         }
     }
 }
@@ -36,7 +36,7 @@ int CPanelReward::GetItemStrRefFromIndex(int nIndex)
     {
         return 0;
     }
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     if (nIndex >= pItems->GetNumRows())
     {
         return 0;
@@ -53,7 +53,7 @@ CExoString CPanelReward::GetItemIconFromIndex(int nIndex)
     {
         return "";
     }
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     if (nIndex >= pItems->GetNumRows())
     {
         return "";
@@ -91,7 +91,7 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
     InitControl(m_lblRemoved, "lRemoved", TRUE);
 
     CExoString sDone = m_btnDone.m_cText.m_cParams.m_sText;
-    CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
     pTlkTable->m_pObject = NULL;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
@@ -195,8 +195,8 @@ void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArra
         CGuiExtent cProtoExtent = pProto->m_cExtent;
         CGuiIconTextButton* pButton = new CGuiIconTextButton;
         pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cProtoExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
-        pButton->InitializeIcon(sIcon, sIcon, "", 0, TRUE);
-        pButton->m_bFixedIconSize = 1;
+        pButton->InitializeIcon(sIcon, sIcon, "", FALSE, TRUE);
+        pButton->m_bFixedIconSize = TRUE;
         pButton->m_cText.m_cParams.SetText(sText);
         CGuiExtent cExtent = pButton->m_cExtent;
         int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
@@ -267,7 +267,7 @@ void CPanelReward::AddRewardItem(int nItem)
 // PC 0x00580B50
 void CPanelReward::AddRewardStyle(unsigned int nStyle)
 {
-    CCombat* pCombat = g_pAppBase->m_pCombat;
+    CCombat* pCombat = g_pAppBase->GetCombat();
     int nDuration = pCombat->GetStyleDuration(nStyle);
     if (nDuration != 0)
     {

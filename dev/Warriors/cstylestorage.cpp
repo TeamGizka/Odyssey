@@ -296,7 +296,7 @@ BOOL CStyleStorage::GetMoveExists(int nMove)
 
 
 // PC 0x0046DFB0
-CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSoundSet)
+CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSoundSet)
 {
     m_bUseDefault = bUseDefault;
     m_nStyle = nStyle;
@@ -305,7 +305,7 @@ CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSou
     m_pAnimStorage = new CStyleAnimStorage(nStyle, bUseDefault);
     C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
     int nValue;
-    int bUseExcel = FALSE;
+    BOOL bUseExcel = FALSE;
     pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
     CExoString sValue;
     C2DA cTable;

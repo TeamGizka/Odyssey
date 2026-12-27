@@ -22,17 +22,17 @@ CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)
     unsigned int nStrRef;
     if (E3)
     {
-        nStrRef = 0x1C90A;
+        nStrRef = 117002;
     }
     else
     {
-        nStrRef = 0x1C0B4;
+        nStrRef = 114868;
     }
     m_lblText.m_cText.m_cParams.SetStrRef(nStrRef);
 }
 
 // PC 0x0054F600
-void CPanelE3Disabled::SetDescription(unsigned int nStrRef, int bShow)
+void CPanelE3Disabled::SetDescription(unsigned int nStrRef, BOOL bShow)
 {
     if (nStrRef == -1)
     {

@@ -70,7 +70,7 @@ void CScriptVarTable::DestroyLocation(unsigned long oidObject, unsigned short nI
 }
 
 // PC 0x00472810
-CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, int bCreate)
+CScriptVar* CScriptVarTable::MatchIndex(unsigned long oidObject, unsigned short nIndex, unsigned short nType, BOOL bCreate)
 {
     for (int i = 0; i < num; i++)
     {
@@ -208,7 +208,7 @@ void CScriptVarTable::SetLocation(unsigned long oidObject, unsigned short nIndex
 // PC 0x00472CF0
 void CScriptVarTable::LoadVarTable(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct sElement;
     CResStruct sLocation;
     CResList lstVars;

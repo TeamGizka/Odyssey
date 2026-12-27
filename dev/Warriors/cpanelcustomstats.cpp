@@ -1020,7 +1020,7 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
 {
 
     m_pCustomData = NULL;
-    CTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    CTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
     m_sAvailablePoints = pTlkTable->GetSimpleString(STRREF_AVAILABLE_POINTS, TRUE, FALSE);
 
     StartLoadFromLayout("lti_customstats");

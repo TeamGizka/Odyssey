@@ -20,7 +20,7 @@ void CStatusList::NotifyFloatyManager(CStatus* pStatus)
 // PC 0x0058B520
 void CDurationStatus::ResolveExpiry()
 {
-    CWorldTimer* pTimer = g_pAppBase->m_pGameTimer;
+    CWorldTimer* pTimer = g_pAppBase->GetGameTimer();
     if (pTimer != NULL)
     {
         unsigned long nCalendarDay = 0;
@@ -87,7 +87,7 @@ CStatus* CStatusList::GetStatus(unsigned short nStatus)
 }
 
 // PC 0x0058B720
-void CStatusList::ClearStatus(int nIndex, int bNotify)
+void CStatusList::ClearStatus(int nIndex, BOOL bNotify)
 {
     if (nIndex < m_lStatuses.num)
     {
@@ -101,7 +101,7 @@ void CStatusList::ClearStatus(int nIndex, int bNotify)
 }
 
 // PC 0x0058B7A0
-void CStatusList::ClearAllStatuses(int bNotify)
+void CStatusList::ClearAllStatuses(BOOL bNotify)
 {
     for (int i = m_lStatuses.num - 1; i >= 0; i--)
     {
@@ -112,7 +112,7 @@ void CStatusList::ClearAllStatuses(int bNotify)
 // PC 0x0058B7D0
 void CDurationStatusList::Update()
 {
-    CWorldTimer* pTimer = g_pAppBase->m_pGameTimer;
+    CWorldTimer* pTimer = g_pAppBase->GetGameTimer();
     if (pTimer != NULL)
     {
         unsigned long nCalendarDay = 0;
@@ -144,13 +144,13 @@ BOOL CStatusList::HasStatus(unsigned short nStatus, unsigned long nFlag)
 }
 
 // PC 0x0058B950
-void CStatusList::AddStatus(unsigned short nStatus, unsigned long nFloatyElement, unsigned long nFlag, int bUnique)
+void CStatusList::AddStatus(unsigned short nStatus, unsigned long nFloatyElement, unsigned long nFlag, BOOL bUnique)
 {
     AddStatus(new CStatus(nStatus, nFloatyElement, nFlag), bUnique);
 }
 
 // PC 0x0058B9D0
-void CStatusList::RemoveStatus(unsigned short nStatus, int bNotify, int bAll)
+void CStatusList::RemoveStatus(unsigned short nStatus, BOOL bNotify, BOOL bAll)
 {
     int nIndex = FindStatus(nStatus);
     if (bAll)
@@ -168,7 +168,7 @@ void CStatusList::RemoveStatus(unsigned short nStatus, int bNotify, int bAll)
 }
 
 // PC 0x0058BA60
-void CStatusList::RemoveStatus(unsigned short nStatus, unsigned long nFlag, int bNotify, int bAll)
+void CStatusList::RemoveStatus(unsigned short nStatus, unsigned long nFlag, BOOL bNotify, BOOL bAll)
 {
     int nIndex = FindStatus(nStatus, nFlag);
     if (bAll)
@@ -186,7 +186,7 @@ void CStatusList::RemoveStatus(unsigned short nStatus, unsigned long nFlag, int 
 }
 
 // PC 0x0058BAF0
-void CDurationStatusList::AddStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag, int bUnique)
+void CDurationStatusList::AddStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag, BOOL bUnique)
 {
     AddStatus(new CDurationStatus(nStatus, fDuration, nFloatyElement, nFlag), bUnique);
 }

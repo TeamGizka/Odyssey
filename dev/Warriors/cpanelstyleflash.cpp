@@ -33,10 +33,10 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
     BOOL bVisible = FALSE;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     Vector vPosition = pPlayer->m_cPositional.m_vPosition;
-    vPosition.m_fZ += pPlayer->m_pAppearance->GetHeight();
+    vPosition.m_fZ += pPlayer->GetAppearance()->GetHeight();
 
-    Vector vLook = g_pAppBase->GetCampaign()->m_pCamera->GetLookDir();
-    Vector vDirection = vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+    Vector vLook = g_pAppBase->GetCampaign()->GetCamera()->GetLookDir();
+    Vector vDirection = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
     if (vLook * vDirection >= 0.0f)
     {
         CAurScene* pScene = NULL;
@@ -52,7 +52,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
         if (pScene != NULL)
         {
             CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
-            int nHit = pScene->HitCheck(g_pAppBase->GetCampaign()->m_pCamera->GetPosition(), vPosition, NULL, &cHitInfo);
+            int nHit = pScene->HitCheck(g_pAppBase->GetCampaign()->GetCamera()->GetPosition(), vPosition, NULL, &cHitInfo);
             if (!nHit)
             {
                 bVisible = TRUE;
@@ -62,7 +62,7 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
 
     if (bVisible)
     {
-        vPosition = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, TRUE);
+        vPosition = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, TRUE);
         vPosition.m_fX *= GUI_SCREEN_WIDTH;
         vPosition.m_fY *= GUI_SCREEN_HEIGHT;
         CGuiExtent cTarget;

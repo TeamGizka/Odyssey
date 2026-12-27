@@ -100,7 +100,7 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
         pLabel->Initialize(cExtent, pProto);
         STR_RES strRes;
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(nStrRef, strRes, pPlayer->GetGender(), FALSE, TRUE);
         pLabel->m_cText.m_cParams.SetText(strRes.m_sString);
         cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
@@ -108,11 +108,11 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
         pList->AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
         if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
         {
-            pList->m_bItemsOversized = TRUE;
+            pList->SetItemsOversized(TRUE);
         }
         else
         {
-            pList->m_bItemsOversized = FALSE;
+            pList->SetItemsOversized(FALSE);
         }
     }
 }
@@ -160,9 +160,9 @@ void CPanelInventory::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl->AsButton() != NULL)
     {
-        int nItemId = pControl->m_nUserData;
+        int nItemId = pControl->GetUserData();
         int nDescStrRef;
-        C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+        C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
         pItems->GetINTEntry(nItemId, ITEMS_COLUMN_DESCRIPTION, &nDescStrRef);
         SetDescription(nDescStrRef);
     }
@@ -171,7 +171,7 @@ void CPanelInventory::OnEnter(CGuiControl* pControl, long nParam)
 // PC 0x00554CB0
 CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
 {
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sIcon;
     int nCategory;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_CATEGORY, &nCategory);
@@ -187,7 +187,7 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
     CGuiExtent cExtent = pButton->m_cExtent;
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1) + INVENTORY_ITEM_SPACING;
     pButton->SetExtent(cExtent);
-    pButton->m_nUserData = pSlot->GetItemId();
+    pButton->SetUserData(pSlot->GetItemId());
     pButton->InitializeIcon(sIcon, sIconHilite, FALSE);
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelInventory::OnEnter);
     return pButton;
@@ -211,7 +211,7 @@ void CPanelInventory::BuildItemList()
     }
     while (pSlot != NULL)
     {
-        int bShow = FALSE;
+        BOOL bShow = FALSE;
         unsigned char nType = pSlot->GetType();
         switch (m_nFilter)
         {
@@ -243,7 +243,7 @@ void CPanelInventory::BuildItemList()
 }
 
 // PC 0x005550E0
-void CPanelInventory::ApplyFilter(int bNext)
+void CPanelInventory::ApplyFilter(BOOL bNext)
 {
     eFilter nOldFilter = m_nFilter;
     if (m_lFilters.num == 0)
@@ -262,18 +262,18 @@ void CPanelInventory::ApplyFilter(int bNext)
         switch (m_nFilter)
         {
             case FILTER_ALL:
-                nFilterStrRef = 0x1F442;
+                nFilterStrRef = 128066;
                 break;
             case FILTER_PLOT:
-                nFilterStrRef = 0x1F443;
+                nFilterStrRef = 128067;
                 break;
             case FILTER_TECHNIQUES:
-                nFilterStrRef = 0x1F444;
-                nButtonStrRef = 0x12F4F;
+                nFilterStrRef = 128068;
+                nButtonStrRef = 77647;
                 break;
             case FILTER_FLYER:
-                nFilterStrRef = 0x1D0B5;
-                nButtonStrRef = 0x17F9F;
+                nFilterStrRef = 118965;
+                nButtonStrRef = 98207;
                 break;
         }
         m_lblFilter.m_cText.m_cParams.SetStrRef(nFilterStrRef);
@@ -325,7 +325,7 @@ CPanelInventory::CPanelInventory(CManagerWarriors* pManager)
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelInventory::OnExit);
     CGuiListBox* pList = &m_lbItems;
     pList->SetClickSelectItems(TRUE);
-    pList->m_bActivateSelection = TRUE;
+    pList->SetActivateSelection(TRUE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelInventory::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelInventory::OnListDown);
     CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();

@@ -23,7 +23,7 @@
 // PC 0x004F9B80
 BOOL CStore::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     if (!CGameObject::Load(pRes, pStruct))
     {
         return FALSE;
@@ -314,7 +314,7 @@ int CStore::GetBuyCost(int nIndex, int* pnCost)
 
         for (int nOverride = 0; nOverride < m_lBuyPriceOverrides.num; nOverride++)
         {
-            if (m_lBuyPriceOverrides[nOverride].m_nItemId == pSlot->m_nItemId)
+            if (m_lBuyPriceOverrides[nOverride].m_nItemId == pSlot->GetItemId())
             {
                 *pnCost = m_lBuyPriceOverrides[nOverride].m_nCost;
             }
@@ -339,7 +339,7 @@ int CStore::GetSellCost(int nIndex, int* pnCost)
 
     for (int nOverride = 0; nOverride < m_lSellPriceOverrides.num; nOverride++)
     {
-        if (m_lSellPriceOverrides[nOverride].m_nItemId == m_cInventory.GetSlot(nIndex)->m_nItemId)
+        if (m_lSellPriceOverrides[nOverride].m_nItemId == m_cInventory.GetSlot(nIndex)->GetItemId())
         {
             *pnCost = m_lSellPriceOverrides[nOverride].m_nCost;
         }
@@ -371,8 +371,8 @@ void CStore::CreateStaticCResObject()
 // PC 0x004FA800
 void CStore::CopyStore(CStore* pStore)
 {
-    m_fMarkUp = pStore->m_fMarkUp;
-    m_fMarkDown = pStore->m_fMarkDown;
+    m_fMarkUp = pStore->GetMarkUp();
+    m_fMarkDown = pStore->GetMarkDown();
     m_cPositional.SetPositionWithHeightCheck(pStore->m_cPositional.m_vPosition, GetArea());
     m_cPositional.SetOrientation(pStore->m_cPositional.m_vOrientation);
     pStore->GetCGameObject_Inventory()->MoveAllTo(&m_cInventory, FALSE);

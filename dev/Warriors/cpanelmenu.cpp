@@ -44,7 +44,7 @@ static int s_anTitleExtentShown[4] = { 54, 158, 256, 64 };
 static int s_anTitleExtentHidden[4] = { 134, 159, 372, 93 };
 
 // PC 0x0056ADC0
-CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
+CPanelMenu::CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro)
     : CGuiPanel(pManager)
 {
     m_bStartingNewGame = FALSE;
@@ -104,7 +104,7 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMenu::OnControlSelect);
         pButton->m_cText.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
         lButtons.Add(pButton);
-        pButton->m_nUserData = nItem;
+        pButton->SetUserData(nItem);
         nHeight += MENU_BUTTON_HEIGHT;
     }
 
@@ -701,7 +701,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 SetVisible(FALSE);
                 g_pAppBase->GetGuiManager()->DeletePanel(PANEL_TITLE_SCREEN);
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
-                ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->m_bInGame = false;
+                ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
                 break;
             case 128:       // Save Game
                 SetVisible(FALSE);
@@ -848,9 +848,9 @@ void CPanelMenu::LoadRoom()
     {
         for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)
         {
-            if (pScene->ActivateCameraParms(pScene->m_pRooms == NULL ? NULL : &pScene->m_pRooms[nRoom]))
+            if (pScene->ActivateCameraParms(pScene->GetRooms() == NULL ? NULL : &pScene->m_pRooms[nRoom]))
             {
-                m_pRoom = pScene->m_pRooms == NULL ? NULL : &pScene->m_pRooms[nRoom];
+                m_pRoom = pScene->GetRooms() == NULL ? NULL : &pScene->m_pRooms[nRoom];
                 return;
             }
         }
@@ -911,7 +911,7 @@ void CPanelMenu::OnControlSelect(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0 && pControl->AsButton() != NULL)
     {
-        int nItem = pControl->m_nUserData;
+        int nItem = pControl->GetUserData();
         int nSelected = m_lbButtons.m_nSelectedItem;
         const CExoArrayList<CMenuItem>& lItems = aButtonStrRefPreGame;
         m_lblHelp.m_cText.m_cParams.SetStrRef(lItems[nItem].m_nHelpStrRef);
@@ -920,7 +920,7 @@ void CPanelMenu::OnControlSelect(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x0056A090
-void CPanelMenu::ShowMenu(int bShow, float fDelay)
+void CPanelMenu::ShowMenu(BOOL bShow, float fDelay)
 {
     if (bShow != m_bMenuShown)
     {
@@ -983,7 +983,7 @@ CPanelMenu::~CPanelMenu()
 // PC 0x00569A40
 void CPanelMenu::StartNewGame()
 {
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
@@ -1008,7 +1008,7 @@ void CPanelMenu::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00569AC0
-void CPanelMenu::ShowTitleControls(int bShow)
+void CPanelMenu::ShowTitleControls(BOOL bShow)
 {
     m_lblTitle.SetEnabledFlag(bShow);
     m_lblHelp.SetEnabledFlag(bShow);

@@ -92,7 +92,7 @@ void CPanelSplashScreens::Draw(float fElapsed)
     }
     else if (m_nCurrent == m_p2DA->GetNumRows() - 1)
     {
-        if (g_nCurrentUpdate > m_nEndUpdate - SPLASH_MUSIC_FADE_SECONDS * (int)(1.0f / g_pAppBase->m_fFrameTime) && !m_bMusicStopped)
+        if (g_nCurrentUpdate > m_nEndUpdate - SPLASH_MUSIC_FADE_SECONDS * (int)(1.0f / g_pAppBase->GetFrameTime()) && !m_bMusicStopped)
         {
             g_pExoSound->SetMusicState(0, FALSE, TRUE);
             m_bMusicStopped = TRUE;

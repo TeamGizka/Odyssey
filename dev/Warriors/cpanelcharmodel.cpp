@@ -1089,7 +1089,7 @@ void CPanelCharacterModelSelect::RepositionModel()
     if (m_pModel != NULL)
     {
         CGuiScene* pScene = m_cRoomView.m_pScene;
-        CRoom* pRoom = pScene->m_pRooms;
+        CRoom* pRoom = pScene->GetRooms();
         EXOASSERT(pRoom);
         m_pModel->SetPositionFar(pScene->GetModelAttachPoint(pRoom));
         m_pModel->SetOrientationFar(pScene->GetModelOrientation(pRoom));
@@ -1340,7 +1340,7 @@ void CPanelCharacterModelSelect::SetupMode(eCustomSteps nStep, float fTime)
 }
 
 // PC 0x00539CC0
-void CPanelCharacterModelSelect::SetStyle(int nChange, int bForce)
+void CPanelCharacterModelSelect::SetStyle(int nChange, BOOL bForce)
 {
     if (nChange != 0 || bForce)
     {
@@ -1501,19 +1501,19 @@ void CPanelCharacterModelSelect::LoadStyles()
         m_lStyles.num = 0;
     }
     CCombat* pCombat = g_pAppBase->GetCombat();
-    C2DA* pStyles = g_pRules->m_p2DArrays->GetStyleSuperListTable();
+    C2DA* pStyles = g_pRules->Get2DArrays()->GetStyleSuperListTable();
     int nNumRows = pStyles->GetNumRows();
     int nCount = 0;
     CExoString sPath("HD0:\\Data\\");
     CExoString sModel;
     for (int nStyle = 0; nStyle < nNumRows; nStyle++)
     {
-        int bStarting;
+        BOOL bStarting;
         pStyles->GetINTEntry(nStyle, "StartingStyle", &bStarting);
         if (bStarting)
         {
-            unsigned int nName = pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0;
-            unsigned int nDescription = pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0;
+            unsigned int nName = pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0;
+            unsigned int nDescription = pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle) ? pCombat->GetCombatStyles()->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0;
             sModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
             m_lStyles.Add();
             m_lStyles[nCount].m_nNameStrRef = nName;

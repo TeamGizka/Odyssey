@@ -47,7 +47,7 @@ void CPanelOneLabel::Resize(int nWidth, int nHeight)
 }
 
 // PC 0x0056E990
-void CPanelOneLabel::SetText(const CExoString& sText, Vector vColor, int bResize, int nWidth)
+void CPanelOneLabel::SetText(const CExoString& sText, Vector vColor, BOOL bResize, int nWidth)
 {
     m_lblText.m_cText.m_cParams.SetText(sText);
     m_lblText.m_cText.m_cParams.SetColor(vColor);

@@ -118,7 +118,7 @@ CPlayerStats::CPlayerStats()
     m_nKills = 0;
     m_nRomance = 0;
 
-    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_DEFEATEDCREATURES);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_DEFEATEDCREATURES);
     EXOASSERT(p2DA != NULL);
     for (int i = 0; i < p2DA->GetNumRows(); i++)
     {
@@ -159,7 +159,7 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cList;
     CResStruct cElement;
-    int bSuccess;
+    BOOL bSuccess;
     unsigned int nCount;
     unsigned int i;
 
@@ -178,7 +178,7 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
         {
             if (pRes->GetListElement(&cElement, &cList, i))
             {
-                int bFound;
+                BOOL bFound;
                 CDefeatedCreature* pDefeated = new CDefeatedCreature;
                 pDefeated->m_nAppearance = pRes->ReadFieldINT(&cElement, "App", bFound, 0);
                 pDefeated->m_nCount = pRes->ReadFieldINT(&cElement, "Data", bFound, 0);
@@ -194,7 +194,7 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
         {
             if (pRes->GetListElement(&cElement, &cList, i))
             {
-                int bFound;
+                BOOL bFound;
                 CSynergyStorage* pSynergy = new CSynergyStorage;
                 pSynergy->m_nSynergy = pRes->ReadFieldINT(&cElement, "Syn", bFound, 0);
                 pSynergy->m_nCount = pRes->ReadFieldINT(&cElement, "Data", bFound, 0);
@@ -210,7 +210,7 @@ BOOL CPlayerStats::Load(CResGFF* pRes, CResStruct* pStruct)
         {
             if (pRes->GetListElement(&cElement, &cList, i))
             {
-                int bFound;
+                BOOL bFound;
                 CStatEntry* pEntry = new CStatEntry;
                 pEntry->m_nRef = pRes->ReadFieldINT(&cElement, "Ref", bFound, 0);
                 pEntry->m_nValue = pRes->ReadFieldINT(&cElement, "Data", bFound, 0);

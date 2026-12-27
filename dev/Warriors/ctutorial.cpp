@@ -90,7 +90,7 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
         cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
     }
     pPanel->SetExtent(cExtent);
-    pPanel->m_fDeleteTimer = TUTORIAL_TEXT_DURATION;
+    pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
 }
 
 // PC 0x00471340
@@ -108,7 +108,7 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
     CGuiExtent cExtent = pPanel->m_cExtent;
     cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
     pPanel->SetExtent(cExtent);
-    pPanel->m_fDeleteTimer = TUTORIAL_TEXT_DURATION;
+    pPanel->SetDeleteTimer(TUTORIAL_TEXT_DURATION);
 }
 
 // PC 0x004714F0
@@ -218,7 +218,7 @@ BOOL CTutorial::Load(CResGFF* pGFF, CResStruct* pStruct)
     {
         if (pGFF->GetListElement(&cElement, &cList, nElement))
         {
-            int bSuccess;
+            BOOL bSuccess;
             unsigned int nID = pGFF->ReadFieldDWORD(&cElement, "ID", bSuccess, 0);
             int nIndex = AddToList(nID, false);
             int nShown = pGFF->ReadFieldINT(&cElement, "Count", bSuccess, 0);

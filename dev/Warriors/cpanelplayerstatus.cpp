@@ -25,7 +25,7 @@ int CPanelPlayerStatus::GetIndexOfStatus(ePlayerStatus nStatus)
 int CPanelPlayerStatus::GetExtentOfStatusIcon(ePlayerStatus nStatus, CGuiExtent* pExtent)
 {
     int nNumStatus = m_lStatus.num;
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     for (int nIndex = 0; nIndex < nNumStatus; nIndex++)
     {
         if (m_lStatus[nIndex]->m_nStatus == nStatus)
@@ -271,7 +271,7 @@ void CPanelPlayerStatus::AddStatus(ePlayerStatus nStatus, float fDuration, int n
     else if (nStatus == PLAYER_STATUS_LEVEL_UP)
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL && !pPlayer->m_bLevelUpDisabled)
+        if (pPlayer != NULL && !pPlayer->GetLevelUpDisabled())
         {
             AddStandardStatus(PLAYER_STATUS_LEVEL_UP, fDuration, nValue, szIcon, nAmount);
         }

@@ -66,7 +66,7 @@ void CPanelE3Start::OnLoadButton(CGuiControl* pControl, long nParam)
     if (E3 == 2 || E3 == 3)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_LOAD, 0);
-        m_pManager->AsWarriorsManager()->GetLoad()->m_bInGame = FALSE;
+        m_pManager->AsWarriorsManager()->GetLoad()->SetInGame(FALSE);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_E3_START);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_MENU);
     }

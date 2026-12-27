@@ -33,7 +33,7 @@ void CScriptLocation::CopyScriptLocation(CScriptLocation* pLocation)
 // PC 0x00478520
 BOOL CScriptLocation::LoadLocation(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
     Vector vOrientation;
     Vector vPosition;
 

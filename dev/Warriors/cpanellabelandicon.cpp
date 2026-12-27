@@ -41,7 +41,7 @@ void CPanelLabelAndIcon::Move(int nLeft, int nTop, int nWidth, int nHeight)
 }
 
 // PC 0x00555940
-void CPanelLabelAndIcon::SetText(const CExoString& sText, Vector vColor, int bResize, int nWidth)
+void CPanelLabelAndIcon::SetText(const CExoString& sText, Vector vColor, BOOL bResize, int nWidth)
 {
     m_btnText.m_cText.m_cParams.SetText(sText);
     m_btnText.m_cText.m_cParams.SetColor(vColor);

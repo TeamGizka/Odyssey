@@ -27,7 +27,7 @@
 // PC 0x004A68D0
 BOOL CResCreature::ParseFile(void* pData)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cTopLevel;
     CResStruct cLooks;
     CResStruct cStats;

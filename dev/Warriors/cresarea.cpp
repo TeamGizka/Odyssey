@@ -18,7 +18,7 @@ CSoundEnvironment::~CSoundEnvironment()
 // PC 0x004A6130
 BOOL CResArea::ParseFile(void* pData)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cTopLevel;
     CResStruct cScripts;
     BOOL bLoaded = m_bLoaded;

@@ -240,7 +240,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
             g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState, 0);
-            CGameOptions* pGameOptions = g_pAppBase->m_pGameOptions;
+            CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
             int* pnWeapons = pGameOptions->m_anMGUnlocked;
             int nWeapons = 0;
             while (nWeapons < GAMEOPTIONS_NUM_MG_WEAPON_SLOTS && pnWeapons[nWeapons] != -1)
@@ -281,7 +281,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
             pButton = pControl->AsButton();
             pList = pButton->m_pParent->AsCGuiListBox();
         }
-        int nMission = pList->m_nSelectedItem;
+        int nMission = pList->GetSelectedItem();
         if (nMission >= 0 && nMission < m_nMissions && nMission != m_lbScore.m_nSelectedItem)
         {
             if (pButton->m_cText.m_cParams.m_nStrRef != STRREF_MISSION_LOCKED)
@@ -545,7 +545,7 @@ void CPanelMinigame::LoadMGGroupData()
 {
     m_nMissions = 0;
     m_pMissions = NULL;
-    C2DA* pMissions2DA = new C2DA("mggroups", 0);
+    C2DA* pMissions2DA = new C2DA("mggroups", FALSE);
     if (pMissions2DA)
     {
         if (pMissions2DA->Load2DArray())

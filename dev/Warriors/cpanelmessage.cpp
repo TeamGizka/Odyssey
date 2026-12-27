@@ -67,7 +67,7 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
     StopLoadFromLayout();
     CGuiPanel::SetActiveControl(&m_btnHear, FALSE);
 
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     int nStart = pCampaign->m_nConversationHistoryStart;
     lChoices.SetSize(pCampaign->m_aConversationHistory.GetSize());
     cExtent = m_lbChoices.m_cItemExtent;
@@ -80,7 +80,7 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
         pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMessage::OnSelectButton);
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMessage::OnButtonEnter);
         pButton->AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelMessage::OnButtonExit);
-        pButton->m_nUserData = nIndex;
+        pButton->SetUserData(nIndex);
         lChoices[nMessage] = pButton;
     }
     m_lbChoices.AddControls(lChoices, TRUE, FALSE, TRUE, TRUE);
@@ -182,11 +182,11 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
     CExoString sText;
     CGuiButton* pProto = (CGuiButton*)m_lbChoices.m_pProtoItem;
     CGuiExtent cExtent = m_lbChoices.m_cItemExtent;
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     sSpeaker = pCampaign->m_aConversationHistory[nIndex]->m_lsSpeaker.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
     sText = pCampaign->m_aConversationHistory[nIndex]->m_lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
 
-    CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
     pTlkTable->m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
@@ -220,7 +220,7 @@ void CPanelMessage::OnButtonEnter(CGuiControl* pControl, long nParam)
         {
             pButton->m_cText.m_cParams.SetColor(m_vHilightColor);
             CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
-            int nIndex = pButton->m_nUserData;
+            int nIndex = pButton->GetUserData();
             float fAlpha = MESSAGE_NO_VOICE_ALPHA;
             if (lHistory[nIndex]->m_cSoundBank.IsValid())
             {
@@ -246,7 +246,7 @@ void CPanelMessage::OnButtonExit(CGuiControl* pControl, long nParam)
         if (pButton)
         {
             CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
-            if (lHistory[pButton->m_nUserData]->m_lsSpeaker.IsEmpty())
+            if (lHistory[pButton->GetUserData()]->m_lsSpeaker.IsEmpty())
             {
                 pButton->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.91f));
             }

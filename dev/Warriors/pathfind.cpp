@@ -644,7 +644,7 @@ int CGrid::GetCost(unsigned long nCell)
 }
 
 // PC 0x00476B60
-unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
+unsigned long CGrid::GetCellAtPoint(float fX, float fY, BOOL bClamp)
 {
     BOOL bOnRowEdge = FALSE;
     if (m_nCells == 0)
@@ -969,7 +969,7 @@ CPathNode::CPathNode()
 }
 
 // PC 0x00476530
-void CPathList::AddNode(CPathNode* pNode, int bAtHead)
+void CPathList::AddNode(CPathNode* pNode, BOOL bAtHead)
 {
     m_nNodes++;
     unsigned short nCost;
@@ -1740,10 +1740,10 @@ CPathInfo::CPathInfo()
 // PC 0x00476F80
 void CPathInfo::SetNonSearchDestination(Vector& vDestination)
 {
-    CGrid* pGrid = g_pAppBase->GetCampaign()->m_pPathEngine->m_pGrid;
+    CGrid* pGrid = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid();
     if (pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
     {
-        g_pAppBase->GetCampaign()->m_pPathEngine->ClearPathInfo(this);
+        g_pAppBase->GetCampaign()->GetPathEngine()->ClearPathInfo(this);
         vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
         m_vDestination = vDestination;
     }
@@ -2783,7 +2783,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 {
     ResetCreatureCosts();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer && !pPathInfo->m_pCreature->AsCPlayerCreature() && pPathInfo->m_oidIgnore != pPlayer->m_oidSelf)
+    if (pPlayer && !pPathInfo->m_pCreature->AsCPlayerCreature() && pPathInfo->m_oidIgnore != pPlayer->GetId())
     {
         if (pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_MOVETOPOINT &&
             pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
@@ -2802,7 +2802,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         while (pCreature)
         {
             EXOASSERTMSG(!pCreature->AsCPlayerCreature(), "Why is the player on the creature list?");
-            if (pCreature != pPathInfo->m_pCreature && pCreature->m_oidSelf != pPathInfo->m_oidIgnore &&
+            if (pCreature != pPathInfo->m_pCreature && pCreature->GetId() != pPathInfo->m_oidIgnore &&
                 pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
             {
                 if (pCreature->GetCGameObject_AI()->GetCurrentActionId() != ACTION_MOVETOPOINT &&
@@ -2840,10 +2840,10 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         int nArea;
         unsigned int nTrigger;
 
-        for (nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+        for (nArea = 0; nArea < pCreature->GetTriggerList()->m_lTriggers.num; nArea++)
         {
-            CTrigger* pArea = pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
-            if (pArea && pArea->m_pCombatAreaInfo && pCreature->m_nCombatState && !pArea->m_pCombatAreaInfo->m_bExitable)
+            CTrigger* pArea = pCreature->GetTriggerList()->GetCombatArea(nArea, TRUE);
+            if (pArea && pArea->GetCombatAreaInfo() && pCreature->GetCombatState() && !pArea->GetCombatAreaInfo()->m_bExitable)
             {
                 if (!bInCombatArea)
                 {
@@ -2890,11 +2890,11 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                 {
                     vCenter = m_pGrid->GetCenterOfCell(nCell);
                     BOOL bInside = TRUE;
-                    for (nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+                    for (nArea = 0; nArea < pCreature->GetTriggerList()->m_lTriggers.num; nArea++)
                     {
-                        CTrigger* pArea = pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
-                        if (pArea && pArea->m_pCombatAreaInfo && pCreature->m_nCombatState &&
-                            !pArea->m_pCombatAreaInfo->m_bExitable && !pArea->InTrigger(vCenter))
+                        CTrigger* pArea = pCreature->GetTriggerList()->GetCombatArea(nArea, TRUE);
+                        if (pArea && pArea->GetCombatAreaInfo() && pCreature->GetCombatState() &&
+                            !pArea->GetCombatAreaInfo()->m_bExitable && !pArea->InTrigger(vCenter))
                         {
                             bInside = FALSE;
                         }
@@ -2913,7 +2913,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
             for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
                  pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetNext(0, OBJECT_TYPE_TRIGGER, nTrigger))
             {
-                if (pTrigger->IsActive() && pTrigger->m_pCombatAreaInfo && !pTrigger->m_pCombatAreaInfo->m_bEnterable)
+                if (pTrigger->IsActive() && pTrigger->GetCombatAreaInfo() && !pTrigger->GetCombatAreaInfo()->m_bEnterable)
                 {
                     float fTop = pTrigger->m_cGeometry.m_fMaxY;
                     nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMaxX + 0.1f, fTop, FALSE);
@@ -2985,7 +2985,7 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
 // PC 0x00477B00
 void CPathEngine::SmoothPath(CPathInfo* pPathInfo)
 {
-    if (!pPathInfo->m_bPathFound)
+    if (!pPathInfo->GetPathFound())
     {
         return;
     }

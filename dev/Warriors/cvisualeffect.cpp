@@ -309,11 +309,11 @@ CVisualEffect::CVisualEffect(CGameObject_VisualEffects* pVisualEffects)
 //
 
 // PC 0x00512310
-BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, int bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
+BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, BOOL bOneShot, unsigned int nDuration, EffectLodability eLod, unsigned int oidTarget, unsigned int oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, Vector vOffset, Vector vPosition)
 {
     CExoString sType;
     CExoString sModel;
-    C2DA* p2DA = g_pRules->m_p2DArrays->GetVisualEffectTable();
+    C2DA* p2DA = g_pRules->Get2DArrays()->GetVisualEffectTable();
 
     if (nDuration == 0 && !bOneShot)
     {
@@ -371,7 +371,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, int bOneShot,
     {
         m_fRumbleRadius = 0.0f;
     }
-    int bCameraShake = FALSE;
+    BOOL bCameraShake = FALSE;
     p2DA->GetINTEntry(nRow, "CameraShake", &bCameraShake);
     p2DA->GetCExoStringEntry(nRow, "Sound", &m_sSound);
 
@@ -565,9 +565,9 @@ void CVisualEffect::RemoveEnvironmentMap()
 // PC 0x00512D70
 void CVisualEffect::AttachVFXModelToTargetModel(CAurObject* pModel, CAurObject* pTargetModel, const CExoString& sNode)
 {
-    int bOrientationOff;
+    BOOL bOrientationOff;
     int nRow = g_pRules->GetVisualEffectRowIndex(m_nVisualEffect);
-    if (!g_pRules->m_p2DArrays->GetVisualEffectTable()->GetINTEntry(nRow, "OrientationOff", &bOrientationOff))
+    if (!g_pRules->Get2DArrays()->GetVisualEffectTable()->GetINTEntry(nRow, "OrientationOff", &bOrientationOff))
     {
         bOrientationOff = FALSE;
     }
@@ -732,7 +732,7 @@ void CVisualEffect::UpdateMotionBlur()
 }
 
 // PC 0x005132F0
-BOOL CVisualEffect::ShowVisualEffect(int bForce)
+BOOL CVisualEffect::ShowVisualEffect(BOOL bForce)
 {
     if (!bForce && m_bVisualEffectShown)
     {
@@ -873,7 +873,7 @@ void CVisualEffect::StartVisualEffect()
 }
 
 // PC 0x00513710
-void CVisualEffect::StopVisualEffect(int bRemoveAll)
+void CVisualEffect::StopVisualEffect(BOOL bRemoveAll)
 {
     float fTime;
     float fLength;
@@ -970,7 +970,7 @@ void CVisualEffect::Update()
         return;
     }
     m_nFrameTime = (unsigned long)((unsigned __int64)(g_pAppBase->GetFrameTime() * MILLISECONDS));
-    int bCameraShake = FALSE;
+    BOOL bCameraShake = FALSE;
     if (m_nShakeType)
     {
         if (m_nShakeDelay > (int)m_nFrameTime)
@@ -985,7 +985,7 @@ void CVisualEffect::Update()
             {
                 m_nShakeDuration -= m_nFrameTime - m_nShakeDelay;
                 m_nShakeDelay = 0;
-                CBehaviourCamera* pCamera = (CBehaviourCamera*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1);
+                CBehaviourCamera* pCamera = (CBehaviourCamera*)g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1);
                 if (!pCamera->IsShakeTimed())
                 {
                     pCamera->Shake(m_nShakeType, 0, m_nShakeDuration);

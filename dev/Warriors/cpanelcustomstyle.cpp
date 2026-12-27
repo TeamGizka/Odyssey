@@ -683,7 +683,7 @@ void CPanelCustomStyle::OnEnter(CGuiControl* pControl, long nParam)
     CGuiButton* pButton;
     if (pControl != NULL && (pButton = pControl->AsButton()) != NULL)
     {
-        CustomStyleData* pStyle = (CustomStyleData*)pButton->m_nUserData;
+        CustomStyleData* pStyle = (CustomStyleData*)pButton->GetUserData();
         if (pStyle != NULL)
         {
             int nStrRef;
@@ -787,7 +787,7 @@ void CPanelCustomStyle::OnX(CGuiControl* pControl, long nParam)
                 int nStyle;
                 for (nStyle = 0; nStyle < m_lIcons.num; nStyle++)
                 {
-                    if (m_lIcons[nStyle].m_nID == pControl->m_nID)
+                    if (m_lIcons[nStyle].m_nID == pControl->GetID())
                     {
                         break;
                     }
@@ -802,7 +802,7 @@ void CPanelCustomStyle::OnX(CGuiControl* pControl, long nParam)
                     return;
                 }
             }
-            CustomStyleData* pStyle = (CustomStyleData*)m_pActiveControl->m_nUserData;
+            CustomStyleData* pStyle = (CustomStyleData*)m_pActiveControl->GetUserData();
             if (pStyle != NULL)
             {
                 if (!pStyle->m_bLocked)
@@ -845,7 +845,7 @@ void CPanelCustomStyle::Load2DAInfo()
 {
     ClearStyleDataArray();
     CExoString sIcon;
-    C2DA* pStyleTable = g_pRules->m_p2DArrays->GetStyleSuperListTable();
+    C2DA* pStyleTable = g_pRules->Get2DArrays()->GetStyleSuperListTable();
     int nRows = pStyleTable->GetNumRows();
     for (int nRow = 0; nRow < nRows; nRow++)
     {

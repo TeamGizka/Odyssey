@@ -27,7 +27,7 @@ void CPanelHint::SetHintText(unsigned int nStrRef)
 }
 
 // PC 0x00554510
-void CPanelHint::Fade(int bFadeIn, float fDelay)
+void CPanelHint::Fade(BOOL bFadeIn, float fDelay)
 {
     float fFrom;
     float fTo;

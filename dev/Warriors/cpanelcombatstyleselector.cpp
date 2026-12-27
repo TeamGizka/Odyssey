@@ -35,7 +35,7 @@
 int CPanelCombatStyleSelector1::m_showingCross;
 
 // PC 0x00540C20
-void CPanelCombatStyleSelector::PerformAction(unsigned char nSlot, int bForce)
+void CPanelCombatStyleSelector::PerformAction(unsigned char nSlot, BOOL bForce)
 {
     if (nSlot < STYLEMAPPING_NUM_SLOTS)
     {
@@ -124,7 +124,7 @@ void CPanelCombatStyleSelector1::ResyncToPlayer()
     {
         int nChi = pPlayer->GetChi();
         int nFocus = (int)pPlayer->m_cFocus.m_fStatCur;
-        int bChanged = FALSE;
+        BOOL bChanged = FALSE;
         for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
         {
             if (m_aRequirements[nSlot].m_bLowChi)
@@ -195,7 +195,7 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
         m_lblStyleName.m_cEventScheduler.AddEventFade(m_lblStyleName.m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, 0.05f, 0.25f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         return;
     }
-    int bChanged = nStyleId != m_nCurrentStyle;
+    BOOL bChanged = nStyleId != m_nCurrentStyle;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer == NULL)
     {
@@ -333,7 +333,7 @@ void CPanelCombatStyleSelector1::ShowFlash(int nDirection)
         cTo.m_nHeight += 2 * STYLE_FLASH_BORDER;
         m_lblFlash.m_cEventScheduler.AddEventMove(m_lblFlash.m_cExtent, cTo, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_lblFlash.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.75f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-        if (g_pAppBase->GetCampaign()->m_nReserved416 <= 1 && g_pAppBase->GetGameOptions()->m_nReserved188 > 0)
+        if (g_pAppBase->GetCampaign()->GetChapter() <= 1 && g_pAppBase->GetGameOptions()->m_nReserved188 > 0)
         {
             CGuiExtent cScreen(cTo.m_nLeft + m_cExtent.m_nLeft, cTo.m_nTop + m_cExtent.m_nTop, cTo.m_nWidth, cTo.m_nHeight);
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_STYLE_FLASH, 0);
@@ -380,11 +380,11 @@ void CPanelCombatStyleSelector1::ActivateDirectionCombat(int nDirection)
     }
     if (m_showingCross)
     {
-        int bLeft = FALSE;
-        int bRight = FALSE;
-        int bUp = FALSE;
-        int bDown = FALSE;
-        int bNone = FALSE;
+        BOOL bLeft = FALSE;
+        BOOL bRight = FALSE;
+        BOOL bUp = FALSE;
+        BOOL bDown = FALSE;
+        BOOL bNone = FALSE;
         float fLeft = 0.0f;
         float fRight = 0.0f;
         float fUp = 0.0f;
@@ -449,7 +449,7 @@ void CPanelCombatStyleSelector1::ActivateDirectionExplore(int nDirection)
 }
 
 // PC 0x00541740
-void CPanelCombatStyleSelector1::ShowCross(int bShow)
+void CPanelCombatStyleSelector1::ShowCross(BOOL bShow)
 {
     int i;
     m_showingCross = bShow;
@@ -502,7 +502,7 @@ void CPanelCombatStyleSelector1::Update(float fElapsed)
     if (m_showingCross)
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL && !pPlayer->m_nCombatState)
+        if (pPlayer != NULL && !pPlayer->GetCombatState())
         {
             m_lblExploreDir.m_bEnabled = TRUE;
         }
@@ -511,7 +511,7 @@ void CPanelCombatStyleSelector1::Update(float fElapsed)
             m_lblExploreDir.m_bEnabled = FALSE;
         }
     }
-    int bGamepad = g_pExoBase->GetTlkTable()->m_nDevice == CTlkTable::INPUT_DEVICE_GAMEPAD;
+    BOOL bGamepad = g_pExoBase->GetTlkTable()->m_nDevice == CTlkTable::INPUT_DEVICE_GAMEPAD;
     if (bGamepad != m_showingCross)
     {
         ShowCross(bGamepad);
@@ -577,7 +577,7 @@ void CPanelCombatStyleSelector1::ActivateDirection(int nDirection)
             }
         }
     }
-    else if (pPlayer->m_nCombatState)
+    else if (pPlayer->GetCombatState())
     {
         ActivateDirectionCombat(nDirection);
     }
@@ -597,7 +597,7 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     }
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nDirection];
-    int nCombatState = pPlayer->m_nCombatState;
+    int nCombatState = pPlayer->GetCombatState();
     int nCurrentStyle = pPlayer->GetCurrentStyle();
     if (nStyle != -1)
     {
@@ -678,7 +678,7 @@ void CPanelCombatStyleSelector1::SetAllControlsAlpha(float fAlpha)
 void CPanelCombatStyleSelector1::HandleDirectionPress(int nDirection)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL && !pPlayer->m_nCombatState)
+    if (pPlayer != NULL && !pPlayer->GetCombatState())
     {
         ActivateDirection(nDirection);
     }
@@ -695,7 +695,7 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
     if (nParam >= 0)
     {
         ShowCross(TRUE);
-        int bPressed = FALSE;
+        BOOL bPressed = FALSE;
         if (nParam != 2)
         {
             if (nParam == 1)
@@ -709,7 +709,7 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
             pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (pPlayer != NULL && pPlayer->m_nCombatState)
+            if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_RIGHT] == -1)
                 {
@@ -725,10 +725,10 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00542050
-void CPanelCombatStyleSelector1::OnLeftWork(CGuiControl* pControl, long nParam, int bForce)
+void CPanelCombatStyleSelector1::OnLeftWork(CGuiControl* pControl, long nParam, BOOL bForce)
 {
     ShowCross(TRUE);
-    int bPressed = FALSE;
+    BOOL bPressed = FALSE;
     if (nParam != -2)
     {
         if (nParam == -1)
@@ -742,7 +742,7 @@ void CPanelCombatStyleSelector1::OnLeftWork(CGuiControl* pControl, long nParam, 
     if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer != NULL && pPlayer->m_nCombatState)
+        if (pPlayer != NULL && pPlayer->GetCombatState())
         {
             if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_LEFT] == -1)
             {
@@ -767,7 +767,7 @@ void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
     if (nParam >= 0)
     {
         ShowCross(TRUE);
-        int bPressed = FALSE;
+        BOOL bPressed = FALSE;
         if (nParam != 2)
         {
             if (nParam == 1)
@@ -781,7 +781,7 @@ void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
             pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (pPlayer != NULL && pPlayer->m_nCombatState)
+            if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_UP] == -1)
                 {
@@ -807,7 +807,7 @@ void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
     if (nParam <= 0)
     {
         ShowCross(TRUE);
-        int bPressed = FALSE;
+        BOOL bPressed = FALSE;
         if (nParam != -2)
         {
             if (nParam == -1)
@@ -821,7 +821,7 @@ void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
             pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (pPlayer != NULL && pPlayer->m_nCombatState)
+            if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_DOWN] == -1)
                 {
@@ -847,7 +847,7 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
     if (nParam >= 0)
     {
         ShowCross(FALSE);
-        int bPressed = FALSE;
+        BOOL bPressed = FALSE;
         if (nParam != 2)
         {
             if (nParam == 1)
@@ -861,7 +861,7 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
         if (!bPressed && g_pAppBase->GetGuiManager()->m_pPanel120 == NULL)
         {
             pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (pPlayer != NULL && pPlayer->m_nCombatState)
+            if (pPlayer != NULL && pPlayer->GetCombatState())
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[m_nDirection] == -1)
                 {
@@ -877,7 +877,7 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00542380
-void CPanelCombatStyleSelector1::SetupIcons(int bForce)
+void CPanelCombatStyleSelector1::SetupIcons(BOOL bForce)
 {
     if (!GetVisible())
     {
@@ -902,7 +902,7 @@ void CPanelCombatStyleSelector1::SetupIcons(int bForce)
 }
 
 // PC 0x00542440
-void CPanelCombatStyleSelector1::PerformAction(unsigned char nSlot, int bForce)
+void CPanelCombatStyleSelector1::PerformAction(unsigned char nSlot, BOOL bForce)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
@@ -911,7 +911,7 @@ void CPanelCombatStyleSelector1::PerformAction(unsigned char nSlot, int bForce)
         {
             return;
         }
-        if (!pPlayer->m_nCombatState)
+        if (!pPlayer->GetCombatState())
         {
             ActivateDirection(nSlot);
             return;
@@ -923,7 +923,7 @@ void CPanelCombatStyleSelector1::PerformAction(unsigned char nSlot, int bForce)
         int nStyle = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot];
         if (pPlayer->CanAffordStyleSwitch(nStyle, TRUE) && !pPlayer->GetStatus(STATUS_TRANSFORMATION_DONE))
         {
-            if (pPlayer->m_nCombatState)
+            if (pPlayer->GetCombatState())
             {
                 CPanelCombatStyleSelector::PerformAction(nSlot, FALSE);
             }
@@ -937,7 +937,7 @@ void CPanelCombatStyleSelector1::PerformAction(unsigned char nSlot, int bForce)
 }
 
 // PC 0x00542520
-void CPanelCombatStyleSelector1::SetToImprovWeaponMode(int bImprovWeapon)
+void CPanelCombatStyleSelector1::SetToImprovWeaponMode(BOOL bImprovWeapon)
 {
     if (bImprovWeapon)
     {
@@ -971,8 +971,8 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
       m_fControlsAlpha(1.0f)
 {
     SetVisible(FALSE);
-    CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
-    int bGamepad = pTlkTable->m_nDevice == CTlkTable::INPUT_DEVICE_GAMEPAD;
+    CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
+    BOOL bGamepad = pTlkTable->m_nDevice == CTlkTable::INPUT_DEVICE_GAMEPAD;
 
     StartLoadFromLayout("lti_floatstyle");
     InitControl(m_lblCross, "LabelCross", TRUE);
@@ -1032,7 +1032,7 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     m_lblFlash.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     SetupIcons(TRUE);
 
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
@@ -1067,15 +1067,15 @@ CGuiExtent* CPanelCombatStyleSelector1::GetStyleNameExtent()
 }
 
 // PC 0x00543010
-void CPanelCombatStyleSelector1::ShowStyleName(int bShow)
+void CPanelCombatStyleSelector1::ShowStyleName(BOOL bShow)
 {
     m_lblStyleName.m_bEnabled = bShow;
 }
 
 // PC 0x00543030
-void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, int bInstant)
+void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, BOOL bInstant)
 {
-    int bFlash = bInstant;
+    BOOL bFlash = bInstant;
     BOOL bSameStyle = !m_bIconsChanged && m_nCurrentStyle == nStyleId;
     if (bSameStyle)
     {
@@ -1088,25 +1088,25 @@ void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, int bInstan
     m_bIconsChanged = FALSE;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nDirection = DirectionOfStyle(nStyleId);
-    bFlash &= pPlayer->m_nCombatState;
+    bFlash &= pPlayer->GetCombatState();
     SetName(nStyleId);
-    if (m_nCurrentStyle >= 0 && bFlash && pPlayer->m_nCombatState)
+    if (m_nCurrentStyle >= 0 && bFlash && pPlayer->GetCombatState())
     {
         ShowFlash(nDirection);
     }
     ActivateDirection(nDirection);
     m_nCurrentStyle = nStyleId;
-    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !g_pAppBase->GetCampaign()->m_bCombatStyleShoutOverride)
+    if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && !g_pAppBase->GetCampaign()->m_bCombatStyleShoutOverride)
     {
         CExoString sSoundSet;
-        C2DA* pAppearance = g_pRules->m_p2DArrays->GetAppearanceTable();
+        C2DA* pAppearance = g_pRules->Get2DArrays()->GetAppearanceTable();
         int nAppearance = pPlayer->GetAppearanceType();
         if (pPlayer->GetStatus(STATUS_NO_TRANSFORMATION))
         {
             nAppearance = pPlayer->GetStatusFlag(STATUS_NO_TRANSFORMATION);
         }
         pAppearance->GetCExoStringEntry(nAppearance, "DefaultSoundSet", &sSoundSet);
-        int bTransformed = pPlayer->GetStatus(STATUS_TRANSFORMED);
+        BOOL bTransformed = pPlayer->GetStatus(STATUS_TRANSFORMED);
         if (!bTransformed)
         {
             pPlayer->SoundSource_SetSoundSet(sSoundSet);

@@ -99,7 +99,7 @@ int CWarTlkTable::GetInputClass()
 // PC 0x00473510
 const char* CWarTlkTable::GetAreaName()
 {
-    if (g_pAppBase->m_pCampaign == NULL)
+    if (g_pAppBase->GetCampaign() == NULL)
         return NULL;
     if (g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
         return NULL;
@@ -111,7 +111,7 @@ const char* CWarTlkTable::GetAreaName()
 // PC 0x00473570
 unsigned int CWarTlkTable::GetAreaId()
 {
-    if (g_pAppBase->m_pCampaign == NULL)
+    if (g_pAppBase->GetCampaign() == NULL)
         return (unsigned int)-1;
     if (g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
         return (unsigned int)-1;
@@ -285,7 +285,7 @@ unsigned int CWarTlkTable::GetAreaId()
 void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoString& sToken)
 {
     STR_RES strRes;
-    CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+    CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
     int nDevice = pTlkTable->m_nDevice;
     InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     STR_RES strKey;

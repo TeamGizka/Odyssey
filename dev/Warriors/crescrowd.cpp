@@ -9,7 +9,7 @@
 // PC 0x004A7000
 BOOL CResCrowdObject::ParseFile(void* pData)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     CResStruct cTopLevelStruct;
 
     if (!m_bLoaded)

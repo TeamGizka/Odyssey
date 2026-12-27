@@ -26,11 +26,11 @@ CAnimMoveStorage* CStyleAnimStorage::GetMoveByIndex(int nIndex)
 {
     if (m_bUseShared)
     {
-        if (nIndex < g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves)
+        if (nIndex < g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pSharedAnimStorage->GetNumMoves())
         {
-            return g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->GetMoveByIndex(nIndex);
+            return g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pSharedAnimStorage->GetMoveByIndex(nIndex);
         }
-        return &m_pMoves[nIndex - g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves];
+        return &m_pMoves[nIndex - g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pSharedAnimStorage->GetNumMoves()];
     }
 
     if (nIndex < 0 || nIndex >= m_nNumMoves)
@@ -295,7 +295,7 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
 
 //
 // PC 0x0046A930
-CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
+CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
 {
     m_bUseShared = bUseShared;
     m_nStyle = nStyle;
@@ -304,7 +304,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
     C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
     int nValue;
     float fValue;
-    int bUseExcel = FALSE;
+    BOOL bUseExcel = FALSE;
     pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
     CExoString sValue;
     C2DA cTable;

@@ -9,7 +9,7 @@
 #include "cpanelhideload.h"
 
 // PC 0x00554190
-void CPanelHideLoad::Run(float fDelay, int bDelete)
+void CPanelHideLoad::Run(float fDelay, BOOL bDelete)
 {
     int nMaxValue = m_pbMain.m_nMaxValue;
     m_pbMain.SetCurValue(0, 0.0f);

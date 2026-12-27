@@ -26,7 +26,7 @@ CResTrigger::~CResTrigger()
 // PC 0x004A74D0
 BOOL CResTrigger::ParseFile(void* pData)
 {
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cTopLevel;
     CResStruct cScripts;
     BOOL bLoaded = m_bLoaded;

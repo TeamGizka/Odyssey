@@ -36,7 +36,7 @@ CTemporaryStyle* CTransformationList::GetCurrentTransformation()
 }
 
 // PC 0x00470EB0
-void CTransformationList::ClearAllTransformations(int bKeepFirst)
+void CTransformationList::ClearAllTransformations(BOOL bKeepFirst)
 {
     int nCount = m_lTransformations.num;
     if (bKeepFirst)
@@ -55,7 +55,7 @@ void CTransformationList::ClearAllTransformations(int bKeepFirst)
 }
 
 // PC 0x00470F20
-void CTransformationList::AddTransformation(CTemporaryStyle* pStyle, int bKeepStyle)
+void CTransformationList::AddTransformation(CTemporaryStyle* pStyle, BOOL bKeepStyle)
 {
     if (bKeepStyle && m_lTransformations.num > 0)
     {

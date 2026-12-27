@@ -77,10 +77,10 @@ CStyleGroup::CStyleGroup()
 // PC 0x0046E6F0
 void CStyleGroup::Load(int nStyleData, unsigned int nNameStrRef, unsigned int nDescriptionStrRef, const CResRef& cIcon,
                        int nRows, int nWeaponCount, const CResRef& cWeapon, int nDuration, float fHealRate,
-                       float fChiHealCost, const CResRef& cStuntModel, int bUseDefault, int nDefaultCombatAI,
+                       float fChiHealCost, const CResRef& cStuntModel, BOOL bUseDefault, int nDefaultCombatAI,
                        int nChargeQuanta, int nResistanceId, float fCombatWalkSpeed, int nType, int nStyleVFXCrust,
-                       int nReadyVFX, int nMoveVFX, const CExoString& sSoundSet, int bEvasionAllowed,
-                       float fTargetingRange, int bShowOpponentChi, int nDeathEffect, int nDeathEffectParameter,
+                       int nReadyVFX, int nMoveVFX, const CExoString& sSoundSet, BOOL bEvasionAllowed,
+                       float fTargetingRange, BOOL bShowOpponentChi, int nDeathEffect, int nDeathEffectParameter,
                        int nSecondaryWeaponCount, const CResRef& cSecondaryWeaponModel, const CResRef& cModelRims,
                        const CResRef& cVFXRims)
 {
@@ -116,11 +116,11 @@ void CStyleGroup::Load(int nStyleData, unsigned int nNameStrRef, unsigned int nD
     m_cModelRims = cModelRims;
     m_cVFXRims = cVFXRims;
 
-    C2DA* pStyleData = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEDATA);
+    C2DA* pStyleData = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
     CExoString sWorkbook;
     BOOL bUseExcel = FALSE;
     pStyleData->GetINTEntry(nStyleData, "UseExcel", &bUseExcel);
-    if (g_pRules->Get2DArrays()->m_bUseExcel && bUseExcel)
+    if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
     {
         pStyleData->GetCExoStringEntry(nStyleData, "Workbook", &sWorkbook);
     }
@@ -159,7 +159,7 @@ void CStyleTreeStorage::Load()
     int nNameStrRef;
     int nWeaponCount;
     int nSecondaryWeaponCount;
-    int bUseDefault;
+    BOOL bUseDefault;
     int nDefaultCombatAI;
     int nChargeQuanta;
     int nResistanceId;
@@ -167,11 +167,11 @@ void CStyleTreeStorage::Load()
     int nType;
     int nReadyVFX;
     int nMoveVFX;
-    int bEvasionAllowed;
+    BOOL bEvasionAllowed;
     float fTargetingRange;
-    int bShowOpponentChi;
+    BOOL bShowOpponentChi;
 
-    C2DA* pStyleList = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST);
+    C2DA* pStyleList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
     m_nNumStyleGroups = pStyleList->GetNumRows();
     m_pStyleGroups = new CStyleGroup[m_nNumStyleGroups];
 

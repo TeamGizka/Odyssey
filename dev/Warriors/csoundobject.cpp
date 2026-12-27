@@ -61,7 +61,7 @@ void CSoundObject::SetPosition(const Vector& vPosition)
 // PC 0x004F97B0
 BOOL CSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     if (!CGameObject::Load(pRes, pStruct))
     {
         return FALSE;
@@ -91,7 +91,7 @@ BOOL CSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldFLOAT(pStruct, fVolume, "Volume");
     }
-    int bActive = m_bActive;
+    BOOL bActive = m_bActive;
     if ((unsigned char)bActive)
     {
         pRes->WriteFieldBYTE(pStruct, bActive, "Active");

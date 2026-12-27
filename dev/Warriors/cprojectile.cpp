@@ -162,7 +162,7 @@ float CProjectileBehavior::GetCurrentSpeed(float fFrameTime)
     CCreature* pOwner = g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
     if (pOwner && !pOwner->GetStatus(STATUS_HELPLESS))
     {
-        return fSpeed * pOwner->m_fTimeFactor * fFrameTime;
+        return fSpeed * pOwner->GetTimeFactor() * fFrameTime;
     }
     return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetEnvironmentSpeed() * fSpeed * fFrameTime;
 }
@@ -1252,7 +1252,7 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
                 switch (nObjectType)
                 {
                 case OBJECT_TYPE_PLACEABLE:
-                    pTree = pObject->AsCArtPlaceable()->m_pCdTree;
+                    pTree = pObject->AsCArtPlaceable()->GetCdTree();
                     break;
                 case OBJECT_TYPE_PLAYERCREATURE:
                     if (pObject->AsCCreature()->GetDead())
@@ -1261,13 +1261,13 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
                     }
                     else
                     {
-                        pTree = pObject->AsCCreature()->m_pCdFighter;
+                        pTree = pObject->AsCCreature()->GetCdFighter();
                     }
                     break;
                 case OBJECT_TYPE_CREATURE:
                     if (!pObject->AsCCreature()->GetDead())
                     {
-                        pTree = pObject->AsCCreature()->m_pCdFighter;
+                        pTree = pObject->AsCCreature()->GetCdFighter();
                     }
                     else
                     {
@@ -1280,7 +1280,7 @@ CObjectId CProjectileBehaviorBolt::CheckCollisions(unsigned int& nParts)
                     nParts = m_pCollisionTree->AttackViciously(*pTree, 0.0f);
                     if (nParts != 0)
                     {
-                        for (int nPart = 0; nPart < pTree->m_nParts; nPart++)
+                        for (int nPart = 0; nPart < pTree->GetParts(); nPart++)
                         {
                             if (nParts & (1 << nPart))
                             {
@@ -1370,7 +1370,7 @@ CProjectile::CProjectile()
     m_pImpactEffect = NULL;
     SetAILevel(0);
     m_pBeamModel = NULL;
-    m_bOwnerInChiMode = 0;
+    m_bOwnerInChiMode = FALSE;
     m_bFakeResource = FALSE;
     m_n2DAEffect = EFFECT_2DA_NONE;
     m_n2DAEffectRow = EFFECT_2DA_NONE;
@@ -1416,7 +1416,7 @@ void CProjectile::Clean()
 }
 
 // PC 0x004F6A30
-void CProjectile::Deactivate(int bKeepActive)
+void CProjectile::Deactivate(BOOL bKeepActive)
 {
     CGameObject::Deactivate(bKeepActive);
     m_n2DAEffect = EFFECT_2DA_NONE;
@@ -1439,7 +1439,7 @@ void CProjectile::Deactivate(int bKeepActive)
     if (g_pAppBase->GetCombat() && m_bFakeResource && m_nStyle >= 0)
     {
         CExoString sFileName("HD0:\\Data\\");
-        CExoString sModelRims(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
+        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
         sFileName = sFileName + sModelRims;
         g_pExoResMan->RemoveFakeResourceReference(sFileName);
     }
@@ -1471,7 +1471,7 @@ void CProjectile::Update()
             CProjectileBehavior* pBehavior = m_lstBehaviors[0];
             if (pBehavior)
             {
-                float fFrameTime = g_pAppBase->m_fFrameTime;
+                float fFrameTime = g_pAppBase->GetFrameTime();
                 BOOL bImpact = pBehavior->Update(fFrameTime);
                 if (!pBehavior->m_bHit)
                 {
@@ -1629,7 +1629,7 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
     if (g_pAppBase->GetCombat() && !m_bFakeResource && m_nStyle >= 0)
     {
         CExoString sFileName("HD0:\\Data\\");
-        CExoString sModelRims(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
+        CExoString sModelRims(g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[m_nStyle].m_cModelRims.GetResRefStr());
         sFileName = sFileName + sModelRims;
         g_pExoResMan->AddFakeResourceReference(sFileName);
         m_bFakeResource = TRUE;
@@ -1736,7 +1736,7 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
                 fDistance = vDistance * vDistance;
             }
             float fAngle = acos(vDirection * vOrientation);
-            if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+            if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
             {
                 pBehavior->m_vDirection = vDirection;
             }
@@ -1981,7 +1981,7 @@ int CProjectile::ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
             Vector vDirection(0.0f, 0.0f, 0.0f);
-            Vector vOrientation = normalize(pOwner->GetCGameObject_Positional()->m_vOrientation);
+            Vector vOrientation = normalize(pOwner->GetCGameObject_Positional()->GetOrientation());
             if (pTarget)
             {
                 Vector vTarget = pTarget->GetCGameObject_Positional()->m_vPosition;
@@ -2020,7 +2020,7 @@ BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
 
     CCdTree* pCollisionTree = m_pCollisionTree;
     MdlNodeCollisionCapsule* pNode = NULL;
-    if (pCollisionTree && pCollisionTree->m_ppParts)
+    if (pCollisionTree && pCollisionTree->GetPartList())
     {
         m_pCollisionTree = new CCdTree();
         pNode = new MdlNodeCollisionCapsule("Projectile");
@@ -2082,7 +2082,7 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
 
     CCdTree* pCollisionTree = m_pCollisionTree;
     MdlNodeCollisionCapsule* pNode = NULL;
-    if (pCollisionTree && pCollisionTree->m_ppParts)
+    if (pCollisionTree && pCollisionTree->GetPartList())
     {
         m_pCollisionTree = new CCdTree();
         pNode = new MdlNodeCollisionCapsule("Projectile");

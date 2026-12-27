@@ -112,9 +112,9 @@ unsigned long CWorldTimer::ConvertToTimeOfDay(unsigned long nHour, unsigned long
 }
 
 // PC 0x004A5820
-void CWorldTimer::SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, int bUpdateSnapshot)
+void CWorldTimer::SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, BOOL bUpdateSnapshot)
 {
-    if (bUpdateSnapshot == 1)
+    if (bUpdateSnapshot == TRUE)
     {
         SetSnapshotTime(1.0f);
     }
@@ -407,8 +407,8 @@ CWorldTimer::CWorldTimer()
     m_nLastTimer = m_nSnapshotTime;
     m_nPreviousSnapshotTime = m_nSnapshotTime;
     SetWorldTime(ConvertToCalendarDay(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY),
-                 ConvertToTimeOfDay(DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0), 0);
-    m_bPaused = 0;
+                 ConvertToTimeOfDay(DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0), FALSE);
+    m_bPaused = FALSE;
 }
 
 CWorldTimer::~CWorldTimer()

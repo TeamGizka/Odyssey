@@ -20,7 +20,7 @@ void CPanelStartScene::LoadRoom()
     {
         for (int nRoom = 0; nRoom < pScene->m_nRooms; nRoom++)
         {
-            CRoom* pRoom = pScene->m_pRooms;
+            CRoom* pRoom = pScene->GetRooms();
             if (pRoom)
             {
                 pRoom += nRoom;

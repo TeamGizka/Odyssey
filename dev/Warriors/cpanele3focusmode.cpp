@@ -36,7 +36,7 @@ CPanelFreeTargetMode::CPanelFreeTargetMode(CManagerWarriors* pManager)
 // PC 0x0054FA30
 void CPanelFreeTargetMode::Draw(float fElapsed)
 {
-    if (!g_pAppBase->m_bGamePaused && !g_pAppBase->m_bCombatPaused)
+    if (!g_pAppBase->GetGamePaused() && !g_pAppBase->m_bCombatPaused)
     {
         CGuiPanel::Draw(fElapsed);
     }

@@ -133,7 +133,7 @@ void CPanelOptionsController::SaveAndExit(CGuiControl* pControl, long nParam)
     {
         g_pAppBase->GetGuiManager()->PlayGuiSound(0);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
-        if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+        if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
         }
@@ -155,7 +155,7 @@ void CPanelOptionsController::OnBackButton(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL &&
-            !g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+            !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
         }
@@ -247,28 +247,28 @@ unsigned long CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
         switch (nAction)
         {
             case 2:
-                nStrRef = 0xEB;
+                nStrRef = 235;
                 break;
             case 0:
-                nStrRef = 0xBF;
+                nStrRef = 191;
                 break;
             case 1:
-                nStrRef = 0xBE;
+                nStrRef = 190;
                 break;
             case 3:
-                nStrRef = 0x17A;
+                nStrRef = 378;
                 break;
             case 4:
-                nStrRef = 0xEC;
+                nStrRef = 236;
                 break;
             case 5:
-                nStrRef = 0xED;
+                nStrRef = 237;
                 break;
             case 6:
-                nStrRef = 0xB1;
+                nStrRef = 177;
                 break;
             case 7:
-                nStrRef = 0xB8;
+                nStrRef = 184;
                 break;
             default:
                 nStrRef = CONTROL_STRREF_UNASSIGNED;
@@ -280,34 +280,34 @@ unsigned long CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
         switch (nAction)
         {
             case 0:
-                nStrRef = 0xC2;
+                nStrRef = 194;
                 break;
             case 1:
-                nStrRef = 0x17A;
+                nStrRef = 378;
                 break;
             case 8:
-                nStrRef = 0xBE;
+                nStrRef = 190;
                 break;
             case 4:
-                nStrRef = 0xBB;
+                nStrRef = 187;
                 break;
             case 3:
-                nStrRef = 0xB3;
+                nStrRef = 179;
                 break;
             case 2:
-                nStrRef = 0xB6;
+                nStrRef = 182;
                 break;
             case 5:
-                nStrRef = 0xB1;
+                nStrRef = 177;
                 break;
             case 6:
-                nStrRef = 0xB8;
+                nStrRef = 184;
                 break;
             case 7:
-                nStrRef = 0xA549;
+                nStrRef = 42313;
                 break;
             case 9:
-                nStrRef = 0x1227B;
+                nStrRef = 74363;
                 break;
             default:
                 nStrRef = CONTROL_STRREF_UNASSIGNED;
@@ -482,25 +482,25 @@ void CPanelOptionsController::ResetActionButtons()
         m_aCombatActions[nAction].m_nAction = -1;
     }
 
-    m_aExploreActions[0].m_nStrRef = 0xC2;
-    m_aExploreActions[1].m_nStrRef = 0x17A;
-    m_aExploreActions[2].m_nStrRef = 0xB6;
-    m_aExploreActions[3].m_nStrRef = 0xB3;
-    m_aExploreActions[4].m_nStrRef = 0xBB;
-    m_aExploreActions[5].m_nStrRef = 0xB1;
-    m_aExploreActions[6].m_nStrRef = 0xB8;
-    m_aExploreActions[7].m_nStrRef = 0xA549;
-    m_aExploreActions[8].m_nStrRef = 0xBE;
-    m_aExploreActions[9].m_nStrRef = 0x1227B;
+    m_aExploreActions[0].m_nStrRef = 194;
+    m_aExploreActions[1].m_nStrRef = 378;
+    m_aExploreActions[2].m_nStrRef = 182;
+    m_aExploreActions[3].m_nStrRef = 179;
+    m_aExploreActions[4].m_nStrRef = 187;
+    m_aExploreActions[5].m_nStrRef = 177;
+    m_aExploreActions[6].m_nStrRef = 184;
+    m_aExploreActions[7].m_nStrRef = 42313;
+    m_aExploreActions[8].m_nStrRef = 190;
+    m_aExploreActions[9].m_nStrRef = 74363;
 
-    m_aCombatActions[0].m_nStrRef = 0xBF;
-    m_aCombatActions[1].m_nStrRef = 0xBE;
-    m_aCombatActions[2].m_nStrRef = 0xEB;
-    m_aCombatActions[3].m_nStrRef = 0x17A;
-    m_aCombatActions[4].m_nStrRef = 0xEC;
-    m_aCombatActions[5].m_nStrRef = 0xED;
-    m_aCombatActions[6].m_nStrRef = 0xB1;
-    m_aCombatActions[7].m_nStrRef = 0xB8;
+    m_aCombatActions[0].m_nStrRef = 191;
+    m_aCombatActions[1].m_nStrRef = 190;
+    m_aCombatActions[2].m_nStrRef = 235;
+    m_aCombatActions[3].m_nStrRef = 378;
+    m_aCombatActions[4].m_nStrRef = 236;
+    m_aCombatActions[5].m_nStrRef = 237;
+    m_aCombatActions[6].m_nStrRef = 177;
+    m_aCombatActions[7].m_nStrRef = 184;
 }
 
 // PC 0x00578010
