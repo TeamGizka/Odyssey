@@ -587,14 +587,14 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                     {
                         if (g_pAppBase->GetFocusCreature() != pFocusPlayer->m_oidSelf)
                         {
-                            // leaving the focus of somebody else costs focus
-
+                            int nFocus = (int)(pFocusPlayer->GetFocusMax() * FOCUS_LEAVE_COST);  // leaving the focus of somebody else costs focus
+                            nFocus = min(nFocus, 0);
                             if (pFocusPlayer->m_cFocus.m_fStatCur > 0.0f)
                             {
                                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
                                 pEffect->SetCreator(g_pAppBase->GetFocusCreature());
                                 pEffect->SetSubType(CGameEffect::SUBTYPE_SUPERNATURAL);
-                                pEffect->SetInteger(0, (min((int)(pFocusPlayer->m_cFocus.m_fStatMax * FOCUS_LEAVE_COST), 0)));
+                                pEffect->SetInteger(0, nFocus);
                                 pEffect->SetUnblockable(TRUE);
                                 pFocusPlayer->ApplyEffect(pEffect, 0, 0);
                             }
