@@ -4266,11 +4266,19 @@ void CGuiListBox::Draw(float fElapsed)
             for (int i = 0; i < nCount; i++)
             {
                 int nTop = m_lItems[i]->m_cExtent.m_nTop;
-                if (m_lItems[i]->m_cExtent.GetBottom() > 0 &&
-                    nTop < m_cItemExtent.m_nHeight &&
-                    (!m_bClipItems || nTop >= 0))
+                if (m_lItems[i]->m_cExtent.GetBottom() > 0 && nTop < m_cItemExtent.m_nHeight)
                 {
-                    m_lItems[i]->Draw(fElapsed);
+                    if (m_bClipItems)
+                    {
+                        if (nTop >= 0)
+                        {
+                            m_lItems[i]->Draw(fElapsed);
+                        }
+                    }
+                    else if (!m_bClipItems)
+                    {
+                        m_lItems[i]->Draw(fElapsed);
+                    }
                 }
             }
         }
@@ -4281,14 +4289,6 @@ void CGuiListBox::Draw(float fElapsed)
         AurGUICloseViewport();
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
