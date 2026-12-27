@@ -11840,14 +11840,19 @@ void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, 
     {
         if (!m_cStatusList.HasStatus(nStatus) || (bFlag && !m_cStatusList.HasStatus(nStatus, nFlag)))
         {
+            unsigned long nStrRef = 0;
             if (nStatus == STATUS_HEALING)
             {
+                nStrRef = TLK_STRREF_HEALING;
+            }
+            if (nStrRef != 0)
+            {
                 STR_RES strRes;
-                g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_HEALING, strRes, 0, FALSE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, FALSE, TRUE);
                 CExoString sText = strRes.m_sString;
                 if (m_bDisplayStatusFloaties)
                 {
-                    nFloatyElement = CFloatyManager().CreateFloatyTextManaged(this, FLOATY_TYPE_STATUS, TLK_STRREF_HEALING);
+                    nFloatyElement = CFloatyManager().CreateFloatyTextManaged(this, FLOATY_TYPE_STATUS, nStrRef);
                 }
             }
 
@@ -11878,7 +11883,6 @@ void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, 
             m_cStatusList.RemoveStatus(nStatus, FALSE, TRUE);
         }
     }
-
     if (nStatus == STATUS_FOCUS_MODE)
     {
         if (bSet)
@@ -11887,13 +11891,11 @@ void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, 
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_FOCUS_MODE, 0);
             }
-
             g_pExoSound->ActivateSlowMode(1.0f, TRUE, FALSE);
             if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
             {
                 GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetMotionTrail(TRUE);
             }
-
             if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
             {
                 GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetMotionTrail(TRUE);
@@ -11907,13 +11909,11 @@ void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, 
             {
                 GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetMotionTrail(FALSE);
             }
-
             if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
             {
                 GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetMotionTrail(FALSE);
             }
         }
-
         g_pAppBase->UpdateGlobalSaturationSetting();
     }
 }
@@ -13510,13 +13510,14 @@ void CCreature::IlluminationRestore()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
+
+static inline void NormalizeDirection(Vector& vDirection)
+{
+    if (vDirection.m_fX != 0.0f && vDirection.m_fY != 0.0f)
+    {
+        vDirection.Normalize();
+    }
+}
 
 // PC 0x004C3070
 int CCreature::DoEvasion(float fX, float fY, int nInput)
@@ -13533,9 +13534,9 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
     CCombatAnimationElement cElement;
     float fDot;
 
-    switch (GetCombatState())
+    switch (GetCombatState() != FALSE)
     {
-    case 0:
+    case FALSE:
         SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
         if (m_cStatusList.HasStatus(STATUS_FOCUS_MODE))
         {
@@ -13548,31 +13549,79 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
             m_cAnimationController.SetAnimation(ANIMATION_EXPLORE_EVADE, 1.0f, 65, 0.0f, &cAnimation);
             return TRUE;
         }
-    default:
-        if (m_cStatusList.HasStatus(STATUS_EVASION))
+    }
+
+    if (m_cStatusList.HasStatus(STATUS_EVASION))
+    {
+        return FALSE;
+    }
+
+    ReorientToCombatTarget(NULL, TRUE, TRUE);
+    g_pAppBase->GetCombat()->m_pCombatStyles->DeactivateBlocking(MOVE_BLOCK_HOLD, this, TRUE);
+    cElement.m_bInputBased = TRUE;
+    cElement.m_nInput = nInput;
+    cElement.m_nType = COMBAT_ANIM_TYPE_EVASION;
+    SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
+    NormalizeDirection(vDirection);
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    vPlayer = Vector(-pPlayer->m_cPositional.m_vOrientation.m_fX, -pPlayer->m_cPositional.m_vOrientation.m_fY, -pPlayer->m_cPositional.m_vOrientation.m_fZ);
+    vPlayer.m_fZ = 0.0f;
+    if (vPlayer.m_fX != 0.0f && vPlayer.m_fY != 0.0f)
+    {
+        vPlayer.Normalize();
+    }
+    Quaternion qTurn = YawPitchRoll(Yaw(vPlayer), 0.0f, 0.0f);
+    vEvade = qTurn * vDirection;
+    vEvade.Normalize();
+    vFacing.m_fZ = 0.0f;
+    vFacing.Normalize();
+    fDot = vEvade * vFacing;
+    if (fDot > 1.0f)
+    {
+        fDot = 1.0f;
+    }
+    else if (fDot < -1.0f)
+    {
+        fDot = -1.0f;
+    }
+    if (fDot <= 1.0f && fDot >= EVADE_DIRECTION_COSINE)
+    {
+        SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
+        if (!GetCombatState())
+        {
+            m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
+            return TRUE;
+        }
+        cElement.m_nAnimation = MOVE_EVADE_FORWARD;
+        if (GetMainCombatTarget() != CObjectId::INVALID_OID)
+        {
+            Vector vTarget = g_pAppBase->GetCampaign()->GetGameObject(GetMainCombatTarget())->GetPosition();
+            if ((vTarget - m_cPositional.m_vPosition) * (vTarget - m_cPositional.m_vPosition) <= EVADE_OVER_RANGE_SQUARED)
+            {
+                cElement.m_nAnimation = MOVE_EVADE_OVER;
+            }
+        }
+    }
+    else if (fDot >= -1.0f && fDot <= -EVADE_DIRECTION_COSINE)
+    {
+        SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
+        if (!GetCombatState())
+        {
+            m_cAnimationController.SetAnimation(ANIMATION_EVADE_BACKWARD, 1.0f, 65, 0.0f, NULL);
+            return TRUE;
+        }
+        cElement.m_nAnimation = MOVE_EVADE_BACKWARD;
+    }
+    else
+    {
+        if (!GetCombatState())
         {
             return FALSE;
         }
-        ReorientToCombatTarget(NULL, TRUE, TRUE);
-        g_pAppBase->GetCombat()->m_pCombatStyles->DeactivateBlocking(MOVE_BLOCK_HOLD, this, TRUE);
-        cElement.m_bInputBased = TRUE;
-        cElement.m_nInput = nInput;
-        cElement.m_nType = COMBAT_ANIM_TYPE_EVASION;
-        SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
-        if (vDirection.m_fX != 0.0f && vDirection.m_fY != 0.0f)
-        {
-            vDirection.Normalize();
-        }
-        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        vPlayer = Vector(-pPlayer->m_cPositional.m_vOrientation.m_fX, -pPlayer->m_cPositional.m_vOrientation.m_fY, -pPlayer->m_cPositional.m_vOrientation.m_fZ);
-        vPlayer.m_fZ = 0.0f;
-        if (vPlayer.m_fX != 0.0f && vPlayer.m_fY != 0.0f)
-        {
-            vPlayer.Normalize();
-        }
-        Quaternion qTurn = YawPitchRoll(Yaw(vPlayer), 0.0f, 0.0f);
-        vEvade = qTurn * vDirection;
-        vEvade.Normalize();
+        SetStatus(STATUS_EVASION, FALSE, (unsigned int)-1, 2.0f);
+        SetStatus(STATUS_EVASION, TRUE, 0, 2.0f);
+        vFacing.m_fX = m_cPositional.m_vOrientation.m_fY * -1.0f;
+        vFacing.m_fY = m_cPositional.m_vOrientation.m_fX;
         vFacing.m_fZ = 0.0f;
         vFacing.Normalize();
         fDot = vEvade * vFacing;
@@ -13586,84 +13635,35 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
         }
         if (fDot <= 1.0f && fDot >= EVADE_DIRECTION_COSINE)
         {
-            SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
             if (!GetCombatState())
             {
-                m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
+                m_cAnimationController.SetAnimation(ANIMATION_EVADE_LEFT, 1.0f, 65, 0.0f, NULL);
                 return TRUE;
             }
-            cElement.m_nAnimation = MOVE_EVADE_FORWARD;
-            if (GetMainCombatTarget() != CObjectId::INVALID_OID)
-            {
-                Vector vTarget = g_pAppBase->GetCampaign()->GetGameObject(GetMainCombatTarget())->GetPosition();
-                if ((vTarget - m_cPositional.m_vPosition) * (vTarget - m_cPositional.m_vPosition) <= EVADE_OVER_RANGE_SQUARED)
-                {
-                    cElement.m_nAnimation = MOVE_EVADE_OVER;
-                }
-            }
+            cElement.m_nAnimation = MOVE_EVADE_LEFT;
         }
         else if (fDot >= -1.0f && fDot <= -EVADE_DIRECTION_COSINE)
         {
-            SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
             if (!GetCombatState())
             {
-                m_cAnimationController.SetAnimation(ANIMATION_EVADE_BACKWARD, 1.0f, 65, 0.0f, NULL);
+                m_cAnimationController.SetAnimation(ANIMATION_EVADE_RIGHT, 1.0f, 65, 0.0f, NULL);
                 return TRUE;
             }
-            cElement.m_nAnimation = MOVE_EVADE_BACKWARD;
+            cElement.m_nAnimation = MOVE_EVADE_RIGHT;
         }
         else
         {
-            if (!GetCombatState())
-            {
-                return FALSE;
-            }
+            m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
             SetStatus(STATUS_EVASION, FALSE, (unsigned int)-1, 2.0f);
-            SetStatus(STATUS_EVASION, TRUE, 0, 2.0f);
-            vFacing.m_fX = m_cPositional.m_vOrientation.m_fY * -1.0f;
-            vFacing.m_fY = m_cPositional.m_vOrientation.m_fX;
-            vFacing.m_fZ = 0.0f;
-            vFacing.Normalize();
-            fDot = vEvade * vFacing;
-            if (fDot > 1.0f)
-            {
-                fDot = 1.0f;
-            }
-            else if (fDot < -1.0f)
-            {
-                fDot = -1.0f;
-            }
-            if (fDot <= 1.0f && fDot >= EVADE_DIRECTION_COSINE)
-            {
-                if (!GetCombatState())
-                {
-                    m_cAnimationController.SetAnimation(ANIMATION_EVADE_LEFT, 1.0f, 65, 0.0f, NULL);
-                    return TRUE;
-                }
-                cElement.m_nAnimation = MOVE_EVADE_LEFT;
-            }
-            else if (fDot >= -1.0f && fDot <= -EVADE_DIRECTION_COSINE)
-            {
-                if (!GetCombatState())
-                {
-                    m_cAnimationController.SetAnimation(ANIMATION_EVADE_RIGHT, 1.0f, 65, 0.0f, NULL);
-                    return TRUE;
-                }
-                cElement.m_nAnimation = MOVE_EVADE_RIGHT;
-            }
-            else
-            {
-                m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
-                SetStatus(STATUS_EVASION, FALSE, (unsigned int)-1, 2.0f);
-                SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
-                EXOWARNING(FALSE, "CCreature::DoEvade: We've likely encountered a floating point error. Playing forward evade.");
-                return TRUE;
-            }
+            SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
+            EXOWARNING(FALSE, "CCreature::DoEvade: We've likely encountered a floating point error. Playing forward evade.");
+            return TRUE;
         }
-        m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
-        return TRUE;
     }
+    m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+    return TRUE;
 }
+//
 
 //
 //
