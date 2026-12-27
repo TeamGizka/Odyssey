@@ -265,9 +265,9 @@ void C2DA::CopyAsFixed(const I2DAProducer* pProducer)
         }
     }
 
-    m_pPackedData = new char[nLabelSize + nEntrySize +
-                             sizeof(unsigned short) * (nNumColumns * (nNumRows + 2) + 2 * nNumRows)];
-
+    int nPackedSize = nLabelSize + nEntrySize +
+                      sizeof(unsigned short) * (nNumColumns * (nNumRows + 2) + 2 * nNumRows);
+    m_pPackedData = new char[nPackedSize];
     if (m_pPackedData == NULL)
     {
         EXOASSERTMSG(FALSE, "Could not copy 2DA");
