@@ -270,19 +270,21 @@ void Particle::SetRandomDirection()
     fRotation *= TWO_PI;
     float fCos = cos(fRotation);
     float fSin = sin(fRotation);
-    Vector vAxis;
-    vAxis = m_pEmitter->m_vXAxis * fCos + m_pEmitter->m_vYAxis * fSin;
+    Vector vAxis = m_pEmitter->m_vXAxis * fCos + m_pEmitter->m_vYAxis * fSin;
     float fAngle = (float)rand() * (1.0f / 32768.0f);
     fAngle *= fSpread;
-    m_qOrientation = Quaternion(vAxis, fAngle) * m_qOrientation;
+    Quaternion qNewOrientation;
+    qNewOrientation = Quaternion(vAxis, fAngle) * m_qOrientation;
+    m_qOrientation = qNewOrientation;
 
+    Quaternion& qOrientation = m_qOrientation;
     float fDeadSpace = static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace;
     if (fDeadSpace != 0.0f)
     {
         Vector vCameraDirection = normalize(m_vPosition - CurrentCamera->Gob::m_vPosition);
-        RotateForDeadSpace(fDeadSpace, m_qOrientation, vCameraDirection);
+        RotateForDeadSpace(fDeadSpace, qOrientation, vCameraDirection);
     }
-    m_vHeading = m_qOrientation.zdir();
+    m_vHeading = qOrientation.zdir();
 }
 // PC 0x00630260
 void Particle::SetRandomPosition(float fWidth, float fHeight)
