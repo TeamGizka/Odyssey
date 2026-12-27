@@ -624,7 +624,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
     {
-        for (int i = 0; i < pPlayer->GetTriggerList()->m_lTriggers.num; i++)
+        for (int i = 0; i < pPlayer->GetTriggerList()->m_lTriggers.GetSize(); i++)
         {
             CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, TRUE);
             if (pTrigger)
