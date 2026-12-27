@@ -244,21 +244,20 @@ void CAurTriangleBin::CreateArrays()
                                 vBarycentric.m_fZ;
             }
             float fRandom = rand() * (1.0f / 32768.0f);
-            CAurGrassInfo& grass = g_GrassInfo[m_nGrassInfo];
             int nKind = 0;
             for (int nProbability = 0; nProbability < CAurGrassInfo::NUM_GRASS_PROBABILITIES; nProbability++)
             {
-                if (fRandom < grass.m_afProbability[nProbability])
+                if (fRandom < g_GrassInfo[m_nGrassInfo].m_afProbability[nProbability])
                 {
                     nKind = nProbability;
                     break;
                 }
-                fRandom -= grass.m_afProbability[nProbability];
+                fRandom -= g_GrassInfo[m_nGrassInfo].m_afProbability[nProbability];
             }
             float fU = nKind % 2 == 1 ? AUR_GRASS_TEXTURE_CELL : 0.0f;
             float fV = nKind / 2 % 2 == 1 ? AUR_GRASS_TEXTURE_CELL : 0.0f;
             float fVariation = rand() * (1.0f / 32767.0f) - 0.5f;
-            float fSize = ((fVariation + fVariation) * grass.m_fSizeVariation + 1.0f) * fQuadSize;
+            float fSize = ((fVariation + fVariation) * g_GrassInfo[m_nGrassInfo].m_fSizeVariation + 1.0f) * fQuadSize;
 
             m_pVertices[nVertex++] = qOrientation * vCorner0 * fSize + vPosition;
             pCoordinates[0] = fU;

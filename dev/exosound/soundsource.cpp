@@ -1082,7 +1082,7 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
                 {
                     unsigned int nFailedCue = pCue->m_nCue;
                     const CExoString& sName = pCue->m_pSoundBank->m_pData->m_lCues[nFailedCue]->m_pCueData->m_sName;
-                    SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pCue->m_nCue);
+                    SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", sName.CStr(), pCue->GetCue());
                     return;
                 }
                 pCue->m_pCue = pPCCue;

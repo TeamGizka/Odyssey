@@ -2321,9 +2321,8 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         {
             for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
             {
-                MaxFace& face = m_lFaces[nFace];
-                if (face.m_anVertexIndices[0] == i || face.m_anVertexIndices[1] == i ||
-                    face.m_anVertexIndices[2] == i)
+                if (m_lFaces[nFace].m_anVertexIndices[0] == i || m_lFaces[nFace].m_anVertexIndices[1] == i ||
+                    m_lFaces[nFace].m_anVertexIndices[2] == i)
                 {
                     m_lVertexFaces[i].Add(nFace);
                 }

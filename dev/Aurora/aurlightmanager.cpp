@@ -752,18 +752,17 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     for (i = nSame; i < nOldLights; i++)
     {
-        PartLight* pOldLight = pRenderLights[i];
-        if (pOldLight)
+        if (pRenderLights[i])
         {
             int j;
             for (j = nSame; j < nLights; j++)
             {
-                if (apLights[j] == pOldLight)
+                if (apLights[j] == pRenderLights[i])
                     break;
             }
             if (j == nLights)
             {
-                lstFadingLights.Add(pOldLight);
+                lstFadingLights.Add(pRenderLights[i]);
                 lstFadingAlphas.Add(pfRenderAlphas[i]);
             }
         }
