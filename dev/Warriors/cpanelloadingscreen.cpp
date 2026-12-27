@@ -714,7 +714,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
             }
             else
             {
-                SetScreenIndex(GetScreenIndex());
+                SetScreenIndex(m_nScreenIndex);
                 m_pbProgress.SetEnabledFlag(TRUE);
                 m_lblShade.SetEnabledFlag(TRUE);
                 m_lblLogo.SetEnabledFlag(TRUE);
@@ -744,7 +744,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
     }
     else
     {
-        m_pMoviePlayer->m_fFrameTime = fElapsed;
+        m_pMoviePlayer->SetFrameTime(fElapsed);
         m_pMoviePlayer->RenderFrame(FALSE, 0, 0, g_nScreenWidth, g_nScreenHeight);
         if (!m_pMoviePlayer->IsMoviePlaying())
         {

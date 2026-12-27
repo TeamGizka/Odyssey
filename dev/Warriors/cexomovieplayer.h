@@ -58,6 +58,7 @@ public:
     int UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
     int CheckRenderSubtitle(int nFrame);
     int ProcessInput();
+    void SetFrameTime(float fFrameTime) { m_fFrameTime = fFrameTime; }
     int CanSkip() { return m_bSeenBefore && m_bCanSkip; }
     void RemoveInputClass();
     int RenderFrame(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight);
