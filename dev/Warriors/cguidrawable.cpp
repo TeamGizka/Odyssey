@@ -658,7 +658,8 @@ void CGuiBorder::Draw(float fElapsed)
         {
             bColumns = TRUE;
             nLeftWidth = nCornerWidth;
-            nColumns = (int)((float)nEdgeWidth / nEdgeSize + 0.5f);
+            float fEdgeWidth = (float)nEdgeWidth;
+            nColumns = (int)(fEdgeWidth / nEdgeSize + 0.5f);
         }
         else
         {
@@ -670,7 +671,8 @@ void CGuiBorder::Draw(float fElapsed)
         if (nEdgeHeight >= nEdgeSize)
         {
             bRows = TRUE;
-            nRows = (int)((float)nEdgeHeight / nEdgeSize + 0.5f);
+            float fEdgeHeight = (float)nEdgeHeight;
+            nRows = (int)(fEdgeHeight / nEdgeSize + 0.5f);
             nTopHeight = nCornerHeight;
         }
         else
@@ -1301,8 +1303,6 @@ int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 int CGuiScene::m_nNumActiveLayouts;
 CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
 //
 //
 //
