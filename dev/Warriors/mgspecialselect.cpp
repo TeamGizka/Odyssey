@@ -2,7 +2,6 @@
 //  mgspecialselect.cpp
 ///////////////////////////////////////////////////////////////////////////////
 
-#include "../Math3D/math3d.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "cgameoptions.h"
@@ -23,16 +22,13 @@ void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGameOptions()->SaveToDisk();
     g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, anWeapons[0], anWeapons[1], anWeapons[2]);
 }
-//
 
 // PC 0x00591790
 int CPanelMGSpecialSelect::IsSpecialActive()
 {
     int bActive = FALSE;
     for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
-    {
         bActive = m_pActiveControl == &m_btnSpecial[i];
-    }
     return bActive;
 }
 
@@ -148,12 +144,10 @@ void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
                     m_lWeapons.DelIndex(nIndex);
                     m_lbAvailable.AddControls(m_lWeapons, 0, 0, 0, 1);
                     if (m_lbAvailable.GetNumItems() > 0)
-                    {
                         if (nIndex < m_lbAvailable.GetNumItems())
                             m_lbAvailable.SetActiveControl(m_lWeapons[nIndex], 0);
                         else
                             m_lbAvailable.SetActiveControl(m_lWeapons[m_lbAvailable.GetNumItems() - 1], 0);
-                    }
                     else if (m_btnSpecial[0].m_cText.m_cParams.m_sText != "")
                         SetActiveControl(&m_btnSpecial[0], 0);
                 }
@@ -180,7 +174,6 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
     if (m_btnBack.m_bEnabled)
     {
         if (m_pActiveControl == &m_btnBack)
-        {
             if (nParam == FOCUS_STEP_NEXT)
                 SetActiveControl(&m_btnStart, 0);
             else
@@ -189,14 +182,12 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
                 if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
                     SetActiveControl(&m_lbAvailable, 0);
             }
-        }
         else if (m_pActiveControl == &m_btnStart)
             if (nParam == FOCUS_STEP_NEXT)
                 SetActiveControl(&m_lbAvailable, 0);
             else
                 SetActiveControl(&m_btnBack, 0);
         else if (m_pActiveControl == &m_lbAvailable)
-        {
             if (nParam == FOCUS_STEP_NEXT)
             {
                 SetActiveControl(&m_btnSpecial[0], 0);
@@ -205,14 +196,12 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
             }
             else
                 SetActiveControl(&m_btnStart, 0);
-        }
         else if (nParam == FOCUS_STEP_NEXT)
             SetActiveControl(&m_btnBack, 0);
         else
             SetActiveControl(&m_lbAvailable, 0);
     }
     else if (m_pActiveControl == &m_btnStart)
-    {
         if (nParam == FOCUS_STEP_NEXT)
             SetActiveControl(&m_lbAvailable, 0);
         else
@@ -221,9 +210,7 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
             if (m_btnSpecial[0].m_cText.m_cParams.m_sText == "")
                 SetActiveControl(&m_lbAvailable, 0);
         }
-    }
     else if (m_pActiveControl == &m_lbAvailable)
-    {
         if (nParam == FOCUS_STEP_NEXT)
         {
             SetActiveControl(&m_btnSpecial[0], 0);
@@ -232,7 +219,6 @@ void CPanelMGSpecialSelect::OnChangeFocus(CGuiControl* pControl, long nParam)
         }
         else
             SetActiveControl(&m_btnStart, 0);
-    }
     else if (nParam == FOCUS_STEP_NEXT)
         SetActiveControl(&m_btnStart, 0);
     else
@@ -289,24 +275,30 @@ void CPanelMGSpecialSelect::LoadWeapons()
     {
         if (m_bFromMenu)
             pnWeapons = g_pAppBase->GetGameOptions()->m_anMGUnlocked;
-        else if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
-        {
-            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            pPlayer->GetUnlockedSpecialWeapons(nUnlocked);
-            pnWeapons = nUnlocked;
-        }
         else
         {
-            EXOWARNING(FALSE, "CPanelMGSpecialSelect::LoadWeapons(): No campaign, no player creature, no service.");
-            for (int k = 0; k < MG_SPECIAL_WEAPONS; k++)
-                nUnlocked[k] = -1;
+            if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
+            {
+                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                pPlayer->GetUnlockedSpecialWeapons(nUnlocked);
+            }
+            else
+            {
+                EXOWARNING(FALSE, "CPanelMGSpecialSelect::LoadWeapons(): No campaign, no player creature, no service.");
+                for (int k = 0; k < MG_SPECIAL_WEAPONS; k++)
+                {
+                    nUnlocked[k] = -1;
+                }
+            }
             pnWeapons = nUnlocked;
         }
 
         for (int i = 0; i < MG_SPECIAL_WEAPONS; i++)
         {
             if (pnWeapons[i] == -1)
+            {
                 break;
+            }
             int nWeapon = pnWeapons[i];
             int bSelected = FALSE;
             for (int j = 0; j < MG_SPECIAL_SLOTS && !bSelected; j++)
@@ -334,7 +326,7 @@ void CPanelMGSpecialSelect::LoadWeapons()
                 pButton->SetExtent(cExtent);
                 pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMGSpecialSelect::OnEnter);
                 pButton->InitializeIcon(sIcon, sIcon, 0);
-                pButton->m_nUserData = pnWeapons[i];
+                pButton->SetUserData(pnWeapons[i]);
                 m_lWeapons.Add(pButton);
             }
             else if (m_nNextSlot != -1)
@@ -346,6 +338,14 @@ void CPanelMGSpecialSelect::LoadWeapons()
     }
     else
     {
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
