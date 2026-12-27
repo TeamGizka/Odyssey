@@ -487,7 +487,6 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     int nFound = 0;
     bool bFound = false;
     Vector vDifference;
-    Vector vCenter;
     Vector vTarget;
     Vector vVertex;
     Vector vLocalNormal;
@@ -518,7 +517,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         }
         lstPositions.Add(vTranslation);
         lstOrientations.Add(qRotation);
-        vCenter = lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode];
+        Vector vCenter = lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode];
         lstCenters.Add(vCenter);
     }
 
@@ -532,7 +531,8 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     for (int nNode = 0; nNode < lstNodes.GetSize(); nNode++)
     {
         float fRadius = magnitude(lstNodes[nNode]->m_vMaximum - lstNodes[nNode]->m_vMinimum) * 0.5f;
-        if (magnitude(lstCenters[nNode] - vTarget) > fRadius * 1.5f)
+        float fDistance = magnitude(lstCenters[nNode] - vTarget);
+        if (fDistance > fRadius * 1.5f)
         {
             continue;
         }
@@ -548,9 +548,9 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
             vVertex.m_fZ = pPosition->m_fZ;
             vVertex = lstOrientations[nNode] * vVertex + lstPositions[nNode];
             vDifference = vVertex - vTarget;
-            if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.m_fX) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
-                (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
-                (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_STUMP_SEAM_TOLERANCE)
+            if (AbsoluteValue(vDifference.m_fX) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
+                AbsoluteValue(vDifference.m_fY) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
+                AbsoluteValue(vDifference.m_fZ) < MDL_SKIN_STUMP_SEAM_TOLERANCE)
             {
                 RenderVertexN* pNormal = (RenderVertexN*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
                                                           lstNodes[nNode]->m_nVertexOffset +
@@ -570,7 +570,8 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     }
     if (nFound > 0)
     {
-        vNormal = vSum / (float)nFound;
+        float fFound = (float)nFound;
+        vNormal = vSum / fFound;
         if (bTransformPoint)
         {
             vNormal = -qOrientation * vNormal;
@@ -580,7 +581,8 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
 
     if (lstNodes.m_nCount >= 1)
     {
-        D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
+        int nPool = lstNodes[0]->m_pModel->AsModel()->m_nVertexPool;
+        D3DRender::UnlockPool(nPool);
     }
     return bFound;
 }
