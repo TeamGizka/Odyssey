@@ -1742,7 +1742,8 @@ int CCombatAI::DoAttack(int nMove)
                 }
             }
             float afProbabilities[COMBATAI_NUM_DAMAGE_RANGES];
-            float afCDF[COMBATAI_NUM_DAMAGE_RANGES] = { 0.0f };
+            float afCDF[COMBATAI_NUM_DAMAGE_RANGES];
+            memset(afCDF, 0, sizeof(afCDF));
             for (nIndex = 0; nIndex < COMBATAI_NUM_DAMAGE_RANGES; nIndex++)
             {
                 if (m_lAttackingMoves[nIndex].num > 0)
@@ -1778,22 +1779,26 @@ int CCombatAI::DoAttack(int nMove)
                 bOutOfRange = FALSE;
                 for (int nCandidate = 0; nCandidate < nMoves; nCandidate++)
                 {
-                    int nAttack = m_lAttackingMoves[nRange][nCandidate];
+                    nSelected = m_lAttackingMoves[nRange][nCandidate];
                     CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
-                    BOOL bValidMove = nAttack >= 0 && nAttack < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves();
+                    BOOL bValidMove = 0 <= nSelected && nSelected < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves();
                     if (!bValidMove)
                     {
                         return FALSE;
                     }
-                    int nInput = pStyleTree->GetStyleStorage(nStyle)->GetMove(nAttack)->m_nInput;
-                    BOOL bAllowed = CanExecuteMove(nAttack);
+                    int nInput = pStyleTree->GetStyleStorage(nStyle)->GetMove(nSelected)->m_nInput;
+                    BOOL bAllowed = FALSE;
+                    if (CanExecuteMove(nSelected))
+                    {
+                        bAllowed = TRUE;
+                    }
                     if (bAllowed && nInput == COMBATAI_INPUT_EVADE)
                     {
                         if (m_nIntelligence != 1 || m_pCreature->GetIsSelectedHenchman())
                         {
                             bAllowed = FALSE;
                         }
-                        else if (m_nAggressiveness * COMBATAI_AGGRESSIVENESS_SCALE < rand() * RAND_SCALE)
+                        else if (!ThrowCoin(m_nAggressiveness * COMBATAI_AGGRESSIVENESS_SCALE))
                         {
                             CObjectId* pInRange = NULL;
                             int nInRange = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(m_pCreature->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, 2.0f, &pInRange, TRUE);
@@ -1814,7 +1819,7 @@ int CCombatAI::DoAttack(int nMove)
                     }
                     if (bAllowed && m_bCheckChi && m_pCreature->GetChi() >= m_nChiThreshold)
                     {
-                        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nAttack)->m_nAnimation;
+                        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nSelected)->m_nAnimation;
                         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
                         {
                             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
@@ -1826,7 +1831,7 @@ int CCombatAI::DoAttack(int nMove)
                     }
                     if (bAllowed)
                     {
-                        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nAttack)->m_nAnimation;
+                        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nSelected)->m_nAnimation;
                         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
                         {
                             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
@@ -1839,9 +1844,9 @@ int CCombatAI::DoAttack(int nMove)
                             bOutOfRange = TRUE;
                         }
                     }
-                    if (nDistanceTries == 1 || bAllowed)
+                    if (bAllowed || nDistanceTries == 1)
                     {
-                        lReserved312.Add(nAttack);
+                        lReserved312.Add(nSelected);
                     }
                 }
                 nDistanceTries--;
@@ -1859,10 +1864,14 @@ int CCombatAI::DoAttack(int nMove)
             nSelected = lReserved312[g_pExoBase->Random() % lReserved312.num];
             if (nSelected >= 0)
             {
-                int nRepeat = 1;
+                int nRepeat;
                 if (nFavoredMove == -1)
                 {
                     nRepeat = m_nAggressiveness / (5 * nRange + 5) + 1;
+                }
+                else
+                {
+                    nRepeat = 1;
                 }
                 m_pCombatQueue->AddElement(nSelected, COMBATAI_ELEMENT_ATTACK, (float)nRepeat, Vector(0.0f, 0.0f, 0.0f));
             }
