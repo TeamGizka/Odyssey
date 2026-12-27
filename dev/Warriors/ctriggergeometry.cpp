@@ -194,7 +194,9 @@ void CTriggerGeometry::AddToRender(CAurScene* pScene, float fRed, float fGreen, 
     if (m_pScene && !m_pPartTrigger)
     {
         float afColor[4] = { fRed, fGreen, fBlue, fAlpha };
-        m_pPartTrigger = AurPartTriggerCreate(m_pScene, m_pVertices, m_nVertices, 0, afColor, this);
+        int nVertices = m_nVertices;
+        Vector* pVertices = m_pVertices;
+        m_pPartTrigger = AurPartTriggerCreate(m_pScene, pVertices, nVertices, 0, afColor, this);
     }
 }
 

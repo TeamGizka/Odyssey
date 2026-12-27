@@ -1214,11 +1214,12 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             pNote->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
             pNote->m_oidObject = pCreature->GetId();
             m_lMapNotes.Add();
-            int nNote = m_lMapNotes.num - 1;
+            int nNote = m_lMapNotes.GetSize() - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
             m_lMapNotes[nNote].SetUserData((int)pNote);
             m_lMapNotes[nNote].SetEnabledFlag(TRUE);
-            if (!pCreature->m_bPlotGiver || !pCreature->IsActive() || pCreature->GetIsStunnedOrKnockedDown())
+            BOOL bPlotGiver = pCreature->m_bPlotGiver;
+            if (!bPlotGiver || !pCreature->IsActive() || pCreature->GetIsStunnedOrKnockedDown())
                 m_lMapNotes[nNote].SetEnabledFlag(FALSE);
             m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage("ui_mp_plot");
         }
