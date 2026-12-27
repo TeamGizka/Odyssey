@@ -59,6 +59,12 @@ void CXbGamepad::Init()
     m_pKeyState = NULL;
 }
 
+// Name inferred
+static inline unsigned char GetKeyDown(int nKey)
+{
+    return g_KeyState[nKey] & 0x80;
+}
+
 // PC 0x006678E0
 int CXbGamepad::GetState(int nPort, bool bGUI)
 {
@@ -71,7 +77,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
         memset(&m_cState, 0, sizeof(m_cState));
         m_cInputSettings.UpdateKeyState(g_KeyState);
         memcpy(g_PrevKeyState, g_KeyState, sizeof(g_PrevKeyState));
-        if ((g_KeyState[DIK_LMENU] & 0x80) && (g_KeyState[DIK_F4] & 0x80))
+        if (GetKeyDown(DIK_LMENU) && GetKeyDown(DIK_F4))
             g_ShuttingDown = true;
         if (bGUI)
         {
@@ -79,13 +85,13 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
           {
             if (g_pAppBase && g_pAppBase->m_pGuiManager && g_pAppBase->m_pGuiManager->GetPanel(PANEL_CHARACTER_SELECT) && g_pAppBase->m_pGuiManager->m_pKeyBoard)
             {
-                if (g_KeyState[DIK_LEFT] & 0x80)
+                if (GetKeyDown(DIK_LEFT))
                     m_cState.Gamepad.sThumbLX -= THUMB_MAX;
-                if (g_KeyState[DIK_RIGHT] & 0x80)
+                if (GetKeyDown(DIK_RIGHT))
                     m_cState.Gamepad.sThumbLX += THUMB_MAX;
-                if (g_KeyState[DIK_UP] & 0x80)
+                if (GetKeyDown(DIK_UP))
                     m_cState.Gamepad.sThumbLY += THUMB_MAX;
-                if (g_KeyState[DIK_DOWN] & 0x80)
+                if (GetKeyDown(DIK_DOWN))
                     m_cState.Gamepad.sThumbLY -= THUMB_MAX;
 
                 // The letters the languages have beside the common ones
@@ -117,14 +123,14 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
                 acSpecial[DIK_SEMICOLON][LANGUAGE_FRENCH][1] = 'M';
 
                 int nLanguage;
-                CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
-                if (pTlkFile)
-                    nLanguage = pTlkFile->m_header.LanguageType;
+                CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
+                if (pTlkTable->m_pTlkFile[0])
+                    nLanguage = pTlkTable->m_pTlkFile[0]->m_header.LanguageType;
                 else
                     nLanguage = -1;
                 for (int i = 0; i < 256; i++)
                 {
-                    if (!(g_KeyState[i] & 0x80) || (s_anTypedKeys[i] & 0x80))
+                    if (!GetKeyDown(i) || (s_anTypedKeys[i] & 0x80))
                         continue;
                     BOOL bSpecial = FALSE;
                     char szText[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -253,7 +259,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
                             continue;
                         default:
                         {
-                            BOOL bShift = (g_KeyState[DIK_RSHIFT] & 0x80) || (g_KeyState[DIK_LSHIFT] & 0x80);
+                            BOOL bShift = GetKeyDown(DIK_RSHIFT) || GetKeyDown(DIK_LSHIFT);
                             szText[0] = acSpecial[i][nLanguage][bShift ? 1 : 0];
                             if (szText[0] == 0)
                                 continue;
@@ -279,7 +285,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
                             szText[nLength] = 0;
                         }
                     }
-                    else if ((g_KeyState[DIK_RSHIFT] & 0x80) || (g_KeyState[DIK_LSHIFT] & 0x80))
+                    else if (GetKeyDown(DIK_RSHIFT) || GetKeyDown(DIK_LSHIFT))
                     {
                         szText[0] = toupper(szText[0]);
                     }
@@ -290,20 +296,20 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
             }
             else
             {
-                if ((g_KeyState[DIK_LEFT] & 0x80) || (g_KeyState[DIK_A] & 0x80))
+                if (GetKeyDown(DIK_LEFT) || GetKeyDown(DIK_A))
                     m_cState.Gamepad.sThumbLX -= THUMB_MAX;
-                if ((g_KeyState[DIK_RIGHT] & 0x80) || (g_KeyState[DIK_D] & 0x80))
+                if (GetKeyDown(DIK_RIGHT) || GetKeyDown(DIK_D))
                     m_cState.Gamepad.sThumbLX += THUMB_MAX;
-                if ((g_KeyState[DIK_UP] & 0x80) || (g_KeyState[DIK_W] & 0x80))
+                if (GetKeyDown(DIK_UP) || GetKeyDown(DIK_W))
                     m_cState.Gamepad.sThumbLY += THUMB_MAX;
-                if ((g_KeyState[DIK_DOWN] & 0x80) || (g_KeyState[DIK_S] & 0x80))
+                if (GetKeyDown(DIK_DOWN) || GetKeyDown(DIK_S))
                     m_cState.Gamepad.sThumbLY -= THUMB_MAX;
             }
-            if (g_KeyState[DIK_ESCAPE] & 0x80)
+            if (GetKeyDown(DIK_ESCAPE))
                 m_cState.Gamepad.bAnalogButtons[1] = 0xFF;
-            if (g_KeyState[DIK_RETURN] & 0x80)
+            if (GetKeyDown(DIK_RETURN))
                 m_cState.Gamepad.bAnalogButtons[0] = 0xFF;
-            if (g_KeyState[DIK_TAB] & 0x80)
+            if (GetKeyDown(DIK_TAB))
             {
                 if ((g_KeyState[DIK_LSHIFT] | g_KeyState[DIK_RSHIFT]) & 0x80)
                     m_cState.Gamepad.bAnalogButtons[6] = 0xFF;
@@ -593,12 +599,18 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
     if (nDevice == INPUT_DEVICE_KEYBOARD_MOUSE)
     {
         if (g_pExoBase && g_pExoBase->GetTlkTable())
+        {
             g_pExoBase->GetTlkTable()->SetDevice(CTlkTable::INPUT_DEVICE_KEYBOARD);
+            return TRUE;
+        }
     }
     else if (nDevice == INPUT_DEVICE_JOYSTICK)
     {
-        if (g_pExoBase && g_pExoBase->GetTlkTable())
-            g_pExoBase->GetTlkTable()->SetDevice(CTlkTable::INPUT_DEVICE_GAMEPAD);
+        if (!g_pExoBase || !g_pExoBase->GetTlkTable())
+        {
+            return TRUE;
+        }
+        g_pExoBase->GetTlkTable()->SetDevice(CTlkTable::INPUT_DEVICE_GAMEPAD);
     }
     return TRUE;
     }
