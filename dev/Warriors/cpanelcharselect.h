@@ -116,6 +116,12 @@ public:
     void SetToPlayerIndex(int nAppearance, BOOL bForce);
     void StartKeyboard();
     void UpdateStats(int nDirection);
+    CExoString GetAnimName(int);
+    void LoadRIMs();
+    void LoadRoom();
+    void OnDefaultButton(CGuiControl* pControl, long nParam);
+    void OnRStickSideMove(CGuiControl* pControl, long nParam);
+    void UnloadRIMs();
 
     CAurObject* m_pModel;                   // +212
     int m_nCurrentPlayer;                   // +216

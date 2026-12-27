@@ -101,6 +101,9 @@ public:
     void SetAllControlsAlpha(float fAlpha);
     void HandleDirectionPress(int nDirection);
     void OnLeftWork(CGuiControl* pControl, long nParam, BOOL bForce);
+    int GetStyleType(int);
+    BOOL IsAcceptingInput();
+    void SetExploreCursor(int nExploreCursor);
 
     CGuiLabel m_lblStyleName;               // +212
     CGuiLabel m_lblFlash;                   // +708

@@ -47,6 +47,9 @@ public:
     void OnPageDown(CGuiControl* pControl, long nParam);
     void OnMouseMove(CGuiControl* pControl, long nParam);
     void Display(unsigned int nTitle, unsigned int nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bCenter);
+    void OnMouseWheelDown(CGuiControl* pControl, long nParam);
+    void OnMouseWheelUp(CGuiControl* pControl, long nParam);
+    void OnScrollDone(CGuiControl* pControl, long nParam);
 
     CGuiButton m_btnDone;                   // +212
     CGuiListBox m_lbText;                   // +920

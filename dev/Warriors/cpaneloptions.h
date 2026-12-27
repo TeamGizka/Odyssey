@@ -35,6 +35,8 @@ public:
     void OnListUp(CGuiControl* pControl, long nParam);
     void OnListDown(CGuiControl* pControl, long nParam);
     void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnEnter(CGuiControl* pControl, long nParam);
+    void OnYButton(CGuiControl* pControl, long nParam);
 
     static const unsigned int aButtonStrRefOptions[NUM_OPTIONS_BUTTONS];
     static const unsigned int aDescStrRefOptions[NUM_OPTIONS_BUTTONS];
@@ -128,6 +130,8 @@ public:
     void WriteOptions();
     void InitScreensSetup();
     void CheckScreenScroll();
+    void OnOkButton(CGuiControl* pControl, long nParam);
+    void OnResetSlider(CGuiControl* pControl, long nParam);
 
     static const unsigned int aButtonStrRefLabels[NUM_VIDEO_OPTIONS];
     static const unsigned int aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS];
@@ -227,6 +231,11 @@ public:
     void ModSubtitleText(int nAmount);
     void ConfirmSaveChanges();
     void WriteOptions();
+    void AdjustSlider(int, CGuiSlider*);
+    void ModDamageText(int);
+    void OnControlSelect(CGuiControl* pControl, long nParam);
+    void OnOkButton(CGuiControl* pControl, long nParam);
+    void OnResetSlider(CGuiControl* pControl, long nParam);
 
     static const unsigned int aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS];
     static const unsigned int aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS];

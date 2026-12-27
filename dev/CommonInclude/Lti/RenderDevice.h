@@ -23,6 +23,8 @@ public:
     DisplayMode* GetDisplayMode(int nMode);
     UINT GetNumModes() { return m_nModes; }
     UINT countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel);
+    void DumpHardwareInfo();
+    float GetMaxDepthValue();
 
     D3DDISPLAYMODE m_cDesktopMode;          // +16
     DisplayMode* m_pWindowedMode;           // +32

@@ -38,6 +38,12 @@ public:
     void OnExitWaypoint(CGuiControl* pControl, long nParam);
     void SelectClosestWaypoint();
     void OnBackButton(CGuiControl* pControl, long nParam);
+    void ClearFOWCell(int, int);
+    void DrawFogOfWar();
+    void LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes);
+    void MapSpaceToWorldSpace(const Vector&, Vector&);
+    void SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes);
+    void SetAllFOWCell();
 
     CGuiLabel m_lblMapImage;                // +212
     CGuiListBox m_lbPoints;                 // +708
@@ -110,6 +116,8 @@ public:
     void SetArea(CExoString sAreaTag);
     void LoadMapNotes(CExoString sAreaTag);
     void HideMapNotes(BOOL bShow, float fDelay);
+    void CycleMode();
+    BOOL IsOn();
 
     static eMapMode m_eMode;
 

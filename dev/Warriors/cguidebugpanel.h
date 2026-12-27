@@ -23,6 +23,7 @@ public:
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
     void LoadPanel(char* szFile, char* szTitle);
+    BOOL LoadArtPlaceablePanel();
 
     CGuiLabel m_lblLegend;                  // +212
     CGuiLabel m_lblTitle;                   // +708

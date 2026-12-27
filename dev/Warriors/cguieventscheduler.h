@@ -48,6 +48,12 @@ public:
                       float fDuration, float fDelay, GuiEventType nType);
     void AddEventFade(float fFrom, float fTo, float fStep, float fDuration,
                       float fDelay, GuiEventType nType);
+    void AddEventRotate(float fFrom, float fTo, float fStep, float fDuration,
+                        float fDelay, GuiEventType nType);
+    void AddEventAnimateImage(float fStart, float fEnd, float fStep,
+                              CExoString sBaseName, CExoString sLastImage);
+    void AddEventAnimateImage(float fStart, float fEnd, unsigned long nNumFrames,
+                              CExoString sBaseName, CExoString sLastImage);
     void AddEventSound(const CExoString& sSound, float fDelay,
                        GuiEventType nType);
     int GetNumPendingEvents();

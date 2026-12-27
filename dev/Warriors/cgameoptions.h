@@ -67,6 +67,8 @@ public:
     BOOL SetMGHighScore(int nMinigame, int nScore);
     int GetMGHighScore(int nMinigame);
     BOOL SetMGLastMission(int nMission);
+    int GetButtonForAction(unsigned long, int);
+    void SetButtonForAction(unsigned long, int, int);
 
     CExoString m_sFileName;                 // +0
     CResRef m_cControllerLayout;            // +12

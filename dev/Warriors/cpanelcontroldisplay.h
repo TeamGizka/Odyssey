@@ -65,6 +65,10 @@ public:
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnReboundConfirmYes(CGuiControl* pControl, long nParam);
     void OnReboundConfirmNo(CGuiControl* pControl, long nParam);
+    void OnChangeItem(CGuiControl* pControl, long nParam);
+    void OnModeLeft(CGuiControl* pControl, long nParam);
+    void OnModeRight(CGuiControl* pControl, long nParam);
+    void UpdateScreenInfo();
 
     CGuiListBox m_lbAction;                     // +212
     CGuiListBox m_lbKeys[2];                    // +1568
@@ -128,6 +132,10 @@ public:
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnReboundConfirmYes(CGuiControl* pControl, long nParam);
     void OnReboundConfirmNo(CGuiControl* pControl, long nParam);
+    void OnChangeItem(CGuiControl* pControl, long nParam);
+    void OnModeLeft(CGuiControl* pControl, long nParam);
+    void OnModeRight(CGuiControl* pControl, long nParam);
+    void UpdateScreenInfo();
 
     CGuiListBox m_lbAction;                     // +212
     CGuiListBox m_lbBound;                      // +1568

@@ -59,6 +59,7 @@ public:
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
     void OnExitConfirmationSave(CGuiControl* pControl, long nParam);
     void OnExitConfirmationQuit(CGuiControl* pControl, long nParam);
+    void OnDescriptionButton(CGuiControl* pControl, long nParam);
 
     C2DA* m_pLevelUp2DA;                    // +212
     CGuiLabel m_lblStyleName;               // +216

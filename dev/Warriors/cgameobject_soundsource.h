@@ -72,6 +72,8 @@ public:
     void PlaySoundSet(int nEntry);
     BOOL PlayVOCue(CVOSoundBank* pBank, CSoundCue* pCue, const CExoString& sCue, int* pPlaying);
     CSoundCue* PublicGetSoundCue(unsigned long nCue);
+    int GetNumSoundCues();
+    virtual BOOL IsGameObject() { return TRUE; }
 
     CGameObject* m_pParent;
     CSoundSet* m_pSoundSet;

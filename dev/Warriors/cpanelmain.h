@@ -29,6 +29,7 @@ public:
     CPanelStatic(CGuiManager* pManager);
 
     void SetRandomStaticImage();
+    void SetRandomImage(int);
 
     int m_abImageShown[NUM_STATIC_IMAGES];  // +212
 };
@@ -136,6 +137,8 @@ public:
     void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, BOOL bEndOfConversation);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
+    void OnSelectReply(CGuiControl* pControl, long nParam);
+    void SetRepliesVisible(BOOL bVisible);
     int GetPanelSizeHeight()
     {
         int nHeight = 0;
@@ -206,6 +209,7 @@ public:
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnConfirmTitle(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
+    void OnRespawnButton(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblDeath;                   // +212
     CGuiLabel m_lblDead;                    // +708
@@ -274,6 +278,11 @@ public:
     void AddPlayerModel(int nAppearance);
     void PlaceLevelCurrent();
     void PlaceLevelNext();
+    void LoadRoom();
+    void OnBlack(CGuiControl* pControl, long nParam);
+    void PositionCurrentLevelLabel();
+    void PositionNextLevelLabel();
+    void ShowInventory();
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiLabel m_lblName;                    // +708
@@ -347,6 +356,11 @@ public:
     void AdjustCurrent(int nChange);
     void DoRecommended();
     void PlaceModelView();
+    void CycleHilight(bool);
+    void GrabModelView();
+    void LoadRoom();
+    void OnRecommendPoint(CGuiControl* pControl, long nParam);
+    void OnRecommended(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiLabelHilight m_lblBody;             // +708

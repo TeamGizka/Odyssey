@@ -82,6 +82,8 @@ public:
     void Update();
     void Increment(unsigned int nCategory);
     BOOL UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature);
+    int GetTotal(unsigned long);
+    BOOL UnderLimit(unsigned long);
 
     CSoundLimiterCategory m_aCategories[SOUND_LIMITER_CATEGORIES];
 };
@@ -333,6 +335,7 @@ public:
     void StopCue(_PCSoundCue* pCue);
     BOOL RegisterCutsceneNotification(unsigned int nCue);
     void UnRegisterCutsceneNotification(unsigned int nCue);
+    BOOL RegisterNotification();
 
     // The index of the cue of this name, -1 when the bank has none
     int GetCueIndex(const CExoString& sCue)
@@ -409,6 +412,8 @@ public:
 //
 
     BOOL Init(const CExoString& sSoundSet);
+    void DecrementRefCount();
+    BOOL DelayShutdownTimeExpired();
 
     CSoundBank* m_pSoundBank;
     CWaveBank* m_pWaveBank;
@@ -641,6 +646,8 @@ public:
     void ResumeAmbient_Combat();
     void StopCombatMusic(BOOL bVictory);
     void SetInteractiveAudioVariable(unsigned int nVariable, unsigned short nValue);
+    void Debug_NumberCuesPlaying(unsigned long*, unsigned long*, unsigned long*, unsigned long*);
+    void Stats();
     // PC 0x004E5FC0
     void StartCombatMusic() { SetMusicState(m_nCombatMusicState, FALSE, FALSE); }
     // PC 0x00676770

@@ -363,6 +363,7 @@ public:
         m_bHilightOnOver = FALSE;
         m_bSelectable = FALSE;
     } void SetText(const CExoString& sText) { m_cText.m_cParams.SetText(sText); }
+    CGuiText* GetText() { return &m_cText; }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
@@ -376,7 +377,7 @@ public:
                             const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder);
     virtual void Initialize(const CGuiExtent& cExtent, CGuiLabel* pProto);
-
+    CGuiBorder* GetBorder() { return &m_cBorder; }
     CGuiBorder m_cBorder;
     CGuiText m_cText;
 };
@@ -387,8 +388,7 @@ public:
 class CGuiLabelHilight : public CGuiLabel
 {
 public:
-//
-//
+    CGuiBorder* GetHilite() { return &m_cHilite; }
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -416,8 +416,8 @@ public:
     CGuiButton()
     {
     }
-//
-//
+    CGuiBorder* GetBorder() { return &m_cBorder; }
+    CGuiText* GetText() { return &m_cText; }
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
@@ -516,9 +516,7 @@ class CGuiSlider : public CGuiNavigable
 {
 public:
     CGuiSlider();
-//
-//
-//
+    CGuiBorder* GetBorder() { return &m_cBorder; }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
@@ -562,8 +560,8 @@ class CGuiProgressBar : public CGuiControl
 {
 public:
     CGuiProgressBar();
-//
-//
+    CGuiBorder* GetBorder() { return &m_cBorder; }
+    CGuiBorder* GetFill() { return &m_cFill; }
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -621,7 +619,7 @@ public:
     CGuiScrollBar();
     BOOL GetTopArrowOn();
     BOOL GetBottomArrowOn();
-//
+    CGuiBorder* GetBorder() { return &m_cBorder; }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
@@ -684,6 +682,8 @@ public:
         EVENT_DOUBLE_CLICK = 505
     };
 
+    CGuiBorder* GetBorder() { return &m_cBorder; }
+
     struct COrganizationInfo
     {
         short m_nSelectedItem;
@@ -712,7 +712,7 @@ public:
     {
         return this;
     }
-    virtual CGuiListBox* AsGuiListBox()
+    virtual CGuiListBox* AsSWGuiListBox()
     {
         return this;
     }
@@ -815,6 +815,8 @@ public:
         m_fAutoScrollSpeed = fSpeed;
     }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
+    void ReplaceControl(int, CGuiControl*, int);
+    void SetupAddedControl(CGuiControl* pControl, int);
     BOOL m_bMouseScrolling;
     BOOL m_bMouseSelecting;
     CGuiBorder m_cBorder;
@@ -870,8 +872,6 @@ class CGuiLabelScrolling : public CGuiLabel
 public:
     CGuiLabelScrolling();
 //
-//
-//
     virtual void Draw(float fElapsed);
     virtual CGuiLabelScrolling* AsLabelScrolling()
     {
@@ -898,12 +898,12 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiTreeView
-//
 //  Only the members the event scheduler reaches are declared yet.
 ///////////////////////////////////////////////////////////////////////////////
 class CGuiTreeView : public CGuiNavigable
 {
 public:
+    CGuiBorder* GetBorder() { return &m_cBorder; }
     unsigned char m_pReserved168[204];      // +168, not declared yet
     CGuiBorder m_cBorder;                   // +372
 };
@@ -1069,6 +1069,8 @@ public:
     void InitializeIcon(CExoString sIcon, CExoString sIconHilite, BOOL bPulsing);
     void InitializeIcon(CResRef cIconImage, CResRef cIconHilite, CResRef cIcon,
                         BOOL bPulsing, int nFillMode);
+    BOOL IsDimmed();
+    void SetDimmed(BOOL bDimmed);
 
     CGuiBorder m_cIcon;                     // +708
     CGuiBorder m_cIconHilite;               // +904

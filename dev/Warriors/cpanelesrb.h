@@ -42,6 +42,8 @@ public:
     void ShowBioware();
     void NextPanel();
     void ShowESRB();
+    void ShowMGS();
+    void ShowScrollingLabel(int);
 
     int m_nPanel;                           // +212, the panel shown now (ESRB_PANEL_)
     CGuiLabelScrolling* m_pScrollingLabel;  // +216

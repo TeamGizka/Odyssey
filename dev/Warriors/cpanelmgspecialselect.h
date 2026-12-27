@@ -45,6 +45,14 @@ public:
     void OnMoveItem(CGuiControl* pControl, long nParam);
     void OnChangeFocus(CGuiControl* pControl, long nParam);
     void OnChangeFocusSelected(CGuiControl* pControl, long nParam);
+    BOOL ActiveIsSelected();
+    void OnExit(CGuiControl* pControl, long nParam);
+    void OnListDown(CGuiControl* pControl, long nParam);
+    void OnListUp(CGuiControl* pControl, long nParam);
+    void OnMouseMove(CGuiControl* pControl, long nParam);
+    void OnRStickDown(CGuiControl* pControl, long nParam);
+    void OnRStickUp(CGuiControl* pControl, long nParam);
+    void UpdateNextButton();
     void OnMouseEnter(CGuiControl* pControl, long nParam)
     {
     }

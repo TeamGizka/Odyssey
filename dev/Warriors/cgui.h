@@ -37,6 +37,9 @@ public:
     void GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY);
     void ShowMouseCursor();
     void HideMouseCursor();
+    void DrawCursor(float);
+    int GetMouseTags(CExoString*, int);
+    void SetMouseCursorImage(CExoString, int, int);
 
     static CGuiObject* g_pMouseCapture;
     static CGuiBorder* g_pCursor;
@@ -170,6 +173,9 @@ public:
     void BringControlToFront(CGuiControl* pControl);
     void SendControlToBack(CGuiControl* pControl);
     void AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler);
+    void BringControlForward(CGuiControl* pControl);
+    void ClearControls();
+    void SendControlBack(CGuiControl* pControl);
     float GetAlpha() { return m_fAlpha; }
     CGuiManager* GetManager()
     {
@@ -298,6 +304,16 @@ public:
     }
     void HandleInputEvent(const CActionTrigger* pTrigger);
     void Draw(float fElapsed);
+    void BringPanelForward(CGuiPanel* pPanel);
+    void ClearPanels();
+    void DrawSafeRegion(float fElapsed);
+    void GetSafeMargin(int& nX, int& nY);
+    void HideAllPanels();
+    BOOL IsOnTop(CGuiPanel* pPanel);
+    BOOL PanelExists(CGuiPanel* pPanel);
+    void SendPanelBack(CGuiPanel* pPanel);
+    void ShowAllPanels();
+    void Update(float fElapsed);
 
     static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];
     static CGuiMouseInfo m_MouseInfo;

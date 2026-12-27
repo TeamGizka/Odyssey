@@ -20,6 +20,7 @@ public:
 
     void InitWeapon(CResRef cIcon, unsigned int nWeapon, int nDuration);
     void ModValue(int nValue);
+    BOOL IsValid();
 
     CGuiLabel m_lblIcon;                    // +212
     CGuiProgressBar m_pbRemain;             // +708

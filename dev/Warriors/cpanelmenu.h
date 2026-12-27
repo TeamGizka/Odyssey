@@ -63,6 +63,13 @@ public:
     void LoadRoom();
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void InitMenuItems();
+    void ActivateNextInRing(unsigned long, int);
+    void ActivatePanel(unsigned long, int);
+    BOOL DemosExist();
+    BOOL IsRingPanel(unsigned long);
+    void KioskShowMenu();
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnStartAttractModeButton(CGuiControl* pControl, long nParam);
 
     static CExoArrayList<CMenuItem> aButtonStrRefPreGame;
     static int m_nLastUsedButtonIndex;

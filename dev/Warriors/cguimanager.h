@@ -292,6 +292,8 @@ public:
     void NewCombatStyleSelector();
     void NewCurrentSelectedObject();
     void NewStyleLevelUp(CStyleDescriptorSimple* pStyle);
+    void FadeCycle(float, float, Vector);
+    void ResetFade();
 
     CGuiFade* m_pFade;                      // +80
     CGuiPanel* m_pKeyBoard;                 // +84

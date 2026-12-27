@@ -57,6 +57,14 @@ public:
     void ClearStyleDataArray();
     void Load2DAInfo();
     void FillStyles();
+    void CloseDown();
+    void GrabModelView();
+    void OnEnterStyle(CGuiControl* pControl, long nParam);
+    void OnStyleClicked(CGuiControl* pControl, long nParam);
+    void OnY(CGuiControl* pControl, long nParam);
+    void UpdateAText();
+    void UpdateXText();
+    void UpdateYText();
 
     CGuiLabel m_lblTitle;                   // +212
     CExoArrayList<CGuiButton> m_lButtons;   // +708

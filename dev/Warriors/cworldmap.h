@@ -83,6 +83,13 @@ public:
     void ShowWorldMap();
     void GetAreaCoords(int nArea, int* pX, int* pY);
     CGuiExtent ConvertAreaToScreen(CGuiExtent& cExtent);
+    void ApplyGravity(int, int);
+    void FindArea(CGuiControl* pControl, long nParam);
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnX(CGuiControl* pControl, long nParam);
+    void SnapToArea();
+    void WorldSpaceToWindowSpace(const Vector&, Vector&);
 
     int m_nViewMode;                        // +212, WORLDMAP_VIEW_*
     CGuiLabel m_lblBackground;              // +216

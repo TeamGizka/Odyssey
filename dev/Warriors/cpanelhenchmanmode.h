@@ -19,6 +19,12 @@ public:
     CPanelHenchmanMode(CManagerWarriors* pManager);
 
     void OnCancel(CGuiControl* pControl, long nParam);
+    void AddEventOk(int, CGuiObject* pObject, PFNGUIEVENT pfnEvent);
+    int GetSelectedMode();
+    void OnOk(CGuiControl* pControl, long nParam);
+    void ResizeToIdeal();
+    void SetHenchman(int nHenchman);
+    void Shutdown();
 
     CGamePause m_cGamePause;                // +212
     CGuiListBox m_lbModes;                  // +216

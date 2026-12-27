@@ -108,6 +108,7 @@ public:
     void SetText(const CExoString& sText);
     void SetAlignment(int nAlignment);
     void SetColor(const Vector& vColor);
+    void SetLocString(CExoLocString& lsText, int nStrRef);
 
     CExoString m_sText;
     unsigned int m_nStrRef;
@@ -443,6 +444,8 @@ public:
     Quaternion GetModelOrientation(CRoom* pRoom);
     void PointCameraAtPosition(Vector vPosition, float fHeight,
                                Vector* pCameraPosition);
+    int IsLayoutLoaded(CExoString&);
+    void PointCameraAtObject(CAurObject*, float, Vector*);
 
     int GetNumModels() { return m_lModels.num; }
     CAurObject* GetModel(int nModel)

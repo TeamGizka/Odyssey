@@ -48,6 +48,13 @@ public:
     void AddCharacter(char* pCharacter);
     void OnBackSpace(CGuiControl* pControl, long nParam);
     void OnDefault(CGuiControl* pControl, long nParam);
+    void ClearTriggerPressed();
+    void OnAlphaButton(CGuiControl* pControl, long nParam);
+    void OnCaps(CGuiControl* pControl, long nParam);
+    void OnNumberButton(CGuiControl* pControl, long nParam);
+    void OnSpaceBar(CGuiControl* pControl, long nParam);
+    void SetAlphaLabels();
+    void SetMoveTo();
     void OnCapsTrigger(CGuiControl* pControl, long nParam) {}
     void OnTextClicked(CGuiControl* pControl, long nParam) {}
 
@@ -130,6 +137,7 @@ public:
     void OnBackSpace(CGuiControl* pControl, long nParam);
     void OnClear(CGuiControl* pControl, long nParam);
     void OnDefault(CGuiControl* pControl, long nParam);
+    void OnSelectButton(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblLegend;                  // +212
     CGuiLabel m_lblTitle;                   // +708

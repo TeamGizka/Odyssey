@@ -16,6 +16,8 @@ class CPanelRingScrolling : public CGuiPanel
 {
 public:
     CPanelRingScrolling(CManagerWarriors* pManager);
+    void Run(float, float);
+    void SetImages(CExoString&, CExoString&);
 
     BOOL m_bScrolling;                       // +212
     CGuiLabel m_lblLeft;                    // +216

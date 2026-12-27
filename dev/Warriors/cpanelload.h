@@ -5,6 +5,7 @@
 #include "cguicontrol.h"
 
 class CManagerWarriors;
+class CGuiFilenameButton;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CSaveGameButton
@@ -49,6 +50,9 @@ public:
     void SetPanelMode();
     void LoadGames(CGuiListBox* pListBox, int nReserved);
     static void DisplayErrorMessage(unsigned int nError, const CExoString& sSaveName);
+    void LoadGamesFake(CGuiListBox*);
+    void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
+    void OnPlotButton(CGuiControl* pControl, long nParam);
 
     CGuiListBox m_lbGames;                  // +212
     CGuiListBox m_lbPlots;                  // +1568
@@ -118,6 +122,12 @@ public:
     void CreateNewSaveName();
     void LoadGames(CGuiListBox* pListBox);
     static int ValidateFile(const CExoString& sFileName, BOOL bWriteImage);
+    int CompareSaveGames(CGuiFilenameButton*, CGuiFilenameButton*);
+    BOOL GetSaveGameTime(CGuiFilenameButton*, FILETIME&);
+    void LoadGamesFake(CGuiListBox*);
+    void OnDiskFullConfirm(CGuiControl* pControl, long nParam);
+    void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);
+    void SortGames(CExoArrayList<CGuiControl*>&, int, int);
 
     CGuiButton m_btnSave;                   // +212
     CGuiButton m_btnDelete;                 // +920

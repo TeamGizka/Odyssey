@@ -23,6 +23,7 @@ public:
     void UpdateStats();
     void ResizeProgressBars();
     void PulseHealth(float fTime);
+    void AllowFadeAway(int);
 
     CGuiLabel m_lblTimer;                   // +212
     CGuiLabel m_lblCount;                   // +708

@@ -18,6 +18,11 @@ public:
     void MakeHeightOptimal();
     void SetText(CExoString sText, BOOL bResize);
     int GetOptimalHeight();
+    void OnA(CGuiControl* pControl, long nParam);
+    void Reorganize();
+    void SetImage1(CResRef, int);
+    void SetImage2(CResRef, int);
+    void SetText(unsigned long);
 
     CGuiLabel m_lblImage1;                  // +212
     CGuiLabel m_lblImage2;                  // +708

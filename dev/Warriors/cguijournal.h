@@ -54,6 +54,10 @@ public:
     void FlagCurrentQuestAsViewed();
     void LoadJournal();
     void SelectFilterButton();
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnSort(CGuiControl* pControl, long nParam);
+    void SetLastBottomButton();
+    void SortUpdatedControlsToTop(CExoArrayList<CGuiControl*>&);
 
     CGuiButton m_btnFilter;                 // +212
     CGuiButton m_btnReview;                 // +920

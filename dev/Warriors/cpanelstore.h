@@ -61,6 +61,7 @@ public:
     void SetMode(eStoreMode eMode, float fDelay);
     void OnY(CGuiControl* pControl, long nParam);
     void OnB(CGuiControl* pControl, long nParam);
+    void OnBackButton(CGuiControl* pControl, long nParam);
 
     BOOL m_bMadeHelpBar;                     // +212
     CGuiButton m_btnPurchase;               // +216

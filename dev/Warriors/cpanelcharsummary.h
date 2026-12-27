@@ -38,6 +38,9 @@ public:
     int GetLoadingScreenSet();
     void SetupReboot();
     void Run();
+    void GrabModelView();
+    void OnHelp(CGuiControl* pControl, long nParam);
+    void OnLStick(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiLabel m_lblName;                    // +708

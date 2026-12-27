@@ -31,6 +31,7 @@ public:
     void ChangePanelHenchIdToConvolutedGameHenchIdAndSubId(int nPanelHenchman, int* pHenchman, int* pSubtype);
     BOOL CanChangeCombatMode(int nPanelHenchman);
     void UpdateCombatModeLabel(int nPanelHenchman);
+    void OnX(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblReserved212;             // +212
     CGuiButton m_btnHenchman[PLAYER_NUM_HENCHMEN];// +708, by the column GUIIndex

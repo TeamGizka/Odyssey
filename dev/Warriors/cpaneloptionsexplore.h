@@ -121,6 +121,10 @@ public:
     void ButtonY(CGuiControl* pControl, long nParam);
     void ButtonWhite(CGuiControl* pControl, long nParam);
     void ButtonBlack(CGuiControl* pControl, long nParam);
+    void CustomDone(CGuiControl* pControl, long nParam);
+    int GetCustomActionForString(unsigned long, int);
+    STRREF GetStringForCustomAction(int, int);
+    STRREF GetStringForCustomButton(int, int);
 
     CGuiListBox m_lbModes;                                      // +212
     CGuiLabel m_lblInfo;                                        // +1568

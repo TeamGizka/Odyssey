@@ -42,6 +42,7 @@ public:
     void OnQuickActivate(CGuiControl* pControl, long nParam);
     void DoStyleRemap();
     void FadeList(CGuiListBox* pList, BOOL bEnable);
+    void OnExit(CGuiControl* pControl, long nParam);
 
     BOOL m_bInOnEnter;                       // +212, OnEnter is running
     CGuiLabel m_lblTitle;                   // +216

@@ -70,6 +70,9 @@ public:
     void OnRightTrigger(CGuiControl* pControl, long nParam);
     void SetActivePage(ePanelTypes nPanel);
     void CreatePanel();
+    void FreeFrameBufferTextures();
+    int GetCurrentPanelType();
+    void ScrollPages(int, int, int);
 
     void CheckJournalTab()
     {

@@ -59,6 +59,7 @@ public:
     void OnGoToCharStats(CGuiControl* pControl, long nParam);
     void OnReorderButtonPress(CGuiControl* pControl, long nParam);
     void OnReorderConfirmed(CGuiControl* pControl, long nParam);
+    void SetAsStandAloneGUI();
 
     CGuiListBox m_lbGems;                       // +212
     CGuiLabel m_lblAmulet;                      // +1568
@@ -103,6 +104,8 @@ public:
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam);
+    void OnListDown(CGuiControl* pControl, long nParam);
+    void OnListUp(CGuiControl* pControl, long nParam);
 
     CGuiButton m_btnBack;                       // +12880
     CGuiLabel m_lblBack;                        // +13588

@@ -120,6 +120,15 @@ public:
     void OnRStickVertMove(CGuiControl* pControl, long nParam);
     void OnSelectButton(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);
+    static void EndAnimationCallBack(CAurObject*, char*, void*, void*);
+    void LoadRoom();
+    void OnLeftTrigger(CGuiControl* pControl, long nParam);
+    void OnRStickSideMove(CGuiControl* pControl, long nParam);
+    void SetCurrentModel(int nCurrentModel);
+    void SetCurrentName(CExoString&);
+    void ShutdownAnimation();
+    void StartupAnimation();
+    void UnloadRIMs();
 
     int m_nStep;                                // +212, one of eCustomSteps
     int m_nReserved216;                         // +216, not named yet

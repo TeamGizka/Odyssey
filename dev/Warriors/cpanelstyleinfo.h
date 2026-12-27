@@ -19,6 +19,7 @@ public:
 
     void OnB(CGuiControl* pControl, long nParam);
     void OnRStick(CGuiControl* pControl, long nParam);
+    void SetStyle(int nStyle);
 
     CGuiLabel m_lblName;                    // +212
     CGuiListBox m_lbDesc;                   // +708

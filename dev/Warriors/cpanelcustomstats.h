@@ -41,6 +41,9 @@ public:
     void SetupProgressBars();
     BOOL MoveStat(int nPoints);
     void PlaceModelView();
+    void GrabModelView();
+    void ModifyAvailable(int);
+    BOOL ProgressBarsAreModified();
 
     int m_nReserved212;                     // +212, not named yet
     CGuiLabel m_lblTitle;                   // +216

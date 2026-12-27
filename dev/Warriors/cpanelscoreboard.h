@@ -50,6 +50,8 @@ public:
     CPanelScoreBoard(CManagerWarriors* pManager, int nBoard);
 
     void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnActionButton(CGuiControl* pControl, long nParam);
+    void OnControlSelect(CGuiControl* pControl, long nParam);
 
     CGuiLabel m_lblTitle;                   // +212
     CGuiLabel m_lblName;                    // +708
