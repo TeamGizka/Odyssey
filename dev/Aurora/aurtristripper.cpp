@@ -245,14 +245,15 @@ int TriStripper::GetStripIndices(BOOL bStartCW, int nStripTriangles, const int* 
 
         if (i == 0)
         {
-            pIndices[0] = m_pTriangles[nTriangle][(nEdge + 2) % 3];
             if (bCW)
             {
+                pIndices[0] = m_pTriangles[nTriangle][(nEdge + 2) % 3];
                 pIndices[1] = m_pTriangles[nTriangle][nEdge % 3];
                 pIndices[2] = m_pTriangles[nTriangle][(nEdge + 1) % 3];
             }
             else
             {
+                pIndices[0] = m_pTriangles[nTriangle][(nEdge + 2) % 3];
                 pIndices[1] = m_pTriangles[nTriangle][(nEdge + 1) % 3];
                 pIndices[2] = m_pTriangles[nTriangle][nEdge % 3];
             }
@@ -264,8 +265,16 @@ int TriStripper::GetStripIndices(BOOL bStartCW, int nStripTriangles, const int* 
         }
         else
         {
-            pIndices[nIndices++] = m_pTriangles[nTriangle][(bCW ? nVertex : (nVertex + 1)) % 3];
-            pIndices[nIndices++] = m_pTriangles[nTriangle][(nVertex + 2) % 3];
+            if (bCW)
+            {
+                pIndices[nIndices++] = m_pTriangles[nTriangle][nVertex % 3];
+                pIndices[nIndices++] = m_pTriangles[nTriangle][(nVertex + 2) % 3];
+            }
+            else
+            {
+                pIndices[nIndices++] = m_pTriangles[nTriangle][(nVertex + 1) % 3];
+                pIndices[nIndices++] = m_pTriangles[nTriangle][(nVertex + 2) % 3];
+            }
             bCW = !bCW;
         }
 
