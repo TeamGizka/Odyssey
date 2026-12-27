@@ -562,7 +562,8 @@ Failed:
             unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
             if (nTime - g_pAppBase->GetFadeEndTime() >= ATTRACT_MODE_IDLE_TIME && g_pAppBase->AttractModePossible())
                 g_pAppBase->ActivateAttractMode();
-            g_pAppBase->Update(bDrawScene != 0);
+            BOOL bDraw = bDrawScene != 0;
+            g_pAppBase->Update(bDraw);
             ++g_nCurrentUpdate;
         }
         if (g_pAppBase->GetCampaign())
