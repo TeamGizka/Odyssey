@@ -1670,7 +1670,8 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
     {
         for (int i = 0; i < plSubAreas->num; i++)
         {
-            CObjectId oidSubArea = plSubAreas->element[i];
+            CObjectId* pSubAreas = plSubAreas->element;
+            CObjectId oidSubArea = pSubAreas[i];
             if (plPrevious->IndexOf(oidSubArea) != -1)
             {
                 plPrevious->Remove(oidSubArea);
@@ -1685,7 +1686,8 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_EXIT;
             pEvent->SetObjectID(0, m_oidOwner.GetId());
-            oidLeft = plPrevious->element[i];
+            CObjectId* pPrevious = plPrevious->element;
+            oidLeft = pPrevious[i];
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidLeft, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             if (m_lTriggers.Contains(oidLeft))
             {
@@ -1706,7 +1708,8 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
     {
         for (int i = 0; i < plSubAreas->num; i++)
         {
-            CObjectId oidSubArea = plSubAreas->element[i];
+            CObjectId* pSubAreas = plSubAreas->element;
+            CObjectId oidSubArea = pSubAreas[i];
             CTrigger* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidSubArea)->AsCTrigger();
             if (!bUseAreaTransitions || !pTrigger || !pTrigger->GetIsAreaTransition())
             {
