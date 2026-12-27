@@ -29,6 +29,7 @@ class CPanelESRB : public CGuiPanel
 public:
     CPanelESRB(CManagerWarriors* pManager);
     virtual ~CPanelESRB();
+    virtual void Draw(float fElapsed);
     virtual void Update(float fElapsed);
 
     void OnScrollDone(CGuiControl* pControl, long nParam);

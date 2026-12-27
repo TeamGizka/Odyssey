@@ -212,6 +212,12 @@ void CPanelESRB::ShowESRB()
     m_fPanelTime = 4.0f;
 }
 
+// PC 0x0055D6B0
+void CPanelESRB::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}
+
 // PC 0x005511D0
 void CPanelESRB::Update(float fElapsed)
 {

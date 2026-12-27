@@ -421,6 +421,10 @@ class CPanelCharacterProgress : public CGuiPanel
 {
 public:
     CPanelCharacterProgress(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
 
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
@@ -444,6 +448,10 @@ class CPanelStyleTraining : public CGuiPanel
 {
 public:
     CPanelStyleTraining(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
 
     CGuiLabel m_lblText;                    // +212
 };
@@ -457,6 +465,10 @@ class CPanelStyleTrainingPopup : public CGuiPanel
 {
 public:
     CPanelStyleTrainingPopup(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
 
     CGuiLabel m_lblReturn;                  // +212
     CGuiListBox m_lbOptions;                // +708
@@ -469,6 +481,10 @@ class CPanelPaused : public CGuiPanel
 {
 public:
     CPanelPaused(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
 
     void ResizeHorizontally();
     void ShowController();

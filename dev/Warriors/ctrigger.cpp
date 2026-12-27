@@ -63,6 +63,12 @@ void CTrigger::Clean()
     m_pCombatAreaInfo = NULL;
 }
 
+// PC 0x004FE950
+void CTrigger::Init()
+{
+    CGameObject::Init();
+}
+
 // PC 0x004FBFB0
 BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -299,12 +305,6 @@ void CTrigger::Deactivate(int bKeepActive)
     m_cGeometry.RemoveFromRender();
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

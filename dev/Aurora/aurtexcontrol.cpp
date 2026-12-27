@@ -1378,12 +1378,6 @@ void CycleTIDTextureController::ParseField(char* sField)
 }
 void RingDistortTextureController::Init()
 {
-    int nWidth = m_pTexture->GetWidth();
-    int nHeight = m_pTexture->GetHeight();
-    int nBPP = m_pTexture->GetBPP();
-
-    m_fAngle = 0.0f;
-    m_pRingImage = new unsigned char[nWidth * nHeight * nBPP];
 }
 void WaveTextureController::ParseField(char* sField)
 {

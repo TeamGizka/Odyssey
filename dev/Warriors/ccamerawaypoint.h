@@ -15,6 +15,8 @@ class CCameraWaypoint : public CGameObject
 public:
     CCameraWaypoint();
 
+    virtual void Clean();
+    virtual void Init();
     // PC 0x004B5DD0
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual CCameraWaypoint* AsCCameraWaypoint() { return this; }

@@ -130,9 +130,6 @@ class CAurObject;
 //
 //
 //
-//
-//
-//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CArtPlaceable
@@ -146,6 +143,9 @@ public:
     CArtPlaceable();
     virtual ~CArtPlaceable();
 
+    virtual CArtPlaceable* AsCArtPlaceable() { return this; }
+    virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
+    virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }
     virtual void CreateStaticCResObject();
     virtual BOOL LabelCanActivate(BOOL bCanActivate);
     virtual void Hilite();

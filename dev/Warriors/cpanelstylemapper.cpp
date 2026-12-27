@@ -24,6 +24,21 @@ void CPanelStyleMapper::OnLeft(CGuiControl* pControl, long nParam)
     m_lbStyles.m_bEnabled = TRUE;
 }
 
+// PC 0x0059F580
+void CPanelStyleMapper::OnRight(CGuiControl* pControl, long nParam)
+{
+}
+
+// PC 0x0059F580
+void CPanelStyleMapper::OnUp(CGuiControl* pControl, long nParam)
+{
+}
+
+// PC 0x0059F580
+void CPanelStyleMapper::OnDown(CGuiControl* pControl, long nParam)
+{
+}
+
 // PC 0x00589C00
 ePanelTypes CPanelStyleMapper::GetPanelEnum()
 {

@@ -15,6 +15,9 @@ public:
     CPanelStyleMapper(CManagerWarriors* pManager);
     virtual ~CPanelStyleMapper();
     virtual void OnLeft(CGuiControl* pControl, long nParam);
+    virtual void OnRight(CGuiControl* pControl, long nParam);
+    virtual void OnUp(CGuiControl* pControl, long nParam);
+    virtual void OnDown(CGuiControl* pControl, long nParam);
     virtual ePanelTypes GetPanelEnum();
 };
 

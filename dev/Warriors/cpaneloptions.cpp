@@ -6139,3 +6139,9 @@ void CPanelOptionsControl::OnSaveAndExit(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
     }
 }
+
+// PC 0x0055D6B0
+void CPanelOptionsControl::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}

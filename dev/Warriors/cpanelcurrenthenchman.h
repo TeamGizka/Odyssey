@@ -16,6 +16,10 @@ class CPanelCurrentSelectedHenchman : public CGuiPanel
 {
 public:
     CPanelCurrentSelectedHenchman(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
 
     virtual void Update(float fElapsed);
 

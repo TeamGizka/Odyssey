@@ -99,7 +99,7 @@ public:
 
     CPanelCharacterModelSelect(CManagerWarriors* pManager);
     virtual ~CPanelCharacterModelSelect();
-    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void SetExtent(CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
     void LoadRIMs();

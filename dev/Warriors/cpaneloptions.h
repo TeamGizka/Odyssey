@@ -263,6 +263,7 @@ class CPanelOptionsControl : public CGuiPanel
 {
 public:
     CPanelOptionsControl(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed);
 
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnOkButton(CGuiControl* pControl, long nParam);

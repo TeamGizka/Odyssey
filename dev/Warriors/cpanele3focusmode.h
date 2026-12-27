@@ -16,6 +16,7 @@ class CPanelE3FocusMode : public CGuiPanel
 {
 public:
     CPanelE3FocusMode(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed);
 
     CGuiLabel m_lblText;                    // +212
     CGuiLabel m_lblTextShadow;              // +708

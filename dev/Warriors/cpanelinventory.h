@@ -25,6 +25,7 @@ public:
     };
 
     CPanelInventory(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed);
 
     void OnListUp(CGuiControl* pControl, long nParam);
     void OnListDown(CGuiControl* pControl, long nParam);

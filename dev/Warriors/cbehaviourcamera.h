@@ -137,6 +137,7 @@ public:
     CFlyCamera(CAurObject* pCamera, CAurObject* pTarget);
     virtual ~CFlyCamera();
 
+    virtual int Control(float fTime) { return TRUE; }
     virtual int GetType();
 
     void HandleInput(float fMoveForward, float fMoveSide, float fTurn, float fLook, float fTimeStep);

@@ -17,6 +17,10 @@ class CPanelCombatHealth : public CGuiPanel
 {
 public:
     CPanelCombatHealth(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
 
     virtual void Update(float fElapsed);
 

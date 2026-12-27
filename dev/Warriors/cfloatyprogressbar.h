@@ -16,13 +16,11 @@ class CFloatyProgressBarObject : public CFloatyObject
 public:
     CFloatyProgressBarObject(CFloatyProgressBar& cConfig);
     virtual ~CFloatyProgressBarObject();
+    virtual BOOL IsAlive() { return TRUE; }
     virtual void Update(unsigned __int64 nTime);
     virtual void SetVisible(BOOL bVisible);
     virtual CGuiExtent& GetExtent();
-    virtual void SetExtent(CGuiExtent& cExtent)
-    {
-        m_pProgressBar->SetExtent(cExtent);
-    }
+    virtual void SetExtent(CGuiExtent& cExtent) {}
 
     void Config(CFloatyProgressBar& cConfig);
 

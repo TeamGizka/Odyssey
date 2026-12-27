@@ -112,6 +112,7 @@ public:
     virtual ~CTrigger();
 
     virtual void Clean();
+    virtual void Init();
     virtual void Update();
     virtual CTrigger* AsCTrigger() { return this; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
@@ -215,7 +216,6 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
 //
 //
 //

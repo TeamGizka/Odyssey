@@ -42,7 +42,6 @@ public:
     virtual void Update(float fDeltaTime);
     virtual bool IsInvulnerable() { return m_nState == MGOBJECT_STATE_INVULNERABLE || m_bInvisible; }
     virtual bool IsPlayerShip() { return true; }
-    virtual CMGObject* GetNext() { return this + 1; }
     virtual void Activate();
     virtual bool TakeDamage(int nDamage);
     virtual void HandleInputEvent(const CActionTrigger* pTrigger);

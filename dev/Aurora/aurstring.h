@@ -93,7 +93,7 @@ public:
             delete[] m_sString;
         }
     }
-    void Render(CAurFont* pFont);
+    virtual void Render(CAurFont* pFont);
     void SetString(char* sString, int nLength);
     void AppendString(char* sString, int nLength);
     void InsertString(char* sString, int nLength, int nPosition);

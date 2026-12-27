@@ -32,10 +32,11 @@ public:
     virtual CPlayerControlCamRelative* AsCPlayerControlCamRelative() { return NULL; }
     virtual void UpDown(float fValue) {}
     virtual void LeftRight(float fValue) {}
-    virtual void Stop() {}
-    virtual void Turn(float fValue) {}
-    virtual void Look(float fValue) {}
+    virtual void RunKey() {}
+    virtual void MouseLeftRight(float fValue) {}
+    virtual void MouseUpDown(float fValue) {}
     virtual int Control(float fTime) = 0;
+    virtual void SetMaxSpeed(float fMaxSpeed) {}
     void SetEnabled(BOOL bEnabled);
     int Initialize();
     int SetCamera(CAurCamera* pCamera);
@@ -81,6 +82,8 @@ public:
     virtual int Control(float fTime);
     virtual void SetMaxSpeed(float fMaxSpeed);
     virtual void SetPlayer(CObjectId oidPlayer);
+    // PC 0x004633A0
+    virtual const CObjectId& GetPlayerObjectId() { return m_oidPlayer; }
 
     void Clean();
     float GetMaxSpeed();

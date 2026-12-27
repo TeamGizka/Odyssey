@@ -1171,7 +1171,7 @@ void CPanelCharacterModelSelect::PlaceModelView()
 }
 
 // PC 0x00538940
-void CPanelCharacterModelSelect::SetExtent(const CGuiExtent& cExtent)
+void CPanelCharacterModelSelect::SetExtent(CGuiExtent& cExtent)
 {
     CGuiPanel::SetExtent(cExtent);
     PlaceModelView();

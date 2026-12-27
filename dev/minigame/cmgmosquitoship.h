@@ -12,6 +12,7 @@ class CMGMosquitoShip : public CMGPlayerShip
 public:
     CMGMosquitoShip();
 
+    virtual CMGObject* GetNext() { return NULL; }
     virtual int FireAir();
     virtual int FireGround();
     virtual int FireSpecial();

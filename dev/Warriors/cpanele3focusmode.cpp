@@ -21,6 +21,15 @@ CPanelE3FocusMode::CPanelE3FocusMode(CManagerWarriors* pManager)
     StopLoadFromLayout();
 }
 
+// PC 0x0054FA30
+void CPanelE3FocusMode::Draw(float fElapsed)
+{
+    if (!g_pAppBase->GetGamePaused() && !g_pAppBase->m_bCombatPaused)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
+}
+
 // PC 0x0054F8B0
 CPanelFreeTargetMode::CPanelFreeTargetMode(CManagerWarriors* pManager)
     : CGuiPanel(pManager)

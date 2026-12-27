@@ -356,3 +356,9 @@ void CPanelInventory::OnExit(CGuiControl* pControl, long nParam)
 {
     m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_INVENTORY);
 }
+
+// PC 0x0055D6B0
+void CPanelInventory::Draw(float fElapsed)
+{
+    CGuiPanel::Draw(fElapsed);
+}

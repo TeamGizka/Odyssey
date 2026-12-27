@@ -18,6 +18,18 @@ CCameraWaypoint::CCameraWaypoint()
     SetParents();
 }
 
+// PC 0x004FE940
+void CCameraWaypoint::Clean()
+{
+    CGameObject::Clean();
+}
+
+// PC 0x004FE950
+void CCameraWaypoint::Init()
+{
+    CGameObject::Init();
+}
+
 // PC 0x004B5DE0
 BOOL CCameraWaypoint::Load(CResGFF* pRes, CResStruct* pStruct)
 {

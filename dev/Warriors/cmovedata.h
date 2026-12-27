@@ -9,6 +9,7 @@ class CArea;
 class CPathInfo;
 class CCreature;
 class CGroundPile;
+class CMoveDataCreature;
 
 // How the movement system treats a move (CMoveData::m_nMoveFlags)
 #define MOVE_FLAG_INSTANT_TURN      2
@@ -29,7 +30,7 @@ public:
     CMoveData(CArea* pArea);
 
     virtual BOOL CheckPositionOnly() { return FALSE; }
-    virtual BOOL IsCMoveDataCreature() { return FALSE; }
+    virtual CMoveDataCreature* IsCMoveDataCreature() { return NULL; }
     virtual void SetDesiredVelocity(const Vector& vVelocity) { m_vDesiredVelocity = vVelocity; }
     virtual int GetBlockingMaterialMask() { return m_nBlockingMaterialMask; }
     // PC 0x0045BF00
@@ -96,7 +97,8 @@ class CMoveDataCreature : public CMoveData
 public:
     CMoveDataCreature(CCreature* pCreature);
 
-    virtual BOOL IsCMoveDataCreature() { return TRUE; }
+    virtual BOOL CheckPositionOnly() { return FALSE; }
+    virtual CMoveDataCreature* IsCMoveDataCreature() { return this; }
     virtual void SetDesiredVelocity(const Vector& vVelocity);
     virtual int GetBlockingMaterialMask();
     virtual int GetNonBlockingMaterialMask();
@@ -127,6 +129,7 @@ class CMoveDataGroundPile : public CMoveData
 public:
     CMoveDataGroundPile(CGroundPile* pGroundPile);
 
+    virtual BOOL CheckPositionOnly() { return FALSE; }
     virtual int GetBlockingMaterialMask() { return 1; }
     virtual int GetNonBlockingMaterialMask() { return 0; }
     virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity);
