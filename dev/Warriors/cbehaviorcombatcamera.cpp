@@ -4,7 +4,6 @@
 //  The camera of the combat mode: it keeps the two fighters in view and moves
 //  on a rectangle around them.
 ///////////////////////////////////////////////////////////////////////////////
-
 #include <float.h>
 #include <math.h>
 #include <windows.h>
@@ -726,49 +725,50 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
     int nPlaceableHit = PlaceableHitCheck(vEnd, pHitInfo);
     if (nPlaceableHit != COMBAT_CAMERA_HIT_NONE)
     {
-        return nPlaceableHit;
+        nHit = nPlaceableHit;
     }
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea)
+    else
     {
-        CRoom* pRoom = pArea->GetRoom(vStart, NULL, NULL);
-        float fClosest = FLT_MAX;
-        Vector vClosest(0.0f, 0.0f, 0.0f);
-        if (pRoom)
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        if (pArea)
         {
-            CRoom** ppRooms = pRoom->GetListOfIntersectingRooms(vStart, vEnd);
-            if (!pRoom->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, m_fReserved128, pHitInfo))
+            CRoom* pRoom = pArea->GetRoom(vStart, NULL, NULL);
+            float fClosest = FLT_MAX;
+            Vector vClosest(0.0f, 0.0f, 0.0f);
+            if (pRoom)
             {
-                nHit = COMBAT_CAMERA_HIT_WALL;
-                float fDistance = fastmag(vStart - pHitInfo->m_vHitPosition);
-                if (fDistance < fClosest)
+                CRoom** ppRooms = pRoom->GetListOfIntersectingRooms(vStart, vEnd);
+                if (!pRoom->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, m_fReserved128, pHitInfo))
                 {
-                    fClosest = fDistance;
-                    vClosest = pHitInfo->m_vHitPosition;
-                }
-            }
-            if (ppRooms)
-            {
-                for (int i = 0; ppRooms[i]; i++)
-                {
-                    if (!ppRooms[i]->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, m_fReserved128, pHitInfo))
+                    nHit = COMBAT_CAMERA_HIT_WALL;
+                    float fDistance = fastmag(vStart - pHitInfo->m_vHitPosition);
+                    if (fDistance < fClosest)
                     {
-                        nHit = COMBAT_CAMERA_HIT_WALL;
-                        float fDistance = fastmag(vStart - pHitInfo->m_vHitPosition);
-                        if (fDistance < fClosest)
-                        {
-                            fClosest = fDistance;
-                            vClosest = pHitInfo->m_vHitPosition;
-                        }
+                        fClosest = fDistance;
+                        vClosest = pHitInfo->m_vHitPosition;
                     }
                 }
-                if (nHit == COMBAT_CAMERA_HIT_WALL)
+                if (ppRooms)
                 {
-                    pHitInfo->m_vHitPosition = vClosest;
+                    for (int i = 0; ppRooms[i]; i++)
+                    {
+                        if (!ppRooms[i]->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, m_fReserved128, pHitInfo))
+                        {
+                            nHit = COMBAT_CAMERA_HIT_WALL;
+                            float fDistance = fastmag(vStart - pHitInfo->m_vHitPosition);
+                            if (fDistance < fClosest)
+                            {
+                                fClosest = fDistance;
+                                vClosest = pHitInfo->m_vHitPosition;
+                            }
+                        }
+                    }
+                    if (nHit == COMBAT_CAMERA_HIT_WALL)
+                    {
+                        pHitInfo->m_vHitPosition = vClosest;
+                    }
                 }
-                return nHit;
             }
-            return nHit;
         }
     }
     return nHit;
