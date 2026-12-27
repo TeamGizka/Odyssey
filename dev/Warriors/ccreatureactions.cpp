@@ -1891,21 +1891,21 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     vSafe = vPoint;
     if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, 20.0f, &m_cPathInfo, bTestCreatures, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
-    g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
-    if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
+    BOOL bSafe = TRUE;
+    if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
     {
-        m_pCombatAnimation->Reset(FALSE, FALSE);
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
-        return ACTION_FAILED;
+        bSafe = FALSE;
+        GetCombatAnimation()->Reset(FALSE, FALSE);
     }
-    else
+    if (bSafe)
     {
         SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
         SetPositionFar(vSafe, TRUE);
-        if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE))
+        if (GetCombatState() && m_pCombatAI->GetIsMoving(FALSE))
         {
             GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (GetAnimBase())
@@ -1924,6 +1924,8 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
         return ACTION_COMPLETE;
     }
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+    return ACTION_FAILED;
 }
 
 // PC 0x004D38C0
@@ -1989,14 +1991,13 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     }
     CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
     pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point: %s found safe point at %f %f\n", m_sTag.CStr(), vSafe.m_fX, vSafe.m_fY);
-    BOOL bOutOfCombatArea = m_nCombatState && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe);
-    if (bOutOfCombatArea)
+    BOOL bSafe = TRUE;
+    if (GetCombatState() && bSkipCombatCheck && !IsPointInActiveCombatAreas(vSafe))
     {
-        m_pCombatAnimation->Reset(FALSE, FALSE);
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
-        return ACTION_FAILED;
+        bSafe = FALSE;
+        GetCombatAnimation()->Reset(FALSE, FALSE);
     }
-    else
+    if (bSafe)
     {
         if (fOrientationX == FLT_MAX || fOrientationY == FLT_MAX)
         {
@@ -2006,7 +2007,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
             fOrientationY = vDirection.m_fY;
         }
         SetPositionFar(vSafe, TRUE);
-        if (m_nCombatState && m_pCombatAI->GetIsMoving(TRUE))
+        if (GetCombatState() && m_pCombatAI->GetIsMoving(TRUE))
         {
             GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
             if (GetAnimBase())
@@ -2026,6 +2027,8 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
         AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
         return ACTION_COMPLETE;
     }
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+    return ACTION_FAILED;
 }
 
 // PC 0x004D3E10
