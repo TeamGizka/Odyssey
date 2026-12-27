@@ -161,7 +161,7 @@ void CRingOutInfo::ControlRingOut()
         m_pCreature->GetCGameObject_AI()->ClearAllActions();
         if (m_nSteps < 1)
         {
-            Vector vPosition = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_pKnockbackInfo->m_vStartPosition;
+            Vector vPosition = m_pCreature->m_cPositional.m_vPosition - m_pCreature->GetKnockbackInfo()->m_vStartPosition;
             vPosition.Normalize();
             vPosition = m_pCreature->m_cPositional.m_vPosition + vPosition * RINGOUT_DISTANCE;
             m_pCreature->SetPosition(vPosition, TRUE);
@@ -206,7 +206,7 @@ void CRingOutInfo::ControlRingOut()
 BOOL CKnockbackInfo::UseShortKnockback()
 {
     BOOL bShort = FALSE;
-    if (m_pCreature->GetPersonalSpace() >= SHORT_KNOCKBACK_SPACE && m_pCreature->m_pAppearance->m_nAppearance != APPEARANCE_LONG_KNOCKBACK)
+    if (m_pCreature->GetPersonalSpace() >= SHORT_KNOCKBACK_SPACE && m_pCreature->GetAppearance()->GetAppearance() != APPEARANCE_LONG_KNOCKBACK)
     {
         bShort = TRUE;
     }
@@ -214,7 +214,7 @@ BOOL CKnockbackInfo::UseShortKnockback()
 }
 
 // PC 0x00447FF0
-void CKnockbackInfo::SetMoving(int bMoving)
+void CKnockbackInfo::SetMoving(BOOL bMoving)
 {
     m_nReserved4 = bMoving;
     m_fAnimLength = 0.0f;
@@ -233,7 +233,7 @@ void CKnockbackInfo::SetMoving(int bMoving)
                 {
                     ResolveOrientation(m_nDirection);
                 }
-                if (UseShortKnockback() && m_nGetUpAnimation != -1 && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                if (UseShortKnockback() && m_nGetUpAnimation != -1 && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
                 {
                     m_fWallFactor = m_fDistance = SHORT_KNOCKBACK_DISTANCE;
                 }
@@ -244,11 +244,11 @@ void CKnockbackInfo::SetMoving(int bMoving)
                 CArea* pArea = m_pCreature->GetArea();
                 if (pArea)
                 {
-                    if (m_pCreature->m_pAppearance)
+                    if (m_pCreature->GetAppearance())
                     {
                         CWalkHitInfo cHitInfo;
                         cHitInfo.m_nCheckType = m_pCreature->AsCPlayerCreature() ? 4 : 1;
-                        if (pArea->TestDirectLine(m_vStartPosition, m_vEndPosition, m_pCreature->GetPersonalSpace(), m_pCreature->GetAppearance()->GetHeight(), &cHitInfo, m_pCreature->m_oidSelf, FALSE) != TRUE)
+                        if (pArea->TestDirectLine(m_vStartPosition, m_vEndPosition, m_pCreature->GetPersonalSpace(), m_pCreature->GetAppearance()->GetHeight(), &cHitInfo, m_pCreature->GetId(), FALSE) != TRUE)
                         {
                             Vector vHit = cHitInfo.m_vHitPosition;
                             if (vHit != Vector(0.0f, 0.0f, 0.0f))
@@ -271,20 +271,20 @@ void CKnockbackInfo::SetMoving(int bMoving)
                         m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
                         if (m_nGetUpAnimation == KNOCKBACK_ANIMATION_SLAM)
                         {
-                            m_pCreature->m_pCombatAnimation->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DYING, FALSE, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DYING, FALSE, FALSE);
                         }
                         else
                         {
-                            m_pCreature->m_pCombatAnimation->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DEATH, FALSE, FALSE);
+                            m_pCreature->GetCombatAnimation()->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DEATH, FALSE, FALSE);
                         }
                     }
                     else
                     {
-                        m_pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                        m_pCreature->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
                         m_fAnimLength = GetTotalAnimLength();
                         m_fDistance = fastmag(m_vStartPosition - m_vEndPosition);
                         m_fSpeed = m_fDistance / m_fAnimLength;
-                        if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                        if (g_pAppBase->GetCampaign()->GetHexGridSize() <= 0)
                         {
                             m_fSpeed = m_fSpeed > 1.0f ? m_fSpeed : 1.0f;
                         }
@@ -296,7 +296,7 @@ void CKnockbackInfo::SetMoving(int bMoving)
                         m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
                         if (m_nGetUpType == GETUP_TYPE_NONE)
                         {
-                            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);
+                            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->GetId(), EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);
                         }
                     }
                 }
@@ -306,14 +306,14 @@ void CKnockbackInfo::SetMoving(int bMoving)
             }
             else
             {
-                m_pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                m_pCreature->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
                 CCombatAnimationElement cElement;
                 cElement.m_bCombo = TRUE;
                 cElement.m_nAnimation = m_nGetUpAnimation;
                 cElement.m_nType = m_nGetUpType;
                 cElement.m_nStyle = m_pCreature->GetCurrentStyle();
                 cElement.m_nStyleLevel = 1;
-                m_pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
                 m_pCreature->RemoveSlamVisualEffect();
             }
         }

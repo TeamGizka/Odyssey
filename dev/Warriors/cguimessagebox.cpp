@@ -188,7 +188,7 @@ void CPanelConfirmation::SetTextLabel(CExoString sText)
 }
 
 // PC 0x00533C00
-void CPanelConfirmation::HideCancelButton(int bHide)
+void CPanelConfirmation::HideCancelButton(BOOL bHide)
 {
     if (bHide == m_btnNo.m_bEnabled)
     {

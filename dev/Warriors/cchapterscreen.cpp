@@ -141,7 +141,7 @@ CGuiChapterScreen::~CGuiChapterScreen()
 }
 
 // PC 0x00518080
-void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bCenter)
+void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const CExoString& sSound, float fScrollSpeed, BOOL bSkippable, CResRef cBackground, BOOL bOverrideTitleColor, const Vector& vTitleColor, BOOL bOverrideTextColor, const Vector& vTextColor, BOOL bCenter)
 {
     m_bSkippable = bSkippable;
     m_nReserved3304 = -1;
@@ -151,10 +151,10 @@ void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const C
         m_lblTitle.m_cText.m_cParams.SetColor(vTitleColor);
     }
     STR_RES strText;
-    if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
+    if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(nText, strText, pPlayer->GetGender(), TRUE, FALSE);
     }
     else

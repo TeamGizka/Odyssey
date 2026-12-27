@@ -36,7 +36,7 @@
 // PC 0x004E1590
 BOOL CInventorySlot::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     m_nItemId = pRes->ReadFieldWORD(pStruct, "ItemId", bSuccess, 0);
     m_nCount = pRes->ReadFieldBYTE(pStruct, "Count", bSuccess, 0);
     m_nType = pRes->ReadFieldBYTE(pStruct, "Type", bSuccess, 0);
@@ -73,20 +73,20 @@ BOOL CInventorySlot::Save(CResGFF* pRes, CResStruct* pStruct)
 int CInventorySlot::GetNameStrRef() const
 {
 
-    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
+    return g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
 }
 
 // PC 0x004E1890
 int CInventorySlot::GetDescStrRef() const
 {
 
-    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
+    return g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
 }
 
 // PC 0x004E18E0
 int CInventorySlot::GetCost(int* pCost) const
 {
-    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_COST, pCost);
+    return g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_COST, pCost);
 }
 
 // PC 0x004E1930
@@ -95,7 +95,7 @@ unsigned char CInventorySlot::GetType()
     CExoString sType;
     if (m_nType == ITEM_TYPE_UNKNOWN)
     {
-        g_pRules->m_p2DArrays->GetItemsTable()->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_TYPE, &sType);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_TYPE, &sType);
         if (sType == "gems")
         {
             m_nType = ITEM_TYPE_GEM;
@@ -239,7 +239,7 @@ CInventorySlot* CGameObject_Inventory::GetNext()
 }
 
 // PC 0x004E24F0
-void CGameObject_Inventory::MoveAllTo(CGameObject_Inventory* pInventory, int bPlotItems)
+void CGameObject_Inventory::MoveAllTo(CGameObject_Inventory* pInventory, BOOL bPlotItems)
 {
     for (int i = 0; i < m_lSlots.num; i++)
     {
@@ -307,7 +307,7 @@ BOOL CGameObject_Inventory::FindItem(unsigned short nItemId, int* pIndex)
 }
 
 // PC 0x004E2370
-void CGameObject_Inventory::AddItem(unsigned short nItemId, unsigned char nCount, int bSilent)
+void CGameObject_Inventory::AddItem(unsigned short nItemId, unsigned char nCount, BOOL bSilent)
 {
     BOOL bFound = FALSE;
     for (int i = 0; i < m_lSlots.num; i++)
@@ -376,9 +376,9 @@ void CGameObject_Inventory::RemoveItem(unsigned short nItemId, unsigned char nCo
 unsigned short CGameObject_Inventory::GetItemId(const CExoString& sTag)
 {
     CExoString sItemTag;
-    for (unsigned short nItemId = 0; nItemId < g_pRules->m_p2DArrays->GetItemsTable()->GetNumRows(); nItemId++)
+    for (unsigned short nItemId = 0; nItemId < g_pRules->Get2DArrays()->GetItemsTable()->GetNumRows(); nItemId++)
     {
-        g_pRules->m_p2DArrays->GetItemsTable()->GetCExoStringEntry(nItemId, ITEMS_COLUMN_TAG, &sItemTag);
+        g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItemId, ITEMS_COLUMN_TAG, &sItemTag);
         if (sItemTag == sTag)
         {
             return nItemId;

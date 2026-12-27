@@ -133,7 +133,7 @@ void CAnimBase::LoadModelAnimState(CReplayAnimState* pState)
 }
 
 // PC 0x004FF1E0
-int CAnimBase::ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel)
+int CAnimBase::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
 {
     char sNewName[20];
     char sOldName[20];
@@ -190,7 +190,7 @@ char* CAnimBase::GetAnimationName(unsigned short nAnimation)
 }
 
 // PC 0x004FF370
-BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend)
+BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend)
 {
     if (m_pModel == NULL)
     {
@@ -202,7 +202,7 @@ BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop,
 }
 
 // PC 0x004FF3F0
-int CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, unsigned char nBlend)
+int CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend)
 {
     if (nBlend != 0xFF)
     {
@@ -212,7 +212,7 @@ int CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, 
 }
 
 // PC 0x004FF410
-int CAnimBase::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop)
+int CAnimBase::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop)
 {
     CExoString sName = "talk";
     if (bLoop)
@@ -263,7 +263,7 @@ int CAnimBase::SetOrientation(const Quaternion& qOrientation)
 }
 
 // PC 0x004FF610
-int CAnimBase::SetPosition(Vector vPosition, int bHeightCheck)
+int CAnimBase::SetPosition(Vector vPosition, BOOL bHeightCheck)
 {
     if (m_pModel == NULL)
     {
@@ -333,7 +333,7 @@ void CAnimBase::UnloadModel(unsigned char nSlot)
 }
 
 // PC 0x004FF850
-int CAnimBase::Hilite(Vector vColor, int bLock)
+int CAnimBase::Hilite(Vector vColor, BOOL bLock)
 {
     if (m_pModel == NULL)
     {
@@ -354,7 +354,7 @@ int CAnimBase::Hilite(Vector vColor, int bLock)
 }
 
 // PC 0x004FF8E0
-int CAnimBase::UnHilite(int bLock)
+int CAnimBase::UnHilite(BOOL bLock)
 {
     if (m_pModel == NULL)
     {
@@ -403,7 +403,7 @@ int CAnimBase::SetAlpha(float fAlpha)
 }
 
 // PC 0x004FFA70
-int CAnimBase::SetEnvMap(int nMap, int bAll, CResRef cResRef, unsigned char nModel)
+int CAnimBase::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
 {
     char szTexture[20];
 

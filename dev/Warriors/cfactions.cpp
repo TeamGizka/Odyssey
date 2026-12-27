@@ -158,7 +158,7 @@ void CFactions::LoadOverrideList(CResGFF* pGFF)
     CResStruct cTopStruct;
     CResStruct cFactionStruct;
     CResList cFactionList;
-    int bSuccess;
+    BOOL bSuccess;
 
     if (!pGFF->GetTopLevelStruct(&cTopStruct))
     {

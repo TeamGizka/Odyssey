@@ -160,7 +160,7 @@ CStateMesh* CArtPlaceableMesh::GetActiveMesh()
 int CArtPlaceableMesh::LoadMesh()
 {
     CArtPlaceableMeshParser cParser;
-    int bLoaded = FALSE;
+    BOOL bLoaded = FALSE;
     if (!g_pExoResMan->Exists(m_cResRef, RESTYPE_PWK, (unsigned int*)NULL))
     {
         return 0;
@@ -1076,7 +1076,7 @@ float CStateMesh::GetTriangleDistance(int nTriangle)
 void CStateMesh::SetWaterPlaneHeightCount(int nCount)
 {
     EXOASSERT(nCount == m_nFaceCount);
-    if (m_bBinary == 0)
+    if (!m_bBinary)
     {
         m_pWaterPlaneHeights = new float[nCount];
     }
@@ -1086,7 +1086,7 @@ void CStateMesh::SetWaterPlaneHeightCount(int nCount)
 void CStateMesh::SetTriangleCount(int nCount)
 {
     m_nFaceCount = nCount;
-    if (m_bBinary == 0)
+    if (!m_bBinary)
     {
         m_pFaces = new int[3 * nCount];
         m_pFaceDistances = new float[nCount];
@@ -1105,7 +1105,7 @@ void CStateMesh::SetVertexCount(int nCount)
 // PC 0x00403800
 void CStateMesh::ComputeMeshNormals()
 {
-    if (m_bBinary == 0)
+    if (!m_bBinary)
     {
         for (int i = 0; i < m_nFaceCount; i++)
         {
@@ -1129,7 +1129,7 @@ int CStateMesh::GetMeshBoundingBoxLocal(Vector& vMin, Vector& vMax)
         return 1;
     }
 
-    int bFound = FALSE;
+    BOOL bFound = FALSE;
     if (m_pVertices == NULL)
     {
         return 0;
@@ -1181,7 +1181,7 @@ int CStateMesh::GetMeshLocalCenter(Vector& vCenter)
 {
     Vector vMin;
     Vector vMax;
-    int bResult = GetMeshBoundingBoxLocal(vMin, vMax);
+    BOOL bResult = GetMeshBoundingBoxLocal(vMin, vMax);
     if (bResult)
     {
         vCenter = (vMax + vMin) * 0.5f;
@@ -1201,7 +1201,7 @@ int CStateMesh::GetMeshRadius(float& fRadius)
     Vector vMin;
     Vector vMax;
     Vector vSize;
-    int bResult = GetMeshBoundingBoxLocal(vMin, vMax);
+    BOOL bResult = GetMeshBoundingBoxLocal(vMin, vMax);
     if (bResult)
     {
         vSize = vMax - vMin;
@@ -1223,7 +1223,7 @@ int CStateMesh::GetMeshRadius(float& fRadius)
 // PC 0x00403CB0
 int CArtPlaceableMesh::Init(int nMeshes)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (nMeshes > 0)
     {
         if (m_pMeshes)
@@ -1243,7 +1243,7 @@ int CArtPlaceableMesh::Init(int nMeshes)
 // PC 0x00403D80
 int CStateMesh::InitWalkTos(int nWalkTos)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (nWalkTos > 0)
     {
         delete[] m_pWalkTos;

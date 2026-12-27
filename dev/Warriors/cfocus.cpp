@@ -35,7 +35,7 @@ void CFocusInternal::SetStatCur(float fStat)
 // PC 0x004562D0
 BOOL CFocusInternal::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_fStatMax = pRes->ReadFieldFLOAT(pStruct, "STAT_MAX", bSuccess, 0.0f);
     m_fStatCur = pRes->ReadFieldFLOAT(pStruct, "STAT_CUR", bSuccess, 0.0f);
@@ -77,7 +77,7 @@ CFocus::CFocus()
 }
 
 // PC 0x00456440
-void CFocus::LowerTimeRemaining(float fTime, int bForce)
+void CFocus::LowerTimeRemaining(float fTime, BOOL bForce)
 {
     if (bForce)
     {
@@ -93,7 +93,7 @@ void CFocus::LowerTimeRemaining(float fTime, int bForce)
 // PC 0x004564A0
 BOOL CFocus::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     CFocusInternal::Load(pRes, pStruct);
     m_fTimeFactor = pRes->ReadFieldFLOAT(pStruct, "TIMEFACTOR", bSuccess, 0.0f);
@@ -157,7 +157,7 @@ void CFocusInternal::SetPacketsMax(int nPackets)
 }
 
 // PC 0x00456730
-void CFocus::SetStat(float fStat, int bApplyEffects)
+void CFocus::SetStat(float fStat, BOOL bApplyEffects)
 {
     if (bApplyEffects)
     {

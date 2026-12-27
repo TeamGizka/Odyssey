@@ -8,7 +8,7 @@
 #include "cguicontrol.h"
 
 // PC 0x005254B0
-void CGuiIconTextButton::Initialize(CGuiText& cText, CGuiBorder& cBorder, CGuiBorder& cHilite, int nWidth, int nHeight, int bPulsing)
+void CGuiIconTextButton::Initialize(CGuiText& cText, CGuiBorder& cBorder, CGuiBorder& cHilite, int nWidth, int nHeight, BOOL bPulsing)
 {
     m_cText.m_cParams = cText.m_cParams;
     m_cBorder.m_cParams = cBorder.m_cParams;
@@ -22,7 +22,7 @@ void CGuiIconTextButton::Initialize(CGuiText& cText, CGuiBorder& cBorder, CGuiBo
 }
 
 // PC 0x00525650
-void CGuiIconTextButton::InitializeIcon(CExoString sIcon, CExoString sIconHilite, int bPulsing)
+void CGuiIconTextButton::InitializeIcon(CExoString sIcon, CExoString sIconHilite, BOOL bPulsing)
 {
     m_cIcon.m_cParams.SetFillImage(sIcon);
     m_cIconHilite.m_cParams.SetFillImage(sIconHilite);
@@ -30,7 +30,7 @@ void CGuiIconTextButton::InitializeIcon(CExoString sIcon, CExoString sIconHilite
 }
 
 // PC 0x00525700
-void CGuiIconTextButton::InitializeIcon(CResRef cIconImage, CResRef cIconHilite, CResRef cIcon, int bPulsing, int nFillMode)
+void CGuiIconTextButton::InitializeIcon(CResRef cIconImage, CResRef cIconHilite, CResRef cIcon, BOOL bPulsing, int nFillMode)
 {
     m_cIconImage.m_cParams.SetFillMode(nFillMode);
     m_cIcon.m_cParams.SetFillMode(nFillMode);

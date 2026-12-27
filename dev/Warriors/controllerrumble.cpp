@@ -45,7 +45,7 @@ void CRumbleMotorData::SetNumSamplePoints(int nNumSamplePoints)
 }
 
 // PC 0x00510A00
-float CRumbleMotorData::GetMagnitude(float fTime, int bLooping)
+float CRumbleMotorData::GetMagnitude(float fTime, BOOL bLooping)
 {
     if (m_pTimes == NULL || m_pMagnitudes == NULL)
     {
@@ -246,12 +246,12 @@ void CControllerRumble::StopMovieRumblePatterns()
 }
 
 // PC 0x005115D0
-BOOL CControllerRumble::PlayRumblePattern(int nPattern, int bRealTime, int bForce)
+BOOL CControllerRumble::PlayRumblePattern(int nPattern, BOOL bRealTime, BOOL bForce)
 {
     if (!m_bMovieRumble)
     {
-        if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState == 0 && !bForce)
+        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetHexGridSize() <= 0 && g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() == 0 && !bForce)
         {
             return FALSE;
         }

@@ -219,7 +219,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
 }
 
 // PC 0x005009B0
-int CAnimBaseHead::ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel)
+int CAnimBaseHead::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
 {
     char sOldName[20];
     char sNewName[20];
@@ -271,7 +271,7 @@ void CAnimBaseHead::UnloadModel(unsigned char nSlot)
 }
 
 // PC 0x00500B70
-int CAnimBaseHead::SetEnvMap(int nMap, int bAll, CResRef cResRef, unsigned char nModel)
+int CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
 {
     char szTexture[20];
 
@@ -321,7 +321,7 @@ int CAnimBaseHead::RestoreEnvMap()
 }
 
 // PC 0x00500CD0
-int CAnimBaseHead::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop)
+int CAnimBaseHead::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop)
 {
     CExoString sName = "talk";
     if (bLoop)

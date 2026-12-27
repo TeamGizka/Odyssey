@@ -14,8 +14,8 @@ CExoArrayList<LodEffectDatum> CEffectLodManager::cm_lstLodEffectData;
 // PC 0x0050F050
 BOOL CEffectLodManager::IsEffectLodEnabled()
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    return pCampaign != NULL && pCampaign->m_nHexGridSize <= 0;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    return pCampaign != NULL && pCampaign->GetHexGridSize() <= 0;
 }
 
 // PC 0x0050F080

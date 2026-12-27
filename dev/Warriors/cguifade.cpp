@@ -31,7 +31,7 @@ void CGuiFade::ResetFade()
 }
 
 // PC 0x0052B420
-void CGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
+void CGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
 {
     m_vColor = vColor;
     if (fFadeLength == 0.0f)
@@ -48,7 +48,7 @@ void CGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector 
 
     if (bFadeIn)
     {
-        if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
+        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
             g_pAppBase->GetCampaign()->GetPlayerCreature()->UpdateHeartbeatFeedback();
         }
@@ -57,7 +57,7 @@ void CGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector 
     }
     else
     {
-        if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
+        if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
             g_pAppBase->GetCampaign()->GetPlayerCreature()->StopHeartbeatFeedback();
         }
@@ -179,7 +179,7 @@ CGuiFade::CGuiFade(CManagerWarriors* pManager)
 {
     if (m_pManager == NULL)
     {
-        m_pManager = g_pAppBase->m_pGuiManager;
+        m_pManager = g_pAppBase->GetGuiManager();
     }
     m_cExtent.m_nTop = 0;
     m_cExtent.m_nLeft = 0;

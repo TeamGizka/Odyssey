@@ -42,7 +42,7 @@ void CPanelMGInGameStats::SetLives(int nLives)
 }
 
 // PC 0x00533DA0
-void CPanelMGInGameStats::SetChiIsPulsing(int bPulsing)
+void CPanelMGInGameStats::SetChiIsPulsing(BOOL bPulsing)
 {
     if (bPulsing)
     {

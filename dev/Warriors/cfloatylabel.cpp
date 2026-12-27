@@ -283,7 +283,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         EXOASSERTMSG(m_pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), "CFloatyLabel::Update(): The placeable this floaty is attached to has a NULL model. See Ernesto.");
         CWalkToPoint* pWalkToPoint = m_pObject->AsCArtPlaceable()->m_pWalkToPoint;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(GetGameObject()->m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(GetGameObject()->GetId().GetId(), 0.0f, FALSE, FALSE))
         {
             m_pObject->AsCArtPlaceable()->LabelCanActivate(TRUE);
         }
@@ -324,8 +324,8 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
 
     Vector vScreen;
     CGuiExtent cExtent = m_pOneLabel ? m_pOneLabel->m_cExtent : m_pLabelAndIcon->m_cExtent;
-    Vector vLookDir = g_pAppBase->GetCampaign()->m_pCamera->GetLookDir();
-    if ((vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * vLookDir >= 0.0f)
+    Vector vLookDir = g_pAppBase->GetCampaign()->GetCamera()->GetLookDir();
+    if ((vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition()) * vLookDir >= 0.0f)
     {
         CAurScene* pScene = NULL;
         if (m_pObject)
@@ -345,7 +345,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         {
             CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
             cHitInfo.m_bIgnoreCharacters = TRUE;
-            if (pScene->HitCheck(g_pAppBase->GetCampaign()->m_pCamera->GetPosition(), vPosition, NULL, &cHitInfo))
+            if (pScene->HitCheck(g_pAppBase->GetCampaign()->GetCamera()->GetPosition(), vPosition, NULL, &cHitInfo))
             {
                 vScreen.m_fX = (float)(2 * g_nScreenWidth);
                 bInView = FALSE;
@@ -353,7 +353,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         }
         if (bInView)
         {
-            vScreen = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, true);
+            vScreen = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, true);
             vScreen.m_fX *= GUI_SCREEN_WIDTH;
             vScreen.m_fY *= GUI_SCREEN_HEIGHT;
             vScreen.m_fX += (int)m_fFanX;
@@ -375,7 +375,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
 }
 
 // PC 0x00518AA0
-void CFloatyLabel::SetVisible(int bVisible)
+void CFloatyLabel::SetVisible(BOOL bVisible)
 {
     if (m_pOneLabel)
     {

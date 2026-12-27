@@ -55,6 +55,6 @@ void CCombatLog::LogMemory()
 {
     CExoString sMessage;
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    sMessage.Format(" Area: %s Memory: %5.2f", pArea->m_cResRef.GetResRefStr(), memoryused / 1024.0f);
+    sMessage.Format(" Area: %s Memory: %5.2f", pArea->GetResRef().GetResRefStr(), memoryused / 1024.0f);
     LogMessage(0, sMessage, "", "", "");
 }

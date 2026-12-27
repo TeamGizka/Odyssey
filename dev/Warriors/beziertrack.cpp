@@ -129,7 +129,7 @@ void CBezierTrack::ProjectPointToTrackLine(Vector& vPoint, Vector& vProjected)
 }
 
 // PC 0x00404B00
-void CBezierTrack::ProjectPointToCurve(Vector& vPoint, Vector& vProjected, int bSearchCurves)
+void CBezierTrack::ProjectPointToCurve(Vector& vPoint, Vector& vProjected, BOOL bSearchCurves)
 {
     Vector vDelta;
     Vector vOnCurve;
@@ -195,7 +195,7 @@ CBezierTrack::CBezierTrack()
     m_fCurveLength = 0.0f;
     m_nNumCurves = 0;
     m_nCurrentCurve = 0;
-    m_bStationary = 1;
+    m_bStationary = TRUE;
     m_nTargetType = 0;
     m_fTargetDistance = 4.0f;
     m_fTargetDistanceMin = 0.5f;

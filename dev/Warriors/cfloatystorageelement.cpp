@@ -50,7 +50,7 @@ CFloatyStorageElement::~CFloatyStorageElement()
 // PC 0x0051B1B0
 int CFloatyStorageElement::Remove(unsigned int nID)
 {
-    int bRemoved = FALSE;
+    BOOL bRemoved = FALSE;
     int nCount = m_lObjects.num;
     for (int nObject = 0; nObject < nCount; nObject++)
     {
@@ -76,7 +76,7 @@ void CFloatyStorageElement::CycleFunction(void (*pfnFunction)(CFloatyObject*))
 }
 
 // PC 0x0051B2B0
-void CFloatyStorageElement::SetVisible(int bVisible)
+void CFloatyStorageElement::SetVisible(BOOL bVisible)
 {
     if (bVisible)
     {

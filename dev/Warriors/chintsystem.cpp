@@ -33,7 +33,7 @@ void CHintSystem::Clean()
     {
         while (m_HintQueue.num > 0)
         {
-            CHint* pHint = m_HintQueue.element[0];
+            CHint* pHint = m_HintQueue[0];
             m_HintQueue.DelIndex(0);
             delete pHint;
         }
@@ -53,7 +53,7 @@ void CHintSystem::Update(float fElapsed)
         }
         return;
     }
-    CHint* pHint = m_HintQueue.element[0];
+    CHint* pHint = m_HintQueue[0];
     float fBefore = pHint->m_fDelay;
     float fDelay = fBefore - fElapsed;
     pHint->m_fDelay = fDelay;

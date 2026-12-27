@@ -462,7 +462,7 @@ void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
         cGemEffect = m_EffectList[i];
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(cGemEffect.m_nType, cGemEffect.m_nValue);
         EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
-        pEffect->SetCreator(pPlayer->m_oidSelf);
+        pEffect->SetCreator(pPlayer->GetId());
         pEffect->m_fOverrideDuration = cGemEffect.m_fDuration;
         pPlayer->ApplyEffect(pEffect, 0, 0);
     }
@@ -487,7 +487,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
         int nValue = pGemEffect->m_nValue;
         int nType = pGemEffect->m_nType;
 
-        C2DA* pEffects2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_EFFECTS);
+        C2DA* pEffects2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS);
         int nDurationType = 0;
         pEffects2DA->GetINTEntry(nType, "DurationType", &nDurationType);
 
@@ -496,7 +496,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
         {
             CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
             EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
-            pEffect->SetCreator(pPlayer->m_oidSelf);
+            pEffect->SetCreator(pPlayer->GetId());
             pPlayer->ApplyEffect(pEffect, 0, 0);
         }
         // permanent effects are removed
@@ -538,7 +538,7 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cGemStruct;
     CGemEffect cEffect;
 
-    int bSuccess;
+    BOOL bSuccess;
 
     if (!pRes->GetStructFromStruct(&cGemStruct, pStruct, "Gem"))
     {
@@ -548,7 +548,7 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     m_nItemId = pRes->ReadFieldWORD(&cGemStruct, "ItemID", bSuccess, 0);
 
     CExoString sValue;
-    C2DA* pItems = g_pRules->m_p2DArrays->Get2DA(TWODA_ITEMS);
+    C2DA* pItems = g_pRules->Get2DArrays()->Get2DA(TWODA_ITEMS);
     m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_GEMID);
     m_nNameStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
     m_nDescStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
@@ -821,8 +821,8 @@ CGemRepository::~CGemRepository()
 // PC 0x004E5830
 void CGemRepository::LoadGem2DA()
 {
-    C2DA* pGems2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_GEMS);
-    C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+    C2DA* pGems2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_GEMS);
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
     CExoString sValue;
 
     m_lGems.SetSize(pGems2DA->GetNumRows());

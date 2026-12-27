@@ -51,7 +51,7 @@ CExoArrayList<CAnimationList*> CAnimationSystem::m_lAnimationLists;
 CExoArrayList<C2DA*> CAnimationSystem::m_2daArray;
 
 int g_nNumAnims;
-int g_bBalanceTwitches = TRUE;
+BOOL g_bBalanceTwitches = TRUE;
 
 // Switch: the animation a model plays is matched to ours by its name
 const int enableanimationnames = 1;
@@ -161,7 +161,7 @@ int CAnimation::Update(float fFrameTime)
             CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(GetObjectId());
             if (this == pSystem->GetCurrentAnimation(pObject))
             {
-                if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 || (pObject && pObject->AsCCreature() && pObject->AsCCreature()->m_nCombatState))
+                if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 || (pObject && pObject->AsCCreature() && pObject->AsCCreature()->GetCombatState()))
                 {
                     m_fRepeatDelay += ANIMATION_COMBAT_DELAY;
                     return FALSE;
@@ -394,7 +394,7 @@ CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
     {
         return NULL;
     }
-    int nIndex = GetIndexOfID(pObject->m_oidSelf);
+    int nIndex = GetIndexOfID(pObject->GetId());
     if (nIndex < 0)
     {
         return NULL;
@@ -796,7 +796,7 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
         {
             if (pObject->AsCPlayerCreature())
             {
-                unsigned __int64 nIdleStart = g_pAppBase->m_nFadeEndTime;
+                unsigned __int64 nIdleStart = g_pAppBase->GetFadeEndTime();
                 if ((g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nIdleStart) / 1000000.0f > ANIMATION_IDLE_TIME)
                 {
                     nGroupsBlocked &= ~TWITCH_GROUP_IDLE;

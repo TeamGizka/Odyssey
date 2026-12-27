@@ -93,10 +93,10 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
     }
 
     Vector vScreen;
-    Vector vLookDir = g_pAppBase->GetCampaign()->m_pCamera->GetLookDir();
-    if ((vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * vLookDir >= 0.0f)
+    Vector vLookDir = g_pAppBase->GetCampaign()->GetCamera()->GetLookDir();
+    if ((vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetPosition()) * vLookDir >= 0.0f)
     {
-        vScreen = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, true);
+        vScreen = g_pAppBase->GetCampaign()->GetCamera()->MapToScreen(vPosition, true);
         vScreen.m_fX *= GUI_SCREEN_WIDTH;
         vScreen.m_fY *= GUI_SCREEN_HEIGHT;
     }
@@ -120,12 +120,12 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
             m_pProgressBar->GetChiBar()->SetEnabledFlag(TRUE);
             m_pProgressBar->m_pbChi.SetCurValue(m_pObject->AsCCreature()->GetChi(), FLOATY_BAR_CHANGE_TIME);
             m_pProgressBar->m_pbChi.SetMaxValue(m_pObject->AsCCreature()->GetChiBase());
-            m_pProgressBar->m_pBackground->m_cParams.SetFillImage("ui_ex_chbk2", FALSE);
+            m_pProgressBar->m_pBackground->GetParams().SetFillImage("ui_ex_chbk2", FALSE);
         }
         else
         {
             m_pProgressBar->GetChiBar()->SetEnabledFlag(FALSE);
-            m_pProgressBar->m_pBackground->m_cParams.SetFillImage("ui_ex_chbk", FALSE);
+            m_pProgressBar->m_pBackground->GetParams().SetFillImage("ui_ex_chbk", FALSE);
         }
     }
     else if (m_pObject->AsCArtPlaceable())
@@ -138,7 +138,7 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
 }
 
 // PC 0x0051A8F0
-void CFloatyProgressBarObject::SetVisible(int bVisible)
+void CFloatyProgressBarObject::SetVisible(BOOL bVisible)
 {
     if (m_pProgressBar)
     {

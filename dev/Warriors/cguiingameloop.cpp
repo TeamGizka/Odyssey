@@ -106,7 +106,7 @@ CPanelInGameLoop::~CPanelInGameLoop()
         g_pAppBase->GetVirtualMachine()->RunScript(&m_sExitScript, OBJECT_INVALID, FALSE);
     }
 
-    if (g_pAppBase->m_pCampaign != NULL)
+    if (g_pAppBase->GetCampaign() != NULL)
     {
         g_pAppBase->GetCampaign()->m_nInGameLoopTab = m_iCurrentTab;
     }
@@ -170,7 +170,7 @@ void CPanelInGameLoop::CreatePanel()
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         int nPoints = pPlayer->m_nUnspentStylePoints;
-        BOOL bDisabled = pPlayer->m_bLevelUpDisabled;
+        BOOL bDisabled = pPlayer->GetLevelUpDisabled();
         BOOL bLevelUp = nPoints & (pPlayer != NULL) & !bDisabled & (m_sWorldMapArea.GetLength() <= 0);
         if (!m_bLocked & bLevelUp)
         {
@@ -635,11 +635,11 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_LEVEL_UP:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
         bDisabled = (E3 == 1);
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             bDisabled = TRUE;
         }
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             bDisabled = TRUE;
         }
@@ -647,7 +647,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_HENCHMEN:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_HENCHMEN, 0);
         bDisabled = E3;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             bDisabled = TRUE;
         }
@@ -655,7 +655,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_STYLE:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
         bDisabled = E3;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             bDisabled = TRUE;
         }
@@ -664,7 +664,7 @@ void CPanelInGameLoop::CreateCurrentPage()
     case INGAMELOOP_TAB_AMULET:
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET, 0);
         bDisabled = Kiosk;
-        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             bDisabled = TRUE;
         }
@@ -688,7 +688,7 @@ void CPanelInGameLoop::CreateCurrentPage()
             m_pManager->BringPanelToFront(m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED));
         }
 
-        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
         {
             m_pManager->AsWarriorsManager()->BringPanelToFront(m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED));
             CPanelE3Disabled* pDisabled = (CPanelE3Disabled*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED);
@@ -922,7 +922,7 @@ void CPanelInGameLoop::HandleInputEvent(int nEvent, long nParam)
 }
 
 // PC 0x0052C480
-void CPanelInGameLoop::LockCurrentPage(int bLock)
+void CPanelInGameLoop::LockCurrentPage(BOOL bLock)
 {
     m_bLocked = bLock;
     if (!m_bWaitingForFade)

@@ -73,7 +73,7 @@ BOOL CGameObject_Positional::Load(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    int bSuccess;
+    BOOL bSuccess;
     SetPosition(pRes->ReadFieldVector(&cPositional, "Position", bSuccess, Vector(0.0f, 0.0f, 0.0f)));
     if (!bSuccess)
     {

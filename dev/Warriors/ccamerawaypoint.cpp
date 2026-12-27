@@ -21,7 +21,7 @@ CCameraWaypoint::CCameraWaypoint()
 // PC 0x004B5DE0
 BOOL CCameraWaypoint::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     if (!CGameObject::Load(pRes, pStruct))
     {
         return FALSE;

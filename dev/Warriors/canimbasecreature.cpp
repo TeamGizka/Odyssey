@@ -33,7 +33,7 @@ int CAnimBaseCreature::SetSpeedOrAccel(int nType, float fValue)
 }
 
 // PC 0x004FFFB0
-int CAnimBaseCreature::ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel)
+int CAnimBaseCreature::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
 {
     return CAnimBase::ReplaceTexture(cOld, cNew, bAll, nModel);
 }

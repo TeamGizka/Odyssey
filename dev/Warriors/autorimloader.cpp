@@ -16,15 +16,15 @@
 
 #define FULLSCREEN_GUI_RIM      "HD0:\\Data\\InGameMenu-a"
 
-extern int g_bBeginScene;
-extern int g_bDrawThisFrame;
+extern BOOL g_bBeginScene;
+extern BOOL g_bDrawThisFrame;
 extern int doframebuffer;
 
 int CAutoFullscreenGuiRimLoader::m_nRefCount;
 int CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer;
 
 // PC 0x004045D0
-CAutoRimLoader::CAutoRimLoader(CExoString sFileName, int bBackgroundLoad)
+CAutoRimLoader::CAutoRimLoader(CExoString sFileName, BOOL bBackgroundLoad)
 {
     m_bBackgroundLoad = bBackgroundLoad;
     m_sFileName = sFileName;
@@ -58,9 +58,9 @@ void CAutoFullscreenGuiRimLoader::CompleteLoad()
 // PC 0x004046F0
 void CAutoFullscreenGuiRimLoader::FreeFrameBufferTextures()
 {
-    if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_pCamera)
+    if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
     {
-        g_pAppBase->GetCampaign()->m_pCamera->FinishMultistageRender();
+        g_pAppBase->GetCampaign()->GetCamera()->FinishMultistageRender();
         if (g_bBeginScene)
         {
             D3DRender::EndScene(TRUE);
@@ -72,7 +72,7 @@ void CAutoFullscreenGuiRimLoader::FreeFrameBufferTextures()
 }
 
 // PC 0x00404750
-CAutoFullscreenGuiRimLoader::CAutoFullscreenGuiRimLoader(int bBackgroundLoad)
+CAutoFullscreenGuiRimLoader::CAutoFullscreenGuiRimLoader(BOOL bBackgroundLoad)
 {
     m_pRimLoader = NULL;
     if (m_nRefCount == 0)

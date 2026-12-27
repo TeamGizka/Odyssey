@@ -77,7 +77,7 @@ CCdTree::~CCdTree()
 // PC 0x004540E0
 int CCdTree::Build(CAnimBase* pAnimBase)
 {
-    int bSuccess = TRUE;
+    BOOL bSuccess = TRUE;
     Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     if (pModel)
     {
@@ -111,7 +111,7 @@ int CCdTree::Build(CAnimBase* pAnimBase)
 // PC 0x00453B50
 int CCdTree::BuildUnknown(PartCollision* pPart)
 {
-    int bSuccess;
+    BOOL bSuccess;
     if (pPart)
     {
         m_ppParts = new PartCollision*[1];
@@ -150,10 +150,10 @@ int CCdTree::CompPartCollision(const void* pFirst, const void* pSecond)
 //
 //
 // PC 0x00453D00
-int CCdTree::BuildUnknown(Gob* pModel, int bSort)
+int CCdTree::BuildUnknown(Gob* pModel, BOOL bSort)
 {
-    int bFound = TRUE;
-    int bSuccess;
+    BOOL bFound = TRUE;
+    BOOL bSuccess;
     if (pModel && pModel->m_lstCollisions.m_nCount > 0)
     {
         m_ppParts = new PartCollision*[pModel->m_lstCollisions.m_nCount];
@@ -208,7 +208,7 @@ int CCdTree::BuildUnknown(Gob* pModel, int bSort)
 //
 //
 // PC 0x00453E00
-int CCdTree::BuildUnknown(CAnimBase* pAnimBase, int bSort)
+int CCdTree::BuildUnknown(CAnimBase* pAnimBase, BOOL bSort)
 {
     Gob* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
     if (pModel)

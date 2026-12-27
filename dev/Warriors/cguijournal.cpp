@@ -176,7 +176,7 @@ void CGuiJournal::FlagCurrentQuestAsViewed()
             if (pLabel != NULL)
             {
                 pLabel->m_cText.m_cParams.m_bHilightText = FALSE;
-                CQuest* pQuest = m_pJournal->GetQuest(pLabel->m_nUserData, TRUE);
+                CQuest* pQuest = m_pJournal->GetQuest(pLabel->GetUserData(), TRUE);
                 if (pQuest != NULL)
                 {
                     pQuest->m_bUpdated = FALSE;
@@ -1118,7 +1118,7 @@ void CGuiJournal::LoadJournal()
 {
     CExoArrayList<CGuiControl*> lControls;
     CGuiExtent cExtent;
-    m_pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
+    m_pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetJournal();
     if (m_pJournal == NULL)
     {
         return;
@@ -1180,7 +1180,7 @@ void CGuiJournal::LoadJournal()
             {
                 CGuiLabelHilight* pLabel = new CGuiLabelHilight();
                 pLabel->Initialize(cExtent, pProto);
-                pLabel->m_nUserData = nQuest;
+                pLabel->SetUserData(nQuest);
                 CGuiTextParams* pParams = &pLabel->m_cText.m_cParams;
                 pParams->SetText(sName);
                 cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
@@ -1223,7 +1223,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_bTasksChanged = FALSE;
 
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    m_pJournal = pPlayer->m_pJournal;
+    m_pJournal = pPlayer->GetJournal();
     if (m_pJournal == NULL)
     {
         pManager->DeletePanel(PANEL_JOURNAL);
@@ -1240,7 +1240,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     InitControl(m_btnReview, "ButtonReview", TRUE);
     InitControl(m_btnPlot, "ButtonPlot", TRUE);
     InitControl(m_btnExit, "ButtonExit", TRUE);
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnExit.AsButton();
         pButton->m_cText.m_cParams.SetStrRef(115254);
@@ -1252,7 +1252,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
         m_btnFilter.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnFilterChange);
         m_btnFilter.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
         m_btnFilter.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
-        if (!pPlayer->m_bLevelUpDisabled)
+        if (!pPlayer->GetLevelUpDisabled())
         {
             m_btnReview.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiJournal::OnMessageButton);
             m_btnReview.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnMessageButton);
@@ -1295,7 +1295,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
         m_btnReview.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnPlot.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    else if (pPlayer->m_bLevelUpDisabled)
+    else if (pPlayer->GetLevelUpDisabled())
     {
         m_btnReview.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnPlot.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);

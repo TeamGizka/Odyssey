@@ -38,7 +38,7 @@ void CAnimationController::Init(CCreature* pCreature)
 }
 
 // PC 0x00405B30
-int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, int bLoop, float fBlend, float fLength)
+int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, BOOL bLoop, float fBlend, float fLength)
 {
     int nResult = m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation(sAnimation.CStr(), fSpeed, bLoop, fBlend, fLength, 0);
     if (nResult && m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
@@ -109,7 +109,7 @@ int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, 
 //
 
 // PC 0x00405BE0
-int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend, CAnimation* pAnimation)
+int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend, CAnimation* pAnimation)
 {
     if (!m_pCreature->GetAnimBase())
     {
@@ -131,7 +131,7 @@ int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, 
     }
     CAnimationSystem* pAnimationSystem = g_pAppBase->m_pAnimationSystem;
     EXOASSERT(pAnimationSystem);
-    CAnimation cAnimation(nAnimation, m_pCreature->m_oidSelf, ANIMATION_MODE_CONVERSATION);
+    CAnimation cAnimation(nAnimation, m_pCreature->GetId(), ANIMATION_MODE_CONVERSATION);
     if (pAnimation)
     {
         cAnimation.m_fBlend = pAnimation->m_fBlend;
@@ -165,12 +165,12 @@ int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, 
 }
 
 // PC 0x00405DA0
-int CAnimationController::GetAnimationBySpeed(int nDirection, int bLoop, float& fAnimationSpeed)
+int CAnimationController::GetAnimationBySpeed(int nDirection, BOOL bLoop, float& fAnimationSpeed)
 {
     int nAnimation;
 
     fAnimationSpeed = 0.0f;
-    CCreatureAppearance* pAppearance = m_pCreature->m_pAppearance;
+    CCreatureAppearance* pAppearance = m_pCreature->GetAppearance();
     float fSpeed;
     if (!m_pCreature->m_bMovedByAction)
     {
@@ -181,7 +181,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, int bLoop, float& 
         fSpeed = m_pCreature->m_fAnimationSpeedRate;
     }
     g_fCurSpeed = fSpeed;
-    float fWalkSpeed = pAppearance->m_fWalkSpeed;
+    float fWalkSpeed = pAppearance->GetWalkSpeed();
     BOOL bCombatWalk = m_pCreature->GetUseCombatWalk();
     if (bCombatWalk)
     {
@@ -206,17 +206,17 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, int bLoop, float& 
                 nAnimation = ANIMATION_COMBAT_WALK;
                 fAnimationSpeed = fWalkSpeed;
             }
-            else if (pAppearance->m_fCombatRunSpeed * ANIMATION_SPEED_TOLERANCE <= fSpeed)
+            else if (pAppearance->GetCombatRunSpeed() * ANIMATION_SPEED_TOLERANCE <= fSpeed)
             {
-                if (CCREATURE_SUPERRUN_MULTIPLIER * pAppearance->m_fCombatRunSpeed * ANIMATION_SPEED_TOLERANCE <= fSpeed)
+                if (CCREATURE_SUPERRUN_MULTIPLIER * pAppearance->GetCombatRunSpeed() * ANIMATION_SPEED_TOLERANCE <= fSpeed)
                 {
                     nAnimation = ANIMATION_SUPERRUN;
-                    fAnimationSpeed = 2.0f * pAppearance->m_fCombatRunSpeed;
+                    fAnimationSpeed = 2.0f * pAppearance->GetCombatRunSpeed();
                 }
                 else
                 {
                     nAnimation = ANIMATION_RUN;
-                    fAnimationSpeed = pAppearance->m_fCombatRunSpeed;
+                    fAnimationSpeed = pAppearance->GetCombatRunSpeed();
                 }
             }
             else if (pAppearance->m_fInjuredSpeed * ANIMATION_SPEED_TOLERANCE <= fSpeed)
@@ -275,7 +275,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, int bLoop, float& 
 }
 
 // PC 0x00405FF0
-int CAnimationController::PlayAnimationBySpeed(int nDirection, int bLoop)
+int CAnimationController::PlayAnimationBySpeed(int nDirection, BOOL bLoop)
 {
     float fAnimationSpeed;
     float fTime = 0.0f;
@@ -321,9 +321,9 @@ int CAnimationController::PlayAnimationBySpeed(int nDirection, int bLoop)
         {
             m_pCreature->m_fAnimationSpeedScale = fSpeed / fAnimationSpeed;
         }
-        if (m_pCreature->m_nCombatState && strncmp("ready", sAnimation, 5) == 0)
+        if (m_pCreature->GetCombatState() && strncmp("ready", sAnimation, 5) == 0)
         {
-            m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            m_pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
         }
         else
         {

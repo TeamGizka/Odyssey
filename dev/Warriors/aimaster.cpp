@@ -150,8 +150,8 @@ void CAIMaster::UpdateState()
 
         unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         unsigned __int64 nNow = nStart;
-        int bFirst = TRUE;
-        int bDone = FALSE;
+        BOOL bFirst = TRUE;
+        BOOL bDone = FALSE;
 
         do
         {
@@ -1366,7 +1366,7 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
 {
     m_cData.Free();
     CResStruct cEventData;
-    int bSuccess;
+    BOOL bSuccess;
     m_nCalendarDay = pRes->ReadFieldDWORD(pStruct, "Day", bSuccess, 0);
     m_nTimeOfDay = pRes->ReadFieldDWORD(pStruct, "Time", bSuccess, 0);
     m_oidObject = pRes->ReadFieldDWORD(pStruct, "ObjectId", bSuccess, 0);
@@ -1420,7 +1420,7 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
 }
 
 // PC 0x00401260
-BOOL CAIMaster::OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, int bLoadingGame)
+BOOL CAIMaster::OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     return m_pEffectHandler->OnEffectApplied(pObject, pEffect, bLoadingGame);
 }

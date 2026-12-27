@@ -159,7 +159,7 @@ void CCombatAdvAnimQueue::AddToQueue(const CCombatAnimationElement& cElement)
 }
 
 // PC 0x00436160
-void CCombatAdvAnimQueue::RemoveAllExceptHead(int bTransitions)
+void CCombatAdvAnimQueue::RemoveAllExceptHead(BOOL bTransitions)
 {
     int nIndex = WrapIndex(m_nHead + 1);
     while (nIndex != m_nHead)
@@ -173,7 +173,7 @@ void CCombatAdvAnimQueue::RemoveAllExceptHead(int bTransitions)
 }
 
 // PC 0x004361D0
-void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(int bTransitions, int bUnused)
+void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(BOOL bTransitions, BOOL bUnused)
 {
     int nIndex = WrapIndex(m_nHead + 1);
     BOOL bPastFollowUps = FALSE;
@@ -224,7 +224,7 @@ void CCombatAdvAnimQueue::RemoveAllOfTypeButHead(int nType)
 }
 
 // PC 0x004362D0
-void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, int bAdvance, int bKeepFollowUps, int bKeepTransitions)
+void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, BOOL bAdvance, BOOL bKeepFollowUps, BOOL bKeepTransitions)
 {
     int nIndex = WrapIndex(m_nHead + 1);
     int nLastType = 0;

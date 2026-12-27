@@ -13,7 +13,7 @@
 // PC 0x00531D20
 CPanelMappingCross::~CPanelMappingCross()
 {
-    g_pAppBase->GetGuiManager()->m_pPanel108->SetupIcons(TRUE);
+    g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
 }
 
 // PC 0x00531F70
@@ -21,9 +21,9 @@ void CPanelMappingCross::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0)
     {
-        CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
         pManager->DeletePanel(GetPanelEnum());
-        pManager = g_pAppBase->m_pGuiManager;
+        pManager = g_pAppBase->GetGuiManager();
         if (pManager->m_pPanel96 != NULL)
         {
             pManager->m_pPanel96->SetToBeDeleted(FALSE);
@@ -66,7 +66,7 @@ CStyleMapInfo::CStyleMapInfo()
 }
 
 // PC 0x00532220
-void CPanelMappingCross::Hilight(int nDirection, int bShowReplace)
+void CPanelMappingCross::Hilight(int nDirection, BOOL bShowReplace)
 {
     BOOL bReplace = bShowReplace && m_cCurrent.m_nStyle >= 0;
     SetDefaultData();
@@ -190,14 +190,14 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
         }
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PC_STYLE_MAP);
-        CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+        CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
         if (pManager->m_pPanel96 != NULL)
         {
             pManager->m_pPanel96->SetToBeDeleted(FALSE);
             pManager->m_pPanel96 = NULL;
         }
         SetupIcons();
-        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pPanel108;
+        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
         if (pSelector != NULL)
         {
             pSelector->SetupIcons(TRUE);
@@ -266,9 +266,9 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
             {
                 CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
                 pStylePanel->MapCurrentStyle(m_nSlot);
-                CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+                CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
                 pManager->DeletePanel(GetPanelEnum());
-                pManager = g_pAppBase->m_pGuiManager;
+                pManager = g_pAppBase->GetGuiManager();
                 if (pManager->m_pPanel96 != NULL)
                 {
                     pManager->m_pPanel96->SetToBeDeleted(FALSE);

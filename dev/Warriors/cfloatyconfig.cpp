@@ -24,7 +24,7 @@ enum FloatyFanX
 int CFloatyConfigBase::m_eFanX;
 
 // PC 0x00518650
-void CFloatyConfigBase::UseFanX(int bFan)
+void CFloatyConfigBase::UseFanX(BOOL bFan)
 {
     if (!bFan)
     {

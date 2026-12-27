@@ -34,7 +34,7 @@ void CFloatyStorage::Update()
 }
 
 // PC 0x0051AB80
-void CFloatyStorage::SetVisible(int bVisible)
+void CFloatyStorage::SetVisible(BOOL bVisible)
 {
     int nCount = m_lElements.num;
     m_bVisible = bVisible;
@@ -83,7 +83,7 @@ CFloatyStorageElement* CFloatyStorage::Get(unsigned int nID, CObjectId oidObject
 BOOL CFloatyStorage::IsDuplicate(CFloatyConfigBase& cConfig)
 {
     BOOL bDuplicate = FALSE;
-    CObjectId oidObject = cConfig.m_pObject->m_oidSelf;
+    CObjectId oidObject = cConfig.m_pObject->GetId();
     int nCount = m_lElements.num;
     for (int nElement = 0; nElement < nCount; nElement++)
     {
@@ -125,7 +125,7 @@ void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
         pObject->SetVisible(m_bVisible);
         pObject->m_nID = nID;
 
-        CObjectId oidObject = cConfig.m_pObject->m_oidSelf;
+        CObjectId oidObject = cConfig.m_pObject->GetId();
         BOOL bAdded = FALSE;
         int nCount = m_lElements.num;
         for (int nElement = 0; nElement < nCount; nElement++)
@@ -139,7 +139,7 @@ void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
         if (!bAdded)
         {
             CFloatyStorageElement* pElement = new CFloatyStorageElement;
-            pElement->Add(cConfig.m_pObject->m_oidSelf, pObject);
+            pElement->Add(cConfig.m_pObject->GetId(), pObject);
             m_lElements.Add(pElement);
         }
     }

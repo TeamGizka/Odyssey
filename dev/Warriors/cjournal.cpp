@@ -574,7 +574,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     {
         pGFF->WriteFieldINT(pStruct, TRUE, "QuestActive");
     }
-    int bComplete = pQuest->m_bComplete;
+    BOOL bComplete = pQuest->m_bComplete;
     if (bComplete)
     {
         pGFF->WriteFieldINT(pStruct, bComplete, "QuestComplete");
@@ -587,7 +587,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     {
         pGFF->WriteFieldDWORD(pStruct, pQuest->m_ftTimestamp.dwLowDateTime, "TimeLo");
     }
-    int bUpdated = pQuest->m_bUpdated;
+    BOOL bUpdated = pQuest->m_bUpdated;
     if (bUpdated)
     {
         pGFF->WriteFieldINT(pStruct, bUpdated, "QuestUpdated");
@@ -603,7 +603,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
         pGFF->WriteFieldCExoLocString(&cTaskStruct, pTask->m_lsSummary, "TaskSummary", CExoLocString());
         pGFF->WriteFieldCExoLocString(&cTaskStruct, pTask->m_lsQuestSummaryPost, "QuestSummaryPost", CExoLocString());
         pGFF->WriteFieldCExoLocString(&cTaskStruct, pTask->m_lsQuestSummaryPre, "QuestSummaryPre", CExoLocString());
-        int bComplete = pTask->m_bComplete;
+        BOOL bComplete = pTask->m_bComplete;
         if (bComplete)
         {
             pGFF->WriteFieldINT(&cTaskStruct, bComplete, "Complete");
@@ -618,12 +618,12 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
         {
             pGFF->WriteFieldINT(&cTaskStruct, nIdentifier, "Identifier");
         }
-        int bNotifyActive = pTask->m_bNotifyActive;
+        BOOL bNotifyActive = pTask->m_bNotifyActive;
         if (bNotifyActive)
         {
             pGFF->WriteFieldINT(&cTaskStruct, bNotifyActive, "NotifyActive");
         }
-        int bNotifyComplete = pTask->m_bNotifyComplete;
+        BOOL bNotifyComplete = pTask->m_bNotifyComplete;
         if (bNotifyComplete)
         {
             pGFF->WriteFieldINT(&cTaskStruct, bNotifyComplete, "NotifyComplete");
@@ -746,7 +746,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
 {
     CExoLocString lsText;
     CQuest* pQuest = NULL;
-    int bSuccess;
+    BOOL bSuccess;
     CResStruct cTaskStruct;
     CResStruct cTaskGroupStruct;
     CResList lTaskGroupList;
@@ -765,7 +765,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
     lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess, CExoLocString());
     pQuest->m_lsName = lsText;
     lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess, CExoLocString());
-    pQuest->m_lsDescription = lsText;
+    pQuest->SetDescription(lsText);
     cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess, "");
     pQuest->m_cResRef = cResRef;
     pQuest->m_bActive = pGFF->ReadFieldINT(pStruct, "QuestActive", bSuccess, 0);

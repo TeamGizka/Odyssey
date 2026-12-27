@@ -61,7 +61,7 @@ BOOL CForcedAction::SaveForcedAction(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x00456CC0
 BOOL CForcedAction::LoadForcedAction(CResGFF* pRes, CResStruct* pStruct)
 {
-    int bSuccess;
+    BOOL bSuccess;
 
     m_nActionId = pRes->ReadFieldDWORD(pStruct, "ActionId", bSuccess, 0);
     m_nGroupId = pRes->ReadFieldWORD(pStruct, "GroupId", bSuccess, 0);

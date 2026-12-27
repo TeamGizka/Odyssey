@@ -46,11 +46,11 @@ CPanelDebug::CPanelDebug(CManagerWarriors* pManager, char* szFile)
     char szSection[DEBUGPANEL_MAX_LINE];
     char szEntry[DEBUGPANEL_MAX_LINE];
     szSection[0] = '\0';
-    int nSections = cParser.CountSectionHeaders(NULL, 0);
+    int nSections = cParser.CountSectionHeaders(NULL, FALSE);
     for (int nSection = 0; nSection < nSections; nSection++)
     {
-        nPosition = cParser.GetNextSectionHeader(szSection, NULL, nPosition, 0);
-        if (szSection[0] != '\0' && cParser.ReadIniEntry(szEntry, NULL, szSection, "file", 0, 0))
+        nPosition = cParser.GetNextSectionHeader(szSection, NULL, nPosition, FALSE);
+        if (szSection[0] != '\0' && cParser.ReadIniEntry(szEntry, NULL, szSection, "file", FALSE, FALSE))
         {
             CExoString sFile;
             sFile.Format("OVERRIDE4:%s", szEntry);
@@ -190,7 +190,7 @@ void CPanelDebug::LoadPanel(char* szFile, char* szTitle)
     CIniParser cParser;
     cParser.LoadFile(szFile);
     m_sFile = szFile;
-    int nSections = cParser.CountSectionHeaders(NULL, 0);
+    int nSections = cParser.CountSectionHeaders(NULL, FALSE);
     if (szTitle)
     {
         m_lblTitle.m_cText.m_cParams.SetText(szTitle);
@@ -207,7 +207,7 @@ void CPanelDebug::LoadPanel(char* szFile, char* szTitle)
         pButton->m_cHilite.m_cParams.SetCornerImage("ui_reddrk", 0);
         pButton->m_cHilite.m_cParams.SetEdgeImage("ui_reddrk", 0);
         pButton->m_cHilite.m_cParams.m_nBorderDim = 4;
-        nPosition = cParser.GetNextSectionHeader(szSection, NULL, nPosition, 0);
+        nPosition = cParser.GetNextSectionHeader(szSection, NULL, nPosition, FALSE);
         if (szSection[0] != '\0')
         {
             pButton->m_cText.m_cParams.SetText(szSection);

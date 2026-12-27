@@ -23,7 +23,7 @@ CAreaAmbients::CAreaAmbients(CArea* pArea)
     CSoundEnvironment* pEnvironment = pArea->GetSoundEnvironment(0);
     if (pEnvironment)
     {
-        m_nAreaCues = pEnvironment->m_nAmbientSounds;
+        m_nAreaCues = pEnvironment->GetNumAmbientSounds();
         if (m_nAreaCues)
         {
             m_pAreaCues = new CSoundCue[m_nAreaCues];
@@ -43,7 +43,7 @@ CAreaAmbients::CAreaAmbients(CArea* pArea)
         pEnvironment = m_pArea->GetSoundEnvironment(nEnvironment);
         if (pEnvironment)
         {
-            int nAmbientSounds = pEnvironment->m_nAmbientSounds;
+            int nAmbientSounds = pEnvironment->GetNumAmbientSounds();
             m_nRoomCues = (m_nRoomCues > (unsigned int)nAmbientSounds) ? m_nRoomCues : nAmbientSounds;
         }
     }
@@ -257,7 +257,7 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
             while (m_pRoomCues[nSlot].m_bPlaying)
             {
                 nSlot++;
-                EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->m_nAmbientSounds);
+                EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->GetNumAmbientSounds());
             }
             g_pExoSound->Play2DCue(&m_pRoomCues[nSlot], pRoomEnvironment->GetAmbientSound(nCue)->GetSoundCue(), 0xFFFFFFFF, FALSE, FALSE);
         }

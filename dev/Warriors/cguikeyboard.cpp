@@ -84,7 +84,7 @@ void CGuiKeyBoard::OnCancelAccept(CGuiControl* pControl, long nParam)
     {
         (m_pCancelObject->*m_pfnCancel)(m_sText);
     }
-    CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+    CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
     if (pManager->m_pKeyBoard != NULL)
     {
         pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
@@ -118,7 +118,7 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
             {
                 (m_pDoneObject->*m_pfnDone)(m_sText);
             }
-            CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+            CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
             if (pManager->m_pKeyBoard != NULL)
             {
                 pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
@@ -212,7 +212,7 @@ void CGuiKeyBoardSymbols::SetSymbolLabels()
 {
     CExoString sText("                          ");
     CExoString sColumn("Label");
-    C2DA* pSymbols = g_pRules->m_p2DArrays->Get2DA(TWODA_EXTENDCHARS);
+    C2DA* pSymbols = g_pRules->Get2DArrays()->Get2DA(TWODA_EXTENDCHARS);
     if (pSymbols == NULL)
     {
         for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
@@ -311,7 +311,7 @@ void CGuiKeyBoardSymbols::OnCancelAccept(CGuiControl* pControl, long nParam)
         (m_pCancelObject->*m_pfnCancel)(m_sText);
     }
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
-    CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+    CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
     if (pManager->m_pKeyBoard != NULL)
     {
         pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
@@ -345,7 +345,7 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
             {
                 (m_pDoneObject->*m_pfnDone)(m_sText);
             }
-            CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
+            CManagerWarriors* pManager = g_pAppBase->GetGuiManager();
             if (pManager->m_pKeyBoard != NULL)
             {
                 pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
@@ -716,7 +716,7 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     cExtent = m_btnSymbolProto.m_cExtent;
     int nLeft = cExtent.m_nLeft;
     int nTop = cExtent.m_nTop;
-    C2DA* pSymbols = g_pRules->m_p2DArrays->Get2DA(TWODA_EXTENDCHARS);
+    C2DA* pSymbols = g_pRules->Get2DArrays()->Get2DA(TWODA_EXTENDCHARS);
     if (pSymbols == NULL)
     {
         m_nNumSymbols = NUM_KEYBOARD_SYMBOLS;

@@ -54,12 +54,12 @@ BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
     float fAlpha = 0.0f;
     float fTime = 0.0f;
     Vector vThreshold(0.0f, 0.0f, 0.0f);
-    int bRestoreDefault = 0;
+    BOOL bRestoreDefault = FALSE;
     pTable->GetINTEntry(nFlare, "RestoreDefault", &bRestoreDefault);
-    if (bRestoreDefault > 0 && m_pParent->GetArea()->GetRoom(m_pParent->m_nRoom))
+    if (bRestoreDefault > 0 && m_pParent->GetArea()->GetRoom(m_pParent->GetRoom()))
     {
-        vThreshold = m_pParent->GetArea()->GetRoom(m_pParent->m_nRoom)->m_vPixelFlareThreshold;
-        fAlpha = m_pParent->GetArea()->GetRoom(m_pParent->m_nRoom)->m_fPixelFlareThresholdAlpha;
+        vThreshold = m_pParent->GetArea()->GetRoom(m_pParent->GetRoom())->m_vPixelFlareThreshold;
+        fAlpha = m_pParent->GetArea()->GetRoom(m_pParent->GetRoom())->m_fPixelFlareThresholdAlpha;
     }
     else
     {
@@ -193,7 +193,7 @@ BOOL CGameObject_VisualEffects::HasVisualEffectApplied(unsigned long nVisualEffe
     CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetTail();
     while (pPosition)
     {
-        if (pEffect->m_nVisualEffect == nVisualEffect)
+        if (pEffect->GetVisualEffect() == nVisualEffect)
         {
             return TRUE;
         }
@@ -209,7 +209,7 @@ CGameObject_VisualEffects::~CGameObject_VisualEffects()
 }
 
 // PC 0x004E3DB0
-BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset)
+BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset)
 {
     if (m_pParent->AsCArea())
     {
@@ -251,7 +251,7 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneSho
     {
         return FALSE;
     }
-    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->m_oidSelf.GetId(), oidCreator, sCreatorNode, sTargetNode, vOffset, Vector(0.0f, 0.0f, 0.0f)))
+    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->GetId().GetId(), oidCreator, sCreatorNode, sTargetNode, vOffset, Vector(0.0f, 0.0f, 0.0f)))
     {
         delete pEffect;
         return FALSE;
@@ -273,7 +273,7 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneSho
 }
 
 // PC 0x004E4150
-BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle)
+BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, BOOL bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle)
 {
     if (!GetParent()->AsCArea())
     {
@@ -312,7 +312,7 @@ BOOL CGameObject_VisualEffects::Destroy(unsigned short nVisualEffect)
     CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
     while (pPosition)
     {
-        if (pEffect->m_nVisualEffect == nVisualEffect && !pEffect->m_bHardCodedEffectDone)
+        if (pEffect->GetVisualEffect() == nVisualEffect && !pEffect->m_bHardCodedEffectDone)
         {
             DetachVisualEffectsMatchingHardCodedClass(pEffect);
             pEffect->StopVisualEffect(FALSE);
@@ -349,10 +349,10 @@ void CGameObject_VisualEffects::UpdateVisualEffectsList()
         }
         else
         {
-            if (g_pAppBase->m_bCombatPaused && pEffect->m_nVisualEffect == VFX_PAUSED_SELECTION)
+            if (g_pAppBase->m_bCombatPaused && pEffect->GetVisualEffect() == VFX_PAUSED_SELECTION)
             {
                 pEffect->m_pModel->SetForceAnimate(true);
-                pEffect->m_pModel->AnimateExternal(g_pAppBase->m_fFrameTime);
+                pEffect->m_pModel->AnimateExternal(g_pAppBase->GetFrameTime());
             }
             pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
         }

@@ -35,7 +35,7 @@
 struct CAnimationLoadStruct
 {
     int m_nPrevModification;                // +0
-    int m_bLinked;                          // +4
+    BOOL m_bLinked;                          // +4
     int m_nTwitchGroup;                     // +8
     int m_nNumModified;                     // +12
 };
@@ -335,7 +335,7 @@ int CAnimationContainer::ConvertAnimVersion(int nAnimation, CCreature* pCreature
     {
         return -1;
     }
-    if (pCreature->m_nCombatState && pCreature->GetNeutralCombatWalk())
+    if (pCreature->GetCombatState() && pCreature->GetNeutralCombatWalk())
     {
         int nVersion = m_pAnimations[nAnimation].m_nNeutralVersion;
         if (nVersion != -1)
@@ -613,7 +613,7 @@ int CAnimationContainer::GetTwitchOverplayed(int nAnimation)
 }
 
 // PC 0x00404EC0
-void CAnimationContainer::SetTwitchOverplayed(int nAnimation, int bOverplayed)
+void CAnimationContainer::SetTwitchOverplayed(int nAnimation, BOOL bOverplayed)
 {
     EXOASSERT(nAnimation >= 0 && nAnimation < m_nNumAnimations);
     m_pAnimations[nAnimation].m_bTwitchOverplayed = bOverplayed;

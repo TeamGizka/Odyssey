@@ -57,7 +57,7 @@ CGameObject::~CGameObject()
 // PC 0x004D8D00
 void CGameObject::Clean()
 {
-    if (g_pAppBase && g_pAppBase->m_pAIMaster)
+    if (g_pAppBase && g_pAppBase->GetAIMaster())
     {
         g_pAppBase->GetAIMaster()->ClearAllEvents(m_oidSelf);
     }
@@ -174,7 +174,7 @@ void CGameObject::DefaultUpdate()
 // PC 0x004D82B0
 void CGameObject::DetermineRoom()
 {
-    if (GetPositional() && g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetActiveArea())
+    if (GetPositional() && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetActiveArea())
     {
         if (!equal(GetCGameObject_Positional()->GetPosition(), GetCGameObject_Positional()->GetLastPosition()) ||
             m_nRoom == GAMEOBJECT_ROOM_UNKNOWN || m_nRoom == GAMEOBJECT_ROOM_NONE)
@@ -423,7 +423,7 @@ CScriptLocation CGameObject::GetScriptLocation()
     }
 
     cLocation.m_vPosition = pPositional->m_vPosition;
-    cLocation.m_vOrientation = pPositional->m_vOrientation;
+    cLocation.m_vOrientation = pPositional->GetOrientation();
     cLocation.m_oidArea = GetAreaId().m_nId;
     return cLocation;
 }
@@ -432,14 +432,14 @@ CScriptLocation CGameObject::GetScriptLocation()
 BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
 {
     CResRef cResRef;
-    int bSuccess;
+    BOOL bSuccess;
 
     pRes->ReadFieldVOID(pStruct, m_aBitArray, sizeof(m_aBitArray), "BitArray", bSuccess, NULL);
     cResRef = pRes->ReadFieldCResRef(pStruct, "ResRef", bSuccess, "");
     SetResRef(cResRef);
     m_sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, "");
 
-    int bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, 0);
+    BOOL bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, 0);
     if (bSuccess)
     {
         if (bActive)
@@ -452,7 +452,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    int bUntargetable;
+    BOOL bUntargetable;
     if (pRes->GetFieldType(pStruct, "Untargetable", 0) == CResGFF::FIELD_BYTE)
     {
         bUntargetable = pRes->ReadFieldBYTE(pStruct, "Untargetable", bSuccess, 0);
@@ -473,7 +473,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
         }
     }
 
-    int bUnselectable = pRes->ReadFieldBYTE(pStruct, "Unselectable", bSuccess, 0);
+    BOOL bUnselectable = pRes->ReadFieldBYTE(pStruct, "Unselectable", bSuccess, 0);
     if (bSuccess)
     {
         if (bUnselectable)
@@ -625,7 +625,7 @@ void CGameObject::Activate()
 }
 
 // PC 0x004D8A50
-void CGameObject::Deactivate(int bKeepActive)
+void CGameObject::Deactivate(BOOL bKeepActive)
 {
     if (!bKeepActive)
     {
@@ -677,7 +677,7 @@ void CGameObject::ClearAllEffects()
         }
 
         // The effects a henchman puts on the player stay
-        if (AsCPlayerCreature() && pEffect->m_oidCreator == AsCPlayerCreature()->GetCurrentHenchmenObjectId() &&
+        if (AsCPlayerCreature() && pEffect->GetCreator() == AsCPlayerCreature()->GetCurrentHenchmenObjectId() &&
             (pEffect->m_nType == EFFECT_TYPE_RELEASEPOWERUP || pEffect->m_nType == EFFECT_TYPE_MODSTATOVERTIME ||
              pEffect->m_nType == EFFECT_TYPE_MODSTYLETYPEDAMAGE))
         {

@@ -51,11 +51,11 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
         if (pCreature)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (oidSource == pPlayer->m_oidSelf || oidTarget == pPlayer->m_oidSelf)
+            if (oidSource == pPlayer->GetId() || oidTarget == pPlayer->GetId())
             {
                 bDisplayed = TRUE;
             }
-            else if (pCreature->GetIsNeutral() && pCreature->m_nCombatState != 0)
+            else if (pCreature->GetIsNeutral() && pCreature->GetCombatState() != 0)
             {
                 // a neutral creature in combat shows no feedback
             }
@@ -84,7 +84,7 @@ void CFloatyManager::Update()
 }
 
 // PC 0x005198A0
-void CFloatyManager::ShowAllElements(int bShow, int nReason)
+void CFloatyManager::ShowAllElements(BOOL bShow, int nReason)
 {
     if (!bShow)
     {
@@ -94,7 +94,7 @@ void CFloatyManager::ShowAllElements(int bShow, int nReason)
     {
         m_cHideAllElementsReasons &= ~nReason;
     }
-    int bVisible = m_cHideAllElementsReasons == 0;
+    BOOL bVisible = m_cHideAllElementsReasons == 0;
     m_FireAndForget->SetVisible(bVisible);
     m_Managed->SetVisible(bVisible);
 }
@@ -150,7 +150,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     CFloatyText cText;
     cText.m_pObject = pObject;
     cText.m_sText = sText;
-    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_FLOATY);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_FLOATY);
 
     float fStartHeight = 0.0f;
     p2DA->GetFLOATEntry(nType, "StartHeight", &fStartHeight);
@@ -160,7 +160,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     p2DA->GetFLOATEntry(nType, "EndHeight", &fEndHeight);
     cText.m_fHeight = fEndHeight;
 
-    int bRandomize = 0;
+    BOOL bRandomize = FALSE;
     p2DA->GetINTEntry(nType, "Randomize", &bRandomize);
     if (bRandomize > 0)
     {
@@ -180,7 +180,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     p2DA->GetFLOATEntry(nType, "ColorB", &vColor.m_fZ);
     cText.m_vColor = vColor;
 
-    int bFan = 0;
+    BOOL bFan = FALSE;
     p2DA->GetINTEntry(nType, "Fan", &bFan);
     cText.UseFanX(bFan);
 
@@ -213,7 +213,7 @@ unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int n
 void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText)
 {
     CFloatyText cText = CreateFloatyText(pObject, nType, sText);
-    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_FLOATY);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_FLOATY);
     float fDuration = 0.0f;
     if (g_pAppBase->GetCampaign()->m_nConversationCutscenes > 0)
     {
