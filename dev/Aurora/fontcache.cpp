@@ -420,7 +420,7 @@ CFontCache::CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int n
 CFontCache* CFontCache::CreateInstance(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth,
                                        IDirect3DDevice9* pDevice, unsigned int nCellWidth, unsigned int nCellHeight)
 {
-    return new (GAME_ALLOCATION) CFontCache(nWidth, nHeight, nDepth, pDevice, nCellWidth, nCellHeight);
+    return new CFontCache(nWidth, nHeight, nDepth, pDevice, nCellWidth, nCellHeight);
 }
 
 // PC 0x00646930
@@ -428,7 +428,7 @@ unsigned char MetaFontCollection::RegisterFont(char* sFontInfoFile, char* sBitma
 {
     if (ms_pmapRegisteredFonts == NULL)
     {
-        ms_pmapRegisteredFonts = new (GAME_ALLOCATION) RegisteredFontMap();
+        ms_pmapRegisteredFonts = new RegisteredFontMap();
     }
 
     if (ms_iFontRegistered > FONTCACHE_MAX_FONTS)
@@ -475,9 +475,7 @@ void MetaFontCollection::UnRegisterFont(unsigned char nFontID)
     }
     if (ms_pmapRegisteredFonts->size() == 0)
     {
-        RegisteredFontMap* pMap = ms_pmapRegisteredFonts;
-        pMap->~RegisteredFontMap();
-        free(pMap);
+        delete ms_pmapRegisteredFonts;
         ms_pmapRegisteredFonts = NULL;
     }
 }
@@ -634,7 +632,7 @@ int MetaFontCollection::Init(char* sFileName, int nMetaFontID)
 
     if (ms_pmapMetaFont == NULL)
     {
-        ms_pmapMetaFont = new (GAME_ALLOCATION) MetaFontMap();
+        ms_pmapMetaFont = new MetaFontMap();
     }
 
     DWORD nFileSizeHigh;
@@ -754,9 +752,7 @@ int MetaFontCollection::Close()
     ms_iFontRegistered = 0;
     if (ms_pmapMetaFont != NULL)
     {
-        MetaFontMap* pMap = ms_pmapMetaFont;
-        ms_pmapMetaFont->~MetaFontMap();
-        free(pMap);
+        delete ms_pmapMetaFont;
         ms_pmapMetaFont = NULL;
     }
     return 0;
@@ -767,7 +763,7 @@ void CResourceLoader::ResourceQueueInit()
 {
     if (m_pResourceMap == NULL)
     {
-        m_pResourceMap = new (GAME_ALLOCATION) ResourceMap();
+        m_pResourceMap = new ResourceMap();
     }
 }
 
@@ -776,8 +772,7 @@ void CFontCache::Release()
 {
     if (--m_nRefCount == 0)
     {
-        this->~CFontCache();
-        free(this);
+        delete this;
     }
 }
 
@@ -793,12 +788,7 @@ void CResourceLoader::ResourceQueueClose()
             it++;
         }
         m_pResourceMap->clear();
-        ResourceMap* pResourceMap = m_pResourceMap;
-        if (m_pResourceMap != NULL)
-        {
-            m_pResourceMap->~ResourceMap();
-            free(pResourceMap);
-        }
+        delete m_pResourceMap;
         m_pResourceMap = NULL;
     }
 }

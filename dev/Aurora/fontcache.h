@@ -43,7 +43,11 @@ public:
 
     pointer address(reference x) const { return &x; }
     const_pointer address(const_reference x) const { return &x; }
-    pointer allocate(size_type nCount) { return (pointer)malloc(nCount * sizeof(T)); }
+    pointer allocate(size_type nCount)
+    {
+        pointer p = (pointer)malloc(nCount * sizeof(T));
+        return p;
+    }
     pointer allocate(size_type nCount, const void*) { return allocate(nCount); }
     void deallocate(pointer p, size_type) { free(p); }
     void construct(pointer p, const T& val) { *p = val; }
@@ -60,20 +64,20 @@ inline bool operator==(const Game_Allocator<T>&, const Game_Allocator<U>&) { ret
 template <class T, class U>
 inline bool operator!=(const Game_Allocator<T>&, const Game_Allocator<U>&) { return false; }
 
-enum GameAllocation
+class Game_Object
 {
-    GAME_ALLOCATION
+public:
+    void* operator new(size_t nSize)
+    {
+        return malloc(nSize);
+    }
+
+    // PC 0x006429F0
+    void operator delete(void* pMemory)
+    {
+        free(pMemory);
+    }
 };
-
-inline void* operator new(size_t nSize, GameAllocation)
-{
-    return malloc(nSize);
-}
-
-inline void operator delete(void* pMemory, GameAllocation)
-{
-    free(pMemory);
-}
 
 struct CharPair
 {
@@ -81,14 +85,8 @@ struct CharPair
     unsigned char m_nFontID;
 };
 
-struct CompareCharPair
+struct CompareCharPair : public stdext::hash_compare<CharPair>
 {
-    enum
-    {
-        bucket_size = 4,
-        min_buckets = 8
-    };
-
     size_t operator()(const CharPair& cPair) const
     {
         return cPair.m_wChar + (cPair.m_nFontID << 16);
@@ -240,8 +238,13 @@ struct CompareBytes
     }
 };
 
-typedef std::map<unsigned char, CMetaFont, CompareBytes, Game_Allocator<std::pair<const unsigned char, CMetaFont> > > MetaFontMap;
-typedef std::map<int, FontInfo, std::less<int>, Game_Allocator<std::pair<const int, FontInfo> > > RegisteredFontMap;
+class MetaFontMap : public Game_Object, public std::map<unsigned char, CMetaFont, CompareBytes, Game_Allocator<std::pair<const unsigned char, CMetaFont> > >
+{
+};
+
+class RegisteredFontMap : public Game_Object, public std::map<int, FontInfo, std::less<int>, Game_Allocator<std::pair<const int, FontInfo> > >
+{
+};
 
 class MetaFontCollection
 {
@@ -282,7 +285,7 @@ public:
 
 typedef stdext::hash_map<CharPair, CharInfo, CompareCharPair, Game_Allocator<std::pair<const CharPair, CharInfo> > > CharInfoMap;
 
-class CFontCache
+class CFontCache : public Game_Object
 {
 public:
     CFontCache(unsigned int nWidth, unsigned int nHeight, unsigned int nDepth, IDirect3DDevice9* pDevice,
@@ -371,14 +374,26 @@ struct ResComp
         {
             const CharPair& cPairA = cFirst.m_pCallback->m_cPair;
             const CharPair& cPairB = cSecond.m_pCallback->m_cPair;
-            return cPairA.m_nFontID < cPairB.m_nFontID ||
-                (cPairA.m_nFontID <= cPairB.m_nFontID && cPairA.m_wChar < cPairB.m_wChar);
+            if (cPairA.m_nFontID < cPairB.m_nFontID)
+            {
+                return true;
+            }
+            if (cPairA.m_nFontID > cPairB.m_nFontID)
+            {
+                return false;
+            }
+            if (cPairA.m_wChar < cPairB.m_wChar)
+            {
+                return true;
+            }
         }
         return false;
     }
 };
 
-typedef std::multiset<Resource, ResComp, Game_Allocator<Resource> > ResourceMap;
+class ResourceMap : public Game_Object, public std::multiset<Resource, ResComp, Game_Allocator<Resource> >
+{
+};
 
 class CResourceLoader
 {
