@@ -987,7 +987,7 @@ CCombatAnimation::CCombatAnimation(CCreature* pCreature)
     m_nNewStyle = 0;
     m_nNewStyleLevel = 0;
     m_nReserved816 = 0;
-    m_lReserved832.num = 0;
+    m_lReserved832.RemoveAll(FALSE);
     m_pCreature = pCreature;
     m_nReserved844 = 0;
     Reset(FALSE, TRUE);
