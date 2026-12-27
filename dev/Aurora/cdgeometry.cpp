@@ -97,11 +97,12 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
 void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, float* pfDistance,
                                       Vector* pClosest) const
 {
-    Vector vOrigin;
+    Vector vClosest;
     Vector vDelta;
     Vector vNext;
-    Vector vNormal;
     Vector vPrevious;
+    Vector vNormal;
+    Vector vOrigin;
     float afDistances[4];
 
     int i;
@@ -125,7 +126,7 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
     vPrevious = m_vVertices[(nNearest - 1) & 3] - vCorner;
     vDelta = vPoint - vCorner;
     vNormal = cross(vNext, vPrevious);
-    vDelta -= vNormal * ((vDelta * vNormal) / (vNormal * vNormal));
+    vDelta -= vDelta * vNormal / (vNormal * vNormal) * vNormal;
 
     bool bInsideNext = IsCounterClockwise(vOrigin, vNext, vDelta, vNormal) >= 0;
     bool bInsidePrevious = IsCounterClockwise(vOrigin, vPrevious, vDelta, vNormal) <= 0;
@@ -141,9 +142,9 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
         {
             return;
         }
-        vNextOffset = vDelta - vNext * ((vNext * vDelta) / (vNext * vNext));
+        vNextOffset = vDelta - vNext * vDelta / (vNext * vNext) * vNext;
         float fNextDistance = vNextOffset * vNextOffset;
-        vPreviousOffset = vDelta - vPrevious * ((vPrevious * vDelta) / (vPrevious * vPrevious));
+        vPreviousOffset = vDelta - vPrevious * vDelta / (vPrevious * vPrevious) * vPrevious;
         float fPreviousDistance = vPreviousOffset * vPreviousOffset;
         if (fNextDistance < fPreviousDistance)
         {
@@ -153,7 +154,8 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
             }
             if (pClosest != 0)
             {
-                *pClosest = vDelta + vCorner - vNextOffset;
+                vClosest = vDelta + vCorner - vNextOffset;
+                *pClosest = vClosest;
             }
         }
         else
@@ -164,7 +166,8 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
             }
             if (pClosest != 0)
             {
-                *pClosest = vDelta + vCorner - vPreviousOffset;
+                vClosest = vDelta + vCorner - vPreviousOffset;
+                *pClosest = vClosest;
             }
         }
         return;
@@ -190,7 +193,8 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
             }
             if (pClosest != 0)
             {
-                *pClosest = vDelta + vCorner - vNextOffset;
+                vClosest = vDelta + vCorner - vNextOffset;
+                *pClosest = vClosest;
             }
         }
         else
@@ -217,7 +221,8 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
             }
             if (pClosest != 0)
             {
-                *pClosest = vDelta + vCorner - vPreviousOffset;
+                vClosest = vDelta + vCorner - vPreviousOffset;
+                *pClosest = vClosest;
             }
         }
         else
@@ -245,7 +250,8 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
             }
             if (pClosest != 0)
             {
-                *pClosest = vDelta + vCorner - vNextOffset;
+                vClosest = vDelta + vCorner - vNextOffset;
+                *pClosest = vClosest;
             }
         }
         else if (fPrevious > 0.0f)
@@ -257,7 +263,8 @@ void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, floa
             }
             if (pClosest != 0)
             {
-                *pClosest = vDelta + vCorner - vPreviousOffset;
+                vClosest = vDelta + vCorner - vPreviousOffset;
+                *pClosest = vClosest;
             }
         }
         else
