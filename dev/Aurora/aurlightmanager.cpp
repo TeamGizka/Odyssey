@@ -417,37 +417,13 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
     {
         Matrix mOrientation = CurrentCamera->Gob::m_qOrientation.getmatrix();
         Vector vCamera = CurrentCamera->Gob::m_vPosition;
-        float afConstant[4];
-        afConstant[0] = mOrientation.m_vFirst.m_fX;
-        afConstant[1] = mOrientation.m_vSecond.m_fX;
-        afConstant[2] = mOrientation.m_vThird.m_fX;
-        afConstant[3] = vCamera.m_fX;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(92, afConstant, 1);
-        afConstant[0] = mOrientation.m_vFirst.m_fY;
-        afConstant[1] = mOrientation.m_vSecond.m_fY;
-        afConstant[2] = mOrientation.m_vThird.m_fY;
-        afConstant[3] = vCamera.m_fY;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(91, afConstant, 1);
-        afConstant[0] = mOrientation.m_vFirst.m_fZ;
-        afConstant[1] = mOrientation.m_vSecond.m_fZ;
-        afConstant[2] = mOrientation.m_vThird.m_fZ;
-        afConstant[3] = vCamera.m_fZ;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(90, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(89, afConstant, 1);
-        afConstant[0] = 1.0f;
-        afConstant[1] = 1.0f;
-        afConstant[2] = 1.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(15, afConstant, 1);
-        afConstant[0] = CurrentCamera->Gob::m_vPosition.m_fX;
-        afConstant[1] = CurrentCamera->Gob::m_vPosition.m_fY;
-        afConstant[2] = CurrentCamera->Gob::m_vPosition.m_fZ;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(88, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(92, mOrientation.m_vFirst.m_fX, mOrientation.m_vSecond.m_fX, mOrientation.m_vThird.m_fX, vCamera.m_fX);
+        D3DRender::SetVertexShaderConstant(91, mOrientation.m_vFirst.m_fY, mOrientation.m_vSecond.m_fY, mOrientation.m_vThird.m_fY, vCamera.m_fY);
+        D3DRender::SetVertexShaderConstant(90, mOrientation.m_vFirst.m_fZ, mOrientation.m_vSecond.m_fZ, mOrientation.m_vThird.m_fZ, vCamera.m_fZ);
+        D3DRender::SetVertexShaderConstant(89, 0.0f, 0.0f, 0.0f, 1.0f);
+        D3DRender::SetVertexShaderConstant(15, 1.0f, 1.0f, 1.0f, 0.0f);
+        const Vector& vEye = CurrentCamera->Gob::m_vPosition;
+        D3DRender::SetVertexShaderConstant(88, vEye.m_fX, vEye.m_fY, vEye.m_fZ, 1.0f);
     }
     int nLight = 0;
     int nRegister = 87;
@@ -466,42 +442,38 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
             if (bCameraSpace)
             {
                 Vector vPosition;
-                vPosition = -CurrentCamera->Gob::m_qOrientation * (m_lstRenderLights[i]->m_vWorldPosition - CurrentCamera->Gob::m_vPosition);
-                D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                    D3DXVECTOR4(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0.0f), 1);
+                Camera* pCamera = CurrentCamera;
+                vPosition = -pCamera->Gob::m_qOrientation * (m_lstRenderLights[i]->m_vWorldPosition - CurrentCamera->Gob::m_vPosition);
+                D3DRender::SetVertexShaderConstant(nRegister, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0.0f);
             }
             else
             {
-                D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                    D3DXVECTOR4(m_lstRenderLights[i]->m_vWorldPosition.m_fX, m_lstRenderLights[i]->m_vWorldPosition.m_fY, m_lstRenderLights[i]->m_vWorldPosition.m_fZ, 0.0f), 1);
+                D3DRender::SetVertexShaderConstant(nRegister, m_lstRenderLights[i]->m_vWorldPosition.m_fX, m_lstRenderLights[i]->m_vWorldPosition.m_fY, m_lstRenderLights[i]->m_vWorldPosition.m_fZ, 0.0f);
             }
             nRegister--;
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                D3DXVECTOR4(vAmbient.m_fX, vAmbient.m_fY, vAmbient.m_fZ, 1.0f), 1);
+            D3DRender::SetVertexShaderConstant(nRegister, vAmbient.m_fX, vAmbient.m_fY, vAmbient.m_fZ, 1.0f);
             nRegister--;
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                D3DXVECTOR4(vDiffuse.m_fX, vDiffuse.m_fY, vDiffuse.m_fZ, 1.0f), 1);
+            D3DRender::SetVertexShaderConstant(nRegister, vDiffuse.m_fX, vDiffuse.m_fY, vDiffuse.m_fZ, 1.0f);
             nRegister--;
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                D3DXVECTOR4(0.0f, 0.0f, 0.0f, 1.0f), 1);
+            D3DRender::SetVertexShaderConstant(nRegister, 0.0f, 0.0f, 0.0f, 1.0f);
             float fRadius = m_lstRenderLights[i]->m_fRadius;
             nRegister--;
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                D3DXVECTOR4(1.0f, 0.0f, AUR_LIGHT_ATTENUATION_SCALE / (fRadius * fRadius + fRadius * fRadius), 1.0f), 1);
+            float fAttenuation = AUR_LIGHT_ATTENUATION_SCALE / (fRadius * fRadius + fRadius * fRadius);
+            D3DRender::SetVertexShaderConstant(nRegister, 1.0f, 0.0f, fAttenuation, 1.0f);
             nRegister--;
         }
     }
     for (; nLight < nLights; nLight++)
     {
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, D3DXVECTOR4(0.0f, 0.0f, 0.0f, 0.0f), 1);
+        D3DRender::SetVertexShaderConstant(nRegister, 0.0f, 0.0f, 0.0f, 0.0f);
         nRegister--;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, D3DXVECTOR4(0.0f, 0.0f, 0.0f, 1.0f), 1);
+        D3DRender::SetVertexShaderConstant(nRegister, 0.0f, 0.0f, 0.0f, 1.0f);
         nRegister--;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, D3DXVECTOR4(0.0f, 0.0f, 0.0f, 1.0f), 1);
+        D3DRender::SetVertexShaderConstant(nRegister, 0.0f, 0.0f, 0.0f, 1.0f);
         nRegister--;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, D3DXVECTOR4(0.0f, 0.0f, 0.0f, 1.0f), 1);
+        D3DRender::SetVertexShaderConstant(nRegister, 0.0f, 0.0f, 0.0f, 1.0f);
         nRegister--;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, D3DXVECTOR4(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        D3DRender::SetVertexShaderConstant(nRegister, 1.0f, 1.0f, 1.0f, 1.0f);
         nRegister--;
     }
 }
