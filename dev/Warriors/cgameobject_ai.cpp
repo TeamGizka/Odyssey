@@ -3302,13 +3302,17 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_FLOATING_TEXT, 0);
         }
-        sText.m_nTlkFlags = 1;
+        sText.SetTlkFlags(1);
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->SetVisible(bVisible);
-        ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->SetText(m_pParent->m_oidSelf.GetId(), sText, oidListener, nGender, bBark);
+        ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->SetText(GetParent()->GetId().GetId(), sText, oidListener, nGender, bBark);
     }
-    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && m_pParent->GetId() == ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker)
+    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
     {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+        unsigned long oidSpeaker = ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker;
+        if (oidSpeaker == GetParent()->GetId().GetId())
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+        }
     }
     if (!sText.IsEmpty())
     {
@@ -3328,19 +3332,19 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
         SetFloatingTextDuration(fDuration);
         if (bQueue)
         {
-            m_pParent->SoundSource_PlaySoundSet(SOUNDSET_ENTRY_CONVERSATION);
+            GetParent()->SoundSource_PlaySoundSet(SOUNDSET_ENTRY_CONVERSATION);
         }
         return;
     }
-    if (m_pParent->AsCCreature() && m_pParent->AsCCreature()->IsActive() && !bShowPanel)
+    if (GetParent()->AsCCreature() && GetParent()->AsCCreature()->IsActive() && !bShowPanel)
     {
         if (sSound.IsEmpty())
         {
-            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.GetId(), sVoice, FALSE);
+            m_cVoiceCue.SetLip(GetParent()->AsCCreature()->GetId().GetId(), sVoice, FALSE);
         }
         else
         {
-            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.GetId(), sSound, TRUE);
+            m_cVoiceCue.SetLip(GetParent()->AsCCreature()->GetId().GetId(), sSound, TRUE);
         }
     }
     CObjectId oidOwner(m_oidConversationOwner);
@@ -3348,24 +3352,24 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
     if (pOwner && pOwner->GetCGameObject_AI())
     {
         int nResult;
-        if (bShowPanel && bBark && m_pParent->GetCGameObject_SoundSource())
+        if (bShowPanel && bBark && GetParent()->GetCGameObject_SoundSource())
         {
             int bPlaying = FALSE;
-            nResult = m_pParent->GetCGameObject_SoundSource()->PlayVOCue(pOwner->GetCGameObject_AI()->m_pVOSoundBank, &m_cVoiceCue, sVoice, &bPlaying);
-            if (!m_cVoiceCue.m_bPlaying && !bPlaying)
+            nResult = GetParent()->GetCGameObject_SoundSource()->PlayVOCue(pOwner->GetVOSoundBank(), &m_cVoiceCue, sVoice, &bPlaying);
+            if (!m_cVoiceCue.IsPlaying() && !bPlaying)
             {
-                nResult = g_pExoSound->PlayVOCue(pOwner->GetCGameObject_AI()->m_pVOSoundBank, &m_cVoiceCue, sVoice);
+                nResult = g_pExoSound->PlayVOCue(pOwner->GetVOSoundBank(), &m_cVoiceCue, sVoice);
             }
         }
         else
         {
-            nResult = g_pExoSound->PlayVOCue(pOwner->GetCGameObject_AI()->m_pVOSoundBank, &m_cVoiceCue, sVoice);
+            nResult = g_pExoSound->PlayVOCue(pOwner->GetVOSoundBank(), &m_cVoiceCue, sVoice);
         }
-        if (m_cVoiceCue.m_bPlaying)
+        if (m_cVoiceCue.IsPlaying())
         {
-            g_pAppBase->GetCampaign()->m_oidLastConversationSpeaker = m_pParent->m_oidSelf.GetId();
+            g_pAppBase->GetCampaign()->m_oidLastConversationSpeaker = GetParent()->GetId().GetId();
         }
-        if (nResult != VOCUE_RESULT_NOT_FOUND && m_cVoiceCue.m_bPlaying)
+        if (nResult != VOCUE_RESULT_NOT_FOUND && m_cVoiceCue.IsPlaying())
         {
             fDuration = FLT_MAX;
         }
@@ -3389,14 +3393,14 @@ void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidL
         {
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
             {
-                BOOL bShow = bVisible && g_pAppBase->m_pGameOptions->m_nSubtitles < 2;
+                BOOL bShow = bVisible && g_pAppBase->GetGameOptions()->m_nSubtitles < 2;
                 g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->SetVisible(bShow);
             }
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
             {
-                BOOL bEnabled = g_pAppBase->m_pGameOptions->m_nSubtitles < 3;
+                int nSubtitles = g_pAppBase->GetGameOptions()->m_nSubtitles;
                 CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
-                pReply->m_lbReplies.m_bEnabled = bEnabled;
+                pReply->m_lbReplies.SetEnabledFlag(nSubtitles < 3);
             }
         }
     }
@@ -3412,10 +3416,6 @@ void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
     m_oidConversationOwner = oidOwner;
 }
 
-//
-//
-//
-//
 //
 //
 //

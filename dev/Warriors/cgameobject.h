@@ -261,7 +261,7 @@ public:
     void SetConversationResumeCount(int nResumeCountRequired) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationResumeCount(nResumeCountRequired); } }
     // PC 0x00401040
     int GetAILevel() { if (!GetCGameObject_AI()) { return -1; } return GetCGameObject_AI()->GetAILevel(); }
-
+    CVOSoundBank* GetVOSoundBank() { return GetCGameObject_AI()->m_pVOSoundBank; }
     // PC 0x00401060
     void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } } void SetAIActive(BOOL bAIActive) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bAIActive = bAIActive; } }
     // PC 0x00479B90

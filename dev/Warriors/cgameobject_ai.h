@@ -314,7 +314,6 @@ public:
     unsigned long m_oidOwnerForCamera;      // +152
     int m_nPlayerReplyAnimation;            // +156
     unsigned long m_nFloatingTextCalendarDay; // +160
-    unsigned long GetFloatingTextCalendarDay() const { return m_nFloatingTextCalendarDay; }
     unsigned long m_nFloatingTextTimeOfDay;     // +164
     BOOL m_bAIActive;                        // +168
     CSoundCue m_cVoiceCue;                  // +172
