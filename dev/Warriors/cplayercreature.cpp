@@ -3101,9 +3101,10 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         CleanHenchmenCombatMode(m_nCurrentHenchman, FALSE);
         g_pAppBase->GetCampaign()->GetActiveArea()->StartAllRoomAnimations();
         m_nReserved4832 = 0;
-        if (m_pCamTransitionManager->m_pCombatCamera)
+        CCamTransitionManager* pManager = m_pCamTransitionManager;
+        if (pManager->GetCombatCamera())
         {
-            m_pCamTransitionManager->m_pCombatCamera->Shake(0, 0, 0);
+            pManager->GetCombatCamera()->Shake(0, 0, 0);
         }
         m_pCamTransitionManager->m_nReserved92 = 0;
         DeactivateProjectiles();
@@ -4809,7 +4810,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
 //
 //
 //
