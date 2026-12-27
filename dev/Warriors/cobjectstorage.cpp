@@ -1332,11 +1332,11 @@ CProjectile* CObjectStorage::CreateDynamicProjectile()
 CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
 {
     CGameObject* pObject;
-    if (GetGameObject(oid, &pObject) != RC_SUCCESS)
+    if (GetGameObject(oid, &pObject) == RC_SUCCESS)
     {
-        return NULL;
+        return pObject;
     }
-    return pObject;
+    return NULL;
 }
 
 //
@@ -1598,21 +1598,21 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     float aPlaceableDistances[MAX_SELECTABLE_OBJECTS + 1];
     CObjectId aNearest[OBJECTSTORAGE_MAX_NEAREST];
     m_lCreatures.GetNearestList(vCenter, fRange, aNearest, OBJECTSTORAGE_MAX_NEAREST, TRUE);
+    CObjectId oid;
     int i;
     for (i = 0; i < MAX_SELECTABLE_OBJECTS; i++)
     {
         if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
         {
-            CObjectId oid;
             oid = aNearest[i];
             CGameObject* pObject;
             if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && ((CCreature*)pObject)->m_nCombatState == 0)
             {
                 vObject = pObject->AsCCreature()->GetPosition();
                 vObject.m_fZ += fHeight;
+                Vector vDelta;
+                vDelta = vObject - vCenter;
                 aCreatures[nCreatures] = oid;
-                Vector vDelta = vObject - vCenter;
-
                 aCreatureDistances[nCreatures] = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
                 nCreatures++;
             }
@@ -1626,7 +1626,6 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     {
         if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
         {
-            CObjectId oid;
             oid = aNearest[i];
             CGameObject* pObject;
             if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
@@ -1641,9 +1640,9 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
                 {
                     vPlaceable = pObject->GetPosition();
                 }
-                aPlaceables[nPlaceables] = oid;
                 Vector vDelta;
                 vDelta = vPlaceable - vCenter;
+                aPlaceables[nPlaceables] = oid;
                 aPlaceableDistances[nPlaceables] = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
                 nPlaceables++;
             }
@@ -1664,17 +1663,18 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     int nPlaceable = 0;
     while (nTotal < MAX_SELECTABLE_OBJECTS)
     {
+        CObjectId oid;
         float fDistance;
         if (nCreature < nCreatures && aCreatureDistances[nCreature] <= aPlaceableDistances[nPlaceable])
         {
             fDistance = aCreatureDistances[nCreature];
-            aAngles[nTotal].m_oid = aCreatures[nCreature];
+            oid = aCreatures[nCreature];
             nCreature++;
         }
         else if (nPlaceable < nPlaceables)
         {
             fDistance = aPlaceableDistances[nPlaceable];
-            aAngles[nTotal].m_oid = aPlaceables[nPlaceable];
+            oid = aPlaceables[nPlaceable];
             nPlaceable++;
         }
         else
@@ -1682,12 +1682,13 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
             break;
         }
 
+        aAngles[nTotal].m_oid = oid;
         CGameObject* pObject = GetGameObject(aAngles[nTotal].m_oid);
         EXOASSERT(pObject);
         Vector vTarget;
-        if (pObject->AsCArtPlaceable() && pObject->AsCArtPlaceable()->m_pWalkToPoint)
+        CWalkToPoint* pWalkToPoint;
+        if (pObject->AsCArtPlaceable() && (pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint))
         {
-            CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
             Gob* pModel = pObject->GetAnimBase()->GetModel(255);
             vTarget = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pModel->GetOrientation());
         }
@@ -1706,7 +1707,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     // The object closest to the facing is where the count starts
     float fBest = 10000000.0f;
     int nBest = 0;
-    for (i = 0; i != nTotal; i++)
+    for (i = 0; nTotal > i; i++)
     {
         float fScore = fabsf(aAngles[i].m_fAngle);
         if (aAngles[i].m_fDistance >= SELECTABLE_NEAR_RANGE)
@@ -1723,86 +1724,83 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
             nBest = i;
         }
     }
-    if (nTotal == 0)
+    if (nTotal != 0)
     {
-        nCurrent = 0;
-        return CObjectId();
-    }
-
-    int nStart = (nCurrent + nBest) % nTotal;
-    if (nStart < 0)
-    {
-        nStart += nTotal;
-    }
-    int nIndex = nStart;
-    int nFound = -1;
-    CWalkHitInfo cHitInfo;
-    cHitInfo.m_bIgnoreHeight = TRUE;
-    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
-    do
-    {
-        CGameObject* pObject = GetGameObject(aAngles[nIndex].m_oid);
-        EXOASSERT(pObject);
-        BOOL bClear;
-        if (pObject->AsCCreature())
+        int nStart = (nCurrent + nBest) % nTotal;
+        if (nStart < 0)
         {
-            cHitInfo.Clear();
-            cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
-            vObject = pObject->AsCCreature()->GetPosition();
-            vObject.m_fZ += fHeight;
-            bClear = pArea->TestDirectLine(vCenter, vObject, 0.1f, 2.0f, &cHitInfo, oidExclude, TRUE) == TRUE;
+            nStart += nTotal;
         }
-        else
+        int nIndex = nStart;
+        int nFound = -1;
+        CWalkHitInfo cHitInfo;
+        cHitInfo.m_bIgnoreHeight = TRUE;
+        cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
+        do
         {
-            EXOASSERT(pObject->AsCArtPlaceable());
-            cHitInfo.Clear();
-            cHitInfo.m_bIgnoreHeight = TRUE;
-            cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
-            Vector vPlaceable;
-            CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
-            if (pWalkToPoint)
+            CGameObject* pObject = GetGameObject(aAngles[nIndex].m_oid);
+            EXOASSERT(pObject);
+            BOOL bClear;
+            if (pObject->AsCCreature())
             {
-                vPlaceable = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pObject->AsCArtPlaceable()->GetAuroraOrientation());
+                cHitInfo.Clear();
+                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
+                vObject = pObject->AsCCreature()->GetPosition();
+                vObject.m_fZ += fHeight;
+                bClear = pArea->TestDirectLine(vCenter, vObject, 0.1f, 2.0f, &cHitInfo, oidExclude, TRUE) == TRUE;
             }
             else
             {
-                vPlaceable = pObject->GetPosition();
+                EXOASSERT(pObject->AsCArtPlaceable());
+                cHitInfo.Clear();
+                cHitInfo.m_bIgnoreHeight = TRUE;
+                cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
+                Vector vPlaceable;
+                CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
+                if (pWalkToPoint)
+                {
+                    vPlaceable = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pObject->AsCArtPlaceable()->GetAuroraOrientation());
+                }
+                else
+                {
+                    vPlaceable = pObject->GetPosition();
+                }
+                bClear = pArea->TestDirectLine(vCenter, vPlaceable, 0.1f, 2.0f, &cHitInfo, pObject->m_oidSelf, FALSE) == TRUE;
             }
-            bClear = pArea->TestDirectLine(vCenter, vPlaceable, 0.1f, 2.0f, &cHitInfo, pObject->m_oidSelf, FALSE) == TRUE;
-        }
-        if (bClear)
-        {
-            nFound = nIndex;
-            break;
-        }
-        if (bPrevious)
-        {
-            nIndex--;
-            if (nIndex == -1)
+            if (bClear)
             {
-                nIndex = nTotal - 1;
+                nFound = nIndex;
+                break;
             }
-        }
-        else
-        {
-            nIndex++;
-            if (nIndex == nTotal)
+            if (bPrevious)
             {
-                nIndex = 0;
+                nIndex--;
+                if (nIndex == -1)
+                {
+                    nIndex = nTotal - 1;
+                }
+            }
+            else
+            {
+                nIndex++;
+                if (nIndex == nTotal)
+                {
+                    nIndex = 0;
+                }
             }
         }
-    }
-    while (nIndex != nStart);
+        while (nIndex != nStart);
 
-    if (nFound < 0)
-    {
-        nCurrent = 0;
-        return CObjectId();
+        if (nFound >= 0)
+        {
+            nCurrent = nFound - nBest;
+            if (nCurrent < 0)
+            {
+                nCurrent += nTotal;
+            }
+            return aAngles[nFound].m_oid;
+        }
     }
-    nCurrent = nFound - nBest;
-    if (nCurrent < 0)
-    {
-        nCurrent += nTotal;
-    }
-    return aAngles[nFound].m_oid;
+    nCurrent = 0;
+    return CObjectId();
 }
