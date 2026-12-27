@@ -5287,25 +5287,27 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
 
     if (nCommandId == COMMAND_DO_AUTO_SAVE_PLOT_POINT)
     {
-        if (nParameters == 3)
+        do
         {
-            if (!pVirtualMachine->StackPopString(&sPlotPointName))
+            if (nParameters == 3)
             {
-                return VM_ERROR_STACK_POP;
+                if (!pVirtualMachine->StackPopString(&sPlotPointName))
+                {
+                    return VM_ERROR_STACK_POP;
+                }
+                if (!pVirtualMachine->StackPopString(&sImage))
+                {
+                    return VM_ERROR_STACK_POP;
+                }
+                if (!pVirtualMachine->StackPopInteger(&nStrRef))
+                {
+                    return VM_ERROR_STACK_POP;
+                }
+                lsName.m_dwStringRef = nStrRef;
+                lsName.m_sString = "";
+                break;
             }
-            if (!pVirtualMachine->StackPopString(&sImage))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            if (!pVirtualMachine->StackPopInteger(&nStrRef))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            lsName.m_dwStringRef = nStrRef;
-            lsName.m_sString = "";
-        }
-        else
-        {
+
             if (!pVirtualMachine->StackPopString(&sImage))
             {
                 return VM_ERROR_STACK_POP;
@@ -5318,13 +5320,11 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
                 }
                 lsName.m_dwStringRef = nStrRef;
                 lsName.m_sString = "";
+                break;
             }
-            else
-            {
-                lsName.m_dwStringRef = STRREF_INVALID;
-                lsName.m_sString = sPlotPointName;
-            }
-        }
+            lsName.m_dwStringRef = STRREF_INVALID;
+            lsName.m_sString = sPlotPointName;
+        } while (0);
         g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint = TRUE;
         g_pAppBase->GetCampaign()->m_lsAutoSavePlotPointName = lsName;
         g_pAppBase->GetCampaign()->m_cAutoSaveImage = sImage;
