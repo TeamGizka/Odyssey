@@ -2405,8 +2405,8 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     Translate(vStart.m_fX, vStart.m_fY, vStart.m_fZ);
     Vector vDirection = vEnd - vStart;
     vDirection = normalize(vDirection);
-    Vector vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
-    float fCosine = zaxis * vDirection;
+    const Vector& vAxis = cross(Vector(0.0f, 0.0f, 1.0f), vDirection);
+    float fCosine = vDirection * zaxis;
     if (fabs(1.0f - fCosine) > 0.00001f)
     {
         // Turn the axis into the direction, then turn the seam back to where it was.
