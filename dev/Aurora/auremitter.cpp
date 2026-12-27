@@ -1343,7 +1343,7 @@ void LightningEmitter::UpdateBranches()
         return;
     }
 
-    vSpan = m_lstActive.m_pList[m_lstActive.m_nCount - 1]->m_vPosition - m_lstActive.m_pList[0]->m_vPosition;
+    vSpan = m_lstActive[m_lstActive.GetSize() - 1]->m_vPosition - m_lstActive[0]->m_vPosition;
     float fLength = magnitude(vSpan);
     vDirection = vSpan / fLength;
     Vector vPerpendicular;
@@ -1356,29 +1356,28 @@ void LightningEmitter::UpdateBranches()
     m_nBranches = rand() % (pNode->m_nNumBranches + 1);
     for (int i = 0; i < m_nBranches; i++)
     {
-        LightningEmitter* pBranch = m_lstBranches.m_pList[i];
+        LightningEmitter* pBranch = m_lstBranches[i];
         float fPosition = 0.8f * ((float)rand() / 32768.0f) + 0.1f;
-        float fScale = 1.0f - fPosition;
-        pBranch->m_fXSizeStart = fScale * m_fXSizeStart;
-        pBranch->m_fXSizeMid = fScale * m_fXSizeMid;
-        pBranch->m_fXSizeEnd = fScale * m_fXSizeEnd;
-        pBranch->m_fYSizeStart = fScale * m_fYSizeStart;
-        pBranch->m_fYSizeMid = fScale * m_fYSizeMid;
-        pBranch->m_fYSizeEnd = fScale * m_fYSizeEnd;
-        m_lstBranchIndices.m_pList[i] = (int)((m_lstActive.m_nCount - 1) * fPosition + 0.5f);
-        pBranch->m_lstControlPoints.m_pList[0] = pBranch->m_vOrigin =
-            m_lstActive.m_pList[m_lstBranchIndices.m_pList[i]]->m_vPosition;
+        pBranch->m_fXSizeStart = m_fXSizeStart * (1.0f - fPosition);
+        pBranch->m_fXSizeMid = m_fXSizeMid * (1.0f - fPosition);
+        pBranch->m_fXSizeEnd = m_fXSizeEnd * (1.0f - fPosition);
+        pBranch->m_fYSizeStart = m_fYSizeStart * (1.0f - fPosition);
+        pBranch->m_fYSizeMid = m_fYSizeMid * (1.0f - fPosition);
+        pBranch->m_fYSizeEnd = m_fYSizeEnd * (1.0f - fPosition);
+        m_lstBranchIndices[i] = (int)((m_lstActive.GetSize() - 1) * fPosition + 0.5f);
+        pBranch->m_lstControlPoints[0] = pBranch->m_vOrigin =
+            m_lstActive[m_lstBranchIndices[i]]->m_vPosition;
         Quaternion qTilt;
         Quaternion qTurn;
         if (fPosition > 0.5f)
         {
             // The branch ends where the bolt ends.
             pBranch->m_fTargetSize = m_fTargetSize;
-            pBranch->m_lstControlPoints.m_pList[1] = m_pTarget->GetPosition();
+            pBranch->m_lstControlPoints[1] = m_pTarget->GetPosition();
             qTilt = Quaternion(vPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
             qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
-            pBranch->m_lstTangents.m_pList[0] = qTurn * (qTilt * vDirection) * m_fTangentLength;
-            pBranch->m_lstTangents.m_pList[1] = m_lstTangents.m_pList[m_lstTangents.GetSize() - 1];
+            pBranch->m_lstTangents[0] = qTurn * (qTilt * vDirection) * m_fTangentLength;
+            pBranch->m_lstTangents[1] = m_lstTangents[m_lstTangents.GetSize() - 1];
         }
         else
         {
@@ -1387,17 +1386,17 @@ void LightningEmitter::UpdateBranches()
             float fAside = (0.75f * ((float)rand() / 32768.0f) + 0.25f) * fReach;
             qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
             Vector vAside = qTurn * vPerpendicular;
-            pBranch->m_lstControlPoints.m_pList[1] = pBranch->m_lstControlPoints.m_pList[0] + vDirection * fAlong +
+            pBranch->m_lstControlPoints[1] = pBranch->m_lstControlPoints[0] + vDirection * fAlong +
                                                      vAside * fAside;
             pBranch->m_fTargetSize = 0.0f;
-            const Vector& vBranchDirection = normalize(pBranch->m_lstControlPoints.m_pList[1] - pBranch->m_lstControlPoints.m_pList[0]);
+            Vector vBranchDirection = normalize(pBranch->m_lstControlPoints[1] - pBranch->m_lstControlPoints[0]);
             Vector vBranchPerpendicular = Orth(vBranchDirection);
             qTilt = Quaternion(vBranchPerpendicular, LIGHTNING_BRANCH_TILT * (((float)rand()) / 32768.0f));
             qTurn = Quaternion(vBranchDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
-            pBranch->m_lstTangents.m_pList[0] = qTurn * (qTilt * vBranchDirection) * m_fTangentLength;
-            pBranch->m_lstTangents.m_pList[1] = -pBranch->m_lstTangents.m_pList[0];
+            pBranch->m_lstTangents[0] = qTurn * (qTilt * vBranchDirection) * m_fTangentLength;
+            pBranch->m_lstTangents[1] = -pBranch->m_lstTangents[0];
         }
-        pBranch->m_pTarget->SetPosition(pBranch->m_lstControlPoints.m_pList[1]);
+        pBranch->m_pTarget->SetPosition(pBranch->m_lstControlPoints[1]);
         pBranch->m_fControlPointElapsed = m_fControlPointDelay;
         pBranch->m_fLightningElapsed = m_fLightningDelay;
     }

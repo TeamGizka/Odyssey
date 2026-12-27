@@ -915,8 +915,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     cMoveData.SetTestTriggers(TRUE);
     if (cMoveData.m_bValid)
     {
-        CMovementSystem cMovementSystem;
-        int nMoved = cMovementSystem.Move(cMoveData);
+        int nMoved = CMovementSystem().Move(cMoveData);
         if (m_pPlayer->AsCPlayerCreature())
         {
             m_pPlayer->AsCPlayerCreature()->SetStuckThisFrame(nMoved == 0);
