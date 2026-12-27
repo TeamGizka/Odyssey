@@ -732,7 +732,12 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, int bTransitio
                 pTarget->m_pCombatAI->m_bFastAttackDisabled = FALSE;
             }
         }
-        if (m_pCreature->AsCPlayerCreature() && (g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
+        unsigned int nButtons = 0;
+        if (m_pCreature->AsCPlayerCreature())
+        {
+            nButtons = g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS;
+        }
+        if (nButtons == BLOCK_BUTTON)
         {
             m_pCreature->m_nBlockAnimation = BLOCK_ANIMATION;
             g_pAppBase->GetCombat()->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
