@@ -4356,7 +4356,8 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
         AnimRun* pRun = m_lstAnimRuns[nRun];
         if (pRun->m_nState == AnimRun::STATE_DONE)
         {
-            m_lstAnimRuns.DelIndex(nRun);
+            List<AnimRun*>& lstRuns = m_lstAnimRuns;
+            lstRuns.DelIndex(nRun);
             DeleteAnimRun(pRun, true);
             if (pThis == 0)
             {
@@ -4416,19 +4417,18 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                 pRun->m_fBlendWeight += fBlend;
                 if (pRun->m_fBlendWeight >= 1.0f)
                 {
-                    int nOther = nRun + 1;
                     pRun->m_fBlendWeight = 1.0f;
                     pRun->m_nState = AnimRun::STATE_PLAYING;
                     if (!(pRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING))
                     {
-                        for (; nOther < m_lstAnimRuns.m_nCount; ++nOther)
+                        for (int nOther = nRun + 1; nOther < m_lstAnimRuns.m_nCount; ++nOther)
                         {
                             m_lstAnimRuns[nOther]->m_nState = AnimRun::STATE_DONE;
                         }
                     }
                     else
                     {
-                        for (; nOther < m_lstAnimRuns.m_nCount; ++nOther)
+                        for (int nOther = nRun + 1; nOther < m_lstAnimRuns.m_nCount; ++nOther)
                         {
                             AnimRun* pOther = m_lstAnimRuns[nOther];
                             if (!(pOther->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING))
@@ -4545,10 +4545,11 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                 float fTime = pOutOfOrder->m_fTime / pOutOfOrder->m_fBlendTime;
                 if (pOutOfOrder->IsWeightedOOAnimRun())
                 {
-                    for (; pOutOfOrder->m_pStartValues[nKey] < fTime && nKey < pOutOfOrder->m_nNumValues; ++nKey)
+                    WeightedOOAnimRun* pWeighted = (WeightedOOAnimRun*)pRun;
+                    for (; pWeighted->m_pStartValues[nKey] < fTime && nKey < pWeighted->m_nNumValues; ++nKey)
                     {
                     }
-                    if (nKey == 0 || nKey == pOutOfOrder->m_nNumValues)
+                    if (nKey == 0 || nKey == pWeighted->m_nNumValues)
                     {
                         fAlpha = 0.0f;
                     }
@@ -4576,7 +4577,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
 
                 if (pOutOfOrder->IsWeightedOOAnimRun())
                 {
-                    WeightedOOAnimRun* pWeighted = (WeightedOOAnimRun*)pOutOfOrder;
+                    WeightedOOAnimRun* pWeighted = (WeightedOOAnimRun*)pRun;
                     int nPreviousKey = nKey - 1 < 0 ? 0 : nKey - 1;
                     Quaternion qFirst = YawPitchRoll(pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 2] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 1] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey] * 2.0f);
                     Quaternion qSecond = YawPitchRoll(pWeighted->m_pfTimes[FACE_ANGLES * nKey + 2] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nKey + 1] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nKey] * 2.0f);
@@ -4643,8 +4644,9 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                 }
                 else
                 {
+                    int nPreviousKey = nKey - 1 < 0 ? 0 : nKey - 1;
                     AnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode, pRun->m_pAnimation->m_bGobAnimation,
-                                     pOutOfOrder->m_pDeltaValues[nKey - 1 < 0 ? 0 : nKey - 1], pOutOfOrder->m_pDeltaValues[nKey], fAlpha);
+                                     pOutOfOrder->m_pDeltaValues[nPreviousKey], pOutOfOrder->m_pDeltaValues[nKey], fAlpha);
                 }
             }
             else
@@ -4668,7 +4670,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
         AnimRun::m_AnimFlags = 0;
         AnimRun::m_AnimLength = 0.0f;
 
-        if (bTransition && m_pModel->m_lTransitionSnaps.m_nCount != 0)
+        if (bTransition && m_pModel->m_lTransitionSnaps.GetSize() != 0)
         {
             List<Part*> lstParts;
             Vector vParentPosition;
@@ -4722,7 +4724,9 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
         if (bAnimateEvents)
         {
             float fPreviousTime = pRun->m_fPreviousTime;
-            AnimateEvents(this, pRun->m_pAnimation, fPreviousTime, pRun->m_fTime, nEventFlags);
+            float fCurrentTime = pRun->m_fTime;
+            Animation* pAnimation = pRun->m_pAnimation;
+            AnimateEvents(this, pAnimation, fPreviousTime, fCurrentTime, nEventFlags);
         }
     }
 }
