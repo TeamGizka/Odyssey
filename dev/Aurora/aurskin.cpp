@@ -603,14 +603,14 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     }
     GatherBonesFromNode(pNode, tbones, qbones, vTranslation, qRotation);
 
-    for (i = 0; i < tbones.m_nCount; i++)
+    for (i = 0; i < tbones.GetSize(); i++)
     {
         List<Vector>& lstTBoneRefInv = m_lstTBoneRefInv;
         lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
-        List<Quaternion>& lstQBoneRefInv = m_lstQBoneRefInv;
-        lstQBoneRefInv.Add(-qbones[i]);
+        Quaternion qInverse = -qbones[i];
+        m_lstQBoneRefInv.Add(qInverse);
     }
-    for (i = 0; i < m_lstSkinWeights.m_nCount; i++)
+    for (i = 0; i < m_lstSkinWeights.GetSize(); i++)
     {
         if (m_lstSkinWeights[i].m_anBoneIndices[0] == -1)
         {
@@ -623,14 +623,14 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     List<MdlNode*> lstNodes;
     MakeInlineNodeList(pRoot, lstNodes);
     m_nBoneMap = lstNodes.m_nCount;
-    m_pnBoneMap = new short[lstNodes.m_nCount];
+    m_pnBoneMap = new short[m_nBoneMap];
     for (i = 0; i < lstNodes.m_nCount; i++)
     {
         m_pnBoneMap[i] = -1;
     }
 
-    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->GetVertexPool(),
-                                                                   0, 0, D3DLOCK_DISCARD) + m_nVertexOffset;
+    unsigned char* pPool = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
+    unsigned char* pVertices = pPool + m_nVertexOffset;
     int nBones = 0;
     for (i = 0; i < m_nVertexCount; i++)
     {
