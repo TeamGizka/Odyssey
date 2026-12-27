@@ -1037,8 +1037,7 @@ int CPlayerControlCamRelative::Control(float fTime)
                 BOOL bTurn = TRUE;
                 if (m_pPlayer->m_nCombatState)
                 {
-                    CCameraCombat* pCombatCamera = ((CPlayerCreature*)m_pPlayer)->m_pCamTransitionManager->m_pCombatCamera;
-                    if (pCombatCamera == (CCameraCombat*)g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1))
+                    if (((CPlayerCreature*)m_pPlayer)->m_pCamTransitionManager->GetCombatCamera() == (CCameraCombat*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1))
                     {
                         bTurn = FALSE;
                     }
@@ -1111,7 +1110,7 @@ int CPlayerControlCamRelative::Control(float fTime)
                     // in combat the player moves in one of eight directions
                     float fSnapped = 0.0f;
                     float fYaw = Yaw(m_pPlayer->m_cPositional.m_vOrientation);
-                    float fAngle = Yaw(Vector(vPosition.m_fX - vLastPosition.m_fX, vPosition.m_fY - vLastPosition.m_fY, vPosition.m_fZ - vLastPosition.m_fZ)) - fYaw;
+                    float fAngle = Yaw(vPosition - vLastPosition) - fYaw;
                     if (fAngle < -180.0f)
                     {
                         fAngle += 360.0f;
@@ -1183,11 +1182,12 @@ int CPlayerControlCamRelative::Control(float fTime)
             m_cLastState = m_cState;
         }
 
+        float fSpeed;
         if (m_pPlayer->m_nCombatState)
         {
             if (m_pPlayer->m_pCombatAnimation->IsMovementAllowed())
             {
-                float fSpeed = magnitude(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) / fTime;
+                fSpeed = magnitude(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) / fTime;
                 m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
                 m_pPlayer->AsCPlayerCreature()->m_nRepeatedMoves = 0;
                 m_pPlayer->PlayAnimationBySpeed(nAnimation, FALSE);
@@ -1196,7 +1196,7 @@ int CPlayerControlCamRelative::Control(float fTime)
         else
         {
             float fTimeFactor = m_pPlayer->m_fTimeFactor;
-            float fSpeed = fastmag(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) * (1.0f / fTime / fTimeFactor);
+            fSpeed = fastmag(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) * (1.0f / fTime / fTimeFactor);
             m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
             m_pPlayer->PlayAnimationBySpeed(0, FALSE);
         }

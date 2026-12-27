@@ -1658,7 +1658,7 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
             Vector vPlayer = pPlayer->m_cPositional.GetPosition();
             vListener = pCamera->GetPosition();
             vPlayer.m_fZ += LISTENER_HEIGHT;
-            unsigned long oidConversation = pPlayer->GetCGameObject_AI() ? pPlayer->GetCGameObject_AI()->m_oidConversationOwner : OBJECT_INVALID;
+            unsigned long oidConversation = pPlayer->GetConversationOwner();
             bInConversation = oidConversation != OBJECT_INVALID;
             g_bInConversation = bInConversation;
             if (pCamera->GetBehavior(-1) != NULL && pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && !bInConversation)
@@ -1673,9 +1673,9 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
             SetListenerPosition(vListener);
 
             CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+            int nEnvironment = 0;
             if (pArea != NULL && pArea->m_nRoom != -1)
             {
-                int nEnvironment = 0;
                 for (unsigned int i = 0; nEnvironment == 0 && i < pArea->GetNumberEnvironmentTriggerss(); i++)
                 {
                     CSoundEnvironmentTrigger* pTrigger = pArea->GetSoundEnvironmentTriggers(i);
@@ -1691,7 +1691,8 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         }
         else if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
         {
-            CMGMosquitoShip* pShip = g_pAppBase->GetCampaign()->m_pMiniGame->m_pPlayerShips;
+            CMiniGame* pMiniGame = g_pAppBase->GetCampaign()->m_pMiniGame;
+            CMGMosquitoShip* pShip = pMiniGame->m_pPlayerShips;
             if (pShip != NULL)
             {
                 Vector vShip = pShip->GetPosition();
@@ -1721,8 +1722,8 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
             }
         }
 
-        int nNumSources = m_lOneShotSources.num;
-        for (int j = 0; j < nNumSources; j++)
+        nNumCues = m_lOneShotSources.num;
+        for (int j = 0; j < nNumCues; j++)
         {
             CSoundSource* pSource = m_lOneShotSources[j];
             if (pSource != NULL && pSource->m_pSoundCue != NULL)
@@ -1760,7 +1761,8 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         {
             pFade->m_nSteps--;
             float fVolume = 1.0f - 1.0f / pFade->m_nSteps;
-            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE));
+            int nVolume = SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE);
+            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
         }
         else
         {
@@ -1779,15 +1781,15 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         {
             pFade->m_nSteps--;
             float fVolume = 1.0f - 1.0f / pFade->m_nSteps;
-            unsigned long nNotification = pFade->m_nNotification;
-            SOUNDAPI_SetParam(nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE));
+            int nVolume = SOUND_VOLUME_MUTE - (int)(fVolume * (1.0f - pFade->m_nVolume / (float)SOUND_VOLUME_MUTE) * SOUND_VOLUME_MUTE);
+            SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
         }
         else
         {
             SOUNDAPI_SetParam(pFade->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE);
-            m_lSoundFades.DelIndex(i);
             SOUNDAPI_Stop(pFade->m_nNotification);
             SOUNDAPI_Unload(pFade->m_nNotification);
+            m_lSoundFades.DelIndex(i);
             nNumFades--;
         }
     }
@@ -1820,18 +1822,19 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         }
         else
         {
-            float fPitch = m_nSlowModeTime * SLOWMODE_CHANGE_RATE;
+            double dPitch = m_nSlowModeTime * SLOWMODE_CHANGE_RATE;
             if (m_bSlowModeStarting)
-                m_fSlowModePitch = 1.0 - fPitch;
+                m_fSlowModePitch = 1.0 - dPitch;
             else
-                m_fSlowModePitch = fPitch;
+                m_fSlowModePitch = dPitch;
         }
         m_fSlowModePitch = m_fSlowModeTargetPitch * m_fSlowModePitch;
 
         for (int i = 0; i < SOUND_NUM_VOICES; i++)
         {
-            if (m_aVoices[i].m_pSoundSource != NULL)
-                m_aVoices[i].m_pSoundSource->SlowModePitchShift();
+            CSoundSource* pSource = m_aVoices[i].m_pSoundSource;
+            if (pSource != NULL)
+                pSource->SlowModePitchShift();
         }
         for (int j = 0; j < m_l2DSoundCues.num; j++)
         {
@@ -2538,9 +2541,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
 //
 //
 //
