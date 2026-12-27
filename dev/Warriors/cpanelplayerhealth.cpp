@@ -100,11 +100,10 @@ void CPanelCombatHealth::Update(float fElapsed)
         m_pbHealth.SetCurValue(nHealth, 0.0f);
         if (nOldHealth > nHealth)
         {
-            int nLost = nHealthWidth - m_pbHealth.m_cFill.m_cExtent.m_nWidth;
-            int nRight = m_pbHealth.m_cFill.m_cExtent.GetRight() + nLost;
             CGuiExtent cExtent = m_pbHealth.m_cFill.m_cExtent;
-            cExtent.m_nWidth = nLost;
-            cExtent.m_nLeft = min(nRight, m_pbHealth.m_cExtent.GetRight()) - nLost;
+            cExtent.m_nWidth = nHealthWidth - cExtent.m_nWidth;
+            int nRight = m_pbHealth.m_cFill.m_cExtent.GetRight() + cExtent.m_nWidth;
+            cExtent.m_nLeft = min(nRight, m_pbHealth.m_cExtent.GetRight()) - cExtent.m_nWidth;
             m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblHealthFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             int nBorderDim = m_pbHealth.m_cFill.m_cParams.GetBorderDim();
@@ -126,11 +125,10 @@ void CPanelCombatHealth::Update(float fElapsed)
         m_pbFocus.SetCurValue(nFocus, 0.0f);
         if (nOldFocus > nFocus)
         {
-            int nLost = nFocusWidth - m_pbFocus.m_cFill.m_cExtent.m_nWidth;
-            int nRight = m_pbFocus.m_cFill.m_cExtent.GetRight() + nLost;
             CGuiExtent cExtent = m_pbFocus.m_cFill.m_cExtent;
-            cExtent.m_nWidth = nLost;
-            cExtent.m_nLeft = min(nRight, m_pbFocus.m_cExtent.GetRight()) - nLost;
+            cExtent.m_nWidth = nFocusWidth - cExtent.m_nWidth;
+            int nRight = m_pbFocus.m_cFill.m_cExtent.GetRight() + cExtent.m_nWidth;
+            cExtent.m_nLeft = min(nRight, m_pbFocus.m_cExtent.GetRight()) - cExtent.m_nWidth;
             m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblFocusFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblFocusFlash.SetExtent(cExtent);
@@ -150,11 +148,10 @@ void CPanelCombatHealth::Update(float fElapsed)
         m_pbChi.SetCurValue(nChi, 0.0f);
         if (nOldChi > nChi)
         {
-            int nLost = nChiWidth - m_pbChi.m_cFill.m_cExtent.m_nWidth;
-            int nRight = m_pbChi.m_cFill.m_cExtent.GetRight() + nLost;
             CGuiExtent cExtent = m_pbChi.m_cFill.m_cExtent;
-            cExtent.m_nWidth = nLost;
-            cExtent.m_nLeft = min(nRight, m_pbChi.m_cExtent.GetRight()) - nLost;
+            cExtent.m_nWidth = nChiWidth - cExtent.m_nWidth;
+            int nRight = m_pbChi.m_cFill.m_cExtent.GetRight() + cExtent.m_nWidth;
+            cExtent.m_nLeft = min(nRight, m_pbChi.m_cExtent.GetRight()) - cExtent.m_nWidth;
             m_lblChiFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
             m_lblChiFlash.m_cEventScheduler.AddEventFade(0.5f, 0.0f, 0.05f, 0.5f, 0.5f, GUI_EVENT_TYPE_APPEND);
             m_lblChiFlash.SetExtent(cExtent);
@@ -238,8 +235,8 @@ void CPanelCombatHealth::Update(float fElapsed)
         }
         else if (m_nTimerState == COMBAT_TIMER_DOWN)
         {
-            m_nTimerMinutes -= nMinutes;
             m_fTimerSeconds -= fSeconds;
+            m_nTimerMinutes -= nMinutes;
             while (m_nTimerMinutes > 0 && m_fTimerSeconds < 0.0)
             {
                 m_nTimerMinutes--;
