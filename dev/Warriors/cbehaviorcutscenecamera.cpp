@@ -1481,6 +1481,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     }
 
     // The axis of the shots stays while the same two talk
+    Vector vSide;
     Vector vUp(0.0f, 0.0f, 0.0f);
     Vector vAxis(0.0f, 0.0f, 0.0f);
     CGameObject* pLastSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidSpeaker);
@@ -1543,7 +1544,6 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
 
     // What the shot shows lies between the body and the head
     vUp = Vector(0.0f, 0.0f, 1.0f);
-    Vector vSide;
     vSide = cross(vAxis, vUp) / magnitude(cross(vAxis, vUp));
     float fFraction = GetShotFraction(nShotLength);
     Vector vTarget;
@@ -1553,9 +1553,9 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     float fEmphasisAngle = GetEmphasisAngle(nEmphasis);
     float fScale = GetShotScale(nShotLength);
     float fTan = (float)tan(DIALOG_SHOT_HALF_ANGLE);
-    float fDistance = -(fPlaneLength * fRadius) / (fTan * fScale);
-    Vector vRight = cross(normalize(vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, fDistance));
-    Vector vLeft = cross(normalize(-vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, fDistance));
+    float fDistance = (fPlaneLength * fRadius) / (fTan * fScale);
+    Vector vRight = cross(normalize(vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, -fDistance));
+    Vector vLeft = cross(normalize(-vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, -fDistance));
 
     // The side of the axis the camera is on
     if (m_nShotSide == 0 && nSide == 0)
