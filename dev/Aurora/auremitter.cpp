@@ -707,12 +707,15 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
 {
     Vector vRight(0.0f, 0.0f, 0.0f);
     Vector vUp(0.0f, 0.0f, 0.0f);
-    Vector vStart = vPosition;
+    Vector vFirst;
+    Vector vSecond;
+    vFirst = vPosition;
+    vSecond = vPosition - vNext + vPosition;
+    Vector vStart;
     Vector vEnd;
-    vEnd = vPosition - vNext + vPosition;
-    vStart = vStart - vCameraPosition;
+    vStart = vFirst - vCameraPosition;
     vStart = Vector(vStart * vCameraX, vStart * vCameraY, vStart * vCameraZ);
-    vEnd = vEnd - vCameraPosition;
+    vEnd = vSecond - vCameraPosition;
     vEnd = Vector(vEnd * vCameraX, vEnd * vCameraY, vEnd * vCameraZ);
 
     // Both ends are projected onto the near plane
@@ -748,16 +751,17 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
         return fLength;
     }
     float fInverse = 1.0f / fTravel;
-    Vector vSide(fInverse * vTravel.m_fY, -(vTravel.m_fX * fInverse), 0.0f);
-    vSide = vSide * (fNearClip * LINKED_SIDE_OFFSET) + vProjectedStart;
+    Vector vDirection = vTravel * fInverse;
+    Vector vSide = Vector(vDirection.m_fY, -vDirection.m_fX, 0.0f) * (fNearClip * LINKED_SIDE_OFFSET);
+    vSide = vSide + vProjectedStart;
     fDepth = (vEnd.m_fZ + vStart.m_fZ) * 0.5f;
     if (fabsf(fDepth) < fTolerance)
         fDepth = fTolerance;
-    fDepth = fabsf(fDepth);
     Vector vCenter;
-    vCenter = vProjectedStart * fDepth / fNearClip;
-    vSide = vSide * fDepth / fNearClip;
-    vRight = vSide - vCenter;
+    vCenter = vProjectedStart * fabsf(fDepth) / fNearClip;
+    Vector vCorner;
+    vCorner = vSide * fabsf(fDepth) / fNearClip;
+    vRight = vCorner - vCenter;
     vUp = vEnd - vStart;
     fLength = sqrt(vUp.m_fX * vUp.m_fX + vUp.m_fY * vUp.m_fY);
     float fSide = sqrt(vRight.m_fX * vRight.m_fX + vRight.m_fY * vRight.m_fY);
