@@ -885,13 +885,14 @@ CustomAnimation::~CustomAnimation()
 // PC 0x00602B50
 void LookAtAnimation::Control()
 {
-    if (m_pTarget == 0)
+    if (m_pTarget.m_pObject == 0)
     {
         Deactivate();
     }
-    if (m_pTarget != 0)
+    if (m_pTarget.m_pObject != 0)
     {
-        Vector vDistance = m_pGob->m_vPosition - ((Gob*)m_pTarget.m_pObject)->m_vPosition;
+        Gob* pTarget = (Gob*)m_pTarget.m_pObject;
+        Vector vDistance = m_pGob->m_vPosition - pTarget->m_vPosition;
         if (vDistance * vDistance > m_fMaxDistance * m_fMaxDistance)
         {
             Deactivate();
@@ -899,16 +900,15 @@ void LookAtAnimation::Control()
     }
     if (!m_bDeactivated)
     {
-        MdlNode* pNode = m_pHeadPart->m_pNode;
-        Part* pHeadPart = m_pHeadPart;
-        Quaternion& qLocal = pHeadPart->m_qOrientation;
+        Quaternion& qLocal = m_pHeadPart->m_qOrientation;
         Quaternion qTarget;
         Vector vTarget;
         Quaternion qHead;
         Vector vHead;
         Vector vDirection;
+        MdlNode* pNode = m_pHeadPart->m_pNode;
         Quaternion qLook;
-        pHeadPart->GetWorld(vHead, qHead);
+        m_pHeadPart->GetWorld(vHead, qHead);
         m_pPart->GetWorld(vTarget, qTarget);
         qLook = qHead * -qLocal;
         qLook = qLook * pNode->m_qOrientation;
@@ -935,7 +935,7 @@ void LookAtAnimation::Control()
         }
         Quaternion qRotation;
         qRotation = YawPitchRoll(fYaw, fPitch, 0.0f);
-        qRotation = qRotation * pNode->m_qOrientation;
+        qRotation = pNode->m_qOrientation * qRotation;
         m_pStartOrientation[0] = qLocal.m_fX;
         m_pStartOrientation[1] = qLocal.m_fY;
         m_pStartOrientation[2] = qLocal.m_fZ;
@@ -952,7 +952,6 @@ void LookAtAnimation::Control()
     else if (!m_bRestoringOrientation)
     {
         m_bRestoringOrientation = true;
-        MdlNode* pNode = m_pHeadPart->m_pNode;
         Quaternion& qLocal = m_pHeadPart->m_qOrientation;
         m_pStartOrientation[0] = qLocal.m_fX;
         m_pStartOrientation[1] = qLocal.m_fY;
@@ -963,17 +962,9 @@ void LookAtAnimation::Control()
         m_pEndOrientation[2] = qLocal.m_fZ;
         m_pEndOrientation[3] = qLocal.m_fW;
         m_pOutOfOrderRun->m_fPreviousTime = 0.0f;
-        AnimRun* pOutOfOrderRun = m_pOutOfOrderRun;
-        pOutOfOrderRun->m_fTime = 0.0f;
-        pOutOfOrderRun->m_nFlags = AnimRun::FLAG_SUPPRESS_KEY_REPORTS | AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
-        switch (pOutOfOrderRun->m_nState)
-        {
-        case AnimRun::STATE_PLAYING:
-            pOutOfOrderRun->m_fBlendWeight = 1.0f;
-            pOutOfOrderRun->m_fFadeTime = 0.0f;
-        case AnimRun::STATE_FADING_IN:
-            pOutOfOrderRun->m_nState = AnimRun::STATE_FADING_OUT;
-        }
+        m_pOutOfOrderRun->m_fTime = 0.0f;
+        m_pOutOfOrderRun->m_nFlags = AnimRun::FLAG_SUPPRESS_KEY_REPORTS | AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
+        m_pOutOfOrderRun->StartFadingOut();
         ((Animation*)m_pTree)->m_fLength = 0.0f;
     }
 }
