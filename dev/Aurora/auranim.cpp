@@ -2265,35 +2265,36 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
     int nValues = (nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
     int nCount = nValues + 1;
     lstQuaternions.SetSize(nCount);
-    int nIndex = nKey - 1 < 0 ? 0 : nKey - 1;
+    nKey = nKey - 1 < 0 ? 0 : nKey - 1;
     int nQuaternion;
+    TightList<float>& lData = pNode->m_lControllerData;
     if (nType == VALUE_TYPE_QUATERNION)
     {
-        nIndex = m_nColumnIndex + 4 * nIndex * nValues;
+        int nIndex = m_nColumnIndex + 4 * nKey * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
-            lstQuaternions[nQuaternion].m_fX = pNode->m_lControllerData.m_pList[nIndex++];
-            lstQuaternions[nQuaternion].m_fY = pNode->m_lControllerData.m_pList[nIndex++];
-            lstQuaternions[nQuaternion].m_fZ = pNode->m_lControllerData.m_pList[nIndex++];
-            lstQuaternions[nQuaternion].m_fW = pNode->m_lControllerData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fX = lData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fY = lData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fZ = lData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fW = lData.m_pList[nIndex++];
         }
     }
     else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION)
     {
-        nIndex = m_nColumnIndex + nIndex * nValues;
+        int nIndex = m_nColumnIndex + nKey * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
-            float fPacked = pNode->m_lControllerData.m_pList[nIndex + nQuaternion];
+            float fPacked = lData.m_pList[nIndex + nQuaternion];
             lstQuaternions[nQuaternion] = UncompressQuaternion32Bit(fPacked);
         }
     }
     else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
     {
-        nIndex = m_nColumnIndex + 2 * nIndex * nValues;
+        int nIndex = m_nColumnIndex + 2 * nKey * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
-            lstQuaternions[nQuaternion] = UncompressQuaternion64Bit(pNode->m_lControllerData.m_pList[nIndex + 2 * nQuaternion],
-                                                                    pNode->m_lControllerData.m_pList[nIndex + 2 * nQuaternion + 1]);
+            lstQuaternions[nQuaternion] = UncompressQuaternion64Bit(lData.m_pList[nIndex], lData.m_pList[nIndex + 1]);
+            nIndex += 2;
         }
     }
 }
