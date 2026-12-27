@@ -2213,8 +2213,8 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
         }
     }
 
-    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(pMesh->m_pModel->AsModel()->m_nVertexPool, 0, 0, D3DLOCK_READONLY);
-    unsigned short* pIndices = (unsigned short*)D3DRender::LockPool(pMesh->m_nIndexPool, 0, 0, D3DLOCK_DISCARD);
+    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(pMesh->m_pModel->AsModel()->GetVertexPool(), 0, 0, D3DLOCK_READONLY);
+    unsigned short* pIndices = (unsigned short*)D3DRender::LockPool(pMesh->GetIndexPool(), 0, 0, D3DLOCK_DISCARD);
     int nTriangles;
     switch (pMesh->m_nPrimitiveType)
     {
@@ -2232,41 +2232,40 @@ int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, 
     Vector vHitNormal;
     Vector vNormal;
     Vector vTriangle[3];
-    int nVertex0;
-    int nVertex1;
-    int nVertex2;
+    int anVertexIndices[3];
     for (int i = 0; i < nTriangles; i++)
     {
         switch (pMesh->m_nPrimitiveType)
         {
         case Aurora::PRIMITIVE_TRIANGLE_STRIP:
             {
+                anVertexIndices[0] = pIndices[i];
                 int bOdd = i & 1;
-                nVertex0 = pIndices[i];
-                nVertex1 = pIndices[i + 2] * bOdd + pIndices[i + 1] * (1 - bOdd);
-                nVertex2 = pIndices[i + 1] * bOdd + pIndices[i + 2] * (1 - bOdd);
+                anVertexIndices[1] = pIndices[i + 2] * bOdd + pIndices[i + 1] * (1 - bOdd);
+                anVertexIndices[2] = pIndices[i + 1] * bOdd + pIndices[i + 2] * (1 - bOdd);
             }
             break;
         case Aurora::PRIMITIVE_TRIANGLES:
-            nVertex0 = pIndices[i * 3];
-            nVertex1 = pIndices[i * 3 + 1];
-            nVertex2 = pIndices[i * 3 + 2];
+            anVertexIndices[0] = pIndices[i * 3];
+            anVertexIndices[1] = pIndices[i * 3 + 1];
+            anVertexIndices[2] = pIndices[i * 3 + 2];
             break;
         }
-        Vector& vVertex0 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * nVertex0);
+        Vector& vVertex0 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * anVertexIndices[0]);
         vTriangle[0].m_fX = fScale * vVertex0.m_fX;
         vTriangle[0].m_fY = fScale * vVertex0.m_fY;
         vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
-        Vector& vVertex1 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * nVertex1);
+        Vector& vVertex1 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * anVertexIndices[1]);
         vTriangle[1].m_fX = fScale * vVertex1.m_fX;
         vTriangle[1].m_fY = fScale * vVertex1.m_fY;
         vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
-        Vector& vVertex2 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * nVertex2);
+        Vector& vVertex2 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * anVertexIndices[2]);
         vTriangle[2].m_fX = fScale * vVertex2.m_fX;
         vTriangle[2].m_fY = fScale * vVertex2.m_fY;
         vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
         vNormal = NormalOf(vTriangle[0], vTriangle[1], vTriangle[2]);
-        int nResult = polyhit(vTriangle, 3, vNormal, -(vNormal * vTriangle[0]), vStart, vEnd, &vEnd);
+        float fDistance = -(vNormal * vTriangle[0]);
+        int nResult = polyhit(vTriangle, 3, vNormal, fDistance, vStart, vEnd, &vEnd);
         if (nResult)
         {
             vHitNormal = vNormal;
