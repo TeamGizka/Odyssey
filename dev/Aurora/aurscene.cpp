@@ -3438,8 +3438,9 @@ void Scene::SetupOceanVerts()
     for (i = 0; i < nRows + 1; i++)
     {
         float fAngle = (float)i / (float)nRows * 1.5707964f;
-        lstProfile.Add(Matrix(Vector(1.0f, 0.0f, 0.0f), Vector(0.0f, cosf(fAngle), -sinf(fAngle)),
-                              Vector(0.0f, sinf(fAngle), cosf(fAngle))) * Vector(0.0f, 1.0f, 0.0f));
+        Matrix mRotation = Matrix(Vector(1.0f, 0.0f, 0.0f), Vector(0.0f, cosf(fAngle), -sinf(fAngle)),
+                              Vector(0.0f, sinf(fAngle), cosf(fAngle)));
+        lstProfile.Add(mRotation * Vector(0.0f, 1.0f, 0.0f));
     }
     for (j = 0; j <= nColumns; j++)
     {
@@ -3458,39 +3459,42 @@ void Scene::SetupOceanVerts()
             for (j = 0; j <= nColumns; j++)
             {
                 Vector& vFar = lstColumns.m_pList[j].m_pList[i];
-                lstStrip.Add(Vector(vFar.m_fX, vFar.m_fY, vFar.m_fZ - OCEAN_VERTEX_DROP));
+                lstStrip.Add(vFar + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
                 Vector& vNear = lstColumns.m_pList[j].m_pList[i - 1];
-                lstStrip.Add(Vector(vNear.m_fX, vNear.m_fY, vNear.m_fZ - OCEAN_VERTEX_DROP));
+                lstStrip.Add(vNear + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
             }
             Vector& vLast = lstColumns.m_pList[nColumns - 1].m_pList[i - 1];
-            lstStrip.Add(Vector(vLast.m_fX, vLast.m_fY, vLast.m_fZ - OCEAN_VERTEX_DROP));
+            lstStrip.Add(vLast + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
         }
         else
         {
             for (j = nColumns; j >= 0; j--)
             {
                 Vector& vFar = lstColumns.m_pList[j].m_pList[i];
-                lstStrip.Add(Vector(vFar.m_fX, vFar.m_fY, vFar.m_fZ - OCEAN_VERTEX_DROP));
+                lstStrip.Add(vFar + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
                 Vector& vNear = lstColumns.m_pList[j].m_pList[i - 1];
-                lstStrip.Add(Vector(vNear.m_fX, vNear.m_fY, vNear.m_fZ - OCEAN_VERTEX_DROP));
+                lstStrip.Add(vNear + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
             }
             Vector& vLast = lstColumns.m_pList[0].m_pList[i - 1];
-            lstStrip.Add(Vector(vLast.m_fX, vLast.m_fY, vLast.m_fZ - OCEAN_VERTEX_DROP));
+            lstStrip.Add(vLast + Vector(0.0f, 0.0f, -OCEAN_VERTEX_DROP));
         }
         bForward = !bForward;
     }
 
-    m_nOceanVertexPool = D3DRender::RequestPool(0, lstStrip.m_nCount * sizeof(Vector), D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
     m_nOceanVertexCount = lstStrip.m_nCount;
-    static Vector* pvOceanVerts;
-    pvOceanVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);
+    int nSize = lstStrip.m_nCount * sizeof(Vector);
+    m_nOceanVertexPool = D3DRender::RequestPool(0, nSize, D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
+    static Vector* pvOceanRenderVerts;
+    pvOceanRenderVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < lstStrip.m_nCount; i++)
     {
-        pvOceanVerts[i].m_fX = lstStrip.m_pList[i].m_fX;
-        pvOceanVerts[i].m_fY = lstStrip.m_pList[i].m_fY;
-        pvOceanVerts[i].m_fZ = lstStrip.m_pList[i].m_fZ;
+        Vector& vVertex = lstStrip.m_pList[i];
+        pvOceanRenderVerts[i].m_fX = vVertex.m_fX;
+        pvOceanRenderVerts[i].m_fY = vVertex.m_fY;
+        pvOceanRenderVerts[i].m_fZ = vVertex.m_fZ;
     }
-    D3DRender::UnlockPool(m_nOceanVertexPool);
+    int nPool = m_nOceanVertexPool;
+    D3DRender::UnlockPool(nPool);
     if (m_pOceanMaterial == NULL)
     {
         m_pOceanMaterial = new CBaseMaterial;
