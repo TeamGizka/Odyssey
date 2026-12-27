@@ -145,7 +145,6 @@ public:
     int m_nStyle;                           // +0
     unsigned char m_nType;                  // +4
     unsigned char m_nLevel;                 // +5
-    CStyleAdvanceInfo* GetAdvanceInfo() { return &m_cAdvanceInfo; }
     CStyleAdvanceInfo m_cAdvanceInfo;       // +8, GFF StyleAdvanceInfo
     CStyleLevelInfo m_cLevelInfo;           // +16, GFF StyleLevelInfo
     float m_fHealthMod;                     // +24, GFF StyleHealthMod
@@ -183,7 +182,6 @@ public:
     float m_fAreaMod;                       // +184, GFF AOEMult
     BOOL m_bFillByChoices;                   // +188, GFF FillByChoices
     BOOL m_bFirstLoad;                       // +192, GFF FirstLoad
-    int GetFirstLoad() const { return m_bFirstLoad; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

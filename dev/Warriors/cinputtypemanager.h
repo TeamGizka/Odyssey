@@ -43,6 +43,7 @@ public:
     ~CInputTypeManager();
 
     void SetInputClass();
+    void FinalClean();
 
     int m_nID;
 

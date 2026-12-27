@@ -143,6 +143,7 @@ public:
     void UpdateKeyState(unsigned char* pState);
     void UpdateMouseState(DIMOUSESTATE* pState);
     int GetLastUsedDevice();
+    int GetEvadeMethod() { return m_anOptions[INPUT_OPTION_EVADE_METHOD]; }
     int GetKeyState(int nAction);
     void RestoreDefaultOptions();
     int StrToStrRef(const char* szName);

@@ -90,9 +90,8 @@ public:
     unsigned __int64 GetFadeEndTime() { return m_nFadeEndTime; }
     void ResetInputTime()
     {
-        unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-        m_nFadeEndTime = nTime;
-        m_nLastInputTime = nTime;
+        m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        m_nLastInputTime = m_nFadeEndTime;
     }
     void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();

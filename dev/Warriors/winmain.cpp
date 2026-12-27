@@ -264,11 +264,12 @@ void PlayGame()
     if (hMutex)
         goto Failed;
     hMutex = CreateMutex(NULL, FALSE, "JadeEmpire");
+    BOOL bFirstFrame = TRUE;
     CAppBase::CheckForDemoRebootInfoFromXBox();
     g_pAppBase = new CAppBase();
     g_pAppBase->StartServices();
     g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.Load();
-    g_pExoBase->GetTlkTable()->SetEvade(g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD]);
+    g_pExoBase->GetTlkTable()->SetEvade(g_pAppBase->GetXbInput()->m_aGamepads[0].m_cInputSettings.GetEvadeMethod());
     g_hWnd = AurCreateWindow("Jade Empire", 1, AurWndProc);
     if (!g_hWnd)
     {
@@ -323,10 +324,9 @@ Failed:
     g_pExoSound->SetMusicVolume(g_pAppBase->GetGameOptions()->GetMusicVolume() * 0.01f);
     g_pExoSound->SetVoiceVolume(g_pAppBase->GetGameOptions()->GetVoiceVolume() * 0.01f);
     g_pExoSound->SetSoundFXVolume(g_pAppBase->GetGameOptions()->GetSoundFXVolume() * 0.01f);
-    g_pExoSound->HeadphoneSupport(g_pAppBase->GetGameOptions()->m_nReserved160);
+    g_pExoSound->HeadphoneSupport(g_pAppBase->GetGameOptions()->GetHeadphones());
     g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     g_pAppBase->ResetIdleTime();
-    BOOL bFirstFrame = TRUE;
 
     // An artist's file names an area to start in
     CExoString sArea;
@@ -339,9 +339,9 @@ Failed:
         g_pAppBase->GetXbInput()->SetActiveGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState, 0);
         CCampaign* pCampaign = g_pAppBase->GetCampaign();
         pCampaign->New();
-        CObjectId& oidPlayer = pCampaign->GetPlayerCreature()->m_oidSelf;
-        oidPlayer.SetArea(0);
-        pCampaign->SetActiveArea(oidPlayer.GetArea(), CExoString(), 0xFFFFFFFF);
+        CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
+        pPlayer->m_oidSelf.SetArea(0);
+        pCampaign->SetActiveArea(pPlayer->m_oidSelf.GetArea(), CExoString(), 0xFFFFFFFF);
     }
     else
     {
@@ -521,7 +521,7 @@ Failed:
         {
             if (!WindowActive)
             {
-                if ((g_pAppBase->GetGuiManager()->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->m_bGamePaused)
+                if ((g_pAppBase->m_pGuiManager->m_bGameSceneSaved || g_pAppBase->GetCampaign()->m_pMiniGame) && !g_pAppBase->m_bGamePaused)
                 {
                     OutputDebugString("SETTING COMBAT PAUSE BECAUSE WINDOW ISN'T ACTIVE!\n");
                     g_pAppBase->SetCombatPaused(TRUE, FALSE);
@@ -544,7 +544,7 @@ Failed:
                 ClipCursor(&cClip);
             }
             D3DRender::Clear(0, NULL, CLEAR_ALL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
-            if (bDrawScene && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_pCamera)
+            if (bDrawScene && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetCamera())
                 g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(0);
         }
 
@@ -558,8 +558,8 @@ Failed:
         else
         {
             g_pAppBase->m_nReserved76 = 1;
-            unsigned __int64 nIdleTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - g_pAppBase->GetFadeEndTime();
-            if (nIdleTime >= ATTRACT_MODE_IDLE_TIME && g_pAppBase->AttractModePossible())
+            unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+            if (nTime - g_pAppBase->GetFadeEndTime() >= ATTRACT_MODE_IDLE_TIME && g_pAppBase->AttractModePossible())
                 g_pAppBase->ActivateAttractMode();
             g_pAppBase->Update(bDrawScene != 0);
             ++g_nCurrentUpdate;
@@ -569,7 +569,7 @@ Failed:
             if (bDrawScene && g_bDrawThisFrame)
                 g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(2);
             if (CGrid::DISPLAY_GRID == TRUE && g_bDrawThisFrame)
-                g_pAppBase->GetCampaign()->m_pPathEngine->m_pGrid->DebugRender();
+                g_pAppBase->GetCampaign()->GetPathEngine()->m_pGrid->DebugRender();
         }
         if (g_bDrawThisFrame && bInD3dScene)
         {
@@ -606,7 +606,7 @@ Failed:
             bFirstFrame = FALSE;
         }
         if (g_pExoSound && g_pAppBase->GetCampaign())
-            g_pExoSound->Update(g_pAppBase->GetCampaign()->m_pCamera, FALSE);
+            g_pExoSound->Update(g_pAppBase->GetCampaign()->GetCamera(), FALSE);
 
         // The saves the scripts and the player asked for
         if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint == TRUE)
@@ -697,8 +697,8 @@ Failed:
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetAreaTag(g_pAppBase->GetCampaign()->GetPendingAreaTag());
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateBackground();
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->UpdateLabel(0xFFFFFFFF, FALSE);
-            pRebootInfo->m_nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nScreenIndex;
-            pRebootInfo->m_nMovieIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex;
+            pRebootInfo->m_nScreenIndex = g_pAppBase->GetGuiManager()->GetLoadingScreen()->GetScreenIndex();
+            pRebootInfo->SetMovieIndex(g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_nMovieIndex);
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetMovieIndex(nMovie, FALSE);
             pRebootInfo->m_nLoadMovie = nMovie;
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
