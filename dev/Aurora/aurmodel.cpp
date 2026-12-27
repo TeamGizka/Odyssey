@@ -3482,22 +3482,20 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
         return 0;
     }
 
-    bool bPartHit = false;
     if (pInfo->m_bReservedA9)
     {
         if (HitCheckCollisions(vStart, vEnd, &vEnd, true, pInfo))
         {
             vLocalEnd = vEnd;
-            bPartHit = true;
+            bHit = 1;
         }
     }
     else if (m_pRootPart && m_pRootPart->HitCheck(vLocalStart, vLocalEnd, &vLocalEnd, pInfo, m_fScale))
     {
-        bPartHit = true;
-    }
-    if (bPartHit)
-    {
         bHit = 1;
+    }
+    if (bHit)
+    {
         if (!pInfo->m_bReservedA9)
         {
             vLocalEnd = m_vPosition + m_qOrientation * vLocalEnd;
