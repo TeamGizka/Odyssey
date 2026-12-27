@@ -4469,10 +4469,10 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         Vector vToCamera = normalize(m_pCamera->GetPosition() - pPlayer->m_cPositional.m_vPosition);
-        fSnapAngle = fSnapAngle * DEG_TO_RAD;
-        Vector vSnap = normalize(Vector((float)cos(fSnapAngle), (float)sin(fSnapAngle), 0.0f));
-        fSnapAngle = vToCamera * vSnap;
-        if (fabs(acos(fSnapAngle) * RAD_TO_DEG) >= fSnapRange * 0.5f)
+        float fAngle = fSnapAngle * DEG_TO_RAD;
+        Vector vSnap = normalize(Vector((float)cos(fAngle), (float)sin(fAngle), 0.0f));
+        float fDifference = (float)(acos(vToCamera * vSnap) * RAD_TO_DEG);
+        if (fabs(fDifference) >= fSnapRange * 0.5f)
         {
             CPlayerCreature* pCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
             vSnap *= fastmag(m_pCamera->GetPosition() - pCreature->m_cPositional.m_vPosition);
