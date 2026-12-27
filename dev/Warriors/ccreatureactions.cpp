@@ -1497,62 +1497,60 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
     unsigned long oidTarget = OBJECT_INVALID;
     unsigned long nMaxNodes = 0xFFFFFFFF;
     int nStraightLine = -1;
+    Vector vDelta;
     int nAnimation = -1;
     CPathEngine* pPathEngine = g_pAppBase->GetCampaign()->m_pPathEngine;
     CGrid* pGrid = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid();
+
     if (!GetIsStunnedOrKnockedDown())
     {
         if (pNode->m_nNumParams >= 3)
         {
-            vPosition.m_fX = *(float*)&pNode->m_apParam[0];
-            vPosition.m_fY = *(float*)&pNode->m_apParam[1];
-            vPosition.m_fZ = *(float*)&pNode->m_apParam[2];
+            memcpy(&vPosition.m_fX, &pNode->m_apParam[0], sizeof(float));
+            memcpy(&vPosition.m_fY, &pNode->m_apParam[1], sizeof(float));
+            memcpy(&vPosition.m_fZ, &pNode->m_apParam[2], sizeof(float));
             if (pNode->m_nNumParams >= 4)
             {
                 oidTarget = (unsigned long)pNode->m_apParam[3];
-                if (oidTarget != OBJECT_INVALID)
-                {
-                    pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
-                    if (pTarget && pTarget->AsCArtPlaceable())
-                    {
-                        CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition);
-                        if (pWalkTo)
-                        {
-                            Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
-                            vPosition = pWalkTo->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
-                        }
-                        else
-                        {
-                            vPosition = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
-                        }
-                    }
-                }
             }
             else
             {
                 oidTarget = OBJECT_INVALID;
             }
+            if (oidTarget != OBJECT_INVALID)
+            {
+                pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+                if (pTarget && pTarget->AsCArtPlaceable())
+                {
+                    CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition);
+                    if (pWalkTo)
+                    {
+                        Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
+                        vPosition = pWalkTo->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
+                    }
+                    else
+                    {
+                        vPosition = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
+                    }
+                }
+            }
             nMoveFlags = (pNode->m_nNumParams >= 5 ? (int)pNode->m_apParam[4] : 0) & MOVE_TO_POINT_FLAGS;
             if (pNode->m_nNumParams >= 6)
             {
-                fRange = *(float*)&pNode->m_apParam[5];
+                memcpy(&fRange, &pNode->m_apParam[5], sizeof(float));
             }
             else
             {
                 fRange = 0.0f;
             }
-            fTimeout = 0.0f;
             if (pNode->m_nNumParams >= 7)
             {
-                fTimeout = *(float*)&pNode->m_apParam[6];
+                memcpy(&fTimeout, &pNode->m_apParam[6], sizeof(float));
             }
-    float fOrientationX;
-    int nFlags;
-
-
-
-
-
+            else
+            {
+                fTimeout = 0.0f;
+            }
             if (pNode->m_nNumParams >= 8)
             {
                 nAnimation = (int)pNode->m_apParam[7];
@@ -1561,6 +1559,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 nStraightLine = (int)pNode->m_apParam[8];
             }
+
             if (fTimeout > 0.0f)
             {
                 g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ForceMoveTo %s\n", m_sTag.CStr());
@@ -1569,23 +1568,24 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                     CForcedAction* pForcedAction = new CForcedAction;
                     pForcedAction->m_nGroupId = pNode->m_nGroupId;
                     pForcedAction->m_nActionId = ACTION_MOVETOPOINT;
-                    pForcedAction->m_oidTargetArea = GetArea()->m_oidSelf.m_nId;
-                    pForcedAction->m_vTargetLocation = vPosition;
+                    CArea* pArea = GetArea();
+                    Vector vTargetLocation = vPosition;
+                    pForcedAction->m_oidTargetArea = pArea->m_oidSelf.m_nId;
+                    pForcedAction->m_vTargetLocation = vTargetLocation;
                     pForcedAction->m_oidTargetObject = oidTarget;
-                    unsigned long nDaysFromNow = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fTimeout);
                     unsigned long nTimeFromNow = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fTimeout);
+                    unsigned long nDaysFromNow = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fTimeout);
                     g_pAppBase->GetAIMaster()->AddEventDeltaTime(nDaysFromNow, nTimeFromNow, m_oidSelf, m_oidSelf, CAIMaster::EVENT_FORCED_ACTION, pForcedAction);
                     AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, -fTimeout, nAnimation, nStraightLine);
                     return ACTION_COMPLETE;
                 }
                 return ACTION_COMPLETE;
             }
-            Vector vDelta;
             vDelta = m_cPositional.m_vPosition - vPosition;
             if (vDelta * vDelta > fRange * fRange)
             {
-                unsigned long nEndCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
                 unsigned long nStartCell = pGrid->GetCellAtPoint(m_cPositional.m_vPosition.m_fX, m_cPositional.m_vPosition.m_fY, FALSE);
+                unsigned long nEndCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
                 if (nStartCell != GRID_CELL_INVALID && nEndCell != GRID_CELL_INVALID)
                 {
                     if (pTarget && pTarget->AsCCreature())
@@ -1599,9 +1599,9 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                             {
                                 pPathEngine->ResetCreatureCosts();
                                 pPathEngine->ClearPathInfo(&m_cPathInfo);
-                                *(float*)&pNode->m_apParam[0] = vTarget.m_fX;
-                                *(float*)&pNode->m_apParam[1] = vTarget.m_fY;
-                                *(float*)&pNode->m_apParam[2] = vTarget.m_fZ;
+                                memcpy(&pNode->m_apParam[0], &vTarget.m_fX, sizeof(float));
+                                memcpy(&pNode->m_apParam[1], &vTarget.m_fY, sizeof(float));
+                                memcpy(&pNode->m_apParam[2], &vTarget.m_fZ, sizeof(float));
                                 nEndCell = nTargetCell;
                             }
                         }
@@ -1612,11 +1612,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                             (!pGrid->IsNeighbour(nStartCell, nEndCell) || pGrid->m_pCosts[nEndCell] == PATH_COST_CREATURE))
                         {
                             // The creature stands on a blocked cell: first go to the nearest open neighbour
-                            Vector vStart = vPosition;
                             float fNearest = FLT_MAX;
                             unsigned long nNearestCell = GRID_CELL_INVALID;
-                            nFlags = 0;
+                            int nFlags = 0;
                             float fJumpRange = MOVE_TO_POINT_JUMP_RANGE;
+                            Vector vStart = vPosition;
                             vStart.m_fZ = 0.0f;
                             AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, fTimeout, nAnimation, nStraightLine);
                             for (int i = 0; i < GRID_CELL_NEIGHBOURS; i++)
@@ -1641,7 +1641,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                             }
                             else
                             {
-                                fOrientationX = FLT_MAX;
+                                float fOrientationX = FLT_MAX;
                                 float fOrientationY = FLT_MAX;
                                 int bTestCreatures = TRUE;
                                 CArea* pArea = GetArea();
@@ -1771,14 +1771,13 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 vPosition = pTarget->GetPosition();
             }
-            Vector vDelta;
             vDelta = m_cPositional.m_vPosition - vPosition;
             if (vDelta * vDelta > fRange * fRange)
             {
                 AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, -1.0f, nAnimation, nStraightLine);
                 AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
             }
-            nResult = ACTION_COMPLETE; return nResult;
+            nResult = ACTION_COMPLETE;
         }
         else if (m_nCombatState && nResult == ACTION_FAILED && fTimeout == 0.0f && !GetStatus(STATUS_REFLEXIVE_MOVE) && !GetIsNeutral() &&
                  (m_pCombatAI->GetIsMoving(TRUE) || m_nCutsceneMove != -1))
