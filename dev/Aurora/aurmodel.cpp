@@ -1724,7 +1724,7 @@ bool Gob::ShouldWeCheckVisibilityHACK()
            !IsAlternateShadowCaster() && !IsAllRooms();
 }
 // PC 0x005A1830
-int Gob::ISRShouldTestVisibility()
+bool Gob::ISRShouldTestVisibility()
 {
     return GetObjectFlags(GOB_FLAG_TEST_VISIBILITY) && ShouldWeCheckVisibilityHACK() && m_pModel && !IsSelector();
 }
@@ -1749,7 +1749,7 @@ void Gob::ISRRender(Scene* pScene)
     m_vPreviousPosition = m_vPosition;
 }
 // PC 0x005A19C0
-int Gob::ISRIsEffect()
+bool Gob::ISRIsEffect()
 {
     return m_pModel && m_pModel->m_Classification.m_bEmitterBounds;
 }

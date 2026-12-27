@@ -448,11 +448,11 @@ class ISortedRenderable
 public:
     virtual ~ISortedRenderable() {}
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance) = 0;
-    virtual int ISRShouldTestVisibility() = 0;
+    virtual bool ISRShouldTestVisibility() = 0;
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum) = 0;
     virtual void ISRRender(Scene* pScene) = 0;
     virtual void ISRDoPostRendering() = 0;
-    virtual int ISRIsEffect() = 0;
+    virtual bool ISRIsEffect() = 0;
     virtual bool ISRIsTransparent() = 0;
     virtual float ISRGetDistance() = 0;
     virtual bool ISRIsGob() { return false; }
@@ -464,11 +464,11 @@ public:
     RenderParticle();
     virtual ~RenderParticle() {}
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
-    virtual int ISRShouldTestVisibility() { return 0; }
+    virtual bool ISRShouldTestVisibility() { return false; }
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering() {}
-    virtual int ISRIsEffect() { return 0; }
+    virtual bool ISRIsEffect() { return false; }
     virtual bool ISRIsTransparent() { return true; }
     virtual float ISRGetDistance();
     void GetSphere(Vector& vCenter, float& fRadius) const;
@@ -581,7 +581,7 @@ public:
 
     // PC 0x00635280
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance) { DoPreRendering(pScene, fDistance); }
-    virtual int ISRShouldTestVisibility() { return 0; }
+    virtual bool ISRShouldTestVisibility() { return false; }
     // PC 0x006329F0
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
     {
@@ -591,7 +591,7 @@ public:
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering() {}
     // PC 0x00632AB0
-    virtual int ISRIsEffect();
+    virtual bool ISRIsEffect();
     virtual bool ISRIsTransparent() { return true; }
     // PC 0x00632AC0
     virtual float ISRGetDistance();

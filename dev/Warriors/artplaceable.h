@@ -157,7 +157,7 @@ public:
     virtual CGameObject_Effects* GetCGameObject_Effects();
     virtual const CExoLocString& GetFullName();
     virtual CGameObject_AI* GetCGameObject_AI();
-    virtual BOOL HasCollisionVolume();
+    virtual bool HasCollisionVolume();
     virtual CAnimBase* GetAnimBase();
     virtual CResRef* GetScript(int nScript);
     virtual void Update();

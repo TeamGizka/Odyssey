@@ -117,7 +117,7 @@ public:
     virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual unsigned long GetAnimModFlags();
     virtual unsigned long GetAnimGroupsBlocked();
-    virtual BOOL HasCollisionVolume() { return m_pCdFighter != NULL; }
+    virtual bool HasCollisionVolume() { return m_pCdFighter != NULL; }
     virtual float GetPersonalSpace() { return m_fPersonalSpace; }
 
     virtual unsigned long GetHealthBase();

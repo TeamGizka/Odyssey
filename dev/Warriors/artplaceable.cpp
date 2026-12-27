@@ -1006,7 +1006,7 @@ CGameObject_AI* CArtPlaceable::GetCGameObject_AI()
 }
 
 // PC 0x004AAFE0
-BOOL CArtPlaceable::HasCollisionVolume()
+bool CArtPlaceable::HasCollisionVolume()
 {
     return m_pCdTree != NULL;
 }

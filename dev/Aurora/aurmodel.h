@@ -1561,11 +1561,11 @@ public:
     virtual float GetLODDistance();
 
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
-    virtual int ISRShouldTestVisibility();
+    virtual bool ISRShouldTestVisibility();
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering() {}
-    virtual int ISRIsEffect();
+    virtual bool ISRIsEffect();
     virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
     virtual bool ISRIsGob() { return true; }

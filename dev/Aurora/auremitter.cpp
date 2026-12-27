@@ -1017,9 +1017,9 @@ void RenderParticle::GetSphere(Vector& vCenter, float& fRadius) const
     fRadius = __max(fRadius, fDistance);
 }
 // PC 0x00632AB0
-int PartEmitter::ISRIsEffect()
+bool PartEmitter::ISRIsEffect()
 {
-    return ((Model*)m_pNode->m_pModel)->m_Classification.m_bEmitterBounds;
+    return ((Model*)m_pNode->m_pModel)->m_Classification.m_bEmitterBounds != 0;
 }
 // PC 0x00632AC0
 float PartEmitter::ISRGetDistance()

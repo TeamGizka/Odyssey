@@ -154,7 +154,7 @@ public:
     virtual CAnimBase* GetAnimBase() { return NULL; }
     virtual unsigned long GetAnimModFlags() { return 0; }
     virtual unsigned long GetAnimGroupsBlocked() { return 0; }
-    virtual BOOL HasCollisionVolume() { return FALSE; }
+    virtual bool HasCollisionVolume() { return false; }
     virtual float GetPersonalSpace() { return 0.1f; }
 
     void SetParents();
