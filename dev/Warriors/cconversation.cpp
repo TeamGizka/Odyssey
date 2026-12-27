@@ -1057,6 +1057,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     }
 
 
+    int nConversationNumber = m_nConversationNumber;
     unsigned long nReplies = 1;
     for (unsigned long i = 0; i < m_pEntries[m_nCurrentEntry].m_nReplies; i++)
     {
@@ -1066,12 +1067,11 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
             pReplyIndices[nReplies++] = i;
         }
     }
-    m_nConversationNumber = m_nConversationNumber;
+    m_nConversationNumber = nConversationNumber;
 
-    BOOL bNoReplies = (nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty()));
 
     BOOL bResult;
-    if (m_oidPlayer != OBJECT_INVALID && !bNoReplies)
+    if (m_oidPlayer != OBJECT_INVALID && !(nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty())))
     {
         if (m_bAutoFace)
         {
@@ -1080,10 +1080,10 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
             {
                 pObject->SetLockOrientationToObject(m_oidListener);
             }
-            pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
-            if (pObject && !pObject->GetAnimationLocked() && pObject->IsActive())
+            CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
+            if (pListener && !pListener->GetAnimationLocked() && pListener->IsActive())
             {
-                pObject->SetLockOrientationToObject(m_oidSpeaker);
+                pListener->SetLockOrientationToObject(m_oidSpeaker);
             }
         }
 
