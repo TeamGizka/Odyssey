@@ -40,7 +40,7 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
         return FALSE;
     }
 
-    int bLoaded = LoadAmpFileToArrays(cResRef, nRed, nGreen, nBlue);
+    BOOL bLoaded = LoadAmpFileToArrays(cResRef, nRed, nGreen, nBlue);
     if (bLoaded)
     {
         m_fBlendTimes[m_nNumEffects] = fBlendTime;

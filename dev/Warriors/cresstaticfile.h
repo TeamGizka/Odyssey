@@ -16,7 +16,7 @@ class CResStaticFile : public CResGFF
 {
 public:
     virtual void* Demand();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceServiced();
     virtual int Release();
     virtual BOOL ParseFile(void* pData);
 };

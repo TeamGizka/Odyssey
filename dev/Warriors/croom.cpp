@@ -134,7 +134,7 @@ int CRoom::LoadWalkMesh()
 }
 
 // PC 0x00467CF0
-int CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
     BOOL bResult = FALSE;
     if (m_pWalkMeshRoom != m_pAuroraRoom && m_pWalkMesh->CheckAABBAll(vStart, vEnd, hitInfo))
@@ -145,8 +145,8 @@ int CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hit
 }
 
 // PC 0x00467D50
-int CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
-                             BOOL bWalkable, BOOL bDrivable)
+BOOL CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
+                              BOOL bWalkable, BOOL bDrivable)
 {
     BOOL bResult = FALSE;
     if (m_pWalkMeshRoom != m_pAuroraRoom)
@@ -172,9 +172,9 @@ int CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo
 }
 
 // PC 0x00467DE0
-int CRoom::NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
-                                const float& fMinHeight, const float& fMaxHeight,
-                                const float& fRadius, CWalkHitInfo* pHitInfo)
+BOOL CRoom::NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
+                                 const float& fMinHeight, const float& fMaxHeight,
+                                 const float& fRadius, CWalkHitInfo* pHitInfo)
 {
     return m_pWalkMesh->NoNonWalkPolysAABB(vStart, vEnd, fRadius, pHitInfo);
 }

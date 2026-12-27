@@ -10,12 +10,12 @@ CResMDL::CResMDL()
 CResMDL::~CResMDL()
 {
 }
-int CResMDL::OnResourceFreed()
+BOOL CResMDL::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMDLSize = 0;
     m_pMDLData = NULL;
-    return 1;
+    return TRUE;
 }
 unsigned char* CResMDL::GetMDLDataPtr()
 {
@@ -25,25 +25,25 @@ unsigned int CResMDL::GetMDLSize()
 {
     return m_nMDLSize;
 }
-int CResMDL::IsLoaded()
+BOOL CResMDL::IsLoaded()
 {
     return m_bServiced;
 }
-int CResMDL::OnResourceServiced()
+BOOL CResMDL::OnResourceServiced()
 {
     unsigned char* pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bServiced != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nMDLSize = m_nSize;
     m_pMDLData = pData;
     m_bServiced = 1;
-    return 1;
+    return TRUE;
 }

@@ -16,7 +16,7 @@ BOOL CResStaticFile::ParseFile(void* pData)
 }
 
 // PC 0x004A7130
-int CResStaticFile::OnResourceServiced()
+BOOL CResStaticFile::OnResourceServiced()
 {
     if (m_pResource == NULL)
         return FALSE;

@@ -21,21 +21,21 @@ CResTGA::~CResTGA()
 }
 
 // PC 0x0065FC80
-int CResTGA::GetTGAAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
+BOOL CResTGA::GetTGAAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth)
 {
     if (m_pHeader == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     *pnWidth = m_pHeader->nWidth;
     *pnHeight = m_pHeader->nHeight;
     *pnDepth = m_pHeader->nBitsPerPixel;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x0065FCE0
-int CResTGA::OnResourceFreed()
+BOOL CResTGA::OnResourceFreed()
 {
     if (m_bDataOwned && m_pTGAData)
     {
@@ -51,17 +51,17 @@ int CResTGA::OnResourceFreed()
     m_pColorMap = NULL;
     m_pTGAData = NULL;
     m_pHeader = NULL;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x0065FD20
-int CResTGA::ReadColorMappedRLETGA()
+BOOL CResTGA::ReadColorMappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
     if (m_pTGAData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned int nRead = 0;
@@ -97,50 +97,50 @@ int CResTGA::ReadColorMappedRLETGA()
     }
 
     m_bDataOwned = TRUE;
-    return 1;
+    return TRUE;
 Overrun:
     delete[] m_pTGAData;
     m_pTGAData = pSource;
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00660010
-int CResTGA::OnResourceServiced()
+BOOL CResTGA::OnResourceServiced()
 {
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bLoaded != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     if (m_pHeader != NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pTGAData != NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pColorMap != NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_nSize < 18)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
     m_pHeader = (TGAHeader*) m_pResource;
     unsigned short nMapLength = m_pHeader->nColorMapLength;
     if (m_nSize < m_pHeader->nIDLength + nMapLength * (m_pHeader->nColorMapDepth >> 3) + 18)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
     m_pColorMap = (unsigned char*) m_pResource + m_pHeader->nIDLength + 18;
     BOOL bResult;
@@ -183,20 +183,20 @@ int CResTGA::OnResourceServiced()
     if (!bResult)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
     m_bLoaded = 1;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x0065FDE0
-int CResTGA::ReadUnmappedRLETGA()
+BOOL CResTGA::ReadUnmappedRLETGA()
 {
     unsigned char* pSource = m_pTGAData;
     m_pTGAData = new unsigned char[m_nDataSize + 10];
     if (m_pTGAData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     unsigned int nRead = 0;
@@ -297,15 +297,15 @@ int CResTGA::ReadUnmappedRLETGA()
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 
     m_bDataOwned = TRUE;
-    return 1;
+    return TRUE;
 Overrun:
     delete[] m_pTGAData;
     m_pTGAData = pSource;
-    return 0;
+    return FALSE;
 }
 
 // PC 0x0065FCC0
@@ -321,14 +321,14 @@ unsigned int CResTGA::GetTGASize()
 }
 
 
-int CResTGA::CopyTGAData(unsigned char* pTGAData)
+BOOL CResTGA::CopyTGAData(unsigned char* pTGAData)
 {
     if (m_bLoaded == 0)
     {
-        return 0;
+        return FALSE;
     }
     memcpy(pTGAData, m_pTGAData, m_nDataSize);
-    return 1;
+    return TRUE;
 }
 
 unsigned char* CResTGA::GetTGAColorMapPtr()
@@ -341,17 +341,17 @@ TGAHeader* CResTGA::GetTGAHeaderPtr()
     return m_pHeader;
 }
 
-int CResTGA::IsColorMapped()
+BOOL CResTGA::IsColorMapped()
 {
     return m_bColorMapped;
 }
 
-int CResTGA::IsCompressed()
+BOOL CResTGA::IsCompressed()
 {
     return m_bCompressed;
 }
 
-int CResTGA::IsLoaded()
+BOOL CResTGA::IsLoaded()
 {
     return m_bLoaded;
 }

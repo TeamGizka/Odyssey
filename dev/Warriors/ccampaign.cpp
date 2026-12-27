@@ -6177,7 +6177,7 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 //
 
 // PC 0x0042BA90
-int CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
+BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
 {
     CResStruct cPlayerStruct;
     CExoString sPath;
@@ -6331,7 +6331,7 @@ int CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
 }
 
 // PC 0x00425AA0
-int CCampaign::ExportPlayer(CExoString& sFileName)
+BOOL CCampaign::ExportPlayer(CExoString& sFileName)
 {
     CResGFF cGFF;
     CExoString sFullName;

@@ -38,8 +38,8 @@ public:
     CResWOK();
     virtual ~CResWOK();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
     unsigned char* GetWOKDataPtr();
     unsigned long GetWOKSize();

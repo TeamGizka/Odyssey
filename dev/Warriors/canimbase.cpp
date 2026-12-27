@@ -53,7 +53,7 @@ Gob* CAnimBase::GetModel(unsigned char nSlot)
 }
 
 // PC 0x004FEEA0
-int CAnimBase::LoadModel(CResRef cResRef, unsigned char nType)
+BOOL CAnimBase::LoadModel(CResRef cResRef, unsigned char nType)
 {
     char szModel[20];
 
@@ -133,7 +133,7 @@ void CAnimBase::LoadModelAnimState(CReplayAnimState* pState)
 }
 
 // PC 0x004FF1E0
-int CAnimBase::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
+BOOL CAnimBase::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
 {
     char sNewName[20];
     char sOldName[20];
@@ -155,7 +155,7 @@ int CAnimBase::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned ch
 }
 
 // PC 0x004FF290
-int CAnimBase::RestoreTexture()
+BOOL CAnimBase::RestoreTexture()
 {
     if (m_pModel == NULL)
     {
@@ -202,7 +202,7 @@ BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop
 }
 
 // PC 0x004FF3F0
-int CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend)
+BOOL CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend)
 {
     if (nBlend != 0xFF)
     {
@@ -212,7 +212,7 @@ int CAnimBase::SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop,
 }
 
 // PC 0x004FF410
-int CAnimBase::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop)
+BOOL CAnimBase::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop)
 {
     CExoString sName = "talk";
     if (bLoop)
@@ -235,7 +235,7 @@ int CAnimBase::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, f
 }
 
 // PC 0x004FF500
-int CAnimBase::SetOrientation(Vector vOrientation)
+BOOL CAnimBase::SetOrientation(Vector vOrientation)
 {
     if (m_pModel == NULL)
     {
@@ -252,7 +252,7 @@ int CAnimBase::SetOrientation(Vector vOrientation)
 }
 
 // PC 0x004FF5B0
-int CAnimBase::SetOrientation(const Quaternion& qOrientation)
+BOOL CAnimBase::SetOrientation(const Quaternion& qOrientation)
 {
     if (m_pModel == NULL)
     {
@@ -263,7 +263,7 @@ int CAnimBase::SetOrientation(const Quaternion& qOrientation)
 }
 
 // PC 0x004FF610
-int CAnimBase::SetPosition(Vector vPosition, BOOL bHeightCheck)
+BOOL CAnimBase::SetPosition(Vector vPosition, BOOL bHeightCheck)
 {
     if (m_pModel == NULL)
     {
@@ -274,7 +274,7 @@ int CAnimBase::SetPosition(Vector vPosition, BOOL bHeightCheck)
 }
 
 // PC 0x004FF670
-int CAnimBase::SetPositionFar(Vector& vPosition)
+BOOL CAnimBase::SetPositionFar(Vector& vPosition)
 {
     if (m_pModel == NULL)
     {
@@ -285,7 +285,7 @@ int CAnimBase::SetPositionFar(Vector& vPosition)
 }
 
 // PC 0x004FF6C0
-int CAnimBase::SetOrientationFar(Vector vOrientation)
+BOOL CAnimBase::SetOrientationFar(Vector vOrientation)
 {
     if (m_pModel == NULL)
     {
@@ -333,7 +333,7 @@ void CAnimBase::UnloadModel(unsigned char nSlot)
 }
 
 // PC 0x004FF850
-int CAnimBase::Hilite(Vector vColor, BOOL bLock)
+BOOL CAnimBase::Hilite(Vector vColor, BOOL bLock)
 {
     if (m_pModel == NULL)
     {
@@ -354,7 +354,7 @@ int CAnimBase::Hilite(Vector vColor, BOOL bLock)
 }
 
 // PC 0x004FF8E0
-int CAnimBase::UnHilite(BOOL bLock)
+BOOL CAnimBase::UnHilite(BOOL bLock)
 {
     if (m_pModel == NULL)
     {
@@ -391,7 +391,7 @@ void CAnimBase::UnlockHilite()
 }
 
 // PC 0x004FFA20
-int CAnimBase::SetAlpha(float fAlpha)
+BOOL CAnimBase::SetAlpha(float fAlpha)
 {
     if (m_pModel == NULL)
     {
@@ -403,7 +403,7 @@ int CAnimBase::SetAlpha(float fAlpha)
 }
 
 // PC 0x004FFA70
-int CAnimBase::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
+BOOL CAnimBase::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
 {
     char szTexture[20];
 
@@ -429,7 +429,7 @@ int CAnimBase::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nMo
 }
 
 // PC 0x004FFB00
-int CAnimBase::RestoreEnvMap()
+BOOL CAnimBase::RestoreEnvMap()
 {
     if (m_pModel == NULL)
     {
@@ -467,7 +467,7 @@ void CAnimBase::DisableDistortion()
 }
 
 // PC 0x004FFBB0
-int CAnimBase::EnableBumpedOutShell(const CResRef& cShell, float fScale)
+BOOL CAnimBase::EnableBumpedOutShell(const CResRef& cShell, float fScale)
 {
     char szTexture[20];
 
@@ -482,7 +482,7 @@ int CAnimBase::EnableBumpedOutShell(const CResRef& cShell, float fScale)
 }
 
 // PC 0x004FFC20
-int CAnimBase::DisableBumpedOutShell()
+BOOL CAnimBase::DisableBumpedOutShell()
 {
     if (m_pModel == NULL)
     {

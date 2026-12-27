@@ -1560,7 +1560,7 @@ void CPanelStyleLevelUp::SetDescription(int nColumn, int nRow)
 }
 
 // PC 0x00587540
-int CPanelStyleLevelUp::CanToggleState(unsigned int& nStrRef)
+BOOL CPanelStyleLevelUp::CanToggleState(unsigned int& nStrRef)
 {
     int nColumn = m_nColumn;
     int nLevel = m_nRow + 1;

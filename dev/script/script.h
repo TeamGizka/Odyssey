@@ -114,14 +114,14 @@ public:
     void AddToTopOfStack(int nType);
     void ModifyIntegerAtLocation(int nLocation, int nValue);
     void AssignLocationToLocation(int nSource, int nDestination);
-    int SaveStack(CResGFF* pGFF, CResStruct* pStruct);
+    BOOL SaveStack(CResGFF* pGFF, CResStruct* pStruct);
     void ClearStack();
     void InitializeStack();
     int GetBasePointer();
     void SetBasePointer(int nBasePointer);
     int GetStackPointer();
     void SetStackPointer(int nStackPointer);
-    int LoadStack(CResGFF* pGFF, CResStruct* pStruct);
+    BOOL LoadStack(CResGFF* pGFF, CResStruct* pStruct);
     void CopyFromStack(CVirtualMachineStack* pStack, int nStackSize,
                        int nBaseSize);
 };
@@ -398,48 +398,48 @@ public:
 
     void InitializeScript(CVirtualMachineScript* pScript, char* pCode,
                           int nCodeSize);
-    int DeleteScript(CVirtualMachineScript* pScript);
-    int PopInstructionPtr(int* pnInstructionPtr);
-    int PushInstructionPtr(int nInstructionPtr);
+    BOOL DeleteScript(CVirtualMachineScript* pScript);
+    BOOL PopInstructionPtr(int* pnInstructionPtr);
+    BOOL PushInstructionPtr(int nInstructionPtr);
     int ReadScriptFile(CExoString* psScript);
     int SetUpScriptSituation(CVirtualMachineScript* pScript);
     void Debugger(int* pnInstructionPtr);
     void Test_RunAllScriptsInDirectory(CExoString& sDirectory);
 
-    int RunScript(CExoString* psScript, unsigned int nObjectId,
-                  BOOL bValidObjectRunScript);
-    int RunScriptSituation(CVirtualMachineScript* pScript,
-                           unsigned int nObjectId, BOOL bOneInstruction);
-    int GetRunScriptReturnValue(int* pnType, void** ppValue);
+    BOOL RunScript(CExoString* psScript, unsigned int nObjectId,
+                   BOOL bValidObjectRunScript);
+    BOOL RunScriptSituation(CVirtualMachineScript* pScript,
+                            unsigned int nObjectId, BOOL bOneInstruction);
+    BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     void SetDebugGUIFlag(BOOL bValue);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
-    int StackPopInteger(int* pnValue);
-    int StackPushInteger(int nValue);
-    int StackPopFloat(float* pfValue);
-    int StackPushFloat(float fValue);
-    int StackPopVector(Vector* pvValue);
-    int StackPushVector(Vector vValue);
-    int StackPopString(CExoString* psValue);
-    int StackPushString(const CExoString& sValue);
-    int StackPopEngineStructure(int nType, void** ppValue);
-    int StackPushEngineStructure(int nType, void* pValue);
-    int StackPopObject(unsigned int* pnValue);
-    int StackPushObject(unsigned int nValue);
-    int StackPopCommand_Internal(CVirtualMachineScript** ppCommand);
-    int StackPopCommand(void** ppCommand)
+    BOOL StackPopInteger(int* pnValue);
+    BOOL StackPushInteger(int nValue);
+    BOOL StackPopFloat(float* pfValue);
+    BOOL StackPushFloat(float fValue);
+    BOOL StackPopVector(Vector* pvValue);
+    BOOL StackPushVector(Vector vValue);
+    BOOL StackPopString(CExoString* psValue);
+    BOOL StackPushString(const CExoString& sValue);
+    BOOL StackPopEngineStructure(int nType, void** ppValue);
+    BOOL StackPushEngineStructure(int nType, void* pValue);
+    BOOL StackPopObject(unsigned int* pnValue);
+    BOOL StackPushObject(unsigned int nValue);
+    BOOL StackPopCommand_Internal(CVirtualMachineScript** ppCommand);
+    BOOL StackPopCommand(void** ppCommand)
     {
         return StackPopCommand_Internal((CVirtualMachineScript**)ppCommand);
     }
-    int SaveScriptSituation_Internal(CVirtualMachineScript* pScript,
-                                     CResGFF* pGFF, CResStruct* pStruct);
-    int SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct)
+    BOOL SaveScriptSituation_Internal(CVirtualMachineScript* pScript,
+                                      CResGFF* pGFF, CResStruct* pStruct);
+    BOOL SaveScriptSituation(void* pScript, CResGFF* pGFF, CResStruct* pStruct)
     {
         return SaveScriptSituation_Internal((CVirtualMachineScript*)pScript,
                                             pGFF, pStruct);
     }
-    int LoadScriptSituation_Internal(CVirtualMachineScript** ppScript,
-                                     CResGFF* pGFF, CResStruct* pStruct);
-    int LoadScriptSituation(void** ppScript, CResGFF* pGFF, CResStruct* pStruct)
+    BOOL LoadScriptSituation_Internal(CVirtualMachineScript** ppScript,
+                                      CResGFF* pGFF, CResStruct* pStruct);
+    BOOL LoadScriptSituation(void** ppScript, CResGFF* pGFF, CResStruct* pStruct)
     {
         return LoadScriptSituation_Internal((CVirtualMachineScript**)ppScript,
                                             pGFF, pStruct);

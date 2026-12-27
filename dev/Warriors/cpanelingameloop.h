@@ -62,7 +62,7 @@ public:
     void MoveAndShowTabName(int nTab);
     void LockCurrentPage(BOOL bLock);
     static void SetCurrentTab(int nTab);
-    int GetIndexOfPage(unsigned long nStrRef);
+    int GetIndexOfPage(STRREF nStrRef);
     void SetUpJournalPulse();
     void OnMouseMove(CGuiControl* pControl, long nParam);
     void Shutdown();

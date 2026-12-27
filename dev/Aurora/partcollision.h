@@ -101,7 +101,7 @@ public:
     float GetClothRadius() const;
     int SetState(char nState);
     int AddState(char nState);
-    int Intersect(PartCollision* pOther, float fRadius, float fOtherRadius);
+    BOOL Intersect(PartCollision* pOther, float fRadius, float fOtherRadius);
 
     Vector CalculateMedialToMedialIntersectionWithEdge(const Vector& vFrom,
                                                              const Vector& vTo,

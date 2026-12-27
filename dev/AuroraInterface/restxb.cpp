@@ -77,7 +77,7 @@ int CResTXB::GetTXBSize()
     }
 }
 // PC 0x0064FAB0
-int CResTXB::OnResourceFreed()
+BOOL CResTXB::OnResourceFreed()
 {
     m_bCompressed = 0;
     m_bServiced = 0;
@@ -87,7 +87,7 @@ int CResTXB::OnResourceFreed()
     m_pData = NULL;
     m_pHeader = NULL;
     m_pEnd = NULL;
-    return 1;
+    return TRUE;
 }
 //
 //
@@ -255,26 +255,26 @@ int CResTXB::OnResourceFreed()
 //
 //
 // PC 0x0064FAD0
-int CResTXB::OnResourceServiced()
+BOOL CResTXB::OnResourceServiced()
 {
     TXBHeader* pTXB;
 
     pTXB = (TXBHeader*)m_pResource;
     if (pTXB == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_bServiced != 0)
     {
-        return 1;
+        return TRUE;
     }
     if (m_pHeader != NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pData != NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     m_pHeader = pTXB;
@@ -294,7 +294,7 @@ int CResTXB::OnResourceServiced()
     m_pEnd = m_pData + m_pHeader->m_nDataSize;
     m_nRemainingSize = m_nSize - m_pHeader->m_nDataSize - sizeof(TXBHeader);
     m_bServiced = 1;
-    return 1;
+    return TRUE;
 }
 TXBHeader* CResTXB::GetTXBHeaderPtr()
 {

@@ -16,28 +16,28 @@ CRes2DA::~CRes2DA()
 }
 
 // PC 0x0065E610
-int CRes2DA::OnResourceFreed()
+BOOL CRes2DA::OnResourceFreed()
 {
     m_bLoaded = 0;
     m_n2DASize = 0;
     m_p2DAData = NULL;
     m_p2DAHeader = 0;
     m_bPacked = FALSE;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x0065E630
-int CRes2DA::OnResourceServiced()
+BOOL CRes2DA::OnResourceServiced()
 {
     unsigned int* pData = (unsigned int*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bLoaded != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     m_n2DASize = m_nSize - 8;
@@ -45,7 +45,7 @@ int CRes2DA::OnResourceServiced()
     if (pData[0] != 0x20414432)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
 
     if (pData[1] == 0x622E3256)
@@ -55,12 +55,12 @@ int CRes2DA::OnResourceServiced()
     else if (pData[1] != 0x302E3256)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
 
     m_p2DAData = pData + 2;
     m_bLoaded = 1;
-    return 1;
+    return TRUE;
 }
 
 
@@ -79,7 +79,7 @@ unsigned int CRes2DA::Get2DASize()
     return m_n2DASize;
 }
 
-int CRes2DA::IsLoaded()
+BOOL CRes2DA::IsLoaded()
 {
     return m_bLoaded;
 }

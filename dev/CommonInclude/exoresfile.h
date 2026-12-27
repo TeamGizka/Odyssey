@@ -15,20 +15,20 @@ public:
     virtual ~CExoPackedFile();
 
     virtual void AddRefCount() = 0;
-    virtual int CloseFile() = 0;
+    virtual BOOL CloseFile() = 0;
     virtual void DeleteRefCount() = 0;
     virtual CExoFile* GetFile();
     virtual unsigned int GetResourceSize(unsigned int nId) = 0;
-    virtual int Initialize() = 0;
-    virtual int OpenFile() = 0;
+    virtual BOOL Initialize() = 0;
+    virtual BOOL OpenFile() = 0;
     virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
                                       unsigned int nSize,
                                       unsigned int nOffset) = 0;
     virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
                                    unsigned int nSize,
                                    unsigned int nOffset) = 0;
-    virtual int LoadHeader() = 0;
-    virtual int UnloadHeader() = 0;
+    virtual BOOL LoadHeader() = 0;
+    virtual BOOL UnloadHeader() = 0;
 
     CExoString m_sFileName;
     unsigned short m_wDrives;
@@ -64,18 +64,18 @@ public:
     virtual ~CExoResFile();
 
     virtual void AddRefCount();
-    virtual int CloseFile();
+    virtual BOOL CloseFile();
     virtual void DeleteRefCount();
     virtual unsigned int GetResourceSize(unsigned int nId);
-    virtual int Initialize();
-    virtual int OpenFile();
+    virtual BOOL Initialize();
+    virtual BOOL OpenFile();
     virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
                                       unsigned int nSize,
                                       unsigned int nOffset);
     virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
                                    unsigned int nSize, unsigned int nOffset);
-    virtual int LoadHeader();
-    virtual int UnloadHeader();
+    virtual BOOL LoadHeader();
+    virtual BOOL UnloadHeader();
 
     CExoResFileHeader* m_pBiffHeader;
     CExoResFileEntry* m_pBiffVarResEntry;

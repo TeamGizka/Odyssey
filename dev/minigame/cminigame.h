@@ -48,7 +48,7 @@ public:
     }
 
     int m_nPercent;                         // +0
-    unsigned long m_nStrRef;                // +4
+    STRREF m_nStrRef;                       // +4
 };
 
 #define MG_NUM_RIMS                     64

@@ -1620,7 +1620,7 @@ CProjectile::~CProjectile()
 }
 
 // PC 0x004F7300
-int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed)
+BOOL CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed)
 {
     m_nBehavior = nBehavior;
     CExoString sModel;

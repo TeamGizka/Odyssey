@@ -181,7 +181,7 @@ public:
     int GetBehavior() { return m_nBehavior; }
     // PC 0x004F6A10
     void AddBehavior(CProjectileBehavior* pBehavior) { m_lstBehaviors.Add(pBehavior); }
-    int ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
+    BOOL ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
     int ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId& oidOwner, Vector vStart, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
 
     CGameObject_Positional m_cPositional;   // +64

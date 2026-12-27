@@ -46,7 +46,7 @@ void CAnimBaseHead::AttachToScene(CAurScene* pScene)
 }
 
 // PC 0x00500060
-int CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
+BOOL CAnimBaseHead::LoadModel(CResRef cResRef, unsigned char nType)
 {
     char szModel[20];
 
@@ -219,7 +219,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
 }
 
 // PC 0x005009B0
-int CAnimBaseHead::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
+BOOL CAnimBaseHead::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
 {
     char sOldName[20];
     char sNewName[20];
@@ -245,7 +245,7 @@ int CAnimBaseHead::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigne
 }
 
 // PC 0x00500AC0
-int CAnimBaseHead::RestoreTexture()
+BOOL CAnimBaseHead::RestoreTexture()
 {
     if (m_pHeadModel == NULL)
     {
@@ -271,7 +271,7 @@ void CAnimBaseHead::UnloadModel(unsigned char nSlot)
 }
 
 // PC 0x00500B70
-int CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
+BOOL CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel)
 {
     char szTexture[20];
 
@@ -301,7 +301,7 @@ int CAnimBaseHead::SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char
 }
 
 // PC 0x00500C60
-int CAnimBaseHead::RestoreEnvMap()
+BOOL CAnimBaseHead::RestoreEnvMap()
 {
     if (m_pHeadModel == NULL)
     {
@@ -321,7 +321,7 @@ int CAnimBaseHead::RestoreEnvMap()
 }
 
 // PC 0x00500CD0
-int CAnimBaseHead::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop)
+BOOL CAnimBaseHead::SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop)
 {
     CExoString sName = "talk";
     if (bLoop)
@@ -374,7 +374,7 @@ void CAnimBaseHead::DisableDistortion()
 }
 
 // PC 0x00500E70
-int CAnimBaseHead::EnableBumpedOutShell(const CResRef& cShell, float fScale)
+BOOL CAnimBaseHead::EnableBumpedOutShell(const CResRef& cShell, float fScale)
 {
     char szTexture[20];
 
@@ -388,7 +388,7 @@ int CAnimBaseHead::EnableBumpedOutShell(const CResRef& cShell, float fScale)
 }
 
 // PC 0x00500EE0
-int CAnimBaseHead::DisableBumpedOutShell()
+BOOL CAnimBaseHead::DisableBumpedOutShell()
 {
     if (m_pHeadModel == NULL)
     {

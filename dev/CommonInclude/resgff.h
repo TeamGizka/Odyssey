@@ -102,8 +102,8 @@ public:
     CResGFF(RESTYPE nResType, char* szFileType, const CResRef& cResRef);
     virtual ~CResGFF();
 
-    virtual int OnResourceFreed();
-    virtual int OnResourceServiced();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
 
     void ReleaseResource();
     CResGFFStruct* GetStruct(CResStruct* pStructure)
@@ -136,11 +136,11 @@ public:
     int GetFileData(char* szFileName);
     int GetElementType(CResStruct* pStructure);
     unsigned int GetFieldCount(CResStruct* pStructure);
-    int GetTopLevelStruct(CResStruct* pStructure);
-    int CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType);
-    int WriteGFFData(CExoFile& file, unsigned int& nSize);
-    int WriteGFFFile(char* szFileName);
-    int WriteGFFToPointer(void** ppData, int& nSize);
+    BOOL GetTopLevelStruct(CResStruct* pStructure);
+    BOOL CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType);
+    BOOL WriteGFFData(CExoFile& file, unsigned int& nSize);
+    BOOL WriteGFFFile(char* szFileName);
+    BOOL WriteGFFToPointer(void** ppData, int& nSize);
     int GetTotalSize();
     unsigned int GetFieldByLabel(CResStruct* pStructure, char* szLabel);
     CResGFFField* AddField(CResStruct* pStructure, char* szLabel,
@@ -150,17 +150,17 @@ public:
     unsigned int GetFieldSize(CResStruct* pStructure, char* szLabel,
                                unsigned int nIndex);
 
-    int GetList(CResList* pList, CResStruct* pStructure, char* szLabel);
+    BOOL GetList(CResList* pList, CResStruct* pStructure, char* szLabel);
     unsigned int GetListCount(CResList* pList);
-    int GetListElement(CResStruct* pStructure, CResList* pList,
-                       unsigned int nIndex);
-    int GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
-                            char* szLabel);
-    int AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
-                          char* szLabel, unsigned int nStructType);
-    int AddList(CResList* pList, CResStruct* pStructure, char* szLabel);
-    int AddListElement(CResStruct* pStructure, CResList* pList,
-                       unsigned int nStructType);
+    BOOL GetListElement(CResStruct* pStructure, CResList* pList,
+                        unsigned int nIndex);
+    BOOL GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
+                             char* szLabel);
+    BOOL AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
+                           char* szLabel, unsigned int nStructType);
+    BOOL AddList(CResList* pList, CResStruct* pStructure, char* szLabel);
+    BOOL AddListElement(CResStruct* pStructure, CResList* pList,
+                        unsigned int nStructType);
 
     unsigned char ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
                                 int& bSuccess, unsigned char nDefault);
@@ -298,13 +298,13 @@ public:
     }
 
     void Pack(unsigned char nFlag, unsigned int nSize);
-    int WriteGFFFile(const CExoString& sFileName, RESTYPE nResType);
+    BOOL WriteGFFFile(const CExoString& sFileName, RESTYPE nResType);
     unsigned int ByteSwap(unsigned int nValue);
     unsigned __int64 ByteSwap64(unsigned __int64 nValue);
     char* GetLabel(CResStruct* pStructure, unsigned int nIndex);
     void* GetDataLayoutField(CResGFFField* pField, unsigned int& nSize);
     unsigned int GetFieldCount(CResGFFStruct* pStruct);
-    int IsDataInPlace(unsigned int nType);
+    BOOL IsDataInPlace(unsigned int nType);
     void GetGFFFileInfo(CExoString* psFileType, CExoString* psFileVersion);
     BOOL GetDataFromPointer(void* pData, int nDataSize);
     void SetFileType(char* szFileType);

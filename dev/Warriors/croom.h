@@ -38,12 +38,12 @@ public:
     void PlayLoopingAnimations();
     void StopLoopingAnimations();
     int LoadWalkMesh();
-    int CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
-    int CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
-                          BOOL bWalkable, BOOL bDrivable);
-    int NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
-                             const float& fMinHeight, const float& fMaxHeight,
-                             const float& fRadius, CWalkHitInfo* pHitInfo);
+    BOOL CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
+                           BOOL bWalkable, BOOL bDrivable);
+    BOOL NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
+                              const float& fMinHeight, const float& fMaxHeight,
+                              const float& fRadius, CWalkHitInfo* pHitInfo);
     void TransformToWorld();
     BOOL IsLoaded();
     BOOL IsLoading();

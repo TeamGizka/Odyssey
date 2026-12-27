@@ -18,29 +18,29 @@ unsigned int CResTXI::GetTXISize()
 {
     return m_nTXISize;
 }
-int CResTXI::IsLoaded()
+BOOL CResTXI::IsLoaded()
 {
     return m_bLoaded;
 }
-int CResTXI::OnResourceFreed()
+BOOL CResTXI::OnResourceFreed()
 {
     m_bLoaded = 0;
     m_nTXISize = 0;
     m_pTXIData = NULL;
-    return 1;
+    return TRUE;
 }
-int CResTXI::OnResourceServiced()
+BOOL CResTXI::OnResourceServiced()
 {
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_bLoaded != 0)
     {
-        return 1;
+        return TRUE;
     }
     m_nTXISize = m_nSize;
     m_pTXIData = (unsigned char*)m_pResource;
     m_bLoaded = 1;
-    return 1;
+    return TRUE;
 }

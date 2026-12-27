@@ -121,7 +121,7 @@ BOOL CAuroraProcessedTexture::ReadProcessedTextureHeader(int* pnWidth, int* pnHe
     {
         return FALSE;
     }
-    if (m_pRes->ReadRaw(sizeof(TXBHeader), pHeaderData) == 0)
+    if (!m_pRes->ReadRaw(sizeof(TXBHeader), pHeaderData))
     {
         return FALSE;
     }

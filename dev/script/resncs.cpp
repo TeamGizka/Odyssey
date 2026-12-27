@@ -22,12 +22,12 @@ unsigned int CResNCS::GetNCSSize()
     return m_nNCSSize;
 }
 
-int CResNCS::IsLoaded()
+BOOL CResNCS::IsLoaded()
 {
     return m_bLoaded;
 }
 
-int CResNCS::OnResourceFreed()
+BOOL CResNCS::OnResourceFreed()
 {
     m_bLoaded = FALSE;
     m_nNCSSize = 0;
@@ -35,7 +35,7 @@ int CResNCS::OnResourceFreed()
     return TRUE;
 }
 
-int CResNCS::OnResourceServiced()
+BOOL CResNCS::OnResourceServiced()
 {
     unsigned char* pData;
 

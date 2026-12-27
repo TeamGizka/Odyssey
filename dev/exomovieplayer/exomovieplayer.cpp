@@ -484,7 +484,7 @@ void CreateMovieResources(unsigned int nMovieWidth, unsigned int nMovieHeight)
     }
 }
 // PC 0x0067E590
-int CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
+BOOL CExoMoviePlayer::CheckRenderSubtitle(int nFrame)
 {
     if (m_nSubtitle < m_nNumSubtitles)
     {
@@ -699,7 +699,7 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     D3DRender::cm_lpd3dDevice->SetPixelShader(NULL);
 }
 // PC 0x0067F060
-int CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight)
+BOOL CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int nHeight)
 {
     if (!BinkWait(m_pBink))
     {
@@ -717,7 +717,7 @@ int CExoMoviePlayer::UpdateBink(BOOL bLoop, int nLeft, int nTop, int nWidth, int
 }
 
 // PC 0x0067F0E0
-int CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
+BOOL CExoMoviePlayer::RenderFrame(BOOL bLoop, int nLeft, int nTop, int nFrameWidth, int nFrameHeight)
 {
     if (m_bPlaying)
     {

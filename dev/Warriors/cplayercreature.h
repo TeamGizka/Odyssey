@@ -101,7 +101,7 @@ public:
     CResRef m_cTemplate;                    // +68
     int m_nPortraitType;                    // +84
     int m_nDescription;                     // +88
-    unsigned long m_nLockStrRef;            // +92
+    STRREF m_nLockStrRef;                   // +92
     unsigned char m_nSubtype;               // +96
     unsigned char m_pReserved97[3];         // +97, not named yet
     BOOL m_bLevelDataPending;                // +100, the level data waits for the end of the combat

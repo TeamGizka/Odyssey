@@ -42,41 +42,41 @@ class CAnimBase
 public:
     CAnimBase();
 
-    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
+    virtual BOOL SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
     // PC 0x004F5E10
     virtual ~CAnimBase() { UnloadModel(255); }
     virtual void AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
     virtual void LoadModelAnimState(CReplayAnimState* pState);
-    virtual int LoadModel(CResRef cResRef, unsigned char nType);
-    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
-    virtual int RestoreTexture();
+    virtual BOOL LoadModel(CResRef cResRef, unsigned char nType);
+    virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
+    virtual BOOL RestoreTexture();
     virtual float GetAnimationLength(unsigned short nAnimation);
     virtual char* GetAnimationName(unsigned short nAnimation);
     virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, float fBlend);
-    virtual int SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend);
-    virtual int SetOrientationFar(Vector vOrientation);
-    virtual int SetOrientation(Vector vOrientation);
-    virtual int SetPosition(Vector vPosition, BOOL bHeightCheck);
-    virtual int SetPositionFar(Vector& vPosition);
+    virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, BOOL bLoop, unsigned char nBlend);
+    virtual BOOL SetOrientationFar(Vector vOrientation);
+    virtual BOOL SetOrientation(Vector vOrientation);
+    virtual BOOL SetPosition(Vector vPosition, BOOL bHeightCheck);
+    virtual BOOL SetPositionFar(Vector& vPosition);
     virtual Vector GetPosition();
     virtual Vector GetOrientation();
     virtual void UnloadModel(unsigned char nSlot);
-    virtual int Hilite(Vector vColor, BOOL bLock);
-    virtual int UnHilite(BOOL bLock);
-    virtual int SetAlpha(float fAlpha);
+    virtual BOOL Hilite(Vector vColor, BOOL bLock);
+    virtual BOOL UnHilite(BOOL bLock);
+    virtual BOOL SetAlpha(float fAlpha);
     virtual void LockHilite();
     virtual void UnlockHilite();
-    virtual int SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
-    virtual int RestoreEnvMap();
-    virtual int EnableBumpedOutShell(const CResRef& cShell, float fScale);
-    virtual int DisableBumpedOutShell();
+    virtual BOOL SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
+    virtual BOOL RestoreEnvMap();
+    virtual BOOL EnableBumpedOutShell(const CResRef& cShell, float fScale);
+    virtual BOOL DisableBumpedOutShell();
     virtual void EnableDistortion();
     virtual void DisableDistortion();
     virtual void FadeAlpha(float fAlpha, float fTime);
 
-    int SetOrientation(const Quaternion& qOrientation);
+    BOOL SetOrientation(const Quaternion& qOrientation);
     void SetDecalTint(const Vector& vTint);
     BOOL IsAnimationPlaying(unsigned short nAnimation);
     CObjectId GetOwner() { return m_oidOwner; }
@@ -100,8 +100,8 @@ public:
 class CAnimBaseCreature : public CAnimBase
 {
 public:
-    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
-    virtual int Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot);
+    virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
+    virtual BOOL Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot);
     virtual int SetSpeedOrAccel(int nType, float fValue);
 
     float m_fReserved88;                    // +88, not named yet
@@ -127,7 +127,7 @@ public:
     CAnimBaseVisualEffect();
     virtual ~CAnimBaseVisualEffect();
 
-    virtual int LoadModel(CResRef cResRef, unsigned char nType);
+    virtual BOOL LoadModel(CResRef cResRef, unsigned char nType);
 };
 
 ///////////////////////////////////////////////////////////////////////////////

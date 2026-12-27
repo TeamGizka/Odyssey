@@ -22,7 +22,7 @@ public:
 
     void SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
     void FadeOutAndIn(float fFadeStart, float fFadeLength, Vector vColor);
-    int IsFadeDone();
+    BOOL IsFadeDone();
     void ResetFade();
 
     float m_fFadeStart;

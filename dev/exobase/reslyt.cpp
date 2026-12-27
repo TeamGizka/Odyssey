@@ -23,33 +23,33 @@ int CResLYT::GetLYTSize()
     return m_nLYTSize;
 }
 
-int CResLYT::IsLoaded()
+BOOL CResLYT::IsLoaded()
 {
     return m_bLoaded;
 }
 
-int CResLYT::OnResourceFreed()
+BOOL CResLYT::OnResourceFreed()
 {
     m_bLoaded = 0;
     m_nLYTSize = 0;
     m_pLYTData = NULL;
-    return 1;
+    return TRUE;
 }
 
-int CResLYT::OnResourceServiced()
+BOOL CResLYT::OnResourceServiced()
 {
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bLoaded != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nLYTSize = m_nSize;
     m_pLYTData = (unsigned char*)m_pResource;
     m_bLoaded = 1;
-    return 1;
+    return TRUE;
 }

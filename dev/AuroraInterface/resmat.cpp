@@ -35,27 +35,27 @@ int CResMAT::IsLoaded()
 {
     return m_bServiced;
 }
-int CResMAT::OnResourceFreed()
+BOOL CResMAT::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMATSize = 0;
     m_pMATData = NULL;
-    return 1;
+    return TRUE;
 }
-int CResMAT::OnResourceServiced()
+BOOL CResMAT::OnResourceServiced()
 {
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_bServiced != 0)
     {
-        return 1;
+        return TRUE;
     }
     m_nMATSize = m_nSize;
     m_pMATData = (unsigned char*)m_pResource;
     m_bServiced = 1;
-    return 1;
+    return TRUE;
 }
 unsigned char* CResMAB::GetMABDataPtr()
 {
@@ -69,25 +69,25 @@ int CResMAB::IsLoaded()
 {
     return m_bServiced;
 }
-int CResMAB::OnResourceFreed()
+BOOL CResMAB::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nMABSize = 0;
     m_pMABData = NULL;
-    return 1;
+    return TRUE;
 }
-int CResMAB::OnResourceServiced()
+BOOL CResMAB::OnResourceServiced()
 {
     if (m_pResource == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_bServiced != 0)
     {
-        return 1;
+        return TRUE;
     }
     m_nMABSize = m_nSize;
     m_pMABData = (unsigned char*)m_pResource;
     m_bServiced = 1;
-    return 1;
+    return TRUE;
 }

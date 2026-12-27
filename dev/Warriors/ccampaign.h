@@ -212,8 +212,8 @@ public:
     void CutsceneEnableAllTriggers(BOOL bEnable);
     void SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint);
     int PolymorphPlayerToHenchman(int nHenchman);
-    int ImportPlayer(CExoString& sFileName, int nPolymorph);
-    int ExportPlayer(CExoString& sFileName);
+    BOOL ImportPlayer(CExoString& sFileName, int nPolymorph);
+    BOOL ExportPlayer(CExoString& sFileName);
     void StopLastConversationVO(unsigned short nAnimation);
     int GetDialogShotConstraintMinLength();
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
@@ -264,7 +264,7 @@ public:
     int m_nReserved464;                     // +464, not named yet
     int m_nReserved468;                     // +468, not named yet
     float m_fLoadProgress;                  // +472
-    unsigned long m_nLoadErrorStrRef;       // +476, the message of a failed load
+    STRREF m_nLoadErrorStrRef;              // +476, the message of a failed load
     CPathEngine* m_pPathEngine;             // +480
     CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
     float m_fViewAngle;                     // +488, the camera's view angle before the cutscene

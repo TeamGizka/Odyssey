@@ -578,7 +578,7 @@ int PartCollisionLozenge::IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule
     return bIntersects;
 }
 // PC 0x005E3D80
-int PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherRadius)
+BOOL PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherRadius)
 {
     BOOL bResult = FALSE;
     if (pOther == NULL)

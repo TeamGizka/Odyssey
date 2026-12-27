@@ -52,7 +52,7 @@
 // One tab of the ring: its name, its label and images, and its page
 struct CInGameLoopTab
 {
-    unsigned long m_nStrRef;
+    STRREF m_nStrRef;
     CExoString m_sTag;
     CExoString m_sImage;
     CExoString m_sImageHilite;
@@ -950,7 +950,7 @@ void CPanelInGameLoop::SetCurrentTab(int nTab)
 }
 
 // PC 0x0052C510
-int CPanelInGameLoop::GetIndexOfPage(unsigned long nStrRef)
+int CPanelInGameLoop::GetIndexOfPage(STRREF nStrRef)
 {
     int nIndex = -1;
     for (int nTab = 0; nTab < g_nNumTabButtons; nTab++)

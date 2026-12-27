@@ -27,7 +27,7 @@ CAnimBaseVisualEffect::~CAnimBaseVisualEffect()
 }
 
 // PC 0x00501240
-int CAnimBaseVisualEffect::LoadModel(CResRef cResRef, unsigned char nType)
+BOOL CAnimBaseVisualEffect::LoadModel(CResRef cResRef, unsigned char nType)
 {
     char szModel[20];
 

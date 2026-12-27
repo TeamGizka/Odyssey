@@ -95,7 +95,7 @@ int CArtPlaceableMeshParser::LoadMeshText(CArtPlaceableMesh* pMesh, unsigned cha
 //
 //
 // PC 0x00404140
-int CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
+BOOL CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
 {
     int nLength;
     BOOL bSuccess = TRUE;

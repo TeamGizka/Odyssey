@@ -619,8 +619,8 @@ public:
     };
 
     CGuiScrollBar();
-    int GetTopArrowOn();
-    int GetBottomArrowOn();
+    BOOL GetTopArrowOn();
+    BOOL GetBottomArrowOn();
 //
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
@@ -743,7 +743,7 @@ public:
         }
         return 1;
     }
-    int IsOversized() // PC 0x00520720
+    BOOL IsOversized() // PC 0x00520720
     {
         return m_nItemHeight + m_nPadding > m_cItemExtent.m_nHeight &&
                m_lItems.num > 0 && !m_bUnequalItems;

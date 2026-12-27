@@ -22,7 +22,7 @@ CResLTR::~CResLTR()
 {
 }
 // PC 0x00680DC0
-int CResLTR::OnResourceFreed()
+BOOL CResLTR::OnResourceFreed()
 {
     unsigned char i;
     unsigned char j;
@@ -121,10 +121,10 @@ int CResLTR::OnResourceFreed()
     m_pLTRData = NULL;
     m_pData = NULL;
     m_nDataSize = 0;
-    return 1;
+    return TRUE;
 }
 // PC 0x00680FD0
-int CResLTR::OnResourceServiced()
+BOOL CResLTR::OnResourceServiced()
 {
     LTRHeader* pHeader = (LTRHeader*)m_pResource;
     unsigned long nOffset;
@@ -133,23 +133,23 @@ int CResLTR::OnResourceServiced()
     unsigned char j;
     if (pHeader == NULL)
     {
-        return 0;
+        return FALSE;
     }
     if (m_bServiced != 0)
     {
-        return 1;
+        return TRUE;
     }
     m_nDataSize = m_nSize - 9;
     m_pLTRData = pHeader;
     if (pHeader->m_nFileType != 0x2052544C)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
     if (pHeader->m_nVersion != 0x302E3156)
     {
         OnResourceFreed();
-        return 0;
+        return FALSE;
     }
 
     m_pnLetterTable = new float[m_pLTRData->m_nLetterCount];
@@ -157,15 +157,15 @@ int CResLTR::OnResourceServiced()
     m_pnLetterTable3 = new float[m_pLTRData->m_nLetterCount];
     if (m_pnLetterTable == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pnLetterTable2 == 0)
     {
-        return 0;
+        return FALSE;
     }
     if (m_pnLetterTable3 == 0)
     {
-        return 0;
+        return FALSE;
     }
 
     m_ppnLetterTable = new float*[m_pLTRData->m_nLetterCount];
@@ -174,7 +174,7 @@ int CResLTR::OnResourceServiced()
     if (m_ppnLetterTable == 0 || m_ppnLetterTable2 == 0 ||
         m_ppnLetterTable3 == 0)
     {
-        return 0;
+        return FALSE;
     }
     {
         for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
@@ -187,7 +187,7 @@ int CResLTR::OnResourceServiced()
             if (m_ppnLetterTable[i] == 0 || m_ppnLetterTable2[i] == 0 ||
                 m_ppnLetterTable3[i] == 0)
             {
-                return 0;
+                return FALSE;
             }
         }
     }
@@ -198,7 +198,7 @@ int CResLTR::OnResourceServiced()
     if (m_pppnLetterTable == 0 || m_pppnLetterTable2 == 0 ||
         m_pppnLetterTable3 == 0)
     {
-        return 0;
+        return FALSE;
     }
     {
         for (i = 0; i < m_pLTRData->m_nLetterCount; ++i)
@@ -212,7 +212,7 @@ int CResLTR::OnResourceServiced()
             if (m_pppnLetterTable[i] == 0 || m_pppnLetterTable2[i] == 0 ||
                 m_pppnLetterTable3[i] == 0)
             {
-                return 0;
+                return FALSE;
             }
             for (j = 0; j < m_pLTRData->m_nLetterCount; ++j)
             {
@@ -226,7 +226,7 @@ int CResLTR::OnResourceServiced()
                     m_pppnLetterTable2[i][j] == 0 ||
                     m_pppnLetterTable3[i][j] == 0)
                 {
-                    return 0;
+                    return FALSE;
                 }
             }
         }
@@ -276,8 +276,8 @@ int CResLTR::OnResourceServiced()
     }
     if (nOffset > m_nDataSize)
     {
-        return 0;
+        return FALSE;
     }
     m_bServiced = 1;
-    return 1;
+    return TRUE;
 }

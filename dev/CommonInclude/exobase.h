@@ -610,8 +610,8 @@ public:
     CExoFile(const CExoString& sFileName, unsigned short nResourceType,
              unsigned int nAccess, BOOL bSequential, BOOL bAsync);
     ~CExoFile();
-    int FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
-    int Flush();
+    BOOL FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
+    BOOL Flush();
     unsigned long GetOffset();
     int GetSize();
     int GetSizeSectorAligned();
@@ -619,15 +619,15 @@ public:
     unsigned long Read(CExoString& sText, unsigned long nCount);
     void ReadAsync(void* pData);
     void ReadAsync(void* pData, unsigned int nSize, unsigned int nCount);
-    int ReadAsyncComplete(BOOL bWait);
+    BOOL ReadAsyncComplete(BOOL bWait);
     unsigned long ReadAsyncBytesRead();
     int CloseAsync();
     unsigned int Write(const void* pData, unsigned int nSize, unsigned int nCount);
     unsigned long Write(const char* szText);
     unsigned long Write(const CExoString& sText);
-    int Seek(__int64 nOffset, int nOrigin);
-    int SeekBeginning();
-    int SeekEnd();
+    BOOL Seek(__int64 nOffset, int nOrigin);
+    BOOL SeekBeginning();
+    BOOL SeekEnd();
 
     static const int ACCESSMODE_READ;
     static const int ACCESSMODE_WRITE;
@@ -817,7 +817,7 @@ public:
 class CExoIni
 {
 public:
-    static int ReadIniEntry(CExoString& sValue, const CExoString& sFile,
+    static BOOL ReadIniEntry(CExoString& sValue, const CExoString& sFile,
                      const CExoString& sSection, const CExoString& sEntry,
                      BOOL bCreate);
 };

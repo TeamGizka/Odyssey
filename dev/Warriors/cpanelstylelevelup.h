@@ -53,7 +53,7 @@ public:
                  CGuiButton& btnChoice5);
     void SetCostText(int nColumn, int nRow);
     void SetDescription(int nColumn, int nRow);
-    int CanToggleState(unsigned int& nStrRef);
+    BOOL CanToggleState(unsigned int& nStrRef);
     void DisplayErrorMessage(unsigned int nStrRef);
     int GetState(int nRow, int nColumn);
     void OnErrorMessageConfirmation(CGuiControl* pControl, long nParam);

@@ -73,7 +73,7 @@ void CGuiFade::SetFade(BOOL bFadeIn, float fFadeStart, float fFadeLength, Vector
 }
 
 // PC 0x0052B560
-int CGuiFade::IsFadeDone()
+BOOL CGuiFade::IsFadeDone()
 {
     if (m_fFadeElapsed == 0.0f)
     {

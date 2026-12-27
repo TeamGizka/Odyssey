@@ -91,8 +91,8 @@ public:
     void SetItemId(int nItemId) { m_nItemId = nItemId; }
     void SetGemId(int nGemId) { m_nGemId = nGemId; }
     void SetPrice(int nPrice) { m_nPrice = nPrice; }
-    void SetNameStrRef(unsigned long nStrRef) { m_nNameStrRef = nStrRef; }
-    void SetDescStrRef(unsigned long nStrRef) { m_nDescStrRef = nStrRef; }
+    void SetNameStrRef(STRREF nStrRef) { m_nNameStrRef = nStrRef; }
+    void SetDescStrRef(STRREF nStrRef) { m_nDescStrRef = nStrRef; }
     void SetIcon(CResRef cIcon) { m_cIcon = cIcon; }
     void SetLevel(int nLevel) { m_nLevel = nLevel; }
     void SetUpgradeCost(int nUpgradeCost) { m_nUpgradeCost = nUpgradeCost; }
@@ -100,13 +100,13 @@ public:
     void SetUniqueSet(int nUniqueSet) { m_nUniqueSet = nUniqueSet; }
     void SetMinAlignment(int nMinAlignment) { m_nMinAlignment = nMinAlignment; }
     void SetMaxAlignment(int nMaxAlignment) { m_nMaxAlignment = nMaxAlignment; }
-    void SetAlignmentStrRef(unsigned long nStrRef) { m_nAlignmentStrRef = nStrRef; }
+    void SetAlignmentStrRef(STRREF nStrRef) { m_nAlignmentStrRef = nStrRef; }
 
     int m_nItemId;                          // +4
     int m_nGemId;                           // +8
-    unsigned long m_nNameStrRef;            // +12
-    unsigned long GetNameStrRef() { return m_nNameStrRef; }
-    unsigned long m_nDescStrRef;            // +16
+    STRREF m_nNameStrRef;                   // +12
+    STRREF GetNameStrRef() { return m_nNameStrRef; }
+    STRREF m_nDescStrRef;                   // +16
     CResRef m_cIcon;                        // +20
     CExoString m_sModel;                    // +36
     int m_nPrice;                           // +48
@@ -118,7 +118,7 @@ public:
     CExoArrayList<CGemEffect> m_EffectList; // +68
     int m_nMinAlignment;                    // +80
     int m_nMaxAlignment;                    // +84
-    unsigned long m_nAlignmentStrRef;       // +88
+    STRREF m_nAlignmentStrRef;              // +88
 };
 
 ///////////////////////////////////////////////////////////////////////////////

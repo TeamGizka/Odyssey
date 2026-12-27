@@ -153,7 +153,7 @@ void CVirtualMachineStack::ModifyIntegerAtLocation(int nLocation, int nValue)
     }
 }
 // PC 0x00694240
-int CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cElement;
     CResList cStackList;
@@ -225,11 +225,11 @@ int CVirtualMachineStack::SaveStack(CResGFF* pGFF, CResStruct* pStruct)
         }
     }
 
-    return 1;
+    return TRUE;
 }
 //
 // PC 0x00694460
-int CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
+BOOL CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cElement;
     CResList cStackList;
@@ -282,7 +282,7 @@ int CVirtualMachineStack::LoadStack(CResGFF* pGFF, CResStruct* pStruct)
         }
     }
 
-    return 1;
+    return TRUE;
 }
 //
 // PC 0x006946C0
@@ -371,36 +371,36 @@ void CVirtualMachine::InitializeScript(CVirtualMachineScript* pScript,
     memcpy(pNewCode, pCode, nCodeSize);
 }
 // PC 0x00694850
-int CVirtualMachine::PopInstructionPtr(int* pnInstructionPtr)
+BOOL CVirtualMachine::PopInstructionPtr(int* pnInstructionPtr)
 {
     if (--m_nReturnStackPointer < 0)
     {
         m_nReturnStackPointer = 0;
-        return 0;
+        return FALSE;
     }
 
     *pnInstructionPtr = m_anReturnStack[m_nReturnStackPointer];
-    return 1;
+    return TRUE;
 }
 // PC 0x00694890
-int CVirtualMachine::PushInstructionPtr(int nInstructionPtr)
+BOOL CVirtualMachine::PushInstructionPtr(int nInstructionPtr)
 {
     m_anReturnStack[m_nReturnStackPointer] = nInstructionPtr;
     m_nReturnStackPointer++;
     return m_nReturnStackPointer < VM_MAX_INSTRUCTION_PTR_LEVEL;
 }
 // PC 0x006948C0
-int CVirtualMachine::GetRunScriptReturnValue(int* pnType,
+BOOL CVirtualMachine::GetRunScriptReturnValue(int* pnType,
                                                      void** ppValue)
 {
     if (m_nReturnType != VM_STACK_INTEGER)
     {
-        return 0;
+        return FALSE;
     }
 
     *pnType = VM_STACK_INTEGER;
     *ppValue = (void*)m_nReturnValue;
-    return 1;
+    return TRUE;
 }
 // PC 0x006948F0
 BOOL CVirtualMachine::StackPopInteger(int* pnValue)
@@ -615,17 +615,17 @@ BOOL CVirtualMachine::StackPopObject(unsigned int* pnValue)
     return TRUE;
 }
 // PC 0x00694CF0
-int CVirtualMachine::StackPushObject(unsigned int nValue)
+BOOL CVirtualMachine::StackPushObject(unsigned int nValue)
 {
     CVirtualMachineStack* pStack;
 
     pStack = &m_cStack;
     pStack->AddToTopOfStack(VM_STACK_OBJECT);
     m_cStack.m_pValues[m_cStack.m_nStackPointer - 1].m_oidObject = nValue;
-    return 1;
+    return TRUE;
 }
 // PC 0x00694D20
-int CVirtualMachine::LoadScriptSituation_Internal(
+BOOL CVirtualMachine::LoadScriptSituation_Internal(
     CVirtualMachineScript** ppScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     BOOL bSuccess;
@@ -658,7 +658,7 @@ int CVirtualMachine::LoadScriptSituation_Internal(
     (*ppScript)->m_pStack = new CVirtualMachineStack;
     (*ppScript)->m_pStack->m_pVirtualMachine = this;
     (*ppScript)->m_pStack->LoadStack(pGFF, &cStackStruct);
-    return 1;
+    return TRUE;
 }
 // PC 0x00694EF0
 void CVirtualMachine::SetCommandImplementer(
@@ -925,7 +925,7 @@ int CVirtualMachine::SetUpScriptSituation(
     return 0;
 }
 // PC 0x006958F0
-int CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppCommand)
+BOOL CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppCommand)
 {
     *ppCommand = new CVirtualMachineScript();
     if (m_aScripts[m_nCurrentScript].m_bLoaded == 0)
@@ -951,7 +951,7 @@ int CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppCommand)
     (*ppCommand)->m_pStack->CopyFromStack(&m_cStack, m_nSavedStackPointer,
                                           m_nSavedStackSize);
     (*ppCommand)->m_sName = m_aScripts[m_nCurrentScript].m_sName;
-    return 1;
+    return TRUE;
 }
 // PC 0x00695A50
 void CVirtualMachine::Debugger(int* pnInstructionPtr)
@@ -971,7 +971,7 @@ void CVirtualMachine::Debugger(int* pnInstructionPtr)
     delete pDebugger;
 }
 // PC 0x00695B20
-int CVirtualMachine::DeleteScript(CVirtualMachineScript* pScript)
+BOOL CVirtualMachine::DeleteScript(CVirtualMachineScript* pScript)
 {
     CVirtualMachineStack* pStack;
 
@@ -993,7 +993,7 @@ int CVirtualMachine::DeleteScript(CVirtualMachineScript* pScript)
     pScript->m_nSecondaryPtr = 0;
     pScript->m_nCodeSize = 0;
 
-    return 1;
+    return TRUE;
 }
 // PC 0x00695B70
 int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode,
@@ -3524,7 +3524,7 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 //
 //
 // PC 0x00697470
-int CVirtualMachine::SaveScriptSituation_Internal(
+BOOL CVirtualMachine::SaveScriptSituation_Internal(
     CVirtualMachineScript* pScript, CResGFF* pGFF, CResStruct* pStruct)
 {
     CResStruct cStack;
@@ -3580,7 +3580,7 @@ int CVirtualMachine::SaveScriptSituation_Internal(
     }
     pGFF->AddStructToStruct(&cStack, pStruct, "Stack", 0);
     pScript->m_pStack->SaveStack(pGFF, &cStack);
-    return 1;
+    return TRUE;
 }
 // PC 0x00697620
 CVirtualMachine::CVirtualMachine()
@@ -3630,7 +3630,7 @@ int CVirtualMachineStack::GetStackPointer()
 }
 
 // PC 0x00697840
-int CVirtualMachine::RunScript(CExoString* psScript,
+BOOL CVirtualMachine::RunScript(CExoString* psScript,
                               unsigned int nObjectId,
                               BOOL bValidObjectRunScript)
 {

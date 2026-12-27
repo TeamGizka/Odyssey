@@ -29,7 +29,7 @@ BOOL CResWOK::OnResourceFreed()
 }
 
 // PC 0x00478450
-int CResWOK::OnResourceServiced()
+BOOL CResWOK::OnResourceServiced()
 {
     int nResult = (int)m_pResource;
     if (nResult == 0)

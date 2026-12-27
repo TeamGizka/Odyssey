@@ -323,7 +323,7 @@ CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned 
 }
 
 // PC 0x0065BA20
-int CExoFile::Seek(__int64 nOffset, int nOrigin)
+BOOL CExoFile::Seek(__int64 nOffset, int nOrigin)
 {
     if (m_hFile == INVALID_HANDLE_VALUE)
     {
@@ -336,7 +336,7 @@ int CExoFile::Seek(__int64 nOffset, int nOrigin)
 }
 
 // PC 0x0065BA50
-int CExoFile::SeekBeginning()
+BOOL CExoFile::SeekBeginning()
 {
     return Seek(0, FILE_BEGIN);
 }
@@ -874,7 +874,7 @@ void CExoFile::ReadAsync(void* pData, unsigned int nSize, unsigned int nCount)
 }
 
 // PC 0x0065B930
-int CExoFile::ReadAsyncComplete(BOOL bWait)
+BOOL CExoFile::ReadAsyncComplete(BOOL bWait)
 {
     if (m_pAsyncData == NULL)
     {

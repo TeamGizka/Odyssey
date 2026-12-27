@@ -2816,7 +2816,7 @@ void CGuiScene::DereferenceLayout(CExoString& sLayout)
         m_nActiveLayoutRefCount[nLayout] = 0;
     }
 }
-inline int CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
+inline BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
@@ -3204,7 +3204,7 @@ CGuiScene::~CGuiScene()
 }
 
 // PC 0x00527F90
-int CGuiScene::ActivateCameraParms(CRoom* pRoom)
+BOOL CGuiScene::ActivateCameraParms(CRoom* pRoom)
 {
     CCameraParameters* pParameters = pRoom->m_pCameraParameters;
     CAurObject* pRoomModel = NULL;

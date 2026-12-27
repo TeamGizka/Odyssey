@@ -239,9 +239,9 @@ void CPanelOptionsController::ButtonBlack(CGuiControl* pControl, long nParam)
 }
 
 // PC 0x00577990
-unsigned long CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
+STRREF CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
 {
-    unsigned long nStrRef = CONTROL_STRREF_UNASSIGNED;
+    STRREF nStrRef = CONTROL_STRREF_UNASSIGNED;
     if (nMode == CONTROL_MODE_COMBAT)
     {
         switch (nAction)
@@ -318,7 +318,7 @@ unsigned long CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
 }
 
 // PC 0x00577A90
-int CPanelOptionsController::GetActionForStrRef(unsigned long nStrRef, int nMode)
+int CPanelOptionsController::GetActionForStrRef(STRREF nStrRef, int nMode)
 {
     if (nMode == CONTROL_MODE_COMBAT)
     {
@@ -509,7 +509,7 @@ void CPanelOptionsController::SetAction(int nMode, int nButton, int nAction)
     if (nButton >= 0 && nButton <= CONTROL_NUM_BUTTONS)
     {
         int nSetAction = -1;
-        unsigned long nStrRef = CONTROL_STRREF_UNASSIGNED;
+        STRREF nStrRef = CONTROL_STRREF_UNASSIGNED;
         if (nAction >= 0)
         {
             if (nMode == CONTROL_MODE_COMBAT)

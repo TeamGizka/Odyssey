@@ -27,60 +27,60 @@ CResBIP::~CResBIP()
 }
 
 // PC 0x00664E30
-int CResLIP::OnResourceServiced()
+BOOL CResLIP::OnResourceServiced()
 {
     char* pData;
 
     pData = (char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bLoaded != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nLIPSize = m_nSize;
     m_pLIPData = pData;
     m_bLoaded = 1;
-    return 1;
+    return TRUE;
 }
 
-int CResLIP::OnResourceFreed()
+BOOL CResLIP::OnResourceFreed()
 {
     m_bLoaded = 0;
     m_nLIPSize = 0;
     m_pLIPData = NULL;
-    return 1;
+    return TRUE;
 }
 
-int CResBIP::OnResourceServiced()
+BOOL CResBIP::OnResourceServiced()
 {
     char* pData;
 
     pData = (char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bServiced != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nBIPSize = m_nSize;
     m_pBIPData = pData;
     m_bServiced = 1;
-    return 1;
+    return TRUE;
 }
 
-int CResBIP::OnResourceFreed()
+BOOL CResBIP::OnResourceFreed()
 {
     m_bServiced = 0;
     m_nBIPSize = 0;
     m_pBIPData = NULL;
-    return 1;
+    return TRUE;
 }

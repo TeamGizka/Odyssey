@@ -18,34 +18,34 @@ unsigned int CResMDX::GetMDXSize()
 {
     return m_nMDXSize;
 }
-int CResMDX::IsLoaded()
+BOOL CResMDX::IsLoaded()
 {
     return m_bLoaded;
 }
-int CResMDX::OnResourceFreed()
+BOOL CResMDX::OnResourceFreed()
 {
     m_bLoaded = 0;
     m_nMDXSize = 0;
     m_pMDXData = NULL;
-    return 1;
+    return TRUE;
 }
-int CResMDX::OnResourceServiced()
+BOOL CResMDX::OnResourceServiced()
 {
     unsigned char* pData;
 
     pData = (unsigned char*)m_pResource;
     if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
 
     if (m_bLoaded != 0)
     {
-        return 1;
+        return TRUE;
     }
 
     m_nMDXSize = m_nSize;
     m_pMDXData = pData;
     m_bLoaded = 1;
-    return 1;
+    return TRUE;
 }

@@ -203,7 +203,7 @@ CGuiPanel::~CGuiPanel()
     ReleaseInput();
 }
 // PC 0x0051DA10
-int CGuiManager::RemovePanel(CGuiPanel* pPanel)
+BOOL CGuiManager::RemovePanel(CGuiPanel* pPanel)
 {
     if (pPanel == NULL)
     {

@@ -431,14 +431,14 @@ public:
 
     void DereferenceLayout(CExoString& sLayout);
     CAurObject* AddModel(const CExoString& sModel, int nModel);
-    int AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
+    BOOL AddModel(CAurObject* pModel, int nModel, BOOL bAttach);
     int RemoveModel(int nModel, BOOL bDestroy);
     int FindLayout(CExoString& sLayout);
     int GetFreeLayoutIndex();
     void ReferenceLayout(CExoString& sLayout);
     int LoadLayout(CExoString& sLayout);
     CRoom* ActivateCameraParms();
-    int ActivateCameraParms(CRoom* pRoom);
+    BOOL ActivateCameraParms(CRoom* pRoom);
     Vector GetModelAttachPoint(CRoom* pRoom);
     Quaternion GetModelOrientation(CRoom* pRoom);
     void PointCameraAtPosition(Vector vPosition, float fHeight,

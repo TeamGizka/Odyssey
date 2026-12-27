@@ -33,13 +33,13 @@ int CAnimBaseCreature::SetSpeedOrAccel(int nType, float fValue)
 }
 
 // PC 0x004FFFB0
-int CAnimBaseCreature::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
+BOOL CAnimBaseCreature::ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel)
 {
     return CAnimBase::ReplaceTexture(cOld, cNew, bAll, nModel);
 }
 
 // PC 0x00500010
-int CAnimBaseCreature::Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot)
+BOOL CAnimBaseCreature::Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot)
 {
     return FALSE;
 }

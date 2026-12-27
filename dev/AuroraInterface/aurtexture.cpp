@@ -81,7 +81,7 @@ BOOL CAuroraTexture::ReadTextureHeader(int* pnWidth, int* pnHeight, int* pnBytes
     {
         return FALSE;
     }
-    if (m_pRes->ReadRaw(sizeof(TGAHeader), pHeaderData) == 0)
+    if (!m_pRes->ReadRaw(sizeof(TGAHeader), pHeaderData))
     {
         return FALSE;
     }

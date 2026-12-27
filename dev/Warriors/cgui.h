@@ -286,7 +286,7 @@ public:
     void SendPanelToBack(CGuiPanel* pPanel);
     int PushModalPanel(CGuiPanel* pPanel);
     CGuiPanel* PopModalPanel();
-    int RemovePanel(CGuiPanel* pPanel);
+    BOOL RemovePanel(CGuiPanel* pPanel);
     void UnloadGuiSounds()
     {
         if (m_psGuiSounds != NULL)

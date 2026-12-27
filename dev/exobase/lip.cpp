@@ -20,7 +20,7 @@ CLIP::~CLIP()
 }
 
 // PC 0x0065F8F0
-int CLIP::LoadLip(const CExoString& sLip)
+BOOL CLIP::LoadLip(const CExoString& sLip)
 {
     CLipParser cParser;
 
@@ -90,7 +90,7 @@ CBIP::~CBIP()
 }
 
 // PC 0x0065FA80
-int CBIP::LoadLip(CExoString sLip)
+BOOL CBIP::LoadLip(CExoString sLip)
 {
     CLipParser cParser;
 

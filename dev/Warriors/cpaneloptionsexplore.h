@@ -60,7 +60,7 @@ struct CControllerAction
     }
 
     int m_nButton;                          // +0
-    unsigned long m_nStrRef;                // +4
+    STRREF m_nStrRef;                       // +4
     int m_nAction;                          // +8
 };
 
@@ -77,8 +77,8 @@ public:
         CGuiPanel::Draw(fElapsed);
     }
 
-    unsigned long GetActionStrRef(int nAction, int nMode);
-    int GetActionForStrRef(unsigned long nStrRef, int nMode);
+    STRREF GetActionStrRef(int nAction, int nMode);
+    int GetActionForStrRef(STRREF nStrRef, int nMode);
     void WriteOptions();
     void DrawButtons();
     void ControlSchemePressed(CGuiControl* pControl, long nParam);

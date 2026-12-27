@@ -18,18 +18,18 @@ public:
 
     virtual void AttachToScene(CAurScene* pScene);
     virtual char* GetAnimationName(unsigned short nAnimation);
-    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
+    virtual BOOL SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, BOOL bLoop);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
     virtual void LoadModelAnimState(CReplayAnimState* pState);
-    virtual int LoadModel(CResRef cResRef, unsigned char nType);
-    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
-    virtual int RestoreTexture();
+    virtual BOOL LoadModel(CResRef cResRef, unsigned char nType);
+    virtual BOOL ReplaceTexture(CResRef cOld, CResRef cNew, BOOL bAll, unsigned char nModel);
+    virtual BOOL RestoreTexture();
     virtual void UnloadModel(unsigned char nSlot);
-    virtual int SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
-    virtual int RestoreEnvMap();
-    virtual int EnableBumpedOutShell(const CResRef& cShell, float fScale);
-    virtual int DisableBumpedOutShell();
+    virtual BOOL SetEnvMap(int nMap, BOOL bAll, CResRef cResRef, unsigned char nModel);
+    virtual BOOL RestoreEnvMap();
+    virtual BOOL EnableBumpedOutShell(const CResRef& cShell, float fScale);
+    virtual BOOL DisableBumpedOutShell();
     virtual void EnableDistortion();
     virtual void DisableDistortion();
     virtual void FadeAlpha(float fAlpha, float fTime);
