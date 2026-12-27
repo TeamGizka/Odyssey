@@ -28,7 +28,7 @@ Vector CGuiDrawable::NO_COLOURING(-1.0f, -1.0f, -1.0f);
 
 float CGuiDrawable::m_fAlphaPulseTimer = 0.75f;
 float CGuiDrawable::m_fPulsingAlpha = 1.0f;
-int CGuiDrawable::m_bAlphaPulsingUp;
+BOOL CGuiDrawable::m_bAlphaPulsingUp;
 
 // PC 0x005268D0
 void CGuiDrawable::UpdatePulsing(float fElapsed)
@@ -97,7 +97,7 @@ CGuiBorderParams::CGuiBorderParams(const CGuiBorderParams& cParams)
     m_vColor = cParams.m_vColor;
     m_bLowAlpha = cParams.m_bLowAlpha;
     m_bHighAlpha = cParams.m_bHighAlpha;
-    m_nInnerOffset = cParams.m_nInnerOffset;
+    m_nInnerOffset = cParams.GetInnerOffset();
     m_pBorder = NULL;
     m_bRoundTilesX = cParams.m_bRoundTilesX;
     m_bRoundTilesY = cParams.m_bRoundTilesY;
@@ -133,7 +133,7 @@ CGuiBorderParams& CGuiBorderParams::operator=(const CGuiBorderParams& cParams)
     m_vColor = cParams.m_vColor;
     m_bLowAlpha = cParams.m_bLowAlpha;
     m_bHighAlpha = cParams.m_bHighAlpha;
-    m_nInnerOffset = cParams.m_nInnerOffset;
+    m_nInnerOffset = cParams.GetInnerOffset();
     SetBorder(m_pBorder);
     m_bRoundTilesX = cParams.m_bRoundTilesX;
     m_bRoundTilesY = cParams.m_bRoundTilesY;
@@ -141,9 +141,9 @@ CGuiBorderParams& CGuiBorderParams::operator=(const CGuiBorderParams& cParams)
     return *this;
 }
 // PC 0x00526A30
-void CGuiBorderParams::SetCornerImage(const CResRef& cImage, int bForceReload)
+void CGuiBorderParams::SetCornerImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cCornerImage || bForceReload != 0)
+    if (cImage != m_cCornerImage || bForceReload)
     {
         m_cCornerImage = cImage;
         if (m_pBorder != NULL)
@@ -164,9 +164,9 @@ void CGuiBorderParams::SetCornerImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00526AD0
-void CGuiBorderParams::SetEdgeImage(const CResRef& cImage, int bForceReload)
+void CGuiBorderParams::SetEdgeImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cEdgeImage || bForceReload != 0)
+    if (cImage != m_cEdgeImage || bForceReload)
     {
         m_cEdgeImage = cImage;
         if (m_pBorder != NULL)
@@ -187,9 +187,9 @@ void CGuiBorderParams::SetEdgeImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00526B70
-void CGuiBorderParams::SetFillImage(const CResRef& cImage, int bForceReload)
+void CGuiBorderParams::SetFillImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cFillImage || bForceReload != 0)
+    if (cImage != m_cFillImage || bForceReload)
     {
         m_cFillImage = cImage;
         if (m_pBorder != NULL)
@@ -210,8 +210,8 @@ void CGuiBorderParams::SetFillImage(const CResRef& cImage, int bForceReload)
     }
 }
 // PC 0x00526C50
-void CGuiBorderParams::SetPulsingAlpha(int bPulsing, int bLowAlpha,
-                                       int bHighAlpha)
+void CGuiBorderParams::SetPulsingAlpha(BOOL bPulsing, BOOL bLowAlpha,
+                                       BOOL bHighAlpha)
 {
     m_bPulsing = bPulsing;
     m_bLowAlpha = bLowAlpha;
@@ -501,7 +501,7 @@ void CGuiBorder::Load(CResGFF* pGFF, CResStruct& cStruct,
 
     if (pGFF->GetStructFromStruct(&cBorder, &cStruct, sName.CStr()))
     {
-        int bSuccess;
+        BOOL bSuccess;
 
         m_cParams.SetCornerImage(pGFF->ReadFieldCResRef(&cBorder, "CORNER",
                                                         bSuccess, ""));
@@ -621,9 +621,9 @@ void CGuiBorder::Draw(float fElapsed)
         int nEdgeHeight;
         int nLeftWidth;
         int nTopHeight;
-        int bColumns;
+        BOOL bColumns;
         int nColumns;
-        int bRows;
+        BOOL bRows;
         int nRows;
         if (m_cParams.GetBorderDim() == 0)
         {
@@ -832,7 +832,7 @@ void CGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
     m_pFillImage->Draw(cData);
 }
 // PC 0x00527130
-CGuiImageParams::CGuiImageParams(const CResRef& cImage, int bTiled,
+CGuiImageParams::CGuiImageParams(const CResRef& cImage, BOOL bTiled,
                                  int nFlipStyle, float fRotation,
                                  int nAlignment, float fAlpha,
                                  const Vector& vColor)
@@ -864,9 +864,9 @@ CGuiImageParams& CGuiImageParams::operator=(const CGuiImageParams& cParams)
     return *this;
 }
 // PC 0x005271C0
-void CGuiImageParams::SetImage(const CResRef& cImage, int bForceReload)
+void CGuiImageParams::SetImage(const CResRef& cImage, BOOL bForceReload)
 {
-    if (cImage != m_cImage || bForceReload != 0)
+    if (cImage != m_cImage || bForceReload)
     {
         m_cImage = cImage;
         if (m_pImage != NULL)
@@ -999,7 +999,7 @@ void CGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
 
     if (pGFF->GetStructFromStruct(&cImage, &cStruct, sName.CStr()))
     {
-        int bSuccess;
+        BOOL bSuccess;
         m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
                                                 ""));
         m_cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
@@ -1081,7 +1081,7 @@ void CGuiTextParams::SetStrRef(unsigned int nStrRef)
     {
         STR_RES strRes;
 
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
+        CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
         pTlkTable->Fetch(m_nStrRef, strRes, 0, TRUE, TRUE);
         m_sText = strRes.m_sString;
         if (m_pText != NULL && m_pText->m_pString != NULL)
@@ -1219,7 +1219,7 @@ void CGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
 
     if (pGFF->GetStructFromStruct(&cText, &cStruct, sName.CStr()))
     {
-        int bSuccess;
+        BOOL bSuccess;
         m_cParams.SetFont(pGFF->ReadFieldCResRef(&cText, "FONT", bSuccess,
                                                  "fnt_console"));
         CGuiTextParams& cParams = m_cParams;
@@ -1229,7 +1229,7 @@ void CGuiText::Load(CResGFF* pGFF, CResStruct& cStruct,
         cParams.SetStrRef(pGFF->ReadFieldDWORD(&cText, "STRREF", bSuccess, -1));
         cParams.SetAlignment(pGFF->ReadFieldINT(&cText, "ALIGNMENT", bSuccess,
                                                 GUI_TEXT_ALIGNMENT_DEFAULT));
-        int bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
+        BOOL bPulsing = pGFF->ReadFieldBYTE(&cText, "PULSING", bSuccess, 0);
         cParams.m_bHilightText = bPulsing;
         if (m_pString != NULL)
         {
@@ -2816,7 +2816,7 @@ void CGuiScene::DereferenceLayout(CExoString& sLayout)
         m_nActiveLayoutRefCount[nLayout] = 0;
     }
 }
-inline int CGuiScene::AddModel(CAurObject* pModel, int nModel, int bAttach)
+inline int CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {
@@ -2832,7 +2832,7 @@ inline int CGuiScene::AddModel(CAurObject* pModel, int nModel, int bAttach)
         m_lModels.Insert(pModel, nModel);
     }
 
-    if (bAttach != 0)
+    if (bAttach)
     {
         pModel->AttachToScene(m_pScene, 3);
     }
@@ -2845,10 +2845,10 @@ CAurObject* CGuiScene::AddModel(const CExoString& sModel, int nModel)
     CAurObject* pModel;
 
     pModel = NewCAurObject((char*)sModel.CStr(), "", NULL, NULL, NULL);
-    return AddModel(pModel, nModel, 1) ? pModel : NULL;
+    return AddModel(pModel, nModel, TRUE) ? pModel : NULL;
 }
 // PC 0x00529970
-int CGuiScene::RemoveModel(int nModel, int bDestroy)
+int CGuiScene::RemoveModel(int nModel, BOOL bDestroy)
 {
     if (nModel < 0 || nModel >= m_lModels.num)
     {
@@ -2856,7 +2856,7 @@ int CGuiScene::RemoveModel(int nModel, int bDestroy)
     }
     CAurObject* pModel = m_lModels[nModel];
     m_lModels.DelIndex(nModel);
-    if (bDestroy != 0 && pModel != NULL)
+    if (bDestroy && pModel != NULL)
     {
         delete pModel;
     }
@@ -3068,10 +3068,10 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
         sPath = sPath + sLayout;
         CExoString sImage(sPath);
         sImage = sImage + "-a";
-        if (sLayout.ComparePrefixNoCase("aeg", 3) == 0 ||
-            g_pAppBase->GetGuiManager()->m_bGameSceneSaved != 0)
+        if (!sLayout.ComparePrefixNoCase("aeg", 3) ||
+            g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
         {
-            g_pExoResMan->AddResourceImageFile(sImage, 0, 0, 1);
+            g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
         }
         m_szActiveLayouts[nFree] = sLayout;
         ++m_nNumActiveLayouts;
@@ -3151,7 +3151,7 @@ int CGuiScene::LoadLayout(CExoString& sLayout)
     }
 
     CIniParser cParser;
-    int bArtSettingsLoaded = cParser.LoadResource(m_sLayout.CStr(), RESTYPE_ART) != NULL;
+    BOOL bArtSettingsLoaded = cParser.LoadResource(m_sLayout.CStr(), RESTYPE_ART) != NULL;
     if (bArtSettingsLoaded)
     {
         CArea::DotArtLoadScene(cParser);

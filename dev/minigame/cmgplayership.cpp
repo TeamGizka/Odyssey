@@ -88,7 +88,7 @@ void CMGPlayerShip::Reset()
 // PC 0x00688AB0
 void CMGPlayerShip::HandleInputEvent(const CActionTrigger* pTrigger)
 {
-    float fFrameTime = g_pAppBase->m_fFrameTime;
+    float fFrameTime = g_pAppBase->GetFrameTime();
     float fMoveX = pTrigger[MGACTION_MOVE_X].m_fValue;
     float fMoveY = pTrigger[MGACTION_MOVE_Y].m_fValue;
     Vector vPosition = m_pModel->GetPosition();
@@ -103,7 +103,7 @@ void CMGPlayerShip::HandleInputEvent(const CActionTrigger* pTrigger)
 // PC 0x00688B80
 void CMGPlayerShip::Load(CResGFF* pGFF, CResStruct* pStruct)
 {
-    int bSuccess = FALSE;
+    BOOL bSuccess = FALSE;
     CResRef cWeaponStyle;
 
     float fSpeed = (float)pGFF->ReadFieldINT(pStruct, "Speed", bSuccess, 0);
@@ -139,7 +139,7 @@ void CMGPlayerShip::Load(CResGFF* pGFF, CResStruct* pStruct)
 
         if (m_pCdTree != NULL)
         {
-            m_pCdTree->BuildUnknown((Gob*)m_pModel, 0);
+            m_pCdTree->BuildUnknown((Gob*)m_pModel, FALSE);
             m_nState = MGOBJECT_STATE_INACTIVE;
         }
     }
@@ -202,12 +202,12 @@ void CMGPlayerShip::Update(float fDeltaTime)
 {
     m_bOnScreen = g_pMiniGame->FullyInScreen(GetPosition(), m_fRadius);
 
-    if (m_cEngineSound.m_bPlaying)
+    if (m_cEngineSound.IsPlaying())
     {
         m_cEngineSound.SetPosition(m_pModel->GetPosition());
     }
 
-    if (m_cReserved540.m_bPlaying)
+    if (m_cReserved540.IsPlaying())
     {
         m_cReserved540.SetPosition(m_pModel->GetPosition());
     }
@@ -340,8 +340,8 @@ void CMGPlayerShip::Update(float fDeltaTime)
         break;
 
     case MGOBJECT_STATE_INACTIVE:
-        m_cEngineSound.Stop(1);
-        m_cReserved540.Stop(1);
+        m_cEngineSound.Stop(TRUE);
+        m_cReserved540.Stop(TRUE);
         ((Camera*)g_pMiniGame->m_pCamera)->SetupRenderTransforms();
         ((Camera*)g_pMiniGame->m_pCamera)->UnSetupRenderTransforms();
         Activate();
@@ -377,8 +377,8 @@ void CMGPlayerShip::SpiralDown(float fDeltaTime)
 
         if (fabs(m_fPitch - m_fTargetPitch) < 0.1f)
         {
-            m_cReserved540.Stop(1);
-            m_cEngineSound.Stop(1);
+            m_cReserved540.Stop(TRUE);
+            m_cEngineSound.Stop(TRUE);
         }
     }
 
@@ -439,9 +439,9 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
             }
         }
 
-        if (rand() % 100 <= 100 && lstBarks.m_nCount != 0)
+        if (rand() % 100 <= 100 && lstBarks.GetSize() != 0)
         {
-            CMGDamageBark cBark = lstBarks[rand() % lstBarks.m_nCount];
+            CMGDamageBark cBark = lstBarks[rand() % lstBarks.GetSize()];
 
             if (cBark.m_nStrRef != 0)
             {
@@ -459,7 +459,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
                 float fTime = sText.GetLength() * 0.075f;
 
                 pPanel->SetAreaTransitionText(lsText);
-                pPanel->m_fDeleteTimer = fTime;
+                pPanel->SetDeleteTimer(fTime);
                 pPanel->SetAlpha(0.3f);
 
                 if (m_nDamage >= m_nMaxDamage && m_nState != MGOBJECT_STATE_DYING)
@@ -601,8 +601,8 @@ void CMGPlayerShip::Activate()
 
     vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_BOTTOM_CENTER, m_fRadius);
 
-    m_cReserved540.Stop(1);
-    m_cEngineSound.Stop(1);
+    m_cReserved540.Stop(TRUE);
+    m_cEngineSound.Stop(TRUE);
     g_pExoSound->Play3DCue(&m_cEngineSound, m_sEngineSound, m_pModel->GetPosition(), 0xFFFFFFFF);
     m_nState = MGOBJECT_STATE_SPAWNING;
     m_fRoll = 0.0f;

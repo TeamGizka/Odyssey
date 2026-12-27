@@ -47,7 +47,7 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
 {
     static CRoom* pTempRoomList[MAX_INTERSECTING_ROOMS + 1];
 
-    if (g_pAppBase->m_pCampaign == NULL || g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
+    if (g_pAppBase->GetCampaign() == NULL || g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
     {
         return NULL;
     }
@@ -61,11 +61,11 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
         CRoom* pRoom = pArea->GetRoom(nRoom);
         if (pRoom != NULL)
         {
-            CRoomSurfaceMesh* pMesh = pRoom->m_pWalkMesh;
-            if (pMesh != NULL && pRoom->m_pWalkMeshRoom == pRoom->m_pAuroraRoom)
+            CRoomSurfaceMesh* pMesh = pRoom->GetWalkMesh();
+            if (pMesh != NULL && pRoom->m_pWalkMeshRoom == pRoom->GetAuroraRoom())
             {
                 vRoomMax = pMesh->GetBoundBoxMax();
-                vRoomMin = pRoom->m_pWalkMesh->GetBoundBoxMin();
+                vRoomMin = pRoom->GetWalkMesh()->GetBoundBoxMin();
                 if (BoxIntersect(vMin, vMax, vRoomMin, vRoomMax))
                 {
                     pTempRoomList[nCount++] = pRoom;
@@ -80,10 +80,10 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
 // PC 0x00467A80
 int CRoom::IsBaseCamp(CExoString& sRoomName)
 {
-    if (g_pAppBase->m_pCampaign != NULL)
+    if (g_pAppBase->GetCampaign() != NULL)
     {
         CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-        C2DA* pFollowerRooms = g_pRules->m_p2DArrays->Get2DA(TWODA_FOLLOWERROOMS);
+        C2DA* pFollowerRooms = g_pRules->Get2DArrays()->Get2DA(TWODA_FOLLOWERROOMS);
         if (pFollowerRooms != NULL && pArea != NULL)
         {
             CExoString sArea;
@@ -92,7 +92,7 @@ int CRoom::IsBaseCamp(CExoString& sRoomName)
             for (int nRow = 0; nRow < nRows; nRow++)
             {
                 BOOL bArea = pFollowerRooms->GetCExoStringEntry(nRow, "Area", &sArea);
-                if (bArea && sArea.CompareNoCase(pArea->m_sTag))
+                if (bArea && sArea.CompareNoCase(pArea->GetTag()))
                 {
                     BOOL bRoom = pFollowerRooms->GetCExoStringEntry(nRow, "Room", &sRoom);
                     if (bRoom && sRoom.CompareNoCase(sRoomName))
@@ -136,7 +136,7 @@ int CRoom::LoadWalkMesh()
 // PC 0x00467CF0
 int CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (m_pWalkMeshRoom != m_pAuroraRoom && m_pWalkMesh->CheckAABBAll(vStart, vEnd, hitInfo))
     {
         bResult = TRUE;
@@ -146,9 +146,9 @@ int CRoom::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hit
 
 // PC 0x00467D50
 int CRoom::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
-                             int bWalkable, int bDrivable)
+                             BOOL bWalkable, BOOL bDrivable)
 {
-    int bResult = FALSE;
+    BOOL bResult = FALSE;
     if (m_pWalkMeshRoom != m_pAuroraRoom)
     {
         CRoomSurfaceMesh* pMesh = m_pWalkMesh;
@@ -216,16 +216,16 @@ BOOL CRoom::ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit)
     CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
     hitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
     hitInfo.m_nMaterialMask = m_pWalkMesh->GetLOSMaterialMask();
-    int bHit = m_pWalkMesh->CheckAABBWalkable(vStart, vEnd, hitInfo);
+    BOOL bHit = m_pWalkMesh->CheckAABBWalkable(vStart, vEnd, hitInfo);
     if (bHit && pvHit != NULL)
     {
         *pvHit = hitInfo.m_vHitPosition;
     }
-    return bHit == 0;
+    return !bHit;
 }
 
 // PC 0x00467F20
-float CRoom::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
+float CRoom::ComputeHeight(Vector vPosition, BOOL bWalkable, BOOL bDrivable)
 {
     float fHeight = -9.0f;
     if (m_pWalkMesh != NULL)
@@ -480,7 +480,7 @@ void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene
 }
 
 // PC 0x00468820
-void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom, int bCamera, int bFade) const
+void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom, BOOL bCamera, BOOL bFade) const
 {
     Scene* pScene = (Scene*)pReader->RSRGetScene();
     BOOL bOceanOverride = FALSE;
@@ -543,10 +543,10 @@ void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPrevious
             else if (pCamera->GetBehavior(-1) && pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA
                      && pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA)
             {
-                if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
+                if (g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
                 {
-                    CCameraKingdom* pExploreCamera = pPlayer->m_pCamTransitionManager->m_pExploreCamera;
-                    pExploreCamera->Activate(pParameters, pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart(), FALSE);
+                    CCameraKingdom* pExploreCamera = pPlayer->m_pCamTransitionManager->GetExploreCamera();
+                    pExploreCamera->Activate(pParameters, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart(), FALSE);
                     if (pParameters->m_fViewAngle > 0.0f)
                     {
                         float fCurrentAngle = pCamera->GetViewAngle();
