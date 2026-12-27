@@ -2659,15 +2659,22 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNod
     switch (nTextures)
     {
     case 1:
-        return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX1, true);
+        nFlags |= FIXED_FUNCTION_TEX1;
+        break;
     case 2:
-        return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX2, true);
+        nFlags |= FIXED_FUNCTION_TEX2;
+        break;
     case 3:
-        return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX3, true);
+        nFlags |= FIXED_FUNCTION_TEX3;
+        break;
     case 4:
-        return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX4, true);
+        nFlags |= FIXED_FUNCTION_TEX4;
+        break;
+    default:
+        nFlags |= FIXED_FUNCTION_TEX0;
+        break;
     }
-    return GetFixedFunctionShader(nFlags | FIXED_FUNCTION_TEX0, true);
+    return GetFixedFunctionShader(nFlags, true);
 }
 
 // PC 0x0063E920
