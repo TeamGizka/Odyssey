@@ -667,12 +667,11 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
         avCorners[2] = pParallelogram->GetVertex(2);
         avCorners[3] = pParallelogram->GetVertex(1);
     }
-    int i;
-    for (i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         avEdges[i] = normalize(avCorners[(i + 1) & 3] - avCorners[i]);
     }
-    for (i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         avNormals[i] = cross(avEdges[i], vNormal);
         afOffsets[i] = (vPosition - avCorners[i]) * avNormals[i];
@@ -680,7 +679,7 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     vBone = vStart;
     Vector vPerpendicular;
     vPerpendicular = cross(vEnd, vBone);
-    for (i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
         afCos[i] = vBone * avNormals[i];
         afSin[i] = vPerpendicular * avNormals[i];
@@ -688,10 +687,12 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     float fCos = vBone * vNormal;
     float fSin = vPerpendicular * vNormal;
     float fRadiusSquared = fRadius * fRadius;
+    const float fAngleStep = 0.08726646f;
+    const float fAngleTolerance = 0.0017453292f;
     float fLow = 0.0f;
     bool bFound = false;
     bool bLast = false;
-    float fHigh = 0.08726646f;
+    float fHigh = fAngleStep;
     do
     {
         if (fHigh >= fLength)
@@ -699,22 +700,24 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
             fHigh = fLength;
             bLast = true;
         }
-        if (!DCTestLozengeCollide(fHigh, afOffsets, fOffset, afCos, fCos, afSin, fSin, fBoneLength, fRadius, fRadiusSquared, vPosition, avCorners, vBone, vPerpendicular))
+        bool bCollide = DCTestLozengeCollide(fHigh, afOffsets, fOffset, afCos, fCos, afSin, fSin, fBoneLength, fRadius, fRadiusSquared, vPosition, avCorners, vBone, vPerpendicular);
+        if (!bCollide)
         {
             bFound = true;
             bLast = true;
         }
-        fHigh += 0.08726646f;
+        fHigh += fAngleStep;
     } while (!bLast);
     if (!bFound)
     {
         return 2;
     }
 
-    while (fLow + 0.0017453292f < fHigh)
+    while (fLow + fAngleTolerance < fHigh)
     {
         float fAngle = (fHigh + fLow) * 0.5f;
-        if (DCTestLozengeCollide(fAngle, afOffsets, fOffset, afCos, fCos, afSin, fSin, fBoneLength, fRadius, fRadiusSquared, vPosition, avCorners, vBone, vPerpendicular))
+        bool bCollide = DCTestLozengeCollide(fAngle, afOffsets, fOffset, afCos, fCos, afSin, fSin, fBoneLength, fRadius, fRadiusSquared, vPosition, avCorners, vBone, vPerpendicular);
+        if (bCollide)
         {
             fLow = fAngle;
         }
