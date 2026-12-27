@@ -121,7 +121,7 @@ CCampaign::CCampaign()
     m_nStartTime = 0;
     m_nTimePlayed = 0;
     m_cAutoSaveImage = "";
-    m_nLoadErrorStrRef = (unsigned long)-1;
+    m_nLoadErrorStrRef = STRREF_INVALID;
     m_oidActiveArea = CObjectId::INVALID_ID;
     m_pConversationObject = NULL;
     m_fAnimatedCameraTime = 0.0f;

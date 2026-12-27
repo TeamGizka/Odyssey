@@ -51,8 +51,8 @@ void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, uns
     m_nVisualEffect = -1;
     m_sVisualEffectNode = "";
     m_nImpactEffect = -1;
-    m_nNameStrRef = -1;
-    m_nDescriptionStrRef = -1;
+    m_nNameStrRef = STRREF_INVALID;
+    m_nDescriptionStrRef = STRREF_INVALID;
     m_fSpeedMod = 1.0f;
     m_fHealSpeed = 1.0f;
     m_fChiHealCost = 1.0f;
@@ -106,8 +106,8 @@ CStyleDescriptorSimple::CStyleDescriptorSimple()
     m_nImpactEffect = -1;
     m_fSpeedMod = 1.0f;
     m_fUsage = 0.0f;
-    m_nNameStrRef = -1;
-    m_nDescriptionStrRef = -1;
+    m_nNameStrRef = STRREF_INVALID;
+    m_nDescriptionStrRef = STRREF_INVALID;
     m_sIcon = "";
     m_nDuration = 0;
     m_nWeaponCount = 0;

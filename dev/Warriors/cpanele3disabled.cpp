@@ -34,7 +34,7 @@ CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)
 // PC 0x0054F600
 void CPanelE3Disabled::SetDescription(unsigned int nStrRef, BOOL bShow)
 {
-    if (nStrRef == -1)
+    if (nStrRef == STRREF_INVALID)
     {
         m_lblDescription.m_cText.m_cParams.SetText("");
     }

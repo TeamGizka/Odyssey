@@ -1050,7 +1050,7 @@ CGuiTextParams::CGuiTextParams()
     m_pText = NULL;
     m_nAlignment = GUI_TEXT_ALIGNMENT_DEFAULT;
     m_bHilightText = 0;
-    m_nStrRef = -1;
+    m_nStrRef = STRREF_INVALID;
     m_fAlpha = 1.0f;
 }
 // PC 0x005291D0
@@ -1077,7 +1077,7 @@ void CGuiTextParams::SetFont(const CResRef& cFont)
 void CGuiTextParams::SetStrRef(unsigned int nStrRef)
 {
     m_nStrRef = nStrRef;
-    if (m_nStrRef != -1)
+    if (m_nStrRef != STRREF_INVALID)
     {
         STR_RES strRes;
 
@@ -1141,7 +1141,7 @@ void CGuiTextParams::SetTextObject(CGuiText* pText)
 void CGuiTextParams::SetText(const CExoString& sText)
 {
     m_sText = sText;
-    m_nStrRef = -1;
+    m_nStrRef = STRREF_INVALID;
     if (m_pText != NULL && m_pText->m_pString != NULL)
     {
         m_pText->m_pString->SetString(m_sText.CStr());

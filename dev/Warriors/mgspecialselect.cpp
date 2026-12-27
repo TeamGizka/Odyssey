@@ -72,7 +72,7 @@ void CPanelMGSpecialSelect::UpdateDescription()
         CGuiExtent cExtent = m_lbDescription.m_cExtent;
         cExtent.m_nWidth -= m_lbDescription.m_cScrollBar.m_cExtent.m_nWidth;
         m_lblDescription.SetExtent(cExtent);
-        int nStrRef = -1;
+        int nStrRef = STRREF_INVALID;
         m_pWeapons2DA->GetINTEntry(pButton->GetUserData(), MGWEAPONS_COLUMN_DESCRIPTION, &nStrRef);
         m_lblDescription.m_cText.SetStrRef(nStrRef);
         int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1);

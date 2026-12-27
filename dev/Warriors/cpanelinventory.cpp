@@ -92,7 +92,7 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
 {
     CGuiListBox* pList = &m_lbDesc;
     pList->ClearItems();
-    if (nStrRef != -1)
+    if (nStrRef != STRREF_INVALID)
     {
         CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.GetProtoItem();
         CGuiExtent cExtent = pProto->m_cExtent;
