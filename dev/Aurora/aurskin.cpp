@@ -356,9 +356,9 @@ void RenderSkinnedVP(PartSkin* pPart)
     Part* pRoot = pPart;
     if (pPart->m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
     {
-        while (pRoot->GetParent() != 0)
+        while (pRoot->m_pParent != 0)
         {
-            pRoot = pRoot->GetParent();
+            pRoot = pRoot->m_pParent;
         }
         qbones.m_nCount = 0;
         tbones.m_nCount = 0;
@@ -366,28 +366,33 @@ void RenderSkinnedVP(PartSkin* pPart)
         pPart->m_pAurObject->ClearObjectFlags(GOB_FLAG_GATHER_BONES);
     }
 
-    Part* pParent = pPart;
-    Vector vTranslation = -pParent->m_qOrientation * -pParent->m_vPosition;
-    Quaternion qRotation = -pParent->m_qOrientation;
-    while (pParent->m_pParent != 0)
+    Matrix mBone;
+    pRoot = pPart;
+    Vector vTranslation = -pRoot->m_qOrientation * -pRoot->m_vPosition;
+    Quaternion qRotation = -pRoot->m_qOrientation;
+    while (pRoot->m_pParent != 0)
     {
-        pParent = pParent->m_pParent;
-        vTranslation = vTranslation + qRotation * (-pParent->m_qOrientation * -pParent->m_vPosition);
-        qRotation = qRotation * -pParent->m_qOrientation;
+        pRoot = pRoot->m_pParent;
+        vTranslation += qRotation * (-pRoot->m_qOrientation * -pRoot->m_vPosition);
+        qRotation = qRotation * -pRoot->m_qOrientation;
     }
 
-    for (int i = 0; i < pNode->m_nBoneMap; i++)
+    int i;
+    for (i = 0; i < pNode->m_nBoneMap; i++)
     {
-
-        if (pNode->m_pnBoneMap[i] != -1)
+        int nBone = pNode->m_pnBoneMap[i];
+        if (nBone != -1)
         {
             Vector vBone = vTranslation + qRotation * (tbones[i] + qbones[i] * pNode->m_lstTBoneRefInv[i]);
 
-            Matrix mBone = (qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
-            int nConstant = VertexProgram::GetStartingConstantForBone(pNode->m_pnBoneMap[i]);
-            g_vbones[nConstant] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX);
-            g_vbones[++nConstant] = _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY);
-            g_vbones[++nConstant] = _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ);
+            mBone = (qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i])).getmatrix();
+            const Vector& vFirst = mBone.m_vFirst;
+            const Vector& vSecond = mBone.m_vSecond;
+            const Vector& vThird = mBone.m_vThird;
+            nBone = VertexProgram::GetStartingConstantForBone(nBone);
+            g_vbones[nBone] = _mm_set_ps(vBone.m_fX, vThird.m_fX, vSecond.m_fX, vFirst.m_fX);
+            g_vbones[++nBone] = _mm_set_ps(vBone.m_fY, vThird.m_fY, vSecond.m_fY, vFirst.m_fY);
+            g_vbones[++nBone] = _mm_set_ps(vBone.m_fZ, vThird.m_fZ, vSecond.m_fZ, vFirst.m_fZ);
         }
     }
 
@@ -403,10 +408,11 @@ void RenderSkinnedVP(PartSkin* pPart)
     {
         unsigned long* pPools = pNode->m_pModel->AsModel()->m_pnVertexPools;
         VertexStreams* pStreams = pNode->m_pVertexData;
+        int nWeightStride = pStreams->m_anStride[1];
         float* pVertices = (float*)D3DRender::LockPool(pPools[2], pStreams->m_anOffset[0],
                                                        pStreams->m_anStride[0] * pNode->m_nVertexCount, D3DLOCK_READONLY);
         float* pWeights = (float*)D3DRender::LockPool(pPools[5], pStreams->m_anOffset[1],
-                                                      pStreams->m_anStride[1] * pNode->m_nVertexCount, D3DLOCK_READONLY);
+                                                      nWeightStride * pNode->m_nVertexCount, D3DLOCK_READONLY);
         float* pSkinned = (float*)D3DRender::BeginSoftwareSkinning();
         for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
         {

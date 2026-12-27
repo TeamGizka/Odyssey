@@ -869,7 +869,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                     CScriptEvent* pDestroy = new CScriptEvent();
                     pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
                     pDestroy->SetObjectID(0, oidCaller.GetId());
-                    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pDestroy);
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pDestroy);
                 }
             }
             break;
@@ -903,13 +903,13 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     if (GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
                     {
-                        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         return;
                     }
                 }
                 else if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
                 {
-                    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     return;
                 }
                 SetLockOrientation(FALSE);
@@ -939,11 +939,11 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             if (GetCGameObject_AI()->m_pVOSoundBank &&
                 (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
             {
-                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
             }
             SetLockOrientation(FALSE);
-            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.GetId(), pEvent->GetInteger(0));
+            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
             break;
         case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
             pScript = GetScript(SCRIPT_PLACEABLE_ON_TRAP_TRIGGERED);
