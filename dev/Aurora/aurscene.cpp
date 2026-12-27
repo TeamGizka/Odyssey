@@ -1405,7 +1405,6 @@ void Scene::DoBlurBuckets()
 void Scene::DoPostRendering()
 {
     int i;
-
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
         for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
@@ -2313,11 +2312,12 @@ void Scene::SortEmitters(List<PartEmitter*>& lstEmitters)
         lstMultipleEmitters.Add(new MultipleSingleEmitterContainer(lstUniquePositions.m_pList[lstMap.m_pList[i]]));
     for (i = 0; i < lstSingleEmitters.m_nCount; i++)
     {
-        SingleEmitterContainer* pSingle = lstSingleEmitters[i];
-        lstMultipleEmitters[lstMap[i]]->AddEmitter(*pSingle->GetEmitterList());
-        delete pSingle;
+        lstMultipleEmitters[lstMap[i]]->AddEmitter(*lstSingleEmitters[i]->GetEmitterList());
+        delete lstSingleEmitters[i];
     }
-    List<ISortEmittersContainer*> lstContainers(lstMultipleEmitters.m_nCount + lstGobEmitters.m_nCount);
+    List<ISortEmittersContainer*> lstContainers;
+    lstContainers.SetSize(lstMultipleEmitters.m_nCount + lstGobEmitters.m_nCount);
+    lstContainers.m_nCount = 0;
     for (i = 0; i < lstMultipleEmitters.m_nCount; i++)
         lstContainers.Add(lstMultipleEmitters.m_pList[i]);
     for (i = 0; i < lstGobEmitters.m_nCount; i++)
