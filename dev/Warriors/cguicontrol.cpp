@@ -4204,36 +4204,36 @@ CGuiObject* CGuiListBox::HitCheckMouse(int nX, int nY)
         }
         else
         {
+            m_pMouseOver = GetSelectedControl();
             nCheckX = nLocalX;
             nCheckY = nLocalY;
-            m_pMouseOver = GetSelectedControl();
         }
-        if (m_pMouseOver && m_pMouseOver->HitCheckMouse(nCheckX, nCheckY))
+        if (!m_pMouseOver || !m_pMouseOver->HitCheckMouse(nCheckX, nCheckY))
         {
-            return pHit;
-        }
-        m_pMouseOver = m_cScrollBar.HitCheckMouse(nX, nY);
-        if (m_pMouseOver)
-        {
-            return pHit;
-        }
-        int i;
-        for (i = 0; i < m_lItems.num; i++)
-        {
-            if (i != m_nSelectedItem &&
-                m_lItems[i]->HitCheckMouse(nLocalX, nLocalY))
+            m_pMouseOver = m_cScrollBar.HitCheckMouse(nX, nY);
+            if (!m_pMouseOver)
             {
-                m_pMouseOver = m_lItems[i];
-                break;
+                int i;
+                for (i = 0; i < m_lItems.num; i++)
+                {
+                    if (i != m_nSelectedItem &&
+                        m_lItems[i]->HitCheckMouse(nLocalX, nLocalY))
+                    {
+                        m_pMouseOver = m_lItems[i];
+                        break;
+                    }
+                }
+                if (i == m_lItems.num)
+                {
+                    m_pMouseOver = NULL;
+                }
             }
-        }
-        if (i == m_lItems.num)
-        {
-            m_pMouseOver = NULL;
         }
     }
     return pHit;
 }
+//
+//
 // PC 0x005219F0
 void CGuiListBox::Draw(float fElapsed)
 {
