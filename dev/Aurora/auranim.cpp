@@ -1702,22 +1702,26 @@ void PartCloth::CalculateBounds()
 // PC 0x00605F80
 void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset)
 {
+    const float fInitialSpeed = 0.0f;
+    const float fInitialTimeStep = 0.05f;
+    const float fInterpolateStart = 0.0f;
+    const float fInterpolateTime = 0.3f;
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
     Vector vBonePosition = vPosition + qOrientation * pNode->m_vPosition;
     switch (nState)
     {
     case DANGLY_BONE_STATE_PHYSICAL:
-        m_fAngularSpeed = 0.0f;
+        m_fAngularSpeed = fInitialSpeed;
         m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
         m_vPreviousPosition = vBonePosition;
         m_vLastPosition = vBonePosition;
         m_qLastOrientation = qOrientation;
-        m_fTimeStep = 0.05f;
+        m_fTimeStep = fInitialTimeStep;
         break;
     case DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL:
         m_vPreviousPosition = -qOrientation * m_vBoneDirection;
-        m_fTimeStep = 0.0f;
-        m_fAngularSpeed = 0.3f;
+        m_fTimeStep = fInterpolateStart;
+        m_fAngularSpeed = fInterpolateTime;
         break;
     default:
         return;
