@@ -144,24 +144,24 @@ void CAurTriangleBin::CreateArrays()
         return;
     }
 
+    int nTriangles = m_lstTriangles.m_nCount;
     unsigned char* pTexture = (unsigned char*)D3DRender::LockPool(GetTexturePool(), 0, 0, D3DLOCK_DISCARD);
-    Vector vClumpCenter;
-    Vector vNormal;
-    Vector vLightMap;
-    Vector avTriangle[3];
+    Vector vBarycentric;
     Vector vPosition;
+    Vector vClumpCenter;
+    Vector avTriangle[3];
+    Vector vNormal;
     Vector vTangent;
-    PartAABB* pAABB = m_pAABB;
-    MdlNodeAABB* pNode = (MdlNodeAABB*)pAABB->m_pNode;
+    Vector vLightMap;
     Vector vBitangent;
+    MdlNodeAABB* pNode = (MdlNodeAABB*)m_pAABB->m_pNode;
     Vector vCorner0(-AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 0.0f);
     Vector vCorner1(AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 0.0f);
     Vector vCorner2(AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 1.0f);
     Vector vCorner3(-AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 1.0f);
-    Vector vBarycentric;
     Quaternion qOrientation;
     int nVertex = 0;
-    for (int nTriangle = 0; nTriangle < m_lstTriangles.m_nCount; nTriangle++)
+    for (int nTriangle = 0; nTriangle < nTriangles; nTriangle++)
     {
         int nBlades = m_lstTriangles[nTriangle].m_nBlades;
         if (nBlades == 0)
@@ -185,6 +185,7 @@ void CAurTriangleBin::CreateArrays()
         CAurGrassInfo& info = g_GrassInfo[nMaterial];
         bool bClumped = info.m_fDensity < info.m_fClumpDensity;
 
+        int nClumpSize = info.m_nClumpSize;
         float fClumpRadius = info.m_fClumpRadius;
         avTriangle[0].m_fX = m_lstTriangles[nTriangle].m_afVertices[0];
         avTriangle[0].m_fY = m_lstTriangles[nTriangle].m_afVertices[1];
@@ -208,18 +209,18 @@ void CAurTriangleBin::CreateArrays()
         float fQuadSize = g_GrassInfo[m_nGrassInfo].m_fQuadSize;
         const MaxFace* pFace = m_lstTriangles[nTriangle].m_pFace;
         bool bNewClump = true;
-        float* pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
         for (int nBlade = 0; nBlade < nBlades; nBlade++)
         {
             if (bClumped)
             {
-                bNewClump = nBlade % info.m_nClumpSize == 0 && (nBlade + info.m_nClumpSize / 2 <= nBlades || nBlade == 0);
+                bNewClump = nBlade % nClumpSize == 0 && (nBlade + nClumpSize / 2 <= nBlades || nBlade == 0);
             }
             if (bNewClump)
             {
-                vBarycentric = Vector(rand() * (1.0f / 32768.0f), rand() * (1.0f / 32768.0f),
-                                      rand() * (1.0f / 32768.0f) + 0.000001f);
-                vBarycentric /= vBarycentric.GetX() + vBarycentric.m_fY + vBarycentric.m_fZ;
+                float fY = rand() * (1.0f / 32768.0f);
+                float fX = rand() * (1.0f / 32768.0f);
+                vBarycentric = Vector(fX, fY, rand() * (1.0f / 32768.0f) + 0.000001f);
+                vBarycentric /= vBarycentric.m_fX + vBarycentric.m_fY + vBarycentric.m_fZ;
                 vPosition = avTriangle[0] * vBarycentric.m_fX + avTriangle[1] * vBarycentric.m_fY +
                             avTriangle[2] * vBarycentric.m_fZ;
                 vClumpCenter = vPosition;
@@ -227,7 +228,9 @@ void CAurTriangleBin::CreateArrays()
             else
             {
                 float fAngle = (rand() * (1.0f / 32768.0f)) * (2.0f * PI);
-                vPosition = (vTangent * (float)cos(fAngle) + vBitangent * (float)sin(fAngle)) * fClumpRadius + vClumpCenter;
+                float fCos = (float)cos(fAngle);
+                float fSin = (float)sin(fAngle);
+                vPosition = (vTangent * fCos + vBitangent * fSin) * fClumpRadius + vClumpCenter;
                 vPosition = PutPointInsideTriangle(vPosition, avTriangle, vNormal);
                 vBarycentric = GetBarycentrics(vPosition, avTriangle, vNormal, true);
             }
@@ -242,21 +245,23 @@ void CAurTriangleBin::CreateArrays()
             }
             float fRandom = rand() * (1.0f / 32768.0f);
             int nKind = 0;
+            CAurGrassInfo& grass = g_GrassInfo[m_nGrassInfo];
             for (int nProbability = 0; nProbability < CAurGrassInfo::NUM_GRASS_PROBABILITIES; nProbability++)
             {
-                if (fRandom < g_GrassInfo[m_nGrassInfo].m_afProbability[nProbability])
+                if (fRandom < grass.m_afProbability[nProbability])
                 {
                     nKind = nProbability;
                     break;
                 }
-                fRandom -= g_GrassInfo[m_nGrassInfo].m_afProbability[nProbability];
+                fRandom -= grass.m_afProbability[nProbability];
             }
             float fU = nKind % 2 == 1 ? AUR_GRASS_TEXTURE_CELL : 0.0f;
             float fV = nKind / 2 % 2 == 1 ? AUR_GRASS_TEXTURE_CELL : 0.0f;
             float fVariation = rand() * (1.0f / 32767.0f) - 0.5f;
-            float fSize = ((fVariation + fVariation) * g_GrassInfo[m_nGrassInfo].m_fSizeVariation + 1.0f) * fQuadSize;
+            float fSize = ((fVariation + fVariation) * grass.m_fSizeVariation + 1.0f) * fQuadSize;
 
-            m_pVertices[nVertex++] = qOrientation * vCorner0 * fSize + vPosition;
+            m_pVertices[nVertex] = qOrientation * vCorner0 * fSize + vPosition;
+            float* pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
             pCoordinates[0] = fU;
             pCoordinates[1] = fV;
             if (m_nFlags & MULTI_TEXTURE)
@@ -268,9 +273,10 @@ void CAurTriangleBin::CreateArrays()
             {
                 pCoordinates[2] = AUR_GRASS_UNUSED_COORDINATE;
             }
-            pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
+            nVertex++;
 
-            m_pVertices[nVertex++] = qOrientation * vCorner1 * fSize + vPosition;
+            m_pVertices[nVertex] = qOrientation * vCorner1 * fSize + vPosition;
+            pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
             pCoordinates[0] = fU + AUR_GRASS_TEXTURE_CELL;
             pCoordinates[1] = fV;
             if (m_nFlags & MULTI_TEXTURE)
@@ -282,9 +288,10 @@ void CAurTriangleBin::CreateArrays()
             {
                 pCoordinates[2] = AUR_GRASS_UNUSED_COORDINATE;
             }
-            pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
+            nVertex++;
 
-            m_pVertices[nVertex++] = qOrientation * vCorner2 * fSize + vPosition;
+            m_pVertices[nVertex] = qOrientation * vCorner2 * fSize + vPosition;
+            pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
             pCoordinates[0] = fU + AUR_GRASS_TEXTURE_CELL;
             pCoordinates[1] = fV + AUR_GRASS_TEXTURE_CELL;
             if (m_nFlags & MULTI_TEXTURE)
@@ -296,10 +303,10 @@ void CAurTriangleBin::CreateArrays()
             {
                 pCoordinates[2] = AUR_GRASS_UNUSED_COORDINATE;
             }
-            pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
+            nVertex++;
 
             m_pVertices[nVertex] = m_pVertices[nVertex - 3];
-            nVertex++;
+            pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
             pCoordinates[0] = fU;
             pCoordinates[1] = fV;
             if (m_nFlags & MULTI_TEXTURE)
@@ -311,10 +318,10 @@ void CAurTriangleBin::CreateArrays()
             {
                 pCoordinates[2] = AUR_GRASS_UNUSED_COORDINATE;
             }
-            pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
+            nVertex++;
 
             m_pVertices[nVertex] = m_pVertices[nVertex - 2];
-            nVertex++;
+            pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
             pCoordinates[0] = fU + AUR_GRASS_TEXTURE_CELL;
             pCoordinates[1] = fV + AUR_GRASS_TEXTURE_CELL;
             if (m_nFlags & MULTI_TEXTURE)
@@ -326,9 +333,10 @@ void CAurTriangleBin::CreateArrays()
             {
                 pCoordinates[2] = AUR_GRASS_UNUSED_COORDINATE;
             }
-            pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
+            nVertex++;
 
-            m_pVertices[nVertex++] = qOrientation * vCorner3 * fSize + vPosition;
+            m_pVertices[nVertex] = qOrientation * vCorner3 * fSize + vPosition;
+            pCoordinates = (float*)(pTexture + nTextureStride * nVertex);
             pCoordinates[0] = fU;
             pCoordinates[1] = fV + AUR_GRASS_TEXTURE_CELL;
             if (m_nFlags & MULTI_TEXTURE)
@@ -340,13 +348,14 @@ void CAurTriangleBin::CreateArrays()
             {
                 pCoordinates[2] = AUR_GRASS_UNUSED_COORDINATE;
             }
-            pCoordinates = (float*)((unsigned char*)pCoordinates + nTextureStride);
+            nVertex++;
         }
     }
     D3DRender::UnlockPool(GetTexturePool());
     m_nFlags |= GRASS_POLYS_BUILT;
-    memcpy(D3DRender::LockPool(m_nVertexPool, 0, 0, D3DLOCK_DISCARD), m_pVertices, m_nTriangles * 6 * sizeof(Vector));
-    D3DRender::UnlockPool(m_nVertexPool);
+    void* pVertices = D3DRender::LockPool(GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
+    memcpy(pVertices, m_pVertices, m_nTriangles * 6 * sizeof(Vector));
+    D3DRender::UnlockPool(GetVertexPool());
 }
 // PC 0x00612B00
 void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
