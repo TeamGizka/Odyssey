@@ -397,7 +397,8 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
     Vector vStart = vPosition;
     float fMinHeight = vPosition.m_fZ - AREA_SAFE_LOCATION_VERTICAL_RADIUS;
     Vector vEnd = vPosition;
-    float fMaxHeight = fMinHeight + pPathInfo->m_fArriveDistance + AREA_SAFE_LOCATION_VERTICAL_RADIUS;
+    float fArriveDistance = pPathInfo->m_fArriveDistance;
+    float fMaxHeight = fArriveDistance + fMinHeight + AREA_SAFE_LOCATION_VERTICAL_RADIUS;
     if (vPosition.m_fZ <= AREA_HEIGHT_INVALID)
         return FALSE;
     if (pRoom == NULL)
@@ -411,7 +412,8 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
     while (!bRoomClear)
     {
         CWalkHitInfo cRoomHit;
-        cRoomHit.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(pHitInfo->m_nCheckType) : WALKMESH_CHECK_NONE;
+        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
+        cRoomHit.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
         cRoomHit.m_bIgnoreHeight = TRUE;
         if (!pRoom->NoNonWalkPolysOnRoom(vStart, vEnd, fMinHeight, fMaxHeight, fRadius, &cRoomHit))
             return FALSE;
@@ -424,7 +426,8 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
     }
     {
         CWalkHitInfo cHitInfo;
-        cHitInfo.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(pHitInfo->m_nCheckType) : WALKMESH_CHECK_NONE;
+        int nCheckType = pHitInfo ? pHitInfo->m_nCheckType : WALKMESH_CHECK_NONE;
+        cHitInfo.m_nCheckType = pHitInfo ? GetOppositeWalkMeshCheck(nCheckType) : WALKMESH_CHECK_NONE;
         cHitInfo.m_bIgnoreHeight = TRUE;
         if (bTestPlaceables)
         {
