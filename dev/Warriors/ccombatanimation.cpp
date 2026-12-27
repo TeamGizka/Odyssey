@@ -828,7 +828,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
     CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
     CExoString sRim(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
     CExoString sPath("HD0:\\Data\\");
-    Gob* pModel = m_pCreature->m_pAnimBase->GetModel(MODEL_ALL_PARTS);
+    Gob* pModel = m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS);
 
     if (!m_nReserved844)
     {
@@ -842,11 +842,11 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
     {
         sPath = sPath + sRim;
         g_pExoResMan->AddResourceImageFile(sPath, FALSE, TRUE, TRUE);
-        m_pCreature->m_bStyleRIMLoaded = TRUE;
+        m_pCreature->SetStyleRIMLoaded(TRUE);
     }
     if (sStuntModel != "")
     {
-        sRim = g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree.m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+        sRim = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
         if (sRim != "")
         {
             sPath = "HD0:\\Data\\";
@@ -854,7 +854,7 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
             g_pExoResMan->AddResourceImageFile(sPath, FALSE, TRUE, TRUE);
             if (!pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
             {
-                g_pAppBase->GetCombat()->AddStuntModel(nStyle);
+                g_pAppBase->m_pCombat->AddStuntModel(nStyle);
                 pModel->LoadAddInAnimations(sStuntModel.CStr(), 9);
             }
             Gob* pWeapon = m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON);
@@ -872,13 +872,13 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
         g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
         if (nStyleCost > 0)
         {
-            pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_STYLECOST, nStyleCost);
+            pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(EFFECT_2DA_STYLECOST, nStyleCost);
             pEffect->SetCreator(m_pCreature->m_oidSelf);
             pEffect->m_fDelay = 4.0f;
             pEffect->m_bScripted = TRUE;
             m_pCreature->ApplyEffect(pEffect, 0, 0);
         }
-        if (m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_pCombatCamera->m_pMoveCamera->m_nBehavior == 5)
+        if (m_pCreature->AsCPlayerCreature()->m_pCamTransitionManager->GetCombatCamera()->m_pMoveCamera->m_nBehavior == 5)
         {
             CCameraCombat* pCamera = m_pCreature->AsCPlayerCreature()->GetCamTransitionManager()->m_pCombatCamera;
             pCamera->SetCombatCameraBehavior(0, FALSE);
@@ -908,22 +908,29 @@ void CCombatAnimation::FinishStyleSwitchAnimations(unsigned int nStyle, unsigned
         else
         {
             CTransformation* pTransformation = new CTransformation;
-            int nOldStyle = nPreviousStyle;
-            if (nOldStyle == -1)
+            int nOldStyle;
+            if (nPreviousStyle != -1)
+            {
+                nOldStyle = nPreviousStyle;
+            }
+            else
             {
                 nOldStyle = m_pCreature->m_nPreviousStyle;
             }
-            if (nPreviousStyle == -1)
+            int nFromStyle = nPreviousStyle;
+            if (nFromStyle == -1)
             {
-                nPreviousStyle = m_pCreature->m_nPreviousStyle;
+                nFromStyle = m_pCreature->m_nPreviousStyle;
             }
-            pTransformation->m_nStyle = nPreviousStyle;
+            pTransformation->m_nStyle = nFromStyle;
             pTransformation->m_nNewStyle = nStyle;
             int nAppearance = m_pCreature->GetAppearanceType();
-            if (nPreviousAppearance == -1)
+            int nFromAppearance = nPreviousAppearance;
+            if (nFromAppearance == -1)
             {
-                nPreviousAppearance = m_pCreature->m_nPreviousAppearance;
+                nFromAppearance = m_pCreature->m_nPreviousAppearance;
             }
+            nPreviousAppearance = nFromAppearance;
             if (m_pCreature->AsCPlayerCreature())
             {
                 int nCreatureAppearance = m_pCreature->m_nPreviousAppearance;
