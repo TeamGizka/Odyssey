@@ -2519,12 +2519,13 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         else
         {
             bForward = false;
-            for (short i = 0; i < 2; ++i)
+            int i = 0;
+            do
             {
                 avEdge[i].m_fX = pVertices[i].m_fX * 2.0f - pVertices[i + 2].m_fX;
                 avEdge[i].m_fY = pVertices[i].m_fY * 2.0f - pVertices[i + 2].m_fY;
                 avEdge[i].m_fZ = pVertices[i].m_fZ * 2.0f - pVertices[i + 2].m_fZ;
-            }
+            } while (++i < 2);
         }
 
         D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
@@ -2558,8 +2559,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         vAxis = pVertices[1] - pVertices[0];
         vAxis /= magnitude(vAxis);
 
-        List<Vector> lstB;
         List<Vector> lstA;
+        List<Vector> lstB;
         List<Vector> lstC;
         List<Vector> lstD;
         if (bSplines)
@@ -2589,11 +2590,12 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         short nSegment = nPrevious;
         float fAge = m_afSegmentAge[nNewest];
         float afTexCoords[2][2];
-        for (short i = 0; i < 2; ++i)
+        int i = 0;
+        do
         {
             afTexCoords[i][0] = (pTexCoords[i * 2 + 4] - pTexCoords[i * 2]) * fAge + pTexCoords[i * 2];
             afTexCoords[i][1] = (pTexCoords[i * 2 + 5] - pTexCoords[i * 2 + 1]) * fAge + pTexCoords[i * 2 + 1];
-        }
+        } while (++i < 2);
 
         float fAgeScale = 1.0f / fOldestAge;
         for (short i = 0; i < 2; ++i)
@@ -2627,16 +2629,17 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                 {
                     vPosition = vStart * (1.0f - fBlend) + m_avSegmentPosition[nSegment] * fBlend;
                 }
-                Quaternion qOrientation;
+                Quaternion qOrientation(1.0f, 0.0f, 0.0f, 0.0f);
                 qOrientation = slerp(qStart, m_aqSegmentOrientation[nSegment], fBlend);
 
                 float fFraction = fAgeScale * fAge;
-                for (short i = 0; i < 2; ++i)
+                int i = 0;
+                do
                 {
                     afTexCoords[i][0] = (pTexCoords[i * 2 + 4] - pTexCoords[i * 2]) * fFraction + pTexCoords[i * 2];
                     afTexCoords[i][1] =
                         (pTexCoords[i * 2 + 5] - pTexCoords[i * 2 + 1]) * fFraction + pTexCoords[i * 2 + 1];
-                }
+                } while (++i < 2);
 
                 D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
                 for (int i = 0; i < 2; ++i)

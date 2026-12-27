@@ -2350,7 +2350,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
         int nVertex = 0;
         for (i = 0; i < CYLINDER_PARTS; i++)
         {
-            for (int j = 0; j < lstCircle.m_nCount - 1; j++)
+            for (int j = 0; j < lstCircle.GetSize() - 1; j++)
             {
                 pvcCylinderRenderVerts[nVertex].position[0] = lstCircle.m_pList[j].m_fX;
                 pvcCylinderRenderVerts[nVertex].position[1] = lstCircle.m_pList[j].m_fY;

@@ -3683,7 +3683,7 @@ void Scene::RenderLensFlares()
 {
     static unsigned long renderListToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVTC), 66, 0x1011, &renderListToken);
     List<PartLight*> lights(m_pLightManager->m_lstLensFlareLights);
-    Vector vImpact;
+    Vector vImpact(0.0f, 0.0f, 0.0f);
     bool bRenderStateSet = false;
     int bFogEnabled = false;
     for (int i = 0; i < lights.m_nCount; i++)

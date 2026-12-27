@@ -758,7 +758,8 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         vOrientation = pTarget->m_cPositional.m_vPosition - m_pPlayer->m_cPositional.m_vPosition;
         if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
         {
-            const Vector& vWorld = qFacing * vInput;
+            Vector vWorld;
+            vWorld = qFacing * vInput;
             float fAngle = QuaternionAngle(RotationArc(vWorld, vOrientation));
             if (fabsf(fAngle) < COMBAT_FORWARD_ANGLE)
             {
@@ -820,7 +821,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             Vector vCurrent;
             vCurrent = cMoveData.m_vOrientation;
             float fYaw = Yaw(vCurrent) - fTurn;
-            Quaternion qTurn;
+            Quaternion qTurn(1.0f, 0.0f, 0.0f, 0.0f);
             qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
             vForward = qTurn * vForward;
             vOrientation = vForward;
@@ -842,7 +843,8 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
                 m_nReserved24 = FALSE;
             }
         }
-        Vector vWorld = qOrientation * vInput;
+        Vector vWorld;
+        vWorld = qOrientation * vInput;
         vWorld.Normalize();
         BOOL bWalking = pPlayerCreature->m_nReserved2428;
         cMoveData.m_vInputDirection = vInput;
@@ -860,7 +862,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             float fTurned = fabsf(fYaw);
             Vector vAlong(m_fLeftRight, -m_fUpDown, 0.0f);
             Vector vAcross(-m_fUpDown, m_fLeftRight, 0.0f);
-            Quaternion qYaw;
+            Quaternion qYaw(1.0f, 0.0f, 0.0f, 0.0f);
             qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
             if (!(fTurned <= 45.0f || fTurned >= 135.0f))
             {
@@ -891,9 +893,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     }
     if (IsNan(vVelocity))
     {
-        vVelocity.m_fX = 0.0f;
-        vVelocity.m_fY = 0.0f;
-        vVelocity.m_fZ = 0.0f;
+        vVelocity = Vector(0.0f, 0.0f, 0.0f);
     }
 
     // the first frame of an evasion pushes the player off

@@ -933,7 +933,7 @@ void LookAtAnimation::Control()
         {
             fPitch = m_fPitchLimit;
         }
-        Quaternion qRotation;
+        Quaternion qRotation(1.0f, 0.0f, 0.0f, 0.0f);
         qRotation = YawPitchRoll(fYaw, fPitch, 0.0f);
         qRotation = pNode->m_qOrientation * qRotation;
         m_pStartOrientation[0] = qLocal.m_fX;
