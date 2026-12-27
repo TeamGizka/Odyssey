@@ -763,10 +763,10 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
                             }
                         }
                     }
-                    if (nHit == COMBAT_CAMERA_HIT_WALL)
-                    {
-                        pHitInfo->m_vHitPosition = vClosest;
-                    }
+                }
+                if (ppRooms && nHit == COMBAT_CAMERA_HIT_WALL)
+                {
+                    pHitInfo->m_vHitPosition = vClosest;
                 }
             }
         }
