@@ -822,19 +822,21 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
         pContainer->m_pRenderLights = pRenderLights;
         pContainer->m_pfRenderAlphas = pfRenderAlphas;
         pContainer->m_nAllocatedLights = nLights;
+        pContainer->m_nRenderLights = nLights;
     }
     else
     {
         for (i = nLights; i < nOldLights; i++)
             pRenderLights[i] = 0;
+        pContainer->m_nRenderLights = nLights;
     }
-    pContainer->m_nRenderLights = nLights;
-    PartLight* pShadowLight = 0;
     for (i = 0; i < nLights; i++)
     {
         pRenderLights[i] = apLights[i];
         pfRenderAlphas[i] = afAlphas[i];
     }
+    PartLight* pCurrentShadowLight = pContainer->m_pShadowLight;
+    PartLight* pShadowLight = 0;
     for (i = 0; i < nLights; i++)
     {
         if (apLights[i]->m_bShadow)
@@ -843,7 +845,6 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
             break;
         }
     }
-    PartLight* pCurrentShadowLight = pContainer->m_pShadowLight;
     FadeLightInOut(&pCurrentShadowLight, &pContainer->m_fShadowAlpha, pShadowLight, fTimeStep,
                    AUR_AMBIENT_FADE_RATE);
     pContainer->m_pShadowLight = pCurrentShadowLight;
