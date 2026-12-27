@@ -735,8 +735,9 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
         float fSpeed = magnitude(Vector(vVelocity.m_fX, vVelocity.m_fY, 0.0f));
         if (fSpeed <= 0.0f)
         {
+            const Vector& vCurrentOrientation = m_pCreature->m_cPositional.m_vOrientation;
             bool bTurnInPlace = false;
-            if (!equal(vOrientation, m_pCreature->m_cPositional.m_vOrientation) && m_pCreature->GetLockOnTarget() == -1)
+            if (!equal(vOrientation, vCurrentOrientation) && m_pCreature->GetLockOnTarget() == -1)
             {
                 float fDifference = radiandifference_fast(vOrientation, m_pCreature->m_cPositional.m_vOrientation);
                 if (fDifference / m_pCreature->m_fTimeFactor > PI / 4.0f)
@@ -749,8 +750,9 @@ void CMoveDataCreature::ApplyNewValuesToObject(const Vector& vPosition, const Ve
                 unsigned short nAnimation;
                 bool bRunning;
                 {
+                    CCreature* pTurningCreature = m_pCreature;
                     Vector vMovement = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_vFarPosition;
-                    float fWalkSpeed = m_pCreature->m_pAppearance->m_fWalkSpeed;
+                    float fWalkSpeed = pTurningCreature->m_pAppearance->m_fWalkSpeed;
                     bRunning = fastmag(vMovement) > fWalkSpeed;
                 }
                 if (bRunning)
