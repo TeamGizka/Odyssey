@@ -2077,7 +2077,7 @@ void CCombatAI::FleeFromClosestCreature()
     if (pClosest)
     {
         float fClosestDistance = fastmag(pClosest->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition);
-        float fDistance = (rand() * RAND_SCALE) * fClosestDistance + COMBATAI_FLEE_RANGE + m_pCreature->GetPersonalSpace();
+        float fDistance = ((rand() * RAND_SCALE) * fClosestDistance) + COMBATAI_FLEE_RANGE + m_pCreature->GetPersonalSpace();
         if (GetIsMoving(TRUE))
         {
             CleanMovementVariables();
