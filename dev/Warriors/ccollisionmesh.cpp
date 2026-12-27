@@ -619,7 +619,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
 
     if (!bFound && fLength > 0.0f)
     {
-        float fVelocitySquared = vVelocity * vVelocity;
+        float fA = vVelocity * vVelocity;
         float fNewT;
         for (int nVertex = 0; nVertex < 3; nVertex++)
         {
@@ -627,16 +627,18 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
             vToStart = vStart - pTriangle[nVertex];
             float fC = vToStart * vToStart - fRadiusSquared;
             float fB = 2.0f * (vToStart * vVelocity);
-            if (GetLowestRoot(fVelocitySquared, fB, fC, fFoundT, &fNewT))
+            if (GetLowestRoot(fA, fB, fC, fFoundT, &fNewT))
             {
                 fFoundT = fNewT;
-                vCollision = pTriangle[nVertex];
                 bFound = TRUE;
+                vCollision = pTriangle[nVertex];
             }
         }
 
-        Vector vBaseToStart;
         Vector vEdge;
+        Vector vBaseCross;
+        Vector vVelocityCross;
+        Vector vBaseToStart;
         for (int nEdge = 0; nEdge < 3; nEdge++)
         {
             int nNext = (nEdge == 2) ? 0 : nEdge + 1;
@@ -650,17 +652,16 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
 
             vBaseToStart = vStart - vBase;
             float fEdgeDotBaseToStart = vBaseToStart * vEdge;
-            Vector vVelocityCross;
             vVelocityCross = cross(vVelocity, vEdge);
-            Vector vBaseCross;
             vBaseCross = cross(vBaseToStart, vEdge);
-            float fA = vVelocityCross * vVelocityCross;
+            fA = vVelocityCross * vVelocityCross;
+            float fF;
             if (fA == 0.0f ||
                 !GetLowestRoot(fA, 2.0f * (vVelocityCross * vBaseCross),
                                vBaseCross * vBaseCross - fEdgeSquared * fRadiusSquared,
                                fFoundT, &fNewT))
             {
-                float fF = fEdgeDotBaseToStart / fEdgeSquared;
+                fF = fEdgeDotBaseToStart / fEdgeSquared;
                 if (fF <= 1.0f && fF >= 0.0f)
                 {
 
@@ -682,7 +683,7 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
             else if (fNewT >= 0.0f && fNewT <= 1.0f)
             {
                 vBaseToStart = vStart + vVelocity * fNewT - vBase;
-                float fF = (vBaseToStart * vEdge) / fEdgeSquared;
+                fF = (vBaseToStart * vEdge) / fEdgeSquared;
                 if (fF <= 1.0f && fF >= 0.0f)
                 {
                     fFoundT = fNewT;
@@ -953,7 +954,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
-//
 //
 //
 //
