@@ -84,7 +84,7 @@ static inline void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
 
 static inline int GetFocusMax(CPlayerCreature* pPlayer)
 {
-    return (int)pPlayer->m_cFocus.m_fStatMax;
+    return (int)pPlayer->m_cFocus.GetStatMax();
 }
 
 // PC 0x00534600
@@ -315,7 +315,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_pGemSlots[nSlot].m_cFlash.m_cParams.SetFillImage("ui_impact");
         m_pGemSlots[nSlot].m_cBorder.m_cParams.SetAlpha(g_afSlotAlpha[nSlot]);
     }
-    m_lblAmulet.m_cBorder.m_cParams.m_fHilightAlpha = g_fAmuletAlpha;
+    m_lblAmulet.m_cBorder.m_cParams.SetAlpha(g_fAmuletAlpha);
     if (!bNoGems && Kiosk != 1)
     {
         m_btnSelect.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletBase::OnEquipButtonPress);
@@ -342,7 +342,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     }
     StopLoadFromLayout();
     CGuiListBox& lbDescription = m_lbDescription;
-    m_lblDescription.Initialize(lbDescription.m_pProtoItem->m_cExtent, (CGuiLabel*)lbDescription.m_pProtoItem);
+    m_lblDescription.Initialize(lbDescription.GetProtoItem()->m_cExtent, (CGuiLabel*)lbDescription.GetProtoItem());
     m_lbDescription.SetAutoScroll(0.01f, 0.01f);
     m_lbDescription.SetAutoScrollSpeed(0.0f, 0.0f);
     Refresh(FALSE);
@@ -1010,7 +1010,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, BOOL bEqu
 {
     EXOASSERT(pGem);
     CGuiEquipableGemButton* pButton = new CGuiEquipableGemButton;
-    CGuiButton* pProto = (CGuiButton*)m_lbGems.m_pProtoItem;
+    CGuiButton* pProto = (CGuiButton*)m_lbGems.GetProtoItem();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite,
                         m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight, 0);
     pButton->m_cText.SetStrRef(pGem->GetNameStrRef());
@@ -1238,7 +1238,7 @@ CGem* CPanelAmuletBase::GetGemFromListboxControl(CGuiControl* pControl, int* pbE
 // PC 0x00535160
 void CPanelAmuletBase::OnEquipButtonPress(CGuiControl* pControl, long nParam)
 {
-    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_lbGems.m_nSelectedItem >= 0)
+    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_lbGems.GetSelectedItem() >= 0)
     {
         CGuiControl* pSelected = m_lbGems.GetSelectedControl();
         BOOL bEquipped = FALSE;

@@ -132,7 +132,7 @@ BOOL CStyleDescriptorSimple::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         m_nLevel = 1;
     }
-    m_cAdvanceInfo.m_nMovesLearned = pRes->ReadFieldDWORD(pStruct, "StyleAdvanceInfo", bSuccess, 0);
+    m_cAdvanceInfo.SetMovesLearned(pRes->ReadFieldDWORD(pStruct, "StyleAdvanceInfo", bSuccess, 0));
     m_cLevelInfo.m_nChoices = pRes->ReadFieldDWORD64(pStruct, "StyleLevelInfo", bSuccess, 0);
     m_fHealthMod = pRes->ReadFieldFLOAT(pStruct, "StyleHealthMod", bSuccess, 1.0f);
     m_fChiMod = pRes->ReadFieldFLOAT(pStruct, "StyleChiMod", bSuccess, 1.0f);

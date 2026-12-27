@@ -46,7 +46,7 @@ Part* CShadowGraft::GetShadowPart(int nNodeID)
     {
         return m_lstShadowParts[nNodeID];
     }
-    return 0;
+    return NULL;
 }
 // PC 0x0062F610
 int CAurShadowGraftManager::FindShadowGraft(char* sName)
@@ -151,7 +151,7 @@ CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
         pGraft = new CShadowGraft(sName);
         if (pGraft == NULL)
         {
-            return 0;
+            return NULL;
         }
         if (pGraft->m_pObject != NULL)
         {
@@ -160,7 +160,7 @@ CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
         else
         {
             delete pGraft;
-            return 0;
+            return NULL;
         }
     }
     if (pGraft != NULL && pGraft->m_pObject != NULL)

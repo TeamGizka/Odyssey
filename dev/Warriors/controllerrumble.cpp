@@ -141,7 +141,7 @@ BOOL CRumblePattern::GetMagnitudes(float fTime, float& fLeft, float& fRight)
 {
     fLeft = m_cLeftMotor.GetMagnitude(fTime, m_bLooping);
     fRight = m_cRightMotor.GetMagnitude(fTime, m_bLooping);
-    if (!m_bLooping && !(fTime < m_cLeftMotor.GetSampleTime(m_cLeftMotor.m_nNumSamplePoints - 1)) && !(fTime < m_cRightMotor.GetSampleTime(m_cRightMotor.m_nNumSamplePoints - 1)))
+    if (!m_bLooping && !(fTime < m_cLeftMotor.GetSampleTime(m_cLeftMotor.GetNumSamplePoints() - 1)) && !(fTime < m_cRightMotor.GetSampleTime(m_cRightMotor.GetNumSamplePoints() - 1)))
     {
         return FALSE;
     }

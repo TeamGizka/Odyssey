@@ -92,7 +92,7 @@ void CPanelStyle::OnActionButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
+        int nIndex = m_lbStances[STYLE_LIST_NAMES].GetSelectedItem();
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         CStyleDescriptor* pStyle = m_lStyles[nIndex];
         if (pPlayer && pStyle)
@@ -141,7 +141,7 @@ void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
+        int nIndex = m_lbStances[STYLE_LIST_NAMES].GetSelectedItem();
         if (g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
             CStyleDescriptor* pStyle = m_lStyles[nIndex];
@@ -153,7 +153,7 @@ void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
 int CPanelStyle::LoadPage()
 {
     int nCurrentStyle;
-    int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
+    int nIndex = m_lbStances[STYLE_LIST_NAMES].GetSelectedItem();
     if (nIndex >= 0)
     {
         nCurrentStyle = m_lStyles[nIndex]->m_nStyle;
@@ -290,7 +290,7 @@ void CPanelStyle::PopulateListWithStyleID()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
-        int nNumStyles = pPlayer->m_lStyles.num;
+        int nNumStyles = pPlayer->GetStyleList().num;
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
             CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
@@ -541,7 +541,7 @@ void CPanelStyle::SortListsByFirstList(CExoArrayList<CExoString>& lKeys,
 // PC 0x0057CF80
 void CPanelStyle::MapCurrentStyle(unsigned char nSlot)
 {
-    int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
+    int nIndex = m_lbStances[STYLE_LIST_NAMES].GetSelectedItem();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {

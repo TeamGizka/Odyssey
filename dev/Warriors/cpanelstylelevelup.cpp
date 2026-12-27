@@ -1425,7 +1425,7 @@ void CPanelStyleLevelUp::SetupDescription()
 {
     CGuiListBox* pListBox = &m_lbDesc;
     pListBox->ClearItems();
-    CGuiLabel* pProto = m_lbDesc.m_pProtoItem->AsLabel();
+    CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();
     EXOASSERTMSG(pProto != NULL, "Bad stylelevel.gui");
     CGuiLabel* pLabel = new CGuiLabel();
     pLabel->Initialize(pProto->m_cExtent, pProto);

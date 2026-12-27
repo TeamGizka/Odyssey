@@ -733,7 +733,7 @@ void CPanelCustomStats::SetCustomData(CCustomizeData* pCustomData)
 void CPanelCustomStats::SetDescription(unsigned int nStrRef)
 {
     m_lbStatDesc.ClearItems();
-    CGuiLabel* pProto = m_lbStatDesc.m_pProtoItem->AsLabel();
+    CGuiLabel* pProto = m_lbStatDesc.GetProtoItem()->AsLabel();
     EXOASSERTMSG(pProto, "Custom Stats description has a bad prototype");
     CGuiLabel* pLabel = new CGuiLabel;
     pLabel->Initialize(pProto->m_cExtent, pProto);

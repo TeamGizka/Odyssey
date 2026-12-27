@@ -69,7 +69,7 @@ void CKnockbackInfo::Clean()
 void CKnockbackInfo::ResolveOrientation(int nDirection)
 {
     CCreature* pCreature = m_pCreature;
-    Vector vOrientation = pCreature->m_cPositional.m_vOrientation;
+    Vector vOrientation = pCreature->m_cPositional.GetOrientation();
     switch (nDirection)
     {
     case KNOCKBACK_DIRECTION_FRONT:
@@ -329,7 +329,7 @@ void CKnockbackInfo::SetMoving(BOOL bMoving)
 // PC 0x00448560
 void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
 {
-    Vector vOrientation = m_pCreature->m_cPositional.m_vOrientation;
+    Vector vOrientation = m_pCreature->m_cPositional.GetOrientation();
     if (nDirection)
     {
         switch (nDirection)
@@ -364,11 +364,11 @@ void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
         CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidSource);
         if (pSource && pSource != m_pCreature)
         {
-            m_vDirection = m_pCreature->m_cPositional.m_vPosition - (pSource->m_cPositional.m_vPosition - pSource->m_cPositional.m_vOrientation * KNOCKBACK_SOURCE_OFFSET);
+            m_vDirection = m_pCreature->m_cPositional.m_vPosition - (pSource->m_cPositional.m_vPosition - pSource->m_cPositional.GetOrientation() * KNOCKBACK_SOURCE_OFFSET);
         }
         else
         {
-            m_vDirection = -m_pCreature->m_cPositional.m_vOrientation;
+            m_vDirection = -m_pCreature->m_cPositional.GetOrientation();
         }
         m_vDirection.m_fZ = 0.0f;
         m_vDirection.Normalize();

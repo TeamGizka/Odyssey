@@ -1807,7 +1807,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
         break;
     default:
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
-        return 0;
+        return FALSE;
     }
 
     nUsedCount = 0;
@@ -1856,10 +1856,10 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
                     //
                     //
                     g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Tried to load Empty Rim or Other RIM error occured");
-                    return 0;
+                    return FALSE;
                 }
 
-                return 1;
+                return TRUE;
             }
 
             unsigned int nUsedId = pTable->m_nTableID & 0x0FFFFFFF;
@@ -1892,7 +1892,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
         //
         //
         g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, szMessage);
-        return 0;
+        return FALSE;
     }
 
     for (int i = 0; i < 64; i++)
@@ -1958,7 +1958,7 @@ int CExoResMan::AddResourceImageFile(const CExoString& sFileName,
         }
     }
 
-    return 1;
+    return TRUE;
 }
 
 //
@@ -4023,7 +4023,7 @@ int CExoResMan::Release(CRes* pRes)
 
     if (pRes->m_nFlags & 0x100)
     {
-        Dump(pRes, 0);
+        Dump(pRes, FALSE);
         pRes->m_nFlags &= ~0x100;
         if (pTable != NULL && pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
                 pTable->m_pExoPackedFile[0]->m_nRefCount <= 0)

@@ -796,7 +796,7 @@ void CGuiPanel::InitControl(CGuiControl& cControl, const CExoString& sTag,
     cControl.m_sTag = sTag;
     if (bAdd)
     {
-        int nIndex = cControl.m_nID;
+        int nIndex = cControl.GetID();
 
         if (nIndex >= 0)
         {
@@ -2295,7 +2295,7 @@ void CGuiManager::Draw(float fElapsed)
         }
     }
 
-    if (CGuiMouseInfo::g_pCursor != NULL && m_MouseInfo.m_nCursor)
+    if (CGuiMouseInfo::g_pCursor != NULL && m_MouseInfo.GetCursor())
     {
         CGuiMouseInfo::g_pCursor->Draw(fElapsed);
     }

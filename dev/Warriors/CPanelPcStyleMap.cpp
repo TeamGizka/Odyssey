@@ -46,12 +46,12 @@ CPanelPcStyleMap::CPanelPcStyleMap(CManagerWarriors* pManager)
     cStyleIcons.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnListScroll);
     CGuiListBox& cQuickMaps = m_lbQuickMaps;
     cQuickMaps.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnListScroll);
-    cStyleIcons.m_bActivateSelection = TRUE;
+    cStyleIcons.SetActivateSelection(TRUE);
     CGuiListBox& cStyleNames = m_lbStyleNames;
-    cStyleNames.m_bActivateSelection = TRUE;
-    cQuickMaps.m_bActivateSelection = TRUE;
-    m_lbQuickIcons.m_bActivateSelection = TRUE;
-    m_lbQuickNames.m_bActivateSelection = TRUE;
+    cStyleNames.SetActivateSelection(TRUE);
+    cQuickMaps.SetActivateSelection(TRUE);
+    m_lbQuickIcons.SetActivateSelection(TRUE);
+    m_lbQuickNames.SetActivateSelection(TRUE);
     StopLoadFromLayout();
     m_nSelectedStyle = STYLEMAP_NO_SELECTION;
     m_nSelectedSlot = STYLEMAP_NO_SELECTION;
@@ -396,7 +396,7 @@ void CPanelPcStyleMap::FillStyleLists()
     m_lStyles.num = 0;
     if (pPlayer)
     {
-        int nNumStyles = pPlayer->m_lStyles.num;
+        int nNumStyles = pPlayer->GetStyleList().num;
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
             CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
@@ -424,7 +424,7 @@ void CPanelPcStyleMap::FillStyleLists()
         CGuiBorderParams cHilite(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
         CGuiTextParams cText;
 
-        CGuiButton* pProto = m_lbStyleIcons.m_pProtoItem->AsButton();
+        CGuiButton* pProto = m_lbStyleIcons.GetProtoItem()->AsButton();
         cBorder = pProto->m_cBorder.m_cParams;
         cBorder.SetFillImage(pStyle->m_sIcon);
         cHilite = pProto->m_cHilite.m_cParams;
@@ -436,7 +436,7 @@ void CPanelPcStyleMap::FillStyleLists()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
         lIcons[nIndex] = pButton;
 
-        pProto = m_lbStyleNames.m_pProtoItem->AsButton();
+        pProto = m_lbStyleNames.GetProtoItem()->AsButton();
         cBorder = pProto->m_cBorder.m_cParams;
         cHilite = pProto->m_cHilite.m_cParams;
         cText = pProto->m_cText.m_cParams;
@@ -486,7 +486,7 @@ void CPanelPcStyleMap::FillQuickLists()
             }
         }
 
-        CGuiButton* pProto = m_lbQuickMaps.m_pProtoItem->AsButton();
+        CGuiButton* pProto = m_lbQuickMaps.GetProtoItem()->AsButton();
         cBorder = pProto->m_cBorder.m_cParams;
         cHilite = pProto->m_cBorder.m_cParams;
         cText = pProto->m_cText.m_cParams;
@@ -498,7 +498,7 @@ void CPanelPcStyleMap::FillQuickLists()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
         lMaps[nSlot] = pButton;
 
-        pProto = m_lbQuickIcons.m_pProtoItem->AsButton();
+        pProto = m_lbQuickIcons.GetProtoItem()->AsButton();
         cBorder = pProto->m_cBorder.m_cParams;
         cHilite = pProto->m_cHilite.m_cParams;
         if (pStyle)
@@ -517,7 +517,7 @@ void CPanelPcStyleMap::FillQuickLists()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
         lIcons[nSlot] = pButton;
 
-        pProto = m_lbQuickNames.m_pProtoItem->AsButton();
+        pProto = m_lbQuickNames.GetProtoItem()->AsButton();
         cBorder = pProto->m_cBorder.m_cParams;
         cHilite = pProto->m_cHilite.m_cParams;
         cText = pProto->m_cText.m_cParams;
@@ -940,7 +940,7 @@ void CPanelPcStyleMap::FadeList(CGuiListBox* pList, BOOL bEnable)
         else if (pButton)
         {
             pButton->m_cText.m_cParams.m_fAlpha = fAlpha;
-            pButton->m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
+            pButton->m_cBorder.m_cParams.SetAlpha(fAlpha);
         }
     }
     BOOL bFaded = !bEnable;

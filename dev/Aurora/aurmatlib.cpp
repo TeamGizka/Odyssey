@@ -128,7 +128,7 @@ CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
 {
     void* pResource = AurResGet(sName, ".mat", 0, true);
     if (pResource == NULL)
-        return 0;
+        return NULL;
     CNodeMaterial* pMaterial = new CNodeMaterial;
     for (;;)
     {
@@ -251,7 +251,7 @@ CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
         if (bFound)
             return !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
     }
-    return 0;
+    return NULL;
 }
 #define REMOVE_MATERIAL(lstMaterials, pMaterial)              \
     do                                                        \
@@ -314,14 +314,14 @@ CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
             safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects size %d",
                         sName, nSize, sizeof(CNodeMaterial));
             AurResFree(pResource, 0);
-            return 0;
+            return NULL;
         }
         pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
     }
     if (pData == NULL)
     {
         AurResFree(pResource, 0);
-        return 0;
+        return NULL;
     }
     unsigned char* pBuffer = new unsigned char[sizeof(CNodeMaterial)];
     memcpy(pBuffer, pData, sizeof(CNodeMaterial));
@@ -497,12 +497,12 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
             safesprintf(sName, 32, "%d", nID);
             void* pResource = AurResGet(sName, ".mab", 0, true);
             if (pResource == NULL)
-                return 0;
+                return NULL;
             unsigned char* pSize = AurResGetDataBytes(sizeof(unsigned int), pResource);
             if (pSize == NULL)
             {
                 AurResFree(pResource, 0);
-                return 0;
+                return NULL;
             }
             unsigned int nSize = *(unsigned int*)pSize;
             AurResFreeDataBytes(pResource, pSize);
@@ -510,7 +510,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
             if (pData == NULL)
             {
                 AurResFree(pResource, 0);
-                return 0;
+                return NULL;
             }
             unsigned char* pBuffer = new unsigned char[nSize];
             memcpy(pBuffer, pData, nSize);
@@ -522,7 +522,7 @@ CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned i
                 safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects %d.",
                             sName, nSize, sizeof(CNodeMaterial));
                 delete[] pBuffer;
-                return 0;
+                return NULL;
             }
             pNew = new CNodeMaterial;
             memcpy(pNew, pBuffer, sizeof(CNodeMaterial));
@@ -583,13 +583,13 @@ CNodeMaterial* CAurMaterialLibrary::GetLocalMaterial(unsigned int nID)
 {
     List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.m_nCount - 1];
     if (pList == NULL)
-        return 0;
+        return NULL;
     if ((unsigned int)pList->m_nCount <= nID)
     {
         char sError[512];
         safesprintf(sError, 512, "Node %s references materialid %d, which was not found in the .mat file.",
                     g_ModelParsingFlags.m_sNodeName, nID);
-        return 0;
+        return NULL;
     }
     CNodeMaterial* pMaterial = (*pList)[nID];
     pMaterial->m_nMaterialID = AUR_MATERIAL_ID_NONE;

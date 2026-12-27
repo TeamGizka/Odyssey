@@ -60,7 +60,7 @@ void CGuiJournal::SelectFilterButton()
 void CGuiJournal::OnPageUp(CGuiControl* pControl, long nParam)
 {
     m_bPassInputToControl = FALSE;
-    if (!m_lbQuests.m_bActive && m_lbTasks.m_bActive)
+    if (!m_lbQuests.GetActive() && m_lbTasks.GetActive())
     {
         m_lbTasks.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
     }
@@ -74,7 +74,7 @@ void CGuiJournal::OnPageUp(CGuiControl* pControl, long nParam)
 void CGuiJournal::OnPageDown(CGuiControl* pControl, long nParam)
 {
     m_bPassInputToControl = FALSE;
-    if (!m_lbQuests.m_bActive && m_lbTasks.m_bActive)
+    if (!m_lbQuests.GetActive() && m_lbTasks.GetActive())
     {
         m_lbTasks.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
@@ -167,7 +167,7 @@ void CGuiJournal::SetText(CExoString sText)
 // PC 0x0052D930
 void CGuiJournal::FlagCurrentQuestAsViewed()
 {
-    if (m_lbQuests.m_bActive)
+    if (m_lbQuests.GetActive())
     {
         CGuiControl* pControl = m_lbQuests.GetSelectedControl();
         if (pControl != NULL)
@@ -195,25 +195,25 @@ void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
     }
 
     int nFocus = 0;
-    if (!m_lbQuests.m_bActive)
+    if (!m_lbQuests.GetActive())
     {
-        if (m_lbTasks.m_bActive)
+        if (m_lbTasks.GetActive())
         {
             nFocus = 1;
         }
-        else if (m_btnFilter.m_bActive)
+        else if (m_btnFilter.GetActive())
         {
             nFocus = JOURNAL_BUTTON_FILTER;
         }
-        else if (m_btnReview.m_bActive)
+        else if (m_btnReview.GetActive())
         {
             nFocus = JOURNAL_BUTTON_REVIEW;
         }
-        else if (m_btnPlot.m_bActive)
+        else if (m_btnPlot.GetActive())
         {
             nFocus = JOURNAL_BUTTON_PLOT;
         }
-        else if (m_btnExit.m_bActive)
+        else if (m_btnExit.GetActive())
         {
             nFocus = JOURNAL_BUTTON_EXIT;
         }
@@ -229,7 +229,7 @@ void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
     if (nFocus == 1)
     {
         m_bPassInputToControl = FALSE;
-        if (m_lbTasks.m_nSelectedItem > 0)
+        if (m_lbTasks.GetSelectedItem() > 0)
         {
             m_lbTasks.SetActive(TRUE);
             m_bPassInputToControl = TRUE;
@@ -242,7 +242,7 @@ void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
     else if (nFocus == 0)
     {
         m_bPassInputToControl = FALSE;
-        if (m_lbQuests.m_nSelectedItem > 0)
+        if (m_lbQuests.GetSelectedItem() > 0)
         {
             m_lbQuests.SetActive(TRUE);
             m_bPassInputToControl = TRUE;
@@ -286,25 +286,25 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
     }
 
     int nFocus = 0;
-    if (!m_lbQuests.m_bActive)
+    if (!m_lbQuests.GetActive())
     {
-        if (m_lbTasks.m_bActive)
+        if (m_lbTasks.GetActive())
         {
             nFocus = 1;
         }
-        else if (m_btnFilter.m_bActive)
+        else if (m_btnFilter.GetActive())
         {
             nFocus = JOURNAL_BUTTON_FILTER;
         }
-        else if (m_btnReview.m_bActive)
+        else if (m_btnReview.GetActive())
         {
             nFocus = JOURNAL_BUTTON_REVIEW;
         }
-        else if (m_btnPlot.m_bActive)
+        else if (m_btnPlot.GetActive())
         {
             nFocus = JOURNAL_BUTTON_PLOT;
         }
-        else if (m_btnExit.m_bActive)
+        else if (m_btnExit.GetActive())
         {
             nFocus = JOURNAL_BUTTON_EXIT;
         }
@@ -320,7 +320,7 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
     if (nFocus == 1)
     {
         m_bPassInputToControl = FALSE;
-        if (m_lbTasks.m_nSelectedItem < m_lbTasks.GetNumItems() - 1)
+        if (m_lbTasks.GetSelectedItem() < m_lbTasks.GetNumItems() - 1)
         {
             m_lbTasks.SetActive(TRUE);
             m_bPassInputToControl = TRUE;
@@ -333,7 +333,7 @@ void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
     else if (nFocus == 0)
     {
         m_bPassInputToControl = FALSE;
-        if (m_lbQuests.m_nSelectedItem < m_lbQuests.GetNumItems() - 1)
+        if (m_lbQuests.GetSelectedItem() < m_lbQuests.GetNumItems() - 1)
         {
             m_lbQuests.SetActive(TRUE);
             m_bPassInputToControl = TRUE;
@@ -393,27 +393,27 @@ CGuiJournal::~CGuiJournal()
 void CGuiJournal::OnLeftRightButton(CGuiControl* pControl, long nParam)
 {
     int nFocus = 0;
-    if (m_lbQuests.m_bActive)
+    if (m_lbQuests.GetActive())
     {
         nFocus = 0;
     }
-    else if (m_lbTasks.m_bActive)
+    else if (m_lbTasks.GetActive())
     {
         nFocus = 1;
     }
-    else if (m_btnFilter.m_bActive)
+    else if (m_btnFilter.GetActive())
     {
         nFocus = JOURNAL_BUTTON_FILTER;
     }
-    else if (m_btnReview.m_bActive)
+    else if (m_btnReview.GetActive())
     {
         nFocus = JOURNAL_BUTTON_REVIEW;
     }
-    else if (m_btnPlot.m_bActive)
+    else if (m_btnPlot.GetActive())
     {
         nFocus = JOURNAL_BUTTON_PLOT;
     }
-    else if (m_btnExit.m_bActive)
+    else if (m_btnExit.GetActive())
     {
         nFocus = JOURNAL_BUTTON_EXIT;
     }
@@ -528,7 +528,7 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
         CExoLocString lsTask;
         CExoLocString lsSeparator;
         CGuiLabel* pLabel = (CGuiLabel*)m_lbTasks.GetSelectedControl();
-        int nSelected = m_lbTasks.m_nSelectedItem;
+        int nSelected = m_lbTasks.GetSelectedItem();
         lsTask.m_dwStringRef = STRREF_INVALID;
         lsTask.m_sString = pLabel->m_cText.m_cParams.m_sText;
         lsSeparator.m_dwStringRef = 2090;
@@ -1041,7 +1041,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         m_lbTasks.ClearItems();
         cExtent = m_lbTasks.m_cItemExtent;
         cExtent.m_nHeight = 25;
-        CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbTasks.m_pProtoItem;
+        CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbTasks.GetProtoItem();
         int nGroups = pQuest->m_lstTaskGroups.num;
         lControls.SetSize(0);
         if (m_nFilter != JOURNAL_FILTER_COMPLETE)
@@ -1147,7 +1147,7 @@ void CGuiJournal::LoadJournal()
     m_lbTasks.ClearItems();
     cExtent = m_lbQuests.m_cItemExtent;
     cExtent.m_nHeight = 25;
-    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbQuests.m_pProtoItem;
+    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbQuests.GetProtoItem();
     int nQuests = m_pJournal->m_lstQuests.num;
     lControls.SetSize(0);
     for (int nQuest = nQuests - 1; nQuest >= 0; nQuest--)
@@ -1270,7 +1270,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_btnExit.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
 
     CGuiListBox& cTasks = m_lbTasks;
-    cTasks.m_bActivateSelection = FALSE;
+    cTasks.SetActivateSelection(FALSE);
     cTasks.SetClickSelectItems(TRUE);
     m_lbQuests.SetClickSelectItems(TRUE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CGuiJournal::OnListUp);

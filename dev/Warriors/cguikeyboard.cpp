@@ -108,7 +108,7 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(0x14967);
+            pConfirm->SetTextLabel(84327);
             pConfirm->HideCancelButton(TRUE);
         }
         else
@@ -335,7 +335,7 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(0x14967);
+            pConfirm->SetTextLabel(84327);
             pConfirm->HideCancelButton(TRUE);
         }
         else
@@ -425,7 +425,7 @@ void CGuiKeyBoard::OnBackButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(0x1E339);
+            pConfirm->SetTextLabel(123705);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiKeyBoard::OnCancelAccept);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoard::OnCancelAccept);
         }
@@ -503,7 +503,7 @@ void CGuiKeyBoardSymbols::OnExitKeyboard(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
             CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
             CPanelConfirmation* pConfirm = (CPanelConfirmation*)pWarriorsManager->GetPanel(PANEL_CONFIRMATION);
-            pConfirm->SetTextLabel(0x1E339);
+            pConfirm->SetTextLabel(123705);
             pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnCancelAccept);
         }
         else

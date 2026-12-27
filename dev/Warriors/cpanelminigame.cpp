@@ -86,8 +86,8 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
 
     cTitleExtent = m_lbMinigames.m_cItemExtent;
     cScoreExtent = m_lbScore.m_cItemExtent;
-    CGuiButton* pTitleProto = (CGuiButton*)m_lbMinigames.m_pProtoItem;
-    CGuiButton* pScoreProto = (CGuiButton*)m_lbScore.m_pProtoItem;
+    CGuiButton* pTitleProto = (CGuiButton*)m_lbMinigames.GetProtoItem();
+    CGuiButton* pScoreProto = (CGuiButton*)m_lbScore.GetProtoItem();
     lTitles.SetSize(m_nMissions);
     lScores.SetSize(m_nMissions);
     CExoString sNoScore("---");
@@ -230,7 +230,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        CMGMission& cMission = m_pMissions[m_lbMinigames.m_nSelectedItem];
+        CMGMission& cMission = m_pMissions[m_lbMinigames.GetSelectedItem()];
         int nMissionGroup = cMission.m_nMissionGroup;
         if (nMissionGroup == MG_MISSION_GROUP_UNUSED)
         {
@@ -282,7 +282,7 @@ void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
             pList = pButton->m_pParent->AsCGuiListBox();
         }
         int nMission = pList->GetSelectedItem();
-        if (nMission >= 0 && nMission < m_nMissions && nMission != m_lbScore.m_nSelectedItem)
+        if (nMission >= 0 && nMission < m_nMissions && nMission != m_lbScore.GetSelectedItem())
         {
             if (pButton->m_cText.m_cParams.m_nStrRef != STRREF_MISSION_LOCKED)
             {

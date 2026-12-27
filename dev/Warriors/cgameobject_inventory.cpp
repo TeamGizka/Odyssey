@@ -176,13 +176,13 @@ BOOL CGameObject_Inventory::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004E2050
 void CGameObject_Inventory::Add(CInventorySlot& cSlot)
 {
-    int nItemId = cSlot.m_nItemId;
+    int nItemId = cSlot.GetItemId();
     unsigned char nType = cSlot.GetType();
     int nNumSlots = m_lSlots.num;
     int i;
     for (i = 0; i < nNumSlots; i++)
     {
-        if (nType == m_lSlots[i].GetType() && nItemId == m_lSlots[i].m_nItemId)
+        if (nType == m_lSlots[i].GetType() && nItemId == m_lSlots[i].GetItemId())
         {
             unsigned char nOldCount = m_lSlots[i].m_nCount;
             unsigned char nAddCount = cSlot.m_nCount;
@@ -253,7 +253,7 @@ void CGameObject_Inventory::AddItem(CInventorySlot& cSlot)
 {
     for (int i = 0; i < m_lSlots.num; i++)
     {
-        if (m_lSlots[i].m_nItemId == cSlot.m_nItemId)
+        if (m_lSlots[i].GetItemId() == cSlot.GetItemId())
         {
             unsigned char nOldCount = m_lSlots[i].m_nCount;
             unsigned char nAddCount = cSlot.m_nCount;
@@ -294,7 +294,7 @@ BOOL CGameObject_Inventory::FindItem(unsigned short nItemId, int* pIndex)
 {
     for (int i = 0; i < m_lSlots.num; i++)
     {
-        if (m_lSlots[i].m_nItemId == nItemId)
+        if (m_lSlots[i].GetItemId() == nItemId)
         {
             if (pIndex)
             {
@@ -312,7 +312,7 @@ void CGameObject_Inventory::AddItem(unsigned short nItemId, unsigned char nCount
     BOOL bFound = FALSE;
     for (int i = 0; i < m_lSlots.num; i++)
     {
-        if (m_lSlots[i].m_nItemId == nItemId)
+        if (m_lSlots[i].GetItemId() == nItemId)
         {
             if (m_lSlots[i].m_nCount > INVENTORYSLOT_MAX_COUNT - nCount)
             {
@@ -348,7 +348,7 @@ void CGameObject_Inventory::RemoveItem(unsigned short nItemId, unsigned char nCo
 {
     for (int i = 0; i < m_lSlots.num; i++)
     {
-        if (m_lSlots[i].m_nItemId == nItemId)
+        if (m_lSlots[i].GetItemId() == nItemId)
         {
             if (nCount != ITEM_COUNT_ALL)
             {

@@ -67,7 +67,7 @@ void CStore::OpenStore()
 
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_OPENSTORE;
-    pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
+    pScriptEvent->SetObjectID(0, m_oidSelf.GetId());
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
@@ -86,7 +86,7 @@ void CStore::CloseStore()
 
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_CLOSESTORE;
-    pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
+    pScriptEvent->SetObjectID(0, m_oidSelf.GetId());
     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
@@ -374,7 +374,7 @@ void CStore::CopyStore(CStore* pStore)
     m_fMarkUp = pStore->GetMarkUp();
     m_fMarkDown = pStore->GetMarkDown();
     m_cPositional.SetPositionWithHeightCheck(pStore->m_cPositional.m_vPosition, GetArea());
-    m_cPositional.SetOrientation(pStore->m_cPositional.m_vOrientation);
+    m_cPositional.SetOrientation(pStore->m_cPositional.GetOrientation());
     pStore->GetCGameObject_Inventory()->MoveAllTo(&m_cInventory, FALSE);
     m_lBuyPriceOverrides = pStore->GetBuyPriceOverrides();
     m_lSellPriceOverrides = pStore->GetSellPriceOverrides();

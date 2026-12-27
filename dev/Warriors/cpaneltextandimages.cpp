@@ -47,14 +47,14 @@ void CPanelTextAndImages::MakeHeightOptimal()
     SetExtent(cExtent);
 
     int nTop = m_pBackground->GetBorderDim();
-    if (m_lblImage1.m_bEnabled)
+    if (m_lblImage1.GetEnabled())
     {
         CGuiExtent cImageExtent = m_lblImage1.m_cExtent;
         cImageExtent.m_nTop = nTop;
         m_lblImage1.SetExtent(cImageExtent);
         nTop += cImageExtent.m_nHeight;
     }
-    if (m_lblImage2.m_bEnabled)
+    if (m_lblImage2.GetEnabled())
     {
         CGuiExtent cImageExtent = m_lblImage2.m_cExtent;
         cImageExtent.m_nTop = nTop;
@@ -82,11 +82,11 @@ int CPanelTextAndImages::GetOptimalHeight()
     CGuiBorder* pBackground = m_pBackground;
     int nBorders = 2 * pBackground->GetParams().GetBorderDim();
     int nImages = 0;
-    if (m_lblImage1.m_bEnabled)
+    if (m_lblImage1.GetEnabled())
     {
         nImages = m_lblImage1.m_cExtent.m_nHeight;
     }
-    if (m_lblImage2.m_bEnabled)
+    if (m_lblImage2.GetEnabled())
     {
         nImages += m_lblImage2.m_cExtent.m_nHeight;
     }

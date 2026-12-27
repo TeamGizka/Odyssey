@@ -180,7 +180,7 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
 {
     CExoString sSpeaker;
     CExoString sText;
-    CGuiButton* pProto = (CGuiButton*)m_lbChoices.m_pProtoItem;
+    CGuiButton* pProto = (CGuiButton*)m_lbChoices.GetProtoItem();
     CGuiExtent cExtent = m_lbChoices.m_cItemExtent;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     sSpeaker = pCampaign->m_aConversationHistory[nIndex]->m_lsSpeaker.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
@@ -231,7 +231,7 @@ void CPanelMessage::OnButtonEnter(CGuiControl* pControl, long nParam)
                 }
             }
             m_btnHear.m_cText.m_cParams.m_fAlpha = fAlpha;
-            m_lblHearIcon.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
+            m_lblHearIcon.m_cBorder.m_cParams.SetAlpha(fAlpha);
             m_lblHearText.m_cText.m_cParams.m_fAlpha = fAlpha;
         }
     }

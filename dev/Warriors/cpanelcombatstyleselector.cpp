@@ -100,7 +100,7 @@ BOOL CPanelCombatStyleSelector1::IsIconDisabled(int nStyleId)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nChi = pPlayer->GetRequirementForStyle(nStyleId, STAT_CHI, NULL);
     int nFocus = pPlayer->GetRequirementForStyle(nStyleId, STAT_FOCUS, NULL);
-    BOOL bLowFocus = (int)pPlayer->m_cFocus.m_fStatCur < nFocus;
+    BOOL bLowFocus = (int)pPlayer->m_cFocus.GetStatCur() < nFocus;
     BOOL bLowChi = pPlayer->GetChi() < nChi;
     return bLowChi | bLowFocus;
 }
@@ -109,7 +109,7 @@ BOOL CPanelCombatStyleSelector1::IsIconDisabled(int nStyleId)
 int CPanelCombatStyleSelector1::GetTopOfStyleName()
 {
     int nTop = GUI_SCREEN_HEIGHT;
-    if (GetVisible() && m_lblStyleName.m_bEnabled)
+    if (GetVisible() && m_lblStyleName.GetEnabled())
     {
         nTop = m_lblStyleName.m_cExtent.m_nTop;
     }
@@ -123,7 +123,7 @@ void CPanelCombatStyleSelector1::ResyncToPlayer()
     if (pPlayer != NULL)
     {
         int nChi = pPlayer->GetChi();
-        int nFocus = (int)pPlayer->m_cFocus.m_fStatCur;
+        int nFocus = (int)pPlayer->m_cFocus.GetStatCur();
         BOOL bChanged = FALSE;
         for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
         {
@@ -413,11 +413,11 @@ void CPanelCombatStyleSelector1::ActivateDirectionCombat(int nDirection)
                 fNone = m_fControlsAlpha;
                 break;
         }
-        m_lblCross.m_cBorder.m_cParams.m_fHilightAlpha = fNone;
-        m_lblCrossLeft.m_cBorder.m_cParams.m_fHilightAlpha = fLeft;
-        m_lblCrossRight.m_cBorder.m_cParams.m_fHilightAlpha = fRight;
-        m_lblCrossUp.m_cBorder.m_cParams.m_fHilightAlpha = fUp;
-        m_lblCrossDown.m_cBorder.m_cParams.m_fHilightAlpha = fDown;
+        m_lblCross.m_cBorder.m_cParams.SetAlpha(fNone);
+        m_lblCrossLeft.m_cBorder.m_cParams.SetAlpha(fLeft);
+        m_lblCrossRight.m_cBorder.m_cParams.SetAlpha(fRight);
+        m_lblCrossUp.m_cBorder.m_cParams.SetAlpha(fUp);
+        m_lblCrossDown.m_cBorder.m_cParams.SetAlpha(fDown);
         m_lblCross.SetEnabledFlag(bNone);
         m_lblCrossLeft.SetEnabledFlag(bLeft);
         m_lblCrossRight.SetEnabledFlag(bRight);
@@ -659,15 +659,15 @@ void CPanelCombatStyleSelector1::SetAllControlsAlpha(float fAlpha)
     }
     else
     {
-        m_lblCross.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblCrossLeft.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblCrossRight.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblCrossUp.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblCrossDown.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblLeft.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblRight.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblUp.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
-        m_lblDown.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
+        m_lblCross.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblCrossLeft.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblCrossRight.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblCrossUp.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblCrossDown.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblLeft.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblRight.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblUp.m_cBorder.m_cParams.SetAlpha(fAlpha);
+        m_lblDown.m_cBorder.m_cParams.SetAlpha(fAlpha);
     }
     m_lblStyleName.m_cEventScheduler.AddEventFade(fAlpha, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     int nDirection = DirectionOfStyle(m_nCurrentStyle);

@@ -349,17 +349,17 @@ int CAnimationSystem::BinarySearchForID(CObjectId oidObject, int nFirst, int nLa
     while (nFirst < nLast)
     {
         nIndex = (nFirst + nLast) / 2;
-        unsigned long nId = m_lAnimationLists[nIndex]->m_oidObject.m_nId;
-        if (oidObject.m_nId < nId)
+        unsigned long nId = m_lAnimationLists[nIndex]->m_oidObject.GetId();
+        if (oidObject.GetId() < nId)
         {
             nLast = nIndex;
         }
-        else if (oidObject.m_nId > nId)
+        else if (oidObject.GetId() > nId)
         {
             nIndex++;
             nFirst = nIndex;
         }
-        else if (oidObject.m_nId == nId)
+        else if (oidObject.GetId() == nId)
         {
             break;
         }
@@ -1277,7 +1277,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
 // PC 0x00407770
 CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
 {
-    int nIndex = GetIndexOfID(cAnimation.m_oidObject);
+    int nIndex = GetIndexOfID(cAnimation.GetObjectId());
     if (nIndex < 0)
     {
         return NULL;
@@ -1285,7 +1285,7 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
     CExoArrayList<CAnimation*>& lAnimations = m_lAnimationLists[nIndex]->m_lAnimations;
     if (lAnimations.num >= ANIMATION_MAX_STORED && !(cAnimation.m_nFlags & ANIMATION_FLAG_NO_CLEANUP))
     {
-        CleanAnimList(GetAnimatedObject(cAnimation.m_oidObject), lAnimations);
+        CleanAnimList(GetAnimatedObject(cAnimation.GetObjectId()), lAnimations);
     }
     CAnimation* pAnimation = new CAnimation;
     *pAnimation = cAnimation;

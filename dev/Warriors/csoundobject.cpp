@@ -102,7 +102,7 @@ BOOL CSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004F99B0
 void CSoundObject::Activate()
 {
-    if (!m_cSoundCue.m_bPlaying)
+    if (!m_cSoundCue.IsPlaying())
     {
         m_cSoundCue.Stop(TRUE);
         SoundSource_PlayCue(&m_cSoundCue, m_sSoundCue, 0xFFFFFFFF, m_fVolume);

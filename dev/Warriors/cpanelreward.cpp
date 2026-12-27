@@ -24,7 +24,7 @@ void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
         {
             CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            pVirtualMachine->RunScript(&m_sScript, pPlayer->GetId().m_nId, TRUE);
+            pVirtualMachine->RunScript(&m_sScript, pPlayer->GetId().GetId(), TRUE);
         }
     }
 }
@@ -187,7 +187,7 @@ void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArra
 {
     if (plControls)
     {
-        CGuiButton* pProto = (CGuiButton*)m_lbText.m_pProtoItem;
+        CGuiButton* pProto = (CGuiButton*)m_lbText.GetProtoItem();
         if (!pProto)
         {
             return;

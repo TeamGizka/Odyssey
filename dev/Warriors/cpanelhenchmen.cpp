@@ -134,7 +134,7 @@ void CPanelHenchmen::SetDescription(int nHenchman)
         {
             nHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
         }
-        CGuiLabel* pProto = m_lbDesc.m_pProtoItem->AsLabel();
+        CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();
         pLabel = new CGuiLabel;
         pLabel->Initialize(pProto->m_cExtent, pProto);
         if (pPlayer->GetHenchmanState(nHenchman, 0) == 0)

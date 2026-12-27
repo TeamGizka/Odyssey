@@ -129,7 +129,7 @@ void CSoundCue::DeleteLip()
 // PC 0x006763C0
 CSoundCue::CSoundCue()
 {
-    m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
+    m_nSpeakerId = CObjectId::INVALID_OID.GetId();
     m_sLip = "";
     m_nLanguage = 0;
     m_pNextLip = NULL;
@@ -141,7 +141,7 @@ CSoundCue::CSoundCue()
 // PC 0x00676460
 void CSoundCue::Stop(BOOL bImmediate)
 {
-    m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
+    m_nSpeakerId = CObjectId::INVALID_OID.GetId();
     m_sLip = "";
     m_nLanguage = 0;
     DeleteLip();
@@ -219,7 +219,7 @@ void CSoundCue::GetNextCutsceneLip()
     g_pExoSound->GetCutsceneLip(m_nCutsceneLip, &m_pLip, &m_pBip, &sSpeaker);
     if (m_pBip == NULL && m_pLip == NULL)
     {
-        m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
+        m_nSpeakerId = CObjectId::INVALID_OID.GetId();
     }
     else
     {
@@ -231,7 +231,7 @@ void CSoundCue::GetNextCutsceneLip()
         }
         else
         {
-            m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
+            m_nSpeakerId = CObjectId::INVALID_OID.GetId();
         }
     }
 }

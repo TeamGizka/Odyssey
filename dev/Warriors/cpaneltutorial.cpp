@@ -43,7 +43,7 @@ void CPanelTutorial::Draw(float fElapsed)
     {
         m_lblContinue.m_cEventScheduler.AddEventFade(0.31f, 1.0f, 0.01f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_lblContinue.m_cEventScheduler.AddEventFade(1.0f, TUTORIAL_CONTINUE_MIN_ALPHA, 0.01f, 0.5f, 5.0f, GUI_EVENT_TYPE_APPEND);
-        m_lblContinue.m_cBorder.m_cParams.m_fHilightAlpha = 0.31f;
+        m_lblContinue.m_cBorder.m_cParams.SetAlpha(0.31f);
     }
     CGuiPanel::Draw(fElapsed);
 }

@@ -84,7 +84,7 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, BOOL bSkipIntro)
 
     int nHeight = 0;
     cExtent = m_lbButtons.m_cItemExtent;
-    CGuiControl* pProto = m_lbButtons.m_pProtoItem;
+    CGuiControl* pProto = m_lbButtons.GetProtoItem();
     const CExoArrayList<CMenuItem>& lItems = aButtonStrRefPreGame;
     unsigned int nItems = lItems.num;
 
@@ -681,7 +681,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
     }
     if (nParam > 0)
     {
-        g_pAppBase->m_nMainMenuSelection = m_lbButtons.m_nSelectedItem;
+        g_pAppBase->m_nMainMenuSelection = m_lbButtons.GetSelectedItem();
         E3 = FALSE;
 
         if (pControl->AsButton() != NULL)
@@ -912,7 +912,7 @@ void CPanelMenu::OnControlSelect(CGuiControl* pControl, long nParam)
     if (nParam > 0 && pControl->AsButton() != NULL)
     {
         int nItem = pControl->GetUserData();
-        int nSelected = m_lbButtons.m_nSelectedItem;
+        int nSelected = m_lbButtons.GetSelectedItem();
         const CExoArrayList<CMenuItem>& lItems = aButtonStrRefPreGame;
         m_lblHelp.m_cText.m_cParams.SetStrRef(lItems[nItem].m_nHelpStrRef);
         m_nLastUsedButtonIndex = nSelected;

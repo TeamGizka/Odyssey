@@ -11,7 +11,7 @@ IDirect3DVertexBuffer9* AurDirectX::RequestPoolManager::GetPool(unsigned int nPo
 {
     if (nPool == AUR_POOL_NONE)
     {
-        return 0;
+        return NULL;
     }
     if (nPool & AUR_POOL_VERTEX_FLAG)
     {
@@ -369,7 +369,7 @@ AurDirectX::RequestPoolManager::~RequestPoolManager()
 // PC 0x0063DBD0
 AurDirectX::RequestPoolManager* AurDirectX::RequestPoolManager::GetRef()
 {
-    if (g_pRequestPoolManager == 0)
+    if (g_pRequestPoolManager == NULL)
     {
         g_pRequestPoolManager = new RequestPoolManager;
     }
@@ -531,7 +531,7 @@ void* AurDirectX::RequestPoolManager::LockPool(unsigned int nPool, unsigned int 
 {
     if (nPool == AUR_POOL_NONE)
     {
-        return 0;
+        return NULL;
     }
     if (nPool & AUR_POOL_VERTEX_FLAG)
     {

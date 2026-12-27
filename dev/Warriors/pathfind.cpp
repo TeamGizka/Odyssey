@@ -1918,7 +1918,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
             CObjectId oidIgnore;
             oidIgnore = pPathInfo->m_oidIgnore;
             Vector vDestination = pPathInfo->m_vDestination;
-            if (IsLineWalkable(pPathInfo->m_pCreature->GetPosition(), vDestination, pPathInfo, 1, oidIgnore.m_nId))
+            if (IsLineWalkable(pPathInfo->m_pCreature->GetPosition(), vDestination, pPathInfo, 1, oidIgnore.GetId()))
             {
                 pPathInfo->m_bPathFound = TRUE;
             }

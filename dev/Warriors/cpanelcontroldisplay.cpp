@@ -14,24 +14,24 @@
 #include "cappbase.h"
 #include "cpanelcontroldisplay.h"
 
-#define STRREF_YES                  0x8980
-#define STRREF_NO                   0x8981
-#define STRREF_CONFIRM_SAVE         0x1A1EF
-#define STRREF_SELECT_ACTION        0x1FE59
-#define STRREF_PRESS_KEY_OR_MOUSE   0x1FE5A
-#define STRREF_PRESS_KEY            0x1FE5B
-#define STRREF_NOT_BOUND            0x1FE5C
-#define STRREF_BOUND                0x1FE5D
-#define STRREF_ALREADY_BOUND        0x1FE5E
-#define STRREF_UNKNOWN_BUTTON       0x1FE62
-#define STRREF_STYLES               0x1FE86
-#define STRREF_NO_JOYSTICK          0x1FC48
-#define STRREF_CANNOT_REBIND        0x1FE6E
-#define STRREF_PRESS_BUTTON         0x1FC49
-#define STRREF_PRESS_LEFT_RIGHT     0x1FE81
-#define STRREF_BUTTON_OR_TRIGGERS   0x1FE82
-#define STRREF_DPAD                 0x1FE87
-#define STRREF_CANNOT_CHANGE        0x1FE88
+#define STRREF_YES                  35200
+#define STRREF_NO                   35201
+#define STRREF_CONFIRM_SAVE         106991
+#define STRREF_SELECT_ACTION        130649
+#define STRREF_PRESS_KEY_OR_MOUSE   130650
+#define STRREF_PRESS_KEY            130651
+#define STRREF_NOT_BOUND            130652
+#define STRREF_BOUND                130653
+#define STRREF_ALREADY_BOUND        130654
+#define STRREF_UNKNOWN_BUTTON       130658
+#define STRREF_STYLES               130694
+#define STRREF_NO_JOYSTICK          130120
+#define STRREF_CANNOT_REBIND        130670
+#define STRREF_PRESS_BUTTON         130121
+#define STRREF_PRESS_LEFT_RIGHT     130689
+#define STRREF_BUTTON_OR_TRIGGERS   130690
+#define STRREF_DPAD                 130695
+#define STRREF_CANNOT_CHANGE        130696
 
 // The actions whose keys stay as they are.
 #define ACTION_FIXED_1              13
@@ -146,9 +146,9 @@ CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
     cActionExtent = m_lbAction.m_cItemExtent;
     cKeyExtent1 = m_lbKeys[0].m_cItemExtent;
     cKeyExtent2 = m_lbKeys[1].m_cItemExtent;
-    CGuiLabelHilight* pActionProto = (CGuiLabelHilight*)m_lbAction.m_pProtoItem;
-    CGuiButton* pKeyProto1 = (CGuiButton*)m_lbKeys[0].m_pProtoItem;
-    CGuiButton* pKeyProto2 = (CGuiButton*)m_lbKeys[1].m_pProtoItem;
+    CGuiLabelHilight* pActionProto = (CGuiLabelHilight*)m_lbAction.GetProtoItem();
+    CGuiButton* pKeyProto1 = (CGuiButton*)m_lbKeys[0].GetProtoItem();
+    CGuiButton* pKeyProto2 = (CGuiButton*)m_lbKeys[1].GetProtoItem();
     m_lbKeys[0].AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelControlDisplay::OnExitNoSave);
     m_lbKeys[0].AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelControlDisplay::OnMouseChangeItem);
     m_lbKeys[1].AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelControlDisplay::OnExitNoSave);
@@ -747,7 +747,7 @@ CPanelControlDisplay::~CPanelControlDisplay()
 // PC 0x005486C0
 void CPanelControlDisplay::Update(float fElapsed)
 {
-    int nAction = m_lbAction.m_nSelectedItem;
+    int nAction = m_lbAction.GetSelectedItem();
     char szText[128];
     memset(szText, 0, sizeof(szText));
     if (m_nWaitTime > 0)
@@ -1034,7 +1034,7 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
 {
     if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
     {
-        int nAction = m_lbKeys[m_nColumn].m_nSelectedItem;
+        int nAction = m_lbKeys[m_nColumn].GetSelectedItem();
         if (nAction == ACTION_FIXED_2 || nAction == ACTION_FIXED_1)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
@@ -1084,7 +1084,7 @@ void CPanelControlDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nPara
     {
         if (m_nConflictAction != -1 && m_nNewKey != -1)
         {
-            int nAction = m_lbAction.m_nSelectedItem;
+            int nAction = m_lbAction.GetSelectedItem();
             m_cSettings.m_anKeys[m_nConflictAction][m_nConflictColumn] = 0;
             m_cSettings.m_anKeys[nAction][m_nColumn + 1] = m_nNewKey;
         }
@@ -1399,10 +1399,10 @@ void CPanelControlDisplay::OnLeft(CGuiControl* pControl, long nParam)
         {
             int& nOldColumn = m_nColumn;
             int nColumn = nOldColumn == 0;
-            m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].m_nSelectedItem, FALSE);
+            m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].GetSelectedItem(), FALSE);
             m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
             m_nColumn = nColumn;
-            m_lbAction.SetSelectedControl(m_lbKeys[nColumn].m_nSelectedItem, FALSE);
+            m_lbAction.SetSelectedControl(m_lbKeys[nColumn].GetSelectedItem(), FALSE);
         }
     }
 }
@@ -1415,10 +1415,10 @@ void CPanelControlDisplay::OnRight(CGuiControl* pControl, long nParam)
         {
             int& nOldColumn = m_nColumn;
             int nColumn = nOldColumn == 0;
-            m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].m_nSelectedItem, FALSE);
+            m_lbKeys[nColumn].SetSelectedControl(m_lbKeys[m_nColumn].GetSelectedItem(), FALSE);
             m_lbKeys[m_nColumn].SetSelectedControl(-1, FALSE);
             m_nColumn = nColumn;
-            m_lbAction.SetSelectedControl(m_lbKeys[nColumn].m_nSelectedItem, FALSE);
+            m_lbAction.SetSelectedControl(m_lbKeys[nColumn].GetSelectedItem(), FALSE);
         }
     }
 }
@@ -1453,24 +1453,24 @@ void CPanelControlDisplay::OnPageUp(CGuiControl* pControl, long nParam)
     if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_SELECT)
     {
         m_lbAction.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
-        m_lbKeys[0].m_nTopVisibleItem = m_lbAction.m_nTopVisibleItem;
+        m_lbKeys[0].SetTopVisibleItem(m_lbAction.m_nTopVisibleItem);
         if (m_lbKeys[0].GetSelectedControl() != NULL)
         {
-            m_lbKeys[0].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[0].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
         }
         else
         {
-            m_lbKeys[0].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[0].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
             m_lbKeys[0].SetSelectedControl(-1, FALSE);
         }
-        m_lbKeys[1].m_nTopVisibleItem = m_lbAction.m_nTopVisibleItem;
+        m_lbKeys[1].SetTopVisibleItem(m_lbAction.m_nTopVisibleItem);
         if (m_lbKeys[1].GetSelectedControl() != NULL)
         {
-            m_lbKeys[1].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[1].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
         }
         else
         {
-            m_lbKeys[1].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[1].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
             m_lbKeys[1].SetSelectedControl(-1, FALSE);
         }
     }
@@ -1483,24 +1483,24 @@ void CPanelControlDisplay::OnPageDown(CGuiControl* pControl, long nParam)
     if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_SELECT)
     {
         m_lbAction.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
-        m_lbKeys[0].m_nTopVisibleItem = m_lbAction.m_nTopVisibleItem;
+        m_lbKeys[0].SetTopVisibleItem(m_lbAction.m_nTopVisibleItem);
         if (m_lbKeys[0].GetSelectedControl() != NULL)
         {
-            m_lbKeys[0].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[0].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
         }
         else
         {
-            m_lbKeys[0].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[0].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
             m_lbKeys[0].SetSelectedControl(-1, FALSE);
         }
-        m_lbKeys[1].m_nTopVisibleItem = m_lbAction.m_nTopVisibleItem;
+        m_lbKeys[1].SetTopVisibleItem(m_lbAction.m_nTopVisibleItem);
         if (m_lbKeys[1].GetSelectedControl() != NULL)
         {
-            m_lbKeys[1].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[1].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
         }
         else
         {
-            m_lbKeys[1].SetSelectedControl(m_lbAction.m_nSelectedItem, FALSE);
+            m_lbKeys[1].SetSelectedControl(m_lbAction.GetSelectedItem(), FALSE);
             m_lbKeys[1].SetSelectedControl(-1, FALSE);
         }
     }
@@ -1515,7 +1515,7 @@ void CPanelControlDisplay::OnUp(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbAction.m_nSelectedItem == 0)
+            if (m_lbAction.GetSelectedItem() == 0)
             {
                 if (nParam == 1)
                 {
@@ -1546,7 +1546,7 @@ void CPanelControlDisplay::OnDown(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbAction.m_nSelectedItem == m_lbAction.m_lItems.num - 1)
+            if (m_lbAction.GetSelectedItem() == m_lbAction.m_lItems.num - 1)
             {
                 if (nParam == -1)
                 {
@@ -1578,13 +1578,13 @@ void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
         {
             SetActiveControl(&m_lbAction, FALSE);
             m_nColumn = 0;
-            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.m_nSelectedItem)
+            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
             {
                 CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-                m_lbAction.m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+                m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
                 m_lbAction.SetSelectedControl(nSelected, FALSE);
             }
-            m_lbKeys[1].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+            m_lbKeys[1].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
             m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[1].SetSelectedControl(-1, FALSE);
         }
@@ -1592,23 +1592,23 @@ void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
         {
             SetActiveControl(&m_lbAction, FALSE);
             m_nColumn = 1;
-            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.m_nSelectedItem)
+            if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
             {
                 CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-                m_lbAction.m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+                m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
                 m_lbAction.SetSelectedControl(nSelected, FALSE);
             }
-            m_lbKeys[0].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+            m_lbKeys[0].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
             m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[0].SetSelectedControl(-1, FALSE);
         }
         else if (pControl == &m_lbAction)
         {
             SetActiveControl(&m_lbAction, FALSE);
-            m_lbKeys[0].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+            m_lbKeys[0].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
             m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[0].SetSelectedControl(-1, FALSE);
-            m_lbKeys[1].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+            m_lbKeys[1].SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
             m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[1].SetSelectedControl(-1, FALSE);
             m_lbKeys[m_nColumn].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
@@ -1710,8 +1710,8 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnSetDefault);
     cActionExtent = m_lbAction.m_cItemExtent;
     cBoundExtent = m_lbBound.m_cItemExtent;
-    CGuiLabelHilight* pActionProto = (CGuiLabelHilight*)m_lbAction.m_pProtoItem;
-    CGuiButton* pBoundProto = (CGuiButton*)m_lbBound.m_pProtoItem;
+    CGuiLabelHilight* pActionProto = (CGuiLabelHilight*)m_lbAction.GetProtoItem();
+    CGuiButton* pBoundProto = (CGuiButton*)m_lbBound.GetProtoItem();
     m_lbBound.AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnExitNoSave);
     m_lbAction.AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnExitNoSave);
     m_lbBound.AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnMouseChangeItem);
@@ -2369,7 +2369,7 @@ void CPanelControllerDisplay::SetWaitTimer()
 // PC 0x00546620
 void CPanelControllerDisplay::Update(float fElapsed)
 {
-    int nAction = m_lbAction.m_nSelectedItem;
+    int nAction = m_lbAction.GetSelectedItem();
     if (nAction >= ROW_FIRST_BUTTON)
     {
         nAction += NUM_AXIS_ACTIONS;
@@ -2450,7 +2450,7 @@ void CPanelControllerDisplay::SetNextShowMode()
     {
         case CONTROL_MODE_START:
             m_nShowMode = CONTROL_MODE_SELECT;
-            if (m_lbBound.m_nSelectedItem == ROW_DPAD)
+            if (m_lbBound.GetSelectedItem() == ROW_DPAD)
             {
                 m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
             }
@@ -2568,7 +2568,7 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
 {
     if (m_pActiveControl != &m_btnAccept && m_pActiveControl != &m_btnCancel && m_pActiveControl != &m_btnDefault)
     {
-        int nAction = m_lbBound.m_nSelectedItem;
+        int nAction = m_lbBound.GetSelectedItem();
         if (nAction >= ROW_FIRST_BUTTON)
         {
             nAction += NUM_AXIS_ACTIONS;
@@ -2656,7 +2656,7 @@ void CPanelControllerDisplay::OnReboundConfirmYes(CGuiControl* pControl, long nP
         if (m_nConflictAction != -1 && m_nNewButton != -1)
         {
             m_cSettings.m_anJoystick[m_nConflictAction] = -1;
-            int nAction = m_lbAction.m_nSelectedItem;
+            int nAction = m_lbAction.GetSelectedItem();
             if (nAction >= ROW_FIRST_BUTTON)
             {
                 nAction += NUM_AXIS_ACTIONS;
@@ -3136,7 +3136,7 @@ void CPanelControllerDisplay::OnLeft(CGuiControl* pControl, long nParam)
 {
     if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
     {
-        int nAxis = m_lbBound.m_nSelectedItem;
+        int nAxis = m_lbBound.GetSelectedItem();
         pControl = m_lbBound.GetSelectedControl();
         if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
         {
@@ -3169,7 +3169,7 @@ void CPanelControllerDisplay::OnRight(CGuiControl* pControl, long nParam)
 {
     if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
     {
-        int nAxis = m_lbBound.m_nSelectedItem;
+        int nAxis = m_lbBound.GetSelectedItem();
         pControl = m_lbBound.GetSelectedControl();
         if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
         {
@@ -3239,7 +3239,7 @@ void CPanelControllerDisplay::OnPageUp(CGuiControl* pControl, long nParam)
     short nTopItem = m_lbBound.m_nTopVisibleItem;
     pAction->SetTopVisibleItem(nTopItem);
     pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
-    if (m_lbBound.m_nSelectedItem == ROW_DPAD)
+    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
     {
         m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
     }
@@ -3260,7 +3260,7 @@ void CPanelControllerDisplay::OnPageDown(CGuiControl* pControl, long nParam)
     short nTopItem = m_lbBound.m_nTopVisibleItem;
     pAction->SetTopVisibleItem(nTopItem);
     pAction->SetSelectedControl(m_lbBound.GetSelectedItem(), FALSE);
-    if (m_lbBound.m_nSelectedItem == ROW_DPAD)
+    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
     {
         m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
     }
@@ -3285,7 +3285,7 @@ void CPanelControllerDisplay::OnUp(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbAction.m_nSelectedItem == 0)
+            if (m_lbAction.GetSelectedItem() == 0)
             {
                 if (nParam == 1)
                 {
@@ -3312,7 +3312,7 @@ void CPanelControllerDisplay::OnUp(CGuiControl* pControl, long nParam)
             SetActiveControl(&m_lbAction, FALSE);
         }
     }
-    if (m_lbBound.m_nSelectedItem == ROW_DPAD)
+    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
     {
         m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
     }
@@ -3364,7 +3364,7 @@ void CPanelControllerDisplay::OnDown(CGuiControl* pControl, long nParam)
             SetActiveControl(&m_lbAction, FALSE);
         }
     }
-    if (m_lbBound.m_nSelectedItem == ROW_DPAD)
+    if (m_lbBound.GetSelectedItem() == ROW_DPAD)
     {
         m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_CANNOT_CHANGE);
     }
@@ -3398,16 +3398,16 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
             }
             if (pControl == &m_lbBound)
             {
-                if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.m_nSelectedItem)
+                if (nSelected >= 0 && nSelected < m_nNumActions && nSelected != m_lbAction.GetSelectedItem())
                 {
                     CGuiButton* pButton = pControl->AsCGuiListBox()->GetSelectedControl()->AsButton();
-                    m_lbAction.m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+                    m_lbAction.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
                     m_lbAction.SetSelectedControl(nSelected, FALSE);
                 }
             }
             else if (pControl == &m_lbAction)
             {
-                m_lbBound.m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
+                m_lbBound.SetTopVisibleItem(pControl->AsCGuiListBox()->m_nTopVisibleItem);
                 m_lbBound.SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             }
         }

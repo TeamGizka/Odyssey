@@ -148,7 +148,7 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
     if (FAILED(RenderSystem::Init(hApplicationWindow)))
     {
         RenderSystem::Shutdown();
-        return 0;
+        return FALSE;
     }
     g_pD3D = RenderSystem::pD3D;
     D3DRender::SetD3DDevice(RenderSystem::pCurDev->m_pD3DDevice);
@@ -163,7 +163,7 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
         TrackMatrices();
     }
     m_nColorDepth = nBitsPerPixel;
-    return 1;
+    return TRUE;
 }
 
 // PC 0x005FF5D0
@@ -172,7 +172,7 @@ int CAurInternalDX::InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned char nBitsPerPixel, unsigned int nRefreshRate,
                                BOOL bFullScreen)
 {
-    return 0;
+    return FALSE;
 }
 // PC 0x005FF5E0
 void CAurInternalDX::Reshape(int nWidth, int nHeight)

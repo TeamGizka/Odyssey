@@ -1260,20 +1260,20 @@ BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldDWORD(pStruct, m_nTimeOfDay, "Time");
     }
-    if (m_oidObject.m_nId != 0)
+    if (m_oidObject.GetId() != 0)
     {
-        pRes->WriteFieldDWORD(pStruct, m_oidObject.m_nId, "ObjectId");
+        pRes->WriteFieldDWORD(pStruct, m_oidObject.GetId(), "ObjectId");
     }
-    if (m_oidCaller.m_nId != 0)
+    if (m_oidCaller.GetId() != 0)
     {
-        pRes->WriteFieldDWORD(pStruct, m_oidCaller.m_nId, "CallerId");
+        pRes->WriteFieldDWORD(pStruct, m_oidCaller.GetId(), "CallerId");
     }
     if (m_nEventId != 0)
     {
         pRes->WriteFieldDWORD(pStruct, m_nEventId, "EventId");
     }
 
-    if (m_cData.m_nDataType == AIVARIANT_TYPE_NULL || m_cData.m_nDataType == AIVARIANT_TYPE_FREED)
+    if (m_cData.GetDataType() == AIVARIANT_TYPE_NULL || m_cData.GetDataType() == AIVARIANT_TYPE_FREED)
     {
         return TRUE;
     }

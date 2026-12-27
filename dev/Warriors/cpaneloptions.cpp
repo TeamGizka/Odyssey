@@ -30,12 +30,12 @@
 
 const unsigned int CPanelOptions::aButtonStrRefOptions[NUM_OPTIONS_BUTTONS] =
 {
-    0x84, 0x85, 0x95, 0x96, 0x97, 0x67D4, 0x3D5D
+    132, 133, 149, 150, 151, 26580, 15709
 };
 
 const unsigned int CPanelOptions::aDescStrRefOptions[NUM_OPTIONS_BUTTONS] =
 {
-    0x81, 0x82, 0x98, 0x99, 0x9A, 0x67E1, 0x81BC
+    129, 130, 152, 153, 154, 26593, 33212
 };
 
 int CPanelOptions::iLastKnownIndex = 0;
@@ -61,7 +61,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
-        pButton->m_cText.SetStrRef(0x1C236);
+        pButton->m_cText.SetStrRef(115254);
     }
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, pBackHandler);
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, pBackHandler);
@@ -114,7 +114,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     {
         SetActiveControl(&m_lbOptions, FALSE);
         cExtent = m_lbOptions.m_cItemExtent;
-        CGuiControl* pProto = m_lbOptions.m_pProtoItem;
+        CGuiControl* pProto = m_lbOptions.GetProtoItem();
         unsigned int nButtons = NUM_OPTIONS_BUTTONS_SHOWN;
         lButtons.SetSize(nButtons);
 
@@ -205,17 +205,17 @@ void CPanelOptions::OnControlSelect(CGuiControl* pControl, long nParam)
         {
             if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
             {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(0x15A2A);
+                m_lblDescription.m_cText.m_cParams.SetStrRef(88618);
             }
             else
             {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC28);
+                m_lblDescription.m_cText.m_cParams.SetStrRef(130088);
             }
             return;
         }
 
         SetActiveControl(&m_lbOptions, FALSE);
-        int nSelected = m_lbOptions.m_nSelectedItem;
+        int nSelected = m_lbOptions.GetSelectedItem();
         if (nSelected + 2 == NUM_OPTIONS_BUTTONS && !g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
             if (g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
@@ -224,7 +224,7 @@ void CPanelOptions::OnControlSelect(CGuiControl* pControl, long nParam)
             }
             else
             {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(0x1B243);
+                m_lblDescription.m_cText.m_cParams.SetStrRef(111171);
             }
         }
         else
@@ -249,7 +249,7 @@ void CPanelOptions::OnListUp(CGuiControl* pControl, long nParam)
                 SetActiveControl(&m_lbOptions, FALSE);
             }
         }
-        else if (m_lbOptions.m_nSelectedItem == 0)
+        else if (m_lbOptions.GetSelectedItem() == 0)
         {
             if (nParam == 1)
             {
@@ -277,7 +277,7 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
                 SetActiveControl(&m_lbOptions, FALSE);
             }
         }
-        else if (m_lbOptions.m_nSelectedItem == m_lbOptions.GetNumItems() - 1)
+        else if (m_lbOptions.GetSelectedItem() == m_lbOptions.GetNumItems() - 1)
         {
             if (nParam == -1)
             {
@@ -293,12 +293,12 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
 
 const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
 {
-    0x87, 0x88, 0x89, 0x8A, 0x1FBFF
+    135, 136, 137, 138, 130047
 };
 
 const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
 {
-    0x8B, 0x8C, 0x8D, 0x8E, 0x1FC03
+    139, 140, 141, 142, 130051
 };
 
 //
@@ -577,17 +577,17 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
                         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
                         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                         EXOASSERT(pConfirm);
-                        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
-                        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(0x8981);
+                        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+                        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
 
                         CMiniGame* pMiniGame = g_pAppBase->GetCampaign()->m_pMiniGame;
                         if (pMiniGame != NULL && pMiniGame->m_bFromMenu)
                         {
-                            pConfirm->SetTextLabel(0x406D);
+                            pConfirm->SetTextLabel(16493);
                         }
                         else
                         {
-                            pConfirm->SetTextLabel(0xA67C);
+                            pConfirm->SetTextLabel(42620);
                         }
                         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
                         pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
@@ -609,7 +609,7 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
 
                         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                         EXOASSERT(pConfirm);
-                        pConfirm->SetTextLabel(0x1FE54);
+                        pConfirm->SetTextLabel(130644);
                         pConfirm->HideCancelButton(TRUE);
                     }
                     else
@@ -729,9 +729,9 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
 
     SetActiveControl(&m_lbLabels, FALSE);
     cLabelExtent = m_lbLabels.m_cItemExtent;
-    CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
+    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
     cSliderExtent = m_lbSliders.m_cItemExtent;
-    CGuiControl* pSliderProto = m_lbSliders.m_pProtoItem;
+    CGuiControl* pSliderProto = m_lbSliders.GetProtoItem();
     int nPadding = m_lbSliders.m_nPadding;
     unsigned int nOptions = NUM_AUDIO_OPTIONS;
     lLabels.SetSize(nOptions);
@@ -820,19 +820,19 @@ void CPanelOptionsAudio::OnEnter(CGuiControl* pControl, long nParam)
 {
     if (pControl == &m_btnAccept)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC42);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(130114);
         m_lblArrowLeft.m_bEnabled = FALSE;
         m_lblArrowRight.m_bEnabled = FALSE;
         m_lbSliders.SetSelectedControl(-1, FALSE);
         } else if (pControl == &m_btnCancel)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC2F);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(130095);
         m_lblArrowLeft.m_bEnabled = FALSE;
         m_lblArrowRight.m_bEnabled = FALSE;
         m_lbSliders.SetSelectedControl(-1, FALSE);
         } else if (pControl == &m_btnDefault)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC43);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(130115);
         m_lblArrowLeft.m_bEnabled = FALSE;
         m_lblArrowRight.m_bEnabled = FALSE;
         m_lbSliders.SetSelectedControl(-1, FALSE);
@@ -927,7 +927,7 @@ void CPanelOptionsAudio::OnListUp(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbLabels.m_nSelectedItem == 0)
+            if (m_lbLabels.GetSelectedItem() == 0)
             {
                 if (nParam == 1)
                 {
@@ -955,7 +955,7 @@ void CPanelOptionsAudio::OnListDown(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+            if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
             {
                 if (nParam == -1)
                 {
@@ -980,7 +980,7 @@ void CPanelOptionsAudio::OnScrollVal(CGuiControl* pControl, long nParam)
 {
     pControl->AsSlider();
     int nValue = nParam * 100 / 100;
-    int nSelected = m_lbLabels.m_nSelectedItem;
+    int nSelected = m_lbLabels.GetSelectedItem();
     CGuiLabelHilight* pLabel = m_lbLabels.GetControl(nSelected)->AsLabelHilight();
     g_pExoBase->GetTlkTable()->SetCustomToken(0, nValue);
     pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nSelected]);
@@ -1437,7 +1437,7 @@ void CPanelOptionsAudio::OnRight(CGuiControl* pControl, long nParam)
                 {
                     if (nParam == 1)
                     {
-                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.m_nSelectedItem))->m_cText.m_cParams;
+                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()))->m_cText.m_cParams;
                         if (pParams->m_nStrRef == STRREF_OPTION_ON)
                         {
                             pParams->SetStrRef(STRREF_OPTION_OFF);
@@ -1461,7 +1461,7 @@ void CPanelOptionsAudio::OnRight(CGuiControl* pControl, long nParam)
                         return;
                     }
                 }
-                AdjustSlider(1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.m_nSelectedItem));
+                AdjustSlider(1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()));
             }
         }
     }
@@ -1487,7 +1487,7 @@ void CPanelOptionsAudio::OnLeft(CGuiControl* pControl, long nParam)
                 {
                     if (nParam == 1)
                     {
-                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.m_nSelectedItem))->m_cText.m_cParams;
+                        CGuiTextParams* pParams = &((CGuiLabel*)m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()))->m_cText.m_cParams;
                         if (pParams->m_nStrRef == STRREF_OPTION_ON)
                         {
                             pParams->SetStrRef(STRREF_OPTION_OFF);
@@ -1511,7 +1511,7 @@ void CPanelOptionsAudio::OnLeft(CGuiControl* pControl, long nParam)
                         return;
                     }
                 }
-                AdjustSlider(-1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.m_nSelectedItem));
+                AdjustSlider(-1, m_lbLabels.GetSelectedControl(), m_lbSliders.GetControl(m_lbLabels.GetSelectedItem()));
             }
         }
     }
@@ -1830,9 +1830,9 @@ void CPanelOptionsAudio::ConfirmSaveChanges()
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(0x1FCB7);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(0x8981);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnExitNoSave);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnExitNoSave);
     }
@@ -1899,12 +1899,12 @@ void CPanelOptionsAudio::WriteOptions()
 
 const unsigned int CPanelOptionsVideo::aButtonStrRefLabels[NUM_VIDEO_OPTIONS] =
 {
-    0xA6
+    166
 };
 
 const unsigned int CPanelOptionsVideo::aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS] =
 {
-    0xA7
+    167
 };
 
 // PC 0x00576C30
@@ -1966,9 +1966,9 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
 
     SetActiveControl(&m_lbLabels, FALSE);
     cLabelExtent = m_lbLabels.m_cItemExtent;
-    CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
+    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
     cToggleExtent = m_lbToggle.m_cItemExtent;
-    CGuiControl* pToggleProto = m_lbToggle.m_pProtoItem;
+    CGuiControl* pToggleProto = m_lbToggle.GetProtoItem();
     int nPadding = m_lbToggle.m_nPadding;
     lLabels.SetSize(NUM_VIDEO_OPTIONS);
     lToggles.SetSize(NUM_VIDEO_OPTIONS - 1);
@@ -2056,19 +2056,19 @@ void CPanelOptionsVideo::OnControlSelect(CGuiControl* pControl, long nParam)
 {
     if (pControl->AsLabelHilight() != NULL)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[m_lbLabels.m_nSelectedItem]);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[m_lbLabels.GetSelectedItem()]);
         SetActiveControl(&m_lbLabels, FALSE);
         } else if (pControl == &m_btnAccept)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC42);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(130114);
         m_lbLabels.SetSelectedControl(-1, FALSE);
         } else if (pControl == &m_btnCancel)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC2F);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(130095);
         m_lbLabels.SetSelectedControl(-1, FALSE);
         } else if (pControl == &m_btnDefault)
     {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC43);
+        m_lblDescription.m_cText.m_cParams.SetStrRef(130115);
         m_lbLabels.SetSelectedControl(-1, FALSE);
         } else if (pControl->AsSlider() != NULL || pControl == &m_lblArrowLeft || pControl == &m_lblArrowRight)
     {
@@ -2471,9 +2471,9 @@ void CPanelOptionsVideo::ConfirmSaveChanges()
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(0x1FCB7);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(0x8981);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnExitNoSave);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnExitNoSave);
     }
@@ -2973,8 +2973,8 @@ void CPanelOptionsVideo::AdjustSlider(int nAmount, CGuiSlider* pSlider)
         nBuffer = 0;
     }
     AurGetGamma();
-    float fValue = (float)m_sldBright.m_nMaxValue - (float)m_sldBright.m_nCurValue;
-    float fHalf = (float)m_sldBright.m_nMaxValue * 0.5f;
+    float fValue = (float)m_sldBright.GetMaxValue() - (float)m_sldBright.GetCurValue();
+    float fHalf = (float)m_sldBright.GetMaxValue() * 0.5f;
     float fGamma;
     if (fValue < fHalf)
     {
@@ -3037,18 +3037,18 @@ void CPanelOptionsVideo::WriteOptions()
 
 const unsigned int CPanelOptionsDifficulty::aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS] =
 {
-    0xA0, 0xA1, 0xA2, 0x1FC99
+    160, 161, 162, 130201
 };
 
 const unsigned int CPanelOptionsDifficulty::aButtonStrRefLabels[NUM_DIFFICULTY_OPTIONS] =
 {
-    0x9B, 0xA4
+    155, 164
 };
 
 const unsigned int CPanelOptionsDifficulty::aButtonStrRefDescriptions[NUM_DIFFICULTY_OPTIONS * NUM_DIFFICULTY_SETTINGS] =
 {
-    0x1B384, 0x1B385, 0x1B386, 0x1FC9A,
-    0x1B387, 0x1B388, 0x1B389, 0x1FC9A
+    111492, 111493, 111494, 130202,
+    111495, 111496, 111497, 130202
 };
 
 // PC 0x00574BF0
@@ -3114,8 +3114,8 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     StopLoadFromLayout();
 
     cLabelExtent = m_lbLabels.m_cItemExtent;
-    CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
-    CGuiControl* pSettingProto = m_lbDifficulty.m_pProtoItem;
+    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
+    CGuiControl* pSettingProto = m_lbDifficulty.GetProtoItem();
     cSettingExtent = m_lbDifficulty.m_cItemExtent;
     unsigned int nOptions = NUM_DIFFICULTY_OPTIONS;
     lLabels.SetSize(nOptions);
@@ -3209,7 +3209,7 @@ void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
             unsigned int nStrRef;
             if (!g_pAppBase->m_bJadeMasterMode || m_bDebugJadeMaster)
             {
-                nStrRef = pPlayer->GetCombatState() ? 0x6D8E : 0x6D8F;
+                nStrRef = pPlayer->GetCombatState() ? 28046 : 28047;
             }
             else
             {
@@ -3226,7 +3226,7 @@ void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
                 switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
                 {
                     case 0x9B:
-                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.m_nCombatDifficulty);
+                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.GetCombatDifficulty());
                         break;
                     case 0xA4:
                         m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.m_nMinigameDifficulty);
@@ -3234,7 +3234,7 @@ void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
                 }
                 AdjustSlider(0, m_lbLabels.GetControl(nIndex));
             }
-            int nSelected = m_lbLabels.m_nSelectedItem;
+            int nSelected = m_lbLabels.GetSelectedItem();
             CGuiLabel* pSetting = (CGuiLabel*)m_lbDifficulty.GetControl(nSelected);
             unsigned int nSetting = pSetting->GetUserData();
             m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected * 4 + nSetting]);
@@ -3410,7 +3410,7 @@ void CPanelOptionsDifficulty::OnListUp(CGuiControl* pControl, long nParam)
                 SetActiveControl(&m_lbLabels, FALSE);
             }
         }
-        else if (m_lbLabels.m_nSelectedItem == 0)
+        else if (m_lbLabels.GetSelectedItem() == 0)
         {
             if (nParam == 1)
             {
@@ -3443,7 +3443,7 @@ void CPanelOptionsDifficulty::OnListDown(CGuiControl* pControl, long nParam)
                 SetActiveControl(&m_lbLabels, FALSE);
             }
         }
-        else if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+        else if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
         {
             if (nParam == -1)
             {
@@ -3610,9 +3610,9 @@ void CPanelOptionsDifficulty::ConfirmSaveChanges()
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(0x1FCB7);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(0x8981);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnExitNoSave);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnExitNoSave);
     }
@@ -3758,12 +3758,12 @@ void CPanelOptionsDifficulty::ShowMessage(unsigned int nStrRef)
 
 const unsigned int CPanelOptionsFeedback::aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS] =
 {
-    0xA81E, 0xAB, 0x12342
+    43038, 171, 74562
 };
 
 const unsigned int CPanelOptionsFeedback::aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS] =
 {
-    0xA81F, 0xAF, 0x12343
+    43039, 175, 74563
 };
 
 // PC 0x00576200
@@ -3821,9 +3821,9 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
 
     SetActiveControl(&m_lbLabels, FALSE);
     cLabelExtent = m_lbLabels.m_cItemExtent;
-    CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
+    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
     cToggleExtent = m_lbToggle.m_cItemExtent;
-    CGuiControl* pToggleProto = m_lbToggle.m_pProtoItem;
+    CGuiControl* pToggleProto = m_lbToggle.GetProtoItem();
     CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
     unsigned int nOptions = NUM_FEEDBACK_OPTIONS;
     if (pTlkFile == NULL || pTlkFile->m_header.LanguageType != 0)
@@ -3887,7 +3887,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     }
     m_lbLabels.AddControls(lLabels, TRUE, FALSE, FALSE, TRUE);
     m_lbToggle.AddControls(lToggles, TRUE, FALSE, FALSE, TRUE);
-    m_lblSubtitle.m_nUserData = g_pAppBase->GetGameOptions()->m_nSubtitles;
+    m_lblSubtitle.SetUserData(g_pAppBase->GetGameOptions()->m_nSubtitles);
     m_lblSubtitle.m_cText.SetAlignment((m_lblSubtitle.m_cText.m_cParams.m_nAlignment & 7) | 0x10);
     ModSubtitleText(0);
     m_lbLabels.SetSelectedControl(0, FALSE);
@@ -3913,7 +3913,7 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     BOOL bShowArrows = FALSE;
     if (pControl == &m_lbLabels || pControl->m_pParent == &m_lbLabels)
     {
-        int nSelected = m_lbLabels.m_nSelectedItem;
+        int nSelected = m_lbLabels.GetSelectedItem();
         CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
         if (pLabel != NULL)
         {
@@ -3924,11 +3924,11 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
             }
             else if (nStrRef == 74562)
             {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(0x12343);
+                m_lblDescription.m_cText.m_cParams.SetStrRef(74563);
             }
             else if (nStrRef == 43038)
             {
-                m_lblDescription.m_cText.m_cParams.SetStrRef(0xA81F);
+                m_lblDescription.m_cText.m_cParams.SetStrRef(43039);
             }
         }
         if (nSelected < m_lbToggle.GetNumItems())
@@ -3948,7 +3948,7 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_lbToggle || pControl->m_pParent == &m_lbToggle)
     {
-        m_lbLabels.SetSelectedControl(m_lbToggle.m_nSelectedItem, FALSE);
+        m_lbLabels.SetSelectedControl(m_lbToggle.GetSelectedItem(), FALSE);
         SetActiveControl(&m_lbLabels, FALSE);
     }
     else if (pControl == &m_lblSubtitle)
@@ -4045,7 +4045,7 @@ void CPanelOptionsFeedback::OnDefaultButton(CGuiControl* pControl, long nParam)
                 }
             }
         }
-        m_lblSubtitle.m_nUserData = cDefaults.m_nSubtitles;
+        m_lblSubtitle.SetUserData(cDefaults.m_nSubtitles);
         ModSubtitleText(0);
     }
 }
@@ -4073,7 +4073,7 @@ void CPanelOptionsFeedback::OnLeft(CGuiControl* pControl, long nParam)
             }
             else if (nStrRef != 169)
             {
-                CGuiButtonToggle* pToggle = (CGuiButtonToggle*)m_lbToggle.GetControl(m_lbLabels.m_nSelectedItem);
+                CGuiButtonToggle* pToggle = (CGuiButtonToggle*)m_lbToggle.GetControl(m_lbLabels.GetSelectedItem());
                 if (pToggle != NULL)
                 {
                     pToggle->m_bIsSelected = !pToggle->m_bIsSelected;
@@ -4102,7 +4102,7 @@ void CPanelOptionsFeedback::OnRight(CGuiControl* pControl, long nParam)
             }
             else if (nStrRef != 169)
             {
-                CGuiButtonToggle* pToggle = (CGuiButtonToggle*)m_lbToggle.GetControl(m_lbLabels.m_nSelectedItem);
+                CGuiButtonToggle* pToggle = (CGuiButtonToggle*)m_lbToggle.GetControl(m_lbLabels.GetSelectedItem());
                 if (pToggle != NULL)
                 {
                     pToggle->m_bIsSelected = !pToggle->m_bIsSelected;
@@ -4121,7 +4121,7 @@ void CPanelOptionsFeedback::OnListUp(CGuiControl* pControl, long nParam)
         m_bPassInputToControl = FALSE;
         if (m_pActiveControl == &m_lbLabels)
         {
-            if (m_lbLabels.m_nSelectedItem == 0)
+            if (m_lbLabels.GetSelectedItem() == 0)
             {
                 if (nParam == 1)
                 {
@@ -4149,7 +4149,7 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
         m_bPassInputToControl = FALSE;
         if (m_pActiveControl == &m_lbLabels)
         {
-            if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+            if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
             {
                 if (nParam == -1)
                 {
@@ -4172,7 +4172,7 @@ void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
 // PC 0x0056FAA0
 void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
 {
-    int nSubtitle = (m_lblSubtitle.m_nUserData + nAmount) % 4;
+    int nSubtitle = (m_lblSubtitle.GetUserData() + nAmount) % 4;
     while (nSubtitle < 0)
     {
         nSubtitle += 4;
@@ -4199,7 +4199,7 @@ void CPanelOptionsFeedback::ModSubtitleText(int nAmount)
             break;
     }
     m_lblSubtitle.m_cText.m_cParams.SetStrRef(nText);
-    m_lblSubtitle.m_nUserData = nSubtitle;
+    m_lblSubtitle.SetUserData(nSubtitle);
     CGuiControl* pSelected = m_lbLabels.GetSelectedControl();
     if (pSelected != NULL)
     {
@@ -5041,7 +5041,7 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
             case 0xA8:
                 break;
             case 0xAB:
-                nSubtitles = m_lblSubtitle.m_nUserData;
+                nSubtitles = m_lblSubtitle.GetUserData();
                 break;
             default:
                 bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bIsSelected;
@@ -5092,9 +5092,9 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(0x1FCB7);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(0x8981);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnExitNoSave);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnExitNoSave);
     }
@@ -5163,16 +5163,16 @@ void CPanelOptionsFeedback::WriteOptions()
                 break;
         }
     }
-    g_pAppBase->GetGameOptions()->m_nSubtitles = m_lblSubtitle.m_nUserData;
+    g_pAppBase->GetGameOptions()->m_nSubtitles = m_lblSubtitle.GetUserData();
 }
 const unsigned int CPanelOptionsControl::aButtonStrRefLabels[NUM_CONTROL_OPTIONS] =
 {
-    0x1FC63, 0x1FC64, 0x1FC65, 0x1FC66, 0x1FC67
+    130147, 130148, 130149, 130150, 130151
 };
 
 const unsigned int CPanelOptionsControl::aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS] =
 {
-    0x1FC68, 0x1FC69, 0x1FC6A, 0x1FC6B, 0x1FC6C
+    130152, 130153, 130154, 130155, 130156
 };
 
 // PC 0x00573A10
@@ -5228,9 +5228,9 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     SetActiveControl(&m_lbLabels, FALSE);
 
     cLabelExtent = m_lbLabels.m_cItemExtent;
-    CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
+    CGuiControl* pLabelProto = m_lbLabels.GetProtoItem();
     cToggleExtent = m_lbToggle.m_cItemExtent;
-    CGuiControl* pToggleProto = m_lbToggle.m_pProtoItem;
+    CGuiControl* pToggleProto = m_lbToggle.GetProtoItem();
     int nPadding = m_lbToggle.m_nPadding;
     unsigned int nOptions = NUM_CONTROL_OPTIONS;
     lLabels.SetSize(nOptions);
@@ -5295,7 +5295,7 @@ void CPanelOptionsControl::OnUp(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbLabels.m_nSelectedItem == 0)
+            if (m_lbLabels.GetSelectedItem() == 0)
             {
                 if (nParam == 1)
                 {
@@ -5323,7 +5323,7 @@ void CPanelOptionsControl::OnDown(CGuiControl* pControl, long nParam)
         if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
         {
             m_bPassInputToControl = FALSE;
-            if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+            if (m_lbLabels.GetSelectedItem() == m_lbLabels.GetNumItems() - 1)
             {
                 if (nParam == -1)
                 {
@@ -5348,7 +5348,7 @@ void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
 {
     if ((nParam == -1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
     {
-        int nSelected = m_lbLabels.m_nSelectedItem;
+        int nSelected = m_lbLabels.GetSelectedItem();
         if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
         {
             if (--m_cInputSettings.m_anOptions[nSelected] < g_aInputOptions[nSelected].m_nMin)
@@ -5358,7 +5358,7 @@ void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
         }
         char sText[128];
         memset(sText, 0, sizeof(sText));
-        GetOptionText(m_lbLabels.m_nSelectedItem, sText);
+        GetOptionText(m_lbLabels.GetSelectedItem(), sText);
         m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
     }
 }
@@ -5368,7 +5368,7 @@ void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
 {
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
     {
-        int nSelected = m_lbLabels.m_nSelectedItem;
+        int nSelected = m_lbLabels.GetSelectedItem();
         if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
         {
             if (++m_cInputSettings.m_anOptions[nSelected] > g_aInputOptions[nSelected].m_nMax)
@@ -5378,7 +5378,7 @@ void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
         }
         char sText[128];
         memset(sText, 0, sizeof(sText));
-        GetOptionText(m_lbLabels.m_nSelectedItem, sText);
+        GetOptionText(m_lbLabels.GetSelectedItem(), sText);
         m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
     }
 }
@@ -5528,15 +5528,15 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
         {
             if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP)
             {
-                g_pExoBase->GetTlkTable()->Fetch(0x1FC60, strRes, 0, FALSE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(130144, strRes, 0, FALSE, TRUE);
             }
             else if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON)
             {
-                g_pExoBase->GetTlkTable()->Fetch(0x1FC5D, strRes, 0, FALSE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(130141, strRes, 0, FALSE, TRUE);
             }
             else
             {
-                g_pExoBase->GetTlkTable()->Fetch(0x1FC5E, strRes, 0, FALSE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(130142, strRes, 0, FALSE, TRUE);
             }
             strcpy(pText, strRes.m_sString.CStr());
             break;
@@ -6076,9 +6076,9 @@ void CPanelOptionsControl::ConfirmSaveChanges()
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirm);
-        pConfirm->SetTextLabel(0x1FCB7);
-        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
-        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(0x8981);
+        pConfirm->SetTextLabel(130231);
+        pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(35200);
+        pConfirm->m_btnNo.m_cText.m_cParams.SetStrRef(35201);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnExitNoSave);
         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnExitNoSave);
     }

@@ -83,7 +83,7 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
 
     CGuiExtent cExtent;
     CExoArrayList<CGuiControl*> lControls;
-    CGuiControl* pProto = m_lbModes.m_pProtoItem;
+    CGuiControl* pProto = m_lbModes.GetProtoItem();
     cExtent = pProto->m_cExtent;
     for (unsigned int nScheme = 0; nScheme < sizeof(s_anControlSchemes) / sizeof(s_anControlSchemes[0]); nScheme++)
     {
@@ -102,7 +102,7 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
 
     m_bCustomizing = FALSE;
     m_nMode = CONTROL_MODE_EXPLORE;
-    m_lblMode.m_cText.m_cParams.SetStrRef(0x3AFF);
+    m_lblMode.m_cText.m_cParams.SetStrRef(15103);
     InitCustom();
     m_lbModes.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
     SetActiveControl(&m_lbModes, FALSE);
@@ -176,7 +176,7 @@ void CPanelOptionsController::SpawnNewButton(CGuiControl* pControl, long nParam)
 {
     m_pManager->AddPanel(m_pNewButton, 1, 1);
     m_pManager->BringPanelToFront(m_pNewButton);
-    m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(0xDF71);
+    m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(57201);
 }
 
 // PC 0x005787E0
@@ -364,7 +364,7 @@ void CPanelOptionsController::ControlSchemePressed(CGuiControl* pControl, long n
             }
             m_pManager->AddPanel(m_pNewButton, 1, 1);
             m_pManager->BringPanelToFront(m_pNewButton);
-            m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(0x78);
+            m_pNewButton->m_lblPress.m_cText.m_cParams.SetStrRef(120);
             int nSchemeIndex = (nScheme != CONTROL_SCHEME_DEFAULT);
             CGameOptions* pOptions = m_pGameOptions;
             if (m_nMode == CONTROL_MODE_COMBAT)
@@ -526,7 +526,7 @@ void CPanelOptionsController::SetAction(int nMode, int nButton, int nAction)
                 nStrRef = m_aExploreActions[nAction].m_nStrRef;
             }
         }
-        m_aActionButtons[nButton].m_nUserData = nSetAction;
+        m_aActionButtons[nButton].SetUserData(nSetAction);
         m_aActionButtons[nButton].m_cText.m_cParams.SetStrRef(nStrRef);
     }
 }
@@ -612,12 +612,12 @@ void CPanelOptionsController::ChangeMode()
         if (m_nMode == CONTROL_MODE_COMBAT)
         {
             m_nMode = CONTROL_MODE_EXPLORE;
-            m_lblMode.m_cText.m_cParams.SetStrRef(0x3AFF);
+            m_lblMode.m_cText.m_cParams.SetStrRef(15103);
         }
         else if (m_nMode == CONTROL_MODE_EXPLORE)
         {
             m_nMode = CONTROL_MODE_COMBAT;
-            m_lblMode.m_cText.m_cParams.SetStrRef(0x3A4A);
+            m_lblMode.m_cText.m_cParams.SetStrRef(14922);
         }
         CGameOptions* pOptions = m_pGameOptions;
         int nScheme;

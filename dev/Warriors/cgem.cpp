@@ -751,11 +751,11 @@ CGem& CGem::operator=(CGem& cGem)
 {
     m_nItemId = cGem.m_nItemId;
     m_nGemId = cGem.m_nGemId;
-    m_nNameStrRef = cGem.m_nNameStrRef;
+    m_nNameStrRef = cGem.GetNameStrRef();
     m_nDescStrRef = cGem.m_nDescStrRef;
     m_cIcon = cGem.m_cIcon;
     m_sModel = cGem.m_sModel;
-    m_nPrice = cGem.m_nPrice;
+    m_nPrice = cGem.GetPrice();
     m_nLevel = cGem.m_nLevel;
     m_nUpgrade = cGem.m_nUpgrade;
     m_nUpgradeCost = cGem.m_nUpgradeCost;

@@ -53,21 +53,21 @@ void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
-    lsText.m_nTlkFlags = 0;
+    lsText.SetTlkFlags(0);
     pPanel->SetTextLabel(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()));
 }
 
 // PC 0x004710F0
 void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
 {
-    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().m_nId;
+    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId();
     unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
     float fDuration = TUTORIAL_TEXT_DURATION;
 
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
-    lsText.m_nTlkFlags = 0;
+    lsText.SetTlkFlags(0);
     CExoString sSound("");
     g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidPlayer, nGender, sSound, FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
 }
@@ -81,7 +81,7 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
-    lsText.m_nTlkFlags = 0;
+    lsText.SetTlkFlags(0);
     pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
 
     CGuiExtent cExtent = pPanel->m_cExtent;
@@ -102,7 +102,7 @@ void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
-    lsText.m_nTlkFlags = 0;
+    lsText.SetTlkFlags(0);
     pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
 
     CGuiExtent cExtent = pPanel->m_cExtent;
@@ -192,7 +192,7 @@ void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
-    lsText.m_nTlkFlags = 0;
+    lsText.SetTlkFlags(0);
     cFloaty.m_sText = lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
     cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     cFloaty.m_fDuration = 2.0f;

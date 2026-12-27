@@ -424,7 +424,7 @@ CScriptLocation CGameObject::GetScriptLocation()
 
     cLocation.m_vPosition = pPositional->m_vPosition;
     cLocation.m_vOrientation = pPositional->GetOrientation();
-    cLocation.m_oidArea = GetAreaId().m_nId;
+    cLocation.m_oidArea = GetAreaId().GetId();
     return cLocation;
 }
 
@@ -569,7 +569,7 @@ BOOL CGameObject::Save(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    if (m_oidSelf.m_nId != CObjectId::INVALID_ID && !pRes->WriteFieldDWORD(pStruct, m_oidSelf.m_nId, "ObjectId"))
+    if (m_oidSelf.GetId() != CObjectId::INVALID_ID && !pRes->WriteFieldDWORD(pStruct, m_oidSelf.GetId(), "ObjectId"))
     {
         return FALSE;
     }

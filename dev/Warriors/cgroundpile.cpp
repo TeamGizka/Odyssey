@@ -347,7 +347,7 @@ BOOL CGroundPile::Activate()
     LoadAnimBase(m_sModel.CStr(), 255);
     GetAnimBase()->AttachToScene(pArea->GetScene());
     SetPositionFar(m_cPositional.m_vPosition);
-    m_cPositional.SetOrientation(m_cPositional.m_vOrientation);
+    m_cPositional.SetOrientation(m_cPositional.GetOrientation());
     EXOASSERTMSG(m_pAnimBase->GetModel(255), "No model for this ground pile. Missing resource?");
     ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("appear", 1.0f, 1, 0.0f, -1.0f, NULL);
     ((CAurObject*)m_pAnimBase->GetModel(255))->PlayAnimation("default", 1.0f, 32, 0.0f, -1.0f, NULL);

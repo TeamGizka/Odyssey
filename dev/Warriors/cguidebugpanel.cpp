@@ -197,7 +197,7 @@ void CPanelDebug::LoadPanel(char* szFile, char* szTitle)
     }
     lChoices.SetSize(nSections);
     cExtent = m_lbChoices.m_cItemExtent;
-    CGuiButton* pProto = (CGuiButton*)m_lbChoices.m_pProtoItem;
+    CGuiButton* pProto = (CGuiButton*)m_lbChoices.GetProtoItem();
     char szSection[DEBUGPANEL_MAX_LINE];
     int nPosition = 0;
     for (int nSection = 0; nSection < nSections; nSection++)

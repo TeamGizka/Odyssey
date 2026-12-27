@@ -794,7 +794,7 @@ CVirtualMachineFile::~CVirtualMachineFile()
 void CVirtualMachineFile::UnloadFile()
 {
     m_pRes->Release();
-    SetResRef("", 0);
+    SetResRef("", FALSE);
 }
 // PC 0x00695570
 void CVirtualMachineCache::ClearAllFiles()
@@ -829,7 +829,7 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
         sScript = *psScript;
     }
     CVirtualMachineFile* pFile = &m_cVMFile;
-    pFile->SetResRef(sScript, 0);
+    pFile->SetResRef(sScript, FALSE);
     if (pFile->m_pRes->Demand() == 0)
     {
         m_nCurrentScript--;
@@ -875,7 +875,7 @@ int CVirtualMachine::ReadScriptFile(CExoString* psScript)
     else
     {
         pFile->m_pRes->Release();
-        pFile->SetResRef("", 0);
+        pFile->SetResRef("", FALSE);
     }
     return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
 }
@@ -3692,7 +3692,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
                 {
                     m_cStack.ClearStack();
                 }
-                return 1;
+                return TRUE;
             }
             else if (m_cStack.m_nStackPointer == nStackPointer)
             {
@@ -3700,7 +3700,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
                 {
                     m_cStack.ClearStack();
                 }
-                return 1;
+                return TRUE;
             }
             else
             {
@@ -3709,7 +3709,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
                 {
                     m_cStack.ClearStack();
                 }
-                return 0;
+                return FALSE;
             }
         }
 
@@ -3718,7 +3718,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
             VM_DEBUG_PRINTF("[%d] Script %s Failed\n", m_nCurrentScript,
                             psScript->CStr());
         }
-        return 0;
+        return FALSE;
     }
 
     if (m_nCurrentScript != -1)
@@ -3726,7 +3726,7 @@ int CVirtualMachine::RunScript(CExoString* psScript,
         VM_DEBUG_PRINTF("[%d] Script %s Couldn't Load\n", m_nCurrentScript,
                         psScript->CStr());
     }
-    return 0;
+    return FALSE;
 }
 // PC 0x00697A40
 void CVirtualMachine::DeleteScriptSituation(void* pScript)

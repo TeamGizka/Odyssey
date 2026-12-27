@@ -37,7 +37,7 @@ int CMGMosquitoShip::FireAir()
     Vector vLeft(-MGSPREAD_SIN, MGSPREAD_COS, 0.0f);
     Vector vRight(MGSPREAD_SIN, MGSPREAD_COS, 0.0f);
     Vector vPosition = GetPosition();
-    CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.m_pWeaponParams;
+    CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.GetWeaponParams();
 
     if (pWeaponParams[m_cWeaponStyle.GetWeapon(m_nAirLevel, MGWEAPONSTYLE_AIR)].m_fFireRate > m_fAirTimer)
     {
@@ -97,7 +97,7 @@ int CMGMosquitoShip::FireAir()
 int CMGMosquitoShip::FireGround()
 {
     Vector vPosition = GetPosition();
-    CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.m_pWeaponParams;
+    CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.GetWeaponParams();
     Vector vForward(0.0f, 1.0f, 0.0f);
 
     if (pWeaponParams[m_cWeaponStyle.GetWeapon(m_nAirLevel, MGWEAPONSTYLE_GROUND)].m_fFireRate > m_fGroundTimer)

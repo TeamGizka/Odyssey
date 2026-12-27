@@ -109,7 +109,7 @@ void CMGEnemy::Update(float fDeltaTime)
         {
             m_cAmbientSound.Stop(TRUE);
         }
-        else if (!m_cAmbientSound.m_bPlaying && !m_cAmbientSound.m_bStarting)
+        else if (!m_cAmbientSound.IsPlaying() && !m_cAmbientSound.m_bStarting)
         {
             m_cAmbientSound.Stop(TRUE);
             g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), 0xFFFFFFFF);

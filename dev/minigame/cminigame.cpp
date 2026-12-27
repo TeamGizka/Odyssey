@@ -221,7 +221,7 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
 
                     if (ppTriggers[nPlayer][MGACTION_FIRE_AIR].m_nState == TRIGGER_HELD)
                     {
-                        CMGWeaponParams* pWeaponParams = m_cObjManager.m_pWeaponParams;
+                        CMGWeaponParams* pWeaponParams = m_cObjManager.GetWeaponParams();
 
                         if (pWeaponParams[m_pPlayerShips[nPlayer].m_cWeaponStyle.GetWeapon(m_pPlayerShips[nPlayer].m_nAirLevel, MGWEAPONSTYLE_AIR)].m_nPositionType != 0)
                         {
@@ -830,7 +830,7 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
 
         if (sRoomName.Right(1) == "_")
         {
-            m_pRooms[nRoom].SetWalkMeshRoom(m_pRooms[nRoom].m_pAuroraRoom);
+            m_pRooms[nRoom].SetWalkMeshRoom(m_pRooms[nRoom].GetAuroraRoom());
         }
         else
         {
@@ -848,7 +848,7 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
                     continue;
                 }
 
-                m_pRooms[nRoom].SetWalkMeshRoom(m_pRooms[nOther].m_pAuroraRoom);
+                m_pRooms[nRoom].SetWalkMeshRoom(m_pRooms[nOther].GetAuroraRoom());
                 break;
             }
         }
@@ -858,10 +858,10 @@ BOOL CMiniGame::LoadLayoutInfo(CResRef& cLayout, CLYT* pLayout)
     {
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
 
-        CRoomSurfaceMesh* pWalkMesh = m_pRooms[nRoom].m_pWalkMesh;
+        CRoomSurfaceMesh* pWalkMesh = m_pRooms[nRoom].GetWalkMesh();
 
-        pWalkMesh->SetTriangleCount(m_pRooms[nRoom].m_pWalkMesh->GetNumTriangles());
-        m_pRooms[nRoom].m_pWalkMesh->CreateNewMaterialIDs();
+        pWalkMesh->SetTriangleCount(m_pRooms[nRoom].GetWalkMesh()->GetNumTriangles());
+        m_pRooms[nRoom].GetWalkMesh()->CreateNewMaterialIDs();
     }
 
     m_pRooms->SetRoomSettings(this, NULL, FALSE, FALSE);

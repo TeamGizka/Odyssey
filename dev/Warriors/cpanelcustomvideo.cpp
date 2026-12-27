@@ -19,11 +19,11 @@
 #include "cpanelcombatstyleselector.h"
 #include "cpanelcustomvideo.h"
 
-#define STRREF_ASPECT_RATIO_NORMAL  0x1FC9E
-#define STRREF_HERTZ                0x1FE8B
-#define STRREF_CONFIRM_CANCEL       0x1FCB7
-#define STRREF_YES                  0x8980
-#define STRREF_NO                   0x8981
+#define STRREF_ASPECT_RATIO_NORMAL  130206
+#define STRREF_HERTZ                130699
+#define STRREF_CONFIRM_CANCEL       130231
+#define STRREF_YES                  35200
+#define STRREF_NO                   35201
 
 // Wider than this is a wide screen.
 #define ASPECT_RATIO_NORMAL         1.3343333f
@@ -254,7 +254,7 @@ void CPanelCustomVideo::OnUp(CGuiControl* pControl, long nParam)
             m_lbOptions.SetSelectedControl(m_lbOptions.GetNumItems() - 1, FALSE);
             SetActiveControl(&m_lbOptions, FALSE);
         }
-        else if (m_lbOptions.m_nSelectedItem == 0)
+        else if (m_lbOptions.GetSelectedItem() == 0)
         {
             m_lbValues.SetSelectedControl(-1, FALSE);
             SetActiveControl(&m_btnAccept, FALSE);
@@ -277,7 +277,7 @@ void CPanelCustomVideo::OnDown(CGuiControl* pControl, long nParam)
             m_lbOptions.SetSelectedControl(0, FALSE);
             SetActiveControl(&m_lbOptions, FALSE);
         }
-        else if (m_lbOptions.m_nSelectedItem == m_lbOptions.GetNumItems() - 1)
+        else if (m_lbOptions.GetSelectedItem() == m_lbOptions.GetNumItems() - 1)
         {
             m_lbValues.SetSelectedControl(-1, FALSE);
             SetActiveControl(&m_btnAccept, FALSE);
@@ -642,7 +642,7 @@ void CPanelCustomVideo::OnDefaults(CGuiControl* pControl, long nParam)
 // PC 0x0054E670
 void CPanelCustomVideo::OnButtonClick(CGuiControl* pControl, long nParam)
 {
-    if (m_lblArrowLeft.m_bEnabled)
+    if (m_lblArrowLeft.GetEnabled())
     {
         CGuiExtent cArrow = m_lblArrowLeft.m_cExtent;
         CGuiMouseInfo* pMouseInfo = (CGuiMouseInfo*)nParam;
@@ -1618,14 +1618,14 @@ CPanelCustomVideo::CPanelCustomVideo(CManagerWarriors* pManager)
     InitControl(m_lblArrowLeft, "LabelArrowLeft", TRUE);
     InitControl(m_lblArrowRight, "LabelArrowRight", TRUE);
     InitControl(m_lbOptions, "ListOptions", TRUE);
-    m_lbOptions.m_bActivateSelection = FALSE;
+    m_lbOptions.SetActivateSelection(FALSE);
     InitControl(m_lbValues, "ListValues", TRUE);
-    m_lbValues.m_bActivateSelection = FALSE;
+    m_lbValues.SetActivateSelection(FALSE);
     m_lblArrowLeft.m_bEnabled = FALSE;
     m_lblArrowRight.m_bEnabled = FALSE;
-    CGuiButton* pOptionProto = (CGuiButton*)m_lbOptions.m_pProtoItem;
+    CGuiButton* pOptionProto = (CGuiButton*)m_lbOptions.GetProtoItem();
     cOptionExtent = pOptionProto->m_cExtent;
-    CGuiButton* pValueProto = (CGuiButton*)m_lbValues.m_pProtoItem;
+    CGuiButton* pValueProto = (CGuiButton*)m_lbValues.GetProtoItem();
     cValueExtent = pValueProto->m_cExtent;
     StopLoadFromLayout();
 

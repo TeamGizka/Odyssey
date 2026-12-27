@@ -173,7 +173,7 @@ void CPanelStyleSelectQuick2::OnUp(CGuiControl* pControl, long nParam)
             m_lbStyles.SetSelectedControl(m_lbStyles.GetNumItems() - 1, FALSE);
             SetActiveControl(&m_lbStyles, FALSE);
         }
-        else if (m_lbStyles.m_nSelectedItem == 0)
+        else if (m_lbStyles.GetSelectedItem() == 0)
         {
             SetActiveControl(&m_btnCancel, FALSE);
         }
@@ -195,7 +195,7 @@ void CPanelStyleSelectQuick2::OnDown(CGuiControl* pControl, long nParam)
             m_lbStyles.SetSelectedControl(0, FALSE);
             SetActiveControl(&m_lbStyles, FALSE);
         }
-        else if (m_lbStyles.m_nSelectedItem == m_lbStyles.GetNumItems() - 1)
+        else if (m_lbStyles.GetSelectedItem() == m_lbStyles.GetNumItems() - 1)
         {
             SetActiveControl(&m_btnCancel, FALSE);
         }
@@ -228,7 +228,7 @@ void CPanelStyleSelectQuick2::LoadListBox()
     int nNumData = m_lData.num;
     CExoArrayList<CGuiControl*> lControls;
     lControls.SetSize(nNumData);
-    CGuiControl* pProto = m_lbStyles.m_pProtoItem;
+    CGuiControl* pProto = m_lbStyles.GetProtoItem();
     CGuiExtent cExtent = pProto->m_cExtent;
     for (int nData = 0; nData < nNumData; nData++)
     {
@@ -251,7 +251,7 @@ void CPanelStyleSelectQuick2::InitData()
     if (pPlayer != NULL)
     {
         PurgeDataList();
-        int nNumStyles = pPlayer->m_lStyles.num;
+        int nNumStyles = pPlayer->GetStyleList().num;
         C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {

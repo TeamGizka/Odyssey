@@ -74,7 +74,7 @@ static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight
                                         int* pnDataSize, int* pnTXISize, int* pnTextureType, float* pfAlphaBlending,
                                         float* pfBumpMapScale, char* pnMipMapCount)
 {
-    return 0;
+    return NULL;
 }
 
 static int NoProcessedRasterHeader(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnDataSize,

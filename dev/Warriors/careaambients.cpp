@@ -254,7 +254,7 @@ void CAreaAmbients::StartAmbients(unsigned int nEnvironment)
     {
         if (pRoomEnvironment->GetAmbientSound(nCue)->m_bActive && !m_pbRoomCueKept[nCue])
         {
-            while (m_pRoomCues[nSlot].m_bPlaying)
+            while (m_pRoomCues[nSlot].IsPlaying())
             {
                 nSlot++;
                 EXOASSERT(nSlot < (unsigned int)pRoomEnvironment->GetNumAmbientSounds());

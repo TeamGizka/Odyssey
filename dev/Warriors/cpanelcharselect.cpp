@@ -169,9 +169,9 @@ void CPanelCharacterSelect::OnExit(CGuiControl* pControl, long nParam)
     if (pControl == &m_btnName)
     {
         m_lblArrowLeft.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
-        m_lblArrowLeft.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+        m_lblArrowLeft.m_cBorder.m_cParams.SetAlpha(1.0f);
         m_lblArrowRight.m_cBorder.m_cParams.SetPulsingAlpha(FALSE, FALSE, FALSE);
-        m_lblArrowRight.m_cBorder.m_cParams.m_fHilightAlpha = 1.0f;
+        m_lblArrowRight.m_cBorder.m_cParams.SetAlpha(1.0f);
     }
 }
 

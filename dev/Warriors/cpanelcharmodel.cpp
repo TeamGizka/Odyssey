@@ -21,10 +21,10 @@
 #include "cpanelmodelview.h"
 #include "cpanelcharmodel.h"
 
-#define STRREF_AVAILABLE_POINTS     0x927
-#define STRREF_SET_ABILITIES        0xAB84
-#define STRREF_SET_STYLE            0xAB87
-#define STRREF_SPEND_POINTS         0x10545
+#define STRREF_AVAILABLE_POINTS     2343
+#define STRREF_SET_ABILITIES        43908
+#define STRREF_SET_STYLE            43911
+#define STRREF_SPEND_POINTS         66885
 
 // PC 0x00537F70
 void CGui3DSceneView::ResetScene()
@@ -428,7 +428,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
                 m_pbBody.SetCurValue(m_nBody, 0.1f);
                 m_lblBodyStat.m_cText.m_cParams.SetText(CExoString(m_nBody));
                 m_lblHealthStat.m_cText.m_cParams.SetText(CExoString(m_nBody));
-                m_lblDesc.m_cText.m_cParams.SetStrRef(0xF01A);
+                m_lblDesc.m_cText.m_cParams.SetStrRef(61466);
                 break;
             case CUSTOM_STAT_MIND:
                 if (m_nMind + nChange < 2)
@@ -439,7 +439,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
                 m_pbMind.SetCurValue(m_nMind, 0.1f);
                 m_lblMindStat.m_cText.m_cParams.SetText(CExoString(m_nMind));
                 m_lblFocusStat.m_cText.m_cParams.SetText(CExoString(m_nMind));
-                m_lblDesc.m_cText.m_cParams.SetStrRef(0xF01C);
+                m_lblDesc.m_cText.m_cParams.SetStrRef(61468);
                 break;
             case CUSTOM_STAT_SPIRIT:
                 if (m_nSpirit + nChange < 2)
@@ -450,7 +450,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
                 m_pbSpirit.SetCurValue(m_nSpirit, 0.1f);
                 m_lblSpiritStat.m_cText.m_cParams.SetText(CExoString(m_nSpirit));
                 m_lblChiStat.m_cText.m_cParams.SetText(CExoString(m_nSpirit));
-                m_lblDesc.m_cText.m_cParams.SetStrRef(0xF01F);
+                m_lblDesc.m_cText.m_cParams.SetStrRef(61471);
                 break;
             default:
                 return;

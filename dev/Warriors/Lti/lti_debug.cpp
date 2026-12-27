@@ -115,7 +115,7 @@ static int s_nAllocHooks = 0;
 // PC 0x00595850
 bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas)
 {
-    bool bWasActive = s_pMemDeltas != 0;
+    bool bWasActive = s_pMemDeltas != NULL;
     bool bIsActive = pDeltas != NULL;
     s_pMemDeltas = pDeltas;
     if (bWasActive != bIsActive)

@@ -94,7 +94,7 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
     pList->ClearItems();
     if (nStrRef != -1)
     {
-        CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.m_pProtoItem;
+        CGuiLabel* pProto = (CGuiLabel*)m_lbDesc.GetProtoItem();
         CGuiExtent cExtent = pProto->m_cExtent;
         CGuiLabel* pLabel = new CGuiLabel();
         pLabel->Initialize(cExtent, pProto);
@@ -130,7 +130,7 @@ void CPanelInventory::CheckFilterButton()
     CGuiExtent cDesc = m_lbDesc.m_cExtent;
     int nBottom = cItems.m_nTop + cItems.m_nHeight;
     int nTop;
-    if (m_lblFilterBack.m_bEnabled)
+    if (m_lblFilterBack.GetEnabled())
     {
         nTop = m_lblFilterBack.m_cExtent.m_nTop + m_lblFilterBack.m_cExtent.m_nHeight;
     }
@@ -179,7 +179,7 @@ CGuiControl* CPanelInventory::CreateListControl(CInventorySlot* pSlot)
     int nNameStrRef;
     pItems->GetINTEntry(pSlot->GetItemId(), ITEMS_COLUMN_NAME, &nNameStrRef);
     CExoString sIconHilite(sIcon);
-    CGuiButton* pProto = (CGuiButton*)m_lbItems.m_pProtoItem;
+    CGuiButton* pProto = (CGuiButton*)m_lbItems.GetProtoItem();
     CGuiIconTextButton* pButton = new CGuiIconTextButton();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, INVENTORY_ICON_SIZE, 0);
     pButton->m_bFixedIconSize = TRUE;

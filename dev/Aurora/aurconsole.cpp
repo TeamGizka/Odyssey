@@ -65,7 +65,7 @@ OpenResource* GetResource(void* pResource)
         }
     }
 
-    return 0;
+    return NULL;
 }
 // PC 0x006139D0
 static char* getnextline_file(void* pResource)
@@ -91,7 +91,7 @@ static char* getnextline_res(void* pResource)
 
     if (pOpenResource->m_nDataLeft <= 0)
     {
-        return 0;
+        return NULL;
     }
 
     if (pOpenResource->m_pBuffer == NULL)
@@ -104,7 +104,7 @@ static char* getnextline_res(void* pResource)
     {
         if (i >= pOpenResource->m_nBufferSize - 1)
         {
-            return 0;
+            return NULL;
         }
 
         pOpenResource->m_pBuffer[i] = *pData;
@@ -118,7 +118,7 @@ static char* getnextline_res(void* pResource)
 
     if (pOpenResource->m_nDataLeft < 0)
     {
-        return 0;
+        return NULL;
     }
 
     pOpenResource->m_pBuffer[i] = 0;
@@ -164,7 +164,7 @@ static char* GetDataFromResource(int nBytes)
 
     if (pOpenResource->m_nDataLeft < 0)
     {
-        return 0;
+        return NULL;
     }
 
     pOpenResource->m_pBuffer[i] = 0;
@@ -175,7 +175,7 @@ char* AurResGetNextLine()
 {
     if (Resources.m_nCount == 0)
     {
-        return 0;
+        return NULL;
     }
 
     if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != NULL)
@@ -192,7 +192,7 @@ char* AurResGetNextLine(void* pResource)
 
     if (pOpenResource == NULL)
     {
-        return 0;
+        return NULL;
     }
 
     if (pOpenResource->m_pFile != NULL)
@@ -207,7 +207,7 @@ void* AurResGetData(int nBytes)
 {
     if (Resources.m_nCount == 0)
     {
-        return 0;
+        return NULL;
     }
 
     if (Resources.m_pList[Resources.m_nCount - 1]->m_pFile != NULL)
@@ -226,7 +226,7 @@ static OpenResource* GetOpenResource(char* sName, char* sExtension, int* pnSize,
 
     if (pData == NULL)
     {
-        return 0;
+        return NULL;
     }
 
     OpenResource* pOpenResource = new OpenResource(0x2000);
@@ -276,7 +276,7 @@ void* AurResGet(char* sName, char* sExtension, int* pnSize, bool bRaw)
         }
     }
 
-    return 0;
+    return NULL;
 }
 // PC 0x00613D10
 void* AurResGet(FILE* pFile)

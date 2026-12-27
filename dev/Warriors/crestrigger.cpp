@@ -51,7 +51,7 @@ BOOL CResTrigger::ParseFile(void* pData)
     m_sLinkedToTag = ReadFieldCExoString(&cTopLevel, "LinkedToTag", bSuccess, "");
     m_sLinkedToArea = ReadFieldCExoString(&cTopLevel, "LinkedToArea", bSuccess, "");
     m_lsTransitionText = ReadFieldCExoLocString(&cTopLevel, "TransitionText", bSuccess, CExoLocString());
-    m_lsTransitionText.m_nTlkFlags = TRUE;
+    m_lsTransitionText.SetTlkFlags(TRUE);
     if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
         return FALSE;

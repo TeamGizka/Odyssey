@@ -55,7 +55,7 @@ void CFloatyLabel::Config(CFloatyText& cConfig)
 
     unsigned __int64 nEndTime;
     unsigned __int64 nDuration;
-    if (cConfig.m_fDuration < 0.0f)
+    if (cConfig.GetDuration() < 0.0f)
     {
         nEndTime = FLOATY_NO_END_TIME;
         nDuration = FLOATY_NO_END_TIME;
@@ -63,19 +63,19 @@ void CFloatyLabel::Config(CFloatyText& cConfig)
     else
     {
         nEndTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
-        nDuration = (unsigned __int64)(cConfig.m_fDuration * FLOATY_MICROSECONDS_PER_SECOND);
+        nDuration = (unsigned __int64)(cConfig.GetDuration() * FLOATY_MICROSECONDS_PER_SECOND);
         nEndTime += nDuration;
     }
     m_nEndTime = nEndTime;
     float fClimb = cConfig.m_fHeight;
     m_fHeight = fClimb;
-    if (fClimb == cConfig.m_fScale)
+    if (fClimb == cConfig.GetStartHeight())
     {
         m_fClimbSpeed = 0.0f;
     }
     else
     {
-        fClimb -= cConfig.m_fScale;
+        fClimb -= cConfig.GetStartHeight();
         m_fClimbSpeed = fClimb / (float)nDuration;
     }
     m_fFanX = cConfig.m_fFanX;
@@ -116,7 +116,7 @@ void CFloatyLabel::Config(CFloatyImage& cConfig)
 
     unsigned __int64 nEndTime;
     unsigned __int64 nDuration;
-    if (cConfig.m_fDuration < 0.0f)
+    if (cConfig.GetDuration() < 0.0f)
     {
         nEndTime = FLOATY_NO_END_TIME;
         nDuration = FLOATY_NO_END_TIME;
@@ -124,19 +124,19 @@ void CFloatyLabel::Config(CFloatyImage& cConfig)
     else
     {
         nEndTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
-        nDuration = (unsigned __int64)(cConfig.m_fDuration * FLOATY_MICROSECONDS_PER_SECOND);
+        nDuration = (unsigned __int64)(cConfig.GetDuration() * FLOATY_MICROSECONDS_PER_SECOND);
         nEndTime += nDuration;
     }
     m_nEndTime = nEndTime;
     float fClimb = cConfig.m_fHeight;
     m_fHeight = fClimb;
-    if (fClimb == cConfig.m_fScale)
+    if (fClimb == cConfig.GetStartHeight())
     {
         m_fClimbSpeed = 0.0f;
     }
     else
     {
-        fClimb -= cConfig.m_fScale;
+        fClimb -= cConfig.GetStartHeight();
         m_fClimbSpeed = fClimb / (float)nDuration;
     }
     SetHook(cConfig.GetHook());

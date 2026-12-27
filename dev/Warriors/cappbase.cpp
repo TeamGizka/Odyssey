@@ -169,7 +169,7 @@ const char* CAppBase::GetLastWorldMapDestination()
 void CAppBase::LoadResources()
 {
     g_pExoResMan->AddFixedKeyTableFile("HD0:CHITIN");
-    g_pExoResMan->AddResourceImageFile("HD0:Data\\global-a", FALSE, 0, TRUE);
+    g_pExoResMan->AddResourceImageFile("HD0:Data\\global-a", FALSE, FALSE, TRUE);
 }
 
 // PC 0x004090D0
@@ -777,7 +777,7 @@ void CAppBase::UpdateCombatPaused()
     if (RenderSystem::CheckDevice() && WindowActive && m_bCombatPaused)
     {
         CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
-        if (pPlayer->m_nReserved4480 && !pPlayer->m_pCamTransitionManager->GetOrbitCamera()->m_bActive)
+        if (pPlayer->m_nReserved4480 && !pPlayer->GetCamTransitionManager()->GetOrbitCamera()->m_bActive)
         {
             pPlayer->GetCamTransitionManager()->EndTransition();
             pPlayer->m_nReserved4480 = 0;
@@ -2674,7 +2674,7 @@ void CAppBase::ActivateFocusMode(CObjectId oidCreature)
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidCreature)->AsCCreature();
         if (pCreature && !pCreature->m_cDurationStatusList.GetStatus(STATUS_NO_FOCUS))
         {
-            if (pCreature->m_cFocus.m_fStatCur <= 0.0)
+            if (pCreature->m_cFocus.GetStatCur() <= 0.0)
             {
                 // Without focus the creature only shows that it has none
                 if (!CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_NO_FOCUS, FALSE))
@@ -4324,9 +4324,9 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->SetFocus((float)pNewGame->GetFocus());
                     pPlayer->SetChi((float)pNewGame->GetChi(), FALSE);
                     pPlayer->m_lsFullName.SetString(pNewGame->GetName());
-                    pPlayer->m_lStyles.SetSize(0);
-                    pPlayer->m_lStyles.Add(new CStyleDescriptor);
-                    pPlayer->m_lStyles.Add(new CStyleDescriptor);
+                    pPlayer->GetStyleList().SetSize(0);
+                    pPlayer->GetStyleList().Add(new CStyleDescriptor);
+                    pPlayer->GetStyleList().Add(new CStyleDescriptor);
                     pPlayer->m_lStyles[0]->Init(pNewGame->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_lStyles[1]->Init(pNewGame->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_cStyleMapping.Clear();
@@ -4438,9 +4438,9 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     pPlayer->SetFocus((float)pQuickStart->GetFocus());
                     pPlayer->SetChi((float)pQuickStart->GetChi(), FALSE);
                     pPlayer->m_lsFullName.SetString(pQuickStart->GetName());
-                    pPlayer->m_lStyles.SetSize(0);
-                    pPlayer->m_lStyles.Add(new CStyleDescriptor);
-                    pPlayer->m_lStyles.Add(new CStyleDescriptor);
+                    pPlayer->GetStyleList().SetSize(0);
+                    pPlayer->GetStyleList().Add(new CStyleDescriptor);
+                    pPlayer->GetStyleList().Add(new CStyleDescriptor);
                     pPlayer->m_lStyles[0]->Init(pQuickStart->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_lStyles[1]->Init(pQuickStart->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_cStyleMapping.Clear();

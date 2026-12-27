@@ -500,7 +500,7 @@ void CPanelCustomStyle::ShowMessage(unsigned int nStrRef)
 void CPanelCustomStyle::SetDescription(unsigned int nStrRef)
 {
     m_lbDesc.ClearItems();
-    CGuiLabel* pProto = m_lbDesc.m_pProtoItem->AsLabel();
+    CGuiLabel* pProto = m_lbDesc.GetProtoItem()->AsLabel();
     EXOASSERTMSG(pProto, "Desc listbox proto item is not a label");
     CGuiLabel* pLabel = new CGuiLabel;
     pLabel->Initialize(pProto->m_cExtent, pProto);
@@ -667,7 +667,7 @@ void CPanelCustomStyle::OnEnter(CGuiControl* pControl, long nParam)
             }
             if (nStyle < m_lIcons.num)
             {
-                CustomStyleData* pStyle = (CustomStyleData*)m_lButtons[nStyle].m_nUserData;
+                CustomStyleData* pStyle = (CustomStyleData*)m_lButtons[nStyle].GetUserData();
                 CGuiLabel* pIcon = &m_lIcons[nStyle];
                 if (pIcon->m_cBorder.m_cParams.m_cFillImage == pStyle->m_sSelectedIcon)
                 {
@@ -720,7 +720,7 @@ void CPanelCustomStyle::SyncControls()
     int nCount = m_lButtons.num;
     for (int nStyle = 0; nStyle < nCount; nStyle++)
     {
-        CustomStyleData* pStyle = (CustomStyleData*)m_lButtons[nStyle].m_nUserData;
+        CustomStyleData* pStyle = (CustomStyleData*)m_lButtons[nStyle].GetUserData();
         BOOL bSelected = m_pCustomData != NULL && (pStyle->m_bLocked || m_pCustomData->m_nStyle1 == pStyle->m_nStyle || m_pCustomData->m_nStyle2 == pStyle->m_nStyle);
         if (!bSelected)
         {
@@ -787,7 +787,7 @@ void CPanelCustomStyle::OnX(CGuiControl* pControl, long nParam)
                 int nStyle;
                 for (nStyle = 0; nStyle < m_lIcons.num; nStyle++)
                 {
-                    if (m_lIcons[nStyle].m_nID == pControl->GetID())
+                    if (m_lIcons[nStyle].GetID() == pControl->GetID())
                     {
                         break;
                     }
@@ -895,7 +895,7 @@ void CPanelCustomStyle::FillStyles()
         cButton.m_bSelectable = TRUE;
         m_lButtons[nStyle].m_cText.m_cParams.SetStrRef(pStyle->m_nNameStrRef);
         CGuiControl& cControl = m_lButtons[nStyle];
-        cControl.m_nUserData = (long)pStyle;
+        cControl.SetUserData((long)pStyle);
         CGuiLabel& cIcon = m_lIcons[nStyle];
         cIcon.m_bIgnoreMouse = FALSE;
         cIcon.m_bMouseClicks = TRUE;

@@ -740,9 +740,9 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldDWORD(pStruct, nTimeOfDay, "ExpireTime");
     }
-    if (m_oidCreator.m_nId != 0)
+    if (m_oidCreator.GetId() != 0)
     {
-        pRes->WriteFieldDWORD(pStruct, m_oidCreator.m_nId, "Creator");
+        pRes->WriteFieldDWORD(pStruct, m_oidCreator.GetId(), "Creator");
     }
     if (m_nSpellId != 0)
     {
@@ -834,7 +834,7 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        unsigned long oidValue = GetObjectID(nLocation).m_nId;
+        unsigned long oidValue = GetObjectID(nLocation).GetId();
         if (oidValue != 0)
         {
             pRes->WriteFieldDWORD(&cElement, oidValue, "Value");

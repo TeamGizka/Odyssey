@@ -113,13 +113,13 @@ BOOL CProjectile::Save(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldVector(pStruct, m_vDesiredPosition, "DesiredPos");
         }
-        if (m_oidTarget.m_nId == CObjectId::INVALID_ID)
+        if (m_oidTarget.GetId() == CObjectId::INVALID_ID)
         {
             bResult = TRUE;
         }
         else
         {
-            bResult = pRes->WriteFieldDWORD(pStruct, m_oidTarget.m_nId, "DesiredTarget");
+            bResult = pRes->WriteFieldDWORD(pStruct, m_oidTarget.GetId(), "DesiredTarget");
         }
     }
     return bResult;
@@ -1553,7 +1553,7 @@ void CProjectile::Update()
             {
                 CScriptEvent* pScriptEvent = new CScriptEvent();
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
-                pScriptEvent->SetObjectID(0, oidImpact.m_nId);
+                pScriptEvent->SetObjectID(0, oidImpact.GetId());
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCreator, oidImpact, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
         }

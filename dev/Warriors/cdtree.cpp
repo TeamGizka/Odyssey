@@ -258,7 +258,7 @@ int CCdTree::Attack(CCdTree& cOther, unsigned int nParts, float fRange)
                 PartCollision* pPart = m_ppParts[nPart];
                 pPart->AddState(PartCollision::COLLISION_STATE_CHARACTER);
                 float fRadius = pPart->GetRadius() + fRange;
-                for (int j = 0; j < cOther.m_nParts; j++)
+                for (int j = 0; j < cOther.GetParts(); j++)
                 {
                     PartCollision* pOther = cOther.m_ppParts[j];
                     if (pOther && pPart->Intersect(pOther, fRadius, pOther->GetRadius()))

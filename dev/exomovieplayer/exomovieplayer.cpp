@@ -675,12 +675,12 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     Dx9State::SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
     Dx9State::SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
     Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-    if (g_pAppBase->m_pGuiManager->GetLoadingScreen() && g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_pMoviePlayer && g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_pMoviePlayer->IsMoviePlaying())
+    if (g_pAppBase->GetGuiManager()->GetLoadingScreen() && g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer && g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer->IsMoviePlaying())
     {
-        CExoMoviePlayer* pPlayer = g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_pMoviePlayer;
+        CExoMoviePlayer* pPlayer = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer;
         if (pPlayer->CheckRenderSubtitle(pBink->FrameNum))
         {
-            pPlayer = g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_pMoviePlayer;
+            pPlayer = g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_pMoviePlayer;
             g_pAppBase->GetGuiManager()->GetLoadingScreen()->SetSubtitle(pPlayer->m_pSubtitles[pPlayer->m_nSubtitle].m_sText);
         }
         else

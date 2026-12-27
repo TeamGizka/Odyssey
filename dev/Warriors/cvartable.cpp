@@ -293,7 +293,7 @@ void CScriptVarTable::SaveVarTable(CResGFF* pRes, CResStruct* pStruct)
             lLocation.SaveLocation(pRes, &sLocation);
             break;
         case SCRIPTVAR_TYPE_OBJECT:
-            pRes->WriteFieldDWORD(&sElement, GetObjectA((*this)[i].m_oidObject, (*this)[i].m_nIndex).m_nId, "Value", 0);
+            pRes->WriteFieldDWORD(&sElement, GetObjectA((*this)[i].m_oidObject, (*this)[i].m_nIndex).GetId(), "Value", 0);
             break;
         case SCRIPTVAR_TYPE_STRING:
             pRes->WriteFieldCExoString(&sElement, GetString((*this)[i].m_oidObject, (*this)[i].m_nIndex), "Value", "");

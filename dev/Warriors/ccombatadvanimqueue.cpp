@@ -80,7 +80,7 @@ int CCombatAdvAnimQueue::GetInputOfLastInputBasedMove()
         if (m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bInputBased &&
             !m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_bRemoved)
         {
-            return m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].m_nInput;
+            return m_aQueue[(m_nHead + i) % COMBAT_ANIM_QUEUE_SIZE].GetInput();
         }
     }
     return 0;
@@ -271,7 +271,7 @@ void CCombatAdvAnimQueue::RemoveAllNonComboNonBlockExceptHead()
                 m_aQueue[nIndex].SetRemoved(TRUE);
             }
         }
-        else if (!m_aQueue[nIndex].m_bCombo)
+        else if (!m_aQueue[nIndex].GetCombo())
         {
             bPastCombo = TRUE;
             if (m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
