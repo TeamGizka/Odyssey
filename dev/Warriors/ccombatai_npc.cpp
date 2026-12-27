@@ -2378,21 +2378,24 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
     {
         return FALSE;
     }
-    if (m_lElements[m_lElements.GetSize() - 1].m_nType != COMBATAI_ELEMENT_ATTACK || pCombatAI->GetIsMoving(TRUE) || (m_bMovedAway == TRUE && !m_bMoveExecuted))
+    if (m_lElements.GetSize() == 0 || m_lElements[m_lElements.GetSize() - 1].m_nType != COMBATAI_ELEMENT_ATTACK)
     {
         return FALSE;
     }
-    CStyleTreeStorage* pStyleTree = g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree();
+    if (pCombatAI->GetIsMoving(TRUE) || (m_bMovedAway == TRUE && !m_bMoveExecuted))
+    {
+        return FALSE;
+    }
+    CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
     int nStyle = pCreature->GetCurrentStyle();
     int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
     pCombatAI->m_bCheckLineOfSight = FALSE;
     if (nMove >= 0 && nMove < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves())
     {
-        CMoveStorage* pMove = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove);
-        int nAnimation = pMove->m_nAnimation;
+        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
         {
-            nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
+            nAnimation += pStyleTree->GetSharedAnimStorage()->m_nNumMoves;
         }
         if (nAnimation >= 0 && nAnimation < COMBAT_MAX_ANIMATION)
         {
@@ -2451,9 +2454,9 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
                             m_lElements.DelIndex(m_lElements.GetSize() - 1);
                             return FALSE;
                         }
-                        float fAway = fastmag(pClosest->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
-                        fAway = rand() * RAND_SCALE * fAway + 0.5f;
-                        switch (pCombatAI->FindTargetOrientation(pClosest->m_cPositional.m_vPosition, pCreature->GetOrientation(), TRUE))
+                        float fDistanceAway = fastmag(pClosest->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
+                        float fAway = fDistanceAway * (rand() * RAND_SCALE) + 0.5f;
+                        switch (pCombatAI->FindTargetOrientation(pClosest->m_cPositional.m_vPosition, pCreature->m_cPositional.m_vOrientation, TRUE))
                         {
                             case COMBATAI_ORIENTATION_LEFT:
                                 pCombatAI->Rotate(pCreature->GetPersonalSpace() + fAway, FALSE);
@@ -2469,7 +2472,7 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
             return FALSE;
         }
     }
-    m_lElements.num = 0;
+    m_lElements.RemoveAll(FALSE);
     pCombatAI->MoveCloser(1.0f);
     return FALSE;
 }
