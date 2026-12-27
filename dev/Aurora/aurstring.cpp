@@ -361,23 +361,25 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
         *pHit = m_vPosition + m_qOrientation * vEnd;
     }
     float fLastOffset = 0.0f;
-    float fTop = m_DisplayInfo.m_fMaxHeight - (m_DisplayInfo.m_fHeight - m_DisplayInfo.m_fMaxWidth) * m_fAlignmentVertical;
+    float fTop = -(m_DisplayInfo.m_fHeight - m_DisplayInfo.m_fMaxWidth) * m_fAlignmentVertical + m_DisplayInfo.m_fMaxHeight;
     vStart = -m_qOrientation * (vStart - Vector(0.0f, fTop, 0.0f));
     vEnd = -m_qOrientation * (vEnd - Vector(0.0f, fTop, 0.0f));
     int nLine = m_DisplayInfo.m_nTopLine;
     for (int i = 0; i < m_DisplayInfo.m_nVisibleLines; i++)
     {
-        if (nLine >= m_lstStrings.GetSize())
+        if (nLine >= m_lstStrings.m_nCount)
         {
             break;
         }
         CStringItem* pItem = m_lstStrings[nLine];
         float fOffset = (m_DisplayInfo.m_fWidth - pItem->m_fWidth) * m_fAlignment;
+        float fDelta = fOffset - fLastOffset;
+        float fPixels = fDelta * AURSTRING_PIXELS_PER_UNIT;
         int nPixel;
-        roundToInt(nPixel, (fOffset - fLastOffset) * AURSTRING_PIXELS_PER_UNIT);
-        float fLastOffset2 = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
-        vStart = -m_qOrientation * (vStart - Vector(fLastOffset2, -pItem->m_fBaseline, 0.0f));
-        vEnd = -m_qOrientation * (vEnd - Vector(fLastOffset2, -pItem->m_fBaseline, 0.0f));
+        roundToInt(nPixel, fPixels);
+        fPixels = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
+        vStart = -m_qOrientation * (vStart - Vector(fPixels, -pItem->m_fBaseline, 0.0f));
+        vEnd = -m_qOrientation * (vEnd - Vector(fPixels, -pItem->m_fBaseline, 0.0f));
         fLastOffset = fOffset;
         if (pItem->m_pAttachedGob != 0)
         {

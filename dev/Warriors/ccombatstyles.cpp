@@ -122,7 +122,7 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
             *pnAnimation = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
             if (m_cStyleTree.GetStyleStorage(nStyle)->m_bUseDefault)
             {
-                *pnAnimation += m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves;
+                *pnAnimation += m_cStyleTree.GetSharedAnimStorage()->GetNumMoves();
             }
             int nChiCost;
             int nHealthCost;
@@ -138,10 +138,10 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
             }
             else
             {
-                nUnlockLevel = 0;
-                nHealthCost = 0;
                 nChiCost = 0;
+                nHealthCost = 0;
                 nDrunkCost = 0;
+                nUnlockLevel = 0;
             }
             if (*pnAnimation >= 0)
             {

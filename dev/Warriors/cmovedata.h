@@ -57,6 +57,10 @@ public:
     Vector GetDesiredPosition() { return m_vDesiredPosition; }
     Vector GetVelocity() { return m_vVelocity; }
     Vector GetDesiredVelocity() { return m_vDesiredVelocity; }
+    CArea* GetArea() { return m_pArea; }
+    CPathInfo* GetPathInfo() { return m_pPathInfo; }
+    float GetPersonalSpace() { return m_fPersonalSpace; }
+    float GetHeight() { return m_fHeight; }
 
     BOOL m_bValid;                           // +4
     CArea* m_pArea;                         // +8

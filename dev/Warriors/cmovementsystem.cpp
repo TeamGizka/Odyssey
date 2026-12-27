@@ -101,173 +101,177 @@ BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
 // PC 0x0045D6B0
 Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, int& bReached)
 {
+    Vector vResult;
     if (cMoveData.m_nMoveFlags & MOVE_FLAG_NO_COLLISION)
     {
         bReached = TRUE;
-        return vDesired;
-    }
-
-    CWalkHitInfo cHitInfo;
-    Vector vStart = cMoveData.m_vPosition;
-    Vector vEnd = vDesired;
-    Vector vNormal(0.0f, 0.0f, 0.0f);
-    int bWalkable;
-    int bDrivable;
-
-    switch (cMoveData.GetNonBlockingMaterialMask())
-    {
-    case CWalkHitInfo::CHECK_DRIVABLE:
-        bWalkable = FALSE;
-        bDrivable = TRUE;
-        break;
-    case CWalkHitInfo::CHECK_ALL_MATERIALS:
-        bWalkable = FALSE;
-        bDrivable = FALSE;
-        break;
-    default:
-        bWalkable = TRUE;
-        bDrivable = FALSE;
-        break;
-    }
-    vStart.m_fZ = cMoveData.m_pArea->ComputeHeight(vStart, bWalkable, bDrivable);
-    if (vStart.m_fZ == HEIGHT_NOT_FOUND)
-    {
-        CWalkHitInfo cSafeHitInfo;
-        cSafeHitInfo.m_nCheckType = cMoveData.GetNonBlockingMaterialMask();
-        Vector vSafe(0.0f, 0.0f, 0.0f);
-        if (cMoveData.m_pArea && cMoveData.m_pArea->ComputeSafeLocation(vStart, SAFE_LOCATION_RADIUS, cMoveData.m_pPathInfo, FALSE, &vSafe, &cSafeHitInfo, TRUE, TRUE, TRUE))
-        {
-            bReached = FALSE;
-            vStart = vSafe;
-        }
-    }
-
-    BOOL bStartBlocked = FALSE;
-    BOOL bBlocked = FALSE;
-    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(CObjectId(cMoveData.m_oidSelf));
-    if (pCreature)
-    {
-        pCreature->SetStatus(STATUS_NEAR_WALL, FALSE, -1, 2.0f);
-        pCreature->AsCPlayerCreature();
-    }
-
-    int nAttempt = 0;
-    while (TRUE)
-    {
-        cHitInfo.m_nFailureReason = 0;
-        cHitInfo.m_nIntersectionType = 0;
-        cHitInfo.m_nFace = -1;
-        cHitInfo.m_oidBlocker = 0xFFFFFFFF;
-        cHitInfo.m_fHitDistance = FLT_MAX;
-        cHitInfo.m_nCheckType = -1;
-        cHitInfo.m_nReserved100 = 0;
-        cHitInfo.m_nReserved104 = 0;
-        cHitInfo.m_bIgnoreHeight = TRUE;
-        cHitInfo.m_nCheckType = cMoveData.GetBlockingMaterialMask();
-        cHitInfo.m_nReserved104 = cMoveData.GetTestTriggers();
-
-        int nResult = cMoveData.m_pArea->TestDirectLine(vStart, vEnd, cMoveData.m_fPersonalSpace, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE);
-        if (nResult == 1)
-        {
-            break;
-        }
-        bBlocked = TRUE;
-        if (cHitInfo.m_nFailureReason != CWalkHitInfo::FAILURE_BLOCKED)
-        {
-            vEnd = cMoveData.m_vPosition;
-            cMoveData.ClearJittering();
-            bReached = FALSE;
-            return cMoveData.m_vPosition;
-        }
-
-        Vector vHit = cHitInfo.m_vHitPosition;
-        Vector vMoved = vEnd;
-        vNormal.m_fX = cHitInfo.m_vNormal.m_fX;
-        vNormal.m_fY = cHitInfo.m_vNormal.m_fY;
-        vNormal.m_fZ = 0.0f;
-        vNormal.FastNormalize();
-        float fDepth = (vMoved.m_fY - vHit.m_fY) * vNormal.m_fY + (vMoved.m_fX - vHit.m_fX) * vNormal.m_fX + vNormal.m_fZ * 0.0f;
-        Vector vProjected(vMoved.m_fX - vNormal.m_fX * fDepth, vMoved.m_fY - vNormal.m_fY * fDepth, -(vNormal.m_fZ * fDepth));
-        if (nAttempt == 0)
-        {
-
-            if (cMoveData.m_pArea->TestDirectLine(vStart, vStart + xaxis * 0.001f, cMoveData.m_fPersonalSpace, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE) != 1)
-            {
-                bStartBlocked = TRUE;
-            }
-        }
-        if (bStartBlocked)
-        {
-            float fClearance = cMoveData.m_fPersonalSpace + WALL_CLEARANCE;
-            Vector vNewStart(vNormal.m_fX * fClearance + vHit.m_fX, vNormal.m_fY * fClearance + vHit.m_fY, 0.0f);
-            vNewStart.m_fZ = cMoveData.m_pArea->ComputeHeight(vStart, bWalkable, bDrivable);
-            vStart = vNewStart;
-        }
-        float fOffset = cMoveData.m_fPersonalSpace;
-        if (nResult == LINE_START_BLOCKED)
-        {
-            fOffset = 0.0f;
-        }
-        vEnd = vProjected + vNormal * (fOffset + WALL_CLEARANCE);
-        vEnd.m_fZ = cMoveData.m_pArea->ComputeHeight(vEnd, bWalkable, bDrivable);
-        if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
-        {
-            vEnd.m_fZ = vStart.m_fZ;
-        }
-        if (pCreature)
-        {
-            pCreature->SetStatus(STATUS_NEAR_WALL, TRUE, -1, 2.0f);
-        }
-        nAttempt++;
-        if (nAttempt >= MAX_MOVE_ATTEMPTS)
-        {
-            vEnd = cMoveData.m_vPosition;
-            cMoveData.ClearJittering();
-            bReached = FALSE;
-            return cMoveData.m_vPosition;
-        }
-    }
-
-    vEnd.m_fZ = cMoveData.m_pArea->ComputeHeight(vEnd, bWalkable, bDrivable);
-    if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
-    {
-        vEnd.m_fZ = vStart.m_fZ;
-    }
-    bReached = TRUE;
-    if (cMoveData.ShouldPreventJitter())
-    {
-        bool bDegenerate = false;
-        Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
-        Vector vMovement;
-        vMovement = vEnd - cMoveData.GetPosition();
-        float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
-        BOOL bJitter = !bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE;
-        if (bJitter)
-        {
-            Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
-            Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
-            vMovement.Normalize();
-            vDesiredMovement = vMovement * (vDesiredMovement * vMovement);
-            vPreviousDesired = vMovement * (vPreviousDesired * vMovement);
-            fAngle = radiandifference(vDesiredMovement, vPreviousDesired, &bDegenerate, 0.01f);
-            if (!bDegenerate && fabs(fAngle) <= HALF_PI)
-            {
-                vEnd = cMoveData.m_vPosition;
-                cMoveData.SetJittering(cMoveData.GetJitterPreviousMovement(), cMoveData.GetJitterPreviousDesiredMovement(), cMoveData.GetJitterFrameCount() + 1);
-                bReached = FALSE;
-                return vEnd;
-            }
-        }
-    }
-    if (bBlocked)
-    {
-        cMoveData.SetJittering(vEnd - cMoveData.GetPosition(), vDesired - cMoveData.GetPosition(), 0);
+        vResult = vDesired;
     }
     else
     {
-        cMoveData.ClearJittering();
+        BOOL bJittering = FALSE;
+        CWalkHitInfo cHitInfo;
+        Vector vStart = cMoveData.m_vPosition;
+        Vector vEnd = vDesired;
+        Vector vNormal(0.0f, 0.0f, 0.0f);
+        int bWalkable;
+        int bDrivable;
+
+        switch (cMoveData.GetNonBlockingMaterialMask())
+        {
+        case CWalkHitInfo::CHECK_DRIVABLE:
+            bWalkable = FALSE;
+            bDrivable = TRUE;
+            break;
+        case CWalkHitInfo::CHECK_ALL_MATERIALS:
+            bWalkable = FALSE;
+            bDrivable = FALSE;
+            break;
+        default:
+            bWalkable = TRUE;
+            bDrivable = FALSE;
+            break;
+        }
+        vStart.m_fZ = cMoveData.GetArea()->ComputeHeight(vStart, bWalkable, bDrivable);
+        if (vStart.m_fZ == HEIGHT_NOT_FOUND)
+        {
+            CWalkHitInfo cSafeHitInfo;
+            cSafeHitInfo.m_nCheckType = cMoveData.GetNonBlockingMaterialMask();
+            Vector vSafe(0.0f, 0.0f, 0.0f);
+            if (cMoveData.GetArea() && cMoveData.GetArea()->ComputeSafeLocation(vStart, SAFE_LOCATION_RADIUS, cMoveData.GetPathInfo(), FALSE, &vSafe, &cSafeHitInfo, TRUE, TRUE, TRUE))
+            {
+                bReached = FALSE;
+                vStart = vSafe;
+            }
+        }
+
+        BOOL bStartBlocked = FALSE;
+        BOOL bBlocked = FALSE;
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(CObjectId(cMoveData.m_oidSelf));
+        if (pCreature)
+        {
+            pCreature->SetStatus(STATUS_NEAR_WALL, FALSE, -1, 2.0f);
+            pCreature->AsCPlayerCreature();
+        }
+
+        int nResult;
+        for (int nAttempt = 0; nAttempt < MAX_MOVE_ATTEMPTS; nAttempt++)
+        {
+            cHitInfo.m_nFailureReason = 0;
+            cHitInfo.m_nIntersectionType = 0;
+            cHitInfo.m_nFace = -1;
+            cHitInfo.m_oidBlocker = 0xFFFFFFFF;
+            cHitInfo.m_fHitDistance = FLT_MAX;
+            cHitInfo.m_nCheckType = -1;
+            cHitInfo.m_nReserved100 = 0;
+            cHitInfo.m_nReserved104 = 0;
+            cHitInfo.m_bIgnoreHeight = TRUE;
+            cHitInfo.m_nCheckType = cMoveData.GetBlockingMaterialMask();
+            cHitInfo.m_nReserved104 = cMoveData.GetTestTriggers();
+
+            nResult = cMoveData.GetArea()->TestDirectLine(vStart, vEnd, cMoveData.GetPersonalSpace(), cMoveData.GetHeight(), &cHitInfo, cMoveData.m_oidSelf, FALSE);
+            if (nResult == 1)
+            {
+                vEnd.m_fZ = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
+                if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
+                {
+                    vEnd.m_fZ = vStart.m_fZ;
+                }
+                bReached = TRUE;
+                if (cMoveData.ShouldPreventJitter())
+                {
+                    bool bDegenerate = false;
+                    Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
+                    Vector vMovement = vEnd - cMoveData.GetPosition();
+                    float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
+                    BOOL bJitter = !bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE;
+                    if (bJitter)
+                    {
+                        Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
+                        Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
+                        vMovement.Normalize();
+                        vDesiredMovement = vMovement * (vDesiredMovement * vMovement);
+                        vPreviousDesired = vMovement * (vPreviousDesired * vMovement);
+                        fAngle = radiandifference(vDesiredMovement, vPreviousDesired, &bDegenerate, 0.01f);
+                        if (!bDegenerate && !(fabs(fAngle) > HALF_PI))
+                        {
+                            vEnd = cMoveData.m_vPosition;
+                            cMoveData.SetJittering(cMoveData.GetJitterPreviousMovement(), cMoveData.GetJitterPreviousDesiredMovement(), cMoveData.GetJitterFrameCount() + 1);
+                            bReached = FALSE;
+                            bJittering = TRUE;
+                        }
+                    }
+                }
+                break;
+            }
+            bBlocked = TRUE;
+            if (cHitInfo.m_nFailureReason != CWalkHitInfo::FAILURE_BLOCKED)
+            {
+                vEnd = cMoveData.m_vPosition;
+                break;
+            }
+
+            Vector vMoved = vEnd;
+            Vector vHit = cHitInfo.m_vHitPosition;
+            vNormal = cHitInfo.m_vNormal;
+            vNormal.m_fZ = 0.0f;
+            vMoved.m_fZ = 0.0f;
+            vHit.m_fZ = 0.0f;
+            vNormal.FastNormalize();
+            Vector vProjected;
+            vProjected = vMoved - vNormal * ((vMoved - vHit) * vNormal);
+            if (nAttempt == 0)
+            {
+                if (cMoveData.GetArea()->TestDirectLine(vStart, vStart + xaxis * 0.001f, cMoveData.GetPersonalSpace(), cMoveData.GetHeight(), &cHitInfo, cMoveData.m_oidSelf, FALSE) != 1)
+                {
+                    bStartBlocked = TRUE;
+                }
+            }
+            if (bStartBlocked)
+            {
+                Vector vNewStart = vHit + vNormal * (cMoveData.GetPersonalSpace() + WALL_CLEARANCE);
+                vNewStart.m_fZ = cMoveData.GetArea()->ComputeHeight(vStart, bWalkable, bDrivable);
+                vStart = vNewStart;
+            }
+            float fOffset = cMoveData.GetPersonalSpace();
+            if (nResult == LINE_START_BLOCKED)
+            {
+                fOffset = 0.0f;
+            }
+            vEnd = vProjected + vNormal * (fOffset + WALL_CLEARANCE);
+            vEnd.m_fZ = cMoveData.GetArea()->ComputeHeight(vEnd, bWalkable, bDrivable);
+            if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
+            {
+                vEnd.m_fZ = vStart.m_fZ;
+            }
+            if (pCreature)
+            {
+                pCreature->SetStatus(STATUS_NEAR_WALL, TRUE, -1, 2.0f);
+            }
+        }
+        if (nResult != 1)
+        {
+            vResult = cMoveData.m_vPosition;
+            cMoveData.ClearJittering();
+            bReached = FALSE;
+        }
+        else
+        {
+            if (!bJittering)
+            {
+                if (!bBlocked)
+                {
+                    cMoveData.ClearJittering();
+                }
+                else
+                {
+                    cMoveData.SetJittering(vEnd - cMoveData.GetPosition(), vDesired - cMoveData.GetPosition(), 0);
+                }
+            }
+            vResult = vEnd;
+        }
     }
-    return vEnd;
+    return vResult;
 }
 
 // PC 0x0045E070

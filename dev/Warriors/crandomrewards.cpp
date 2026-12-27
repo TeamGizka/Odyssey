@@ -176,7 +176,8 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
 void CRandomRewards::CreatePowerup(CGameObject* pObject)
 {
     int nRoll = g_pExoBase->Random() % 100;
-    unsigned int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
+    CAppBase* pAppBase = g_pAppBase;
+    unsigned int nDifficulty = pAppBase->GetGameOptions()->m_nCombatDifficulty;
     if (nDifficulty >= GAME_DIFFICULTY_HARD)
     {
         return;
@@ -199,7 +200,8 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         if (nPowerups > 0)
         {
             int nItem;
-            g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(g_pExoBase->Random() % nPowerups + 1, m_sPowerUpClass, &nItem);
+            int nRow = g_pExoBase->Random() % nPowerups + 1;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, m_sPowerUpClass, &nItem);
 
             CGroundPile* pGroundPile = new CGroundPile;
             Vector vPosition;
@@ -215,8 +217,8 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         return;
     }
 
-    nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
-    C2DA* pChanceTable = g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY);
+    nDifficulty = pAppBase->GetGameOptions()->m_nCombatDifficulty;
+    C2DA* pChanceTable = g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nHealthRoll = g_pExoBase->Random() % 100;
     BOOL bCreated = FALSE;
@@ -245,15 +247,16 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
             g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
             if (nItem > 0 && nPowerups > 0)
             {
-                g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(g_pExoBase->Random() % nPowerups + 1, sClass, &nItem);
+                int nRow = g_pExoBase->Random() % nPowerups + 1;
+                g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
 
                 CGroundPile* pGroundPile = new CGroundPile;
                 Vector vPosition;
                 Vector vOrientation;
                 if (pObject->GetPositional())
                 {
-                    vPosition = pObject->GetCGameObject_Positional()->m_vPosition;
-                    vOrientation = pObject->GetCGameObject_Positional()->m_vOrientation;
+                    vPosition = pObject->GetCGameObject_Positional()->GetPosition();
+                    vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
                 }
                 pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
                 pGroundPile->Activate();
@@ -267,7 +270,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         int nChiRoll = g_pExoBase->Random() % 100;
         bAllowed = true;
         bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
-        if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
+        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
         {
             bAllowed = pPlayer->GetChi() < nMax;
         }
@@ -286,15 +289,16 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                 if (nPowerups > 0)
                 {
 
-                    g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(g_pExoBase->Random() % nPowerups + 1, sClass, &nItem);
+                    int nRow = g_pExoBase->Random() % nPowerups + 1;
+                    g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
 
                     CGroundPile* pGroundPile = new CGroundPile;
                     Vector vPosition;
                     Vector vOrientation;
                     if (pObject->GetPositional())
                     {
-                        vPosition = pObject->GetCGameObject_Positional()->m_vPosition;
-                        vOrientation = pObject->GetCGameObject_Positional()->m_vOrientation;
+                        vPosition = pObject->GetCGameObject_Positional()->GetPosition();
+                        vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
                     }
                     pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
                     pGroundPile->Activate();

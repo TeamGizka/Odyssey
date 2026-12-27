@@ -468,13 +468,12 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
                 Vector vPosition;
                 vPosition = -CurrentCamera->Gob::m_qOrientation * (m_lstRenderLights[i]->m_vWorldPosition - CurrentCamera->Gob::m_vPosition);
                 D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                    D3DXVECTOR4(vPosition.GetX(), vPosition.m_fY, vPosition.m_fZ, 0.0f), 1);
+                    D3DXVECTOR4(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0.0f), 1);
             }
             else
             {
-                Vector& vPosition = m_lstRenderLights[i]->m_vWorldPosition;
                 D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,
-                    D3DXVECTOR4(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0.0f), 1);
+                    D3DXVECTOR4(m_lstRenderLights[i]->m_vWorldPosition.m_fX, m_lstRenderLights[i]->m_vWorldPosition.m_fY, m_lstRenderLights[i]->m_vWorldPosition.m_fZ, 0.0f), 1);
             }
             nRegister--;
             D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(nRegister,

@@ -104,7 +104,7 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
     else
         SoundLog("WaveBank - %s\n", m_sName.CStr());
     m_bVoiceOver = bVoiceOver;
-    if (!g_pExoSound->m_bAudioStarted)
+    if (!g_pExoSound->IsAudioStarted())
         return FALSE;
 
     ShutDown();
@@ -141,7 +141,7 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
         fgets(szLine, 255, m_pFile);
         m_pData->m_nNumWaves = atoi(szLine);
         m_pData->m_pWaves = new CWaveData[m_pData->m_nNumWaves];
-        if (m_pData->m_pWaves == NULL)
+        if (GetData()->m_pWaves == NULL)
         {
             ShutDown();
             return FALSE;
@@ -154,7 +154,7 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
             fgets(szLine, 255, m_pFile);
             strtok(szLine, " ");
             char* szName = strtok(NULL, " ");
-            strcpy(m_pData->m_pWaves[i].m_szFileName, szPath);
+            strcpy(GetData()->m_pWaves[i].m_szFileName, szPath);
             strcat(m_pData->m_pWaves[i].m_szFileName, m_sName.CStr());
             strcat(m_pData->m_pWaves[i].m_szFileName, "\\");
             strcat(m_pData->m_pWaves[i].m_szFileName, szName);
@@ -164,9 +164,9 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
             m_pData->m_pWaves[i].m_nReserved258 = atoi(strtok(NULL, " "));
             m_pData->m_pWaves[i].m_nReserved259 = atoi(strtok(NULL, " "));
             m_pData->m_pWaves[i].m_nReserved272 = 0;
-            m_pData->m_pWaves[i].m_nReserved268 = 0;
-            m_pData->m_pWaves[i].m_nReserved264 = 0;
-            m_pData->m_pWaves[i].m_nReserved260 = 0;
+            GetData()->m_pWaves[i].m_nReserved268 = 0;
+            GetData()->m_pWaves[i].m_nReserved264 = 0;
+            GetData()->m_pWaves[i].m_nReserved260 = 0;
         }
         fclose(m_pFile);
         for (i = 0; i < m_pData->m_nNumWaves; i++)
@@ -206,7 +206,7 @@ BOOL CWaveBank::Activate(int bStreamed, const CExoString& sPath, int bVoiceOver)
         fgets(szLine, 255, m_pFile);
         m_pData->m_nNumWaves = atoi(szLine);
         m_pData->m_pWaves = new CWaveData[m_pData->m_nNumWaves];
-        if (m_pData->m_pWaves == NULL)
+        if (GetData()->m_pWaves == NULL)
         {
             ShutDown();
             return FALSE;

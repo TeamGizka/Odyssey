@@ -1670,7 +1670,7 @@ void PostProcessModel(Model* pModel)
             if (pModel->m_Classification.m_bAllRooms)
             {
                 PostProcessModelRecursive(pModel->m_pRootNode, 0, pModel, false);
-                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.m_nCount; i++)
+                for (int i = 0; i < pModel->m_pRootNode->m_lChildren.GetSize(); i++)
                 {
                     MdlNode* pChild = pModel->m_pRootNode->m_lChildren[i];
                     if (IsNonShadowedRoomGobName(pChild->TranslateNodeName(), pModel->m_sName) ||
@@ -1694,7 +1694,7 @@ void PostProcessModel(Model* pModel)
             }
 
             char sBuffer[512];
-            for (int i = 0; i < g_ModelParsingFlags.m_lTransitionSnaps.m_nCount; i++)
+            for (int i = 0; i < g_ModelParsingFlags.m_lTransitionSnaps.GetSize(); i++)
             {
                 TransitionSnap_PostProcess* pParsed = g_ModelParsingFlags.m_lTransitionSnaps[i];
                 MdlNode* pFirst = findnode(pModel->m_pRootNode, pParsed->m_sFirstNode);
