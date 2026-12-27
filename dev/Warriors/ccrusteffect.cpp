@@ -1768,7 +1768,6 @@ CCrustEffect* CCrustEffect::CreateFireAndForget(CResRef cResRef, Vector& vPositi
     pEffect->Activate(TRUE);
     return pEffect;
 }
-
 // PC 0x00503F60
 void CCrustEffect::PostponeAllEffects(CObjectId oidTarget)
 {
@@ -1783,22 +1782,15 @@ void CCrustEffect::PostponeAllEffects(CObjectId oidTarget)
                 m_lstActiveEffects.DelIndex(i);
                 pEffect->m_cSoundCue.Stop(TRUE);
             }
-            else if (!pEffect->m_bPostponeable)
-            {
-                Finish(pEffect, FALSE);
-            }
+            else if (!pEffect->m_bPostponeable) Finish(pEffect, FALSE);
         }
     }
 }
-
 // PC 0x00504020
 BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, int bSound)
 {
     CCrustVisualEffect* pEffect = LoadVisualEffect(nVisualEffect, nMaterial, bSound);
-    if (pEffect == NULL)
-    {
-        return FALSE;
-    }
+    if (pEffect == NULL) return FALSE;
     CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
     pEffect->m_pModel->AttachToScene(pScene, ATTACH_FLAGS);
     pEffect->m_pModel->SetPosition(vPosition);
@@ -1812,56 +1804,37 @@ BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, V
         Vector vHit(0.0f, 0.0f, 0.0f);
         cHitInfo.m_nType = CHitInfo::HIT_STATIC;
         if (pScene->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
-        {
             qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal) * qOrientation;
-        }
     }
     pEffect->m_pModel->SetOrientation(qOrientation);
     m_lstVisualEffects.Add(pEffect);
     return TRUE;
 }
-
 // PC 0x00504330
 void CCrustEffect::Destroy(CCrustEffect* pEffect)
 {
     if (pEffect)
     {
         pEffect->SetState(CRUST_STATE_DONE);
-        if (m_lstActiveEffects.Contains(pEffect))
-        {
-            m_lstActiveEffects.Remove(pEffect);
-        }
-        if (m_lstPendingEffects.Contains(pEffect))
-        {
-            m_lstPendingEffects.Remove(pEffect);
-        }
+        if (m_lstActiveEffects.Contains(pEffect)) m_lstActiveEffects.Remove(pEffect);
+        if (m_lstPendingEffects.Contains(pEffect)) m_lstPendingEffects.Remove(pEffect);
         delete pEffect;
     }
 }
-
 // PC 0x005043D0
 void CCrustEffect::UpdateCrustEffects(float fFrameTime)
 {
-    if (!enable_crusteffects)
-    {
-        return;
-    }
+    if (!enable_crusteffects) return;
     int nFrameTime = (int)(fFrameTime * MILLISECONDS);
     int i;
     for (i = 0; i < m_lstActiveEffects.num; i++)
     {
         CCrustEffect* pEffect = m_lstActiveEffects[i];
         int nState = pEffect->m_nState;
-        if (!pEffect->m_bPositional && pEffect->GetTargetId() == CObjectId::INVALID_OID)
+        if (!pEffect->m_bPositional && pEffect->GetTargetId() == CObjectId::INVALID_OID && (g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidTarget) == NULL || !g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidTarget)->IsActive()))
         {
-            if (g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidTarget) == NULL || !g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidTarget)->IsActive())
-            {
-                pEffect->m_bTargetGone = TRUE;
-                if (nState != CRUST_STATE_CESSATION)
-                {
-                    Finish(pEffect, FALSE);
-                }
-            }
+            pEffect->m_bTargetGone = TRUE;
+            if (nState != CRUST_STATE_CESSATION) Finish(pEffect, FALSE);
         }
         switch (nState)
         {
@@ -1871,31 +1844,19 @@ void CCrustEffect::UpdateCrustEffects(float fFrameTime)
             break;
         case CRUST_STATE_IMPACT_PLAYING:
             pEffect->UpdateCamShake(nFrameTime);
-            if (pEffect->AnimationDone())
-            {
-                pEffect->SetState(CRUST_STATE_DURATION);
-            }
+            if (pEffect->AnimationDone()) pEffect->SetState(CRUST_STATE_DURATION);
             break;
         case CRUST_STATE_DURATION:
             pEffect->UpdateCamShake(nFrameTime);
             if (pEffect->m_nDuration != CRUST_DURATION_PERMANENT)
             {
-                if (pEffect->m_nDuration == CRUST_DURATION_ANIMATION)
-                {
-                    pEffect->m_nDuration = pEffect->GetLongestAnimation();
-                }
+                if (pEffect->m_nDuration == CRUST_DURATION_ANIMATION) pEffect->m_nDuration = pEffect->GetLongestAnimation();
                 pEffect->m_nDuration -= nFrameTime;
-                if (pEffect->m_nDuration <= 0)
-                {
-                    pEffect->SetState(CRUST_STATE_CESSATION);
-                }
+                if (pEffect->m_nDuration <= 0) pEffect->SetState(CRUST_STATE_CESSATION);
             }
             break;
         case CRUST_STATE_CESSATION:
-            if (pEffect->AnimationDone())
-            {
-                pEffect->Deactivate();
-            }
+            if (pEffect->AnimationDone()) pEffect->Deactivate();
             break;
         }
     }
@@ -1916,17 +1877,10 @@ void CCrustEffect::UpdateCrustEffects(float fFrameTime)
     while (i < m_lstActiveEffects.num)
     {
         CCrustEffect* pEffect = m_lstActiveEffects[i];
-        if (pEffect->m_nState == CRUST_STATE_DONE)
-        {
-            Destroy(pEffect);
-        }
-        else
-        {
-            i++;
-        }
+        if (pEffect->m_nState == CRUST_STATE_DONE) Destroy(pEffect);
+        else i++;
     }
 }
-
 // PC 0x00504710
 void CCrustEffect::Clean()
 {
@@ -1937,18 +1891,11 @@ void CCrustEffect::Clean()
         m_lstPostponedEffects.DelIndex(i);
     }
     m_lstPostponedEffects.SetSize(0);
-    for (i = m_lstActiveEffects.num - 1; i >= 0; i--)
-    {
-        Destroy(m_lstActiveEffects[i]);
-    }
+    for (i = m_lstActiveEffects.num - 1; i >= 0; i--) Destroy(m_lstActiveEffects[i]);
     m_lstActiveEffects.SetSize(0);
-    for (i = m_lstPendingEffects.num - 1; i >= 0; i--)
-    {
-        Destroy(m_lstPendingEffects[i]);
-    }
+    for (i = m_lstPendingEffects.num - 1; i >= 0; i--) Destroy(m_lstPendingEffects[i]);
     m_lstPendingEffects.SetSize(0);
 }
-
 // PC 0x00504870
 BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int nMaterial, CExoString& sNode)
 {
@@ -1961,44 +1908,25 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
             CResRef cModel;
             g_pRules->Get2DArrays()->GetSkeletonTable()->GetCExoStringEntry(pCreature->GetAppearance()->GetSkeletonRow(), sNode, &sModel);
             cModel = sModel;
-            if (cModel.IsValid())
-            {
-                pEffect = LoadVisualEffect(cModel, nMaterial);
-            }
+            if (cModel.IsValid()) pEffect = LoadVisualEffect(cModel, nMaterial);
         }
-        else
-        {
-            pEffect = LoadVisualEffect(nVisualEffect, nMaterial, FALSE);
-        }
-        if (pEffect == NULL)
-        {
-            return FALSE;
-        }
-
+        else pEffect = LoadVisualEffect(nVisualEffect, nMaterial, FALSE);
+        if (pEffect == NULL) return FALSE;
         pEffect->m_sNode = sNode;
         CAurObject* pModel = NULL;
         CAurPart* pPart = NULL;
         if (pCreature->GetAnimBase())
         {
             pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-            if (pModel)
-            {
-                pPart = (CAurPart*)pModel->GetPart(sNode.CStr());
-            }
+            if (pModel) pPart = (CAurPart*)pModel->GetPart(sNode.CStr());
         }
         if (pPart == NULL)
         {
             delete pEffect;
             return FALSE;
         }
-        if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE))
-        {
-            pEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
-        }
-        if (!pEffect->m_pModel->AttachToPart(pModel, pPart, 0, m_nAttachFlags))
-        {
-            return FALSE;
-        }
+        if (!(m_nAttachFlags & ATTACH_FLAG_REFERENCE)) pEffect->m_pModel->AttachToScene(pModel->GetScene(), ATTACH_FLAGS);
+        if (!pEffect->m_pModel->AttachToPart(pModel, pPart, 0, m_nAttachFlags)) return FALSE;
         float fScale = pCreature->GetAppearance()->m_fVisualEffectScale;
         pEffect->m_pModel->SetObjectScale(fScale, true);
         if (pEffect->m_bOrientWithGround)
@@ -2023,24 +1951,15 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
     }
     return FALSE;
 }
-//
 // PC 0x00504C20
 CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach)
 {
     int nAttachFlags = ATTACH_FLAGS;
-    if (!bLoop)
-    {
-        nAttachFlags = ATTACH_FLAG_REFERENCE;
-    }
-    if (!bInstant)
-    {
-        nAttachFlags &= ~ATTACH_FLAG_REFERENCE;
-    }
-    if (!enable_crusteffects || m_nNumActive >= MAX_CRUST_EFFECTS || nEffect < FIRST_CRUST_EFFECT)
-    {
-        return NULL;
-    }
-
+    if (!bLoop) nAttachFlags = ATTACH_FLAG_REFERENCE;
+    if (!bInstant) nAttachFlags &= ~ATTACH_FLAG_REFERENCE;
+    if (!enable_crusteffects) return NULL;
+    if (m_nNumActive >= MAX_CRUST_EFFECTS) return NULL;
+    if (nEffect < FIRST_CRUST_EFFECT) return NULL;
     C2DA* p2DA = g_pRules->m_p2DArrays->GetCrustEffectsTable();
     if (p2DA == NULL)
     {
@@ -2069,6 +1988,31 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
         return NULL;
     }
 
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     pEffect = new CCrustEffect();
     if (pEffect == NULL)
     {
@@ -2080,7 +2024,12 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
     pEffect->m_oidTarget = oidTarget;
     pEffect->m_nEffect = nEffect;
     CCreature* pTarget = pEffect->GetTargetCreature();
-    if (pTarget == NULL || !pTarget->IsUpdateable())
+    if (pTarget == NULL)
+    {
+        Destroy(pEffect);
+        return NULL;
+    }
+    if (!pTarget->IsUpdateable())
     {
         Destroy(pEffect);
         return NULL;
