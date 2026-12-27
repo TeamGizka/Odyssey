@@ -1336,7 +1336,8 @@ void CExoSound::DoXACTWork()
                         {
                             if (pSoundCue->m_bCutsceneNotification)
                             {
-                                pSoundCue->m_pSoundBank->UnRegisterCutsceneNotification(pSoundCue->GetCue());
+                                int nCue = pSoundCue->m_nCue;
+                                pSoundCue->m_pSoundBank->UnRegisterCutsceneNotification(nCue);
                                 m_bCutsceneSoundReady = FALSE;
                             }
                             m_l2DSoundCues[i]->DeleteLip();
@@ -1359,7 +1360,8 @@ void CExoSound::DoXACTWork()
                 if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
                 {
                     SOUNDAPI_Stop(pCue->m_nNotification);
-                    if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+                    BOOL bLoaded = m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL;
+                    if (bLoaded)
                     {
                         if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
                         {
@@ -1450,7 +1452,9 @@ void CExoSound::DoXACTWork()
             else
             {
                 float fVolume = (1.0f - (float)(nTime - m_nFadeOutStart) / (float)(m_nFadeOutEnd - m_nFadeOutStart)) * m_fMusicVolumeSetting;
-                int nVolume = (int)((1.0f - sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f) * SOUND_VOLUME_MUTE);
+                fVolume = sqrt(__min(__max(fVolume, 0.0f), 1.0f));
+                fVolume *= 0.88f;
+                int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
                 if (nVolume > 0)
                     nVolume = 0;
                 if (m_nFadeOutSound != SOUND_INVALID)
@@ -1471,7 +1475,9 @@ void CExoSound::DoXACTWork()
             else
             {
                 float fVolume = (float)(nTime - m_nFadeInStart) / (float)(m_nFadeInEnd - m_nFadeInStart) * m_fMusicVolumeSetting;
-                int nVolume = (int)((1.0f - sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f) * SOUND_VOLUME_MUTE);
+                fVolume = sqrt(__min(__max(fVolume, 0.0f), 1.0f));
+                fVolume *= 0.88f;
+                int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
                 if (nVolume > 0)
                     nVolume = 0;
                 _PCSoundCue* pMusicCue = m_cMusicCue.m_pCue;
@@ -2541,12 +2547,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
