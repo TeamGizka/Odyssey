@@ -115,45 +115,45 @@ CBehaviourCamera::~CBehaviourCamera()
 // PC 0x0041E870
 void CBehaviourCamera::Shake(int nShakeType, int nDelay, int nDuration)
 {
-    m_nShakeType = nShakeType;
-    m_nShakeDelay = nDelay;
-    m_nShakeDuration = nDuration;
+    m_cShake.m_nType = nShakeType;
+    m_cShake.m_nDelay = nDelay;
+    m_cShake.m_nDuration = nDuration;
 }
 
 // PC 0x0041E890
 void CBehaviourCamera::UpdateShake(float fTimeStep)
 {
     int nMilliseconds = (int)(fTimeStep * 1000.0f);
-    if (m_nShakeDuration > 0)
+    if (m_cShake.m_nDuration > 0)
     {
-        if (m_nShakeDelay > 0)
+        if (m_cShake.m_nDelay > 0)
         {
-            if (m_nShakeDelay <= nMilliseconds)
+            if (m_cShake.m_nDelay <= nMilliseconds)
             {
-                nMilliseconds -= m_nShakeDelay;
-                m_nShakeDelay = 0;
+                nMilliseconds -= m_cShake.m_nDelay;
+                m_cShake.m_nDelay = 0;
             }
             else
             {
-                m_nShakeDelay -= nMilliseconds;
+                m_cShake.m_nDelay -= nMilliseconds;
             }
         }
-        if (m_nShakeDelay == 0)
+        if (m_cShake.m_nDelay == 0)
         {
-            if (m_nShakeDuration <= nMilliseconds)
+            if (m_cShake.m_nDuration <= nMilliseconds)
             {
-                m_nShakeDuration = 0;
-                m_nShakeType = 0;
+                m_cShake.m_nDuration = 0;
+                m_cShake.m_nType = 0;
                 m_fShakeYaw = 0.0f;
                 m_fShakePitch = 0.0f;
             }
             else
             {
-                float fDuration = (float)m_nShakeDuration;
-                float fAngle = (cos(TWO_PI * m_nShakeDuration / m_nShakeDuration) + 1.0f) * sin(fDuration * CAMERA_SHAKE_PERIOD) * CAMERA_SHAKE_ANGLE;
+                float fDuration = (float)m_cShake.m_nDuration;
+                float fAngle = (cos(TWO_PI * m_cShake.m_nDuration / m_cShake.m_nDuration) + 1.0f) * sin(fDuration * CAMERA_SHAKE_PERIOD) * CAMERA_SHAKE_ANGLE;
                 m_fShakeYaw = ((rand() + 1) % 2 - 1) * fAngle;
                 m_fShakePitch = ((rand() + 1) % 2 - 1) * fAngle;
-                m_nShakeDuration -= nMilliseconds;
+                m_cShake.m_nDuration -= nMilliseconds;
             }
         }
     }

@@ -28,6 +28,27 @@ class CCamTransitionManager;
 #define CAMERA_BLEND_SQUARE_ROOT        3
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CCameraShake
+//
+//  The shake a camera is given: its type, the wait before it and its length.
+///////////////////////////////////////////////////////////////////////////////
+
+class CCameraShake
+{
+public:
+    CCameraShake()
+    {
+        m_nDuration = 0;
+        m_nDelay = 0;
+        m_nType = 0;
+    }
+
+    int m_nType;
+    int m_nDelay;                           // +4, milliseconds
+    int m_nDuration;                        // +8, milliseconds
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CBehaviourCamera
 //
 //  The base of the camera behaviours (56 bytes), virtual functions in table
@@ -41,13 +62,10 @@ public:
     CBehaviourCamera(CAurObject* pObject)
         : CAurBehavior(pObject)
     {
-        m_nShakeDuration = 0;
-        m_nShakeDelay = 0;
-        m_nShakeType = 0;
-        m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
         m_fShakeYaw = 0.0f;
         m_fShakePitch = 0.0f;
         m_pTransitionManager = NULL;
+        m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
     }
     virtual ~CBehaviourCamera();
 
@@ -60,12 +78,10 @@ public:
 
     void Shake(int nShakeType, int nDelay, int nDuration);
     // PC 0x00501950
-    BOOL IsShakeTimed() { return m_nShakeDelay == 0 && m_nShakeDuration != 0; }
+    BOOL IsShakeTimed() { return m_cShake.m_nDelay == 0 && m_cShake.m_nDuration != 0; }
     Vector InterpolatePosition(float fTimeStep, Vector vPosition, float fSpring, float fDamping);
 
-    int m_nShakeType;                       // +20
-    int m_nShakeDelay;                      // +24, milliseconds
-    int m_nShakeDuration;                   // +28, milliseconds
+    CCameraShake m_cShake;                  // +20
     float m_fShakePitch;                    // +32
     float m_fShakeYaw;                      // +36
     CCamTransitionManager* m_pTransitionManager; // +40, told when the camera goes
