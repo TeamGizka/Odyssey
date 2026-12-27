@@ -768,8 +768,8 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
                 }
                 return nHit;
             }
+            return nHit;
         }
-        return nHit;
     }
     return nHit;
 }
