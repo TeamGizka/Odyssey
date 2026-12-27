@@ -12565,20 +12565,6 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004863B0
 int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int nParameters)
 {
@@ -12618,6 +12604,20 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                 vOrigin = pCaster->GetPosition();
             }
         }
+        float fMinX;
+        float fMaxX;
+        switch (nShape)
+        {
+        case SHAPE_CONE:
+        case SHAPE_SPELLCONE:
+            fMinX = (vTarget.m_fX < vOrigin.m_fX ? vTarget.m_fX : vOrigin.m_fX) - fSize;
+            fMaxX = (vTarget.m_fX > vOrigin.m_fX ? vTarget.m_fX : vOrigin.m_fX) + fSize;
+            break;
+        default:
+            fMinX = vTarget.m_fX - fSize;
+            fMaxX = vTarget.m_fX + fSize;
+            break;
+        }
         if (nShape == SHAPE_SPELLCYLINDER)
         {
             Vector vCorners[4];
@@ -12637,8 +12637,8 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
             vCorners[1] = vOrigin - vDirection;
             vCorners[2] = vTarget + vDirection;
             vCorners[3] = vTarget - vDirection;
-            float fMinX = vCorners[0].m_fX;
-            float fMaxX = vCorners[0].m_fX;
+            fMinX = vCorners[0].m_fX;
+            fMaxX = vCorners[0].m_fX;
             for (int nCorner = 1; nCorner < 4; nCorner++)
             {
                 if (vCorners[nCorner].m_fX < fMinX)
