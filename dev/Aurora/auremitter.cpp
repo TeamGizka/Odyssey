@@ -1591,7 +1591,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     float fBlurRest;
     if (m_nRenderMode == MotionBlurred)
     {
-        fBlur = 1.0f - (float)pow(2.0f, -(m_fBlurLength * 0.5f));
+        fBlur = 1.0f - (float)pow(2.0f, m_fBlurLength * -0.5f);
         fBlurRest = 1.0f - fBlur;
     }
     if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
@@ -1633,8 +1633,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                     }
                 }
                 m_lstActive.m_nCount--;
-                int nMoved = m_lstActive.GetSize() - i;
-                memmove(&m_lstActive[i], &m_lstActive[i + 1], nMoved * sizeof(Particle*));
+                memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.GetSize() - i) * sizeof(Particle*));
                 AddDeadParticle(pParticle);
                 continue;
             }
