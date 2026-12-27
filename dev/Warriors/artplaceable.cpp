@@ -845,9 +845,10 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         case SCRIPTEVENT_TYPE_CLICKED:
             m_oidLastUsedBy = oidCaller;
             pScript = GetScript(SCRIPT_PLACEABLE_ON_CLICKED);
-            if (!pScript)
+            if (pScript == NULL)
             {
                 HandleOnClick();
+                pScript = NULL;
             }
             break;
         case SCRIPTEVENT_TYPE_USED:
@@ -898,16 +899,16 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         case SCRIPTEVENT_TYPE_CONVERSATION:
             {
                 // Wait for the voice of whoever speaks first
-                CGameObject* pCaller = g_pAppBase->m_pCampaign->GetGameObject(oidCaller);
+                CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
                 if (!pEvent->GetInteger(0))
                 {
-                    if (GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+                    if (GetVOSoundBank() && (!(pWaveBank = GetVOSoundBank()->m_pWaveBank) || !pWaveBank->m_bPrepared))
                     {
                         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         return;
                     }
                 }
-                else if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+                else if (pCaller && pCaller->GetVOSoundBank() && (!(pWaveBank = pCaller->GetVOSoundBank()->m_pWaveBank) || !pWaveBank->m_bPrepared))
                 {
                     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     return;
@@ -931,13 +932,12 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                     sDialogueScript = "W_G0_Conversat";
                 }
                 g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().m_nId, sDialogueScript.CStr());
-                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().m_nId, TRUE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().GetId(), TRUE);
                 delete pEvent;
                 return;
             }
         case SCRIPTEVENT_TYPE_ONELINER:
-            if (GetCGameObject_AI()->m_pVOSoundBank &&
-                (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+            if (GetVOSoundBank() && (!(pWaveBank = GetVOSoundBank()->m_pWaveBank) || !pWaveBank->m_bPrepared))
             {
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
