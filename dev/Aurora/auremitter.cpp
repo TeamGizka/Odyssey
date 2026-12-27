@@ -672,11 +672,11 @@ void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle
             pAxis = &vNormal;
         }
 
-        float fSin = sin(pParticle->m_fRotation);
-        float fOneMinusCos = 1.0f - cos(pParticle->m_fRotation);
+        float fSin = sinf(pParticle->m_fRotation);
+        float fOneMinusCos = 1.0f - cosf(pParticle->m_fRotation);
         float fXY = pAxis->m_fX * pAxis->m_fY * fOneMinusCos;
-        float fXZ = (fOneMinusCos * pAxis->m_fX) * pAxis->m_fZ;
-        float fYZ = (fOneMinusCos * pAxis->m_fY) * pAxis->m_fZ;
+        float fXZ = pAxis->m_fX * pAxis->m_fZ * fOneMinusCos;
+        float fYZ = pAxis->m_fY * pAxis->m_fZ * fOneMinusCos;
         float fSinX = fSin * pAxis->m_fX;
         float fSinY = fSin * pAxis->m_fY;
         float fSinZ = fSin * pAxis->m_fZ;
