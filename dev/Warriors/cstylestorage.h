@@ -47,6 +47,7 @@ public:
     void SetUnlockLevel(int nValue) { m_nUnlockLevel = nValue; }
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet
+    int GetAnimation() { return m_nAnimation; }
     int GetPreviousMove() { return m_nPreviousMove < 0 ? MOVE_ANY : m_nPreviousMove; }
     int m_nPreviousMove;                    // +8, -1 when it starts a chain
     unsigned long m_nMoveFlag;              // +12, the learned-move bit it needs
@@ -76,7 +77,6 @@ public:
     int LoadMoveArrayImage(unsigned char* pImage);
     BOOL GetMoveExists(int nMove);
 
-//
 //
 //
 //

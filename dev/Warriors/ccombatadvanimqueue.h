@@ -57,6 +57,11 @@ public:
         }
     }
 
+    unsigned long GetStyle()
+    {
+        return m_nStyle;
+    }
+
     int GetType()
     {
         return m_nType;
@@ -126,9 +131,11 @@ public:
     unsigned char GetHeadStyleLevel() { return m_aQueue[m_nHead].m_nStyleLevel; }
     float GetHeadSpeed() { return m_aQueue[m_nHead].m_fSpeed; }
     int GetHeadType() { return m_aQueue[m_nHead].m_nType; }
+    int GetCurrentTransition() { return m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition; }
     int GetHeadTransition() { return m_aQueue[m_nHead].m_bTransition; }
-    void SetHeadAnimation(int nAnimation) { m_aQueue[m_nHead].m_nAnimation = nAnimation; }
-    void SetHeadMove(int nMove) { m_aQueue[m_nHead].m_nReserved4 = nMove; }
+    int GetHeadIndex() { return m_nHead; }
+    void SetHeadAnimation(int nAnimation) { m_aQueue[GetHeadIndex()].m_nAnimation = nAnimation; }
+    void SetHeadMove(int nMove) { m_aQueue[GetHeadIndex()].m_nReserved4 = nMove; }
     int GetHeadHold() { return m_aQueue[m_nHead].m_bHold; }
     int GetHeadFollowUp() { return m_aQueue[m_nHead].m_bFollowUp; }
     float GetHeadBlendTime() { return m_aQueue[m_nHead].m_fBlendTime; }

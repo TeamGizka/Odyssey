@@ -252,6 +252,7 @@ public:
     void ModifyResistanceBasedOnAppearance(int nAppearance);
     int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
     BOOL LoadWeaponDefinition();
+    int GetNumOpenPips();
     CCdTree* GetWeaponTrees() { return m_pWeaponTrees; }
     CAnimBase* GetWeapons() { return m_pWeapons; }
     int GetWeaponCount() { return m_cWeapon.m_nCount; }
