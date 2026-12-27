@@ -2253,8 +2253,8 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
             RemoveTemporaryArraysDispatch();
             return;
         }
-        Vector vCenter;
         int nCenter = 0;
+        Vector vCenter;
         MdlNodeTriMesh::InternalPostProcess(0, pRoot);
         Model* pModel = m_pModel->AsModel();
         unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(pModel->m_nVertexPool, 0, 0,
@@ -2262,14 +2262,18 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         int i;
         for (i = 0; i < m_nVertexCount; i++)
         {
-            vCenter = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            float* pPosition = (float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            vCenter.m_fX = pPosition[0];
+            vCenter.m_fY = pPosition[1];
+            vCenter.m_fZ = pPosition[2];
         }
         vCenter = vCenter / (float)m_nVertexCount;
         float fClosest = 100000000.0f;
         float fFarthest = 0.0f;
         for (i = 0; i < m_nVertexCount; i++)
         {
-            Vector& vPosition = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            float* pPosition = (float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            Vector vPosition(pPosition[0], pPosition[1], pPosition[2]);
             float fDistance = magnitude(vPosition - vCenter);
             if (fDistance < fClosest)
             {
@@ -2296,25 +2300,15 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
             calc.m_nVertex = m_lFaces[i].m_anVertexIndices[0];
             calc.m_nFirst = m_lFaces[i].m_anVertexIndices[1];
             calc.m_nSecond = m_lFaces[i].m_anVertexIndices[2];
-            List<NormalCalc>& lNormalCalcs = m_lNormalCalcs;
-            if (!lNormalCalcs.Contains(calc))
-            {
-                lNormalCalcs.Add(calc);
-            }
+            m_lNormalCalcs.AddUnique(calc);
             calc.m_nVertex = m_lFaces[i].m_anVertexIndices[1];
             calc.m_nFirst = m_lFaces[i].m_anVertexIndices[2];
             calc.m_nSecond = m_lFaces[i].m_anVertexIndices[0];
-            if (!lNormalCalcs.Contains(calc))
-            {
-                lNormalCalcs.Add(calc);
-            }
+            m_lNormalCalcs.AddUnique(calc);
             calc.m_nVertex = m_lFaces[i].m_anVertexIndices[2];
             calc.m_nFirst = m_lFaces[i].m_anVertexIndices[0];
             calc.m_nSecond = m_lFaces[i].m_anVertexIndices[1];
-            if (!lNormalCalcs.Contains(calc))
-            {
-                lNormalCalcs.Add(calc);
-            }
+            m_lNormalCalcs.AddUnique(calc);
         }
         m_lVertexFaces.SetSize(m_nVertexCount);
         for (i = 0; i < m_nVertexCount; i++)
@@ -2333,12 +2327,11 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         float fBoundsDistance = (cm_fBBoxOverflow * 0.5f) * (cm_fBBoxOverflow * 0.5f);
         for (i = 0; i < m_nVertexCount; i++)
         {
+            Vector& vVertex = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
             int nBound;
             for (nBound = 0; nBound < m_lBoundsVertices.m_nCount; nBound++)
             {
-                Vector vDelta = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset +
-                                           m_lBoundsVertices[nBound] * m_nVertexStride) -
-                                *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+                Vector vDelta = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + m_lBoundsVertices[nBound] * m_nVertexStride) - vVertex;
                 if (vDelta * vDelta < fBoundsDistance)
                 {
                     break;
