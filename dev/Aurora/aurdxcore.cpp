@@ -6129,7 +6129,6 @@ void D3DRender::RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned lon
 //
 //
 //
-//
 // PC 0x005CB6E0
 void D3DRender::DrawElements(Aurora::AuroraPrimitiveTypes nType, unsigned int nCount, unsigned int nStart,
                              unsigned long nIndexPool)
@@ -6140,14 +6139,15 @@ void D3DRender::DrawElements(Aurora::AuroraPrimitiveTypes nType, unsigned int nC
         if (cm_bEnabledVertexProgram && cm_bProgramLoaded)
         {
             SetUpMatrixConstantsForShaders();
-            int nPrimitives = GetPrimitiveCount(nType, nCount);
+            const int& nPrimitives = GetPrimitiveCount(nType, nCount);
             if (nIndexPool != INVALID_POOL)
             {
-                cm_lpd3dDevice->SetIndices((IDirect3DIndexBuffer9*)manRef->GetPool(nIndexPool));
+                IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(nIndexPool);
+                cm_lpd3dDevice->SetIndices(pIndexBuffer);
+                unsigned int nNumVertices = manRef->m_pnNumVertices[nIndexPool];
+                unsigned int nMinIndex = manRef->m_pnMinIndex[nIndexPool];
                 HRESULT hResult = cm_lpd3dDevice->DrawIndexedPrimitive(primTypeTranslationTable[nType], 0,
-                                                                       manRef->m_pnMinIndex[nIndexPool],
-                                                                       manRef->m_pnNumVertices[nIndexPool],
-                                                                       nStart, nPrimitives);
+                                                                       nMinIndex, nNumVertices, nStart, nPrimitives);
                 RenderSystem::LogError(hResult, __FILE__, __LINE__);
             }
         }
