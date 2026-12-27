@@ -929,10 +929,10 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         char szAuto[MAX_PATH + 1];
         char szFileName[MAX_PATH * 2 + 1];
         wchar_t szWideName[128];
-        sAuto = g_pExoBase->m_pTlkTable->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
+        sAuto = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
         strcpy(szAuto, sAuto.CStr());
         sSearch = CExoString("SAVE:\\*");
-        sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+        sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
         int nNumSaves = 0;
         HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
         cExtent = m_lbGames.m_cItemExtent;
@@ -957,7 +957,7 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
                 pEntry->Initialize(cExtent, pProto);
                 strcpy(szFileName, cFindData.cFileName);
                 int nLength = strlen(szFileName);
-                pEntry->m_nUserData = packFileTime(cFindData.ftCreationTime);
+                pEntry->SetUserData(packFileTime(cFindData.ftCreationTime));
                 CGuiText* pText = &pEntry->m_cText;
                 if (pText != NULL)
                 {
