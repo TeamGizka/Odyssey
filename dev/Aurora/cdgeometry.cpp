@@ -50,20 +50,18 @@ void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
 int CCdParallelogram::PointInside(const Vector& vPoint) const
 {
     const Vector& vCorner = m_vVertices[0];
-    Vector vEdge1 = m_vVertices[1] - vCorner;
-    float fLength1 = (float)sqrt(vEdge1 * vEdge1);
-    Vector vAxis1;
-    vAxis1.m_fX = vEdge1.m_fX / fLength1;
-    vAxis1.m_fY = vEdge1.m_fY / fLength1;
-    vAxis1.m_fZ = vEdge1.m_fZ / fLength1;
+    Vector vAxis1 = m_vVertices[1] - vCorner;
+    float fLength1 = (float)sqrt(vAxis1 * vAxis1);
+    vAxis1.m_fX /= fLength1;
+    vAxis1.m_fY /= fLength1;
+    vAxis1.m_fZ /= fLength1;
     Vector vSide = m_vVertices[3] - vCorner;
     float fDot = vSide * vAxis1;
-    Vector vEdge2;
-    vEdge2.m_fX = vSide.m_fX - fDot * vAxis1.m_fX;
-    vEdge2.m_fY = vSide.m_fY - fDot * vAxis1.m_fY;
-    vEdge2.m_fZ = vSide.m_fZ - fDot * vAxis1.m_fZ;
-    float fInverse2 = 1.0f / (float)sqrt(vEdge2 * vEdge2);
-    Vector vAxis2(vEdge2.m_fX * fInverse2, vEdge2.m_fY * fInverse2, vEdge2.m_fZ * fInverse2);
+    vSide.m_fX -= fDot * vAxis1.m_fX;
+    vSide.m_fY -= fDot * vAxis1.m_fY;
+    vSide.m_fZ -= fDot * vAxis1.m_fZ;
+    float fInverse2 = 1.0f / (float)sqrt(vSide * vSide);
+    Vector vAxis2(vSide.m_fX * fInverse2, vSide.m_fY * fInverse2, vSide.m_fZ * fInverse2);
     float afU[4];
     float afV[4];
     afU[0] = 0.0f;

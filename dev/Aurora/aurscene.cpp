@@ -1681,17 +1681,18 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
-                    float* pVertex = (float*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    unsigned long nVertexOffset = nOffset + i * nStride;
+                    float* pVertex = (float*)(pVertices + nVertexOffset + pNode->m_nPositionOffset);
                     vTransformed.m_fX = pVertex[0];
                     vTransformed.m_fY = pVertex[1];
                     vTransformed.m_fZ = pVertex[2];
                     EXTEND_BOX(vMin, vMax, vTransformed);
                 }
-                vVertex.m_fX = vVertex.m_fY = vVertex.m_fZ = 0.0f;
-                vTransformed.m_fX = vTransformed.m_fY = vTransformed.m_fZ = 0.0f;
-                GetRotatedAABB(pTriMesh->m_qOrientation.getmatrix(), vMin, vMax, vVertex, vTransformed);
-                vMin = vVertex + pTriMesh->m_vPosition;
-                vMax = vTransformed + pTriMesh->m_vPosition;
+                Vector vNewMinimum(0.0f, 0.0f, 0.0f);
+                Vector vNewMaximum(0.0f, 0.0f, 0.0f);
+                GetRotatedAABB(pTriMesh->m_qOrientation.getmatrix(), vMin, vMax, vNewMinimum, vNewMaximum);
+                vMin = vNewMinimum + pTriMesh->m_vPosition;
+                vMax = vNewMaximum + pTriMesh->m_vPosition;
                 vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
                 vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
             }
@@ -1706,7 +1707,8 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 vMax = vTransformed;
                 for (i = 1; i < pNode->m_nVertexCount; i++)
                 {
-                    float* pVertex = (float*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    unsigned long nVertexOffset = nOffset + i * nStride;
+                    float* pVertex = (float*)(pVertices + nVertexOffset + pNode->m_nPositionOffset);
                     vVertex.m_fX = pVertex[0];
                     vVertex.m_fY = pVertex[1];
                     vVertex.m_fZ = pVertex[2];
@@ -1719,7 +1721,8 @@ void ComputePartBBox(PartTriMesh* pTriMesh)
                 vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
             }
         }
-        D3DRender::UnlockPool(pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]]);
+        nVertexPool = pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]];
+        D3DRender::UnlockPool(nVertexPool);
     }
     else
     {
@@ -2136,7 +2139,6 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
     {
         fRadius = light.m_fShadowRadius;
     }
-
     Vector vMinimum(0.0f, 0.0f, 0.0f);
     Vector vMaximum(0.0f, 0.0f, 0.0f);
     Vector vOffset(0.0f, 0.0f, 0.0f);
@@ -2160,7 +2162,6 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
             {
                 continue;
             }
-
             if (CurrentCamera != 0)
             {
                 Vector vCameraOffset = CurrentCamera->GetPosition() - pGob->m_vPosition;
@@ -2169,7 +2170,6 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                 {
                     continue;
                 }
-
                 // Stretch the box along the shadow and leave the object out when the camera cannot see it.
                 pGob->GetLooseBoundingBox(vMinimum, vMaximum);
                 float fTop = vMaximum.m_fZ - light.m_vWorldPosition.m_fZ;
