@@ -212,15 +212,15 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     }
     if (GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
     {
-        if (m_nTurnAnimation == 0xFFFF)
+        if (m_nTurnAnimation != 0xFFFF)
         {
-            return ACTION_IN_PROGRESS;
-        }
-        if (GetAnimBase() && GetAnimBase()->GetModel(255))
-        {
+            if (!GetAnimBase() || !GetAnimBase()->GetModel(255))
+            {
+                return ACTION_COMPLETE;
+            }
             GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
-            return ACTION_IN_PROGRESS;
         }
+        return ACTION_IN_PROGRESS;
     }
     return ACTION_COMPLETE;
 }
