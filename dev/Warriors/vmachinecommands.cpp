@@ -1955,19 +1955,16 @@ int CVirtualMachineCommands::ExecuteCommandActionPlayAnimation(int nCommandId, i
 // PC 0x0047C9E0
 int CVirtualMachineCommands::ExecuteCommandActionPlayerCombat(int nCommandId, int nParameters)
 {
-    if (m_bValidObjectRunScript != TRUE)
-    {
-        return 0;
-    }
     CGameObject* pObject;
-    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) != CObjectStorage::RC_SUCCESS)
+    if (m_bValidObjectRunScript != TRUE || g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) != CObjectStorage::RC_SUCCESS)
     {
         return 0;
     }
-    if (pObject->GetAIActive())
+    if (!pObject->GetAIActive())
     {
-        pObject->AddAction(ACTION_PLAYERCOMBAT, ACTION_GROUP_NEW);
+        return 0;
     }
+    pObject->AddAction(ACTION_PLAYERCOMBAT, ACTION_GROUP_NEW);
     return 0;
 }
 
@@ -2611,6 +2608,9 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
     return 0;
 }
 
+//
+//
+//
 //
 //
 //
@@ -29538,61 +29538,66 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject;
+    BOOL bFound = FALSE;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
-        pObject != NULL && pObject->GetEffects() && pObject != NULL)
+        pObject != NULL && pObject->GetEffects())
     {
-        int bAppliedEffect = TRUE;
-        unsigned short nEffect;
-        if (nCommandId == COMMAND_GET_FIRST_EFFECT)
+        BOOL bAppliedEffect = TRUE;
+        if (pObject != NULL)
         {
-            pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
-            nEffect = 0;
-        }
-        else
-        {
-            nEffect = pObject->GetCGameObject_Effects()->m_nEffectListPosition;
-        }
-        CExoArrayList<CGameEffect*>* plEffects = pObject->GetCGameObject_Effects()->GetEffectList();
-        while (nEffect < plEffects->GetSize())
-        {
-            if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
+            bFound = TRUE;
+            unsigned short nEffect;
+            if (nCommandId == COMMAND_GET_FIRST_EFFECT)
             {
-                if ((*plEffects)[nEffect]->GetDurationType() == CGameEffect::DURATION_TYPE_PERMANENT ||
-                    (*plEffects)[nEffect]->IsTemporaryDuration())
-                {
-                    break;
-                }
+                pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
+                nEffect = 0;
             }
-            nEffect++;
-        }
-        CGameEffect* pEffect;
-        if (nEffect >= plEffects->GetSize())
-        {
-            pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
-            pEffect = new CGameEffect(TRUE);
-            pEffect->m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
-            bAppliedEffect = FALSE;
-        }
-        else
-        {
-            pEffect = (*plEffects)[nEffect];
-            pObject->GetCGameObject_Effects()->m_nEffectListPosition = nEffect + 1;
-        }
-        int nResult = 0;
-        if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
-        {
-            nResult = VM_ERROR_STACK_PUSH;
-        }
-        if (!bAppliedEffect)
-        {
-            delete pEffect;
-        }
-        if (nResult)
-        {
-            return nResult;
+            else
+            {
+                nEffect = pObject->GetCGameObject_Effects()->m_nEffectListPosition;
+            }
+            CExoArrayList<CGameEffect*>* plEffects = pObject->GetCGameObject_Effects()->GetEffectList();
+            while (nEffect < plEffects->GetSize())
+            {
+                if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
+                {
+                    if ((*plEffects)[nEffect]->GetDurationType() == CGameEffect::DURATION_TYPE_PERMANENT ||
+                        (*plEffects)[nEffect]->IsTemporaryDuration())
+                    {
+                        break;
+                    }
+                }
+                nEffect++;
+            }
+            CGameEffect* pEffect;
+            if (nEffect >= plEffects->GetSize())
+            {
+                pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
+                pEffect = new CGameEffect(TRUE);
+                pEffect->m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
+                bAppliedEffect = FALSE;
+            }
+            else
+            {
+                pEffect = (*plEffects)[nEffect];
+                pObject->GetCGameObject_Effects()->m_nEffectListPosition = nEffect + 1;
+            }
+            int nResult = 0;
+            if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+            {
+                nResult = VM_ERROR_STACK_PUSH;
+            }
+            if (!bAppliedEffect)
+            {
+                delete pEffect;
+            }
+            if (nResult)
+            {
+                return nResult;
+            }
         }
     }
-    else
+    if (!bFound)
     {
         CGameEffect cEffect(TRUE);
         cEffect.m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
@@ -29603,11 +29608,6 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
     }
     return 0;
 }
-//
-//
-//
-//
-//
 //
 //
 //
