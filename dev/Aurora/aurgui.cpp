@@ -1260,7 +1260,6 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
                 int nLastBreak = 0;
                 int nIndex = 0;
-                int nBreak = 0;
                 float fLineWidth = 0.0f;
                 float fWordWidth = 0.0f;
                 float fMaxWidth = 0.0f;
@@ -1294,7 +1293,6 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     if (bNewLine ||
                         WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.m_nCount - 1]))
                     {
-                        nBreak = nIndex;
                         nLastBreak = nIndex;
                         fWordWidth = 0.0f;
                         if (bNewLine && pChar[1] == 0)
@@ -1303,24 +1301,23 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
 
                     if (fLineWidth + fCharWidth >= fWidth - 6.0f || bNewLine)
                     {
-                        if (nBreak == 0)
+                        if (nLastBreak == 0)
                         {
                             m_lstLineLength.Add(nIndex + bNewLine);
                             m_lstLineWidth.Add((int)fLineWidth);
                             fWordWidth = 0.0f;
-                            nBreak = nIndex;
+                            nLastBreak = nIndex;
                         }
                         else
                         {
-                            wchar_t wBreak = m_sString[nBreak];
+                            wchar_t wBreak = m_sString[nLastBreak];
                             if (wBreak == L'\t' || wBreak == L'\r' || wBreak == L' ' || wBreak == 0x3000)
-                                m_lstLineLength.Add(nBreak + 1);
+                                m_lstLineLength.Add(nLastBreak + 1);
                             else
                                 m_lstLineLength.Add(nLastBreak);
                             m_lstLineWidth.Add((int)(fLineWidth - fWordWidth));
-                            nBreak = 0;
+                            nLastBreak = 0;
                         }
-                        nLastBreak = nBreak;
                         if (fLineWidth > fMaxWidth)
                             fMaxWidth = fLineWidth;
                         fLineWidth = fWordWidth;
