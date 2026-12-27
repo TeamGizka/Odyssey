@@ -505,21 +505,21 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
             qRotation = pNode->m_qOrientation * qRotation;
             pNode = pNode->m_pParentNode;
         }
-        if (bTransformPoint)
-        {
-            vTarget = qOrientation * vTarget + vPosition;
-        }
-        else
+        if (!bTransformPoint)
         {
             vTranslation = qOrientation * vTranslation + vPosition;
             qRotation = qOrientation * qRotation;
+        }
+        else
+        {
+            vTarget = qOrientation * vTarget + vPosition;
         }
         lstPositions.Add(vTranslation);
         lstOrientations.Add(qRotation);
         lstCenters.Add(lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode]);
     }
 
-    if (lstNodes.GetSize() >= 1)
+    if (lstNodes.m_nCount >= 1)
     {
         pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->m_nVertexPool, 0, 0,
                                                       D3DLOCK_DISCARD);
@@ -543,14 +543,14 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
                 vVertex.m_fZ = pPosition->m_fZ;
                 vVertex = lstOrientations[nNode] * vVertex + lstPositions[nNode];
                 vDifference = vVertex - vTarget;
-                if ((vDifference.m_fX < 0.0f ? -vDifference.m_fX : vDifference.m_fX) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
+                if ((vDifference.GetX() < 0.0f ? -vDifference.GetX() : vDifference.GetX()) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
                     (vDifference.m_fY < 0.0f ? -vDifference.m_fY : vDifference.m_fY) < MDL_SKIN_STUMP_SEAM_TOLERANCE &&
                     (vDifference.m_fZ < 0.0f ? -vDifference.m_fZ : vDifference.m_fZ) < MDL_SKIN_STUMP_SEAM_TOLERANCE)
                 {
                     RenderVertexN* pNormal = (RenderVertexN*)(pBuffer + lstNodes[nNode]->m_nNormalOffset +
                                                               lstNodes[nNode]->m_nVertexOffset +
                                                               nVertex * lstNodes[nNode]->m_nVertexStride);
-                    vLocalNormal.m_fX = pNormal->normal.m_fX;
+                    vLocalNormal.m_fX = pNormal->normal.GetX();
                     vLocalNormal.m_fY = pNormal->normal.m_fY;
                     vLocalNormal.m_fZ = pNormal->normal.m_fZ;
                     nMatches++;
@@ -574,9 +574,9 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         bFound = true;
     }
 
-    if (lstNodes.GetSize() >= 1)
+    if (lstNodes.m_nCount >= 1)
     {
-        D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->m_nVertexPool);
+        D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->GetVertexPool());
     }
     return bFound;
 }
