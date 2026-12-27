@@ -1746,8 +1746,10 @@ void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const 
 void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
 {
     MdlNode* pNode = m_pNode;
-    m_fTimeStep += fTimeStep;
-    if (m_fTimeStep >= m_fAngularSpeed)
+    float& fElapsed = m_fTimeStep;
+    float& fDuration = m_fAngularSpeed;
+    fElapsed += fTimeStep;
+    if (fElapsed >= fDuration)
     {
         Quaternion qWorld = qOrientation * pNode->m_qOrientation;
         m_vBoneDirection = qWorld.xdir();
@@ -1756,14 +1758,16 @@ void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPositio
     }
     else
     {
-        float fRatio = m_fTimeStep / m_fAngularSpeed;
+        float fRatio = fElapsed / fDuration;
         Vector vStart = m_vPreviousPosition;
         Vector vAxis;
         Vector vEnd = pNode->m_qOrientation.xdir();
         float fCosine = vStart * vEnd;
         if (fCosine != 0.0f)
         {
-            fCosine /= sqrtf((vStart * vStart) * (vEnd * vEnd));
+            float fStartSquared = vStart * vStart;
+            float fEndSquared = vEnd * vEnd;
+            fCosine /= sqrtf(fStartSquared * fEndSquared);
             if (fCosine < -1.0f)
             {
                 fCosine = -1.0f;
