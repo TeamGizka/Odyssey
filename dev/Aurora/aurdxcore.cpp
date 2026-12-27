@@ -1556,10 +1556,11 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
     nViewportHeight = viewport.Height;
     if (AurGUIGlobals::cm_nCurrentViewport >= 0)
     {
-        nX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][0];
-        nWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][2];
-        nHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][3];
-        nY = viewport.Height - nHeight - AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][1];
+        short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
+        nX = pViewport[VIEWPORT_X];
+        nWidth = pViewport[VIEWPORT_WIDTH];
+        nY = viewport.Height - pViewport[VIEWPORT_HEIGHT] - pViewport[VIEWPORT_Y];
+        nHeight = pViewport[VIEWPORT_HEIGHT];
     }
     else
     {
@@ -1593,7 +1594,6 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         IDirect3DSurface9* pDepthSurface;
         cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
 
-//
 //
 //
 //
@@ -1886,7 +1886,7 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
                     int nHeight = pMaterial->m_pTexture0->GetHeight();
                     bPowerOfTwo = ((nWidth - 1) & nWidth) == 0 && ((nHeight - 1) & nHeight) == 0;
                 }
-                if (bPowerOfTwo)
+                if (bPowerOfTwo && bWrapThatGui)
                 {
                     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
                     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
