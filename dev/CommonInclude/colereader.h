@@ -46,6 +46,8 @@ public:
     int Read(void* pData, int nSize, int nCount, COleRecord* pRecord);
     void Initialize();
     FILE* GetFile();
+    BOOL IsValidOleType(unsigned char*);
+    int ResolveOleType(unsigned char*);
 
     char* m_szFileName;
     FILE* m_pFile;

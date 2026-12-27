@@ -108,6 +108,7 @@ public:
     void SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration);
     void DoRumble();
     void StopRumble();
+    void Calibrate();
 
     _XINPUT_STATE m_cState;                 // +0
     _XINPUT_STATE m_cLastState;             // +28
@@ -166,6 +167,12 @@ public:
     void SetAction(CActionTrigger* pAction, int nPort, int nControl, int nMode);
 
     int GetRawValue(_XINPUT_GAMEPAD* pGamepad, int nControl);
+    int GetMappedAction(int, int);
+    int GetMappedControl(int, int);
+    BOOL GetXBLInputState(int, _XINPUT_STATE*);
+    BOOL HasMUs(int);
+    BOOL IsApproved(unsigned char);
+    void MapControl(int, int, int, int);
 
     // The last direction and the present one in one value.
     // PC 0x006660A0

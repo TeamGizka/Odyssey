@@ -25,6 +25,7 @@ public:
     int Spawn(char* sModel, Vector& vPosition, unsigned int nType);
 
     static char* GetModelFromType(int nType);
+    void Cycle();
 
     unsigned int m_nType;                   // +212
     int m_nReserved216;                     // +216, not named yet

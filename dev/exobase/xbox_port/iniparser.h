@@ -23,6 +23,7 @@ public:
     int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, int bKeepCase, int bLoadFile);
     int GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, int bLoadFile);
     int CountSectionHeaders(char* szFile, int bLoadFile);
+    int WriteIniEntry(char*, char*, char*, char*);
 
     char* m_pBuffer;                        // +0
     char* m_pBufferEnd;                     // +4

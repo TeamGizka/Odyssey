@@ -22,6 +22,7 @@ public:
     void Destroy();
     bool Begin(Aurora::AuroraPrimitiveTypes nType);
     void End(unsigned long nFlags);
+    void advanceVertex();
 
     IDirect3DVertexBuffer9* m_pBuffer;      // +4
     BYTE* m_pVertex;                        // +8, the next vertex of the locked buffer

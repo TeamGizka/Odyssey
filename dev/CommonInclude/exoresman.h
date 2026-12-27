@@ -369,6 +369,8 @@ public:
         return m_bServiced;
     }
     virtual BOOL OnResourceServiced();
+    void* GetLIPDataPtr();
+    unsigned long GetLIPSize();
 
     BOOL m_bServiced;
     unsigned int m_nBIPSize;
@@ -737,6 +739,7 @@ public:
 
     virtual BOOL OnResourceFreed();
     virtual BOOL OnResourceServiced();
+    BOOL CopyWaveData(unsigned char*);
 
 #ifdef _XBOX
 

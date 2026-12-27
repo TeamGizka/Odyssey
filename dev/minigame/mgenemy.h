@@ -80,6 +80,7 @@ public:
     virtual ~CMGGroundEnemy() {}
 
     virtual void Update(float fDeltaTime);
+    BOOL Spawn(int, Vector&, float);
     virtual CMGObject* GetNext() { return this + 1; }
 
     float m_fYaw;                           // +336
@@ -123,6 +124,7 @@ public:
     int GetSegment(float fTime);
     float Basis(int nIndex, float fTime);
     Vector GetCurvePoint(float fTime);
+    int GetI(float);
 
     float m_fTime;                          // +336
     float m_fEndTime;                       // +340
@@ -176,6 +178,7 @@ public:
     virtual void FireSecondary();
 
     int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam);
+    BOOL CanFire();
 
     CMGSpiritBoss* m_pBoss;                 // +336
     float m_fSpin;                          // +340
@@ -201,6 +204,7 @@ public:
     virtual void FirePrimary();
 
     int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp);
+    void ChildDied();
 
     CMGSpiritBossBall* m_apBalls[MG_SPIRITBOSS_BALLS];  // +360
     float m_fTargetBallSpeed;               // +380

@@ -110,6 +110,12 @@ public:
     void StopGracefully();
     void StartCombatMusic();
     void Restart();
+    void CancelExit(void*, int);
+    void ConfirmExit(void*, int);
+    void GetClipDist(float* pfNear, float* pfFar);
+    int GetMissionGroup(int);
+    void LoadResources();
+    void Resume();
     // PC 0x00681A80
     void SetCameraAngle(float fAngle)
     {

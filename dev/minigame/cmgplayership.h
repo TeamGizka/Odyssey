@@ -76,6 +76,9 @@ public:
     void SetSpecials(int* pnSpecials);
     void SetInvisibility(float fDuration);
     void PowerUp(unsigned int nType);
+    void HideReticle();
+    void SwitchElement(int);
+    void UpdateArmor();
 
     float m_fMoveSpeed;                     // +212
     int m_nReserved216;                     // +216, not named yet

@@ -40,6 +40,7 @@ public:
     void Clear();
     char* Strdup(const char* szString);
     bool AllocatePage(int nSize);
+    void* Realloc(void*, int);
 
     CFastMemoryPage* m_pPages;
     CFastMemoryPage* m_pCurrentPage;

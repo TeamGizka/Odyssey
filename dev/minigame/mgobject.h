@@ -94,6 +94,7 @@ public:
     static int CompAurPart(const void* pFirst, const void* pSecond);
     static void DoneSpawn(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
     static void DoneDie(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
+    static void DoneExplode(CAurObject*, char*, void*, void*);
 
     int m_nState;                           // +4
     float m_fSpeed;                         // +8

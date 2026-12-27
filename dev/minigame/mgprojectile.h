@@ -104,6 +104,7 @@ public:
     virtual void Update(float fDeltaTime);
 
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
+    void SetInitialVelocity(Vector*);
 
     float m_fTime;                          // +244
     Vector m_vStartVelocity;                // +248
@@ -127,6 +128,8 @@ public:
 
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
     void ComputeHitPoint();
+    Vector ComputeTrajectory(Vector&, Vector&, float);
+    Vector GetInitialVelocity();
 
     // PC 0x00681590
     static void SetReticle(CResRef cResRef) { m_ReticleResRef = cResRef; }
@@ -192,6 +195,7 @@ public:
 
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
     void SelectGoalDir();
+    void ToggleHilite();
 
     float m_fTime;                          // +244
     float m_fLifeTime;                      // +248

@@ -54,6 +54,10 @@ public:
     BOOL FileIsOpen();
     void CloseFile();
     void ParseFile(char* szSheetName, C2DA* p2DA);
+    void Read(int, int, COleRecord*, unsigned char*);
+    int ResolveBIFFVersion();
+    int UnicodeStringSize(const unsigned char*);
+    int UnicodeStrlen(const unsigned char*);
 
     int GetNumColumns() const;
     int GetNumRows() const;

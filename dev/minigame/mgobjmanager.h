@@ -78,6 +78,10 @@ public:
     int FindModel(CExoString& sModel, C2DA* pModels);
     int FindOpenSlot(CMGObject* pFirst, int nCount, CMGObject* pNext, int& nNext);
     int UpdateArray(CMGObject* pFirst, int nCount, float fDeltaTime);
+    BOOL AddInvisibility(int, Vector&, int, CMGElement);
+    void CollideList(CMGObject*, CMGObject*, int);
+    void CollidePowerUps(CMGObject*);
+    int GetCorrectedDamage(CMGElement, int, CMGElement);
 
     CMGKamikaze m_aKamikazes[30];                           // +0
     int m_nNextKamikaze;                                    // +10800
