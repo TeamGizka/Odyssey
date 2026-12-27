@@ -463,19 +463,29 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
             const Vector& vEnd, Vector* pHit, Vector* pNormal)
 {
 
-    Vector vSum(0.0f, 0.0f, 0.0f);
+    Vector vNormal(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < nVertices - 2; i++)
     {
-        vSum += cross(pVertices[i + 1] - pVertices[i],
-                      pVertices[i + 2] - pVertices[i]);
+        const Vector* pVertex = &pVertices[i];
+        Vector vFirst;
+        vFirst.m_fX = pVertex[1].m_fX - pVertex->m_fX;
+        vFirst.m_fY = pVertex[1].m_fY - pVertex->m_fY;
+        vFirst.m_fZ = pVertex[1].m_fZ - pVertex->m_fZ;
+        Vector vSecond;
+        vSecond.m_fX = pVertex[2].m_fX - pVertex->m_fX;
+        vSecond.m_fY = pVertex[2].m_fY - pVertex->m_fY;
+        vSecond.m_fZ = pVertex[2].m_fZ - pVertex->m_fZ;
+        vNormal.m_fX += vFirst.m_fY * vSecond.m_fZ - vFirst.m_fZ * vSecond.m_fY;
+        vNormal.m_fY += vFirst.m_fZ * vSecond.m_fX - vFirst.m_fX * vSecond.m_fZ;
+        vNormal.m_fZ += vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX;
     }
-    float fMagnitude = magnitude(vSum);
+    float fMagnitude = (float)sqrt(vNormal * vNormal);
     if (fMagnitude < 1e-8f)
     {
         return 0;
     }
-    Vector vNormal = vSum * (1.0f / fMagnitude);
-    float fDistance = -(vNormal * pVertices[0]);
+    vNormal *= 1.0f / fMagnitude;
+    float fDistance = -(vNormal.m_fX * pVertices[0].m_fX + (vNormal.m_fY * pVertices[0].m_fY + vNormal.m_fZ * pVertices[0].m_fZ));
     float fStart = vNormal * vStart + fDistance;
     float fEnd = vNormal * vEnd + fDistance;
     if (fStart < 0.0f || fEnd > 0.0f || fStart == fEnd)
@@ -483,7 +493,10 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
         return 0;
     }
     float fPosition = fStart / (fStart - fEnd);
-    Vector vPoint = (1.0f - fPosition) * vStart + fPosition * vEnd;
+    Vector vPoint;
+    vPoint.m_fX = (1.0f - fPosition) * vStart.m_fX + fPosition * vEnd.m_fX;
+    vPoint.m_fY = (1.0f - fPosition) * vStart.m_fY + fPosition * vEnd.m_fY;
+    vPoint.m_fZ = (1.0f - fPosition) * vStart.m_fZ + fPosition * vEnd.m_fZ;
     bool bHit = true;
     int nShortEdges = 0;
     for (i = 0; bHit && i < nVertices; i++)
@@ -514,7 +527,7 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     {
         bHit = false;
     }
-    return bHit;
+    return bHit != false;
 }
 // PC 0x005C1E70
 void BoxOutCode(const Vector& vPoint, const Vector& vMinimum,
