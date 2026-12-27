@@ -43,6 +43,7 @@ int mipmapOffset(unsigned int nWidth, unsigned int nHeight, float fBytesPerPixel
 // PC 0x00595A40
 char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
+    char* pPicture = 0;
     if (!s_bTwiddleTable)
     {
         BuildTwiddleTable();
@@ -62,7 +63,7 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
     }
 
     const char* pSource = (const char*)pData;
-    char* pPicture = new char[nWidth * nHeight];
+    pPicture = new char[nWidth * nHeight];
     for (unsigned int nY = 0; nY < nHeight; nY++)
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
@@ -77,6 +78,7 @@ char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const
 // PC 0x00595B60
 unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
+    unsigned short* pPicture = 0;
     if (!s_bTwiddleTable)
     {
         BuildTwiddleTable();
@@ -96,7 +98,7 @@ unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHe
     }
 
     const unsigned short* pSource = (const unsigned short*)pData;
-    unsigned short* pPicture = new unsigned short[nWidth * nHeight];
+    pPicture = new unsigned short[nWidth * nHeight];
     for (unsigned int nY = 0; nY < nHeight; nY++)
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
@@ -111,6 +113,7 @@ unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHe
 // PC 0x00595C80
 unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
 {
+    unsigned int* pPicture = 0;
     if (!s_bTwiddleTable)
     {
         BuildTwiddleTable();
@@ -130,7 +133,7 @@ unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeig
     }
 
     const unsigned int* pSource = (const unsigned int*)pData;
-    unsigned int* pPicture = new unsigned int[nWidth * nHeight];
+    pPicture = new unsigned int[nWidth * nHeight];
     for (unsigned int nY = 0; nY < nHeight; nY++)
     {
         for (unsigned int nX = 0; nX < nWidth; nX++)
