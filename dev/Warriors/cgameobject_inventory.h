@@ -76,7 +76,7 @@ public:
     // PC 0x0049C8F0
     const CInventorySlot* GetSlot(int nIndex) const
     {
-        if (nIndex >= m_lSlots.num || nIndex < 0) return NULL;
+        if (nIndex >= GetNumSlots() || nIndex < 0) return NULL;
         return &m_lSlots[nIndex];
     }
     static unsigned short GetItemId(const CExoString& sTag);
