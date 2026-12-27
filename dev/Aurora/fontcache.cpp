@@ -36,10 +36,11 @@ char* NextLine(char* pText)
     {
         return NULL;
     }
-    do
+    pLine++;
+    while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0)
     {
         pLine++;
-    } while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0);
+    }
     return pLine;
 }
 
