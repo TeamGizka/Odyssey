@@ -1067,7 +1067,7 @@ CPathNodePool::CPathNodePool(unsigned long nNodes)
 }
 
 // PC 0x004766F0
-CPathNode* CPathNodePool::GetNode()
+CPathNode* CPathNodePool::RequestNode()
 {
     CPathNode* pNode = NULL;
     if (m_pFreeNodes)
@@ -1846,7 +1846,7 @@ BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell,
         return FALSE;
     }
 
-    CPathNode* pNode = m_pNodePool->GetNode();
+    CPathNode* pNode = m_pNodePool->RequestNode();
     pNode->m_nCost = 0;
     pNode->m_nEstimate = m_pGrid->EstimateCost(nStartCell, nEndCell);
     pNode->m_nCell = nStartCell;
@@ -1984,7 +1984,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
                     }
                     else
                     {
-                        pNeighbour = m_pNodePool->GetNode();
+                        pNeighbour = m_pNodePool->RequestNode();
                         if (pNeighbour == NULL)
                         {
                             pPathInfo->m_bSearching = FALSE;

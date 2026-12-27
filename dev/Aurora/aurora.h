@@ -241,6 +241,7 @@ void AurSetSaturationParams(const Vector& vColor, float fSaturation);
 void AurGetSaturationParams(Vector* pColor, float* pfSaturation);
 void AurSetSaturationParams(const Vector& vColor, float fSaturation,
                             const Vector& vSecondColor, float fSecondSaturation);
+void AurPersistDisplay();
 void AurEnableDepthOfField(bool bEnable);
 bool AurIsDepthOfFieldEnabled();
 void AurSetDepthOfField(float fNear, float fFar);

@@ -139,6 +139,8 @@ public:
     void InitiateTransition(int nType, CCameraParameters* pParameters);
     void StartCombatEndTransition(CPlayerCreature* pPlayer);
     void SetPreviousPosition();
+    float GetPreviousCameraPitch();
+    float GetPreviousCameraYaw();
     void ReAttachPlayer();
     void EndTransition();
     int CheckCombatCamera(int nType, CPlayerCreature* pPlayer);

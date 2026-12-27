@@ -189,7 +189,7 @@ public:
         m_pFreeNodes = NULL;
     }
 
-    CPathNode* GetNode();
+    CPathNode* RequestNode();
     void ReturnNode(CPathNode* pNode);
     unsigned long GetUsedNodes() { return m_nUsedNodes; }
 
