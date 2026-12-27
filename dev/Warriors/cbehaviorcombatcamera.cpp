@@ -1744,7 +1744,8 @@ void CCombatMoveCamera::RepositionEdge()
         const Vector* pOpponentPosition;
         if (fabs(m_pCombatCamera->m_fAngle) != 1.0f && m_pTarget1 && m_pTarget2 && m_pTarget1->AsCPlayerCreature())
         {
-            pPlayerPosition = &m_pTarget1->GetPosition();
+            CGameObject* pPlayer = m_pTarget1;
+            pPlayerPosition = &pPlayer->GetPosition();
             pOpponentPosition = &m_pTarget2->GetPosition();
             if (pPlayerPosition->m_fZ > pOpponentPosition->m_fZ || m_pTarget1->AsCPlayerCreature()->GetStatus(STATUS_EVASION, 1))
             {
@@ -1757,7 +1758,8 @@ void CCombatMoveCamera::RepositionEdge()
         }
         else if (fabs(m_pCombatCamera->m_fAngle) != 1.0f && m_pTarget1 && m_pTarget2 && m_pTarget2->AsCPlayerCreature())
         {
-            pPlayerPosition = &m_pTarget2->GetPosition();
+            CGameObject* pPlayer = m_pTarget2;
+            pPlayerPosition = &pPlayer->GetPosition();
             pOpponentPosition = &m_pTarget1->GetPosition();
             if (pPlayerPosition->m_fZ > pOpponentPosition->m_fZ || m_pTarget2->AsCPlayerCreature()->GetStatus(STATUS_EVASION, 1))
             {
