@@ -879,26 +879,27 @@ int CCameraFirstPerson::Control(float fTimeStep)
 // PC 0x00421350
 void CCameraTransition::PointToTarget(float fTimeStep)
 {
-    if (m_pCamera != NULL && !m_bToHeadCam)
+    if (m_pCamera == NULL || m_bToHeadCam)
     {
-        Vector vDirection = m_vTargetPosition - m_pCamera->GetPosition();
-        vDirection.Normalize();
-        Quaternion qLook = CAurCamera::GetLookAtOrientation(vDirection, zaxis);
-        Quaternion qCamera = slerp(m_pObject->GetOrientation(), qLook, 1.0f - (float)pow(0.5f, fTimeStep * 1000.0f));
-        m_pCamera->SetOrientation(qCamera);
-        if (m_pTarget != NULL && m_pTarget->GetScene() != NULL)
+        if (m_bToHeadCam && m_pCamera != NULL)
         {
-            m_pTarget->GetScene()->SetSceneFocus(m_pTarget->GetPosition());
+            m_pCamera->SetOrientation(YawPitchRoll(Yaw(g_pAppBase->GetCampaign()->GetPlayerCreature()->CPlayerCreature::GetCGameObject_Positional()->m_vOrientation), 90.0f, 0.0f));
         }
-        else
-        {
-            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            m_pObject->GetScene()->SetSceneFocus(pPlayer->CPlayerCreature::GetCGameObject_Positional()->m_vPosition);
-        }
+        return;
     }
-    else if (m_bToHeadCam && m_pCamera != NULL)
+    Vector vDirection = m_vTargetPosition - m_pCamera->GetPosition();
+    vDirection.Normalize();
+    Quaternion qLook = CAurCamera::GetLookAtOrientation(vDirection, zaxis);
+    Quaternion qCamera = slerp(m_pObject->GetOrientation(), qLook, 1.0f - (float)pow(0.5f, fTimeStep * 1000.0f));
+    m_pCamera->SetOrientation(qCamera);
+    if (m_pTarget != NULL && m_pTarget->GetScene() != NULL)
     {
-        m_pCamera->SetOrientation(YawPitchRoll(Yaw(g_pAppBase->GetCampaign()->GetPlayerCreature()->CPlayerCreature::GetCGameObject_Positional()->m_vOrientation), 90.0f, 0.0f));
+        m_pTarget->GetScene()->SetSceneFocus(m_pTarget->GetPosition());
+    }
+    else
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        m_pObject->GetScene()->SetSceneFocus(pPlayer->CPlayerCreature::GetCGameObject_Positional()->m_vPosition);
     }
 }
 
