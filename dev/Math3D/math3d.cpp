@@ -1586,17 +1586,18 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
         pnOrder[i] = i;
     }
 
+    int nStep = 0;
+    int nColumn = 0;
     int nPivotRow = 0;
     int nPivotColumn = 0;
-    int nStep;
 
-    for (nStep = 0; nStep < nRows && nStep < nColumns; nStep++)
+    for (; nStep < nRows && nColumn < nColumns; nStep++, nColumn++)
     {
         float fLargest = 0.0f;
 
         for (i = nStep; i < nRows; i++)
         {
-            for (j = nStep; j < nColumns; j++)
+            for (j = nColumn; j < nColumns; j++)
             {
                 if (fabs(pA[j + nColumns * i]) > fLargest)
                 {
@@ -1611,8 +1612,8 @@ void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSp
             break;
         }
         SwapRows(nStep, nPivotRow, pA, pB, nColumns, pWork);
-        SwapColumns(nStep, nPivotColumn, pA, pnOrder, nRows, nColumns, pWork);
-        EliminateRows(nStep, nStep, pA, pB, nRows, nColumns);
+        SwapColumns(nColumn, nPivotColumn, pA, pnOrder, nRows, nColumns, pWork);
+        EliminateRows(nStep, nColumn, pA, pB, nRows, nColumns);
     }
 
     float* pSolution = new float[nColumns];
