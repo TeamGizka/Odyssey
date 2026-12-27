@@ -865,18 +865,19 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
 
     int nHit = 0;
     vStart = -m_qOrientation * (vStart - m_vPosition);
-    AurDrawLine(vEnd, -vStart);
+    AurDrawLine(vStart, vEnd - vStart);
     vEnd = -m_qOrientation * (vEnd - m_vPosition);
+    AurDrawLine(vStart, vEnd);
     if (!SphereIntersect(vStart, vEnd, m_vMinimumBoundingSphere, m_fReserved1E8))
     {
         return 0;
     }
     if (pPart && pPart->HitCheck(vStart, vEnd, &vEnd, pInfo, 1.0f))
     {
+        AurDrawLine(vEnd, Vector(0.0f, 0.0f, 1.0f));
         nHit = 1;
         vEnd = m_vPosition + m_qOrientation * vEnd;
         pInfo->m_vOutputPosition = vEnd;
-        AurDrawLine(vEnd, Vector(0.0f, 0.0f, 1.0f));
         pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
         if (pHit)
         {
