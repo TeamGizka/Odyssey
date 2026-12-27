@@ -440,7 +440,8 @@ void CPanelSave::CreateNewSaveName()
         while (FindNextFile(hFind, &cFindData) == TRUE);
         FindClose(hFind);
     }
-    m_sNewSaveName = m_sNewSaveName + " " + (nHighest + 1);
+    nHighest++;
+    m_sNewSaveName = m_sNewSaveName + " " + nHighest;
     unsigned int nHours;
     unsigned int nMinutes;
     unsigned int nSeconds;
