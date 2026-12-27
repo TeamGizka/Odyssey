@@ -58,26 +58,26 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
     bool bShortWeights = g_bUseVertexOpts &&
                          (RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0;
     unsigned char* pnPcByteIndices = (unsigned char*)pnPcIndices;
+    short* pnPcShortWeights = (short*)pfPcWeights;
     for (int i = 0; i < 4; i++)
     {
         if (bShortWeights)
         {
-            ((short*)pfPcWeights)[i] = (short)(pfXbWeights[i] * 32767.0f);
+            pnPcShortWeights[i] = (short)(pfXbWeights[i] * 32767.0f);
         }
         else
         {
             pfPcWeights[i] = pfXbWeights[i];
         }
-        short nIndex = pnXbIndices[i];
-        if (nIndex >= 0)
+        if (pnXbIndices[i] >= 0)
         {
             if (bByteIndices)
             {
-                pnPcByteIndices[i] = (unsigned char)nIndex;
+                pnPcByteIndices[i] = (unsigned char)pnXbIndices[i];
             }
             else
             {
-                pnPcIndices[i] = nIndex;
+                pnPcIndices[i] = pnXbIndices[i];
             }
             if (bDynamic)
             {
@@ -86,6 +86,7 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
         }
         else
         {
+            short nIndex = pnXbIndices[i];
             nIndex += VERT_BONE_INDEX_WRAP;
             if (bDynamic)
             {
@@ -101,7 +102,14 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
             }
         }
         nPacked |= (unsigned __int64)(unsigned char)(pfXbWeights[i] * 255.0f) << (i * 8 + 32);
-        nPacked |= (unsigned __int64)(bByteIndices ? (int)pnPcByteIndices[i] : (int)(unsigned char)pnPcIndices[i]) << (i * 8);
+        if (bByteIndices)
+        {
+            nPacked |= (unsigned __int64)pnPcByteIndices[i] << (i * 8);
+        }
+        else
+        {
+            nPacked |= (unsigned __int64)(unsigned char)pnPcIndices[i] << (i * 8);
+        }
     }
     return nPacked;
 }
