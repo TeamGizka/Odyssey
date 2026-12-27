@@ -69,6 +69,21 @@ public:
     BOOL IsDawn();
     BOOL IsDusk();
     BOOL IsNight();
+    unsigned long ConvertFromCalendarDay(unsigned long nCalendarDay, unsigned long* pnYear, unsigned long* pnMonth, unsigned long* pnDay);
+    unsigned long ConvertFromTimeOfDay(unsigned long nTimeOfDay, unsigned long* pnHour, unsigned long* pnMinute, unsigned long* pnSecond, unsigned long* pnMillisecond);
+    unsigned long GetTimeDifferenceFromWorldTime(unsigned long nDay, unsigned long nTime);
+    unsigned long GetWorldTimeCalendarDay();
+    CExoString GetWorldTimeCalendarDayString();
+    unsigned long GetWorldTimeDay();
+    unsigned long GetWorldTimeMonth();
+    unsigned long GetWorldTimeTimeOfDay();
+    CExoString GetWorldTimeTimeOfDayString();
+    unsigned long GetWorldTimeYear();
+    void ResetTimer(CWorldTimer* pTimer);
+    void SetFixedSnapshotRate(BOOL bFixed, int nRate);
+    void SetMinutesPerHour(unsigned char nMinutesPerHour);
+    void SetWorldTime(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, int);
+    CExoString TranslateWorldTimeToString(unsigned long, unsigned long);
 
     BOOL m_bFixedSnapshotRate;                   // +0
     int m_nFixedSnapshotRate;                   // +4

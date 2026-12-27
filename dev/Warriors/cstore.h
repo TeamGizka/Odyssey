@@ -59,6 +59,10 @@ public:
     int GetBuyCost(int nIndex, int* pnCost);
     int GetSellCost(int nIndex, int* pnCost);
     void CopyStore(CStore* pStore);
+    STRREF GetItemStrRef(int);
+    void GetLabelCountCostString(int, CExoString*);
+    void SetItemBuyCost(int, int);
+    void SetItemSellCost(int, int);
 
     float GetMarkUp() { return m_fMarkUp; }
     float GetMarkDown() { return m_fMarkDown; }
@@ -72,10 +76,6 @@ public:
     CGameObject_Positional m_cPositional;   // +96
     CGameObject_Inventory m_cInventory;     // +136
 };
-//
-//
-//
-//
 //
 //
 //

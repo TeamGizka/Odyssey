@@ -123,6 +123,7 @@ public:
     void AddTransitionAnimationsToEndOfQueue(unsigned long nStyle, unsigned char nStyleLevel);
     void RecalculateEndOfQueue();
     BOOL ResynchAnimQueue();
+    int GetValidComboValue(int);
 
     void RemoveHead() { RemoveElement(m_nHead); }
     int GetHeadAnimation() { return m_aQueue[m_nHead].m_nAnimation; }

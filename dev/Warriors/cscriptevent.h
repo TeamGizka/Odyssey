@@ -60,6 +60,9 @@ public:
     void CopyScriptEvent(CScriptEvent* pEvent);
     BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);
+    float GetFloat(int nIndex);
+    void SetFloat(int nIndex, float fValue);
+    BOOL operator!=(const CScriptEvent&);
 
     unsigned short m_nType;                 // +0
     CExoArrayList<int> m_nParamInteger;     // +4

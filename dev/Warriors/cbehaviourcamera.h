@@ -14,6 +14,7 @@ class CGameObject;
 class CBezierTrack;
 class CCameraParameters;
 class CCamTransitionManager;
+class CWalkHitInfo;
 
 #define BEHAVIOUR_TYPE_CAMERA          4200
 
@@ -107,6 +108,8 @@ public:
     void Activate(float fYaw, float fPitch);
     void Deactivate();
     Vector GetPosition(float fTimeStep);
+    float GetPitch(float, float, float);
+    float GetYaw(float, float, float);
 
     void SetTarget(CAurObject* pTarget)
     {
@@ -137,6 +140,7 @@ public:
     virtual int GetType();
 
     void HandleInput(float fMoveForward, float fMoveSide, float fTurn, float fLook, float fTimeStep);
+    void Activate(float, float);
 
     void SetTarget(CAurObject* pTarget)
     {
@@ -305,6 +309,8 @@ public:
 
     void Reset();
     Vector Update(float fTimeStep);
+    void AddPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float);
+    void Clear();
     BOOL IsFinished() { return m_fElapsed >= m_fTime; }
 
     CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS]; // +0
@@ -335,6 +341,7 @@ public:
     void AddWaypoint(CObjectId oidWaypoint, float fTime);
     void Update();
     void ClearCommandQueue();
+    void AddWaypointCommand(CObjectId, float);
 
     CCutsceneCamera* m_pCamera;             // +0
     unsigned __int64 m_nStartTime;          // +8
@@ -410,6 +417,14 @@ public:
     void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, BOOL bQueued, BOOL bSmooth);
     int DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, BOOL bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
     Vector GetYawPitchRoll();
+    float GetHeadBodyInterp(unsigned char);
+    float GetOffCenterAngle(unsigned char);
+    float GetScreenInterp(unsigned char);
+    float GetSeperationAngle(unsigned char);
+    BOOL HitCheckCreatures(Vector&, CWalkHitInfo*, CGameObject*, CGameObject*);
+    void SetOrientation(Vector, float, int);
+    void SetPseudoRandomParameters(unsigned char&, unsigned char&, unsigned char&, float, float, CGameObject*, float, int, CGameObject*);
+    void SmoothPath(CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, CObjectId, float, int);
     // PC 0x0047A150
     CObjectId GetSpeaker()
     {

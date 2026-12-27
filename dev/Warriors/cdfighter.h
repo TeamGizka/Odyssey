@@ -21,6 +21,7 @@ public:
     virtual ~CCdFighter() {}
 
     void AttachWeapons(CCdTree* pRight, int nRight, CCdTree* pLeft, int nLeft);
+    void Init(CCreature* pCreature);
 
     PartCollision* m_apFighterParts[CDFIGHTER_MAX_PARTS]; // +44
 };

@@ -42,6 +42,9 @@ public:
     BOOL SetSoundIndex(int nState, int nSoundIndex);
     BOOL SetStateTag(int nState, char* szTag);
     BOOL SetInputTag(int nInput, char* szTag);
+    int Feed();
+    int GetInputForState(int);
+    int GetStateForInput(int);
 
     BOOL SetTag(int nType, int nIndex, char* szTag)
     {

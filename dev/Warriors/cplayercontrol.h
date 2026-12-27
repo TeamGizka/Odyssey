@@ -37,6 +37,8 @@ public:
     virtual void Look(float fValue) {}
     virtual int Control(float fTime) = 0;
     void SetEnabled(BOOL bEnabled);
+    int Initialize();
+    int SetCamera(CAurCamera* pCamera);
 
     CCreature* m_pPlayer;                   // +4
     CAurCamera* m_pCamera;                  // +8
@@ -85,6 +87,10 @@ public:
     float GetMaxAcceleration();
     Vector GetAcceleration(const Vector& vVelocity, const Vector& vDirection);
     int ControlExplore(float fTime);
+    float GetAcceleration();
+    void Init();
+    void ResestInput();
+    void SetAcceleration(float fAcceleration);
 
     float m_fUpDown;                        // +16, the input of the frame
     float m_fLeftRight;                     // +20

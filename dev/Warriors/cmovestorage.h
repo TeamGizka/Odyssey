@@ -11,6 +11,7 @@ class CMoveStorage
 {
 public:
     CMoveStorage();
+    int CalculateDescCombo();
 
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet

@@ -65,6 +65,8 @@ public:
     CTask* GetTask(int nTask);
     void SetActive(BOOL bActive);
     BOOL IsComplete();
+    BOOL AddTask(int);
+    BOOL AddTaskList(int*, int);
     void SetOnComplete(CResRef cScript) { m_cOnComplete = cScript; }
 
     CResRef m_cOnComplete;                  // +0
@@ -106,6 +108,11 @@ public:
     BOOL IsActive();
     CTaskGroup* AddNewTaskGroup();
     CTask* AddTask(CExoLocString& lsName);
+    BOOL AddTaskGroup(int*, int);
+    BOOL AddTaskToTaskGroup(int, CTask*);
+    int GetNumTaskGroupsCompleted();
+    int GetNumTasksCompleted();
+    CTask* GetTaskByName(CExoLocString&);
     BOOL AddTaskToTaskGroup(int nTaskGroup, int nTask)
     {
         if (nTaskGroup >= m_lstTaskGroups.num)
@@ -151,6 +158,10 @@ public:
 
     static int QuestCompTimestamp(const void* pElem1, const void* pElem2);
     static int QuestCompImportance(const void* pElem1, const void* pElem2);
+    BOOL AddTask(int, CExoLocString&);
+    BOOL GetQuestComplete(CResRef&);
+    CTask* GetTaskByName(CExoLocString&);
+    void SetQuestComplete(CResRef&);
 
     CPlayerCreature* m_pPlayerCreature;     // +0
     CExoArrayList<CQuest*> m_lstSortedQuests; // +4

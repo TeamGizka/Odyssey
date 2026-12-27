@@ -360,6 +360,12 @@ public:
     void ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature);
     int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, BOOL bUnused);
     void ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature);
+    void ChargeChi(int, CCreature*);
+    int DoComboMoveLookup(unsigned long, int, int, int, int*, CPlayerCreature*);
+    BOOL DoPreBoundMove();
+    void DumpState();
+    void PrintLastFiveMoves();
+    void StopChargingChi(int, CCreature*);
 
     unsigned int m_nInput;                  // +0, the buttons held
     CSimpleMoveStorage m_cMove;             // +4, the move asked for last

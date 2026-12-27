@@ -72,6 +72,7 @@ public:
     static void ResolveKnockbackEffect(CCreature* pAttacker, CCreature* pTarget, int nAnimation, int nStyle);
     static void PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, int nAnimation, unsigned int nStyle, BOOL bUnblockable);
     static void PlayPlaceableHitSound(CCreature* pAttacker, CArtPlaceable* pPlaceable, int nAnimation, unsigned int nStyle);
+    void OutOfCombatCollisionCheck(CObjectId oidObject);
 
     CCombatCDElement m_aPlayerElements[COMBATCD_PLAYER_ENTRIES]; // +0
     CCombatCDElement m_aOtherElements[COMBATCD_OTHER_ENTRIES]; // +480

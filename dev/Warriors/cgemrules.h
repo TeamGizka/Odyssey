@@ -9,6 +9,8 @@
 
 #include "exobase.h"
 
+class CResRef;
+
 #define GEM_RECIPE_NUM_GEMS         3
 
 #define RECIPES_COLUMN_GEM1         1
@@ -24,6 +26,13 @@
 class CGemRecipe
 {
 public:
+    BOOL CheckPlayerBackpackForGems();
+    int GetGemItem2daRow();
+    CResRef GetIcon();
+    int GetPercentChanceOfCombining(int, int);
+    BOOL IsSimple();
+    BOOL UseRecipeOnPlayer();
+    BOOL UseUnknownRecipeOnPlayer(int);
     CGemRecipe()
     {
         m_nCost = 0;
@@ -54,6 +63,11 @@ public:
 
     void LoadRecipes();
     void PurgeRecipes();
+    int AddGem(int);
+    int CheckForSpecialRecipe();
+    int CheckForStandardRecipe();
+    int GetResultingGem();
+    BOOL RemoveGem(int);
 
     CExoArrayList<int> m_lSelectedGems;     // +0
     int m_nSelectedRecipe;                  // +12

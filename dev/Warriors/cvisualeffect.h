@@ -78,6 +78,18 @@ public:
     void StopVisualEffect(BOOL bRemoveAll);
     void KillVisualEffect();
     void Update();
+    void EnableHardCodedEffectShadow(int);
+    int GetHardCodedCessationLength();
+    int GetHardCodedImpactLength();
+    CGameObject* GetSourceGameObject();
+    CGameObject* GetTargetGameObject();
+    void HideVisualEffect();
+    BOOL LoadHardCodedVisualEffect();
+    BOOL LodAllowsSound();
+    void RemoveFromLodabilityTable();
+    void RestoreObjectPosition();
+    void SetEffectDone();
+    void UpdateHardCodedVisualEffect();
 
     static short m_nMotionBlurVFXCount;
 

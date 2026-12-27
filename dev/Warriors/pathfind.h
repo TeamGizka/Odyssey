@@ -48,6 +48,8 @@ public:
     ~CGridPatch();
 
     BOOL Init(int nCells, int nWidth, int nFirstCell);
+    int GetCostByPatchIndex(int);
+    void SetCostByPatchIndex(int, unsigned char);
 
     int m_nCells;                           // +0
     int m_nWidth;                           // +4
@@ -86,6 +88,8 @@ public:
         return FALSE;
     }
     int GetCost(unsigned long nCell);
+    BOOL CheckSegmentEdgeIntercept(unsigned long, Vector&, Vector&);
+    Vector GetVertexFromCenter(Vector, int);
     unsigned char GetCellCost(unsigned long nCell) { return m_pCosts[nCell]; }
     // PC 0x00475C50
     void SetAllBlocked(unsigned char nValue)
@@ -165,6 +169,7 @@ public:
     void RemoveNode(unsigned long nCell);
     CPathNode* PopNode();
     CPathNode* GetNode(unsigned long nCell);
+    void ClearList();
 
     CPathNode* m_pHead;                     // +0
     int m_nNodes;                           // +4

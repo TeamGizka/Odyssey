@@ -44,6 +44,8 @@ public:
     void CleanCombatQueue();
     int CalculateDesiredPosition(CCreature* pCreature);
     BOOL VerifyNextMovePosition(CCreature* pCreature);
+    void AddToQueue(int, int, float, Vector);
+    void RemoveElement(int);
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0
     BOOL m_bMoveExecuted;                    // +12

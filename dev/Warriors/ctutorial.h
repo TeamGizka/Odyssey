@@ -84,6 +84,9 @@ public:
     BOOL ShouldShowTutorial(unsigned int nTutorial, int* pnIndex);
     BOOL ShowTutorial(eTutorial nType, unsigned int nID, const CExoString& sConversation, const CObjectId& oidSpeaker);
     void ShowTutorialForce(eTutorial nType, unsigned int nID);
+    void ClearTutorialsOfType(eTutorial);
+    int GetIndexOfTutorial(unsigned long);
+    void ShowTutorial_FocusMode(unsigned long);
 
     static CExoArrayList<CTutorialStorage*> m_Storage;
 

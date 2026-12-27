@@ -136,6 +136,9 @@ public:
     void AddElementFireAndForget(CFloatyConfigBase& cConfig);
     unsigned int AddElementManaged(CFloatyConfigBase& cConfig);
     void PurgeAllMemory(bool bFinal);
+    BOOL AddElementManaged(CGameObject*, CExoString&, float, float);
+    void CreateFloatyTextFireAndForgetWithDuration(CGameObject*, int, int, float);
+    BOOL IsDuplicate(CFloatyConfigBase&);
 
     static CFloatyStorage* m_Managed;
     static CFloatyStorage* m_FireAndForget;

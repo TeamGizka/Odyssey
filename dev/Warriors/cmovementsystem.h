@@ -30,6 +30,10 @@ public:
     Vector ModifyVelocity(CMoveData& cMoveData);
     int MoveExplore(CMoveData& cMoveData);
     int Move(CMoveData& cMoveData);
+    void ApplyAcceleration_Standard(const Vector&, const Vector&, Vector*, Vector*, float, float);
+    void GetResultingPositionAndVelocity(CMoveData&, const Vector&, const Vector&, Vector*, Vector*);
+    BOOL IsValidMove(CMoveData&);
+    BOOL ShouldNotMoveYet(CMoveData&);
 
     int m_nReserved4;                       // +4, not named yet
 };

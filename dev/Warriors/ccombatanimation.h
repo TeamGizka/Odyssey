@@ -61,6 +61,15 @@ public:
     // PC 0x004369B0
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
     void PlayDamageAnimation(int nAnimation, int nType, BOOL bInstant, BOOL bLoop);
+    void EndCombatMovement();
+    BOOL GetBackupAnim(int, int*);
+    BOOL GetReadyAnimName(int, CExoString&);
+    BOOL GetReadyAnimSpeed(int, float*);
+    BOOL GetReadyTransTime(int, float*);
+    BOOL IsStyleEligibleForQueuing(unsigned long);
+    void PlayCombatMovement();
+    void PlayVictoryAnimation();
+    void StopBlockingAnimation(int);
 
     CCreature* m_pCreature;                 // +0
     int m_nDelayLeft;                       // +4

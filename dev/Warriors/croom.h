@@ -53,6 +53,17 @@ public:
     void CalculateBoundingData();
     void OnRoomLoadStateChange(CAurRoom* pAuroraRoom);
     void SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene);
+    void CalculateRoomBorder();
+    void ClearAmpSettings();
+    BOOL ClippedLineSegmentWalkable(const Vector& vStart, const Vector& vEnd, Vector& vClippedStart, Vector& vClippedEnd, float& fStartT, float& fEndT, int& nFace);
+    BOOL ComputeClippedLineSegment(Vector, Vector, Vector&, Vector&, int&);
+    void ComputeMeshNormals();
+    int GetAdjacentRoom(int nEdge);
+    BOOL IsUnloaded();
+    void LoadAmpFile(const CResRef&, int);
+    void PlayAnimation(unsigned short nAnimation);
+    int SetRoomAdjacency(CRoom& other, int nEdge, int nOtherEdge);
+    int WeldRoom(CRoom& other, float fTolerance);
     void SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom,
                          BOOL bCamera, BOOL bFade) const;
 

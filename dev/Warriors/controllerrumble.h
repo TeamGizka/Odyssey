@@ -4,6 +4,7 @@
 #include "exobase.h"
 
 class C2DA;
+class Vector;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CRumbleMotorData
@@ -108,6 +109,7 @@ public:
     void Disable(bool bKeepRumble);
     void PlayMovieRumblePatterns(CExoString sMovie);
     void StopMovieRumblePatterns();
+    void PerformRumbleWithCutOff(int, float, const Vector&, int);
 
     CExoArrayList<CRumblePattern> m_lPatterns;      // +0
     CExoArrayList<CRumbleInstance> m_lInstances;    // +12

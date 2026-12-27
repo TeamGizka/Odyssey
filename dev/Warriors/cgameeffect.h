@@ -117,6 +117,7 @@ public:
     BOOL HasExpiryTime() const { return (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT; }
     void SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
+    BOOL operator!=(const CGameEffect&);
 
     unsigned __int64 GetID() const { return m_nID; }
     unsigned short GetType() const { return m_nType; }

@@ -33,6 +33,7 @@ class CActionTrigger;
 class CCombatInputEventStorage
 {
 public:
+    void Reset();
     void Clear()
     {
         m_nEvent = COMBATINPUT_NO_EVENT;
@@ -74,6 +75,7 @@ public:
     void CheckYButtonPounding();
     void SetButtonActiveState(int nButton, BOOL bActive);
     int GetButtonActiveState(int nButton);
+    BOOL IsQueueEmpty();
 
     unsigned int m_nButtons;                // +0, the buttons held
     int m_nReserved4;                       // +4, not named yet

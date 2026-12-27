@@ -73,6 +73,7 @@ public:
     CTemporaryStyle* GetCurrentTransformation();
     void ClearAllTransformations(BOOL bKeepFirst);
     void AddTransformation(CTemporaryStyle* pStyle, BOOL bKeepStyle);
+    void ClearCurrentTransformation();
 
     CExoArrayList<CTemporaryStyle*> m_lTransformations; // +0
 };

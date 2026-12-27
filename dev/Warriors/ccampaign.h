@@ -216,6 +216,20 @@ public:
     BOOL ExportPlayer(CExoString& sFileName);
     void StopLastConversationVO(unsigned short nAnimation);
     int GetDialogShotConstraintMinLength();
+    void BeginLoadProgress();
+    void Clean();
+    void CutscenePropSetOrientation(CExoString&, Vector);
+    void DestroyStaticCResObjects(unsigned long);
+    void FinishedLoadProgress();
+    CExoString GetAreaNameByNumber(int);
+    CExoString GetAreaNameByTag(CExoString&);
+    unsigned short GetAreaStateByNumber(int);
+    CExoString GetAreaTagByNumber(int);
+    void PrepareSavedGameImage();
+    void Restore();
+    BOOL SaveCombatRetryToDisk(CExoString&);
+    void SetAreaNameByNumber(int, CExoString&);
+    void SetAreaStateByNumber(int, unsigned short);
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
     unsigned long GetActiveAreaIndex() { return m_oidActiveArea.GetIndex(); }
     CAurCamera* GetCamera() { return m_pCamera; }

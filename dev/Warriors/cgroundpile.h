@@ -36,6 +36,9 @@ public:
     void PickUp(CCreature* pCreature);
     void SetPositionFar(const Vector& vPosition);
     void LoadAnimBase(const CResRef& cResRef, unsigned char nType);
+    BOOL Deactivate();
+    BOOL SetAnimation(unsigned short);
+    void SetAnimationState(unsigned char);
 
     CExoString m_sModel;                    // +0
     CGameObject_Positional m_cPositional;   // +12

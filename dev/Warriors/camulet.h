@@ -38,6 +38,10 @@ public:
     void SetState(int nState);
     unsigned char GetState() { return m_nType; }
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    void AddGemEffects();
+    void CrackGem(int);
+    BOOL GetHealActive(unsigned char);
+    BOOL GetShieldActive(unsigned char);
 
     BOOL m_bActive;                                     // +4
     CGem* m_pPermanentGems[AMULET_NUM_PERMANENT_SLOTS]; // +8

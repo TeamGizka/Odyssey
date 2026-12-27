@@ -58,6 +58,9 @@ public:
     int IsValidSubAreaCombatTarget(CCreature* pTarget, BOOL bCheckArea);
     void ResolveTargettingChanges();
     void FindNewTargetForPlayer(class CPlayerCreature* pPlayer);
+    BOOL HasLockedTarget();
+    BOOL IsCombatAlly(const CObjectId&, int);
+    void SetIsPlayerTarget(BOOL bIsPlayerTarget);
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4

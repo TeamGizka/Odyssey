@@ -186,6 +186,7 @@ public:
     void CombatCameraUpdate();
     void SelectNextCombatTarget(BOOL bLeft);
     int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, BOOL bWideRange);
+    void LoadYootles(int);
     float GetStyleHealRate(unsigned int nStyle)
     {
         return m_pCombatStyles->GetStyleHealRate(nStyle);

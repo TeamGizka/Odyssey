@@ -74,6 +74,7 @@ public:
 
     int Update(float fFrameTime);
     void RemoveFromActiveAnims();
+    void Initialize();
 
     CObjectId GetObjectId() { return m_oidObject; }
 
@@ -143,6 +144,10 @@ public:
     BOOL FindRandomTwitchAnimation(CAnimation& cAnimation, int nGroupsBlocked);
     int CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimation*>& lAnimations);
     CAnimation* StoreAnimation(CAnimation& cAnimation);
+    void CleanOutObject(CObjectId oidObject);
+    int Get2DAInt(CAnimation&, int);
+    CGameObject* GetObject(CObjectId oidObject);
+    int InsertObjectID(CObjectId oidObject);
 
     static CExoArrayList<CAnimationList*> m_lAnimationLists;
     static CExoArrayList<C2DA*> m_2daArray;

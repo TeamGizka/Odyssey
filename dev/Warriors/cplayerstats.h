@@ -13,6 +13,7 @@
 class CDefeatedCreature
 {
 public:
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldINT(pStruct, m_nAppearance, "App", 0);
@@ -32,6 +33,7 @@ public:
 class CSynergyStorage
 {
 public:
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldINT(pStruct, m_nSynergy, "Syn", 0);
@@ -73,6 +75,8 @@ public:
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    int GetAdditionalRows();
+    void IncrementSynergyCounter(int);
 
     int GetNumStatEntries() { return m_lStatEntries.num; }
     int m_nKills;                                       // +0

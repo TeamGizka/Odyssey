@@ -29,6 +29,7 @@ public:
     void ProjectPointToTrackLine(Vector& vPoint, Vector& vProjected);
     void ProjectPointToCurve(Vector& vPoint, Vector& vProjected, BOOL bSearchCurves);
     void ComputeTrackDirection();
+    void Clean();
 
     Vector m_vCurves[BEZIERTRACK_MAX_CURVES][BEZIERCURVE_NUM_POINTS];   // +0
     BOOL m_bStationary;                     // +384, not named yet

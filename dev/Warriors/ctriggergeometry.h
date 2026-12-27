@@ -29,6 +29,8 @@ public:
     void RemoveFromRender();
     BOOL CalculateNearestPoint(Vector vPoint, Vector* pvNearest);
     void UpdateTriggerColor(BOOL bHilited, BOOL bDetectable, BOOL bTrap, BOOL bAreaTransition);
+    void Clean();
+    void ReverseOrder();
 
     PartTrigger* m_pPartTrigger;            // +0
     Vector* m_pVertices;                    // +4

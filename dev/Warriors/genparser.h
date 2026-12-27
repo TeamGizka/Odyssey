@@ -12,6 +12,7 @@ class CGenParser
 public:
     char* GetLine(const char* pStart, const char* pEnd, int& nLength);
     unsigned char ReadByte(const char* pStart, const char* pEnd, int& nLength);
+    void ReadFloat(const char*, const char*, int&);
 };
 
 #endif

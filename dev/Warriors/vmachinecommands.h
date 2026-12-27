@@ -1800,6 +1800,11 @@ public:
     int ExecuteCommandEndGame(int nCommandId, int nParameters);
     int ExecuteCommandAddCombatStyle(int nCommandId, int nParameters);
     int ExecuteCommandGetScoreBoardPosition(int nCommandId, int nParameters);
+    int ExecuteCommandActionInteractObject(int nCommand, int nArgs);
+    int ExecuteCommandDeactivateAllHenchmen(int, int);
+    int ExecuteCommandDeleteVar(int nCommandId, int nParameters);
+    int ExecuteCommandGetModule(int nCommand, int nArgs);
+    int ExecuteCommandGetResistanceOverride(int, int);
 };
 
 #endif

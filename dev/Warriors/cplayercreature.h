@@ -142,6 +142,7 @@ public:
     void ReAttachPlayer();
     void EndTransition();
     int CheckCombatCamera(int nType, CPlayerCreature* pPlayer);
+    void CleanCombatCameraShake();
     CCameraTransition* GetOrbitCamera() const { return m_pOrbitCamera; }
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use

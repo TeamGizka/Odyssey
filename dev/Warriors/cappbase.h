@@ -28,6 +28,7 @@ class CInputTypeManager;
 class CAttractMode;
 class CVirtualMachine;
 class CVirtualMachineCommands;
+class CCreature;
 class CAppBaseReserved
 {
 public:
@@ -106,6 +107,16 @@ public:
     void UpdateGamePaused();
     void UpdateCombatPaused();
     void HideLoad(float fTime, BOOL bFadeIn, BOOL bShowLoadScreen);
+    void ActivatePlayerCombatMode(CObjectId oidObject);
+    void Clean();
+    void CreateFakeMinigameRebootInfo(int);
+    void CreateFakeRebootInfo(int);
+    void DeactivatePlayerCombatSystems();
+    float GetObjectTimeFactor(CCreature*, CCreature*);
+    void GiveLastWorldMapDestination(CExoString*);
+    BOOL ReadContentFile(const CExoString&, unsigned char**, unsigned long&);
+    void SetupSpecialBuilds();
+    BOOL WriteCRCFile(const CExoString&, unsigned char*, unsigned long, unsigned long);
     void SetHenchmenRims(int nBaseCamp, int nState)
     {
         m_nRimBaseCamp = nBaseCamp;

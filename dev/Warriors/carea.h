@@ -187,6 +187,25 @@ public:
     int GetNumberEnvironments();
     CSoundEnvironmentTrigger* GetSoundEnvironmentTriggers(unsigned int nTrigger);
     int GetNumberEnvironmentTriggerss();
+    void ActivateAllGroundPiles(int);
+    int ApplyFireAndForgetVisualEffect(unsigned short nEffect, Vector vPosition);
+    BOOL AttachHenchmen(int);
+    void ClearFOWCell(int, int);
+    int EnableFullShadows(CObjectId oidObject);
+    void EnableFullShadowsAllCreatures();
+    int EnableHalfShadows(CObjectId oidObject);
+    int GetAllInArc(const Vector&, const Vector&, unsigned long, float, float, int, CObjectId**);
+    int GetSurfaceMaterial(Vector& vPosition);
+    static CRoom* LoadRooms(CLYT* pLayout);
+    void PCCueDeleted(void*);
+    BOOL PositionDrivable(Vector&);
+    BOOL PositionWalkable(Vector& vPosition);
+    BOOL RemoveHenchmen(int);
+    int ResolveSubAreaTransitions(const Vector&, const Vector&, CExoArrayList<CObjectId>*, CExoArrayList<CObjectId>*, int);
+    void SetAllFOWCell();
+    void SetFOWCell(int, int);
+    void SetFogOfWarDirtyRectToAll();
+    void ToggleMiniMap(int);
 
     CGameObject_VisualEffects m_cVisualEffects;     // +68
     CGameObject_AI m_cAI;                           // +88
@@ -225,25 +244,6 @@ public:
     BOOL m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
 };
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

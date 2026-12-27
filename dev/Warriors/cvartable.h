@@ -60,6 +60,7 @@ public:
     void DestroyLocation(unsigned long oidObject, unsigned short nIndex);
     void LoadVarTable(CResGFF* pRes, CResStruct* pStruct);
     void SaveVarTable(CResGFF* pRes, CResStruct* pStruct);
+    void SetObject(unsigned long, unsigned short, CObjectId&);
 };
 
 #endif

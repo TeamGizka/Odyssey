@@ -68,6 +68,12 @@ public:
     void SetParticipantsCombatAI(BOOL bEnable);
     void CalculateCombatAreaRewards();
     void DeactivateParticipantsCombat();
+    void ActivateSubCombatEndForTransformation();
+    BOOL IsPlayerInCombatArea(const CObjectId& oidObject);
+    void IterateOverParticipants();
+    void OnEnter(const CObjectId& oidObject);
+    void OnExit(const CObjectId& oidObject);
+    void TimeStop(CObjectId&, float);
 
     BOOL m_bActive;                          // +0
     BOOL m_bSubCombatActive;                 // +4
@@ -95,7 +101,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CTrigger
-//
 //  A trigger of an area (448 bytes): an outline on the walkmesh that runs
 //  scripts as objects cross it; a combat area, an area transition or a trap.
 ///////////////////////////////////////////////////////////////////////////////
@@ -164,6 +169,9 @@ public:
     BOOL GetIsDetectable();
     BOOL GetIsDisarmable();
     BOOL GetIsHenchmanData();
+    BOOL GetCanFireTrapOnObject(CObjectId oidCreatureEntered, BOOL bForceSet);
+    void SetOrientation(const Vector&);
+    void SetPosition(const Vector&);
 
     CGameObject_AI m_cAI;                   // +64
     CGameObject_Positional m_cPositional;   // +352
@@ -179,7 +187,6 @@ public:
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CTriggerList
-//
 //  The triggers an object stands in, and the combat areas among them.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -201,20 +208,13 @@ public:
     int GetCombatAreaCount(BOOL bActiveOnly);
     int GetCombatActiveAreaCount(CObjectId oidExclude);
     void TimeStopAllCombatAreas(BOOL bStop);
+    BOOL IsInCombatAreaSuspended();
     void SetOwner(const CObjectId& oidOwner) { m_oidOwner.m_nId = oidOwner.m_nId; }
     void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
 
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidOwner;                   // +12
 };
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

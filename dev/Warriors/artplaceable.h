@@ -202,6 +202,7 @@ public:
     int ToggleHexGridPatch(int nToggle);
     BOOL AllocPatches(int nPatches);
     class CGridPatch* GetPatch(int nPatch);
+    void SetOrientation(const Vector&);
 
     BOOL GetIsOpen() { return strstr(((CResFSM*)m_pResArtPlaceable)->m_cFSM.GetStateTag(m_nState), "OPEN") != NULL; }
     int GetKeyItemId() { return m_nKeyItemId; }

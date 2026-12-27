@@ -439,6 +439,8 @@ public:
     int SetAnimModBit(int, int);
     int SetJogAnimation();
     int UpdateStatusOnEffectRemoval(CGameEffect*, unsigned short);
+    void CastSpell(char*, CObjectId);
+    void PlayLoopingSound(unsigned long, int);
     BOOL PlaySoundCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags) { return m_cSoundSource.PlayCue(pCue, sCue, nFlags, -1.0f, FALSE); }
     CGameObject_Positional m_cPositional; // +64
     CGameObject_Inventory m_cInventory; // +104
@@ -646,8 +648,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
 //
 //
 //

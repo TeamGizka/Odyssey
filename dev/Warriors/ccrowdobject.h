@@ -58,6 +58,10 @@ public:
     void SetPosition(Vector vPosition);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadActionList(CResGFF* pRes, CResStruct* pStruct);
+    void Clean();
+    void CleanVisualize();
+    void Init();
+    void SetRadius(float fRadius);
 
     unsigned char m_nType;                  // +0, CROWDGOAL_TYPE_
     Vector m_vPosition;                     // +4
@@ -103,6 +107,11 @@ public:
     Vector SteerSeek();
     Vector Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrowdVehicle* pVehicles, int nVehicles, bool bThink,
                  CResCrowdObject* pRes, CCrowdObject* pCrowd, Vector vFollower);
+    void CleanVisualize();
+    void Init();
+    Vector SteerConstrain(Vector);
+    Vector SteerRandom(Vector);
+    Vector SteerWander();
 
     static float MASS;
     static float MAX_FORCE;
@@ -162,6 +171,7 @@ public:
     void UpdateVehicles(bool bThink);
     void PrintSelectedVehicle();
     void AssignVehicleActivityLevels();
+    void CleanVisualize();
 
     Vector m_vPolygon[CROWD_MAX_POINTS];    // +64
     Vector m_vCentre;                       // +136

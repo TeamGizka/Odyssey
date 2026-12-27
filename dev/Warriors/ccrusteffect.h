@@ -122,6 +122,15 @@ public:
     BOOL AddVisualEffectPositional(int nVisualEffect, int nMaterial, Vector& vPosition, Quaternion& qOrientation, BOOL bSound);
     void Activate(BOOL bRealTime);
     void Deactivate();
+    void ActivatePendingEffects(CObjectId oidObject);
+    BOOL AddVisualEffectPositional(int, int, Vector&, int);
+    CCrustEffect* CreateFireAndForget(int, Vector&, EffectLodability, int);
+    CCrustEffect* CreatePositional(int, Vector&, EffectLodability, int);
+    void FinishWithAnimation(CCrustEffect*, CExoString&, int);
+    BOOL LodAllowsSound();
+    BOOL ReattachCrustEffects(CObjectId oidObject);
+    void RemoveFromLodabilityTable();
+    void UpdateAnimationSpeeds();
 
     static int m_nNumActive;
     static CExoArrayList<CCrustEffect*> m_lstPostponedEffects;

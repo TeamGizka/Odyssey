@@ -66,6 +66,11 @@ public:
     void ResumeMovie();
     void StopMovie();
     BOOL IsMoviePlaying();
+    BOOL AdvanceFrame();
+    void Init();
+    void Mute(float);
+    void StartBlockingMovie(const CResRef&);
+    void UnMute(float);
 
     static BOOL m_bRenderedFrame;
 
