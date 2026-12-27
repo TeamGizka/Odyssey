@@ -2059,8 +2059,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
     int nPoints = m_lstControlPoints.m_nCount;
     float fStart = 0.0f;
     int nPoint = 0;
-    float fEnd = 1.0f / (float)(nPoints - 1);
-    float fStep = 1.0f / (float)(nPoints - 1);
+    float fEnd = fStart + 1.0f / (float)(nPoints - 1);
     float fPrevious = 1.0f - fBlend;
     int nParticles = (int)(magnitude(m_pTarget->GetPosition() - m_vOrigin) * m_fLightningSubDivisions);
     if (nParticles < 2)
@@ -2085,7 +2084,8 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
     {
         Vector vFirst = m_lstPreviousPoints[0] * (1.0f - fBlend) + m_lstControlPoints[0] * fBlend;
         m_lstActive[0]->m_vPosition = vFirst;
-        Vector vLast = m_lstPreviousPoints[m_lstControlPoints.m_nCount - 1] * (1.0f - fBlend) + m_lstControlPoints[m_lstControlPoints.m_nCount - 1] * fBlend;
+        Vector vLast = m_lstPreviousPoints[m_lstControlPoints.m_nCount - 1] * (1.0f - fBlend) +
+                       m_lstControlPoints[m_lstControlPoints.m_nCount - 1] * fBlend;
         m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition = vLast;
         for (i = 1; i < nParticles - 1; ++i)
         {
@@ -2094,7 +2094,7 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             {
                 ++nPoint;
                 fStart = fEnd;
-                fEnd += fStep;
+                fEnd = fStart + 1.0f / (float)(nPoints - 1);
             }
             float fTime = (fPosition - fStart) / (fEnd - fStart);
             if (fTime > 1.0f)
@@ -2107,16 +2107,21 @@ void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
             float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
             float fEndControlWeight = fInverse * fTime * fTime * 3.0f;
             float fEndWeight = fTime * fTime * fTime;
-            Vector& vPoint0Current = m_lstControlPoints[nPoint];
-            Vector& vTangent0Current = m_lstTangents[nPoint];
-            Vector& vPoint0Previous = m_lstPreviousPoints[nPoint];
-            Vector& vTangent0Previous = m_lstPreviousTangents[nPoint];
-            Vector& vPoint1Current = m_lstControlPoints[nPoint + 1];
-            Vector& vTangent1Current = m_lstTangents[nPoint + 1];
-            Vector& vPoint1Previous = m_lstPreviousPoints[nPoint + 1];
-            Vector& vTangent1Previous = m_lstPreviousTangents[nPoint + 1];
-            Vector vPosition = (vPoint0Previous * fPrevious + vPoint0Current * fBlend) * fStartWeight + ((vPoint0Previous * fPrevious + vPoint0Current * fBlend) + (vTangent0Previous * fPrevious + vTangent0Current * fBlend)) * fStartControlWeight +
-                ((vPoint1Previous * fPrevious + vPoint1Current * fBlend) - (vTangent1Previous * fPrevious + vTangent1Current * fBlend)) * fEndControlWeight + (vPoint1Previous * fPrevious + vPoint1Current * fBlend) * fEndWeight;
+            Vector& vStartPoint = m_lstControlPoints[nPoint];
+            Vector& vStartTangent = m_lstTangents[nPoint];
+            Vector& vPreviousStartPoint = m_lstPreviousPoints[nPoint];
+            Vector& vPreviousStartTangent = m_lstPreviousTangents[nPoint];
+            Vector& vEndPoint = m_lstControlPoints[nPoint + 1];
+            Vector& vEndTangent = m_lstTangents[nPoint + 1];
+            Vector& vPreviousEndPoint = m_lstPreviousPoints[nPoint + 1];
+            Vector& vPreviousEndTangent = m_lstPreviousTangents[nPoint + 1];
+            Vector vPosition =
+                (vPreviousStartPoint * fPrevious + vStartPoint * fBlend) * fStartWeight +
+                ((vPreviousStartPoint * fPrevious + vStartPoint * fBlend) +
+                 (vPreviousStartTangent * fPrevious + vStartTangent * fBlend)) * fStartControlWeight +
+                ((vPreviousEndPoint * fPrevious + vEndPoint * fBlend) -
+                 (vPreviousEndTangent * fPrevious + vEndTangent * fBlend)) * fEndControlWeight +
+                (vPreviousEndPoint * fPrevious + vEndPoint * fBlend) * fEndWeight;
             m_lstActive[i]->m_vPosition = vPosition;
         }
 
