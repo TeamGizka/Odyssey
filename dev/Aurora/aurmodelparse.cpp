@@ -458,11 +458,11 @@ void CompressQuaternionKey64Bit(List<AurGenericKey>& keys)
     }
 }
 
-static float QuaternionAngle(const Quaternion& qDelta)
-{
-    return (float)(2.0 * atan2(sqrt(qDelta.m_fX * qDelta.m_fX + qDelta.m_fY * qDelta.m_fY + qDelta.m_fZ * qDelta.m_fZ),
-                                qDelta.m_fW));
-}
+//
+//
+//
+//
+//
 // PC 0x005B7A30
 void CullUnnecessaryKeys(List<AurGenericKey>& keys)
 {
@@ -474,8 +474,8 @@ void CullUnnecessaryKeys(List<AurGenericKey>& keys)
                             keys[i].m_afValues[1], keys[i].m_afValues[2]);
         Quaternion qNext(keys[i + 1].m_afValues[3], keys[i + 1].m_afValues[0],
                          keys[i + 1].m_afValues[1], keys[i + 1].m_afValues[2]);
-        float fAngleToPrevious = QuaternionAngle(qCurrent * -qPrevious);
-        float fAngleToNext = QuaternionAngle(qNext * -qCurrent);
+        float fAngleToPrevious = (qCurrent * -qPrevious).angle();
+        float fAngleToNext = (qNext * -qCurrent).angle();
         if (fAngleToPrevious > PI)
             fAngleToPrevious -= 2.0f * PI;
         if (fAngleToNext > PI)

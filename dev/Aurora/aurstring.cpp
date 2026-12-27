@@ -19,12 +19,6 @@
 char g_szNextStringName[256] = "string0";
 int g_nStringCount;
 
-static void AlignToPixel(float& fValue)
-{
-    int nPixel;
-    roundToInt(nPixel, fValue * AURSTRING_PIXELS_PER_UNIT + (PIXEL_ALIGN_BIAS + 0.5f));
-    fValue = ((float)nPixel - PIXEL_ALIGN_BIAS) * AURSTRING_UNITS_PER_PIXEL;
-}
 
 // PC 0x00648080
 void CStringItem::SetString(char* sString, int nLength)
@@ -144,10 +138,7 @@ void StringGob::Render()
     D3DRender::Translate(m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
     Quaternion& qOrientation = m_qOrientation;
     Vector vAxis = qOrientation.axis();
-    float fAngle = 2.0f * (float)atan2(sqrt(qOrientation.m_fX * qOrientation.m_fX +
-                                             qOrientation.m_fY * qOrientation.m_fY +
-                                             qOrientation.m_fZ * qOrientation.m_fZ),
-                                        qOrientation.m_fW);
+    float fAngle = qOrientation.angle();
     D3DRender::Rotate(fAngle, vAxis.m_fX, vAxis.m_fY, vAxis.m_fZ);
 
     BOOL bLighting = D3DRender::IsEnabled(Aurora::ENABLE_LIGHTING);
@@ -168,7 +159,9 @@ void StringGob::Render()
         }
         CStringItem* pItem = m_lstStrings[nLine];
         float fOffset = (m_DisplayInfo.m_fWidth - pItem->m_fWidth) * m_fAlignment - fLastOffset;
-        AlignToPixel(fOffset);
+        int nPixel;
+        roundToInt(nPixel, fOffset * AURSTRING_PIXELS_PER_UNIT + (PIXEL_ALIGN_BIAS + 0.5f));
+        fOffset = ((float)nPixel - PIXEL_ALIGN_BIAS) * AURSTRING_UNITS_PER_PIXEL;
         D3DRender::Translate(fOffset, -pItem->m_fBaseline, 0.0f);
         fLastOffset += fOffset;
         if (pItem->m_pAttachedGob)

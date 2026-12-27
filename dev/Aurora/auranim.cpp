@@ -2714,15 +2714,15 @@ void MdlNodeAnim::ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigne
 class UVAnimVector : public F32vec4
 {
 public:
-    UVAnimVector(float f0, float f1, float f2, float f3);
+    // PC 0x005F5700
+    UVAnimVector(float f0, float f1, float f2, float f3)
+    {
+        vec = _mm_set_ps(f3, f2, f1, f0);
+    }
 };
 
-// PC 0x005F5700
-inline UVAnimVector::UVAnimVector(float f0, float f1, float f2, float f3)
-{
-    vec = _mm_set_ps(f3, f2, f1, f0);
-}
-
+//
+//
 // PC 0x0060A0B0
 void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
 {

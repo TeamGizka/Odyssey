@@ -1,5 +1,6 @@
 #ifndef MATH3D_H
 #define MATH3D_H
+#include <math.h>
 
 
 
@@ -68,7 +69,6 @@ public:
 
     float GetX() const { return m_fX; }
 
-    float GetZ() const;
     float m_fX;
     float m_fY;
     float m_fZ;
@@ -101,6 +101,10 @@ public:
                       1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
     }
     Vector axis() const;
+    float angle() const
+    {
+        return (float)(2.0 * atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW));
+    }
     Matrix getmatrix() const;
 
     Quaternion(float fW, float fX, float fY, float fZ)
@@ -187,7 +191,6 @@ Quaternion operator-(const Quaternion& quaternion);
 Quaternion operator*(const Quaternion& left, const Quaternion& right);
 Quaternion operator*(const Quaternion& quaternion, float fScale);
 Vector operator*(const Quaternion& quaternion, const Vector& vector);
-Quaternion operator+(const Quaternion& left, const Quaternion& right);
 Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition);
 Quaternion YawPitchRoll(float fYaw, float fPitch, float fRoll);
 float Roll(Quaternion quaternion);
@@ -424,7 +427,7 @@ inline Quaternion operator+(const Quaternion& left, const Quaternion& right)
     return Quaternion(left.m_fW + right.m_fW, left.m_fX + right.m_fX,
                       left.m_fY + right.m_fY, left.m_fZ + right.m_fZ);
 }
-inline float quaternionDot(const Quaternion& left, const Quaternion& right)
+inline float dot(const Quaternion& left, const Quaternion& right)
 {
     return left.m_fW * right.m_fW + left.m_fX * right.m_fX +
            left.m_fY * right.m_fY + left.m_fZ * right.m_fZ;

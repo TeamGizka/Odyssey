@@ -80,11 +80,11 @@
 // The fade of the voice over a conversation stops
 #define CONVERSATION_VO_FADE_TIME       331
 
-// A neutral faction: the neutral standard one, or none of the standard ones
-static BOOL IsNeutralFaction(int nFaction)
-{
-    return nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST;
-}
+//
+//
+//
+//
+//
 
 // PC 0x004D8F70
 CAIActionNode::CAIActionNode()

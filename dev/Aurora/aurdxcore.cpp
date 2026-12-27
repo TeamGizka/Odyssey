@@ -2323,11 +2323,11 @@ void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         cm_listViewPortStack.Add(viewport);
     }
 }
-static Matrix zrotation(float fAngle)
-{
-    return Matrix(Vector(cos(fAngle), -sin(fAngle), 0.0f), Vector(sin(fAngle), cos(fAngle), 0.0f),
-                  Vector(0.0f, 0.0f, 1.0f));
-}
+//
+//
+//
+//
+//
 // PC 0x005CFDA0
 void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& vEnd, const Vector& vColor,
                              Aurora::AuroraFillModes nFillMode)
@@ -2693,7 +2693,7 @@ extern const DWORD blendTranslationTable[];
 Vector Quaternion::axis() const
 {
     Vector vAxis(m_fX, m_fY, m_fZ);
-    float dAngle = atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW) * 2.0;
+    float dAngle = angle();
     if (AbsoluteValue(dAngle) < 1e-7)
     {
         return Vector(1.0f, 0.0f, 0.0f);

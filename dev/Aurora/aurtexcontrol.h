@@ -62,7 +62,11 @@ public:
         : TextureController(pTexture)
     {
     }
-    virtual ~LifeTextureController();
+    // PC 0x00598A60
+    virtual ~LifeTextureController()
+    {
+        delete[] m_pState;
+    }
     virtual void Control();
     virtual void Init();
 
@@ -85,7 +89,12 @@ public:
         : TextureController(pTexture)
     {
     }
-    virtual ~PerlinTextureController();
+    // PC 0x00598AE0
+    virtual ~PerlinTextureController()
+    {
+        delete[] m_pPerlinImage;
+        delete[] m_pWorkImage;
+    }
     virtual void Control();
     virtual void Init();
     // PC 0x00463310
@@ -109,7 +118,12 @@ public:
         m_pRandomImage = NULL;
         m_pChannelImage = NULL;
     }
-    virtual ~RandomTextureController();
+    // PC 0x00598B60
+    virtual ~RandomTextureController()
+    {
+        delete[] m_pRandomImage;
+        delete[] m_pChannelImage;
+    }
     virtual void Control();
     virtual void Init();
 
@@ -126,7 +140,11 @@ public:
         m_pRingImage = NULL;
         m_fAngle = 0.0f;
     }
-    virtual ~RingDistortTextureController();
+    // PC 0x00598BE0
+    virtual ~RingDistortTextureController()
+    {
+        delete[] m_pRingImage;
+    }
     virtual void Control();
     virtual void Init();
     virtual bool IsLinear()

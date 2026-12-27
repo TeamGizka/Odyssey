@@ -1629,7 +1629,7 @@ void CCrowdObject::Init()
 //
 //
 //
-inline int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }  // name inferred: no symbol in the Android or Mac builds
+int CCrowdObject::GetAppearanceType() { return ((CResCrowdObject*)m_pStaticCResObject)->m_nAppearance; }  // name inferred: no symbol in the Android or Mac builds
 // PC 0x004D7A60
 void CCrowdObject::LoadAppearance()
 {

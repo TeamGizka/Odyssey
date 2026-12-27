@@ -346,27 +346,6 @@ int g_nJoystick = -1;
 // The two triggers of the controller share one axis.
 bool bIs360Controller;
 
-// The offset in DIJOYSTATE of a setting read from the file.
-static __forceinline void StrToDIJ(const char* szSetting, int& nOffset)
-{
-    if (stricmp(szSetting, "-") == 0)
-    {
-        nOffset = -1;
-        return;
-    }
-    for (int i = 0; i < sizeof(s_aszJoystickSettings) / sizeof(s_aszJoystickSettings[0]); i++)
-    {
-        char szName[128];
-        sprintf(szName, "%s", s_aszJoystickSettings[i]);
-        if (stricmp(szSetting, szName) == 0)
-        {
-            nOffset = g_anJoystickOffsets[i];
-            return;
-        }
-    }
-    nOffset = -1;
-}
-
 // PC 0x00594170
 void InputSettings::CopyOptions(InputSettings* pSettings)
 {
@@ -878,7 +857,25 @@ void InputSettings::LoadJoystick(char* szJoystick)
         char* szSetting = SettingsSerializer::GetSetting(szJoystick, s_aszJoystickActions[nAction],
                                                          s_aszJoystickSettings[GetDIJtoSTR(g_aJoysticks[g_nJoystick].m_anSettings[nAction])],
                                                          false, false);
-        StrToDIJ(szSetting, m_anJoystick[nAction]);
+        BOOL bFound = FALSE;
+        if (stricmp(szSetting, "-") != 0)
+        {
+            for (int i = 0; i < sizeof(s_aszJoystickSettings) / sizeof(s_aszJoystickSettings[0]); i++)
+            {
+                char szName[128];
+                sprintf(szName, "%s", s_aszJoystickSettings[i]);
+                if (stricmp(szSetting, szName) == 0)
+                {
+                    m_anJoystick[nAction] = g_anJoystickOffsets[i];
+                    bFound = TRUE;
+                    break;
+                }
+            }
+        }
+        if (!bFound)
+        {
+            m_anJoystick[nAction] = -1;
+        }
     }
     m_bJoystickLoaded = TRUE;
     SaveJoystick();

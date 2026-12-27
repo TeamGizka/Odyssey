@@ -154,7 +154,7 @@ CPlayerControlCamRelative::CPlayerControlCamRelative(const CObjectId& oidPlayer,
     m_oidPlayer = oidPlayer;
 }
 
-inline float CPlayerControlCamRelative::GetMaxAcceleration()
+float CPlayerControlCamRelative::GetMaxAcceleration()
 {
     return GetPlayer() ? GetPlayer()->m_pAppearance->m_fRunAcceleration : DEFAULT_MAX_ACCELERATION;
 }

@@ -345,7 +345,7 @@ Quaternion normalize(Quaternion quaternion)
 // PC 0x005C1180
 Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
 {
-    float fDot = quaternionDot(first, second);
+    float fDot = dot(first, second);
     if (fDot < 0.0f)
     {
         first.m_fX = -first.m_fX;
