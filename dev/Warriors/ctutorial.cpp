@@ -418,7 +418,7 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
         CExoString sScript;
 
         CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
-        BOOL bLoaded = pGFF->m_bLoaded;
+        BOOL bLoaded = pGFF->GetLoaded();
         if (!bLoaded)
         {
             delete pGFF;

@@ -99,6 +99,8 @@ public:
     void InsertString(char* sString, int nLength, int nPosition);
     void DeleteChars(int nPosition, int nCount);
     void PrependString(char* sString, int nLength);
+    int GetLength() { return m_nLength; }
+    int GetVisibleLength() { return m_nVisibleLength; }
 
     char* m_sString;
     int m_nLength;

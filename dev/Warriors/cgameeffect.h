@@ -118,6 +118,7 @@ public:
     void SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
     BOOL operator!=(const CGameEffect&);
+    void SetDuration(float fDuration) { m_fDuration = fDuration; }
 
     unsigned __int64 GetID() const { return m_nID; }
     unsigned short GetType() const { return m_nType; }

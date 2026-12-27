@@ -48,7 +48,7 @@ void CPanelE3Start::UpdateMovies(float fElapsed)
     else
     {
         CGuiExtent cExtent = m_lblScreen[0].m_cExtent;
-        m_pMoviePlayer1->m_fFrameTime = fElapsed;
+        m_pMoviePlayer1->SetFrameTime(fElapsed);
         m_pMoviePlayer1->RenderFrame(TRUE, cExtent.m_nLeft, cExtent.m_nTop, cExtent.m_nWidth, cExtent.m_nHeight);
     }
 }

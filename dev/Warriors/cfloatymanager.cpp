@@ -113,7 +113,7 @@ void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
 // PC 0x00519920
 unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
 {
-    if (cConfig.m_fDuration <= 0.0f)
+    if (cConfig.GetDuration() <= 0.0f)
     {
         cConfig.m_fDuration = -1.0f;
         cConfig.m_nReserved20 = 0;

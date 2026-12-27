@@ -214,7 +214,7 @@ CGuiControl* CGuiNavigable::GetNextValidControl(int nDirection)
     CGuiControl* pControl = m_apMoveToControl[nDirection];
     while (pControl)
     {
-        if (pControl->m_bEnabled)
+        if (pControl->GetEnabled())
         {
             break;
         }
@@ -1694,7 +1694,7 @@ void CGuiScrollBar::Draw(float fElapsed)
             cArrow.m_nLeft = m_cExtent.m_nLeft;
         }
         CGuiImageParams& cParams = m_cArrow.m_cParams;
-        cParams.m_nFlipStyle = GUI_IMAGE_DRAW_STYLE_NORMAL;
+        cParams.SetFlipStyle(GUI_IMAGE_DRAW_STYLE_NORMAL);
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
     }
@@ -1703,12 +1703,12 @@ void CGuiScrollBar::Draw(float fElapsed)
         if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
             cArrow.m_nTop = m_cExtent.GetBottom() - cArrow.m_nHeight;
-            m_cArrow.m_cParams.m_nFlipStyle = GUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL;
+            m_cArrow.m_cParams.SetFlipStyle(GUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL);
         }
         else
         {
             cArrow.m_nLeft = m_cExtent.GetRight() - cArrow.m_nWidth;
-            m_cArrow.m_cParams.m_nFlipStyle = GUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL;
+            m_cArrow.m_cParams.SetFlipStyle(GUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL);
         }
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
@@ -3384,7 +3384,7 @@ void CGui3DSceneView::Draw(float fElapsed)
         m_pParent->AsCGuiPanel()->GetManager() != NULL &&
         m_pParent->AsCGuiPanel()->GetManager()->AsWarriorsManager() != NULL)
     {
-        bFrameBuffer = !m_pParent->AsCGuiPanel()->GetManager()->AsWarriorsManager()->m_bGameSceneSaved;
+        bFrameBuffer = !m_pParent->AsCGuiPanel()->GetManager()->AsWarriorsManager()->IsGameSceneSaved();
     }
     if (doframebuffer && !bFrameBuffer)
     {
@@ -3565,7 +3565,7 @@ void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
         m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
         if (bPlaySound)
         {
-            ((CGuiPanel*)m_pParent)->m_pManager->PlayGuiSound(
+            ((CGuiPanel*)m_pParent)->GetManager()->PlayGuiSound(
                 m_lItems[m_nSelectedItem]->GetFocusSound());
             OrganizeControls();
             return;

@@ -76,7 +76,7 @@ BOOL CScoreList::Load(const CResRef& cResRef, int bAscending)
     {
         delete pGFF;
         pGFF = new CResGFF(RESTYPE_GFF, "GFF ", cResRef);
-        if (!pGFF->m_bLoaded)
+        if (!pGFF->GetLoaded())
         {
             delete pGFF;
             return FALSE;
@@ -229,19 +229,19 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     int nScore;
     int bBackground;
     float fTime;
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetCExoStringEntry(nBoard, SCORE_BOARD_COLUMN_FILE, &sFile);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_FORMAT, &nFormat);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_MOVE, &nMove);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_DESCENDING, &bDescending);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_TITLE, &bTitle);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_TITLE, &nTitle);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_NAME, &bName);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_NAME, &nName);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_SCORE, &bScore);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_SCORE, &nScore);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_BACKGROUND, &bBackground);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetCExoStringEntry(nBoard, SCORE_BOARD_COLUMN_BACKGROUND, &sBackground);
-    g_pRules->m_p2DArrays->GetScoreboardTable()->GetFLOATEntry(nBoard, SCORE_BOARD_COLUMN_TIME, &fTime);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetCExoStringEntry(nBoard, SCORE_BOARD_COLUMN_FILE, &sFile);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_FORMAT, &nFormat);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_MOVE, &nMove);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_DESCENDING, &bDescending);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_TITLE, &bTitle);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_TITLE, &nTitle);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_NAME, &bName);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_NAME, &nName);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_SCORE, &bScore);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_SCORE, &nScore);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetINTEntry(nBoard, SCORE_BOARD_COLUMN_HAS_BACKGROUND, &bBackground);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetCExoStringEntry(nBoard, SCORE_BOARD_COLUMN_BACKGROUND, &sBackground);
+    g_pRules->Get2DArrays()->GetScoreboardTable()->GetFLOATEntry(nBoard, SCORE_BOARD_COLUMN_TIME, &fTime);
     CScoreList cScoreList;
     cScoreList.Load(sFile, bDescending == 0);
 

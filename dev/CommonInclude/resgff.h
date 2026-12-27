@@ -332,6 +332,7 @@ public:
     double ReadFieldDOUBLE(CResStruct* pStructure, char* szLabel, int& bSuccess, double fDefault);
     BOOL WriteFieldINT64(CResStruct* pStructure, __int64 nValue, char* szLabel);
     BOOL WriteFieldDOUBLE(CResStruct* pStructure, double fValue, char* szLabel);
+    BOOL GetLoaded() { return m_bLoaded; }
 
     static char* VERSION;
 

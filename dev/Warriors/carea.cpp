@@ -141,7 +141,7 @@ void CArea::DeallocFogOfWar()
 // PC 0x004AD3A0
 void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nArea = m_oidSelf.GetArea();
     unsigned long nObject;
     unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
@@ -1258,7 +1258,7 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
 
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pPlayer->Activate(sWaypoint);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->m_sTag, pPlayer->m_oidSelf.GetId(), TRUE);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->GetTag(), pPlayer->GetId().GetId(), TRUE);
     g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), TRUE);
     InitFogOfWar();
     m_pAreaAmbients = new CAreaAmbients(this);
@@ -1316,18 +1316,18 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
 // PC 0x004AF6A0
 void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned long nArea = m_oidSelf.GetArea();
     unsigned long nObject;
     unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
     for (nObject = 0; nObject < nObjects; nObject++)
     {
         CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE);
-        if (pObject->m_oidSelf.GetDeleted())
+        if (pObject->GetId().GetDeleted())
         {
             continue;
         }
-        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->m_sTag, pObject->m_oidSelf.m_nId, nObjects - nObject);
+        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), nObjects - nObject);
         if (pObject->AsCCreature())
         {
             if (!pObject->AsCCreature()->GetSoundSet().IsEmpty())
@@ -1337,7 +1337,7 @@ void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
             else
             {
                 CExoString sSoundSet;
-                g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+                g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
                 pObject->AsCCreature()->SoundSource_SetSoundSet(sSoundSet);
             }
         }
@@ -1354,11 +1354,11 @@ void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
     for (nObject = 0; nObject < nObjects; nObject++)
     {
         CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, FALSE);
-        if (pObject->m_oidSelf.GetDeleted())
+        if (pObject->GetId().GetDeleted())
         {
             continue;
         }
-        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->m_sTag, pObject->m_oidSelf.m_nId, nObjects - nObject);
+        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pObject->GetTag(), pObject->GetId().GetId(), nObjects - nObject);
         if (pObject->IsUpdateable())
         {
             pObject->Activate();
@@ -1380,8 +1380,8 @@ void CArea::InitFogOfWar()
     m_fFogOfWarScaleY = 0.0f;
     float fTop = 0.0f;
     float fRight = 0.0f;
-    C2DA* pWorldMapInfo = g_pRules->m_p2DArrays->GetWorldMapInfoTable();
-    CExoString sAreaTag = g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag;
+    C2DA* pWorldMapInfo = g_pRules->Get2DArrays()->GetWorldMapInfoTable();
+    CExoString sAreaTag = g_pAppBase->GetCampaign()->GetActiveArea()->GetTag();
     CExoString sTag;
     for (nRow = 0; nRow < pWorldMapInfo->GetNumRows(); nRow++)
     {
@@ -1943,7 +1943,7 @@ void CArea::PreLoadVOBanks()
     CExoString sUnused;
     CVOSoundBank* pVOSoundBank = NULL;
     CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "voperarea");
-    if (!pGFF->m_bLoaded)
+    if (!pGFF->GetLoaded())
     {
         delete pGFF;
         return;
@@ -2054,11 +2054,11 @@ void CArea::Update()
     Vector vPosition;
     if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
-        vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+        vPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
     }
     else
     {
-        vPosition = pPlayer->m_cPositional.m_vPosition;
+        vPosition = pPlayer->m_cPositional.GetPosition();
     }
     Vector vMoved;
     vMoved = m_vLastPosition - vPosition;
@@ -2079,7 +2079,7 @@ void CArea::Update()
             }
             if (m_pCurrentRoom->GetEnvironmentModel())
             {
-                Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+                Vector vCamera = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
                 m_pCurrentRoom->GetEnvironmentModel()->SetPosition(vCamera);
             }
         }
@@ -2090,7 +2090,7 @@ void CArea::Update()
 BOOL CArea::ShouldCutsceneUpdateRooms()
 {
     BOOL bUpdate = TRUE;
-    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
 
     // The cutscenes that move the camera through rooms the player is not in
@@ -2255,7 +2255,7 @@ void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
 }
 CAurCamera* CArea::RSRGetCamera()
 {
-    return g_pAppBase->GetCampaign()->m_pCamera;
+    return g_pAppBase->GetCampaign()->GetCamera();
 }
 CPlayerCreature* CArea::RSRGetPlayerCreature()
 {
@@ -2274,7 +2274,7 @@ CObjectId CArea::GetNearest(const Vector& vPosition, unsigned long nObjectType, 
 // PC 0x004AD770
 int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetAllInRange(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, ppList, TRUE, FALSE);
 }
 // PC 0x004AD7B0
@@ -2285,13 +2285,13 @@ CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int
 // PC 0x004AD810
 CGameObject* CArea::GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetFirst(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
 }
 // PC 0x004AD850
 CGameObject* CArea::GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     return pCampaign->GetNext(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
 }
 // PC 0x004B4B90
@@ -2325,7 +2325,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     Vector vCreature(0.0f, 0.0f, 0.0f);
     Vector vAway(0.0f, 0.0f, 0.0f);
     Vector vSafe(0.0f, 0.0f, 0.0f);
-    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
         return FALSE;
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     unsigned int nIterator;
@@ -2335,12 +2335,12 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
         CCreature* pCreature;
         for (pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
         {
-            if (pCreature != pMover && pCreature->IsActive() && pCreature->m_nCombatState == 0)
+            if (pCreature != pMover && pCreature->IsActive() && pCreature->GetCombatState() == 0)
             {
                 int nAction = pCreature->GetCGameObject_AI()->GetCurrentActionId();
                 if (nAction != 5 && nAction != 26 && nAction != 14)
                 {
-                    vCreature = pCreature->m_cPositional.m_vPosition;
+                    vCreature = pCreature->m_cPositional.GetPosition();
                     vEnd.m_fZ = vStart.m_fZ;
                     float fDistance = DistPointSeg(vCreature, vStart, vEnd, &vClosest);
                     float fRadius = pCreature->GetPersonalSpace() + fWidth * 1.5f;
@@ -3126,7 +3126,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
 void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
     CExoString sScript;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (nEventId == CAIMaster::EVENT_TIMED_EVENT)
     {
         CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
@@ -3140,10 +3140,10 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
     {
         CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
         EXOASSERTMSG(pEvent, "CArea::EventHandler processing an event without a CScriptEvent when one was expected.");
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_USERDEFINED)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_USERDEFINED)
         {
             int nEventNumber = pEvent->GetInteger(0);
-            GetCGameObject_AI()->m_nUserDefinedEventNumber = nEventNumber;
+            GetCGameObject_AI()->SetUserDefinedEventNumber(nEventNumber);
             CResRef* pScript = GetScript(SCRIPT_AREA_ON_USER_DEFINED);
             if (pScript)
             {
@@ -3165,7 +3165,7 @@ void CArea::EnableHalfShadowsAllCreatures()
     for (CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator); pObject;
          pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator))
     {
-        CCreatureAppearance* pAppearance = ((CCreature*)pObject)->m_pAppearance;
+        CCreatureAppearance* pAppearance = ((CCreature*)pObject)->GetAppearance();
         if (pAppearance)
         {
             pAppearance->EnableHalfShadows();
@@ -3537,19 +3537,19 @@ BOOL CArea::SaveVisibilityGraph()
         return FALSE;
     }
     CRoom* pRoom = GetRoom(m_nRoom);
-    if (pRoom == NULL || pRoom->m_pAuroraRoom == NULL)
+    if (pRoom == NULL || pRoom->GetAuroraRoom() == NULL)
     {
         return FALSE;
     }
     m_pVisibilityGraph = new CVisibilityGraph;
     m_pVisibilityGraph->m_nRoom = m_nRoom;
-    for (nRoom = 0; nRoom < pRoom->m_pAuroraRoom->m_lstVisibleRooms.m_nCount; nRoom++)
+    for (nRoom = 0; nRoom < pRoom->GetAuroraRoom()->m_lstVisibleRooms.m_nCount; nRoom++)
     {
-        m_pVisibilityGraph->m_lVisibleRooms.Add(pRoom->m_pAuroraRoom->m_lstVisibleRooms[nRoom]);
+        m_pVisibilityGraph->m_lVisibleRooms.Add(pRoom->GetAuroraRoom()->m_lstVisibleRooms[nRoom]);
     }
-    for (nRoom = 0; nRoom < pRoom->m_pAuroraRoom->m_lstWalkableRooms.m_nCount; nRoom++)
+    for (nRoom = 0; nRoom < pRoom->GetAuroraRoom()->m_lstWalkableRooms.m_nCount; nRoom++)
     {
-        m_pVisibilityGraph->m_lWalkableRooms.Add(pRoom->m_pAuroraRoom->m_lstWalkableRooms[nRoom]);
+        m_pVisibilityGraph->m_lWalkableRooms.Add(pRoom->GetAuroraRoom()->m_lstWalkableRooms[nRoom]);
     }
     return TRUE;
 }
@@ -3563,18 +3563,18 @@ BOOL CArea::RestoreVisibilityGraph()
     }
     m_nRoom = m_pVisibilityGraph->m_nRoom;
     CRoom* pRoom = GetRoom(m_nRoom);
-    CAurRoom* pAuroraRoom = pRoom ? pRoom->m_pAuroraRoom : NULL;
+    CAurRoom* pAuroraRoom = pRoom ? pRoom->GetAuroraRoom() : NULL;
     if (pAuroraRoom)
     {
-        pRoom->m_pAuroraRoom->m_lstVisibleRooms.allocate(0);
+        pRoom->GetAuroraRoom()->m_lstVisibleRooms.allocate(0);
         for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lVisibleRooms.num; nRoom++)
         {
-            pRoom->m_pAuroraRoom->m_lstVisibleRooms.Add(m_pVisibilityGraph->m_lVisibleRooms[nRoom]);
+            pRoom->GetAuroraRoom()->m_lstVisibleRooms.Add(m_pVisibilityGraph->m_lVisibleRooms[nRoom]);
         }
-        pRoom->m_pAuroraRoom->m_lstWalkableRooms.allocate(0);
+        pRoom->GetAuroraRoom()->m_lstWalkableRooms.allocate(0);
         for (nRoom = 0; nRoom < m_pVisibilityGraph->m_lWalkableRooms.num; nRoom++)
         {
-            pRoom->m_pAuroraRoom->m_lstWalkableRooms.Add(m_pVisibilityGraph->m_lWalkableRooms[nRoom]);
+            pRoom->GetAuroraRoom()->m_lstWalkableRooms.Add(m_pVisibilityGraph->m_lWalkableRooms[nRoom]);
         }
         delete m_pVisibilityGraph;
         m_pVisibilityGraph = NULL;
@@ -3787,12 +3787,12 @@ BOOL CArea::PreloadRoom(CResRef& cRoom)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CArea::PreloadRoom(): SaveVisibilityGraph() not yet Called! Danger!");
     }
     CRoom* pCurrentRoom = GetRoom(m_nRoom);
-    if (pCurrentRoom && pCurrentRoom->m_pAuroraRoom)
+    if (pCurrentRoom && pCurrentRoom->GetAuroraRoom())
     {
         for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
             if (GetRoom(nRoom) && GetRoom(nRoom)->m_cResRef == cRoom)
             {
-                pCurrentRoom->m_pAuroraRoom->m_lstVisibleRooms.AddUnique(GetRoom(nRoom)->GetAuroraRoom());
+                pCurrentRoom->GetAuroraRoom()->m_lstVisibleRooms.AddUnique(GetRoom(nRoom)->GetAuroraRoom());
                 return TRUE;
             }
     }
@@ -3806,12 +3806,12 @@ BOOL CArea::UnloadRoom(CResRef& cRoom)
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CArea::PreloadRoom(): SaveVisibilityGraph() not yet Called! Danger!");
     }
     CRoom* pCurrentRoom = GetRoom(m_nRoom);
-    if (pCurrentRoom && pCurrentRoom->m_pAuroraRoom)
+    if (pCurrentRoom && pCurrentRoom->GetAuroraRoom())
     {
         for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
             if (GetRoom(nRoom) && GetRoom(nRoom)->m_cResRef == cRoom)
             {
-                pCurrentRoom->m_pAuroraRoom->m_lstVisibleRooms.AddUnique(GetRoom(nRoom)->GetAuroraRoom());
+                pCurrentRoom->GetAuroraRoom()->m_lstVisibleRooms.AddUnique(GetRoom(nRoom)->GetAuroraRoom());
                 return TRUE;
             }
     }
@@ -3821,21 +3821,21 @@ BOOL CArea::UnloadRoom(CResRef& cRoom)
 // PC 0x004AE5D0
 BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
 {
-    C2DA* pFollowerRooms = g_pRules->m_p2DArrays->Get2DA(TWODA_FOLLOWERROOMS);
+    C2DA* pFollowerRooms = g_pRules->Get2DArrays()->Get2DA(TWODA_FOLLOWERROOMS);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer == NULL || pFollowerRooms == NULL)
     {
         return FALSE;
     }
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    if (pCampaign != NULL && pCampaign->m_nHexGridSize > 0)
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    if (pCampaign != NULL && pCampaign->GetHexGridSize() > 0)
     {
         return FALSE;
     }
 
     CExoString sPath("HD0:\\Data\\");
     sPath = sPath + "h_";
-    pCampaign = g_pAppBase->m_pCampaign;
+    pCampaign = g_pAppBase->GetCampaign();
     CCreature* pHenchman = pCampaign->GetCreature(pPlayer->GetCurrentHenchmenObjectId());
     if (pHenchman != NULL)
     {

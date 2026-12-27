@@ -1026,7 +1026,7 @@ void CAIVariantData::Free()
 // PC 0x00401190
 void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEvent)
 {
-    if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CONVERSATION)
+    if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION)
     {
         CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidCaller);
         if (pCaller && pCaller->GetCGameObject_AI())
@@ -1041,7 +1041,7 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
         }
     }
 
-    if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CONVERSATION_END)
+    if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->GetType() == SCRIPTEVENT_TYPE_CONVERSATION_END)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
         if (pObject && pObject->GetCGameObject_AI())

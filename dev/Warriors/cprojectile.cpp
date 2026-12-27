@@ -1187,7 +1187,7 @@ void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIV
     {
         CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
         EXOASSERTMSG(pEvent, "CProjectile::EventHandler is processing an event without a CScriptEvent.");
-        if (pEvent->m_nType == SCRIPTEVENT_TYPE_DESTROY)
+        if (pEvent->GetType() == SCRIPTEVENT_TYPE_DESTROY)
         {
             if (m_pAnimBase && m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
             {

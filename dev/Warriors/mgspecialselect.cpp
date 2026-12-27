@@ -397,7 +397,7 @@ void CPanelMGSpecialSelect::OnRemove(CGuiControl* pControl, long nParam)
                         m_btnSpecial[nSlot].m_cText.SetStrRef(m_btnSpecial[i].m_cText.m_cParams.m_nStrRef);
                         sIcon = m_btnSpecial[i].m_cIcon.m_cParams.m_cFillImage.GetResRefStr();
                         m_btnSpecial[nSlot].InitializeIcon(sIcon, sIcon, FALSE);
-                        m_btnSpecial[nSlot].SetUserData(m_btnSpecial[i].m_nUserData);
+                        m_btnSpecial[nSlot].SetUserData(m_btnSpecial[i].GetUserData());
                         m_bSlotUsed[nSlot] = TRUE;
                         m_btnSpecial[i].SetActive(FALSE);
                         m_btnSpecial[i].m_cText.m_cParams.SetText("");

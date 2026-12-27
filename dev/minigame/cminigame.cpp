@@ -1417,7 +1417,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
 
     CResGFF* pGFF = new CResGFF(RESTYPE_MINIGAME, "MIN ", "FlyerMinigame");
 
-    if (!pGFF->m_bLoaded)
+    if (!pGFF->GetLoaded())
     {
         EXOASSERTMSG(FALSE, "FlyerMinigame.min not found");
         delete pGFF;

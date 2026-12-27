@@ -27,7 +27,7 @@ int CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
 // PC 0x0046DF90
 BOOL CStyleStorage::GetMoveExists(int nMove)
 {
-    if (m_pMoves[nMove].m_nAnimation)
+    if (m_pMoves[nMove].GetAnimation())
     {
         return TRUE;
     }

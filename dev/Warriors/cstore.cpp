@@ -265,7 +265,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
             EXOASSERTMSG(pScriptEvent, "CStore::EventHandler processing an event without a CScriptEvent when one was expected.");
 
             CResRef* pScript;
-            switch (pScriptEvent->m_nType)
+            switch (pScriptEvent->GetType())
             {
             case SCRIPTEVENT_TYPE_OPENSTORE:
                 pScript = GetScript(SCRIPT_ONOPEN);

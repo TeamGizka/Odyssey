@@ -97,7 +97,7 @@ void CTargetingSystem::SetHasCombatCookie(CObjectId oidTarget)
             m_oidTarget = oidTarget;
             m_bCombatCookie = TRUE;
             m_nTargetType = TARGET_TYPE_MAIN;
-            m_pCreature->m_pCombatAI->m_pCombatQueue->RemoveAll();
+            m_pCreature->GetCombatAI()->GetCombatQueue()->RemoveAll();
         }
         else if (m_bCombatCookie)
         {
@@ -290,7 +290,7 @@ void CTargetingSystem::CheckCombatCookie()
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     if (m_nReserved12 && !m_nReserved20 &&
-        (m_pCreature->m_pCombatAI->m_fMinAttackRange + COMBAT_COOKIE_RANGE < m_pCreature->m_pCombatAI->m_fTargetDistance ||
+        (m_pCreature->GetCombatAI()->m_fMinAttackRange + COMBAT_COOKIE_RANGE < m_pCreature->GetCombatAI()->m_fTargetDistance ||
          m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE))
     {
         unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
@@ -319,9 +319,9 @@ void CTargetingSystem::CheckCombatCookie()
         if (pTarget)
         {
             if (m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE ||
-                m_pCreature->m_pCombatAI->m_fTargetDistance > pTarget->m_pCombatAI->m_fTargetDistance ||
+                m_pCreature->GetCombatAI()->m_fTargetDistance > pTarget->GetCombatAI()->m_fTargetDistance ||
                 m_pCreature->GetIsStunnedOrKnockedDown() == TRUE ||
-                (pTarget->m_pCombatAI->m_fMinAttackRange + COMBAT_COOKIE_RANGE > pTarget->m_pCombatAI->m_fTargetDistance &&
+                (pTarget->GetCombatAI()->m_fMinAttackRange + COMBAT_COOKIE_RANGE > pTarget->GetCombatAI()->m_fTargetDistance &&
                  !pTarget->GetStatus(STATUS_HELPLESS) && !pTarget->GetStatus(STATUS_POISON_HELPLESS)))
             {
                 SetHasCombatCookie(CObjectId());
@@ -411,23 +411,23 @@ BOOL CTargetingSystem::IsValidTargetClass(CCreature* pTarget)
 // PC 0x0046FD40
 BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond)
 {
-    if (pFirst && pSecond && pFirst->m_pTriggerList->GetCombatAreaCount(TRUE) > 0 && pSecond->m_pTriggerList->GetCombatAreaCount(TRUE) > 0)
+    if (pFirst && pSecond && pFirst->GetTriggerList()->GetCombatAreaCount(TRUE) > 0 && pSecond->GetTriggerList()->GetCombatAreaCount(TRUE) > 0)
     {
         CExoArrayList<CObjectId> lDifference;
-        CTriggerList* pFirstList = pFirst->m_pTriggerList;
-        CTriggerList* pSecondList = pSecond->m_pTriggerList;
+        CTriggerList* pFirstList = pFirst->GetTriggerList();
+        CTriggerList* pSecondList = pSecond->GetTriggerList();
         pFirstList->m_lTriggers.Difference(pSecondList->m_lTriggers, lDifference);
         for (int i = 0; i < lDifference.num; i++)
         {
-            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(lDifference[i]);
-            if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo && pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(lDifference[i]);
+            if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->GetCombatAreaInfo() && pObject->AsCTrigger()->GetCombatAreaInfo()->m_bActive)
             {
                 return FALSE;
             }
         }
         lDifference.num = 0;
-        pFirstList = pFirst->m_pTriggerList;
-        pSecondList = pSecond->m_pTriggerList;
+        pFirstList = pFirst->GetTriggerList();
+        pSecondList = pSecond->GetTriggerList();
         pSecondList->m_lTriggers.Difference(pFirstList->m_lTriggers, lDifference);
         for (int i = 0; i < lDifference.num; i++)
         {
@@ -510,7 +510,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
                 {
                     if (pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved20 == 0)
                     {
-                        pPrevious->AsCCreature()->GetTargetingSystem()->SetHasCombatCookie(m_pCreature->m_oidSelf);
+                        pPrevious->AsCCreature()->GetTargetingSystem()->SetHasCombatCookie(m_pCreature->GetId());
                     }
                     pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved12 = 0;
                 }
@@ -534,7 +534,7 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
     }
     else
     {
-        m_pCreature->m_pCombatAI->OpponentChanged();
+        m_pCreature->GetCombatAI()->OpponentChanged();
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
         if (pTarget)
         {
@@ -599,7 +599,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         BOOL bPlayerNear = FALSE;
         if (m_pCreature->m_cTargetingSystem.GetCombatTargetValidity(pPlayer, TRUE) == TARGET_VALIDITY_FRIENDLY)
         {
-            if (m_pCreature->m_pCombatAI->ThrowCoin(TARGET_ASSIST_CHANCE))
+            if (m_pCreature->GetCombatAI()->ThrowCoin(TARGET_ASSIST_CHANCE))
             {
                 CCreature* pPlayerTarget = pCampaign->GetCreature(pPlayer->GetMainCombatTarget());
                 if (pPlayerTarget && IsValidTargetClass(pPlayerTarget))
@@ -618,9 +618,9 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         }
         if (!bPlayerNear)
         {
-            for (int nArea = 0; nArea < m_pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+            for (int nArea = 0; nArea < m_pCreature->GetTriggerList()->m_lTriggers.num; nArea++)
             {
-                CTrigger* pArea = m_pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
+                CTrigger* pArea = m_pCreature->GetTriggerList()->GetCombatArea(nArea, TRUE);
                 if (pArea)
                 {
                     int nParticipants = pArea->GetCombatAreaInfo()->m_lParticipants.num;
@@ -664,7 +664,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
     }
     if (pMain)
     {
-        SetMainCombatTarget(pMain->m_oidSelf, FALSE);
+        SetMainCombatTarget(pMain->GetId(), FALSE);
         return TRUE;
     }
     if (pAssist)
@@ -672,23 +672,23 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(pAssist->m_cTargetingSystem.GetMainCombatTarget());
         if (pTarget)
         {
-            SetBackgroundCombatTarget(pTarget->m_oidSelf);
+            SetBackgroundCombatTarget(pTarget->GetId());
             return TRUE;
         }
     }
     else if (m_oidLastTarget == CObjectId::INVALID_OID && m_pCreature->IsValidCombatTarget(pPlayer))
     {
-        if (pPlayer->GetMainCombatTarget() == m_pCreature->m_oidSelf)
+        if (pPlayer->GetMainCombatTarget() == m_pCreature->GetId())
         {
-            SetMainCombatTarget(pPlayer->m_oidSelf, FALSE);
+            SetMainCombatTarget(pPlayer->GetId(), FALSE);
             return TRUE;
         }
-        SetBackgroundCombatTarget(pPlayer->m_oidSelf);
+        SetBackgroundCombatTarget(pPlayer->GetId());
         return TRUE;
     }
     else if (pBackground)
     {
-        SetBackgroundCombatTarget(pBackground->m_oidSelf);
+        SetBackgroundCombatTarget(pBackground->GetId());
         return TRUE;
     }
     else if (m_nFavoredTargetClass == TARGET_CLASS_OTHER)
@@ -759,7 +759,7 @@ int CTargetingSystem::VerifyTarget()
             return FALSE;
         }
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if ((GetMainCombatTarget() == pPlayer->m_oidSelf || GetBackgroundCombatTarget() == pPlayer->m_oidSelf) && !pPlayer->m_bTargetLock)
+        if ((GetMainCombatTarget() == pPlayer->GetId() || GetBackgroundCombatTarget() == pPlayer->GetId()) && !pPlayer->GetTargetLock())
         {
             FindNewTargetForPlayer(pPlayer);
             m_pCreature->SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
@@ -799,9 +799,9 @@ int CTargetingSystem::VerifyTarget()
             {
                 goto SelectTarget;
             }
-            if (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
+            if (pTarget->GetMainCombatTarget() != m_pCreature->GetId() &&
                 !(pTarget->AsCPlayerCreature() && pTarget->m_cTargetingSystem.m_nTargetChangeDelay > 0) &&
-                !(pTarget->AsCPlayerCreature() && !pTarget->AsCPlayerCreature()->m_bTargetLock) &&
+                !(pTarget->AsCPlayerCreature() && !pTarget->AsCPlayerCreature()->GetTargetLock()) &&
                 !(pTarget->AsCPlayerCreature() && pTarget->GetMainCombatTarget() == CObjectId::INVALID_OID))
             {
                 goto SelectTarget;
@@ -809,7 +809,7 @@ int CTargetingSystem::VerifyTarget()
         }
         else if (!m_bCombatCookie && !m_nReserved12 && m_nTargetType == TARGET_TYPE_BACKGROUND)
         {
-            if (!pTarget || (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
+            if (!pTarget || (pTarget->GetMainCombatTarget() != m_pCreature->GetId() &&
                              pTarget->m_cTargetingSystem.GetBackgroundCombatTarget() != CObjectId::INVALID_OID))
             {
                 goto SelectTarget;
@@ -818,7 +818,7 @@ int CTargetingSystem::VerifyTarget()
         if (pTarget)
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if ((pPlayer && pPlayer->GetMainCombatTarget() == m_pCreature->m_oidSelf) || m_nReserved36 > 0)
+            if ((pPlayer && pPlayer->GetMainCombatTarget() == m_pCreature->GetId()) || m_nReserved36 > 0)
             {
                 CObjectId oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
                 if (oidHenchman != CObjectId::INVALID_OID)
@@ -826,15 +826,15 @@ int CTargetingSystem::VerifyTarget()
                     if (pTarget->AsCPlayerCreature())
                     {
                         CCreature* pHenchman = g_pAppBase->GetCampaign()->GetCreature(oidHenchman);
-                        if (pHenchman && m_pCreature->m_oidLastTarget.GetId() == oidHenchman.GetId() && pHenchman->GetBackgroundCombatTarget() == m_pCreature->m_oidSelf &&
-                            m_pCreature->m_pCombatAI->ThrowCoin(TARGET_HENCHMAN_CHANCE))
+                        if (pHenchman && m_pCreature->m_oidLastTarget.GetId() == oidHenchman.GetId() && pHenchman->GetBackgroundCombatTarget() == m_pCreature->GetId() &&
+                            m_pCreature->GetCombatAI()->ThrowCoin(TARGET_HENCHMAN_CHANCE))
                         {
                             m_pCreature->SetMainCombatTarget(oidHenchman, FALSE);
                             m_nReserved36 = 1;
                             return TRUE;
                         }
                     }
-                    else if (pTarget->m_oidSelf == oidHenchman && m_nReserved36 > TARGET_HENCHMAN_UPDATES && m_pCreature->m_pCombatAI->ThrowCoin(TARGET_PLAYER_CHANCE))
+                    else if (pTarget->GetId() == oidHenchman && m_nReserved36 > TARGET_HENCHMAN_UPDATES && m_pCreature->GetCombatAI()->ThrowCoin(TARGET_PLAYER_CHANCE))
                     {
                         m_nReserved36 = 0;
                         goto SelectTarget;
@@ -852,7 +852,7 @@ SelectTarget:
     int bResult = SelectCombatTarget(TRUE);
     if (!bResult && m_oidTarget != CObjectId::INVALID_OID)
     {
-        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        m_pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
         Init(m_pCreature);
     }
     return bResult;

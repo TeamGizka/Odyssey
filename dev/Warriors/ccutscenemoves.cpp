@@ -40,13 +40,13 @@ void CCutsceneMoveSystem::ExecuteReactionParameters(CCutsceneStyleMove* pMove)
         {
             if (pMove->m_nReactionAnim == CUTSCENE_REACTION_BLOCK)
             {
-                pTarget->m_pCombatAnimation->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK_HOLD, FALSE);
-                pTarget->m_pCombatAnimation->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK, FALSE);
-                pTarget->m_pCombatAnimation->Reset(FALSE, FALSE);
+                pTarget->GetCombatAnimation()->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK_HOLD, FALSE);
+                pTarget->GetCombatAnimation()->RemoveAllOfType(COMBAT_ANIM_TYPE_BLOCK, FALSE);
+                pTarget->GetCombatAnimation()->Reset(FALSE, FALSE);
             }
             else if (pMove->m_nReactionAnim > 0 && !pMove->m_bReactionPlayed)
             {
-                pTarget->m_pCombatAnimation->PlayDamageAnimation(pMove->m_nReactionAnim, 1, FALSE, FALSE);
+                pTarget->GetCombatAnimation()->PlayDamageAnimation(pMove->m_nReactionAnim, 1, FALSE, FALSE);
             }
         }
     }
@@ -55,26 +55,26 @@ void CCutsceneMoveSystem::ExecuteReactionParameters(CCutsceneStyleMove* pMove)
 // PC 0x004517A0
 void CCutsceneMoveSystem::StartCreatureMovement(CCreature* pCreature)
 {
-    if (pCreature->m_pCombatAI->m_pCombatQueue->CalculateDesiredPosition(pCreature))
+    if (pCreature->GetCombatAI()->GetCombatQueue()->CalculateDesiredPosition(pCreature))
     {
-        pCreature->m_pCombatAI->m_bRotating = TRUE;
+        pCreature->GetCombatAI()->m_bRotating = TRUE;
     }
     else
     {
         pCreature->m_bCombatAITargetted = FALSE;
-        pCreature->m_pCombatAI->CleanMovementVariables();
+        pCreature->GetCombatAI()->CleanMovementVariables();
     }
-    pCreature->m_pCombatAI->m_pCombatQueue->RemoveAll();
+    pCreature->GetCombatAI()->GetCombatQueue()->RemoveAll();
 }
 
 // PC 0x00451800
 void CCutsceneMoveSystem::CalculateNewPosition(CCreature* pCreature, int nMoveState, Vector vPosition)
 {
     Vector vNewPosition(0.0f, 0.0f, 0.0f);
-    Vector vOrientation = pCreature->m_cPositional.m_vOrientation;
+    Vector vOrientation = pCreature->m_cPositional.GetOrientation();
     vOrientation.FastNormalize();
 
-    CCombatAI* pCombatAI = pCreature->m_pCombatAI;
+    CCombatAI* pCombatAI = pCreature->GetCombatAI();
     Vector vCurrent = pCreature->m_cPositional.m_vPosition;
     vCurrent.m_fZ = 0.0f;
     float fDistance = fastmag(vCurrent - vPosition);
@@ -90,7 +90,7 @@ void CCutsceneMoveSystem::CalculateNewPosition(CCreature* pCreature, int nMoveSt
     pCombatAI->m_nMoveState = nMoveState;
     pCombatAI->m_vMovePosition = vNewPosition;
     Vector vDesiredOrientation = vOrientation;
-    pCombatAI->m_vDesiredOrientation = vDesiredOrientation;
+    pCombatAI->SetDesiredOrientation(vDesiredOrientation);
 }
 
 // PC 0x00451A50
@@ -142,28 +142,28 @@ void CCutsceneMoveSystem::CleanCreatures()
     CCutsceneStyleMove* pMove = GetCutsceneMove(0);
     if (pMove && pMove->m_pPerformer)
     {
-        CTriggerList* pTriggerList = pMove->m_pPerformer->m_pTriggerList;
+        CTriggerList* pTriggerList = pMove->m_pPerformer->GetTriggerList();
         CTrigger* pCombatArea = pTriggerList->GetFirstCombatArea(TRUE);
         if (pCombatArea)
         {
             CObjectId oidParticipant;
-            for (int i = 0; i < pCombatArea->m_pCombatAreaInfo->m_lParticipants.num; i++)
+            for (int i = 0; i < pCombatArea->GetCombatAreaInfo()->m_lParticipants.num; i++)
             {
-                oidParticipant = pCombatArea->m_pCombatAreaInfo->GetParticipant(i);
+                oidParticipant = pCombatArea->GetCombatAreaInfo()->GetParticipant(i);
                 CCreature* pParticipant = g_pAppBase->GetCampaign()->GetCreature(oidParticipant);
                 if (pParticipant && !pParticipant->GetStatus(STATUS_STUNNED) && !pParticipant->GetStatus(STATUS_KNOCKED_DOWN))
                 {
-                    pParticipant->m_pCombatAI->Reset();
-                    pParticipant->m_pCombatAI->StopBlocking();
+                    pParticipant->GetCombatAI()->Reset();
+                    pParticipant->GetCombatAI()->StopBlocking();
                     if (pParticipant->AsCPlayerCreature())
                     {
-                        pParticipant->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                        pParticipant->GetCombatAnimation()->ResetExcludingMeta(TRUE, FALSE);
                     }
                     else
                     {
-                        pParticipant->m_pCombatAnimation->Reset(FALSE, FALSE);
+                        pParticipant->GetCombatAnimation()->Reset(FALSE, FALSE);
                     }
-                    pParticipant->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                    pParticipant->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
                 }
             }
         }
@@ -182,7 +182,7 @@ void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, in
         }
         else if (pMove->m_nReactionAnim == CUTSCENE_REACTION_BLOCK && pMove->m_pTarget)
         {
-            pMove->m_pTarget->m_pCombatAI->StopBlocking();
+            pMove->m_pTarget->GetCombatAI()->StopBlocking();
         }
         CCreature* pPerformer = pMove->m_pPerformer;
         if (pPerformer)
@@ -236,22 +236,22 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
                     cElement.m_nStyle = pTarget->GetCurrentStyle();
                     cElement.m_nStyleLevel = pTarget->GetCurrentStyleLevel();
                     cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
-                    pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                    pTarget->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
                 }
                 pPerformer->m_nCutsceneMove = nIndex;
                 pMove->m_bStarted = TRUE;
-                if ((pPerformer->m_pCombatAnimation && pPerformer->m_pCombatAnimation->IsAnimationPlaying()) ||
+                if ((pPerformer->GetCombatAnimation() && pPerformer->GetCombatAnimation()->IsAnimationPlaying()) ||
                     pPerformer->m_bCombatAITargetted)
                 {
                     pMove->m_bWaiting = TRUE;
                 }
                 else if (!bInterruptible)
                 {
-                    g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
+                    g_pAppBase->GetCombat()->GetCombatStyles()->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
                 }
                 else
                 {
-                    g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
+                    g_pAppBase->GetCombat()->GetCombatStyles()->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
                 }
             }
         }
@@ -290,18 +290,18 @@ void CCutsceneMoveSystem::SelectNextMove()
         }
         CCreature* pTarget = pMove->m_pTarget;
         if (pMove->m_pPerformer == NULL ||
-            lPerformers.Contains(pMove->m_pPerformer->m_oidSelf) || lTargets.Contains(pMove->m_pPerformer->m_oidSelf))
+            lPerformers.Contains(pMove->m_pPerformer->GetId()) || lTargets.Contains(pMove->m_pPerformer->GetId()))
         {
             break;
         }
-        if (pTarget && (lPerformers.Contains(pTarget->m_oidSelf) || lTargets.Contains(pTarget->m_oidSelf)))
+        if (pTarget && (lPerformers.Contains(pTarget->GetId()) || lTargets.Contains(pTarget->GetId())))
         {
             break;
         }
-        lPerformers.AddUnique(pMove->m_pPerformer->m_oidSelf);
+        lPerformers.AddUnique(pMove->m_pPerformer->GetId());
         if (pTarget)
         {
-            lTargets.AddUnique(pTarget->m_oidSelf);
+            lTargets.AddUnique(pTarget->GetId());
         }
         else
         {

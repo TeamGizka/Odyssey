@@ -630,7 +630,7 @@ int CCampaign::LoadJadeMaster(const CExoString& sName)
 int CCampaign::New()
 {
     CResGFF* pGFF = new CResGFF(RESTYPE_SAV, "SAV ", "save");
-    if (!pGFF->m_bLoaded)
+    if (!pGFF->GetLoaded())
     {
         m_nLoadType = CAMPAIGN_LOAD_NORMAL;
         delete pGFF;
@@ -5090,7 +5090,7 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int 
         pEffect = Create2DAEffect(n2DAEffect, g_pAppBase->GetCombat()->GetMoveEffectParameter(nAnimation, nStyle));
         if (pEffect->GetDurationType())
         {
-            pEffect->m_fDuration = g_pAppBase->GetCombat()->GetMoveEffectDuration(nAnimation, nStyle);
+            pEffect->SetDuration(g_pAppBase->GetCombat()->GetMoveEffectDuration(nAnimation, nStyle));
         }
         pEffect->m_nSpellId = nStyle;
         pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
@@ -6197,7 +6197,7 @@ BOOL CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
     {
         delete pGFF;
         pGFF = new CResGFF(RESTYPE_SAV, "SAV ", sFileName);
-        if (!pGFF->m_bLoaded)
+        if (!pGFF->GetLoaded())
         {
             delete pGFF;
             return FALSE;

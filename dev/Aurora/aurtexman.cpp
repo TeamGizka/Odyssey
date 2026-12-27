@@ -1194,7 +1194,7 @@ void AurTextureForceControllerUpdate()
     for (int i = 0; i < CAurTextureBasic::m_OrderedTextureList.GetSize(); i++)
     {
         CAurTextureBasic* pTexture = CAurTextureBasic::m_OrderedTextureList[i];
-        if (pTexture->m_bControllerDirty && pTexture->m_pController != NULL)
+        if (pTexture->m_bControllerDirty && pTexture->GetController() != NULL)
         {
             pTexture->Bind();
             pTexture->m_bControllerDirty = 0;

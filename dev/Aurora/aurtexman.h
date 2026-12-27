@@ -288,6 +288,7 @@ public:
     void DownSample();
     void GetMemoryUsage(TEXTUREMEMORYSTATS* pStats);
     void SetNewDownSampleLevel(int nLevels);
+    TextureController* GetController() { return m_pController; }
 
     static List<CAurTextureBasic*> m_OrderedTextureList;
     static List<CAurTextureBasic*> m_StaticTextureList;

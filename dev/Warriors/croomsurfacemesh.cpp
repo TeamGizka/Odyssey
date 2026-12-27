@@ -240,8 +240,8 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
              pObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator))
         {
             CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
-            if (pPlaceable->IsActive() && pPlaceable->m_pPlaceableMesh &&
-                pPlaceable->m_pPlaceableMesh->GetMeshBoundingBox(vMin, vMax))
+            if (pPlaceable->IsActive() && pPlaceable->GetSurfaceMesh() &&
+                pPlaceable->GetSurfaceMesh()->GetMeshBoundingBox(vMin, vMax))
             {
                 vMax.m_fZ += 1.0f;
                 vMin.m_fZ -= 1.0f;
@@ -253,7 +253,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
                     vMin = pPlaceable->m_pPlaceableMesh->GetActiveMesh()->WorldToLocal(vMin);
                     vMax = pPlaceable->m_pPlaceableMesh->GetActiveMesh()->WorldToLocal(vMax);
                     float fRadius = 0.5f;
-                    pPlaceable->m_pPlaceableMesh->NoNonWalkPolys(vTop, vBottom, vMin, vMax, fRadius, &s_cWalkHitInfo);
+                    pPlaceable->GetSurfaceMesh()->NoNonWalkPolys(vTop, vBottom, vMin, vMax, fRadius, &s_cWalkHitInfo);
                     if (s_cWalkHitInfo.m_nFace != -1)
                     {
                         if (nFace != -1)

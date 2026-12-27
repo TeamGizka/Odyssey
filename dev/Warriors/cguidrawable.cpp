@@ -3069,7 +3069,7 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
         CExoString sImage(sPath);
         sImage = sImage + "-a";
         if (!sLayout.ComparePrefixNoCase("aeg", 3) ||
-            g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+            g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
             g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
         }

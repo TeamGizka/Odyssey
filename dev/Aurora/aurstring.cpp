@@ -181,7 +181,7 @@ void StringGob::Render()
             g_cSavedCol = m_lstColors[nColor];
             D3DRender::SetColorv(&g_cSavedCol.m_fRed);
         }
-        m_pFont->TextOutA(pItem->m_sString, pItem->m_nVisibleLength, 0, 0);
+        m_pFont->TextOutA(pItem->m_sString, pItem->GetVisibleLength(), 0, 0);
         if (nLine == m_Caret.m_nLinePos && m_bCaretVisible)
         {
             D3DRender::PushAttrib(1);
@@ -869,7 +869,7 @@ int StringGob::UnWrapLines(int nLine)
     m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, false);
     int nNext = nLine + 1;
     if (nNext != m_lstStrings.m_nCount &&
-        m_lstStrings[nLine]->m_sString[m_lstStrings[nLine]->m_nLength + m_lstStrings[nLine]->m_nVisibleLength] != '\n')
+        m_lstStrings[nLine]->m_sString[m_lstStrings[nLine]->GetLength() + m_lstStrings[nLine]->GetVisibleLength()] != '\n')
     {
         m_lstStrings[nLine]->AppendString(m_lstStrings[nNext]->m_sString, strlen(m_lstStrings[nNext]->m_sString));
         m_lstStrings[nNext]->SetString("", 0);
@@ -913,7 +913,7 @@ bool StringGob::InsertTextAtCaret(char* sText)
             {
                 CStringItem* pItem = m_lstStrings[m_Caret.m_nLinePos];
                 int nItemLength = strlen(pItem->m_sString);
-                int nVisibleLength = pItem->m_nVisibleLength;
+                int nVisibleLength = pItem->GetVisibleLength();
                 if (nItemLength > nVisibleLength)
                 {
                     pItem->DeleteChars(nVisibleLength, nItemLength - nVisibleLength);

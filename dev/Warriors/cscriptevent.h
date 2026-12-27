@@ -63,6 +63,7 @@ public:
     float GetFloat(int nIndex);
     void SetFloat(int nIndex, float fValue);
     BOOL operator!=(const CScriptEvent&);
+    unsigned short GetType() { return m_nType; }
 
     unsigned short m_nType;                 // +0
     CExoArrayList<int> m_nParamInteger;     // +4

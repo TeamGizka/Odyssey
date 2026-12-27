@@ -847,7 +847,7 @@ CQuest* CJournal::AddQuest(CResRef& cResRef)
 {
     CResStruct cStruct;
     CResGFF* pGFF = new CResGFF(RESTYPE_QST, "QST ", cResRef);
-    if (!pGFF->m_bLoaded)
+    if (!pGFF->GetLoaded())
     {
         delete pGFF;
         return NULL;

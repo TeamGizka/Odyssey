@@ -389,7 +389,7 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
                 }
                 if (!bAdded)
                 {
-                    g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Player collision queue is full. Add more slots.\n");
+                    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Player collision queue is full. Add more slots.\n");
                     EXOWARNING(FALSE, "Player collision queue is full. Add more slots.");
                     return;
                 }
@@ -527,7 +527,7 @@ void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, in
         {
             CCombat* pCombat = g_pAppBase->GetCombat();
             CStyleTreeStorage* pStyleTree = &pCombat->m_pCombatStyles->m_cStyleTree;
-            int nBlockSound = pStyleTree->GetSharedAnimStorage()->m_nNumMoves;
+            int nBlockSound = pStyleTree->GetSharedAnimStorage()->GetNumMoves();
             int nHitSound = pCombat->GetMoveHitSound(nBlockSound, pTarget->GetCurrentStyle());
             if (g_pRules->Get2DArrays()->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
             {
@@ -601,7 +601,7 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
     if (pAttacker)
     {
         CObjectId* pTargets = NULL;
-        int nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pAttacker->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, fRange, &pTargets, TRUE);
+        int nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pAttacker->m_cPositional.GetPosition(), OBJECT_TYPE_CREATURE, fRange, &pTargets, TRUE);
         if (nTargets)
         {
             AddTargetsToList(oidAttacker, nTargets, pTargets, nAnimation, nMove, nStyle, nStyleLevel);
@@ -609,14 +609,14 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
         if (pPlayer)
         {
             Vector vDistance;
-            vDistance = pAttacker->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition;
+            vDistance = pAttacker->m_cPositional.GetPosition() - pPlayer->m_cPositional.GetPosition();
             if (vDistance * vDistance < fRangeSquared)
             {
                 AddPlayerCreatureToList(oidAttacker, nAnimation, nMove, nStyle, nStyleLevel);
             }
         }
         pTargets = NULL;
-        nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pAttacker->m_cPositional.m_vPosition, OBJECT_TYPE_PLACEABLE, fRange, &pTargets, TRUE);
+        nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pAttacker->m_cPositional.GetPosition(), OBJECT_TYPE_PLACEABLE, fRange, &pTargets, TRUE);
         if (nTargets)
         {
             AddTargetsToList(oidAttacker, nTargets, pTargets, nAnimation, nMove, nStyle, nStyleLevel);
@@ -627,7 +627,7 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
     if (pPlaceable)
     {
         CObjectId* pTargets = NULL;
-        int nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlaceable->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, fRange, &pTargets, TRUE);
+        int nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlaceable->m_cPositional.GetPosition(), OBJECT_TYPE_CREATURE, fRange, &pTargets, TRUE);
         if (nTargets)
         {
             AddTargetsToList(oidAttacker, nTargets, pTargets, nAnimation, nMove, nStyle, nStyleLevel);
@@ -635,14 +635,14 @@ void CCombatCD::CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, 
         if (pPlayer)
         {
             Vector vDistance;
-            vDistance = pPlaceable->GetPosition() - pPlayer->m_cPositional.m_vPosition;
+            vDistance = pPlaceable->GetPosition() - pPlayer->m_cPositional.GetPosition();
             if (vDistance * vDistance < fRangeSquared)
             {
                 AddPlayerCreatureToList(oidAttacker, nAnimation, nMove, nStyle, nStyleLevel);
             }
         }
         pTargets = NULL;
-        nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlaceable->m_cPositional.m_vPosition, OBJECT_TYPE_PLACEABLE, fRange, &pTargets, TRUE);
+        nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlaceable->m_cPositional.GetPosition(), OBJECT_TYPE_PLACEABLE, fRange, &pTargets, TRUE);
         if (nTargets)
         {
             AddTargetsToList(oidAttacker, nTargets, pTargets, nAnimation, nMove, nStyle, nStyleLevel);
@@ -761,7 +761,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
         BOOL bCutscene = FALSE;
         if (pAttacker->m_nCutsceneMove != -1)
         {
-            CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(pAttacker->m_nCutsceneMove);
+            CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(pAttacker->m_nCutsceneMove);
             if (pCutsceneMove && pCutsceneMove->m_nEffect >= 0)
             {
                 nEffect = pCutsceneMove->m_nEffect;
@@ -778,14 +778,14 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 if (pEffect->m_nSubType & CGameEffect::DURATION_MASK)
                 {
                     int nCutsceneMove = pAttacker->m_nCutsceneMove;
-                    pEffect->m_fDuration = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(nCutsceneMove)->m_fEffectDuration / (double)(g_pAppBase->m_fFrameTime * 1000.0f);
+                    pEffect->SetDuration(g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(nCutsceneMove)->m_fEffectDuration / (double)(g_pAppBase->m_fFrameTime * 1000.0f));
                 }
                 pEffect->m_bScripted = TRUE;
             }
             else
             {
                 pEffect = g_pAppBase->GetCampaign()->Create2DAEffectByAnimation(nAnimation, nStyle);
-                pEffect->m_fDuration = pEffect->GetDuration() + pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod;
+                pEffect->SetDuration(pEffect->GetDuration() + pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod);
             }
             pEffect->SetCreator(oidAttacker);
             pEffect->m_nEffectiveDamage = pAttacker->ModifyDamageEffectGiven(nEnergyDamage);
@@ -799,7 +799,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 pEffect->m_nSubType &= ~EFFECT_SUBTYPE_UNBLOCKABLE;
             }
             pEffect->m_nSpellId = nStyle;
-            if (pEffect->m_nType == EFFECT_TYPE_DAMAGEREACTION)
+            if (pEffect->GetType() == EFFECT_TYPE_DAMAGEREACTION)
             {
                 pEffect->SetInteger(1, nPart);
                 pEffect->SetInteger(2, bFacing);
@@ -846,7 +846,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                         pEffect->SetCreator(pTarget->GetId());
                         pEffect->m_nSubType |= EFFECT_SUBTYPE_UNBLOCKABLE;
                         pEffect->SetInteger(0, nDamage);
-                        pEffect->m_fDuration = pEffect->GetDuration() + pTarget->GetCurrentStyleDescriptor()->m_fDurationMod;
+                        pEffect->SetDuration(pEffect->GetDuration() + pTarget->GetCurrentStyleDescriptor()->m_fDurationMod);
                         pAttacker->ApplyEffect(pEffect, FALSE, FALSE);
 
                         int nVisualEffect = 0;
@@ -879,7 +879,7 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                         pViral->GetINTEntry(nVirus, "ContagiousParameter", &nContagiousParameter);
                         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nContagiousEffect, nContagiousParameter);
                         pEffect->SetCreator(pAttacker->GetId());
-                        pEffect->m_fDuration = pEffect->GetDuration() + pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod;
+                        pEffect->SetDuration(pEffect->GetDuration() + pAttacker->GetCurrentStyleDescriptor()->m_fDurationMod);
                         pTarget->ApplyEffect(pEffect, FALSE, FALSE);
                     }
                 }
@@ -914,9 +914,9 @@ void CCombatCD::ApplyAllDamageEffectsWork(const CObjectId& oidAttacker, const CO
                 pTarget->ApplyEffect(pEffect, FALSE, FALSE);
             }
 
-            if (pAttacker->GetStatus(STATUS_CHI_MODE) && nAnimation >= g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves)
+            if (pAttacker->GetStatus(STATUS_CHI_MODE) && nAnimation >= g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->GetNumMoves())
             {
-                int nChiCost = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleGroup(nStyle)->m_nChargeQuanta;
+                int nChiCost = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleGroup(nStyle)->m_nChargeQuanta;
                 if (nChiCost > 0 && pAttacker->GetChi() > 0)
                 {
                     CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYCHI, -nChiCost);
@@ -1047,11 +1047,11 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
             const CCdParallelogram* pParallelogram = pLozenge->GetParallelogram();
             cParallelogram = *pParallelogram;
             AurDrawLine(vIntersection, cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1)));
-            fFacing = normalize(pAttacker->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition) * pTarget->m_cPositional.m_vOrientation;
+            fFacing = normalize(pAttacker->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition()) * pTarget->m_cPositional.GetOrientation();
         }
         else
         {
-            fFacing = normalize(pAttacker->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition) * pTarget->m_cPositional.m_vOrientation;
+            fFacing = normalize(pAttacker->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition()) * pTarget->m_cPositional.GetOrientation();
         }
         if (fFacing > 0.0f && fFacing < 1.0f)
         {
@@ -1126,7 +1126,7 @@ void CCombatCD::ResolvePendingPlayerCollisions()
                 }
                 else if (pTarget->AsCArtPlaceable())
                 {
-                    CCdTree* pTargetTree = pTarget->AsCArtPlaceable()->m_pCdTree;
+                    CCdTree* pTargetTree = pTarget->AsCArtPlaceable()->GetCdTree();
                     if (pTargetTree)
                     {
                         CCombat* pCombat = g_pAppBase->GetCombat();
@@ -1141,7 +1141,7 @@ void CCombatCD::ResolvePendingPlayerCollisions()
                                     if (CEffectLodManager::AllowDustpuffs())
                                     {
                                         vPosition = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList()[j]->m_vIntersectionPoint;
-                                        vPosition = vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
+                                        vPosition = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().ydir() * DUST_PUFF_OFFSET;
                                         g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
                                         PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aPlayerElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
                                     }
@@ -1149,7 +1149,7 @@ void CCombatCD::ResolvePendingPlayerCollisions()
                                     {
                                         CScriptEvent* pScriptEvent = new CScriptEvent();
                                         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
-                                        pScriptEvent->SetObjectID(0, pAttacker->GetId().m_nId);
+                                        pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
                                         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
                                     }
                                     break;
@@ -1233,15 +1233,15 @@ void CCombatCD::ResolvePendingCreatureCollisions()
                             {
                                 if ((1 << j) & nHit)
                                 {
-                                    PartCollision** ppParts = pTarget->AsCArtPlaceable()->GetCdTree()->m_ppParts;
+                                    PartCollision** ppParts = pTarget->AsCArtPlaceable()->GetCdTree()->GetPartList();
                                     vPosition = ppParts[j]->m_vIntersectionPoint;
-                                    vPosition = vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetOrientation().ydir() * DUST_PUFF_OFFSET;
+                                    vPosition = vPosition - g_pAppBase->GetCampaign()->GetCamera()->GetOrientation().ydir() * DUST_PUFF_OFFSET;
                                     g_pAppBase->GetCampaign()->GetActiveArea()->VisualEffect_CreateInArea(VISUALEFFECT_DUST_PUFF, TRUE, (EffectLodability)1, vPosition, 0, 0);
                                     PlayPlaceableHitSound(pAttacker->AsCCreature(), pTarget->AsCArtPlaceable(), m_aOtherElements[i].m_nAnimation, pAttacker->AsCCreature()->GetCurrentStyle());
 
                                     CScriptEvent* pScriptEvent = new CScriptEvent();
                                     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ATTACKED;
-                                    pScriptEvent->SetObjectID(0, pAttacker->GetId().m_nId);
+                                    pScriptEvent->SetObjectID(0, pAttacker->GetId().GetId());
                                     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pAttacker->GetId(), pTarget->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
                                     break;
                                 }
