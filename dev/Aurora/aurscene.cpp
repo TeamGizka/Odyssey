@@ -1429,16 +1429,14 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     if (fRadius == 0.0f)
         return;
     if (fRadius > SHADOW_FADE_MAXIMUM_RADIUS)
-    {
         bFade = false;
-    }
     else
     {
-
-        float fSquare = fRadius * fRadius - (light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ) * (light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
-        if (fSquare < 0.0f)
-            fSquare = 0.0f;
-        fRadius = sqrtf(fSquare);
+        float fHeight = light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ;
+        float fRadiusSquared = fRadius * fRadius - fHeight * fHeight;
+        if (fRadiusSquared < 0.0f)
+            fRadiusSquared = 0.0f;
+        fRadius = sqrtf(fRadiusSquared);
     }
     static unsigned long renderListToken = D3DRender::RequestPool(0, 16 * sizeof(RenderVertexVC), 2, 0x11, &renderListToken);
     float fAlpha = fOpacity * SHADOW_OPACITY_SCALE;
@@ -1456,9 +1454,11 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         if (light.m_fShadowRadius > 0.0f)
             fShadowRadius = light.m_fShadowRadius;
         D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.5f, fShadowRadius);
-        Vector vLight = -CurrentCamera->m_qOrientation * (light.m_vWorldPosition - CurrentCamera->m_vPosition);
+        Camera* pCamera = CurrentCamera;
+        Vector vLight = -pCamera->m_qOrientation * (light.m_vWorldPosition - pCamera->m_vPosition);
         D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
-        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME]->Enable();
+        VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME];
+        pProgram->Enable();
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 1.0f / 255.0f, 0.0f);
         D3DRender::SetVertexShaderConstant(16, 0.0f, 0.0f, 1.0f, 0.0f);
@@ -1468,11 +1468,10 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         ProjectDynamicShadow(pGob, &light);
         D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
         D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
-
-        D3DRender::SetStencilFunc(Aurora::CMP_LESS, (1 << (nStencil - 1)) - 1, 0xFFFFFFFF);
+        int nReference = (1 << (nStencil - 1)) - 1;
+        D3DRender::SetStencilFunc(Aurora::CMP_LESS, nReference, 0xFFFFFFFF);
         D3DRender::SetStencilMask(0);
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
-
         Vector vMinimum(0.0f, 0.0f, 0.0f);
         Vector vMaximum(0.0f, 0.0f, 0.0f);
         pGob->GetLooseBoundingBox(vMinimum, vMaximum);
@@ -1484,7 +1483,8 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fX = vPosition.m_fX - light.m_vWorldPosition.m_fX;
         float fY = vPosition.m_fY - light.m_vWorldPosition.m_fY;
         float fLightHeight = -(vPosition.m_fZ - light.m_vWorldPosition.m_fZ);
-        float fDistance = sqrtf((double)(fX * fX + fY * fY));
+        float fDistanceSquared = fX * fX + fY * fY;
+        float fDistance = sqrtf((double)fDistanceSquared);
         float fInverse = 1.0f / fDistance;
         Vector vDirection(fInverse * fX, fInverse * fY, 0.0f);
         Vector vAcross(vDirection.m_fY, -vDirection.m_fX, 0.0f);
@@ -1495,7 +1495,6 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fGap = fDistance - fWidth;
         if (0.0f > fGap)
             fGap = 0.0f;
-
         // The quads are the dark core of the shadow and its soft edges.
         RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
         float fHalfWidth = fWidth * 0.5f;
@@ -1510,8 +1509,9 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         *(Vector*)pVertices[1].position = *(Vector*)pVertices[0].position + vDirection * (fFadeStart + fHalfWidth);
         pVertices[1].color = nEdgeColor;
         *(Vector*)pVertices[2].position = *(Vector*)pVertices[0].position - vAcross * 0.25f;
+        float fCoreAlpha = fAlpha - (fGap - fHalfWidth) * fFadePerMeter;
         DWORD nCoreColor = (int)(fBlue * 255.0f) | (((int)(fGreen * 255.0f) |
-                           (((int)(fRed * 255.0f) | ((int)((fAlpha - (fGap - fHalfWidth) * fFadePerMeter) * 255.0f) << 8)) << 8)) << 8);
+                           (((int)(fRed * 255.0f) | ((int)(fCoreAlpha * 255.0f) << 8)) << 8)) << 8);
         pVertices[2].color = nCoreColor;
         *(Vector*)pVertices[3].position = *(Vector*)pVertices[1].position - vAcross * 0.25f;
         pVertices[3].color = nCoreColor;
