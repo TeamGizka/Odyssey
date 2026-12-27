@@ -372,29 +372,29 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
     PartEmitter* pEmitter2 = *(PartEmitter**)pSecond;
     float fDistance1;
     float fDistance2;
-    bool bSameObject;
-    if (pEmitter1->m_pAurObject && pEmitter1->m_pAurObject == pEmitter2->m_pAurObject)
+    bool bSameObject = pEmitter1->m_pAurObject && pEmitter1->m_pAurObject == pEmitter2->m_pAurObject;
+    if (!bSameObject)
     {
-        bSameObject = true;
-    }
-    else
-    {
-        bSameObject = false;
         Vector vPosition1;
         if (pEmitter1->m_pAurObject)
-        {
             vPosition1 = pEmitter1->m_pAurObject->m_vPosition;
-        }
         else
-        {
             vPosition1 = pEmitter1->m_vPosition;
-        }
-        Vector vPosition2 = pEmitter2->m_pAurObject ? pEmitter2->m_pAurObject->m_vPosition : pEmitter2->m_vPosition;
-        Vector vOffset1 = vPosition1 - CurrentCamera->m_vPosition;
-        Vector vOffset2 = vPosition2 - CurrentCamera->m_vPosition;
+        Vector vPosition2;
+        if (pEmitter2->m_pAurObject)
+            vPosition2 = pEmitter2->m_pAurObject->m_vPosition;
+        else
+            vPosition2 = pEmitter2->m_vPosition;
+        vPosition1.m_fX -= CurrentCamera->m_vPosition.m_fX;
+        vPosition1.m_fY -= CurrentCamera->m_vPosition.m_fY;
+        vPosition1.m_fZ -= CurrentCamera->m_vPosition.m_fZ;
+        vPosition2.m_fX -= CurrentCamera->m_vPosition.m_fX;
+        vPosition2.m_fY -= CurrentCamera->m_vPosition.m_fY;
+        vPosition2.m_fZ -= CurrentCamera->m_vPosition.m_fZ;
         Vector vForward = -CurrentCamera->m_qOrientation.zdir();
-        fDistance1 = (float)fabs((double)(vForward * vOffset1));
-        fDistance2 = (float)fabs(vForward * vOffset2);
+        fDistance1 = fabsf(vForward * vPosition1);
+        fDistance2 = fabsf(vForward * vPosition2);
+
         int nDistance1 = (int)(fDistance1 * 0.5f);
         int nDistance2 = (int)(fDistance2 * 0.5f);
         if (nDistance1 != nDistance2)
