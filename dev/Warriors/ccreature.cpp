@@ -120,7 +120,7 @@ extern bool g_bLeavingCombat;
 #define MAX_OVERRIDE_MATERIAL           5
 #define SAFE_LOCATION_RANGE             1000.0f
 #define HEIGHT_INVALID                  -9.0f
-
+static inline void SetVector(Vector& vResult, const float& fX, const float& fY, const float& fZ) { vResult.m_fX = fX; vResult.m_fY = fY; vResult.m_fZ = fZ; }
 // The parts of a creature model with a material of their own
 #define LOCAL_MATERIAL_BODY             0
 #define LOCAL_MATERIAL_HEAD             1
@@ -1142,8 +1142,8 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
     if (IsNan(vOrient))
     {
         EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
-        vOrient.m_fX = 0.0f;
-        vOrient.m_fY = 1.0f;
+        SetVector(vOrient, 0.0f, 1.0f, 0.0f);
+        //
     }
     m_fReserved1908 = fSpeed;
     vOrient.m_fZ = 0.0f;
@@ -1778,7 +1778,7 @@ void CCreature::Activate()
         if (pPlayer && pPlayer->m_nRoom == -1)
         {
             pPlayer->DetermineRoom();
-            bOtherRoom = pPlayer->m_nRoom != GetRoom();
+            bOtherRoom = pPlayer->GetRoom() != GetRoom();
         }
         if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) && m_nRoom < 0 && bOtherRoom)
         {
@@ -1793,14 +1793,14 @@ void CCreature::Activate()
     LoadAnimBase("", ANIMBASE_MODEL_HEAD);
     GetAppearance()->CreateBodyAppearance(GetAppearanceType());
     GetAppearance()->CreateHeadAppearance(GetHeadType(), FALSE);
-    m_pAppearance->m_pAnimBase->CAnimBase::SetDecalTint(GetDecalTint());
-    m_pAppearance->m_pAnimBase->SetDecalTint(GetDecalTint());
+    const Vector& vBodyTint = GetDecalTint();
+    GetAppearance()->m_pAnimBase->CAnimBase::SetDecalTint(vBodyTint);
+    const Vector& vHeadTint = GetDecalTint();
+    GetAppearance()->m_pAnimBase->SetDecalTint(vHeadTint);
     GetAppearance()->InitShadowSets(GetAppearanceType());
     GetAppearance()->CreateSpawnCrust(GetAppearanceType());
-    SetOverrideBodyMaterial(GetOverrideBody());
+    SetOverrideBodyMaterial(m_nOverrideBody);
     SetOverrideHeadMaterial(m_nOverrideHead);
-//
-//
 //
 //
 //
@@ -1909,8 +1909,9 @@ void CCreature::Activate()
     {
         m_fPersonalSpace = 0.5f;
     }
+    CCreatureAppearance* pAppearance = GetAppearance();
     float fPersonalSpace = m_fPersonalSpace;
-    GetAppearance()->GetAnimBase()->m_pModel->SetPersonalSpace(fPersonalSpace);
+    pAppearance->GetAnimBase()->m_pModel->SetPersonalSpace(fPersonalSpace);
 
     if (PlayAnimationBySpeed(0, 2))
     {
@@ -1971,12 +1972,12 @@ void CCreature::Activate()
         m_cAnimationController.SetAnimation(m_nReserved1848, 1.0f, 2050, 0.0f, NULL);
     }
 
-    float fScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY));
-    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(fScale * m_fReserved1860, true);
+    float fBodyScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY));
+    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(fBodyScale * m_fReserved1860, true);
     if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
     {
-        fScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD));
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(fScale * m_fReserved1860, true);
+        float fHeadScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD));
+        GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(fHeadScale * m_fReserved1860, true);
     }
     if (m_fIlluminationDuration > 0.0f)
     {
@@ -2012,7 +2013,6 @@ void CCreature::Activate()
 
 //
 
-//
 //
 //
 //
