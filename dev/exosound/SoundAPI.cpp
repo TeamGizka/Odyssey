@@ -2449,9 +2449,9 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
             {
                 if (g_bNoSound != TRUE)
                     delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
-                pSample->m_ppBuffers = NULL;
                 DSoundPrint("\t\tDSERROR! Unable to load Streaming WAV file %s!\r\n", szFile);
                 LeaveCriticalSection(&s_cCriticalSection);
                 s_nLoadSoundDelay = 0;
@@ -2470,9 +2470,9 @@ unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, 
             {
                 if (g_bNoSound != TRUE)
                     delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
                 pSample->m_nNumBuffers = 0;
                 pSample->m_nFlags = 0;
-                pSample->m_ppBuffers = NULL;
                 DSoundPrint("SoundAPI: Opening OGG stream failed on file(%s).\r\n", szFile);
                 LeaveCriticalSection(&s_cCriticalSection);
                 s_nLoadSoundDelay = 0;
