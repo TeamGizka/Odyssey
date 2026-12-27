@@ -2250,9 +2250,11 @@ void LightningEmitter::Update(float fTimeStep)
         {
             for (int i = 0; i < m_lstControlPoints.m_nCount; ++i)
             {
-                m_lstControlPoints[i] = qRotation * (m_lstControlPoints[i] - m_vStart) + m_vOrigin;
+                Vector vPoint = qRotation * (m_lstControlPoints[i] - m_vStart) + m_vOrigin;
+                m_lstControlPoints[i] = vPoint;
                 m_lstTangents[i] = qRotation * m_lstTangents[i];
-                m_lstPreviousPoints[i] = qRotation * (m_lstPreviousPoints[i] - m_vStart) + m_vOrigin;
+                Vector vPreviousPoint = qRotation * (m_lstPreviousPoints[i] - m_vStart) + m_vOrigin;
+                m_lstPreviousPoints[i] = vPreviousPoint;
                 m_lstPreviousTangents[i] = qRotation * m_lstPreviousTangents[i];
             }
             for (int i = 0; i < m_lstActive.m_nCount; ++i)
