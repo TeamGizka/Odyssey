@@ -686,6 +686,9 @@ Failed:
             CExoString sSaveName;
             sSaveName.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
             sSaveName = g_pExoBase->GetExoAliasList()->ResolveFileName(sSaveName, RESTYPE_INVALID, FALSE);
+            // [INFERRED] A dead debug line: the image's exception map keeps two nested strings here, the words are not known
+            if (FALSE)
+                OutputDebugString((CExoString("PlayGame: next area from ") + sSaveName).CStr());
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
             pRebootInfo->SetSaveName(sSaveName);
             pRebootInfo->m_nBuildType = E3;
