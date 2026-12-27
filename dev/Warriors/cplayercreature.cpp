@@ -1195,12 +1195,12 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
     {
         m_pCamTransitionManager = new CCamTransitionManager(this);
     }
-    m_pCamTransitionManager->m_bReserved13 = true;
-    m_pCamTransitionManager->m_bReserved14 = true;
+    GetCamTransitionManager()->m_bReserved13 = true;
+    GetCamTransitionManager()->m_bReserved14 = true;
     if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
     {
         m_nReserved4480 = TRUE;
-        m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+        GetCamTransitionManager()->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
     }
     BOOL bVisibility = FALSE;
     m_nRoom = -1;
