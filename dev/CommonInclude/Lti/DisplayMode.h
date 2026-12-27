@@ -4,17 +4,17 @@
 #include <d3d9.h>
 #include "linklist2.h"
 
-// What a surface format of a display mode can be used for
-#define SURFACE_FORMAT_RGB              0x001
-#define SURFACE_FORMAT_ALPHA            0x002
-#define SURFACE_FORMAT_DEPTH            0x004
-#define SURFACE_FORMAT_STENCIL          0x008
-#define SURFACE_FORMAT_DEPTHSTENCIL     0x200
-#define SURFACE_FORMAT_TEXTURE          0x400
-#define SURFACE_FORMAT_RENDERTARGET     0x800
+// What a pixel format of a display mode can be used for
+#define PIXEL_FORMAT_RGB                0x001
+#define PIXEL_FORMAT_ALPHA              0x002
+#define PIXEL_FORMAT_DEPTH              0x004
+#define PIXEL_FORMAT_STENCIL            0x008
+#define PIXEL_FORMAT_DEPTHSTENCIL       0x200
+#define PIXEL_FORMAT_TEXTURE            0x400
+#define PIXEL_FORMAT_RENDERTARGET       0x800
 
 // A texture or depth format of a display mode (28 bytes).
-class SurfaceFormat : public LinkList2<SurfaceFormat>
+class PixelFormat : public LinkList2<PixelFormat>
 {
 public:
     D3DFORMAT m_eFormat;                    // +16
@@ -44,9 +44,39 @@ public:
     static BYTE rgb_bpp(D3DFORMAT eFormat);
     static BYTE alpha_bpp(D3DFORMAT eFormat);
     static BYTE bpp(D3DFORMAT eFormat);
+    static BYTE depth_bpp(D3DFORMAT eFormat);
+    static BYTE stencil_bpp(D3DFORMAT eFormat);
 
     MultiSampleType* GetMultiSampleType(UINT nType);
-    SurfaceFormat* GetBestStencilFormat();
+    PixelFormat* GetBestStencilFormat();
+    UINT GetDepthTextureCount();
+    UINT GetStencilFormatCount();
+    UINT GetTexRenderCount();
+    bool IsTexRenderFormat(D3DFORMAT eFormat);
+    PixelFormat* GetBestDepthFormat();
+    PixelFormat* GetBestDepthTexture();
+    PixelFormat* GetBestTexFormat();
+    PixelFormat* GetBestTexRender();
+    MultiSampleType* GetBestMultiSampleType();
+    PixelFormat* GetWorstDepthFormat();
+    PixelFormat* GetWorstDepthTexture();
+    PixelFormat* GetWorstStencilFormat();
+    PixelFormat* GetWorstTexFormat();
+    PixelFormat* GetWorstTexRender();
+    PixelFormat* GetNextDepthFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetNextDepthStencilFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetNextDepthTexture(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetNextStencilFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetNextTexFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetNextTexRender(PixelFormat* pFormat, bool bWrap);
+    MultiSampleType* GetNextMultiSampleType(MultiSampleType* pType, bool bWrap);
+    PixelFormat* GetPrevDepthFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetPrevDepthStencilFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetPrevDepthTexture(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetPrevStencilFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetPrevTexFormat(PixelFormat* pFormat, bool bWrap);
+    PixelFormat* GetPrevTexRender(PixelFormat* pFormat, bool bWrap);
+    MultiSampleType* GetPrevMultiSampleType(MultiSampleType* pType, bool bWrap);
     UINT GetWidth() { return m_nWidth; }
     UINT GetHeight() { return m_nHeight; }
     UINT GetBitsPerPixel() { return m_nBitsPerPixel; }
@@ -59,9 +89,9 @@ public:
     UINT m_nBitsPerPixel;                   // +28
     UINT m_nMode;                           // +32
     UINT m_nRefreshRate;                    // +36
-    SurfaceFormat* m_pDepthFormats;         // +40
+    PixelFormat* m_pDepthFormats;           // +40
     UINT m_nDepthFormats;                   // +44
-    SurfaceFormat* m_pTextureFormats;       // +48
+    PixelFormat* m_pTextureFormats;         // +48
     UINT m_nTextureFormats;                 // +52
     MultiSampleType* m_pMultiSampleTypes;   // +56
     UINT m_nMultiSampleTypes;               // +60

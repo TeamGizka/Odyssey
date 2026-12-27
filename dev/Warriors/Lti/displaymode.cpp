@@ -91,7 +91,7 @@ BYTE DisplayMode::alpha_bpp(D3DFORMAT eFormat)
 }
 
 // The depth and the stencil bits of a depth format
-inline BYTE depth_bpp(D3DFORMAT eFormat)
+inline BYTE DisplayMode::depth_bpp(D3DFORMAT eFormat)
 {
     switch (eFormat)
     {
@@ -111,7 +111,7 @@ inline BYTE depth_bpp(D3DFORMAT eFormat)
     }
 }
 
-inline BYTE stencil_bpp(D3DFORMAT eFormat)
+inline BYTE DisplayMode::stencil_bpp(D3DFORMAT eFormat)
 {
     switch (eFormat)
     {
@@ -165,12 +165,12 @@ MultiSampleType* DisplayMode::GetMultiSampleType(UINT nType)
 }
 
 // PC 0x00593180
-SurfaceFormat* DisplayMode::GetBestStencilFormat()
+PixelFormat* DisplayMode::GetBestStencilFormat()
 {
-    SurfaceFormat* pBest = NULL;
-    for (SurfaceFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
+    PixelFormat* pBest = NULL;
+    for (PixelFormat* pFormat = m_pDepthFormats; pFormat; pFormat = pFormat->m_pNext)
     {
-        if (pFormat->m_dwFlags & SURFACE_FORMAT_STENCIL)
+        if (pFormat->m_dwFlags & PIXEL_FORMAT_STENCIL)
             pBest = pFormat;
     }
     return pBest;
@@ -188,15 +188,15 @@ void DisplayMode::computeTextureFormats(int nAdapter)
         {
             bool bTarget = RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE,
                                                                  s_aeColorFormats[i]) == D3D_OK;
-            SurfaceFormat* pFormat = new SurfaceFormat;
+            PixelFormat* pFormat = new PixelFormat;
             pFormat->m_eFormat = s_aeColorFormats[i];
             pFormat->m_nRgbBits = rgb_bpp(s_aeColorFormats[i]);
             pFormat->m_nAlphaBits = alpha_bpp(s_aeColorFormats[i]);
             pFormat->m_nDepthBits = 0;
             pFormat->m_nStencilBits = 0;
-            pFormat->m_dwFlags = SURFACE_FORMAT_TEXTURE | SURFACE_FORMAT_ALPHA | SURFACE_FORMAT_RGB;
+            pFormat->m_dwFlags = PIXEL_FORMAT_TEXTURE | PIXEL_FORMAT_ALPHA | PIXEL_FORMAT_RGB;
             if (bTarget)
-                pFormat->m_dwFlags |= SURFACE_FORMAT_RENDERTARGET;
+                pFormat->m_dwFlags |= PIXEL_FORMAT_RENDERTARGET;
             pFormat->InsertHead(&m_pTextureFormats);
             m_nTextureFormats++;
         }
@@ -216,17 +216,17 @@ void DisplayMode::computeDepthFormats(int nAdapter)
         {
             bool bTexture = RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE,
                                                                   s_aeDepthFormats[i]) == D3D_OK;
-            SurfaceFormat* pFormat = new SurfaceFormat;
+            PixelFormat* pFormat = new PixelFormat;
             pFormat->m_nRgbBits = 0;
             pFormat->m_nAlphaBits = 0;
             pFormat->m_nDepthBits = depth_bpp(s_aeDepthFormats[i]);
             pFormat->m_nStencilBits = stencil_bpp(s_aeDepthFormats[i]);
             pFormat->m_eFormat = s_aeDepthFormats[i];
-            pFormat->m_dwFlags = SURFACE_FORMAT_DEPTHSTENCIL | SURFACE_FORMAT_DEPTH;
+            pFormat->m_dwFlags = PIXEL_FORMAT_DEPTHSTENCIL | PIXEL_FORMAT_DEPTH;
             if (pFormat->m_nStencilBits > 0)
-                pFormat->m_dwFlags |= SURFACE_FORMAT_STENCIL;
+                pFormat->m_dwFlags |= PIXEL_FORMAT_STENCIL;
             if (bTexture)
-                pFormat->m_dwFlags |= SURFACE_FORMAT_TEXTURE;
+                pFormat->m_dwFlags |= PIXEL_FORMAT_TEXTURE;
             pFormat->InsertTail(&m_pDepthFormats);
             m_nDepthFormats++;
         }
