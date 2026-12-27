@@ -2065,7 +2065,7 @@ void CCrowdObject::SetRandomSpawnPoint()
                 if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid())
                 {
                     Vector vCell = vPoint;
-                    nCost = g_pAppBase->m_pCampaign->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vCell.m_fX, vCell.m_fY, FALSE));
+                    nCost = g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vCell.m_fX, vCell.m_fY, FALSE));
                 }
                 if (nCost == GRID_COST_NOT_WALKABLE)
                 {
