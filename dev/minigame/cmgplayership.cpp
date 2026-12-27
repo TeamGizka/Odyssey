@@ -603,7 +603,7 @@ void CMGPlayerShip::Activate()
 
     m_cReserved540.Stop(TRUE);
     m_cEngineSound.Stop(TRUE);
-    g_pExoSound->Play3DCue(&m_cEngineSound, m_sEngineSound, m_pModel->GetPosition(), 0xFFFFFFFF);
+    g_pExoSound->Play3DCue(&m_cEngineSound, m_sEngineSound, m_pModel->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
     m_nState = MGOBJECT_STATE_SPAWNING;
     m_fRoll = 0.0f;
     m_fPitch = 0.0f;
@@ -656,7 +656,7 @@ void CMGPlayerShip::PowerUp(unsigned int nType)
         m_nLives++;
     }
 
-    g_pExoSound->Play3DOneShotCue("mg_pickup1", m_pModel->GetPosition(), 0xFFFFFFFF);
+    g_pExoSound->Play3DOneShotCue("mg_pickup1", m_pModel->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
     UpdateHealth();
 }
 

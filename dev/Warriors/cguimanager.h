@@ -9,8 +9,24 @@
 //  The interface screens: the manager is declared with the panels in cgui.h.
 ///////////////////////////////////////////////////////////////////////////////
 
-#define GUI_SOUND_HEAL_DENIED   13
-#define GUI_SOUND_MONEY         16
+// Rows of guisounds.2da
+#define GUI_SOUND_A_BUTTON              0
+#define GUI_SOUND_B_BUTTON              1
+#define GUI_SOUND_START_BUTTON          2
+#define GUI_SOUND_BACK_BUTTON           3
+#define GUI_SOUND_THUMBSTICK_SCROLLING  4
+#define GUI_SOUND_TRIGGER               5
+#define GUI_SOUND_ERROR                 6
+#define GUI_SOUND_STYLE_SCROLLING       7
+#define GUI_SOUND_STYLE_SELECT          8
+#define GUI_SOUND_JOURNAL_UPDATE        9
+#define GUI_SOUND_JOURNAL_DONE          10
+#define GUI_SOUND_START                 11
+#define GUI_SOUND_VOLUME_SLIDERS        12
+#define GUI_SOUND_HEAL_DENIED           13
+#define GUI_SOUND_GEM_REMOVED           14
+#define GUI_SOUND_GEM_EQUIPPED          15
+#define GUI_SOUND_MONEY                 16
 
 class CPanelModelView;
 class CPanelCharacterSelect;

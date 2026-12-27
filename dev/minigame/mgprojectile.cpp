@@ -66,7 +66,7 @@ int CMGProjectile::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam,
         m_fAcceleration = pParams->m_fAcceleration;
         m_pParams = pParams;
         m_pModel->SetObjectScale(pParams->m_fScale, true);
-        g_pExoSound->Play3DOneShotCue(m_sFireSound, vPosition, 0xFFFFFFFF);
+        g_pExoSound->Play3DOneShotCue(m_sFireSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
         nResult = 1;
     }
     else

@@ -1182,7 +1182,7 @@ void CPanelCharacterModelSelect::OnUp(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 && m_nStep == CUSTOM_STEP_STATS)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
         switch (m_nCurrentStat)
         {
             case CUSTOM_STAT_BODY:
@@ -1206,7 +1206,7 @@ void CPanelCharacterModelSelect::OnDown(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1 && m_nStep == CUSTOM_STEP_STATS)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
         switch (m_nCurrentStat)
         {
             case CUSTOM_STAT_BODY:
@@ -1387,7 +1387,7 @@ void CPanelCharacterModelSelect::OnBackButton(CGuiControl* pControl, long nParam
 {
     if (nParam > 0)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         switch (m_nStep)
         {
             case CUSTOM_STEP_STATS:
@@ -1415,7 +1415,7 @@ void CPanelCharacterModelSelect::OnSelectButton(CGuiControl* pControl, long nPar
 {
     if (nParam > 0)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(0);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
         switch (m_nStep)
         {
             case CUSTOM_STEP_STATS:
@@ -1462,11 +1462,11 @@ void CPanelCharacterModelSelect::OnLeft(CGuiControl* pControl, long nParam)
         switch (m_nStep)
         {
             case CUSTOM_STEP_STATS:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
                 SetStat(m_nCurrentStat, -1);
                 break;
             case CUSTOM_STEP_STYLE:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
                 SetStyle(-1, FALSE);
                 break;
         }
@@ -1481,11 +1481,11 @@ void CPanelCharacterModelSelect::OnRight(CGuiControl* pControl, long nParam)
         switch (m_nStep)
         {
             case CUSTOM_STEP_STATS:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
                 SetStat(m_nCurrentStat, 1);
                 break;
             case CUSTOM_STEP_STYLE:
-                g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+                g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
                 SetStyle(1, FALSE);
                 break;
         }

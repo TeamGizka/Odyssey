@@ -154,13 +154,13 @@ int CMGObjManager::LoadEnemyParams(C2DA* pModels)
                 {
                     CMGEnemyParams* pParams = &m_pEnemyParams[nRow];
 
-                    bResult = pEnemies->GetCExoStringEntry(nRow, 1, &pParams->m_sModel) &&
-                              pEnemies->GetINTEntry(nRow, 2, &pParams->m_nOrientation) &&
-                              pEnemies->GetINTEntry(nRow, 3, &pParams->m_nHitPoints) &&
-                              pEnemies->GetINTEntry(nRow, 4, &pParams->m_nHitDamage) &&
-                              pEnemies->GetINTEntry(nRow, 5, &pParams->m_nPrimaryWeapon) &&
-                              pEnemies->GetINTEntry(nRow, 6, &pParams->m_nSecondaryWeapon) &&
-                              pEnemies->GetCExoStringEntry(nRow, 7, &pParams->m_sDeathSound);
+                    bResult = pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_MODEL_NAME, &pParams->m_sModel) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_INVERT_MODEL, &pParams->m_nOrientation) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_MAX_DAMAGE, &pParams->m_nHitPoints) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_INFLICT_DAMAGE, &pParams->m_nHitDamage) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_PRIMARY_WEAPON, &pParams->m_nPrimaryWeapon) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_SECONDARY_WEAPON, &pParams->m_nSecondaryWeapon) &&
+                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_DIE_SOUND, &pParams->m_sDeathSound);
 
                     if (pParams->m_sDeathSound == "*")
                     {
@@ -168,10 +168,10 @@ int CMGObjManager::LoadEnemyParams(C2DA* pModels)
                     }
 
                     bResult = bResult &&
-                              pEnemies->GetINTEntry(nRow, 8, &pParams->m_nScorePoints) &&
-                              pEnemies->GetINTEntry(nRow, 9, &pParams->m_nAllegiancePoints) &&
-                              pEnemies->GetCExoStringEntry(nRow, 10, &pParams->m_sExplosion) &&
-                              pEnemies->GetCExoStringEntry(nRow, 11, &pParams->m_sAmbientSound);
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_SCORE_POINTS, &pParams->m_nScorePoints) &&
+                              pEnemies->GetINTEntry(nRow, MGENEMIES_COLUMN_ALLEGIANCE_POINTS, &pParams->m_nAllegiancePoints) &&
+                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_EXPL_MATERIAL, &pParams->m_sExplosion) &&
+                              pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ENGINE_SOUND, &pParams->m_sAmbientSound);
 
                     if (pParams->m_sAmbientSound == "*")
                     {
@@ -180,7 +180,7 @@ int CMGObjManager::LoadEnemyParams(C2DA* pModels)
 
                     CExoString sElement;
 
-                    bResult = bResult && pEnemies->GetCExoStringEntry(nRow, 12, &sElement);
+                    bResult = bResult && pEnemies->GetCExoStringEntry(nRow, MGENEMIES_COLUMN_ELEMENT, &sElement);
 
                     if (sElement == s_asElementNames[0])
                     {
@@ -253,8 +253,8 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
                     int nEntry;
 
                     pParams->m_bSpread = FALSE;
-                    pWeapons->GetCExoStringEntry(nRow, 2, &pParams->m_sModel);
-                    bResult = pWeapons->GetCExoStringEntry(nRow, 1, &sEntry);
+                    pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_MODEL_NAME, &pParams->m_sModel);
+                    bResult = pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_CLASS, &sEntry);
 
                     if (bResult)
                     {
@@ -326,21 +326,21 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
                     }
 
                     bResult = bResult &&
-                              pWeapons->GetFLOATEntry(nRow, 3, &pParams->m_fFireRate) &&
-                              pWeapons->GetINTEntry(nRow, 4, &pParams->m_nPositionType) &&
-                              pWeapons->GetFLOATEntry(nRow, 5, &pParams->m_fDuration) &&
-                              pWeapons->GetFLOATEntry(nRow, 6, &pParams->m_fAcceleration) &&
-                              pWeapons->GetFLOATEntry(nRow, 7, &pParams->m_fSpeed) &&
-                              pWeapons->GetINTEntry(nRow, 8, &pParams->m_nHitPoints) &&
-                              pWeapons->GetINTEntry(nRow, 9, &pParams->m_nHitDamage) &&
-                              pWeapons->GetCExoStringEntry(nRow, 10, &pParams->m_sFireSound);
+                              pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_MAX_RATE_OF_FIRE, &pParams->m_fFireRate) &&
+                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_RAPID_FIRE, &pParams->m_nPositionType) &&
+                              pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_PARAM1, &pParams->m_fDuration) &&
+                              pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_PARAM2, &pParams->m_fAcceleration) &&
+                              pWeapons->GetFLOATEntry(nRow, MGWEAPONS_COLUMN_SPEED, &pParams->m_fSpeed) &&
+                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_MAX_DAMAGE, &pParams->m_nHitPoints) &&
+                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_INFLICT_DAMAGE, &pParams->m_nHitDamage) &&
+                              pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_LAUNCH_SOUND, &pParams->m_sFireSound);
 
                     if (pParams->m_sFireSound == "*")
                     {
                         pParams->m_sFireSound = "";
                     }
 
-                    bResult = bResult && pWeapons->GetCExoStringEntry(nRow, 11, &pParams->m_sDeathSound);
+                    bResult = bResult && pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_DIE_SOUND, &pParams->m_sDeathSound);
 
                     if (pParams->m_sDeathSound == "*")
                     {
@@ -348,20 +348,20 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
                     }
 
                     bResult = bResult &&
-                              pWeapons->GetCExoStringEntry(nRow, 12, &pParams->m_sExplosion) &&
-                              pWeapons->GetINTEntry(nRow, 13, &pParams->m_nScorePoints) &&
-                              pWeapons->GetCExoStringEntry(nRow, 14, &pParams->m_sIcon) &&
-                              pWeapons->GetINTEntry(nRow, 17, &pParams->m_nChiCost);
+                              pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_EXPLOSION_MODE, &pParams->m_sExplosion) &&
+                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_SCORE_POINTS, &pParams->m_nScorePoints) &&
+                              pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_EXPL_TYPE, &pParams->m_sIcon) &&
+                              pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_CHI_COST, &pParams->m_nChiCost);
 
                     nEntry = -1;
-                    bResult = bResult && pWeapons->GetINTEntry(nRow, 16, &nEntry);
+                    bResult = bResult && pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_NAME_STRREF, &nEntry);
                     pParams->m_nColumn16 = nEntry;
 
-                    bResult = bResult && pWeapons->GetCExoStringEntry(nRow, 18, &sEntry);
+                    bResult = bResult && pWeapons->GetCExoStringEntry(nRow, MGWEAPONS_COLUMN_ICON, &sEntry);
                     pParams->m_cResRef = CResRef(sEntry);
 
                     nEntry = -1;
-                    bResult = bResult && pWeapons->GetINTEntry(nRow, 19, &nEntry);
+                    bResult = bResult && pWeapons->GetINTEntry(nRow, MGWEAPONS_COLUMN_DESC_STRREF, &nEntry);
                     pParams->m_nColumn19 = nEntry;
 
                     int nModel = FindModel(pParams->m_sModel, pModels);
@@ -1673,7 +1673,7 @@ CMGProjectile* CMGObjManager::AddFreeze(int nWeapon, Vector& vPosition, int nTea
     if (!g_pMiniGame->m_bFrozen)
     {
         g_pMiniGame->SetFreezeDuration(m_pWeaponParams[nWeapon].m_fDuration);
-        g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, vPosition, 0xFFFFFFFF);
+        g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
     }
 
     return NULL;
@@ -1699,7 +1699,7 @@ void CMGObjManager::HealthDrain(CMGPlayerShip* pShip, int nWeapon)
     } while (pEnemy != NULL);
 
     pShip->TakeDamage(-(nNumHit * m_pWeaponParams[nWeapon].m_nHitDamage));
-    g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, pShip->GetPosition(), 0xFFFFFFFF);
+    g_pExoSound->Play3DOneShotCue(m_pWeaponParams[nWeapon].m_sFireSound, pShip->GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
 }
 
 // PC 0x006901B0

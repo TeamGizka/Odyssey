@@ -3,6 +3,49 @@
 
 #include "exobase.h"
 
+// Columns of a style's animation table (*as.2da)
+#define STYLEANIM_COLUMN_ANIM                       1
+#define STYLEANIM_COLUMN_ANIM_SPEED                 2
+#define STYLEANIM_COLUMN_MIN_RANGE                  3
+#define STYLEANIM_COLUMN_MAX_RANGE                  4
+#define STYLEANIM_COLUMN_HDAMAGE                    5
+#define STYLEANIM_COLUMN_CDAMAGE                    6
+#define STYLEANIM_COLUMN_FDAMAGE                    7
+#define STYLEANIM_COLUMN_DDAMAGE                    8
+#define STYLEANIM_COLUMN_EDAMAGE                    9
+#define STYLEANIM_COLUMN_SWING_SOUND                10
+#define STYLEANIM_COLUMN_HIT_SOUND                  11
+#define STYLEANIM_COLUMN_ACTIVE_PARTS               12
+#define STYLEANIM_COLUMN_AI_MOVE_TYPE               13
+#define STYLEANIM_COLUMN_CONTINUE_ANIM              14
+#define STYLEANIM_COLUMN_REFRACT_TIME               15
+#define STYLEANIM_COLUMN_TIME_BUFFER                16
+#define STYLEANIM_COLUMN_SPELL_ID                   17
+#define STYLEANIM_COLUMN_IMPACT_SCRIPT              18
+#define STYLEANIM_COLUMN_EFFECT_ID                  19
+#define STYLEANIM_COLUMN_EFFECT_DURATION            20
+#define STYLEANIM_COLUMN_EFFECT_PARAMETER           21
+#define STYLEANIM_COLUMN_IMPACT_VISUAL_EFFECT_ID    22
+#define STYLEANIM_COLUMN_IMPACT_VISUAL_VFX_ID       23
+#define STYLEANIM_COLUMN_MOVE_VISUAL_EFFECT_ID      24
+#define STYLEANIM_COLUMN_UNBLOCKABLE                25
+#define STYLEANIM_COLUMN_WEAPON_STREAK              26
+#define STYLEANIM_COLUMN_TRANS_TIME                 27
+#define STYLEANIM_COLUMN_BLEND_TYPE                 28
+#define STYLEANIM_COLUMN_START_FRAME                29
+#define STYLEANIM_COLUMN_GRAB_SUCCESS               30
+#define STYLEANIM_COLUMN_GRAB_FAIL                  31
+#define STYLEANIM_COLUMN_GRAB_MONSTER               32
+#define STYLEANIM_COLUMN_THROWN_ANIM                33
+#define STYLEANIM_COLUMN_SYNERGY_PRESTATE           34
+#define STYLEANIM_COLUMN_SYNERGY_START              35
+#define STYLEANIM_COLUMN_SYNERGY_DURATION           36
+#define STYLEANIM_COLUMN_SYNERGY_EFFECT             37
+#define STYLEANIM_COLUMN_PLAY_FULL_SPEED            38
+#define STYLEANIM_COLUMN_CAMERA_BEHAVIOR            39
+#define STYLEANIM_COLUMN_KNOCKDOWN_AVAILABLE        40
+#define STYLEANIM_COLUMN_KNOCKBACK_EFFECT           41
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CAnimMoveStorage
 //

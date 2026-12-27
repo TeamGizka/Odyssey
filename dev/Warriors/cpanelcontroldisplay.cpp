@@ -1428,7 +1428,7 @@ void CPanelControlDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->PlayGuiSound(1);
+        m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
@@ -1667,7 +1667,7 @@ void CPanelControlDisplay::OnOk(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 && (m_nShowMode == CONTROL_MODE_SELECT || m_nShowMode == CONTROL_MODE_START))
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         ConfirmSaveChanges(NULL, 0);
     }
 }
@@ -3204,7 +3204,7 @@ void CPanelControllerDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
     {
         if (pControl->AsListBox() == NULL)
         {
-            m_pManager->AsWarriorsManager()->PlayGuiSound(1);
+            m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONTROLLER_DISPLAY);
             g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
             if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
@@ -3477,7 +3477,7 @@ void CPanelControllerDisplay::OnOk(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 && (m_nShowMode == CONTROL_MODE_SELECT || m_nShowMode == CONTROL_MODE_START))
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         if (m_bJoystickLoaded)
         {
             ConfirmSaveChanges(NULL, 0);

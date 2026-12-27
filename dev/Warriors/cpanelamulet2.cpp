@@ -44,8 +44,8 @@
 #define STRREF_HELP_NONE            130138
 #define STRREF_HELP_STATS_BACK      130071
 
-#define GUI_SOUND_GEM_REMOVED       14
-#define GUI_SOUND_GEM_EQUIPPED      15
+
+
 
 #define AMULET_NUM_BUTTONS          4
 

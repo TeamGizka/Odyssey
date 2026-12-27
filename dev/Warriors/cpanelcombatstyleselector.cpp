@@ -713,7 +713,7 @@ void CPanelCombatStyleSelector1::OnRight(CGuiControl* pControl, long nParam)
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_RIGHT] == -1)
                 {
-                    m_pManager->PlayGuiSound(GUI_SOUND_DENIED);
+                    m_pManager->PlayGuiSound(GUI_SOUND_ERROR);
                 }
                 else
                 {
@@ -746,7 +746,7 @@ void CPanelCombatStyleSelector1::OnLeftWork(CGuiControl* pControl, long nParam, 
         {
             if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_LEFT] == -1)
             {
-                m_pManager->PlayGuiSound(GUI_SOUND_DENIED);
+                m_pManager->PlayGuiSound(GUI_SOUND_ERROR);
             }
             else
             {
@@ -785,7 +785,7 @@ void CPanelCombatStyleSelector1::OnUp(CGuiControl* pControl, long nParam)
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_UP] == -1)
                 {
-                    m_pManager->PlayGuiSound(GUI_SOUND_DENIED);
+                    m_pManager->PlayGuiSound(GUI_SOUND_ERROR);
                 }
                 else
                 {
@@ -825,7 +825,7 @@ void CPanelCombatStyleSelector1::OnDown(CGuiControl* pControl, long nParam)
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[STYLE_DIRECTION_DOWN] == -1)
                 {
-                    m_pManager->PlayGuiSound(GUI_SOUND_DENIED);
+                    m_pManager->PlayGuiSound(GUI_SOUND_ERROR);
                 }
                 else
                 {
@@ -865,7 +865,7 @@ void CPanelCombatStyleSelector1::OnStyleKey(CGuiControl* pControl, long nParam)
             {
                 if (pPlayer->m_cStyleMapping.m_anStyle[m_nDirection] == -1)
                 {
-                    m_pManager->PlayGuiSound(GUI_SOUND_DENIED);
+                    m_pManager->PlayGuiSound(GUI_SOUND_ERROR);
                 }
                 else
                 {

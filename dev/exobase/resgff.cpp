@@ -2379,7 +2379,7 @@ BOOL CResGFF::AddList(CResList* pList, CResStruct* pStructure, char* szLabel)
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 15);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_LIST);
     if (pField == NULL)
     {
         return FALSE;
@@ -2476,7 +2476,7 @@ BOOL CResGFF::AddStructToStruct(CResStruct* pNewStruct, CResStruct* pParent,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pParent, szLabel, FIELD_STRUCT);
+    CResGFFField* pField = AddField(pParent, szLabel, GFF_FIELD_TYPE_STRUCT);
     if (pField == NULL)
     {
         return FALSE;
@@ -2619,7 +2619,7 @@ BOOL CResGFF::WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, FIELD_BYTE);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_BYTE);
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = nValue;
@@ -2641,7 +2641,7 @@ BOOL CResGFF::WriteFieldCHAR(CResStruct* pStructure, char cValue, char* szLabel)
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 1);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_CHAR);
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = cValue;
@@ -2664,7 +2664,7 @@ BOOL CResGFF::WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 2);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_WORD);
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = wValue;
@@ -2687,7 +2687,7 @@ BOOL CResGFF::WriteFieldDWORD(CResStruct* pStructure, unsigned int lValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, FIELD_DWORD);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_DWORD);
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = lValue;
@@ -2709,7 +2709,7 @@ BOOL CResGFF::WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel)
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, FIELD_INT);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_INT);
     if (pField != NULL)
     {
         pField->m_nDataOrDataOffset = nValue;
@@ -2732,7 +2732,7 @@ BOOL CResGFF::WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 6);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_DWORD64);
     if (pField == NULL)
     {
         return FALSE;
@@ -2763,7 +2763,7 @@ BOOL CResGFF::WriteFieldFLOAT(CResStruct* pStructure, float fValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, FIELD_FLOAT);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_FLOAT);
     if (pField != NULL)
     {
         pField->m_fFloat = fValue;
@@ -2786,7 +2786,7 @@ BOOL CResGFF::WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 11);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_CRESREF);
     if (pField == NULL)
     {
         return FALSE;
@@ -2830,7 +2830,7 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 10);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_CEXOSTRING);
     if (pField == NULL)
     {
         return FALSE;
@@ -2870,7 +2870,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     {
         InitializeForWriting();
     }
-    CResGFFField* pField = AddField(pStructure, szLabel, 18);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_STRREF);
     if (pField == NULL)
     {
         return FALSE;
@@ -2918,7 +2918,7 @@ BOOL CResGFF::WriteFieldVOID(CResStruct* pStructure, const void* pData,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 13);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_VOID);
     if (pField == NULL)
     {
         return FALSE;
@@ -2950,7 +2950,7 @@ BOOL CResGFF::WriteFieldQuaternion(CResStruct* pStructure,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 16);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_ORIENTATION);
     if (pField == NULL)
     {
         return FALSE;
@@ -2981,7 +2981,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
         InitializeForWriting();
     }
 
-    CResGFFField* pField = AddField(pStructure, szLabel, 17);
+    CResGFFField* pField = AddField(pStructure, szLabel, GFF_FIELD_TYPE_VECTOR);
     if (pField == NULL)
     {
         return FALSE;

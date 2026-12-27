@@ -1,6 +1,23 @@
 #ifndef __RESGFF_H__
 #define __RESGFF_H__
 
+// The type of a field
+#define GFF_FIELD_TYPE_BYTE             0
+#define GFF_FIELD_TYPE_CHAR             1
+#define GFF_FIELD_TYPE_WORD             2
+#define GFF_FIELD_TYPE_DWORD            4
+#define GFF_FIELD_TYPE_INT              5
+#define GFF_FIELD_TYPE_DWORD64          6
+#define GFF_FIELD_TYPE_FLOAT            8
+#define GFF_FIELD_TYPE_CEXOSTRING       10
+#define GFF_FIELD_TYPE_CRESREF          11
+#define GFF_FIELD_TYPE_VOID             13
+#define GFF_FIELD_TYPE_STRUCT           14
+#define GFF_FIELD_TYPE_LIST             15
+#define GFF_FIELD_TYPE_ORIENTATION      16
+#define GFF_FIELD_TYPE_VECTOR           17
+#define GFF_FIELD_TYPE_STRREF           18
+
 class CExoFile;
 class CExoLocString;
 class CResRef;

@@ -69,9 +69,9 @@ int CRoomSurfaceMesh::SaveBinaryMesh(const CExoString& sFileName)
 }
 
 // PC 0x00469390
-int CRoomSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
+BOOL CRoomSurfaceMesh::LoadMeshText(unsigned char* pData, unsigned int nDataSize)
 {
-    return 1;
+    return TRUE;
 }
 
 // PC 0x004693A0
@@ -90,7 +90,7 @@ CRoomSurfaceMeshHitInfo::CRoomSurfaceMeshHitInfo(unsigned int nMask, Requirement
 }
 
 // PC 0x00469400
-int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
     CHitInfo cHitInfo(0, 0);
     cHitInfo.m_bIgnoreCutSceneObjects = 1;
@@ -115,7 +115,7 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
         PartAABB* pWalkMesh = m_pAurRoom->m_pWalkMesh;
         if (!pWalkMesh)
         {
-            return 0;
+            return FALSE;
         }
         vStart = WorldToLocal(vStart);
         vEnd = WorldToLocal(vEnd);
@@ -126,7 +126,7 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
             hitInfo.m_vHitPosition = LocalToWorld(vHit);
             hitInfo.m_nHitFace = cHitInfo.m_nOutputType;
             hitInfo.m_nHitMaterialMask = cHitInfo.m_nOutputMaterial;
-            return 1;
+            return TRUE;
         }
 
         vStart += Vector(0.00070710678f, 0.00070710678f, 0.0f);
@@ -137,10 +137,10 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
             hitInfo.m_vHitPosition = LocalToWorld(vHit);
             hitInfo.m_nHitFace = cHitInfo.m_nOutputType;
             hitInfo.m_nHitMaterialMask = cHitInfo.m_nOutputMaterial;
-            return 1;
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // PC 0x00469690
@@ -161,7 +161,7 @@ int CRoomSurfaceMesh::GetSurfaceMaterial(Vector vPosition)
 }
 
 // PC 0x00469780
-int CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
+BOOL CRoomSurfaceMesh::CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo)
 {
     return CheckAABBAll(vStart, vEnd, hitInfo);
 }

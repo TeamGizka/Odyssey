@@ -174,7 +174,7 @@ void CPanelOptions::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS);
         if (g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
         {
@@ -810,7 +810,7 @@ void CPanelOptionsAudio::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->PlayGuiSound(0);
+        m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
         OnSaveAndExit(pControl, nParam);
     }
 }
@@ -877,7 +877,7 @@ void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->PlayGuiSound(1);
+        m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         ConfirmSaveChanges();
     }
 }
@@ -1404,7 +1404,7 @@ void CPanelOptionsAudio::AdjustSlider(int nAmount, CGuiControl* pLabelControl, C
         g_pExoSound->SetSliderVolume((float)pSlider->GetCurValue() / 100.0f);
         if (pSlider->GetCurValue() * 100 % 5 == 0)
         {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(12);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_VOLUME_SLIDERS);
         }
     }
 }
@@ -2090,7 +2090,7 @@ void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         ConfirmSaveChanges();
     }
 }
@@ -3193,7 +3193,7 @@ void CPanelOptionsDifficulty::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         ConfirmSaveChanges();
     }
 }
@@ -4005,7 +4005,7 @@ void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         ConfirmSaveChanges();
     }
 }
@@ -5282,7 +5282,7 @@ void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->AsWarriorsManager()->PlayGuiSound(1);
+        m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         ConfirmSaveChanges();
     }
 }
@@ -5470,7 +5470,7 @@ void CPanelOptionsControl::OnDefault(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        m_pManager->PlayGuiSound(0);
+        m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
         m_cInputSettings.RestoreDefaultOptions();
         for (int nIndex = 0; nIndex < NUM_CONTROL_OPTIONS; nIndex++)
         {
@@ -6098,7 +6098,7 @@ void CPanelOptionsControl::ConfirmSaveChanges()
 // PC 0x0056FEB0
 void CPanelOptionsControl::OnExitNoSave(CGuiControl* pControl, long nParam)
 {
-    m_pManager->AsWarriorsManager()->PlayGuiSound(1);
+    m_pManager->AsWarriorsManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
     CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
     CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
     pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);

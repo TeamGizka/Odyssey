@@ -783,7 +783,7 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             if (!m_bMenuShown)
             {
-                m_pManager->PlayGuiSound(0);
+                m_pManager->PlayGuiSound(GUI_SOUND_A_BUTTON);
                 if (Kiosk)
                 {
                     ShowMenu(TRUE, 0.25f);

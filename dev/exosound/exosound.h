@@ -18,6 +18,11 @@ class CAurCamera;
 #define SOUND_LOOP_FOREVER              0xFFFF
 #define SOUND_INVALID                   0xFFFFFFFF
 
+// The flags a cue is played with
+#define SOUND_CUE_DEFAULT_FLAGS         -1
+#define SOUND_CUE_LOOP                  1
+#define SOUND_CUE_ONE_SHOT              2
+
 // The bank of the music
 #define SOUND_BANK_MUSIC                54
 

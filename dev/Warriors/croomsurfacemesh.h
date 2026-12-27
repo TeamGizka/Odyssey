@@ -50,12 +50,12 @@ public:
     virtual int SaveBinaryMesh(const CExoString& sFileName);
     virtual void TransformToWorld(const Vector& vPosition);
     virtual int LoadMeshBinary(CResWOK* pMesh);
-    virtual int LoadMeshText(unsigned char* pData, unsigned int nDataSize);
+    virtual BOOL LoadMeshText(unsigned char* pData, unsigned int nDataSize);
     virtual Vector GetBoundBoxMin();
     virtual Vector GetBoundBoxMax();
 
-    int CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
-    int CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
+    BOOL CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
     int GetSurfaceMaterial(Vector vPosition);
     int FindTriangle(const Vector& vPosition, BOOL bWalkable, BOOL bDrivable, Vector vDirection,
                      CCollisionMesh** ppMesh, RequirementListCombinationType nCombination);

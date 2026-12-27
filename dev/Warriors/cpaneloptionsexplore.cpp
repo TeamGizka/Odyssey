@@ -131,7 +131,7 @@ void CPanelOptionsController::SaveAndExit(CGuiControl* pControl, long nParam)
     }
     else if (nParam > 0)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(0);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         {
@@ -152,7 +152,7 @@ void CPanelOptionsController::OnBackButton(CGuiControl* pControl, long nParam)
     }
     else if (nParam > 0)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL &&
             !g_pAppBase->GetGuiManager()->IsGameSceneSaved())

@@ -13,8 +13,6 @@ class CManagerWarriors;
 //  The panel the player picks a combat style on.
 ///////////////////////////////////////////////////////////////////////////////
 
-#define GUI_SOUND_DENIED            6
-
 #define STYLE_DIRECTION_NONE        -1
 #define STYLE_DIRECTION_LEFT        0
 #define STYLE_DIRECTION_RIGHT       1

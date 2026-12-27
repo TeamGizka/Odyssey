@@ -1025,7 +1025,7 @@ void CPanelStyleLevelUp::UpdateList(int nX, int nY)
 {
     if (nX != 0 || nY != 0)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
     }
     if (nX > 0)
     {
@@ -1180,11 +1180,11 @@ void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
             {
                 PulseSelection(m_nColumn, m_nRow);
             }
-            g_pAppBase->GetGuiManager()->PlayGuiSound(9);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_JOURNAL_UPDATE);
         }
         else
         {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(6);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_ERROR);
             DisplayErrorMessage(nStrRef);
         }
     }

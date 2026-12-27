@@ -10,6 +10,41 @@
 #include "mgenemyparams.h"
 #include "mgweaponparams.h"
 
+// Columns of mgenemies.2da
+#define MGENEMIES_COLUMN_MODEL_NAME             1
+#define MGENEMIES_COLUMN_INVERT_MODEL           2
+#define MGENEMIES_COLUMN_MAX_DAMAGE             3
+#define MGENEMIES_COLUMN_INFLICT_DAMAGE         4
+#define MGENEMIES_COLUMN_PRIMARY_WEAPON         5
+#define MGENEMIES_COLUMN_SECONDARY_WEAPON       6
+#define MGENEMIES_COLUMN_DIE_SOUND              7
+#define MGENEMIES_COLUMN_SCORE_POINTS           8
+#define MGENEMIES_COLUMN_ALLEGIANCE_POINTS      9
+#define MGENEMIES_COLUMN_EXPL_MATERIAL          10
+#define MGENEMIES_COLUMN_ENGINE_SOUND           11
+#define MGENEMIES_COLUMN_ELEMENT                12
+
+// Columns of mgweapons.2da
+#define MGWEAPONS_COLUMN_CLASS                  1
+#define MGWEAPONS_COLUMN_MODEL_NAME             2
+#define MGWEAPONS_COLUMN_MAX_RATE_OF_FIRE       3
+#define MGWEAPONS_COLUMN_RAPID_FIRE             4
+#define MGWEAPONS_COLUMN_PARAM1                 5
+#define MGWEAPONS_COLUMN_PARAM2                 6
+#define MGWEAPONS_COLUMN_SPEED                  7
+#define MGWEAPONS_COLUMN_MAX_DAMAGE             8
+#define MGWEAPONS_COLUMN_INFLICT_DAMAGE         9
+#define MGWEAPONS_COLUMN_LAUNCH_SOUND           10
+#define MGWEAPONS_COLUMN_DIE_SOUND              11
+#define MGWEAPONS_COLUMN_EXPLOSION_MODE         12
+#define MGWEAPONS_COLUMN_SCORE_POINTS           13
+#define MGWEAPONS_COLUMN_EXPL_TYPE              14
+#define MGWEAPONS_COLUMN_IS_SPECIAL             15
+#define MGWEAPONS_COLUMN_NAME_STRREF            16
+#define MGWEAPONS_COLUMN_CHI_COST               17
+#define MGWEAPONS_COLUMN_ICON                   18
+#define MGWEAPONS_COLUMN_DESC_STRREF            19
+
 class C2DA;
 class CMGPlayerShip;
 

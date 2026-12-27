@@ -602,4 +602,19 @@ public:
     BOOL m_bUseDefault;                      // +28
 };
 
+// Columns of a style's move table (*mv.2da)
+#define STYLEMOVE_COLUMN_NAME_REF               1
+#define STYLEMOVE_COLUMN_DESC_REF               2
+#define STYLEMOVE_COLUMN_DESC_COMBO             3
+#define STYLEMOVE_COLUMN_PREREQ_CHOICES         4
+#define STYLEMOVE_COLUMN_PRE_MOVE               5
+#define STYLEMOVE_COLUMN_MOVE                   6
+#define STYLEMOVE_COLUMN_ANIM_NUMBER            7
+#define STYLEMOVE_COLUMN_HEA_COST               8
+#define STYLEMOVE_COLUMN_CHI_COST               9
+#define STYLEMOVE_COLUMN_FOC_COST               10
+#define STYLEMOVE_COLUMN_DRU_COST               11
+#define STYLEMOVE_COLUMN_BACKUP_MOVE            12
+#define STYLEMOVE_COLUMN_CHI_QUANTA_COST        13
+
 #endif

@@ -1729,7 +1729,7 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     g_pExoSound->SetCombatMusicState(MUSIC_STATE_MINIGAME_COMBAT);
     g_pExoSound->StartMusic();
     m_sAmbientSound = pGFF->ReadFieldCExoString(&cLevel, "AmbientSound", bSuccess, "");
-    g_pExoSound->Play2DCue(&m_cAmbientSound, m_sAmbientSound, 0xFFFFFFFF, FALSE, FALSE);
+    g_pExoSound->Play2DCue(&m_cAmbientSound, m_sAmbientSound, SOUND_CUE_DEFAULT_FLAGS, FALSE, FALSE);
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
 

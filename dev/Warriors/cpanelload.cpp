@@ -169,7 +169,7 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
         CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
         CGuiPanel* pPanel = pManager->GetPanel(PANEL_HELP_BAR);
         pPanel->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        g_pExoSound->Play2DOneShotCue("gui_button_b", 0xFFFFFFFF);
+        g_pExoSound->Play2DOneShotCue("gui_button_b", SOUND_CUE_DEFAULT_FLAGS);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOAD);
         if (E3 == BUILDTYPE_KIOSK || E3 == BUILDTYPE_COVERMOUNT)
         {
@@ -616,7 +616,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_a", 0xFFFFFFFF);
+        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
         if (pControl == &m_btnSave)
         {
             pControl = m_lbGames.GetSelectedControl();
@@ -1040,7 +1040,7 @@ void CPanelLoad::OnMasterButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_a", 0xFFFFFFFF);
+        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
         pControl = m_lbGames.GetSelectedControl();
         if (pControl->AsButton() != NULL)
         {
@@ -1058,7 +1058,7 @@ void CPanelLoad::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pExoSound->Play2DOneShotCue("gui_button_a", 0xFFFFFFFF);
+        g_pExoSound->Play2DOneShotCue("gui_button_a", SOUND_CUE_DEFAULT_FLAGS);
         if (pControl == &m_btnLoad)
         {
             pControl = m_lbGames.GetSelectedControl();

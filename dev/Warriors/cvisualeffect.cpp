@@ -791,7 +791,7 @@ void CVisualEffect::StartVisualEffect()
                 m_nAnimationTime = (int)(fLength * MILLISECONDS);
                 if (!m_bDeletedByLod)
                 {
-                    g_pExoSound->Play3DOneShotCue(m_sSound, GetPosition(), 2);
+                    g_pExoSound->Play3DOneShotCue(m_sSound, GetPosition(), SOUND_CUE_ONE_SHOT);
                 }
             }
             else if (m_bHasDuration == TRUE)
@@ -800,7 +800,7 @@ void CVisualEffect::StartVisualEffect()
                 m_pModel->PlayAnimation("duration", 1.0f, 0, 0.0f, -1.0f, NULL);
                 if (!m_bDeletedByLod)
                 {
-                    g_pExoSound->Play3DCue(&m_cSoundCue, m_sSound, GetPosition(), 1);
+                    g_pExoSound->Play3DCue(&m_cSoundCue, m_sSound, GetPosition(), SOUND_CUE_LOOP);
                 }
             }
             else
@@ -1041,7 +1041,7 @@ void CVisualEffect::Update()
                     m_pModel->PlayAnimation("duration", 1.0f, 0, 0.0f, -1.0f, NULL);
                     if (!m_bDeletedByLod)
                     {
-                        g_pExoSound->Play3DCue(&m_cSoundCue, m_sSound, GetPosition(), 1);
+                        g_pExoSound->Play3DCue(&m_cSoundCue, m_sSound, GetPosition(), SOUND_CUE_LOOP);
                     }
                     if (m_nDuration)
                     {

@@ -112,7 +112,7 @@ void CMGEnemy::Update(float fDeltaTime)
         else if (!m_cAmbientSound.IsPlaying() && !m_cAmbientSound.m_bStarting)
         {
             m_cAmbientSound.Stop(TRUE);
-            g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), 0xFFFFFFFF);
+            g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
         }
     }
 
@@ -288,7 +288,7 @@ int CMGEnemy::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency
         if (m_pParams->m_sAmbientSound != "")
         {
             m_cAmbientSound.Stop(TRUE);
-            g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), 0xFFFFFFFF);
+            g_pExoSound->Play3DCue(&m_cAmbientSound, m_pParams->m_sAmbientSound, GetPosition(), SOUND_CUE_DEFAULT_FLAGS);
         }
         return 1;
     }
@@ -308,7 +308,7 @@ bool CMGEnemy::TakeDamage(int nDamage)
             CMGObjManager* pObjManager = &g_pMiniGame->m_cObjManager;
             pObjManager->AddPowerUp(CMGPowerUp::GetModelFromType(m_nPowerUp), vPosition, m_nPowerUp);
         }
-        g_pExoSound->Play3DOneShotCue(m_pParams->m_sDeathSound, vPosition, 0xFFFFFFFF);
+        g_pExoSound->Play3DOneShotCue(m_pParams->m_sDeathSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
         m_cAmbientSound.Stop(TRUE);
 
         {
@@ -1063,7 +1063,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             STR_RES strRes;
             g_pAppBase->GetTlkTable()->Fetch(TLK_STRREF_MG_VICTORY, strRes, 0, FALSE, FALSE);
             g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
-            g_pExoSound->Play2DOneShotCue("mg_success", 0xFFFFFFFF);
+            g_pExoSound->Play2DOneShotCue("mg_success", SOUND_CUE_DEFAULT_FLAGS);
             g_pMiniGame->m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, true);
             g_pMiniGame->m_cTimeLine.Reset();
             g_pMiniGame->SetFreezeDuration(0.0f);
@@ -1214,7 +1214,7 @@ void CMGSpiritBoss::Update(float fDeltaTime)
                     m_apBalls[nBall]->Activate();
                     m_nNumBalls++;
                     m_fTargetBallSpeed -= 80.0f;
-                    g_pExoSound->Play2DOneShotCue("mg_spiritspawn", 0xFFFFFFFF);
+                    g_pExoSound->Play2DOneShotCue("mg_spiritspawn", SOUND_CUE_DEFAULT_FLAGS);
                     break;
                 }
             }

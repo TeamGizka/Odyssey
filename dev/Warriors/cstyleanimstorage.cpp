@@ -359,39 +359,39 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
         m_pMoves = new CAnimMoveStorage[m_nNumMoves];
         for (int i = 0; i < m_nNumMoves; i++)
         {
-            cTable.GetCExoStringEntry(i, 1, &sValue);
+            cTable.GetCExoStringEntry(i, STYLEANIM_COLUMN_ANIM, &sValue);
             m_pMoves[i].SetAnim(sValue);
-            if (cTable.GetFLOATEntry(i, 2, &fValue))
+            if (cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_ANIM_SPEED, &fValue))
             {
                 m_pMoves[i].SetAnimSpeed(fValue);
             }
-            cTable.GetFLOATEntry(i, 3, &fValue);
+            cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_MIN_RANGE, &fValue);
             m_pMoves[i].SetMinRange(fValue);
-            cTable.GetFLOATEntry(i, 4, &fValue);
+            cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_MAX_RANGE, &fValue);
             m_pMoves[i].SetMaxRange(fValue);
-            cTable.GetINTEntry(i, 5, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_HDAMAGE, &nValue);
             m_pMoves[i].SetHealthDamage(nValue);
-            cTable.GetINTEntry(i, 6, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_CDAMAGE, &nValue);
             m_pMoves[i].SetChiDamage(nValue);
-            cTable.GetINTEntry(i, 7, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_FDAMAGE, &nValue);
             m_pMoves[i].SetFocusDamage(nValue);
-            cTable.GetINTEntry(i, 8, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_DDAMAGE, &nValue);
             m_pMoves[i].SetDrunkDamage(nValue);
-            cTable.GetINTEntry(i, 9, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_EDAMAGE, &nValue);
             m_pMoves[i].SetEnergyDamage(nValue);
-            cTable.GetCExoStringEntry(i, 10, &sValue);
+            cTable.GetCExoStringEntry(i, STYLEANIM_COLUMN_SWING_SOUND, &sValue);
             m_pMoves[i].SetSwingSound(sValue);
-            cTable.GetINTEntry(i, 11, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_HIT_SOUND, &nValue);
             m_pMoves[i].SetHitSound(nValue);
-            cTable.GetINTEntry(i, 12, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_ACTIVE_PARTS, &nValue);
             m_pMoves[i].SetActiveParts(nValue);
-            cTable.GetINTEntry(i, 13, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_AI_MOVE_TYPE, &nValue);
             m_pMoves[i].SetAIMoveType(nValue);
-            if (cTable.GetINTEntry(i, 14, &nValue))
+            if (cTable.GetINTEntry(i, STYLEANIM_COLUMN_CONTINUE_ANIM, &nValue))
             {
                 m_pMoves[i].SetContinueAnim(nValue);
             }
-            if (!cTable.GetINTEntry(i, 15, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_REFRACT_TIME, &nValue))
             {
                 m_pMoves[i].SetRefractTime(0);
             }
@@ -399,7 +399,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 m_pMoves[i].SetRefractTime(nValue);
             }
-            if (!cTable.GetINTEntry(i, 16, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_TIME_BUFFER, &nValue))
             {
                 m_pMoves[i].SetTimeBuffer(0);
             }
@@ -407,36 +407,36 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 m_pMoves[i].SetTimeBuffer(nValue);
             }
-            cTable.GetINTEntry(i, 17, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_SPELL_ID, &nValue);
             m_pMoves[i].SetSpellId(nValue);
-            cTable.GetCExoStringEntry(i, 18, &sValue);
+            cTable.GetCExoStringEntry(i, STYLEANIM_COLUMN_IMPACT_SCRIPT, &sValue);
             m_pMoves[i].SetImpactScript(sValue);
             m_pMoves[i].SetReserved100(sValue);
-            if (!cTable.GetINTEntry(i, 19, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_EFFECT_ID, &nValue))
             {
                 nValue = -1;
             }
             m_pMoves[i].SetNextMove(nValue);
-            cTable.GetFLOATEntry(i, 20, &fValue);
+            cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_EFFECT_DURATION, &fValue);
             m_pMoves[i].SetEffectDuration(fValue);
-            cTable.GetINTEntry(i, 21, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_EFFECT_PARAMETER, &nValue);
             m_pMoves[i].SetEffectParameter(nValue);
-            if (!cTable.GetINTEntry(i, 22, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_IMPACT_VISUAL_EFFECT_ID, &nValue))
             {
                 nValue = -1;
             }
             m_pMoves[i].SetImpactCrust(nValue);
-            if (!cTable.GetINTEntry(i, 23, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_IMPACT_VISUAL_VFX_ID, &nValue))
             {
                 nValue = -1;
             }
             m_pMoves[i].SetImpactEffect(nValue);
-            if (!cTable.GetINTEntry(i, 24, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_MOVE_VISUAL_EFFECT_ID, &nValue))
             {
                 nValue = -1;
             }
             m_pMoves[i].SetCrustEffect(nValue);
-            if (!cTable.GetINTEntry(i, 25, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_UNBLOCKABLE, &nValue))
             {
                 nValue = 0;
             }
@@ -448,7 +448,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 m_pMoves[i].SetBreaksSlam(FALSE);
             }
-            if (!cTable.GetINTEntry(i, 26, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_WEAPON_STREAK, &nValue))
             {
                 nValue = 0;
             }
@@ -460,22 +460,22 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 m_pMoves[i].SetWeaponStreak(FALSE);
             }
-            if (!cTable.GetFLOATEntry(i, 27, &fValue))
+            if (!cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_TRANS_TIME, &fValue))
             {
                 fValue = -1.0f;
             }
             m_pMoves[i].SetReserved144(fValue);
-            if (!cTable.GetINTEntry(i, 28, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_BLEND_TYPE, &nValue))
             {
                 nValue = 0;
             }
             m_pMoves[i].SetReserved148(nValue);
-            if (!cTable.GetINTEntry(i, 29, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_START_FRAME, &nValue))
             {
                 nValue = 0;
             }
             m_pMoves[i].SetReserved152(nValue);
-            if (!cTable.GetINTEntry(i, 30, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_GRAB_SUCCESS, &nValue))
             {
                 nValue = 0;
             }
@@ -487,7 +487,7 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 m_pMoves[i].SetUninterruptible(FALSE);
             }
-            if (!cTable.GetINTEntry(i, 31, &nValue))
+            if (!cTable.GetINTEntry(i, STYLEANIM_COLUMN_GRAB_FAIL, &nValue))
             {
                 nValue = 0;
             }
@@ -499,29 +499,29 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, BOOL bUseShared)
             {
                 m_pMoves[i].SetFixedSpeed(FALSE);
             }
-            cTable.GetINTEntry(i, 32, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_GRAB_MONSTER, &nValue);
             m_pMoves[i].SetReserved164(nValue);
-            cTable.GetINTEntry(i, 33, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_THROWN_ANIM, &nValue);
             m_pMoves[i].SetReserved168(nValue);
-            cTable.GetINTEntry(i, 34, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_SYNERGY_PRESTATE, &nValue);
             m_pMoves[i].SetHarmonicFinish(nValue);
-            cTable.GetINTEntry(i, 35, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_SYNERGY_START, &nValue);
             m_pMoves[i].SetHarmonicSetup(nValue);
-            cTable.GetFLOATEntry(i, 36, &fValue);
+            cTable.GetFLOATEntry(i, STYLEANIM_COLUMN_SYNERGY_DURATION, &fValue);
             m_pMoves[i].SetHarmonicDuration(fValue);
-            cTable.GetINTEntry(i, 37, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_SYNERGY_EFFECT, &nValue);
             m_pMoves[i].SetReserved184(nValue);
-            cTable.GetINTEntry(i, 38, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_PLAY_FULL_SPEED, &nValue);
             m_pMoves[i].SetIgnoreTimeFactor(nValue);
-            cTable.GetINTEntry(i, 39, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_CAMERA_BEHAVIOR, &nValue);
             m_pMoves[i].SetCameraBehavior(nValue);
-            BOOL bFound = cTable.GetINTEntry(i, 40, &nValue);
+            BOOL bFound = cTable.GetINTEntry(i, STYLEANIM_COLUMN_KNOCKDOWN_AVAILABLE, &nValue);
             if (!bFound)
             {
                 nValue = 0;
             }
             m_pMoves[i].SetDamageReaction(nValue);
-            cTable.GetINTEntry(i, 41, &nValue);
+            cTable.GetINTEntry(i, STYLEANIM_COLUMN_KNOCKBACK_EFFECT, &nValue);
             m_pMoves[i].SetKnockback(nValue);
         }
     }

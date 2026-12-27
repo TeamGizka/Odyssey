@@ -38,7 +38,7 @@
 #define OBJECT_INVALID              0xFFFFFFFF
 #define STYLE_NONE                  -1
 #define EFFECT_2DA_NONE             -1
-#define SOUND_CUE_DEFAULT_FLAGS     -1
+
 #define IMPACT_DISTANCE             0.5f
 #define PI                          3.1415927f
 #define TWO_PI                      6.2831855f

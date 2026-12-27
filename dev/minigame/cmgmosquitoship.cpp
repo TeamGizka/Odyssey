@@ -134,7 +134,7 @@ int CMGMosquitoShip::FireSpecial()
             if (pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_nType == MG_WEAPONTYPE_INVISIBILITY)
             {
                 SetInvisibility(pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_fDuration);
-                g_pExoSound->Play3DOneShotCue(pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_sFireSound, vPosition, 0xFFFFFFFF);
+                g_pExoSound->Play3DOneShotCue(pObjManager->GetWeaponParams()[m_anSpecials[m_nSpecial]].m_sFireSound, vPosition, SOUND_CUE_DEFAULT_FLAGS);
             }
             else
             {
@@ -196,7 +196,7 @@ int CMGMosquitoShip::FireSpecial()
             CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
 
             pPanel->SetChiIsPulsing(TRUE);
-            g_pExoSound->Play2DOneShotCue("mg_nochi", 0xFFFFFFFF);
+            g_pExoSound->Play2DOneShotCue("mg_nochi", SOUND_CUE_DEFAULT_FLAGS);
         }
     }
 

@@ -24,7 +24,7 @@ void CPanelE3Start::OnBackButton(CGuiControl* pControl, long nParam)
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_E3_START);
         m_pManager->AsWarriorsManager()->GetMenu()->ShowTitleControls(TRUE);
         g_pAppBase->m_bInMainMenu = TRUE;
-        m_pManager->PlayGuiSound(1);
+        m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
     }
 }
 

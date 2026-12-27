@@ -85,7 +85,7 @@ CPanelInGameLoop::CPanelInGameLoop(CManagerWarriors* pManager)
       m_cRimLoader(1)
 {
     m_iCurrentTab = g_pAppBase->GetCampaign()->m_nInGameLoopTab;
-    m_pManager->PlayGuiSound(11);
+    m_pManager->PlayGuiSound(GUI_SOUND_START);
     m_bLocked = FALSE;
     m_bWaitingForFade = TRUE;
     m_pManager->AsWarriorsManager()->SetFade(FALSE, 0.0f, 0.5f, Vector(0.0f, 0.0f, 0.0f));
@@ -230,7 +230,7 @@ void CPanelInGameLoop::OnBackButton(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
-        m_pManager->PlayGuiSound(1);
+        m_pManager->PlayGuiSound(GUI_SOUND_B_BUTTON);
     }
 }
 
@@ -879,7 +879,7 @@ void CPanelInGameLoop::MoveAndShowTabName(int nTab)
 {
     if (nTab >= 0 && nTab < g_nNumTabButtons)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_THUMBSTICK_SCROLLING);
         m_lblTabName.m_cText.m_cParams.SetStrRef(g_TabButtons[nTab].m_nStrRef);
     }
 }

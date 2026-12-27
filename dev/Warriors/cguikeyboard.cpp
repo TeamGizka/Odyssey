@@ -113,7 +113,7 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(0);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
             if (m_pDoneObject != NULL && m_pfnDone != NULL)
             {
                 (m_pDoneObject->*m_pfnDone)(m_sText);
@@ -293,7 +293,7 @@ void CGuiKeyBoardSymbols::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         if (m_pBackObject != NULL && m_pfnBack != NULL)
         {
             (m_pBackObject->*m_pfnBack)(m_sText);
@@ -340,7 +340,7 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(0);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_A_BUTTON);
             if (m_pDoneObject != NULL && m_pfnDone != NULL)
             {
                 (m_pDoneObject->*m_pfnDone)(m_sText);
@@ -419,7 +419,7 @@ void CGuiKeyBoard::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         if (m_sText != m_sOriginalText)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
@@ -497,7 +497,7 @@ void CGuiKeyBoardSymbols::OnExitKeyboard(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_B_BUTTON);
         if (m_sText != m_sOriginalText)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);

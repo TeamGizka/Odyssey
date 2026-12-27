@@ -261,7 +261,7 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->GetGuiManager()->PlayGuiSound(6);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(GUI_SOUND_ERROR);
         }
     }
 }

@@ -360,11 +360,11 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
         m_pMoves = new CMoveStorage[GetNumMoves()];
         for (int i = 0; i < GetNumMoves(); i++)
         {
-            cTable.GetINTEntry(i, 1, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_NAME_REF, &nValue);
             m_pMoves[i].SetReserved0(nValue);
-            cTable.GetINTEntry(i, 2, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_DESC_REF, &nValue);
             m_pMoves[i].SetReserved4(nValue);
-            if (cTable.GetINTEntry(i, 5, &nValue) && nValue != -1)
+            if (cTable.GetINTEntry(i, STYLEMOVE_COLUMN_PRE_MOVE, &nValue) && nValue != -1)
             {
                 m_pMoves[i].SetPreviousMove(nValue);
             }
@@ -372,7 +372,7 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
             {
                 m_pMoves[i].SetPreviousMove(MOVE_ANY);
             }
-            if (cTable.GetINTEntry(i, 4, &nValue) && nValue != -1)
+            if (cTable.GetINTEntry(i, STYLEMOVE_COLUMN_PREREQ_CHOICES, &nValue) && nValue != -1)
             {
                 m_pMoves[i].SetMoveFlag(nValue);
             }
@@ -380,19 +380,19 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
             {
                 m_pMoves[i].SetMoveFlag(0);
             }
-            cTable.GetINTEntry(i, 6, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_MOVE, &nValue);
             m_pMoves[i].SetInput(nValue);
-            cTable.GetINTEntry(i, 7, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_ANIM_NUMBER, &nValue);
             m_pMoves[i].SetAnimation(nValue);
-            cTable.GetINTEntry(i, 8, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_HEA_COST, &nValue);
             m_pMoves[i].SetHealthCost(nValue);
-            cTable.GetINTEntry(i, 9, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_CHI_COST, &nValue);
             m_pMoves[i].SetChiCost(nValue);
-            cTable.GetINTEntry(i, 10, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_FOC_COST, &nValue);
             m_pMoves[i].SetReserved32(nValue);
-            cTable.GetINTEntry(i, 11, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_DRU_COST, &nValue);
             m_pMoves[i].SetDrunkCost(nValue);
-            BOOL bFound = cTable.GetINTEntry(i, 12, &nValue);
+            BOOL bFound = cTable.GetINTEntry(i, STYLEMOVE_COLUMN_BACKUP_MOVE, &nValue);
             if (bFound && nValue != -1)
             {
                 m_pMoves[i].SetReserved40(nValue);
@@ -401,7 +401,7 @@ CStyleStorage::CStyleStorage(int nStyle, BOOL bUseDefault, const CExoString& sSo
             {
                 m_pMoves[i].SetReserved40(-1);
             }
-            cTable.GetINTEntry(i, 13, &nValue);
+            cTable.GetINTEntry(i, STYLEMOVE_COLUMN_CHI_QUANTA_COST, &nValue);
             m_pMoves[i].SetUnlockLevel(nValue);
         }
     }

@@ -627,7 +627,7 @@ void CMGTimeLine::Update(float fDeltaTime)
 
                 if ((int)m_aEvents[m_nCurrentEvent].m_afParameters[0] == TLK_STRREF_MG_SUCCESS)
                 {
-                    g_pExoSound->Play2DOneShotCue("mg_success", 0xFFFFFFFF);
+                    g_pExoSound->Play2DOneShotCue("mg_success", SOUND_CUE_DEFAULT_FLAGS);
                     g_pMiniGame->m_cObjManager.DamageAll(MG_DESTROY_DAMAGE, true);
                     g_pMiniGame->SetFreezeDuration(0.0f);
                 }
