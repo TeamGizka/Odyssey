@@ -1339,6 +1339,250 @@ CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
     return pObject;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004625C0
+BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
+{
+    CObjectId oidArea;
+    CResStruct cTopLevelStruct;
+    CResStruct cElementStruct;
+    CResStruct cPlayerStruct;
+    CResStruct cAreaStruct;
+    CResList cAreaList;
+    CResRef cResRef;
+    CExoString sTag;
+    CExoString sPendingArea;
+    CExoString sPendingWaypoint;
+    CExoString sPendingAreaFrom;
+
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        Clean();
+    }
+    if (!pRes->GetTopLevelStruct(&cTopLevelStruct))
+    {
+        return FALSE;
+    }
+    if (!pRes->GetStructFromStruct(&cPlayerStruct, &cTopLevelStruct, "PlayerCreature"))
+    {
+        return FALSE;
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
+    {
+        m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 1, 0);
+        if (!m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->Load(pRes, &cPlayerStruct))
+        {
+            return FALSE;
+        }
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->CreateStaticCResObject();
+        return TRUE;
+    }
+
+    int bSuccess = FALSE;
+    unsigned int nArea;
+    sPendingArea = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingArea", bSuccess, "");
+    if (bSuccess)
+    {
+        sPendingWaypoint = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingWP", bSuccess, "");
+        nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sPendingArea);
+        sPendingAreaFrom = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingAreaFrom", bSuccess, "");
+    }
+    else
+    {
+        nArea = pRes->ReadFieldDWORD(&cPlayerStruct, "CurrentArea", bSuccess, 0);
+        if (Kiosk || CoverMount)
+        {
+            nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag("jdk_03");
+        }
+    }
+
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 1, 0);
+    }
+    m_lAreas.Init(0, OBJECT_TYPE_AREA, 1, 0);
+    m_nNumAreas = 1;
+
+    if (!pRes->GetList(&cAreaList, &cTopLevelStruct, "AreaList"))
+    {
+        return FALSE;
+    }
+    if (!pRes->GetListElement(&cElementStruct, &cAreaList, nArea))
+    {
+        return FALSE;
+    }
+    cResRef = pRes->ReadFieldCResRef(&cElementStruct, "ResRef", bSuccess, "");
+    sTag = pRes->ReadFieldCExoString(&cElementStruct, "Tag", bSuccess, "");
+
+    CResGFF* pGFF;
+    BOOL bNewArea = FALSE;
+    if (sArea != "")
+    {
+        // The state the area was left in, when it was visited before
+        CExoString sFileName;
+        sFileName.Format("SCRATCH:\\%s\\%s.sav", CAMPAIGN_INPROGRESS, cResRef.GetResRefStr());
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
+        pGFF = new CResGFF();
+        int nResult = pGFF->GetFileData(sFileName.CStr());
+        if (nResult != 0)
+        {
+            bNewArea = TRUE;
+        }
+        if (nResult == GFF_FILE_CORRUPT)
+        {
+            return FALSE;
+        }
+    }
+    else
+    {
+        bNewArea = TRUE;
+    }
+    if (bNewArea)
+    {
+        pGFF = new CResGFF(RESTYPE_SAV, "SAV ", cResRef.GetResRefStr());
+        if (!pGFF->m_bLoaded)
+        {
+            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, (CExoString("Missing area resource ") + cResRef.GetResRefStr() + ".SAV").CStr());
+        }
+    }
+    if (!pRes->GetTopLevelStruct(&cAreaStruct))
+    {
+        return FALSE;
+    }
+
+    oidArea.Set(nArea, OBJECT_TYPE_AREA, nArea, FALSE, TRUE, 1);
+    CArea* pArea = (CArea*)GetGameObject(oidArea);
+    if (!pArea)
+    {
+        return FALSE;
+    }
+    if (!pArea->Load(pGFF, &cAreaStruct, sTag))
+    {
+        return FALSE;
+    }
+    delete pGFF;
+    pArea->SetResRef(cResRef);
+    pArea->m_sTag = sTag;
+
+    if (!m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->Load(pRes, &cPlayerStruct))
+    {
+        return FALSE;
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->CreateStaticCResObject();
+    }
+    if (sPendingWaypoint != "")
+    {
+        CPlayerCreature* pPlayer = m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature();
+        pPlayer->m_sMiniGameAreaTag = sPendingArea;
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->SetMiniGameWaypoint(sPendingWaypoint);
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->SetAreaFromTag(sPendingAreaFrom);
+    }
+    return TRUE;
+}
+
 // PC 0x00461970
 CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious)
 {
@@ -1561,141 +1805,4 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
         nCurrent += nTotal;
     }
     return aAngles[nFound].m_oid;
-}
-// PC 0x004625C0
-BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
-{
-    CObjectId oidArea;
-    CResStruct cTopLevelStruct;
-    CResStruct cElementStruct;
-    CResStruct cPlayerStruct;
-    CResStruct cAreaStruct;
-    CResList cAreaList;
-    CResRef cResRef;
-    CExoString sTag;
-    CExoString sPendingArea;
-    CExoString sPendingWaypoint;
-    CExoString sPendingAreaFrom;
-
-    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
-    {
-        Clean();
-    }
-    if (!pRes->GetTopLevelStruct(&cTopLevelStruct))
-    {
-        return FALSE;
-    }
-    if (!pRes->GetStructFromStruct(&cPlayerStruct, &cTopLevelStruct, "PlayerCreature"))
-    {
-        return FALSE;
-    }
-    if (g_pAppBase->GetCampaign()->m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
-    {
-        m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 1, 0);
-        if (!m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->Load(pRes, &cPlayerStruct))
-        {
-            return FALSE;
-        }
-        m_lPlayerCreatures.GetGameObject(0, TRUE)->CreateStaticCResObject();
-        return TRUE;
-    }
-
-    int bSuccess = FALSE;
-    unsigned int nArea;
-    sPendingArea = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingArea", bSuccess, "");
-    if (bSuccess)
-    {
-        sPendingWaypoint = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingWP", bSuccess, "");
-        nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sPendingArea);
-        sPendingAreaFrom = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingAreaFrom", bSuccess, "");
-    }
-    else
-    {
-        nArea = pRes->ReadFieldDWORD(&cPlayerStruct, "CurrentArea", bSuccess, 0);
-        if (Kiosk || CoverMount)
-        {
-            nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag("jdk_03");
-        }
-    }
-
-    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
-    {
-        m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 1, 0);
-    }
-    m_lAreas.Init(0, OBJECT_TYPE_AREA, 1, 0);
-    m_nNumAreas = 1;
-
-    if (!pRes->GetList(&cAreaList, &cTopLevelStruct, "AreaList"))
-    {
-        return FALSE;
-    }
-    if (!pRes->GetListElement(&cElementStruct, &cAreaList, nArea))
-    {
-        return FALSE;
-    }
-    cResRef = pRes->ReadFieldCResRef(&cElementStruct, "ResRef", bSuccess, "");
-    sTag = pRes->ReadFieldCExoString(&cElementStruct, "Tag", bSuccess, "");
-
-    CResGFF* pGFF;
-    BOOL bLoaded = FALSE;
-    if (sArea != "")
-    {
-        // The state the area was left in, when it was visited before
-        CExoString sFileName;
-        sFileName.Format("SCRATCH:\\%s\\%s.sav", CAMPAIGN_INPROGRESS, cResRef.GetResRefStr());
-        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
-        pGFF = new CResGFF();
-        int nResult = pGFF->GetFileData(sFileName.CStr());
-        if (nResult != 0)
-        {
-            bLoaded = TRUE;
-        }
-        if (nResult == GFF_FILE_CORRUPT)
-        {
-            return FALSE;
-        }
-    }
-    if (!bLoaded)
-    {
-        pGFF = new CResGFF(RESTYPE_SAV, "SAV ", cResRef.GetResRefStr());
-        if (!pGFF->m_bLoaded)
-        {
-            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, (CExoString("Missing area resource ") + CExoString(cResRef.GetResRefStr()) + CExoString(".SAV")).CStr());
-        }
-    }
-    if (!pRes->GetTopLevelStruct(&cAreaStruct))
-    {
-        return FALSE;
-    }
-
-    oidArea.Set(nArea, OBJECT_TYPE_AREA, nArea, FALSE, TRUE, 1);
-    CArea* pArea = (CArea*)GetGameObject(oidArea);
-    if (!pArea)
-    {
-        return FALSE;
-    }
-    if (!pArea->Load(pGFF, &cAreaStruct, sTag))
-    {
-        return FALSE;
-    }
-    delete pGFF;
-    pArea->SetResRef(cResRef);
-    pArea->m_sTag = sTag;
-
-    if (!m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->Load(pRes, &cPlayerStruct))
-    {
-        return FALSE;
-    }
-    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
-    {
-        m_lPlayerCreatures.GetGameObject(0, TRUE)->CreateStaticCResObject();
-    }
-    if (sPendingWaypoint != "")
-    {
-        CPlayerCreature* pPlayer = m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature();
-        pPlayer->m_sMiniGameAreaTag = sPendingArea;
-        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->SetMiniGameWaypoint(sPendingWaypoint);
-        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->SetAreaFromTag(sPendingAreaFrom);
-    }
-    return TRUE;
 }
