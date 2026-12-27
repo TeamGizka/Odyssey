@@ -372,9 +372,10 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
             break;
         }
         CStringItem* pItem = m_lstStrings[nLine];
-        float fOffset = (m_DisplayInfo.m_fWidth - pItem->m_fWidth) * m_fAlignment;
-        float fDelta = fOffset - fLastOffset;
-        float fPixels = fDelta * AURSTRING_PIXELS_PER_UNIT;
+        float fWidth = pItem->m_fWidth;
+        float fOffset = (m_DisplayInfo.m_fWidth - fWidth) * m_fAlignment;
+        float fPixels = fOffset - fLastOffset;
+        fPixels *= AURSTRING_PIXELS_PER_UNIT;
         int nPixel;
         roundToInt(nPixel, fPixels);
         fPixels = (float)nPixel * AURSTRING_UNITS_PER_PIXEL;
