@@ -2588,9 +2588,7 @@ void PartEmitter::RenderLinked()
     int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
     float fUScale = 1.0f / (float)nXGrid;
     float fVScale = 1.0f / (float)nYGrid;
-    float fObjectAlpha = 1.0f;
-    if (m_pAurObject)
-        fObjectAlpha = ((Gob*)m_pAurObject)->GetTotalAlpha();
+    float fObjectAlpha = GetObjectAlpha(m_pAurObject);
     vCameraX = CurrentCamera->m_qOrientation.xdir();
     vCameraY = CurrentCamera->m_qOrientation.ydir();
     vCameraZ = cross(vCameraX, vCameraY);
@@ -2601,11 +2599,11 @@ void PartEmitter::RenderLinked()
     if (!bSorted)
         SetupRenderProperties(&bRestore);
     updateParticleFrame(fFrameTime);
-    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
     Vector vColor(0.0f, 0.0f, 0.0f);
     Vector vTravel(0.0f, 0.0f, 0.0f);
     Vector vXAxis(0.0f, 0.0f, 0.0f);
     Vector vYAxis(0.0f, 0.0f, 0.0f);
+    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
     bool bJoined = false;
     int i;
     for (i = 0; i < m_lstActive.m_nCount; i++)
@@ -2628,14 +2626,14 @@ void PartEmitter::RenderLinked()
         int nFrame = pParticle->m_nFrame;
         int nRow = nFrame / nXGrid;
         int nColumn = nFrame - nXGrid * nRow;
-        DWORD nColor = ((((((DWORD)(fObjectAlpha * fAlpha * 255.0f) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) |
+        DWORD nColor = ((((((DWORD)((fObjectAlpha * fAlpha) * 255.0f) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) |
                          (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
-        RenderVertexVTC* pLast = &pBuffer[4 * i - 1];
+        // A quad starts where the one ahead of it ended
+        RenderVertexVTC* pVertex = &pBuffer[4 * i];
+        RenderVertexVTC* pLast = pVertex - 1;
         int j;
         for (j = 0; j < 4; j++)
-            pBuffer[4 * i + j].color = nColor;
-        // A quad starts where the one ahead of it ended
-        RenderVertexVTC* pVertex = pLast + 1;
+            pLast[j + 1].color = nColor;
         Vector vCorner;
         if (bJoined)
         {
@@ -2702,23 +2700,28 @@ void PartEmitter::RenderLinked()
     }
     if (bSorted)
     {
-        List<RenderParticle>& lstRenderParticles = m_lstRenderParticles;
-        lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount);
-        lstRenderParticles.m_nCount = m_lstActive.m_nCount;
+        m_lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount);
+        m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
         for (i = 0; i < m_lstActive.m_nCount; i++)
         {
-            RenderParticle& particle = lstRenderParticles.m_pList[i];
+            RenderParticle& particle = m_lstRenderParticles.m_pList[i];
             particle.m_pEmitter = this;
             memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
         }
-        totaldeferedparticles += m_lstActive.m_nCount;
     }
     else
     {
         D3DRender::RenderObjectsVTCQuadUP(pBuffer, 4 * m_lstActive.m_nCount);
+    }
+    if (!bSorted)
+    {
         RestoreRenderProperties(bRestore);
         totalrenderedparticles += m_lstActive.m_nCount;
         countfaces += nPasses * m_lstActive.m_nCount;
+    }
+    else
+    {
+        totaldeferedparticles += m_lstActive.m_nCount;
     }
 }
 // PC 0x0063BC10
