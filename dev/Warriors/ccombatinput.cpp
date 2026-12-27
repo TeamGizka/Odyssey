@@ -451,11 +451,32 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     BOOL bCanOpenMenu = TRUE;
     for (int nAction = 0; nAction < COMBATACTION_COUNT; nAction++)
     {
-        if (bTurnedCamera && nAction == COMBATACTION_MOVE_Y)
+        BOOL bMoveX = FALSE;
+        BOOL bMoveY = FALSE;
+        if (bTurnedCamera)
         {
-            pTrigger[nAction].m_fValue = -pTrigger[nAction].m_fValue;
+            if (nAction == COMBATACTION_MOVE_X)
+            {
+                bMoveY = TRUE;
+            }
+            else if (nAction == COMBATACTION_MOVE_Y)
+            {
+                pTrigger[nAction].m_fValue = -pTrigger[nAction].m_fValue;
+                bMoveX = TRUE;
+            }
         }
-        if ((bTurnedCamera && nAction == COMBATACTION_MOVE_Y) || (!bTurnedCamera && nAction == COMBATACTION_MOVE_X))
+        else
+        {
+            if (nAction == COMBATACTION_MOVE_Y)
+            {
+                bMoveY = TRUE;
+            }
+            else if (nAction == COMBATACTION_MOVE_X)
+            {
+                bMoveX = TRUE;
+            }
+        }
+        if (bMoveX)
         {
             m_nMoveX = pTrigger[nAction].m_nState;
             if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 0 || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 2)
@@ -464,15 +485,14 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 {
                     m_nButtons = MOVE_INPUT_ATTACK;
                     *(float*)&m_nMoveX = pTrigger[nAction].m_nLastValue * INPUT_AXIS_SCALE;
-                    CCombat* pCombat = m_pCombat;
-                    CCombatStyles* pCombatStyles = pCombat->m_pCombatStyles; pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
+                    m_pCombat->m_pCombatStyles->FireMonitoredButtonEvent(COMBATINPUT_MOVE_EVADE);
                     if (bTurnedCamera)
                     {
                         float fValue = pTrigger[COMBATACTION_MOVE_Y].m_nLastValue * INPUT_AXIS_SCALE;
                         if (pPlayerCreature->GetMainCombatTarget().m_nId == CObjectId::INVALID_ID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->GetOrientation())), 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation)), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);
@@ -496,7 +516,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
             }
         }
-        else if ((bTurnedCamera && nAction == COMBATACTION_MOVE_X) || (!bTurnedCamera && nAction == COMBATACTION_MOVE_Y))
+        if (bMoveY)
         {
             m_nMoveY = pTrigger[nAction].m_nState;
             if (pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 0 || pSettings->m_anOptions[INPUT_OPTION_EVADE_METHOD] == 2)
@@ -513,7 +533,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
 
-                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->GetOrientation())), 0.0f, 0.0f);
+                            Quaternion qTurn = YawPitchRoll((fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation)), 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();
                             pPlayerCreature->DoEvasion(vEvade.m_fX, vEvade.m_fY, 0);
@@ -537,7 +557,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 }
             }
         }
-        else if (pTrigger[nAction].m_nState)
+        if (!bMoveX && !bMoveY && pTrigger[nAction].m_nState)
         {
             int nState = pTrigger[nAction].m_nState;
             if (!g_pAppBase->IsPlayerInCombatState())
@@ -957,7 +977,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                 break;
             }
         }
-        else if (nAction == COMBAT_BUTTON_ATTACK && (m_nButtons & MOVE_INPUT_ATTACK))
+        else if (!bMoveX && !bMoveY && nAction == COMBAT_BUTTON_ATTACK && (m_nButtons & MOVE_INPUT_ATTACK))
         {
             // the button was let go while nobody listened
             for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
