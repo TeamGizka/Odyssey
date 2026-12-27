@@ -467,19 +467,20 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     for (int i = 0; i < nVertices - 2; i++)
     {
         const Vector* pVertex = &pVertices[i];
+        const Vector* pNext = &pVertices[i + 1];
         Vector vFirst;
-        vFirst.m_fX = pVertex[1].m_fX - pVertex->m_fX;
-        vFirst.m_fY = pVertex[1].m_fY - pVertex->m_fY;
-        vFirst.m_fZ = pVertex[1].m_fZ - pVertex->m_fZ;
+        vFirst.m_fX = pNext->m_fX - pVertex->m_fX;
+        vFirst.m_fY = pNext->m_fY - pVertex->m_fY;
+        vFirst.m_fZ = pNext->m_fZ - pVertex->m_fZ;
         Vector vSecond;
-        vSecond.m_fX = pVertex[2].m_fX - pVertex->m_fX;
-        vSecond.m_fY = pVertex[2].m_fY - pVertex->m_fY;
-        vSecond.m_fZ = pVertex[2].m_fZ - pVertex->m_fZ;
+        vSecond.m_fX = pNext[1].m_fX - pVertex->m_fX;
+        vSecond.m_fY = pNext[1].m_fY - pVertex->m_fY;
+        vSecond.m_fZ = pNext[1].m_fZ - pVertex->m_fZ;
         vNormal.m_fX += vFirst.m_fY * vSecond.m_fZ - vFirst.m_fZ * vSecond.m_fY;
         vNormal.m_fY += vFirst.m_fZ * vSecond.m_fX - vFirst.m_fX * vSecond.m_fZ;
         vNormal.m_fZ += vFirst.m_fX * vSecond.m_fY - vFirst.m_fY * vSecond.m_fX;
     }
-    float fMagnitude = (float)sqrt(vNormal * vNormal);
+    float fMagnitude = magnitude(vNormal);
     if (fMagnitude < 1e-8f)
     {
         return 0;
@@ -502,7 +503,7 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     for (i = 0; bHit && i < nVertices; i++)
     {
         Vector vEdge = pVertices[(i + 1) % nVertices] - pVertices[i];
-        if (vEdge * vEdge < 1e-6f)
+        if (vEdge.m_fX * vEdge.m_fX + vEdge.m_fY * vEdge.m_fY + vEdge.m_fZ * vEdge.m_fZ < 1e-6f)
         {
             nShortEdges++;
         }
