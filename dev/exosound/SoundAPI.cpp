@@ -6197,7 +6197,24 @@ unsigned long SOUNDAPI_GetStatus(unsigned long nSound)
         nResult = SOUNDSTATUS_LOADED;
         if (g_bNoSound == TRUE)
         {
-            if (GetTickCount() <= pSample->m_nStartTime + pSample->m_nLength)
+            if (GetTickCount() > pSample->m_nStartTime + pSample->m_nLength)
+            {
+                if (pSample->m_nFlags & SOUNDFLAG_PAUSED)
+                    nResult |= SOUNDSTATUS_PAUSED;
+                else
+                    nResult |= SOUNDSTATUS_STOPPED;
+            }
+            else
+            {
+                nResult |= SOUNDSTATUS_PLAYING;
+                if (nStatus & DSBSTATUS_LOOPING)
+                    nResult |= SOUNDSTATUS_LOOPING;
+            }
+        }
+        else if (pSample->m_ppBuffers[nChannel] != NULL)
+        {
+            pSample->m_ppBuffers[nChannel]->GetStatus(&nStatus);
+            if (nStatus & DSBSTATUS_PLAYING)
             {
                 nResult |= SOUNDSTATUS_PLAYING;
                 if (nStatus & DSBSTATUS_LOOPING)
@@ -6208,26 +6225,9 @@ unsigned long SOUNDAPI_GetStatus(unsigned long nSound)
             else
                 nResult |= SOUNDSTATUS_STOPPED;
         }
-        else if (pSample->m_ppBuffers[nChannel] != NULL)
-        {
-            pSample->m_ppBuffers[nChannel]->GetStatus(&nStatus);
-            if (nStatus & DSBSTATUS_PLAYING)
-            {
-                if (nStatus & DSBSTATUS_LOOPING)
-                    nResult |= SOUNDSTATUS_PLAYING | SOUNDSTATUS_LOOPING;
-                else
-                    nResult |= SOUNDSTATUS_PLAYING;
-            }
-            else if (pSample->m_nFlags & SOUNDFLAG_PAUSED)
-                nResult |= SOUNDSTATUS_PAUSED;
-            else
-                nResult |= SOUNDSTATUS_STOPPED;
-        }
     }
     return nResult;
 }
-//
-//
 //
 //
 //
