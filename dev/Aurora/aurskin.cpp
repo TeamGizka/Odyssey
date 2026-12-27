@@ -609,7 +609,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     }
     GatherBonesFromNode(pNode, tbones, qbones, vTranslation, qRotation);
 
-    for (i = 0; i < tbones.GetSize(); i++)
+    for (i = 0; i < tbones.m_nCount; i++)
     {
         List<Vector>& lstTBoneRefInv = m_lstTBoneRefInv;
         lstTBoneRefInv.Add(-qbones[i] * -tbones[i]);
@@ -629,7 +629,7 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
     List<MdlNode*> lstNodes;
     MakeInlineNodeList(pRoot, lstNodes);
     m_nBoneMap = lstNodes.m_nCount;
-    m_pnBoneMap = new short[m_nBoneMap];
+    m_pnBoneMap = new short[lstNodes.GetSize()];
     for (i = 0; i < lstNodes.m_nCount; i++)
     {
         m_pnBoneMap[i] = -1;
