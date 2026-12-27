@@ -371,48 +371,6 @@ Vector CLYT::GetObstaclePosition(int nObstacle)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0065EBF0
 int CLYT::LoadLayout(const CExoString& sLayout)
 {
@@ -429,106 +387,149 @@ int CLYT::LoadLayout(const CExoString& sLayout)
     char* pText = (char*)m_pRes->GetLYTDataPtr();
     char szLine[LAYOUT_LINE_LENGTH];
     char szName[LAYOUT_LINE_LENGTH];
+    int nRead;
+    int nFields;
+    int i;
 
     do
     {
-        if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+        do
+        {
+            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+            {
+                goto Error;
+            }
+        } while (strcmp("beginlayout", szLine) != 0);
+
+        nRead = 0;
+        if (LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+        {
+            nRead = sscanf(szLine, " roomcount %d", &m_nRoomCount);
+        }
+        if (nRead != 1)
         {
             goto Error;
         }
-    } while (strcmp("beginlayout", szLine) != 0);
-
-    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " roomcount %d", &m_nRoomCount) != 1)
-    {
-        goto Error;
-    }
-    m_nRoomCount = max(m_nRoomCount, 0);
-    if (m_nRoomCount > 0)
-    {
-        m_pRoomNames = new CResRef[m_nRoomCount];
-        m_pRoomPositions = new Vector[m_nRoomCount];
-        for (int i = 0; i < m_nRoomCount; i++)
+        m_nRoomCount = max(m_nRoomCount, 0);
+        if (m_nRoomCount > 0)
         {
-            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
-                sscanf(szLine, "%s%f%f%f", szName, &m_pRoomPositions[i].m_fX, &m_pRoomPositions[i].m_fY, &m_pRoomPositions[i].m_fZ) != 4)
+            m_pRoomNames = new CResRef[m_nRoomCount];
+            m_pRoomPositions = new Vector[m_nRoomCount];
+            for (i = 0; i < m_nRoomCount; i++)
             {
-                goto Error;
+                if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+                {
+                    goto Error;
+                }
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pRoomPositions[i].m_fX, &m_pRoomPositions[i].m_fY, &m_pRoomPositions[i].m_fZ);
+                if (nFields != 4)
+                {
+                    goto Error;
+                }
+                m_pRoomNames[i] = szName;
             }
-            m_pRoomNames[i] = szName;
         }
-    }
 
-    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " trackcount %d", &m_nTrackCount) != 1)
-    {
-        goto Error;
-    }
-    m_nTrackCount = max(m_nTrackCount, 0);
-    if (m_nTrackCount > 0)
-    {
-        m_pTrackNames = new CResRef[m_nTrackCount];
-        m_pTrackPositions = new Vector[m_nTrackCount];
-        for (int i = 0; i < m_nTrackCount; i++)
+        nRead = 0;
+        if (LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
         {
-            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
-                sscanf(szLine, "%s%f%f%f", szName, &m_pTrackPositions[i].m_fX, &m_pTrackPositions[i].m_fY, &m_pTrackPositions[i].m_fZ) != 4)
-            {
-                goto Error;
-            }
-            m_pTrackNames[i] = szName;
+            nRead = sscanf(szLine, " trackcount %d", &m_nTrackCount);
         }
-    }
-
-    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " obstaclecount %d", &m_nObstacleCount) != 1)
-    {
-        goto Error;
-    }
-    m_nObstacleCount = max(m_nObstacleCount, 0);
-    if (m_nObstacleCount > 0)
-    {
-        m_pObstacleNames = new CResRef[m_nObstacleCount];
-        m_pObstaclePositions = new Vector[m_nObstacleCount];
-        for (int i = 0; i < m_nObstacleCount; i++)
+        if (nRead != 1)
         {
-            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
-                sscanf(szLine, "%s%f%f%f", szName, &m_pObstaclePositions[i].m_fX, &m_pObstaclePositions[i].m_fY, &m_pObstaclePositions[i].m_fZ) != 4)
-            {
-                goto Error;
-            }
-            m_pObstacleNames[i] = szName;
+            goto Error;
         }
-    }
-
-    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " artplaceablecount %d", &m_nAPLCount) != 1)
-    {
-        goto Error;
-    }
-    m_nAPLCount = max(m_nAPLCount, 0);
-    if (m_nAPLCount > 0)
-    {
-        m_pAPLModelNames = new CExoString[m_nAPLCount];
-        m_pAPLPositions = new Vector[m_nAPLCount];
-        m_pAPLOrientations = new Quaternion[m_nAPLCount];
-        for (int i = 0; i < m_nAPLCount; i++)
+        m_nTrackCount = max(m_nTrackCount, 0);
+        if (m_nTrackCount > 0)
         {
-            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
-                sscanf(szLine, "%s%f%f%f", szName, &m_pAPLPositions[i].m_fX, &m_pAPLPositions[i].m_fY, &m_pAPLPositions[i].m_fZ) != 4)
+            m_pTrackNames = new CResRef[m_nTrackCount];
+            m_pTrackPositions = new Vector[m_nTrackCount];
+            for (i = 0; i < m_nTrackCount; i++)
             {
-                goto Error;
+                if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+                {
+                    goto Error;
+                }
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pTrackPositions[i].m_fX, &m_pTrackPositions[i].m_fY, &m_pTrackPositions[i].m_fZ);
+                if (nFields != 4)
+                {
+                    goto Error;
+                }
+                m_pTrackNames[i] = szName;
             }
-            m_pAPLModelNames[i] = szName;
         }
-    }
 
+        nRead = 0;
+        if (LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+        {
+            nRead = sscanf(szLine, " obstaclecount %d", &m_nObstacleCount);
+        }
+        if (nRead != 1)
+        {
+            goto Error;
+        }
+        m_nObstacleCount = max(m_nObstacleCount, 0);
+        if (m_nObstacleCount > 0)
+        {
+            m_pObstacleNames = new CResRef[m_nObstacleCount];
+            m_pObstaclePositions = new Vector[m_nObstacleCount];
+            for (i = 0; i < m_nObstacleCount; i++)
+            {
+                if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+                {
+                    goto Error;
+                }
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pObstaclePositions[i].m_fX, &m_pObstaclePositions[i].m_fY, &m_pObstaclePositions[i].m_fZ);
+                if (nFields != 4)
+                {
+                    goto Error;
+                }
+                m_pObstacleNames[i] = szName;
+            }
+        }
+
+        nRead = 0;
+        if (LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+        {
+            nRead = sscanf(szLine, " artplaceablecount %d", &m_nAPLCount);
+        }
+        if (nRead != 1)
+        {
+            goto Error;
+        }
+        m_nAPLCount = max(m_nAPLCount, 0);
+        if (m_nAPLCount > 0)
+        {
+            m_pAPLModelNames = new CExoString[m_nAPLCount];
+            m_pAPLPositions = new Vector[m_nAPLCount];
+            m_pAPLOrientations = new Quaternion[m_nAPLCount];
+            for (i = 0; i < m_nAPLCount; i++)
+            {
+                if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
+                {
+                    goto Error;
+                }
+                nFields = sscanf(szLine, "%s%f%f%f", szName, &m_pAPLPositions[i].m_fX, &m_pAPLPositions[i].m_fY, &m_pAPLPositions[i].m_fZ);
+                if (nFields != 4)
+                {
+                    goto Error;
+                }
+                m_pAPLModelNames[i] = szName;
+            }
+        }
+    } while (0);
     m_bLayoutLoaded = TRUE;
     return TRUE;
 
 Error:
     ClearParsedData();
     m_pRes->Release();
-    char szMessage[256];
-    _snprintf(szMessage, sizeof(szMessage), "Error reading layout file %s.", sLayout.CStr());
-    szMessage[sizeof(szMessage) - 1] = 0;
-    EXOWARNING(FALSE, szMessage);
+    {
+        char szMessage[256];
+        _snprintf(szMessage, sizeof(szMessage), "Error reading layout file %s.", sLayout.CStr());
+        szMessage[sizeof(szMessage) - 1] = 0;
+        EXOWARNING(FALSE, szMessage);
+    }
     m_bLayoutLoaded = FALSE;
     return FALSE;
 }
