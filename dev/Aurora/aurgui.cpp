@@ -1252,6 +1252,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
         if (m_sString && *m_sString)
         {
             wchar_t* pChar = m_sString;
+            CharPair cPair;
             m_lstLineWidth.m_nCount = 0;
             m_lstLineLength.m_nCount = 0;
             if (ForceLoad())
@@ -1261,6 +1262,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                 int nLastBreak = 0;
                 int nIndex = 0;
                 float fLineWidth = 0.0f;
+                float fCharWidth = 0.0f;
                 float fWordWidth = 0.0f;
                 float fMaxWidth = 0.0f;
                 int nWrapWidth = nWidth < 0 ? m_nWidth : nWidth;
@@ -1272,7 +1274,6 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     if (*pChar == 0)
                         break;
 
-                    CharPair cPair;
                     cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
                     cPair.m_wChar = *pChar;
                     CharInfo* pInfo = pFontCache->GetChar(cPair);
@@ -1285,7 +1286,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
                     else
                         fFontScale = pMetaFont->m_fEaScale;
                     int nABCWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
-                    float fCharWidth = nABCWidth * m_fFontScale * fFontScale;
+                    fCharWidth = nABCWidth * m_fFontScale * fFontScale;
                     if (fCharWidth == 0.0f)
                         fCharWidth = fHeight * 0.5f;
 
