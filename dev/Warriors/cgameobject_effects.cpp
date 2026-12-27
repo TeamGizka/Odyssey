@@ -129,28 +129,24 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
     int nResisted = 0;
     BOOL bShowResist = TRUE;
 
-    CWorldTimer* pTimer;
     if (pEffect->m_bScripted)
     {
-        pTimer = g_pAppBase->GetWorldTimer();
+        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     }
     else
     {
-        pTimer = g_pAppBase->GetGameTimer();
+        g_pAppBase->GetGameTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     }
-    pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
 
     pEffect->m_bSkipOnLoad = m_nApplyDepth != 0 || !pEffect->m_bExpose;
 
-    BOOL bCanResist = FALSE;
     BOOL bResisted = FALSE;
-    if (GetParent()->GetId() != pEffect->GetCreator())
+    BOOL bCanResist = FALSE;
+    unsigned long oidCreator = pEffect->GetCreator().GetId();
+    if (GetParent()->GetId().GetId() != oidCreator)
     {
-        if ((pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted)
-        {
-            bCanResist = TRUE;
-        }
-        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->GetCreator().GetId(), nResisted);
+        bCanResist = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
+        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->GetSpellId(), bCanResist, oidCreator, nResisted);
     }
 
     if (GetParent()->AsCCreature())
@@ -202,7 +198,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
             if (GetParent()->AsCCreature())
             {
                 CCrustEffect::Create(nCrustEffect, GetParent()->GetId(), EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
-                CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(pEffect->GetCreator());
+                CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->GetCreator());
                 if (pCreator && pCreator->AsCPlayerCreature() && pCreator->IsValidCombatTarget(GetParent()->AsCCreature()))
                 {
                     pCreator->SoundSource_PlaySoundSet(SOUNDSET_RESIST);
@@ -253,11 +249,12 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         if (pEffect->IsTemporaryDuration())
         {
             float fDuration = pEffect->GetOverrideDuration();
-            if (fDuration <= 0.0f)
+            if (!(fDuration > 0.0f))
             {
                 fDuration = pEffect->GetDuration();
             }
 
+            CWorldTimer* pTimer;
             if (pEffect->m_bScripted)
             {
                 pTimer = g_pAppBase->GetWorldTimer();
