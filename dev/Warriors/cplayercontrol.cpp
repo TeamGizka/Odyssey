@@ -943,7 +943,7 @@ int CPlayerControlCamRelative::Control(float fTime)
     }
 
     Vector vFacing(0.0f, 0.0f, 0.0f);
-    m_pPlayer = (CCreature*)g_pAppBase->m_pCampaign->GetGameObject(m_oidPlayer);
+    m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
     if (m_pPlayer && m_pCamera && !m_pPlayer->GetDead())
     {
         if (g_pAppBase->m_nInputClass != INPUT_CLASS_EXPLORE && g_pAppBase->m_nInputClass != 0)
@@ -951,7 +951,7 @@ int CPlayerControlCamRelative::Control(float fTime)
             m_fLeftRight = 0.0f;
             m_fUpDown = 0.0f;
         }
-        Vector vLastPosition = m_pPlayer->m_cPositional.m_vPosition;
+        Vector vLastPosition = m_pPlayer->m_cPositional.GetPosition();
         Vector vInput(-m_fLeftRight, m_fUpDown, 0.0f);
         if (vInput.m_fX != 0.0f && vInput.m_fY != 0.0f)
         {
@@ -993,7 +993,7 @@ int CPlayerControlCamRelative::Control(float fTime)
         {
             Vector vWorld = qFacing * vInput;
             float fWorldYaw = Yaw(vWorld);
-            float fYaw = Yaw(m_pPlayer->m_cPositional.m_vOrientation);
+            float fYaw = Yaw(m_pPlayer->m_cPositional.GetOrientation());
             if (fYaw < 0.0f)
             {
                 fYaw += 360.0f;
@@ -1040,9 +1040,9 @@ int CPlayerControlCamRelative::Control(float fTime)
                     fTurn = -fDelta;
                 }
                 BOOL bTurn = TRUE;
-                if (m_pPlayer->m_nCombatState)
+                if (m_pPlayer->GetCombatState())
                 {
-                    if (((CPlayerCreature*)m_pPlayer)->m_pCamTransitionManager->GetCombatCamera() == (CCameraCombat*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1))
+                    if (((CPlayerCreature*)m_pPlayer)->GetCamTransitionManager()->GetCombatCamera() == (CCameraCombat*)g_pAppBase->GetCampaign()->GetCamera()->GetBehavior(-1))
                     {
                         bTurn = FALSE;
                     }
@@ -1051,7 +1051,7 @@ int CPlayerControlCamRelative::Control(float fTime)
                 {
                     Quaternion qTurn;
                     qTurn = YawPitchRoll(fTurn, 0.0f, 0.0f);
-                    vWorld = normalize(qTurn * m_pPlayer->m_cPositional.m_vOrientation);
+                    vWorld = normalize(qTurn * m_pPlayer->m_cPositional.GetOrientation());
                     m_pPlayer->SetOrientation(vWorld, TRUE, FALSE, 360.0f);
                     m_vDirection = vWorld;
                 }
@@ -1067,7 +1067,7 @@ int CPlayerControlCamRelative::Control(float fTime)
             bMove = FALSE;
         }
         BOOL bCombatMove;
-        if (m_pPlayer->m_nCombatState && m_pPlayer->m_pCombatAnimation->IsMovementAllowed())
+        if (m_pPlayer->GetCombatState() && m_pPlayer->GetCombatAnimation()->IsMovementAllowed())
         {
             bCombatMove = TRUE;
         }
@@ -1105,16 +1105,16 @@ int CPlayerControlCamRelative::Control(float fTime)
             m_vLastMoveInput = vInput;
 
             Vector vOffset = m_cState.m_vPosition - m_cLastState.m_vPosition;
-            if (!vOffset.IsZero() && (!m_pPlayer->m_nCombatState || m_pPlayer->m_pCombatAnimation->IsMovementAllowed()))
+            if (!vOffset.IsZero() && (!m_pPlayer->GetCombatState() || m_pPlayer->GetCombatAnimation()->IsMovementAllowed()))
             {
                 vOffset = qFacing * vOffset;
-                Vector vPosition = m_pPlayer->m_cPositional.m_vPosition + vOffset * m_pPlayer->GetTimeFactor();
-                magnitude(m_cState.m_vVelocity);
+                Vector vPosition = m_pPlayer->m_cPositional.GetPosition() + vOffset * m_pPlayer->GetTimeFactor();
+                float fAnimationSpeed = magnitude(m_cState.m_vVelocity);
                 if (bCombatMove)
                 {
                     // in combat the player moves in one of eight directions
                     float fSnapped = 0.0f;
-                    float fYaw = Yaw(m_pPlayer->m_cPositional.m_vOrientation);
+                    float fYaw = Yaw(m_pPlayer->m_cPositional.GetOrientation());
                     float fAngle = Yaw(vPosition - vLastPosition) - fYaw;
                     if (fAngle < -180.0f)
                     {
@@ -1188,11 +1188,11 @@ int CPlayerControlCamRelative::Control(float fTime)
         }
 
         float fSpeed;
-        if (m_pPlayer->m_nCombatState)
+        if (m_pPlayer->GetCombatState())
         {
-            if (m_pPlayer->m_pCombatAnimation->IsMovementAllowed())
+            if (m_pPlayer->GetCombatAnimation()->IsMovementAllowed())
             {
-                fSpeed = magnitude(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) / fTime;
+                fSpeed = magnitude(m_pPlayer->m_cPositional.GetPosition() - vLastPosition) / fTime;
                 m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
                 m_pPlayer->AsCPlayerCreature()->m_nRepeatedMoves = 0;
                 m_pPlayer->PlayAnimationBySpeed(nAnimation, FALSE);
@@ -1200,8 +1200,8 @@ int CPlayerControlCamRelative::Control(float fTime)
         }
         else
         {
-            float fTimeFactor = m_pPlayer->m_fTimeFactor;
-            fSpeed = fastmag(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) * (1.0f / fTime / fTimeFactor);
+            float fTimeFactor = m_pPlayer->GetTimeFactor();
+            fSpeed = fastmag(m_pPlayer->m_cPositional.GetPosition() - vLastPosition) * (1.0f / fTime / fTimeFactor);
             m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
             m_pPlayer->PlayAnimationBySpeed(0, FALSE);
         }
