@@ -418,9 +418,9 @@ public:
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
     int GetValidStyleDescriptor(int);
-    // [INFERRED] A stat log compiled out of the release: the PC image keeps the caller's unwind state round the
-    // string (the body held a call), the Android body is empty. Form: the live WriteToLogFile of vmachinecommands.cpp.
-    void LogPlayerStat(const CExoString& sStat, int nValue) { if (FALSE) g_pExoBase->GetExoDebug()->WriteToLogFile(sStat, CExoDebug::LOG_LOG); }
+    // A stat log of the development builds; the body in the .cpp is compiled out.
+    //
+    void LogPlayerStat(const CExoString& sStat, int nValue);
     int RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
     int SetExploreCombatState(int);

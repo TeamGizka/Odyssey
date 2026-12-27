@@ -1594,16 +1594,6 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004E62B0
 void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
@@ -1764,6 +1754,16 @@ BOOL CPlayerCreature::IsCurrentlySelectedHenchman(CCreature* pCreature)
         }
     }
     return bSelected;
+}
+
+// [INFERRED] The body is compiled out: the exception map of SetCurrentExperience keeps its eight nested strings
+// (four conversions, four sums), the words are not known. The Android build has the member, empty, at this place.
+void CPlayerCreature::LogPlayerStat(const CExoString& sStat, int nValue)
+{
+    if (FALSE)
+    {
+        g_pExoBase->GetExoDebug()->WriteToLogFile(CExoString("Player ") + sStat + " = " + CExoString(nValue) + "\n", CExoDebug::LOG_LOG);
+    }
 }
 
 // PC 0x004E63C0

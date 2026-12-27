@@ -404,9 +404,9 @@ public:
     int AIActionJumpToPoint(CAIActionNode*);
     int AIActionRandomWalk(CAIActionNode*);
     int GetExperienceValue();
-    int AcquireJade(int, int, int);
-    int AcquirePlotItem(int, int, int);
-    int AcquireSpirit(int, int, int);
+    void AcquireJade(int nItem, int nCount, int bSilent);
+    void AcquirePlotItem(int nItem, int nCount, int bSilent);
+    void AcquireSpirit(int nItem, int nCount, int bSilent);
     int ApplyKnockbackInRadius(float, int, int);
     int ApplyStyleLevelUpChoice(CStyleDescriptorSimple*, int, int, C2DA*);
     int ClearAllStatusesWithReason(unsigned short);

@@ -9981,6 +9981,19 @@ BOOL CCreature::CanAffordStyleSwitch(int nStyle, int bForce)
     return bAffordable;
 }
 
+void CCreature::AcquireSpirit(int nItem, int nCount, int bSilent)
+{
+}
+
+void CCreature::AcquirePlotItem(int nItem, int nCount, int bSilent)
+{
+    GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
+}
+
+void CCreature::AcquireJade(int nItem, int nCount, int bSilent)
+{
+}
+
 // PC 0x004BE560
 void CCreature::AcquirePowerUp(int nItem, int nCount)
 {
@@ -10025,19 +10038,6 @@ void CCreature::AcquirePowerUp(int nItem, int nCount)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -11500,8 +11500,8 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
 
     if (m_cStatusList.HasStatus(STATUS_HENCHMAN_SUPPORT))
     {
-        CPlayerCreature* pMaster = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pMaster && pMaster->GetCurrentHenchmenObjectId() == m_oidSelf)
+//
+        if (GetIsSelectedHenchman())
         {
             CPlayerCreature* pSupported = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pSupported)
@@ -11569,40 +11569,40 @@ void CCreature::EndCombatMode(int bKeepEffects)
             {
                 UnEquipWeapons();
             }
-            if (m_nTemporaryStyleDuration > 0)
-            {
-                if (m_nCombatState)
-                {
-                    if (!m_cStatusList.HasStatus(STATUS_TEMPORARY_STYLE_EXPIRED))
-                    {
-                        m_cStatusList.AddStatus(STATUS_TEMPORARY_STYLE_EXPIRED, (unsigned long)-1, (unsigned long)-1, FALSE);
-                        GetCombatAI()->m_bStatusChanged = TRUE;
-                    }
-                    SwitchToPreviousStyle();
-                }
-                else
-                {
-                    RemoveTemporaryStyle(m_nCurrentStyleIndex);
-                    int nStyle;
-                    nStyle = 0;
-                    while (nStyle < m_lStyles.num)
-                    {
-                        if (m_lStyles[nStyle]->m_nStyle == m_nPreviousStyle)
-                        {
-                            break;
-                        }
-                        nStyle++;
-                    }
-                    if (nStyle != m_lStyles.num && m_lStyles[nStyle]->IsValid())
-                    {
-                        m_nCurrentStyleIndex = nStyle;
-                    }
-                    else
-                    {
-                        m_nCurrentStyleIndex = 0;
-                    }
-                }
-            }
+            CleanTemporaryStyle(FALSE);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
             m_pCombatAI->SetCreatureVariables(m_oidSelf, CObjectId(0UL), FALSE);
             m_pCombatAI->Reset();
             RemoveCombatStatus();
@@ -18201,13 +18201,15 @@ void CCreature::AcquireItem(int nItem, int nCount, int bSilent)
     }
     else if (sType == "spirits")
     {
+        AcquireSpirit(nItem, nCount, bSilent);
     }
     else if (sType == "plot_items")
     {
-        GetCGameObject_Inventory()->AddItem(nItem, nCount, FALSE);
+        AcquirePlotItem(nItem, nCount, bSilent);
     }
     else if (sType == "jades")
     {
+        AcquireJade(nItem, nCount, bSilent);
     }
     else if (sType == "powerups")
     {
