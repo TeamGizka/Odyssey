@@ -1797,12 +1797,12 @@ BOOL CCrustEffect::AddVisualEffectPositional(int nVisualEffect, int nMaterial, V
     if (pEffect->m_bOrientWithGround)
     {
         CHitInfo cHitInfo(0, 0);
+        Vector vHit(0.0f, 0.0f, 0.0f);
+        cHitInfo.m_nType = CHitInfo::HIT_STATIC;
         Vector vStart = vPosition;
         vStart.m_fZ += GROUND_CHECK_HEIGHT;
         Vector vEnd = vPosition;
         vEnd.m_fZ -= GROUND_CHECK_HEIGHT;
-        Vector vHit(0.0f, 0.0f, 0.0f);
-        cHitInfo.m_nType = CHitInfo::HIT_STATIC;
         if (pScene->HitCheck(vStart, vEnd, &vHit, &cHitInfo))
             qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), cHitInfo.m_vOutputNormal) * qOrientation;
     }
