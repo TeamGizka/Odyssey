@@ -3482,31 +3482,35 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     {
         return;
     }
-    unsigned int nNewType = CheckCombatCamera(nType, pPlayer);
-    if (nNewType < 0)
+    nType = CheckCombatCamera(nType, pPlayer);
+    BOOL bTransition = TRUE;
+    if (nType < 0)
     {
         return;
     }
     m_nPreviousCameraType = m_nCameraType;
-    m_nCameraType = nNewType;
+    m_nCameraType = nType;
     m_pParameters = pParameters;
     CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
     Vector vTarget = pPlayer->m_cPositional.m_vPosition;
-    BOOL bTransition = TRUE;
     BOOL bInterrupted = FALSE;
     Vector vPosition = pCamera->GetPosition();
     if (m_pParameters == NULL)
     {
         CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(vTarget, NULL, NULL);
-        if (pRoom == NULL)
+        if (pRoom)
+        {
+            m_pParameters = pRoom->m_pCameraParameters;
+        }
+        else
         {
             pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(vPosition, NULL, NULL);
             if (pRoom == NULL)
             {
                 return;
             }
+            m_pParameters = pRoom->m_pCameraParameters;
         }
-        m_pParameters = pRoom->m_pCameraParameters;
     }
     if (m_pOrbitCamera->m_bActive)
     {
@@ -3517,8 +3521,8 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     if (m_nPreviousCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && m_pFirstPersonCamera->m_bActive)
     {
         m_bReserved13 = true;
-        pPlayer->m_bRestoreCameraPending = FALSE;
         m_pFirstPersonCamera->Deactivate();
+        pPlayer->m_bRestoreCameraPending = FALSE;
     }
     if (m_nPreviousCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA)
     {
@@ -3543,7 +3547,8 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
         {
             m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
 
-            vPosition = m_pFirstPersonCamera->GetPosition(g_pAppBase->m_fFrameTime);
+            float fFrameTime = g_pAppBase->m_fFrameTime;
+            vPosition = m_pFirstPersonCamera->GetPosition(fFrameTime);
             m_pOrbitCamera->SetTransitionToHeadCam(TRUE);
         }
         break;
@@ -3635,7 +3640,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             pCamera->SetPosition(vPosition);
         }
         pCamera->SetBehavior(m_pOrbitCamera, false);
-        m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), m_nCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA ? NULL : pPlayer->GetAppearance()->GetCameraFollowPart());
+        m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA ? pPlayer->GetAppearance()->GetCameraFollowPart() : NULL);
         if (pPlayer->GetPlayerControl())
         {
             ((CPlayerControlCamRelative*)pPlayer->GetPlayerControl())->m_bCameraTransition = TRUE;
@@ -4493,11 +4498,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
-//
-//
-//
-//
 //
 
 // PC 0x004EB950
