@@ -1378,7 +1378,7 @@ void LightningEmitter::UpdateBranches()
             qTilt = Quaternion(vPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
             qTurn = Quaternion(vDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
             pBranch->m_lstTangents.m_pList[0] = qTurn * (qTilt * vDirection) * m_fTangentLength;
-            pBranch->m_lstTangents.m_pList[1] = m_lstTangents.m_pList[m_lstTangents.m_nCount - 1];
+            pBranch->m_lstTangents.m_pList[1] = m_lstTangents.m_pList[m_lstTangents.GetSize() - 1];
         }
         else
         {
@@ -1390,10 +1390,9 @@ void LightningEmitter::UpdateBranches()
             pBranch->m_lstControlPoints.m_pList[1] = pBranch->m_lstControlPoints.m_pList[0] + vDirection * fAlong +
                                                      vAside * fAside;
             pBranch->m_fTargetSize = 0.0f;
-            Vector vBranchDirection = normalize(pBranch->m_lstControlPoints.m_pList[1] -
-                                                pBranch->m_lstControlPoints.m_pList[0]);
+            const Vector& vBranchDirection = normalize(pBranch->m_lstControlPoints.m_pList[1] - pBranch->m_lstControlPoints.m_pList[0]);
             Vector vBranchPerpendicular = Orth(vBranchDirection);
-            qTilt = Quaternion(vBranchPerpendicular, LIGHTNING_BRANCH_TILT * ((float)rand() / 32768.0f));
+            qTilt = Quaternion(vBranchPerpendicular, LIGHTNING_BRANCH_TILT * (((float)rand()) / 32768.0f));
             qTurn = Quaternion(vBranchDirection, EMITTER_FULL_TURN * ((float)rand() / 32768.0f));
             pBranch->m_lstTangents.m_pList[0] = qTurn * (qTilt * vBranchDirection) * m_fTangentLength;
             pBranch->m_lstTangents.m_pList[1] = -pBranch->m_lstTangents.m_pList[0];
@@ -1986,7 +1985,7 @@ void LightningEmitter::UpdateControlPoints()
 
     int i;
     Vector vTargetForward(0.0f, 0.0f, 0.0f);
-    Vector vForward(0.0f, 0.0f, 0.0f);
+    Vector vForward;
     vTargetForward = m_pTarget->GetOrientation().zdir();
     vForward = m_qOrientation.zdir();
     float fDistance = magnitude(m_pTarget->GetPosition() - m_vOrigin);
@@ -2007,8 +2006,8 @@ void LightningEmitter::UpdateControlPoints()
     Vector& vFirst = m_lstControlPoints.m_pList[0];
     Vector vTangent(0.0f, 0.0f, 0.0f);
     Vector& vLast = m_lstControlPoints.m_pList[m_lstControlPoints.m_nCount - 1];
-    int nLast = nControlPoints - 1;
-    for (i = 1; i < nLast; i++)
+    int nLast;
+    for (i = 1, nLast = nControlPoints - 1; i < nLast; i++)
     {
         float fTime = (float)i / (float)nLast;
         float fOther = 1.0f - fTime;
@@ -2016,7 +2015,8 @@ void LightningEmitter::UpdateControlPoints()
         float fStartControlWeight = fOther * fOther * fTime * 3.0f;
         float fEndControlWeight = fOther * fTime * fTime * 3.0f;
         float fEndWeight = fTime * fTime * fTime;
-        m_lstControlPoints.m_pList[i] = vFirst * fStartWeight + (vFirst + vForward * m_fTangentLength) * fStartControlWeight +
+        Vector& vPoint = m_lstControlPoints.m_pList[i];
+        vPoint = vFirst * fStartWeight + (vFirst + vForward * m_fTangentLength) * fStartControlWeight +
                                         (vLast + vTargetForward * m_fTangentLength) * fEndControlWeight + vLast * fEndWeight;
         fStartWeight = fOther * fOther * -3.0f;
         fStartControlWeight = fOther * (1.0f - 3.0f * fTime) * 3.0f;
@@ -2040,9 +2040,9 @@ void LightningEmitter::UpdateControlPoints()
             if (m_fTangentSpread != 0.0f)
             {
                 Vector vAxis = Orth(m_lstTangents.m_pList[i]);
-                Quaternion qSwing(vAxis, m_fTangentSpread * 0.017453292f * ((float)rand() / 32768.0f));
-                Quaternion qSpin(m_lstTangents[i], m_fTangentSpread * 0.017453292f * ((float)rand() / 32768.0f));
-                m_lstTangents.m_pList[i] = qSpin * qSwing * m_lstTangents.m_pList[i];
+                Quaternion qSwing(vAxis, (m_fTangentSpread * ((float)rand() / 32768.0f)) * DEG_TO_RAD);
+                Quaternion qSpin(m_lstTangents[i], (m_fTangentSpread * ((float)rand() / 32768.0f)) * DEG_TO_RAD);
+                m_lstTangents.m_pList[i] = qSwing * qSpin * m_lstTangents.m_pList[i];
             }
         }
     }
