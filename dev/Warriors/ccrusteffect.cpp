@@ -427,10 +427,8 @@ int CCrustEffect::GetLongestAnimation()
     return (int)(fLongest * MILLISECONDS);
 }
 
-inline float LengthSquared(Vector vVector)
-{
-    return vVector * vVector;
-}
+//
+//
 
 // PC 0x00502A00
 void CCrustEffect::Reposition()
@@ -440,9 +438,11 @@ void CCrustEffect::Reposition()
     if (nCount && pTarget)
     {
         CCrustVisualEffect* pEffect = m_lstVisualEffects[0];
-        if (LengthSquared(pEffect->m_pModel->GetPosition() - pTarget->m_cPositional.m_vPosition) > REPOSITION_DISTANCE)
+        Vector vPosition;
+        vPosition = pEffect->m_pModel->GetPosition() - pTarget->m_cPositional.m_vPosition;
+        if (vPosition * vPosition > REPOSITION_DISTANCE)
         {
-            Vector vPosition = pTarget->m_cPositional.m_vPosition;
+            vPosition = pTarget->m_cPositional.m_vPosition;
             for (int i = 0; i < nCount; i++)
             {
                 CCrustVisualEffect* pEffect = m_lstVisualEffects[i];
