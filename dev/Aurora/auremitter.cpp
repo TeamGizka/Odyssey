@@ -2224,10 +2224,6 @@ void LightningEmitter::Update(float fTimeStep)
             fBlend = 1.0f;
         }
         UpdateParticlePositions(fBlend, fTimeStep);
-        if (bUpdateBranches)
-        {
-            UpdateBranches();
-        }
     }
     else if (!m_bBranch)
     {
@@ -2266,7 +2262,10 @@ void LightningEmitter::Update(float fTimeStep)
             m_vStart = m_vOrigin;
         }
     }
-
+    if (bUpdateBranches)
+    {
+        UpdateBranches();
+    }
     for (int i = 0; i < m_nBranches; ++i)
     {
         m_lstBranches[i]->Update(fTimeStep);
