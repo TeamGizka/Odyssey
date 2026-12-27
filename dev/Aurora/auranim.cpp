@@ -1799,7 +1799,8 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
         Vector vAcceleration = (vCurrentVelocity - vPreviousVelocity) / ((fTimeStep + m_fTimeStep) * 0.5f);
         if (magnitude(vAcceleration) <= 100.0f)
         {
-            vForce += vAcceleration * (pNode->m_fMass * -0.2f);
+            const Vector& vInertia = vAcceleration * (pNode->m_fMass * -0.2f);
+            vForce += vInertia;
         }
     }
     if (fTimeStep != 0.0f)
@@ -1815,9 +1816,10 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     }
     if (bCollide)
     {
-        vForce.m_fX = 0.0f;
-        vForce.m_fY = 0.0f;
-        vForce.m_fZ = 0.0f;
+        Vector& vTotalForce = vForce;
+        vTotalForce.m_fX = 0.0f;
+        vTotalForce.m_fY = 0.0f;
+        vTotalForce.m_fZ = 0.0f;
     }
 
     Vector vTangent(0.0f, 0.0f, 0.0f);
