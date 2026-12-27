@@ -1853,7 +1853,7 @@ int CCutsceneCamera::Control(float fTimeStep)
     vMove *= fTimeStep;
     if (!(m_nState & CUTSCENE_CAMERA_SMOOTH_PATH))
     {
-        m_pCamera->SetPosition(m_pCamera->GetPosition() + vMove);
+        m_pCamera->SetPosition(vMove + m_pCamera->GetPosition());
     }
 
     // The rooms around the target, or around the object nearest to the camera, are drawn
