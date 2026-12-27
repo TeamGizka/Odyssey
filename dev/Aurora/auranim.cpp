@@ -4521,7 +4521,8 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
             }
         }
 
-        int nEventFlags = pRun->m_fSpeed < 0.0f;
+        int nEventFlags = 0;
+        nEventFlags |= pRun->m_fSpeed < 0.0f ? 1 : 0;
         if (!(pRun->m_nFlags & ANIMATION_FLAG_NO_LOOP))
         {
             nEventFlags |= fStep > pRun->m_pAnimation->m_fLength ? Animation::EVENT_ALL : 0;
@@ -4541,7 +4542,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                 OOAnimRun* pOutOfOrder = (OOAnimRun*)pRun;
                 int nKey = 0;
                 float fAlpha;
-                float fTime = pRun->m_fTime / pOutOfOrder->m_fBlendTime;
+                float fTime = pOutOfOrder->m_fTime / pOutOfOrder->m_fBlendTime;
                 if (pOutOfOrder->IsWeightedOOAnimRun())
                 {
                     for (; pOutOfOrder->m_pStartValues[nKey] < fTime && nKey < pOutOfOrder->m_nNumValues; ++nKey)
@@ -4577,20 +4578,24 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                 {
                     WeightedOOAnimRun* pWeighted = (WeightedOOAnimRun*)pOutOfOrder;
                     int nPreviousKey = nKey - 1 < 0 ? 0 : nKey - 1;
-                    float* pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey];
-                    Quaternion qFirst = YawPitchRoll(pfAngles[2] * -2.0f, pfAngles[1] * -2.0f, pfAngles[0] * 2.0f);
-                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nKey];
-                    Quaternion qSecond = YawPitchRoll(pfAngles[2] * -2.0f, pfAngles[1] * -2.0f, pfAngles[0] * 2.0f);
+                    Quaternion qFirst = YawPitchRoll(pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 2] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 1] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey] * 2.0f);
+                    Quaternion qSecond = YawPitchRoll(pWeighted->m_pfTimes[FACE_ANGLES * nKey + 2] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nKey + 1] * -2.0f, pWeighted->m_pfTimes[FACE_ANGLES * nKey] * 2.0f);
+                    float fYaw;
+                    float fPitch;
                     Quaternion qHead = slerp(qFirst, qSecond, fAlpha);
-                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey];
-                    qFirst = YawPitchRoll(pfAngles[4] * -2.0f, pfAngles[3] * 2.0f, 0.0f);
-                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nKey];
-                    qSecond = YawPitchRoll(pfAngles[4] * -2.0f, pfAngles[3] * 2.0f, 0.0f);
+                    fPitch = pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 3] * 2.0f;
+                    fYaw = pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 4] * -2.0f;
+                    qFirst = YawPitchRoll(fYaw, fPitch, 0.0f);
+                    fPitch = pWeighted->m_pfTimes[FACE_ANGLES * nKey + 3] * 2.0f;
+                    fYaw = pWeighted->m_pfTimes[FACE_ANGLES * nKey + 4] * -2.0f;
+                    qSecond = YawPitchRoll(fYaw, fPitch, 0.0f);
                     Quaternion qLeftEye = slerp(qFirst, qSecond, fAlpha);
-                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey];
-                    qFirst = YawPitchRoll(pfAngles[6] * -2.0f, pfAngles[5] * 2.0f, 0.0f);
-                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nKey];
-                    qSecond = YawPitchRoll(pfAngles[6] * -2.0f, pfAngles[5] * 2.0f, 0.0f);
+                    fPitch = pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 5] * 2.0f;
+                    fYaw = pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey + 6] * -2.0f;
+                    qFirst = YawPitchRoll(fYaw, fPitch, 0.0f);
+                    fPitch = pWeighted->m_pfTimes[FACE_ANGLES * nKey + 5] * 2.0f;
+                    fYaw = pWeighted->m_pfTimes[FACE_ANGLES * nKey + 6] * -2.0f;
+                    qSecond = YawPitchRoll(fYaw, fPitch, 0.0f);
                     Quaternion qRightEye = slerp(qFirst, qSecond, fAlpha);
 
                     if (m_pHeadPart == 0)
@@ -4613,7 +4618,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                             WeightedAnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode, &nNoWeight,
                                                      &pWeighted->m_pnParts[nKey * (pWeighted->m_nStride + 3)],
                                                      pRun->m_fBlendWeight - 100.0f, pWeighted->m_nStride,
-                                                     pWeighted->m_nEmotionalState, pWeighted->m_nPreviousEmotionalState, pRun->m_fTime);
+                                                     pWeighted->m_nEmotionalState, pWeighted->m_nPreviousEmotionalState, pWeighted->m_fTime);
                             m_pHeadPart->m_qOrientation = Interpolate(m_pHeadPart->m_pNode->m_qOrientation, qHead, pRun->m_fBlendWeight);
                             m_pLeftEyePart->m_qOrientation = Interpolate(m_pLeftEyePart->m_qOrientation, qLeftEye * m_pLeftEyePart->m_qOrientation, pRun->m_fBlendWeight);
                             m_pRightEyePart->m_qOrientation = Interpolate(m_pRightEyePart->m_qOrientation, qRightEye * m_pRightEyePart->m_qOrientation, pRun->m_fBlendWeight);
@@ -4624,7 +4629,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                                                      &pWeighted->m_pnParts[nPreviousKey * (pWeighted->m_nStride + 3)],
                                                      &pWeighted->m_pnParts[nKey * (pWeighted->m_nStride + 3)],
                                                      fAlpha, pWeighted->m_nStride,
-                                                     pWeighted->m_nEmotionalState, pWeighted->m_nPreviousEmotionalState, pRun->m_fTime);
+                                                     pWeighted->m_nEmotionalState, pWeighted->m_nPreviousEmotionalState, pWeighted->m_fTime);
                             m_pHeadPart->m_qOrientation = qHead;
                             m_pLeftEyePart->m_qOrientation = qLeftEye * m_pLeftEyePart->m_qOrientation;
                             m_pRightEyePart->m_qOrientation = qRightEye * m_pRightEyePart->m_qOrientation;
@@ -4709,8 +4714,7 @@ void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimate
                     pSecond->GetWorld(vSecondPosition, qSecondOrientation);
                     Vector vPosition;
                     vPosition = qSecondOrientation * pSnap->m_vPosition + vSecondPosition;
-                    Vector vDelta;
-                    vDelta = vPosition - vParentPosition;
+                    Vector vDelta = vPosition - vParentPosition;
                     pFirst->m_vPosition = -qParentOrientation * vDelta;
                 }
             }
