@@ -427,6 +427,8 @@ void CPlayerCreature::Init()
 // PC 0x004EDCF0
 BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 {
+    int bSuccess;
+    int bQuestFound;
     CResList cJournalList;
     CResList cGemList;
     CResList cRecipeList;
@@ -434,13 +436,12 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cQuestStruct;
     CResStruct cGemStruct;
     CResStruct cRecipeStruct;
-    CResStruct cProgressStruct;
     CResStruct cAmuletStruct;
+    CResStruct cProgressStruct;
     CResStruct cHenchmenStruct;
     CResStruct cHenchStoreStruct;
     CResStruct cFeedbackStruct;
     CResRef cQuest;
-    int bSuccess;
     int i;
     if (!CCreature::Load(pRes, pStruct))
     {
@@ -462,14 +463,17 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.GetSize(); m_nCurrentStyleIndex++)
         {
-            if (m_lStyles[m_nCurrentStyleIndex]->IsValid() &&
-                (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
-                 m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_RESERVED25 || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEGENDARY_STRIKE))
+            if (!m_lStyles[m_nCurrentStyleIndex]->IsValid())
+            {
+                continue;
+            }
+            if (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
+                m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_RESERVED25 || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEGENDARY_STRIKE)
             {
                 break;
             }
         }
-        if (m_lStyles.num == m_nCurrentStyleIndex)
+        if (m_nCurrentStyleIndex == m_lStyles.GetSize())
         {
             RenderSystem::Log("JADE MASTER LOAD: Player knows no martial styles?!?\n");
             m_nCurrentStyleIndex = 0;
@@ -571,14 +575,13 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         m_pJournal = new CJournal(this);
     }
-    if (g_pAppBase->m_pCampaign->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetList(&cJournalList, pStruct, "Journal"))
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetList(&cJournalList, pStruct, "Journal"))
     {
         int nQuests = pRes->GetListCount(&cJournalList);
         for (i = 0; i < nQuests; i++)
         {
-            int bQuestFound;
             pRes->GetListElement(&cQuestStruct, &cJournalList, i);
-            cQuest = pRes->ReadFieldCResRef(&cQuestStruct, "Quest", bQuestFound, CResRef(""));
+            cQuest = pRes->ReadFieldCResRef(&cQuestStruct, "Quest", bQuestFound, "");
             if (bQuestFound)
             {
                 m_pJournal->AddQuest(cQuest);
@@ -656,9 +659,6 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     }
     return TRUE;
 }
-
-//
-
 
 // PC 0x004E98D0
 BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
