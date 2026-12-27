@@ -36,14 +36,14 @@
 
 // How the entries come onto the screen
 #define SCORE_MOVE_NONE                     0
-#define SCORE_MOVE_DOWN                     1
-#define SCORE_MOVE_UP                       2
-#define SCORE_MOVE_DOWN_TOGETHER            3
-#define SCORE_MOVE_UP_TOGETHER              4
-#define SCORE_MOVE_DOWN_FADE                5
-#define SCORE_MOVE_UP_FADE                  6
-#define SCORE_MOVE_DOWN_TOGETHER_FADE       7
-#define SCORE_MOVE_UP_TOGETHER_FADE         8
+#define SCORE_MOVE_UP                       1
+#define SCORE_MOVE_DOWN                     2
+#define SCORE_MOVE_UP_TOGETHER              3
+#define SCORE_MOVE_DOWN_TOGETHER            4
+#define SCORE_MOVE_UP_FADE                  5
+#define SCORE_MOVE_DOWN_FADE                6
+#define SCORE_MOVE_UP_TOGETHER_FADE         7
+#define SCORE_MOVE_DOWN_TOGETHER_FADE       8
 
 #define SCORE_MILLISECONDS_PER_MINUTE       60000
 #define SCORE_SECONDS_PER_HOUR              3600
@@ -259,10 +259,9 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     InitControl(m_lblProtoScore, "lProtoScore", TRUE);
     CGuiExtent cIconExtent = m_lblProtoIcon.m_cExtent;
     CGuiExtent cNameExtent = m_lblProtoName.m_cExtent;
-    int nHeight = cIconExtent.m_nHeight;
     CGuiExtent cScoreExtent = m_lblProtoScore.m_cExtent;
-    CGuiExtent cBottom;
     CGuiExtent cTop;
+    CGuiExtent cBottom;
     if (nMove != SCORE_MOVE_NONE)
     {
         m_lblTitle.SetEnabledFlag(FALSE);
@@ -273,6 +272,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         cNameExtent.m_nTop = m_cExtent.GetBottom();
         cScoreExtent.m_nTop = m_cExtent.GetBottom();
     }
+    int nHeight = cIconExtent.m_nHeight;
     int nTop = m_cExtent.m_nTop;
     int nBottom = m_cExtent.GetBottom();
     int nEntries = cScoreList.m_lEntries.num;
@@ -280,10 +280,10 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     m_plblNames = new CGuiLabel[nEntries];
     m_plblScores = new CGuiLabel[nEntries];
 
-    BOOL bTogether = nMove == SCORE_MOVE_DOWN_TOGETHER || nMove == SCORE_MOVE_UP_TOGETHER || nMove == SCORE_MOVE_DOWN_TOGETHER_FADE || nMove == SCORE_MOVE_UP_TOGETHER_FADE;
-    BOOL bFade = nMove == SCORE_MOVE_DOWN_FADE || nMove == SCORE_MOVE_UP_FADE || nMove == SCORE_MOVE_DOWN_TOGETHER_FADE || nMove == SCORE_MOVE_UP_TOGETHER_FADE;
-    BOOL bMoveDown = nMove == SCORE_MOVE_DOWN || nMove == SCORE_MOVE_DOWN_TOGETHER || nMove == SCORE_MOVE_DOWN_FADE || nMove == SCORE_MOVE_DOWN_TOGETHER_FADE;
+    BOOL bTogether = nMove == SCORE_MOVE_UP_TOGETHER || nMove == SCORE_MOVE_DOWN_TOGETHER || nMove == SCORE_MOVE_UP_TOGETHER_FADE || nMove == SCORE_MOVE_DOWN_TOGETHER_FADE;
+    BOOL bFade = nMove == SCORE_MOVE_UP_FADE || nMove == SCORE_MOVE_DOWN_FADE || nMove == SCORE_MOVE_UP_TOGETHER_FADE || nMove == SCORE_MOVE_DOWN_TOGETHER_FADE;
     BOOL bMoveUp = nMove == SCORE_MOVE_UP || nMove == SCORE_MOVE_UP_TOGETHER || nMove == SCORE_MOVE_UP_FADE || nMove == SCORE_MOVE_UP_TOGETHER_FADE;
+    BOOL bMoveDown = nMove == SCORE_MOVE_DOWN || nMove == SCORE_MOVE_DOWN_TOGETHER || nMove == SCORE_MOVE_DOWN_FADE || nMove == SCORE_MOVE_DOWN_TOGETHER_FADE;
     float fStep;
     if (bTogether)
     {
@@ -300,17 +300,21 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         m_plblIcons[i].Initialize(cIconExtent, &m_lblProtoIcon);
         m_plblIcons[i].SetExtent(cIconExtent);
         m_plblIcons[i].SetEnabledFlag(TRUE);
-        if (bMoveDown)
+        if (bMoveUp)
         {
-            cTop = CGuiExtent(cIconExtent.m_nLeft, nTop, cIconExtent.m_nWidth, cIconExtent.m_nHeight);
-            cBottom = CGuiExtent(cIconExtent.m_nLeft, nBottom, cIconExtent.m_nWidth, cIconExtent.m_nHeight);
-            m_plblIcons[i].m_cEventScheduler.AddEventMove(cTop, cBottom, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
-        }
-        else if (bMoveUp)
-        {
-            cTop = CGuiExtent(cIconExtent.m_nLeft, nTop, cIconExtent.m_nWidth, cIconExtent.m_nHeight);
-            cBottom = CGuiExtent(cIconExtent.m_nLeft, nBottom, cIconExtent.m_nWidth, cIconExtent.m_nHeight);
+            cTop = cIconExtent;
+            cBottom = cIconExtent;
+            cTop.m_nTop = nTop;
+            cBottom.m_nTop = nBottom;
             m_plblIcons[i].m_cEventScheduler.AddEventMove(cBottom, cTop, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
+        }
+        else if (bMoveDown)
+        {
+            cTop = cIconExtent;
+            cBottom = cIconExtent;
+            cTop.m_nTop = nTop;
+            cBottom.m_nTop = nBottom;
+            m_plblIcons[i].m_cEventScheduler.AddEventMove(cTop, cBottom, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
         }
         AddControl(&m_plblIcons[i]);
         m_plblNames[i].Initialize(cNameExtent, &m_lblProtoName);
@@ -318,17 +322,21 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         m_plblNames[i].m_cText.m_cParams.SetText(sText);
         m_plblNames[i].SetExtent(cNameExtent);
         m_plblNames[i].SetEnabledFlag(TRUE);
-        if (bMoveDown)
+        if (bMoveUp)
         {
-            cTop = CGuiExtent(cNameExtent.m_nLeft, nTop, cNameExtent.m_nWidth, cNameExtent.m_nHeight);
-            cBottom = CGuiExtent(cNameExtent.m_nLeft, nBottom, cNameExtent.m_nWidth, cNameExtent.m_nHeight);
-            m_plblNames[i].m_cEventScheduler.AddEventMove(cTop, cBottom, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
-        }
-        else if (bMoveUp)
-        {
-            cTop = CGuiExtent(cNameExtent.m_nLeft, nTop, cNameExtent.m_nWidth, cNameExtent.m_nHeight);
-            cBottom = CGuiExtent(cNameExtent.m_nLeft, nBottom, cNameExtent.m_nWidth, cNameExtent.m_nHeight);
+            cTop = cNameExtent;
+            cBottom = cNameExtent;
+            cTop.m_nTop = nTop;
+            cBottom.m_nTop = nBottom;
             m_plblNames[i].m_cEventScheduler.AddEventMove(cBottom, cTop, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
+        }
+        else if (bMoveDown)
+        {
+            cTop = cNameExtent;
+            cBottom = cNameExtent;
+            cTop.m_nTop = nTop;
+            cBottom.m_nTop = nBottom;
+            m_plblNames[i].m_cEventScheduler.AddEventMove(cTop, cBottom, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
         }
         AddControl(&m_plblNames[i]);
         m_plblScores[i].Initialize(cScoreExtent, &m_lblProtoScore);
@@ -365,27 +373,31 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         }
         m_plblScores[i].SetExtent(cScoreExtent);
         m_plblScores[i].SetEnabledFlag(TRUE);
-        if (bMoveDown)
+        if (bMoveUp)
         {
-            cTop = CGuiExtent(cScoreExtent.m_nLeft, nTop, cScoreExtent.m_nWidth, cScoreExtent.m_nHeight);
-            cBottom = CGuiExtent(cScoreExtent.m_nLeft, nBottom, cScoreExtent.m_nWidth, cScoreExtent.m_nHeight);
-            m_plblScores[i].m_cEventScheduler.AddEventMove(cTop, cBottom, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
-        }
-        else if (bMoveUp)
-        {
-            cTop = CGuiExtent(cScoreExtent.m_nLeft, nTop, cScoreExtent.m_nWidth, cScoreExtent.m_nHeight);
-            cBottom = CGuiExtent(cScoreExtent.m_nLeft, nBottom, cScoreExtent.m_nWidth, cScoreExtent.m_nHeight);
+            cTop = cScoreExtent;
+            cBottom = cScoreExtent;
+            cTop.m_nTop = nTop;
+            cBottom.m_nTop = nBottom;
             m_plblScores[i].m_cEventScheduler.AddEventMove(cBottom, cTop, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
+        }
+        else if (bMoveDown)
+        {
+            cTop = cScoreExtent;
+            cBottom = cScoreExtent;
+            cTop.m_nTop = nTop;
+            cBottom.m_nTop = nBottom;
+            m_plblScores[i].m_cEventScheduler.AddEventMove(cTop, cBottom, fTime, fDelay, GUI_EVENT_TYPE_REPLACE);
         }
         AddControl(&m_plblScores[i]);
         if (bFade)
         {
-            m_plblIcons[i].AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
-            m_plblIcons[i].AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
+            m_plblIcons[i].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
+            m_plblIcons[i].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
             m_plblNames[i].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
             m_plblNames[i].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
             m_plblScores[i].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, fHalf, fDelay, GUI_EVENT_TYPE_REPLACE);
-            m_plblScores[i].AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
+            m_plblScores[i].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fHalf, fDelay + fHalf, GUI_EVENT_TYPE_APPEND);
         }
         if (nMove == SCORE_MOVE_NONE)
         {
