@@ -4181,18 +4181,17 @@ SecondCueFailed:
 //
 //
 //
-//
-//
-//
-//
 // PC 0x0067AB50
 BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsigned int nVariation, int bSlowMode, unsigned int& nResult)
 {
-    if (m_pData == NULL || !g_pExoSound->m_bAudioStarted)
+    if (m_pData == NULL)
+        return FALSE;
+    if (!g_pExoSound->m_bAudioStarted)
         return FALSE;
     if (!SelectSoundVariation(nCue, nVariation))
         return FALSE;
 
+    _PCSoundCue* pCue;
     if (bSlowMode)
     {
         if ((int)nCue >= m_pData->m_lCues.num)
@@ -4200,7 +4199,6 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
             RenderSystem::Log("PlayOneShotCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
             return FALSE;
         }
-        _PCSoundCue* pCue;
         if (m_pData->m_pWaveBankData->m_bStreamed)
         {
             pCue = new _PCSoundCue;
@@ -4214,239 +4212,157 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
         }
 
         bool bLoop = false;
-        if (pCue->m_pCueData->m_nNumVariations > 0)
+        if (pCue->m_pCueData->m_nNumVariations <= 0)
+            goto CueFailed;
+        int nPlayed = 0;
+        if (pCue->m_pCueData->m_nVariation == -1)
         {
-            int nPlayed = 0;
-            if (pCue->m_pCueData->m_nVariation == -1)
+            if (pCue->m_pCueData->m_nNumVariations > 1)
             {
-                if (pCue->m_pCueData->m_nNumVariations > 1)
+                int nNext;
+                if (pCue->m_pCueData->m_nVariationOrder <= SOUND_ORDER_SEQUENCE)
                 {
-                    if (pCue->m_pCueData->m_nVariationOrder <= SOUND_ORDER_SEQUENCE)
-                    {
-                        nPlayed = (pCue->m_pCueData->m_nLastVariation + 1) % pCue->m_pCueData->m_nNumVariations;
-                        pCue->m_pCueData->m_nLastVariation = nPlayed;
-                    }
-                    else
-                    {
-                        nPlayed = rand() % pCue->m_pCueData->m_nNumVariations;
-                        while (nPlayed == pCue->m_pCueData->m_nLastVariation)
-                            nPlayed = rand() % pCue->m_pCueData->m_nNumVariations;
-                        pCue->m_pCueData->m_nLastVariation = nPlayed;
-                    }
+                    nNext = (pCue->m_pCueData->m_nLastVariation + 1) % pCue->m_pCueData->m_nNumVariations;
                 }
                 else
                 {
-                    pCue->m_pCueData->m_nLastVariation = 0;
+                    nNext = rand() % pCue->m_pCueData->m_nNumVariations;
+                    while (nNext == pCue->m_pCueData->m_nLastVariation)
+                        nNext = rand() % pCue->m_pCueData->m_nNumVariations;
                 }
-            }
-            else if (pCue->m_pCueData->m_nVariation < pCue->m_pCueData->m_nNumVariations)
-            {
-                nPlayed = pCue->m_pCueData->m_nVariation;
-                pCue->m_pCueData->m_nLastVariation = nPlayed;
+                nPlayed = nNext;
+                pCue->m_pCueData->m_nLastVariation = nNext;
             }
             else
             {
-                nPlayed = 0;
                 pCue->m_pCueData->m_nLastVariation = 0;
             }
-            CSoundVariation* pVariation = &pCue->m_pCueData->m_pVariations[nPlayed];
-            CSoundProperties* pProperties = pVariation->m_pProperties;
-            pCue->m_pCueData->m_bLooping = FALSE;
-            if (pProperties->m_nNumWaves > 0)
+        }
+        else if (pCue->m_pCueData->m_nVariation < pCue->m_pCueData->m_nNumVariations)
+        {
+            nPlayed = pCue->m_pCueData->m_nVariation;
+            pCue->m_pCueData->m_nLastVariation = pCue->m_pCueData->m_nVariation;
+        }
+        else
+        {
+            nPlayed = 0;
+            pCue->m_pCueData->m_nLastVariation = 0;
+        }
+        CSoundVariation* pVariation = &pCue->m_pCueData->m_pVariations[nPlayed];
+        CSoundProperties* pProperties = pVariation->m_pProperties;
+        pCue->m_pCueData->m_bLooping = FALSE;
+        if (pProperties->m_nNumWaves <= 0)
+            goto CueFailed;
+        int nWave = 0;
+        if (pProperties->m_nNumWaves > 1)
+        {
+            int nNext;
+            if (pProperties->m_nWaveOrder <= SOUND_ORDER_SEQUENCE)
             {
-                int nWave = 0;
-                if (pProperties->m_nNumWaves > 1)
+                nNext = (pProperties->m_nLastWave + 1) % pProperties->m_nNumWaves;
+            }
+            else
+            {
+                nNext = rand() % pProperties->m_nNumWaves;
+                while (nNext == pProperties->m_nLastWave)
+                    nNext = rand() % pProperties->m_nNumWaves;
+            }
+            nWave = nNext;
+            pProperties->m_nLastWave = nNext;
+        }
+        else
+        {
+            pProperties->m_nLastWave = 0;
+        }
+        CSoundWave* pBankWave = &pProperties->m_pWaves[nWave];
+        CWaveData* pWave = &pBankWave->m_pWaveBankData->m_pWaves[pBankWave->m_nWave];
+        if (pWave == NULL)
+            goto CueFailed;
+        if (!pCue->m_pCueData->m_bLooping && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
+            pCue->m_pCueData->m_bLooping = TRUE;
+        if (pCue->m_pCueData->m_bLooping)
+            bLoop = pProperties->m_nDelay == 0;
+        if (pBankWave->m_pWaveBankData->m_bStreamed)
+        {
+            if (!g_pExoSound->m_bRestartCues)
+            {
+                if (pCue->m_pCueData->m_bLooping)
+                    SOUNDAPI_LoadSoundFlags(0);
+                if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
+                    SOUNDAPI_LoadSoundFlags(4);
+                if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
                 {
-                    if (pProperties->m_nWaveOrder <= SOUND_ORDER_SEQUENCE)
-                    {
-                        nWave = (pProperties->m_nLastWave + 1) % pProperties->m_nNumWaves;
-                    }
-                    else
-                    {
-                        nWave = rand() % pProperties->m_nNumWaves;
-                        while (nWave == pProperties->m_nLastWave)
-                            nWave = rand() % pProperties->m_nNumWaves;
-                    }
-                }
-                pProperties->m_nLastWave = nWave;
-                CSoundWave* pBankWave = &pProperties->m_pWaves[nWave];
-                CWaveData* pWave = &pBankWave->m_pWaveBankData->m_pWaves[pBankWave->m_nWave];
-                if (pWave != NULL)
-                {
-                    if (!pCue->m_pCueData->m_bLooping && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
-                        pCue->m_pCueData->m_bLooping = TRUE;
-                    if (pCue->m_pCueData->m_bLooping)
-                        bLoop = pProperties->m_nDelay == 0;
-                    if (pBankWave->m_pWaveBankData->m_bStreamed)
-                    {
-                        if (!g_pExoSound->m_bRestartCues)
-                        {
-                            if (pCue->m_pCueData->m_bLooping)
-                                SOUNDAPI_LoadSoundFlags(0);
-                            if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
-                                SOUNDAPI_LoadSoundFlags(4);
-                            if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
-                            {
-                                if (pProperties->m_b3D)
-                                    pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
-                                else
-                                    pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
-                                pCue->m_bReserved20 = true;
-                                pWave->m_nReserved268++;
-                            }
-                            else
-                            {
-                                if (pProperties->m_nDelay == 0)
-                                    SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
-                                else
-                                    SOUNDAPI_LoadSoundDelay(0);
-                                SOUNDAPI_LoadSoundFlags(8);
-                                if (pProperties->m_b3D)
-                                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_STREAM_DUPLICATES, 4);
-                                else
-                                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_STREAM_DUPLICATES, 4);
-                                if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
-                                {
-                                    g_pExoSound->m_lReserved560.Add(pCue);
-                                    g_pExoSound->m_lReserved572.Add(this);
-                                }
-                                pCue->m_nNotification = pWave->m_nSound;
-                                pWave->m_nReserved272 = 1;
-                                pWave->m_nReserved268 = 1;
-                            }
-                            SOUNDAPI_LoadSoundFlags(0);
-                            if (pCue->m_nNotification == SOUND_INVALID)
-                            {
-                                int nIndex = g_pExoSound->m_lReserved560.IndexOf(pCue);
-                                if (nIndex != -1)
-                                {
-                                    g_pExoSound->m_lReserved560.DelIndex(nIndex);
-                                    g_pExoSound->m_lReserved572.DelIndex(nIndex);
-                                }
-                                if (m_pData->m_lOneShotCues.Contains(pCue))
-                                {
-                                    m_pData->m_lOneShotCues.Remove(pCue);
-                                    delete pCue;
-                                }
-                                return FALSE;
-                            }
-                            pCue->m_bStreamed = true;
-                        }
-                    }
-                    else
-                    {
-                        if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
-                        {
-                            if (pCue->m_nNotification != SOUND_INVALID)
-                                SOUNDAPI_Stop(pCue->m_nNotification);
-                        }
-                        else
-                        {
-                            if (pCue->m_pCueData->m_bLooping)
-                                SOUNDAPI_LoadSoundFlags(0);
-                            if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
-                                SOUNDAPI_LoadSoundFlags(4);
-                            if (pProperties->m_nDelay == 0)
-                                SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
-                            else
-                                SOUNDAPI_LoadSoundDelay(0);
-                            if (pProperties->m_b3D)
-                                pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
-                            else
-                                pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
-                            SOUNDAPI_LoadSoundFlags(0);
-                            if (pWave->m_nSound == SOUND_INVALID)
-                            {
-                                SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
-                                if (m_pData->m_lOneShotCues.Contains(pCue))
-                                {
-                                    m_pData->m_lOneShotCues.Remove(pCue);
-                                    delete pCue;
-                                }
-                                return FALSE;
-                            }
-                        }
-                        pCue->m_nNotification = pWave->m_nSound;
-                        pCue->m_bStreamed = false;
-                    }
-                    pWave->m_nLastUsed = GetTickCount();
-                    m_pData->m_pWaveBankData->m_bPrepared = true;
-                    if (pCue->m_nNotification == SOUND_INVALID)
-                    {
-                        SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
-                        if (m_pData->m_lOneShotCues.Contains(pCue))
-                        {
-                            m_pData->m_lOneShotCues.Remove(pCue);
-                            delete pCue;
-                        }
-                        return FALSE;
-                    }
-                    g_pExoSound->DoXACTWork();
-                    pCue->m_pVariation = pVariation;
-                    if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
-                        SOUNDAPI_SetReverb(pCue->m_nNotification, (_DSFXI3DL2Reverb*)g_pExoSound->m_pEnvironment);
-                    int nVolume = pProperties->m_nVolume + pProperties->m_nVolumeChange;
-                    if (pProperties->m_nCategory >= 0)
-                        nVolume += m_pData->m_pCategories[pProperties->m_nCategory].m_nVolume;
-                    if (nVolume > 0)
-                        nVolume = 0;
-                    if (pProperties->m_b3D && pProperties->m_fRolloff > 4.0f && !bLoop && pSource != NULL)
-                    {
-                        Vector vPosition = pSource->m_vPosition;
-                        Vector vListener = g_pExoSound->GetListenerPosition();
-                        float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
-                        float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
-                        if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
-                        {
-                            float fPart = (fDistance - pProperties->m_fMinDistance) / fRange;
-                            nVolume -= (int)(fPart * (pProperties->m_fRolloff * SOUND_ROLLOFF_VOLUME));
-                        }
-                    }
-                    pCue->m_nVolume = nVolume;
-                    if (pProperties->m_b3D && pSource != NULL && g_bInConversation && pCue->m_bDelayed)
-                        nVolume += pSource->m_nObstructionVolume;
-                    if (pProperties->m_bBoostVolume && nVolume > -9000)
-                        nVolume += SOUND_VOLUME_BOOST;
-                    if (g_bMuteAllSounds)
-                        nVolume = SOUND_VOLUME_MUTE;
-                    pCue->m_nNotification = SOUNDAPI_Play(pCue->m_nNotification, bLoop, true);
-                    pCue->m_pWave = pWave;
-                    SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
-                    if (pProperties->m_nPitch != 0)
-                    {
-                        float fSlowMode = g_pExoSound->m_fSlowModePitch;
-                        unsigned int nFrequency = SOUNDAPI_GetParam(pCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-                        SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fSlowMode * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
-                    }
                     if (pProperties->m_b3D)
-                    {
-                        if (pSource != NULL)
-                        {
-                            Vector vPosition = pSource->m_vPosition;
-                            SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                            SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
-                        }
-                        else
-                        {
-                            SoundLog("SND: Bad Sound Source(%s)\n", pCue->m_pCueData->m_sName.CStr());
-                            SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume - 1000);
-                        }
-                    }
-                    if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lReserved560.Contains(pCue))
-                        SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, this);
-                    if (pCue->m_nNotification == SOUND_INVALID)
-                    {
-                        RenderSystem::Log("%s(%i): SOUNDAPI_Play() failed!\n", __FILE__, __LINE__);
-                        if (m_pData->m_lOneShotCues.Contains(pCue))
-                        {
-                            m_pData->m_lOneShotCues.Remove(pCue);
-                            delete pCue;
-                        }
-                        return FALSE;
-                    }
+                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                    else
+                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                    pCue->m_bReserved20 = true;
+                    pWave->m_nReserved268++;
                 }
                 else
                 {
+                    if (pProperties->m_nDelay == 0)
+                        SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
+                    else
+                        SOUNDAPI_LoadSoundDelay(0);
+                    SOUNDAPI_LoadSoundFlags(8);
+                    if (pProperties->m_b3D)
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_STREAM_DUPLICATES, 4);
+                    else
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_STREAM_DUPLICATES, 4);
+                    if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
+                    {
+                        g_pExoSound->m_lReserved560.Add(pCue);
+                        g_pExoSound->m_lReserved572.Add(this);
+                    }
+                    pCue->m_nNotification = pWave->m_nSound;
+                    pWave->m_nReserved272 = 1;
+                    pWave->m_nReserved268 = 1;
+                }
+                SOUNDAPI_LoadSoundFlags(0);
+                if (pCue->m_nNotification == SOUND_INVALID)
+                {
+                    int nIndex = g_pExoSound->m_lReserved560.IndexOf(pCue);
+                    if (nIndex != -1)
+                    {
+                        g_pExoSound->m_lReserved560.DelIndex(nIndex);
+                        g_pExoSound->m_lReserved572.DelIndex(nIndex);
+                    }
+                    if (m_pData->m_lOneShotCues.Contains(pCue))
+                    {
+                        m_pData->m_lOneShotCues.Remove(pCue);
+                        delete pCue;
+                    }
+                    return FALSE;
+                }
+                pCue->m_bStreamed = true;
+            }
+        }
+        else
+        {
+            if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
+            {
+                if (pCue->m_nNotification != SOUND_INVALID)
+                    SOUNDAPI_Stop(pCue->m_nNotification);
+            }
+            else
+            {
+                if (pCue->m_pCueData->m_bLooping)
+                    SOUNDAPI_LoadSoundFlags(0);
+                if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
+                    SOUNDAPI_LoadSoundFlags(4);
+                if (pProperties->m_nDelay == 0)
+                    SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
+                else
+                    SOUNDAPI_LoadSoundDelay(0);
+                if (pProperties->m_b3D)
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                else
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                SOUNDAPI_LoadSoundFlags(0);
+                if (pWave->m_nSound == SOUND_INVALID)
+                {
+                    SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
                     if (m_pData->m_lOneShotCues.Contains(pCue))
                     {
                         m_pData->m_lOneShotCues.Remove(pCue);
@@ -4455,18 +4371,72 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
                     return FALSE;
                 }
             }
-            else
+            pCue->m_nNotification = pWave->m_nSound;
+            pCue->m_bStreamed = false;
+        }
+        pWave->m_nLastUsed = GetTickCount();
+        m_pData->m_pWaveBankData->m_bPrepared = true;
+        if (pCue->m_nNotification == SOUND_INVALID)
+        {
+            SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
+            goto CueFailed;
+        }
+        g_pExoSound->DoXACTWork();
+        pCue->m_pVariation = pVariation;
+        if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
+            SOUNDAPI_SetReverb(pCue->m_nNotification, (_DSFXI3DL2Reverb*)g_pExoSound->m_pEnvironment);
+        int nVolume = pProperties->m_nVolume + pProperties->m_nVolumeChange;
+        if (pProperties->m_nCategory >= 0)
+            nVolume += m_pData->m_pCategories[pProperties->m_nCategory].m_nVolume;
+        if (nVolume > 0)
+            nVolume = 0;
+        if (pProperties->m_b3D && pProperties->m_fRolloff > 4.0f && !bLoop && pSource != NULL)
+        {
+            Vector vPosition = pSource->m_vPosition;
+            Vector vListener = g_pExoSound->GetListenerPosition();
+            float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
+            float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
+            if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
             {
-                if (m_pData->m_lOneShotCues.Contains(pCue))
-                {
-                    m_pData->m_lOneShotCues.Remove(pCue);
-                    delete pCue;
-                }
-                return FALSE;
+                float fPart = (fDistance - pProperties->m_fMinDistance) / fRange;
+                nVolume -= (int)(fPart * (pProperties->m_fRolloff * SOUND_ROLLOFF_VOLUME));
             }
         }
-        else
+        pCue->m_nVolume = nVolume;
+        if (pProperties->m_b3D && pSource != NULL && g_bInConversation && pCue->m_bDelayed)
+            nVolume += pSource->m_nObstructionVolume;
+        if (pProperties->m_bBoostVolume && nVolume > -9000)
+            nVolume += SOUND_VOLUME_BOOST;
+        if (g_bMuteAllSounds)
+            nVolume = SOUND_VOLUME_MUTE;
+        pCue->m_nNotification = SOUNDAPI_Play(pCue->m_nNotification, bLoop, true);
+        pCue->m_pWave = pWave;
+        SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
+        if (pProperties->m_nPitch != 0)
         {
+            float fSlowMode = g_pExoSound->m_fSlowModePitch;
+            unsigned int nFrequency = SOUNDAPI_GetParam(pCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
+            SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fSlowMode * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
+        }
+        if (pProperties->m_b3D)
+        {
+            if (pSource != NULL)
+            {
+                Vector vPosition = pSource->m_vPosition;
+                SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
+                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+            }
+            else
+            {
+                SoundLog("SND: Bad Sound Source(%s)\n", pCue->m_pCueData->m_sName.CStr());
+                SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume - 1000);
+            }
+        }
+        if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lReserved560.Contains(pCue))
+            SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, this);
+        if (pCue->m_nNotification == SOUND_INVALID)
+        {
+            RenderSystem::Log("%s(%i): SOUNDAPI_Play() failed!\n", __FILE__, __LINE__);
             if (m_pData->m_lOneShotCues.Contains(pCue))
             {
                 m_pData->m_lOneShotCues.Remove(pCue);
@@ -5051,12 +5021,35 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
         if ((int)nCue >= m_pData->m_lCues.num)
         {
             RenderSystem::Log("PlayOneShotCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
             return FALSE;
         }
-        _PCSoundCue* pCue;
         if (m_pData->m_pWaveBankData->m_bStreamed)
         {
             pCue = new _PCSoundCue;
@@ -5070,223 +5063,157 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
         }
 
         bool bLoop = false;
-        if (pCue->m_pCueData->m_nNumVariations > 0)
+        if (pCue->m_pCueData->m_nNumVariations <= 0)
+            goto SecondCueFailed;
+        int nPlayed = 0;
+        if (pCue->m_pCueData->m_nVariation == -1)
         {
-            int nPlayed = 0;
-            if (pCue->m_pCueData->m_nVariation == -1)
+            if (pCue->m_pCueData->m_nNumVariations > 1)
             {
-                if (pCue->m_pCueData->m_nNumVariations > 1)
+                int nNext;
+                if (pCue->m_pCueData->m_nVariationOrder <= SOUND_ORDER_SEQUENCE)
                 {
-                    if (pCue->m_pCueData->m_nVariationOrder <= SOUND_ORDER_SEQUENCE)
-                    {
-                        nPlayed = (pCue->m_pCueData->m_nLastVariation + 1) % pCue->m_pCueData->m_nNumVariations;
-                        pCue->m_pCueData->m_nLastVariation = nPlayed;
-                    }
-                    else
-                    {
-                        nPlayed = rand() % pCue->m_pCueData->m_nNumVariations;
-                        while (nPlayed == pCue->m_pCueData->m_nLastVariation)
-                            nPlayed = rand() % pCue->m_pCueData->m_nNumVariations;
-                        pCue->m_pCueData->m_nLastVariation = nPlayed;
-                    }
+                    nNext = (pCue->m_pCueData->m_nLastVariation + 1) % pCue->m_pCueData->m_nNumVariations;
                 }
                 else
                 {
-                    pCue->m_pCueData->m_nLastVariation = 0;
+                    nNext = rand() % pCue->m_pCueData->m_nNumVariations;
+                    while (nNext == pCue->m_pCueData->m_nLastVariation)
+                        nNext = rand() % pCue->m_pCueData->m_nNumVariations;
                 }
-            }
-            else if (pCue->m_pCueData->m_nVariation < pCue->m_pCueData->m_nNumVariations)
-            {
-                nPlayed = pCue->m_pCueData->m_nVariation;
-                pCue->m_pCueData->m_nLastVariation = nPlayed;
+                nPlayed = nNext;
+                pCue->m_pCueData->m_nLastVariation = nNext;
             }
             else
             {
-                nPlayed = 0;
                 pCue->m_pCueData->m_nLastVariation = 0;
             }
-            CSoundVariation* pVariation = &pCue->m_pCueData->m_pVariations[nPlayed];
-            CSoundProperties* pProperties = pVariation->m_pProperties;
-            pCue->m_pCueData->m_bLooping = FALSE;
-            if (pProperties->m_nNumWaves > 0)
+        }
+        else if (pCue->m_pCueData->m_nVariation < pCue->m_pCueData->m_nNumVariations)
+        {
+            nPlayed = pCue->m_pCueData->m_nVariation;
+            pCue->m_pCueData->m_nLastVariation = pCue->m_pCueData->m_nVariation;
+        }
+        else
+        {
+            nPlayed = 0;
+            pCue->m_pCueData->m_nLastVariation = 0;
+        }
+        CSoundVariation* pVariation = &pCue->m_pCueData->m_pVariations[nPlayed];
+        CSoundProperties* pProperties = pVariation->m_pProperties;
+        pCue->m_pCueData->m_bLooping = FALSE;
+        if (pProperties->m_nNumWaves <= 0)
+            goto SecondCueFailed;
+        int nWave = 0;
+        if (pProperties->m_nNumWaves > 1)
+        {
+            int nNext;
+            if (pProperties->m_nWaveOrder <= SOUND_ORDER_SEQUENCE)
             {
-                int nWave = 0;
-                if (pProperties->m_nNumWaves > 1)
+                nNext = (pProperties->m_nLastWave + 1) % pProperties->m_nNumWaves;
+            }
+            else
+            {
+                nNext = rand() % pProperties->m_nNumWaves;
+                while (nNext == pProperties->m_nLastWave)
+                    nNext = rand() % pProperties->m_nNumWaves;
+            }
+            nWave = nNext;
+            pProperties->m_nLastWave = nNext;
+        }
+        else
+        {
+            pProperties->m_nLastWave = 0;
+        }
+        CSoundWave* pBankWave = &pProperties->m_pWaves[nWave];
+        CWaveData* pWave = &pBankWave->m_pWaveBankData->m_pWaves[pBankWave->m_nWave];
+        if (pWave == NULL)
+            goto SecondCueFailed;
+        if (!pCue->m_pCueData->m_bLooping && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nDelay == 0)
+            pCue->m_pCueData->m_bLooping = TRUE;
+        if (pCue->m_pCueData->m_bLooping)
+            bLoop = pProperties->m_nDelay == 0;
+        if (pBankWave->m_pWaveBankData->m_bStreamed)
+        {
+            if (!g_pExoSound->m_bRestartCues)
+            {
+                if (pCue->m_pCueData->m_bLooping)
+                    SOUNDAPI_LoadSoundFlags(0);
+                if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
+                    SOUNDAPI_LoadSoundFlags(4);
+                if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
                 {
-                    if (pProperties->m_nWaveOrder <= SOUND_ORDER_SEQUENCE)
-                    {
-                        nWave = (pProperties->m_nLastWave + 1) % pProperties->m_nNumWaves;
-                    }
-                    else
-                    {
-                        nWave = rand() % pProperties->m_nNumWaves;
-                        while (nWave == pProperties->m_nLastWave)
-                            nWave = rand() % pProperties->m_nNumWaves;
-                    }
-                }
-                pProperties->m_nLastWave = nWave;
-                CSoundWave* pBankWave = &pProperties->m_pWaves[nWave];
-                CWaveData* pWave = &pBankWave->m_pWaveBankData->m_pWaves[pBankWave->m_nWave];
-                if (pWave != NULL)
-                {
-                    if (!pCue->m_pCueData->m_bLooping && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nDelay == 0)
-                        pCue->m_pCueData->m_bLooping = TRUE;
-                    if (pCue->m_pCueData->m_bLooping)
-                        bLoop = pProperties->m_nDelay == 0;
-                    if (pBankWave->m_pWaveBankData->m_bStreamed)
-                    {
-                        if (!g_pExoSound->m_bRestartCues)
-                        {
-                            if (pCue->m_pCueData->m_bLooping)
-                                SOUNDAPI_LoadSoundFlags(0);
-                            if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
-                                SOUNDAPI_LoadSoundFlags(4);
-                            if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
-                            {
-                                if (pProperties->m_b3D)
-                                    pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
-                                else
-                                    pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
-                                pCue->m_bReserved20 = true;
-                                pWave->m_nReserved268++;
-                            }
-                            else
-                            {
-                                if (pProperties->m_nDelay == 0)
-                                    SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
-                                else
-                                    SOUNDAPI_LoadSoundDelay(0);
-                                SOUNDAPI_LoadSoundFlags(8);
-                                if (pProperties->m_b3D)
-                                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_STREAM_DUPLICATES, 4);
-                                else
-                                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_STREAM_DUPLICATES, 4);
-                                if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
-                                {
-                                    g_pExoSound->m_lReserved560.Add(pCue);
-                                    g_pExoSound->m_lReserved572.Add(this);
-                                }
-                                pCue->m_nNotification = pWave->m_nSound;
-                                pWave->m_nReserved272 = 1;
-                                pWave->m_nReserved268 = 1;
-                            }
-                            SOUNDAPI_LoadSoundFlags(0);
-                            if (pCue->m_nNotification == SOUND_INVALID)
-                            {
-                                int nIndex = g_pExoSound->m_lReserved560.IndexOf(pCue);
-                                if (nIndex != -1)
-                                {
-                                    g_pExoSound->m_lReserved560.DelIndex(nIndex);
-                                    g_pExoSound->m_lReserved572.DelIndex(nIndex);
-                                }
-                                if (m_pData->m_lOneShotCues.Contains(pCue))
-                                {
-                                    m_pData->m_lOneShotCues.Remove(pCue);
-                                    delete pCue;
-                                }
-                                return FALSE;
-                            }
-                            pCue->m_bStreamed = true;
-                        }
-                    }
-                    else
-                    {
-                        if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
-                        {
-                            if (pCue->m_nNotification != SOUND_INVALID)
-                                SOUNDAPI_Stop(pCue->m_nNotification);
-                        }
-                        else
-                        {
-                            if (pCue->m_pCueData->m_bLooping)
-                                SOUNDAPI_LoadSoundFlags(0);
-                            if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
-                                SOUNDAPI_LoadSoundFlags(4);
-                            if (pProperties->m_nDelay == 0)
-                                SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
-                            else
-                                SOUNDAPI_LoadSoundDelay(0);
-                            if (pProperties->m_b3D)
-                                pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
-                            else
-                                pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
-                            SOUNDAPI_LoadSoundFlags(0);
-                            if (pWave->m_nSound == SOUND_INVALID)
-                            {
-                                SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
-                                if (m_pData->m_lOneShotCues.Contains(pCue))
-                                {
-                                    m_pData->m_lOneShotCues.Remove(pCue);
-                                    delete pCue;
-                                }
-                                return FALSE;
-                            }
-                        }
-                        pCue->m_nNotification = pWave->m_nSound;
-                        pCue->m_bStreamed = false;
-                    }
-                    pWave->m_nLastUsed = GetTickCount();
-                    m_pData->m_pWaveBankData->m_bPrepared = true;
-                    pCue->m_pVariation = pVariation;
-                    if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
-                        SOUNDAPI_SetReverb(pCue->m_nNotification, (_DSFXI3DL2Reverb*)g_pExoSound->m_pEnvironment);
-                    int nVolume = pProperties->m_nVolume + pProperties->m_nVolumeChange;
-                    if (pProperties->m_nCategory >= 0)
-                        nVolume += m_pData->m_pCategories[pProperties->m_nCategory].m_nVolume;
-                    if (nVolume > 0)
-                        nVolume = 0;
-                    if (pProperties->m_b3D && pProperties->m_fRolloff > 4.0f && !bLoop && pSource != NULL)
-                    {
-                        Vector vPosition = pSource->m_vPosition;
-                        Vector vListener = g_pExoSound->GetListenerPosition();
-                        float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
-                        float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
-                        if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
-                        {
-                            float fPart = (fDistance - pProperties->m_fMinDistance) / fRange;
-                            nVolume -= (int)(fPart * (pProperties->m_fRolloff * SOUND_ROLLOFF_VOLUME));
-                        }
-                    }
-                    pCue->m_nVolume = nVolume;
-                    if (pProperties->m_b3D && pSource != NULL && g_bInConversation && pCue->m_bDelayed)
-                        nVolume += pSource->m_nObstructionVolume;
-                    if (pProperties->m_bBoostVolume && nVolume > -9000)
-                        nVolume += SOUND_VOLUME_BOOST;
-                    if (g_bMuteAllSounds)
-                        nVolume = SOUND_VOLUME_MUTE;
-                    SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, SOUNDAPI_GetParam(pCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY));
-                    pCue->m_nNotification = SOUNDAPI_Play(pCue->m_nNotification, bLoop, true);
-                    pCue->m_pWave = pWave;
-                    SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
                     if (pProperties->m_b3D)
-                    {
-                        if (pSource != NULL)
-                        {
-                            Vector vPosition = pSource->m_vPosition;
-                            SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
-                            SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
-                        }
-                        else
-                        {
-                            SoundLog("SND: Bad Sound Source(%s)\n", pCue->m_pCueData->m_sName.CStr());
-                            SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume - 1000);
-                        }
-                    }
-                    if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lReserved560.Contains(pCue))
-                        SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, this);
-                    if (pCue->m_nNotification == SOUND_INVALID)
-                    {
-                        RenderSystem::Log("%s(%i): SOUNDAPI_Play() fails!\n", __FILE__, __LINE__);
-                        if (m_pData->m_lOneShotCues.Contains(pCue))
-                        {
-                            m_pData->m_lOneShotCues.Remove(pCue);
-                            delete pCue;
-                        }
-                        return FALSE;
-                    }
+                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                    else
+                        pCue->m_nNotification = SOUNDAPI_Duplicate(pWave->m_nSound, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                    pCue->m_bReserved20 = true;
+                    pWave->m_nReserved268++;
                 }
                 else
                 {
+                    if (pProperties->m_nDelay == 0)
+                        SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
+                    else
+                        SOUNDAPI_LoadSoundDelay(0);
+                    SOUNDAPI_LoadSoundFlags(8);
+                    if (pProperties->m_b3D)
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_STREAM_DUPLICATES, 4);
+                    else
+                        pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_STREAM_DUPLICATES, 4);
+                    if (g_pExoSound->m_lReserved560.IndexOf(pCue) < 0)
+                    {
+                        g_pExoSound->m_lReserved560.Add(pCue);
+                        g_pExoSound->m_lReserved572.Add(this);
+                    }
+                    pCue->m_nNotification = pWave->m_nSound;
+                    pWave->m_nReserved272 = 1;
+                    pWave->m_nReserved268 = 1;
+                }
+                SOUNDAPI_LoadSoundFlags(0);
+                if (pCue->m_nNotification == SOUND_INVALID)
+                {
+                    int nIndex = g_pExoSound->m_lReserved560.IndexOf(pCue);
+                    if (nIndex != -1)
+                    {
+                        g_pExoSound->m_lReserved560.DelIndex(nIndex);
+                        g_pExoSound->m_lReserved572.DelIndex(nIndex);
+                    }
+                    if (m_pData->m_lOneShotCues.Contains(pCue))
+                    {
+                        m_pData->m_lOneShotCues.Remove(pCue);
+                        delete pCue;
+                    }
+                    return FALSE;
+                }
+                pCue->m_bStreamed = true;
+            }
+        }
+        else
+        {
+            if (pWave->m_nSound != SOUND_INVALID && SOUNDAPI_IsLoaded(pWave->m_nSound))
+            {
+                if (pCue->m_nNotification != SOUND_INVALID)
+                    SOUNDAPI_Stop(pCue->m_nNotification);
+            }
+            else
+            {
+                if (pCue->m_pCueData->m_bLooping)
+                    SOUNDAPI_LoadSoundFlags(0);
+                if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
+                    SOUNDAPI_LoadSoundFlags(4);
+                if (pProperties->m_nDelay == 0)
+                    SOUNDAPI_LoadSoundDelay(pProperties->m_nLoadDelay);
+                else
+                    SOUNDAPI_LoadSoundDelay(0);
+                if (pProperties->m_b3D)
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_3D, BANK_SOUND_DUPLICATES, 1);
+                else
+                    pWave->m_nSound = SOUNDAPI_Load(pWave->m_szFileName, SOUND_LOAD_2D, BANK_SOUND_DUPLICATES, 1);
+                SOUNDAPI_LoadSoundFlags(0);
+                if (pWave->m_nSound == SOUND_INVALID)
+                {
+                    SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
                     if (m_pData->m_lOneShotCues.Contains(pCue))
                     {
                         m_pData->m_lOneShotCues.Remove(pCue);
@@ -5295,18 +5222,61 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
                     return FALSE;
                 }
             }
-            else
+            pCue->m_nNotification = pWave->m_nSound;
+            pCue->m_bStreamed = false;
+        }
+        pWave->m_nLastUsed = GetTickCount();
+        m_pData->m_pWaveBankData->m_bPrepared = true;
+        pCue->m_pVariation = pVariation;
+        if (EnvironmentalFXEnabled && g_pExoSound->m_pEnvironment != NULL && pProperties->m_b3D)
+            SOUNDAPI_SetReverb(pCue->m_nNotification, (_DSFXI3DL2Reverb*)g_pExoSound->m_pEnvironment);
+        int nVolume = pProperties->m_nVolume + pProperties->m_nVolumeChange;
+        if (pProperties->m_nCategory >= 0)
+            nVolume += m_pData->m_pCategories[pProperties->m_nCategory].m_nVolume;
+        if (nVolume > 0)
+            nVolume = 0;
+        if (pProperties->m_b3D && pProperties->m_fRolloff > 4.0f && !bLoop && pSource != NULL)
+        {
+            Vector vPosition = pSource->m_vPosition;
+            Vector vListener = g_pExoSound->GetListenerPosition();
+            float fDistance = magnitude(Vector(vListener.m_fX - vPosition.m_fX, vListener.m_fY - vPosition.m_fY, vListener.m_fZ - vPosition.m_fZ));
+            float fRange = pProperties->m_fMaxDistance - pProperties->m_fMinDistance;
+            if (fRange > 0.1f && fDistance > pProperties->m_fMinDistance && fDistance < pProperties->m_fMaxDistance)
             {
-                if (m_pData->m_lOneShotCues.Contains(pCue))
-                {
-                    m_pData->m_lOneShotCues.Remove(pCue);
-                    delete pCue;
-                }
-                return FALSE;
+                float fPart = (fDistance - pProperties->m_fMinDistance) / fRange;
+                nVolume -= (int)(fPart * (pProperties->m_fRolloff * SOUND_ROLLOFF_VOLUME));
             }
         }
-        else
+        pCue->m_nVolume = nVolume;
+        if (pProperties->m_b3D && pSource != NULL && g_bInConversation && pCue->m_bDelayed)
+            nVolume += pSource->m_nObstructionVolume;
+        if (pProperties->m_bBoostVolume && nVolume > -9000)
+            nVolume += SOUND_VOLUME_BOOST;
+        if (g_bMuteAllSounds)
+            nVolume = SOUND_VOLUME_MUTE;
+        SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_FREQUENCY, SOUNDAPI_GetParam(pCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY));
+        pCue->m_nNotification = SOUNDAPI_Play(pCue->m_nNotification, bLoop, true);
+        pCue->m_pWave = pWave;
+        SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
+        if (pProperties->m_b3D)
         {
+            if (pSource != NULL)
+            {
+                Vector vPosition = pSource->m_vPosition;
+                SOUNDAPI_SetMinMaxDistance(pCue->m_nNotification, pProperties->m_fMinDistance, pProperties->m_fMaxDistance);
+                SOUNDAPI_Set3DParam(pCue->m_nNotification, SOUND_PARAM_POSITION, vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ, 0);
+            }
+            else
+            {
+                SoundLog("SND: Bad Sound Source(%s)\n", pCue->m_pCueData->m_sName.CStr());
+                SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume - 1000);
+            }
+        }
+        if (m_pData->m_pWaveBankData->m_bStreamed && !g_pExoSound->m_lReserved560.Contains(pCue))
+            SOUNDAPI_SetNotification(pCue->m_nNotification, SOUND_NOTIFY_STOPPED, pCue, this);
+        if (pCue->m_nNotification == SOUND_INVALID)
+        {
+            RenderSystem::Log("%s(%i): SOUNDAPI_Play() fails!\n", __FILE__, __LINE__);
             if (m_pData->m_lOneShotCues.Contains(pCue))
             {
                 m_pData->m_lOneShotCues.Remove(pCue);
@@ -5317,6 +5287,36 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
     }
     nResult = 1;
     return TRUE;
+
+CueFailed:
+    if (m_pData->m_lOneShotCues.Contains(pCue))
+    {
+        m_pData->m_lOneShotCues.Remove(pCue);
+        delete pCue;
+    }
+    return FALSE;
+
+SecondCueFailed:
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    if (m_pData->m_lOneShotCues.Contains(pCue))
+    {
+        m_pData->m_lOneShotCues.Remove(pCue);
+        delete pCue;
+    }
+    return FALSE;
 }
 
 // PC 0x006794F0
