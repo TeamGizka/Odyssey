@@ -569,10 +569,10 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
     {
         return FALSE;
     }
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CCreature* pMain = NULL;
     CCreature* pBackground = NULL;
     CCreature* pAssist = NULL;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     float fNearest = FLT_MAX;
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     if (m_oidLastTarget != CObjectId::INVALID_OID)
@@ -618,17 +618,16 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         }
         if (!bPlayerNear)
         {
-            CExoArrayList<CObjectId>& lTriggers = m_pCreature->m_pTriggerList->m_lTriggers;
-            for (int nArea = 0; nArea < lTriggers.num; nArea++)
+            for (int nArea = 0; nArea < m_pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
             {
                 CTrigger* pArea = m_pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
                 if (pArea)
                 {
-                    int nParticipants = pArea->m_pCombatAreaInfo->m_lParticipants.num;
+                    int nParticipants = pArea->GetCombatAreaInfo()->m_lParticipants.num;
                     CObjectId oidParticipant;
                     for (int nParticipant = 0; nParticipant < nParticipants; nParticipant++)
                     {
-                        oidParticipant = pArea->m_pCombatAreaInfo->GetParticipant(nParticipant);
+                        oidParticipant = pArea->GetCombatAreaInfo()->GetParticipant(nParticipant);
                         CCreature* pCreature = pCampaign->GetCreature(oidParticipant);
                         if (pCreature && pCreature != m_pCreature)
                         {
