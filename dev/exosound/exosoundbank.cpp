@@ -4179,8 +4179,8 @@ SecondCueFailed:
 //
 //
 //
-//
-//
+// NOTE: DEBT: which cleanup each failure uses is read from the code; the two labels, their
+// names (as in PlayCue) and their place at the end are inferred.
 // PC 0x0067AB50
 BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsigned int nVariation, int bSlowMode, unsigned int& nResult)
 {
@@ -4363,12 +4363,7 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
                 if (pWave->m_nSound == SOUND_INVALID)
                 {
                     SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
-                    if (m_pData->m_lOneShotCues.Contains(pCue))
-                    {
-                        m_pData->m_lOneShotCues.Remove(pCue);
-                        delete pCue;
-                    }
-                    return FALSE;
+                    goto SecondCueFailed;
                 }
             }
             pCue->m_nNotification = pWave->m_nSound;
@@ -4379,7 +4374,12 @@ BOOL CSoundBank::PlayOneShotCue(CSoundSource* pSource, unsigned int nCue, unsign
         if (pCue->m_nNotification == SOUND_INVALID)
         {
             SoundLog("SND: SOUNDAPI_Load fialed %s\n", pWave->m_szFileName);
-            goto CueFailed;
+            if (m_pData->m_lOneShotCues.Contains(pCue))
+            {
+                m_pData->m_lOneShotCues.Remove(pCue);
+                delete pCue;
+            }
+            return FALSE;
         }
         g_pExoSound->DoXACTWork();
         pCue->m_pVariation = pVariation;
