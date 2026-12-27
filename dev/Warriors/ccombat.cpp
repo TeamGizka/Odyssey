@@ -610,8 +610,6 @@ void CCombat::CombatCameraUpdate()
 //
 //
 //
-//
-//
 
 // PC 0x00434B90
 void CCombat::SelectNextCombatTarget(int bLeft)
@@ -637,64 +635,65 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                 {
                     oidParticipant = pTrigger->GetCombatAreaInfo()->GetParticipant(j);
                     CGameObject* pObject = pCampaign->GetGameObject(oidParticipant);
-                    if (pObject && pObject->m_oidSelf != pPlayer->m_oidSelf)
+                    if (!pObject || pObject->m_oidSelf == pPlayer->m_oidSelf)
                     {
-                        Vector vStart = pPlayer->m_cPositional.m_vPosition;
-                        Vector vEnd = pObject->GetPosition();
-                        vStart.m_fZ += pPlayer->GetAppearance()->GetHeight();
-                        vEnd.m_fZ += pPlayer->GetAppearance()->GetHeight();
-                        if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->GetAppearance()->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
-                            cHitInfo.m_oidBlocker != oidParticipant.m_nId)
+                        continue;
+                    }
+                    Vector vStart = pPlayer->m_cPositional.m_vPosition;
+                    Vector vEnd = pObject->GetPosition();
+                    vStart.m_fZ += pPlayer->GetAppearance()->GetHeight();
+                    vEnd.m_fZ += pPlayer->GetAppearance()->GetHeight();
+                    if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->GetAppearance()->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
+                        cHitInfo.m_oidBlocker != oidParticipant.m_nId)
+                    {
+                        continue;
+                    }
+                    if (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+                    {
+                        continue;
+                    }
+                    BOOL bListed = FALSE;
+                    for (int k = 0; k < nNumTargets; k++)
+                    {
+                        CObjectId oidListed = ppTargets[k]->m_oidTarget;
+                        if (oidParticipant == oidListed)
                         {
-                            continue;
+                            bListed = TRUE;
+                            break;
                         }
-                        if (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+                    }
+                    if (bListed)
+                    {
+                        continue;
+                    }
+                    if (pObject->AsCCreature() && !pPlayer->m_cTargetingSystem.ShareSameCombatAreas(pPlayer, pObject->AsCCreature()))
+                    {
+                        continue;
+                    }
+                    int nFaction = pObject->GetCGameObject_AI()->GetFaction();
+                    if (!pObject->AsCArtPlaceable() && !pObject->AsCCreature()->IsValidCombatTarget(pPlayer) && nFaction != STANDARD_FACTION_LAST)
+                    {
+                        continue;
+                    }
+                    if (nNumTargets < MAX_COMBAT_TARGETS)
+                    {
+                        if (pObject->m_oidSelf == pPlayer->GetMainCombatTarget())
                         {
-                            continue;
+                            nCurrent = nNumTargets;
                         }
-                        BOOL bListed = FALSE;
-                        for (int k = 0; k < nNumTargets; k++)
+                        ppTargets[nNumTargets] = new CCombatTargetInfo;
+                        ppTargets[nNumTargets]->m_vPosition = pObject->GetPosition();
+                        ppTargets[nNumTargets]->m_oidTarget = oidParticipant.m_nId;
+                        nNumTargets++;
+                        Vector vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
+                        if (vDelta * vDelta < TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE)
                         {
-                            CObjectId oidListed = ppTargets[k]->m_oidTarget;
-                            if (oidParticipant == oidListed)
-                            {
-                                bListed = TRUE;
-                                break;
-                            }
+                            nNumClose++;
                         }
-                        if (bListed)
-                        {
-                            continue;
-                        }
-                        if (pObject->AsCCreature() && !pPlayer->m_cTargetingSystem.ShareSameCombatAreas(pPlayer, pObject->AsCCreature()))
-                        {
-                            continue;
-                        }
-                        int nFaction = pObject->GetCGameObject_AI()->GetFaction();
-                        if (!pObject->AsCArtPlaceable() && !pObject->AsCCreature()->IsValidCombatTarget(pPlayer) && nFaction != STANDARD_FACTION_LAST)
-                        {
-                            continue;
-                        }
-                        if (nNumTargets < MAX_COMBAT_TARGETS)
-                        {
-                            if (pObject->m_oidSelf == pPlayer->GetMainCombatTarget())
-                            {
-                                nCurrent = nNumTargets;
-                            }
-                            ppTargets[nNumTargets] = new CCombatTargetInfo;
-                            ppTargets[nNumTargets]->m_vPosition = pObject->GetPosition();
-                            ppTargets[nNumTargets]->m_oidTarget = oidParticipant.m_nId;
-                            nNumTargets++;
-                            Vector vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
-                            if (vDelta * vDelta < TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE)
-                            {
-                                nNumClose++;
-                            }
-                        }
-                        else
-                        {
-                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, "Too many targets in area. Increase list size.");
-                        }
+                    }
+                    else
+                    {
+                        g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, "Too many targets in area. Increase list size.");
                     }
                 }
             }
