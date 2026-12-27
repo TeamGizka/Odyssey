@@ -2194,7 +2194,6 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                 {
                     vMaximum.m_fY = (vMaximum.m_fY - light.m_vWorldPosition.m_fY) * fScale + light.m_vWorldPosition.m_fY;
                 }
-
                 bool bOutside = false;
                 for (int i = 0; i < CurrentCamera->m_lstViewVolume.m_nCount; i++)
                 {
@@ -2209,7 +2208,6 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
                     continue;
                 }
             }
-
             if (pGob->m_nShadowMode == 1)
             {
                 lstCasters.Add(pGob);
@@ -2660,8 +2658,9 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
             hResult = pDevice->StretchRect(pDepthBuffer, NULL, pTextureDepthBuffer, NULL, D3DTEXF_NONE);
             RenderSystem::LogError(hResult, __FILE__, __LINE__);
             D3DRender::BeginScene();
-            pSavedDepthBuffer = pDepthBuffer;
+            IDirect3DSurface9* pOldDepthBuffer = pDepthBuffer;
             pDepthBuffer = pTextureDepthBuffer;
+            pSavedDepthBuffer = pOldDepthBuffer;
         }
     }
 
@@ -2685,7 +2684,6 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     D3DRender::LoadMatrixIdentity();
     D3DRender::SetTransform((Aurora::AuroraTransStates)2);
 
-//
 //
 //
 //
@@ -2831,17 +2829,15 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         float fOffset = fTexel + fTexel;
         float fU0 = (1.0f - fLeft) * 0.5f;
         float fV0 = (1.0f - fBottom) * 0.5f;
-        float fU1 = 0.5f * (fRight + 1.0f);
+        float fU1 = (fRight + 1.0f) * 0.5f;
         float fV1 = (fTop + 1.0f) * 0.5f;
-        float fX = (float)g_nScreenWidth * 0.5f * (fRight + 1.0f) * fTexel;
-        fV1 += fV0;
-        SHADOW_BLUR_VERTEX(0.0f, fV1, -fLeft, -fBottom);
-        fU1 += fU0;
-        SHADOW_BLUR_VERTEX(fU1, fV1, fX, -fBottom);
+        float fX = ((fRight + 1.0f) * ((float)g_nScreenWidth * 0.5f)) * fTexel;
+        SHADOW_BLUR_VERTEX(0.0f, fV0 + fV1, -fLeft, -fBottom);
+        SHADOW_BLUR_VERTEX(fU0 + fU1, fV0 + fV1, fX, -fBottom);
         SHADOW_BLUR_VERTEX(0.0f, fV0, -fLeft, fTop);
         SHADOW_BLUR_VERTEX(0.0f, fV0, -fLeft, fTop);
-        SHADOW_BLUR_VERTEX(fU1, fV1, fX, -fBottom);
-        SHADOW_BLUR_VERTEX(fU1, fV0, fX, fTop);
+        SHADOW_BLUR_VERTEX(fU0 + fU1, fV0 + fV1, fX, -fBottom);
+        SHADOW_BLUR_VERTEX(fU0 + fU1, fV0, fX, fTop);
         D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
         D3DRender::EnablePixelShaders(38, false, NULL, NULL, NULL, NULL);
         pDevice->SetTexture(0, NULL);
