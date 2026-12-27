@@ -43,8 +43,8 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, BOOL bInGame)
     {
         m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnInfo.SetMouseEnabled(FALSE);
-        m_btnRemap.SetMouseEnabled(FALSE);
+        m_btnInfo.SetIgnoreMouse(TRUE);
+        m_btnRemap.SetIgnoreMouse(TRUE);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
@@ -240,7 +240,7 @@ int CPanelStyle::LoadPage()
                 for (int nItem = 0; nItem < alControls[STYLE_LIST_ICONS].num; nItem++)
                 {
                     CGuiControl* pControl = m_lbStances[STYLE_LIST_ICONS].GetControl(nItem);
-                    pControl->m_bHilightOnOver = FALSE;
+                    pControl->SetHilightOnOver(FALSE);
                 }
             }
         }

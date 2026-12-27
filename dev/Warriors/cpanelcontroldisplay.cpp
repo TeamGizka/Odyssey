@@ -73,36 +73,36 @@ static int RowToAction(int nRow)
     return nRow >= ROW_FIRST_BUTTON ? nRow + NUM_AXIS_ACTIONS : nRow;
 }
 
-// A control that can be clicked, and one that cannot.
-static void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
-{
-    cControl.m_bHilightOnOver = bHilight;
-    if (bHilight)
-    {
-        cControl.m_bSelectable = FALSE;
-        cControl.m_bIgnoreMouse = FALSE;
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-static void SetMouseClicks(CGuiControl& cControl, BOOL bClicks)
-{
-    cControl.m_bMouseClicks = bClicks;
-    if (bClicks)
-    {
-        cControl.m_bIgnoreMouse = FALSE;
-    }
-}
 
-static void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
-{
-    cControl.m_bIgnoreMouse = bIgnore;
-    if (bIgnore)
-    {
-        cControl.m_bMouseClicks = FALSE;
-        cControl.m_bHilightOnOver = FALSE;
-        cControl.m_bSelectable = FALSE;
-    }
-}
 
 // PC 0x00547980
 CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
@@ -213,11 +213,11 @@ CPanelControlDisplay::CPanelControlDisplay(CManagerWarriors* pManager)
     m_lbAction.AddControls(lActions, TRUE, FALSE, FALSE, TRUE);
     m_lbKeys[0].AddControls(lKeys1, TRUE, FALSE, FALSE, TRUE);
     m_lbKeys[1].AddControls(lKeys2, TRUE, FALSE, FALSE, TRUE);
-    SetIgnoreMouse(m_lbAction, FALSE);
+    m_lbAction.SetIgnoreMouse(FALSE);
     m_lbAction.SetSelectedControl(-1, FALSE);
-    SetIgnoreMouse(m_lbKeys[0], FALSE);
+    m_lbKeys[0].SetIgnoreMouse(FALSE);
     m_lbKeys[0].SetSelectedControl(-1, FALSE);
-    SetIgnoreMouse(m_lbKeys[1], FALSE);
+    m_lbKeys[1].SetIgnoreMouse(FALSE);
     m_lbKeys[1].SetSelectedControl(-1, FALSE);
     m_nWaitTime = 0;
     m_nReserved26476 = 1;
@@ -974,18 +974,18 @@ void CPanelControlDisplay::SetNextShowMode()
                     pButton->m_cText.m_cParams.SetText(szName);
                 }
             }
-            SetIgnoreMouse(m_lbAction, FALSE);
-            SetIgnoreMouse(m_lbKeys[0], FALSE);
-            SetIgnoreMouse(m_lbKeys[1], FALSE);
-            SetIgnoreMouse(m_btnAccept, FALSE);
-            SetHilightOnOver(m_btnAccept, TRUE);
-            SetMouseClicks(m_btnAccept, TRUE);
-            SetIgnoreMouse(m_btnCancel, FALSE);
-            SetHilightOnOver(m_btnCancel, TRUE);
-            SetMouseClicks(m_btnCancel, TRUE);
-            SetIgnoreMouse(m_btnDefault, FALSE);
-            SetHilightOnOver(m_btnDefault, TRUE);
-            SetMouseClicks(m_btnDefault, TRUE);
+            m_lbAction.SetIgnoreMouse(FALSE);
+            m_lbKeys[0].SetIgnoreMouse(FALSE);
+            m_lbKeys[1].SetIgnoreMouse(FALSE);
+            m_btnAccept.SetIgnoreMouse(FALSE);
+            m_btnAccept.SetHilightOnOver(TRUE);
+            m_btnAccept.SetMouseClicks(TRUE);
+            m_btnCancel.SetIgnoreMouse(FALSE);
+            m_btnCancel.SetHilightOnOver(TRUE);
+            m_btnCancel.SetMouseClicks(TRUE);
+            m_btnDefault.SetIgnoreMouse(FALSE);
+            m_btnDefault.SetHilightOnOver(TRUE);
+            m_btnDefault.SetMouseClicks(TRUE);
             break;
         }
         case CONTROL_MODE_NOT_BOUND:
@@ -1012,18 +1012,18 @@ void CPanelControlDisplay::SetNextShowMode()
                     pButton->m_cText.m_cParams.SetText(szOldName);
                 }
             }
-            SetIgnoreMouse(m_lbAction, FALSE);
-            SetIgnoreMouse(m_lbKeys[0], FALSE);
-            SetIgnoreMouse(m_lbKeys[1], FALSE);
-            SetIgnoreMouse(m_btnAccept, FALSE);
-            SetHilightOnOver(m_btnAccept, TRUE);
-            SetMouseClicks(m_btnAccept, TRUE);
-            SetIgnoreMouse(m_btnCancel, FALSE);
-            SetHilightOnOver(m_btnCancel, TRUE);
-            SetMouseClicks(m_btnCancel, TRUE);
-            SetIgnoreMouse(m_btnDefault, FALSE);
-            SetHilightOnOver(m_btnDefault, TRUE);
-            SetMouseClicks(m_btnDefault, TRUE);
+            m_lbAction.SetIgnoreMouse(FALSE);
+            m_lbKeys[0].SetIgnoreMouse(FALSE);
+            m_lbKeys[1].SetIgnoreMouse(FALSE);
+            m_btnAccept.SetIgnoreMouse(FALSE);
+            m_btnAccept.SetHilightOnOver(TRUE);
+            m_btnAccept.SetMouseClicks(TRUE);
+            m_btnCancel.SetIgnoreMouse(FALSE);
+            m_btnCancel.SetHilightOnOver(TRUE);
+            m_btnCancel.SetMouseClicks(TRUE);
+            m_btnDefault.SetIgnoreMouse(FALSE);
+            m_btnDefault.SetHilightOnOver(TRUE);
+            m_btnDefault.SetMouseClicks(TRUE);
             break;
         }
     }
@@ -1067,12 +1067,12 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
             }
             m_lblDirections.m_cText.m_cParams.SetText(szText);
             SetNextShowMode();
-            SetIgnoreMouse(m_lbAction, TRUE);
-            SetIgnoreMouse(m_lbKeys[0], TRUE);
-            SetIgnoreMouse(m_lbKeys[1], TRUE);
-            SetIgnoreMouse(m_btnAccept, TRUE);
-            SetIgnoreMouse(m_btnCancel, TRUE);
-            SetIgnoreMouse(m_btnDefault, TRUE);
+            m_lbAction.SetIgnoreMouse(TRUE);
+            m_lbKeys[0].SetIgnoreMouse(TRUE);
+            m_lbKeys[1].SetIgnoreMouse(TRUE);
+            m_btnAccept.SetIgnoreMouse(TRUE);
+            m_btnCancel.SetIgnoreMouse(TRUE);
+            m_btnDefault.SetIgnoreMouse(TRUE);
         }
     }
 }
@@ -1833,9 +1833,9 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelControllerDisplay::OnRight);
     m_lbAction.AddControls(lActions, TRUE, FALSE, FALSE, TRUE);
     m_lbBound.AddControls(lBound, TRUE, FALSE, FALSE, TRUE);
-    SetIgnoreMouse(m_lbAction, FALSE);
+    m_lbAction.SetIgnoreMouse(FALSE);
     m_lbAction.SetSelectedControl(-1, FALSE);
-    SetIgnoreMouse(m_lbBound, FALSE);
+    m_lbBound.SetIgnoreMouse(FALSE);
     m_lbBound.SetSelectedControl(-1, FALSE);
     m_nWaitTime = 0;
     m_nReserved24620 = 1;
@@ -2473,9 +2473,9 @@ void CPanelControllerDisplay::SetNextShowMode()
             m_nShowMode = CONTROL_MODE_START;
             SetWaitTimer();
             m_lbAction.SetClickSelectItems(FALSE);
-            SetIgnoreMouse(m_lbAction, FALSE);
+            m_lbAction.SetIgnoreMouse(FALSE);
             m_lbBound.SetClickSelectItems(FALSE);
-            SetIgnoreMouse(m_lbBound, FALSE);
+            m_lbBound.SetIgnoreMouse(FALSE);
             STR_RES cText;
             g_pExoBase->GetTlkTable()->Fetch(STRREF_BOUND, cText, 0, FALSE, TRUE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
@@ -2519,9 +2519,9 @@ void CPanelControllerDisplay::SetNextShowMode()
             m_nShowMode = CONTROL_MODE_START;
             SetWaitTimer();
             m_lbAction.SetClickSelectItems(FALSE);
-            SetIgnoreMouse(m_lbAction, FALSE);
+            m_lbAction.SetIgnoreMouse(FALSE);
             m_lbBound.SetClickSelectItems(FALSE);
-            SetIgnoreMouse(m_lbBound, FALSE);
+            m_lbBound.SetIgnoreMouse(FALSE);
             STR_RES cText;
             g_pExoBase->GetTlkTable()->Fetch(STRREF_NOT_BOUND, cText, 0, FALSE, TRUE);
             m_lblDirections.m_cText.m_cParams.SetText(cText.m_sString.CStr());
@@ -2579,18 +2579,18 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
             {
                 m_nShowMode = CONTROL_MODE_SELECT;
                 m_lbAction.SetClickSelectItems(FALSE);
-                SetIgnoreMouse(m_lbAction, FALSE);
+                m_lbAction.SetIgnoreMouse(FALSE);
                 m_lbBound.SetClickSelectItems(FALSE);
-                SetIgnoreMouse(m_lbBound, FALSE);
-                SetIgnoreMouse(m_btnAccept, FALSE);
-                SetIgnoreMouse(m_btnCancel, FALSE);
-                SetIgnoreMouse(m_btnDefault, FALSE);
-                SetHilightOnOver(m_btnAccept, TRUE);
-                SetMouseClicks(m_btnAccept, TRUE);
-                SetHilightOnOver(m_btnCancel, TRUE);
-                SetMouseClicks(m_btnCancel, TRUE);
-                SetHilightOnOver(m_btnDefault, TRUE);
-                SetMouseClicks(m_btnDefault, TRUE);
+                m_lbBound.SetIgnoreMouse(FALSE);
+                m_btnAccept.SetIgnoreMouse(FALSE);
+                m_btnCancel.SetIgnoreMouse(FALSE);
+                m_btnDefault.SetIgnoreMouse(FALSE);
+                m_btnAccept.SetHilightOnOver(TRUE);
+                m_btnAccept.SetMouseClicks(TRUE);
+                m_btnCancel.SetHilightOnOver(TRUE);
+                m_btnCancel.SetMouseClicks(TRUE);
+                m_btnDefault.SetHilightOnOver(TRUE);
+                m_btnDefault.SetMouseClicks(TRUE);
                 char szReserved[128];        // not used, only the stack check is left of it
                 {
                     STR_RES cText;
@@ -2606,36 +2606,36 @@ void CPanelControllerDisplay::OnSelect(CGuiControl* pControl, long nParam)
                     m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_LEFT_RIGHT);
                     SetWaitTimer();
                     m_lbAction.SetClickSelectItems(TRUE);
-                    SetIgnoreMouse(m_lbAction, TRUE);
+                    m_lbAction.SetIgnoreMouse(TRUE);
                     m_lbBound.SetClickSelectItems(TRUE);
-                    SetIgnoreMouse(m_lbBound, TRUE);
-                    SetIgnoreMouse(m_btnAccept, FALSE);
-                    SetHilightOnOver(m_btnAccept, FALSE);
-                    SetMouseClicks(m_btnAccept, TRUE);
-                    SetIgnoreMouse(m_btnCancel, FALSE);
-                    SetHilightOnOver(m_btnCancel, FALSE);
-                    SetMouseClicks(m_btnCancel, TRUE);
-                    SetIgnoreMouse(m_btnDefault, FALSE);
-                    SetHilightOnOver(m_btnDefault, FALSE);
-                    SetMouseClicks(m_btnDefault, TRUE);
+                    m_lbBound.SetIgnoreMouse(TRUE);
+                    m_btnAccept.SetIgnoreMouse(FALSE);
+                    m_btnAccept.SetHilightOnOver(FALSE);
+                    m_btnAccept.SetMouseClicks(TRUE);
+                    m_btnCancel.SetIgnoreMouse(FALSE);
+                    m_btnCancel.SetHilightOnOver(FALSE);
+                    m_btnCancel.SetMouseClicks(TRUE);
+                    m_btnDefault.SetIgnoreMouse(FALSE);
+                    m_btnDefault.SetHilightOnOver(FALSE);
+                    m_btnDefault.SetMouseClicks(TRUE);
                 }
                 else if (nAction == JOYACTION_MENU || nAction == JOYACTION_COMBAT_PAUSE || (nAction >= JOYACTION_ATTACK && nAction <= JOYACTION_NO_TARGET))
                 {
                     m_lblDirections.m_cText.m_cParams.SetStrRef(STRREF_PRESS_BUTTON);
                     SetWaitTimer();
                     m_lbAction.SetClickSelectItems(TRUE);
-                    SetIgnoreMouse(m_lbAction, TRUE);
+                    m_lbAction.SetIgnoreMouse(TRUE);
                     m_lbBound.SetClickSelectItems(TRUE);
-                    SetIgnoreMouse(m_lbBound, TRUE);
-                    SetIgnoreMouse(m_btnAccept, FALSE);
-                    SetHilightOnOver(m_btnAccept, FALSE);
-                    SetMouseClicks(m_btnAccept, TRUE);
-                    SetIgnoreMouse(m_btnCancel, FALSE);
-                    SetHilightOnOver(m_btnCancel, FALSE);
-                    SetMouseClicks(m_btnCancel, TRUE);
-                    SetIgnoreMouse(m_btnDefault, FALSE);
-                    SetHilightOnOver(m_btnDefault, FALSE);
-                    SetMouseClicks(m_btnDefault, TRUE);
+                    m_lbBound.SetIgnoreMouse(TRUE);
+                    m_btnAccept.SetIgnoreMouse(FALSE);
+                    m_btnAccept.SetHilightOnOver(FALSE);
+                    m_btnAccept.SetMouseClicks(TRUE);
+                    m_btnCancel.SetIgnoreMouse(FALSE);
+                    m_btnCancel.SetHilightOnOver(FALSE);
+                    m_btnCancel.SetMouseClicks(TRUE);
+                    m_btnDefault.SetIgnoreMouse(FALSE);
+                    m_btnDefault.SetHilightOnOver(FALSE);
+                    m_btnDefault.SetMouseClicks(TRUE);
                     SetNextShowMode();
                 }
                 else

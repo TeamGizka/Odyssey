@@ -44,8 +44,8 @@
 #define STRREF_HELP_NONE            130138
 #define STRREF_HELP_STATS_BACK      130071
 
-
-
+//
+//
 
 #define AMULET_NUM_BUTTONS          4
 
@@ -71,22 +71,22 @@ static int GetRepositoryIndex(CGuiControl* pControl)
     return nData <= 0 ? -nData : -1;
 }
 
-static void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
-{
-    cControl.m_bIgnoreMouse = bIgnore;
-    if (bIgnore)
-    {
-        cControl.m_bMouseClicks = FALSE;
-        cControl.m_bHilightOnOver = FALSE;
-        cControl.m_bSelectable = FALSE;
-    }
-}
-
-static int GetFocusMax(CPlayerCreature* pPlayer)
-{
-    return (int)pPlayer->m_cFocus.GetStatMax();
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00534600
 CGuiEquipableGemButton::CGuiEquipableGemButton()
 {
@@ -361,11 +361,11 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     int nNumGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository.num;
     if (nNumGems + m_pAmulet->GetMaxNumOpenSlots() <= 0)
     {
-        SetIgnoreMouse(m_btnSelect, TRUE);
+        m_btnSelect.SetIgnoreMouse(TRUE);
         m_btnSelect.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        SetIgnoreMouse(m_btnStats, TRUE);
+        m_btnStats.SetIgnoreMouse(TRUE);
         m_btnStats.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        SetIgnoreMouse(m_btnOrganize, TRUE);
+        m_btnOrganize.SetIgnoreMouse(TRUE);
         m_btnOrganize.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         SetActiveControl(&m_btnBack, FALSE);
     }

@@ -48,7 +48,6 @@ class RenderParticle;
 
 extern int totalparticles;
 extern Scene* currentscene;
-extern float birth;
 extern int totalrenderedparticles;
 extern int totalanimatedparticles;
 extern int totaldeferedparticles;

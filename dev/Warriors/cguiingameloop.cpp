@@ -118,16 +118,16 @@ CPanelInGameLoop::~CPanelInGameLoop()
     }
 }
 
-static void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
-{
-    cControl.m_bHilightOnOver = bHilight;
-}
-
-static void SetSelectable(CGuiControl& cControl, BOOL bSelectable)
-{
-    cControl.m_bSelectable = bSelectable;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0052CF60
 void CPanelInGameLoop::CreatePanel()
 {
@@ -149,12 +149,12 @@ void CPanelInGameLoop::CreatePanel()
         InitControl(*g_TabButtons[nTab].m_pLabel, g_TabButtons[nTab].m_sTag, TRUE);
         g_TabButtons[nTab].m_pLabel->m_cBorder.m_cParams.SetFillImage(g_TabButtons[nTab].m_sImage);
         g_TabButtons[nTab].m_pLabel->m_cHilite.m_cParams.SetFillImage(g_TabButtons[nTab].m_sImageHilite);
-        g_TabButtons[nTab].m_pLabel->m_bMouseClicks = FALSE;
+        g_TabButtons[nTab].m_pLabel->SetMouseClicks(FALSE);
 
         sprintf(szButton, "ButtonColl%i", nTab + 1);
         InitControl(m_abtnTabs[nTab], szButton, TRUE);
-        SetHilightOnOver(m_abtnTabs[nTab], FALSE);
-        SetSelectable(m_abtnTabs[nTab], FALSE);
+        m_abtnTabs[nTab].SetHilightOnOver(FALSE);
+        m_abtnTabs[nTab].SetSelectable(FALSE);
         m_abtnTabs[nTab].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelInGameLoop::OnMouseMove);
     }
 
@@ -977,10 +977,7 @@ void CPanelInGameLoop::SetUpJournalPulse()
             m_btnJournalPulse.m_cBorder.m_cParams.SetFillImage("ui_tab_jou3");
             m_btnJournalPulse.m_cBorder.m_cParams.SetPulsingAlpha(TRUE, TRUE, TRUE);
             CGuiButton* pPulse = &m_btnJournalPulse;
-            pPulse->m_bIgnoreMouse = TRUE;
-            pPulse->m_bMouseClicks = FALSE;
-            pPulse->m_bHilightOnOver = FALSE;
-            pPulse->m_bSelectable = FALSE;
+            pPulse->SetIgnoreMouse(TRUE);
             AddControl(pPulse);
         }
     }

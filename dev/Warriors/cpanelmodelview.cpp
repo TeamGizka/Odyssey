@@ -68,7 +68,7 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     InitControl(m_lblLevelUp, "lLevelUp", TRUE);
     InitControl(m_lblAlignment, "lAlignment", TRUE);
     InitControl(m_slAlignment, "slAlignment", TRUE);
-    m_slAlignment.SetMouseEnabled(FALSE);
+    m_slAlignment.SetIgnoreMouse(TRUE);
     InitControl(m_lblDisable, "lDisable", TRUE);
     m_lblDisable.SetEnabledFlag(FALSE);
     InitControl(m_lblDisableText, "disabletext", TRUE);

@@ -889,16 +889,13 @@ void CPanelCustomStyle::FillStyles()
         m_lButtons[nStyle].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
         m_lButtons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnStyleSelect);
         CGuiButton& cButton = m_lButtons[nStyle];
-        cButton.m_bIgnoreMouse = FALSE;
-        cButton.m_bMouseClicks = TRUE;
-        cButton.m_bHilightOnOver = FALSE;
-        cButton.m_bSelectable = TRUE;
+        cButton.SetMouseClicks(TRUE);
+        cButton.SetSelectable(TRUE);
         m_lButtons[nStyle].m_cText.m_cParams.SetStrRef(pStyle->m_nNameStrRef);
         CGuiControl& cControl = m_lButtons[nStyle];
         cControl.SetUserData((long)pStyle);
         CGuiLabel& cIcon = m_lIcons[nStyle];
-        cIcon.m_bIgnoreMouse = FALSE;
-        cIcon.m_bMouseClicks = TRUE;
+        cIcon.SetMouseClicks(TRUE);
         m_lIcons[nStyle].AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStyle::OnX);
     }
     SyncControls();

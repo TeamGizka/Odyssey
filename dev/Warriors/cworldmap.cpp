@@ -50,7 +50,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     {
         m_nViewMode = WORLDMAP_VIEW_AREA;
         m_btnToggle.m_cBorder.m_cParams.SetAlpha(0.3f);
-        m_btnToggle.SetMouseEnabled(FALSE);
+        m_btnToggle.SetIgnoreMouse(TRUE);
     }
     else
     {
@@ -81,7 +81,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     else
     {
         m_btnBack.m_cBorder.m_cParams.SetAlpha(0.3f);
-        m_btnBack.SetMouseEnabled(FALSE);
+        m_btnBack.SetIgnoreMouse(TRUE);
     }
     m_btnLegend.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
     m_btnLegend.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
@@ -1130,8 +1130,8 @@ void CPanelWorldMap::DisplayAreaMap(BOOL bShow, BOOL bAnimate, int nArea)
                 }
             }
             m_btnLegend.m_cEventScheduler.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_btnLegend.SetHilightFlags(FALSE, TRUE, FALSE);
-            m_btnLegend.SetMouseFlags(FALSE, TRUE);
+            m_btnLegend.SetHilightOnOver(TRUE);
+            m_btnLegend.SetMouseClicks(TRUE);
             m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
             m_btnBack.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnLegend);
             m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnLegend);
@@ -1184,7 +1184,7 @@ void CPanelWorldMap::DisplayWorldMap(BOOL bShow, BOOL bAnimate)
         m_nPlayerY = nY;
         m_bUpdateSelection = TRUE;
         m_btnLegend.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnLegend.SetMouseEnabled(FALSE);
+        m_btnLegend.SetIgnoreMouse(TRUE);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnBack);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnBack);
         m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);

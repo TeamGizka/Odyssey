@@ -943,12 +943,5 @@ void CPanelPcStyleMap::FadeList(CGuiListBox* pList, BOOL bEnable)
             pButton->m_cBorder.m_cParams.SetAlpha(fAlpha);
         }
     }
-    BOOL bFaded = !bEnable;
-    pList->m_bIgnoreMouse = bFaded;
-    if (bFaded)
-    {
-        pList->m_bMouseClicks = FALSE;
-        pList->m_bHilightOnOver = FALSE;
-        pList->m_bSelectable = FALSE;
-    }
+    pList->SetIgnoreMouse(!bEnable);
 }

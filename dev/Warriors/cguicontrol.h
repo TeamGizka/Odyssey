@@ -246,23 +246,42 @@ public:
               const CExoString& sName);
     int GetEnabled() { return m_bEnabled; }
     void SetEnabledFlag(BOOL bEnabled) { m_bEnabled = bEnabled; }
-    void SetMouseFlags(BOOL bIgnoreMouse, BOOL bMouseClicks)
+    // Setters of the mouse flags, names inferred from the members
+    void SetIgnoreMouse(BOOL bIgnoreMouse)
     {
         m_bIgnoreMouse = bIgnoreMouse;
+        if (bIgnoreMouse)
+        {
+            m_bMouseClicks = FALSE;
+            m_bHilightOnOver = FALSE;
+            m_bSelectable = FALSE;
+        }
+    }
+    void SetMouseClicks(BOOL bMouseClicks)
+    {
         m_bMouseClicks = bMouseClicks;
+        if (bMouseClicks)
+        {
+            m_bIgnoreMouse = FALSE;
+        }
     }
-    void SetMouseEnabled(BOOL bEnabled)
+    void SetHilightOnOver(BOOL bHilightOnOver)
     {
-        m_bIgnoreMouse = !bEnabled;
-        m_bMouseClicks = bEnabled;
-        m_bHilightOnOver = FALSE;
-        m_bSelectable = bEnabled;
-    }
-    void SetHilightFlags(BOOL bIgnoreMouse, BOOL bHilightOnOver, BOOL bSelectable)
-    {
-        m_bIgnoreMouse = bIgnoreMouse;
         m_bHilightOnOver = bHilightOnOver;
+        if (bHilightOnOver)
+        {
+            m_bSelectable = FALSE;
+            m_bIgnoreMouse = FALSE;
+        }
+    }
+    void SetSelectable(BOOL bSelectable)
+    {
         m_bSelectable = bSelectable;
+        if (bSelectable)
+        {
+            m_bHilightOnOver = FALSE;
+            m_bIgnoreMouse = FALSE;
+        }
     }
 
     int GetUserData()
@@ -303,10 +322,7 @@ class CGui3DSceneView : public CGuiControl
 public:
     CGui3DSceneView()
     {
-        m_bIgnoreMouse = TRUE;
-        m_bMouseClicks = FALSE;
-        m_bHilightOnOver = FALSE;
-        m_bSelectable = FALSE;
+        SetIgnoreMouse(TRUE);
         m_pScene = NULL;
         ResetScene();
     }
@@ -358,11 +374,9 @@ class CGuiLabel : public CGuiControl
 public:
     CGuiLabel()
     {
-        m_bIgnoreMouse = TRUE;
-        m_bMouseClicks = FALSE;
-        m_bHilightOnOver = FALSE;
-        m_bSelectable = FALSE;
-    } void SetText(const CExoString& sText) { m_cText.m_cParams.SetText(sText); }
+        SetIgnoreMouse(TRUE);
+    }
+    void SetText(const CExoString& sText) { m_cText.m_cParams.SetText(sText); }
     CGuiText* GetText() { return &m_cText; }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
@@ -924,20 +938,6 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

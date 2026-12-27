@@ -707,11 +707,11 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnResetSlider);
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnResetSlider);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
-    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowLeft.SetMouseClicks(TRUE);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
     m_lblArrowLeft.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnLeft);
     m_lblArrowLeft.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
-    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowRight.SetMouseClicks(TRUE);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     m_lblArrowRight.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnRight);
     m_lblArrowRight.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
@@ -1942,11 +1942,11 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     InitControl(m_lblLegend, "LabelLegend", TRUE);
     InitControl(m_lblArrowLeft, "ArrowLeft", TRUE);
     InitControl(m_lblArrowRight, "ArrowRight", TRUE);
-    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
-    m_lblArrowLeft.SetHilightFlags(FALSE, TRUE, FALSE);
+    m_lblArrowLeft.SetMouseClicks(TRUE);
+    m_lblArrowLeft.SetHilightOnOver(TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnLeft);
-    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
-    m_lblArrowRight.SetHilightFlags(FALSE, TRUE, FALSE);
+    m_lblArrowRight.SetMouseClicks(TRUE);
+    m_lblArrowRight.SetHilightOnOver(TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnRight);
     AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnScrollVal);
     m_lbLabels.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnLeft);
@@ -3085,10 +3085,10 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnX);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnEnter);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnExit);
-    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowLeft.SetMouseClicks(TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnLeft);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
-    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowRight.SetMouseClicks(TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnRight);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnListUp);
@@ -3126,7 +3126,7 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
         CGuiLabel* pSetting = new CGuiLabel();
         pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
         pSetting->Initialize(cSettingExtent, (CGuiLabel*)pSettingProto);
-        pSetting->SetHilightFlags(FALSE, TRUE, FALSE);
+        pSetting->SetHilightOnOver(TRUE);
         pSetting->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnEnter);
         int nSetting = 0;
         switch (aButtonStrRefLabels[nIndex])
@@ -3793,10 +3793,10 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnDefaultButton);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnEnter);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnExit);
-    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowLeft.SetMouseClicks(TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnLeft);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
-    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowRight.SetMouseClicks(TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnRight);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnListUp);
@@ -5198,11 +5198,11 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     InitControl(m_lbLabels, "ListBoxLabels", TRUE);
     InitControl(m_lblDescription, "LabelDesc", TRUE);
     InitControl(m_lblArrowLeft, "ArrowLeft", TRUE);
-    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowLeft.SetMouseClicks(TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
     InitControl(m_lblArrowRight, "ArrowRight", TRUE);
-    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowRight.SetMouseClicks(TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     InitControl(m_btnCancel, "ButtonCancel", TRUE);
@@ -5258,9 +5258,7 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
             pToggle->m_cText.m_cParams.SetText(sText);
             cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
             pToggle->SetExtent(cToggleExtent);
-            pToggle->m_bHilightOnOver = TRUE;
-            pToggle->m_bIgnoreMouse = FALSE;
-            pToggle->m_bSelectable = FALSE;
+            pToggle->SetHilightOnOver(TRUE);
             pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
             lToggles[nIndex] = pToggle;
         }
@@ -5277,6 +5275,8 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
+//
+//
 // PC 0x005730B0
 void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
 {

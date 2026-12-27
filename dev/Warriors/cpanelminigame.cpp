@@ -134,7 +134,7 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     CGuiPanel::SetActiveControl(&m_btnSelect, FALSE);
     m_lbScore.AddControls(lScores, TRUE, FALSE, FALSE, TRUE);
     m_lbScore.SetSelectedControl(-1, FALSE);
-    m_lbScore.SetMouseEnabled(FALSE);
+    m_lbScore.SetIgnoreMouse(TRUE);
     if (m_nMissions > 0)
     {
         OnChangeItem(&m_lbMinigames, -1);

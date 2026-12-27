@@ -101,8 +101,8 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
     pString->SetString(sDone.CStr());
 
     m_lblUnused3632.m_bEnabled = FALSE;
-    m_lbText.SetMouseEnabled(FALSE);
-    m_btnDone.SetMouseEnabled(FALSE);
+    m_lbText.SetIgnoreMouse(TRUE);
+    m_btnDone.SetIgnoreMouse(TRUE);
     AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelReward::OnDone);
     AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelReward::OnDone);
     StopLoadFromLayout();
