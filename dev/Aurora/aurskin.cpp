@@ -584,8 +584,8 @@ void PartSkin::Draw(bool bRenderLast)
 // PC 0x0062E120
 void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
 {
-    List<Vector> tbones;
     List<Quaternion> qbones;
+    List<Vector> tbones;
     MdlNode* pRoot = m_pModel->m_pRootNode;
     List<MdlNode*> lstRootChildren;
     int i;
