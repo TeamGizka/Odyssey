@@ -2965,7 +2965,8 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
 {
     List<PartCollision*> lstPossible;
     List<PartCollision*> lstColliders;
-    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fLength = pNode->m_fLength;
     Vector vEnd = fLength * vDirection + vPosition;
     GetPossibleColliders(lstPossible, vEnd);
     FilterColliders(lstColliders, lstPossible, vEnd, 0.0f);
@@ -2996,7 +2997,9 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
     }
     else
     {
-        float fCosine = (vDirection * vOrigin) / sqrtf((vDirection * vDirection) * (vOrigin * vOrigin));
+        float fMagnitude = (vDirection * vDirection) * (vOrigin * vOrigin);
+        float fCosine = vDirection * vOrigin;
+        fCosine /= sqrtf(fMagnitude);
         fAngle = acosf(fCosine);
         normalizedcross(vAxis, vDirection, vOrigin);
         pCollision = GetTopCollider(lstColliders, vEnd);
@@ -3016,24 +3019,27 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
                 fRotated = fAngle;
                 nResult = 0;
                 pLastCollision = pCollision;
-                pCollision = 0;
             }
+            pCollision = 0;
             break;
         }
         vDirection = RobustRotation(vDirection, vAxis, fRotated);
         fRemaining -= fRotated;
         vEnd = fLength * vDirection + vPosition;
         FilterColliders(lstColliders, lstPossible, vEnd, 0.0f);
-        if (lstColliders.m_nCount == 0)
+        if (lstColliders.m_nCount != 0)
+        {
+            pCollision = GetTopCollider(lstColliders, vEnd);
+            ++nIteration;
+        }
+        else
         {
             pLastCollision = pCollision;
             pCollision = 0;
-            break;
         }
-        pCollision = GetTopCollider(lstColliders, vEnd);
-        ++nIteration;
     }
-    if (pCollision != 0 || nResult != 0)
+    bool bBlocked = pCollision != 0 || nResult != 0;
+    if (bBlocked)
     {
         return 2;
     }
