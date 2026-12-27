@@ -2394,17 +2394,17 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
     }
 }
 
-static inline void ImmTexCoord2f(float fU, float fV)
+static void ImmTexCoord2f(float fU, float fV)
 {
     D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, fU, fV);
 }
 
-static inline void ImmNormal3f(float fX, float fY, float fZ)
+static void ImmNormal3f(float fX, float fY, float fZ)
 {
     D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, fX, fY, fZ, 1.0f);
 }
 
-static inline void ImmVertex3f(float fX, float fY, float fZ)
+static void ImmVertex3f(float fX, float fY, float fZ)
 {
     D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, fX, fY, fZ, 1.0f);
 }

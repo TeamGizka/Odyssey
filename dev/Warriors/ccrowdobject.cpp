@@ -53,7 +53,7 @@ float CCrowdVehicle::RADIUS = 2.0f;
 float CCrowdVehicle::MIN_SPEED_STAND = 0.005f;
 
 // A field is written only when it does not hold its default.
-inline BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char nValue, char* szLabel, unsigned char nDefault)
+static BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char nValue, char* szLabel, unsigned char nDefault)
 {
     if (nValue == nDefault)
     {
@@ -62,7 +62,7 @@ inline BOOL WriteOptionalBYTE(CResGFF* pRes, CResStruct* pStruct, unsigned char 
     return pRes->WriteFieldBYTE(pStruct, nValue, szLabel);
 }
 
-inline BOOL WriteOptionalDWORD(CResGFF* pRes, CResStruct* pStruct, unsigned long nValue, char* szLabel, unsigned long nDefault)
+static BOOL WriteOptionalDWORD(CResGFF* pRes, CResStruct* pStruct, unsigned long nValue, char* szLabel, unsigned long nDefault)
 {
     if (nValue == nDefault)
     {
@@ -71,7 +71,7 @@ inline BOOL WriteOptionalDWORD(CResGFF* pRes, CResStruct* pStruct, unsigned long
     return pRes->WriteFieldDWORD(pStruct, nValue, szLabel);
 }
 
-inline BOOL WriteOptionalFLOAT(CResGFF* pRes, CResStruct* pStruct, float fValue, char* szLabel, float fDefault)
+static BOOL WriteOptionalFLOAT(CResGFF* pRes, CResStruct* pStruct, float fValue, char* szLabel, float fDefault)
 {
     if (fValue == fDefault)
     {
@@ -80,7 +80,7 @@ inline BOOL WriteOptionalFLOAT(CResGFF* pRes, CResStruct* pStruct, float fValue,
     return pRes->WriteFieldFLOAT(pStruct, fValue, szLabel);
 }
 
-inline BOOL WriteOptionalVector(CResGFF* pRes, CResStruct* pStruct, const Vector& vValue, char* szLabel, const Vector& vDefault)
+static BOOL WriteOptionalVector(CResGFF* pRes, CResStruct* pStruct, const Vector& vValue, char* szLabel, const Vector& vDefault)
 {
     if (equal(vValue, vDefault))
     {
@@ -89,7 +89,7 @@ inline BOOL WriteOptionalVector(CResGFF* pRes, CResStruct* pStruct, const Vector
     return pRes->WriteFieldVector(pStruct, vValue, szLabel);
 }
 
-inline int RandomInt(int nRange)
+static int RandomInt(int nRange)
 {
     return rand() % nRange;
 }
@@ -100,7 +100,7 @@ float CCrowdObject::GetPersonalSpace()
     return m_fPersonalSpace;
 }
 
-inline void CCrowdGoal::SetPosition(Vector vPosition)
+void CCrowdGoal::SetPosition(Vector vPosition)
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     m_vPosition = vPosition;
@@ -213,7 +213,7 @@ void CCrowdVehicle::LoadAppearance(const CCrowdAttribute& cAttribute)
     }
 }
 
-inline void CCrowdVehicle::UnloadAppearance()
+void CCrowdVehicle::UnloadAppearance()
 {
     if (m_pAnimBase)
     {

@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  cappbase.cpp
-//
 //  The application: what the game and its screens share.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -137,7 +136,10 @@ int CAppBase::DISPLAY_FPSMEM = 1;
 char g_szRootPath[MAX_PATH];
 CAuroraInterface* g_pAuroraInterface = NULL;
 
-inline BOOL IsPreorder(const CExoString& sFileName) { return FALSE; }
+static BOOL IsPreorder(const CExoString& sFileName)
+{
+    return FALSE;
+}
 
 bool g_PrevJadeTimeout = false;
 
@@ -924,8 +926,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
-//
 //
 //
 //

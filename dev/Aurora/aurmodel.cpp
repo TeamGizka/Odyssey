@@ -3091,7 +3091,7 @@ void MaxTree::ResetFreeLists()
     m_lFreeNodes.SetSize(0);
     m_lFreeTokens.SetSize(0);
 }
-inline void MdlNodeLight::BinaryInternalDestructor()
+void MdlNodeLight::BinaryInternalDestructor()
 {
     for (int i = 0; i < m_lstTextures.m_nCount; i++)
     {

@@ -118,12 +118,12 @@ CPanelInGameLoop::~CPanelInGameLoop()
     }
 }
 
-static inline void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
+static void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
 {
     cControl.m_bHilightOnOver = bHilight;
 }
 
-static inline void SetSelectable(CGuiControl& cControl, BOOL bSelectable)
+static void SetSelectable(CGuiControl& cControl, BOOL bSelectable)
 {
     cControl.m_bSelectable = bSelectable;
 }

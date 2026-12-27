@@ -60,7 +60,7 @@ void CXbGamepad::Init()
 }
 
 // Name inferred
-static inline unsigned char GetKeyDown(int nKey)
+static unsigned char GetKeyDown(int nKey)
 {
     return g_KeyState[nKey] & 0x80;
 }

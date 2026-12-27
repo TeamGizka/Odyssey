@@ -13,7 +13,7 @@ public:
 #define EXOFILE_SECTOR_SIZE 512
 
 // Debug output of the file layer; empty in the release build.
-inline void ExoFilePrint(const char* szFormat, ...)
+static void ExoFilePrint(const char* szFormat, ...)
 {
 }
 

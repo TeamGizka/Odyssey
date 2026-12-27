@@ -864,7 +864,7 @@ void RoomSceneManager::RemoveGob(Gob* pGob)
 // The state AurGetResourceImageFileState gives for an image file that is ready to read.
 #define AUR_RESOURCE_IMAGE_FILE_READY 2
 
-inline void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
+void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
 {
     for (int i = 0; i < lstBins.m_nCount; i++)
     {

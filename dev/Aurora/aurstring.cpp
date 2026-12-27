@@ -19,7 +19,7 @@
 char g_szNextStringName[256] = "string0";
 int g_nStringCount;
 
-static inline void AlignToPixel(float& fValue)
+static void AlignToPixel(float& fValue)
 {
     int nPixel;
     roundToInt(nPixel, fValue * AURSTRING_PIXELS_PER_UNIT + (PIXEL_ALIGN_BIAS + 0.5f));

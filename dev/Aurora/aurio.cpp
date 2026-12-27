@@ -1255,7 +1255,7 @@ MaxTree* Input::InputBinary::ResetLite(unsigned char* pModelData,
     InsertModel(pModel);
     return pModel;
 }
-static inline void ReadDataSize(void* pModelResource, unsigned int& nSize)
+static void ReadDataSize(void* pModelResource, unsigned int& nSize)
 {
     unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pModelResource);
     nSize = *(unsigned int*)pData;

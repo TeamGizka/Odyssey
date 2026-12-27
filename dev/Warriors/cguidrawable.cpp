@@ -1034,7 +1034,7 @@ void CGuiImage::Draw(float fElapsed)
     }
 }
 
-inline void CGuiText::WrapString()
+void CGuiText::WrapString()
 {
     if (m_pString != NULL && m_cExtent.m_nHeight != 0 &&
         m_cExtent.m_nWidth != 0)
@@ -2816,7 +2816,7 @@ void CGuiScene::DereferenceLayout(CExoString& sLayout)
         m_nActiveLayoutRefCount[nLayout] = 0;
     }
 }
-inline BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
+BOOL CGuiScene::AddModel(CAurObject* pModel, int nModel, BOOL bAttach)
 {
     if (pModel == NULL)
     {

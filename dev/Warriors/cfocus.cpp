@@ -20,7 +20,7 @@
 #define FOCUS_DRAIN_RATE            0.01f
 #define FOCUS_DRAIN_RATE_FORCED     0.2f
 
-inline CCreature* CFocus::GetParentCreature()
+CCreature* CFocus::GetParentCreature()
 {
     return g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
 }

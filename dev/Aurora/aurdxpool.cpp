@@ -229,7 +229,7 @@ void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned int nPool)
     m_pnNumVertices[nPool] = nMaxIndex - nMinIndex + 1;
 }
 
-inline int FindPoolLock(unsigned int nPool)
+static int FindPoolLock(unsigned int nPool)
 {
     for (int i = 0; i < g_listPoolLock.GetSize(); i++)
     {

@@ -705,7 +705,7 @@ void CPlayerControl::SetEnabled(int bEnabled)
 //
 //
 //
-static inline float QuaternionAngle(const Quaternion& qDelta)
+static float QuaternionAngle(const Quaternion& qDelta)
 {
     float fW = qDelta.m_fW;
     Vector vAxis(qDelta.m_fX, qDelta.m_fY, qDelta.m_fZ);

@@ -22,7 +22,7 @@
 #define MESSAGE_BUTTON_MARGIN   14
 
 // An analog button sends how far it is down, a digital one 1 or -1.
-inline BOOL IsAnalogPressed(long nParam)
+static BOOL IsAnalogPressed(long nParam)
 {
     return nParam < -1 || nParam > 1;
 }

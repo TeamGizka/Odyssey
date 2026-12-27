@@ -270,7 +270,7 @@ LightManager::~LightManager()
 // EnableHighestPriorityLights: for (j = nLights; j < MAX_ENABLED_LIGHTS; j++) GLRender_DisableLight(j + 1)).
 // Jade's D3D9 renderer has no fixed-function light, so the call compiles out; the loop's read of nLight is what
 // keeps the counter in a register in the PC image.
-static inline void GLRender_DisableLight(unsigned long nLight)
+static void GLRender_DisableLight(unsigned long nLight)
 {
 }
 // PC 0x0064BD80

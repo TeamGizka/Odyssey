@@ -53,7 +53,7 @@ extern int countfaces;
 static const float g_fColorScale = 255.0f;
 
 // Packs four floats from 0 to 1 into a vertex color
-static inline DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlpha)
+static DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlpha)
 {
     DWORD nColor;
     __asm
@@ -82,7 +82,7 @@ static inline DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlph
 }
 
 // The alpha of the object the emitter hangs on, or 1 when it has none
-static inline float GetObjectAlpha(CAurObject* pObject)
+static float GetObjectAlpha(CAurObject* pObject)
 {
     float fAlpha = 1.0f;
     if (pObject)
@@ -1403,7 +1403,7 @@ void LightningEmitter::UpdateBranches()
 }
 
 // A random value from -0.5 to 0.5.
-static inline float RandomOffset()
+static float RandomOffset()
 {
     return (((float)rand()) / (float)RAND_MAX) - 0.5f;
 }

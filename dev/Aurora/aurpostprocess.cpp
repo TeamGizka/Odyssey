@@ -62,7 +62,7 @@ enum CacheType
     CACHE_LRU = 1
 };
 
-static inline float Squared(float fValue)
+static float Squared(float fValue)
 {
     return fValue * fValue;
 }
@@ -99,7 +99,7 @@ bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond)
     return fDelta * fDelta < 0.000001f;
 }
 
-static inline bool BoneNamesEqual(const char* sFirst, const char* sSecond)
+static bool BoneNamesEqual(const char* sFirst, const char* sSecond)
 {
     return stricmp(sFirst, sSecond) == 0;
 }
@@ -1821,7 +1821,7 @@ void MdlNodeTriMesh::MergeAsciiVertices()
     }
 }
 
-static inline int FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
+static int FindFaceCorner(MaxFace_PostProcess& face, int nPosition)
 {
     int nCorner;
     for (nCorner = 3; nCorner--;)

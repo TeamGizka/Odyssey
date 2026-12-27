@@ -110,7 +110,7 @@ Vector CAurTextureBasic::m_vLowEndEnvMapColor;
 List<CAurTextureBasic*> RefreshTextures;
 List<int> TextureIndices;
 
-inline void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
+static void SwapTextures(CAurTextureBasic*& pFirst, CAurTextureBasic*& pSecond)
 {
     CAurTextureBasic* pTemp = pFirst;
     pFirst = pSecond;
@@ -1010,7 +1010,7 @@ void CAurTextureBasic::Reset()
     }
 }
 
-static inline void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bProcessed, bool bCompressed, bool bLuminance, bool* pbAllocated)
+void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bProcessed, bool bCompressed, bool bLuminance, bool* pbAllocated)
 {
     if (*pbAllocated)
     {

@@ -1523,7 +1523,7 @@ void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTe
 //
 //
 //
-static inline void ClampLong(long& nValue, long nMinimum, long nMaximum)
+static void ClampLong(long& nValue, long nMinimum, long nMaximum)
 {
     if (nValue < nMinimum)
         nValue = nMinimum;
@@ -1534,7 +1534,7 @@ static inline void ClampLong(long& nValue, long nMinimum, long nMaximum)
 //
 //
 //
-inline void TransformGuiVertex(const float* pInX, const float* pInY, float* pX, float* pY, D3DXMATRIX* pWorld, int* pGuiViewport, int* pViewport)
+static void TransformGuiVertex(const float* pInX, const float* pInY, float* pX, float* pY, D3DXMATRIX* pWorld, int* pGuiViewport, int* pViewport)
 {
     *pX = *pInX * pWorld->m[0][0] + *pInY * pWorld->m[1][0] + pWorld->m[3][0];
     *pY = *pInX * pWorld->m[0][1] + *pInY * pWorld->m[1][1] + pWorld->m[3][1];
@@ -2323,7 +2323,7 @@ void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         cm_listViewPortStack.Add(viewport);
     }
 }
-inline Matrix zrotation(float fAngle)
+static Matrix zrotation(float fAngle)
 {
     return Matrix(Vector(cos(fAngle), -sin(fAngle), 0.0f), Vector(sin(fAngle), cos(fAngle), 0.0f),
                   Vector(0.0f, 0.0f, 1.0f));

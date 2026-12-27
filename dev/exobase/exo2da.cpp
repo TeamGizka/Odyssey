@@ -711,7 +711,7 @@ BOOL C2DA::GetINTEntry(const CExoString& sRowLabel, int nColumn, int* pInt) cons
     return TRUE;
 }
 
-inline unsigned int C2DA::GetNextLineLength(char* pBuffer, unsigned int nBufferSize)
+unsigned int C2DA::GetNextLineLength(char* pBuffer, unsigned int nBufferSize)
 {
     unsigned int nLength;
 

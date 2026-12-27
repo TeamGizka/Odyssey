@@ -56,7 +56,7 @@ BOOL g_bBalanceTwitches = TRUE;
 // Switch: the animation a model plays is matched to ours by its name
 const int enableanimationnames = 1;
 
-inline CGameObject* GetAnimatedObject(CObjectId oidObject)
+static CGameObject* GetAnimatedObject(CObjectId oidObject)
 {
     return g_pAppBase->GetCampaign()->GetGameObject(oidObject);
 }

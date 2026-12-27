@@ -37,7 +37,7 @@ CAutoRimLoader::~CAutoRimLoader()
     g_pExoResMan->RemoveResourceImageFile(m_sFileName);
 }
 
-inline void CAutoRimLoader::CompleteLoad()
+void CAutoRimLoader::CompleteLoad()
 {
     if (m_bBackgroundLoad)
     {

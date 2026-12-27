@@ -91,7 +91,7 @@ BYTE DisplayMode::alpha_bpp(D3DFORMAT eFormat)
 }
 
 // The depth and the stencil bits of a depth format
-inline BYTE DisplayMode::depth_bpp(D3DFORMAT eFormat)
+BYTE DisplayMode::depth_bpp(D3DFORMAT eFormat)
 {
     switch (eFormat)
     {
@@ -111,7 +111,7 @@ inline BYTE DisplayMode::depth_bpp(D3DFORMAT eFormat)
     }
 }
 
-inline BYTE DisplayMode::stencil_bpp(D3DFORMAT eFormat)
+BYTE DisplayMode::stencil_bpp(D3DFORMAT eFormat)
 {
     switch (eFormat)
     {

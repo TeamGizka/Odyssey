@@ -34,7 +34,7 @@ static CGuiExtent s_cMapExtentSmall(512, 8, 120, 120);
 static CGuiExtent s_cMapExtentLarge(432, 8, 200, 200);
 CPanelAreaMiniMap::eMapMode CPanelAreaMiniMap::m_eMode;
 
-inline int GetMapInfoINT(C2DA* pMapInfo, int nRow, int nColumn)
+static int GetMapInfoINT(C2DA* pMapInfo, int nRow, int nColumn)
 {
     int nValue;
     if (!pMapInfo->GetINTEntry(nRow, nColumn, &nValue))
@@ -42,7 +42,7 @@ inline int GetMapInfoINT(C2DA* pMapInfo, int nRow, int nColumn)
     return nValue;
 }
 
-inline float GetMapInfoFLOAT(C2DA* pMapInfo, int nRow, int nColumn)
+static float GetMapInfoFLOAT(C2DA* pMapInfo, int nRow, int nColumn)
 {
     float fValue;
     if (!pMapInfo->GetFLOATEntry(nRow, nColumn, &fValue))

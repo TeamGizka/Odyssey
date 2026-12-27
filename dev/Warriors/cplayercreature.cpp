@@ -136,7 +136,7 @@
 // the columns of henchmen.2da with the combat mode a henchman starts with
 #define HENCHMEN_COLUMN_COMBATMODE      2
 #define HENCHMEN_COLUMN_COMBATMODETYPE  9
-inline int GetHenchmenINT(int nHenchman, int nColumn);
+static int GetHenchmenINT(int nHenchman, int nColumn);
 // the status that keeps the explore button from using the selection
 #define STATUS_EXPLORE_DISABLED 68
 
@@ -2675,7 +2675,7 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 #define HENCHMEN_COLUMN_COMBAT_MODE         2
 #define HENCHMEN_COLUMN_COMBAT_MODE_TYPE    9
 // a henchman's value in a column of henchmen.2da, 0 where the table has none
-inline int GetHenchmenINT(int nHenchman, int nColumn)
+static int GetHenchmenINT(int nHenchman, int nColumn)
 {
     int nValue = 0;
     C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);

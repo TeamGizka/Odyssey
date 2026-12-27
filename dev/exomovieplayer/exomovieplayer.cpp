@@ -103,7 +103,7 @@ static IDirect3DVertexBuffer9* s_pMovieVertices;
 static IDirect3DTexture9* s_pMovieTexture;
 BOOL CExoMoviePlayer::m_bRenderedFrame;
 
-static inline void DestroyMovieResources()
+void DestroyMovieResources()
 {
     if (s_pMovieVertices)
     {

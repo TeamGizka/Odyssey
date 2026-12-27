@@ -73,7 +73,7 @@ static void setRateValue(CGuiButton* pButton, unsigned int nRate)
     }
 }
 
-static inline void setBoolValue(CGuiButton* pButton, bool bValue)
+static void setBoolValue(CGuiButton* pButton, bool bValue)
 {
     pButton->m_cText.m_cParams.SetStrRef(bValue ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
 }

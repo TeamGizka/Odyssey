@@ -765,7 +765,7 @@ void CCampaign::DeactivateCurrentArea()
     }
 }
 
-inline unsigned long GetStringRef(const CExoLocString& lsValue)
+static unsigned long GetStringRef(const CExoLocString& lsValue)
 {
     return lsValue.m_dwStringRef;
 }

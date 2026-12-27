@@ -115,7 +115,7 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
 }
 
 // [INFERRED] The bounds check through the list's own operator that RemoveCutsceneMove and SelectNextMove hold
-static inline CCutsceneStyleMove* FindCutsceneMove(CExoArrayList<CCutsceneStyleMove>& lMoves, int nIndex)
+static CCutsceneStyleMove* FindCutsceneMove(CExoArrayList<CCutsceneStyleMove>& lMoves, int nIndex)
 {
     CCutsceneStyleMove* pMove = NULL;
     if (nIndex >= 0 && lMoves.num > nIndex)

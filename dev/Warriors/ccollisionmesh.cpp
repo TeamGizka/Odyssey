@@ -549,7 +549,7 @@ float CCollisionMesh::DistTrianglePoint(Vector* pTriangle, const Vector& vNormal
 }
 
 // Absolute value through the bits of the float
-static inline float FastAbs(float fValue)
+static float FastAbs(float fValue)
 {
     unsigned long nValue = *(unsigned long*)&fValue & 0x7FFFFFFF;
     return *(float*)&nValue;

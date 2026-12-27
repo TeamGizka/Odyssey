@@ -42,7 +42,7 @@ List<Quaternion> g_qbones;
 List<Vector> g_tbones;
 __m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
-static inline unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
+static unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
 {
     return D3DRender::RequestPool(0, nSize, 66, 0, pnPool);
 }

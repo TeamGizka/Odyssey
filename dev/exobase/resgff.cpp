@@ -10,11 +10,11 @@ public:
     static void Log(const char* szFormat, ...);
 };
 
-inline void ByteSwap(unsigned int* pValue)
+static void ByteSwap(unsigned int* pValue)
 {
 }
 
-inline void ByteSwap(unsigned __int64* pValue)
+static void ByteSwap(unsigned __int64* pValue)
 {
 }
 
@@ -318,7 +318,7 @@ void CResGFF::ReleaseResource()
 }
 
 // PC 0x00650530
-inline CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned int nIndex)
+CResGFFField* CResGFF::GetField(CResGFFStruct* pStruct, unsigned int nIndex)
 {
     if (pStruct != NULL)
     {
@@ -2849,7 +2849,7 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
     return FALSE;
 }
 
-inline unsigned long GetStringRef(const CExoLocString& lsValue)
+static unsigned long GetStringRef(const CExoLocString& lsValue)
 {
     return lsValue.m_dwStringRef;
 }

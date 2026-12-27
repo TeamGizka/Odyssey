@@ -47,7 +47,7 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 #define MOVIE_CREDITS                   "creditmovie"
 
 //
-inline void GetClearColor(float* pfColor)
+void GetClearColor(float* pfColor)
 {
     pfColor[0] = (D3DRender::cm_pfClearColor & 0xFF) / 255.0f;
     pfColor[1] = ((D3DRender::cm_pfClearColor >> 8) & 0xFF) / 255.0f;

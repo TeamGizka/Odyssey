@@ -253,7 +253,7 @@ void SetAurora2daData()
     delete[] pbWalkable;
 }
 
-static inline BOOL GetPauseRequested(CAppBase* pAppBase)
+static BOOL GetPauseRequested(CAppBase* pAppBase)
 {
     return pAppBase->m_bPauseRequested;
 }

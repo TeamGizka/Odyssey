@@ -59,19 +59,19 @@ CExoArrayList<CGuiControl*> g_lControlsToDelete;
 
 // The user data of a gem in the list: over zero the slot of the amulet and
 // one, else the index in the player's collection with its sign turned.
-static inline int GetAmuletSlot(CGuiControl* pControl)
+static int GetAmuletSlot(CGuiControl* pControl)
 {
     int nData = pControl->GetUserData();
     return nData > 0 ? nData - 1 : -1;
 }
 
-static inline int GetRepositoryIndex(CGuiControl* pControl)
+static int GetRepositoryIndex(CGuiControl* pControl)
 {
     int nData = pControl->GetUserData();
     return nData <= 0 ? -nData : -1;
 }
 
-static inline void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
+static void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
 {
     cControl.m_bIgnoreMouse = bIgnore;
     if (bIgnore)
@@ -82,7 +82,7 @@ static inline void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
     }
 }
 
-static inline int GetFocusMax(CPlayerCreature* pPlayer)
+static int GetFocusMax(CPlayerCreature* pPlayer)
 {
     return (int)pPlayer->m_cFocus.GetStatMax();
 }

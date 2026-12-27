@@ -62,19 +62,19 @@
 // The size of the panels on the screen, 1 as built.
 extern float g_ScrYScale;
 
-static inline int ScaleToGui(int nSize)
+static int ScaleToGui(int nSize)
 {
     return (int)(nSize * g_ScrYScale + 0.5f);
 }
 
 // The row of the list is an action; four actions have no row.
-static inline int RowToAction(int nRow)
+static int RowToAction(int nRow)
 {
     return nRow >= ROW_FIRST_BUTTON ? nRow + NUM_AXIS_ACTIONS : nRow;
 }
 
 // A control that can be clicked, and one that cannot.
-static inline void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
+static void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
 {
     cControl.m_bHilightOnOver = bHilight;
     if (bHilight)
@@ -84,7 +84,7 @@ static inline void SetHilightOnOver(CGuiControl& cControl, BOOL bHilight)
     }
 }
 
-static inline void SetMouseClicks(CGuiControl& cControl, BOOL bClicks)
+static void SetMouseClicks(CGuiControl& cControl, BOOL bClicks)
 {
     cControl.m_bMouseClicks = bClicks;
     if (bClicks)
@@ -93,7 +93,7 @@ static inline void SetMouseClicks(CGuiControl& cControl, BOOL bClicks)
     }
 }
 
-static inline void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
+static void SetIgnoreMouse(CGuiControl& cControl, BOOL bIgnore)
 {
     cControl.m_bIgnoreMouse = bIgnore;
     if (bIgnore)

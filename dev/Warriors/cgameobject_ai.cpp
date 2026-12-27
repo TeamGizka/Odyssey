@@ -81,7 +81,7 @@
 #define CONVERSATION_VO_FADE_TIME       331
 
 // A neutral faction: the neutral standard one, or none of the standard ones
-static inline BOOL IsNeutralFaction(int nFaction)
+static BOOL IsNeutralFaction(int nFaction)
 {
     return nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST;
 }
@@ -834,7 +834,7 @@ int CGameObject_AI::GetCurrentActionId()
 //
 //
 //
-inline int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
+int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
 {
     if (nAction == ACTION_JUMPTOPOINT || nAction == ACTION_JUMPTOOBJECT ||
         nAction == ACTION_MOVETOPOINT || nAction == ACTION_DRIVE)

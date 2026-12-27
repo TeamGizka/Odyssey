@@ -45,7 +45,7 @@ int AurATIFragmentShaderAvailable()
     return returnval;
 }
 
-inline int AurMultiTextureAvailable()
+int AurMultiTextureAvailable()
 {
     static int returnval = -1;
 
@@ -58,7 +58,7 @@ inline int AurMultiTextureAvailable()
     return returnval;
 }
 
-inline int AurVertexProgramsNVAvailable()
+int AurVertexProgramsNVAvailable()
 {
     static int returnval = -1;
 
@@ -71,7 +71,7 @@ inline int AurVertexProgramsNVAvailable()
     return returnval;
 }
 
-inline int AurVertexProgramsARBAvailable()
+int AurVertexProgramsARBAvailable()
 {
     static int returnval = -1;
 

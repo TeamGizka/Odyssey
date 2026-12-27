@@ -2481,7 +2481,7 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
     }
 }
 
-inline float Interpolate(const float& fFirst, float fSecond, float fPosition)
+static float Interpolate(const float& fFirst, float fSecond, float fPosition)
 {
     return (1.0f - fPosition) * fFirst + fSecond * fPosition;
 }
@@ -4177,7 +4177,7 @@ void Gob::RemoveAddInAnimations(char* sName)
     }
 }
 
-inline void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation)
+void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation)
 {
     if (currentscene != 0)
     {

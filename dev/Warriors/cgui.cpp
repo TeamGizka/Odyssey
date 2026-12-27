@@ -353,14 +353,14 @@ CGuiObject* CGuiPanel::HitCheckMouse(int nX, int nY)
     }
     return pResult;
 }
-static inline void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
+static void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
     CGuiButton* pButton = pControl->AsButton();
     CGuiButton* pOldButton = pOld->AsButton();
     pButton->Initialize(pOldButton->m_cExtent, pProto->AsButton());
 }
 
-static inline void ReinitializeLabel(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
+static void ReinitializeLabel(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
 {
     CGuiLabel* pLabel = pControl->AsLabel();
     CGuiLabel* pOldLabel = pOld->AsLabel();
@@ -1831,7 +1831,7 @@ void CGuiObject::ReleaseMouse(CGuiObject* pObject)
 //
 //
 
-inline CGuiMouseInfo::CGuiMouseInfo() : m_nClickCount(-1), m_nCursor(1)
+CGuiMouseInfo::CGuiMouseInfo() : m_nClickCount(-1), m_nCursor(1)
 {
     m_nLastX = g_nScreenWidth >> 1;
     m_nLastY = g_nScreenHeight >> 1;

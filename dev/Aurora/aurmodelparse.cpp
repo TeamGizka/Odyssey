@@ -458,7 +458,7 @@ void CompressQuaternionKey64Bit(List<AurGenericKey>& keys)
     }
 }
 
-static inline float QuaternionAngle(const Quaternion& qDelta)
+static float QuaternionAngle(const Quaternion& qDelta)
 {
     return (float)(2.0 * atan2(sqrt(qDelta.m_fX * qDelta.m_fX + qDelta.m_fY * qDelta.m_fY + qDelta.m_fZ * qDelta.m_fZ),
                                 qDelta.m_fW));
@@ -1350,24 +1350,24 @@ void MdlNodeEmitter::InternalParseControl(char* sField, List<GenericController>&
     MdlNode::InternalParseControl(sField, lstControllers, lstControllerKeys, lstControllerData);
 }
 
-inline void Parse(char* sText, tmpCollider& collider)
+void Parse(char* sText, tmpCollider& collider)
 {
     sscanf(sText, "%s", collider.m_sName);
 }
 
-inline void Parse(char* sText, MdlNodeCloth::ClothConstraint& constraint)
+void Parse(char* sText, MdlNodeCloth::ClothConstraint& constraint)
 {
     sscanf(sText, "%d %d %f", &constraint.m_nVertex1, &constraint.m_nVertex2,
            &constraint.m_fRestLength);
 }
 
-inline void Parse(char* sText, MdlNodeCloth::tmpHardConstraint& constraint)
+void Parse(char* sText, MdlNodeCloth::tmpHardConstraint& constraint)
 {
     sscanf(sText, "%d %f %f %f %s", &constraint.m_nVertex, &constraint.m_vPosition.m_fX,
            &constraint.m_vPosition.m_fY, &constraint.m_vPosition.m_fZ, constraint.m_sPart);
 }
 
-inline void Parse(char* sText, MaxFace_PostProcess& face)
+void Parse(char* sText, MaxFace_PostProcess& face)
 {
     sscanf(sText, "%d %d %d %d %d %d %d %d", &face.m_pVertexIndices[0],
            &face.m_pVertexIndices[1], &face.m_pVertexIndices[2], &face.m_nSmoothingGroup,

@@ -2244,7 +2244,7 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
         }
     }
 }
-inline float Clamp(float fValue, float fMin, float fMax) { return fValue > fMax ? fMax : (fValue < fMin ? fMin : fValue); }
+static float Clamp(float fValue, float fMin, float fMax) { return fValue > fMax ? fMax : (fValue < fMin ? fMin : fValue); }
 // PC 0x004ADF00
 void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
 {

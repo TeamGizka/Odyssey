@@ -296,7 +296,7 @@ Matrix Transpose(const Matrix& matrix)
                   Vector(matrix.m_vFirst.m_fZ, matrix.m_vSecond.m_fZ,
                          matrix.m_vThird.m_fZ));
 }
-inline float norm(const Vector& vector)
+float norm(const Vector& vector)
 {
     return SEGMENT_MAX(AbsoluteValue(vector.m_fX),
                        SEGMENT_MAX(AbsoluteValue(vector.m_fY), AbsoluteValue(vector.m_fZ)));
@@ -1870,7 +1870,7 @@ void RemoveDuplicatePoints(const List<Vector>& lstPoints, float fTolerance,
     AddGroup(lstGroup, lstPoints, fTolerance, lstResult, lstMap);
 }
 
-static inline float interpolateLinear(float fStart, float fEnd, float fPosition)
+static float interpolateLinear(float fStart, float fEnd, float fPosition)
 {
     return fStart * (1.0f - fPosition) + fEnd * fPosition;
 }
