@@ -1690,11 +1690,12 @@ int CCombatAI::DoAttack(int nMove)
         return FALSE;
     }
     CExoArrayList<int>& lReserved312 = m_lReserved312;
-    lReserved312.num = 0;
+    lReserved312.RemoveAll(FALSE);
+    int nSelected = -1;
+    int nFavoredMove;
     int nTry = 0;
     int nRange = 0;
     int nStyle = m_pCreature->GetCurrentStyle();
-    int nFavoredMove;
     if (m_nForcedState == 1)
     {
         nFavoredMove = DoFavoredMoveLookup(1);
@@ -1715,7 +1716,6 @@ int CCombatAI::DoAttack(int nMove)
     {
         nFavoredMove = DoFavoredMoveLookup(m_pCreature->m_nFavoredMove);
     }
-    int nSelected;
     do
     {
         if (m_nForcedState)
@@ -1743,7 +1743,6 @@ int CCombatAI::DoAttack(int nMove)
             }
             float afProbabilities[COMBATAI_NUM_DAMAGE_RANGES];
             float afCDF[COMBATAI_NUM_DAMAGE_RANGES];
-            memset(afCDF, 0, sizeof(afCDF));
             for (nIndex = 0; nIndex < COMBATAI_NUM_DAMAGE_RANGES; nIndex++)
             {
                 if (m_lAttackingMoves[nIndex].num > 0)
@@ -1754,6 +1753,7 @@ int CCombatAI::DoAttack(int nMove)
                 {
                     afProbabilities[nIndex] = 0.0f;
                 }
+                afCDF[nIndex] = 0.0f;
             }
             BuildCDF(afProbabilities, afCDF, COMBATAI_NUM_DAMAGE_RANGES);
             int nMoves = 0;
@@ -1819,7 +1819,8 @@ int CCombatAI::DoAttack(int nMove)
                     }
                     if (bAllowed && m_bCheckChi && m_pCreature->GetChi() >= m_nChiThreshold)
                     {
-                        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nSelected)->m_nAnimation;
+                        CStyleStorage* pStyle = pStyleTree->GetStyleStorage(nStyle);
+                        int nAnimation = pStyle->GetMove(nSelected)->m_nAnimation;
                         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
                         {
                             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
