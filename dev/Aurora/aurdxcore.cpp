@@ -3162,29 +3162,29 @@ void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
         {
         case 0:
             cm_nRenderBits &= ~8;
-            break;
+            return;
         case 1:
             cm_nRenderBits &= ~0x10;
-            break;
+            return;
         case 2:
             cm_nRenderBits &= ~0x20;
-            break;
+            return;
         case 3:
             cm_nRenderBits &= ~0x40;
-            break;
+            return;
         }
-        break;
+        return;
     case Aurora::CLIENT_STATE_VERTEX:
         cm_nRenderBits &= ~1;
-        break;
+        return;
     case Aurora::CLIENT_STATE_COLOR:
         cm_nRenderBits &= ~4;
         cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, FALSE);
         cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
-        break;
+        return;
     case Aurora::CLIENT_STATE_NORMAL:
         cm_nRenderBits &= ~2;
-        break;
+        return;
     }
 }
 // PC 0x005C89A0
