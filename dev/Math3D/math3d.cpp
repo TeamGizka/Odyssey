@@ -1303,11 +1303,13 @@ Quaternion YawPitchRoll(float fYaw, float fPitch, float fRoll)
 Quaternion LocalYawPitchRoll(Quaternion quaternion, float fYaw, float fPitch,
                              float fRoll)
 {
-    Vector vUp = -quaternion.zdir();
-    Vector vRight = quaternion.xdir();
+    Vector vUp = Vector(0.0f, 0.0f, 0.0f) - quaternion.zdir();
+    Vector vRight;
+    vRight = quaternion.xdir();
     Vector vForward;
     vForward = quaternion.ydir();
-    return Quaternion(vForward, fYaw * DEG_TO_RAD) * Quaternion(vRight, fPitch * DEG_TO_RAD) * Quaternion(vUp, fRoll * DEG_TO_RAD);
+    float fYawAngle = fYaw * DEG_TO_RAD;
+    return Quaternion(vForward, fYawAngle) * Quaternion(vRight, fPitch * DEG_TO_RAD) * Quaternion(vUp, fRoll * DEG_TO_RAD);
 }
 // PC 0x005C5130
 float Roll(Quaternion quaternion)
