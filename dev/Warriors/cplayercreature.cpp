@@ -282,12 +282,14 @@ CPlayerCreature::CPlayerCreature() : m_nTargetFloaty((unsigned int)-1), m_nRepea
     m_fBonusStyleDamageModifier = -1.0f;
     m_nCurrentHenchman = 255;
     m_nPreviousHenchman = 255;
-    m_vJitterPreviousMovement.m_fX = 0.0f;
-    m_vJitterPreviousMovement.m_fY = 0.0f;
-    m_vJitterPreviousMovement.m_fZ = 0.0f;
-    m_vJitterPreviousDesiredMovement.m_fX = 0.0f;
-    m_vJitterPreviousDesiredMovement.m_fY = 0.0f;
-    m_vJitterPreviousDesiredMovement.m_fZ = 0.0f;
+    Vector& vPreviousMovement = m_vJitterPreviousMovement;
+    vPreviousMovement.m_fX = 0.0f;
+    vPreviousMovement.m_fY = 0.0f;
+    vPreviousMovement.m_fZ = 0.0f;
+    Vector& vPreviousDesiredMovement = m_vJitterPreviousDesiredMovement;
+    vPreviousDesiredMovement.m_fX = 0.0f;
+    vPreviousDesiredMovement.m_fY = 0.0f;
+    vPreviousDesiredMovement.m_fZ = 0.0f;
     m_nJitterFrameCount = 0;
     m_bPreventJitter = FALSE;
     m_bSelectionChanged = FALSE;
@@ -844,8 +846,6 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     return bSuccess;
 }
 
-//
-//
 //
 //
 //
