@@ -2115,9 +2115,20 @@ bool Gob::HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLen
 void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScale)
 {
     PartTriMesh* pPart = AsPartTriMesh();
-    if (pPart && (pPart->m_pNode->AsMdlNodeWeaponTrail() || pPart->m_pNode->AsMdlNodeCloth() || (!pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeTriMesh()->m_nVertexCount == 0) || (pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount == 0)))
+    if (pPart)
     {
-        pPart = 0;
+        if (pPart->m_pNode->AsMdlNodeWeaponTrail() || pPart->m_pNode->AsMdlNodeCloth())
+        {
+            pPart = NULL;
+        }
+        else if (!pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeTriMesh()->m_nVertexCount == 0)
+        {
+            pPart = NULL;
+        }
+        else if (pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount == 0)
+        {
+            pPart = NULL;
+        }
     }
 
     float fLocalScale = fScale * m_fScale;
