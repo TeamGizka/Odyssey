@@ -2774,24 +2774,29 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
 
     Part* pStartPart = pPart;
     MdlNodeAnim* pStartNode = pNode;
-    while (pStartNode->m_lChildren.GetSize() == 1 && pStartNode->m_lControllers.GetSize() == 0)
+    while (pStartNode->m_lChildren.m_nCount == 1 && pStartNode->m_lControllers.m_nCount == 0)
     {
+        MdlNodeAnim* pChildNode = (MdlNodeAnim*)pStartNode->m_lChildren[0];
+        int nNodeID = pChildNode->m_nNodeID;
+        int nCount = pStartPart->m_lstChildren.m_nCount;
+        Part** ppChildren = pStartPart->m_lstChildren.m_pList;
         int nChild;
-        for (nChild = 0; nChild < pStartPart->m_lstChildren.GetSize(); ++nChild)
+        for (nChild = 0; nChild < nCount; ++nChild)
         {
-            if (pStartPart->m_lstChildren[nChild]->m_pNode->m_nNodeID == pStartNode->m_lChildren[0]->m_nNodeID)
+            if (ppChildren[nChild]->m_pNode->m_nNodeID == nNodeID)
             {
-                pStartPart = pStartPart->m_lstChildren[nChild];
-                pStartNode = (MdlNodeAnim*)pStartNode->m_lChildren[0];
+                pStartPart = ppChildren[nChild];
+                pStartNode = pChildNode;
                 break;
             }
         }
-        if (nChild == pStartPart->m_lstChildren.GetSize())
+        if (nChild == nCount)
         {
             return false;
         }
     }
 
+    Part* pRootPart = pStartPart;
     Model* pModel = pPart->m_pNode->m_pModel->AsModel();
     MdlNode* pAnimationRoot = (MdlNode*)pModel->m_pBinaryData;
     if (pAnimationRoot == 0)
@@ -2805,9 +2810,9 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     }
     else
     {
-        for (Part* pParent = pStartPart; pParent != 0; pParent = pParent->m_pParent)
+        for (; pStartPart != 0; pStartPart = pStartPart->m_pParent)
         {
-            if (pParent->m_pNode == pAnimationRoot)
+            if (pStartPart->m_pNode == pAnimationRoot)
             {
                 bFound = true;
                 break;
@@ -2816,50 +2821,52 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     }
     if (bFound)
     {
-        *ppRootPart = pStartPart;
+        *ppRootPart = pRootPart;
         *ppRootNode = pStartNode;
         return true;
     }
 
-    MdlNode* pStartPartNode = pStartPart->m_pNode;
+    MdlNode* pStartPartNode = pRootPart->m_pNode;
     List<int> lstPath;
     MdlNode* pPathNode = pAnimationRoot;
     while (pPathNode->m_pParentNode != 0)
     {
-        MdlNode* pParentNode = pPathNode->m_pParentNode;
-        for (int nChild = 0; nChild < pParentNode->m_lChildren.GetSize(); ++nChild)
+        int nCount = pPathNode->m_pParentNode->m_lChildren.m_nCount;
+        MdlNode** ppChildren = pPathNode->m_pParentNode->m_lChildren.m_pList;
+        for (int nChild = 0; nChild < nCount; ++nChild)
         {
-            if (pParentNode->m_lChildren[nChild] == pPathNode)
+            if (ppChildren[nChild] == pPathNode)
             {
                 lstPath.Add(nChild);
                 break;
             }
         }
-        if (pParentNode == pStartPartNode)
+        if (pPathNode->m_pParentNode == pStartPartNode)
         {
             break;
         }
-        pPathNode = pParentNode;
+        pPathNode = pPathNode->m_pParentNode;
     }
     if (pPathNode->m_pParentNode == 0)
     {
         return false;
     }
 
-    Part* pRootPart = pStartPart;
-    MdlNodeAnim* pRootNode = pStartNode;
-    for (int nStep = lstPath.GetSize() - 1; nStep >= 0; --nStep)
+    Part* pPathPart = pRootPart;
+    for (int nStep = lstPath.m_nCount - 1; nStep >= 0; --nStep)
     {
         int nChild = lstPath[nStep];
-        pRootPart = pRootPart->m_lstChildren[nChild];
-        int nCount = pRootNode->m_lChildren.GetSize();
+        pPathPart = pPathPart->m_lstChildren[nChild];
+        int nNodeID = pPathPart->m_pNode->m_nNodeID;
+        int nCount = pStartNode->m_lChildren.m_nCount;
+        MdlNode** ppChildren = pStartNode->m_lChildren.m_pList;
         int nTry;
         for (nTry = 0; nTry < nCount; ++nTry)
         {
             int nIndex = (nTry + nChild) % nCount;
-            if (pRootPart->m_pNode->m_nNodeID == pRootNode->m_lChildren[nIndex]->m_nNodeID)
+            if (nNodeID == ppChildren[nIndex]->m_nNodeID)
             {
-                pRootNode = (MdlNodeAnim*)pRootNode->m_lChildren[nIndex];
+                pStartNode = (MdlNodeAnim*)ppChildren[nIndex];
                 break;
             }
         }
@@ -2868,8 +2875,8 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
             return false;
         }
     }
-    *ppRootPart = pRootPart;
-    *ppRootNode = pRootNode;
+    *ppRootPart = pPathPart;
+    *ppRootNode = pStartNode;
     return true;
 }
 // PC 0x0060A690
