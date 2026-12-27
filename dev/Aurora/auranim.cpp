@@ -1224,6 +1224,7 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
         return 0;
     }
 
+    TightList<float>& lData = pNode->m_lControllerData;
     int nKey;
     float fAlpha;
     float fTotal = 0.0f;
@@ -1232,7 +1233,7 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
     {
         float fWeight = pnWeights[2 * nIndex + 1] / 255.0f;
         GetKeyIndexAndAlpha(pnWeights[2 * nIndex] / 255.0f, pNode, nKey, fAlpha);
-        fTotal = fWeight * pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey] + fTotal;
+        fTotal = fWeight * lData[m_nColumnIndex + nKey] + fTotal;
         fTotalWeight = fWeight + fTotalWeight;
     }
     float fRemainingWeight = 1.0f - fTotalWeight;
@@ -1245,12 +1246,11 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
     float fFrameValue;
     if (fBlend < 1.0f)
     {
-        fFrameValue = (1.0f - fBlend) * pNode->m_lControllerData.m_pList[nKey + nColumn] +
-                      fBlend * pNode->m_lControllerData.m_pList[nFrameIndex];
+        fFrameValue = (1.0f - fBlend) * lData[nKey + nColumn] + fBlend * lData[nFrameIndex];
     }
     else
     {
-        fFrameValue = pNode->m_lControllerData.m_pList[nFrameIndex];
+        fFrameValue = lData[nFrameIndex];
     }
     fValue = fFrameValue * fRemainingWeight + fTotal;
     return 1;
