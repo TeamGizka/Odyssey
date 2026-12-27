@@ -21,9 +21,12 @@ float DegToRad(float fDegrees)
 // PC 0x005C0320
 double fastsqrt(double fValue)
 {
-    double fRoot = fValue;
-    double fHalf = 0.5 * fValue;
-    ((unsigned long*)&fRoot)[1] = (0xBFCD4600 - ((unsigned long*)&fRoot)[1]) >> 1;
+    double fEstimate;
+    unsigned long* pnEstimate = ((unsigned long*)&fEstimate) + 1;
+    fEstimate = fValue;
+    *pnEstimate = (0xBFCD4600 - *pnEstimate) >> 1;
+    double fRoot = fEstimate;
+    double fHalf = fValue * 0.5;
     fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
     fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
     fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
@@ -116,9 +119,9 @@ bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadiu
 // PC 0x005C0960
 float fastmag(const Vector& vector)
 {
-    double fX = vector.m_fX;
-    double fY = vector.m_fY;
-    double fZ = vector.m_fZ;
+    float fX = vector.m_fX;
+    float fY = vector.m_fY;
+    float fZ = vector.m_fZ;
     return (float)fastsqrt(fX * fX + fY * fY + fZ * fZ);
 }
 // PC 0x005C09A0
@@ -1359,9 +1362,9 @@ int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
                         const Vector& vDirection, float fRadius,
                         const Vector& vMinimum, const Vector& vMaximum)
 {
-
-    return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, ((vMinimum + vMaximum) / 2.0f),
-                                  (fastmag(vMaximum - vMinimum) * 0.5f)) != 0;
+    float fBoxRadius = fastmag(vMaximum - vMinimum) * 0.5f;
+    Vector vCenter = (vMinimum + vMaximum) / 2.0f;
+    return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter, fBoxRadius) != 0;
 }
 // PC 0x005C5670
 Vector InterpolateBezier(const Vector& vStart, const Vector& vEnd,
