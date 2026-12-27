@@ -419,9 +419,13 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
         {
             CMGDamageBark cBark = lstDamageBarks[nBark];
 
-            if (cBark.m_nPercent > nOldPercent && cBark.m_nPercent <= nNewPercent && nNewPercent - cBark.m_nPercent < nClosest)
+            if (cBark.m_nPercent > nOldPercent && cBark.m_nPercent <= nNewPercent)
             {
-                nClosest = nNewPercent - cBark.m_nPercent;
+                int nDiff = nNewPercent - cBark.m_nPercent;
+                if (nDiff < nClosest)
+                {
+                    nClosest = nDiff;
+                }
             }
         }
 
