@@ -635,8 +635,8 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
             }
         }
 
-        Vector vEdge;
         Vector vBaseToStart;
+        Vector vEdge;
         for (int nEdge = 0; nEdge < 3; nEdge++)
         {
             int nNext = (nEdge == 2) ? 0 : nEdge + 1;
@@ -668,9 +668,9 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                     if (vOffset * vOffset < fRadiusSquared)
                     {
                         vCollision = (vEdge * fF) + vBase;
-                        Vector vAway;
-                        vAway = vStart - vCollision;
-                        if (vAway * vDirection <= 0.0f)
+                        // From the point on the edge to the sphere
+                        vOffset = vStart - vCollision;
+                        if (vOffset * vDirection <= 0.0f)
                         {
                             fFoundT = 0.0f;
                             bFound = TRUE;
