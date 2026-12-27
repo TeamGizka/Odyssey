@@ -37,23 +37,26 @@ void CMovementSystem::GetResultingPositionAndVelocity(const Vector& vAcceleratio
 // PC 0x0045CFC0
 void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
 {
-    Vector vPosition;
-    vPosition = *pvPosition;
+    Vector vPosition = *pvPosition;
     Vector vVelocity = *pvVelocity;
     Vector vPosition1;
-    vPosition1 = vVelocity * fTime;
-    Vector vVelocity3;
-    vVelocity3 = vAcceleration * fTime;
+    Vector vVelocity1;
     Vector vPosition2;
-
-    vPosition2 = (vAcceleration * fTime) + vPosition1 / 2.0f;
-    Vector vVelocity2 = vAcceleration * fTime;
-
+    Vector vVelocity2;
+    Vector vPosition3;
+    Vector vVelocity3;
     Vector vPosition4;
-    vPosition4 = vVelocity3 + (vVelocity2 + vPosition2 / 2.0f);
-    Vector vVelocity4 = vAcceleration * fTime;
-    vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + (vVelocity2 + vPosition2 / 2.0f) / 3.0f + vPosition4 / 6.0f;
-    vVelocity += (vAcceleration * fTime) / 6.0f + vVelocity2 / 3.0f + vVelocity3 / 3.0f + vVelocity4 / 6.0f;
+    Vector vVelocity4;
+    vPosition1 = vVelocity * fTime;
+    vVelocity1 = vAcceleration * fTime;
+    vPosition2 = vAcceleration * fTime + vPosition1 / 2.0f;
+    vVelocity2 = vAcceleration * fTime;
+    vPosition3 = vAcceleration * fTime + vPosition2 / 2.0f;
+    vVelocity3 = vAcceleration * fTime;
+    vPosition4 = vAcceleration * fTime + vPosition3;
+    vVelocity4 = vAcceleration * fTime;
+    vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + vPosition3 / 3.0f + vPosition4 / 6.0f;
+    vVelocity += vVelocity1 / 6.0f + vVelocity2 / 3.0f + vVelocity3 / 3.0f + vVelocity4 / 6.0f;
     *pvPosition = vPosition;
     *pvVelocity = vVelocity;
 }

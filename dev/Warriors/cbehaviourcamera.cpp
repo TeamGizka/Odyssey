@@ -841,8 +841,7 @@ int CCameraKingdom::Control(float fTimeStep)
             Vector vDesired;
             vDesired = GetCameraPosition(vCamera, FALSE);
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            pPlayer->GetStatus(STATUS_FOCUS_MODE);
-            vPosition = InterpolatePosition(fTimeStep, vDesired, 400.0f, 20.0f);
+            vPosition = InterpolatePosition(fTimeStep, vDesired, pPlayer->GetStatus(STATUS_FOCUS_MODE) ? 400.0f : 400.0f, 20.0f);
         }
         m_pCamera->SetPosition(vPosition);
         PointToTarget(fTimeStep);
