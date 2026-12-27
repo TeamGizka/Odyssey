@@ -1539,35 +1539,36 @@ static inline void ClampLong(long& nValue, long nMinimum, long nMaximum)
 void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices, CBaseMaterial* pMaterial,
                                CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture)
 {
-    int nViewportX;
-    int nViewportY;
-    int nViewportWidth;
-    int nViewportHeight;
-    int nX;
-    int nY;
-    int nWidth;
-    int nHeight;
+    int aGuiViewport[4];
     D3DVIEWPORT9 viewport;
+    int aViewport[4];
+//
+//
+//
+//
+//
+//
     HRESULT hResult = cm_lpd3dDevice->GetViewport(&viewport);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    nViewportX = viewport.X;
-    nViewportY = g_nScreenHeight - viewport.Y - viewport.Height;
-    nViewportWidth = viewport.Width;
-    nViewportHeight = viewport.Height;
+    aViewport[VIEWPORT_X] = viewport.X;
+    aViewport[VIEWPORT_Y] = g_nScreenHeight - viewport.Y - viewport.Height;
+    aViewport[VIEWPORT_WIDTH] = viewport.Width;
+    aViewport[VIEWPORT_HEIGHT] = viewport.Height;
     if (AurGUIGlobals::cm_nCurrentViewport >= 0)
     {
         short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
-        nX = pViewport[VIEWPORT_X];
-        nWidth = pViewport[VIEWPORT_WIDTH];
-        nY = viewport.Height - pViewport[VIEWPORT_HEIGHT] - pViewport[VIEWPORT_Y];
-        nHeight = pViewport[VIEWPORT_HEIGHT];
+        aGuiViewport[VIEWPORT_X] = pViewport[VIEWPORT_X];
+        aGuiViewport[VIEWPORT_Y] = pViewport[VIEWPORT_Y];
+        aGuiViewport[VIEWPORT_WIDTH] = pViewport[VIEWPORT_WIDTH];
+        aGuiViewport[VIEWPORT_HEIGHT] = pViewport[VIEWPORT_HEIGHT];
+        aGuiViewport[VIEWPORT_Y] = viewport.Height - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
     }
     else
     {
-        nX = nViewportX;
-        nY = nViewportY;
-        nWidth = nViewportWidth;
-        nHeight = nViewportHeight;
+        aGuiViewport[VIEWPORT_X] = aViewport[VIEWPORT_X];
+        aGuiViewport[VIEWPORT_Y] = aViewport[VIEWPORT_Y];
+        aGuiViewport[VIEWPORT_WIDTH] = aViewport[VIEWPORT_WIDTH];
+        aGuiViewport[VIEWPORT_HEIGHT] = aViewport[VIEWPORT_HEIGHT];
     }
     D3DXMATRIX* pWorld = cm_pWorldStack->GetTop();
     PushCurrentMatrix();
@@ -1594,7 +1595,6 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         IDirect3DSurface9* pDepthSurface;
         cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pSurface);
 
-//
 //
 //
 //
@@ -1755,11 +1755,11 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         for (int nVertex = 0; nVertex < nVertices; nVertex++)
         {
             float* pIn = (float*)((char*)pVertices + nVertex * nStride);
-            float* pOut = pTransformed + nVertex * 3;
-            pOut[0] = pIn[0] * pWorld->m[0][0] + pIn[1] * pWorld->m[1][0] + pWorld->m[3][0];
-            pOut[1] = pIn[0] * pWorld->m[0][1] + pIn[1] * pWorld->m[1][1] + pWorld->m[3][1];
-            pOut[0] = ((float)nWidth * pOut[0] + (float)nX - (float)nViewportX) / (float)nViewportWidth;
-            pOut[1] = ((float)nHeight * pOut[1] + (float)nY - (float)nViewportY) / (float)nViewportHeight;
+//
+            pTransformed[nVertex * 3] = pIn[0] * pWorld->m[0][0] + pIn[1] * pWorld->m[1][0] + pWorld->m[3][0];
+            pTransformed[nVertex * 3 + 1] = pIn[0] * pWorld->m[0][1] + pIn[1] * pWorld->m[1][1] + pWorld->m[3][1];
+            pTransformed[nVertex * 3] = ((float)aGuiViewport[VIEWPORT_WIDTH] * pTransformed[nVertex * 3] + (float)aGuiViewport[VIEWPORT_X] - (float)aViewport[VIEWPORT_X]) / (float)aViewport[VIEWPORT_WIDTH];
+            pTransformed[nVertex * 3 + 1] = ((float)aGuiViewport[VIEWPORT_HEIGHT] * pTransformed[nVertex * 3 + 1] + (float)aGuiViewport[VIEWPORT_Y] - (float)aViewport[VIEWPORT_Y]) / (float)aViewport[VIEWPORT_HEIGHT];
         }
         OutputDebugString("LTI: D3DRender::DRawGuiElement() 1\n");
 
@@ -1836,10 +1836,10 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
             cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FF_TEX1]->Enable();
         cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
         RECT rcScissor;
-        rcScissor.left = nX;
-        rcScissor.top = g_nScreenHeight - nHeight - nY;
-        rcScissor.right = nX + nWidth;
-        rcScissor.bottom = g_nScreenHeight - nY;
+        rcScissor.left = aGuiViewport[VIEWPORT_X];
+        rcScissor.top = g_nScreenHeight - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
+        rcScissor.right = aGuiViewport[VIEWPORT_X] + aGuiViewport[VIEWPORT_WIDTH];
+        rcScissor.bottom = g_nScreenHeight - aGuiViewport[VIEWPORT_Y];
         ClampLong(rcScissor.left, 0, g_nScreenWidth);
         ClampLong(rcScissor.right, rcScissor.left, g_nScreenWidth);
         ClampLong(rcScissor.top, 0, g_nScreenHeight);
@@ -2007,10 +2007,10 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         else
             SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
         RECT rcScissor;
-        rcScissor.left = nX;
-        rcScissor.top = g_nScreenHeight - nHeight - nY;
-        rcScissor.right = nX + nWidth;
-        rcScissor.bottom = g_nScreenHeight - nY;
+        rcScissor.left = aGuiViewport[VIEWPORT_X];
+        rcScissor.top = g_nScreenHeight - aGuiViewport[VIEWPORT_HEIGHT] - aGuiViewport[VIEWPORT_Y];
+        rcScissor.right = aGuiViewport[VIEWPORT_X] + aGuiViewport[VIEWPORT_WIDTH];
+        rcScissor.bottom = g_nScreenHeight - aGuiViewport[VIEWPORT_Y];
         ClampLong(rcScissor.left, 0, g_nScreenWidth);
         ClampLong(rcScissor.right, rcScissor.left, g_nScreenWidth);
         ClampLong(rcScissor.top, 0, g_nScreenHeight);
@@ -2089,15 +2089,15 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
             pOut += 2 * nStride;
         }
         float* pPosition = (float*)pBits;
-        int nCount = nVertices * 3 / 2;
-        for (i = 0; i < nCount; i++)
+//
+        for (i = 0; i < nVertices * 3 / 2; i++)
         {
-            float fY = pPosition[1];
-            float fX = pPosition[0];
-            pPosition[0] = fX * pWorld->m[0][0] + fY * pWorld->m[1][0] + pWorld->m[3][0];
-            pPosition[1] = fX * pWorld->m[0][1] + fY * pWorld->m[1][1] + pWorld->m[3][1];
-            pPosition[0] = ((float)nWidth * pPosition[0] + (float)nX - (float)nViewportX) / (float)nViewportWidth;
-            pPosition[1] = ((float)nHeight * pPosition[1] + (float)nY - (float)nViewportY) / (float)nViewportHeight;
+            D3DXVECTOR2 vPosition = *(D3DXVECTOR2*)pPosition;
+//
+            pPosition[0] = vPosition.x * pWorld->m[0][0] + vPosition.y * pWorld->m[1][0] + pWorld->m[3][0];
+            pPosition[1] = vPosition.x * pWorld->m[0][1] + vPosition.y * pWorld->m[1][1] + pWorld->m[3][1];
+            pPosition[0] = ((float)aGuiViewport[VIEWPORT_WIDTH] * pPosition[0] + (float)aGuiViewport[VIEWPORT_X] - (float)aViewport[VIEWPORT_X]) / (float)aViewport[VIEWPORT_WIDTH];
+            pPosition[1] = ((float)aGuiViewport[VIEWPORT_HEIGHT] * pPosition[1] + (float)aGuiViewport[VIEWPORT_Y] - (float)aViewport[VIEWPORT_Y]) / (float)aViewport[VIEWPORT_HEIGHT];
             pPosition = (float*)((char*)pPosition + nStride);
         }
         pBuffer->Unlock();
