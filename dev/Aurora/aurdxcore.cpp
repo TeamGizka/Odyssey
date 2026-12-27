@@ -1385,23 +1385,23 @@ void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTe
         pInfo->m_nWrapS = (nClamp & 1) ? Aurora::TEXPARAM_CLAMP_TO_EDGE : Aurora::TEXPARAM_REPEAT;
     pInfo->m_nWrapT = pInfo->m_nWrapS;
     if (nFilter == 1)
-    {
         pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+    else if (nFilter == 0)
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
+    else
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
+
+    if (nFilter != 0)
+    {
         pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
         pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR;
-    }
-    else if (nFilter == 0)
-    {
-        pInfo->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
-        pInfo->m_nMinFilter = Aurora::TEXPARAM_NEAREST;
-        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST : Aurora::TEXPARAM_NEAREST;
     }
     else
     {
-        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
-        pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
-        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR;
+        pInfo->m_nMinFilter = Aurora::TEXPARAM_NEAREST;
+        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST : Aurora::TEXPARAM_NEAREST;
     }
+
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
