@@ -2344,8 +2344,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
         pvcCylinderRenderVerts = (RenderVertexVC*)LockPool(nCylinderVertexToken, 0, 0, D3DLOCK_DISCARD);
         for (i = 0; i < CYLINDER_PARTS + 1; i++)
         {
-            float fAngle = ((float)i / (float)CYLINDER_PARTS) * 6.2831855f;
-            lstCircle.Add(Matrix(Vector(cos(fAngle), -sin(fAngle), 0.0f), Vector(sin(fAngle), cos(fAngle), 0.0f),
+            lstCircle.Add(Matrix(Vector(cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), -sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f), Vector(sin(((float)i / (float)CYLINDER_PARTS) * TWO_PI), cos(((float)i / (float)CYLINDER_PARTS) * TWO_PI), 0.0f),
                                  Vector(0.0f, 0.0f, 1.0f)) * Vector(0.0f, 1.0f, 0.0f));
         }
         int nVertex = 0;
@@ -2422,6 +2421,7 @@ void D3DRender::DrawCylinder(float fRadius, const Vector& vStart, const Vector& 
     cm_lpd3dDevice->SetRenderState(D3DRS_FILLMODE, nOldFillMode);
     Dx9State::SetRenderState(D3DRS_CULLMODE, nOldCullMode);
 }
+//
 // PC 0x005D05F0
 void D3DRender::DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor, Aurora::AuroraFillModes nFillMode)
 {
