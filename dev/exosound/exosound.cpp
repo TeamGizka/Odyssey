@@ -684,7 +684,7 @@ void CExoSound::InitMusic(int bMiniGame)
                 if (pCue->m_nNotification != SOUND_INVALID)
                 {
                     m_nTransitionSound = pCue->m_nNotification;
-                    SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+                    SOUNDAPI_SetNotification(m_cMusicCue.m_pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
                 }
             }
             else
