@@ -523,6 +523,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
 
     fgets(szLine, 255, pFile);
     unsigned int i;
+    unsigned int k;
     unsigned int nCount = atoi(szLine);
     m_pData->m_nNumCategories = nCount;
     if (m_pData->m_nNumCategories > 0)
@@ -571,14 +572,14 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
 
     // The properties of the sounds
     fgets(szLine, 255, pFile);
-    unsigned int nNumProperties = atoi(szLine);
-    if (nNumProperties > 0)
+    nCount = atoi(szLine);
+    if (nCount > 0)
     {
-        m_pData->m_lProperties.SetSize(nNumProperties);
-        for (i = 0; i < nNumProperties; i++)
+        m_pData->m_lProperties.SetSize(nCount);
+        for (i = 0; i < nCount; i++)
             m_pData->m_lProperties[i] = NULL;
     }
-    for (i = 0; i < nNumProperties; i++)
+    for (i = 0; i < nCount; i++)
     {
         char szCategory[BANK_NAME_LENGTH];
         memset(szCategory, 0, sizeof(szCategory));
@@ -760,8 +761,8 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
         }
 
         // The waves it is played with
-        unsigned int nNumWaves = atoi(szLine);
-        pProperties->m_nNumWaves = nNumWaves;
+        pProperties->m_nNumWaves = atoi(szLine);
+        unsigned int nNumWaves = pProperties->m_nNumWaves;
         if (pProperties->m_nNumWaves > 0)
         {
             pProperties->m_pWaves = new CSoundWave[pProperties->m_nNumWaves];
@@ -782,7 +783,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                 strtok(NULL, "\"");
                 if (!bNewCues)
                 {
-                    for (unsigned int k = 0; k < g_pExoSound->m_nNumWaveBanks; k++)
+                    for (k = 0; k < g_pExoSound->m_nNumWaveBanks; k++)
                     {
                         CWaveBank* pWaveBank = g_pExoSound->GetWaveBank(k);
                         if (!_stricmp(szBank, pWaveBank->m_sName.CStr()))
@@ -807,14 +808,14 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
 
     // The cues
     fgets(szLine, 255, pFile);
-    unsigned int nNumCues = atoi(szLine);
-    if (bNewCues && nNumCues > 0)
+    nCount = atoi(szLine);
+    if (bNewCues && nCount > 0)
     {
-        m_pData->m_lCues.SetSize(nNumCues);
-        for (i = 0; i < nNumCues; i++)
+        m_pData->m_lCues.SetSize(nCount);
+        for (i = 0; i < nCount; i++)
             m_pData->m_lCues[i] = NULL;
     }
-    for (i = 0; i < nNumCues; i++)
+    for (i = 0; i < nCount; i++)
     {
         char szCue[BANK_NAME_LENGTH];
         memset(szCue, 0, sizeof(szCue));
@@ -916,7 +917,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
                     pTransition->m_nFromVariation = -1;
                     pTransition->m_nToVariation = -1;
                     pTransition->m_nVariation = -1;
-                    for (unsigned int k = 0; k < (unsigned int)pCueBank->m_nNumVariations; k++)
+                    for (k = 0; k < (unsigned int)pCueBank->m_nNumVariations; k++)
                     {
                         if (!strcmp(pCueBank->m_pVariations[k].m_szName, szFrom))
                             pTransition->m_nFromVariation = k;
@@ -946,7 +947,7 @@ BOOL CSoundBank::Activate(const CExoString& sPath, int bVoiceOver)
     if (!m_pData->m_pWaveBankData->m_bStreamed)
     {
         unsigned int nNumLoaded = m_pData->m_lProperties.num;
-        for (unsigned int k = 0; k < nNumLoaded; k++)
+        for (k = 0; k < nNumLoaded; k++)
         {
             CSoundProperties* pProperties = m_pData->m_lProperties[k];
             unsigned int nFlags = pProperties->m_b3D ? 2 : 1;
@@ -983,7 +984,6 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
     return g_pExoSound->m_bAudioStarted != FALSE;
 }
 
-//
 //
 //
 //
