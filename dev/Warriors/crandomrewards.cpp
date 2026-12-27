@@ -176,24 +176,28 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
 void CRandomRewards::CreatePowerup(CGameObject* pObject)
 {
     int nRoll = g_pExoBase->Random() % 100;
-    CAppBase* pAppBase = g_pAppBase;
-    unsigned int nDifficulty = pAppBase->GetGameOptions()->m_nCombatDifficulty;
-    if (nDifficulty >= GAME_DIFFICULTY_HARD)
+    if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() >= GAME_DIFFICULTY_HARD)
     {
         return;
     }
-    int nItem;
-    int nChance;
-    if (nDifficulty == GAME_DIFFICULTY_EASY)
+
+    BOOL bDrop = FALSE;
+    if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() == GAME_DIFFICULTY_EASY)
     {
-        nChance = (int)(m_nPowerUpChance * POWERUP_CHANCE_MODIFIER_EASY);
+        if (nRoll < (int)(m_nPowerUpChance * POWERUP_CHANCE_MODIFIER_EASY))
+        {
+            bDrop = TRUE;
+        }
     }
     else
     {
-        nChance = (int)(m_nPowerUpChance * POWERUP_CHANCE_MODIFIER);
+        if (nRoll < (int)(m_nPowerUpChance * POWERUP_CHANCE_MODIFIER))
+        {
+            bDrop = TRUE;
+        }
     }
 
-    if (nRoll < nChance)
+    if (bDrop)
     {
         int nPowerups;
         g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, m_sPowerUpClass, &nPowerups);
@@ -214,81 +218,40 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
             pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
             pGroundPile->Activate();
         }
-        return;
     }
-
-    nDifficulty = pAppBase->GetGameOptions()->m_nCombatDifficulty;
-    C2DA* pChanceTable = g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY);
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int nHealthRoll = g_pExoBase->Random() % 100;
-    BOOL bCreated = FALSE;
-    int nMax;
-    int nPercent;
-    int nPowerups;
-
-    BOOL bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_MAX, &nMax);
-    bool bAllowed = true;
-    if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
+    else
     {
-        bAllowed = (int)pPlayer->m_fHealth < nMax;
-    }
-    if (bFound && bAllowed)
-    {
-        bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CHANCE, &nPercent);
-        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
-        {
-            nHealthRoll = (int)((float)nHealthRoll + (float)nHealthRoll);
-        }
-        if (bFound && nPercent > nHealthRoll)
-        {
-            CExoString sClass;
-            pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CLASS, &sClass);
-            int nItem = 0;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
-            if (nItem > 0 && nPowerups > 0)
-            {
-                int nRow = g_pExoBase->Random() % nPowerups + 1;
-                g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
+        unsigned int nDifficulty = g_pAppBase->GetGameOptions()->GetCombatDifficulty();
+        C2DA* pChanceTable = g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY);
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        BOOL bCreated = FALSE;
+        int nMax;
+        int nPercent;
+        nRoll = g_pExoBase->Random() % 100;
 
-                CGroundPile* pGroundPile = new CGroundPile;
-                Vector vPosition;
-                Vector vOrientation;
-                if (pObject->GetPositional())
-                {
-                    vPosition = pObject->GetCGameObject_Positional()->GetPosition();
-                    vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
-                }
-                pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
-                pGroundPile->Activate();
-                bCreated = TRUE;
-            }
-        }
-    }
-
-    if (!bCreated)
-    {
-        int nChiRoll = g_pExoBase->Random() % 100;
-        bAllowed = true;
-        bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
-        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
+        BOOL bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_MAX, &nMax);
+        bool bAllowed = true;
+        if (g_pAppBase->GetGameOptions()->GetCombatDifficulty())
         {
-            bAllowed = pPlayer->GetChi() < nMax;
+            bAllowed = (int)pPlayer->m_fHealth < nMax;
         }
         if (bFound && bAllowed)
         {
-            bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CHANCE, &nPercent);
-            if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
+            bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CHANCE, &nPercent);
+            int nHealthCheck = nRoll;
+            if (g_pAppBase->GetGameOptions()->GetCombatDifficulty())
             {
-                nChiRoll = (int)((float)nChiRoll + (float)nChiRoll);
+                nHealthCheck = (int)((float)nRoll + (float)nRoll);
             }
-            if (bFound && nPercent > nChiRoll)
+            if (bFound && nPercent > nHealthCheck)
             {
                 CExoString sClass;
-                pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CLASS, &sClass);
+                pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CLASS, &sClass);
+                int nItem = 0;
+                int nPowerups;
                 g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
-                if (nPowerups > 0)
+                if (nItem > 0 && nPowerups > 0)
                 {
-
                     int nRow = g_pExoBase->Random() % nPowerups + 1;
                     g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
 
@@ -302,6 +265,51 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
                     }
                     pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
                     pGroundPile->Activate();
+                    bCreated = TRUE;
+                }
+            }
+        }
+
+        if (!bCreated)
+        {
+            nRoll = g_pExoBase->Random() % 100;
+            bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
+            bAllowed = true;
+            if (g_pAppBase->GetGameOptions()->GetCombatDifficulty())
+            {
+                bAllowed = pPlayer->GetChi() < nMax;
+            }
+            if (bFound && bAllowed)
+            {
+                bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CHANCE, &nPercent);
+                int nChiCheck = nRoll;
+                if (g_pAppBase->GetGameOptions()->GetCombatDifficulty())
+                {
+                    nChiCheck = (int)((float)nRoll + (float)nRoll);
+                }
+                if (bFound && nPercent > nChiCheck)
+                {
+                    CExoString sClass;
+                    pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CLASS, &sClass);
+                    int nPowerups;
+                    g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+                    if (nPowerups > 0)
+                    {
+                        int nItem;
+                        int nRow = g_pExoBase->Random() % nPowerups + 1;
+                        g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(nRow, sClass, &nItem);
+
+                        CGroundPile* pGroundPile = new CGroundPile;
+                        Vector vPosition;
+                        Vector vOrientation;
+                        if (pObject->GetPositional())
+                        {
+                            vPosition = pObject->GetCGameObject_Positional()->GetPosition();
+                            vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
+                        }
+                        pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
+                        pGroundPile->Activate();
+                    }
                 }
             }
         }
