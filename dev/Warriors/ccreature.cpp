@@ -11092,10 +11092,10 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                             }
                         }
                         pStatuses->ClearAllStatuses(FALSE);
-                        CGameEffect* pCost = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYCHI, 0);
-                        pCost->SetCreator(m_oidSelf);
-                        pCost->SetInteger(0, -nChiCost);
-                        ApplyEffect(pCost, FALSE, FALSE);
+                        pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYCHI, 0);
+                        pEffect->SetCreator(m_oidSelf);
+                        pEffect->SetInteger(0, -nChiCost);
+                        ApplyEffect(pEffect, FALSE, FALSE);
                     }
 
                     int nShake = 0;
@@ -16225,10 +16225,13 @@ void CCreature::SetAlignment(int nAlignment)
 BOOL CCreature::UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea)
 {
     CExoArrayList<CObjectId> lSubAreas;
+    CGameObject* pObject;
     CArea* pArea;
+    BOOL bChanged;
+    BOOL bInTriggers;
+    BOOL bInSubAreas;
     if (oidArea.m_nId != 0xFFFFFFFF)
     {
-        CGameObject* pObject;
         g_pAppBase->GetCampaign()->GetGameObject(oidArea, &pObject);
         pArea = pObject->AsCArea();
     }
@@ -16237,10 +16240,9 @@ BOOL CCreature::UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea
         pArea = NULL;
     }
 
-    BOOL bChanged = FALSE;
-    BOOL bInTriggers = m_pTriggerList->m_lTriggers.num > 0;
-    BOOL bInSubAreas;
-    if (pArea)
+    bChanged = FALSE;
+    bInTriggers = GetTriggerList()->m_lTriggers.GetSize() > 0;
+    if (pArea != NULL)
     {
         bInSubAreas = pArea->InSubAreas(vPosition, &lSubAreas, TRUE);
     }
@@ -16249,10 +16251,13 @@ BOOL CCreature::UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea
         bInSubAreas = FALSE;
     }
 
-    if ((bInTriggers || bInSubAreas) && m_pTriggerList->HandleSubAreaStateChanges(&lSubAreas, NULL) == 1)
+    if (bInTriggers || bInSubAreas)
     {
-        m_pTriggerList->SetTriggers(lSubAreas);
-        bChanged = TRUE;
+        if (GetTriggerList()->HandleSubAreaStateChanges(&lSubAreas, NULL) == TRUE)
+        {
+            GetTriggerList()->SetTriggers(lSubAreas);
+            bChanged = TRUE;
+        }
     }
 
     return bChanged;
