@@ -157,6 +157,8 @@ public:
         return this;
     }
 
+    Vector GetTargetWorldPosition();
+
     SafePointer<CAurObject> m_pTarget;
     Vector m_vPosition;
     Vector m_vOffset;
