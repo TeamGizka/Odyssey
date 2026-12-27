@@ -119,7 +119,8 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         return 0;
     }
 
-    if (pObject && pObject->GetArea() && pObject->GetArea()->m_pTreasureTable && pObject->GetArea()->m_pTreasureTable->GetNumRows() < 0)
+    CArea* pArea = pObject ? pObject->GetArea() : NULL;
+    if (pArea && pObject->GetArea()->m_pTreasureTable && pObject->GetArea()->m_pTreasureTable->GetNumRows() < 0)
     {
         int nShare = nWeight > m_nWeight ? m_nWeight : nWeight;
         int nMaxValue = nShare * m_nTreasure / m_nWeight;
@@ -133,23 +134,15 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         int nValue;
         pTreasureTable->GetINTEntry(nRow, TREASURE_COLUMN_VALUE, &nValue);
         nWeight = 0;
+        while (nValue > nMaxValue && nWeight < pTreasureTable->GetNumRows())
+        {
+            nRow = (nRow + 1) % pTreasureTable->GetNumRows();
+            pTreasureTable->GetINTEntry(nRow, TREASURE_COLUMN_VALUE, &nValue);
+            nWeight++;
+        }
         if (nValue > nMaxValue)
         {
-            do
-            {
-                if (nWeight >= pTreasureTable->GetNumRows())
-                {
-                    break;
-                }
-                nRow = (nRow + 1) % pTreasureTable->GetNumRows();
-                pTreasureTable->GetINTEntry(nRow, TREASURE_COLUMN_VALUE, &nValue);
-                nWeight++;
-            }
-            while (nValue > nMaxValue);
-            if (nValue > nMaxValue)
-            {
-                return -1;
-            }
+            return -1;
         }
 
         m_nTreasure -= nValue;
