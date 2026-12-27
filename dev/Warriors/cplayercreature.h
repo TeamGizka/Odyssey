@@ -219,9 +219,9 @@ public:
     {
         m_nExperienceEarned = 0;
         m_nMoneyEarned = 0;
-        m_lAcquiredItems.num = 0;
-        m_lNewStyles.num = 0;
-        m_lLostItems.num = 0;
+        m_lAcquiredItems.RemoveAll(FALSE);
+        m_lNewStyles.RemoveAll(FALSE);
+        m_lLostItems.RemoveAll(FALSE);
     }
 };
 

@@ -2857,9 +2857,10 @@ void CPlayerCreature::DisplayRewards()
     }
     for (int i = 0; i < m_cRewardFeedback.m_lAcquiredItems.GetSize(); i++)
     {
-        unsigned short nItem = m_cRewardFeedback.m_lAcquiredItems[i];
-        int nName;
-        int nStrRef = g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_NAME, &nName) ? nName : 0;
+        unsigned short nItem;
+        int nCount;
+        m_cRewardFeedback.GetAcquiredItem(i, nItem, nCount);
+        int nStrRef = g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_NAME);
         if (!sText.IsEmpty())
         {
             sText = sText + ", ";
@@ -4808,7 +4809,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
 //
 //
 //
