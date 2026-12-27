@@ -1831,7 +1831,8 @@ int CCombatAI::DoAttack(int nMove)
                     }
                     if (bAllowed)
                     {
-                        int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nSelected)->m_nAnimation;
+                        CStyleStorage* pStyle = pStyleTree->GetStyleStorage(nStyle);
+                        int nAnimation = pStyle->GetMove(nSelected)->m_nAnimation;
                         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
                         {
                             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
@@ -1861,7 +1862,7 @@ int CCombatAI::DoAttack(int nMove)
         nSelected = -1;
         if (lReserved312.num)
         {
-            nSelected = lReserved312[g_pExoBase->Random() % lReserved312.num];
+            nSelected = lReserved312[g_pExoBase->Random() % m_lReserved312.num];
             if (nSelected >= 0)
             {
                 int nRepeat;
