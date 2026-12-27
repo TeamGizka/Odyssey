@@ -858,7 +858,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             }
             break;
         case SCRIPTEVENT_TYPE_DAMAGED:
-            m_oidLastTarget = oidCaller;
+            m_oidLastTarget = oidCaller.GetId();
             pScript = GetScript(SCRIPT_PLACEABLE_ON_DAMAGED);
             if (!(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_PLOT)) && !((CResArtPlaceable*)m_pStaticCResObject)->m_bIndestructible)
             {
@@ -930,8 +930,8 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     sDialogueScript = "W_G0_Conversat";
                 }
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().GetId(), sDialogueScript.CStr());
-                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().GetId(), TRUE);
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", GetId().m_nId, sDialogueScript.CStr());
+                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, GetId().m_nId, TRUE);
                 delete pEvent;
                 return;
             }
