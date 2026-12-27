@@ -1035,23 +1035,32 @@ Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
 
     for (int i = 0; i < 3; i++)
     {
-        pfSides[i] = cross(avEdges[i], vPoint - pTriangle[i]) * vNormal;
+        const Vector& vEdge = avEdges[i];
+        Vector vToPoint = vPoint - pTriangle[i];
+        Vector vSide;
+        vSide.m_fX = vEdge.m_fY * vToPoint.m_fZ - vEdge.m_fZ * vToPoint.m_fY;
+        vSide.m_fY = vEdge.m_fZ * vToPoint.m_fX - vEdge.m_fX * vToPoint.m_fZ;
+        vSide.m_fZ = vEdge.m_fX * vToPoint.m_fY - vEdge.m_fY * vToPoint.m_fX;
+        pfSides[i] = vSide.m_fY * vNormal.m_fY + (vSide.m_fX * vNormal.m_fX + vSide.m_fZ * vNormal.m_fZ);
     }
 
     if (pfSides[0] >= 0.0f && pfSides[1] >= 0.0f && pfSides[2] >= 0.0f)
     {
         return vPoint;
     }
-    int nEdge = pfSides[1] < pfSides[0];
-
-    if (pfSides[2] < pfSides[nEdge])
+    int nEdge = 0;
+    for (int i = 1; i < 3; i++)
     {
-        nEdge = 2;
+        if (pfSides[i] < pfSides[nEdge])
+        {
+            nEdge = i;
+        }
     }
 
-    float fLength = magnitudesqr(avEdges[nEdge]);
+    float fLength = avEdges[nEdge] * avEdges[nEdge];
     Vector vOutward = cross(vNormal, avEdges[nEdge]);
-    Vector vResult = vPoint - vOutward * (vOutward * vPoint) / fLength;
+    float fDistance = vOutward * vPoint;
+    Vector vResult = vPoint - vOutward * fDistance / fLength;
 
     float fPosition = magnitudesqr(vResult - pTriangle[nEdge]);
 
