@@ -2215,8 +2215,9 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                             {
                                 CGameEffect* pNew = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
                                 pNew->SetCreator(pCreature->m_oidSelf);
-                                pNew->m_nSubType = EFFECT_SUBTYPE_MAGICAL | (pNew->m_nSubType & ~CGameEffect::SUBTYPE_MASK);
-                                pNew->m_nEffectiveDamage = pEffect->m_nEffectiveDamage;
+                                int nEffectiveDamage = pEffect->m_nEffectiveDamage;
+                                pNew->m_nEffectiveDamage = nEffectiveDamage;
+                                pNew->SetSubType(EFFECT_SUBTYPE_MAGICAL);
                                 if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
                                 {
                                     pNew->SetUnblockable(TRUE);
@@ -2230,7 +2231,8 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                                 {
                                     pNew->m_fDuration = pEffect->GetDuration() + fDurationMod;
                                 }
-                                pNew->m_bShowFloaties = pEffect->GetShowFloaties(pTarget);
+                                BOOL bShowFloaties = pEffect->GetShowFloaties(pTarget);
+                                pNew->m_bShowFloaties = bShowFloaties;
                                 if (nEffect == AREAEFFECT_STATMODIFY_EFFECT)
                                 {
                                     pNew->SetInteger(1, pEffect->GetInteger(1));
@@ -2882,8 +2884,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
 //
 //
 //
