@@ -2370,36 +2370,36 @@ void CCrowdObject::Deactivate(int bKeepActive)
 void CCrowdObject::AssignVehicleActivityLevels()
 {
     unsigned char nCounts[NUM_ACTIVITY_LEVELS];
-    double fSecond = 0.0;
-    memset(nCounts, 0, sizeof(nCounts));
-
+    double fSaved = 0.0;
     bool bHaveSecond = false;
+    memset(nCounts, 0, sizeof(nCounts));
     for (int i = 0; i < m_nVehicles; i++)
     {
-        double fLevel;
         if (bHaveSecond)
         {
             bHaveSecond = false;
-            fLevel = m_nActivityLevel * fSecond;
+            unsigned char nLevel = (unsigned char)(m_nActivityLevel * fSaved + 0.001f) % NUM_ACTIVITY_LEVELS;
+            nCounts[nLevel]++;
+            m_cVehicles[i].m_nActivityLevel = nLevel;
         }
         else
         {
             double fFirst;
+            double fSecond;
             double fLength;
             do
             {
                 fFirst = 2.0f * (rand() / 32767.0f) - 1.0f;
                 fSecond = 2.0f * (rand() / 32767.0f) - 1.0f;
-                fLength = fSecond * fSecond + fFirst * fFirst;
+                fLength = fFirst * fFirst + fSecond * fSecond;
             }
             while (fLength >= 1.0 || fLength < 1.0e-30);
-            bHaveSecond = true;
             double fScale = sqrt(log(fLength) * (-2.0 / fLength));
-            fSecond = fSecond * fScale;
-            fLevel = m_nActivityLevel * (fFirst * fScale);
+            fSaved = fSecond * fScale;
+            bHaveSecond = true;
+            unsigned char nLevel = (unsigned char)(m_nActivityLevel * (fFirst * fScale) + 0.001f) % NUM_ACTIVITY_LEVELS;
+            nCounts[nLevel]++;
+            m_cVehicles[i].m_nActivityLevel = nLevel;
         }
-        unsigned char nLevel = (unsigned char)(fLevel + 0.001f) % NUM_ACTIVITY_LEVELS;
-        nCounts[nLevel]++;
-        m_cVehicles[i].m_nActivityLevel = nLevel;
     }
 }
