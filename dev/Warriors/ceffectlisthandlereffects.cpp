@@ -1411,12 +1411,12 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
     }
 
     CCreature* pCreature = pObject->AsCCreature();
-    C2DA* pMultipleEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_MULTIPLEEFFECTS);
+    C2DA* pMultipleEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_MULTIPLEEFFECTS);
     int nRow = pEffect->GetRowIndex();
     unsigned int nFloatyID = 0;
-    int nFloatyStrRef = 0;
-    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
     BOOL bTimed = FALSE;
+    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
+    int nFloatyStrRef = 0;
     pMultipleEffects->GetINTEntry(nRow, "FloatyStrRef", &nFloatyStrRef);
     if (bShowFloaty)
     {
@@ -1456,7 +1456,7 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
             }
             else
             {
-                pNewEffect->m_fDuration = pEffect->m_fDuration;
+                pNewEffect->m_fDuration = pEffect->GetDuration();
             }
             if (bShowFloaty)
             {
@@ -1467,8 +1467,9 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
                     bTimed = TRUE;
                 }
             }
-            pNewEffect->m_bScripted = pEffect->m_bScripted;
-            pNewEffect->m_nSpellId = pEffect->m_nSpellId;
+            BOOL bScripted = pEffect->m_bScripted;
+            pNewEffect->m_bScripted = bScripted;
+            pNewEffect->m_nSpellId = pEffect->GetSpellId();
             pNewEffect->SetCreator(pEffect->m_oidCreator);
             pNewEffect->SetObjectID(0, pEffect->GetObjectID(0));
             pNewEffect->SetObjectID(1, pEffect->GetObjectID(1));
@@ -1483,7 +1484,6 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
     }
     return DELETE_EFFECT;
 }
-//
 //
 //
 //
