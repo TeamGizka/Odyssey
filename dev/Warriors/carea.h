@@ -144,7 +144,6 @@ public:
     BOOL RestoreVisibilityGraph();
     BOOL PreloadRoom(CResRef& cRoom);
     BOOL UnloadRoom(CResRef& cRoom);
-    CExoArrayList<CGroundPile*>& GetGroundPiles() { return m_lGroundPiles; }
     BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
 
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, BOOL bIgnorePlayer, BOOL bIgnoreHenchmen, CObjectId* pBlocker, BOOL bTestOnly, CWalkHitInfo* pHitInfo);
@@ -244,6 +243,7 @@ public:
     BOOL m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
 };
+//
 //
 //
 //

@@ -422,27 +422,29 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
 {
     int nAnimGroupsBlocked;
     CResRef cModel;
+    int nPick;
+    int nSocket;
     CExoString sModel;
+    int nCount;
+    int i;
+    //
     if (nHead < 0)
     {
         int nNeckSocket; // The head comes from the neck of the body: the first that fits, or any of them
         g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_nAppearance, "NeckSocketType", &nNeckSocket);
         if (nNeckSocket > 0)
         {
-            int nSocket;
-            int nCount = 0;
-            int nPick = 0;
+            nCount = 0;
+            nPick = 0;
             if (bRandom)
             {
-                int i = 0;
-                while (i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
+                for (i = 0; i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); i++)
                 {
                     g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(i, "SocketType", &nSocket);
                     if (nNeckSocket == nSocket)
                     {
                         nCount++;
                     }
-                    i++;
                 }
                 if (nCount > 0)
                 {
@@ -454,8 +456,7 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
                 }
             }
             nCount = 0;
-            nHead = 0;
-            while (nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
+            for (nHead = 0; nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); nHead++)
             {
                 g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(nHead, "SocketType", &nSocket);
                 if (nSocket == nNeckSocket)
@@ -466,7 +467,6 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
                     }
                     nCount++;
                 }
-                nHead++;
             }
             if (nHead == g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
             {
@@ -474,7 +474,7 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
             }
         }
     }
-    if (nHead >= 0 && (m_nReserved12 || m_nHeadAppearance != nHead))
+    if (nHead >= 0 && (m_nReserved12 || GetHeadAppearance() != nHead))
     {
         m_nReserved12 = FALSE;
         g_pRules->Get2DArrays()->GetHeadsTable()->GetCExoStringEntry(nHead, "MODEL", &sModel);
