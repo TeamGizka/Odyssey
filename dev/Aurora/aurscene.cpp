@@ -3839,24 +3839,25 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
                      List<MdlNode*>& lstShadowedNodes)
 {
     bool bHasWalkMesh = false;
+    int i;
+    int j;
+    int nPart;
     Vector vMinimum(1000000.0f, 1000000.0f, 1000000.0f);
     Vector vMaximum(-1000000.0f, -1000000.0f, -1000000.0f);
     List<Part*> lstParts;
     lstParts.Add(pRootPart);
-    Vector& vRoot = pRootPart->m_vPosition;
-    vRoot = pRoom->m_qOrientation * vRoot + pRoom->m_vPosition;
+    pRootPart->m_vPosition = pRoom->m_qOrientation * pRootPart->m_vPosition + pRoom->m_vPosition;
     pRootPart->m_qOrientation = pRoom->m_qOrientation * pRootPart->m_qOrientation;
 
     // The tree is taken apart: every part becomes a part of the room, or the root of one of its objects.
-    int nPart;
     for (nPart = 0; nPart < lstParts.GetSize(); nPart++)
     {
         Part* pPart = lstParts.m_pList[nPart];
-        for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+        for (i = 0; i < pPart->m_lstChildren.GetSize(); i++)
         {
             Part* pChild = pPart->m_lstChildren.m_pList[i];
             Gob* pGob = 0;
-            for (int j = 0; j < lstNonShadowedNodes.GetSize(); j++)
+            for (j = 0; j < lstNonShadowedNodes.m_nCount; j++)
             {
                 if (pChild->m_pNode == lstNonShadowedNodes.m_pList[j])
                 {
@@ -3864,7 +3865,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
                     break;
                 }
             }
-            for (int j = 0; j < lstShadowedNodes.GetSize(); j++)
+            for (j = 0; j < lstShadowedNodes.m_nCount; j++)
             {
                 if (pChild->m_pNode == lstShadowedNodes.m_pList[j])
                 {
@@ -3878,7 +3879,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
                 pChild->m_pParent = 0;
                 List<Part*> lstGobParts;
                 MakeInlinePartList(pChild, lstGobParts);
-                for (int j = 0; j < lstGobParts.GetSize(); j++)
+                for (j = 0; j < lstGobParts.GetSize(); j++)
                 {
                     lstGobParts.m_pList[j]->m_pAurObject = pGob;
                 }
@@ -3911,7 +3912,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
     {
         lstParts.Remove(pRootPart);
         bool bRootPartUsed = false;
-        for (int i = 0; i < lstNonShadowedGobs.GetSize() + lstShadowedGobs.GetSize(); i++)
+        for (i = 0; i < lstNonShadowedGobs.GetSize() + lstShadowedGobs.GetSize(); i++)
         {
             Gob* pGob = i < lstNonShadowedGobs.GetSize() ? lstNonShadowedGobs.m_pList[i] :
                                                           lstShadowedGobs.m_pList[i - lstNonShadowedGobs.GetSize()];
@@ -3995,11 +3996,11 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
         List<List<List<CAurTriangleBin*> > > lstBins;
         InitGrassBins(vMinimum, vMaximum, lstBins);
         pScene->AddFacesToBins(pWalkMesh, vMinimum, lstBins);
-        for (int i = 0; i < lstBins.GetSize(); i++)
+        for (i = 0; i < lstBins.m_nCount; i++)
         {
-            for (int j = 0; j < lstBins.m_pList[i].GetSize(); j++)
+            for (j = 0; j < lstBins.m_pList[i].m_nCount; j++)
             {
-                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].GetSize(); k++)
+                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].m_nCount; k++)
                 {
                     lstBins.m_pList[i].m_pList[j].m_pList[k]->FinishGeometry();
                     pRoom->m_lstBins.Add(lstBins.m_pList[i].m_pList[j].m_pList[k]);
