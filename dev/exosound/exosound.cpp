@@ -615,7 +615,7 @@ void CExoSound::InitMusic(int bMiniGame)
             for (unsigned int j = 0; j < pCueBank->m_nNumTransitions; j++)
             {
                 CSoundTransition* pTransition = &pCueBank->m_pTransitions[j];
-                if (pTransition->m_nFromVariation < 0 && pTransition->m_nToVariation == 0)
+                if (pTransition->m_nFromVariation == -1 && pTransition->m_nToVariation == 0)
                 {
                     bTransition = true;
                     m_pMusicTransition = pTransition;
