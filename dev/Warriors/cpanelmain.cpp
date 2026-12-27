@@ -294,7 +294,7 @@ void CPanelPlayerDeath::OnSelectButton(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
     ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetInGame(false);
     ((CPanelLoad*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD))->SetBackPanel(PANEL_PLAYER_DEATH);
-    g_pAppBase->GetGuiManager()->HidePlayerDeathPanel();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PLAYER_DEATH);
     g_pAppBase->GetGuiManager()->SetFade(TRUE, 0.5f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
 }
 
