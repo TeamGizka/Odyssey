@@ -1187,21 +1187,21 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
         {
             pNote = new CMiniMapNote;
             pNote->m_lsName = pWaypoint->GetMapNote();
-            pNote->m_fX = (pWaypoint->m_cPositional.m_vPosition.m_fX - m_nWorldLeft) / fWidth;
-            pNote->m_fY = (pWaypoint->m_cPositional.m_vPosition.m_fY - m_nWorldTop + fHeight) / fHeight;
-            pNote->m_oidObject = pWaypoint->m_oidSelf;
+            pNote->m_fX = (pWaypoint->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
+            pNote->m_fY = (pWaypoint->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
+            pNote->m_oidObject = pWaypoint->GetId();
             m_lMapNotes.Add();
-            int nNote = m_lMapNotes.num - 1;
+            int nNote = m_lMapNotes.GetSize() - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
             m_lMapNotes[nNote].SetUserData((int)pNote);
             m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             CResRef cIcon = pWaypoint->GetMapNoteIcon();
             if (cIcon.GetLength() <= 0)
                 cIcon = "ui_mp_reg";
-            m_lMapNotes[nNote].m_cBorder.m_cParams.SetFillImage(cIcon, FALSE);
+            m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage(cIcon);
         }
     }
-    m_nNumWaypointNotes = m_lMapNotes.num;
+    m_nNumWaypointNotes = m_lMapNotes.GetSize();
     nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
@@ -1210,9 +1210,9 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
         {
             pNote = new CMiniMapNote;
             pNote->m_lsName = pCreature->GetFullName();
-            pNote->m_fX = (pCreature->m_cPositional.m_vPosition.m_fX - m_nWorldLeft) / fWidth;
-            pNote->m_fY = (pCreature->m_cPositional.m_vPosition.m_fY - m_nWorldTop + fHeight) / fHeight;
-            pNote->m_oidObject = pCreature->m_oidSelf;
+            pNote->m_fX = (pCreature->m_cPositional.GetPosition().m_fX - m_nWorldLeft) / fWidth;
+            pNote->m_fY = (pCreature->m_cPositional.GetPosition().m_fY - m_nWorldTop + fHeight) / fHeight;
+            pNote->m_oidObject = pCreature->GetId();
             m_lMapNotes.Add();
             int nNote = m_lMapNotes.num - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
@@ -1220,10 +1220,10 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             if (!pCreature->m_bPlotGiver || !pCreature->IsActive() || pCreature->GetIsStunnedOrKnockedDown())
                 m_lMapNotes[nNote].SetEnabledFlag(FALSE);
-            m_lMapNotes[nNote].m_cBorder.m_cParams.SetFillImage("ui_mp_plot", FALSE);
+            m_lMapNotes[nNote].m_cBorder.GetParams().SetFillImage("ui_mp_plot");
         }
     }
-    int nNotes = m_lMapNotes.num;
+    int nNotes = m_lMapNotes.GetSize();
     for (int i = 0; i < nNotes; i++)
     {
         AddControl(&m_lMapNotes[i]);

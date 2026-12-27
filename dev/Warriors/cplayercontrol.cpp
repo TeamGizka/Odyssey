@@ -716,9 +716,9 @@ void CPlayerControl::SetEnabled(int bEnabled)
 // PC 0x00463570
 int CPlayerControlCamRelative::ControlExplore(float fTime)
 {
-    m_pPlayer = (CCreature*)g_pAppBase->m_pCampaign->GetGameObject(m_oidPlayer);
+    m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
     EXOASSERT(m_pPlayer);
-    CPlayerCreature* pPlayerCreature = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
 
     // the input is turned from the view of the player into the world
     Vector vFacing(0.0f, 0.0f, 0.0f);
@@ -754,12 +754,12 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
     if (m_pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID)
     {
         // the player looks at the one he fights
-        CCreature* pTarget = (CCreature*)g_pAppBase->m_pCampaign->GetGameObject(m_pPlayer->GetMainCombatTarget());
+        CCreature* pTarget = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_pPlayer->GetMainCombatTarget());
         vOrientation = pTarget->m_cPositional.m_vPosition - m_pPlayer->m_cPositional.m_vPosition;
         if (m_pPlayer->GetStatus(STATUS_FORWARD_RUN))
         {
             Vector vWorld = qFacing * vInput;
-            Quaternion qArc = RotationArc(vWorld, vOrientation);
+            const Quaternion& qArc = RotationArc(vWorld, vOrientation);
             float fAngle = 2.0f * (float)atan2(sqrt(qArc.m_fX * qArc.m_fX + qArc.m_fY * qArc.m_fY + qArc.m_fZ * qArc.m_fZ), qArc.m_fW);
             if (fabsf(fAngle) < COMBAT_FORWARD_ANGLE)
             {
@@ -772,7 +772,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         }
         vOrientation.m_fZ = 0.0f;
         vOrientation.Normalize();
-        if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->m_pCampaign->GetActiveAreaIndex() == AREA_INDEX_TURNED_CAMERA)
+        if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->GetCampaign()->GetActiveAreaIndex() == AREA_INDEX_TURNED_CAMERA)
         {
             // the input keeps its sense while the player passes under the camera
             float fYaw = Yaw(vOrientation);
@@ -820,12 +820,13 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             }
             Vector vCurrent = cMoveData.m_vOrientation;
             float fYaw = Yaw(vCurrent) - fTurn;
-            Quaternion qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
+            Quaternion qTurn;
+            qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
             vForward = qTurn * Vector(0.0f, 1.0f, 0.0f);
             vOrientation = vForward;
         }
         Quaternion qOrientation = YawPitchRoll(Yaw(vOrientation), 0.0f, 0.0f);
-        if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->m_pCampaign->GetActiveAreaIndex() == AREA_INDEX_TURNED_CAMERA)
+        if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->GetCampaign()->GetActiveAreaIndex() == AREA_INDEX_TURNED_CAMERA)
         {
             float fYaw = Yaw(vOrientation);
             Quaternion qRoll = YawPitchRoll(0.0f, 0.0f, fYaw);
@@ -854,14 +855,15 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
             fSpeed = cMoveData.m_fMaxVelocity * fAmount;
         }
         vVelocity = vWorld * fSpeed;
-        if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->m_pCampaign->GetActiveAreaIndex() == AREA_INDEX_TURNED_CAMERA)
+        if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && g_pAppBase->GetCampaign()->GetActiveAreaIndex() == AREA_INDEX_TURNED_CAMERA)
         {
             float fYaw = Yaw(vOrientation);
             float fTurned = fabsf(fYaw);
             Vector vAlong(m_fLeftRight, -m_fUpDown, 0.0f);
             Vector vAcross(-m_fUpDown, m_fLeftRight, 0.0f);
-            Quaternion qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
-            if (fTurned > 45.0f && fTurned < 135.0f)
+            Quaternion qYaw;
+            qYaw = YawPitchRoll(fYaw, 0.0f, 0.0f);
+            if (!(fTurned <= 45.0f || fTurned >= 135.0f))
             {
                 if (fYaw > 0.0f)
                 {
@@ -870,7 +872,7 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
                 }
                 else
                 {
-                    vAcross.m_fY = -m_fLeftRight;
+                    vAcross.m_fY = -vAcross.m_fY;
                 }
                 vVelocity = qYaw * vAcross;
             }
