@@ -14,6 +14,7 @@
 #include <fvec.h>
 
 #define MIN_CLOTH_ANIMATION_SPEED 0.001f
+#define DANGLY_BONE_WIND_SCALE 1.0f
 
 #define AURANIM_DEBUG 0
 
@@ -322,13 +323,13 @@ Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTim
     {
         fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
     }
-    Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
     Vector vForce;
+    Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
     vForce += vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
     vForce += pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass);
     if (pWindManager != 0)
     {
-        vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false);
+        vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false) * DANGLY_BONE_WIND_SCALE;
     }
     return vForce;
 }
