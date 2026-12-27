@@ -378,19 +378,20 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
         }
         for (int i = 0; i < m_nTriangles; i++)
         {
-            float fBottomX = m_pVertices[i * 6 + 0].m_fX;
-            float fBottomY = m_pVertices[i * 6 + 0].m_fY;
-            vMiddle.m_fZ = m_pVertices[i * 6 + 0].m_fZ;
-            float fRightX = m_pVertices[i * 6 + 1].m_fX;
-            float fRightY = m_pVertices[i * 6 + 1].m_fY;
+            int nVertex = i * 6;
+            float fBottomX = m_pVertices[nVertex + 0].m_fX;
+            float fBottomY = m_pVertices[nVertex + 0].m_fY;
+            vMiddle.m_fZ = m_pVertices[nVertex + 0].m_fZ;
+            float fRightX = m_pVertices[nVertex + 1].m_fX;
+            float fRightY = m_pVertices[nVertex + 1].m_fY;
             vMiddle.m_fX = (fRightX + fBottomX) * 0.5f;
             vMiddle.m_fY = (fRightY + fBottomY) * 0.5f;
             vWind = pWindManager->GetGlobalWindNoPoint(vMiddle, 1.0f, true);
             vWind *= fWindScale;
             vPoint = pWindManager->GetGlobalPointWind(vMiddle, fTimeStep);
-            float fTopX = m_pVertices[i * 6 + 5].m_fX;
-            float fTopY = m_pVertices[i * 6 + 5].m_fY;
-            float fHeightSquared = magnitudesqr((m_pVertices[i * 6 + 2] + m_pVertices[i * 6 + 5]) / 2.0f - vMiddle);
+            float fTopX = m_pVertices[nVertex + 5].m_fX;
+            float fTopY = m_pVertices[nVertex + 5].m_fY;
+            float fHeightSquared = magnitudesqr((m_pVertices[nVertex + 2] + m_pVertices[nVertex + 5]) / 2.0f - vMiddle);
             if (fHeightSquared < 1.0f)
             {
                 vWind *= fHeightSquared;
@@ -403,14 +404,14 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
             vForceDirection += vPoint;
             if (vForceDirection.m_fX != 0.0f || vForceDirection.m_fY != 0.0f || vForceDirection.m_fZ != 0.0f)
             {
-                float fX = vForceDirection.m_fX * fStiffness * fTimeStep + fTopX;
-                float fY = vForceDirection.m_fY * fStiffness * fTimeStep + fTopY;
-                m_pVertices[i * 6 + 5].m_fX = fX;
-                m_pVertices[i * 6 + 5].m_fY = fY;
-                m_pVertices[i * 6 + 2].m_fX = fX - fBottomX + fRightX;
-                m_pVertices[i * 6 + 2].m_fY = fY - fBottomY + fRightY;
-                m_pVertices[i * 6 + 4].m_fX = m_pVertices[i * 6 + 2].m_fX;
-                m_pVertices[i * 6 + 4].m_fY = m_pVertices[i * 6 + 2].m_fY;
+                fTopX += vForceDirection.m_fX * fStiffness * fTimeStep;
+                fTopY += vForceDirection.m_fY * fStiffness * fTimeStep;
+                m_pVertices[nVertex + 5].m_fX = fTopX;
+                m_pVertices[nVertex + 5].m_fY = fTopY;
+                m_pVertices[nVertex + 2].m_fX = fTopX - fBottomX + fRightX;
+                m_pVertices[nVertex + 2].m_fY = fTopY - fBottomY + fRightY;
+                m_pVertices[nVertex + 4].m_fX = m_pVertices[nVertex + 2].m_fX;
+                m_pVertices[nVertex + 4].m_fY = m_pVertices[nVertex + 2].m_fY;
             }
         }
         void* pVertices = D3DRender::LockPool(GetVertexPool(), 0, 0, D3DLOCK_DISCARD);
