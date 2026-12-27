@@ -17,6 +17,8 @@ extern int E3;
 #define REBOOT_TYPE_DISK_FULL   8
 #define REBOOT_TYPE_DEMOS       9
 
+#define MINIGAME_NUM_WEAPONS    3
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CMiniGameStats
 //
@@ -274,9 +276,10 @@ public:
         m_bFromMenu = false;
         m_bReturnToGame = false;
         memset(m_sScratchPath, 0, sizeof(m_sScratchPath));
-        m_nWeapon1 = -1;
-        m_nWeapon2 = -1;
-        m_nWeapon3 = -1;
+        for (int i = 0; i < MINIGAME_NUM_WEAPONS; i++)
+        {
+            m_anWeapons[i] = -1;
+        }
     }
 
     int m_nMissionGroup;                    // +100
@@ -285,9 +288,7 @@ public:
     bool m_bReserved112;                    // +112, not named yet
     bool m_bFromMenu;                       // +113
     char m_sScratchPath[64];                // +114
-    int m_nWeapon1;                         // +180
-    int m_nWeapon2;                         // +184
-    int m_nWeapon3;                         // +188
+    int m_anWeapons[MINIGAME_NUM_WEAPONS];  // +180
     bool m_bReturnToGame;                   // +192
 };
 

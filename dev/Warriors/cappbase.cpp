@@ -4488,7 +4488,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             if (m_pCampaign)
             {
                 m_pCampaign->LaunchMiniGame(pMiniGame->m_nMissionGroup, pMiniGame->GetScreenIndex(), pMiniGame->GetMovieIndex(), pMiniGame->m_bReserved112,
-                                            pMiniGame->m_nReserved108, pMiniGame->m_bFromMenu, &pMiniGame->m_nWeapon1, pMiniGame->m_bReturnToGame);
+                                            pMiniGame->m_nReserved108, pMiniGame->m_bFromMenu, pMiniGame->m_anWeapons, pMiniGame->m_bReturnToGame);
                 if (m_pCampaign->m_pMiniGame)
                     m_pCampaign->m_pMiniGame->SetSaveName(pMiniGame->m_sScratchPath);
             }

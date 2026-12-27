@@ -161,6 +161,7 @@ public:
     unsigned long m_nHeartbeatCalendarDay;              // +204
     unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212
+    int Get2DAEffect() const { return m_n2DAEffect; }
     int m_nRowIndex;                        // +216
     int GetRowIndex() { return m_nRowIndex; }
     int m_nGemSlot;                         // +220, the amulet slot of the gem that gave the effect

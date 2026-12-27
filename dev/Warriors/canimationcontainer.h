@@ -26,8 +26,8 @@ struct CAnimationStruct
     int m_nPriorityType;                    // +28
     BOOL m_bLooping;                         // +32
     BOOL m_bNoLookAt;                        // +36
-    BOOL m_bReserved40;                      // +40, not named yet
-    BOOL m_bReserved44;                      // +44, not named yet
+    BOOL m_bMale;                            // +40
+    BOOL m_bFemale;                          // +44
     int m_nReserved48;                      // +48, not named yet
     int m_nModFlags;                        // +52
     int m_nNextModification;                // +56
@@ -69,6 +69,8 @@ public:
     int GetNextTwitchAnim(int nAnimation, CCreature* pCreature);
     float GetTwitchWeight(int nAnimation, CCreature* pCreature);
     float GetMoveSpeedFactor(int nAnimation, CCreature* pCreature);
+    int GetMale(int nAnimation, CCreature* pCreature);
+    int GetFemale(int nAnimation, CCreature* pCreature);
 
     CAnimationStruct* m_pAnimations;        // +0
     int m_nNumAnimations;                   // +4

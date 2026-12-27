@@ -1,6 +1,7 @@
 #ifndef DX9_STATE_H
 #define DX9_STATE_H
 
+#include <stdio.h>
 #include <d3d9.h>
 #include "RenderSystem.h"
 
@@ -18,6 +19,9 @@ public:
     };
 
     static void ApplyDefaults();
+    static void DumpRenderStates(FILE*);
+    static void DumpSamplerStates(FILE*, unsigned long);
+    static void DumpTextureStates(FILE*, unsigned long);
 
     static void SetRenderState(D3DRENDERSTATETYPE eState, DWORD nValue);
     static void SetTextureStageState(DWORD nStage, D3DTEXTURESTAGESTATETYPE eState, DWORD nValue);
@@ -35,10 +39,6 @@ public:
     static const DWORD SamplerStateDefaults[MAX_SAMPLER_STATES];
     static const DWORD TextureStateDefaults[MAX_TEXTURE_STATES];
 };
-//
-//
-//
-//
 //
 //
 //

@@ -80,6 +80,8 @@ public:
     CGameObject* GetNextAvailGameObject();
     unsigned char DeleteGameObject(const CObjectId& oid);
     CGameObject* GetFirst(unsigned int& nIterator);
+    CGameObject* GetLast(unsigned int& nIterator);
+    CGameObject* GetPrev(unsigned int& nIterator);
 
     void Clean();
     int GetAllInArc(const Vector&, const Vector&, float, float, CObjectId**);
@@ -131,6 +133,8 @@ public:
     unsigned char GetGameObject(const CObjectId& oid, CGameObject** ppObject);
     CCreature* GetCreature(const CObjectId& oid);
     CGameObject* GetFirst(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator);
+    CGameObject* GetLast(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator);
+    CGameObject* GetPrev(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator);
     CGameObject* GetObjectByTag(char* sTag, unsigned int nArea, unsigned int nObjectType);
     CArtPlaceable* GetPlaceableByUniqueId(unsigned int nUniqueId);
     CObjectId GetNearest(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, unsigned char nNth);

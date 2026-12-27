@@ -30,6 +30,7 @@ public:
     int GetGemItem2daRow();
     CResRef GetIcon();
     int GetPercentChanceOfCombining(int, int);
+    int GetRecipeName();
     BOOL IsSimple();
     BOOL UseRecipeOnPlayer();
     BOOL UseUnknownRecipeOnPlayer(int);
@@ -67,6 +68,7 @@ public:
     int CheckForSpecialRecipe();
     int CheckForStandardRecipe();
     int GetResultingGem();
+    CGemRecipe GetRecipeByIngredients(int*);
     BOOL RemoveGem(int);
 
     CExoArrayList<int> m_lSelectedGems;     // +0

@@ -1,6 +1,7 @@
 #ifndef AURMATERIAL_H
 #define AURMATERIAL_H
 
+#include <stdio.h>
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 
@@ -19,6 +20,7 @@ public:
     CBaseMaterial* LoadLocalMaterial(char* sName);
     CNodeMaterial* AddNewMaterialToBinarize(CNodeMaterial* pMaterial);
     CNodeMaterial* GetLocalMaterial(unsigned int nID);
+    List<CNodeMaterial*>* GetLocalMaterialList();
     void Delete(CNodeMaterial* pMaterial);
     int FindMaterial(CNodeMaterial* pMaterial, bool& bFound);
     int FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound, bool& bInMaterials);
@@ -72,6 +74,7 @@ public:
     void SetGUIBlendingMode();
     void UnSetGUIBlendingMode();
     void Write(char* sBuffer);
+    void Write(FILE* pFile);
     void SetDownSampling(int nMax, int nTexture);
     void InitializeTextures(const char* sTexture0, const char* sTexture1,
                             const char* sTexture2, const char* sTexture3);
@@ -149,6 +152,8 @@ public:
     CNodeMaterial();
     void ParseField(char* szField);
     void Write(char* sBuffer);
+    void Write(FILE* pFile);
+    void ExportToBinary(FILE* pFile);
     void InitializeTextures();
 
     char m_asTextures[6][32];

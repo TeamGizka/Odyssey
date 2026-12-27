@@ -3827,9 +3827,9 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
     sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
     _snprintf(pRebootInfo->m_sScratchPath, sizeof(pRebootInfo->m_sScratchPath), sDirectory.CStr());
-    pRebootInfo->m_nWeapon1 = nWeapon1;
-    pRebootInfo->m_nWeapon2 = nWeapon2;
-    pRebootInfo->m_nWeapon3 = nWeapon3;
+    pRebootInfo->m_anWeapons[0] = nWeapon1;
+    pRebootInfo->m_anWeapons[1] = nWeapon2;
+    pRebootInfo->m_anWeapons[2] = nWeapon3;
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 
@@ -3898,9 +3898,9 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
     sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
     sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, RESTYPE_INVALID, FALSE);
     _snprintf(pRebootInfo->m_sScratchPath, sizeof(pRebootInfo->m_sScratchPath), sDirectory.CStr());
-    pRebootInfo->m_nWeapon1 = nWeapon1;
-    pRebootInfo->m_nWeapon2 = nWeapon2;
-    pRebootInfo->m_nWeapon3 = nWeapon3;
+    pRebootInfo->m_anWeapons[0] = nWeapon1;
+    pRebootInfo->m_anWeapons[1] = nWeapon2;
+    pRebootInfo->m_anWeapons[2] = nWeapon3;
     g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
 }
 

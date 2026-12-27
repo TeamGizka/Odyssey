@@ -22,8 +22,8 @@
 #define ANIMATIONS_COL_LOOPING          6
 #define ANIMATIONS_COL_NOLOOKAT         8
 #define ANIMATIONS_COL_TRANSTIME        9
-#define ANIMATIONS_COL_RESERVED10       10
-#define ANIMATIONS_COL_RESERVED11       11
+#define ANIMATIONS_COL_MALE             10
+#define ANIMATIONS_COL_FEMALE           11
 #define ANIMATIONS_COL_TWITCHGROUP      12
 #define ANIMATIONS_COL_MODIFIES         16
 #define ANIMATIONS_COL_MODFLAGS         17
@@ -187,15 +187,15 @@ void CAnimationContainer::Load()
         {
             m_pAnimations[i].m_fTransTime = fValue;
         }
-        m_pAnimations[i].m_bReserved40 = FALSE;
-        if (pTable->GetINTEntry(i, ANIMATIONS_COL_RESERVED10, &nValue) && nValue)
+        m_pAnimations[i].m_bMale = FALSE;
+        if (pTable->GetINTEntry(i, ANIMATIONS_COL_MALE, &nValue) && nValue)
         {
-            m_pAnimations[i].m_bReserved40 = TRUE;
+            m_pAnimations[i].m_bMale = TRUE;
         }
-        m_pAnimations[i].m_bReserved44 = FALSE;
-        if (pTable->GetINTEntry(i, ANIMATIONS_COL_RESERVED11, &nValue) && nValue)
+        m_pAnimations[i].m_bFemale = FALSE;
+        if (pTable->GetINTEntry(i, ANIMATIONS_COL_FEMALE, &nValue) && nValue)
         {
-            m_pAnimations[i].m_bReserved44 = TRUE;
+            m_pAnimations[i].m_bFemale = TRUE;
         }
         if (pTable->GetINTEntry(i, ANIMATIONS_COL_TWITCHGROUP, &nValue))
         {

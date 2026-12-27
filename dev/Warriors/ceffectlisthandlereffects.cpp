@@ -2764,8 +2764,8 @@ int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* 
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pEffect && pCreature && !pCreature->GetIsStunnedOrKnockedDown())
     {
-        CObjectId oidSource = pCreature->m_pKnockbackInfo->m_oidKnockbackSource;
-        CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidSource);
+        //
+        CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(CObjectId(pCreature->m_pKnockbackInfo->m_oidKnockbackSource));
         if (pSource && !pCreature->IsInvulnerable(TRUE) &&
             (pSource->GetId() == pPlayer->GetId() || !pPlayer->IsCurrentlySelectedHenchman(pCreature)))
         {
@@ -2776,7 +2776,7 @@ int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* 
             pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, (unsigned long)-1, 2.0f);
             pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, (unsigned long)-1, 2.0f);
             pCreature->GetCGameObject_AI()->ClearAllActions();
-            C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(pEffect->m_n2DAEffect);
+            C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(pEffect->Get2DAEffect());
             int nRow = pEffect->GetRowIndex();
             p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_ANIMATION, &nAnimation);
             p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_CAMERA, &nCameraBehavior);
@@ -2786,12 +2786,12 @@ int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* 
             if (nAnimation != -1)
             {
                 CCombatAnimationElement cElement;
-                cElement.m_nStyle = pCreature->GetCurrentStyle();
                 cElement.m_nAnimation = nAnimation;
+                cElement.m_nStyle = pCreature->GetCurrentStyle();
                 cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
                 cElement.m_nType = COMBAT_ANIM_TYPE_DAMAGE;
                 cElement.m_bHold = PLAYANIMATION_HOLD | PLAYANIMATION_LOOP;
-                pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
             }
             if (pSource->AsCPlayerCreature())
             {
