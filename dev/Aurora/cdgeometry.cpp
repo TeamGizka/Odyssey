@@ -49,26 +49,31 @@ void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
 // PC 0x005D54D0
 int CCdParallelogram::PointInside(const Vector& vPoint) const
 {
-    Vector vEdge1 = m_vVertices[1] - m_vVertices[0];
+    const Vector& vCorner = m_vVertices[0];
+    Vector vEdge1 = m_vVertices[1] - vCorner;
     float fLength1 = (float)sqrt(vEdge1 * vEdge1);
-    Vector vAxis1(vEdge1.m_fX / fLength1, vEdge1.m_fY / fLength1, vEdge1.m_fZ / fLength1);
-    Vector vSide = m_vVertices[3] - m_vVertices[0];
-    Vector vEdge2 = vSide - vAxis1 * (vSide * vAxis1);
-    float fLength2 = (float)sqrt(vEdge2 * vEdge2);
-    float fInverse2 = 1.0f / fLength2;
-    Vector vAxis2(vEdge2 * fInverse2);
-    Vector vOffset = vPoint - m_vVertices[0];
+    Vector vAxis1;
+    vAxis1.m_fX = vEdge1.m_fX / fLength1;
+    vAxis1.m_fY = vEdge1.m_fY / fLength1;
+    vAxis1.m_fZ = vEdge1.m_fZ / fLength1;
+    Vector vSide = m_vVertices[3] - vCorner;
+    float fDot = vSide * vAxis1;
+    Vector vEdge2;
+    vEdge2.m_fX = vSide.m_fX - fDot * vAxis1.m_fX;
+    vEdge2.m_fY = vSide.m_fY - fDot * vAxis1.m_fY;
+    vEdge2.m_fZ = vSide.m_fZ - fDot * vAxis1.m_fZ;
+    float fInverse2 = 1.0f / (float)sqrt(vEdge2 * vEdge2);
+    Vector vAxis2(vEdge2.m_fX * fInverse2, vEdge2.m_fY * fInverse2, vEdge2.m_fZ * fInverse2);
     float afU[4];
     float afV[4];
     afU[0] = 0.0f;
     afV[0] = 0.0f;
-    float fU = vOffset * vAxis1;
-    float fV = vOffset * vAxis2;
+    float fU = (vPoint.m_fX - vCorner.m_fX) * vAxis1.m_fX + (vPoint.m_fY - vCorner.m_fY) * vAxis1.m_fY + (vPoint.m_fZ - vCorner.m_fZ) * vAxis1.m_fZ;
+    float fV = (vPoint.m_fX - vCorner.m_fX) * vAxis2.m_fX + (vPoint.m_fY - vCorner.m_fY) * vAxis2.m_fY + (vPoint.m_fZ - vCorner.m_fZ) * vAxis2.m_fZ;
     for (int nVertex = 1; nVertex < 4; nVertex++)
     {
-        Vector vCorner = m_vVertices[nVertex] - m_vVertices[0];
-        afU[nVertex] = vCorner * vAxis1;
-        afV[nVertex] = vCorner * vAxis2;
+        afU[nVertex] = (m_vVertices[nVertex].m_fX - vCorner.m_fX) * vAxis1.m_fX + (m_vVertices[nVertex].m_fY - vCorner.m_fY) * vAxis1.m_fY + (m_vVertices[nVertex].m_fZ - vCorner.m_fZ) * vAxis1.m_fZ;
+        afV[nVertex] = (m_vVertices[nVertex].m_fX - vCorner.m_fX) * vAxis2.m_fX + (m_vVertices[nVertex].m_fY - vCorner.m_fY) * vAxis2.m_fY + (m_vVertices[nVertex].m_fZ - vCorner.m_fZ) * vAxis2.m_fZ;
     }
 
     int nSign = 0;
