@@ -2476,11 +2476,12 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
         }
     }
 }
-//
-//
-//
-//
-//
+
+inline float Interpolate(const float& fFirst, float fSecond, float fPosition)
+{
+    return (1.0f - fPosition) * fFirst + fSecond * fPosition;
+}
+
 //
 //
 //
@@ -2514,7 +2515,7 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
                 fPreviousWeight = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
-                fWeight = (1.0f - fBlend) * fPreviousWeight + fWeight * fBlend;
+                fWeight = Interpolate(fPreviousWeight, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
             fFrameValue = pNode->m_lControllerData.m_pList[m_nColumnIndex + nKey];
@@ -2528,13 +2529,12 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             }
             if (fFrameBlend < 1.0f)
             {
-                fFrameValue = (1.0f - fFrameBlend) * fBlendFrameValue + fFrameValue * fFrameBlend;
+                fFrameValue = Interpolate(fBlendFrameValue, fFrameValue, fFrameBlend);
             }
-            fResult = (1.0f - fWeight) * fFrameValue + fWeight * value;
+            fResult = Interpolate(fFrameValue, value, fWeight);
             if (fBlend < ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fBlend = fBlend + ANIMATION_TRANSITION_TIME_OFFSET;
-                *pValue = (1.0f - fBlend) * value_old + fBlend * fResult;
+                *pValue = Interpolate(value_old, fResult, fBlend + ANIMATION_TRANSITION_TIME_OFFSET);
             }
             else
             {
@@ -2550,13 +2550,12 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             }
             if (fBlend < ANIMATION_TRANSITION_TIME_LIMIT)
             {
-                fBlend = fBlend + ANIMATION_TRANSITION_TIME_OFFSET;
-                *pValue = (1.0f - fBlend) * value_old + fBlend * value;
+                *pValue = Interpolate(value_old, value, fBlend + ANIMATION_TRANSITION_TIME_OFFSET);
             }
             else
             {
                 GetWeightedFloatValue(pnPreviousWeights, pNode, nCount, nFrame, nBlendFrame, fFrameValue, fFrameBlend);
-                *pValue = (1.0f - fBlend) * fFrameValue + value * fBlend;
+                *pValue = Interpolate(fFrameValue, value, fBlend);
             }
         }
     }
@@ -2587,7 +2586,7 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
                 fPreviousWeight = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
-                fWeight = (1.0f - fBlend) * fPreviousWeight + fWeight * fBlend;
+                fWeight = Interpolate(fPreviousWeight, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
             nIndex = m_nColumnIndex + 3 * nKey;
@@ -2662,7 +2661,7 @@ void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigne
             if (fBlend >= ANIMATION_TRANSITION_TIME_LIMIT)
             {
                 fPreviousWeight = (pnPreviousWeights + nCount)[pNode->m_nVisemeIndex - NUM_VISEMES] / 255.0f;
-                fWeight = (1.0f - fBlend) * fPreviousWeight + fWeight * fBlend;
+                fWeight = Interpolate(fPreviousWeight, fWeight, fBlend);
             }
             GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
             GetQuaternionFromIndexLocation(nKey, pNode, qFrameValue);
