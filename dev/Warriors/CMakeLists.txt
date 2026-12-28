@@ -84,6 +84,7 @@ jade_library(warriors "../commoninclude" "/G7"
   winmain.cpp
   worldtimer.cpp
   cresarea.cpp
+  crescontainer.cpp
   crescreature.cpp
   crescrowd.cpp
   cressoundobject.cpp
