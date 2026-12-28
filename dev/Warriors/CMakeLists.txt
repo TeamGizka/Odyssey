@@ -123,6 +123,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cwaypoint.cpp
   canimbase.cpp
   canimbasecreature.cpp
+  canimbasedoor.cpp
   canimbasehead.cpp
   canimvisualeffect.cpp
   AmpEffect.cpp
