@@ -1094,7 +1094,7 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         PartTransform* pStack = (PartTransform*)(((unsigned long)acStack + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
         int nParts;
         MdlNode* pNode = pRoot->m_pNode;
-        if (pNode->AsMdlNodeGob())
+        if (pNode->IsMdlNodeGob())
         {
             nParts = 1;
             pStack[0].m_qOrientation = m_qOrientation;
@@ -1103,9 +1103,9 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         else
         {
             nParts = 1;
-            Vector vPosition;
-            vPosition = m_vPosition + m_qOrientation * pRoot->m_vPosition;
-            pStack[0].m_qOrientation = m_qOrientation * pRoot->m_qOrientation;
+            Vector vPosition = m_qOrientation * pRoot->m_vPosition + m_vPosition;
+            const Quaternion& qRootOrientation = pRoot->m_qOrientation;
+            pStack[0].m_qOrientation = m_qOrientation * qRootOrientation;
             pStack[0].m_vPosition = vPosition;
         }
         pStack[0].m_pPart = pRoot;
@@ -1134,7 +1134,7 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                     {
                     case PART_BOUNDS_BOX:
                     {
-                        Vector vSize = vPartMaximum - vPartMinimum;
+                        Vector vSize = Vector(vPartMaximum.m_fX - vPartMinimum.m_fX, vPartMaximum.m_fY - vPartMinimum.m_fY, vPartMaximum.m_fZ - vPartMinimum.m_fZ);
                         float fSizeSquared = vSize * vSize;
                         if (fSizeSquared > 0.04f)
                         {
@@ -1196,7 +1196,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
                 PartTransform* pTransform = &pStack[nParts++];
                 Vector vChildPosition;
                 vChildPosition = vPosition + matrix * pChild->m_vPosition;
-                pTransform->m_qOrientation = qOrientation * pChild->m_qOrientation;
+                const Quaternion& qChildOrientation = pChild->m_qOrientation;
+                pTransform->m_qOrientation = qOrientation * qChildOrientation;
                 pTransform->m_vPosition = vChildPosition;
                 pTransform->m_pPart = pChild;
             }
