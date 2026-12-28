@@ -8,6 +8,7 @@
 #include "aurcamera.h"
 #include "aurmaterial.h"
 #include "aurwindmanager.h"
+#include "aurdraw.h"
 #include "aurvertexprog.h"
 #include "Lti/Dx9_State.h"
 #pragma inline_recursion(on)
@@ -1613,30 +1614,35 @@ void PartEmitter::AgeParticles(float fTimeStep)
         pParticle->m_fAge += fTimeStep;
         if (m_fLifeTime < 0.0f || (m_nUpdateMode == UPDATE_SINGLE && pNode->m_nLoop == 0))
         {
-            if (m_lstActive[i]->m_fAge < 0.0f)
+            float fAge = m_lstActive[i]->m_fAge;
+            if (fAge < 0.0f)
             {
                 m_lstActive[i]->m_fAge = 0.0f;
                 m_lstActive[i]->m_fFrameStartAge = 0.0f;
             }
         }
-        else if (pParticle->m_fAge >= m_fLifeTime)
+        else
         {
-            if (pNode->m_nLoop == 0)
+            float fAge = pParticle->m_fAge;
+            if (fAge >= m_fLifeTime)
             {
-                if (bChunky)
+                if (pNode->m_nLoop == 0)
                 {
-                    Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
-                    if (pGob != 0)
+                    if (bChunky)
                     {
-                        pGob->AttachToScene(0, 3);
+                        Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
+                        if (pGob != 0)
+                        {
+                            pGob->AttachToScene(0, 3);
+                        }
                     }
+                    m_lstActive.m_nCount--;
+                    memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.GetSize() - i) * sizeof(Particle*));
+                    AddDeadParticle(pParticle);
+                    continue;
                 }
-                m_lstActive.m_nCount--;
-                memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.GetSize() - i) * sizeof(Particle*));
-                AddDeadParticle(pParticle);
-                continue;
+                pParticle->m_fAge = 0.0f;
             }
-            pParticle->m_fAge = 0.0f;
         }
 
         pParticle->m_fRotation += fRotationStep;
@@ -1653,6 +1659,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
             pParticle->m_vOrigin = pParticle->m_vOrigin * fBlur + pParticle->m_vPosition * fBlurRest;
         }
         vPrevious = pParticle->m_vPosition;
+        AurDrawLine(pParticle->m_vPosition, pParticle->m_vPosition + pParticle->m_vVelocity * fTimeStep);
 
         if ((unsigned char)pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
         {
@@ -1668,8 +1675,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                         moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
                     }
                     pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
-                    Vector& vVelocity = pParticle->m_vVelocity;
-                    vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                    pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
                     pParticle->m_vPosition += pParticle->m_vDrift * pParticle->m_fSpeed * fTimeStep;
                     pParticle->m_fSpeed *= 1.0f - fTimeStep;
                     pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
@@ -1690,14 +1696,9 @@ void PartEmitter::AgeParticles(float fTimeStep)
                          vTarget * fEndWeight;
                 float fCombine = (float)pow(fEndWeight, m_fCombineTime);
                 pParticle->m_vPosition = vCurve * fCombine + pParticle->m_vPosition * (1.0f - fCombine);
-                if (!bBouncing)
+                if (bBouncing)
                 {
-                    continue;
-                }
-                moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
-                if (!bHidden)
-                {
-                    continue;
+                    moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
                 }
             }
             else
@@ -1713,7 +1714,11 @@ void PartEmitter::AgeParticles(float fTimeStep)
                 pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
                 vDelta = vTarget - pParticle->m_vPosition;
                 float fDistance = magnitude(vDelta);
-                if (!(fDistance <= m_fThreshold))
+                if (fDistance <= m_fThreshold)
+                {
+                    bHidden = true;
+                }
+                else
                 {
                     pParticle->m_vVelocity *= (float)pow(m_fDrag, fTimeStep);
                     Vector vAcceleration;
@@ -1726,18 +1731,17 @@ void PartEmitter::AgeParticles(float fTimeStep)
                         pParticle->m_vHeading = normalize(vDelta);
                     }
                     vDelta = vTarget - segmentproject(vPrevious, pParticle->m_vPosition, vTarget);
-                    if (!(vDelta * vDelta <= m_fThreshold * m_fThreshold))
+                    if (vDelta * vDelta <= m_fThreshold * m_fThreshold)
+                    {
+                        bHidden = true;
+                    }
+                    else
                     {
                         pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
                         pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
-                        if (!bBouncing)
+                        if (bBouncing)
                         {
-                            continue;
-                        }
-                        moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
-                        if (!bHidden)
-                        {
-                            continue;
+                            moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
                         }
                     }
                 }
@@ -1748,37 +1752,33 @@ void PartEmitter::AgeParticles(float fTimeStep)
             float fSlowDown = 1.0f - fTimeStep;
             fSlowDown = max(0.0f, fSlowDown);
 
-
-            if (pParticle->m_bSettled)
+            if (!pParticle->m_bSettled)
             {
-                continue;
-            }
-            (this->*pfnInherit)(pParticle);
-            if (bAffectedByWind)
-            {
-                moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
-            }
-            pParticle->m_vPosition.m_fX +=
-                (pParticle->m_vDrift.m_fX * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fX) * fTimeStep;
-            pParticle->m_vPosition.m_fY +=
-                (pParticle->m_vDrift.m_fY * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fY) * fTimeStep;
-            pParticle->m_vPosition.m_fZ +=
-                (pParticle->m_vDrift.m_fZ * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fZ) * fTimeStep;
-            pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
-            pParticle->m_fSpeed *= fSlowDown;
-            if (!bBouncing)
-            {
-                continue;
-            }
-            moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
-            if (!bHidden)
-            {
-                continue;
+                (this->*pfnInherit)(pParticle);
+                if (bAffectedByWind)
+                {
+                    moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+                }
+                pParticle->m_vPosition.m_fX +=
+                    (pParticle->m_vDrift.m_fX * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fX) * fTimeStep;
+                pParticle->m_vPosition.m_fY +=
+                    (pParticle->m_vDrift.m_fY * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fY) * fTimeStep;
+                pParticle->m_vPosition.m_fZ +=
+                    (pParticle->m_vDrift.m_fZ * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fZ) * fTimeStep;
+                pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                pParticle->m_fSpeed *= fSlowDown;
+                if (bBouncing)
+                {
+                    moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+                }
             }
         }
 
-        AddDeadParticle(pParticle);
-        m_lstActive.DelIndex(i);
+        if (bHidden)
+        {
+            AddDeadParticle(pParticle);
+            m_lstActive.DelIndex(i);
+        }
     }
 }
 
