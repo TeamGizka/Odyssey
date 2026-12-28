@@ -3282,48 +3282,55 @@ void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVeloc
     float fDot = vTangent * vNormal;
     vTangent -= fDot * vNormal;
     Vector vAxis;
+    float fNewAngle;
+    bool bSlide = false;
     if (!(magnitude(vTangent) <= 0.000001f))
     {
-        {
-            float fSpeed = magnitude(vTangent);
-            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.2f;
-            vNewTangent *= fSpeed / magnitude(vNewTangent);
-            vAxis = cross(vDirection, vNewTangent) / fLength;
-        }
-        float fNewAngle = magnitude(vAxis);
+        float fSpeed = magnitude(vTangent);
+        Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.2f;
+        vNewTangent *= fSpeed / magnitude(vNewTangent);
+        vAxis = cross(vDirection, vNewTangent) / fLength;
+        fNewAngle = magnitude(vAxis);
         if (!(fNewAngle <= 0.000001f))
         {
             vAxis /= fNewAngle;
-            fNewAngle *= 0.9f;
-            Vector vNewDirection = RobustRotation(vDirection, vAxis, fNewAngle * fTimeStep);
-            if (CollisionOccurs(vNewDirection, vPosition, 0.0f))
+            bSlide = true;
+        }
+    }
+    if (!bSlide)
+    {
+        vVelocity = xaxis;
+        fAngle = 0.0f;
+    }
+    else
+    {
+        fNewAngle *= 0.9f;
+        Vector vNewDirection = RobustRotation(vDirection, vAxis, fNewAngle * fTimeStep);
+        if (CollisionOccurs(vNewDirection, vPosition, 0.0f))
+        {
+            float fSpeed = magnitude(vTangent);
+            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.5f;
+            vNewTangent *= fSpeed / magnitude(vNewTangent);
+            vVelocity = cross(vDirection, vNewTangent) / fLength;
+            fAngle = magnitude(vVelocity);
+            if (fAngle <= 0.000001f)
             {
-                float fSpeed = magnitude(vTangent);
-                Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.5f;
-                vNewTangent *= fSpeed / magnitude(vNewTangent);
-                vVelocity = cross(vDirection, vNewTangent) / fLength;
-                fAngle = magnitude(vVelocity);
-                if (fAngle <= 0.000001f)
-                {
-                    vVelocity = xaxis;
-                    fAngle = 0.0f;
-                }
-                else
-                {
-                    vVelocity /= fAngle;
-                }
-                return;
+                vVelocity = xaxis;
+                fAngle = 0.0f;
             }
+            else
+            {
+                vVelocity /= fAngle;
+            }
+        }
+        else
+        {
             vDirection = vNewDirection;
             vVelocity = vAxis;
             fAngle = fNewAngle;
-            return;
         }
     }
-    vVelocity = xaxis;
-    fAngle = 0.0f;
 }
-
 
 // PC 0x0060C230
 int Gob::LoadAddInAnimations(char* sName, int nPriority)
