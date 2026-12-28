@@ -1,0 +1,18 @@
+#ifndef _CRESITEM_H_
+#define _CRESITEM_H_
+
+#include "cresstaticfile.h"
+
+///////////////////////////////////////////////////////////////////////////////
+//  CResItem
+//
+//  The template resource of an item.
+///////////////////////////////////////////////////////////////////////////////
+
+class CResItem : public CResStaticFile
+{
+public:
+    virtual BOOL ParseFile(void* pData);
+};
+
+#endif

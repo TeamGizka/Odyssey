@@ -1,0 +1,15 @@
+///////////////////////////////////////////////////////////////////////////////
+//  cresitem.cpp
+//
+//  The template resource of an item.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "cresitem.h"
+
+BOOL CResItem::ParseFile(void* pData)
+{
+    CResStruct cTopLevel;
+    if (!m_bLoaded)
+        return FALSE;
+    return GetTopLevelStruct(&cTopLevel) != FALSE;
+}
