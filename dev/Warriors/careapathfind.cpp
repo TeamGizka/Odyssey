@@ -616,14 +616,13 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidIgnore);
         if (pObject == NULL || !pObject->AsCCreature() || (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)) || bTestOnly ||
             (pObject->AsCCreature()->GetStatusFlag(STATUS_EVASION) != 2 && pObject->AsCCreature()->GetStatus(STATUS_EVASION) &&
-             pObject->AsCCreature()->m_nCombatState))
+             pObject->AsCCreature()->GetCombatState()))
         {
             bNoCreatures = TRUE;
         }
         else
         {
-            CCreature* pIgnoreCreature = pObject->AsCCreature();
-            if (pIgnoreCreature)
+            if (pObject->AsCCreature())
                 bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
         }
     }
@@ -631,8 +630,12 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     {
         bNoCreatures = fWidth > 0.0f && NoCreaturesOnLine(vFrom, vTo, NULL, oidIgnore, TRUE, FALSE, NULL, TRUE, &cCreatureInfo);
     }
-    if (pHitInfo && pHitInfo->m_nReserved104 && oidIgnore != CObjectId::INVALID_OID)
-        bNoTriggers = NoTriggersOnLine(vFrom, vTo, oidIgnore, &cTriggerInfo);
+    if (pHitInfo)
+    {
+        int nCheckTriggers = pHitInfo->m_nReserved104;
+        if (nCheckTriggers && oidIgnore != CObjectId::INVALID_OID)
+            bNoTriggers = NoTriggersOnLine(vFrom, vTo, oidIgnore, &cTriggerInfo);
+    }
 
     vFrom = vStart;
     vTo = vEnd;
