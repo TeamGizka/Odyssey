@@ -394,7 +394,6 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         Vector vForward = -CurrentCamera->m_qOrientation.zdir();
         fDistance1 = fabsf(vForward * vPosition1);
         fDistance2 = fabsf(vForward * vPosition2);
-
         int nDistance1 = (int)(fDistance1 * 0.5f);
         int nDistance2 = (int)(fDistance2 * 0.5f);
         if (nDistance1 != nDistance2)
@@ -547,7 +546,6 @@ int ISortEmittersContainerCompare(const void* pA, const void* pB)
     Vector vOffsetB = pContainerB->GetPosition() - s_vSortCameraPosition;
     float fDistanceA = vOffsetA * s_vSortCameraDirection;
     float fDistanceB = vOffsetB * s_vSortCameraDirection;
-
     if (fDistanceA > fDistanceB)
     {
         return -1;
@@ -818,14 +816,12 @@ void Scene::SetupRenderInvariants()
     D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, alphatest);
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
-
     Matrix mCamera = CurrentCamera->Gob::m_qOrientation.getmatrix();
     Vector vCamera = CurrentCamera->Gob::m_vPosition;
     D3DRender::SetVertexShaderConstant(92, mCamera.m_vFirst.m_fX, mCamera.m_vSecond.m_fX, mCamera.m_vThird.m_fX, vCamera.m_fX);
     D3DRender::SetVertexShaderConstant(91, mCamera.m_vFirst.m_fY, mCamera.m_vSecond.m_fY, mCamera.m_vThird.m_fY, vCamera.m_fY);
     D3DRender::SetVertexShaderConstant(90, mCamera.m_vFirst.m_fZ, mCamera.m_vSecond.m_fZ, mCamera.m_vThird.m_fZ, vCamera.m_fZ);
     D3DRender::SetVertexShaderConstant(89, 0.0f, 0.0f, 0.0f, 1.0f);
-
     VertexProgram::EnableCache(true);
     VertexProgram::EnableNullShader();
     DoFog();
@@ -909,7 +905,6 @@ int Scene::SpawnRooms(char* sName)
     int nTrackCount;
     char sObjectName[128];
     char* sLine;
-
     if (pLayout == 0)
     {
         return 0;
@@ -937,7 +932,6 @@ int Scene::SpawnRooms(char* sName)
         if (nTrackCount > 0)
         {
             CAurObject* pObject;
-
             sscanf(sLine, "%s %f%f%f", sObjectName, &vPosition.m_fX,
                    &vPosition.m_fY, &vPosition.m_fZ);
             pObject = NewCAurObject(sObjectName, sObjectName, 0, 0, 0);
@@ -1025,7 +1019,6 @@ bool Gob::IsShadowedRoomGob()
 void Scene::LoadRoomAsynch(CAurRoom* pRoom)
 {
     char sName[64];
-
     if (pRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED || !m_bAllowRoomLoading)
     {
         return;
@@ -1145,7 +1138,6 @@ CAurObject* Scene::GetObjectA(char* sName)
 CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo)
 {
     CAurObject* pHitObject = 0;
-
     for (int i = 0; i < NUM_OBJECT_LISTS; i++)
     {
         for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
@@ -1190,7 +1182,6 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
 CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo)
 {
     CAurObject* pHitObject = 0;
-
     for (int i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
         for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
@@ -1397,7 +1388,6 @@ void Scene::DoPostRendering()
             g_sortedrenderbuckets[i][j]->ISRDoPostRendering();
         }
     }
-
     for (i = 0; i < g_emitterbucket.m_nCount; i++)
     {
         g_emitterbucket[i]->DoPostRendering();
@@ -2351,14 +2341,21 @@ void Scene::DoHighlightTriggers(bool bAdditive)
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
-    int i;
-    for (i = 0; i < g_triggerbucket.m_nCount; i++)
+    int i = 0;
+    while (i < g_triggerbucket.m_nCount)
     {
         PartTrigger* pTrigger = g_triggerbucket[i];
-        if (pTrigger->m_bHighlighted && bAdditive == pTrigger->m_bHighlightReverse)
-            lstTriggers.Add(g_triggerbucket[i]);
+        PartTrigger*& pBucketTrigger = g_triggerbucket[i];
+        if (pTrigger->m_bHighlighted && bAdditive == pBucketTrigger->m_bHighlightReverse)
+        {
+            lstTriggers.Add(pBucketTrigger);
+            i++;
+        }
+        else
+            i++;
     }
-    for (i = 0; i < lstTriggers.m_nCount; i++)
+    i = 0;
+    while (i < lstTriggers.m_nCount)
     {
         SetShadowStencilBuffer();
         D3DRender::Disable(Aurora::ENABLE_BLEND);
@@ -2375,42 +2372,45 @@ void Scene::DoHighlightTriggers(bool bAdditive)
         lstTriggers.m_pList[i]->DrawVolume();
         Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
         D3DRender::SetColorMask(TRUE, TRUE, TRUE, TRUE);
-        // The whole view is filled where the stencil says that the volume is.
-        List<Vector> lstVertices;
-        lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal,
-                                        CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_LEFT].m_vNormal)));
-        lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_RIGHT].m_vNormal,
-                                        CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal)));
-        lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_TOP].m_vNormal,
-                                        CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_RIGHT].m_vNormal)));
-        lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_LEFT].m_vNormal,
-                                        CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_TOP].m_vNormal)));
-        D3DRender::PushCurrentMatrix();
-        float fZ = CurrentCamera->m_vPosition.m_fZ;
-        float fY = CurrentCamera->m_vPosition.m_fY;
-        float fX = CurrentCamera->m_vPosition.m_fX;
-        D3DRender::Translate(fX, fY, fZ);
-        D3DRender::Enable(Aurora::ENABLE_BLEND);
-        D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-        D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencilBits - 1), 0xFFFFFFFF);
-        D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
-        PartTrigger* pTrigger = lstTriggers.m_pList[i];
-        if (pTrigger->m_bHighlightColor)
         {
-            float fAlpha = (sinf(pTrigger->m_fHighlightBlend * m_fHighlightTime) + 1.0f) * pTrigger->m_fHighlightAlpha * 0.5f;
-            float fBlue = pTrigger->m_fHighlightColorBlue;
-            float fGreen = pTrigger->m_fHighlightColorGreen;
-            float fRed = pTrigger->m_fHighlightColorRed;
-            D3DRender::SetColor4f(fRed, fGreen, fBlue, fAlpha);
+            // The whole view is filled where the stencil says that the volume is.
+            List<Vector> lstVertices;
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_LEFT].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_RIGHT].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_BOTTOM].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_TOP].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_RIGHT].m_vNormal)));
+            lstVertices.Add(normalize(cross(CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_LEFT].m_vNormal,
+                                            CurrentCamera->m_lstViewVolume.m_pList[Camera::VIEW_PLANE_TOP].m_vNormal)));
+            D3DRender::PushCurrentMatrix();
+            float fZ = CurrentCamera->m_vPosition.m_fZ;
+            float fY = CurrentCamera->m_vPosition.m_fY;
+            float fX = CurrentCamera->m_vPosition.m_fX;
+            D3DRender::Translate(fX, fY, fZ);
+            D3DRender::Enable(Aurora::ENABLE_BLEND);
+            D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+            D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencilBits - 1), 0xFFFFFFFF);
+            D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
+            PartTrigger* pTrigger = lstTriggers.m_pList[i];
+            if (pTrigger->m_bHighlightColor)
+            {
+                float fAlpha = (sinf(pTrigger->m_fHighlightBlend * m_fHighlightTime) + 1.0f) * pTrigger->m_fHighlightAlpha * 0.5f;
+                float fBlue = pTrigger->m_fHighlightColorBlue;
+                float fGreen = pTrigger->m_fHighlightColorGreen;
+                float fRed = pTrigger->m_fHighlightColorRed;
+                D3DRender::SetColor4f(fRed, fGreen, fBlue, fAlpha);
+            }
+            else
+            {
+                D3DRender::SetColorv(&pTrigger->m_fHighlightColorRed);
+            }
+            D3DRender::DrawFromVerts(Aurora::PRIMITIVE_QUADS, lstVertices);
+            D3DRender::PopCurrentMatrix();
+            D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
+            D3DRender::SetDepthMask(TRUE);
         }
-        else
-        {
-            D3DRender::SetColorv(&pTrigger->m_fHighlightColorRed);
-        }
-        D3DRender::DrawFromVerts(Aurora::PRIMITIVE_QUADS, lstVertices);
-        D3DRender::PopCurrentMatrix();
-        D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
-        D3DRender::SetDepthMask(TRUE);
+        i++;
     }
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
