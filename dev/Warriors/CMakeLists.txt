@@ -161,6 +161,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cguimessagebox.cpp
   cguistance.cpp
   cmgingamestats.cpp
+  cmgmultiplayer.cpp
   cpanelamulet2.cpp
   cpanelareaselect.cpp
   cpanelcharmodel.cpp
