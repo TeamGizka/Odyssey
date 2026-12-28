@@ -767,7 +767,6 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
             afAlphas[i] = 1.0f;
         }
     }
-    int nCount = pContainer->m_nRenderLights;
     for (i = 0; i < lstFadingLights.m_nCount; i++)
     {
         if (((MdlNodeLight*)lstFadingLights[i]->m_pNode)->m_bFadingLight)
@@ -786,7 +785,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     if (nLights > pContainer->m_nAllocatedLights)
     {
-        for (i = 0; i < nCount; i++)
+        for (i = 0; i < nOldLights; i++)
             pRenderLights[i] = 0;
         delete[] pRenderLights;
         delete[] pfRenderAlphas;
@@ -798,7 +797,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     else
     {
-        for (i = nLights; i < nCount; i++)
+        for (i = nLights; i < nOldLights; i++)
             pRenderLights[i] = 0;
     }
     pContainer->m_nRenderLights = nLights;
