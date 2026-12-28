@@ -2257,6 +2257,13 @@ void MdlNodeTriMesh::InternalPostProcess(int nPass, MdlNode* pRoot)
     }
 }
 
+static inline void SetNormalCalc(MdlNodeCloth::NormalCalc& calc, int nVertex, int nFirst, int nSecond)
+{
+    calc.m_nVertex = nVertex;
+    calc.m_nFirst = nFirst;
+    calc.m_nSecond = nSecond;
+}
+
 // PC 0x00626F60
 void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
 {
@@ -2284,10 +2291,12 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         int i;
         for (i = 0; i < m_nVertexCount; i++)
         {
-            float* pPosition = (float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
-            vCenter.m_fX = pPosition[0];
-            vCenter.m_fY = pPosition[1];
-            vCenter.m_fZ = pPosition[2];
+            float fX = ((float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))[0];
+            float fY = ((float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))[1];
+            float fZ = ((float*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride))[2];
+            vCenter.m_fX = fX;
+            vCenter.m_fY = fY;
+            vCenter.m_fZ = fZ;
         }
         vCenter = vCenter / (float)m_nVertexCount;
         float fClosest = 100000000.0f;
@@ -2312,24 +2321,23 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         m_pVertexPositions = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
         for (i = 0; i < m_nVertexCount; i++)
         {
-            m_pVertexPositions[i] = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            Vector* pPosition = (Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            m_pVertexPositions[i] = *pPosition;
         }
-        D3DRender::UnlockPool(m_pModel->AsModel()->m_nVertexPool);
+        int nPool = m_pModel->AsModel()->m_nVertexPool;
+        D3DRender::UnlockPool(nPool);
 
         for (i = 0; i < m_lFaces.m_nCount; i++)
         {
             NormalCalc calc;
-            calc.m_nVertex = m_lFaces[i].m_anVertexIndices[0];
-            calc.m_nFirst = m_lFaces[i].m_anVertexIndices[1];
-            calc.m_nSecond = m_lFaces[i].m_anVertexIndices[2];
+            SetNormalCalc(calc, m_lFaces[i].m_anVertexIndices[0], m_lFaces[i].m_anVertexIndices[1],
+                          m_lFaces[i].m_anVertexIndices[2]);
             m_lNormalCalcs.AddUnique(calc);
-            calc.m_nVertex = m_lFaces[i].m_anVertexIndices[1];
-            calc.m_nFirst = m_lFaces[i].m_anVertexIndices[2];
-            calc.m_nSecond = m_lFaces[i].m_anVertexIndices[0];
+            SetNormalCalc(calc, m_lFaces[i].m_anVertexIndices[1], m_lFaces[i].m_anVertexIndices[2],
+                          m_lFaces[i].m_anVertexIndices[0]);
             m_lNormalCalcs.AddUnique(calc);
-            calc.m_nVertex = m_lFaces[i].m_anVertexIndices[2];
-            calc.m_nFirst = m_lFaces[i].m_anVertexIndices[0];
-            calc.m_nSecond = m_lFaces[i].m_anVertexIndices[1];
+            SetNormalCalc(calc, m_lFaces[i].m_anVertexIndices[2], m_lFaces[i].m_anVertexIndices[0],
+                          m_lFaces[i].m_anVertexIndices[1]);
             m_lNormalCalcs.AddUnique(calc);
         }
         m_lVertexFaces.SetSize(m_nVertexCount);
@@ -2346,15 +2354,18 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
         }
         m_lPreviousPositions.SetSize(m_nVertexCount);
         m_lBoundsVertices.m_nCount = 0;
-        float fBoundsDistance = (cm_fBBoxOverflow * 0.5f) * (cm_fBBoxOverflow * 0.5f);
+        float fHalfOverflow = cm_fBBoxOverflow * 0.5f;
+        float fBoundsDistance = fHalfOverflow * fHalfOverflow;
         for (i = 0; i < m_nVertexCount; i++)
         {
             Vector& vVertex = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
             int nBound;
             for (nBound = 0; nBound < m_lBoundsVertices.m_nCount; nBound++)
             {
-                Vector vDelta = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + m_lBoundsVertices[nBound] * m_nVertexStride) - vVertex;
-                if (vDelta * vDelta < fBoundsDistance)
+                int nOther = m_lBoundsVertices[nBound];
+                Vector vDelta = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + nOther * m_nVertexStride) - vVertex;
+                float fDistance = vDelta * vDelta;
+                if (fDistance < fBoundsDistance)
                 {
                     break;
                 }
@@ -2371,10 +2382,11 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
             {
                 Vector vFirst = m_pVertexPositions[constraint.m_nVertex1];
                 Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
+                float fRestLength = 0.001f;
                 sprintf(sBuffer, "Cloth node %s, fixed constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
                         TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
-                        vSecond.m_fZ, constraint.m_fRestLength, 0.001f);
-                constraint.m_fRestLength = 0.001f;
+                        vSecond.m_fZ, constraint.m_fRestLength, fRestLength);
+                constraint.m_fRestLength = fRestLength;
             }
         }
         for (i = 0; i < m_lMovableConstraints.m_nCount; i++)
@@ -2384,10 +2396,11 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
             {
                 Vector vFirst = m_pVertexPositions[constraint.m_nVertex1];
                 Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
+                float fRestLength = 0.001f;
                 sprintf(sBuffer, "Cloth node %s, movable constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
                         TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
-                        vSecond.m_fZ, constraint.m_fRestLength, 0.001f);
-                constraint.m_fRestLength = 0.001f;
+                        vSecond.m_fZ, constraint.m_fRestLength, fRestLength);
+                constraint.m_fRestLength = fRestLength;
             }
         }
     }
