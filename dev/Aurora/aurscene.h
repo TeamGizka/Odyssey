@@ -197,8 +197,8 @@ public:
         m_bBrightenEnabled = false;
     }
     virtual ~RenderOptions();
-    virtual void SetBrightenEnabled(bool bEnabled);
-    virtual bool GetBrightenEnabled();
+    virtual void SetBrightenEnabled(bool bEnabled) { m_bBrightenEnabled = bEnabled; }  // PC 0x005E7F80
+    virtual bool GetBrightenEnabled() { return m_bBrightenEnabled; }  // PC 0x005E7F90
     virtual void SetFilmNoiseTexture(const char* sTexture);
     virtual const char* GetFilmNoiseTexture() const;
     virtual Scene* GetScene() { return m_pScene; }
@@ -212,10 +212,10 @@ class Scene : public CAurScene
 {
 public:
     virtual ~Scene();
-    virtual CAurRenderOptions* GetRenderOptions();
-    virtual void SetFog(BOOL bFog);
-    virtual Vector GetFogColor();
-    virtual void SetFogColor(const Vector& vColor);
+    virtual CAurRenderOptions* GetRenderOptions() { return &m_RenderOptions; }  // PC 0x005EBDA0
+    virtual void SetFog(BOOL bFog) { m_bFog = bFog; }  // PC 0x005EF110
+    virtual Vector GetFogColor() { return m_vFogColor; }  // PC 0x005EF120
+    virtual void SetFogColor(const Vector& vColor) { m_vFogColor = vColor; }  // PC 0x005EF150
     virtual CAurObject* GetObjectA(char* sName);
     virtual void SetObjectScale(CAurObject* pObject, float fScale);
     virtual float GetObjectScale(CAurObject* pObject);
@@ -225,12 +225,22 @@ public:
     virtual void AnimateCameras(float fTimeStep);
     virtual void Animate(float fTimeStep, bool bCameras);
     virtual int HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
-    virtual void GetFogRange(float& fNear, float& fFar);
-    virtual void SetFogRange(float fNear, float fFar);
-    virtual void SetSceneFocus(Vector vFocus);
+    // PC 0x005EF170
+    virtual void GetFogRange(float& fNear, float& fFar)
+    {
+        fNear = m_fFogNear;
+        fFar = m_fFogFar;
+    }
+    // PC 0x005EF190
+    virtual void SetFogRange(float fNear, float fFar)
+    {
+        m_fFogNear = fNear;
+        m_fFogFar = fFar;
+    }
+    virtual void SetSceneFocus(Vector vFocus) { m_vSceneFocus = vFocus; }  // PC 0x005EF1B0
     virtual unsigned char SetGeomFadeProperties(int nFade);
-    virtual bool IsGeomFadeEnabled();
-    virtual int GetObjectCount();
+    virtual bool IsGeomFadeEnabled() { return geomFadeEnabled == ENABLE_FADE ? true : false; }  // PC 0x005EF1D0
+    virtual int GetObjectCount() { return m_alstObjects[0].m_nCount + m_alstObjects[1].m_nCount; }  // PC 0x005EF1E0
     virtual int GetNumRooms();
     virtual void EnableAnimations();
     virtual void DisableAnimations();
@@ -248,37 +258,141 @@ public:
     virtual void DisableVisibilityGraph();
     virtual int SaveVisibility(char* sName, char* sPath);
     virtual int LoadVisibility(char* sName);
-    virtual void AllowRoomLoading(bool bAllow);
-    virtual void GetOceanWaveHeights(float& f0, float& f1, float& f2, float& f3);
-    virtual void GetOceanWaveOffsets(float& f0, float& f1, float& f2, float& f3);
-    virtual void GetOceanWaveFreqs(float& f0, float& f1, float& f2, float& f3);
-    virtual void GetOceanWaveDirX(float& f0, float& f1, float& f2, float& f3);
-    virtual void GetOceanWaveDirY(float& f0, float& f1, float& f2, float& f3);
-    virtual void GetOceanClip(float& fNear, float& fFar);
-    virtual float GetOceanPlaneHeight();
-    virtual float GetOceanFresnel();
-    virtual float GetOceanTiling();
-    virtual void GetOceanBounds(Vector* pMinimum, Vector* pMaximum);
-    virtual void SetOceanWaveHeights(float f0, float f1, float f2, float f3);
-    virtual void SetOceanWaveOffsets(float f0, float f1, float f2, float f3);
-    virtual void SetOceanWaveFreqs(float f0, float f1, float f2, float f3);
-    virtual void SetOceanWaveDirX(float f0, float f1, float f2, float f3);
-    virtual void SetOceanWaveDirY(float f0, float f1, float f2, float f3);
-    virtual void SetOceanClip(float fNear, float fFar);
-    virtual void SetOceanPlaneHeight(float fHeight);
-    virtual void SetOceanFresnel(float fFresnel);
-    virtual void SetOceanMaterial(CBaseMaterial* pMaterial);
-    virtual void SetOceanTiling(float fTiling);
-    virtual void SetOceanBounds(const Vector& vMinimum, const Vector& vMaximum);
+    virtual void DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible);
+    virtual void AddObject(CAurObject* pObject) { ChildAdd((Gob*)pObject, 1, 3); }  // PC 0x005EF1F0
+    virtual void AllowRoomLoading(bool bAllow) { m_bAllowRoomLoading = bAllow; }  // PC 0x005EF210
+    // PC 0x005EF220
+    virtual void GetOceanWaveHeights(float& f0, float& f1, float& f2, float& f3)
+    {
+        f0 = m_afOceanWaveHeights[0];
+        f1 = m_afOceanWaveHeights[1];
+        f2 = m_afOceanWaveHeights[2];
+        f3 = m_afOceanWaveHeights[3];
+    }
+    // PC 0x005EF260
+    virtual void GetOceanWaveOffsets(float& f0, float& f1, float& f2, float& f3)
+    {
+        f0 = m_afOceanWaveOffsets[0];
+        f1 = m_afOceanWaveOffsets[1];
+        f2 = m_afOceanWaveOffsets[2];
+        f3 = m_afOceanWaveOffsets[3];
+    }
+    // PC 0x005EF2A0
+    virtual void GetOceanWaveFreqs(float& f0, float& f1, float& f2, float& f3)
+    {
+        f0 = m_afOceanWaveFreqs[0];
+        f1 = m_afOceanWaveFreqs[1];
+        f2 = m_afOceanWaveFreqs[2];
+        f3 = m_afOceanWaveFreqs[3];
+    }
+    // PC 0x005EF2E0
+    virtual void GetOceanWaveDirX(float& f0, float& f1, float& f2, float& f3)
+    {
+        f0 = m_afOceanWaveDirX[0];
+        f1 = m_afOceanWaveDirX[1];
+        f2 = m_afOceanWaveDirX[2];
+        f3 = m_afOceanWaveDirX[3];
+    }
+    // PC 0x005EF320
+    virtual void GetOceanWaveDirY(float& f0, float& f1, float& f2, float& f3)
+    {
+        f0 = m_afOceanWaveDirY[0];
+        f1 = m_afOceanWaveDirY[1];
+        f2 = m_afOceanWaveDirY[2];
+        f3 = m_afOceanWaveDirY[3];
+    }
+    // PC 0x005EF360
+    virtual void GetOceanClip(float& fNear, float& fFar)
+    {
+        fNear = m_fOceanClipNear;
+        fFar = m_fOceanClipFar;
+    }
+    virtual float GetOceanPlaneHeight() { return m_fOceanPlaneHeight; }  // PC 0x005EF380
+    virtual float GetOceanFresnel() { return m_fOceanFresnel; }  // PC 0x005EF390
+    virtual float GetOceanTiling() { return m_fOceanTiling; }  // PC 0x005EF3A0
+    // PC 0x005EF3B0
+    virtual void GetOceanBounds(Vector* pMinimum, Vector* pMaximum)
+    {
+        if (pMinimum != 0)
+        {
+            *pMinimum = m_vOceanMinimum;
+        }
+        if (pMaximum != 0)
+        {
+            *pMaximum = m_vOceanMaximum;
+        }
+    }
+    // PC 0x005EF400
+    virtual void SetOceanWaveHeights(float f0, float f1, float f2, float f3)
+    {
+        m_afOceanWaveHeights[0] = f0;
+        m_afOceanWaveHeights[1] = f1;
+        m_afOceanWaveHeights[2] = f2;
+        m_afOceanWaveHeights[3] = f3;
+    }
+    // PC 0x005EF430
+    virtual void SetOceanWaveOffsets(float f0, float f1, float f2, float f3)
+    {
+        m_afOceanWaveOffsets[0] = f0;
+        m_afOceanWaveOffsets[1] = f1;
+        m_afOceanWaveOffsets[2] = f2;
+        m_afOceanWaveOffsets[3] = f3;
+    }
+    // PC 0x005EF460
+    virtual void SetOceanWaveFreqs(float f0, float f1, float f2, float f3)
+    {
+        m_afOceanWaveFreqs[0] = f0;
+        m_afOceanWaveFreqs[1] = f1;
+        m_afOceanWaveFreqs[2] = f2;
+        m_afOceanWaveFreqs[3] = f3;
+    }
+    // PC 0x005EF490
+    virtual void SetOceanWaveDirX(float f0, float f1, float f2, float f3)
+    {
+        m_afOceanWaveDirX[0] = f0;
+        m_afOceanWaveDirX[1] = f1;
+        m_afOceanWaveDirX[2] = f2;
+        m_afOceanWaveDirX[3] = f3;
+    }
+    // PC 0x005EF4C0
+    virtual void SetOceanWaveDirY(float f0, float f1, float f2, float f3)
+    {
+        m_afOceanWaveDirY[0] = f0;
+        m_afOceanWaveDirY[1] = f1;
+        m_afOceanWaveDirY[2] = f2;
+        m_afOceanWaveDirY[3] = f3;
+    }
+    // PC 0x005EF4F0
+    virtual void SetOceanClip(float fNear, float fFar)
+    {
+        m_fOceanClipNear = fNear;
+        m_fOceanClipFar = fFar;
+    }
+    virtual void SetOceanPlaneHeight(float fHeight) { m_fOceanPlaneHeight = fHeight; }  // PC 0x005EF510
+    virtual void SetOceanFresnel(float fFresnel) { m_fOceanFresnel = fFresnel; }  // PC 0x005EF520
+    virtual void SetOceanTiling(float fTiling) { m_fOceanTiling = fTiling; }  // PC 0x005EF530
+    // PC 0x005EF540
+    virtual void SetOceanBounds(const Vector& vMinimum, const Vector& vMaximum)
+    {
+        m_vOceanMinimum = vMinimum;
+        m_vOceanMaximum = vMaximum;
+    }
     virtual void SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate);
     virtual void MultiplySceneSpeed(float fMultiplier, int nChannel, bool bImmediate);
-    virtual float GetSceneSpeed();
-    virtual void SetEnvironmentSpeed(float fSpeed);
-    virtual float GetEnvironmentSpeed();
+    virtual float GetSceneSpeed() { return m_fSceneSpeed; }  // PC 0x005EF580
+    virtual void SetEnvironmentSpeed(float fSpeed) { m_fEnvironmentSpeed = fSpeed; }  // PC 0x005EF590
+    virtual float GetEnvironmentSpeed() { return m_fEnvironmentSpeed; }  // PC 0x005EF5A0
     virtual void SetNeedRoomType(RoomAdjacencyType nType, bool bNeed);
     virtual bool GetNeedRoomType(RoomAdjacencyType nType) const;
-    virtual void DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible);
-    virtual void AddObject(CAurObject* pObject);
+    // PC 0x005EF5B0
+    virtual void SetOceanMaterial(CBaseMaterial* pMaterial)
+    {
+        if (m_pOceanMaterial != 0)
+        {
+            delete m_pOceanMaterial;
+        }
+        m_pOceanMaterial = pMaterial;
+    }
     virtual void ChildAdd(Gob* pGob, int nType, int nFlags);
     virtual void ChildRemove(Gob* pGob);
     virtual void RenderShadows();

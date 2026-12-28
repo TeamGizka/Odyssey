@@ -1078,16 +1078,6 @@ float Scene::GetObjectScale(CAurObject* pObject)
 {
     return ((Gob*)pObject)->m_fScale;
 }
-// PC 0x005E7F80
-void RenderOptions::SetBrightenEnabled(bool bEnabled)
-{
-    m_bBrightenEnabled = bEnabled;
-}
-// PC 0x005E7F90
-bool RenderOptions::GetBrightenEnabled()
-{
-    return m_bBrightenEnabled;
-}
 // PC 0x005E7FA0
 RenderOptions::~RenderOptions()
 {
@@ -2208,11 +2198,21 @@ void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, 
         }
     }
 }
-// PC 0x005EBDA0
-CAurRenderOptions* Scene::GetRenderOptions()
-{
-    return &m_RenderOptions;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x005EBDC0
 void MultipleSingleEmitterContainer::SortInternal()
 {
@@ -3014,222 +3014,6 @@ Scene::Scene(char* sName)
     enableemitters = SettingsSerializer::GetSetting("Debug", "EnableEmitters", 1, false, false) != 0;
     enableshadows = SettingsSerializer::GetSetting("Debug", "EnableShadows", 1, false, false) != 0;
     enable_crusteffects = SettingsSerializer::GetSetting("Debug", "EnableCrustEffects", 1, false, false) != 0;
-}
-// PC 0x005EF110
-void Scene::SetFog(int bFog)
-{
-    m_bFog = bFog;
-}
-// PC 0x005EF120
-Vector Scene::GetFogColor()
-{
-    return m_vFogColor;
-}
-// PC 0x005EF150
-void Scene::SetFogColor(const Vector& vColor)
-{
-    m_vFogColor = vColor;
-}
-// PC 0x005EF170
-void Scene::GetFogRange(float& fNear, float& fFar)
-{
-    fNear = m_fFogNear;
-    fFar = m_fFogFar;
-}
-// PC 0x005EF190
-void Scene::SetFogRange(float fNear, float fFar)
-{
-    m_fFogNear = fNear;
-    m_fFogFar = fFar;
-}
-// PC 0x005EF1B0
-void Scene::SetSceneFocus(Vector vFocus)
-{
-    m_vSceneFocus = vFocus;
-}
-// PC 0x005EF1D0
-bool Scene::IsGeomFadeEnabled()
-{
-    return geomFadeEnabled == ENABLE_FADE ? true : false;
-}
-// PC 0x005EF1E0
-int Scene::GetObjectCount()
-{
-    return m_alstObjects[0].m_nCount + m_alstObjects[1].m_nCount;
-}
-// PC 0x005EF1F0
-void Scene::AddObject(CAurObject* pObject)
-{
-    ChildAdd((Gob*)pObject, 1, 3);
-}
-// PC 0x005EF210
-void Scene::AllowRoomLoading(bool bAllow)
-{
-    m_bAllowRoomLoading = bAllow;
-}
-// PC 0x005EF220
-void Scene::GetOceanWaveHeights(float& f0, float& f1, float& f2, float& f3)
-{
-    f0 = m_afOceanWaveHeights[0];
-    f1 = m_afOceanWaveHeights[1];
-    f2 = m_afOceanWaveHeights[2];
-    f3 = m_afOceanWaveHeights[3];
-}
-// PC 0x005EF260
-void Scene::GetOceanWaveOffsets(float& f0, float& f1, float& f2, float& f3)
-{
-    f0 = m_afOceanWaveOffsets[0];
-    f1 = m_afOceanWaveOffsets[1];
-    f2 = m_afOceanWaveOffsets[2];
-    f3 = m_afOceanWaveOffsets[3];
-}
-// PC 0x005EF2A0
-void Scene::GetOceanWaveFreqs(float& f0, float& f1, float& f2, float& f3)
-{
-    f0 = m_afOceanWaveFreqs[0];
-    f1 = m_afOceanWaveFreqs[1];
-    f2 = m_afOceanWaveFreqs[2];
-    f3 = m_afOceanWaveFreqs[3];
-}
-// PC 0x005EF2E0
-void Scene::GetOceanWaveDirX(float& f0, float& f1, float& f2, float& f3)
-{
-    f0 = m_afOceanWaveDirX[0];
-    f1 = m_afOceanWaveDirX[1];
-    f2 = m_afOceanWaveDirX[2];
-    f3 = m_afOceanWaveDirX[3];
-}
-// PC 0x005EF320
-void Scene::GetOceanWaveDirY(float& f0, float& f1, float& f2, float& f3)
-{
-    f0 = m_afOceanWaveDirY[0];
-    f1 = m_afOceanWaveDirY[1];
-    f2 = m_afOceanWaveDirY[2];
-    f3 = m_afOceanWaveDirY[3];
-}
-// PC 0x005EF360
-void Scene::GetOceanClip(float& fNear, float& fFar)
-{
-    fNear = m_fOceanClipNear;
-    fFar = m_fOceanClipFar;
-}
-// PC 0x005EF380
-float Scene::GetOceanPlaneHeight()
-{
-    return m_fOceanPlaneHeight;
-}
-// PC 0x005EF390
-float Scene::GetOceanFresnel()
-{
-    return m_fOceanFresnel;
-}
-// PC 0x005EF3A0
-float Scene::GetOceanTiling()
-{
-    return m_fOceanTiling;
-}
-// PC 0x005EF3B0
-void Scene::GetOceanBounds(Vector* pMinimum, Vector* pMaximum)
-{
-    if (pMinimum != 0)
-    {
-        *pMinimum = m_vOceanMinimum;
-    }
-    if (pMaximum != 0)
-    {
-        *pMaximum = m_vOceanMaximum;
-    }
-}
-// PC 0x005EF400
-void Scene::SetOceanWaveHeights(float f0, float f1, float f2, float f3)
-{
-    m_afOceanWaveHeights[0] = f0;
-    m_afOceanWaveHeights[1] = f1;
-    m_afOceanWaveHeights[2] = f2;
-    m_afOceanWaveHeights[3] = f3;
-}
-// PC 0x005EF430
-void Scene::SetOceanWaveOffsets(float f0, float f1, float f2, float f3)
-{
-    m_afOceanWaveOffsets[0] = f0;
-    m_afOceanWaveOffsets[1] = f1;
-    m_afOceanWaveOffsets[2] = f2;
-    m_afOceanWaveOffsets[3] = f3;
-}
-// PC 0x005EF460
-void Scene::SetOceanWaveFreqs(float f0, float f1, float f2, float f3)
-{
-    m_afOceanWaveFreqs[0] = f0;
-    m_afOceanWaveFreqs[1] = f1;
-    m_afOceanWaveFreqs[2] = f2;
-    m_afOceanWaveFreqs[3] = f3;
-}
-// PC 0x005EF490
-void Scene::SetOceanWaveDirX(float f0, float f1, float f2, float f3)
-{
-    m_afOceanWaveDirX[0] = f0;
-    m_afOceanWaveDirX[1] = f1;
-    m_afOceanWaveDirX[2] = f2;
-    m_afOceanWaveDirX[3] = f3;
-}
-// PC 0x005EF4C0
-void Scene::SetOceanWaveDirY(float f0, float f1, float f2, float f3)
-{
-    m_afOceanWaveDirY[0] = f0;
-    m_afOceanWaveDirY[1] = f1;
-    m_afOceanWaveDirY[2] = f2;
-    m_afOceanWaveDirY[3] = f3;
-}
-// PC 0x005EF4F0
-void Scene::SetOceanClip(float fNear, float fFar)
-{
-    m_fOceanClipNear = fNear;
-    m_fOceanClipFar = fFar;
-}
-// PC 0x005EF510
-void Scene::SetOceanPlaneHeight(float fHeight)
-{
-    m_fOceanPlaneHeight = fHeight;
-}
-// PC 0x005EF520
-void Scene::SetOceanFresnel(float fFresnel)
-{
-    m_fOceanFresnel = fFresnel;
-}
-// PC 0x005EF530
-void Scene::SetOceanTiling(float fTiling)
-{
-    m_fOceanTiling = fTiling;
-}
-// PC 0x005EF540
-void Scene::SetOceanBounds(const Vector& vMinimum, const Vector& vMaximum)
-{
-    m_vOceanMinimum = vMinimum;
-    m_vOceanMaximum = vMaximum;
-}
-// PC 0x005EF580
-float Scene::GetSceneSpeed()
-{
-    return m_fSceneSpeed;
-}
-// PC 0x005EF590
-void Scene::SetEnvironmentSpeed(float fSpeed)
-{
-    m_fEnvironmentSpeed = fSpeed;
-}
-// PC 0x005EF5A0
-float Scene::GetEnvironmentSpeed()
-{
-    return m_fEnvironmentSpeed;
-}
-// PC 0x005EF5B0
-void Scene::SetOceanMaterial(CBaseMaterial* pMaterial)
-{
-    if (m_pOceanMaterial != 0)
-    {
-        delete m_pOceanMaterial;
-    }
-    m_pOceanMaterial = pMaterial;
 }
 // PC 0x005EF5F0
 CAurScene* NewCAurScene(char* sName)
