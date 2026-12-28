@@ -51,7 +51,7 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
 {
     const Vector& vCorner = m_vVertices[0];
     Vector vAxis1 = m_vVertices[1] - vCorner;
-    float fLength1 = (float)sqrt(vAxis1 * vAxis1);
+    float fLength1 = sqrtf(vAxis1 * vAxis1);
     vAxis1.m_fX /= fLength1;
     vAxis1.m_fY /= fLength1;
     vAxis1.m_fZ /= fLength1;
@@ -60,14 +60,15 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
     vSide.m_fX -= fDot * vAxis1.m_fX;
     vSide.m_fY -= fDot * vAxis1.m_fY;
     vSide.m_fZ -= fDot * vAxis1.m_fZ;
-    float fInverse2 = 1.0f / (float)sqrt(vSide * vSide);
-    Vector vAxis2(vSide.m_fX * fInverse2, vSide.m_fY * fInverse2, vSide.m_fZ * fInverse2);
+    double fSquare2 = vSide * vSide;
+    float fLength2 = (float)sqrt(fSquare2);
+    Vector vAxis2(vSide.m_fX / fLength2, vSide.m_fY / fLength2, vSide.m_fZ / fLength2);
     float afU[4];
     float afV[4];
-    afU[0] = 0.0f;
-    afV[0] = 0.0f;
     float fU = (vPoint.m_fX - vCorner.m_fX) * vAxis1.m_fX + (vPoint.m_fY - vCorner.m_fY) * vAxis1.m_fY + (vPoint.m_fZ - vCorner.m_fZ) * vAxis1.m_fZ;
     float fV = (vPoint.m_fX - vCorner.m_fX) * vAxis2.m_fX + (vPoint.m_fY - vCorner.m_fY) * vAxis2.m_fY + (vPoint.m_fZ - vCorner.m_fZ) * vAxis2.m_fZ;
+    afU[0] = 0.0f;
+    afV[0] = 0.0f;
     for (int nVertex = 1; nVertex < 4; nVertex++)
     {
         afU[nVertex] = (m_vVertices[nVertex].m_fX - vCorner.m_fX) * vAxis1.m_fX + (m_vVertices[nVertex].m_fY - vCorner.m_fY) * vAxis1.m_fY + (m_vVertices[nVertex].m_fZ - vCorner.m_fZ) * vAxis1.m_fZ;
