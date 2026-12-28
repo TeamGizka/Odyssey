@@ -217,6 +217,7 @@ public:
     void SetTransitionToHeadCam(BOOL bHeadCam);
     void PointToTarget(float fTimeStep);
     void Activate(Vector vPosition, CCameraParameters* pParameters, Vector& vTargetPosition, CAurObject* pCamera, CAurObject* pTarget);
+    Vector GetPosition() { return m_vPosition; }
 
     void SetTarget(CAurObject* pTarget)
     {

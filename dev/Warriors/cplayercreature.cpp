@@ -3557,12 +3557,11 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             {
                 if (bInterrupted)
                 {
-                    m_vPreviousCameraPosition = m_pOrbitCamera->m_vPosition;
+                    m_vPreviousCameraPosition = m_pOrbitCamera->GetPosition();
                 }
                 else
                 {
-                    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-                    m_vPreviousCameraPosition = pCampaign->m_pCamera->GetPosition();
+                    m_vPreviousCameraPosition = g_pAppBase->GetCampaign()->GetCamera()->GetPosition();
                 }
                 m_vPreviousPlayerPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition();
             }
@@ -4820,6 +4819,7 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
+//
 //
 //
 //
