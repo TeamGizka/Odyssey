@@ -109,14 +109,20 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
     {
         return MOVE_NONE;
     }
+    unsigned long nMovesLearned = 0;
     for (int nMove = m_cStyleTree.GetStyleStorage(nStyle)->GetNumMoves() - 1; nMove >= 0; nMove--)
     {
         unsigned int nMoveInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
         int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
         unsigned long nMoveFlag = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
         CStyleAdvanceInfo* pAdvanceInfo = &pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
-        unsigned long nMovesLearned = pAdvanceInfo->m_nMovesLearned;
-        BOOL bValid = (nPrevious == nPreviousMove || nPrevious == MOVE_ANY || nPrevious == MOVE_NONE) && (nInput & nMoveInput) == nMoveInput && (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag);
+        nMovesLearned = pAdvanceInfo->m_nMovesLearned;
+        if (nPrevious != nPreviousMove && nPrevious != MOVE_ANY && nPrevious != MOVE_NONE)
+        {
+            continue;
+        }
+        BOOL bValid = (nInput & nMoveInput) == nMoveInput &&
+                      (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag);
         if (bValid)
         {
             *pnAnimation = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
@@ -158,12 +164,17 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
                 }
                 else if (pCreature->m_nChiMode == 2)
                 {
-                    if (pCreature->GetStatus(STATUS_CHI_MODE) || nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta <= 0)
+                    if (!pCreature->GetStatus(STATUS_CHI_MODE) &&
+                        nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta > 0)
                     {
-                        return nMove;
+                        bFailed = TRUE;
                     }
                 }
-                else if ((int)pCreature->m_fChiCharge >= nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta)
+                else if ((int)pCreature->m_fChiCharge < nUnlockLevel * m_cStyleTree.GetStyleGroup(nStyle)->m_nChargeQuanta)
+                {
+                    bFailed = TRUE;
+                }
+                if (!bFailed)
                 {
                     return nMove;
                 }
@@ -254,17 +265,6 @@ void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
         m_bActivatingBlock = TRUE;
 
         CCombatAnimationElement cElement;
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
