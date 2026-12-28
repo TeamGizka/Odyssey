@@ -333,14 +333,6 @@ public:
     CPanelStyle* GetStylePanel() { return (CPanelStyle*)m_pPanels[PANEL_STYLE]; }
     CPanelInventory* GetInventoryPanel() { return (CPanelInventory*)m_pPanels[PANEL_INVENTORY]; }
     CPanelInGameLoop* GetInGameLoopPanel() { return (CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP]; }
-    void HideModelView()
-    {
-        if (m_pPanels[PANEL_MODEL_VIEW])
-        {
-            m_pPanels[PANEL_MODEL_VIEW]->SetToBeDeleted(FALSE);
-            m_pPanels[PANEL_MODEL_VIEW] = NULL;
-        }
-    }
     BOOL m_bGameSceneSaved;                  // +136
     CGuiPanel** m_pPanels;                  // +140, NUM_PANEL_TYPES entries
     CInputTypeManager* m_pInputTypeManager; // +144

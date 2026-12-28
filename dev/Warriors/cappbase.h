@@ -140,6 +140,7 @@ public:
     CWorldTimer* GetPauseTimer() { return m_pPauseTimer; }
     CXbInput* GetXbInput() { return &m_cXbInput; }
     BOOL GetGamePaused() { return m_bGamePaused; }
+    BOOL GetPauseRequested() { return m_bPauseRequested; }
     BOOL GetRestoreCombatState() { return m_bRestoreCombatState; }
     CExoMoviePlayer* GetMoviePlayer() { return m_pMoviePlayer; }
     float GetFrameTime() { return m_fFrameTime; }

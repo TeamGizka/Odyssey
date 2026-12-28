@@ -213,6 +213,7 @@ public:
     void SetPlayerReplyAnimation(unsigned long nAnimation);
     BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, BOOL bPrivate, BOOL bOneLiner);
     BOOL StopConversation();
+    BOOL IsInConversation() { return m_pConversation != NULL; }
     void SetConversationAutoFace(BOOL bAutoFace)
     {
         if (m_pConversation)

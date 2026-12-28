@@ -253,10 +253,10 @@ void SetAurora2daData()
     delete[] pbWalkable;
 }
 
-static BOOL GetPauseRequested(CAppBase* pAppBase)
-{
-    return pAppBase->m_bPauseRequested;
-}
+//
+//
+//
+//
 
 // PC 0x004A3A40
 void PlayGame()
@@ -492,7 +492,7 @@ Failed:
             continue;
         }
 
-        if (GetPauseRequested(g_pAppBase) != g_pAppBase->GetGamePaused())
+        if (g_pAppBase->GetPauseRequested() != g_pAppBase->GetGamePaused())
         {
             BOOL bUnpause = g_pAppBase->m_bUnpauseRequested;
             g_pAppBase->SetGamePaused(g_pAppBase->m_bPauseRequested, bUnpause);

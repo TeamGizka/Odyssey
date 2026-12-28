@@ -401,14 +401,6 @@ public:
     CResBIP();
     ~CResBIP();
     virtual BOOL OnResourceFreed();
-    char* GetBIPDataPtr()
-    {
-        return m_pBIPData;
-    }
-    unsigned int GetBIPSize()
-    {
-        return m_nBIPSize;
-    }
     int IsLoaded()
     {
         return m_bServiced;

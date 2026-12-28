@@ -765,10 +765,10 @@ void CCampaign::DeactivateCurrentArea()
     }
 }
 
-static unsigned long GetStringRef(const CExoLocString& lsValue)
-{
-    return lsValue.m_dwStringRef;
-}
+//
+//
+//
+//
 
 // PC 0x0042D2E0
 void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
@@ -780,13 +780,13 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
     lsText.SetTlkFlags(0);
     BOOL bFound = FALSE;
     int nEntry = 0;
-    if (GetStringRef(lsSpeaker) == TUTORIAL_SPEAKER_STRREF)
+    if (lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF)
     {
         bFound = FALSE;
         while (nEntry < m_aConversationHistory.GetSize() && !bFound)
         {
             CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
-            bFound = GetStringRef(pHistory->m_lsSpeaker) == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            bFound = pHistory->m_lsSpeaker.GetStringRef() == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
             nEntry++;
         }
     }

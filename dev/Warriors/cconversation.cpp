@@ -1056,7 +1056,6 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
         return FALSE;
     }
 
-
     int nConversationNumber = m_nConversationNumber;
     unsigned long nReplies = 1;
     for (unsigned long i = 0; i < m_pEntries[m_nCurrentEntry].m_nReplies; i++)
@@ -1069,9 +1068,9 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     }
     m_nConversationNumber = nConversationNumber;
 
-
+    BOOL bNoReplies = nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty());
     BOOL bResult;
-    if (m_oidPlayer != OBJECT_INVALID && !(nReplies == 1 || (nReplies == 2 && pReplies[1].m_dwStringRef == STRREF_INVALID && pReplies[1].m_sString.IsEmpty())))
+    if (m_oidPlayer != OBJECT_INVALID && !bNoReplies)
     {
         if (m_bAutoFace)
         {
@@ -1089,7 +1088,6 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
 
         RunScript(pOwner, m_pEntries[m_nCurrentEntry].m_sScriptCamReplies);
 
-        bResult = TRUE;
         if (nReplies > 1)
         {
             if (nReplies == 2 &&
@@ -1098,11 +1096,13 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
             {
                 m_bEndOfConversation = TRUE;
             }
+            bResult = TRUE;
             DisplayConversationReplies(pReplies + 1, pReplyIndices + 1, nReplies - 1, m_oidLastObject);
         }
         else
         {
             m_bEndOfConversation = TRUE;
+            bResult = TRUE;
             DisplayConversationReplies(pReplies, pReplyIndices, 1, m_oidLastObject);
         }
     }

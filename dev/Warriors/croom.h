@@ -69,7 +69,6 @@ public:
 
     CAurObject* GetEnvironmentModel() const { return m_pEnvironmentModel; }
     BOOL GetOcean() const { return m_bOcean; }
-    float GetOceanUVDirX() const { return m_fOceanUVDirX; }
     float GetOceanUVDirY() const { return m_fOceanUVDirY; }
     float GetOceanUVSpeed() const { return m_fOceanUVSpeed; }
     float GetOceanFresnel() const { return m_fOceanFresnel; }

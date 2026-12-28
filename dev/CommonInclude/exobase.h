@@ -739,6 +739,7 @@ public:
         m_dwStringRef = dwStringRef;
         m_sString = "";
     }
+    unsigned long GetStringRef() const { return m_dwStringRef; }
     void SetTlkFlags(int nTlkFlags) { m_nTlkFlags = nTlkFlags; }
     int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
@@ -750,7 +751,6 @@ public:
     int m_nTlkFlags;
 };
 
-//
 //
 //
 //

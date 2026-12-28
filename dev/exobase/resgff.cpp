@@ -2849,10 +2849,10 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure,
     return FALSE;
 }
 
-static unsigned long GetStringRef(const CExoLocString& lsValue)
-{
-    return lsValue.m_dwStringRef;
-}
+//
+//
+//
+//
 
 // PC 0x006528C0
 BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
@@ -2877,7 +2877,7 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     }
 
     unsigned int nSize = 4;
-    unsigned int dwStringRef = GetStringRef(lsValue);
+    unsigned int dwStringRef = lsValue.GetStringRef();
     if (dwStringRef == 0xFFFFFFFF)
     {
         sString = lsValue.m_sString;
@@ -2892,9 +2892,9 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pDataField;
     *pData = nSize;
     pData++;
-    *pData = GetStringRef(lsValue);
+    *pData = lsValue.GetStringRef();
     pData++;
-    if (GetStringRef(lsValue) == 0xFFFFFFFF)
+    if (lsValue.GetStringRef() == 0xFFFFFFFF)
     {
         *pData = nLength;
         pData++;
