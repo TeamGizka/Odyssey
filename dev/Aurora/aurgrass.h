@@ -95,6 +95,7 @@ public:
     unsigned long m_nTexturePool;
     Vector* m_pVertices;
 
+    unsigned char GetFlags() { return m_nFlags; }
     unsigned long GetVertexPool() { return m_nVertexPool; }
     unsigned long GetTexturePool() { return m_nTexturePool; }
 
