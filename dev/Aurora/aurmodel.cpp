@@ -2892,16 +2892,12 @@ void Gob::SetOverrideAnimScale(float fScale)
 void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    const Quaternion& qNode = pNode->m_qOrientation;
-    m_vBoneDirection = (qOrientation * qNode).xdir();
+    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
     m_qOrientation = pNode->m_qOrientation;
     SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
-    const Vector& vDirection = m_vBoneDirection;
-    float fLength = pNode->m_fLength;
-    const Vector& vNode = pNode->m_vPosition;
-    const Vector& vEnd = vPosition + qOrientation * vNode + vDirection * fLength;
+    Vector vEnd = vPosition + qOrientation * pNode->m_vPosition + m_vBoneDirection * pNode->GetLength();
     Quaternion qWorld = qOrientation * pNode->m_qOrientation;
-    for (int nChild = 0; nChild < m_lstChildren.GetSize(); ++nChild)
+    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
     {
         PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
         if (pChild != 0)
@@ -2910,6 +2906,10 @@ void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quatern
         }
     }
 }
+//
+//
+//
+//
 
 // PC 0x005AA8F0
 int Gob::GetSceneBucket()

@@ -945,7 +945,7 @@ public:
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
     void InternalParseControl(char*, List<GenericController>&, TightList<unsigned short>&, TightList<float>&);
-
+    float GetLength() const { return m_fLength; }
     float m_fLength;
     float m_fMass;
     float m_fRadius;
