@@ -122,9 +122,15 @@ bool AurGrassMaterialInUse(int nMaterial)
 }
 
 // A random value from 0 up to 1
-static float RandomFloat()
+static float RandomUnit()
 {
     return (float)(rand() / 32768.0f);
+}
+
+// A random value from 0 up to fMax
+static float RandomFloat(float fMax)
+{
+    return (float)(RandomUnit() * fMax);
 }
 
 // PC 0x00611660
@@ -223,7 +229,7 @@ void CAurTriangleBin::CreateArrays()
             }
             if (bNewClump)
             {
-                vBarycentric = Vector(RandomFloat(), RandomFloat(), RandomFloat() + 0.000001f);
+                vBarycentric = Vector(RandomFloat(1.0f), RandomFloat(1.0f), RandomFloat(1.0f) + 0.000001f);
                 vBarycentric /= vBarycentric.m_fX + vBarycentric.m_fY + vBarycentric.m_fZ;
                 vPosition = avTriangle[0] * vBarycentric.m_fX + avTriangle[1] * vBarycentric.m_fY +
                             avTriangle[2] * vBarycentric.m_fZ;
@@ -231,14 +237,14 @@ void CAurTriangleBin::CreateArrays()
             }
             else
             {
-                float fAngle = RandomFloat() * (2.0f * PI);
+                float fAngle = RandomFloat(2.0f * PI);
                 float fCos = (float)cos(fAngle);
                 float fSin = (float)sin(fAngle);
                 vPosition = (vTangent * fCos + vBitangent * fSin) * fClumpRadius + vClumpCenter;
                 vPosition = PutPointInsideTriangle(vPosition, avTriangle, vNormal);
                 vBarycentric = GetBarycentrics(vPosition, avTriangle, vNormal, true);
             }
-            qOrientation = Quaternion(zaxis, RandomFloat() * (2.0f * PI));
+            qOrientation = Quaternion(zaxis, RandomFloat(1.0f) * 2.0f * PI);
             if (GetFlags() & MULTI_TEXTURE)
             {
                 RenderVertexT* pLightMap = (RenderVertexT*)pNode->m_lTextureCoordinates.m_pList;
@@ -247,7 +253,8 @@ void CAurTriangleBin::CreateArrays()
                 Vector vLight2(pLightMap[pFace->m_anVertexIndices[2]].u, pLightMap[pFace->m_anVertexIndices[2]].v, 0.0f);
                 vLightMap = vLight0 * vBarycentric.m_fX + vLight1 * vBarycentric.m_fY + vLight2 * vBarycentric.m_fZ;
             }
-            float fRandom = RandomFloat();
+            float fRandom = rand();
+            fRandom = (float)(fRandom / 32768.0f);
             int nKind = 0;
             for (int nProbability = 0; nProbability < CAurGrassInfo::NUM_GRASS_PROBABILITIES; nProbability++)
             {
