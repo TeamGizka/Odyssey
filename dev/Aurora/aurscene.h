@@ -49,6 +49,7 @@ public:
     ~CHitInfo() {}
 
     void ClearOutput();
+    void SetOutputPosition(const Vector& vPosition) { m_vOutputPosition = vPosition; }
     void Reset(int nType, int nFlags);
     void ClearMaterialRequirements();
     void SetMaterialRequirement(AuroraFaceMaterialProperty nProperty, bool bRequired);

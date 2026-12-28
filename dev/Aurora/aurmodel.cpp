@@ -868,7 +868,8 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
     AurDrawLine(vStart, vEnd - vStart);
     vEnd = -m_qOrientation * (vEnd - m_vPosition);
     AurDrawLine(vStart, vEnd);
-    if (!SphereIntersect(vStart, vEnd, m_vMinimumBoundingSphere, m_fReserved1E8))
+    const Vector& vCenter = m_vMinimumBoundingSphere;
+    if (!SphereIntersect(vStart, vEnd, vCenter, m_fReserved1E8))
     {
         return 0;
     }
@@ -3490,15 +3491,12 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
     int bHit = 0;
     static Vector v0_final;
     static Vector v1_final;
-    const Vector& vLocalStart = -m_qOrientation * (vStart - m_vPosition);
-    v0_final = vLocalStart;
+    v0_final = -m_qOrientation * (vStart - m_vPosition);
     v1_final = -m_qOrientation * (vEnd - m_vPosition);
     Vector vCenter;
-    float& fRadius = m_fReserved1E8;
-    GetLooseBoundingSphere(vCenter, fRadius);
-    const Vector& vLocalCenter = -m_qOrientation * (vCenter - m_vPosition);
-    vCenter = vLocalCenter;
-    if (!SphereIntersect(v0_final, v1_final, vCenter, fRadius))
+    GetLooseBoundingSphere(vCenter, m_fReserved1E8);
+    vCenter = -m_qOrientation * (vCenter - m_vPosition);
+    if (!SphereIntersect(v0_final, v1_final, vCenter, m_fReserved1E8))
     {
         return 0;
     }
@@ -3521,11 +3519,8 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
         {
             v1_final = m_vPosition + m_qOrientation * v1_final;
         }
-        pInfo->m_vOutputPosition = v1_final;
-        Vector& vNormal = pInfo->m_vOutputNormal;
-        vNormal = m_qOrientation * vNormal;
-        Vector vColor(0.0f, 0.0f, 1.0f);
-        AurDrawLine(vEnd - vStart, vColor);
+        pInfo->SetOutputPosition(v1_final);
+        pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
         if (pHit)
         {
             *pHit = v1_final;

@@ -1695,8 +1695,7 @@ inline bool Gob::IsAllRooms()
 {
     if (m_pModel)
     {
-        char bFlag = m_pModel->m_Classification.m_bAllRooms;
-        return bFlag;
+        return m_pModel->m_Classification.m_bAllRooms;
     }
     return false;
 }
@@ -1705,8 +1704,7 @@ inline bool Gob::IsAlternateShadowCaster()
 {
     if (m_pModel)
     {
-        char bFlag = m_pModel->m_Classification.m_bAlternateShadowCaster;
-        return bFlag;
+        return m_pModel->m_Classification.m_bAlternateShadowCaster;
     }
     return false;
 }
@@ -1715,8 +1713,7 @@ inline bool Gob::IsCharacter()
 {
     if (m_pModel)
     {
-        char bFlag = m_pModel->m_Classification.m_bCharacter;
-        return bFlag;
+        return m_pModel->m_Classification.m_bCharacter;
     }
     return false;
 }
@@ -1725,8 +1722,7 @@ inline bool Gob::IsSceneHitExcluded()
 {
     if (m_pModel)
     {
-        char bFlag = m_pModel->m_Classification.m_bSceneHitExcluded;
-        return bFlag;
+        return m_pModel->m_Classification.m_bSceneHitExcluded;
     }
     return false;
 }
