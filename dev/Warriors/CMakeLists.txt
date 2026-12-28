@@ -150,9 +150,9 @@ jade_library(warriors "../commoninclude" "/G7"
   cguicontrol_2.cpp
   cguidebugpanel.cpp
   cguidrawable.cpp
-  cguidynamic.cpp
   cguieventscheduler.cpp
   cguifade.cpp
+  cguifloatytext.cpp
   cguiingameloop.cpp
   cguijournal.cpp
   cguikeyboard.cpp
