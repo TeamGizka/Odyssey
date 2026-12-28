@@ -1952,6 +1952,59 @@ void MdlNodeLight::InternalDestructor()
     }
     MdlNode::InternalDestructor();
 }
+// The folded twin of MdlNodeTriMesh::InternalDestructor above
+void MdlNodeSkin::InternalDestructor()
+{
+    if (m_pVertexData)
+    {
+        delete m_pVertexData;
+        m_pVertexData = 0;
+    }
+    g_pMaterialLibrary->Delete(m_pNodeMaterial);
+    m_pNodeMaterial = 0;
+    MdlNode::InternalDestructor();
+}
+// The folded twin of MdlNodeTriMesh::InternalDestructor above
+void MdlNodeAABB::InternalDestructor()
+{
+    if (m_pVertexData)
+    {
+        delete m_pVertexData;
+        m_pVertexData = 0;
+    }
+    g_pMaterialLibrary->Delete(m_pNodeMaterial);
+    m_pNodeMaterial = 0;
+    MdlNode::InternalDestructor();
+}
+// The folded twin of MdlNodeTriMesh::InternalDestructor above
+void MdlNodeWeaponTrail::InternalDestructor()
+{
+    if (m_pVertexData)
+    {
+        delete m_pVertexData;
+        m_pVertexData = 0;
+    }
+    g_pMaterialLibrary->Delete(m_pNodeMaterial);
+    m_pNodeMaterial = 0;
+    MdlNode::InternalDestructor();
+}
+// The folded twin of MdlNodeTriMesh::InternalDestructor above
+void MdlNodeCloth::InternalDestructor()
+{
+    if (m_pVertexData)
+    {
+        delete m_pVertexData;
+        m_pVertexData = 0;
+    }
+    g_pMaterialLibrary->Delete(m_pNodeMaterial);
+    m_pNodeMaterial = 0;
+    MdlNode::InternalDestructor();
+}
+// The folded twin of MdlNode::InternalDestructor above
+void MdlNodeAnim::InternalDestructor()
+{
+    MdlNode::InternalDestructor();
+}
 // PC 0x005A2D40
 void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
 {

@@ -200,6 +200,12 @@ CCampaign::~CCampaign()
     }
 }
 
+// The storage's Clean; the image has no copy of its own (every call is expanded)
+void CCampaign::Clean()
+{
+    CObjectStorage::Clean();
+}
+
 // PC 0x0042F560
 int CCampaign::Load(const CExoString& sName)
 {
@@ -1066,12 +1072,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
