@@ -5,5 +5,8 @@ jade_library(script "..\\commoninclude" ""
   resncs.cpp
   scriptvmdebug.cpp
   scriptcompcore.cpp
+  scriptcomplexical.cpp
+  scriptcompparsetree.cpp
+  scriptcompidentspec.cpp
   resndb.cpp
   resnss.cpp)
