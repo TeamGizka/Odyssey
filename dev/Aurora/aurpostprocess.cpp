@@ -1294,8 +1294,7 @@ void MdlNode::ProcessSkinSeams()
     bool bStumpNode = false;
     bool bExternal = false;
 
-    int nModelLength = strlen(g_ModelParsingFlags.m_sSkinStumpModel);
-    if (nModelLength != 0)
+    if (strlen(g_ModelParsingFlags.m_sSkinStumpModel) != 0)
     {
         strcpy(sModelName, g_ModelParsingFlags.m_sSkinStumpModel);
         pStumpModel = FindModel(sModelName);
@@ -1306,8 +1305,7 @@ void MdlNode::ProcessSkinSeams()
         else
         {
             pStumpModel->AddRef((Gob*)m_pModel);
-            MdlNode* pStumpRoot = pStumpModel->m_pRootNode;
-            pStumpRoot->CreateSkinNodeList(lstStumpNodes);
+            pStumpModel->m_pRootNode->CreateSkinNodeList(lstStumpNodes);
         }
     }
     MdlNode* pNode;
@@ -1398,6 +1396,7 @@ void MdlNode::ProcessSkinSeams()
             vPosition.m_fY = pPosition->m_fY;
             vPosition.m_fZ = pPosition->m_fZ;
             vPosition = qMesh * vPosition + lstPositions[nNode];
+            Vector& vVertexPosition = vPosition;
             lstNormals.SetSize(0);
             lstNormalNodes.SetSize(0);
             lstAlphas.SetSize(0);
@@ -1418,7 +1417,7 @@ void MdlNode::ProcessSkinSeams()
                     if (nNode != nOther)
                     {
                         float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
-                        float fDistance = magnitude(lstCenters[nOther] - vPosition);
+                        float fDistance = magnitude(lstCenters[nOther] - vVertexPosition);
                         float fLimit = fRadius * 1.5f;
                         if (fDistance > fLimit)
                         {
@@ -1434,19 +1433,19 @@ void MdlNode::ProcessSkinSeams()
                             vOtherPosition.m_fY = pOtherPosition->m_fY;
                             vOtherPosition.m_fZ = pOtherPosition->m_fZ;
                             vOtherPosition = lstOrientations[nOther] * vOtherPosition + lstPositions[nOther];
-                            vDifference = vOtherPosition - vPosition;
+                            vDifference = vOtherPosition - vVertexPosition;
                             if (AbsoluteValue(vDifference.m_fX) < MDL_SKIN_SEAM_TOLERANCE &&
                                 AbsoluteValue(vDifference.m_fY) < MDL_SKIN_SEAM_TOLERANCE &&
                                 AbsoluteValue(vDifference.m_fZ) < MDL_SKIN_SEAM_TOLERANCE)
                             {
-                                pNormal = (RenderVertexN*)(pBuffer + lstNodes[nOther]->m_nNormalOffset +
-                                                           lstNodes[nOther]->m_nVertexOffset +
-                                                           nOtherVertex * lstNodes[nOther]->m_nVertexStride);
-                                lstNormals.Add(pNormal);
+                                RenderVertexN* pOtherNormal = (RenderVertexN*)(pBuffer + lstNodes[nOther]->m_nNormalOffset +
+                                                                               lstNodes[nOther]->m_nVertexOffset +
+                                                                               nOtherVertex * lstNodes[nOther]->m_nVertexStride);
+                                lstNormals.Add(pOtherNormal);
                                 lstNormalNodes.Add(nOther);
-                                vLocalNormal.m_fX = pNormal->normal.m_fX;
-                                vLocalNormal.m_fY = pNormal->normal.m_fY;
-                                vLocalNormal.m_fZ = pNormal->normal.m_fZ;
+                                vLocalNormal.m_fX = pOtherNormal->normal.m_fX;
+                                vLocalNormal.m_fY = pOtherNormal->normal.m_fY;
+                                vLocalNormal.m_fZ = pOtherNormal->normal.m_fZ;
                                 vNormal += lstOrientations[nOther] * vLocalNormal;
                             }
                         }
