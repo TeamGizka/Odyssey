@@ -1483,7 +1483,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     // The axis of the shots stays while the same two talk
     Vector vSide;
     Vector vUp(0.0f, 0.0f, 0.0f);
-    Vector vAxis(0.0f, 0.0f, 0.0f);
+    Vector vAxis(vUp.m_fX, vUp.m_fY, 0.0f);
     CGameObject* pLastSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidSpeaker);
     CGameObject* pLastListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
     CGameObject* pAxisSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidAxisSpeaker);
