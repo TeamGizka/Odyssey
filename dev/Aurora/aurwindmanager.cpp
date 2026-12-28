@@ -53,6 +53,11 @@ void WindManager::SetGlobalWind(const Vector& vWind)
         m_lstWindyEmitters[i]->CalculateRadius();
     }
 }
+static float gustWave(float fSine)
+{
+    double fWave = (fSine + 1.0f) * 0.5f;
+    return (float)fWave;
+}
 // PC 0x005F3520
 Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, bool bFlat)
 {
@@ -82,14 +87,22 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
     }
 
     float fSine = sineLUT((fPhase - (int)fPhase - m_fGustInterpolation) * WIND_TWO_PI);
-    float fWave = (fSine + 1.0f) * 0.5f;
+    float fWave = gustWave(fSine);
 
     vWind = *pGlobalWind;
-    vWind.m_fZ *= (0.25f + ((fSine + 1.0f) * 0.5f));
-    vWind.m_fX *= ((fSine + 1.0f) * 0.5f) * s_fGustStrength + 0.25f;
-    vWind.m_fY *= ((fSine + 1.0f) * 0.5f) * s_fGustStrength + 0.25f;
+    vWind.m_fZ *= (0.25f + gustWave(fSine));
+    vWind.m_fX *= gustWave(fSine) * s_fGustStrength + 0.25f;
+    vWind.m_fY *= gustWave(fSine) * s_fGustStrength + 0.25f;
 
-    if ((bFlat && (vWind.m_fZ = 0.0f, bCalm)) || m_fMaximumDeviation <= 0.001f)
+    if (bFlat)
+    {
+        vWind.m_fZ = 0.0f;
+        if (bCalm)
+        {
+            return vWind;
+        }
+    }
+    if (m_fMaximumDeviation <= 0.001f)
     {
         return vWind;
     }
