@@ -690,95 +690,20 @@ StringGob::~StringGob()
     }
 }
 
-// PC 0x0064A460
-void StringGob::SetExternalData(void* pData)
-{
-    m_pExternalData = pData;
-}
 
-// PC 0x0064A470
-int StringGob::GetCurrentFontIndex()
-{
-    return m_pFont->m_nLoadedFontIndex;
-}
 
-// PC 0x0064A480
-void StringGob::SetAlignment(float fAlignment)
-{
-    m_fAlignment = fAlignment;
-}
 
-// PC 0x0064A490
-void StringGob::SetAlignmentVertical(float fAlignment)
-{
-    m_fAlignmentVertical = fAlignment;
-}
 
-// PC 0x0064A4A0
-void StringGob::SetMaxWidth(float fWidth)
-{
-    m_DisplayInfo.m_fWidth = fWidth;
-}
 
-// PC 0x0064A4B0
-void StringGob::SetMaxHeight(float fHeight)
-{
-    m_DisplayInfo.m_fHeight = fHeight;
-}
 
-// PC 0x0064A4C0
-int StringGob::GetTextLineCount()
-{
-    return m_lstStrings.m_nCount;
-}
 
-// PC 0x0064A4D0
-CAurStringDisplayInfo* StringGob::GetDisplayInfo()
-{
-    return &m_DisplayInfo;
-}
 
-// PC 0x0064A4E0
-void StringGob::SetTextWrapping(bool bWrap)
-{
-    m_bTextWrapping = bWrap;
-}
 
-// PC 0x0064A4F0
-void StringGob::SetCaretVisible(bool bVisible)
-{
-    m_bCaretVisible = bVisible;
-}
 
-// PC 0x0064A500
-void StringGob::SetColorSelected(float fRed, float fGreen, float fBlue, float fAlpha)
-{
-    SetIndexedColor(1, fRed, fGreen, fBlue, fAlpha);
-}
 
-// PC 0x0064A570
-int StringGob::GetLineState(int nLine)
-{
-    return m_lstStrings[nLine]->m_nState;
-}
 
-// PC 0x0064A590
-void StringGob::SetLineState(int nLine, int nState)
-{
-    m_lstStrings[nLine]->m_nState = nState;
-}
 
-// PC 0x0064A5B0
-void StringGob::SetLineColor(int nLine, int nColor)
-{
-    m_lstStrings[nLine]->m_nColor = nColor;
-}
 
-// PC 0x0064A5D0
-int StringGob::GetLineColor(int nLine)
-{
-    return m_lstStrings[nLine]->m_nColor;
-}
 
 // PC 0x0064A5F0
 void StringGob::RecalcDisplayData()
@@ -1002,11 +927,6 @@ void StringGob::SetLine(int nLine, char* sLine)
     }
 }
 
-// PC 0x0064AEC0
-void StringGob::RefreshDisplay()
-{
-    RecalcDisplayData();
-}
 
 // PC 0x0064AED0
 StringGob::StringGob(int nMaxLength)

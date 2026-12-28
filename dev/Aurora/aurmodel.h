@@ -1090,7 +1090,7 @@ public:
     virtual void DrawNormals();
     virtual void RotateTexture(float fAngle);
     virtual int WithinRange(Vector vPosition, float fRange);
-    virtual float GetTextureAngle();
+    virtual float GetTextureAngle() { return m_fTextureAngle; }  // PC 0x005AC800
     virtual void TransformTextureMatrix();
     virtual void RestoreTextureMatrix();
     virtual void SetupVertexArrays();
@@ -1403,7 +1403,7 @@ public:
     Gob(char* sName);
     virtual ~Gob();
     virtual CAurCamera* AsCAurCamera() { return 0; }
-    virtual char* GetName();
+    virtual void SetObjectFlags(unsigned int nFlags) { m_nObjectFlags |= nFlags; }  // PC 0x005B4A40
     virtual char* GetModelName();
     virtual void Render();
     virtual void AnimateExternal(float fTimeStep);
@@ -1417,15 +1417,32 @@ public:
     virtual int GetNumberAnimations();
     virtual int GetAnimationState(int nIndex, char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfWeight);
     virtual int GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfWeight);
-    virtual void SetForceAnimate(bool bForce);
+    virtual void ClearObjectFlags(unsigned int nFlags) { m_nObjectFlags &= ~nFlags; }  // PC 0x005B4A50
     virtual void SetNeedsSpecialAnimReset();
     virtual bool IsForceAnimated();
     virtual bool IsPlayingAnimatedGob();
-    virtual float GetAnimationScale();
-    virtual void ForceSingleFrameAnimate();
-    virtual void ClearObjectFlags(unsigned int nFlags);
-    virtual void SetObjectFlags(unsigned int nFlags);
-    virtual bool GetObjectFlags(unsigned int nFlags) const;
+    // PC 0x005B4A60
+    virtual bool GetObjectFlags(unsigned int nFlags) const
+    {
+        return (m_nObjectFlags & nFlags) != 0;
+    }
+    virtual void ForceSingleFrameAnimate() { SetObjectFlags(GOB_FLAG_SINGLE_FRAME_ANIMATE); }  // PC 0x005B4A70
+    // PC 0x005B4A80
+    virtual void SetForceAnimate(bool bForce)
+    {
+        if (bForce)
+            SetObjectFlags(GOB_FLAG_FORCE_ANIMATE);
+        else
+            ClearObjectFlags(GOB_FLAG_FORCE_ANIMATE);
+    }
+    // PC 0x005B4AA0
+    virtual float GetAnimationScale()
+    {
+        if (m_pModel)
+            return m_pModel->m_fAnimationScale;
+        return 0.0f;
+    }
+    virtual char* GetName() { return m_sName; }  // PC 0x005B4AC0
     virtual StringCallBack* RegisterStringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat);
     virtual void DeregisterStringCallback(StringCallBack* pCallBack);
     virtual IDCallBack* RegisterIDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat);
@@ -1444,19 +1461,19 @@ public:
     virtual Quaternion SetOrientation(Quaternion qOrientation);
     virtual Vector SetPositionFar(Vector vPosition);
     virtual Quaternion SetOrientationFar(Quaternion qOrientation);
-    virtual Vector GetPosition();
-    virtual Quaternion GetOrientation();
+    virtual Vector GetPosition() { return m_vPosition; }  // PC 0x005B4AD0
+    virtual Quaternion GetOrientation() { return m_qOrientation; }  // PC 0x005B4AF0
     virtual Vector GetPreviousPosition() { return m_vPreviousPosition; }
     virtual void ResetPhysicalStates();
-    virtual void* GetExternalData();
+    virtual void SetPersonalSpace(float fRadius) { m_fPersonalSpaceRadius = fRadius; }  // PC 0x005B4B20
     virtual void SetExternalData(void* pData) { m_pExternalData = pData; }
-    virtual int GetExternalDataType();
-    virtual void SetExternalDataType(int nType);
+    virtual void* GetExternalData() { return m_pExternalData; }  // PC 0x005B4B30
+    virtual int GetExternalDataType() { return m_nExternalDataType; }  // PC 0x005B4B40
     virtual void InheritExternal(CAurObject* pSource);
     virtual CAurObject* HitCheckHack(Vector vStart, Vector vEnd, Vector* pHit);
     virtual CAurObject* HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);
-    virtual void SetIgnoreHitCheck(bool bIgnore);
+    virtual void SetExternalDataType(int nType) { m_nExternalDataType = nType; }  // PC 0x005B4B50
     virtual int SetPartPosition(char* sPart, Vector vPosition, Quaternion qOrientation);
     virtual int GetPartPosition(char* sPart, Vector* pPosition, Quaternion* pOrientation);
     virtual int SetPartLocalPosition(char* sPart, Vector vPosition, Quaternion qOrientation);
@@ -1471,16 +1488,23 @@ public:
     virtual int Amputate(char* sPart);
     virtual void SetColorShifting(Vector vColor, float fAlpha, int nFlags);
     virtual void SetModAlpha(float fAlpha);
-    virtual float GetModAlpha();
+    // PC 0x005B4B60
+    virtual void SetIgnoreHitCheck(bool bIgnore)
+    {
+        if (bIgnore)
+            SetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK);
+        else
+            ClearObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK);
+    }
     virtual void SetLODFadingEnabled(bool bEnabled);
     virtual bool GetLODFadingEnabled() const;
     virtual void SetIllumination(Vector vColor, int nFlags);
-    virtual void TurnOffShadows();
-    virtual void TurnOnFullShadows();
-    virtual void TurnOnHalfShadows();
+    virtual void TurnOffShadows() { m_nShadowMode = GOB_SHADOWS_OFF; }  // PC 0x005B4B80
+    virtual void TurnOnFullShadows() { m_nShadowMode = GOB_SHADOWS_FULL; }  // PC 0x005B4B90
+    virtual void TurnOnHalfShadows() { m_nShadowMode = GOB_SHADOWS_HALF; }  // PC 0x005B4BA0
     virtual void GraftShadowModel(char* sModel);
     virtual void SetShadowScale(float fScale);
-    virtual float GetLODAlpha();
+    virtual float GetModAlpha() { return m_fModAlpha; }  // PC 0x005B4BB0
     virtual void SetLightPriority(int nPriority);
     virtual float GetMaximumLightRadius();
     virtual bool SetObjectScale(float fScale, bool bBaseScale);
@@ -1491,16 +1515,29 @@ public:
     virtual void EnableFog();
     virtual void GetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum);
-    virtual void EnableDistortion();
-    virtual void DisableDistortion();
-    virtual bool IsInViewVolume();
+    virtual void SetupRimLighting(LightManager* pLightManager);
+    virtual void Animate(float fTimeStep);
+    virtual void GetAddInAnimations(List<Model*>& lstModels) const;
+    virtual void DoStringEvent(char* sEvent, void* pData);
+    virtual void DoIDEvent(AuroraEvent nEvent, void* pData);
+    virtual bool IsNonShadowedRoomGob();
+    virtual bool IsShadowedRoomGob();
+    virtual void SetLODAlpha(float fAlpha) { m_fLODAlpha = fAlpha; }  // PC 0x005B4BC0
+    virtual float GetLODAlpha() { return m_fLODAlpha; }  // PC 0x005B4BD0
+    virtual bool IsInViewVolume() { return GetObjectFlags(GOB_FLAG_IN_VIEW_VOLUME); }  // PC 0x005B4BE0
     virtual bool CheckPositionInView(const Vector& vPosition, CAurCamera* pCamera);
-    virtual void SetAsCharacter();
+    // PC 0x005B4BF0
+    virtual void SetAsCharacter()
+    {
+        Model* pModel = m_pModel;
+        if (pModel)
+            pModel->m_Classification.m_bCharacter = 1;
+    }
     virtual CAurScene* GetScene();
     virtual CAurBehavior* GetBehavior(int nIndex);
     virtual Part* GetPart(char* sName);
     virtual void EnumParts(int (*pFilter)(CAurPart*), List<CAurPart*>* pParts);
-    virtual void SetPersonalSpace(float fRadius);
+    virtual void EnableDistortion() { SetObjectFlags(GOB_FLAG_DISTORTION); }  // PC 0x005B4C10
     virtual void BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHeadPart, float fHorizontalLimit, float fVerticalLimit, float fDuration, float fMaxDelta);
     virtual void EndLookAtAnimate();
     virtual void PlayOutOfOrderAnimation(char* sName, float* pfWeights, float* pfTimes, int nCount, float fLength);
@@ -1518,10 +1555,15 @@ public:
     void PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane cPlane);
     virtual void EnableRenderBumpedOut(char* sTexture, float fHeight) {}
     virtual void DisableRenderBumpedOut() {}
-    virtual void SetAnimationSpeed(float fSpeed);
-    virtual float GetAnimationSpeed();
-    virtual void SetBaseAnimationSpeed(float fSpeed, bool bAll);
-    virtual float GetBaseAnimationSpeed();
+    virtual void DisableDistortion() { ClearObjectFlags(GOB_FLAG_DISTORTION); }  // PC 0x005B4C20
+    virtual float GetAnimationSpeed() { return m_fAnimationSpeed; }  // PC 0x005B4C30
+    virtual float GetBaseAnimationSpeed() { return m_fBaseAnimationSpeed; }  // PC 0x005B4C40
+    // PC 0x005B4C50
+    virtual void SetEmotionalState(int nState)
+    {
+        m_nPreviousEmotionalState = m_nEmotionalState;
+        m_nEmotionalState = nState;
+    }
     virtual void SetLocalMaterialProperty(int nProperty, float fValue);
     virtual void SetLocalMaterialProperty(int nProperty, Vector& vValue);
     virtual void DeleteLocalMaterial();
@@ -1532,21 +1574,33 @@ public:
     virtual bool SetPartLocalMaterial(char* sPart, char* sMaterial);
     virtual void SetPartLocalMaterial(char* sPart, unsigned int nMaterial);
     virtual bool SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
-    virtual void SetEmotionalState(int nState);
-    virtual int GetEmotionalState();
+    virtual int GetEmotionalState() { return m_nEmotionalState; }  // PC 0x005B4C70
+    // PC 0x005B4C80
+    virtual void SetAnimationSpeed(float fSpeed)
+    {
+        if (fSpeed != m_fAnimationSpeed)
+        {
+            m_fAnimationSpeed = fSpeed;
+            DoIDEvent(AURORA_EVENT_ANIMATION_SPEED, 0);
+        }
+    }
     int GetPreviousEmotionalState() { return m_nPreviousEmotionalState; }
     virtual void SetOverrideAnimScale(float fScale);
     virtual Camera* AsCamera() { return 0; }
     virtual CAurObject* AsCAurObject() { return this; }
     virtual CAurString* AsString() { return 0; }
-    virtual void SetupRimLighting(LightManager* pLightManager);
-    virtual void Animate(float fTimeStep);
-    virtual void GetAddInAnimations(List<Model*>& lstModels) const;
-    virtual void DoStringEvent(char* sEvent, void* pData);
-    virtual void DoIDEvent(AuroraEvent nEvent, void* pData);
-    virtual bool IsNonShadowedRoomGob();
-    virtual bool IsShadowedRoomGob();
-    virtual void SetLODAlpha(float fAlpha);
+    // PC 0x005B4CC0
+    virtual void SetBaseAnimationSpeed(float fSpeed, bool bNotify)
+    {
+        if (fSpeed != m_fBaseAnimationSpeed)
+        {
+            for (int i = 0; i < m_lstCloths.m_nCount; i++)
+                m_lstCloths[i]->SetNewAnimationSpeed(fSpeed, m_fBaseAnimationSpeed);
+            m_fBaseAnimationSpeed = fSpeed;
+            if (bNotify)
+                DoIDEvent(AURORA_EVENT_BASE_ANIMATION_SPEED, 0);
+        }
+    }
     virtual float GetTotalAlpha();
     virtual void EnableInViewVolume();
     virtual void EnableInConservativeViewVolume();

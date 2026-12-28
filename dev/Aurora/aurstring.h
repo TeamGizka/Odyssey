@@ -200,7 +200,7 @@ public:
         return vPosition;
     }
     virtual void* GetExternalData() { return m_pExternalData; }
-    virtual void SetExternalData(void* pData);
+    virtual void SetExternalData(void* pData) { m_pExternalData = pData; }  // PC 0x0064A460
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo);
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum) {}
     virtual CAurObject* AsCAurObject() { return 0; }
@@ -212,32 +212,36 @@ public:
     virtual int SetFont(char* sFontName);
     virtual int SetFontPassword(char* sFontName, char cPassword);
     virtual int SuggestDeleteCurrentFont();
-    virtual int GetCurrentFontIndex();
-    virtual void SetAlignment(float fAlignment);
-    virtual void SetAlignmentVertical(float fAlignment);
+    virtual int GetCurrentFontIndex() { return m_pFont->m_nLoadedFontIndex; }  // PC 0x0064A470
+    virtual void SetAlignment(float fAlignment) { m_fAlignment = fAlignment; }  // PC 0x0064A480
+    virtual void SetAlignmentVertical(float fAlignment) { m_fAlignmentVertical = fAlignment; }  // PC 0x0064A490
     virtual float GetAlignment();
     virtual float GetAlignmentVertical();
     virtual char* GetFontName();
     virtual void GetColorDefault(float& fRed, float& fGreen, float& fBlue, float& fAlpha);
-    virtual void RefreshDisplay();
-    virtual void SetMaxWidth(float fWidth);
-    virtual void SetMaxHeight(float fHeight);
+    virtual void SetMaxWidth(float fWidth) { m_DisplayInfo.m_fWidth = fWidth; }  // PC 0x0064A4A0
+    virtual void SetMaxHeight(float fHeight) { m_DisplayInfo.m_fHeight = fHeight; }  // PC 0x0064A4B0
+    virtual int GetTextLineCount() { return m_lstStrings.m_nCount; }  // PC 0x0064A4C0
     virtual int SetText(char* sText);
     virtual int AddText(char* sText);
     virtual char* GetTextLine(int nLine);
-    virtual int GetTextLineCount();
+    virtual CAurStringDisplayInfo* GetDisplayInfo() { return &m_DisplayInfo; }  // PC 0x0064A4D0
     virtual void SetColorDefault(float fRed, float fGreen, float fBlue, float fAlpha);
     virtual void SetIndexedColor(int nIndex, float fRed, float fGreen, float fBlue, float fAlpha);
-    virtual int GetLineState(int nLine);
-    virtual void SetLineState(int nLine, int nState);
-    virtual void SetLineColor(int nLine, int nColor);
-    virtual int GetLineColor(int nLine);
+    virtual void SetTextWrapping(bool bWrap) { m_bTextWrapping = bWrap; }  // PC 0x0064A4E0
+    virtual void SetCaretVisible(bool bVisible) { m_bCaretVisible = bVisible; }  // PC 0x0064A4F0
+    // PC 0x0064A500
+    virtual void SetColorSelected(float fRed, float fGreen, float fBlue, float fAlpha)
+    {
+        SetIndexedColor(1, fRed, fGreen, fBlue, fAlpha);
+    }
+    virtual int GetLineState(int nLine) { return m_lstStrings[nLine]->m_nState; }  // PC 0x0064A570
     virtual int GetNumColors() { return m_lstColors.m_nCount; }
     virtual float GetLinePixelWidth(int nLine);
     virtual float GetLinePixelHeight(int nLine);
     virtual void SetLinePixelHeight(int nLine, float fHeight);
-    virtual CAurStringDisplayInfo* GetDisplayInfo();
-    virtual void SetTextWrapping(bool bWrap);
+    virtual void SetLineState(int nLine, int nState) { m_lstStrings[nLine]->m_nState = nState; }  // PC 0x0064A590
+    virtual void SetLineColor(int nLine, int nColor) { m_lstStrings[nLine]->m_nColor = nColor; }  // PC 0x0064A5B0
     virtual void AddLine(char* sLine);
     virtual void InsertLine(char* sLine, int nLine);
     virtual void DeleteLine(int nLine);
@@ -252,8 +256,8 @@ public:
     virtual int ScrollToPixel(int nPixel);
     virtual void** GetStringsArray() { return (void**)m_lstStrings.m_pList; }
     virtual int MoveCaretTo(Vector vPosition);
-    virtual void SetCaretVisible(bool bVisible);
-    virtual void SetColorSelected(float fRed, float fGreen, float fBlue, float fAlpha);
+    virtual int GetLineColor(int nLine) { return m_lstStrings[nLine]->m_nColor; }  // PC 0x0064A5D0
+    virtual void RefreshDisplay() { RecalcDisplayData(); }  // PC 0x0064AEC0
     void RecalcDisplayData();
     void DeleteText();
     void ShowAsManyLinesAsYouCan_Temp();

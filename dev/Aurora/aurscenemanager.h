@@ -35,14 +35,18 @@ public:
     virtual void SetupLocalStaticParts(List<Plane>& lstPlanes);
     virtual void SetupLocalDynamicParts(List<Plane>& lstPlanes);
     virtual void GetAllEmitters(List<PartEmitter*>& lstEmitters);
-    virtual void GetDynamicEmitters(List<PartEmitter*>& lstEmitters);
+    virtual bool GetNodeCullingEnabled() { return m_bNodeCullingEnabled; }  // PC 0x00614AC0
     virtual void GetAllLights(List<PartLight*>& lstLights);
-    virtual void GetDynamicLights(List<PartLight*>& lstLights);
+    virtual void SetNodeCullingEnabled(bool bEnabled) { m_bNodeCullingEnabled = bEnabled; }  // PC 0x00614AD0
     virtual void GetAllCloths(List<PartCloth*>& lstCloths);
-    virtual void GetDynamicCloths(List<PartCloth*>& lstCloths);
+    // PC 0x00614AE0
+    virtual void GetDynamicEmitters(List<PartEmitter*>& lstEmitters)
+    {
+        lstEmitters = m_lstDynamicEmitters;
+    }
     virtual int StaticGeometryHitCheck(Vector& vStart, Vector& vEnd, SceneNode** ppNode, Vector* pHit, CHitInfo& hitInfo);
-    virtual bool GetNodeCullingEnabled();
-    virtual void SetNodeCullingEnabled(bool bEnabled);
+    virtual void GetDynamicLights(List<PartLight*>& lstLights) { lstLights = m_lstDynamicLights; }  // PC 0x00614B30
+    virtual void GetDynamicCloths(List<PartCloth*>& lstCloths) { lstCloths = m_lstDynamicCloths; }  // PC 0x00614B40
 
     void ClearBuckets(Scene* pScene);
     bool ClothInLocalRoom(PartCloth* pCloth);

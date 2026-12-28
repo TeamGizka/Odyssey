@@ -328,35 +328,10 @@ RoomSceneManager::RoomSceneManager()
     m_bNodeCullingEnabled = true;
 }
 
-// PC 0x00614AC0
-bool RoomSceneManager::GetNodeCullingEnabled()
-{
-    return m_bNodeCullingEnabled;
-}
 
-// PC 0x00614AD0
-void RoomSceneManager::SetNodeCullingEnabled(bool bEnabled)
-{
-    m_bNodeCullingEnabled = bEnabled;
-}
 
-// PC 0x00614AE0
-void RoomSceneManager::GetDynamicEmitters(List<PartEmitter*>& lstEmitters)
-{
-    lstEmitters = m_lstDynamicEmitters;
-}
 
-// PC 0x00614B30
-void RoomSceneManager::GetDynamicLights(List<PartLight*>& lstLights)
-{
-    lstLights = m_lstDynamicLights;
-}
 
-// PC 0x00614B40
-void RoomSceneManager::GetDynamicCloths(List<PartCloth*>& lstCloths)
-{
-    lstCloths = m_lstDynamicCloths;
-}
 
 // PC 0x00614B50
 void RoomSceneManager::ClearAll()
