@@ -613,7 +613,7 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
                 ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
             Vector& vNormal = m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
             Vector* pColor = 0;
-            if (m_pPostProcess->m_lColors.GetSize() > 0)
+            if (m_pPostProcess->m_lColors.m_nCount > 0)
             {
                 pColor = &m_pPostProcess->m_lColors[nPosition];
             }
@@ -627,7 +627,8 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
             BOOL bFound = FALSE;
             for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.GetSize(); nVertex++)
             {
-                if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
+                VertexData* pExisting = m_pPostProcess->m_lstVertices[nVertex];
+                if (*pExisting == *pVertex)
                 {
                     delete pVertex;
                     m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
