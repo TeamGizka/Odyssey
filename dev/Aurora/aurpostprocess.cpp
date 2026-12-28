@@ -1272,7 +1272,6 @@ void MdlNode::ProcessSkinSeams()
 
     char sBuffer[256];
     char sModelName[64];
-    char sNodeName[64];
     unsigned char* pBuffer = 0;
     unsigned long nPool;
     List<RenderVertexN*> lstNormals;
@@ -1313,6 +1312,7 @@ void MdlNode::ProcessSkinSeams()
     if (strlen(g_ModelParsingFlags.m_sSkinStumpAttachNode) != 0 &&
         stricmp(g_ModelParsingFlags.m_sSkinStumpAttachNode, "NULL") != 0)
     {
+        char sNodeName[64];
         strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpAttachNode);
         pAttachNode = findnode(m_pModel->m_pRootNode, sNodeName);
         pNode = pAttachNode;
@@ -1323,13 +1323,14 @@ void MdlNode::ProcessSkinSeams()
         }
         else
         {
-            MdlNode* pWalk = pNode;
-            while (pWalk != 0)
+            while (pNode != 0)
             {
-                vStumpPosition = pWalk->m_qOrientation * vStumpPosition;
-                vStumpPosition = pWalk->m_vPosition + vStumpPosition;
-                qStumpOrientation = pWalk->m_qOrientation * qStumpOrientation;
-                pWalk = pWalk->m_pParentNode;
+                const Vector& vNodePosition = pNode->m_vPosition;
+                vStumpPosition = pNode->m_qOrientation * vStumpPosition;
+                vStumpPosition = vStumpPosition + vNodePosition;
+                const Quaternion& qTotal = pNode->m_qOrientation * qStumpOrientation;
+                qStumpOrientation = qTotal;
+                pNode = pNode->m_pParentNode;
             }
         }
     }
@@ -1338,6 +1339,7 @@ void MdlNode::ProcessSkinSeams()
         if (strlen(g_ModelParsingFlags.m_sSkinStumpNode) != 0 &&
             stricmp(g_ModelParsingFlags.m_sSkinStumpNode, "NULL") != 0)
         {
+            char sNodeName[64];
             strcpy(sNodeName, g_ModelParsingFlags.m_sSkinStumpNode);
             pNode = findnode(pStumpModel->m_pRootNode, sNodeName);
             pStumpNode = pNode;
@@ -1349,13 +1351,12 @@ void MdlNode::ProcessSkinSeams()
             else
             {
                 bStumpNode = true;
-                MdlNode* pWalk = pNode;
-                while (pWalk != 0)
+                while (pNode != 0)
                 {
-                    vStumpPosition = pWalk->m_qOrientation * vStumpPosition;
-                    vStumpPosition = pWalk->m_vPosition + vStumpPosition;
-                    qStumpOrientation = pWalk->m_qOrientation * qStumpOrientation;
-                    pWalk = pWalk->m_pParentNode;
+                    vStumpPosition = pNode->m_qOrientation * vStumpPosition;
+                    vStumpPosition = pNode->m_vPosition + vStumpPosition;
+                    qStumpOrientation = pNode->m_qOrientation * qStumpOrientation;
+                    pNode = pNode->m_pParentNode;
                 }
             }
         }
