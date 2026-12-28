@@ -2447,6 +2447,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         Vector vPosition;
         Quaternion qOrientation;
         Vector vVertex;
+        Quaternion qStart;
         Vector vWorld;
         Quaternion qWorld;
         Vector* pVertices = pNode->m_pVertexPositions;
@@ -2456,8 +2457,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         GetWorld(vWorld, qWorld);
 
         D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
-        bool bAdditive = pNode->IsAdditiveBlend();
-        if (bAdditive)
+        if (pNode->IsAdditiveBlend())
         {
             D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ONE);
             D3DRender::SetDepthMask(0);
@@ -2613,8 +2613,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                              Vector(0.0f, 0.0f, 0.0f), lstA, lstB, lstC, lstD);
         }
 
-        Vector vStart = m_avSegmentPosition[nNewest];
-        Quaternion qStart;
+        Vector vStart;
+        vStart = m_avSegmentPosition[nNewest];
         qStart = m_aqSegmentOrientation[nNewest];
         float fStartAge = m_afSegmentAge[nNewest];
         short nSegment = nPrevious;
@@ -2635,8 +2635,7 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
             avPrevious[i] = -qWorld * (m_aqSegmentOrientation[nNewest] * vVertex + m_avSegmentPosition[nNewest] - vWorld);
         }
 
-        int nLast = nSegments - 1;
-        for (int nIndex = 0; nIndex < nLast; ++nIndex)
+        for (int nIndex = 0; nIndex < nSegments - 1; ++nIndex)
         {
             float fEndAge = m_afSegmentAge[nSegment];
             float fBlendStep = pNode->m_fSegmentInterval / (fEndAge - fStartAge);
@@ -2689,7 +2688,8 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
                         ImmTexCoord2f(afTexCoords[i][0], afTexCoords[i][1]);
                         vVertex = avEdge[i];
                         vVertex = vVertex + vAxis * (vAxis * vVertex) * fFraction * (pNode->m_fTaper - 1.0f);
-                        vVertex = -qWorld * (qOrientation * vVertex + vPosition - vWorld);
+                        Vector vPoint = qOrientation * vVertex;
+                        vVertex = -qWorld * (vPoint + vPosition - vWorld);
                         float fX = vVertex.m_fX;
                         float fY = vVertex.m_fY;
                         float fZ = vVertex.m_fZ;
