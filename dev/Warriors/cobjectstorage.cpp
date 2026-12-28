@@ -1588,14 +1588,13 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
 {
     Vector vObject;
     Vector vTemp;
-    CGameObject* pObject;
     CObjectId aCreatures[MAX_SELECTABLE_OBJECTS];
     CObjectId aPlaceables[MAX_SELECTABLE_OBJECTS];
     CArea* pArea = g_pAppBase->GetCampaign() ? g_pAppBase->GetCampaign()->GetActiveArea() : NULL;
     Vector vCenter = vPosition;
     vCenter.m_fZ += fHeight;
-    int nCreatures = 0;
     int nPlaceables = 0;
+    int nCreatures = 0;
     float aCreatureDistances[MAX_SELECTABLE_OBJECTS + 1];
     float aPlaceableDistances[MAX_SELECTABLE_OBJECTS + 1];
     CObjectId aNearest[OBJECTSTORAGE_MAX_NEAREST];
@@ -1606,6 +1605,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     {
         if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
         {
+            CGameObject* pObject;
             oid = aNearest[i];
             if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && ((CCreature*)pObject)->m_nCombatState == 0)
             {
@@ -1613,7 +1613,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
                 vObject.m_fZ += fHeight;
                 vTemp = vObject - vCenter;
                 aCreatures[nCreatures] = oid;
-                aCreatureDistances[nCreatures] = vTemp.m_fX * vTemp.m_fX + vTemp.m_fY * vTemp.m_fY + vTemp.m_fZ * vTemp.m_fZ;
+                aCreatureDistances[nCreatures] = vTemp * vTemp;
                 nCreatures++;
             }
         }
@@ -1626,11 +1626,13 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     {
         if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
         {
+            CGameObject* pObject;
             oid = aNearest[i];
             if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
             {
                 Vector vPlaceable;
-                CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
+                CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+                CWalkToPoint* pWalkToPoint = pPlaceable->m_pWalkToPoint;
                 if (pWalkToPoint)
                 {
                     vPlaceable = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pObject->AsCArtPlaceable()->GetAuroraOrientation());
@@ -1641,7 +1643,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
                 }
                 vTemp = vPlaceable - vCenter;
                 aPlaceables[nPlaceables] = oid;
-                aPlaceableDistances[nPlaceables] = vTemp.m_fX * vTemp.m_fX + vTemp.m_fY * vTemp.m_fY + vTemp.m_fZ * vTemp.m_fZ;
+                aPlaceableDistances[nPlaceables] = vTemp * vTemp;
                 nPlaceables++;
             }
         }
@@ -1683,11 +1685,18 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
         aAngles[nTotal].m_oid = oid;
         CGameObject* pObject = GetGameObject(aAngles[nTotal].m_oid);
         EXOASSERT(pObject);
-        CWalkToPoint* pWalkToPoint;
-        if (pObject->AsCArtPlaceable() && (pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint))
+        if (pObject->AsCArtPlaceable())
         {
-            Gob* pModel = pObject->GetAnimBase()->GetModel(255);
-            vTemp = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pModel->GetOrientation());
+            CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
+            if (pWalkToPoint)
+            {
+                Gob* pModel = pObject->GetAnimBase()->GetModel(255);
+                vTemp = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pModel->GetOrientation());
+            }
+            else
+            {
+                vTemp = pObject->GetPosition();
+            }
         }
         else
         {
@@ -1724,15 +1733,16 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     if (nTotal == 0)
     {
         nCurrent = 0;
+        return CObjectId();
     }
     else
     {
-        int nStart = (nCurrent + nBest) % nTotal;
-        if (nStart < 0)
+        int nIndex = (nCurrent + nBest) % nTotal;
+        if (nIndex < 0)
         {
-            nStart += nTotal;
+            nIndex += nTotal;
         }
-        int nIndex = nStart;
+        int nStart = nIndex;
         int nFound = -1;
         CWalkHitInfo cHitInfo;
         cHitInfo.m_bIgnoreHeight = TRUE;
