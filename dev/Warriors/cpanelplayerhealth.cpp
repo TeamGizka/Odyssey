@@ -109,8 +109,8 @@ void CPanelCombatHealth::Update(float fElapsed)
             int nBorderDim = m_pbHealth.m_cFill.m_cParams.GetBorderDim();
             if (nBorderDim > 0)
             {
-                cExtent.m_nTop += nBorderDim;
                 cExtent.m_nHeight -= 2 * nBorderDim;
+                cExtent.m_nTop += nBorderDim;
             }
             m_lblHealthFlash.SetExtent(cExtent);
         }
