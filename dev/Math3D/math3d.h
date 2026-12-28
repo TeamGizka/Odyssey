@@ -31,7 +31,7 @@ inline float AbsoluteValue(float fValue)
     return fValue < 0.0f ? -fValue : fValue;
 }
 
-class Matrix;
+class Quaternion;
 
 class Vector
 {
@@ -74,6 +74,29 @@ public:
     float m_fZ;
 };
 
+class Matrix
+{
+public:
+    Matrix()
+        : m_vFirst(1.0f, 0.0f, 0.0f), m_vSecond(0.0f, 1.0f, 0.0f), m_vThird(0.0f, 0.0f, 1.0f)
+    {
+    }
+    Matrix(float fXX, float fXY, float fXZ, float fYX, float fYY, float fYZ, float fZX, float fZY, float fZZ)
+        : m_vFirst(fXX, fXY, fXZ), m_vSecond(fYX, fYY, fYZ), m_vThird(fZX, fZY, fZZ)
+    {
+    }
+    Matrix(Vector vFirst, Vector vSecond, Vector vThird)
+        : m_vFirst(vFirst), m_vSecond(vSecond), m_vThird(vThird)
+    {
+    }
+
+
+    Vector m_vFirst;
+    Vector m_vSecond;
+    Vector m_vThird;
+    Quaternion getquaternion() const;
+};
+
 class Quaternion
 {
 public:
@@ -105,7 +128,12 @@ public:
     {
         return (float)(2.0 * atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW));
     }
-    Matrix getmatrix() const;
+    Matrix getmatrix() const
+    {
+        return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),
+                      2.0f * (m_fX * m_fY - m_fW * m_fZ), 1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ), 2.0f * (m_fY * m_fZ + m_fW * m_fX),
+                      2.0f * (m_fX * m_fZ + m_fW * m_fY), 2.0f * (m_fY * m_fZ - m_fW * m_fX), 1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
+    }
 
     Quaternion(float fW, float fX, float fY, float fZ)
         : m_fW(fW),
@@ -437,34 +465,6 @@ inline Vector Interpolate(const Vector& vFirst, const Vector& vSecond, float fPo
     return vFirst * (1.0f - fPosition) + vSecond * fPosition;
 }
 
-class Matrix
-{
-public:
-    Matrix()
-        : m_vFirst(1.0f, 0.0f, 0.0f), m_vSecond(0.0f, 1.0f, 0.0f), m_vThird(0.0f, 0.0f, 1.0f)
-    {
-    }
-    Matrix(float fXX, float fXY, float fXZ, float fYX, float fYY, float fYZ, float fZX, float fZY, float fZZ)
-        : m_vFirst(fXX, fXY, fXZ), m_vSecond(fYX, fYY, fYZ), m_vThird(fZX, fZY, fZZ)
-    {
-    }
-    Matrix(Vector vFirst, Vector vSecond, Vector vThird)
-        : m_vFirst(vFirst), m_vSecond(vSecond), m_vThird(vThird)
-    {
-    }
-
-
-    Vector m_vFirst;
-    Vector m_vSecond;
-    Vector m_vThird;
-    Quaternion getquaternion() const;
-};
-inline Matrix Quaternion::getmatrix() const
-{
-    return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),
-                  2.0f * (m_fX * m_fY - m_fW * m_fZ), 1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ), 2.0f * (m_fY * m_fZ + m_fW * m_fX),
-                  2.0f * (m_fX * m_fZ + m_fW * m_fY), 2.0f * (m_fY * m_fZ - m_fW * m_fX), 1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
-}
 
 
 #include "../Aurora/aurlist.h"
