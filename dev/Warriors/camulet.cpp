@@ -56,7 +56,7 @@ CAmulet::~CAmulet()
 }
 
 // PC 0x004AC8A0
-void CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
+BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cGemList;
     CResStruct cGemStruct;
@@ -75,15 +75,16 @@ void CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldINT(pStruct, m_bChanged, "Changed");
     }
 
-    pRes->AddList(&cGemList, pStruct, "OpenGemsList");
+    BOOL bResult = pRes->AddList(&cGemList, pStruct, "OpenGemsList");
     for (int i = 0; i < AMULET_NUM_OPEN_SLOTS; i++)
     {
-        pRes->AddListElement(&cGemStruct, &cGemList, 0);
+        bResult = pRes->AddListElement(&cGemStruct, &cGemList, 0);
         if (m_pGems[i])
         {
-            m_pGems[i]->Save(pRes, &cGemStruct);
+            bResult = m_pGems[i]->Save(pRes, &cGemStruct);
         }
     }
+    return bResult;
 }
 
 // PC 0x004AC960
