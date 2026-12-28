@@ -56,6 +56,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cobjectstorage.cpp
   cplayercontrol.cpp
   cplayerstats.cpp
+  cpowerup.cpp
   crandomrewards.cpp
   croom.cpp
   croomsurfacemesh.cpp
