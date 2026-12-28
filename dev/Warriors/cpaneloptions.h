@@ -279,6 +279,7 @@ public:
     void OnDown(CGuiControl* pControl, long nParam);
     void GetOptionText(int nOption, char* pText);
     void ConfirmSaveChanges();
+    void WriteOptions();
 
     static const unsigned int aButtonStrRefLabels[NUM_CONTROL_OPTIONS];
     static const unsigned int aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS];

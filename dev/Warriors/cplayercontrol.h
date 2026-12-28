@@ -24,6 +24,7 @@ public:
         m_pCamera = NULL;
         m_bEnabled = FALSE;
     }
+    CPlayerControl(CCreature* pPlayer, CAurCamera* pCamera);
 
     // PC 0x00611410
     virtual void SetPlayer(CCreature* pPlayer) { m_pPlayer = pPlayer; }
@@ -72,6 +73,7 @@ public:
 class CPlayerControlCamRelative : public CPlayerControl
 {
 public:
+    CPlayerControlCamRelative();
     CPlayerControlCamRelative(const CObjectId& oidPlayer, CAurCamera* pCamera);
 
     // PC 0x0043F350
