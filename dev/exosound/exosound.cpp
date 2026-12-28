@@ -1719,13 +1719,24 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
         {
             CSoundBank* pSoundBank = m_lReserved572[i];
             _PCSoundCue* pCue = m_lReserved560[i];
-            if (pCue->m_pWave != NULL && (pCue->m_pWave->m_nSound == SOUND_INVALID || (pCue->m_pWave->m_nLastUsed + SOUND_UNUSED_TIME < nTime && !(SOUNDAPI_GetStatus(pCue->m_pWave->m_nSound) & SOUND_STATUS_PLAYING))))
+            if (pCue->m_pWave != NULL)
             {
-                pSoundBank->StopCue(pCue);
-                m_lReserved560.DelIndex(i);
-                m_lReserved572.DelIndex(i);
-                i--;
-                nNumCues--;
+                if (pCue->m_pWave->m_nSound == SOUND_INVALID)
+                {
+                    pSoundBank->StopCue(pCue);
+                    m_lReserved560.DelIndex(i);
+                    m_lReserved572.DelIndex(i);
+                    i--;
+                    nNumCues--;
+                }
+                else if (pCue->m_pWave->m_nLastUsed + SOUND_UNUSED_TIME < nTime && !(SOUNDAPI_GetStatus(pCue->m_pWave->m_nSound) & SOUND_STATUS_PLAYING))
+                {
+                    pSoundBank->StopCue(pCue);
+                    m_lReserved560.DelIndex(i);
+                    m_lReserved572.DelIndex(i);
+                    i--;
+                    nNumCues--;
+                }
             }
         }
 
@@ -2548,17 +2559,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
